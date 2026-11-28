@@ -95,5 +95,6 @@
   "thvet": "Two Thai strings say doctor",
   "thadr": "Thai contact address field",
   "tstrm": "Test shelters off production",
-  "sndpt": "A sandpit for trial shelters"
+  "sndpt": "A sandpit for trial shelters",
+  "nodep": "Add a shelter without deploying"
 }
