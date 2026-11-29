@@ -535,6 +535,35 @@ export async function setShelterArchived(shelterId: string, archived: boolean, r
   });
 }
 
+/**
+ * Mark a shelter as a trial sandpit, move its end date, or stop the trial (#sndpt, 0451). The flag marks the shelter for the trial
+ * tooling and the console only; it decides NOTHING about what anyone may do, and stopping a trial deletes nothing.
+ * endsOn is a calendar day (YYYY-MM-DD) and is required when trial is true; the database refuses a trial with no end date as well.
+ */
+export async function setShelterTrial(shelterId: string, trial: boolean, endsOn: string | null, requestId: string | null): Promise<ActionResult> {
+  const { t } = await getT();
+  const e = t.admin.productAdmin.errors;
+  const p = t.admin.productAdmin;
+  const supabase = await createClient();
+  return runWriteAction("productAdmin.setTrial", write(t), { id: requestId, action: "productAdmin.setTrial", db: supabase }, async () => {
+    if (!(await isProductAdmin())) return { ok: false, error: e.notProductAdmin };
+    if (!(await hasTwoStep())) return { ok: false, error: e.needsTwoStep };
+    if (!UUID.test(shelterId)) return { ok: false, error: e.badHost };
+    let endsAt: string | null = null;
+    if (trial) {
+      if (!endsOn || !/^d{4}-d{2}-d{2}$/.test(endsOn) || Number.isNaN(Date.parse(`${endsOn}T23:59:59Z`))) return { ok: false, error: p.trialNoDate };
+      endsAt = `${endsOn}T23:59:59Z`;
+    }
+    const { error } = await supabase.rpc("product_admin_set_shelter_trial", { p_shelter: shelterId, p_trial: trial, p_ends_at: endsAt });
+    if (error) {
+      const msg = shelterError(e, error.code, p.trialNoDate, e.badHost, trial ? "marking the trial" : "stopping the trial");
+      return msg ? { ok: false, error: msg } : databaseFailure("productAdmin.setTrial", error, t.common);
+    }
+    revalidatePath("/platform");
+    return { ok: true };
+  });
+}
+
 export async function setShelterPrimaryHost(shelterId: string, host: string, requestId: string | null): Promise<ActionResult> {
   const { t } = await getT();
   const e = t.admin.productAdmin.errors;
