@@ -79,10 +79,10 @@ export type PiJobFacts = {
   counts: Record<string, number> | null;
   /**
    * THE MIRROR ONLY: the shelter folders found under <dest>, one per shelter it
-   * copies (`_mirror`, `_platform` and `lost+found` are not shelters). Today the
-   * mirror copies exactly one shelter (#mrmlt) and its status.json speaks for the
-   * whole run, so this is a list and not a judgement: it is the place a
-   * per-shelter check goes. Null for the clone, or when <dest> could not be listed.
+   * copies (`_mirror`, `_platform` and `lost+found` are not shelters). Since #mrmlt
+   * the mirror walks every connected shelter; one it could not copy is named in
+   * status.json's `detail` and fails the run, so the judgement already covers it,
+   * and this list is only what is on disk. Null for the clone, or when <dest> could not be listed.
    */
   shelterFolders: string[] | null;
 };
