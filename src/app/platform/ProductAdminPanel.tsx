@@ -184,6 +184,8 @@ export function ProductAdminPanel({
   const [fromDrafts, setFromDrafts] = useState<Record<string, { key: string; name: string }>>({});
   const [nameDrafts, setNameDrafts] = useState<Record<string, { full: string; short: string }>>({});
   const [tab, setTab] = useState<TabKey>("summary");
+  // Closed shelters stay in the data (Reopen lives on their card) but are hidden by default (#tstrm).
+  const [showClosed, setShowClosed] = useState(false);
 
   const [answers, setAnswers] = useState<Record<string, HostAnswer | "checking">>({});
   /** Does the shelter's website answer? Unknown (not probed yet, or the probe failed) is false: a step is never ticked on a guess. */
@@ -237,6 +239,7 @@ export function ProductAdminPanel({
     });
   };
 
+  const closedCount = shelters.filter((s) => s.archived_at).length;
   const stateWords: Record<CardState, string> = { closed: p.stateClosed, broken: p.stateBroken, setup: p.stateSetup, ready: p.stateReady };
   const stateTone: Record<CardState, string> = {
     closed: "border-border bg-surface text-muted",
@@ -1105,7 +1108,16 @@ export function ProductAdminPanel({
             {!adding && note("create")}
 
             {shelters.length === 0 && <p className="text-sm text-muted">{p.noShelters}</p>}
-            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{shelters.map(card)}</div>
+            {closedCount > 0 && (
+              <label className="flex items-center gap-2 text-sm text-muted">
+                <input type="checkbox" checked={showClosed} onChange={(e) => setShowClosed(e.target.checked)} />
+                {p.showClosed(closedCount)}
+              </label>
+            )}
+            {/* A shelter closed in this visit keeps its card until reload, so the Closed answer is never confirmed out of sight. */}
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              {shelters.filter((s) => showClosed || !s.archived_at || msgs[`archive:${s.id}`]).map(card)}
+            </div>
           </section>
 
           {/* The enquiry queue (#shsup): a stranger's request to join, newest first. Collapsed unless something is new, so the landing stays the shelters. */}
