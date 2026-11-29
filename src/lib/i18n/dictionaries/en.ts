@@ -2424,6 +2424,18 @@ const en = {
           garbled: "The clone's status file could not be read, so whether it is running is not known.",
           notOnPi: "Not read here: the spare disk is plugged into the Pi, so only a page drawn by the Pi can see it.",
         },
+        credentials: {
+          title: "Credential expiry",
+          none: "This server holds no Cloudflare token, so there is nothing to check here.",
+          active: (v: { name: string | number }) => `${v.name}: working, no expiry date.`,
+          dated: (v: { name: string | number; date: string | number; days: string | number }) =>
+            `${v.name}: working, expires ${v.date} (${v.days} days from now).`,
+          dead: (v: { name: string | number; status: string | number }) =>
+            `${v.name}: Cloudflare no longer accepts it (${v.status}). Whatever uses it has stopped working.`,
+          unreachable: (v: { name: string | number }) => `${v.name}: Cloudflare did not answer, so its expiry is not known.`,
+          scope:
+            "Covers the Cloudflare tokens this app holds. The deploy tokens are checked at release time instead; Google connections are checked by their own tiles.",
+        },
         hoursAgo: (v: { hours: string | number }) => `${v.hours} hours`,
         lessThanHour: "less than an hour",
         daysAgo: (v: { days: string | number }) => `${v.days} days`,

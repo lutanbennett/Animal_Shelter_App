@@ -53,6 +53,8 @@ export function buildHealthFeed({ report, databaseHealth, environment, now }: Fe
   const ups = facts("ups");
   const mirror = facts("driveMirror");
   const clone = facts("spareClone");
+  const creds = Array.isArray(facts("credentials").credentials) ? (facts("credentials").credentials as { daysLeft?: unknown }[]) : [];
+  const credDays = creds.map((c) => finite(c.daysLeft)).filter((n): n is number => n !== null);
 
   return {
     generatedAt: now.toISOString(),
@@ -80,6 +82,9 @@ export function buildHealthFeed({ report, databaseHealth, environment, now }: Fe
       // (#mrmlt); this is the number to compare once a second shelter is connected.
       driveMirrorShelterFolders: Array.isArray(mirror.shelterFolders) ? mirror.shelterFolders.length : null,
       spareCloneLastSuccessAgeHours: finite(clone.ageHours),
+      // Days until the soonest-dated Cloudflare token the app holds lapses (src/lib/status/credentials.ts);
+      // null when none carries a date. A number only: never a token's name or value.
+      credentialSoonestExpiryDays: credDays.length ? Math.min(...credDays) : null,
     },
   };
 }
