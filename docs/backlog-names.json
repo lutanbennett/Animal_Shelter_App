@@ -107,5 +107,7 @@
   "pjmal": "Mirror and spare-disk alert mail",
   "cftun": "Retire duplicate Cloudflare tunnel tokens",
   "trcrn": "Test cron dies before finishing",
-  "othsg": "Other sign-ins and storage"
+  "othsg": "Other sign-ins and storage",
+  "sccs7": "Platform alerts on shelter page",
+  "7dicq": "Worker cron subrequest budget"
 }
