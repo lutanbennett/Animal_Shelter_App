@@ -102,5 +102,6 @@
   "notrk": "No tracking of signed-in staff",
   "upsml": "UPS battery alert mail",
   "mrmlt": "Mirror every shelter's Drive",
-  "cftkx": "Warn before credentials expire"
+  "cftkx": "Warn before credentials expire",
+  "stspl": "Split platform and shelter status"
 }
