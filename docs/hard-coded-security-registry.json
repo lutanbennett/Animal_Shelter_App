@@ -380,7 +380,7 @@
     {
       "file": "src/lib/status/health.ts",
       "for": "System health checks.",
-      "guard": "Settings → System status (system.status) and cron."
+      "guard": "Settings → System status (Admin), the /platform console (product administrators, #stspl) and cron."
     },
     {
       "file": "src/lib/status/usage.ts",

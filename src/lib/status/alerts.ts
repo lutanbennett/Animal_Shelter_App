@@ -7,6 +7,12 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { type HealthCheckKey, type HealthReport, runHealthChecks } from "./health";
 import { type CheckOutcome, redactSecrets } from "./run";
 import { renderedBy } from "./runtime";
+import { CHECK_SCOPE, parseShelterRowKey, shelterRowKey } from "./scope";
+import { adminEmailsOf } from "@/lib/google/shelter-drive-tokens";
+import { FALLBACK_SHELTER_KEY } from "@/lib/google/fallback-shelter-key";
+import { platformHost } from "@/lib/site-hosts";
+import { actingShelterId } from "@/lib/supabase/acting-shelter";
+import { productAdminEmails } from "../../../worker/product-admins.mjs";
 
 /**
  * "Alert me when a tile goes red": the System status health checks, run on
@@ -128,7 +134,18 @@ const CHECK_KEYS = Object.keys(TITLES) as HealthCheckKey[];
 const isRed = (key: HealthCheckKey, report: HealthReport) =>
   report[key].state === "fail" || (key === "origin" && report[key].state === "warn");
 
-/** What a person can do about a red check, appended to its line in the mail. */
+/**
+ * What a SHELTER administrator can do about a red check of theirs (#stspl). Every line here is read by someone with no
+ * login on the Pi, no Cloudflare account and no deploy: it names only screens in the app, never a command.
+ */
+const SHELTER_ADVICE: Partial<Record<HealthCheckKey, string>> = {
+  drive:
+    "Photos and documents cannot be saved to your shelter's Google Drive. An admin can usually fix this by reconnecting Google Drive in Settings; if that does not help, contact the people who run the system.",
+  driveMirror:
+    "The nightly second copy of your shelter's Google Drive was not made. Nothing in your Drive itself is lost, and the people who run the system have been told. If your Google Drive tile on System status is also red, reconnecting Google Drive in Settings usually fixes both.",
+};
+
+/** What the PRODUCT ADMINISTRATOR can do about a red platform check, appended to its line in the mail. */
 const ADVICE: Partial<Record<HealthCheckKey, string>> = {
   credentials:
     "A Cloudflare token the app uses has expired, been cancelled, or lapses within two weeks. The line above names which one (by its setting name, never its value). Make a replacement in the Cloudflare dashboard with the same permissions, put it in the environment's deploy file, and redeploy. The person who runs the deployment keeps the list of which token is which.",
@@ -162,7 +179,41 @@ function simulated(report: HealthReport): HealthReport {
   return out;
 }
 
-/** Every non-archived admin's sign-in email, as release mail finds them. */
+/**
+ * The product administrators (#stspl): who a PLATFORM red reaches, once, whatever the number of shelters. The same
+ * resolver as the trial notice (worker/product-admins.mjs), not a second one.
+ */
+export async function platformEmails(): Promise<string[]> {
+  return productAdminEmails({ base: process.env.NEXT_PUBLIC_SUPABASE_URL ?? "", serviceKey: process.env.SUPABASE_SERVICE_ROLE_KEY ?? "" });
+}
+
+/** One shelter's id from its key (the mirror names shelters by shelters.key); null when there is none. */
+async function shelterIdByKey(key: string): Promise<string | null> {
+  const { data } = await createAdminClient().from("shelters").select("id").eq("key", key).maybeSingle();
+  return (data?.id as string | undefined) ?? null;
+}
+
+/**
+ * The shelter a shelter-scoped check in this run is about. The run's own request header when it has one (a press on
+ * a shelter's System status); otherwise (the Worker cron, which sends none) the fallback shelter, because with no
+ * shelter header the Drive check reads the environment's credentials, which are the fallback shelter's
+ * (src/lib/google/shelter-drive-decide.ts). Every other shelter's Drive token is checked and mailed per shelter by
+ * checkShelterDriveTokens on the same cron.
+ */
+async function runShelterId(): Promise<string | null> {
+  try {
+    const acting = await actingShelterId();
+    if (acting) return acting;
+  } catch {
+    /* no request scope */
+  }
+  return shelterIdByKey(FALLBACK_SHELTER_KEY);
+}
+
+/**
+ * Every non-archived admin's sign-in email, as release mail finds them. No longer used by the status alert run
+ * (#stspl routes by audience); kept for the calendar poll, which is not this stream's to change.
+ */
 export async function adminEmails(): Promise<string[]> {
   const db = createAdminClient();
   const { data, error } = await db
@@ -238,29 +289,50 @@ const hostOf = (origin: string, fallback: string) => {
   }
 };
 
-function buildMail(
-  report: HealthReport,
-  failed: HealthCheckKey[],
-  recovered: { key: HealthCheckKey; error: string | null }[],
-  origin: string,
-): Mail {
+/** Who one mail is for (#stspl): the product administrators, or one shelter's admins. */
+export type Audience = { kind: "platform" } | { kind: "shelter"; shelterId: string | null; shelterKey: string | null };
+
+/** One line of a mail: a row that failed or recovered, already worded for its audience. */
+type MailLine = { title: string; why: string | null; advice?: string };
+
+/** The tile title, and for one shelter's half of a `both` check, which half. */
+const rowTitle = (rowKey: string) => {
+  const p = parseShelterRowKey(rowKey);
+  return p ? `${TITLES[p.key]} (your shelter's copy)` : TITLES[rowKey as HealthCheckKey];
+};
+
+/** Where the reader goes to look: the console for the platform, the shelter's own System status for a shelter. */
+function statusLink(audience: Audience, origin: string): { url: string; label: string; because: string } {
+  if (audience.kind === "platform") {
+    const host = platformHost();
+    return {
+      url: host ? `https://${host}/platform` : `${origin}/platform`,
+      label: "Platform console → System health",
+      because: "You get this because you are a product administrator: it affects every shelter, so it goes to you once instead of to each shelter's admins.",
+    };
+  }
+  return {
+    url: `${origin}/admin/status`,
+    label: "Settings → System status",
+    because: "You get this because you are an admin of this shelter.",
+  };
+}
+
+export function buildMail(failed: MailLine[], recovered: MailLine[], audience: Audience, origin: string): Mail {
   const parts: string[] = [];
-  if (failed.length) parts.push(`Not working: ${failed.map((k) => TITLES[k]).join(", ")}`);
-  if (recovered.length) parts.push(`Working again: ${recovered.map((r) => TITLES[r.key]).join(", ")}`);
-  const statusUrl = `${origin}/admin/status`;
+  if (failed.length) parts.push(`Not working: ${failed.map((l) => l.title).join(", ")}`);
+  if (recovered.length) parts.push(`Working again: ${recovered.map((l) => l.title).join(", ")}`);
+  const link = statusLink(audience, origin);
 
   const text: string[] = [];
   const html: string[] = [];
   if (failed.length) {
     text.push(`Not working (red on ${FAIL_RUNS_BEFORE_MAIL} checks in a row):`);
     html.push(`<p><strong>Not working</strong> (red on ${FAIL_RUNS_BEFORE_MAIL} checks in a row):</p><ul>`);
-    for (const key of failed) {
-      const why = redactSecrets(report[key].error ?? "No reason given.");
-      const advice = ADVICE[key];
-      text.push(`  - ${TITLES[key]}: ${why}${advice ? `\n    ${advice}` : ""}`);
-      html.push(
-        `<li><strong>${escapeHtml(TITLES[key])}</strong>: ${escapeHtml(why)}${advice ? `<br>${escapeHtml(advice)}` : ""}</li>`,
-      );
+    for (const l of failed) {
+      const why = redactSecrets(l.why ?? "No reason given.");
+      text.push(`  - ${l.title}: ${why}${l.advice ? `\n    ${l.advice}` : ""}`);
+      html.push(`<li><strong>${escapeHtml(l.title)}</strong>: ${escapeHtml(why)}${l.advice ? `<br>${escapeHtml(l.advice)}` : ""}</li>`);
     }
     html.push("</ul>");
   }
@@ -268,20 +340,40 @@ function buildMail(
     if (text.length) text.push("");
     text.push("Working again:");
     html.push("<p><strong>Working again</strong>:</p><ul>");
-    for (const { key, error } of recovered) {
-      const was = error ? ` (last error: ${redactSecrets(error)})` : "";
-      text.push(`  - ${TITLES[key]}${was}`);
-      html.push(`<li><strong>${escapeHtml(TITLES[key])}</strong>${escapeHtml(was)}</li>`);
+    for (const l of recovered) {
+      const was = l.why ? ` (last error: ${redactSecrets(l.why)})` : "";
+      text.push(`  - ${l.title}${was}`);
+      html.push(`<li><strong>${escapeHtml(l.title)}</strong>${escapeHtml(was)}</li>`);
     }
     html.push("</ul>");
   }
-  const footer = `Settings → System status: ${statusUrl}\nYou get this because you are an admin. One mail when a check goes red, one when it recovers; nothing in between.`;
-  text.push("", footer);
+  const tail = `${link.because} One mail when a check goes red, one when it recovers; nothing in between.`;
+  text.push("", `${link.label}: ${link.url}`, tail);
   html.push(
-    `<p><a href="${escapeHtml(statusUrl)}">Settings → System status</a></p>`,
-    `<p style="color:#666;font-size:12px">You get this because you are an admin. One mail when a check goes red, one when it recovers; nothing in between.</p>`,
+    `<p><a href="${escapeHtml(link.url)}">${escapeHtml(link.label)}</a></p>`,
+    `<p style="color:#666;font-size:12px">${escapeHtml(tail)}</p>`,
   );
   return { subject: parts.join(" · "), text: text.join("\n"), html: html.join("\n") };
+}
+
+/** A red row's reason, worded for its audience. A shelter never sees the Pi's paths or commands. */
+function lineFor(rowKey: string, report: HealthReport, audience: Audience, why: string | null): MailLine {
+  const p = parseShelterRowKey(rowKey);
+  if (p) {
+    const s = report.driveMirror.facts?.shelters?.[p.shelterKey];
+    const age = s?.ageHours;
+    return {
+      title: rowTitle(rowKey),
+      why: why ?? (age == null ? "Your shelter's Drive has not been copied yet." : `Your shelter's Drive was last copied ${Math.round(age)} hours ago.`),
+      advice: SHELTER_ADVICE.driveMirror,
+    };
+  }
+  const key = rowKey as HealthCheckKey;
+  return {
+    title: TITLES[key],
+    why: why ?? report[key]?.error ?? null,
+    advice: audience.kind === "platform" ? ADVICE[key] : SHELTER_ADVICE[key],
+  };
 }
 
 async function recordRun(
@@ -319,19 +411,32 @@ export async function runStatusAlerts(trigger: "cron" | "manual", origin: string
   }
   const prev = new Map((prevRows ?? []).map((r) => [r.check_key as string, r]));
 
-  const rows = CHECK_KEYS.map((key) => {
-    const r = report[key];
-    const p = prev.get(key);
-    const failRuns = isRed(key, report) ? (p?.fail_runs ?? 0) + 1 : 0;
+  // One row per check, plus (#stspl) one per shelter for the shelter half of each `both` check: `driveMirror:<key>`.
+  // A text key, so status_alert_checks carries it with no new column. A shelter row absent from this run (the feed
+  // could not be read) is left as it was, never "recovered" by its absence.
+  const mirrorShelters = report.driveMirror.facts?.shelters ?? {};
+  const current: { rowKey: string; state: string; error: string | null; red: boolean }[] = [
+    ...CHECK_KEYS.map((key) => ({ rowKey: key as string, state: report[key].state, error: report[key].error ?? null, red: isRed(key, report) })),
+    ...Object.entries(mirrorShelters).map(([shelterKey, s]) => ({
+      rowKey: shelterRowKey("driveMirror", shelterKey),
+      state: s.state,
+      error: null,
+      red: s.state === "fail",
+    })),
+  ];
+  const rows = current.map(({ rowKey, state, error, red }) => {
+    const p = prev.get(rowKey);
+    const failRuns = red ? (p?.fail_runs ?? 0) + 1 : 0;
     return {
-      key,
+      key: rowKey,
+      red,
       failRuns,
       alertedAt: (p?.alerted_at as string | null) ?? null,
       prevError: (p?.error as string | null) ?? null,
       row: {
-        check_key: key,
-        state: r.state,
-        error: r.error ?? null,
+        check_key: rowKey,
+        state,
+        error,
         fail_runs: failRuns,
         alerted_at: (p?.alerted_at as string | null) ?? null,
         updated_at: new Date().toISOString(),
@@ -339,37 +444,66 @@ export async function runStatusAlerts(trigger: "cron" | "manual", origin: string
     };
   });
 
-  const failed = rows.filter((x) => x.failRuns >= FAIL_RUNS_BEFORE_MAIL && !x.alertedAt).map((x) => x.key);
-  const recovered = rows.filter((x) => !isRed(x.key, report) && x.alertedAt);
-  result.failed = failed;
-  result.recovered = recovered.map((x) => x.key);
+  const failedRows = rows.filter((x) => x.failRuns >= FAIL_RUNS_BEFORE_MAIL && !x.alertedAt);
+  const recoveredRows = rows.filter((x) => !x.red && x.alertedAt);
+  result.failed = failedRows.map((x) => x.key as HealthCheckKey);
+  result.recovered = recoveredRows.map((x) => x.key as HealthCheckKey);
 
-  if (failed.length || recovered.length) {
-    let to: string[] = [];
-    try {
-      to = await adminEmails();
-    } catch (err) {
-      result.note = redactSecrets(err instanceof Error ? err.message : String(err));
-    }
-    if (to.length) {
-      const mail = buildMail(report, failed, recovered.map((x) => ({ key: x.key, error: x.prevError })), origin);
-      const out = await send(mail, to, origin);
-      result.sent = out.sent;
-      result.skipped = out.skipped;
-      result.note = out.note;
-    } else if (!result.note) {
-      result.note = "No admin has an email address, so nobody could be told.";
-    }
-    // Only a mail that reached someone closes the loop. One that reached
-    // nobody is tried again next run, and the tile shows why it failed.
-    if (result.sent.length) {
-      const now = new Date().toISOString();
-      for (const x of rows) {
-        if (failed.includes(x.key)) x.row.alerted_at = now;
-        if (recovered.some((r) => r.key === x.key)) x.row.alerted_at = null;
+  if (failedRows.length || recoveredRows.length) {
+    // Route by the split (#stspl): a platform red reaches the product administrators ONCE; a shelter red reaches
+    // that shelter's admins. Each audience is mailed separately, and only rows whose mail reached someone close.
+    const groups = new Map<string, { audience: Audience; failed: typeof rows; recovered: typeof rows }>();
+    const runShelter = { id: undefined as string | null | undefined };
+    for (const [list, which] of [[failedRows, "failed"], [recoveredRows, "recovered"]] as const) {
+      for (const x of list) {
+        const p = parseShelterRowKey(x.key);
+        let audience: Audience;
+        if (p) audience = { kind: "shelter", shelterId: await shelterIdByKey(p.shelterKey), shelterKey: p.shelterKey };
+        else if (CHECK_SCOPE[x.key as HealthCheckKey].scope === "shelter") {
+          if (runShelter.id === undefined) runShelter.id = await runShelterId();
+          audience = { kind: "shelter", shelterId: runShelter.id, shelterKey: null };
+        } else audience = { kind: "platform" };
+        const id = audience.kind === "platform" ? "platform" : `shelter:${audience.shelterId ?? audience.shelterKey}`;
+        if (!groups.has(id)) groups.set(id, { audience, failed: [], recovered: [] });
+        groups.get(id)![which].push(x);
       }
     }
+    const notes: string[] = [];
+    const now = new Date().toISOString();
+    for (const g of groups.values()) {
+      let to: string[] = [];
+      const who = g.audience.kind === "platform" ? "the product administrators" : `shelter ${g.audience.shelterKey ?? g.audience.shelterId ?? "(unknown)"}`;
+      try {
+        if (g.audience.kind === "platform") to = await platformEmails();
+        else if (g.audience.shelterId) to = await adminEmailsOf(g.audience.shelterId);
+        else notes.push(`${who}: no such shelter, so nobody could be told.`);
+      } catch (err) {
+        notes.push(redactSecrets(`${who}: ${err instanceof Error ? err.message : String(err)}`));
+      }
+      if (!to.length) {
+        if (!notes.some((n) => n.startsWith(who))) notes.push(`${who}: nobody has an email address, so nobody could be told.`);
+        continue;
+      }
+      const mail = buildMail(
+        g.failed.map((x) => lineFor(x.key, report, g.audience, null)),
+        g.recovered.map((x) => ({ title: rowTitle(x.key), why: x.prevError })),
+        g.audience,
+        origin,
+      );
+      const out = await send(mail, to, origin);
+      result.sent.push(...out.sent);
+      result.skipped.push(...out.skipped);
+      if (out.note) notes.push(out.note);
+      // Only a mail that reached someone closes the loop. One that reached
+      // nobody is tried again next run, and the tile shows why it failed.
+      if (out.sent.length) {
+        for (const x of g.failed) x.row.alerted_at = now;
+        for (const x of g.recovered) x.row.alerted_at = null;
+      }
+    }
+    result.note = notes.length ? [...new Set(notes)].join("; ") : null;
   }
+  const failed = result.failed;
 
   const { error: writeError } = await db.from("status_alert_checks").upsert(rows.map((x) => x.row));
   if (writeError) {
@@ -380,7 +514,7 @@ export async function runStatusAlerts(trigger: "cron" | "manual", origin: string
   try {
     await recordRun(trigger, {
       failing,
-      mailed: failed.length || recovered.length ? { failed, recovered: result.recovered } : null,
+      mailed: failed.length || result.recovered.length ? { failed, recovered: result.recovered } : null,
       sent: result.sent,
       skipped: result.skipped,
       note: result.note,
@@ -401,17 +535,21 @@ export async function runStatusAlerts(trigger: "cron" | "manual", origin: string
  */
 export async function sendTestAlert(
   origin: string,
+  forShelterId?: string | null,
 ): Promise<{ sent: string[]; skipped: Skipped[]; note: string | null; runId?: number | null }> {
   // Nothing was tried, so nothing is recorded: a run that cannot mail would become "the last mail".
   if (renderedBy() === "pi") return { sent: [], skipped: [], note: PI_NO_MAIL_REASON };
-  const to = await adminEmails();
+  // #stspl: the test is pressed on a shelter's System status, so it proves the path to THAT shelter's admins, the
+  // audience a shelter red reaches. Platform reds reach the product administrators, whom this button does not mail.
+  const shelterId = forShelterId === undefined ? await runShelterId() : forShelterId;
+  const to = shelterId ? await adminEmailsOf(shelterId) : [];
   const statusUrl = `${origin}/admin/status`;
   const out = to.length
     ? await send(
         {
           subject: "Test: status alerts reach you",
-          text: `This is a test of the System status alerts, sent from Settings → System status.\nIf a health check goes red for ${FAIL_RUNS_BEFORE_MAIL} checks in a row (about ${FAIL_RUNS_BEFORE_MAIL * ALERT_INTERVAL_MINUTES} minutes), every admin gets one mail like this, and another when it recovers.\n\n${statusUrl}`,
-          html: `<p>This is a test of the System status alerts, sent from Settings → System status.</p><p>If a health check goes red for ${FAIL_RUNS_BEFORE_MAIL} checks in a row (about ${FAIL_RUNS_BEFORE_MAIL * ALERT_INTERVAL_MINUTES} minutes), every admin gets one mail like this, and another when it recovers.</p><p><a href="${escapeHtml(statusUrl)}">Settings → System status</a></p>`,
+          text: `This is a test of the System status alerts, sent from Settings → System status.\nIf a health check goes red for ${FAIL_RUNS_BEFORE_MAIL} checks in a row (about ${FAIL_RUNS_BEFORE_MAIL * ALERT_INTERVAL_MINUTES} minutes), every admin of this shelter gets one mail like this, and another when it recovers. Faults in the system itself, which affect every shelter, go to the people who run it instead.\n\n${statusUrl}`,
+          html: `<p>This is a test of the System status alerts, sent from Settings → System status.</p><p>If a health check about this shelter goes red for ${FAIL_RUNS_BEFORE_MAIL} checks in a row (about ${FAIL_RUNS_BEFORE_MAIL * ALERT_INTERVAL_MINUTES} minutes), every admin of this shelter gets one mail like this, and another when it recovers. Faults in the system itself, which affect every shelter, go to the people who run it instead.</p><p><a href="${escapeHtml(statusUrl)}">Settings → System status</a></p>`,
         },
         to,
         origin,
@@ -449,13 +587,17 @@ export async function processTestRequests(origin: string): Promise<{ handled: nu
       .from("status_alert_test_requests")
       .delete()
       .lt("requested_at", new Date(Date.now() - KEEP_RUNS_DAYS * 86_400_000).toISOString());
-    const { data, error } = await db.from("status_alert_test_requests").select("id").eq("status", "pending");
+    const { data, error } = await db.from("status_alert_test_requests").select("id, requested_by").eq("status", "pending");
     if (error) return { handled: 0, note: redactSecrets(error.message) };
     let handled = 0;
-    for (const { id } of data ?? []) {
+    for (const { id, requested_by } of data ?? []) {
       const pickedUp = new Date().toISOString();
       try {
-        const r = await sendTestAlert(origin);
+        // The cron carries no shelter, so the test goes to the shelter of the admin who pressed it (#stspl).
+        const { data: who } = requested_by
+          ? await db.from("user_roles").select("shelter_id, roles!inner(is_admin)").eq("user_id", requested_by).eq("roles.is_admin", true).is("archived_at", null).limit(1)
+          : { data: null };
+        const r = await sendTestAlert(origin, (who?.[0]?.shelter_id as string | undefined) ?? null);
         await db
           .from("status_alert_test_requests")
           .update({

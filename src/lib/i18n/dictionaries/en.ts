@@ -2410,6 +2410,18 @@ const en = {
           noPermission: "This server may not read the mirror's status, so whether it is running cannot be seen here.",
           garbled: "The mirror's status file could not be read, so whether it is running is not known.",
           notOnPi: "Not read here: the mirror is a disk on the Pi, so only a page drawn by the Pi can see it.",
+          noAnswer: "Asked the Pi and it did not answer, so whether the mirror is running is not known from here.",
+        },
+        // #stspl: the shelter's own half of the Drive mirror, on its System status. Nothing here names the Pi's commands.
+        mirrorShelter: {
+          title: "Backup copy of your Drive",
+          ok: (v: { time: string | number; age: string | number }) =>
+            `A second copy of your shelter's Google Drive was last made ${v.time} (${v.age} ago). It is made every night.`,
+          stale: (v: { time: string | number; age: string | number }) =>
+            `A second copy of your shelter's Google Drive was last made ${v.time}, ${v.age} ago. It should be made every night; the people who run the system are told when it stops.`,
+          never: "No second copy of your shelter's Google Drive has been made yet.",
+          notConnected: "Your shelter has no Google Drive connected, so there is nothing to copy.",
+          unknown: "Whether your shelter's Drive was copied last night cannot be seen from here right now.",
         },
         spareClone: {
           title: "Spare boot disk",
@@ -2423,6 +2435,7 @@ const en = {
           noPermission: "This server may not read the clone's status, so whether it is running cannot be seen here.",
           garbled: "The clone's status file could not be read, so whether it is running is not known.",
           notOnPi: "Not read here: the spare disk is plugged into the Pi, so only a page drawn by the Pi can see it.",
+          noAnswer: "Asked the Pi and it did not answer, so whether the spare disk is up to date is not known from here.",
         },
         credentials: {
           title: "Credential expiry",

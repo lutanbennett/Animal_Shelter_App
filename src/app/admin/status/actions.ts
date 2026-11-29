@@ -1,5 +1,6 @@
 "use server";
 
+import { actingShelterId } from "@/lib/supabase/acting-shelter";
 import { revalidatePath } from "next/cache";
 import { type ActionResult, runWriteAction, type WriteMessages } from "@/lib/action-result";
 import { getT } from "@/lib/i18n/get-t";
@@ -93,7 +94,7 @@ export async function sendTestAlertNow(requestId: string): Promise<AlertActionRe
       revalidatePath("/admin/status");
       return { ok: true, message: r === "already" ? a.testAlreadyRequested : a.testRequested, skipped: [] };
     }
-    const r = await sendTestAlert(await origin());
+    const r = await sendTestAlert(await origin(), await actingShelterId());
     revalidatePath("/admin/status");
     const message = [a.testSent({ sent: r.sent.length, skipped: r.skipped.length }), r.note].filter(Boolean).join(" ");
     return { ok: true, message, skipped: r.skipped };

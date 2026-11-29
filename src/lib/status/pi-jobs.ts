@@ -68,7 +68,7 @@ export const CLONE_SPEC: PiJobSpec = {
 
 export type PiJobFacts = {
   /** Why the file could not be judged; null when it was read. */
-  unreadable: "notOnPi" | "missing" | "noPermission" | "garbled" | null;
+  unreadable: "notOnPi" | "missing" | "noPermission" | "garbled" | "noAnswer" | null;
   lastAttempt: string | null;
   lastSuccess: string | null;
   /** The job's own word: "ok", "failed", or (the clone) "absent". */
@@ -85,7 +85,15 @@ export type PiJobFacts = {
    * and this list is only what is on disk. Null for the clone, or when <dest> could not be listed.
    */
   shelterFolders: string[] | null;
+  /**
+   * THE MIRROR ONLY: each shelter's own half (#stspl), keyed by shelters.key, from status.json's `shelters` (#mrmlt).
+   * This is what a shelter's System status and its admins' mail are told; the top-level state is the platform's.
+   * Null for the clone, or a status file from before #mrmlt.
+   */
+  shelters: Record<string, MirrorShelter> | null;
 };
+
+export type MirrorShelter = { state: "ok" | "warn" | "fail" | "off"; result: string | null; lastSuccess: string | null; ageHours: number | null };
 
 export type PiJobJudgement = { state: "ok" | "warn" | "fail" | "off"; error?: string; facts: PiJobFacts };
 
@@ -96,6 +104,7 @@ const EMPTY: Omit<PiJobFacts, "unreadable"> = {
   ageHours: null,
   counts: null,
   shelterFolders: null,
+  shelters: null,
 };
 
 const str = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v.trim() : null);
@@ -139,7 +148,7 @@ export function judgePiJob(
   const successAt = when(lastSuccess);
   // A success "in the future" is a clock fault, not freshness: count it as now.
   const ageHours = successAt === null ? null : Math.max(0, Math.round(((now.getTime() - successAt) / HOUR) * 10) / 10);
-  const facts: PiJobFacts = { unreadable: null, lastAttempt, lastSuccess, result, ageHours, counts, shelterFolders };
+  const facts: PiJobFacts = { unreadable: null, lastAttempt, lastSuccess, result, ageHours, counts, shelterFolders, shelters: parseShelters(spec, raw.shelters, now) };
   const detail = str(raw.detail);
   const lastWords = result && result !== "ok" ? ` Its last run said "${result}"${detail ? `: ${detail}` : ""}.` : "";
 
@@ -166,6 +175,33 @@ export function judgePiJob(
 }
 
 /**
+ * One shelter's half of the mirror (#stspl), judged by the same thresholds as the whole. A shelter that never
+ * connected a Drive ("not-connected") is grey: nothing to copy is not a fault. Exported so the Worker judges it the
+ * same way from the Pi's feed, which carries each shelter's result and age.
+ */
+export function judgeMirrorShelter(result: string | null, ageHours: number | null, spec: PiJobSpec = MIRROR_SPEC): MirrorShelter["state"] {
+  if (result === "not-connected") return "off";
+  if (ageHours === null || ageHours > spec.failAfterHours) return "fail";
+  if (ageHours > spec.warnAfterHours || (result !== null && result !== "ok")) return "warn";
+  return "ok";
+}
+
+function parseShelters(spec: PiJobSpec, v: unknown, now: Date): Record<string, MirrorShelter> | null {
+  if (spec !== MIRROR_SPEC || !v || typeof v !== "object" || Array.isArray(v)) return null;
+  const out: Record<string, MirrorShelter> = {};
+  for (const [key, entry] of Object.entries(v as Record<string, unknown>)) {
+    if (!entry || typeof entry !== "object") continue;
+    const e = entry as Record<string, unknown>;
+    const result = str(e.result);
+    const lastSuccess = str(e.lastSuccess);
+    const t = when(lastSuccess);
+    const ageHours = t === null ? null : Math.max(0, Math.round(((now.getTime() - t) / HOUR) * 10) / 10);
+    out[key] = { state: judgeMirrorShelter(result, ageHours, spec), result, lastSuccess, ageHours };
+  }
+  return out;
+}
+
+/**
  * A status file that could not be opened. Missing is RED, as loud as a failed
  * run: on 2026-11-12 the disk did not reopen after a reboot, the mount point was
  * an empty folder, and this is exactly what that looks like. A file this app's
@@ -188,6 +224,64 @@ export function unopenedJudgement(spec: PiJobSpec, err: unknown, where: string):
         : `No status file at ${where}: the spare boot clone has never run, or its status has been removed.`,
     facts: { ...EMPTY, unreadable: "missing" },
   };
+}
+
+/**
+ * Off the Pi (the Worker's alert run), ask the Pi's own health feed (#pjmal), exactly as askPiAboutUps does. The feed
+ * carries the state, the age in hours and, for the mirror, each shelter's half keyed by tag (health-feed.ts), never
+ * error text, so the reason is rebuilt from the numbers. Shelters come back keyed by TAG; the caller, which knows the
+ * shelter keys, re-keys them. A Pi that does not answer is amber, never green and never a silent grey.
+ */
+export async function askPiAboutJob(
+  which: "driveMirror" | "spareClone",
+  host: string,
+  originKey: string,
+  token: string,
+  fetchImpl: typeof fetch = fetch,
+): Promise<PiJobJudgement> {
+  const spec = which === "driveMirror" ? MIRROR_SPEC : CLONE_SPEC;
+  const unreachable = (why: string): PiJobJudgement => ({
+    state: "warn",
+    error: `Could not ask the Pi about the ${spec.name}: ${why}`,
+    facts: { ...EMPTY, unreadable: "noAnswer" },
+  });
+  try {
+    const res = await fetchImpl(`https://${host}/api/status/health`, {
+      cache: "no-store",
+      headers: { "x-origin-key": originKey, authorization: `Bearer ${token}` },
+      signal: AbortSignal.timeout(3_500),
+    });
+    if (!res.ok) return unreachable(`the Pi's health feed answered ${res.status}.`);
+    const body = (await res.json()) as {
+      checks?: Record<string, { state?: unknown; checkedAt?: unknown }>;
+      numbers?: Record<string, unknown>;
+      driveMirrorShelters?: Record<string, { state?: unknown; ageHours?: unknown; result?: unknown }>;
+    };
+    const state = body.checks?.[which]?.state;
+    if (state !== "ok" && state !== "warn" && state !== "fail" && state !== "off") return unreachable(`its feed had no ${spec.name} state.`);
+    const n = body.numbers?.[which === "driveMirror" ? "driveMirrorLastSuccessAgeHours" : "spareCloneLastSuccessAgeHours"];
+    const ageHours = typeof n === "number" && Number.isFinite(n) ? n : null;
+    const lastSuccess = ageHours === null ? null : new Date(Date.now() - ageHours * HOUR).toISOString();
+    let shelters: Record<string, MirrorShelter> | null = null;
+    if (which === "driveMirror" && body.driveMirrorShelters && typeof body.driveMirrorShelters === "object") {
+      shelters = {};
+      for (const [tag, s] of Object.entries(body.driveMirrorShelters)) {
+        const st = s?.state;
+        if (st !== "ok" && st !== "warn" && st !== "fail" && st !== "off") continue;
+        const age = typeof s.ageHours === "number" && Number.isFinite(s.ageHours) ? s.ageHours : null;
+        shelters[tag] = { state: st, ageHours: age, result: typeof s.result === "string" ? s.result : null, lastSuccess: age === null ? null : new Date(Date.now() - age * HOUR).toISOString() };
+      }
+    }
+    const facts: PiJobFacts = { ...EMPTY, unreadable: null, lastSuccess, ageHours, result: null, shelters };
+    if (state === "ok" || state === "off") return { state, facts };
+    return {
+      state,
+      error: `The Pi reports the ${spec.name} as ${state === "fail" ? "failing" : "needing attention"}${ageHours === null ? ": it has never completed a run" : `: last succeeded ${days(ageHours)} ago`}. Settings → System status, drawn by the Pi, has the detail.`,
+      facts,
+    };
+  } catch (err) {
+    return unreachable(err instanceof Error ? err.message : String(err));
+  }
 }
 
 /** The tile on a machine that is not the Pi: neither job runs here. */

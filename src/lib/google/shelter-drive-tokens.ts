@@ -47,7 +47,7 @@ async function probe(row: DriveCredentialRow): Promise<{ status: "ok" | "dead" |
 }
 
 /** Sign-in emails of one shelter's admins (the Admin role is the flag roles.is_admin, 0277). */
-async function adminEmailsOf(shelterId: string): Promise<string[]> {
+export async function adminEmailsOf(shelterId: string): Promise<string[]> {
   const db = createAdminClient({ shelterId });
   const { data, error } = await db
     .from("user_roles")
