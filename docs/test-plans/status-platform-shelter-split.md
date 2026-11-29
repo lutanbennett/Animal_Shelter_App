@@ -91,8 +91,8 @@
 
 ### On the deployed build
 
-- [ ] Deployed to test — pending: the branch's own test deploy, result recorded in the PR body
-- [ ] Smoke-tested on `test.lannacare.org` — pending: the test Worker's alert run writing real `driveMirror` and `spareClone` rows (#pjmal's done-when)
+- [x] Deployed to test — `node scripts/deploy.mjs --env test` from this branch at 821ef0b29, Worker version f57c8276, exit 0
+- [ ] Smoke-tested on `test.lannacare.org` — pending: the test Pi itself must run a build with the Pi-jobs tiles. Its feed (read directly, 16:18 UTC) carries `ups` and no `driveMirror` or `spareClone`, so the test Worker cannot yet write a real row. The 16:15 run wrote both as `off`, which this branch would only write if it never asked the Pi; not explained, for the next session to read in the Worker logs
 - [ ] **Timezone-sensitive behaviour proved** — n/a: ages are hours since an ISO instant; no "today"
 - [x] **Boundary or banding change** — the shelter half reuses the mirror's own 30 h / 50 h bands; tests cover both sides (fresh ok, fresh but failed = amber, 2 days = red)
 - [ ] **Evidence pasted is the tool's actual output** — deferred: release manager, for the deploy output; the gates output is pasted unedited

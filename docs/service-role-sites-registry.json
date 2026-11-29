@@ -402,6 +402,16 @@
       "reason": "Installation monitoring: checkAlerts reads Pi/Worker health and mails the admins; its run log and test requests are platform tables (status_alert_checks/runs/test_requests take no shelter_id, 0392). Deliberately cross-shelter, measured by reachability in docs/decisions/2026-11-17-tenancy-part5-policies.md question 2."
     },
     {
+      "id": "src/lib/status/alerts.ts#shelterIdByKey",
+      "classification": "cross-shelter",
+      "reason": "Installation monitoring (#stspl): turns the shelters.key a Drive-mirror alert row names into that shelter's id, so the mail goes to that shelter's admins (adminEmailsOf). Reads shelters.id only, by key, from the Worker cron, which carries no shelter."
+    },
+    {
+      "id": "src/lib/status/health.ts#checkDriveMirror",
+      "classification": "cross-shelter",
+      "reason": "Installation monitoring (#pjmal): reads every shelters.key to match the Pi feed's per-shelter mirror tags (health-feed.ts shelterTag) back to shelters. Keys only; the mirror itself covers every shelter."
+    },
+    {
       "id": "src/lib/status/alerts.ts#recordRun",
       "classification": "cross-shelter",
       "reason": "Installation monitoring: checkAlerts reads Pi/Worker health and mails the admins; its run log and test requests are platform tables (status_alert_checks/runs/test_requests take no shelter_id, 0392). Deliberately cross-shelter, measured by reachability in docs/decisions/2026-11-17-tenancy-part5-policies.md question 2."

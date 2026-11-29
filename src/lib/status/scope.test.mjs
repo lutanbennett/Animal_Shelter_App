@@ -22,8 +22,8 @@ test("a both check is on both pages; the others on one", () => {
 });
 
 test("a shelter row key round-trips, and a plain key is not one", () => {
-  assert.equal(shelterRowKey("driveMirror", "lanna"), "driveMirror:lanna");
-  assert.deepEqual(parseShelterRowKey("driveMirror:lanna"), { key: "driveMirror", shelterKey: "lanna" });
+  assert.equal(shelterRowKey("driveMirror", "first-shelter"), "driveMirror:first-shelter");
+  assert.deepEqual(parseShelterRowKey("driveMirror:first-shelter"), { key: "driveMirror", shelterKey: "first-shelter" });
   assert.equal(parseShelterRowKey("driveMirror"), null);
-  assert.equal(parseShelterRowKey("nonsense:lanna"), null);
+  assert.equal(parseShelterRowKey("nonsense:first-shelter"), null);
 });
