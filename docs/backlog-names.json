@@ -1,4 +1,5 @@
 {
+  "pfwrt": "Product front door saves nothing",
   "83137": "Per-environment deploy secrets",
   "cpstr": "System origins and Cooper tribute",
   "thchr": "App chrome on Thai product page",
@@ -97,5 +98,6 @@
   "tstrm": "Test shelters off production",
   "sndpt": "A sandpit for trial shelters",
   "nodep": "Add a shelter without deploying",
-  "notrk": "No tracking of signed-in staff"
+  "notrk": "No tracking of signed-in staff",
+  "upsml": "UPS battery alert mail"
 }
