@@ -342,6 +342,14 @@ Never copy another plan's outstanding items into the cut plan's own
 **Left for manual verification** table — they belong to their plans and their
 signatures, and copying them gives them a second home that nothing closes.
 
+### Check the Cloudflare tokens have not lapsed (every release, before any deploy)
+
+In the main checkout: `node scripts/check-credential-expiry.mjs`. It asks Cloudflare, with each token in every
+`.env.deploy.*` file, whether it still works and when it expires, and prints names and dates only. **Exit 1** means a
+token is dead or lapses within 14 days: replace it before deploying. A `soon` line (within 42 days) is a note for
+the release record. The app-held tokens are also on Settings → System status; the deploy-side ones are only seen
+here (`docs/decisions/2026-11-29-credential-expiry-warning.md`).
+
 ### Audit the production dependencies (every release, before any deploy)
 
 The PR `audit` job runs only on a PR that changes `package.json` or `package-lock.json`

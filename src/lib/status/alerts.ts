@@ -131,7 +131,7 @@ const isRed = (key: HealthCheckKey, report: HealthReport) =>
 /** What a person can do about a red check, appended to its line in the mail. */
 const ADVICE: Partial<Record<HealthCheckKey, string>> = {
   credentials:
-    "A Cloudflare token the app uses has expired, been cancelled, or lapses within two weeks. The line above names which one (by its setting name, never its value). Make a replacement in the Cloudflare dashboard with the same permissions, put it in the environment's deploy file, and redeploy. Which token is which, and what each one is for: Cloudflare API tokens.md on Lutan's Desktop.",
+    "A Cloudflare token the app uses has expired, been cancelled, or lapses within two weeks. The line above names which one (by its setting name, never its value). Make a replacement in the Cloudflare dashboard with the same permissions, put it in the environment's deploy file, and redeploy. The person who runs the deployment keeps the list of which token is which.",
   driveMirror:
     "The second copy of the shelter's Drive, on the encrypted disk at the Pi, has stopped updating. The usual cause is a reboot after which the disk was not unlocked and mounted. First check, on the Pi: systemctl status drive-mirror.service, then whether the encrypted mirror disk is mounted (docs/pi-hosting.md, section Drive mirror).",
   spareClone:

@@ -70,6 +70,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "Settings → System status has a new Credential expiry tile: for each Cloudflare key the app uses, whether it still works and when it expires. It turns amber six weeks before a key expires and red two weeks before, and admins get an email if one stops working or is about to.", admin: true },
   "The privacy notice now says plainly that the app keeps a record of the changes you make, but does not track which pages you open, how long you spend on them, or what you click.",
   "On the CooperJaidee product website, the feature pages are now in a Product menu at the top, with a line about each, and the sign-in links have moved from the bottom of the home page to the top right of every product page.",
   { text: "When you register a new animal, the name warning now also checks the other names an animal goes by, and no longer lists numbered animals like Tiger 2 and Tiger 3 as look-alikes of each other.", cards: ["residents"] },
