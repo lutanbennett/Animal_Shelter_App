@@ -9,6 +9,10 @@
 // Survivors, by NAME, each with its reason in checkable terms (the shape check-thai-dictionary.mjs uses for its own
 // allow-lists). A name that no longer exists in the catalogue is reported STALE, so an entry cannot outlive its object.
 export const ALLOWED = {
+  "table:public.trial_sample_rows": {
+    reason:
+      "the trial sample registry (0452, #sndpt): RLS on, NO policy and NO right for anon or authenticated, so no login reaches it under any owner; only the operator scripts (Management API) and nothing else read it. A definer_all policy would be the only policy on it and buys nothing; supabase/harness/trial_sample_rows.sql asserts no grants and no policy (docs/decisions/2026-11-29-trial-shelters-wipes.md).",
+  },
   "view:private.app_users": {
     reason:
       "joins auth.users, which has RLS on and no policies, and `postgres` cannot add one (Supabase owns `auth`); " +
