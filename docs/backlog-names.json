@@ -101,5 +101,6 @@
   "nodep": "Add a shelter without deploying",
   "notrk": "No tracking of signed-in staff",
   "upsml": "UPS battery alert mail",
-  "mrmlt": "Mirror every shelter's Drive"
+  "mrmlt": "Mirror every shelter's Drive",
+  "cftkx": "Cloudflare purge token expires"
 }
