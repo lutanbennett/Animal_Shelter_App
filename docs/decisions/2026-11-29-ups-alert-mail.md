@@ -59,8 +59,9 @@ Test had it unset too; this stream gave test its own test-only value (main check
 
 - **The test Worker holds no `ORIGIN_KEY`**, so Cloudflare's rule on `test-pi.lannacare.org` refuses
   its direct read (403, measured 11:30 UTC). `docs/pi-hosting.md` says test carries production's
-  value; nothing in the test deploy layer supplies it. Setting it is Lutan's call (it is
-  production's key), and it is what the test proof of this change waits on.
+  value; nothing in the test deploy layer supplies it. FIXED the same day: Lutan approved
+  copying production's key; set on the test Worker and in the main checkout's `.env.deploy.test`,
+  after which the 11:45 run's `ups` row read `ok`.
 - **`checkOrigin()` reads that 403 as green.** It only treats gateway codes as "Pi down", so the
   Pi tile says healthy while the Worker's direct requests are being refused. Not changed here.
 - **Not established:** why ordinary test pages still report `x-lanna-served-by: pi` with no key on

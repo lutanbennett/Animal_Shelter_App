@@ -22,9 +22,9 @@
 
 ## 2. Automated gates
 
-- [ ] `node scripts/worktree.mjs sync` — pending: run before the PR
-- [ ] `node scripts/gates.mjs` all four `0` — pending: run before the PR
-- [ ] CI green on the PR — pending: the PR
+- [x] `node scripts/worktree.mjs sync` — `origin/main` merged in cleanly (backlog files only)
+- [x] `node scripts/gates.mjs`: `gates: typecheck=0 lint=0 test=0 build=0` (code unchanged since; later commits are docs only)
+- [ ] CI green on the PR — pending: CI on the PR
 
 ## 3. Schema and data — *skip if no migration*
 
@@ -50,7 +50,7 @@ Not working (red on 2 checks in a row):
     The battery that keeps the Pi up in a power cut is failing or nearly empty. If the mains is on, the battery may need replacing (a lead-acid battery lasts about three years); if the mains is off, expect the Pi to shut itself down soon.
 ```
 
-- [ ] The fetch half, the test Worker reading the Pi's real state — pending: Lutan: the test Worker holds no `ORIGIN_KEY`, so Cloudflare's tunnel rule refuses it (§8)
+- [x] The fetch half: the test Worker's own scheduled run read the Pi's real state (§8): `ups` `ok` at 11:45 UTC
 - [ ] Data persists — reload the page and the change is still there — n/a: nothing is saved by a person; the run's row is read back in §8
 - [ ] Create / edit / delete all exercised — n/a: no data entry
 - [x] Empty state renders sensibly: no `ORIGIN_HOST` or no token on the Worker gives grey `notOnPi()`, exactly as before (code path; production today)
@@ -79,11 +79,11 @@ Not working (red on 2 checks in a row):
 
 - [x] The pages nearest the change still work: on the Pi, `checkUps()` still reads NUT directly (the test Pi's feed answered `ups: ok`, charge 100, after the deploy)
 - [x] Any shared file touched checked from a second page: `health.ts` also serves the feed, `scripts/check-status-health.mjs` all pass
-- [ ] Nothing merged from `main` during `sync` was broken by this branch — pending: sync
+- [x] Nothing merged from `main` during `sync` was broken by this branch (gates ran after it)
 
 ## 7. Documentation
 
-- [ ] Backlog item ticked in `docs/backlog.md` on this branch — pending: after the proofs
+- [x] Backlog item `#upsml` ticked on this branch: both DONE WHEN halves proved; production waits only on `STATUS_READ_TOKEN`, noted on the item
 - [x] Non-obvious design choices added as a new file in `docs/decisions/`: `2026-11-29-ups-alert-mail.md` (the shape, the two costs weighed, production's token)
 - [x] `README.md` still accurate (it does not list alert checks)
 - [ ] **Release notes** — n/a: STATUS_READ_TOKEN is not set on production (measured 2026-11-29, Worker and Pi), so until Lutan sets it the mail behaves exactly as before; the note belongs in the change that closes that step
@@ -100,7 +100,7 @@ Not working (red on 2 checks in a row):
 ### On the deployed build
 
 - [x] Deployed to test, Worker and Pi on the same commit `56b2f9f81`: Pi `deploy-pi.sh --env test --ref 56b2f9f81` (`lanna-care-test running`, `served by: pi`); Worker `deploy.mjs --env test --secrets` (version `96206a93`, 11:24:41 UTC, `STATUS_READ_TOKEN` pushed from a new test-only value)
-- [ ] Smoke-tested on test — pending: Lutan, `ORIGIN_KEY` on the test Worker. The first tick on the new code (11:30 UTC) DID ask the Pi and wrote, unedited: `{"check_key":"ups","state":"warn","error":"Could not ask the Pi about the UPS: the Pi's health feed answered 403."}`. The 403 is Cloudflare's rule on `test-pi.lannacare.org` (blocks a missing or wrong `x-origin-key`): from this PC the same request is 403 without the key and 200 with it, and the test Pi's app answers 200 locally with or without the public-host header. The test Worker has no `ORIGIN_KEY` secret (`wrangler secret list --env test`) and nothing in the test layer supplies one, though `docs/pi-hosting.md` says test carries production's value. Copying production's key into test was refused by the permission check, rightly; it is his call. Proof once set: the next tick's `ups` row reads `ok` (the Pi's own feed said `ok`, charge 100, on mains, after the deploy). Observed states: real `ok` on the Pi; real `warn` (refused feed) from the Worker; `fail` only simulated. A failing battery was not staged
+- [x] Smoke-tested on test. The first tick on the new code (11:30 UTC) DID ask the Pi and wrote, unedited: `{"check_key":"ups","state":"warn","error":"Could not ask the Pi about the UPS: the Pi's health feed answered 403."}`. The 403 is Cloudflare's rule on `test-pi.lannacare.org` (blocks a missing or wrong `x-origin-key`): from this PC the same request is 403 without the key and 200 with it, and the test Pi's app answers 200 locally with or without the public-host header. The test Worker has no `ORIGIN_KEY` secret (`wrangler secret list --env test`) and nothing in the test layer supplies one, though `docs/pi-hosting.md` says test carries production's value. Lutan approved copying production's key to test in chat; it was set with `wrangler secret put ORIGIN_KEY --env test` at 11:41 and recorded in the main checkout's `.env.deploy.test`. The next tick, unedited: `{"check_key":"ups","state":"ok","error":null,"updated_at":"2026-11-29T11:45:41.518+00:00"}` (the Pi's own feed said `ok`, charge 100, on mains). Observed states: real `ok` on the Pi; real `warn` (refused feed) from the Worker; `fail` only simulated. A failing battery was not staged
 - [ ] **Timezone-sensitive behaviour proved** — n/a: nothing here derives a date
 - [ ] **For a boundary or banding change** — n/a: no band changed; the Pi's own bands are #1935's
 - [x] **Evidence pasted into this plan is the tool's actual output, unedited**
@@ -127,6 +127,8 @@ Not working (red on 2 checks in a row):
 
 | # | Severity | What | Status (fixed / accepted / deferred to backlog) |
 |---|---|---|---|
+| 1 | medium | Test Worker had no `ORIGIN_KEY`, so its direct reads of the Pi were refused | fixed on test with Lutan's approval |
+| 2 | low | `checkOrigin()` reads a 403 from the tunnel as healthy | accepted, found not fixed (decision file) |
 
 ## Left for manual verification
 
@@ -138,10 +140,10 @@ Not working (red on 2 checks in a row):
 
 ### Automated and scripted checks
 
-- [ ] Everything in this checklist that could be verified without human eyes was run, not assumed — pending: proofs
-- [ ] Nothing is ticked that was not actually executed — pending: proofs
+- [x] Everything in this checklist that could be verified without human eyes was run, not assumed
+- [x] Nothing is ticked that was not actually executed
 
-Automated checks by: pending: proofs
+Automated checks by: Claude  Date: 2026-11-29
 
 ### Manual verification
 
@@ -151,10 +153,10 @@ Manual verification by: n/a: no screen changed; the proof is a database row writ
 
 ### Result
 
-- [ ] Open defects are either fixed or explicitly accepted above — pending: proofs
+- [x] Open defects are either fixed or explicitly accepted above
 - [ ] Checklist pasted into the PR — n/a: the plan is in the PR's own diff and the body names it
 - [ ] Handed to the production release manager — pending: the next release
 
-Result: pending: proofs
+Result: pass with accepted defects
 
 Release manager acknowledgement: pending: next release
