@@ -23,7 +23,15 @@
 ## 2. Automated gates
 
 - [x] `node scripts/worktree.mjs sync` — `origin/main` merged in cleanly ("Already up to date")
-- [ ] `node scripts/gates.mjs` ends with one line of the shape `gates: typecheck=<N> lint=<N> test=<N> build=<N>` — pending: run on the PR head, output pasted here
+- [x] `node scripts/gates.mjs` ends with one line of the shape `gates: typecheck=<N> lint=<N> test=<N> build=<N>`, every `<N>` `0` (run at `dceea48dd`; the commit adding this paste changes only this file):
+
+```
+=== gates: typecheck exited 0 after 56s
+=== gates: lint exited 0 after 711s
+=== gates: test exited 0 after 121s
+=== gates: build exited 0 after 390s
+gates: typecheck=0 lint=0 test=0 build=0
+```
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
 
 ## 3. Schema and data — *skip if no migration*
