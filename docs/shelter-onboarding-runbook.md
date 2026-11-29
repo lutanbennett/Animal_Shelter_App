@@ -76,13 +76,13 @@ in angle brackets, like `<the shelter's host>`.
 ## The order
 
 1. Create the shelter's rows (shelter and host).
-2. Put the host on Cloudflare.
+2. Make the host answer (one press, after part A for an own domain).
 3. Create the shelter's Google account and its Drive folder and calendar.
 4. Connect the Drive.
 5. Connect the calendar.
 6. Set the shelter's names, receipt series and lookup lists.
 7. Set up the shelter's roles and cards.
-8. Deploy.
+8. Deploy (only when a release is due; a new shelter does not wait for it).
 9. Check it.
 
 A shelter leaving is a separate section at the end.
@@ -149,26 +149,25 @@ you are a product administrator **and** have passed the two-step code.
 - The shelter's key is used by every script below as `--shelter <key>`. Write it
   down.
 - The checklist shows what is done and what is next, so you can stop and come back.
-- **The card's Drive and Calendar lines say *"the shelter's own Admin does this in
-  its Settings"*. That is not true yet:** Settings only *shows* the status. The
-  connection is Steps 4 and 5, typed in a terminal.
+- The card's Drive and Calendar lines are done by the **shelter's own Admin**, who
+  presses **Connect** in the shelter's Settings (Steps 4 and 5). No terminal.
 - A shelter cannot be deleted from the screen (see "A shelter leaving").
 
-## Step 2. Put the host on Cloudflare  **[LUTAN ONLY]**
+## Step 2. Make the host answer  **[ADMIN SCREEN]** (product administrator), plus **[LUTAN ONLY]** for an own domain's part A
 
 A host answers only if Cloudflare is told to send it to the app. This step takes a
 shelter's web address from "they own it" (or "they want one") to "it answers".
-**Not yet rehearsed** (see "What has been rehearsed").
+**Since `#nodep` (2026-11-29) that is one press on the console: no pull request and
+no deploy.** Pressed on test 2026-11-29 (see "What has been rehearsed").
 
-**Which kind of host is it?** Decide first, because the middle of this step differs.
+**Which kind of host is it?** Decide first, because an own domain has a part A.
 
 | | The shelter's **own domain** (e.g. `<shelter>.org`) | A **`cooperjaidee.org` sub-host** (e.g. `<shelter-key>.cooperjaidee.org`) |
 |---|---|---|
 | Needs the shelter | Yes: their registrar login, and their agreement to change nameservers | No |
 | A. Domain into your Cloudflare | **Yes, part A below** (can take minutes to days) | **Skip**: `cooperjaidee.org` is already in your account |
-| B. Route in `wrangler.jsonc` | Yes | Yes |
-| C. Deploy (Step 8) | Yes | Yes |
-| Certificate | Automatic, once the zone is Active | Automatic. **First level only**: `x.cooperjaidee.org`, never `x.y.cooperjaidee.org` (the free certificate does not cover a second level) |
+| B. **Attach now** on the console | Yes | Yes |
+| Certificate | Automatic, made by Cloudflare at the press | Automatic, made by Cloudflare at the press |
 
 **Why one host at a time.** A wildcard (every sub-host at once) is possible only
 as a *zone route*, never as a *custom domain*, and the app is served as a custom
@@ -200,31 +199,45 @@ move with it, so say so first).
    never ask for or keep their password.**
 4. **Wait.** The domain becomes *Active* in Cloudflare when the registrar's change
    has spread: minutes to a couple of days, depending on the old settings. Nobody
-   can speed it up. Cloudflare emails when it is done; the dashboard shows *Active*.
-   Do not continue to B until it does.
+   can speed it up; it is the shelter's clock, not ours. Cloudflare emails when it is
+   done; the dashboard shows *Active*. You may press B before then (see below).
 
-### B. Both kinds: add the route (a pull request)
+### B. Both kinds: press **Attach now**  **[ADMIN SCREEN]**
 
-The list of hosts lives in `wrangler.jsonc`, in the `routes` list for the
-environment (test, UAT or production), each as
-`{ "pattern": "<the shelter's host>", "custom_domain": true }`.
+1. On the console, open the shelter's **Settings**, then its **Website** tab. The
+   host you added in Step 1 is listed with an **Attach now** button.
+2. Press **Attach now**. The one press does two things: it attaches the host to this
+   environment at Cloudflare **straight away** (Cloudflare makes the DNS record and
+   the certificate itself), and it records the host so **every later deploy keeps
+   it**. Expected: *"<host> is attached. Cloudflare is making its certificate…"*, and
+   the host shows *(attached)*.
+3. Within about a minute, press **Check it answers**. Expected: it answers.
+4. Do the same for a `www.` form, if the shelter has one (add it in Step 1 first).
 
-1. A developer adds the host to the right `routes` list, in a pull request.
-   **[TERMINAL]** Until that is merged, nothing happens.
-2. Do the same for a `www.` form, if the shelter has one.
+Nothing here waits for a deploy: the address answers now, and Step 8 is not a
+condition of it. **Detach** takes it off at once, and later deploys leave it off.
 
-### C. Both kinds: deploy
+**If Cloudflare refuses, nothing is attached and nothing is recorded,** and the
+screen says Cloudflare's own reason:
 
-The deploy in Step 8 creates the Cloudflare record from that list. If it reports
-the host already belongs to something else, stop and look: do not remove another
-record to make room.
+| It says | Meaning | What to do |
+|---|---|---|
+| *This environment has no Cloudflare key for attaching addresses* | `CLOUDFLARE_WORKERS_DOMAIN_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` are not set for this environment. | **[LUTAN ONLY]** create the token (Account → Workers Scripts → Edit only) and set both (`docs/decisions/2026-11-29-shelter-address-no-deploy.md`). |
+| *the domain of <host> is not in our Cloudflare account* | Part A not done, or the host is misspelt. | Check the spelling; for an own domain, do part A. |
+| *is not a usable web address* | A space, a double dot or similar. | Remove the host and add it again, spelt right. |
+| *is already attached to another site* | The host is on another Worker (another environment, or something else). | Stop and look; do not detach someone else's to make room. |
 
-**Expected:** after the deploy, `https://<the shelter's host>` answers with a
-valid certificate and **shows the shelter's under-construction page** (see the next
-section: that is correct, not a fault). It never shows another shelter's content.
-**If it does not answer at all**, the usual causes are: the zone is not yet Active
-(A4), the route is missing from the environment you deployed, or the host was
-mistyped in Step 1 or in the route.
+**An own domain whose zone is not yet Active:** the console offers the press anyway
+and lets Cloudflare decide. If Cloudflare accepts it, the host is recorded and starts
+answering by itself once the nameservers move, with no further press; if it refuses,
+it says so and nothing is kept. Either way no button waits on the shelter's
+registrar.
+
+**Expected:** `https://<the shelter's host>` answers with a valid certificate and
+**shows the shelter's under-construction page** (see the next section: that is
+correct, not a fault). It never shows another shelter's content. **If it does not
+answer**, the usual causes are: the zone is not yet Active (A4), or the host was
+mistyped in Step 1.
 
 ### The website is LOCKED when you finish, on purpose
 
@@ -274,14 +287,18 @@ deployment floor is holding a shelter more closed than you set it. The same tab 
 **Check it answers** button beside each address, which says whether the host replies at
 all, so "I added it and nothing happens" is visible before you go looking.
 
-**Who can do what here.** The Cloudflare parts (A, and the deploy in C) are
-**[LUTAN ONLY]**: they need your Cloudflare account and the production deploy. B is
-a developer's pull request. Nothing in the console changes who can do this.
+**Who can do what here.** Part A is **[LUTAN ONLY]**: it needs your Cloudflare
+account and the shelter's registrar contact. B is a product administrator's press on
+the console; no developer, pull request or deploy is involved.
 
 ## Step 3. The shelter's own Google account  **[LUTAN ONLY]**
 
 Each shelter keeps its files and its calendar in **its own** Google account, not
 yours and not another shelter's.
+
+**With the Connect screen (Steps 4 and 5), point 1 is all that is needed:** the
+screen makes the Drive folder and the calendar itself and asks for no id, client or
+token. Points 2 to 6 are only for the terminal fallback at the end of Steps 4 and 5.
 
 1. Create the Google account for the shelter (or use one the shelter already has).
    Creating an account is yours alone.
@@ -320,7 +337,28 @@ The command line is saved in your PowerShell history. Set them as environment
 variables as shown (they last only in that window), and **close the window when
 you have finished**. Do not type a secret as `--something value`.
 
-## Step 4. Connect the Drive  **[TERMINAL]** (secrets are **[LUTAN ONLY]** to produce)
+## Step 4. Connect the Drive  **[ADMIN SCREEN]** (the shelter's Admin)
+
+**The path (since `#drvcl`, 2026-11-22; production's web client live 2026-11-23):**
+
+1. Sign in as the shelter's Admin and open **Settings**. Beside *Photo storage
+   (Google Drive)* press **Connect**.
+2. Google asks which account: choose **the shelter's own Google account** (Step 3),
+   and press **Allow**, leaving every box ticked.
+3. Expected, back in Settings: *"Google Drive is connected. A folder for your shelter
+   was made in that Drive."* There is no folder id to copy: the app makes the folder.
+
+The screen asks only for access to files the app itself makes (`drive.file`), so it
+normally shows **no** *"Google hasn't verified this app"* page. If Google does show
+one, press **Advanced** and continue: expected for this app, recorded on `#cn7gk`,
+not a fault. (That page was met on 2026-11-19 by the terminal route below, whose token
+asks the full `drive` permission.) If the screen says *"Connecting is not switched on
+for this system yet"*, the environment lacks `GOOGLE_CONNECT_CLIENT_ID` /
+`GOOGLE_CONNECT_CLIENT_SECRET`.
+
+### Fallback: the terminal  **[TERMINAL]** (secrets are **[LUTAN ONLY]** to produce)
+
+Use this only if the screen cannot be used. It needs Step 3's points 2 to 5.
 
 The script is `scripts/connect-shelter-drive.mjs`. It asks Google whether the
 account really can open the folder, then writes the shelter's credentials
@@ -370,7 +408,19 @@ is two shelters each uploading to its own, different Google account at the same
 time; that needs a second Google account made by you. The proof is backlog
 **`#cn7gk`**. When it is done, delete this paragraph.
 
-## Step 5. Connect the calendar  **[TERMINAL]**
+## Step 5. Connect the calendar  **[ADMIN SCREEN]** (the shelter's Admin)
+
+**The path:** in the shelter's **Settings**, beside *Vet-visit calendar (Google
+Calendar)*, press **Connect**, choose the shelter's own Google account and press
+**Allow**. Expected: *"Google Calendar is connected. The app made a new calendar in
+that account for your vet visits…"*. The app makes the calendar, so there is no
+calendar id to copy. Its permission is narrow and shows no "unverified app" page. The
+calendar may be a different Google account from the Drive; each Connect is separate,
+and one refused cannot disturb the other.
+
+### Fallback: the terminal  **[TERMINAL]**
+
+Use this only if the screen cannot be used. It needs Step 3's points 3 and 6.
 
 The script is `scripts/connect-shelter-calendar.mjs`. The same three secrets, in
 the same way (but the refresh token is the **calendar** one from Step 3), and optionally the account's address so an Admin can see which
@@ -456,6 +506,11 @@ then the next.
 **Fixed (PR #1764, checked 2026-11-20).** On a shelter whose only role is Admin the page now opens and offers **Create a role**, as in the picture above. This step can be finished by you alone.
 
 ## Step 8. Deploy  **[LUTAN ONLY]** for production
+
+**A new shelter does not need this step to answer.** Its address was attached in
+Step 2 and every deploy keeps it (the deploy re-asserts each attached host, and its
+plan line *"attached hosts re-asserted as --domain"* names them). Deploy only when a
+release is due anyway.
 
 The Worker deploy to production is yours by standing instruction. Test and uat
 deploys follow `docs/release-procedure.md`. Always plan before you do:
@@ -638,7 +693,11 @@ partial pass on 2026-11-19 could not press the console: it is superseded.)
 - **Stopped by a fault, not by a missing step: Step 7** (Who does what fails on a
   shelter with only its Admin role) **and the shelter-leaving export** (the
   registry misses three tables). Both are written in their steps above.
-- **Not rehearsed, and who must do it:** Step 2 (Cloudflare) and Step 8
+- **Step 2B pressed on test, 2026-11-29 (`#nodep`):** **Attach now** on a disposable
+  `lannacare.org` sub-host; it answered within the minute, and a test deploy afterwards
+  kept it with its Cloudflare id unchanged (`docs/decisions/2026-11-29-shelter-address-no-deploy.md`).
+  Part A (an own domain's nameservers) was not rehearsed.
+- **Not rehearsed, and who must do it:** Step 2A (an own domain into Cloudflare) and Step 8
   (production deploy) are yours; Step 3 and the secrets of Steps 4 and 5 need a
   Google account you create; Step 9 items 4 and 5 (a photo reaching the shelter's
   own Drive; nothing leaking between two hosts) need Steps 4 and 8 first; the

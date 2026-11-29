@@ -792,6 +792,14 @@
     {
       "name": "STATUS_ALERT_SIMULATE_FAIL",
       "gates": "Makes a status alert fail on purpose, for testing the alert."
+    },
+    {
+      "name": "CLOUDFLARE_WORKERS_DOMAIN_TOKEN",
+      "gates": "Attaching and detaching a shelter's web address at Cloudflare from the product console (#nodep). Unset, the press says so and changes nothing. Decides no role's access: the console is gated by the product-administrator list plus aal2."
+    },
+    {
+      "name": "CLOUDFLARE_ACCOUNT_ID",
+      "gates": "The Cloudflare account the address attach above is made in (#nodep). Not a credential; decides no role's access."
     }
   ],
   "counters": [
