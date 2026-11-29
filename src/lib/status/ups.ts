@@ -199,3 +199,61 @@ export async function readNutVars(
     );
   });
 }
+
+const UPS_STATES = new Set(["ok", "warn", "fail", "off"]);
+
+/**
+ * The Worker asks the Pi's own GET /api/status/health (#mzu7v), the feed Home
+ * Assistant reads: the same STATUS_READ_TOKEN, sent straight to the tunnel
+ * with the origin key, as checkOrigin() does. NO NEW PI ROUTE: the Pi cannot
+ * tell the Worker from a visitor (the Worker forwards every request with the
+ * origin key), so the only thing guarding this is the feed's own token.
+ * The feed carries states and numbers, never error text, so the reason in
+ * the mail is rebuilt from the numbers (docs/decisions/2026-11-29-ups-alert-mail.md).
+ */
+export async function askPiAboutUps(host: string, originKey: string, token: string, fetchImpl: typeof fetch = fetch): Promise<UpsJudgement> {
+  const empty = EMPTY;
+  const unreachable = (why: string): UpsJudgement => ({
+    state: "warn",
+    error: `Could not ask the Pi about the UPS: ${why}`,
+    facts: { ...empty, unreadable: "noAnswer" },
+  });
+  try {
+    const res = await fetchImpl(`https://${host}/api/status/health`, {
+      cache: "no-store",
+      headers: { "x-origin-key": originKey, authorization: `Bearer ${token}` },
+      signal: AbortSignal.timeout(3_500),
+    });
+    if (!res.ok) return unreachable(`the Pi's health feed answered ${res.status}.`);
+    const body = (await res.json()) as {
+      checks?: { ups?: { state?: unknown } };
+      numbers?: { upsBatteryChargePercent?: unknown; upsOnBattery?: unknown; upsRuntimeEstimateMinutes?: unknown };
+    };
+    const state = body.checks?.ups?.state;
+    if (typeof state !== "string" || !UPS_STATES.has(state)) return unreachable("its feed had no UPS state.");
+    const n = body.numbers ?? {};
+    const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : null);
+    const charge = num(n.upsBatteryChargePercent);
+    const minutes = num(n.upsRuntimeEstimateMinutes);
+    const facts: UpsFacts = {
+      ...empty,
+      status: n.upsOnBattery === true ? "OB" : n.upsOnBattery === false ? "OL" : null,
+      charge,
+      runtimeEstimateSeconds: minutes === null ? null : minutes * 60,
+      unreadable: null,
+    };
+    if (state === "ok" || state === "off") return { state, facts };
+    const parts = [
+      n.upsOnBattery === true ? "on battery (mains off)" : n.upsOnBattery === false ? "on mains" : null,
+      charge === null ? null : `charge ${charge}%`,
+      minutes === null ? null : `the unit estimates ${minutes} min left`,
+    ].filter(Boolean);
+    return {
+      state: state as "warn" | "fail",
+      error: `The Pi reports the UPS as ${state === "fail" ? "failing" : "needing attention"}${parts.length ? `: ${parts.join(", ")}` : ""}. Settings → System status, drawn by the Pi, has the detail.`,
+      facts,
+    };
+  } catch (err) {
+    return unreachable(err instanceof Error ? err.message : String(err));
+  }
+}
