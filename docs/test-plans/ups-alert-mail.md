@@ -1,0 +1,150 @@
+# Feature test plan
+
+## Header
+
+| | |
+|---|---|
+| Feature | The alert mail can see the UPS: on the Worker, `checkUps()` asks the Pi's own health feed |
+| Backlog item | `docs/backlog.md` → `#upsml` |
+| Branch / worktree | `claude/ups-alert-mail` @ `C:\Development\Animal_Shelter_ups-alert-mail` |
+| Dev server | `preview_start` name `dev-sim-ups` (dev with `STATUS_ALERT_SIMULATE_FAIL=ups`) → `http://localhost:3003` |
+| PR | pending: opened after gates |
+| Tested by / date | Claude / 2026-11-29 |
+| Carries a migration? | no (`status_alert_checks.check_key` is free text) |
+| Tested at SHA | `56b2f9f81` (deployed to test Worker and test Pi) |
+
+## 1. Scope and risk
+
+- [x] Change is described in one sentence, and it matches what the backlog item asked for: on the Worker, `checkUps()` reads the Pi's `GET /api/status/health` with the origin key and `STATUS_READ_TOKEN` and takes `checks.ups.state`, the item's proposed shape
+- [x] Files/areas touched listed: `src/lib/status/ups.ts` (+ `ups.test.mjs`), `src/lib/status/health.ts`, a comment in `src/lib/status/alerts.ts`, `src/lib/releases.ts`, `docs/decisions/2026-11-29-ups-alert-mail.md`, `docs/backlog.md`. No `worker/`, no migration, no new route
+- [x] Cards affected identified: none. No control, no page, no route added; the feed's token guard is unchanged
+- [x] Anything explicitly **out of scope** written down: setting `STATUS_READ_TOKEN` on production (Lutan's, decision file); the tile (#1935); the production deploy
+
+## 2. Automated gates
+
+- [ ] `node scripts/worktree.mjs sync` — pending: run before the PR
+- [ ] `node scripts/gates.mjs` all four `0` — pending: run before the PR
+- [ ] CI green on the PR — pending: the PR
+
+## 3. Schema and data — *skip if no migration*
+
+- [ ] Migration number is one above the highest on `main` — n/a: no migration
+- [ ] `node scripts/apply-migrations.mjs --status` reviewed before applying — n/a: no migration
+- [ ] `node scripts/apply-migrations.mjs --dry-run` reviewed — n/a: no migration
+- [ ] Applied to **dev** — n/a: no migration
+- [ ] File is re-runnable — n/a: no migration
+- [ ] Existing rows still read correctly after the change — n/a: no migration
+- [ ] **Constraints and defaults exercised against real rows** — n/a: no migration
+- [ ] Down-migration written — n/a: no migration
+- [ ] Production apply plan stated — n/a: no migration
+
+## 4. Functional checks
+
+- [ ] Happy path works end to end — pending: test Worker tick
+- [ ] Data persists — reload the page and the change is still there — n/a: nothing is saved by a person; the run's row is read back in §8
+- [ ] Create / edit / delete all exercised — n/a: no data entry
+- [x] Empty state renders sensibly: no `ORIGIN_HOST` or no token on the Worker gives grey `notOnPi()`, exactly as before (code path; production today)
+- [x] Invalid input is rejected with a readable message, not a crash: a 401 from the feed, a thrown fetch and a feed with an unknown state each give amber with a plain reason, never red and never green (`ups.test.mjs`, 3 new tests, 15/15 pass)
+- [x] Boundary cases checked: the feed's `fail` maps to red with a reason built from its numbers (on battery, charge, the unit's estimate); `ok` and `off` pass through (`ups.test.mjs`)
+
+### Role access matrix
+
+| Login (card(s) held) | Can reach | Expected | Result |
+|---|---|---|---|
+| signed out, no token | Pi `/api/status/health` | 401, unchanged | `scripts/check-status-health.mjs` passes |
+
+- [x] Every login above tested
+- [ ] A login that should not have access is blocked server-side — n/a: no new route or gate; the feed's token check is unchanged
+
+## 5. Cross-cutting
+
+- [ ] Nav entry correct — n/a: no nav change
+- [ ] Manual updated — n/a: the manual does not describe the alert mail check by check
+- [ ] Translatable strings go through the translation path — n/a: the new text is the alert mail's reason line, which like every other check's error is English-only server text
+- [ ] Mobile viewport (375px) — n/a: no UI change
+- [ ] Browser console clean — n/a: no client code
+- [ ] Network clean — n/a: no client requests
+
+## 6. Regression
+
+- [x] The pages nearest the change still work: on the Pi, `checkUps()` still reads NUT directly (the test Pi's feed answered `ups: ok`, charge 100, after the deploy)
+- [x] Any shared file touched checked from a second page: `health.ts` also serves the feed, `scripts/check-status-health.mjs` all pass
+- [ ] Nothing merged from `main` during `sync` was broken by this branch — pending: sync
+
+## 7. Documentation
+
+- [ ] Backlog item ticked in `docs/backlog.md` on this branch — pending: after the proofs
+- [x] Non-obvious design choices added as a new file in `docs/decisions/`: `2026-11-29-ups-alert-mail.md` (the shape, the two costs weighed, production's token)
+- [x] `README.md` still accurate (it does not list alert checks)
+- [ ] **Release notes** — n/a: STATUS_READ_TOKEN is not set on production (measured 2026-11-29, Worker and Pi), so until Lutan sets it the mail behaves exactly as before; the note belongs in the change that closes that step
+- [x] Commit messages say why, not just what
+- [x] **Claims were measured, not reasoned**: production's token read by `wrangler secret list --env production` and a line count on the Pi's env file; the feed's UPS answer read on the test Pi
+
+## 8. Pre-production gate
+
+### Tested build
+
+- [ ] Tested SHA recorded in the header, and it is the tip of `main` at deploy time — deferred: release manager
+- [ ] Deployed SHA matches the tested SHA — deferred: release manager
+
+### On the deployed build
+
+- [ ] Deployed to test — pending: Worker deploy
+- [ ] Smoke-tested on test — pending: the test Worker's alert tick
+- [ ] **Timezone-sensitive behaviour proved** — n/a: nothing here derives a date
+- [ ] **For a boundary or banding change** — n/a: no band changed; the Pi's own bands are #1935's
+- [x] **Evidence pasted into this plan is the tool's actual output, unedited**
+- [ ] Public pages re-checked after a cache purge — n/a: no public page touched
+
+### Deploy safety
+
+- [ ] `deploy: production → Supabase project <ref>` line read — deferred: release manager (production deploy is Lutan's)
+- [ ] `strip-baked-env` seen — deferred: release manager
+- [ ] Any new secret/env var exists in the production Cloudflare environment — deferred: Lutan: `STATUS_READ_TOKEN` must be set on the production Worker AND in the Pi production clone's `.env.deploy.production` (same value); until then production is unchanged (grey)
+
+### Migration ordering — *skip if no migration*
+
+- [ ] Both a migration and code that reads it — n/a: no migration
+- [ ] `--env production --dry-run` run and clean — n/a: no migration
+- [ ] Production backup fresh — n/a: no migration
+- [ ] Apply plan stated — n/a: no migration
+
+### Rollback
+
+- [x] Rollback position stated: redeploy the previous Worker version; the Pi side is unchanged in behaviour. Removing the token from the Worker also returns it to grey
+
+## Defects found
+
+| # | Severity | What | Status (fixed / accepted / deferred to backlog) |
+|---|---|---|---|
+
+## Left for manual verification
+
+| # | What to check | Where |
+|---|---|---|
+| | | |
+
+## Sign-off
+
+### Automated and scripted checks
+
+- [ ] Everything in this checklist that could be verified without human eyes was run, not assumed — pending: proofs
+- [ ] Nothing is ticked that was not actually executed — pending: proofs
+
+Automated checks by: pending: proofs
+
+### Manual verification
+
+- [x] The manual list above is empty, or every item in it was checked by a person
+
+Manual verification by: n/a: no screen changed; the proof is a database row written by the deployed Worker
+
+### Result
+
+- [ ] Open defects are either fixed or explicitly accepted above — pending: proofs
+- [ ] Checklist pasted into the PR — n/a: the plan is in the PR's own diff and the body names it
+- [ ] Handed to the production release manager — pending: the next release
+
+Result: pending: proofs
+
+Release manager acknowledgement: pending: next release
