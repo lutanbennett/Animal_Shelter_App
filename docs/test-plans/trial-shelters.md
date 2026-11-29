@@ -27,7 +27,15 @@ production. Creating and attaching the five shelters there is Lutan's, listed in
 ## 2. Automated gates
 
 - [x] `node scripts/worktree.mjs sync` — `origin/main` merged in cleanly ("Already up to date")
-- [ ] `node scripts/gates.mjs` ends with one line of the shape `gates: typecheck=<N> lint=<N> test=<N> build=<N>`, every `<N>` `0` — pending: the run is in progress; its lines are pasted here when it ends
+- [x] `node scripts/gates.mjs` ends with one line of the shape `gates: typecheck=<N> lint=<N> test=<N> build=<N>`, every `<N>` `0`. Two earlier runs failed lint on this branch (an impure call during render; a native date box), both fixed and the presses re-driven on the new box
+
+```
+=== gates: typecheck exited 0 after 34s
+=== gates: lint exited 0 after 302s
+=== gates: test exited 0 after 55s
+=== gates: build exited 0 after 77s
+gates: typecheck=0 lint=0 test=0 build=0
+```
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
 
 ## 3. Schema and data
