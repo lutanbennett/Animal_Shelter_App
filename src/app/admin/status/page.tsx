@@ -9,7 +9,7 @@ import { isSweepQuiet } from "@/lib/clinics/calendar-quiet";
 import { getDriveClient } from "@/lib/google/drive";
 import { loadCalendarChanges } from "@/lib/status/calendar-changes";
 import { checkAlerts } from "@/lib/status/alerts";
-import { getHealthReport, type UpsFacts } from "@/lib/status/health";
+import { getHealthReport, type PiJobFacts, type UpsFacts } from "@/lib/status/health";
 import { type CheckResult, type CheckState, runCheck } from "@/lib/status/run";
 import { USAGE_PERIODS, getUsageReport, parsePeriod, type UsagePeriod } from "@/lib/status/usage";
 import { createClient } from "@/lib/supabase/server";
@@ -175,6 +175,39 @@ function UpsReading({ t, facts }: { t: T; facts: UpsFacts | undefined }) {
       <p>{flags.includes("OB") ? x.onBattery(v) : flags.includes("OL") ? x.onMains(v) : x.other(v)}</p>
       {facts.runtimeEstimateSeconds !== null && (
         <p className="text-muted">{x.estimate({ minutes: Math.round(facts.runtimeEstimateSeconds / 60) })}</p>
+      )}
+    </>
+  );
+}
+
+/**
+ * The Pi's own two jobs (src/lib/status/pi-jobs.ts). The age of the last
+ * success leads, because a job that has stopped altogether cannot change it;
+ * the last attempt is shown under it whenever it did not say "ok".
+ */
+function PiJobReading({ t, locale, which, result }: { t: T; locale: Locale; which: "driveMirror" | "spareClone"; result: CheckResult<PiJobFacts> }) {
+  const x = t.admin.status.tiles[which];
+  const f = result.facts;
+  if (!f) return <p>{x.garbled}</p>;
+  if (f.unreadable) return <p>{x[f.unreadable]}</p>;
+  const hours = f.ageHours;
+  const age = hours === null ? null : hours >= 48 ? t.admin.status.tiles.daysAgo({ days: Math.floor(hours / 24) }) : t.admin.status.tiles.hoursAgo({ hours: Math.round(hours) });
+  const mirror = which === "driveMirror" ? t.admin.status.tiles.driveMirror : null;
+  return (
+    <>
+      <p>
+        {f.lastSuccess && age
+          ? (result.state === "ok" ? x.ok : x.stale)({ time: formatDateTime(f.lastSuccess, locale), age })
+          : x.never}
+      </p>
+      {f.lastAttempt && f.result !== "ok" && (
+        <p className="text-muted">{x.lastAttempt({ time: formatDateTime(f.lastAttempt, locale), result: f.result ?? "?" })}</p>
+      )}
+      {mirror && f.counts && (
+        <p className="text-muted">{mirror.counts({ new: f.counts.new ?? 0, changed: f.counts.changed ?? 0, failed: f.counts.failed ?? 0 })}</p>
+      )}
+      {mirror && f.shelterFolders && f.shelterFolders.length > 0 && (
+        <p className="text-muted">{mirror.shelters({ list: f.shelterFolders.join(", ") })}</p>
       )}
     </>
   );
@@ -391,6 +424,14 @@ async function Health({ t, locale, canVisits = false }: { t: T; locale: Locale; 
 
       <Tile title={x.ups.title} result={r.ups} t={t} locale={locale}>
         <UpsReading t={t} facts={r.ups.facts} />
+      </Tile>
+
+      <Tile title={x.driveMirror.title} result={r.driveMirror} t={t} locale={locale}>
+        <PiJobReading t={t} locale={locale} which="driveMirror" result={r.driveMirror} />
+      </Tile>
+
+      <Tile title={x.spareClone.title} result={r.spareClone} t={t} locale={locale}>
+        <PiJobReading t={t} locale={locale} which="spareClone" result={r.spareClone} />
       </Tile>
 
       <Tile title={x.cronJobs.title} result={r.cronJobs} t={t} locale={locale}>
