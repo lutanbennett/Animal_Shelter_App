@@ -11,7 +11,7 @@
 | PR | see the PR this file is in |
 | Tested by / date | Claude, 2026-11-29 |
 | Carries a migration? | no |
-| Tested at SHA | 17296bb05 |
+| Tested at SHA | 5dc0f459e |
 
 ## 1. Scope and risk
 
@@ -23,7 +23,15 @@
 ## 2. Automated gates
 
 - [x] `node scripts/worktree.mjs sync` — `origin/main` merged in cleanly
-- [ ] `node scripts/gates.mjs` four gates all `0` — pending: rerun after the lint fix
+- [x] `node scripts/gates.mjs` four gates all `0`
+
+```
+=== gates: typecheck exited 0 after 12s
+=== gates: lint exited 0 after 192s
+=== gates: test exited 0 after 42s
+=== gates: build exited 0 after 68s
+gates: typecheck=0 lint=0 test=0 build=0
+```
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
 
 ## 3. Schema and data — *skip if no migration*
