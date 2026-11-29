@@ -158,6 +158,10 @@
     {
       "file": "worker/security-headers.mjs",
       "reason": "Names the x-lanna-* header family, an internal protocol name and not a display name; hostnames and headers are Parts 4 and 13."
+    },
+    {
+      "file": "src/lib/platform/worker-domains.ts",
+      "reason": "Names this deployment's three Cloudflare Worker services (lanna-animal-care, -test, -uat), as wrangler.jsonc does: infrastructure names a Cloudflare call must send, not a shelter's name shown to anyone (#nodep)."
     }
   ]
 }
