@@ -189,6 +189,8 @@ export function ProductAdminPanel({
   const [noteDrafts, setNoteDrafts] = useState<Record<string, string>>({});
   const [fromDrafts, setFromDrafts] = useState<Record<string, { key: string; name: string }>>({});
   const [trialDrafts, setTrialDrafts] = useState<Record<string, string>>({});
+  // A week from when the console opened: worked out once, not on every draw (render must be pure).
+  const [weekOut] = useState(() => new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10));
   const [nameDrafts, setNameDrafts] = useState<Record<string, { full: string; short: string }>>({});
   const [tab, setTab] = useState<TabKey>("summary");
   // Closed shelters stay in the data (Reopen lives on their card) but are hidden by default (#tstrm).
@@ -275,7 +277,7 @@ export function ProductAdminPanel({
 
   /** The trial's end date as a calendar day: the saved one, else a week from today (his "7 day" trial). */
   const trialDay = (s: ShelterRow) =>
-    trialDrafts[s.id] ?? (s.trial_ends_at ? s.trial_ends_at.slice(0, 10) : new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10));
+    trialDrafts[s.id] ?? (s.trial_ends_at ? s.trial_ends_at.slice(0, 10) : weekOut);
   /** Mark, move or stop a trial (#sndpt). Stopping asks first; it deletes nothing and leaves a live shelter. */
   const setTrial = (s: ShelterRow, trial: boolean) => {
     if (!trial && !window.confirm(p.trialStopConfirm(s.name))) return;
