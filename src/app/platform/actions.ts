@@ -8,6 +8,7 @@ import { getT } from "@/lib/i18n/get-t";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 import { createClient } from "@/lib/supabase/server";
 import { createAuthLogin, deleteAuthLogin } from "@/lib/platform/create-login";
+import { attachDomain, detachDomain, detachDomainById, type DomainFailure } from "@/lib/platform/worker-domains";
 
 /*
  * Add and remove a product administrator (#shmgt). The checks here are the courtesy: the database is the
@@ -326,11 +327,16 @@ export async function checkShelterHosts(hosts: string[]): Promise<ActionResult<{
 }
 
 /**
- * Mark (or unmark) one of a shelter's addresses to be attached to this environment's Worker (#hstau step 3). This sets
- * shelter_hosts.attach_to_worker through product_admin_set_host_attach(p_shelter, p_host, p_attach) (0447; 0446's two-argument
- * form was dropped by 0447 because the restrictive per-shelter policy hid every row without the shelter). It changes NOTHING at
- * Cloudflare now: scripts/deploy.mjs reads the flag and passes the host as --domain on the NEXT deploy, so the address is attached
- * then, and unmarking it lets that next deploy drop it. The wording on screen says so.
+ * Attach (or detach) one of a shelter's addresses to this environment's Worker, LIVE, and record it so the next deploy keeps it
+ * (#nodep; the flag half is #hstau). ONE PRESS DOES BOTH, NEVER EITHER: a deploy deletes every custom domain absent from its
+ * config (#1899), so a live attach alone goes dark at the next deploy, and a flag alone waits for a deploy only Lutan runs.
+ *
+ * Attach order, chosen so nothing is left half-recorded: (1) attach at Cloudflare; on refusal record nothing and show
+ * Cloudflare's own answer; (2) set shelter_hosts.attach_to_worker (product_admin_set_host_attach, 0447); if that fails, detach
+ * again unless the address was already attached before this press, and say so in words if the undo fails too.
+ * Detach order: unset the flag first (so no deploy re-attaches it), then detach at Cloudflare; if Cloudflare refuses, say
+ * that the address keeps answering until the next deploy of this environment removes it.
+ * docs/decisions/2026-11-29-shelter-address-no-deploy.md.
  */
 export async function setShelterHostAttach(shelterId: string, host: string, attach: boolean, requestId: string | null): Promise<ActionResult> {
   const { t } = await getT();
@@ -340,14 +346,56 @@ export async function setShelterHostAttach(shelterId: string, host: string, atta
     if (!(await isProductAdmin())) return { ok: false, error: e.notProductAdmin };
     if (!(await hasTwoStep())) return { ok: false, error: e.needsTwoStep };
     if (!UUID.test(shelterId) || typeof attach !== "boolean") return { ok: false, error: e.badHost };
-    const { error } = await supabase.rpc("product_admin_set_host_attach", { p_shelter: shelterId, p_host: host.trim(), p_attach: attach });
-    if (error) {
-      const msg = shelterError(e, error.code, e.noSuchHost, e.noSuchHost, attach ? "marking that address to attach" : "unmarking that address");
-      return msg ? { ok: false, error: msg } : databaseFailure("productAdmin.setHostAttach", error, t.common);
+    const hostname = host.trim().toLowerCase();
+    const say = (f: DomainFailure) => cloudflareFailure(e, f, hostname);
+
+    // The row must exist for this shelter before anything is attached at Cloudflare.
+    const { data: rows, error: readError } = await supabase.rpc("product_admin_shelters");
+    if (readError) return databaseFailure("productAdmin.setHostAttach", readError, t.common);
+    const mine = ((rows ?? []) as { id: string; hosts: string[] | null }[]).find((s) => s.id === shelterId);
+    if (!mine?.hosts?.includes(hostname)) return { ok: false, error: e.noSuchHost };
+
+    const setFlag = (value: boolean) => supabase.rpc("product_admin_set_host_attach", { p_shelter: shelterId, p_host: hostname, p_attach: value });
+
+    if (attach) {
+      const live = await attachDomain(hostname);
+      if (!live.ok) return { ok: false, error: say(live) };
+      const { error } = await setFlag(true);
+      if (error) {
+        const undone = live.existed ? { ok: true as const } : await detachDomainById(live.id);
+        const base = shelterError(e, error.code, e.noSuchHost, e.noSuchHost, "marking that address to attach") ?? e.attachNotRecorded;
+        return { ok: false, error: undone.ok ? `${base} ${e.attachUndone}` : `${base} ${e.attachUndoFailed(hostname, undone.ok ? "" : say(undone))}` };
+      }
+    } else {
+      const { error } = await setFlag(false);
+      if (error) {
+        const msg = shelterError(e, error.code, e.noSuchHost, e.noSuchHost, "unmarking that address");
+        return msg ? { ok: false, error: msg } : databaseFailure("productAdmin.setHostAttach", error, t.common);
+      }
+      const live = await detachDomain(hostname);
+      if (!live.ok) {
+        revalidatePath("/platform");
+        return { ok: false, error: e.detachLiveFailed(hostname, say(live)) };
+      }
     }
     revalidatePath("/platform");
     return { ok: true };
   });
+}
+
+function cloudflareFailure(e: Dictionary["admin"]["productAdmin"]["errors"], f: DomainFailure, host: string): string {
+  switch (f.kind) {
+    case "noToken":
+      return e.cfNoToken;
+    case "attachedElsewhere":
+      return e.cfAttachedElsewhere(host, f.detail);
+    case "zoneNotHeld":
+      return e.cfZoneNotHeld(host, f.detail);
+    case "badHost":
+      return e.cfBadHost(host, f.detail);
+    case "cloudflare":
+      return e.cfOther(f.detail);
+  }
 }
 
 export async function unmapShelterHost(host: string, requestId: string | null): Promise<ActionResult> {
@@ -361,6 +409,14 @@ export async function unmapShelterHost(host: string, requestId: string | null): 
     if (error) {
       const msg = shelterError(e, error.code, e.noSuchHost, e.noSuchHost, "removing that web address");
       return msg ? { ok: false, error: msg } : databaseFailure("productAdmin.unmapHost", error, t.common);
+    }
+    // A removed address must not stay attached live (#nodep): detach it from this environment's Worker too. With no key there is
+    // nothing the app could have attached, and the next deploy drops any flagged leftover, so that case is not an error.
+    const hostname = host.trim().toLowerCase();
+    const live = await detachDomain(hostname);
+    if (!live.ok && live.kind !== "noToken") {
+      revalidatePath("/platform");
+      return { ok: false, error: e.detachLiveFailed(hostname, cloudflareFailure(e, live, hostname)) };
     }
     revalidatePath("/platform");
     return { ok: true };
