@@ -8,7 +8,7 @@
 | Backlog item | `docs/backlog.md` → `#gvnrr` piece (4) only (item stays open; note added on the `backlog` branch after merge, see §7) |
 | Branch / worktree | `claude/ups-status-tile` @ `C:\Development\Animal_Shelter_ups-status-tile` |
 | Dev server | `preview_start` name `dev` → `http://localhost:3001` |
-| PR | PR_NUMBER |
+| PR | #1935 |
 | Tested by / date | Claude / 2026-11-29 |
 | Carries a migration? | no (`status_alert_checks.check_key` is free text, 0098, so the new `ups` key needs none) |
 | Tested at SHA | `9058ee9fe` (gates; the Pi test deploy built `29fa1ed4e`, which differs only by the decision file and release note) |
@@ -160,7 +160,7 @@ Manual verification by: n/a: read-only tile, read on the deployed test service b
 ### Result
 
 - [x] Open defects are either fixed or explicitly accepted above
-- [ ] Checklist pasted into the PR — pending: done when the PR is opened
+- [ ] Checklist pasted into the PR — n/a: the plan is in the PR's own diff and the body names it
 - [ ] Handed to the production release manager — pending: the next release
 
 Result: pass with accepted defects
