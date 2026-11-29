@@ -16,6 +16,13 @@
 import { loadEnv, parseEnvArg } from "./lib/env.mjs";
 import { exitWith } from "./lib/exit.mjs";
 
+// Tables where a null shelter_id is a PLATFORM row by design, not lost data: reported, never failed. A table goes here only
+// with the migration that made its column nullable on purpose, and the reason names it.
+const NULL_BY_DESIGN = {
+  shelter_hosts: "0382/0448, the platform front door's host row (docs/decisions/2026-11-27-shelter-hosts-shelter-id-nullable.md)",
+  write_requests: "0450, a write claimed on the platform front door, visible only to its own login (#pfwrt)",
+};
+
 const { name: envName } = parseEnvArg(process.argv.slice(2));
 const env = loadEnv(envName);
 const url = env.NEXT_PUBLIC_SUPABASE_URL;
@@ -36,6 +43,7 @@ async function main() {
     const tables = Object.keys(defs).filter((t) => defs[t]?.properties && "shelter_id" in defs[t].properties).sort();
     if (!tables.length) throw new Error("no object with a shelter_id column was found, so nothing was checked");
     const bad = [];
+    const byDesign = [];
     for (const t of tables) {
       const res = await fetch(`${url}/rest/v1/${encodeURIComponent(t)}?shelter_id=is.null&select=shelter_id`, {
         method: "HEAD",
@@ -43,8 +51,9 @@ async function main() {
       });
       const m = /\/(\d+)$/.exec(res.headers.get("content-range") ?? "");
       if (!res.ok || !m) throw new Error(`count failed for ${t} (HTTP ${res.status})`);
-      if (Number(m[1]) > 0) bad.push([t, Number(m[1])]);
+      if (Number(m[1]) > 0) (NULL_BY_DESIGN[t] ? byDesign : bad).push([t, Number(m[1])]);
     }
+    for (const [t, n] of byDesign) console.log(`note  ${t}: ${n} null shelter_id row(s), by design: ${NULL_BY_DESIGN[t]}`);
     for (const [t, n] of bad) console.log(`FAIL  ${t}: ${n} row(s) with a null shelter_id`);
     if (bad.length) {
       console.log(`${bad.length} of ${tables.length} object(s) have null shelter_id rows. NOT CLEAN.`);
