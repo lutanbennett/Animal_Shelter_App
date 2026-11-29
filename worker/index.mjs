@@ -73,6 +73,7 @@ import { runLabelDrafts, runTranslations } from "./translations.mjs";
 import { reportWriterRun, reportStage } from "./writer-runs.mjs";
 import { recordHeartbeat, finishHeartbeat } from "./heartbeat.mjs";
 import { runTrialNotice } from "./trial-notice.mjs";
+import { meterSubrequests, SUBREQUEST_LIMIT, SUBREQUEST_RESERVE } from "./subrequests.mjs";
 import { isEdgeCachedPage, thPathRest } from "../src/lib/public-paths.ts";
 import { localeFromAcceptLanguage } from "../src/lib/i18n/locales.ts";
 
@@ -195,31 +196,59 @@ const worker = {
   // point there, and an environment with no site has nothing to alert about.
   async scheduled(controller, env, ctx) {
     // First, before any guard: proof the trigger fired (worker/heartbeat.mjs). Never throws.
-    const beat = await recordHeartbeat(env, controller.cron);
-    const stages = [];
+    // Every stage shares ONE invocation and so one subrequest budget (50 on the free plan). It is metered so the
+    // heartbeat says what each stage spent, and so the late stages stand aside, saying so, rather than leave the
+    // heartbeat's own write without a subrequest to make (#trcrn, worker/subrequests.mjs).
+    const meter = meterSubrequests();
     try {
-      stages.push(await runStatusAlerts(controller, env, ctx));
-    } catch (err) {
-      console.error(`status-alerts: ${err?.message ?? err}`);
-      stages.push(`status-alerts: threw, ${err?.message ?? err}`);
+      const beat = await recordHeartbeat(env, controller.cron);
+      meter.stage("heartbeat");
+      const stages = [];
+      try {
+        stages.push(await runStatusAlerts(controller, env, ctx));
+      } catch (err) {
+        console.error(`status-alerts: ${err?.message ?? err}`);
+        stages.push(`status-alerts: threw, ${err?.message ?? err}`);
+      }
+      meter.stage("status-alerts");
+      // The shelter calendar's safety net: sends any vet visit that is out of date. Never throws.
+      await reportStage(env, "calendar-sweep", await runCalendarSweep(env, ctx), stages);
+      meter.stage("calendar-sweep");
+      // The merchandise shop's supplier email: once a day, on the first tick after 09:00 in Thailand (02:00 UTC).
+      await reportStage(env, "merch-supplier-emails", await runMerchSupplierEmails(env, ctx, controller), stages);
+      meter.stage("merch");
+      // The report-an-animal photo bucket clean-up (#6rkux): once a day, on the 20:00 UTC tick (03:00 in Thailand).
+      // writer-outside-db: no-archived-skip — a retention purge still purges a closed shelter's expired photos (docs/decisions/2026-11-21-closed-shelter-jobs.md)
+      await reportStage(env, "report-photo-retention", await runReportPhotoRetention(env, ctx, controller), stages);
+      meter.stage("photo-retention");
+      // The trial soft expiry (#sndpt): mails the product administrators once when a trial's end date passes. Deletes nothing,
+      // and reports "failed" rather than "skipped" when a trial is due and cannot be mailed (worker/trial-notice.mjs).
+      await reportStage(env, "trial-expiry", await runTrialNotice(env), stages);
+      meter.stage("trial-expiry");
+      // Machine-drafted translations (worker/translations.mjs) share the trigger, after the alerts so they can never
+      // delay one. runTranslations catches its own errors and returns them in its summary, which now reaches the heartbeat.
+      if (meter.left <= 0) {
+        stages.push(`translations: skipped, subrequest budget spent (${meter.used} of ${SUBREQUEST_LIMIT})`);
+      } else {
+        const t = await runTranslations(env);
+        stages.push(`translations: drafted ${t.drafted}, failed ${t.failed}${t.note ? `, ${t.note}` : ""}`);
+      }
+      meter.stage("translations");
+      // Labels: signs in as the machine login if one is configured, else does nothing.
+      // Its outcome is recorded (0408) so a failure shows on System status and in the alert mail, not just in this log.
+      const labels =
+        meter.left <= 0
+          ? { outcome: "failed", note: `skipped: subrequest budget spent (${meter.used} of ${SUBREQUEST_LIMIT})` }
+          : await runLabelDrafts(env);
+      stages.push(`label-drafts: ${labels.outcome}${labels.note ? `, ${labels.note}` : ""}`);
+      await reportWriterRun(env, "label-drafts", labels);
+      meter.stage("label-drafts");
+      stages.push(meter.summary());
+      if (meter.used >= SUBREQUEST_LIMIT - SUBREQUEST_RESERVE) console.error(`scheduled: ${meter.summary()}`);
+      await finishHeartbeat(env, beat, controller.cron, stages);
+    } finally {
+      meter.stop();
     }
-    // The shelter calendar's safety net: sends any vet visit that is out of date. Never throws.
-    await reportStage(env, "calendar-sweep", await runCalendarSweep(env, ctx), stages);
-    // The merchandise shop's supplier email: once a day, on the first tick after 09:00 in Thailand (02:00 UTC).
-    await reportStage(env, "merch-supplier-emails", await runMerchSupplierEmails(env, ctx, controller), stages);
-    // The report-an-animal photo bucket clean-up (#6rkux): once a day, on the 20:00 UTC tick (03:00 in Thailand).
-    // writer-outside-db: no-archived-skip — a retention purge still purges a closed shelter's expired photos (docs/decisions/2026-11-21-closed-shelter-jobs.md)
-    await reportStage(env, "report-photo-retention", await runReportPhotoRetention(env, ctx, controller), stages);
-    // The trial soft expiry (#sndpt): mails the product administrators once when a trial's end date passes. Deletes nothing,
-    // and reports "failed" rather than "skipped" when a trial is due and cannot be mailed (worker/trial-notice.mjs).
-    await reportStage(env, "trial-expiry", await runTrialNotice(env), stages);
-    // Machine-drafted translations (worker/translations.mjs) share the trigger.
-    // After the alerts so they can never delay one; runTranslations does not throw.
-    await runTranslations(env);
-    // Labels: signs in as the machine login if one is configured, else does nothing.
-    // Its outcome is recorded (0408) so a failure shows on System status and in the alert mail, not just in this log.
-    await reportWriterRun(env, "label-drafts", await runLabelDrafts(env));
-    await finishHeartbeat(env, beat, controller.cron, stages);
   },
 };
 
