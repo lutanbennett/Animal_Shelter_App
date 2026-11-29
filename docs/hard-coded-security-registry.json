@@ -754,6 +754,10 @@
       "gates": "Which shelter folder inside the mirror is read (Pi). Not who may see a file."
     },
     {
+      "name": "SPARE_CLONE_STATUS",
+      "gates": "Where the Pi's spare-clone status file is read from, for the System status tile (Pi). Decides nothing about who may do anything."
+    },
+    {
       "name": "PHOTO_CACHE_DIR",
       "gates": "Where the photo cache is kept (Pi)."
     },

@@ -164,6 +164,7 @@ TILE: Drive mirror on the Pi | Not working | No status file: the encrypted disk 
 |---|---|---|---|
 | 1 | medium | A stopped mirror or clone cannot raise the alert MAIL: the mail run is on the Worker, where both checks are always grey | deferred to backlog: `#upsml` (same fix as the UPS); Home Assistant (`#mzu7v`) can alert on the feed meanwhile |
 | 2 | low | On UAT the mirror tile is amber "may not read": UAT runs as `lannacare-uat` and `/mnt/lanna-mirror` is `drwx------ lutan` | accepted: the true answer for that instance; production and test read it |
+| 4 | low | CI's first run on the PR went red on two checks the local gates do not run: `hard-coded-security` (the new `SPARE_CLONE_STATUS` read was not in the registry's environment list) and `script-integrity`'s `check-no-lanna-literal.mjs` (the Pi paths and a test folder named "lanna") | fixed: the variable recorded with what it gates (nothing about who may act); the word removed from the alert advice and the test fixtures, and `pi-jobs.ts` recorded in `lannaLiteralFiles` for its two default Pi paths, which must match what the Pi scripts write. Both checks clean locally afterwards; 13 tests still pass |
 | 3 | low | The day a second shelter connects Drive, the mirror tile stays green while copying only the first | accepted, recorded in the decision file; belongs to `#mrmlt` |
 
 ## Left for manual verification

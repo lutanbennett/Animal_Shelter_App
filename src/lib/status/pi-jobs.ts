@@ -6,7 +6,7 @@
  *   shelter's Drive onto the encrypted USB partition and writes
  *   <dest>/_mirror/status.json.
  * - The spare boot clone (`spare-clone.timer`, Sundays 05:00 Bangkok) copies
- *   the NVMe onto the same USB disk and writes /var/lib/lanna-spare/status.json.
+ *   the NVMe onto the same USB disk and writes its STATE_DIR/status.json.
  *
  * Both files have the shape {lastAttempt, lastSuccess, result, detail}.
  *

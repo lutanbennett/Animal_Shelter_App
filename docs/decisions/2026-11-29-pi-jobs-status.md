@@ -93,8 +93,11 @@ shelter and this check judges each.
 
 The brief forbade stopping `drive-mirror.timer` or unmounting anything: its failures are the only
 record that the mirror is not running. So the two paths can be pointed elsewhere by `MIRROR_DEST`
-and `SPARE_CLONE_STATUS` (registered in `docs/env-reads-allowlist.json`; nothing sets them in
-normal running). The test instance on the Pi was pointed at a scratch folder holding a deliberately
+and `SPARE_CLONE_STATUS` (both in `docs/env-reads-allowlist.json` and the hard-coded-security
+registry's environment list). `MIRROR_DEST` was already read by the app's mirror fallback
+(`src/lib/mirror-read.ts`), and `write-env.mjs` sets it on production only, to `/mnt/lanna-mirror`
+(read on the Pi 2026-11-29); test and UAT leave it unset and the tile falls back to the same path, so
+all three judge the Pi's one mirror. `SPARE_CLONE_STATUS` is set nowhere. The test instance on the Pi was pointed at a scratch folder holding a deliberately
 stale mirror status and no clone status, read, and put back. The test plan has the readings.
 
 ## The encrypted partition protects the photo mirror and nothing else (owed from `#pimir`)

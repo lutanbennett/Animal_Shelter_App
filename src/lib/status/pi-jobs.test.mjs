@@ -25,12 +25,12 @@ const file = (o) => JSON.stringify(o);
 const MIRROR_OK = "2026-11-29T10:35:11.574Z";
 
 test("the Pi's real mirror file is green, with its counts and the shelter folders", () => {
-  const j = judgePiJob(MIRROR_SPEC, REAL_MIRROR, at("2026-11-29T12:00:00Z"), ["lanna"]);
+  const j = judgePiJob(MIRROR_SPEC, REAL_MIRROR, at("2026-11-29T12:00:00Z"), ["first-shelter"]);
   assert.equal(j.state, "ok");
   assert.equal(j.facts.result, "ok");
   assert.equal(j.facts.ageHours, 1.4);
   assert.equal(j.facts.counts.new, 586);
-  assert.deepEqual(j.facts.shelterFolders, ["lanna"]);
+  assert.deepEqual(j.facts.shelterFolders, ["first-shelter"]);
 });
 
 test("the Pi's real clone file is green a day later", () => {
@@ -99,13 +99,13 @@ test("a garbled file is amber, a status with no result is amber, a future succes
 });
 
 test("A MISSING FILE IS RED, as loud as a failed run; a file we may not read is amber", () => {
-  const missing = unopenedJudgement(MIRROR_SPEC, Object.assign(new Error("x"), { code: "ENOENT" }), "/mnt/lanna-mirror/_mirror/status.json");
+  const missing = unopenedJudgement(MIRROR_SPEC, Object.assign(new Error("x"), { code: "ENOENT" }), "/mnt/the-mirror/_mirror/status.json");
   assert.equal(missing.state, "fail");
   assert.match(missing.error, /not be unlocked and mounted/);
   assert.equal(missing.facts.unreadable, "missing");
-  const clone = unopenedJudgement(CLONE_SPEC, Object.assign(new Error("x"), { code: "ENOENT" }), "/var/lib/lanna-spare/status.json");
+  const clone = unopenedJudgement(CLONE_SPEC, Object.assign(new Error("x"), { code: "ENOENT" }), "/var/lib/the-spare/status.json");
   assert.equal(clone.state, "fail");
-  const denied = unopenedJudgement(MIRROR_SPEC, Object.assign(new Error("x"), { code: "EACCES" }), "/mnt/lanna-mirror/_mirror/status.json");
+  const denied = unopenedJudgement(MIRROR_SPEC, Object.assign(new Error("x"), { code: "EACCES" }), "/mnt/the-mirror/_mirror/status.json");
   assert.equal(denied.state, "warn");
   assert.equal(denied.facts.unreadable, "noPermission");
 });
@@ -117,7 +117,7 @@ test("off the Pi the tile is grey, not red", () => {
 
 test("shelter folders: every directory but _mirror, _platform and lost+found", () => {
   const d = (name, isDirectory = true) => ({ name, isDirectory });
-  assert.deepEqual(shelterFoldersIn([d("_mirror"), d("_platform"), d("lost+found"), d("lanna"), d("notes.txt", false), d("second")]), ["lanna", "second"]);
+  assert.deepEqual(shelterFoldersIn([d("_mirror"), d("_platform"), d("lost+found"), d("first-shelter"), d("notes.txt", false), d("second")]), ["first-shelter", "second"]);
 });
 
 test("readPiJob on real files: an unmounted mirror (empty mount point) is red; a mounted one lists its shelters", async () => {
@@ -130,11 +130,11 @@ test("readPiJob on real files: an unmounted mirror (empty mount point) is red; a
 
     mkdirSync(join(root, "_mirror"));
     mkdirSync(join(root, "_platform"));
-    mkdirSync(join(root, "lanna"));
+    mkdirSync(join(root, "first-shelter"));
     writeFileSync(join(root, "_mirror", "status.json"), REAL_MIRROR);
     const ok = await readPiJob(MIRROR_SPEC, join(root, "_mirror", "status.json"), root, at("2026-11-29T12:00:00Z"));
     assert.equal(ok.state, "ok");
-    assert.deepEqual(ok.facts.shelterFolders, ["lanna"]);
+    assert.deepEqual(ok.facts.shelterFolders, ["first-shelter"]);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
