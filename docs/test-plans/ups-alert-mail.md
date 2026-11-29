@@ -40,7 +40,17 @@
 
 ## 4. Functional checks
 
-- [ ] Happy path works end to end — pending: test Worker tick
+- [x] The mail half, on the dev database with `STATUS_ALERT_SIMULATE_FAIL=ups` (dev server on 3003, two `POST /api/status/alerts`): run 1 `"failing":["ups"],"failed":[]`, run 2 `"failed":["ups"]` and the mail, logged not sent (no mail binding off the Worker), unedited:
+
+```
+Subject: [localhost:3003] Not working: UPS battery
+
+Not working (red on 2 checks in a row):
+  - UPS battery: Simulated failure (STATUS_ALERT_SIMULATE_FAIL).
+    The battery that keeps the Pi up in a power cut is failing or nearly empty. If the mains is on, the battery may need replacing (a lead-acid battery lasts about three years); if the mains is off, expect the Pi to shut itself down soon.
+```
+
+- [ ] The fetch half, the test Worker reading the Pi's real state — pending: Lutan: the test Worker holds no `ORIGIN_KEY`, so Cloudflare's tunnel rule refuses it (§8)
 - [ ] Data persists — reload the page and the change is still there — n/a: nothing is saved by a person; the run's row is read back in §8
 - [ ] Create / edit / delete all exercised — n/a: no data entry
 - [x] Empty state renders sensibly: no `ORIGIN_HOST` or no token on the Worker gives grey `notOnPi()`, exactly as before (code path; production today)
@@ -89,8 +99,8 @@
 
 ### On the deployed build
 
-- [ ] Deployed to test — pending: Worker deploy
-- [ ] Smoke-tested on test — pending: the test Worker's alert tick
+- [x] Deployed to test, Worker and Pi on the same commit `56b2f9f81`: Pi `deploy-pi.sh --env test --ref 56b2f9f81` (`lanna-care-test running`, `served by: pi`); Worker `deploy.mjs --env test --secrets` (version `96206a93`, 11:24:41 UTC, `STATUS_READ_TOKEN` pushed from a new test-only value)
+- [ ] Smoke-tested on test — pending: Lutan, `ORIGIN_KEY` on the test Worker. The first tick on the new code (11:30 UTC) DID ask the Pi and wrote, unedited: `{"check_key":"ups","state":"warn","error":"Could not ask the Pi about the UPS: the Pi's health feed answered 403."}`. The 403 is Cloudflare's rule on `test-pi.lannacare.org` (blocks a missing or wrong `x-origin-key`): from this PC the same request is 403 without the key and 200 with it, and the test Pi's app answers 200 locally with or without the public-host header. The test Worker has no `ORIGIN_KEY` secret (`wrangler secret list --env test`) and nothing in the test layer supplies one, though `docs/pi-hosting.md` says test carries production's value. Copying production's key into test was refused by the permission check, rightly; it is his call. Proof once set: the next tick's `ups` row reads `ok` (the Pi's own feed said `ok`, charge 100, on mains, after the deploy). Observed states: real `ok` on the Pi; real `warn` (refused feed) from the Worker; `fail` only simulated. A failing battery was not staged
 - [ ] **Timezone-sensitive behaviour proved** — n/a: nothing here derives a date
 - [ ] **For a boundary or banding change** — n/a: no band changed; the Pi's own bands are #1935's
 - [x] **Evidence pasted into this plan is the tool's actual output, unedited**
