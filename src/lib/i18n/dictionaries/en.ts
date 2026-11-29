@@ -763,7 +763,7 @@ const en = {
   privacy: {
     nav: "Privacy",
     title: "Privacy notice",
-    updated: "Last updated 19 October 2026",
+    updated: "Last updated 29 November 2026",
     intro:
       "{shelter} Foundation runs this website and the record-keeping app behind it. This page explains what personal information we hold, why we hold it, and how to ask us about it.",
     sections: [
@@ -778,6 +778,7 @@ const en = {
         heading: "Signing in (staff and volunteers)",
         paragraphs: [
           "Only people the shelter has given an account can sign in. We keep your name, email address and role, and a record of the changes you make, so the shelter knows who updated an animal's records.",
+          "That record is of what you change, not of what you read. The app does not track which pages you open, how long you spend on them, or what you click, and there is no analytics tracking of signed-in people.",
           "If you sign in with Google, Google tells us your name, email address and profile picture, and that is all we use it for: identifying you. The app never reads your Gmail, Drive, contacts or anything else in your Google account, and never posts anything on your behalf.",
         ],
       },
