@@ -55,11 +55,12 @@ export async function finishHeartbeat(env, id, cron, stages) {
   try {
     const target = rest(env);
     if (!target) return;
-    await fetch(`${target.url}?id=eq.${id}`, {
+    const res = await fetch(`${target.url}?id=eq.${id}`, {
       method: "PATCH",
       headers: target.headers,
       body: JSON.stringify({ note: `${HEARTBEAT_NOTE} fired (${cron ?? "?"}); ${stages.join("; ")}` }),
     });
+    if (!res.ok) console.error(`heartbeat: stages not recorded; Supabase answered ${res.status}.`);
   } catch (err) {
     console.error(`heartbeat: stages not recorded; ${err?.message ?? err}`);
   }
