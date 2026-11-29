@@ -2411,6 +2411,7 @@ const en = {
           notOnPi: "Not read here: the spare disk is plugged into the Pi, so only a page drawn by the Pi can see it.",
         },
         hoursAgo: (v: { hours: string | number }) => `${v.hours} hours`,
+        lessThanHour: "less than an hour",
         daysAgo: (v: { days: string | number }) => `${v.days} days`,
         cronJobs: {
           title: "Scheduled jobs",

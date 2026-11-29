@@ -2287,6 +2287,7 @@ const th: Dictionary = {
           notOnPi: "ไม่ได้อ่านที่นี่: ดิสก์สำรองต่ออยู่กับ Pi จึงมีเพียงหน้าที่ Pi สร้างเท่านั้นที่อ่านได้",
         },
         hoursAgo: (v: { hours: string | number }) => `${v.hours} ชั่วโมง`,
+        lessThanHour: "ไม่ถึงหนึ่งชั่วโมง",
         daysAgo: (v: { days: string | number }) => `${v.days} วัน`,
         cronJobs: {
           title: "งานตามกำหนดเวลา",

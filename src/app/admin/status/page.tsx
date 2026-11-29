@@ -191,7 +191,7 @@ function PiJobReading({ t, locale, which, result }: { t: T; locale: Locale; whic
   if (!f) return <p>{x.garbled}</p>;
   if (f.unreadable) return <p>{x[f.unreadable]}</p>;
   const hours = f.ageHours;
-  const age = hours === null ? null : hours >= 48 ? t.admin.status.tiles.daysAgo({ days: Math.floor(hours / 24) }) : t.admin.status.tiles.hoursAgo({ hours: Math.round(hours) });
+  const age = hours === null ? null : hours >= 48 ? t.admin.status.tiles.daysAgo({ days: Math.floor(hours / 24) }) : hours < 1 ? t.admin.status.tiles.lessThanHour : t.admin.status.tiles.hoursAgo({ hours: Math.round(hours) });
   const mirror = which === "driveMirror" ? t.admin.status.tiles.driveMirror : null;
   return (
     <>
