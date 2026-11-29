@@ -102,5 +102,5 @@
   "notrk": "No tracking of signed-in staff",
   "upsml": "UPS battery alert mail",
   "mrmlt": "Mirror every shelter's Drive",
-  "cftkx": "Cloudflare purge token expires"
+  "cftkx": "Warn before credentials expire"
 }
