@@ -103,5 +103,6 @@
   "upsml": "UPS battery alert mail",
   "mrmlt": "Mirror every shelter's Drive",
   "cftkx": "Warn before credentials expire",
-  "stspl": "Split platform and shelter status"
+  "stspl": "Split platform and shelter status",
+  "pjmal": "Mirror and spare-disk alert mail"
 }
