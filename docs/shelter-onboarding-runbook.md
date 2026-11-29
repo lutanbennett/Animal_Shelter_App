@@ -54,6 +54,12 @@ node scripts/guarded-install.mjs
   (the dev database), `.env.deploy.uat` for **uat**, `.env.deploy.production` for
   **production**. Every script below takes `--env test`, `--env uat` or
   `--env production`. **Without `--env` it means test.** Rehearse on test first.
+- **A rehearsal never happens on production.** From 2026-11-28 (Lutan, #tstrm) a new
+  shelter's deployment is tried out on **test** or **UAT**, each of which has its own
+  product console since `0.50.0` (#pltst). Production gets only the real shelter. A
+  shelter made there by mistake is **closed, never deleted** (the console's Close
+  button; `docs/decisions/2026-11-20-shelter-state-schema.md`); closed shelters are
+  hidden from the console list unless **Show closed** is ticked.
 - In that file: `SUPABASE_ACCESS_TOKEN`, and for the Google steps
   `DRIVE_CREDENTIALS_KEY`. If `DRIVE_CREDENTIALS_KEY` is missing the Google
   scripts stop before storing anything. They do no harm.
