@@ -72,6 +72,7 @@ import { withSecurityHeaders } from "./security-headers.mjs";
 import { runLabelDrafts, runTranslations } from "./translations.mjs";
 import { reportWriterRun, reportStage } from "./writer-runs.mjs";
 import { recordHeartbeat, finishHeartbeat } from "./heartbeat.mjs";
+import { runTrialNotice } from "./trial-notice.mjs";
 import { isEdgeCachedPage, thPathRest } from "../src/lib/public-paths.ts";
 import { localeFromAcceptLanguage } from "../src/lib/i18n/locales.ts";
 
@@ -209,6 +210,9 @@ const worker = {
     // The report-an-animal photo bucket clean-up (#6rkux): once a day, on the 20:00 UTC tick (03:00 in Thailand).
     // writer-outside-db: no-archived-skip — a retention purge still purges a closed shelter's expired photos (docs/decisions/2026-11-21-closed-shelter-jobs.md)
     await reportStage(env, "report-photo-retention", await runReportPhotoRetention(env, ctx, controller), stages);
+    // The trial soft expiry (#sndpt): mails the product administrators once when a trial's end date passes. Deletes nothing,
+    // and reports "failed" rather than "skipped" when a trial is due and cannot be mailed (worker/trial-notice.mjs).
+    await reportStage(env, "trial-expiry", await runTrialNotice(env), stages);
     // Machine-drafted translations (worker/translations.mjs) share the trigger.
     // After the alerts so they can never delay one; runTranslations does not throw.
     await runTranslations(env);
