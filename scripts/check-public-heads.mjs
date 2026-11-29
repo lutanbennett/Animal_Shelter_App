@@ -16,6 +16,16 @@ const bare = [...locs.filter((p) => p !== "/th" && !p.startsWith("/th/")), ...pr
 let bad = 0;
 const fail = (m) => { bad++; console.log("FAIL", m); };
 if (!bare.length) fail("sitemap lists no pages (is the public site open on this host?)");
+// #dynhd: the four dynamic kinds reach this check only through the sitemap, which lists a row only
+// when it is publicly visible. With no such row the kind used to be skipped in silence, which is how
+// these heads went unchecked for seventeen days. A missing kind now FAILS: an unchecked page is not a pass.
+// (docs/decisions/2026-11-29-dynamic-public-heads.md says how to make a row of each kind public on dev.)
+const kinds = { adopt: "an animal (on the website, text approved, not Adopted or Deceased)", "our-work": "a story (public, in a folder, text approved)", campaigns: "an appeal (published, live or funded, text approved)", events: "an event (published, not cancelled, text approved)" };
+for (const [k, what] of Object.entries(kinds)) {
+  const n = bare.filter((p) => new RegExp(`^/${k}/[0-9a-f-]{36}$`).test(p)).length;
+  console.log(`dynamic /${k}/<id>: ${n} page(s)`);
+  if (!n) fail(`no /${k}/<id> page in the sitemap, so its head is UNCHECKED: make ${what} on this database, or unhide the page`);
+}
 for (const p of bare) {
   const th = p === "/" ? "/th" : `/th${p}`;
   if (!locs.includes(th)) fail(`sitemap lists ${p} but not ${th}`);
