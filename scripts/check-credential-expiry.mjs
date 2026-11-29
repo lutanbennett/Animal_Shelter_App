@@ -15,6 +15,7 @@
 // Exit 0: all well. Exit 1: a token is dead, or lapses within FAIL_DAYS.
 // docs/decisions/2026-11-29-credential-expiry-warning.md.
 import { existsSync } from "node:fs";
+import { exitWith } from "./lib/exit.mjs";
 import { ENVIRONMENTS, envFile, loadEnv, parseEnvArg } from "./lib/env.mjs";
 import { FAIL_DAYS, WARN_DAYS, judgeOne, verifyToken } from "../src/lib/status/credentials.ts";
 
@@ -56,4 +57,4 @@ for (const name of asked) {
   }
 }
 console.log(bad ? `\n${bad} token(s) dead or lapsing within ${FAIL_DAYS} days.` : `\nNo token dead or lapsing within ${FAIL_DAYS} days (warns from ${WARN_DAYS}).`);
-process.exit(bad ? 1 : 0);
+await exitWith(bad ? 1 : 0);
