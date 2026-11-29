@@ -105,5 +105,6 @@
   "cftkx": "Warn before credentials expire",
   "stspl": "Split platform and shelter status",
   "pjmal": "Mirror and spare-disk alert mail",
-  "cftun": "Retire duplicate Cloudflare tunnel tokens"
+  "cftun": "Retire duplicate Cloudflare tunnel tokens",
+  "trcrn": "Test cron dies before finishing"
 }
