@@ -14,8 +14,9 @@
 //                              every tick until it sends.
 // It does not depend on STATUS_ALERT_SITE: it reads the database and sends through this Worker's own RELEASE_MAIL binding.
 // Recipients are the product administrators (product_admins, emails read through the Auth admin API), never a shelter's own
-// admins (adminEmails()), who are the wrong people for this.
+// admins (adminEmails()), who are the wrong people for this. The resolver is worker/product-admins.mjs, shared with the status alerts.
 import { releaseMailOffReason } from "./release-mail.mjs";
+import { productAdminEmails } from "./product-admins.mjs";
 
 const day = (iso) => String(iso).slice(0, 10);
 
@@ -46,12 +47,11 @@ export async function runTrialNotice(env, { fetchImpl = fetch, now = new Date() 
     const off = releaseMailOffReason(env);
     if (off) return `trial-expiry: failed, ${due.length} trial(s) past their end date NOT notified (${keys}): mail is off here, ${off}`;
 
-    const pa = await fetchImpl(`${base}/rest/v1/product_admins?select=user_id`, { headers });
-    if (!pa.ok) return `trial-expiry: failed, reading the product administrators answered ${pa.status}; not notified: ${keys}`;
-    const emails = [];
-    for (const { user_id } of await pa.json()) {
-      const u = await fetchImpl(`${base}/auth/v1/admin/users/${encodeURIComponent(user_id)}`, { headers });
-      if (u.ok) { const j = await u.json(); if (j?.email) emails.push(j.email); }
+    let emails;
+    try {
+      emails = await productAdminEmails({ base, serviceKey: env.SUPABASE_SERVICE_ROLE_KEY, fetchImpl });
+    } catch (err) {
+      return `trial-expiry: failed, ${err?.message ?? err}; not notified: ${keys}`;
     }
     if (!emails.length) return `trial-expiry: failed, no product administrator has an email address; not notified: ${keys}`;
 
