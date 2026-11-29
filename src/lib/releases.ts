@@ -73,6 +73,7 @@ export const unreleased: ReleaseNote[] = [
   "On the CooperJaidee product website, the feature pages are now in a Product menu at the top, with a line about each, and the sign-in links have moved from the bottom of the home page to the top right of every product page.",
   { text: "When you register a new animal, the name warning now also checks the other names an animal goes by, and no longer lists numbered animals like Tiger 2 and Tiger 3 as look-alikes of each other.", cards: ["residents"] },
   { text: "Product administrators can now sign in on the CooperJaidee product address itself. Before, it said the site wasn’t set up.", admin: true },
+  { text: "Product console: closed shelters no longer fill the shelter list. A Show closed box above the list says how many are hidden; tick it to see them again and reopen one.", admin: true },
 ];
 
 /** Newest first. */

@@ -883,6 +883,7 @@ const th: Dictionary = {
       shelterHosts: "ที่อยู่เว็บ",
       noHosts: "ไม่มี",
       noShelters: "ยังไม่มีศูนย์พักพิง",
+      showClosed: (n: number) => `แสดงที่ปิดอยู่ (${n})`,
       adminRoleTitle: "การเข้าสู่ระบบของศูนย์นี้",
       giveAdminRole: "สร้างบทบาทผู้ดูแล",
       adminRoleGiven: "สร้างบทบาทผู้ดูแลแล้ว ต่อไปเชื่อมบัญชีเข้าสู่ระบบ",

@@ -994,6 +994,7 @@ const en = {
       shelterHosts: "Web addresses",
       noHosts: "none",
       noShelters: "No shelters yet.",
+      showClosed: (n: number) => `Show closed (${n})`,
       adminRoleTitle: "Sign-in for this shelter",
       giveAdminRole: "Give it an Admin role",
       adminRoleGiven: "Admin role created. Now link a login to it.",
