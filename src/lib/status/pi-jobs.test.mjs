@@ -148,13 +148,13 @@ test("#mrmlt: a multi-shelter run that could not copy one shelter is amber and N
     detail: "not copied: second-shelter: could not get a Drive access token (invalid_grant): this account's Google connection may be dead",
     counts: { new: 0, changed: 0, same: 1548, gone: 0, failed: 0, skipped: 2 },
     shelters: {
-      lanna: { result: "ok", lastAttempt: "2026-11-30T10:00:00Z", lastSuccess: "2026-11-30T10:10:00Z" },
+      "first-shelter": { result: "ok", lastAttempt: "2026-11-30T10:00:00Z", lastSuccess: "2026-11-30T10:10:00Z" },
       "second-shelter": { result: "failed", lastAttempt: "2026-11-30T10:00:00Z", lastSuccess: null },
     },
   });
-  const amber = judgePiJob(MIRROR_SPEC, f, after(MIRROR_OK, 20), ["lanna", "second-shelter"]);
+  const amber = judgePiJob(MIRROR_SPEC, f, after(MIRROR_OK, 20), ["first-shelter", "second-shelter"]);
   assert.equal(amber.state, "warn");
   assert.match(amber.error, /second-shelter/);
-  // lastSuccess is the last run that copied EVERY connected shelter, so lanna's fresh copy does not keep it green.
+  // lastSuccess is the last run that copied EVERY connected shelter, so first-shelter's fresh copy does not keep it green.
   assert.equal(judgePiJob(MIRROR_SPEC, f, after(MIRROR_OK, 24 * 10), null).state, "fail");
 });
