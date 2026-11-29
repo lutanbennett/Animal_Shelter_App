@@ -55,7 +55,10 @@ export function readJobs(root = ".") {
   if (indexSrc === null) return { jobs: [], problems: ["worker/index.mjs not found"] };
   const sched = fnBody(indexSrc.replace(/^\s*async scheduled\(/m, "function scheduled("), "scheduled") ?? "";
   const lines = indexSrc.split("\n");
-  const sources = { "worker/index.mjs": indexSrc, "worker/translations.mjs": read(root, "worker/translations.mjs") ?? "" };
+  // Where a dispatched run function may live: index.mjs itself and every worker module it imports (a stage moved into its own
+  // file, as trial-notice.mjs is, is then judged like the rest rather than reported as not found).
+  const sources = { "worker/index.mjs": indexSrc };
+  for (const m of indexSrc.matchAll(/from\s+"\.\/([a-z0-9-]+\.mjs)"/g)) sources[`worker/${m[1]}`] = read(root, `worker/${m[1]}`) ?? "";
   const jobs = [];
   for (const m of sched.matchAll(/await\s+(run[A-Za-z]+)\(/g)) {
     const fn = m[1];

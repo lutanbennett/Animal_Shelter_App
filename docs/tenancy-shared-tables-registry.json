@@ -37,6 +37,7 @@
     "product_admins": "none",
     "product_admin_lookups": "none",
     "product_admin_login_grants": "none",
-    "shelter_enquiries": "none"
+    "shelter_enquiries": "none",
+    "platform_content": "none"
   }
 }

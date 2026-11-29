@@ -79,9 +79,15 @@ export function selectSql(table, shelterId) {
   };
 }
 
+// A NULL shelter_id is deliberate in these two and means "the platform front door", which belongs to no shelter: 0448
+// (shelter_hosts: the platform's own host) and 0450 (write_requests: a write made on the front door, such as a product
+// administrator's console press). Such rows are no shelter's, so they are neither exported nor a reason to refuse; every other
+// scoped table still refuses a null. #sndpt found the export refusing on any database that holds a platform host.
+export const PLATFORM_NULL_TABLES = ["shelter_hosts", "write_requests"];
+
 /** Rows that carry no shelter at all: refuse rather than drop (loses data) or include (leaks). */
 export function nullRowsSql(tables) {
-  return tables.filter((t) => t.kind === "scoped")
+  return tables.filter((t) => t.kind === "scoped" && !PLATFORM_NULL_TABLES.includes(t.name))
     .map((t) => `select '${t.name}' as t, count(*)::int as n from ${q(t.name)} where shelter_id is null`).join("\nunion all\n");
 }
 

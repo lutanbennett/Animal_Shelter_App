@@ -112,7 +112,7 @@ test("scheduled-writers says so plainly for a job with no row, and fails only wh
   const cronOk = (jobname) => ({ jobname, job_exists: true, active: true, last_status: "succeeded", last_started_at: now, last_message: "1 row" });
   const base = { now, cron: ["purge-assistant-actions", "purge-donation-tax-ids", "purge-write-requests"].map(cronOk), writers: [] };
   const empty = scheduledWriterLines(base);
-  assert.equal(empty.filter((x) => /no row: this job has never reported itself here/.test(x.line)).length, 4);
+  assert.equal(empty.filter((x) => /no row: this job has never reported itself here/.test(x.line)).length, (await import("../src/lib/status/scheduled-jobs.ts")).EXPECTED_WORKER_WRITERS.length);
   assert.ok(!empty.some((x) => x.red), "never reported is amber on the page, so it must not fail");
   const failing = (n) => ({ ...base, writers: [{ job: "calendar-sweep", last_outcome: "failed", last_detail: "boom", last_ran_at: now, last_ok_at: null, fail_runs: n }] });
   assert.ok(!CHECKS["scheduled-writers"].failed(failing(1)), "one failed run is a blip");

@@ -418,6 +418,11 @@
       "guard": "Worker only. One function call that upserts one row per job in scheduled_writer_runs (a platform table, no shelter data); the function is executable by service_role only. Grants no access to anyone."
     },
     {
+      "file": "worker/trial-notice.mjs",
+      "for": "The trial soft-expiry notice (#sndpt): reads the shelters flagged is_trial, reads the product administrators' user ids (product_admins) and their emails through the Auth admin API, and records which end date it mailed about (shelters.trial_notice_sent_for, 0452).",
+      "guard": "Worker cron only, no request reaches it. Reads; its one write is that date on a shelter that is still a trial. Deletes nothing and grants no access to anyone; is_trial decides nothing about what a login may do."
+    },
+    {
       "file": "src/lib/merch/checkout.ts",
       "for": "Writes a merchandise order for a signed-out buyer, by calling place_merch_order() (0373: one transaction covering the order, its parts and items and the shelter-stock decrement on merch_variants; security invoker, executable by service_role only), reads one order back by id for the status page, and reads the staff-set exchange rates (merch_exchange_rates, 0374) to quote an overseas buyer. No merch_* table is open to anon (0369).",
       "guard": "Nothing from the browser is trusted but variant ids and quantities: every price, postage figure, name and source is re-read from the real tables, a hidden or archived variant is refused, a stock decrement is conditional on the value just read, and a failure undoes what was written. The status read selects no name, address, email or phone and asks for a v4 uuid that cannot be guessed. Grants no ability to anyone: it records what a buyer asked to buy."

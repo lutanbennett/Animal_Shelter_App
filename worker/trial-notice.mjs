@@ -1,0 +1,112 @@
+// The trial soft expiry (#sndpt; docs/decisions/2026-11-29-trial-shelters-wipes.md). Lutan, 2026-11-28: "The 7 day expiry
+// should be a soft expiry which emails me to let me know their 7 days is up so that I can discuss with them".
+//
+// On every cron tick: read the shelters flagged is_trial (an archived shelter, archived_at set, is closed and skipped); any whose trial_ends_at has passed and has not been mailed about
+// for THAT end date (shelters.trial_notice_sent_for, 0452) gets one email to each product administrator. Then the date is
+// recorded, so it sends once; moving the end date on the console re-arms it. IT DELETES NOTHING and changes nothing else.
+//
+// IT NEVER SKIPS SILENTLY. #alrth found every scheduled job on UAT doing nothing for weeks because a setting was missing and
+// each job reported "skipped" (which counts as healthy). Here:
+//   * nothing due           -> "200 none due; N trial(s) open, next ends <date>"  (ok: it says it looked and what it saw)
+//   * due and mailed        -> "200 notified ..."
+//   * due and NOT mailed    -> "failed, ..." naming the shelters and why (mail off, no recipient, send refused). A failed
+//                              run is recorded (0408), turns the System status "Scheduled jobs" tile red, and is retried
+//                              every tick until it sends.
+// It does not depend on STATUS_ALERT_SITE: it reads the database and sends through this Worker's own RELEASE_MAIL binding.
+// Recipients are the product administrators (product_admins, emails read through the Auth admin API), never a shelter's own
+// admins (adminEmails()), who are the wrong people for this.
+import { releaseMailOffReason } from "./release-mail.mjs";
+
+const day = (iso) => String(iso).slice(0, 10);
+
+export async function runTrialNotice(env, { fetchImpl = fetch, now = new Date() } = {}) {
+  const missing = [!env.SUPABASE_URL && "SUPABASE_URL", !env.SUPABASE_SERVICE_ROLE_KEY && "SUPABASE_SERVICE_ROLE_KEY"].filter(Boolean);
+  // Without the database nothing can be read, so whether a trial is due is unknown: that is a failure, not a skip.
+  if (missing.length) return `trial-expiry: failed, cannot read the trials; not set: ${missing.join(", ")}`;
+  const base = env.SUPABASE_URL.replace(/\/$/, "");
+  const headers = {
+    apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+    authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+    "content-type": "application/json",
+  };
+  try {
+    const res = await fetchImpl(`${base}/rest/v1/shelters?is_trial=eq.true&archived_at=is.null&select=id,key,name,display_name,trial_ends_at,trial_notice_sent_for&order=trial_ends_at.asc`, { headers });
+    if (!res.ok) return `trial-expiry: failed, reading the trials answered ${res.status}`;
+    const trials = await res.json();
+    const nowMs = now.getTime();
+    const due = trials.filter((t) => t.trial_ends_at && Date.parse(t.trial_ends_at) <= nowMs
+      && (!t.trial_notice_sent_for || Date.parse(t.trial_notice_sent_for) !== Date.parse(t.trial_ends_at)));
+    if (!due.length) {
+      const next = trials.find((t) => t.trial_ends_at && Date.parse(t.trial_ends_at) > nowMs);
+      const undated = trials.filter((t) => !t.trial_ends_at).length;
+      return `trial-expiry: 200 none due; ${trials.length} trial(s) open${next ? `, next ends ${day(next.trial_ends_at)} (${next.key})` : ""}${undated ? `, ${undated} with no end date` : ""}`;
+    }
+    const keys = due.map((t) => t.key).join(", ");
+
+    const off = releaseMailOffReason(env);
+    if (off) return `trial-expiry: failed, ${due.length} trial(s) past their end date NOT notified (${keys}): mail is off here, ${off}`;
+
+    const pa = await fetchImpl(`${base}/rest/v1/product_admins?select=user_id`, { headers });
+    if (!pa.ok) return `trial-expiry: failed, reading the product administrators answered ${pa.status}; not notified: ${keys}`;
+    const emails = [];
+    for (const { user_id } of await pa.json()) {
+      const u = await fetchImpl(`${base}/auth/v1/admin/users/${encodeURIComponent(user_id)}`, { headers });
+      if (u.ok) { const j = await u.json(); if (j?.email) emails.push(j.email); }
+    }
+    if (!emails.length) return `trial-expiry: failed, no product administrator has an email address; not notified: ${keys}`;
+
+    const sentFor = [];
+    const problems = [];
+    for (const t of due) {
+      const mail = trialMail(t, env);
+      let ok = 0;
+      for (const to of emails) {
+        try {
+          await env.RELEASE_MAIL.send({ from: { email: env.RELEASE_MAIL_FROM, name: `${env.RELEASE_MAIL_SENDER_NAME || "CooperJaidee"} ${env.RELEASE_MAIL_ENV}` }, to, ...mail });
+          ok++;
+        } catch (err) {
+          problems.push(`${t.key} to one address: ${err?.code ?? err?.message ?? err}`);
+        }
+      }
+      if (!ok) continue;
+      const mark = await fetchImpl(`${base}/rest/v1/shelters?id=eq.${t.id}&is_trial=eq.true`, {
+        method: "PATCH", headers: { ...headers, prefer: "return=minimal" },
+        body: JSON.stringify({ trial_notice_sent_for: t.trial_ends_at }),
+      });
+      if (mark.ok) sentFor.push(t.key);
+      else problems.push(`${t.key}: mailed but not recorded (${mark.status}); it will be mailed again next tick`);
+    }
+    const notSent = due.filter((t) => !sentFor.includes(t.key)).map((t) => t.key);
+    if (notSent.length || problems.length) {
+      return `trial-expiry: failed, notified ${sentFor.length ? sentFor.join(", ") : "none"}; not notified: ${notSent.join(", ") || "none"}; ${problems.join("; ")}`.slice(0, 480);
+    }
+    return `trial-expiry: 200 notified ${sentFor.join(", ")} to ${emails.length} product administrator address(es)`;
+  } catch (err) {
+    return `trial-expiry: failed, ${err?.message ?? err}`;
+  }
+}
+
+/** The email for one trial whose end date has passed. Plain words; says nothing was deleted and what the three choices are. */
+export function trialMail(t, env) {
+  const name = t.display_name || t.name;
+  const ended = day(t.trial_ends_at);
+  const subject = `Trial ended: ${name} (${t.key})`;
+  const lines = [
+    `The trial for ${name} (${t.key}) reached its end date, ${ended}.`,
+    "",
+    "Nothing has been deleted and nothing has changed. The shelter can still sign in and use it.",
+    "",
+    "Your three choices, after you have talked to them:",
+    "  - They want to keep it: on the console, Close tab, press Stop the trial, then wipe the sample data",
+    `    (node scripts/trial-wipe.mjs --env <env> --shelter ${t.key} --sample). Their own records stay.`,
+    "  - They want longer: on the console, Close tab, move the end date. You will be told again on the new date.",
+    "  - Not interested: wipe everything but the sample so the sandpit is ready for the next shelter",
+    `    (node scripts/trial-wipe.mjs --env <env> --shelter ${t.key} --all-but-sample), and remove their login.`,
+    "",
+    "Each wipe takes an export first and shows every row before it deletes anything.",
+  ];
+  const text = lines.join("\n");
+  const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const html = `<pre style="font-family:inherit;white-space:pre-wrap">${esc(text)}</pre>`;
+  return { subject: env?.RELEASE_MAIL_ENV ? `[${env.RELEASE_MAIL_ENV}] ${subject}` : subject, text, html };
+}
