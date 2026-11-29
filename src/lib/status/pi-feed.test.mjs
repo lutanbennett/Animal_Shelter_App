@@ -17,12 +17,12 @@ test("each shelter's half of the mirror is judged on its own age", () => {
   const j = judgePiJob(MIRROR_SPEC, JSON.stringify({
     lastAttempt: "2026-11-29T04:00:00Z", lastSuccess: "2026-11-27T04:00:00Z", result: "failed", detail: "not copied: second: token",
     shelters: {
-      first-shelter: { result: "ok", lastSuccess: "2026-11-29T04:00:00Z" },
+      "first-shelter": { result: "ok", lastSuccess: "2026-11-29T04:00:00Z" },
       second: { result: "failed", lastSuccess: "2026-11-26T04:00:00Z" },
       third: { result: "not-connected", lastSuccess: null },
     },
   }), now);
-  assert.equal(j.facts.shelters.first-shelter.state, "ok");
+  assert.equal(j.facts.shelters["first-shelter"].state, "ok");
   assert.equal(j.facts.shelters.second.state, "fail");
   assert.equal(j.facts.shelters.third.state, "off");
   assert.equal(judgeMirrorShelter("failed", 3), "warn");
@@ -30,7 +30,7 @@ test("each shelter's half of the mirror is judged on its own age", () => {
 
 test("the Worker reads the mirror from the feed, shelters by tag, and a silent Pi is amber", async () => {
   const token = "x".repeat(20);
-  const tags = await tagMirrorShelters(token, { first-shelter: { state: "fail", ageHours: 60, result: "failed" } });
+  const tags = await tagMirrorShelters(token, { "first-shelter": { state: "fail", ageHours: 60, result: "failed" } });
   assert.ok(!JSON.stringify(tags).includes("first-shelter"), "the feed must not carry a shelter's name");
   const feed = { checks: { driveMirror: { state: "fail" } }, numbers: { driveMirrorLastSuccessAgeHours: 60 }, driveMirrorShelters: tags };
   const j = await askPiAboutJob("driveMirror", "pi", "k", token, async () => new Response(JSON.stringify(feed)));
