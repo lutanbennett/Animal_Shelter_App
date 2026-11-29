@@ -198,6 +198,17 @@ if (!role && !cardsArg) throw new Error("usage: node scripts/dev-signin.mjs <rol
 const portArg = portIdx >= 0 ? args[portIdx + 1] : null;
 const port = portArg ?? readFileSync(join(root, ".port"), "utf8").trim();
 
+// #dsgnr: with no --shelter, the role is the one on the shelter DEV_SHELTER_ID names, which is the shelter the dev server sends and the
+// browser shows. A bare key lookup matches one row per shelter since 0387 and died with PGRST116.
+// #dvdup: the --cards path uses the same shelter. It is resolved before the --cards block so that block can write it and look up by it.
+let defaultShelterId = null;
+if (!targetShelter) {
+  defaultShelterId = env.DEV_SHELTER_ID?.trim() || null;
+  if (!defaultShelterId) throw new Error("DEV_SHELTER_ID is not set. Put the dev shelter's id in .env.local (worktree.mjs copies it into a new worktree), or pass --shelter <key|id>.");
+  const { data: sh, error: shErr } = await service.from("shelters").select("id").eq("id", defaultShelterId).maybeSingle();
+  if (shErr) throw new Error(`DEV_SHELTER_ID in .env.local is not a usable shelter id ("${defaultShelterId}"): ${shErr.message}`);
+  if (!sh) throw new Error(`DEV_SHELTER_ID in .env.local names no shelter ("${defaultShelterId}"). Fix it, or pass --shelter <key|id>.`);
+}
 let cardKeys = null;
 if (cardsArg) {
   const { CARD_KEYS, isCardKey } = await loadCards(root);
@@ -207,7 +218,7 @@ if (cardsArg) {
   role = cardRoleKey(cardKeys);
   // The cards decide what the login can do. The role columns that once scoped it (opens_app, scope_*) were dropped by 0264.
   const { error: upErr } = await service.from("roles").upsert(
-    { key: role, name: `Dev sign-in: ${cardKeys.join(", ")}`.slice(0, 120), kind: "custom", home_path: "/home", ...(targetShelter ? { shelter_id: targetShelter.id } : {}) },
+    { key: role, name: `Dev sign-in: ${cardKeys.join(", ")}`.slice(0, 120), kind: "custom", home_path: "/home", shelter_id: targetShelter?.id ?? defaultShelterId },
     // No ignoreDuplicates: a throwaway role made by an older run (who_and_where) is corrected on the next run.
     // TWO COLUMNS, AND DO NOT "TIDY" IT BACK TO "key". 0387 replaced roles' `unique (key)` with
     // `roles_shelter_key_key unique nulls not distinct (shelter_id, key)`, so a conflict target of
@@ -219,22 +230,15 @@ if (cardsArg) {
     { onConflict: "shelter_id,key" },
   );
   if (upErr) throw upErr;
-  const { data: made, error: madeErr } = await service.from("roles").select("id").eq("key", role).single();
+  // #dvdup: by (shelter_id, key), the upsert's own conflict target. By key alone it matched the same throwaway key on another shelter
+  // (a row made there before keys carried the _s<id6> suffix, 2026-11-19) and .single() died with PGRST116. That older row is left
+  // alone: it is not on this shelter, nothing here reads it any more, and --remove --cards still removes it by key with this one.
+  const { data: made, error: madeErr } = await service.from("roles").select("id").eq("key", role).eq("shelter_id", targetShelter?.id ?? defaultShelterId).single();
   if (madeErr) throw madeErr;
   const { error: setErr } = await service.rpc("set_role_cards", { p_role: made.id, p_cards: cardKeys });
   if (setErr) throw setErr;
 }
 
-// #dsgnr: with no --shelter, the role is the one on the shelter DEV_SHELTER_ID names, which is the shelter the dev server sends and the
-// browser shows. A bare key lookup matches one row per shelter since 0387 and died with PGRST116.
-let defaultShelterId = null;
-if (!targetShelter && !cardKeys) {
-  defaultShelterId = env.DEV_SHELTER_ID?.trim() || null;
-  if (!defaultShelterId) throw new Error("DEV_SHELTER_ID is not set. Put the dev shelter's id in .env.local (worktree.mjs copies it into a new worktree), or pass --shelter <key|id>.");
-  const { data: sh, error: shErr } = await service.from("shelters").select("id").eq("id", defaultShelterId).maybeSingle();
-  if (shErr) throw new Error(`DEV_SHELTER_ID in .env.local is not a usable shelter id ("${defaultShelterId}"): ${shErr.message}`);
-  if (!sh) throw new Error(`DEV_SHELTER_ID in .env.local names no shelter ("${defaultShelterId}"). Fix it, or pass --shelter <key|id>.`);
-}
 let roleQ = service.from("roles").select("id").eq("key", role);
 if (targetShelter) roleQ = roleQ.eq("shelter_id", targetShelter.id);
 else if (defaultShelterId) roleQ = roleQ.eq("shelter_id", defaultShelterId);
