@@ -26,7 +26,7 @@ async function callerKey(): Promise<string> {
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 /** Best effort, after the insert. Never throws and never waits past 5 s. */
-async function mailOwner(row: EnquiryFields) {
+async function mailOwner(row: EnquiryFields, wantsTrial: boolean) {
   try {
     const to = process.env.SHELTER_ENQUIRY_MAIL_TO?.trim();
     const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -38,6 +38,7 @@ async function mailOwner(row: EnquiryFields) {
       `Email: ${row.email}`,
       `Phone: ${row.phone || "-"}`,
       `Where: ${row.location || "-"}`,
+      `Wants a trial: ${wantsTrial ? "yes" : "no"}`,
       "",
       row.message || "(no message)",
     ];
@@ -81,6 +82,8 @@ export async function submitEnquiry(_prev: EnquiryState, form: FormData): Promis
     phone: r.phone || null,
     location: r.location || null,
     message: r.message || null,
+    // #sndpt: the visitor asked for a trial shelter. A tick box, not a second form; it decides nothing by itself.
+    wants_trial: form.get("wantsTrial") === "on",
   });
   if (error) {
     // 23505 (one open enquiry per address) is answered exactly as a success; 23514 means this file drifted from 0427.
@@ -89,6 +92,6 @@ export async function submitEnquiry(_prev: EnquiryState, form: FormData): Promis
     else if (log === "failure") console.error("shelter enquiry: insert failed", error.code, error.message);
     return answer;
   }
-  await mailOwner(r);
+  await mailOwner(r, form.get("wantsTrial") === "on");
   return ENQUIRY_THANKS;
 }

@@ -77,6 +77,7 @@ export const unreleased: ReleaseNote[] = [
   { text: "Settings → System status has a new UPS battery tile: whether the Pi is on mains or on its battery, how charged the battery is, and the battery's own estimate of how long it would last. It turns red if the battery needs replacing or is nearly empty.", admin: true },
   { text: "Settings → System status has two new tiles for the Pi's own backups: the nightly copy of the shelter's Drive on the Pi's encrypted disk, and the weekly spare boot disk. Each says when it last worked, and turns amber after one missed run and red after two, so a copy that has quietly stopped is seen. They show on the page only; they do not send an alert email yet.", admin: true },
   { text: "Product console: closed shelters no longer fill the shelter list. A Show closed box above the list says how many are hidden; tick it to see them again and reopen one.", admin: true },
+  { text: "Product console: a shelter can now be marked as a trial, with the day the trial ends, from its Close tab, and the trial can be stopped there too. Stopping a trial deletes nothing and leaves an ordinary live shelter. The enquiry form on the product website has a new box to ask for a trial, and the console shows which enquiries ticked it.", admin: true },
 ];
 
 /** Newest first. */
