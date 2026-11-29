@@ -2380,6 +2380,39 @@ const en = {
           notOnPi: "Not read here: the UPS is plugged into the Pi, so only a page drawn by the Pi can see it.",
           unreadable: "The UPS could not be read, so a failing battery would not show here and the Pi might not shut down cleanly in a long power cut.",
         },
+        driveMirror: {
+          title: "Drive mirror on the Pi",
+          ok: (v: { time: string | number; age: string | number }) =>
+            `The second copy of the shelter's Drive, on the Pi's encrypted disk, last updated ${v.time} (${v.age} ago).`,
+          stale: (v: { time: string | number; age: string | number }) =>
+            `The second copy of the shelter's Drive last updated ${v.time}, ${v.age} ago. It should update every night at 04:00.`,
+          counts: (v: { new: string | number; changed: string | number; failed: string | number }) =>
+            `Last run: ${v.new} new, ${v.changed} changed, ${v.failed} could not be copied.`,
+          shelters: (v: { list: string | number }) =>
+            `Shelter folders in the mirror: ${v.list}. The run's result covers the mirror as a whole, not each shelter.`,
+          lastAttempt: (v: { time: string | number; result: string | number }) => `Last attempt ${v.time}: "${v.result}".`,
+          never: "The mirror has never completed a run.",
+          missing: "No status file: the encrypted disk may not be unlocked and mounted, or the mirror has never run. Nothing is being copied.",
+          noPermission: "This server may not read the mirror's status, so whether it is running cannot be seen here.",
+          garbled: "The mirror's status file could not be read, so whether it is running is not known.",
+          notOnPi: "Not read here: the mirror is a disk on the Pi, so only a page drawn by the Pi can see it.",
+        },
+        spareClone: {
+          title: "Spare boot disk",
+          ok: (v: { time: string | number; age: string | number }) =>
+            `The Pi's spare boot disk was last cloned ${v.time} (${v.age} ago).`,
+          stale: (v: { time: string | number; age: string | number }) =>
+            `The Pi's spare boot disk was last cloned ${v.time}, ${v.age} ago. It should be re-cloned every Sunday at 05:00.`,
+          lastAttempt: (v: { time: string | number; result: string | number }) => `Last attempt ${v.time}: "${v.result}".`,
+          never: "The spare boot disk has never been cloned successfully.",
+          missing: "No status file: the spare boot disk has never been cloned, so there is no spare to boot from.",
+          noPermission: "This server may not read the clone's status, so whether it is running cannot be seen here.",
+          garbled: "The clone's status file could not be read, so whether it is running is not known.",
+          notOnPi: "Not read here: the spare disk is plugged into the Pi, so only a page drawn by the Pi can see it.",
+        },
+        hoursAgo: (v: { hours: string | number }) => `${v.hours} hours`,
+        lessThanHour: "less than an hour",
+        daysAgo: (v: { days: string | number }) => `${v.days} days`,
         cronJobs: {
           title: "Scheduled jobs",
           ok: (v: { name: string | number; when: string | number }) =>

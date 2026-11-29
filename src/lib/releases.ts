@@ -75,6 +75,7 @@ export const unreleased: ReleaseNote[] = [
   { text: "When you register a new animal, the name warning now also checks the other names an animal goes by, and no longer lists numbered animals like Tiger 2 and Tiger 3 as look-alikes of each other.", cards: ["residents"] },
   { text: "Product administrators can now sign in on the CooperJaidee product address itself. Before, it said the site wasn’t set up.", admin: true },
   { text: "Settings → System status has a new UPS battery tile: whether the Pi is on mains or on its battery, how charged the battery is, and the battery's own estimate of how long it would last. It turns red if the battery needs replacing or is nearly empty.", admin: true },
+  { text: "Settings → System status has two new tiles for the Pi's own backups: the nightly copy of the shelter's Drive on the Pi's encrypted disk, and the weekly spare boot disk. Each says when it last worked, and turns amber after one missed run and red after two, so a copy that has quietly stopped is seen. They show on the page only; they do not send an alert email yet.", admin: true },
   { text: "Product console: closed shelters no longer fill the shelter list. A Show closed box above the list says how many are hidden; tick it to see them again and reopen one.", admin: true },
 ];
 

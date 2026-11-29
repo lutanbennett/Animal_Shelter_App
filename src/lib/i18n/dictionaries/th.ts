@@ -2256,6 +2256,39 @@ const th: Dictionary = {
           notOnPi: "ไม่ได้อ่านที่นี่: UPS ต่ออยู่กับ Pi จึงมีเพียงหน้าที่ Pi สร้างเท่านั้นที่อ่านได้",
           unreadable: "อ่านค่า UPS ไม่ได้ หากแบตเตอรี่เสื่อมจะไม่แสดงที่นี่ และ Pi อาจปิดเครื่องไม่เรียบร้อยเมื่อไฟดับนาน",
         },
+        driveMirror: {
+          title: "สำเนา Drive บน Pi",
+          ok: (v: { time: string | number; age: string | number }) =>
+            `สำเนาชุดที่สองของ Drive ของศูนย์ฯ บนดิสก์เข้ารหัสของ Pi อัปเดตล่าสุด ${v.time} (${v.age}ที่แล้ว)`,
+          stale: (v: { time: string | number; age: string | number }) =>
+            `สำเนาชุดที่สองของ Drive อัปเดตล่าสุด ${v.time} เมื่อ ${v.age}ที่แล้ว ควรอัปเดตทุกคืนเวลา 04:00`,
+          counts: (v: { new: string | number; changed: string | number; failed: string | number }) =>
+            `รอบล่าสุด: ใหม่ ${v.new} เปลี่ยนแปลง ${v.changed} คัดลอกไม่ได้ ${v.failed}`,
+          shelters: (v: { list: string | number }) =>
+            `โฟลเดอร์ศูนย์ฯ ในสำเนา: ${v.list} ผลของรอบนี้ครอบคลุมสำเนาทั้งหมด ไม่ได้แยกตามศูนย์ฯ`,
+          lastAttempt: (v: { time: string | number; result: string | number }) => `ลองครั้งล่าสุด ${v.time}: "${v.result}"`,
+          never: "การทำสำเนายังไม่เคยสำเร็จเลย",
+          missing: "ไม่พบไฟล์สถานะ: ดิสก์เข้ารหัสอาจยังไม่ได้ปลดล็อกและเมานต์ หรือยังไม่เคยทำสำเนา ตอนนี้ไม่มีการคัดลอกใด ๆ",
+          noPermission: "เซิร์ฟเวอร์นี้ไม่มีสิทธิ์อ่านสถานะของสำเนา จึงดูจากที่นี่ไม่ได้ว่ายังทำงานอยู่หรือไม่",
+          garbled: "อ่านไฟล์สถานะของสำเนาไม่ได้ จึงไม่ทราบว่ายังทำงานอยู่หรือไม่",
+          notOnPi: "ไม่ได้อ่านที่นี่: สำเนาอยู่บนดิสก์ของ Pi จึงมีเพียงหน้าที่ Pi สร้างเท่านั้นที่อ่านได้",
+        },
+        spareClone: {
+          title: "ดิสก์บูตสำรอง",
+          ok: (v: { time: string | number; age: string | number }) =>
+            `ดิสก์บูตสำรองของ Pi โคลนล่าสุด ${v.time} (${v.age}ที่แล้ว)`,
+          stale: (v: { time: string | number; age: string | number }) =>
+            `ดิสก์บูตสำรองของ Pi โคลนล่าสุด ${v.time} เมื่อ ${v.age}ที่แล้ว ควรโคลนใหม่ทุกวันอาทิตย์เวลา 05:00`,
+          lastAttempt: (v: { time: string | number; result: string | number }) => `ลองครั้งล่าสุด ${v.time}: "${v.result}"`,
+          never: "ยังไม่เคยโคลนดิสก์บูตสำรองสำเร็จ",
+          missing: "ไม่พบไฟล์สถานะ: ยังไม่เคยโคลนดิสก์บูตสำรอง จึงไม่มีดิสก์สำรองให้บูต",
+          noPermission: "เซิร์ฟเวอร์นี้ไม่มีสิทธิ์อ่านสถานะของการโคลน จึงดูจากที่นี่ไม่ได้ว่ายังทำงานอยู่หรือไม่",
+          garbled: "อ่านไฟล์สถานะของการโคลนไม่ได้ จึงไม่ทราบว่ายังทำงานอยู่หรือไม่",
+          notOnPi: "ไม่ได้อ่านที่นี่: ดิสก์สำรองต่ออยู่กับ Pi จึงมีเพียงหน้าที่ Pi สร้างเท่านั้นที่อ่านได้",
+        },
+        hoursAgo: (v: { hours: string | number }) => `${v.hours} ชั่วโมง`,
+        lessThanHour: "ไม่ถึงหนึ่งชั่วโมง",
+        daysAgo: (v: { days: string | number }) => `${v.days} วัน`,
         cronJobs: {
           title: "งานตามกำหนดเวลา",
           ok: (v: { name: string | number; when: string | number }) =>

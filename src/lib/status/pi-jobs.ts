@@ -1,0 +1,228 @@
+/**
+ * The Pi's own two jobs, as System status tiles (backlog #pimir, the noticing
+ * half; docs/decisions/2026-11-29-pi-jobs-status.md).
+ *
+ * - The Drive mirror (`drive-mirror.timer`, daily 04:00 Bangkok) pulls the
+ *   shelter's Drive onto the encrypted USB partition and writes
+ *   <dest>/_mirror/status.json.
+ * - The spare boot clone (`spare-clone.timer`, Sundays 05:00 Bangkok) copies
+ *   the NVMe onto the same USB disk and writes its STATE_DIR/status.json.
+ *
+ * Both files have the shape {lastAttempt, lastSuccess, result, detail}.
+ *
+ * AGE IS THE SIGNAL, NOT THE LAST RESULT. From 2026-11-12 the mirror failed
+ * every night for eighteen nights and nothing said so. A unit that cannot
+ * start, or a disk that is not mounted, writes nothing new at all, so a file
+ * that is missing or has stopped moving is judged exactly as loud as one that
+ * says "failed". `result` only adds to that; it never makes a stale file green.
+ *
+ * Only a page drawn by the Pi can read these files. On the Worker and a laptop
+ * the tiles are grey, and the alert mail (which runs on the Worker) cannot see
+ * them at all: #upsml, and the decision file says which routes do carry them.
+ */
+
+const HOUR = 3_600_000;
+
+/** Where drive-mirror.mjs writes, by the same variable and default the script uses. */
+export const MIRROR_DEST_DEFAULT = "/mnt/lanna-mirror";
+/** Where spare-clone.sh writes (its STATE_DIR). */
+export const SPARE_CLONE_STATUS_DEFAULT = "/var/lib/lanna-spare/status.json";
+
+/**
+ * How old the last success may be. Each pair is "one run missed, plus slack for
+ * the timer's 5-minute jitter and the run's own length" (amber) and "two runs
+ * missed in a row" (red). The decision file says why these numbers.
+ */
+export const MIRROR_WARN_AFTER_HOURS = 30;
+export const MIRROR_FAIL_AFTER_HOURS = 50;
+export const CLONE_WARN_AFTER_HOURS = 8 * 24;
+export const CLONE_FAIL_AFTER_HOURS = 15 * 24;
+
+export type PiJobSpec = {
+  /** What the words call it. */
+  name: string;
+  warnAfterHours: number;
+  failAfterHours: number;
+  /**
+   * Is a last run that said "failed" red at once? The clone writes over the
+   * spare disk in place, so a failed clone may have left it unbootable: red. The
+   * mirror is pull-only and keeps every file it already had, so one bad night
+   * is amber, and age turns it red if it keeps happening.
+   */
+  failedRunIsRed: boolean;
+};
+
+export const MIRROR_SPEC: PiJobSpec = {
+  name: "Drive mirror",
+  warnAfterHours: MIRROR_WARN_AFTER_HOURS,
+  failAfterHours: MIRROR_FAIL_AFTER_HOURS,
+  failedRunIsRed: false,
+};
+
+export const CLONE_SPEC: PiJobSpec = {
+  name: "spare boot clone",
+  warnAfterHours: CLONE_WARN_AFTER_HOURS,
+  failAfterHours: CLONE_FAIL_AFTER_HOURS,
+  failedRunIsRed: true,
+};
+
+export type PiJobFacts = {
+  /** Why the file could not be judged; null when it was read. */
+  unreadable: "notOnPi" | "missing" | "noPermission" | "garbled" | null;
+  lastAttempt: string | null;
+  lastSuccess: string | null;
+  /** The job's own word: "ok", "failed", or (the clone) "absent". */
+  result: string | null;
+  /** Hours since lastSuccess, one decimal; null when there has never been one. */
+  ageHours: number | null;
+  /** The mirror's counts from its last run; null for the clone. */
+  counts: Record<string, number> | null;
+  /**
+   * THE MIRROR ONLY: the shelter folders found under <dest>, one per shelter it
+   * copies (`_mirror`, `_platform` and `lost+found` are not shelters). Today the
+   * mirror copies exactly one shelter (#mrmlt) and its status.json speaks for the
+   * whole run, so this is a list and not a judgement: it is the place a
+   * per-shelter check goes. Null for the clone, or when <dest> could not be listed.
+   */
+  shelterFolders: string[] | null;
+};
+
+export type PiJobJudgement = { state: "ok" | "warn" | "fail" | "off"; error?: string; facts: PiJobFacts };
+
+const EMPTY: Omit<PiJobFacts, "unreadable"> = {
+  lastAttempt: null,
+  lastSuccess: null,
+  result: null,
+  ageHours: null,
+  counts: null,
+  shelterFolders: null,
+};
+
+const str = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v.trim() : null);
+const when = (v: string | null): number | null => {
+  if (!v) return null;
+  const t = Date.parse(v);
+  return Number.isFinite(t) ? t : null;
+};
+const days = (hours: number) => (hours >= 48 ? `${Math.floor(hours / 24)} days` : `${Math.round(hours)} hours`);
+
+/**
+ * Green, amber or red from the text of a status file. Pure: `now` and the
+ * folder list are passed in, so the tests pin every edge without a Pi.
+ */
+export function judgePiJob(
+  spec: PiJobSpec,
+  text: string,
+  now: Date,
+  shelterFolders: string[] | null = null,
+): PiJobJudgement {
+  let raw: Record<string, unknown>;
+  try {
+    const parsed = JSON.parse(text);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("not an object");
+    raw = parsed as Record<string, unknown>;
+  } catch {
+    return {
+      state: "warn",
+      error: `The ${spec.name}'s status file could not be read as JSON, so whether it is running is not known.`,
+      facts: { ...EMPTY, shelterFolders, unreadable: "garbled" },
+    };
+  }
+
+  const lastAttempt = str(raw.lastAttempt);
+  const lastSuccess = str(raw.lastSuccess);
+  const result = str(raw.result);
+  const counts =
+    raw.counts && typeof raw.counts === "object" && !Array.isArray(raw.counts)
+      ? Object.fromEntries(Object.entries(raw.counts as Record<string, unknown>).filter(([, n]) => typeof n === "number")) as Record<string, number>
+      : null;
+  const successAt = when(lastSuccess);
+  // A success "in the future" is a clock fault, not freshness: count it as now.
+  const ageHours = successAt === null ? null : Math.max(0, Math.round(((now.getTime() - successAt) / HOUR) * 10) / 10);
+  const facts: PiJobFacts = { unreadable: null, lastAttempt, lastSuccess, result, ageHours, counts, shelterFolders };
+  const detail = str(raw.detail);
+  const lastWords = result && result !== "ok" ? ` Its last run said "${result}"${detail ? `: ${detail}` : ""}.` : "";
+
+  // Age first: it is the one signal a job that has stopped altogether cannot fake.
+  if (ageHours === null) {
+    return { state: "fail", error: `The ${spec.name} has never completed a run.${lastWords}`, facts };
+  }
+  if (ageHours > spec.failAfterHours) {
+    return { state: "fail", error: `The ${spec.name} last succeeded ${days(ageHours)} ago.${lastWords}`, facts };
+  }
+  if (result === "failed" && spec.failedRunIsRed) {
+    return { state: "fail", error: `The ${spec.name}'s last run failed${detail ? `: ${detail}` : ""}.`, facts };
+  }
+  if (ageHours > spec.warnAfterHours) {
+    return { state: "warn", error: `The ${spec.name} last succeeded ${days(ageHours)} ago.${lastWords}`, facts };
+  }
+  if (result && result !== "ok") {
+    return { state: "warn", error: `The ${spec.name}'s last run said "${result}"${detail ? `: ${detail}` : ""}.`, facts };
+  }
+  if (!result) {
+    return { state: "warn", error: `The ${spec.name}'s status file does not say how its last run went.`, facts };
+  }
+  return { state: "ok", facts };
+}
+
+/**
+ * A status file that could not be opened. Missing is RED, as loud as a failed
+ * run: on 2026-11-12 the disk did not reopen after a reboot, the mount point was
+ * an empty folder, and this is exactly what that looks like. A file this app's
+ * user may not read is amber: the job may be fine, we cannot see it.
+ */
+export function unopenedJudgement(spec: PiJobSpec, err: unknown, where: string): PiJobJudgement {
+  const code = (err as { code?: unknown } | null)?.code;
+  if (code === "EACCES" || code === "EPERM") {
+    return {
+      state: "warn",
+      error: `This app's user may not read ${where}, so whether the ${spec.name} is running cannot be seen from here.`,
+      facts: { ...EMPTY, unreadable: "noPermission" },
+    };
+  }
+  return {
+    state: "fail",
+    error:
+      spec === MIRROR_SPEC
+        ? `No status file at ${where}: the encrypted mirror disk may not be unlocked and mounted, or the mirror has never run.`
+        : `No status file at ${where}: the spare boot clone has never run, or its status has been removed.`,
+    facts: { ...EMPTY, unreadable: "missing" },
+  };
+}
+
+/** The tile on a machine that is not the Pi: neither job runs here. */
+export function notOnPi(): PiJobJudgement {
+  return { state: "off", facts: { ...EMPTY, unreadable: "notOnPi" } };
+}
+
+/** Shelter folders under the mirror's destination: every directory not starting with "_", bar lost+found. */
+export function shelterFoldersIn(names: { name: string; isDirectory: boolean }[]): string[] {
+  return names
+    .filter((d) => d.isDirectory && !d.name.startsWith("_") && d.name !== "lost+found")
+    .map((d) => d.name)
+    .sort();
+}
+
+/**
+ * Read and judge one job. node:fs is imported only when called, so the Worker
+ * bundle never touches a file; only the Pi calls this.
+ */
+export async function readPiJob(spec: PiJobSpec, statusPath: string, mirrorDest: string | null, now = new Date()): Promise<PiJobJudgement> {
+  const fs = await import("node:fs/promises");
+  let text: string;
+  try {
+    text = await fs.readFile(statusPath, "utf8");
+  } catch (err) {
+    return unopenedJudgement(spec, err, statusPath);
+  }
+  let folders: string[] | null = null;
+  if (mirrorDest) {
+    try {
+      const entries = await fs.readdir(mirrorDest, { withFileTypes: true });
+      folders = shelterFoldersIn(entries.map((e) => ({ name: e.name, isDirectory: e.isDirectory() })));
+    } catch {
+      folders = null;
+    }
+  }
+  return judgePiJob(spec, text, now, folders);
+}
