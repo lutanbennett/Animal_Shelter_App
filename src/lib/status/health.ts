@@ -7,7 +7,9 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { appUrl } from "@/lib/site-hosts";
 import { renderedBy } from "./runtime";
 import { type UpsFacts, askPiAboutUps, judgeUps, notOnPi, readNutVars, unreadableJudgement } from "./ups";
-import { CLONE_SPEC, MIRROR_DEST_DEFAULT, MIRROR_SPEC, type PiJobFacts, SPARE_CLONE_STATUS_DEFAULT, notOnPi as piJobNotOnPi, readPiJob } from "./pi-jobs";
+import { sharedFeedFetch } from "./pi-feed";
+import { shelterTag } from "./health-feed";
+import { askPiAboutJob, CLONE_SPEC, MIRROR_DEST_DEFAULT, MIRROR_SPEC, type PiJobFacts, SPARE_CLONE_STATUS_DEFAULT, notOnPi as piJobNotOnPi, readPiJob } from "./pi-jobs";
 import { CRON_STALE_HOURS, DAILY_WORKER_WRITERS, EXPECTED_CRON_JOBS, EXPECTED_WORKER_WRITERS, WORKER_WRITER_RED_AFTER, WORKER_WRITER_STALE_HOURS } from "./scheduled-jobs";
 import { type CheckOutcome, type CheckResult, cached, runCheck } from "./run";
 import { type CredentialFacts, checkCredentialExpiry } from "./credentials";
@@ -367,11 +369,9 @@ export async function checkUps(): Promise<CheckOutcome<UpsFacts>> {
   }
   // The alert run is on the Worker (worker/index.mjs scheduled()), which can
   // never reach NUT. So it asks the Pi: the mirror of askWorkerAboutMail().
-  const env = workerEnv();
-  const host = env?.ORIGIN_HOST || "";
-  const token = env?.STATUS_READ_TOKEN || process.env.STATUS_READ_TOKEN || "";
-  if (!host || !token) return notOnPi();
-  return askPiAboutUps(host, env?.ORIGIN_KEY ?? process.env.ORIGIN_KEY ?? "", token);
+  const pi = piFeed();
+  if (!pi) return notOnPi();
+  return askPiAboutUps(pi.host, pi.originKey, pi.token, pi.fetchImpl);
 }
 
 export type { PiJobFacts };
@@ -383,15 +383,44 @@ export type { PiJobFacts };
  * Grey off the Pi. MIRROR_DEST is the script's own override; unset, the same default.
  */
 export async function checkDriveMirror(): Promise<CheckOutcome<PiJobFacts>> {
-  if (renderedBy() !== "pi") return piJobNotOnPi();
+  if (renderedBy() !== "pi") {
+    // #pjmal: off the Pi, ask the Pi's feed (one shared read for all three Pi checks), and turn its shelter tags back
+    // into shelter keys, which only a caller holding both the token and the shelters table can do.
+    const pi = piFeed();
+    if (!pi) return piJobNotOnPi();
+    const out = await askPiAboutJob("driveMirror", pi.host, pi.originKey, pi.token, pi.fetchImpl);
+    const tagged = out.facts.shelters;
+    if (tagged) {
+      const { data } = await createAdminClient().from("shelters").select("key");
+      const byTag = new Map(await Promise.all((data ?? []).map(async (s) => [await shelterTag(pi.token, s.key as string), s.key as string] as const)));
+      out.facts.shelters = Object.fromEntries(Object.entries(tagged).flatMap(([tag, v]) => (byTag.has(tag) ? [[byTag.get(tag)!, v]] : [])));
+    }
+    return out;
+  }
   const dest = process.env.MIRROR_DEST || MIRROR_DEST_DEFAULT;
   return readPiJob(MIRROR_SPEC, `${dest}/_mirror/status.json`, dest);
 }
 
-/** The Pi's weekly clone of its NVMe onto the spare USB boot disk, judged the same way. Grey off the Pi. */
+/** The Pi's weekly clone of its NVMe onto the spare USB boot disk, judged the same way. Off the Pi, asked of its feed (#pjmal). */
 export async function checkSpareClone(): Promise<CheckOutcome<PiJobFacts>> {
-  if (renderedBy() !== "pi") return piJobNotOnPi();
+  if (renderedBy() !== "pi") {
+    const pi = piFeed();
+    return pi ? askPiAboutJob("spareClone", pi.host, pi.originKey, pi.token, pi.fetchImpl) : piJobNotOnPi();
+  }
   return readPiJob(CLONE_SPEC, process.env.SPARE_CLONE_STATUS || SPARE_CLONE_STATUS_DEFAULT, null);
+}
+
+/**
+ * How to reach the Pi's health feed from here, or null when this machine cannot (no ORIGIN_HOST or no
+ * STATUS_READ_TOKEN: a laptop, or production until its token is set). Shared by the UPS and both Pi jobs, so one run
+ * makes one fetch (pi-feed.ts).
+ */
+function piFeed(): { host: string; originKey: string; token: string; fetchImpl: typeof fetch } | null {
+  const env = workerEnv();
+  const host = env?.ORIGIN_HOST || "";
+  const token = env?.STATUS_READ_TOKEN || process.env.STATUS_READ_TOKEN || "";
+  if (!host || !token) return null;
+  return { host, originKey: env?.ORIGIN_KEY ?? process.env.ORIGIN_KEY ?? "", token, fetchImpl: sharedFeedFetch() };
 }
 
 export type { CredentialFacts };

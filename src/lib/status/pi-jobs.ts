@@ -68,7 +68,7 @@ export const CLONE_SPEC: PiJobSpec = {
 
 export type PiJobFacts = {
   /** Why the file could not be judged; null when it was read. */
-  unreadable: "notOnPi" | "missing" | "noPermission" | "garbled" | null;
+  unreadable: "notOnPi" | "missing" | "noPermission" | "garbled" | "noAnswer" | null;
   lastAttempt: string | null;
   lastSuccess: string | null;
   /** The job's own word: "ok", "failed", or (the clone) "absent". */
@@ -224,6 +224,64 @@ export function unopenedJudgement(spec: PiJobSpec, err: unknown, where: string):
         : `No status file at ${where}: the spare boot clone has never run, or its status has been removed.`,
     facts: { ...EMPTY, unreadable: "missing" },
   };
+}
+
+/**
+ * Off the Pi (the Worker's alert run), ask the Pi's own health feed (#pjmal), exactly as askPiAboutUps does. The feed
+ * carries the state, the age in hours and, for the mirror, each shelter's half keyed by tag (health-feed.ts), never
+ * error text, so the reason is rebuilt from the numbers. Shelters come back keyed by TAG; the caller, which knows the
+ * shelter keys, re-keys them. A Pi that does not answer is amber, never green and never a silent grey.
+ */
+export async function askPiAboutJob(
+  which: "driveMirror" | "spareClone",
+  host: string,
+  originKey: string,
+  token: string,
+  fetchImpl: typeof fetch = fetch,
+): Promise<PiJobJudgement> {
+  const spec = which === "driveMirror" ? MIRROR_SPEC : CLONE_SPEC;
+  const unreachable = (why: string): PiJobJudgement => ({
+    state: "warn",
+    error: `Could not ask the Pi about the ${spec.name}: ${why}`,
+    facts: { ...EMPTY, unreadable: "noAnswer" },
+  });
+  try {
+    const res = await fetchImpl(`https://${host}/api/status/health`, {
+      cache: "no-store",
+      headers: { "x-origin-key": originKey, authorization: `Bearer ${token}` },
+      signal: AbortSignal.timeout(3_500),
+    });
+    if (!res.ok) return unreachable(`the Pi's health feed answered ${res.status}.`);
+    const body = (await res.json()) as {
+      checks?: Record<string, { state?: unknown; checkedAt?: unknown }>;
+      numbers?: Record<string, unknown>;
+      driveMirrorShelters?: Record<string, { state?: unknown; ageHours?: unknown; result?: unknown }>;
+    };
+    const state = body.checks?.[which]?.state;
+    if (state !== "ok" && state !== "warn" && state !== "fail" && state !== "off") return unreachable(`its feed had no ${spec.name} state.`);
+    const n = body.numbers?.[which === "driveMirror" ? "driveMirrorLastSuccessAgeHours" : "spareCloneLastSuccessAgeHours"];
+    const ageHours = typeof n === "number" && Number.isFinite(n) ? n : null;
+    const lastSuccess = ageHours === null ? null : new Date(Date.now() - ageHours * HOUR).toISOString();
+    let shelters: Record<string, MirrorShelter> | null = null;
+    if (which === "driveMirror" && body.driveMirrorShelters && typeof body.driveMirrorShelters === "object") {
+      shelters = {};
+      for (const [tag, s] of Object.entries(body.driveMirrorShelters)) {
+        const st = s?.state;
+        if (st !== "ok" && st !== "warn" && st !== "fail" && st !== "off") continue;
+        const age = typeof s.ageHours === "number" && Number.isFinite(s.ageHours) ? s.ageHours : null;
+        shelters[tag] = { state: st, ageHours: age, result: typeof s.result === "string" ? s.result : null, lastSuccess: age === null ? null : new Date(Date.now() - age * HOUR).toISOString() };
+      }
+    }
+    const facts: PiJobFacts = { ...EMPTY, unreadable: null, lastSuccess, ageHours, result: null, shelters };
+    if (state === "ok" || state === "off") return { state, facts };
+    return {
+      state,
+      error: `The Pi reports the ${spec.name} as ${state === "fail" ? "failing" : "needing attention"}${ageHours === null ? ": it has never completed a run" : `: last succeeded ${days(ageHours)} ago`}. Settings → System status, drawn by the Pi, has the detail.`,
+      facts,
+    };
+  } catch (err) {
+    return unreachable(err instanceof Error ? err.message : String(err));
+  }
 }
 
 /** The tile on a machine that is not the Pi: neither job runs here. */

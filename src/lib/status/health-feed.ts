@@ -89,6 +89,34 @@ export function buildHealthFeed({ report, databaseHealth, environment, now }: Fe
   };
 }
 
+/* ---- each shelter's half of the Drive mirror, without its name (#stspl) ---- */
+
+export type FeedMirrorShelter = { state: FeedState; ageHours: number | null; result: string | null };
+
+/**
+ * A shelter's tag in the feed: the first 16 hex of SHA-256("<token>:<shelters.key>"). The feed never carries a
+ * shelter's folder name (scripts/check-status-health.mjs asserts it), yet the Worker must know WHICH shelter's copy
+ * failed, to mail that shelter's admins. It holds the same STATUS_READ_TOKEN and every shelter key, so it computes
+ * the same tags and matches them; a reader with the token but not the keys learns only how many shelters there are.
+ * Web Crypto, so the Worker and the Pi both run it.
+ */
+export async function shelterTag(token: string, shelterKey: string): Promise<string> {
+  const bytes = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${token}:${shelterKey}`)));
+  return Array.from(bytes.slice(0, 8), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/** The mirror's per-shelter facts, re-keyed by tag. */
+export async function tagMirrorShelters(
+  token: string,
+  shelters: Record<string, { state: FeedState; ageHours: number | null; result: string | null }> | null | undefined,
+): Promise<Record<string, FeedMirrorShelter>> {
+  const out: Record<string, FeedMirrorShelter> = {};
+  for (const [key, s] of Object.entries(shelters ?? {})) {
+    out[await shelterTag(token, key)] = { state: s.state, ageHours: finite(s.ageHours), result: s.result === "not-connected" || s.result === "ok" || s.result === "failed" ? s.result : null };
+  }
+  return out;
+}
+
 /* ---- the guard: its own bearer token, and a limit --------------------- */
 
 /** Constant-time comparison without node:crypto, so the Worker and the checks both run it. */

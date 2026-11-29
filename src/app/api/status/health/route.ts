@@ -1,6 +1,6 @@
 import { getAppEnv } from "@/lib/app-env";
 import { getHealthReport, readDatabaseHealth } from "@/lib/status/health";
-import { buildHealthFeed, makeLimiter, tokenMatches } from "@/lib/status/health-feed";
+import { buildHealthFeed, makeLimiter, tagMirrorShelters, tokenMatches } from "@/lib/status/health-feed";
 
 /**
  * GET /api/status/health — the read-only feed Home Assistant polls
@@ -31,8 +31,13 @@ export async function GET(request: Request) {
       getHealthReport(),
       readDatabaseHealth(),
     ]);
+    const mirror = report.driveMirror.facts?.shelters;
     return Response.json(
-      buildHealthFeed({ report, databaseHealth: db, environment: getAppEnv(), now: new Date() }),
+      {
+        ...buildHealthFeed({ report, databaseHealth: db, environment: getAppEnv(), now: new Date() }),
+        // #stspl: each shelter's half of the mirror, by tag, never by name (health-feed.ts, shelterTag).
+        driveMirrorShelters: await tagMirrorShelters(process.env.STATUS_READ_TOKEN ?? "", mirror),
+      },
       { headers },
     );
   } catch {
