@@ -6,7 +6,7 @@ import { latestRelease, unreleased } from "@/lib/releases";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { appUrl } from "@/lib/site-hosts";
 import { renderedBy } from "./runtime";
-import { type UpsFacts, judgeUps, notOnPi, readNutVars, unreadableJudgement } from "./ups";
+import { type UpsFacts, askPiAboutUps, judgeUps, notOnPi, readNutVars, unreadableJudgement } from "./ups";
 import { CLONE_SPEC, MIRROR_DEST_DEFAULT, MIRROR_SPEC, type PiJobFacts, SPARE_CLONE_STATUS_DEFAULT, notOnPi as piJobNotOnPi, readPiJob } from "./pi-jobs";
 import { CRON_STALE_HOURS, DAILY_WORKER_WRITERS, EXPECTED_CRON_JOBS, EXPECTED_WORKER_WRITERS, WORKER_WRITER_RED_AFTER, WORKER_WRITER_STALE_HOURS } from "./scheduled-jobs";
 import { type CheckOutcome, type CheckResult, cached, runCheck } from "./run";
@@ -84,6 +84,7 @@ type CloudflareEnvLike = {
   RELEASE_MAIL_FROM?: string;
   ORIGIN_HOST?: string;
   ORIGIN_KEY?: string;
+  STATUS_READ_TOKEN?: string;
 };
 
 /**
@@ -356,12 +357,20 @@ export type { UpsFacts };
  * answer is amber, because then nothing would shut the Pi down cleanly.
  */
 export async function checkUps(): Promise<CheckOutcome<UpsFacts>> {
-  if (renderedBy() !== "pi") return notOnPi();
-  try {
-    return judgeUps(await readNutVars());
-  } catch (err) {
-    return unreadableJudgement(err);
+  if (renderedBy() === "pi") {
+    try {
+      return judgeUps(await readNutVars());
+    } catch (err) {
+      return unreadableJudgement(err);
+    }
   }
+  // The alert run is on the Worker (worker/index.mjs scheduled()), which can
+  // never reach NUT. So it asks the Pi: the mirror of askWorkerAboutMail().
+  const env = workerEnv();
+  const host = env?.ORIGIN_HOST || "";
+  const token = env?.STATUS_READ_TOKEN || process.env.STATUS_READ_TOKEN || "";
+  if (!host || !token) return notOnPi();
+  return askPiAboutUps(host, env?.ORIGIN_KEY ?? process.env.ORIGIN_KEY ?? "", token);
 }
 
 export type { PiJobFacts };

@@ -102,10 +102,8 @@ const TITLES: Record<HealthCheckKey, string> = {
   backup: en.admin.status.tiles.backup.title,
   origin: en.admin.status.tiles.origin.title,
   cronJobs: en.admin.status.tiles.cronJobs.title,
-  // Listed so a red UPS would be mailed like any other check, BUT THE MAIL RUN
-  // CANNOT SEE IT TODAY: the run is on the Worker, and the UPS is readable only
-  // on the Pi, so on the Worker it is always `off` and never red
-  // (docs/decisions/2026-11-29-ups-status-tile.md says what would close that).
+  // The run is on the Worker, which cannot reach NUT; checkUps() there asks the
+  // Pi's own health feed (docs/decisions/2026-11-29-ups-alert-mail.md).
   ups: en.admin.status.tiles.ups.title,
   // The same is true of the Pi's own two jobs (src/lib/status/pi-jobs.ts): their
   // status files are on the Pi, so on the Worker these are always `off` and the

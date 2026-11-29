@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:net";
-import { judgeUps, notOnPi, NutError, parseNutList, readNutVars, unreadableJudgement } from "./ups.ts";
+import { askPiAboutUps, judgeUps, notOnPi, NutError, parseNutList, readNutVars, unreadableJudgement } from "./ups.ts";
 
 // The Pi's real answer on 2026-11-29 (driver/device lines trimmed), so the
 // parser is pinned to what NUT actually says, not to a guess at it.
@@ -120,4 +120,39 @@ test("nothing listening is refused, not hung", async () => {
   const port = s.port;
   await s.close();
   await assert.rejects(readNutVars({ port, timeoutMs: 2_000 }), (e) => e.code === "ECONNREFUSED");
+});
+
+/* ---- the Worker asking the Pi (#upsml) ---------------------------------- */
+
+const feed = (state, numbers = {}) => async (url, init) => {
+  feed.seen = { url, headers: init.headers };
+  return Response.json({ checks: { ups: { state } }, numbers });
+};
+
+test("askPiAboutUps: sends the feed token and origin key to the Pi's own health feed", async () => {
+  const r = await askPiAboutUps("pi.example", "ok-key", "tok", feed("ok", { upsBatteryChargePercent: 100, upsOnBattery: false }));
+  assert.equal(feed.seen.url, "https://pi.example/api/status/health");
+  assert.equal(feed.seen.headers.authorization, "Bearer tok");
+  assert.equal(feed.seen.headers["x-origin-key"], "ok-key");
+  assert.equal(r.state, "ok");
+  assert.equal(r.facts.status, "OL");
+  assert.equal(r.facts.charge, 100);
+});
+
+test("askPiAboutUps: a red UPS on the Pi is red here, with a reason built from the numbers", async () => {
+  const r = await askPiAboutUps("pi.example", "", "tok", feed("fail", { upsBatteryChargePercent: 12, upsOnBattery: true, upsRuntimeEstimateMinutes: 4 }));
+  assert.equal(r.state, "fail");
+  assert.match(r.error, /failing: on battery \(mains off\), charge 12%, the unit estimates 4 min left/);
+  assert.equal(r.facts.runtimeEstimateSeconds, 240);
+});
+
+test("askPiAboutUps: a refused or unreachable feed is amber, never red, never green", async () => {
+  const refused = await askPiAboutUps("pi.example", "", "bad", async () => new Response("", { status: 401 }));
+  assert.equal(refused.state, "warn");
+  assert.match(refused.error, /answered 401/);
+  const down = await askPiAboutUps("pi.example", "", "tok", async () => { throw new Error("ECONNREFUSED"); });
+  assert.equal(down.state, "warn");
+  assert.equal(down.facts.unreadable, "noAnswer");
+  const garbled = await askPiAboutUps("pi.example", "", "tok", feed("purple"));
+  assert.equal(garbled.state, "warn");
 });
