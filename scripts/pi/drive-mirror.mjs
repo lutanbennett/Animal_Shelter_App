@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // Pull-only mirror of every shelter's Google Drive tree onto the Pi's encrypted USB partition.
 //
-//   node scripts/pi/drive-mirror.mjs [--env-file <path>] [--dest <dir>] [--status]
+//   node scripts/pi/drive-mirror.mjs [--env-file <path>] [--dest <dir>] [--status | --plan]
 //
+// --plan copies nothing and writes no state or status: per shelter, what a run would do and whether its Google token works.
 // RULE, NOT AN ACCIDENT: this script NEVER writes to Drive. Every Drive call below is a
 // GET (token refresh, list, download, export). No delete, rename, move, copy, create or
 // metadata touch. Do not "improve" it. The mirror's value is surviving a mistake in Drive.
@@ -38,7 +39,10 @@ const arg = (n, d) => {
   return i > -1 ? process.argv[i + 1] : d;
 };
 const DEST = arg("--dest", process.env.MIRROR_DEST || "/mnt/lanna-mirror");
-const ENV_FILE = arg("--env-file", process.env.MIRROR_ENV_FILE || ".env.deploy.production");
+const ENV_FILE = arg(
+  "--env-file",
+  process.env.MIRROR_ENV_FILE || ".env.deploy.production",
+);
 const META = path.join(DEST, "_mirror");
 const STATE = path.join(META, "state.json");
 const STATUS = path.join(META, "status.json");
@@ -46,12 +50,16 @@ const GONE = path.join(META, "gone.log");
 const API = "https://www.googleapis.com/drive/v3/files";
 
 if (process.argv.includes("--status")) {
-  console.log(fs.existsSync(STATUS) ? fs.readFileSync(STATUS, "utf8") : "no run yet");
+  console.log(
+    fs.existsSync(STATUS) ? fs.readFileSync(STATUS, "utf8") : "no run yet",
+  );
   process.exit(0);
 }
 // --shelter used to name the output FOLDER only, never the account, so it read as multi-shelter and was not (#mrmlt).
 if (process.argv.includes("--shelter")) {
-  console.error("drive-mirror: --shelter is gone: every shelter is read from the database and mirrored into its own folder.");
+  console.error(
+    "drive-mirror: --shelter is gone: every shelter is read from the database and mirrored into its own folder.",
+  );
   process.exit(1);
 }
 
@@ -70,7 +78,9 @@ for (const k of ["NEXT_PUBLIC_SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"]) {
 // The destination must exist already: an unmounted encrypted drive must never be
 // "created" as a plain folder on the NVMe.
 if (!fs.existsSync(DEST)) {
-  console.error(`drive-mirror: ${DEST} missing (is the encrypted drive unlocked and mounted?)`);
+  console.error(
+    `drive-mirror: ${DEST} missing (is the encrypted drive unlocked and mounted?)`,
+  );
   process.exit(1);
 }
 fs.mkdirSync(META, { recursive: true });
@@ -89,7 +99,10 @@ async function token() {
     }),
   });
   const j = await r.json().catch(() => ({}));
-  if (!j.access_token) throw new Error(`could not get a Drive access token${j.error ? ` (${j.error})` : ""}: this account's Google connection may be dead`);
+  if (!j.access_token)
+    throw new Error(
+      `could not get a Drive access token${j.error ? ` (${j.error})` : ""}: this account's Google connection may be dead`,
+    );
   return j.access_token;
 }
 let tok = "";
@@ -108,11 +121,21 @@ const get = async (url) => {
   }
   throw new Error(`Drive kept failing: ${String(url).split("?")[0]}`);
 };
-const safe = (n) => n.replace(/[<>:"\\|?*\x00-\x1f/]/g, "_").replace(/^\.+$/, "_");
+const safe = (n) =>
+  n.replace(/[<>:"\\|?*\x00-\x1f/]/g, "_").replace(/^\.+$/, "_");
 
-const state = fs.existsSync(STATE) ? JSON.parse(fs.readFileSync(STATE, "utf8")) : {};
+const state = fs.existsSync(STATE)
+  ? JSON.parse(fs.readFileSync(STATE, "utf8"))
+  : {};
 const seen = new Set();
-const zero = () => ({ new: 0, changed: 0, same: 0, gone: 0, failed: 0, skipped: 0 });
+const zero = () => ({
+  new: 0,
+  changed: 0,
+  same: 0,
+  gone: 0,
+  failed: 0,
+  skipped: 0,
+});
 let counts = zero();
 
 async function list(id) {
@@ -166,7 +189,9 @@ async function copyWithRetry(f, target, how) {
       return await copyFile(f, target, how);
     } catch (e) {
       if (a >= 2 || !isWorthRetrying(e.message)) throw e;
-      console.error(`drive-mirror: ${ident.base}/${target}: ${e.message} — retrying (${a + 1} of 2)`);
+      console.error(
+        `drive-mirror: ${ident.base}/${target}: ${e.message} — retrying (${a + 1} of 2)`,
+      );
       await new Promise((s) => setTimeout(s, 2000 * (a + 1)));
     }
   }
@@ -190,13 +215,21 @@ async function walk(id, rel) {
       // and no retry that would help. Named every run rather than silenced: this is the only
       // place anyone learns that something in Drive is not in the mirror.
       counts.skipped++;
-      console.error(`drive-mirror: ${ident.base}/${here}: skipped, ${f.mimeType} cannot be exported`);
+      console.error(
+        `drive-mirror: ${ident.base}/${here}: skipped, ${f.mimeType} cannot be exported`,
+      );
       continue;
     }
     const want = how === "export" ? here + ".pdf" : here;
     const prev = state[f.id];
     // An entry from before #mrmlt has no base; it was written by the shelter or platform walk, so either may claim it.
-    if (prev && prev.modifiedTime === f.modifiedTime && prev.path === want && !prev.gone && (prev.base ?? ident.base) === ident.base) {
+    if (
+      prev &&
+      prev.modifiedTime === f.modifiedTime &&
+      prev.path === want &&
+      !prev.gone &&
+      (prev.base ?? ident.base) === ident.base
+    ) {
       prev.base = ident.base;
       counts.same++;
       continue;
@@ -204,7 +237,11 @@ async function walk(id, rel) {
     try {
       await copyWithRetry(f, want, how);
       counts[prev ? "changed" : "new"]++;
-      state[f.id] = { base: ident.base, path: want, modifiedTime: f.modifiedTime };
+      state[f.id] = {
+        base: ident.base,
+        path: want,
+        modifiedTime: f.modifiedTime,
+      };
     } catch (e) {
       counts.failed++;
       console.error(`drive-mirror: ${ident.base}/${want}: ${e.message}`);
@@ -214,89 +251,170 @@ async function walk(id, rel) {
 
 // Read-only: the shelters, and their stored Drive connections.
 async function rest(table, select) {
-  const r = await fetch(`${env.NEXT_PUBLIC_SUPABASE_URL}/rest/v1/${table}?select=${select}`, {
-    headers: { apikey: env.SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}` },
-  });
-  if (!r.ok) throw new Error(`could not read ${table} from the database: HTTP ${r.status}`);
+  const r = await fetch(
+    `${env.NEXT_PUBLIC_SUPABASE_URL}/rest/v1/${table}?select=${select}`,
+    {
+      headers: {
+        apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+        Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+      },
+    },
+  );
+  if (!r.ok)
+    throw new Error(
+      `could not read ${table} from the database: HTTP ${r.status}`,
+    );
   return r.json();
 }
 
-const prevStatus = fs.existsSync(STATUS) ? (() => { try { return JSON.parse(fs.readFileSync(STATUS, "utf8")); } catch { return {}; } })() : {};
-const prevShelters = prevStatus.shelters ?? {};
-const shelters = {}; // base -> { result, lastAttempt, lastSuccess, detail, counts }
-const total = zero();
-let fatal = "";
-const completed = new Set(); // bases whose walk finished, so their missing files may be judged gone
+const planned = () =>
+  (async () =>
+    planIdentities({
+      shelters: await rest("shelters", "id,key,drive_root_folder_id"),
+      rows: await rest(
+        "shelter_drive_credentials",
+        "shelter_id,oauth_client_id,oauth_client_secret_enc,refresh_token_enc,staged",
+      ),
+      env,
+      decrypt: (v) => decryptSecret(v, env.DRIVE_CREDENTIALS_KEY),
+    }))();
 
-try {
-  const identities = await planIdentities({
-    shelters: await rest("shelters", "id,key,drive_root_folder_id"),
-    rows: await rest("shelter_drive_credentials", "shelter_id,oauth_client_id,oauth_client_secret_enc,refresh_token_enc,staged"),
-    env,
-    decrypt: (v) => decryptSecret(v, env.DRIVE_CREDENTIALS_KEY),
-  });
-  for (const it of identities) {
-    const prevOne = prevShelters[it.base] ?? {};
-    if (it.result === "not-connected") {
-      shelters[it.base] = { result: "not-connected", lastAttempt: started, lastSuccess: prevOne.lastSuccess ?? null, detail: it.detail };
-      continue;
+if (process.argv.includes("--plan")) {
+  // Copies nothing and writes no state or status: says, per shelter, what a run would do and whether its token works.
+  for (const it of await planned()) {
+    let note = it.detail ?? "";
+    if (it.result === "walk") {
+      ident = it;
+      try {
+        tok = await token();
+        note = `token ok, folder ${it.root.slice(0, 6)}…`;
+      } catch (e) {
+        note = `WOULD FAIL: ${e.message}`;
+      }
     }
-    if (it.result === "failed") {
-      shelters[it.base] = { result: "failed", lastAttempt: started, lastSuccess: prevOne.lastSuccess ?? null, detail: it.detail };
-      console.error(`drive-mirror: ${it.base}: NOT COPIED: ${it.detail}`);
-      continue;
+    console.log(`drive-mirror --plan ${it.base}: ${it.result}: ${note}`);
+  }
+  await exitWith(0);
+} else {
+  await mirror();
+}
+
+async function mirror() {
+  const prevStatus = fs.existsSync(STATUS)
+    ? (() => {
+        try {
+          return JSON.parse(fs.readFileSync(STATUS, "utf8"));
+        } catch {
+          return {};
+        }
+      })()
+    : {};
+  const prevShelters = prevStatus.shelters ?? {};
+  const shelters = {}; // base -> { result, lastAttempt, lastSuccess, detail, counts }
+  const total = zero();
+  let fatal = "";
+  const completed = new Set(); // bases whose walk finished, so their missing files may be judged gone
+
+  try {
+    const identities = await planned();
+    for (const it of identities) {
+      const prevOne = prevShelters[it.base] ?? {};
+      if (it.result === "not-connected") {
+        shelters[it.base] = {
+          result: "not-connected",
+          lastAttempt: started,
+          lastSuccess: prevOne.lastSuccess ?? null,
+          detail: it.detail,
+        };
+        continue;
+      }
+      if (it.result === "failed") {
+        shelters[it.base] = {
+          result: "failed",
+          lastAttempt: started,
+          lastSuccess: prevOne.lastSuccess ?? null,
+          detail: it.detail,
+        };
+        console.error(`drive-mirror: ${it.base}: NOT COPIED: ${it.detail}`);
+        continue;
+      }
+      ident = it;
+      counts = zero();
+      let why = "";
+      try {
+        tok = await token();
+        await walk(it.root, "");
+        completed.add(it.base);
+      } catch (e) {
+        why = e.message;
+        console.error(`drive-mirror: ${it.base}: NOT COPIED: ${why}`);
+      }
+      const good = !why && counts.failed === 0;
+      shelters[it.base] = {
+        result: good ? "ok" : "failed",
+        lastAttempt: started,
+        lastSuccess: good
+          ? new Date().toISOString()
+          : (prevOne.lastSuccess ?? null),
+        detail: why || JSON.stringify(counts),
+        counts,
+      };
+      for (const k of Object.keys(total)) total[k] += counts[k];
     }
-    ident = it;
-    counts = zero();
-    let why = "";
-    try {
-      tok = await token();
-      await walk(it.root, "");
-      completed.add(it.base);
-    } catch (e) {
-      why = e.message;
-      console.error(`drive-mirror: ${it.base}: NOT COPIED: ${why}`);
+  } catch (e) {
+    fatal = e.message;
+  }
+
+  if (!fatal) {
+    // Only for walks that completed: in state but not seen means gone from Drive. Keep it, log it once.
+    // An entry with no base (from before #mrmlt) is judged only when every walk completed.
+    const everyWalkDone = Object.values(shelters).every(
+      (s) => s.result !== "failed",
+    );
+    for (const [id, s] of Object.entries(state)) {
+      const judged = s.base ? completed.has(s.base) : everyWalkDone;
+      if (judged && !seen.has(id) && !s.gone) {
+        s.gone = started;
+        total.gone++;
+        if (shelters[s.base]?.counts) shelters[s.base].counts.gone++;
+        fs.appendFileSync(
+          GONE,
+          `${started}\t${id}\t${s.base ?? ""}\t${s.path}\n`,
+        );
+      }
     }
-    const good = !why && counts.failed === 0;
-    shelters[it.base] = {
-      result: good ? "ok" : "failed",
+  }
+  fs.writeFileSync(STATE + ".tmp", JSON.stringify(state));
+  fs.renameSync(STATE + ".tmp", STATE);
+
+  const notCovered = Object.entries(shelters)
+    .filter(([, s]) => s.result === "failed")
+    .map(([b, s]) => `${b}: ${s.detail}`);
+  const ok = !fatal && notCovered.length === 0;
+  const detail =
+    fatal ||
+    (notCovered.length
+      ? `not copied: ${notCovered.join("; ")}`
+      : JSON.stringify(total));
+  // Top-level fields keep their meaning for src/lib/status/pi-jobs.ts: lastSuccess is the last run that copied EVERY
+  // connected shelter, so one dead shelter ages the tile to red rather than hiding behind the others' success.
+  fs.writeFileSync(
+    STATUS,
+    JSON.stringify({
       lastAttempt: started,
-      lastSuccess: good ? new Date().toISOString() : prevOne.lastSuccess ?? null,
-      detail: why || JSON.stringify(counts),
-      counts,
-    };
-    for (const k of Object.keys(total)) total[k] += counts[k];
-  }
-} catch (e) {
-  fatal = e.message;
+      lastSuccess: ok
+        ? new Date().toISOString()
+        : (prevStatus.lastSuccess ?? ""),
+      result: ok ? "ok" : "failed",
+      detail,
+      counts: total,
+      shelters,
+    }) + "\n",
+  );
+  for (const [b, s] of Object.entries(shelters))
+    console.log(
+      `drive-mirror ${b}: ${s.result}${s.result === "ok" ? "" : `: ${s.detail}`}`,
+    );
+  console.log(`drive-mirror ${ok ? "ok" : "FAILED"}: ${detail}`);
+  await exitWith(ok ? 0 : 1);
 }
-
-if (!fatal) {
-  // Only for walks that completed: in state but not seen means gone from Drive. Keep it, log it once.
-  // An entry with no base (from before #mrmlt) is judged only when every walk completed.
-  const everyWalkDone = Object.values(shelters).every((s) => s.result !== "failed");
-  for (const [id, s] of Object.entries(state)) {
-    const judged = s.base ? completed.has(s.base) : everyWalkDone;
-    if (judged && !seen.has(id) && !s.gone) {
-      s.gone = started;
-      total.gone++;
-      if (shelters[s.base]?.counts) shelters[s.base].counts.gone++;
-      fs.appendFileSync(GONE, `${started}\t${id}\t${s.base ?? ""}\t${s.path}\n`);
-    }
-  }
-}
-fs.writeFileSync(STATE + ".tmp", JSON.stringify(state));
-fs.renameSync(STATE + ".tmp", STATE);
-
-const notCovered = Object.entries(shelters).filter(([, s]) => s.result === "failed").map(([b, s]) => `${b}: ${s.detail}`);
-const ok = !fatal && notCovered.length === 0;
-const detail = fatal || (notCovered.length ? `not copied: ${notCovered.join("; ")}` : JSON.stringify(total));
-// Top-level fields keep their meaning for src/lib/status/pi-jobs.ts: lastSuccess is the last run that copied EVERY
-// connected shelter, so one dead shelter ages the tile to red rather than hiding behind the others' success.
-fs.writeFileSync(
-  STATUS,
-  JSON.stringify({ lastAttempt: started, lastSuccess: ok ? new Date().toISOString() : prevStatus.lastSuccess ?? "", result: ok ? "ok" : "failed", detail, counts: total, shelters }) + "\n",
-);
-for (const [b, s] of Object.entries(shelters)) console.log(`drive-mirror ${b}: ${s.result}${s.result === "ok" ? "" : `: ${s.detail}`}`);
-console.log(`drive-mirror ${ok ? "ok" : "FAILED"}: ${detail}`);
-await exitWith(ok ? 0 : 1);
