@@ -44,6 +44,8 @@ const feed = buildHealthFeed({
     release: r("ok", { version: "0.43.3", title: "t" }),
     drive: r("fail", { notConnected: true }),
     ups: r("warn", { status: "OB DISCHRG", charge: 87, voltage: 25.9, runtimeEstimateSeconds: 3330, unreadable: null }),
+    driveMirror: r("fail", { unreadable: null, lastAttempt: "x", lastSuccess: "x", result: "failed", ageHours: 432.4, counts: { new: 1 }, shelterFolders: ["secret-shelter-folder"] }),
+    spareClone: r("ok", { unreadable: null, lastAttempt: "x", lastSuccess: "x", result: "ok", ageHours: 25, counts: null, shelterFolders: null }),
   },
   databaseHealth: { sizeBytes: 100 * 1_048_576, connections: 9 },
   environment: "production",
@@ -57,11 +59,15 @@ check("numbers computed", feed.numbers.databaseResponseMs === 41 && feed.numbers
   && feed.numbers.databaseConnections === 9 && feed.numbers.newestBackupAgeDays === 2.35 && feed.numbers.releaseVersion === "0.43.3" && feed.numbers.originInUse === true);
 check("UPS numbers, the runtime as the unit's estimate in minutes", feed.numbers.upsBatteryChargePercent === 87 && feed.numbers.upsOnBattery === true
   && feed.numbers.upsRuntimeEstimateMinutes === 56 && feed.checks.ups.state === "warn");
+check("Pi jobs: state and age reach the feed, the shelter folders only as a count", feed.checks.driveMirror.state === "fail" && feed.checks.spareClone.state === "ok"
+  && feed.numbers.driveMirrorLastSuccessAgeHours === 432.4 && feed.numbers.driveMirrorShelterFolders === 1 && feed.numbers.spareCloneLastSuccessAgeHours === 25
+  && !text.includes("secret-shelter-folder"));
 check("size 20% ok", feed.checks.databaseSize.state === "ok");
 check("size thresholds", databaseSizeState(79) === "ok" && databaseSizeState(80) === "warn" && databaseSizeState(95) === "fail" && databaseSizeState(null) === "fail");
 const unknown = buildHealthFeed({ report: {}, databaseHealth: null, environment: "dev", now: new Date() });
 check("database numbers unknown, not invented", unknown.numbers.databaseSizeMb === null && unknown.numbers.upsBatteryChargePercent === null
-  && unknown.numbers.upsOnBattery === null && unknown.numbers.upsRuntimeEstimateMinutes === null &&unknown.checks.databaseSize.state === "fail");
+  && unknown.numbers.upsOnBattery === null && unknown.numbers.upsRuntimeEstimateMinutes === null
+  && unknown.numbers.driveMirrorLastSuccessAgeHours === null && unknown.numbers.driveMirrorShelterFolders === null && unknown.numbers.spareCloneLastSuccessAgeHours === null &&unknown.checks.databaseSize.state === "fail");
 
 const proxy = readFileSync(new URL("../src/proxy.ts", import.meta.url), "utf8");
 check("proxy lets exactly the health GET through", /pathname === STATUS_HEALTH_PATH && request\.method === "GET"/.test(proxy) && proxy.includes('"/api/status/health"'));

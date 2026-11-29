@@ -7,6 +7,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { appUrl } from "@/lib/site-hosts";
 import { renderedBy } from "./runtime";
 import { type UpsFacts, askPiAboutUps, judgeUps, notOnPi, readNutVars, unreadableJudgement } from "./ups";
+import { CLONE_SPEC, MIRROR_DEST_DEFAULT, MIRROR_SPEC, type PiJobFacts, SPARE_CLONE_STATUS_DEFAULT, notOnPi as piJobNotOnPi, readPiJob } from "./pi-jobs";
 import { CRON_STALE_HOURS, DAILY_WORKER_WRITERS, EXPECTED_CRON_JOBS, EXPECTED_WORKER_WRITERS, WORKER_WRITER_RED_AFTER, WORKER_WRITER_STALE_HOURS } from "./scheduled-jobs";
 import { type CheckOutcome, type CheckResult, cached, runCheck } from "./run";
 import { describeBackupFolder, resolveBackupFolder } from "../../../scripts/lib/backup-folder.mjs";
@@ -372,6 +373,26 @@ export async function checkUps(): Promise<CheckOutcome<UpsFacts>> {
   return askPiAboutUps(host, env?.ORIGIN_KEY ?? process.env.ORIGIN_KEY ?? "", token);
 }
 
+export type { PiJobFacts };
+
+/**
+ * The Pi's nightly Drive mirror onto the encrypted USB disk (src/lib/status/pi-jobs.ts,
+ * #pimir). Judged by the AGE of its last success, so a disk that is not mounted (no file)
+ * or a timer that has stopped (a file that no longer moves) is as loud as a failed run.
+ * Grey off the Pi. MIRROR_DEST is the script's own override; unset, the same default.
+ */
+export async function checkDriveMirror(): Promise<CheckOutcome<PiJobFacts>> {
+  if (renderedBy() !== "pi") return piJobNotOnPi();
+  const dest = process.env.MIRROR_DEST || MIRROR_DEST_DEFAULT;
+  return readPiJob(MIRROR_SPEC, `${dest}/_mirror/status.json`, dest);
+}
+
+/** The Pi's weekly clone of its NVMe onto the spare USB boot disk, judged the same way. Grey off the Pi. */
+export async function checkSpareClone(): Promise<CheckOutcome<PiJobFacts>> {
+  if (renderedBy() !== "pi") return piJobNotOnPi();
+  return readPiJob(CLONE_SPEC, process.env.SPARE_CLONE_STATUS || SPARE_CLONE_STATUS_DEFAULT, null);
+}
+
 export type CronJobFact = {
   name: string;
   problem: "missing" | "inactive" | "failed" | "neverRun" | "stale" | null;
@@ -472,6 +493,8 @@ export type HealthReport = {
   backup: CheckResult<BackupFacts>;
   origin: CheckResult<OriginFacts>;
   ups: CheckResult<UpsFacts>;
+  driveMirror: CheckResult<PiJobFacts>;
+  spareClone: CheckResult<PiJobFacts>;
 };
 
 export type HealthCheckKey = keyof HealthReport;
@@ -482,7 +505,7 @@ export type HealthCheckKey = keyof HealthReport;
  * minute-old copy.
  */
 export async function runHealthChecks(): Promise<HealthReport> {
-  const [database, drive, migrations, release, releaseMail, backup, origin, cronJobs, ups] = await Promise.all([
+  const [database, drive, migrations, release, releaseMail, backup, origin, cronJobs, ups, driveMirror, spareClone] = await Promise.all([
     runCheck(checkDatabase, 5_000),
     runCheck(checkDrive),
     runCheck(checkMigrations, 5_000),
@@ -492,8 +515,10 @@ export async function runHealthChecks(): Promise<HealthReport> {
     runCheck(checkOrigin, 6_000),
     runCheck(checkCronJobs, 5_000),
     runCheck(checkUps, 4_000),
+    runCheck(checkDriveMirror, 4_000),
+    runCheck(checkSpareClone, 4_000),
   ]);
-  return { database, drive, migrations, release, releaseMail, backup, origin, cronJobs, ups };
+  return { database, drive, migrations, release, releaseMail, backup, origin, cronJobs, ups, driveMirror, spareClone };
 }
 
 /** The page's view: the same checks, cached for a minute. */

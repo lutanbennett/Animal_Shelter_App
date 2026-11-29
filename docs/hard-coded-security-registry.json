@@ -754,6 +754,10 @@
       "gates": "Which shelter folder inside the mirror is read (Pi). Not who may see a file."
     },
     {
+      "name": "SPARE_CLONE_STATUS",
+      "gates": "Where the Pi's spare-clone status file is read from, for the System status tile (Pi). Decides nothing about who may do anything."
+    },
+    {
       "name": "PHOTO_CACHE_DIR",
       "gates": "Where the photo cache is kept (Pi)."
     },
@@ -1330,6 +1334,16 @@
         "migration": "0441_platform_content.sql",
         "item": "grant to anon",
         "reason": "EXECUTE on is_public_drive_file(text), restated from 0429 with one more branch (public_platform_content.drive_file_id), so /api/photos/<id> serves a product-page photo to the public. Nothing is newly granted to a person: the function was already executable by anon. docs/decisions/2026-11-25-product-page-content-storage.md."
+      },
+      {
+        "migration": "0451_shelter_trial_flag.sql",
+        "item": "function public.product_admin_shelters definer",
+        "reason": "PADMIN list (docs/decisions/2026-11-29-trial-shelters.md): gated by is_product_admin(), a list of people outside the card system, by Lutan’s 2026-11-18 decision. The body is 0449's unchanged plus three read-only columns, is_trial, trial_started_at and trial_ends_at. It grants nobody anything. Recorded under outsideTheCardSystem.productAdmin, not debt."
+      },
+      {
+        "migration": "0451_shelter_trial_flag.sql",
+        "item": "function public.product_admin_set_shelter_trial definer",
+        "reason": "PADMIN list (docs/decisions/2026-11-29-trial-shelters.md): gated by is_product_admin() and aal2, a list of people outside the card system, by Lutan’s 2026-11-18 decision. It writes only shelters.is_trial, trial_started_at and trial_ends_at on the named shelter. The flag marks a sandpit for the trial tooling and decides nothing about what anyone may do. It grants nobody anything. Recorded under outsideTheCardSystem.productAdmin, not debt."
       },
       {
         "migration": "0449_product_admin_shelters_attached_hosts.sql",

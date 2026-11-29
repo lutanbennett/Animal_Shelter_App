@@ -8,6 +8,10 @@
   ],
   "lannaLiteralFiles": [
     {
+      "file": "src/lib/status/pi-jobs.ts",
+      "reason": "Two Pi filesystem paths, the default mount point of the Drive mirror and spare-clone.sh STATE_DIR, which must match what scripts/pi/drive-mirror.mjs and scripts/pi/spare-clone.sh write. Infrastructure names on the one Pi, read only by the System status tiles; not a shelter name and never shown as one."
+    },
+    {
       "file": "src/lib/google/fallback-shelter-key.ts",
       "reason": "FALLBACK_SHELTER_KEY, an import-free leaf so operator scripts can load it under plain Node: the shelters.key of the one shelter allowed to fall back to the environment variables, plus comments. A database key, not output."
     },

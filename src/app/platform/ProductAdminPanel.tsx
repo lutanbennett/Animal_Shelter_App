@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState, useTransition } from "react";
+import { DateInput } from "@/components/DateInput";
 import { ActionButton } from "@/components/ActionButton";
 import { TemporaryPasswordNotice } from "@/components/TemporaryPasswordNotice";
 import { ACTION_ICONS } from "@/components/hub-icons";
@@ -26,6 +27,7 @@ import {
   seedShelterDefaults,
   setShelterAccountHolder,
   setShelterArchived,
+  setShelterTrial,
   setShelterNames,
   setShelterPrimaryHost,
   setShelterReceipts,
@@ -60,6 +62,10 @@ export type ShelterRow = {
   public_site: string | null;
   // 0449: the addresses whose attach_to_worker flag is set (marked for the next deploy). Absent on a database before 0449.
   attached_hosts?: string[] | null;
+  // 0451 (#sndpt): a trial sandpit and its soft end date. Marks only; decides nothing about access. Absent before 0451.
+  is_trial?: boolean | null;
+  trial_started_at?: string | null;
+  trial_ends_at?: string | null;
 };
 export type EnquiryRow = {
   id: string;
@@ -73,6 +79,7 @@ export type EnquiryRow = {
   status: "new" | "contacted" | "created" | "declined";
   status_note: string | null;
   status_at: string | null;
+  wants_trial?: boolean | null;
 };
 export type PersonRow = { kind: string; shelterId: string | null; userId: string; email: string | null };
 /** The database check's state, shared by every shelter (null when it was not run). */
@@ -182,6 +189,9 @@ export function ProductAdminPanel({
   const [msgs, setMsgs] = useState<Record<string, { ok: boolean; text: string }>>({});
   const [noteDrafts, setNoteDrafts] = useState<Record<string, string>>({});
   const [fromDrafts, setFromDrafts] = useState<Record<string, { key: string; name: string }>>({});
+  const [trialDrafts, setTrialDrafts] = useState<Record<string, string>>({});
+  // A week from when the console opened: worked out once, not on every draw (render must be pure).
+  const [weekOut] = useState(() => new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10));
   const [nameDrafts, setNameDrafts] = useState<Record<string, { full: string; short: string }>>({});
   const [tab, setTab] = useState<TabKey>("summary");
   // Closed shelters stay in the data (Reopen lives on their card) but are hidden by default (#tstrm).
@@ -266,6 +276,22 @@ export function ProductAdminPanel({
     });
   };
 
+  /** The trial's end date as a calendar day: the saved one, else a week from today (his "7 day" trial). */
+  const trialDay = (s: ShelterRow) =>
+    trialDrafts[s.id] ?? (s.trial_ends_at ? s.trial_ends_at.slice(0, 10) : weekOut);
+  /** Mark, move or stop a trial (#sndpt). Stopping asks first; it deletes nothing and leaves a live shelter. */
+  const setTrial = (s: ShelterRow, trial: boolean) => {
+    if (!trial && !window.confirm(p.trialStopConfirm(s.name))) return;
+    startTransition(async () => {
+      const r = await call((id) => setShelterTrial(s.id, trial, trial ? trialDay(s) : null, id));
+      say(`trial:${s.id}`, r.ok, r.ok ? (!trial ? p.trialStopped : s.is_trial ? p.trialSaved : p.trialStarted) : (r.error ?? ""));
+    });
+  };
+  const trialBadge = (s: ShelterRow) =>
+    s.is_trial ? (
+      <span className="rounded-full border border-warning px-2 py-0.5 text-xs font-medium text-warning">{p.trialBadge((s.trial_ends_at ?? "").slice(0, 10))}</span>
+    ) : null;
+
   const stepUpNotice = (
     <p className="max-w-prose rounded-lg border border-border bg-surface p-3 text-sm text-foreground">
       {p.readOnlyTop} {p.stepUp}{" "}
@@ -296,7 +322,10 @@ export function ProductAdminPanel({
       <article key={x.id} className="flex flex-col gap-2 rounded-lg border border-border p-4">
         <header className="flex flex-wrap items-start justify-between gap-2">
           <h3 className="text-base font-semibold text-foreground">{x.shelter_name}</h3>
-          <span className="rounded-full border border-border bg-surface px-2 py-0.5 text-xs font-medium text-foreground">{statusWords[x.status]}</span>
+          <span className="flex flex-wrap gap-1">
+            {x.wants_trial && <span className="rounded-full border border-warning px-2 py-0.5 text-xs font-medium text-warning">{q.wantsTrial}</span>}
+            <span className="rounded-full border border-border bg-surface px-2 py-0.5 text-xs font-medium text-foreground">{statusWords[x.status]}</span>
+          </span>
         </header>
         <dl className="flex flex-col gap-1 text-sm">
           {rows
@@ -407,7 +436,10 @@ export function ProductAdminPanel({
       <article key={s.id} className="flex flex-col gap-2 rounded-lg border border-border p-4">
         <header className="flex flex-wrap items-start justify-between gap-2">
           <h3 className="text-base font-semibold text-foreground">{s.name}</h3>
-          {badge(st)}
+          <span className="flex flex-wrap gap-1">
+            {trialBadge(s)}
+            {badge(st)}
+          </span>
         </header>
         {st === "closed" ? (
           <>
@@ -507,6 +539,7 @@ export function ProductAdminPanel({
         </div>
         <header className="flex flex-wrap items-center gap-3">
           <h2 className="text-xl font-semibold text-foreground">{s.name}</h2>
+          {trialBadge(s)}
           {badge(st)}
           <span className="text-xs text-muted">
             <span className="font-mono">{s.key}</span> · {p.shelterCreated} {s.created_at.slice(0, 10)}
@@ -1036,6 +1069,27 @@ export function ProductAdminPanel({
 
             {tab === "close" && canWrite && (
               <section className="flex flex-col gap-2">
+                <h3 className={h4}>{p.trialTitle}</h3>
+                <p className="max-w-prose text-xs text-muted">{p.trialNote}</p>
+                <div className="flex flex-wrap items-end gap-3">
+                  <label className="flex flex-col gap-1 text-sm">
+                    {p.trialEndsLabel}
+                    <DateInput value={trialDay(s)} onChange={(e) => setTrialDrafts((d) => ({ ...d, [s.id]: e.target.value }))} className={input} />
+                  </label>
+                  <ActionButton icon={ACTION_ICONS.edit} variant="primary" compact disabled={pending} onClick={() => setTrial(s, true)}>
+                    {s.is_trial ? p.trialSave : p.trialStart}
+                  </ActionButton>
+                  {s.is_trial && (
+                    <ActionButton icon={ACTION_ICONS.edit} variant="secondary" compact disabled={pending} onClick={() => setTrial(s, false)}>
+                      {p.trialStop}
+                    </ActionButton>
+                  )}
+                </div>
+                {note(`trial:${s.id}`)}
+              </section>
+            )}
+            {tab === "close" && canWrite && (
+              <section className="flex flex-col gap-2 border-t border-border pt-4">
                 <h3 className={h4}>{p.closeTitle}</h3>
                 <p className="max-w-prose text-xs text-muted">{p.closeNote}</p>
                 <div>

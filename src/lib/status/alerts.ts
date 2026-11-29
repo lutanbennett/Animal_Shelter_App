@@ -105,6 +105,11 @@ const TITLES: Record<HealthCheckKey, string> = {
   // The run is on the Worker, which cannot reach NUT; checkUps() there asks the
   // Pi's own health feed (docs/decisions/2026-11-29-ups-alert-mail.md).
   ups: en.admin.status.tiles.ups.title,
+  // The same is true of the Pi's own two jobs (src/lib/status/pi-jobs.ts): their
+  // status files are on the Pi, so on the Worker these are always `off` and the
+  // mail never sees them. Home Assistant's feed does (2026-11-29-pi-jobs-status.md).
+  driveMirror: en.admin.status.tiles.driveMirror.title,
+  spareClone: en.admin.status.tiles.spareClone.title,
 };
 
 const CHECK_KEYS = Object.keys(TITLES) as HealthCheckKey[];
@@ -122,6 +127,10 @@ const isRed = (key: HealthCheckKey, report: HealthReport) =>
 
 /** What a person can do about a red check, appended to its line in the mail. */
 const ADVICE: Partial<Record<HealthCheckKey, string>> = {
+  driveMirror:
+    "The second copy of the shelter's Drive, on the encrypted disk at the Pi, has stopped updating. The usual cause is a reboot after which the disk was not unlocked and mounted. First check, on the Pi: systemctl status drive-mirror.service, then whether the encrypted mirror disk is mounted (docs/pi-hosting.md, section Drive mirror).",
+  spareClone:
+    "The spare boot disk for the Pi is out of date or its last clone failed, so it may not boot if the Pi's own disk dies. First check, on the Pi: scripts/pi/spare-clone.sh status, then systemctl status spare-clone.service.",
   ups:
     "The battery that keeps the Pi up in a power cut is failing or nearly empty. If the mains is on, the battery may need replacing (a lead-acid battery lasts about three years); if the mains is off, expect the Pi to shut itself down soon.",
   cronJobs:

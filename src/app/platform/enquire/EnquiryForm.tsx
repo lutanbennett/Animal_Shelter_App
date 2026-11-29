@@ -22,6 +22,7 @@ export function EnquiryForm({ t }: { t: Dictionary["admin"]["productAdmin"]["enq
       <label className="flex flex-col gap-1 text-sm">{t.phone}<input name="phone" maxLength={60} className={input} /></label>
       <label className="flex flex-col gap-1 text-sm">{t.location}<input name="location" maxLength={200} className={input} /></label>
       <label className="flex flex-col gap-1 text-sm">{t.message}<textarea name="message" rows={5} maxLength={4000} className={input} /></label>
+      <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="wantsTrial" className="h-4 w-4" />{t.wantsTrial}</label>
       {/* Honeypot: hidden from people and the keyboard; a bot that fills it is silently ignored. */}
       <div aria-hidden="true" style={{ position: "absolute", left: "-10000px" }}>
         <input name="website" tabIndex={-1} autoComplete="off" />

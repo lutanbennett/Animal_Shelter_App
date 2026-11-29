@@ -51,6 +51,8 @@ export function buildHealthFeed({ report, databaseHealth, environment, now }: Fe
   const origin = facts("origin");
   const release = facts("release");
   const ups = facts("ups");
+  const mirror = facts("driveMirror");
+  const clone = facts("spareClone");
 
   return {
     generatedAt: now.toISOString(),
@@ -70,6 +72,14 @@ export function buildHealthFeed({ report, databaseHealth, environment, now }: Fe
       upsBatteryChargePercent: finite(ups.charge),
       upsOnBattery: typeof ups.status === "string" ? ups.status.split(/\s+/).includes("OB") : null,
       upsRuntimeEstimateMinutes: finite(ups.runtimeEstimateSeconds) === null ? null : Math.round((ups.runtimeEstimateSeconds as number) / 60),
+      // The Pi's own jobs (src/lib/status/pi-jobs.ts): hours since each last
+      // succeeded, null off the Pi or when there was no file. AGE is the signal:
+      // a stopped job writes nothing, so its last result can stay "ok" for ever.
+      driveMirrorLastSuccessAgeHours: finite(mirror.ageHours),
+      // How many shelter folders the mirror holds. Today it copies one shelter
+      // (#mrmlt); this is the number to compare once a second shelter is connected.
+      driveMirrorShelterFolders: Array.isArray(mirror.shelterFolders) ? mirror.shelterFolders.length : null,
+      spareCloneLastSuccessAgeHours: finite(clone.ageHours),
     },
   };
 }
