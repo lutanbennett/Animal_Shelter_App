@@ -8,6 +8,8 @@ import { isPlatformHostname, platformHost, requestHost } from "@/lib/site-hosts"
 import { createClient } from "@/lib/supabase/server";
 import { checkDatabase } from "@/lib/status/health";
 import { runCheck } from "@/lib/status/run";
+import { Suspense } from "react";
+import { Health } from "../admin/status/health-tiles";
 import { ProductAdminPanel, type EnquiryRow, type PersonRow, type ShelterRow } from "./ProductAdminPanel";
 
 /**
@@ -28,7 +30,7 @@ export default async function PlatformPage() {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
-  const { t } = await getT();
+  const { t, locale } = await getT();
   if (!(await isProductAdmin())) {
     // #cjred: a signed-in login that is not on the list is told where to go, and nothing about what is here.
     return (
@@ -74,6 +76,14 @@ export default async function PlatformPage() {
         consoleHost={platformHost()}
         siteFloor={deploymentSiteState()}
       />
+      {/* #stspl: the plumbing every shelter shares. A shelter's own System status shows only what it can act on; these
+          tiles are here because only the people who run the platform can fix them. The page's gate above is unchanged. */}
+      <section className="flex flex-col gap-3">
+        <h2 className="text-lg font-semibold text-foreground">{t.admin.status.healthHeading}</h2>
+        <Suspense fallback={<p className="text-sm text-muted">{t.admin.status.checking}</p>}>
+          <Health t={t} locale={locale} audience="platform" />
+        </Suspense>
+      </section>
     </main>
   );
 }

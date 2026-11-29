@@ -2287,6 +2287,16 @@ const th: Dictionary = {
           garbled: "อ่านไฟล์สถานะของสำเนาไม่ได้ จึงไม่ทราบว่ายังทำงานอยู่หรือไม่",
           notOnPi: "ไม่ได้อ่านที่นี่: สำเนาอยู่บนดิสก์ของ Pi จึงมีเพียงหน้าที่ Pi สร้างเท่านั้นที่อ่านได้",
         },
+        mirrorShelter: {
+          title: "สำเนาสำรองของ Drive ของคุณ",
+          ok: (v: { time: string | number; age: string | number }) =>
+            `สำเนาชุดที่สองของ Google Drive ของศูนย์ฯ ทำล่าสุด ${v.time} (${v.age}ที่แล้ว) ทำทุกคืน`,
+          stale: (v: { time: string | number; age: string | number }) =>
+            `สำเนาชุดที่สองของ Google Drive ของศูนย์ฯ ทำล่าสุด ${v.time} เมื่อ ${v.age}ที่แล้ว ควรทำทุกคืน ผู้ดูแลระบบจะได้รับแจ้งเมื่อหยุดทำ`,
+          never: "ยังไม่เคยทำสำเนาชุดที่สองของ Google Drive ของศูนย์ฯ",
+          notConnected: "ศูนย์ฯ ยังไม่ได้เชื่อมต่อ Google Drive จึงไม่มีอะไรให้คัดลอก",
+          unknown: "ตอนนี้ดูจากที่นี่ไม่ได้ว่าเมื่อคืนได้คัดลอก Drive ของศูนย์ฯ แล้วหรือไม่",
+        },
         spareClone: {
           title: "ดิสก์บูตสำรอง",
           ok: (v: { time: string | number; age: string | number }) =>
