@@ -85,7 +85,15 @@ export type PiJobFacts = {
    * and this list is only what is on disk. Null for the clone, or when <dest> could not be listed.
    */
   shelterFolders: string[] | null;
+  /**
+   * THE MIRROR ONLY: each shelter's own half (#stspl), keyed by shelters.key, from status.json's `shelters` (#mrmlt).
+   * This is what a shelter's System status and its admins' mail are told; the top-level state is the platform's.
+   * Null for the clone, or a status file from before #mrmlt.
+   */
+  shelters: Record<string, MirrorShelter> | null;
 };
+
+export type MirrorShelter = { state: "ok" | "warn" | "fail" | "off"; result: string | null; lastSuccess: string | null; ageHours: number | null };
 
 export type PiJobJudgement = { state: "ok" | "warn" | "fail" | "off"; error?: string; facts: PiJobFacts };
 
@@ -96,6 +104,7 @@ const EMPTY: Omit<PiJobFacts, "unreadable"> = {
   ageHours: null,
   counts: null,
   shelterFolders: null,
+  shelters: null,
 };
 
 const str = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v.trim() : null);
@@ -139,7 +148,7 @@ export function judgePiJob(
   const successAt = when(lastSuccess);
   // A success "in the future" is a clock fault, not freshness: count it as now.
   const ageHours = successAt === null ? null : Math.max(0, Math.round(((now.getTime() - successAt) / HOUR) * 10) / 10);
-  const facts: PiJobFacts = { unreadable: null, lastAttempt, lastSuccess, result, ageHours, counts, shelterFolders };
+  const facts: PiJobFacts = { unreadable: null, lastAttempt, lastSuccess, result, ageHours, counts, shelterFolders, shelters: parseShelters(spec, raw.shelters, now) };
   const detail = str(raw.detail);
   const lastWords = result && result !== "ok" ? ` Its last run said "${result}"${detail ? `: ${detail}` : ""}.` : "";
 
@@ -163,6 +172,33 @@ export function judgePiJob(
     return { state: "warn", error: `The ${spec.name}'s status file does not say how its last run went.`, facts };
   }
   return { state: "ok", facts };
+}
+
+/**
+ * One shelter's half of the mirror (#stspl), judged by the same thresholds as the whole. A shelter that never
+ * connected a Drive ("not-connected") is grey: nothing to copy is not a fault. Exported so the Worker judges it the
+ * same way from the Pi's feed, which carries each shelter's result and age.
+ */
+export function judgeMirrorShelter(result: string | null, ageHours: number | null, spec: PiJobSpec = MIRROR_SPEC): MirrorShelter["state"] {
+  if (result === "not-connected") return "off";
+  if (ageHours === null || ageHours > spec.failAfterHours) return "fail";
+  if (ageHours > spec.warnAfterHours || (result !== null && result !== "ok")) return "warn";
+  return "ok";
+}
+
+function parseShelters(spec: PiJobSpec, v: unknown, now: Date): Record<string, MirrorShelter> | null {
+  if (spec !== MIRROR_SPEC || !v || typeof v !== "object" || Array.isArray(v)) return null;
+  const out: Record<string, MirrorShelter> = {};
+  for (const [key, entry] of Object.entries(v as Record<string, unknown>)) {
+    if (!entry || typeof entry !== "object") continue;
+    const e = entry as Record<string, unknown>;
+    const result = str(e.result);
+    const lastSuccess = str(e.lastSuccess);
+    const t = when(lastSuccess);
+    const ageHours = t === null ? null : Math.max(0, Math.round(((now.getTime() - t) / HOUR) * 10) / 10);
+    out[key] = { state: judgeMirrorShelter(result, ageHours, spec), result, lastSuccess, ageHours };
+  }
+  return out;
 }
 
 /**
