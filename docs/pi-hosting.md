@@ -614,10 +614,14 @@ only** (`scripts/pi/write-env.mjs`), and three call sites read through `src/lib/
 from the Pi's copy whenever it holds them. It decides nothing about who may see a file: the caller has
 asked the database first, and this holds bytes only.
 
-`scripts/pi/drive-mirror.mjs` copies everything under the app's Drive root
-(`GOOGLE_DRIVE_ROOT_FOLDER_ID`: residents, photos, documents, blood work, procedures and
-`Residents/Deceased/`) onto the encrypted part of the USB drive. It uses the app's own Drive
-credentials from `.env.deploy.production`; nothing new is minted.
+`scripts/pi/drive-mirror.mjs` copies everything under **every connected shelter's** Drive root
+(residents, photos, documents, blood work, procedures and `Residents/Deceased/`) onto the encrypted
+part of the USB drive, one folder per shelter (`<dest>/<shelters.key>`). Each run reads the shelters and
+their stored Google connections from the database and decrypts them with `DRIVE_CREDENTIALS_KEY`; the
+fallback shelter with no connection of its own uses `GOOGLE_OAUTH_*` and `GOOGLE_DRIVE_ROOT_FOLDER_ID` from
+`.env.deploy.production`. A connected shelter it could not copy is named and fails the run
+(`docs/decisions/2026-11-29-drive-mirror-multi-shelter.md`). `--plan` copies nothing and says, per shelter,
+what a run would do and whether its token works.
 
 - **It never writes to Drive.** Read-only calls only. This is a rule, written in the script's header.
 - **Incremental.** A file is copied when it is new or its Drive `modifiedTime` changed, so a
