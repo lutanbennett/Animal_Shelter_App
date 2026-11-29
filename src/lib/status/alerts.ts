@@ -130,7 +130,7 @@ const isRed = (key: HealthCheckKey, report: HealthReport) =>
 /** What a person can do about a red check, appended to its line in the mail. */
 const ADVICE: Partial<Record<HealthCheckKey, string>> = {
   driveMirror:
-    "The second copy of the shelter's Drive, on the encrypted disk at the Pi, has stopped updating. The usual cause is a reboot after which the disk was not unlocked and mounted. First check, on the Pi: systemctl status drive-mirror.service, then whether the encrypted mirror disk is mounted (docs/pi-hosting.md, "Drive mirror").",
+    "The second copy of the shelter's Drive, on the encrypted disk at the Pi, has stopped updating. The usual cause is a reboot after which the disk was not unlocked and mounted. First check, on the Pi: systemctl status drive-mirror.service, then whether the encrypted mirror disk is mounted (docs/pi-hosting.md, section Drive mirror).",
   spareClone:
     "The spare boot disk for the Pi is out of date or its last clone failed, so it may not boot if the Pi's own disk dies. First check, on the Pi: scripts/pi/spare-clone.sh status, then systemctl status spare-clone.service.",
   ups:
