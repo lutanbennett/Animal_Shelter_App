@@ -76,6 +76,7 @@ export const unreleased: ReleaseNote[] = [
   { text: "Product administrators can now sign in on the CooperJaidee product address itself. Before, it said the site wasn’t set up.", admin: true },
   { text: "Settings → System status has a new UPS battery tile: whether the Pi is on mains or on its battery, how charged the battery is, and the battery's own estimate of how long it would last. It turns red if the battery needs replacing or is nearly empty.", admin: true },
   { text: "Product console: closed shelters no longer fill the shelter list. A Show closed box above the list says how many are hidden; tick it to see them again and reopen one.", admin: true },
+  { text: "Product console: a shelter can now be marked as a trial, with the day the trial ends, from its Close tab, and the trial can be stopped there too. Stopping a trial deletes nothing and leaves an ordinary live shelter. The enquiry form on the product website has a new box to ask for a trial, and the console shows which enquiries ticked it.", admin: true },
 ];
 
 /** Newest first. */

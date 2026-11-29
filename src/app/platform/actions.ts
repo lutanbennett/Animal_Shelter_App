@@ -551,7 +551,7 @@ export async function setShelterTrial(shelterId: string, trial: boolean, endsOn:
     if (!UUID.test(shelterId)) return { ok: false, error: e.badHost };
     let endsAt: string | null = null;
     if (trial) {
-      if (!endsOn || !/^d{4}-d{2}-d{2}$/.test(endsOn) || Number.isNaN(Date.parse(`${endsOn}T23:59:59Z`))) return { ok: false, error: p.trialNoDate };
+      if (!endsOn || !/^\d{4}-\d{2}-\d{2}$/.test(endsOn) || Number.isNaN(Date.parse(`${endsOn}T23:59:59Z`))) return { ok: false, error: p.trialNoDate };
       endsAt = `${endsOn}T23:59:59Z`;
     }
     const { error } = await supabase.rpc("product_admin_set_shelter_trial", { p_shelter: shelterId, p_trial: trial, p_ends_at: endsAt });
