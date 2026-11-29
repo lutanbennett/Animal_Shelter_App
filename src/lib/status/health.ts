@@ -10,6 +10,7 @@ import { type UpsFacts, askPiAboutUps, judgeUps, notOnPi, readNutVars, unreadabl
 import { CLONE_SPEC, MIRROR_DEST_DEFAULT, MIRROR_SPEC, type PiJobFacts, SPARE_CLONE_STATUS_DEFAULT, notOnPi as piJobNotOnPi, readPiJob } from "./pi-jobs";
 import { CRON_STALE_HOURS, DAILY_WORKER_WRITERS, EXPECTED_CRON_JOBS, EXPECTED_WORKER_WRITERS, WORKER_WRITER_RED_AFTER, WORKER_WRITER_STALE_HOURS } from "./scheduled-jobs";
 import { type CheckOutcome, type CheckResult, cached, runCheck } from "./run";
+import { type CredentialFacts, checkCredentialExpiry } from "./credentials";
 import { describeBackupFolder, resolveBackupFolder } from "../../../scripts/lib/backup-folder.mjs";
 
 /**
@@ -393,6 +394,32 @@ export async function checkSpareClone(): Promise<CheckOutcome<PiJobFacts>> {
   return readPiJob(CLONE_SPEC, process.env.SPARE_CLONE_STATUS || SPARE_CLONE_STATUS_DEFAULT, null);
 }
 
+export type { CredentialFacts };
+
+/**
+ * When each Cloudflare token the app holds dies (src/lib/status/credentials.ts,
+ * #cftkx). Asked of Cloudflare with the token itself; only names, statuses and
+ * dates come back. Runs on the Worker as well as the Pi, so unlike the UPS it
+ * genuinely reaches the alert mail.
+ *
+ * CREDENTIAL_EXPIRY_SIMULATE_DAYS=<n>, on the dev database only, pretends every
+ * held token expires n days from now, so the warn and fail tiles and the alert
+ * can be shown without a token that really is about to lapse. The tile says so.
+ */
+export async function checkCredentials(): Promise<CheckOutcome<CredentialFacts>> {
+  const env = workerEnv() as Record<string, string | undefined> | null;
+  const read = (name: string) => env?.[name] || process.env[name] || undefined;
+  const simulate = process.env.CREDENTIAL_EXPIRY_SIMULATE_DAYS;
+  if (simulate && getAppEnv() === "dev" && Number.isFinite(Number(simulate))) {
+    const days = Number(simulate);
+    const fake = (async () =>
+      new Response(JSON.stringify({ success: true, result: { status: "active", expires_on: new Date(Date.now() + days * 86_400_000 + 3_600_000).toISOString() } }))) as typeof fetch;
+    const out = await checkCredentialExpiry(read, new Date(), fake);
+    return out.state === "ok" || out.state === "off" ? out : { ...out, error: `${out.error} Simulated (CREDENTIAL_EXPIRY_SIMULATE_DAYS).` };
+  }
+  return checkCredentialExpiry(read);
+}
+
 export type CronJobFact = {
   name: string;
   problem: "missing" | "inactive" | "failed" | "neverRun" | "stale" | null;
@@ -495,6 +522,7 @@ export type HealthReport = {
   ups: CheckResult<UpsFacts>;
   driveMirror: CheckResult<PiJobFacts>;
   spareClone: CheckResult<PiJobFacts>;
+  credentials: CheckResult<CredentialFacts>;
 };
 
 export type HealthCheckKey = keyof HealthReport;
@@ -505,7 +533,7 @@ export type HealthCheckKey = keyof HealthReport;
  * minute-old copy.
  */
 export async function runHealthChecks(): Promise<HealthReport> {
-  const [database, drive, migrations, release, releaseMail, backup, origin, cronJobs, ups, driveMirror, spareClone] = await Promise.all([
+  const [database, drive, migrations, release, releaseMail, backup, origin, cronJobs, ups, driveMirror, spareClone, credentials] = await Promise.all([
     runCheck(checkDatabase, 5_000),
     runCheck(checkDrive),
     runCheck(checkMigrations, 5_000),
@@ -517,8 +545,9 @@ export async function runHealthChecks(): Promise<HealthReport> {
     runCheck(checkUps, 4_000),
     runCheck(checkDriveMirror, 4_000),
     runCheck(checkSpareClone, 4_000),
+    runCheck(checkCredentials, 9_000),
   ]);
-  return { database, drive, migrations, release, releaseMail, backup, origin, cronJobs, ups, driveMirror, spareClone };
+  return { database, drive, migrations, release, releaseMail, backup, origin, cronJobs, ups, driveMirror, spareClone, credentials };
 }
 
 /** The page's view: the same checks, cached for a minute. */

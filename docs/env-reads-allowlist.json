@@ -10,7 +10,8 @@
     { "name": "PHOTO_CACHE_MAX_MB", "ruled": "2026-11-22", "reason": "Optional cap with a default of 1024 (src/lib/photo-cache.ts); nothing needs to set it." },
     { "name": "MIRROR_DEST", "ruled": "2026-11-22", "reason": "Pi-local: write-env.mjs writes it for production only, from the Pi's own shell. Unset means the mirror read is off, by design. Since 2026-11-29 the System status Drive mirror tile (src/lib/status/pi-jobs.ts) also reads it, and unset falls back to the same default as drive-mirror.mjs, so test and UAT, which do not set it, still judge the Pi's one mirror." },
     { "name": "MIRROR_SHELTER", "ruled": "2026-11-22", "reason": "Optional sub-folder with a default (src/lib/mirror-read.ts); nothing needs to set it." },
-    { "name": "STATUS_ALERT_SIMULATE_FAIL", "ruled": "2026-11-22", "reason": "A deliberate simulation hook, honoured on the dev database only (src/lib/status/alerts.ts). Must never be set in a deployment." }
+    { "name": "STATUS_ALERT_SIMULATE_FAIL", "ruled": "2026-11-22", "reason": "A deliberate simulation hook, honoured on the dev database only (src/lib/status/alerts.ts). Must never be set in a deployment." },
+    { "name": "CREDENTIAL_EXPIRY_SIMULATE_DAYS", "ruled": "2026-11-29", "reason": "A deliberate simulation hook, honoured on the dev database only (checkCredentials() in src/lib/status/health.ts): pretends every held Cloudflare token lapses in n days, to show the amber and red tiles and the alert. Must never be set in a deployment." }
   ],
   "openFaults": [
     { "name": "SHELTER_ENQUIRY_MAIL_TO", "filed": "#enqml", "reason": "Read in src/app/platform/enquire/actions.ts and registered nowhere, so no server can hold it. Not fixed here; #enqml owns it. Delete this record when it is registered." }

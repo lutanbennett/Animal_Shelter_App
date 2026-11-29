@@ -9,7 +9,7 @@ import { isSweepQuiet } from "@/lib/clinics/calendar-quiet";
 import { getDriveClient } from "@/lib/google/drive";
 import { loadCalendarChanges } from "@/lib/status/calendar-changes";
 import { checkAlerts } from "@/lib/status/alerts";
-import { getHealthReport, type PiJobFacts, type UpsFacts } from "@/lib/status/health";
+import { getHealthReport, type CredentialFacts, type PiJobFacts, type UpsFacts } from "@/lib/status/health";
 import { type CheckResult, type CheckState, runCheck } from "@/lib/status/run";
 import { USAGE_PERIODS, getUsageReport, parsePeriod, type UsagePeriod } from "@/lib/status/usage";
 import { createClient } from "@/lib/supabase/server";
@@ -209,6 +209,28 @@ function PiJobReading({ t, locale, which, result }: { t: T; locale: Locale; whic
       {mirror && f.shelterFolders && f.shelterFolders.length > 0 && (
         <p className="text-muted">{mirror.shelters({ list: f.shelterFolders.join(", ") })}</p>
       )}
+    </>
+  );
+}
+
+/** Credential expiry (src/lib/status/credentials.ts): one line per token, by its setting NAME, never its value. */
+function CredentialReading({ t, locale, facts }: { t: T; locale: Locale; facts: CredentialFacts | undefined }) {
+  const x = t.admin.status.tiles.credentials;
+  const list = facts?.credentials ?? [];
+  return (
+    <>
+      {list.length === 0 ? <p>{x.none}</p> : list.map((c) => (
+        <p key={c.name}>
+          {c.status === "unreachable"
+            ? x.unreachable({ name: c.name })
+            : c.status !== "active"
+              ? x.dead({ name: c.name, status: c.status })
+              : c.expiresOn
+                ? x.dated({ name: c.name, date: formatDate(c.expiresOn, locale), days: c.daysLeft ?? "?" })
+                : x.active({ name: c.name })}
+        </p>
+      ))}
+      <p className="text-muted">{x.scope}</p>
     </>
   );
 }
@@ -432,6 +454,10 @@ async function Health({ t, locale, canVisits = false }: { t: T; locale: Locale; 
 
       <Tile title={x.spareClone.title} result={r.spareClone} t={t} locale={locale}>
         <PiJobReading t={t} locale={locale} which="spareClone" result={r.spareClone} />
+      </Tile>
+
+      <Tile title={x.credentials.title} result={r.credentials} t={t} locale={locale}>
+        <CredentialReading t={t} locale={locale} facts={r.credentials.facts} />
       </Tile>
 
       <Tile title={x.cronJobs.title} result={r.cronJobs} t={t} locale={locale}>

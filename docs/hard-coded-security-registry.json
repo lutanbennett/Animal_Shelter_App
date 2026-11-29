@@ -794,6 +794,10 @@
       "gates": "A delay for the loading showcase page."
     },
     {
+      "name": "CREDENTIAL_EXPIRY_SIMULATE_DAYS",
+      "gates": "Dev database only: pretends every held Cloudflare token expires in n days, to show the Credential expiry tile amber or red and test its alert. Gates nothing any role may do."
+    },
+    {
       "name": "STATUS_ALERT_SIMULATE_FAIL",
       "gates": "Makes a status alert fail on purpose, for testing the alert."
     },

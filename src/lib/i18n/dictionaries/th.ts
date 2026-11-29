@@ -2300,6 +2300,18 @@ const th: Dictionary = {
           garbled: "อ่านไฟล์สถานะของการโคลนไม่ได้ จึงไม่ทราบว่ายังทำงานอยู่หรือไม่",
           notOnPi: "ไม่ได้อ่านที่นี่: ดิสก์สำรองต่ออยู่กับ Pi จึงมีเพียงหน้าที่ Pi สร้างเท่านั้นที่อ่านได้",
         },
+        credentials: {
+          title: "วันหมดอายุของรหัสเข้าถึง",
+          none: "เซิร์ฟเวอร์นี้ไม่มีโทเคน Cloudflare จึงไม่มีอะไรให้ตรวจที่นี่",
+          active: (v: { name: string | number }) => `${v.name}: ใช้งานได้ ไม่มีวันหมดอายุ`,
+          dated: (v: { name: string | number; date: string | number; days: string | number }) =>
+            `${v.name}: ใช้งานได้ หมดอายุ ${v.date} (อีก ${v.days} วัน)`,
+          dead: (v: { name: string | number; status: string | number }) =>
+            `${v.name}: Cloudflare ไม่ยอมรับแล้ว (${v.status}) สิ่งที่ใช้โทเคนนี้หยุดทำงานแล้ว`,
+          unreachable: (v: { name: string | number }) => `${v.name}: Cloudflare ไม่ตอบ จึงไม่ทราบวันหมดอายุ`,
+          scope:
+            "ตรวจเฉพาะโทเคน Cloudflare ที่แอปนี้ถืออยู่ โทเคนสำหรับ deploy ตรวจตอนออกรุ่นใหม่ ส่วนการเชื่อมต่อ Google มีช่องตรวจของตัวเอง",
+        },
         hoursAgo: (v: { hours: string | number }) => `${v.hours} ชั่วโมง`,
         lessThanHour: "ไม่ถึงหนึ่งชั่วโมง",
         daysAgo: (v: { days: string | number }) => `${v.days} วัน`,
