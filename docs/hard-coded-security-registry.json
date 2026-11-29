@@ -877,6 +877,36 @@
         "reason": "Re-declared only to drop the roles.archived_at filter (docs/decisions/2026-10-27-role-archiving-removed.md); the one role-key read is the Admin short-circuit r.key = 'admin', which sits OUTSIDE the card system (CLAUDE.md, 2026-10-25). Every other access is derived from role_permissions, i.e. from cards. No rule added. The key is the role being asked about, not a rule on the caller."
       },
       {
+        "migration": "0450_holds_app_role_on_the_front_door.sql",
+        "item": "policy public.write_requests.shelter_scope_select",
+        "reason": "The 0392 tenant scope, restated with one more arm: a row with a NULL shelter_id (a write made on the product front door) is visible only to its own login and only while no shelter is in context. Tenancy, not access: it grants no activity, anon and authenticated hold no table rights on write_requests, and only the definer functions that scope every row to auth.uid() reach it (#pfwrt)."
+      },
+      {
+        "migration": "0450_holds_app_role_on_the_front_door.sql",
+        "item": "policy public.write_requests.shelter_scope_update",
+        "reason": "Same as shelter_scope_select on write_requests in this file: the 0392 tenant scope plus the caller's own front-door (null shelter) rows while no shelter is in context. Grants no activity (#pfwrt)."
+      },
+      {
+        "migration": "0450_holds_app_role_on_the_front_door.sql",
+        "item": "policy public.write_requests.shelter_scope_delete",
+        "reason": "Same as shelter_scope_select on write_requests in this file: the 0392 tenant scope plus the caller's own front-door (null shelter) rows while no shelter is in context. Grants no activity (#pfwrt)."
+      },
+      {
+        "migration": "0450_holds_app_role_on_the_front_door.sql",
+        "item": "grant to anon",
+        "reason": "Not a grant: the three restated write_requests policies name `to anon, authenticated` as 0392's did, so the tenant scope keeps applying to anon. anon holds no table rights on write_requests (0292) and is given none here (#pfwrt)."
+      },
+      {
+        "migration": "0450_holds_app_role_on_the_front_door.sql",
+        "item": "function public.holds_app_role definer",
+        "reason": "Re-declared only so that, with no shelter in context (the product front door, 0448), it asks private.holds_any_app_role() instead of reading rows the 0392 shelter scope hides from rls_definer (#pfwrt, docs/decisions/2026-11-29-holds-app-role-on-the-front-door.md). With a shelter in context the body is unchanged. Returns a yes/no about the caller only and grants nothing by itself."
+      },
+      {
+        "migration": "0450_holds_app_role_on_the_front_door.sql",
+        "item": "function private.holds_any_app_role definer",
+        "reason": "Owned by postgres so it can read the CALLER OWN user_roles/roles rows past the 0392 shelter scope; called only by holds_app_role() when no shelter is in context. Takes no argument, reads only auth.uid(), returns one boolean, sits in the unexposed private schema and is executable by rls_definer only. Same card-derived test as holds_app_role (Admin, or a role holding a card); reads no role key or name. Grants nothing: every write behind the claim still asks its own card or is_product_admin() (#pfwrt)."
+      },
+      {
         "migration": "0277_admin_by_flag_and_profile_photo_medical.sql",
         "item": "function public.holds_app_role definer",
         "reason": "Re-declared only to key the Admin short-circuit on roles.is_admin instead of the name 'admin' (docs/decisions/2026-10-28-admin-by-flag-and-profile-photo-medical.md). Security definer so it can read user_roles/role_permissions under RLS; it returns a yes/no about the caller only and grants nothing by itself."
