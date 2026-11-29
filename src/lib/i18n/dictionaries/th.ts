@@ -2242,6 +2242,20 @@ const th: Dictionary = {
           fallback: (v: { host: string | number }) =>
             `Pi ที่ ${v.host} ไม่ตอบสนอง: หน้าต่าง ๆ ให้บริการจาก Worker สำรอง`,
         },
+        ups: {
+          title: "แบตเตอรี่ UPS",
+          onMains: (v: { charge: string | number; voltage: string | number }) =>
+            `ใช้ไฟบ้านอยู่ แบตเตอรี่ ${v.charge}% (${v.voltage} V)`,
+          onBattery: (v: { charge: string | number; voltage: string | number }) =>
+            `ไฟบ้านดับ: Pi กำลังใช้แบตเตอรี่ เหลือ ${v.charge}% (${v.voltage} V)`,
+          other: (v: { status: string | number; charge: string | number; voltage: string | number }) =>
+            `UPS รายงานสถานะ "${v.status}" แบตเตอรี่ ${v.charge}% (${v.voltage} V)`,
+          estimate: (v: { minutes: string | number }) =>
+            `เวลาสำรองไฟที่ UPS ประมาณเอง: ราว ${v.minutes} นาที เป็นการคาดคะเนของเครื่องจากโหลดที่มันวัดได้ ไม่ใช่เวลาที่จับจริง`,
+          unknown: "ไม่ได้รายงาน",
+          notOnPi: "ไม่ได้อ่านที่นี่: UPS ต่ออยู่กับ Pi จึงมีเพียงหน้าที่ Pi สร้างเท่านั้นที่อ่านได้",
+          unreadable: "อ่านค่า UPS ไม่ได้ หากแบตเตอรี่เสื่อมจะไม่แสดงที่นี่ และ Pi อาจปิดเครื่องไม่เรียบร้อยเมื่อไฟดับนาน",
+        },
         cronJobs: {
           title: "งานตามกำหนดเวลา",
           ok: (v: { name: string | number; when: string | number }) =>

@@ -50,6 +50,7 @@ export function buildHealthFeed({ report, databaseHealth, environment, now }: Fe
   const newest = facts("backup").newest as { ageDays?: unknown } | null | undefined;
   const origin = facts("origin");
   const release = facts("release");
+  const ups = facts("ups");
 
   return {
     generatedAt: now.toISOString(),
@@ -64,6 +65,11 @@ export function buildHealthFeed({ report, databaseHealth, environment, now }: Fe
       newestBackupAgeDays: round(finite(newest?.ageDays), 2),
       releaseVersion: typeof release.version === "string" ? release.version : null,
       originInUse: origin.drawnByPi === true || typeof origin.host === "string",
+      // The UPS (src/lib/status/ups.ts): numbers only, null wherever it was not read
+      // (every machine but the Pi). The runtime is the UNIT'S OWN ESTIMATE, not a measurement.
+      upsBatteryChargePercent: finite(ups.charge),
+      upsOnBattery: typeof ups.status === "string" ? ups.status.split(/\s+/).includes("OB") : null,
+      upsRuntimeEstimateMinutes: finite(ups.runtimeEstimateSeconds) === null ? null : Math.round((ups.runtimeEstimateSeconds as number) / 60),
     },
   };
 }

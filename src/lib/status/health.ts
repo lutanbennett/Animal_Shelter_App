@@ -6,6 +6,7 @@ import { latestRelease, unreleased } from "@/lib/releases";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { appUrl } from "@/lib/site-hosts";
 import { renderedBy } from "./runtime";
+import { type UpsFacts, judgeUps, notOnPi, readNutVars, unreadableJudgement } from "./ups";
 import { CRON_STALE_HOURS, DAILY_WORKER_WRITERS, EXPECTED_CRON_JOBS, EXPECTED_WORKER_WRITERS, WORKER_WRITER_RED_AFTER, WORKER_WRITER_STALE_HOURS } from "./scheduled-jobs";
 import { type CheckOutcome, type CheckResult, cached, runCheck } from "./run";
 import { describeBackupFolder, resolveBackupFolder } from "../../../scripts/lib/backup-folder.mjs";
@@ -344,6 +345,24 @@ export async function checkOrigin(): Promise<CheckOutcome<OriginFacts>> {
   return { state: "ok", facts: { host, status: res.status } };
 }
 
+export type { UpsFacts };
+
+/**
+ * The UPS that keeps the Pi and its network path up through a power cut
+ * (src/lib/status/ups.ts, #gvnrr). It is on a USB lead to the Pi and read
+ * through NUT on 127.0.0.1, so only a page drawn BY THE PI can see it: on the
+ * Worker and a laptop it is grey, not red. On the Pi, a NUT that does not
+ * answer is amber, because then nothing would shut the Pi down cleanly.
+ */
+export async function checkUps(): Promise<CheckOutcome<UpsFacts>> {
+  if (renderedBy() !== "pi") return notOnPi();
+  try {
+    return judgeUps(await readNutVars());
+  } catch (err) {
+    return unreadableJudgement(err);
+  }
+}
+
 export type CronJobFact = {
   name: string;
   problem: "missing" | "inactive" | "failed" | "neverRun" | "stale" | null;
@@ -443,6 +462,7 @@ export type HealthReport = {
   releaseMail: CheckResult<ReleaseMailFacts>;
   backup: CheckResult<BackupFacts>;
   origin: CheckResult<OriginFacts>;
+  ups: CheckResult<UpsFacts>;
 };
 
 export type HealthCheckKey = keyof HealthReport;
@@ -453,7 +473,7 @@ export type HealthCheckKey = keyof HealthReport;
  * minute-old copy.
  */
 export async function runHealthChecks(): Promise<HealthReport> {
-  const [database, drive, migrations, release, releaseMail, backup, origin, cronJobs] = await Promise.all([
+  const [database, drive, migrations, release, releaseMail, backup, origin, cronJobs, ups] = await Promise.all([
     runCheck(checkDatabase, 5_000),
     runCheck(checkDrive),
     runCheck(checkMigrations, 5_000),
@@ -462,8 +482,9 @@ export async function runHealthChecks(): Promise<HealthReport> {
     runCheck(checkBackup),
     runCheck(checkOrigin, 6_000),
     runCheck(checkCronJobs, 5_000),
+    runCheck(checkUps, 4_000),
   ]);
-  return { database, drive, migrations, release, releaseMail, backup, origin, cronJobs };
+  return { database, drive, migrations, release, releaseMail, backup, origin, cronJobs, ups };
 }
 
 /** The page's view: the same checks, cached for a minute. */

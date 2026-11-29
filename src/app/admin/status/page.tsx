@@ -9,7 +9,7 @@ import { isSweepQuiet } from "@/lib/clinics/calendar-quiet";
 import { getDriveClient } from "@/lib/google/drive";
 import { loadCalendarChanges } from "@/lib/status/calendar-changes";
 import { checkAlerts } from "@/lib/status/alerts";
-import { getHealthReport } from "@/lib/status/health";
+import { getHealthReport, type UpsFacts } from "@/lib/status/health";
 import { type CheckResult, type CheckState, runCheck } from "@/lib/status/run";
 import { USAGE_PERIODS, getUsageReport, parsePeriod, type UsagePeriod } from "@/lib/status/usage";
 import { createClient } from "@/lib/supabase/server";
@@ -152,6 +152,31 @@ function Tile({
         {t.admin.status.checkedAt({ time: formatDateTime(result.checkedAt, locale) })} · {result.durationMs} ms
       </p>
     </div>
+  );
+}
+
+/**
+ * The UPS tile's words. Only the four readings this unit reports truthfully
+ * (src/lib/status/ups.ts); the runtime is always labelled as the unit's own
+ * estimate, never as a measured figure.
+ */
+function UpsReading({ t, facts }: { t: T; facts: UpsFacts | undefined }) {
+  const x = t.admin.status.tiles.ups;
+  if (!facts || facts.unreadable === "notOnPi") return <p>{facts ? x.notOnPi : x.unreadable}</p>;
+  if (facts.unreadable) return <p>{x.unreadable}</p>;
+  const flags = (facts.status ?? "").split(/\s+/);
+  const v = {
+    charge: facts.charge ?? x.unknown,
+    voltage: facts.voltage ?? x.unknown,
+    status: facts.status ?? x.unknown,
+  };
+  return (
+    <>
+      <p>{flags.includes("OB") ? x.onBattery(v) : flags.includes("OL") ? x.onMains(v) : x.other(v)}</p>
+      {facts.runtimeEstimateSeconds !== null && (
+        <p className="text-muted">{x.estimate({ minutes: Math.round(facts.runtimeEstimateSeconds / 60) })}</p>
+      )}
+    </>
   );
 }
 
@@ -362,6 +387,10 @@ async function Health({ t, locale, canVisits = false }: { t: T; locale: Locale; 
               ? x.origin.ok({ host: origin.host })
               : x.origin.fallback({ host: origin.host })}
         </p>
+      </Tile>
+
+      <Tile title={x.ups.title} result={r.ups} t={t} locale={locale}>
+        <UpsReading t={t} facts={r.ups.facts} />
       </Tile>
 
       <Tile title={x.cronJobs.title} result={r.cronJobs} t={t} locale={locale}>
