@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState, useTransition } from "react";
+import { DateInput } from "@/components/DateInput";
 import { ActionButton } from "@/components/ActionButton";
 import { TemporaryPasswordNotice } from "@/components/TemporaryPasswordNotice";
 import { ACTION_ICONS } from "@/components/hub-icons";
@@ -1073,7 +1074,7 @@ export function ProductAdminPanel({
                 <div className="flex flex-wrap items-end gap-3">
                   <label className="flex flex-col gap-1 text-sm">
                     {p.trialEndsLabel}
-                    <input type="date" value={trialDay(s)} onChange={(e) => setTrialDrafts((d) => ({ ...d, [s.id]: e.target.value }))} className={input} />
+                    <DateInput value={trialDay(s)} onChange={(e) => setTrialDrafts((d) => ({ ...d, [s.id]: e.target.value }))} className={input} />
                   </label>
                   <ActionButton icon={ACTION_ICONS.edit} variant="primary" compact disabled={pending} onClick={() => setTrial(s, true)}>
                     {s.is_trial ? p.trialSave : p.trialStart}
