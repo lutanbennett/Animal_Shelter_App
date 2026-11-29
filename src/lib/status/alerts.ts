@@ -102,6 +102,11 @@ const TITLES: Record<HealthCheckKey, string> = {
   backup: en.admin.status.tiles.backup.title,
   origin: en.admin.status.tiles.origin.title,
   cronJobs: en.admin.status.tiles.cronJobs.title,
+  // Listed so a red UPS would be mailed like any other check, BUT THE MAIL RUN
+  // CANNOT SEE IT TODAY: the run is on the Worker, and the UPS is readable only
+  // on the Pi, so on the Worker it is always `off` and never red
+  // (docs/decisions/2026-11-29-ups-status-tile.md says what would close that).
+  ups: en.admin.status.tiles.ups.title,
 };
 
 const CHECK_KEYS = Object.keys(TITLES) as HealthCheckKey[];
@@ -119,6 +124,8 @@ const isRed = (key: HealthCheckKey, report: HealthReport) =>
 
 /** What a person can do about a red check, appended to its line in the mail. */
 const ADVICE: Partial<Record<HealthCheckKey, string>> = {
+  ups:
+    "The battery that keeps the Pi up in a power cut is failing or nearly empty. If the mains is on, the battery may need replacing (a lead-acid battery lasts about three years); if the mains is off, expect the Pi to shut itself down soon.",
   cronJobs:
     "A scheduled job is not running or keeps failing. If it is a nightly purge, old assistant requests or donor tax IDs may not be deleted, against what the privacy page promises; if it is label-drafts, Thai label proposals are not appearing. First checks: node scripts/check-scheduled-writers.mjs --env production, then node scripts/check-cron-job.mjs --env production.",
   origin:

@@ -43,6 +43,7 @@ const feed = buildHealthFeed({
     origin: r("ok", { host: "pi.secret-host.example", status: 200 }),
     release: r("ok", { version: "0.43.3", title: "t" }),
     drive: r("fail", { notConnected: true }),
+    ups: r("warn", { status: "OB DISCHRG", charge: 87, voltage: 25.9, runtimeEstimateSeconds: 3330, unreadable: null }),
   },
   databaseHealth: { sizeBytes: 100 * 1_048_576, connections: 9 },
   environment: "production",
@@ -54,10 +55,13 @@ check("payload carries no host or file names", !/secret-host|dump\.age|productio
 check("states and times kept", feed.checks.drive.state === "fail" && feed.checks.database.checkedAt.startsWith("2026"));
 check("numbers computed", feed.numbers.databaseResponseMs === 41 && feed.numbers.databaseSizeMb === 100 && feed.numbers.databaseSizePercent === 20
   && feed.numbers.databaseConnections === 9 && feed.numbers.newestBackupAgeDays === 2.35 && feed.numbers.releaseVersion === "0.43.3" && feed.numbers.originInUse === true);
+check("UPS numbers, the runtime as the unit's estimate in minutes", feed.numbers.upsBatteryChargePercent === 87 && feed.numbers.upsOnBattery === true
+  && feed.numbers.upsRuntimeEstimateMinutes === 56 && feed.checks.ups.state === "warn");
 check("size 20% ok", feed.checks.databaseSize.state === "ok");
 check("size thresholds", databaseSizeState(79) === "ok" && databaseSizeState(80) === "warn" && databaseSizeState(95) === "fail" && databaseSizeState(null) === "fail");
 const unknown = buildHealthFeed({ report: {}, databaseHealth: null, environment: "dev", now: new Date() });
-check("database numbers unknown, not invented", unknown.numbers.databaseSizeMb === null && unknown.checks.databaseSize.state === "fail");
+check("database numbers unknown, not invented", unknown.numbers.databaseSizeMb === null && unknown.numbers.upsBatteryChargePercent === null
+  && unknown.numbers.upsOnBattery === null && unknown.numbers.upsRuntimeEstimateMinutes === null &&unknown.checks.databaseSize.state === "fail");
 
 const proxy = readFileSync(new URL("../src/proxy.ts", import.meta.url), "utf8");
 check("proxy lets exactly the health GET through", /pathname === STATUS_HEALTH_PATH && request\.method === "GET"/.test(proxy) && proxy.includes('"/api/status/health"'));

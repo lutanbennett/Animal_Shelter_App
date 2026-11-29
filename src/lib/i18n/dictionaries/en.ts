@@ -2366,6 +2366,20 @@ const en = {
           fallback: (v: { host: string | number }) =>
             `The Pi at ${v.host} isn't answering: pages are being served from the Worker fallback.`,
         },
+        ups: {
+          title: "UPS battery",
+          onMains: (v: { charge: string | number; voltage: string | number }) =>
+            `On mains power. Battery at ${v.charge}% (${v.voltage} V).`,
+          onBattery: (v: { charge: string | number; voltage: string | number }) =>
+            `The mains is OFF: the Pi is running on the battery, now at ${v.charge}% (${v.voltage} V).`,
+          other: (v: { status: string | number; charge: string | number; voltage: string | number }) =>
+            `The UPS reports "${v.status}". Battery at ${v.charge}% (${v.voltage} V).`,
+          estimate: (v: { minutes: string | number }) =>
+            `The UPS's own runtime estimate: about ${v.minutes} minutes. That is the unit's guess from the load it thinks it has, not a timed run.`,
+          unknown: "not reported",
+          notOnPi: "Not read here: the UPS is plugged into the Pi, so only a page drawn by the Pi can see it.",
+          unreadable: "The UPS could not be read, so a failing battery would not show here and the Pi might not shut down cleanly in a long power cut.",
+        },
         cronJobs: {
           title: "Scheduled jobs",
           ok: (v: { name: string | number; when: string | number }) =>
