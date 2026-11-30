@@ -18,6 +18,20 @@ translations 0, label-drafts 1 = 49 of 50 (a floor)`.
 original fault coming back: the run now overspends even the reserve, so the heartbeat's own finishing write has no
 subrequest left. `scheduled_writer_runs` agrees: `calendar-sweep` last recorded at 00:15:44.
 
+**Measured by `npx wrangler tail lanna-animal-care-test --format json` across the 03:45 UTC tick** (version `2cf38b50`,
+the code before this change). The run's own error line:
+
+```
+scheduled: subrequests: heartbeat 1, status-alerts 21, calendar-sweep 57, merch 0, photo-retention 0, trial-expiry 2, translations 0, label-drafts 1 = 82 of 50 (a floor)
+```
+
+and the sweep's own answer: `{"configured":true,"synced":0,"failed":0,"remaining":0,"polled":{… "note":"Calendar token
+refresh failed (400): Bad Request"}}`. **The sweep touched no visit at all, yet asked for 57 subrequests** (the meter
+counts attempts, including the ones Cloudflare refused after the 50th). So the 57 are reads, not visit work, and not
+token retries: the token cost one failed refresh, in the poll. Then `writer-runs: calendar-sweep not recorded`,
+`trial-expiry not recorded`, `label-drafts not recorded` and `heartbeat: stages not recorded`, all `Too many
+subrequests`.
+
 ## What calendar-sweep spends, and why
 
 Read from the code the route runs (`src/app/api/calendar/sweep/route.ts`), per tick:
