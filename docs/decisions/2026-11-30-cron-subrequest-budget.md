@@ -88,6 +88,50 @@ every other tick). Too little budget **even going first** reads `… even going 
 A sweep that stopped early reads `calendar-sweep: 200, stopped for the subrequest budget, N visit(s) wait for the next
 sweep`.
 
+## Proved on test
+
+Deployed at 11:08 UTC: version `afbd96f4` from `f0f11c74b`, replacing `2cf38b50` (deployed at 00:23 by another stream).
+The first test deploy, at 04:45, never left the machine (DNS blackout, `#dnsgp`); nothing was uploaded. Before deploying,
+dev's `shelter_hosts` row `trial-9.proof.invalid` (a disposable host the trial-sandpit proof left marked to attach) had
+its `attach_to_worker` cleared **at Lutan's instruction**, so the deploy would not pass a host that cannot exist as
+`--domain`.
+
+The 11:15 UTC heartbeat, read back from `status_alert_runs` on dev (the 11:00 one, old code: `stages not yet reported`):
+
+```
+heartbeat: fired (*/15 * * * *); status-alerts: 200; merch-supplier-emails: not due; report-photo-retention: not due; trial-expiry: 200 none due; 5 trial(s) open, next ends 2026-12-03 (trial-1), 2 with no end date; order: translations and label-drafts first this tick (they alternate); translations: drafted 2, failed 0; label-drafts: skipped, no label login configured; skipped; calendar-sweep: 200; subrequests: heartbeat 1, status-alerts 21, merch 0, photo-retention 0, trial-expiry 2, translations 6, label-drafts 1, calendar-sweep 13 = 44 of 50 (a floor)
+```
+
+**calendar-sweep 57 → 13 with the same shelters; the run 82 → 44; translations drafted for the first time since the meter
+existed.** Label drafts reached its turn and ran; on test it answers `skipped, no label login configured`, which is
+test's configuration (no machine login), not the budget.
+
+**The 11:30 tick, the first with the sweep going first, did NOT finish its heartbeat** (`stages not yet reported`). The
+sweep recorded its writer run (`200`, 11:30:53) and so did trial-expiry; label drafts did not. 11:45 (writers first) and
+12:00 (sweep first) then both finished at 44 of 50, with no errors in `wrangler tail`. **The cause of 11:30 is not
+established**: no tail was running and the sweep's record says only `200`. Ruled out: the order itself (12:00 ran the
+same order cleanly).
+
+**What it exposed, which is a gap whatever 11:30's cause was:** translations and label drafts started on ANY budget above
+nothing, while each needs several subrequests to finish. A sweep that goes first and stops near its limit leaves exactly
+such a sliver. So **each late stage now starts only if what is left covers the most its own code can spend**
+(`translationsMaxSubrequests`: 4 reads + 2 per row; `labelDraftsMaxSubrequests`: 3 + one shelter's list + 2 per label +
+its record, or 1 when not configured; both in `worker/translations.mjs`, derived from the batch settings, not measured).
+Short on its second-place tick it stands aside (`too little subrequest budget left (L after U of 50, needs up to N);
+goes first next tick`); short going first it is a failure, as before. The sweep already had the same rule in its route.
+
+**The final proof.** Final version `6cc3cf03` (from `39f510b78`, replacing `afbd96f4`), deployed 12:10 UTC. Read back from `status_alert_runs` on dev, one tick of each order:
+
+```
+2026-11-30T12:15:38.68646+00:00
+heartbeat: fired (*/15 * * * *); status-alerts: 200; merch-supplier-emails: not due; report-photo-retention: not due; trial-expiry: 200 none due; 5 trial(s) open, next ends 2026-12-03 (trial-1), 2 with no end date; order: translations and label-drafts first this tick (they alternate); translations: drafted 2, failed 0; label-drafts: skipped, no label login configured; skipped; calendar-sweep: 200; subrequests: heartbeat 1, status-alerts 21, merch 0, photo-retention 0, trial-expiry 2, translations 6, label-drafts 1, calendar-sweep 13 = 44 of 50 (a floor)
+
+2026-11-30T12:30:39.009628+00:00
+heartbeat: fired (*/15 * * * *); status-alerts: 200; merch-supplier-emails: not due; report-photo-retention: not due; trial-expiry: 200 none due; 5 trial(s) open, next ends 2026-12-03 (trial-1), 2 with no end date; order: calendar-sweep first this tick (they alternate); calendar-sweep: 200; translations: drafted 2, failed 0; label-drafts: skipped, no label login configured; skipped; subrequests: heartbeat 1, status-alerts 21, merch 0, photo-retention 0, trial-expiry 2, calendar-sweep 13, translations 6, label-drafts 1 = 44 of 50 (a floor)
+```
+
+Both orders finish inside the budget, translations draft on both, and the sweep costs 13 either way.
+
 ## Rejected
 
 - **Raising the limit**: not configurable on the free plan; the paid plan breaks the zero-ongoing-cost rule.
