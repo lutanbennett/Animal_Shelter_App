@@ -252,7 +252,22 @@ async function markCalendarOff(db: ReturnType<typeof createAdminClient>, ids: st
   }
 }
 
-export type SweepResult = { configured: boolean; synced: number; failed: number; remaining: number };
+export type SweepResult = { configured: boolean; synced: number; failed: number; remaining: number; budgetStopped?: true };
+
+/**
+ * The most subrequests syncRow can make for one visit: a token refresh, the create, the PATCH after a 409, and the
+ * visit's own write. A property of syncRow's code, not of any shelter's data; change it with syncRow.
+ */
+export const ROW_MAX_SUBREQUESTS = 4;
+
+/** Whether the caller's subrequest budget covers `n` more. A person's own request has no budget. */
+export type SweepBudget = { canAfford: (n: number) => boolean };
+const UNLIMITED: SweepBudget = { canAfford: () => true };
+
+async function writeRowError(db: ReturnType<typeof createAdminClient>, row: Pick<Row, "id" | "shelter_id">, message: string): Promise<void> {
+  const q = db.from("clinic_visits").update({ calendar_error: message }).eq("id", row.id);
+  await (row.shelter_id ? q.eq("shelter_id", row.shelter_id) : q.is("shelter_id", null)).then(undefined, () => undefined);
+}
 
 /**
  * Sync everything out of date: visits changed since their event last matched, plus upcoming booked
@@ -261,7 +276,7 @@ export type SweepResult = { configured: boolean; synced: number; failed: number;
  * EACH VISIT GOES TO ITS OWN SHELTER'S CALENDAR; a shelter with none (and not the fallback shelter) is refused with
  * CALENDAR_OFF_NOTE and nothing is written anywhere (#calsh).
  */
-export async function syncPendingVisits(origin: string | null, limit = SWEEP_BATCH): Promise<SweepResult> {
+export async function syncPendingVisits(origin: string | null, limit = SWEEP_BATCH, budget: SweepBudget = UNLIMITED): Promise<SweepResult> {
   const db = createAdminClient();
   try {
     const todayStart = new Date(`${todayIso()}T00:00:00+07:00`).toISOString();
@@ -314,12 +329,44 @@ export async function syncPendingVisits(origin: string | null, limit = SWEEP_BAT
     await markCalendarOff(db, refused);
     let synced = 0;
     let failed = 0;
-    for (const { row, creds } of ready.slice(0, limit)) {
+    let handled = 0;
+    let budgetStopped = false;
+    // A calendar whose token will not refresh fails every visit the same way. Asked once per sweep, not once per visit:
+    // each failed refresh is a subrequest, and on 2026-11-29 a dead dev token was the first suspect for the cron's budget.
+    const deadToken = new Map<string, string>();
+    const batch = ready.slice(0, limit);
+    for (const { row, creds } of batch) {
+      if (!budget.canAfford(ROW_MAX_SUBREQUESTS)) {
+        budgetStopped = true;
+        break;
+      }
+      handled += 1;
+      const dead = deadToken.get(creds.cacheKey);
+      if (dead === undefined) {
+        try {
+          await accessToken(creds);
+        } catch (err) {
+          deadToken.set(creds.cacheKey, (err instanceof Error ? err.message : String(err)).slice(0, 500));
+        }
+      }
+      const error = deadToken.get(creds.cacheKey);
+      if (error !== undefined) {
+        // Recorded on the visit, as syncRow would, so the tile and the Retry button still say why.
+        await writeRowError(db, row, error);
+        failed += 1;
+        continue;
+      }
       const outcome = await syncRow(row, origin, creds);
       if (outcome === "failed") failed += 1;
       else synced += 1;
     }
-    return { configured: ready.length > 0 || envCalendarConfigured(), synced, failed, remaining: Math.max(0, ready.length - limit) };
+    return {
+      configured: ready.length > 0 || envCalendarConfigured(),
+      synced,
+      failed,
+      remaining: Math.max(0, ready.length - handled),
+      ...(budgetStopped ? { budgetStopped: true } : {}),
+    };
   } catch {
     return { configured: true, synced: 0, failed: 1, remaining: 0 };
   }
