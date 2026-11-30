@@ -410,8 +410,8 @@ export function buildMail(failed: MailLine[], recovered: MailLine[], audience: A
       html.push("</ul>");
     }
     if (lang === "th" && failed.some((l) => l.why)) {
-      text.push("", w.detail);
-      html.push(`<p style="color:#666;font-size:12px">${escapeHtml(w.detail)}</p>`);
+      text.push("", w.detailAbove);
+      html.push(`<p style="color:#666;font-size:12px">${escapeHtml(w.detailAbove)}</p>`);
     }
   }
 

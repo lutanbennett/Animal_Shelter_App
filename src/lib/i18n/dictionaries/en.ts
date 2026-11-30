@@ -2314,6 +2314,8 @@ const en = {
         whatItMeans: "What it means",
         whatToDo: "What to do",
         detail: "Technical detail",
+        // Closes the Thai section: the detail is the check's own English text, shown once, in the English section.
+        detailAbove: "The technical detail is in the English section above.",
         recovered: "This is working again. Nothing for you to do.",
         yourShelterCopy: "your shelter's copy",
         // Used in the Thai section of a product administrator's mail, whose first steps are written in English only.
