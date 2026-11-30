@@ -72,22 +72,32 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 export const unreleased: ReleaseNote[] = [
   { text: "Settings → Sign-in buttons lets your shelter choose which buttons its login page shows: Google, Microsoft or both. It only changes which buttons are shown, not who may sign in, and it will not let you hide the button you signed in with yourself.", cards: ["sign_in_settings"] },
   { text: "On the Platform console, each shelter now has a Show every sign-in button control, to put a shelter's login page back to every button if it has hidden the one its people use.", admin: true },
-  { text: "If your shelter ever stops using CooperJaidee, we can now hand you every record you keep here as spreadsheets you can open in Excel or Google Sheets, one per kind of record, as well as a database copy for whatever system you move to. Your photos and receipts are already in your own Google Drive.", admin: true },
-  { text: "The email you get when something on System status stops working now says, in plain words, what it means for the shelter and what to do. Often that is nothing: it says when the next check runs and that you will hear again when it is working. The technical detail is still there, underneath, and each email has the same in Thai below the English.", admin: true },
-  { text: "Settings → System status has a new Credential expiry tile: for each Cloudflare key the app uses, whether it still works and when it expires. It turns amber six weeks before a key expires and red two weeks before, and admins get an email if one stops working or is about to.", admin: true },
-  "The privacy notice now says plainly that the app keeps a record of the changes you make, but does not track which pages you open, how long you spend on them, or what you click.",
-  "On the CooperJaidee product website, the feature pages are now in a Product menu at the top, with a line about each, and the sign-in links have moved from the bottom of the home page to the top right of every product page.",
-  { text: "When you register a new animal, the name warning now also checks the other names an animal goes by, and no longer lists numbered animals like Tiger 2 and Tiger 3 as look-alikes of each other.", cards: ["residents"] },
-  { text: "Product administrators can now sign in on the CooperJaidee product address itself. Before, it said the site wasn’t set up.", admin: true },
-  { text: "Settings → System status has a new UPS battery tile: whether the Pi is on mains or on its battery, how charged the battery is, and the battery's own estimate of how long it would last. It turns red if the battery needs replacing or is nearly empty.", admin: true },
-  { text: "Settings → System status has two new tiles for the Pi's own backups: the nightly copy of the shelter's Drive on the Pi's encrypted disk, and the weekly spare boot disk. Each says when it last worked, and turns amber after one missed run and red after two, so a copy that has quietly stopped is seen. They show on the page only; they do not send an alert email yet.", admin: true },
-  { text: "Product console: closed shelters no longer fill the shelter list. A Show closed box above the list says how many are hidden; tick it to see them again and reopen one.", admin: true },
-  { text: "Product console: a shelter can now be marked as a trial, with the day the trial ends, from its Close tab, and the trial can be stopped there too. Stopping a trial deletes nothing and leaves an ordinary live shelter. The enquiry form on the product website has a new box to ask for a trial, and the console shows which enquiries ticked it.", admin: true },
-  { text: "Settings → System status: the Status alert mail tile now lists only alerts about your shelter, and its last-mail line counts only the mail sent to your shelter's admins. Faults in the system that serves every shelter go to the people who run it and are no longer listed there. When a vet visit is cancelled from Google Calendar, the email now goes to your own shelter's admins only.", admin: true },
 ];
 
 /** Newest first. */
 export const releases: Release[] = [
+  {
+    version: "0.51.0",
+    date: "2026-11-30",
+    title: "System status now separates what your shelter can act on from what the people who run CooperJaidee fix, the Pi's power and its backups have their own tiles, and a shelter can be run as a trial or handed every record back on the way out.",
+    major: true,
+    notes: [
+      { text: "If your shelter ever stops using CooperJaidee, we can now hand you every record you keep here as spreadsheets you can open in Excel or Google Sheets, one per kind of record, as well as a database copy for whatever system you move to. Your photos and receipts are already in your own Google Drive.", admin: true },
+      { text: "The email you get when something on System status stops working now says, in plain words, what it means for the shelter and what to do. Often that is nothing: it says when the next check runs and that you will hear again when it is working. The technical detail is still there, underneath, and each email has the same in Thai below the English.", admin: true },
+      { text: "Settings → System status has a new Credential expiry tile: for each Cloudflare key the app uses, whether it still works and when it expires. It turns amber six weeks before a key expires and red two weeks before, and admins get an email if one stops working or is about to.", admin: true },
+      "The privacy notice now says plainly that the app keeps a record of the changes you make, but does not track which pages you open, how long you spend on them, or what you click.",
+      "On the CooperJaidee product website, the feature pages are now in a Product menu at the top, with a line about each, and the sign-in links have moved from the bottom of the home page to the top right of every product page.",
+      { text: "When you register a new animal, the name warning now also checks the other names an animal goes by, and no longer lists numbered animals like Tiger 2 and Tiger 3 as look-alikes of each other.", cards: ["residents"] },
+      { text: "Product administrators can now sign in on the CooperJaidee product address itself. Before, it said the site wasn’t set up.", admin: true },
+      { text: "Settings → System status has a new UPS battery tile: whether the Pi is on mains or on its battery, how charged the battery is, and the battery's own estimate of how long it would last. It turns red if the battery needs replacing or is nearly empty.", admin: true },
+      { text: "Settings → System status has two new tiles for the Pi's own backups: the nightly copy of the shelter's Drive on the Pi's encrypted disk, and the weekly spare boot disk. Each says when it last worked, and turns amber after one missed run and red after two, so a copy that has quietly stopped is seen. They show on the page only; they do not send an alert email yet.", admin: true },
+      { text: "Product console: closed shelters no longer fill the shelter list. A Show closed box above the list says how many are hidden; tick it to see them again and reopen one.", admin: true },
+      { text: "Product console: a shelter can now be marked as a trial, with the day the trial ends, from its Close tab, and the trial can be stopped there too. Stopping a trial deletes nothing and leaves an ordinary live shelter. The enquiry form on the product website has a new box to ask for a trial, and the console shows which enquiries ticked it.", admin: true },
+      { text: "Settings → System status now shows only what your shelter can act on: your Google Drive connection, its space, the calendar, and last night's backup copy of your Drive. The tiles for the machine that serves every shelter — its battery, its disks, the database and what is deployed — have moved to the people who run CooperJaidee, who are now the ones emailed about them.", admin: true },
+      { text: "The jobs that run quietly in the background — the Google Calendar sync, Thai translation and label drafts — now take turns and stop when they have used their share of a run, so one large job no longer uses the whole run up and leaves the others undone. Settings → System status reports them as they are, instead of showing a job as failed when it had only been crowded out.", admin: true },
+      { text: "Settings → System status: the Status alert mail tile now lists only alerts about your shelter, and its last-mail line counts only the mail sent to your shelter's admins. Faults in the system that serves every shelter go to the people who run it and are no longer listed there. When a vet visit is cancelled from Google Calendar, the email now goes to your own shelter's admins only.", admin: true },
+    ],
+  },
   {
     version: "0.50.0",
     date: "2026-11-27",
