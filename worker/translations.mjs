@@ -43,6 +43,27 @@ const intVar = (value, fallback) => {
   return Number.isFinite(n) && n >= 0 ? n : fallback;
 };
 
+/**
+ * The most subrequests runTranslations can make (#7dicq): four reads (fields, recent drafts, closed shelters, pending),
+ * then per row the engine call and the save or the failure record. The cron starts it only if this much is left, so
+ * it can never begin with a sliver and spend the heartbeat's reserve. Follows the code, not a measurement: change it with
+ * runTranslations. An engine reached through a binding is not a subrequest at all, so the true spend is often lower.
+ */
+export function translationsMaxSubrequests(env) {
+  return 4 + 2 * intVar(env.TRANSLATE_BATCH, DEFAULT_BATCH);
+}
+
+/**
+ * The most subrequests runLabelDrafts and its run record can make (#7dicq): sign-in, the login's roles and the open
+ * shelters (3), one shelter's label list (1), the engine call and the proposal per label, and the record (1). Not
+ * configured, it makes none, so only the record. Counts ONE shelter's list: a login serving several shelters with
+ * nothing to draft in the first few can spend one more per shelter, which the reserve's spare absorbs.
+ */
+export function labelDraftsMaxSubrequests(env) {
+  if (missingLabelLogin(env).length || !env.SUPABASE_URL) return 1;
+  return 3 + 1 + 2 * intVar(env.LABEL_DRAFT_BATCH, DEFAULT_LABEL_BATCH) + 1;
+}
+
 /** A short fingerprint of the source, so a failure count does not outlive an edit to it. */
 export async function fingerprint(text) {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
