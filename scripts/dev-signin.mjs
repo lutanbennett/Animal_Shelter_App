@@ -35,7 +35,6 @@ import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 import { scriptShelterHeaders } from "./lib/shelter-env.mjs";
 import { createHash } from "node:crypto";
-import { giveRole } from "./lib/user-role.mjs";
 import { loadCards } from "./lib/load-cards.mjs";
 import { stepUpToAal2 } from "./lib/dev-aal2.mjs";
 import { bail, runMain } from "./lib/exit.mjs";
@@ -141,7 +140,8 @@ if (args.includes("--remove")) {
   const cardRoles = await service.from("roles").select("id, key").or(`key.like.${CARD_ROLE_PREFIX}%,key.like.dev_signin_admin_%`);
   if (cardRoles.error) throw cardRoles.error;
   // a throwaway Admin made by --shelter admin has its own key (see the sign-in half); removing "admin" on a shelter removes that one only
-  const roleTarget = target === "admin" && targetShelter ? "dev_signin_admin_" + callerSuffix : target;
+  // (any shelter: a throwaway is made wherever the shelter has no Admin, the default one included, #tj1rm)
+  const roleTarget = target === "admin" ? "dev_signin_admin_" + callerSuffix : target;
   if (target) cardRoles.data = cardRoles.data.filter((r) => r.key === roleTarget);
   // A throwaway Admin is its shelter's only Admin link, and user_roles_keep_an_admin refuses to drop that one row at a time. Dropping the
   // role and the link in ONE statement block does not trip it (it is deferred to commit, and by then the role is gone), so do exactly that.
@@ -239,20 +239,37 @@ if (cardsArg) {
   if (setErr) throw setErr;
 }
 
-let roleQ = service.from("roles").select("id").eq("key", role);
-if (targetShelter) roleQ = roleQ.eq("shelter_id", targetShelter.id);
-else if (defaultShelterId) roleQ = roleQ.eq("shelter_id", defaultShelterId);
-let { data: roleRow, error: roleErr } = await roleQ.maybeSingle();
-if (!roleErr && !roleRow && targetShelter && role === "admin") {
-  // A bare shelter has no Admin role (roles are per shelter since 0401, one is_admin per shelter since 0387). Make a throwaway one
-  // whose key carries the port and shelter, so --remove --shelter removes it and nothing real on the shelter is touched.
-  const adminKey = "dev_signin_admin_" + callerSuffix;
-  const up = await service.from("roles").upsert({ key: adminKey, name: "Dev sign-in: admin", kind: "custom", home_path: "/home", is_admin: true, shelter_id: targetShelter.id }, { onConflict: "shelter_id,key" });
-  if (up.error) throw up.error;
-  ({ data: roleRow, error: roleErr } = await service.from("roles").select("id").eq("key", adminKey).eq("shelter_id", targetShelter.id).maybeSingle());
+// #tj1rm: the word "admin" on the command line means THIS SHELTER'S ADMIN, found by roles.is_admin (0275; every SQL function asks the
+// flag since 0277), NEVER by the key "admin". A shelter may name its Admin role anything, and roles_one_admin_idx (0387) allows exactly
+// one per shelter, so a key lookup that missed used to go on to make a throwaway and die on that index with a bare 23505.
+// EVERY OTHER ROLE STAYS A KEY LOOKUP: only Admin is identified by a flag. Do not route other roles through this.
+const roleShelterId = targetShelter?.id ?? defaultShelterId;
+const shelterLabel = targetShelter ? `shelter "${targetShelter.key}"` : `the DEV_SHELTER_ID shelter (${defaultShelterId})`;
+let roleRow = null;
+if (role === "admin" && !cardKeys) {
+  const { data, error } = await service.from("roles").select("id, key").eq("shelter_id", roleShelterId).eq("is_admin", true).maybeSingle();
+  if (error) throw new Error(`could not read ${shelterLabel}'s Admin role (roles.is_admin): ${error.message}`);
+  roleRow = data;
+  if (!roleRow) {
+    // Only a shelter with NO Admin at all gets a throwaway (roles are per shelter since 0401). Its key carries the port and shelter, so
+    // --remove admin [--shelter X] --port N removes it and nothing real on the shelter is touched.
+    const adminKey = "dev_signin_admin_" + callerSuffix;
+    const up = await service.from("roles").upsert({ key: adminKey, name: "Dev sign-in: admin", kind: "custom", home_path: "/home", is_admin: true, shelter_id: roleShelterId }, { onConflict: "shelter_id,key" });
+    if (up.error?.code === "23505") throw new Error(`${shelterLabel} had no Admin role when read, but making a throwaway one was refused as a second Admin (roles_one_admin_idx: one per shelter). Something made one meanwhile; run the command again and it will use that one.`);
+    if (up.error) throw new Error(`${shelterLabel} has no Admin role, and making a throwaway "${adminKey}" failed: ${up.error.message}`);
+    const { data: made, error: madeErr } = await service.from("roles").select("id, key").eq("key", adminKey).eq("shelter_id", roleShelterId).maybeSingle();
+    if (madeErr || !made) throw new Error(`made the throwaway Admin "${adminKey}" on ${shelterLabel} but could not read it back${madeErr ? `: ${madeErr.message}` : ""}`);
+    roleRow = made;
+  } else if (roleRow.key !== "admin") console.error(`${shelterLabel}'s Admin role is keyed "${roleRow.key}"; signing in as that one (found by roles.is_admin).`);
+} else {
+  const { data, error } = await service.from("roles").select("id, key").eq("key", role).eq("shelter_id", roleShelterId).maybeSingle();
+  if (error) throw new Error(`could not read role "${role}" on ${shelterLabel}: ${error.message}`);
+  if (!data) {
+    const { data: keys } = await service.from("roles").select("key").eq("shelter_id", roleShelterId).order("key");
+    throw new Error(`no role with key "${role}" on ${shelterLabel}. Its roles are: ${(keys ?? []).map((r) => r.key).join(", ") || "(none)"}. Use one of those, "admin" for its Admin whatever it is named, or --cards a,b.`);
+  }
+  roleRow = data;
 }
-if (roleErr) throw roleErr;
-if (!roleRow) throw new Error(`no role with key "${role}"`);
 
 const email = loginEmail(role);
 const password = randomBytes(18).toString("base64url");
@@ -270,7 +287,9 @@ if (user) {
 const keepRole = roleRow.id;
 { const { error: clearErr } = await service.from("user_roles").delete().eq("user_id", user.id).neq("role_id", keepRole); if (clearErr) throw clearErr; }
 const alreadyHeld = (await service.from("user_roles").select("role_id").eq("user_id", user.id).eq("role_id", keepRole)).data?.length > 0;
-const { error: giveErr } = alreadyHeld ? { error: null } : (targetShelter || defaultShelterId) ? await service.from("user_roles").insert({ user_id: user.id, role_id: roleRow.id }) : await giveRole(service, user.id, role);
+// Always a direct link to the row found above. (A giveRole() by key fallback lived here; it was unreachable, since a shelter is always
+// resolved or the script stops, and it would have re-asked by key the question the lookup above answers by flag.)
+const { error: giveErr } = alreadyHeld ? { error: null } : await service.from("user_roles").insert({ user_id: user.id, role_id: roleRow.id });
 if (giveErr) throw giveErr;
 
 const jar = new Map();
