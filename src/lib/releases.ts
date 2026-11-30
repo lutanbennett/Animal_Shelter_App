@@ -70,6 +70,8 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "Settings → Sign-in buttons lets your shelter choose which buttons its login page shows: Google, Microsoft or both. It only changes which buttons are shown, not who may sign in, and it will not let you hide the button you signed in with yourself.", cards: ["sign_in_settings"] },
+  { text: "On the Platform console, each shelter now has a Show every sign-in button control, to put a shelter's login page back to every button if it has hidden the one its people use.", admin: true },
   { text: "If your shelter ever stops using CooperJaidee, we can now hand you every record you keep here as spreadsheets you can open in Excel or Google Sheets, one per kind of record, as well as a database copy for whatever system you move to. Your photos and receipts are already in your own Google Drive.", admin: true },
   { text: "The email you get when something on System status stops working now says, in plain words, what it means for the shelter and what to do. Often that is nothing: it says when the next check runs and that you will hear again when it is working. The technical detail is still there, underneath, and each email has the same in Thai below the English.", admin: true },
   { text: "Settings → System status has a new Credential expiry tile: for each Cloudflare key the app uses, whether it still works and when it expires. It turns amber six weeks before a key expires and red two weeks before, and admins get an email if one stops working or is about to.", admin: true },
