@@ -397,11 +397,6 @@
       "reason": "Counts logins that hold no role yet. An auth account with no user_roles row belongs to no shelter, so there is no shelter to filter by; the page showing the count is gated by a card. Revisit when access requests carry a shelter."
     },
     {
-      "id": "src/lib/status/alerts.ts#adminEmails",
-      "classification": "cross-shelter",
-      "reason": "Installation monitoring: checkAlerts reads Pi/Worker health and mails the admins; its run log and test requests are platform tables (status_alert_checks/runs/test_requests take no shelter_id, 0392). Deliberately cross-shelter, measured by reachability in docs/decisions/2026-11-17-tenancy-part5-policies.md question 2."
-    },
-    {
       "id": "src/lib/status/alerts.ts#shelterIdByKey",
       "classification": "cross-shelter",
       "reason": "Installation monitoring (#stspl): turns the shelters.key a Drive-mirror alert row names into that shelter's id, so the mail goes to that shelter's admins (adminEmailsOf). Reads shelters.id only, by key, from the Worker cron, which carries no shelter."
@@ -434,7 +429,7 @@
     {
       "id": "src/lib/status/alerts.ts#checkAlerts",
       "classification": "cross-shelter",
-      "reason": "Installation monitoring: checkAlerts reads Pi/Worker health and mails the admins; its run log and test requests are platform tables (status_alert_checks/runs/test_requests take no shelter_id, 0392). Deliberately cross-shelter, measured by reachability in docs/decisions/2026-11-17-tenancy-part5-policies.md question 2."
+      "reason": "Read for an audience since #sccs7: a shelter's page sees only its own rows and its own share of each run (scope.ts openRowsFor/runMailFor), and a waiting test only when its asker is an admin of that shelter (user_roles by user_id, read for that one check). Installation monitoring: checkAlerts reads Pi/Worker health and mails the admins; its run log and test requests are platform tables (status_alert_checks/runs/test_requests take no shelter_id, 0392). Deliberately cross-shelter, measured by reachability in docs/decisions/2026-11-17-tenancy-part5-policies.md question 2."
     },
     {
       "id": "src/lib/status/health.ts#checkDatabase",

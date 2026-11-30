@@ -171,14 +171,6 @@
       ],
       "kind": "layout",
       "reason": "A role's landing path is read into Permissions. Nothing redirects on it (src/app/home/page.tsx says so); the sign-in lands on /home."
-    },
-    {
-      "file": "src/lib/status/alerts.ts",
-      "matches": [
-        ".eq(\"roles.key\", \"admin\")"
-      ],
-      "kind": "admin-identity",
-      "reason": "Who the status-alert email goes to: the Admin logins. A recipient list, not an access rule."
     }
   ],
   "serviceRoleSites": [

@@ -14,7 +14,7 @@
 //                              every tick until it sends.
 // It does not depend on STATUS_ALERT_SITE: it reads the database and sends through this Worker's own RELEASE_MAIL binding.
 // Recipients are the product administrators (product_admins, emails read through the Auth admin API), never a shelter's own
-// admins (adminEmails()), who are the wrong people for this. The resolver is worker/product-admins.mjs, shared with the status alerts.
+// admins (adminEmailsOf), who are the wrong people for this. The resolver is worker/product-admins.mjs, shared with the status alerts.
 import { releaseMailOffReason } from "./release-mail.mjs";
 import { productAdminEmails } from "./product-admins.mjs";
 

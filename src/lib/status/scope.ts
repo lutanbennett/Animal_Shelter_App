@@ -55,3 +55,50 @@ export function parseShelterRowKey(rowKey: string): { key: HealthCheckKey; shelt
   const key = rowKey.slice(0, i) as HealthCheckKey;
   return key in CHECK_SCOPE ? { key, shelterKey: rowKey.slice(i + 1) } : null;
 }
+
+/**
+ * Who an alert ROW or an alert MAIL is for (#stspl for the routing, #sccs7 for the tile). The same shape as the
+ * routing in alerts.ts, so the tile shows a viewer exactly the rows that would be mailed to them.
+ */
+export type AlertAudience = { kind: "platform" } | { kind: "shelter"; shelterId: string | null; shelterKey: string | null };
+
+/** The id one audience's share of a run is recorded under in status_alert_runs.mailed.audiences. */
+export const audienceId = (a: AlertAudience) => (a.kind === "platform" ? "platform" : `shelter:${a.shelterId ?? a.shelterKey ?? "unknown"}`);
+
+/**
+ * The open alert rows a viewer is shown (#sccs7). The product administrators see every row. A shelter sees the rows
+ * that would be MAILED to a shelter: its own half of a `both` check, and the shelter-scoped checks. Platform rows,
+ * including the platform half of a `both` check, are not shown to a shelter: it cannot act on them.
+ *
+ * WIDEN, NEVER NARROW, where a row cannot be placed (CLAUDE.md, no named-role fallback): a key no check declares, a
+ * shelter-scoped row that carries no shelter (`drive`, written by whichever shelter's run last saw it), and any
+ * shelter's half when the page does not know which shelter it is drawn for, are all SHOWN. A hidden alert is silent.
+ */
+export function openRowsFor(rows: string[], view: AlertAudience): string[] {
+  if (view.kind === "platform") return rows;
+  return rows.filter((rowKey) => {
+    const p = parseShelterRowKey(rowKey);
+    if (p) return !view.shelterKey || p.shelterKey === view.shelterKey;
+    if (rowKey in CHECK_SCOPE) return CHECK_SCOPE[rowKey as HealthCheckKey].scope === "shelter";
+    return true;
+  });
+}
+
+type RunMail = { sent: string[]; skipped: { address: string; reason: string }[]; note: string | null };
+export type RunShare = RunMail & { audience: string };
+
+/**
+ * One run's mail as a viewer should read it (#sccs7). A run mails several audiences, and its row records the whole
+ * (every address, every note); since #sccs7 it also records each audience's share in `mailed.audiences`. The product
+ * administrators read the whole run. A shelter reads only its own share, and a run that mailed it nothing is `null`
+ * (not about them). A run recorded before the shares existed, or a page that does not know its shelter, cannot be
+ * split, so it is read whole: widen, never narrow.
+ */
+export function runMailFor(run: RunMail & { mailed: unknown }, view: AlertAudience): RunMail | null {
+  const whole = { sent: run.sent, skipped: run.skipped, note: run.note };
+  if (view.kind === "platform" || !view.shelterId) return whole;
+  const shares = (run.mailed as { audiences?: unknown } | null)?.audiences;
+  if (!Array.isArray(shares)) return whole;
+  const mine = (shares as RunShare[]).find((s) => s.audience === audienceId(view));
+  return mine ? { sent: mine.sent ?? [], skipped: mine.skipped ?? [], note: mine.note ?? null } : null;
+}
