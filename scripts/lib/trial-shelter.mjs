@@ -14,8 +14,8 @@ import { KEEP_TABLES } from "./keep-and-clear.mjs";
 export const PROTECTED_KEYS = ["lanna"];
 export const TRIAL_KEY = /^trial-[a-z0-9]+(-[a-z0-9]+)*$/;
 
-// Scoped tables neither wipe ever touches, beyond the keep-and-clear line: the shelter's own wiring (its addresses and its
-// Drive and calendar credentials), the registry itself, and two logs. audit_log is append-only by trigger (0121) and these
+// Scoped tables neither wipe deletes as content, beyond the keep-and-clear line: the shelter's own wiring (its addresses and its
+// Drive and calendar credentials; the reuse wipe clears the two credential rows as its own named step, 3b in trial-wipe.mjs), the registry itself, and two logs. audit_log is append-only by trigger (0121) and these
 // scripts never switch that guard off; its rows stay and are counted in the report.
 export const NEVER_WIPED = new Set([
   "shelter_hosts", "shelter_drive_credentials", "shelter_calendar_credentials",

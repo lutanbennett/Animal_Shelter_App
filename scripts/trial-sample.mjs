@@ -43,9 +43,18 @@ async function main() {
 
   const already = await q(`select count(*)::int n from public.trial_sample_rows where shelter_id = ${lit(S)}`);
   if (already[0].n) return stop(`REFUSED: "${key}" already has ${already[0].n} sample rows recorded. Wipe it before seeding again.`, 1);
-  const held = (await q(all.map((t) => `select ${lit(t.name)} t, count(*)::int n from public.${t.name} where shelter_id = ${lit(S)}`).join(" union all ")))
+  // Only tables with a primary key count as "already holds content". site_content (no key) holds ONE settings row per shelter,
+  // created empty by the console's Seed defaults (seed_shelter_defaults), so every properly set-up sandpit has it; counting it
+  // refused every shelter the console had finished setting up (found 2026-11-30, #sndpt retire). The transaction below still
+  // asserts the seed changes no key-less table.
+  const held = (await q(content.map((t) => `select ${lit(t.name)} t, count(*)::int n from public.${t.name} where shelter_id = ${lit(S)}`).join(" union all ")))
     .filter((r) => r.n > 0);
   if (held.length) return stop(`REFUSED: "${key}" already holds content, so a seed could not tell its rows from ours:\n  ${held.map((r) => `${r.t}: ${r.n}`).join("\n  ")}`, 1);
+
+  // Key-less tables (site_content) may hold the console's defaults row already; the seed must leave their counts as they are.
+  const noPkBefore = Object.fromEntries(cat.noPk.length
+    ? (await q(cat.noPk.map((t) => `select ${lit(t)} t, count(*)::int n from public.${t} where shelter_id = ${lit(S)}`).join(" union all "))).map((r) => [r.t, r.n])
+    : []);
 
   // ids decided here so every insert can point at the others
   const zone = randomUUID();
@@ -74,7 +83,7 @@ async function main() {
       values (${lit(res[r])}, (current_date + ${d})::timestamptz + interval '10 hours', ${v(reason)}, ${v(status)}, ${v(cost)}, ${sid});`),
     ...SAMPLE_DONATIONS.map(([d, donor, method, note, designation, r]) => `insert into public.donations (received_on, donor_name, method, note, designation, designation_resident_id, contact_id, shelter_id)
       values (${daysAgo(d)}, ${v(donor)}, ${v(method)}, ${v(note)}, ${v(designation)}, ${r ? lit(res[r]) : "null"}, ${donor === "Sample Pet Supplies" ? lit(con.vendor) : "null"}, ${sid});`),
-    ...cat.noPk.map((t) => `do $$ begin if exists (select 1 from public.${t} where shelter_id = ${sid}) then raise exception 'the seed wrote into ${t}, which has no primary key and cannot be recorded'; end if; end $$;`),
+    ...cat.noPk.map((t) => `do $$ begin if (select count(*) from public.${t} where shelter_id = ${sid}) <> ${noPkBefore[t] ?? 0} then raise exception 'the seed wrote into ${t}, which has no primary key and cannot be recorded'; end if; end $$;`),
     // Record every content row now in this shelter (it held none before), and the physical sample rows by id.
     ...content.map((t) => `insert into public.trial_sample_rows (shelter_id, table_name, row_id) select ${sid}, ${lit(t.name)}, ${keyExpr(t)} from public.${t.name} x where x.shelter_id = ${sid};`),
     `insert into public.trial_sample_rows (shelter_id, table_name, row_id) values (${sid}, 'zones', '(${zone})')${SAMPLE_ENCLOSURES.map((e) => `, (${sid}, 'enclosures', '(${encl[e.ref]})')`).join("")};`,
