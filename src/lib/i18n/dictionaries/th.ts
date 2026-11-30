@@ -1148,7 +1148,6 @@ const th: Dictionary = {
         menuButton: "ผลิตภัณฑ์",
         menuFeatures: "ฟีเจอร์",
         menuAbout: "เกี่ยวกับ CooperJaidee",
-        readMore: "อ่านเพิ่มเติม",
         backHome: "กลับไปดูว่า CooperJaidee ทำอะไรได้",
         otherPages: "เรื่องอื่นของ CooperJaidee",
         sampleNote: "ภาพประกอบใช้ข้อมูลตัวอย่าง ไม่ใช่ข้อมูลของศูนย์พักพิงจริง",

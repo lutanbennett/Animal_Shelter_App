@@ -1262,7 +1262,6 @@ const en = {
         menuButton: "Product",
         menuFeatures: "Features",
         menuAbout: "About CooperJaidee",
-        readMore: "Read more",
         backHome: "Back to what CooperJaidee does",
         otherPages: "More about CooperJaidee",
         sampleNote: "Pictures show sample data, not a real shelter.",
