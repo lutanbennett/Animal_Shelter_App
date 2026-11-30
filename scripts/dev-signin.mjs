@@ -265,7 +265,8 @@ if (role === "admin" && !cardKeys) {
   const { data, error } = await service.from("roles").select("id, key").eq("key", role).eq("shelter_id", roleShelterId).maybeSingle();
   if (error) throw new Error(`could not read role "${role}" on ${shelterLabel}: ${error.message}`);
   if (!data) {
-    const { data: keys } = await service.from("roles").select("key").eq("shelter_id", roleShelterId).order("key");
+    // dev-signin's own throwaways (dev_signin_*) are left out of the list: there are dozens on dev and they bury the real roles.
+    const { data: keys } = await service.from("roles").select("key").eq("shelter_id", roleShelterId).not("key", "like", "dev\\_signin\\_%").order("key");
     throw new Error(`no role with key "${role}" on ${shelterLabel}. Its roles are: ${(keys ?? []).map((r) => r.key).join(", ") || "(none)"}. Use one of those, "admin" for its Admin whatever it is named, or --cards a,b.`);
   }
   roleRow = data;
