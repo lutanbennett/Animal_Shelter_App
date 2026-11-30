@@ -73,7 +73,7 @@ const manual: Manual = {
           path: "Home page → Staff & Volunteer Login",
           steps: [
             "Open the app's address in your browser and tap Staff & Volunteer Login — or, once the website is open to the public, Staff login at the very bottom of any public page, or in the menu on a phone (or go straight to /login). Already signed in? The public pages have Open the app at the top instead, which takes you to the same place.",
-            "Enter your email and password and tap Sign in — or tap Continue with Google if your account was set up with Google.",
+            "Enter your email and password and tap Sign in — or tap Continue with Google if your account was set up with Google. Where your shelter has switched it on, Continue with Microsoft does the same for an Outlook, Hotmail or work Microsoft 365 account.",
             "You land on your home screen: one tile for each card you have been given on Who does what. Sign out any time with the Sign out button at the top right.",
             "After those tiles come up to three more, for the pages the menu used to be the only way into: My tasks (with how many are due today or overdue) if you have recurring tasks, and Operations and Management if your cards open a page in them. A set of cards that opens none of these shows none of them. The last tile is always User manual, which opens this manual whatever cards you hold, so it can be found even on a home with no menu.",
             "Forgotten your password? Tap Forgot password? under the Sign in button, enter your email, and follow the link in the message to choose a new one — it's valid for an hour. If you were given a temporary password and it's lost, ask an admin to issue another instead.",

@@ -3,25 +3,26 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { isInAppBrowser } from "@/lib/auth/in-app-browser";
+import { offeredSignInProviders } from "@/lib/auth/offered-providers";
 import { getT } from "@/lib/i18n/get-t";
 import { loadSiteContent } from "@/lib/site/content";
 import { createClient } from "@/lib/supabase/server";
 import { LanguageSwitcher } from "../../LanguageSwitcher";
-import { signInWithGoogle } from "../actions";
-import { GoogleButton, InAppBrowserNotice } from "../LoginForm";
+import { OAuthButtons } from "../LoginForm";
 
 /**
  * "Request access" from the login page. There is no separate mechanism:
- * Continue with Google with an account that has no role already creates
+ * Continue with Google (or Microsoft) with an account that has no role already creates
  * the auth.users row that shows under Access requests on Settings →
  * Security, and the callback refuses the session as always. This page
- * only says so — and sends people with no Google account to the shelter,
+ * only says so — and sends people with neither account to the shelter,
  * since email logins are created by an administrator.
  */
 export default async function RequestAccessPage() {
   const { t } = await getT();
   const r = t.login.request;
   const inAppBrowser = isInAppBrowser((await headers()).get("user-agent"));
+  const offered = await offeredSignInProviders();
   const site = await loadSiteContent(await createClient());
   const email = site?.contact_email?.trim();
 
@@ -43,13 +44,7 @@ export default async function RequestAccessPage() {
           <li>{r.step2}</li>
           <li>{r.step3}</li>
         </ol>
-        {inAppBrowser ? (
-          <InAppBrowserNotice body={t.login.inApp.requestBody} />
-        ) : (
-          <form action={signInWithGoogle}>
-            <GoogleButton label={t.login.continueWithGoogle} />
-          </form>
-        )}
+        <OAuthButtons inAppBrowser={inAppBrowser} inAppBody={t.login.inApp.requestBody} microsoft={offered.azure} />
         <p className="text-sm text-muted">
           {r.noGoogle}
           {email ? (

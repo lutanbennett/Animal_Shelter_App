@@ -882,6 +882,9 @@ const en = {
     signIn: "Sign in",
     or: "or",
     continueWithGoogle: "Continue with Google",
+    continueWithMicrosoft: "Continue with Microsoft",
+    /** Under the Microsoft button: which accounts it takes (personal and work or school, #othsg). */
+    microsoftAccounts: "Outlook, Hotmail, Live or a work or school Microsoft 365 account",
     forgotPassword: "Forgot password?",
     backToHome: "Back to home page",
     requestAccess: "Request access",
@@ -895,10 +898,10 @@ const en = {
     request: {
       title: "Request access",
       intro: "Only people the shelter has approved can sign in. To ask for access:",
-      step1: "Tap Continue with Google below and choose the Google account you want to use.",
+      step1: "Tap Continue with Google or Continue with Microsoft below and choose the account you want to use.",
       step2: "You will be told you don’t have access yet — that is expected. Your request has now been sent.",
       step3: "An administrator will see it and approve you. Try signing in again later.",
-      noGoogle: "No Google account? Sign-in by email and password can’t be set up here — an administrator creates those. Contact the shelter and ask for one",
+      noGoogle: "No Google or Microsoft account? Sign-in by email and password can’t be set up here — an administrator creates those. Contact the shelter and ask for one",
       contactEmail: "Email the shelter",
       backToLogin: "Back to sign in",
     },
@@ -939,6 +942,7 @@ const en = {
       /** Email and password: any other refusal from the auth service. */
       signInFailed: "Couldn’t sign in just now. Please try again in a moment.",
       google: "Google sign-in didn’t complete. Please try again.",
+      microsoft: "Microsoft sign-in didn’t complete. Please try again.",
       /** An email link (password reset) that Supabase refused: read from the URL fragment in LinkErrorNotice. It may have expired OR been used up already by a mail scanner or browser prefetch, so it blames neither. */
       emailLinkUsed:
         "That email link no longer works. Links can only be used once, and some mail apps open them before you do. Request a new one below, and if clicking it fails again, copy the link and paste it into your browser.",
@@ -2596,9 +2600,10 @@ const en = {
       requests: {
         heading: "Access requests",
         subtitle:
-          "People who signed in with Google but haven't been given a role yet — they were told to ask an admin. Approve with a role and they can sign in again; Deny removes the account.",
+          "People who signed in with Google or Microsoft but haven't been given a role yet — they were told to ask an admin. Approve with a role and they can sign in again; Deny removes the account.",
         none: "No one is waiting for access.",
         viaGoogle: "Signed in with Google",
+        viaMicrosoft: "Signed in with Microsoft",
         viaEmail: "Email login",
         firstSeen: (date: string) => `first seen ${date}`,
         lastAttempt: (date: string) => `last tried ${date}`,

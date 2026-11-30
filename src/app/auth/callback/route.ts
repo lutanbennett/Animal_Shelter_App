@@ -8,10 +8,11 @@ import { PASSWORD_CHANGE_PATH } from "@/lib/auth/password-change";
 import { ADOPTER_PATH, loadAdopterScope } from "@/lib/adopter/scope";
 import { actingShelterId } from "@/lib/supabase/acting-shelter";
 import { createClient } from "@/lib/supabase/server";
+import { PROVIDER_COOKIE, PROVIDER_ERROR_CODE, signInProvider } from "@/lib/auth/sign-in-providers";
 import { getSiteOrigin } from "@/lib/site-origin";
 
 /**
- * OAuth return leg for "Continue with Google" (see signInWithGoogle in
+ * OAuth return leg for "Continue with Google" or "Continue with Microsoft" (see signInWithProvider in
  * src/app/login/actions.ts). Supabase redirects here with ?code=...; we
  * swap it for a session, then refuse anyone who has no user_roles row —
  * otherwise a stranger's Google account would land on /residents with a
@@ -21,7 +22,7 @@ import { getSiteOrigin } from "@/lib/site-origin";
  *
  * ?next= is where to land afterwards: the page a signed-out visitor was
  * bounced from (src/lib/auth/next-path.ts — the proxy sets it, the login
- * page threads it through signInWithGoogle), or /account/password?reset=1
+ * page threads it through signInWithProvider), or /account/password?reset=1
  * on a password recovery link (requestPasswordReset). Only a same-origin
  * path is honoured, so the parameter can't send anyone off-site.
  */
@@ -36,15 +37,17 @@ export async function GET(request: NextRequest) {
   // own route for the environment.
   const origin = (await getSiteOrigin())?.origin ?? request.nextUrl.origin;
   const code = searchParams.get("code");
+  // Which company to name if this did not complete: from the cookie signInWithProvider set, Google when absent.
+  const failed = `${origin}/login?error=${PROVIDER_ERROR_CODE[signInProvider(request.cookies.get(PROVIDER_COOKIE)?.value)]}`;
 
   if (!code || searchParams.get("error")) {
-    return NextResponse.redirect(`${origin}/login?error=google`);
+    return NextResponse.redirect(failed);
   }
 
   const supabase = await createClient();
   const { error } = await supabase.auth.exchangeCodeForSession(code);
   if (error) {
-    return NextResponse.redirect(`${origin}/login?error=google`);
+    return NextResponse.redirect(failed);
   }
 
   const role = await loadSessionRole(supabase);
