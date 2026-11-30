@@ -24,10 +24,20 @@ test("an unpopulated shelter row still falls back per field, as before", () => {
 });
 
 test("cron-reached files never call the request-reading shelterNames()", () => {
-  // The two cron-reached callers fixed by #g5z6q. src/lib/status/alerts.ts send() is cron-reached too and still calls it:
-  // recorded in the decision file as found, not fixed, so it is deliberately not on this list yet.
+  // The cron-reached callers fixed by #g5z6q.
   for (const f of ["./calendar-poll.ts", "../merch/supplier-email.ts"]) {
     assert.doesNotMatch(src(f), /\bshelterNames\(\)/, f);
     assert.match(src(f), /shelterNamesOf\(/, f);
   }
+});
+
+test("status-alert send() takes the shelter's names, and every cron caller of it passes them", () => {
+  // send() keeps the request-reading fallback ONLY for a caller that passes no names (a platform mail, a request).
+  const alerts = src("../status/alerts.ts");
+  assert.match(alerts, /export async function send\([^)]*names\?: ShelterNames/s);
+  assert.equal(alerts.match(/\bshelterNames\(\)/g)?.length, 1, "send() reads the request's names once, only as its fallback");
+  assert.match(alerts, /send\(mail, to, origin, names\)/, "runStatusAlerts passes each shelter audience's names");
+  assert.match(src("./calendar-poll.ts"), /to, origin, names\)/, "tellAdmins passes the calendar's shelter's names");
+  const drive = src("../google/shelter-drive-tokens.ts");
+  assert.equal(drive.match(/to, origin, await shelterNamesOf\(row\.shelter_id\)\)/g)?.length, 2, "both Drive token mails name their shelter");
 });

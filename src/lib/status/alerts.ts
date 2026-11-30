@@ -1,6 +1,7 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { getAppEnv } from "@/lib/app-env";
-import { shelterNames } from "@/lib/shelter-settings";
+import { shelterNames, shelterNamesOf } from "@/lib/shelter-settings";
+import type { ShelterNames } from "@/lib/shelter-names-default";
 import { shelterSenderName } from "@/lib/mail-sender";
 import en from "@/lib/i18n/dictionaries/en";
 import th from "@/lib/i18n/dictionaries/th";
@@ -253,14 +254,20 @@ const escapeHtml = (s: string) =>
  *     counted as sent, so the one-mail-per-outage rule can be proved there;
  *   - anywhere else (the Pi, a Worker without the binding): skipped, with
  *     the reason, never silently.
+ *
+ * `names` (#g5z6q): the shelter the mail is about. The cron has no request shelter, so a caller that knows which
+ * shelter it is mailing passes `shelterNamesOf(id)`. With none, the request's shelter is used (the fallback shelter
+ * on the cron), which is right only for a request-reached caller or a platform mail.
  */
 export async function send(
   mail: Mail,
   to: string[],
   origin: string,
+  names?: ShelterNames,
 ): Promise<{ sent: string[]; skipped: Skipped[]; note: string | null }> {
   const env = workerEnv();
-  const site = hostOf(origin, (await shelterNames()).shortName);
+  const own = names ?? (await shelterNames());
+  const site = hostOf(origin, own.shortName);
   const subject = `[${site}] ${mail.subject}`;
   if (env?.STATUS_ALERT_MAIL && env.STATUS_ALERT_FROM) {
     const sent: string[] = [];
@@ -268,7 +275,7 @@ export async function send(
     for (const address of to) {
       try {
         await env.STATUS_ALERT_MAIL.send({
-          from: { email: env.STATUS_ALERT_FROM, name: shelterSenderName((await shelterNames()).displayName, "status") },
+          from: { email: env.STATUS_ALERT_FROM, name: shelterSenderName(own.displayName, "status") },
           to: address,
           subject,
           text: mail.text,
@@ -560,7 +567,10 @@ export async function runStatusAlerts(trigger: "cron" | "manual", origin: string
         g.audience,
         origin,
       );
-      const out = await send(mail, to, origin);
+      // #g5z6q: a shelter's mail carries that shelter's names, read once per audience (the cron has no request shelter).
+      // A platform mail keeps the request's names: it is about no one shelter.
+      const names = g.audience.kind === "shelter" && g.audience.shelterId ? await shelterNamesOf(g.audience.shelterId) : undefined;
+      const out = await send(mail, to, origin, names);
       result.sent.push(...out.sent);
       result.skipped.push(...out.skipped);
       share(out.sent, out.skipped, out.note);
@@ -624,6 +634,7 @@ export async function sendTestAlert(
         },
         to,
         origin,
+        shelterId ? await shelterNamesOf(shelterId) : undefined,
       )
     : { sent: [], skipped: [], note: "No admin has an email address, so nobody could be told." };
   // #sccs7: the test is one shelter's, so it is recorded as that shelter's share, and no other shelter's tile reads it.

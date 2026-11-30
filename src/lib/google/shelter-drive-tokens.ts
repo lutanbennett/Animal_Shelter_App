@@ -1,6 +1,7 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { redactSecrets } from "@/lib/status/run";
 import { send, type Skipped } from "@/lib/status/alerts";
+import { shelterNamesOf } from "@/lib/shelter-settings";
 import { classifyCredentialError, deadAlertBody } from "./shelter-drive-alert";
 import { credentialsFromRow, type DriveCredentialRow } from "./shelter-drive-credentials";
 
@@ -87,14 +88,14 @@ export async function checkShelterDriveTokens(origin: string): Promise<ShelterTo
     if (result.status === "dead" && !row.dead_alerted_at) {
       const to = await adminEmailsOf(row.shelter_id).catch(() => []);
       const body = deadAlertBody(name, settingsUrl);
-      const sent = to.length ? await send({ subject: `${name}: Google Drive is disconnected`, text: body, html: `<p>${body.replace(/\n\n/g, "</p><p>").replace(/\n/g, "<br>")}</p>` }, to, origin) : { sent: [], skipped: [], note: null };
+      const sent = to.length ? await send({ subject: `${name}: Google Drive is disconnected`, text: body, html: `<p>${body.replace(/\n\n/g, "</p><p>").replace(/\n/g, "<br>")}</p>` }, to, origin, await shelterNamesOf(row.shelter_id)) : { sent: [], skipped: [], note: null };
       r.mailed = sent.sent;
       r.skipped = sent.skipped;
       if (sent.sent.length) patch.dead_alerted_at = now; // only a mail that reached someone closes the loop
     } else if (result.status === "ok" && row.dead_alerted_at) {
       const to = await adminEmailsOf(row.shelter_id).catch(() => []);
       const body = `${name}'s Google Drive connection is working again.\n\nSettings: ${settingsUrl}`;
-      const sent = to.length ? await send({ subject: `${name}: Google Drive is connected again`, text: body, html: `<p>${body.replace(/\n\n/g, "</p><p>").replace(/\n/g, "<br>")}</p>` }, to, origin) : { sent: [], skipped: [], note: null };
+      const sent = to.length ? await send({ subject: `${name}: Google Drive is connected again`, text: body, html: `<p>${body.replace(/\n\n/g, "</p><p>").replace(/\n/g, "<br>")}</p>` }, to, origin, await shelterNamesOf(row.shelter_id)) : { sent: [], skipped: [], note: null };
       r.mailed = sent.sent;
       r.skipped = sent.skipped;
       if (sent.sent.length || !to.length) patch.dead_alerted_at = null;
