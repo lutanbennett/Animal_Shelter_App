@@ -107,7 +107,8 @@
   "pjmal": "Mirror and spare-disk alert mail",
   "cftun": "Retire duplicate Cloudflare tunnel tokens",
   "trcrn": "Test cron dies before finishing",
-  "othsg": "Other sign-ins and storage",
+  "othsg": "Microsoft sign-in beside Google",
   "sccs7": "Platform alerts on shelter page",
-  "7dicq": "Worker cron subrequest budget"
+  "7dicq": "Worker cron subrequest budget",
+  "eqzfp": "Storage other than Google Drive"
 }
