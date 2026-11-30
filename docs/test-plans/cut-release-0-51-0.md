@@ -260,9 +260,9 @@ Six migrations, `0450` to `0455`. **All six dry-ran `ok` on both production and 
   the last release is exactly the one not to assume
 - [x] `docs/release-handover.md` read end to end before anything was run, as section 0 requires
 - [x] `docs/test-plan-template.md` and `docs/release-smoke-test.md` confirmed unchanged
-- [ ] Release record `docs/releases/2026-11-30-0-51-0.md` — deferred: the release manager, after the
-  deploy, in its own PR
-- [ ] `docs/release-handover.md` rewritten — deferred: the release manager, in the record's PR
+- [ ] Release record `docs/releases/2026-11-30-0-51-0.md` — pending: the release manager writes it
+  after the deploy, in its own PR
+- [ ] `docs/release-handover.md` rewritten — pending: the release manager, in the record's PR
 - [x] Commit messages say why, not just what
 - [x] Claims here were measured, not reasoned — every figure in this plan was read from the command
   that produced it, and the one that looked like a finding (the stale catalogue entry) was
@@ -278,9 +278,9 @@ Six migrations, `0450` to `0455`. **All six dry-ran `ok` on both production and 
 - [ ] Deployed SHA matches the tested SHA, read from the deploy's own line — deferred: the release
   manager, after each deploy
 - [ ] Deployed to test, smoke-tested on `test.lannacare.org` — deferred: the release manager
-- [ ] Three Pi builds run **serial** (4 GiB Pi, `next build` peaks above 6 GB), box pre-flighted
-  first — deferred: the release manager. **The test Pi's build cache was 1001 MB of a 1024 MB ceiling
-  at `0.50.0`**, so expect it to start clearing: slower, not a failure
+- [ ] Three Pi builds run serial, box pre-flighted first — deferred: the release manager. The Pi has
+  4 GiB and `next build` peaks above 6 GB, so they never overlap. **The test Pi's build cache was
+  1001 MB of a 1024 MB ceiling at `0.50.0`**, so expect it to start clearing: slower, not a failure
 - [ ] Worker deploys strictly test -> UAT -> production, production last — deferred: the release
   manager, with the production deploy Lutan's own
 - [ ] UAT deployed with `--no-mail` — deferred: the release manager. **On a major release that matters
@@ -296,9 +296,8 @@ Six migrations, `0450` to `0455`. **All six dry-ran `ok` on both production and 
 - [ ] Public pages re-checked after a cache purge — deferred: the release manager. Expect
   `purge-cache.mjs --env production` to **exit 1 by design**, naming `cooperjaidee.org` and
   `www.cooperjaidee.org` as `NOT PURGED` (`#cjpzn`), after purging its own zone
-- [ ] A signed-out visitor still gets the construction page, and `robots.txt` still refuses crawlers —
-  deferred: the release manager, checked **twice**, after the production Pi build and again after the
-  Worker deploy, since the Worker sets those headers
+- [ ] A signed-out visitor still gets the construction page, and `robots.txt` still refuses crawlers — deferred: the release manager, checked **twice**,
+  after the production Pi build and again after the Worker deploy, since the Worker sets those headers
 - [ ] Timezone-sensitive behaviour on the deployed build — deferred: the release manager; the entry's
   date reads back from `/api/releases/current`
 - [ ] Evidence pasted into this plan is the tool's actual output, unedited — deferred: the release
@@ -312,8 +311,8 @@ Six migrations, `0450` to `0455`. **All six dry-ran `ok` on both production and 
   `ok` on UAT too. Re-read at apply time
 - [x] For a destructive or rewriting migration only: a fresh production backup — n/a: no file rewrites
   or deletes a row, and no constraint is tightened
-- [ ] Apply plan stated, and followed — plan stated in section 3 (**UAT first, then production, both
-  before any Pi build**); deferred: the release manager, for the "and followed" half
+- [ ] Apply plan stated, and followed — deferred: the release manager, for the "and followed" half.
+  The plan itself is stated in section 3: **UAT first, then production, both before any Pi build**
 - [ ] Tenancy catalogue re-read after applying, and the delta recorded — deferred: the release
   manager. The baseline is in section 3, and the expected delta is `17 allowed, 1 stale` becoming
   `18 allowed, 0 stale` as `0452` lands
