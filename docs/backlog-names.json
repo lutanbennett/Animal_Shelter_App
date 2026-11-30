@@ -114,5 +114,8 @@
   "cjtwo": "Product home cut to two",
   "offbd": "Offboarding a shelter properly",
   "prvpk": "Shelter picks its sign-in buttons",
-  "mlpln": "Plain alert mail with Thai"
+  "mlpln": "Plain alert mail with Thai",
+  "39ov2": "Emailed sign-in link",
+  "tj1rm": "Dev sign-in finds Admin by flag",
+  "g5z6q": "Cron notice names the right shelter"
 }
