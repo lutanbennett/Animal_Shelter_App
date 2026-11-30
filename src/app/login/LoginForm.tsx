@@ -1,12 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore, type ReactNode } from "react";
 import { linkErrorFromHash, type LinkErrorKind } from "@/lib/auth/link-error";
 import { useKeptForm } from "@/lib/use-kept-form";
 import { useFormStatus } from "react-dom";
 import { useI18n } from "@/lib/i18n/I18nProvider";
-import { login, signInWithGoogle } from "./actions";
+import { login, signInWithProvider } from "./actions";
 
 /** The fragment as the page first loaded, read once: clearing the address must not clear the message. */
 let firstLinkError: LinkErrorKind | null | undefined;
@@ -113,19 +113,41 @@ export function LoginForm({
         <span className="h-px flex-1 bg-border" />
       </div>
 
-      {/* Separate form: the OAuth action needs no fields, and forms can't nest. */}
-      {inAppBrowser ? (
-        <InAppBrowserNotice body={t.login.inApp.body} />
-      ) : (
-        <form action={signInWithGoogle}>
-          {next && <input type="hidden" name="next" value={next} />}
-          <GoogleButton label={t.login.continueWithGoogle} />
-        </form>
-      )}
+      {/* Separate forms: the OAuth action needs no fields but the provider, and forms can't nest. */}
+      <OAuthButtons next={next} inAppBrowser={inAppBrowser} inAppBody={t.login.inApp.body} />
       <Link href="/login/request" className="flex min-h-11 items-center justify-center text-sm font-medium text-primary hover:underline">
         {t.login.requestAccess}
       </Link>
     </div>
+  );
+}
+
+/**
+ * Google first, exactly where it always was, then Microsoft (#othsg). Which one a person
+ * uses is not a permission: it only chooses the OAuth flow (src/lib/auth/sign-in-providers.ts).
+ * In an app's built-in browser Google is replaced by the notice, as before; Microsoft stays,
+ * since only Google is known to refuse those browsers by policy.
+ */
+export function OAuthButtons({ next, inAppBrowser, inAppBody }: { next?: string | null; inAppBrowser: boolean; inAppBody: string }) {
+  const { t } = useI18n();
+  return (
+    <>
+      {inAppBrowser ? (
+        <InAppBrowserNotice body={inAppBody} />
+      ) : (
+        <form action={signInWithProvider}>
+          <input type="hidden" name="provider" value="google" />
+          {next && <input type="hidden" name="next" value={next} />}
+          <GoogleButton label={t.login.continueWithGoogle} />
+        </form>
+      )}
+      <form action={signInWithProvider} className="flex flex-col gap-1">
+        <input type="hidden" name="provider" value="azure" />
+        {next && <input type="hidden" name="next" value={next} />}
+        <ProviderButton label={t.login.continueWithMicrosoft} logo={<MicrosoftLogo />} />
+        <p className="text-center text-xs text-muted">{t.login.microsoftAccounts}</p>
+      </form>
+    </>
   );
 }
 
@@ -140,6 +162,10 @@ export function InAppBrowserNotice({ body }: { body: string }) {
 }
 
 export function GoogleButton({ label }: { label: string }) {
+  return <ProviderButton label={label} logo={<GoogleLogo />} />;
+}
+
+function ProviderButton({ label, logo }: { label: string; logo: ReactNode }) {
   const { pending } = useFormStatus();
   return (
     <button
@@ -147,9 +173,21 @@ export function GoogleButton({ label }: { label: string }) {
       disabled={pending}
       className="flex min-h-11 w-full items-center justify-center gap-3 rounded border border-border bg-surface px-4 py-2 text-sm font-medium text-foreground hover:bg-background disabled:opacity-50"
     >
-      <GoogleLogo />
+      {logo}
       {label}
     </button>
+  );
+}
+
+/** Microsoft's four-square mark, per Microsoft's sign-in branding guidelines. */
+function MicrosoftLogo() {
+  return (
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 21 21">
+      <rect x="1" y="1" width="9" height="9" fill="#F25022" />
+      <rect x="11" y="1" width="9" height="9" fill="#7FBA00" />
+      <rect x="1" y="11" width="9" height="9" fill="#00A4EF" />
+      <rect x="11" y="11" width="9" height="9" fill="#FFB900" />
+    </svg>
   );
 }
 

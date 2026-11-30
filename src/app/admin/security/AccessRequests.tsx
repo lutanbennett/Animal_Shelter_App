@@ -16,7 +16,7 @@ export type AccessRequest = {
   email: string;
   /** Google's display name, when they signed in with Google. */
   name: string | null;
-  /** "google" or "email" — how the account came to exist. */
+  /** "google", "azure" (Microsoft) or "email" — how the account came to exist. A label only, never a permission. */
   provider: string;
   createdAt: string;
   lastSignInAt: string | null;
@@ -68,7 +68,7 @@ function RequestRow({ request, roles }: { request: AccessRequest; roles: RoleOpt
           <span className="font-medium text-foreground">{request.name ?? request.email}</span>
           {request.name && <span className="text-sm text-muted">{request.email}</span>}
           <span className="text-xs text-muted">
-            {request.provider === "google" ? r.viaGoogle : r.viaEmail}
+            {request.provider === "google" ? r.viaGoogle : request.provider === "azure" ? r.viaMicrosoft : r.viaEmail}
             {" · "}
             {r.firstSeen(formatDateTime(request.createdAt, locale))}
             {request.lastSignInAt && ` · ${r.lastAttempt(formatDateTime(request.lastSignInAt, locale))}`}
