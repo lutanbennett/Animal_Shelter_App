@@ -1210,6 +1210,7 @@ const en = {
       trialRetireConfirm: (name: string) => `Retire ${name}? It is closed and kept exactly as it is (nothing deleted). A fresh, empty trial shelter takes over its address now.`,
       trialRetired: (key: string) => `Retired. A fresh sandpit, ${key}, now answers on this address. Next: seed its sample with node scripts/trial-sample.mjs --env <env> --shelter ${key}.`,
       trialNotRetirable: "Only an open trial shelter can be retired.",
+      trialAttachNoToken: "this environment has no Cloudflare key for attaching addresses yet",
       trialNotConvertible: "Only an open trial shelter can be converted.",
       trialNoDate: "Choose the day the trial ends.",
       closeTitle: "Close this shelter",

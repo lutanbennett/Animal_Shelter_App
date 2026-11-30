@@ -1099,6 +1099,7 @@ const th: Dictionary = {
       trialRetireConfirm: (name: string) => `ปลด ${name} หรือไม่ ศูนย์นี้จะถูกปิดและเก็บไว้ตามเดิม (ไม่มีอะไรถูกลบ) ศูนย์ทดลองใหม่ที่ว่างเปล่าจะใช้ที่อยู่นี้ทันที`,
       trialRetired: (key: string) => `ปลดแล้ว ศูนย์ทดลองใหม่ ${key} ใช้ที่อยู่นี้แล้ว ขั้นต่อไป: ใส่ข้อมูลตัวอย่างด้วย node scripts/trial-sample.mjs --env <env> --shelter ${key}`,
       trialNotRetirable: "ปลดได้เฉพาะศูนย์ทดลองที่ยังเปิดอยู่",
+      trialAttachNoToken: "สภาพแวดล้อมนี้ยังไม่มีคีย์ Cloudflare สำหรับเชื่อมต่อที่อยู่",
       trialNotConvertible: "แปลงได้เฉพาะศูนย์ทดลองที่ยังเปิดอยู่",
       trialNoDate: "เลือกวันที่สิ้นสุดการทดลอง",
       closeTitle: "ปิดศูนย์นี้",

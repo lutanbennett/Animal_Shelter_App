@@ -620,7 +620,7 @@ export async function convertTrialShelter(
     if (host) {
       const live = await attachDomain(host);
       if (live.ok) attached = true;
-      else attachNote = cloudflareFailure(e, live, host);
+      else attachNote = live.kind === "noToken" ? p.trialAttachNoToken : cloudflareFailure(e, live, host);
     }
     revalidatePath("/platform");
     return { ok: true, key: row?.key ?? "", host, attached, attachNote };
