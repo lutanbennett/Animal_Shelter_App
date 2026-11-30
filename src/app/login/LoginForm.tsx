@@ -27,11 +27,14 @@ export function LoginForm({
   error,
   next,
   inAppBrowser = false,
+  microsoft = false,
 }: {
   error?: string;
   next?: string | null;
   /** Google refuses sign-in in an embedded browser; see src/lib/auth/in-app-browser.ts. */
   inAppBrowser?: boolean;
+  /** Whether this environment's Supabase has the Azure provider on (src/lib/auth/offered-providers.ts). */
+  microsoft?: boolean;
 }) {
   const [state, onSubmit, pending] = useKeptForm(login, undefined);
   const { t } = useI18n();
@@ -114,7 +117,7 @@ export function LoginForm({
       </div>
 
       {/* Separate forms: the OAuth action needs no fields but the provider, and forms can't nest. */}
-      <OAuthButtons next={next} inAppBrowser={inAppBrowser} inAppBody={t.login.inApp.body} />
+      <OAuthButtons next={next} inAppBrowser={inAppBrowser} inAppBody={t.login.inApp.body} microsoft={microsoft} />
       <Link href="/login/request" className="flex min-h-11 items-center justify-center text-sm font-medium text-primary hover:underline">
         {t.login.requestAccess}
       </Link>
@@ -126,9 +129,21 @@ export function LoginForm({
  * Google first, exactly where it always was, then Microsoft (#othsg). Which one a person
  * uses is not a permission: it only chooses the OAuth flow (src/lib/auth/sign-in-providers.ts).
  * In an app's built-in browser Google is replaced by the notice, as before; Microsoft stays,
- * since only Google is known to refuse those browsers by policy.
+ * since only Google is known to refuse those browsers by policy. Microsoft is drawn only where
+ * the environment has the provider switched on (`microsoft`, default false), so no button ends
+ * on Supabase's "provider is not enabled" page.
  */
-export function OAuthButtons({ next, inAppBrowser, inAppBody }: { next?: string | null; inAppBrowser: boolean; inAppBody: string }) {
+export function OAuthButtons({
+  next,
+  inAppBrowser,
+  inAppBody,
+  microsoft = false,
+}: {
+  next?: string | null;
+  inAppBrowser: boolean;
+  inAppBody: string;
+  microsoft?: boolean;
+}) {
   const { t } = useI18n();
   return (
     <>
@@ -141,12 +156,14 @@ export function OAuthButtons({ next, inAppBrowser, inAppBody }: { next?: string 
           <GoogleButton label={t.login.continueWithGoogle} />
         </form>
       )}
-      <form action={signInWithProvider} className="flex flex-col gap-1">
-        <input type="hidden" name="provider" value="azure" />
-        {next && <input type="hidden" name="next" value={next} />}
-        <ProviderButton label={t.login.continueWithMicrosoft} logo={<MicrosoftLogo />} />
-        <p className="text-center text-xs text-muted">{t.login.microsoftAccounts}</p>
-      </form>
+      {microsoft && (
+        <form action={signInWithProvider} className="flex flex-col gap-1">
+          <input type="hidden" name="provider" value="azure" />
+          {next && <input type="hidden" name="next" value={next} />}
+          <ProviderButton label={t.login.continueWithMicrosoft} logo={<MicrosoftLogo />} />
+          <p className="text-center text-xs text-muted">{t.login.microsoftAccounts}</p>
+        </form>
+      )}
     </>
   );
 }

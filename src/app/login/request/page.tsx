@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { isInAppBrowser } from "@/lib/auth/in-app-browser";
+import { offeredSignInProviders } from "@/lib/auth/offered-providers";
 import { getT } from "@/lib/i18n/get-t";
 import { loadSiteContent } from "@/lib/site/content";
 import { createClient } from "@/lib/supabase/server";
@@ -21,6 +22,7 @@ export default async function RequestAccessPage() {
   const { t } = await getT();
   const r = t.login.request;
   const inAppBrowser = isInAppBrowser((await headers()).get("user-agent"));
+  const offered = await offeredSignInProviders();
   const site = await loadSiteContent(await createClient());
   const email = site?.contact_email?.trim();
 
@@ -42,7 +44,7 @@ export default async function RequestAccessPage() {
           <li>{r.step2}</li>
           <li>{r.step3}</li>
         </ol>
-        <OAuthButtons inAppBrowser={inAppBrowser} inAppBody={t.login.inApp.requestBody} />
+        <OAuthButtons inAppBrowser={inAppBrowser} inAppBody={t.login.inApp.requestBody} microsoft={offered.azure} />
         <p className="text-sm text-muted">
           {r.noGoogle}
           {email ? (

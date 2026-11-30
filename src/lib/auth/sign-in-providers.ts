@@ -45,3 +45,12 @@ export const PROVIDER_ERROR_CODE = { google: "google", azure: "microsoft" } as c
  * It only picks the error message; read it through signInProvider() like any input.
  */
 export const PROVIDER_COOKIE = "auth_provider";
+
+/** Which buttons to draw. Google is always true: it was the only way in before this list, and stays so. */
+export type OfferedProviders = { google: true; azure: boolean };
+
+/** Reads Supabase Auth's `/auth/v1/settings` reply; anything unreadable offers Google alone. */
+export function providersFromSettings(settings: unknown): OfferedProviders {
+  const external = (settings as { external?: Record<string, unknown> } | null)?.external;
+  return { google: true, azure: external?.azure === true };
+}
