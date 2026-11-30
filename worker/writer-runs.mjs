@@ -36,6 +36,8 @@ export async function reportWriterRun(env, job, summary, fetchImpl = fetch) {
 export function summariseStage(line) {
   const rest = String(line).replace(/^[a-z0-9-]+:\s*/, "");
   if (rest.startsWith("not due")) return null;
+  // Stood aside on the tick it goes second (#7dicq): its turn is next tick, so, like "not due", nothing to record.
+  if (rest.startsWith("stood aside")) return null;
   if (rest.startsWith("skipped")) return { outcome: "skipped", note: rest };
   if (rest.startsWith("failed") || rest.startsWith("threw")) return { outcome: "failed", note: rest };
   const status = /^(\d{3})\b/.exec(rest);
