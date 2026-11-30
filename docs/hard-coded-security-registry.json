@@ -446,13 +446,8 @@
     },
     {
       "file": "src/lib/auth/shelter-sign-in-providers.ts",
-      "for": "Reads the serving shelter's sign_in_providers (0455) for the signed-out login and request-access pages, so they draw only the buttons the shelter chose (#prvpk). shelters is readable by the service role alone (0382).",
-      "guard": "Reads one presentation column of actingShelterId() only (the Worker's header; DEV_SHELTER_ID on next dev), never a shelter from the caller, and nothing about any person. Every failure reads as null (every button). Grants no access to anyone: which buttons are drawn is not a permission."
-    },
-    {
-      "file": "src/app/admin/sign-in-buttons/actions.ts",
-      "for": "Saves the serving shelter's sign_in_providers from Settings → Sign-in buttons (#prvpk). shelters is writable by the service role alone (0382); a policy would open every column of it.",
-      "guard": "Asks can(perms, 'shelter.sign_in_providers'), the activity of the card sign_in_settings (0456), and nothing else; names no role. Writes that one column of actingShelterId() only, never a shelter from the form. Refuses an empty choice and one hiding every provider the saver's own login uses, before the write; the column's check (0455) refuses {} and unknown names too. Grants no access to anyone."
+      "for": "Reads the serving shelter's sign_in_providers (0455) for the signed-out login and request-access pages, so they draw only the buttons the shelter chose (#prvpk); and writeShelterSignInChoice() writes that one column for Settings → Sign-in buttons. shelters is readable and writable by the service role alone (0382).",
+      "guard": "Reads one presentation column of actingShelterId() only (the Worker's header; DEV_SHELTER_ID on next dev), never a shelter from the caller, and nothing about any person. Every failure reads as null (every button). Grants no access to anyone: which buttons are drawn is not a permission. The write is called only from src/app/admin/sign-in-buttons/actions.ts: Asks can(perms, 'shelter.sign_in_providers'), the activity of the card sign_in_settings (0456), and nothing else; names no role. Writes that one column of actingShelterId() only, never a shelter from the form. Refuses an empty choice and one hiding every provider the saver's own login uses, before the write; the column's check (0455) refuses {} and unknown names too. Grants no access to anyone."
     }
   ],
   "serviceRoleHelpers": [],

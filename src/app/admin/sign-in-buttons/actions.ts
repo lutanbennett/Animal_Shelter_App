@@ -4,17 +4,18 @@ import { revalidatePath } from "next/cache";
 import { databaseFailure, runWriteAction, type ActionResult } from "@/lib/action-result";
 import { writeRequestIdFrom } from "@/lib/write-requests";
 import { createClient } from "@/lib/supabase/server";
-import { createAdminClient } from "@/lib/supabase/admin";
 import { actingShelterId } from "@/lib/supabase/acting-shelter";
 import { getT } from "@/lib/i18n/get-t";
 import { loadPermissions } from "@/lib/permissions/load";
 import { can } from "@/lib/permissions/can";
 import { SIGN_IN_PROVIDERS, choiceRefusal } from "@/lib/auth/sign-in-providers";
+import { writeShelterSignInChoice } from "@/lib/auth/shelter-sign-in-providers";
 
 // Settings → Sign-in buttons (#prvpk). ONE write, through runWriteAction() (Pi failover (C)), so "/admin/sign-in-buttons" is on
 // WRAPPED_WRITE_PATHS. shelters is service-role only (0382), so the save asks the card's activity, shelter.sign_in_providers
 // (sign_in_settings, 0456), and nothing else; then writes ONE column of the serving shelter (actingShelterId(), never a shelter
-// from the form) through the service role. Recorded in docs/hard-coded-security-registry.json serviceRoleSites.
+// from the form) through the service role, in writeShelterSignInChoice() (recorded in docs/hard-coded-security-registry.json
+// serviceRoleSites); this file holds no service-role client itself.
 // The two guards run before the write: never an empty choice, never one hiding every provider the saver's own login uses.
 // The saver's providers are read ONLY for that guard: which provider a person used is not a permission.
 
@@ -48,7 +49,7 @@ export async function saveSignInButtons(_state: SignInButtonsState, formData: Fo
 
       // Every provider chosen is stored as null ("every button"), so a provider added later shows without anyone choosing again.
       const value = SIGN_IN_PROVIDERS.every((p) => choice.includes(p)) ? null : SIGN_IN_PROVIDERS.filter((p) => choice.includes(p));
-      const { error } = await createAdminClient({ shelterId }).from("shelters").update({ sign_in_providers: value }).eq("id", shelterId);
+      const error = await writeShelterSignInChoice(value);
       if (error) return databaseFailure("signInButtons.save", error, t.common);
       revalidatePath("/admin/sign-in-buttons");
       revalidatePath("/login");

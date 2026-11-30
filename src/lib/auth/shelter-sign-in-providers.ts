@@ -34,3 +34,15 @@ export async function shelterSignInChoice(): Promise<SignInProvider[] | null> {
     return null;
   }
 }
+
+/**
+ * The one write of that column, for Settings → Sign-in buttons (src/app/admin/sign-in-buttons/actions.ts), which asks
+ * can(perms, "shelter.sign_in_providers") (card sign_in_settings, 0456) and both #prvpk guards BEFORE calling this. It writes
+ * only the column, only on actingShelterId(), never on a shelter from the caller. Returns the database error, if any.
+ */
+export async function writeShelterSignInChoice(value: SignInProvider[] | null): Promise<{ message: string; code?: string } | null> {
+  const shelterId = await actingShelterId();
+  if (!shelterId) return { message: "no shelter" };
+  const { error } = await createAdminClient({ shelterId }).from("shelters").update({ sign_in_providers: value }).eq("id", shelterId);
+  return error;
+}
