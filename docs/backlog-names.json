@@ -117,5 +117,9 @@
   "mlpln": "Plain alert mail with Thai",
   "39ov2": "Emailed sign-in link",
   "tj1rm": "Dev sign-in finds Admin by flag",
-  "g5z6q": "Cron notice names the right shelter"
+  "g5z6q": "Cron notice names the right shelter",
+  "sg4lz": "Clear a closed shelter's Google link",
+  "abt3d": "Scheduled-jobs check misses the Pi",
+  "a5qfb": "Deploy skips an impossible address",
+  "gbfki": "Alert run's share of the budget"
 }
