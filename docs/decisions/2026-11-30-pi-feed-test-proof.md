@@ -26,4 +26,26 @@ on the same afternoon overwrite each other silently, and the loser's proof reads
 The test clone (`~/Animal_Shelter_App_test`) was at `56b2f9f81` (#upsml, built 2026-11-29 18:00 +07),
 which predates the Pi-jobs feed. Its local `main` read "ahead 1" only because the clone had not
 fetched since; `56b2f9f81` is on `origin/main`, so `deploy-pi.sh`'s `reset --hard` lost nothing.
-The proof figures (shas landed, feed read back, rows written) are in this stream's PR body.
+
+## What was proved, 2026-11-30
+
+- **Test Pi:** `deploy-pi.sh --env test` landed `ceecef1a5` over `56b2f9f81`; asset check passed, served by `pi`.
+- **Test Worker:** `deploy.mjs --env test` deployed `2cf38b50` (this branch: `main` plus this file).
+- **The Worker's own run, 00:30:41 UTC:** `driveMirror` ok, `spareClone` ok, `ups` ok in `status_alert_checks`
+  on dev. Before (00:15:40, old Worker): `driveMirror` off, `spareClone` off, `ups` ok.
+- **Simulated red on dev** (`STATUS_ALERT_SIMULATE_FAIL=driveMirror,spareClone`, two POSTs to `/api/status/alerts`
+  on `localhost:3005`): the second run sent one mail, *"Not working: Drive mirror on the Pi, Spare boot disk"*, to the
+  product administrators with the platform footer. No shelter mail, correctly: locally there is no Pi feed, so no
+  per-shelter halves.
+
+## Why there are no `driveMirror:<key>` rows yet
+
+The mirror job (`drive-mirror.service`) runs from the **production** clone, at `cbd69edee` (0.50.0), which predates
+#1941's per-shelter mirror. Its `status.json` has no `shelters` block, so the feed carries no per-shelter halves and
+the alert run writes none. They arrive with the next production Pi deploy; nothing in `#pjmal` is wrong.
+
+## A side observation, not chased
+
+A `curl` on the Pi to `127.0.0.1:3001/api/status/health` with the token in the test clone's env files answered 401,
+while the Worker's token is accepted (its `ups` read `ok` before and after). So the files' token and the Worker's
+secret are probably different values; the Worker's is the one the alert run uses.
