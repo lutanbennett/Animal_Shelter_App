@@ -3,7 +3,8 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getAppEnv } from "@/lib/app-env";
-import { shelterNames } from "@/lib/shelter-settings";
+import { shelterNamesOf } from "@/lib/shelter-settings";
+import { DEFAULT_SHELTER_NAMES } from "@/lib/shelter-names-default";
 import { shelterSenderName } from "@/lib/mail-sender";
 
 /**
@@ -103,11 +104,11 @@ export function buildEmail(date: string, parts: UnsentPart[]) {
 
 export type SupplierRun = { supplier: string; outcome: "sent" | "no_address" | "send_failed" | "mail_off"; parts: number; note?: string };
 
-async function deliver(to: string, mail: ReturnType<typeof buildEmail>): Promise<{ ok: true } | { ok: false; reason: "mail_off" | "send_failed"; note: string }> {
+async function deliver(to: string, mail: ReturnType<typeof buildEmail>, senderName: string): Promise<{ ok: true } | { ok: false; reason: "mail_off" | "send_failed"; note: string }> {
   const env = workerEnv();
   if (env?.STATUS_ALERT_MAIL && env.STATUS_ALERT_FROM) {
     try {
-      await env.STATUS_ALERT_MAIL.send({ from: { email: env.STATUS_ALERT_FROM, name: shelterSenderName((await shelterNames()).displayName) }, to, subject: mail.subject, text: mail.text, html: mail.html });
+      await env.STATUS_ALERT_MAIL.send({ from: { email: env.STATUS_ALERT_FROM, name: shelterSenderName(senderName) }, to, subject: mail.subject, text: mail.text, html: mail.html });
       return { ok: true };
     } catch (err) {
       const e = err as { code?: string; message?: string };
@@ -171,7 +172,10 @@ export async function runSupplierEmails(now = new Date()): Promise<SupplierRun[]
       results.push({ supplier: name, outcome: "send_failed", parts: parts.length, note: "parts changed during the run; nothing sent" });
       continue;
     }
-    const sent = await deliver(sup.email, mail);
+    // Sent from the cron, which has no request shelter: the From name is the supplier's own shelter (#g5z6q). A supplier
+    // row with no shelter keeps the old default name.
+    const senderName = sup.shelter_id ? (await shelterNamesOf(sup.shelter_id)).displayName : DEFAULT_SHELTER_NAMES.displayName;
+    const sent = await deliver(sup.email, mail, senderName);
     if (!sent.ok) {
       await undo();
       results.push({ supplier: name, outcome: sent.reason, parts: parts.length, note: sent.note });

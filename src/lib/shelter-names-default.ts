@@ -10,3 +10,11 @@ export const DEFAULT_SHELTER_NAMES: ShelterNames = {
   displayName: "Lanna Care for Animals",
   shortName: "Lanna Care",
 };
+
+/** A shelters row's names, falling back per field to DEFAULT_SHELTER_NAMES. Pure, so a test can resolve two shelters. */
+export function namesFromRow(row: { display_name?: string | null; short_name?: string | null } | null | undefined): ShelterNames {
+  return {
+    displayName: row?.display_name?.trim() || DEFAULT_SHELTER_NAMES.displayName,
+    shortName: row?.short_name?.trim() || DEFAULT_SHELTER_NAMES.shortName,
+  };
+}

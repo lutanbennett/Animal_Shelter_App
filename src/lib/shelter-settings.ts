@@ -1,7 +1,7 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { actingShelterId } from "@/lib/supabase/acting-shelter";
 import { decideRootFolder } from "@/lib/google/shelter-drive-decide";
-import { DEFAULT_SHELTER_NAMES, type ShelterNames } from "@/lib/shelter-names-default";
+import { DEFAULT_SHELTER_NAMES, namesFromRow, type ShelterNames } from "@/lib/shelter-names-default";
 
 /**
  * The Drive folder the shelter being served keeps its files under (shelters.drive_root_folder_id, 0397).
@@ -42,6 +42,11 @@ export async function actingShelterKey(): Promise<string | null> {
 /**
  * The names the shelter being served goes by (shelters.display_name and short_name, 0400). Falls back per field to
  * DEFAULT_SHELTER_NAMES, so an unpopulated shelter, or a call with no request, reads exactly as before.
+ *
+ * FOR A PAGE OR A SERVER ACTION ONLY: it reads the shelter from the request. The Worker's cron calls the app with no
+ * x-shelter-id, so on a cron path this silently returns the fallback shelter's names. There, call
+ * shelterNamesOf(shelterId) with the shelter the job is working on (#g5z6q,
+ * docs/decisions/2026-11-30-cron-wording-names-its-own-shelter.md).
  */
 export async function shelterNames(): Promise<ShelterNames> {
   let shelterId: string | null = null;
@@ -51,9 +56,14 @@ export async function shelterNames(): Promise<ShelterNames> {
     return DEFAULT_SHELTER_NAMES;
   }
   if (!shelterId) return DEFAULT_SHELTER_NAMES;
+  return shelterNamesOf(shelterId);
+}
+
+/**
+ * The names a NAMED shelter goes by: the form for a cron job, or anything else that already knows which shelter it is
+ * working on (the same shape as adminEmailsOf(shelterId), #1949). Never reads the request. Per-field fallback as above.
+ */
+export async function shelterNamesOf(shelterId: string): Promise<ShelterNames> {
   const { data } = await createAdminClient({ shelterId }).from("shelters").select("display_name, short_name").eq("id", shelterId).maybeSingle();
-  return {
-    displayName: (data?.display_name as string | null | undefined)?.trim() || DEFAULT_SHELTER_NAMES.displayName,
-    shortName: (data?.short_name as string | null | undefined)?.trim() || DEFAULT_SHELTER_NAMES.shortName,
-  };
+  return namesFromRow(data as { display_name?: string | null; short_name?: string | null } | null);
 }

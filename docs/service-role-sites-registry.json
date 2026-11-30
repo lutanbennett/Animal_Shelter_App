@@ -477,9 +477,9 @@
       "reason": "Reads the key of the acting shelter row, .eq(id, actingShelterId()), for System status to say which shelter's alert rows and mirror half are its own (#sccs7); shelters is a tenant table no login can read, so the service role is the only reader."
     },
     {
-      "id": "src/lib/shelter-settings.ts#shelterNames",
+      "id": "src/lib/shelter-settings.ts#shelterNamesOf",
       "classification": "filtered",
-      "reason": "Reads display_name and short_name of the acting shelter row, .eq(id, actingShelterId()); shelters is a tenant table no login can read, so the service role is the only reader."
+      "reason": "Reads display_name and short_name of ONE named shelter row, .eq(id, shelterId): the acting shelter when called by shelterNames(), or the shelter a cron job is working on (#g5z6q). shelters is a tenant table no login can read, so the service role is the only reader."
     },
     {
       "id": "src/lib/google/shelter-drive-credentials.ts#resolveDriveCredentials",
