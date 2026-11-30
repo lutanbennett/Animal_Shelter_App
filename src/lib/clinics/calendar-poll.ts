@@ -2,8 +2,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { send } from "@/lib/status/alerts";
 import { adminEmailsOf } from "@/lib/google/shelter-drive-tokens";
 import { getAppEnv } from "@/lib/app-env";
-import { calendarNoticeFooter } from "./calendar-notice";
-import { shelterNames } from "@/lib/shelter-settings";
+import { calendarNoticeFooter, cancelledVisitLine } from "./calendar-notice";
+import { shelterNamesOf } from "@/lib/shelter-settings";
 import { decideChange, isOtherEnvironment } from "./calendar-change";
 import { calendarFetch, errorText, shelterCalendar } from "./calendar-sync";
 import type { CalendarCreds } from "@/lib/google/shelter-calendar-decide";
@@ -80,13 +80,15 @@ const envPrefix = (env: string) => (env === "production" ? "" : `[${env.toUpperC
  * Mail THIS shelter's admins (#sccs7): the visit was cancelled in its calendar, so it is theirs to notice. Admin is the
  * roles.is_admin flag (adminEmailsOf), never a role's name, and never every shelter's admins at once.
  */
-async function tellAdmins(origin: string, shelterId: string, subject: string, line: string): Promise<void> {
+async function tellAdmins(origin: string, shelterId: string, subject: string, compose: (shortName: string) => string): Promise<void> {
   try {
     const to = await adminEmailsOf(shelterId);
     if (!to.length) return;
     const env = getAppEnv();
     subject = `${envPrefix(env)}${subject}`;
-    const { shortName } = await shelterNames();
+    // The cron has no request shelter, so name the shelter whose calendar this is, read once (#g5z6q).
+    const { shortName } = await shelterNamesOf(shelterId);
+    const line = compose(shortName);
     const text = `${line}\n\n${calendarNoticeFooter(env, shortName, origin)}`;
     await send({ subject, text, html: `<p>${line.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</p><p>${text.split("\n\n")[1]}</p>` }, to, origin);
   } catch {
@@ -157,7 +159,7 @@ async function apply(event: GEvent, shelterId: string, creds: CalendarCreds, ori
     result.cancelled += 1;
     if (origin) {
       const what = describe(visit);
-      await tellAdmins(origin, shelterId, `Vet visit cancelled in the calendar: ${what}`, `${what} was cancelled in your calendar; it is cancelled in ${(await shelterNames()).shortName} too.`);
+      await tellAdmins(origin, shelterId, `Vet visit cancelled in the calendar: ${what}`, (shortName) => cancelledVisitLine(what, shortName));
     }
     return;
   }
