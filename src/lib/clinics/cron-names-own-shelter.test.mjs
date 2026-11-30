@@ -39,5 +39,8 @@ test("status-alert send() takes the shelter's names, and every cron caller of it
   assert.match(alerts, /send\(mail, to, origin, names\)/, "runStatusAlerts passes each shelter audience's names");
   assert.match(src("./calendar-poll.ts"), /to, origin, names\)/, "tellAdmins passes the calendar's shelter's names");
   const drive = src("../google/shelter-drive-tokens.ts");
-  assert.equal(drive.match(/to, origin, await shelterNamesOf\(row\.shelter_id\)\)/g)?.length, 2, "both Drive token mails name their shelter");
+  assert.equal(drive.match(/to, origin, names\)/g)?.length, 2, "both Drive token mails name their shelter");
+  assert.match(drive, /const names = namesFromRow\(shelter\)/, "from the shelter row read with its credentials");
+  // #gbfki: no per-shelter `shelters` read inside the loop; the names ride on the credentials select.
+  assert.doesNotMatch(drive, /from\("shelters"\)/);
 });
