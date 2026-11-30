@@ -460,7 +460,7 @@ const deployArgs = [
 ];
 console.log(
   `deploy: attached hosts re-asserted as --domain: ${extraDomains.length ? extraDomains.join(", ") : "none"}` +
-    ` (${flagged.hosts.length} flagged in shelter_hosts, the rest already in wrangler.jsonc routes)`,
+    ` (${flagged.hosts.length} flagged in shelter_hosts${reservedSkipped.length ? `, ${reservedSkipped.length} skipped as reserved` : ""}, the rest already in wrangler.jsonc routes)`,
 );
 if (planOnly) {
   console.log(`deploy: --plan: would ${skipBuild ? "reuse the last build" : "build"}${pushSecrets ? ", push secrets" : ""}, then run:`);
