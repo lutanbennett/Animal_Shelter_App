@@ -290,7 +290,8 @@ export async function send(
     return { sent, skipped, note: null };
   }
   if (!env && getAppEnv() === "dev") {
-    console.log(`status-alerts: [logged, not mailed] to ${to.join(", ")}\nSubject: ${subject}\n\n${mail.text}`);
+    // The From name is logged too (#g5z6q), so which shelter a cron mail names can be read on dev.
+    console.log(`status-alerts: [logged, not mailed] to ${to.join(", ")}\nFrom: ${shelterSenderName(own.displayName, "status")}\nSubject: ${subject}\n\n${mail.text}`);
     return { sent: to, skipped: [], note: "Local dev server: the mail was written to the server log, not sent." };
   }
   const reason = !env
