@@ -27,6 +27,7 @@ export function LoginForm({
   error,
   next,
   inAppBrowser = false,
+  google = true,
   microsoft = false,
 }: {
   error?: string;
@@ -34,6 +35,7 @@ export function LoginForm({
   /** Google refuses sign-in in an embedded browser; see src/lib/auth/in-app-browser.ts. */
   inAppBrowser?: boolean;
   /** Whether this environment's Supabase has the Azure provider on (src/lib/auth/offered-providers.ts). */
+  google?: boolean;
   microsoft?: boolean;
 }) {
   const [state, onSubmit, pending] = useKeptForm(login, undefined);
@@ -117,7 +119,7 @@ export function LoginForm({
       </div>
 
       {/* Separate forms: the OAuth action needs no fields but the provider, and forms can't nest. */}
-      <OAuthButtons next={next} inAppBrowser={inAppBrowser} inAppBody={t.login.inApp.body} microsoft={microsoft} />
+      <OAuthButtons next={next} inAppBrowser={inAppBrowser} inAppBody={t.login.inApp.body} google={google} microsoft={microsoft} />
       <Link href="/login/request" className="flex min-h-11 items-center justify-center text-sm font-medium text-primary hover:underline">
         {t.login.requestAccess}
       </Link>
@@ -137,11 +139,13 @@ export function OAuthButtons({
   next,
   inAppBrowser,
   inAppBody,
+  google = true,
   microsoft = false,
 }: {
   next?: string | null;
   inAppBrowser: boolean;
   inAppBody: string;
+  google?: boolean;
   microsoft?: boolean;
 }) {
   const { t } = useI18n();

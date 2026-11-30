@@ -11,7 +11,7 @@ Make the login (dev project only; it never prints the password; `--remove` delet
 node scripts/dev-signin.mjs --cards <card key> --port <your port>
 ```
 
-61 cards. A step marked **TODO** is a named gap, not a step: the catalogue does not say what the job is, so the person running that group answers the question first.
+62 cards. A step marked **TODO** is a named gap, not a step: the catalogue does not say what the job is, so the person running that group answers the question first.
 
 ## Administer Medication (`administer_medication`)
 
@@ -335,6 +335,17 @@ Result: pending
 0. Sign in with `--cards review_animal_reports`. The home screen shows the **Review animal reports** tile (or the tile of a card that includes it).
 1. Open `/management/animal-reports`: it loads.
 2. **TODO:** Read the reports of animals sent in through the website, and mark each one In progress, Resolved or Dismissed. Do it on a disposable record named `walk-review_animal_reports`. Question: where should this write show afterwards (which page, which row)?
+3. **Refused:** open `/operations/medication-list` (the page of **Administer Medication**, which this login does not hold). Expect a refusal or redirect, not the page.
+
+Result: pending
+
+## Sign-in buttons (`sign_in_settings`)
+
+- Opens: `/admin/sign-in-buttons`
+
+0. Sign in with `--cards sign_in_settings`. The home screen shows the **Sign-in buttons** tile (or the tile of a card that includes it).
+1. Open `/admin/sign-in-buttons`: it loads.
+2. **TODO:** Settings → Sign-in buttons: which buttons this shelter's login page shows (Google, Microsoft or both). Do it on a disposable record named `walk-sign_in_settings`. Question: where should this write show afterwards (which page, which row)?
 3. **Refused:** open `/operations/medication-list` (the page of **Administer Medication**, which this login does not hold). Expect a refusal or redirect, not the page.
 
 Result: pending

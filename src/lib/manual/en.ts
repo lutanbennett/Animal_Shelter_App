@@ -1941,6 +1941,21 @@ const manual: Manual = {
           ],
         },
         {
+          id: "sign-in-buttons",
+          title: "Choosing the sign-in buttons",
+          activity: "shelter.sign_in_providers",
+          path: "Settings → Sign-in buttons",
+          intro:
+            "Settings → Sign-in buttons decides which buttons your shelter's login page shows: Continue with Google, Continue with Microsoft, or both. It belongs to whoever holds the Sign-in buttons card.",
+          steps: [
+            "Open Settings and tap Sign-in buttons.",
+            "Tick the buttons your people use and tap Save. The login page and the Request access page change straight away.",
+            "At least one button must stay ticked, and you cannot untick the one you signed in with yourself, so nobody is locked out of this screen.",
+            "This only changes which buttons are shown. It does not stop anyone signing in another way, and what a person can do once signed in still comes from their cards.",
+            "If Microsoft is not switched on for the whole system yet, its button does not show even when ticked.",
+          ],
+        },
+        {
           id: "medication-list",
           title: "The medication list",
           activity: "medical.prescriptions",

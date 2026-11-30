@@ -188,6 +188,20 @@ export const ENTRIES = {
       expect: "The reel opens with its description and the animal tagged, and the post is listed with its date. Archive is offered only to a login that holds the full Reels library card.",
     },
   ],
+  "sign-in-buttons": [
+    {
+      activity: "Choose which sign-in buttons the login page shows",
+      device: "both",
+      do: "Open Settings, tap Sign-in buttons, untick a button you did not sign in with and tap Save, then sign out.",
+      expect: "Saved shows, and the login page no longer shows that button.",
+    },
+    {
+      activity: "Try to hide every button, or your own",
+      device: "both",
+      do: "On Settings, Sign-in buttons, untick every box and tap Save; then untick only the button you signed in with and tap Save.",
+      expect: "Each save is refused with a sentence saying why, and the login page is unchanged.",
+    },
+  ],
   "diet-settings": [
     {
       activity: "Add a diet and its ingredients",

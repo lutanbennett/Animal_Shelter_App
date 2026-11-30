@@ -443,6 +443,11 @@
       "file": "src/lib/google/shelter-google-connect.ts",
       "for": "Stores the shelter being served's own Google Drive or Calendar credentials (shelter_drive_credentials 0404, shelter_calendar_credentials 0409; no login holds a grant on either) after an Admin completes Google's consent, and writes that shelter's Drive folder id.",
       "guard": "Called only from GET /admin/google/callback, which requires perms.isAdmin (the Admin bypass, outside the card system) and a state matching its own cookie. Acts only on actingShelterId(); never takes a shelter id from the caller; proves the token against Google before storing; secrets are encrypted with DRIVE_CREDENTIALS_KEY before they are written; returns no secret. Grants no access to anyone."
+    },
+    {
+      "file": "src/lib/auth/shelter-sign-in-providers.ts",
+      "for": "Reads the serving shelter's sign_in_providers (0455) for the signed-out login and request-access pages, so they draw only the buttons the shelter chose (#prvpk); and writeShelterSignInChoice() writes that one column for Settings → Sign-in buttons. shelters is readable and writable by the service role alone (0382).",
+      "guard": "Reads one presentation column of actingShelterId() only (the Worker's header; DEV_SHELTER_ID on next dev), never a shelter from the caller, and nothing about any person. Every failure reads as null (every button). Grants no access to anyone: which buttons are drawn is not a permission. The write is called only from src/app/admin/sign-in-buttons/actions.ts: Asks can(perms, 'shelter.sign_in_providers'), the activity of the card sign_in_settings (0456), and nothing else; names no role. Writes that one column of actingShelterId() only, never a shelter from the form. Refuses an empty choice and one hiding every provider the saver's own login uses, before the write; the column's check (0455) refuses {} and unknown names too. Grants no access to anyone."
     }
   ],
   "serviceRoleHelpers": [],
@@ -1385,6 +1390,11 @@
         "migration": "0447_product_admin_set_host_attach_by_shelter.sql",
         "item": "function public.product_admin_set_host_attach definer",
         "reason": "PADMIN list (docs/decisions/2026-11-27-console-host-attach-schema.md): gated by is_product_admin() and aal2, a list of people outside the card system, by Lutan’s 2026-11-18 decision. It writes only shelter_hosts.attach_to_worker on one of the named shelter’s own addresses. It grants nobody anything. Recorded under outsideTheCardSystem.productAdmin, not debt."
+      },
+      {
+        "migration": "0456_sign_in_settings_card.sql",
+        "item": "function public.product_admin_set_shelter_sign_in_providers definer",
+        "reason": "PADMIN list (#prvpk): gated by is_product_admin() and aal2, a list of people outside the card system, by Lutan’s 2026-11-18 decision, in product_admin_set_shelter_site’s exact shape. It writes only shelters.sign_in_providers (which buttons a shelter’s login page draws; the console offers only putting every button back). It grants nobody anything. Recorded under outsideTheCardSystem.productAdmin, not debt."
       },
       {
         "migration": "0436_product_admin_set_shelter_site.sql",
