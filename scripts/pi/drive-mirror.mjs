@@ -250,9 +250,9 @@ async function walk(id, rel) {
 }
 
 // Read-only: the shelters, and their stored Drive connections.
-async function rest(table, select) {
+async function rest(table, select, filter = "") {
   const r = await fetch(
-    `${env.NEXT_PUBLIC_SUPABASE_URL}/rest/v1/${table}?select=${select}`,
+    `${env.NEXT_PUBLIC_SUPABASE_URL}/rest/v1/${table}?select=${select}${filter}`,
     {
       headers: {
         apikey: env.SUPABASE_SERVICE_ROLE_KEY,
@@ -270,7 +270,11 @@ async function rest(table, select) {
 const planned = () =>
   (async () =>
     planIdentities({
-      shelters: await rest("shelters", "id,key,drive_root_folder_id"),
+      // OPEN shelters only (#offbd). A closed (archived) shelter is not walked: its Drive is its own account and we stop
+      // reading it the moment it closes, as every Worker job does (docs/decisions/2026-11-21-closed-shelter-jobs.md). Before
+      // this, a shelter that left and revoked our access made the whole mirror fail and raised a driveMirror:<key> alert
+      // every night. Its copy already on the Pi is kept: the gone-pass judges only walks that completed this run.
+      shelters: await rest("shelters", "id,key,drive_root_folder_id", "&archived_at=is.null"),
       rows: await rest(
         "shelter_drive_credentials",
         "shelter_id,oauth_client_id,oauth_client_secret_enc,refresh_token_enc,staged",

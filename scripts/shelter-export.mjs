@@ -6,6 +6,9 @@
 //   node scripts/shelter-export.mjs --shelter lanna --prove [--port 55433]
 //       the proof: exports, then loads the export (in memory, ephemeral key) into an empty throwaway PostgreSQL
 //       server and checks (a) every row is there, (b) no other shelter's row is, (c) every foreign key resolves
+//   add --readable to either: ALSO a second age-encrypted file, <...>-readable.zip.age, holding one CSV per table of the
+//       shelter's own records and a README.txt (#offbd, docs/shelter-offboarding.md). Built from the SAME rows the SQL
+//       copy read, so the two cannot disagree. With --prove it is decrypted in memory and checked as (d).
 //
 // The proof builds its empty database from the source catalogue, not the migrations (no triggers/defaults/RLS): see docs/decisions/2026-11-18-export-proof-catalogue-rebuild.md.
 // The export is DATA ONLY: a new database gets its tables from the migrations, as a new shelter's would. Rows are read
@@ -21,7 +24,7 @@ import { fileURLToPath } from "node:url";
 import { generateIdentity, identityToRecipient } from "age-encryption";
 import { decryptBackup, encryptBackup, parseRecipients } from "./lib/backup-crypto.mjs";
 import { envFile, loadEnv, parseEnvArg, projectRef } from "./lib/env.mjs";
-import { insertSql, nullRowsSql, planTables, q, selectSql } from "./lib/shelter-export.mjs";
+import { foreignRows, insertSql, nullRowsSql, parseCsv, planTables, q, readablePlan, readmeText, selectSql, toCsv, unzipFiles, zipFiles } from "./lib/shelter-export.mjs";
 import { ExitRequest, bail, runMain } from "./lib/exit.mjs";
 import { unknownArgs, unknownArgsMessage } from "./lib/args.mjs";
 
@@ -29,9 +32,10 @@ async function main() {
 
 const { name: envName, rest: args } = parseEnvArg(process.argv.slice(2));
 // Before anything is read or written (#sflag). --env was already taken out of args by parseEnvArg.
-{ const unknown = unknownArgs(args, { flags: ["--prove"], valued: ["--shelter", "--out", "--port", "--age-recipient"] }); if (unknown.length) fail(unknownArgsMessage("shelter-export", unknown)); }
+{ const unknown = unknownArgs(args, { flags: ["--prove", "--readable"], valued: ["--shelter", "--out", "--port", "--age-recipient"] }); if (unknown.length) fail(unknownArgsMessage("shelter-export", unknown)); }
 const val = (f) => { const i = args.indexOf(f); return i < 0 ? null : args[i + 1]; };
 const prove = args.includes("--prove");
+const readable = args.includes("--readable"); // #offbd: also the copy a person can open
 const shelterKey = val("--shelter");
 const outDir = val("--out");
 const port = Number(val("--port") ?? 55433);
@@ -95,6 +99,7 @@ if (nulls.length) {
 const tag = `e${Math.random().toString(36).slice(2, 10)}`;
 const parts = [`-- shelter export: ${shelter.key} (${shelter.id}) from ${envName}, ${new Date().toISOString()}\n-- DATA ONLY. Load into a database that already has the schema (the migrations).\nbegin;\n`];
 const expected = new Map();
+const rowsFor = new Map(); // --readable only: the rows already read, kept in memory for the CSVs
 let inCycle = false;
 for (const t of plan.tables) {
   const cyc = plan.cyclic.includes(t.name);
@@ -107,6 +112,7 @@ for (const t of plan.tables) {
     const [{ rows }] = await sql(s.page(off, PAGE));
     got += rows.length;
     parts.push(insertSql(t, rows, tag));
+    if (readable) (rowsFor.get(t.name) ?? rowsFor.set(t.name, []).get(t.name)).push(...rows);
   }
   if (got !== n) fail(`${t.name}: counted ${n} rows, read ${got}. The table changed while it was being read; run it again.`);
 }
@@ -123,6 +129,39 @@ if (outDir) {
   writeFileSync(file, encrypted, { mode: 0o600 });
   chmodSync(file, 0o600);
   console.log(`Wrote ${file} (${(encrypted.length / 1024).toFixed(1)} KB, encrypted; no plaintext file exists).`);
+}
+
+// --- 2b. the readable copy (--readable, #offbd) ---------------------------------
+// From the rows read above, nothing read again. Every row is checked to be this shelter's before it goes in. Built in memory and
+// encrypted, like the SQL: the person running the handover decrypts it (docs/shelter-offboarding.md, step 5).
+let readableEncrypted = null;
+let readableFiles = [];
+if (readable) {
+  const rp = readablePlan(plan.tables);
+  const at = new Date().toISOString();
+  const entries = [];
+  const leak = [];
+  for (const t of rp.include) {
+    const rows = rowsFor.get(t.name) ?? [];
+    if (!rows.length) continue;
+    const n = foreignRows(t, rows, shelter.id);
+    if (n) leak.push(`${t.name}: ${n}`);
+    const file = `${t.name}.csv`;
+    entries.push({ name: file, data: Buffer.from(toCsv(t.columns, rows), "utf8") });
+    readableFiles.push({ file, table: t.name, kind: t.kind, rows: rows.length, columns: t.columns.map((c) => c.name), dropped: t.dropped });
+  }
+  if (leak.length) fail(`REFUSED: the readable copy would hold rows that are not ${shelter.key}'s:\n  ${leak.join("\n  ")}`);
+  const readme = readmeText({ shelter, envName, at, files: readableFiles, leftOut: rp.leftOut });
+  const zip = zipFiles([{ name: "README.txt", data: Buffer.from(readme, "utf8") }, ...entries]);
+  readableEncrypted = Buffer.from(await encryptBackup(zip, recipients));
+  console.log(`Readable copy: ${readableFiles.length} CSV files and README.txt; left out: ${rp.leftOut.map((l) => l.table).join(", ") || "nothing"}.`);
+  for (const f of readableFiles.filter((x) => x.dropped.length)) console.log(`  ${f.file}: columns left out (secrets): ${f.dropped.join(", ")}`);
+  if (outDir) {
+    const file = join(outDir, `lannacare-${envName}-shelter-${shelter.key}-${at.replace(/[-:]/g, "").slice(0, 15)}-readable.zip.age`);
+    writeFileSync(file, readableEncrypted, { mode: 0o600 });
+    chmodSync(file, 0o600);
+    console.log(`Wrote ${file} (${(readableEncrypted.length / 1024).toFixed(1)} KB, encrypted; no plaintext file exists).`);
+  }
 }
 
 // --- 3. the proof ------------------------------------------------------------
@@ -187,6 +226,26 @@ async function proveIt() {
       if (n) orphans.push(`${f.child}.${f.conname} -> ${f.parent}: ${n}`);
     }
     check(orphans.length === 0, `(c) self-consistent: ${fkRows.length} foreign keys between public tables, 0 child rows without their parent`, `(c) ORPHANS:\n      ${orphans.join("\n      ")}`);
+    // (d) the readable copy (--readable): decrypted in memory, every CSV parsed back; its row count equals the export's for that
+    // table, every shelter_id (or the shelters row's id) is this shelter's, and no secret column is present.
+    if (readable) {
+      const files = unzipFiles(Buffer.from(await decryptBackup(readableEncrypted, identity)));
+      const bad = [];
+      if (!files.some((f) => f.name === "README.txt" && f.data.toString("utf8").includes(`(${shelter.key})`))) bad.push("README.txt missing or names another shelter");
+      for (const meta of readableFiles) {
+        const f = files.find((x) => x.name === meta.file);
+        if (!f) { bad.push(`${meta.file}: missing from the zip`); continue; }
+        const { header, rows } = parseCsv(f.data.toString("utf8"));
+        if (rows.length !== expected.get(meta.table)) bad.push(`${meta.file}: ${rows.length} rows, the export read ${expected.get(meta.table)}`);
+        const col = header.indexOf(meta.kind === "own-row" ? "id" : "shelter_id");
+        if (col < 0) bad.push(`${meta.file}: no ${meta.kind === "own-row" ? "id" : "shelter_id"} column to check`);
+        else if (rows.some((r) => r[col] !== shelter.id)) bad.push(`${meta.file}: LEAK, a row of another shelter`);
+        if (meta.dropped.some((d) => header.includes(d))) bad.push(`${meta.file}: a secret column is present`);
+      }
+      if (files.length !== readableFiles.length + 1) bad.push(`the zip holds ${files.length} files, expected ${readableFiles.length + 1}`);
+      const rowsIn = readableFiles.reduce((a, f) => a + f.rows, 0);
+      check(bad.length === 0, `(d) the readable copy: ${readableFiles.length} CSV files and README.txt, ${rowsIn} rows; each file's count equals the export's, every row is ${shelter.key}'s, no secret column`, `(d) READABLE COPY:\n      ${bad.join("\n      ")}`);
+    }
   } catch (e) {
     if (e instanceof ExitRequest) throw e; // fail() already said why; finally still cleans up
     failures++;
