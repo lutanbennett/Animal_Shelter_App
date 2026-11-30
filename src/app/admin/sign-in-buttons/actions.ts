@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { runWriteAction, type ActionResult } from "@/lib/action-result";
+import { databaseFailure, runWriteAction, type ActionResult } from "@/lib/action-result";
 import { writeRequestIdFrom } from "@/lib/write-requests";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -49,7 +49,7 @@ export async function saveSignInButtons(_state: SignInButtonsState, formData: Fo
       // Every provider chosen is stored as null ("every button"), so a provider added later shows without anyone choosing again.
       const value = SIGN_IN_PROVIDERS.every((p) => choice.includes(p)) ? null : SIGN_IN_PROVIDERS.filter((p) => choice.includes(p));
       const { error } = await createAdminClient({ shelterId }).from("shelters").update({ sign_in_providers: value }).eq("id", shelterId);
-      if (error) return { ok: false as const, error: t.common.somethingWentWrong };
+      if (error) return databaseFailure("signInButtons.save", error, t.common);
       revalidatePath("/admin/sign-in-buttons");
       revalidatePath("/login");
       revalidatePath("/login/request");

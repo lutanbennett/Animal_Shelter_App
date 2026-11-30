@@ -20,6 +20,11 @@
 -- ---------------------------------------------------------------------------
 -- 1. The activity, the card and the feature it is filed under (Who does what's, else staff tasks)
 -- ---------------------------------------------------------------------------
+-- card_grants and permission_activities are the SHARED catalogue (no shelter_id), and record_audit() stamps an audit row from the
+-- request's shelter header since 0402; a migration has no header, so the insert would fail NOT NULL. Stamp the audit rows with the
+-- first shelter (the one every catalogue row predates), for this transaction only. This is the first catalogue insert since 0402.
+select set_config('request.headers', json_build_object('x-shelter-id', (select id::text from shelters order by created_at, id limit 1))::text, true);
+
 insert into permission_activities (key, kind, area, sort)
 values ('shelter.sign_in_providers', 'yesno', 'settings', 94)
 on conflict (key) do update set kind = excluded.kind, area = excluded.area, sort = excluded.sort;
@@ -36,6 +41,8 @@ where coalesce(
   (select cf.feature_id from card_features cf where cf.card = 'who_does_what'),
   (select f.id from features f where f.key = 'staff_tasks_assistant')) is not null
 on conflict (card) do nothing;
+
+select set_config('request.headers', '', true);
 
 -- ---------------------------------------------------------------------------
 -- 2. The product administrator's way back
