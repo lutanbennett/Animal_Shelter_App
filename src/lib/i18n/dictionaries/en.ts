@@ -2305,6 +2305,66 @@ const en = {
         testWaiting: (v: { time: string | number; name: string | number }) =>
           `Test mail waiting, up to 15 minutes (asked ${v.time}${v.name ? ` by ${v.name}` : ""}).`,
       },
+      // #mlpln: the words of the status alert MAIL, read by someone who does not work in software. Every check has a
+      // meaning; the call to action is chosen per check in src/lib/status/alerts.ts (MAIL_ACTION), from `actions`.
+      alertMail: {
+        sectionHeading: "In English",
+        notWorking: "Not working",
+        workingAgain: "Working again",
+        whatItMeans: "What it means",
+        whatToDo: "What to do",
+        detail: "Technical detail",
+        recovered: "This is working again. Nothing for you to do.",
+        yourShelterCopy: "your shelter's copy",
+        // Used in the Thai section of a product administrator's mail, whose first steps are written in English only.
+        adviceAbove: "The first step is written in the English section above.",
+        platformNoAdvice: "There is no written first step for this check yet; the technical detail below is what the check saw.",
+        actions: {
+          told: "Nothing for you to do. The people who run the system have been told, and you will get another message when it is working again.",
+          wait: (v: { minutes: number }) =>
+            `Nothing for you to do yet. The next check runs in ${v.minutes} minutes, and you will get another message when it is working again. The people who run the system have been told.`,
+          reconnectDrive:
+            "An admin opens Settings, finds \"Photo storage (Google Drive)\" under \"Connect your Google account\", and presses \"Connect again\". If it is still not working after that, tell the people who run the system.",
+        },
+        checks: {
+          database: {
+            meaning: "The app cannot reach the place where all its records are kept. Screens may not open and nothing can be saved until it is back.",
+          },
+          drive: {
+            meaning: "New photos and documents cannot be saved to your shelter's Google Drive. Everything else in the app still works, and nothing already saved is lost.",
+          },
+          migrations: {
+            meaning: "After an update, the app and its records are out of step. Most screens still work; a newer screen may show an error.",
+          },
+          release: {
+            meaning: "The app could not confirm which version is running. Nothing changes for you today.",
+          },
+          releaseMail: {
+            meaning: "The \"what's new\" email that goes out with each update cannot be sent. The app itself works normally.",
+          },
+          backup: {
+            meaning: "Last night's spare copy of the shelter's records was not made. Your records are safe and the app works; there is just no fresh spare copy until it runs again.",
+          },
+          origin: {
+            meaning: "The computer that runs the app is not answering. The public website still shows, but signing in and saving may not work.",
+          },
+          cronJobs: {
+            meaning: "A job the app runs on a timetable in the background did not run, such as clearing out old data or preparing Thai label suggestions. Your daily work is not affected.",
+          },
+          ups: {
+            meaning: "The battery that keeps the app running through a power cut is failing or low. Nothing changes today unless the power goes off.",
+          },
+          driveMirror: {
+            meaning: "Last night's second copy of your shelter's Google Drive was not made. Nothing in your Drive itself is lost.",
+          },
+          spareClone: {
+            meaning: "The spare start-up disk for the computer that runs the app is out of date. Nothing changes today; it only matters if the main disk fails.",
+          },
+          credentials: {
+            meaning: "A key the app uses to reach one of its outside services has expired or will expire within two weeks. Everything keeps working until it lapses.",
+          },
+        },
+      },
       tiles: {
         database: {
           title: "Database",

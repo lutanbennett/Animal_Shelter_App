@@ -3,6 +3,7 @@ import { getAppEnv } from "@/lib/app-env";
 import { shelterNames } from "@/lib/shelter-settings";
 import { shelterSenderName } from "@/lib/mail-sender";
 import en from "@/lib/i18n/dictionaries/en";
+import th from "@/lib/i18n/dictionaries/th";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { type HealthCheckKey, type HealthReport, runHealthChecks } from "./health";
 import { type CheckOutcome, redactSecrets } from "./run";
@@ -135,15 +136,43 @@ const isRed = (key: HealthCheckKey, report: HealthReport) =>
   report[key].state === "fail" || (key === "origin" && report[key].state === "warn");
 
 /**
- * What a SHELTER administrator can do about a red check of theirs (#stspl). Every line here is read by someone with no
- * login on the Pi, no Cloudflare account and no deploy: it names only screens in the app, never a command.
+ * The mail's plain words, per check (#mlpln, replacing #stspl's two-key SHELTER_ADVICE). Held as a full Record, never
+ * Partial: a check added to HealthReport does not compile until it has a meaning in both dictionaries
+ * (admin.status.alertMail.checks, th.ts is typed against en.ts) and a call to action here. A Partial map is how this
+ * rotted the first time: a check with no entry printed nothing at all. Every word is read by someone with no login on
+ * the Pi, no Cloudflare account and no deploy, so it names only screens in the app, never a command, and never a role.
  */
-const SHELTER_ADVICE: Partial<Record<HealthCheckKey, string>> = {
-  drive:
-    "Photos and documents cannot be saved to your shelter's Google Drive. An admin can usually fix this by reconnecting Google Drive in Settings; if that does not help, contact the people who run the system.",
-  driveMirror:
-    "The nightly second copy of your shelter's Google Drive was not made. Nothing in your Drive itself is lost, and the people who run the system have been told. If your Google Drive tile on System status is also red, reconnecting Google Drive in Settings usually fixes both.",
+type MailWords = typeof en.admin.status.alertMail;
+const MEANING: Record<HealthCheckKey, { meaning: string }> = en.admin.status.alertMail.checks;
+const MEANING_TH: Record<HealthCheckKey, { meaning: string }> = th.admin.status.alertMail.checks;
+
+/**
+ * The fixed set of calls to action a SHELTER reader is given. `wait` is for a fault that may clear by itself, and says
+ * the real interval (ALERT_INTERVAL_MINUTES), which is honest because a recovery mail is sent when it clears. `told` is
+ * for a fault only the people who run the system can fix. `reconnectDrive` is the one action that is the shelter's own.
+ * Today only `drive` and the shelter half of `driveMirror` are mailed to a shelter (scope.ts CHECK_SCOPE); the other ten
+ * are written so a check whose scope moves already says something true.
+ */
+type MailAction = "told" | "wait" | "reconnectDrive";
+const MAIL_ACTION: Record<HealthCheckKey, MailAction> = {
+  database: "wait",
+  drive: "reconnectDrive",
+  migrations: "told",
+  release: "told",
+  releaseMail: "told",
+  backup: "told",
+  origin: "wait",
+  cronJobs: "told",
+  ups: "told",
+  driveMirror: "told",
+  spareClone: "told",
+  credentials: "told",
 };
+
+function actionText(words: MailWords, action: MailAction): string {
+  if (action === "wait") return words.actions.wait({ minutes: ALERT_INTERVAL_MINUTES });
+  return words.actions[action];
+}
 
 /** What the PRODUCT ADMINISTRATOR can do about a red platform check, appended to its line in the mail. */
 const ADVICE: Partial<Record<HealthCheckKey, string>> = {
@@ -274,13 +303,24 @@ const hostOf = (origin: string, fallback: string) => {
 /** Who one mail is for (#stspl): the product administrators, or one shelter's admins. */
 export type Audience = AlertAudience;
 
-/** One line of a mail: a row that failed or recovered, already worded for its audience. */
-type MailLine = { title: string; why: string | null; advice?: string };
+/**
+ * One line of a mail: a row that failed or recovered. `key` is the check (for a shelter's half of a `both` check, the
+ * check it is half of), which is what the plain words are looked up by; `why` is the check's own machine text, shown
+ * below the plain words and always through redactSecrets.
+ */
+type MailLine = { key: HealthCheckKey; shelterHalf: boolean; why: string | null };
 
 /** The tile title, and for one shelter's half of a `both` check, which half. */
-const rowTitle = (rowKey: string) => {
+const lineTitle = (l: Pick<MailLine, "key" | "shelterHalf">, lang: "en" | "th") => {
+  const dict = lang === "en" ? en : th;
+  const title = dict.admin.status.tiles[l.key].title;
+  return l.shelterHalf ? `${title} (${dict.admin.status.alertMail.yourShelterCopy})` : title;
+};
+
+/** A mail row's check: the row key itself, or the check a shelter's half belongs to. */
+const lineOf = (rowKey: string, why: string | null): MailLine => {
   const p = parseShelterRowKey(rowKey);
-  return p ? `${TITLES[p.key]} (your shelter's copy)` : TITLES[rowKey as HealthCheckKey];
+  return p ? { key: p.key, shelterHalf: true, why } : { key: rowKey as HealthCheckKey, shelterHalf: false, why };
 };
 
 /** Where the reader goes to look: the console for the platform, the shelter's own System status for a shelter. */
@@ -300,35 +340,81 @@ function statusLink(audience: Audience, origin: string): { url: string; label: s
   };
 }
 
+/**
+ * What to do, for this audience and language. A shelter gets its fixed call to action (MAIL_ACTION). The product
+ * administrator gets ADVICE, verbatim and in English, which is technical on purpose and is for him; the Thai section
+ * points back to it rather than translating commands.
+ */
+function whatToDo(key: HealthCheckKey, audience: Audience, lang: "en" | "th"): string {
+  const words = lang === "en" ? en.admin.status.alertMail : th.admin.status.alertMail;
+  if (audience.kind === "shelter") return actionText(words, MAIL_ACTION[key]);
+  const advice = ADVICE[key];
+  if (!advice) return words.platformNoAdvice;
+  return lang === "en" ? advice : words.adviceAbove;
+}
+
+/**
+ * The mail (#mlpln): the plain words first (what it means, what to do), the technical detail below them, then the
+ * same plain words in Thai. A mail goes to an address, not a session, so there is no reader's language to look up;
+ * both languages in one mail remove the question. The subject stays in English.
+ */
 export function buildMail(failed: MailLine[], recovered: MailLine[], audience: Audience, origin: string): Mail {
   const parts: string[] = [];
-  if (failed.length) parts.push(`Not working: ${failed.map((l) => l.title).join(", ")}`);
-  if (recovered.length) parts.push(`Working again: ${recovered.map((l) => l.title).join(", ")}`);
+  if (failed.length) parts.push(`Not working: ${failed.map((l) => lineTitle(l, "en")).join(", ")}`);
+  if (recovered.length) parts.push(`Working again: ${recovered.map((l) => lineTitle(l, "en")).join(", ")}`);
   const link = statusLink(audience, origin);
 
   const text: string[] = [];
   const html: string[] = [];
-  if (failed.length) {
-    text.push(`Not working (red on ${FAIL_RUNS_BEFORE_MAIL} checks in a row):`);
-    html.push(`<p><strong>Not working</strong> (red on ${FAIL_RUNS_BEFORE_MAIL} checks in a row):</p><ul>`);
-    for (const l of failed) {
-      const why = redactSecrets(l.why ?? "No reason given.");
-      text.push(`  - ${l.title}: ${why}${l.advice ? `\n    ${l.advice}` : ""}`);
-      html.push(`<li><strong>${escapeHtml(l.title)}</strong>: ${escapeHtml(why)}${l.advice ? `<br>${escapeHtml(l.advice)}` : ""}</li>`);
-    }
-    html.push("</ul>");
-  }
-  if (recovered.length) {
+  const row = (label: string, value: string) => {
+    text.push(`    ${label}: ${value}`);
+    html.push(`<br><strong>${escapeHtml(label)}:</strong> ${escapeHtml(value)}`);
+  };
+  const detail = (label: string, value: string) => {
+    text.push(`    ${label}: ${value}`);
+    html.push(`<br><span style="color:#666;font-size:12px">${escapeHtml(label)}: ${escapeHtml(value)}</span>`);
+  };
+
+  for (const lang of ["en", "th"] as const) {
+    const w = lang === "en" ? en.admin.status.alertMail : th.admin.status.alertMail;
+    const meanings = lang === "en" ? MEANING : MEANING_TH;
     if (text.length) text.push("");
-    text.push("Working again:");
-    html.push("<p><strong>Working again</strong>:</p><ul>");
-    for (const l of recovered) {
-      const was = l.why ? ` (last error: ${redactSecrets(l.why)})` : "";
-      text.push(`  - ${l.title}${was}`);
-      html.push(`<li><strong>${escapeHtml(l.title)}</strong>${escapeHtml(was)}</li>`);
+    text.push(`===== ${w.sectionHeading} =====`);
+    html.push(`<h3>${escapeHtml(w.sectionHeading)}</h3>`);
+    if (failed.length) {
+      const head = lang === "en" ? `${w.notWorking} (red on ${FAIL_RUNS_BEFORE_MAIL} checks in a row)` : w.notWorking;
+      text.push(`${head}:`);
+      html.push(`<p><strong>${escapeHtml(head)}</strong>:</p><ul>`);
+      for (const l of failed) {
+        text.push(`  - ${lineTitle(l, lang)}`);
+        html.push(`<li><strong>${escapeHtml(lineTitle(l, lang))}</strong>`);
+        row(w.whatItMeans, meanings[l.key].meaning);
+        row(w.whatToDo, whatToDo(l.key, audience, lang));
+        // The detail is the check's own English text; it is shown once, below the English plain words.
+        if (lang === "en") detail(w.detail, redactSecrets(l.why ?? "No reason given."));
+        html.push("</li>");
+      }
+      html.push("</ul>");
     }
-    html.push("</ul>");
+    if (recovered.length) {
+      if (failed.length) text.push("");
+      text.push(`${w.workingAgain}:`);
+      html.push(`<p><strong>${escapeHtml(w.workingAgain)}</strong>:</p><ul>`);
+      for (const l of recovered) {
+        text.push(`  - ${lineTitle(l, lang)}`);
+        html.push(`<li><strong>${escapeHtml(lineTitle(l, lang))}</strong>`);
+        row(w.whatToDo, w.recovered);
+        if (lang === "en" && l.why) detail(w.detail, `last error: ${redactSecrets(l.why)}`);
+        html.push("</li>");
+      }
+      html.push("</ul>");
+    }
+    if (lang === "th" && failed.some((l) => l.why)) {
+      text.push("", w.detail);
+      html.push(`<p style="color:#666;font-size:12px">${escapeHtml(w.detail)}</p>`);
+    }
   }
+
   const tail = `${link.because} One mail when a check goes red, one when it recovers; nothing in between.`;
   text.push("", `${link.label}: ${link.url}`, tail);
   html.push(
@@ -338,25 +424,21 @@ export function buildMail(failed: MailLine[], recovered: MailLine[], audience: A
   return { subject: parts.join(" · "), text: text.join("\n"), html: html.join("\n") };
 }
 
-/** A red row's reason, worded for its audience. A shelter never sees the Pi's paths or commands. */
-function lineFor(rowKey: string, report: HealthReport, audience: Audience, why: string | null): MailLine {
+/** A red row's line. For a shelter's half of the Drive mirror, the reason is the shelter's own copy's age. */
+function lineFor(rowKey: string, report: HealthReport, why: string | null): MailLine {
   const p = parseShelterRowKey(rowKey);
   if (p) {
     const s = report.driveMirror.facts?.shelters?.[p.shelterKey];
     const age = s?.ageHours;
-    return {
-      title: rowTitle(rowKey),
-      why: why ?? (age == null ? "Your shelter's Drive has not been copied yet." : `Your shelter's Drive was last copied ${Math.round(age)} hours ago.`),
-      advice: SHELTER_ADVICE.driveMirror,
-    };
+    return lineOf(
+      rowKey,
+      why ?? (age == null ? "Your shelter's Drive has not been copied yet." : `Your shelter's Drive was last copied ${Math.round(age)} hours ago.`),
+    );
   }
   const key = rowKey as HealthCheckKey;
-  return {
-    title: TITLES[key],
-    why: why ?? report[key]?.error ?? null,
-    advice: audience.kind === "platform" ? ADVICE[key] : SHELTER_ADVICE[key],
-  };
+  return lineOf(rowKey, why ?? report[key]?.error ?? null);
 }
+
 
 async function recordRun(
   trigger: AlertTrigger,
@@ -473,8 +555,8 @@ export async function runStatusAlerts(trigger: "cron" | "manual", origin: string
         continue;
       }
       const mail = buildMail(
-        g.failed.map((x) => lineFor(x.key, report, g.audience, null)),
-        g.recovered.map((x) => ({ title: rowTitle(x.key), why: x.prevError })),
+        g.failed.map((x) => lineFor(x.key, report, null)),
+        g.recovered.map((x) => lineOf(x.key, x.prevError)),
         g.audience,
         origin,
       );
