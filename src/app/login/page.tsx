@@ -66,7 +66,7 @@ export default async function LoginPage({
             <p className="text-muted">{t.login.closed.body}</p>
           </div>
         )}
-        <LoginForm error={errorMessage} next={safeNextPath(next)} inAppBrowser={inAppBrowser} microsoft={offered.azure} />
+        <LoginForm error={errorMessage} next={safeNextPath(next)} inAppBrowser={inAppBrowser} google={offered.google} microsoft={offered.azure} />
         <Link
           href="/"
           className="flex min-h-11 items-center justify-center gap-1.5 text-sm font-medium text-muted hover:text-foreground"

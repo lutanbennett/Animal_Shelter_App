@@ -54,3 +54,38 @@ export function providersFromSettings(settings: unknown): OfferedProviders {
   const external = (settings as { external?: Record<string, unknown> } | null)?.external;
   return { google: true, azure: external?.azure === true };
 }
+
+/**
+ * A shelter's stored choice (shelters.sign_in_providers, 0455), read defensively. null means "every provider the
+ * environment offers", and so does anything unreadable: an error, an empty array, or a list naming nothing known.
+ * Never "none" (#prvpk guard 3).
+ */
+export function shelterChoice(value: unknown): SignInProvider[] | null {
+  if (!Array.isArray(value)) return null;
+  const known = SIGN_IN_PROVIDERS.filter((p) => value.includes(p));
+  return known.length ? known : null;
+}
+
+/**
+ * THE ONE INTERSECTION (#prvpk). A shelter may hide a provider the environment has on, and can never show one it has
+ * off: per provider, environment offers it AND (choice is null OR choice contains it). Then the floor: if that leaves
+ * nothing, Google. Every caller goes through here, so no caller can skip the floor.
+ */
+export function offeredFor(environment: OfferedProviders, choice: readonly SignInProvider[] | null): OfferedProviders {
+  const pick = (p: SignInProvider) => environment[p] && (choice === null || choice.includes(p));
+  const out: OfferedProviders = { google: pick("google"), azure: pick("azure") };
+  return out.google || out.azure ? out : { google: true, azure: false };
+}
+
+/**
+ * The two save guards (#prvpk 1 and 2), pure so they are tested. Returns the refusal, or null when the save may go
+ * ahead. `ownProvider` is the provider of the session doing the save; null when it cannot be read (an email login
+ * has "email"), in which case only guard 1 applies. This reads the saver's own provider to protect THEM from locking
+ * themself out; it grants or denies nothing to anyone.
+ */
+export function choiceRefusal(choice: readonly string[], ownProvider: string | null): "empty" | "unknown" | "ownProvider" | null {
+  if (choice.length === 0) return "empty";
+  if (choice.some((c) => !(SIGN_IN_PROVIDERS as readonly string[]).includes(c))) return "unknown";
+  if (ownProvider && (SIGN_IN_PROVIDERS as readonly string[]).includes(ownProvider) && !choice.includes(ownProvider)) return "ownProvider";
+  return null;
+}

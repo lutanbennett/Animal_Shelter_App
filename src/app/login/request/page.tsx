@@ -44,7 +44,7 @@ export default async function RequestAccessPage() {
           <li>{r.step2}</li>
           <li>{r.step3}</li>
         </ol>
-        <OAuthButtons inAppBrowser={inAppBrowser} inAppBody={t.login.inApp.requestBody} microsoft={offered.azure} />
+        <OAuthButtons inAppBrowser={inAppBrowser} inAppBody={t.login.inApp.requestBody} google={offered.google} microsoft={offered.azure} />
         <p className="text-sm text-muted">
           {r.noGoogle}
           {email ? (
