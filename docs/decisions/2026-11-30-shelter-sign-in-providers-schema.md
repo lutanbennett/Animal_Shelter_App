@@ -45,8 +45,20 @@ from `/auth/v1/settings`; it additionally reads the serving shelter's `sign_in_p
 - `OfferedProviders` today types `google: true`. That has to loosen to `boolean` for a shelter that chose `{azure}` to lose the
   Google button — **the floor then lives in the intersection function, not in the type.** Keep it in one tested pure function
   (beside `providersFromSettings`), so the floor cannot be skipped by a second caller.
-- The login page knows its shelter from the request (`actingShelterId()`), as `shelterNames()` does. With no shelter (the platform
-  front door, a script) it reads no column: environment only, as today.
+- **It must work with no session**: the login page is signed out. `actingShelterId()` reads the Worker's shelter header (on `next dev`,
+  `DEV_SHELTER_ID`), not the session, so a server-side service-role read as `shelterNames()` does it needs no login. The other
+  signed-out route is the one `public_site` takes: the Worker's `resolve_shelter_site(p_host)` lookup (`worker/shelter.mjs`, 0426/0428)
+  returns it and forwards a header. Extending that function would be a second migration and a `worker/` change; **the service-role read
+  is enough and is what this spec expects**, unless the app half finds a reason the header route is needed (say so in its decision file).
+- **With no shelter** (the platform front door `cooperjaidee.org`, a script) it reads no column: environment only, as today.
+- **The request-access page (`/login/request`) uses the same function**, so it never offers a provider the login page hides.
+
+## Hiding is not blocking, and the screen must say so
+
+Providers are switched on per Supabase **project**, not per shelter, so a hidden provider's flow can still be started by hand. The
+column decides which buttons are drawn, nothing more. The Settings screen must say that in plain words (a shelter reading *only show
+Google* will otherwise assume Microsoft is refused). **And nothing may read this column, or a login's provider, to grant or deny
+anything** (`CLAUDE.md`; `sign-in-providers.ts`).
 
 ## The three guards — the app half builds these
 
