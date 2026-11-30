@@ -19,7 +19,8 @@
 // THE KEEP-AND-CLEAR LINE (scripts/lib/keep-and-clear.mjs, the one reset-test-data.mjs draws): only CONTENT goes. Reference
 // and physical rows (zones, enclosures, medication, diets, clinics, roles, logins' roles) are KEPT by both wipes. The sample
 // ones are listed so the shelter can rename or remove them; a real animal may be housed in a sample enclosure by now.
-// Never touched either (scripts/lib/trial-shelter.mjs, NEVER_WIPED): the shelter's addresses and Drive/calendar wiring,
+// Never touched either (scripts/lib/trial-shelter.mjs, NEVER_WIPED): the shelter's addresses, its Drive/calendar wiring (EXCEPT
+// that --all-but-sample disconnects it: answer (b), 2026-11-30, see step 3b),
 // the registry, and audit_log, which is append-only by trigger and whose guard these scripts never switch off.
 // Files in Google Drive are not touched: a kept shelter's files stay reachable.
 import { spawnSync } from "node:child_process";
@@ -141,6 +142,23 @@ async function main() {
   const [{ n: audits }] = await q(`select count(*)::int n from public.audit_log where shelter_id = ${sid}`);
   console.log(`\naudit_log: ${audits} row(s) for this shelter, kept (append-only; this wipe never switches that guard off).`);
 
+  // 3b. THE REUSE WIPE DISCONNECTS THE DRIVE AND CALENDAR (Lutan, 2026-11-30, answer (b)). The wiring points at the LAST customer's
+  // own Google account, so a reused sandpit would upload the next customer's photos into it. Cleared: the shelter's
+  // shelter_drive_credentials and shelter_calendar_credentials rows and shelters.drive_root_folder_id, so the next Admin presses
+  // Connect and gets a folder in their own account. Nothing in their Drive or calendar is touched: their files stay theirs.
+  // The keeping wipe (--sample) leaves all of it, because a shelter that stays must keep its files reachable.
+  const disconnect = mode === "--all-but-sample";
+  if (disconnect) {
+    const [w] = await q(`select (select drive_account_email from public.shelter_drive_credentials where shelter_id = ${sid}) drive,
+      (select calendar_account_email from public.shelter_calendar_credentials where shelter_id = ${sid}) cal,
+      (select drive_root_folder_id from public.shelters where id = ${sid}) folder,
+      exists (select 1 from public.shelter_drive_credentials where shelter_id = ${sid}) has_drive,
+      exists (select 1 from public.shelter_calendar_credentials where shelter_id = ${sid}) has_cal`);
+    console.log("\nDISCONNECTED (the wiring only; nothing in their Google account is touched):");
+    console.log(`  Drive:    ${w.has_drive ? `connected to ${w.drive ?? "an account with no recorded email"}, folder ${w.folder ?? "none recorded"} — cleared` : w.folder ? `folder ${w.folder} recorded, no credentials — cleared` : "not connected"}`);
+    console.log(`  Calendar: ${w.has_cal ? `connected to ${w.cal ?? "an account with no recorded email"} — cleared` : "not connected"}`);
+  }
+
   // 4. RUN IT, inside one transaction: delete children before parents, measure, and commit only on the confirmed count.
   const order = topo(content.map((t) => t.name).filter((t) => counts.some((c) => c.t === t)), cat.fks);
   const scopedTables = [...cat.tables.values()].filter((t) => t.kind === "content").map((t) => t.name);
@@ -154,6 +172,13 @@ async function main() {
     `create temp table _trial_after on commit drop as ${countSql("after")};`,
     `create temp table _trial_delta on commit drop as select ${scopedTables.map((t) => `(b.${t} - a.${t})`).join(" + ")} as removed from _trial_before b, _trial_after a;`,
     ...(expect === null ? [] : [`do $$ begin if (select removed from _trial_delta) <> ${expect} then raise exception 'removed % rows, not the confirmed ${expect}; nothing was changed', (select removed from _trial_delta); end if; end $$;`]),
+    ...(disconnect
+      ? [
+          `delete from public.shelter_drive_credentials where shelter_id = ${sid};`,
+          `delete from public.shelter_calendar_credentials where shelter_id = ${sid};`,
+          `update public.shelters set drive_root_folder_id = null where id = ${sid};`,
+        ]
+      : []),
     ...(apply && mode === "--sample"
       ? [`delete from public.trial_sample_rows where shelter_id = ${sid} and table_name in (${content.map((t) => lit(t.name)).join(", ")});`]
       : []),
