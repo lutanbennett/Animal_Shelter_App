@@ -1345,6 +1345,21 @@
         "reason": "EXECUTE on is_public_drive_file(text), restated from 0429 with one more branch (public_platform_content.drive_file_id), so /api/photos/<id> serves a product-page photo to the public. Nothing is newly granted to a person: the function was already executable by anon. docs/decisions/2026-11-25-product-page-content-storage.md."
       },
       {
+        "migration": "0453_trial_retire_and_replace.sql",
+        "item": "function public.trial_make_sandpit definer",
+        "reason": "PADMIN list (docs/decisions/2026-11-30-trial-sandpit-retire.md): gated by is_product_admin() and aal2, a list of people outside the card system, by Lutan’s 2026-11-18 decision; granted to nobody, called only by the two functions below. It makes a shelter, its Admin role (holding no cards) and its defaults through the existing product-admin functions, each re-checking the same gate, and sets is_trial, which decides nothing. It grants nobody anything. Recorded under outsideTheCardSystem.productAdmin, not debt."
+      },
+      {
+        "migration": "0453_trial_retire_and_replace.sql",
+        "item": "function public.product_admin_retire_trial definer",
+        "reason": "PADMIN list (docs/decisions/2026-11-30-trial-sandpit-retire.md): gated by is_product_admin() and aal2, outside the card system by Lutan’s 2026-11-18 decision. Archives a trial shelter (archived_at only, through 0428's function), makes a fresh sandpit and moves the old one's addresses to it. Nothing is deleted except the moved shelter_hosts rows, re-inserted for the new shelter. It grants nobody anything. Recorded under outsideTheCardSystem.productAdmin, not debt."
+      },
+      {
+        "migration": "0453_trial_retire_and_replace.sql",
+        "item": "function public.product_admin_convert_trial definer",
+        "reason": "PADMIN list (docs/decisions/2026-11-30-trial-sandpit-retire.md): gated by is_product_admin() and aal2, outside the card system by Lutan’s 2026-11-18 decision. Clears is_trial through 0451's function, makes a replacement sandpit and maps one trial-<n> address to it through the existing map and attach functions. It grants nobody anything. Recorded under outsideTheCardSystem.productAdmin, not debt."
+      },
+      {
         "migration": "0451_shelter_trial_flag.sql",
         "item": "function public.product_admin_shelters definer",
         "reason": "PADMIN list (docs/decisions/2026-11-29-trial-shelters.md): gated by is_product_admin(), a list of people outside the card system, by Lutan’s 2026-11-18 decision. The body is 0449's unchanged plus three read-only columns, is_trial, trial_started_at and trial_ends_at. It grants nobody anything. Recorded under outsideTheCardSystem.productAdmin, not debt."
