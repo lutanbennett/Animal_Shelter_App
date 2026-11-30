@@ -1,0 +1,30 @@
+{
+  "_about": "Every scheduled job the Pi runs, declared so scripts/check-scheduled-jobs.mjs can judge it like a Worker job. The check finds every scripts/pi/*.timer and every cron line scripts/pi/setup.sh installs; one it finds that is not here, or one here it cannot find, is a PROBLEM. `exempt` records why an outside-the-database job is right not to skip a closed shelter. Read live 2026-12-01: docs/decisions/2026-12-01-scheduled-jobs-see-the-pi.md.",
+  "jobs": [
+    {
+      "key": "drive-mirror",
+      "kind": "timer",
+      "timer": "scripts/pi/drive-mirror.timer",
+      "service": "scripts/pi/drive-mirror.service",
+      "schedule": "*-*-* 04:00:00",
+      "script": "scripts/pi/drive-mirror.mjs"
+    },
+    {
+      "key": "spare-clone",
+      "kind": "timer",
+      "timer": "scripts/pi/spare-clone.timer",
+      "service": "scripts/pi/spare-clone.service",
+      "schedule": "Sun *-*-* 05:00:00",
+      "script": "scripts/pi/spare-clone.sh",
+      "exempt": "clones the whole Pi onto its spare boot disk; it acts for no shelter, so there is no closed shelter to skip"
+    },
+    {
+      "key": "backup",
+      "kind": "cron",
+      "installedBy": "scripts/pi/setup.sh",
+      "schedule": "0 3 * * *",
+      "script": "scripts/backup.mjs",
+      "exempt": "a backup must still carry a closed shelter's data; skipping it would lose the copy a reopening or an export needs"
+    }
+  ]
+}
