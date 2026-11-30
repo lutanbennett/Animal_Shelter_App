@@ -90,27 +90,32 @@ export default async function AboutPage() {
         )}
       </section>
 
-      <div id="features" className="border-t border-border">
-        {a.bands.map((b, i) => (
-          <section key={b.name} className={`border-b border-border ${i % 2 === 1 ? "bg-surface" : ""}`}>
-            <div className="mx-auto grid w-full max-w-6xl items-center gap-8 px-6 py-12 md:grid-cols-2 md:gap-12">
-              <div className={i % 2 === 1 ? "md:order-2" : ""}>
-                <h2 className="text-2xl font-semibold text-foreground">{b.name}</h2>
-                <p className="mt-3 text-foreground">{b.text}</p>
-                {b.slug && (
-                  <a href={productFeaturePath(b.slug, locale === "th")} className="mt-4 inline-block rounded border border-border bg-surface px-4 py-2 text-sm font-medium text-primary hover:underline">
-                    {a.readMore} →
-                  </a>
-                )}
-              </div>
-              <div className={i % 2 === 1 ? "md:order-1" : ""}>
-                <ProductMockup mock={b.mock} />
-              </div>
+      {/* #cjtwo: the page leads on two things (Lutan, 2026-11-30), then one short list; each subject keeps its own page. */}
+      <section className="border-y border-border bg-surface">
+        <div className="mx-auto grid w-full max-w-6xl gap-8 px-6 py-12 md:grid-cols-2 md:gap-12">
+          {a.claims.map((c) => (
+            <div key={c.name}>
+              <h2 className="text-2xl font-semibold text-foreground sm:text-3xl">{c.name}</h2>
+              <p className="mt-3 text-lg text-foreground">{c.text}</p>
             </div>
-          </section>
-        ))}
-        <p className="mx-auto max-w-6xl px-6 py-3 text-xs text-muted">{a.sampleNote}</p>
-      </div>
+          ))}
+        </div>
+      </section>
+
+      <section id="features" className="mx-auto w-full max-w-6xl px-6 py-12">
+        <h2 className="text-2xl font-semibold text-foreground">{a.featuresTitle}</h2>
+        <ul className="mt-6 grid gap-x-10 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
+          {a.bands.map((b) => (
+            <li key={b.slug}>
+              <a href={productFeaturePath(b.slug, locale === "th")} className="font-semibold text-primary hover:underline">
+                {b.name} →
+              </a>
+              <p className="mt-1 text-sm text-foreground">{b.text}</p>
+            </li>
+          ))}
+        </ul>
+        {!heroPhoto && <p className="mt-8 text-xs text-muted">{a.sampleNote}</p>}
+      </section>
 
       <section className="mx-auto w-full max-w-6xl px-6 py-12">
         <h2 className="text-2xl font-semibold text-foreground">{a.whoTitle}</h2>

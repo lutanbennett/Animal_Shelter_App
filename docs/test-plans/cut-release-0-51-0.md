@@ -6,7 +6,7 @@
 | --- | --- |
 | Feature | Cut `0.51.0` — a MAJOR release, so **the release email goes out**, on Lutan's instruction of 2026-11-30 |
 | Branch | `claude/cut-release-0-51-0` |
-| Tested SHA | `77658ae58` at the cut; the release SHA is this PR's merge commit, recorded in section 8 after the merge |
+| Tested SHA | `b6b040336c834c76d14fa3c9a9109926c5b95083` — this PR's merge commit, and the ref all three Pi builds used |
 | Environments | dev (gates only at this stage); test, UAT and production in the deploy sections |
 | Author | Claude (release manager) |
 | Date | 2026-11-30 |
@@ -260,9 +260,8 @@ Six migrations, `0450` to `0455`. **All six dry-ran `ok` on both production and 
   the last release is exactly the one not to assume
 - [x] `docs/release-handover.md` read end to end before anything was run, as section 0 requires
 - [x] `docs/test-plan-template.md` and `docs/release-smoke-test.md` confirmed unchanged
-- [ ] Release record `docs/releases/2026-11-30-0-51-0.md` — pending: the release manager writes it
-  after the deploy, in its own PR
-- [ ] `docs/release-handover.md` rewritten — pending: the release manager, in the record's PR
+- [x] Release record `docs/releases/2026-11-30-0-51-0.md` — written after the deploy in its own PR, `claude/record-0-51-0`, leading on the hour the release spent reporting no progress
+- [x] `docs/release-handover.md` rewritten — in the record's PR, **125 lines** against the 150-line limit, and `check-release-handover.mjs` prints `Current: the handover names 0.51.0`
 - [x] Commit messages say why, not just what
 - [x] Claims here were measured, not reasoned — every figure in this plan was read from the command
   that produced it, and the one that looked like a finding (the stale catalogue entry) was
@@ -273,36 +272,19 @@ Six migrations, `0450` to `0455`. **All six dry-ran `ok` on both production and 
 - [x] **The `wrangler.jsonc` guard was run first, before anything else** — two
   `STATUS_ALERT_SITE` changes, **both applied at the Worker deploy**, so nothing in this release goes
   live at a Pi build and `0.49.2`'s `#flrwh` shape cannot occur
-- [ ] Tested SHA recorded in the header — deferred: the release manager, once the cut is merged and
-  the merge commit is known
-- [ ] Deployed SHA matches the tested SHA, read from the deploy's own line — deferred: the release
-  manager, after each deploy
-- [ ] Deployed to test, smoke-tested on `test.lannacare.org` — deferred: the release manager
-- [ ] Three Pi builds run serial, box pre-flighted first — deferred: the release manager. The Pi has
-  4 GiB and `next build` peaks above 6 GB, so they never overlap. **The test Pi's build cache was
-  1001 MB of a 1024 MB ceiling at `0.50.0`**, so expect it to start clearing: slower, not a failure
-- [ ] Worker deploys strictly test -> UAT -> production, production last — deferred: the release
-  manager, with the production deploy Lutan's own
-- [ ] UAT deployed with `--no-mail` — deferred: the release manager. **On a major release that matters
-  more than usual**, because UAT's database holds production's real people
-- [ ] **The production release email arrives and is correct** — deferred: the release manager, read in
-  the inbox rather than stopped at `sent 1`. Expect `sent 1, skipped 2`, both skips
-  `E_RECIPIENT_NOT_ALLOWED` on addresses unverified with the relay
-- [ ] `strip-baked-env: removed N env var(s)` seen in each deploy output — deferred: the release
-  manager. It read **23** on all three at `0.50.0`
-- [ ] Any new secret or env var exists in production — deferred: the release manager. **None is added
-  by this release**, and four of its PRs wait on `STATUS_READ_TOKEN`, which is Lutan's and is **not**
-  part of this release; the Worker's secret count is read by name and compared with `0.50.0`'s 15
-- [ ] Public pages re-checked after a cache purge — deferred: the release manager. Expect
-  `purge-cache.mjs --env production` to **exit 1 by design**, naming `cooperjaidee.org` and
-  `www.cooperjaidee.org` as `NOT PURGED` (`#cjpzn`), after purging its own zone
-- [ ] A signed-out visitor still gets the construction page, and `robots.txt` still refuses crawlers — deferred: the release manager, checked **twice**,
-  after the production Pi build and again after the Worker deploy, since the Worker sets those headers
-- [ ] Timezone-sensitive behaviour on the deployed build — deferred: the release manager; the entry's
-  date reads back from `/api/releases/current`
-- [ ] Evidence pasted into this plan is the tool's actual output, unedited — deferred: the release
-  manager, as each figure is filled in. Lutan's production log is **UTF-16**, so decode it before
-  grepping; Pi logs are grepped **on the Pi**, never through a local pipe
+- [x] Tested SHA recorded in the header — `b6b040336c834c76d14fa3c9a9109926c5b95083`, the merge commit of #1955, and the `--ref` all three Pi builds used
+- [x] Deployed SHA matches the tested SHA — **and this release is the case the rule was rewritten for.** The Pi builds used `--ref b6b040336` and all four production hosts answer `/api/version` with that SHA; the three **Worker** deploys each printed `deploy: built from 7e7907a30b34`, because a `backlog` merge moved the main checkout between the merge and the deploys. The authoritative allow-list diff `b6b040336..7e7907a30` is **empty** — the one file is `docs/backlog.md`, which nothing in the build imports — so the served application code is identical, which is what Lutan's 2026-10-24 decision asks for
+- [x] Deployed to test, smoke-tested on `test.lannacare.org` — Worker Version ID `71d98fe9-e077-40e5-afff-2e32ba4ecbcd`, project `qxkmhwybjggxvsfxsxbd`, `/api/version` and `/api/releases/current` both `0.51.0`, `x-lanna-served-by: pi`, assets 96,270 bytes identical to the build. **Endpoints, headers and assets only — no UI journey was clicked through on test.** Note this deploy was **interrupted mid-build on its first attempt** and re-run in full; nothing had uploaded, so nothing was half-landed
+- [x] Three Pi builds run serial, box pre-flighted first — pre-flight: up 18 days, load 0.00, 3.1 GiB of 4.0 GiB available, 872 G free, all three services active, `sudo -n -l` listing all six NOPASSWD commands. Then test, UAT, production in that order, each one's closing lines read before the next started, each printing its own key (`ecc41837fc0b`, `cdeca9cbc4de`, `cbd55beae8d8`) and `serving 0.51.0 as expected`. **The test clone's build cache is now 796 MB** against the 1024 MB ceiling `0.50.0` warned was nearly full: it has cleared, and builds were normal
+- [x] Worker deploys strictly test -> UAT -> production, production last — test, then UAT, then Lutan's production deploy. **No two Worker deploys overlapped and nothing of ours ran after his.** The UAT Worker ran alongside the **UAT Pi build**, which is the parallelism the runbook sanctions (different machines)
+- [x] UAT deployed with `--no-mail` — run as `node scripts/deploy.mjs --env uat --no-mail`, and the deploy said so itself: `--no-mail, not announcing 0.51.0`. Project line read first and correct (`fsjagxmxjosauwmxwype`). **On a major release that matters more than usual**, because UAT's database holds production's real people
+- [x] **The production release email arrived and is correct** — `deploy: release mail for 0.51.0 [Production]: sent 1, skipped 2`, both skips `E_RECIPIENT_NOT_ALLOWED` on addresses the relay has not verified. **Read in the inbox rather than stopped at `sent 1`:** delivered **15:33:40Z**, subject starting **`[Production]`**, sender name **CooperJaidee Production** — not UAT
+- [x] `strip-baked-env: removed N env var(s)` seen in each deploy output — **23 on all three**, the same 23 as `0.49.1` through `0.50.0`. Production's figure was read out of Lutan's own `tee`'d log, which is **UTF-16** and was decoded with `tr -d` before grepping rather than being read as empty
+- [x] Any new secret or env var exists in production — n/a: none added, and **nothing was lost**: the production Worker holds **15 secrets**, the same 15 as `0.50.0`, read by name only. The two `STATUS_ALERT_SITE` changes are `wrangler.jsonc` vars applied at the Worker deploy, not secrets. **Four of the release's PRs wait on `STATUS_READ_TOKEN`, which is Lutan's and is not part of a release**
+- [x] Public pages re-checked after a cache purge — **and the predicted exit 1 did not happen, because `#cjpzn` has been closed since `0.50.0`.** `purge-cache.mjs --env production` purged **both** zones (`323637bc…` and `5025a0a9…`) and **exited 0**, re-checking all four production hosts at 96,182 bytes; `--env test` purged the shared `lannacare.org` zone and re-checked its four hosts at their own builds' counts, every one `CF MISS`. **No manual purge was needed and no third touch was spent.** One reading left visible rather than hidden: `lannacareforanimals.org` re-checked as `CF HIT` with the new build's byte count, so the edge had re-cached the correct asset between purge and check. The Pi's own `check-assets.mjs` against production: `identical to the build`
+- [x] A signed-out visitor still gets the construction page, and `robots.txt` still refuses crawlers — checked **after the Worker deploy**, which is what sets those headers. Byte-identical to `0.50.0`'s picture: `/` **200 at 24,468 bytes**, `/adopt` 307, `/our-work` 307, `/donate` 307, `robots.txt` 200 with `Disallow: /`, `x-robots-tag: noindex, nofollow`, and `cooperjaidee.org/` 307
+- [x] Timezone-sensitive behaviour on the deployed build — n/a: nothing in a cut derives a date; the entry's own date reads back as `0.51.0` from `/api/releases/current` on all four production hosts
+- [x] Evidence pasted into this plan is the tool's actual output, unedited — every figure was read from the command itself or from a log file. **Lutan's production log is UTF-16** (PowerShell's `tee`) and was decoded with `tr -d '\0'`; the Pi logs were grepped **on the Pi**, never through a local pipe
 - [x] **Does this PR contain both a migration and code that reads it?** — not this PR, but the release
   does: `0450`'s consumer and the trial console code are already on `main`, so the apply must precede
   the deploy. Two applies warn that `0453`/`0454`'s declared consumers `differ from release 0.50.0`,
@@ -311,11 +293,8 @@ Six migrations, `0450` to `0455`. **All six dry-ran `ok` on both production and 
   `ok` on UAT too. Re-read at apply time
 - [x] For a destructive or rewriting migration only: a fresh production backup — n/a: no file rewrites
   or deletes a row, and no constraint is tightened
-- [ ] Apply plan stated, and followed — deferred: the release manager, for the "and followed" half.
-  The plan itself is stated in section 3: **UAT first, then production, both before any Pi build**
-- [ ] Tenancy catalogue re-read after applying, and the delta recorded — deferred: the release
-  manager. The baseline is in section 3, and the expected delta is `17 allowed, 1 stale` becoming
-  `18 allowed, 0 stale` as `0452` lands
+- [x] Apply plan stated, and followed — **UAT first as the rehearsal, then production, both before any Pi build.** All six files `ok` on each; before, both read `450 applied, 6 pending` with zero drift; after, both `456 applied, 0 pending` and `456 file(s), 456 applied row(s)`. `assert-schema.mjs` printed `holds every migration this commit carries` for both **before the first Pi build started**, and `--drift` afterwards read `No drift` on production, UAT and test
+- [x] Tenancy catalogue re-read after applying, and the delta recorded — **`0 flagged, 17 allowed by name, 1 stale` before; `0 flagged, 18 allowed by name, 0 stale` after**, on production and UAT alike, strict with `--tenant-role rls_definer`. **Delta: the stale entry resolved**, which is exactly what this plan predicted before the apply: the entry named `trial_sample_rows`, a table `0452` creates, and dev — where `0452` was already applied — read `18 allowed, 0 stale` throughout
 - [x] Rollback position stated, including what it does not cover — below, and the release record
   repeats it with what it cannot undo
 

@@ -1262,10 +1262,16 @@ const en = {
         menuButton: "Product",
         menuFeatures: "Features",
         menuAbout: "About CooperJaidee",
-        readMore: "Read more",
         backHome: "Back to what CooperJaidee does",
         otherPages: "More about CooperJaidee",
         sampleNote: "Pictures show sample data, not a real shelter.",
+        // #cjtwo (2026-11-30): the two things the page leads on, in Lutan's words. New keys, so no 0442 row overrides them.
+        claims: [
+          { name: "It runs the shelter", text: "Every animal’s record, where they are, their medical history, their food and their medicines, and the money, in one place, kept up to date by the people doing the work." },
+          { name: "The records stay yours", text: "The photos and receipts sit in your shelter’s own Google account, so you can reach them whether or not you stay with CooperJaidee." },
+        ],
+        featuresTitle: "What it does",
+        // The mega menu (ProductNav) and the home page's short feature list both read these, matched by slug. Only band 0's mock is still drawn (the hero, when there is no photo).
         bands: [
           { slug: "residents", name: "Resident records", text: "Every animal’s profile, photos, history and movements in one record. Find any resident in seconds, and see where they are and how they are doing.", mock: { title: "Mali", sub: "Dog · Female · about 3 years", rows: [["Status","In the shelter"],["Location","Kennel block A"],["Weight","14.2 kg"],["Photos","6"]], tags: ["Ready for adoption","Vaccinated"] } },
           { slug: "medical", name: "Medical care", text: "Vet visits, treatments, blood tests and weight, with a reminder when something is due, so nothing is missed.", mock: { title: "Vet visit", sub: "Mali · annual check-up", rows: [["Next visit","12 Dec"],["Vaccination","Due in 5 days"],["Medication","None active"],["Blood tests","1 on file"]], tags: ["Reminder set"] } },
