@@ -1,6 +1,6 @@
 "use server";
 
-// write-requests: replay-safe -- signs a person in (GoTrue) or starts Google sign-in before any session exists, so
+// write-requests: replay-safe -- signs a person in (GoTrue) or starts Google or Microsoft sign-in before any session exists, so
 // claim_write_request() has no auth.uid() to claim as; a second run makes a second session and changes nothing in the
 // app database. docs/decisions/2026-11-01-write-paths-tail-b.md, section 3.
 
@@ -12,6 +12,7 @@ import { getPublicSiteState } from "@/lib/public-site-request";
 import { CHOOSER_PATH, isChooserPath } from "@/lib/auth/chooser-path";
 import { frontDoorLanding, onFrontDoor } from "@/lib/auth/front-door";
 import { safeNextPath } from "@/lib/auth/next-path";
+import { PROVIDER_COOKIE, PROVIDER_ERROR_CODE, oauthOptions, signInProvider } from "@/lib/auth/sign-in-providers";
 import { ADOPTER_PATH, loadAdopterScope } from "@/lib/adopter/scope";
 import { getT } from "@/lib/i18n/get-t";
 import { getSiteOrigin } from "@/lib/site-origin";
@@ -72,13 +73,16 @@ export async function login(
 }
 
 /**
- * Starts the Google OAuth flow via Supabase Auth (PKCE). The server client
- * writes the code-verifier cookie here; src/app/auth/callback/route.ts
- * exchanges the returned code for a session and checks the user has a
- * user_roles row before letting them in. `next` (the page that sent them
- * to sign in) rides in a cookie, never on the callback URL (src/lib/auth/next-cookie.ts).
+ * Starts an OAuth sign-in via Supabase Auth (PKCE): Google, or Microsoft ("azure"), from
+ * the form's hidden `provider` field. An unknown or absent value is Google, exactly as
+ * before the second button (src/lib/auth/sign-in-providers.ts). The server client writes
+ * the code-verifier cookie here; src/app/auth/callback/route.ts exchanges the returned
+ * code for a session and checks the user has a user_roles row before letting them in.
+ * `next` (the page that sent them to sign in) rides in a cookie, never on the callback URL
+ * (src/lib/auth/next-cookie.ts); so does the provider, which only picks the error message.
  */
-export async function signInWithGoogle(formData: FormData) {
+export async function signInWithProvider(formData: FormData) {
+  const provider = signInProvider(formData.get("provider"));
   const next = safeNextPath(formData.get("next") as string);
   const origin = await requestOrigin();
   // No query on the callback URL: Supabase matches it against exact allow-list entries and a miss silently
@@ -86,18 +90,19 @@ export async function signInWithGoogle(formData: FormData) {
   const jar = await cookies();
   if (next) jar.set(NEXT_COOKIE, next, nextCookieOptions(origin));
   else jar.set(NEXT_COOKIE, "", { ...nextCookieOptions(origin), maxAge: 0 }); // expire a stale one; .delete( reads as a DB write to check-wrapped-write-paths
+  jar.set(PROVIDER_COOKIE, provider, nextCookieOptions(origin));
 
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signInWithOAuth({
-    provider: "google",
+    provider,
     options: {
       redirectTo: callbackUrl(origin),
-      queryParams: { prompt: "select_account" },
+      ...oauthOptions(provider),
     },
   });
 
   if (error || !data.url) {
-    redirect("/login?error=google");
+    redirect(`/login?error=${PROVIDER_ERROR_CODE[provider]}`);
   }
 
   redirect(data.url);
