@@ -11,7 +11,7 @@
 | PR | opened from this branch |
 | Tested by / date | Claude, 2026-11-30 |
 | Carries a migration? | no |
-| Tested at SHA | SHA_PLACEHOLDER |
+| Tested at SHA | e01cfc162 |
 
 ## 1. Scope and risk
 
@@ -30,7 +30,11 @@ test. Out of scope: `src/lib/status/alerts.ts` `send()`'s From name (found, not 
 - [x] `node scripts/gates.mjs` ends with one line of the shape `gates: typecheck=<N> lint=<N> test=<N> build=<N>` — **four gates, each `<N>` that gate's own exit code, and every `<N>` is `0`.**
 
 ```
-GATES_PLACEHOLDER
+=== gates: typecheck exited 0 after 156s
+=== gates: lint exited 0 after 377s
+=== gates: test exited 0 after 77s
+=== gates: build exited 0 after 407s
+gates: typecheck=0 lint=0 test=0 build=0
 ```
 
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
