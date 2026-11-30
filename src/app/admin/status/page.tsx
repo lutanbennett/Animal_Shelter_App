@@ -1,4 +1,5 @@
 import { actingShelterId } from "@/lib/supabase/acting-shelter";
+import { actingShelterKey } from "@/lib/shelter-settings";
 import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
 import { formatDate, formatDateTime } from "@/lib/format";
@@ -38,9 +39,9 @@ export default async function SystemStatusPage(props: PageProps<"/admin/status">
   const days = parsePeriod((await props.searchParams).days);
   // #stspl: which shelter this page is about, so the Drive mirror tile shows THIS shelter's copy (shelters.key).
   const shelterId = await actingShelterId();
-  const shelterKey = shelterId
-    ? (((await (await createClient()).from("shelters").select("key").eq("id", shelterId).maybeSingle()).data?.key as string | undefined) ?? null)
-    : null;
+  // Read with the service role (actingShelterKey): no login can read shelters (0382), so asking as the signed-in user
+  // always answered null, and the mirror tile and the alert tile then could not tell which shelter they were for.
+  const shelterKey = await actingShelterKey();
 
   return (
     <main className="flex flex-1 flex-col gap-6 p-6">

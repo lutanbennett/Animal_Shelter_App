@@ -24,6 +24,22 @@ export async function driveRootFolderId(): Promise<string | null> {
 }
 
 /**
+ * The key (shelters.key) of the shelter being served, or null with no request or no shelter. shelters is a table no
+ * login can read (0382), so a signed-in client always got null here; #sccs7 found System status asking it that way.
+ */
+export async function actingShelterKey(): Promise<string | null> {
+  let shelterId: string | null = null;
+  try {
+    shelterId = await actingShelterId();
+  } catch {
+    return null; // no request scope
+  }
+  if (!shelterId) return null;
+  const { data } = await createAdminClient({ shelterId }).from("shelters").select("key").eq("id", shelterId).maybeSingle();
+  return (data?.key as string | undefined) ?? null;
+}
+
+/**
  * The names the shelter being served goes by (shelters.display_name and short_name, 0400). Falls back per field to
  * DEFAULT_SHELTER_NAMES, so an unpopulated shelter, or a call with no request, reads exactly as before.
  */
