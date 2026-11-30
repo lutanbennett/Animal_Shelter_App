@@ -28,6 +28,8 @@ import {
   setShelterAccountHolder,
   setShelterArchived,
   setShelterTrial,
+  retireTrialShelter,
+  convertTrialShelter,
   setShelterNames,
   setShelterPrimaryHost,
   setShelterReceipts,
@@ -279,12 +281,27 @@ export function ProductAdminPanel({
   /** The trial's end date as a calendar day: the saved one, else a week from today (his "7 day" trial). */
   const trialDay = (s: ShelterRow) =>
     trialDrafts[s.id] ?? (s.trial_ends_at ? s.trial_ends_at.slice(0, 10) : weekOut);
-  /** Mark, move or stop a trial (#sndpt). Stopping asks first; it deletes nothing and leaves a live shelter. */
-  const setTrial = (s: ShelterRow, trial: boolean) => {
-    if (!trial && !window.confirm(p.trialStopConfirm(s.name))) return;
+  /** Mark a trial or move its end date (#sndpt). */
+  const setTrial = (s: ShelterRow) => {
     startTransition(async () => {
-      const r = await call((id) => setShelterTrial(s.id, trial, trial ? trialDay(s) : null, id));
-      say(`trial:${s.id}`, r.ok, r.ok ? (!trial ? p.trialStopped : s.is_trial ? p.trialSaved : p.trialStarted) : (r.error ?? ""));
+      const r = await call((id) => setShelterTrial(s.id, true, trialDay(s), id));
+      say(`trial:${s.id}`, r.ok, r.ok ? (s.is_trial ? p.trialSaved : p.trialStarted) : (r.error ?? ""));
+    });
+  };
+  /** Convert: the trial becomes a live shelter and a replacement sandpit is made in the same press (answer (c)). Asks first. */
+  const convertTrial = (s: ShelterRow) => {
+    if (!window.confirm(p.trialStopConfirm(s.name))) return;
+    startTransition(async () => {
+      const r = await call((id) => convertTrialShelter(s.id, id));
+      say(`trial:${s.id}`, r.ok, r.ok ? p.trialStopped(r.key, r.host, r.attached, r.attachNote) : (r.error ?? ""));
+    });
+  };
+  /** Retire: the sandpit is archived (nothing deleted) and a fresh one takes its address (answer (a)). Asks first. */
+  const retireTrial = (s: ShelterRow) => {
+    if (!window.confirm(p.trialRetireConfirm(s.name))) return;
+    startTransition(async () => {
+      const r = await call((id) => retireTrialShelter(s.id, id));
+      say(`trial:${s.id}`, r.ok, r.ok ? p.trialRetired(r.key) : (r.error ?? ""));
     });
   };
   const trialBadge = (s: ShelterRow) =>
@@ -1076,13 +1093,18 @@ export function ProductAdminPanel({
                     {p.trialEndsLabel}
                     <DateInput value={trialDay(s)} onChange={(e) => setTrialDrafts((d) => ({ ...d, [s.id]: e.target.value }))} className={input} />
                   </label>
-                  <ActionButton icon={ACTION_ICONS.edit} variant="primary" compact disabled={pending} onClick={() => setTrial(s, true)}>
+                  <ActionButton icon={ACTION_ICONS.edit} variant="primary" compact disabled={pending} onClick={() => setTrial(s)}>
                     {s.is_trial ? p.trialSave : p.trialStart}
                   </ActionButton>
-                  {s.is_trial && (
-                    <ActionButton icon={ACTION_ICONS.edit} variant="secondary" compact disabled={pending} onClick={() => setTrial(s, false)}>
-                      {p.trialStop}
-                    </ActionButton>
+                  {s.is_trial && !s.archived_at && (
+                    <>
+                      <ActionButton icon={ACTION_ICONS.edit} variant="secondary" compact disabled={pending} onClick={() => convertTrial(s)}>
+                        {p.trialStop}
+                      </ActionButton>
+                      <ActionButton icon={ACTION_ICONS.delete} variant="danger" compact disabled={pending} onClick={() => retireTrial(s)}>
+                        {p.trialRetire}
+                      </ActionButton>
+                    </>
                   )}
                 </div>
                 {note(`trial:${s.id}`)}

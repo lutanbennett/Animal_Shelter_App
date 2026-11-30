@@ -564,6 +564,74 @@ export async function setShelterTrial(shelterId: string, trial: boolean, endsOn:
   });
 }
 
+/**
+ * Retire a finished sandpit (#sndpt, Lutan 2026-11-30, answer (a)): ONE database call archives it (0428: archived_at only, nothing
+ * deleted) and makes a fresh trial shelter holding the same address(es), with its Admin role and defaults. No Cloudflare step: the
+ * address is unchanged. The sample is seeded afterwards with scripts/trial-sample.mjs, as for every sandpit.
+ */
+export async function retireTrialShelter(shelterId: string, requestId: string | null): Promise<ActionResult<{ key: string }>> {
+  const { t } = await getT();
+  const e = t.admin.productAdmin.errors;
+  const p = t.admin.productAdmin;
+  const supabase = await createClient();
+  return runWriteAction("productAdmin.retireTrial", write(t), { id: requestId, action: "productAdmin.retireTrial", db: supabase }, async () => {
+    if (!(await isProductAdmin())) return { ok: false, error: e.notProductAdmin };
+    if (!(await hasTwoStep())) return { ok: false, error: e.needsTwoStep };
+    if (!UUID.test(shelterId)) return { ok: false, error: e.badHost };
+    const { data, error } = await supabase.rpc("product_admin_retire_trial", { p_shelter: shelterId });
+    if (error) {
+      const msg = shelterError(e, error.code, p.trialNotRetirable, e.badHost, "retiring the sandpit");
+      return msg ? { ok: false, error: msg } : databaseFailure("productAdmin.retireTrial", error, t.common);
+    }
+    const key = await shelterKey(supabase, data as string);
+    revalidatePath("/platform");
+    return { ok: true, key };
+  });
+}
+
+/**
+ * Convert a trial into a live shelter AND replace it in the pool in the same sitting (#sndpt, answer (c)). The database makes the
+ * replacement and its trial-<n> address marked to attach; here the address is attached at Cloudflare at once when
+ * CLOUDFLARE_WORKERS_DOMAIN_TOKEN is set. Without the token the conversion still stands and the next deploy attaches the address.
+ */
+export async function convertTrialShelter(
+  shelterId: string,
+  requestId: string | null,
+): Promise<ActionResult<{ key: string; host: string | null; attached: boolean; attachNote: string | null }>> {
+  const { t } = await getT();
+  const e = t.admin.productAdmin.errors;
+  const p = t.admin.productAdmin;
+  const supabase = await createClient();
+  return runWriteAction("productAdmin.convertTrial", write(t), { id: requestId, action: "productAdmin.convertTrial", db: supabase }, async () => {
+    if (!(await isProductAdmin())) return { ok: false, error: e.notProductAdmin };
+    if (!(await hasTwoStep())) return { ok: false, error: e.needsTwoStep };
+    if (!UUID.test(shelterId)) return { ok: false, error: e.badHost };
+    const { data, error } = await supabase.rpc("product_admin_convert_trial", { p_shelter: shelterId });
+    if (error) {
+      const msg = shelterError(e, error.code, p.trialNotConvertible, e.badHost, "converting the trial");
+      return msg ? { ok: false, error: msg } : databaseFailure("productAdmin.convertTrial", error, t.common);
+    }
+    const newId = data as string;
+    const { data: rows } = await supabase.rpc("product_admin_shelters");
+    const row = ((rows ?? []) as { id: string; key: string; hosts: string[] | null }[]).find((s) => s.id === newId);
+    const host = row?.hosts?.[0] ?? null;
+    let attached = false;
+    let attachNote: string | null = null;
+    if (host) {
+      const live = await attachDomain(host);
+      if (live.ok) attached = true;
+      else attachNote = cloudflareFailure(e, live, host);
+    }
+    revalidatePath("/platform");
+    return { ok: true, key: row?.key ?? "", host, attached, attachNote };
+  });
+}
+
+async function shelterKey(supabase: Awaited<ReturnType<typeof createClient>>, id: string): Promise<string> {
+  const { data } = await supabase.rpc("product_admin_shelters");
+  return ((data ?? []) as { id: string; key: string }[]).find((s) => s.id === id)?.key ?? "";
+}
+
 export async function setShelterPrimaryHost(shelterId: string, host: string, requestId: string | null): Promise<ActionResult> {
   const { t } = await getT();
   const e = t.admin.productAdmin.errors;
