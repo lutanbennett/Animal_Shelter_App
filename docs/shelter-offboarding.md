@@ -186,5 +186,8 @@ they were. If they removed the app's Google access in step 8, their Admin presse
 
 ## Rehearsed
 
-**2026-11-30, on the test database**, with a throwaway shelter made for it. See the
-decision file, "Proof", for what was run and what it printed.
+**2026-11-30, on the test (dev) database**, with a throwaway shelter made for it
+(`trial-offbd`): steps 1, 4, 5 (with a throwaway key), 6, 7 and Reopen. `PROOF PASSED`
+with the readable copy checked; the readable zip opened with Windows' own unzip. Steps
+2, 3, 8, 9 and 10 are people's steps and were not rehearsed. Detail: the decision file,
+"Proof".
