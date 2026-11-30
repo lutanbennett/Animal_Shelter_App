@@ -24,6 +24,10 @@ import { summariseStage, reportStage } from "./writer-runs.mjs";
 test("summariseStage reads each stage string the way the heartbeat means it", () => {
   assert.equal(summariseStage("calendar-sweep: not due"), null);
   assert.equal(summariseStage("merch-supplier-emails: not due"), null);
+  // #7dicq: second place this tick, first next tick: nothing to record. Going first and still short is a failure.
+  assert.equal(summariseStage("calendar-sweep: stood aside, subrequest budget spent (47 of 50); goes first next tick"), null);
+  assert.equal(summariseStage("calendar-sweep: failed, subrequest budget spent (47 of 50) even going first").outcome, "failed");
+  assert.equal(summariseStage("calendar-sweep: 200, stopped for the subrequest budget, 3 visit(s) wait for the next sweep").outcome, "ok");
   assert.deepEqual(summariseStage("calendar-sweep: 200"), { outcome: "ok", note: "200" });
   assert.equal(summariseStage("calendar-sweep: 500").outcome, "failed");
   assert.equal(summariseStage("calendar-sweep: 401").outcome, "failed");

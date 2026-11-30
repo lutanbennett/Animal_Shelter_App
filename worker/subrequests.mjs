@@ -35,7 +35,7 @@ export function meterSubrequests() {
   } catch {
     /* a frozen global: the meter then reads 0, and the summary says so below */
   }
-  return {
+  const meter = {
     get used() {
       return used;
     },
@@ -55,9 +55,31 @@ export function meterSubrequests() {
     stop() {
       try {
         if (globalThis.fetch === counted) globalThis.fetch = original;
+        if (globalThis[METER_KEY] === meter) delete globalThis[METER_KEY];
       } catch {
         /* nothing to restore */
       }
     },
   };
+  // Published for the run so a stage handed to the Next app in-process (the calendar sweep) can read what is left and
+  // stop early (src/lib/subrequest-budget.ts). Removed by stop().
+  try {
+    globalThis[METER_KEY] = meter;
+  } catch {
+    /* the app then sees no budget and runs as a manual call would; the Worker still guards around it */
+  }
+  return meter;
+}
+
+/** Shared with src/lib/subrequest-budget.ts, which reads the meter while a cron run lasts. */
+export const METER_KEY = Symbol.for("worker.subrequests");
+
+/**
+ * Which of the two contended groups goes first on this tick (#7dicq): the calendar sweep, or translations with label
+ * drafts. They alternate, so neither can be the one starved on every tick: whichever goes second this tick goes first
+ * on the next. Ticks are counted in steps of the cron's own interval, so it still alternates if the interval changes.
+ */
+export function sweepGoesFirst(scheduledTime, cron) {
+  const step = Number(/^\*\/(\d+)\s/.exec(cron ?? "")?.[1]) || 15;
+  return Math.floor(scheduledTime / (step * 60_000)) % 2 === 0;
 }
