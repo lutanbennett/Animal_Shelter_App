@@ -497,6 +497,11 @@
       "reason": "Reads the given shelter's own shelter_calendar_credentials row, .eq(shelter_id, shelterId), and its shelters.key by id; the id is the visit's own shelter; no login holds a grant on either table."
     },
     {
+      "id": "src/lib/google/shelter-calendar-credentials.ts#withShelterCalendarsPreloaded",
+      "classification": "cross-shelter",
+      "reason": "Cron sweep only (src/app/api/calendar/sweep/route.ts, bearer = service-role key): reads every shelter's shelter_calendar_credentials row and shelters.key in two queries so the sweep and its poll stop costing two reads per shelter (#7dicq). Each shelter's resolution is then handed only to that shelter's own work, exactly as resolveShelterCalendar would; nothing is returned to a login, and no login holds a grant on either table."
+    },
+    {
       "id": "src/lib/google/shelter-drive-tokens.ts#adminEmailsOf",
       "classification": "filtered",
       "reason": "Lists one shelter's admins, .eq(shelter_id, that shelter) and roles.is_admin; used only to mail that shelter about its own Google connection."

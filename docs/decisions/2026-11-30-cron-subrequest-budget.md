@@ -73,7 +73,7 @@ one group goes first and the other gets what is left; on the next tick they swap
 `worker/subrequests.mjs`, counted in steps of the cron's own interval). **So neither can be skipped on two consecutive
 ticks** unless it cannot fit even going first, which is then reported as a real failure.
 - **The sweep reads the same meter** (`src/lib/subrequest-budget.ts`; the meter is published under
-  `Symbol.for("lanna.subrequests")` for the run). It stands aside if what is left cannot cover its fixed reads plus one
+  `Symbol.for("worker.subrequests")` for the run). It stands aside if what is left cannot cover its fixed reads plus one
   visit, and stops before any visit the budget cannot cover, leaving the rest for the next sweep. The two constants are
   properties of the code (`ROW_MAX_SUBREQUESTS = 4`, the most `syncRow` can make; `SWEEP_FIXED_SUBREQUESTS = 7`), not of
   any stage's measured total, so a change in what `status-alerts` spends (`#sccs7`, same batch) moves nothing here.

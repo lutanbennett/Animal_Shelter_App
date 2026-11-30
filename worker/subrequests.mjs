@@ -72,7 +72,7 @@ export function meterSubrequests() {
 }
 
 /** Shared with src/lib/subrequest-budget.ts, which reads the meter while a cron run lasts. */
-export const METER_KEY = Symbol.for("lanna.subrequests");
+export const METER_KEY = Symbol.for("worker.subrequests");
 
 /**
  * Which of the two contended groups goes first on this tick (#7dicq): the calendar sweep, or translations with label

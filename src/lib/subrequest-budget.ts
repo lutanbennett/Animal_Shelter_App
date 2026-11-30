@@ -6,7 +6,7 @@
  * `next dev`, the Pi) there is no meter and the answer is Infinity: nothing here ever limits a person's own request.
  * The meter's count is a FLOOR (it says why), so a stage uses this to stop early, never to plan an exact spend.
  */
-const KEY = Symbol.for("lanna.subrequests");
+const KEY = Symbol.for("worker.subrequests");
 
 export function subrequestsLeft(): number {
   const meter = (globalThis as Record<symbol, { left?: number } | undefined>)[KEY];
