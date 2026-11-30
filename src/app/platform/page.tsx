@@ -10,6 +10,7 @@ import { checkDatabase } from "@/lib/status/health";
 import { runCheck } from "@/lib/status/run";
 import { Suspense } from "react";
 import { Health } from "../admin/status/health-tiles";
+import { Alerts } from "../admin/status/alert-tile";
 import { ProductAdminPanel, type EnquiryRow, type PersonRow, type ShelterRow } from "./ProductAdminPanel";
 
 /**
@@ -82,6 +83,14 @@ export default async function PlatformPage() {
         <h2 className="text-lg font-semibold text-foreground">{t.admin.status.healthHeading}</h2>
         <Suspense fallback={<p className="text-sm text-muted">{t.admin.status.checking}</p>}>
           <Health t={t} locale={locale} audience="platform" />
+        </Suspense>
+      </section>
+      {/* #sccs7: the one place every open alert belongs, from the system and from every shelter. A shelter's own System
+          status names only its own; this page is behind the product-administrator gate above, unchanged. */}
+      <section className="flex flex-col gap-3">
+        <h2 className="text-lg font-semibold text-foreground">{t.admin.status.alerts.heading}</h2>
+        <Suspense fallback={<p className="text-sm text-muted">{t.admin.status.checking}</p>}>
+          <Alerts t={t} locale={locale} audience={{ kind: "platform" }} />
         </Suspense>
       </section>
     </main>

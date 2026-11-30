@@ -1,5 +1,6 @@
 import { createAdminClient } from "@/lib/supabase/admin";
-import { adminEmails, send } from "@/lib/status/alerts";
+import { send } from "@/lib/status/alerts";
+import { adminEmailsOf } from "@/lib/google/shelter-drive-tokens";
 import { getAppEnv } from "@/lib/app-env";
 import { calendarNoticeFooter } from "./calendar-notice";
 import { shelterNames } from "@/lib/shelter-settings";
@@ -75,9 +76,13 @@ function describe(v: Visit): string {
 /** "[DEV] " before the subject, nothing for production, so a test alert never reads as a live one. */
 const envPrefix = (env: string) => (env === "production" ? "" : `[${env.toUpperCase()}] `);
 
-async function tellAdmins(origin: string, subject: string, line: string): Promise<void> {
+/**
+ * Mail THIS shelter's admins (#sccs7): the visit was cancelled in its calendar, so it is theirs to notice. Admin is the
+ * roles.is_admin flag (adminEmailsOf), never a role's name, and never every shelter's admins at once.
+ */
+async function tellAdmins(origin: string, shelterId: string, subject: string, line: string): Promise<void> {
   try {
-    const to = await adminEmails();
+    const to = await adminEmailsOf(shelterId);
     if (!to.length) return;
     const env = getAppEnv();
     subject = `${envPrefix(env)}${subject}`;
@@ -152,7 +157,7 @@ async function apply(event: GEvent, shelterId: string, creds: CalendarCreds, ori
     result.cancelled += 1;
     if (origin) {
       const what = describe(visit);
-      await tellAdmins(origin, `Vet visit cancelled in the calendar: ${what}`, `${what} was cancelled in your calendar; it is cancelled in ${(await shelterNames()).shortName} too.`);
+      await tellAdmins(origin, shelterId, `Vet visit cancelled in the calendar: ${what}`, `${what} was cancelled in your calendar; it is cancelled in ${(await shelterNames()).shortName} too.`);
     }
     return;
   }

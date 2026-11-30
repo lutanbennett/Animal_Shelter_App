@@ -79,6 +79,7 @@ export const unreleased: ReleaseNote[] = [
   { text: "Settings → System status has two new tiles for the Pi's own backups: the nightly copy of the shelter's Drive on the Pi's encrypted disk, and the weekly spare boot disk. Each says when it last worked, and turns amber after one missed run and red after two, so a copy that has quietly stopped is seen. They show on the page only; they do not send an alert email yet.", admin: true },
   { text: "Product console: closed shelters no longer fill the shelter list. A Show closed box above the list says how many are hidden; tick it to see them again and reopen one.", admin: true },
   { text: "Product console: a shelter can now be marked as a trial, with the day the trial ends, from its Close tab, and the trial can be stopped there too. Stopping a trial deletes nothing and leaves an ordinary live shelter. The enquiry form on the product website has a new box to ask for a trial, and the console shows which enquiries ticked it.", admin: true },
+  { text: "Settings → System status: the Status alert mail tile now lists only alerts about your shelter, and its last-mail line counts only the mail sent to your shelter's admins. Faults in the system that serves every shelter go to the people who run it and are no longer listed there. When a vet visit is cancelled from Google Calendar, the email now goes to your own shelter's admins only.", admin: true },
 ];
 
 /** Newest first. */

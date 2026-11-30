@@ -1,21 +1,19 @@
 import { actingShelterId } from "@/lib/supabase/acting-shelter";
+import { actingShelterKey } from "@/lib/shelter-settings";
 import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { getT } from "@/lib/i18n/get-t";
 import { getWaitingAccessRequests } from "@/lib/status/access-requests";
 import { loadCalendarChanges } from "@/lib/status/calendar-changes";
-import { checkAlerts } from "@/lib/status/alerts";
 import { runCheck } from "@/lib/status/run";
-import { parseShelterRowKey } from "@/lib/status/scope";
 
 import { Health, Tile } from "./health-tiles";
+import { Alerts } from "./alert-tile";
 import { USAGE_PERIODS, getUsageReport, parsePeriod, type UsagePeriod } from "@/lib/status/usage";
 import { createClient } from "@/lib/supabase/server";
 import { countStalePending } from "@/lib/photos/pending";
 import { CheckNowButton } from "./CheckNowButton";
-import { renderedBy } from "@/lib/status/runtime";
-import { AlertActions } from "./AlertActions";
 import { requireAdminUser } from "@/lib/auth/require-admin";
 import { loadPermissions } from "@/lib/permissions/load";
 import { can } from "@/lib/permissions/can";
@@ -41,9 +39,9 @@ export default async function SystemStatusPage(props: PageProps<"/admin/status">
   const days = parsePeriod((await props.searchParams).days);
   // #stspl: which shelter this page is about, so the Drive mirror tile shows THIS shelter's copy (shelters.key).
   const shelterId = await actingShelterId();
-  const shelterKey = shelterId
-    ? (((await (await createClient()).from("shelters").select("key").eq("id", shelterId).maybeSingle()).data?.key as string | undefined) ?? null)
-    : null;
+  // Read with the service role (actingShelterKey): no login can read shelters (0382), so asking as the signed-in user
+  // always answered null, and the mirror tile and the alert tile then could not tell which shelter they were for.
+  const shelterKey = await actingShelterKey();
 
   return (
     <main className="flex flex-1 flex-col gap-6 p-6">
@@ -86,7 +84,7 @@ export default async function SystemStatusPage(props: PageProps<"/admin/status">
       <section className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold text-foreground">{s.alerts.heading}</h2>
         <Suspense fallback={<p className="text-sm text-muted">{s.checking}</p>}>
-          <Alerts t={t} locale={locale} />
+          <Alerts t={t} locale={locale} audience={{ kind: "shelter", shelterId, shelterKey }} />
         </Suspense>
       </section>
 
@@ -201,61 +199,6 @@ async function UnassignedPhotos({ t, locale, canApprove = false }: { t: T; local
             )}
           </>
         )}
-      </Tile>
-    </div>
-  );
-}
-
-/**
- * Whether the alerts themselves are working: the schedule is running and
- * the last mail reached the admins (src/lib/status/alerts.ts). Read fresh,
- * not from the minute's cache, so a button press shows at once.
- */
-async function Alerts({ t, locale }: { t: T; locale: Locale }) {
-  const r = await runCheck(checkAlerts, 5_000);
-  const a = t.admin.status.alerts;
-  const f = r.facts;
-  const titles = t.admin.status.tiles;
-
-  return (
-    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-      <Tile title={a.title} result={r} t={t} locale={locale}>
-        {!f ? (
-          <p>{a.fail}</p>
-        ) : (
-          <>
-            <p>
-              {f.lastCronAt
-                ? a.lastRun({ time: formatDateTime(f.lastCronAt, locale) })
-                : f.scheduledHere
-                  ? a.neverRun
-                  : a.offHere}
-            </p>
-            {f.open.length > 0 && (
-              <p className="text-danger">{a.open({ names: f.open.map((k) => { const p = parseShelterRowKey(k); return p ? `${titles.mirrorShelter.title} (${p.shelterKey})` : titles[k].title; }).join(", ") })}</p>
-            )}
-            {f.lastMail && (
-              <p className="text-muted">
-                {a.lastMail({
-                  time: formatDateTime(f.lastMail.at, locale),
-                  kind: f.lastMail.trigger === "test" ? a.kindTest : a.kindAlert,
-                  sent: f.lastMail.sent,
-                  skipped: f.lastMail.skipped.length,
-                })}
-              </p>
-            )}
-            {f.pendingTest && (
-              <p className="font-medium text-foreground">
-                {a.testWaiting({ time: formatDateTime(f.pendingTest.at, locale), name: f.pendingTest.by ?? "" })}
-              </p>
-            )}
-            {f.lastMail && f.lastMail.sent === 0 && (
-              <p className="font-medium text-foreground">{renderedBy() === "pi" ? a.fixOnPi : a.fixHere}</p>
-            )}
-            <p className="text-xs text-muted">{a.how}</p>
-          </>
-        )}
-        <AlertActions onPi={renderedBy() === "pi"} />
       </Tile>
     </div>
   );

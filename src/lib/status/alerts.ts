@@ -7,7 +7,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { type HealthCheckKey, type HealthReport, runHealthChecks } from "./health";
 import { type CheckOutcome, redactSecrets } from "./run";
 import { renderedBy } from "./runtime";
-import { CHECK_SCOPE, parseShelterRowKey, shelterRowKey } from "./scope";
+import { type AlertAudience, CHECK_SCOPE, type RunShare, audienceId, openRowsFor, parseShelterRowKey, runMailFor, shelterRowKey } from "./scope";
 import { adminEmailsOf } from "@/lib/google/shelter-drive-tokens";
 import { FALLBACK_SHELTER_KEY } from "@/lib/google/fallback-shelter-key";
 import { platformHost } from "@/lib/site-hosts";
@@ -210,24 +210,6 @@ async function runShelterId(): Promise<string | null> {
   return shelterIdByKey(FALLBACK_SHELTER_KEY);
 }
 
-/**
- * Every non-archived admin's sign-in email, as release mail finds them. No longer used by the status alert run
- * (#stspl routes by audience); kept for the calendar poll, which is not this stream's to change.
- */
-export async function adminEmails(): Promise<string[]> {
-  const db = createAdminClient();
-  const { data, error } = await db
-    .from("user_roles")
-    .select("user_id, roles!inner(key)")
-    .eq("roles.key", "admin")
-    .is("archived_at", null);
-  if (error) throw new Error(`Could not list admins: ${error.message}`);
-  const emails = await Promise.all(
-    (data ?? []).map(async ({ user_id }) => (await db.auth.admin.getUserById(user_id as string)).data.user?.email ?? null),
-  );
-  return [...new Set(emails.filter((e): e is string => !!e))];
-}
-
 export type Mail = { subject: string; text: string; html: string };
 
 const escapeHtml = (s: string) =>
@@ -290,7 +272,7 @@ const hostOf = (origin: string, fallback: string) => {
 };
 
 /** Who one mail is for (#stspl): the product administrators, or one shelter's admins. */
-export type Audience = { kind: "platform" } | { kind: "shelter"; shelterId: string | null; shelterKey: string | null };
+export type Audience = AlertAudience;
 
 /** One line of a mail: a row that failed or recovered, already worded for its audience. */
 type MailLine = { title: string; why: string | null; advice?: string };
@@ -449,10 +431,11 @@ export async function runStatusAlerts(trigger: "cron" | "manual", origin: string
   result.failed = failedRows.map((x) => x.key as HealthCheckKey);
   result.recovered = recoveredRows.map((x) => x.key as HealthCheckKey);
 
+  const shares: RunShare[] = [];
   if (failedRows.length || recoveredRows.length) {
     // Route by the split (#stspl): a platform red reaches the product administrators ONCE; a shelter red reaches
     // that shelter's admins. Each audience is mailed separately, and only rows whose mail reached someone close.
-    const groups = new Map<string, { audience: Audience; failed: typeof rows; recovered: typeof rows }>();
+    const groups = new Map<string, { id: string; audience: Audience; failed: typeof rows; recovered: typeof rows }>();
     const runShelter = { id: undefined as string | null | undefined };
     for (const [list, which] of [[failedRows, "failed"], [recoveredRows, "recovered"]] as const) {
       for (const x of list) {
@@ -463,8 +446,8 @@ export async function runStatusAlerts(trigger: "cron" | "manual", origin: string
           if (runShelter.id === undefined) runShelter.id = await runShelterId();
           audience = { kind: "shelter", shelterId: runShelter.id, shelterKey: null };
         } else audience = { kind: "platform" };
-        const id = audience.kind === "platform" ? "platform" : `shelter:${audience.shelterId ?? audience.shelterKey}`;
-        if (!groups.has(id)) groups.set(id, { audience, failed: [], recovered: [] });
+        const id = audienceId(audience);
+        if (!groups.has(id)) groups.set(id, { id, audience, failed: [], recovered: [] });
         groups.get(id)![which].push(x);
       }
     }
@@ -472,6 +455,10 @@ export async function runStatusAlerts(trigger: "cron" | "manual", origin: string
     const now = new Date().toISOString();
     for (const g of groups.values()) {
       let to: string[] = [];
+      // #sccs7: what THIS audience's mail did, recorded beside the run's whole, so a shelter's tile reads only its own.
+      const notesBefore = notes.length;
+      const share = (sent: string[], skipped: Skipped[], note: string | null) =>
+        shares.push({ audience: g.id, sent, skipped, note: [...notes.slice(notesBefore), ...(note ? [note] : [])].join("; ") || null });
       const who = g.audience.kind === "platform" ? "the product administrators" : `shelter ${g.audience.shelterKey ?? g.audience.shelterId ?? "(unknown)"}`;
       try {
         if (g.audience.kind === "platform") to = await platformEmails();
@@ -482,6 +469,7 @@ export async function runStatusAlerts(trigger: "cron" | "manual", origin: string
       }
       if (!to.length) {
         if (!notes.some((n) => n.startsWith(who))) notes.push(`${who}: nobody has an email address, so nobody could be told.`);
+        share([], [], null);
         continue;
       }
       const mail = buildMail(
@@ -493,6 +481,7 @@ export async function runStatusAlerts(trigger: "cron" | "manual", origin: string
       const out = await send(mail, to, origin);
       result.sent.push(...out.sent);
       result.skipped.push(...out.skipped);
+      share(out.sent, out.skipped, out.note);
       if (out.note) notes.push(out.note);
       // Only a mail that reached someone closes the loop. One that reached
       // nobody is tried again next run, and the tile shows why it failed.
@@ -514,7 +503,7 @@ export async function runStatusAlerts(trigger: "cron" | "manual", origin: string
   try {
     await recordRun(trigger, {
       failing,
-      mailed: failed.length || result.recovered.length ? { failed, recovered: result.recovered } : null,
+      mailed: failed.length || result.recovered.length ? { failed, recovered: result.recovered, audiences: shares } : null,
       sent: result.sent,
       skipped: result.skipped,
       note: result.note,
@@ -555,7 +544,10 @@ export async function sendTestAlert(
         origin,
       )
     : { sent: [], skipped: [], note: "No admin has an email address, so nobody could be told." };
-  const runId = await recordRun("test", { failing: [], mailed: null, ...out });
+  // #sccs7: the test is one shelter's, so it is recorded as that shelter's share, and no other shelter's tile reads it.
+  // With no shelter it is recorded under shelter:unknown, which only the product administrators' view reads.
+  const share: RunShare = { audience: audienceId({ kind: "shelter", shelterId, shelterKey: null }), ...out };
+  const runId = await recordRun("test", { failing: [], mailed: { audiences: [share] }, ...out });
   return { ...out, runId };
 }
 
@@ -625,8 +617,9 @@ export type AlertFacts = {
   /** The Worker runs the schedule here (STATUS_ALERT_SITE is set). */
   scheduledHere: boolean;
   lastCronAt: string | null;
-  /** Checks mailed as red and not yet recovered. */
-  open: HealthCheckKey[];
+  /** Alert rows mailed as red and not yet recovered, only those for this viewer (#sccs7): a check key, or
+   *  `driveMirror:<shelters.key>` for one shelter's half. Not every row is a HealthCheckKey. */
+  open: string[];
   /** The most recent run that tried to mail (an alert or a test). */
   lastMail: { at: string; trigger: AlertTrigger; sent: number; skipped: Skipped[]; note: string | null } | null;
   /** A test mail asked for from a Pi-drawn page and not yet sent. Never turns the tile green. */
@@ -639,22 +632,27 @@ export type AlertFacts = {
  * alert path fails without anyone seeing. Deliberately not one of the
  * checks the run itself alerts on: a stopped schedule can't mail about
  * itself, and a mail that reached nobody can't either.
+ *
+ * Read FOR AN AUDIENCE (#sccs7). A shelter's System status sees only the open rows and the mail that were about that
+ * shelter (scope.ts: openRowsFor, runMailFor), so its tile neither names platform checks it cannot act on nor turns
+ * red, or lists addresses, because the product administrators' mail or another shelter's failed. The product
+ * administrators (/platform) see every row and every run whole. The schedule itself is shared, so both see its age.
  */
-export async function checkAlerts(): Promise<CheckOutcome<AlertFacts>> {
+export async function checkAlerts(view: Audience): Promise<CheckOutcome<AlertFacts>> {
   const scheduledHere = !!workerEnv()?.STATUS_ALERT_SITE;
   const db = createAdminClient();
   const [cron, mail, open, pending] = await Promise.all([
     db.from("status_alert_runs").select("ran_at").eq("trigger", "cron").order("ran_at", { ascending: false }).limit(1),
     db
       .from("status_alert_runs")
-      .select("ran_at, trigger, sent, skipped, note")
+      .select("ran_at, trigger, sent, skipped, note, mailed")
       .or("mailed.not.is.null,trigger.eq.test")
       .order("ran_at", { ascending: false })
-      .limit(20),
+      .limit(50),
     db.from("status_alert_checks").select("check_key").not("alerted_at", "is", null),
     db
       .from("status_alert_test_requests")
-      .select("requested_at, requested_by_name")
+      .select("requested_at, requested_by, requested_by_name")
       .eq("status", "pending")
       .order("requested_at", { ascending: false })
       .limit(1),
@@ -665,24 +663,33 @@ export async function checkAlerts(): Promise<CheckOutcome<AlertFacts>> {
   // A run that only says it was pressed on the Pi proves nothing about the
   // mail path (the Pi has no binding), and used to stay "the last mail" until
   // some real alert reached someone.
-  const m = mail.data?.find((r) => (r.sent as string[]).length > 0 || r.note !== PI_NO_MAIL_REASON);
+  const m = (mail.data ?? [])
+    .map((r) => {
+      const share = runMailFor(
+        { sent: r.sent as string[], skipped: r.skipped as Skipped[], note: r.note as string | null, mailed: r.mailed },
+        view,
+      );
+      return share && { ...share, at: r.ran_at as string, trigger: r.trigger as AlertTrigger };
+    })
+    .find((r) => r && (r.sent.length > 0 || r.note !== PI_NO_MAIL_REASON));
+  // A waiting test is one shelter's (the asker's). Hidden from another shelter; shown when its shelter cannot be told.
+  let pendingRow = pending.data?.[0];
+  if (pendingRow && view.kind === "shelter" && view.shelterId && pendingRow.requested_by) {
+    const { data: asker } = await db
+      .from("user_roles")
+      .select("shelter_id, roles!inner(is_admin)")
+      .eq("user_id", pendingRow.requested_by as string)
+      .eq("roles.is_admin", true)
+      .is("archived_at", null);
+    if (asker?.length && !asker.some((r) => r.shelter_id === view.shelterId)) pendingRow = undefined;
+  }
   const facts: AlertFacts = {
     scheduledHere,
     lastCronAt: (cron.data?.[0]?.ran_at as string | undefined) ?? null,
     // A failed read of the request table only drops a line; it never breaks the tile.
-    pendingTest: pending.data?.[0]
-      ? { at: pending.data[0].requested_at as string, by: pending.data[0].requested_by_name as string | null }
-      : null,
-    open: (open.data ?? []).map((r) => r.check_key as HealthCheckKey),
-    lastMail: m
-      ? {
-          at: m.ran_at as string,
-          trigger: m.trigger as AlertTrigger,
-          sent: (m.sent as string[]).length,
-          skipped: m.skipped as Skipped[],
-          note: m.note as string | null,
-        }
-      : null,
+    pendingTest: pendingRow ? { at: pendingRow.requested_at as string, by: pendingRow.requested_by_name as string | null } : null,
+    open: openRowsFor((open.data ?? []).map((r) => r.check_key as string), view),
+    lastMail: m ? { at: m.at, trigger: m.trigger, sent: m.sent.length, skipped: m.skipped, note: m.note } : null,
   };
 
   if (!facts.lastCronAt) {
