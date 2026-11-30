@@ -301,7 +301,11 @@ export function ProductAdminPanel({
     if (!window.confirm(p.trialRetireConfirm(s.name))) return;
     startTransition(async () => {
       const r = await call((id) => retireTrialShelter(s.id, id));
-      say(`trial:${s.id}`, r.ok, r.ok ? p.trialRetired(r.key) : (r.error ?? ""));
+      if (!r.ok) return say(`trial:${s.id}`, false, r.error ?? "");
+      // The retired card closes, so its note would never be seen: open the fresh sandpit on this tab and say it there.
+      setOpenId(r.id);
+      setTab("close");
+      say(`trial:${r.id}`, true, p.trialRetired(r.key));
     });
   };
   const trialBadge = (s: ShelterRow) =>

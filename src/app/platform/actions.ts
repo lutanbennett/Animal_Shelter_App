@@ -569,7 +569,7 @@ export async function setShelterTrial(shelterId: string, trial: boolean, endsOn:
  * deleted) and makes a fresh trial shelter holding the same address(es), with its Admin role and defaults. No Cloudflare step: the
  * address is unchanged. The sample is seeded afterwards with scripts/trial-sample.mjs, as for every sandpit.
  */
-export async function retireTrialShelter(shelterId: string, requestId: string | null): Promise<ActionResult<{ key: string }>> {
+export async function retireTrialShelter(shelterId: string, requestId: string | null): Promise<ActionResult<{ key: string; id: string }>> {
   const { t } = await getT();
   const e = t.admin.productAdmin.errors;
   const p = t.admin.productAdmin;
@@ -585,7 +585,7 @@ export async function retireTrialShelter(shelterId: string, requestId: string | 
     }
     const key = await shelterKey(supabase, data as string);
     revalidatePath("/platform");
-    return { ok: true, key };
+    return { ok: true, key, id: data as string };
   });
 }
 

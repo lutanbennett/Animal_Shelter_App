@@ -3,7 +3,8 @@
 -- an Admin role, the defaults and the flag, holding the old address with its attach flag and primary mark; a retired sandpit cannot
 -- be retired twice; CONVERT clears the flag (the converted shelter keeps its address and is not archived) and makes the next
 -- trial-<n> holding trial-<n>.<same domain>, marked attach_to_worker. Nothing here grants anything: no function body outside the
--- trial functions reads is_trial (re-checked last).
+-- trial functions reads is_trial (re-checked last). Both presses are called as an authenticated login from a request naming no shelter, as
+-- the console makes them: run as the database owner no policy applies, which is how 0453 shipped a retire that moved no address (0454).
 begin;
 do $$
 declare v_user uuid; v_old uuid; v_new uuid; v_conv uuid; v_n int; v_refused boolean; r record; v_res uuid;
@@ -34,7 +35,11 @@ begin
   if not v_refused then raise exception 'FAIL retire of a non-trial shelter was not refused'; end if;
 
   -- RETIRE
+  -- Called as the console calls it (0454): as an authenticated login, from a request naming NO shelter, so the policies apply.
+  perform set_config('request.headers', '', true);
+  execute 'set local role authenticated';
   v_new := public.product_admin_retire_trial(v_old);
+  execute 'reset role';
   select * into r from public.shelters where id = v_old;
   if r.archived_at is null then raise exception 'FAIL old sandpit not archived'; end if;
   if not r.is_trial then raise exception 'FAIL old sandpit lost its is_trial history'; end if;
@@ -57,7 +62,10 @@ begin
   if not v_refused then raise exception 'FAIL an archived sandpit was retired twice'; end if;
 
   -- CONVERT the fresh one
+  perform set_config('request.headers', '', true);
+  execute 'set local role authenticated';
   v_conv := public.product_admin_convert_trial(v_new);
+  execute 'reset role';
   select * into r from public.shelters where id = v_new;
   if r.is_trial or r.archived_at is not null then raise exception 'FAIL converted shelter: trial % archived %', r.is_trial, r.archived_at; end if;
   if not exists (select 1 from public.shelter_hosts where shelter_id = v_new) then raise exception 'FAIL converted shelter lost its address'; end if;
