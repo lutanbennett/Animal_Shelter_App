@@ -6,12 +6,41 @@
 // and deploy.mjs passes each one as `--domain <host>`, which wrangler APPENDS to the config's routes as
 // `{ pattern, custom_domain: true }` (docs/decisions/2026-11-26-host-attach-deploy.md).
 
-/** Hosts to pass as --domain: flagged rows not already among wrangler.jsonc's routes, deduped and sorted. */
+// Names RFC 2606 reserves, which can never resolve on the public internet (#a5qfb). A flagged row under one is a
+// proof's or a test's litter (trial-9.proof.invalid on dev, 2026-11-30), never a real shelter address: nobody but
+// IANA can hold example.com/.net/.org, and nobody at all can hold the four top-level names. Passing one to
+// Cloudflare as --domain can only fail, so the deploy SKIPS it and prints why
+// (docs/decisions/2026-12-01-deploy-skips-reserved-hosts.md).
+const RESERVED_TLDS = ["invalid", "test", "example", "localhost"];
+const RESERVED_SLDS = ["example.com", "example.net", "example.org"];
+
+/** Why a host can never be attached (an RFC 2606 reserved name), or null when it is an ordinary host. */
+export function reservedHostReason(host) {
+  const h = String(host).trim().toLowerCase().replace(/\.$/, "");
+  const tld = RESERVED_TLDS.find((t) => h === t || h.endsWith("." + t));
+  if (tld) return `.${tld} is a top-level name RFC 2606 reserves; it can never resolve`;
+  const sld = RESERVED_SLDS.find((d) => h === d || h.endsWith("." + d));
+  if (sld) return `${sld} is reserved by RFC 2606 for documentation; no shelter can hold it`;
+  return null;
+}
+
+/**
+ * Hosts to pass as --domain: flagged rows not already among wrangler.jsonc's routes, deduped and sorted, with
+ * every RFC 2606 reserved name moved to `skipped` ({ host, reason }) for the caller to print.
+ */
 export function domainsToReassert(flagged, routeHostList) {
   const owned = new Set(routeHostList.map((h) => h.toLowerCase()));
-  return [...new Set(flagged.map((h) => String(h).trim().toLowerCase()).filter(Boolean))]
+  const wanted = [...new Set(flagged.map((h) => String(h).trim().toLowerCase()).filter(Boolean))]
     .filter((h) => !owned.has(h))
     .sort();
+  const domains = [];
+  const skipped = [];
+  for (const host of wanted) {
+    const reason = reservedHostReason(host);
+    if (reason) skipped.push({ host, reason });
+    else domains.push(host);
+  }
+  return { domains, skipped };
 }
 
 /**
