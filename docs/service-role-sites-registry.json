@@ -477,6 +477,16 @@
       "reason": "Reads the key of the acting shelter row, .eq(id, actingShelterId()), for System status to say which shelter's alert rows and mirror half are its own (#sccs7); shelters is a tenant table no login can read, so the service role is the only reader."
     },
     {
+      "id": "src/lib/auth/shelter-sign-in-providers.ts#shelterSignInChoice",
+      "classification": "filtered",
+      "reason": "Reads sign_in_providers of the acting shelter row, .eq(id, actingShelterId()), for the signed-out login page (#prvpk); shelters is a tenant table no login can read, so the service role is the only reader."
+    },
+    {
+      "id": "src/lib/auth/shelter-sign-in-providers.ts#writeShelterSignInChoice",
+      "classification": "filtered",
+      "reason": "Updates sign_in_providers of the acting shelter row only, .eq(id, actingShelterId()); its one caller, saveSignInButtons(), asks can(perms, shelter.sign_in_providers) first (#prvpk)."
+    },
+    {
       "id": "src/lib/shelter-settings.ts#shelterNames",
       "classification": "filtered",
       "reason": "Reads display_name and short_name of the acting shelter row, .eq(id, actingShelterId()); shelters is a tenant table no login can read, so the service role is the only reader."

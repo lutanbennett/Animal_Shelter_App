@@ -71,3 +71,12 @@ $$;
 
 revoke all on function public.product_admin_set_shelter_sign_in_providers(uuid, text[]) from public, anon;
 grant execute on function public.product_admin_set_shelter_sign_in_providers(uuid, text[]) to authenticated, service_role;
+
+-- Owned by rls_definer, not postgres (BYPASSRLS): it reads and writes public.shelters only and sets the shelter header itself,
+-- product_admin_set_shelter_site's shape, which 0440 moved the same way. The tenancy-migrations check asks for it in this file.
+do $$
+begin
+  if exists (select 1 from pg_roles where rolname = 'rls_definer') then
+    alter function public.product_admin_set_shelter_sign_in_providers(uuid, text[]) owner to rls_definer;
+  end if;
+end $$;

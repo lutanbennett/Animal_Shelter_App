@@ -74,3 +74,11 @@ whatever it chose. Two shelters on one build drawing **different** buttons canno
 there (#othsg's dashboard steps, Lutan's). What was shown instead is in the test plan.
 
 **Nothing is visible to staff until `sign_in_settings` is given to a role** (Settings → Who does what). Admin sees the page now.
+
+## The setter is owned by rls_definer (added 2026-12-01)
+
+CI's `tenancy-migrations` refused 0456 as first applied: the setter was owned by postgres (BYPASSRLS). It reads and writes
+`public.shelters` only and sets the shelter header itself, `product_admin_set_shelter_site`'s shape that 0440 moved, so 0456 now ends
+with `owner to rls_definer`. The check asks for it in the same file, and 0456 had never reached `main`, so its dev row was removed with
+`apply-migrations.mjs --forget` and the file re-applied (it is re-runnable). The two service-role helpers are also recorded in
+`docs/service-role-sites-registry.json`, and `docs/card-walkthrough.md` was regenerated for the 62nd card.
