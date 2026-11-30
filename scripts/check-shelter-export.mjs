@@ -5,11 +5,12 @@
 //   2. a table the registry leaves out is not read at all, and every unscoped table in the registry has a treatment;
 //   3. parents load before children, and a foreign-key cycle is reported rather than looped on;
 //   4. a row with no shelter is looked for in every scoped table (so it is refused, not dropped or included);
-//   5. the CLI builds no row filter of its own (all filters come from scripts/lib/shelter-export.mjs).
+//   5. the CLI builds no row filter of its own (all filters come from scripts/lib/shelter-export.mjs);
+//   6. the readable copy (--readable, #offbd) leaves out secrets and installation lists, and its CSV and zip round-trip exactly.
 // What it cannot assert: that the live schema matches the fixture. That is `node scripts/shelter-export.mjs --prove`, which
 // needs a dev database holding a second shelter and a throwaway PostgreSQL server (docs/decisions/2026-11-17-per-shelter-export.md).
 import fs from "node:fs";
-import { insertSql, loadOrder, nullRowsSql, planTables, selectSql } from "./lib/shelter-export.mjs";
+import { foreignRows, insertSql, loadOrder, nullRowsSql, parseCsv, planTables, readablePlan, selectSql, toCsv, unzipFiles, zipFiles } from "./lib/shelter-export.mjs";
 
 const A = "11111111-1111-4111-8111-111111111111";
 const bad = [];
@@ -57,6 +58,30 @@ let threw = false; try { selectSql(plan.tables[0], "x' or true --"); } catch { t
 expect(threw, "a shelter id that is not a uuid must be refused");
 let collided = false; try { insertSql(plan.tables[0], [{ id: "$z$" }], "z"); } catch { collided = true; }
 expect(collided, "a dollar-quote collision must throw, not corrupt the SQL");
+
+// 6. the readable copy (#offbd): installation-wide lists and stored secrets are left out, secret columns dropped, a foreign row
+// is counted, and a CSV with commas, quotes, newlines and Thai survives the zip and the parse unchanged.
+{
+  const withSecrets = [
+    ...plan.tables,
+    { name: "shelter_drive_credentials", kind: "scoped", columns: cols("shelter_id", "refresh_token_enc") },
+    { name: "people", kind: "scoped", columns: cols("id", "shelter_id", "api_secret", "name") },
+  ];
+  const rp = readablePlan(withSecrets);
+  expect(!rp.include.some((t) => t.name === "units"), "an installation-wide list ('all') must not be in the readable copy");
+  expect(!rp.include.some((t) => t.name === "shelter_drive_credentials"), "stored Google credentials must not be in the readable copy");
+  const people = rp.include.find((t) => t.name === "people");
+  expect(people && !people.columns.some((c) => c.name === "api_secret") && people.dropped.includes("api_secret"), "a secret column must be dropped and named");
+  expect(rp.include.some((t) => t.name === "shelters" && t.kind === "own-row"), "the shelter's own row belongs in the readable copy");
+  expect(foreignRows({ kind: "scoped" }, [{ shelter_id: A }, { shelter_id: "other" }], A) === 1, "a row of another shelter must be counted");
+  expect(foreignRows({ kind: "own-row" }, [{ id: A }], A) === 0, "the shelter's own row is not foreign");
+  const rows = [{ x: 'a,"b"\r\nc', y: { k: 1 } }, { x: null, y: "ไทย" }];
+  const zipped = zipFiles([{ name: "t.csv", data: Buffer.from(toCsv(cols("x", "y"), rows), "utf8") }]);
+  const [back] = unzipFiles(zipped);
+  const parsed = parseCsv(back.data.toString("utf8"));
+  expect(back.name === "t.csv" && parsed.header.join() === "x,y" && parsed.rows.length === 2, "zip/CSV round trip lost the file, header or rows");
+  expect(parsed.rows[0][0] === 'a,"b"\r\nc' && parsed.rows[0][1] === '{"k":1}' && parsed.rows[1][0] === "" && parsed.rows[1][1] === "ไทย", `CSV round trip changed a value: ${JSON.stringify(parsed.rows)}`);
+}
 
 // the real registry: every unscoped table recorded there has an export treatment
 const reg = JSON.parse(fs.readFileSync("docs/tenancy-shared-tables-registry.json", "utf8"));

@@ -573,6 +573,11 @@ and what it must be able to do.
 
 ## A shelter leaving  **[TERMINAL]**
 
+**The whole procedure for a shelter that leaves is now `docs/shelter-offboarding.md`** (#offbd, 2026-11-30): export,
+hand over a readable copy (`--readable`), close, check the doors. This section stays as the detail of the export
+command itself. Step 6 below could not work before 2026-11-30: `decrypt-backup.mjs` refused anything that was not a
+database dump. It now opens both export files.
+
 The script is `scripts/shelter-export.mjs`. It reads one shelter's rows, and only
 that shelter's, and writes **one encrypted file**. It never writes anything
 readable.

@@ -17,7 +17,9 @@ import { decryptBackup, ENCRYPTED_SUFFIX } from "./lib/backup-crypto.mjs";
 const args = process.argv.slice(2);
 const input = args.find((a, i) => !a.startsWith("--") && !["--identity", "--out"].includes(args[i - 1]));
 const identityFile = valueOf("--identity");
-const out = valueOf("--out") ?? (input?.endsWith(ENCRYPTED_SUFFIX) ? input.slice(0, -".age".length) : `${input}.dump`);
+// A shelter export (#offbd: <..>.sql.age and <..>-readable.zip.age) is decrypted by this script too; any .age file loses
+// its .age, so it lands as .sql or .zip next to the input.
+const out = valueOf("--out") ?? (input?.endsWith(ENCRYPTED_SUFFIX) || input?.endsWith(".age") ? input.slice(0, -".age".length) : `${input}.dump`);
 
 if (!input || !identityFile) fail("Usage: node scripts/decrypt-backup.mjs <file>.dump.age --identity <private-key-file> [--out <file>]");
 if (!existsSync(input)) fail(`${input} not found.`);
@@ -33,9 +35,13 @@ try {
 } catch (e) {
   fail(`Could not decrypt ${input}: ${e.message} (wrong key, or the file is damaged).`);
 }
-if (Buffer.from(plain.subarray(0, 5)).toString() !== "PGDMP") fail("Decrypted, but the result is not a pg_dump archive.");
+// What it may be: a pg_dump archive (backup.mjs), a shelter export's SQL, or a shelter export's readable zip. Until #offbd only
+// the first was accepted, so the onboarding runbook's "open the export" step could never succeed.
+const head = Buffer.from(plain.subarray(0, 32)).toString("latin1");
+const kind = head.startsWith("PGDMP") ? "pg_dump archive" : head.startsWith("-- shelter export:") ? "shelter export (SQL)" : head.startsWith("PK\x03\x04") ? "shelter export (readable zip)" : null;
+if (!kind) fail("Decrypted, but the result is neither a pg_dump archive nor a shelter export.");
 writeFileSync(out, plain, { mode: 0o600 });
-console.log(`Wrote ${out} (${(plain.length / 1024 / 1024).toFixed(2)} MB). It is PLAINTEXT: delete it when the restore is done.`);
+console.log(`Wrote ${out} (${kind}, ${(plain.length / 1024 / 1024).toFixed(2)} MB). It is PLAINTEXT: delete it when you are done with it.`);
 
 function valueOf(flag) {
   const i = args.indexOf(flag);
