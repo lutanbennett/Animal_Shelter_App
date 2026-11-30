@@ -69,11 +69,11 @@ import { withShelter } from "./shelter.mjs";
 import { siteIsOpenForCache } from "./cache-guard.mjs";
 import { handleCspReport } from "./csp-report.mjs";
 import { withSecurityHeaders } from "./security-headers.mjs";
-import { runLabelDrafts, runTranslations } from "./translations.mjs";
+import { labelDraftsMaxSubrequests, runLabelDrafts, runTranslations, translationsMaxSubrequests } from "./translations.mjs";
 import { reportWriterRun, reportStage } from "./writer-runs.mjs";
 import { recordHeartbeat, finishHeartbeat } from "./heartbeat.mjs";
 import { runTrialNotice } from "./trial-notice.mjs";
-import { meterSubrequests, SUBREQUEST_LIMIT, SUBREQUEST_RESERVE } from "./subrequests.mjs";
+import { meterSubrequests, sweepGoesFirst, SUBREQUEST_LIMIT, SUBREQUEST_RESERVE } from "./subrequests.mjs";
 import { isEdgeCachedPage, thPathRest } from "../src/lib/public-paths.ts";
 import { localeFromAcceptLanguage } from "../src/lib/i18n/locales.ts";
 
@@ -211,9 +211,6 @@ const worker = {
         stages.push(`status-alerts: threw, ${err?.message ?? err}`);
       }
       meter.stage("status-alerts");
-      // The shelter calendar's safety net: sends any vet visit that is out of date. Never throws.
-      await reportStage(env, "calendar-sweep", await runCalendarSweep(env, ctx), stages);
-      meter.stage("calendar-sweep");
       // The merchandise shop's supplier email: once a day, on the first tick after 09:00 in Thailand (02:00 UTC).
       await reportStage(env, "merch-supplier-emails", await runMerchSupplierEmails(env, ctx, controller), stages);
       meter.stage("merch");
@@ -225,24 +222,57 @@ const worker = {
       // and reports "failed" rather than "skipped" when a trial is due and cannot be mailed (worker/trial-notice.mjs).
       await reportStage(env, "trial-expiry", await runTrialNotice(env), stages);
       meter.stage("trial-expiry");
-      // Machine-drafted translations (worker/translations.mjs) share the trigger, after the alerts so they can never
-      // delay one. runTranslations catches its own errors and returns them in its summary, which now reaches the heartbeat.
-      if (meter.left <= 0) {
-        stages.push(`translations: skipped, subrequest budget spent (${meter.used} of ${SUBREQUEST_LIMIT})`);
+      // What is left is contended by two groups: the calendar sweep, whose cost grows with the data, and translations
+      // with label drafts. A fixed order starved the second group on every tick (#7dicq), so they ALTERNATE: whichever
+      // goes second this tick goes first on the next. A group that stands aside on its second-place tick says so and
+      // records no run (its turn is next tick); one with too little budget even going first is a real failure and is
+      // recorded as one. docs/decisions/2026-11-30-cron-subrequest-budget.md
+      const sweepFirst = sweepGoesFirst(controller.scheduledTime ?? Date.now(), controller.cron);
+      stages.push(`order: ${sweepFirst ? "calendar-sweep" : "translations and label-drafts"} first this tick (they alternate)`);
+      const spent = () => `subrequest budget spent (${meter.used} of ${SUBREQUEST_LIMIT})`;
+      const sweep = async (first) => {
+        // The shelter calendar's safety net: sends any vet visit that is out of date. Never throws.
+        const line =
+          meter.left <= 0
+            ? `calendar-sweep: ${first ? `failed, ${spent()} even going first` : `stood aside, ${spent()}; goes first next tick`}`
+            : await runCalendarSweep(env, ctx, first);
+        await reportStage(env, "calendar-sweep", line, stages);
+        meter.stage("calendar-sweep");
+      };
+      // A late stage starts only if what is left covers the most its own code can spend; "more than nothing" let it begin
+      // on a sliver and spend the heartbeat's reserve (the 11:30 test tick of 2026-11-30 died that way or near it).
+      const short = (need) => `too little subrequest budget left (${meter.left} after ${meter.used} of ${SUBREQUEST_LIMIT}, needs up to ${need})`;
+      const writers = async (first) => {
+        // Machine-drafted translations (worker/translations.mjs), after the alerts so they can never delay one.
+        // runTranslations catches its own errors and returns them in its summary.
+        const tNeed = translationsMaxSubrequests(env);
+        if (meter.left < tNeed) {
+          stages.push(`translations: ${first ? `skipped, ${short(tNeed)} even going first` : `stood aside, ${short(tNeed)}; goes first next tick`}`);
+        } else {
+          const t = await runTranslations(env);
+          stages.push(`translations: drafted ${t.drafted}, failed ${t.failed}${t.note ? `, ${t.note}` : ""}`);
+        }
+        meter.stage("translations");
+        // Labels: signs in as the machine login if one is configured, else does nothing. Its outcome is recorded (0408)
+        // so a failure shows on System status and in the alert mail, not just in this log.
+        // Its need includes its own run record, which the reserve also covers when it stands aside short going first.
+        const lNeed = labelDraftsMaxSubrequests(env);
+        if (meter.left < lNeed && !first) {
+          stages.push(`label-drafts: stood aside, ${short(lNeed)}; goes first next tick`);
+        } else {
+          const labels = meter.left < lNeed ? { outcome: "failed", note: `skipped: ${short(lNeed)} even going first` } : await runLabelDrafts(env);
+          stages.push(`label-drafts: ${labels.outcome}${labels.note ? `, ${labels.note}` : ""}`);
+          await reportWriterRun(env, "label-drafts", labels);
+        }
+        meter.stage("label-drafts");
+      };
+      if (sweepFirst) {
+        await sweep(true);
+        await writers(false);
       } else {
-        const t = await runTranslations(env);
-        stages.push(`translations: drafted ${t.drafted}, failed ${t.failed}${t.note ? `, ${t.note}` : ""}`);
+        await writers(true);
+        await sweep(false);
       }
-      meter.stage("translations");
-      // Labels: signs in as the machine login if one is configured, else does nothing.
-      // Its outcome is recorded (0408) so a failure shows on System status and in the alert mail, not just in this log.
-      const labels =
-        meter.left <= 0
-          ? { outcome: "failed", note: `skipped: subrequest budget spent (${meter.used} of ${SUBREQUEST_LIMIT})` }
-          : await runLabelDrafts(env);
-      stages.push(`label-drafts: ${labels.outcome}${labels.note ? `, ${labels.note}` : ""}`);
-      await reportWriterRun(env, "label-drafts", labels);
-      meter.stage("label-drafts");
       stages.push(meter.summary());
       if (meter.used >= SUBREQUEST_LIMIT - SUBREQUEST_RESERVE) console.error(`scheduled: ${meter.summary()}`);
       await finishHeartbeat(env, beat, controller.cron, stages);
@@ -252,7 +282,7 @@ const worker = {
   },
 };
 
-async function runCalendarSweep(env, ctx) {
+async function runCalendarSweep(env, ctx, first) {
   const missing = [!env.STATUS_ALERT_SITE && "STATUS_ALERT_SITE", !env.GOOGLE_CALENDAR_REFRESH_TOKEN && "GOOGLE_CALENDAR_REFRESH_TOKEN"].filter(Boolean);
   if (missing.length) {
     console.error(`calendar-sweep: skipped; not set: ${missing.join(", ")}`);
@@ -264,8 +294,23 @@ async function runCalendarSweep(env, ctx) {
       headers: { authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY ?? ""}` },
     });
     const response = await openNext.fetch(request, env, ctx);
+    const text = await response.text();
     const log = response.ok ? console.log : console.error;
-    log(`calendar-sweep: ${response.status} ${await response.text()}`);
+    log(`calendar-sweep: ${response.status} ${text}`);
+    // The route reads the same meter (src/lib/subrequest-budget.ts) and says when it stood aside or stopped early (#7dicq).
+    let body = null;
+    try {
+      body = JSON.parse(text);
+    } catch {
+      /* not JSON: judged by its status alone */
+    }
+    if (response.ok && body?.standAside) {
+      const why = `too little subrequest budget left to start (${body.left})`;
+      return `calendar-sweep: ${first ? `failed, ${why} even going first` : `stood aside, ${why}; goes first next tick`}`;
+    }
+    if (response.ok && body?.budgetStopped) {
+      return `calendar-sweep: ${response.status}, stopped for the subrequest budget, ${body.remaining} visit(s) wait for the next sweep`;
+    }
     return `calendar-sweep: ${response.status}`;
   } catch (err) {
     console.error(`calendar-sweep: ${err?.message ?? err}`);

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { fingerprint, readMarker, attemptsFor, eligible, runTranslations, MAX_ATTEMPTS } from "./translations.mjs";
+import { fingerprint, readMarker, attemptsFor, eligible, runTranslations, MAX_ATTEMPTS, DEFAULT_BATCH, DEFAULT_LABEL_BATCH, translationsMaxSubrequests, labelDraftsMaxSubrequests } from "./translations.mjs";
 
 const NOW = Date.parse("2026-10-12T12:00:00Z");
 const minutesAgo = (m) => new Date(NOW - m * 60_000).toISOString();
@@ -148,4 +148,14 @@ test("runTranslations: a closed shelter is excluded from the pending read (#fu86
   assert.ok(urls.some((u) => u.includes("archived_at=not.is.null")), "closed shelters were not read");
   const pending = urls.find((u) => u.includes("status=eq.pending"));
   assert.ok(pending.includes("shelter_id=not.in.(closed-1,closed-2)"));
+});
+
+test("the most a run can spend follows the batch settings (#7dicq)", () => {
+  assert.equal(translationsMaxSubrequests({}), 4 + 2 * DEFAULT_BATCH);
+  assert.equal(translationsMaxSubrequests({ TRANSLATE_BATCH: "5" }), 14);
+  // Not configured: label drafts make no call, only the run record.
+  assert.equal(labelDraftsMaxSubrequests({}), 1);
+  const configured = { SUPABASE_URL: "https://x.invalid", SUPABASE_ANON_KEY: "a", LABEL_DRAFT_EMAIL: "e", LABEL_DRAFT_PASSWORD: "p" };
+  assert.equal(labelDraftsMaxSubrequests(configured), 3 + 1 + 2 * DEFAULT_LABEL_BATCH + 1);
+  assert.equal(labelDraftsMaxSubrequests({ ...configured, LABEL_DRAFT_BATCH: "0" }), 5);
 });
