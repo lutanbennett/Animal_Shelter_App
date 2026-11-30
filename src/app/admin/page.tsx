@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { Activity, CalendarClock, Grid3x3, History } from "lucide-react";
+import { Activity, CalendarClock, Grid3x3, History, LogIn } from "lucide-react";
 import { DriveStatus } from "./DriveStatus";
 import { CalendarStatus } from "./CalendarStatus";
 import { GoogleConnect } from "./GoogleConnect";
@@ -93,6 +93,12 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       description: t.admin.landing.tiles.intakeDate,
       icon: CalendarClock,
       phoneNote: t.largerScreen.tileLabel,
+    },
+    {
+      href: "/admin/sign-in-buttons",
+      label: t.nav.signInButtons,
+      description: t.admin.landing.tiles.signInButtons,
+      icon: LogIn,
     },
     {
       href: "/admin/units",

@@ -250,6 +250,7 @@ const en = {
     frequencies: "Frequencies",
     units: "Units",
     intakeDate: "Correct an intake date",
+    signInButtons: "Sign-in buttons",
     billsSettings: "Bills settings",
     billsUtilities: "Utility bills",
     billsGeneral: "Other bills",
@@ -345,6 +346,7 @@ const en = {
       viewFoundationPapers: "View foundation papers",
       runMerchShop: "Run the merchandise shop",
       reviewAnimalReports: "Review animal reports",
+      signInSettings: "Sign-in buttons",
       publishShelterFriends: "Publish Shelter Friends",
       recurringJobs: "Recurring jobs",
       dashboard: "Dashboard",
@@ -1156,6 +1158,10 @@ const en = {
       siteState: { open: "open", locked: "locked", off: "off" },
       siteAction: { open: "Open the website", locked: "Lock the website", off: "Switch the website off" },
       siteSet: "Saved. The website changes within a minute.",
+      signInAllTitle: "Sign-in buttons",
+      signInAllAction: "Show every sign-in button",
+      signInAllHelp: "If this shelter has hidden the button its own people use and cannot get back in to change it, this puts every sign-in button back on its login page. The shelter can choose again afterwards on Settings → Sign-in buttons.",
+      signInAllSet: "Saved. This shelter's login page shows every sign-in button again.",
       siteFloorWins: (floor: string) => `This deployment is set to "${floor}", which is more closed than this shelter, so visitors still see it as ${floor} until that setting is raised. Raising it is a change to the deployment's configuration (wrangler.jsonc) plus a production deploy, so this console cannot do it. Before it is raised, make sure every shelter that must stay hidden is set to locked here.`,
       siteHelp: "Locked shows visitors the under-construction page (staff who are signed in can still look). Open shows everyone the website. Off hides it from everyone.",
       websiteUnchecked: "An address is recorded, but nothing here checks that it answers yet.",
@@ -1460,6 +1466,26 @@ const en = {
       notAllowed: "Your cards do not let you correct an intake date.",
       chooseDate: "Choose the corrected date.",
     },
+    signInButtons: {
+      title: "Sign-in buttons",
+      subtitle: "Choose which buttons this shelter's login page shows. Tick the ones your people use.",
+      shownNotBlockedTitle: "This changes what is shown, not what is allowed",
+      shownNotBlockedBody:
+        "A button you untick is hidden from this shelter's login page and its request-access page. It does not stop anyone signing in that way: if a provider is switched on for the whole system, someone who knows how can still use it. What a person can do once signed in is decided by their cards, never by how they signed in.",
+      legend: "Show these buttons",
+      google: "Continue with Google",
+      microsoft: "Continue with Microsoft",
+      microsoftOff: "Microsoft sign-in is not switched on for this system yet, so its button will not show even if ticked.",
+      save: "Save",
+      saved: "Saved. The login page now shows the buttons you chose.",
+      ownProviderNote:
+        "You cannot hide the button you signed in with yourself, and at least one button always stays, so nobody is locked out of this screen.",
+      notAllowed: "Your cards do not let you change the sign-in buttons.",
+      noShelter: "There is no shelter to save this for here.",
+      refusedEmpty: "Tick at least one button. A login page with no buttons would lock everyone out.",
+      refusedUnknown: "That is not a sign-in button this system knows.",
+      refusedOwn: "You signed in with a button you are trying to hide. Keep it ticked, or you could not get back in to change this.",
+    },
     /**
      * Settings → Who does what: every activity × every live role, view only (who-does-what-view).
      * Activity names are the people-facing half of the catalogue (src/lib/permissions/catalogue.ts keeps
@@ -1627,6 +1653,7 @@ const en = {
           view_foundation_papers: "Read the foundation's own papers (the bylaws, certificates, minutes, financial statements, the tax ID, and the monthly bank statements and reconciliations) and open each one, without filing or removing anything. For an outside accountant. It does not reach the board members' ID copies.",
           run_merch_shop: "Run the merchandise shop: add and change products, sizes, colours, prices and postage, see the orders, mark an order paid when the money has arrived, record tracking, and set how each supplier is sent its orders. It does not take payments or change the Shop for the shelter page.",
           review_animal_reports: "Review animal reports: read what the public has reported through the website (strays, injured animals, welfare concerns, lost pets) and mark each one In progress, Resolved or Dismissed.",
+          sign_in_settings: "Choose which sign-in buttons this shelter's login page shows: Google, Microsoft or both. It changes only which buttons are shown; it does not stop anyone signing in another way.",
           foundation_id_copies: "Read, file and remove the copies of board members' Thai national ID cards and household registrations. A separate card from Foundation papers because far fewer people should see them.",
           approve_text: "Read the public text that is waiting (a resident's story, an adoption update, an appeal, an event, a project folder or a sterilisation drive) and say whether the website may show it. It does not let you edit any of them.",
           view_contacts: "Look up contacts, clinics and Shelter Friends without changing anything.",
@@ -1792,6 +1819,7 @@ const en = {
         "shop.manage": "Manage the Shop for the shelter page",
         "merch.manage": "Run the merchandise shop: products, orders, payment marks, suppliers' delivery method",
         "animal_report.manage": "Read the reports of animals sent in through the website, and mark each one In progress, Resolved or Dismissed",
+        "shelter.sign_in_providers": "Settings → Sign-in buttons: which buttons this shelter's login page shows (Google, Microsoft or both)",
         "maintenance.job_picker": "See the list of jobs, to attach a bill to one (not the job board)",
         "photos.shelter_add": "Add a resident's photo to the Shelter folder only (shown on the website once approved)",
         "photos.approve": "Approve or remove the photos waiting in Photos to approve",
@@ -1944,6 +1972,7 @@ const en = {
           "The units of measure an ingredient or a medicine is counted in. Add one, such as each for eggs, and the forms offer it straight away.",
         intakeDate:
           "Fix a resident's intake date when it was typed wrongly. Their first place, starting diet, intake weight and age estimate move with it.",
+        signInButtons: "Which sign-in buttons this shelter's login page shows: Google, Microsoft or both.",
         diets:
           "The food list staff pick from: names, units, the daily amount for each size, the standard diet, and the units each is bought and counted in.",
         security:

@@ -74,7 +74,8 @@ export type NewCardKey =
   | "foundation_id_copies"
   | "view_foundation_papers"
   | "run_merch_shop"
-  | "review_animal_reports";
+  | "review_animal_reports"
+  | "sign_in_settings";
 
 export type CardKey = JobKey | NewCardKey;
 
@@ -230,6 +231,9 @@ const NEW_CARDS: Record<NewCardKey, NewCard> = {
   run_merch_shop: { includes: [], bundle: [{ activity: "merch.manage", level: "edit" }], opens: "/management/merch-shop" },
   // 0372 (#z1qn7): the staff side of the public report-an-animal form: see what has come in and mark it handled. Exactly animal_report.manage at edit.
   review_animal_reports: { includes: [], bundle: [{ activity: "animal_report.manage", level: "edit" }], opens: "/management/animal-reports" },
+  // 0456 (#prvpk app half): choose which sign-in buttons this shelter's login page draws. Exactly shelter.sign_in_providers. It changes what
+  // is SHOWN, never what is refused, and nothing reads the choice or a login's provider to grant anything. Given to no role.
+  sign_in_settings: { includes: [], bundle: [{ activity: "shelter.sign_in_providers" }], opens: "/admin/sign-in-buttons" },
   recurring_jobs: {
     includes: [],
     bundle: [{ activity: "recurring.manage" }, { activity: "recurring.do_any" }, { activity: "recurring.do_own" }],
@@ -518,6 +522,7 @@ const NEW_CARD_LABEL: Record<NewCardKey, (t: Dictionary) => string> = {
   view_foundation_papers: (t) => t.appHome.cards.viewFoundationPapers,
   run_merch_shop: (t) => t.appHome.cards.runMerchShop,
   review_animal_reports: (t) => t.appHome.cards.reviewAnimalReports,
+  sign_in_settings: (t) => t.appHome.cards.signInSettings,
   food_forecast: (t) => t.appHome.cards.foodForecast,
   medicine_forecast: (t) => t.appHome.cards.medicineForecast,
   view_cashflow: (t) => t.appHome.cards.viewCashflow,

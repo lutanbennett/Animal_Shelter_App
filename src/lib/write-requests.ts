@@ -100,6 +100,7 @@ export const WRAPPED_WRITE_PATHS = [
   "/admin/facility-map",
   "/admin/immunization-types",
   "/admin/intake-date",
+  "/admin/sign-in-buttons",
   "/admin/medications",
   "/admin/procedure-types",
   "/platform",

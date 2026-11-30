@@ -20,6 +20,7 @@ import {
   loginExists,
   mapShelterHost,
   setShelterSite,
+  showAllSignInButtons,
   checkShelterHost,
   checkShelterHosts,
   type HostAnswer,
@@ -859,6 +860,29 @@ export function ProductAdminPanel({
                 )}
                 {note(`site:${s.id}`)}
                 <p className="max-w-prose text-xs text-muted">{p.siteHelp}</p>
+              </div>
+              <div className="flex flex-col gap-2 pb-2">
+                <h3 className={h4}>{p.signInAllTitle}</h3>
+                {canWrite && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <ActionButton
+                      icon={ACTION_ICONS.add}
+                      variant="secondary"
+                      compact
+                      disabled={pending}
+                      onClick={() =>
+                        startTransition(async () => {
+                          const r = await call((id) => showAllSignInButtons(s.id, id));
+                          say(`signin:${s.id}`, r.ok, r.ok ? p.signInAllSet : (r.error ?? ""));
+                        })
+                      }
+                    >
+                      {p.signInAllAction}
+                    </ActionButton>
+                  </div>
+                )}
+                {note(`signin:${s.id}`)}
+                <p className="max-w-prose text-xs text-muted">{p.signInAllHelp}</p>
               </div>
               <h3 className={h4}>{p.addressesTitle}</h3>
               {s.hosts && s.hosts.length > 0 && <p className="text-xs text-muted">{p.websiteUnchecked}</p>}

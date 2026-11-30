@@ -63,11 +63,13 @@ test("an unreadable column reads as null (everything), never as nothing", () => 
 });
 
 test("the save refuses an empty choice, an unknown name, and hiding the saver's own provider", () => {
-  assert.equal(choiceRefusal([], "google"), "empty");
-  assert.equal(choiceRefusal(["microsoft"], null), "unknown");
-  assert.equal(choiceRefusal(["azure"], "google"), "ownProvider");
-  assert.equal(choiceRefusal(["google"], "azure"), "ownProvider");
-  assert.equal(choiceRefusal(["google"], "google"), null);
-  assert.equal(choiceRefusal(["azure"], "email"), null);
-  assert.equal(choiceRefusal(["azure"], null), null);
+  assert.equal(choiceRefusal([], ["google"]), "empty");
+  assert.equal(choiceRefusal(["microsoft"], []), "unknown");
+  assert.equal(choiceRefusal(["azure"], ["google"]), "ownProvider");
+  assert.equal(choiceRefusal(["google"], ["azure"]), "ownProvider");
+  assert.equal(choiceRefusal(["google"], ["google"]), null);
+  assert.equal(choiceRefusal(["azure"], ["email"]), null);
+  assert.equal(choiceRefusal(["azure"], []), null);
+  // linked to both: keeping either one keeps a way back in
+  assert.equal(choiceRefusal(["azure"], ["google", "azure"]), null);
 });

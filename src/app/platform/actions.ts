@@ -268,6 +268,29 @@ export async function setShelterSite(shelterId: string, site: "open" | "locked" 
   });
 }
 
+/**
+ * Put every sign-in button back on a shelter's login page (#prvpk): the way back from outside for a shelter that hid the button
+ * its own people use. Sets shelters.sign_in_providers to null through product_admin_set_shelter_sign_in_providers (0456), which
+ * raises for anyone who is not a product administrator at aal2, like every other setter here.
+ */
+export async function showAllSignInButtons(shelterId: string, requestId: string | null): Promise<ActionResult> {
+  const { t } = await getT();
+  const e = t.admin.productAdmin.errors;
+  const supabase = await createClient();
+  return runWriteAction("productAdmin.signInAll", write(t), { id: requestId, action: "productAdmin.signInAll", db: supabase }, async () => {
+    if (!(await isProductAdmin())) return { ok: false, error: e.notProductAdmin };
+    if (!(await hasTwoStep())) return { ok: false, error: e.needsTwoStep };
+    if (!UUID.test(shelterId)) return { ok: false, error: e.badId };
+    const { error } = await supabase.rpc("product_admin_set_shelter_sign_in_providers", { p_shelter: shelterId, p_providers: null });
+    if (error) {
+      const msg = shelterError(e, error.code, e.badId, e.badId, "changing the sign-in buttons");
+      return msg ? { ok: false, error: msg } : databaseFailure("productAdmin.signInAll", error, t.common);
+    }
+    revalidatePath("/platform");
+    return { ok: true };
+  });
+}
+
 export type HostAnswer = { answers: boolean; status: number | null };
 
 /**

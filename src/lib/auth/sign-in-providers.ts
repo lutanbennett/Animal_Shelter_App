@@ -2,9 +2,11 @@
  * The sign-in providers the login screen offers, in one place (#othsg,
  * docs/decisions/2026-11-30-microsoft-signin-beside-google.md).
  *
- * Supabase Auth runs several providers at once, so every shelter gets every
- * button: a shelter on Gmail and a shelter on Outlook run the same build with
- * nothing to configure per customer.
+ * Supabase Auth runs several providers at once. Which of them a shelter's login
+ * page DRAWS is that shelter's own choice since #prvpk (shelters.sign_in_providers,
+ * 0455; docs/decisions/2026-11-30-shelter-picks-its-sign-in-buttons.md), which
+ * deliberately reverses #othsg's every-shelter-gets-every-button. Hiding a button
+ * is not blocking a provider: providers are switched on per Supabase project.
  *
  * WHICH PROVIDER A PERSON SIGNED IN WITH IS NOT A PERMISSION. Nothing may read
  * it to grant or deny anything: what a login can do is decided by its cards
@@ -46,8 +48,11 @@ export const PROVIDER_ERROR_CODE = { google: "google", azure: "microsoft" } as c
  */
 export const PROVIDER_COOKIE = "auth_provider";
 
-/** Which buttons to draw. Google is always true: it was the only way in before this list, and stays so. */
-export type OfferedProviders = { google: true; azure: boolean };
+/**
+ * Which buttons to draw. Since #prvpk a shelter may hide Google, so this is a boolean; the floor (at least one button,
+ * and Google when nothing else is left) lives in offeredFor(), never in the type.
+ */
+export type OfferedProviders = { google: boolean; azure: boolean };
 
 /** Reads Supabase Auth's `/auth/v1/settings` reply; anything unreadable offers Google alone. */
 export function providersFromSettings(settings: unknown): OfferedProviders {
@@ -79,13 +84,15 @@ export function offeredFor(environment: OfferedProviders, choice: readonly SignI
 
 /**
  * The two save guards (#prvpk 1 and 2), pure so they are tested. Returns the refusal, or null when the save may go
- * ahead. `ownProvider` is the provider of the session doing the save; null when it cannot be read (an email login
- * has "email"), in which case only guard 1 applies. This reads the saver's own provider to protect THEM from locking
+ * ahead. `ownProviders` are the providers the saver's own login is linked to (app_metadata.provider and .providers):
+ * the choice must keep at least one of them that is a sign-in button, or the saver could not get back in. An email-only
+ * login has none, and then only guard 1 applies. This reads the saver's own providers to protect THEM from locking
  * themself out; it grants or denies nothing to anyone.
  */
-export function choiceRefusal(choice: readonly string[], ownProvider: string | null): "empty" | "unknown" | "ownProvider" | null {
+export function choiceRefusal(choice: readonly string[], ownProviders: readonly string[]): "empty" | "unknown" | "ownProvider" | null {
   if (choice.length === 0) return "empty";
   if (choice.some((c) => !(SIGN_IN_PROVIDERS as readonly string[]).includes(c))) return "unknown";
-  if (ownProvider && (SIGN_IN_PROVIDERS as readonly string[]).includes(ownProvider) && !choice.includes(ownProvider)) return "ownProvider";
+  const mine = ownProviders.filter((p) => (SIGN_IN_PROVIDERS as readonly string[]).includes(p));
+  if (mine.length && !mine.some((p) => choice.includes(p))) return "ownProvider";
   return null;
 }
