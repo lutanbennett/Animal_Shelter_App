@@ -69,7 +69,7 @@ import { withShelter } from "./shelter.mjs";
 import { siteIsOpenForCache } from "./cache-guard.mjs";
 import { handleCspReport } from "./csp-report.mjs";
 import { withSecurityHeaders } from "./security-headers.mjs";
-import { runLabelDrafts, runTranslations } from "./translations.mjs";
+import { labelDraftsMaxSubrequests, runLabelDrafts, runTranslations, translationsMaxSubrequests } from "./translations.mjs";
 import { reportWriterRun, reportStage } from "./writer-runs.mjs";
 import { recordHeartbeat, finishHeartbeat } from "./heartbeat.mjs";
 import { runTrialNotice } from "./trial-notice.mjs";
@@ -239,11 +239,15 @@ const worker = {
         await reportStage(env, "calendar-sweep", line, stages);
         meter.stage("calendar-sweep");
       };
+      // A late stage starts only if what is left covers the most its own code can spend; "more than nothing" let it begin
+      // on a sliver and spend the heartbeat's reserve (the 11:30 test tick of 2026-11-30 died that way or near it).
+      const short = (need) => `too little subrequest budget left (${meter.left} after ${meter.used} of ${SUBREQUEST_LIMIT}, needs up to ${need})`;
       const writers = async (first) => {
         // Machine-drafted translations (worker/translations.mjs), after the alerts so they can never delay one.
         // runTranslations catches its own errors and returns them in its summary.
-        if (meter.left <= 0) {
-          stages.push(`translations: ${first ? `skipped, ${spent()} even going first` : `stood aside, ${spent()}; goes first next tick`}`);
+        const tNeed = translationsMaxSubrequests(env);
+        if (meter.left < tNeed) {
+          stages.push(`translations: ${first ? `skipped, ${short(tNeed)} even going first` : `stood aside, ${short(tNeed)}; goes first next tick`}`);
         } else {
           const t = await runTranslations(env);
           stages.push(`translations: drafted ${t.drafted}, failed ${t.failed}${t.note ? `, ${t.note}` : ""}`);
@@ -251,10 +255,12 @@ const worker = {
         meter.stage("translations");
         // Labels: signs in as the machine login if one is configured, else does nothing. Its outcome is recorded (0408)
         // so a failure shows on System status and in the alert mail, not just in this log.
-        if (meter.left <= 0 && !first) {
-          stages.push(`label-drafts: stood aside, ${spent()}; goes first next tick`);
+        // Its need includes its own run record, which the reserve also covers when it stands aside short going first.
+        const lNeed = labelDraftsMaxSubrequests(env);
+        if (meter.left < lNeed && !first) {
+          stages.push(`label-drafts: stood aside, ${short(lNeed)}; goes first next tick`);
         } else {
-          const labels = meter.left <= 0 ? { outcome: "failed", note: `skipped: ${spent()} even going first` } : await runLabelDrafts(env);
+          const labels = meter.left < lNeed ? { outcome: "failed", note: `skipped: ${short(lNeed)} even going first` } : await runLabelDrafts(env);
           stages.push(`label-drafts: ${labels.outcome}${labels.note ? `, ${labels.note}` : ""}`);
           await reportWriterRun(env, "label-drafts", labels);
         }
