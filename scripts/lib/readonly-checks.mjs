@@ -403,7 +403,7 @@ export const CHECKS = {
       `verdict: ${cronVerdict(r)}`,
       // #9mln7: each row named (shelter key, a hash of its calendar id, when the row was made) and judged on its own, so a dead
       // connection can no longer hide behind a live one. `token held` below is the poll's sync cursor, NOT the Google sign-in.
-      ...(r.state.length ? r.state.map(pollRowLine) : ["poll: no calendar_sync_state row (the poll has never run)."]),
+      ...(r.state.length ? pollRows(r.state).map((x) => pollRowLine(x)) : ["poll: no calendar_sync_state row (the poll has never run)."]),
       `poll verdict: ${pollVerdict(r.state)}`,
       ...r.migrations.map((m) => `migration ${m.file} applied ${m.at}`),
     ],
