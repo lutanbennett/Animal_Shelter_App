@@ -133,5 +133,6 @@
   "rcptn": "Cannot access receipt numbers",
   "rcpsx": "Change a receipt series set wrongly",
   "nutmx": "Rejected MAXAGE line on the Pi",
-  "pcedt": "Redesign the product content editor"
+  "pcedt": "Redesign the product content editor",
+  "cprdr": "Cooper page hidden despite photo"
 }
