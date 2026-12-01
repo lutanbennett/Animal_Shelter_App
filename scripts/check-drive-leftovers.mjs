@@ -1,19 +1,21 @@
 #!/usr/bin/env node
 // READ-ONLY. After drive-remap-ids.mjs (#rqv5c): is every Drive id in this database one of the copies?
 //
-//   node scripts/check-drive-leftovers.mjs --map <file> [--env uat|test]
+//   node scripts/check-drive-leftovers.mjs --map <file> [--env uat|test|production]
 //
 // drive-remap-ids.mjs rewrites only the ids it has a copy for, and its re-run "all zeros" counts only
 // ORIGINAL ids from the map. A record pointing at a Drive file OUTSIDE the copied tree is invisible to
 // both, and on UAT it would still name a production file a tester could delete. This counts, per
 // *drive_file_id / *drive_folder_id column, the non-empty ids that are not a copy. It changes nothing.
 //
-// Same guard as drive-remap-ids.mjs: only a project src/lib/app-env.ts calls "dev" or "uat".
+// It only reads (two selects), so since 2026-12-01 it also runs on production, as the last step of the Drive move
+// (docs/drive-move-production-run.md). --env must match the project src/lib/app-env.ts says it reached.
 // Prints table and column names and counts only.
 import fs from "node:fs";
 import { loadEnv, projectRef } from "./lib/env.mjs";
 import { exitWith } from "./lib/exit.mjs";
-import { parseMap, leftoverSql, WRITABLE_APP_ENVS } from "./lib/drive-map.mjs";
+import { parseMap, leftoverSql } from "./lib/drive-map.mjs";
+import { checkEnvironment } from "./lib/drive-move-guards.mjs";
 import { appEnvForSupabaseUrl } from "../src/lib/app-env.ts";
 
 const argv = process.argv.slice(2);
@@ -25,13 +27,11 @@ const envName = arg("--env", "uat");
 const MAP = arg("--map");
 
 async function main() {
-  if (envName === "production") throw new Error("Refusing --env production: this check is for the copies, dev or UAT.");
   if (!MAP || !fs.existsSync(MAP)) throw new Error("Pass --map <file> from drive-copy-tree.mjs.");
   const env = loadEnv(envName);
   const appEnv = appEnvForSupabaseUrl(env.NEXT_PUBLIC_SUPABASE_URL ?? "");
-  if (!WRITABLE_APP_ENVS.has(appEnv)) {
-    throw new Error(`Refusing: ${projectRef(env)} is "${appEnv}" by src/lib/app-env.ts. Only dev and uat. Nothing was sent.`);
-  }
+  const envErr = checkEnvironment(envName, appEnv, projectRef(env));
+  if (envErr) throw new Error(envErr);
   const ref = projectRef(env);
   const query = async (sql) => {
     const r = await fetch(`https://api.supabase.com/v1/projects/${ref}/database/query`, {

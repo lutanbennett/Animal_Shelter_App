@@ -2,8 +2,8 @@
 // Move a shelter's Drive tree into the shelter's OWN Google account (#rqv5c), after the Director has connected it from Settings.
 // The connect flow stored her consent STAGED (shelter_drive_credentials.staged, 0435), so nothing has changed for anyone yet.
 //
-//   node scripts/drive-move-to-shelter-account.mjs --env test|uat [--shelter lanna] [--source <folderId>] [--map <file>]
-//                                                  [--apply] [--go-live]
+//   node scripts/drive-move-to-shelter-account.mjs --env test|uat|production [--shelter lanna] [--source <folderId>] [--map <file>]
+//                                                  [--apply] [--go-live] [--backup <file>]
 //
 // THREE STEPS, each a flag, none implied by another:
 //   (no flag)   DRY RUN. Walks the old tree, counts folders/files/bytes, reads the new account's free space. Writes nothing.
@@ -16,14 +16,22 @@
 //               a fresh walk of the old tree finds every file already in the map.
 //
 // NEVER WRITES TO THE SOURCE: against the old account it only lists and downloads (files.list, files.get alt=media). It never
-// updates, moves, trashes or deletes. REFUSES PRODUCTION: dev or UAT only, by --env and by the project src/lib/app-env.ts says it
-// is, the same guard as drive-remap-ids.mjs. Production is the Director's consent plus Lutan's run, with a backup, as a deliberate decision.
+// updates, moves, trashes or deletes. --env must match the project src/lib/app-env.ts says it reached, or it refuses.
+// PRODUCTION (docs/decisions/2026-12-01-drive-move-production-path.md; the steps: docs/drive-move-production-run.md): the dry run
+// is free; --apply and --go-live each also need --backup <a lannacare-production dump made in the last 6 hours on this computer>
+// AND a sentence typed at the keyboard naming the step, the shelter and the new account (no flag can stand in for it, and it
+// refuses when nobody is at a keyboard). It refuses, in words, when the Director has not connected the shelter's account yet,
+// and when the "new" account is the old one: it never copies into the foundation's own Drive.
 // Prints counts and names, never a token. A file that is not a binary (a Google Doc/Sheet) is listed as skipped, not exported.
 import fs from "node:fs";
 import { loadEnv, projectRef } from "./lib/env.mjs";
 import { exitWith } from "./lib/exit.mjs";
 import { decryptSecret } from "../src/lib/google/drive-credentials-crypto.ts";
 import { appEnvForSupabaseUrl } from "../src/lib/app-env.ts";
+import { createInterface } from "node:readline/promises";
+import {
+  checkAccounts, checkBackupFile, checkConfirmation, checkDestination, checkEnvironment, confirmationPhrase,
+} from "./lib/drive-move-guards.mjs";
 
 const argv = process.argv.slice(2);
 const arg = (n, d) => { const i = argv.indexOf(n); return i > -1 ? argv[i + 1] : d; };
@@ -89,11 +97,18 @@ async function walk(tok, root) {
 }
 
 async function main() {
-  if (envName === "production") throw new Error("Refusing --env production: this script only ever writes to dev or UAT.");
+  const PROD = envName === "production";
   const env = loadEnv(envName);
   const appEnv = appEnvForSupabaseUrl(env.NEXT_PUBLIC_SUPABASE_URL ?? "");
-  if (appEnv !== "dev" && appEnv !== "uat") throw new Error(`Refusing: ${projectRef(env)} is "${appEnv}" by src/lib/app-env.ts. Only dev and uat are allowed.`);
-  for (const k of ["GOOGLE_OAUTH_CLIENT_ID", "GOOGLE_OAUTH_CLIENT_SECRET", "GOOGLE_OAUTH_REFRESH_TOKEN", "DRIVE_CREDENTIALS_KEY"]) if (!env[k]) throw new Error(`${k} is not set for --env ${envName}.`);
+  const envErr = checkEnvironment(envName, appEnv, projectRef(env));
+  if (envErr) throw new Error(envErr);
+  // Before any Drive or database read, so a missing or stale backup costs nothing to find out.
+  if (PROD && (APPLY || GO_LIVE)) {
+    const b = checkBackupFile(arg("--backup"));
+    if (b) throw new Error(b);
+    if (!process.stdin.isTTY) throw new Error("A production write must be confirmed by a person typing at the keyboard; there is no keyboard here (stdin is not a terminal). Nothing was done.");
+  }
+  for (const k of ["GOOGLE_OAUTH_CLIENT_ID", "GOOGLE_OAUTH_CLIENT_SECRET", "GOOGLE_OAUTH_REFRESH_TOKEN"]) if (!env[k]) throw new Error(`${k} is not set for --env ${envName}.`);
   const ref = projectRef(env);
   const query = async (sql) => {
     const r = await fetch(`https://api.supabase.com/v1/projects/${ref}/database/query`, {
@@ -108,8 +123,8 @@ async function main() {
   const [row] = await query(`select s.id, s.drive_root_folder_id, c.staged, c.oauth_client_id, c.oauth_client_secret_enc, c.refresh_token_enc, c.drive_account_email
       from shelters s left join shelter_drive_credentials c on c.shelter_id = s.id where s.key = ${lit(SHELTER)}`);
   if (!row) throw new Error(`No shelter with key ${SHELTER}.`);
-  if (!row.refresh_token_enc) throw new Error("This shelter has no stored Google connection. The Director connects it from Settings first.");
-  if (!row.staged) throw new Error("The connection is already live (staged = false). Nothing to move; refusing so a live account is never re-pointed.");
+  const destErr = checkDestination(row, { hasKey: !!env.DRIVE_CREDENTIALS_KEY });
+  if (destErr) throw new Error(destErr);
 
   const oldTok = tokenSource({ label: "old", id: env.GOOGLE_OAUTH_CLIENT_ID, secret: env.GOOGLE_OAUTH_CLIENT_SECRET, refresh: env.GOOGLE_OAUTH_REFRESH_TOKEN });
   const newTok = tokenSource({ label: "new", id: row.oauth_client_id, secret: await decryptSecret(row.oauth_client_secret_enc, env.DRIVE_CREDENTIALS_KEY), refresh: await decryptSecret(row.refresh_token_enc, env.DRIVE_CREDENTIALS_KEY) });
@@ -130,12 +145,26 @@ async function main() {
   console.log(`Env ${envName} (${appEnv}), shelter ${SHELTER}. OLD account ${oldWho} -> NEW account ${newAbout.user?.emailAddress}.`);
   console.log(`Source "${rootInfo.name}": ${folders.length} folders, ${files.length} files, ${gb(bytes)}; ${skipped.length} Google-native files skipped (not exported).`);
   console.log(`New account free space: ${free === null ? "unlimited" : gb(free)}. Already mapped: ${mapped.size} (${MAP}).`);
+  const acctErr = checkAccounts(oldWho, newAbout.user?.emailAddress);
+  if (acctErr) throw new Error(acctErr);
   const fits = free === null || free > bytes;
   if (!fits) { console.log("Fits: NO. Stop."); return 1; }
 
   if (!APPLY && !GO_LIVE) { console.log("DRY RUN: nothing was written anywhere. --apply copies; --go-live finishes."); return 0; }
 
+  // Production: the person types what is about to happen, once per step, after reading the counts above.
+  const confirm = async (step) => {
+    if (!PROD) return;
+    const phrase = confirmationPhrase(step, SHELTER, newAbout.user?.emailAddress);
+    const rl = createInterface({ input: process.stdin, output: process.stdout });
+    const typed = await rl.question(`PRODUCTION. To go ahead, type exactly:  ${phrase}
+> `).finally(() => rl.close());
+    const e = checkConfirmation(typed, phrase);
+    if (e) throw new Error(e);
+  };
+
   if (APPLY) {
+    await confirm("apply");
     if (!newRoot) {
       const r = await json(newTok, "/files?fields=id", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: rootInfo.name, mimeType: FOLDER }) });
       newRoot = r.id; record({ from: SOURCE, to: newRoot, kind: "root", path: rootInfo.name });
@@ -178,6 +207,7 @@ async function main() {
     if (!newRoot) throw new Error("No new root in the map: run --apply first.");
     const unmapped = [...folders, ...files].filter((x) => !mapped.has(x.id));
     if (unmapped.length) throw new Error(`${unmapped.length} item(s) in the old tree are not copied yet (first: ${unmapped[0].path}). Run --apply again, then --go-live straight after.`);
+    await confirm("go-live");
     const pairs = [...mapped].filter(([a, b]) => ID.test(a) && ID.test(b));
     const cols = await query(`select c.table_name t, c.column_name c from information_schema.columns c join information_schema.tables x using (table_schema, table_name)
       where c.table_schema='public' and x.table_type='BASE TABLE' and c.data_type='text' and c.column_name ~ 'drive_(file|folder)_id$' order by 1,2`);
