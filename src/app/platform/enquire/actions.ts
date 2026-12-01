@@ -30,7 +30,7 @@ async function mailOwner(row: EnquiryFields, wantsTrial: boolean) {
   try {
     const to = process.env.SHELTER_ENQUIRY_MAIL_TO?.trim();
     const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-    const url = platformUrl("/api/releases/mail") ?? appUrl("/api/releases/mail") // test and UAT have no platform host; only there may the staff address stand in;
+    const url = platformUrl("/api/releases/mail") ?? appUrl("/api/releases/mail") // every deployed environment sets PLATFORM_HOST (#pltst); the staff address stands in only under next dev, which has none
     if (!to || !key || !url) return;
     const lines = [
       `Shelter: ${row.shelterName}`,
