@@ -36,7 +36,7 @@ const flag = (f, fallback) => {
 };
 const READING = rest.includes("--reading");
 const COUNT = Number(flag("--count", "20"));
-const MODELS = flag("--models", "@cf/meta/llama-3.3-70b-instruct-fp8-fast,@cf/google/gemma-3-12b-it").split(",");
+const MODELS = flag("--models", "@cf/meta/llama-3.3-70b-instruct-fp8-fast,@cf/meta/llama-4-scout-17b-16e-instruct").split(",");
 const PORT = Number(flag("--port", "8799"));
 
 const env = loadEnv(envName);
@@ -69,7 +69,7 @@ if (READING) {
 
 const pick = (select) =>
   `select t from (select distinct trim(t) t from (${select}) s where length(trim(t)) >= 12) d order by md5(t) limit ${COUNT}`;
-const bios = (await sql(pick("select bio t from residents"))).map((r) => r.t).filter((t) => t.length >= 40);
+const bios = (await sql(pick("select bio t from residents where length(trim(bio)) >= 40"))).map((r) => r.t);
 const clinical = (
   await sql(
     pick(
@@ -134,7 +134,7 @@ async function run(model, { text, tier }) {
     });
     const body = await r.json().catch(() => ({ error: `HTTP ${r.status}` }));
     if (!body.error) return body;
-    if (attempt === 3) return { text: "", rejected: `the model call failed: ${body.error}` };
+    if (attempt === 3) return { text: "", failed: body.error };
   }
 }
 
@@ -184,7 +184,11 @@ const card = (item, n) => {
   const [a, b] = versions(item).map((k) => item.out[k]);
   const v = (o, label) =>
     `<div class="v"><h3>${label}</h3>${o.text ? para(o.text) : "<em>(nothing came back)</em>"}${
-      o.rejected ? `<div class="warn">The app's own check would have refused this draft: ${esc(o.rejected)}</div>` : ""
+      o.failed
+        ? `<div class="warn">The program could not be reached for this item: ${esc(o.failed)}</div>`
+        : o.rejected
+          ? `<div class="warn">The app's own check would have refused this draft: ${esc(o.rejected)}</div>`
+          : ""
     }</div>`;
   return `<section class="item"><div class="kind">Item ${n} · ${item.kind}</div>
   <div class="src">${para(item.text)}</div>
@@ -230,13 +234,13 @@ writeFileSync(
 ${items
   .map((it, i) => {
     const [a, b] = versions(it);
-    const refused = it.out.map((o, k) => (o.rejected ? `${MODELS[k].split("/").pop()}` : "")).filter(Boolean).join(", ");
+    const refused = it.out.map((o, k) => (o.rejected || o.failed ? `${MODELS[k].split("/").pop()}${o.failed ? " (call failed)" : ""}` : "")).filter(Boolean).join(", ");
     return `<tr><td>${i + 1}</td><td>${it.kind}</td><td>${esc(MODELS[a])}</td><td>${esc(MODELS[b])}</td><td>${refused || "—"}</td></tr>`;
   })
   .join("\n")}
 </table></html>`,
 );
 
-const refusedBy = MODELS.map((m, k) => `${m}: ${items.filter((it) => it.out[k].rejected).length} refused`);
+const refusedBy = MODELS.map((m, k) => `${m}: ${items.filter((it) => it.out[k].rejected).length} refused, ${items.filter((it) => it.out[k].failed).length} failed`);
 console.log(`Wrote ${folder}\n  comparison.html (for the managers)\n  answer-key.html (keep back)\n  ${refusedBy.join("\n  ")}`);
 await exitWith(0);
