@@ -158,7 +158,7 @@ Automated checks by: Claude  Date: 2026-12-01
 
 ### Manual verification
 
-- [ ] The manual list above is empty, or every item in it was checked by a person
+- [ ] The manual list above is empty, or every item in it was checked by a person — pending: the two rows in Left for manual verification need the console on a deployed build with a product-admin login and two-step
 
 Manual verification by: pending: the two rows above need the console on a deployed build with a product-admin login and two-step
 
