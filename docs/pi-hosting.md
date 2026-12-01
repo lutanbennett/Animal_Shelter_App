@@ -437,6 +437,8 @@ sudo systemctl daemon-reload && sudo systemctl restart ups-shutdown
 `UPS_SHUTDOWN_VOLTS` (23.5), `UPS_WARN_VOLTS` (24.3), `UPS_SHUTDOWN_MINUTES` (90),
 `UPS_WARN_MINUTES` (60), `UPS_POLL_SECONDS` (20).
 
+**What is actually on the Pi (read 2026-12-01, `#upsbk`).** This watcher is **not installed yet**: the block below has not been run, so `systemctl status ups-shutdown` answers `not-found` and that reading is true. `ups-shutdown.service` is the name it will have once it is. Do not read `ups-monitor.service` instead: that is Debian’s old NUT name, shipped **masked** (a link to `/dev/null`, so it can never start), and it is not this watcher. What runs today is NUT itself: `nut-driver@ups`, `nut-server` and `nut-monitor` (also called `upsd` and `upsmon`). `docs/decisions/2026-12-01-ups-backstop-read.md` has the detail.
+
 ### One-time setup (Lutan, on the Pi)
 
 It runs as root because it calls `systemctl poweroff`, so every step below needs the password.
