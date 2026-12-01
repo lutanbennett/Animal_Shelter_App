@@ -64,3 +64,6 @@ appsheet-export/
 # Prebuilt manual PDFs (scripts/build-manual-pdf.mjs)
 /.manual-pdf/
 /.manual-pdf-build/
+
+# The Drive move's id maps (#rqv5c): kept beside the checkout after a run, never committed.
+drive-move-map.*.jsonl

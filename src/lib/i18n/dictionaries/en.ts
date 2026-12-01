@@ -1266,6 +1266,26 @@ const en = {
         fixLocation: "The town or country is too long (up to 200 characters).",
         fixMessage: "The message is too long (up to 4000 characters).",
       },
+      // #cjfaq (2026-12-01): the questions a shelter asks before it enquires. Every answer has a source, listed in
+      // docs/decisions/2026-12-01-product-faq.md; an answer with no source does not go here. Price, support and terms are left out on purpose.
+      faq: {
+        navLabel: "Questions",
+        searchTitle: "Questions shelters ask | CooperJaidee",
+        metaDescription: "How people sign in, where a shelter’s records are kept, how they are backed up, which languages CooperJaidee speaks, and what happens if a shelter leaves.",
+        heading: "Questions shelters ask",
+        lead: "The things a shelter usually wants to know before it gets in touch. If your question is not here, send us an enquiry.",
+        enquire: "Send an enquiry",
+        items: [
+          { q: "Who is CooperJaidee for?", a: "Animal shelters and rescues. It was built with a working shelter in Thailand and is used there every day, by the people who care for the animals, the vets and the people who run the place." },
+          { q: "How do our staff sign in?", a: "Each person signs in with their own Google account, so there is no separate password for them to remember or for us to keep. Signing in with a Microsoft account has been built and is not switched on yet. Each person only sees and does what the shelter has given them access to." },
+          { q: "Where are our records kept?", a: "The shelter’s records are kept in a database that only signed-in staff of your shelter can read. Other shelters cannot see your records, and you cannot see theirs." },
+          { q: "Where do our photos and documents go?", a: "Into your shelter’s own Google Drive, which you connect yourselves. The files stay in your account and remain yours: you can open them in Google Drive at any time, whether or not you stay with CooperJaidee." },
+          { q: "Is our data backed up?", a: "Yes. The records are backed up every night, the backups are encrypted, and each one is kept for two weeks. Restoring from a backup is not just a plan on paper: it has been done for real, more than once." },
+          { q: "Which languages does it speak?", a: "English and Thai. Each person can use the app in either language, and the shelter’s public website can be shown in both." },
+          { q: "What happens if we leave?", a: "Your shelter is closed, not wiped. We never delete a departing shelter’s records: its history stays with us, safely kept, even after you have gone. You receive a copy of your shelter’s records, and your photos and documents are already in your own Google Drive. Your web address is not given to anyone else: it goes on showing a plain page saying the shelter is closed." },
+          { q: "What does it cost, and what support is included?", a: "We talk about this with each shelter when you enquire." },
+        ],
+      },
       /** The product page at the platform front door: what CooperJaidee is, for a shelter deciding whether to join. */
       about: {
         searchTitle: "Animal shelter management software | CooperJaidee",

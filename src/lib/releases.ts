@@ -70,6 +70,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  "The CooperJaidee product site has a new Questions page, linked from its menu, answering what a shelter asks before it gets in touch: how people sign in, where records and photos are kept, backups, languages, and what happens if a shelter leaves. In English and Thai.",
   { text: "Platform console, Setting up: every step now offers its own control as soon as it can be done, instead of only the first one still outstanding. A shelter whose web address was not set yet showed later steps, including Receipt numbers, with nothing to press. The web-address step now says that the address is set on the Website tab.", admin: true },
   "Signed in on the CooperJaidee product site, the top of the page now has a way back in: Open the console for product administrators, or My shelters for anyone who works at a shelter. The Staff login link there now keeps you on the product site.",
   { text: "On Platform → Content, lines that no product page shows any more are now marked as such and can no longer be edited, only removed, so an edit can no longer seem to do nothing.", admin: true },
