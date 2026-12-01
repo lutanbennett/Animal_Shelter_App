@@ -1,0 +1,41 @@
+# Watches the UPS battery VOLTAGE and shuts the Pi down while there is still charge left (#upsdn).
+# Installed by hand; see docs/pi-hosting.md, "Shutting down before the UPS battery runs out".
+# __REPO__ is rewritten on install.
+#
+# It does NOT replace nut-monitor, which keeps running: NUT's own shutdown is armed on
+# battery.charge.low, and on this unit that reading was measured about 35 points optimistic under
+# load (docs/decisions/2026-12-01-ups-shutdown-on-voltage.md). This fires first, on voltage.
+#
+# Runs as root because it calls systemctl poweroff. Deliberately NOT sandboxed with ProtectHome or
+# PrivateTmp: the repo it runs from lives under /home, and a sandbox that broke the poweroff would
+# fail in the one minute a year it matters. It reads one loopback socket and writes two files.
+[Unit]
+Description=Shut the Pi down cleanly before the UPS battery runs out
+Documentation=file://__REPO__/docs/decisions/2026-12-01-ups-shutdown-on-voltage.md
+After=nut-server.service nut-monitor.service
+Wants=nut-server.service
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=__REPO__
+# The numbers. Volts are measured and honest on this unit; the floor is a conservative default and
+# not a measured figure — the decision file says so plainly and the CSV log is how to improve it.
+Environment=UPS_SHUTDOWN_VOLTS=23.5
+Environment=UPS_WARN_VOLTS=24.3
+# Minutes on battery, whatever the voltage says. The measured hold-up on 2026-12-01 was about
+# two hours, so 90 leaves roughly half an hour for a battery that is older or started part-charged.
+Environment=UPS_SHUTDOWN_MINUTES=90
+Environment=UPS_WARN_MINUTES=60
+Environment=UPS_POLL_SECONDS=20
+Environment=UPS_VOLT_LOG=/var/log/ups-voltage.csv
+Environment=UPS_STATUS_FILE=/var/lib/ups-shutdown/status.json
+# The warning is Node noticing that src/lib/status/ups.ts has no "type" beside it; it is harmless
+# and would otherwise be logged on every restart of a service that is meant to be silent for years.
+ExecStart=/usr/bin/node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/pi/ups-shutdown.mjs
+# A crash, or a restart during a deploy, must not leave the Pi unwatched.
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

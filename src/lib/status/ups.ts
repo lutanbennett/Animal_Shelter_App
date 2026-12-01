@@ -14,8 +14,28 @@
  *   <- END LIST VAR ups          (or one line: ERR <CODE>)
  *   -> LOGOUT
  *
- * ONLY FOUR READINGS ARE TRUSTED ON THIS UNIT: ups.status, battery.charge,
- * battery.voltage and battery.runtime. Syndome rebadges a CyberPower chipset
+ * ONLY FOUR READINGS ARE READ AT ALL ON THIS UNIT: ups.status, battery.charge,
+ * battery.voltage and battery.runtime.
+ *
+ * CORRECTED 2026-12-01, AND THE CORRECTION MATTERS: battery.charge and
+ * battery.runtime ARE NOT TRUSTWORTHY WHILE DISCHARGING, which is the only time
+ * anything is asked of them. Measured on a real mains cut: an hour in, the charge
+ * read 95 and the runtime 3420 s; twenty seconds after the mains returned the
+ * same two readings said 40 and 1440, then climbed 40 -> 49 -> 52 -> 55 -> 58 and
+ * stopped. A battery cannot gain 18 points in four minutes, so the 95 was the
+ * false number and the truth was about 58%: the charge runs roughly 35 points
+ * OPTIMISTIC under load. battery.voltage never contradicted itself over the same
+ * hour (27.4 floating, 25.4 as the load transferred, 25.0 after an hour, 26.2
+ * recovering on charge), so it is the honest one, and
+ * scripts/pi/ups-shutdown.mjs shuts the Pi down on VOLTAGE and never on charge
+ * (docs/decisions/2026-12-01-ups-shutdown-on-voltage.md).
+ *
+ * The tile's own thresholds below still read the charge, left unchanged on
+ * purpose: what the TILE calls amber is a separate decision with its own release
+ * note, and these numbers are loose enough that even an optimistic reading turns
+ * it. Anyone tightening them should move to the voltage rather than trust these.
+ *
+ * Syndome rebadges a CyberPower chipset
  * and NUT reads it through CyberPower's map, so output.voltage says 4.2 (the
  * front panel says ~239) and the maker and serial read "1" and zeros. The
  * rest are not read, on purpose. ups.load reads 0 because, on 2026-11-29,
