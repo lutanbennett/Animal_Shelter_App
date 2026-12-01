@@ -1,0 +1,54 @@
+// exit-ok: every child process is a *Sync call and nothing opens a socket, so no handle is open at process.exit
+// A pull request cannot leave a backlog tag saying something the item no longer means (2026-12-01,
+// docs/decisions/2026-12-01-backlog-tag-guard.md). For every item in docs/backlog.md whose line this
+// PR changed:
+//   - still open, prose changed, tag byte-identical  -> FAIL (change the tag, or re-stamp since:)
+//   - ticked in this PR and still tagged              -> FAIL (remove the tag)
+//   - new item                                        -> not judged here (check-backlog-waiting does)
+//
+//   node scripts/check-backlog-tags.mjs                       # merge-base(origin/main, HEAD) vs HEAD
+//   node scripts/check-backlog-tags.mjs --base <ref> [--head <ref>]
+//
+// Reads COMMITTED content only, bare or with --base: an uncommitted edit is not seen. The bare form
+// differs from CI only in which base it defaults to (CI passes origin/<base branch>).
+import { execFileSync } from "node:child_process";
+import { compareBacklog } from "./lib/backlog-tag-guard.mjs";
+
+const FILE = "docs/backlog.md";
+const args = process.argv.slice(2);
+const opt = (name, dflt) => (args.includes(name) ? args[args.indexOf(name) + 1] : dflt);
+const base = opt("--base", process.env.GITHUB_BASE_REF ? `origin/${process.env.GITHUB_BASE_REF}` : "origin/main");
+const head = opt("--head", "HEAD");
+const git = (a) => execFileSync("git", a, { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+
+let mergeBase;
+try {
+  mergeBase = git(["merge-base", base, head]).trim();
+} catch {
+  console.error(`check-backlog-tags: cannot find a merge-base of ${base} and ${head}. Fetch it first (CI needs fetch-depth: 0).`);
+  process.exit(1);
+}
+const show = (rev) => {
+  try {
+    return git(["show", `${rev}:${FILE}`]);
+  } catch {
+    return "";
+  }
+};
+
+const { faults, counted } = compareBacklog(show(mergeBase), show(head));
+console.log(
+  `check-backlog-tags: ${FILE} at ${head} against merge-base ${mergeBase.slice(0, 8)} (${base}): ` +
+    `${counted.changedOpen} open item(s) changed, ${counted.ticked} ticked, ${counted.added} added.`,
+);
+console.log(
+  "check-backlog-tags: LIMIT - this reads a pull request's diff only. Edits made on the `backlog` branch reach main by " +
+    "`git merge backlog` with no PR, and this check never sees them.",
+);
+if (faults.length === 0) {
+  console.log("check-backlog-tags: every changed item's tag was changed, re-stamped or removed.");
+  process.exit(0);
+}
+console.log(`\ncheck-backlog-tags: ${faults.length} item(s) whose tag no longer matches this PR's edit:`);
+for (const f of faults) console.log(`  - ${f.msg}`);
+process.exit(1);
