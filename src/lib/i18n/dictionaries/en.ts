@@ -1266,6 +1266,17 @@ const en = {
         fixLocation: "The town or country is too long (up to 200 characters).",
         fixMessage: "The message is too long (up to 4000 characters).",
       },
+      // #cpstr (2026-12-01): Cooper's page. Defaults only: any line typed in /platform/content (page "cooper") is shown over these.
+      // Nothing about Cooper is said beyond the record: he was Lutan's dog, he has died, the product and the .org carry his name.
+      // docs/decisions/2026-12-01-cooper-page-words.md
+      cooper: {
+        kicker: "Where the name comes from",
+        heading: "Named for Cooper",
+        story:
+          "Cooper was a dog, and he was loved. CooperJaidee carries his name, and so does its address. He is no longer with us.\n\nThis system began as a way to look after other animals properly: to know each one by name, to keep their medicine, meals and history in one safe place, and to make sure nothing about them was forgotten when a person was tired or busy. It was built for a rescue shelter near Chiang Mai, in Thailand, and it is used there every day.\n\nNow it is offered to other shelters, in Cooper’s name, so that more animals are looked after the way he was.",
+        description: "Why the shelter system CooperJaidee carries the name of Cooper, a much-loved dog.",
+        photoAlt: "Cooper",
+      },
       // #cjfaq (2026-12-01): the questions a shelter asks before it enquires. Every answer has a source, listed in
       // docs/decisions/2026-12-01-product-faq.md; an answer with no source does not go here. Price, support and terms are left out on purpose.
       faq: {
