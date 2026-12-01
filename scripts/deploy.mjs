@@ -424,7 +424,12 @@ if (!flagged.ok) {
   );
   bail(2);
 }
-const extraDomains = domainsToReassert(flagged.hosts, routeHosts(readWranglerConfig(), envName));
+const { domains: extraDomains, skipped: reservedSkipped } = domainsToReassert(flagged.hosts, routeHosts(readWranglerConfig(), envName));
+// A reserved name (RFC 2606) is skipped, never sent to Cloudflare, and said out loud on every run including --plan,
+// so the litter is visible without blocking a deploy (#a5qfb; docs/decisions/2026-12-01-deploy-skips-reserved-hosts.md).
+for (const { host, reason } of reservedSkipped) {
+  console.warn(`deploy: SKIPPING flagged host ${host}: ${reason}. Clear its attach flag (shelter_hosts.attach_to_worker) on ${envName}.`);
+}
 
 console.log(`deploy: release ${latestRelease.version} "${latestRelease.title}" (live now: ${previous ?? "unknown"})`);
 if (noPi) console.log(`deploy: --no-pi: ORIGIN_HOST will be EMPTY on ${envName}; the Worker serves everything and the Pi is bypassed. Deploy again without --no-pi to put it back.`);
@@ -455,7 +460,7 @@ const deployArgs = [
 ];
 console.log(
   `deploy: attached hosts re-asserted as --domain: ${extraDomains.length ? extraDomains.join(", ") : "none"}` +
-    ` (${flagged.hosts.length} flagged in shelter_hosts, the rest already in wrangler.jsonc routes)`,
+    ` (${flagged.hosts.length} flagged in shelter_hosts${reservedSkipped.length ? `, ${reservedSkipped.length} skipped as reserved` : ""}, the rest already in wrangler.jsonc routes)`,
 );
 if (planOnly) {
   console.log(`deploy: --plan: would ${skipBuild ? "reuse the last build" : "build"}${pushSecrets ? ", push secrets" : ""}, then run:`);
