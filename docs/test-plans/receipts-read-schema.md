@@ -11,7 +11,7 @@
 | PR | pending: opened after this commit |
 | Tested by / date | Claude (planner session) / 2026-12-01 |
 | Carries a migration? | **yes — `0460_product_admin_shelters_receipts.sql`** |
-| Tested at SHA | see the gates block in section 2 |
+| Tested at SHA | `3febc63ad` |
 
 ## 1. Scope and risk
 
@@ -26,7 +26,15 @@
 - [x] `node scripts/gates.mjs` ends with one line of the shape `gates: typecheck=<N> lint=<N> test=<N> build=<N>`
 
 ```
-<gates output pasted here>
+=== gates: typecheck — npm run typecheck
+=== gates: typecheck exited 0 after 49s
+=== gates: lint — npm run lint
+=== gates: lint exited 0 after 181s
+=== gates: test — npm test
+=== gates: test exited 0 after 44s
+=== gates: build — npm run build
+=== gates: build exited 0 after 152s
+gates: typecheck=0 lint=0 test=0 build=0
 ```
 
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
@@ -86,7 +94,7 @@ Analysed by card per `CLAUDE.md`. This function is not card-governed, so the mat
 - [ ] Backlog item ticked in `docs/backlog.md` on this branch — n/a: `#rcptn` stays open for the app half, which is the half a user would notice. The item already carries the order
 - [x] Non-obvious design choices added as a new file in `docs/decisions/` — `2026-12-01-console-reads-receipt-settings.md`: why the app half could not simply drop `!x.done`, why the whole `receipt_issuers` object rather than a flattened name and address, why drop-and-recreate, and what is deliberately not done
 - [x] `README.md` still accurate — no change to anything it describes
-- [x] **Release notes.** `n/a: nothing is visible yet — this adds two columns to a function that no screen reads until the app half lands.` A note now would promise a reader something they cannot see (`docs/decisions/2026-10-11-release-note-truth-rule.md`); the note belongs to the PR that draws the form
+- [ ] **Release notes.** n/a: nothing is visible yet — this adds two columns to a function that no screen reads until the app half lands. A note now would promise a reader something they cannot see (`docs/decisions/2026-10-11-release-note-truth-rule.md`); the note belongs to the PR that draws the form
 - [x] Commit messages say why, not just what — the commit explains that the app half is blocked without this read, and quotes `0419`'s refusal as the reason
 - [x] Claims in commit messages and decision files were measured, not reasoned — `0419`'s refusal is quoted from the function body; the signature change was read back from dev rather than inferred from the file; and the migration number came from `check-migration-numbers.mjs` rather than from counting files
 
