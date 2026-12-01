@@ -87,10 +87,11 @@ async function tellAdmins(origin: string, shelterId: string, subject: string, co
     const env = getAppEnv();
     subject = `${envPrefix(env)}${subject}`;
     // The cron has no request shelter, so name the shelter whose calendar this is, read once (#g5z6q).
-    const { shortName } = await shelterNamesOf(shelterId);
+    const names = await shelterNamesOf(shelterId);
+    const { shortName } = names;
     const line = compose(shortName);
     const text = `${line}\n\n${calendarNoticeFooter(env, shortName, origin)}`;
-    await send({ subject, text, html: `<p>${line.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</p><p>${text.split("\n\n")[1]}</p>` }, to, origin);
+    await send({ subject, text, html: `<p>${line.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</p><p>${text.split("\n\n")[1]}</p>` }, to, origin, names);
   } catch {
     // the cancellation stands; a mail that cannot go is not a reason to undo it
   }

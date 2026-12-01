@@ -1,6 +1,7 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { redactSecrets } from "@/lib/status/run";
 import { send, type Skipped } from "@/lib/status/alerts";
+import { namesFromRow } from "@/lib/shelter-names-default";
 import { classifyCredentialError, deadAlertBody } from "./shelter-drive-alert";
 import { credentialsFromRow, type DriveCredentialRow } from "./shelter-drive-credentials";
 
@@ -15,7 +16,8 @@ import { credentialsFromRow, type DriveCredentialRow } from "./shelter-drive-cre
 
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
 
-type Row = DriveCredentialRow & { token_status: string; dead_alerted_at: string | null; last_error: string | null };
+type ShelterCols = { name: string | null; display_name: string | null; short_name: string | null };
+type Row = DriveCredentialRow & { token_status: string; dead_alerted_at: string | null; last_error: string | null; shelters: ShelterCols | ShelterCols[] | null };
 
 export type ShelterTokenResult = { shelterId: string; status: "ok" | "dead" | "unknown"; error: string | null; mailed: string[]; skipped: Skipped[] };
 
@@ -64,7 +66,8 @@ export async function checkShelterDriveTokens(origin: string): Promise<ShelterTo
   const db = createAdminClient();
   const { data: rows, error } = await db
     .from("shelter_drive_credentials")
-    .select("shelter_id, oauth_client_id, oauth_client_secret_enc, refresh_token_enc, token_status, dead_alerted_at, last_error");
+    // The shelter's names come with its row (#gbfki): one read for every shelter, not one more per shelter per tick.
+    .select("shelter_id, oauth_client_id, oauth_client_secret_enc, refresh_token_enc, token_status, dead_alerted_at, last_error, shelters(name, display_name, short_name)");
   if (error) {
     console.error(`drive-tokens: cannot read the credentials table: ${redactSecrets(error.message)}`);
     return [];
@@ -82,19 +85,22 @@ export async function checkShelterDriveTokens(origin: string): Promise<ShelterTo
       patch.last_error = r.error;
     }
 
-    const name = ((await db.from("shelters").select("name").eq("id", row.shelter_id).maybeSingle()).data?.name as string | undefined) ?? "A shelter";
+    const shelter = Array.isArray(row.shelters) ? row.shelters[0] : row.shelters;
+    const name = shelter?.name ?? "A shelter";
+    // #g5z6q: the mail names this shelter, from the row already read; the cron has no request shelter.
+    const names = namesFromRow(shelter);
     const settingsUrl = `${origin}/admin`;
     if (result.status === "dead" && !row.dead_alerted_at) {
       const to = await adminEmailsOf(row.shelter_id).catch(() => []);
       const body = deadAlertBody(name, settingsUrl);
-      const sent = to.length ? await send({ subject: `${name}: Google Drive is disconnected`, text: body, html: `<p>${body.replace(/\n\n/g, "</p><p>").replace(/\n/g, "<br>")}</p>` }, to, origin) : { sent: [], skipped: [], note: null };
+      const sent = to.length ? await send({ subject: `${name}: Google Drive is disconnected`, text: body, html: `<p>${body.replace(/\n\n/g, "</p><p>").replace(/\n/g, "<br>")}</p>` }, to, origin, names) : { sent: [], skipped: [], note: null };
       r.mailed = sent.sent;
       r.skipped = sent.skipped;
       if (sent.sent.length) patch.dead_alerted_at = now; // only a mail that reached someone closes the loop
     } else if (result.status === "ok" && row.dead_alerted_at) {
       const to = await adminEmailsOf(row.shelter_id).catch(() => []);
       const body = `${name}'s Google Drive connection is working again.\n\nSettings: ${settingsUrl}`;
-      const sent = to.length ? await send({ subject: `${name}: Google Drive is connected again`, text: body, html: `<p>${body.replace(/\n\n/g, "</p><p>").replace(/\n/g, "<br>")}</p>` }, to, origin) : { sent: [], skipped: [], note: null };
+      const sent = to.length ? await send({ subject: `${name}: Google Drive is connected again`, text: body, html: `<p>${body.replace(/\n\n/g, "</p><p>").replace(/\n/g, "<br>")}</p>` }, to, origin, names) : { sent: [], skipped: [], note: null };
       r.mailed = sent.sent;
       r.skipped = sent.skipped;
       if (sent.sent.length || !to.length) patch.dead_alerted_at = null;
