@@ -70,7 +70,17 @@ export type ShelterRow = {
   is_trial?: boolean | null;
   trial_started_at?: string | null;
   trial_ends_at?: string | null;
+  // 0460 (#rcptn): the stored receipt series and what is printed on receipts, so the receipts form can be
+  // prefilled and send the series back unchanged. Absent on a database before 0460.
+  receipt_series?: string | null;
+  receipt_issuers?: Partial<Record<"TH" | "US", ReceiptIssuer>> | null;
 };
+type ReceiptIssuer = { name?: string; addressLines?: string[]; registrationLines?: string[]; statementLines?: string[] };
+// What the receipts form starts from: the stored values (setShelterReceipts writes the same block under TH and US).
+function storedReceipts(s: ShelterRow) {
+  const b = s.receipt_issuers?.TH ?? s.receipt_issuers?.US;
+  return { series: s.receipt_series ?? "", name: b?.name ?? "", address: (b?.addressLines ?? []).join("\n") };
+}
 export type EnquiryRow = {
   id: string;
   created_at: string;
@@ -185,7 +195,7 @@ export function ProductAdminPanel({
   const [hostDrafts, setHostDrafts] = useState<Record<string, string>>({});
   const [emailDrafts, setEmailDrafts] = useState<Record<string, string>>({});
   const [found, setFound] = useState<Record<string, boolean | null>>({});
-  const [receiptDrafts, setReceiptDrafts] = useState<Record<string, { series: string; name: string; address: string }>>({});
+  const [receiptDrafts, setReceiptDrafts] = useState<Record<string, Partial<{ series: string; name: string; address: string }>>>({});
   const [holderDrafts, setHolderDrafts] = useState<Record<string, { name: string; email: string; phone: string; location: string }>>({});
   const [adminEmail, setAdminEmail] = useState("");
   const [newLogin, setNewLogin] = useState<{ email: string; password: string } | null>(null);
@@ -239,7 +249,7 @@ export function ProductAdminPanel({
       location: s.account_holder_location ?? "",
     };
   const setReceiptDraft = (id: string, patch: Partial<{ series: string; name: string; address: string }>) =>
-    setReceiptDrafts((d) => ({ ...d, [id]: { ...(d[id] ?? { series: "", name: "", address: "" }), ...patch } }));
+    setReceiptDrafts((d) => ({ ...d, [id]: { ...d[id], ...patch } }));
   const admins = people.filter((x) => x.kind === "product_admin");
   const emailOf = (shelterId: string) => people.find((x) => x.kind === "shelter_admin" && x.shelterId === shelterId)?.email ?? p.noEmail;
 
@@ -764,16 +774,20 @@ export function ProductAdminPanel({
                         {note(`login:${s.id}`)}
                       </form>
                     )}
-                    {x.key === "receipts" && !x.done && canWrite && (
+                    {x.key === "receipts" && canWrite && (() => {
+                      // Drawn at all times (#rcptn) so the name and address on receipts can be corrected.
+                      const stored = storedReceipts(s);
+                      const seriesFixed = stored.series !== "";
+                      const rd = { ...stored, ...receiptDrafts[s.id], ...(seriesFixed ? { series: stored.series } : {}) };
+                      return (
                       <form
                         className="flex max-w-xl flex-col gap-2"
                         onSubmit={(ev) => {
                           ev.preventDefault();
-                          const rd = receiptDrafts[s.id] ?? { series: "", name: "", address: "" };
                           startTransition(async () => {
                             const r = await call((id) => setShelterReceipts(s.id, rd.series, rd.name, rd.address, id));
                             say(`receipts:${s.id}`, r.ok, r.ok ? p.receiptsSet : (r.error ?? ""));
-                            if (r.ok) setReceiptDraft(s.id, { series: "", name: "", address: "" });
+                            if (r.ok) setReceiptDrafts((d) => { const n = { ...d }; delete n[s.id]; return n; });
                           });
                         }}
                       >
@@ -782,15 +796,16 @@ export function ProductAdminPanel({
                           <>
                             <label className="flex flex-col gap-1 text-sm">
                               {p.receiptsSeries}
-                              <input value={receiptDrafts[s.id]?.series ?? ""} onChange={(e) => setReceiptDraft(s.id, { series: e.target.value })} className={`${input} font-mono uppercase`} autoComplete="off" spellCheck={false} />
+                              <input value={rd.series} readOnly={seriesFixed} aria-readonly={seriesFixed} onChange={(e) => { if (!seriesFixed) setReceiptDraft(s.id, { series: e.target.value }); }} className={`${input} font-mono uppercase${seriesFixed ? " bg-muted/20 text-muted" : ""}`} autoComplete="off" spellCheck={false} />
+                              {seriesFixed && <span className="text-xs text-muted">{p.receiptsSeriesFixed}</span>}
                             </label>
                             <label className="flex flex-col gap-1 text-sm">
                               {p.receiptsName}
-                              <input value={receiptDrafts[s.id]?.name ?? ""} onChange={(e) => setReceiptDraft(s.id, { name: e.target.value })} className={input} autoComplete="off" />
+                              <input value={rd.name} onChange={(e) => setReceiptDraft(s.id, { name: e.target.value })} className={input} autoComplete="off" />
                             </label>
                             <label className="flex flex-col gap-1 text-sm">
                               {p.receiptsAddress}
-                              <textarea rows={3} value={receiptDrafts[s.id]?.address ?? ""} onChange={(e) => setReceiptDraft(s.id, { address: e.target.value })} className="rounded border border-border bg-background px-3 py-2" />
+                              <textarea rows={3} value={rd.address} onChange={(e) => setReceiptDraft(s.id, { address: e.target.value })} className="rounded border border-border bg-background px-3 py-2" />
                             </label>
                             <div>
                               <ActionButton
@@ -798,7 +813,7 @@ export function ProductAdminPanel({
                                 variant="primary"
                                 compact
                                 type="submit"
-                                disabled={pending || !(receiptDrafts[s.id]?.series ?? "").trim() || !(receiptDrafts[s.id]?.name ?? "").trim() || !(receiptDrafts[s.id]?.address ?? "").trim()}
+                                disabled={pending || !rd.series.trim() || !rd.name.trim() || !rd.address.trim()}
                               >
                                 {p.setReceipts}
                               </ActionButton>
@@ -807,7 +822,8 @@ export function ProductAdminPanel({
                         )}
                         {note(`receipts:${s.id}`)}
                       </form>
-                    )}
+                      );
+                    })()}
                     {x.key === "defaults" && !x.done && canWrite && (
                       <div className="flex flex-col gap-1">
                         <div>

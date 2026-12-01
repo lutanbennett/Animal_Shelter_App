@@ -1090,6 +1090,7 @@ const en = {
       setNames: "Save names",
       namesSet: "Names saved.",
       receiptsNote: "Choose the capital letters every receipt number starts with, and who is named on the receipts. The letters cannot be changed once set, and no other shelter can use the same ones.",
+      receiptsSeriesFixed: "These letters are already on issued receipts, so they stay as they are. The name and address can still be corrected.",
       receiptsSeries: "Receipt letters (capitals, for example LCA)",
       receiptsName: "Name printed on receipts",
       receiptsAddress: "Address, one line per row",
