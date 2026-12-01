@@ -9,7 +9,7 @@ import { renderedBy } from "./runtime";
 import { type UpsFacts, askPiAboutUps, judgeUps, notOnPi, readNutVars, unreadableJudgement } from "./ups";
 import { sharedFeedFetch } from "./pi-feed";
 import { shelterTag } from "./health-feed";
-import { askPiAboutJob, CLONE_SPEC, MIRROR_DEST_DEFAULT, MIRROR_SPEC, type PiJobFacts, SPARE_CLONE_STATUS_DEFAULT, notOnPi as piJobNotOnPi, readPiJob } from "./pi-jobs";
+import { askPiAboutJob, BACKUP_SPEC, BACKUP_STATUS_NAME, CLONE_SPEC, MIRROR_DEST_DEFAULT, MIRROR_SPEC, type PiJobFacts, type PiJobJudgement, SPARE_CLONE_STATUS_DEFAULT, notOnPi as piJobNotOnPi, readPiJob } from "./pi-jobs";
 import { CRON_STALE_HOURS, DAILY_WORKER_WRITERS, EXPECTED_CRON_JOBS, EXPECTED_WORKER_WRITERS, WORKER_WRITER_RED_AFTER, WORKER_WRITER_STALE_HOURS } from "./scheduled-jobs";
 import { type CheckOutcome, type CheckResult, cached, runCheck } from "./run";
 import { type CredentialFacts, checkCredentialExpiry } from "./credentials";
@@ -272,6 +272,35 @@ export async function checkBackup(): Promise<CheckOutcome<BackupFacts>> {
   const appEnv = getAppEnv();
   const env = appEnv === "dev" ? "test" : appEnv;
   const scheduled = appEnv === "production";
+  // #bkloc: on the Pi, the backup job's own status file is the answer, as for the mirror and the clone. It needs no
+  // folder setting, so the app can no longer look in a different Drive folder from the one the job uploads to.
+  if (scheduled && renderedBy() === "pi") {
+    const home = process.env.HOME;
+    const path = process.env.BACKUP_STATUS || (home ? `${home}/${BACKUP_STATUS_NAME}` : null);
+    if (path) {
+      const read = await readPiJob(BACKUP_SPEC, path, null);
+      const judged = backupOutcome(read, env);
+      if (read.facts.unreadable !== "missing") return judged;
+      // Not reported yet (no file): Drive is the second source. If it finds the backups, that is the truth; if not,
+      // say "not reported yet" rather than "none", because the Drive look can miss them (the fault this replaced).
+      const drive = await lookInDrive(env, scheduled).catch(() => null);
+      return drive?.facts?.newest ? drive : judged;
+    }
+  }
+  return lookInDrive(env, scheduled);
+}
+
+/** A judged status file, in the tile's own facts. A file without a newest dump keeps its state and error. */
+export function backupOutcome(j: PiJobJudgement, env: string, now = Date.now()): CheckOutcome<BackupFacts> {
+  const b = j.facts.backup;
+  const at = b?.newestAt ? Date.parse(b.newestAt) : NaN;
+  const newest = b?.newest && Number.isFinite(at) ? { name: b.newest, createdAt: b.newestAt!, ageDays: Math.max(0, (now - at) / 86_400_000) } : null;
+  const facts: BackupFacts = { env: b?.env ?? env, newest, count: b?.count ?? 0 };
+  return j.state === "ok" ? { state: "ok", facts } : { state: j.state, error: j.error, facts };
+}
+
+/** The old way, kept as the second source (off the Pi, and on it until the job has reported): look in Drive. */
+async function lookInDrive(env: string, scheduled: boolean): Promise<CheckOutcome<BackupFacts>> {
   // BACKUP_DRIVE_FOLDER_ID, when set, is the Backups folder itself
   // (scripts/backup.mjs uploads there), outside the photo tree.
   const where = resolveBackupFolder(process.env);
