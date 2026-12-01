@@ -84,15 +84,35 @@ export function overlayKeys(base: unknown, skip: readonly string[] = [], prefix 
  * src/app/platform/about/page.tsx, src/app/platform/features/[slug]/page.tsx and src/app/platform/cooper/page.tsx: a page that
  * starts reading a new key must add it here, or the console marks a live line as inert.
  */
-export function renderedProductKeys(about: { features: Record<string, unknown> }, featureSlugs: readonly string[], cooperPage: string): Map<string, Set<string>> {
+export function renderedProductKeys(about: { features: Record<string, unknown>; bands?: unknown }, featureSlugs: readonly string[], cooperPage: string): Map<string, Set<string>> {
   const pages = new Map<string, Set<string>>();
-  pages.set("home", overlayKeys(about, ["features", "slug"]).add("hero.photo"));
+  pages.set("home", overlayKeys(homeShape(about)).add("hero.photo"));
   for (const slug of featureSlugs) {
     const base = about.features[slug];
     if (base) pages.set(`feature-${slug}`, overlayKeys(base).add("photo"));
   }
   pages.set(cooperPage, new Set(["heading", "kicker", "story", "description", "photo"]));
   return pages;
+}
+
+/**
+ * The part of the home subtree that the home page (and Cooper's page, which reads the same overlay for its header) actually
+ * draws. NOT the whole subtree: the overlay walks every string, but since #cjtwo only band 0's mock-up is drawn (the hero,
+ * when there is no photo), and `otherPages` and the `signIn*` lines are read from the dictionary by other files, so a row
+ * for any of them changes nothing. KEEP IN STEP with src/app/platform/about/page.tsx and src/app/platform/cooper/page.tsx.
+ */
+export const HOME_DRAWN = ["searchTitle", "metaDescription", "kicker", "heading", "lead", "seeMore", "navHome", "navLabel", "menuButton", "menuFeatures", "menuAbout", "backHome", "sampleNote", "claims", "featuresTitle", "bands", "whoTitle", "who", "whoMore", "joinTitle", "joinText", "enquire"] as const;
+
+function homeShape(about: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const k of HOME_DRAWN) if (k in about) out[k] = about[k];
+  if (Array.isArray(out.bands)) {
+    out.bands = (out.bands as Record<string, unknown>[]).map((b, i) => {
+      const { slug: _slug, mock, ...rest } = b;
+      return i === 0 ? { ...rest, mock } : rest;
+    });
+  }
+  return out;
 }
 
 /** Whether a stored line is read by any page (#hsfl0): false means editing it changes nothing anywhere. */

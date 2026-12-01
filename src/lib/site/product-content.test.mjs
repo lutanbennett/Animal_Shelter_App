@@ -54,11 +54,15 @@ test("overlayKeys names exactly the keys overlayProductText asks for (#hsfl0)", 
 });
 
 test("renderedProductKeys marks a key no page reads as inert, and an unknown page as inert", () => {
-  const about = { heading: "H", bands: [{ name: "a" }], features: { residents: { lead: "l" } } };
+  const about = { heading: "H", otherPages: "o", bands: [{ slug: "x", name: "a", mock: { title: "m" } }, { slug: "y", name: "b", mock: { title: "m" } }], features: { residents: { lead: "l" } } };
   const r = renderedProductKeys(about, ["residents"], "cooper");
   assert.equal(isRenderedKey(r, "home", "heading"), true);
   assert.equal(isRenderedKey(r, "home", "hero.photo"), true);
+  assert.equal(isRenderedKey(r, "home", "bands.0.mock.title"), true);
+  assert.equal(isRenderedKey(r, "home", "bands.1.name"), true);
   assert.equal(isRenderedKey(r, "home", "bands.1.mock.title"), false);
+  assert.equal(isRenderedKey(r, "home", "bands.1.slug"), false);
+  assert.equal(isRenderedKey(r, "home", "otherPages"), false);
   assert.equal(isRenderedKey(r, "home", "readMore"), false);
   assert.equal(isRenderedKey(r, "feature-residents", "lead"), true);
   assert.equal(isRenderedKey(r, "feature-residents", "photo"), true);

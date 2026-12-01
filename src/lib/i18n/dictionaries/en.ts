@@ -1260,7 +1260,7 @@ const en = {
       /** The product page at the platform front door: what CooperJaidee is, for a shelter deciding whether to join. */
       about: {
         searchTitle: "Animal shelter management software | CooperJaidee",
-        metaDescription: "CooperJaidee is animal shelter management software: resident records, medical care, adoptions and fostering, volunteers and staff, donations and expenses, and a public website, all in one place.",
+        metaDescription: "CooperJaidee is animal shelter management software that brings a shelter’s daily work into one place, while the photos and receipts stay in your shelter’s own Google account.",
         kicker: "Shelter management software",
         heading: "Software to manage an animal shelter",
         lead: "CooperJaidee brings a shelter’s daily work into one place, so staff and volunteers spend their time on the animals rather than on paperwork.",
