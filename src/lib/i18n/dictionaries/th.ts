@@ -1281,6 +1281,8 @@ const th: Dictionary = {
         signInShelter: "เข้าสู่ระบบศูนย์พักพิงของฉัน",
         signInAdmin: "เข้าสู่ระบบเพื่อดูแลแพลตฟอร์ม",
         signInChooser: "ศูนย์พักพิงของฉัน",
+        // UNREVIEWED Thai (not yet read by a human): the front door's way back to the console (#cjhom).
+        openConsole: "เปิดคอนโซล",
       },
       chooser: {
         title: "ศูนย์พักพิงของคุณ",

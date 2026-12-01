@@ -1397,6 +1397,7 @@ const en = {
         signInShelter: "Sign in to my shelter",
         signInAdmin: "Sign in to administer the platform",
         signInChooser: "My shelters",
+        openConsole: "Open the console",
       },
       chooser: {
         title: "Your shelters",
