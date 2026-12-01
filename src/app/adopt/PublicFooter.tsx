@@ -2,6 +2,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/get-t";
 import { preferredChannels, talkChannels } from "@/lib/site/channels";
+import { LineQr } from "@/lib/site/line-qr";
 import { loadSiteContent, pairedText, socialLinks, visitingHoursLines, type SiteContent } from "@/lib/site/content";
 import { footerPages, hiddenPagesOf, isPageHidden } from "@/lib/public-pages";
 import { staffLoginHref } from "@/lib/site-hosts";
@@ -114,9 +115,12 @@ export async function PublicFooter({ content }: { content?: SiteContent | null }
                   );
                 case "line":
                   return (
-                    <a key={c.channel} href={c.href} {...external} className={footerLink}>
-                      LINE: {c.value}
-                    </a>
+                    <div key={c.channel} className="flex flex-col gap-2">
+                      <a href={c.href} {...external} className={footerLink}>
+                        LINE: {c.value}
+                      </a>
+                      <LineQr contactLine={site.contact_line} label={f.lineQr} />
+                    </div>
                   );
                 default: {
                   const Icon = CHANNEL_ICONS[c.channel];
