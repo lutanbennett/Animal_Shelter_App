@@ -1270,7 +1270,7 @@ const en = {
       // Nothing about Cooper is said beyond the record: he was Lutan's dog, he has died, the product and the .org carry his name.
       // docs/decisions/2026-12-01-cooper-page-words.md
       cooper: {
-        kicker: "Why it is called CooperJaidee",
+        kicker: "Where the name comes from",
         heading: "Named for Cooper",
         story:
           "Cooper was a dog, and he was loved. CooperJaidee carries his name, and so does its address. He is no longer with us.\n\nThis system began as a way to look after other animals properly: to know each one by name, to keep their medicine, meals and history in one safe place, and to make sure nothing about them was forgotten when a person was tired or busy. It was built for a rescue shelter near Chiang Mai, in Thailand, and it is used there every day.\n\nNow it is offered to other shelters, in Cooper’s name, so that more animals are looked after the way he was.",
