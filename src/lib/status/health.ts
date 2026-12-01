@@ -4,7 +4,7 @@ import { checkDriveConnection, getDriveClient } from "@/lib/google/drive";
 import { migrationDrift } from "@/lib/migration-drift";
 import { latestRelease, unreleased } from "@/lib/releases";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { appUrl } from "@/lib/site-hosts";
+import { appUrl, platformUrl } from "@/lib/site-hosts";
 import { renderedBy } from "./runtime";
 import { type UpsFacts, askPiAboutUps, judgeUps, notOnPi, readNutVars, unreadableJudgement } from "./ups";
 import { sharedFeedFetch } from "./pi-feed";
@@ -243,7 +243,9 @@ export async function checkReleaseMail(): Promise<CheckOutcome<ReleaseMailFacts>
       "worker",
     );
   }
-  const url = appUrl("/api/releases/mail-status");
+  // The platform host first (#plsso): every deployed environment sets PLATFORM_HOST, so a shelter
+  // host going away cannot blind this check. APP_HOST stands in only where none is set (next dev).
+  const url = platformUrl("/api/releases/mail-status") ?? appUrl("/api/releases/mail-status");
   if (!url) return { state: "off", facts: { label: null, from: null, runtime: "elsewhere" } };
   return askWorkerAboutMail(url);
 }
