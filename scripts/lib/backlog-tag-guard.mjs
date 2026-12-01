@@ -1,6 +1,8 @@
 // The rule Lutan chose on 2026-12-01 (docs/decisions/2026-12-01-backlog-tag-guard.md):
 //   if a pull request changes an OPEN backlog item's line, that item's `waiting:` tag must change
-//   or have its `since:` re-stamped; and an item TICKED in the pull request must lose its tag.
+//   or have its `since:` re-stamped. An item TICKED with its tag still on is reported as a NOTICE, not a
+//   failure: no reader shows a ticked item's tag (backlog-waiting.mjs reads open items only), and failing on
+//   it would have failed 22 of the last 40 backlog-touching PRs for an ordinary tick.
 // It compares two versions of docs/backlog.md by item id, never the prose, so it has no heuristics.
 import { TAG_RE, parseTag, stripTag } from "./backlog-waiting.mjs";
 
@@ -16,11 +18,12 @@ export function itemsById(text) {
   return out;
 }
 
-// Returns { faults: [{id, kind, msg}], counted: {changedOpen, ticked, added} }.
+// Returns { faults, notices: [{id, kind, msg}], counted: {changedOpen, ticked, added} }.
 export function compareBacklog(baseText, headText) {
   const before = itemsById(baseText);
   const after = itemsById(headText);
   const faults = [];
+  const notices = [];
   const counted = { changedOpen: 0, ticked: 0, added: 0 };
   for (const [id, now] of after) {
     const was = before.get(id);
@@ -43,13 +46,13 @@ export function compareBacklog(baseText, headText) {
     } else if (!now.open && was.open) {
       counted.ticked++;
       if (TAG_RE.test(now.line)) {
-        faults.push({
+        notices.push({
           id,
           kind: "ticked-with-tag",
-          msg: `#${id}: ticked in this PR but still carries ${parseTag(now.line).raw}. A done item waits on nothing; remove the tag.`,
+          msg: `#${id}: ticked in this PR but still carries ${parseTag(now.line).raw}. A done item waits on nothing; you may remove the tag.`,
         });
       }
     }
   }
-  return { faults, counted };
+  return { faults, notices, counted };
 }

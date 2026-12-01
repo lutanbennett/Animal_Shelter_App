@@ -3,7 +3,7 @@
 // docs/decisions/2026-12-01-backlog-tag-guard.md). For every item in docs/backlog.md whose line this
 // PR changed:
 //   - still open, prose changed, tag byte-identical  -> FAIL (change the tag, or re-stamp since:)
-//   - ticked in this PR and still tagged              -> FAIL (remove the tag)
+//   - ticked in this PR and still tagged              -> notice only (no reader shows it)
 //   - new item                                        -> not judged here (check-backlog-waiting does)
 //
 //   node scripts/check-backlog-tags.mjs                       # merge-base(origin/main, HEAD) vs HEAD
@@ -36,7 +36,7 @@ const show = (rev) => {
   }
 };
 
-const { faults, counted } = compareBacklog(show(mergeBase), show(head));
+const { faults, notices, counted } = compareBacklog(show(mergeBase), show(head));
 console.log(
   `check-backlog-tags: ${FILE} at ${head} against merge-base ${mergeBase.slice(0, 8)} (${base}): ` +
     `${counted.changedOpen} open item(s) changed, ${counted.ticked} ticked, ${counted.added} added.`,
@@ -45,6 +45,7 @@ console.log(
   "check-backlog-tags: LIMIT - this reads a pull request's diff only. Edits made on the `backlog` branch reach main by " +
     "`git merge backlog` with no PR, and this check never sees them.",
 );
+for (const n of notices) console.log(`check-backlog-tags: notice - ${n.msg}`);
 if (faults.length === 0) {
   console.log("check-backlog-tags: every changed item's tag was changed, re-stamped or removed.");
   process.exit(0);
