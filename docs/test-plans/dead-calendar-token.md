@@ -137,6 +137,7 @@ poll verdict: NOT HEALTHY: shelter lanna calendar #4de261f5 is failing (0 live)
 
 | # | Severity | What | Status (fixed / accepted / deferred to backlog) |
 |---|---|---|---|
+| 2 | low | CI `script-integrity`: the mail-wording test used the shelter's real name as a fixture (`check-no-lanna-literal`) | fixed — neutral "Example Shelter" |
 | 1 | info | On dev, Lanna's environment calendar `#4de261f5` has failed every run since 2026-11-19 (`400: Bad Request`); the old check called it healthy | not this PR's to fix: a test-environment sign-in, reported in the PR body for the planner |
 
 ## Left for manual verification
