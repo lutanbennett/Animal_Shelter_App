@@ -16,7 +16,7 @@
 ## 1. Scope and risk
 
 - [x] Change is described in one sentence, and it matches what the backlog item asked for — a measured delivery reading, the relay and its free limits quoted, and a build verdict in `docs/decisions/2026-12-01-signin-link-deliverability.md`
-- [x] Files/areas touched listed — the decision file, `docs/backlog.md` (retitle of `#39ov2`), this plan
+- [x] Files/areas touched listed — the decision file and this plan; the `#39ov2` retitle went on the `backlog` branch (8793af2dc), because the tag guard cannot take a same-day re-stamp
 - [x] Roles affected identified — none: no code changed
 - [x] Anything explicitly **out of scope** written down — building the feature; any change to the Google or Microsoft provider configuration
 
