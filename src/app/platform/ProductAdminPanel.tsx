@@ -681,7 +681,8 @@ export function ProductAdminPanel({
                       {x.label}
                       {x.key === "login" && x.done ? ` (${emailOf(s.id)})` : ""}
                     </span>
-                    {x.key === "role" && !x.done && canWrite && x.key === next && (
+                    {x.key === "host" && !x.done && <span className="max-w-prose text-xs text-muted">{p.stepHostHelp}</span>}
+                    {x.key === "role" && !x.done && canWrite && (
                       <div className="flex flex-col gap-1">
                         <div>
                           <ActionButton
@@ -702,7 +703,7 @@ export function ProductAdminPanel({
                         {note(`role:${s.id}`)}
                       </div>
                     )}
-                    {x.key === "login" && !x.done && canWrite && x.key === next && (
+                    {x.key === "login" && !x.done && canWrite && s.has_admin_role && (
                       <form
                         className="flex flex-col gap-1"
                         onSubmit={(ev) => {
@@ -763,7 +764,7 @@ export function ProductAdminPanel({
                         {note(`login:${s.id}`)}
                       </form>
                     )}
-                    {x.key === "receipts" && !x.done && x.key === next && (
+                    {x.key === "receipts" && !x.done && canWrite && (
                       <form
                         className="flex max-w-xl flex-col gap-2"
                         onSubmit={(ev) => {

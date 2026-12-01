@@ -965,6 +965,7 @@ const th: Dictionary = {
       stepDone: "เสร็จแล้ว",
       noEmail: "(ไม่มีอีเมล)",
       stepHost: "มีที่อยู่เว็บ",
+      stepHostHelp: "ตั้งที่อยู่ได้ที่แท็บเว็บไซต์ด้านบน แล้วกลับมาที่นี่",
       stepAdminRole: "มีบทบาทผู้ดูแล",
       stepAdminLogin: "มีบัญชีผู้ดูแล",
       stepReceipts: "ตั้งเลขใบเสร็จแล้ว",
