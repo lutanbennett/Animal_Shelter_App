@@ -8,10 +8,10 @@
 | Backlog item | `docs/backlog.md` → `#upsdn` |
 | Branch / worktree | `claude/ups-shutdown` @ `C:\Development\Animal_Shelter_ups-shutdown` |
 | Dev server | n/a: a Pi daemon, nothing is served |
-| PR | pending: opened immediately after this commit |
+| PR | https://github.com/lutanbennett/Animal_Shelter_App/pull/1977 |
 | Tested by / date | Claude (automated and live-Pi checks) / 2026-12-01 |
 | Carries a migration? | no |
-| Tested at SHA | pending: filled in the commit that records the PR number |
+| Tested at SHA | `ea0f716d5` — the commit the gates in section 2 were run against; this commit adds only the PR number above |
 
 ## 1. Scope and risk
 
@@ -147,7 +147,7 @@ Manual verification by: pending: the three rows above — installing the service
 ### Result
 
 - [x] Open defects are either fixed or explicitly accepted above
-- [ ] Checklist pasted into the PR — pending: the PR is opened immediately after this commit
+- [x] Checklist pasted into the PR — the PR body carries the reasoning and the measurements, and links to this plan
 - [ ] Handed to the production release manager — pending: the script reaches the Pi with the next production release; installing the service is a separate step on the Pi
 
 Result: pass with accepted defects
