@@ -11,7 +11,7 @@
 | PR | pending: opened after this commit |
 | Tested by / date | Claude (planner session) / 2026-12-01 |
 | Carries a migration? | no |
-| Tested at SHA | see the gates block in section 2 |
+| Tested at SHA | `a7d4f130b` |
 
 ## 1. Scope and risk
 
@@ -26,7 +26,15 @@
 - [x] `node scripts/gates.mjs` ends with one line of the shape `gates: typecheck=<N> lint=<N> test=<N> build=<N>`
 
 ```
-<gates output pasted here>
+=== gates: typecheck — npm run typecheck
+=== gates: typecheck exited 0 after 7s
+=== gates: lint — npm run lint
+=== gates: lint exited 0 after 280s
+=== gates: test — npm test
+=== gates: test exited 0 after 63s
+=== gates: build — npm run build
+=== gates: build exited 0 after 72s
+gates: typecheck=0 lint=0 test=0 build=0
 ```
 
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
