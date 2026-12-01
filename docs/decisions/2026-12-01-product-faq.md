@@ -24,7 +24,7 @@ Chosen: `t.admin.productAdmin.faq` in `src/lib/i18n/dictionaries/en.ts` and `th.
 | Photos and documents | The shelter's own Drive, connected by the shelter (`#offbd` item text; `2026-11-30-offboarding-a-shelter.md` (a)) |
 | Backups | Daily at 03:00 (`2026-10-12-daily-backup-prune-by-age.md`), age-encrypted (`2026-09-30-backup-encryption.md`), kept 14 days (`--keep-days 14`, same file), restore exercised three times (`2026-11-09-restore-risk-settled.md`) |
 | Languages | English and Thai dictionaries; product site Thai addresses (`2026-11-25-product-site-language.md`) |
-| Leaving | Closing touches only `archived_at` (0428; `2026-11-30-offboarding-a-shelter.md`); the per-shelter export (`#sxyw3`); and Lutan's two answers of 2026-12-01 on `#offbd`: the address keeps answering a plain "no longer here" page and is never reused, and a departing shelter's records are never deleted |
+| Leaving | Closing touches only `archived_at` (0428; `2026-11-30-offboarding-a-shelter.md`); the per-shelter export (`#sxyw3`); and Lutan's two answers of 2026-12-01 on `#offbd`: the address keeps answering a plain "no longer here" page and is never reused, and a departing shelter (its history log refuses deletion by trigger, so the page says plainly that the history stays with us)'s records are never deleted |
 
 ## Deliberately left out
 

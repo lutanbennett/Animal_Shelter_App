@@ -1280,7 +1280,7 @@ const en = {
           { q: "Where do our photos and documents go?", a: "Into your shelter’s own Google Drive, which you connect yourselves. The files stay in your account and remain yours: you can open them in Google Drive at any time, whether or not you stay with CooperJaidee." },
           { q: "Is our data backed up?", a: "Yes. The records are backed up every night, the backups are encrypted, and each one is kept for two weeks. Restoring from a backup is not just a plan on paper: it has been done for real, more than once." },
           { q: "Which languages does it speak?", a: "English and Thai. Each person can use the app in either language, and the shelter’s public website can be shown in both." },
-          { q: "What happens if we leave?", a: "Your shelter is closed, not wiped. We never delete a departing shelter’s records. You receive a copy of your shelter’s records, and your photos and documents are already in your own Google Drive. Your web address is not given to anyone else: it keeps showing a plain page saying the shelter is no longer here." },
+          { q: "What happens if we leave?", a: "Your shelter is closed, not wiped. We never delete a departing shelter’s records: its history stays with us, safely kept, even after you have gone. You receive a copy of your shelter’s records, and your photos and documents are already in your own Google Drive. Your web address is not given to anyone else: it goes on showing a plain page saying the shelter is closed." },
           { q: "What does it cost, and what support is included?", a: "We talk about this with each shelter when you enquire." },
         ],
       },
