@@ -11,7 +11,7 @@
 | PR | opened from this commit |
 | Tested by / date | Claude / 2026-12-01 |
 | Carries a migration? | no — reads `0459` (`calendar_sync_state.dead_alerted_at`), merged first as its own PR, #1974 |
-| Tested at SHA | GATES_SHA |
+| Tested at SHA | `1e08fad2a` (after sync with `origin/main`, which brought #1974 `0459` and the backlog tag guard) |
 
 ## 1. Scope and risk
 
@@ -22,11 +22,16 @@
 
 ## 2. Automated gates
 
-- [x] `node scripts/worktree.mjs sync` — GATES_SYNC
+- [x] `node scripts/worktree.mjs sync` — `origin/main` merged in cleanly, bringing #1974 (`0459`) and the backlog tag guard; `check-backlog-tags.mjs --base origin/main` then passed: "every changed item's tag was changed, re-stamped or removed"
 - [x] `node scripts/gates.mjs` ends with the four-gate line, every code `0`:
 
 ```
-GATES_LINES
+=== gates: typecheck exited 0 after 50s
+=== gates: lint exited 0 after 172s
+=== gates: test exited 0 after 43s
+=== gates: build exited 0 after 153s
+
+gates: typecheck=0 lint=0 test=0 build=0
 ```
 
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
