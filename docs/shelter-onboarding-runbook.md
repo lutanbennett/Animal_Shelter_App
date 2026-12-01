@@ -169,6 +169,12 @@ no deploy.** Pressed on test 2026-11-29 (see "What has been rehearsed").
 | B. **Attach now** on the console | Yes | Yes |
 | Certificate | Automatic, made by Cloudflare at the press | Automatic, made by Cloudflare at the press |
 
+**Which to offer first: the `cooperjaidee.org` sub-host** (#wbopn, 2026-12-01). It needs nothing from the
+shelter, no part A and no waiting on nameservers, so the shelter has a working (locked) website the day it is
+onboarded. An own domain is a support conversation, not a button: offer it afterwards and add it as a second
+host for the same shelter, then make it the main address once it answers. To the app both are one row on the
+shelter's Website tab; the difference is all outside the app.
+
 **Why one host at a time.** A wildcard (every sub-host at once) is possible only
 as a *zone route*, never as a *custom domain*, and the app is served as a custom
 domain. (Answered in writing, 2026-11-17, backlog `#v0302`.) So **every host is
@@ -251,9 +257,17 @@ own setting. The other is the **deployment floor**, `PUBLIC_SITE` in
 `wrangler.jsonc`, one value for the whole environment. A shelter can only ever be
 *more* closed than the floor, never less. **Production's floor was `locked` (Lutan,
 2026-11-05) and is `open` from 2026-11-25, on his instruction**, so on production each
-shelter's own setting now decides. UAT stays `locked` and test stays `off`. While a floor
+shelter's own setting now decides. UAT stays `locked` and test stays `off`. The console says the three states in plain words:
+**open to visitors** (`open`), **under construction** (`locked`; signed-in staff can still look) and
+**switched off** (`off`). While a floor
 is more closed than a shelter, setting that shelter to `open` changes nothing a visitor
 can see, and the console says so in words on the shelter's Summary and Website tab.
+
+**Proving the three states without a deploy.** Test's floor is `off`, so nothing can be proved there; use
+`next dev` (floor unset, which means open) and `node scripts/prove-website-states.mjs --port <your port>`. It
+onboards a throwaway shelter in the console, adds it an address, presses each state, and reads what a visitor
+gets through the Worker's own host lookup; it removes everything it made
+(`docs/decisions/2026-12-01-website-three-states-on-dev.md`).
 
 ### Lifting a floor: the order matters, and the order is the safety
 
