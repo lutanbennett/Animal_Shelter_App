@@ -1,13 +1,14 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { actingShelterId } from "@/lib/supabase/acting-shelter";
+import { listAllUsers } from "@/lib/auth/access-requests";
 
 /*
  * Who may be MAILED an emailed sign-in link (#39ov2). Lutan, 2026-12-01: only an address already on a staff record in that
  * shelter, so the link is a second key for someone who already has one and never a new way in.
  *
  * "On a staff record in that shelter" = a login holding an unarchived user_roles row in the SERVING shelter
- * (actingShelterId(), never a shelter from the caller) whose own email is that address. Not a role name (any role counts, and
+ * (actingShelterId(), never a shelter from the caller) whose own email is that address (GoTrue's own record of the login). Not a role name (any role counts, and
  * what it may do stays its cards'), not a sign-in method. The login page is signed out, so this is a service-role read,
  * recorded in docs/hard-coded-security-registry.json serviceRoleSites. It returns one boolean and the caller must not show it:
  * the page answers the same either way (src/app/login/actions.ts, requestSignInLink).
@@ -32,7 +33,10 @@ export async function mayReceiveSignInLink(email: string): Promise<boolean> {
     .eq("shelter_id", shelterId)
     .is("archived_at", null);
   if (error || !rows?.length) return false;
-  // One shelter's staff is a handful of logins: ask GoTrue for each by id rather than paging every login on the project.
-  const users = await Promise.all(rows.map((r) => admin.auth.admin.getUserById(r.user_id as string)));
-  return users.some((u) => u.data.user?.email?.toLowerCase() === wanted);
+  // Every login on the project, in pages of 200 (one call for a small project): the same work whatever address was typed, and
+  // far fewer calls than one per staff login (122 on dev took about 4 s that way).
+  const { users, error: listError } = await listAllUsers(admin);
+  if (listError) return false;
+  const staff = new Set(rows.map((r) => r.user_id as string));
+  return users.some((u) => staff.has(u.id) && u.email?.toLowerCase() === wanted);
 }

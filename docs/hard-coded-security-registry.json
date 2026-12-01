@@ -452,7 +452,7 @@
     {
       "file": "src/lib/auth/sign-in-link.ts",
       "for": "mayReceiveSignInLink(): for the signed-out login page's 'Email me a sign-in link' (#39ov2), answers whether an address belongs to a login holding an unarchived user_roles row in the serving shelter, so a link is mailed only to an address already on a staff record there (Lutan, 2026-12-01).",
-      "guard": "Reads user_roles of actingShelterId() only (never a shelter from the caller) and each of those logins' own email through auth.admin.getUserById. Returns one boolean, which the caller (src/app/login/actions.ts requestSignInLink) never shows: every address gets the same reply, cookies and minimum time. Names no role and reads no sign-in method. Decides only whether mail is sent; grants nothing: the link's session meets the same role check in src/app/auth/callback/route.ts as a Google sign-in, and cards alone decide what it can do."
+      "guard": "Reads user_roles of actingShelterId() only (never a shelter from the caller) and those logins' own email through auth.admin.listUsers (listAllUsers). Returns one boolean, which the caller (src/app/login/actions.ts requestSignInLink) never shows: every address gets the same reply, cookies and minimum time. Names no role and reads no sign-in method. Decides only whether mail is sent; grants nothing: the link's session meets the same role check in src/app/auth/callback/route.ts as a Google sign-in, and cards alone decide what it can do."
     }
   ],
   "serviceRoleHelpers": [],

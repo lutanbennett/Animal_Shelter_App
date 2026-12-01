@@ -132,7 +132,7 @@ export async function requestSignInLink(_state: SignInLinkState, formData: FormD
   const started = Date.now();
   const { t } = await getT();
   const email = String(formData.get("email") ?? "").trim();
-  if (!/^[^s@]+@[^s@]+$/.test(email)) return { error: t.login.signInLink.errors.emailRequired };
+  if (!/^[^\s@]+@[^\s@]+$/.test(email)) return { error: t.login.signInLink.errors.emailRequired };
   if (!(await offeredSignInProviders()).email) return { error: t.login.signInLink.errors.unavailable };
 
   const origin = await requestOrigin();
