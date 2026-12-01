@@ -785,6 +785,34 @@ Two neighbouring faults, same shape:
 "decide/settle/waiting" title). It is a heuristic with false positives, always
 exits 0, and `/plan-day` runs it; it is not in CI on purpose.
 
+## `waiting:lutan` means his HANDS, not his opinion
+
+**Lutan, 2026-12-01:** *"An answer required from me to progress an item is not assigned to
+me, it's buildable with some simple answers provided. The only things assigned to me should
+be items that need my hands on a keyboard."*
+
+- **`waiting:lutan` is for work only he can physically do**: a press on production's console,
+  a dashboard change, a deploy that is his, a Google grant, a password on the Pi, something on
+  his own network. If a stream could do it the moment he said a word, it is **not** his.
+- **An item that needs an ANSWER is `buildable`** — and it must carry the answer *in the item*,
+  as two or three concrete options with a recommendation, short enough to answer in one word.
+  "Needs a decision from Lutan" with no options is not a question, it is a wait.
+- **Something waiting on other people is `person`**, not `lutan`, even when he is the one who
+  must arrange it. **Something he has deliberately deferred is `parked`**, not `lutan`: an item
+  he has already answered "not now" is not something he owes.
+- **The test, and it is the one that catches the common mistake:** write down what he would
+  physically do next. If the sentence is "he would tell us X", retag it `buildable` and write
+  the options. If it is "he would click / type / sign in / plug in", it is his.
+- **Why it matters:** twenty-two items pointed at him on 2026-12-01 and six were waiting on a
+  sentence. A list that mixes the two makes the real ones — the deploys and presses nothing can
+  proceed without — impossible to pick out, so the genuine blockers sit.
+- **This is also how a WRONG one happens.** `#g5z6q` was tagged his because a decision file said
+  the proof *"needs a working calendar connection"*, a Google grant. Nobody tested that sentence.
+  The item asked which shelter a notice *names*, which is read from the database, so the third
+  party was never in the question
+  (`docs/decisions/2026-12-01-cancelled-visit-notice-driven.md`). **Before tagging an item his,
+  say which part of the question actually lives at the thing only he can reach.**
+
 ## The main checkout
 
 Once a day, before starting streams, in `C:\Development\Animal_Shelter_App`:
