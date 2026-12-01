@@ -9,6 +9,10 @@
 // Survivors, by NAME, each with its reason in checkable terms (the shape check-thai-dictionary.mjs uses for its own
 // allow-lists). A name that no longer exists in the catalogue is reported STALE, so an entry cannot outlive its object.
 export const ALLOWED = {
+  "function:public.product_admin_clear_shelter_google": {
+    reason:
+      "NOT left on postgres: owned by rls_definer, but set ONE FILE LATER, in 0458_clear_shelter_google_owner.sql, because 0457 was already applied to dev when this check asked and an applied file is never edited (#sg4lz, docs/decisions/2026-12-01-clear-closed-shelter-google.md). supabase/harness/clear_shelter_google.sql runs it after 0458. Gated by is_product_admin() and aal2.",
+  },
   "table:public.trial_sample_rows": {
     reason:
       "the trial sample registry (0452, #sndpt): RLS on, NO policy and NO right for anon or authenticated, so no login reaches it under any owner; only the operator scripts (Management API) and nothing else read it. A definer_all policy would be the only policy on it and buys nothing; supabase/harness/trial_sample_rows.sql asserts no grants and no policy (docs/decisions/2026-11-29-trial-shelters-wipes.md).",

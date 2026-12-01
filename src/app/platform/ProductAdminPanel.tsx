@@ -20,6 +20,7 @@ import {
   loginExists,
   mapShelterHost,
   setShelterSite,
+  clearShelterGoogle,
   showAllSignInButtons,
   checkShelterHost,
   checkShelterHosts,
@@ -279,6 +280,30 @@ export function ProductAdminPanel({
     });
   };
 
+  /** #sg4lz: clear a closed shelter's stored Google connection. Asks first. Offered only on a closed shelter, the only kind the function accepts. */
+  const clearGoogle = (s: ShelterRow) => {
+    if (!window.confirm(p.googleConfirm(s.name))) return;
+    startTransition(async () => {
+      const r = await call((id) => clearShelterGoogle(s.id, id));
+      say(`google:${s.id}`, r.ok, r.ok ? p.googleCleared(r.cleared) : (r.error ?? ""));
+    });
+  };
+
+  /** The press itself, drawn on a closed shelter only (its card under Show closed, and its settings right after Close). */
+  const googleClear = (s: ShelterRow) =>
+    canWrite && (
+      <div className="flex flex-col gap-2 border-t border-border pt-3">
+        <h4 className="text-sm font-semibold text-foreground">{p.googleTitle}</h4>
+        <p className="max-w-prose text-xs text-muted">{p.googleNote}</p>
+        <div>
+          <ActionButton icon={ACTION_ICONS.delete} variant="danger" compact disabled={pending} onClick={() => clearGoogle(s)}>
+            {p.googleButton}
+          </ActionButton>
+        </div>
+        {note(`google:${s.id}`)}
+      </div>
+    );
+
   /** The trial's end date as a calendar day: the saved one, else a week from today (his "7 day" trial). */
   const trialDay = (s: ShelterRow) =>
     trialDrafts[s.id] ?? (s.trial_ends_at ? s.trial_ends_at.slice(0, 10) : weekOut);
@@ -474,6 +499,7 @@ export function ProductAdminPanel({
               </div>
             )}
             {note(`archive:${s.id}`)}
+            {googleClear(s)}
           </>
         ) : (
           <>
@@ -609,6 +635,7 @@ export function ProductAdminPanel({
               </div>
             )}
             {note(`archive:${s.id}`)}
+            {googleClear(s)}
           </section>
         ) : (
           <>
