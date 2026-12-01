@@ -11,7 +11,7 @@
 | PR | #1963 |
 | Tested by / date | Claude (planner session), 2026-12-01 |
 | Carries a migration? | no |
-| Tested at SHA | `d4c8a1e` (the commit this plan is committed with; gates run on the tree it describes) |
+| Tested at SHA | `043e12a93` — the commit carrying the change; the gates above ran on the tree that became it. A later commit editing only this plan does not change what was tested |
 
 ## 1. Scope and risk
 
