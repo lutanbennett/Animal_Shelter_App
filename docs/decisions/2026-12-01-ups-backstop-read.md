@@ -26,6 +26,8 @@ test("the time backstop fires even while the voltage still looks healthy", () =>
   assert.equal(d.action, "shutdown");
 ```
 
+This answer is read from the code alone and does not depend on whether `battery.charge` really runs optimistic under load (the premise of `2026-12-01-ups-shutdown-on-voltage.md`, now an open question on `#upsdn`/`#gvnrr` and not settled here).
+
 So no new test was needed (deliverable 4). Whether 90 minutes is the right figure is not this item's
 question; this file records only what the code does. Changing it is Lutan's call, not this stream's.
 
