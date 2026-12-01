@@ -68,7 +68,9 @@ refund open orders first.
 ### 3. Tell the shelter what happens to their data  **[LUTAN ONLY]**
 
 **ANSWERED BY LUTAN, 2026-12-01: we never delete a leaving shelter's data, and we say
-so.** Send them this, in your own words if you prefer, but keep all four parts:
+so.** **The wording below is approved** — he read it in full on 2026-12-01 and answered
+*"Wording is fine for the leaving shelter"*. Send it, in your own words if you prefer,
+but keep all four parts:
 
 > *"Your records are yours. We are sending you a full copy now: spreadsheets you can
 > open, and a database file for whatever system you move to. Your photos and receipts
