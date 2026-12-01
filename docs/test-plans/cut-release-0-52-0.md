@@ -137,7 +137,15 @@ once again when it recovers.
 - [x] `node scripts/gates.mjs` ends with one line of the shape `gates: typecheck=<N> lint=<N> test=<N> build=<N>` — **four gates, each `<N>` that gate's own exit code, and every `<N>` is `0`:**
 
 ```
-<gates output pasted here from the real run>
+=== gates: typecheck — npm run typecheck
+=== gates: typecheck exited 0 after 57s
+=== gates: lint — npm run lint
+=== gates: lint exited 0 after 229s
+=== gates: test — npm test
+=== gates: test exited 0 after 44s
+=== gates: build — npm run build
+=== gates: build exited 0 after 208s
+gates: typecheck=0 lint=0 test=0 build=0
 ```
 
 - [ ] CI green on the PR (runs the same four gates, among its other checks) — n/a: not yet — the PR
