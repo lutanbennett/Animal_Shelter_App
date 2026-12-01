@@ -74,6 +74,9 @@ export type ShelterRow = {
   // prefilled and send the series back unchanged. Absent on a database before 0460.
   receipt_series?: string | null;
   receipt_issuers?: Partial<Record<"TH" | "US", ReceiptIssuer>> | null;
+  // 0462 (#rcpsx): true while a series is set and nothing has been issued under it, so the letters may still be
+  // corrected. The database decides; absent (a database before 0462) reads as not correctable.
+  receipt_series_correctable?: boolean | null;
 };
 type ReceiptIssuer = { name?: string; addressLines?: string[]; registrationLines?: string[]; statementLines?: string[] };
 // What the receipts form starts from: the stored values (setShelterReceipts writes the same block under TH and US).
@@ -777,7 +780,9 @@ export function ProductAdminPanel({
                     {x.key === "receipts" && canWrite && (() => {
                       // Drawn at all times (#rcptn) so the name and address on receipts can be corrected.
                       const stored = storedReceipts(s);
-                      const seriesFixed = stored.series !== "";
+                      // The letters stay read-only over a stored series unless the database says nothing has been issued (0462).
+                      const seriesFixed = stored.series !== "" && s.receipt_series_correctable !== true;
+                      const seriesCorrectable = stored.series !== "" && !seriesFixed;
                       const rd = { ...stored, ...receiptDrafts[s.id], ...(seriesFixed ? { series: stored.series } : {}) };
                       return (
                       <form
@@ -798,6 +803,7 @@ export function ProductAdminPanel({
                               {p.receiptsSeries}
                               <input value={rd.series} readOnly={seriesFixed} aria-readonly={seriesFixed} onChange={(e) => { if (!seriesFixed) setReceiptDraft(s.id, { series: e.target.value }); }} className={`${input} font-mono uppercase${seriesFixed ? " bg-muted/20 text-muted" : ""}`} autoComplete="off" spellCheck={false} />
                               {seriesFixed && <span className="text-xs text-muted">{p.receiptsSeriesFixed}</span>}
+                              {seriesCorrectable && <span className="text-xs text-muted">{p.receiptsSeriesCorrectable}</span>}
                             </label>
                             <label className="flex flex-col gap-1 text-sm">
                               {p.receiptsName}
