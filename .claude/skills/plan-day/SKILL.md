@@ -37,12 +37,25 @@ everything after them, and is lettered so it cannot be confused with this file's
 - **(b)** Every `.brief.md` written.
 - **(c)** `node scripts/worktree.mjs streams`, **the moment the last brief is written and before any
   other tool call.**
-- **(d)** The list, first in your reply — folder, port, dials, **and a clickable session link for every
-  stream whose session is already open**, read from `mcp__ccd_session_mgmt__list_sessions` and written
-  as `[slug](#local_…)`. **A path is not a link and he has to hunt for the folder.** At setup there is
-  usually no session yet, because the planner does not start them: say so in one line, and give the
-  links the moment he says he has opened them (step 8).
-- **(e)** **Only now**: the PR bodies, the backlog filing, the bands, `.plan-day.md`, **and clearing
+- **(d)** **THE LIST — AND THEN END YOUR TURN. THE LIST IS A TURN BOUNDARY, NOT A PARAGRAPH
+  POSITION.** Folder, port, dials, **and a clickable session link for every stream whose session is
+  already open**, read from `mcp__ccd_session_mgmt__list_sessions` and written as `[slug](#local_…)`.
+  **A path is not a link and he has to hunt for the folder.** At setup there is usually no session
+  yet, because the planner does not start them: say so in one line, and give the links the moment he
+  says he has opened them (step 8).
+  **THE LIST IS THE LAST THING YOU DO THIS TURN. STOP AFTER IT.** Not one more tool call — no
+  measurement, no `.plan-day.md`, no clearing, no backlog page, no reading a PR body. **"First in
+  your reply" was the old wording and it is NOT ENOUGH: a planner can put the list at the top of its
+  text and still make him wait through twenty minutes of (e) before the text arrives.** That is
+  exactly what happened on **2026-12-01**, when a planner ran all six of (e)'s steps — usage
+  comments, clearing three worktrees, amending `.plan-day.md`, regenerating and trying to republish
+  the backlog page — before a single word reached him, and he answered: *"Why are you doing
+  maintenance and paperwork before giving me my streams, we seem to be regressing badly with
+  process"*. **The rule as written was satisfied and he still waited. So the boundary is the turn,
+  which cannot be satisfied halfway.**
+- **(e)** **IN A LATER TURN, NEVER THE ONE THAT CARRIED THE LIST** — his next message, or the turn
+  the app continues you on. **If you find yourself reaching for any of this before the list has gone,
+  you have already broken (d):** the PR bodies, the backlog filing, the bands, `.plan-day.md`, **and clearing
   the finished worktrees of the batch that just merged** (**first, one read per merged PR: does it carry a `stream-usage:` comment? A missing one means read that session's transcript with `search_session_transcripts`/`list_events` BEFORE its worktree is cleared, or record it as already gone; it is part of this step, never a reason to clear or measure earlier**, `docs/decisions/2026-11-17-usage-comment-check-before-clearing.md`) — and, **on the day's FIRST batch only, the
   measurement of the previous day's streams** (step 3).
 
