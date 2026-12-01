@@ -1,8 +1,14 @@
 # Offboarding a shelter that leaves (`#offbd`), 2026-11-30
 
 The procedure is `docs/shelter-offboarding.md`. This file records why each step is what it is, the answer for each of
-the five things closing (`0428`, `shelters.archived_at`) deliberately leaves alone, and the two answers that are
-Lutan's and still open.
+the five things closing (`0428`, `shelters.archived_at`) deliberately leaves alone, and the two answers that were
+Lutan's.
+
+**ANSWERED 2026-12-01, BOTH OF THEM, SO NOTHING IN THE OFFBOARDING PATH WAITS ON ANYONE.** Asked directly, with the
+alternatives and what each would cost, he chose both recommendations: **(b) the web address is kept for good and that
+name is never given to another shelter**, and **retention: we never delete a leaving shelter's data, and we tell them
+so, including that the history log cannot be deleted.** Each section below is corrected in place rather than left
+reading as pending. `#offbd` is closed by this.
 
 **Asked by Lutan, 2026-11-30:** *"With the export can you create a backlog item for offboarding a shelter - which would
 include as one of it's items a data dump of the shelter data"*.
@@ -39,9 +45,18 @@ shelter's key is ever reused; it is not this.
 another stream's this batch. For the planner: a small schema item, "clear a closed shelter's stored Google connection",
 product administrator at aal2, refusing an open shelter.
 
-### (b) The web address (`shelter_hosts`, `is_primary`): **PENDING — Lutan's**
+### (b) The web address (`shelter_hosts`, `is_primary`): **ANSWERED 2026-12-01 — keep it, and never reuse the name**
 
-This is a promise to a departing customer, not a mechanism, so it is named as his and not decided here.
+**Lutan, 2026-12-01, choosing between keeping it, releasing it, and releasing it for reuse: keep the address, and never
+give that name to another shelter.** So there is no step: closing already leaves the address answering *this shelter is
+closed*, and that is now the decided end state rather than an interim one. The runbook's step 9 is "nothing to do".
+
+**The deciding argument was the reuse case, and it is worth keeping because the cheap option looks harmless.** A
+donation or animal link the first shelter shared would later open a *second* shelter's site, which reads as one shelter
+endorsing another, and whoever follows the link cannot tell. Keeping the name costs nothing on a zone we already hold.
+`product_admin_unmap_host` still exists and is still a press; what is settled is that offboarding does not use it.
+
+This was a promise to a departing customer, not a mechanism, which is why it was his and not decided by a stream.
 
 **What happens today, and what the runbook says to do until he answers:** the address stays. It answers *this shelter is
 closed*; every link anyone ever shared lands on that page; nobody else can take the name; Reopen brings the site back.
@@ -51,9 +66,10 @@ closed*; every link anyone ever shared lands on that page; nobody else can take 
 address under our domain that second case is the real risk. For a shelter's **own domain**, nothing on our side needs to
 change for them to take it back: they point their DNS elsewhere. Unmapping (`product_admin_unmap_host`) is already a press.
 
-**The question for him:** when a shelter leaves, do we (1) keep its address on the *closed* page for good (recommended:
-costs nothing, protects their old links, keeps Reopen whole), or (2) release it after some period, and if so, may a
-released address under our domain ever be given to a different shelter?
+**SUPERSEDED 2026-12-01 by his answer above; the question is kept because it states the alternatives he weighed.** It
+read: when a shelter leaves, do we (1) keep its address on the *closed* page for good (recommended: costs nothing,
+protects their old links, keeps Reopen whole), or (2) release it after some period, and if so, may a released address
+under our domain ever be given to a different shelter? **He chose (1), and ruled out reuse outright.**
 
 ### (c) Roles and logins: **left alone, on purpose**
 
@@ -86,14 +102,23 @@ the mirror's "gone" pass judges only accounts it walked this run. **This needs t
 **For the planner (not filed here):** `check-scheduled-jobs.mjs` covers only jobs the Worker dispatches. The Pi's jobs
 (`scripts/pi/`) have no such guard, which is how the mirror was missed.
 
-## Retention: **PENDING — Lutan's.** Recommended: never delete, and say so
+## Retention: **ANSWERED 2026-12-01 — never delete, and say so**
 
-The item names this as his. **Recommended:** never delete a closed shelter's data. It matches his rule that a shelter is
-only ever archived, it costs nothing on the free tier, and an archive that cannot be reversed is a delete by another name.
+**Lutan, 2026-12-01, choosing between never deleting, deleting the rest on request, and deleting after a fixed period:
+never delete, and say so.** It matches his rule that a shelter is only ever archived, it costs nothing on the free tier,
+and an archive that cannot be reversed is a delete by another name.
+
+**What the other two would have cost, so the choice is not re-litigated from the customer's side alone.** *Delete on
+request* and *delete after a period* both run into the same wall: `audit_log` refuses deletion by trigger, so either
+promise would be **"almost everything"** and would have to be worded that way — or the trigger would have to be
+weakened, which is the one thing that makes the log worth keeping. *Delete after a period* also needs a scheduled
+deletion nobody has built, and it ends Reopen at the deadline.
 
 **What must not be hidden from a leaving customer:** `audit_log` is append-only by trigger and is never wiped, so their
 history stays with us after they go. **That trigger is not weakened, bypassed or given an exception for offboarding.**
-The runbook carries the recommended wording to the customer, marked as not to be sent until he approves it.
+The runbook's step 3 carries the wording to the customer, **approved 2026-12-01 and no longer marked as pending**. Its
+last sentence — that the history log cannot be deleted — is part of the answer he gave, not a caveat added afterwards,
+and the runbook says in terms that it is not optional.
 
 ## The readable copy (`--readable`)
 
@@ -135,7 +160,7 @@ and Thai).
 | Export, readable copy, proof | Command | Reads through the Supabase Management API with an operator token and, for the proof, starts a throwaway PostgreSQL on the PC. Neither belongs in a Worker request. |
 | Decrypt | Command | The private key must never be on the server. |
 | Clear our stored Google connection | Not built | Needs a migration (above). |
-| Release an address | Press exists (unmap) | Its use is pending (b). |
+| Release an address | Press exists (unmap) | **Not used when a shelter leaves** (b, answered 2026-12-01): the address is kept. |
 
 No new card is needed: nothing new was made pressable.
 
