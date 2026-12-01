@@ -111,6 +111,25 @@ jobs:
       # reached main unchecked.
       - run: node scripts/check-test-plan.mjs --base origin/${{ github.base_ref }}
 
+  # A PR that changes an open backlog item's line must change its waiting: tag or
+  # re-stamp since: (Lutan's choice, 2026-12-01; docs/decisions/2026-12-01-backlog-tag-guard.md).
+  # BLOCKING on purpose: no continue-on-error. Its own job rather than beside
+  # check-backlog-waiting in script-integrity, because that job is skipped on a
+  # docs-only PR (and a backlog-only PR is docs-only) and runs on pushes to main,
+  # which have no PR diff to judge. It cannot see edits made on the backlog branch.
+  backlog-tags:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - run: node scripts/check-backlog-tags.mjs --base origin/${{ github.base_ref }}
+
   # A new supabase/migrations/ file must be numbered one past the highest on
   # main, with no number used twice (CLAUDE.md, "Database migrations"). The
   # same script is .githooks/pre-commit; here it runs on the PR's merge commit
