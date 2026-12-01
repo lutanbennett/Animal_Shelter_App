@@ -21,9 +21,17 @@ counts are a **floor**: `worker/subrequests.mjs` cannot see a library holding it
 subrequests: heartbeat 1, status-alerts 21, merch 0, photo-retention 0, trial-expiry 2, translations 4, label-drafts 1, calendar-sweep 13 = 42 of 50 (a floor)
 ```
 
+The tick at 2026-12-01T06:45:38Z, the last before the deploy (~06:47Z), printed the identical line.
+
 **After** (this branch, `main` plus #1962, deployed to test by this stream):
 
-AFTER_TICK
+The tick at 2026-12-01T07:00:40Z, the first after the deploy (~06:47Z, version `fff54f5b`, built from `dc94cb269`), as printed:
+
+```
+subrequests: heartbeat 1, status-alerts 20, merch 0, photo-retention 0, trial-expiry 2, calendar-sweep 13, translations 4, label-drafts 1 = 41 of 50 (a floor)
+```
+
+**`status-alerts` 21 → 20, with one Drive-connected shelter: one fewer per connected shelter, as #1962 reasoned (3 → 2).** Every other stage is unchanged. Three ticks is a small sample; a tick that mails adds reads (#1962 saw 32 once), and none of these mailed. The test Worker now runs this branch, i.e. `main` at the time plus a test file; the sibling streams see the same Worker.
 
 ## 2. "With a second shelter connected": not done, and why
 
