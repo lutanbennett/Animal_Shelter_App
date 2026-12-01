@@ -16,7 +16,7 @@
 ## 1. Scope and risk
 
 - [x] Change is described in one sentence, and it matches what the backlog item asked for — **no runtime code changes at all**: this PR runs the already-shipped fix, records what the run proved, and ticks `#g5z6q`, whose only outstanding clause was a cancellation *driven* rather than composed
-- [x] Files/areas touched listed — `docs/decisions/2026-12-01-cancelled-visit-notice-driven.md` (new), `docs/decisions/2026-12-01-alert-run-after-count.md` (its §6 marked superseded in place), `docs/backlog.md` (the `#g5z6q` tick), `docs/test-plans/calendar-cancel-proof.md` (this file). **No `src/`, no `worker/`, no `supabase/migrations/`, no shared lib, no script.** The throwaway driver was run and deleted, never committed
+- [x] Files/areas touched listed — `docs/decisions/2026-12-01-cancelled-visit-notice-driven.md` (new), `docs/decisions/2026-12-01-alert-run-after-count.md` (its §6 marked superseded in place), `docs/backlog.md` (the `#g5z6q` tick), `docs/test-plans/calendar-cancel-proof.md` (this file), and `CLAUDE.md` — a new section, **`waiting:lutan` means his HANDS, not his opinion**, written from Lutan's rule of the same day; prose only, nothing executable. **No `src/`, no `worker/`, no `supabase/migrations/`, no shared lib, no script.** The throwaway driver was run and deleted, never committed
 - [x] Cards affected identified — **none.** Nothing here is reachable from the app, and no card, page or activity is touched. Admin (outside the card system) and the signed-out public are unaffected
 - [x] Anything explicitly **out of scope** written down — `#gbfki`'s remaining clause (a tick with two Drive-connected shelters) is **left open and still Lutan's**, and §6 of the older decision file says so explicitly; a real Google cancellation on a live second-shelter calendar is still unrun and is recorded as such; nothing about the calendar sync's handling of Google's own response shape is re-verified here
 
@@ -26,7 +26,15 @@
 - [x] `node scripts/gates.mjs` ends with one line of the shape `gates: typecheck=<N> lint=<N> test=<N> build=<N>`
 
 ```
-GATES_BLOCK_PLACEHOLDER
+=== gates: typecheck — npm run typecheck
+=== gates: typecheck exited 0 after 15s
+=== gates: lint — npm run lint
+=== gates: lint exited 0 after 409s
+=== gates: test — npm test
+=== gates: test exited 0 after 275s
+=== gates: build — npm run build
+=== gates: build exited 0 after 470s
+gates: typecheck=0 lint=0 test=0 build=0
 ```
 
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
