@@ -44,3 +44,37 @@ test("status-alert send() takes the shelter's names, and every cron caller of it
   // #gbfki: no per-shelter `shelters` read inside the loop; the names ride on the credentials select.
   assert.doesNotMatch(drive, /from\("shelters"\)/);
 });
+
+test("every caller of the request-reading shelterNames() is on the reviewed list (#g5z6q)", async () => {
+  // The helper keeps its fallback (docs/decisions/2026-12-01-alert-run-after-count.md): refusing would break the root
+  // layout and every page on a host with no shelter. Instead every call site carries a verdict here, so a NEW caller
+  // (above all one a cron route reaches) fails this test until someone has decided it has a request in hand.
+  const reviewed = new Set([
+    "src/app/admin/website/pages/[slug]/page.tsx", // page
+    "src/app/AppHeader.tsx", // page header
+    "src/app/layout.tsx", // root layout
+    "src/app/manual/pdf/route.ts", // signed-in download, a request
+    "src/lib/archive/archive-deceased-resident.ts", // server action, a request
+    "src/lib/i18n/get-t.ts", // pages and actions; cron files must not call getT for wording (see the decision file)
+    "src/lib/shelter-settings.ts", // the helper itself
+    "src/lib/status/alerts.ts", // send()'s fallback only, for a platform mail or a request; asserted above
+  ]);
+  const { readdirSync, statSync } = await import("node:fs");
+  const { join, relative } = await import("node:path");
+  const root = new URL("../../../", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
+  const found = [];
+  const walk = (d) => {
+    for (const n of readdirSync(d)) {
+      const p = join(d, n);
+      if (statSync(p).isDirectory()) walk(p);
+      else if (/\.(ts|tsx|mjs)$/.test(n) && !/\.test\./.test(n)) {
+        const body = readFileSync(p, "utf8");
+        if (/(await|return)\s+shelterNames\(\)|\(await shelterNames\(\)\)/.test(body)) found.push(relative(root, p).split("\\").join("/"));
+      }
+    }
+  };
+  walk(join(root, "src"));
+  walk(join(root, "worker"));
+  for (const f of found) assert.ok(reviewed.has(f), `${f} calls shelterNames(): give it a verdict in this list, or use shelterNamesOf(id)`);
+  assert.ok(found.length >= 6, `the scan found too few callers (${found.length}); it is not looking where it should`);
+});
