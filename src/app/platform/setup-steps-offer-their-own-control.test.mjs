@@ -63,7 +63,18 @@ test("the receipt series cannot be edited once one is stored, and is still sent"
   // readOnly (not disabled, not removed) and the value saved is forced to the stored series, because
   // setShelterReceipts requires the series on every save.
   assert.match(panel, /<input value=\{rd\.series\} readOnly=\{seriesFixed\}/, "the series box is editable over a stored series");
-  assert.match(panel, /const seriesFixed = stored\.series !== "";/);
+  // 0462 (#rcpsx) narrows this to a series under which a receipt has been issued; a database that does not
+  // say so (anything but true) still reads as fixed.
+  assert.match(panel, /const seriesFixed = stored\.series !== "" && s\.receipt_series_correctable !== true;/);
   assert.match(panel, /\.\.\.\(seriesFixed \? \{ series: stored\.series \} : \{\}\)/, "a draft can override the stored series");
   assert.match(panel, /setShelterReceipts\(s\.id, rd\.series,/, "the save no longer sends the series shown");
+});
+
+test("the receipt series can be corrected while nothing has been issued under it (#rcpsx)", () => {
+  // 0462: the database refuses a changed series only once a receipt carries it, and says which through
+  // product_admin_shelters().receipt_series_correctable. The box unlocks on exactly that, and says why.
+  assert.match(panel, /receipt_series_correctable\?: boolean \| null;/, "the row does not carry the database's answer");
+  assert.match(panel, /const seriesCorrectable = stored\.series !== "" && !seriesFixed;/);
+  assert.match(panel, /\{seriesCorrectable && <span[^>]*>\{p\.receiptsSeriesCorrectable\}<\/span>\}/, "the box unlocks without saying why");
+  assert.doesNotMatch(panel, /receipt_series_correctable\s*(===|!==)\s*false/, "a missing answer must read as locked, not unlocked");
 });
