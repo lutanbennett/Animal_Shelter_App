@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // Shut the Pi down cleanly while the UPS battery still has something left (#upsdn).
 //
-//   node scripts/pi/ups-shutdown.mjs            run as a daemon (what the service does)
-//   node scripts/pi/ups-shutdown.mjs --once     one reading, print the decision, exit 0; NEVER shuts down
-//   node scripts/pi/ups-shutdown.mjs --dry-run  the real loop, logging and all, but NEVER shuts down
+//   node scripts/pi/ups-shutdown.mjs                 run as a daemon (what the service does)
+//   node scripts/pi/ups-shutdown.mjs --once          one reading, print the decision, exit 0; NEVER shuts down
+//   node scripts/pi/ups-shutdown.mjs --dry-run       the real loop, logging and all, but NEVER shuts down
+//   node scripts/pi/ups-shutdown.mjs --max-polls 10  stop after 10 readings (with --dry-run, a timed look)
 //
 // WHY THIS EXISTS, AND WHY IT DOES NOT USE battery.charge.
 // NUT's own upsmon shuts a machine down on battery.charge.low / battery.runtime.low. On THIS unit
@@ -32,53 +33,63 @@
 // does not tell the UPS to cut its own output afterwards (NUT's killpower), which is a separate
 // decision and is off on this unit (driver.flag.allow_killpower: 0).
 //
-// Thresholds come from the environment so they can be tuned without a release; the service file
-// carries the defaults and docs/decisions/2026-12-01-ups-shutdown-on-voltage.md says where each
-// number came from. THE VOLTAGE DEFAULT IS NOT A MEASURED FIGURE: see that file before trusting it.
+// Every number and path comes from readConfig(), so the whole thing can be driven in a test
+// against a fake UPS with a harmless shutdown command. docs/decisions/2026-12-01-ups-shutdown-on-
+// voltage.md says where each number came from. THE VOLTAGE FLOOR IS NOT A MEASURED FIGURE: read
+// that file before trusting it, and the CSV log is what will let it be measured.
 import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { execFile } from "node:child_process";
-import { NUT_UPS_NAME, readNutVars } from "../../src/lib/status/ups.ts";
+import { NUT_HOST, NUT_PORT, NUT_UPS_NAME, readNutVars } from "../../src/lib/status/ups.ts";
 import { runMain } from "../lib/exit.mjs";
 
-const argv = process.argv.slice(2);
-const has = (n) => argv.includes(n);
-const arg = (n, d) => {
-  const i = argv.indexOf(n);
-  return i > -1 && argv[i + 1] !== undefined ? argv[i + 1] : d;
-};
-
-const numEnv = (name, fallback) => {
-  const raw = process.env[name];
-  if (raw === undefined || raw.trim() === "") return fallback;
-  const n = Number(raw);
-  if (!Number.isFinite(n)) {
-    console.error(`ups-shutdown: ${name}=${JSON.stringify(raw)} is not a number; using ${fallback}`);
-    return fallback;
-  }
-  return n;
-};
-
-export const LIMITS = {
-  /** Volts at or below which the Pi is shut down. 24 V nominal pack, two 12 V sealed lead-acid in series. */
-  shutdownVolts: numEnv("UPS_SHUTDOWN_VOLTS", 23.5),
-  /** Volts at or below which it starts saying so, loudly, in the log. */
-  warnVolts: numEnv("UPS_WARN_VOLTS", 24.3),
-  /** Minutes on battery after which the Pi is shut down whatever the voltage says. */
-  shutdownMinutes: numEnv("UPS_SHUTDOWN_MINUTES", 90),
-  /** Minutes on battery after which it starts saying so. */
-  warnMinutes: numEnv("UPS_WARN_MINUTES", 60),
-};
-
-const POLL_SECONDS = numEnv("UPS_POLL_SECONDS", 20);
-const VOLT_LOG = process.env.UPS_VOLT_LOG || "/var/log/ups-voltage.csv";
-const STATUS_FILE = process.env.UPS_STATUS_FILE || "/var/lib/ups-shutdown/status.json";
-const SHUTDOWN_CMD = process.env.UPS_SHUTDOWN_CMD || "/usr/bin/systemctl poweroff";
+/** Everything the watcher needs, from the environment and the command line. No module-load reads. */
+export function readConfig(env = process.env, argv = []) {
+  const has = (n) => argv.includes(n);
+  const arg = (n) => {
+    const i = argv.indexOf(n);
+    return i > -1 && argv[i + 1] !== undefined ? argv[i + 1] : undefined;
+  };
+  const num = (name, fallback, cliValue) => {
+    const raw = cliValue ?? env[name];
+    if (raw === undefined || String(raw).trim() === "") return fallback;
+    const n = Number(raw);
+    if (!Number.isFinite(n)) {
+      console.error(`ups-shutdown: ${name}=${JSON.stringify(raw)} is not a number; using ${fallback}`);
+      return fallback;
+    }
+    return n;
+  };
+  const cmd = env.UPS_SHUTDOWN_CMD || "/usr/bin/systemctl poweroff";
+  return {
+    limits: {
+      /** Volts at or below which the Pi is shut down. 24 V nominal pack: two 12 V sealed lead-acid in series. */
+      shutdownVolts: num("UPS_SHUTDOWN_VOLTS", 23.5),
+      /** Volts at or below which it starts saying so, loudly, in the log. */
+      warnVolts: num("UPS_WARN_VOLTS", 24.3),
+      /** Minutes on battery after which the Pi is shut down whatever the voltage says. */
+      shutdownMinutes: num("UPS_SHUTDOWN_MINUTES", 90),
+      /** Minutes on battery after which it starts saying so. */
+      warnMinutes: num("UPS_WARN_MINUTES", 60),
+    },
+    pollMs: Math.max(1, num("UPS_POLL_SECONDS", 20, arg("--poll-seconds"))) * 1000,
+    maxPolls: arg("--max-polls") === undefined ? Infinity : Math.max(1, Number(arg("--max-polls"))),
+    once: has("--once"),
+    dryRun: has("--dry-run"),
+    voltLog: env.UPS_VOLT_LOG || "/var/log/ups-voltage.csv",
+    statusFile: env.UPS_STATUS_FILE || "/var/lib/ups-shutdown/status.json",
+    /** argv, never a shell string, so nothing in the environment is interpreted. */
+    shutdownArgv: cmd.split(/\s+/).filter(Boolean),
+    nut: { host: env.UPS_NUT_HOST || NUT_HOST, port: Number(env.UPS_NUT_PORT || NUT_PORT), ups: env.UPS_NUT_NAME || NUT_UPS_NAME },
+  };
+}
 
 /** ups.status is a space-separated flag list: OL on mains, OB on battery, LB low battery, CHRG charging. */
 export function parseFlags(status) {
   return new Set(String(status ?? "").trim().split(/\s+/).filter(Boolean));
 }
+
+export const isOnBattery = (flags) => flags.has("OB") || flags.has("DISCHRG");
 
 /**
  * The whole decision, as a pure function so it can be tested without a UPS, a clock or a Pi.
@@ -88,9 +99,8 @@ export function parseFlags(status) {
  *
  * battery.charge is deliberately not a parameter. If you are about to add it, read the header.
  */
-export function decide({ flags, voltage, secondsOnBattery, limits = LIMITS }) {
-  const onBattery = flags.has("OB") || flags.has("DISCHRG");
-  if (!onBattery) return { action: "none", why: "on mains" };
+export function decide({ flags, voltage, secondsOnBattery, limits }) {
+  if (!isOnBattery(flags)) return { action: "none", why: "on mains" };
 
   const mins = Math.floor(secondsOnBattery / 60);
   if (flags.has("LB")) {
@@ -126,9 +136,9 @@ const numOrNull = (v) => {
 };
 
 /** One reading, or an explanation. Never throws. */
-async function read() {
+export async function readUps(nut) {
   try {
-    const vars = await readNutVars();
+    const vars = await readNutVars(nut);
     return {
       ok: true,
       status: vars.get("ups.status")?.trim() ?? null,
@@ -154,13 +164,12 @@ const writeQuietly = (file, write) => {
 
 /**
  * One line per poll WHILE ON BATTERY, so the next real cut leaves a measured discharge curve and
- * the voltage floor above can stop being an inherited default. Header written once per run.
+ * the voltage floor can stop being an inherited default. The header is written once per run.
  */
-let loggedHeader = false;
-function logSample(reading, secondsOnBattery, decision) {
-  writeQuietly(VOLT_LOG, () => {
-    const head = loggedHeader ? "" : "when,seconds_on_battery,volts,status,charge_unreliable,runtime_estimate_s,action,why\n";
-    loggedHeader = true;
+function logSample(config, state, reading, secondsOnBattery, decision) {
+  writeQuietly(config.voltLog, () => {
+    const head = state.loggedHeader ? "" : "when,seconds_on_battery,volts,status,charge_unreliable,runtime_estimate_s,action,why\n";
+    state.loggedHeader = true;
     const row = [
       new Date().toISOString(),
       secondsOnBattery,
@@ -171,61 +180,60 @@ function logSample(reading, secondsOnBattery, decision) {
       decision.action,
       JSON.stringify(decision.why),
     ].join(",");
-    appendFileSync(VOLT_LOG, head + row + "\n");
+    appendFileSync(config.voltLog, head + row + "\n");
   });
 }
 
 /** So "is it running, and what does it think?" is answerable without reading a log. */
-function writeStatus(body) {
-  writeQuietly(STATUS_FILE, () => writeFileSync(STATUS_FILE, JSON.stringify(body, null, 1) + "\n"));
+function writeStatus(config, body) {
+  writeQuietly(config.statusFile, () => writeFileSync(config.statusFile, JSON.stringify(body, null, 1) + "\n"));
 }
 
-function orderShutdown(why) {
-  const [cmd, ...args] = SHUTDOWN_CMD.split(/\s+/).filter(Boolean);
-  console.error(`ups-shutdown: SHUTTING DOWN — ${why}. Running: ${SHUTDOWN_CMD}`);
-  // No shell: the command is an argv array, so nothing in the environment is interpreted.
+function orderShutdown(config, why) {
+  const [cmd, ...args] = config.shutdownArgv;
+  console.error(`ups-shutdown: SHUTTING DOWN — ${why}. Running: ${config.shutdownArgv.join(" ")}`);
+  // No shell: an argv array, so nothing in the environment is interpreted.
   execFile(cmd, args, (err) => {
     if (err) console.error(`ups-shutdown: the shutdown command failed: ${err.message}`);
   });
 }
 
-export async function main() {
-  const once = has("--once");
-  const dryRun = has("--dry-run");
-  const pollMs = Math.max(1, Number(arg("--poll-seconds", POLL_SECONDS))) * 1000;
-
+export async function main(config = readConfig(process.env, process.argv.slice(2))) {
+  const { limits } = config;
   console.log(
-    `ups-shutdown: watching NUT unit "${NUT_UPS_NAME}" every ${pollMs / 1000}s. ` +
-      `Shut down at or below ${LIMITS.shutdownVolts} V, or after ${LIMITS.shutdownMinutes} min on battery. ` +
-      `battery.charge is not used.${dryRun ? " DRY RUN: nothing will be shut down." : ""}`,
+    `ups-shutdown: watching NUT unit "${config.nut.ups}" at ${config.nut.host}:${config.nut.port} every ${config.pollMs / 1000}s. ` +
+      `Shut down at or below ${limits.shutdownVolts} V, or after ${limits.shutdownMinutes} min on battery. ` +
+      `battery.charge is not used.${config.dryRun ? " DRY RUN: nothing will be shut down." : ""}`,
   );
 
-  /** When the present mains cut began, or null while on mains. */
-  let offSince = null;
-  let consecutiveFailures = 0;
-  let ordered = false;
+  const state = {
+    /** When the present mains cut began, or null while on mains. */
+    offSince: null,
+    consecutiveFailures: 0,
+    ordered: false,
+    loggedHeader: false,
+  };
 
-  for (;;) {
-    const reading = await read();
+  for (let poll = 0; poll < config.maxPolls; poll++) {
+    const reading = await readUps(config.nut);
     const now = Date.now();
 
     if (reading.ok) {
-      consecutiveFailures = 0;
+      state.consecutiveFailures = 0;
       const flags = parseFlags(reading.status);
-      const onBattery = flags.has("OB") || flags.has("DISCHRG");
-      if (onBattery && offSince === null) {
-        offSince = now;
+      const onBattery = isOnBattery(flags);
+      if (onBattery && state.offSince === null) {
+        state.offSince = now;
         console.error("ups-shutdown: MAINS OFF — the Pi is on the UPS battery.");
-      } else if (!onBattery && offSince !== null) {
-        const mins = Math.floor((now - offSince) / 60000);
-        offSince = null;
-        console.log(`ups-shutdown: mains back after ${mins} min on battery.`);
+      } else if (!onBattery && state.offSince !== null) {
+        console.log(`ups-shutdown: mains back after ${Math.floor((now - state.offSince) / 60000)} min on battery.`);
+        state.offSince = null;
       }
-      const secondsOnBattery = offSince === null ? 0 : Math.floor((now - offSince) / 1000);
-      const decision = decide({ flags, voltage: reading.voltage, secondsOnBattery });
+      const secondsOnBattery = state.offSince === null ? 0 : Math.floor((now - state.offSince) / 1000);
+      const decision = decide({ flags, voltage: reading.voltage, secondsOnBattery, limits });
 
-      if (onBattery) logSample(reading, secondsOnBattery, decision);
-      writeStatus({
+      if (onBattery) logSample(config, state, reading, secondsOnBattery, decision);
+      writeStatus(config, {
         at: new Date(now).toISOString(),
         readable: true,
         status: reading.status,
@@ -233,56 +241,59 @@ export async function main() {
         secondsOnBattery,
         action: decision.action,
         why: decision.why,
-        limits: LIMITS,
+        limits,
         note: "battery.charge is recorded but never used to decide; it was measured ~35 points optimistic under load.",
       });
 
       if (decision.action === "warn") console.error(`ups-shutdown: ${decision.why}`);
-      if (once) {
+      if (config.once) {
         console.log(`ups-shutdown: --once — ${decision.action}: ${decision.why}`);
         return 0;
       }
-      if (decision.action === "shutdown" && !ordered) {
-        ordered = true;
-        if (dryRun) console.error(`ups-shutdown: DRY RUN — would shut down now: ${decision.why}`);
-        else orderShutdown(decision.why);
+      if (decision.action === "shutdown" && !state.ordered) {
+        state.ordered = true;
+        if (config.dryRun) console.error(`ups-shutdown: DRY RUN — would shut down now: ${decision.why}`);
+        else orderShutdown(config, decision.why);
       }
     } else {
-      consecutiveFailures += 1;
+      state.consecutiveFailures += 1;
       // The clock keeps running: if the mains were off when NUT stopped answering, the backstop is
       // the only thing left, and it must still be able to fire.
-      const secondsOnBattery = offSince === null ? 0 : Math.floor((now - offSince) / 1000);
-      const flags = offSince === null ? new Set() : new Set(["OB"]);
-      const decision = decide({ flags, voltage: null, secondsOnBattery });
-      if (consecutiveFailures === 1 || consecutiveFailures % 15 === 0) {
+      const secondsOnBattery = state.offSince === null ? 0 : Math.floor((now - state.offSince) / 1000);
+      const flags = state.offSince === null ? new Set() : new Set(["OB"]);
+      const decision = decide({ flags, voltage: null, secondsOnBattery, limits });
+      if (state.consecutiveFailures === 1 || state.consecutiveFailures % 15 === 0) {
         console.error(
-          `ups-shutdown: cannot read the UPS (${reading.why}) — ${consecutiveFailures} in a row.` +
-            (offSince === null ? " Last seen on mains, so nothing is being decided." : ` On battery ${Math.floor(secondsOnBattery / 60)} min; only the time backstop can still fire.`),
+          `ups-shutdown: cannot read the UPS (${reading.why}) — ${state.consecutiveFailures} in a row.` +
+            (state.offSince === null
+              ? " Last seen on mains, so nothing is being decided."
+              : ` On battery ${Math.floor(secondsOnBattery / 60)} min; only the time backstop can still fire.`),
         );
       }
-      writeStatus({
+      writeStatus(config, {
         at: new Date(now).toISOString(),
         readable: false,
         why: reading.why,
-        consecutiveFailures,
+        consecutiveFailures: state.consecutiveFailures,
         secondsOnBattery,
         action: decision.action,
-        limits: LIMITS,
+        limits,
       });
-      if (once) {
+      if (config.once) {
         console.log(`ups-shutdown: --once — could not read the UPS: ${reading.why}`);
         return 0;
       }
-      if (decision.action === "shutdown" && !ordered) {
-        ordered = true;
-        if (dryRun) console.error(`ups-shutdown: DRY RUN — would shut down now: ${decision.why}`);
-        else orderShutdown(decision.why);
+      if (decision.action === "shutdown" && !state.ordered) {
+        state.ordered = true;
+        if (config.dryRun) console.error(`ups-shutdown: DRY RUN — would shut down now: ${decision.why}`);
+        else orderShutdown(config, decision.why);
       }
     }
 
-    await new Promise((r) => setTimeout(r, pollMs));
+    if (poll + 1 < config.maxPolls) await new Promise((r) => setTimeout(r, config.pollMs));
   }
+  return 0;
 }
 
 // Imported by its test, run by the service. Only the latter starts the loop.
-if (process.argv[1] && process.argv[1].endsWith("ups-shutdown.mjs")) await runMain(main);
+if (process.argv[1] && /[\\/]ups-shutdown\.mjs$/.test(process.argv[1])) await runMain(main);

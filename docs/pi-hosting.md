@@ -384,6 +384,76 @@ Measured once, 2026-11-01, in the power-pull drill (backlog `#f1wp1`). One sampl
   `journalctl -u cloudflared -b -o short-monotonic`. Compare (1) start-failures with `network is unreachable`
   (expect 0; was 1) and (2) seconds to the first `Registered tunnel connection` line (was 20.5 s; clean reboot 12.2 s).
 
+## Shutting down before the UPS battery runs out
+
+`ups-shutdown.service` watches the UPS **battery voltage** and powers the Pi off cleanly while
+there is still charge in the pack. It runs alongside `nut-monitor`, which keeps its own shutdown:
+two mechanisms with different triggers, because this gets one chance a year.
+
+**Why not just use NUT's own.** `upsmon` is armed on `battery.charge.low` (10 on this unit). On
+2026-12-01 a real mains cut showed that reading to be about **35 points optimistic under load** — it
+said 95% when the truth was ~58% — so a shutdown armed at 10% fires long after the battery has
+collapsed, or never. `battery.voltage` was honest throughout the same hour. Full reasoning and every
+number: `docs/decisions/2026-12-01-ups-shutdown-on-voltage.md`.
+
+### Is it working?
+
+```bash
+systemctl status ups-shutdown --no-pager
+cat /var/lib/ups-shutdown/status.json     # what it last read and what it decided
+```
+
+`status.json` should say `"readable": true`, `"action": "none"` and `"why": "on mains"`, with the
+volts it read. To see it decide without touching anything:
+
+```bash
+sudo systemctl stop ups-shutdown
+cd ~/Animal_Shelter_App && UPS_VOLT_LOG=/tmp/v.csv UPS_STATUS_FILE=/tmp/s.json \
+  node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/pi/ups-shutdown.mjs --once
+sudo systemctl start ups-shutdown
+```
+
+`--once` prints one decision and exits, and **can never shut the machine down** — it returns before
+the shutdown branch. `--dry-run` runs the real loop and orders nothing; `--max-polls N` stops after
+N readings.
+
+### After the next real power cut, read the log
+
+`/var/log/ups-voltage.csv` gains a line every 20 seconds **while on battery**: time, seconds on
+battery, volts, status, the (unreliable) charge, and what it decided. **This is the point of it.**
+`UPS_SHUTDOWN_VOLTS=23.5` is a conservative default from the chemistry, not a measurement of this
+battery, because nobody has run it flat. One real cut leaves the curve, and then the floor can be
+set from this pack. Copy the file off `/var/log` before anything rotates it.
+
+### Tuning it
+
+Every threshold is an `Environment=` line in the unit, so this is one edit and a restart, no release:
+
+```bash
+sudo systemctl edit --full ups-shutdown     # or edit /etc/systemd/system/ups-shutdown.service
+sudo systemctl daemon-reload && sudo systemctl restart ups-shutdown
+```
+
+`UPS_SHUTDOWN_VOLTS` (23.5), `UPS_WARN_VOLTS` (24.3), `UPS_SHUTDOWN_MINUTES` (90),
+`UPS_WARN_MINUTES` (60), `UPS_POLL_SECONDS` (20).
+
+### One-time setup (Lutan, on the Pi)
+
+It runs as root because it calls `systemctl poweroff`, so every step below needs the password.
+
+```bash
+cd ~/Animal_Shelter_App
+sed -e "s|__REPO__|$HOME/Animal_Shelter_App|g" scripts/pi/ups-shutdown.service \
+  | sudo tee /etc/systemd/system/ups-shutdown.service > /dev/null
+sudo systemctl daemon-reload
+sudo systemctl enable --now ups-shutdown
+systemctl status ups-shutdown --no-pager
+cat /var/lib/ups-shutdown/status.json
+```
+
+The last two lines are the proof: `active (running)`, and a status file reading `"on mains"` with a
+sane voltage. Re-running the whole block is safe — it overwrites the unit and restarts the service.
+
 ## Building the box (what was done on 2026-09-30)
 
 The NVMe SSD is on a HAT, and there was no adapter to flash it from a laptop, so:

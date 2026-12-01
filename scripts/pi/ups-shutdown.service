@@ -30,7 +30,9 @@ Environment=UPS_WARN_MINUTES=60
 Environment=UPS_POLL_SECONDS=20
 Environment=UPS_VOLT_LOG=/var/log/ups-voltage.csv
 Environment=UPS_STATUS_FILE=/var/lib/ups-shutdown/status.json
-ExecStart=/usr/bin/node scripts/pi/ups-shutdown.mjs
+# The warning is Node noticing that src/lib/status/ups.ts has no "type" beside it; it is harmless
+# and would otherwise be logged on every restart of a service that is meant to be silent for years.
+ExecStart=/usr/bin/node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/pi/ups-shutdown.mjs
 # A crash, or a restart during a deploy, must not leave the Pi unwatched.
 Restart=always
 RestartSec=10
