@@ -128,10 +128,10 @@ function itemHtml(item, idPrefix) {
     // cannot follow a reference to it. An item with no id yet shows nothing
     // rather than a placeholder — `noId` above is what reports those.
     (itemId ? `<code class="iid">#${itemId}</code>` : "") +
-    (stable ? `<span class="ttl"><b class="nm">${esc(stable)}</b><span class="lt">${inline(title)}</span></span>` : `<span class="ttl">${inline(title)}</span>`) +
+    (stable ? `<span class="ttl"><b class="nm">${esc(stable)}</b></span>` : `<span class="ttl">${inline(title)}</span>`) +
     badge +
     `<span class="chev" aria-hidden="true"></span></summary>\n` +
-    `    <div class="body">${body}</div>\n` +
+    `    <div class="body">${stable ? `<p class="tlead">${inline(title)}</p>` : ""}${body}</div>\n` +
     `  </details>\n</li>`
   );
 }
