@@ -559,6 +559,29 @@ export async function setShelterArchived(shelterId: string, archived: boolean, r
 }
 
 /**
+ * Clear a CLOSED shelter's stored Google connection (#sg4lz, product_admin_clear_shelter_google, 0457): deletes our Drive and Calendar
+ * credential rows so the app can no longer write to their Google account. Touches nothing in their Google account. The function refuses
+ * an open shelter (22023), and the console offers the press only on a closed one.
+ */
+export async function clearShelterGoogle(shelterId: string, requestId: string | null): Promise<ActionResult<{ cleared: number }>> {
+  const { t } = await getT();
+  const e = t.admin.productAdmin.errors;
+  const supabase = await createClient();
+  return runWriteAction("productAdmin.clearGoogle", write(t), { id: requestId, action: "productAdmin.clearGoogle", db: supabase }, async () => {
+    if (!(await isProductAdmin())) return { ok: false, error: e.notProductAdmin };
+    if (!(await hasTwoStep())) return { ok: false, error: e.needsTwoStep };
+    if (!UUID.test(shelterId)) return { ok: false, error: e.badHost };
+    const { data, error } = await supabase.rpc("product_admin_clear_shelter_google", { p_shelter: shelterId });
+    if (error) {
+      const msg = shelterError(e, error.code, e.badHost, t.admin.productAdmin.googleStillOpen, "clearing the Google connection");
+      return msg ? { ok: false, error: msg } : databaseFailure("productAdmin.clearGoogle", error, t.common);
+    }
+    revalidatePath("/platform");
+    return { ok: true, cleared: typeof data === "number" ? data : 0 };
+  });
+}
+
+/**
  * Mark a shelter as a trial sandpit, move its end date, or stop the trial (#sndpt, 0451). The flag marks the shelter for the trial
  * tooling and the console only; it decides NOTHING about what anyone may do, and stopping a trial deletes nothing.
  * endsOn is a calendar day (YYYY-MM-DD) and is required when trial is true; the database refuses a trial with no end date as well.

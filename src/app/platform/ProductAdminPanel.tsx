@@ -20,6 +20,7 @@ import {
   loginExists,
   mapShelterHost,
   setShelterSite,
+  clearShelterGoogle,
   showAllSignInButtons,
   checkShelterHost,
   checkShelterHosts,
@@ -276,6 +277,15 @@ export function ProductAdminPanel({
     startTransition(async () => {
       const r = await call((id) => setShelterArchived(s.id, archived, id));
       say(`archive:${s.id}`, r.ok, r.ok ? (archived ? p.closed : p.reopened) : (r.error ?? ""));
+    });
+  };
+
+  /** #sg4lz: clear a closed shelter's stored Google connection. Asks first. Offered only on a closed shelter, the only kind the function accepts. */
+  const clearGoogle = (s: ShelterRow) => {
+    if (!window.confirm(p.googleConfirm(s.name))) return;
+    startTransition(async () => {
+      const r = await call((id) => clearShelterGoogle(s.id, id));
+      say(`google:${s.id}`, r.ok, r.ok ? p.googleCleared(r.cleared) : (r.error ?? ""));
     });
   };
 
@@ -609,6 +619,18 @@ export function ProductAdminPanel({
               </div>
             )}
             {note(`archive:${s.id}`)}
+            {canWrite && (
+              <div className="flex flex-col gap-2 border-t border-border pt-4">
+                <h3 className={h4}>{p.googleTitle}</h3>
+                <p className="max-w-prose text-xs text-muted">{p.googleNote}</p>
+                <div>
+                  <ActionButton icon={ACTION_ICONS.delete} variant="danger" compact disabled={pending} onClick={() => clearGoogle(s)}>
+                    {p.googleButton}
+                  </ActionButton>
+                </div>
+                {note(`google:${s.id}`)}
+              </div>
+            )}
           </section>
         ) : (
           <>
