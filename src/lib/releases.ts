@@ -70,6 +70,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "On Platform → Content, lines that no product page shows any more are now marked as such and can no longer be edited, only removed, so an edit can no longer seem to do nothing.", admin: true },
   { text: "Settings → Sign-in buttons lets your shelter choose which buttons its login page shows: Google, Microsoft or both. It only changes which buttons are shown, not who may sign in, and it will not let you hide the button you signed in with yourself.", cards: ["sign_in_settings"] },
   { text: "On the Platform console, a closed shelter now has a Clear their Google connection button. It removes our stored copy of that shelter's Google Drive and Calendar connection so the app can no longer write to their Google account; nothing in their Google account is touched, and an open shelter cannot be cleared.", admin: true },
   { text: "On the Platform console, each shelter now has a Show every sign-in button control, to put a shelter's login page back to every button if it has hidden the one its people use.", admin: true },

@@ -12,7 +12,7 @@ import { WRITE_REQUEST_FIELD } from "@/lib/write-requests";
 import { PRODUCT_KEY_RE, PRODUCT_PAGE_RE } from "@/lib/site/product-content";
 import { deleteProductContent, removeProductPhoto, saveProductContent, uploadProductPhoto } from "./actions";
 
-export type ContentRow = { page: string; key: string; en: string; th: string; driveFileId: string | null };
+export type ContentRow = { page: string; key: string; en: string; th: string; driveFileId: string | null; inert: boolean };
 
 const field = "min-h-9 w-full rounded border border-border bg-background px-2 py-1 text-sm text-foreground";
 const btn = "min-h-11 rounded border border-border bg-surface px-3 py-1 text-sm font-medium text-foreground hover:text-primary disabled:opacity-50 md:min-h-9";
@@ -135,7 +135,7 @@ export function ProductContentEditor({ rows, canWrite, stepUpPath }: { rows: Con
         return (
           <details key={page} className="rounded-lg border border-border bg-surface" data-page={page}>
             <summary className="cursor-pointer px-4 py-3 text-base font-semibold text-foreground">
-              {page} <span className="text-sm font-normal text-muted">({list.length}){dirty > 0 ? ` · ${c.changedCount(dirty)}` : ""}</span>
+              {page} <span className="text-sm font-normal text-muted">({list.length}){list.some((r) => r.inert) ? ` · ${c.inertCount(list.filter((r) => r.inert).length)}` : ""}{dirty > 0 ? ` · ${c.changedCount(dirty)}` : ""}</span>
             </summary>
             <div className="flex flex-col gap-5 border-t border-border p-4">
               {ordered.map(([group, items]) => (
@@ -229,7 +229,9 @@ function LineRow({
   const c = t.admin.productAdmin.content;
   const fileRef = useRef<HTMLInputElement>(null);
   const [working, startWork] = useTransition();
-  const photo = isPhotoKey(row.key) || !!row.driveFileId;
+  const photo = !row.inert && (isPhotoKey(row.key) || !!row.driveFileId);
+  // An inert line (#hsfl0) is read by no page: its words are shown read-only with the reason, and only Remove is offered.
+  const editable = canWrite && !row.inert;
 
   function upload(file: File | undefined) {
     if (!file) return;
@@ -260,9 +262,10 @@ function LineRow({
   }
 
   return (
-    <div className="flex flex-col gap-2 rounded border border-border bg-background p-3" data-key={row.key}>
+    <div className="flex flex-col gap-2 rounded border border-border bg-background p-3" data-key={row.key} data-inert={row.inert || undefined}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="font-mono text-xs text-muted">{shown}</span>
+        {row.inert && <span className="text-xs font-medium text-warning">{c.inert}</span>}
         {canWrite && (
           <button type="button" className="text-xs font-medium text-danger underline" disabled={busy || working} onClick={onRemove}>
             {c.remove}
@@ -272,11 +275,11 @@ function LineRow({
       <div className="grid gap-3 md:grid-cols-2">
         <label className="flex flex-col gap-1 text-xs text-muted">
           {c.english}
-          <textarea className={field} rows={rowsFor(draft.en)} value={draft.en} readOnly={!canWrite} onChange={(e) => onEdit("en", e.target.value)} name={`en:${row.page}:${row.key}`} />
+          <textarea className={field} rows={rowsFor(draft.en)} value={draft.en} readOnly={!editable} onChange={(e) => onEdit("en", e.target.value)} name={`en:${row.page}:${row.key}`} />
         </label>
         <label className="flex flex-col gap-1 text-xs text-muted">
           {c.thai}
-          <textarea className={field} rows={rowsFor(draft.th)} value={draft.th} readOnly={!canWrite} onChange={(e) => onEdit("th", e.target.value)} name={`th:${row.page}:${row.key}`} lang="th" />
+          <textarea className={field} rows={rowsFor(draft.th)} value={draft.th} readOnly={!editable} onChange={(e) => onEdit("th", e.target.value)} name={`th:${row.page}:${row.key}`} lang="th" />
         </label>
       </div>
       {photo && (
