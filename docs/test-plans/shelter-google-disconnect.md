@@ -11,7 +11,7 @@
 | PR | opened from this branch |
 | Tested by / date | Claude, 2026-12-01 |
 | Carries a migration? | yes (0457 function, 0458 owner) |
-| Tested at SHA | 0458-commit |
+| Tested at SHA | 37a499fd8 |
 
 ## 1. Scope and risk
 
