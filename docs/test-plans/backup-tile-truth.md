@@ -11,7 +11,7 @@
 | PR | opened from this branch |
 | Tested by / date | Claude, 2026-12-01 |
 | Carries a migration? | no |
-| Tested at SHA | 5b333895d |
+| Tested at SHA | 3ecd1afc2 |
 
 ## 1. Scope and risk
 
@@ -26,10 +26,10 @@
 - [x] `node scripts/gates.mjs` ends with one line of the shape `gates: typecheck=<N> lint=<N> test=<N> build=<N>` — **four gates, each `<N>` that gate's own exit code, and every `<N>` is `0`.**
 
 ```
-=== gates: typecheck exited 0 after 37s
-=== gates: lint exited 0 after 439s
-=== gates: test exited 0 after 59s
-=== gates: build exited 0 after 82s
+=== gates: typecheck exited 0 after 22s
+=== gates: lint exited 0 after 183s
+=== gates: test exited 0 after 42s
+=== gates: build exited 0 after 124s
 gates: typecheck=0 lint=0 test=0 build=0
 ```
 
