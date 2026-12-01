@@ -1076,6 +1076,7 @@ const en = {
       stepDone: "Done",
       noEmail: "(no email)",
       stepHost: "Has a web address",
+      stepHostHelp: "Set the address on the Website tab above, then come back here.",
       stepAdminRole: "Has an Admin role",
       stepAdminLogin: "Has an Admin login",
       stepReceipts: "Receipt numbers set up",
