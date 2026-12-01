@@ -26,10 +26,18 @@
 - [x] `node scripts/gates.mjs` ends with one line of the shape `gates: typecheck=<N> lint=<N> test=<N> build=<N>` — closing lines from this run:
 
 ```
+=== gates: typecheck — npm run typecheck
+=== gates: typecheck exited 0 after 10s
+=== gates: lint — npm run lint
+=== gates: lint exited 0 after 225s
+=== gates: test — npm test
+=== gates: test exited 0 after 67s
+=== gates: build — npm run build
+=== gates: build exited 0 after 128s
 gates: typecheck=0 lint=0 test=0 build=0
 ```
 
-All four gates passed in this worktree.
+All four gates passed in this worktree. **Re-run after `worktree.mjs sync`, by the planner session, after the stream that wrote this plan was archived** — the earlier block held only the closing line, so this one carries each gate and its own timing, which is the part only a real run has.
 
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
 
