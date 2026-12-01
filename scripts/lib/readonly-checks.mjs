@@ -9,10 +9,10 @@
 //
 // Adding a check = adding an entry here. Results are counts, keys and names of settings, never residents or people.
 
-
 import { sqlCodeOnly } from "./sql-code-only.mjs";
 import { liveUnlisted } from "../check-translations-unlisted.mjs";
 import { compareToAllowlist } from "./ungranted-allowlist.mjs";
+import { pollRowLine, pollRows, pollVerdict } from "./calendar-poll-rows.mjs";
 // The job lists and thresholds live once, in a server-free module the status page also reads (Node strips the types).
 import { CRON_STALE_HOURS, DAILY_WORKER_WRITERS, EXPECTED_CRON_JOBS, EXPECTED_WORKER_WRITERS, WORKER_WRITER_RED_AFTER, WORKER_WRITER_STALE_HOURS } from "../../src/lib/status/scheduled-jobs.ts";
 
@@ -384,7 +384,15 @@ export const CHECKS = {
         'alerts_last_cron', (select max(ran_at) from status_alert_runs where trigger = 'cron' and coalesce(note, '') not like 'heartbeat:%'),
         'beat_last', (select max(ran_at) from status_alert_runs where trigger = 'cron' and note like 'heartbeat:%'),
         'beat_note', (select note from status_alert_runs where trigger = 'cron' and note like 'heartbeat:%' order by ran_at desc limit 1),
-        'state', coalesce((select json_agg(json_build_object('last_run_at', last_run_at, 'last_ok_at', last_ok_at, 'last_error', last_error, 'has_token', sync_token is not null)) from calendar_sync_state), '[]'::json),
+        'state', coalesce((select json_agg(json_build_object('shelter', sh.key, 'shelter_archived', sh.archived_at is not null,
+          'calendar', left(md5(st.calendar_id), 8), 'created_at', st.created_at,
+          'connection', case when cr.shelter_id is null then 'none' when cr.calendar_id = st.calendar_id then 'this' else 'other' end,
+          'token_status', case when cr.calendar_id = st.calendar_id then cr.token_status end,
+          'dead_alerted_at', case when cr.calendar_id = st.calendar_id then cr.dead_alerted_at end,
+          'last_run_at', st.last_run_at, 'last_ok_at', st.last_ok_at, 'last_error', st.last_error, 'has_token', st.sync_token is not null)
+          order by sh.key, st.created_at)
+        from calendar_sync_state st left join shelters sh on sh.id = st.shelter_id
+        left join shelter_calendar_credentials cr on cr.shelter_id = st.shelter_id), '[]'::json),
         'migrations', coalesce((select json_agg(json_build_object('file', filename, 'at', applied_at) order by applied_at) from schema_migrations where applied_at > now() - interval '3 days'), '[]'::json))`,
     render: (r) => [
       `Database time now: ${r.now}`,
@@ -393,7 +401,10 @@ export const CHECKS = {
       `status alerts: last REAL cron run ${r.alerts_last_cron ?? "never"} (written by the app's route; same trigger as the calendar sweep)`,
       `worker heartbeat: last trigger fired ${r.beat_last ?? "never"}${r.beat_note ? ` - ${r.beat_note}` : ""}`,
       `verdict: ${cronVerdict(r)}`,
-      ...(r.state.length ? r.state.map((x) => `poll: last run ${x.last_run_at}, last ok ${x.last_ok_at}, token ${x.has_token ? "held" : "none"}, error: ${x.last_error ?? "(none)"}`) : ["poll: no calendar_sync_state row (the poll has never run)."]),
+      // #9mln7: each row named (shelter key, a hash of its calendar id, when the row was made) and judged on its own, so a dead
+      // connection can no longer hide behind a live one. `token held` below is the poll's sync cursor, NOT the Google sign-in.
+      ...(r.state.length ? r.state.map(pollRowLine) : ["poll: no calendar_sync_state row (the poll has never run)."]),
+      `poll verdict: ${pollVerdict(r.state)}`,
       ...r.migrations.map((m) => `migration ${m.file} applied ${m.at}`),
     ],
   },
