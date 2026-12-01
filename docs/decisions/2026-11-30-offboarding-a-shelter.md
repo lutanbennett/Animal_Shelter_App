@@ -58,6 +58,15 @@ endorsing another, and whoever follows the link cannot tell. Keeping the name co
 
 This was a promise to a departing customer, not a mechanism, which is why it was his and not decided by a stream.
 
+**THE CLOSED PAGE ALREADY EXISTS AND IS RENDERED — CHECKED 2026-12-01, BECAUSE A PEER SESSION FILED BUILDING IT AS WORK
+STILL LEFT.** It is not left; the whole chain is in place today and was rehearsed in PR #1954's step 7. In order:
+`worker/shelter.mjs` resolves an archived shelter to `{ id: null, site: null, archived: true }`, sends **no** shelter
+header (so no rows) and sets `x-shelter-archived: 1`; `src/lib/public-site-request.ts` reads that header;
+`src/app/LockedLanding.tsx` renders `t.login.closed` when it is set, which is *"This shelter is closed … Its records
+are kept safe"* (`src/lib/i18n/dictionaries/en.ts`), rather than the under-construction copy a locked-but-open shelter
+gets. **So "make a closed address answer a plain closed page" is already true**, and an item asking for it would be a
+phantom. Recorded here rather than argued, so the next session reads the chain instead of re-deriving it.
+
 **What happens today, and what the runbook says to do until he answers:** the address stays. It answers *this shelter is
 closed*; every link anyone ever shared lands on that page; nobody else can take the name; Reopen brings the site back.
 
