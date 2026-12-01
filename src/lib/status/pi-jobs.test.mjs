@@ -160,20 +160,20 @@ test("#mrmlt: a multi-shelter run that could not copy one shelter is amber and N
 });
 
 // #bkloc: the nightly backup's own status file. Shaped from the Pi's backup.log for the 03:00 Bangkok run on
-// 2026-12-01 ("Backups kept for production: 13 (newest lannacare-production-2026-11-30T2000Z.dump.age)").
+// 2026-12-01 ("Backups kept for production: 13 (newest dump-production-2026-11-30T2000Z.dump.age)").
 import { BACKUP_SPEC } from "./pi-jobs.ts";
 import { backupStatus, backupStatusPath } from "../../../scripts/lib/backup-status.mjs";
 
 const BACKUP_RUN_AT = new Date("2026-11-30T20:01:10Z");
 const REAL_BACKUP = JSON.stringify(
-  backupStatus({}, { result: "ok", env: "production", newest: "lannacare-production-2026-11-30T2000Z.dump.age", count: 13, startedAt: "2026-11-30T20:00:01Z" }, BACKUP_RUN_AT),
+  backupStatus({}, { result: "ok", env: "production", newest: "dump-production-2026-11-30T2000Z.dump.age", count: 13, startedAt: "2026-11-30T20:00:01Z" }, BACKUP_RUN_AT),
 );
 
 test("backup: last night's real run is green, carrying the newest dump and the 13 kept", () => {
   const j = judgePiJob(BACKUP_SPEC, REAL_BACKUP, at("2026-12-01T09:00:00Z"));
   assert.equal(j.state, "ok");
   assert.equal(j.facts.ageHours, 13);
-  assert.deepEqual(j.facts.backup, { env: "production", newest: "lannacare-production-2026-11-30T2000Z.dump.age", newestAt: "2026-11-30T20:01:10.000Z", count: 13 });
+  assert.deepEqual(j.facts.backup, { env: "production", newest: "dump-production-2026-11-30T2000Z.dump.age", newestAt: "2026-11-30T20:01:10.000Z", count: 13 });
   assert.equal(j.facts.shelters, null);
 });
 
@@ -187,7 +187,7 @@ test("backup: one missed night is amber, two are red", () => {
 test("backup: a failed night keeps the last success and newest dump, and is amber, not red", () => {
   const failed = backupStatus(JSON.parse(REAL_BACKUP), { result: "failed", env: "production", detail: "pg_dump exited with status 1." }, after("2026-11-30T20:01:10Z", 24));
   assert.equal(failed.lastSuccess, "2026-11-30T20:01:10.000Z");
-  assert.equal(failed.newest, "lannacare-production-2026-11-30T2000Z.dump.age");
+  assert.equal(failed.newest, "dump-production-2026-11-30T2000Z.dump.age");
   const j = judgePiJob(BACKUP_SPEC, JSON.stringify(failed), after("2026-11-30T20:01:10Z", 24.5));
   assert.equal(j.state, "warn");
   assert.match(j.error, /pg_dump exited/);
@@ -207,7 +207,7 @@ test("backup: no status file reads 'not reported yet' (amber), never 'no backups
 
 test("backup: the file goes beside the --local-copy folder, or where --status-file says", () => {
   const fwd = (p) => p.split(String.fromCharCode(92)).join("/");
-  assert.match(fwd(backupStatusPath({ copyDir: "/home/lutan/backups/lannacare" })), /\/home\/lutan\/backups\/status\.json$/);
+  assert.match(fwd(backupStatusPath({ copyDir: "/home/piuser/backups/copies" })), /\/home\/piuser\/backups\/status\.json$/);
   assert.match(fwd(backupStatusPath({ statusFile: "/tmp/s.json", copyDir: "/a/b" })), /\/tmp\/s\.json$/);
   assert.equal(backupStatusPath({}), null);
 });
@@ -217,7 +217,7 @@ test("backup: readPiJob reads a real file written by the writer", async () => {
   const dir = mkdtempSync(join(tmpdir(), "bkloc-"));
   try {
     const p = join(dir, "status.json");
-    writeBackupStatus(p, { result: "ok", env: "production", newest: "lannacare-production-x.dump.age", count: 13 }, BACKUP_RUN_AT);
+    writeBackupStatus(p, { result: "ok", env: "production", newest: "dump-production-x.dump.age", count: 13 }, BACKUP_RUN_AT);
     const j = await readPiJob(BACKUP_SPEC, p, null, at("2026-12-01T09:00:00Z"));
     assert.equal(j.state, "ok");
     assert.equal(j.facts.backup.count, 13);

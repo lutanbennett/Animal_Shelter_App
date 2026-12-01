@@ -275,7 +275,8 @@ export async function checkBackup(): Promise<CheckOutcome<BackupFacts>> {
   // #bkloc: on the Pi, the backup job's own status file is the answer, as for the mirror and the clone. It needs no
   // folder setting, so the app can no longer look in a different Drive folder from the one the job uploads to.
   if (scheduled && renderedBy() === "pi") {
-    const home = process.env.HOME;
+    // The running user's home, from node:os imported only here: this branch runs only on the Pi, never on the Worker.
+    const home = (await import("node:os")).homedir();
     const path = process.env.BACKUP_STATUS || (home ? `${home}/${BACKUP_STATUS_NAME}` : null);
     if (path) {
       const read = await readPiJob(BACKUP_SPEC, path, null);

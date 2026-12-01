@@ -756,6 +756,10 @@
       "gates": "Which shelter folder inside the mirror is read (Pi). Not who may see a file."
     },
     {
+      "name": "BACKUP_STATUS",
+      "gates": "Where the Pi's backup status file is read from, for the System status Daily backup tile (Pi, #bkloc). Decides nothing about who may do anything."
+    },
+    {
       "name": "SPARE_CLONE_STATUS",
       "gates": "Where the Pi's spare-clone status file is read from, for the System status tile (Pi). Decides nothing about who may do anything."
     },
