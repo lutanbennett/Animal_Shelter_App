@@ -184,6 +184,8 @@ export function PublicMobileMenu({
     /** In order; the first is the filled button. */
     links: PublicTalkLink[];
     note: string | null;
+    /** The LINE QR code, drawn on the server; renders nothing without a LINE id. */
+    qr?: ReactNode;
     followTitle: string;
     follow: PublicFollowLink[];
   };
@@ -357,6 +359,7 @@ export function PublicMobileMenu({
                       );
                     })}
                   </div>
+                  {talk.qr}
                   {talk.note && <span className="text-sm text-site-ink-muted">{talk.note}</span>}
                 </>
               )}

@@ -14,6 +14,7 @@ import { hasPublicShopLinks } from "@/lib/shop/shop-links";
 import { hasPublicMerchProducts } from "@/lib/merch/shop";
 import { hasLiveAppeals } from "@/lib/appeals/public";
 import { preferredChannels, talkChannels } from "@/lib/site/channels";
+import { LineQr } from "@/lib/site/line-qr";
 import { loadSiteContent, socialLinks, visitingHoursLines } from "@/lib/site/content";
 import {
   hiddenPagesOf,
@@ -315,6 +316,7 @@ export async function PublicHeader({
               title: n.talkToUs,
               links: talkLinks,
               note: hours.length > 0 ? hours.join(" · ") : null,
+              qr: <LineQr contactLine={site?.contact_line} label={f.lineQr} />,
               followTitle: n.followUs,
               follow: followLinks,
             }}

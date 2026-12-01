@@ -468,6 +468,8 @@ const en = {
   },
   publicFooter: {
     visitingHours: "Visiting hours",
+    /** Read aloud for the LINE QR code beside "LINE: @…" and under Talk to us (#8dfud). */
+    lineQr: "QR code: scan with your phone to add us on LINE",
     contact: "Contact us",
     help: "Get involved",
     services: "Services",
