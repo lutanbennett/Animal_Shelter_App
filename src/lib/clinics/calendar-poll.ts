@@ -8,6 +8,8 @@ import { decideChange, isOtherEnvironment } from "./calendar-change";
 import { calendarFetch, errorText, shelterCalendar } from "./calendar-sync";
 import type { CalendarCreds } from "@/lib/google/shelter-calendar-decide";
 import { importNewEvent } from "./calendar-import";
+import { alertDeadSignIn, alertRecovered } from "./calendar-dead-alert";
+import { isDeadSignIn } from "./calendar-dead-words";
 
 /**
  * The calendar's half of the two-way sync: the Worker's 15-minute cron asks Google only for what
@@ -209,26 +211,37 @@ export async function pollCalendarChanges(origin: string | null): Promise<PollRe
   return total;
 }
 
+/** The Google account a connected shelter's calendar was signed in with, so the dead-sign-in mail can name it (#rcwrg). */
+async function calendarAccountEmail(db: ReturnType<typeof createAdminClient>, shelterId: string): Promise<string | null> {
+  const { data } = await db.from("shelter_calendar_credentials").select("calendar_account_email").eq("shelter_id", shelterId).maybeSingle<{ calendar_account_email: string | null }>();
+  return data?.calendar_account_email ?? null;
+}
+
 /** One shelter's poll: its calendar, its cursor, its visits. The cursor row names the shelter explicitly (a service-role run has no request shelter). */
 export async function pollShelterCalendar(shelterId: string, creds: CalendarCreds, origin: string | null): Promise<PollResult> {
   const result: PollResult = { configured: true, moved: 0, cancelled: 0, imported: 0, clashes: 0 };
   const db = createAdminClient();
   const calendarId = creds.calendarId;
   const now = new Date().toISOString();
+  // #9mln7: whether this calendar's admins were already told its Google sign-in stopped working (0459). Read with the cursor below.
+  let deadAlertedAt: string | null = null;
   const fail = async (message: string) => {
-    await db.from("calendar_sync_state").upsert({ calendar_id: calendarId, shelter_id: shelterId, last_run_at: now, last_error: message.slice(0, 500) });
+    // A sign-in Google will never accept again is mailed once (calendar-dead-alert.ts); any other failure mails nobody.
+    const stamp = isDeadSignIn(message) && !deadAlertedAt ? await alertDeadSignIn({ shelterId, source: creds.source, origin, accountEmail: () => calendarAccountEmail(db, shelterId) }).catch(() => undefined) : undefined;
+    await db.from("calendar_sync_state").upsert({ calendar_id: calendarId, shelter_id: shelterId, last_run_at: now, last_error: message.slice(0, 500), ...(stamp ? { dead_alerted_at: stamp } : {}) });
     result.note = message;
     return result;
   };
   try {
     const { data: state } = await db
       .from("calendar_sync_state")
-      .select("sync_token")
+      .select("sync_token, dead_alerted_at")
       .eq("shelter_id", shelterId)
       .eq("calendar_id", calendarId)
       .limit(1)
-      .returns<{ sync_token: string | null }[]>();
+      .returns<{ sync_token: string | null; dead_alerted_at: string | null }[]>();
     const token = state?.[0]?.sync_token ?? null;
+    deadAlertedAt = state?.[0]?.dead_alerted_at ?? null;
     // First run (or an expired token): read everything once to get a token, applying nothing.
     const baseline = !token;
     let pageToken: string | null = null;
@@ -253,9 +266,11 @@ export async function pollShelterCalendar(shelterId: string, creds: CalendarCred
       }
     }
     if (!nextSync) return await fail("Calendar poll ended without a sync token.");
+    // The sign-in works again: say so once, and clear the stamp only when that was said (or there was nobody to say it to).
+    const recovered = deadAlertedAt ? await alertRecovered({ shelterId, source: creds.source, origin }).catch(() => false) : false;
     await db
       .from("calendar_sync_state")
-      .upsert({ calendar_id: calendarId, shelter_id: shelterId, sync_token: nextSync, last_run_at: now, last_ok_at: now, last_error: null });
+      .upsert({ calendar_id: calendarId, shelter_id: shelterId, sync_token: nextSync, last_run_at: now, last_ok_at: now, last_error: null, ...(recovered ? { dead_alerted_at: null } : {}) });
     return result;
   } catch (err) {
     return await fail(err instanceof Error ? err.message : String(err));
