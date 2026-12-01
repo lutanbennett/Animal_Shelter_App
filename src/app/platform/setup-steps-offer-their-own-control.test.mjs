@@ -26,7 +26,7 @@ test("the arrow still marks the next step, which is what the list is for", () =>
 test("each control asks its own prerequisite", () => {
   // Nothing has to happen before an Admin role or a receipt series can be set.
   assert.match(panel, /\{x\.key === "role" && !x\.done && canWrite && \(/);
-  assert.match(panel, /\{x\.key === "receipts" && !x\.done && canWrite && \(/);
+  assert.match(panel, /\{x\.key === "receipts" && canWrite && \(\(\) => \{/);
   // The login is linked to the shelter's Admin role, so that role is a real prerequisite.
   assert.match(panel, /\{x\.key === "login" && !x\.done && canWrite && s\.has_admin_role && \(/);
   assert.match(panel, /\{x\.key === "defaults" && !x\.done && canWrite && \(/);
@@ -36,7 +36,8 @@ test("every control on this list is checked against write access", () => {
   // Receipts was the one that was not, so a read-only product admin was offered a form the
   // database then refuses (CLAUDE.md: a button is shown only if the login may do the action).
   for (const key of ["role", "login", "receipts", "defaults"]) {
-    const line = panel.split("\n").find((l) => l.includes(`{x.key === "${key}" && !x.done`));
+    // The control's opening line, not e.g. the "(email)" label that also starts {x.key === "login" &&.
+    const line = panel.split("\n").find((l) => l.includes(`{x.key === "${key}" && `) && /&& \((\(\) => \{)?\s*$/.test(l));
     assert.ok(line, `no control found for the ${key} step`);
     assert.ok(line.includes("canWrite"), `the ${key} step's control is not checked against write access`);
   }
@@ -47,4 +48,22 @@ test("the step with no control on this tab says where to set it", () => {
   for (const d of ["en", "th"]) {
     assert.match(read(`../../lib/i18n/dictionaries/${d}.ts`), /stepHostHelp: "/, `${d} has no stepHostHelp`);
   }
+});
+
+test("the receipts control is drawn even after the step is done", () => {
+  // #rcptn, Lutan 2026-12-01: the form is available at all times. Once a series was set, `!x.done` hid the
+  // form, so the name and address printed on receipts could not be corrected from anywhere in the console.
+  assert.doesNotMatch(panel, /x\.key === "receipts" && !x\.done/, "the receipts control is hidden once the step is done again");
+  assert.match(panel, /function storedReceipts\(s: ShelterRow\)/, "the receipts form is no longer prefilled from what is stored");
+});
+
+test("the receipt series cannot be edited once one is stored, and is still sent", () => {
+  // A receipt series is printed on tax documents already issued, and the database refuses to change it
+  // (0419). Lutan, 2026-12-01: "a read only state for the starting number after it's been set". The box is
+  // readOnly (not disabled, not removed) and the value saved is forced to the stored series, because
+  // setShelterReceipts requires the series on every save.
+  assert.match(panel, /<input value=\{rd\.series\} readOnly=\{seriesFixed\}/, "the series box is editable over a stored series");
+  assert.match(panel, /const seriesFixed = stored\.series !== "";/);
+  assert.match(panel, /\.\.\.\(seriesFixed \? \{ series: stored\.series \} : \{\}\)/, "a draft can override the stored series");
+  assert.match(panel, /setShelterReceipts\(s\.id, rd\.series,/, "the save no longer sends the series shown");
 });
