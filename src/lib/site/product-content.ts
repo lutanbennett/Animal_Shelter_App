@@ -63,3 +63,39 @@ export function overlayProductText<T>(content: ProductPageContent, locale: Local
   }
   return base;
 }
+
+/**
+ * Every key `overlayProductText` would ask for when walking `base` (#hsfl0): the same path rules, so a key in this set is one
+ * the page reads and a key outside it is one nothing renders. Pure, so the console and the tests share it.
+ */
+export function overlayKeys(base: unknown, skip: readonly string[] = [], prefix = "", out: Set<string> = new Set()): Set<string> {
+  if (typeof base === "string") out.add(prefix);
+  else if (Array.isArray(base)) base.forEach((v, i) => overlayKeys(v, skip, prefix ? `${prefix}.${i}` : `${i}`, out));
+  else if (base && typeof base === "object") {
+    for (const [k, v] of Object.entries(base as Record<string, unknown>)) if (!skip.includes(k)) overlayKeys(v, skip, prefix ? `${prefix}.${k}` : k, out);
+  }
+  return out;
+}
+
+/**
+ * Which console keys each product page actually reads (#hsfl0). Mirrors the page files: home overlays the about subtree
+ * (skipping `features` and `slug`) and reads `hero.photo`; each feature page overlays its own subtree and reads `photo`; the
+ * Cooper page reads its fixed lines. A page name not in the map is read by no page at all. KEEP IN STEP with
+ * src/app/platform/about/page.tsx, src/app/platform/features/[slug]/page.tsx and src/app/platform/cooper/page.tsx: a page that
+ * starts reading a new key must add it here, or the console marks a live line as inert.
+ */
+export function renderedProductKeys(about: { features: Record<string, unknown> }, featureSlugs: readonly string[], cooperPage: string): Map<string, Set<string>> {
+  const pages = new Map<string, Set<string>>();
+  pages.set("home", overlayKeys(about, ["features", "slug"]).add("hero.photo"));
+  for (const slug of featureSlugs) {
+    const base = about.features[slug];
+    if (base) pages.set(`feature-${slug}`, overlayKeys(base).add("photo"));
+  }
+  pages.set(cooperPage, new Set(["heading", "kicker", "story", "description", "photo"]));
+  return pages;
+}
+
+/** Whether a stored line is read by any page (#hsfl0): false means editing it changes nothing anywhere. */
+export function isRenderedKey(rendered: Map<string, Set<string>>, page: string, key: string): boolean {
+  return rendered.get(page)?.has(key) ?? false;
+}

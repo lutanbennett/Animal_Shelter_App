@@ -5,6 +5,8 @@ import { isProductAdmin } from "@/lib/auth/product-admin";
 import { getT } from "@/lib/i18n/get-t";
 import { isPlatformHostname, platformHost, requestHost } from "@/lib/site-hosts";
 import { createClient } from "@/lib/supabase/server";
+import { isRenderedKey, renderedProductKeys } from "@/lib/site/product-content";
+import { PRODUCT_COOPER_PAGE, PRODUCT_FEATURE_SLUGS } from "@/lib/platform-features";
 import { ProductContentEditor, type ContentRow } from "./ProductContentEditor";
 
 /**
@@ -32,7 +34,9 @@ export default async function ProductContentPage() {
     >(),
     hasTwoStep(),
   ]);
-  const rows: ContentRow[] = (data ?? []).map((r) => ({ page: r.page, key: r.key, en: r.en, th: r.th, driveFileId: r.drive_file_id }));
+  // A line no page reads (#hsfl0) is marked inert, so an edit that would change nothing is never offered as if it would.
+  const rendered = renderedProductKeys(t.admin.productAdmin.about as unknown as { features: Record<string, unknown> }, PRODUCT_FEATURE_SLUGS, PRODUCT_COOPER_PAGE);
+  const rows: ContentRow[] = (data ?? []).map((r) => ({ page: r.page, key: r.key, en: r.en, th: r.th, driveFileId: r.drive_file_id, inert: !isRenderedKey(rendered, r.page, r.key) }));
 
   return (
     <main className="flex flex-1 flex-col gap-6 p-6">

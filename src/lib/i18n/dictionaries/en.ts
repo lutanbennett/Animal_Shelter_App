@@ -992,6 +992,8 @@ const en = {
         removeConfirm: "Remove this line from the page? The page falls back to its built-in words, if it has any.",
         remove: "Remove line",
         noRows: "No lines stored yet.",
+        inert: "No page shows this line, so editing it would change nothing. It is left over from an older version of the page and can be removed.",
+        inertCount: (n: number) => `${n} not shown on any page`,
         errors: { badPage: "A page name is lower-case letters, numbers and dashes, up to 64 characters.", badKey: "A line name is letters, numbers, dots, dashes and underscores, up to 200 characters.", noFile: "Choose a photo first.", uploadFailed: "The photo could not be uploaded." },
       },
       sheltersTitle: "Shelters",

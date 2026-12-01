@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { loadProductPage, productText, productPhotoId } from "./product-content.ts";
+import { loadProductPage, productText, productPhotoId, overlayKeys, renderedProductKeys, isRenderedKey, overlayProductText } from "./product-content.ts";
 
 const client = (answer, seen = {}) => ({
   from: (view) => ({ select: () => ({ eq: (c, v) => { Object.assign(seen, { view, c, v }); return { returns: async () => answer }; } }) }),
@@ -39,4 +39,29 @@ test("photo id is trimmed, null when none", () => {
   assert.equal(productPhotoId(m, "b"), "f2");
   assert.equal(productPhotoId(m, "a"), null);
   assert.equal(productPhotoId(m, "zzz"), null);
+});
+
+
+test("overlayKeys names exactly the keys overlayProductText asks for (#hsfl0)", () => {
+  const base = { heading: "H", bands: [{ name: "a", mock: { rows: [["x"]] } }], slug: "s", features: { a: { lead: "l" } } };
+  const keys = overlayKeys(base, ["features", "slug"]);
+  assert.deepEqual([...keys].sort(), ["bands.0.mock.rows.0.0", "bands.0.name", "heading"]);
+  const asked = [];
+  const spy = new Map();
+  spy.get = (k) => { asked.push(k); return undefined; };
+  overlayProductText(spy, "en", base, ["features", "slug"]);
+  assert.deepEqual(asked.sort(), [...keys].sort());
+});
+
+test("renderedProductKeys marks a key no page reads as inert, and an unknown page as inert", () => {
+  const about = { heading: "H", bands: [{ name: "a" }], features: { residents: { lead: "l" } } };
+  const r = renderedProductKeys(about, ["residents"], "cooper");
+  assert.equal(isRenderedKey(r, "home", "heading"), true);
+  assert.equal(isRenderedKey(r, "home", "hero.photo"), true);
+  assert.equal(isRenderedKey(r, "home", "bands.1.mock.title"), false);
+  assert.equal(isRenderedKey(r, "home", "readMore"), false);
+  assert.equal(isRenderedKey(r, "feature-residents", "lead"), true);
+  assert.equal(isRenderedKey(r, "feature-residents", "photo"), true);
+  assert.equal(isRenderedKey(r, "cooper", "story"), true);
+  assert.equal(isRenderedKey(r, "nowhere", "heading"), false);
 });
