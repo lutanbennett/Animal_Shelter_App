@@ -10,8 +10,8 @@
 | Dev server | `node scripts/worktree.mjs dev` → `http://localhost:3006` |
 | PR | opened from this branch |
 | Tested by / date | Claude, 2026-12-01 |
-| Carries a migration? | yes |
-| Tested at SHA | 377c2b4f5 |
+| Carries a migration? | yes (0457 function, 0458 owner) |
+| Tested at SHA | 0458-commit |
 
 ## 1. Scope and risk
 
@@ -40,7 +40,7 @@ gates: typecheck=0 lint=0 test=0 build=0
 - [x] Migration number is one above the highest on `main`, and no other in-flight branch carries one (`check-migration-numbers.mjs`: ok against origin/main, highest 0456)
 - [x] `node scripts/apply-migrations.mjs --status` reviewed before applying (only 0457 pending)
 - [x] `node scripts/apply-migrations.mjs --dry-run` reviewed (`dry-run 0457 … ok`)
-- [x] Applied to **dev** (`qxkmhwybjggxvsfxsxbd`) and recorded in `schema_migrations` (`applying 0457 … ok`)
+- [x] Applied to **dev** (`qxkmhwybjggxvsfxsxbd`) and recorded in `schema_migrations` (`applying 0457 … ok`, then `applying 0458_clear_shelter_google_owner.sql … ok`, which hands the function to rls_definer; the harness was re-run after it and passed)
 - [x] File is re-runnable (`create or replace function`, revoke/grant)
 - [x] Existing rows still read correctly after the change: the function adds no column and changes no table; existing credential rows are untouched until pressed
 - [x] **Constraints and defaults exercised against real rows** in a `begin; … rollback;` harness (`supabase/harness/clear_shelter_google.sql`, run with `run-harness.mjs`, every call as role `authenticated` with `request.jwt.claims` set): open shelter refused with exactly `this shelter is still open; close it first` and its drive row still present; aal1 refused; a signed-in non-product-admin refused; closed shelter cleared 2 rows (drive and calendar), `drive_root_folder_id` unchanged; a second press returns 0. Output: `HARNESS OK clear_shelter_google: open refused in words, aal1 refused, non-admin refused (t), closed cleared 2 rows, folder untouched, repeat 0`

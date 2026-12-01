@@ -64,3 +64,13 @@ On the closed shelter's card (Product admin → **Show closed**), drawn only whe
 product administrator who can write (`canWrite`). An open shelter is never offered it. It is also shown in the closed
 shelter's settings view, which is what you see right after pressing **Close**. The control is in
 `ProductAdminPanel.tsx`, which `website-lock-proof` also edited this batch.
+
+## Why two migration files
+
+`0457` holds the function and `0458` only hands it to `rls_definer` (the `0453:112-118` shape). CI's
+`tenancy-migrations` and `hard-coded-security` checks asked for the owner change and the register entry after `0457`
+was already applied to dev. An applied file is never edited, because the runner never re-runs one: dev would have kept
+`postgres` as the owner, silently, while the file claimed otherwise. So the owner change is its own file. Because the
+tenancy check looks for the owner in the same file, `scripts/lib/tenancy-catalogue.mjs` carries an entry saying it
+is set in `0458`. This is still one migration-carrying PR (the planner confirmed it, 2026-12-01). The harness was re-run
+after `0458`, so the function is proved to work under its real owner.
