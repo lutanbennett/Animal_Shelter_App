@@ -26,7 +26,9 @@
 //       # write the encrypted dump into that folder and skip Drive entirely
 //   node scripts/backup.mjs --env production --local-copy ~/backups/lannacare
 //       # upload to Drive AND keep a copy there; the newest --keep copies
-//       # stay and each older one removed is named in the output
+//       # stay and each older one removed is named in the output; the run also
+//       # writes ~/backups/status.json beside that folder (--status-file to move
+//       # it) for the System status tile (scripts/lib/backup-status.mjs)
 //
 // What it does, in order, printing the target first:
 //   1. `pg_dump -Fc` of the `public`, `private` and `auth` schemas — every
@@ -81,7 +83,13 @@ import { ENCRYPTED_SUFFIX, encryptBackup, excludeArgs, parseRecipients } from ".
 import { MIN_KEPT, planPrune } from "./lib/backup-prune.mjs";
 import { describeBackupFolder, resolveBackupFolder } from "./lib/backup-folder.mjs";
 import { envFile, loadEnv, parseEnvArg, projectRef as refOf } from "./lib/env.mjs";
-import { bail, runMain } from "./lib/exit.mjs";
+import { bail, ExitRequest, runMain } from "./lib/exit.mjs";
+import { backupStatusPath, writeBackupStatus } from "./lib/backup-status.mjs";
+
+// Set once the arguments are read; fail() writes a "failed" status there (#bkloc).
+let statusPath = null;
+let statusEnv = null;
+const startedAt = new Date().toISOString();
 
 async function main() {
 
@@ -111,6 +119,9 @@ if (copyDir) {
   if (rel === "" || (!rel.startsWith("..") && !rel.includes(":"))) fail(`--local-copy must be outside the repo (${repoRoot}).`);
 }
 const keepDir = localDir ?? copyDir;
+// The status file System status reads (scripts/lib/backup-status.mjs). Not for --local: that run uploads nothing.
+statusPath = localDir ? null : backupStatusPath({ statusFile: stringArg("--status-file"), copyDir });
+statusEnv = envName;
 
 // Fail before touching the database: an unencrypted backup is not an option.
 let recipients;
@@ -205,6 +216,8 @@ for (const name of drivePlan.remove) {
 }
 if (drivePlan.remove.length === 0) console.log(`No Drive backups ${retention}; nothing removed.`);
 console.log(`Backups kept for ${envName}: ${drivePlan.keep.length} (newest ${dumps[0]?.name}).`);
+writeBackupStatus(statusPath, { result: "ok", env: envName, newest: dumpName, count: drivePlan.keep.length, startedAt });
+if (statusPath) console.log(`Status written to ${statusPath}.`);
 warnPlaintext("Drive's Backups folder", inDrive.map((f) => f.name));
 
 // --- 4. Prune the local copies (--local-copy) -------------------------------
@@ -228,6 +241,7 @@ if (copyDir) {
 
 function fail(message) {
   console.error(message);
+  writeBackupStatus(statusPath, { result: "failed", env: statusEnv, detail: message, startedAt });
   bail(1);
 }
 
@@ -375,4 +389,12 @@ async function ensureBackupsFolder(drive) {
 }
 }
 
-await runMain(main);
+// An error no fail() caught (a Drive call that threw, say) is a failed run too: say so in the status file.
+await runMain(async () => {
+  try {
+    return await main();
+  } catch (e) {
+    if (!(e instanceof ExitRequest)) writeBackupStatus(statusPath, { result: "failed", env: statusEnv, detail: e?.message ?? String(e), startedAt });
+    throw e;
+  }
+});
