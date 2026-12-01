@@ -137,7 +137,7 @@ deleted."*
   Expected: no records at all.
 - In Product admin, **Show closed** lists the shelter as **Closed**.
 
-### 8. Their Google account  **[THE SHELTER]**
+### 8. Their Google account  **[THE SHELTER]**, then **[CONSOLE]**
 
 Ask the shelter to remove the app's access from their Google account: Google Account →
 **Security** → **Third-party apps with account access** (or *Your connections to
@@ -145,8 +145,16 @@ third-party apps*) → the app → **Delete all connections**.
 
 This is the cut they can check for themselves. Nothing is deleted from their Drive or
 calendar. (Closing already stops every job that reads or writes it, so this is a
-second lock, not the only one. Our own stored copy of the connection stays until a
-"clear it" press exists; see the decision file, (a).)
+second lock, not the only one.)
+
+**Then clear our own stored copy of the connection  [CONSOLE].** Product admin →
+**Show closed** → on the shelter's card, **Clear their Google connection** → confirm. Expected:
+*"Cleared. This app can no longer reach their Google account. Nothing in it was
+touched."* (or *"There was no stored Google connection to clear"* if they never
+connected one). It removes our Drive and Calendar tokens for that shelter and nothing
+else: their folder, files and calendar stay where they are. The button is only there
+on a closed shelter, and the database refuses an open one in words. If they come back,
+their Admin presses **Connect** again (Reopen, below).
 
 ### 9. The web address  **[LUTAN ONLY]** — pending
 
@@ -168,7 +176,7 @@ account removed, that is a separate request: handle it for that person.
 
 Product admin → **Show closed** → the shelter → **Close** tab → **Reopen**. Within about
 a minute the website, the staff sign-in and the scheduled jobs come back exactly as
-they were. If they removed the app's Google access in step 8, their Admin presses
+they were. If their Google connection was cleared or removed in step 8, their Admin presses
 **Connect** on the Drive and calendar again.
 
 ---
@@ -180,7 +188,7 @@ they were. If they removed the app's Google access in step 8, their Admin presse
 | Close, Reopen | **Press** | — |
 | Export and the readable copy | Command | It reads through the database's own management interface and, for the proof, starts a throwaway database on the PC. Neither can run inside the website. |
 | Decrypt | Command | The private key must never be on the server. |
-| Clear our stored Google connection | Not built | Needs a new database function, which is a schema change for its own stream (decision file, (a)). |
+| Clear our stored Google connection | **Press** | — (built 2026-12-01, #sg4lz, migration 0457) |
 
 ---
 
