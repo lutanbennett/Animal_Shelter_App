@@ -1479,6 +1479,16 @@
         "migration": "0460_product_admin_shelters_receipts.sql",
         "item": "function public.product_admin_shelters definer",
         "reason": "PADMIN list (docs/decisions/2026-12-01-console-reads-receipt-settings.md): gated by is_product_admin(), a list of people outside the card system, by Lutan's 2026-11-18 decision. The body is 0451's verbatim plus two read-only columns, receipt_series and receipt_issuers, so the console can show a shelter's receipt settings and send its stored series back unchanged — product_admin_set_shelter_receipts (0419) refuses a series that differs from the stored one. It reads; it writes nothing and grants nobody anything. Recorded under outsideTheCardSystem.productAdmin, not debt."
+      },
+      {
+        "migration": "0462_receipt_series_correctable.sql",
+        "item": "function public.product_admin_set_shelter_receipts definer",
+        "reason": "PADMIN list (docs/decisions/2026-12-01-receipt-series-correctable.md): gated by is_product_admin() and aal2, a list of people outside the card system, by Lutan's 2026-11-18 decision. The body is 0419's with one guard narrowed: a changed series is still refused once a receipt has been issued under the old one, and allowed only while nothing has been. It grants nobody anything. Recorded under outsideTheCardSystem.productAdmin, not debt."
+      },
+      {
+        "migration": "0462_receipt_series_correctable.sql",
+        "item": "function public.product_admin_shelters definer",
+        "reason": "PADMIN list (docs/decisions/2026-12-01-receipt-series-correctable.md): gated by is_product_admin(), a list of people outside the card system, by Lutan's 2026-11-18 decision. The body is 0460's verbatim plus one read-only boolean, receipt_series_correctable, so the console knows whether the letters may still be corrected. It reads; it writes nothing and grants nobody anything. Recorded under outsideTheCardSystem.productAdmin, not debt."
       }
     ],
     "stubs": [
