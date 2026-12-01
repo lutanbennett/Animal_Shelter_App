@@ -70,7 +70,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
-  { text: "Signed in on the CooperJaidee product site, the top of the page now has a way back in: Open the console for product administrators, or My shelters for anyone who works at a shelter. The Staff login link there now keeps you on the product site." },
+  "Signed in on the CooperJaidee product site, the top of the page now has a way back in: Open the console for product administrators, or My shelters for anyone who works at a shelter. The Staff login link there now keeps you on the product site.",
   { text: "On Platform → Content, lines that no product page shows any more are now marked as such and can no longer be edited, only removed, so an edit can no longer seem to do nothing.", admin: true },
   { text: "Settings → Sign-in buttons lets your shelter choose which buttons its login page shows: Google, Microsoft or both. It only changes which buttons are shown, not who may sign in, and it will not let you hide the button you signed in with yourself.", cards: ["sign_in_settings"] },
   { text: "On the Platform console, a closed shelter now has a Clear their Google connection button. It removes our stored copy of that shelter's Google Drive and Calendar connection so the app can no longer write to their Google account; nothing in their Google account is touched, and an open shelter cannot be cleared.", admin: true },
