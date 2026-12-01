@@ -119,7 +119,7 @@ export async function PublicFooter({ content }: { content?: SiteContent | null }
                       <a href={c.href} {...external} className={footerLink}>
                         LINE: {c.value}
                       </a>
-                      <LineQr contactLine={site.contact_line} label={f.lineQr} />
+                      <LineQr contactLine={site?.contact_line} label={f.lineQr} />
                     </div>
                   );
                 default: {

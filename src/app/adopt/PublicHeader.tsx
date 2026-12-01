@@ -316,7 +316,7 @@ export async function PublicHeader({
               title: n.talkToUs,
               links: talkLinks,
               note: hours.length > 0 ? hours.join(" · ") : null,
-              qr: <LineQr contactLine={site.contact_line} label={f.lineQr} />,
+              qr: <LineQr contactLine={site?.contact_line} label={f.lineQr} />,
               followTitle: n.followUs,
               follow: followLinks,
             }}
