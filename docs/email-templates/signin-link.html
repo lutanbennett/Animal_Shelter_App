@@ -1,0 +1,13 @@
+<!--
+  Supabase Auth → Emails → Templates → "Magic link" (#39ov2). Supabase sends this mail from its own template, which is set
+  per project in the dashboard; the app cannot set it. Paste this body there, and this subject line:
+    Your sign-in link · ลิงก์เข้าสู่ระบบของคุณ
+  The words are the dictionaries' login.signInLink.mail* in English and Thai; src/lib/auth/sign-in-link-template.test.mjs
+  fails if they drift. Both languages are in one mail because the template is one per project and the reader may read either.
+  Setting it on production is Lutan's (a dashboard change), never a script's.
+-->
+<p>กดปุ่มด้านล่างเพื่อเข้าสู่ระบบ ลิงก์ใช้ได้ครั้งเดียว ภายในหนึ่งชั่วโมง และเฉพาะในเบราว์เซอร์ที่คุณขอลิงก์เท่านั้น หากคุณไม่ได้ขอ ไม่ต้องทำอะไรกับอีเมลนี้</p>
+<p><a href="{{ .ConfirmationURL }}">เข้าสู่ระบบ</a></p>
+<hr>
+<p>Press the button below to sign in. The link works once, for one hour, and only in the browser where you asked for it. If you did not ask for it, you can ignore this email.</p>
+<p><a href="{{ .ConfirmationURL }}">Sign in</a></p>

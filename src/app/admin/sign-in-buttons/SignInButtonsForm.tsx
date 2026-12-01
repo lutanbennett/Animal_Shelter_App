@@ -12,11 +12,16 @@ export function SignInButtonsForm({
   google,
   azure,
   azureAvailable,
+  email = false,
+  emailAvailable = false,
   canSave = false,
 }: {
   google: boolean;
   azure: boolean;
   azureAvailable: boolean;
+  /** The emailed sign-in link (#39ov2): opt-in, never the only way in. */
+  email?: boolean;
+  emailAvailable?: boolean;
   canSave?: boolean;
 }) {
   const [state, onSubmit, pending] = useWriteForm(saveSignInButtons, undefined);
@@ -38,6 +43,11 @@ export function SignInButtonsForm({
           {s.microsoft}
         </label>
         {!azureAvailable && <p className="text-xs text-muted">{s.microsoftOff}</p>}
+        <label className="flex min-h-11 items-center gap-3 text-sm text-foreground">
+          <input type="checkbox" name="provider" value="email" defaultChecked={email} className={box} />
+          {s.email}
+        </label>
+        <p className="text-xs text-muted">{emailAvailable ? s.emailHint : s.emailOff}</p>
       </fieldset>
       <button
         type="submit"

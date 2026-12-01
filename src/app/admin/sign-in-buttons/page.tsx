@@ -16,6 +16,8 @@ export default async function SignInButtonsPage() {
   const s = t.admin.signInButtons;
   const [environment, choice] = await Promise.all([environmentProviders(), shelterSignInChoice()]);
   const shows = (p: "google" | "azure") => choice === null || choice.includes(p);
+  // The emailed link is opt-in: null ("every button") leaves it off (#39ov2).
+  const emailLink = choice !== null && choice.includes("email");
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-6">
@@ -31,6 +33,8 @@ export default async function SignInButtonsPage() {
         google={shows("google")}
         azure={shows("azure")}
         azureAvailable={environment.azure}
+        email={emailLink}
+        emailAvailable={environment.email}
         canSave={can(perms, "shelter.sign_in_providers")}
       />
       <p className="text-xs text-muted">{s.ownProviderNote}</p>

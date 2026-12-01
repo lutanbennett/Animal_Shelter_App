@@ -8,7 +8,7 @@ import { actingShelterId } from "@/lib/supabase/acting-shelter";
 import { getT } from "@/lib/i18n/get-t";
 import { loadPermissions } from "@/lib/permissions/load";
 import { can } from "@/lib/permissions/can";
-import { SIGN_IN_PROVIDERS, choiceRefusal } from "@/lib/auth/sign-in-providers";
+import { choiceRefusal, storedChoice } from "@/lib/auth/sign-in-providers";
 import { writeShelterSignInChoice } from "@/lib/auth/shelter-sign-in-providers";
 
 // Settings → Sign-in buttons (#prvpk). ONE write, through runWriteAction() (Pi failover (C)), so "/admin/sign-in-buttons" is on
@@ -45,11 +45,12 @@ export async function saveSignInButtons(_state: SignInButtonsState, formData: Fo
       const refusal = choiceRefusal(choice, own);
       if (refusal === "empty") return { ok: false as const, error: s.refusedEmpty };
       if (refusal === "unknown") return { ok: false as const, error: s.refusedUnknown };
+      if (refusal === "noOAuth") return { ok: false as const, error: s.refusedNoOAuth };
       if (refusal === "ownProvider") return { ok: false as const, error: s.refusedOwn };
 
-      // Every provider chosen is stored as null ("every button"), so a provider added later shows without anyone choosing again.
-      const value = SIGN_IN_PROVIDERS.every((p) => choice.includes(p)) ? null : SIGN_IN_PROVIDERS.filter((p) => choice.includes(p));
-      const error = await writeShelterSignInChoice(value);
+      // Every OAuth provider chosen, without the emailed link, is stored as null ("every button"), so a provider added later shows
+      // without anyone choosing again. The link is opt-in, so choosing it always stores the list (storedChoice).
+      const error = await writeShelterSignInChoice(storedChoice(choice));
       if (error) return databaseFailure("signInButtons.save", error, t.common);
       revalidatePath("/admin/sign-in-buttons");
       revalidatePath("/login");
