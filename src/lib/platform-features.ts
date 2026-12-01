@@ -13,10 +13,13 @@ export type ProductFeatureSlug = (typeof PRODUCT_FEATURE_SLUGS)[number];
 export const PRODUCT_COOPER = "/platform/cooper";
 export const PRODUCT_COOPER_PAGE = "cooper";
 
+/** The questions page (#cjfaq): what a shelter asks before it enquires. Words in the dictionaries, so it is always live. */
+export const PRODUCT_FAQ = "/platform/faq";
+
 export const productFeaturePath = (slug: string, th = false): string => `${th ? "/th" : ""}/platform/features/${slug}`;
 
 /** Every English product page address, home first. */
-export const PRODUCT_PAGES_EN: string[] = [PRODUCT_HOME, ...PRODUCT_FEATURE_SLUGS.map((s) => productFeaturePath(s)), PRODUCT_COOPER];
+export const PRODUCT_PAGES_EN: string[] = [PRODUCT_HOME, ...PRODUCT_FEATURE_SLUGS.map((s) => productFeaturePath(s)), PRODUCT_COOPER, PRODUCT_FAQ];
 /** Every Thai product page address, home first. */
 export const PRODUCT_PAGES_TH: string[] = PRODUCT_PAGES_EN.map((p) => `/th${p}`);
 
