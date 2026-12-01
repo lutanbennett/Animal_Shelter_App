@@ -7,7 +7,7 @@ import { platformRedirect } from "./site-hosts.ts";
 
 const env = { PLATFORM_HOST: "cooperjaidee.example" };
 const origin = new URL("https://cooperjaidee.example");
-const ALL = ["/platform/about","/platform/features/residents","/platform/features/medical","/platform/features/adoptions","/platform/features/volunteers","/platform/features/website","/platform/features/money","/platform/cooper","/th/platform/about","/th/platform/features/residents","/th/platform/features/medical","/th/platform/features/adoptions","/th/platform/features/volunteers","/th/platform/features/website","/th/platform/features/money","/th/platform/cooper"];
+const ALL = ["/platform/about","/platform/features/residents","/platform/features/medical","/platform/features/adoptions","/platform/features/volunteers","/platform/features/website","/platform/features/money","/platform/cooper","/platform/faq","/th/platform/about","/th/platform/features/residents","/th/platform/features/medical","/th/platform/features/adoptions","/th/platform/features/volunteers","/th/platform/features/website","/th/platform/features/money","/th/platform/cooper","/th/platform/faq"];
 
 test("the product site is closed unless the switch is exactly 'open'", () => {
   for (const v of [undefined, "", "closed", "OPEN", "true", "locked"]) assert.equal(isPlatformSearchOpen(v), false, String(v));
@@ -55,7 +55,7 @@ test("the switch closes every product page at once, and opens only product pages
   const closed = platformRobots(origin, false);
   assert.equal(closed.rules.allow, undefined);
   assert.deepEqual(platformSitemap(origin, false), []);
-  for (const p of platformRobots(origin, true).rules.allow.slice(1)) assert.match(p, /^(\/th)?\/platform\/(about|cooper|features\/[a-z-]+)$/);
+  for (const p of platformRobots(origin, true).rules.allow.slice(1)) assert.match(p, /^(\/th)?\/platform\/(about|cooper|faq|features\/[a-z-]+)$/);
 });
 
 test("public path lists carry the feature pages, and the Thai address rewrites", () => {

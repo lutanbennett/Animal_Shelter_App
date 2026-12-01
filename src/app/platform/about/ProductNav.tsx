@@ -1,4 +1,4 @@
-import { PRODUCT_COOPER, PRODUCT_COOPER_PAGE, PRODUCT_FEATURE_SLUGS, PRODUCT_HOME, productFeaturePath } from "@/lib/platform-features";
+import { PRODUCT_COOPER, PRODUCT_COOPER_PAGE, PRODUCT_FAQ, PRODUCT_FEATURE_SLUGS, PRODUCT_HOME, productFeaturePath } from "@/lib/platform-features";
 import { createClient } from "@/lib/supabase/server";
 import { loadProductPage, productText } from "@/lib/site/product-content";
 import { cooperHasContent } from "@/lib/site/cooper-page";
@@ -20,6 +20,7 @@ export async function ProductNav({
   menuButton,
   menuFeatures,
   menuAbout,
+  faqLabel,
   current,
   th,
 }: {
@@ -29,6 +30,8 @@ export async function ProductNav({
   menuButton: string;
   menuFeatures: string;
   menuAbout: string;
+  /** The questions page link (#cjfaq), drawn beside Overview and inside the About column. */
+  faqLabel: string;
   /** "home" on the home page, "cooper" on Cooper's page, else the subject's slug. */
   current: string;
   th: boolean;
@@ -43,6 +46,7 @@ export async function ProductNav({
   const about = [
     { key: "home", href: `${prefix}${PRODUCT_HOME}`, label: homeLabel },
     ...(cooperLabel ? [{ key: "cooper", href: `${prefix}${PRODUCT_COOPER}`, label: cooperLabel }] : []),
+    { key: "faq", href: `${prefix}${PRODUCT_FAQ}`, label: faqLabel },
   ];
   const mark = (key: string) => (key === current ? "page" : undefined);
   const linkClass = (key: string) => (key === current ? "font-semibold text-primary underline" : "font-medium text-foreground hover:text-primary");
@@ -81,6 +85,9 @@ export async function ProductNav({
             </section>
           </div>
         </ProductMenu>
+        <a href={`${prefix}${PRODUCT_FAQ}`} aria-current={mark("faq")} className={linkClass("faq")}>
+          {faqLabel}
+        </a>
       </div>
     </nav>
   );
