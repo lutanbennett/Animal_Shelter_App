@@ -1474,6 +1474,11 @@
         "migration": "0443_one_main_role_per_shelter.sql",
         "item": "function public.product_admin_link_shelter_admin definer",
         "reason": "PADMIN shelter access (#acwho, docs/decisions/2026-11-25-one-main-role-per-shelter.md): Links a login to the shelter's Admin role; its already-has-a-main-role refusal now asks this shelter only. Gated by is_product_admin() and aal2 in the body, the PADMIN list outside the card system by Lutan's 2026-11-18 decision. Re-created by 0443 so a login may hold a main role in each shelter; it grants no new way to give access. Recorded under outsideTheCardSystem.productAdmin, not debt."
+      },
+      {
+        "migration": "0460_product_admin_shelters_receipts.sql",
+        "item": "function public.product_admin_shelters definer",
+        "reason": "PADMIN list (docs/decisions/2026-12-01-console-reads-receipt-settings.md): gated by is_product_admin(), a list of people outside the card system, by Lutan's 2026-11-18 decision. The body is 0451's verbatim plus two read-only columns, receipt_series and receipt_issuers, so the console can show a shelter's receipt settings and send its stored series back unchanged — product_admin_set_shelter_receipts (0419) refuses a series that differs from the stored one. It reads; it writes nothing and grants nobody anything. Recorded under outsideTheCardSystem.productAdmin, not debt."
       }
     ],
     "stubs": [
