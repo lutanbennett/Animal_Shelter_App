@@ -425,6 +425,7 @@ const th: Dictionary = {
   },
   publicFooter: {
     visitingHours: "เวลาเปิดให้เยี่ยมชม",
+    lineQr: "คิวอาร์โค้ด: สแกนด้วยโทรศัพท์เพื่อเพิ่มเราเป็นเพื่อนใน LINE",
     contact: "ติดต่อเรา",
     help: "มีส่วนร่วม",
     services: "บริการ",
