@@ -5,6 +5,8 @@ import { DEFAULT_SIGNED_IN_PATH } from "@/lib/auth/next-path";
 import { driveImageUrl } from "@/lib/google/drive-client";
 import { getT } from "@/lib/i18n/get-t";
 import { staffLoginHref } from "@/lib/site-hosts";
+import { frontDoorLanding, onFrontDoor } from "@/lib/auth/front-door";
+import { CHOOSER_PATH } from "@/lib/auth/chooser-path";
 import { getSiteOrigin } from "@/lib/site-origin";
 import { createClient } from "@/lib/supabase/server";
 import { hasPublicFriends } from "@/lib/shelter-friends/public";
@@ -98,6 +100,11 @@ export async function PublicHeader({
   // address serves everything. Kept, not removed: that is today's state everywhere.
   // visitor who isn't signed in sees neither here: Staff login is in the footer and, on a phone, the menu.
   const staff = user ? (await loadSessionRole(supabase))?.entersApp === true : false;
+  // #cjhom: on the platform front door (which maps to no shelter, so entersApp is never true there) the
+  // way back is the one sign-in would have taken, asked through frontDoorLanding, not a second rule.
+  const frontDoor = await onFrontDoor();
+  const landing = user && !staff && frontDoor ? await frontDoorLanding(supabase, null) : null;
+  const loginHref = frontDoor ? "/login" : staffLoginHref();
   const n = t.publicNav;
   // Hidden pages (Admin → Website) leave the menu, the Donate button included. A website editor
   // who is looking at a hidden page is told so, because only they can get here.
@@ -155,7 +162,14 @@ export async function PublicHeader({
   const home: PublicNavLink = pageLink(PUBLIC_PAGES.find((p) => p.key === "home")!);
 
   const account = user ? (
-    staff ? (
+    landing ? (
+      <a
+        href={landing}
+        className="flex min-h-11 items-center whitespace-nowrap text-[15px] font-semibold text-site-ink-muted underline-offset-4 hover:text-site-ink hover:underline"
+      >
+        {landing === CHOOSER_PATH ? t.admin.productAdmin.about.signInChooser : t.admin.productAdmin.about.openConsole}
+      </a>
+    ) : staff ? (
       <Link
         href={DEFAULT_SIGNED_IN_PATH}
         className="flex min-h-11 items-center whitespace-nowrap text-[15px] font-semibold text-site-ink-muted underline-offset-4 hover:text-site-ink hover:underline"
@@ -173,7 +187,7 @@ export async function PublicHeader({
   const mobileAccount =
     account ?? (
       <a
-        href={staffLoginHref()}
+        href={loginHref}
         className="flex min-h-11 items-center whitespace-nowrap text-[15px] font-semibold text-site-ink-muted underline-offset-4 hover:text-site-ink hover:underline"
       >
         {t.publicFooter.staffLogin}

@@ -5,6 +5,7 @@ import { preferredChannels, talkChannels } from "@/lib/site/channels";
 import { loadSiteContent, pairedText, socialLinks, visitingHoursLines, type SiteContent } from "@/lib/site/content";
 import { footerPages, hiddenPagesOf, isPageHidden } from "@/lib/public-pages";
 import { staffLoginHref } from "@/lib/site-hosts";
+import { onFrontDoor } from "@/lib/auth/front-door";
 import { localizedHref } from "@/lib/public-paths";
 import { hasPublicFriends } from "@/lib/shelter-friends/public";
 import { hasPublicShopLinks } from "@/lib/shop/shop-links";
@@ -183,7 +184,8 @@ export async function PublicFooter({ content }: { content?: SiteContent | null }
             {footerPages("foot").map((page) => (
               <Link key={page.key} href={localizedHref(page.href, locale)} className={smallLink}>{page.label(t)}</Link>
             ))}
-            <a href={staffLoginHref()} className={smallLink}>{f.staffLogin}</a>
+            {/* #cjhom: on the front door, its own sign-in, never a shelter's address. */}
+            <a href={(await onFrontDoor()) ? "/login" : staffLoginHref()} className={smallLink}>{f.staffLogin}</a>
           </div>
         </div>
       </div>
