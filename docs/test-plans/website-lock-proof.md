@@ -86,7 +86,7 @@ it. Everything outside those comments is judged.
 | PR | pending |
 | Tested by / date | Claude, 2026-12-01 |
 | Carries a migration? | no |
-| Tested at SHA | pending |
+| Tested at SHA | aa4d875e5 |
 
 ## 1. Scope and risk
 
@@ -115,10 +115,10 @@ indistinguishable from one that passed.
 - [x] `node scripts/gates.mjs` ends with `gates: typecheck=0 lint=0 test=0 build=0`, run after `origin/main` was merged in; output:
 
 ```
-=== gates: typecheck exited 0 after 9s
-=== gates: lint exited 0 after 150s
-=== gates: test exited 0 after 33s
-=== gates: build exited 0 after 48s
+=== gates: typecheck exited 0 after 163s
+=== gates: lint exited 0 after 294s
+=== gates: test exited 0 after 70s
+=== gates: build exited 0 after 217s
 gates: typecheck=0 lint=0 test=0 build=0
 ```
 
