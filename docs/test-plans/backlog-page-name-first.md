@@ -93,7 +93,7 @@ n/a: the generator reads no session and the page is a private artifact with no s
 - [x] Backlog item ticked in `docs/backlog.md` **on this branch** — n/a as a tick: asked directly in chat, so there is no backlog item to tick
 - [x] Non-obvious design choices added as a new file in `docs/decisions/` — `2026-12-01-backlog-page-leads-with-the-short-name.md`, which also records the measurement of why titles drift so a later fix does not start from scratch
 - [x] `README.md` still accurate — it does not describe the backlog page's layout
-- [x] **Release notes.** n/a: nobody in the shelter can see this. The backlog page is a private planning artifact outside the app — no shelter user, Admin or product administrator meets it, and no tile, page or setting appears, moves or disappears
+- [ ] **Release notes.** n/a: nobody in the shelter can see this. The backlog page is a private planning artifact outside the app — no shelter user, Admin or product administrator meets it, and no tile, page or setting appears, moves or disappears
 - [x] Commit messages say why, not just what
 - [x] **Claims in commit messages and `docs/decisions.md` were measured, not reasoned.** Every figure in the decision file (45 open, median 113, longest 309, 22 over 120, 16 status words, 10 dates) came from a script run over `docs/backlog.md` at `43bdae0e4`, and the file states that the word search was case-sensitive and so reports floors rather than counts
 
