@@ -16,7 +16,7 @@
 ## 1. Scope and risk
 
 - [x] Change is described in one sentence, and it matches what the backlog item asked for — `product_admin_shelters()` returns two more columns, `receipt_series` and `receipt_issuers`, so the app half can draw the receipts form over a shelter that already has receipts
-- [x] Files/areas touched listed — `supabase/migrations/0460_product_admin_shelters_receipts.sql` and a decision file. **No `src/`, no `worker/`, no shared libs.**
+- [x] Files/areas touched listed — `supabase/migrations/0460_product_admin_shelters_receipts.sql`, a decision file, and one entry in `docs/hard-coded-security-registry.json` — a definer function recreated by a migration must be declared there with its reason, which `check-hard-coded-security` enforces and which went red until it was. **No `src/`, no `worker/`, no shared libs.**
 - [x] Cards affected identified — **none.** The product-administrator console sits outside the card system; this function is reached only by a product administrator at aal2 (`is_product_admin()` plus the `aal2` claim). Admin and the signed-out public are unaffected: they cannot call it
 - [x] Anything explicitly out of scope written down — the series stays immutable and `product_admin_set_shelter_receipts` is untouched; no screen changes; recovering from a mistyped series is `#rcpsx`, not this
 
