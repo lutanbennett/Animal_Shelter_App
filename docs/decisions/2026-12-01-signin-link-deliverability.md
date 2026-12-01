@@ -48,6 +48,12 @@ and a UAT login on one `lannacare.org` address (which the catch-all forwards to 
 the same way. Neither blocks the build: Gmail is the mailbox most staff use, and the build's own test plan can take
 both readings on UAT before it reaches production.
 
+**The link in that mail does not sign anyone in today, and that is expected** (Lutan pressed it, 2026-12-01). It
+goes to Supabase's `/auth/v1/verify` with `redirect_to` set to UAT's bare site address, and the app has no code that
+finishes an emailed-link sign-in: that handling is the build. This measurement covers delivery only. The build must
+send `emailRedirectTo` to the app's existing `/auth/callback`, and its own test plan must prove a pressed link
+signs in.
+
 ## Verdict: build
 
 The mail arrives in the inbox in seconds, through a relay that is already configured and free. The build is a
