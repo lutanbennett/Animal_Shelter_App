@@ -7,9 +7,12 @@ For the person closing a shelter's account. Plain steps, in order. Each step say
 check it is shut. **Nothing is ever deleted.** Closing is reversible: one press
 reopens the shelter exactly as it was.
 
-Why each step is the way it is, and the two answers still waiting on Lutan, are in
-`docs/decisions/2026-11-30-offboarding-a-shelter.md`. Opening a shelter is the other
-half: `docs/shelter-onboarding-runbook.md`.
+Why each step is the way it is is in
+`docs/decisions/2026-11-30-offboarding-a-shelter.md`. **Nothing in this runbook is
+waiting on an answer any more:** Lutan settled the last two on 2026-12-01 — we never
+delete a leaving shelter's data and we tell them so (step 3), and their web address is
+kept for good and never given to another shelter (step 9). Opening a shelter is the
+other half: `docs/shelter-onboarding-runbook.md`.
 
 | Marker | Meaning |
 |---|---|
@@ -62,10 +65,12 @@ Once closed, the shop's supplier emails stop. An order paid but not yet sent to 
 supplier is **not** sent while the shelter is closed. Ask the shelter to finish or
 refund open orders first.
 
-### 3. Tell the shelter what happens to their data  **[LUTAN ONLY]** — wording pending
+### 3. Tell the shelter what happens to their data  **[LUTAN ONLY]**
 
-**PENDING Lutan's answer** (decision file, "Retention"). The recommended wording, not
-yet approved:
+**ANSWERED BY LUTAN, 2026-12-01: we never delete a leaving shelter's data, and we say
+so.** **The wording below is approved** — he read it in full on 2026-12-01 and answered
+*"Wording is fine for the leaving shelter"*. Send it, in your own words if you prefer,
+but keep all four parts:
 
 > *"Your records are yours. We are sending you a full copy now: spreadsheets you can
 > open, and a database file for whatever system you move to. Your photos and receipts
@@ -74,7 +79,11 @@ yet approved:
 > (who changed what, and when) cannot be deleted by design, so that history stays with
 > us."*
 
-Do not send this to a customer until Lutan has approved it.
+**The last sentence is not optional and is not padding.** `audit_log` is protected by a
+database trigger that refuses every update and delete (`0121_audit_log.sql`), so a
+departing shelter's history stays with us whatever else we promise. Saying "we delete
+everything on request" would be untrue unless that protection were removed, which is
+exactly the protection that makes the log worth having. **Tell them before they ask.**
 
 ---
 
@@ -156,13 +165,22 @@ else: their folder, files and calendar stay where they are. The button is only t
 on a closed shelter, and the database refuses an open one in words. If they come back,
 their Admin presses **Connect** again (Reopen, below).
 
-### 9. The web address  **[LUTAN ONLY]** — pending
+### 9. The web address  — nothing to do
 
-**PENDING Lutan's answer** (decision file, (b)). Until he decides, **leave the address
-where it is**: it keeps showing *this shelter is closed*, every link anyone shared
-still lands on that page, and nobody else can take the name. If the shelter used **its
-own domain** and wants it back, they can point their domain elsewhere themselves at any
-time; nothing on our side has to change for that.
+**ANSWERED BY LUTAN, 2026-12-01: keep the address, and never give that name to another
+shelter.** So there is no step here. The address goes on showing *this shelter is
+closed*, every link anyone ever shared still lands somewhere that makes sense, and the
+name stays theirs — which is also what lets Reopen bring them back on the address their
+supporters already know.
+
+**Why the other options were turned down, so this is not reopened cheaply:** releasing
+a name and later giving it to a different shelter would mean a donation or animal link
+the first shelter shared quietly opening a *second* shelter's site. That reads as one
+shelter endorsing another, and whoever follows the link has no way to tell. Keeping the
+name costs nothing.
+
+If the shelter used **its own domain** and wants it back, they can point their domain
+elsewhere themselves at any time; nothing on our side has to change for that.
 
 ### 10. Staff logins  — nothing to do
 

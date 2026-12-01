@@ -108,7 +108,16 @@ named here instead.
 ## 6. What remains unproven
 
 - `#gbfki`: a tick with **two** Drive-connected shelters (needs Lutan's Google grant on a second shelter).
+  **Still open, and still genuinely his** — unchanged by the correction below.
 - `#g5z6q`: a **real** cancellation driven through the poll for a non-fallback shelter (needs a working calendar
   connection on that shelter).
+  **SUPERSEDED 2026-12-01 by `2026-12-01-cancelled-visit-notice-driven.md` (stream `calendar-cancel-proof`): DONE,
+  and the parenthesis above was wrong.** The cancellation was driven through the real `pollShelterCalendar` for
+  `test-shelter-2` on dev; the notice named Test Shelter 2 throughout; and a negative control — line 92 put back to
+  `shelterNames()` — made the three naming checks fail, so the harness can fail. **No working calendar connection
+  was needed.** The item asks which shelter the message *names*, which is read from the database after the event has
+  been applied, so stubbing Google's two endpoints leaves the whole of the app's own path real. **That untested
+  inference is what tagged the item `waiting:lutan`**, where it sat until someone tried it. Before writing a line
+  like this one, say which part of the question actually lives at the third party.
 - Production still runs pre-#1962 code; its 15 is not part of either pair (one connected shelter, different shelter
   count, and the production deploy is Lutan's).
