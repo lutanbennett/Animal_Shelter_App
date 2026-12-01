@@ -55,7 +55,7 @@ test("the switch closes every product page at once, and opens only product pages
   const closed = platformRobots(origin, false);
   assert.equal(closed.rules.allow, undefined);
   assert.deepEqual(platformSitemap(origin, false), []);
-  for (const p of platformRobots(origin, true).rules.allow.slice(1)) assert.match(p, /^(\/th)?\/platform\/(about|cooper|features\/[a-z-]+)$/);
+  for (const p of platformRobots(origin, true).rules.allow.slice(1)) assert.match(p, /^(\/th)?\/platform\/(about|cooper|faq|features\/[a-z-]+)$/);
 });
 
 test("public path lists carry the feature pages, and the Thai address rewrites", () => {
