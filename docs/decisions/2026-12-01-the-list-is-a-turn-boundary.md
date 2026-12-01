@@ -64,9 +64,16 @@ and clearing merged worktrees still happens — later, which is where his instru
 it (*"Can you change the skill instruction to put removing streams after setup of streams please"*).
 Nothing about measurement's once-a-day slot changes.
 
-## One thing left open
+## The length cap — ASKED AND ANSWERED, 2026-12-01
 
 `SKILL.md` carries its own cap: *"If you add to this file, something else comes out."* This adds 13 net
-lines and removes nothing, because every candidate for cutting was still load-bearing. **That is
-flagged in the test plan for Lutan rather than settled here.** If the file is to be held to its length,
-the `THE ONE RULE` section's 2026-11-08 narrative is the passage this change makes partly redundant.
+lines and removes nothing, because every candidate for cutting was still load-bearing — cutting one to
+balance the ledger would have deleted a working rule to pay for a new one.
+
+**Put to Lutan directly, with the alternative named (cut the `THE ONE RULE` section's 2026-11-08
+narrative, the passage this change makes partly redundant). His answer:** *"Yes leave them in place"*.
+
+**So the file is 13 lines longer on purpose, and that is settled. Do not "tidy" it by cutting the
+2026-11-08 narrative, and do not treat the cap as unpaid debt.** The cap still applies to the NEXT
+addition: it was not lifted, it was spent once, knowingly, on the mechanism that stops the fault above.
+A later session adding to this file should ask again rather than citing this.

@@ -103,9 +103,10 @@ omitted, because writing the reason is the check.
 add to this file, something else comes out."* **This adds 13 net lines and takes nothing out.** The
 candidates for cutting were read — the `THE ONE RULE` history, lines 21, 151 and 341 — and each is
 still load-bearing; cutting one to balance the ledger would have removed a working rule to pay for a new
-one. **Flagged for Lutan rather than decided unilaterally:** if he wants the file held to its length, the
-`THE ONE RULE` section's 2026-11-08 narrative is the passage this change makes partly redundant, and it
-can come out in a follow-up.
+one. **Put to Lutan rather than decided unilaterally, and he answered on 2026-12-01:** *"Yes leave them in
+place"* — asked with the alternative named (cutting the `THE ONE RULE` section's 2026-11-08 narrative).
+**So this is an accepted defect, not an outstanding one**, and nothing is owed in a follow-up. The cap
+was spent once, knowingly; it still applies to the next addition.
 
 No other defects. Nothing failed.
 
