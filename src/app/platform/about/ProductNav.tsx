@@ -1,7 +1,7 @@
 import { PRODUCT_COOPER, PRODUCT_COOPER_PAGE, PRODUCT_FAQ, PRODUCT_FEATURE_SLUGS, PRODUCT_HOME, productFeaturePath } from "@/lib/platform-features";
 import { createClient } from "@/lib/supabase/server";
-import { loadProductPage, productText } from "@/lib/site/product-content";
-import { cooperHasContent } from "@/lib/site/cooper-page";
+import { loadProductPage } from "@/lib/site/product-content";
+import { cooperHasContent, cooperText } from "@/lib/site/cooper-page";
 import { ProductMenu } from "./ProductMenu";
 
 /**
@@ -38,7 +38,7 @@ export async function ProductNav({
 }) {
   const prefix = th ? "/th" : "";
   const cooper = await loadProductPage(await createClient(), PRODUCT_COOPER_PAGE);
-  const cooperLabel = cooperHasContent(cooper) ? productText(cooper, "heading", th ? "th" : "en", "") : null;
+  const cooperLabel = cooperHasContent(cooper) ? cooperText(cooper, th ? "th" : "en").heading : null;
   const features = PRODUCT_FEATURE_SLUGS.map((slug) => {
     const band = bands.find((b) => b.slug === slug);
     return { key: slug as string, href: productFeaturePath(slug, th), label: band?.name ?? slug, text: band?.text ?? "" };

@@ -7,24 +7,21 @@ import { isPlatformSearchOpen } from "@/lib/public-site";
 import { PRODUCT_COOPER, PRODUCT_COOPER_PAGE, PRODUCT_HOME } from "@/lib/platform-features";
 import { driveImageUrl } from "@/lib/google/drive-client";
 import { createClient } from "@/lib/supabase/server";
-import { loadProductPage, overlayProductText, productPhotoId, productText } from "@/lib/site/product-content";
-import { cooperHasContent, storyParagraphs } from "@/lib/site/cooper-page";
+import { loadProductPage, overlayProductText, productPhotoId } from "@/lib/site/product-content";
+import { cooperHasContent, cooperText, storyParagraphs } from "@/lib/site/cooper-page";
 import { getSiteOrigin } from "@/lib/site-origin";
 import { isPlatformHostname, platformHost, requestHost } from "@/lib/site-hosts";
 import { ProductNav } from "../about/ProductNav";
 
 /**
- * Cooper's page (#cpstr): the dog the product is named for. The words and the photo are the product administrator's, typed in
- * /platform/content as page "cooper" (see src/lib/site/cooper-page.ts for the lines). There is no dictionary text for it and
- * nothing is invented: with no `heading` line the page is not-found, so it is never reachable-and-empty, and it is left out
- * of the sitemap until it has one. Same rules as the other product pages: plain links, no table read but this page's rows.
+ * Cooper's page (#cpstr): the dog the product is named for. Words from the dictionaries with console lines over them, and live only
+ * once his photograph is uploaded (see src/lib/site/cooper-page.ts). Plain links, no table read but this page's rows.
  */
 async function load() {
   const { t, locale } = await getT();
   const content = await loadProductPage(await createClient(), PRODUCT_COOPER_PAGE);
   if (!cooperHasContent(content)) return null;
-  const text = (key: string) => productText(content, key, locale, "");
-  return { t, locale, heading: text("heading"), kicker: text("kicker"), story: text("story"), description: text("description"), photo: productPhotoId(content, "photo"), photoAlt: text("photo") };
+  return { t, locale, ...cooperText(content, locale), photo: productPhotoId(content, "photo") };
 }
 
 export async function generateMetadata(): Promise<Metadata> {
