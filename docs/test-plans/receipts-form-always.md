@@ -11,7 +11,7 @@
 | PR | see the PR for this branch |
 | Tested by / date | Claude, 2026-12-01 |
 | Carries a migration? | no (reads `0460`, already merged and applied) |
-| Tested at SHA | SHA_PLACEHOLDER |
+| Tested at SHA | 1ba6a8374 |
 
 ## 1. Scope and risk
 
@@ -26,7 +26,15 @@
 - [x] `node scripts/gates.mjs` ends with one line of the shape `gates: typecheck=<N> lint=<N> test=<N> build=<N>` — **four gates, each `<N>` that gate's own exit code, and every `<N>` is `0`.**
 
 ```
-GATES_PLACEHOLDER
+=== gates: typecheck — npm run typecheck
+=== gates: typecheck exited 0 after 80s
+=== gates: lint — npm run lint
+=== gates: lint exited 0 after 352s
+=== gates: test — npm test
+=== gates: test exited 0 after 108s
+=== gates: build — npm run build
+=== gates: build exited 0 after 379s
+gates: typecheck=0 lint=0 test=0 build=0
 ```
 
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
