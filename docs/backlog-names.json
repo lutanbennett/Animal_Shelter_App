@@ -131,5 +131,6 @@
   "cjfaq": "FAQ page for the product",
   "upsbk": "UPS backstop and voltage",
   "rcptn": "Cannot access receipt numbers",
-  "rcpsx": "Change a receipt series set wrongly"
+  "rcpsx": "Change a receipt series set wrongly",
+  "nutmx": "Rejected MAXAGE line on the Pi"
 }
