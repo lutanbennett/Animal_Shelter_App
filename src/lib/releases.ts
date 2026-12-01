@@ -70,19 +70,28 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
-  { text: "Platform console, Setting up: the Receipt numbers form now stays available after it is set up, filled in with what is saved, so you can correct the name and address printed on receipts. The receipt letters can still be corrected until the first receipt is issued with them; after that they are shown but cannot be changed, because issued receipts carry them.", admin: true },
-  "The CooperJaidee product site has a new Questions page, linked from its menu, answering what a shelter asks before it gets in touch: how people sign in, where records and photos are kept, backups, languages, and what happens if a shelter leaves. In English and Thai.",
-  { text: "Platform console, Setting up: every step now offers its own control as soon as it can be done, instead of only the first one still outstanding. A shelter whose web address was not set yet showed later steps, including Receipt numbers, with nothing to press. The web-address step now says that the address is set on the Website tab.", admin: true },
-  "Signed in on the CooperJaidee product site, the top of the page now has a way back in: Open the console for product administrators, or My shelters for anyone who works at a shelter. The Staff login link there now keeps you on the product site.",
-  { text: "On Platform → Content, lines that no product page shows any more are now marked as such and can no longer be edited, only removed, so an edit can no longer seem to do nothing.", admin: true },
-  { text: "Settings → Sign-in buttons lets your shelter choose which buttons its login page shows: Google, Microsoft or both. It only changes which buttons are shown, not who may sign in, and it will not let you hide the button you signed in with yourself.", cards: ["sign_in_settings"] },
-  { text: "On the Platform console, a closed shelter now has a Clear their Google connection button. It removes our stored copy of that shelter's Google Drive and Calendar connection so the app can no longer write to their Google account; nothing in their Google account is touched, and an open shelter cannot be cleared.", admin: true },
-  { text: "On the Platform console, each shelter now has a Show every sign-in button control, to put a shelter's login page back to every button if it has hidden the one its people use.", admin: true },
-  { text: "On the Platform console, a shelter's public website now reads in plain words: open to visitors, under construction, or switched off.", admin: true },
 ];
 
 /** Newest first. */
 export const releases: Release[] = [
+  {
+    version: "0.52.0",
+    date: "2026-12-02",
+    title: "Shelters choose which sign-in buttons their login page shows, the name and address printed on receipts can be corrected, the CooperJaidee product site answers a shelter's first questions, and a Google Calendar connection that stops working now says so",
+    major: true,
+    notes: [
+      { text: "Platform console, Setting up: the Receipt numbers form now stays available after it is set up, filled in with what is saved, so you can correct the name and address printed on receipts. The receipt letters can still be corrected until the first receipt is issued with them; after that they are shown but cannot be changed, because issued receipts carry them.", admin: true },
+      "The CooperJaidee product site has a new Questions page, linked from its menu, answering what a shelter asks before it gets in touch: how people sign in, where records and photos are kept, backups, languages, and what happens if a shelter leaves. In English and Thai.",
+      { text: "Platform console, Setting up: every step now offers its own control as soon as it can be done, instead of only the first one still outstanding. A shelter whose web address was not set yet showed later steps, including Receipt numbers, with nothing to press. The web-address step now says that the address is set on the Website tab.", admin: true },
+      "Signed in on the CooperJaidee product site, the top of the page now has a way back in: Open the console for product administrators, or My shelters for anyone who works at a shelter. The Staff login link there now keeps you on the product site.",
+      { text: "On Platform → Content, lines that no product page shows any more are now marked as such and can no longer be edited, only removed, so an edit can no longer seem to do nothing.", admin: true },
+      { text: "Settings → Sign-in buttons lets your shelter choose which buttons its login page shows: Google, Microsoft or both. It only changes which buttons are shown, not who may sign in, and it will not let you hide the button you signed in with yourself.", cards: ["sign_in_settings"] },
+      { text: "On the Platform console, a closed shelter now has a Clear their Google connection button. It removes our stored copy of that shelter's Google Drive and Calendar connection so the app can no longer write to their Google account; nothing in their Google account is touched, and an open shelter cannot be cleared.", admin: true },
+      { text: "On the Platform console, each shelter now has a Show every sign-in button control, to put a shelter's login page back to every button if it has hidden the one its people use.", admin: true },
+      { text: "On the Platform console, a shelter's public website now reads in plain words: open to visitors, under construction, or switched off.", admin: true },
+      { text: "If the Google sign-in behind your calendar stops working, your shelter's admins now get one email saying so — naming the Google account to sign in with again, because signing in with a different one would point the shelter at the wrong calendar — and one more email when it is working again. While it is broken, new and changed vet visits do not reach the calendar and changes made in the calendar do not reach the app, but nothing already in the app is lost.", admin: true },
+    ],
+  },
   {
     version: "0.51.0",
     date: "2026-11-30",
