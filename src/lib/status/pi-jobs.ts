@@ -35,6 +35,11 @@ export const SPARE_CLONE_STATUS_DEFAULT = "/var/lib/lanna-spare/status.json";
  */
 export const MIRROR_WARN_AFTER_HOURS = 30;
 export const MIRROR_FAIL_AFTER_HOURS = 50;
+/** The nightly database backup (cron 03:00 Bangkok, about a minute): the same "one night missed / two" pair as the mirror. */
+export const BACKUP_WARN_AFTER_HOURS = 30;
+export const BACKUP_FAIL_AFTER_HOURS = 50;
+/** Where scripts/backup.mjs writes on the Pi: beside its --local-copy folder (scripts/lib/backup-status.mjs). */
+export const BACKUP_STATUS_NAME = "backups/status.json";
 export const CLONE_WARN_AFTER_HOURS = 8 * 24;
 export const CLONE_FAIL_AFTER_HOURS = 15 * 24;
 
@@ -66,6 +71,17 @@ export const CLONE_SPEC: PiJobSpec = {
   failedRunIsRed: true,
 };
 
+/**
+ * The nightly backup (#bkloc). One failed night is amber, as the mirror: the dumps already in Drive are untouched,
+ * and age turns it red if it keeps happening.
+ */
+export const BACKUP_SPEC: PiJobSpec = {
+  name: "daily backup",
+  warnAfterHours: BACKUP_WARN_AFTER_HOURS,
+  failAfterHours: BACKUP_FAIL_AFTER_HOURS,
+  failedRunIsRed: false,
+};
+
 export type PiJobFacts = {
   /** Why the file could not be judged; null when it was read. */
   unreadable: "notOnPi" | "missing" | "noPermission" | "garbled" | "noAnswer" | null;
@@ -91,7 +107,11 @@ export type PiJobFacts = {
    * Null for the clone, or a status file from before #mrmlt.
    */
   shelters: Record<string, MirrorShelter> | null;
+  /** THE BACKUP ONLY: the newest dump the job confirmed in Drive, when, and how many it keeps. Null otherwise. */
+  backup: BackupReport | null;
 };
+
+export type BackupReport = { env: string | null; newest: string | null; newestAt: string | null; count: number | null };
 
 export type MirrorShelter = { state: "ok" | "warn" | "fail" | "off"; result: string | null; lastSuccess: string | null; ageHours: number | null };
 
@@ -105,6 +125,7 @@ const EMPTY: Omit<PiJobFacts, "unreadable"> = {
   counts: null,
   shelterFolders: null,
   shelters: null,
+  backup: null,
 };
 
 const str = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v.trim() : null);
@@ -148,7 +169,7 @@ export function judgePiJob(
   const successAt = when(lastSuccess);
   // A success "in the future" is a clock fault, not freshness: count it as now.
   const ageHours = successAt === null ? null : Math.max(0, Math.round(((now.getTime() - successAt) / HOUR) * 10) / 10);
-  const facts: PiJobFacts = { unreadable: null, lastAttempt, lastSuccess, result, ageHours, counts, shelterFolders, shelters: parseShelters(spec, raw.shelters, now) };
+  const facts: PiJobFacts = { unreadable: null, lastAttempt, lastSuccess, result, ageHours, counts, shelterFolders, shelters: parseShelters(spec, raw.shelters, now), backup: spec === BACKUP_SPEC ? { env: str(raw.env), newest: str(raw.newest), newestAt: str(raw.newestAt), count: typeof raw.count === "number" ? raw.count : null } : null };
   const detail = str(raw.detail);
   const lastWords = result && result !== "ok" ? ` Its last run said "${result}"${detail ? `: ${detail}` : ""}.` : "";
 
@@ -214,6 +235,14 @@ export function unopenedJudgement(spec: PiJobSpec, err: unknown, where: string):
       state: "warn",
       error: `This app's user may not read ${where}, so whether the ${spec.name} is running cannot be seen from here.`,
       facts: { ...EMPTY, unreadable: "noPermission" },
+    };
+  }
+  if (spec === BACKUP_SPEC) {
+    // No file is not "no backups": the job writes it from its first run after this change reached the Pi (#bkloc).
+    return {
+      state: "warn",
+      error: `The daily backup has not reported yet: there is no status file at ${where}. It writes one each night from its first run with this release; until then this tile cannot say how recent the backups are.`,
+      facts: { ...EMPTY, unreadable: "missing" },
     };
   }
   return {
