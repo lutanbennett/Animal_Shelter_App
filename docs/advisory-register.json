@@ -2,33 +2,6 @@
   "rule": "An advisory on this list has been assessed by a person and found unreachable here. scripts/audit-register.mjs lets exactly these through and fails on any other high or critical production advisory, so a new one is the only thing anyone sees. Each entry says why in CHECKABLE terms (mustStayAbsent): if any pattern starts matching, the entry stops being true and the check fails until it is re-assessed. An entry also expires on reviewBy. Entries are never a way to hide a red: do not add one without a decision file. See docs/decisions/2026-10-28-advisory-register.md.",
   "accepted": [
     {
-      "id": "GHSA-37g9-w4hg-h9qr",
-      "package": "ws",
-      "title": "ws: Memory exhaustion DoS via unbounded automatic pong responses",
-      "assessed": "2026-12-02",
-      "reviewBy": "2027-03-02",
-      "decision": "docs/decisions/2026-12-02-ws-pong-dos-advisory-not-reachable.md",
-      "why": "The flaw needs an attacker-reachable ws WebSocket SERVER. ws arrives only through the build-and-deploy chain @opennextjs/cloudflare > wrangler > miniflare, and miniflare is Cloudflare's local Workers simulator used by `wrangler dev`. The deployed Worker runs on Cloudflare's own workerd and production is served by the Pi running next start; neither loads miniflare, and deploy.mjs calls wrangler only to deploy, versions and secret. Nothing in src/ or worker/ imports ws. The only fix npm offers is wrangler@3.107.3, a major DOWNGRADE of the deploy chain, which CLAUDE.md forbids; an overrides bump to ws ^8.23.0 is the real fix and is owed as its own stream. Residual, stated: scripts/translation-bakeoff.mjs runs wrangler dev on loopback during a bakeoff, so a local ws server does exist while a person is running it.",
-      "mustStayAbsent": [
-        {
-          "what": "any import of ws, or any wrangler dev / miniflare use, in the app or Worker code (scripts/ is excluded on purpose: scripts/translation-bakeoff.mjs legitimately runs wrangler dev)",
-          "pattern": "from\\s+[\"']ws[\"']|require\\([\"']ws[\"']\\)|wrangler\\s+dev|unstable_dev|miniflare",
-          "paths": [
-            "src",
-            "worker"
-          ]
-        }
-      ],
-      "mustBeAbsentFromBuild": {
-        "what": "the built Worker bundle (checked only when a build is present; reported as not checked otherwise)",
-        "pattern": "miniflare",
-        "paths": [
-          ".open-next/worker.js",
-          ".open-next/server-functions/default/handler.mjs"
-        ]
-      }
-    },
-    {
       "id": "GHSA-5j98-mcp5-4vw2",
       "package": "glob",
       "title": "glob CLI: Command injection via -c/--cmd executes matches with shell:true",
@@ -93,6 +66,13 @@
       ],
       "decision": "docs/decisions/2026-11-18-glob-abortsignal-advisory.md",
       "note": "Moderate in the advisory database (the 2026-11-17 nightly log showed it as high), so audit:register does not gate it. Assessed not reachable: nothing here imports glob or passes it a signal. Not accepted; if it is reported as high or critical again, re-read the decision file."
+    },
+    {
+      "ids": [
+        "GHSA-37g9-w4hg-h9qr"
+      ],
+      "decision": "docs/decisions/2026-12-02-ws-override.md",
+      "note": "Fixed by an overrides pin of ws ^8.23.0 (miniflare asks for 8.21.0). Not accepted; if it comes back it is a regression."
     }
   ]
 }
