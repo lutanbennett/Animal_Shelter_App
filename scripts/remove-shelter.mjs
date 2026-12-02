@@ -13,10 +13,13 @@
 // --clear (#tstrm, docs/decisions/2026-12-02-test-shelters-removable.md) deletes the shelter's own rows first, but
 // ONLY in the same transaction as the shelter row: either the shelter is gone, or nothing changed at all. It
 // never leaves a half-cleared shelter. It REFUSES, by name, before touching anything:
-//   - while audit_log holds any row for the shelter. audit_log is append-only by trigger (0121) and this script
-//     never weakens, bypasses or disables that guard. Whether such rows may ever go is a decision owed by Lutan.
-//   - while any AUDITED table (one carrying a record_audit() trigger, read from the catalogue) holds rows for it:
-//     deleting those writes NEW audit_log rows for the shelter, which would then block its removal for ever.
+//   - while audit_log holds any row for the shelter, UNLESS audit_scaffold_shelter() (0463) says the shelter is
+//     inert scaffolding: archived, not a trial, no logins, and every audit row automatic (null actor, seeding only).
+//     audit_log stays append-only by trigger (0121); this script never drops, disables or bypasses it. The database
+//     itself lets a DELETE through only for such a shelter, so a real shelter's history cannot be reached this way.
+//   - while any AUDITED table (one carrying a record_audit() trigger, read from the catalogue) holds rows for a shelter
+//     that is NOT scaffolding: deleting those writes NEW audit_log rows for it. (A scaffold shelter's new rows are
+//     deleted last, in the same transaction.)
 // REFUSES ALWAYS: `lanna` by name, more than one shelter, an unknown key.
 import { parseEnvArg, loadEnv, projectRef } from "./lib/env.mjs";
 import { exitWith } from "./lib/exit.mjs";
@@ -75,33 +78,34 @@ async function main() {
     const audited = new Set((await q(`select distinct c.relname t from pg_trigger g join pg_class c on c.oid=g.tgrelid
       join pg_namespace s on s.oid=c.relnamespace join pg_proc p on p.oid=g.tgfoid
       where s.nspname='public' and p.proname='record_audit' and not g.tgisinternal`)).map((r) => r.t));
-    const audit = blocking.find((r) => r.t === "audit_log");
-    const auditedRows = blocking.filter((r) => audited.has(r.t));
+    const scaffold = (await q(`select public.audit_scaffold_shelter('${id}') ok`))[0].ok === true;
+    const audit = scaffold ? undefined : blocking.find((r) => r.t === "audit_log");
+    const auditedRows = scaffold ? [] : blocking.filter((r) => audited.has(r.t));
     console.log("\nRows that point at it:");
     for (const r of blocking) {
-      const note = r.t === "audit_log" ? "   (append-only history)" : audited.has(r.t) ? "   (audited: deleting writes history)" : "";
+      const note = r.t === "audit_log" ? `   (append-only history${scaffold ? "; this shelter is scaffolding, so it goes with it" : ""})` : audited.has(r.t) ? "   (audited: deleting writes history)" : "";
       console.log(`  ${r.t}: ${r.n}${note}`);
     }
     if (audit || auditedRows.length) {
       console.log("\nREFUSED: cannot clear this shelter. Nothing was changed.");
       if (audit) {
-        console.log(`  - audit_log holds ${audit.n} row(s) for it. That table is append-only history and no row is ever deleted`);
-        console.log("    from it, by this script or any other. Whether a shelter's audit rows may be removed with it is a");
-        console.log("    DECISION OWED BY LUTAN; until it is made, a shelter with audit rows stays.");
+        console.log(`  - audit_log holds ${audit.n} row(s) for it. That table is append-only history. Its rows may go only for a shelter that`);
+        console.log("    is archived, not a trial, has no logins, and whose every audit row is automatic (no person, seeding only).");
+        console.log("    This shelter is not that, so its audit history stays and so does the shelter.");
       }
       if (auditedRows.length) {
         console.log(`  - ${auditedRows.map((r) => r.t).join(", ")}: audited. Deleting these rows would WRITE new audit_log rows`);
-        console.log("    for this shelter, which would then block its removal for ever. Covered by the same decision.");
+        console.log("    for this shelter, which would then block its removal for ever. Not scaffolding, so they stay.");
       }
       return 1;
     }
     // Every table left is plain data: clear and remove in ONE transaction. Order is found by retry: a delete refused
     // by a foreign key (another of these tables still points at it) is undone on its own (a subtransaction) and tried
     // again next pass. No progress in a pass means something outside these rows points in: the whole thing aborts.
-    const list = blocking.map((r) => `'${r.t}'`).join(",");
+    const list = blocking.filter((r) => r.t !== "audit_log").map((r) => `'${r.t}'`).join(",");
     const dry = apply ? "" : "raise exception 'tstrm-dry-run: % cleared cleanly, then rolled back', array_to_string(v_ok, ', ');";
     const sql = `do $do$
-declare v_left text[] := array[${list}]; v_next text[]; t text; v_n int; v_ok text[] := '{}'; v_err text;
+declare v_left text[] := array[${list}]::text[]; v_next text[]; t text; v_n int; v_ok text[] := '{}'; v_err text;
 begin
   while cardinality(v_left) > 0 loop
     v_next := '{}';
@@ -118,6 +122,7 @@ begin
     end if;
     v_left := v_next;
   end loop;
+  ${scaffold ? `delete from public.audit_log where shelter_id = '${id}'; v_ok := v_ok || 'audit_log';` : ""}
   ${dry}
   delete from public.shelters where id = '${id}' and key = '${key}';
   get diagnostics v_n = row_count;
