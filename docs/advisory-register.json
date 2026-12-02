@@ -66,6 +66,13 @@
       ],
       "decision": "docs/decisions/2026-11-18-glob-abortsignal-advisory.md",
       "note": "Moderate in the advisory database (the 2026-11-17 nightly log showed it as high), so audit:register does not gate it. Assessed not reachable: nothing here imports glob or passes it a signal. Not accepted; if it is reported as high or critical again, re-read the decision file."
+    },
+    {
+      "ids": [
+        "GHSA-37g9-w4hg-h9qr"
+      ],
+      "decision": "docs/decisions/2026-12-02-ws-override.md",
+      "note": "Fixed by an overrides pin of ws ^8.23.0 (miniflare asks for 8.21.0). Not accepted; if it comes back it is a regression."
     }
   ]
 }

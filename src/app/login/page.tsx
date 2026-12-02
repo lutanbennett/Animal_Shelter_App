@@ -1,5 +1,6 @@
 import { headers } from "next/headers";
 import Image from "next/image";
+import { loginLogo } from "@/lib/login-identity";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { safeNextPath } from "@/lib/auth/next-path";
@@ -20,6 +21,7 @@ export default async function LoginPage({
   searchParams: Promise<{ error?: string; next?: string }>;
 }) {
   const { t } = await getT();
+  const logo = await loginLogo();
   const { error, next } = await searchParams;
   const closed = await isShelterClosed();
   const inAppBrowser = isInAppBrowser((await headers()).get("user-agent"));
@@ -50,12 +52,12 @@ export default async function LoginPage({
         <div className="flex flex-col items-center gap-3">
           <span className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-full bg-white p-2">
             <Image
-              src="/lca-logo.jpg"
+              src={logo.src}
               alt={t.login.heading}
               width={72}
               height={72}
               className="object-contain"
-              priority
+              priority unoptimized={logo.unoptimized}
             />
           </span>
           <h1 className="text-xl font-semibold text-foreground">

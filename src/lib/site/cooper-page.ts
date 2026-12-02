@@ -2,18 +2,19 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { PRODUCT_COOPER_PAGE } from "@/lib/platform-features";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import type { Locale } from "@/lib/i18n/locales";
-import { loadProductPage, productPhotoId, productText, type ProductPageContent } from "@/lib/site/product-content";
+import { loadProductPage, productText, type ProductPageContent } from "@/lib/site/product-content";
 
 /**
  * Cooper's page (#cpstr). Its words are the dictionaries' (t.admin.productAdmin.cooper); any line typed into /platform/content as
  * page "cooper" (`heading`, `kicker`, `story` — a blank line starts a paragraph —, `description`, `photo`) is shown over them.
- * THE PAGE IS LIVE ONLY ONCE A PHOTOGRAPH IS UPLOADED on the `photo` line: a tribute without its photograph reads as unfinished,
- * so until then it answers not-found and is left out of the sitemap and the menu (docs/decisions/2026-12-01-cooper-page-words.md).
+ * THE PAGE IS ALWAYS LIVE (Lutan, 2026-12-02: it must be reachable from the home page whatever has been uploaded). The words ship in
+ * the build; the photograph is an enhancement that appears beside them once uploaded. Menu, sitemap and page all ask
+ * cooperHasContent(), so they agree (docs/decisions/2026-12-02-cooper-page-always-reachable.md overrides 2026-12-01-cooper-page-words.md).
  */
 export const COOPER_PHOTO_KEY = "photo";
 
-export function cooperHasContent(content: ProductPageContent): boolean {
-  return !!productPhotoId(content, COOPER_PHOTO_KEY);
+export function cooperHasContent(_content: ProductPageContent): boolean {
+  return true;
 }
 
 /** Cooper's words: the console's line where there is one, else the dictionary's. */

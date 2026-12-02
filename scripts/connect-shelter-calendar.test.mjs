@@ -2,10 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { validateInputs, refuseFallbackCalendar, verifyWithGoogle, buildConnectSql } from "./lib/connect-shelter-calendar.mjs";
 import { decryptSecret } from "../src/lib/google/drive-credentials-crypto.ts";
-import { FALLBACK_SHELTER_KEY } from "../src/lib/google/shelter-drive-decide.ts";
 
 const KEY = Buffer.alloc(32, 5).toString("base64");
-const good = { shelterKey: "second", calendarId: "second-cal@group.calendar.google.com", clientId: "123-abc.apps.googleusercontent.com", clientSecret: "GOCSPX-secretvalue", refreshToken: "1//0gRefreshTokenValue" };
+const good = { shelterKey: "second", usesEnvironment: false, calendarId: "second-cal@group.calendar.google.com", clientId: "123-abc.apps.googleusercontent.com", clientSecret: "GOCSPX-secretvalue", refreshToken: "1//0gRefreshTokenValue" };
 
 test("validation rejects odd values, including SQL-shaped ones", () => {
   assert.deepEqual(validateInputs(good), []);
@@ -16,10 +15,10 @@ test("validation rejects odd values, including SQL-shaped ones", () => {
 
 test("a second shelter cannot be pointed at the fallback shelter's calendar, whatever the case or spacing", () => {
   const fb = "Main-Cal@group.calendar.google.com";
-  assert.match(refuseFallbackCalendar({ shelterKey: "second", calendarId: "main-cal@group.calendar.google.com " }, fb), /fallback shelter's own/);
-  assert.match(refuseFallbackCalendar({ shelterKey: "second", calendarId: fb }, fb), /Nothing was stored/);
+  assert.match(refuseFallbackCalendar({ shelterKey: "second", usesEnvironment: false, calendarId: "main-cal@group.calendar.google.com " }, fb), /fallback shelter's own/);
+  assert.match(refuseFallbackCalendar({ shelterKey: "second", usesEnvironment: false, calendarId: fb }, fb), /Nothing was stored/);
   assert.equal(refuseFallbackCalendar(good, fb), null);
-  assert.equal(refuseFallbackCalendar({ shelterKey: FALLBACK_SHELTER_KEY, calendarId: fb }, fb), null);
+  assert.equal(refuseFallbackCalendar({ shelterKey: "any-key", usesEnvironment: true, calendarId: fb }, fb), null);
   assert.equal(refuseFallbackCalendar(good, ""), null);
 });
 

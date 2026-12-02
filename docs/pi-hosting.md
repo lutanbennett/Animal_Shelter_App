@@ -974,3 +974,15 @@ after it. `src/lib/photo-cache.ts` is keyed by file id too and is untouched.
 `du -sh /mnt/lanna-mirror/lanna` and `cat /mnt/lanna-mirror/_mirror/status.json` confirm it (a run
 reporting a large `changed` count once, then `same` thereafter). Nothing needs clearing, and the kept
 old copy is the one thing a mirror exists for.
+
+## UPS staleness setting (`MAXAGE`)
+
+**Effective value after the fix: 25 seconds, set in `/etc/nut/upsd.conf`.** NUT 2.8.1 (Debian
+`2.8.1-5+deb13u1`, read from the installed man pages `upsd.conf(5)` and `upsmon.conf(5)` on the Pi)
+defines `MAXAGE` only in `upsd.conf`: how long `upsd` lets the driver stop answering before it calls
+the data stale (default 15 s). `upsmon.conf` has no such directive, so the old line there was rejected
+at every start (`invalid directive MAXAGE 25`, 2026-11-29 and 2026-12-01) and the default applied.
+To tune it, edit `upsd.conf` and restart `nut-server`. `upsmon`'s own limit is a separate
+`DEADTIME` (default 15 s), unchanged. Script: `scripts/pi/move-nut-maxage.sh`; decision:
+`docs/decisions/2026-12-02-nut-maxage-belongs-in-upsd-conf.md`. **Until Lutan runs that script the
+effective value is still the default 15 s.**

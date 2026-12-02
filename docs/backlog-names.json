@@ -131,5 +131,18 @@
   "cjfaq": "FAQ page for the product",
   "upsbk": "UPS backstop and voltage",
   "rcptn": "Cannot access receipt numbers",
-  "rcpsx": "Change a receipt series set wrongly"
+  "rcpsx": "Change a receipt series set wrongly",
+  "nutmx": "Rejected MAXAGE line on the Pi",
+  "pcedt": "Redesign the product content editor",
+  "cprdr": "Cooper page hidden despite photo",
+  "wsovr": "ws override clears advisory",
+  "cjcol": "Colour scheme matching Cooper",
+  "achid": "Account holder chat IDs",
+  "cjlgn": "Product login shows shelter name",
+  "trltb": "Trial control on the wrong tab",
+  "sndbt": "One press makes a trial shelter",
+  "cvkey": "Converted trial keeps its key",
+  "shfbk": "Customer name hard-coded in code",
+  "shnum": "Short number for each shelter",
+  "noscr": "No developer script runs a shelter"
 }

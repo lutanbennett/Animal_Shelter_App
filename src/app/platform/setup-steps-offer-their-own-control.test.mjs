@@ -26,7 +26,10 @@ test("the arrow still marks the next step, which is what the list is for", () =>
 test("each control asks its own prerequisite", () => {
   // Nothing has to happen before an Admin role or a receipt series can be set.
   assert.match(panel, /\{x\.key === "role" && !x\.done && canWrite && \(/);
-  assert.match(panel, /\{x\.key === "receipts" && canWrite && \(\(\) => \{/);
+  // The receipts form itself lives in its own tab (#rcptn); the step only offers a way there.
+  assert.match(panel, /const receiptsForm = canWrite \? \(\(\) => \{/);
+  assert.match(panel, /\{x\.key === "receipts" && \(\s*<div>[\s\S]*?setTab\("receipts"\)/, "the receipts step no longer leads to the Receipts tab");
+  assert.match(panel, /\{tab === "receipts" && \(/, "there is no Receipts tab");
   // The login is linked to the shelter's Admin role, so that role is a real prerequisite.
   assert.match(panel, /\{x\.key === "login" && !x\.done && canWrite && s\.has_admin_role && \(/);
   assert.match(panel, /\{x\.key === "defaults" && !x\.done && canWrite && \(/);
@@ -35,12 +38,13 @@ test("each control asks its own prerequisite", () => {
 test("every control on this list is checked against write access", () => {
   // Receipts was the one that was not, so a read-only product admin was offered a form the
   // database then refuses (CLAUDE.md: a button is shown only if the login may do the action).
-  for (const key of ["role", "login", "receipts", "defaults"]) {
+  for (const key of ["role", "login", "defaults"]) {
     // The control's opening line, not e.g. the "(email)" label that also starts {x.key === "login" &&.
     const line = panel.split("\n").find((l) => l.includes(`{x.key === "${key}" && `) && /&& \((\(\) => \{)?\s*$/.test(l));
     assert.ok(line, `no control found for the ${key} step`);
     assert.ok(line.includes("canWrite"), `the ${key} step's control is not checked against write access`);
   }
+  assert.ok(panel.includes("const receiptsForm = canWrite ? "), "the receipts form is not checked against write access");
 });
 
 test("the step with no control on this tab says where to set it", () => {
@@ -63,7 +67,18 @@ test("the receipt series cannot be edited once one is stored, and is still sent"
   // readOnly (not disabled, not removed) and the value saved is forced to the stored series, because
   // setShelterReceipts requires the series on every save.
   assert.match(panel, /<input value=\{rd\.series\} readOnly=\{seriesFixed\}/, "the series box is editable over a stored series");
-  assert.match(panel, /const seriesFixed = stored\.series !== "";/);
+  // 0462 (#rcpsx) narrows this to a series under which a receipt has been issued; a database that does not
+  // say so (anything but true) still reads as fixed.
+  assert.match(panel, /const seriesFixed = stored\.series !== "" && s\.receipt_series_correctable !== true;/);
   assert.match(panel, /\.\.\.\(seriesFixed \? \{ series: stored\.series \} : \{\}\)/, "a draft can override the stored series");
   assert.match(panel, /setShelterReceipts\(s\.id, rd\.series,/, "the save no longer sends the series shown");
+});
+
+test("the receipt series can be corrected while nothing has been issued under it (#rcpsx)", () => {
+  // 0462: the database refuses a changed series only once a receipt carries it, and says which through
+  // product_admin_shelters().receipt_series_correctable. The box unlocks on exactly that, and says why.
+  assert.match(panel, /receipt_series_correctable\?: boolean \| null;/, "the row does not carry the database's answer");
+  assert.match(panel, /const seriesCorrectable = stored\.series !== "" && !seriesFixed;/);
+  assert.match(panel, /\{seriesCorrectable && <span[^>]*>\{p\.receiptsSeriesCorrectable\}<\/span>\}/, "the box unlocks without saying why");
+  assert.doesNotMatch(panel, /receipt_series_correctable\s*(===|!==)\s*false/, "a missing answer must read as locked, not unlocked");
 });

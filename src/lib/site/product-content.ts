@@ -103,7 +103,7 @@ export function renderedProductKeys(about: { features: Record<string, unknown>; 
  */
 export const HOME_DRAWN = ["searchTitle", "metaDescription", "kicker", "heading", "lead", "seeMore", "navHome", "navLabel", "menuButton", "menuFeatures", "menuAbout", "backHome", "sampleNote", "claims", "featuresTitle", "bands", "whoTitle", "who", "whoMore", "joinTitle", "joinText", "enquire"] as const;
 
-function homeShape(about: Record<string, unknown>): Record<string, unknown> {
+export function homeShape(about: Record<string, unknown>): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   for (const k of HOME_DRAWN) if (k in about) out[k] = about[k];
   if (Array.isArray(out.bands)) {

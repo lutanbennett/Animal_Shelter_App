@@ -6,8 +6,8 @@
 
 /** The app's default dark and light surface + primary (src/app/globals.css :root and [data-theme="light"]). */
 export const ICON_PALETTES = {
-  dark: { bg: "#1c1c1e", fg: "#ff9f0a" },
-  light: { bg: "#ffffff", fg: "#a84a07" },
+  dark: { bg: "#1c1c1e", fg: "#e0a064" },
+  light: { bg: "#ffffff", fg: "#8a5429" },
 } as const;
 export type IconStyle = keyof typeof ICON_PALETTES;
 

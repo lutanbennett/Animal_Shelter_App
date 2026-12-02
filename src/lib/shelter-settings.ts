@@ -1,12 +1,12 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { actingShelterId } from "@/lib/supabase/acting-shelter";
 import { decideRootFolder } from "@/lib/google/shelter-drive-decide";
-import { DEFAULT_SHELTER_NAMES, namesFromRow, type ShelterNames } from "@/lib/shelter-names-default";
+import { DEFAULT_SHELTER_NAMES, PRODUCT_NAMES, namesFromRow, type ShelterNames } from "@/lib/shelter-names-default";
 
 /**
  * The Drive folder the shelter being served keeps its files under (shelters.drive_root_folder_id, 0397).
  * Falls back to GOOGLE_DRIVE_ROOT_FOLDER_ID when there is no request (a cron job, a script), or when the shelter is the
- * fallback shelter (FALLBACK_SHELTER_KEY) with no value yet, so Lanna behaves exactly as before. Any other shelter with no
+ * fallback shelter (shelters.uses_environment_google) with no value yet, so Lanna behaves exactly as before. Any other shelter with no
  * folder gets null: it never reads Lanna's.
  * Returns null only when neither is set; callers keep their own "not configured" message.
  */
@@ -19,8 +19,8 @@ export async function driveRootFolderId(): Promise<string | null> {
     return fallback; // no request scope
   }
   if (!shelterId) return fallback;
-  const { data } = await createAdminClient({ shelterId }).from("shelters").select("key, drive_root_folder_id").eq("id", shelterId).maybeSingle();
-  return decideRootFolder(data?.drive_root_folder_id as string | null | undefined, data?.key as string | null | undefined, fallback);
+  const { data } = await createAdminClient({ shelterId }).from("shelters").select("uses_environment_google, drive_root_folder_id").eq("id", shelterId).maybeSingle();
+  return decideRootFolder(data?.drive_root_folder_id as string | null | undefined, data?.uses_environment_google as boolean | null | undefined, fallback);
 }
 
 /**
@@ -41,7 +41,8 @@ export async function actingShelterKey(): Promise<string | null> {
 
 /**
  * The names the shelter being served goes by (shelters.display_name and short_name, 0400). Falls back per field to
- * DEFAULT_SHELTER_NAMES, so an unpopulated shelter, or a call with no request, reads exactly as before.
+ * DEFAULT_SHELTER_NAMES, so an unpopulated shelter, or a call with no request, reads exactly as before. A request that
+ * names NO shelter (the product host) answers PRODUCT_NAMES, never a customer's name.
  *
  * FOR A PAGE OR A SERVER ACTION ONLY: it reads the shelter from the request. The Worker's cron calls the app with no
  * x-shelter-id, so on a cron path this silently returns the fallback shelter's names. There, call
@@ -55,7 +56,8 @@ export async function shelterNames(): Promise<ShelterNames> {
   } catch {
     return DEFAULT_SHELTER_NAMES;
   }
-  if (!shelterId) return DEFAULT_SHELTER_NAMES;
+  // A request naming no shelter is the product's own (the platform host), never a customer's (#cjlgn).
+  if (!shelterId) return PRODUCT_NAMES;
   return shelterNamesOf(shelterId);
 }
 

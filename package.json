@@ -1,6 +1,6 @@
 {
   "name": "lanna-animal-care",
-  "version": "0.51.0",
+  "version": "0.52.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -42,5 +42,8 @@
     "tailwindcss": "^4",
     "typescript": "^5",
     "wrangler": "^4.145.0"
+  },
+  "overrides": {
+    "ws": "^8.23.0"
   }
 }

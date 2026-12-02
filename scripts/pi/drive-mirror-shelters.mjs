@@ -7,7 +7,6 @@
 //   { base, result: "not-connected", detail }                         no Drive of its own: listed, does not fail the run
 // The credential rule is the app's (src/lib/google/shelter-drive-decide.ts): a live (not staged) row wins; with no live
 // row only the fallback shelter uses the environment's GOOGLE_OAUTH_* account and root; any other shelter has none.
-import { FALLBACK_SHELTER_KEY } from "../../src/lib/google/fallback-shelter-key.ts";
 
 /** A shelter key becomes a folder beside _mirror and _platform: it must not start with "_" or leave <dest>. */
 export const safeBase = (key) => typeof key === "string" && /^[a-z0-9][a-z0-9-]*$/i.test(key);
@@ -23,7 +22,7 @@ export async function planIdentities({ shelters, rows, env, decrypt }) {
     const base = s.key;
     const row = byShelter.get(s.id);
     const live = row && !row.staged;
-    const fallback = s.key === FALLBACK_SHELTER_KEY;
+    const fallback = s.uses_environment_google === true;
     const root = s.drive_root_folder_id?.trim() || (fallback ? env.GOOGLE_DRIVE_ROOT_FOLDER_ID : null);
     let creds;
     if (live) {

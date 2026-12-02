@@ -19,13 +19,13 @@ export async function withShelterCalendarsPreloaded<T>(work: () => Promise<T>): 
     const db = createAdminClient();
     const [creds, shelters] = await Promise.all([
       db.from("shelter_calendar_credentials").select(CREDENTIAL_COLUMNS).returns<CalendarCredentialRow[]>(),
-      db.from("shelters").select("id, key").returns<{ id: string; key: string | null }[]>(),
+      db.from("shelters").select("id, uses_environment_google").returns<{ id: string; uses_environment_google: boolean | null }[]>(),
     ]);
     if (!creds.error && !shelters.error) {
       const rows = new Map((creds.data ?? []).map((r) => [r.shelter_id, r]));
       const map = new Map<string, Promise<CalendarResolution>>();
       for (const s of shelters.data ?? []) {
-        const resolution = decideCalendar(rows.get(s.id) ?? null, s.key);
+        const resolution = decideCalendar(rows.get(s.id) ?? null, s.uses_environment_google);
         resolution.catch(() => undefined); // a secret that will not decrypt fails only its own shelter, when asked
         map.set(s.id, resolution);
       }
@@ -43,8 +43,8 @@ export async function withShelterCalendarsPreloaded<T>(work: () => Promise<T>): 
 
 /**
  * The calendar a given shelter's clinic visits are written to (#calsh, table 0409). Rule, per
- * docs/decisions/2026-11-18-per-shelter-calendar-credentials.md: a shelter with a complete row uses it; the shelter keyed
- * the fallback shelter with no row keeps the environment variables; any other shelter with no row is REFUSED, never routed to the fallback shelter's.
+ * docs/decisions/2026-11-18-per-shelter-calendar-credentials.md: a shelter with a complete row uses it; the shelter flagged
+ * uses_environment_google with no row keeps the environment variables; any other shelter with no row is REFUSED, never routed to the fallback shelter's.
  * Not a permission: it picks which calendar the server writes to.
  */
 export async function resolveShelterCalendar(shelterId: string): Promise<CalendarResolution> {
@@ -53,6 +53,6 @@ export async function resolveShelterCalendar(shelterId: string): Promise<Calenda
   const db = createAdminClient({ shelterId });
   const { data: row } = await db.from("shelter_calendar_credentials").select(CREDENTIAL_COLUMNS).eq("shelter_id", shelterId).maybeSingle();
   if (row) return decideCalendar(row as CalendarCredentialRow, null);
-  const { data: shelter } = await db.from("shelters").select("key").eq("id", shelterId).maybeSingle();
-  return decideCalendar(null, shelter?.key);
+  const { data: shelter } = await db.from("shelters").select("uses_environment_google").eq("id", shelterId).maybeSingle();
+  return decideCalendar(null, shelter?.uses_environment_google as boolean | undefined);
 }
