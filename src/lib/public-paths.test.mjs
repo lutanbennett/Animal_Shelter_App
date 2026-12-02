@@ -36,6 +36,14 @@ test("the locked site: only sign-in, the landing page, robots, the logo, version
   }
 });
 
+test("the product's own pictures are public in both states, and the resident photo route is still not (#hrosb)", () => {
+  for (const locked of [false, true]) {
+    assert.equal(isPublicPath("/platform/photo/abc", locked), true, "product photo doorway, locked=" + locked);
+  }
+  assert.equal(isPublicPath("/api/photos/abc", true), false, "the photo proxy stays closed while locked");
+  assert.equal(isPublicPath("/platform/photos", true), false);
+});
+
 test("public pages carry no app chrome; /login and the photo proxy are not pages", () => {
   for (const p of ["/", "/adopt", "/adopt/1", "/campaigns", "/campaigns/1", "/privacy", "/r/CODE1", "/e/9", "/donate"]) assert.equal(isPublicPage(p), true, p);
   for (const p of ["/login", "/api/photos/a", "/robots.txt", "/residents", "/adoptive", "/admin", ""]) assert.equal(isPublicPage(p), false, JSON.stringify(p));
