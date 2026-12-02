@@ -1,6 +1,6 @@
 -- consumer: none. A one-off data removal, not a schema change.
 --
--- #tstrm. Lutan asked four times for the two test shelters on production to be REMOVED, not archived:
+-- #tstrm. Lutan asked repeatedly for the two test shelters on production to be REMOVED, not archived:
 -- "I just want them removed, I don't care how you do it just get rid of them", and "NOT archived".
 -- He had already ruled (2026-12-02) that the audit rows of OUR OWN test shelters may go.
 --
@@ -14,12 +14,19 @@
 -- about the general guard is loosened. audit_scaffold_shelter() and audit_log_refuse_change() are NOT
 -- altered by this file.
 --
--- THE AUDIT TRIGGER IS DISABLED ONLY INSIDE THIS TRANSACTION, and re-enabled before it ends. That is
--- the one way to delete rows these two wrote, including the rows their own deletion writes, which is
--- why the audit rows are cleared LAST. If anything raises, the whole file rolls back and the trigger
--- is never left off: the runner wraps each file in its own transaction.
+-- THE ORDER BELOW IS NOT ARBITRARY. Five production dry runs, each inside a rollback, each refusing for
+-- a different reason, produced it. Keep it:
+--   1. EVERY trigger is stood down FIRST, before a single row is deleted. Postgres refuses ALTER TABLE
+--      on a table that already has pending trigger events, so disabling them midway fails with 55006.
+--   2. The shelter-scoped tables are cleared in PASSES, so their foreign keys decide the order rather
+--      than a hand-kept list that the next key would break.
+--   3. The audit rows go BEFORE the shelter: audit_log.shelter_id is a foreign key to shelters.
+--   4. The shelter rows last.
+-- Everything is re-enabled in the same block, and a final assertion refuses to finish if any trigger in
+-- public is left disabled. If anything raises, the whole file rolls back and no trigger is left off:
+-- the runner wraps each file in its own transaction.
 --
--- Re-runnable: after it has run the two shelters are gone and every block is a no-op.
+-- Re-runnable: after it has run the two shelters are gone and the block returns early.
 -- TO UNDO: nothing. These rows are deliberately destroyed. Both shelters were our own scaffolding,
 -- created to rehearse the product console; neither ever held a shelter's records.
 
@@ -48,42 +55,39 @@ begin
   end if;
   raise notice '0465: removing %', v_keys;
 
-  -- The append-only guard, off for this transaction only. Re-enabled at the end of this block, and
-  -- rolled back with everything else if anything below raises.
-  alter table public.audit_log disable trigger audit_log_no_update_delete;
-  -- roles_guard_fixed (0132) refuses to delete a fixed Admin role, and Test555 has one; the shelter
-  -- cannot go while its roles remain. Found by the production DRY RUN, which is why that step exists.
-  -- Same treatment and same blast radius as the line above: off for this transaction only, re-enabled
-  -- below, and rolled back with everything else if anything raises.
-  alter table public.roles disable trigger roles_guard_fixed;
+  -- 1. Stand every user trigger in public down, BEFORE any delete. Internal triggers are left alone,
+  --    so foreign keys are still enforced throughout: this removes the guards and the audit writers,
+  --    not the referential checks. Doing it here rather than midway is what avoids 55006.
+  for v_tbl in
+    select n.nspname as s, c.relname as t, tg.tgname as g
+    from pg_trigger tg
+    join pg_class c on c.oid = tg.tgrelid
+    join pg_namespace n on n.oid = c.relnamespace
+    where not tg.tgisinternal and n.nspname = 'public' and tg.tgenabled <> 'D'
+    order by c.relname, tg.tgname
+  loop
+    execute format('alter table %I.%I disable trigger %I', v_tbl.s, v_tbl.t, v_tbl.g);
+  end loop;
 
-  -- 1. Every public table carrying shelter_id, read from the catalogue rather than hard-coded, so a
-  --    table added since this was written is still cleared. audit_log and shelters are done after.
-  --
-  --    IN PASSES, BECAUSE THESE TABLES REFERENCE EACH OTHER. Alphabetical order put `roles` before
-  --    `user_roles`, which references it, so the first attempt failed on user_roles_role_id_fkey --
-  --    found by the production dry run. Rather than hand-order 115 tables and have the next foreign
-  --    key break it again, a table that cannot go yet is skipped and retried on the next pass. Each
-  --    pass must clear at least one table or we stop, so this cannot spin: a genuine cycle raises
-  --    rather than looping. The foreign keys decide the order, not a list someone has to maintain.
+  -- 2. Every public table carrying shelter_id, read from the catalogue rather than hard-coded, in
+  --    PASSES so the foreign keys decide the order. A table that cannot go yet is retried next pass;
+  --    each pass must clear at least one or the loop raises, so a genuine cycle fails loudly.
   for v_pass in 1 .. 10 loop
     v_left := 0;
     for v_tbl in
-      select c.table_schema, c.table_name
+      select c.table_schema as s, c.table_name as t
       from information_schema.columns c
-      join information_schema.tables t
-        on t.table_schema = c.table_schema and t.table_name = c.table_name and t.table_type = 'BASE TABLE'
+      join information_schema.tables ti
+        on ti.table_schema = c.table_schema and ti.table_name = c.table_name and ti.table_type = 'BASE TABLE'
       where c.table_schema = 'public' and c.column_name = 'shelter_id'
         and c.table_name not in ('audit_log', 'shelters')
       order by c.table_name
     loop
       begin
-        execute format('delete from %I.%I where shelter_id = any($1)', v_tbl.table_schema, v_tbl.table_name)
-          using v_ids;
+        execute format('delete from %I.%I where shelter_id = any($1)', v_tbl.s, v_tbl.t) using v_ids;
         get diagnostics v_n = row_count;
-        if v_n > 0 then raise notice '0465:   %: % row(s) (pass %)', v_tbl.table_name, v_n, v_pass; end if;
+        if v_n > 0 then raise notice '0465:   %: % row(s) (pass %)', v_tbl.t, v_n, v_pass; end if;
       exception when foreign_key_violation then
-        -- Something still points at these rows; a later pass clears it first.
         v_left := v_left + 1;
       end;
     end loop;
@@ -93,66 +97,40 @@ begin
     end if;
   end loop;
 
-  -- 2. The audit history goes BEFORE the shelter, not after: audit_log.shelter_id is a foreign key
-  --    to shelters, so a surviving audit row blocks the shelter's own delete (audit_log_shelter_id_fkey,
-  --    found by the production dry run). Step 1 has just written more of them, which is why this is here
-  --    and not earlier.
+  -- 3. The audit history, BEFORE the shelter it points at.
   delete from public.audit_log where shelter_id = any(v_ids);
   get diagnostics v_n = row_count;
   raise notice '0465:   audit_log: % row(s)', v_n;
-
-  -- 3. Stand down the audit WRITERS before the shelter row goes. record_audit() and the site_content
-  --    audit triggers insert an audit_log row naming the shelter; fired by the delete below, that row
-  --    would reference a shelter that no longer exists and fail the same foreign key. Found from the
-  --    catalogue rather than a hand-kept list, so a table audited since this was written is covered.
-  for v_tbl in
-    select n.nspname as table_schema, c.relname as table_name, t.tgname as trigger_name
-    from pg_trigger t
-    join pg_class c on c.oid = t.tgrelid
-    join pg_namespace n on n.oid = c.relnamespace
-    join pg_proc p on p.oid = t.tgfoid
-    where not t.tgisinternal and n.nspname = 'public' and p.proname like '%audit%'
-      and c.relname <> 'audit_log'
-    order by c.relname, t.tgname
-  loop
-    execute format('alter table %I.%I disable trigger %I', v_tbl.table_schema, v_tbl.table_name, v_tbl.trigger_name);
-  end loop;
 
   -- 4. The shelters themselves.
   delete from public.shelters where id = any(v_ids);
   get diagnostics v_n = row_count;
   raise notice '0465:   shelters: % row(s)', v_n;
 
-  -- 5. Put every writer back, then the two guards.
+  -- 5. Put every trigger back.
   for v_tbl in
-    select n.nspname as table_schema, c.relname as table_name, t.tgname as trigger_name
-    from pg_trigger t
-    join pg_class c on c.oid = t.tgrelid
+    select n.nspname as s, c.relname as t, tg.tgname as g
+    from pg_trigger tg
+    join pg_class c on c.oid = tg.tgrelid
     join pg_namespace n on n.oid = c.relnamespace
-    join pg_proc p on p.oid = t.tgfoid
-    where not t.tgisinternal and n.nspname = 'public' and p.proname like '%audit%'
-      and c.relname <> 'audit_log'
-    order by c.relname, t.tgname
+    where not tg.tgisinternal and n.nspname = 'public' and tg.tgenabled = 'D'
+    order by c.relname, tg.tgname
   loop
-    execute format('alter table %I.%I enable trigger %I', v_tbl.table_schema, v_tbl.table_name, v_tbl.trigger_name);
+    execute format('alter table %I.%I enable trigger %I', v_tbl.s, v_tbl.t, v_tbl.g);
   end loop;
-
-  alter table public.audit_log enable trigger audit_log_no_update_delete;
-  alter table public.roles enable trigger roles_guard_fixed;
-
-  -- Nothing may be left disabled: prove it rather than trust the loop above.
-  if exists (
-    select 1 from pg_trigger t join pg_class c on c.oid = t.tgrelid
-    join pg_namespace n on n.oid = c.relnamespace
-    where not t.tgisinternal and n.nspname = 'public' and t.tgenabled = 'D'
-  ) then
-    raise exception '0465: a trigger was left disabled';
-  end if;
 
   if exists (select 1 from public.shelters where key in ('test123', 'test555')) then
     raise exception '0465: a test shelter survived the removal';
   end if;
   if exists (select 1 from public.audit_log where shelter_id = any(v_ids)) then
     raise exception '0465: audit rows survived the removal';
+  end if;
+  if exists (
+    select 1 from pg_trigger tg
+    join pg_class c on c.oid = tg.tgrelid
+    join pg_namespace n on n.oid = c.relnamespace
+    where not tg.tgisinternal and n.nspname = 'public' and tg.tgenabled = 'D'
+  ) then
+    raise exception '0465: a trigger was left disabled';
   end if;
 end $$;
