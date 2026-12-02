@@ -28,8 +28,27 @@
 - [x] `node scripts/gates.mjs` ends with `gates: typecheck=0 lint=0 test=0 build=0`, pasted exactly as the run printed it:
 
 ```
-GATES-BLOCK-PLACEHOLDER
+=== gates: typecheck — npm run typecheck
+=== gates: typecheck exited 0 after 8s
+=== gates: lint — npm run lint
+=== gates: lint exited 0 after 185s
+=== gates: test — npm test
+=== gates: test exited 0 after 48s
+=== gates: build — npm run build
+=== gates: build exited 0 after 50s
+
+gates: typecheck=0 lint=0 test=0 build=0
 ```
+
+**This is the second run, and the first one is why.** The first run was piped through
+`tail -30`, which is the trap this runbook names in two places: it buffers, so nothing
+reached disk for four minutes, and it discarded the three earlier per-gate lines, leaving
+only `build`'s. The four exit codes were all `0` both times. Re-running it to a file was
+the cheaper fix than arguing the evidence was good enough — about nine minutes of machine
+time and no attention. Recorded as an avoidable cost in the release record.
+**`build` took 50s here against 158s on the first run: a warm Turbopack cache from the
+first run of the same tree, not a gate that skipped** — which is why each gate's own exit
+code is read rather than its duration.
 
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
 
@@ -40,7 +59,7 @@ manager's step, recorded here so the apply is not improvised.
 
 - [ ] Migration number is one above the highest on `main` — n/a: this PR adds no migration file
 - [x] `node scripts/apply-migrations.mjs --env production --status` reviewed before applying: **`467 applied, 2 pending`** against `origin/main 7403a79bb` (`469 file(s)`), the two pending being `0467_shelter_uses_environment_google.sql` and `0468_trial_one_press.sql`. **`0463`–`0466` were already applied to production before this release was cut**, which is why the count is 467 and not 463
-- [ ] `--dry-run` reviewed — deferred: release manager, section 8. **Predicted:** `0468` may FAIL the dry-run, because `product_admin_make_trial` is created and then re-owned inside the same file; a per-file `begin … rollback` is the documented cause and the script prints *"NOT a fault … expected to apply"* itself
+- [ ] `--dry-run` reviewed — n/a: this PR carries no migration, so there is nothing here to dry-run; the release's own `--env production --dry-run` is section 8's line and is the release manager's. **Predicted there:** `0468` may FAIL the dry-run, because `product_admin_make_trial` is created and then re-owned inside the same file; a per-file `begin … rollback` is the documented cause and the script prints *"NOT a fault … expected to apply"* itself
 - [x] Applied to **dev** (`qxkmhwybjggxvsfxsxbd`) and recorded in `schema_migrations` — both are on dev already, which is what made the prediction below measurable rather than argued
 - [x] File is re-runnable — `0467` is `if not exists` on the column and index and guards its one `update` with *only when no shelter holds it yet*; `0468` is `create or replace` throughout
 - [x] Existing rows still read correctly after the change — read on dev, where both are applied: see the tenancy prediction below
@@ -170,7 +189,7 @@ and the two plain strings to everyone, which is release-note audience and not ac
 
 | # | Severity | What | Status (fixed / accepted / deferred to backlog) |
 |---|---|---|---|
-| 1 | medium — process, not product | **Six of this release's 27 test plans are one plan copied six times with an unfilled sign-off.** `remove-test-shelters`, `test-shelters-roles-guard`, `test-shelters-fk-order`, `test-shelters-audit-order`, `test-shelters-triggers-first` and `trial-key-typo` are byte-identical apart from the Header's Feature and Branch rows: no `Result:`, no signature, `<name>` / `<yyyy-mm-dd>` placeholders, and each names `0464_remove_the_two_test_shelters.sql` — **a migration number that no longer exists**, the file having been renumbered to `0465`. So none of the six says what was verified for its own change | **Accepted, and named in the release record as the release's main test gap.** Not a stop: all six are SQL-only changes to one already-applied one-off file, they add no code, no route and no UI, and `0465`/`0466` are already on production. It is reported rather than repaired because a release ships what is on `main`. The mechanism is understood: `check-test-plan.mjs` reports an unfilled sign-off under *still being written* and exits 0 (its 2026-11-05 change), which is right for a plan mid-flight and silent for one merged in that state |
+| 1 | medium — process, not product | **Six of this release's 27 test plans are one plan copied six times with an unfilled sign-off.** `remove-test-shelters`, `test-shelters-roles-guard`, `test-shelters-fk-order`, `test-shelters-audit-order`, `test-shelters-triggers-first` and `trial-key-typo` are byte-identical apart from the Header's Feature and Branch rows: no `Result:`, no signature, both sign-off fields still holding the template's own angle-bracket name and date placeholders, and each names `0464_remove_the_two_test_shelters.sql` — **a migration number that no longer exists**, the file having been renumbered to `0465`. So none of the six says what was verified for its own change | **Accepted, and named in the release record as the release's main test gap.** Not a stop: all six are SQL-only changes to one already-applied one-off file, they add no code, no route and no UI, and `0465`/`0466` are already on production. It is reported rather than repaired because a release ships what is on `main`. The mechanism is understood: `check-test-plan.mjs` reports an unfilled sign-off under *still being written* and exits 0 (its 2026-11-05 change), which is right for a plan mid-flight and silent for one merged in that state |
 | 2 | none — a correction | **`backup-tile-truth`'s note is still NOT owed**, although `0.52.0`'s handover said this release would owe it | **Corrected by measurement.** The handover's condition was *the next production Pi release* **and** *the first 03:00 run after it*. Read on the Pi: the newest dump is `2026-12-01T2000Z`, written **03:01 ICT today**, while `0.52.0`'s production deploy landed at **08:48 ICT**. So today's 03:00 run came **before** that release and the first one after it is tomorrow morning. The note stays owed by a later release |
 | 3 | low — carried from `0.52.0` | Dev's sign-in redirect allow-list still carries `https://lannacare.org/auth/callback` and `https://cooperjaidee.org/auth/callback` — production addresses on the dev project | **Accepted, unchanged.** Read again today in `check-deployed-hosts.mjs`'s output, which exits 0 because it checks that every deployed address *has* an entry, not that no extra one exists. Still worth tidying while someone is in that dashboard; still not worth holding a release |
 
