@@ -36,15 +36,15 @@ begin
   where key in ('test123', 'test555');
 
   if cardinality(v_ids) = 0 then
-    raise notice '0464: neither test shelter is present; nothing to do.';
+    raise notice '0465: neither test shelter is present; nothing to do.';
     return;
   end if;
 
   -- Refuse loudly if this ever matches something it should not.
   if exists (select 1 from unnest(v_keys) k where k not in ('test123', 'test555')) then
-    raise exception '0464 matched a shelter it must not: %', v_keys;
+    raise exception '0465 matched a shelter it must not: %', v_keys;
   end if;
-  raise notice '0464: removing %', v_keys;
+  raise notice '0465: removing %', v_keys;
 
   -- The append-only guard, off for this transaction only. Re-enabled at the end of this block, and
   -- rolled back with everything else if anything below raises.
@@ -64,25 +64,25 @@ begin
     execute format('delete from %I.%I where shelter_id = any($1)', v_tbl.table_schema, v_tbl.table_name)
       using v_ids;
     get diagnostics v_n = row_count;
-    if v_n > 0 then raise notice '0464:   %: % row(s)', v_tbl.table_name, v_n; end if;
+    if v_n > 0 then raise notice '0465:   %: % row(s)', v_tbl.table_name, v_n; end if;
   end loop;
 
   -- 2. The shelters themselves.
   delete from public.shelters where id = any(v_ids);
   get diagnostics v_n = row_count;
-  raise notice '0464:   shelters: % row(s)', v_n;
+  raise notice '0465:   shelters: % row(s)', v_n;
 
   -- 3. Their audit history LAST, so the rows written by steps 1 and 2 go with it.
   delete from public.audit_log where shelter_id = any(v_ids);
   get diagnostics v_n = row_count;
-  raise notice '0464:   audit_log: % row(s)', v_n;
+  raise notice '0465:   audit_log: % row(s)', v_n;
 
   alter table public.audit_log enable trigger audit_log_no_update_delete;
 
   if exists (select 1 from public.shelters where key in ('test123', 'test555')) then
-    raise exception '0464: a test shelter survived the removal';
+    raise exception '0465: a test shelter survived the removal';
   end if;
   if exists (select 1 from public.audit_log where shelter_id = any(v_ids)) then
-    raise exception '0464: audit rows survived the removal';
+    raise exception '0465: audit rows survived the removal';
   end if;
 end $$;
