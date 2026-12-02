@@ -1,5 +1,6 @@
 import { headers } from "next/headers";
 import Image from "next/image";
+import { loginLogo } from "@/lib/login-identity";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { isInAppBrowser } from "@/lib/auth/in-app-browser";
@@ -20,6 +21,7 @@ import { OAuthButtons } from "../LoginForm";
  */
 export default async function RequestAccessPage() {
   const { t } = await getT();
+  const logo = await loginLogo();
   const r = t.login.request;
   const inAppBrowser = isInAppBrowser((await headers()).get("user-agent"));
   const offered = await offeredSignInProviders();
@@ -34,7 +36,7 @@ export default async function RequestAccessPage() {
         </div>
         <div className="flex flex-col items-center gap-3">
           <span className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-full bg-white p-2">
-            <Image src="/lca-logo.jpg" alt={t.login.heading} width={72} height={72} className="object-contain" priority />
+            <Image src={logo.src} alt={t.login.heading} width={72} height={72} className="object-contain" priority unoptimized={logo.unoptimized} />
           </span>
           <h1 className="text-xl font-semibold text-foreground">{r.title}</h1>
           <p className="text-center text-sm text-muted">{r.intro}</p>

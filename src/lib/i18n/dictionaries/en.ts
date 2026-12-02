@@ -1140,6 +1140,8 @@ const en = {
       tabConnections: "Google",
       tabWebsite: "Website",
       tabContact: "Contact",
+      tabReceipts: "Receipts",
+      receiptsOpen: "Open receipt settings",
       tabAccess: "Access",
       access: {
         title: "Who can sign in to this shelter",

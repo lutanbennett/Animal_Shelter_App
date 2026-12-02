@@ -1,7 +1,7 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { actingShelterId } from "@/lib/supabase/acting-shelter";
 import { decideRootFolder } from "@/lib/google/shelter-drive-decide";
-import { DEFAULT_SHELTER_NAMES, namesFromRow, type ShelterNames } from "@/lib/shelter-names-default";
+import { DEFAULT_SHELTER_NAMES, PRODUCT_NAMES, namesFromRow, type ShelterNames } from "@/lib/shelter-names-default";
 
 /**
  * The Drive folder the shelter being served keeps its files under (shelters.drive_root_folder_id, 0397).
@@ -41,7 +41,8 @@ export async function actingShelterKey(): Promise<string | null> {
 
 /**
  * The names the shelter being served goes by (shelters.display_name and short_name, 0400). Falls back per field to
- * DEFAULT_SHELTER_NAMES, so an unpopulated shelter, or a call with no request, reads exactly as before.
+ * DEFAULT_SHELTER_NAMES, so an unpopulated shelter, or a call with no request, reads exactly as before. A request that
+ * names NO shelter (the product host) answers PRODUCT_NAMES, never a customer's name.
  *
  * FOR A PAGE OR A SERVER ACTION ONLY: it reads the shelter from the request. The Worker's cron calls the app with no
  * x-shelter-id, so on a cron path this silently returns the fallback shelter's names. There, call
@@ -55,7 +56,8 @@ export async function shelterNames(): Promise<ShelterNames> {
   } catch {
     return DEFAULT_SHELTER_NAMES;
   }
-  if (!shelterId) return DEFAULT_SHELTER_NAMES;
+  // A request naming no shelter is the product's own (the platform host), never a customer's (#cjlgn).
+  if (!shelterId) return PRODUCT_NAMES;
   return shelterNamesOf(shelterId);
 }
 
