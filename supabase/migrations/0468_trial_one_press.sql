@@ -18,7 +18,9 @@ create or replace function public.trial_seed_sample_core(p_shelter uuid, p_conte
 returns table (t text, n int)
 language plpgsql
 security definer
-set search_path = ''
+-- public, not '': the sample rows fire the tables' own triggers (place_sort_order_last and others), which name tables unqualified and
+-- run on the caller's path. Every name in this body is schema-qualified anyway.
+set search_path = public, pg_temp
 as $$
 declare
   v_hdr text; v_zone uuid := gen_random_uuid(); v_encl jsonb := '{}'; v_res jsonb := '{}'; v_con jsonb := '{}';
@@ -46,10 +48,11 @@ begin
     insert into public.residents (id, name, species, breed, sex, estimated_age_years, age_estimated_on, intake_date, bio, hook_line, ideal_home,
         size, energy_level, good_with_dogs, good_with_cats, good_with_children, colour, is_desexed, ready_for_adoption, shelter_id)
       values ((v_res->>(r->>'ref'))::uuid, r->>'name', r->>'species', r->>'breed', r->>'sex', (r->>'age')::numeric, current_date,
-        current_date - (r->>'days')::int, r->>'bio', r->>'hook', r->>'home', r->>'size', r->>'energy', r->>'dogs', r->>'cats', r->>'kids',
+        current_date - (r->>'days')::int, r->>'bio', r->>'hook', r->>'home', (r->>'size')::public.resident_size, (r->>'energy')::public.energy_level, (r->>'dogs')::public.compatibility,
+        (r->>'cats')::public.compatibility, (r->>'kids')::public.compatibility,
         r->>'colour', (r->>'desexed')::boolean, (r->>'ready')::boolean, p_shelter);
     insert into public.placement_history (resident_id, placement_type, start_date, zone_id, enclosure_id, shelter_id)
-      values ((v_res->>(r->>'ref'))::uuid, 'Intake', (current_date - (r->>'days')::int)::timestamptz, v_zone, (v_encl->>(r->>'encl'))::uuid, p_shelter);
+      values ((v_res->>(r->>'ref'))::uuid, 'Intake'::public.placement_type, (current_date - (r->>'days')::int)::timestamptz, v_zone, (v_encl->>(r->>'encl'))::uuid, p_shelter);
     for w in select * from jsonb_array_elements(r->'weights') loop
       insert into public.weight (resident_id, date, weight_kg, shelter_id)
         values ((v_res->>(r->>'ref'))::uuid, current_date - (w->>0)::int, (w->>1)::numeric, p_shelter);
@@ -58,11 +61,11 @@ begin
   for c in select * from jsonb_array_elements(p_content->'contacts') loop
     v_con := v_con || jsonb_build_object(c->>'ref', gen_random_uuid());
     insert into public.contacts (id, name, type, phone, notes, shelter_id)
-      values ((v_con->>(c->>'ref'))::uuid, c->>'name', c->>'type', c->>'phone', c->>'notes', p_shelter);
+      values ((v_con->>(c->>'ref'))::uuid, c->>'name', (c->>'type')::public.contact_type, c->>'phone', c->>'notes', p_shelter);
   end loop;
   for v in select * from jsonb_array_elements(p_content->'visits') loop
     insert into public.clinic_visits (resident_id, appointment_date, reason, status, cost, shelter_id)
-      values ((v_res->>(v->>0))::uuid, (current_date + (v->>1)::int)::timestamptz + interval '10 hours', v->>2, v->>3,
+      values ((v_res->>(v->>0))::uuid, (current_date + (v->>1)::int)::timestamptz + interval '10 hours', v->>2, (v->>3)::public.appointment_status,
         case when jsonb_typeof(v->4) = 'number' then (v->>4)::numeric end, p_shelter);
   end loop;
   for d in select * from jsonb_array_elements(p_content->'donations') loop
@@ -121,11 +124,13 @@ begin
 end;
 $$;
 
+-- trial_seed_sample_core is deliberately NOT given to rls_definer: trial_sample_rows holds no policy (nobody reads or writes it
+-- through RLS), so it is written only by an owner that bypasses RLS, which is what the operator script always was.
 do $$
 begin
   if exists (select 1 from pg_roles where rolname = 'rls_definer') then
-    alter function public.trial_seed_sample_core(uuid, jsonb, text[]) owner to rls_definer;
     alter function public.product_admin_make_trial(jsonb, text[]) owner to rls_definer;
+    grant execute on function public.trial_seed_sample_core(uuid, jsonb, text[]) to rls_definer;
   end if;
 end $$;
 revoke all on function public.product_admin_make_trial(jsonb, text[]) from public, anon;

@@ -10,14 +10,11 @@
 // every content row in that shelter is ours, including the rows triggers wrote alongside (label sources and the like are on
 // the keep side of the line and are not registered). All of them are recorded in trial_sample_rows in the same transaction,
 // plus the sample zone and enclosures by their ids. The content itself is scripts/lib/trial-sample-content.mjs.
-import { randomUUID } from "node:crypto";
 import { parseEnvArg } from "./lib/env.mjs";
 import { exitWith } from "./lib/exit.mjs";
 import { connect, findTrialShelter, lit, NEVER_WIPED, readCatalogue, refuseKey } from "./lib/trial-shelter.mjs";
 import { KEEP_TABLES } from "./lib/keep-and-clear.mjs";
-import {
-  SAMPLE_CONTACTS, SAMPLE_DONATIONS, SAMPLE_ENCLOSURES, SAMPLE_RESIDENTS, SAMPLE_VISITS, SAMPLE_ZONE,
-} from "./lib/trial-sample-content.mjs";
+import { SAMPLE_CONTACTS, SAMPLE_DONATIONS, SAMPLE_ENCLOSURES, SAMPLE_RESIDENTS, SAMPLE_VISITS, sampleContent } from "./lib/trial-sample-content.mjs";
 
 const { name: envName, rest } = parseEnvArg(process.argv.slice(2));
 const apply = rest.includes("--apply");

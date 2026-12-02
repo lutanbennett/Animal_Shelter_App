@@ -1247,9 +1247,28 @@ export function ProductAdminPanel({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-lg font-semibold text-foreground">{p.sheltersTitle}</h2>
               {canWrite && (
-                <ActionButton icon={ACTION_ICONS.add} variant="primary" compact onClick={() => setAdding((a) => !a)}>
-                  {adding ? p.cancel : p.addShelter}
-                </ActionButton>
+                <div className="flex flex-wrap gap-2">
+                  <ActionButton
+                    icon={ACTION_ICONS.add}
+                    variant="primary"
+                    compact
+                    disabled={pending}
+                    onClick={() =>
+                      startTransition(async () => {
+                        const r = await call((id) => makeTrialShelter(id));
+                        if (!r.ok) return say("makeTrial", false, r.error ?? "");
+                        setOpenId(r.id);
+                        setTab("setup");
+                        say(`trial:${r.id}`, true, p.makeTrialDone(r.key, r.host, r.attached, r.attachNote));
+                      })
+                    }
+                  >
+                    {p.makeTrial}
+                  </ActionButton>
+                  <ActionButton icon={ACTION_ICONS.add} variant="secondary" compact onClick={() => setAdding((a) => !a)}>
+                    {adding ? p.cancel : p.addShelter}
+                  </ActionButton>
+                </div>
               )}
             </div>
 
@@ -1288,6 +1307,7 @@ export function ProductAdminPanel({
             )}
             {/* The create answer also shows when the form is closed, so a created shelter is never confirmed out of sight. */}
             {!adding && note("create")}
+            {note("makeTrial")}
             {note("makeTrial")}
 
             {shelters.length === 0 && <p className="text-sm text-muted">{p.noShelters}</p>}
