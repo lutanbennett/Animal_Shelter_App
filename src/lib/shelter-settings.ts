@@ -41,7 +41,7 @@ export async function actingShelterKey(): Promise<string | null> {
 
 /**
  * The names the shelter being served goes by (shelters.display_name and short_name, 0400). Falls back per field to
- * DEFAULT_SHELTER_NAMES, so an unpopulated shelter, or a call with no request, reads exactly as before. A request that
+ * PRODUCT_NAMES, so an unpopulated shelter never reads as a customer; only a call with no request scope answers DEFAULT_SHELTER_NAMES. A request that
  * names NO shelter (the product host) answers PRODUCT_NAMES, never a customer's name.
  *
  * FOR A PAGE OR A SERVER ACTION ONLY: it reads the shelter from the request. The Worker's cron calls the app with no

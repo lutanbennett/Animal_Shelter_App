@@ -70,6 +70,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "A shelter that has not typed its own name no longer shows as Lanna Care for Animals on its pages and sign-in page; it shows the product name until its own is set, and new trial shelters arrive named as a sample shelter." },
   { text: "In the product console’s content screen, every photograph box now has a title saying which page and which picture it is for. The Home page’s box says it is not Cooper’s picture, and Cooper’s own box says that uploading there is what publishes his page. Only wording was added; where a picture is saved has not changed.", admin: true },
 ];
 
