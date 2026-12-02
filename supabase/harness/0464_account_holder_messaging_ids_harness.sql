@@ -19,11 +19,11 @@ begin
   perform public.product_admin_set_shelter_account_holder(v_sh, 'Harness Holder', null, null, null, '  ', '', null);
   select * into r from public.product_admin_shelters() where id = v_sh;
   if r.account_holder_line is not null or r.account_holder_messenger is not null or r.account_holder_whatsapp is not null then raise exception 'HARNESS FAIL: blanks'; end if;
-  -- old 5-arg setter still works and leaves the new columns alone
+  -- a five-key call (what the live console sends) still works and nulls the new columns
   perform public.product_admin_set_shelter_account_holder(v_sh, 'Harness Holder', null, null, null, 'keep-me', null, null);
   perform public.product_admin_set_shelter_account_holder(v_sh, 'Old Caller', null, null, null);
   select * into r from public.product_admin_shelters() where id = v_sh;
-  if r.account_holder_name <> 'Old Caller' or r.account_holder_line is distinct from 'keep-me' then raise exception 'HARNESS FAIL: old overload'; end if;
+  if r.account_holder_name <> 'Old Caller' or r.account_holder_line is not null then raise exception 'HARNESS FAIL: five-key call'; end if;
   select count(*) into v_after from public.product_admin_shelters();
   select string_agg(x::text, '|' order by x::text) into v_other_after from (select s.id, s.account_holder_name, s.account_holder_line, s.account_holder_messenger, s.account_holder_whatsapp from public.product_admin_shelters() s where s.id <> v_sh) x;
   if v_before <> v_after or v_other_before is distinct from v_other_after then raise exception 'HARNESS FAIL: counts or another shelter changed'; end if;

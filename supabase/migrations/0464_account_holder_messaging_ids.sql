@@ -7,23 +7,23 @@
 --     account_holder_messenger  text   the raw Messenger username (not a link)
 --     account_holder_whatsapp   text   a phone number WITH country code (wa.me fails silently without one)
 --   product_admin_shelters(): 0462's function UNCHANGED plus those three output columns at the end. Same gate, owner, grants.
---   product_admin_set_shelter_account_holder(uuid, text, text, text, text, text, text, text): NEW 8-argument overload that writes
---     the four old fields and the three new ones. Same gate as the 5-argument one (product administrator + aal2), invented nothing.
---
--- WHY AN OVERLOAD AND NOT A REPLACEMENT: the live console calls the 5-argument function. Dropping it would break account holder
--- saves from the moment this applies until the console half deploys. The 5-argument one is left exactly as 0428 made it and does
--- not touch the new columns. The console half switches the call to the 8-argument one; dropping the 5-argument one is its follow-up.
+--   product_admin_set_shelter_account_holder: the 5-argument function REPLACED by one 8-argument function whose three new inputs
+--     (p_line, p_messenger, p_whatsapp) DEFAULT TO NULL. Same gate (product administrator + aal2), nothing invented. The live console,
+--     which sends five keys, still works and writes null to the new columns (all null today). NOT an overload: with a five-key call and
+--     two candidates PostgREST cannot choose (PGRST203), and scripts/check-rpc-inputs.test.mjs reads one signature per name.
 --
 -- The return type changes, so product_admin_shelters() is dropped and recreated (as 0451, 0460 and 0462 did). Re-runnable.
--- TO UNDO: re-apply 0462's product_admin_shelters(); drop function product_admin_set_shelter_account_holder(uuid, text, text, text, text, text, text, text);
+-- TO UNDO: re-apply 0462's product_admin_shelters(); drop the 8-argument product_admin_set_shelter_account_holder and re-create 0428's 5-argument one;
 -- drop the three columns.
 
 alter table public.shelters add column if not exists account_holder_line text;
 alter table public.shelters add column if not exists account_holder_messenger text;
 alter table public.shelters add column if not exists account_holder_whatsapp text;
 
-create or replace function public.product_admin_set_shelter_account_holder(
-  p_shelter uuid, p_name text, p_email text, p_phone text, p_location text, p_line text, p_messenger text, p_whatsapp text)
+drop function if exists public.product_admin_set_shelter_account_holder(uuid, text, text, text, text);
+drop function if exists public.product_admin_set_shelter_account_holder(uuid, text, text, text, text, text, text, text);
+create function public.product_admin_set_shelter_account_holder(
+  p_shelter uuid, p_name text, p_email text, p_phone text, p_location text, p_line text default null, p_messenger text default null, p_whatsapp text default null)
 returns void
 language plpgsql
 security definer
