@@ -11,7 +11,7 @@
 | PR | opened from this branch |
 | Tested by / date | Claude (release manager), 2026-12-02 |
 | Carries a migration? | no — the cut carries none. **The release carries seven**, `0456`–`0462`, each merged in its own PR |
-| Tested at SHA | this PR's merge commit, recorded in the release record and used as `--ref` for all three Pi builds |
+| Tested at SHA | `e1f9b8b373ba7e60c5f4eaf208ca952f3796d55a` — this PR's merge commit, used as `--ref` for all three Pi builds. **The production Worker was built from `6156113ca`**, one documents-only commit later (the planner's handover merged mid-release); the diff between them over every path a deploy bakes is **empty**, and the record shows the command |
 
 ## 1. Scope and risk
 
@@ -148,10 +148,10 @@ once again when it recovers.
 gates: typecheck=0 lint=0 test=0 build=0
 ```
 
-- [ ] CI green on the PR (runs the same four gates, among its other checks) — n/a: not yet — the PR
-  does not exist at this commit. **Before merging, the run for this HEAD is read with
-  `gh run view <id> --json status,conclusion,headSha` and its `headSha` confirmed equal to the
-  pushed head**, which is a merge step and not a checklist line
+- [x] CI green on the PR (runs the same four gates, among its other checks) — **all 19 checks green
+  on `40ce53e59`**, read with `gh run view <id> --json status,conclusion,headSha` and its `headSha`
+  confirmed equal to the pushed head, so the green run is this commit's and not an older one.
+  **`audit` ran for real** rather than `skipped`, because the cut changes `package.json`
 
 ### The audit step found a new high advisory, and it is the one thing in this cut that is not bookkeeping
 
@@ -193,7 +193,12 @@ own PR before merge; what follows is the production and UAT apply, which is the 
 - [x] `node scripts/apply-migrations.mjs --status` reviewed before applying — dev `463 applied, 0
   pending`; production and UAT each `456 applied, 7 pending`, the same seven, with `Applied here, no
   file on origin/main: 0`
-- [ ] `node scripts/apply-migrations.mjs --dry-run` reviewed — pending: the release manager runs it against production and UAT immediately before the apply, in the step below
+- [x] `node scripts/apply-migrations.mjs --dry-run` reviewed — run against **UAT and production**
+  immediately before the apply. **Six of the seven passed and `0458` FAILED on both**, which is
+  expected and not a stop: it runs `alter function … product_admin_clear_shelter_google(uuid) owner
+  to rls_definer` on a function `0457` creates, and the dry-run rolls each file back before the next
+  one runs. The script says so itself (*"NOT a fault … expected to apply"*). **All seven then applied
+  cleanly**
 
 - [x] Applied to **dev** (`qxkmhwybjggxvsfxsxbd`) and recorded in `schema_migrations` — all seven,
   by their own PRs
@@ -310,16 +315,28 @@ function rather than a table, and the handover predicted it would recur.
 
 ### Tested build
 
-- [ ] Tested SHA recorded in the header, and it is the tip of `main` at deploy time — deferred: release manager, at the merge
+- [x] Tested SHA recorded in the header, and it is the tip of `main` at deploy time —
+  `e1f9b8b373ba7e60c5f4eaf208ca952f3796d55a`, the tip of `main` when the three Pi builds ran.
+  **`main` then moved one commit** (the planner's handover, documents only) before Lutan's Worker
+  deploy, and that is recorded rather than smoothed over
 
-- [ ] Deployed SHA matches the tested SHA — deferred: release manager, read from each deploy's own
-  `deploy: <env> → Supabase project <ref> (<sha>)` line
+- [x] Deployed SHA matches the tested SHA — read from each deploy's own line. **All three Pis
+  report `e1f9b8b373…` on `/api/version`, the tested commit.** The three Worker deploys read
+  `(e1f9b8b37)` for test and UAT and **`(6156113ca)` for production**, because `main` had moved and
+  `deploy.mjs` refuses production while the checkout is behind. **Not a mismatch, and measured:**
+  `git diff --stat e1f9b8b37..6156113ca` over `src/ worker/ public/ package.json package-lock.json
+  next.config.ts wrangler.jsonc supabase/` is **empty**, so nothing a deploy can bake differs
 
 ### On the deployed build
 
-- [ ] Deployed to test — deferred: release manager, `deploy.mjs --env test` from the main checkout
-- [ ] Smoke-tested on `test.lannacare.org` — deferred: release manager, `/api/version` and
-  `/api/releases/current` both answering `0.52.0`
+- [x] Deployed to test — `deploy.mjs --env test --no-mail` from the main checkout:
+  `test → Supabase project qxkmhwybjggxvsfxsxbd (e1f9b8b37)`, `Server Actions key ecc41837fc0b`,
+  `Current Version ID: e18274fa-814c-4459-9b8a-8c26b0b49fef`. UAT followed:
+  `fsjagxmxjosauwmxwype`, key `cdeca9cbc4de`, version `13902cfc-c9c9-4eed-b8ea-d229cfa92d1f`
+- [x] Smoke-tested on `test.lannacare.org` — `/api/version` and `/api/releases/current` both
+  answering `0.52.0`, and the same pair read on `uat.lannacare.org` and on **all four production
+  hosts**. **The two endpoints are answered by different things** — the application and the Worker
+  bundle — so their agreeing is what proves the Worker carries the release too
 - [ ] **Timezone-sensitive behaviour proved, not observed at a convenient hour** — n/a: the cut's only
   date is the entry's own `2026-12-02`, a label rendered as written and never compared with "today";
   nothing in it derives a date
@@ -327,14 +344,22 @@ function rather than a table, and the handover predicted it would recur.
   here. The one ordering property is asserted by the cut's own `compareVersions` assertion
 - [x] **Evidence pasted into this plan is the tool's actual output, unedited** — the gates block, the
   three catalogue readings, the wrangler-var line and the audit figures are all verbatim
-- [ ] Public pages re-checked after a cache purge or a 10-minute wait — deferred: release manager,
-  after `purge-cache.mjs` on both zones
+- [x] Public pages re-checked after a cache purge — `purge-cache.mjs --env production` purged
+  **both zones** (`lannacareforanimals.org` + `www.`, `cooperjaidee.org` + `www.`) and read each
+  back `HTTP 200, 96670 bytes (CF MISS)`. **Four hosts, one byte count, every one a miss.** Test and
+  UAT were purged the same way earlier
 
 ### Deploy safety
 
-- [ ] `deploy: production → Supabase project <ref>` line read and the ref **matches production** — deferred: release manager, from Lutan’s own `tee`’d log (UTF-16, so `tr -d 000` before grepping)
+- [x] `deploy: production → Supabase project <ref>` line read and the ref **matches production** —
+  `deploy: production → Supabase project dbkodyyxxhtygxcxmfcu (6156113ca)`, read from Lutan's own
+  `tee`'d log (UTF-16, so `tr -d '\0'` first). **`dbkodyyxxhtygxcxmfcu` is production**, not dev's
+  `qxkmhwybjggxvsfxsxbd` or UAT's `fsjagxmxjosauwmxwype`. Also in that log:
+  `wrangler auth: API token from .env.deploy.production`, and **no `DNS-RETRY` line and no error**
 
-- [ ] `strip-baked-env: removed N env var(s) from the Worker bundle` seen in the deploy output — deferred: release manager, on each of the three Worker deploys; 23 on all three at `0.51.0`
+- [x] `strip-baked-env: removed N env var(s) from the Worker bundle` seen in the deploy output —
+  **`removed 23 env var(s)` on all three Worker deploys**, the same 23 names in each and unchanged
+  since `0.49.1`. This is the figure that moves if a secret starts reaching the Worker bundle
 - [x] Any new secret/env var exists in the production Cloudflare environment — **none is added by
   this release.** `check-wrangler-var-steps.mjs` found no var changed at all, and
   `STATUS_READ_TOKEN`, which four earlier PRs still wait on, is **not** added here and is named as
@@ -346,7 +371,11 @@ function rather than a table, and the handover predicted it would recur.
   migration. Across the release the halves were deliberately separated: `0459` merged as #1974
   before its reader #1976, `0461` as #1990, `0456`'s app half with its own card. **The release-order
   guard proved both directions anyway**, exit 0 on production and UAT
-- [ ] `node scripts/apply-migrations.mjs --env production --dry-run` run and clean — deferred: release manager, immediately before the apply
+- [x] `node scripts/apply-migrations.mjs --env production --dry-run` run — immediately before the
+  apply, **with `0458` failing as section 3 explains and the other six clean**. Then applied:
+  `463 applied, 0 pending`, `463 file(s), 463 applied row(s)`, **zero drift in both directions**,
+  and `assert-schema.mjs` printed *holds every migration this commit carries* **before the first Pi
+  build started**
 
 - [x] For a **destructive or rewriting** migration only: a production backup exists and is fresh —
   n/a: none of the seven is destructive or rewriting. Four define functions, one changes an owner,
@@ -443,7 +472,7 @@ Automated checks by: Claude (release manager)  Date: 2026-12-02
 
 - [ ] The manual list above is empty, or every item in it was checked by a person — pending: the three items above; the list is not empty, so only the person who looked may tick it
 
-Manual verification by: pending: the three items above — nobody has read a rendered `/releases` page since `0.49.3`, and the email cannot be read until Lutan's production deploy has run
+Manual verification by: pending: the three items above — nobody has read a rendered `/releases` page since `0.49.3`, and nobody has looked at it at phone width. **Item 2's mechanical half IS checked and recorded in the release record** (the mail arrived, `[Production]` subject, sender *CooperJaidee Production*, one recipient, all ten notes legible in the body); what is outstanding is a person judging that it reads well. **Only the person who looked may tick this line**
 
 ### Result
 
