@@ -13,6 +13,19 @@ import { createClient } from "@/lib/supabase/server";
  * shelter. It carries the PRODUCT's own brand (the lockup) and no shelter's name, branding, menu or
  * tasks: those read shelter tables and would come up empty here, and a shelter's own public site must
  * keep carrying that shelter's name and logo rather than this one. The app chrome is hidden for this path by PublicPathGate.
+ *
+ * COLOURS. The five signed-out marketing pages — about, cooper, enquire, faq, features/[slug] —
+ * carry `data-public-site` on their own `<main>`, which the scope rule in `globals.css` reads to
+ * swap the app's generic tokens for the website's cream palette and serif headings. The shop window
+ * then looks like the shelter sites it is selling, instead of showing a visitor the app's DARK
+ * default theme, which nobody signed out has ever chosen: `DEFAULT_THEME` is `"dark"` and a
+ * signed-out visitor has no `data-theme` at all, so before this they met near-black
+ * (Lutan, 2026-12-02: *"It's still a dark theme I was expecting something a bit lighter"*;
+ * `docs/decisions/2026-12-02-product-pages-wear-the-website-palette.md`).
+ *
+ * The SIGNED-IN screens under this same shell are deliberately NOT marked and keep the app's look:
+ * the console (`/platform`), `/platform/shelters` and `/platform/content` are working screens, not
+ * the shop window. Adding a page under here means deciding which of the two it is.
  */
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT();

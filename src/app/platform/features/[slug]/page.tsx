@@ -93,7 +93,7 @@ export default async function FeaturePage({ params }: Props) {
   }).replace(/</g, "\\u003c");
   const home = locale === "th" ? `/th${PRODUCT_HOME}` : PRODUCT_HOME;
   return (
-    <main className="flex flex-1 flex-col">
+    <main data-public-site className="flex flex-1 flex-col">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
       <ProductNav bands={a.bands} homeLabel={a.navHome} navLabel={a.navLabel} menuButton={a.menuButton} menuFeatures={a.menuFeatures} menuAbout={a.menuAbout} faqLabel={t.admin.productAdmin.faq.navLabel} current={slug} th={locale === "th"} />
       <section className="mx-auto w-full max-w-6xl px-6 pt-8">

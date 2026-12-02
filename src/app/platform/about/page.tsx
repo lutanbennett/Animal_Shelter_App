@@ -64,7 +64,7 @@ export default async function AboutPage() {
     ...(origin ? { url: new URL(locale === "th" ? "/th/platform/about" : "/platform/about", origin).toString() } : {}),
   }).replace(/</g, "\\u003c");
   return (
-    <main className="flex flex-1 flex-col">
+    <main data-public-site className="flex flex-1 flex-col">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
       <ProductNav bands={a.bands} homeLabel={a.navHome} navLabel={a.navLabel} menuButton={a.menuButton} menuFeatures={a.menuFeatures} menuAbout={a.menuAbout} faqLabel={t.admin.productAdmin.faq.navLabel} current="home" th={locale === "th"} />
       <section className="mx-auto grid w-full max-w-6xl items-center gap-10 px-6 py-12 lg:grid-cols-2 lg:py-20">
