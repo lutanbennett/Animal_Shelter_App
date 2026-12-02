@@ -142,6 +142,18 @@ export const CHECKS = {
     // WORKER_WRITER_RED_AFTER runs in a row. Never reported, stale and skipped are amber on the page, so they report but do not fail.
     failed: (r) => scheduledWriterLines(r).some((x) => x.red),
   },
+  "env-google-holder": {
+    asks: "Which shelter holds shelters.uses_environment_google (the one allowed to use this environment's Google Drive and Calendar settings)? Names it by key and name. None is a fault: credentials silently stop resolving.",
+    // 0467 / #uegrb. The partial unique index shelters_one_env_google_idx should make two holders impossible; this reads the rows rather than trusting it.
+    sql: `select coalesce(json_agg(json_build_object('key', key, 'name', name, 'archived', archived_at is not null) order by key), '[]'::json)
+      from shelters where uses_environment_google`,
+    render: (rows) => rows.length === 1
+      ? [`Exactly one holder: ${rows[0].key} ("${rows[0].name}")${rows[0].archived ? " -- ARCHIVED, so it may not resolve; check it" : ""}.`]
+      : rows.length === 0
+        ? ["NO shelter holds the flag. Credentials stop resolving with no error and no log. Fix: set it on the right shelter (update shelters set uses_environment_google = true where key = '<key>')."]
+        : [`${rows.length} shelters hold the flag, which shelters_one_env_google_idx should make impossible: ${rows.map((r) => `${r.key} ("${r.name}")`).join(", ")}. Do not deploy. The index is missing or invalid on this database (check pg_indexes), then clear the flag on all but the right shelter.`],
+    failed: (rows) => rows.length !== 1 || rows[0].archived,
+  },
   "schema-version": {
     asks: "Which migration was applied last, and how many are applied?",
     sql: `select json_build_object('applied', count(*), 'latest', max(filename)) from schema_migrations`,
