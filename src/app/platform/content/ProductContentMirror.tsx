@@ -158,6 +158,7 @@ export function ProductContentMirror({ pages, canWrite, stepUpPath }: { pages: M
                 <PhotoSlot
                   page={page}
                   slot={s}
+                  pageLabel={labelOf(page)}
                   both={bothOf(page, s)}
                   alt={valueOf(page, s, lang)}
                   lang={lang}
@@ -206,6 +207,7 @@ export function ProductContentMirror({ pages, canWrite, stepUpPath }: { pages: M
 function PhotoSlot({
   page,
   slot,
+  pageLabel,
   both,
   alt,
   lang,
@@ -220,6 +222,7 @@ function PhotoSlot({
 }: {
   page: MirrorPage;
   slot: MirrorSlot;
+  pageLabel: string;
   both: { en: string; th: string };
   alt: string;
   lang: Lang;
@@ -267,6 +270,9 @@ function PhotoSlot({
 
   return (
     <div className="flex flex-col gap-2" data-photo={slot.key}>
+      <h3 className="text-sm font-semibold text-foreground" data-photo-label>
+        {page.kind === "home" ? c.photoBoxHome : page.kind === "cooper" ? c.photoBoxCooper : c.photoBoxFeature(pageLabel)}
+      </h3>
       <div className="relative flex aspect-[4/5] w-full max-w-sm items-center justify-center overflow-hidden rounded-xl border border-border bg-surface">
         {slot.driveFileId ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -298,7 +304,7 @@ function PhotoSlot({
         </div>
       )}
       <p className="max-w-prose text-sm text-muted">
-        {page.kind === "cooper" ? c.cooperPhotoHelp : c.photoLive} {c.photoOnPage}
+        {page.kind === "cooper" ? c.cooperPhotoHelp : page.kind === "home" ? c.photoHomeHelp : c.photoLive} {c.photoOnPage}
       </p>
       <textarea
         className="w-full max-w-sm resize-y rounded border border-transparent bg-transparent px-1 py-0.5 text-sm text-muted hover:border-border focus:border-primary"
