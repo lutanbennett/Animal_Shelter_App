@@ -56,7 +56,8 @@ export async function shelterNames(): Promise<ShelterNames> {
   } catch {
     return DEFAULT_SHELTER_NAMES;
   }
-  if (!shelterId) return DEFAULT_SHELTER_NAMES;
+  // A request naming no shelter is the product's own (the platform host), never a customer's (#cjlgn).
+  if (!shelterId) return PRODUCT_NAMES;
   return shelterNamesOf(shelterId);
 }
 
