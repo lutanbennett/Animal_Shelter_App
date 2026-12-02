@@ -158,6 +158,7 @@ export function ProductContentMirror({ pages, canWrite, stepUpPath }: { pages: M
                 <PhotoSlot
                   page={page}
                   slot={s}
+                  pageLabel={labelOf(page)}
                   both={bothOf(page, s)}
                   alt={valueOf(page, s, lang)}
                   lang={lang}
@@ -206,6 +207,7 @@ export function ProductContentMirror({ pages, canWrite, stepUpPath }: { pages: M
 function PhotoSlot({
   page,
   slot,
+  pageLabel,
   both,
   alt,
   lang,
@@ -220,6 +222,7 @@ function PhotoSlot({
 }: {
   page: MirrorPage;
   slot: MirrorSlot;
+  pageLabel: string;
   both: { en: string; th: string };
   alt: string;
   lang: Lang;
