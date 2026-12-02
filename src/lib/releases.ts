@@ -70,6 +70,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "The product site’s content screen now looks like the pages themselves: choose a page, switch between English and Thai, and change any words or photograph right where it sits. Words that come from the app itself are shown too, so Cooper’s page is no longer blank, and uploading his photograph there is what publishes it.", admin: true },
 ];
 
 /** Newest first. */
