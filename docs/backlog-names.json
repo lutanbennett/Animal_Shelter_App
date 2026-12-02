@@ -150,5 +150,11 @@
   "cprph": "Cooper's photo in the wrong box",
   "tsrot": "Test service runs as root",
   "shnm8": "Stored short name differs from code",
-  "tstiv": "Reserved trial hosts flagged on test"
+  "tstiv": "Reserved trial hosts flagged on test",
+  "rbdoc": "Runbook lies about the deploy log",
+  "plnml": "Deploy plan claims impossible mail",
+  "tpcpy": "Six PRs one copied plan",
+  "cfdpi": "Pi lacks the Cloudflare attach values",
+  "pvtmo": "public-views near its CI timeout",
+  "uegrb": "Google fallback flag unreadable"
 }
