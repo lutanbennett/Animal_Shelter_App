@@ -102,7 +102,7 @@ export type PersonRow = { kind: string; shelterId: string | null; userId: string
 /** The database check's state, shared by every shelter (null when it was not run). */
 export type SystemState = "ok" | "warn" | "fail" | "off" | null;
 
-type StepKey = "host" | "role" | "login" | "receipts" | "defaults";
+type StepKey = "host" | "role" | "login" | "receipts" | "defaults" | "trial";
 type CardState = "closed" | "broken" | "setup" | "ready";
 type TabKey = "summary" | "setup" | "connections" | "website" | "contact" | "receipts" | "access" | "close";
 /** red = not done, amber = waiting on someone else, green = done, grey = recorded but not measured (Lutan, 2026-11-23). */
@@ -278,12 +278,14 @@ export function ProductAdminPanel({
   };
   const badge = (st: CardState) => <span className={`rounded-full border px-2 py-0.5 text-xs font-medium ${stateTone[st]}`}>{stateWords[st]}</span>;
 
-  const stepsOf = (s: ShelterRow): { key: StepKey; done: boolean; label: string }[] => [
+  const stepsOf = (s: ShelterRow): { key: StepKey; done: boolean; label: string; optional?: boolean }[] => [
     { key: "host", done: websiteLive(s, liveOf(s)), label: p.stepHost },
     { key: "role", done: s.has_admin_role, label: p.stepAdminRole },
     { key: "login", done: s.has_admin_login, label: p.stepAdminLogin },
     { key: "receipts", done: s.has_receipts, label: p.stepReceipts },
     { key: "defaults", done: s.has_defaults, label: p.stepDefaults },
+    // Optional: most shelters are real customers and never trials, so this step is listed but never counts as unfinished (#trltb).
+    { key: "trial", done: !!s.is_trial, label: p.stepTrial, optional: true },
   ];
 
   /** Archive or reopen. Closing asks first, in plain words; reopening is harmless so it just does it. */
@@ -492,7 +494,7 @@ export function ProductAdminPanel({
   const card = (s: ShelterRow) => {
     const st = cardState(s, liveOf(s));
     const w = websiteOf(s);
-    const nextStep = stepsOf(s).find((x) => !x.done);
+    const nextStep = stepsOf(s).find((x) => !x.done && !x.optional);
     const holder = [s.account_holder_name, s.account_holder_phone].filter(Boolean).join(" · ");
     return (
       <article key={s.id} className="flex flex-col gap-2 rounded-lg border border-border p-4">
@@ -575,11 +577,12 @@ export function ProductAdminPanel({
   const settings = (s: ShelterRow) => {
     const st = cardState(s, liveOf(s));
     const steps = stepsOf(s);
-    const next = steps.find((x) => !x.done)?.key ?? null;
+    const next = steps.find((x) => !x.done && !x.optional)?.key ?? null;
     const draft = emailDrafts[s.id] ?? "";
     const w = websiteOf(s);
     const hd = holderDraft(s);
-    const doneCount = steps.filter((x) => x.done).length;
+    const requiredSteps = steps.filter((x) => !x.optional);
+    const doneCount = requiredSteps.filter((x) => x.done).length;
     const ownSite = (s.public_site ?? "locked") as keyof typeof siteRank;
     const floorHolds = siteRank[siteFloor] > siteRank[ownSite];
     const ownWords = ownSite === "off" ? p.healthSiteOff : ownSite === "locked" ? p.healthSiteLocked : p.healthSiteOpen;
@@ -716,7 +719,7 @@ export function ProductAdminPanel({
                 <li className={statusTone(s.drive_status)}>{{ not_started: p.driveNotStarted, incomplete: p.driveIncomplete, connected: p.driveConnected, dead: p.driveDead }[s.drive_status]}</li>
                 <li className={statusTone(s.calendar_status)}>{{ not_started: p.calNotStarted, incomplete: p.calIncomplete, connected: p.calConnected, dead: p.calDead }[s.calendar_status]}</li>
                 <li className="text-foreground">{siteWords}</li>
-                <li className="text-foreground">{p.healthSetup(doneCount, steps.length)}</li>
+                <li className="text-foreground">{p.healthSetup(doneCount, requiredSteps.length)}</li>
               </ul>
               <p className="pt-1 text-xs font-medium uppercase tracking-wide text-muted">{p.healthSystemPart}</p>
               <ul className="flex flex-col gap-1 text-sm">
@@ -747,6 +750,7 @@ export function ProductAdminPanel({
                     <span className={`text-sm ${x.done ? "text-success" : x.key === next ? "font-semibold text-foreground" : "text-muted"}`}>
                       {x.done ? "✓ " : x.key === next ? `→ ${p.nextStep}: ` : "○ "}
                       {x.label}
+                      {x.optional && !x.done ? ` (${p.stepOptional})` : ""}
                       {x.key === "login" && x.done ? ` (${emailOf(s.id)})` : ""}
                     </span>
                     {x.key === "host" && !x.done && <span className="max-w-prose text-xs text-muted">{p.stepHostHelp}</span>}
@@ -837,6 +841,21 @@ export function ProductAdminPanel({
                         <ActionButton icon={ACTION_ICONS.add} variant="secondary" compact type="button" onClick={() => setTab("receipts")}>
                           {p.receiptsOpen}
                         </ActionButton>
+                      </div>
+                    )}
+                    {x.key === "trial" && canWrite && (
+                      <div className="flex flex-col gap-1">
+                        <span className="max-w-prose text-xs text-muted">{p.stepTrialHelp}</span>
+                <div className="flex flex-wrap items-end gap-3">
+                  <label className="flex flex-col gap-1 text-sm">
+                    {p.trialEndsLabel}
+                    <DateInput value={trialDay(s)} onChange={(e) => setTrialDrafts((d) => ({ ...d, [s.id]: e.target.value }))} className={input} />
+                  </label>
+                  <ActionButton icon={ACTION_ICONS.edit} variant="primary" compact disabled={pending} onClick={() => setTrial(s)}>
+                    {s.is_trial ? p.trialSave : p.trialStart}
+                  </ActionButton>
+                        </div>
+                        {note(`trial:${s.id}`)}
                       </div>
                     )}
                     {x.key === "defaults" && !x.done && canWrite && (
@@ -1177,18 +1196,11 @@ export function ProductAdminPanel({
             </>
             )}
 
-            {tab === "close" && canWrite && (
+            {tab === "close" && canWrite && s.is_trial && !s.archived_at && (
               <section className="flex flex-col gap-2">
                 <h3 className={h4}>{p.trialTitle}</h3>
                 <p className="max-w-prose text-xs text-muted">{p.trialNote}</p>
                 <div className="flex flex-wrap items-end gap-3">
-                  <label className="flex flex-col gap-1 text-sm">
-                    {p.trialEndsLabel}
-                    <DateInput value={trialDay(s)} onChange={(e) => setTrialDrafts((d) => ({ ...d, [s.id]: e.target.value }))} className={input} />
-                  </label>
-                  <ActionButton icon={ACTION_ICONS.edit} variant="primary" compact disabled={pending} onClick={() => setTrial(s)}>
-                    {s.is_trial ? p.trialSave : p.trialStart}
-                  </ActionButton>
                   {s.is_trial && !s.archived_at && (
                     <>
                       <ActionButton icon={ACTION_ICONS.edit} variant="secondary" compact disabled={pending} onClick={() => convertTrial(s)}>
