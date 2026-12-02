@@ -129,6 +129,8 @@ export function tabTone(s: ShelterRow, key: TabKey, live = false): TabTone {
       return s.drive_status === "connected" && s.calendar_status === "connected" ? "green" : "amber";
     case "website":
       return !s.has_host ? "red" : live ? "green" : "grey";
+    case "receipts":
+      return s.has_receipts ? "green" : "red";
     case "contact":
       return s.account_holder_name && s.display_name && s.short_name ? "green" : "red";
     default:
