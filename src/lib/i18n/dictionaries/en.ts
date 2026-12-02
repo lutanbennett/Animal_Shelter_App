@@ -1056,7 +1056,7 @@ const en = {
       adminLinked: "Login linked. That person can now sign in to this shelter as its Admin.",
       linkHelp: "To link a login, type the email address it signs in with. The login must already exist and not be used by any other shelter. The Admin role gets no cards: it has full access by itself. Nobody is emailed.",
       createTitle: "Create a shelter",
-      createHelp: "The short name is lower-case letters and digits, with single hyphens between words (for example happy-paws). It cannot be changed afterwards. Add web addresses once the shelter exists.",
+      createHelp: "The short name is lower-case letters and digits, with single hyphens between words (for example happy-paws). It can be corrected later without losing anything set up under it. Add web addresses once the shelter exists.",
       createKey: "Short name",
       createName: "Shelter name",
       create: "Create shelter",
@@ -1267,6 +1267,9 @@ const en = {
       trialSaved: "End date saved.",
       trialStopped: (key: string, host: string | null, attached: boolean, note: string | null) =>
         `Converted. This is now an ordinary live shelter. The new sandpit is ${key}${host ? ` at ${host}` : " with no address yet (this trial had no trial address to copy): add one on its Website tab"}.${host ? (attached ? " Its address is attached and answers now." : ` Its address is marked to attach and the next deploy attaches it${note ? ` (attaching now did not work: ${note})` : ""}.`) : ""} Next: seed its sample with node scripts/trial-sample.mjs --env <env> --shelter ${key}.`,
+      makeTrial: "Make a trial shelter",
+      makeTrialDone: (key: string, host: string | null, attached: boolean, note: string | null) =>
+        `${key} is ready: its Admin role, starting content and sample animals are in${host ? `, and its website is ${host}${attached ? " (live now)" : note ? ` (not live yet: ${note})` : " (it goes live at the next deploy)"}` : ", but there was no earlier trial address to copy, so add its web address on the Website tab"}. All that is left is the shelter's contact details.`,
       trialRetire: "Retire this sandpit",
       trialRetireConfirm: (name: string) => `Retire ${name}? It is closed and kept exactly as it is (nothing deleted). A fresh, empty trial shelter takes over its address now.`,
       trialRetired: (key: string) => `Retired. A fresh sandpit, ${key}, now answers on this address. Next: seed its sample with node scripts/trial-sample.mjs --env <env> --shelter ${key}.`,
