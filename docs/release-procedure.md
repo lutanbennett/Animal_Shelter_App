@@ -1611,3 +1611,13 @@ already live and the schema landed under code that already reads it — the safe
 order there is. One `git diff --stat <previous release SHA>..HEAD -- <the file>`
 proves it. **Over-predicting warnings is free; the point is that none surprises
 you.**
+
+### Which shelter holds the environment's Google flag (after the apply, every database)
+
+```bash
+node scripts/check-production.mjs env-google-holder
+node scripts/check-production.mjs env-google-holder --env uat
+node scripts/check-production.mjs env-google-holder --env test
+```
+
+Read-only. Correct answer: `Exactly one holder: <key> ("<name>")`, naming the shelter that is meant to use that environment's Google settings. `NO shelter holds the flag` is a stop: Drive and Calendar stop resolving with no error and no log. More than one holder means the unique index is missing; do not deploy (`docs/decisions/2026-12-02-env-google-holder-readback.md`).
