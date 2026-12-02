@@ -145,5 +145,6 @@
   "shfbk": "Customer name hard-coded in code",
   "shnum": "Short number for each shelter",
   "noscr": "No developer script runs a shelter",
-  "rlcrd": "Assign the cards to staff roles"
+  "rlcrd": "Assign the cards to staff roles",
+  "pftrb": "Two new product feature bands"
 }
