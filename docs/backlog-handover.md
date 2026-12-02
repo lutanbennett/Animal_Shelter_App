@@ -32,9 +32,10 @@ node scripts/gen-backlog.mjs C:/Development/Animal_Shelter_Backlog <out>.html
 
 **Pass the BACKLOG WORKTREE, not `.`.** Given `.` it renders the main checkout's copy, which does not
 hold anything you filed on the `backlog` branch — and it says so only in one quiet line naming the
-commit it read. **I published a page that silently omitted the item I had just filed**, and caught it
-only by grepping the output for the id. **Do that grep every time**: it is one command and it is the
-only proof the page carries your work. There is **no `BACKLOG_MD` variable for this script**; that
+commit it read. **I generated a page that silently omitted the item I had just filed**, and caught it
+only by grepping the output for the id — before publishing, by luck of habit rather than by any
+warning. **Do that grep every time**: it is one command and it is the only proof the page carries your
+work. There is **no `BACKLOG_MD` variable for this script**; that
 belongs to the spreadsheet below.
 
 **2. THE SPREADSHEET GENERATOR IS NOT IN THE REPO AT ALL, SO YOU PROBABLY DO NOT HAVE IT.** Lutan reads
