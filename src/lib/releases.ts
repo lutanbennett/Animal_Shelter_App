@@ -71,6 +71,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
   { text: "In the product console’s content screen, every photograph box now has a title saying which page and which picture it is for. The Home page’s box says it is not Cooper’s picture, and Cooper’s own box says that uploading there is what publishes his page. Only wording was added; where a picture is saved has not changed.", admin: true },
+  { text: "The pages on cooperjaidee.org that describe the product — the overview, Cooper’s own page, the questions page, the enquiry form and the feature pages — are no longer dark. They now use the cream and brown taken from Cooper’s coat, with the same headings as a shelter’s public website, so the product site and the shelter sites look like one thing. Only colours and headings changed; the words and the pages are the same. Your own shelter’s website and the screens you work in are untouched.", admin: true },
 ];
 
 /** Newest first. */
