@@ -12,6 +12,10 @@
  * pairs such as `text-danger` on `bg-danger/10` are blended over the surface
  * they sit on, as the browser draws them.
  *
+ * The website's :root:has([data-public-site]) and the product pages'
+ * :root:has([data-product-site]) are assembled and checked too, resolving
+ * var() (see the scoped-palettes section; docs/decisions/2026-12-02-contrast-gate-sees-scoped-palettes.md).
+ *
  * Dev's teal (`:root[data-env="dev"]`) and UAT's indigo
  * (`:root[data-env="uat"]`) are checked too: each applies only under
  * the default theme (docs/decisions/2026-10-10-user-colour-themes.md).
@@ -55,6 +59,67 @@ for (const m of css.matchAll(/:root\[data-theme="([a-z-]+)"\] \{/g)) {
     failures++;
     console.log(`FAIL theme "${m[1]}" leaves dev's or UAT's ${missing.join(", ")} showing through on dev, Test and UAT`);
   }
+}
+
+// ---------------------------------------------------------------------------
+// The two scoped palettes that are not themes (#ctrsc): the website's
+// `:root:has([data-public-site])` and the product pages'
+// `:root:has([data-product-site])`. They are assembled the way the dev and UAT
+// blocks are: the environment's own block overlays `:root`, then the scoped
+// block overlays that. Unlike a theme, their values are often `var(--site-*)`
+// references, so tokens are read RAW and resolved here.
+//
+// var() resolution: a token may point at a token that points at a token, to
+// at most VAR_DEPTH hops (a fallback form `var(--a, x)` is NOT supported).
+// Anything that cannot be resolved to a literal #rrggbb — a missing token, a
+// cycle, too deep, an unsupported form — is a FAIL that names the token. It is
+// never skipped.
+const VAR_DEPTH = 5;
+function rawTokens(selector) {
+  const out = {};
+  let i = 0;
+  for (;;) {
+    const at = css.indexOf(`${selector} {`, i);
+    if (at < 0) break;
+    const end = css.indexOf("}", at);
+    for (const m of css.slice(at, end).matchAll(/--([a-z0-9-]+):\s*(#[0-9a-f]{6}|var\([^)]*\))\s*;/gi)) out[m[1]] = m[2].toLowerCase();
+    i = end;
+  }
+  return out;
+}
+function resolveAll(label, raw) {
+  const out = {};
+  for (const name of Object.keys(raw)) {
+    let v = raw[name];
+    let hops = 0;
+    const seen = [name];
+    while (v.startsWith("var(")) {
+      const ref = /^var\(--([a-z0-9-]+)\)$/.exec(v);
+      let why = null;
+      if (!ref) why = `unsupported form ${v}`;
+      else if (seen.includes(ref[1])) why = `cycle ${[...seen, ref[1]].join(" -> ")}`;
+      else if (!(ref[1] in raw)) why = `--${ref[1]} is not defined in this palette`;
+      else if (++hops > VAR_DEPTH) why = `deeper than ${VAR_DEPTH} hops`;
+      if (why) {
+        failures++;
+        console.log(`FAIL ${label}: --${name} cannot be resolved (${why}); every pair using it is UNCHECKED`);
+        v = null;
+        break;
+      }
+      seen.push(ref[1]);
+      v = raw[ref[1]];
+    }
+    if (v) out[name] = v;
+  }
+  return out;
+}
+const scopedPalettes = {};
+for (const [env, sel] of [["production", null], ["dev", ':root[data-env="dev"]'], ["uat", ':root[data-env="uat"]']]) {
+  const raw = { ...rawTokens(":root"), ...(sel ? rawTokens(sel) : {}) };
+  const web = { ...raw, ...rawTokens(":root:has([data-public-site])") };
+  const prod = { ...web, ...rawTokens(":root:has([data-product-site])") };
+  scopedPalettes[`website (${env})`] = resolveAll(`website (${env})`, web);
+  scopedPalettes[`product pages (${env})`] = resolveAll(`product pages (${env})`, prod);
 }
 
 // The picker's previews (src/lib/theme/themes.ts) are copies; check they agree.
@@ -193,6 +258,54 @@ for (const [name, t] of Object.entries(themes)) {
     .sort((a, b) => a[1] - b[1])[0];
   if (edge[1] < 3) failures++;
   console.log(`  ${edge[1] >= 3 ? "ok  " : "FAIL"} zone chips: weakest edge ${edge[0]} ${edge[1].toFixed(2)}:1 against the page [graphic, 3:1]`);
+}
+
+// Pairs for the scoped palettes: the ones the comments in globals.css name by
+// hand (product ink/muted/action on ground, card and sand band; white on
+// action and action-hover; --site-line-cooper at 3:1) plus the website's own.
+for (const [name, t] of Object.entries(scopedPalettes)) {
+  const product = name.startsWith("product");
+  const text = [
+    ["foreground / background", t.foreground, t.background],
+    ["foreground / surface", t.foreground, t.surface],
+    ["foreground / surface-hover (sand band)", t.foreground, t["surface-hover"]],
+    ["muted / background", t.muted, t.background],
+    ["muted / surface", t.muted, t.surface],
+    ["muted / surface-hover (sand band)", t.muted, t["surface-hover"]],
+    ["primary (action as text) / background", t.primary, t.background],
+    ["primary (action as text) / surface", t.primary, t.surface],
+    ["primary-foreground / primary", t["primary-foreground"], t.primary],
+    ["primary-foreground / primary-hover", t["primary-foreground"], t["primary-hover"]],
+    ["danger-foreground / danger", t["danger-foreground"], t.danger],
+    ["danger / surface", t.danger, t.surface],
+    ["success-foreground / success", t["success-foreground"], t.success],
+    ["success / surface", t.success, t.surface],
+    ...(product ? [] : [
+      ["site-ink-soft / site-cream", t["site-ink-soft"], t["site-cream"]],
+      ["site-on-accent / site-accent", t["site-on-accent"], t["site-accent"]],
+      ["site-on-accent-soft / site-accent-soft", t["site-on-accent-soft"], t["site-accent-soft"]],
+      ["site-on-footer / site-footer", t["site-on-footer"], t["site-footer"]],
+      ["site-on-footer-soft / site-footer", t["site-on-footer-soft"], t["site-footer"]],
+      ["site-footer-link / site-footer", t["site-footer-link"], t["site-footer"]],
+    ]),
+  ];
+  const graphic = [
+    ...(product ? [["site-line-cooper (outline) / background", t["site-line-cooper"], t.background]] : [["site-line-strong (outline) / site-cream", t["site-line-strong"], t["site-cream"]]]),
+  ];
+  console.log(`
+== ${name}`);
+  for (const [label, a, b] of text) {
+    if (!a || !b) { failures++; console.log(`  FAIL  unchecked  ${label}: a token is missing or unresolved`); continue; }
+    const r = ratio(a, b);
+    if (r < 4.5) failures++;
+    console.log(`  ${r >= 4.5 ? "ok  " : "FAIL"} ${r.toFixed(2).padStart(5)}:1  ${label}  (${a} on ${b})`);
+  }
+  for (const [label, a, b] of graphic) {
+    if (!a || !b) { failures++; console.log(`  FAIL  unchecked  ${label}: a token is missing or unresolved`); continue; }
+    const r = ratio(a, b);
+    if (r < 3) failures++;
+    console.log(`  ${r >= 3 ? "ok  " : "FAIL"} ${r.toFixed(2).padStart(5)}:1  ${label} [graphic, 3:1]`);
+  }
 }
 console.log(failures ? `\n${failures} pair(s) below WCAG AA.` : "\nEvery pair meets WCAG AA.");
 await exitWith(failures ? 1 : 0);
