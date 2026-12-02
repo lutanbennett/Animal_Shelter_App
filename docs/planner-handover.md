@@ -1,162 +1,164 @@
-# Planner handover — edition `776`, 2026-12-02
+# Planner handover — edition `777`, 2026-12-02
 
-**This is a DELTA against `775`.** It says what changed, corrects its predecessor, and reports what `775`
-left owed. Figures, batch composition and ports live in `.plan-day.md`.
+**This is a DELTA against `776`.** It covers **seventeen planned streams**, merged across six batches
+in one long session: `audit-row-scope`, `content-mirror`, `console-attach-press`,
+`product-login-identity`, `contact-ids-schema`, `receipts-own-home`, `signin-mail-sender`,
+`cooper-page-reachable`, `ws-override`, `backup-tile-source`, `cooper-colours`, `upsmon-maxage`,
+`shelter-fallback-column`, `platform-signin-home`, `trial-on-setup`, `signin-link-build`,
+`trial-one-press`. **All seventeen have figures.** Releases `0.52.0` and `0.52.1` shipped in the same
+period; their PRs are not streams and are not counted.
 
-**It outranks nothing.** One chat reads it, one plan replaces it, and a wrong line is corrected by its
-successor rather than by a reviewer.
-
-**IT COVERS THIRTY-SIX MERGED PULL REQUESTS, #1960 TO #1995, ACROSS SIX PLANS IN ONE SESSION.** Thirty-five
-feature PRs and one release cut. **Nineteen carry a usable band reading**; the rest are excluded for cause
-and named below. **A missing figure here is not a lost one** — each sits on its own merged PR and
-`gh pr view <n> --json comments` still reads it.
+---
 
 ## FOR YOUR FIRST TURN
 
-1. **`gh pr list --state open` BEFORE you believe anything here.** It was **empty** when this was written.
-2. **`0.52.0` IS CUT AND ON `main`** (PR #1995). **`worktree.mjs list` says its folder carries 2 commits
-   `main` does not have and must NOT be `done`d** — read that before clearing anything. **Production's
-   deploy is HIS ALONE** and nothing in this edition changes that.
-3. **FOURTEEN WORKTREES ARE LEFTOVERS, nearly all `reserved`** (a brief in the folder, no session in it):
-   today's merged streams. `reserved` is not `free` — it means a stream was planned there and never
-   opened, or opened and finished. **Clear them in (e), after the list, with the `stream-usage:` check
-   first.** `/clean-streams` does the round.
-4. **`claude/signin-link-build` IS HELD UNMERGED ON HIS INSTRUCTION ("Hold the branch"), 4 commits ahead,
-   1 dirty file.** Do not merge it, do not clear it, and do not plan over it. Two things are unsettled in
-   front of it: **the sender must be CooperJaidee or we do not offer the feature**, and
-   `src/app/auth/callback/route.ts` **has no `verifyOtp`/`token_hash` path**, so the emailed link has
-   nowhere to land.
-5. **`.plan-day.md` IS STALE FROM THE THIRD PLAN ONWARD.** Four of the day's six plans are not in it.
-   **Trust the merged PRs over that file for anything after batch 2.**
+- **No open PRs and `main` is clean. Production serves `0.52.1` and its schema is at `0468`** — read
+  at the end of this session, not assumed.
+- **Three streams were live and unmerged when this was written:** `mirror-photo-labels` (port 3002),
+  `env-google-readback` (3005), `test-plan-per-pr` (3006). All three are `0.52.1` defects. **They have
+  no figures here and are read next morning.**
+- **`.plan-day.md` is stale** — it describes 2026-12-01 and was not kept current through six batches.
+  **Rewrite it rather than reading it.**
+- **Fourteen items are tagged buildable, up from five**, almost entirely because the `0.52.1` release
+  found real defects.
 
-## THE CORRECTION THAT MATTERS MOST: `775`'s HEADLINE WAS WRONG WITHIN A DAY, AND HE SAID SO
+---
 
-**`775` led with "THE BUILDABLE BACKLOG IS ESSENTIALLY EMPTY ... Do not pad a plan to nine out of this."**
-**It was wrong, and the correction came from him:** *"this tells me there are obviously items in the
-backlog that are still buildable"*, then *"I want you to do a full detailed review of the backlog to
-determine what may be buildable, I'm sick of asking for this."* **"I'm sick of asking" is the measure of
-how long it had been wrong.** The review that followed found work for roughly thirty streams, all of which
-merged the same day.
+## THE FINDING THAT MATTERS MOST: RUN THE GATES IN THE FOREGROUND
 
-**THE CAUSE IS WORTH MORE THAN THE CORRECTION, BECAUSE IT WILL RECUR: items were tagged to HIM that only
-needed an ANSWER.** Twenty-two pointed at him and six were waiting on a sentence. **A planner reading the
-tags honestly concluded the backlog was empty.** His ruling, now in `CLAUDE.md`:
+**Streams were taking roughly double their usual wall-clock, and it was not the work.** Measured
+across six batches in one night, same model, same effort, same brief shape:
 
-> *"An answer required from me to progress an item is not assigned to me, it's buildable with some simple
-> answers provided. The only things assigned to me should be items that need my hands on a keyboard."*
+| gates run | wall clock per stream |
+|---|---|
+| **backgrounded** (batches 1–3) | 43, 45, 61, 61, 69, 33, 65, 71 min |
+| **foreground** (batches 4–6) | **37, 40, 41, 29, 38, 38, 32, 42 min** |
 
-**So `waiting:lutan` means his HANDS.** An item needing a decision is `buildable` and **carries the
-options in the item**, short enough to answer in one word. **Before tagging anything his, write down what
-he would physically do next** — if the sentence is "he would tell us X", it is not his. **And one of them
-was wrong for a second reason:** `#g5z6q` was his because a decision file said the proof needed a Google
-calendar connection; nobody tested that sentence, and the question was answered from the database.
+**Token counts barely moved between the two groups**, so the ~25 minutes a stream was waiting, not
+working. **The mechanism is the durable part:** a stream backgrounds `gates.mjs`, has nothing left to
+do, and ends its turn — and **nothing wakes a session when a background command finishes.** It then
+sits until the planner nudges it. Worse, **the planner is only woken when EVERY stream goes idle**, so
+a stream that finishes early is held by its slowest sibling. That is why batch 2's three merged within
+**seven minutes of each other** despite visibly different jobs.
 
-**THE INSTRUMENT, NOT JUST THE RULE:** `node scripts/check-backlog-waiting.mjs`, and a full read of the
-tags **before** concluding anything about how much work exists. **Never conclude the backlog is empty from
-the tag counts alone again.**
+**Every brief now says: run `node scripts/gates.mjs` in the FOREGROUND with a 600000 ms timeout and
+carry straight on to the PR in the same turn.** It held across three consecutive batches.
 
-## THE BAND FINDING: A CLEAN SPLIT AT 210k, AND IT SAYS THE SPREAD WAS TOO WIDE
+**ONE THING WAS TRIED FIRST AND IS WRONG — DO NOT REPEAT IT.** The planner proposed skipping the local
+gates and reading CI instead. **That would break the test plan**, whose gates block must be a real
+local run pasted with its per-gate `after <S>s` timings — those timings are deliberately the one thing
+only a real run produces, and `check-test-plan.mjs` rejects placeholders. **The gates are not the
+problem; ending the turn while they run is.**
 
-**Nineteen readings. Eleven in band, five over, three under** — materially worse than `775`'s twelve of
-thirteen, and the shape of the misses is the finding:
+**WHAT IS NOT FIXED:** the same shape one step later. **Three streams still ended a turn waiting on
+CI.** Smaller slice, same fault, nobody has addressed it.
 
-- **EVERY band topping at or above 230k came in UNDER:** `platform-identity-audit` (#1968, 183.6k against
-  185–230k), `translation-model-bakeoff` (#1969, 190.1k against 200–250k), `alert-run-after-count`
-  (#1972, 186.2k against 190–240k).
-- **EVERY overrun was on a band topping at or below 210k:** `product-site-findable` (#1965, **+34.2k**
-  over 145–175k), `website-lock-proof` (#1966, **+39.6k** over 150–185k), `backup-tile-truth` (#1975,
-  +10.8k over 170–210k), `product-faq` (#1983, +12.1k over 150–190k), `cooper-page-content` (#1987,
-  +1.7k over 150–195k).
-- **Not one reading exceeded 225k, and not one fell below 155k.** Nineteen streams landed in a 70k window
-  while the bands spanned 143k to 250k.
+---
 
-**So the error is not bias in one direction; it is SPREAD.** The expensive-looking jobs were padded and
-the ordinary ones shaved, and **the real cost barely moved.** **Do not read the three unders as savings
-and do not read the two big overs as those streams misbehaving** — read both as the same mistake.
+## THE BANDS ARE GOOD. THE FLOOR HAS MOVED.
 
-**THE TWO BIG OVERS SHARE A SUBJECT AND IT IS THE ACTIONABLE PART.** #1965 and #1966 were both briefed to
-**prove something about the DEPLOYED public site**, and both ran roughly 20% over; the third stream in
-that same batch, `shelter-google-disconnect` (#1967), came back `rescoped=yes`. **A brief whose proof
-lives on a deployed site carries a deploy AND a readback**, which is the same lesson `775` recorded as
-*live interaction does not discount* — and this is the third edition to meet it. **Price it in rather than
-recording it again.**
+**Fourteen usable readings** (three excluded as `rescoped=yes`): **twelve inside their band**, one
+over by 5k (`shelter-fallback-column`, 210,031 against a 205k top — 2.4%, noise), one under by 7k
+(`signin-link-build`). **That is the best set recorded, and the scale rows need no revision.**
 
-**`774`'s open-design-question premium: still not supported, now across three sets.** `775` said one more
-complete set should retire it by name. **This is that set. It is retired.** The instinct — *naming an
-unknown is not pricing it* — stays in the skill as a question; **the numeric premium is gone.**
+**THE FLOOR HAS RISEN AND IT IS THE ONE NUMBER TO CHANGE.** `tokens − messages`, thirteen clean
+readings:
 
-### The floor — seventeen readings, 88.9k to 94.4k, and the repeat phenomenon is now unmistakable
+**104,808 · 104,874 · 105,061 · 105,120 · 105,135 · 105,298 · 105,625 · 105,878 (×3) · 107,655 ·
+107,982 · 108,285 · 108,332**
 
-**FIVE readings are EXACTLY `90,356` and THREE are EXACTLY `91,079`.** Eight of seventeen at two values.
-That is the strongest instance in five editions. **Record it; offer no cause.** `775`'s instruction stands.
+**So ~104.8–108.3k, against the table's `~87.2–91.6k` measured 2026-11-21 — a rise of about 15k**,
+measured on one complete day of seventeen streams. **105,878 recurs exactly three times**, across
+different briefs and different kinds of work. **Record the range and the repeats; offer no cause.**
+Re-measure on the next complete day rather than carrying this forward.
 
-**THREE LATE READINGS DO NOT FIT AND ARE FLAGGED RATHER THAN AVERAGED IN:** `signin-link-deliverability`
-96.6k, `test-shelters-removable` **104.8k**, `cooper-page-renders` **105.5k** — the last two from the
-day's final batch. **A floor that rises 15k late in a day would under-price every late stream**, so
-whoever next derives a floor should check whether it is time-of-day or something about those briefs.
-**Not established here.** **And do not shift the scale rows to match any of it** — the `775`, `774`, `773`
-and `772` warning stands.
+⚠ **Apply the standing rule: the floor row and the scale rows are two independent measurements.** The
+floor rose; **do not raise the scale rows to match.** Twelve of fourteen landing inside the current
+rows is the evidence that they are right as they stand.
 
-**Excluded for cause, so nobody hunts for them:** `compacted=yes` — #1962, #1977, #1978, #1979, #1988;
-`rescoped=yes` — #1967, #1976, #1982, #1994; **not a stream at all** — #1977, #1979, #1980 (the Backlog
-manager's long-lived window) and #1978, #1988, #1992 (the planner's own window, open since 11 November).
-**No `stream-usage:` comment** — #1963, #1964, #1974, #1990. **#1992's is the instructive one:** its
-stream was **archived by the user before it finished**, so its window can never be read. **That figure is
-lost for good, and it is the one failure mode the PR-comment mechanism does not survive.**
+---
 
-## WHAT `775` LEFT OWED
+## THE CORRECTION THAT MATTERS MOST: READ THE SYSTEM, AND READ IT AGAIN
 
-1. **`console-host-attach-schema`'s held worktree — GONE.** Not in `worktree.mjs list` any more.
-2. **`#plsso`'s UAT rehearsal and the empty product-administrator lists — UNREAD this session.** Carry it.
-3. **`#cjpzn`'s two values — UNREAD this session.** Carry it; every release still ends in a manual purge.
-4. **`#dnsgp`'s cause — UNREAD this session.** One look and one toggle, still his.
-5. **UAT and production `shelter_hosts` nullability — UNREAD.** `775`'s remedy still applies: **a bare
-   allow rule would fix the refused Management API read.**
-6. **`#shfil` and `#pimir` — UNREAD this session.** `#pimir`'s `drive-mirror.service` was last read
-   `failed`; he has been home with the decrypt key since 29 November, so **read it before quoting it.**
-7. **His unanswered question of 2026-11-25 — STILL UNANSWERED, and deliberately not raised**: he was
-   mid-plan or mid-correction all day.
+**Lutan corrected the planner eight times in this session, and every one was the same fault.** At the
+end he said: *"I'm really disappointed in the number of mistakes over the last 24 hours, more care is
+needed."* He is right. The pattern is worth more than the list, but the list is the evidence:
 
-## FIVE LESSONS, AND FOUR OF THEM ARE THE PLANNER'S OWN MISTAKES
+1. **"14 buildable, why only 5"** — counted on `main` **before folding in the backlog branch**, so it
+   missed a peer session's retags and two new items. **Sync, then count.**
+2. **His backlog page lists by TAG and never checks the TICK**, so finished work keeps appearing on
+   it. **56 ticked items still carry a `waiting:buildable` tag.**
+3. **`#rcptn` was ticked from code — the THIRD wrong close on that item.** The feature works and the
+   screen still failed him. **The bar is him opening the console and changing a receipt number.**
+4. **`#cpstr` was called his twice** — first as a review he could not perform, then as a production
+   upload — when the page was reachable on **test** all along. His words: *"if I can't navigate to the
+   page how can it be mine"*. **Nobody had checked whether he could reach it anywhere.**
+5. **`#tstrm` and `#othsg` were labelled "his hands" on a stream's say-so**, untested. Two of
+   `#tstrm`'s three remaining steps turned out to be the planner's.
+6. **`#39ov2` was recorded as on hold.** He had given a **requirement** — mail from
+   `cooperjaidee.org`, never Supabase — not a stop.
+7. **Production was quoted as `0.51.0` for hours.** It ran `0.52.0`. The figure came from backlog
+   prose.
+8. **Production's migration state was read ONCE and quoted three times**, across turns in which a peer
+   session applied both pending files during the release. By the time he said *"apply 0467"*, the
+   runner reported **`0 pending`**. His words: *"Why did you ask me if you should release it if it was
+   already released. Again you are making assumptions without checking the status of the system
+   first."*
 
-- **"NO SUCH EXCHANGE EXISTS" IS NOT A SENTENCE EITHER OF US CAN WRITE.** I told a peer session he had
-  not been asked about receipt-number setup and had given no answers. **He had — in another session.** No
-  session sees another's, so **the honest claim is "not in mine", and his own account outranks any
-  transcript.** This is the single most reusable line in the edition.
-- **DO NOT INVENT BUILDABLE WORK FROM AN ITEM'S PROSE.** On `#offbd` I wrote up "make a closed shelter's
-  address answer a closed page" as a gap. **The whole chain already existed** (`worker/shelter.mjs`,
-  `src/lib/public-site-request.ts`, `LockedLanding.tsx`). A peer corrected me; I verified it myself and
-  dropped the edit. **Step zero exists because of this shape — and a planner is not exempt from it.**
-- **CHECK LIVE SESSIONS ON AN ITEM BEFORE ASKING HIM ANYTHING.** I put two `#offbd` questions to him that
-  another session was asking at the same moment. **He answered twice.** `list_sessions` is one call.
-- **A SETTLED PROOF IS SETTLED.** The UPS backstop was re-measured and re-litigated three times in one
-  day until he stopped it: *"This has already been settled by the backlog manager and all the previous
-  testing. We are wasting time and tokens. Enough — stop. Reprosicuting proofs is a waste of everyone's
-  time."* **His own run is the reading: 2 hours of continuous battery load for 10% consumption, measured
-  by voltage drop, logs on the Pi.** Do not ask for it again.
-- **A SELF-CONTRADICTING BRIEF SHIPS A REAL CONSEQUENCE.** The deliverability brief said both *"send
-  through the path this feature would really use"* and *"DO NOT BUILD THE FEATURE IN THIS PR"*. **A real
-  sign-in email with a dead link landed in his inbox.** Read every brief for the two instructions that
-  cannot both be obeyed, and **no further sign-in test mail from a non-CooperJaidee sender.**
+**THE RULE THAT WOULD HAVE CAUGHT ALL EIGHT, AND IT IS STRONGER THAN "MEASURE THE SYSTEM": a reading
+has a timestamp, and this project runs three or four peer sessions acting on the same system at once.
+Re-read immediately before you state a status or ask him to decide on one — not once per session.**
+**Number 8 is the proof: the reading was correct when taken and false when used.**
 
-**One that is not a mistake, and is worth keeping:** **a symptom shared by every page of a section is a
-property of the SECTION, not of the page you are investigating.** The Cooper page was missing from the
-sitemap — so is every platform page, because `PLATFORM_SEARCH` is `closed`. **Check one sibling before
-counting a symptom as evidence.**
+---
+
+## WHAT `0.52.1` FOUND, AND IT IS THE ARGUMENT FOR RELEASING OFTEN
+
+The release turned a pool of five buildable items into fourteen, and the new ones are real: a false
+statement in `docs/release-procedure.md` (`#rbdoc`); `deploy.mjs --plan` warning that a release
+*would* be mailed when it could not be (`#plnml`); two leftover `.invalid` trial hosts making every
+test deploy print a false attach (`#tstiv`); the `public-views` CI job with **~90 seconds of headroom
+against its own 5-minute timeout** (`#pvtmo`); and the production Worker still lacking both Cloudflare
+attach values (`#cfdpi`).
+
+**Two are faults in work that shipped the same night**, which is the honest part: `#cprph` (Cooper's
+photograph went into the home page's hero box, because **that box has no label at all**) and `#uegrb`
+(nothing can read `shelters.uses_environment_google` back, so **the one change named as the release's
+silent-failure risk was the one change the release could not verify**).
+
+**The lesson from `#uegrb` outlives the column: a migration whose whole effect is one value should
+ship with the read that proves it.**
+
+---
+
+## PROCESS FAULTS OF THE PLANNER'S OWN
+
+- **THE MODEL ID IS `claude-sonnet-5-5`.** A bare `sonnet-5-5` was passed to `start_session` for all
+  three of batch 1; **the call SUCCEEDED and each session died on its first turn**, because the id is
+  only resolved when a session takes a turn. **A successful start does not prove the dials.** Lutan
+  re-dialled all three himself. **Read one back before starting the rest.**
+- **The planner edited `#tstrm` while a peer session was actively building it**, having been told it
+  was theirs. **Check `list_sessions` before touching an item another session owns.**
+- **A stream merged PR #2014 with `backlog-tags` RED** and corrected it in #2016. Every brief now says
+  to read **each check's conclusion**, not the overall state.
+- **Six PRs in `0.52.1` shared ONE copied test plan** (`#tpcpy`) — byte-identical apart from two
+  header rows, all naming a migration that had been renumbered — so five changes reached `main`
+  described by a plan that was not about them. **`check-test-plan.mjs` passed all six CORRECTLY**: an
+  unfilled sign-off is *still being written* and exits 0 by design. **Do not "fix" the checker.** The
+  missing reader at merge time is the stream itself.
+- **Sessions could not always be started from here.** Several `start_session` calls were refused
+  because he was on Remote Control, and one because the turn had been continued automatically. **When
+  that happens, hand back the list and say so in one line** — the worktrees and briefs are still good.
+
+---
 
 ## STILL OWED
 
-1. **A PRODUCTION DEPLOY OF `0.52.0`, WHICH IS HIS.** Production carries none of this session's work.
-2. **`#tstrm` — HIS RULING IS IN** (2026-12-02: the audit rows may go with a shelter we made for
-   ourselves). **It is not a flag:** `0121`'s `audit_log_no_update_delete` refuses every delete to
-   everyone, so this is a **narrowly scoped migration** that leaves the guard standing for every other
-   row, and **the prohibition on weakening it is unchanged.** Then the production run, which is his or the
-   planner's. **Do not generalise the ruling onto `#sndpt`**, whose audit rows are a real customer's.
-3. **`#cpstr` waits on HIM READING the finished Cooper page** and saying it is right. It is live on test,
-   English and Thai, verified independently. **Do not tick it for him.**
-4. **`#pcedt`** — the content editor redesign, his own direction: *"This page needs to be a mirror of the
-   pages just editible, the current layout is completely unusable."* **Sequenced after `#cprdr`** because
-   both reach `cooperText()`.
-5. **FOUND, NOT FIXED: `systemctl show lanna-care-test -p User` prints `User=root`**, so every test deploy
-   keeps putting root-owned files inside the test clone. **Changing the unit is `/etc` and his.**
-6. **`.plan-day.md` for the day's last four plans**, and **the fourteen leftover worktrees.**
+- **`776`'s carry-over, still unread:** `#cjpzn`'s two purge values; `#dnsgp`'s cause; UAT/production
+  `shelter_hosts` nullability; `#shfil` and `#pimir`; his unanswered question of 2026-11-25.
+- **His own hands:** the DNS records on `cooperjaidee.org` for the sign-in mail (`#39ov2` — the sender
+  is settled: Resend via Supabase custom SMTP, free); the Entra trial (`#othsg`); moving Cooper's
+  photograph out of the home hero box (`#cprph`); the production Pi release plus **one manual backup
+  run**, not a night's wait (`#bkloc`); and the `MAXAGE` script PR #2014 left him.
+- **Offered and unanswered:** stripping the stale `waiting:` tags from the 56 ticked items, which is
+  what makes his backlog page show finished work as buildable.
