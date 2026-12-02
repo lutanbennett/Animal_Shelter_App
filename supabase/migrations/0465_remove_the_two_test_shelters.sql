@@ -49,6 +49,11 @@ begin
   -- The append-only guard, off for this transaction only. Re-enabled at the end of this block, and
   -- rolled back with everything else if anything below raises.
   alter table public.audit_log disable trigger audit_log_no_update_delete;
+  -- roles_guard_fixed (0132) refuses to delete a fixed Admin role, and Test555 has one; the shelter
+  -- cannot go while its roles remain. Found by the production DRY RUN, which is why that step exists.
+  -- Same treatment and same blast radius as the line above: off for this transaction only, re-enabled
+  -- below, and rolled back with everything else if anything raises.
+  alter table public.roles disable trigger roles_guard_fixed;
 
   -- 1. Every public table carrying shelter_id, read from the catalogue rather than hard-coded, so a
   --    table added since this was written is still cleared. audit_log and shelters are done after.
@@ -78,6 +83,7 @@ begin
   raise notice '0465:   audit_log: % row(s)', v_n;
 
   alter table public.audit_log enable trigger audit_log_no_update_delete;
+  alter table public.roles enable trigger roles_guard_fixed;
 
   if exists (select 1 from public.shelters where key in ('test123', 'test555')) then
     raise exception '0465: a test shelter survived the removal';
