@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { validateInputs, verifyWithGoogle, buildConnectSql } from "./lib/connect-shelter-drive.mjs";
 import { encryptSecret, decryptSecret } from "../src/lib/google/drive-credentials-crypto.ts";
-import { decideCredentials, decideRootFolder, credentialsFromRow, FALLBACK_SHELTER_KEY } from "../src/lib/google/shelter-drive-decide.ts";
+import { decideCredentials, decideRootFolder, credentialsFromRow } from "../src/lib/google/shelter-drive-decide.ts";
 
 const KEY = Buffer.alloc(32, 5).toString("base64");
 const good = { shelterKey: "second", folderId: "1AbCdEfGhIjKlMnOpQ", clientId: "123-abc.apps.googleusercontent.com", clientSecret: "GOCSPX-secretvalue", refreshToken: "1//0gRefreshTokenValue" };
@@ -45,13 +45,13 @@ const lannaEnv = () => { process.env.GOOGLE_OAUTH_CLIENT_ID = "lanna-id"; proces
 
 test("a shelter with no row, or an incomplete one, is refused rather than given Lanna's variables", async () => {
   lannaEnv();
-  await assert.rejects(decideCredentials(null, "second"), /not connected/);
+  await assert.rejects(decideCredentials(null, false), /not connected/);
   await assert.rejects(decideCredentials(null, undefined), /not connected/);
-  await assert.rejects(decideCredentials(await rowFor({ refresh_token_enc: null }), "second"), /incomplete/);
+  await assert.rejects(decideCredentials(await rowFor({ refresh_token_enc: null }), false), /incomplete/);
 });
 test("Lanna with no row still uses the environment variables, unchanged", async () => {
   lannaEnv();
-  const c = await decideCredentials(null, FALLBACK_SHELTER_KEY);
+  const c = await decideCredentials(null, true);
   assert.equal(c.source, "env"); assert.equal(c.clientId, "lanna-id"); assert.equal(c.cacheKey, "env");
 });
 test("a shelter with a complete row uses its own account, not the environment's", async () => {
@@ -60,8 +60,8 @@ test("a shelter with a complete row uses its own account, not the environment's"
   assert.equal(c.source, "shelter"); assert.equal(c.refreshToken, "rt"); assert.equal(c.cacheKey, "s1");
 });
 test("folder: another shelter with none gets null, never Lanna's; Lanna keeps the variable; an own folder wins", () => {
-  assert.equal(decideRootFolder(null, "second", "LANNA_FOLDER"), null);
-  assert.equal(decideRootFolder("  ", "second", "LANNA_FOLDER"), null);
-  assert.equal(decideRootFolder(null, FALLBACK_SHELTER_KEY, "LANNA_FOLDER"), "LANNA_FOLDER");
-  assert.equal(decideRootFolder("OWN", "second", "LANNA_FOLDER"), "OWN");
+  assert.equal(decideRootFolder(null, false, "LANNA_FOLDER"), null);
+  assert.equal(decideRootFolder("  ", false, "LANNA_FOLDER"), null);
+  assert.equal(decideRootFolder(null, true, "LANNA_FOLDER"), "LANNA_FOLDER");
+  assert.equal(decideRootFolder("OWN", false, "LANNA_FOLDER"), "OWN");
 });

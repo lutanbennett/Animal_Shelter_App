@@ -1,7 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { decideCalendar, envCalendarCreds } from "./shelter-calendar-decide.ts";
-import { FALLBACK_SHELTER_KEY } from "./shelter-drive-decide.ts";
 import { encryptSecret } from "./drive-credentials-crypto.ts";
 
 const KEY = Buffer.alloc(32, 7).toString("base64");
@@ -23,24 +22,24 @@ const row = async (over = {}) => ({
 });
 
 test("a second shelter with no row is refused, never routed to the fallback shelter's calendar", async () => {
-  const r = await decideCalendar(null, "other-shelter");
+  const r = await decideCalendar(null, false);
   assert.equal(r.state, "not_configured");
   assert.ok(!("creds" in r));
 });
 
 test("a shelter with no key and no row is refused too", async () => {
-  assert.equal((await decideCalendar(null, null)).state, "not_configured");
+  assert.equal((await decideCalendar(null, false)).state, "not_configured");
 });
 
 test("the fallback shelter with no row keeps the environment calendar", async () => {
-  const r = await decideCalendar(null, FALLBACK_SHELTER_KEY);
+  const r = await decideCalendar(null, true);
   assert.equal(r.state, "configured");
   assert.equal(r.creds.calendarId, "main-cal@group.calendar.google.com");
   assert.equal(r.creds.source, "env");
 });
 
 test("a shelter with its own row uses its own calendar, never the environment's", async () => {
-  const r = await decideCalendar(await row(), "other-shelter");
+  const r = await decideCalendar(await row(), false);
   assert.equal(r.state, "configured");
   assert.equal(r.creds.calendarId, "second-cal@group.calendar.google.com");
   assert.equal(r.creds.refreshToken, "rtok");
@@ -48,11 +47,11 @@ test("a shelter with its own row uses its own calendar, never the environment's"
 });
 
 test("an incomplete row is refused, even for the fallback shelter: it does not fall back to the environment", async () => {
-  assert.equal((await decideCalendar(await row({ calendar_id: null }), FALLBACK_SHELTER_KEY)).state, "not_configured");
+  assert.equal((await decideCalendar(await row({ calendar_id: null }), true)).state, "not_configured");
 });
 
 test("a dead token is reported as dead, not as configured", async () => {
-  const r = await decideCalendar(await row({ token_status: "dead", last_error: "invalid_grant" }), "x");
+  const r = await decideCalendar(await row({ token_status: "dead", last_error: "invalid_grant" }), false);
   assert.equal(r.state, "dead");
   assert.equal(r.error, "invalid_grant");
 });

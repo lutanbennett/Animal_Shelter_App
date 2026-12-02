@@ -1,8 +1,11 @@
 import { DriveCredentialsError, decryptSecret } from "./drive-credentials-crypto";
-import { FALLBACK_SHELTER_KEY } from "./fallback-shelter-key";
 
-/** The pure half of the per-shelter Drive rules: no I/O and no Next imports, so tests can load it. */
-export { FALLBACK_SHELTER_KEY };
+/**
+ * The pure half of the per-shelter Drive rules: no I/O and no Next imports, so tests can load it.
+ *
+ * "usesEnvironment" is shelters.uses_environment_google (0467): this shelter, with no row of its own, keeps using the environment's
+ * Google settings. It replaced the literal FALLBACK_SHELTER_KEY = "lanna" (#shfbk), so a shelter's key may be renamed freely.
+ */
 
 export type DriveCredentials = {
   /** Token-cache key: one cached access token per Google account. */
@@ -53,12 +56,12 @@ export async function credentialsFromRow(row: DriveCredentialRow): Promise<Drive
 
 /**
  * The decision, with no I/O so it can be tested: given what the database holds for the shelter being served, which
- * credentials apply, or a refusal. `row` is that shelter's credentials row (null if none), `shelterKey` its shelters.key.
+ * credentials apply, or a refusal. `row` is that shelter's credentials row (null if none), `usesEnvironment` its shelters.uses_environment_google.
  */
-export async function decideCredentials(row: DriveCredentialRow | null, shelterKey: string | null | undefined): Promise<DriveCredentials> {
+export async function decideCredentials(row: DriveCredentialRow | null, usesEnvironment: boolean | null | undefined): Promise<DriveCredentials> {
   // A staged row is a consent waiting for its files to be moved: it is NOT the shelter's account yet (#rqv5c), so it is read as no row.
   if (row && !row.staged) return credentialsFromRow(row);
-  if (shelterKey === FALLBACK_SHELTER_KEY) return fromEnv();
+  if (usesEnvironment === true) return fromEnv();
   throw new DriveCredentialsError("This shelter has not connected a Google Drive account yet.");
 }
 
@@ -67,10 +70,10 @@ export async function decideCredentials(row: DriveCredentialRow | null, shelterK
  * Which Drive folder: the shelter's own, else (the fallback shelter only) the environment's. Part 9 (#o2iyh): any other
  * shelter with no folder of its own gets null, never Lanna's folder in Lanna's Google account.
  */
-export function decideRootFolder(own: string | null | undefined, shelterKey: string | null | undefined, fallback: string | null): string | null {
+export function decideRootFolder(own: string | null | undefined, usesEnvironment: boolean | null | undefined, fallback: string | null): string | null {
   const mine = own?.trim();
   if (mine) return mine;
-  return shelterKey === FALLBACK_SHELTER_KEY ? fallback : null;
+  return usesEnvironment === true ? fallback : null;
 }
 
 /**
@@ -78,8 +81,8 @@ export function decideRootFolder(own: string | null | undefined, shelterKey: str
  * shelter, whose files are already in the environment's account: going live at consent would strand them (#rqv5c). A shelter with
  * no Drive yet goes live at once (nothing to strand); an existing row keeps its own state, so a reconnect cannot unstage or stage it.
  */
-export function stageConsent(hasRow: boolean, shelterKey: string | null | undefined): boolean {
-  return !hasRow && shelterKey === FALLBACK_SHELTER_KEY;
+export function stageConsent(hasRow: boolean, usesEnvironment: boolean | null | undefined): boolean {
+  return !hasRow && usesEnvironment === true;
 }
 
 /**

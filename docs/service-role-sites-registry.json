@@ -402,6 +402,11 @@
       "reason": "Installation monitoring (#stspl): turns the shelters.key a Drive-mirror alert row names into that shelter's id, so the mail goes to that shelter's admins (adminEmailsOf). Reads shelters.id only, by key, from the Worker cron, which carries no shelter."
     },
     {
+      "id": "src/lib/status/alerts.ts#runShelterId",
+      "classification": "cross-shelter",
+      "reason": "Installation monitoring (#stspl): with no shelter header (the Worker cron) the run is about the one shelter flagged shelters.uses_environment_google (0467), whose Google settings the environment carries. Reads shelters.id only, by that flag, to aim the mail at that shelter's admins."
+    },
+    {
       "id": "src/lib/status/health.ts#checkDriveMirror",
       "classification": "cross-shelter",
       "reason": "Installation monitoring (#pjmal): reads every shelters.key to match the Pi feed's per-shelter mirror tags (health-feed.ts shelterTag) back to shelters. Keys only; the mirror itself covers every shelter."

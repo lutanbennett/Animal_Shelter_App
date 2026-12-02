@@ -1,10 +1,9 @@
 import { DriveCredentialsError, decryptSecret } from "./drive-credentials-crypto";
-import { FALLBACK_SHELTER_KEY } from "./shelter-drive-decide";
 
 /**
  * The pure half of the per-shelter calendar rules (#calsh, app half; table: 0409). No I/O and no Next imports so a test
- * can load it. THE ONLY PLACE the four calendar environment variables are read, and only for the shelter keyed
- * FALLBACK_SHELTER_KEY with no row of its own: the fallback shelter is unchanged, every other shelter with no row is refused.
+ * can load it. THE ONLY PLACE the four calendar environment variables are read, and only for the shelter flagged
+ * uses_environment_google (0467) with no row of its own: the fallback shelter is unchanged, every other shelter with no row is refused.
  */
 export type CalendarCreds = {
   /** Token-cache key: one cached access token per Google account. */
@@ -53,7 +52,7 @@ export function envCalendarConfigured(): boolean {
  * Which calendar a shelter's visits go to, or why none. `row` is that shelter's credentials row (null if none),
  * `shelterKey` its shelters.key. Throws DriveCredentialsError only if a stored secret cannot be decrypted.
  */
-export async function decideCalendar(row: CalendarCredentialRow | null, shelterKey: string | null | undefined): Promise<CalendarResolution> {
+export async function decideCalendar(row: CalendarCredentialRow | null, usesEnvironment: boolean | null | undefined): Promise<CalendarResolution> {
   if (row) {
     if (!row.calendar_id || !row.oauth_client_id || !row.oauth_client_secret_enc || !row.refresh_token_enc) return { state: "not_configured" };
     if (row.token_status === "dead") return { state: "dead", error: row.last_error ?? "This shelter's calendar connection has stopped working." };
@@ -69,7 +68,7 @@ export async function decideCalendar(row: CalendarCredentialRow | null, shelterK
       },
     };
   }
-  if (shelterKey === FALLBACK_SHELTER_KEY) {
+  if (usesEnvironment === true) {
     const env = envCalendarCreds();
     return env ? { state: "configured", creds: env } : { state: "not_configured" };
   }

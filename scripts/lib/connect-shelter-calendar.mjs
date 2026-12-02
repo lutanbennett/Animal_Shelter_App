@@ -1,7 +1,6 @@
 // The logic behind scripts/connect-shelter-calendar.mjs (#calsh piece 1), kept apart so a test can run it with no network and no
 // database. Modelled on connect-shelter-drive.mjs. Everything here is either pure or takes its network call as an argument.
 import { encryptSecret } from "../../src/lib/google/drive-credentials-crypto.ts";
-import { FALLBACK_SHELTER_KEY } from "../../src/lib/google/fallback-shelter-key.ts";
 
 const CALENDAR_ID = /^[A-Za-z0-9._@#%+=-]{3,300}$/;
 const CLIENT_ID = /^[A-Za-z0-9._-]{10,300}$/;
@@ -27,9 +26,9 @@ export function validateInputs({ shelterKey, calendarId, clientId, clientSecret,
  * GOOGLE_CALENDAR_ID environment variable), so pointing a second shelter at that calendar violates nothing. Returns a sentence, or null.
  * The fallback shelter itself may of course name its own calendar.
  */
-export function refuseFallbackCalendar({ shelterKey, calendarId }, fallbackCalendarId) {
+export function refuseFallbackCalendar({ shelterKey, usesEnvironment, calendarId }, fallbackCalendarId) {
   const fb = (fallbackCalendarId ?? "").trim().toLowerCase();
-  if (!fb || shelterKey === FALLBACK_SHELTER_KEY) return null;
+  if (!fb || usesEnvironment === true) return null;
   if ((calendarId ?? "").trim().toLowerCase() === fb) {
     return `That calendar is the fallback shelter's own (GOOGLE_CALENDAR_ID). Pointing "${shelterKey}" at it would write this shelter's vet visits into another shelter's calendar. Nothing was stored.`;
   }
