@@ -3,6 +3,7 @@
 //   node scripts/populate-shelter-settings.mjs [--env test|uat|production] [--apply]
 import { loadEnv, parseEnvArg, projectRef } from "./lib/env.mjs";
 import { exitWith } from "./lib/exit.mjs";
+import { subjectLines } from "./lib/release-subject.mjs";
 import { unknownArgs, unknownArgsMessage } from "./lib/args.mjs";
 
 const args = process.argv.slice(2);
@@ -22,9 +23,12 @@ async function q(query) {
   if (!res.ok) { console.error(`query failed (HTTP ${res.status})`); throw Object.assign(new Error("query failed"), { exitCode: 2 }); }
   return body;
 }
-const shelters = await q("select id, key, drive_root_folder_id from shelters where key = 'lanna'");
+const shelters = await q("select id, key, drive_root_folder_id, short_name from shelters where key = 'lanna'");
 if (shelters.length !== 1) { console.error("No shelter keyed lanna here."); return 2; }
 const [s] = shelters;
+// Said before any write, every run: this script writes ONE column (drive_root_folder_id) and touches no name, so it cannot move a release-mail subject.
+console.log(`${s.key}: this script writes drive_root_folder_id only; names are not touched. Release mail, for the record:`);
+subjectLines(s.short_name ?? "").forEach((l) => console.log(l));
 if (s.drive_root_folder_id) { console.log(`${s.key}: already set (${s.drive_root_folder_id === root ? "matches the environment" : "DIFFERS from the environment"}); nothing to do.`); return 0; }
 if (!args.includes("--apply")) { console.log(`${s.key}: empty; would set it to this environment's folder id. Re-run with --apply.`); return 0; }
 await q(`update shelters set drive_root_folder_id = '${root}' where id = '${s.id}' and drive_root_folder_id is null`);
