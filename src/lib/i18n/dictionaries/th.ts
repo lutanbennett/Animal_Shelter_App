@@ -1027,6 +1027,8 @@ const th: Dictionary = {
       tabConnections: "Google (ไดรฟ์และปฏิทิน)",
       tabWebsite: "เว็บไซต์",
       tabContact: "ติดต่อ",
+      tabReceipts: "ใบเสร็จ",
+      receiptsOpen: "เปิดการตั้งค่าใบเสร็จ",
       tabAccess: "สิทธิ์เข้าใช้",
       access: {
         title: "ผู้ที่เข้าสู่ระบบของศูนย์นี้ได้",
