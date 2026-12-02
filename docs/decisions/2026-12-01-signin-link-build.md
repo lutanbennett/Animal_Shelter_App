@@ -118,3 +118,17 @@ cookies and time; a stranger causes no send; the 429 path; and the pressed link 
 mailbox can sign in with the link instead, with no Microsoft tenant and no account sign-up. Microsoft still adds something only
 if a shelter wants single sign-on with Microsoft's own security (their 2-step, their account recovery) rather than its mailbox.
 That may change what the Entra tenant is worth. Not acted on here.
+
+## 7. The sender, checked against Lutan's requirement (2026-12-02, added at rescue)
+
+**His requirement: the mail comes FROM `cooperjaidee.org`, never Supabase's own sender.** The code here does not choose a
+sender: `requestSignInLink` calls `signInWithOtp`, and the From address is the Supabase project's own SMTP setting, so the
+code can neither satisfy nor break the requirement. It cannot fall back to Supabase's sender by itself, but a project with no
+custom SMTP would, so the requirement is met only by configuration: Resend as custom SMTP sending as
+`noreply@cooperjaidee.org`, settled by `2026-12-02-signin-mail-sender-cooperjaidee.md` (PR #2005, free). Its DNS records are
+Lutan's and are not yet added, and no project has been switched over. **So nothing can send as `cooperjaidee.org` yet, and
+the email choice must stay unticked on every shelter until the records are verified and the SMTP setting is changed.**
+No code change was needed.
+
+**Who may receive a link** was decided by Lutan on 2026-12-01 (section 2): only an address on a staff record in that shelter.
+A shared inbox several people read stays the awkward case; it is not solved here, and anyone who reads that inbox can sign in.
