@@ -11,7 +11,7 @@
 | PR | n/a: not yet — the PR does not exist at this commit |
 | Tested by / date | Claude / 2026-12-02 |
 | Carries a migration? | no |
-| Tested at SHA | `SHA` |
+| Tested at SHA | `abba5d4e3` |
 
 ## 1. Scope and risk
 
