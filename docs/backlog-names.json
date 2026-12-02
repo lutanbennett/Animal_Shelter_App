@@ -140,5 +140,6 @@
   "achid": "Account holder chat IDs",
   "cjlgn": "Product login shows shelter name",
   "trltb": "Trial control on the wrong tab",
-  "sndbt": "One press makes a trial shelter"
+  "sndbt": "One press makes a trial shelter",
+  "cvkey": "Converted trial keeps its key"
 }
