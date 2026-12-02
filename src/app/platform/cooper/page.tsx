@@ -14,8 +14,8 @@ import { isPlatformHostname, platformHost, requestHost } from "@/lib/site-hosts"
 import { ProductNav } from "../about/ProductNav";
 
 /**
- * Cooper's page (#cpstr): the dog the product is named for. Words from the dictionaries with console lines over them, and live only
- * once his photograph is uploaded (see src/lib/site/cooper-page.ts). Plain links, no table read but this page's rows.
+ * Cooper's page (#cpstr): the dog the product is named for. Words from the dictionaries with console lines over them, always live,
+ * with his photograph beside the words once uploaded (see src/lib/site/cooper-page.ts). Plain links, no table read but this page's rows.
  */
 async function load() {
   const { t, locale } = await getT();
