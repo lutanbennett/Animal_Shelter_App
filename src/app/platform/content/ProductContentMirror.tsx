@@ -145,7 +145,7 @@ export function ProductContentMirror({ pages, canWrite, stepUpPath }: { pages: M
       <article className="mx-auto flex w-full max-w-3xl flex-col gap-5 rounded-xl border border-border bg-background p-6" lang={lang} data-page={page.id}>
         {page.kind === "cooper" && (
           <p className={`rounded border border-border bg-surface p-3 text-sm ${page.live ? "text-success" : "text-foreground"}`}>
-            {page.live ? c.cooperLive : c.cooperNotLive} {c.cooperPhotoHelp}
+            {page.live ? c.cooperLive : c.cooperNotLive}
           </p>
         )}
         {page.slots.map((s, i) => {
