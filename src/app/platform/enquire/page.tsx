@@ -15,7 +15,7 @@ export default async function EnquirePage() {
   const { t } = await getT();
   const e = t.admin.productAdmin.enquiry;
   return (
-    <main data-public-site className="flex flex-1 flex-col gap-6 p-6">
+    <main data-public-site data-product-site className="flex flex-1 flex-col gap-6 p-6">
       <div>
         <h1 className="text-2xl font-semibold text-foreground">{e.title}</h1>
         <p className="max-w-prose text-sm text-muted">{e.intro}</p>
