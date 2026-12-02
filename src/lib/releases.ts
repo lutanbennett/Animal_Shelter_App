@@ -70,6 +70,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "In the product console, “Mark as a trial” and its end date are now a step on a shelter’s Setup tab, beside the Admin role and the starting content, instead of on the Close tab. It is optional, so no shelter shows as unfinished for not being a trial. Converting or retiring a trial stays on Close.", admin: true },
   "The product’s colours now come from Cooper’s own coat: the orange and terracotta are now his golden copper and warm brown, on the website and in the app. Nothing moves and nothing is harder to read.",
   { text: "The product site’s content screen now looks like the pages themselves: choose a page, switch between English and Thai, and change any words or photograph right where it sits. Words that come from the app itself are shown too, so Cooper’s page is no longer blank. Cooper’s page is now always listed in the product site’s menu; his photograph appears beside the words once it is uploaded.", admin: true },
 ];
