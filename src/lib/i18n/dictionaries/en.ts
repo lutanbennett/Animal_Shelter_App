@@ -2542,6 +2542,7 @@ const en = {
           stale: (v: { age: string | number }) =>
             `The newest backup is ${v.age} — the daily backup has not run since then. Check the backup job on the Pi (docs/pi-hosting.md, Backups on this Pi).`,
           none: "No backups of this database yet. Only production is backed up every day.",
+          notReported: "Can't tell yet: the backup job has not reported to this page. That does not mean the backups are missing. This clears once the job has run and written its report.",
           fail: "Couldn't find a recent backup.",
           ageDays: (v: { days: string | number }) =>
             `${v.days} days old`,

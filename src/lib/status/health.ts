@@ -259,6 +259,8 @@ export type BackupFacts = {
   env: string;
   newest: { name: string; createdAt: string; ageDays: number } | null;
   count: number;
+  /** The Pi job has not written its status file yet, so nothing is known: not the same as "no backup found". */
+  notReported?: boolean;
 };
 
 /**
@@ -280,12 +282,10 @@ export async function checkBackup(): Promise<CheckOutcome<BackupFacts>> {
     const path = process.env.BACKUP_STATUS || (home ? `${home}/${BACKUP_STATUS_NAME}` : null);
     if (path) {
       const read = await readPiJob(BACKUP_SPEC, path, null);
-      const judged = backupOutcome(read, env);
-      if (read.facts.unreadable !== "missing") return judged;
-      // Not reported yet (no file): Drive is the second source. If it finds the backups, that is the truth; if not,
-      // say "not reported yet" rather than "none", because the Drive look can miss them (the fault this replaced).
-      const drive = await lookInDrive(env, scheduled).catch(() => null);
-      return drive?.facts?.newest ? drive : judged;
+      // No Drive look as a second source on the Pi: the app signs in to Drive as the shelter's account and the backups
+      // sit in the backup account's folder, so that look cannot find them whatever folder id it is given (#bkloc, measured
+      // 2026-12-02). A missing file is "not reported yet" (a neutral state), never "none found".
+      return backupOutcome(read, env);
     }
   }
   return lookInDrive(env, scheduled);
@@ -296,7 +296,7 @@ export function backupOutcome(j: PiJobJudgement, env: string, now = Date.now()):
   const b = j.facts.backup;
   const at = b?.newestAt ? Date.parse(b.newestAt) : NaN;
   const newest = b?.newest && Number.isFinite(at) ? { name: b.newest, createdAt: b.newestAt!, ageDays: Math.max(0, (now - at) / 86_400_000) } : null;
-  const facts: BackupFacts = { env: b?.env ?? env, newest, count: b?.count ?? 0 };
+  const facts: BackupFacts = { env: b?.env ?? env, newest, count: b?.count ?? 0, ...(j.facts.unreadable === "missing" ? { notReported: true } : {}) };
   return j.state === "ok" ? { state: "ok", facts } : { state: j.state, error: j.error, facts };
 }
 

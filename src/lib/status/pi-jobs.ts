@@ -241,7 +241,7 @@ export function unopenedJudgement(spec: PiJobSpec, err: unknown, where: string):
     // No file is not "no backups": the job writes it from its first run after this change reached the Pi (#bkloc).
     return {
       state: "warn",
-      error: `The daily backup has not reported yet: there is no status file at ${where}. It writes one each night from its first run with this release; until then this tile cannot say how recent the backups are.`,
+      error: `The daily backup has not reported yet: there is no status file at ${where}. It writes one every time it runs, from its first run with this release; until then this tile cannot say how recent the backups are.`,
       facts: { ...EMPTY, unreadable: "missing" },
     };
   }
