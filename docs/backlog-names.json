@@ -134,5 +134,7 @@
   "rcpsx": "Change a receipt series set wrongly",
   "nutmx": "Rejected MAXAGE line on the Pi",
   "pcedt": "Redesign the product content editor",
-  "cprdr": "Cooper page hidden despite photo"
+  "cprdr": "Cooper page hidden despite photo",
+  "wsovr": "ws override clears advisory",
+  "cjcol": "Colour scheme matching Cooper"
 }
