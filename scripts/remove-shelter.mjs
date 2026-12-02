@@ -122,7 +122,7 @@ begin
     end if;
     v_left := v_next;
   end loop;
-  ${scaffold ? `delete from public.audit_log where shelter_id = '${id}'; v_ok := v_ok || 'audit_log';` : ""}
+  ${scaffold ? `delete from public.audit_log where shelter_id = '${id}'; v_ok := v_ok || array['audit_log'];` : ""}
   ${dry}
   delete from public.shelters where id = '${id}' and key = '${key}';
   get diagnostics v_n = row_count;

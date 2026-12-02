@@ -50,7 +50,7 @@ Two fixture shelters: `tstrm-clear-fixture` (52 rows in the 6 non-audited tables
 
 `tstrm-audit-fixture` stays on dev: by design the tool cannot remove it, which is the point it proves.
 
-## The question for Lutan (not answered here, neither branch built)
+## The question for Lutan (ANSWERED 2026-12-02: yes, and the guard function was narrowed: see 2026-12-02-audit-row-scope.md)
 
 Whether `audit_log` rows for a shelter **we created for ourselves** may be removed with it, when the guard says no row is
 ever deleted. **They record our own test activity, not a shelter's history.** That fact is why this case is easy, and why
