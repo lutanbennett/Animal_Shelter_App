@@ -29,6 +29,8 @@ declare
   v_keys  text[];
   v_tbl   record;
   v_n     bigint;
+  v_pass  int;
+  v_left  int;
 begin
   select coalesce(array_agg(id order by key), '{}'), coalesce(array_agg(key order by key), '{}')
     into v_ids, v_keys
@@ -57,19 +59,38 @@ begin
 
   -- 1. Every public table carrying shelter_id, read from the catalogue rather than hard-coded, so a
   --    table added since this was written is still cleared. audit_log and shelters are done after.
-  for v_tbl in
-    select c.table_schema, c.table_name
-    from information_schema.columns c
-    join information_schema.tables t
-      on t.table_schema = c.table_schema and t.table_name = c.table_name and t.table_type = 'BASE TABLE'
-    where c.table_schema = 'public' and c.column_name = 'shelter_id'
-      and c.table_name not in ('audit_log', 'shelters')
-    order by c.table_name
-  loop
-    execute format('delete from %I.%I where shelter_id = any($1)', v_tbl.table_schema, v_tbl.table_name)
-      using v_ids;
-    get diagnostics v_n = row_count;
-    if v_n > 0 then raise notice '0465:   %: % row(s)', v_tbl.table_name, v_n; end if;
+  --
+  --    IN PASSES, BECAUSE THESE TABLES REFERENCE EACH OTHER. Alphabetical order put `roles` before
+  --    `user_roles`, which references it, so the first attempt failed on user_roles_role_id_fkey --
+  --    found by the production dry run. Rather than hand-order 115 tables and have the next foreign
+  --    key break it again, a table that cannot go yet is skipped and retried on the next pass. Each
+  --    pass must clear at least one table or we stop, so this cannot spin: a genuine cycle raises
+  --    rather than looping. The foreign keys decide the order, not a list someone has to maintain.
+  for v_pass in 1 .. 10 loop
+    v_left := 0;
+    for v_tbl in
+      select c.table_schema, c.table_name
+      from information_schema.columns c
+      join information_schema.tables t
+        on t.table_schema = c.table_schema and t.table_name = c.table_name and t.table_type = 'BASE TABLE'
+      where c.table_schema = 'public' and c.column_name = 'shelter_id'
+        and c.table_name not in ('audit_log', 'shelters')
+      order by c.table_name
+    loop
+      begin
+        execute format('delete from %I.%I where shelter_id = any($1)', v_tbl.table_schema, v_tbl.table_name)
+          using v_ids;
+        get diagnostics v_n = row_count;
+        if v_n > 0 then raise notice '0465:   %: % row(s) (pass %)', v_tbl.table_name, v_n, v_pass; end if;
+      exception when foreign_key_violation then
+        -- Something still points at these rows; a later pass clears it first.
+        v_left := v_left + 1;
+      end;
+    end loop;
+    exit when v_left = 0;
+    if v_pass = 10 then
+      raise exception '0465: % table(s) still could not be cleared after 10 passes', v_left;
+    end if;
   end loop;
 
   -- 2. The shelters themselves.
