@@ -4,7 +4,7 @@ import type { RefObject } from "react";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { MARK_COLORS, MARK_SIZES } from "@/lib/site/body";
 
-const swatch = { ink: "bg-[#2a2118]", action: "bg-[#b4461f]", accent: "bg-[#2e5b4a]" } as const;
+const swatch = { ink: "bg-[#2a2118]", action: "bg-[#8a5429]", accent: "bg-[#2e5b4a]" } as const;
 const button =
   "inline-flex min-h-11 min-w-11 items-center justify-center rounded border border-border bg-background px-2 text-sm text-foreground hover:bg-surface md:min-h-9 md:min-w-9";
 

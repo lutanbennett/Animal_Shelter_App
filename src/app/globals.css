@@ -10,8 +10,8 @@
   --foreground: #f5f5f5;
   --muted: #a1a1aa;
 
-  --primary: #ff9f0a;
-  --primary-hover: #ffb340;
+  --primary: #e0a064;
+  --primary-hover: #ecb887;
   --primary-foreground: #1a1100;
 
   --danger: #ff453a;
@@ -105,8 +105,8 @@
   --foreground: #18181b;
   --muted: #52525b;
 
-  --primary: #a84a07;
-  --primary-hover: #8a3c05;
+  --primary: #8a5429;
+  --primary-hover: #6b3f1d;
   --primary-foreground: #ffffff;
 
   --danger: #c0261a;
@@ -208,8 +208,8 @@
   --site-ink-soft: #4a4037;
   --site-ink-muted: #5e5247;
 
-  --site-action: #b4461f;
-  --site-action-hover: #8a3416;
+  --site-action: #8a5429;
+  --site-action-hover: #6b3f1d;
   --site-on-action: #ffffff;
   --site-accent: #2e5b4a;
   --site-accent-soft: #dcebe4;
@@ -219,7 +219,7 @@
   --site-footer: #2a2118;
   --site-on-footer: #f6f1e7;
   --site-on-footer-soft: #d9cdb9;
-  --site-footer-link: #f2a27e;
+  --site-footer-link: #e0b585;
 }
 
 /* The same system on the dev database: the action colour turns teal and the
