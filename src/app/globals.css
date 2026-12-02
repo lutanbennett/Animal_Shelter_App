@@ -303,7 +303,10 @@
    8.4:1; muted 5.8 / 6.8 / 5.0; action as text 4.9 on ground, 5.7 on card; white on action 6.2,
    on action-hover 8.9. The decorative border is 1.4 against the ground, which is the same role (and
    slightly better than) the website's own --site-line at 1.2; anything that must be SEEN as an
-   outline uses --site-line-cooper at 5.8. No bar was lowered. */
+   outline uses --site-line-cooper at 5.8. No bar was lowered.
+
+   These figures are now GATED, not just recorded: scripts/check-theme-contrast.mjs assembles this block
+   and the website block (resolving var()) in production, dev and UAT. #ctrsc */
 :root:has([data-product-site]) {
   color-scheme: light;
 

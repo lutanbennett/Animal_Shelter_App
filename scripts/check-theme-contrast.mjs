@@ -12,6 +12,10 @@
  * pairs such as `text-danger` on `bg-danger/10` are blended over the surface
  * they sit on, as the browser draws them.
  *
+ * The website's :root:has([data-public-site]) and the product pages'
+ * :root:has([data-product-site]) are assembled and checked too, resolving
+ * var() (see the scoped-palettes section; docs/decisions/2026-12-02-contrast-gate-sees-scoped-palettes.md).
+ *
  * Dev's teal (`:root[data-env="dev"]`) and UAT's indigo
  * (`:root[data-env="uat"]`) are checked too: each applies only under
  * the default theme (docs/decisions/2026-10-10-user-colour-themes.md).
