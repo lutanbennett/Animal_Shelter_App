@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { cancelledVisitLine } from "./calendar-notice.ts";
-import { DEFAULT_SHELTER_NAMES, namesFromRow } from "../shelter-names-default.ts";
+import { DEFAULT_SHELTER_NAMES, PRODUCT_NAMES, namesFromRow } from "../shelter-names-default.ts";
 
 // #g5z6q: a cron-composed notice names the shelter it is about, not the fallback. The cron calls the app with no
 // x-shelter-id, so the request-reading shelterNames() would answer with the fallback shelter's names there.
@@ -18,9 +18,10 @@ test("two shelters' rows compose two different cancelled-visit lines, neither th
   for (const l of [la, lb]) assert.ok(!l.includes(DEFAULT_SHELTER_NAMES.shortName));
 });
 
-test("an unpopulated shelter row still falls back per field, as before", () => {
-  assert.deepEqual(namesFromRow(null), DEFAULT_SHELTER_NAMES);
-  assert.deepEqual(namesFromRow({ display_name: "  ", short_name: "Own" }), { displayName: DEFAULT_SHELTER_NAMES.displayName, shortName: "Own" });
+test("an unpopulated shelter row falls back per field to the PRODUCT, never to a customer", () => {
+  assert.deepEqual(namesFromRow(null), PRODUCT_NAMES);
+  assert.deepEqual(namesFromRow({ display_name: "  ", short_name: "Own" }), { displayName: PRODUCT_NAMES.displayName, shortName: "Own" });
+  assert.notEqual(namesFromRow({}).displayName, DEFAULT_SHELTER_NAMES.displayName);
 });
 
 test("cron-reached files never call the request-reading shelterNames()", () => {
