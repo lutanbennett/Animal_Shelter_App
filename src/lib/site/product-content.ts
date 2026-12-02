@@ -101,7 +101,7 @@ export function renderedProductKeys(about: { features: Record<string, unknown>; 
  * when there is no photo), and `otherPages` and the `signIn*` lines are read from the dictionary by other files, so a row
  * for any of them changes nothing. KEEP IN STEP with src/app/platform/about/page.tsx and src/app/platform/cooper/page.tsx.
  */
-export const HOME_DRAWN = ["searchTitle", "metaDescription", "kicker", "heading", "lead", "seeMore", "navHome", "navLabel", "menuButton", "menuFeatures", "menuAbout", "backHome", "sampleNote", "claims", "featuresTitle", "bands", "whoTitle", "who", "whoMore", "joinTitle", "joinText", "enquire"] as const;
+export const HOME_DRAWN = ["searchTitle", "metaDescription", "kicker", "heading", "lead", "seeMore", "navHome", "navLabel", "menuButton", "menuFeatures", "menuAbout", "backHome", "sampleNote", "claims", "questionsTitle", "moreQuestions", "costTitle", "costText", "priceLine", "featuresTitle", "bands", "whoTitle", "who", "whoMore", "joinTitle", "joinText", "enquire"] as const;
 
 export function homeShape(about: Record<string, unknown>): Record<string, unknown> {
   const out: Record<string, unknown> = {};
