@@ -43,8 +43,8 @@ export function themeAttribute(theme: Theme): string | undefined {
  * copied from globals.css so each option shows itself whatever theme is on.
  */
 export const THEME_PREVIEW: Record<Theme, [string, string, string]> = {
-  dark: ["#121212", "#1c1c1e", "#ff9f0a"],
-  light: ["#f4f4f5", "#ffffff", "#a84a07"],
+  dark: ["#121212", "#1c1c1e", "#e0a064"],
+  light: ["#f4f4f5", "#ffffff", "#8a5429"],
   contrast: ["#000000", "#0a0a0a", "#b3ff1a"],
   magenta: ["#121212", "#1c1c1e", "#e033ff"],
 };

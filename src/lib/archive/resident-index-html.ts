@@ -147,7 +147,7 @@ const STYLES = `
     --border: #333338;
     --fg: #f5f5f5;
     --muted: #a1a1aa;
-    --accent: #ff9f0a;
+    --accent: #e0a064;
   }
   * { box-sizing: border-box; }
   body {
