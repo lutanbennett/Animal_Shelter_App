@@ -15,6 +15,8 @@ export const PRODUCT_COOPER_PAGE = "cooper";
 
 /** The questions page (#cjfaq): what a shelter asks before it enquires. Words in the dictionaries, so it is always live. */
 export const PRODUCT_FAQ = "/platform/faq";
+/** Positions in the FAQ page’s items shown on the Overview (#objin): how staff sign in, where records are kept, where photos go. The Overview reads the answers from the FAQ itself, so they cannot drift; if the FAQ items are reordered, update this. */
+export const PRODUCT_FAQ_ON_OVERVIEW = [1, 2, 3] as const;
 
 export const productFeaturePath = (slug: string, th = false): string => `${th ? "/th" : ""}/platform/features/${slug}`;
 
