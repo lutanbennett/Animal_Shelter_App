@@ -12,7 +12,7 @@
 | Dev server | n/a: no UI surface; this file is SQL only |
 | PR | opened with this plan |
 | Tested by / date | Claude, 2026-12-02 |
-| Carries a migration? | yes — `0464_remove_the_two_test_shelters.sql` |
+| Carries a migration? | yes — `0465_remove_the_two_test_shelters.sql` |
 | Tested at SHA | filled below from the gates run |
 
 ## 1. Scope and risk

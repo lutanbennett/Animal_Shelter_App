@@ -125,3 +125,17 @@ test("merged plan with a SHA_HERE header fails; a real SHA, n/a, and an unmerged
   assert.equal(check(withSha("n/a: gates could not run"), { merged: true }).code, 0);
   assert.equal(check(withSha("SHA_HERE")).code, 0); // not merged yet: still being written
 });
+
+// #tpcpy: a plan naming a migration that does not exist warns, never fails, and an
+// unfinished plan still exits 0 alongside it.
+test("a plan naming a missing migration warns and still exits 0, even unfinished", () => {
+  const named = COMPLETE.replace("## 1. Scope", "Migration: `0999_no_such_file.sql`\n\n## 1. Scope");
+  const done = check(named);
+  assert.equal(done.code, 0, done.text);
+  assert.match(done.text, /names 0999_no_such_file\.sql, which is not in supabase\/migrations/);
+  const half = check(named.replace(/^Result: pass$/m, "").replace("Someone", "<name>"));
+  assert.equal(half.code, 0, half.text);
+  assert.match(half.text, /still being written/i);
+  assert.match(half.text, /names 0999_no_such_file/);
+  assert.doesNotMatch(check(COMPLETE).text, /names \d{4}_/);
+});
