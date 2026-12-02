@@ -9,12 +9,12 @@
 |---|---|
 | Feature | Product content console as a mirror of the pages (#pcedt) |
 | Backlog item | `docs/backlog.md` → #pcedt |
-| Branch / worktree | `claude/content-mirror` @ `C:DevelopmentAnimal_Shelter_content-mirror` |
+| Branch / worktree | `claude/content-mirror` @ `C:\Development\Animal_Shelter_content-mirror` |
 | Dev server | `node scripts/worktree.mjs dev` → `http://localhost:3023` |
 | PR | pending: opened after this commit |
 | Tested by / date | Claude, 2026-12-02 |
 | Carries a migration? | no |
-| Tested at SHA | da8171323 |
+| Tested at SHA | 67862dfad |
 
 ## 1. Scope and risk
 
