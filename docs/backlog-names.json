@@ -142,5 +142,6 @@
   "trltb": "Trial control on the wrong tab",
   "sndbt": "One press makes a trial shelter",
   "cvkey": "Converted trial keeps its key",
-  "shfbk": "Customer name hard-coded in code"
+  "shfbk": "Customer name hard-coded in code",
+  "shnum": "Short number for each shelter"
 }
