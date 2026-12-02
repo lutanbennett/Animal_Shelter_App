@@ -5,9 +5,8 @@ import { notFound } from "next/navigation";
 import { getT } from "@/lib/i18n/get-t";
 import { isPlatformSearchOpen } from "@/lib/public-site";
 import { PRODUCT_COOPER, PRODUCT_COOPER_PAGE, PRODUCT_HOME } from "@/lib/platform-features";
-import { driveImageUrl } from "@/lib/google/drive-client";
 import { createClient } from "@/lib/supabase/server";
-import { loadProductPage, overlayProductText, productPhotoId } from "@/lib/site/product-content";
+import { loadProductPage, productImageUrl, overlayProductText, productPhotoId } from "@/lib/site/product-content";
 import { cooperHasContent, cooperText, storyParagraphs } from "@/lib/site/cooper-page";
 import { getSiteOrigin } from "@/lib/site-origin";
 import { isPlatformHostname, platformHost, requestHost } from "@/lib/site-hosts";
@@ -75,7 +74,7 @@ export default async function CooperPage() {
         </div>
         {photo && (
           <div className="relative aspect-[4/5] w-full overflow-hidden rounded-xl border border-border bg-surface">
-            <Image src={driveImageUrl(photo)} alt={photoAlt} fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" priority />
+            <Image src={productImageUrl(photo)} alt={photoAlt} fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" priority />
           </div>
         )}
       </section>

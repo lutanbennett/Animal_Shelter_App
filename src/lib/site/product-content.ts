@@ -119,3 +119,8 @@ export function homeShape(about: Record<string, unknown>): Record<string, unknow
 export function isRenderedKey(rendered: Map<string, Set<string>>, page: string, key: string): boolean {
   return rendered.get(page)?.has(key) ?? false;
 }
+
+/** A product page's picture: the product's own doorway, readable signed out even while the shelter's site is locked (#hrosb). Never /api/photos/. */
+export function productImageUrl(fileId: string): string {
+  return `/platform/photo/${fileId}`;
+}

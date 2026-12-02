@@ -7,9 +7,8 @@ import { getSiteOrigin } from "@/lib/site-origin";
 import { isPlatformHostname, platformHost, requestHost } from "@/lib/site-hosts";
 import Image from "next/image";
 import { productFeaturePath } from "@/lib/platform-features";
-import { driveImageUrl } from "@/lib/google/drive-client";
 import { createClient } from "@/lib/supabase/server";
-import { loadProductPage, overlayProductText, productPhotoId, productText } from "@/lib/site/product-content";
+import { loadProductPage, productImageUrl, overlayProductText, productPhotoId, productText } from "@/lib/site/product-content";
 import { ProductMockup } from "./ProductMockup";
 import { ProductNav } from "./ProductNav";
 
@@ -83,7 +82,7 @@ export default async function AboutPage() {
         </div>
         {heroPhoto ? (
           <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-border bg-surface">
-            <Image src={driveImageUrl(heroPhoto)} alt={heroAlt} fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
+            <Image src={productImageUrl(heroPhoto)} alt={heroAlt} fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
           </div>
         ) : (
           <ProductMockup mock={a.bands[0].mock} />
