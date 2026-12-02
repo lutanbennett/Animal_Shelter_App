@@ -144,5 +144,6 @@
   "cvkey": "Converted trial keeps its key",
   "shfbk": "Customer name hard-coded in code",
   "shnum": "Short number for each shelter",
-  "noscr": "No developer script runs a shelter"
+  "noscr": "No developer script runs a shelter",
+  "rlcrd": "Assign the cards to staff roles"
 }
