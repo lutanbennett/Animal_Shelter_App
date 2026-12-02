@@ -11,7 +11,6 @@ import { type CheckOutcome, redactSecrets } from "./run";
 import { renderedBy } from "./runtime";
 import { type AlertAudience, CHECK_SCOPE, type RunShare, audienceId, openRowsFor, parseShelterRowKey, runMailFor, shelterRowKey } from "./scope";
 import { adminEmailsOf } from "@/lib/google/shelter-drive-tokens";
-import { FALLBACK_SHELTER_KEY } from "@/lib/google/fallback-shelter-key";
 import { platformHost } from "@/lib/site-hosts";
 import { actingShelterId } from "@/lib/supabase/acting-shelter";
 import { productAdminEmails } from "../../../worker/product-admins.mjs";
@@ -237,7 +236,8 @@ async function runShelterId(): Promise<string | null> {
   } catch {
     /* no request scope */
   }
-  return shelterIdByKey(FALLBACK_SHELTER_KEY);
+  const { data } = await createAdminClient().from("shelters").select("id").eq("uses_environment_google", true).maybeSingle();
+  return (data?.id as string | undefined) ?? null;
 }
 
 export type Mail = { subject: string; text: string; html: string };

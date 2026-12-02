@@ -50,7 +50,7 @@ export async function completeConnect(kind: ConnectKind, code: string, origin: s
   if (!tok.refresh_token) return { ok: false, reason: "no_refresh_token" };
 
   const db = createAdminClient({ shelterId });
-  const { data: shelter } = await db.from("shelters").select("key, name, drive_root_folder_id").eq("id", shelterId).maybeSingle();
+  const { data: shelter } = await db.from("shelters").select("key, name, drive_root_folder_id, uses_environment_google").eq("id", shelterId).maybeSingle();
   if (!shelter) return { ok: false, reason: "store" };
   const shelterKey = shelter.key as string;
   const base = { clientId: c.clientId, clientSecret: c.clientSecret, refreshToken: tok.refresh_token };
@@ -61,7 +61,7 @@ export async function completeConnect(kind: ConnectKind, code: string, origin: s
     if (kind === "drive") {
       const { data: existing } = await db.from("shelter_drive_credentials").select("shelter_id, staged").eq("shelter_id", shelterId).maybeSingle();
       // A row that is already staged stays staged on a reconnect: the move has not happened, so the folder must not be repointed either.
-      if (existing?.staged || stageConsent(!!existing, shelterKey)) {
+      if (existing?.staged || stageConsent(!!existing, shelter.uses_environment_google as boolean)) {
         // The shelter already has files in the environment's account. Prove the token, store it STAGED, and touch nothing else: no folder is
         // made and drive_root_folder_id is not changed (that would repoint every read at an account that cannot see the files).
         // scripts/drive-move-to-shelter-account.mjs copies the files, remaps the ids and makes this row live in one statement (#rqv5c).
@@ -131,7 +131,7 @@ export async function completeConnect(kind: ConnectKind, code: string, origin: s
       if (!made.ok || !cal.id) return { ok: false, reason: "google" };
       calendarId = cal.id;
     }
-    const input = { shelterKey, calendarId, accountEmail: email, ...base };
+    const input = { shelterKey, usesEnvironment: shelter.uses_environment_google as boolean, calendarId, accountEmail: email, ...base };
     if (validateCalendar(input).length) return { ok: false, reason: "google" };
     if (refuseFallbackCalendar(input, process.env.GOOGLE_CALENDAR_ID)) return { ok: false, reason: "fallback_calendar" };
     await verifyCalendar(input);

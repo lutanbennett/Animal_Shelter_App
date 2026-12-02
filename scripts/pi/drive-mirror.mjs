@@ -274,7 +274,7 @@ const planned = () =>
       // reading it the moment it closes, as every Worker job does (docs/decisions/2026-11-21-closed-shelter-jobs.md). Before
       // this, a shelter that left and revoked our access made the whole mirror fail and raised a driveMirror:<key> alert
       // every night. Its copy already on the Pi is kept: the gone-pass judges only walks that completed this run.
-      shelters: await rest("shelters", "id,key,drive_root_folder_id", "&archived_at=is.null"),
+      shelters: await rest("shelters", "id,key,drive_root_folder_id,uses_environment_google", "&archived_at=is.null"),
       rows: await rest(
         "shelter_drive_credentials",
         "shelter_id,oauth_client_id,oauth_client_secret_enc,refresh_token_enc,staged",

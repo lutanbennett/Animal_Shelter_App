@@ -6,7 +6,7 @@ import { DEFAULT_SHELTER_NAMES, PRODUCT_NAMES, namesFromRow, type ShelterNames }
 /**
  * The Drive folder the shelter being served keeps its files under (shelters.drive_root_folder_id, 0397).
  * Falls back to GOOGLE_DRIVE_ROOT_FOLDER_ID when there is no request (a cron job, a script), or when the shelter is the
- * fallback shelter (FALLBACK_SHELTER_KEY) with no value yet, so Lanna behaves exactly as before. Any other shelter with no
+ * fallback shelter (shelters.uses_environment_google) with no value yet, so Lanna behaves exactly as before. Any other shelter with no
  * folder gets null: it never reads Lanna's.
  * Returns null only when neither is set; callers keep their own "not configured" message.
  */
@@ -19,8 +19,8 @@ export async function driveRootFolderId(): Promise<string | null> {
     return fallback; // no request scope
   }
   if (!shelterId) return fallback;
-  const { data } = await createAdminClient({ shelterId }).from("shelters").select("key, drive_root_folder_id").eq("id", shelterId).maybeSingle();
-  return decideRootFolder(data?.drive_root_folder_id as string | null | undefined, data?.key as string | null | undefined, fallback);
+  const { data } = await createAdminClient({ shelterId }).from("shelters").select("uses_environment_google, drive_root_folder_id").eq("id", shelterId).maybeSingle();
+  return decideRootFolder(data?.drive_root_folder_id as string | null | undefined, data?.uses_environment_google as boolean | null | undefined, fallback);
 }
 
 /**

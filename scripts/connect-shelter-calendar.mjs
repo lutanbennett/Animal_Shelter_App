@@ -29,6 +29,18 @@ const input = {
 };
 const bad = validateInputs(input);
 if (bad.length) { console.error(`Missing or malformed: ${bad.join(", ")}. See the usage at the top of this file.`); return 2; }
+// Whether this shelter is the one using the environment's Google settings is a column (0467), not its key: ask the database.
+// The key passed validateInputs (letters, digits, hyphen), so it is safe inside the quoted literal.
+{
+  const r = await fetch(`https://api.supabase.com/v1/projects/${projectRef(env)}/database/query`, {
+    method: "POST", headers: { Authorization: `Bearer ${env.SUPABASE_ACCESS_TOKEN}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ query: `select uses_environment_google from shelters where key = '${input.shelterKey}'` }),
+  });
+  const rows = await r.json().catch(() => null);
+  if (!r.ok || !Array.isArray(rows)) { console.error(`Could not read the shelter (HTTP ${r.status}); nothing was stored.`); return 1; }
+  if (!rows.length) { console.error(`No shelter has the key "${input.shelterKey}"; nothing was stored.`); return 1; }
+  input.usesEnvironment = rows[0].uses_environment_google === true;
+}
 const refusal = refuseFallbackCalendar(input, env.GOOGLE_CALENDAR_ID ?? process.env.GOOGLE_CALENDAR_ID);
 if (refusal) { console.error(refusal); return 1; }
 const key = env.DRIVE_CREDENTIALS_KEY ?? process.env.DRIVE_CREDENTIALS_KEY;
