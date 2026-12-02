@@ -83,7 +83,7 @@ gates: typecheck=0 lint=0 test=0 build=0
 - [x] Backlog items ticked on this branch (#herom, #diffs, #objin); #pcost deliberately left open
 - [x] Decision file `docs/decisions/2026-12-02-product-overview-sells.md`
 - [ ] README still accurate — n/a: nothing it describes changed
-- [ ] Release notes — n/a: not true on the day it ships; production's stored rows override the new headline until edited in /platform/content
+- [ ] **Release notes.** Would a shelter user notice this change? n/a: a note would not be true on the day it ships: production's stored rows override the new headline until edited in /platform/content
 - [x] Commit messages say why
 - [x] Claims were measured: the old headline surviving on screen was seen, and traced to the stored rows
 
