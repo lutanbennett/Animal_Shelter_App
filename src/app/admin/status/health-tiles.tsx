@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { backupTileCase } from "@/lib/status/backup-tile";
 import Link from "next/link";
 import { actingShelterId } from "@/lib/supabase/acting-shelter";
 import { formatDate, formatDateTime } from "@/lib/format";
@@ -378,19 +379,18 @@ export async function Health({
       {show("backup") && (
         <Tile title={x.backup.title} result={r.backup} t={t} locale={locale}>
           <p>
-            {!backup
-              ? x.backup.fail
-              : !backup.newest
-                ? r.backup.state === "off"
-                  ? x.backup.none
-                  : x.backup.fail
-                : r.backup.state === "ok"
-                  ? x.backup.ok({
-                      time: formatDateTime(backup.newest.createdAt, locale),
-                      age: ageText(t, backup.newest.ageDays),
-                      count: backup.count,
-                    })
-                  : x.backup.stale({ age: ageText(t, backup.newest.ageDays) })}
+            {(() => {
+              const c = backupTileCase(r.backup.state, backup);
+              return c === "ok" && backup?.newest
+                ? x.backup.ok({ time: formatDateTime(backup.newest.createdAt, locale), age: ageText(t, backup.newest.ageDays), count: backup.count })
+                : c === "stale" && backup?.newest
+                  ? x.backup.stale({ age: ageText(t, backup.newest.ageDays) })
+                  : c === "none"
+                    ? x.backup.none
+                    : c === "notReported"
+                      ? x.backup.notReported
+                      : x.backup.fail;
+            })()}
           </p>
         </Tile>
       )}
