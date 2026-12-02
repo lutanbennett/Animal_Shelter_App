@@ -237,6 +237,11 @@
       "reason": "Reads and writes carry .eq(\"shelter_id\", acting shelter) and inserts stamp shelter_id explicitly (a service-role write is not stamped by the database); with no acting shelter the call refuses or returns nothing. The adopter scope (adopter_may_submit placement) is unchanged: this only adds the shelter fence."
     },
     {
+      "id": "src/lib/auth/sign-in-link.ts#mayReceiveSignInLink",
+      "classification": "filtered",
+      "reason": "The user_roles read carries .eq(\"shelter_id\", acting shelter) and refuses with no acting shelter; the login list is matched against that shelter staff only. Returns one boolean, never shown to the caller."
+    },
+    {
       "id": "src/lib/animal-reports/photo-retention.ts#runReportPhotoRetention",
       "classification": "cross-shelter",
       "reason": "Retention sweep: clears expired report photos across every shelter's animal_reports, run by the bearer-keyed cron route. A platform job by design; it acts by age, not by tenant."
