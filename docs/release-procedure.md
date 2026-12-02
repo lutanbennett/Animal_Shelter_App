@@ -791,6 +791,25 @@ once** — a bad or expired token, a deleted Worker, bad config, a DNS error of 
 **A deploy that landed on a retry is worth one line in the release record** — the `DNS-RETRY` lines
 and which retry landed it. That record is what `#dnsgp` is still waiting for.
 
+### Before the production Worker deploy: the two Cloudflare values reach the Worker AND the Pi, in two steps (#nodep)
+
+**Production's "Attach now" button needs `CLOUDFLARE_WORKERS_DOMAIN_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` on BOTH machines,
+and the Worker deploy alone gives it only one.** Demonstrated on test, 2026-12-02: after
+`node scripts/deploy.mjs --env test --secrets --no-mail` ("19 secrets successfully created", both names among them) the
+Pi still had neither, and the Pi is what serves the console's pages, so every press would have answered "no Cloudflare
+key" (`cfNoToken`). Both names are `where: "both"` in `scripts/lib/runtime-config.mjs`. Do both, in this order:
+
+1. **The Worker:** `node scripts/deploy.mjs --env production --secrets` (this release's deploy below, with `--secrets`
+   so the two names are pushed).
+2. **The Pi:** append the two names to the production checkout's `.env.local` **over ssh with each value on stdin, never
+   on the command line** (a command line is read by `ps` and kept in shell history; take a timestamped backup of the file
+   first), run `node scripts/pi/write-env.mjs --env production` there to regenerate `.env.production.local`, confirm the
+   file now carries both names (key names only; print no value), then `sudo systemctl restart lanna-care`.
+
+Skip step 2 and the Worker looks right while the button fails on the Pi. Never write a value into this repository, a PR
+or a command line. Which Cloudflare permission the token holds, and what to expect from a press:
+`docs/decisions/2026-11-29-shelter-address-no-deploy.md`.
+
 ### Worker, production — Lutan runs this
 
 ```bash
