@@ -93,18 +93,61 @@ begin
     end if;
   end loop;
 
-  -- 2. The shelters themselves.
-  delete from public.shelters where id = any(v_ids);
-  get diagnostics v_n = row_count;
-  raise notice '0465:   shelters: % row(s)', v_n;
-
-  -- 3. Their audit history LAST, so the rows written by steps 1 and 2 go with it.
+  -- 2. The audit history goes BEFORE the shelter, not after: audit_log.shelter_id is a foreign key
+  --    to shelters, so a surviving audit row blocks the shelter's own delete (audit_log_shelter_id_fkey,
+  --    found by the production dry run). Step 1 has just written more of them, which is why this is here
+  --    and not earlier.
   delete from public.audit_log where shelter_id = any(v_ids);
   get diagnostics v_n = row_count;
   raise notice '0465:   audit_log: % row(s)', v_n;
 
+  -- 3. Stand down the audit WRITERS before the shelter row goes. record_audit() and the site_content
+  --    audit triggers insert an audit_log row naming the shelter; fired by the delete below, that row
+  --    would reference a shelter that no longer exists and fail the same foreign key. Found from the
+  --    catalogue rather than a hand-kept list, so a table audited since this was written is covered.
+  for v_tbl in
+    select n.nspname as table_schema, c.relname as table_name, t.tgname as trigger_name
+    from pg_trigger t
+    join pg_class c on c.oid = t.tgrelid
+    join pg_namespace n on n.oid = c.relnamespace
+    join pg_proc p on p.oid = t.tgfoid
+    where not t.tgisinternal and n.nspname = 'public' and p.proname like '%audit%'
+      and c.relname <> 'audit_log'
+    order by c.relname, t.tgname
+  loop
+    execute format('alter table %I.%I disable trigger %I', v_tbl.table_schema, v_tbl.table_name, v_tbl.trigger_name);
+  end loop;
+
+  -- 4. The shelters themselves.
+  delete from public.shelters where id = any(v_ids);
+  get diagnostics v_n = row_count;
+  raise notice '0465:   shelters: % row(s)', v_n;
+
+  -- 5. Put every writer back, then the two guards.
+  for v_tbl in
+    select n.nspname as table_schema, c.relname as table_name, t.tgname as trigger_name
+    from pg_trigger t
+    join pg_class c on c.oid = t.tgrelid
+    join pg_namespace n on n.oid = c.relnamespace
+    join pg_proc p on p.oid = t.tgfoid
+    where not t.tgisinternal and n.nspname = 'public' and p.proname like '%audit%'
+      and c.relname <> 'audit_log'
+    order by c.relname, t.tgname
+  loop
+    execute format('alter table %I.%I enable trigger %I', v_tbl.table_schema, v_tbl.table_name, v_tbl.trigger_name);
+  end loop;
+
   alter table public.audit_log enable trigger audit_log_no_update_delete;
   alter table public.roles enable trigger roles_guard_fixed;
+
+  -- Nothing may be left disabled: prove it rather than trust the loop above.
+  if exists (
+    select 1 from pg_trigger t join pg_class c on c.oid = t.tgrelid
+    join pg_namespace n on n.oid = c.relnamespace
+    where not t.tgisinternal and n.nspname = 'public' and t.tgenabled = 'D'
+  ) then
+    raise exception '0465: a trigger was left disabled';
+  end if;
 
   if exists (select 1 from public.shelters where key in ('test123', 'test555')) then
     raise exception '0465: a test shelter survived the removal';
