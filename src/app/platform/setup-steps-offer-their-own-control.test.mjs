@@ -26,7 +26,10 @@ test("the arrow still marks the next step, which is what the list is for", () =>
 test("each control asks its own prerequisite", () => {
   // Nothing has to happen before an Admin role or a receipt series can be set.
   assert.match(panel, /\{x\.key === "role" && !x\.done && canWrite && \(/);
-  assert.match(panel, /\{x\.key === "receipts" && canWrite && \(\(\) => \{/);
+  // The receipts form itself lives in its own tab (#rcptn); the step only offers a way there.
+  assert.match(panel, /const receiptsForm = canWrite \? \(\(\) => \{/);
+  assert.match(panel, /\{x\.key === "receipts" && \(\s*<div>[\s\S]*?setTab\("receipts"\)/, "the receipts step no longer leads to the Receipts tab");
+  assert.match(panel, /\{tab === "receipts" && \(/, "there is no Receipts tab");
   // The login is linked to the shelter's Admin role, so that role is a real prerequisite.
   assert.match(panel, /\{x\.key === "login" && !x\.done && canWrite && s\.has_admin_role && \(/);
   assert.match(panel, /\{x\.key === "defaults" && !x\.done && canWrite && \(/);
@@ -35,12 +38,13 @@ test("each control asks its own prerequisite", () => {
 test("every control on this list is checked against write access", () => {
   // Receipts was the one that was not, so a read-only product admin was offered a form the
   // database then refuses (CLAUDE.md: a button is shown only if the login may do the action).
-  for (const key of ["role", "login", "receipts", "defaults"]) {
+  for (const key of ["role", "login", "defaults"]) {
     // The control's opening line, not e.g. the "(email)" label that also starts {x.key === "login" &&.
     const line = panel.split("\n").find((l) => l.includes(`{x.key === "${key}" && `) && /&& \((\(\) => \{)?\s*$/.test(l));
     assert.ok(line, `no control found for the ${key} step`);
     assert.ok(line.includes("canWrite"), `the ${key} step's control is not checked against write access`);
   }
+  assert.ok(panel.includes("const receiptsForm = canWrite ? "), "the receipts form is not checked against write access");
 });
 
 test("the step with no control on this tab says where to set it", () => {

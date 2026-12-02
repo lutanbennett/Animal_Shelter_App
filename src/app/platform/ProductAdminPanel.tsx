@@ -104,7 +104,7 @@ export type SystemState = "ok" | "warn" | "fail" | "off" | null;
 
 type StepKey = "host" | "role" | "login" | "receipts" | "defaults";
 type CardState = "closed" | "broken" | "setup" | "ready";
-type TabKey = "summary" | "setup" | "connections" | "website" | "contact" | "access" | "close";
+type TabKey = "summary" | "setup" | "connections" | "website" | "contact" | "receipts" | "access" | "close";
 /** red = not done, amber = waiting on someone else, green = done, grey = recorded but not measured (Lutan, 2026-11-23). */
 type TabTone = "red" | "amber" | "green" | "grey" | "none";
 
@@ -129,6 +129,8 @@ export function tabTone(s: ShelterRow, key: TabKey, live = false): TabTone {
       return s.drive_status === "connected" && s.calendar_status === "connected" ? "green" : "amber";
     case "website":
       return !s.has_host ? "red" : live ? "green" : "grey";
+    case "receipts":
+      return s.has_receipts ? "green" : "red";
     case "contact":
       return s.account_holder_name && s.display_name && s.short_name ? "green" : "red";
     default:
@@ -586,8 +588,61 @@ export function ProductAdminPanel({
     const statusTone = (x: Status) => (x === "connected" ? "text-success" : x === "dead" ? "text-danger" : x === "incomplete" ? "text-warning" : "text-muted");
     const sysWords = systemDatabase === "ok" ? p.healthOk : systemDatabase === "warn" ? p.healthWarn : systemDatabase === "fail" ? p.healthFail : p.healthUnknown;
     const sysTone = systemDatabase === "ok" ? "text-success" : systemDatabase === "warn" ? "text-warning" : systemDatabase === "fail" ? "text-danger" : "text-muted";
-    const tabs = (["summary", "setup", "connections", "website", "contact", "access", "close"] as TabKey[]).filter((k) => k !== "close" || canWrite);
-    const tabLabel: Record<TabKey, string> = { summary: p.tabSummary, setup: p.tabSetup, connections: p.tabConnections, website: p.tabWebsite, contact: p.tabContact, access: p.tabAccess, close: p.tabClose };
+    const tabs = (["summary", "setup", "connections", "website", "contact", "receipts", "access", "close"] as TabKey[]).filter((k) => k !== "close" || canWrite);
+    const tabLabel: Record<TabKey, string> = { summary: p.tabSummary, setup: p.tabSetup, connections: p.tabConnections, website: p.tabWebsite, contact: p.tabContact, receipts: p.tabReceipts, access: p.tabAccess, close: p.tabClose };
+                    const receiptsForm = canWrite ? (() => {
+                      // Drawn at all times (#rcptn) so the name and address on receipts can be corrected.
+                      const stored = storedReceipts(s);
+                      // The letters stay read-only over a stored series unless the database says nothing has been issued (0462).
+                      const seriesFixed = stored.series !== "" && s.receipt_series_correctable !== true;
+                      const seriesCorrectable = stored.series !== "" && !seriesFixed;
+                      const rd = { ...stored, ...receiptDrafts[s.id], ...(seriesFixed ? { series: stored.series } : {}) };
+                      return (
+                      <form
+                        className="flex max-w-xl flex-col gap-2"
+                        onSubmit={(ev) => {
+                          ev.preventDefault();
+                          startTransition(async () => {
+                            const r = await call((id) => setShelterReceipts(s.id, rd.series, rd.name, rd.address, id));
+                            say(`receipts:${s.id}`, r.ok, r.ok ? p.receiptsSet : (r.error ?? ""));
+                            if (r.ok) setReceiptDrafts((d) => { const n = { ...d }; delete n[s.id]; return n; });
+                          });
+                        }}
+                      >
+                        <span className="max-w-prose text-xs text-muted">{p.receiptsNote}</span>
+                        {canWrite && (
+                          <>
+                            <label className="flex flex-col gap-1 text-sm">
+                              {p.receiptsSeries}
+                              <input value={rd.series} readOnly={seriesFixed} aria-readonly={seriesFixed} onChange={(e) => { if (!seriesFixed) setReceiptDraft(s.id, { series: e.target.value }); }} className={`${input} font-mono uppercase${seriesFixed ? " bg-muted/20 text-muted" : ""}`} autoComplete="off" spellCheck={false} />
+                              {seriesFixed && <span className="text-xs text-muted">{p.receiptsSeriesFixed}</span>}
+                              {seriesCorrectable && <span className="text-xs text-muted">{p.receiptsSeriesCorrectable}</span>}
+                            </label>
+                            <label className="flex flex-col gap-1 text-sm">
+                              {p.receiptsName}
+                              <input value={rd.name} onChange={(e) => setReceiptDraft(s.id, { name: e.target.value })} className={input} autoComplete="off" />
+                            </label>
+                            <label className="flex flex-col gap-1 text-sm">
+                              {p.receiptsAddress}
+                              <textarea rows={3} value={rd.address} onChange={(e) => setReceiptDraft(s.id, { address: e.target.value })} className="rounded border border-border bg-background px-3 py-2" />
+                            </label>
+                            <div>
+                              <ActionButton
+                                icon={ACTION_ICONS.add}
+                                variant="primary"
+                                compact
+                                type="submit"
+                                disabled={pending || !rd.series.trim() || !rd.name.trim() || !rd.address.trim()}
+                              >
+                                {p.setReceipts}
+                              </ActionButton>
+                            </div>
+                          </>
+                        )}
+                        {note(`receipts:${s.id}`)}
+                      </form>
+                      );
+                    })() : null;
     const section = "flex flex-col gap-2 border-t border-border pt-4";
     const h4 = "text-sm font-semibold text-foreground";
 
@@ -777,59 +832,13 @@ export function ProductAdminPanel({
                         {note(`login:${s.id}`)}
                       </form>
                     )}
-                    {x.key === "receipts" && canWrite && (() => {
-                      // Drawn at all times (#rcptn) so the name and address on receipts can be corrected.
-                      const stored = storedReceipts(s);
-                      // The letters stay read-only over a stored series unless the database says nothing has been issued (0462).
-                      const seriesFixed = stored.series !== "" && s.receipt_series_correctable !== true;
-                      const seriesCorrectable = stored.series !== "" && !seriesFixed;
-                      const rd = { ...stored, ...receiptDrafts[s.id], ...(seriesFixed ? { series: stored.series } : {}) };
-                      return (
-                      <form
-                        className="flex max-w-xl flex-col gap-2"
-                        onSubmit={(ev) => {
-                          ev.preventDefault();
-                          startTransition(async () => {
-                            const r = await call((id) => setShelterReceipts(s.id, rd.series, rd.name, rd.address, id));
-                            say(`receipts:${s.id}`, r.ok, r.ok ? p.receiptsSet : (r.error ?? ""));
-                            if (r.ok) setReceiptDrafts((d) => { const n = { ...d }; delete n[s.id]; return n; });
-                          });
-                        }}
-                      >
-                        <span className="max-w-prose text-xs text-muted">{p.receiptsNote}</span>
-                        {canWrite && (
-                          <>
-                            <label className="flex flex-col gap-1 text-sm">
-                              {p.receiptsSeries}
-                              <input value={rd.series} readOnly={seriesFixed} aria-readonly={seriesFixed} onChange={(e) => { if (!seriesFixed) setReceiptDraft(s.id, { series: e.target.value }); }} className={`${input} font-mono uppercase${seriesFixed ? " bg-muted/20 text-muted" : ""}`} autoComplete="off" spellCheck={false} />
-                              {seriesFixed && <span className="text-xs text-muted">{p.receiptsSeriesFixed}</span>}
-                              {seriesCorrectable && <span className="text-xs text-muted">{p.receiptsSeriesCorrectable}</span>}
-                            </label>
-                            <label className="flex flex-col gap-1 text-sm">
-                              {p.receiptsName}
-                              <input value={rd.name} onChange={(e) => setReceiptDraft(s.id, { name: e.target.value })} className={input} autoComplete="off" />
-                            </label>
-                            <label className="flex flex-col gap-1 text-sm">
-                              {p.receiptsAddress}
-                              <textarea rows={3} value={rd.address} onChange={(e) => setReceiptDraft(s.id, { address: e.target.value })} className="rounded border border-border bg-background px-3 py-2" />
-                            </label>
-                            <div>
-                              <ActionButton
-                                icon={ACTION_ICONS.add}
-                                variant="primary"
-                                compact
-                                type="submit"
-                                disabled={pending || !rd.series.trim() || !rd.name.trim() || !rd.address.trim()}
-                              >
-                                {p.setReceipts}
-                              </ActionButton>
-                            </div>
-                          </>
-                        )}
-                        {note(`receipts:${s.id}`)}
-                      </form>
-                      );
-                    })()}
+                    {x.key === "receipts" && (
+                      <div>
+                        <ActionButton icon={ACTION_ICONS.add} variant="secondary" compact type="button" onClick={() => setTab("receipts")}>
+                          {p.receiptsOpen}
+                        </ActionButton>
+                      </div>
+                    )}
                     {x.key === "defaults" && !x.done && canWrite && (
                       <div className="flex flex-col gap-1">
                         <div>
@@ -1081,6 +1090,12 @@ export function ProductAdminPanel({
             </section>
             )}
 
+            {tab === "receipts" && (
+              <section className="flex flex-col gap-2">
+                <h3 className={h4}>{p.tabReceipts}</h3>
+                {receiptsForm ?? <span className="max-w-prose text-sm text-muted">{p.receiptsNote}</span>}
+              </section>
+            )}
             {tab === "access" && <ShelterAccess shelterId={s.id} shelterName={s.display_name ?? s.name} canWrite={canWrite} />}
             {tab === "contact" && (
             <>
