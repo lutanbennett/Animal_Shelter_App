@@ -11,6 +11,16 @@ export const DEFAULT_SHELTER_NAMES: ShelterNames = {
   shortName: "Lanna Care",
 };
 
+/**
+ * The names the PRODUCT goes by, answered when a request names no shelter at all: the platform's own host
+ * (shelter_hosts.shelter_id NULL) or an address nobody registered. Widen, never narrow (#cjlgn, the #g5z6q family):
+ * when nothing is known the page carries the product's identity, never a customer's. One word, never with a space.
+ */
+export const PRODUCT_NAMES: ShelterNames = {
+  displayName: "CooperJaidee",
+  shortName: "CooperJaidee",
+};
+
 /** A shelters row's names, falling back per field to DEFAULT_SHELTER_NAMES. Pure, so a test can resolve two shelters. */
 export function namesFromRow(row: { display_name?: string | null; short_name?: string | null } | null | undefined): ShelterNames {
   return {
