@@ -12,7 +12,7 @@ import { LoginForm } from "./LoginForm";
 import { LanguageSwitcher } from "../LanguageSwitcher";
 
 /** ?error= codes set by src/app/auth/callback/route.ts and signInWithProvider(), and by the request proxy for an expired session. */
-const ERROR_CODES = ["no_role", "no_site", "no_platform", "google", "microsoft", "expired"] as const;
+const ERROR_CODES = ["no_role", "no_site", "no_platform", "google", "microsoft", "email_link", "expired"] as const;
 type ErrorCode = (typeof ERROR_CODES)[number];
 
 export default async function LoginPage({
@@ -38,6 +38,8 @@ export default async function LoginPage({
           ? t.login.errors.expired
           : error === "microsoft"
           ? t.login.errors.microsoft
+          : error === "email_link"
+          ? t.login.errors.emailSignInLink
           : t.login.errors.google
       : undefined;
 
@@ -68,7 +70,7 @@ export default async function LoginPage({
             <p className="text-muted">{t.login.closed.body}</p>
           </div>
         )}
-        <LoginForm error={errorMessage} next={safeNextPath(next)} inAppBrowser={inAppBrowser} google={offered.google} microsoft={offered.azure} />
+        <LoginForm error={errorMessage} next={safeNextPath(next)} inAppBrowser={inAppBrowser} google={offered.google} microsoft={offered.azure} emailLink={offered.email} emailLinkFailed={error === "email_link"} />
         <Link
           href="/"
           className="flex min-h-11 items-center justify-center gap-1.5 text-sm font-medium text-muted hover:text-foreground"

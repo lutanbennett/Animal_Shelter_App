@@ -1,7 +1,7 @@
 import "server-only";
 import { actingShelterId } from "@/lib/supabase/acting-shelter";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { shelterChoice, type SignInProvider } from "./sign-in-providers";
+import { shelterChoice, type SignInChoice } from "./sign-in-providers";
 
 /**
  * The serving shelter's own choice of sign-in buttons (shelters.sign_in_providers, 0455; #prvpk). The login page is
@@ -12,7 +12,7 @@ import { shelterChoice, type SignInProvider } from "./sign-in-providers";
  * null means "every provider the environment offers", and EVERY failure returns null: no request scope, no shelter
  * (the platform front door), an error, a slow read (1.5 s) or an unreadable value. Never "nothing" (guard 3).
  */
-export async function shelterSignInChoice(): Promise<SignInProvider[] | null> {
+export async function shelterSignInChoice(): Promise<SignInChoice[] | null> {
   let shelterId: string | null = null;
   try {
     shelterId = await actingShelterId();
@@ -40,7 +40,7 @@ export async function shelterSignInChoice(): Promise<SignInProvider[] | null> {
  * can(perms, "shelter.sign_in_providers") (card sign_in_settings, 0456) and both #prvpk guards BEFORE calling this. It writes
  * only the column, only on actingShelterId(), never on a shelter from the caller. Returns the database error, if any.
  */
-export async function writeShelterSignInChoice(value: SignInProvider[] | null): Promise<{ message: string; code?: string } | null> {
+export async function writeShelterSignInChoice(value: SignInChoice[] | null): Promise<{ message: string; code?: string } | null> {
   const shelterId = await actingShelterId();
   if (!shelterId) return { message: "no shelter" };
   const { error } = await createAdminClient({ shelterId }).from("shelters").update({ sign_in_providers: value }).eq("id", shelterId);

@@ -8,11 +8,11 @@ import { PASSWORD_CHANGE_PATH } from "@/lib/auth/password-change";
 import { ADOPTER_PATH, loadAdopterScope } from "@/lib/adopter/scope";
 import { actingShelterId } from "@/lib/supabase/acting-shelter";
 import { createClient } from "@/lib/supabase/server";
-import { PROVIDER_COOKIE, PROVIDER_ERROR_CODE, signInProvider } from "@/lib/auth/sign-in-providers";
+import { PROVIDER_COOKIE, failedSignInCode } from "@/lib/auth/sign-in-providers";
 import { getSiteOrigin } from "@/lib/site-origin";
 
 /**
- * OAuth return leg for "Continue with Google" or "Continue with Microsoft" (see signInWithProvider in
+ * Return leg for "Continue with Google", "Continue with Microsoft" and an emailed sign-in link (#39ov2, requestSignInLink), all PKCE (see signInWithProvider in
  * src/app/login/actions.ts). Supabase redirects here with ?code=...; we
  * swap it for a session, then refuse anyone who has no user_roles row —
  * otherwise a stranger's Google account would land on /residents with a
@@ -37,8 +37,8 @@ export async function GET(request: NextRequest) {
   // own route for the environment.
   const origin = (await getSiteOrigin())?.origin ?? request.nextUrl.origin;
   const code = searchParams.get("code");
-  // Which company to name if this did not complete: from the cookie signInWithProvider set, Google when absent.
-  const failed = `${origin}/login?error=${PROVIDER_ERROR_CODE[signInProvider(request.cookies.get(PROVIDER_COOKIE)?.value)]}`;
+  // What to name if this did not complete: from the cookie signInWithProvider or requestSignInLink set (an emailed link, #39ov2), Google when absent.
+  const failed = `${origin}/login?error=${failedSignInCode(request.cookies.get(PROVIDER_COOKIE)?.value)}`;
 
   if (!code || searchParams.get("error")) {
     return NextResponse.redirect(failed);

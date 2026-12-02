@@ -7,6 +7,7 @@ import { useKeptForm } from "@/lib/use-kept-form";
 import { useFormStatus } from "react-dom";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { login, signInWithProvider } from "./actions";
+import { SignInLinkForm } from "./SignInLinkForm";
 
 /** The fragment as the page first loaded, read once: clearing the address must not clear the message. */
 let firstLinkError: LinkErrorKind | null | undefined;
@@ -29,6 +30,8 @@ export function LoginForm({
   inAppBrowser = false,
   google = true,
   microsoft = false,
+  emailLink = false,
+  emailLinkFailed = false,
 }: {
   error?: string;
   next?: string | null;
@@ -37,6 +40,10 @@ export function LoginForm({
   /** Whether this environment's Supabase has the Azure provider on (src/lib/auth/offered-providers.ts). */
   google?: boolean;
   microsoft?: boolean;
+  /** Draw "Email me a sign-in link" (#39ov2): the shelter switched it on and the environment offers it. */
+  emailLink?: boolean;
+  /** The page's error is a failed emailed sign-in link, so a link error in the fragment is that, not a password-reset link. */
+  emailLinkFailed?: boolean;
 }) {
   const [state, onSubmit, pending] = useKeptForm(login, undefined);
   const { t } = useI18n();
@@ -85,7 +92,7 @@ export function LoginForm({
         </div>
         {state?.error ? (
           <p className="text-sm text-danger">{state.error}</p>
-        ) : linkError ? (
+        ) : linkError && !emailLinkFailed ? (
           <div className="flex flex-col gap-2">
             <p className="text-sm text-danger">
               {linkError === "used" ? t.login.errors.emailLinkUsed : t.login.errors.emailLinkFailed}
@@ -120,6 +127,7 @@ export function LoginForm({
 
       {/* Separate forms: the OAuth action needs no fields but the provider, and forms can't nest. */}
       <OAuthButtons next={next} inAppBrowser={inAppBrowser} inAppBody={t.login.inApp.body} google={google} microsoft={microsoft} />
+      {emailLink && <SignInLinkForm next={next} />}
       <Link href="/login/request" className="flex min-h-11 items-center justify-center text-sm font-medium text-primary hover:underline">
         {t.login.requestAccess}
       </Link>

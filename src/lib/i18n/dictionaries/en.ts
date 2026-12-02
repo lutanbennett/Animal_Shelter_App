@@ -919,6 +919,22 @@ const en = {
       title: "This shelter is closed",
       body: "This shelter has been switched off on CooperJaidee, so its website and its app are not available. Its records are kept safe. If you think this is a mistake, please contact the shelter.",
     },
+    /** The emailed sign-in link (#39ov2): drawn only where the shelter switched it on. */
+    signInLink: {
+      heading: "Or get a sign-in link by email",
+      intro: "For staff whose email is already on the shelter's records. We email you a link; open it in this same browser to sign in.",
+      submit: "Email me a sign-in link",
+      sending: "Sending...",
+      sent: "If that address is on this shelter's staff records, a sign-in link is on its way. Open it in this same browser within an hour. Nothing after a few minutes? Check your spam folder. If it still hasn't come, the shelter's email allowance for today may be used up: sign in another way, or ask your administrator.",
+      errors: {
+        emailRequired: "Enter your email address.",
+        unavailable: "Sign-in by email link isn't switched on here. Use one of the other ways to sign in.",
+      },
+      /** The mail itself. Supabase sends it from its own template, so these are the words for that template (scripts/print-signin-link-template.mjs). */
+      mailSubject: "Your sign-in link",
+      mailBody: "Press the button below to sign in. The link works once, for one hour, and only in the browser where you asked for it. If you did not ask for it, you can ignore this email.",
+      mailButton: "Sign in",
+    },
     forgot: {
       title: "Reset your password",
       subtitle: "Enter the email you sign in with and we'll send a link to choose a new password.",
@@ -954,6 +970,9 @@ const en = {
       emailLinkFailed: "That email link didn’t work. Request a new one below and try again.",
       /** The button under either message above. */
       requestNewLink: "Send me a new link",
+      /** An emailed sign-in link that did not sign anyone in (#39ov2): expired, used, or opened in a different browser from the one that asked. */
+      emailSignInLink:
+        "That sign-in link didn't work. Links work once, for one hour, and only in the browser where you asked for them. Ask for a new one below, in this browser.",
       /** The session ended (long inactivity, or signed out elsewhere). */
       expired: "You were signed out because you haven’t used the app for a while. Sign in again and you’ll go back to where you were.",
     },
@@ -1552,6 +1571,9 @@ const en = {
       google: "Continue with Google",
       microsoft: "Continue with Microsoft",
       microsoftOff: "Microsoft sign-in is not switched on for this system yet, so its button will not show even if ticked.",
+      email: "Email me a sign-in link",
+      emailHint: "Only for staff whose email is already on this shelter's records. It needs the system's email sending set up: if it is not, the links never arrive. It is never the only way in, so tick Google or Microsoft as well.",
+      emailOff: "Sign-in by email is not switched on for this system, so this will not show even if ticked.",
       save: "Save",
       saved: "Saved. The login page now shows the buttons you chose.",
       ownProviderNote:
@@ -1560,6 +1582,7 @@ const en = {
       noShelter: "There is no shelter to save this for here.",
       refusedEmpty: "Tick at least one button. A login page with no buttons would lock everyone out.",
       refusedUnknown: "That is not a sign-in button this system knows.",
+      refusedNoOAuth: "Keep Google or Microsoft ticked as well. Email links depend on email sending, and if that stopped nobody could get in.",
       refusedOwn: "You signed in with a button you are trying to hide. Keep it ticked, or you could not get back in to change this.",
     },
     /**

@@ -2,7 +2,8 @@
 
 // write-requests: replay-safe -- signs a person in (GoTrue) or starts Google or Microsoft sign-in before any session exists, so
 // claim_write_request() has no auth.uid() to claim as; a second run makes a second session and changes nothing in the
-// app database. docs/decisions/2026-11-01-write-paths-tail-b.md, section 3.
+// app database. docs/decisions/2026-11-01-write-paths-tail-b.md, section 3. requestSignInLink (#39ov2) is the same: it asks GoTrue
+// to mail a link before any session exists; a second run mails a second link, bounded by the relay's limits, and writes nothing.
 
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
@@ -12,7 +13,9 @@ import { getPublicSiteState } from "@/lib/public-site-request";
 import { CHOOSER_PATH, isChooserPath } from "@/lib/auth/chooser-path";
 import { frontDoorLanding, onFrontDoor } from "@/lib/auth/front-door";
 import { safeNextPath } from "@/lib/auth/next-path";
-import { PROVIDER_COOKIE, PROVIDER_ERROR_CODE, oauthOptions, signInProvider } from "@/lib/auth/sign-in-providers";
+import { EMAIL_LINK_COOKIE_VALUE, PROVIDER_COOKIE, PROVIDER_ERROR_CODE, oauthOptions, signInProvider } from "@/lib/auth/sign-in-providers";
+import { offeredSignInProviders } from "@/lib/auth/offered-providers";
+import { mayReceiveSignInLink } from "@/lib/auth/sign-in-link";
 import { ADOPTER_PATH, loadAdopterScope } from "@/lib/adopter/scope";
 import { getT } from "@/lib/i18n/get-t";
 import { getSiteOrigin } from "@/lib/site-origin";
@@ -106,6 +109,50 @@ export async function signInWithProvider(formData: FormData) {
   }
 
   redirect(data.url);
+}
+
+export type SignInLinkState = { sent: true } | { error: string } | undefined;
+
+/** Mail for an address that may NOT receive a link goes to this, which GoTrue refuses (no such login, shouldCreateUser false). */
+const NO_ONE = "no-such-login@example.invalid";
+/** Every answer takes at least this long, so the time taken does not say whether a link was mailed. */
+const ANSWER_FLOOR_MS = 3000;
+
+/**
+ * Emails a sign-in link (#39ov2; docs/decisions/2026-12-01-signin-link-build.md). Only where this shelter's choice and the
+ * environment offer it (offeredSignInProviders().email), and only to an address on a staff record in this shelter
+ * (mayReceiveSignInLink). THE ANSWER LEAKS NOTHING: every address gets the same reply, the same cookies (the PKCE verifier is
+ * written by a GoTrue call made for EVERY address, a refused one aimed at NO_ONE) and at least the same time. Which address
+ * was mailed is never shown, and a failure to mail (the relay's daily limit, 429) is logged, not shown, because showing it
+ * only for a staff address would say it is one; the "sent" text itself says what to do if nothing arrives. No retry: a
+ * retry would spend the relay's 100-a-day allowance on mail that has already failed.
+ * The link returns to /auth/callback, which exchanges it in THIS browser (PKCE) and applies the same role check as Google.
+ */
+export async function requestSignInLink(_state: SignInLinkState, formData: FormData): Promise<SignInLinkState> {
+  const started = Date.now();
+  const { t } = await getT();
+  const email = String(formData.get("email") ?? "").trim();
+  if (!/^[^\s@]+@[^\s@]+$/.test(email)) return { error: t.login.signInLink.errors.emailRequired };
+  if (!(await offeredSignInProviders()).email) return { error: t.login.signInLink.errors.unavailable };
+
+  const origin = await requestOrigin();
+  const next = safeNextPath(formData.get("next") as string);
+  const jar = await cookies();
+  if (next) jar.set(NEXT_COOKIE, next, nextCookieOptions(origin));
+  else jar.set(NEXT_COOKIE, "", { ...nextCookieOptions(origin), maxAge: 0 });
+  jar.set(PROVIDER_COOKIE, EMAIL_LINK_COOKIE_VALUE, nextCookieOptions(origin));
+
+  const allowed = await mayReceiveSignInLink(email);
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signInWithOtp({
+    email: allowed ? email : NO_ONE,
+    options: { shouldCreateUser: false, emailRedirectTo: callbackUrl(origin) },
+  });
+  if (allowed && error) console.error("[login.requestSignInLink] not mailed:", error.status, error.code ?? error.message);
+
+  const wait = ANSWER_FLOOR_MS - (Date.now() - started);
+  if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+  return { sent: true };
 }
 
 /**
