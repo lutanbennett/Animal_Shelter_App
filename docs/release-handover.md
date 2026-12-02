@@ -38,7 +38,7 @@ candidate** — twelve here, and over-listing is still the right direction. **An
 note, `--verify` needs a built base** (`origin/main`'s `releases.ts` plus exactly the notes you added):
 **fourth release running**, all 17 then pass, `[6 vs 6]`.
 
-## 3. `backup-tile-truth` NEEDS ONE MANUAL RUN, NOT A NIGHT'S WAIT
+## 3. `backup-tile-truth` NEEDED ONE MANUAL RUN, NOT A NIGHT'S WAIT — AND IT HAS BEEN RUN
 
 `0.52.0`'s handover told this release to publish #1975's note because *"by the time you read this the
 03:00 run has happened"*. **It had not** — today's run wrote its dump at 03:01 ICT, five hours *before*
@@ -47,16 +47,11 @@ worth keeping: `#bkloc`'s decision file says *"After it the job can be run once 
 reads it at once."* This session read that line before the cut and still concluded "wait for tomorrow";
 Lutan had already settled it the other way.
 
-**Confirmed on the Pi:** the production clone now carries `c36b88850` *"The nightly backup writes its
-own status.json"*, and `~/backups/status.json` does not exist yet. **One run closes it**, from the
-production checkout on the Pi:
-
-```
-node scripts/backup.mjs --env production --keep-days 14 --local-copy $HOME/backups/lannacare
-```
-
-**The note is owed by the NEXT release** either way, since this cut is shipped — what changes is that
-the condition can be *met and verified today*. **The lesson: when a handover names a condition, read
+**AND IT HAS NOW BEEN RUN**, the same day, after the release (the record's addendum has the detail):
+the cron line verbatim, which wrote `lannacare-production-2026-12-02T1034Z.dump.age`, 15 kept, and
+**`~/backups/status.json` now exists** holding `result:"ok"`, `count:15`. **#1975's note is still owed
+by the NEXT release**, since this cut is already shipped — but the condition is met and read back
+rather than waited for, and `#bkloc` is ticked. **The lesson: when a handover names a condition, read
 the underlying decision file for how it can be MET, not only whether it has been.**
 
 ## 4. `lanna-care-test` RUNS AS ROOT, AND THE TEST PI DEPLOY'S EXIT CODE IS NOW MEANINGLESS
@@ -117,10 +112,12 @@ Not blockers, and not work the next release manager can do.
 
 1. **`STATUS_READ_TOKEN` on the production Worker.** **Four PRs' visible effect still waits on it.**
    **Still the single highest-value value he could set**, three editions running.
-2. **`CLOUDFLARE_WORKERS_DOMAIN_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` on the PI**, not just the Worker
-   (#nodep step 2, put in the runbook by #2000), or production's "Attach now" keeps failing red.
-   **Deliberately not done here:** it writes secrets into the Pi's `.env.local`, restarts the production
-   service, and step 1 wants `--secrets` on *his* deploy command.
+2. **DONE THE SAME DAY — both machines now hold `CLOUDFLARE_WORKERS_DOMAIN_TOKEN` and
+   `CLOUDFLARE_ACCOUNT_ID`** (detail in the record's addendum). The Pi took them in its
+   `.env.deploy.production` — **not `.env.local`, which does not exist there, though the runbook says
+   it does**; the Worker took them from Lutan's `--secrets --allow-dev-fallthrough` run, read back as
+   15 → 23 secrets with a tagged `v0.52.1` deployment, so the Release tile stays green. **Left: one
+   press of Attach now**, which needs a product administrator at two-step (`#cfdpi`, `waiting:lutan`).
 3. **Thirty-eight release notes have never been read on a rendered `/releases` page** — eight, fourteen,
    ten and now six, across four releases. **One sitting closes all four**, and it is the oldest gap.
 4. **The four System status tiles added at `0.51.0` have still not been seen on production.**
