@@ -74,3 +74,9 @@ export const SAMPLE_DONATIONS = [
   [9, "Sample Donor C", "cash", "Collection box at the market", "general", null],
   [3, "Sample Pet Supplies", "in_kind", "Two sacks of dog food", "general", null],
 ];
+
+/** The whole set as one JSON-able object, the shape product_admin_make_trial / trial_seed_sample_core (0468) take. */
+export const sampleContent = () => ({
+  zone: SAMPLE_ZONE, enclosures: SAMPLE_ENCLOSURES, residents: SAMPLE_RESIDENTS,
+  contacts: SAMPLE_CONTACTS, visits: SAMPLE_VISITS, donations: SAMPLE_DONATIONS,
+});

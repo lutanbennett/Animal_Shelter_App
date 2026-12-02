@@ -8,6 +8,9 @@ import { getT } from "@/lib/i18n/get-t";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 import { createClient } from "@/lib/supabase/server";
 import { createAuthLogin, deleteAuthLogin } from "@/lib/platform/create-login";
+import { sampleContent } from "../../../scripts/lib/trial-sample-content.mjs";
+import { KEEP_TABLES } from "../../../scripts/lib/keep-and-clear.mjs";
+import { NEVER_WIPED } from "../../../scripts/lib/trial-shelter.mjs";
 import { attachDomain, detachDomain, detachDomainById, type DomainFailure } from "@/lib/platform/worker-domains";
 
 /*
@@ -670,6 +673,47 @@ export async function convertTrialShelter(
     }
     revalidatePath("/platform");
     return { ok: true, key: row?.key ?? "", host, attached, attachNote };
+  });
+}
+
+/**
+ * ONE press makes a whole trial shelter (#sndbt, Lutan 2026-12-02): the next trial-<n> key (trial_make_sandpit counts archived
+ * shelters, so a number is never reused), its Admin role, the default set, the SAMPLE set (the one definition in
+ * scripts/lib/trial-sample-content.mjs, passed to the database) and a trial-<n>.<domain> address, in ONE database transaction.
+ * Then the address is attached at Cloudflare when CLOUDFLARE_WORKERS_DOMAIN_TOKEN is set; without it the flag stands and the next
+ * deploy attaches it. It takes no input: nothing for a person to mistype.
+ */
+export async function makeTrialShelter(
+  requestId: string | null,
+): Promise<ActionResult<{ id: string; key: string; host: string | null; attached: boolean; attachNote: string | null }>> {
+  const { t } = await getT();
+  const e = t.admin.productAdmin.errors;
+  const p = t.admin.productAdmin;
+  const supabase = await createClient();
+  return runWriteAction("productAdmin.makeTrial", write(t), { id: requestId, action: "productAdmin.makeTrial", db: supabase }, async () => {
+    if (!(await isProductAdmin())) return { ok: false, error: e.notProductAdmin };
+    if (!(await hasTwoStep())) return { ok: false, error: e.needsTwoStep };
+    const { data, error } = await supabase.rpc("product_admin_make_trial", {
+      p_content: sampleContent(),
+      p_skip: [...KEEP_TABLES, ...NEVER_WIPED],
+    });
+    if (error) {
+      const msg = shelterError(e, error.code, p.trialNotRetirable, e.badHost, "making the trial shelter");
+      return msg ? { ok: false, error: msg } : databaseFailure("productAdmin.makeTrial", error, t.common);
+    }
+    const id = data as string;
+    const { data: rows } = await supabase.rpc("product_admin_shelters");
+    const row = ((rows ?? []) as { id: string; key: string; hosts: string[] | null }[]).find((x) => x.id === id);
+    const host = row?.hosts?.[0] ?? null;
+    let attached = false;
+    let attachNote: string | null = null;
+    if (host) {
+      const live = await attachDomain(host);
+      if (live.ok) attached = true;
+      else attachNote = live.kind === "noToken" ? p.trialAttachNoToken : cloudflareFailure(e, live, host);
+    }
+    revalidatePath("/platform");
+    return { ok: true, id, key: row?.key ?? "", host, attached, attachNote };
   });
 }
 

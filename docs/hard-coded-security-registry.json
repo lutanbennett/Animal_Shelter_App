@@ -1356,6 +1356,16 @@
         "reason": "PADMIN list (docs/decisions/2026-11-30-trial-sandpit-retire.md): 0453's body restated; the only change is that the trial's address is read with the request scoped to that shelter. Same gate (is_product_admin() and aal2, outside the card system by Lutan’s 2026-11-18 decision). It grants nobody anything. Recorded under outsideTheCardSystem.productAdmin, not debt."
       },
       {
+        "migration": "0468_trial_one_press.sql",
+        "item": "function public.product_admin_make_trial definer",
+        "reason": "PADMIN list (docs/decisions/2026-12-02-trial-one-press.md): gated by is_product_admin() and aal2, outside the card system by Lutan’s 2026-11-18 decision. Makes a sandpit through trial_make_sandpit(), seeds the sample set and maps one trial-<n> address. It grants nobody anything. Recorded under outsideTheCardSystem.productAdmin, not debt."
+      },
+      {
+        "migration": "0468_trial_one_press.sql",
+        "item": "function public.trial_seed_sample_core definer",
+        "reason": "PADMIN list (docs/decisions/2026-12-02-trial-one-press.md): granted to nobody; called by product_admin_make_trial (product administrator at aal2) and by the operator script through the Management API (a trusted caller). Writes sample rows into one is_trial shelter and records them in trial_sample_rows; refuses any other shelter. It grants nobody anything. Recorded under outsideTheCardSystem.productAdmin, not debt."
+      },
+      {
         "migration": "0453_trial_retire_and_replace.sql",
         "item": "function public.trial_make_sandpit definer",
         "reason": "PADMIN list (docs/decisions/2026-11-30-trial-sandpit-retire.md): gated by is_product_admin() and aal2, a list of people outside the card system, by Lutan’s 2026-11-18 decision; granted to nobody, called only by the two functions below. It makes a shelter, its Admin role (holding no cards) and its defaults through the existing product-admin functions, each re-checking the same gate, and sets is_trial, which decides nothing. It grants nobody anything. Recorded under outsideTheCardSystem.productAdmin, not debt."

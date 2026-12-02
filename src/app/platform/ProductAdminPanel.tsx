@@ -31,6 +31,7 @@ import {
   setShelterArchived,
   setShelterTrial,
   retireTrialShelter,
+  makeTrialShelter,
   convertTrialShelter,
   setShelterNames,
   setShelterPrimaryHost,
@@ -1287,6 +1288,7 @@ export function ProductAdminPanel({
             )}
             {/* The create answer also shows when the form is closed, so a created shelter is never confirmed out of sight. */}
             {!adding && note("create")}
+            {note("makeTrial")}
 
             {shelters.length === 0 && <p className="text-sm text-muted">{p.noShelters}</p>}
             {closedCount > 0 && (
