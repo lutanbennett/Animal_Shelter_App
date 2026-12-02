@@ -5,13 +5,13 @@
 | | |
 |---|---|
 | Feature | An emailed sign-in link (#39ov2): a shelter ticks it under Settings → Sign-in buttons, and a staff member already on that shelter's records can sign in from a link in their email, in English and Thai |
-| Backlog item | `docs/backlog.md` → `#39ov2` (ticked in this PR) |
+| Backlog item | `docs/backlog.md` → `#39ov2` (NOT ticked: retitled, built with the provider off; what is left is his DNS and SMTP) |
 | Branch / worktree | `claude/signin-link-build` @ `C:\Development\Animal_Shelter_signin-link-build` |
 | Dev server | `preview_start` `dev` → `http://localhost:3019` |
-| PR | opened after this commit |
-| Tested by / date | Claude / 2026-12-01 |
+| PR | this PR |
+| Tested by / date | Claude / 2026-12-02 (rescue; browser proof was run 2026-12-01) |
 | Carries a migration? | no — its schema is `0461`, PR #1990, merged first |
-| Tested at SHA | SHA_PLACEHOLDER |
+| Tested at SHA | 99184b6c1 |
 
 ## 1. Scope and risk
 
@@ -26,7 +26,12 @@
 - [x] `node scripts/gates.mjs` ends with one line of the shape `gates: typecheck=<N> lint=<N> test=<N> build=<N>` — closing lines from this run:
 
 ```
-GATES_PLACEHOLDER
+=== gates: typecheck exited 0 after 10s
+=== gates: lint exited 0 after 203s
+=== gates: test exited 0 after 52s
+=== gates: build exited 0 after 63s
+
+gates: typecheck=0 lint=0 test=0 build=0
 ```
 
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
@@ -153,3 +158,5 @@ Manual verification by: pending: Lutan or a staff member, on production, after t
 Result: pass with accepted defects
 
 Release manager acknowledgement: n/a: not yet released
+
+<!-- Rescue note 2026-12-02: no mail was sent in this session and no provider was enabled. Still pending, and Lutan's: the DNS records for cooperjaidee.org (PR #2005), then Supabase custom SMTP as noreply@cooperjaidee.org. Nothing can send from cooperjaidee.org until both are done. -->
