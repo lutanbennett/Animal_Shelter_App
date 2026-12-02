@@ -70,14 +70,24 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
-  { text: "In the product console, a new “Make a trial shelter” button builds a whole trial shelter in one press and asks for nothing: the next trial number, its Admin role, the starting content, the sample animals and its own website address. All the administrator has to add afterwards is the shelter’s contact details. The shelter “short name” help no longer says it cannot be changed: it can be corrected later without losing anything set up under it.", admin: true },
-  { text: "In the product console, “Mark as a trial” and its end date are now a step on a shelter’s Setup tab, beside the Admin role and the starting content, instead of on the Close tab. It is optional, so no shelter shows as unfinished for not being a trial. Converting or retiring a trial stays on Close.", admin: true },
-  "The product’s colours now come from Cooper’s own coat: the orange and terracotta are now his golden copper and warm brown, on the website and in the app. Nothing moves and nothing is harder to read.",
-  { text: "The product site’s content screen now looks like the pages themselves: choose a page, switch between English and Thai, and change any words or photograph right where it sits. Words that come from the app itself are shown too, so Cooper’s page is no longer blank. Cooper’s page is now always listed in the product site’s menu; his photograph appears beside the words once it is uploaded.", admin: true },
 ];
 
 /** Newest first. */
 export const releases: Release[] = [
+  {
+    version: "0.52.1",
+    date: "2026-12-02",
+    title: "A whole trial shelter in one press, the product site's words and photographs changed where they sit, receipt settings in a tab of their own, and Cooper's own colours across the product.",
+    major: false,
+    notes: [
+      { text: "In the product console, a new “Make a trial shelter” button builds a whole trial shelter in one press and asks for nothing: the next trial number, its Admin role, the starting content, the sample animals and its own website address. All the administrator has to add afterwards is the shelter’s contact details. The shelter “short name” help no longer says it cannot be changed: it can be corrected later without losing anything set up under it.", admin: true },
+      { text: "In the product console, “Mark as a trial” and its end date are now a step on a shelter’s Setup tab, beside the Admin role and the starting content, instead of on the Close tab. It is optional, so no shelter shows as unfinished for not being a trial. Converting or retiring a trial stays on Close.", admin: true },
+      "The product’s colours now come from Cooper’s own coat: the orange and terracotta are now his golden copper and warm brown, on the website and in the app. Nothing moves and nothing is harder to read.",
+      { text: "The product site’s content screen now looks like the pages themselves: choose a page, switch between English and Thai, and change any words or photograph right where it sits. Words that come from the app itself are shown too, so Cooper’s page is no longer blank. Cooper’s page is now always listed in the product site’s menu; his photograph appears beside the words once it is uploaded.", admin: true },
+      { text: "In the product console, a shelter’s receipt letters, issuer name and address now have a Receipts tab of their own, beside Contact, with its own tick or cross. They used to sit inside the Setting-up checklist, which is read once and then shows as finished, so a correction was hard to find. The Setting-up step is still there and now carries a button that opens the tab. The form itself is unchanged.", admin: true },
+      { text: "On System status, the Daily backup tile now says “Can’t tell yet” when the nightly backup job has not reported in, instead of saying no recent backup could be found. On the Pi the tile reads what the job itself records rather than looking in Drive, so the two can no longer disagree; the first reading appears after the next night’s run.", admin: true },
+    ],
+  },
   {
     version: "0.52.0",
     date: "2026-12-02",
