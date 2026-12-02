@@ -11,7 +11,7 @@
 | PR | pending: opened after this plan |
 | Tested by / date | Claude / 2026-12-02 |
 | Carries a migration? | yes — `0464_account_holder_messaging_ids.sql` |
-| Tested at SHA | `46dffcd4b` |
+| Tested at SHA | `979fac162` |
 
 ## 1. Scope and risk
 
