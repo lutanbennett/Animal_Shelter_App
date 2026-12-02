@@ -14,8 +14,21 @@ export function residentTagPath(residentCode: string): string {
   return `/r/${encodeURIComponent(residentCode)}`;
 }
 
-export function enclosureTagPath(enclosureId: string): string {
-  return `/e/${enclosureId}`;
+/**
+ * What an enclosure's QR tag carries: its short code ("E12", migration 0470), so the tag stays small
+ * and its squares stay big enough to scan on a fence in sun and dust. A uuid is still accepted by
+ * /e/ for any tag printed before codes existed, and is still what this returns if handed one.
+ */
+export function enclosureTagPath(codeOrId: string): string {
+  return `/e/${encodeURIComponent(codeOrId)}`;
+}
+
+const E_CODE = /^E(d{1,6})$/i;
+
+/** "e12" -> "E12"; null when it is not an enclosure code. */
+export function enclosureCodeFrom(value: string): string | null {
+  const m = E_CODE.exec(value.trim());
+  return m ? `E${Number(m[1])}` : null;
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
