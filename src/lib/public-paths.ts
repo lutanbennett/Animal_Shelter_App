@@ -65,6 +65,7 @@ export const EDGE_CACHED_PAGE_PREFIXES = PUBLIC_PAGE_PREFIXES.filter((p) => !NOT
 export const PUBLIC_PATH_PREFIXES = [
   "/api/photos/",
   "/api/videos/",
+  "/platform/photo/", // the product site's own pictures (#hrosb): answers only a file in public_platform_content
   "/platform/features/", // the product site's feature pages (#psubp); /platform/about is an exact entry above
   ...PUBLIC_PAGE_PREFIXES.map((p) => (PER_ITEM_PAGE_PREFIXES.includes(p) ? `${p}/` : p)),
 ];
@@ -82,7 +83,7 @@ export const PUBLIC_PATH_PREFIXES = [
  */
 export const LOCKED_PUBLIC_PATHS = ["/", "/login", "/login/forgot", "/login/request", "/auth/callback", "/robots.txt", "/sitemap.xml", "/lca-logo.jpg", "/lca-logo-160.jpg", "/lca-logo.png", "/lca-logo-transparent.png", "/api/version", "/platform/enquire", "/platform/about", "/platform/cooper", "/platform/faq"];
 
-export const LOCKED_PUBLIC_PATH_PREFIXES = ["/privacy", "/platform/features/"];
+export const LOCKED_PUBLIC_PATH_PREFIXES = ["/privacy", "/platform/features/", "/platform/photo/"];
 
 /**
  * Whether `pathname` is under `prefix` at a segment boundary: "/adopt" and

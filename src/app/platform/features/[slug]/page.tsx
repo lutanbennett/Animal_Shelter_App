@@ -2,12 +2,11 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { driveImageUrl } from "@/lib/google/drive-client";
 import { getT } from "@/lib/i18n/get-t";
 import { isPlatformSearchOpen } from "@/lib/public-site";
 import { PRODUCT_FEATURE_SLUGS, PRODUCT_HOME, productFeaturePath } from "@/lib/platform-features";
 import { createClient } from "@/lib/supabase/server";
-import { loadProductPage, overlayProductText, productPhotoId, productText } from "@/lib/site/product-content";
+import { loadProductPage, productImageUrl, overlayProductText, productPhotoId, productText } from "@/lib/site/product-content";
 import { getSiteOrigin } from "@/lib/site-origin";
 import { isPlatformHostname, platformHost, requestHost } from "@/lib/site-hosts";
 import { ProductMockup } from "../../about/ProductMockup";
@@ -93,7 +92,7 @@ export default async function FeaturePage({ params }: Props) {
   }).replace(/</g, "\\u003c");
   const home = locale === "th" ? `/th${PRODUCT_HOME}` : PRODUCT_HOME;
   return (
-    <main className="flex flex-1 flex-col">
+    <main data-public-site data-product-site className="flex flex-1 flex-col">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
       <ProductNav bands={a.bands} homeLabel={a.navHome} navLabel={a.navLabel} menuButton={a.menuButton} menuFeatures={a.menuFeatures} menuAbout={a.menuAbout} faqLabel={t.admin.productAdmin.faq.navLabel} current={slug} th={locale === "th"} />
       <section className="mx-auto w-full max-w-6xl px-6 pt-8">
@@ -109,7 +108,7 @@ export default async function FeaturePage({ params }: Props) {
       {photo && (
         <section className="mx-auto w-full max-w-3xl px-6 pb-10">
           <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl border border-border bg-surface">
-            <Image src={driveImageUrl(photo)} alt={photoAlt} fill sizes="(min-width: 768px) 768px, 100vw" className="object-cover" />
+            <Image src={productImageUrl(photo)} alt={photoAlt} fill sizes="(min-width: 768px) 768px, 100vw" className="object-cover" />
           </div>
         </section>
       )}

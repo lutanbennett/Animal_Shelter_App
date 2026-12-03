@@ -21,7 +21,7 @@ const openNot = [
   "/residents", "/admin", "/management/cashflow", "/api/status/alerts", "/api/photos", "/r", "/e",
   "/login/other", "/leaked.png", "/api/x.svg", "/manual/login.png",
 ];
-const locked = ["/", "/login", "/login/forgot", "/login/request", "/auth/callback", "/robots.txt", "/lca-logo.jpg", "/lca-logo-160.jpg", "/lca-logo.png", "/lca-logo-transparent.png", "/privacy", "/privacy/x"];
+const locked = ["/", "/login", "/login/forgot", "/login/request", "/auth/callback", "/robots.txt", "/lca-logo.jpg", "/lca-logo-160.jpg", "/lca-logo.png", "/lca-logo-transparent.png", "/privacy", "/privacy/x", "/platform/photo/abc"];
 const lockedNot = ["/adopt", "/r/CODE1", "/e/12", "/api/photos/abc", "/privacy-admin", "/privacyx", "/residents"];
 
 let failed = 0;

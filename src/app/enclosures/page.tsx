@@ -26,6 +26,7 @@ type EnclosureRow = {
   id: string;
   name: string;
   name_th: string | null;
+  short_code: string;
   capacity: number | null;
   notes: string | null;
   zone_id: string;
@@ -86,7 +87,7 @@ export default async function EnclosuresPage(props: PageProps<"/enclosures">) {
     supabase.from("zones").select("id, name, name_th, internal, map_shape, sort_order, colour"),
     supabase
       .from("enclosures")
-      .select("id, name, name_th, capacity, notes, zone_id, map_shape, sort_order, zones(name, name_th, internal, colour)")
+      .select("id, name, name_th, short_code, capacity, notes, zone_id, map_shape, sort_order, zones(name, name_th, internal, colour)")
       .returns<EnclosureRow[]>(),
     loadOccupants(supabase),
     // Open maintenance per enclosure, and per zone for zone-wide jobs
@@ -153,6 +154,7 @@ export default async function EnclosuresPage(props: PageProps<"/enclosures">) {
       id: row.id,
       name: row.name,
       name_th: row.name_th,
+      short_code: row.short_code,
       capacity: row.capacity,
       notes: row.notes,
       zone_id: row.zone_id,

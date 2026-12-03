@@ -14,6 +14,7 @@ export type EnclosureSummary = {
   id: string;
   name: string;
   name_th: string | null;
+  short_code: string;
   capacity: number | null;
   notes: string | null;
   zone_id: string;
@@ -99,7 +100,7 @@ function EnclosureCard({
             )}
             <span className="relative z-10 -my-1">
               <CopyTagLink
-                path={enclosureTagPath(enclosure.id)}
+                path={enclosureTagPath(enclosure.short_code)}
                 origin={tagOrigin}
                 name={name}
               />

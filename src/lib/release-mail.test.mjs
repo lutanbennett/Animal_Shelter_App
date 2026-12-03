@@ -17,3 +17,11 @@ test("another shelter's names appear instead", () => {
   assert.equal(m.subject, "Other release 1.2.0: T");
   assert.ok(!/Lanna/.test(m.text + m.html));
 });
+
+import fs from "node:fs";
+test("deploy.mjs builds the release-mail subject from the code literal, not the stored shelter name (#shnm8)", () => {
+  // If this fails, the subject of every release email is about to follow a database value. That is a decision about the
+  // shelter's own name: confirm it, then update scripts/lib/release-subject.mjs and this test together.
+  const src = fs.readFileSync(new URL("../../scripts/deploy.mjs", import.meta.url), "utf8");
+  assert.ok(src.includes("buildReleaseMail(majors, SITE_ORIGINS[envName], DEFAULT_SHELTER_NAMES)"));
+});

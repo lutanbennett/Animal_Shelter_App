@@ -29,6 +29,9 @@ const { loadEnv, projectRef } = await import(pathToFileURL(join(root, "scripts/l
 const env = loadEnv("test");
 const ref = projectRef(env);
 if (ref !== "qxkmhwybjggxvsfxsxbd") throw new Error(`refusing: ${ref} is not the dev project`);
+const { scriptShelterId } = await import(pathToFileURL(join(root, "scripts/lib/shelter-env.mjs")).href);
+const shelterId = scriptShelterId(env, "test");
+if (!shelterId) throw new Error("DEV_SHELTER_ID is not set (.env.local): since 0392 every row needs a shelter, so this check cannot write its rows without it");
 const { cardLanding } = await import(pathToFileURL(join(root, "src/lib/residents/card-landing.ts")).href);
 
 const lit = (id) => `'${id}'::uuid`;
@@ -57,6 +60,8 @@ const EXPECT = {
 
 const harness = `
 begin;
+-- The shelter the Worker would send (scriptShelterId, same value as scriptShelterHeaders): current_shelter_id() and the per-shelter policies read it.
+select set_config('request.headers', json_build_object('x-shelter-id', '${shelterId}')::text, true);
 create temp table res (who text, k text, v text);
 grant all on res to authenticated, anon;
 create function pg_temp.look(p_who text, p_uid uuid, p_anon boolean) returns void language plpgsql as $f$
@@ -96,15 +101,15 @@ begin
   insert into auth.users (id, instance_id, aud, role, email, raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
   select u.id, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'harness-card-' || u.who || '@example.invalid', '{}'::jsonb, '{}'::jsonb, now(), now()
     from (values ${P.filter((p) => p !== "anon").map((p) => `('${p}', ${lit(ID[p])})`).join(",")}) as u(who, id);
-  insert into user_roles (user_id, role_id)
-  select ${lit(ID.admin)}, id from roles where key = 'admin';
-  insert into user_roles (user_id, role_id)
-  select ${lit(ID.public_viewer)}, id from roles where key = 'public_viewer';
+  insert into user_roles (user_id, role_id, shelter_id)
+  select ${lit(ID.admin)}, id, shelter_id from roles where key = 'admin' and shelter_id = '${shelterId}'::uuid;
+  insert into user_roles (user_id, role_id, shelter_id)
+  select ${lit(ID.public_viewer)}, id, shelter_id from roles where key = 'public_viewer' and shelter_id = '${shelterId}'::uuid;
 ${Object.entries(CARDS_OF).map(([p, cards], i) => `
-  insert into roles (id, key, name, kind, home_path) values (${lit(ROLE[p])}, 'harness_tap_${i}', 'Harness: ${cards.join(", ") || "no cards"}', 'custom', '/home');
-  ${cards.map((c) => `insert into role_cards (role_id, card) values (${lit(ROLE[p])}, '${c}');`).join("\n  ")}
-  insert into user_roles (user_id, role_id) values (${lit(ID[p])}, ${lit(ROLE[p])});`).join("")}
-  insert into residents (id, name, species) values (${lit(R)}, 'Harness resident', 'Dog');
+  insert into roles (id, key, name, kind, home_path, shelter_id) values (${lit(ROLE[p])}, 'harness_tap_${i}', 'Harness: ${cards.join(", ") || "no cards"}', 'custom', '/home', '${shelterId}');
+  ${cards.map((c) => `insert into role_cards (role_id, card, shelter_id) values (${lit(ROLE[p])}, '${c}', '${shelterId}');`).join("\n  ")}
+  insert into user_roles (user_id, role_id, shelter_id) values (${lit(ID[p])}, ${lit(ROLE[p])}, '${shelterId}');`).join("")}
+  insert into residents (id, name, species, shelter_id) values (${lit(R)}, 'Harness resident', 'Dog', '${shelterId}');
 end $setup$;
 
 do $run$ begin

@@ -9,7 +9,7 @@ import { getT } from "@/lib/i18n/get-t";
 import { getSiteOrigin } from "@/lib/site-origin";
 import { placeName } from "@/lib/enclosures/names";
 import { loadPublicEnclosure } from "@/lib/enclosures/public";
-import { enclosureTagPath, isUuid, residentTagPath } from "@/lib/tags/links";
+import { enclosureCodeFrom, enclosureTagPath, isUuid, residentTagPath } from "@/lib/tags/links";
 import { PublicHeader } from "@/app/adopt/PublicHeader";
 import { PublicFooter } from "@/app/adopt/PublicFooter";
 import { ResidentCard } from "@/app/adopt/ResidentCard";
@@ -56,21 +56,26 @@ export async function generateMetadata(
 }
 
 export default async function EnclosureTagPage(props: PageProps<"/e/[id]">) {
-  const { id } = await props.params;
-  if (!isUuid(id)) notFound();
+  const { id: raw } = await props.params;
+  // A short code (new tags) or a uuid (any tag printed before codes existed): both keep resolving.
+  const code = enclosureCodeFrom(raw);
+  const id = code ?? raw;
+  if (!code && !isUuid(raw)) notFound();
 
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
   // Staff go on to the enclosure page; whoever may not open Enclosures (a doctor, a public viewer) sees the card.
-  if (user && can(await loadPermissions(), "facility.enclosures", "read")) redirect(`/enclosures/${id}`);
+  const staff = !!user && can(await loadPermissions(), "facility.enclosures", "read");
+  if (staff && !code) redirect(`/enclosures/${id}`);
 
   const [enclosure, { t, locale }] = await Promise.all([
     loadPublicEnclosure(supabase, id),
     getT(),
   ]);
   if (!enclosure) notFound();
+  if (staff) redirect(`/enclosures/${enclosure.id}`);
 
   const c = t.enclosureCard;
   const signInHref = `/login?next=${encodeURIComponent(enclosureTagPath(id))}`;
