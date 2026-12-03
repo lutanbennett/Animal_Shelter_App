@@ -149,7 +149,7 @@
   "pftrb": "Two new product feature bands",
   "cprph": "Cooper's photo in the wrong box",
   "tsrot": "Test service runs as root",
-  "shnm8": "Stored short name differs from code",
+  "shnm8": "Code takes the LCA short name",
   "tstiv": "Reserved trial hosts flagged on test",
   "rbdoc": "Runbook lies about the deploy log",
   "plnml": "Deploy plan claims impossible mail",
