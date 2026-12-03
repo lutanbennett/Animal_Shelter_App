@@ -176,5 +176,7 @@
   "mhtml": "Mail designed like ours",
   "snam2": "One sender name, many shelters",
   "lnkbr": "Sign-in link, wrong browser",
-  "fqcon": "Edit the FAQ from the console"
+  "fqcon": "Edit the FAQ from the console",
+  "lntgt": "Lint is the slowest gate",
+  "btsz2": "Batches are two streams"
 }
