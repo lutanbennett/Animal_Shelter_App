@@ -874,6 +874,70 @@ dev server running, none of it matters.
   it), resolve it in the main checkout, commit, and carry on.
 - `backlog` is exempt from the workstream rules. It is never deleted.
 
+## Rebuilding the backlog page: ONE generator, and it is the tracked one
+
+**Lutan, 2026-12-02, after it regressed again:** *"we keep regressing each time I start a new
+chat."* He is right, and the cause is not carelessness in any one session — it is that the page
+has two generators on this machine, one of them stale, and nothing in the repo said which to run.
+
+**The rule, and it is the whole section:**
+
+```powershell
+node scripts/gen-backlog.mjs . .local/backlog.html
+```
+
+Then publish `.local/backlog.html` to the **existing** artifact's URL with the Artifact tool
+(`action: "list"` finds it — **Lanna Care Backlog**, pinned in his sidebar; never create a second
+one, and read the live version first, as the tool requires).
+
+- **`scripts/gen-backlog.mjs` is the ONLY generator.** It is tracked, it is reviewed, and it is the
+  one that produces the page he actually reads.
+- **Its first argument is a CHECKOUT PATH, not a file.** Given `.` it renders *that checkout's*
+  `docs/backlog.md`, so **run the daily sync first** (`## The main checkout`) or you will publish a
+  page missing everything filed on the `backlog` branch — it reports that in one quiet line you will
+  not notice.
+- **NEITHER CHECKOUT IS THE RIGHT ONE UNTIL BOTH DIRECTIONS OF THE SYNC HAVE RUN, and the two go
+  wrong in opposite ways.** Measured 2026-12-03: `main` carried four ticks the `backlog` branch did
+  not, because features tick their own item in their PR, so rendering the **backlog worktree** showed
+  four finished items as open. Rendering `.` has the mirror fault — anything filed on `backlog` and
+  not yet merged is simply absent. **So the fix is the sync, not the path:** `git merge backlog` into
+  `main`, then `git -C ../Animal_Shelter_Backlog merge --ff-only main`, and only then does it stop
+  mattering which you pass. **`git rev-list --count origin/main..origin/backlog` and the reverse must
+  both be `0` before you publish**; two zeros is the one cheap proof that the page cannot be wrong in
+  either direction.
+- **`.local/gen-backlog.mjs` IS NOT IT.** A copy sat there, dated 12 November, named by the
+  backlog-manager handover, and gitignored so no diff ever showed it rotting. It was renamed to
+  `STALE-DO-NOT-USE-gen-backlog.mjs.txt` on 2026-12-02 so it cannot be run by that path. **If a
+  runnable `.local/gen-backlog.mjs` ever reappears, it is a trap: get rid of it, do not use it.**
+
+**What the stale copy silently drops, so you can recognise the regression from his description
+rather than re-deriving it:**
+
+| He says | What is actually missing |
+| --- | --- |
+| *"short title reverted to long title"* | it never reads `docs/backlog-names.json`, so every row falls back to its full title |
+| *"the tags for stage are missing"* | no `waiting:` state chip (`buildable`, `lutan`, `director`, `parked`, …) on any row |
+| *"what happened to the filters"* | the filter buttons act on those chips, so with no chips there is nothing to filter |
+
+All three are **one fault with three symptoms.** If he reports any one of them, you published from the
+wrong generator; do not go looking for three bugs.
+
+**Prove it before you publish, on the file you are about to send** — the page is 550 KB, so grep it,
+do not read it:
+
+```powershell
+node -e "const s=require('fs').readFileSync('.local/backlog.html','utf8'); for (const p of ['wfilter','data-wstate','class=\"nm\"']) console.log(p, (s.match(new RegExp(p,'g'))||[]).length)"
+```
+
+Every count must be non-zero, and `class="nm"` must equal the open-item count the generator printed.
+**Zero on any of them means the stale generator.**
+
+- **Verifying the FILE is not verifying the PAGE**, and say which you did. The built-in browser pane
+  is not signed in to claude.ai, so a rendered check needs his own browser — worth asking for, not
+  worth a silent assumption either way.
+- **Republishing is part of a grooming round, not a favour afterwards.** The page is how he reads the
+  backlog, so it is stale from the moment you sync and he will see it before you tell him anything.
+
 ## Database migrations
 
 - Files live in `supabase/migrations/` and are numbered sequentially. The
