@@ -39,7 +39,15 @@
   worktree, pasted exactly as printed:
 
 ```
-GATES_BLOCK
+=== gates: typecheck — npm run typecheck
+=== gates: typecheck exited 0 after 75s
+=== gates: lint — npm run lint
+=== gates: lint exited 0 after 236s
+=== gates: test — npm test
+=== gates: test exited 0 after 52s
+=== gates: build — npm run build
+=== gates: build exited 0 after 187s
+gates: typecheck=0 lint=0 test=0 build=0
 ```
 
 - [ ] CI green on the PR — `n/a: not yet — the PR does not exist at this commit`
@@ -90,7 +98,7 @@ GATES_BLOCK
   how, including the caveat that was put to Lutan before he ran it
 - [x] Non-obvious design choices added as a new file in `docs/decisions/` — `n/a: the choice was made and recorded on 2026-12-02 in docs/decisions/2026-12-02-nut-maxage-belongs-in-upsd-conf.md. This PR carries out that decision and records the result; a second file would restate it and the two would drift`
 - [x] `README.md` still accurate — unchanged; it does not describe the Pi's UPS configuration
-- [x] **Release notes.** `n/a: no shelter user, Admin or product administrator can notice this. It changes no page, tile, setting or wording — the change is a line in /etc/nut on the Pi and a paragraph of operator documentation` — and `src/lib/releases.ts` is untouched by this PR, so a tick would have been false
+- [ ] **Release notes.** `n/a: no shelter user, Admin or product administrator can notice this. It changes no page, tile, setting or wording — the change is a line in /etc/nut on the Pi and a paragraph of operator documentation` — and `src/lib/releases.ts` is untouched by this PR, so a tick would have been false
 - [x] Commit messages say why, not just what
 - [x] **Claims in commit messages and decision files were measured, not reasoned** — every factual
   claim in this PR came from a command whose output is quoted: the version from `dpkg -l`, the
