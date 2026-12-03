@@ -28,6 +28,7 @@
 // scripts/check-access-requests-card.mjs; pages that demand a second step will redirect to it.
 // Cookies are per host, not per port, so the session is shared by every localhost port in that browser.
 import { randomBytes } from "node:crypto";
+import { describeShelter, shelterRefKind } from "./lib/shelter-ref.mjs";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -52,16 +53,18 @@ const shelterOpt = (() => {
   const i = process.argv.indexOf("--shelter");
   if (i < 0) return null;
   const v = process.argv[i + 1];
-  if (!v || v.startsWith("--")) throw new Error("--shelter needs a shelter key or id (shelters.key, e.g. test-shelter-2)");
+  if (!v || v.startsWith("--")) throw new Error("--shelter needs a shelter key, number or id (shelters.key, e.g. test-shelter-2)");
   return v;
 })();
 let targetShelter = null; // { id, key } when --shelter is given
 if (shelterOpt) {
   const bare = createClient(url, env.SUPABASE_SERVICE_ROLE_KEY, { auth: { autoRefreshToken: false, persistSession: false } });
-  const isId = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(shelterOpt);
-  const { data, error } = await bare.from("shelters").select("id, key").eq(isId ? "id" : "key", shelterOpt).maybeSingle();
+  // #shnum: a key, a number (shelters.shelter_number) or a uuid. Whichever was typed, say which shelter it landed on: a wrong digit is a real shelter.
+  const kind = shelterRefKind(shelterOpt);
+  const { data, error } = await bare.from("shelters").select("id, key, name, shelter_number").eq(kind === "uuid" ? "id" : kind === "number" ? "shelter_number" : "key", kind === "number" ? Number(shelterOpt) : shelterOpt).maybeSingle();
   if (error) throw error;
-  if (!data) throw new Error(`no shelter with key or id "${shelterOpt}"`);
+  if (!data) throw new Error(`no shelter with ${kind} "${shelterOpt}"`);
+  console.log(`Resolved --shelter ${shelterOpt} to ${describeShelter(data)} (${data.id}).`);
   targetShelter = data;
 }
 const service = createClient(url, env.SUPABASE_SERVICE_ROLE_KEY, {

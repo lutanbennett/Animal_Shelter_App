@@ -14,19 +14,27 @@ import { loadEnv, parseEnvArg, projectRef } from "./lib/env.mjs";
 import { validateInputs, verifyWithGoogle, buildConnectSql } from "./lib/connect-shelter-drive.mjs";
 import { exitWith } from "./lib/exit.mjs";
 import { unknownArgs, unknownArgsMessage } from "./lib/args.mjs";
+import { settleShelterRef, shelterRefKind } from "./lib/shelter-ref.mjs";
 
 const args = process.argv.slice(2);
 const arg = (n) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : undefined; };
 const { name } = parseEnvArg(args);
 async function main() {
 // Before anything is read or written: a mistyped flag must not run as if it were the safe default (#sflag).
-const unknown = unknownArgs(args, { flags: ["--apply"], valued: ["--env","--shelter","--folder"] });
+const unknown = unknownArgs(args, { flags: ["--apply"], valued: ["--env","--shelter","--confirm-shelter","--folder"] });
 if (unknown.length) { console.error(unknownArgsMessage("connect-shelter-drive", unknown)); return 2; }
 const env = loadEnv(name);
 const input = {
   shelterKey: arg("--shelter"), folderId: arg("--folder"),
   clientId: process.env.SHELTER_GOOGLE_CLIENT_ID, clientSecret: process.env.SHELTER_GOOGLE_CLIENT_SECRET, refreshToken: process.env.SHELTER_GOOGLE_REFRESH_TOKEN,
 };
+// #shnum: --shelter takes a key, a number or a uuid. A number or uuid is resolved here and PRINTED; a write through one needs --confirm-shelter <key>.
+if (shelterRefKind(input.shelterKey) !== "key") {
+  const qq = async (query) => { const r = await fetch(`https://api.supabase.com/v1/projects/${projectRef(env)}/database/query`, { method: "POST", headers: { Authorization: `Bearer ${env.SUPABASE_ACCESS_TOKEN}`, "Content-Type": "application/json" }, body: JSON.stringify({ query, read_only: true }) }); if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); };
+  const s = await settleShelterRef({ q: qq, ref: input.shelterKey, apply: args.includes("--apply"), confirm: arg("--confirm-shelter") });
+  if (s.error) { console.error(s.error); return s.code; }
+  input.shelterKey = s.shelter.key;
+}
 const bad = validateInputs(input);
 if (bad.length) { console.error(`Missing or malformed: ${bad.join(", ")}. See the usage at the top of this file.`); return 2; }
 const key = env.DRIVE_CREDENTIALS_KEY ?? process.env.DRIVE_CREDENTIALS_KEY;

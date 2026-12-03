@@ -26,6 +26,7 @@
 import { spawnSync } from "node:child_process";
 import { parseEnvArg } from "./lib/env.mjs";
 import { exitWith } from "./lib/exit.mjs";
+import { settleShelterRef, shelterRefKind } from "./lib/shelter-ref.mjs";
 import { connect, findTrialShelter, ident, keyExpr, lit, readCatalogue, refuseKey } from "./lib/trial-shelter.mjs";
 
 const { name: envName, rest } = parseEnvArg(process.argv.slice(2));
@@ -36,9 +37,9 @@ const stop = (m, c = 2) => { console.error(m); return c; };
 
 async function main() {
   if (!process.argv.includes("--env")) return stop("Name the environment: --env test|uat|production.");
-  const key = val("--shelter");
-  const refused = refuseKey(key);
-  if (refused) return stop(refused, 1);
+  const given = val("--shelter");
+  const bare = given && shelterRefKind(given) === "key";
+  if (!given || bare) { const refused = refuseKey(given); if (refused) return stop(refused, 1); }
   if (modes.length !== 1) return stop("Say which wipe, exactly one: --sample (they keep the site) or --all-but-sample (reuse the sandpit).");
   const mode = modes[0];
   const confirm = val("--confirm");
@@ -48,6 +49,14 @@ async function main() {
   }
 
   const { ref, q } = connect(envName);
+  let key = given;
+  if (!bare) {
+    const s = await settleShelterRef({ q, ref: given, apply, confirm: val("--confirm-shelter") });
+    if (s.error) return stop(s.error, s.code);
+    key = s.shelter.key;
+    const refused = refuseKey(key);
+    if (refused) return stop(refused, 1);
+  }
   const title = mode === "--sample" ? "WIPE THE SAMPLE DATA (the shelter keeps the site)" : "WIPE EVERYTHING BUT THE SAMPLE (reuse the sandpit)";
   console.log(`${title}\n${apply ? "APPLY" : "Dry run (rolls back)"} on ${envName} (project ${ref}), shelter "${key}".`);
   const found = await findTrialShelter(q, key);
