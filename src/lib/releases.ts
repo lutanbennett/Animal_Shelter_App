@@ -70,6 +70,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  "The CooperJaidee home page now has one Sign in link instead of three. After you sign in, the top of the page shows an Open the console button if you can use the console and a My shelters button if you hold a role at any shelter, and shows both if you are both. Signing in to a shelter from the list still asks for a second sign-in; that is the next step.",
   { text: "In the product console, a shelter now has a Key field you can change at any time, and converting a trial asks for the real key first, so a customer who keeps the trial no longer stays trial-1 for ever. A renamed trial’s number is never given to a new sample shelter.", admin: true },
   { text: "The release emails sent to admins now start with “LCA release …” instead of “Lanna Care release …”, using the shelter’s short name. Only the subject line changed.", admin: true },
   "The picture on the product’s front page, and the pictures on Cooper’s page and the feature pages, now show for a visitor who is not signed in. Before, they showed as an empty box. Residents’ photographs are not affected and are still only for people signed in.",
