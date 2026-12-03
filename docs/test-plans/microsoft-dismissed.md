@@ -100,7 +100,7 @@
 - [ ] Deployed to test — deferred: release manager
 - [ ] Smoke-tested on `test.lannacare.org` — deferred: release manager
 - [ ] **Timezone-sensitive behaviour proved** — n/a: nothing in this change reads a clock or a date
-- [ ] **Boundary or banding change covers both edges** — n/a as a deploy-time check; the one boundary here is `storedChoice()`'s normalisation and both sides were driven at PR time under section 4
+- [ ] **Boundary or banding change covers both edges** — n/a: nothing here is a threshold, band, rounding rule or cutoff. The one boundary, `storedChoice()`'s normalisation, is not a deploy-time question and both of its sides were driven at PR time under section 4
 - [x] **Evidence pasted into this plan is the tool's actual output, unedited** — the gates block and every matrix result are copied from the runs as they printed
 - [ ] Public pages re-checked after a cache purge — n/a: no public page changed; `/login` is unchanged and is not edge-cached anonymously in a way this touches
 
