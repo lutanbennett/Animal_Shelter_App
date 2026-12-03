@@ -42,6 +42,12 @@ gates: typecheck=0 lint=0 test=0 build=0
   the gate lines out of it** rather than piping the command — recorded here because it is the third
   edition to meet the problem and the first to not have it.
 
+  ⚠ **THE GATES RAN AT `3a8a1432f`, AND THE EDITION WAS AMENDED AFTER THEM**, so this run did not
+  cover the PR final tree. **The amendment is markdown prose in `docs/` only** — it cannot reach
+  typecheck, lint, test or build — **but the gates block is evidence about the commit it names, not
+  about the head**, and saying so is cheaper than implying otherwise. **CI runs the same four gates on
+  the head and is the check that covers it.**
+
   **Two readings in this output change what the edition says, and it was amended rather than left:**
   **the whole run took 722 seconds on a machine with nothing else building**, and **`lint` took 299s,
   longer than the build's 251s.** So the >600s foreground timeout is not purely contention, and the
