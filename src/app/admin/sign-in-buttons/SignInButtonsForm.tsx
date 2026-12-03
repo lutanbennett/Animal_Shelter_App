@@ -38,11 +38,18 @@ export function SignInButtonsForm({
           <input type="checkbox" name="provider" value="google" defaultChecked={google} className={box} />
           {s.google}
         </label>
-        <label className="flex min-h-11 items-center gap-3 text-sm text-foreground">
-          <input type="checkbox" name="provider" value="azure" defaultChecked={azure} className={box} />
-          {s.microsoft}
-        </label>
-        {!azureAvailable && <p className="text-xs text-muted">{s.microsoftOff}</p>}
+        {/* Microsoft is offered only where the provider exists (#othsg: dismissed 2026-12-03, because the only route to an
+            Entra tenant converts to a paid subscription). Where it does not, the shelter's stored choice is carried
+            unchanged in a hidden field, so pressing Save cannot quietly turn null ("every button") into an explicit
+            Google-only list and lose a provider added later. */}
+        {azureAvailable ? (
+          <label className="flex min-h-11 items-center gap-3 text-sm text-foreground">
+            <input type="checkbox" name="provider" value="azure" defaultChecked={azure} className={box} />
+            {s.microsoft}
+          </label>
+        ) : (
+          azure && <input type="hidden" name="provider" value="azure" />
+        )}
         <label className="flex min-h-11 items-center gap-3 text-sm text-foreground">
           <input type="checkbox" name="provider" value="email" defaultChecked={email} className={box} />
           {s.email}

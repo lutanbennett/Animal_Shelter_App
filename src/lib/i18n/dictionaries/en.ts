@@ -1618,7 +1618,6 @@ const en = {
       legend: "Show these buttons",
       google: "Continue with Google",
       microsoft: "Continue with Microsoft",
-      microsoftOff: "Microsoft sign-in is not switched on for this system yet, so its button will not show even if ticked.",
       email: "Email me a sign-in link",
       emailHint: "Only for staff whose email is already on this shelter's records. It needs the system's email sending set up: if it is not, the links never arrive. It is never the only way in, so tick Google or Microsoft as well.",
       emailOff: "Sign-in by email is not switched on for this system, so this will not show even if ticked.",
