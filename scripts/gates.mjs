@@ -34,6 +34,7 @@ import { spawn, spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { localChangedFiles, scopeGates } from "./check-docs-only.mjs";
 import { recordTreeLockChild, takeTreeLockWaiting } from "./lib/tree-lock.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -44,18 +45,21 @@ const args = process.argv.slice(2);
 if (args.includes("--help") || args.includes("-h")) {
   console.log(
     [
-      "node scripts/gates.mjs [--plan]",
+      "node scripts/gates.mjs [--plan] [--all]",
       "",
       "Runs typecheck, lint, test and build (as CI's `check` job does), every one of them",
       "even after a failure, then prints `gates: typecheck=N lint=N test=N build=N` and",
       "exits non-zero if any gate did.",
       "",
       "  --plan   also run scripts/check-test-plan.mjs, reported as test-plan=N",
+      "  --all    run all four gates whatever changed. Without it, a gate the diff against origin/main",
+      "           (plus uncommitted work) cannot affect is SKIPPED, named with its reason, and shown as",
+      "           name=skipped in the summary line. Unreadable diff = nothing skipped.",
     ].join("\n"),
   );
   process.exit(0);
 }
-const unknown = args.filter((a) => a !== "--plan");
+const unknown = args.filter((a) => a !== "--plan" && a !== "--all");
 if (unknown.length) {
   console.error(`gates: unknown argument ${unknown.join(" ")} — see --help`);
   process.exit(2);
@@ -97,8 +101,25 @@ const gates = [
 ];
 if (args.includes("--plan")) gates.push({ name: "test-plan", cmd: "node scripts/check-test-plan.mjs" });
 
+// Scope the local run to the change, with the same classifier CI uses (scripts/check-docs-only.mjs).
+let scope = { run: {}, why: {} };
+if (!args.includes("--all")) {
+  try {
+    scope = scopeGates(localChangedFiles("origin/main"));
+  } catch (e) {
+    console.log(`gates: could not read the diff (${e.message.split("\n")[0]}); running every gate`);
+  }
+}
+
 const results = [];
 for (const gate of gates) {
+  if (scope.run[gate.name] === false) {
+    console.log(`
+=== gates: ${gate.name} SKIPPED — ${scope.why[gate.name]} (--all forces it)
+`);
+    results.push({ ...gate, code: "skipped", seconds: 0, skipped: true });
+    continue;
+  }
   console.log(`\n=== gates: ${gate.name} — ${gate.cmd}\n`);
   const started = Date.now();
   // One command string with a shell, because npm is a .cmd shim on Windows and
@@ -143,7 +164,7 @@ for (const gate of gates) {
   console.log(`\n=== gates: ${gate.name} exited ${code} after ${seconds}s`);
 }
 
-const failed = results.filter((r) => r.code !== 0);
+const failed = results.filter((r) => r.code !== 0 && !r.skipped);
 console.log("");
 if (failed.length) {
   console.log(`gates: FAILED — ${failed.map((r) => r.name).join(", ")}`);

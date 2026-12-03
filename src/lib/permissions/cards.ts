@@ -75,7 +75,14 @@ export type NewCardKey =
   | "view_foundation_papers"
   | "run_merch_shop"
   | "review_animal_reports"
-  | "sign_in_settings";
+  | "sign_in_settings"
+  | "withdraw_death"
+  | "publish_resident_photos"
+  | "add_project_photos"
+  | "publish_projects"
+  | "correct_stock"
+  | "edit_reference_types"
+  | "show_medical_photos";
 
 export type CardKey = JobKey | NewCardKey;
 
@@ -234,6 +241,15 @@ const NEW_CARDS: Record<NewCardKey, NewCard> = {
   // 0456 (#prvpk app half): choose which sign-in buttons this shelter's login page draws. Exactly shelter.sign_in_providers. It changes what
   // is SHOWN, never what is refused, and nothing reads the choice or a login's provider to grant anything. Given to no role.
   sign_in_settings: { includes: [], bundle: [{ activity: "shelter.sign_in_providers" }], opens: "/admin/sign-in-buttons" },
+  // 0473 (#rlcrd, Lutan 2026-12-03 "Create the cards"): seven activities no card granted, each ruled Admin-only before. One card each,
+  // holding the activity and the access its page needs to be reached, so the tile draws and the action runs. Given to no role.
+  withdraw_death: { includes: ["view_residents"], bundle: [{ activity: "placement.death_withdraw" }], opens: "/residents" },
+  publish_resident_photos: { includes: [], bundle: [{ activity: "photos.shelter_add" }, { activity: "photos.resident_publish" }, { activity: "resident.who_and_where", level: "read" }], opens: "/photos/add" },
+  add_project_photos: { includes: [], bundle: [{ activity: "projects.folders", level: "read" }, { activity: "projects.photos" }], opens: "/projects" },
+  publish_projects: { includes: [], bundle: [{ activity: "projects.folders", level: "read" }, { activity: "projects.publish" }], opens: "/projects" },
+  correct_stock: { includes: [], bundle: [{ activity: "stock.correct" }, { activity: "stock.diets", level: "edit" }, { activity: "stock.medications", level: "edit" }], opens: "/management/diets" },
+  edit_reference_types: { includes: [], bundle: [{ activity: "reference.types", level: "edit" }], opens: "/admin/blood-test-types" },
+  show_medical_photos: { includes: [], bundle: [{ activity: "appeal.run" }, { activity: "appeal.medical_photo" }], opens: "/management/campaigns" },
   recurring_jobs: {
     includes: [],
     bundle: [{ activity: "recurring.manage" }, { activity: "recurring.do_any" }, { activity: "recurring.do_own" }],
@@ -523,6 +539,13 @@ const NEW_CARD_LABEL: Record<NewCardKey, (t: Dictionary) => string> = {
   run_merch_shop: (t) => t.appHome.cards.runMerchShop,
   review_animal_reports: (t) => t.appHome.cards.reviewAnimalReports,
   sign_in_settings: (t) => t.appHome.cards.signInSettings,
+  withdraw_death: (t) => t.appHome.cards.withdrawDeath,
+  publish_resident_photos: (t) => t.appHome.cards.publishResidentPhotos,
+  add_project_photos: (t) => t.appHome.cards.addProjectPhotos,
+  publish_projects: (t) => t.appHome.cards.publishProjects,
+  correct_stock: (t) => t.appHome.cards.correctStock,
+  edit_reference_types: (t) => t.appHome.cards.editReferenceTypes,
+  show_medical_photos: (t) => t.appHome.cards.showMedicalPhotos,
   food_forecast: (t) => t.appHome.cards.foodForecast,
   medicine_forecast: (t) => t.appHome.cards.medicineForecast,
   view_cashflow: (t) => t.appHome.cards.viewCashflow,
