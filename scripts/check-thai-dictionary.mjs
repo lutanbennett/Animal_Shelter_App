@@ -132,6 +132,8 @@ const ALLOWED = {
   "admin.productAdmin.about.bands[3].slug": "an address segment (/platform/features/volunteers), not a translatable word",
   "admin.productAdmin.about.bands[4].slug": "an address segment (/platform/features/website), not a translatable word",
   "admin.productAdmin.about.bands[5].slug": "an address segment (/platform/features/money), not a translatable word",
+  "admin.productAdmin.about.bands[6].slug": "an address segment (/platform/features/daily), not a translatable word",
+  "admin.productAdmin.about.bands[7].slug": "an address segment (/platform/features/access), not a translatable word",
   "admin.productAdmin.about.features.money.sections[0].mock.rows[1].1": "a sample receipt number, a code the same in both languages",
   // The foundation's own name, and the short forms of it. Used untranslated
   // inside Thai sentences throughout th.ts, so these agree with the file.
