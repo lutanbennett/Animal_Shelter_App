@@ -10,10 +10,10 @@
 | Backlog item | `docs/backlog.md` → `#cjlgn` |
 | Branch / worktree | `claude/product-host-no-shelter` @ `C:\Development\Animal_Shelter_product-host-no-shelter` |
 | Dev server | `node scripts/worktree.mjs dev` → `http://localhost:3005` |
-| PR | `<filled when gh pr create returns>` |
+| PR | #2060 |
 | Tested by / date | Claude Opus 5 / 2026-12-03 |
 | Carries a migration? | yes — `0474_product_host_belongs_to_nobody.sql` |
-| Tested at SHA | `<filled at the sign-off commit>` |
+| Tested at SHA | `30842d8da` — the tree the gates ran against (migration + the `origin/main` merge). Every commit after it is documentation only: this plan and the decision file. CI re-runs the same four gates on the PR head |
 
 ## 1. Scope and risk
 
