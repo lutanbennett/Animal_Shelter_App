@@ -24,9 +24,17 @@ export async function onFrontDoor(): Promise<boolean> {
  * told so with `no_platform`, never "site not set up": the site is set up, the account has nothing on it).
  */
 export async function frontDoorLanding(supabase: SupabaseClient, next: string | null | undefined): Promise<string | null> {
-  const { data: admin } = await supabase.rpc("is_product_admin");
-  if (admin === true) return next && frontDoorKeeps(next) ? next : "/platform";
-  const { data: shelters } = await supabase.rpc("my_shelters");
-  if (Array.isArray(shelters) && shelters.length > 0) return CHOOSER_PATH;
-  return null;
+  const { console: admin, shelters } = await frontDoorAccess(supabase);
+  if (admin) return next && frontDoorKeeps(next) ? next : "/platform";
+  return shelters ? CHOOSER_PATH : null;
+}
+
+/**
+ * Both front-door questions, answered independently (#sgnwf): is this login a product administrator (the console), and
+ * does it hold a role at any shelter (the chooser)? A login can be both, so the header shows both buttons. Links only:
+ * /platform and the chooser ask the database again on arrival, so this answer is never the authority.
+ */
+export async function frontDoorAccess(supabase: SupabaseClient): Promise<{ console: boolean; shelters: boolean }> {
+  const [{ data: admin }, { data: shelters }] = await Promise.all([supabase.rpc("is_product_admin"), supabase.rpc("my_shelters")]);
+  return { console: admin === true, shelters: Array.isArray(shelters) && shelters.length > 0 };
 }
