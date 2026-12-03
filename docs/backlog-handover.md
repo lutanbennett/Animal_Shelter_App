@@ -151,11 +151,15 @@ over, and the planner builds its bands from exactly these comments.
   it is `#blsht`, a filed item sitting in `Next up`, so a stream will take it. `guarded-install` in the
   main checkout was not run this round either, and nobody has confirmed it has run since edition `2`.
 - **`#cjlgn` was named by Lutan — *"let's work on #cjlgn next"* — and was NOT started**, because he
-  asked for this handover instead. **Start there.** One measurement is already in hand: production's
-  four host rows all exist and all carry a shelter, so the item's *"production's own `shelter_hosts`
-  mapping was not read"* is half answered — what is missing is *which* shelter owns `cooperjaidee.org`,
-  and that needs a small read-only script, because no existing one prints the mapping
-  (`set-primary-hosts.mjs --env production` is read-only but reports only whether a primary is set).
+  asked for this handover instead. **Start there.** One thing about it is measured and one is NOT,
+  and the difference is the item's whole open question. `check-deployed-hosts.mjs --env production`
+  reports that all four deployed hosts (`lannacareforanimals.org`, `www.`, `cooperjaidee.org`, `www.`)
+  **have** a `shelter_hosts` row. **It does not report which shelter each row points at, and no other
+  script does either** — `set-primary-hosts.mjs` is read-only but joins through to `shelters`, so a row
+  carrying no shelter would simply not appear and cannot be told apart from one that is absent, and
+  `check-null-shelter-id.mjs` checks the schema's objects, not these rows. **So the item's "production's
+  own `shelter_hosts` mapping was not read" is STILL NOT READ**, and a small read-only script is the
+  first thing that round needs.
 - **Two items were filed or decided this round and are buildable, neither started:** `#fqcon` (edit the
   product FAQ from the console) and, from the previous round, `#snam2` and `#lnkbr`.
 - **Four worktrees are HELD by live sessions** (`gates-scope-to-change`, `planner-handover-779`,
