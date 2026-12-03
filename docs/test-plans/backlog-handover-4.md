@@ -26,8 +26,18 @@
 - [x] `node scripts/gates.mjs` ends with one line of the shape `gates: typecheck=<N> lint=<N> test=<N> build=<N>`
 
 ```
-<gates output, pasted from the run>
+=== gates: typecheck exited 0 after 281s
+=== gates: lint exited 0 after 401s
+=== gates: test exited 0 after 53s
+=== gates: build exited 0 after 278s
+gates: typecheck=0 lint=0 test=0 build=0
 ```
+
+Every timing is long because four other streams were building on the same machine
+(typecheck 281s against a usual 65s). **An earlier attempt refused outright** —
+`gates: node_modules/.bin has no next, tsc, eslint — nothing was run` — because
+`worktree.mjs new` was still linking `node_modules` when it started. That refusal is
+the guard working, not a failure, and the run above is the one these figures come from.
 
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
 
