@@ -13,6 +13,7 @@
 import { parseEnvArg } from "./lib/env.mjs";
 import { exitWith } from "./lib/exit.mjs";
 import { connect, findTrialShelter, lit, NEVER_WIPED, readCatalogue, refuseKey } from "./lib/trial-shelter.mjs";
+import { settleShelterRef, shelterRefKind } from "./lib/shelter-ref.mjs";
 import { KEEP_TABLES } from "./lib/keep-and-clear.mjs";
 import { SAMPLE_CONTACTS, SAMPLE_DONATIONS, SAMPLE_ENCLOSURES, SAMPLE_RESIDENTS, SAMPLE_VISITS, sampleContent } from "./lib/trial-sample-content.mjs";
 
@@ -23,11 +24,20 @@ const stop = (m, c = 2) => { console.error(m); return c; };
 
 async function main() {
   if (!process.argv.includes("--env")) return stop("Name the environment: --env test|uat|production.");
-  const key = val("--shelter");
-  const refused = refuseKey(key);
-  if (refused) return stop(refused, 1);
+  const given = val("--shelter");
+  const bare = given && shelterRefKind(given) === "key";
+  // A key is refused by name before an environment loads; a number or uuid can only be read once the database is asked, then the same refusal runs.
+  if (!given || bare) { const refused = refuseKey(given); if (refused) return stop(refused, 1); }
 
   const { ref, q } = connect(envName);
+  let key = given;
+  if (!bare) {
+    const s = await settleShelterRef({ q, ref: given, apply, confirm: val("--confirm-shelter") });
+    if (s.error) return stop(s.error, s.code);
+    key = s.shelter.key;
+    const refused = refuseKey(key);
+    if (refused) return stop(refused, 1);
+  }
   console.log(`${apply ? "APPLY" : "Dry run (rolls back)"} on ${envName} (project ${ref}), shelter "${key}".`);
   const found = await findTrialShelter(q, key);
   if (found.error) return stop(found.error, 1);

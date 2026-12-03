@@ -26,6 +26,7 @@
 import fs from "node:fs";
 import { loadEnv, projectRef } from "./lib/env.mjs";
 import { exitWith } from "./lib/exit.mjs";
+import { settleShelterRef, shelterRefKind } from "./lib/shelter-ref.mjs";
 import { decryptSecret } from "../src/lib/google/drive-credentials-crypto.ts";
 import { appEnvForSupabaseUrl } from "../src/lib/app-env.ts";
 import { createInterface } from "node:readline/promises";
@@ -38,8 +39,8 @@ const arg = (n, d) => { const i = argv.indexOf(n); return i > -1 ? argv[i + 1] :
 const APPLY = argv.includes("--apply");
 const GO_LIVE = argv.includes("--go-live");
 const envName = arg("--env", "test");
-const SHELTER = arg("--shelter", "lanna");
-const MAP = arg("--map", `drive-move-map.${envName}.${SHELTER}.jsonl`);
+let SHELTER = arg("--shelter", "lanna");
+let MAP = arg("--map", null);
 const API = "https://www.googleapis.com/drive/v3";
 const UPLOAD = "https://www.googleapis.com/upload/drive/v3";
 const FOLDER = "application/vnd.google-apps.folder";
@@ -120,6 +121,13 @@ async function main() {
   };
 
   if (!/^[a-z0-9_-]{1,60}$/.test(SHELTER)) throw new Error("bad --shelter");
+  // #shnum: a number or uuid is resolved and PRINTED; --apply through one needs --confirm-shelter <key>.
+  if (shelterRefKind(SHELTER) !== "key") {
+    const s = await settleShelterRef({ q: async (sqlText) => query(sqlText), ref: SHELTER, apply: APPLY, confirm: arg("--confirm-shelter", null) });
+    if (s.error) throw new Error(s.error);
+    SHELTER = s.shelter.key;
+  }
+  MAP ??= `drive-move-map.${envName}.${SHELTER}.jsonl`;
   const [row] = await query(`select s.id, s.drive_root_folder_id, c.staged, c.oauth_client_id, c.oauth_client_secret_enc, c.refresh_token_enc, c.drive_account_email
       from shelters s left join shelter_drive_credentials c on c.shelter_id = s.id where s.key = ${lit(SHELTER)}`);
   if (!row) throw new Error(`No shelter with key ${SHELTER}.`);

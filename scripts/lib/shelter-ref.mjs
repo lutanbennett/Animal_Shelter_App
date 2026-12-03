@@ -44,3 +44,16 @@ export function numberedWriteRefusal({ via, apply, shelter, confirm }) {
   if (confirm === shelter.key) return null;
   return `CONFIRM THE SHELTER: number ${shelter.shelter_number} is ${describeShelter(shelter)}. A wrong digit is another real shelter, so a write through a number needs the key retyped: add --confirm-shelter ${shelter.key}`;
 }
+
+/**
+ * The step every script runs once it can ask the database: resolve, PRINT who it resolved to (number, key, name), and refuse a
+ * write through a bare number that was not confirmed. Returns { shelter, via } or { error, code }.
+ */
+export async function settleShelterRef({ q, ref, apply, confirm, log = console.log }) {
+  const r = await resolveShelterRef(q, ref);
+  if (r.error) return { error: r.error, code: 1 };
+  log(`Resolved --shelter ${ref} to ${describeShelter(r.shelter)} (${r.shelter.id}).`);
+  const refusal = numberedWriteRefusal({ via: r.via, apply, shelter: r.shelter, confirm });
+  if (refusal) return { error: refusal, code: 1 };
+  return r;
+}

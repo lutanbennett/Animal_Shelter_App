@@ -22,6 +22,7 @@
 //     deleted last, in the same transaction.)
 // REFUSES ALWAYS: `lanna` by name, more than one shelter, an unknown key.
 import { parseEnvArg, loadEnv, projectRef } from "./lib/env.mjs";
+import { settleShelterRef, shelterRefKind } from "./lib/shelter-ref.mjs";
 import { exitWith } from "./lib/exit.mjs";
 
 const PROTECTED = ["lanna"];
@@ -30,15 +31,20 @@ const CASCADE_OK = ["shelter_calendar_credentials", "shelter_drive_credentials"]
 const { name: envName, rest } = parseEnvArg(process.argv.slice(2));
 const apply = rest.includes("--apply");
 const clear = rest.includes("--clear");
-const keys = rest.filter((a) => !a.startsWith("--"));
+const confirmIdx = rest.indexOf("--confirm-shelter");
+const confirmShelter = confirmIdx < 0 ? null : rest[confirmIdx + 1];
+const keys = rest.filter((a, i) => !a.startsWith("--") && !(confirmIdx >= 0 && i === confirmIdx + 1));
 const stop = (m, c = 2) => { console.error(m); return c; };
 
 async function main() {
   if (!process.argv.includes("--env")) return stop("Name the environment: --env test|uat|production.");
   if (keys.length !== 1) return stop(`Give exactly one shelter key (got ${keys.length}).`);
-  const key = keys[0];
-  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(key)) return stop(`"${key}" is not a shelter key.`);
-  if (PROTECTED.includes(key)) return stop(`REFUSED: "${key}" is the live shelter and is never removed by this script.`, 1);
+  let key = keys[0];
+  const bare = shelterRefKind(key) === "key";
+  if (bare) {
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(key)) return stop(`"${key}" is not a shelter key.`);
+    if (PROTECTED.includes(key)) return stop(`REFUSED: "${key}" is the live shelter and is never removed by this script.`, 1);
+  }
 
   const env = loadEnv(envName);
   const ref = projectRef(env);
@@ -54,6 +60,12 @@ async function main() {
     return JSON.parse(t);
   };
 
+  if (!bare) {
+    const s = await settleShelterRef({ q, ref: keys[0], apply, confirm: confirmShelter });
+    if (s.error) return stop(s.error, s.code);
+    key = s.shelter.key;
+    if (PROTECTED.includes(key)) return stop(`REFUSED: "${key}" is the live shelter and is never removed by this script.`, 1);
+  }
   const found = await q(`select id, name, created_at from public.shelters where key = '${key}'`);
   if (found.length !== 1) return stop(`No shelter with key "${key}" on ${ref}.`);
   const { id, name } = found[0];

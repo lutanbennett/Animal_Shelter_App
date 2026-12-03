@@ -27,12 +27,13 @@ import { envFile, loadEnv, parseEnvArg, projectRef } from "./lib/env.mjs";
 import { foreignRows, insertSql, nullRowsSql, parseCsv, planTables, q, readablePlan, readmeText, selectSql, toCsv, unzipFiles, zipFiles } from "./lib/shelter-export.mjs";
 import { ExitRequest, bail, runMain } from "./lib/exit.mjs";
 import { unknownArgs, unknownArgsMessage } from "./lib/args.mjs";
+import { settleShelterRef } from "./lib/shelter-ref.mjs";
 
 async function main() {
 
 const { name: envName, rest: args } = parseEnvArg(process.argv.slice(2));
 // Before anything is read or written (#sflag). --env was already taken out of args by parseEnvArg.
-{ const unknown = unknownArgs(args, { flags: ["--prove", "--readable"], valued: ["--shelter", "--out", "--port", "--age-recipient"] }); if (unknown.length) fail(unknownArgsMessage("shelter-export", unknown)); }
+{ const unknown = unknownArgs(args, { flags: ["--prove", "--readable"], valued: ["--shelter","--confirm-shelter", "--out", "--port", "--age-recipient"] }); if (unknown.length) fail(unknownArgsMessage("shelter-export", unknown)); }
 const val = (f) => { const i = args.indexOf(f); return i < 0 ? null : args[i + 1]; };
 const prove = args.includes("--prove");
 const readable = args.includes("--readable"); // #offbd: also the copy a person can open
@@ -43,7 +44,7 @@ const PAGE = 500;
 let authFks = 0;
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
-if (!shelterKey || !/^[a-z0-9_-]+$/.test(shelterKey)) fail("Usage: node scripts/shelter-export.mjs --shelter <key> (--out <dir> | --prove) [--env test|uat|production]");
+if (!shelterKey || !/^[a-z0-9_-]+$/.test(shelterKey)) fail("Usage: node scripts/shelter-export.mjs --shelter <key|number> (--out <dir> | --prove) [--env test|uat|production]");
 if (!prove && !outDir) fail("Give --out <dir> (outside the repo) or --prove.");
 if (outDir) {
   const rel = relative(repoRoot, resolve(outDir));
@@ -81,8 +82,10 @@ const catalog = {
 const plan = planTables(catalog, registry);
 if (plan.problems.length) fail(`Not exporting; the registry does not cover every table:\n  ${plan.problems.join("\n  ")}`);
 
-const [shelter] = await sql(`select id, key, name from public.shelters where key = '${shelterKey}'`);
-if (!shelter) fail(`No shelter with key "${shelterKey}" on ${envName}.`);
+// #shnum: the export only reads the database and writes a file outside it, so a number needs no confirmation, but it is always printed.
+const settled = await settleShelterRef({ q: sql, ref: shelterKey, apply: false });
+if (settled.error) fail(settled.error + ` (on ${envName})`);
+const shelter = settled.shelter;
 console.log(`Environment ${envName} (${ref}); shelter ${shelter.key} (${shelter.id})`);
 console.log(`${plan.tables.length} tables to export (${plan.tables.filter((t) => t.kind === "scoped").length} scoped, ${plan.tables.filter((t) => t.kind !== "scoped").length} shared); ${plan.cyclic.length} in or behind a foreign-key cycle`);
 
