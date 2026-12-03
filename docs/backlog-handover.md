@@ -96,6 +96,12 @@ Lutan asked *"still waiting on gates? it's been 25 minutes"*. It was not running
   that lock. **If gates has printed nothing for several minutes, look for the process rather than
   waiting:** `Get-CimInstance Win32_Process -Filter "Name='node.exe'"` filtered on the worktree name
   tells you in one call whether anything is running for it.
+- **`worktree.mjs new` in the background looks finished long before it is, and `ls node_modules` is
+  NOT the check** - the folder fills while `npm ci` is still linking, so it answers yes while nothing
+  is runnable. Gates then refused with *"node_modules/.bin has no next, tsc, eslint - nothing was
+  run"*, which is the right answer and is why that guard exists: the alternative is four scripts
+  failing with *"next is not recognized"* and scrolling past as noise. **Wait for the command to
+  exit, or check `node_modules/.bin` for `next`, `tsc` and `eslint` by name.**
 - **Four other streams were live and the machine was loaded**: lint took 484s against a usual 236s and
   build 401s against 187s. A slow run is not a stuck one — but you cannot tell the difference through a
   pipe, which is the whole point above.
