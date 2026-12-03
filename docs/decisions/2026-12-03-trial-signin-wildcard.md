@@ -52,3 +52,9 @@ Non-trial shelters on their own hostnames still need an exact or wildcard entry 
 A server error page was reported, and the callback route turns its anticipated failures into `/login?error=`, so a 500 is not fully
 explained by an unlisted address. `#trlgs` stays open; its Proof (a `trial-*` entry on production and a trial sign-in landing in
 the app) needs Lutan's dashboard. If it still errors after the entry, the one production Worker log line for that request settles it.
+
+## Re-read by the finishing session (2026-12-03)
+
+`node scripts/check-deployed-hosts.mjs --env production` (read-only) gave the same six exact `/auth/callback` entries, no `trial-*`
+entry, `site_url` `https://cooperjaidee.org`, Google enabled on the CooperJaidee client. So the cause stands on my own reading, not
+only the planner's. `#trlgs` now reads `waiting:lutan`: the one thing left is his dashboard line.
