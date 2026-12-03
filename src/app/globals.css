@@ -285,6 +285,52 @@
   font-family: var(--font-fraunces), var(--font-thai), Georgia, serif;
 }
 
+/* The PRODUCT's own pages — the five signed-out pages under /platform that sell CooperJaidee —
+   go one step further than the website scope above: their ground is Cooper's coat rather than the
+   website's generic cream. Lutan asked for the light look "with Cooper's colours", 2026-12-02.
+
+   Every value here is one of the coat colours sampled for #cjcol
+   (docs/decisions/2026-12-02-cooper-colours.md): cream chest #e9d4ba / #d8c1a6, golden tan #a87548,
+   #634229, mid brown #754d2d, dark brown #492e1a. Two are lightened, and only two: a page ground
+   has to sit behind its own cards, so the chest cream is lifted to #f0e2d0 and the card surface to
+   #fbf5ec. Nothing else is adjusted, and the action colours are the ones #cjcol already shipped.
+
+   The page carries data-product-site ALONGSIDE data-public-site, so it keeps that scope's fonts and
+   its mapping of the generic tokens; this block follows it at equal specificity and so wins on the
+   colours. A page marked only data-public-site — every shelter's own website — is untouched.
+
+   Contrast (WCAG AA), measured not estimated: ink on ground 9.8:1, on card 11.5:1, on the sand band
+   8.4:1; muted 5.8 / 6.8 / 5.0; action as text 4.9 on ground, 5.7 on card; white on action 6.2,
+   on action-hover 8.9. The decorative border is 1.4 against the ground, which is the same role (and
+   slightly better than) the website's own --site-line at 1.2; anything that must be SEEN as an
+   outline uses --site-line-cooper at 5.8. No bar was lowered.
+
+   These figures are now GATED, not just recorded: scripts/check-theme-contrast.mjs assembles this block
+   and the website block (resolving var()) in production, dev and UAT. #ctrsc */
+:root:has([data-product-site]) {
+  color-scheme: light;
+
+  --background: #f0e2d0;
+  --surface: #fbf5ec;
+  --surface-hover: #e4d2bb;
+  --border: #d8c1a6;
+  --foreground: #492e1a;
+  --muted: #754d2d;
+
+  /* The action stays pointed at --site-action rather than hard-coded to Cooper's brown, so the
+     environment tints above still arrive: on production that variable IS Cooper's #8a5429, on dev it
+     is teal and on UAT indigo. A product page on dev is then Cooper cream with a TEAL button, which
+     is unmistakably not production. The grounds below are deliberately NOT env-tinted — doing that
+     would mean inventing a dev and a UAT variant of each of Cooper's five coat colours, and the
+     action colour is the part anyone actually notices. Trade-off recorded in the decision file. */
+  --primary: var(--site-action);
+  --primary-hover: var(--site-action-hover);
+  --primary-foreground: var(--site-on-action);
+
+  /* For a control outline that has to clear 3:1 on the ground above. */
+  --site-line-cooper: #754d2d;
+}
+
 @theme inline {
   --color-site-cream: var(--site-cream);
   --color-site-paper: var(--site-paper);

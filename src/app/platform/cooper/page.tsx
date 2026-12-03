@@ -5,9 +5,8 @@ import { notFound } from "next/navigation";
 import { getT } from "@/lib/i18n/get-t";
 import { isPlatformSearchOpen } from "@/lib/public-site";
 import { PRODUCT_COOPER, PRODUCT_COOPER_PAGE, PRODUCT_HOME } from "@/lib/platform-features";
-import { driveImageUrl } from "@/lib/google/drive-client";
 import { createClient } from "@/lib/supabase/server";
-import { loadProductPage, overlayProductText, productPhotoId } from "@/lib/site/product-content";
+import { loadProductPage, productImageUrl, overlayProductText, productPhotoId } from "@/lib/site/product-content";
 import { cooperHasContent, cooperText, storyParagraphs } from "@/lib/site/cooper-page";
 import { getSiteOrigin } from "@/lib/site-origin";
 import { isPlatformHostname, platformHost, requestHost } from "@/lib/site-hosts";
@@ -56,7 +55,7 @@ export default async function CooperPage() {
   const a = overlayProductText(home, locale, t.admin.productAdmin.about, ["features", "slug"]);
   const homeHref = locale === "th" ? `/th${PRODUCT_HOME}` : PRODUCT_HOME;
   return (
-    <main className="flex flex-1 flex-col">
+    <main data-public-site data-product-site className="flex flex-1 flex-col">
       <ProductNav bands={a.bands} homeLabel={a.navHome} navLabel={a.navLabel} menuButton={a.menuButton} menuFeatures={a.menuFeatures} menuAbout={a.menuAbout} faqLabel={t.admin.productAdmin.faq.navLabel} current="cooper" th={locale === "th"} />
       <section className="mx-auto w-full max-w-6xl px-6 pt-8">
         <a href={homeHref} className="text-sm font-medium text-foreground underline hover:text-primary">
@@ -75,7 +74,7 @@ export default async function CooperPage() {
         </div>
         {photo && (
           <div className="relative aspect-[4/5] w-full overflow-hidden rounded-xl border border-border bg-surface">
-            <Image src={driveImageUrl(photo)} alt={photoAlt} fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" priority />
+            <Image src={productImageUrl(photo)} alt={photoAlt} fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" priority />
           </div>
         )}
       </section>

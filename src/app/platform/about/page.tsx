@@ -6,10 +6,9 @@ import { isPlatformSearchOpen } from "@/lib/public-site";
 import { getSiteOrigin } from "@/lib/site-origin";
 import { isPlatformHostname, platformHost, requestHost } from "@/lib/site-hosts";
 import Image from "next/image";
-import { productFeaturePath } from "@/lib/platform-features";
-import { driveImageUrl } from "@/lib/google/drive-client";
+import { productFeaturePath, PRODUCT_FAQ, PRODUCT_FAQ_ON_OVERVIEW } from "@/lib/platform-features";
 import { createClient } from "@/lib/supabase/server";
-import { loadProductPage, overlayProductText, productPhotoId, productText } from "@/lib/site/product-content";
+import { loadProductPage, productImageUrl, overlayProductText, productPhotoId, productText } from "@/lib/site/product-content";
 import { ProductMockup } from "./ProductMockup";
 import { ProductNav } from "./ProductNav";
 
@@ -64,7 +63,7 @@ export default async function AboutPage() {
     ...(origin ? { url: new URL(locale === "th" ? "/th/platform/about" : "/platform/about", origin).toString() } : {}),
   }).replace(/</g, "\\u003c");
   return (
-    <main className="flex flex-1 flex-col">
+    <main data-public-site data-product-site className="flex flex-1 flex-col">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
       <ProductNav bands={a.bands} homeLabel={a.navHome} navLabel={a.navLabel} menuButton={a.menuButton} menuFeatures={a.menuFeatures} menuAbout={a.menuAbout} faqLabel={t.admin.productAdmin.faq.navLabel} current="home" th={locale === "th"} />
       <section className="mx-auto grid w-full max-w-6xl items-center gap-10 px-6 py-12 lg:grid-cols-2 lg:py-20">
@@ -83,7 +82,7 @@ export default async function AboutPage() {
         </div>
         {heroPhoto ? (
           <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-border bg-surface">
-            <Image src={driveImageUrl(heroPhoto)} alt={heroAlt} fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
+            <Image src={productImageUrl(heroPhoto)} alt={heroAlt} fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
           </div>
         ) : (
           <ProductMockup mock={a.bands[0].mock} />
@@ -92,11 +91,11 @@ export default async function AboutPage() {
 
       {/* #cjtwo: the page leads on two things (Lutan, 2026-11-30), then one short list; each subject keeps its own page. */}
       <section className="border-y border-border bg-surface">
-        <div className="mx-auto grid w-full max-w-6xl gap-8 px-6 py-12 md:grid-cols-2 md:gap-12">
+        <div className="mx-auto grid w-full max-w-6xl gap-8 px-6 py-12 md:grid-cols-3 md:gap-10">
           {a.claims.map((c) => (
             <div key={c.name}>
-              <h2 className="text-2xl font-semibold text-foreground sm:text-3xl">{c.name}</h2>
-              <p className="mt-3 text-lg text-foreground">{c.text}</p>
+              <h2 className="text-xl font-semibold text-foreground sm:text-2xl">{c.name}</h2>
+              <p className="mt-3 text-base text-foreground">{c.text}</p>
             </div>
           ))}
         </div>
@@ -121,6 +120,29 @@ export default async function AboutPage() {
         <h2 className="text-2xl font-semibold text-foreground">{a.whoTitle}</h2>
         <p className="mt-2 max-w-prose text-foreground">{a.who}</p>
         <p className="mt-3 max-w-prose text-foreground">{a.whoMore}</p>
+      </section>
+
+      {/* #objin: the questions that decide an enquiry, read from the FAQ's own items (one source of truth), by position in PRODUCT_FAQ_ON_OVERVIEW. */}
+      <section className="mx-auto w-full max-w-6xl px-6 py-12">
+        <h2 className="text-2xl font-semibold text-foreground">{a.questionsTitle}</h2>
+        <dl className="mt-6 grid gap-8 md:grid-cols-3">
+          {PRODUCT_FAQ_ON_OVERVIEW.map((n) => t.admin.productAdmin.faq.items[n]).filter(Boolean).map((i) => (
+            <div key={i.q}>
+              <dt className="text-lg font-semibold text-foreground">{i.q}</dt>
+              <dd className="mt-2 text-foreground">{i.a}</dd>
+            </div>
+          ))}
+        </dl>
+        <a href={locale === "th" ? `/th${PRODUCT_FAQ}` : PRODUCT_FAQ} className="mt-6 inline-block text-sm font-medium text-foreground underline hover:text-primary">
+          {a.moreQuestions} →
+        </a>
+      </section>
+
+      {/* #pcost: the figure is Lutan's and is not here yet. Fill priceLine (dictionary or console row) and it shows; nothing else changes. */}
+      <section className="mx-auto w-full max-w-6xl px-6 pb-12">
+        <h2 className="text-2xl font-semibold text-foreground">{a.costTitle}</h2>
+        <p className="mt-2 max-w-prose text-foreground">{a.costText}</p>
+        {a.priceLine ? <p className="mt-3 max-w-prose text-lg font-semibold text-foreground">{a.priceLine}</p> : null}
       </section>
 
       <section className="border-y border-border bg-surface">

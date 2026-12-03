@@ -23,6 +23,7 @@ export type Enclosure = {
   id: string;
   name: string;
   name_th: string | null;
+  short_code: string;
   capacity: number | null;
   notes: string | null;
   zone_id: string;
@@ -360,7 +361,7 @@ export function EnclosureHub({
             <div className="mt-2 w-full md:w-96">
               <CopyTagLink
                 field
-                path={enclosureTagPath(enclosure.id)}
+                path={enclosureTagPath(enclosure.short_code)}
                 origin={tagOrigin}
                 name={placeName(locale, enclosure.name, enclosure.name_th)}
                 label={t.tagLinks.enclosureLabel}

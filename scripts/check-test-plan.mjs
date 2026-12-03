@@ -13,7 +13,7 @@
 // CI runs this on pull requests (.github/workflows/ci.yml, job `test-plan`).
 
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { roleTaggedNoteTexts, untaggedAdminNotes } from "./lib/release-note-tags.mjs";
 
 const args = process.argv.slice(2);
@@ -306,9 +306,17 @@ const releaseNa = [];
 // Rejecting it explicitly means nobody has to know the path matters.
 const RELEASE_MARKERS = [/^#\s+Release smoke test/m, /^\|\s*Deployed SHA\s*\|/m, /^Result:\s*(<\s*)?pass\s*\|\s*rolled back/m];
 
+// Advisory only (#tpcpy, 2026-12-02): a plan naming a migration file that is not in
+// supabase/migrations/ was written for a file that was renumbered or never existed, which is
+// what six copied plans in 0.52.1 all did. Warns, never fails; an unfinished plan is untouched.
+const missingMigrations = [];
+
 for (const file of changed) {
   const text = readFileSync(file, "utf8");
   const lines = text.split(/\r?\n/);
+  for (const m of new Set(text.match(/\b\d{4}_[a-z0-9_]+\.sql\b/g) ?? [])) {
+    if (!existsSync("supabase/migrations/" + m)) missingMigrations.push(`${file} names ${m}, which is not in supabase/migrations/`);
+  }
 
   if (RELEASE_MARKERS.some((m) => m.test(text))) {
     note(
@@ -602,6 +610,11 @@ const releaseNote =
     : "";
 const clip = (t) => `  "${t.length > 90 ? t.slice(0, 90) + "…" : t}"`;
 const audienceNote =
+  (missingMigrations.length
+    ? "\nWarning (not a failure): a plan names a migration file that does not exist. If it was renumbered, correct the name; " +
+      "if the plan was copied from another PR, write this change's own (docs/decisions/2026-12-02-test-plan-copied-between-prs.md):\n" +
+      missingMigrations.map((r) => `  ${r}`).join("\n")
+    : "") +
   (untagged.length
     ? "\nWarning (not a failure): a new `unreleased` note names an admin-only place but has no tag, so every role will see it. " +
       "If only some readers can open that page, tag it `{ text, cards: [...] }` with the card that opens it:\n" +

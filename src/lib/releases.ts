@@ -70,6 +70,11 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  "The picture on the product’s front page, and the pictures on Cooper’s page and the feature pages, now show for a visitor who is not signed in. Before, they showed as an empty box. Residents’ photographs are not affected and are still only for people signed in.",
+  "A shelter that has not typed its own name no longer shows as Lanna Care for Animals on its pages and sign-in page; it shows the product name until its own is set, and new trial shelters arrive named as a sample shelter.",
+  { text: "In the product console’s content screen, every photograph box now has a title saying which page and which picture it is for. The Home page’s box says it is not Cooper’s picture, and Cooper’s own box says that uploading there is what publishes his page. Only wording was added; where a picture is saved has not changed.", admin: true },
+  { text: "The pages on cooperjaidee.org that describe the product — the overview, Cooper’s own page, the questions page, the enquiry form and the feature pages — are no longer dark. They now use the cream and brown taken from Cooper’s coat, with the same headings as a shelter’s public website, so the product site and the shelter sites look like one thing. Only colours and headings changed; the words and the pages are the same. Your own shelter’s website and the screens you work in are untouched.", admin: true },
+  "Every enclosure now has a short code such as E12, and the QR tag and copied link for an enclosure use it. The shorter address makes bigger squares in the QR code, which scan better on a fence in sun and dust. Tags that are already printed with the old long address still work.",
 ];
 
 /** Newest first. */

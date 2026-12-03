@@ -8,6 +8,7 @@ import fs from "node:fs";
 import { execSync } from "node:child_process";
 import { loadEnv, parseEnvArg, projectRef } from "./lib/env.mjs";
 import { exitWith } from "./lib/exit.mjs";
+import { subjectLines } from "./lib/release-subject.mjs";
 
 const reg = JSON.parse(fs.readFileSync("docs/shelter-settings-registry.json", "utf8"));
 const bad = [];
@@ -44,6 +45,8 @@ if (args.includes("--env")) {
   const want = { display_name: "Lanna Care for Animals", short_name: "Lanna Care" };
   for (const r of readFailed ? [] : rows) for (const [col, lit] of Object.entries(want)) if (r[col] !== lit) bad.push(`NAME DIFFERS  ${r.key}.${col}: stored ${JSON.stringify(r[col])}, the code it replaced said ${JSON.stringify(lit)}`);
   if (!readFailed) console.log(`${rows.length} shelter(s) compared with ${name}'s variable`);
+  // The one outward-facing thing a stored short_name could change. Printed every run so a divergence is read with its consequence.
+  if (!readFailed) for (const r of rows) if (r.short_name !== want.short_name) { console.log(`${r.key}: short_name differs, which is the shelter's own call to confirm (not a tidy-up). Effect on the release mail:`); subjectLines(r.short_name, r.display_name ?? undefined).forEach((l) => console.log(l)); }
 }
 bad.forEach((b) => console.log(b));
 if (!readFailed) console.log(bad.length ? "NOT CLEAN" : "no new reader of the Drive folder variable, and stored values match");

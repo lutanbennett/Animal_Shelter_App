@@ -1024,6 +1024,10 @@ const en = {
         revertConfirm: "Go back to the app’s own wording for this line? Your saved words for it are removed.",
         thaiFallsBack: "No Thai has been written for this line, so Thai visitors are shown the English. Switch to Thai to write it.",
         unsavedLine: "Not saved yet",
+        photoBoxHome: "Picture box: the top of the Home page",
+        photoBoxFeature: (name: string) => `Picture box: the top of the ${name} page`,
+        photoBoxCooper: "Picture box: Cooper’s photograph",
+        photoHomeHelp: "This is the big picture beside the headline on the Home page. It is not Cooper’s picture: his has its own box on the Cooper page.",
         photoLive: "Uploading a photograph here puts it on the page. Removing it takes it off.",
         photoOnPage: "This is the picture the page shows at the top. The words under it are its description for people who cannot see it.",
         cooperPhotoHelp: "Uploading Cooper’s photograph here is what publishes his page: until there is one, the page is not on the website. Removing the photograph takes the page down again.",
@@ -1350,9 +1354,9 @@ const en = {
       about: {
         searchTitle: "Animal shelter management software | CooperJaidee",
         metaDescription: "CooperJaidee is animal shelter management software that brings a shelter’s daily work into one place, while the photos and receipts stay in your shelter’s own Google account.",
-        kicker: "Shelter management software",
-        heading: "Software to manage an animal shelter",
-        lead: "CooperJaidee brings a shelter’s daily work into one place, so staff and volunteers spend their time on the animals rather than on paperwork.",
+        kicker: "Built for the shelters the big systems forgot",
+        heading: "Make sure nothing about an animal is forgotten",
+        lead: "Every animal’s record, care and paperwork in one place, so nothing is missed when a person is tired or busy. Your shelter names its own jobs, and the system fits around them.",
         seeMore: "See what it does",
         navHome: "Overview",
         navLabel: "Product pages",
@@ -1364,9 +1368,15 @@ const en = {
         sampleNote: "Pictures show sample data, not a real shelter.",
         // #cjtwo (2026-11-30): the two things the page leads on, in Lutan's words. New keys, so no 0442 row overrides them.
         claims: [
-          { name: "It runs the shelter", text: "Every animal’s record, where they are, their medical history, their food and their medicines, and the money, in one place, kept up to date by the people doing the work." },
-          { name: "The records stay yours", text: "The photos and receipts sit in your shelter’s own Google account, so you can reach them whether or not you stay with CooperJaidee." },
+          { name: "Your records stay yours", text: "The photos and receipts sit in your shelter’s own Google account, so you can reach them whether or not you stay with CooperJaidee." },
+          { name: "Each person sees what their job needs", text: "The shelter decides what each job may see and do, and gives each person that set of access. Nobody is shown, or can change, anything their work does not need." },
+          { name: "It runs on the phones staff already carry", text: "Nothing to install and no computer to buy. Staff and volunteers open it on the phone in their pocket, in English or Thai." },
         ],
+        questionsTitle: "Questions shelters ask first",
+        moreQuestions: "More questions",
+        costTitle: "What it costs",
+        costText: "CooperJaidee is a mission, not a profit line. Each shelter makes a small monthly contribution towards what it costs to keep the service running: the hosting, the backups and the support.",
+        priceLine: "",
         featuresTitle: "What it does",
         // The mega menu (ProductNav) and the home page's short feature list both read these, matched by slug. Only band 0's mock is still drawn (the hero, when there is no photo).
         bands: [

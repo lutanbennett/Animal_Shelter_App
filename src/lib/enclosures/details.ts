@@ -15,6 +15,7 @@ type EnclosureRow = {
   id: string;
   name: string;
   name_th: string | null;
+  short_code: string;
   capacity: number | null;
   notes: string | null;
   zone_id: string;
@@ -39,7 +40,7 @@ export async function loadEnclosureDetails(supabase: Supabase, id: string): Prom
   const [enclosureResult, occupantsResult, maintenanceResult] = await Promise.all([
     supabase
       .from("enclosures")
-      .select("id, name, name_th, capacity, notes, zone_id, zones(name, name_th, internal, colour)")
+      .select("id, name, name_th, short_code, capacity, notes, zone_id, zones(name, name_th, internal, colour)")
       .eq("id", id)
       .limit(1)
       .returns<EnclosureRow[]>(),
@@ -97,6 +98,7 @@ export async function loadEnclosureDetails(supabase: Supabase, id: string): Prom
       id: row.id,
       name: row.name,
       name_th: row.name_th,
+      short_code: row.short_code,
       capacity: row.capacity,
       notes: row.notes,
       zone_id: row.zone_id,
