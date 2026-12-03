@@ -65,3 +65,18 @@ into the other would have put two sessions on one path for no gain.
 
 `#blsht` is the same *shape* of fault for a different artifact — the backlog spreadsheet is built by
 a script that lives in a session scratchpad rather than the repo — and is open, untouched here.
+
+## Found the next morning, and folded into the same section
+
+**2026-12-03.** The section first said the argument is a checkout path and to run the daily sync
+first. That is right and it is not enough, because the two checkouts go wrong in opposite
+directions and the sync is what removes both. Measured while syncing the page and the spreadsheet
+that morning: `main` held four ticks the `backlog` branch did not — `#ecode`, `#herom`, `#diffs`
+and `#objin`, each ticked by the PR that built it — so a page rendered from the **backlog worktree**
+would have shown four shipped items as outstanding, which is the same class of quiet wrongness this
+decision is about. The section now asks for `git rev-list --count` in both directions to read `0`
+before publishing, which is cheaper than knowing which checkout to trust.
+
+The path in the command is unchanged. Preferring one checkout over the other was considered and
+rejected: it would be true on the days the sync had run and false on exactly the days it had not,
+which is the state that produces the fault.

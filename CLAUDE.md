@@ -896,6 +896,15 @@ one, and read the live version first, as the tool requires).
   `docs/backlog.md`, so **run the daily sync first** (`## The main checkout`) or you will publish a
   page missing everything filed on the `backlog` branch — it reports that in one quiet line you will
   not notice.
+- **NEITHER CHECKOUT IS THE RIGHT ONE UNTIL BOTH DIRECTIONS OF THE SYNC HAVE RUN, and the two go
+  wrong in opposite ways.** Measured 2026-12-03: `main` carried four ticks the `backlog` branch did
+  not, because features tick their own item in their PR, so rendering the **backlog worktree** showed
+  four finished items as open. Rendering `.` has the mirror fault — anything filed on `backlog` and
+  not yet merged is simply absent. **So the fix is the sync, not the path:** `git merge backlog` into
+  `main`, then `git -C ../Animal_Shelter_Backlog merge --ff-only main`, and only then does it stop
+  mattering which you pass. **`git rev-list --count origin/main..origin/backlog` and the reverse must
+  both be `0` before you publish**; two zeros is the one cheap proof that the page cannot be wrong in
+  either direction.
 - **`.local/gen-backlog.mjs` IS NOT IT.** A copy sat there, dated 12 November, named by the
   backlog-manager handover, and gitignored so no diff ever showed it rotting. It was renamed to
   `STALE-DO-NOT-USE-gen-backlog.mjs.txt` on 2026-12-02 so it cannot be run by that path. **If a
