@@ -146,7 +146,6 @@
   "noscr": "No developer script runs a shelter",
   "rlcrd": "Assign the cards to staff roles",
   "pftrb": "Two new product feature bands",
-  "cprph": "Cooper's photo in the wrong box",
   "shnm8": "Code takes the LCA short name",
   "tstiv": "Reserved trial hosts flagged on test",
   "rbdoc": "Runbook lies about the deploy log",
@@ -171,5 +170,10 @@
   "shdom": "A website on their own address",
   "ctaps": "The card-tap check is dead",
   "qr3dp": "Printed kennel tags in ASA",
-  "ecode": "Short codes for enclosures"
+  "ecode": "Short codes for enclosures",
+  "acctm": "Project accounts off his personal one",
+  "updct": "One upload centre for every document",
+  "mhtml": "Mail designed like ours",
+  "snam2": "One sender name, many shelters",
+  "lnkbr": "Sign-in link, wrong browser"
 }
