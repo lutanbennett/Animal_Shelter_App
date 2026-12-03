@@ -26,8 +26,18 @@
 - [x] `node scripts/gates.mjs` ends with one line of the shape `gates: typecheck=<N> lint=<N> test=<N> build=<N>`
 
 ```
-<gates output, pasted from the run>
+=== gates: typecheck exited 0 after 65s
+=== gates: lint exited 0 after 484s
+=== gates: test exited 0 after 99s
+=== gates: build exited 0 after 401s
+gates: typecheck=0 lint=0 test=0 build=0
 ```
+
+The lint and build timings are roughly twice their usual length because the machine
+was loaded; a first attempt at this run sat blocked behind a **stale tree lock** left
+by a build whose process had died, and printed nothing because it had been piped
+through `tail`. The run above took that lock over and is the one these figures come
+from.
 
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
 
