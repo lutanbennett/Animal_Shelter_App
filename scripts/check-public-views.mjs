@@ -55,8 +55,10 @@ const noRow = "id=eq.00000000-0000-0000-0000-000000000000";
 // runs were recorded as "nothing explains" with the cause mid-log
 // (docs/decisions/2026-10-07-public-views-overnight.md).
 const failures = [];
+let assertions = 0;
 
 function report(ok, label, detail) {
+  assertions += 1;
   const line = `${ok ? "ok  " : "FAIL"}  ${label}${detail ? ` — ${detail}` : ""}`;
   console.log(line);
   if (!ok) failures.push(line);
@@ -582,4 +584,7 @@ if (failures.length) {
   console.log(`\n${failures.length} failure(s):`);
   for (const line of failures) console.log(line);
 }
+// The last line of a run that reached the end. A job cancelled by its timeout never prints it, so its absence
+// (not a red tick alone) is what says the run was cut short rather than that an assertion failed (#pvtmo).
+console.log(failures.length ? `public-views: ${assertions} assertions, ${failures.length} FAILED` : `public-views: ${assertions} assertions, all ok`);
 await exitWith(failures.length ? 1 : 0);
