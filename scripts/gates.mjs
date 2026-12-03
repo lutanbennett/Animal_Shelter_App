@@ -65,11 +65,38 @@ if (unknown.length) {
   process.exit(2);
 }
 
+const gates = [
+  { name: "typecheck", cmd: "npm run typecheck" },
+  { name: "lint", cmd: "npm run lint" },
+  { name: "test", cmd: "npm test" },
+  { name: "build", cmd: "npm run build" },
+];
+if (args.includes("--plan")) gates.push({ name: "test-plan", cmd: "node scripts/check-test-plan.mjs" });
+
+// How far behind origin/main? Scoping compares against the merge-base, so this never changes
+// what is skipped, but a stale branch is worth saying so (#gtsyn).
+try {
+  const behind = spawnSync("git", ["rev-list", "--count", "HEAD..origin/main"], { cwd: repo, encoding: "utf8" }).stdout.trim();
+  if (Number(behind) > 0) console.log(`gates: this branch is ${behind} commit(s) behind origin/main; scoping uses the merge-base, but run "node scripts/worktree.mjs sync" first if the answer surprises you`);
+} catch {}
+
+// Scope the local run to the change, with the same classifier CI uses (scripts/check-docs-only.mjs).
+let scope = { run: {}, why: {} };
+if (!args.includes("--all")) {
+  try {
+    scope = scopeGates(localChangedFiles("origin/main"));
+  } catch (e) {
+    console.log(`gates: could not read the diff (${e.message.split("\n")[0]}); running every gate`);
+  }
+}
+
 // The binaries the three scripts call. Checked by file rather than by running
 // them, because a half-linked .bin is exactly the state where running them
 // produces output that looks like an ordinary failure.
 const BINS = ["next", "tsc", "eslint"];
-const missing = BINS.filter((b) => !existsSync(path.join(repo, "node_modules", ".bin", WINDOWS ? `${b}.cmd` : b)));
+// Scoping answers first: if every gate is skipped no binary is needed (#gtmod). The guard is unchanged for any run that executes a gate.
+const willRun = gates.some((g) => scope.run[g.name] !== false);
+const missing = !willRun ? [] : BINS.filter((b) => !existsSync(path.join(repo, "node_modules", ".bin", WINDOWS ? `${b}.cmd` : b)));
 if (missing.length) {
   console.error(
     [
@@ -91,24 +118,6 @@ try {
 } catch (e) {
   console.error(`gates: ${e.message}`);
   process.exit(2);
-}
-
-const gates = [
-  { name: "typecheck", cmd: "npm run typecheck" },
-  { name: "lint", cmd: "npm run lint" },
-  { name: "test", cmd: "npm test" },
-  { name: "build", cmd: "npm run build" },
-];
-if (args.includes("--plan")) gates.push({ name: "test-plan", cmd: "node scripts/check-test-plan.mjs" });
-
-// Scope the local run to the change, with the same classifier CI uses (scripts/check-docs-only.mjs).
-let scope = { run: {}, why: {} };
-if (!args.includes("--all")) {
-  try {
-    scope = scopeGates(localChangedFiles("origin/main"));
-  } catch (e) {
-    console.log(`gates: could not read the diff (${e.message.split("\n")[0]}); running every gate`);
-  }
 }
 
 const results = [];
