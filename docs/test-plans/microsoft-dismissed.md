@@ -8,7 +8,7 @@
 | Backlog item | `docs/backlog.md` → `#othsg` |
 | Branch / worktree | `claude/microsoft-dismissed` @ `C:\Development\Animal_Shelter_microsoft-dismissed` |
 | Dev server | `node scripts/worktree.mjs dev` → `http://localhost:3009` |
-| PR | #2049 |
+| PR | #2050 |
 | Tested by / date | Claude / 2026-12-03 |
 | Carries a migration? | no |
 | Tested at SHA | d87697380 |
