@@ -6,7 +6,7 @@
  * No imports on purpose: the proxy and the tests load this file.
  */
 export const PRODUCT_HOME = "/platform/about";
-export const PRODUCT_FEATURE_SLUGS = ["residents", "medical", "adoptions", "volunteers", "website", "money"] as const;
+export const PRODUCT_FEATURE_SLUGS = ["residents", "medical", "adoptions", "volunteers", "website", "money", "daily", "access"] as const;
 export type ProductFeatureSlug = (typeof PRODUCT_FEATURE_SLUGS)[number];
 
 /** Cooper's page (#cpstr). Its words and photo are the product administrator's, typed in the console as page "cooper"; until the `heading` line exists the page answers not-found and the sitemap leaves it out. */
