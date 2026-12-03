@@ -7,14 +7,14 @@
 
 | | |
 |---|---|
-| Feature | trial-signin-hosts: the answer to #trlgs, as a decision file |
+| Feature | trial-signin-hosts: production allow-list re-read, #trlgs reworded to waiting:lutan with its proof line |
 | Backlog item | `docs/backlog.md` → #trlgs (left open on purpose) |
 | Branch / worktree | `claude/trial-signin-hosts` @ `C:DevelopmentAnimal_Shelter_trial-signin-hosts` |
 | Dev server | n/a, no UI |
 | PR | pending: opened after this commit |
 | Tested by / date | Claude, 2026-12-03 |
 | Carries a migration? | no |
-| Tested at SHA | 92a029251 |
+| Tested at SHA | e34f1e021 |
 
 ## 1. Scope and risk
 
