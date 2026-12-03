@@ -33,6 +33,7 @@ import {
   retireTrialShelter,
   makeTrialShelter,
   convertTrialShelter,
+  setShelterKey as renameShelterKey,
   setShelterNames,
   setShelterPrimaryHost,
   setShelterReceipts,
@@ -212,7 +213,8 @@ export function ProductAdminPanel({
   const [trialDrafts, setTrialDrafts] = useState<Record<string, string>>({});
   // A week from when the console opened: worked out once, not on every draw (render must be pure).
   const [weekOut] = useState(() => new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10));
-  const [nameDrafts, setNameDrafts] = useState<Record<string, { full: string; short: string }>>({});
+  const [keyDrafts, setKeyDrafts] = useState<Record<string, string>>({});
+  const [nameDrafts, setNameDrafts] =useState<Record<string, { full: string; short: string }>>({});
   const [tab, setTab] = useState<TabKey>("summary");
   // Closed shelters stay in the data (Reopen lives on their card) but are hidden by default (#tstrm).
   const [showClosed, setShowClosed] = useState(false);
@@ -335,8 +337,10 @@ export function ProductAdminPanel({
   /** Convert: the trial becomes a live shelter and a replacement sandpit is made in the same press (answer (c)). Asks first. */
   const convertTrial = (s: ShelterRow) => {
     if (!window.confirm(p.trialStopConfirm(s.name))) return;
+    const typed = window.prompt(p.trialKeyPrompt, s.key);
+    if (typed === null) return;
     startTransition(async () => {
-      const r = await call((id) => convertTrialShelter(s.id, id));
+      const r = await call((id) => convertTrialShelter(s.id, typed.trim() === s.key ? "" : typed, id));
       say(`trial:${s.id}`, r.ok, r.ok ? p.trialStopped(r.key, r.host, r.attached, r.attachNote) : (r.error ?? ""));
     });
   };
@@ -1157,6 +1161,29 @@ export function ProductAdminPanel({
               )}
               {note(`holder:${s.id}`)}
             </form>
+
+            {canWrite && (
+              <form
+                className={`${section} max-w-xl`}
+                onSubmit={(ev) => {
+                  ev.preventDefault();
+                  startTransition(async () => {
+                    const r = await call((id) => renameShelterKey(s.id, keyDrafts[s.id] ?? s.key, id));
+                    say(`key:${s.id}`, r.ok, r.ok ? p.keySet : (r.error ?? ""));
+                  });
+                }}
+              >
+                <h3 className={h4}>{p.keyTitle}</h3>
+                <span className="max-w-prose text-xs text-muted">{p.keyNote}</span>
+                <input value={keyDrafts[s.id] ?? s.key} onChange={(e) => setKeyDrafts((d) => ({ ...d, [s.id]: e.target.value }))} maxLength={40} className={input} autoComplete="off" aria-label={p.keyTitle} />
+                <div>
+                  <ActionButton icon={ACTION_ICONS.add} variant="primary" compact type="submit" disabled={pending || !(keyDrafts[s.id] ?? s.key).trim() || (keyDrafts[s.id] ?? s.key).trim() === s.key}>
+                    {p.keyButton}
+                  </ActionButton>
+                </div>
+                {note(`key:${s.id}`)}
+              </form>
+            )}
 
             <form
               className={`${section} max-w-xl`}
