@@ -49,7 +49,11 @@
   exactly as printed:
 
 ```
-GATES_BLOCK
+=== gates: typecheck exited 0 after 129s
+=== gates: lint exited 0 after 435s
+=== gates: test exited 0 after 154s
+=== gates: build exited 0 after 494s
+gates: typecheck=0 lint=0 test=0 build=0
 ```
 
 - [ ] CI green on the PR — `pending: the PR does not exist at this commit; it is opened after this plan is committed`
