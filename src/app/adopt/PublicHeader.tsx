@@ -5,7 +5,7 @@ import { DEFAULT_SIGNED_IN_PATH } from "@/lib/auth/next-path";
 import { driveImageUrl } from "@/lib/google/drive-client";
 import { getT } from "@/lib/i18n/get-t";
 import { staffLoginHref } from "@/lib/site-hosts";
-import { frontDoorLanding, onFrontDoor } from "@/lib/auth/front-door";
+import { frontDoorAccess, onFrontDoor } from "@/lib/auth/front-door";
 import { CHOOSER_PATH } from "@/lib/auth/chooser-path";
 import { getSiteOrigin } from "@/lib/site-origin";
 import { createClient } from "@/lib/supabase/server";
@@ -104,7 +104,8 @@ export async function PublicHeader({
   // #cjhom: on the platform front door (which maps to no shelter, so entersApp is never true there) the
   // way back is the one sign-in would have taken, asked through frontDoorLanding, not a second rule.
   const frontDoor = await onFrontDoor();
-  const landing = user && !staff && frontDoor ? await frontDoorLanding(supabase, null) : null;
+  const access = user && !staff && frontDoor ? await frontDoorAccess(supabase) : null;
+  const landing = access && (access.console || access.shelters) ? access : null;
   const loginHref = frontDoor ? "/login" : staffLoginHref();
   const n = t.publicNav;
   // Hidden pages (Admin → Website) leave the menu, the Donate button included. A website editor
@@ -164,12 +165,18 @@ export async function PublicHeader({
 
   const account = user ? (
     landing ? (
-      <a
-        href={landing}
-        className="flex min-h-11 items-center whitespace-nowrap text-[15px] font-semibold text-site-ink-muted underline-offset-4 hover:text-site-ink hover:underline"
-      >
-        {landing === CHOOSER_PATH ? t.admin.productAdmin.about.signInChooser : t.admin.productAdmin.about.openConsole}
-      </a>
+      <span className="flex flex-wrap items-center gap-x-4">
+        {landing.console && (
+          <a href="/platform" className="flex min-h-11 items-center whitespace-nowrap text-[15px] font-semibold text-site-ink-muted underline-offset-4 hover:text-site-ink hover:underline">
+            {t.admin.productAdmin.about.openConsole}
+          </a>
+        )}
+        {landing.shelters && (
+          <a href={CHOOSER_PATH} className="flex min-h-11 items-center whitespace-nowrap text-[15px] font-semibold text-site-ink-muted underline-offset-4 hover:text-site-ink hover:underline">
+            {t.admin.productAdmin.about.signInChooser}
+          </a>
+        )}
+      </span>
     ) : staff ? (
       <Link
         href={DEFAULT_SIGNED_IN_PATH}

@@ -1536,6 +1536,7 @@ const en = {
         joinText: "Tell us about your shelter and we will be in touch.",
         enquire: "Ask about joining",
         signInTitle: "Already using CooperJaidee?",
+        signIn: "Sign in",
         signInShelter: "Sign in to my shelter",
         signInAdmin: "Sign in to administer the platform",
         signInChooser: "My shelters",

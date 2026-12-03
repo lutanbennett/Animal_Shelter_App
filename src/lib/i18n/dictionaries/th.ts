@@ -1412,6 +1412,7 @@ const th: Dictionary = {
         joinText: "บอกเราเกี่ยวกับศูนย์พักพิงของคุณ แล้วเราจะติดต่อกลับ",
         enquire: "สอบถามการเข้าร่วม",
         signInTitle: "ใช้ CooperJaidee อยู่แล้วใช่ไหม",
+        signIn: "เข้าสู่ระบบ",
         signInShelter: "เข้าสู่ระบบศูนย์พักพิงของฉัน",
         signInAdmin: "เข้าสู่ระบบเพื่อดูแลแพลตฟอร์ม",
         signInChooser: "ศูนย์พักพิงของฉัน",
