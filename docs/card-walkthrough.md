@@ -11,7 +11,7 @@ Make the login (dev project only; it never prints the password; `--remove` delet
 node scripts/dev-signin.mjs --cards <card key> --port <your port>
 ```
 
-62 cards. A step marked **TODO** is a named gap, not a step: the catalogue does not say what the job is, so the person running that group answers the question first.
+69 cards. A step marked **TODO** is a named gap, not a step: the catalogue does not say what the job is, so the person running that group answers the question first.
 
 ## Administer Medication (`administer_medication`)
 
@@ -347,6 +347,91 @@ Result: pending
 1. Open `/admin/sign-in-buttons`: it loads.
 2. **TODO:** Settings → Sign-in buttons: which buttons this shelter's login page shows (Google, Microsoft or both). Do it on a disposable record named `walk-sign_in_settings`. Question: where should this write show afterwards (which page, which row)?
 3. **Refused:** open `/operations/medication-list` (the page of **Administer Medication**, which this login does not hold). Expect a refusal or redirect, not the page.
+
+Result: pending
+
+## Withdraw a recorded death (`withdraw_death`)
+
+- Opens: `/residents`
+- Also gives: View residents (`view_residents`) (walked under its own heading)
+
+0. Sign in with `--cards withdraw_death`. The home screen shows the **Withdraw a recorded death** tile (or the tile of a card that includes it).
+1. Open `/residents`: it loads.
+2. **TODO:** Withdraw a death recorded in error. Do it on a disposable record named `walk-withdraw_death`. Question: where should this write show afterwards (which page, which row)?
+3. **Refused:** open `/operations/medication-list` (the page of **Administer Medication**, which this login does not hold). Expect a refusal or redirect, not the page.
+
+Result: pending
+
+## Publish resident photos (`publish_resident_photos`)
+
+- Opens: `/photos/add`
+
+0. Sign in with `--cards publish_resident_photos`. The home screen shows the **Publish resident photos** tile (or the tile of a card that includes it).
+1. Open `/photos/add`: it loads.
+2. **TODO:** Add a resident's photo to the Shelter folder only (shown on the website once approved). Do it on a disposable record named `walk-publish_resident_photos`. Question: where should this write show afterwards (which page, which row)?
+3. **Do:** Put a resident's photo on the public website. Use a disposable record named `walk-publish_resident_photos`. **Read-back:** a photo is public once it is filed under Foster or Adoption rather than Medical (the Foster folder says it can appear on this resident's Adopt page): pick that folder when adding on /photos/add, or use Move to folder on /residents/<id>/photos. The controls on that page are Mark as posted (social), Remove, Current profile photo and Move to folder; there is no separate publish button.
+4. **See:** Who a resident is and where they are, nothing more (read only). Confirm it is visible, and that no add, edit or save control is offered for it.
+5. **Refused:** open `/maintenance` (the page of **Do Maintenance**, which this login does not hold). Expect a refusal or redirect, not the page.
+
+Result: pending
+
+## Add project photos (`add_project_photos`)
+
+- Opens: `/projects`
+
+0. Sign in with `--cards add_project_photos`. The home screen shows the **Add project photos** tile (or the tile of a card that includes it).
+1. Open `/projects`: it loads.
+2. **See:** Project folders and their stories (read only). Confirm it is visible, and that no add, edit or save control is offered for it.
+3. **TODO:** Add and remove project photos. Do it on a disposable record named `walk-add_project_photos`. Question: where should this write show afterwards (which page, which row)?
+4. **Refused:** open `/operations/medication-list` (the page of **Administer Medication**, which this login does not hold). Expect a refusal or redirect, not the page.
+
+Result: pending
+
+## Publish project folders (`publish_projects`)
+
+- Opens: `/projects`
+
+0. Sign in with `--cards publish_projects`. The home screen shows the **Publish project folders** tile (or the tile of a card that includes it).
+1. Open `/projects`: it loads.
+2. **See:** Project folders and their stories (read only). Confirm it is visible, and that no add, edit or save control is offered for it.
+3. **TODO:** Put a project on the public website. Do it on a disposable record named `walk-publish_projects`. Question: where should this write show afterwards (which page, which row)?
+4. **Refused:** open `/operations/medication-list` (the page of **Administer Medication**, which this login does not hold). Expect a refusal or redirect, not the page.
+
+Result: pending
+
+## Correct a stock figure (`correct_stock`)
+
+- Opens: `/management/diets`
+
+0. Sign in with `--cards correct_stock`. The home screen shows the **Correct a stock figure** tile (or the tile of a card that includes it).
+1. Open `/management/diets`: it loads.
+2. **TODO:** Correct a stock figure. Do it on a disposable record named `walk-correct_stock`. Question: where should this write show afterwards (which page, which row)?
+3. **TODO:** The diet list and the food forecast. Do it on a disposable record named `walk-correct_stock`. Question: where should this write show afterwards (which page, which row)?
+4. **TODO:** The medication list: prices, labels, reorder levels. Do it on a disposable record named `walk-correct_stock`. Question: where should this write show afterwards (which page, which row)?
+5. **Refused:** open `/operations/medication-list` (the page of **Administer Medication**, which this login does not hold). Expect a refusal or redirect, not the page.
+
+Result: pending
+
+## Edit reference lists (`edit_reference_types`)
+
+- Opens: `/admin/blood-test-types`
+
+0. Sign in with `--cards edit_reference_types`. The home screen shows the **Edit reference lists** tile (or the tile of a card that includes it).
+1. Open `/admin/blood-test-types`: it loads.
+2. **TODO:** Setup lists: immunization, procedure and blood-test types, frequencies, medications, diets, units. Do it on a disposable record named `walk-edit_reference_types`. Question: where should this write show afterwards (which page, which row)?
+3. **Refused:** open `/operations/medication-list` (the page of **Administer Medication**, which this login does not hold). Expect a refusal or redirect, not the page.
+
+Result: pending
+
+## Show medical photos in appeals (`show_medical_photos`)
+
+- Opens: `/management/campaigns`
+
+0. Sign in with `--cards show_medical_photos`. The home screen shows the **Show medical photos in appeals** tile (or the tile of a card that includes it).
+1. Open `/management/campaigns`: it loads.
+2. **TODO:** Run a fundraising campaign for a sick resident. Do it on a disposable record named `walk-show_medical_photos`. Question: where should this write show afterwards (which page, which row)?
+3. **TODO:** Show a medical photo on a fundraising campaign (public on that campaign). Do it on a disposable record named `walk-show_medical_photos`. Question: where should this write show afterwards (which page, which row)?
+4. **Refused:** open `/operations/medication-list` (the page of **Administer Medication**, which this login does not hold). Expect a refusal or redirect, not the page.
 
 Result: pending
 
