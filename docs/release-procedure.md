@@ -884,17 +884,27 @@ it, and it is gitignored (`.gitignore:59`). Confirm rather than assume —
 `ls -d .local` and `git check-ignore -v .local/deploy-<version>.log` — since an
 untracked file in the main checkout is what refused his deploy on `0.38.2`.
 
-**The log file does NOT appear on disk while the build runs, and that is not a
-missing `tee`.** `Tee-Object` buffers, so for the ten minutes that matter
-`ls .local/` shows no `deploy-<version>.log` at all — which looks exactly like a
-deploy started from the bare command, with the pre-build lines heading for the
-scrollback. On `0.41.0` that inference was made and was wrong: he had run the
-handed-over line verbatim. **Read his terminal instead of guessing**
-(`mcp__terminal__read_terminal`, generous `lines`), which has the whole log live,
-including `deploy: production → Supabase project <ref> (<sha>)` and the
-`Next.js version :` banner. Check the file again once the deploy has finished, by
-which time it is written. **Never conclude from an empty `.local/` that the
-handover was ignored**, and never ask him to re-run anything on that basis.
+**Read the log while the build runs; do not infer anything from whether the file is there yet.**
+Lutan reported (`0.52.0`, `0.52.1`) that PowerShell's `tee` writes through: the file was on disk
+two minutes in at `0.52.0`, and 15 seconds in at `0.52.1` (18,722 bytes, growing). An
+earlier version of this runbook claimed the opposite (that `Tee-Object` buffers and
+`.local/` stays empty for ten minutes), and a release manager repeated it to him in
+bold. **Neither claim is something this repo can prove**: `scripts/deploy.mjs` writes no
+log of its own and no release record kept the timing, so the procedure does not depend
+on either. Do this instead:
+
+1. **Read his terminal first** (`mcp__terminal__read_terminal`, generous `lines`): it
+   has the whole log live, including `deploy: production → Supabase project <ref>
+   (<sha>)` and the `Next.js version :` banner.
+2. **The file may also be readable live**: `ls -l .local/deploy-<version>.log` twice
+   a few seconds apart; a growing size means it is. Decode it as below.
+3. **An absent or empty file is not evidence the handover was ignored** (on `0.41.0`
+   that inference was made and was wrong). Never ask him to re-run anything on that basis.
+
+**Report progress before any step that takes over a minute**, in one line saying what is
+running and when you will next speak: it is what stopped Lutan asking four times whether the
+session was alive. **Before the Worker build starts, say plainly that it takes about
+fourteen minutes**, so the silence is expected.
 
 **A second, different mechanism bites AFTER the deploy has finished: his log is
 UTF-16, so a plain `grep` of it matches nothing and reads as an empty log.**
