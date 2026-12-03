@@ -13,6 +13,10 @@ export const ALLOWED = {
     reason:
       "NOT left on postgres: owned by rls_definer, but set ONE FILE LATER, in 0458_clear_shelter_google_owner.sql, because 0457 was already applied to dev when this check asked and an applied file is never edited (#sg4lz, docs/decisions/2026-12-01-clear-closed-shelter-google.md). supabase/harness/clear_shelter_google.sql runs it after 0458. Gated by is_product_admin() and aal2.",
   },
+  "table:public.front_door_handoffs": {
+    reason:
+      "the one-time handoff tokens (0475, #sgnwf step 4): RLS on, NO policy and NO right for anon or authenticated, so no login reaches it under any owner; only service_role runs handoff_mint/handoff_redeem/handoff_purge (security invoker, service_role-only). A definer_all policy would be the only policy on it and buys nothing; 0475 is already applied to dev and an applied file is never edited. supabase/harness/0475_handoff_harness.sql asserts a login can neither read it nor run the functions (docs/decisions/2026-12-03-front-door-handoff-schema.md).",
+  },
   "table:public.trial_sample_rows": {
     reason:
       "the trial sample registry (0452, #sndpt): RLS on, NO policy and NO right for anon or authenticated, so no login reaches it under any owner; only the operator scripts (Management API) and nothing else read it. A definer_all policy would be the only policy on it and buys nothing; supabase/harness/trial_sample_rows.sql asserts no grants and no policy (docs/decisions/2026-11-29-trial-shelters-wipes.md).",
