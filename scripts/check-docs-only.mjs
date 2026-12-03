@@ -49,6 +49,55 @@ export function depsChanged(paths, readable = true) {
 }
 
 /**
+ * A path `next build` cannot be affected by (used only by the LOCAL gates run, scripts/gates.mjs; CI does not read it).
+ * Documents, CI/hook/agent config, and the top-level scripts (scripts/*.mjs, scripts/pi/*): src/ imports only
+ * scripts/lib/* and worker/product-admins.mjs, so those, and every path not recognised, count as affecting the build.
+ */
+export function isBuildIrrelevantPath(path) {
+  if (isDocPath(path)) return true;
+  if (/^\.(github|githooks|claude)\//.test(path)) return true;
+  if (path.startsWith("scripts/pi/")) return true;
+  return /^scripts\/[^/]+\.mjs$/.test(path);
+}
+
+/** A path `tsc` reads (tsconfig includes every .ts/.tsx/.mts in the tree). */
+export function isTypeScriptPath(path) {
+  return /\.(ts|tsx|mts)$/.test(path);
+}
+
+/**
+ * Which local gates a diff can affect. An empty (unreadable) diff runs everything.
+ * @returns {{ run: Record<string, boolean>, why: Record<string, string> }}
+ */
+export function scopeGates(paths) {
+  if (paths.length === 0) return { run: {}, why: {} };
+  if (classify(paths).docsOnly) {
+    const why = "only documents changed (CI's check job skips a docs-only diff too)";
+    return {
+      run: { typecheck: false, lint: false, test: false, build: false },
+      why: { typecheck: why, lint: why, test: why, build: why },
+    };
+  }
+  const run = {};
+  const why = {};
+  if (paths.every(isBuildIrrelevantPath)) {
+    run.build = false;
+    why.build = "no changed path is read by next build (only documents, CI config or top-level scripts changed)";
+    if (!paths.some(isTypeScriptPath)) {
+      run.typecheck = false;
+      why.typecheck = "no changed path is TypeScript";
+    }
+  }
+  return { run, why };
+}
+
+/** Changed files for a pre-PR local run: committed since the merge base, plus uncommitted and untracked work. */
+export function localChangedFiles(base = "origin/main") {
+  const out = (a) => execFileSync("git", a, { encoding: "utf8" }).split("\n").map((l) => l.trim()).filter(Boolean);
+  return [...new Set([...changedFiles(base), ...out(["diff", "--name-only", "HEAD"]), ...out(["ls-files", "--others", "--exclude-standard"])])];
+}
+
+/**
  * @returns {{ docsOnly: boolean, reason: string, paths: string[] }}
  */
 export function classify(paths) {
@@ -62,7 +111,7 @@ export function classify(paths) {
   return { docsOnly: true, reason: `${paths.length} path(s), all documents`, paths };
 }
 
-function changedFiles(base) {
+export function changedFiles(base) {
   // Against the merge base, never against the moving tip: comparing a two-file
   // docs branch to a moved origin/main shows someone else's feature as well
   // (docs/release-procedure.md, "main moves under you").
