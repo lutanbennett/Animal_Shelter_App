@@ -11,7 +11,7 @@
 | PR | pending: number known once opened |
 | Tested by / date | Claude / 2026-12-03 |
 | Carries a migration? | no |
-| Tested at SHA | GITSHA |
+| Tested at SHA | 55b51aa6e |
 
 ## 1. Scope and risk
 
@@ -26,7 +26,11 @@
 - [x] `node scripts/gates.mjs` ends with the gates line:
 
 ```
-GATES
+=== gates: typecheck exited 0 after 38s
+=== gates: lint exited 0 after 410s
+=== gates: test exited 0 after 138s
+=== gates: build exited 0 after 157s
+gates: typecheck=0 lint=0 test=0 build=0
 ```
 
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
@@ -45,7 +49,7 @@ GATES
 
 ## 4. Functional checks
 
-- [x] Happy path works end to end — `node --test src/lib/release-mail.test.mjs`: 4 pass; subject reads `LCA release 1.2.0: T`
+- [x] Happy path works end to end — `node --test src/lib/release-mail.test.mjs`: 4 pass (the first gates run also caught `calendar-notice.test.mjs` expecting the old name; fixed and re-run clean); subject reads `LCA release 1.2.0: T`
 - [ ] Data persists — n/a: nothing is stored; the stored value was already `LCA`
 - [ ] Create / edit / delete — n/a: no UI surface
 - [ ] Empty state — n/a: no UI surface
