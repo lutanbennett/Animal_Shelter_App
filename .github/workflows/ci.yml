@@ -460,7 +460,10 @@ jobs:
     needs: changes
     if: needs.changes.outputs.docs-only != 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    # 8 minutes is headroom against ~3m30s typical (checkout ~20s, probes ~3m; measured 2026-12-03,
+    # docs/decisions/2026-12-03-public-views-timeout.md). A run cut off by it never prints the closing
+    # "public-views: N assertions, all ok" line, so a timeout is told from a failure by that line.
+    timeout-minutes: 8
     env:
       NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.TEST_SUPABASE_URL }}
       NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.TEST_SUPABASE_ANON_KEY }}

@@ -9,6 +9,7 @@ import { execSync } from "node:child_process";
 import { loadEnv, parseEnvArg, projectRef } from "./lib/env.mjs";
 import { exitWith } from "./lib/exit.mjs";
 import { subjectLines } from "./lib/release-subject.mjs";
+import { DEFAULT_SHELTER_NAMES } from "../src/lib/shelter-names-default.ts";
 
 const reg = JSON.parse(fs.readFileSync("docs/shelter-settings-registry.json", "utf8"));
 const bad = [];
@@ -42,7 +43,7 @@ if (args.includes("--env")) {
     else if (r.drive_root_folder_id !== root) bad.push(`DIFFERS  ${r.key}: stored value is not this environment's GOOGLE_DRIVE_ROOT_FOLDER_ID`);
   }
   // 0400: the stored names must equal the literals the converted readers replaced, so Lanna's output cannot differ.
-  const want = { display_name: "Lanna Care for Animals", short_name: "Lanna Care" };
+  const want = { display_name: DEFAULT_SHELTER_NAMES.displayName, short_name: DEFAULT_SHELTER_NAMES.shortName };
   for (const r of readFailed ? [] : rows) for (const [col, lit] of Object.entries(want)) if (r[col] !== lit) bad.push(`NAME DIFFERS  ${r.key}.${col}: stored ${JSON.stringify(r[col])}, the code it replaced said ${JSON.stringify(lit)}`);
   if (!readFailed) console.log(`${rows.length} shelter(s) compared with ${name}'s variable`);
   // The one outward-facing thing a stored short_name could change. Printed every run so a divergence is read with its consequence.

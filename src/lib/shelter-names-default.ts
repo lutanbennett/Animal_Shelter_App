@@ -8,7 +8,7 @@ export type ShelterNames = { displayName: string; shortName: string };
 
 export const DEFAULT_SHELTER_NAMES: ShelterNames = {
   displayName: "Lanna Care for Animals",
-  shortName: "Lanna Care",
+  shortName: "LCA",
 };
 
 /**
