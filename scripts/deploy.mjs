@@ -467,11 +467,20 @@ if (planOnly) {
   console.log(`  wrangler ${deployArgs.map((a) => (/\s/.test(a) ? JSON.stringify(a) : a)).join(" ")}`);
   // Say what it would do about mail, so the decision is visible BEFORE the deploy rather than in a
   // line that scrolls past after it. `0.43.6` had to be asserted by reading the code instead.
-  const mailPlan = noMail
-    ? "--no-mail: nothing would be mailed"
-    : uatWillNotMail
-      ? "uat does not mail unless --mail is given: nothing would be mailed"
-      : "a major release new to this environment would be mailed to the admins";
+  // Three cases, told apart by what the script actually read: the binding in wrangler.jsonc, the
+  // releases since what is live (majorReleasesSince(previous)) and the two opt-out flags.
+  const hasMailBinding = (readWranglerConfig().env?.[envName]?.send_email ?? []).some((b) => b.name === "RELEASE_MAIL");
+  const majorsPlanned = majorReleasesSince(previous).map((r) => r.version);
+  const majorRead = `major releases new since ${previous ?? "unknown"}: ${majorsPlanned.length ? majorsPlanned.join(", ") : "none"}`;
+  const mailPlan = !hasMailBinding
+    ? `cannot mail here: ${envName} has no RELEASE_MAIL binding in wrangler.jsonc, so nothing would be mailed (${majorRead})`
+    : !majorsPlanned.length
+      ? `not a mailing release: ${majorRead}, so nothing would be mailed`
+      : noMail
+        ? `--no-mail: nothing would be mailed (${majorRead})`
+        : uatWillNotMail
+          ? `uat does not mail unless --mail is given: nothing would be mailed (${majorRead})`
+          : `would mail the admins (${majorRead})`;
   console.log(`deploy: --plan: mail: ${mailPlan}.`);
   console.log("deploy: --plan: stopping here; nothing built, uploaded or deployed.");
   bail(0);
