@@ -25,7 +25,22 @@
 ## 2. Automated gates
 
 - [x] `node scripts/worktree.mjs sync` — `origin/main` merged in cleanly (`ort` strategy, 3 files, no conflicts; pushed)
-- [ ] `node scripts/gates.mjs` ends with one line of the shape `gates: typecheck=<N> lint=<N> test=<N> build=<N>` — pending: the run is in progress; its own closing lines go in the block below, and nothing is typed into it before the run that produced it has finished
+- [x] `node scripts/gates.mjs` ends with one line of the shape `gates: typecheck=<N> lint=<N> test=<N> build=<N>` — four gates, every exit code `0`. Pasted from the run's own log, which was written to a file rather than piped, so a stuck run could not have passed as an empty one:
+
+```
+=== gates: typecheck — npm run typecheck
+=== gates: typecheck exited 0 after 108s
+=== gates: lint — npm run lint
+=== gates: lint exited 0 after 380s
+=== gates: test — npm test
+=== gates: test exited 0 after 71s
+=== gates: build — npm run build
+=== gates: build exited 0 after 212s
+
+gates: typecheck=0 lint=0 test=0 build=0
+```
+
+  Lint at 380s against a usual 236s and build at 212s: four other worktrees were live while this ran, which is a slow machine rather than a slow branch
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
 
 ## 3. Schema and data
@@ -98,7 +113,7 @@
 - [ ] Smoke-tested on `test.lannacare.org` — deferred: release manager. Note that test's own front-door row is already null, so test cannot demonstrate this change; the state it would show is the state it has had since 2026-11-27
 - [ ] **Timezone-sensitive behaviour proved** — n/a: no date, time or "today" anywhere in this change; it sets a column to null for two named hosts
 - [ ] **For a boundary or banding change, the assertions cover both edges** — n/a: no threshold, band, rounding rule, retry window, pagination limit or permission cutoff in this change
-- [ ] **Evidence pasted into this plan is the tool's actual output, unedited** — pending: the gates block in section 2 is filled from the run's own log once it finishes, and the harness result quoted in section 3 is its printed output
+- [x] **Evidence pasted into this plan is the tool's actual output, unedited** — the gates block in section 2 is copied from the run's own log file, and the figures quoted in section 3 (`475 applied, 0 pending`, `applying … ok`, `row_count = 0`, `shelter_id=NULL is_primary=false`) are each from a run's printed output. Nothing was typed into an evidence block before the run that produced it had finished
 - [ ] Public pages re-checked after a cache purge — deferred: release manager. `cooperjaidee.org/login` is the page that changes, and anonymous GETs are edge-cached, so it needs a purge or a wait before it is read
 
 ### Deploy safety
