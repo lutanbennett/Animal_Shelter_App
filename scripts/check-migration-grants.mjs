@@ -219,16 +219,33 @@ function statements(sql) {
 
 const OBJECT_NAME = String.raw`((?:"?\w+"?\.)?"?\w+"?)`;
 
+/**
+ * What each migration file defines, scanned ONCE (lazily) and kept. functionsBefore() and
+ * viewsBefore() used to rescan every earlier file for every file checked, which was most of
+ * this check's 182 s (#lntgt, docs/decisions/2026-12-03-lint-gate-cost.md).
+ */
+let definedByFile = null;
+function definitions() {
+  if (definedByFile) return definedByFile;
+  const fn = new RegExp(String.raw`\bcreate\s+(?:or\s+replace\s+)?function\s+${OBJECT_NAME}\s*\(`, "gi");
+  definedByFile = [];
+  for (const f of readdirSync(MIGRATIONS_DIR).filter((f) => f.endsWith(".sql"))) {
+    const sql = stripSql(readFileSync(path.join(MIGRATIONS_DIR, f), "utf8"));
+    const functions = [];
+    for (const m of sql.matchAll(fn)) {
+      const name = normalise(m[1]);
+      if (name) functions.push(name);
+    }
+    const views = createdObjects(sql).filter((o) => o.kind.endsWith("view")).map((o) => o.name);
+    definedByFile.push({ n: numberOf(f) ?? 0, functions, views });
+  }
+  return definedByFile;
+}
+
 /** Names of functions created in `public` by every migration numbered below `n`. */
 function functionsBefore(n) {
   const known = new Set();
-  const fn = new RegExp(String.raw`\bcreate\s+(?:or\s+replace\s+)?function\s+${OBJECT_NAME}\s*\(`, "gi");
-  for (const f of readdirSync(MIGRATIONS_DIR).filter((f) => f.endsWith(".sql") && (numberOf(f) ?? 0) < n)) {
-    for (const m of stripSql(readFileSync(path.join(MIGRATIONS_DIR, f), "utf8")).matchAll(fn)) {
-      const name = normalise(m[1]);
-      if (name) known.add(name);
-    }
-  }
+  for (const d of definitions()) if (d.n < n) for (const name of d.functions) known.add(name);
   return known;
 }
 
@@ -321,11 +338,7 @@ function securityFindings(sql, before) {
 /** Names of views created in `public` by every migration numbered below `n`. */
 function viewsBefore(n) {
   const known = new Set();
-  for (const f of readdirSync(MIGRATIONS_DIR).filter((f) => f.endsWith(".sql") && (numberOf(f) ?? 0) < n)) {
-    for (const obj of createdObjects(stripSql(readFileSync(path.join(MIGRATIONS_DIR, f), "utf8")))) {
-      if (obj.kind.endsWith("view")) known.add(obj.name);
-    }
-  }
+  for (const d of definitions()) if (d.n < n) for (const name of d.views) known.add(name);
   return known;
 }
 
