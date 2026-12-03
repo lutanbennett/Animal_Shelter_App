@@ -1376,6 +1376,21 @@
         "reason": "PADMIN list (docs/decisions/2026-12-02-shelter-own-branding.md): 0453's body restated; the only change is that the new shelter is named \"Sample Shelter N\" in the update it already made. Same gate (is_product_admin() and aal2, outside the card system by Lutan’s 2026-11-18 decision); granted to nobody. It grants nobody anything."
       },
       {
+        "migration": "0472_shelter_key_rename.sql",
+        "item": "function public.trial_make_sandpit definer",
+        "reason": "PADMIN list (docs/decisions/2026-12-03-shelter-key-rename.md): gated by is_product_admin() and aal2, outside the card system by Lutan’s 2026-11-18 decision. 0469's body restated; the only change is that the sandpit number comes from a sequence that never reuses one. It grants nobody anything."
+      },
+      {
+        "migration": "0472_shelter_key_rename.sql",
+        "item": "function public.product_admin_set_shelter_key definer",
+        "reason": "PADMIN list (docs/decisions/2026-12-03-shelter-key-rename.md): gated by is_product_admin() and aal2, outside the card system by Lutan’s 2026-11-18 decision. Renames a shelter key (shape, uniqueness and the reserved key lanna checked). It grants nobody anything."
+      },
+      {
+        "migration": "0472_shelter_key_rename.sql",
+        "item": "function public.product_admin_convert_trial definer",
+        "reason": "PADMIN list (docs/decisions/2026-12-03-shelter-key-rename.md): gated by is_product_admin() and aal2, outside the card system by Lutan’s 2026-11-18 decision. 0454's body restated; the only change is that it may rename the converting shelter in the same transaction. It grants nobody anything."
+      },
+      {
         "migration": "0468_trial_one_press.sql",
         "item": "function public.trial_seed_sample_core definer",
         "reason": "PADMIN list (docs/decisions/2026-12-02-trial-one-press.md): granted to nobody; called by product_admin_make_trial (product administrator at aal2) and by the operator script through the Management API (a trusted caller). Writes sample rows into one is_trial shelter and records them in trial_sample_rows; refuses any other shelter. It grants nobody anything. Recorded under outsideTheCardSystem.productAdmin, not debt."

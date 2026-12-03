@@ -70,6 +70,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "In the product console, a shelter now has a Key field you can change at any time, and converting a trial asks for the real key first, so a customer who keeps the trial no longer stays trial-1 for ever. A renamed trial’s number is never given to a new sample shelter.", admin: true },
   { text: "The release emails sent to admins now start with “LCA release …” instead of “Lanna Care release …”, using the shelter’s short name. Only the subject line changed.", admin: true },
   "The picture on the product’s front page, and the pictures on Cooper’s page and the feature pages, now show for a visitor who is not signed in. Before, they showed as an empty box. Residents’ photographs are not affected and are still only for people signed in.",
   "A shelter that has not typed its own name no longer shows as Lanna Care for Animals on its pages and sign-in page; it shows the product name until its own is set, and new trial shelters arrive named as a sample shelter.",

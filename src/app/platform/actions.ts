@@ -476,6 +476,26 @@ export async function setShelterNames(shelterId: string, displayName: string, sh
   });
 }
 
+/** Rename a shelter's key (#cvkey), at any time. The database checks the shape, that it is free, and that it is not the reserved fallback key. */
+export async function setShelterKey(shelterId: string, key: string, requestId: string | null): Promise<ActionResult> {
+  const { t } = await getT();
+  const e = t.admin.productAdmin.errors;
+  const p = t.admin.productAdmin;
+  const supabase = await createClient();
+  return runWriteAction("productAdmin.setKey", write(t), { id: requestId, action: "productAdmin.setKey", db: supabase }, async () => {
+    if (!(await isProductAdmin())) return { ok: false, error: e.notProductAdmin };
+    if (!(await hasTwoStep())) return { ok: false, error: e.needsTwoStep };
+    if (!UUID.test(shelterId)) return { ok: false, error: e.badHost };
+    const { error } = await supabase.rpc("product_admin_set_shelter_key", { p_shelter: shelterId, p_key: key.trim() });
+    if (error) {
+      const msg = shelterError(e, error.code, p.keyTaken, p.keyBad, "renaming the key");
+      return msg ? { ok: false, error: msg } : databaseFailure("productAdmin.setKey", error, t.common);
+    }
+    revalidatePath("/platform");
+    return { ok: true };
+  });
+}
+
 export async function setShelterReceipts(
   shelterId: string,
   series: string,
@@ -645,6 +665,7 @@ export async function retireTrialShelter(shelterId: string, requestId: string | 
  */
 export async function convertTrialShelter(
   shelterId: string,
+  newKey: string,
   requestId: string | null,
 ): Promise<ActionResult<{ key: string; host: string | null; attached: boolean; attachNote: string | null }>> {
   const { t } = await getT();
@@ -655,9 +676,9 @@ export async function convertTrialShelter(
     if (!(await isProductAdmin())) return { ok: false, error: e.notProductAdmin };
     if (!(await hasTwoStep())) return { ok: false, error: e.needsTwoStep };
     if (!UUID.test(shelterId)) return { ok: false, error: e.badHost };
-    const { data, error } = await supabase.rpc("product_admin_convert_trial", { p_shelter: shelterId });
+    const { data, error } = await supabase.rpc("product_admin_convert_trial", { p_shelter: shelterId, p_new_key: newKey.trim() || null });
     if (error) {
-      const msg = shelterError(e, error.code, p.trialNotConvertible, e.badHost, "converting the trial");
+      const msg = shelterError(e, error.code, p.keyTaken, p.keyBad, "converting the trial");
       return msg ? { ok: false, error: msg } : databaseFailure("productAdmin.convertTrial", error, t.common);
     }
     const newId = data as string;
