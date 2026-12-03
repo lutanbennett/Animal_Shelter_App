@@ -43,8 +43,21 @@ and batch 3, the fastest, ran with nothing else competing.
 
 **The honest statement, and the one to carry forward: foreground gates remove a wait that nothing else
 can remove; they do not make a loaded machine faster.** `777` measured a quiet stretch and read it as
-the effect of the change. **Three streams building plus anything else is the real ceiling**, and
-`next build` cannot start while another holds `node_modules`.
+the effect of the change.
+
+**⚠ AND CONTENTION IS NOT THE WHOLE STORY EITHER — THIS EDITION'S OWN GATES RUN SAYS SO.** On a machine
+with **nothing else building**, the four gates took **722 seconds**: `typecheck` 83s, **`lint` 299s**,
+`test` 89s, `build` 251s. **Lint is the slowest gate, longer than the build**, which nobody had
+noticed because the per-gate lines were being lost to a `tail` pipe in both previous editions.
+
+**So a gates run exceeds the 600000 ms foreground timeout on a QUIET machine, and the brief's
+instruction to fall back to backgrounding it will fire routinely rather than rarely.** **Two things
+follow for the next planner:** write the fallback as the expected path, not the exception; and **`lint`
+at 299s is worth a look of its own** — it is five minutes of every stream's wall-clock and nobody has
+asked why.
+
+**The pipe that hid this is itself the lesson: redirect a long command to a file and grep it; do not
+pipe it through `tail`.** Three editions met that trap and only this one has all four gate lines.
 
 ---
 
