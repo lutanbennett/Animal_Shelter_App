@@ -8,10 +8,10 @@
 | Backlog item | `docs/backlog.md` → none; the handover is rewritten each round by the chat that holds the job |
 | Branch / worktree | `claude/backlog-handover-4` @ `C:\Development\Animal_Shelter_backlog-handover-4` |
 | Dev server | not started — no code changed |
-| PR | filled in below |
+| PR | #2055 |
 | Tested by / date | Claude / 2026-12-03 |
 | Carries a migration? | no |
-| Tested at SHA | filled in below |
+| Tested at SHA | 17f3a53c9 |
 
 ## 1. Scope and risk
 
