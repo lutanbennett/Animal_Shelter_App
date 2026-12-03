@@ -27,18 +27,19 @@
   successors; their grooming and filing rules are not restated and the file says where to read them.
   (2) **`## Next up` was still not restocked and the Customer priorities panel was still not read** —
   this round was positioning, and the handover says so in its own lead and again in its state section,
-  so the obligation is handed on for a third edition rather than quietly dropped. (3) **The two branches
-  with no pull request are recorded, not adopted** (`claude/platform-cream`,
-  `claude/backlog-page-build`): they are other workstreams' work, and taking them over would break one
-  session, one workstream. (4) **The stale `backlog` branch is reported, not fast-forwarded** — that is
+  so the obligation is handed on for a third edition rather than quietly dropped. (3) **The one branch
+  with no pull request is recorded, not adopted** (`claude/backlog-page-build`): it is another
+  workstream's work, and taking it over would break one session, one workstream. (4) **The stale `backlog` branch is reported, not fast-forwarded** — that is
   the planner's daily step in the main checkout and running it from here would hide the trap rather
   than warn about it
 - [x] **Claims in commit messages and decision files were measured, not reasoned** — every repository
   claim in the document was read out of git rather than remembered. The four overnight ticks were
   compared id by id between `origin/main` and `origin/backlog` (`git grep` on each id in both),
-  which is the evidence for the stale-branch warning; `git merge-base --is-ancestor` and
-  `gh pr list --state all` together establish which worktrees are merged leftovers, which two branches
-  are pushed with no PR, and that `claude/product-feature-bands` shipped, retiring edition `2`'s
+  which is the evidence for the stale-branch warning. **Which branches are merged was settled by
+  `gh pr list --state all --search "head:<branch>"` and by reading the change out of `origin/main`,
+  not by ancestry** — a squash merge leaves no ancestor, which is how the defect row below first came
+  to name two orphan branches instead of one, and the correction is recorded there rather than tidied
+  away. The same reads establish that `claude/product-feature-bands` shipped, retiring edition `2`'s
   reservation; `git worktree list` and `git rev-list --count` gave the per-branch commit counts. The
   context-window figures in the document are the ones `get_usage` and `get_session` returned for this
   session, and the 65mm measurement is Lutan's own, quoted as his rather than as mine
@@ -115,7 +116,7 @@ gates: typecheck=0 lint=0 test=0 build=0
 | # | Severity | What | Status |
 |---|---|---|---|
 | 1 | medium | **The `backlog` branch lags `main` on ticks, and nothing warns a reader.** Four items shipped overnight and are ticked on `main` while the backlog worktree still reads them open, so a backlog manager reading its own branch sees finished work as outstanding and can re-file or re-measure it | recorded in edition `3`'s state section with the fast-forward that fixes it. **Not fixed in this PR**: the fast-forward is the planner's daily step in the main checkout, and running it from a feature worktree would hide the trap instead of warning about it |
-| 2 | medium | **Two branches are pushed with no pull request** — `claude/platform-cream` (three commits, a decision file and a filled-in test plan) and `claude/backlog-page-build` (one commit, no test plan). Work that is committed, pushed and invisible to the merge train | recorded in edition `3` for whoever owns those streams. **Not adopted here:** one session, one workstream |
+| 2 | medium | **One branch is pushed with no pull request** — `claude/backlog-page-build`, one commit, no test plan: work that is committed, pushed and invisible to the merge train. **This row first said two**, naming `claude/platform-cream` as well, because `git merge-base --is-ancestor` reported its commits unmerged; it had shipped as squashed PR #2031, which leaves no ancestor behind. Corrected before the PR was green, by `gh pr list --search "head:<branch>"` and by reading the change out of `origin/main` | recorded in edition `3` for whoever owns that stream, with the measurement fault that produced the wrong count. **Not adopted here:** one session, one workstream |
 | 3 | low | **The spreadsheet generator is still not in the repo.** `make-backlog-sheet.mjs` and its hand-written per-item descriptions still live only in a session scratchpad, exactly as edition `2` reported | still filed as a backlog item; carried forward in edition `3`'s state section. Not in this PR |
 | 4 | low | **`guarded-install` still has not been confirmed to have run in the main checkout** since edition `2` recorded it refused while a build held the folder | carried forward as a state note for whoever is next in that checkout. Not a code defect and not in this PR |
 

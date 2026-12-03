@@ -101,10 +101,14 @@ down for an hour, which is long enough for someone to have built on it.
   short enclosure code, the blank product photograph, the contrast gate's blind spot, and the dead
   card-tap check, which was revived rather than deleted. **Check `main` for a tick before you touch any
   item you recognise as your own.**
-- **Two branches are pushed with no pull request.** `claude/platform-cream` carries three commits, a
-  decision file and a filled-in test plan; `claude/backlog-page-build` carries one commit and no test
-  plan. Both are somebody else's workstream — **say so rather than adopting them**, and do not `done`
-  either folder.
+- **ONE branch is pushed with no pull request:** `claude/backlog-page-build`, one commit, no test plan.
+  It is somebody else's workstream — **say so rather than adopting it**, and do not `done` the folder.
+  **A SQUASH MERGE LEAVES ITS BRANCH LOOKING UNMERGED, AND I WROTE THAT DOWN AS A FAULT BEFORE CHECKING.**
+  `git merge-base --is-ancestor` said three other branches still carried unmerged commits; every one had
+  shipped as a squashed pull request, so none of their commits is an ancestor of `main` and the count
+  ahead means nothing. **Ancestry is the wrong instrument. `gh pr list --state all --search
+  "head:<branch>"` is the right one**, and the content read out of `origin/main` is the confirmation. I
+  had this edition asserting two orphan branches; it is one.
 - **Merged leftovers are waiting for `/clean-streams`.** Several `Animal_Shelter_*` folders have nothing
   beyond `main`. Edition `2`'s reserved worktree, `product-feature-bands`, **is one of them now** — a
   session was opened on it and its work shipped, so that "do not `done` it" has expired.
