@@ -37,7 +37,7 @@ export async function GET(request: NextRequest) {
   // own route for the environment.
   const origin = (await getSiteOrigin())?.origin ?? request.nextUrl.origin;
   const code = searchParams.get("code");
-  // What to name if this did not complete: from the cookie signInWithProvider or requestSignInLink set (an emailed link, #39ov2), Google when absent.
+  // What to name if this did not complete: from the cookie signInWithProvider or requestSignInLink set (an emailed link, #39ov2), no method named when absent (#lnkbr).
   const failed = `${origin}/login?error=${failedSignInCode(request.cookies.get(PROVIDER_COOKIE)?.value)}`;
 
   if (!code || searchParams.get("error")) {

@@ -980,6 +980,8 @@ const en = {
       /** An emailed sign-in link that did not sign anyone in (#39ov2): expired, used, or opened in a different browser from the one that asked. */
       emailSignInLink:
         "That sign-in link didn't work. Links work once, for one hour, and only in the browser where you asked for them. Ask for a new one below, in this browser.",
+      /** A sign-in came back to a browser that did not start it, so the method is unknown (#lnkbr): names none, reveals nothing about the address. */
+      signInFailedGeneric: "That sign-in didn’t complete. Please try again.",
       /** The session ended (long inactivity, or signed out elsewhere). */
       expired: "You were signed out because you haven’t used the app for a while. Sign in again and you’ll go back to where you were.",
       /** Arrived from the shelter chooser but the one-time handoff did not complete (#sgnwf); the reason is only ever logged. */
