@@ -9,6 +9,9 @@ import { createClient } from "@/lib/supabase/server";
 import { loadProductPage, productImageUrl, overlayProductText, productPhotoId, productText } from "@/lib/site/product-content";
 import { getSiteOrigin } from "@/lib/site-origin";
 import { isPlatformHostname, platformHost, requestHost } from "@/lib/site-hosts";
+import listShot from "./screens/residents-list.png";
+import recordShot from "./screens/resident-record.png";
+import phoneShot from "./screens/resident-record-phone.png";
 import { ProductMockup } from "../../about/ProductMockup";
 import { ProductNav } from "../../about/ProductNav";
 
@@ -32,6 +35,8 @@ type Feature = {
   also: string;
   noteTitle: string;
   note: string;
+  /** Real screens of the app, from an invented shelter (#shwpr). Only a page that has them (residents) carries this. */
+  screens?: Record<"list" | "record" | "phone", { alt: string; caption: string }> & { title: string; note: string };
 };
 
 async function feature(slug: string) {
@@ -129,6 +134,29 @@ export default async function FeaturePage({ params }: Props) {
         ))}
         <p className="mx-auto max-w-6xl px-6 py-3 text-xs text-muted">{a.sampleNote}</p>
       </div>
+
+      {f.screens && slug === "residents" && (
+        <section className="mx-auto w-full max-w-6xl px-6 py-12">
+          <h2 className="text-2xl font-semibold text-foreground">{f.screens.title}</h2>
+          <div className="mt-6 grid items-start gap-8 md:grid-cols-[2fr_1fr]">
+            <div className="grid gap-8">
+              <figure>
+                <Image src={listShot} alt={f.screens.list.alt} sizes="(min-width: 768px) 700px, 100vw" className="h-auto w-full rounded-xl border border-border shadow-sm" />
+                <figcaption className="mt-2 text-sm text-muted">{f.screens.list.caption}</figcaption>
+              </figure>
+              <figure>
+                <Image src={recordShot} alt={f.screens.record.alt} sizes="(min-width: 768px) 700px, 100vw" className="h-auto w-full rounded-xl border border-border shadow-sm" />
+                <figcaption className="mt-2 text-sm text-muted">{f.screens.record.caption}</figcaption>
+              </figure>
+            </div>
+            <figure>
+              <Image src={phoneShot} alt={f.screens.phone.alt} sizes="(min-width: 768px) 340px, 100vw" className="mx-auto h-auto w-full max-w-xs rounded-xl border border-border shadow-sm" />
+              <figcaption className="mt-2 text-sm text-muted">{f.screens.phone.caption}</figcaption>
+            </figure>
+          </div>
+          <p className="mt-4 text-xs text-muted">{f.screens.note}</p>
+        </section>
+      )}
 
       <section className="mx-auto w-full max-w-3xl px-6 py-12">
         <h2 className="text-2xl font-semibold text-foreground">{f.noteTitle}</h2>
