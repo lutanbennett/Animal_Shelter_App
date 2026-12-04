@@ -932,10 +932,10 @@ const en = {
     /** The emailed sign-in link (#39ov2): drawn only where the shelter switched it on. */
     signInLink: {
       heading: "Or get a sign-in link by email",
-      intro: "For staff whose email is already on the shelter's records. We email you a link; open it in this same browser to sign in.",
+      intro: "For staff whose email is already on the shelter's records. We email you a link; open it to sign in.",
       submit: "Email me a sign-in link",
       sending: "Sending...",
-      sent: "If that address is on this shelter's staff records, a sign-in link is on its way. Open it in this same browser within an hour. Nothing after a few minutes? Check your spam folder. If it still hasn't come, the shelter's email allowance for today may be used up: sign in another way, or ask your administrator.",
+      sent: "If that address is on this shelter's staff records, a sign-in link is on its way. Open it within an hour. Nothing after a few minutes? Check your spam folder. If it still hasn't come, the shelter's email allowance for today may be used up: sign in another way, or ask your administrator.",
       errors: {
         emailRequired: "Enter your email address.",
         unavailable: "Sign-in by email link isn't switched on here. Use one of the other ways to sign in.",
@@ -982,7 +982,9 @@ const en = {
       requestNewLink: "Send me a new link",
       /** An emailed sign-in link that did not sign anyone in (#39ov2): expired, used, or opened in a different browser from the one that asked. */
       emailSignInLink:
-        "That sign-in link didn't work. Links work once, for one hour, and only in the browser where you asked for them. Ask for a new one below, in this browser.",
+        "That sign-in link didn't work. Links work once, for one hour. Ask for a new one below.",
+      /** A sign-in came back to a browser that did not start it, so the method is unknown (#lnkbr): names none, reveals nothing about the address. */
+      signInFailedGeneric: "That sign-in didn’t complete. Please try again.",
       /** The session ended (long inactivity, or signed out elsewhere). */
       expired: "You were signed out because you haven’t used the app for a while. Sign in again and you’ll go back to where you were.",
       /** Arrived from the shelter chooser but the one-time handoff did not complete (#sgnwf); the reason is only ever logged. */

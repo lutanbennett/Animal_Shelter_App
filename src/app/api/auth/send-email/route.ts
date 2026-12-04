@@ -1,7 +1,7 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { shelterSenderName } from "@/lib/mail-sender";
 import { shelterNamesOf } from "@/lib/shelter-settings";
-import { AUTH_MAIL_ADDRESS, authMail, authMailFrom, redirectHost, verifyHookSignature, verifyLink, type HookPayload } from "@/lib/auth/auth-mail";
+import { AUTH_MAIL_ADDRESS, authMail, authMailFrom, confirmLink, redirectHost, verifyHookSignature, verifyLink, type HookPayload } from "@/lib/auth/auth-mail";
 
 /**
  * POST /api/auth/send-email: Supabase's "Send Email" auth hook (#snam2). Supabase calls it instead of mailing itself, and our code
@@ -34,7 +34,10 @@ export async function POST(request: Request) {
   const to = payload.user?.email;
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.RESEND_API_KEY;
-  const mail = authMail(payload.email_data?.email_action_type, supabaseUrl ? verifyLink(supabaseUrl, payload.email_data) : "");
+  const action = payload.email_data?.email_action_type;
+  // A sign-in link goes straight to our own /auth/confirm (any browser, #lnkbr); a password reset keeps Supabase's verify link.
+  const link = action === "magiclink" ? confirmLink(payload.email_data) : supabaseUrl ? verifyLink(supabaseUrl, payload.email_data) : null;
+  const mail = link ? authMail(action, link) : null;
   if (!to || !supabaseUrl || !key || !mail) return reply(422, "Cannot send this mail.");
 
   let shelterName: string | null = null;

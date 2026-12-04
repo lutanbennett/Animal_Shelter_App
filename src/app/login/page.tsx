@@ -12,7 +12,7 @@ import { LoginForm } from "./LoginForm";
 import { LanguageSwitcher } from "../LanguageSwitcher";
 
 /** ?error= codes set by src/app/auth/callback/route.ts and signInWithProvider(), and by the request proxy for an expired session. */
-const ERROR_CODES = ["no_role", "no_site", "no_platform", "google", "microsoft", "email_link", "expired", "handoff"] as const;
+const ERROR_CODES = ["no_role", "no_site", "no_platform", "google", "microsoft", "email_link", "signin", "expired", "handoff"] as const;
 type ErrorCode = (typeof ERROR_CODES)[number];
 
 export default async function LoginPage({
@@ -42,6 +42,8 @@ export default async function LoginPage({
           ? t.login.errors.microsoft
           : error === "email_link"
           ? t.login.errors.emailSignInLink
+          : error === "signin"
+          ? t.login.errors.signInFailedGeneric
           : t.login.errors.google
       : undefined;
 

@@ -31,9 +31,14 @@ export type SignInChoice = (typeof SIGN_IN_CHOICES)[number];
 /** The provider cookie's value while an emailed link is in flight: picks the link's own failure message, nothing else. */
 export const EMAIL_LINK_COOKIE_VALUE = "email";
 
-/** The `/login?error=` code for a sign-in that did not complete, from the provider cookie. Unknown or absent stays Google. */
+/**
+ * The `/login?error=` code for a sign-in that did not complete, from the provider cookie. An ABSENT or unknown cookie names no
+ * method ("signin"): the return came to a browser that did not start the sign-in, so which button was pressed is not known,
+ * and naming Google sent people to a button that could not help (#lnkbr).
+ */
 export function failedSignInCode(cookie: unknown): string {
-  return cookie === EMAIL_LINK_COOKIE_VALUE ? "email_link" : PROVIDER_ERROR_CODE[signInProvider(cookie)];
+  if (cookie === EMAIL_LINK_COOKIE_VALUE) return "email_link";
+  return typeof cookie === "string" && (SIGN_IN_PROVIDERS as readonly string[]).includes(cookie) ? PROVIDER_ERROR_CODE[cookie as SignInProvider] : "signin";
 }
 
 /** Google is what every login used before this list existed, so anything unknown or absent stays Google. */
