@@ -242,6 +242,14 @@ export const ENTRIES = {
       expect: "The page lists what is missing, out of date and waiting. There is no Save or Propose button.",
     },
   ],
+  "translations-interpreter-login": [
+    {
+      activity: "Set up an interpreter login",
+      device: "desktop",
+      do: "In Settings → Who does what, make a role that holds only one translation card, then give a test person that role.",
+      expect: "That person sees Home and Management, Management shows only Translations, and Contacts and Who does what say they have no access.",
+    },
+  ],
   "website-gallery": [
     {
       activity: "Add, reorder and remove a gallery photo",
