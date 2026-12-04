@@ -2266,6 +2266,19 @@ const manual: Manual = {
           ],
         },
         {
+          id: "translations-product-site",
+          title: "Translating: the product site's words",
+          activity: "translations.product",
+          path: "Management → Translations",
+          intro:
+            "With the Approve product site translations card you can read, correct and approve the Thai for the product site's own pages, the CooperJaidee words every shelter's website shows. These words belong to no one shelter, so this card is separate from the one that approves a shelter's own translations.",
+          steps: [
+            "Open Translations. The Product site section is at the top and lists each line with its English and the Thai beside it.",
+            "A line says Pending until a machine draft is made, then Draft. Read the Thai, correct it in the box if needed, and tap Approve. Only an approved Thai is shown on the site; until then Thai readers see the English.",
+            "If the English of a line is changed later, its Thai goes out of date and is taken off the site until you approve it again. Take translation away puts a line back to Pending.",
+          ],
+        },
+        {
           id: "translations-view",
           title: "Translating: reading the translations",
           cards: ["view_translations"],
