@@ -237,6 +237,11 @@
       "reason": "Reads and writes carry .eq(\"shelter_id\", acting shelter) and inserts stamp shelter_id explicitly (a service-role write is not stamped by the database); with no acting shelter the call refuses or returns nothing. The adopter scope (adopter_may_submit placement) is unchanged: this only adds the shelter fence."
     },
     {
+      "id": "src/app/api/auth/send-email/route.ts#POST",
+      "classification": "cross-shelter",
+      "reason": "Supabase's Send Email hook: the caller is Supabase, not a shelter request, so there is no acting shelter. Refuses any call without a valid signature before reading anything. Reads one shelter's display name, chosen from the host of the mail's own link via resolve_shelter_site (service_role only); reads and writes no tenant rows."
+    },
+    {
       "id": "src/lib/auth/handoff.ts#mintHandoff",
       "classification": "filtered",
       "reason": "handoff_mint (0475, service_role only) is passed the id of a session just verified by getUser() and a shelter taken from that login's own my_shelters(); the database refuses a login with no role at the shelter or a closed shelter. Writes one short-lived token hash for that login and shelter."
