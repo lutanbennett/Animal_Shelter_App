@@ -70,19 +70,31 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
-  "The CooperJaidee home page now has one Sign in link instead of three. After you sign in, the top of the page shows an Open the console button if you can use the console and a My shelters button if you hold a role at any shelter, and shows both if you are both. Choosing a shelter from that list now takes you straight in, with no second sign-in.",
-  { text: "In the product console, a shelter now has a Key field you can change at any time, and converting a trial asks for the real key first, so a customer who keeps the trial no longer stays trial-1 for ever. A renamed trial’s number is never given to a new sample shelter.", admin: true },
-  { text: "The release emails sent to admins now start with “LCA release …” instead of “Lanna Care release …”, using the shelter’s short name. Only the subject line changed.", admin: true },
-  "The picture on the product’s front page, and the pictures on Cooper’s page and the feature pages, now show for a visitor who is not signed in. Before, they showed as an empty box. Residents’ photographs are not affected and are still only for people signed in.",
-  "A shelter that has not typed its own name no longer shows as Lanna Care for Animals on its pages and sign-in page; it shows the product name until its own is set, and new trial shelters arrive named as a sample shelter.",
-  { text: "In the product console’s content screen, every photograph box now has a title saying which page and which picture it is for. The Home page’s box says it is not Cooper’s picture, and Cooper’s own box says that uploading there is what publishes his page. Only wording was added; where a picture is saved has not changed.", admin: true },
-  { text: "The pages on cooperjaidee.org that describe the product — the overview, Cooper’s own page, the questions page, the enquiry form and the feature pages — are no longer dark. They now use the cream and brown taken from Cooper’s coat, with the same headings as a shelter’s public website, so the product site and the shelter sites look like one thing. Only colours and headings changed; the words and the pages are the same. Your own shelter’s website and the screens you work in are untouched.", admin: true },
-  { text: "Settings → Sign-in buttons no longer shows a Microsoft tick. Microsoft sign-in has never been switched on, and it is not going to be, so ticking it could not change what your login page showed. Google and the emailed sign-in link are unaffected, and nothing about who may sign in has changed. If Microsoft is ever switched on, the tick comes back on its own.", cards: ["sign_in_settings"] },
-  "Every enclosure now has a short code such as E12, and the QR tag and copied link for an enclosure use it. The shorter address makes bigger squares in the QR code, which scan better on a fence in sun and dust. Tags that are already printed with the old long address still work.",
+  "Choosing a shelter from the My shelters list now takes you straight into that shelter, with no second sign-in.",
 ];
 
 /** Newest first. */
 export const releases: Release[] = [
+  {
+    version: "0.53.0",
+    date: "2026-12-04",
+    title: "One sign-in door for the product with buttons that know who you are, the product site in Cooper's cream and brown with its pictures visible to visitors, shorter enclosure codes that scan better, seven Admin-only jobs a role can now be given, and the backup tile reading the backup job's own report.",
+    major: true,
+    notes: [
+      "The CooperJaidee home page now has one Sign in link instead of three. After you sign in, the top of the page shows an Open the console button if you can use the console and a My shelters button if you hold a role at any shelter, and shows both if you are both. Signing in to a shelter from the list still asks for a second sign-in; that is the next step.",
+      { text: "In the product console, a shelter now has a Key field you can change at any time, and converting a trial asks for the real key first, so a customer who keeps the trial no longer stays trial-1 for ever. A renamed trial’s number is never given to a new sample shelter.", admin: true },
+      { text: "The release emails sent to admins now start with “LCA release …” instead of “Lanna Care release …”, using the shelter’s short name. Only the subject line changed.", admin: true },
+      "The picture on the product’s front page, and the pictures on Cooper’s page and the feature pages, now show for a visitor who is not signed in. Before, they showed as an empty box. Residents’ photographs are not affected and are still only for people signed in.",
+      "A shelter that has not typed its own name no longer shows as Lanna Care for Animals on its pages and sign-in page; it shows the product name until its own is set, and new trial shelters arrive named as a sample shelter.",
+      { text: "In the product console’s content screen, every photograph box now has a title saying which page and which picture it is for. The Home page’s box says it is not Cooper’s picture, and Cooper’s own box says that uploading there is what publishes his page. Only wording was added; where a picture is saved has not changed.", admin: true },
+      { text: "The pages on cooperjaidee.org that describe the product — the overview, Cooper’s own page, the questions page, the enquiry form and the feature pages — are no longer dark. They now use the cream and brown taken from Cooper’s coat, with the same headings as a shelter’s public website, so the product site and the shelter sites look like one thing. Only colours and headings changed; the words and the pages are the same. Your own shelter’s website and the screens you work in are untouched.", admin: true },
+      { text: "Settings → Sign-in buttons no longer shows a Microsoft tick. Microsoft sign-in has never been switched on, and it is not going to be, so ticking it could not change what your login page showed. Google and the emailed sign-in link are unaffected, and nothing about who may sign in has changed. If Microsoft is ever switched on, the tick comes back on its own.", cards: ["sign_in_settings"] },
+      "Every enclosure now has a short code such as E12, and the QR tag and copied link for an enclosure use it. The shorter address makes bigger squares in the QR code, which scan better on a fence in sun and dust. Tags that are already printed with the old long address still work.",
+      { text: "The Daily backup tile on System status now shows what the nightly backup job itself recorded — the newest backup, how old it is and how many are being kept — instead of searching Drive and saying no recent backup could be found while a backup was in fact being taken every night. It turns amber if a night is missed and red after two.", admin: true },
+      { text: "Seven jobs only an Admin could do now have a card of their own, so they can be given to a role on Settings → Who does what: withdrawing a death, publishing resident photographs, adding project photographs, publishing projects, correcting stock, editing reference types, and showing medical photographs in an appeal. Nobody holds any of them yet — they appear in the list for you to assign.", admin: true },
+      { text: "The CooperJaidee sign-in page is no longer headed with a shelter’s name: the product’s own front door belongs to the product rather than to a customer. Your shelter’s own addresses, pages and sign-in page are unchanged.", admin: true },
+    ],
+  },
   {
     version: "0.52.1",
     date: "2026-12-02",
