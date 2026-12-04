@@ -1,7 +1,7 @@
 {
+  "83137": "Per-environment deploy secrets",
   "rbenv": "Runbook names a missing Pi file",
   "rlprb": "Second PR on a branch unseen",
-  "83137": "Per-environment deploy secrets",
   "pfwrt": "Product front door saves nothing",
   "dvdup": "Dev sign-in duplicate card role",
   "cpstr": "System origins and Cooper tribute",
@@ -185,5 +185,7 @@
   "btsz2": "Batches are two streams",
   "gtsco": "Gates ignore what changed",
   "gtmod": "Gates need node_modules to skip",
-  "gtsyn": "Unsynced branch runs every gate"
+  "gtsyn": "Unsynced branch runs every gate",
+  "gtfig": "Gates saving figures pointer",
+  "pimdl": "Pi model read already taken"
 }
