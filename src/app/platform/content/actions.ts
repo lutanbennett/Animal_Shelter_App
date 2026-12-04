@@ -45,6 +45,8 @@ function shapeError(t: Dictionary, line: { page: string; key: string }): string 
 function revalidateProductPages() {
   revalidatePath("/platform/content");
   revalidatePath("/platform/about");
+  revalidatePath("/platform/faq");
+  revalidatePath("/platform/content/faq");
   revalidatePath("/platform/features/[slug]", "page");
 }
 
