@@ -1491,6 +1491,13 @@ const en = {
             also: "A scan code for each animal, a folder structure for its photos, and a record that follows the animal to its new home if it is adopted.",
             noteTitle: "A worked example",
             note: "A volunteer finds a thin cat at the gate. They search for it, find nothing, and add a new record with a photo. By evening it has a location, a diet and a first weight, and the next person on shift can see all of it.",
+            screens: {
+              title: "See it in the app",
+              list: { alt: "The residents list in CooperJaidee, showing six animals with their code, enclosure, status and a search and filter bar.", caption: "The residents list: every animal on one screen, searchable by name or code, with filters for adopted, fostered, hospitalised and deceased." },
+              record: { alt: "One resident’s record in CooperJaidee, with the animal’s profile at the top and cards for housing, photos, diet, immunizations, weight and blood tests.", caption: "One resident’s record: profile, housing, diet, weight, immunizations and clinic visits together, so nothing about the animal lives anywhere else." },
+              phone: { alt: "The same resident’s record on a phone screen.", caption: "The same record on a phone. This is what a volunteer sees at the enclosure, with nothing to install." },
+              note: "Screens show an invented shelter and invented animals.",
+            },
           },
           medical: {
             searchTitle: "Animal health records for shelters: vet visits, vaccinations, blood tests | CooperJaidee",
