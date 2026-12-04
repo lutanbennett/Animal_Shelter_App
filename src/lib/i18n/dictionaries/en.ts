@@ -8710,6 +8710,38 @@ const en = {
   },
 
   /** Files picked on a form and uploaded once the record is saved. */
+  uploadCentre: {
+    open: "Add a file",
+    title: "Add a file",
+    close: "Close",
+    chooseFile: "Choose the file",
+    whatIs: "What is it?",
+    pickOne: "Pick one…",
+    types: {
+      general_bill: "A bill",
+      utility_bill: "A utility bill (water, electricity…)",
+      maintenance_bill: "A maintenance job bill",
+      stock_receipt: "A stock delivery receipt or bill",
+      blood_work: "A blood-work report",
+      clinic_visit_report: "A clinic visit report",
+      resident_photo: "A photo of this resident",
+      shelter_photo: "A shelter photo of this resident",
+    },
+    folder: "Photo folder",
+    dateTaken: "Date taken",
+    send: "Add file",
+    sending: "Adding…",
+    doneBill: "Added to the Bills inbox. Open the inbox to say what it is for.",
+    donePhoto: "The photo was added.",
+    openInbox: "Open the Bills inbox",
+    wrongType: "That was the wrong type",
+    discarded: "Noted as a mistake. The file is still where it was added: remove it there if it is not wanted.",
+    another: "Add another",
+    errors: {
+      generic: "That did not work. Please try again.",
+      notAllowed: "Your cards do not let you add that kind of file.",
+    },
+  },
   uploads: {
     /** Refusals returned by the upload, download and export routes (src/app/api, src/lib/bills/upload.ts); a worker reads them verbatim. */
     errors: {
