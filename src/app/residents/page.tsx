@@ -403,8 +403,8 @@ export default async function ResidentsPage(props: PageProps<"/residents">) {
         sort={sort}
         sortLinks={sortLinks}
         exportHref={exportHref}
+        canRegister={can(perms, "resident.register")}
         actions={{
-          register: can(perms, "resident.register"),
           logImmunizations: can(perms, "medical.immunizations", "edit"),
           bookVisit: can(perms, "visit.book"),
           // The export route's own rule: the file needs a read of the record.
