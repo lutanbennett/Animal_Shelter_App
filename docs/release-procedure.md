@@ -801,7 +801,7 @@ key" (`cfNoToken`). Both names are `where: "both"` in `scripts/lib/runtime-confi
 
 1. **The Worker:** `node scripts/deploy.mjs --env production --secrets` (this release's deploy below, with `--secrets`
    so the two names are pushed).
-2. **The Pi:** append the two names to the production checkout's `.env.local` **over ssh with each value on stdin, never
+2. **The Pi:** append the two names to the production checkout's **`.env.deploy.production`** (that clone has no `.env.local`; `loadEnv` reads the overlay, and `CLOUDFLARE_ACCOUNT_ID` is an `ACCOUNT_KEYS` name whose non-empty overlay beats the shell, measured 2026-12-02, `docs/releases/2026-12-02-0-52-1.md` addendum 2) **over ssh with each value on stdin, never
    on the command line** (a command line is read by `ps` and kept in shell history; take a timestamped backup of the file
    first), run `node scripts/pi/write-env.mjs --env production` there to regenerate `.env.production.local`, confirm the
    file now carries both names (key names only; print no value), then `sudo systemctl restart lanna-care`.
