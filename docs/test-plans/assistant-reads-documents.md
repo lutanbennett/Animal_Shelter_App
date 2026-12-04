@@ -8,7 +8,7 @@
 | Backlog item | `docs/backlog.md` #updct (retitled, still open) |
 | Branch / worktree | `claude/assistant-reads-documents` |
 | Carries a migration? | no |
-| Tested at SHA | SHA_HERE |
+| Tested at SHA | b6b8d1503 |
 
 ## 1. Scope and risk
 
@@ -20,7 +20,11 @@
 ## 2. Automated gates
 
 - [x] `node scripts/worktree.mjs sync` — nothing to merge at branch creation; no code touched
-- [ ] `node scripts/gates.mjs` — pending: GATES_PENDING
+- [x] `node scripts/gates.mjs` — all four gates skipped by design (docs-only diff), as CI skips them:
+
+```
+gates: typecheck=skipped lint=skipped test=skipped build=skipped
+```
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
 
 ## 3. Schema and data
