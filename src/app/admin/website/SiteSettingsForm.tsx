@@ -166,6 +166,9 @@ export function SiteSettingsForm({
         <p className="text-sm text-muted">{s.subtitle}</p>
       </div>
 
+      {pair("hero_eyebrow", s.heroEyebrow, s.heroEyebrowHint)}
+      {pair("hero_place", s.heroPlace, s.heroPlaceHint)}
+      {pair("hero_heading", s.heroHeading, s.heroHeadingHint)}
       {pair("tagline", s.tagline, s.taglineHint)}
       {pair("hero_alt", s.heroAlt, s.heroAltHint)}
       {pair("visiting_hours", s.visitingHours, s.visitingHoursHint, 3)}
