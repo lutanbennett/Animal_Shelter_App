@@ -38,7 +38,7 @@ export function ProductSiteTranslations({ rows: initial, canApprove = false }: {
               <TranslationPanel
                 key={`${row.id}:${row.updated_at}`}
                 row={row}
-                canManage
+                canManage={canApprove}
                 showOriginal
                 defaultOpen={row.status !== "approved"}
                 onChange={onChange}
