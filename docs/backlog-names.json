@@ -1,4 +1,6 @@
 {
+  "rbenv": "Runbook names a missing Pi file",
+  "rlprb": "Second PR on a branch unseen",
   "83137": "Per-environment deploy secrets",
   "pfwrt": "Product front door saves nothing",
   "dvdup": "Dev sign-in duplicate card role",
@@ -177,6 +179,8 @@
   "snam2": "One sender name, many shelters",
   "lnkbr": "Sign-in link, wrong browser",
   "fqcon": "Edit the FAQ from the console",
+  "ptxlq": "Product console translation queue",
+  "intpl": "Interpreter logins per language",
   "lntgt": "Lint is the slowest gate",
   "btsz2": "Batches are two streams",
   "gtsco": "Gates ignore what changed",
