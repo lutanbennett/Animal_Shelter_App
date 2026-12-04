@@ -1,25 +1,36 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Locale } from "@/lib/i18n/locales";
+import type { PublicTranslations } from "@/lib/translations/types";
 
 /**
- * The cooperjaidee.org product pages' words and photos (#pcmsx, 0441). One row per (page, key), English and Thai side by
- * side, so the Thai is approved the moment it is written: there is no translation queue for it to wait in, and so nothing
- * like `localizedField` is used here. Pages are 'home' and 'feature-<slug>'; a key is a dotted path ('heading',
- * 'bands.0.name'). A new page or a new line is rows, never a migration.
+ * The cooperjaidee.org product pages' words and photos (#pcmsx, 0441). One row per (page, key). The English is typed in the console; the
+ * Thai is NOT typed there any more (#ptxlq, 0476/0477): it is a `translations` row in the same queue the shelters use, machine-drafted and
+ * approved by a person on Management -> Translations, and the view carries APPROVED rows only. So `th` below is the approved Thai or '' (the
+ * old `platform_content.th` column is unused and is dropped by a later migration). Pages are 'home' and 'feature-<slug>'; a key is a dotted
+ * path ('heading', 'bands.0.name'). A new page or a new line is rows, never a migration.
  */
-export type ProductEntry = { en: string; th: string; driveFileId: string | null };
+export type ProductEntry = { en: string; th: string; driveFileId: string | null; /** The queue state of the Thai (console only; the public view carries approved rows alone). */ thStatus?: string | null };
 export type ProductPageContent = Map<string, ProductEntry>;
 
-type Row = { key: string; en: string; th: string; drive_file_id: string | null };
+type Row = { key: string; en: string; translations: PublicTranslations; drive_file_id: string | null };
+
+/**
+ * The Thai of a line, or '' while there is none a person has approved. The view carries approved rows only, so a pending, draft or stale
+ * translation is simply absent here: the page falls back to the English, never to a draft or to Thai that is out of date (widen, never narrow).
+ */
+export function approvedThai(translations: PublicTranslations | undefined): string {
+  const t = translations?.en;
+  return t && t.lang === "th" && typeof t.text === "string" ? t.text : "";
+}
 
 /** Every row of one page, by key. A page with no rows (or a failed read) is an empty map, so a caller falls back to its own words. */
 export async function loadProductPage(supabase: SupabaseClient, page: string): Promise<ProductPageContent> {
   const { data } = await supabase
     .from("public_platform_content")
-    .select("key, en, th, drive_file_id")
+    .select("key, en, translations, drive_file_id")
     .eq("page", page)
     .returns<Row[]>();
-  return new Map((data ?? []).map((r) => [r.key, { en: r.en, th: r.th, driveFileId: r.drive_file_id }]));
+  return new Map((data ?? []).map((r) => [r.key, { en: r.en, th: approvedThai(r.translations), driveFileId: r.drive_file_id }]));
 }
 
 /**

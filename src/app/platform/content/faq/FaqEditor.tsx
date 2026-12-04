@@ -107,7 +107,7 @@ export function FaqEditor({ initialLive, initialRemoved, canWrite, stepUpPath }:
               </label>
               <label className="flex flex-col gap-1 text-sm text-foreground">
                 {f.questionTh}
-                <input className={field} value={i.qTh} disabled={!canWrite} onChange={(e) => set(i.id, { qTh: e.target.value })} />
+                <input className={field} value={i.qTh} readOnly lang="th" />
               </label>
               <label className="flex flex-col gap-1 text-sm text-foreground">
                 {f.answerEn}
@@ -115,7 +115,7 @@ export function FaqEditor({ initialLive, initialRemoved, canWrite, stepUpPath }:
               </label>
               <label className="flex flex-col gap-1 text-sm text-foreground">
                 {f.answerTh}
-                <textarea className={field} rows={4} value={i.aTh} disabled={!canWrite} onChange={(e) => set(i.id, { aTh: e.target.value })} />
+                <textarea className={field} rows={4} value={i.aTh} readOnly lang="th" />
               </label>
             </div>
             {i.qTh.trim() === "" || i.aTh.trim() === "" ? <p className="text-sm text-muted">{f.thaiMissing}</p> : null}

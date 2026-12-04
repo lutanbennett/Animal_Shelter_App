@@ -132,6 +132,7 @@ export function ProductContentMirror({ pages, canWrite, stepUpPath }: { pages: M
           )}
           {msg && <span className={`text-sm ${msg.ok ? "text-success" : "text-danger"}`}>{msg.text}</span>}
         </div>
+        {lang === "th" && <p className="text-xs text-muted">{c.thaiFromQueue}</p>}
         <nav aria-label={c.title} className="flex flex-wrap gap-2">
           {pages.map((p) => (
             <button key={p.id} type="button" onClick={() => setPageId(p.id)} aria-current={p.id === page.id ? "page" : undefined} className={`min-h-11 rounded border px-3 text-sm md:min-h-9 ${p.id === page.id ? "border-primary bg-primary !text-white" : "border-border bg-background text-foreground"}`}>
@@ -177,7 +178,7 @@ export function ProductContentMirror({ pages, canWrite, stepUpPath }: { pages: M
                     className={`w-full resize-y rounded border border-transparent bg-transparent px-1 py-0.5 text-foreground hover:border-border focus:border-primary ${style(s.role)}`}
                     rows={rowsFor(valueOf(page, s, lang))}
                     value={valueOf(page, s, lang)}
-                    readOnly={!canWrite}
+                    readOnly={!canWrite || lang === "th"}
                     onChange={(e) => edit(page, s, e.target.value)}
                     name={`${lang}:${page.id}:${s.key}`}
                     aria-label={s.trail ? `${s.trail} · ${s.role}` : s.role}
@@ -187,6 +188,7 @@ export function ProductContentMirror({ pages, canWrite, stepUpPath }: { pages: M
                     <span data-source={s.hasRow ? "saved" : "app"}>{s.hasRow ? c.wordingSaved : c.wordingApp}</span>
                     {isDirty(page, s, lang) && <span className="font-medium text-warning">{c.unsavedLine}</span>}
                     {s.thFallsBack && lang === "en" && <span>{c.thaiFallsBack}</span>}
+                    {lang === "th" && s.thStatus && <span data-th-status={s.thStatus}>{t.translations.status[s.thStatus as keyof typeof t.translations.status] ?? s.thStatus}</span>}
                     {canWrite && s.hasRow && (
                       <button type="button" className="font-medium text-danger underline" disabled={pending} onClick={() => revert(page, s)}>
                         {c.revert}
@@ -310,7 +312,7 @@ function PhotoSlot({
         className="w-full max-w-sm resize-y rounded border border-transparent bg-transparent px-1 py-0.5 text-sm text-muted hover:border-border focus:border-primary"
         rows={1}
         value={alt}
-        readOnly={!canWrite}
+        readOnly={!canWrite || lang === "th"}
         onChange={(e) => onAlt(e.target.value)}
         name={`${lang}:${page.id}:${slot.key}`}
         aria-label={c.photo}
