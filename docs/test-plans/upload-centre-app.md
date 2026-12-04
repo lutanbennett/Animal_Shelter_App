@@ -10,7 +10,7 @@
 | Dev server | `http://localhost:3005` |
 | PR | see PR |
 | Carries a migration? | no (0479 and 0480 merged in #2079) |
-| Tested at SHA | SHA_HERE |
+| Tested at SHA | 0c3a3dea7 |
 
 ## 1. Scope and risk
 
@@ -24,7 +24,13 @@
 - [x] `node scripts/worktree.mjs sync` run (already up to date)
 - [x] `node scripts/gates.mjs` ends with the four exit codes (pasted below)
 
-GATES_HERE
+```
+=== gates: typecheck exited 0 after 13s
+=== gates: lint exited 0 after 85s
+=== gates: test exited 0 after 42s
+=== gates: build exited 0 after 62s
+gates: typecheck=0 lint=0 test=0 build=0
+```
 
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
 
@@ -64,7 +70,7 @@ GATES_HERE
 - [ ] Nav entry — n/a: no nav entry; a floating control
 - [x] Manual updated: topic add-a-file in Getting started
 - [x] Translatable strings: `uploadCentre` in en and th dictionaries
-- [x] Mobile viewport: driven at 390px, the control sits bottom right clear of the resident header; sheet fits
+- [x] Mobile viewport: driven at 390px (before the date box was swapped for DateInput, which was not re-driven), the control sits bottom right clear of the resident header; sheet fits
 - [ ] Browser console clean — pending: not read in the driven run
 - [ ] Network clean — pending: not read in the driven run
 
