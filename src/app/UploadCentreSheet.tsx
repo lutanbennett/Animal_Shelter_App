@@ -9,6 +9,7 @@ import { useWriteCall } from "@/lib/use-write-form";
 import { discardDocumentUpload, recordDocumentUpload } from "./upload-centre-actions";
 import { BILL_TYPES, type DocumentType } from "@/lib/uploads/document-types";
 import { todayIso } from "@/lib/format";
+import { DateInput } from "@/components/DateInput";
 
 const RESIDENT_PATH = /^\/residents\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(\/|$)/i;
 
@@ -179,7 +180,7 @@ export function UploadCentreSheet({
                 {(type === "resident_photo" || type === "shelter_photo") && (
                   <label className="flex flex-col gap-1">
                     {u.dateTaken}
-                    <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="rounded border border-border bg-background px-3 py-2" />
+                    <DateInput value={date} onChange={(e) => setDate(e.target.value)} className="rounded border border-border bg-background px-3 py-2" />
                   </label>
                 )}
                 {error && <p role="alert" className="text-red-700">{error}</p>}
