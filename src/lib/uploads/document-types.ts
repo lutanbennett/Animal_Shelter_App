@@ -1,0 +1,74 @@
+import { can, type Permissions } from "@/lib/permissions/can";
+import { photoCategoriesFor, type PhotoCategory } from "@/lib/google/drive-client";
+
+/**
+ * The upload centre's document types (docs/decisions/2026-12-04-upload-centre-schema.md). The type is a VALUE that flows through
+ * the sheet and into document_uploads.chosen_type; it is never implied by which button was pressed, so a model can later supply
+ * the same value with a confidence beside it (suggestDocumentType, in upload-centre-actions.ts, is where that insertion goes).
+ */
+export const DOCUMENT_TYPES = [
+  "general_bill",
+  "utility_bill",
+  "maintenance_bill",
+  "stock_receipt",
+  "blood_work",
+  "clinic_visit_report",
+  "resident_photo",
+  "shelter_photo",
+] as const;
+export type DocumentType = (typeof DOCUMENT_TYPES)[number];
+
+/** Types whose form the sheet can complete today. blood_work and clinic_visit_report are in the table but not yet offered. */
+export const OFFERABLE_TYPES: readonly DocumentType[] = [
+  "general_bill",
+  "utility_bill",
+  "maintenance_bill",
+  "stock_receipt",
+  "resident_photo",
+  "shelter_photo",
+];
+
+export const BILL_TYPES: readonly DocumentType[] = ["general_bill", "utility_bill", "maintenance_bill", "stock_receipt"];
+
+/** Needs the resident the person is looking at; offered only from that resident's own screen. */
+export const RESIDENT_TYPES: readonly DocumentType[] = ["resident_photo", "shelter_photo"];
+
+export function isDocumentType(v: unknown): v is DocumentType {
+  return typeof v === "string" && (DOCUMENT_TYPES as readonly string[]).includes(v);
+}
+
+/**
+ * The types this login's cards let it file: the activity each type's own route or action asks, never a guess from a label
+ * (the table in the schema decision, and the 0480 policies repeat the same activities). `onResident` is whether the person is
+ * on a resident's screen. Nothing here grants anything; the route and the database still decide.
+ */
+export function offeredTypes(perms: Permissions | null, onResident: boolean): DocumentType[] {
+  if (!perms) return [];
+  return OFFERABLE_TYPES.filter((type) => {
+    switch (type) {
+      case "general_bill":
+        return can(perms, "bills.general");
+      case "utility_bill":
+        return can(perms, "bills.utilities");
+      case "maintenance_bill":
+        return can(perms, "maintenance.bills");
+      case "stock_receipt":
+        return can(perms, "stock.delivery");
+      case "resident_photo":
+        return onResident && can(perms, "photos.resident_add") && photoCategoriesFor(perms).length > 0;
+      case "shelter_photo":
+        return onResident && can(perms, "photos.shelter_add") && photoCategoriesFor(perms).includes("Shelter");
+      default:
+        return false;
+    }
+  });
+}
+
+/** Whether the login could be offered anything at all, from anywhere: decides if the floating control is drawn. */
+export function mayUploadAnything(perms: Permissions | null): boolean {
+  return offeredTypes(perms, true).length > 0;
+}
+
+export function residentPhotoFolders(perms: Permissions | null): readonly PhotoCategory[] {
+  return can(perms, "photos.resident_add") ? photoCategoriesFor(perms) : [];
+}

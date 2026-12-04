@@ -138,6 +138,24 @@ export const ENTRIES = {
       expect: "A PDF opens holding the topics for your role, and it can be saved or printed.",
     },
   ],
+  "add-a-file": [
+    {
+      activity: "Add a bill with the Add a file button",
+      device: "phone",
+      do: "Tap the round Add a file button, choose a photo of a bill, pick the kind of bill and tap Add file.",
+      expect: "The sheet says it was added to the Bills inbox and links to it. A login whose cards let it file nothing sees no button at all.",
+      audience: "signedin",
+      naRest: true,
+    },
+    {
+      activity: "Add a photo of a resident with the Add a file button",
+      device: "phone",
+      do: "Open a resident, tap Add a file, choose a photo, pick A photo of this resident, choose the folder and date and tap Add file.",
+      expect: "The sheet says the photo was added, and it shows in that resident's photos.",
+      audience: "signedin",
+      naRest: true,
+    },
+  ],
   "home-screen": [
     {
       activity: "Start from the home screen",

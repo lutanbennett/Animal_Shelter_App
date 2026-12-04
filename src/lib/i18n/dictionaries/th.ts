@@ -8439,6 +8439,38 @@ const th: Dictionary = {
     },
   },
 
+  uploadCentre: {
+    open: "เพิ่มไฟล์",
+    title: "เพิ่มไฟล์",
+    close: "ปิด",
+    chooseFile: "เลือกไฟล์",
+    whatIs: "นี่คืออะไร",
+    pickOne: "เลือกหนึ่งรายการ…",
+    types: {
+      general_bill: "ใบเสร็จหรือบิล",
+      utility_bill: "บิลค่าสาธารณูปโภค (น้ำ ไฟ…)",
+      maintenance_bill: "บิลงานซ่อมบำรุง",
+      stock_receipt: "ใบรับของหรือบิลสต็อก",
+      blood_work: "ผลตรวจเลือด",
+      clinic_visit_report: "รายงานการพบแพทย์",
+      resident_photo: "รูปของสัตว์ตัวนี้",
+      shelter_photo: "รูปศูนย์พักพิงของสัตว์ตัวนี้",
+    },
+    folder: "โฟลเดอร์รูป",
+    dateTaken: "วันที่ถ่าย",
+    send: "เพิ่มไฟล์",
+    sending: "กำลังเพิ่ม…",
+    doneBill: "เพิ่มลงกล่องบิลแล้ว เปิดกล่องบิลเพื่อระบุว่าใช้ทำอะไร",
+    donePhoto: "เพิ่มรูปแล้ว",
+    openInbox: "เปิดกล่องบิล",
+    wrongType: "เลือกประเภทผิด",
+    discarded: "บันทึกว่าเป็นข้อผิดพลาดแล้ว ไฟล์ยังอยู่ที่เดิม ลบออกที่นั่นหากไม่ต้องการ",
+    another: "เพิ่มอีกไฟล์",
+    errors: {
+      generic: "ไม่สำเร็จ กรุณาลองอีกครั้ง",
+      notAllowed: "สิทธิ์ของคุณไม่อนุญาตให้เพิ่มไฟล์ประเภทนี้",
+    },
+  },
   uploads: {
     /** Refusals returned by the upload, download and export routes (src/app/api, src/lib/bills/upload.ts); a worker reads them verbatim. */
     errors: {

@@ -1,0 +1,197 @@
+"use client";
+
+import { useRef, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { FilePlus2, X } from "lucide-react";
+import { useI18n } from "@/lib/i18n/I18nProvider";
+import { useWriteCall } from "@/lib/use-write-form";
+import { discardDocumentUpload, recordDocumentUpload } from "./upload-centre-actions";
+import { BILL_TYPES, type DocumentType } from "@/lib/uploads/document-types";
+import { todayIso } from "@/lib/format";
+import { DateInput } from "@/components/DateInput";
+
+const RESIDENT_PATH = /^\/residents\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(\/|$)/i;
+
+type Done = { uploadId: string; type: DocumentType; message: string; href: string | null };
+
+/**
+ * The sheet behind the floating control. The person picks the file, says what it is (the type is a value in state, never implied
+ * by a button), and the type's own existing route saves it and its record; this then notes the upload in document_uploads with
+ * chosen_type. Every prop defaults to offering nothing.
+ */
+export function UploadCentreSheet({
+  neutralTypes = [],
+  residentTypes = [],
+  photoFolders = [],
+}: {
+  neutralTypes?: DocumentType[];
+  residentTypes?: DocumentType[];
+  photoFolders?: string[];
+}) {
+  const { t } = useI18n();
+  const u = t.uploadCentre;
+  const pathname = usePathname();
+  const residentId = RESIDENT_PATH.exec(pathname)?.[1] ?? null;
+  const types = residentId ? residentTypes : neutralTypes;
+  const [open, setOpen] = useState(false);
+  const [file, setFile] = useState<File | null>(null);
+  const [type, setType] = useState<DocumentType | "">("");
+  const [folder, setFolder] = useState("");
+  const [date, setDate] = useState(todayIso());
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [done, setDone] = useState<Done | null>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const record = useWriteCall();
+  const discard = useWriteCall();
+
+  if (types.length === 0) return null;
+
+  function reset() {
+    setFile(null);
+    setType("");
+    setError(null);
+    setDone(null);
+    if (input.current) input.current.value = "";
+  }
+
+  async function submit() {
+    if (!file || !type) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const body = new FormData();
+      body.set("file", file);
+      let url = "/api/bills/new";
+      if (type === "resident_photo" || type === "shelter_photo") {
+        if (!residentId) return setError(u.errors.generic);
+        body.set("category", type === "shelter_photo" ? "Shelter" : folder || photoFolders[0] || "");
+        body.set("dateTaken", date);
+        url = type === "shelter_photo" ? `/api/photos/shelter/${residentId}` : `/api/residents/${residentId}/photos`;
+      }
+      const res = await fetch(url, { method: "POST", body });
+      const json = (await res.json().catch(() => ({}))) as {
+        error?: string;
+        cardId?: string;
+        attachmentId?: string;
+        driveFileId?: string;
+        mimeType?: string;
+      };
+      if (!res.ok || !json.driveFileId) return setError(json.error ?? u.errors.generic);
+      const isBill = BILL_TYPES.includes(type);
+      const recordId = isBill ? json.cardId : json.attachmentId;
+      if (!recordId) return setError(u.errors.generic);
+      const saved = await record((id) =>
+        recordDocumentUpload(
+          {
+            chosenType: type,
+            driveFileId: json.driveFileId!,
+            fileName: file.name,
+            mimeType: json.mimeType ?? file.type,
+            residentId: isBill ? null : residentId,
+            recordKind: isBill ? "bills_inbox" : "attachments",
+            recordId,
+          },
+          id,
+        ),
+      );
+      setDone({
+        // The file and its record are already saved; if only this note failed, say so rather than hide the file.
+        uploadId: saved.ok && "uploadId" in saved ? saved.uploadId : "",
+        type,
+        message: isBill ? u.doneBill : u.donePhoto,
+        href: isBill ? "/bills" : null,
+      });
+      if (!saved.ok) setError(saved.error ?? u.errors.generic);
+    } catch {
+      setError(u.errors.generic);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function wrongType() {
+    if (!done?.uploadId) return;
+    const r = await discard((id) => discardDocumentUpload(done.uploadId, id));
+    setError(r.ok ? null : (r.error ?? u.errors.generic));
+    if (r.ok) setDone({ ...done, uploadId: "", message: u.discarded, href: done.href });
+  }
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-label={u.open}
+        className="fixed bottom-20 right-3 z-40 flex h-12 items-center gap-2 rounded-full bg-primary px-4 text-sm font-medium text-primary-foreground shadow-lg md:bottom-6 md:right-6 print:hidden"
+      >
+        <FilePlus2 className="h-5 w-5" aria-hidden />
+        <span className="hidden sm:inline">{u.open}</span>
+      </button>
+      {open && (
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center print:hidden" role="dialog" aria-modal="true" aria-label={u.title}>
+          <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-t-lg bg-background p-4 shadow-xl sm:rounded-lg">
+            <div className="mb-3 flex items-center justify-between">
+              <h2 className="text-base font-semibold">{u.title}</h2>
+              <button type="button" aria-label={u.close} onClick={() => { setOpen(false); reset(); }}>
+                <X className="h-5 w-5" aria-hidden />
+              </button>
+            </div>
+            {done ? (
+              <div className="flex flex-col gap-3 text-sm">
+                <p>{done.message}</p>
+                {error && <p role="alert" className="text-red-700">{error}</p>}
+                {done.href && <Link href={done.href} onClick={() => setOpen(false)} className="font-medium text-primary underline">{u.openInbox}</Link>}
+                {done.uploadId && (
+                  <button type="button" onClick={wrongType} className="self-start text-muted-foreground underline">{u.wrongType}</button>
+                )}
+                <button type="button" onClick={reset} className="self-start rounded border border-border px-3 py-2">{u.another}</button>
+              </div>
+            ) : (
+              <form
+                className="flex flex-col gap-3 text-sm"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void submit();
+                }}
+              >
+                <label className="flex flex-col gap-1">
+                  {u.chooseFile}
+                  <input ref={input} type="file" accept="image/*,application/pdf" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+                </label>
+                <label className="flex flex-col gap-1">
+                  {u.whatIs}
+                  <select value={type} onChange={(e) => setType(e.target.value as DocumentType | "")} className="rounded border border-border bg-background px-3 py-2">
+                    <option value="">{u.pickOne}</option>
+                    {types.map((k) => (
+                      <option key={k} value={k}>{u.types[k as keyof typeof u.types]}</option>
+                    ))}
+                  </select>
+                </label>
+                {type === "resident_photo" && photoFolders.length > 1 && (
+                  <label className="flex flex-col gap-1">
+                    {u.folder}
+                    <select value={folder || photoFolders[0]} onChange={(e) => setFolder(e.target.value)} className="rounded border border-border bg-background px-3 py-2">
+                      {photoFolders.map((f) => <option key={f} value={f}>{f}</option>)}
+                    </select>
+                  </label>
+                )}
+                {(type === "resident_photo" || type === "shelter_photo") && (
+                  <label className="flex flex-col gap-1">
+                    {u.dateTaken}
+                    <DateInput value={date} onChange={(e) => setDate(e.target.value)} className="rounded border border-border bg-background px-3 py-2" />
+                  </label>
+                )}
+                {error && <p role="alert" className="text-red-700">{error}</p>}
+                <button type="submit" disabled={!file || !type || busy} className="rounded bg-primary px-4 py-2 font-medium text-primary-foreground disabled:opacity-50">
+                  {busy ? u.sending : u.send}
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
