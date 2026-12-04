@@ -107,5 +107,6 @@ test("what the save stores: null only for every OAuth provider without the link"
 test("a failed link names the link, not Google; anything else is unchanged", () => {
   assert.equal(failedSignInCode("email"), "email_link");
   assert.equal(failedSignInCode("azure"), "microsoft");
-  assert.equal(failedSignInCode(undefined), "google");
+  assert.equal(failedSignInCode(undefined), "signin"); // absent names no method (#lnkbr)
+  assert.equal(failedSignInCode("google"), "google");
 });

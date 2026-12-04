@@ -69,6 +69,21 @@ export type HookPayload = {
   email_data: { token_hash?: string; redirect_to?: string; email_action_type?: string };
 };
 
+/**
+ * The emailed sign-in link that works in ANY browser (#lnkbr): our own /auth/confirm on the host the person asked from (redirect_to),
+ * carrying the token hash, verified with verifyOtp. Null when redirect_to is not a URL, and the caller then refuses to send.
+ */
+export function confirmLink(d: HookPayload["email_data"]): string | null {
+  try {
+    const u = new URL("/auth/confirm", d.redirect_to);
+    u.searchParams.set("token_hash", d.token_hash ?? "");
+    u.searchParams.set("type", "magiclink");
+    return u.toString();
+  } catch {
+    return null;
+  }
+}
+
 /** The link Supabase's own mail would have carried: its verify endpoint, which then sends the browser to redirect_to. */
 export function verifyLink(supabaseUrl: string, d: HookPayload["email_data"]): string {
   const u = new URL("/auth/v1/verify", supabaseUrl);
@@ -88,8 +103,8 @@ export function authMail(action: string | undefined, link: string): { subject: s
     return {
       subject: "Your sign-in link · ลิงก์เข้าสู่ระบบของคุณ",
       html:
-        `<p>กดปุ่มด้านล่างเพื่อเข้าสู่ระบบ ลิงก์ใช้ได้ครั้งเดียว ภายในหนึ่งชั่วโมง และเฉพาะในเบราว์เซอร์ที่คุณขอลิงก์เท่านั้น หากคุณไม่ได้ขอ ไม่ต้องทำอะไรกับอีเมลนี้</p><p><a href="${a}">เข้าสู่ระบบ</a></p><hr>` +
-        `<p>Press the button below to sign in. The link works once, for one hour, and only in the browser where you asked for it. If you did not ask for it, you can ignore this email.</p><p><a href="${a}">Sign in</a></p>`,
+        `<p>กดปุ่มด้านล่างเพื่อเข้าสู่ระบบ ลิงก์ใช้ได้ครั้งเดียว ภายในหนึ่งชั่วโมง เปิดได้ในเบราว์เซอร์หรืออุปกรณ์ใดก็ได้ หากคุณไม่ได้ขอ ไม่ต้องทำอะไรกับอีเมลนี้</p><p><a href="${a}">เข้าสู่ระบบ</a></p><hr>` +
+        `<p>Press the button below to sign in. The link works once, for one hour, in any browser or on any device. If you did not ask for it, you can ignore this email.</p><p><a href="${a}">Sign in</a></p>`,
     };
   }
   if (action === "recovery") {
