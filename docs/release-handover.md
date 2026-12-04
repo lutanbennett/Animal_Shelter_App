@@ -83,11 +83,15 @@ checking filtering rather than whether the text came out at all.
 - **Home icons read `544 unchanged, 0 updated` in about a minute**, the exact mirror of `0.52.1`'s
   `544 updated` in 25 minutes. **Neither figure is a fault:** the icons are drawn from the app palette,
   which this release did not touch — it changed the product *site*'s colours.
-- **`#rbdoc` IS HALF DONE, and the surviving half will bite nobody until it does.** #2053 fixed the
-  deploy-log paragraph; **`docs/release-procedure.md:804` still says to append the two Cloudflare values
-  to the production Pi's `.env.local`, a file that clone does not have.** Harmless today because
-  `#nodep` is closed and both machines hold both values. **Left open deliberately** — fixing it is
-  out-of-scope work for a release. For the planner.
+- **THE RUNBOOK STILL NAMES A FILE THE PRODUCTION PI HAS NOT GOT, and it is `#rbenv`, not `#rbdoc`.**
+  **`docs/release-procedure.md:804` says to append the two Cloudflare values to the production Pi's
+  `.env.local`, a file that clone does not have** (it reads `.env.deploy.production` as the overlay, and
+  that is also the stronger home). Harmless today because `#nodep` is closed and both machines hold both
+  values — **which is why it will sit there**: the step is not walked again until someone needs it, and
+  then they will edit a file that does not exist and see nothing change. **`#rbdoc` IS TICKED:** #2053
+  fixed its deploy-log paragraph, and its text never named this step, **so this half was closed by
+  accident rather than done.** Filed as **`#rbenv`** on 2026-12-04 for exactly that reason. **Left open
+  deliberately** — fixing it is out-of-scope work for a release.
 
 ## 5. OUTSTANDING, AND ALL OF IT IS LUTAN'S HANDS
 
@@ -115,7 +119,7 @@ Not blockers, and not work the next release manager can do. **The list is shorte
 
 Nothing below is owed by a release (a release ships what is already on `main`), and all of it is filed.
 
-- **`#rbdoc`** — the one surviving line, `release-procedure.md:804`'s `.env.local` (section 4).
+- **`#rbenv`** (filed 2026-12-04) — `release-procedure.md:804`'s `.env.local` (section 4). **Not `#rbdoc`**, which is ticked and never named this step.
 - **`release-prs.mjs`'s branch-keyed undercount** (section 2) — new, and the exit code cannot catch it.
 - **Dev's sign-in redirect allow-list still carries two production `/auth/callback` addresses**, third
   release running. `check-deployed-hosts.mjs` exits 0 because it checks presence, not absence of extras.
