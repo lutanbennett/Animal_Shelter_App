@@ -183,7 +183,9 @@ export async function runTranslations(env, { fetchImpl = fetch, now = Date.now()
     // A closed shelter is skipped (#fu86i): its pending drafts stay pending and resume if it reopens. Filtered in the
     // query, not after it, so a closed shelter's backlog cannot fill the WINDOW and starve an open one.
     const closed = await api("shelters?select=id&archived_at=not.is.null");
-    const notClosed = closed.length ? `&shelter_id=not.in.(${closed.map((c) => c.id).join(",")})` : "";
+    // A platform row (the product site's words, #ptxlq) has a NULL shelter, and SQL `null NOT IN (...)` is null, so a bare not.in dropped every
+    // platform row the moment any shelter closed. The or= keeps them.
+    const notClosed = closed.length ? `&or=(shelter_id.is.null,shelter_id.not.in.(${closed.map((c) => c.id).join(",")}))` : "";
     const pending = await api(
       "translations?select=id,table_name,column_name,source_lang,target_lang,source_text,engine,updated_at" +
         `&status=eq.pending${notClosed}&order=updated_at.asc&limit=${WINDOW}`,
