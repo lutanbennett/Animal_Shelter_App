@@ -225,12 +225,13 @@ two or three at once; more than that and merging becomes the bottleneck.
    and writes a gitignored `.claude/launch.json` aimed at that port.
    Never branch from another feature branch. **Then the session: `/plan-day`
    creates the worktrees and briefs and names, per stream, the folder, the
-   port and the model and effort to set. **THEN IT OFFERS TO START THEM, AND
-   LUTAN PICKS: he says "start them" and the planner starts each session with
-   the dials already set, or he opens them himself from the list.** His
-   instruction, 2026-12-04: *"I want the option to either ask you to start them
-   or start them myself."* **BOTH ARE NORMAL. Neither is a deviation to flag,
-   and the planner never argues for one.** This REPLACES a line that said
+   port and the model and effort to set. **YOU OPEN EACH SESSION YOURSELF BY
+   DEFAULT; the planner starts them only when you ask it to, and then with the
+   dials already set.** His instruction, 2026-12-04: *"I want the option to
+   either ask you to start them or start them myself"*, and *"The default should
+   be start them myself unless you are asked."* **So the planner hands back the
+   list and stops: it does not ask every time, and it never starts them
+   unprompted.** This REPLACES a line that said
    starting them was ruled out by a decision of 2026-11-03 — **he says that was
    never a decision, and his account outranks the file**; a planner had in any
    case been starting them for him in the days before this was written, so the

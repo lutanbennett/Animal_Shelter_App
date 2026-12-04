@@ -41,10 +41,10 @@ everything after them, and is lettered so it cannot be confused with this file's
   POSITION.** Folder, port, dials, **and a clickable session link for every stream whose session is
   already open**, read from `mcp__ccd_session_mgmt__list_sessions` and written as `[slug](#local_…)`.
   **A path is not a link and he has to hunt for the folder.** At setup there is usually no session yet:
-  say so in one line, **and END THE TURN BY OFFERING TO START THEM** — *"shall I start them, or will
-  you?"* — which is the one question the list ends on. **If he says start them, start one session per
-  stream with the dials set and give the links in that same reply; if he opens them himself, give the
-  links the moment he says so (step 8).** Both are normal and he chooses every time.
+  say so in one line. **HE OPENS THEM HIMSELF BY DEFAULT — that is the normal case, and the list is
+  exactly what he needs for it — so hand it back and STOP. Do not ask every time.** Give the links the
+  moment he says he has opened them (step 8). **Only if he asks you to start them** do you start one
+  session per stream with the dials set, and then give the links in that same reply.
   **THE LIST IS THE LAST THING YOU DO THIS TURN. STOP AFTER IT.** Not one more tool call — no
   measurement, no `.plan-day.md`, no clearing, no backlog page, no reading a PR body. **"First in
   your reply" was the old wording and it is NOT ENOUGH: a planner can put the list at the top of its
@@ -80,13 +80,14 @@ in here. If you add to this file, something else comes out.**
 
 ## HIS DECISIONS — SETTLED, DO NOT RE-OPEN OR PUT TO HIM AGAIN
 
-- **STARTING THE SESSIONS IS HIS CHOICE, OFFERED EVERY TIME.** Create the worktree and brief, hand back
-  folder + port + dials, **and end the turn by offering to start them.** If he says start them, start one
-  session per stream with the dials set; if he opens them himself, that is equally normal. His
-  instruction, 2026-12-04: *"I want the option to either ask you to start them or start them myself."*
-  **Do not quote a rule at him about this, and do not recommend one over the other.** (What stood here —
-  *"do not start sessions"*, attributed to a decision of 2026-11-03 — **he says was never a decision**,
-  and planners were starting them for him regardless. His account outranks the file.)
+- **HE OPENS THE SESSIONS HIMSELF BY DEFAULT; THE PLANNER STARTS THEM ONLY WHEN ASKED.** Create the
+  worktree and brief, hand back folder + port + dials, and **stop** — that is the whole of the normal
+  case. His instruction, 2026-12-04: *"I want the option to either ask you to start them or start them
+  myself"*, and then, settling which way round: *"The default should be start them myself unless you are
+  asked."* **So do not ask every time, and never start them unprompted.** When he does ask, start one
+  session per stream with the dials already set, and do not quote a rule back at him. (What stood here —
+  *"do not start sessions"*, as a decision of 2026-11-03 — **he says was never a decision**, and planners
+  had been starting them for him regardless. **The ban was wrong; the default is not.**)
 - **Keep recommending `low`.** Band at `low`; state the +25% adjusted figure beside it when he sets
   `medium`. The dials are his and a `medium` he sets is a choice, not a deviation to flag. (2026-11-08.)
 - **Never block his paid usage.** Warn, advise, forecast; never gate, never refuse to start, never put a
@@ -168,8 +169,8 @@ leftovers is (e), after the list. Then per stream, in sequence:
    are in `brief-blocks.md`; assemble from there rather than retyping.** Add the task half: the item
    verbatim, **a first line `<!-- stream: slug=<slug> port=<port> model=<model> effort=<effort> band=<lo-hi>k@<model>/<effort> migration=<none|n> -->` (`worktree.mjs streams` reads it; the band carries the dials it was measured on, e.g. `band=120-160k@sonnet-5-5/low`, so a figure from other dials is visibly not that band's)**, the branch, the port, which half of a schema-first item this is, the numbered deliverables,
    what the stream does NOT own and who owns it this batch, and the banding note.
-3. Then steps 3 and 4 of the hard sequence above. **The list ends the turn, and the offer to start the
-   sessions is the one question it ends on** — see (d). Start them only if he asks.
+3. Then steps 3 and 4 of the hard sequence above. **The list ends the turn. He opens the sessions
+   himself by default; start them only if he asks you to** — see (d).
 
 ### Writing a brief: the five rules that earn their space
 

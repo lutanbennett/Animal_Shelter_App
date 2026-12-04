@@ -378,9 +378,10 @@ three times a batch. It ran for two plans and **worked mechanically: twelve of t
 refused, dials read back correctly every time.** It was recorded as reverted on 2026-11-03 for its cost in
 **requests**, not because it failed — **but on 2026-12-04 Lutan said that reversion was never a decision
 of his** (*"That was never a decision, you were creating streams for me 2 days ago"*), and planners had in
-fact been starting sessions for him regardless. **The rule now: he chooses, and the planner OFFERS every
-time** — *"I want the option to either ask you to start them or start them myself."* **Do not reinstate a
-ban, and do not argue for either side.** `SKILL.md` carries the rule. Facts from the trial that are still
+fact been starting sessions for him regardless. **The rule now: he opens them himself by DEFAULT, and the
+planner starts them only when asked** — *"I want the option to either ask you to start them or start them
+myself"*, then *"The default should be start them myself unless you are asked."* **Do not reinstate a ban,
+do not ask every time, and never start them unprompted.** `SKILL.md` carries the rule. Facts from the trial that are still
 true and should not be re-derived:
 
 - **`model` in `~/.claude/settings.json` is inert for the Code tab.** Set it, `get_settings` reads it
