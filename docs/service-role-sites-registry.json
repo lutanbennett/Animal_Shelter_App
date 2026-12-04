@@ -237,6 +237,21 @@
       "reason": "Reads and writes carry .eq(\"shelter_id\", acting shelter) and inserts stamp shelter_id explicitly (a service-role write is not stamped by the database); with no acting shelter the call refuses or returns nothing. The adopter scope (adopter_may_submit placement) is unchanged: this only adds the shelter fence."
     },
     {
+      "id": "src/lib/auth/handoff.ts#mintHandoff",
+      "classification": "filtered",
+      "reason": "handoff_mint (0475, service_role only) is passed the id of a session just verified by getUser() and a shelter taken from that login's own my_shelters(); the database refuses a login with no role at the shelter or a closed shelter. Writes one short-lived token hash for that login and shelter."
+    },
+    {
+      "id": "src/lib/auth/handoff.ts#redeemHandoff",
+      "classification": "filtered",
+      "reason": "handoff_redeem (0475) burns one token with a single UPDATE and compares resolve_shelter_host(the host the Worker saw) to the token's shelter, so a token cannot be used twice or on another shelter's host. Returns the login id only on ok."
+    },
+    {
+      "id": "src/lib/auth/handoff.ts#sessionTokenHashFor",
+      "classification": "filtered",
+      "reason": "Called only after redeemHandoff returned ok: reads one auth user by the id the database returned and produces a one-time sign-in credential for exactly that login; the caller verifies it and re-checks a role at this shelter."
+    },
+    {
       "id": "src/lib/auth/sign-in-link.ts#mayReceiveSignInLink",
       "classification": "filtered",
       "reason": "The user_roles read carries .eq(\"shelter_id\", acting shelter) and refuses with no acting shelter; the login list is matched against that shelter staff only. Returns one boolean, never shown to the caller."
