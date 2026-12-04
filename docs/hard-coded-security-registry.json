@@ -175,6 +175,11 @@
   ],
   "serviceRoleSites": [
     {
+      "file": "src/lib/auth/handoff.ts",
+      "for": "The one-time handoff from the shelter chooser to a shelter's own address (#sgnwf): handoff_mint, handoff_redeem and handoff_purge (0475, service_role only), and the admin call that produces a verifiable sign-in credential for the redeemed login.",
+      "guard": "Mint is called only by GET /platform/handoff with the id of a session just verified by getUser() and a shelter taken from the login's own my_shelters(); the database refuses a login with no role at that shelter. Redeem is called only by POST /auth/handoff with the host the Worker saw; single use and shelter match are decided in SQL. The session is minted for exactly the redeemed login and re-checked for a role at this shelter. It authenticates nobody who was not already signed in on the product host and adds no card, role or permission (docs/decisions/2026-12-04-front-door-handoff-app-half.md)."
+    },
+    {
       "file": "src/app/platform/enquire/actions.ts",
       "for": "submitEnquiry: inserts one row into shelter_enquiries (0427) for a stranger on the platform front door, reads nothing back, and posts one mail to the owner through the Worker relay.",
       "guard": "Grants nothing and reads nothing. Honeypot, a per-address throttle and length caps run before the insert; every outcome returns the same answer so no address or shelter is revealed. Creates no shelter, role, login or invitation (Lutan, 2026-11-20, shape a: record an enquiry)."

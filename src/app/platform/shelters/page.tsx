@@ -18,7 +18,8 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t.admin.productAdmin.chooser.title, robots: { index: false, follow: false } };
 }
 
-export default async function ChooserPage() {
+export default async function ChooserPage({ searchParams }: { searchParams: Promise<{ handoff?: string }> }) {
+  const { handoff } = await searchParams;
   const h = await headers();
   if (platformHost() && !isPlatformHostname(requestHost((n) => h.get(n)) ?? "")) notFound();
 
@@ -40,6 +41,7 @@ export default async function ChooserPage() {
       <div className="max-w-prose">
         <h1 className="text-2xl font-semibold text-foreground">{c.title}</h1>
         <p className="mt-2 text-foreground">{c.lead}</p>
+        {handoff ? <p role="alert" className="mt-2 text-foreground">{c.handoffFailed}</p> : null}
       </div>
       {rows.length === 0 ? (
         <p className="max-w-prose text-foreground">{c.empty}</p>
@@ -60,7 +62,7 @@ export default async function ChooserPage() {
                   </div>
                 ) : (
                   <a
-                    href={`https://${r.host}/`}
+                    href={`/platform/handoff?shelter=${encodeURIComponent(r.shelter_id)}`}
                     className="flex items-center justify-between gap-3 rounded border border-border px-4 py-3 text-foreground hover:text-primary"
                   >
                     <span className="font-medium">{r.name}</span>
