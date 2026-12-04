@@ -129,6 +129,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               </PublicPathGate>
               {children}
             </div>
+            <PublicPathGate>
+              <UploadCentre />
+            </PublicPathGate>
           </MobileNavProvider>
           </ConfirmProvider>
         </I18nProvider>

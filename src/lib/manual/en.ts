@@ -178,6 +178,25 @@ const manual: Manual = {
           ],
         },
         {
+          id: "add-a-file",
+          everyone: true,
+          title: "Add a file: one button for bills and photos",
+          intro:
+            "If your cards let you file a bill or a photo, a round Add a file button floats at the bottom right of every screen. You do not need to know which screen to start from. If your cards let you file nothing, the button is not there.",
+          steps: [
+            "Tap Add a file, choose the file (on a phone this can open the camera), and answer What is it? The list only shows what your cards let you file.",
+            "A bill (general, utility, maintenance job, or a stock delivery): it goes into the Bills inbox, and the sheet gives you a link to open the inbox, where you say what it is for as usual.",
+            "A photo of a resident: open that resident first, then tap Add a file. The sheet offers the photo types your cards allow, and the resident is already chosen. Pick the folder and the date taken.",
+            "Chose the wrong type? Tap That was the wrong type on the confirmation. The mistake is kept on record (nothing is deleted), but the file stays where it was added: remove it there if it is not wanted.",
+          ],
+          callouts: [
+            {
+              kind: "note",
+              text: "Blood-work reports and clinic visit reports still go in from the resident's Medical tab; they are not on this button yet.",
+            },
+          ],
+        },
+        {
           id: "navigation",
           everyone: true,
           needsMenu: true,
