@@ -6,14 +6,16 @@ import { isPlatformSearchOpen } from "@/lib/public-site";
 import { PRODUCT_FAQ, PRODUCT_HOME } from "@/lib/platform-features";
 import { createClient } from "@/lib/supabase/server";
 import { loadProductPage, overlayProductText } from "@/lib/site/product-content";
+import { FAQ_PAGE, faqForReader } from "@/lib/site/faq-content";
+import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { getSiteOrigin } from "@/lib/site-origin";
 import { isPlatformHostname, platformHost, requestHost } from "@/lib/site-hosts";
 import { ProductNav } from "../about/ProductNav";
 
 /**
- * The product site's questions page (#cjfaq): what a shelter asks before it enquires. The words are the dictionaries'
- * (t.admin.productAdmin.faq), not the console's, so every answer stays tied to the record it came from
- * (docs/decisions/2026-12-01-product-faq.md). Plain links, no table read but the home page's rows for the nav's words, no card.
+ * The product site's questions page (#cjfaq): what a shelter asks before it enquires. The questions are the console's once
+ * saved (#fqcon, src/lib/site/faq-content.ts), the dictionary's defaults until then; each stored answer carries its source
+ * record (docs/decisions/2026-12-01-product-faq.md, 2026-12-04-faq-from-the-console.md). Plain links, no table read but the home page's rows for the nav's words, no card.
  */
 export async function generateMetadata(): Promise<Metadata> {
   const { t, locale } = await getT();
@@ -38,7 +40,9 @@ export default async function FaqPage() {
   if (platformHost() && !isPlatformHostname(requestHost((n) => h.get(n)) ?? "")) notFound();
   const { t, locale } = await getT();
   const f = t.admin.productAdmin.faq;
-  const home = await loadProductPage(await createClient(), "home");
+  const supabase = await createClient();
+  const [home, stored] = await Promise.all([loadProductPage(supabase, "home"), loadProductPage(supabase, FAQ_PAGE)]);
+  const items = faqForReader(stored, locale, getDictionary("en").admin.productAdmin.faq.items, getDictionary("th").admin.productAdmin.faq.items);
   const a = overlayProductText(home, locale, t.admin.productAdmin.about, ["features", "slug"]);
   const homeHref = locale === "th" ? `/th${PRODUCT_HOME}` : PRODUCT_HOME;
   return (
@@ -53,8 +57,8 @@ export default async function FaqPage() {
         <h1 className="text-4xl font-semibold text-foreground">{f.heading}</h1>
         <p className="mt-4 text-lg text-muted">{f.lead}</p>
         <dl className="mt-8 divide-y divide-border border-y border-border">
-          {f.items.map((i) => (
-            <div key={i.q} className="py-5">
+          {items.map((i, n) => (
+            <div key={n} className="py-5">
               <dt className="text-lg font-semibold text-foreground">{i.q}</dt>
               <dd className="mt-2 text-foreground">{i.a}</dd>
             </div>
