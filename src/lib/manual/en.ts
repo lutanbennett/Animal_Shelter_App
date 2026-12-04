@@ -2290,6 +2290,21 @@ const manual: Manual = {
             "Show, above that box, picks Missing, Waiting or everything.",
           ],
         },
+        {
+          id: "translations-interpreter-login",
+          title: "Setting up a login for an interpreter",
+          adminOnly: true,
+          path: "Settings → Who does what",
+          intro:
+            "An interpreter is not a special kind of account. It is a role that holds one translation card and nothing else, so it opens Management → Translations and has no way into the rest of the shelter's records.",
+          steps: [
+            "In Settings → Who does what, create a role and name it whatever you like, for example Interpreter. A new role holds no cards, so it can do nothing until you give it one.",
+            "Give it exactly one card, chosen by what the person may do. View translations: read the queue and the drafts, change nothing. Propose translations: also write wording and leave it for someone else to approve; they cannot approve their own. Translations: also approve, reject and save, so use it only for someone you trust to publish wording. A fourth card, Approve product site translations, covers the CooperJaidee site's own words and does not touch the shelter's own.",
+            "Then add the person under Settings → Accounts and roles and give them that role. They see Home and Management, and Management shows only Translations.",
+            "What they can read: the English text waiting to be translated, which is real prose about real animals and people. They cannot open a resident's or a contact's record, because that needs other cards. Decide whether an outside interpreter should see that text before you hire one.",
+            "Today the Translations screen translates English into Thai only. A second target language needs development work first, so a second language's interpreter cannot yet be given their own queue.",
+          ],
+        },
       ],
     },
 
