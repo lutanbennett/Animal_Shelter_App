@@ -1,5 +1,7 @@
 # #updct: can the assistant read a document at all? Not today. Do not build yet.
 
+> **CORRECTED 2026-12-04: the read this file asks for is DONE. Production has no assistant model at all.** Measured by the planner over Meshnet on 2026-12-04: **no `ASSISTANT_` line in any env file the Pi can load, no `ollama`, and no OpenAI-compatible endpoint listening.** So section 1 ("not reachable from here", and its "one command") is finished work: do not go and read the Pi again. And the question *"can the model read an image or a PDF?"* (section 2) **has no subject, because there is no model**; `qwen3:8b` was a runbook suggestion that was never installed. Sections 1 to 3 stay as the record of what was asked, not as work to do.
+
 2026-12-04, `claude/assistant-reads-documents`. Research only: no code, no migration, no change to any
 assistant configuration. Answers the item's one cheap question, and records what could not be answered.
 
