@@ -41,3 +41,11 @@ test("both mails are made, anything else is refused, and the link is escaped", (
   assert.ok(authMail("recovery", link).subject.startsWith("Reset your password"));
   assert.equal(authMail("signup", link), null);
 });
+
+test("the sign-in link goes to our own confirm route on the asking host, with the token hash, and says nothing about one browser", async () => {
+  const { confirmLink } = await import("./auth-mail.ts");
+  const d = { token_hash: "abc", email_action_type: "magiclink", redirect_to: "https://shelter.example.org/auth/callback" };
+  assert.equal(confirmLink(d), "https://shelter.example.org/auth/confirm?token_hash=abc&type=magiclink");
+  assert.equal(confirmLink({ ...d, redirect_to: undefined }), null);
+  assert.doesNotMatch(authMail("magiclink", confirmLink(d)).html, /only in the browser/);
+});
