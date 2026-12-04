@@ -671,6 +671,14 @@
   },
   "environment": [
     {
+      "name": "SEND_EMAIL_HOOK_SECRET",
+      "gates": "The signature key for Supabase's Send Email auth hook: whether a call to /api/auth/send-email is really Supabase's. Authenticates a caller, never what a person may do. Not a role or card rule."
+    },
+    {
+      "name": "RESEND_API_KEY",
+      "gates": "The key the Send Email hook uses to deliver auth mail through Resend. Decides whether the mail can be sent, not who may do anything. Not a role or card rule."
+    },
+    {
       "name": "SHELTER_ENQUIRY_MAIL_TO",
       "gates": "Where the shelter enquiry notice is mailed. Not who may do anything."
     },
