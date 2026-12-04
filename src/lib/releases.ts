@@ -71,7 +71,8 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
   "Choosing a shelter from the My shelters list now takes you straight into that shelter, with no second sign-in.",
-  { text: "The product site’s questions page can now be edited from the product console: in the content screen, Edit the questions page lets you change each question and answer in English and Thai, add one, move one up or down, and take one off the page (it is kept and can be put back). Thai left blank shows the English.", admin: true },
+  { text: "The product site’s questions page can now be edited from the product console: in the content screen, Edit the questions page lets you change each question and answer in English, add one, move one up or down, and take one off the page (it is kept and can be put back). The Thai is drafted for you and approved on Management → Translations; until a line has an approved Thai, the Thai page shows the English.", admin: true },
+  { text: "The product site’s own words (the CooperJaidee pages every shelter’s website shows) now join the Thai translation queue. When the English changes, a Thai draft is made automatically, and Management → Translations has a new Product site section where a person with the new Approve product site translations card can read the draft, correct it and approve it. The Thai goes live only when approved, and an English edit takes the old Thai off the page until it is approved again. The product console no longer has a Thai box to type into; it shows each line’s state.", cards: ["approve_product_translations"] },
 ];
 
 /** Newest first. */
