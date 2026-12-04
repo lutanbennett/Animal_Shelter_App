@@ -130,14 +130,14 @@ Automated checks by: Claude  Date: 2026-12-04
 
 ### Manual verification
 
-- [ ] The manual list above is empty, or every item in it was checked by a person
+- [ ] The manual list above is empty, or every item in it was checked by a person — pending: the UAT delivered-mail proof
 
 Manual verification by: pending: the UAT delivered-mail proof, after the Send Email hook is registered
 
 ### Result
 
 - [x] Open defects are either fixed or explicitly accepted above
-- [ ] Checklist pasted into the PR
-- [ ] Handed to the production release manager
+- [ ] Checklist pasted into the PR — pending: after the PR is open
+- [ ] Handed to the production release manager — pending: the release manager has not been handed it yet
 
 Result: pass
