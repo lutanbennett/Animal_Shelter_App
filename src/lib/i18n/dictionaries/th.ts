@@ -1923,6 +1923,7 @@ const th: Dictionary = {
         "recurring.do_own": "ทำเครื่องหมายงานประจำของตัวเองว่าเสร็จหรือข้าม",
         "translations.manage": "แปลเว็บไซต์ และคำภาษาไทยของทุกป้ายกำกับ",
         "translations.view": "ดูคำแปลของเว็บไซต์",
+        "translations.product": "อนุมัติคำแปลภาษาไทยของหน้าเว็บผลิตภัณฑ์เอง",
         "translations.propose": "เสนอคำแปลภาษาไทยของป้ายกำกับ เพื่อให้ผู้อื่นอนุมัติ",
         "website.propose": "ร่างการเปลี่ยนแปลงเว็บไซต์ เพื่อให้ผู้อื่นอนุมัติ",
         "website.approve": "อนุมัติและเผยแพร่การเปลี่ยนแปลงเว็บไซต์",
@@ -8902,6 +8903,12 @@ const th: Dictionary = {
     machineDraft: "แปลโดยเครื่อง โปรดอ่านเทียบกับต้นฉบับและแก้ส่วนที่ผิดก่อนอนุมัติ",
     translationLabel: (lang: string) => `คำแปลภาษา${lang}`,
     openRecord: "เปิดรายการ",
+    productSite: {
+      title: "เว็บไซต์ผลิตภัณฑ์",
+      hint: "ข้อความบนหน้าเว็บผลิตภัณฑ์ CooperJaidee ซึ่งเว็บไซต์สาธารณะของทุกศูนย์แสดงเหมือนกัน เมื่อภาษาอังกฤษเปลี่ยนจะมีร่างจากเครื่อง และภาษาไทยจะขึ้นเว็บเมื่ออนุมัติที่นี่เท่านั้น",
+      readOnlyHint: "คุณอ่านได้แต่ไม่สามารถอนุมัติ",
+      line: (page: string, key: string) => `${page} · ${key}`,
+    },
     errors: {
       textRequired: "กรุณาเขียนคำแปลก่อนอนุมัติ",
       linksDiffer: (added: string, removed: string) =>

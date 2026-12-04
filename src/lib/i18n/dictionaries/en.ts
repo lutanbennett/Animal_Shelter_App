@@ -2056,6 +2056,7 @@ const en = {
         "recurring.do_own": "Mark your own recurring jobs done or skipped",
         "translations.manage": "Translate the website, and every label's Thai",
         "translations.view": "See the website's translations",
+        "translations.product": "Approve the Thai of the product site's own pages",
         "translations.propose": "Suggest a label's Thai, for someone else to approve",
         "website.propose": "Draft a website change, for someone else to approve",
         "website.approve": "Approve and publish website changes",
@@ -9188,6 +9189,12 @@ const en = {
     machineDraft: "Written by a machine. Read it against the original and fix anything wrong before you approve it.",
     translationLabel: (lang: string) => `${lang} translation`,
     openRecord: "Open record",
+    productSite: {
+      title: "Product site",
+      hint: "The words on the CooperJaidee product pages, which every shelter's public site shows. They are the same for every shelter. A machine draft is made when the English changes; the Thai goes live only when it is approved here.",
+      readOnlyHint: "You can read these but not approve them.",
+      line: (page: string, key: string) => `${page} · ${key}`,
+    },
     errors: {
       textRequired: "Write the translation before approving it.",
       linksDiffer: (added: string, removed: string) =>
