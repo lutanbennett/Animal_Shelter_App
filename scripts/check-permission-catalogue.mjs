@@ -218,6 +218,8 @@ for (const r of ROUTES) {
 const FULL = "requireFullResident()";
 const PINNED = {
   // Add and edit pages under a registered list. Every one writes, so every one is at Edit.
+  // The residents list: the doorway asks the activity its own read and Download ask (#rshel). No card with resident.record at read goes to /no-access.
+  "/residents": { guards: ['requirePermission("resident.record", "read")'], decides: ["resident.register", "resident.record:read", "visit.book", "medical.immunizations", "resident.record"] },
   "/residents/new": { guards: ['requirePermission("resident.register")'], decides: [] },
   "/weight/new": { guards: ['requirePermission("medical.weight", "edit")'], decides: [] },
   "/weight/[id]/edit": {
@@ -445,10 +447,6 @@ const EXEMPT = {
     decides: ["assistant.ask"],
   },
   "/management/medication-list": { why: "Not a page any more: a redirect to /operations/medication-list (which E pins), kept for old links. Renders nothing." },
-  "/residents": {
-    why: `The residents list, which every app role reads at least as who-and-where (§5, 0134): the page reads resident_who_and_where for that login and resident_list_view otherwise, and RLS decides the rows. Registering from a chip search is behind can(resident.register). ${APP}`,
-    decides: ["resident.register", "resident.record:read", "visit.book", "medical.immunizations", "resident.record"],
-  },
 };
 
 const appDir = join(root, "src/app");
