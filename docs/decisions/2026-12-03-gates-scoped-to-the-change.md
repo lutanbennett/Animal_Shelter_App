@@ -38,4 +38,4 @@ count as failures. `--all` (in `--help`) runs all four.
 
 ## Measurements
 
-See the PR body and `docs/test-plans/gates-scope-to-change.md` (figures with machine load, per commit).
+See the PR body and `docs/test-plans/gates-scope-to-change.md` (figures per commit; **machine load was NOT logged** during the runs, spot reading 85% CPU, so the figures are indicative only, not clean readings; the 1385 s to 420 s comparison is not a measured saving).
