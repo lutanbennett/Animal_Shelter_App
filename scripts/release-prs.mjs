@@ -167,12 +167,13 @@ console.log(`Release range ${since}..${until}`);
 console.log(`PRs in this release: ${list.length}\n`);
 for (const p of list) console.log(`- #${p.number}  ${p.branch}  (${p.merge.slice(0, 7)})  [from ${p.source}]`);
 const fromGithub = list.filter((p) => p.source === "github").length;
+const mergeCommits = list.filter((p) => !p.squash && p.source === "git").length;
 if (fromGithub) {
   console.log(`
 ${fromGithub} PR(s) resolved from GitHub (squash/rebase merge, no merge commit in git); the rest from git.`);
 }
-if (list.length - fromGithub !== firstParent) {
-  console.log(`\n(git log --first-parent shows only ${firstParent}; ${list.length - fromGithub - firstParent} more found off the first-parent line.)`);
+if (mergeCommits !== firstParent) {
+  console.log(`\n(git log --first-parent shows only ${firstParent}; ${mergeCommits - firstParent} more merge commits found off the first-parent line.)`);
 }
 const byBranch = new Map();
 for (const p of list) {
