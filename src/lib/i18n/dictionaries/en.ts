@@ -83,6 +83,8 @@ const en = {
   // parameters arrive from the error's detail as strings. A key with no entry here falls back to
   // common.somethingWentWrong with a reference, never to the key itself. Later groups add their keys to this block.
   refusals: {
+    "translation.product_not_allowed": () => "Your access does not include approving the product site's translations.",
+    "translation.text_required": () => "Write the translation before approving it.",
     "label.translate_not_allowed": () => "Your access does not include translating labels.",
     "label.propose_not_allowed": () => "Your access does not include proposing Thai for labels.",
     "label.approve_not_allowed": () => "Your access does not include approving Thai for labels.",
@@ -379,6 +381,7 @@ const en = {
       translations: "Translations",
       proposeTranslations: "Propose a Thai label",
       viewTranslations: "See the Thai queue",
+      approveProductTranslations: "Approve product site translations",
       projectFolders: "Look after project folders",
       foodForecast: "See the food forecast",
       medicineForecast: "See the medicine forecast",
@@ -1033,7 +1036,8 @@ const en = {
         wordingSaved: "Your wording",
         revert: "Back to the app’s wording",
         revertConfirm: "Go back to the app’s own wording for this line? Your saved words for it are removed.",
-        thaiFallsBack: "No Thai has been written for this line, so Thai visitors are shown the English. Switch to Thai to write it.",
+        thaiFallsBack: "No Thai has been approved for this line, so Thai visitors are shown the English. The Thai is drafted for you and approved on Management → Translations.",
+        thaiFromQueue: "The Thai is not typed here. It is drafted when the English changes and goes live when a person approves it on Management → Translations.",
         unsavedLine: "Not saved yet",
         photoBoxHome: "Picture box: the top of the Home page",
         photoBoxFeature: (name: string) => `Picture box: the top of the ${name} page`,
@@ -1058,7 +1062,7 @@ const en = {
           questionTh: "Question (Thai)",
           answerEn: "Answer (English)",
           answerTh: "Answer (Thai)",
-          thaiMissing: "The Thai page shows the English wherever the Thai is blank.",
+          thaiMissing: "The Thai is not typed here: it is drafted and approved on Management → Translations. Until a line has an approved Thai, the Thai page shows the English.",
           source: "Where this answer comes from (not shown to visitors)",
           up: "Move up",
           down: "Move down",
@@ -1835,6 +1839,7 @@ const en = {
           propose_translations:
             "Suggest the Thai for a label and leave it waiting for someone to approve. It cannot approve a suggestion, its own included, and it cannot change the Thai the app is showing today.",
           project_folders: "Add, rename, move and delete project folders and write their stories. It does not add or remove photos or put a project on the public website: those are separate permissions.",
+          approve_product_translations: "Read and approve the Thai for the product site's own pages (the cooperjaidee.org words every shelter shows). It does not let you approve or change a shelter's own translations.",
           view_translations: "Read the Thai queue and the suggestions waiting in it, without changing anything: nothing to suggest, approve, reject or save.",
           medical_records: "Add and change a resident's medical history: visits, procedures, blood tests, prescriptions, immunizations, weight and diet, book vet visits, and record a death (the record is closed from that day; withdrawing it afterwards is a separate permission of its own, \"Withdraw a death recorded in error\"). Includes View medical.",
           view_medical: "Read a resident's medical history (visits, procedures, blood tests, prescriptions, immunizations, weight and diet) and the clinic list, without changing anything.",
@@ -2063,6 +2068,7 @@ const en = {
         "recurring.do_own": "Mark your own recurring jobs done or skipped",
         "translations.manage": "Translate the website, and every label's Thai",
         "translations.view": "See the website's translations",
+        "translations.product": "Approve the Thai of the product site's own pages",
         "translations.propose": "Suggest a label's Thai, for someone else to approve",
         "website.propose": "Draft a website change, for someone else to approve",
         "website.approve": "Approve and publish website changes",
@@ -9195,6 +9201,12 @@ const en = {
     machineDraft: "Written by a machine. Read it against the original and fix anything wrong before you approve it.",
     translationLabel: (lang: string) => `${lang} translation`,
     openRecord: "Open record",
+    productSite: {
+      title: "Product site",
+      hint: "The words on the CooperJaidee product pages, which every shelter's public site shows. They are the same for every shelter. A machine draft is made when the English changes; the Thai goes live only when it is approved here.",
+      readOnlyHint: "You can read these but not approve them.",
+      line: (page: string, key: string) => `${page} · ${key}`,
+    },
     errors: {
       textRequired: "Write the translation before approving it.",
       linksDiffer: (added: string, removed: string) =>

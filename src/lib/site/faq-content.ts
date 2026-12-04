@@ -49,22 +49,22 @@ export function faqItems(content: ProductPageContent, en: readonly FaqSeed[], th
   return { live, removed };
 }
 
-/** What a visitor reads: Thai that has not been written reads as the English (widen, never narrow), and a blank question is skipped. */
+/** What a visitor reads: Thai that has not been approved reads as the English (widen, never narrow), and a blank question is skipped. */
 export function faqForReader(content: ProductPageContent, locale: Locale, en: readonly FaqSeed[], th: readonly FaqSeed[]): FaqSeed[] {
   const { live } = faqItems(content, en, th);
   const pick = (x: string, xTh: string) => (locale === "th" && xTh.trim() ? xTh : x);
   return live.map((i) => ({ q: pick(i.q, i.qTh), a: pick(i.a, i.aTh) })).filter((i) => i.q.trim() !== "");
 }
 
-/** The lines to save for a whole list: every item's rows plus the order. One atomic call writes them. */
+/** The lines to save for a whole list: every item's rows plus the order. One atomic call writes them. English only: the Thai is queued and approved elsewhere (#ptxlq). */
 export function faqLines(live: readonly FaqItem[], removed: readonly FaqItem[]) {
-  const lines: { page: string; key: string; en: string; th: string }[] = [];
+  const lines: { page: string; key: string; en: string }[] = [];
   for (const i of [...live, ...removed]) {
-    lines.push({ page: FAQ_PAGE, key: `q.${i.id}`, en: i.q, th: i.qTh });
-    lines.push({ page: FAQ_PAGE, key: `a.${i.id}`, en: i.a, th: i.aTh });
-    lines.push({ page: FAQ_PAGE, key: `src.${i.id}`, en: i.source, th: "" });
+    lines.push({ page: FAQ_PAGE, key: `q.${i.id}`, en: i.q });
+    lines.push({ page: FAQ_PAGE, key: `a.${i.id}`, en: i.a });
+    lines.push({ page: FAQ_PAGE, key: `src.${i.id}`, en: i.source });
   }
-  lines.push({ page: FAQ_PAGE, key: FAQ_ORDER_KEY, en: JSON.stringify(live.map((i) => i.id)), th: "" });
+  lines.push({ page: FAQ_PAGE, key: FAQ_ORDER_KEY, en: JSON.stringify(live.map((i) => i.id)) });
   return lines;
 }
 

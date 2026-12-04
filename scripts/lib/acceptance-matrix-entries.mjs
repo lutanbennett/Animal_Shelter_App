@@ -218,6 +218,14 @@ export const ENTRIES = {
       expect: "Each appears in its list and is offered when a new bill is filed. Archiving one hides it from new bills but keeps bills already filed.",
     },
   ],
+  "translations-product-site": [
+    {
+      activity: "Approve the Thai of a product site line",
+      device: "desktop",
+      do: "Open Translations, find the Product site section, read the Thai under a line, correct it if needed and tap Approve.",
+      expect: "The line shows Approved with your Thai. The product site shows that Thai to Thai readers; before, they saw the English.",
+    },
+  ],
   "translations-propose": [
     {
       activity: "Propose Thai for a short name",

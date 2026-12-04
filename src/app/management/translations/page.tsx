@@ -3,6 +3,8 @@ import { loadLoginNames, loadTranslationQueue } from "@/lib/translations/queries
 import { labelPath, loadLabelTranslations, localLabel, SHOWS, type LabelItem, type LabelRow, type Show } from "@/lib/translations/labels";
 import { placeName } from "@/lib/enclosures/names";
 import { TranslationQueue } from "./TranslationQueue";
+import { ProductSiteTranslations, type ProductSiteRow } from "./ProductSiteTranslations";
+import { ROW_COLUMNS, type TranslationRow, type TranslationStatus } from "@/lib/translations/types";
 import { can } from "@/lib/permissions/can";
 import { requirePermission } from "@/lib/permissions/require";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -37,7 +39,11 @@ export default async function TranslationsPage(props: PageProps<"/management/tra
     path: labelPath(perms, row.table_name, row.row_id),
     context: contexts.get(`${row.table_name}:${row.row_id}`) ?? null,
   }));
-  const reviewerNames = await loadLoginNames(supabase, queue.rows.map((r) => r.reviewed_by));
+  // The product site's words belong to no shelter and have their own section (their approve press is a different activity). translation_queue
+  // is the shelters' record-by-record view; a platform row is read from `translations` and named from the public view.
+  const prose = queue.rows.filter((r) => r.table_name !== "platform_content");
+  const productRows = await loadProductSiteRows(supabase);
+  const reviewerNames = await loadLoginNames(supabase, [...prose.map((r) => r.reviewed_by), ...productRows.map((r) => r.reviewed_by)]);
   const error = queue.error ?? labelResult.error;
 
   return (
@@ -53,9 +59,11 @@ export default async function TranslationsPage(props: PageProps<"/management/tra
         </p>
       )}
 
+      <ProductSiteTranslations rows={productRows} canApprove={can(perms, "translations.product")} />
+
       <TranslationQueue
         key={show}
-        prose={queue.rows}
+        prose={prose}
         labels={labels}
         show={show}
         canManage={can(perms, "translations.manage")}
@@ -108,4 +116,19 @@ async function labelContexts(supabase: SupabaseClient, rows: LabelRow[], locale:
     }
   }
   return out;
+}
+
+/** Every product-site line's queue row, with the page and key that name it. Stale first, then drafts, then pending, then approved. */
+async function loadProductSiteRows(supabase: SupabaseClient): Promise<ProductSiteRow[]> {
+  const { data: rows } = await supabase.from("translations").select(ROW_COLUMNS).eq("table_name", "platform_content").returns<TranslationRow[]>();
+  if (!rows?.length) return [];
+  const { data: names } = await supabase.from("public_platform_content").select("id, page, key").in("id", rows.map((r) => r.row_id)).returns<{ id: string; page: string; key: string }[]>();
+  const nameOf = new Map((names ?? []).map((n) => [n.id, n]));
+  const order: Record<TranslationStatus, number> = { stale: 0, draft: 1, pending: 2, approved: 3 };
+  return rows
+    .flatMap((r) => {
+      const n = nameOf.get(r.row_id);
+      return n ? [{ ...r, page: n.page, key: n.key }] : [];
+    })
+    .sort((a, b) => order[a.status] - order[b.status] || a.page.localeCompare(b.page) || a.key.localeCompare(b.key));
 }

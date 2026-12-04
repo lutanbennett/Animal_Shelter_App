@@ -26,7 +26,8 @@ const write = (t: Dictionary): WriteMessages => ({
   reloadToSave: t.common.reloadToSave,
 });
 
-export type ContentLine = { page: string; key: string; en: string; th: string };
+/** `th` is accepted and ignored: the Thai is not typed in the console any more (#ptxlq), it is approved on Management -> Translations. */
+export type ContentLine = { page: string; key: string; en: string; th?: string };
 
 async function gate(t: Dictionary): Promise<string | null> {
   const e = t.admin.productAdmin.errors;
@@ -54,14 +55,14 @@ function revalidateProductPages() {
 export async function saveProductContent(lines: ContentLine[], requestId: string | null): Promise<ActionResult<{ count: number }>> {
   const { t } = await getT();
   const supabase = await createClient();
-  return runWriteAction("productContent.save", write(t), { id: requestId, action: "productContent.save", db: supabase }, async () => {
+  return runWriteAction("productContent.save", write(t), { id: requestId, action: "productContent.save", db: supabase }, async (): Promise<ActionResult<{ count: number }>> => {
     const no = await gate(t);
     if (no) return { ok: false, error: no };
     for (const l of lines) {
       const bad = shapeError(t, l);
       if (bad) return { ok: false, error: bad };
     }
-    const rows = lines.map((l) => ({ page: l.page, key: l.key, en: l.en, th: l.th }));
+    const rows = lines.map((l) => ({ page: l.page, key: l.key, en: l.en }));
     const { data, error } = await supabase.rpc("product_admin_set_platform_content", { p_rows: rows });
     if (error) return databaseFailure("productContent.save", error, t.common);
     revalidateProductPages();
@@ -143,7 +144,7 @@ export async function uploadProductPhoto(formData: FormData): Promise<ActionResu
     } catch (err) {
       return { ok: false, error: await driveErrorMessage(err, t.admin.productAdmin.content.errors.uploadFailed) };
     }
-    const row = { page, key, en: String(formData.get("en") ?? ""), th: String(formData.get("th") ?? ""), drive_file_id: driveFileId };
+    const row = { page, key, en: String(formData.get("en") ?? ""), drive_file_id: driveFileId };
     const { error } = await supabase.rpc("product_admin_set_platform_content", { p_rows: [row] });
     if (error) {
       await trashQuietly(driveFileId);
@@ -166,7 +167,7 @@ export async function removeProductPhoto(page: string, key: string, en: string, 
     const bad = shapeError(t, { page, key });
     if (bad) return { ok: false, error: bad };
     const { data: current } = await supabase.from("public_platform_content").select("drive_file_id").eq("page", page).eq("key", key).limit(1).returns<{ drive_file_id: string | null }[]>();
-    const { error } = await supabase.rpc("product_admin_set_platform_content", { p_rows: [{ page, key, en, th, drive_file_id: "" }] });
+    const { error } = await supabase.rpc("product_admin_set_platform_content", { p_rows: [{ page, key, en, drive_file_id: "" }] });
     if (error) return databaseFailure("productContent.photoRemove", error, t.common);
     const previous = current?.[0]?.drive_file_id;
     if (previous) await trashQuietly(previous);

@@ -1474,6 +1474,16 @@
         "reason": "PADMIN list (docs/decisions/2026-11-27-console-host-attach-schema.md): gated by is_product_admin() and aal2, a list of people outside the card system, by Lutan’s 2026-11-18 decision. It writes only shelter_hosts.attach_to_worker on one of the named shelter’s own addresses. It grants nobody anything. Recorded under outsideTheCardSystem.productAdmin, not debt."
       },
       {
+        "migration": "0477_approve_platform_translation.sql",
+        "item": "function public.product_admin_set_platform_content definer",
+        "reason": "Restated from 0441 with one change: it no longer writes platform_content.th (the Thai is a translations row now, #ptxlq). Same gate as 0441: is_product_admin() and aal2, a list of people outside the card system, by Lutan's 2026-11-18 decision. It writes only platform_content. It grants nobody anything. Recorded under outsideTheCardSystem.productAdmin, not debt."
+      },
+      {
+        "migration": "0477_approve_platform_translation.sql",
+        "item": "function public.product_admin_platform_translation_status definer",
+        "reason": "PADMIN list (#ptxlq): gated by is_product_admin(), a list of people outside the card system, by Lutan's 2026-11-18 decision. Read only: it returns the queue state (row id, status, engine) of the product site's own translation rows so the console, which holds no card, can show it. It grants nobody anything. Recorded under outsideTheCardSystem.productAdmin, not debt."
+      },
+      {
         "migration": "0456_sign_in_settings_card.sql",
         "item": "function public.product_admin_set_shelter_sign_in_providers definer",
         "reason": "PADMIN list (#prvpk): gated by is_product_admin() and aal2, a list of people outside the card system, by Lutan’s 2026-11-18 decision, in product_admin_set_shelter_site’s exact shape. It writes only shelters.sign_in_providers (which buttons a shelter’s login page draws; the console offers only putting every button back). It grants nobody anything. Recorded under outsideTheCardSystem.productAdmin, not debt."

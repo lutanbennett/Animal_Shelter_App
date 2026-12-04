@@ -54,6 +54,7 @@ export type NewCardKey =
   | "translations"
   | "propose_translations"
   | "view_translations"
+  | "approve_product_translations"
   | "food_forecast"
   | "medicine_forecast"
   | "view_cashflow"
@@ -435,6 +436,15 @@ const NEW_CARDS: Record<NewCardKey, NewCard> = {
     bundle: [{ activity: "translations.view" }],
     opens: "/management/translations",
   },
+  // 0477 (#ptxlq, app half): approve the Thai of the product site's own words (the cooperjaidee.org pages), which every shelter's public
+  // site shows. NOT translations.manage: that card is a shelter manager's, and a platform row is not any one shelter's. This is the interpreter's
+  // card (#intpl): it holds translations.view too, because the screen it works on opens on that, and it grants no ability on a shelter's own
+  // rows. The console (/platform/content) is outside the card system and does not use it.
+  approve_product_translations: {
+    includes: [],
+    bundle: [{ activity: "translations.view" }, { activity: "translations.product" }],
+    opens: "/management/translations",
+  },
   // Card review 2, his answers of 2026-10-28 (0280): three cards, each at READ, because the diet list, the medicine list and the cashflow
   // outgoings are Admin tasks and stay with Admin (outside the card system). Read sees the page; every control that changes something asks
   // the same activity at edit, so none of them is drawn for a holder of one of these cards.
@@ -529,6 +539,7 @@ const NEW_CARD_LABEL: Record<NewCardKey, (t: Dictionary) => string> = {
   translations: (t) => t.appHome.cards.translations,
   propose_translations: (t) => t.appHome.cards.proposeTranslations,
   view_translations: (t) => t.appHome.cards.viewTranslations,
+  approve_product_translations: (t) => t.appHome.cards.approveProductTranslations,
   project_folders: (t) => t.appHome.cards.projectFolders,
   suppliers: (t) => t.appHome.cards.suppliers,
   diet_settings: (t) => t.appHome.cards.dietSettings,

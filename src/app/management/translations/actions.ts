@@ -37,6 +37,11 @@ function revalidateFor(row: TranslationRow, recordPathHint?: string | null) {
           : null;
   if (own) revalidatePath(own);
   if (row.table_name === "maintenance") revalidatePath("/maintenance");
+  // The product site's words (#ptxlq): its pages read the approved Thai through public_platform_content.
+  if (row.table_name === "platform_content") {
+    for (const path of ["/platform/about", "/platform/faq", "/platform/cooper", "/platform/content", "/platform/content/faq"]) revalidatePath(path);
+    revalidatePath("/platform/features/[slug]", "page");
+  }
   if (row.table_name === "site_pages") {
     // A page's text shows on its own route and, for the story and the
     // how-to-adopt section, on / and /adopt; the admin editor shows its status.
@@ -73,7 +78,10 @@ export async function approveTranslation(
   const { t } = await getT();
   const supabase = await createClient();
   return runWriteAction("translations.approveTranslation", write(t), { id: requestId, action: "translations.approveTranslation", db: supabase }, async () => {
-    if (!can(await loadPermissions(), "translations.manage")) return refuse(t.management.errors.managementAccessRequired);
+    // A shelter's own row asks translations.manage; a product-site row (#ptxlq) asks translations.product, the activity approve_platform_translation()
+    // asks, and neither card lets you touch the other kind (the database refuses it too).
+    const perms = await loadPermissions();
+    if (!can(perms, "translations.manage") && !can(perms, "translations.product")) return refuse(t.management.errors.managementAccessRequired);
     const trimmed = text.trim();
     if (!trimmed) return refuse(t.translations.errors.textRequired);
 
@@ -83,11 +91,13 @@ export async function approveTranslation(
 
     const { data: current } = await supabase
       .from("translations")
-      .select("source_text")
+      .select("source_text, table_name")
       .eq("id", id)
       .limit(1)
-      .returns<{ source_text: string }[]>();
+      .returns<{ source_text: string; table_name: string }[]>();
     if (!current?.[0]) return refuse(t.translations.errors.notFound);
+    const isPlatform = current[0].table_name === "platform_content";
+    if (!can(perms, isPlatform ? "translations.product" : "translations.manage")) return refuse(t.management.errors.managementAccessRequired);
     // A link is an address, and an address must not be translated.
     if (!sameLinks(current[0].source_text, trimmed)) {
       // Say which addresses differ: an invented link and an English edit look the same without this.
@@ -96,6 +106,16 @@ export async function approveTranslation(
       const added = [...new Set(got.filter((h) => !want.includes(h)))].join(", ");
       const removed = [...new Set(want.filter((h) => !got.includes(h)))].join(", ");
       return refuse(t.translations.errors.linksDiffer(added, removed));
+    }
+
+    if (isPlatform) {
+      const { data: ok, error: rpcError } = await supabase.rpc("approve_platform_translation", { p_id: id, p_text: trimmed });
+      if (rpcError) return dbRefusal("translations.approveTranslation", rpcError, t);
+      if (ok !== true) return refuse(t.translations.errors.notFound);
+      const { data: saved } = await supabase.from("translations").select(ROW_COLUMNS).eq("id", id).limit(1).returns<TranslationRow[]>();
+      if (!saved?.[0]) return refuse(t.translations.errors.notFound);
+      revalidateFor(saved[0], recordPathHint);
+      return { ok: true, row: saved[0] };
     }
 
     const now = new Date().toISOString();
@@ -134,7 +154,21 @@ export async function clearTranslation(
   const { t } = await getT();
   const supabase = await createClient();
   return runWriteAction("translations.clearTranslation", write(t), { id: requestId, action: "translations.clearTranslation", db: supabase }, async () => {
-    if (!can(await loadPermissions(), "translations.manage")) return refuse(t.management.errors.managementAccessRequired);
+    const perms = await loadPermissions();
+    if (!can(perms, "translations.manage") && !can(perms, "translations.product")) return refuse(t.management.errors.managementAccessRequired);
+    const { data: kind } = await supabase.from("translations").select("table_name").eq("id", id).limit(1).returns<{ table_name: string }[]>();
+    if (!kind?.[0]) return refuse(t.translations.errors.notFound);
+    if (kind[0].table_name === "platform_content") {
+      if (!can(perms, "translations.product")) return refuse(t.management.errors.managementAccessRequired);
+      const { data: ok, error: rpcError } = await supabase.rpc("clear_platform_translation", { p_id: id });
+      if (rpcError) return dbRefusal("translations.clearTranslation", rpcError, t);
+      if (ok !== true) return refuse(t.translations.errors.notFound);
+      const { data: saved } = await supabase.from("translations").select(ROW_COLUMNS).eq("id", id).limit(1).returns<TranslationRow[]>();
+      if (!saved?.[0]) return refuse(t.translations.errors.notFound);
+      revalidateFor(saved[0], recordPathHint);
+      return { ok: true, row: saved[0] };
+    }
+    if (!can(perms, "translations.manage")) return refuse(t.management.errors.managementAccessRequired);
     const { data, error } = await supabase
       .from("translations")
       .update({

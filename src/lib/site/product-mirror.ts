@@ -21,6 +21,8 @@ export type MirrorSlot = {
   hasRow: boolean;
   /** A row exists with English but no Thai, so a Thai visitor is shown the English. */
   thFallsBack: boolean;
+  /** The Thai's queue state (pending, draft, stale, approved), or null when there is none or it is not known. */
+  thStatus: string | null;
   driveFileId: string | null;
 };
 export type MirrorPage = { id: string; kind: "home" | "feature" | "cooper"; slug?: string; slots: MirrorSlot[]; live: boolean };
@@ -59,6 +61,7 @@ function slot(content: ProductPageContent, key: string, enDefault: string, thDef
     th: productText(content, key, "th", thDefault),
     hasRow: !!row,
     thFallsBack: !!row && !row.th.trim() && !!row.en.trim(),
+    thStatus: row?.thStatus ?? null,
     driveFileId: productPhotoId(content, key),
   };
 }

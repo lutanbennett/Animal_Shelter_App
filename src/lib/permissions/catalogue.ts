@@ -142,6 +142,8 @@ export const ACTIVITIES = [
   // 0372 (#z1qn7): reports of animals from the public form. Card review_animal_reports.
   { key: "animal_report.manage", kind: "level", area: "management", sort: 93, requires: [], probes: [] },
   // 0456 (#prvpk): which sign-in buttons the serving shelter's login page draws. Card sign_in_settings. Presentation only.
+  // 0477 (#ptxlq): approve the Thai of the product site's own words. Card approve_product_translations. Platform rows only, never a shelter's.
+  { key: "translations.product", kind: "yesno", area: "management", sort: 95, requires: [], probes: [] },
   { key: "shelter.sign_in_providers", kind: "yesno", area: "settings", sort: 94, requires: [], probes: [] },
   { key: "foundation.papers", kind: "level", area: "management", sort: 90, requires: [], probes: [] },
   { key: "foundation.id_copies", kind: "level", area: "management", sort: 91, requires: [], probes: [] },

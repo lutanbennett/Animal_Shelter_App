@@ -12,7 +12,7 @@ import { WRITE_REQUEST_FIELD } from "@/lib/write-requests";
 import { PRODUCT_KEY_RE, PRODUCT_PAGE_RE } from "@/lib/site/product-content";
 import { deleteProductContent, removeProductPhoto, saveProductContent, uploadProductPhoto } from "./actions";
 
-export type ContentRow = { page: string; key: string; en: string; th: string; driveFileId: string | null; inert: boolean };
+export type ContentRow = { page: string; key: string; en: string; th: string; thStatus?: string | null; driveFileId: string | null; inert: boolean };
 
 const field = "min-h-9 w-full rounded border border-border bg-background px-2 py-1 text-sm text-foreground";
 const btn = "min-h-11 rounded border border-border bg-surface px-3 py-1 text-sm font-medium text-foreground hover:text-primary disabled:opacity-50 md:min-h-9";
@@ -184,7 +184,7 @@ export function ProductContentEditor({ rows, canWrite, stepUpPath }: { rows: Con
             </label>
             <label className="flex flex-col gap-1 text-sm text-foreground">
               {c.thai}
-              <textarea className={field} rows={2} value={newLine.th} onChange={(e) => setNewLine({ ...newLine, th: e.target.value })} name="new-th" />
+              <span className="text-xs text-muted">{c.thaiFromQueue}</span>
             </label>
           </div>
           <div>
@@ -279,7 +279,8 @@ function LineRow({
         </label>
         <label className="flex flex-col gap-1 text-xs text-muted">
           {c.thai}
-          <textarea className={field} rows={rowsFor(draft.th)} value={draft.th} readOnly={!editable} onChange={(e) => onEdit("th", e.target.value)} name={`th:${row.page}:${row.key}`} lang="th" />
+          <textarea className={field} rows={rowsFor(draft.th)} value={draft.th} readOnly onChange={() => {}} name={`th:${row.page}:${row.key}`} lang="th" />
+          {row.thStatus && <span data-th-status={row.thStatus}>{t.translations.status[row.thStatus as keyof typeof t.translations.status] ?? row.thStatus}</span>}
         </label>
       </div>
       {photo && (

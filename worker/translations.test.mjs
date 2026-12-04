@@ -147,7 +147,32 @@ test("runTranslations: a closed shelter is excluded from the pending read (#fu86
   await runTranslations(env, { fetchImpl, now: NOW, log: () => {} });
   assert.ok(urls.some((u) => u.includes("archived_at=not.is.null")), "closed shelters were not read");
   const pending = urls.find((u) => u.includes("status=eq.pending"));
-  assert.ok(pending.includes("shelter_id=not.in.(closed-1,closed-2)"));
+  assert.ok(pending.includes("or=(shelter_id.is.null,shelter_id.not.in.(closed-1,closed-2))"));
+});
+
+// #ptxlq: a closed shelter AND a platform row (shelter_id null) in the same fixture. Only that combination failed: with no shelter closed the
+// filter is absent, and SQL `null NOT IN (...)` is null, so the product site's row vanished the moment any shelter closed. The fake applies
+// PostgREST's own semantics to the query it is sent, so a bare not.in drops the null row here exactly as the database does.
+test("runTranslations: a platform row (no shelter) is still drafted when a shelter is closed (#ptxlq)", async () => {
+  const row = (id, text, shelter) => ({ id, table_name: "platform_content", column_name: "en", source_lang: "en", target_lang: "th", source_text: text, engine: null, updated_at: minutesAgo(5), shelter_id: shelter });
+  const rows = [row("p1", "Hello platform", null), row("c1", "Closed shelter line", "closed-1")];
+  const fetchImpl = async (url) => {
+    const u = String(url);
+    if (u.includes("/rest/v1/shelters")) return Response.json([{ id: "closed-1" }]);
+    if (u.includes("/rest/v1/translatable_fields")) return Response.json([{ table_name: "platform_content", column_name: "en", tier: "reviewed" }]);
+    if (u.includes("status=eq.pending")) {
+      const bare = u.match(/[&?]shelter_id=not\.in\.\(([^)]*)\)/);
+      const orForm = u.match(/or=\(shelter_id\.is\.null,shelter_id\.not\.in\.\(([^)]*)\)\)/);
+      const ids = (bare?.[1] ?? orForm?.[1] ?? "").split(",").filter(Boolean);
+      return Response.json(rows.filter((r) => (r.shelter_id === null ? ids.length === 0 || !!orForm : !ids.includes(r.shelter_id))));
+    }
+    return Response.json([]);
+  };
+  const sent = [];
+  const env = { SUPABASE_URL: "https://x.supabase.co", SUPABASE_SERVICE_ROLE_KEY: "svc", AI: { run: async (_m, i) => { sent.push(JSON.stringify(i)); return { response: "x" }; } }, TRANSLATE_ENGINE: "workers-ai" };
+  await runTranslations(env, { fetchImpl, now: NOW, log: () => {} });
+  assert.ok(sent.some((s) => s.includes("Hello platform")), "the platform row was never sent to the engine");
+  assert.ok(!sent.some((s) => s.includes("Closed shelter line")), "a closed shelter's row was drafted");
 });
 
 test("the most a run can spend follows the batch settings (#7dicq)", () => {
