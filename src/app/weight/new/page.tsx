@@ -1,3 +1,4 @@
+import { can } from "@/lib/permissions/can";
 import { requirePermission } from "@/lib/permissions/require";
 import { BackLink } from "@/components/BackLink";
 import Link from "next/link";
@@ -24,10 +25,12 @@ export default async function NewWeightPage(props: PageProps<"/weight/new">) {
           {t.weight.pageTitle}
         </h1>
         <p className="text-sm text-muted">{t.weight.noResidentSelected}</p>
-        <BackLink
+        {can(perms, "resident.record", "read") && (
+          <BackLink
           href="/residents">
           {t.residents.hub.backToResidents}
         </BackLink>
+        )}
       </main>
     );
   }
