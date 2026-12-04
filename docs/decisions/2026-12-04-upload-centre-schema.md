@@ -2,7 +2,7 @@
 
 **Lutan, 2026-12-04:** build phase 1 now, without a model: one door, the person says what the document is, the right
 form opens with the file already on it; a model comes later to remove that question. **This PR is the schema
-(`0479_document_uploads.sql` the table, `0480_document_uploads_policies_by_card.sql` its policies and the registry line for `definer_all`) and this specification. It builds no screen, route or action.** Phase 2 (a model reading the
+(`0479_document_uploads.sql` the table, `0480_document_uploads_policies_by_card.sql` its policies and, in 0479, `definer_all` with its registry line) and this specification. It builds no screen, route or action.** Phase 2 (a model reading the
 document) is out of scope: production has no model configured (planner's Pi read, 2026-12-04).
 
 **Step zero, 2026-12-04, against `origin/main` at `7a371b3c0`:** `ls src/app | grep -i upload` is empty; `grep -rn "from an upload" src supabase`

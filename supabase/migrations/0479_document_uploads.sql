@@ -41,3 +41,12 @@ alter table public.document_uploads enable row level security;
 revoke all on public.document_uploads from anon, authenticated, service_role;
 grant select, insert, update on public.document_uploads to authenticated;
 grant all on public.document_uploads to service_role;
+
+-- definer_all, the convention 0375 set for every RLS table (rls_definer is a NOLOGIN owner role, not a login).
+do $$
+begin
+  if exists (select 1 from pg_roles where rolname = 'rls_definer') then
+    drop policy if exists definer_all on public.document_uploads;
+    create policy definer_all on public.document_uploads for all to rls_definer using (true) with check (true);
+  end if;
+end $$;

@@ -3,7 +3,7 @@
 -- test inside a helper function and (b) wrote the restrictive per-shelter policies by hand and gave the table no definer_all.
 -- So: each policy now names has_permission() itself, one branch per type, with the activity that type's own action asks;
 -- the helper is dropped so there is one statement of it, not two; the restrictive shelter policies are made the way 0392 made them
--- (a dynamic loop, here for this one table); and the table gets definer_all like every table since 0375. Grants nothing new.
+-- (a dynamic loop, here for this one table); Grants nothing new. (definer_all, which the tenancy check wants in the file that creates the table, is in 0479.)
 -- Re-runnable. To undo: drop table public.document_uploads.
 
 drop policy if exists document_uploads_select on public.document_uploads;
@@ -70,12 +70,4 @@ begin
       'create policy %I on public.document_uploads as restrictive for %s to anon, authenticated using (public.is_trusted_caller() or shelter_id = public.current_shelter_id())',
       'shelter_scope_' || cmd, cmd);
   end loop;
-end $$;
-
-do $$
-begin
-  if exists (select 1 from pg_roles where rolname = 'rls_definer') then
-    drop policy if exists definer_all on public.document_uploads;
-    create policy definer_all on public.document_uploads for all to rls_definer using (true) with check (true);
-  end if;
 end $$;
