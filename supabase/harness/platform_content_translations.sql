@@ -17,6 +17,9 @@ begin
     and row_id = (select id from public.platform_content where page='zz-ptxlq' and key='hdr');
   if r.status <> 'pending' or r.shelter_id is not null or r.target_lang <> 'th' then raise exception 'queued row wrong: % % %', r.status, r.shelter_id, r.target_lang; end if;
 
+  insert into public.platform_content (page, key, en) values ('zz-ptxlq', 'order', '["a"]'), ('zz-ptxlq', 'src.a', 'note');
+  if exists (select 1 from public.translations t join public.platform_content p on p.id = t.row_id where p.page = 'zz-ptxlq' and (p.key = 'order' or p.key like 'src.%')) then raise exception 'order or src row was queued'; end if;
+
   -- 2. an English change after approval makes it stale and keeps the Thai
   update public.translations set status='approved', text='สวัสดี', reviewed_source_text=source_text where table_name='platform_content' and row_id=pid;
   update public.platform_content set en = 'Hello again shelter' where id = pid;

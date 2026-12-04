@@ -73,6 +73,12 @@ declare
   v_shelter uuid := case when tg_table_name = 'platform_content' then null
                          else coalesce(nullif(to_jsonb(new) ->> 'shelter_id', '')::uuid, public.current_shelter_id()) end;
 begin
+  -- not a sentence for a reader: the FAQ's `order` row (a JSON list, 2026-12-04-faq-from-the-console.md) and its `src.*` provenance notes. Never queued.
+  if tg_table_name = 'platform_content'
+     and (to_jsonb(new) ->> 'key' = 'order' or to_jsonb(new) ->> 'key' like 'src.%') then
+    return new;
+  end if;
+
   for v_field in
     select column_name from translatable_fields where table_name = tg_table_name
   loop
@@ -132,6 +138,7 @@ insert into public.translations
 select 'platform_content', p.id, 'en', 'en', 'th', btrim(p.en), btrim(p.en), btrim(p.th), 'approved', 'human', now(), null
   from public.platform_content p
  where nullif(btrim(p.en), '') is not null and nullif(btrim(p.th), '') is not null
+   and p.key <> 'order' and p.key not like 'src.%'
 on conflict (table_name, row_id, column_name) do nothing;
 
 insert into public.translations
@@ -139,7 +146,11 @@ insert into public.translations
 select 'platform_content', p.id, 'en', 'en', 'th', btrim(p.en), 'pending', null
   from public.platform_content p
  where nullif(btrim(p.en), '') is not null and nullif(btrim(p.th), '') is null
+   and p.key <> 'order' and p.key not like 'src.%'
 on conflict (table_name, row_id, column_name) do nothing;
+
+delete from public.translations t using public.platform_content p
+ where t.table_name = 'platform_content' and t.row_id = p.id and (p.key = 'order' or p.key like 'src.%');
 
 -- 6. the public read: approved translations ride along, appended so nothing that reads the view by name changes.
 create or replace view public.public_platform_content as
