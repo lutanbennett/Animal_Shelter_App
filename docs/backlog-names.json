@@ -187,5 +187,6 @@
   "gtmod": "Gates need node_modules to skip",
   "gtsyn": "Unsynced branch runs every gate",
   "gtfig": "Gates saving figures pointer",
-  "pimdl": "Pi model read already taken"
+  "pimdl": "Pi model read already taken",
+  "lcalg": "LCA logo on every shelter"
 }
