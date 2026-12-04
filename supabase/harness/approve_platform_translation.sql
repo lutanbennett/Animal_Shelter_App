@@ -36,7 +36,8 @@ begin
   -- and the public view now serves it
   if (select translations -> 'en' ->> 'text' from public.public_platform_content where id = pid) <> 'สวัสดีศูนย์' then raise exception 'public view does not serve the approved text'; end if;
 
-  -- 2. an English edit makes it stale; the public view then carries NOTHING (the site falls back to English, never out-of-date Thai)
+  -- 2. an English edit makes it stale (made with no claims, a trusted caller: the queue trigger's own write is not what this proves); the public view then carries NOTHING (the site falls back to English, never out-of-date Thai)
+  perform set_config('request.jwt.claims', '', true);
   update public.platform_content set en = 'Hello again' where id = pid;
   if (select status from public.translations where id = sid) <> 'stale' then raise exception 'not stale after an English edit'; end if;
   if (select translations from public.public_platform_content where id = pid) is not null then raise exception 'a stale translation is still public'; end if;
