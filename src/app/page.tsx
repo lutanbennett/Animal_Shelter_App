@@ -296,12 +296,12 @@ export default async function WelcomePage() {
       >
         <div className="flex flex-col gap-6">
           <p className={eyebrow}>
-            {t.home.eyebrow}
+            {pairedText(locale, content?.hero_eyebrow, content?.hero_eyebrow_th) || t.home.eyebrow}
             <br />
-            {t.home.eyebrowPlace}
+            {pairedText(locale, content?.hero_place, content?.hero_place_th) || t.home.eyebrowPlace}
           </p>
           <h1 className="max-w-2xl font-display text-[40px] font-bold leading-[1.05] text-site-ink sm:text-5xl xl:text-[60px]">
-            {t.home.heroHeading}
+            {pairedText(locale, content?.hero_heading, content?.hero_heading_th) || t.home.heroHeading}
           </h1>
           <p className="max-w-xl text-lg leading-relaxed text-site-ink-soft lg:text-xl">
             {tagline || t.home.heroLead}

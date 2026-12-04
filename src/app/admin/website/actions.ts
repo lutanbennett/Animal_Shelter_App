@@ -240,6 +240,12 @@ async function siteContentPatch(
       patch: {
         tagline: text("tagline"),
         tagline_th: optional("tagline_th"),
+        hero_eyebrow: optional("hero_eyebrow"),
+        hero_eyebrow_th: optional("hero_eyebrow_th"),
+        hero_place: optional("hero_place"),
+        hero_place_th: optional("hero_place_th"),
+        hero_heading: optional("hero_heading"),
+        hero_heading_th: optional("hero_heading_th"),
         hero_alt: text("hero_alt"),
         hero_alt_th: optional("hero_alt_th"),
         visiting_hours: optional("visiting_hours"),
