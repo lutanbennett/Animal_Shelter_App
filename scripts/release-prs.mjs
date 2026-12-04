@@ -83,6 +83,19 @@ for (const line of git("log", "--merges", "--format=%H%x09%s", range).split("\n"
   if (m) prs.set(Number(m[1]), { number: Number(m[1]), branch: m[2], merge: sha, source: "git" });
 }
 
+// 1b. A squash/rebase merge leaves no merge commit, but its subject ends "(#N)".
+// Read those from git too, so the git-only path still sees a second PR opened
+// from a branch an earlier PR already used (#rlprb: #2044 and #2058 shared
+// claude/trial-signin-hosts). The branch is not in the subject; GitHub fills it.
+const SQUASH = /\(#(\d+)\)\s*$/;
+for (const line of git("log", "--no-merges", "--format=%H%x09%s", range).split("\n")) {
+  const [sha, subject] = line.split("\t");
+  const m = subject && SQUASH.exec(subject);
+  if (m && !prs.has(Number(m[1]))) {
+    prs.set(Number(m[1]), { number: Number(m[1]), branch: "(branch unknown, git only)", merge: sha, source: "git", squash: true });
+  }
+}
+
 // A PR owns the commits its merge brought in: reachable from the merge's second
 // parent but not its first. Reachability from the second parent alone is too
 // loose — a branch that merged origin/main carries every earlier PR's commits
@@ -91,6 +104,7 @@ const isAncestor = (a, b) =>
   spawnSync("git", ["merge-base", "--is-ancestor", a, b]).status === 0;
 function owner(commit) {
   for (const pr of prs.values()) {
+    if (pr.squash) { if (pr.merge === commit) return pr; continue; }
     if (isAncestor(commit, `${pr.merge}^2`) && !isAncestor(commit, `${pr.merge}^1`)) return pr;
   }
   return null;
@@ -121,16 +135,24 @@ function ghPullsFor(sha) {
     return null;
   }
 }
+const bySha = new Map();
+const pullsOf = (sha) => {
+  if (!bySha.has(sha)) bySha.set(sha, ghPullsFor(sha));
+  return bySha.get(sha);
+};
+const inRange = (c) => c && isAncestor(c, until) && !isAncestor(c, since);
+// Squash PRs read from git have no branch yet: GitHub supplies it (best-effort).
+for (const pr of prs.values()) {
+  if (!pr.squash) continue;
+  const p = (pullsOf(pr.merge) || []).find((x) => x.number === pr.number);
+  if (p) { pr.branch = p.head.ref; pr.source = "github"; }
+}
 if (orphans.length) {
-  const bySha = new Map();
   for (const o of orphans) {
-    if (!bySha.has(o.sha)) bySha.set(o.sha, ghPullsFor(o.sha));
-    const found = bySha.get(o.sha);
-    if (found && found.length) {
-      const p = found[0];
-      if (!prs.has(p.number)) {
-        prs.set(p.number, { number: p.number, branch: p.head.ref, merge: o.sha, source: "github" });
-      }
+    // Every merged PR GitHub reports for the commit that merged inside the range,
+    // not just the first: a second PR from the same branch comes back beside it.
+    for (const p of (pullsOf(o.sha) || []).filter((x) => inRange(x.merge_commit_sha))) {
+      if (!prs.has(p.number)) prs.set(p.number, { number: p.number, branch: p.head.ref, merge: p.merge_commit_sha, source: "github" });
       o.resolved = true;
     }
   }
@@ -151,6 +173,13 @@ ${fromGithub} PR(s) resolved from GitHub (squash/rebase merge, no merge commit i
 }
 if (list.length - fromGithub !== firstParent) {
   console.log(`\n(git log --first-parent shows only ${firstParent}; ${list.length - fromGithub - firstParent} more found off the first-parent line.)`);
+}
+const byBranch = new Map();
+for (const p of list) {
+  if (!p.branch.startsWith("(")) byBranch.set(p.branch, [...(byBranch.get(p.branch) || []), p.number]);
+}
+for (const [br, nums] of byBranch) {
+  if (nums.length > 1) console.log(`\nNOTE: ${nums.map((n) => "#" + n).join(" and ")} share the branch ${br}; both are listed.`);
 }
 console.log(`\nChecked ${artifacts} added migration/test-plan file(s) against the list.`);
 
