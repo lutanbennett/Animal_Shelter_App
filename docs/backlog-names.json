@@ -186,5 +186,6 @@
   "gtsco": "Gates ignore what changed",
   "gtmod": "Gates need node_modules to skip",
   "gtsyn": "Unsynced branch runs every gate",
-  "gtfig": "Gates saving figures pointer"
+  "gtfig": "Gates saving figures pointer",
+  "pimdl": "Pi model read already taken"
 }
