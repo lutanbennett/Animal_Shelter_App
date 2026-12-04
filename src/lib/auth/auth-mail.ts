@@ -1,4 +1,4 @@
-import { PRODUCT_NAME, shelterSenderName } from "../mail-sender.ts";
+const PRODUCT_NAME = "CooperJaidee"; // same value as src/lib/mail-sender.ts PRODUCT_NAME; the route passes shelterSenderName in, so there is one naming rule
 
 /*
  * Auth mail sent by OUR code instead of Supabase (#snam2, Lutan 2026-12-03: "That is real work, not a field").
@@ -10,7 +10,7 @@ import { PRODUCT_NAME, shelterSenderName } from "../mail-sender.ts";
 export const AUTH_MAIL_ADDRESS = "noreply@cooperjaidee.org";
 
 /** Which shelter a mail names: the one whose host the link points at; none (the product's own name) otherwise. */
-export function authMailFrom(shelterDisplayName: string | null): string {
+export function authMailFrom(shelterDisplayName: string | null, shelterSenderName: (n: string) => string): string {
   const name = shelterDisplayName?.trim() && shelterDisplayName.trim() !== PRODUCT_NAME ? shelterSenderName(shelterDisplayName) : PRODUCT_NAME;
   return `"${name.replace(/["\\]/g, "")}" <${AUTH_MAIL_ADDRESS}>`;
 }

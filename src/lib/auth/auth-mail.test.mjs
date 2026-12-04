@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
+import { shelterSenderName } from "../mail-sender.ts";
 import { authMailFrom, authMail, redirectHost, verifyHookSignature, verifyLink } from "./auth-mail.ts";
 
 const raw = Buffer.from("a-test-secret-value").toString("base64");
@@ -21,10 +22,10 @@ test("a correctly signed call verifies; a wrong body, key, stale time or missing
 });
 
 test("the display name is the shelter's own, via CooperJaidee; no shelter is the product name alone", () => {
-  assert.equal(authMailFrom("Lanna Care for Animals"), '"Lanna Care for Animals (via CooperJaidee)" <noreply@cooperjaidee.org>');
-  assert.equal(authMailFrom(null), '"CooperJaidee" <noreply@cooperjaidee.org>');
-  assert.equal(authMailFrom("CooperJaidee"), '"CooperJaidee" <noreply@cooperjaidee.org>');
-  assert.equal(authMailFrom('Bad "Name"'), '"Bad Name (via CooperJaidee)" <noreply@cooperjaidee.org>');
+  assert.equal(authMailFrom("Lanna Care for Animals", shelterSenderName), '"Lanna Care for Animals (via CooperJaidee)" <noreply@cooperjaidee.org>');
+  assert.equal(authMailFrom(null, shelterSenderName), '"CooperJaidee" <noreply@cooperjaidee.org>');
+  assert.equal(authMailFrom("CooperJaidee", shelterSenderName), '"CooperJaidee" <noreply@cooperjaidee.org>');
+  assert.equal(authMailFrom('Bad "Name"', shelterSenderName), '"Bad Name (via CooperJaidee)" <noreply@cooperjaidee.org>');
 });
 
 test("the shelter host comes from the link; junk gives none", () => {

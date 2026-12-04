@@ -1,4 +1,5 @@
 import { createAdminClient } from "@/lib/supabase/admin";
+import { shelterSenderName } from "@/lib/mail-sender";
 import { shelterNamesOf } from "@/lib/shelter-settings";
 import { AUTH_MAIL_ADDRESS, authMail, authMailFrom, redirectHost, verifyHookSignature, verifyLink, type HookPayload } from "@/lib/auth/auth-mail";
 
@@ -51,7 +52,7 @@ export async function POST(request: Request) {
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
-    body: JSON.stringify({ from: authMailFrom(shelterName), to: [to], subject: mail.subject, html: mail.html }),
+    body: JSON.stringify({ from: authMailFrom(shelterName, shelterSenderName), to: [to], subject: mail.subject, html: mail.html }),
   });
   if (!res.ok) {
     // Resend keys are scoped per domain: a refusal here is what a key that does not cover ${AUTH_MAIL_ADDRESS} looks like.

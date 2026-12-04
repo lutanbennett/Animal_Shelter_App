@@ -82,6 +82,7 @@ const eslintConfig = defineConfig([
       "src/app/adopter-update/media/video/finish/route.ts",
       "src/lib/auth/sign-in-link.ts",
       "src/lib/auth/handoff.ts",
+      "src/app/api/auth/send-email/route.ts",
     ],
     rules: {
       "no-restricted-imports": [
