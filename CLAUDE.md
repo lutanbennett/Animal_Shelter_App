@@ -225,10 +225,18 @@ two or three at once; more than that and merging becomes the bottleneck.
    and writes a gitignored `.claude/launch.json` aimed at that port.
    Never branch from another feature branch. **Then the session: `/plan-day`
    creates the worktrees and briefs and names, per stream, the folder, the
-   port and the model and effort to set; you open each session yourself.**
-   Decided 2026-11-03: a 2026-11-01 trial had the planner start the sessions
-   with the dials set (it worked, 12 of 12 starts), and it was reverted for
-   its cost in turns, which is what the Max plan counts. The session's first
+   port and the model and effort to set. **YOU OPEN EACH SESSION YOURSELF BY
+   DEFAULT; the planner starts them only when you ask it to, and then with the
+   dials already set.** His instruction, 2026-12-04: *"I want the option to
+   either ask you to start them or start them myself"*, and *"The default should
+   be start them myself unless you are asked."* **So the planner hands back the
+   list and stops: it does not ask every time, and it never starts them
+   unprompted.** This REPLACES a line that said
+   starting them was ruled out by a decision of 2026-11-03 — **he says that was
+   never a decision, and his account outranks the file**; a planner had in any
+   case been starting them for him in the days before this was written, so the
+   rule and the practice had drifted apart, exactly as they had over
+   merge-on-green. The session's first
    move is to read `.brief.md`; `node scripts/worktree.mjs dev`
    starts `next dev` on its port, and so does `preview_start` with `name: "dev"` (a checkout
    without the file gets one from `node scripts/worktree.mjs launch`). (`/plan-day` picks the day's workstreams from the backlog

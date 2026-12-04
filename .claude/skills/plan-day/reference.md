@@ -371,11 +371,18 @@ consecutive batches, so revise from actuals and never treat a row as settled.
 
 ## 5. Superseded trials — kept so they are seen to have been tried
 
-**The planner starting the sessions with the dials set.** Trialled on his *"Yes, try it next batch."*
-(2026-11-01) because every new session opens on Opus and he was re-dialling three times a batch. It ran
-for two plans and **worked mechanically: twelve of twelve starts, none refused, dials read back correctly
-every time.** Reverted 2026-11-03 for its cost in **requests**, not because it failed. Facts from it that
-are still true and should not be re-derived:
+**The planner starting the sessions with the dials set. NOT A SUPERSEDED TRIAL ANY MORE — SUPERSEDED
+2026-12-04 BY HIS OWN INSTRUCTION, and this entry is kept only for the two facts below.** Trialled on his
+*"Yes, try it next batch."* (2026-11-01) because every new session opens on Opus and he was re-dialling
+three times a batch. It ran for two plans and **worked mechanically: twelve of twelve starts, none
+refused, dials read back correctly every time.** It was recorded as reverted on 2026-11-03 for its cost in
+**requests**, not because it failed — **but on 2026-12-04 Lutan said that reversion was never a decision
+of his** (*"That was never a decision, you were creating streams for me 2 days ago"*), and planners had in
+fact been starting sessions for him regardless. **The rule now: he opens them himself by DEFAULT, and the
+planner starts them only when asked** — *"I want the option to either ask you to start them or start them
+myself"*, then *"The default should be start them myself unless you are asked."* **Do not reinstate a ban,
+do not ask every time, and never start them unprompted.** `SKILL.md` carries the rule. Facts from the trial that are still
+true and should not be re-derived:
 
 - **`model` in `~/.claude/settings.json` is inert for the Code tab.** Set it, `get_settings` reads it
   back, a new session still opens on Opus.
