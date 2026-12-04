@@ -40,9 +40,11 @@ everything after them, and is lettered so it cannot be confused with this file's
 - **(d)** **THE LIST — AND THEN END YOUR TURN. THE LIST IS A TURN BOUNDARY, NOT A PARAGRAPH
   POSITION.** Folder, port, dials, **and a clickable session link for every stream whose session is
   already open**, read from `mcp__ccd_session_mgmt__list_sessions` and written as `[slug](#local_…)`.
-  **A path is not a link and he has to hunt for the folder.** At setup there is usually no session
-  yet, because the planner does not start them: say so in one line, and give the links the moment he
-  says he has opened them (step 8).
+  **A path is not a link and he has to hunt for the folder.** At setup there is usually no session yet:
+  say so in one line, **and END THE TURN BY OFFERING TO START THEM** — *"shall I start them, or will
+  you?"* — which is the one question the list ends on. **If he says start them, start one session per
+  stream with the dials set and give the links in that same reply; if he opens them himself, give the
+  links the moment he says so (step 8).** Both are normal and he chooses every time.
   **THE LIST IS THE LAST THING YOU DO THIS TURN. STOP AFTER IT.** Not one more tool call — no
   measurement, no `.plan-day.md`, no clearing, no backlog page, no reading a PR body. **"First in
   your reply" was the old wording and it is NOT ENOUGH: a planner can put the list at the top of its
@@ -78,8 +80,13 @@ in here. If you add to this file, something else comes out.**
 
 ## HIS DECISIONS — SETTLED, DO NOT RE-OPEN OR PUT TO HIM AGAIN
 
-- **Do not start sessions for streams.** Create the worktree and brief, hand back folder + port + dials,
-  stop. (2026-11-03: *"My usage is not based on Tokens, it's based on turns"* — Max plan.)
+- **STARTING THE SESSIONS IS HIS CHOICE, OFFERED EVERY TIME.** Create the worktree and brief, hand back
+  folder + port + dials, **and end the turn by offering to start them.** If he says start them, start one
+  session per stream with the dials set; if he opens them himself, that is equally normal. His
+  instruction, 2026-12-04: *"I want the option to either ask you to start them or start them myself."*
+  **Do not quote a rule at him about this, and do not recommend one over the other.** (What stood here —
+  *"do not start sessions"*, attributed to a decision of 2026-11-03 — **he says was never a decision**,
+  and planners were starting them for him regardless. His account outranks the file.)
 - **Keep recommending `low`.** Band at `low`; state the +25% adjusted figure beside it when he sets
   `medium`. The dials are his and a `medium` he sets is a choice, not a deviation to flag. (2026-11-08.)
 - **Never block his paid usage.** Warn, advise, forecast; never gate, never refuse to start, never put a
@@ -161,7 +168,8 @@ leftovers is (e), after the list. Then per stream, in sequence:
    are in `brief-blocks.md`; assemble from there rather than retyping.** Add the task half: the item
    verbatim, **a first line `<!-- stream: slug=<slug> port=<port> model=<model> effort=<effort> band=<lo-hi>k@<model>/<effort> migration=<none|n> -->` (`worktree.mjs streams` reads it; the band carries the dials it was measured on, e.g. `band=120-160k@sonnet-5-5/low`, so a figure from other dials is visibly not that band's)**, the branch, the port, which half of a schema-first item this is, the numbered deliverables,
    what the stream does NOT own and who owns it this batch, and the banding note.
-3. Then steps 3 and 4 of the hard sequence above. **Do not start sessions.**
+3. Then steps 3 and 4 of the hard sequence above. **The list ends the turn, and the offer to start the
+   sessions is the one question it ends on** — see (d). Start them only if he asks.
 
 ### Writing a brief: the five rules that earn their space
 
@@ -436,7 +444,8 @@ recommended. Evidence behind every row: `reference.md`.
 
 - **`brief-blocks.md`** — the verbatim blocks every brief carries, to assemble from.
 - **`reference.md`** — the incidents each rule came from, the measured band readings, the superseded
-  trials (the planner starting sessions; one-go-for-all-nine), the production-handling rules, the
+  trials (one-go-for-all-nine; NOTE: its "planner starting sessions" entry is SUPERSEDED 2026-12-04 —
+  starting them is now his choice, offered every time), the production-handling rules, the
   `.plan-day.md` editing traps, and the fallback usage reading.
 - **`CLAUDE.md`** — worktrees, the merge train, migrations, testing, the card rules, the dev sign-in.
 - **`git log`** — the 2,176-line edition, if a rule here reads as too thin.
