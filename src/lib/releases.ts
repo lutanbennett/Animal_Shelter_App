@@ -70,6 +70,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "Your home page headline is now yours to change. In Website, under Contact, the line above the headline (for example your foundation or trust name), the place line and the big headline each have an English and a Thai box. Leave a box blank and the standard wording is shown, in that language.", cards: ["website"] },
   "A new Add a file button floats at the bottom right of every screen for anyone whose cards let them file a bill or a photo. Choose the file, say whether it is a bill (general, utility, maintenance or stock delivery) or, from a resident's own screen, a photo of them, and it is filed for you. Only the kinds your cards allow are offered, and a login that can file nothing does not see the button.",
   "Choosing a shelter from the My shelters list now takes you straight into that shelter, with no second sign-in.",
   { text: "The product site’s questions page can now be edited from the product console: in the content screen, Edit the questions page lets you change each question and answer in English, add one, move one up or down, and take one off the page (it is kept and can be put back). The Thai is drafted for you and approved on Management → Translations; until a line has an approved Thai, the Thai page shows the English.", admin: true },
