@@ -921,6 +921,26 @@
         "reason": "Not a grant: the three restated write_requests policies name `to anon, authenticated` as 0392's did, so the tenant scope keeps applying to anon. anon holds no table rights on write_requests (0292) and is given none here (#pfwrt)."
       },
       {
+        "migration": "0476_platform_content_translations.sql",
+        "item": "policy public.translations.shelter_scope_select",
+        "reason": "The 0392 tenant scope on translations, restated with one more arm for the product site rows (table_name platform_content, NULL shelter_id, #ptxlq). Tenancy, not access: it grants no activity, the permissive card policies still decide who may do anything. SELECT: any signed-in login may read a platform row."
+      },
+      {
+        "migration": "0476_platform_content_translations.sql",
+        "item": "policy public.translations.shelter_scope_update",
+        "reason": "The 0392 tenant scope on translations, restated with one more arm for the product site rows (table_name platform_content, NULL shelter_id, #ptxlq). Tenancy, not access: it grants no activity, the permissive card policies still decide who may do anything. UPDATE: only a product administrator (is_product_admin(), 0411, outside the card system by the 2026-11-18 decision), because the definer functions that keep the queue are bound by this policy; a shelter login cannot write a platform row. docs/decisions/2026-12-04-product-translation-schema.md."
+      },
+      {
+        "migration": "0476_platform_content_translations.sql",
+        "item": "policy public.translations.shelter_scope_delete",
+        "reason": "The 0392 tenant scope on translations, restated with one more arm for the product site rows (table_name platform_content, NULL shelter_id, #ptxlq). Tenancy, not access: it grants no activity, the permissive card policies still decide who may do anything. DELETE: product administrator only, same reason as update."
+      },
+      {
+        "migration": "0476_platform_content_translations.sql",
+        "item": "grant to anon",
+        "reason": "Not a grant: the three restated translations policies name `to anon, authenticated` as 0392 did, so the tenant scope keeps applying to anon. anon holds no table rights on translations and is given none here. The grant select on public_platform_content to anon is the existing public view, restated: every row of it is public by intent (0441)."
+      },
+      {
         "migration": "0450_holds_app_role_on_the_front_door.sql",
         "item": "function public.holds_app_role definer",
         "reason": "Re-declared only so that, with no shelter in context (the product front door, 0448), it asks private.holds_any_app_role() instead of reading rows the 0392 shelter scope hides from rls_definer (#pfwrt, docs/decisions/2026-11-29-holds-app-role-on-the-front-door.md). With a shelter in context the body is unchanged. Returns a yes/no about the caller only and grants nothing by itself."
