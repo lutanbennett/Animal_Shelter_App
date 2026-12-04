@@ -248,8 +248,8 @@
     },
     {
       "id": "src/lib/auth/handoff.ts#sessionTokenHashFor",
-      "classification": "filtered",
-      "reason": "Called only after redeemHandoff returned ok: reads one auth user by the id the database returned and produces a one-time sign-in credential for exactly that login; the caller verifies it and re-checks a role at this shelter."
+      "classification": "cross-shelter",
+      "reason": "Auth users are platform-wide, not per shelter. Called only after redeemHandoff returned ok: reads one auth user by the id the database returned and produces a one-time sign-in credential for exactly that login; the caller verifies it and re-checks a role at this shelter."
     },
     {
       "id": "src/lib/auth/sign-in-link.ts#mayReceiveSignInLink",
