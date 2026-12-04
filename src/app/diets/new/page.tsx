@@ -1,3 +1,4 @@
+import { can } from "@/lib/permissions/can";
 import { requirePermission } from "@/lib/permissions/require";
 import { BackLink } from "@/components/BackLink";
 import Link from "next/link";
@@ -20,9 +21,11 @@ export default async function NewDietPage(props: PageProps<"/diets/new">) {
       <main className="flex flex-1 flex-col gap-4 p-6">
         <h1 className="text-2xl font-semibold text-foreground">{t.diets.pageTitle}</h1>
         <p className="text-sm text-muted">{t.diets.noResidentSelected}</p>
-        <BackLink href="/residents">
+        {can(perms, "resident.record", "read") && (
+          <BackLink href="/residents">
           {t.residents.hub.backToResidents}
         </BackLink>
+        )}
       </main>
     );
   }

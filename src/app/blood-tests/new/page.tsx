@@ -1,3 +1,4 @@
+import { can } from "@/lib/permissions/can";
 import { requirePermission } from "@/lib/permissions/require";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
@@ -12,7 +13,7 @@ import {
 export default async function NewBloodTestPage(
   props: PageProps<"/blood-tests/new">,
 ) {
-  await requirePermission("medical.blood_tests", "edit");
+  const { perms } = await requirePermission("medical.blood_tests", "edit");
   const searchParams = await props.searchParams;
   const { t, locale } = await getT();
 
@@ -26,12 +27,14 @@ export default async function NewBloodTestPage(
           {t.bloodTests.pageTitle}
         </h1>
         <p className="text-sm text-muted">{t.bloodTests.noResidentSelected}</p>
-        <Link
+        {can(perms, "resident.record", "read") && (
+          <Link
           href="/residents"
           className="text-sm font-medium text-primary hover:underline"
         >
           {t.residents.hub.backToResidents}
         </Link>
+        )}
       </main>
     );
   }

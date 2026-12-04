@@ -3,10 +3,10 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
+import { requirePermission } from "@/lib/permissions/require";
 import { chipFromSearch } from "@/lib/residents/microchip";
 import { ScanChipBox } from "./ScanChipBox";
 import { FocusSearch } from "./FocusSearch";
-import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/get-t";
 import { placeName } from "@/lib/enclosures/names";
 import { OFFSITE, tidiedQuery, toggleZone, zoneChipOrder } from "@/lib/enclosures/place";
@@ -56,8 +56,9 @@ export default async function ResidentsPage(props: PageProps<"/residents">) {
   const { t, locale } = await getT();
   const q = typeof searchParams.q === "string" ? searchParams.q.trim() : "";
 
-  const supabase = await createClient();
-  const perms = await loadPermissions();
+  // The doorway (#rshel): the list reads resident.record (the Download button below asks the same), so a login holding no
+  // card with it goes to /no-access, as /contacts does.
+  const { supabase, perms } = await requirePermission("resident.record", "read");
 
   // A chip scanner types 15 digits and presses Enter. An exact match goes
   // straight to that resident whatever the place, zone or deceased filters
@@ -402,8 +403,8 @@ export default async function ResidentsPage(props: PageProps<"/residents">) {
         sort={sort}
         sortLinks={sortLinks}
         exportHref={exportHref}
+        canRegister={can(perms, "resident.register")}
         actions={{
-          register: can(perms, "resident.register"),
           logImmunizations: can(perms, "medical.immunizations", "edit"),
           bookVisit: can(perms, "visit.book"),
           // The export route's own rule: the file needs a read of the record.
