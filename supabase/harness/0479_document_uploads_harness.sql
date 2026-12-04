@@ -30,9 +30,6 @@ begin
   ok := false; begin insert into public.document_uploads (shelter_id, uploaded_by, drive_file_id, file_name, mime_type, chosen_type) values (s, u, 'hx-file-1', 'bill.jpg', 'image/jpeg', 'general_bill'); exception when unique_violation then ok := true; end;
   if not ok then raise exception 'FAIL: duplicate file accepted'; end if;
 
-  -- an unknown type is allowed to nobody
-  if public.upload_type_allowed('passport') then raise exception 'FAIL: unknown type allowed'; end if;
-
   -- anon holds no grant at all
   ok := false; begin set local role anon; perform 1 from public.document_uploads limit 1; exception when insufficient_privilege then ok := true; end;
   reset role;

@@ -14,8 +14,8 @@
 ## 1. Scope and risk
 
 - [x] Change is described in one sentence: one new table recording an uploaded file, what the person said it was and what it became, plus the decision file the app half is built from
-- [x] Files/areas touched listed: `supabase/migrations/0479_document_uploads.sql`, `supabase/harness/0479_document_uploads_harness.sql`, `docs/decisions/2026-12-04-upload-centre-schema.md`, this plan. Nothing under `src/`
-- [x] Cards affected identified: none added or changed. Rows are readable and writable only through the activity each type's own action asks (`upload_type_allowed()`); there is no upload-centre card
+- [x] Files/areas touched listed: `supabase/migrations/0479_document_uploads.sql`, `supabase/migrations/0480_document_uploads_policies_by_card.sql`, the `definer_all` line in `docs/hard-coded-security-registry.json`, `supabase/harness/0479_document_uploads_harness.sql`, `docs/decisions/2026-12-04-upload-centre-schema.md`, this plan. Nothing under `src/`
+- [x] Cards affected identified: none added or changed. Rows are readable and writable only through the activity each type's own action asks (named in each 0480 policy); there is no upload-centre card
 - [x] Out of scope written down: every route, page, component and action, phase 2 (a model), video and website uploads
 
 ## 2. Automated gates
@@ -26,7 +26,7 @@
 
 ## 3. Schema and data
 
-- [x] Migration number 0479, confirmed by `check-migration-numbers.mjs` against `origin/main` (highest 0478)
+- [x] Migration numbers 0479 and 0480 (0480 added after CI's hard-coded-security and tenancy-migrations checks failed on 0479's first form; 0479 was then trimmed to the table, being unmerged), confirmed by `check-migration-numbers.mjs` against `origin/main` (highest 0478)
 - [x] Status reviewed: `--dry-run` reported 1 pending
 - [x] Dry-run reviewed: `0479 … ok`
 - [x] Applied to dev: `applying 0479_document_uploads.sql … ok`

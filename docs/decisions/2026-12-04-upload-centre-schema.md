@@ -2,7 +2,7 @@
 
 **Lutan, 2026-12-04:** build phase 1 now, without a model: one door, the person says what the document is, the right
 form opens with the file already on it; a model comes later to remove that question. **This PR is the schema
-(`0479_document_uploads.sql`) and this specification. It builds no screen, route or action.** Phase 2 (a model reading the
+(`0479_document_uploads.sql` the table, `0480_document_uploads_policies_by_card.sql` its policies and the registry line for `definer_all`) and this specification. It builds no screen, route or action.** Phase 2 (a model reading the
 document) is out of scope: production has no model configured (planner's Pi read, 2026-12-04).
 
 **Step zero, 2026-12-04, against `origin/main` at `7a371b3c0`:** `ls src/app | grep -i upload` is empty; `grep -rn "from an upload" src supabase`
@@ -27,7 +27,7 @@ where one exists, then clears the link and discards or re-types the upload. It d
 
 ## Access: no card of its own
 
-`document_uploads` is read and written only through `upload_type_allowed(chosen_type)`, which asks **the activity the type's own action asks**.
+`document_uploads` has one select, insert and update policy, each a `case chosen_type` naming `has_permission(...)` for **the activity the type's own action asks** (written out in each policy because CI reads policy text; there is no helper function).
 Nothing is granted by the table; a login holding none of the eight activities sees and writes nothing. Admin is untouched (the SQL
 function defers to `has_permission()`, which already short-circuits Admin). **There is no "upload centre" card and none may be added.**
 No role is read by key or name anywhere. Select is checked at read level for `medical.visits`; every write at the level the action asks.
@@ -53,7 +53,7 @@ location before deleting its control**, and report any this list missed. Net eff
 
 ## Each type offered, and the activity its action actually asks
 
-Read from the code, not from labels. `upload_type_allowed()` repeats the same activity so the table and the action cannot disagree.
+Read from the code, not from labels. The 0480 policies repeat the same activity so the table and the action cannot disagree.
 
 | `chosen_type` | Activity | Where the action asks it | Existing action that writes the record |
 |---|---|---|---|
