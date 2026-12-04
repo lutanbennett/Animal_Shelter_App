@@ -22,14 +22,14 @@ test("a correctly signed call verifies; a wrong body, key, stale time or missing
 });
 
 test("the display name is the shelter's own, via CooperJaidee; no shelter is the product name alone", () => {
-  assert.equal(authMailFrom("Lanna Care for Animals", shelterSenderName), '"Lanna Care for Animals (via CooperJaidee)" <noreply@cooperjaidee.org>');
+  assert.equal(authMailFrom("Example Shelter", shelterSenderName), '"Example Shelter (via CooperJaidee)" <noreply@cooperjaidee.org>');
   assert.equal(authMailFrom(null, shelterSenderName), '"CooperJaidee" <noreply@cooperjaidee.org>');
   assert.equal(authMailFrom("CooperJaidee", shelterSenderName), '"CooperJaidee" <noreply@cooperjaidee.org>');
   assert.equal(authMailFrom('Bad "Name"', shelterSenderName), '"Bad Name (via CooperJaidee)" <noreply@cooperjaidee.org>');
 });
 
 test("the shelter host comes from the link; junk gives none", () => {
-  assert.equal(redirectHost("https://Lanna.Example.org/auth/callback?next=/my"), "lanna.example.org");
+  assert.equal(redirectHost("https://Shelter.Example.org/auth/callback?next=/my"), "shelter.example.org");
   assert.equal(redirectHost("nonsense"), null);
   assert.equal(redirectHost(undefined), null);
 });
