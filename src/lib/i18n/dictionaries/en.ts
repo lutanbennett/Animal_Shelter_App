@@ -379,6 +379,7 @@ const en = {
       translations: "Translations",
       proposeTranslations: "Propose a Thai label",
       viewTranslations: "See the Thai queue",
+      approveProductTranslations: "Approve product site translations",
       projectFolders: "Look after project folders",
       foodForecast: "See the food forecast",
       medicineForecast: "See the medicine forecast",
@@ -1826,6 +1827,7 @@ const en = {
           propose_translations:
             "Suggest the Thai for a label and leave it waiting for someone to approve. It cannot approve a suggestion, its own included, and it cannot change the Thai the app is showing today.",
           project_folders: "Add, rename, move and delete project folders and write their stories. It does not add or remove photos or put a project on the public website: those are separate permissions.",
+          approve_product_translations: "Read and approve the Thai for the product site's own pages (the cooperjaidee.org words every shelter shows). It does not let you approve or change a shelter's own translations.",
           view_translations: "Read the Thai queue and the suggestions waiting in it, without changing anything: nothing to suggest, approve, reject or save.",
           medical_records: "Add and change a resident's medical history: visits, procedures, blood tests, prescriptions, immunizations, weight and diet, book vet visits, and record a death (the record is closed from that day; withdrawing it afterwards is a separate permission of its own, \"Withdraw a death recorded in error\"). Includes View medical.",
           view_medical: "Read a resident's medical history (visits, procedures, blood tests, prescriptions, immunizations, weight and diet) and the clinic list, without changing anything.",

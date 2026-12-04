@@ -27,6 +27,14 @@ export const ALLOWED = {
       "a re-owned role reads 0 rows. Stays owned by postgres and takes the tenant filter by hand in its join to user_roles " +
       "(multi-tenancy spike, 'What fought back' 2).",
   },
+  "function:public.approve_platform_translation": {
+    reason:
+      "NOT re-owned, on purpose (0477, #ptxlq): it writes a translations row whose shelter_id is NULL, and 0476's shelter_scope_update lets only a product administrator write that row, so under rls_definer it would refuse the card holder it exists for. Gated by has_permission('translations.product') (card approve_product_translations) and touches table_name = 'platform_content' rows only (docs/decisions/2026-12-04-product-translation-app.md; supabase/harness/approve_platform_translation.sql).",
+  },
+  "function:public.clear_platform_translation": {
+    reason:
+      "NOT re-owned, on purpose (0477, #ptxlq): the same reason as approve_platform_translation, which it sits beside. Gated by has_permission('translations.product') and touches table_name = 'platform_content' rows only.",
+  },
   "function:public.product_admin_login_exists": {
     reason:
       "reads auth.users, which a re-owned role is refused (42501), so it stays owned by postgres, as login_display_name does. Gated by is_product_admin() and aal2 (docs/decisions/2026-11-19-product-admin-state-schema.md).",
