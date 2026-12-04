@@ -11,13 +11,14 @@
 | PR | opened with this plan |
 | Tested by / date | Claude, 2026-12-04 |
 | Carries a migration? | no |
-| Tested at SHA | 43e967aa0 |
+| Tested at SHA | eaee6930d |
 
 ## 1. Scope and risk
 
 - [x] `/residents` now calls `requirePermission("resident.record", "read")`; an uncarded login gets `/no-access`
 - [x] Touched: `src/app/residents/page.tsx`, `scripts/check-permission-catalogue.mjs`, `docs/backlog.md`, a decision file
 - [x] Cards affected: every card opening `/residents` already holds `resident.record` at read; `view_translations` and who-and-where-only cards lose the shell. Admin unaffected (bypass); signed-out already goes to login
+- [x] Also gated what the new gate orphaned: five "back to residents" links (weight, diets, prescriptions, procedures, blood-tests /new) and the New resident button, found by CI's destination-activity check
 - [x] Out of scope: sweep of other uncarded pages, any card grant, any migration
 
 ## 2. Automated gates
@@ -26,10 +27,10 @@
 - [x] `node scripts/gates.mjs` — see below
 
 ```
-=== gates: typecheck exited 0 after 9s
-=== gates: lint exited 0 after 92s
-=== gates: test exited 0 after 55s
-=== gates: build exited 0 after 62s
+=== gates: typecheck exited 0 after 7s
+=== gates: lint exited 0 after 80s
+=== gates: test exited 0 after 52s
+=== gates: build exited 0 after 71s
 gates: typecheck=0 lint=0 test=0 build=0
 ```
 

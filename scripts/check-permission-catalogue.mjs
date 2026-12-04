@@ -221,20 +221,20 @@ const PINNED = {
   // The residents list: the doorway asks the activity its own read and Download ask (#rshel). No card with resident.record at read goes to /no-access.
   "/residents": { guards: ['requirePermission("resident.record", "read")'], decides: ["resident.register", "resident.record:read", "visit.book", "medical.immunizations", "resident.record"] },
   "/residents/new": { guards: ['requirePermission("resident.register")'], decides: [] },
-  "/weight/new": { guards: ['requirePermission("medical.weight", "edit")'], decides: [] },
+  "/weight/new": { guards: ['requirePermission("medical.weight", "edit")'], decides: ["resident.record:read"] },
   "/weight/[id]/edit": {
     guards: ['requirePermission("medical.weight", "edit")'],
     decides: [],
   },
-  "/prescriptions/new": { guards: ['requirePermission("medical.prescriptions", "edit")'], decides: [] },
+  "/prescriptions/new": { guards: ['requirePermission("medical.prescriptions", "edit")'], decides: ["resident.record:read"] },
   "/prescriptions/[id]/edit": {
     guards: ['requirePermission("medical.prescriptions", "edit")'],
     decides: [],
   },
-  "/procedures/new": { guards: ['requirePermission("medical.procedures", "edit")'], decides: ["resident.microchip"] },
-  "/blood-tests/new": { guards: ['requirePermission("medical.blood_tests", "edit")'], decides: [] },
+  "/procedures/new": { guards: ['requirePermission("medical.procedures", "edit")'], decides: ["resident.microchip", "resident.record:read"] },
+  "/blood-tests/new": { guards: ['requirePermission("medical.blood_tests", "edit")'], decides: ["resident.record:read"] },
   "/immunizations/new": { guards: ['requirePermission("medical.immunizations", "edit")'], decides: [] },
-  "/diets/new": { guards: ['requirePermission("medical.diet", "edit")'], decides: [] },
+  "/diets/new": { guards: ['requirePermission("medical.diet", "edit")'], decides: ["resident.record:read"] },
   "/diets/[id]/edit": {
     guards: ['requirePermission("medical.diet", "edit")'],
     decides: [],
