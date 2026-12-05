@@ -406,7 +406,7 @@ const en = {
     heroHeading: "Every street dog and cat deserves a second chance.",
     /** The hero paragraph when /admin/website has no tagline. */
     heroLead:
-      "We rescue, treat and care for dogs and cats at our shelter near Chiang Mai — and find loving homes for as many as we can. The rest stay with us, safe and cared for, for life.",
+      "We rescue, treat and care for dogs and cats at our shelter — and find loving homes for as many as we can. The rest stay with us, safe and cared for, for life.",
     meetAnimals: "Meet the animals",
     /**
      * The hero's second button. "Give monthly" until 2026-10-14: there is no
@@ -462,9 +462,9 @@ const en = {
       },
     },
     /** Open Graph description when no tagline is set. */
-    shareFallback: "A non-profit rescue shelter for dogs and cats in Mae Wang, Chiang Mai.",
+    shareFallback: "A non-profit rescue shelter for dogs and cats.",
     /** The window title and search-result title: the name, then what and where (review 2026-10-13, §8.3). */
-    metaTitle: "{shelter} — dog and cat rescue, Mae Wang, Chiang Mai",
+    metaTitle: "{shelter} — dog and cat rescue",
   },
 
   /** The footer on every public page. */
