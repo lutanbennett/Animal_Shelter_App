@@ -66,9 +66,19 @@ export function siteHosts(env: Record<string, string | undefined> = process.env)
   return [...new Set(hosts.flatMap((h) => (h.startsWith("www.") ? [h] : [h, `www.${h}`])))];
 }
 
-/** `allowedOrigins` patterns for next.config.ts. */
+/**
+ * `allowedOrigins` patterns for next.config.ts: every configured host (with www.), plus `*.<platform host>`.
+ *
+ * The wildcard is for per-shelter addresses (`trial-1.cooperjaidee.org`, #trlgs): the list is baked at BUILD time,
+ * so without it a new shelter's address answered every page and refused every Server Action (HTTP 500, React #441)
+ * until a deploy added it. Lutan chose it 2026-12-05. Next matches `*` against exactly ONE label and never the bare
+ * name, so the bare platform host and its www. form stay listed explicitly (siteHosts() already carries them).
+ * Deliberately NOT in siteHosts(): isSiteHostname() and the proxy must not treat every subdomain as a configured address.
+ */
 export function siteAllowedOrigins(env: Record<string, string | undefined> = process.env): string[] {
-  return siteHosts(env);
+  const platform = platformHost(env);
+  const base = platform ? platform.replace(/^www\./, "") : null;
+  return [...siteHosts(env), ...(base ? [`*.${base}`] : [])];
 }
 
 /** Whether `hostname` (no port) is one of the configured addresses. */

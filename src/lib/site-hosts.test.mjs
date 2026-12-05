@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { hostRedirect, isPlatformHostname, jobLinkOrigin, platformRedirect, isSplit, requestHost, siteAllowedOrigins, SITE_HOST_VARS } from "./site-hosts.ts";
+import { hostRedirect, isPlatformHostname, isSiteHostname, jobLinkOrigin, platformRedirect, isSplit, requestHost, siteAllowedOrigins, SITE_HOST_VARS } from "./site-hosts.ts";
 import { isPublicPage } from "./public-paths.ts";
 
 const split = { APP_HOST: "app.example.org", PUBLIC_HOST: "site.example.net" };
@@ -53,10 +53,22 @@ test("allowed origins are the two addresses and www of each", () => {
   assert.deepEqual(siteAllowedOrigins({}), []);
 });
 
+test("the platform host adds a one-label wildcard and keeps the bare name and www listed (#trlgs)", () => {
+  const plat = { APP_HOST: "app.example.org", PUBLIC_HOST: "site.example.net", PLATFORM_HOST: "cooper.example.com" };
+  const o = siteAllowedOrigins(plat);
+  assert.ok(o.includes("cooper.example.com"), "bare host: * never matches it");
+  assert.ok(o.includes("www.cooper.example.com"));
+  assert.ok(o.includes("*.cooper.example.com"));
+  for (const p of o) assert.match(p, /^(\*\.)?[a-z0-9.-]+$/); // `*.` only as the first label, as Next accepts
+  assert.equal(o.filter((p) => p.includes("*")).length, 1);
+  assert.equal(isSiteHostname("trial-1.cooper.example.com", plat), false); // the wildcard is not a configured address
+  assert.deepEqual(siteAllowedOrigins({ ...plat, PLATFORM_HOST: "www.cooper.example.com" }).filter((p) => p.includes("*")), ["*.cooper.example.com"]);
+});
+
 const plat = { ...split, PLATFORM_HOST: "cooper.example.com" };
 
 test("the platform host is a third address in the allowed origins, with www", () => {
-  assert.deepEqual(siteAllowedOrigins(plat).sort(), ["app.example.org", "cooper.example.com", "site.example.net", "www.app.example.org", "www.cooper.example.com", "www.site.example.net"]);
+  assert.deepEqual(siteAllowedOrigins(plat).sort(), ["*.cooper.example.com", "app.example.org", "cooper.example.com", "site.example.net", "www.app.example.org", "www.cooper.example.com", "www.site.example.net"]);
   assert.equal(isPlatformHostname("www.cooper.example.com", plat), true);
   assert.equal(isPlatformHostname("app.example.org", plat), false);
   assert.equal(isPlatformHostname("cooper.example.com", split), false);
