@@ -328,7 +328,8 @@ export default async function WelcomePage() {
             )}
             </div>
             <Image
-              src="/lca-logo-transparent.png"
+              src={content?.logo_drive_file_id ? driveImageUrl(content.logo_drive_file_id) : "/cooper-jaidee-icon.svg"}
+              unoptimized={!content?.logo_drive_file_id}
               alt=""
               width={240}
               height={240}

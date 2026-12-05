@@ -147,6 +147,7 @@ function draw(
  */
 export function MemeMaker({
   photoSrc,
+  logoSrc,
   sourceKind,
   sourceFileId,
   residentLabel,
@@ -156,6 +157,8 @@ export function MemeMaker({
 }: {
   /** What to draw: the photo route for a filed photo, or a blob: URL for an uploaded one (never sent anywhere). */
   photoSrc: string;
+  /** This shelter's own logo (else the product mark), the watermark (#lcalg). */
+  logoSrc: string;
   sourceKind: SourceKind;
   /** The Drive file the photo came from; null for an upload, which is filed against nothing. */
   sourceFileId: string | null;
@@ -187,7 +190,7 @@ export function MemeMaker({
 
   useEffect(() => {
     let alive = true;
-    Promise.all([loadFont(), loadImage(photoSrc), loadImage("/lca-logo.jpg").catch(() => null)])
+    Promise.all([loadFont(), loadImage(photoSrc), loadImage(logoSrc).catch(() => null)])
       .then(([, p, l]) => {
         if (!alive) return;
         setPhoto(p);
@@ -197,7 +200,7 @@ export function MemeMaker({
     return () => {
       alive = false;
     };
-  }, [photoSrc]);
+  }, [photoSrc, logoSrc]);
 
   useEffect(() => {
     if (photo && canvas.current) draw(canvas.current, photo, logo, { top, bottom, style, crop, logoOn });
