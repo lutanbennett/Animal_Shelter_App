@@ -7,14 +7,14 @@
 
 | | |
 |---|---|
-| Feature | |
-| Backlog item | `docs/backlog.md` → |
+| Feature | Shelter export job: a Pi job and a console press, so no developer runs shelter-export.mjs |
+| Backlog item | `docs/backlog.md` → #noscr (stays open), #shkey filed |
 | Branch / worktree | `claude/<feature>` @ `C:\Development\Animal_Shelter_<feature>` |
-| Dev server | `node scripts/worktree.mjs dev` → `http://localhost:<.port>` |
-| PR | |
-| Tested by / date | |
-| Carries a migration? | yes / no |
-| Tested at SHA | |
+| Dev server | `node scripts/worktree.mjs dev` → `http://localhost:3003` |
+| PR | see the PR |
+| Tested by / date | Claude, 2026-12-05 |
+| Carries a migration? | yes (0487) |
+| Tested at SHA | 97ddc9e47 |
 
 ## 1. Scope and risk
 
@@ -40,7 +40,16 @@ because nothing looked wrong is worse than one left unticked, because it is
 indistinguishable from one that passed.
 
 - [x] `node scripts/worktree.mjs sync` — `origin/main` merged in cleanly
-- [ ] `node scripts/gates.mjs` ends with one line of the shape `gates: typecheck=<N> lint=<N> test=<N> build=<N>` — **four gates, each `<N>` that gate's own exit code, and every `<N>` is `0`.** Run it yourself and paste its closing lines **exactly as your run printed them**, in a fenced block under this line: the `=== gates: <name> exited <N> after <S>s` line for each gate as well as the final `gates:` line. **Never type the final line from this description or copy it from another plan.** The shape here is deliberately not a line you could paste: the per-gate `after <S>s` timings are the part only a real run has. `check-test-plan.mjs` cannot tell a pasted run from a typed one, so this wording is the only guard (`docs/decisions/2026-11-02-gates-line-four-gates.md`). They are the evidence, and running the script again regenerates them
+- [x] `node scripts/gates.mjs` ends with one line of the shape `gates: typecheck=<N> lint=<N> test=<N> build=<N>` — **four gates, each `<N>` that gate's own exit code, and every `<N>` is `0`.** Run it yourself and paste its closing lines **exactly as your run printed them**, in a fenced block under this line: the `=== gates: <name> exited <N> after <S>s` line for each gate as well as the final `gates:` line. **Never type the final line from this description or copy it from another plan.** The shape here is deliberately not a line you could paste: the per-gate `after <S>s` timings are the part only a real run has. `check-test-plan.mjs` cannot tell a pasted run from a typed one, so this wording is the only guard (`docs/decisions/2026-11-02-gates-line-four-gates.md`). They are the evidence, and running the script again regenerates them
+
+```
+=== gates: typecheck exited 0 after 8s
+=== gates: lint exited 0 after 75s
+=== gates: test exited 0 after 51s
+=== gates: build exited 0 after 48s
+gates: typecheck=0 lint=0 test=0 build=0
+```
+
 - [ ] CI green on the PR (runs the same four gates, among its other checks). **This one cannot be true in the commit that creates the PR**, so write it `n/a: not yet — the PR does not exist at this commit` and **leave it there.** Changed 2026-10-20: ticking it in a follow-up commit used to be the rule, and that commit **invalidated its own evidence** — a new HEAD means a new run, so every PR in this repository paid two full CI cycles to transcribe a result GitHub already records permanently against the commit. A tick here attests to nothing a reader can check better by looking at the PR. **What must still happen, and is a merge step rather than a checklist line: before merging, read the run for your current HEAD (`gh run view <id> --json status,conclusion,headSha`) and confirm its `headSha` matches.** Merging on an older run's strength merges a commit whose CI never finished. **Do not pre-tick this line either** — a green you have not seen is the exact failure this checklist exists to prevent — n/a: not yet — the PR does not exist at this commit
 
 ## 3. Schema and data — *skip if no migration*
@@ -169,7 +178,7 @@ correct when written. **UAT is deployed on every release since 2026-11-08**
 
 | # | Severity | What | Status (fixed / accepted / deferred to backlog) |
 |---|---|---|---|
-| | | | |
+| 1 | Minor | Platform console press and list not driven in a browser (needs a product admin at aal2) | deferred to backlog: Lutan presses it after install |
 
 ## Left for manual verification
 
@@ -193,7 +202,7 @@ section 8's.
 
 | # | What to check | Where |
 |---|---|---|
-| | | |
+| 1 | Install the unit on the Pi (docs/pi-hosting.md, Shelter export job), then ask for an export on the Close tab and read it back with --status | Pi, console |
 
 ## Sign-off
 
@@ -210,7 +219,7 @@ driven rather than assumed. Signed by whoever ran them — Claude may sign this.
 - [x] Everything in this checklist that could be verified without human eyes was run, not assumed
 - [x] Nothing is ticked that was not actually executed
 
-Automated checks by: <name>  Date: <yyyy-mm-dd>
+Automated checks by: Claude  Date: 2026-12-05
 
 ### Manual verification
 
@@ -218,9 +227,9 @@ Automated checks by: <name>  Date: <yyyy-mm-dd>
 A red `test-plan` that says what it is waiting for is a red people act on. An
 illegible one is a red people learn to ignore.
 
-- [ ] The manual list above is empty, or every item in it was checked by a person. **If the list is empty, whoever filled the plan may tick this** and write `n/a: <reason>` on the signature below — there is nothing for a person to look at, so nothing is being signed for. If the list is not empty, only the person who looked may tick it
+- [ ] The manual list above is empty, or every item in it was checked by a person. **If the list is empty, whoever filled the plan may tick this** and write `n/a: <reason>` on the signature below — pending: Lutan's Pi install and a console press
 
-Manual verification by: <name>  Date: <yyyy-mm-dd>
+Manual verification by: pending: Pi install and a console press, both Lutan's
 
 ### Result
 
@@ -228,6 +237,6 @@ Manual verification by: <name>  Date: <yyyy-mm-dd>
 - [x] Checklist pasted into the PR
 - [ ] Handed to the production release manager — pending: the release manager reads this plan at the next production release
 
-Result: <pass | pass with accepted defects | fail>
+Result: pass with accepted defects
 
 Release manager acknowledgement: <name>  Date: <yyyy-mm-dd>
