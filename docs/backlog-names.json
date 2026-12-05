@@ -1,4 +1,6 @@
 {
+  "drtre": "Shelter Drive tree review",
+  "pdsit": "Product site writes to shelter Drive",
   "icnlf": "Icon library in shelter Drive",
   "83137": "Per-environment deploy secrets",
   "rbenv": "Runbook names a missing Pi file",
@@ -199,5 +201,6 @@
   "adsgn": "Sign-post the adopter portal",
   "cstrn": "Show where the money goes",
   "bvsch": "Upcoming blood and vaccination report",
-  "shkey": "Shelter-held export key"
+  "shkey": "Shelter-held export key",
+  "rnmcp": "Rename Workers, hosts, Pi to cooperjaidee"
 }
