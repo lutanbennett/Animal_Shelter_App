@@ -24,3 +24,10 @@ Notes on what the templates can and cannot do:
   mail's sender name already carries the shelter. Naming the shelter would need user metadata set at invite time: not built.
 - Each is about 2.3 KB, far under Gmail's 102 KB clip.
 - The app's own mail (supplier orders, status alerts) uses the same look through `src/lib/mail-layout.ts`.
+
+## Since the Send Email hook (#snam2, 2026-12-04)
+The sign-in link and password reset are rendered by `POST /api/auth/send-email` in this repository **once the hook is registered**, and
+they now use the same layout (`authMail()` + `renderMail()`, plain text included). Until the hook is registered in a project's
+dashboard, Supabase still sends its own mail from the templates above, so pasting them is still the way to make the mail look right
+**today**. **Invite** is not covered by the hook (it refuses any action but magiclink and recovery), so `invite.html` is needed even after
+the hook is live.
