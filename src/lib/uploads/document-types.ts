@@ -24,6 +24,8 @@ export const OFFERABLE_TYPES: readonly DocumentType[] = [
   "utility_bill",
   "maintenance_bill",
   "stock_receipt",
+  "blood_work",
+  "clinic_visit_report",
   "resident_photo",
   "shelter_photo",
 ];
@@ -57,6 +59,10 @@ export function offeredTypes(perms: Permissions | null, onResident: boolean): Do
         return can(perms, "maintenance.bills");
       case "stock_receipt":
         return can(perms, "stock.delivery");
+      case "blood_work":
+        return onResident && can(perms, "medical.blood_tests");
+      case "clinic_visit_report":
+        return onResident && can(perms, "medical.visits", "edit");
       case "resident_photo":
         return onResident && can(perms, "photos.resident_add") && photoCategoriesFor(perms).length > 0;
       case "shelter_photo":

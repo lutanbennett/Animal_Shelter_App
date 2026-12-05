@@ -136,6 +136,10 @@ export function UploadCentreSheet({
     setBusy(true);
     setError(null);
     try {
+      if (STAGED_TYPES.includes(type)) {
+        await submitStaged(type, file);
+        return;
+      }
       const body = new FormData();
       body.set("file", file);
       let url = "/api/bills/new";
