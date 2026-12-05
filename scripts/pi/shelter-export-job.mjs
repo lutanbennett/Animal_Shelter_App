@@ -95,6 +95,7 @@ for (const p of pending) { // one at a time, oldest first
     console.log(`shelter-export-job: ${key} done -> ${out}`);
   } catch (e) {
     failed++;
+    fs.rmSync(out, { recursive: true, force: true }); // a failed run leaves no half-written folder behind
     await finish({ status: "failed", error: String(e.message).slice(0, 800) }).catch(() => {});
     console.error(`shelter-export-job: ${key ?? p.subject_shelter_id} FAILED: ${e.message}`);
   }

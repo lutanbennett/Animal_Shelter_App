@@ -723,6 +723,45 @@ export async function wipeTrialSample(shelterId: string, expected: number, reque
   });
 }
 
+export type ExportRequestRow = { id: string; requested_at: string; readable: boolean; status: string; finished_at: string | null; file_path: string | null; rows_exported: number | null; error: string | null };
+
+/**
+ * Ask for a shelter's own export (#noscr). The export is performed LATER by the job on the Pi (scripts/pi/shelter-export-job.mjs),
+ * which holds the Management API token and the age recipient; this press only writes the request. Same gate as every press here:
+ * a product administrator at the second step, asked of the database function itself (0487).
+ */
+export async function requestShelterExport(shelterId: string, readable: boolean, requestId: string | null): Promise<ActionResult> {
+  const { t } = await getT();
+  const e = t.admin.productAdmin.errors;
+  const p = t.admin.productAdmin;
+  const supabase = await createClient();
+  return runWriteAction("productAdmin.requestShelterExport", write(t), { id: requestId, action: "productAdmin.requestShelterExport", db: supabase }, async () => {
+    if (!(await isProductAdmin())) return { ok: false, error: e.notProductAdmin };
+    if (!(await hasTwoStep())) return { ok: false, error: e.needsTwoStep };
+    if (!UUID.test(shelterId)) return { ok: false, error: e.badHost };
+    const { error } = await supabase.rpc("product_admin_request_shelter_export", { p_shelter: shelterId, p_readable: readable === true });
+    if (error) {
+      if (error.code === "XR001") return { ok: false, error: p.exportAlready };
+      const msg = shelterError(e, error.code, p.exportAlready, e.badHost, "asking for the export");
+      return msg ? { ok: false, error: msg } : databaseFailure("productAdmin.requestShelterExport", error, t.common);
+    }
+    revalidatePath("/platform");
+    return { ok: true };
+  });
+}
+
+/** The latest few export requests of one shelter, for the console to show beside the press. */
+export async function listShelterExportRequests(shelterId: string): Promise<ActionResult<{ rows: ExportRequestRow[] }>> {
+  const { t } = await getT();
+  const e = t.admin.productAdmin.errors;
+  const supabase = await createClient();
+  if (!(await isProductAdmin())) return { ok: false, error: e.notProductAdmin };
+  if (!UUID.test(shelterId)) return { ok: false, error: e.badHost };
+  const { data, error } = await supabase.rpc("product_admin_shelter_export_requests", { p_shelter: shelterId });
+  if (error) return databaseFailure("productAdmin.listShelterExportRequests", error, t.common);
+  return { ok: true, rows: (data ?? []) as ExportRequestRow[] };
+}
+
 /**
  * Convert a trial into a live shelter AND replace it in the pool in the same sitting (#sndpt, answer (c)). The database makes the
  * replacement and its trial-<n> address marked to attach; here the address is attached at Cloudflare at once when

@@ -34,6 +34,9 @@ import {
   retireTrialShelter,
   countTrialSampleWipe,
   wipeTrialSample,
+  requestShelterExport,
+  listShelterExportRequests,
+  type ExportRequestRow,
   makeTrialShelter,
   convertTrialShelter,
   setShelterKey as renameShelterKey,
@@ -410,6 +413,21 @@ export function ProductAdminPanel({
       const r = await call((id) => wipeTrialSample(s.id, n, id));
       setWipeCounts((c) => ({ ...c, [s.id]: null })); // a number is good for one press, whatever happened
       say(`trial:${s.id}`, r.ok, r.ok ? p.trialWipeDone(r.removed) : (r.error ?? ""));
+    });
+  };
+  /** Asking for a shelter's export (#noscr): the Pi job performs it, so this only writes the request and shows how earlier ones went. */
+  const [exportRows, setExportRows] = useState<Record<string, ExportRequestRow[]>>({});
+  const checkExports = (s: ShelterRow) => {
+    startTransition(async () => {
+      const r = await listShelterExportRequests(s.id);
+      if (!r.ok) return say(`export:${s.id}`, false, r.error ?? "");
+      setExportRows((c) => ({ ...c, [s.id]: r.rows }));
+    });
+  };
+  const askExport = (s: ShelterRow, readable: boolean) => {
+    startTransition(async () => {
+      const r = await call((id) => requestShelterExport(s.id, readable, id));
+      say(`export:${s.id}`, r.ok, r.ok ? p.exportAsked : (r.error ?? ""));
     });
   };
   const trialBadge = (s: ShelterRow) =>
@@ -1311,6 +1329,32 @@ export function ProductAdminPanel({
                   )}
                 </div>
                 {note(`trial:${s.id}`)}
+              </section>
+            )}
+            {tab === "close" && canWrite && (
+              <section className="flex flex-col gap-2">
+                <h3 className={h4}>{p.exportTitle}</h3>
+                <p className="max-w-prose text-xs text-muted">{p.exportNote}</p>
+                <div className="flex flex-wrap items-end gap-3">
+                  <ActionButton icon={ACTION_ICONS.edit} variant="secondary" compact disabled={pending} onClick={() => askExport(s, false)}>
+                    {p.exportAsk}
+                  </ActionButton>
+                  <ActionButton icon={ACTION_ICONS.edit} variant="secondary" compact disabled={pending} onClick={() => askExport(s, true)}>
+                    {p.exportAskReadable}
+                  </ActionButton>
+                  <ActionButton icon={ACTION_ICONS.edit} variant="secondary" compact disabled={pending} onClick={() => checkExports(s)}>
+                    {p.exportCheck}
+                  </ActionButton>
+                </div>
+                {exportRows[s.id] && (
+                  <ul className="flex max-w-prose flex-col gap-1 text-xs text-muted">
+                    {exportRows[s.id].length === 0 && <li>{p.exportNone}</li>}
+                    {exportRows[s.id].map((x) => (
+                      <li key={x.id}>{p.exportLine(x.requested_at.slice(0, 16).replace("T", " "), x.status, x.readable, x.file_path, x.rows_exported, x.error)}</li>
+                    ))}
+                  </ul>
+                )}
+                {note(`export:${s.id}`)}
               </section>
             )}
             {tab === "close" && canWrite && (
