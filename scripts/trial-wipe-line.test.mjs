@@ -2,7 +2,8 @@
 // function cannot import a script. This fails the day the two differ, which would make the press delete (or spare) a table the
 // script does not. #noscr; docs/decisions/2026-12-05-trial-sample-wipe-press.md.
 import { readFileSync, readdirSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
 import { KEEP_TABLES } from "./lib/keep-and-clear.mjs";
 import { NEVER_WIPED } from "./lib/trial-shelter.mjs";
 
@@ -16,8 +17,8 @@ for (const f of files) {
 }
 
 describe("trial_wipe_kept_tables() against the script's keep-and-clear line", () => {
-  it("exists", () => expect(list).not.toBeNull());
+  it("exists", () => assert.notEqual(list, null));
   it("is exactly KEEP_TABLES plus NEVER_WIPED", () => {
-    expect([...(list ?? [])].sort()).toEqual([...new Set([...KEEP_TABLES, ...NEVER_WIPED])].sort());
+    assert.deepEqual([...(list ?? [])].sort(), [...new Set([...KEEP_TABLES, ...NEVER_WIPED])].sort());
   });
 });
