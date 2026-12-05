@@ -214,6 +214,7 @@ export function BloodTestForm({
       ) : (
       <div className="flex flex-col gap-2">
         <span className="text-sm font-medium text-muted">{t.bloodTests.files}</span>
+        {stagedUpload && <p className="text-sm font-medium">{t.uploadCentre.attachedFile(stagedUpload.fileName)}</p>}
         <p className="text-xs text-muted">{t.bloodTests.attachHint}</p>
         <FileDropZone
           label={t.bloodTests.uploader.dropHere}

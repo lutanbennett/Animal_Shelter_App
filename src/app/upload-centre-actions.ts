@@ -5,7 +5,8 @@ import { getT } from "@/lib/i18n/get-t";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { loadPermissions } from "@/lib/permissions/load";
 import { runWriteAction, type ActionResult } from "@/lib/action-result";
-import { isDocumentType, offeredTypes } from "@/lib/uploads/document-types";
+import { can } from "@/lib/permissions/can";
+import { isDocumentType, offeredTypes, STAGED_TYPES } from "@/lib/uploads/document-types";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -97,6 +98,6 @@ export async function discardDocumentUpload(uploadId: string, requestId: string 
  * What the person finally picks still lands in chosen_type. Phase 1 uploads through the type's own route after the pick, so
  * the stored-file-before-the-pick half is still to build: see this PR's body.
  */
-export async function suggestDocumentType(_uploadId: string): Promise<{ type: string; confidence: number; by: string } | null> {
+export async function suggestDocumentType(_driveFileId: string): Promise<{ type: string; confidence: number; by: string } | null> {
   return null;
 }

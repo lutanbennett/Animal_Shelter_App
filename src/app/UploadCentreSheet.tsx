@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { FilePlus2, X } from "lucide-react";
@@ -42,6 +43,80 @@ export function UploadCentreSheet({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<Done | null>(null);
+  // The file stored once in Drive before the person says what it is (/api/uploads/stage); only the staged types are filed from it.
+  const [staged, setStaged] = useState<{ driveFileId: string; fileName: string; mimeType: string } | null>(null);
+  const [staging, setStaging] = useState(false);
+  const [visits, setVisits] = useState<VisitChoice[]>([]);
+  const [visitId, setVisitId] = useState("");
+  const router = useRouter();
+  const register = useWriteCall();
+  const wantsStaging = residentId != null && types.some((k) => STAGED_TYPES.includes(k));
+
+  useEffect(() => {
+    if (type !== "clinic_visit_report" || !residentId) return;
+    let live = true;
+    void listVisitsForReport(residentId).then((v) => {
+      if (!live) return;
+      setVisits(v);
+      setVisitId(v[0]?.id ?? "");
+    });
+    return () => {
+      live = false;
+    };
+  }, [type, residentId]);
+
+  async function stage(f: File) {
+    setStaged(null);
+    if (!wantsStaging) return;
+    setStaging(true);
+    try {
+      const body = new FormData();
+      body.set("file", f);
+      const res = await fetch("/api/uploads/stage", { method: "POST", body });
+      const json = (await res.json().catch(() => ({}))) as { error?: string; driveFileId?: string; fileName?: string; mimeType?: string };
+      if (res.ok && json.driveFileId) setStaged({ driveFileId: json.driveFileId, fileName: json.fileName ?? f.name, mimeType: json.mimeType ?? f.type });
+      else setError(json.error ?? u.errors.generic);
+    } catch {
+      setError(u.errors.generic);
+    } finally {
+      setStaging(false);
+    }
+  }
+
+  async function submitStaged(chosen: DocumentType, f: File) {
+    if (!residentId) return setError(u.errors.generic);
+    if (chosen === "clinic_visit_report" && !visitId) return setError(u.noVisit);
+    let s = staged;
+    if (!s) {
+      // The early upload failed or has not finished: store it now, still before any form or filing.
+      const body = new FormData();
+      body.set("file", f);
+      const res = await fetch("/api/uploads/stage", { method: "POST", body });
+      const json = (await res.json().catch(() => ({}))) as { error?: string; driveFileId?: string; fileName?: string; mimeType?: string };
+      if (!res.ok || !json.driveFileId) return setError(json.error ?? u.errors.generic);
+      s = { driveFileId: json.driveFileId, fileName: json.fileName ?? f.name, mimeType: json.mimeType ?? f.type };
+      setStaged(s);
+    }
+    const reg = await register((id) => registerStagedUpload({ chosenType: chosen, driveFileId: s.driveFileId, fileName: s.fileName, mimeType: s.mimeType, residentId }, id));
+    if (!reg.ok || !("uploadId" in reg)) return setError(reg.ok ? u.errors.generic : (reg.error ?? u.errors.generic));
+    if (chosen === "blood_work") {
+      // The activity's own form opens with the file already on it; its Save files the file by reference.
+      setOpen(false);
+      router.push(`/blood-tests/new?residentId=${residentId}&upload=${reg.uploadId}`);
+      return;
+    }
+    const res = await fetch(`/api/uploads/${reg.uploadId}/attach`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ownerId: visitId }),
+    });
+    const json = (await res.json().catch(() => ({}))) as { error?: string };
+    if (!res.ok) {
+      setDone({ uploadId: reg.uploadId, type: chosen, message: u.stagedNotFiled, href: null });
+      return setError(json.error ?? u.errors.generic);
+    }
+    setDone({ uploadId: reg.uploadId, type: chosen, message: u.doneReport, href: null });
+  }
   const input = useRef<HTMLInputElement>(null);
   const record = useWriteCall();
   const discard = useWriteCall();
@@ -158,7 +233,11 @@ export function UploadCentreSheet({
               >
                 <label className="flex flex-col gap-1">
                   {u.chooseFile}
-                  <input ref={input} type="file" accept="image/*,application/pdf" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+                  <input ref={input} type="file" accept="image/*,application/pdf" onChange={(e) => {
+                      const f = e.target.files?.[0] ?? null;
+                      setFile(f);
+                      if (f) void stage(f);
+                    }} />
                 </label>
                 <label className="flex flex-col gap-1">
                   {u.whatIs}
@@ -177,6 +256,15 @@ export function UploadCentreSheet({
                     </select>
                   </label>
                 )}
+                {type === "clinic_visit_report" && (
+                  <label className="flex flex-col gap-1">
+                    {u.whichVisit}
+                    <select value={visitId} onChange={(e) => setVisitId(e.target.value)} className="rounded border border-border bg-background px-3 py-2">
+                      {visits.length === 0 && <option value="">{u.noVisit}</option>}
+                      {visits.map((v) => <option key={v.id} value={v.id}>{v.label}</option>)}
+                    </select>
+                  </label>
+                )}
                 {(type === "resident_photo" || type === "shelter_photo") && (
                   <label className="flex flex-col gap-1">
                     {u.dateTaken}
@@ -184,7 +272,7 @@ export function UploadCentreSheet({
                   </label>
                 )}
                 {error && <p role="alert" className="text-red-700">{error}</p>}
-                <button type="submit" disabled={!file || !type || busy} className="rounded bg-primary px-4 py-2 font-medium text-primary-foreground disabled:opacity-50">
+                <button type="submit" disabled={!file || !type || busy || staging} className="rounded bg-primary px-4 py-2 font-medium text-primary-foreground disabled:opacity-50">
                   {busy ? u.sending : u.send}
                 </button>
               </form>
