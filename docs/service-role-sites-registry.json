@@ -272,6 +272,11 @@
       "reason": "The user_roles read carries .eq(\"shelter_id\", acting shelter) and refuses with no acting shelter; the login list is matched against that shelter staff only. Returns one boolean, never shown to the caller."
     },
     {
+      "id": "src/lib/uploads/staged-sweep.ts#runStagedSweep",
+      "classification": "cross-shelter",
+      "reason": "Housekeeping sweep: reads every document_uploads.drive_file_id (a superset only ever keeps more files) and acts on the environment Drive, by age; run by the bearer-keyed cron route."
+    },
+    {
       "id": "src/lib/animal-reports/photo-retention.ts#runReportPhotoRetention",
       "classification": "cross-shelter",
       "reason": "Retention sweep: clears expired report photos across every shelter's animal_reports, run by the bearer-keyed cron route. A platform job by design; it acts by age, not by tenant."
@@ -597,6 +602,11 @@
       "id": "worker/index.mjs#runReportPhotoRetention",
       "classification": "cross-shelter",
       "reason": "Bearer-token call to the app's own /api/animal-reports/photo-retention route (recorded under sites); the daily clean-up. The Worker itself writes nothing."
+    },
+    {
+      "id": "worker/index.mjs#runStagedOrphanSweep",
+      "classification": "cross-shelter",
+      "reason": "Bearer-token call to the app's own /api/uploads/staged-sweep route (recorded under sites); the daily staged-upload sweep. The Worker itself writes nothing."
     },
     {
       "id": "worker/index.mjs#runStatusAlerts",
