@@ -15,28 +15,30 @@ import { lineLink, pairedText, socialLinks, visitingHoursLines } from "@/lib/sit
  * to its own domain is a setting, never a sweep of these files.
  */
 
-/** The logo in public/, the one static file the proxy lets a visitor fetch. */
-export const LOGO_PATH = "/lca-logo.jpg";
+/** The PRODUCT mark in public/ (never another shelter's logo, #lcalg/#hrotx); fetchable with no session, see public-paths.ts. */
+export const PRODUCT_MARK_PATH = "/cooper-jaidee-icon.svg";
 
 /**
  * The share picture for a page that has none of its own: the hero photo
- * from Settings → Website, else the logo. Both are reachable with no
+ * from Settings → Website, else the shelter's own logo (Settings → Website), else the product mark. All are reachable with no
  * session — the hero through the photo proxy, which serves any file a
  * public view shows (0084), the logo as a static file — because Facebook,
  * LINE and Google fetch a share picture anonymously.
  */
 export function defaultShareImage(
-  content: Pick<SiteContent, "hero_drive_file_id" | "hero_alt" | "hero_alt_th"> | null,
+  content: Pick<SiteContent, "hero_drive_file_id" | "logo_drive_file_id" | "hero_alt" | "hero_alt_th"> | null,
   locale: Locale,
   appName: string,
-): { url: string; alt: string } {
+): { url: string; alt: string; card?: "summary" } {
   if (content?.hero_drive_file_id) {
     return {
       url: driveImageUrl(content.hero_drive_file_id, 1200),
       alt: pairedText(locale, content.hero_alt, content.hero_alt_th) || appName,
     };
   }
-  return { url: LOGO_PATH, alt: appName };
+  // A logo is near-square, so it reads as a plain summary card, as the product mark does.
+  if (content?.logo_drive_file_id) return { url: driveImageUrl(content.logo_drive_file_id, 1200), alt: appName, card: "summary" };
+  return { url: PRODUCT_MARK_PATH, alt: appName, card: "summary" };
 }
 
 /**
@@ -45,14 +47,14 @@ export function defaultShareImage(
  * the near-square logo reads better as a plain summary card.
  */
 export function shareImageMetadata(
-  image: { url: string; alt: string },
+  image: { url: string; alt: string; card?: "summary" },
   title: string,
   description: string,
 ): { images: NonNullable<Metadata["openGraph"]>["images"]; twitter: Metadata["twitter"] } {
   return {
     images: [{ url: image.url, alt: image.alt }],
     twitter: {
-      card: image.url === LOGO_PATH ? "summary" : "summary_large_image",
+      card: image.card === "summary" ? "summary" : "summary_large_image",
       title,
       description,
       images: [image.url],
@@ -83,8 +85,9 @@ export function animalShelterJsonLd(
     (url): url is string => Boolean(url),
   );
   const hours = visitingHoursLines(locale, content);
+  const logoUrl = content?.logo_drive_file_id ? driveImageUrl(content.logo_drive_file_id, 1200) : PRODUCT_MARK_PATH;
   const image = [
-    abs(LOGO_PATH),
+    abs(logoUrl),
     ...(content?.hero_drive_file_id ? [abs(driveImageUrl(content.hero_drive_file_id, 1200))] : []),
   ];
   const data = {
@@ -93,7 +96,7 @@ export function animalShelterJsonLd(
     name: appName,
     description,
     ...(origin ? { url: origin.toString() } : {}),
-    logo: abs(LOGO_PATH),
+    logo: abs(logoUrl),
     image,
     ...(content?.contact_address?.trim() ? { address: content.contact_address.trim() } : {}),
     ...(content?.contact_phone?.trim() ? { telephone: content.contact_phone.trim() } : {}),
@@ -143,11 +146,13 @@ export function articleJsonLd(args: {
   title: string;
   description: string;
   image: string;
+  /** The shelter's logo address (its own, else the product mark). */
+  logo?: string;
   datePublished: string | null;
   locale: Locale;
   appName: string;
 }): string | null {
-  const { origin, path, title, description, image, datePublished, locale, appName } = args;
+  const { origin, path, title, description, image, logo, datePublished, locale, appName } = args;
   if (!origin) return null;
   const abs = (p: string) => new URL(p, origin).toString();
   return jsonLdString({
@@ -164,7 +169,7 @@ export function articleJsonLd(args: {
       "@type": "Organization",
       name: appName,
       url: origin.toString(),
-      logo: { "@type": "ImageObject", url: abs(LOGO_PATH) },
+      logo: { "@type": "ImageObject", url: abs(logo ?? PRODUCT_MARK_PATH) },
     },
   });
 }
