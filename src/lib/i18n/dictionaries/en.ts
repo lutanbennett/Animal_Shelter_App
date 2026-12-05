@@ -1340,7 +1340,7 @@ const en = {
       removeCounted: (n: number, tables: string) => `${n} rows would be deleted (${tables || "none"}), then the shelter itself. Nothing has changed yet.`,
       removeButton: (n: number) => `Remove shelter and ${n} rows`,
       removeTyped: "Type the shelter key to confirm",
-      removeConfirm: (name: string, n: number) => `Remove ${name} and ${n} rows for good? This cannot be undone here.`,
+      shelterRemoveConfirm: (name: string, n: number) => `Remove ${name} and ${n} rows for good? This cannot be undone here.`,
       removeDone: (n: number) => `Removed. The shelter and ${n} rows are gone.`,
       removeChanged: "The shelter changed since it was counted, so nothing was deleted. Count again.",
       removeNotAllowed: "Only a closed shelter that is not the live one can be removed.",

@@ -365,7 +365,7 @@ export function ProductAdminPanel({
     if (n == null) return;
     const typed = window.prompt(p.removeTyped, "");
     if (typed === null || typed.trim() !== s.key) return;
-    if (!window.confirm(p.removeConfirm(s.name, n))) return;
+    if (!window.confirm(p.shelterRemoveConfirm(s.name, n))) return;
     startTransition(async () => {
       const r = await call((id) => removeShelter(s.id, n, id));
       setRemoveCounts((c) => ({ ...c, [s.id]: null })); // a number is good for one press, whatever happened

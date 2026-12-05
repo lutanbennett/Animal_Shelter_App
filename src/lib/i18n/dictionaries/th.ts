@@ -1222,7 +1222,7 @@ const th: Dictionary = {
       removeCounted: (n: number, tables: string) => `จะลบ ${n} แถว (${tables || "ไม่มี"}) แล้วลบศูนย์ ยังไม่มีอะไรเปลี่ยน`,
       removeButton: (n: number) => `ลบศูนย์และ ${n} แถว`,
       removeTyped: "พิมพ์รหัสศูนย์เพื่อยืนยัน",
-      removeConfirm: (name: string, n: number) => `ลบ ${name} และ ${n} แถวถาวรหรือไม่ ย้อนกลับจากที่นี่ไม่ได้`,
+      shelterRemoveConfirm: (name: string, n: number) => `ลบ ${name} และ ${n} แถวถาวรหรือไม่ ย้อนกลับจากที่นี่ไม่ได้`,
       removeDone: (n: number) => `ลบแล้ว ศูนย์และ ${n} แถวหายไป`,
       removeChanged: "ศูนย์เปลี่ยนไปตั้งแต่นับ จึงไม่มีอะไรถูกลบ กรุณานับใหม่",
       removeNotAllowed: "ลบได้เฉพาะศูนย์ที่ปิดแล้วและไม่ใช่ศูนย์หลัก",
