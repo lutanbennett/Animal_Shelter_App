@@ -485,7 +485,7 @@ const en = {
     services: "Services",
     followUs: "Follow us",
     openMap: "Open in Google Maps",
-    staffLogin: "Staff login",
+    staffLogin: "Staff & adopter login",
     /** aria-labels for the social and chat links (footer, and the phone menu's icons). */
     facebook: "{shelter} on Facebook",
     instagram: "{shelter} on Instagram",
@@ -966,7 +966,7 @@ const en = {
         "This site isn’t set up yet, so nobody can sign in here. Your account is fine. Please tell the person who looks after the system.",
       /** Signed in on the platform front door, but the account is not a product administrator and holds no role at any shelter (#fdsgn). */
       nothingOnPlatform:
-        "You signed in, but this account has nothing here yet: it isn't a product administrator and has no shelter. Please tell the person who looks after the system.",
+        "You signed in, but this account has nothing here yet: it isn't a product administrator and has no shelter. If you adopted or foster an animal, sign in on that shelter's own website instead, not here. Otherwise, please tell the person who looks after the system.",
       /** Email and password: wrong email or password (the auth service only says "Invalid login credentials"). */
       badCredentials: "That email or password isn’t right. Try again, or tap Forgot password?",
       /** Email and password: any other refusal from the auth service. */
