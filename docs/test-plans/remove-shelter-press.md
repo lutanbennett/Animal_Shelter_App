@@ -117,7 +117,7 @@ needs two cards together, put both on one row. Do not name `staff` (retired, `01
 - [ ] Backlog item ticked — n/a: `#noscr` stays open (the item says so); progress on the `backlog` branch
 - [x] Non-obvious design choices — `docs/decisions/2026-12-05-remove-shelter-press.md`
 - [x] `README.md` still accurate — the README names no trial wipe step
-- [ ] Release notes — n/a: no shelter user can see the platform console
+- [x] **Release notes.** Would a shelter user notice this change, or would an Admin or a product administrator notice something appear — `unreleased` gained an `admin: true` note for the product administrator console
 - [x] Commit messages say why, not just what — yes
 - [x] Claims in commit messages were measured — the harness results above were run, not reasoned
 
