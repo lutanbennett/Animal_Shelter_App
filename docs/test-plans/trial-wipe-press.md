@@ -43,7 +43,11 @@ indistinguishable from one that passed.
 - [x] `node scripts/gates.mjs` ends with one line of the shape `gates: typecheck=<N> lint=<N> te — every gate exited 0, output read from the run's own file:
 
 ```
-
+=== gates: typecheck exited 0 after 15s
+=== gates: lint exited 0 after 112s
+=== gates: test exited 0 after 56s
+=== gates: build exited 0 after 59s
+gates: typecheck=0 lint=0 test=0 build=0
 ```
 - [ ] CI green on the PR (runs the same four gates, among its other checks). This one cannot be  — n/a: not yet — the PR does not exist at this commit
 
