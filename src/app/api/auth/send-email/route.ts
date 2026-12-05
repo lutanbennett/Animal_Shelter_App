@@ -1,6 +1,7 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { shelterSenderName } from "@/lib/mail-sender";
 import { shelterNamesOf } from "@/lib/shelter-settings";
+import { MAIL_LOGO_PATH, renderMail } from "@/lib/mail-layout";
 import { AUTH_MAIL_ADDRESS, authMail, authMailFrom, confirmLink, redirectHost, verifyHookSignature, verifyLink, type HookPayload } from "@/lib/auth/auth-mail";
 
 /**
@@ -37,12 +38,11 @@ export async function POST(request: Request) {
   const action = payload.email_data?.email_action_type;
   // A sign-in link goes straight to our own /auth/confirm (any browser, #lnkbr); a password reset keeps Supabase's verify link.
   const link = action === "magiclink" ? confirmLink(payload.email_data) : supabaseUrl ? verifyLink(supabaseUrl, payload.email_data) : null;
-  const mail = link ? authMail(action, link) : null;
-  if (!to || !supabaseUrl || !key || !mail) return reply(422, "Cannot send this mail.");
+  if (!to || !supabaseUrl || !key || !link || !authMail(action, link)) return reply(422, "Cannot send this mail.");
 
   let shelterName: string | null = null;
+  const host = redirectHost(payload.email_data.redirect_to);
   try {
-    const host = redirectHost(payload.email_data.redirect_to);
     if (host) {
       const { data } = await createAdminClient().rpc("resolve_shelter_site", { p_host: host });
       const id = (data as { id?: string } | null)?.id;
@@ -52,10 +52,12 @@ export async function POST(request: Request) {
     console.error(`auth-mail: shelter lookup failed, signing as the product, ${(err as Error)?.message ?? err}`);
   }
 
+  const content = authMail(action, link)!;
+  const mail = { subject: content.subject, ...renderMail({ ...content, shelterName: shelterName ?? "CooperJaidee", logoUrl: host ? `https://${host}${MAIL_LOGO_PATH}` : undefined }) };
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
-    body: JSON.stringify({ from: authMailFrom(shelterName, shelterSenderName), to: [to], subject: mail.subject, html: mail.html }),
+    body: JSON.stringify({ from: authMailFrom(shelterName, shelterSenderName), to: [to], subject: mail.subject, html: mail.html, text: mail.text }),
   });
   if (!res.ok) {
     // Resend keys are scoped per domain: a refusal here is what a key that does not cover ${AUTH_MAIL_ADDRESS} looks like.

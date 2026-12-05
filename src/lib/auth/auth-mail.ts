@@ -93,27 +93,33 @@ export function verifyLink(supabaseUrl: string, d: HookPayload["email_data"]): s
   return u.toString();
 }
 
-const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-
 /** Null for an action this hook does not send (signup, invite, email change...): the route refuses rather than sending a half-made mail. */
-export function authMail(action: string | undefined, link: string): { subject: string; html: string } | null {
-  const a = esc(link);
+/** What the mail says; the route draws it on the shared layout (src/lib/mail-layout.ts) under the shelter's name. */
+export type AuthMailContent = { subject: string; title: string; blocks: { kind: "p"; text: string }[]; button: { label: string; url: string }; footer: string };
+export function authMail(action: string | undefined, link: string): AuthMailContent | null {
+  const make = (subject: string, title: string, th: string, en: string, button: string, footer: string) => {
+    return { subject, title, blocks: [{ kind: "p" as const, text: th }, { kind: "p" as const, text: en }], button: { label: button, url: link }, footer };
+  };
   if (action === "magiclink") {
     // Same words as docs/email-templates/signin-link.html and the dictionaries' login.signInLink.mail*.
-    return {
-      subject: "Your sign-in link · ลิงก์เข้าสู่ระบบของคุณ",
-      html:
-        `<p>กดปุ่มด้านล่างเพื่อเข้าสู่ระบบ ลิงก์ใช้ได้ครั้งเดียว ภายในหนึ่งชั่วโมง เปิดได้ในเบราว์เซอร์หรืออุปกรณ์ใดก็ได้ หากคุณไม่ได้ขอ ไม่ต้องทำอะไรกับอีเมลนี้</p><p><a href="${a}">เข้าสู่ระบบ</a></p><hr>` +
-        `<p>Press the button below to sign in. The link works once, for one hour, in any browser or on any device. If you did not ask for it, you can ignore this email.</p><p><a href="${a}">Sign in</a></p>`,
-    };
+    return make(
+      "Your sign-in link · ลิงก์เข้าสู่ระบบของคุณ",
+      "Sign in · เข้าสู่ระบบ",
+      "กดปุ่มด้านล่างเพื่อเข้าสู่ระบบ ลิงก์ใช้ได้ครั้งเดียว ภายในหนึ่งชั่วโมง เปิดได้ในเบราว์เซอร์หรืออุปกรณ์ใดก็ได้",
+      "Press the button below to sign in. The link works once, for one hour, in any browser or on any device.",
+      "Sign in · เข้าสู่ระบบ",
+      "If you did not ask for it, you can ignore this email. · หากคุณไม่ได้ขอ ไม่ต้องทำอะไรกับอีเมลนี้",
+    );
   }
   if (action === "recovery") {
-    return {
-      subject: "Reset your password · รีเซ็ตรหัสผ่านของคุณ",
-      html:
-        `<p>กดปุ่มด้านล่างเพื่อตั้งรหัสผ่านใหม่ ลิงก์ใช้ได้ภายในหนึ่งชั่วโมง หากคุณไม่ได้ขอ ไม่ต้องทำอะไรกับอีเมลนี้</p><p><a href="${a}">ตั้งรหัสผ่านใหม่</a></p><hr>` +
-        `<p>Press the button below to set a new password. The link works for one hour. If you did not ask for it, you can ignore this email.</p><p><a href="${a}">Reset password</a></p>`,
-    };
+    return make(
+      "Reset your password · รีเซ็ตรหัสผ่านของคุณ",
+      "Reset your password · ตั้งรหัสผ่านใหม่",
+      "กดปุ่มด้านล่างเพื่อตั้งรหัสผ่านใหม่ ลิงก์ใช้ได้ภายในหนึ่งชั่วโมง",
+      "Press the button below to set a new password. The link works for one hour.",
+      "Reset password · ตั้งรหัสผ่านใหม่",
+      "If you did not ask for it, you can ignore this email. · หากคุณไม่ได้ขอ ไม่ต้องทำอะไรกับอีเมลนี้",
+    );
   }
   return null;
 }
