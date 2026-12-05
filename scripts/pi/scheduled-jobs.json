@@ -19,6 +19,15 @@
       "exempt": "clones the whole Pi onto its spare boot disk; it acts for no shelter, so there is no closed shelter to skip"
     },
     {
+      "key": "shelter-export-job",
+      "kind": "timer",
+      "timer": "scripts/pi/shelter-export-job.timer",
+      "service": "scripts/pi/shelter-export-job.service",
+      "schedule": "*:0/10",
+      "script": "scripts/pi/shelter-export-job.mjs",
+      "exempt": "acts for ONE named shelter, only on a request a product administrator made, not on a nightly sweep of every shelter; a closed shelter is exactly the one that asks for its data when it leaves (#offbd), so skipping archived_at would defeat it"
+    },
+    {
       "key": "backup",
       "kind": "cron",
       "installedBy": "scripts/pi/setup.sh",

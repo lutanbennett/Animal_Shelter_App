@@ -1,0 +1,12 @@
+# Every 10 minutes: a request waits at most that long to be picked up. The run is a quick read when nothing is asked for.
+# Persistent: a missed run (Pi was off) fires at boot.
+[Unit]
+Description=Look for requested shelter exports
+
+[Timer]
+OnCalendar=*:0/10
+Persistent=true
+RandomizedDelaySec=30
+
+[Install]
+WantedBy=timers.target
