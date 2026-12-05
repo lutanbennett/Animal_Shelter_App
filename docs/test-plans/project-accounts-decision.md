@@ -10,7 +10,7 @@
 |---|---|
 | Feature | Adopt option (a) for #acctm: new things under cooperjaidee09 |
 | Backlog item | `docs/backlog.md` → #acctm |
-| Branch / worktree | `claude/project-accounts-decision` @ `C:DevelopmentAnimal_Shelter_project-accounts-decision` |
+| Branch / worktree | `claude/project-accounts-decision` @ `C:\Development\Animal_Shelter_project-accounts-decision` |
 | Dev server | `node scripts/worktree.mjs dev` → `http://localhost:<.port>` |
 | PR | pending |
 | Tested by / date | Claude, 2026-12-05 |
