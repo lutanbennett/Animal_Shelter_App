@@ -32,7 +32,7 @@ const smallLink =
 /**
  * Footer for every public page (docs/design/, part 1 of the redesign):
  * four columns — the foundation and where to find it, how to reach it,
- * the ways to help, and where to follow it — with Privacy and Staff login
+ * the ways to help, and where to follow it — with Privacy and Staff & adopter login
  * at the foot. Reads site_content itself unless the page already has it
  * (the home page does), so a page needs one line to get it. Each contact
  * line shows only when it's set; a column with nothing in it disappears.
