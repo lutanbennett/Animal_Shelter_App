@@ -70,17 +70,25 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
-  { text: "Your own logo now appears on your public home page, the sign-in screens, the staff header and the meme watermark. If you have not uploaded one in Website, the CooperJaidee mark shows instead, never another shelter's.", cards: ["website"] },
-  "The Add a file button now also takes blood-work reports and clinic visit reports, from a resident's own screen. A blood-work report opens the blood test form with the file already attached; a clinic visit report is filed on the visit you choose. The file is stored as soon as you choose it, before you say what it is. Nothing you used before has changed: every existing upload screen still works exactly as it did, so you can keep using either way.",
-  { text: "Your home page headline is now yours to change. In Website, under Contact, the line above the headline (for example your foundation or trust name), the place line and the big headline each have an English and a Thai box. Leave a box blank and the standard wording is shown, in that language.", cards: ["website"] },
-  "A new Add a file button floats at the bottom right of every screen for anyone whose cards let them file a bill or a photo. Choose the file, say whether it is a bill (general, utility, maintenance or stock delivery) or, from a resident's own screen, a photo of them, and it is filed for you. Only the kinds your cards allow are offered, and a login that can file nothing does not see the button.",
-  "Choosing a shelter from the My shelters list now takes you straight into that shelter, with no second sign-in.",
-  { text: "The product site’s questions page can now be edited from the product console: in the content screen, Edit the questions page lets you change each question and answer in English, add one, move one up or down, and take one off the page (it is kept and can be put back). The Thai is drafted for you and approved on Management → Translations; until a line has an approved Thai, the Thai page shows the English.", admin: true },
-  { text: "The product site’s own words (the CooperJaidee pages every shelter’s website shows) now join the Thai translation queue. When the English changes, a Thai draft is made automatically, and Management → Translations has a new Product site section where a person with the new Approve product site translations card can read the draft, correct it and approve it. The Thai goes live only when approved, and an English edit takes the old Thai off the page until it is approved again. The product console no longer has a Thai box to type into; it shows each line’s state.", cards: ["approve_product_translations"] },
 ];
 
 /** Newest first. */
 export const releases: Release[] = [
+  {
+    version: "0.53.1",
+    date: "2026-12-05",
+    title: "Your own logo across your public pages and sign-in screens, one Add a file button on every screen that now also takes blood-work and clinic visit reports, your own home-page headline in both languages, no second sign-in when you pick your shelter from the list, and the product site's questions page editable with its words in the Thai translation queue.",
+    major: false,
+    notes: [
+      { text: "Your own logo now appears on your public home page, the sign-in screens, the staff header and the meme watermark. If you have not uploaded one in Website, the CooperJaidee mark shows instead, never another shelter's.", cards: ["website"] },
+      "The Add a file button now also takes blood-work reports and clinic visit reports, from a resident's own screen. A blood-work report opens the blood test form with the file already attached; a clinic visit report is filed on the visit you choose. The file is stored as soon as you choose it, before you say what it is. Nothing you used before has changed: every existing upload screen still works exactly as it did, so you can keep using either way.",
+      { text: "Your home page headline is now yours to change. In Website, under Contact, the line above the headline (for example your foundation or trust name), the place line and the big headline each have an English and a Thai box. Leave a box blank and the standard wording is shown, in that language.", cards: ["website"] },
+      "A new Add a file button floats at the bottom right of every screen for anyone whose cards let them file a bill or a photo. Choose the file, say whether it is a bill (general, utility, maintenance or stock delivery) or, from a resident's own screen, a photo of them, and it is filed for you. Only the kinds your cards allow are offered, and a login that can file nothing does not see the button.",
+      "Choosing a shelter from the My shelters list now takes you straight into that shelter, with no second sign-in.",
+      { text: "The product site’s questions page can now be edited from the product console: in the content screen, Edit the questions page lets you change each question and answer in English, add one, move one up or down, and take one off the page (it is kept and can be put back). The Thai is drafted for you and approved on Management → Translations; until a line has an approved Thai, the Thai page shows the English.", admin: true },
+      { text: "The product site’s own words (the CooperJaidee pages every shelter’s website shows) now join the Thai translation queue. When the English changes, a Thai draft is made automatically, and Management → Translations has a new Product site section where a person with the new Approve product site translations card can read the draft, correct it and approve it. The Thai goes live only when approved, and an English edit takes the old Thai off the page until it is approved again. The product console no longer has a Thai box to type into; it shows each line’s state.", cards: ["approve_product_translations"] },
+    ],
+  },
   {
     version: "0.53.0",
     date: "2026-12-04",
