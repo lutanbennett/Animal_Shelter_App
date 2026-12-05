@@ -13,7 +13,7 @@
 | Dev server | `npm run dev -- --port 3009` (3010 with DEV_SHELTER_ID for the second shelter) |
 | PR | see the PR for this branch |
 | Tested by / date | Claude, 2026-12-05 |
-| Carries a migration? | yes: 0482 |
+| Carries a migration? | yes: 0484 |
 | Tested at SHA | b7d2ed8de |
 
 ## 1. Scope and risk
@@ -40,7 +40,7 @@ because nothing looked wrong is worse than one left unticked, because it is
 indistinguishable from one that passed.
 
 - [x] `node scripts/worktree.mjs sync` — `origin/main` merged in cleanly
-- [x] `node scripts/gates.mjs` ends with one line of the shape `gates: typecheck=<N> lint=<N> test=<N> build=<N>` — **four gates, each `<N>` that gate's own exit code, and every `<N>` is `0`.** Run it yourself and paste its closing lines **exactly as your run printed them**, in a fenced block under this line: the `=== gates: <name> exited <N> after <S>s` line for each gate as well as the final `gates:` line. **Never type the final line from this description or copy it from another plan.** The shape here is deliberately not a line you could paste: the per-gate `after <S>s` timings are the part only a real run has. `check-test-plan.mjs` cannot tell a pasted run from a typed one, so this wording is the only guard (`docs/decisions/2026-11-02-gates-line-four-gates.md`). They are the evidence, and running the script again regenerates them
+- [x] `node scripts/gates.mjs` ends with one line of the shape `gates: typecheck=<N> lint=<N> test=<N> build=<N>` — **four gates, each `<N>` that gate's own exit code, and every `<N>` is `0`.** Run it yourself and paste its closing lines **exactly as your run printed them**, in a fenced block under this line: the `=== gates: the named reviewer exited <N> after <S>s` line for each gate as well as the final `gates:` line. **Never type the final line from this description or copy it from another plan.** The shape here is deliberately not a line you could paste: the per-gate `after <S>s` timings are the part only a real run has. `check-test-plan.mjs` cannot tell a pasted run from a typed one, so this wording is the only guard (`docs/decisions/2026-11-02-gates-line-four-gates.md`). They are the evidence, and running the script again regenerates them
 
 ```
 === gates: typecheck — npm run typecheck
@@ -67,7 +67,7 @@ Per `CLAUDE.md`, schema lands as its own PR before the feature.
 - [x] Existing rows still read correctly after the change (checked against real dev data)
 - [ ] Constraints and defaults exercised — n/a: six nullable text columns, no constraint or default; blank saves as null in the action
 - [x] Down-migration written, or the reason one is not needed is stated
-- [ ] Production apply plan stated — pending: Lutan's release applies 0482 to production before the deploy (additive, safe to leave)
+- [ ] Production apply plan stated — pending: Lutan's release applies 0484 to production before the deploy (additive, safe to leave)
 
 ## 4. Functional checks
 
