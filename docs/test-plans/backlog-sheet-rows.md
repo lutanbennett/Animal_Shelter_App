@@ -13,7 +13,7 @@
 | PR | #2095 |
 | Tested by / date | Claude (backlog manager) / 2026-12-05 |
 | Carries a migration? | no |
-| Tested at SHA | see the gates block below |
+| Tested at SHA | `cceff2c9e` |
 
 ## 1. Scope and risk
 
@@ -25,7 +25,17 @@
 ## 2. Automated gates
 
 - [x] `node scripts/worktree.mjs sync` — `origin/main` merged in cleanly
-- [ ] `node scripts/gates.mjs` ends with one line of the shape `gates: typecheck=<N> lint=<N> test=<N> build=<N>` — pending: the worktree's `npm ci` was still linking `node_modules/.bin` at the first attempt, so the gates refused to start rather than failing four times for the wrong reason; re-run and pasted before merge
+- [x] `node scripts/gates.mjs` ends with one line of the shape `gates: typecheck=<N> lint=<N> test=<N> build=<N>` — four gates, all zero:
+
+```
+=== gates: typecheck exited 0 after 15s
+=== gates: lint exited 0 after 140s
+=== gates: test exited 0 after 62s
+=== gates: build exited 0 after 43s
+gates: typecheck=0 lint=0 test=0 build=0
+```
+
+  The first run passed too (`typecheck=0 lint=0 test=0 build=0`, build 205s) but was piped through `tail`, which ate three of the four per-gate lines; it was re-run rather than typing them from the template
 - [ ] CI green on the PR (runs the same four gates, among its other checks) — n/a: not yet — the PR does not exist at this commit
 
 ## 3. Schema and data — *skip if no migration*
