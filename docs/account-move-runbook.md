@@ -111,6 +111,25 @@ The `cooperjaidee` Cloud project and its three clients already belong to the `Co
 console, **IAM**, add `cooperjaidee09` as Owner of that project only. Also read which email owns the `cooperjaidee` project
 (`docs/google-cloud-inventory.md` section 4 still lists it as unknown).
 
+## Renaming `Lannacare` things to `cooperjaidee` as part of the move (Lutan, 2026-12-06)
+
+**Rule: rename the platform's own things; never the shelter's.** `lannacareforanimals.org`, `lannacare.org` and the Lanna shelter's own name and branding stay: they belong to the shelter, not the platform.
+
+**Safe, display names only, nothing breaks (do these during the move):**
+
+- the GitHub repository name (old address redirects) and the organisation name;
+- the Cloudflare account name, the Supabase organisation name and project display names (the project reference does not change), the Resend team name;
+- the tunnel's name (`lanna-care`) and the token names, **only if** nothing in the repo or on the Pi reads them by name: Claude greps first;
+- worktree folder names and the repo's own docs wording, afterwards, by Claude.
+
+**NOT safe, do not rename in place (each is an identity, not a label):**
+
+- **Worker names** (`lanna-animal-care`, `-test`, `-uat`): the name is the Worker. A new name is a new Worker, so its routes, secrets, cron and bindings are rebuilt, and `deploy.mjs`, `wrangler.jsonc` and the allow rules all name them. This is its own planned change, never the same day as the account moves, never during a release.
+- **Hostnames** such as `pi.lannacare.org`, `test-pi`, `uat-pi`, `test.lannacare.org`, `uat.lannacare.org`: they are in `wrangler.jsonc`, the tunnel routes, Google redirect URIs, Supabase redirect lists and `shelter_hosts`. The platform already has the `cooperjaidee-test` and `cooperjaidee-uat` addresses (`docs/decisions/2026-11-14-cooperjaidee-hostnames.md`); moving the rest is a separate item.
+- **Supabase project references and Google client names or redirects**: never touched (production sign-in).
+
+Claude files the Worker and hostname renames as their own backlog item; they are not part of tomorrow.
+
 ## Step 7. Close-out
 
 1. Remove the personal login from each service, **least risky first**: Resend, GitHub, Supabase, Cloudflare. Only after that
