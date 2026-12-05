@@ -70,6 +70,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  "The mail the system sends for your shelter now has a proper design: supplier order emails and system-status alerts open with your shelter's name and the CooperJaidee mark, put the one thing to press in a button, and still read clearly with images switched off. Sign-in and password-reset mail is not changed yet.",
   "The CooperJaidee website now says what it costs: ฿200 a month for each shelter, or ฿2,400 for a year, with a transfer arranged after you send an enquiry, and no charge if a shelter cannot pay. It is on the About page and answered in the Questions page, in English and Thai.",
   { text: "Website settings: your shelter can now choose the colours of its public pages from three ready-made schemes (Ocean, Meadow, Berry) or keep the standard one. Each has been checked so the text stays easy to read. Pick one under Website, in the Contact settings form, and it shows on your pages as soon as you save. Test sites keep their own test colours so they are never mistaken for the real site.", cards: ["website"] },
   { text: "Platform console, a trial shelter's Close tab: Count the sample data shows how many sample rows would go (and changes nothing), then Wipe deletes exactly that many and nothing else, leaving the shelter's own records. It asks for a fresh export of the shelter first, which scripts/shelter-export.mjs now records.", admin: true },
