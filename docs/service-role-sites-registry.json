@@ -21,6 +21,16 @@
     }
   },
   "sites": [
+{
+  "id": "src/app/adopt/update/actions.ts#sendWebsiteUpdate",
+  "classification": "filtered",
+  "reason": "Every read and write is pinned to actingShelterId() (#adupd): the submission row is inserted with that shelter_id, the contact the sender's email is matched against is read with .eq(\"shelter_id\", …), and the resident id the page passed is checked against the same shelter before it is stored as a hint. No acting shelter means nothing is written and the visitor is told so."
+},
+{
+  "id": "src/app/adopt/update/photo/route.ts#handlePost",
+  "classification": "filtered",
+  "reason": "Pinned to actingShelterId() (#adupd): the submission the photo is being added to is read with .eq(\"shelter_id\", …) as well as by id, and the file row is inserted with that shelter_id. No acting shelter means the photo is refused. It can reach no other shelter's submission even given its id."
+},
     {
       "id": "src/app/platform/enquire/actions.ts#submitEnquiry",
       "classification": "cross-shelter",

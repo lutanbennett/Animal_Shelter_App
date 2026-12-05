@@ -146,6 +146,9 @@ async function sendAsVisitor({ about, note, email, withPhoto, ip = nextVisitorIp
     await form.locator("input[type=file]").setInputFiles({ name: `driven-${stamp}.png`, mimeType: "image/png", buffer: PNG });
   }
   // A form the browser refuses to submit shows nothing at all, which looks exactly like a dead app.
+  // The id the browser carries BECOMES the row’s own id (0297’s shape), so a replayed send is a key conflict rather
+  // than a second message. Read it before pressing, and assert it below against what was stored.
+  const carriedId = await form.locator("input[name=__writeRequest]").inputValue();
   const invalid = await page.locator("#send-news :invalid").count();
   if (invalid) throw new Error(`the browser would refuse to submit: ${invalid} invalid field(s)`);
   await form.getByRole("button", { name: /Send news/i }).click();
@@ -161,8 +164,9 @@ async function sendAsVisitor({ about, note, email, withPhoto, ip = nextVisitorIp
   const said = (await page.locator('#send-news [role=status]').innerText().catch(() => "")).replace(/\s+/g, " ").trim();
   const cookieNames = (await context.cookies()).map((c) => c.name);
   const refused = alerts.some((x) => /several messages just now/i.test(x));
+  void carriedId;
   await context.close();
-  return { said, cookieNames, refused };
+  return { said, cookieNames, refused, carriedId };
 }
 
 // ------------------------- 0. the same form on one animal’s own public page
@@ -207,6 +211,11 @@ if (!subA) {
 ok("an email matching nobody QUARANTINES it", subA.state === "quarantined", `state=${subA.state}`);
 ok("no contact was matched", subA.matched_contact_id === null);
 ok("the photo was recorded against it", Number(subA.files) === 1, `files=${subA.files}`);
+ok(
+  "the row’s id IS the id the browser carried, so a replayed send conflicts instead of queueing twice",
+  subA.id === a.carriedId,
+  `row ${subA.id} vs carried ${a.carriedId}`,
+);
 ok("it belongs to no animal yet", subA.adoption_update_id === null);
 ok("no name was given, and none was invented", subA.sender_name === null);
 

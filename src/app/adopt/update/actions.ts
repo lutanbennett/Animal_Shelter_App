@@ -1,11 +1,18 @@
 "use server";
 
+// write-requests: row-keyed -- the visitor writes as anon, so claim_write_request() has no auth.uid() to claim as.
+// Instead the browser's request id is the submission row's own id, as the desexing sign-up does it (0297,
+// docs/decisions/2026-11-01-desexing-anon-id.md): a replay is a primary-key conflict rather than a second row, and is
+// answered as done, with the same id, so the photos that follow still land on the one submission. It is NOT declared
+// replay-safe: that is for a GoTrue call made before a session exists, never for an app-database write.
+
 import { headers } from "next/headers";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { actingShelterId } from "@/lib/supabase/acting-shelter";
 import { makeThrottle } from "@/lib/platform/enquiry";
 import { cleanWebsiteUpdate, type WebsiteUpdateProblem } from "@/lib/website-updates/form";
 import { WEBSITE_UPDATE_SENDS_PER_WINDOW, WEBSITE_UPDATE_SEND_WINDOW_MS } from "@/lib/website-updates/limits";
+import { writeRequestIdFrom } from "@/lib/write-requests";
 
 /*
  * The anonymous update form on the public adoption page (#adupd,
@@ -46,6 +53,15 @@ export async function sendWebsiteUpdate(_prev: WebsiteUpdateState, form: FormDat
   // go on to post files either.
   if (String(form.get("website") ?? "") !== "") return { ok: true, submissionId: null };
   if (!allow(await callerKey())) return { ok: false, tooMany: true };
+
+  // No id means this browser is running JavaScript from before the sweep, and /adopt is on WRAPPED_WRITE_PATHS -- so
+  // going on would let the Worker replay a write that nothing can recognise. Refusing is the fail-closed answer, and a
+  // reload fixes it, exactly as runWriteAction() handles the same case for a signed-in write.
+  const requestId = writeRequestIdFrom(form);
+  if (!requestId) {
+    console.error("website update: refused, no write request id");
+    return { ok: false, failed: true };
+  }
 
   const checked = cleanWebsiteUpdate({
     about: form.get("about"),
@@ -112,6 +128,8 @@ export async function sendWebsiteUpdate(_prev: WebsiteUpdateState, form: FormDat
   const { data: created, error } = await admin
     .from("adoption_update_submissions")
     .insert({
+      // The browser's own id for this attempt IS the row's id: a replay conflicts rather than writing twice.
+      id: requestId,
       shelter_id: shelterId,
       about: r.about,
       note: r.note,
@@ -123,6 +141,11 @@ export async function sendWebsiteUpdate(_prev: WebsiteUpdateState, form: FormDat
     })
     .select("id")
     .single<{ id: string }>();
+  if (error?.code === "23505") {
+    // The same attempt arrived twice and the first one wrote the row. That is done, not a failure -- and it answers
+    // with the SAME id, so a photo that follows a replayed send still lands on the one submission.
+    return { ok: true, submissionId: requestId };
+  }
   if (error || !created) {
     // 23514 means this file's checks drifted from 0482's.
     if (error?.code === "23514") console.error("website update: check violation, validation drifted from 0482", error.message);

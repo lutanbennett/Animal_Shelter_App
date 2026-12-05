@@ -12,6 +12,7 @@ import {
   WEBSITE_UPDATE_NOTE_MAX_CHARS,
 } from "@/lib/website-updates/limits";
 import { useI18n } from "@/lib/i18n/I18nProvider";
+import { WRITE_REQUEST_FIELD, newWriteRequestId } from "@/lib/write-requests";
 
 const input = "w-full rounded-lg border border-border bg-surface px-3 py-2 text-foreground";
 
@@ -43,6 +44,10 @@ export function WebsiteUpdateForm({
   const [filesFailed, setFilesFailed] = useState<number | null>(null);
   const picker = useRef<HTMLInputElement>(null);
   const sentFor = useRef<string | null>(null);
+  // One id for this attempt, and it becomes the submission's own id (0297's shape). Kept across a retry on purpose: a
+  // second press of Send is then a key conflict rather than a second message in the queue. State with a lazy
+  // initialiser rather than a ref, because it is READ during render and a ref may not be.
+  const [requestId] = useState(newWriteRequestId);
 
   // The words are in, so a send with nothing to upload is already finished. Derived rather than stored: setting it in
   // the effect below would be a synchronous setState inside an effect, which cascades a second render for nothing.
@@ -175,6 +180,7 @@ export function WebsiteUpdateForm({
       </div>
       <p className="text-xs text-muted">{w.emailHint}</p>
 
+      <input type="hidden" name={WRITE_REQUEST_FIELD} value={requestId} />
       {fromResidentId && <input type="hidden" name="fromResidentId" value={fromResidentId} />}
       {/* Honeypot: hidden from people and the keyboard; a bot that fills it is silently ignored. */}
       <div aria-hidden="true" style={{ position: "absolute", left: "-10000px" }}>
