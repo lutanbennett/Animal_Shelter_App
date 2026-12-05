@@ -34,6 +34,8 @@ import {
   retireTrialShelter,
   countTrialSampleWipe,
   wipeTrialSample,
+  countShelterRemoval,
+  removeShelter,
   requestShelterExport,
   listShelterExportRequests,
   type ExportRequestRow,
@@ -347,6 +349,48 @@ export function ProductAdminPanel({
     });
   };
 
+  /** Removing a closed shelter (#noscr, scripts/remove-shelter.mjs --clear). Press one counts and changes nothing; press two removes only if that same number still goes. */
+  const [removeCounts, setRemoveCounts] = useState<Record<string, number | null>>({});
+  const countRemoval = (s: ShelterRow) => {
+    startTransition(async () => {
+      setRemoveCounts((c) => ({ ...c, [s.id]: null }));
+      const r = await countShelterRemoval(s.id);
+      if (!r.ok) return say(`remove:${s.id}`, false, r.error ?? "");
+      setRemoveCounts((c) => ({ ...c, [s.id]: r.removed }));
+      say(`remove:${s.id}`, true, p.removeCounted(r.removed, Object.entries(r.byTable).map(([t, n]) => `${t} ${n}`).join(", ")));
+    });
+  };
+  const removeThis = (s: ShelterRow) => {
+    const n = removeCounts[s.id];
+    if (n == null) return;
+    const typed = window.prompt(p.removeTyped, "");
+    if (typed === null || typed.trim() !== s.key) return;
+    if (!window.confirm(p.shelterRemoveConfirm(s.name, n))) return;
+    startTransition(async () => {
+      const r = await call((id) => removeShelter(s.id, n, id));
+      setRemoveCounts((c) => ({ ...c, [s.id]: null })); // a number is good for one press, whatever happened
+      say(`remove:${s.id}`, r.ok, r.ok ? p.removeDone(r.removed) : (r.error ?? ""));
+    });
+  };
+  const removePress = (s: ShelterRow) =>
+    canWrite && (
+      <div className="flex flex-col gap-2 border-t border-border pt-3">
+        <h4 className="text-sm font-semibold text-foreground">{p.removeTitle}</h4>
+        <p className="max-w-prose text-xs text-muted">{p.removeNote}</p>
+        <div className="flex flex-wrap items-end gap-3">
+          <ActionButton icon={ACTION_ICONS.edit} variant="secondary" compact disabled={pending} onClick={() => countRemoval(s)}>
+            {p.removeCount}
+          </ActionButton>
+          {removeCounts[s.id] != null && (
+            <ActionButton icon={ACTION_ICONS.delete} variant="danger" compact disabled={pending} onClick={() => removeThis(s)}>
+              {p.removeButton(removeCounts[s.id] as number)}
+            </ActionButton>
+          )}
+        </div>
+        {note(`remove:${s.id}`)}
+      </div>
+    );
+
   /** The press itself, drawn on a closed shelter only (its card under Show closed, and its settings right after Close). */
   const googleClear = (s: ShelterRow) =>
     canWrite && (
@@ -596,6 +640,7 @@ export function ProductAdminPanel({
             )}
             {note(`archive:${s.id}`)}
             {googleClear(s)}
+            {removePress(s)}
           </>
         ) : (
           <>
@@ -786,6 +831,7 @@ export function ProductAdminPanel({
             )}
             {note(`archive:${s.id}`)}
             {googleClear(s)}
+            {removePress(s)}
           </section>
         ) : (
           <>

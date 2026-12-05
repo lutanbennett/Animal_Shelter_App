@@ -1,4 +1,6 @@
 // Remove ONE shelter, named by its key. Read-only unless --apply is given.
+// THE NORMAL ROUTE IS NOW THE PLATFORM CONSOLE: Close tab, on a closed shelter, Count then Remove (0488, docs/decisions/2026-12-05-remove-shelter-press.md).
+// This script stays as the fallback, and is the one that reads production from a terminal.
 //
 //   node scripts/remove-shelter.mjs --env production test123                    dry run: counts every row that points at it
 //   node scripts/remove-shelter.mjs --env production test123 --apply            deletes an INERT shelter's row
