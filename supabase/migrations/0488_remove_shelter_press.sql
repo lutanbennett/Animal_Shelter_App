@@ -26,7 +26,7 @@ as $$
 declare
   v_key text; v_arch timestamptz; v_scaffold boolean;
   v_tables text[]; v_audited text[]; v_blocking text[] := '{}'; v_by jsonb := '{}'; v_total int := 0;
-  v_left text[]; v_next text[]; t text; n bigint; v_err text; v_hdr text; v_bad text := '';
+  v_left text[]; v_next text[]; t text; n bigint; v_err text; v_hdr text; v_claims text; v_bad text := '';
 begin
   select key, archived_at into v_key, v_arch from public.shelters where id = p_shelter;
   if not found then raise exception 'no such shelter' using errcode = '22023'; end if;
@@ -34,6 +34,10 @@ begin
   if v_arch is null then raise exception 'only a closed shelter can be removed' using errcode = '22023'; end if;
   v_hdr := current_setting('request.headers', true);
   perform set_config('request.headers', json_build_object('x-shelter-id', p_shelter::text)::text, true);
+  -- the script runs with no login, so the audit rows its deletes write have a null actor and the shelter stays scaffolding to the end.
+  -- A press runs as the product administrator, whose id would be written as the actor and so make the shelter 'real history' halfway
+  -- through. These deletes are the system's, not a person's edit: blank the claims for the clear and restore them after (transaction-local).
+  v_claims := current_setting('request.jwt.claims', true);
 
   select array_agg(c.relname::text order by c.relname) into v_tables
     from pg_class c join pg_attribute s on s.attrelid = c.oid and s.attname = 'shelter_id' and not s.attisdropped
@@ -59,6 +63,7 @@ begin
     end if;
   end if;
 
+  perform set_config('request.jwt.claims', '', true);
   -- clear in an order found by retry: a delete refused by a foreign key is undone on its own and tried again next pass
   v_left := array(select x from unnest(v_blocking) x where x <> 'audit_log');
   while cardinality(v_left) > 0 loop
@@ -80,6 +85,7 @@ begin
   get diagnostics n = row_count;
   if n <> 1 then raise exception 'shelter delete removed % rows (expected 1)', n using errcode = 'RS002'; end if;
   perform set_config('request.headers', coalesce(v_hdr, ''), true);
+  perform set_config('request.jwt.claims', coalesce(v_claims, ''), true);
   return jsonb_build_object('removed', v_total, 'by_table', v_by, 'scaffold', v_scaffold);
 end;
 $$;

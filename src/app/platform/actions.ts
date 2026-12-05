@@ -723,6 +723,58 @@ export async function wipeTrialSample(shelterId: string, expected: number, reque
   });
 }
 
+/** What the database says about a refused shelter removal, in words (#noscr). RS002 not removable (it names why), RS003 the count moved. */
+function shelterRemovalError(
+  p: Dictionary["admin"]["productAdmin"],
+  e: Dictionary["admin"]["productAdmin"]["errors"],
+  error: { code?: string; message?: string },
+  what: string,
+): string | null {
+  if (error.code === "RS002") return p.removeBlocked(error.message ?? "");
+  if (error.code === "RS003") return p.removeChanged;
+  if (error.code === "42501") return e.refused(what);
+  if (error.code === "22023") return p.removeNotAllowed;
+  return null;
+}
+
+/** Press one of removing a closed shelter (#noscr, scripts/remove-shelter.mjs --clear): rehearses the whole removal and rolls it back, returning the rows per table. */
+export async function countShelterRemoval(shelterId: string): Promise<ActionResult<{ removed: number; byTable: Record<string, number> }>> {
+  const { t } = await getT();
+  const e = t.admin.productAdmin.errors;
+  const p = t.admin.productAdmin;
+  const supabase = await createClient();
+  if (!(await isProductAdmin())) return { ok: false, error: e.notProductAdmin };
+  if (!(await hasTwoStep())) return { ok: false, error: e.needsTwoStep };
+  if (!UUID.test(shelterId)) return { ok: false, error: e.badHost };
+  const { data, error } = await supabase.rpc("product_admin_count_shelter_removal", { p_shelter: shelterId });
+  if (error) {
+    const msg = shelterRemovalError(p, e, error, "counting what removing the shelter would delete");
+    return msg ? { ok: false, error: msg } : databaseFailure("productAdmin.countShelterRemoval", error, t.common);
+  }
+  const r = data as { removed: number; by_table: Record<string, number> };
+  return { ok: true, removed: r.removed, byTable: r.by_table };
+}
+
+/** Press two: removes the shelter ONLY if exactly `expected` rows go (the number press one showed). Anything else and the database changes nothing. */
+export async function removeShelter(shelterId: string, expected: number, requestId: string | null): Promise<ActionResult<{ removed: number }>> {
+  const { t } = await getT();
+  const e = t.admin.productAdmin.errors;
+  const p = t.admin.productAdmin;
+  const supabase = await createClient();
+  return runWriteAction("productAdmin.removeShelter", write(t), { id: requestId, action: "productAdmin.removeShelter", db: supabase }, async () => {
+    if (!(await isProductAdmin())) return { ok: false, error: e.notProductAdmin };
+    if (!(await hasTwoStep())) return { ok: false, error: e.needsTwoStep };
+    if (!UUID.test(shelterId) || !Number.isInteger(expected) || expected < 0) return { ok: false, error: e.badHost };
+    const { data, error } = await supabase.rpc("product_admin_remove_shelter", { p_shelter: shelterId, p_expected: expected });
+    if (error) {
+      const msg = shelterRemovalError(p, e, error, "removing the shelter");
+      return msg ? { ok: false, error: msg } : databaseFailure("productAdmin.removeShelter", error, t.common);
+    }
+    revalidatePath("/platform");
+    return { ok: true, removed: (data as { removed: number }).removed };
+  });
+}
+
 export type ExportRequestRow = { id: string; requested_at: string; readable: boolean; status: string; finished_at: string | null; file_path: string | null; rows_exported: number | null; error: string | null };
 
 /**

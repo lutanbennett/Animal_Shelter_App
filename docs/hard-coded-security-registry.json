@@ -1657,6 +1657,26 @@
         "migration": "0485_trial_sample_wipe_press.sql",
         "item": "function public.trial_wipe_sample_run definer",
         "reason": "PADMIN list (docs/decisions/2026-12-05-trial-sample-wipe-press.md): called only by the two presses above (execute revoked from public, anon and authenticated); the delete itself, after their gate. Outside the card system by Lutan’s 2026-11-18 decision for the product administrator. It grants nobody anything; it deletes only the recorded sample rows of one trial shelter. Recorded under outsideTheCardSystem.productAdmin, not debt."
+      },
+      {
+        "migration": "0488_remove_shelter_press.sql",
+        "item": "function public.product_admin_count_shelter_removal definer",
+        "reason": "PADMIN list (docs/decisions/2026-12-05-remove-shelter-press.md): gated by is_product_admin() and aal2; counts what removing one closed shelter would delete and rolls it back. Outside the card system by Lutan’s 2026-11-18 decision for the product administrator. It grants nobody anything. Recorded under outsideTheCardSystem.productAdmin, not debt."
+      },
+      {
+        "migration": "0488_remove_shelter_press.sql",
+        "item": "function public.product_admin_remove_shelter definer",
+        "reason": "PADMIN list (docs/decisions/2026-12-05-remove-shelter-press.md): gated by is_product_admin() and aal2; removes one closed shelter only if exactly the counted number of rows go; never lanna; history only for audit_scaffold_shelter() scaffolding. Outside the card system by Lutan’s 2026-11-18 decision for the product administrator. It grants nobody anything. Recorded under outsideTheCardSystem.productAdmin, not debt."
+      },
+      {
+        "migration": "0488_remove_shelter_press.sql",
+        "item": "function public.shelter_removal_gate definer",
+        "reason": "PADMIN list (docs/decisions/2026-12-05-remove-shelter-press.md): called only by the two presses (execute revoked from public, anon and authenticated); it is the product-administrator and aal2 gate itself. Outside the card system by Lutan’s 2026-11-18 decision for the product administrator. It grants nobody anything. Recorded under outsideTheCardSystem.productAdmin, not debt."
+      },
+      {
+        "migration": "0488_remove_shelter_press.sql",
+        "item": "function public.shelter_removal_run definer",
+        "reason": "PADMIN list (docs/decisions/2026-12-05-remove-shelter-press.md): called only by the two presses (execute revoked from public, anon and authenticated); the clear and delete itself, after their gate, restating every guard of scripts/remove-shelter.mjs. Outside the card system by Lutan’s 2026-11-18 decision for the product administrator. It grants nobody anything. Recorded under outsideTheCardSystem.productAdmin, not debt."
       }
     ],
     "stubs": [
