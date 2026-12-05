@@ -9,12 +9,12 @@
 |---|---|
 | Feature | Staged-upload sweep on the daily Worker tick (report first, trash behind a switch) |
 | Backlog item | `docs/backlog.md` → #stgor |
-| Branch / worktree | `claude/<feature>` @ `C:\Development\Animal_Shelter_<feature>` |
+| Branch / worktree | `claude/staged-orphan-sweep` @ `C:DevelopmentAnimal_Shelter_staged-orphan-sweep` |
 | Dev server | `node scripts/worktree.mjs dev` → `http://localhost:3007` |
 | PR | opened after this commit |
 | Tested by / date | Claude / 2026-12-06 |
 | Carries a migration? | no |
-| Tested at SHA | 841bdd17c |
+| Tested at SHA | 8b478eed1 |
 
 ## 1. Scope and risk
 
@@ -68,8 +68,8 @@ Per `CLAUDE.md`, schema lands as its own PR before the feature.
 ## 4. Functional checks
 
 - [ ] Happy path works end to end — pending: no orphan older than 30 days exists on dev (all 13 staged files are under a day old), so the report-then-trash path has not run against a real orphan; the classifier is unit tested
-- [ ] Data persists — reload the page and the change is still there — no UI surface: scheduled housekeeping with no screen
-- [ ] Create / edit / delete all exercised (whichever the feature has) — no UI surface: scheduled housekeeping with no screen
+- [ ] Data persists — reload the page and the change is still there — n/a: no UI surface: scheduled housekeeping with no screen
+- [ ] Create / edit / delete all exercised (whichever the feature has) — n/a: no UI surface: scheduled housekeeping with no screen
 - [x] Empty state renders sensibly (no rows yet)
 - [ ] Invalid input is rejected with a readable message, not a crash — n/a: the route takes no input but its bearer header; a missing or wrong bearer is a 401
 - [x] Boundary cases checked (long text, zero, negative, missing optional fields, dates)
@@ -99,12 +99,12 @@ needs two cards together, put both on one row. Do not name `staff` (retired, `01
 
 ## 5. Cross-cutting
 
-- [ ] Nav entry correct (`src/app/NavLinks.tsx`) — appears for the right cards, no dead links — no UI surface: scheduled housekeeping with no screen
-- [ ] Manual updated (`src/lib/manual/en.ts`) and the topic reads correctly at `/manual` — no UI surface: scheduled housekeeping with no screen
-- [ ] Translatable strings go through the translation path, checked at `/management/translations` — no UI surface: scheduled housekeeping with no screen
-- [ ] Mobile viewport (375px) — no overflow, controls reachable — no UI surface: scheduled housekeeping with no screen
-- [ ] Browser console clean — no errors or React warnings — no UI surface: scheduled housekeeping with no screen
-- [ ] Network clean — no unexpected 4xx/5xx on the feature's pages — no UI surface: scheduled housekeeping with no screen
+- [ ] Nav entry correct (`src/app/NavLinks.tsx`) — appears for the right cards, no dead links — n/a: no UI surface: scheduled housekeeping with no screen
+- [ ] Manual updated (`src/lib/manual/en.ts`) and the topic reads correctly at `/manual` — n/a: no UI surface: scheduled housekeeping with no screen
+- [ ] Translatable strings go through the translation path, checked at `/management/translations` — n/a: no UI surface: scheduled housekeeping with no screen
+- [ ] Mobile viewport (375px) — no overflow, controls reachable — n/a: no UI surface: scheduled housekeeping with no screen
+- [ ] Browser console clean — no errors or React warnings — n/a: no UI surface: scheduled housekeeping with no screen
+- [ ] Network clean — no unexpected 4xx/5xx on the feature's pages — n/a: no UI surface: scheduled housekeeping with no screen
 
 ## 6. Regression
 
@@ -232,7 +232,7 @@ Manual verification by: pending: Lutan reading one real report before switching 
 
 - [x] Open defects are either fixed or explicitly accepted above
 - [ ] Checklist pasted into the PR — n/a: not yet — the PR does not exist at this commit
-- [ ] Handed to the production release manager — deferred: release manager
+- [ ] Handed to the production release manager — pending: release manager
 
 Result: pass with accepted defects
 
