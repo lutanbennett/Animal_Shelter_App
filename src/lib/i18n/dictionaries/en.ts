@@ -1389,7 +1389,7 @@ const en = {
         photoAlt: "Cooper",
       },
       // #cjfaq (2026-12-01): the questions a shelter asks before it enquires. Every answer has a source, listed in
-      // docs/decisions/2026-12-01-product-faq.md; an answer with no source does not go here. Price, support and terms are left out on purpose.
+      // docs/decisions/2026-12-01-product-faq.md; an answer with no source does not go here. Price is answered from docs/decisions/2026-12-05-price-on-the-page.md; support and terms are left out on purpose.
       faq: {
         navLabel: "Questions",
         searchTitle: "Questions shelters ask | CooperJaidee",
@@ -1405,7 +1405,7 @@ const en = {
           { q: "Is our data backed up?", a: "Yes. The records are backed up every night, the backups are encrypted, and each one is kept for two weeks. Restoring from a backup is not just a plan on paper: it has been done for real, more than once." },
           { q: "Which languages does it speak?", a: "English and Thai. Each person can use the app in either language, and the shelter’s public website can be shown in both." },
           { q: "What happens if we leave?", a: "Your shelter is closed, not wiped. We never delete a departing shelter’s records: its history stays with us, safely kept, even after you have gone. You receive a copy of your shelter’s records, and your photos and documents are already in your own Google Drive. Your web address is not given to anyone else: it goes on showing a plain page saying the shelter is closed." },
-          { q: "What does it cost, and what support is included?", a: "We talk about this with each shelter when you enquire." },
+          { q: "What does it cost?", a: "฿200 a month for each shelter, or ฿2,400 if you would rather pay for the year in one go. You can choose either. We do not take a payment on this website: when you send an enquiry, we arrange the transfer with you. If you cannot pay it, tell us and it is free for you." },
         ],
       },
       /** The product page at the platform front door: what CooperJaidee is, for a shelter deciding whether to join. */
@@ -1433,8 +1433,8 @@ const en = {
         questionsTitle: "Questions shelters ask first",
         moreQuestions: "More questions",
         costTitle: "What it costs",
-        costText: "CooperJaidee is a mission, not a profit line. Each shelter makes a small monthly contribution towards what it costs to keep the service running: the hosting, the backups and the support.",
-        priceLine: "",
+        costText: "CooperJaidee is a mission, not a profit line. Each shelter makes a small monthly contribution towards what it costs to keep the service running: the hosting, the backups and the support. It also goes towards the AI that reads your lab reports, and a disk in your own shelter.",
+        priceLine: "฿200 a month for each shelter, or ฿2,400 if you would rather pay for the year in one go. Send an enquiry and we arrange the transfer with you. If you cannot pay it, tell us and it is free for you.",
         featuresTitle: "What it does",
         // The mega menu (ProductNav) and the home page's short feature list both read these, matched by slug. Only band 0's mock is still drawn (the hero, when there is no photo).
         bands: [
