@@ -24,6 +24,7 @@ export function WebsiteUpdateInbox({
   canSettle,
   canApproveText,
   canApprovePhotos,
+  canFilePhotos,
 }: {
   waiting: WaitingSubmission[];
   residents: AdoptedResident[];
@@ -31,6 +32,7 @@ export function WebsiteUpdateInbox({
   canSettle: boolean;
   canApproveText: boolean;
   canApprovePhotos: boolean;
+  canFilePhotos: boolean;
 }) {
   const { t } = useI18n();
   const w = t.websiteUpdate.inbox;
@@ -55,6 +57,7 @@ export function WebsiteUpdateInbox({
           canSettle={canSettle}
           canApproveText={canApproveText}
           canApprovePhotos={canApprovePhotos}
+          canFilePhotos={canFilePhotos}
           onSettled={(how) => setSettled((prev) => ({ ...prev, [submission.id]: how }))}
         />
       ))}
@@ -69,6 +72,7 @@ function SubmissionCard({
   canSettle,
   canApproveText,
   canApprovePhotos,
+  canFilePhotos,
   onSettled,
 }: {
   submission: WaitingSubmission;
@@ -77,6 +81,7 @@ function SubmissionCard({
   canSettle: boolean;
   canApproveText: boolean;
   canApprovePhotos: boolean;
+  canFilePhotos: boolean;
   onSettled: (how: "attached" | "declined") => void;
 }) {
   const { t } = useI18n();
@@ -89,6 +94,10 @@ function SubmissionCard({
   const [publicFirstName, setPublicFirstName] = useState(submission.senderName?.trim().split(/\s+/)[0] ?? "");
   const [busy, setBusy] = useState<"attach" | "decline" | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  // Filing a photo onto a resident publishes it, so the database asks photos.resident_publish (0152/0278). A login
+  // without that card may still attach a TEXT-ONLY submission, which is why this is per card rather than per page.
+  const blockedByPhotos = submission.files.length > 0 && !canFilePhotos;
 
   const sentOn = new Intl.DateTimeFormat(locale === "th" ? "th-TH" : "en-GB", {
     day: "numeric",
@@ -249,13 +258,19 @@ function SubmissionCard({
             </p>
           )}
 
+          {blockedByPhotos && (
+            <p role="note" className="rounded-lg border border-border bg-background p-3 text-xs text-muted">
+              {w.cannotFilePhotosHint}
+            </p>
+          )}
+
           {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
 
           <div className="flex flex-wrap items-center gap-3">
             <button
               type="button"
               onClick={doAttach}
-              disabled={!residentId || busy !== null}
+              disabled={!residentId || busy !== null || blockedByPhotos}
               className="inline-flex min-h-11 items-center rounded bg-primary px-4 py-2 font-medium text-white disabled:opacity-60 md:min-h-9"
             >
               {busy === "attach" ? w.attaching : w.attach}

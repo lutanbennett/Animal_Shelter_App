@@ -36,6 +36,7 @@ export default async function WebsiteUpdatesPage() {
         canSettle={can(perms, "resident.adoption_news", "edit")}
         canApproveText={can(perms, "text.approve")}
         canApprovePhotos={can(perms, "photos.approve")}
+        canFilePhotos={can(perms, "photos.resident_publish")}
       />
     </main>
   );

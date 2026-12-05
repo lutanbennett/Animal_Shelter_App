@@ -7,7 +7,7 @@ import { loadPermissions } from "@/lib/permissions/load";
 import { getT } from "@/lib/i18n/get-t";
 import { runWriteAction, type ActionResult } from "@/lib/action-result";
 import { ensureResidentAdoptionUpdateFolder, ensureWebsiteUpdatesFolder, getDriveClient } from "@/lib/google/drive";
-import { dateToYymm } from "@/lib/google/drive-client";
+import { dateToYyyymmdd } from "@/lib/google/drive-client";
 import { todayIso } from "@/lib/format";
 
 /**
@@ -71,10 +71,11 @@ export async function attachWebsiteUpdate(
       if (publicFirstName && (/\s/.test(publicFirstName) || publicFirstName.length > 40)) {
         return { ok: false, error: t.adoptionUpdates.errors.firstNameOneWord };
       }
-      if (input.sharePublicly && !publicStory) return { ok: false, error: e.storyRequired };
+      const publishing = input.sharePublicly;
+      if (publishing && !publicStory) return { ok: false, error: e.storyRequired };
       // Naming a public state at all needs text.approve: the database refuses it otherwise (0346), and the page does
       // not draw the tick box without it. Asked here too so a stale page cannot get past the control.
-      if (input.sharePublicly && !can(perms, "text.approve")) return { ok: false, error: e.notAuthorized };
+      if (publishing && !can(perms, "text.approve")) return { ok: false, error: e.notAuthorized };
 
       const { data: subs, error: subError } = await supabase
         .from("adoption_update_submissions")
@@ -110,6 +111,16 @@ export async function attachWebsiteUpdate(
       // The day the visitor sent it, on the shelter's calendar rather than the server's.
       const receivedOn = todayIso(Date.parse(submission.created_at));
 
+      const { count: photoCount, error: photoCountError } = await supabase
+        .from("adoption_update_submission_files")
+        .select("id", { count: "exact", head: true })
+        .eq("submission_id", submissionId)
+        .is("attachment_id", null);
+      if (photoCountError) throw photoCountError;
+      if ((photoCount ?? 0) > 0 && !can(perms, "photos.resident_publish")) {
+        return { ok: false, error: e.cannotFilePhotos };
+      }
+
       const { data: created, error } = await supabase
         .from("adoption_updates")
         .insert({
@@ -137,6 +148,9 @@ export async function attachWebsiteUpdate(
       // The photos. Each one moves from the dated website-staging folder into the resident's own adoption-update
       // folder and keeps its Drive id, then record_attachment tags it with the update in the same insert that records
       // it -- so there is never an untagged adopter photo, even for a moment (0097).
+      // Filing a resident photo outside Medical publishes it, so the database folder guard asks
+      // can_publish_resident_photos() -- photos.resident_publish (0152/0278). Asked HERE, before Drive is touched and
+      // before the update row exists, so a login without it gets words rather than a raw 42501 and a half-done attach.
       const { data: files, error: filesError } = await supabase
         .from("adoption_update_submission_files")
         .select("id, drive_file_id, file_name, uploaded_at")
@@ -145,9 +159,13 @@ export async function attachWebsiteUpdate(
         .returns<{ id: string; drive_file_id: string; file_name: string; uploaded_at: string }[]>();
       if (filesError) throw filesError;
 
+      const attachmentIds: string[] = [];
       if ((files ?? []).length > 0) {
         const drive = getDriveClient();
-        const target = await ensureResidentAdoptionUpdateFolder(drive, resident, dateToYymm(receivedOn));
+        // The folder name IS the sub_folder below, and record_attachment requires them to agree: an adoption-update
+        // photo is allowed by resident.adoption_news only when p_sub_folder equals the update’s own YYYYMMDD (0365).
+        const subFolder = dateToYyyymmdd(receivedOn);
+        const target = await ensureResidentAdoptionUpdateFolder(drive, resident, subFolder);
         if (target.isNewResidentFolder) {
           await supabase.from("residents").update({ drive_folder_id: target.residentFolderId }).eq("id", resident.id);
         }
@@ -159,6 +177,7 @@ export async function attachWebsiteUpdate(
             p_owner_id: resident.id,
             p_drive_file_id: file.drive_file_id,
             p_file_name: file.file_name,
+            p_sub_folder: subFolder,
             p_date_taken: receivedOn,
             p_adoption_update_id: update.id,
           });
@@ -177,6 +196,23 @@ export async function attachWebsiteUpdate(
             .from("adoption_update_submission_files")
             .update({ attachment_id: row.attachment.id, attached_at: new Date().toISOString() })
             .eq("id", file.id);
+          attachmentIds.push(row.attachment.id);
+        }
+
+        // His spec is that this one review IS the approval step: "That would also constitute the approval step for
+        // publishing." For the WORDS that is one column, set above. For the PHOTOS the database insists on a second
+        // write, whoever files them: 0346 removed approve-on-save for every website photo, so record_attachment can
+        // only ever leave approved_at null. The same press therefore approves them -- which needs photos.approve, the
+        // activity the approval queue's own action asks, and which is what the page drew the tick box on.
+        // A login without it attaches the news and its photos wait in /photos/approve, and the page says so.
+        if (publishing && attachmentIds.length > 0 && can(perms, "photos.approve")) {
+          const { error: approveError } = await supabase
+            .from("attachments")
+            .update({ approved_at: new Date().toISOString() })
+            .in("id", attachmentIds)
+            .eq("owner_type", "resident")
+            .is("approved_at", null);
+          if (approveError) throw approveError;
         }
       }
 

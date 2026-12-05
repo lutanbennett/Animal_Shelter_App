@@ -31,7 +31,7 @@ export function SendNewsSection({
         </h2>
         <p className="text-sm text-muted">{w.intro}</p>
       </div>
-      <WebsiteUpdateForm t={t} aboutDefault={aboutDefault} fromResidentId={fromResidentId} />
+      <WebsiteUpdateForm aboutDefault={aboutDefault} fromResidentId={fromResidentId} />
     </section>
   );
 }

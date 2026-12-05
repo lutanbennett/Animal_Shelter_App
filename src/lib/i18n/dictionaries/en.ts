@@ -9068,9 +9068,12 @@ const en = {
       openRecord: "Open the animal’s news",
       photosWaitForApproval:
         "The words go on the website now. The photos wait in Approve photos until somebody who may approve photos passes them.",
+      cannotFilePhotosHint:
+        "This one came with photos. Filing a photo onto an animal publishes it, so somebody holding the card that publishes resident photos has to attach this one.",
       cannotPublish:
         "You can attach this to an animal, but somebody who may approve public text and photos has to put it on the website.",
       errors: {
+        cannotFilePhotos: "You can attach news with no photos, but filing a photo onto an animal needs the card that publishes resident photos.",
         notAuthorized: "You do not have permission to deal with website updates.",
         notFound: "That update is no longer waiting — somebody else may have dealt with it.",
         residentRequired: "Choose which animal it is about.",

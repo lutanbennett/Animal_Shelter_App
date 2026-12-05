@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { PawPrint } from "lucide-react";
 import { sendWebsiteUpdate, type WebsiteUpdateState } from "./update/actions";
 import {
@@ -12,7 +11,7 @@ import {
   WEBSITE_UPDATE_NAME_MAX_CHARS,
   WEBSITE_UPDATE_NOTE_MAX_CHARS,
 } from "@/lib/website-updates/limits";
-import type { Dictionary } from "@/lib/i18n/dictionaries/en";
+import { useI18n } from "@/lib/i18n/I18nProvider";
 
 const input = "w-full rounded-lg border border-border bg-surface px-3 py-2 text-foreground";
 
@@ -26,16 +25,16 @@ const input = "w-full rounded-lg border border-border bg-surface px-3 py-2 text-
  * reads it first and nothing appears on the website until they have agreed.
  */
 export function WebsiteUpdateForm({
-  t,
   aboutDefault,
   fromResidentId,
 }: {
-  t: Dictionary;
   /** Prefilled when the visitor pressed it on one animal's own page. Their words either way; they may change it. */
   aboutDefault?: string;
   /** Which page they pressed it on. A hint for whoever vets it, checked on the server and never a decision. */
   fromResidentId?: string;
 }) {
+  // The dictionary is read here, not passed in: it carries functions, which a Server Component may not hand a Client one.
+  const { t } = useI18n();
   const w = t.websiteUpdate;
   const [state, action, pending] = useActionState<WebsiteUpdateState, FormData>(sendWebsiteUpdate, null);
   const [files, setFiles] = useState<File[]>([]);
