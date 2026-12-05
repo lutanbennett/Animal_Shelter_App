@@ -66,4 +66,8 @@ appsheet-export/
 /.manual-pdf-build/
 
 # The Drive move's id maps (#rqv5c): kept beside the checkout after a run, never committed.
+# Every one of these is a list of real production Drive file ids and this repo is public.
+# prior*.jsonl is the SAME thing under the name --prior is usually given (a previous run's
+# map carried into the next move); matched here so renaming a map cannot un-ignore it.
 drive-move-map.*.jsonl
+prior*.jsonl
