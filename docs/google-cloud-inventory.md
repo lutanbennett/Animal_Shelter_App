@@ -61,12 +61,12 @@ Lutan decided on 2026-12-05 to move everything and does it himself on 2026-12-06
 |---|---|---|
 | Google Cloud: `cooperjaidee` project and its three clients | the `CooperJaidee` Google account | already the target pattern |
 | Google Cloud: `lanna-care-dev` | the shelter's Google account (section 1) | unchanged |
-| Cloudflare account (zones, Workers, Pages) | the personal login (the account is named for it) | read 2026-12-03 |
+| Cloudflare account (all three zones, all three Workers, the tunnel) | the personal login `lutan.bennett2` | read 2026-12-03 and 2026-12-06: one account holds everything |
 | Resend | the personal login | read 2026-12-03 |
 | GitHub repository and its six Actions secrets | the personal GitHub login | read 2026-12-03 |
 | Supabase **UAT** project | the second Supabase account (`lutan.bennett1`) | settled by repo, 2026-12-05 |
-| Supabase **dev** and **production** projects | **not established** (likely one shared account) | needs a look: supabase.com, each login's organisation switcher and project list |
-| The Pi's Cloudflare tunnel | **not established** (likely the Cloudflare account above) | needs a look: Cloudflare, Zero Trust, Networks, Tunnels, `pi-tunnel-lannacare`, account name at top left |
+| Supabase **dev** and **production** projects | the personal login `lutan.bennett2` | read by Lutan, 2026-12-06 |
+| The Pi's Cloudflare tunnel (named `lanna-care`, three published routes, one healthy replica) | the same Cloudflare account as the zones and Workers (personal login) | read by Lutan, 2026-12-06 |
 
 ## 1. Inventory (stocktake 2026-10-09)
 
