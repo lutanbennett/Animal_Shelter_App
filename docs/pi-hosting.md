@@ -789,6 +789,25 @@ and the status stays at the last good time.
 `lastSuccess` from `/mnt/lanna-mirror/_mirror/status.json`, and should go amber after 2 days and
 red after 4, the way `spare-clone.sh status` ages the clone.
 
+### Shelter export job (a shelter's own data, asked for in the console)
+
+`scripts/pi/shelter-export-job.mjs` performs the exports a product administrator asks for on the platform console's Close tab
+(`docs/decisions/2026-12-05-shelter-export-job.md`, migration `0487`). Every 10 minutes it claims the oldest pending request, runs
+`scripts/shelter-export.mjs` for that shelter and writes the encrypted result to `/mnt/lanna-mirror/_exports/<shelter>-<time>/`.
+It uses `.env.deploy.production` (Management API token and `BACKUP_AGE_RECIPIENT`), so the file is encrypted to the platform's
+backup key, not a key the shelter holds. Install, after `0487` is applied to production and the drive is mounted:
+
+```
+cd ~/Animal_Shelter_App && git pull
+sudo sed -e "s|__REPO__|$PWD|g" -e "s|__USER__|$USER|g" scripts/pi/shelter-export-job.service | sudo tee /etc/systemd/system/shelter-export-job.service
+sudo cp scripts/pi/shelter-export-job.timer /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now shelter-export-job.timer
+```
+
+Read the unit it prints (`WorkingDirectory=`, `User=`) before the next lines. Check: `node scripts/pi/shelter-export-job.mjs --plan`
+(writes nothing), `node scripts/pi/shelter-export-job.mjs --status`, `systemctl list-timers shelter-export-job.timer`.
+
 ### Restoring a folder to Drive by hand
 
 Stay calm: the mirror is a plain folder tree, and Drive is untouched by it.
