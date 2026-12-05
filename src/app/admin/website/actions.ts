@@ -48,6 +48,7 @@ import { driveErrorMessage } from "@/lib/google/drive-errors";
 import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
 import { hideableEntries } from "@/lib/public-pages";
+import { parseSiteTheme } from "@/lib/site/theme";
 
 export type SiteContentFormState = ActionResult<{ success: string }> | undefined;
 
@@ -246,6 +247,7 @@ async function siteContentPatch(
         hero_place_th: optional("hero_place_th"),
         hero_heading: optional("hero_heading"),
         hero_heading_th: optional("hero_heading_th"),
+        colour_scheme: parseSiteTheme(formData.get("colour_scheme")),
         footer_name: optional("footer_name"),
         footer_name_th: optional("footer_name_th"),
         meta_title: optional("meta_title"),

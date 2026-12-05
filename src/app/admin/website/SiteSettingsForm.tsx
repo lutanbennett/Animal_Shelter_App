@@ -6,6 +6,7 @@ import { ACTION_ICONS } from "@/components/hub-icons";
 import { useWriteForm } from "@/lib/use-write-form";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import type { SiteContent } from "@/lib/site/content";
+import { SITE_THEMES, SITE_THEME_PREVIEW, SITE_THEME_STANDARD_PREVIEW, parseSiteTheme } from "@/lib/site/theme";
 import {
   checkFacebookUrl,
   checkInstagramUrl,
@@ -165,6 +166,31 @@ export function SiteSettingsForm({
         <h2 className="text-lg font-semibold text-foreground">{s.heading}</h2>
         <p className="text-sm text-muted">{s.subtitle}</p>
       </div>
+
+      {/* Drawn only where the Save is: the colours are saved by the same action, which asks the same card. */}
+      {(canEdit || canPropose) && (
+        <fieldset className="flex flex-col gap-2">
+          <legend className="text-sm font-medium text-muted">{s.siteTheme}</legend>
+          <p className="text-xs text-muted">{s.siteThemeHint}</p>
+          <div className="flex flex-wrap gap-3">
+            {([null, ...SITE_THEMES] as const).map((key) => {
+              const swatches = key ? SITE_THEME_PREVIEW[key] : SITE_THEME_STANDARD_PREVIEW;
+              const label = key ? s.siteThemeNames[key] : s.siteThemeStandard;
+              return (
+                <label key={key ?? "standard"} className="flex cursor-pointer flex-col gap-1 rounded border border-border p-2 text-sm text-foreground has-[:checked]:border-primary has-[:checked]:ring-2 has-[:checked]:ring-primary">
+                  <input type="radio" name="colour_scheme" value={key ?? ""} defaultChecked={parseSiteTheme(content.colour_scheme) === key} className="sr-only" />
+                  <span className="flex h-8 w-28 overflow-hidden rounded border border-border" aria-hidden>
+                    {swatches.map((c, i) => (
+                      <span key={i} className="flex-1" style={{ backgroundColor: c }} />
+                    ))}
+                  </span>
+                  {label}
+                </label>
+              );
+            })}
+          </div>
+        </fieldset>
+      )}
 
       {pair("hero_eyebrow", s.heroEyebrow, s.heroEyebrowHint)}
       {pair("hero_place", s.heroPlace, s.heroPlaceHint)}

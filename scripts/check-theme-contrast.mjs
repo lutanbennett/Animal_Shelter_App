@@ -120,6 +120,25 @@ for (const [env, sel] of [["production", null], ["dev", ':root[data-env="dev"]']
   const prod = { ...web, ...rawTokens(":root:has([data-product-site])") };
   scopedPalettes[`website (${env})`] = resolveAll(`website (${env})`, web);
   scopedPalettes[`product pages (${env})`] = resolveAll(`product pages (${env})`, prod);
+
+  // A shelter's own site theme (#thmcl, src/lib/site/theme.ts): the theme's block sits between :root and the environment's, so
+  // the environment's cream, action and footer still override the shelter's on dev and UAT. Assembled in the same order the
+  // stylesheet cascades, and every theme is checked under all three environments.
+  for (const m of css.matchAll(/:root\[data-site-theme="([a-z]+)"\] \{/g)) {
+    const rawT = { ...rawTokens(":root"), ...rawTokens(`:root[data-site-theme="${m[1]}"]`), ...(sel ? rawTokens(sel) : {}), ...rawTokens(":root:has([data-public-site])") };
+    scopedPalettes[`website, site theme "${m[1]}" (${env})`] = resolveAll(`website, site theme "${m[1]}" (${env})`, rawT);
+  }
+}
+
+// The site-theme picker's swatches (src/lib/site/theme.ts) are copies too: [page, action, footer].
+const siteTs = readFileSync(new URL("../src/lib/site/theme.ts", import.meta.url), "utf8");
+for (const m of siteTs.matchAll(/^\s+([a-z]+): \["(#[0-9a-f]{6})", "(#[0-9a-f]{6})", "(#[0-9a-f]{6})"\]/gm)) {
+  const t = tokens(`:root[data-site-theme="${m[1]}"]`);
+  const want = [t["site-cream"], t["site-action"], t["site-footer"]];
+  if (!t["site-cream"] || want.join() !== [m[2], m[3], m[4]].join()) {
+    failures++;
+    console.log(`FAIL SITE_THEME_PREVIEW.${m[1]} is ${[m[2], m[3], m[4]]} but globals.css says ${want}`);
+  }
 }
 
 // The picker's previews (src/lib/theme/themes.ts) are copies; check they agree.

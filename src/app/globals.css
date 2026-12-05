@@ -222,6 +222,78 @@
   --site-footer-link: #e0b585;
 }
 
+/* A shelter's own colours for its public pages (#thmcl, src/lib/site/theme.ts, migration 0486): the layout sets
+   data-site-theme on <html> from the shelter's choice, and each block below redefines the whole --site-* set. The standard
+   palette above is untouched and is what a shelter with no choice gets. These come BEFORE the dev and UAT blocks that follow
+   (same specificity, so the later wins): on a test page the environment's cream, action and footer still override the
+   shelter's, which is how a test copy of a shelter is never mistaken for the live site. Every pair, under every environment,
+   is checked by `node scripts/check-theme-contrast.mjs` (WCAG AA, 4.5:1 text, 3:1 outlines); run it after changing a value. */
+:root[data-site-theme="ocean"] {
+  --site-cream: #eef3f8;
+  --site-paper: #fbfdff;
+  --site-sand: #e1eaf3;
+  --site-line: #d0dbe8;
+  --site-line-strong: #6b7f96;
+  --site-ink: #17222e;
+  --site-ink-soft: #38475a;
+  --site-ink-muted: #4a5a6e;
+  --site-action: #1d5fa8;
+  --site-action-hover: #164a85;
+  --site-on-action: #ffffff;
+  --site-accent: #1f5f6b;
+  --site-accent-soft: #d9ecef;
+  --site-on-accent: #ffffff;
+  --site-on-accent-soft: #17434b;
+  --site-footer: #14202e;
+  --site-on-footer: #eef3f8;
+  --site-on-footer-soft: #c3d0de;
+  --site-footer-link: #8cc0f0;
+}
+
+:root[data-site-theme="meadow"] {
+  --site-cream: #f1f4ea;
+  --site-paper: #fcfdf8;
+  --site-sand: #e4ead8;
+  --site-line: #d5dcc6;
+  --site-line-strong: #758060;
+  --site-ink: #1f2a1a;
+  --site-ink-soft: #3f4a37;
+  --site-ink-muted: #526049;
+  --site-action: #3f6b1f;
+  --site-action-hover: #305415;
+  --site-on-action: #ffffff;
+  --site-accent: #8a5429;
+  --site-accent-soft: #f3e3d3;
+  --site-on-accent: #ffffff;
+  --site-on-accent-soft: #5c3615;
+  --site-footer: #1f2a1a;
+  --site-on-footer: #f1f4ea;
+  --site-on-footer-soft: #cdd6bd;
+  --site-footer-link: #b5d88c;
+}
+
+:root[data-site-theme="berry"] {
+  --site-cream: #f8eef1;
+  --site-paper: #fffafb;
+  --site-sand: #f0dfe5;
+  --site-line: #e6cdd6;
+  --site-line-strong: #94707e;
+  --site-ink: #2e1822;
+  --site-ink-soft: #51333f;
+  --site-ink-muted: #664a56;
+  --site-action: #a1264f;
+  --site-action-hover: #7f1d3e;
+  --site-on-action: #ffffff;
+  --site-accent: #2e5b4a;
+  --site-accent-soft: #dcebe4;
+  --site-on-accent: #ffffff;
+  --site-on-accent-soft: #1f4436;
+  --site-footer: #2e1822;
+  --site-on-footer: #f8eef1;
+  --site-on-footer-soft: #e0c9d2;
+  --site-footer-link: #f0a8c0;
+}
+
 /* The same system on the dev database: the action colour turns teal and the
    cream takes a green cast, as the app does above, so a public page on
    the test site is never mistaken for the live site either. The accent

@@ -8,6 +8,7 @@ import { getLocale } from "@/lib/i18n/get-locale";
 import { getAppEnv } from "@/lib/app-env";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { THEME_METADATA_KEY, parseTheme, themeAttribute } from "@/lib/theme/themes";
+import { loadSiteTheme } from "@/lib/site/load-theme";
 import { ConfirmProvider } from "@/components/ConfirmProvider";
 import { OfflineBanner } from "@/components/OfflineBanner";
 import { UploadCentre } from "./UploadCentre";
@@ -98,6 +99,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   // the HTML so the first paint is already theirs (src/lib/theme/themes.ts).
   // Signed out — the login page, the public site — is always the default.
   const user = await getCurrentUser();
+  // The shelter's own colours for its public pages (#thmcl), shelter-scoped by the request. The CSS blocks sit before the
+  // dev and UAT ones, so on a test page the environment's colours still win.
+  const siteTheme = await loadSiteTheme();
   const theme = themeAttribute(parseTheme(user?.user_metadata?.[THEME_METADATA_KEY]));
 
   return (
@@ -105,6 +109,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       lang={locale}
       data-env={getAppEnv()}
       data-theme={theme}
+      data-site-theme={siteTheme ?? undefined}
       className={`${geistSans.variable} ${geistMono.variable} ${notoSansThai.variable} ${fraunces.variable} ${sourceSans.variable} h-full antialiased [--app-header-h:4.25rem] md:scroll-pt-[var(--app-header-h)]`}
     >
       <body className="min-h-full flex flex-col">
