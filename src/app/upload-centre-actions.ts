@@ -97,7 +97,7 @@ export async function discardDocumentUpload(uploadId: string, requestId: string 
  * (/api/uploads/[id]/attach). chosen_type is written here and never updated anywhere. suggested_* stay null in phase 1.
  */
 export async function registerStagedUpload(
-  input: { chosenType: string; driveFileId: string; fileName: string; mimeType: string; residentId: string },
+  input: { chosenType: string; driveFileId: string; fileName: string; mimeType: string; residentId: string | null },
   requestId: string | null,
 ): Promise<ActionResult<{ uploadId: string }>> {
   const { t } = await getT();
@@ -109,10 +109,10 @@ export async function registerStagedUpload(
     async () => {
       const user = await getCurrentUser();
       const perms = await loadPermissions();
-      if (!user || !isDocumentType(input.chosenType) || !STAGED_TYPES.includes(input.chosenType) || !offeredTypes(perms, true).includes(input.chosenType)) {
+      if (!user || !isDocumentType(input.chosenType) || !STAGED_TYPES.includes(input.chosenType) || !offeredTypes(perms, input.residentId != null).includes(input.chosenType)) {
         return { ok: false, error: t.uploadCentre.errors.notAllowed };
       }
-      if (!UUID.test(input.residentId)) return { ok: false, error: t.uploadCentre.errors.generic };
+      if (input.residentId != null && !UUID.test(input.residentId)) return { ok: false, error: t.uploadCentre.errors.generic };
       const { data, error } = await supabase
         .from("document_uploads")
         .insert({

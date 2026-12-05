@@ -50,7 +50,7 @@ export function UploadCentreSheet({
   const [visitId, setVisitId] = useState("");
   const router = useRouter();
   const register = useWriteCall();
-  const wantsStaging = residentId != null && types.some((k) => STAGED_TYPES.includes(k));
+  const wantsStaging = types.some((k) => STAGED_TYPES.includes(k));
 
   useEffect(() => {
     if (type !== "clinic_visit_report" || !residentId) return;
@@ -84,7 +84,8 @@ export function UploadCentreSheet({
   }
 
   async function submitStaged(chosen: DocumentType, f: File) {
-    if (!residentId) return setError(u.errors.generic);
+    const isBill = BILL_TYPES.includes(chosen);
+    if (!residentId && !isBill) return setError(u.errors.generic);
     if (chosen === "clinic_visit_report" && !visitId) return setError(u.noVisit);
     let s = staged;
     if (!s) {
@@ -97,7 +98,7 @@ export function UploadCentreSheet({
       s = { driveFileId: json.driveFileId, fileName: json.fileName ?? f.name, mimeType: json.mimeType ?? f.type };
       setStaged(s);
     }
-    const reg = await register((id) => registerStagedUpload({ chosenType: chosen, driveFileId: s.driveFileId, fileName: s.fileName, mimeType: s.mimeType, residentId }, id));
+    const reg = await register((id) => registerStagedUpload({ chosenType: chosen, driveFileId: s.driveFileId, fileName: s.fileName, mimeType: s.mimeType, residentId: isBill ? null : residentId }, id));
     if (!reg.ok || !("uploadId" in reg)) return setError(reg.ok ? u.errors.generic : (reg.error ?? u.errors.generic));
     if (chosen === "blood_work") {
       // The activity's own form opens with the file already on it; its Save files the file by reference.
@@ -108,14 +109,23 @@ export function UploadCentreSheet({
     const res = await fetch(`/api/uploads/${reg.uploadId}/attach`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ownerId: visitId }),
+      body: JSON.stringify(
+        chosen === "clinic_visit_report"
+          ? { ownerId: visitId }
+          : { ownerId: residentId ?? "", category: chosen === "shelter_photo" ? "Shelter" : folder || photoFolders[0] || "", dateTaken: date },
+      ),
     });
     const json = (await res.json().catch(() => ({}))) as { error?: string };
     if (!res.ok) {
       setDone({ uploadId: reg.uploadId, type: chosen, message: u.stagedNotFiled, href: null });
       return setError(json.error ?? u.errors.generic);
     }
-    setDone({ uploadId: reg.uploadId, type: chosen, message: u.doneReport, href: null });
+    setDone({
+      uploadId: reg.uploadId,
+      type: chosen,
+      message: isBill ? u.doneBill : chosen === "clinic_visit_report" ? u.doneReport : u.donePhoto,
+      href: isBill ? "/bills" : null,
+    });
   }
   const input = useRef<HTMLInputElement>(null);
   const record = useWriteCall();
