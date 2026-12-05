@@ -31,6 +31,7 @@ import { ShareButton } from "@/components/ShareButton";
 import { BackLink } from "../BackLink";
 import { PublicHeader } from "../PublicHeader";
 import { PublicFooter } from "../PublicFooter";
+import { SendNewsSection } from "../SendNewsSection";
 import { ResidentCard } from "../ResidentCard";
 import { PhotoGallery } from "./PhotoGallery";
 import { requirePageVisible } from "@/lib/public-page-access";
@@ -422,6 +423,11 @@ export default async function PublicResidentPage(
             </div>
           </section>
         )}
+
+        {/* The anonymous update form (#adupd), arriving with this animal’s name already in the box. */}
+        <section className="mx-auto flex w-full max-w-[1440px] flex-col px-5 pb-12 lg:px-8">
+          <SendNewsSection t={t} aboutDefault={resident.name} fromResidentId={resident.id} />
+        </section>
 
         <nav
           aria-label={p.actions(resident.name)}

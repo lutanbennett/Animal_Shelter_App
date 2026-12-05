@@ -82,6 +82,11 @@ const eslintConfig = defineConfig([
       "src/app/adopter-update/media/video/finish/route.ts",
       "src/lib/auth/sign-in-link.ts",
       "src/lib/auth/handoff.ts",
+      // #adupd: the anonymous update form. Both guard their own callers (honeypot, per-caller throttle, length and
+      // format caps, file-signature check, and a submission id that is only accepted while the row is young and still
+      // waiting) and neither can reach an animal record: that needs the staff attach action and its card.
+      "src/app/adopt/update/actions.ts",
+      "src/app/adopt/update/photo/route.ts",
       "src/app/api/auth/send-email/route.ts",
     ],
     rules: {

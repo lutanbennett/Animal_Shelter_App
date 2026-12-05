@@ -540,6 +540,7 @@ const NO_ACTIVITY = {
   "services/report-animal/actions.ts": "the public report-an-animal form, signed out by definition: written as the anon role with insert-only column grants (0372), so the database decides; it never reads a report back",
   "shop/merch/checkout/actions.ts": "the public checkout, signed out by definition: placeOrder (src/lib/merch/checkout.ts, recorded in the hard-coded-security registry) takes only variant ids and quantities and re-reads every price from the tables",
   "adopter-update/actions.ts": "an adopter holds no staff card on purpose (#l5gxn): sendAdopterUpdate verifies the email, takes the contact from loadAdopterScope and asks adopter_may_submit(contact, resident) before the one insert",
+  "adopt/update/actions.ts": "the anonymous update form on the public adoption pages (#adupd): a visitor holds no card and no login by design; sendWebsiteUpdate inserts one adoption_update_submissions row, which is NOT part of any animal record — it reaches a resident only when a staff member holding resident.adoption_news attaches it. Honeypot, per-caller throttle and length caps first, and it answers a matched, quarantined and email-less send alike so the form cannot be used to ask whether an address is a known contact",
   "platform/enquire/actions.ts": "the public shelter enquiry (#shsup): a stranger holds no card and no login by design; submitEnquiry inserts one shelter_enquiries row, reads nothing back and answers every outcome alike (honeypot, per-address throttle, length caps first)",
   "services/sterilisation/actions.ts": "the public sign-up, signed out by definition: written as the anon role with insert-only column grants (0233), so the database gate decides; it never reads a sign-up back",
   "account/password/actions.ts": "changes the signed-in user's own password and name; its one service-role call clears their own must-change flag after the password check",
@@ -569,7 +570,7 @@ const NO_ACTIVITY = {
   eq("G every NO_ACTIVITY entry gives a reason", Object.entries(NO_ACTIVITY).filter(([, w]) => w.length < 30).map(([p]) => p), []);
   eq(
     "G a service-role writer carries its own admin check",
-    serverFiles.filter((f) => /createAdminClient\(/.test(read(f)) && !ADMIN_CHECK.test(read(f)) && rel(f) !== "account/password/actions.ts" && rel(f) !== "adopter-update/actions.ts" && rel(f) !== "platform/enquire/actions.ts").map(rel),
+    serverFiles.filter((f) => /createAdminClient\(/.test(read(f)) && !ADMIN_CHECK.test(read(f)) && rel(f) !== "account/password/actions.ts" && rel(f) !== "adopter-update/actions.ts" && rel(f) !== "platform/enquire/actions.ts" && rel(f) !== "adopt/update/actions.ts").map(rel),
     [],
   );
   console.log(`G ${serverFiles.length} server-action files: ${serverFiles.length - Object.keys(NO_ACTIVITY).length} name a guard, ${Object.keys(NO_ACTIVITY).length} listed with a reason`);

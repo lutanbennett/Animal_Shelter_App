@@ -28,6 +28,7 @@ const TILES: { href: string; description: (t: Dictionary) => string }[] = [
   { href: "/outreach", description: (t) => t.operations.landing.tiles.outreach },
   { href: "/upcoming-visits", description: (t) => t.operations.landing.tiles.vetVisits },
   { href: "/clinics", description: (t) => t.operations.landing.tiles.vets },
+  { href: "/website-updates", description: (t) => t.operations.landing.tiles.websiteUpdates },
   { href: "/contacts", description: (t) => t.operations.landing.tiles.contacts },
 ];
 

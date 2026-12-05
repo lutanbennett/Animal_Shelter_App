@@ -14,6 +14,7 @@ import { speciesLabel } from "@/lib/i18n/enum-labels";
 import { BackLink } from "../../BackLink";
 import { PublicHeader } from "../../PublicHeader";
 import { PublicFooter } from "../../PublicFooter";
+import { SendNewsSection } from "../../SendNewsSection";
 import { requirePageVisible } from "@/lib/public-page-access";
 
 /**
@@ -157,6 +158,10 @@ export default async function JourneyPage(props: PageProps<"/adopt/journey/[id]"
             )}
           </li>
         </ol>
+
+        {/* The anonymous update form (#adupd): this is the page an adopter of THIS animal lands on, so it arrives
+            with their animal already in the box. */}
+        <SendNewsSection t={t} aboutDefault={adoption.name} fromResidentId={id} />
       </div>
       <PublicFooter />
     </main>
