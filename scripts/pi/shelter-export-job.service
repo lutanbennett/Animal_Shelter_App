@@ -1,0 +1,15 @@
+# Performs the shelter exports the platform console has asked for. Installed by hand; see docs/pi-hosting.md, "Shelter export job".
+# __REPO__ and __USER__ are rewritten on install. Writes only age-encrypted files, only onto the encrypted drive; will not run
+# unless the drive is mounted. Secrets come from .env.deploy.production in the repo (never printed).
+[Unit]
+Description=Perform requested shelter exports (age-encrypted, onto the encrypted USB drive)
+RequiresMountsFor=/mnt/lanna-mirror
+
+[Service]
+Type=oneshot
+User=__USER__
+WorkingDirectory=__REPO__
+ExecStart=/usr/bin/node scripts/pi/shelter-export-job.mjs --env production --dest /mnt/lanna-mirror
+TimeoutStartSec=2h
+Nice=10
+IOSchedulingClass=idle

@@ -68,8 +68,8 @@ function scratch() {
 }
 const edit = (dir, p, f) => writeFileSync(join(dir, p), f(readFileSync(join(dir, p), "utf8")));
 
-test("the repo as it stands: three Pi jobs, no problems", () => {
-  assert.deepEqual(readPiJobs(".").jobs.map((j) => j.fn), ["pi:drive-mirror", "pi:spare-clone", "pi:backup"]);
+test("the repo as it stands: four Pi jobs, no problems", () => {
+  assert.deepEqual(readPiJobs(".").jobs.map((j) => j.fn), ["pi:drive-mirror", "pi:spare-clone", "pi:shelter-export-job", "pi:backup"]);
   assert.deepEqual(findPiProblems("."), []);
 });
 
