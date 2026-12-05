@@ -35,8 +35,11 @@ export const BILL_TYPES: readonly DocumentType[] = ["general_bill", "utility_bil
 /** Needs the resident the person is looking at; offered only from that resident's own screen. */
 export const RESIDENT_TYPES: readonly DocumentType[] = ["blood_work", "clinic_visit_report", "resident_photo", "shelter_photo"];
 
-/** Types filed by reference from a STAGED file (uploaded once before the pick); the rest still go through their own unchanged route. */
-export const STAGED_TYPES: readonly DocumentType[] = ["blood_work", "clinic_visit_report"];
+/**
+ * Types filed by reference from a STAGED file (uploaded once before the pick): all eight now. Each activity's own old route and
+ * control also stay live (Lutan, 2026-12-05: nothing is removed until the shelter has tried the new door).
+ */
+export const STAGED_TYPES: readonly DocumentType[] = [...DOCUMENT_TYPES];
 
 export function isDocumentType(v: unknown): v is DocumentType {
   return typeof v === "string" && (DOCUMENT_TYPES as readonly string[]).includes(v);
