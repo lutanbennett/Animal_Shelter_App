@@ -32,6 +32,8 @@ import {
   setShelterArchived,
   setShelterTrial,
   retireTrialShelter,
+  countTrialSampleWipe,
+  wipeTrialSample,
   makeTrialShelter,
   convertTrialShelter,
   setShelterKey as renameShelterKey,
@@ -387,6 +389,27 @@ export function ProductAdminPanel({
       setOpenId(r.id);
       setTab("close");
       say(`trial:${r.id}`, true, p.trialRetired(r.key));
+    });
+  };
+  /** The sample wipe, press one: count only, nothing changes. Press two (below) deletes only if this same number still goes (#noscr). */
+  const [wipeCounts, setWipeCounts] = useState<Record<string, number | null>>({});
+  const countWipe = (s: ShelterRow) => {
+    startTransition(async () => {
+      setWipeCounts((c) => ({ ...c, [s.id]: null }));
+      const r = await countTrialSampleWipe(s.id);
+      if (!r.ok) return say(`trial:${s.id}`, false, r.error ?? "");
+      setWipeCounts((c) => ({ ...c, [s.id]: r.removed }));
+      const tables = Object.entries(r.byTable).map(([t, n]) => `${t} ${n}`).join(", ");
+      say(`trial:${s.id}`, true, p.trialWipeCounted(r.removed, tables, s.key));
+    });
+  };
+  const wipeSample = (s: ShelterRow) => {
+    const n = wipeCounts[s.id];
+    if (n == null || !window.confirm(p.trialWipeConfirm(s.name, n))) return;
+    startTransition(async () => {
+      const r = await call((id) => wipeTrialSample(s.id, n, id));
+      setWipeCounts((c) => ({ ...c, [s.id]: null })); // a number is good for one press, whatever happened
+      say(`trial:${s.id}`, r.ok, r.ok ? p.trialWipeDone(r.removed) : (r.error ?? ""));
     });
   };
   const trialBadge = (s: ShelterRow) =>
@@ -1266,6 +1289,7 @@ export function ProductAdminPanel({
               <section className="flex flex-col gap-2">
                 <h3 className={h4}>{p.trialTitle}</h3>
                 <p className="max-w-prose text-xs text-muted">{p.trialNote}</p>
+                <p className="max-w-prose text-xs text-muted">{p.trialWipeNote}</p>
                 <div className="flex flex-wrap items-end gap-3">
                   {s.is_trial && !s.archived_at && (
                     <>
@@ -1275,6 +1299,14 @@ export function ProductAdminPanel({
                       <ActionButton icon={ACTION_ICONS.delete} variant="danger" compact disabled={pending} onClick={() => retireTrial(s)}>
                         {p.trialRetire}
                       </ActionButton>
+                      <ActionButton icon={ACTION_ICONS.edit} variant="secondary" compact disabled={pending} onClick={() => countWipe(s)}>
+                        {p.trialWipeCount}
+                      </ActionButton>
+                      {wipeCounts[s.id] != null && (
+                        <ActionButton icon={ACTION_ICONS.delete} variant="danger" compact disabled={pending} onClick={() => wipeSample(s)}>
+                          {p.trialWipeButton(wipeCounts[s.id] as number)}
+                        </ActionButton>
+                      )}
                     </>
                   )}
                 </div>

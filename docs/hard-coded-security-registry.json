@@ -185,15 +185,15 @@
       "guard": "Mint is called only by GET /platform/handoff with the id of a session just verified by getUser() and a shelter taken from the login's own my_shelters(); the database refuses a login with no role at that shelter. Redeem is called only by POST /auth/handoff with the host the Worker saw; single use and shelter match are decided in SQL. The session is minted for exactly the redeemed login and re-checked for a role at this shelter. It authenticates nobody who was not already signed in on the product host and adds no card, role or permission (docs/decisions/2026-12-04-front-door-handoff-app-half.md)."
     },
     {
-    "file": "src/app/adopt/update/actions.ts",
-    "for": "sendWebsiteUpdate, the anonymous update form on the public adoption pages (#adupd, docs/decisions/2026-12-05-anonymous-website-update-form.md): inserts one adoption_update_submissions row (0482, which grants anon nothing) and reads contacts and residents only to match the email the visitor typed and to check the resident id the page passed is a publicly visible animal of this shelter.",
-    "guard": "It grants nothing and reaches no animal's record: a submission is not part of any record until a staff member holding resident.adoption_news attaches it (src/app/website-updates/actions.ts), and nothing publishes it. Honeypot, per-caller throttle and the length and format caps of src/lib/website-updates/form.ts all run before the insert. It writes only the columns a visitor typed, plus a state it computes; it never writes a resident, a card, a role or an approval. A matched email, a quarantined one and none at all are answered identically, so the form cannot be used to ask whether an address is a known contact. Every read and write is pinned to actingShelterId(), and no shelter means nothing is written."
-  },
-  {
-    "file": "src/app/adopt/update/photo/route.ts",
-    "for": "One photo for an anonymous website update (#adupd): uploads it to the shelter's own `Website updates/<yyyy-mm>` Drive folder and inserts one adoption_update_submission_files row (0482, which grants anon nothing).",
-    "guard": "Same-origin refused first (refuseCrossSite), then a per-caller throttle. The caller presents only the submission id the action just handed them, a v4 UUID that appears in no page, list, view or mail; it is accepted only while the submission is younger than WEBSITE_UPDATE_PHOTO_WINDOW_MS, is still in state new or quarantined, belongs to the shelter this request came to, and has room under WEBSITE_UPDATE_MAX_FILES. The file's own bytes must pass checkFileSignature against WEBSITE_IMAGE_MIME_TYPES and the size cap. All it can do is add a photo to a row already waiting for a person to read, in a folder nothing publishes; reaching an animal's record needs the staff attach action and its card."
-  },
+      "file": "src/app/adopt/update/actions.ts",
+      "for": "sendWebsiteUpdate, the anonymous update form on the public adoption pages (#adupd, docs/decisions/2026-12-05-anonymous-website-update-form.md): inserts one adoption_update_submissions row (0482, which grants anon nothing) and reads contacts and residents only to match the email the visitor typed and to check the resident id the page passed is a publicly visible animal of this shelter.",
+      "guard": "It grants nothing and reaches no animal's record: a submission is not part of any record until a staff member holding resident.adoption_news attaches it (src/app/website-updates/actions.ts), and nothing publishes it. Honeypot, per-caller throttle and the length and format caps of src/lib/website-updates/form.ts all run before the insert. It writes only the columns a visitor typed, plus a state it computes; it never writes a resident, a card, a role or an approval. A matched email, a quarantined one and none at all are answered identically, so the form cannot be used to ask whether an address is a known contact. Every read and write is pinned to actingShelterId(), and no shelter means nothing is written."
+    },
+    {
+      "file": "src/app/adopt/update/photo/route.ts",
+      "for": "One photo for an anonymous website update (#adupd): uploads it to the shelter's own `Website updates/<yyyy-mm>` Drive folder and inserts one adoption_update_submission_files row (0482, which grants anon nothing).",
+      "guard": "Same-origin refused first (refuseCrossSite), then a per-caller throttle. The caller presents only the submission id the action just handed them, a v4 UUID that appears in no page, list, view or mail; it is accepted only while the submission is younger than WEBSITE_UPDATE_PHOTO_WINDOW_MS, is still in state new or quarantined, belongs to the shelter this request came to, and has room under WEBSITE_UPDATE_MAX_FILES. The file's own bytes must pass checkFileSignature against WEBSITE_IMAGE_MIME_TYPES and the size cap. All it can do is add a photo to a row already waiting for a person to read, in a folder nothing publishes; reaching an animal's record needs the staff attach action and its card."
+    },
     {
       "file": "src/app/platform/enquire/actions.ts",
       "for": "submitEnquiry: inserts one row into shelter_enquiries (0427) for a stranger on the platform front door, reads nothing back, and posts one mail to the owner through the Worker relay.",
@@ -1622,6 +1622,26 @@
         "migration": "0462_receipt_series_correctable.sql",
         "item": "function public.product_admin_shelters definer",
         "reason": "PADMIN list (docs/decisions/2026-12-01-receipt-series-correctable.md): gated by is_product_admin(), a list of people outside the card system, by Lutan's 2026-11-18 decision. The body is 0460's verbatim plus one read-only boolean, receipt_series_correctable, so the console knows whether the letters may still be corrected. It reads; it writes nothing and grants nobody anything. Recorded under outsideTheCardSystem.productAdmin, not debt."
+      },
+      {
+        "migration": "0485_trial_sample_wipe_press.sql",
+        "item": "function public.product_admin_count_trial_sample_wipe definer",
+        "reason": "PADMIN list (docs/decisions/2026-12-05-trial-sample-wipe-press.md): gated by is_product_admin() and aal2; counts what the wipe would delete and rolls it back. Outside the card system by Lutan’s 2026-11-18 decision for the product administrator. It grants nobody anything; it deletes only the recorded sample rows of one trial shelter. Recorded under outsideTheCardSystem.productAdmin, not debt."
+      },
+      {
+        "migration": "0485_trial_sample_wipe_press.sql",
+        "item": "function public.product_admin_wipe_trial_sample definer",
+        "reason": "PADMIN list (docs/decisions/2026-12-05-trial-sample-wipe-press.md): gated by is_product_admin() and aal2, and by a recorded export; commits only if exactly the counted number of rows go. Outside the card system by Lutan’s 2026-11-18 decision for the product administrator. It grants nobody anything; it deletes only the recorded sample rows of one trial shelter. Recorded under outsideTheCardSystem.productAdmin, not debt."
+      },
+      {
+        "migration": "0485_trial_sample_wipe_press.sql",
+        "item": "function public.trial_wipe_check definer",
+        "reason": "PADMIN list (docs/decisions/2026-12-05-trial-sample-wipe-press.md): called only by the two presses above (execute revoked from public, anon and authenticated); it is the product-administrator, aal2 and trial-shelter gate itself. Outside the card system by Lutan’s 2026-11-18 decision for the product administrator. It grants nobody anything; it deletes only the recorded sample rows of one trial shelter. Recorded under outsideTheCardSystem.productAdmin, not debt."
+      },
+      {
+        "migration": "0485_trial_sample_wipe_press.sql",
+        "item": "function public.trial_wipe_sample_run definer",
+        "reason": "PADMIN list (docs/decisions/2026-12-05-trial-sample-wipe-press.md): called only by the two presses above (execute revoked from public, anon and authenticated); the delete itself, after their gate. Outside the card system by Lutan’s 2026-11-18 decision for the product administrator. It grants nobody anything; it deletes only the recorded sample rows of one trial shelter. Recorded under outsideTheCardSystem.productAdmin, not debt."
       }
     ],
     "stubs": [
