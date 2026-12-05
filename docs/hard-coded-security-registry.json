@@ -1031,7 +1031,7 @@
       {
         "migration": "0484_shelter_own_words.sql",
         "item": "grant to anon",
-        "reason": "SELECT on public_site_content restated with six appended columns (footer_name, meta_title, share_description and their _th), same WHERE as 0430 and 0481 (the request's own shelter, or a trusted caller). The columns are words a shelter chose to show on its public pages; nothing new is granted beyond them."
+        "reason": "SELECT on public_site_content restated with six appended columns (footer_name, meta_title, share_description and their _th), same WHERE as 0430 and 0481 (the request's own shelter, or a trusted caller). The columns are words a shelter chose to show on its public pages; nothing new is granted beyond them, and the WHERE is unchanged from 0430 and 0481. docs/decisions/2026-12-05-shelter-own-words.md."
       },
       {
         "migration": "0369_merch_shop_schema.sql",
