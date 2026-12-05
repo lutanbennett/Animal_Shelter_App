@@ -153,3 +153,34 @@ card rule (`2026-11-13-adopter-portal-card-exception.md`): an anonymous form hol
 card, so it is not an exception to anything and does not widen that one. **It may make that exception
 unnecessary, which would leave Admin as the only thing outside the card system — recorded here,
 because that is Lutan's rule and his call, and it is not acted on.**
+
+## The anonymous write is ROW-KEYED, not declared replay-safe
+
+`/adopt`, `/adopt/[id]` and `/adopt/journey/[id]` are all on `WRAPPED_WRITE_PATHS`, which means the
+Worker may replay a write made on them when the Pi does not answer in time. The public form's insert
+therefore has to be guarded, and `runWriteAction()` cannot do it: `claim_write_request()` claims as
+`auth.uid()` and is revoked from `anon`, so a visitor with no session has nothing to claim as.
+
+The shape used is the one `0297` set for the desexing sign-up: **the browser's own request id for the
+attempt is the submission row's primary key**, so a replay is a key conflict rather than a second
+message in the queue. The action answers `23505` as success **with the same id**, so a photo that
+follows a replayed send still lands on the one submission. The form keeps that id across a retry on
+purpose, which makes a second press of Send the same conflict rather than a duplicate.
+
+**The other declaration was considered and is not allowed here.**
+`scripts/check-wrapped-write-paths.mjs` says in terms that `// write-requests: replay-safe` is for a
+GoTrue call made before a session exists — *"It is not for an app-database write, which can always be
+claimed by someone signed in, and it is not for a write whose replay is merely unlikely."* An
+anonymous insert into `adoption_update_submissions` is exactly an app-database write, so it is
+row-keyed or it is wrong.
+
+**One thing worth saying about the photo route, since the id is now client-chosen.** Nothing is lost:
+the id is still a `crypto.randomUUID()` the visitor already learns from the reply, and a third party
+can no more guess a browser-generated v4 than a server-generated one. What a caller cannot do is pick
+an id that belongs to somebody else's submission, because the row has to exist before a photo can
+join it, and creating rows is what the throttle bounds.
+
+**And a note on what found this: CI, not the gates.** `node scripts/gates.mjs` is four of this
+repository's checks, not all of them; `wrapped-write-paths` and `hard-coded-security` are their own CI
+jobs, and both were red on the first run of the PR with real findings. Running the gates clean is not
+the same as being ready to merge.

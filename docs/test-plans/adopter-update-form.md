@@ -22,22 +22,22 @@
 
 ## 2. Automated gates
 
-- [x] `node scripts/worktree.mjs sync` — `origin/main` merged in cleanly, after one conflict in `src/lib/releases.ts` resolved by keeping both releases' notes (commit `5dd1fecfd`)
+- [x] `node scripts/worktree.mjs sync` — `origin/main` merged in twice during the build, with one conflict each time and both resolved by keeping both sides: `src/lib/releases.ts` (main's Website-settings note and this branch's two), and `docs/backlog.md`, where main had since absorbed the `backlog` branch and so carried `#adsgn` with `#adupd` still open — this branch is what ticks `#adupd`, so the resolution is both lines
 - [x] `node scripts/gates.mjs` ends with one line of the shape `gates: typecheck=<N> lint=<N> test=<N> build=<N>`
 
 ```
 === gates: typecheck — npm run typecheck
-=== gates: typecheck exited 0 after 7s
+=== gates: typecheck exited 0 after 19s
 === gates: lint — npm run lint
-=== gates: lint exited 0 after 79s
+=== gates: lint exited 0 after 91s
 === gates: test — npm test
-=== gates: test exited 0 after 46s
+=== gates: test exited 0 after 47s
 === gates: build — npm run build
-=== gates: build exited 0 after 52s
+=== gates: build exited 0 after 60s
 gates: typecheck=0 lint=0 test=0 build=0
 ```
 
-- [ ] CI green on the PR (runs the same four gates, among its other checks) — n/a: not yet — the PR does not exist at this commit
+- [ ] CI green on the PR (runs the same four gates, among its other checks) — n/a: not yet — the PR does not exist at this commit. **Worth recording against this line:** CI's first run on PR #2094 went red on two checks the four gates do not include, `wrapped-write-paths` and `hard-coded-security`, and **both were real** (defects 9 and 10). They are now green locally, and the lesson is that `gates.mjs` is four of the repository's checks, not all of them
 
 ## 3. Schema and data — *skip if no migration*
 
@@ -60,7 +60,7 @@ un-hydrated and proves nothing (`CLAUDE.md`; `docs/decisions/2026-11-21-driving-
 Its unedited output is in section 8's evidence block. **44 assertions, all passing.**
 
 - [x] Happy path works end to end — a visitor with no session cookie sent words and a photo from `/adopt`; it arrived in the inbox; a staff member holding the cards chose the animal, ticked the box and pressed Attach to this animal once; the words and the approved photo are then on the animal's public page, and the message has left the inbox
-- [x] Data persists — reload the page and the change is still there — every assertion after a press is a fresh read: the submission row, the `adoption_updates` row, the `attachments` row, `public_adoption_updates`, and the animal's public page loaded in a separate browser context. The inbox was reloaded to confirm the settled message is gone
+- [x] Data persists — reload the page and the change is still there — **and a replayed send does not write twice:** the stored row's id is asserted to be the very id the browser carried in its hidden `__writeRequest` field, which is what makes a replay a primary-key conflict. Beyond that, every assertion after a press is a fresh read: the submission row, the `adoption_updates` row, the `attachments` row, `public_adoption_updates`, and the animal's public page loaded in a separate browser context. The inbox was reloaded to confirm the settled message is gone
 - [x] Create / edit / delete all exercised (whichever the feature has) — create (two sends, one with a photo), settle by attaching (the submission is updated, three tables written), and settle by declining (`declineWebsiteUpdate`, exercised by the fixture tidy-up at the head of each run, which is the same state change). **Nothing in this feature deletes:** a declined submission is kept, so what a visitor sent is never lost, and that is deliberate
 - [x] Empty state renders sensibly (no rows yet) — the inbox shows "Nothing is waiting. News sent through the website form appears here." The check's own tidy-up step empties the queue at the start of every run and the page was read in that state
 - [x] Invalid input is rejected with a readable message, not a crash — a blank "which animal" or blank news is refused by the browser's own `required` before submission (the check fails loudly if `:invalid` is non-empty, because a form the browser will not submit looks exactly like a dead app), and by `cleanWebsiteUpdate` on the server with one named field to fix. A malformed email is refused with "That does not look like an email address." A file whose bytes are not an image is refused by `checkFileSignature` with the readable `t.uploads.notReadable`. A genuine database failure says "We could not take your news just now", **not** a false thank-you
@@ -119,7 +119,7 @@ Its unedited output is in section 8's evidence block. **44 assertions, all passi
 - [ ] **For a boundary or banding change, the assertions cover both edges of the band and both sides of the boundary** — n/a: no banding. The one threshold is the send throttle, and both sides of it are asserted in step 5 of the driven proof (the fifth send passes, the sixth is refused, and the refused one stores nothing)
 - [x] **Evidence pasted into this plan is the tool's actual output, unedited.** — the gates block above and the block below are copied from their runs
 
-<details><summary><code>node scripts/check-website-update-form.mjs --port 3006</code> — 44 assertions, all passing</summary>
+<details><summary><code>node scripts/check-website-update-form.mjs --port 3006</code> — 45 assertions, all passing</summary>
 
 ```
 fixture: resident R-ADUPD 15527f09-02d7-4ff0-9616-6898f404a75e at shelter ab3ecaac-1cf3-4570-ae79-d32f5ed2d13a
@@ -131,10 +131,11 @@ ok   the page it was pressed from travels with it as a hint
 1. a visitor with no account sends news and a photo, from an address nobody here knows
 ok   the visitor held no session cookie — cookies: locale
 ok   they are thanked and told a person reads it first — Thank you. Your news is with the shelter. Someone will read it and decide whether to put it on the website. Nothing appe
-ok   the submission reached the inbox — id f8d7a747-ef6a-462c-87e3-2498e1ddffb8
+ok   the submission reached the inbox — id 83c05836-bf97-4b3c-811e-db39981c0c7c
 ok   an email matching nobody QUARANTINES it — state=quarantined
 ok   no contact was matched
 ok   the photo was recorded against it — files=1
+ok   the row’s id IS the id the browser carried, so a replayed send conflicts instead of queueing twice — row 83c05836-bf97-4b3c-811e-db39981c0c7c vs carried 83c05836-bf97-4b3c-811e-db39981c0c7c
 ok   it belongs to no animal yet
 ok   no name was given, and none was invented
 ok   while unapproved it is in no public view — public_adoption_updates rows: 0
@@ -215,6 +216,9 @@ all ok
 | 5 | low | A React warning: the form set state synchronously inside the effect that uploads the photos, cascading a render for nothing | fixed — "finished" is derived from the action's answer and the upload result instead of stored |
 | 6 | low | The driven check reported a working attach as broken, because it read the database 18 seconds after the press while the action was still moving the Drive file | fixed — the check now waits for the state to change or for the page to show an error, rather than for the clock. A sleep-based assertion is a false negative waiting to happen |
 | 7 | low | Re-running the driven check inside ten minutes failed on the send throttle, because on localhost there is no `cf-connecting-ip` and every caller shares one key | fixed — each simulated visitor sends its own address, which is what the throttle keys on and what Cloudflare sets in production, and the check now asserts the throttle on purpose instead of tripping over it |
+| 9 | high | CI's `wrapped-write-paths` was right and the local run had not been made: `/adopt`, `/adopt/[id]` and `/adopt/journey/[id]` are all on `WRAPPED_WRITE_PATHS`, so the Worker may replay a write on them, and the public form's insert was unwrapped — a replayed send would have queued the same message twice | fixed, and the fix is the sanctioned shape rather than a declaration: the write is now **row-keyed** (0297), so the browser's own request id IS the submission's primary key and a replay is a key conflict answered as done, with the same id, so a photo following a replayed send still lands on the one submission. `replay-safe` was considered and is **not** allowed here — the check says in terms that it is for a GoTrue call made before a session exists, never for an app-database write |
+| 10 | medium | CI's `hard-coded-security` job was red on its second step, `check-service-role-sites.mjs`: the two new service-role call sites were in the hard-coded-security registry but not classified in `docs/service-role-sites-registry.json` | fixed — both recorded as `filtered`, with the reason: every read and write in each is pinned to `actingShelterId()`, and no acting shelter means nothing is written |
+| 11 | low | The first row-keyed attempt read a ref during render (`requestId.current` in the JSX), which React forbids | fixed — `useState` with a lazy initialiser instead, which is stable across renders and may be read during one |
 | 8 | low | While tidying its own fixtures the check hit `adoption_update_submissions_reviewed`, the both-or-neither check on `reviewed_by`/`reviewed_at` | fixed in the check, which now sets only the state — nobody reviewed those rows, a script tidied them. Recorded because it is `0482`'s constraint doing its job on a real statement |
 
 ## Left for manual verification
