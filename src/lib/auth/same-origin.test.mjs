@@ -51,3 +51,10 @@ test("Origin: null and an unparseable Origin are refused", () => {
 test("a request with neither header is not a browser cross-site post and passes", () => {
   assert.equal(refused({}), false);
 });
+
+test("a shelter's own sub-domain: its same-origin upload passes, another sub-domain's origin does not (#shdom)", () => {
+  // trial-1.example.net is not a configured address, so the Origin must equal the Host the Worker forwards.
+  assert.equal(refused({ origin: "https://trial-1.example.net", host: "trial-1.example.net", "sec-fetch-site": "same-origin" }), false);
+  assert.equal(refused({ origin: "https://trial-2.example.net", host: "trial-1.example.net" }), true);
+  assert.equal(refused({ origin: "https://trial-1.example.net", host: "trial-1.example.net", "sec-fetch-site": "cross-site" }), true);
+});
