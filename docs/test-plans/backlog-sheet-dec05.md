@@ -28,10 +28,13 @@
 - [x] `node scripts/gates.mjs` ends with one line of the shape `gates: typecheck=<N> lint=<N> test=<N> build=<N>` — four gates, all zero:
 
 ```
-<GATES>
+=== gates: typecheck exited 0 after 62s
+=== gates: lint exited 0 after 107s
+=== gates: test exited 0 after 52s
+=== gates: build exited 0 after 167s
+gates: typecheck=0 lint=0 test=0 build=0
 ```
 
-  The first run passed too (`typecheck=0 lint=0 test=0 build=0`, build 205s) but was piped through `tail`, which ate three of the four per-gate lines; it was re-run rather than typing them from the template
 - [ ] CI green on the PR (runs the same four gates, among its other checks) — n/a: not yet — the PR does not exist at this commit
 
 ## 3. Schema and data — *skip if no migration*
