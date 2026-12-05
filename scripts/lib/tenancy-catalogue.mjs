@@ -17,6 +17,18 @@ export const ALLOWED = {
     reason:
       "the one-time handoff tokens (0475, #sgnwf step 4): RLS on, NO policy and NO right for anon or authenticated, so no login reaches it under any owner; only service_role runs handoff_mint/handoff_redeem/handoff_purge (security invoker, service_role-only). A definer_all policy would be the only policy on it and buys nothing; 0475 is already applied to dev and an applied file is never edited. supabase/harness/0475_handoff_harness.sql asserts a login can neither read it nor run the functions (docs/decisions/2026-12-03-front-door-handoff-schema.md).",
   },
+  "table:public.trial_export_log": {
+    reason:
+      "the record that shelter-export.mjs exported a shelter (0485, #noscr): RLS on, NO policy and NO right for anon or authenticated, so no login reaches it under any owner; only service_role (the export script) and the two sample-wipe presses read or write it. Its column is subject_shelter_id, not shelter_id, on purpose. A definer_all policy would only be a policy nothing uses.",
+  },
+  "function:public.product_admin_count_trial_sample_wipe": {
+    reason:
+      "NOT re-owned, on purpose (0485, #noscr): it reads trial_sample_rows and trial_export_log, which have row security and NO policy, and rls_definer does not bypass that, so under rls_definer it would see an empty registry and refuse. Gated by is_product_admin() and aal2; every statement is scoped by shelter_id = the one trial shelter named.",
+  },
+  "function:public.product_admin_wipe_trial_sample": {
+    reason:
+      "NOT re-owned, on purpose (0485, #noscr): the same reason as product_admin_count_trial_sample_wipe, which it sits beside. Gated by is_product_admin() and aal2, and refuses without a recorded export of that shelter.",
+  },
   "table:public.trial_sample_rows": {
     reason:
       "the trial sample registry (0452, #sndpt): RLS on, NO policy and NO right for anon or authenticated, so no login reaches it under any owner; only the operator scripts (Management API) and nothing else read it. A definer_all policy would be the only policy on it and buys nothing; supabase/harness/trial_sample_rows.sql asserts no grants and no policy (docs/decisions/2026-11-29-trial-shelters-wipes.md).",
