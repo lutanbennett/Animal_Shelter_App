@@ -11,7 +11,7 @@
 | PR | see the PR this plan is committed on |
 | Tested by / date | Claude (Opus 5) / 2026-12-05 |
 | Carries a migration? | no — `0482` and `0483` shipped first, in their own PR (#2090, merged), and are applied to dev |
-| Tested at SHA | `5dd1fecfd` plus this branch's remaining commits |
+| Tested at SHA | this branch's tip; `origin/main` merged in at `5dd1fecfd` |
 
 ## 1. Scope and risk
 
@@ -29,11 +29,11 @@
 === gates: typecheck — npm run typecheck
 === gates: typecheck exited 0 after 7s
 === gates: lint — npm run lint
-=== gates: lint exited 0 after 80s
+=== gates: lint exited 0 after 79s
 === gates: test — npm test
-=== gates: test exited 0 after 75s
+=== gates: test exited 0 after 46s
 === gates: build — npm run build
-=== gates: build exited 0 after 53s
+=== gates: build exited 0 after 52s
 gates: typecheck=0 lint=0 test=0 build=0
 ```
 
