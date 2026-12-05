@@ -360,6 +360,16 @@
       "guard": "A shared secret in the request, not a session."
     },
     {
+      "file": "src/app/api/uploads/staged-sweep/route.ts",
+      "for": "The daily staged-upload sweep (#stgor), run by the Worker cron.",
+      "guard": "A shared secret in the request, not a session."
+    },
+    {
+      "file": "src/lib/uploads/staged-sweep.ts",
+      "for": "Lists staged uploads no document_uploads row points at; trashes them only when asked to remove.",
+      "guard": "Called only from the secret-guarded route above."
+    },
+    {
       "file": "src/lib/animal-reports/photo-retention.ts",
       "for": "Removes expired and orphaned report photos from the private bucket (no storage policy) and clears photo_path.",
       "guard": "Called only from the secret-guarded route above."

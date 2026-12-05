@@ -218,6 +218,10 @@ const worker = {
       // writer-outside-db: no-archived-skip — a retention purge still purges a closed shelter's expired photos (docs/decisions/2026-11-21-closed-shelter-jobs.md)
       await reportStage(env, "report-photo-retention", await runReportPhotoRetention(env, ctx, controller), stages);
       meter.stage("photo-retention");
+      // The staged-upload sweep (#stgor): once a day, on the 21:00 UTC tick (04:00 in Thailand). REPORTS ONLY unless STAGED_SWEEP_REMOVE is "on".
+      // writer-outside-db: no-archived-skip — housekeeping by file age; a closed shelter's abandoned staged uploads still free its Drive quota
+      await reportStage(env, "staged-orphan-sweep", await runStagedOrphanSweep(env, ctx, controller), stages);
+      meter.stage("staged-orphan-sweep");
       // The trial soft expiry (#sndpt): mails the product administrators once when a trial's end date passes. Deletes nothing,
       // and reports "failed" rather than "skipped" when a trial is due and cannot be mailed (worker/trial-notice.mjs).
       await reportStage(env, "trial-expiry", await runTrialNotice(env), stages);
@@ -355,6 +359,27 @@ async function runReportPhotoRetention(env, ctx, controller) {
   } catch (err) {
     console.error(`report-photo-retention: ${err?.message ?? err}`);
     return `report-photo-retention: failed, ${err?.message ?? err}`;
+  }
+}
+
+async function runStagedOrphanSweep(env, ctx, controller) {
+  const at = new Date(controller.scheduledTime ?? Date.now());
+  // Nothing older than a month changes in fifteen minutes, and the sweep lists Drive: one tick a day is plenty.
+  if (at.getUTCHours() !== 21 || at.getUTCMinutes() >= 15) return "staged-orphan-sweep: not due";
+  if (!env.STATUS_ALERT_SITE) return "staged-orphan-sweep: skipped, not set: STATUS_ALERT_SITE";
+  try {
+    const remove = env.STAGED_SWEEP_REMOVE === "on" ? "?remove=1" : "";
+    const request = new Request(`${env.STATUS_ALERT_SITE}/api/uploads/staged-sweep${remove}`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY ?? ""}` },
+    });
+    const response = await openNext.fetch(request, env, ctx);
+    const log = response.ok ? console.log : console.error;
+    log(`staged-orphan-sweep: ${response.status} ${await response.text()}`);
+    return `staged-orphan-sweep: ${response.status}`;
+  } catch (err) {
+    console.error(`staged-orphan-sweep: ${err?.message ?? err}`);
+    return `staged-orphan-sweep: failed, ${err?.message ?? err}`;
   }
 }
 
