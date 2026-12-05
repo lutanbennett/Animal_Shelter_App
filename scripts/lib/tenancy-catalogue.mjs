@@ -21,6 +21,18 @@ export const ALLOWED = {
     reason:
       "the record that shelter-export.mjs exported a shelter (0485, #noscr): RLS on, NO policy and NO right for anon or authenticated, so no login reaches it under any owner; only service_role (the export script) and the two sample-wipe presses read or write it. Its column is subject_shelter_id, not shelter_id, on purpose. A definer_all policy would only be a policy nothing uses.",
   },
+  "table:public.shelter_export_requests": {
+    reason:
+      "the request for a shelter's export (0487, #noscr): RLS on, NO policy and NO right for anon or authenticated, so no login reaches it under any owner; only service_role (the Pi export job) and the two product-admin functions read or write it. Its column is subject_shelter_id, not shelter_id, on purpose. A definer_all policy would only be a policy nothing uses.",
+  },
+  "function:public.product_admin_request_shelter_export": {
+    reason:
+      "NOT re-owned, on purpose (0487, #noscr): it writes shelter_export_requests, which has row security and NO policy, and rls_definer does not bypass that. Gated by is_product_admin() and aal2.",
+  },
+  "function:public.product_admin_shelter_export_requests": {
+    reason:
+      "NOT re-owned, on purpose (0487, #noscr): it reads shelter_export_requests, which has row security and NO policy. Gated by is_product_admin(); returns only the one shelter's rows.",
+  },
   "function:public.product_admin_count_trial_sample_wipe": {
     reason:
       "NOT re-owned, on purpose (0485, #noscr): it reads trial_sample_rows and trial_export_log, which have row security and NO policy, and rls_definer does not bypass that, so under rls_definer it would see an empty registry and refuse. Gated by is_product_admin() and aal2; every statement is scoped by shelter_id = the one trial shelter named.",
