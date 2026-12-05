@@ -12,11 +12,11 @@
 -- To undo: re-run 0484's view, then drop the constraint and the column.
 
 alter table site_content
-  add column if not exists site_theme text;
+  add column if not exists colour_scheme text;
 
-alter table site_content drop constraint if exists site_content_site_theme_shape;
+alter table site_content drop constraint if exists site_content_colour_scheme_shape;
 alter table site_content
-  add constraint site_content_site_theme_shape check (site_theme is null or site_theme ~ '^[a-z]{1,24}$');
+  add constraint site_content_colour_scheme_shape check (colour_scheme is null or colour_scheme ~ '^[a-z]{1,24}$');
 
 create or replace view public_site_content as
 select
@@ -75,7 +75,7 @@ select
   meta_title_th,
   share_description,
   share_description_th,
-  site_theme
+  colour_scheme
 from site_content
 where (select is_trusted_caller()) or shelter_id = (select current_shelter_id());
 

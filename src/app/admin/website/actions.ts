@@ -247,7 +247,7 @@ async function siteContentPatch(
         hero_place_th: optional("hero_place_th"),
         hero_heading: optional("hero_heading"),
         hero_heading_th: optional("hero_heading_th"),
-        site_theme: parseSiteTheme(formData.get("site_theme")),
+        colour_scheme: parseSiteTheme(formData.get("colour_scheme")),
         footer_name: optional("footer_name"),
         footer_name_th: optional("footer_name_th"),
         meta_title: optional("meta_title"),

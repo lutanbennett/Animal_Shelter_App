@@ -178,7 +178,7 @@ export function SiteSettingsForm({
               const label = key ? s.siteThemeNames[key] : s.siteThemeStandard;
               return (
                 <label key={key ?? "standard"} className="flex cursor-pointer flex-col gap-1 rounded border border-border p-2 text-sm text-foreground has-[:checked]:border-primary has-[:checked]:ring-2 has-[:checked]:ring-primary">
-                  <input type="radio" name="site_theme" value={key ?? ""} defaultChecked={parseSiteTheme(content.site_theme) === key} className="sr-only" />
+                  <input type="radio" name="colour_scheme" value={key ?? ""} defaultChecked={parseSiteTheme(content.colour_scheme) === key} className="sr-only" />
                   <span className="flex h-8 w-28 overflow-hidden rounded border border-border" aria-hidden>
                     {swatches.map((c, i) => (
                       <span key={i} className="flex-1" style={{ backgroundColor: c }} />

@@ -9,8 +9,8 @@ import { parseSiteTheme, type SiteTheme } from "@/lib/site/theme";
 export const loadSiteTheme = cache(async (): Promise<SiteTheme | null> => {
   try {
     const supabase = await createClient();
-    const { data } = await supabase.from("public_site_content").select("site_theme").eq("id", true).limit(1).maybeSingle();
-    return parseSiteTheme((data as { site_theme?: string | null } | null)?.site_theme);
+    const { data } = await supabase.from("public_site_content").select("colour_scheme").eq("id", true).limit(1).maybeSingle();
+    return parseSiteTheme((data as { colour_scheme?: string | null } | null)?.colour_scheme);
   } catch {
     return null;
   }
