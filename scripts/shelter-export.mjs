@@ -167,6 +167,19 @@ if (readable) {
   }
 }
 
+// --- 2c. the record that this export happened (0485) ---------------------------------
+// The console's "wipe the sample data" press cannot write a file, so it asks for THIS row instead: an unused export of the shelter
+// from the last 24 hours. Written only once every file above is on disk. The file's name is kept, never its contents. A database
+// without 0485 yet (production before its next release) just has no record to write: the export itself is complete.
+if (outDir) {
+  try {
+    await sql(`insert into public.trial_export_log (subject_shelter_id, rows_exported, file_name) values ('${shelter.id}', ${total}, '${join(outDir, "").replace(/'/g, "''")}')`);
+    console.log("Recorded this export (trial_export_log): the console's sample-wipe press will accept it for 24 hours, once.");
+  } catch (e) {
+    console.log(`Not recorded (${String(e.message).slice(0, 120)}): the export is complete, but a console press that asks for a recorded export will not see it.`);
+  }
+}
+
 // --- 3. the proof ------------------------------------------------------------
 
 if (prove) await proveIt();
