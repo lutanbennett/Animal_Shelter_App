@@ -73,6 +73,12 @@ export const unreleased: ReleaseNote[] = [
   "The Add a file button now also takes bills, utility and maintenance bills, stock receipts and photos: the file is stored once before you say what it is. The bill and photo screens you already use all still work.",
   "Website settings: your shelter can now write its own footer name, its search-result and browser-tab title, and the short description shown in search results and when the site is shared, in English and Thai. Before, these carried the standard wording until we released a change. Leave a box blank to keep the standard wording.",
   "When your shelter's pages are shared, the picture now shows your own logo (or the CooperJaidee mark if you have not uploaded one), and the standard home page wording no longer mentions another shelter's town.",
+  "Anyone who adopted or fosters one of your animals can now send you news about them from your website, with photos, and without an account. The form is on the Adopt page and on each animal’s own page. Nothing they send appears on your website until somebody at the shelter has read it.",
+  {
+    text:
+      "News sent through that form waits for you under Operations → Updates from the website. Read it, choose which animal it is about, and press Attach to this animal — that one press puts it on the animal’s record and, if you tick the box, on your website. If the sender gave an email address the shelter does not know, the message is held back and marked so you read it carefully first.",
+    cards: ["adoption_news"],
+  },
 ];
 
 /** Newest first. */

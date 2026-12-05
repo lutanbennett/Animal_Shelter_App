@@ -129,6 +129,6 @@ Automated checks by: Claude  Date: 2026-12-05
 
 ### Manual verification
 
-pending: the logo-set share card on a shelter with photo storage
+Manual verification by: pending: the logo-set share card on a shelter with photo storage  Date: pending
 
 Result: pass

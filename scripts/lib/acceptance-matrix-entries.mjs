@@ -476,6 +476,23 @@ export const ENTRIES = {
       },
     },
   ],
+  "website-updates": [
+    {
+      activity: "Read news a visitor sent through the website and attach it to an animal",
+      needs: "resident.adoption_news",
+      device: "both",
+      do: "Open Operations → Updates from the website, read a message, choose which animal it is about, and tap Attach to this animal.",
+      expect:
+        "The message leaves this screen and the news is on that animal’s hub under Adoption updates, reading “Sent through the website”. Ticking Put it on the website in the same press also puts the words you type on the animal’s public page, and that tick box is offered only to a login that may approve public text.",
+    },
+    {
+      activity: "Set aside news that is not for the shelter",
+      needs: "resident.adoption_news",
+      device: "both",
+      do: "On a message, tap Not news for us.",
+      expect: "It leaves the screen and nothing is written to any animal’s record.",
+    },
+  ],
   "adoption-updates": [
     {
       activity: "Record news from an adopter, with a photo",
