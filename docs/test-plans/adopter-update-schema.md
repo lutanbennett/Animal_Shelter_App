@@ -11,7 +11,7 @@
 | PR | see the PR this plan is committed on |
 | Tested by / date | Claude (Opus 5) / 2026-12-05 |
 | Carries a migration? | yes — `0482_adoption_update_submissions.sql` and `0483_adoption_update_channel_website.sql` |
-| Tested at SHA | `0396699a0` plus this branch's commit |
+| Tested at SHA | `0396699a0` plus this branch's commits |
 
 ## 1. Scope and risk
 
@@ -29,11 +29,11 @@
 === gates: typecheck — npm run typecheck
 === gates: typecheck exited 0 after 7s
 === gates: lint — npm run lint
-=== gates: lint exited 0 after 84s
+=== gates: lint exited 0 after 95s
 === gates: test — npm test
-=== gates: test exited 0 after 46s
+=== gates: test exited 0 after 71s
 === gates: build — npm run build
-=== gates: build exited 0 after 51s
+=== gates: build exited 0 after 103s
 gates: typecheck=0 lint=0 test=0 build=0
 ```
 
