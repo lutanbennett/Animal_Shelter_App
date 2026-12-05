@@ -28,7 +28,7 @@ export type SiteContent = {
   hero_place_th: string | null;
   hero_heading: string | null;
   hero_heading_th: string | null;
-  /** The footer's name line, the window/search title and the share description (0482). Null/blank = the dictionary string, per field and language. Each replaces the whole line. */
+  /** The footer's name line, the window/search title and the share description (0484). Null/blank = the dictionary string, per field and language. Each replaces the whole line. */
   footer_name: string | null;
   footer_name_th: string | null;
   meta_title: string | null;
