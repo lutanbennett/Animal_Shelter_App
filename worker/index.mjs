@@ -219,6 +219,7 @@ const worker = {
       await reportStage(env, "report-photo-retention", await runReportPhotoRetention(env, ctx, controller), stages);
       meter.stage("photo-retention");
       // The staged-upload sweep (#stgor): once a day, on the 21:00 UTC tick (04:00 in Thailand). REPORTS ONLY unless STAGED_SWEEP_REMOVE is "on".
+      // writer-outside-db: no-archived-skip — housekeeping by file age; a closed shelter's abandoned staged uploads still free its Drive quota
       await reportStage(env, "staged-orphan-sweep", await runStagedOrphanSweep(env, ctx, controller), stages);
       meter.stage("staged-orphan-sweep");
       // The trial soft expiry (#sndpt): mails the product administrators once when a trial's end date passes. Deletes nothing,

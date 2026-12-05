@@ -53,12 +53,12 @@ export async function runStagedSweep(remove: boolean, now: number = Date.now()):
   out.scanned = files.length;
   out.referenced = r.referenced;
   out.young = r.young;
-  out.orphans = r.orphans;
+  out.orphans = r.orphans as StagedSweepResult["orphans"];
   const notes: string[] = [];
   if (skippedMonths) notes.push(`${skippedMonths} month folder(s) not listed for budget`);
   if (remove) {
-    for (const o of r.orphans) {
-      if (subrequestsLeft() < 1) { notes.push(`${r.orphans.length - out.removed} orphan(s) left for the next run (budget)`); break; }
+    for (const o of out.orphans) {
+      if (subrequestsLeft() < 1) { notes.push(`${out.orphans.length - out.removed} orphan(s) left for the next run (budget)`); break; }
       try { await drive.trashFile(o.id); out.removed++; } catch (e) { notes.push(`trash ${o.id} failed: ${(e as Error).message}`); }
     }
   }
