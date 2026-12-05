@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { getT } from "@/lib/i18n/get-t";
 import { shelterNames } from "@/lib/shelter-settings";
+import { loginLogo } from "@/lib/login-identity";
 import { getAppEnv } from "@/lib/app-env";
 import { can, entersApp } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
@@ -23,6 +24,7 @@ export async function AppHeader() {
 
   const { t, locale } = await getT();
   const names = await shelterNames();
+  const mark = await loginLogo(); // this shelter's own logo, else the product mark (#lcalg)
   // The assistant opens from here so it is reachable from every screen,
   // including the phone. The doctor role does not get it (0070).
   const perms = await loadPermissions();
@@ -96,7 +98,8 @@ export async function AppHeader() {
         >
           <span className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-white p-1">
             <Image
-              src="/lca-logo-160.jpg"
+              src={mark.src}
+              unoptimized={mark.unoptimized}
               alt=""
               width={28}
               height={28}

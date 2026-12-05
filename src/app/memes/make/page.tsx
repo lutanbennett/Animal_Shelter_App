@@ -2,6 +2,7 @@ import Link from "next/link";
 import { BackLink } from "@/components/BackLink";
 import { getT } from "@/lib/i18n/get-t";
 import { requirePermission } from "@/lib/permissions/require";
+import { loginLogo } from "@/lib/login-identity";
 import { driveImageUrl, isMedicalFolder } from "@/lib/google/drive-client";
 import { resolveSource } from "@/lib/memes/source-server";
 import type { PickableResident } from "@/lib/medical/residents";
@@ -75,6 +76,7 @@ export default async function MakeMemePage(props: PageProps<"/memes/make">) {
     return shell(
       <MemeMaker
         photoSrc={driveImageUrl(photoId, 1200)}
+        logoSrc={(await loginLogo()).src}
         sourceKind={kind}
         sourceFileId={photoId}
         residentLabel={label}
@@ -104,7 +106,7 @@ export default async function MakeMemePage(props: PageProps<"/memes/make">) {
 
   if (kind === "upload") {
     const { residents: known, emptyKind: tagEmpty } = await loadMemeResidents(supabase, perms);
-    return shell(<UploadPicker residents={known.map(toOption)} residentsEmptyNote={emptyNote(tagEmpty)} />);
+    return shell(<UploadPicker logoSrc={(await loginLogo()).src} residents={known.map(toOption)} residentsEmptyNote={emptyNote(tagEmpty)} />);
   }
 
   if (kind === "outing") {
