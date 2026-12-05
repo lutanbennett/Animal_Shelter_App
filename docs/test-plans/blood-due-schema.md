@@ -9,7 +9,7 @@
 |---|---|
 | Feature | blood_test_next_due view (schema half of #bvsch) |
 | Backlog item | `docs/backlog.md` → #bvsch |
-| Branch / worktree | `claude/<feature>` @ `C:\Development\Animal_Shelter_<feature>` |
+| Branch / worktree | `claude/blood-due-schema` @ `C:DevelopmentAnimal_Shelter_blood-due-schema` |
 | Dev server | n/a, no UI |
 | PR | pending |
 | Tested by / date | Claude / 2026-12-06 |
