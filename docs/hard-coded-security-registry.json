@@ -1039,6 +1039,11 @@
         "reason": "SELECT on public_site_content restated with six appended columns (hero_eyebrow, hero_place, hero_heading and their _th), same WHERE as 0430 (the request's own shelter, or a trusted caller). The columns are the words a shelter chose to show on its public home page; nothing new is granted to a person and the view keeps its shelter scope. docs/decisions/2026-12-04-hero-words-are-the-shelters.md."
       },
       {
+        "migration": "0484_shelter_own_words.sql",
+        "item": "grant to anon",
+        "reason": "SELECT on public_site_content restated with six appended columns (footer_name, meta_title, share_description and their _th), same WHERE as 0430 and 0481 (the request's own shelter, or a trusted caller). The columns are words a shelter chose to show on its public pages; nothing new is granted beyond them, and the WHERE is unchanged from 0430 and 0481. docs/decisions/2026-12-05-shelter-own-words.md."
+      },
+      {
         "migration": "0369_merch_shop_schema.sql",
         "item": "grant to anon",
         "reason": "SELECT on the public views public_merch_products and public_merch_variants (new) and EXECUTE on is_public_drive_file(text), restated with one more branch. The existing public-site pattern (0285, 0314): the six merch tables stay revoked from anon, a view shows only a shown, unarchived product and the sizes of one, with no supplier, no stock count and no creator. It lets anon read what the shelter chose to publish, not do anything. docs/decisions/2026-11-13-merch-shop-schema.md."

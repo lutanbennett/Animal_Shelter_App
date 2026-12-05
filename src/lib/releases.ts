@@ -70,6 +70,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  "Website settings: your shelter can now write its own footer name, its search-result and browser-tab title, and the short description shown in search results and when the site is shared, in English and Thai. Before, these carried the standard wording until we released a change. Leave a box blank to keep the standard wording.",
   "Anyone who adopted or fosters one of your animals can now send you news about them from your website, with photos, and without an account. The form is on the Adopt page and on each animal’s own page. Nothing they send appears on your website until somebody at the shelter has read it.",
   {
     text:

@@ -170,6 +170,9 @@ export function SiteSettingsForm({
       {pair("hero_place", s.heroPlace, s.heroPlaceHint)}
       {pair("hero_heading", s.heroHeading, s.heroHeadingHint)}
       {pair("tagline", s.tagline, s.taglineHint)}
+      {pair("footer_name", s.footerName, s.footerNameHint)}
+      {pair("meta_title", s.metaTitle, s.metaTitleHint)}
+      {pair("share_description", s.shareDescription, s.shareDescriptionHint, 2)}
       {pair("hero_alt", s.heroAlt, s.heroAltHint)}
       {pair("visiting_hours", s.visitingHours, s.visitingHoursHint, 3)}
       {pair("registration_text", s.registration, s.registrationHint)}
