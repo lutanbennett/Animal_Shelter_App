@@ -23,12 +23,6 @@
   "The Director",
   ""
  ],
- "rqv5c": [
-  "Google Drive",
-  "Rehearse the copy and remap on UAT, then the real move with the Director",
-  "The Director",
-  ""
- ],
  "kxksr": [
   "Fundraising",
   "The Director hands over the PromptPay id, the account name and the QR",
@@ -233,18 +227,6 @@
   "A stream, once you pick one of three",
   ""
  ],
- "thmcl": [
-  "Public website",
-  "A shelter chooses the colours of its own public pages. The mechanism is already there and proven, so nothing is owed beyond one choice: a handful of ready-made themes to pick from, or any colour a shelter likes. Ready-made is safer - any colour lets a shelter make its own text unreadable",
-  "A stream, once you pick one of two",
-  ""
- ],
- "hrotx": [
-  "Public website",
-  "Nearly done - the footer, the window title and the share wording all read from the shelter now. One paragraph is left: the wording shown when a shelter leaves its tagline blank still says near Chiang Mai. Either make the default say nothing about place, or leave it. The starter text on the About page still names Mae Wang in English too",
-  "A stream",
-  ""
- ],
  "lcalg": [
   "Public website",
   "The home page, sign-in, the staff header and the meme watermark all draw the shelter's own logo now. Two things left: the picture shown when a page is shared still serves Lanna's logo to every shelter, and a shelter that HAS uploaded a logo has not been checked in a browser. A shelter with none should show the product's mark - never another shelter's",
@@ -261,6 +243,48 @@
   "Public website",
   "The four gaps left over now the anonymous form has taken the urgency away. The only door on the public site says Staff login; the product front door signs an adopter out with a message that reads like Google refused them; nobody invites an adopter; and the sign-in address has to match the one the shelter wrote down, which nobody is told. Three answers: fix the label and that message only (two sentences, recommended); that plus an invitation and capturing the address; or nothing, and retire the signed-in portal once the form has been used in anger",
   "A stream, once you pick one of three",
+  ""
+ ],
+ "shkey": [
+  "Backups",
+  "A shelter's export is locked with the platform's own key, not one the shelter holds, so handing a shelter its data means somebody here unlocks it and re-locks it to them by hand. That is fine with one shelter and is not fine as a promise to customers. The fix is to let a shelter hold its own key and have its export written straight to it",
+  "A stream",
+  ""
+ ],
+ "bvsch": [
+  "Medical records",
+  "A report showing which animals are due a blood test and which are due a vaccination. Three of the four pieces already exist in the database - vaccination due dates, the list of missing mandatory jabs, and each animal's blood-test interval - and nothing has ever read them. The only real work is the blood-test due date, which exists nowhere. Your ruling: never tested, or never given a mandatory jab, counts as overdue",
+  "A stream",
+  ""
+ ],
+ "rnmcp": [
+  "Platform naming",
+  "Rename the remaining Lannacare names - the Workers, the hostnames and the Pi - to cooperjaidee. Deliberately scheduled after the account moves, so nothing gets renamed twice",
+  "A stream, after the account moves",
+  ""
+ ],
+ "drtre": [
+  "Google Drive",
+  "Review and settle what a shelter's Drive should look like. It grew one feature at a time and nobody ever designed it: nine top-level folders, two of which are not the shelter's at all, and Projects holds 18 folders and not one file. The catch that makes it a designed change rather than a tidy-up is that the app finds folders by name, so renaming one in Drive does not fail - the app quietly builds an empty one beside it",
+  "A stream, after the Drive move settles",
+  ""
+ ],
+ "pdsit": [
+  "Product site",
+  "The product site uploads its own pictures into whichever shelter's Drive happens to be serving the page. That took the product site's pictures down at go-live on 5 December; they are held on the old account as a stopgap, which is why the leftovers check now reports two and should be left alone. Three small changes fix it: upload to the platform folder, serve platform pictures with the platform account, and widen the check to cover app code as well as scripts. Until then the old Google account cannot be emptied",
+  "A stream",
+  ""
+ ],
+ "icnlf": [
+  "Google Drive",
+  "The icon library the app redraws at each release was still sitting in the shelter's Drive - 560 files, more than half of everything the account move copied. It is binned from the shelter's new account now, after checking that nothing in the database pointed at it. What is left is the old copy, which waits until that account is retired, and a guard so the next shelter move says the tree holds platform files before it starts, rather than during",
+  "A stream",
+  ""
+ ],
+ "onsto": [
+  "Architecture",
+  "Offer a shelter storage on the Pi instead of Google, for a shelter whose own account has no room - the SSD holding the files and the USB disk behind it. The hardware is already there and has plenty of room: 870 GB free on the SSD, 1.7 TB free on the USB disk, against a shelter that today holds 1.12 GB. What makes it a large job is the app, not the hardware: 147 files talk to Google Drive directly and there is no storage layer to swap. Two things to settle before it could be offered - both copies would sit in the same room, so an offsite third copy is needed first, and somebody has to answer the telephone when a customer's photos are on your home internet and it is down",
+  "A stream, after you answer the service question",
   ""
  ]
 }
