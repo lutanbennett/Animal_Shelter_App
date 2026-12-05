@@ -10,7 +10,7 @@
 | Backlog item | `docs/backlog.md` → none; backlog bookkeeping, the data half of `#blsht` (ticked), run on Lutan's request |
 | Branch / worktree | `claude/backlog-sheet-dec05` @ `C:\Development\Animal_Shelter_backlog-sheet-dec05` |
 | Dev server | not started — no runtime surface |
-| PR | <pending> |
+| PR | #2111 |
 | Tested by / date | Claude (backlog manager) / 2026-12-05 |
 | Carries a migration? | no |
 | Tested at SHA | <pending> |
