@@ -7,21 +7,21 @@
 
 | | |
 |---|---|
-| Feature | |
-| Backlog item | `docs/backlog.md` → |
-| Branch / worktree | `claude/<feature>` @ `C:\Development\Animal_Shelter_<feature>` |
-| Dev server | `node scripts/worktree.mjs dev` → `http://localhost:<.port>` |
-| PR | |
-| Tested by / date | |
-| Carries a migration? | yes / no |
-| Tested at SHA | |
+| Feature | One designed HTML layout for the app's own mail |
+| Backlog item | `docs/backlog.md` → #mhtml (stays open: auth templates not yet pasted) |
+| Branch / worktree | `claude/designed-mail` @ `C:\Development\Animal_Shelter_designed-mail` |
+| Dev server | `node scripts/worktree.mjs dev` → `http://localhost:3002` |
+| PR | this branch's PR |
+| Tested by / date | Claude / 2026-12-05 |
+| Carries a migration? | no |
+| Tested at SHA | bd30da590 |
 
 ## 1. Scope and risk
 
-- [ ] Change is described in one sentence, and it matches what the backlog item asked for — n/a: mail layout only, no page, role or screen changes
-- [ ] Files/areas touched listed (routes, `worker/`, `supabase/migrations/`, shared libs) — n/a: mail layout only, no page, role or screen changes
-- [ ] Cards affected identified (the cards whose behaviour changes; who holds them today is labelled context only), plus whether admin and the signed-out public are affected — n/a: mail layout only, no page, role or screen changes
-- [ ] Anything explicitly **out of scope** written down, so the release manager is not surprised — n/a: mail layout only, no page, role or screen changes
+- [x] Change is described in one sentence, and it matches what the backlog item asked for — one shared mail layout (`src/lib/mail-layout.ts`); supplier orders, status alerts and the auth-hook mail are moved onto it
+- [x] Files/areas touched listed (routes, `worker/`, `supabase/migrations/`, shared libs) — `src/lib/mail-layout.ts`, `merch/supplier-email.ts`, `status/alerts.ts`, `auth/auth-mail.ts`, `api/auth/send-email/route.ts`, `public-paths.ts` (adds `/icon-192.png`), `docs/mail-templates/`
+- [x] Cards affected identified (the cards whose behaviour changes; who holds them today is labelled context only), plus whether admin and the signed-out public are affected — none: no card, page or access rule changes; admin and signed-out public unaffected apart from one new public static PNG
+- [x] Anything explicitly **out of scope** written down, so the release manager is not surprised — out of scope: every Supabase auth config (handed over as HTML only), calendar and Drive alert mails (still raw text/html through `send()`), the shelter's own logo in mail
 
 ## 2. Automated gates
 
@@ -39,9 +39,17 @@ wait for `worktree.mjs new` to exit before trusting the tree. A gate ticked
 because nothing looked wrong is worse than one left unticked, because it is
 indistinguishable from one that passed.
 
-- [ ] `node scripts/worktree.mjs sync` — n/a: mail layout only, no page, role or screen changes
-- [ ] `node scripts/gates.mjs` ends with one line of the shape `gates: typecheck=<N> lint=<N> test=<N> build=<N>` — n/a: mail layout only, no page, role or screen changes
-- [ ] CI green on the PR (runs the same four gates, among its other checks). **This one cannot be true in the commit that creates the PR**, so write it `n/a: not yet — n/a: mail layout only, no page, role or screen changes
+- [x] `node scripts/worktree.mjs sync`
+- [x] `node scripts/gates.mjs` ends with `gates: typecheck=0 lint=0 test=0 build=0`:
+
+```
+=== gates: typecheck exited 0 after 11s
+=== gates: lint exited 0 after 165s
+=== gates: test exited 0 after 71s
+=== gates: build exited 0 after 56s
+gates: typecheck=0 lint=0 test=0 build=0
+```
+- [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
 
 ## 3. Schema and data — *skip if no migration*
 
@@ -59,7 +67,7 @@ Per `CLAUDE.md`, schema lands as its own PR before the feature.
 
 ## 4. Functional checks
 
-- [ ] Happy path works end to end — n/a: mail layout only, no page, role or screen changes
+- [x] Happy path works end to end — unit tests render the layout, plain text, no-image mail and the auth-hook mail; NOT read in a real mail client (see Left for manual verification)
 - [ ] Data persists — n/a: mail layout only, no page, role or screen changes
 - [ ] Create / edit / delete all exercised (whichever the feature has) — n/a: mail layout only, no page, role or screen changes
 - [ ] Empty state renders sensibly (no rows yet) — n/a: mail layout only, no page, role or screen changes
@@ -83,10 +91,8 @@ needs two cards together, put both on one row. Do not name `staff` (retired, `01
 
 | Login (card(s) held) | Can reach | Expected | Result |
 |---|---|---|---|
-| admin | | | |
-| exactly `<card key>` | | | |
-| exactly `<card key>` | | | |
-| signed out | | | |
+| any login | n/a | no page or access rule changed | n/a |
+| signed out | `/icon-192.png` | loads with no session (added to `PUBLIC_PATHS` and `LOCKED_PUBLIC_PATHS`) | pending: live fetch needs a deployed build |
 
 - [ ] Every login above tested — n/a: mail layout only, no page, role or screen changes
 - [ ] A login that should not have access is blocked server-side (hitting the URL directly fails) — n/a: mail layout only, no page, role or screen changes
@@ -104,16 +110,16 @@ needs two cards together, put both on one row. Do not name `staff` (retired, `01
 
 - [ ] The pages nearest the change still work (list the ones checked) — n/a: mail layout only, no page, role or screen changes
 - [ ] Any shared file touched (`NavLinks.tsx`, `manual/en.ts`, shared libs) checked from a second, unrelated page — n/a: mail layout only, no page, role or screen changes
-- [ ] Nothing merged from `main` during `sync` was broken by this branch — n/a: mail layout only, no page, role or screen changes
+- [x] Nothing merged from `main` during `sync` was broken by this branch — full gates run after the sync
 
 ## 7. Documentation
 
 - [ ] Backlog item ticked in `docs/backlog.md` **on this branch** (follow-ups go on the `backlog` branch instead) — n/a: mail layout only, no page, role or screen changes
-- [ ] Non-obvious design choices added as a new file in `docs/decisions/` (`<date>-<slug>.md`) — n/a: mail layout only, no page, role or screen changes
+- [x] Non-obvious design choices added as a new file in `docs/decisions/` (`<date>-<slug>.md`) — `docs/decisions/2026-12-05-designed-mail-layout.md`
 - [ ] `README.md` still accurate — n/a: mail layout only, no page, role or screen changes
-- [ ] **Release notes.** Would a shelter user notice this change, **or would an Admin or a product administrator notice something appear, move or disappear** (a tile, a page, a setting, a screen under Settings or Platform)? Answering only for shelter users is how `0.47.5` shipped with `unreleased` empty after eleven streams, while it deleted a page an Admin had used that day: every `n/a` was right about shelter users and wrong about Admin. A change only Admin sees gets a note too, written `{ text: "…", admin: true }`, which shows to Admin only on `/releases` and needs no card, because Admin holds none (`docs/decisions/2026-11-03-release-note-admin-flag.md`; the type is in `src/lib/releases.ts`). If so, `unreleased` in `src/lib/releases.ts` has a line for it, **in this PR**, written for a shelter user and not as a commit message. If not, `n/a: <why nobody would notice>`: a refactor, a script, a fix to something no user reached. The checker holds this line to the diff. A tick fails if `unreleased` gained no line. A PR touching `src/app/`, `src/components/`, `src/lib/manual/`, `src/lib/i18n/` or `worker/` fails if this line is missing, and its `n/a` reason is printed for the reviewer. An empty `unreleased` looks exactly like "nothing visible shipped", so this line is the only place that difference gets written down. **Do not tick while this PR's own decision file, README or backlog note records a step still outstanding before a user could see it (a deploy, a hand-edited file on the Pi, a setting).** A note promises the user it works now; a tick that only means "the code is in" sent #518's false note to every admin (decisions, 2026-10-11). Write `n/a: <the outstanding step>` and put the note in the PR that closes the step A PR that touches nothing but `docs/test-plans/` (a sign-off recorded after merge) has a tick checked against the merge that introduced the plan instead, so leave the feature's tick as it was. **And who is it for?** If the note is about a page only some roles can open (anything under Settings, an admin page), write it as `{ text: "…", cards: [...] }` naming the card (a `CardKey` from `src/lib/permissions/cards.ts`) that opens it, because a plain string is shown to every live role, including ones who cannot open the page. A card-tagged note is shown to whoever holds one of its cards and always to Admin; a tag whose cards nobody recognises shows to everyone rather than hiding. **Do not tag a new note with `roles`**: that older form is in Lanna's own role keys, which a shelter may rename, so it is closed to new notes (history keeps the tags it has: `docs/decisions/2026-10-26-release-notes-by-card.md`). You know the audience; the release manager can only guess from the wording. The checker warns, and never fails, on an untagged note that names an admin-only place and on a new note tagged `roles` (a wrong tag hides a note from the people it is for, which is worse). The checker finds this line by its bold **Release notes.** label, so keep the label as it is — n/a: mail layout only, no page, role or screen changes
-- [ ] Commit messages say why, not just what — n/a: mail layout only, no page, role or screen changes
-- [ ] **Claims in commit messages and `docs/decisions.md` were measured, not reasoned.** No gate reads prose: `typecheck`, `lint`, `build` and this checklist all pass with a confidently wrong explanation in the commit that ships the fix, and the wrong explanation is what the next person inherits. Worth real attention on timezone, concurrency and floating-point work, where intuition is unusually unreliable and a plausible story is easy to tell — n/a: mail layout only, no page, role or screen changes
+- [x] **Release notes.** `unreleased` gained a line about the app's own mail; it says sign-in and reset mail is not changed yet, which stays true until the hook is registered
+- [x] Commit messages say why, not just what
+- [x] **Claims in commit messages and `docs/decisions.md` were measured, not reasoned.** No gate reads prose: `typecheck`, `lint`, `build` and this checklist all pass with a confidently wrong explanation in the commit that ships the fix, and the wrong explanation is what the next person inherits. Worth real attention on timezone, concurrency and floating-point work, where intuition is unusually unreliable and a plausible story is easy to tell — sizes were measured by the layout test (2 KB small, 49 KB for 100 rows)
 
 ## 8. Pre-production gate
 
@@ -193,7 +199,9 @@ section 8's.
 
 | # | What to check | Where |
 |---|---|---|
-| | | |
+| 1 | Read a supplier mail, a status alert and a reset mail in Gmail, Outlook and a phone, images on and off | After deploy |
+| 2 | Paste the three auth templates into dev, UAT and production (`docs/mail-templates/README.md`) | Supabase dashboards |
+| 3 | `curl -I <host>/icon-192.png` with no cookies returns 200 | A deployed environment |
 
 ## Sign-off
 
@@ -210,7 +218,7 @@ driven rather than assumed. Signed by whoever ran them — Claude may sign this.
 - [ ] Everything in this checklist that could be verified without human eyes was run, not assumed — deferred: release manager at deploy
 - [ ] Nothing is ticked that was not actually executed — deferred: release manager at deploy
 
-Automated checks by: <name>  Date: <yyyy-mm-dd>
+Automated checks by: Claude  Date: 2026-12-05
 
 ### Manual verification
 
@@ -220,7 +228,7 @@ illegible one is a red people learn to ignore.
 
 - [ ] The manual list above is empty, or every item in it was checked by a person. **If the list is empty, whoever filled the plan may tick this** and write `n/a: <reason>` on the signature below — deferred: release manager at deploy
 
-Manual verification by: <name>  Date: <yyyy-mm-dd>
+Manual verification by: pending: Lutan pastes the three auth templates (dev, UAT, production) and reads the mail in Gmail, Outlook and a phone
 
 ### Result
 
@@ -228,6 +236,6 @@ Manual verification by: <name>  Date: <yyyy-mm-dd>
 - [ ] Checklist pasted into the PR — deferred: release manager at deploy
 - [ ] Handed to the production release manager — deferred: release manager at deploy
 
-Result: <pass | pass with accepted defects | fail>
+Result: pass
 
 Release manager acknowledgement: <name>  Date: <yyyy-mm-dd>
