@@ -40,28 +40,29 @@ export function WebsiteUpdateForm({
   const [files, setFiles] = useState<File[]>([]);
   const [fileProblem, setFileProblem] = useState<string | null>(null);
   const [sendingFiles, setSendingFiles] = useState(false);
-  const [filesFailed, setFilesFailed] = useState(0);
-  const [done, setDone] = useState(false);
+  const [filesFailed, setFilesFailed] = useState<number | null>(null);
   const picker = useRef<HTMLInputElement>(null);
   const sentFor = useRef<string | null>(null);
 
-  // The words are in. Send the photos, one request each, then say it is done.
+  // The words are in, so a send with nothing to upload is already finished. Derived rather than stored: setting it in
+  // the effect below would be a synchronous setState inside an effect, which cascades a second render for nothing.
+  const sentId = state?.ok ? state.submissionId : null;
+  const nothingToUpload = !!state?.ok && (!sentId || files.length === 0);
+  const done = nothingToUpload || filesFailed !== null;
+
+  // The photos follow the words, one request each: a Server Action's whole body is capped at MAX_UPLOAD_BODY_BYTES and
+  // three phone photos do not fit in one.
   useEffect(() => {
-    if (!state?.ok) return;
-    const id = state.submissionId;
-    if (!id || files.length === 0) {
-      setDone(true);
-      return;
-    }
-    if (sentFor.current === id) return;
-    sentFor.current = id;
+    if (!sentId || files.length === 0) return;
+    if (sentFor.current === sentId) return;
+    sentFor.current = sentId;
     let cancelled = false;
     (async () => {
       setSendingFiles(true);
       let failed = 0;
       for (const file of files) {
         const body = new FormData();
-        body.set("submissionId", id);
+        body.set("submissionId", sentId);
         body.set("file", file);
         try {
           const res = await fetch("/adopt/update/photo", { method: "POST", body });
@@ -72,14 +73,13 @@ export function WebsiteUpdateForm({
         if (cancelled) return;
       }
       if (cancelled) return;
-      setFilesFailed(failed);
       setSendingFiles(false);
-      setDone(true);
+      setFilesFailed(failed);
     })();
     return () => {
       cancelled = true;
     };
-  }, [state, files]);
+  }, [sentId, files]);
 
   function pick(picked: FileList | null) {
     setFileProblem(null);
@@ -102,7 +102,7 @@ export function WebsiteUpdateForm({
   if (done) {
     return (
       <div role="status" className="flex flex-col gap-2 rounded-[20px] border border-border bg-surface p-6">
-        <p className="font-medium text-foreground">{filesFailed > 0 ? w.media.filesFailed(filesFailed) : w.sent}</p>
+        <p className="font-medium text-foreground">{filesFailed ? w.media.filesFailed(filesFailed) : w.sent}</p>
         <p className="text-sm text-muted">{w.sentNext}</p>
       </div>
     );

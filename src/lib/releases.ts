@@ -70,6 +70,12 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  "Anyone who adopted or fosters one of your animals can now send you news about them from your website, with photos, and without an account. The form is on the Adopt page and on each animal’s own page. Nothing they send appears on your website until somebody at the shelter has read it.",
+  {
+    text:
+      "News sent through that form waits for you under Operations → Updates from the website. Read it, choose which animal it is about, and press Attach to this animal — that one press puts it on the animal’s record and, if you tick the box, on your website. If the sender gave an email address the shelter does not know, the message is held back and marked so you read it carefully first.",
+    cards: ["adoption_news"],
+  },
 ];
 
 /** Newest first. */

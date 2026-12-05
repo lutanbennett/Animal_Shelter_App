@@ -665,6 +665,44 @@ const manual: Manual = {
           ],
         },
         {
+          id: "website-updates",
+          title: "Updates sent through your website",
+          activity: "resident.adoption_news",
+          path: "Operations → Updates from the website",
+          intro:
+            "Anyone who adopted or fosters one of your animals can send you news from your own website, with photos, and without an account — the form sits on the Adopt page and on each animal's own page. What they send does not go anywhere near the animal's record, or your website, until somebody here reads it. This screen is where it waits.",
+          steps: [
+            "Each message shows the day it was sent, which animal the sender says it is about, their words, their name and email if they gave any, and the photos that came with it. The form is anonymous on purpose, so \"no name given\" and \"no email given\" are normal.",
+            "Which animal is it about? Choose the animal. The list is every resident that has been adopted at some point, including one since returned. The sender's words are only a description, so it is your choice, not theirs — and if they pressed the form on one animal's own page, that animal is already chosen for you.",
+            "Put it on the website: tick it to show the news on the animal's public page, and type the words you want shown. What the sender wrote is kept on the record either way and is never published as they typed it — you write what goes public. A first name is optional, one word, never a surname.",
+            "Tap Attach to this animal. That one press records the news on the animal, files the photos on their record, and publishes it if you ticked the box. There is no second approval step to find.",
+            "Not news for us sets the message aside without putting anything on any animal's record. It stays recorded, so nothing is lost.",
+            "The message leaves this screen as soon as you have dealt with it. News you have attached is on the animal's hub under Adoption updates, where it reads as \"Sent through the website\".",
+          ],
+          callouts: [
+            {
+              kind: "note",
+              text:
+                "\"Email did not match anyone\" means the address the message came from is not one of your contacts, so it may not be from the adopter at all. Nothing is wrong with the message — it is a flag to read it carefully before you attach it. A message with no email address is not flagged, because there was nothing to check.",
+            },
+            {
+              kind: "note",
+              text:
+                "What you can press depends on your cards. Putting news on the website needs the card that approves public text; filing a photo onto an animal needs the card that publishes resident photos, and the button says so rather than failing when you press it. If you can publish text but not approve photos, the words go up straight away and the photos wait for you on Approve photos.",
+            },
+            {
+              kind: "tip",
+              text:
+                "One sender can send a handful of messages in a few minutes and then has to wait, so nobody can flood this screen. Photos sent through the form are kept apart in Drive, under Website updates, until you attach them — then they move into the animal's own folder.",
+            },
+            {
+              kind: "note",
+              text:
+                "The signed-in portal an adopter can use at Send us news is still there and still works. Both ways reach you; this screen is only for the ones sent through the public form.",
+            },
+          ],
+        },
+        {
           id: "edit",
           title: "Editing a resident's details",
           activity: "resident.record",
