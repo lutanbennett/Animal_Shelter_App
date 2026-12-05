@@ -13,7 +13,7 @@
 | PR | #2111 |
 | Tested by / date | Claude (backlog manager) / 2026-12-05 |
 | Carries a migration? | no |
-| Tested at SHA | `efc17ba56` — the commit the four gates ran against. Every commit after it touches only this test plan, which no gate reads |
+| Tested at SHA | `05eba2612` — the commit the four gates ran against. The rows file changed after the first gates run (the row for #onsto), so they were run again rather than leaving stale evidence |
 
 ## 1. Scope and risk
 
@@ -28,10 +28,10 @@
 - [x] `node scripts/gates.mjs` ends with one line of the shape `gates: typecheck=<N> lint=<N> test=<N> build=<N>` — four gates, all zero:
 
 ```
-=== gates: typecheck exited 0 after 62s
-=== gates: lint exited 0 after 107s
-=== gates: test exited 0 after 52s
-=== gates: build exited 0 after 167s
+=== gates: typecheck exited 0 after 10s
+=== gates: lint exited 0 after 101s
+=== gates: test exited 0 after 48s
+=== gates: build exited 0 after 64s
 gates: typecheck=0 lint=0 test=0 build=0
 ```
 
