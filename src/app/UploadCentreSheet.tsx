@@ -7,8 +7,8 @@ import { usePathname } from "next/navigation";
 import { FilePlus2, X } from "lucide-react";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { useWriteCall } from "@/lib/use-write-form";
-import { discardDocumentUpload, recordDocumentUpload } from "./upload-centre-actions";
-import { BILL_TYPES, type DocumentType } from "@/lib/uploads/document-types";
+import { discardDocumentUpload, listVisitsForReport, recordDocumentUpload, registerStagedUpload, type VisitChoice } from "./upload-centre-actions";
+import { BILL_TYPES, STAGED_TYPES, type DocumentType } from "@/lib/uploads/document-types";
 import { todayIso } from "@/lib/format";
 import { DateInput } from "@/components/DateInput";
 
