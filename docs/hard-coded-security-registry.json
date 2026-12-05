@@ -1639,6 +1639,16 @@
         "reason": "PADMIN list (docs/decisions/2026-12-05-trial-sample-wipe-press.md): gated by is_product_admin() and aal2, and by a recorded export; commits only if exactly the counted number of rows go. Outside the card system by Lutan’s 2026-11-18 decision for the product administrator. It grants nobody anything; it deletes only the recorded sample rows of one trial shelter. Recorded under outsideTheCardSystem.productAdmin, not debt."
       },
       {
+        "migration": "0487_shelter_export_requests.sql",
+        "item": "function public.product_admin_request_shelter_export definer",
+        "reason": "PADMIN list (docs/decisions/2026-12-05-shelter-export-job.md): gated by is_product_admin() and aal2; it only writes a request row that the Pi job later performs. Outside the card system by Lutan’s 2026-11-18 decision for the product administrator. It grants nobody anything. Recorded under outsideTheCardSystem.productAdmin, not debt."
+      },
+      {
+        "migration": "0487_shelter_export_requests.sql",
+        "item": "function public.product_admin_shelter_export_requests definer",
+        "reason": "PADMIN list (docs/decisions/2026-12-05-shelter-export-job.md): gated by is_product_admin(); it only reads the latest requests of the one shelter named. Outside the card system by Lutan’s 2026-11-18 decision for the product administrator. It grants nobody anything. Recorded under outsideTheCardSystem.productAdmin, not debt."
+      },
+      {
         "migration": "0485_trial_sample_wipe_press.sql",
         "item": "function public.trial_wipe_check definer",
         "reason": "PADMIN list (docs/decisions/2026-12-05-trial-sample-wipe-press.md): called only by the two presses above (execute revoked from public, anon and authenticated); it is the product-administrator, aal2 and trial-shelter gate itself. Outside the card system by Lutan’s 2026-11-18 decision for the product administrator. It grants nobody anything; it deletes only the recorded sample rows of one trial shelter. Recorded under outsideTheCardSystem.productAdmin, not debt."
