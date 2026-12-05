@@ -19,6 +19,8 @@ const MERCH_SUPPLIER_EMAILS_PATH = "/api/merch/supplier-emails";
 /** The read-only health feed Home Assistant polls (src/app/api/status/health/route.ts): GET only, guarded by its own bearer token. */
 /** The daily clean-up of the report-an-animal photo bucket (src/app/api/animal-reports/photo-retention/route.ts): same bearer guard. */
 const REPORT_PHOTO_RETENTION_PATH = "/api/animal-reports/photo-retention";
+/** The daily staged-upload sweep (src/app/api/uploads/staged-sweep/route.ts): same bearer guard. */
+const STAGED_SWEEP_PATH = "/api/uploads/staged-sweep";
 /** The read-only health feed Home Assistant polls (src/app/api/status/health/route.ts): GET only, guarded by its own bearer token. */
 const STATUS_HEALTH_PATH = "/api/status/health";
 /** Supabase's Send Email auth hook (src/app/api/auth/send-email/route.ts): POST only, guarded by its own signature check. */
@@ -56,7 +58,7 @@ export default async function proxy(request: NextRequest) {
       return NextResponse.redirect(`https://${to}${request.nextUrl.pathname}${request.nextUrl.search}`, 307);
     }
   }
-  if ((request.nextUrl.pathname === STATUS_ALERTS_PATH || request.nextUrl.pathname === CALENDAR_SWEEP_PATH || request.nextUrl.pathname === MERCH_SUPPLIER_EMAILS_PATH || request.nextUrl.pathname === REPORT_PHOTO_RETENTION_PATH || request.nextUrl.pathname === AUTH_SEND_EMAIL_PATH) && request.method === "POST") {
+  if ((request.nextUrl.pathname === STATUS_ALERTS_PATH || request.nextUrl.pathname === CALENDAR_SWEEP_PATH || request.nextUrl.pathname === MERCH_SUPPLIER_EMAILS_PATH || request.nextUrl.pathname === REPORT_PHOTO_RETENTION_PATH || request.nextUrl.pathname === STAGED_SWEEP_PATH || request.nextUrl.pathname === AUTH_SEND_EMAIL_PATH) && request.method === "POST") {
     return NextResponse.next();
   }
   if (request.nextUrl.pathname === STATUS_HEALTH_PATH && request.method === "GET") {

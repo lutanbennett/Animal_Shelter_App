@@ -1,0 +1,67 @@
+import "server-only";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { driveRootFolderId } from "@/lib/shelter-settings";
+import { getDriveClient } from "@/lib/google/drive";
+import { subrequestsLeft } from "@/lib/subrequest-budget";
+import { classifyStaged, MIN_AGE_DAYS } from "../../../scripts/lib/staged-orphans.mjs";
+
+/**
+ * The staged-upload sweep (#stgor): files in Uploads/<yyyy-mm> that no document_uploads row points at, older than MIN_AGE_DAYS.
+ * The rule is scripts/lib/staged-orphans.mjs, shared with scripts/report-staged-orphans.mjs, so the two cannot disagree.
+ * REPORTS BY DEFAULT. A file is removed only when `remove` is true, and then only to Drive's trash (restorable for 30 days).
+ * Runs with no request scope (the Worker cron), so it acts on the environment's Drive: the shelter flagged uses_environment_google.
+ * docs/decisions/2026-12-06-staged-orphan-sweep.md
+ */
+const FOLDER = "application/vnd.google-apps.folder";
+/** The fixed reads: the token, the Uploads folder, the month folders. Each month adds one more list; each removal one more call. */
+const FIXED_SUBREQUESTS = 4;
+
+export type StagedSweepResult = {
+  mode: "report" | "remove";
+  scanned: number;
+  referenced: number;
+  young: number;
+  orphans: { id: string; name: string; folder: string; ageDays: number }[];
+  removed: number;
+  note?: string;
+};
+
+export async function runStagedSweep(remove: boolean, now: number = Date.now()): Promise<StagedSweepResult> {
+  const out: StagedSweepResult = { mode: remove ? "remove" : "report", scanned: 0, referenced: 0, young: 0, orphans: [], removed: 0 };
+  if (subrequestsLeft() < FIXED_SUBREQUESTS + 2) return { ...out, note: `stood aside, too little subrequest budget (${subrequestsLeft()})` };
+  const root = await driveRootFolderId();
+  if (!root) return { ...out, note: "no Drive root configured" };
+  const drive = getDriveClient();
+  const [uploads] = await drive.listFiles({ q: `'${root}' in parents and name = 'Uploads' and mimeType = '${FOLDER}' and trashed = false`, fields: "files(id)" });
+  if (!uploads) return { ...out, note: "no Uploads folder" };
+  const months = await drive.listFiles({ q: `'${uploads.id}' in parents and mimeType = '${FOLDER}' and trashed = false`, fields: "files(id,name)", pageSize: 1000 });
+  // Oldest months first: that is where orphans are. If the budget cannot cover every month, the rest wait for tomorrow, and the note says so.
+  months.sort((a, b) => String(a.name).localeCompare(String(b.name)));
+  const files: { id: string; name?: string; createdTime?: string; folder?: string }[] = [];
+  let skippedMonths = 0;
+  for (const m of months) {
+    // Keep enough for the database read and, when removing, a few removals.
+    if (subrequestsLeft() < 3) { skippedMonths++; continue; }
+    for (const f of await drive.listFiles({ q: `'${m.id}' in parents and mimeType != '${FOLDER}' and trashed = false`, fields: "files(id,name,createdTime)", pageSize: 1000 })) {
+      files.push({ id: f.id, name: f.name, createdTime: f.createdTime, folder: m.name });
+    }
+  }
+  // Every row counts as a reference, discarded ones included; across all shelters, which can only keep more files, never fewer.
+  const { data, error } = await createAdminClient().from("document_uploads").select("drive_file_id").limit(100000);
+  if (error) throw new Error(`document_uploads read failed: ${error.message}`);
+  const r = classifyStaged(files, (data ?? []).map((x) => x.drive_file_id as string), now, MIN_AGE_DAYS);
+  out.scanned = files.length;
+  out.referenced = r.referenced;
+  out.young = r.young;
+  out.orphans = r.orphans;
+  const notes: string[] = [];
+  if (skippedMonths) notes.push(`${skippedMonths} month folder(s) not listed for budget`);
+  if (remove) {
+    for (const o of r.orphans) {
+      if (subrequestsLeft() < 1) { notes.push(`${r.orphans.length - out.removed} orphan(s) left for the next run (budget)`); break; }
+      try { await drive.trashFile(o.id); out.removed++; } catch (e) { notes.push(`trash ${o.id} failed: ${(e as Error).message}`); }
+    }
+  }
+  if (notes.length) out.note = notes.join("; ");
+  return out;
+}
