@@ -6,6 +6,8 @@ import { getAppEnv } from "@/lib/app-env";
 import { shelterNamesOf } from "@/lib/shelter-settings";
 import { DEFAULT_SHELTER_NAMES } from "@/lib/shelter-names-default";
 import { shelterSenderName } from "@/lib/mail-sender";
+import { renderMail, MAIL_LOGO_PATH } from "@/lib/mail-layout";
+import { appUrl, publicUrl } from "@/lib/site-hosts";
 
 /**
  * The daily supplier email (docs/merch-shop.md, "The daily supplier email"). Run once a day by the Worker's cron
@@ -81,25 +83,28 @@ export async function unsentParts(db: SupabaseClient) {
   return bySupplier;
 }
 
-const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-
 /** The exact text and html of one supplier's email. No prices, no payment details, no buyer email or phone. */
-export function buildEmail(date: string, parts: UnsentPart[]) {
+export function buildEmail(date: string, parts: UnsentPart[], shelterName = DEFAULT_SHELTER_NAMES.displayName, logoUrl?: string) {
   const itemCount = parts.reduce((n, p) => n + p.items.reduce((m, i) => m + i.quantity, 0), 0);
-  const text: string[] = [`Orders for ${date}`, ""];
-  const rows: string[] = [];
-  for (const p of parts) {
-    const where = `${p.buyer_name}, ${p.ship_address}, ${p.ship_country}`;
-    for (const i of p.items) {
-      const line = [i.product_name, i.size, i.colour].filter(Boolean).join(" / ");
-      text.push(`${p.order_no} | ${i.quantity} x ${line} | ship to: ${where}`);
-      rows.push(`<tr><td>${esc(p.order_no)}</td><td>${i.quantity}</td><td>${esc(i.product_name)}</td><td>${esc(i.size ?? "")}</td><td>${esc(i.colour ?? "")}</td><td>${esc(where)}</td></tr>`);
-    }
-  }
+  const rows: string[][] = [];
+  const where = (p: UnsentPart) => `${p.buyer_name}, ${p.ship_address}, ${p.ship_country}`;
+  for (const p of parts) for (const i of p.items) rows.push([p.order_no, String(i.quantity), i.product_name, i.size ?? "", i.colour ?? "", where(p)]);
   const total = `${parts.length} order part${parts.length === 1 ? "" : "s"}, ${itemCount} item${itemCount === 1 ? "" : "s"}.`;
-  text.push("", total);
-  const html = `<p>Orders for ${esc(date)}</p><table border="1" cellpadding="4" cellspacing="0"><tr><th>Order</th><th>Qty</th><th>Product</th><th>Size</th><th>Colour</th><th>Ship direct to</th></tr>${rows.join("")}</table><p>${total}</p>`;
-  return { subject: `Orders for ${date}`, text: text.join("\n"), html };
+  const { html, text } = renderMail({
+    shelterName,
+    title: `Orders for ${date}`,
+    logoUrl,
+    blocks: [
+      {
+        kind: "table",
+        head: ["Order", "Qty", "Product", "Size", "Colour", "Ship direct to"],
+        rows,
+        textRow: (r) => `${r[0]} | ${r[1]} x ${[r[2], r[3], r[4]].filter(Boolean).join(" / ")} | ship to: ${r[5]}`,
+      },
+      { kind: "p", text: total },
+    ],
+  });
+  return { subject: `Orders for ${date}`, text, html };
 }
 
 export type SupplierRun = { supplier: string; outcome: "sent" | "no_address" | "send_failed" | "mail_off"; parts: number; note?: string };
@@ -141,7 +146,10 @@ export async function runSupplierEmails(now = new Date()): Promise<SupplierRun[]
       results.push({ supplier: name, outcome: "no_address", parts: parts.length });
       continue;
     }
-    const mail = buildEmail(date, parts);
+    // Sent from the cron, which has no request shelter: the From name is the supplier's own shelter (#g5z6q). A supplier
+    // row with no shelter keeps the old default name.
+    const senderName = sup.shelter_id ? (await shelterNamesOf(sup.shelter_id)).displayName : DEFAULT_SHELTER_NAMES.displayName;
+    const mail = buildEmail(date, parts, senderName, appUrl(MAIL_LOGO_PATH) ?? publicUrl(MAIL_LOGO_PATH) ?? undefined);
     const ids = parts.map((p) => p.id);
     const { data: log, error: le } = await db
       .from("merch_supplier_emails")
@@ -172,9 +180,6 @@ export async function runSupplierEmails(now = new Date()): Promise<SupplierRun[]
       results.push({ supplier: name, outcome: "send_failed", parts: parts.length, note: "parts changed during the run; nothing sent" });
       continue;
     }
-    // Sent from the cron, which has no request shelter: the From name is the supplier's own shelter (#g5z6q). A supplier
-    // row with no shelter keeps the old default name.
-    const senderName = sup.shelter_id ? (await shelterNamesOf(sup.shelter_id)).displayName : DEFAULT_SHELTER_NAMES.displayName;
     const sent = await deliver(sup.email, mail, senderName);
     if (!sent.ok) {
       await undo();

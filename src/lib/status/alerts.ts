@@ -3,6 +3,7 @@ import { getAppEnv } from "@/lib/app-env";
 import { shelterNames, shelterNamesOf } from "@/lib/shelter-settings";
 import type { ShelterNames } from "@/lib/shelter-names-default";
 import { shelterSenderName } from "@/lib/mail-sender";
+import { renderMail, MAIL_LOGO_PATH, type MailBlock, type MailRow } from "@/lib/mail-layout";
 import en from "@/lib/i18n/dictionaries/en";
 import th from "@/lib/i18n/dictionaries/th";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -240,10 +241,9 @@ async function runShelterId(): Promise<string | null> {
   return (data?.id as string | undefined) ?? null;
 }
 
-export type Mail = { subject: string; text: string; html: string };
+/** What an alert says; send() draws it on the shared mail layout (#mhtml) under the shelter's own name. */
+export type Mail = { subject: string; title: string; blocks: MailBlock[]; button?: { label: string; url: string }; footer?: string };
 
-const escapeHtml = (s: string) =>
-  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 /**
  * One message per address, as release mail does, so no admin sees the
@@ -269,6 +269,7 @@ export async function send(
   const own = names ?? (await shelterNames());
   const site = hostOf(origin, own.shortName);
   const subject = `[${site}] ${mail.subject}`;
+  const rendered = renderMail({ shelterName: own.displayName, title: mail.title, blocks: mail.blocks, button: mail.button, footer: mail.footer, logoUrl: `${origin}${MAIL_LOGO_PATH}` });
   if (env?.STATUS_ALERT_MAIL && env.STATUS_ALERT_FROM) {
     const sent: string[] = [];
     const skipped: Skipped[] = [];
@@ -278,8 +279,8 @@ export async function send(
           from: { email: env.STATUS_ALERT_FROM, name: shelterSenderName(own.displayName, "status") },
           to: address,
           subject,
-          text: mail.text,
-          html: mail.html,
+          text: rendered.text,
+          html: rendered.html,
         });
         sent.push(address);
       } catch (err) {
@@ -291,7 +292,7 @@ export async function send(
   }
   if (!env && getAppEnv() === "dev") {
     // The From name is logged too (#g5z6q), so which shelter a cron mail names can be read on dev.
-    console.log(`status-alerts: [logged, not mailed] to ${to.join(", ")}\nFrom: ${shelterSenderName(own.displayName, "status")}\nSubject: ${subject}\n\n${mail.text}`);
+    console.log(`status-alerts: [logged, not mailed] to ${to.join(", ")}\nFrom: ${shelterSenderName(own.displayName, "status")}\nSubject: ${subject}\n\n${rendered.text}`);
     return { sent: to, skipped: [], note: "Local dev server: the mail was written to the server log, not sent." };
   }
   const reason = !env
@@ -372,65 +373,46 @@ export function buildMail(failed: MailLine[], recovered: MailLine[], audience: A
   if (recovered.length) parts.push(`Working again: ${recovered.map((l) => lineTitle(l, "en")).join(", ")}`);
   const link = statusLink(audience, origin);
 
-  const text: string[] = [];
-  const html: string[] = [];
-  const row = (label: string, value: string) => {
-    text.push(`    ${label}: ${value}`);
-    html.push(`<br><strong>${escapeHtml(label)}:</strong> ${escapeHtml(value)}`);
-  };
-  const detail = (label: string, value: string) => {
-    text.push(`    ${label}: ${value}`);
-    html.push(`<br><span style="color:#666;font-size:12px">${escapeHtml(label)}: ${escapeHtml(value)}</span>`);
-  };
+  const blocks: MailBlock[] = [];
 
   for (const lang of ["en", "th"] as const) {
     const w = lang === "en" ? en.admin.status.alertMail : th.admin.status.alertMail;
     const meanings = lang === "en" ? MEANING : MEANING_TH;
-    if (text.length) text.push("");
-    text.push(`===== ${w.sectionHeading} =====`);
-    html.push(`<h3>${escapeHtml(w.sectionHeading)}</h3>`);
+    blocks.push({ kind: "heading", text: w.sectionHeading });
     if (failed.length) {
       const head = lang === "en" ? `${w.notWorking} (red on ${FAIL_RUNS_BEFORE_MAIL} checks in a row)` : w.notWorking;
-      text.push(`${head}:`);
-      html.push(`<p><strong>${escapeHtml(head)}</strong>:</p><ul>`);
-      for (const l of failed) {
-        text.push(`  - ${lineTitle(l, lang)}`);
-        html.push(`<li><strong>${escapeHtml(lineTitle(l, lang))}</strong>`);
-        row(w.whatItMeans, meanings[l.key].meaning);
-        row(w.whatToDo, whatToDo(l.key, audience, lang));
-        // The detail is the check's own English text; it is shown once, below the English plain words.
-        if (lang === "en") detail(w.detail, redactSecrets(l.why ?? "No reason given."));
-        html.push("</li>");
-      }
-      html.push("</ul>");
+      blocks.push({ kind: "p", text: `${head}:`, bold: true });
+      blocks.push({
+        kind: "list",
+        items: failed.map((l) => {
+          const rows: MailRow[] = [
+            { label: w.whatItMeans, value: meanings[l.key].meaning },
+            { label: w.whatToDo, value: whatToDo(l.key, audience, lang) },
+          ];
+          // The detail is the check's own English text; it is shown once, below the English plain words.
+          if (lang === "en") rows.push({ label: w.detail, value: redactSecrets(l.why ?? "No reason given."), small: true });
+          return { title: lineTitle(l, lang), rows };
+        }),
+      });
     }
     if (recovered.length) {
-      if (failed.length) text.push("");
-      text.push(`${w.workingAgain}:`);
-      html.push(`<p><strong>${escapeHtml(w.workingAgain)}</strong>:</p><ul>`);
-      for (const l of recovered) {
-        text.push(`  - ${lineTitle(l, lang)}`);
-        html.push(`<li><strong>${escapeHtml(lineTitle(l, lang))}</strong>`);
-        row(w.whatToDo, w.recovered);
-        if (lang === "en" && l.why) detail(w.detail, `last error: ${redactSecrets(l.why)}`);
-        html.push("</li>");
-      }
-      html.push("</ul>");
+      blocks.push({ kind: "p", text: `${w.workingAgain}:`, bold: true });
+      blocks.push({
+        kind: "list",
+        items: recovered.map((l) => {
+          const rows: MailRow[] = [{ label: w.whatToDo, value: w.recovered }];
+          if (lang === "en" && l.why) rows.push({ label: w.detail, value: `last error: ${redactSecrets(l.why)}`, small: true });
+          return { title: lineTitle(l, lang), rows };
+        }),
+      });
     }
-    if (lang === "th" && failed.some((l) => l.why)) {
-      text.push("", w.detailAbove);
-      html.push(`<p style="color:#666;font-size:12px">${escapeHtml(w.detailAbove)}</p>`);
-    }
+    if (lang === "th" && failed.some((l) => l.why)) blocks.push({ kind: "p", text: w.detailAbove, small: true });
   }
 
   const tail = `${link.because} One mail when a check goes red, one when it recovers; nothing in between.`;
-  text.push("", `${link.label}: ${link.url}`, tail);
-  html.push(
-    `<p><a href="${escapeHtml(link.url)}">${escapeHtml(link.label)}</a></p>`,
-    `<p style="color:#666;font-size:12px">${escapeHtml(tail)}</p>`,
-  );
-  return { subject: parts.join(" · "), text: text.join("\n"), html: html.join("\n") };
+  return { subject: parts.join(" · "), title: "System status", blocks, button: { label: link.label, url: link.url }, footer: tail };
 }
+
 
 /** A red row's line. For a shelter's half of the Drive mirror, the reason is the shelter's own copy's age. */
 function lineFor(rowKey: string, report: HealthReport, why: string | null): MailLine {
@@ -630,8 +612,12 @@ export async function sendTestAlert(
     ? await send(
         {
           subject: "Test: status alerts reach you",
-          text: `This is a test of the System status alerts, sent from Settings → System status.\nIf a health check goes red for ${FAIL_RUNS_BEFORE_MAIL} checks in a row (about ${FAIL_RUNS_BEFORE_MAIL * ALERT_INTERVAL_MINUTES} minutes), every admin of this shelter gets one mail like this, and another when it recovers. Faults in the system itself, which affect every shelter, go to the people who run it instead.\n\n${statusUrl}`,
-          html: `<p>This is a test of the System status alerts, sent from Settings → System status.</p><p>If a health check about this shelter goes red for ${FAIL_RUNS_BEFORE_MAIL} checks in a row (about ${FAIL_RUNS_BEFORE_MAIL * ALERT_INTERVAL_MINUTES} minutes), every admin of this shelter gets one mail like this, and another when it recovers. Faults in the system itself, which affect every shelter, go to the people who run it instead.</p><p><a href="${escapeHtml(statusUrl)}">Settings → System status</a></p>`,
+          title: "A test of the System status alerts",
+          blocks: [
+            { kind: "p", text: "This is a test of the System status alerts, sent from Settings → System status." },
+            { kind: "p", text: `If a health check about this shelter goes red for ${FAIL_RUNS_BEFORE_MAIL} checks in a row (about ${FAIL_RUNS_BEFORE_MAIL * ALERT_INTERVAL_MINUTES} minutes), every admin of this shelter gets one mail like this, and another when it recovers. Faults in the system itself, which affect every shelter, go to the people who run it instead.` },
+          ],
+          button: { label: "Settings → System status", url: statusUrl },
         },
         to,
         origin,
