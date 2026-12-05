@@ -119,6 +119,6 @@ Manual verification by: n/a: docs only, nothing to look at
 
 - [x] Open defects are fixed or accepted above
 - [x] Checklist pasted into the PR
-- [ ] Handed to the production release manager — deferred: release manager
+- [ ] Handed to the production release manager — n/a: no release in this PR
 
 Result: pass
