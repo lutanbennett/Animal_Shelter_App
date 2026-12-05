@@ -33,6 +33,14 @@ export const ALLOWED = {
     reason:
       "NOT re-owned, on purpose (0487, #noscr): it reads shelter_export_requests, which has row security and NO policy. Gated by is_product_admin(); returns only the one shelter's rows.",
   },
+  "function:public.product_admin_count_shelter_removal": {
+    reason:
+      "NOT re-owned, on purpose (0488, #noscr): it must delete one closed shelter's rows from every table carrying shelter_id, which only an owner that bypasses row security can do for tables that have no delete policy for a console login. Gated by is_product_admin() and aal2, refuses lanna and an open shelter, and every statement is scoped by shelter_id = the one shelter named.",
+  },
+  "function:public.product_admin_remove_shelter": {
+    reason:
+      "NOT re-owned, on purpose (0488, #noscr): it must delete one closed shelter's rows from every table carrying shelter_id, which only an owner that bypasses row security can do for tables that have no delete policy for a console login. Gated by is_product_admin() and aal2, refuses lanna and an open shelter, and every statement is scoped by shelter_id = the one shelter named.",
+  },
   "function:public.product_admin_count_trial_sample_wipe": {
     reason:
       "NOT re-owned, on purpose (0485, #noscr): it reads trial_sample_rows and trial_export_log, which have row security and NO policy, and rls_definer does not bypass that, so under rls_definer it would see an empty registry and refuse. Gated by is_product_admin() and aal2; every statement is scoped by shelter_id = the one trial shelter named.",
