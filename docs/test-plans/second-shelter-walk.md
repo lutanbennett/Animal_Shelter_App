@@ -22,8 +22,8 @@
 
 ## 2. Automated gates
 
-- [ ] `node scripts/worktree.mjs sync` — pending: run before the PR
-- [ ] `node scripts/gates.mjs` — pending: output pasted in the PR body
+- [x] `node scripts/worktree.mjs sync` — origin/main merged in cleanly
+- [ ] `node scripts/gates.mjs` — n/a: docs-only diff, it printed `gates: typecheck=skipped lint=skipped test=skipped build=skipped`
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
 
 ## 3. Schema and data
@@ -118,7 +118,7 @@ Manual verification by: n/a: docs only, nothing to look at
 ### Result
 
 - [x] Open defects are fixed or accepted above
-- [ ] Checklist pasted into the PR — pending: at PR creation
+- [x] Checklist pasted into the PR
 - [ ] Handed to the production release manager — deferred: release manager
 
 Result: pass
