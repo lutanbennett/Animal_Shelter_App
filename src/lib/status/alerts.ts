@@ -242,7 +242,10 @@ async function runShelterId(): Promise<string | null> {
 }
 
 /** What an alert says; send() draws it on the shared mail layout (#mhtml) under the shelter's own name. */
-export type Mail = { subject: string; title: string; blocks: MailBlock[]; button?: { label: string; url: string }; footer?: string };
+export type Mail =
+  | { subject: string; title: string; blocks: MailBlock[]; button?: { label: string; url: string }; footer?: string }
+  /** Other callers (calendar and Drive alerts) still send their own text and html; moving them is not part of #mhtml. */
+  | { subject: string; text: string; html: string };
 
 
 /**
@@ -269,7 +272,7 @@ export async function send(
   const own = names ?? (await shelterNames());
   const site = hostOf(origin, own.shortName);
   const subject = `[${site}] ${mail.subject}`;
-  const rendered = renderMail({ shelterName: own.displayName, title: mail.title, blocks: mail.blocks, button: mail.button, footer: mail.footer, logoUrl: `${origin}${MAIL_LOGO_PATH}` });
+  const rendered = "blocks" in mail ? renderMail({ shelterName: own.displayName, title: mail.title, blocks: mail.blocks, button: mail.button, footer: mail.footer, logoUrl: `${origin}${MAIL_LOGO_PATH}` }) : { text: mail.text, html: mail.html };
   if (env?.STATUS_ALERT_MAIL && env.STATUS_ALERT_FROM) {
     const sent: string[] = [];
     const skipped: Skipped[] = [];
