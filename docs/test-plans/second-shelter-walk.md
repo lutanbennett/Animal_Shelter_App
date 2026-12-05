@@ -16,7 +16,7 @@
 ## 1. Scope and risk
 
 - [x] Change is described in one sentence: a decision file and two backlog retags recording a partial second-shelter proof
-- [x] Files touched: `docs/decisions/2026-12-06-second-shelter-walk.md`, `docs/backlog.md`, this plan
+- [x] Files touched: `docs/decisions/2026-12-05-second-shelter-walk.md`, `docs/backlog.md`, this plan
 - [x] Cards affected: none; admin and public unaffected, no code changed
 - [x] Out of scope: the own-address walk, which needs Lutan's Cloudflare token
 
