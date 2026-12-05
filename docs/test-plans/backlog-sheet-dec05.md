@@ -13,7 +13,7 @@
 | PR | #2111 |
 | Tested by / date | Claude (backlog manager) / 2026-12-05 |
 | Carries a migration? | no |
-| Tested at SHA | `d6b3ad279` |
+| Tested at SHA | `efc17ba56` — the commit the four gates ran against. Every commit after it touches only this test plan, which no gate reads |
 
 ## 1. Scope and risk
 
