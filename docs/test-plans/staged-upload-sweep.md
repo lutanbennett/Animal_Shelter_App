@@ -10,7 +10,7 @@
 |---|---|
 | Feature | staged-upload-sweep: read-only report of Drive files staged and never given a type |
 | Backlog item | `docs/backlog.md` → #stgor |
-| Branch / worktree | `claude/staged-upload-sweep` @ `C:DevelopmentAnimal_Shelter_staged-upload-sweep` |
+| Branch / worktree | `claude/staged-upload-sweep` @ `C:\Development\Animal_Shelter_staged-upload-sweep` |
 | Dev server | `node scripts/worktree.mjs dev` → `http://localhost:<.port>` |
 | PR | |
 | Tested by / date | Claude, 2026-12-05 |
