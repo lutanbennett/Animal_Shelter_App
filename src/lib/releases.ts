@@ -70,6 +70,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  "The Add a file button now also takes bills, utility and maintenance bills, stock receipts and photos: the file is stored once before you say what it is. The bill and photo screens you already use all still work.",
 ];
 
 /** Newest first. */
