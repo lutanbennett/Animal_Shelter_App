@@ -49,6 +49,23 @@ console or an API at the time. **[CONFIRM]** has still not been established.
 and two of them are Google's defaults. The redirect URI says which Supabase
 project, and so which site, the client serves.
 
+## 0. Who owns what, and the rule for anything new (2026-12-05, `#acctm`)
+
+**THE RULE (option a, `docs/decisions/2026-12-05-new-things-under-cooperjaidee09.md`): every account, key, token and domain created from 2026-12-05 is made under the `cooperjaidee09` account. Nothing live is moved by this rule.** Why: most of the estate is reachable only through one person's personal login, so losing that login loses the shelter's system.
+
+Whether to move what already exists is **not decided**: (b) the GitHub repository (six Actions secrets do not transfer, so CI is red until they are re-added) and (c) Cloudflare and Supabase as well (a planned outage, because Workers and Pages cannot move). Those stay Lutan's one-word answer.
+
+| Thing | Owner today | Status |
+|---|---|---|
+| Google Cloud: `cooperjaidee` project and its three clients | the `CooperJaidee` Google account | already the target pattern |
+| Google Cloud: `lanna-care-dev` | the shelter's Google account (section 1) | unchanged |
+| Cloudflare account (zones, Workers, Pages) | the personal login (the account is named for it) | read 2026-12-03 |
+| Resend | the personal login | read 2026-12-03 |
+| GitHub repository and its six Actions secrets | the personal GitHub login | read 2026-12-03 |
+| Supabase **UAT** project | the second Supabase account (`lutan.bennett1`) | settled by repo, 2026-12-05 |
+| Supabase **dev** and **production** projects | **not established** (likely one shared account) | needs a look: supabase.com, each login's organisation switcher and project list |
+| The Pi's Cloudflare tunnel | **not established** (likely the Cloudflare account above) | needs a look: Cloudflare, Zero Trust, Networks, Tunnels, `pi-tunnel-lannacare`, account name at top left |
+
 ## 1. Inventory (stocktake 2026-10-09)
 
 ### Google accounts
