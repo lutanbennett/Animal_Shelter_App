@@ -18,12 +18,14 @@ export const DOCUMENT_TYPES = [
 ] as const;
 export type DocumentType = (typeof DOCUMENT_TYPES)[number];
 
-/** Types whose form the sheet can complete today. blood_work and clinic_visit_report are in the table but not yet offered. */
+/** Types the sheet can complete today: all eight (blood work and a clinic report need a resident, so they are offered on a resident's screen). */
 export const OFFERABLE_TYPES: readonly DocumentType[] = [
   "general_bill",
   "utility_bill",
   "maintenance_bill",
   "stock_receipt",
+  "blood_work",
+  "clinic_visit_report",
   "resident_photo",
   "shelter_photo",
 ];
@@ -31,7 +33,10 @@ export const OFFERABLE_TYPES: readonly DocumentType[] = [
 export const BILL_TYPES: readonly DocumentType[] = ["general_bill", "utility_bill", "maintenance_bill", "stock_receipt"];
 
 /** Needs the resident the person is looking at; offered only from that resident's own screen. */
-export const RESIDENT_TYPES: readonly DocumentType[] = ["resident_photo", "shelter_photo"];
+export const RESIDENT_TYPES: readonly DocumentType[] = ["blood_work", "clinic_visit_report", "resident_photo", "shelter_photo"];
+
+/** Types filed by reference from a STAGED file (uploaded once before the pick); the rest still go through their own unchanged route. */
+export const STAGED_TYPES: readonly DocumentType[] = ["blood_work", "clinic_visit_report"];
 
 export function isDocumentType(v: unknown): v is DocumentType {
   return typeof v === "string" && (DOCUMENT_TYPES as readonly string[]).includes(v);
@@ -54,6 +59,10 @@ export function offeredTypes(perms: Permissions | null, onResident: boolean): Do
         return can(perms, "maintenance.bills");
       case "stock_receipt":
         return can(perms, "stock.delivery");
+      case "blood_work":
+        return onResident && can(perms, "medical.blood_tests");
+      case "clinic_visit_report":
+        return onResident && can(perms, "medical.visits", "edit");
       case "resident_photo":
         return onResident && can(perms, "photos.resident_add") && photoCategoriesFor(perms).length > 0;
       case "shelter_photo":
