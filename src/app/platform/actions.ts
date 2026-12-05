@@ -536,6 +536,9 @@ export async function setShelterAccountHolder(
   email: string,
   phone: string,
   location: string,
+  line: string,
+  messenger: string,
+  whatsapp: string,
   requestId: string | null,
 ): Promise<ActionResult> {
   const { t } = await getT();
@@ -553,6 +556,9 @@ export async function setShelterAccountHolder(
       p_email: email.trim(),
       p_phone: phone.trim(),
       p_location: location.trim(),
+      p_line: line.trim(),
+      p_messenger: messenger.trim(),
+      p_whatsapp: whatsapp.trim(),
     });
     if (error) {
       const msg = shelterError(e, error.code, e.badAccountHolder, e.badAccountHolder, "saving the account holder");
