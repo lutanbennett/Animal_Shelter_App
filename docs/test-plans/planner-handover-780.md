@@ -8,10 +8,10 @@
 | Backlog item | `docs/backlog.md` → none; `CLAUDE.md` has the handover rewritten by whichever chat holds the job, and its own PR merges on green |
 | Branch / worktree | `claude/planner-handover-780` @ `C:\Development\Animal_Shelter_planner-handover-780` |
 | Dev server | not started — no code changed |
-| PR | GATES_PR |
+| PR | #2106 |
 | Tested by / date | Claude / 2026-12-05 |
 | Carries a migration? | no |
-| Tested at SHA | 1461aa18d (the handover commit; this plan is the only thing added after the run, and it changes no code) |
+| Tested at SHA | `1313d87a2` — the gates ran at `1461aa18d`; the two commits since add this plan and correct three stale facts in the document, and neither touches code, so the skipped-gates result is unchanged |
 
 ## 1. Scope and risk
 
