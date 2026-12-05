@@ -53,9 +53,12 @@ export async function sitePageMetadata(slug: SitePageSlug): Promise<Metadata> {
   const page = await loadSitePage(supabase, slug);
   const text = pageText(t, slug, page ? sitePageText(page, locale) : null);
   const title = `${text.title || t.header.appName} · ${t.header.appName}`;
-  const description = bodyLead(text.body) || t.home.shareFallback;
   // The site's default picture: these pages have none of their own.
   const content = await loadSiteContent(supabase);
+  const description =
+    bodyLead(text.body) ||
+    pairedText(locale, content?.share_description, content?.share_description_th) ||
+    t.home.shareFallback;
   const share = shareImageMetadata(
     defaultShareImage(content, locale, t.header.appName),
     title,

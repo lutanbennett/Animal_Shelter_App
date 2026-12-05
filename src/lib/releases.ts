@@ -71,6 +71,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
   "The Add a file button now also takes bills, utility and maintenance bills, stock receipts and photos: the file is stored once before you say what it is. The bill and photo screens you already use all still work.",
+  "Website settings: your shelter can now write its own footer name, its search-result and browser-tab title, and the short description shown in search results and when the site is shared, in English and Thai. Before, these carried the standard wording until we released a change. Leave a box blank to keep the standard wording.",
 ];
 
 /** Newest first. */
