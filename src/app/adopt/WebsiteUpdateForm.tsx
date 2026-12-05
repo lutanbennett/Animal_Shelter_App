@@ -1,0 +1,195 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { useActionState } from "react";
+import { PawPrint } from "lucide-react";
+import { sendWebsiteUpdate, type WebsiteUpdateState } from "./update/actions";
+import {
+  WEBSITE_UPDATE_ABOUT_MAX_CHARS,
+  WEBSITE_UPDATE_EMAIL_MAX_CHARS,
+  WEBSITE_UPDATE_MAX_FILES,
+  WEBSITE_UPDATE_MAX_PHOTO_BYTES,
+  WEBSITE_UPDATE_NAME_MAX_CHARS,
+  WEBSITE_UPDATE_NOTE_MAX_CHARS,
+} from "@/lib/website-updates/limits";
+import type { Dictionary } from "@/lib/i18n/dictionaries/en";
+
+const input = "w-full rounded-lg border border-border bg-surface px-3 py-2 text-foreground";
+
+/**
+ * The anonymous update form on the public adoption page (#adupd). No account, no sign-in: a visitor who adopted or
+ * fosters an animal tells the shelter how it is getting on, and a staff member reads it, attaches it to the animal and
+ * decides whether it goes on the website.
+ *
+ * The words go first (a Server Action), and each photo follows on its own request, because a Server Action's whole body
+ * is capped at 16 MB and three phone photos do not fit in one. The form says plainly, before and after, that a person
+ * reads it first and nothing appears on the website until they have agreed.
+ */
+export function WebsiteUpdateForm({
+  t,
+  aboutDefault,
+  fromResidentId,
+}: {
+  t: Dictionary;
+  /** Prefilled when the visitor pressed it on one animal's own page. Their words either way; they may change it. */
+  aboutDefault?: string;
+  /** Which page they pressed it on. A hint for whoever vets it, checked on the server and never a decision. */
+  fromResidentId?: string;
+}) {
+  const w = t.websiteUpdate;
+  const [state, action, pending] = useActionState<WebsiteUpdateState, FormData>(sendWebsiteUpdate, null);
+  const [files, setFiles] = useState<File[]>([]);
+  const [fileProblem, setFileProblem] = useState<string | null>(null);
+  const [sendingFiles, setSendingFiles] = useState(false);
+  const [filesFailed, setFilesFailed] = useState(0);
+  const [done, setDone] = useState(false);
+  const picker = useRef<HTMLInputElement>(null);
+  const sentFor = useRef<string | null>(null);
+
+  // The words are in. Send the photos, one request each, then say it is done.
+  useEffect(() => {
+    if (!state?.ok) return;
+    const id = state.submissionId;
+    if (!id || files.length === 0) {
+      setDone(true);
+      return;
+    }
+    if (sentFor.current === id) return;
+    sentFor.current = id;
+    let cancelled = false;
+    (async () => {
+      setSendingFiles(true);
+      let failed = 0;
+      for (const file of files) {
+        const body = new FormData();
+        body.set("submissionId", id);
+        body.set("file", file);
+        try {
+          const res = await fetch("/adopt/update/photo", { method: "POST", body });
+          if (!res.ok) failed += 1;
+        } catch {
+          failed += 1;
+        }
+        if (cancelled) return;
+      }
+      if (cancelled) return;
+      setFilesFailed(failed);
+      setSendingFiles(false);
+      setDone(true);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [state, files]);
+
+  function pick(picked: FileList | null) {
+    setFileProblem(null);
+    const chosen = Array.from(picked ?? []);
+    if (chosen.length === 0) return;
+    const next = [...files, ...chosen];
+    if (next.length > WEBSITE_UPDATE_MAX_FILES) {
+      setFileProblem(w.media.tooManyFiles(WEBSITE_UPDATE_MAX_FILES));
+      return;
+    }
+    const tooBig = chosen.find((f) => f.size > WEBSITE_UPDATE_MAX_PHOTO_BYTES);
+    if (tooBig) {
+      setFileProblem(w.media.photoTooLarge(tooBig.name, Math.round(WEBSITE_UPDATE_MAX_PHOTO_BYTES / 1048576)));
+      return;
+    }
+    setFiles(next);
+    if (picker.current) picker.current.value = "";
+  }
+
+  if (done) {
+    return (
+      <div role="status" className="flex flex-col gap-2 rounded-[20px] border border-border bg-surface p-6">
+        <p className="font-medium text-foreground">{filesFailed > 0 ? w.media.filesFailed(filesFailed) : w.sent}</p>
+        <p className="text-sm text-muted">{w.sentNext}</p>
+      </div>
+    );
+  }
+
+  const fix =
+    state && !state.ok && "problem" in state
+      ? { about: w.fixAbout, note: w.fixNote, senderName: w.fixName, senderEmail: w.fixEmail }[state.problem]
+      : null;
+  const tooMany = !!state && !state.ok && "tooMany" in state;
+  const failed = !!state && !state.ok && "failed" in state;
+  const busy = pending || sendingFiles;
+
+  return (
+    <form action={action} className="flex flex-col gap-4">
+      {fix && <p role="alert" className="text-sm text-red-600">{fix}</p>}
+      {tooMany && <p role="alert" className="text-sm text-red-600">{w.errors.tooMany}</p>}
+      {failed && <p role="alert" className="text-sm text-red-600">{w.errors.couldNotSend}</p>}
+
+      <label className="flex flex-col gap-1 text-sm text-foreground">
+        {w.aboutLabel}
+        <input name="about" required maxLength={WEBSITE_UPDATE_ABOUT_MAX_CHARS} defaultValue={aboutDefault ?? ""} placeholder={w.aboutPlaceholder} className={input} />
+      </label>
+      <label className="flex flex-col gap-1 text-sm text-foreground">
+        {w.noteLabel}
+        <textarea name="note" required rows={5} maxLength={WEBSITE_UPDATE_NOTE_MAX_CHARS} placeholder={w.notePlaceholder} className={input} />
+      </label>
+
+      <div className="flex flex-col gap-2">
+        <label className="flex flex-col gap-1 text-sm text-foreground">
+          {w.media.label}
+          <input
+            ref={picker}
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
+            multiple
+            onChange={(ev) => pick(ev.target.files)}
+            className={input}
+          />
+        </label>
+        <p className="text-xs text-muted">{w.media.hint(WEBSITE_UPDATE_MAX_FILES, Math.round(WEBSITE_UPDATE_MAX_PHOTO_BYTES / 1048576))}</p>
+        {fileProblem && <p role="alert" className="text-sm text-red-600">{fileProblem}</p>}
+        {files.length > 0 && (
+          <ul className="flex flex-col gap-1 text-sm text-foreground">
+            {files.map((f, i) => (
+              <li key={`${f.name}-${i}`} className="flex items-center justify-between gap-2 rounded border border-border px-3 py-2">
+                <span className="truncate">{f.name}</span>
+                <button
+                  type="button"
+                  onClick={() => setFiles(files.filter((_, j) => j !== i))}
+                  className="min-h-9 shrink-0 text-sm font-medium text-primary hover:underline"
+                >
+                  {w.media.remove}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <label className="flex flex-col gap-1 text-sm text-foreground">
+          {w.nameLabel}
+          <input name="senderName" maxLength={WEBSITE_UPDATE_NAME_MAX_CHARS} className={input} />
+        </label>
+        <label className="flex flex-col gap-1 text-sm text-foreground">
+          {w.emailLabel}
+          <input name="senderEmail" type="email" maxLength={WEBSITE_UPDATE_EMAIL_MAX_CHARS} className={input} />
+        </label>
+      </div>
+      <p className="text-xs text-muted">{w.emailHint}</p>
+
+      {fromResidentId && <input type="hidden" name="fromResidentId" value={fromResidentId} />}
+      {/* Honeypot: hidden from people and the keyboard; a bot that fills it is silently ignored. */}
+      <div aria-hidden="true" style={{ position: "absolute", left: "-10000px" }}>
+        <input name="website" tabIndex={-1} autoComplete="off" />
+      </div>
+
+      <button
+        type="submit"
+        disabled={busy}
+        className="inline-flex min-h-11 items-center gap-2 self-start rounded-lg bg-primary px-5 py-2 font-medium text-white disabled:opacity-60"
+      >
+        <PawPrint className="h-4 w-4" aria-hidden="true" />
+        {sendingFiles ? w.media.sendingFiles : pending ? w.sending : w.send}
+      </button>
+    </form>
+  );
+}

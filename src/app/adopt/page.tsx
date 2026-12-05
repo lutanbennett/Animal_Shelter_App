@@ -18,6 +18,7 @@ import { PublicHeader } from "./PublicHeader";
 import { PublicFooter } from "./PublicFooter";
 import { ResidentCard, type ResidentCardRow } from "./ResidentCard";
 import { HappyEndings, type RecentAdoption } from "./HappyEndings";
+import { SendNewsSection } from "./SendNewsSection";
 import { requirePageVisible } from "@/lib/public-page-access";
 import { publicAlternates, ogAlternateLocale } from "@/lib/site/alternates";
 import { localizedHref } from "@/lib/public-paths";
@@ -263,6 +264,9 @@ export default async function AdoptPage(props: PageProps<"/adopt">) {
             <SiteBody body={howToText.body} />
           </section>
         )}
+
+        {/* The anonymous update form (#adupd). Lutan, 2026-12-05: "put a form on the adoption page". */}
+        <SendNewsSection t={t} />
 
         {/* For someone adopting from another country: the International
             adoption page says what that involves. */}

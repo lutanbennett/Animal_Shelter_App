@@ -1188,3 +1188,27 @@ export async function ensureUploadsFolder(drive: DriveClient, yyyyMm: string): P
   const uploadsId = await findOrCreateFolder(drive, rootId, UPLOADS_FOLDER);
   return findOrCreateFolder(drive, uploadsId, yyyyMm);
 }
+
+// ---------------------------------------------------------------------------
+// Anonymous website updates (#adupd, 0482)
+// ---------------------------------------------------------------------------
+
+/** Top-level folder under the shelter's Drive root where a photo sent through the public form waits to be vetted. */
+const WEBSITE_UPDATES_FOLDER = "Website updates";
+
+/**
+ * `Website updates/<yyyy-mm>`: where a photo sent by a stranger through the anonymous form on the adoption page waits
+ * between "uploaded" and "attached to an animal". The attach action moves it into the resident's own adoption-update
+ * folder and the file keeps its id, exactly as the upload centre does (ensureUploadsFolder, #updct).
+ *
+ * It is deliberately its own top-level folder rather than a corner of `Uploads/`: every file in it arrived with no
+ * account behind it, so an abusive batch is one folder a person can look at and empty.
+ */
+export async function ensureWebsiteUpdatesFolder(drive: DriveClient, yyyyMm: string): Promise<string> {
+  const rootId = await driveRootFolderId();
+  if (!rootId) {
+    throw new Error("GOOGLE_DRIVE_ROOT_FOLDER_ID is not configured.");
+  }
+  const parentId = await findOrCreateFolder(drive, rootId, WEBSITE_UPDATES_FOLDER);
+  return findOrCreateFolder(drive, parentId, yyyyMm);
+}
