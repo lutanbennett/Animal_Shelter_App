@@ -27,12 +27,14 @@ decision, so stop there and ask.
 - **Never remove the personal login from a service until `cooperjaidee09` has been seen doing the job there.**
 - **Production sign-in is Google only.** Never open or change the Google provider in any Supabase project. No step below needs to.
 
-## Step 0. The two reads still missing (10 minutes, nothing is pressed)
+## Step 0. DONE 2026-12-06: the two reads (kept for the record)
+
+**Result:** Supabase dev and production belong to `lutan.bennett2`, UAT to `lutan.bennett1`. In Cloudflare one account (`lutan.bennett2`) holds all three zones, all three Workers and the tunnel, so Path 1 covers everything in one invite. The tunnel is named `lanna-care`; `pi-tunnel-lannacare` is the name of a token, not the tunnel.
 
 1. **Supabase, dev and production owner.** supabase.com, signed in as each of his Supabase logins in turn. Open the
    organisation switcher (top left) and the project list. Write down which login lists the production project and the dev
    project. (UAT is already known: the second account.)
-2. **Pi tunnel owner.** Cloudflare dashboard, **Zero Trust, Networks, Tunnels**. Find `pi-tunnel-lannacare` and read the account
+2. **Pi tunnel owner.** Cloudflare dashboard, **Zero Trust, Networks, Tunnels**. Find `lanna-care` and read the account
    name at the top left. Then **Account home**: read which zones are listed (expected `lannacare.org`, `lannacareforanimals.org`,
    `cooperjaidee.org`). If any zone sits in a different Cloudflare account, say so before going on.
 3. Tell Claude the answers. Claude records them in `docs/google-cloud-inventory.md` section 0 and adjusts the steps.
@@ -108,6 +110,25 @@ The `cooperjaidee` Cloud project and its three clients already belong to the `Co
 **Do not move it:** production sign-in lives there and a wrong move locks all staff out. If he wants a second owner: Cloud
 console, **IAM**, add `cooperjaidee09` as Owner of that project only. Also read which email owns the `cooperjaidee` project
 (`docs/google-cloud-inventory.md` section 4 still lists it as unknown).
+
+## Renaming `Lannacare` things to `cooperjaidee` as part of the move (Lutan, 2026-12-06)
+
+**Rule: rename the platform's own things; never the shelter's.** `lannacareforanimals.org`, `lannacare.org` and the Lanna shelter's own name and branding stay: they belong to the shelter, not the platform.
+
+**Safe, display names only, nothing breaks (do these during the move):**
+
+- the GitHub repository name (old address redirects) and the organisation name;
+- the Cloudflare account name, the Supabase organisation name and project display names (the project reference does not change), the Resend team name;
+- the tunnel's name (`lanna-care`) and the token names, **only if** nothing in the repo or on the Pi reads them by name: Claude greps first;
+- worktree folder names and the repo's own docs wording, afterwards, by Claude.
+
+**NOT safe, do not rename in place (each is an identity, not a label):**
+
+- **Worker names** (`lanna-animal-care`, `-test`, `-uat`): the name is the Worker. A new name is a new Worker, so its routes, secrets, cron and bindings are rebuilt, and `deploy.mjs`, `wrangler.jsonc` and the allow rules all name them. This is its own planned change, never the same day as the account moves, never during a release.
+- **Hostnames** such as `pi.lannacare.org`, `test-pi`, `uat-pi`, `test.lannacare.org`, `uat.lannacare.org`: they are in `wrangler.jsonc`, the tunnel routes, Google redirect URIs, Supabase redirect lists and `shelter_hosts`. The platform already has the `cooperjaidee-test` and `cooperjaidee-uat` addresses (`docs/decisions/2026-11-14-cooperjaidee-hostnames.md`); moving the rest is a separate item.
+- **Supabase project references and Google client names or redirects**: never touched (production sign-in).
+
+Claude files the Worker and hostname renames as their own backlog item; they are not part of tomorrow.
 
 ## Step 7. Close-out
 
