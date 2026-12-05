@@ -72,7 +72,7 @@ export async function PublicFooter({ content }: { content?: SiteContent | null }
     >
       <div className="mx-auto grid w-full max-w-[1312px] gap-10 sm:grid-cols-2 lg:grid-cols-4">
         <div className="flex flex-col gap-2.5">
-          <span className="font-display text-xl font-bold">{t.home.footerOrgName}</span>
+          <span className="font-display text-xl font-bold">{pairedText(locale, site?.footer_name, site?.footer_name_th) || t.home.footerOrgName}</span>
           {address && (
             <span className="whitespace-pre-line leading-relaxed text-site-on-footer-soft">
               {address}
