@@ -9,7 +9,7 @@
 |---|---|
 | Feature | Staged-upload sweep on the daily Worker tick (report first, trash behind a switch) |
 | Backlog item | `docs/backlog.md` → #stgor |
-| Branch / worktree | `claude/staged-orphan-sweep` @ `C:DevelopmentAnimal_Shelter_staged-orphan-sweep` |
+| Branch / worktree | `claude/staged-orphan-sweep` @ `C:\Development\Animal_Shelter_staged-orphan-sweep` |
 | Dev server | `node scripts/worktree.mjs dev` → `http://localhost:3007` |
 | PR | opened after this commit |
 | Tested by / date | Claude / 2026-12-06 |
