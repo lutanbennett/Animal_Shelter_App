@@ -406,7 +406,7 @@ const en = {
     heroHeading: "Every street dog and cat deserves a second chance.",
     /** The hero paragraph when /admin/website has no tagline. */
     heroLead:
-      "We rescue, treat and care for dogs and cats at our shelter near Chiang Mai — and find loving homes for as many as we can. The rest stay with us, safe and cared for, for life.",
+      "We rescue, treat and care for dogs and cats at our shelter — and find loving homes for as many as we can. The rest stay with us, safe and cared for, for life.",
     meetAnimals: "Meet the animals",
     /**
      * The hero's second button. "Give monthly" until 2026-10-14: there is no
@@ -462,9 +462,9 @@ const en = {
       },
     },
     /** Open Graph description when no tagline is set. */
-    shareFallback: "A non-profit rescue shelter for dogs and cats in Mae Wang, Chiang Mai.",
+    shareFallback: "A non-profit rescue shelter for dogs and cats.",
     /** The window title and search-result title: the name, then what and where (review 2026-10-13, §8.3). */
-    metaTitle: "{shelter} — dog and cat rescue, Mae Wang, Chiang Mai",
+    metaTitle: "{shelter} — dog and cat rescue",
   },
 
   /** The footer on every public page. */
@@ -1326,6 +1326,16 @@ const en = {
       trialRetireConfirm: (name: string) => `Retire ${name}? It is closed and kept exactly as it is (nothing deleted). A fresh, empty trial shelter takes over its address now.`,
       trialRetired: (key: string) => `Retired. A fresh sandpit, ${key}, now answers on this address. Next: seed its sample with node scripts/trial-sample.mjs --env <env> --shelter ${key}.`,
       trialNotRetirable: "Only an open trial shelter can be retired.",
+      trialWipeNote: "Wipe the sample data: deletes only the sample records the trial was seeded with. The shelter's own records, its setup (zones, enclosures, medication, roles) and its audit log stay. Two presses: Count shows how many rows would go and changes nothing; Wipe then deletes only if exactly that many still go. An export of this shelter from the last 24 hours must exist first.",
+      trialWipeCount: "Count the sample data",
+      trialWipeCounted: (n: number, tables: string, key: string) => `${n} sample rows would be deleted (${tables || "none"}). First export the shelter: node scripts/shelter-export.mjs --env <env> --shelter ${key} --out <folder outside the repo>. Then press Wipe.`,
+      trialWipeButton: (n: number) => `Wipe ${n} sample rows`,
+      trialWipeConfirm: (name: string, n: number) => `Delete ${n} sample rows from ${name}? Its own records stay. This cannot be undone here; the export you just made is the way back.`,
+      trialWipeDone: (n: number) => `Done: ${n} sample rows deleted. The shelter's own records were not touched.`,
+      trialWipeChanged: "The shelter changed since it was counted, so nothing was deleted. Count again.",
+      trialWipeNeedsExport: "No export of this shelter from the last 24 hours is on record, so nothing was deleted. Run node scripts/shelter-export.mjs for it first (each export covers one wipe).",
+      trialWipeNotAllowed: "Only an open trial shelter with a recorded sample can have its sample wiped.",
+      trialWipeBlocked: (detail: string) => `Nothing was deleted: some of the shelter's own records are attached to sample records (${detail}). Correct or remove those first.`,
       trialAttachNoToken: "this environment has no Cloudflare key for attaching addresses yet",
       trialNotConvertible: "Only an open trial shelter can be converted.",
       trialNoDate: "Choose the day the trial ends.",

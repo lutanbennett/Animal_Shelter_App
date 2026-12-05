@@ -70,8 +70,10 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "Platform console, a trial shelter's Close tab: Count the sample data shows how many sample rows would go (and changes nothing), then Wipe deletes exactly that many and nothing else, leaving the shelter's own records. It asks for a fresh export of the shelter first, which scripts/shelter-export.mjs now records.", admin: true },
   "The Add a file button now also takes bills, utility and maintenance bills, stock receipts and photos: the file is stored once before you say what it is. The bill and photo screens you already use all still work.",
   "Website settings: your shelter can now write its own footer name, its search-result and browser-tab title, and the short description shown in search results and when the site is shared, in English and Thai. Before, these carried the standard wording until we released a change. Leave a box blank to keep the standard wording.",
+  "When your shelter's pages are shared, the picture now shows your own logo (or the CooperJaidee mark if you have not uploaded one), and the standard home page wording no longer mentions another shelter's town.",
   "Anyone who adopted or fosters one of your animals can now send you news about them from your website, with photos, and without an account. The form is on the Adopt page and on each animal’s own page. Nothing they send appears on your website until somebody at the shelter has read it.",
   {
     text:
