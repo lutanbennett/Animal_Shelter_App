@@ -197,5 +197,6 @@
   "stgor": "Sweep orphaned staged uploads",
   "adsgn": "Sign-post the adopter portal",
   "cstrn": "Show where the money goes",
-  "bvsch": "Upcoming blood and vaccination report"
+  "bvsch": "Upcoming blood and vaccination report",
+  "shkey": "Shelter-held export key"
 }
