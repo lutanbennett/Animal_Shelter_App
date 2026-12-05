@@ -280,5 +280,11 @@
   "The icon library the app redraws at each release was still sitting in the shelter's Drive - 560 files, more than half of everything the account move copied. It is binned from the shelter's new account now, after checking that nothing in the database pointed at it. What is left is the old copy, which waits until that account is retired, and a guard so the next shelter move says the tree holds platform files before it starts, rather than during",
   "A stream",
   ""
+ ],
+ "onsto": [
+  "Architecture",
+  "Offer a shelter storage on the Pi instead of Google, for a shelter whose own account has no room - the SSD holding the files and the USB disk behind it. The hardware is already there and has plenty of room: 870 GB free on the SSD, 1.7 TB free on the USB disk, against a shelter that today holds 1.12 GB. What makes it a large job is the app, not the hardware: 147 files talk to Google Drive directly and there is no storage layer to swap. Two things to settle before it could be offered - both copies would sit in the same room, so an offsite third copy is needed first, and somebody has to answer the telephone when a customer's photos are on your home internet and it is down",
+  "A stream, after you answer the service question",
+  ""
  ]
 }

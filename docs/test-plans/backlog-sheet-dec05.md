@@ -6,7 +6,7 @@
 
 | | |
 |---|---|
-| Feature | The backlog spreadsheet brought back into step after the Drive-move evening: 6 rows added, 3 removed |
+| Feature | The backlog spreadsheet brought back into step after the Drive-move evening: 7 rows added, 3 removed |
 | Backlog item | `docs/backlog.md` → none; backlog bookkeeping, the data half of `#blsht` (ticked), run on Lutan's request |
 | Branch / worktree | `claude/backlog-sheet-dec05` @ `C:\Development\Animal_Shelter_backlog-sheet-dec05` |
 | Dev server | not started — no runtime surface |
@@ -53,7 +53,7 @@ gates: typecheck=0 lint=0 test=0 build=0
 
 - [x] Happy path works end to end — `node scripts/make-backlog-sheet.mjs` printed `ok — 44 rows` and wrote both files to the Desktop
 - [x] Data persists — reload the page and the change is still there — the workbook was read back with ExcelJS after writing: 45 rows (1 header + 44), header `Item | Area | The job | Next step | Waiting on | Expected`
-- [x] Create / edit / delete all exercised (whichever the feature has) — add and remove: 6 rows added (`shkey`, `bvsch`, `rnmcp`, `drtre`, `pdsit`, `icnlf`), 3 removed (`rqv5c`, `thmcl`, `hrotx`). No row needed correcting this time
+- [x] Create / edit / delete all exercised (whichever the feature has) — add and remove: 7 rows added (`shkey`, `bvsch`, `rnmcp`, `drtre`, `pdsit`, `icnlf`, `onsto`), 3 removed (`rqv5c`, `thmcl`, `hrotx`). No row needed correcting this time
 - [x] Empty state renders sensibly (no rows yet) — n/a as a screen; the equivalent is the generator's three refusals, all three exercised below
 - [x] Invalid input is rejected with a readable message, not a crash — the generator's own guard is the instrument and was seen before any edit: *open items with no row: shkey, bvsch, rnmcp, drtre, pdsit, icnlf*. It names the ids, which is what makes the refusal actionable rather than a puzzle
 - [x] Boundary cases checked (long text, zero, negative, missing optional fields, dates) — the longest description is `#adsgn`'s at 530 characters and wraps in the cell; `Expected` is empty on every row, as it is on every pre-existing row
@@ -86,7 +86,7 @@ gates: typecheck=0 lint=0 test=0 build=0
 ## 7. Documentation
 
 - [ ] Backlog item ticked in `docs/backlog.md` **on this branch** — n/a: no item; `#blsht` (the script's home) was ticked when the script shipped, and this is its data being maintained
-- [ ] Non-obvious design choices added as a new file in `docs/decisions/` — n/a: no design choice. One mechanical care, visible in the diff: the file's CRLF line endings, one-space indent and key order were preserved, so the diff is 36 insertions and 18 deletions — the six rows added and the three removed — rather than a whole-file reformat. That trap was met and fixed on the previous run of this same job
+- [ ] Non-obvious design choices added as a new file in `docs/decisions/` — n/a: no design choice. One mechanical care, visible in the diff: the file's CRLF line endings, one-space indent and key order were preserved, so the diff is 42 insertions and 18 deletions — the seven rows added and the three removed — rather than a whole-file reformat. That trap was met and fixed on the previous run of this same job
 - [x] `README.md` still accurate — unaffected; it does not describe this file
 - [ ] **Release notes.** — n/a: nobody using the app can see this. It is a spreadsheet generated on one machine for one reader, and nothing under `src/`, `worker/` or the dictionaries changed
 - [x] Commit messages say why, not just what
@@ -123,7 +123,7 @@ gates: typecheck=0 lint=0 test=0 build=0
 | # | What to check | Where |
 |---|---|---|
 | 1 | That Excel actually opens the workbook. It was read back with ExcelJS, which is not the same claim — the script's own comment records an earlier build that ExcelJS read happily and Excel refused as corrupt. The `.csv` beside it is the fallback that cannot be refused | `C:\Users\Leidos\OneDrive\Desktop\Cooper Jaidee backlog.xlsx` |
-| 2 | That the 6 new descriptions say what he would say. They are plain-English summaries written from each item, and the one reader is the test | the same workbook, the *Next step* column |
+| 2 | That the 7 new descriptions say what he would say. They are plain-English summaries written from each item, and the one reader is the test | the same workbook, the *Next step* column |
 
 ## Sign-off
 
@@ -138,7 +138,7 @@ Automated checks by: Claude (backlog manager)  Date: 2026-12-05
 
 - [ ] The manual list above is empty, or every item in it was checked by a person — pending: the two rows above, both for Lutan when he opens the file
 
-Manual verification by: pending: Excel opening the workbook, and whether the 6 new descriptions read as he would put them
+Manual verification by: pending: Excel opening the workbook, and whether the 7 new descriptions read as he would put them
 
 ### Result
 
