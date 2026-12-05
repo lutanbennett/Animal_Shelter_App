@@ -92,12 +92,14 @@ export async function generateMetadata(): Promise<Metadata> {
   }
   const content = await loadSiteContent(supabase);
   const description =
-    pairedText(locale, content?.tagline, content?.tagline_th) || t.home.shareFallback;
+    pairedText(locale, content?.share_description, content?.share_description_th) ||
+    pairedText(locale, content?.tagline, content?.tagline_th) ||
+    t.home.shareFallback;
   // The hero photo, or the logo while none is set (src/lib/site/share.ts).
   const image = defaultShareImage(content, locale, t.header.appName);
   // The window title says what and where, for a search result that would
   // otherwise show only the name (public site review 2026-10-13, §8.3).
-  const title = t.home.metaTitle;
+  const title = pairedText(locale, content?.meta_title, content?.meta_title_th) || t.home.metaTitle;
   const share = shareImageMetadata(image, title, description);
 
   return {
@@ -279,7 +281,7 @@ export default async function WelcomePage() {
     origin,
     locale,
     t.header.appName,
-    tagline || t.home.shareFallback,
+    pairedText(locale, content?.share_description, content?.share_description_th) || tagline || t.home.shareFallback,
   );
   const webSite = webSiteJsonLd(origin, locale, t.header.appName);
 

@@ -28,6 +28,13 @@ export type SiteContent = {
   hero_place_th: string | null;
   hero_heading: string | null;
   hero_heading_th: string | null;
+  /** The footer's name line, the window/search title and the share description (0484). Null/blank = the dictionary string, per field and language. Each replaces the whole line. */
+  footer_name: string | null;
+  footer_name_th: string | null;
+  meta_title: string | null;
+  meta_title_th: string | null;
+  share_description: string | null;
+  share_description_th: string | null;
   contact_email: string | null;
   contact_address: string | null;
   contact_phone: string | null;
@@ -73,7 +80,7 @@ export type SiteContent = {
 };
 
 export const SITE_CONTENT_COLUMNS =
-  "hero_drive_file_id, logo_drive_file_id, hero_alt, hero_alt_th, tagline, tagline_th, contact_email, contact_address, contact_phone, contact_line, contact_map_url, facebook_url, instagram_url, messenger_url, whatsapp_number, x_url, visiting_hours, visiting_hours_th, featured_resident_id, preferred_channels, donate_photo_drive_file_id, donate_photo_alt, donate_photo_alt_th, foster_photo_drive_file_id, foster_photo_alt, foster_photo_alt_th, volunteer_photo_drive_file_id, volunteer_photo_alt, volunteer_photo_alt_th, about_photo_drive_file_id, about_photo_alt, about_photo_alt_th, registration_text, registration_text_th, contact_address_th, gift_split_year, gift_split_unit, gift_split_food, gift_split_vet, gift_split_sterilisation, gift_split_running, hidden_public_pages, hero_eyebrow, hero_eyebrow_th, hero_place, hero_place_th, hero_heading, hero_heading_th";
+  "hero_drive_file_id, logo_drive_file_id, hero_alt, hero_alt_th, tagline, tagline_th, contact_email, contact_address, contact_phone, contact_line, contact_map_url, facebook_url, instagram_url, messenger_url, whatsapp_number, x_url, visiting_hours, visiting_hours_th, featured_resident_id, preferred_channels, donate_photo_drive_file_id, donate_photo_alt, donate_photo_alt_th, foster_photo_drive_file_id, foster_photo_alt, foster_photo_alt_th, volunteer_photo_drive_file_id, volunteer_photo_alt, volunteer_photo_alt_th, about_photo_drive_file_id, about_photo_alt, about_photo_alt_th, registration_text, registration_text_th, contact_address_th, gift_split_year, gift_split_unit, gift_split_food, gift_split_vet, gift_split_sterilisation, gift_split_running, hidden_public_pages, hero_eyebrow, hero_eyebrow_th, hero_place, hero_place_th, hero_heading, hero_heading_th, footer_name, footer_name_th, meta_title, meta_title_th, share_description, share_description_th";
 
 /**
  * The read with its outcome kept: the content, nothing (the row is missing), or what failed.
