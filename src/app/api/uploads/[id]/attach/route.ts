@@ -9,7 +9,9 @@ import { dateToYymm, dateToYyyymmdd, driveImageUrl } from "@/lib/google/drive-cl
 import { withDriveErrors } from "@/lib/google/drive-errors";
 import { refuseCrossSite } from "@/lib/auth/same-origin";
 import { visitDate } from "@/lib/clinics/linkable";
+import { fileOlderType } from "@/lib/uploads/attach-older";
 
+const OLDER_TYPES = ["general_bill", "utility_bill", "maintenance_bill", "stock_receipt", "resident_photo", "shelter_photo"] as const;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 type Resident = { id: string; name: string; resident_code: string; drive_folder_id: string | null };
 
@@ -25,19 +27,32 @@ async function handlePost(request: Request, { params }: { params: Promise<{ id: 
   if (crossSite) return crossSite;
   const { id: uploadId } = await params;
   const { t } = await getT();
-  const body = (await request.json().catch(() => ({}))) as { ownerId?: unknown };
+  const body = (await request.json().catch(() => ({}))) as { ownerId?: unknown; category?: unknown; dateTaken?: unknown };
   const ownerId = typeof body.ownerId === "string" ? body.ownerId : "";
-  if (!UUID.test(uploadId) || !UUID.test(ownerId)) return NextResponse.json({ error: t.uploadCentre.errors.generic }, { status: 400 });
+  if (!UUID.test(uploadId)) return NextResponse.json({ error: t.uploadCentre.errors.generic }, { status: 400 });
 
   const supabase = await createClient();
   const { data: ups } = await supabase
     .from("document_uploads")
-    .select("id, chosen_type, drive_file_id, file_name, uploaded_at, record_id, discarded_at")
+    .select("id, chosen_type, drive_file_id, file_name, mime_type, uploaded_at, record_id, discarded_at")
     .eq("id", uploadId)
     .limit(1)
-    .returns<{ id: string; chosen_type: string; drive_file_id: string; file_name: string; uploaded_at: string; record_id: string | null; discarded_at: string | null }[]>();
+    .returns<{ id: string; chosen_type: string; drive_file_id: string; file_name: string; mime_type: string; uploaded_at: string; record_id: string | null; discarded_at: string | null }[]>();
   const up = ups?.[0];
   if (!up || up.record_id || up.discarded_at) return NextResponse.json({ error: t.uploadCentre.errors.generic }, { status: 404 });
+
+  if ((OLDER_TYPES as readonly string[]).includes(up.chosen_type)) {
+    // Bills and photos: filed by reference into the activity's own record_attachment(); see attach-older.ts.
+    const filed = await fileOlderType(supabase, up, { ownerId, category: body.category, dateTaken: body.dateTaken });
+    if (filed.link) {
+      await supabase
+        .from("document_uploads")
+        .update({ record_kind: filed.link.kind, record_id: filed.link.id, recorded_at: new Date().toISOString() })
+        .eq("id", uploadId);
+    }
+    return filed.response;
+  }
+  if (!UUID.test(ownerId)) return NextResponse.json({ error: t.uploadCentre.errors.generic }, { status: 400 });
 
   const perms = await loadPermissions();
   const isBlood = up.chosen_type === "blood_work";
