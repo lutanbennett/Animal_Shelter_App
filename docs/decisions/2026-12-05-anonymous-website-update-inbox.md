@@ -87,3 +87,19 @@ opening comment says so, per `docs/decisions/2026-11-22-scoping-harness-claims.m
 the new path by his ruling on `#updct` the same day. And the adopter-account exception to the
 zero-exceptions card rule (`docs/decisions/2026-11-13-adopter-portal-card-exception.md`): an anonymous
 form holds no account and no card, so it is not an exception to anything and does not widen that one.
+
+## One more allowed channel: `website` (0483, same PR)
+
+`adoption_updates.channel` already allowed `app`, which means the signed-in adopter portal at
+`/adopter-update` (0360). The anonymous form is a different path, and 0483 adds `website` for it
+rather than reusing `app`.
+
+The reason is not tidiness. **Both paths are live at once**, by Lutan's ruling on `#updct` the same
+day: the new one is unproven until people use it, so the old one stays for now and goes later.
+Deciding when "later" has arrived means being able to ask which path the news actually came
+through — and that question cannot be asked at all if both write the same code. It is one character
+of schema now, or a migration plus a back-fill nobody can perform later, because the information was
+never recorded.
+
+It widens a CHECK, so no existing row can fail it, and `0097` chose a CHECK over an enum precisely so
+that adding a channel is one line.
