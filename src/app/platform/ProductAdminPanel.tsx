@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState, useTransition } from "react";
 import { DateInput } from "@/components/DateInput";
 import { ActionButton } from "@/components/ActionButton";
+import { lineLink } from "@/lib/site/content";
 import { TemporaryPasswordNotice } from "@/components/TemporaryPasswordNotice";
 import { ACTION_ICONS } from "@/components/hub-icons";
 import { ShelterAccess } from "./ShelterAccess";
@@ -42,6 +43,32 @@ import {
 } from "./actions";
 
 type Status = "not_started" | "incomplete" | "connected" | "dead";
+/**
+ * The account holder's LINE, Messenger and WhatsApp as links, built here from the raw ids stored on the shelter (0464). A blank id draws
+ * nothing. LINE reuses lineLink(); Messenger is m.me/<id>; WhatsApp is wa.me/<digits>, which needs the country code.
+ */
+function HolderMessagingLinks({ row }: { row: Pick<ShelterRow, "account_holder_line" | "account_holder_messenger" | "account_holder_whatsapp"> }) {
+  const line = lineLink(row.account_holder_line);
+  const messenger = row.account_holder_messenger?.trim().replace(/^https?:\/\/(www\.)?m\.me\//i, "").replace(/^@/, "");
+  const wa = row.account_holder_whatsapp?.replace(/\D/g, "");
+  const items: { key: string; label: string; href: string }[] = [];
+  if (line) items.push({ key: "line", label: `LINE: ${line.label}`, href: line.href });
+  if (messenger) items.push({ key: "messenger", label: `Messenger: ${messenger}`, href: `https://m.me/${encodeURIComponent(messenger)}` });
+  if (wa) items.push({ key: "whatsapp", label: `WhatsApp: ${row.account_holder_whatsapp?.trim()}`, href: `https://wa.me/${wa}` });
+  if (items.length === 0) return null;
+  return (
+    <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+      {items.map((i) => (
+        <li key={i.key}>
+          <a href={i.href} target="_blank" rel="noopener noreferrer" className="text-link underline">
+            {i.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export type ShelterRow = {
   id: string;
   key: string;
@@ -63,6 +90,9 @@ export type ShelterRow = {
   account_holder_email: string | null;
   account_holder_phone: string | null;
   account_holder_location: string | null;
+  account_holder_line?: string | null;
+  account_holder_messenger?: string | null;
+  account_holder_whatsapp?: string | null;
   enquiry_id: string | null;
   archived_at: string | null;
   public_site: string | null;
@@ -203,7 +233,7 @@ export function ProductAdminPanel({
   const [emailDrafts, setEmailDrafts] = useState<Record<string, string>>({});
   const [found, setFound] = useState<Record<string, boolean | null>>({});
   const [receiptDrafts, setReceiptDrafts] = useState<Record<string, Partial<{ series: string; name: string; address: string }>>>({});
-  const [holderDrafts, setHolderDrafts] = useState<Record<string, { name: string; email: string; phone: string; location: string }>>({});
+  const [holderDrafts, setHolderDrafts] = useState<Record<string, { name: string; email: string; phone: string; location: string; line: string; messenger: string; whatsapp: string }>>({});
   const [adminEmail, setAdminEmail] = useState("");
   const [newLogin, setNewLogin] = useState<{ email: string; password: string } | null>(null);
   // One slot PER control, keyed by what was pressed, so two actions can never overwrite each other's answer.
@@ -255,6 +285,9 @@ export function ProductAdminPanel({
       email: s.account_holder_email ?? "",
       phone: s.account_holder_phone ?? "",
       location: s.account_holder_location ?? "",
+      line: s.account_holder_line ?? "",
+      messenger: s.account_holder_messenger ?? "",
+      whatsapp: s.account_holder_whatsapp ?? "",
     };
   const setReceiptDraft = (id: string, patch: Partial<{ series: string; name: string; address: string }>) =>
     setReceiptDrafts((d) => ({ ...d, [id]: { ...d[id], ...patch } }));
@@ -1128,7 +1161,7 @@ export function ProductAdminPanel({
               onSubmit={(ev) => {
                 ev.preventDefault();
                 startTransition(async () => {
-                  const r = await call((id) => setShelterAccountHolder(s.id, hd.name, hd.email, hd.phone, hd.location, id));
+                  const r = await call((id) => setShelterAccountHolder(s.id, hd.name, hd.email, hd.phone, hd.location, hd.line, hd.messenger, hd.whatsapp, id));
                   say(`holder:${s.id}`, r.ok, r.ok ? p.holderSaved : (r.error ?? ""));
                 });
               }}
@@ -1142,12 +1175,16 @@ export function ProductAdminPanel({
                       ["name", p.holderName],
                       ["email", p.holderEmail],
                       ["phone", p.holderPhone],
-                      ["location", p.holderLocation],
+                      ["location", p.holderLocation, null],
+                      ["line", p.holderLine, p.holderLineHelp],
+                      ["messenger", p.holderMessenger, p.holderMessengerHelp],
+                      ["whatsapp", p.holderWhatsapp, p.holderWhatsappHelp],
                     ] as const
-                  ).map(([k, label]) => (
+                  ).map(([k, label, help]) => (
                     <label key={k} className="flex flex-col gap-1 text-sm">
                       {label}
                       <input value={hd[k]} onChange={(e) => setHolderDrafts((d) => ({ ...d, [s.id]: { ...hd, [k]: e.target.value } }))} className={input} autoComplete="off" />
+                      {help && <span className="text-xs text-muted">{help}</span>}
                     </label>
                   ))}
                   <div>
@@ -1160,6 +1197,7 @@ export function ProductAdminPanel({
                 <p className="text-sm text-foreground">{[s.account_holder_name, s.account_holder_email, s.account_holder_phone, s.account_holder_location].filter(Boolean).join(" · ") || p.noAccountHolder}</p>
               )}
               {note(`holder:${s.id}`)}
+              <HolderMessagingLinks row={s} />
             </form>
 
             {canWrite && (
