@@ -4598,6 +4598,7 @@ const en = {
         outreach: "A short note after each visit to a temple or village: where, what you did, how many dogs.",
         vetVisits: "Every vet visit coming up, with the resident and the clinic, by day or on a calendar.",
         vets: "Look up a clinic the shelter works with, and call them.",
+        websiteUpdates: "News sent through the form on the public adoption pages, waiting to be read and attached to an animal.",
         contacts: "Look up a carer, volunteer or partner, and call or message them.",
         medicationList:
           "Who needs what medicine today, in walking order, with a photo of each animal and of each box. A list to read; nothing to tap.",
@@ -9019,6 +9020,90 @@ const en = {
     },
   },
 
+  /** The anonymous update form on the public adoption pages, and the staff inbox behind it (#adupd, 0482). */
+  websiteUpdate: {
+    heading: "Send us news about your animal",
+    intro:
+      "Adopted or fostering one of our animals? Tell us how they are getting on. You do not need an account. A person at the shelter reads every message first, and nothing you send appears on the website until they have read it and agreed.",
+    aboutLabel: "Which animal is this about?",
+    aboutPlaceholder: "Their name, or how you would describe them",
+    noteLabel: "Your news",
+    notePlaceholder: "How are they getting on?",
+    nameLabel: "Your name (optional)",
+    emailLabel: "Your email (optional)",
+    emailHint:
+      "If you give us the email address the shelter already has for you, we can match your news to your animal more quickly. You do not have to.",
+    send: "Send news",
+    sending: "Sending…",
+    sent: "Thank you. Your news is with the shelter.",
+    sentNext: "Someone will read it and decide whether to put it on the website. Nothing appears until they have.",
+    media: {
+      label: "Photos (optional)",
+      hint: (maxFiles: number, photoMb: number) => `Up to ${maxFiles} photos, each up to ${photoMb} MB.`,
+      photoTooLarge: (name: string, mb: number) => `${name} is too big. Photos can be up to ${mb} MB.`,
+      tooManyFiles: (max: number) => `You can send up to ${max} photos at once. Please remove one first.`,
+      remove: "Remove",
+      sendingFiles: "Sending photos…",
+      filesFailed: (n: number) =>
+        `Your news is with the shelter, but ${n} photo(s) did not go. You can send them in another message.`,
+    },
+    fixAbout: "Please say which animal this is about.",
+    fixNote: "Please write your news before sending.",
+    fixName: "That name is too long.",
+    fixEmail: "That does not look like an email address.",
+    errors: {
+      tooMany: "You have sent several messages just now. Please try again in a few minutes.",
+      couldNotSend: "We could not take your news just now. Please try again in a moment.",
+      noRoom: "This message already has all the photos it can carry.",
+      fileNotTaken: "We could not take that photo. Please try sending it again.",
+    },
+    inbox: {
+      title: "Updates from the website",
+      subtitle:
+        "News sent through the form on the adoption pages. Read it, choose the animal it is about, then decide whether it goes on the website.",
+      waiting: "Waiting to be read",
+      quarantined: "Email did not match anyone",
+      quarantinedWhy:
+        "The address this came from is not one of your contacts, so it may not be from the adopter. Read it carefully before you attach it.",
+      noneWaiting: "Nothing is waiting. News sent through the website form appears here.",
+      sentOn: (date: string) => `Sent ${date}`,
+      aboutLine: (about: string) => `About: ${about}`,
+      fromLine: (name: string) => `From: ${name}`,
+      noName: "no name given",
+      noEmail: "no email given",
+      matched: (name: string) => `Matched to ${name}`,
+      pressedOn: (name: string) => `Sent from ${name}’s page`,
+      photos: (n: number) => `${n} photo(s)`,
+      residentLabel: "Which animal is it about?",
+      residentPlaceholder: "Choose an animal",
+      publishLabel: "Put it on the website",
+      publishHint:
+        "The words and photos below go on the animal’s public page. Leave it off to keep the news on the record only.",
+      publicStoryLabel: "The words to show on the website",
+      publicFirstNameLabel: "First name to show (optional)",
+      attach: "Attach to this animal",
+      attaching: "Attaching…",
+      decline: "Not news for us",
+      declining: "Setting aside…",
+      declineHint: "Sets it aside without putting anything on the record.",
+      attached: "Attached",
+      openRecord: "Open the animal’s news",
+      photosWaitForApproval:
+        "The words go on the website now. The photos wait in Approve photos until somebody who may approve photos passes them.",
+      cannotFilePhotosHint:
+        "This one came with photos. Filing a photo onto an animal publishes it, so somebody holding the card that publishes resident photos has to attach this one.",
+      cannotPublish:
+        "You can attach this to an animal, but somebody who may approve public text and photos has to put it on the website.",
+      errors: {
+        cannotFilePhotos: "You can attach news with no photos, but filing a photo onto an animal needs the card that publishes resident photos.",
+        notAuthorized: "You do not have permission to deal with website updates.",
+        notFound: "That update is no longer waiting — somebody else may have dealt with it.",
+        residentRequired: "Choose which animal it is about.",
+        neverAdopted: "That animal has never been adopted, so news about it cannot be recorded.",
+        storyRequired: "Write the words to show on the website, or leave it off the website.",
+      },
+    },
+  },
   adoptionUpdates: {
     title: "Adoption updates",
     addUpdate: "Add update",
@@ -9030,6 +9115,7 @@ const en = {
       email: "Email",
       visit: "Visit",
       app: "Sent by the adopter",
+      website: "Sent through the website",
     },
     /** Under every photo an adopter sent, wherever it is shown. */
     publishedBadge: "Public on the website",

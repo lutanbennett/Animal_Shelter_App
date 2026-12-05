@@ -327,6 +327,20 @@ export const ROUTES: readonly RouteEntry[] = [
     menu: false,
   },
   {
+    // News a visitor sent through the anonymous form on the public adoption pages (#adupd, 0482): read it, choose the
+    // animal it is about, decide whether it goes on the website. Asks resident.adoption_news, the activity the
+    // adoption-update save itself asks, so the inbox cannot offer a press the record would refuse.
+    path: "/website-updates",
+    activity: "resident.adoption_news",
+    level: "read",
+    jobLevel: "edit",
+    icon: Globe,
+    label: (t) => t.websiteUpdate.inbox.title,
+    device: "any",
+    menu: false,
+    section: "operations",
+  },
+  {
     // Photos filed by a login that may not publish wait here for one that may (0217); approving is the activity the database checks.
     path: "/photos/approve",
     activity: "photos.approve",
