@@ -21,10 +21,11 @@ rather than disproved.
   `node scripts/check-production.mjs schema-version` — it moved six times in one day. **`0487` must be
   applied before the shelter-export Pi job is installed**, and `0485` before the sample-wipe press is
   pressed on production.
-- **No open PRs.** `main` clean at `0ac0863da`. **44 open items.**
-- **Batch 3 of the second plan is SET UP AND UNSTARTED:** `remove-shelter-press` (3001, carries the
-  migration), `designed-mail` (3002), `project-accounts-decision` (3005). All three briefs written, no
-  session opened. **Do not re-plan them** — he agreed all three.
+- **One open PR: #2105** (`project-accounts-decision`), opened while this edition was being written. `main` clean at `f56d54571`. **45 open items.**
+- **Batch 3 of the second plan is RUNNING** — he opened all three himself: `remove-shelter-press` (3001,
+  carries the migration), `designed-mail` (3002), `project-accounts-decision` (3005, already at PR #2105).
+  **Do not re-plan them and do not touch their branches** — he agreed all three, and each owns its files.
+  **Measure them in the NEXT edition**, not this one: they are the first three of the next complete set.
 - **BATCH SIZE IS NO LONGER UNSETTLED IN PRACTICE: it is three.** `779` said to ask or follow the
   skill. Five batches of three ran on 2026-12-05 without comment, and he asked for "the next batch"
   twice. **Follow the skill; do not put it to him again unless he raises it.**
@@ -157,7 +158,5 @@ production Worker deploy, which is his.
   strip them on 2026-12-03 (*"Yes, strip them"*) and again since. **Agreed twice, done never.** It is a
   scripted edit on the `backlog` branch and nothing is blocking it.
 - **`#lntgt`** — `lint` at 299s, the slowest gate — filed 2026-12-03, still open, still never planned.
-- **Two leftovers to clear:** the `price-on-the-page` worktree reads `STALE (not a repo)` and
-  `shelter-export-job`'s folder is `reserved` with its brief still in it. Both are `worktree.mjs done`.
 - **`.plan-day.md` for the 2026-12-05 plans.** Written for the first, **not yet rewritten for the
   second.** See the process fault above; this is the file that caused it.
