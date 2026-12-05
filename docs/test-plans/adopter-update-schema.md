@@ -58,7 +58,7 @@ gates: typecheck=0 lint=0 test=0 build=0
 - [ ] Create / edit / delete all exercised (whichever the feature has) — n/a: no UI. Insert, update and delete are all exercised in the harness
 - [ ] Empty state renders sensibly (no rows yet) — n/a: no page
 - [ ] Invalid input is rejected with a readable message, not a crash — n/a: no form. The database-level refusals are asserted in the harness
-- [ ] Boundary cases checked (long text, zero, negative, missing optional fields, dates) — n/a as a UI check; done at the database in the harness (200 and 4,000 character ceilings, a 320-character email, every optional field omitted)
+- [ ] Boundary cases checked (long text, zero, negative, missing optional fields, dates) — n/a: no form to type into; the boundaries were exercised at the database in the harness instead (200 and 4,000 character ceilings, a 320-character email, every optional field omitted)
 
 ### Role access matrix
 
@@ -91,7 +91,7 @@ gates: typecheck=0 lint=0 test=0 build=0
 - [ ] Backlog item ticked in `docs/backlog.md` **on this branch** — n/a: `#adupd` is not closed by this PR. It is closed by the app half, which ticks it
 - [x] Non-obvious design choices added as a new file in `docs/decisions/` — `docs/decisions/2026-12-05-anonymous-website-update-inbox.md`: why a new inbox table rather than a nullable `adoption_updates.resident_id`, why the service role is the only writer, and why "no email given" is not a quarantine
 - [x] `README.md` still accurate — it describes no table list, so two new tables change nothing in it
-- [x] **Release notes.** — n/a: two empty tables nobody can reach. No page, setting or tile appears, moves or disappears for a shelter user, an Admin or a product administrator. The note that tells people the form exists goes in the app half's PR, which is the PR that makes it true
+- [ ] **Release notes.** — n/a: two empty tables nobody can reach. No page, setting or tile appears, moves or disappears for a shelter user, an Admin or a product administrator. The note that tells people the form exists goes in the app half's PR, which is the PR that makes it true
 - [x] Commit messages say why, not just what
 - [x] **Claims in commit messages and `docs/decisions.md` were measured, not reasoned.** — every claim in the decision file and this plan comes from a run quoted above: the dry-run, the apply, the harness's `HARNESS-OK`, the gates line and `check-hard-coded-security.mjs`. No timezone, concurrency or floating-point logic is involved
 
