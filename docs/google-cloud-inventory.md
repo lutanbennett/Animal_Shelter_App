@@ -55,6 +55,8 @@ project, and so which site, the client serves.
 
 Whether to move what already exists is **not decided**: (b) the GitHub repository (six Actions secrets do not transfer, so CI is red until they are re-added) and (c) Cloudflare and Supabase as well (a planned outage, because Workers and Pages cannot move). Those stay Lutan's one-word answer.
 
+Lutan decided on 2026-12-05 to move everything and does it himself on 2026-12-06: the order and screens are in `docs/account-move-runbook.md`.
+
 | Thing | Owner today | Status |
 |---|---|---|
 | Google Cloud: `cooperjaidee` project and its three clients | the `CooperJaidee` Google account | already the target pattern |
