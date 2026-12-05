@@ -13,7 +13,7 @@
 | PR | #2111 |
 | Tested by / date | Claude (backlog manager) / 2026-12-05 |
 | Carries a migration? | no |
-| Tested at SHA | <pending> |
+| Tested at SHA | `d6b3ad279` |
 
 ## 1. Scope and risk
 
