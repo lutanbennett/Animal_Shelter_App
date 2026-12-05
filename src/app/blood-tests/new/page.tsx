@@ -41,6 +41,24 @@ export default async function NewBloodTestPage(
 
   const supabase = await createClient();
 
+  // A file staged by the upload centre (docs/decisions/2026-12-04-upload-centre-schema.md): shown on the form and filed on Save.
+  // Read through RLS; ignored unless it is this resident's unfiled blood-work upload.
+  const uploadParam = searchParams.upload;
+  let stagedUpload: { id: string; fileName: string } | null = null;
+  if (typeof uploadParam === "string" && /^[0-9a-f-]{36}$/i.test(uploadParam)) {
+    const { data: up } = await supabase
+      .from("document_uploads")
+      .select("id, file_name")
+      .eq("id", uploadParam)
+      .eq("chosen_type", "blood_work")
+      .eq("resident_id", residentId)
+      .is("record_id", null)
+      .is("discarded_at", null)
+      .limit(1)
+      .returns<{ id: string; file_name: string }[]>();
+    if (up?.[0]) stagedUpload = { id: up[0].id, fileName: up[0].file_name };
+  }
+
   const [residentResult, clinicVisitsResult, stateResult, typesResult] = await Promise.all([
     supabase
       .from("residents")
@@ -119,6 +137,7 @@ export default async function NewBloodTestPage(
         residentId={residentId}
         residentDisplayName={displayName}
         closedRecord={closedRecord}
+        stagedUpload={closedRecord ? null : stagedUpload}
         bloodTestTypes={(typesResult.data ?? []).map(({ name_th, ...type }) => ({
           ...type,
           name: localLabel(locale, type.name, name_th),

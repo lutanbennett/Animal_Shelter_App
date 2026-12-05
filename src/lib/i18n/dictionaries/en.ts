@@ -8743,6 +8743,11 @@ const en = {
     wrongType: "That was the wrong type",
     discarded: "Noted as a mistake. The file is still where it was added: remove it there if it is not wanted.",
     another: "Add another",
+    whichVisit: "Which clinic visit?",
+    noVisit: "No open clinic visit for this resident. Book one first.",
+    doneReport: "The report was added to the clinic visit.",
+    stagedNotFiled: "The file is stored but was not filed on the visit. Try again from the visit's own page.",
+    attachedFile: (name: string) => `File already attached: ${name}`,
     errors: {
       generic: "That did not work. Please try again.",
       notAllowed: "Your cards do not let you add that kind of file.",

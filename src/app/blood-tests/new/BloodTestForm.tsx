@@ -55,6 +55,7 @@ export function BloodTestForm({
   clinicVisits,
   preselectedClinicVisitId,
   closedRecord = false,
+  stagedUpload = null,
 }: {
   residentId: string;
   residentDisplayName: string;
@@ -63,6 +64,8 @@ export function BloodTestForm({
   preselectedClinicVisitId: string | null;
   /** The resident has died: the result text is permitted (0320), a scan is not (attachments stay locked). */
   closedRecord?: boolean;
+  /** A report already stored by the upload centre: filed on this test by reference when it saves (/api/uploads/[id]/attach). */
+  stagedUpload?: { id: string; fileName: string } | null;
 }) {
   const { t, locale } = useI18n();
   const router = useRouter();
@@ -109,6 +112,18 @@ export function BloodTestForm({
         return;
       }
       setSaved({ bloodTestId: result.bloodTestId, date: result.date });
+      if (stagedUpload) {
+        const res = await fetch(`/api/uploads/${stagedUpload.id}/attach`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ownerId: result.bloodTestId }),
+        });
+        if (!res.ok) {
+          const json = (await res.json().catch(() => ({}))) as { error?: string };
+          setError(json.error ?? t.uploadCentre.stagedNotFiled);
+          return;
+        }
+      }
       if (uploads.queued.length === 0) {
         router.push(tabHref);
         return;
@@ -214,6 +229,7 @@ export function BloodTestForm({
       ) : (
       <div className="flex flex-col gap-2">
         <span className="text-sm font-medium text-muted">{t.bloodTests.files}</span>
+        {stagedUpload && <p className="text-sm font-medium">{t.uploadCentre.attachedFile(stagedUpload.fileName)}</p>}
         <p className="text-xs text-muted">{t.bloodTests.attachHint}</p>
         <FileDropZone
           label={t.bloodTests.uploader.dropHere}

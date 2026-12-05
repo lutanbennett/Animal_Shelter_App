@@ -1171,3 +1171,20 @@ export async function ensureEventFolder(drive: DriveClient, event: { event_date:
   const yearId = await findOrCreateFolder(drive, eventsId, event.event_date.slice(0, 4));
   return findOrCreateFolder(drive, yearId, driveSegment(`${event.event_date} ${event.title}`));
 }
+
+// ---------------------------------------------------------------------------
+// Upload centre staging (#updct)
+// ---------------------------------------------------------------------------
+
+/** Top-level folder under the shelter's Drive root where the upload centre keeps a file until its form files it. */
+const UPLOADS_FOLDER = "Uploads";
+
+/** Uploads/<yyyy-mm>: where a file waits between "stored" and "filed". The activity's own action moves it out (moveFile keeps the id). */
+export async function ensureUploadsFolder(drive: DriveClient, yyyyMm: string): Promise<string> {
+  const rootId = await driveRootFolderId();
+  if (!rootId) {
+    throw new Error("GOOGLE_DRIVE_ROOT_FOLDER_ID is not configured.");
+  }
+  const uploadsId = await findOrCreateFolder(drive, rootId, UPLOADS_FOLDER);
+  return findOrCreateFolder(drive, uploadsId, yyyyMm);
+}
