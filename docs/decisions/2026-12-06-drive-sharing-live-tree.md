@@ -64,8 +64,17 @@ the product site still read files from it (`2026-12-06-drive-move-to-platform-ac
   these block it: the maps and the four-file gap (1,019 foundation vs 1,015 live) matter only for ever touching the foundation tree. What it
   does need: the live `cooperjaidee09` tree is working in normal use (it holds the same 1,015 files, measured 2026-12-06), and a date no earlier
   than Lutan's **2026-12-08**. Trash, never purge: Google keeps trashed files 30 days. Copy the maps off the machine anyway; it is cheap.
-- **Order with her consent:** the app can trash only files it created and only while her consent stands, and it may no longer hold her token
-  (not established). If it does not, she trashes by hand. Delete first, then revoke.
+- **Method (settled 2026-12-06, from the backlog session's reading of the code):** the app cannot do it. `shelter_drive_credentials.shelter_id`
+  is a primary key (0404), one row per shelter with no history, and go-live's upsert (`drive-move-to-platform-account.mjs:232`,
+  `on conflict (shelter_id) do update set … refresh_token_enc = excluded.refresh_token_enc`) overwrote her token with `cooperjaidee09`'s. I also read
+  production on 2026-12-06: the one stored row is `cooperjaidee09@gmail.com`, updated 11:15 UTC that day, and no environment variable names her
+  account. **She trashes it herself:** the copies were made with her own token, so they are hers, in her My Drive. The 2026-12-05 map has one `root`
+  entry, the folder "Production" (365 folders and 1,015 files beneath it): one folder, trashed from the Drive web page. "Delete first, disconnect
+  second" no longer applies. Revoking the app in her Google account is harmless to the app (it reads `cooperjaidee09`); Google sign-in is the only way
+  into the app, so nobody should revoke any connection other than the old one on her account.
+- **Trashing frees no space.** Google counts trashed items against the quota until they are purged, so "Move to trash" on about 1.12 GB frees
+  nothing at first. The sequence: trash the folder, check a resident's photos still load (the app reads `cooperjaidee09`), leave it in the Trash
+  a few days, then empty the Trash deliberately if she needs the room before 30 days. **Do not use "Delete forever" the same day as the trashing.**
 
 ## Not done, and why
 
