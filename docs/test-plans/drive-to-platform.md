@@ -8,10 +8,10 @@
 | Backlog item | `docs/backlog.md` → `#eqzfp` (the storage decision this follows from); not ticked — see §7 |
 | Branch / worktree | `claude/drive-to-platform` @ `C:\Development\Animal_Shelter_drive-to-platform` |
 | Dev server | n/a: no UI surface; this is an operator script run from a keyboard |
-| PR | <filled at PR time> |
+| PR | opened after this commit; number added by the PR body, not re-edited here |
 | Tested by / date | Claude (backlog-manager session) / 2026-12-06 |
 | Carries a migration? | no |
-| Tested at SHA | <filled from the gates run> |
+| Tested at SHA | `a4ba73549` — the commit the gates above actually ran against. The only commit after it is the one that writes this block into this file, which changes no code |
 
 ## 1. Scope and risk
 
@@ -26,7 +26,15 @@
 - [x] `node scripts/gates.mjs` ends with one line of the shape `gates: typecheck=<N> lint=<N> test=<N> build=<N>`
 
 ```
-<gates block pasted from the real run>
+=== gates: typecheck — npm run typecheck
+=== gates: typecheck exited 0 after 28s
+=== gates: lint — npm run lint
+=== gates: lint exited 0 after 232s
+=== gates: test — npm test
+=== gates: test exited 0 after 109s
+=== gates: build — npm run build
+=== gates: build exited 0 after 165s
+gates: typecheck=0 lint=0 test=0 build=0
 ```
 
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
@@ -172,7 +180,7 @@ Automated checks by: Claude (backlog-manager session)  Date: 2026-12-06
 
 ### Manual verification
 
-- [ ] The manual list above is empty, or every item in it was checked by a person
+- [ ] The manual list above is empty, or every item in it was checked by a person — pending: the list is not empty, and only the person who looks may tick this (rows 1 and 2)
 
 Manual verification by: pending: a signed-in look at a resident photo and one upload on production (rows 1 and 2 above)
 
