@@ -18,6 +18,8 @@ const ref = projectRef(env);
 if (ref !== "qxkmhwybjggxvsfxsxbd") throw new Error(`refusing: ${ref} is not the dev project`);
 
 // Tables a roleless login may read. Filled from the first run's findings, then reviewed one by one.
+// Every row below needs a shelter since 0397 (not null); the harness uses the dev shelter the dev server serves.
+if (!/^[0-9a-f-]{36}$/.test(env.DEV_SHELTER_ID ?? "")) throw new Error("DEV_SHELTER_ID is not set in .env.local");
 const OPEN_TO_ANY_LOGIN = (process.env.PORTAL_OPEN ?? "").split(",").filter(Boolean);
 
 const sql = `
@@ -25,16 +27,16 @@ begin;
 do $h$
 declare r uuid; a uuid; b uuid; p uuid; uid uuid := gen_random_uuid(); t record; n bigint; seen int := 0; bad text := ''; open_to text[] := string_to_array('${OPEN_TO_ANY_LOGIN.join(",")}', ',');
 begin
-  insert into residents (name, species, is_public_visible, resident_code) values ('Harness 0371', 'Dog', true, 'R-H371A') returning id into r;
-  insert into contacts (name, type, email) values ('Foster A', 'Carer', 'h371a@example.invalid') returning id into a;
-  insert into contacts (name, type, email) values ('Foster B', 'Carer', 'h371b@example.invalid') returning id into b;
-  insert into placement_history (resident_id, placement_type, carer_id, start_date) values (r, 'Foster', a, now() - interval '2 days') returning id into p;
+  insert into residents (shelter_id, name, species, is_public_visible, resident_code) values ('${env.DEV_SHELTER_ID}', 'Harness 0371', 'Dog', true, 'R-H371A') returning id into r;
+  insert into contacts (shelter_id, name, type, email) values ('${env.DEV_SHELTER_ID}', 'Foster A', 'Carer', 'h371a@example.invalid') returning id into a;
+  insert into contacts (shelter_id, name, type, email) values ('${env.DEV_SHELTER_ID}', 'Foster B', 'Carer', 'h371b@example.invalid') returning id into b;
+  insert into placement_history (shelter_id, resident_id, placement_type, carer_id, start_date) values ('${env.DEV_SHELTER_ID}', r, 'Foster', a, now() - interval '2 days') returning id into p;
   if not adopter_may_submit(a, r) then raise exception 'FAIL 1 open foster carer not in scope'; end if;
   if adopter_may_submit(b, r) then raise exception 'FAIL 2 another contact in scope'; end if;
   update contacts set archived_at = now() where id = a;
   if adopter_may_submit(a, r) then raise exception 'FAIL 3 archived foster carer in scope'; end if;
   update contacts set archived_at = null where id = a;
-  insert into placement_history (resident_id, placement_type, start_date) values (r, 'ReturnToShelter', now() - interval '1 hour');
+  insert into placement_history (shelter_id, resident_id, placement_type, start_date) values ('${env.DEV_SHELTER_ID}', r, 'ReturnToShelter', now() - interval '1 hour');
   if adopter_may_submit(a, r) then raise exception 'FAIL 4 foster carer still in scope after the placement ended'; end if;
 
   -- isolation: a login with no user_roles row
