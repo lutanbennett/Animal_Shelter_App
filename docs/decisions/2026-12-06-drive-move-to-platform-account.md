@@ -129,4 +129,4 @@ public. Only `drive-move-map.*.jsonl` was ignored, so a map carried into the nex
 run under the name `--prior` is usually given sat untracked and one `git add -A`
 from being published. Renaming a file should not be able to un-ignore it.
 
-> **Addition 2026-12-06 (#dvtwo): "Delete first, disconnect second" above no longer applies.** Go-live overwrote the Director's stored token (one credentials row per shelter), so the app cannot trash her copy; she trashes the one folder by hand. See `2026-12-06-drive-sharing-live-tree.md`.
+> **Addition 2026-12-06 (#dvtwo): "Delete first, disconnect second" above no longer holds as written.** Go-live overwrote the live credentials row, so no existing script can trash her copy; her credential is recoverable only from the pre-go-live backup. The usual route is that she trashes the one folder by hand. See `2026-12-06-drive-sharing-live-tree.md`.
