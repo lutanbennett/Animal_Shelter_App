@@ -126,7 +126,7 @@ gates: typecheck=0 lint=0 test=0 build=0
 
 Automated checks by: Claude  Date: 2026-12-06
 
-- [ ] The manual list above is empty, or every item in it was checked by a person
+- [ ] The manual list above is empty, or every item in it was checked by a person — pending: a product administrator has not yet edited the spending lines
 
 Manual verification by: pending: a product administrator editing the spending lines at Platform -> Content
 
@@ -134,6 +134,6 @@ Manual verification by: pending: a product administrator editing the spending li
 
 - [ ] Open defects are either fixed or explicitly accepted above — n/a: the one defect is accepted above
 - [ ] Checklist pasted into the PR — pending: pasted once the PR exists
-- [ ] Handed to the production release manager — deferred: release manager
+- [ ] Handed to the production release manager — pending: release manager
 
 Result: pass with accepted defects
