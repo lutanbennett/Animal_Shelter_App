@@ -11,7 +11,7 @@
 | PR | pending: opened after this commit |
 | Tested by / date | Claude, 2026-12-06 |
 | Carries a migration? | no |
-| Tested at SHA | 9b388aed5 |
+| Tested at SHA | 39d7bd3bc |
 
 ## 1. Scope and risk
 
@@ -24,7 +24,14 @@
 
 - [x] `node scripts/worktree.mjs sync` — origin/main merged in cleanly
 - [x] `node scripts/gates.mjs` all four exit 0, closing lines below
-GATES_HERE
+```
+gates: this branch is 1 commit(s) behind origin/main; scoping uses the merge-base, but run "node scripts/worktree.mjs sync" first if the answer surprises you
+=== gates: typecheck exited 0 after 12s
+=== gates: lint exited 0 after 135s
+=== gates: test exited 0 after 93s
+=== gates: build exited 0 after 81s
+gates: typecheck=0 lint=0 test=0 build=0
+```
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
 
 ## 3. Schema and data — *skip if no migration*
