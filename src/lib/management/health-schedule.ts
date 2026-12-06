@@ -1,4 +1,4 @@
-import { addDaysIso } from "../format.ts";
+import { addDaysIso } from "../format";
 
 /**
  * Management → Health schedule: the grouping rules, kept out of the page so

@@ -1388,6 +1388,15 @@ export const ENTRIES = {
       expect: "Expenses show by type and by month, the waiting-bills note is at the top, the receipt opens, and nothing on the page can be changed.",
     },
   ],
+  "health-schedule": [
+    {
+      activity: "See which animals are due a blood test or vaccination",
+      needs: "reports.health_schedule:read",
+      device: "both",
+      do: "Open Health schedule from the Management page, then pick 60 days and tap Download CSV.",
+      expect: "Overdue is listed first, animals that arrived in the last 14 days are under New arrivals, upcoming doses follow, and nothing on the page can be changed.",
+    },
+  ],
   translations: [
     {
       activity: "Translate a public text and see it on the website",
