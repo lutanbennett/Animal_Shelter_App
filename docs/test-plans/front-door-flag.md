@@ -8,10 +8,10 @@
 | Backlog item | `docs/backlog.md` → `#cjnav` |
 | Branch / worktree | `claude/front-door-flag` @ `C:\Development\Animal_Shelter_front-door-flag` |
 | Dev server | `node scripts/worktree.mjs dev` → `http://localhost:3003` |
-| PR | <filled at PR time> |
+| PR | opened after this commit |
 | Tested by / date | Claude (backlog-manager session) / 2026-12-06 |
 | Carries a migration? | no |
-| Tested at SHA | <filled from the gates run> |
+| Tested at SHA | `f8506814d` — the commit the gates above ran against, after `sync` brought in `0491`. The only commit after it is the one writing this block into this file, which changes no code |
 
 ## 1. Scope and risk
 
@@ -26,7 +26,15 @@
 - [x] `node scripts/gates.mjs` ends with one line of the shape `gates: typecheck=<N> lint=<N> test=<N> build=<N>`
 
 ```
-<gates block pasted from the real run>
+=== gates: typecheck — npm run typecheck
+=== gates: typecheck exited 0 after 73s
+=== gates: lint — npm run lint
+=== gates: lint exited 0 after 261s
+=== gates: test — npm test
+=== gates: test exited 0 after 110s
+=== gates: build — npm run build
+=== gates: build exited 0 after 204s
+gates: typecheck=0 lint=0 test=0 build=0
 ```
 
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
