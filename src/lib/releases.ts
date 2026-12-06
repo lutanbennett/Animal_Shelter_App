@@ -70,7 +70,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
-  { text: "When you record an adoption or a foster, you can tick \"Email them an invitation to the website\". The carer gets a link to a page where they can send news and photos of their own animal, and see only their own animals; staff still approve everything. The email field now asks for the address they will sign in with, and the page tells them which address it looked for if it finds no animals." },
+  "When you record an adoption or a foster, you can tick \"Email them an invitation to the website\". The carer gets a link to a page where they can send news and photos of their own animal, and see only their own animals; staff still approve everything. The email field now asks for the address they will sign in with, and the page tells them which address it looked for if it finds no animals.",
   { text: "Management → Health schedule is a new report of the blood tests and vaccinations that are overdue or coming up in the next 7, 14, 30 or 60 days, with Print and Download CSV. An animal never tested or never given a mandatory vaccine counts as overdue, except in its first 14 days at the shelter, when it is listed as a new arrival instead.", cards: ["view_health_schedule"] },
 ];
 
