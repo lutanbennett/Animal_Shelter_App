@@ -7,8 +7,8 @@ import { isProductAdmin } from "@/lib/auth/product-admin";
 import { getT } from "@/lib/i18n/get-t";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 import { createClient } from "@/lib/supabase/server";
-import { driveRootFolderId } from "@/lib/shelter-settings";
-import { confirmUploaded, findOrCreateFolder, getDriveClient, uploadImageToFolder } from "@/lib/google/drive";
+import { platformFolderId } from "@/lib/google/shelter-drive-decide";
+import { confirmUploaded, findOrCreateFolder, getPlatformDriveClient, uploadImageToFolder } from "@/lib/google/drive";
 import { driveErrorMessage } from "@/lib/google/drive-errors";
 import { MAX_UPLOAD_BYTES, WEBSITE_IMAGE_MIME_TYPES } from "@/lib/uploads/limits";
 import { checkFileSignature, formatNames } from "@/lib/uploads/file-signature";
@@ -92,9 +92,10 @@ async function uploadToProductFolder(file: File, t: Dictionary): Promise<string>
   // The type above is the browser's guess; the bytes decide (file-signature.ts).
   const mimeType = await checkFileSignature(file, WEBSITE_IMAGE_MIME_TYPES);
   if (!mimeType) throw new Error(t.uploads.notReadable(file.name, formatNames(WEBSITE_IMAGE_MIME_TYPES)));
-  const rootId = await driveRootFolderId();
-  if (!rootId) throw new Error(w.driveNotConfigured);
-  const drive = getDriveClient();
+  // PLATFORM files: the platform folder, with the platform's own Google identity. Never the served shelter's root and never a
+  // fallback to it: both of these throw, naming what is missing, rather than quietly use a customer's Drive (#pdsit).
+  const rootId = platformFolderId();
+  const drive = getPlatformDriveClient();
   const folderId = await findOrCreateFolder(drive, rootId, "Product site");
   const fileId = await uploadImageToFolder(drive, folderId, { name: file.name, mimeType, content: file });
   try {
@@ -107,10 +108,10 @@ async function uploadToProductFolder(file: File, t: Dictionary): Promise<string>
   return fileId;
 }
 
-/** Drive's trash keeps a file 30 days, so a bad replacement can be undone (the same call the Website console makes). */
+/** Drive's trash keeps a file 30 days, so a bad replacement can be undone (the same call the Website console makes), as the platform account, which owns these files. */
 async function trashQuietly(fileId: string) {
   try {
-    await getDriveClient().trashFile(fileId);
+    await getPlatformDriveClient().trashFile(fileId);
   } catch {
     // An orphaned Drive file is a minor cleanup issue, not worth failing the action.
   }

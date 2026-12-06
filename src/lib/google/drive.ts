@@ -30,6 +30,10 @@ import { ADOPTION_UPDATES_FOLDER } from "@/lib/adoption-updates/options";
 import { purgeCachedPhoto } from "@/lib/photo-cache";
 import { DriveCredentialsError } from "./drive-credentials-crypto";
 import { resolveDriveCredentials } from "./shelter-drive-credentials";
+import { fromPlatform } from "./shelter-drive-decide";
+
+/** Whose Google account a Drive call acts as: the shelter being served (default), or the platform (#pdsit). */
+export type DriveIdentity = "acting" | "platform";
 
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
 const DRIVE_API = "https://www.googleapis.com/drive/v3";
@@ -117,17 +121,17 @@ const pendingRefreshes = new Map<string, Promise<string>>();
 const TOKEN_EXPIRY_MARGIN_MS = 60 * 1000;
 
 /** The credentials for the shelter being served (see shelter-drive-credentials.ts); a missing or undecryptable set is "not connected". */
-async function credentialsOrNotConnected() {
+async function credentialsOrNotConnected(identity: DriveIdentity = "acting") {
   try {
-    return await resolveDriveCredentials();
+    return identity === "platform" ? fromPlatform() : await resolveDriveCredentials();
   } catch (err) {
     if (err instanceof DriveCredentialsError) throw new DriveNotConnectedError(err.message, 500);
     throw err;
   }
 }
 
-async function fetchAccessToken(): Promise<string> {
-  const creds = await credentialsOrNotConnected();
+async function fetchAccessToken(identity: DriveIdentity = "acting"): Promise<string> {
+  const creds = await credentialsOrNotConnected(identity);
   const res = await fetch(TOKEN_URL, {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -157,13 +161,13 @@ async function fetchAccessToken(): Promise<string> {
   return data.access_token;
 }
 
-async function getAccessToken(): Promise<string> {
-  const { cacheKey } = await credentialsOrNotConnected();
+async function getAccessToken(identity: DriveIdentity = "acting"): Promise<string> {
+  const { cacheKey } = await credentialsOrNotConnected(identity);
   const cached = cachedTokens.get(cacheKey);
   if (cached && Date.now() < cached.expiresAt) return cached.value;
   let pending = pendingRefreshes.get(cacheKey);
   if (!pending) {
-    pending = fetchAccessToken().finally(() => pendingRefreshes.delete(cacheKey));
+    pending = fetchAccessToken(identity).finally(() => pendingRefreshes.delete(cacheKey));
     pendingRefreshes.set(cacheKey, pending);
   }
   return pending;
@@ -195,8 +199,10 @@ export type DriveDownload = {
  * token cache above), so `getDriveClient()` per request is fine.
  */
 export class DriveClient {
+  constructor(private readonly identity: DriveIdentity = "acting") {}
+
   private async request(url: string, init: RequestInit = {}): Promise<Response> {
-    const token = await getAccessToken();
+    const token = await getAccessToken(this.identity);
     const headers = new Headers(init.headers);
     headers.set("Authorization", `Bearer ${token}`);
 
@@ -450,7 +456,7 @@ export class DriveClient {
     const accept = { Accept: options.webp ? "image/webp,image/jpeg,image/png" : "image/jpeg,image/png" };
 
     let res = await fetch(url, {
-      headers: { ...accept, Authorization: `Bearer ${await getAccessToken()}` },
+      headers: { ...accept, Authorization: `Bearer ${await getAccessToken(this.identity)}` },
     });
     if (!res.ok) res = await fetch(url, { headers: accept });
     if (!res.ok) {
@@ -488,6 +494,11 @@ export class DriveClient {
 
 export function getDriveClient(): DriveClient {
   return new DriveClient();
+}
+
+/** A client acting as the PLATFORM's Google account (BACKUP_GOOGLE_OAUTH_*), never a shelter's. Throws, naming the missing value, if it is not configured. */
+export function getPlatformDriveClient(): DriveClient {
+  return new DriveClient("platform");
 }
 
 export type DriveConnectionCheck =
