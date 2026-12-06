@@ -15,6 +15,7 @@ const HUBS = { operations: "src/app/operations/page.tsx", management: "src/app/m
 // path -> why it is not a hub tile. A reason is required.
 const ACCEPTED = {
   "/admin/who-does-what": "the Management hub opens it through WHO_DOES_WHAT_PATH, the constant, not a literal href",
+  "/management/health-schedule": "the page and its hub tile come with the page stream of #bvsch; remove this entry when the tile lands",
 };
 const read = (f) => readFileSync(f, "utf8").split("\r\n").join("\n");
 const text = read("src/lib/permissions/routes.ts");

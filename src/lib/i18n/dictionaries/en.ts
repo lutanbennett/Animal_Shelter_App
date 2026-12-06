@@ -2103,6 +2103,7 @@ const en = {
         "reports.dashboard": "The dashboard",
         "reports.cashflow": "Cashflow and fixed outgoings",
         "reports.expenses": "Expense report (by type and month, with receipts)",
+        "reports.health_schedule": "Health schedule (blood tests and vaccinations due)",
         "recurring.manage": "Set up recurring jobs and hand dates over",
         "recurring.do_any": "Mark anyone's recurring job done or skipped",
         "recurring.do_own": "Mark your own recurring jobs done or skipped",
