@@ -4960,7 +4960,7 @@ const en = {
         upcoming: "Coming up",
         noInterval: "Needs an interval set",
       },
-      noIntervalNote: "These vaccines have been given, but no interval is set for them, so no next date can be worked out. Set the interval under Settings → Immunisations.",
+      noIntervalNote: "These vaccines have been given, but no interval is set for them, so no next date can be worked out. Set the interval on the Immunization Types page.",
       empty: "Nothing here.",
       table: { animal: "Animal", what: "What", last: "Last done", due: "Due" },
       blood: "Blood test",
