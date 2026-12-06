@@ -123,6 +123,12 @@ node scripts/decrypt-backup.mjs C:\Temp\<shelter-key>-export\<the .sql.age file>
 Each writes the file next to it without the `.age` ending. Open the `.zip` once and
 look at `README.txt` to check it names the right shelter.
 
+**A file the console asked for** (Product admin → Close tab → *Ask for an export*) is made by the Pi job every ten
+minutes and is encrypted to the **platform's backup key**, not a key the shelter holds (decided 2026-12-06,
+`docs/decisions/2026-12-06-shelter-export-key.md`). It rests in `_exports/<shelter key>-<time>/` on the Pi's encrypted drive.
+Whoever has the Pi copies that folder to the PC and decrypts it exactly as above (`decrypt-backup.mjs … --identity`), then hands
+over the opened files. The shelter never needs a key of its own for this, and it never receives an `.age` file.
+
 **Send both to the shelter's account holder** (Product admin → the shelter → the
 account holder's email), by a private link that only that email can open, for example
 a Google Drive folder shared with that one address. Then **delete the two decrypted
