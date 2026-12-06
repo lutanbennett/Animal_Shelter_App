@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { localeFromAcceptLanguage, initialLocaleCookie } from "./locales.ts";
+import { locales, localeFromAcceptLanguage, initialLocaleCookie } from "./locales.ts";
 
 test("Thai only when it is the first preference", () => {
   assert.equal(localeFromAcceptLanguage("th"), "th");
@@ -12,6 +12,14 @@ test("Thai only when it is the first preference", () => {
   assert.equal(localeFromAcceptLanguage("fr"), "en");
   assert.equal(localeFromAcceptLanguage(""), "en");
   assert.equal(localeFromAcceptLanguage(null), "en");
+});
+
+test("a language the list does not hold falls to the default; listed ones match by name", () => {
+  assert.equal(localeFromAcceptLanguage("vi-VN,vi;q=0.9"), "en");
+  for (const l of locales.filter((x) => x !== "en")) {
+    assert.equal(localeFromAcceptLanguage(l), l);
+    assert.equal(localeFromAcceptLanguage(`${l}-XX,en;q=0.5`), l);
+  }
 });
 
 test("a first visit from a Thai phone starts the cookie at th", () => {

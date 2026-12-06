@@ -19,8 +19,8 @@ type Row = { key: string; en: string; translations: PublicTranslations; drive_fi
  * translation is simply absent here: the page falls back to the English, never to a draft or to Thai that is out of date (widen, never narrow).
  */
 export function approvedThai(translations: PublicTranslations | undefined): string {
-  const t = translations?.en;
-  return t && t.lang === "th" && typeof t.text === "string" ? t.text : "";
+  const text = translations?.en?.th;
+  return typeof text === "string" ? text : "";
 }
 
 /** Every row of one page, by key. A page with no rows (or a failed read) is an empty map, so a caller falls back to its own words. */

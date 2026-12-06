@@ -9,7 +9,7 @@ const client = (answer, seen = {}) => ({
 test("rows become a map by key, read from the public view for that page", async () => {
   const seen = {};
   // The Thai is the APPROVED translation riding on the view (#ptxlq), never the old `th` column: a stale value in that column is ignored.
-  const m = await loadProductPage(client({ data: [{ key: "heading", en: "Hi", th: "old column", translations: { en: { lang: "th", text: "สวัสดี" } }, drive_file_id: "f1" }] }, seen), "home");
+  const m = await loadProductPage(client({ data: [{ key: "heading", en: "Hi", th: "old column", translations: { en: { th: "สวัสดี" } }, drive_file_id: "f1" }] }, seen), "home");
   assert.deepEqual(seen, { view: "public_platform_content", c: "page", v: "home" });
   assert.deepEqual(m.get("heading"), { en: "Hi", th: "สวัสดี", driveFileId: "f1" });
 });
@@ -19,7 +19,7 @@ test("a line with no approved translation has no Thai, so a Thai visitor is show
   assert.equal(m.get("k").th, "");
   assert.equal(productText(m, "k", "th", "dict"), "English line");
   assert.equal(approvedThai(undefined), "");
-  assert.equal(approvedThai({ en: { lang: "en", text: "wrong language" } }), "");
+  assert.equal(approvedThai({ en: { vi: "other language" } }), "");
 });
 
 test("a failed or empty read is an empty page, not a throw", async () => {

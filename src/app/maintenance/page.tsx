@@ -20,7 +20,7 @@ import { MaintenanceBoard } from "./MaintenanceBoard";
  */
 export default async function MaintenancePage(props: PageProps<"/maintenance">) {
   const searchParams = await props.searchParams;
-  const { t } = await getT();
+  const { t, locale } = await getT();
   const { supabase, perms } = await requirePermission("maintenance.jobs", "read");
 
   const [{ data: auth }, { jobs, error }, options] = await Promise.all([
@@ -35,6 +35,7 @@ export default async function MaintenancePage(props: PageProps<"/maintenance">) 
     supabase,
     "maintenance",
     jobs.map((job) => job.id),
+    locale,
   );
   const titles: Record<string, { lang: "en" | "th"; text: string }> = {};
   for (const row of titleTranslations.values()) {

@@ -56,7 +56,7 @@ export default async function ContactPage(props: PageProps<"/contacts/[id]">) {
   const friend = friendResult.data?.[0] ?? null;
   const [map, translations] = await Promise.all([
     addressMap(contactMapSource(contact)),
-    loadTranslations(supabase, "shelter_friends", friend ? [friend.id] : []),
+    loadTranslations(supabase, "shelter_friends", friend ? [friend.id] : [], /* #intpl: the editor panel shows Thai until it can choose a language */ "th"),
   ]);
   const friendTranslation = (column: string) =>
     friend ? translations.get(translationKey(friend.id, column)) : undefined;

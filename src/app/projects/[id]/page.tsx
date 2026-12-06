@@ -37,8 +37,8 @@ export default async function ProjectFolderPage(props: PageProps<"/projects/[id]
   // The other-language story and captions (0056): the folder's own row
   // and one per photo, loaded together and split by table in the view.
   const [folderTranslations, photoTranslations] = await Promise.all([
-    loadTranslations(supabase, "project_folders", [id]),
-    loadTranslations(supabase, "attachments", photos.photos.map((p) => p.id)),
+    loadTranslations(supabase, "project_folders", [id], /* #intpl: the editor panel shows Thai until it can choose a language */ "th"),
+    loadTranslations(supabase, "attachments", photos.photos.map((p) => p.id), /* #intpl: the editor panel shows Thai until it can choose a language */ "th"),
   ]);
 
   const error = children.error ?? photos.error;

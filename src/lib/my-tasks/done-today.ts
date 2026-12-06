@@ -67,6 +67,7 @@ export async function loadMyDoneToday(
     supabase,
     "maintenance",
     done.map((row) => row.id),
+    locale,
   );
   for (const row of done) {
     items.push({

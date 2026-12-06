@@ -41,7 +41,7 @@ export default async function SupplierPage(props: PageProps<"/suppliers/[id]">) 
 
   const [map, translations] = await Promise.all([
     addressMap(contactMapSource(supplier)),
-    loadTranslations(supabase, "shelter_friends", friend ? [friend.id] : []),
+    loadTranslations(supabase, "shelter_friends", friend ? [friend.id] : [], /* #intpl: the editor panel shows Thai until it can choose a language */ "th"),
   ]);
   const friendTranslation = (column: string) => (friend ? translations.get(translationKey(friend.id, column)) : undefined);
   const archived = isArchived(supplier);

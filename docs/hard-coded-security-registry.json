@@ -899,6 +899,16 @@
     "note": "The check reads migration files from this number on; everything before it was inventoried from the LIVE database on 2026-10-25 (see the decision file). A new policy that does not call has_permission() or is_admin(), a new security definer function that does not call has_permission(), is_admin() or role_can(), a read of a retired role column, or a grant to anon/public must be declared here with a reason, or become a card.",
     "declared": [
       {
+        "migration": "0493_approved_translations_per_language.sql",
+        "item": "function private.approved_translations definer",
+        "reason": "private.approved_translations is not new: 0056 created it, 0082 moved it to private, and 0493 only changes the jsonb it builds (one entry per target language). It returns APPROVED translation text for the public_* views only, which anon already read through those views, so it grants nothing newly; there is no card for 'a visitor reads the public website'. docs/decisions/2026-12-06-translations-read-by-language.md"
+      },
+      {
+        "migration": "0493_approved_translations_per_language.sql",
+        "item": "grant to anon",
+        "reason": "private.approved_translations is not new: 0056 created it, 0082 moved it to private, and 0493 only changes the jsonb it builds (one entry per target language). It returns APPROVED translation text for the public_* views only, which anon already read through those views, so it grants nothing newly; there is no card for 'a visitor reads the public website'. docs/decisions/2026-12-06-translations-read-by-language.md"
+      },
+      {
         "migration": "0433_my_shelters.sql",
         "item": "function public.my_shelters definer",
         "reason": "docs/decisions/2026-11-21-my-shelters-function.md: no card exists for \"which shelters am I at\" and none is invented, because it would grant nothing. Security definer only so it can read user_roles, shelters and shelter_hosts across the 0392 per-shelter policies. It takes no argument, answers only for auth.uid(), and returns only shelters that login already holds a role at. It grants nobody anything."
