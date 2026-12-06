@@ -31,7 +31,7 @@ import { decryptSecret } from "../src/lib/google/drive-credentials-crypto.ts";
 import { appEnvForSupabaseUrl } from "../src/lib/app-env.ts";
 import { createInterface } from "node:readline/promises";
 import {
-  checkAccounts, checkBackupFile, checkConfirmation, checkDestination, checkEnvironment, confirmationPhrase,
+  checkAccounts, checkBackupFile, checkConfirmation, checkDestination, checkEnvironment, confirmationPhrase, platformFolderWarning, platformFoldersIn,
 } from "./lib/drive-move-guards.mjs";
 
 const argv = process.argv.slice(2);
@@ -153,6 +153,8 @@ async function main() {
   console.log(`Env ${envName} (${appEnv}), shelter ${SHELTER}. OLD account ${oldWho} -> NEW account ${newAbout.user?.emailAddress}.`);
   console.log(`Source "${rootInfo.name}": ${folders.length} folders, ${files.length} files, ${gb(bytes)}; ${skipped.length} Google-native files skipped (not exported).`);
   console.log(`New account free space: ${free === null ? "unlimited" : gb(free)}. Already mapped: ${mapped.size} (${MAP}).`);
+  // #icnlf: say so BEFORE anything is moved, in the dry run as much as in the real one.
+  for (const p of platformFoldersIn(SOURCE, folders, files)) console.log(platformFolderWarning(p));
   const acctErr = checkAccounts(oldWho, newAbout.user?.emailAddress);
   if (acctErr) throw new Error(acctErr);
   const fits = free === null || free > bytes;

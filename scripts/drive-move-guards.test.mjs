@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  checkAccounts, checkBackupFile, checkConfirmation, checkDestination, checkEnvironment, confirmationPhrase,
+  checkAccounts, checkBackupFile, checkConfirmation, checkDestination, checkEnvironment, confirmationPhrase, platformFolderWarning, platformFoldersIn,
 } from "./lib/drive-move-guards.mjs";
 
 test("environment: the env name and the database must agree", () => {
@@ -57,4 +57,20 @@ test("confirmation: exact phrase naming the step, the shelter and the new accoun
   assert.equal(checkConfirmation("  COPY lanna TO new@x.org ", p), null);
   assert.match(checkConfirmation("yes", p), /did not match/);
   assert.match(checkConfirmation(undefined, p), /did not match/);
+});
+
+test("platform folders in a tree about to be moved are named, with the files below them counted (#icnlf)", () => {
+  const folders = [
+    { id: "p", name: "Product site", path: "Root/Product site", parent: "root" },
+    { id: "p2", name: "Hero", path: "Root/Product site/Hero", parent: "p" },
+    { id: "r", name: "Residents", path: "Root/Residents", parent: "root" },
+    { id: "deep", name: "Product site", path: "Root/Residents/Product site", parent: "r" },
+  ];
+  const files = [
+    { id: "a", parent: "p" }, { id: "b", parent: "p2" }, { id: "c", parent: "p2" }, { id: "d", parent: "r" }, { id: "e", parent: "deep" },
+  ];
+  const found = platformFoldersIn("root", folders, files);
+  assert.deepEqual(found, [{ path: "Root/Product site", files: 3 }]); // top of the tree only; a resident folder of the same name is not one
+  assert.match(platformFolderWarning(found[0]), /PLATFORM folder, "Root\/Product site" \(3 files\)/);
+  assert.deepEqual(platformFoldersIn("root", folders.slice(2), files), []);
 });

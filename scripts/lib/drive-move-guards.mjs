@@ -82,3 +82,34 @@ export function confirmationPhrase(step, shelterKey, newEmail) {
 export function checkConfirmation(typed, phrase) {
   return (typed ?? "").trim() === phrase ? null : "That did not match, so nothing was done.";
 }
+
+/**
+ * The folder names the PLATFORM writes under a shelter's root when it has been made to (#pdsit): "Product site" (the product site's
+ * pictures, put there by the console until #pdsit) and "Home screen icons" (the icon library, until #shfil). A shelter's own tree is
+ * not supposed to hold either; if one does, moving the tree moves a platform folder into the shelter's own Google account.
+ * Matched at the top of the tree only, by name, because that is where both were ever created.
+ */
+export const PLATFORM_FOLDER_NAMES = ["Product site", "Home screen icons"];
+
+/**
+ * "Does the tree about to be moved contain a platform folder?" `folders` and `files` are the walk's records (path, parent, id), with the
+ * source root's own id. Returns [{ path, files }] with every file below it counted, nested folders included. Empty means none.
+ */
+export function platformFoldersIn(rootId, folders, files) {
+  const childrenOf = new Map();
+  for (const f of folders) childrenOf.set(f.parent, [...(childrenOf.get(f.parent) ?? []), f.id]);
+  const fileCount = new Map();
+  for (const f of files) fileCount.set(f.parent, (fileCount.get(f.parent) ?? 0) + 1);
+  const below = (id) => (fileCount.get(id) ?? 0) + (childrenOf.get(id) ?? []).reduce((n, c) => n + below(c), 0);
+  return folders
+    .filter((f) => f.parent === rootId && PLATFORM_FOLDER_NAMES.includes(f.name))
+    .map((f) => ({ path: f.path, files: below(f.id) }));
+}
+
+/** The warning sentence for one platform folder found in a tree about to be moved. */
+export function platformFolderWarning(p) {
+  return `WARNING: the tree contains a PLATFORM folder, "${p.path}" (${p.files} file${p.files === 1 ? "" : "s"}). `
+    + "Platform files are the platform's, not this shelter's: moving the tree would copy them into the shelter's own Google account, "
+    + "and a product-site page that reads them would then depend on the shelter's Drive. Move them to the platform folder first "
+    + "(scripts/platform-content-to-platform-folder.mjs), or leave them out on purpose and say so.";
+}
