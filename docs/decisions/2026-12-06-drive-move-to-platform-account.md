@@ -128,3 +128,5 @@ An id map is a list of real production Drive file ids and this repository is
 public. Only `drive-move-map.*.jsonl` was ignored, so a map carried into the next
 run under the name `--prior` is usually given sat untracked and one `git add -A`
 from being published. Renaming a file should not be able to un-ignore it.
+
+> **Addition 2026-12-06 (#dvtwo): "Delete first, disconnect second" above no longer applies.** Go-live overwrote the Director's stored token (one credentials row per shelter), so the app cannot trash her copy; she trashes the one folder by hand. See `2026-12-06-drive-sharing-live-tree.md`.
