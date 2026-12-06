@@ -12,7 +12,10 @@ export const localeCookieName = "locale";
  */
 export function localeFromAcceptLanguage(header: string | null | undefined): Locale {
   const first = (header ?? "").split(",")[0]?.split(";")[0]?.trim().toLowerCase() ?? "";
-  return first === "th" || first.startsWith("th-") ? "th" : defaultLocale;
+  // Derived from `locales`, so a new entry is picked up with no edit here. The default is the
+  // fallback, not a match: any other language a phone asks for answers defaultLocale on purpose.
+  const match = locales.find((l) => l !== defaultLocale && (first === l || first.startsWith(`${l}-`)));
+  return match ?? defaultLocale;
 }
 
 /**
