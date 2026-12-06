@@ -2,6 +2,8 @@
 // Encoded here with the repo's own qrcode-generator at error correction M, exactly as src/lib/site/line-qr-path.ts does, so no
 // third-party QR service ever learns which kennel a tag points at. Units are millimetres (the SVG viewBox is in mm).
 import qrcode from "qrcode-generator";
+import { existsSync } from "node:fs";
+import * as fontkit from "fontkit";
 
 export const PLATE_MM = 100;
 export const DEFAULT_CODE_MM = 65;
@@ -11,15 +13,65 @@ const NAME_FONT_MM = 11;
 const NAME_MIN_FONT_MM = 6;
 const RULE_Y = 24;
 
-/** The QR as module grid + one path in module units. */
+/**
+ * The dark modules as ONE closed outline per connected region (holes included), not one square per module. Abutting squares give a
+ * CAD importer coincident edges, which become zero-width slivers or non-manifold solids; merged outlines extrude cleanly. Built by
+ * keeping every module edge that has a light (or outside) neighbour, then chaining them. Where two dark modules only touch at a
+ * corner the chain turns so they stay two loops, never a figure-eight.
+ */
+export function mergedOutline(n, isDark) {
+  const dark = (r, c) => r >= 0 && c >= 0 && r < n && c < n && isDark(r, c);
+  const out = new Map(); // "x,y" -> directed edges leaving that corner, dark on the right-hand side
+  const add = (x1, y1, x2, y2) => { const k = x1 + "," + y1; if (!out.has(k)) out.set(k, []); out.get(k).push([x2, y2]); };
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+    if (!dark(r, c)) continue;
+    if (!dark(r - 1, c)) add(c, r, c + 1, r);
+    if (!dark(r, c + 1)) add(c + 1, r, c + 1, r + 1);
+    if (!dark(r + 1, c)) add(c + 1, r + 1, c, r + 1);
+    if (!dark(r, c - 1)) add(c, r + 1, c, r);
+  }
+  const dirs = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+  const dirIndex = (dx, dy) => dirs.findIndex(([a, b]) => a === dx && b === dy);
+  let d = "";
+  for (const [k, list] of out) {
+    while (list.length) {
+      const [sx, sy] = k.split(",").map(Number);
+      let [x, y] = [sx, sy];
+      let [nx, ny] = list.pop();
+      const pts = [[x, y]];
+      let heading = dirIndex(nx - x, ny - y);
+      for (;;) {
+        x = nx; y = ny;
+        if (x === sx && y === sy) break;
+        pts.push([x, y]);
+        const cand = out.get(x + "," + y);
+        let pick = -1;
+        // right turn first, then straight, then left: corner-touching modules stay separate loops
+        for (const turn of [1, 0, 3]) {
+          const want = (heading + turn) % 4;
+          pick = cand.findIndex(([ex, ey]) => dirIndex(ex - x, ey - y) === want);
+          if (pick >= 0) { heading = want; break; }
+        }
+        [nx, ny] = cand.splice(pick, 1)[0];
+      }
+      const keep = pts.filter((p, i) => {
+        const a = pts[(i + pts.length - 1) % pts.length], b = pts[(i + 1) % pts.length];
+        return (p[0] - a[0]) * (b[1] - p[1]) !== (p[1] - a[1]) * (b[0] - p[0]);
+      });
+      d += "M" + keep.map((p) => p.join(" ")).join("L") + "Z";
+    }
+  }
+  return d;
+}
+
+/** The QR as module grid + one merged path in module units. */
 export function qrModules(link) {
   const qr = qrcode(0, "M");
   qr.addData(link, "Byte");
   qr.make();
   const n = qr.getModuleCount();
-  let d = "";
-  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) d += `M${c} ${r}h1v1h-1z`;
-  return { d, size: n, isDark: (r, c) => qr.isDark(r, c) };
+  const isDark = (r, c) => qr.isDark(r, c);
+  return { d: mergedOutline(n, isDark), size: n, isDark };
 }
 
 /** Module count, mm per module and the rule-of-thumb read distance. The distance is UNVERIFIED: check it on a real phone. */
@@ -38,30 +90,80 @@ export function nameFit(name) {
   return { fontMm: Math.max(fontMm, NAME_MIN_FONT_MM), fits: fontMm >= NAME_MIN_FONT_MM };
 }
 
+/** Fonts tried in order when --font is not given: an italic serif like the printed tags, then the Geist face Next ships (always present). */
+const FONT_CANDIDATES = [
+  "C:/Windows/Fonts/georgiai.ttf",
+  "/System/Library/Fonts/Supplemental/Georgia Italic.ttf",
+  "/usr/share/fonts/truetype/msttcorefonts/Georgia_Italic.ttf",
+  "node_modules/next/dist/compiled/@vercel/og/Geist-Regular.ttf",
+];
+export function loadNameFont(path = null) {
+  const file = path ?? FONT_CANDIDATES.find((p) => existsSync(p));
+  if (!file) throw new Error("No font found for the name: pass --font <a .ttf or .otf file>.");
+  return { font: fontkit.openSync(file), file };
+}
+
+/** The name as filled outlines (no live text, so no font is needed on the machine that opens the SVG). Centred on cx, baseline at y. */
+export function outlineName(font, name, { cx, y, maxMm = NAME_MAX_MM, fontMm = NAME_FONT_MM, minMm = NAME_MIN_FONT_MM }) {
+  const run = font.layout(name);
+  const em = font.unitsPerEm;
+  const emWidth = run.positions.reduce((w, p) => w + p.xAdvance, 0) / em;
+  const size = Math.max(Math.min(fontMm, maxMm / emWidth), minMm);
+  const k = size / em;
+  let x = cx - (emWidth * size) / 2;
+  const f = (v) => Number(v.toFixed(3));
+  let d = "";
+  run.glyphs.forEach((g, i) => {
+    const p = run.positions[i];
+    const gx = x + p.xOffset * k, gy = y - p.yOffset * k;
+    for (const { command, args } of g.path.commands) {
+      const pt = (a, b) => `${f(gx + a * k)} ${f(gy - b * k)}`;
+      if (command === "moveTo") d += "M" + pt(args[0], args[1]);
+      else if (command === "lineTo") d += "L" + pt(args[0], args[1]);
+      else if (command === "quadraticCurveTo") d += "Q" + pt(args[0], args[1]) + " " + pt(args[2], args[3]);
+      else if (command === "bezierCurveTo") d += "C" + pt(args[0], args[1]) + " " + pt(args[2], args[3]) + " " + pt(args[4], args[5]);
+      else if (command === "closePath") d += "Z";
+    }
+    x += p.xAdvance * k;
+  });
+  return { d, fontMm: size, widthMm: emWidth * size, fits: maxMm / emWidth >= minMm };
+}
+
+/** The plate body as one closed path carrying its corner radius (a geometry, not a stroked rectangle). */
+export function plateBodyPath(size = PLATE_MM, r = CORNER_MM) {
+  return `M${r} 0H${size - r}A${r} ${r} 0 0 1 ${size} ${r}V${size - r}A${r} ${r} 0 0 1 ${size - r} ${size}H${r}A${r} ${r} 0 0 1 0 ${size - r}V${r}A${r} ${r} 0 0 1 ${r} 0Z`;
+}
+
 /** One plate's inner SVG, origin at its top-left corner. Name on top, rule, code beneath. */
-export function plateGroup({ name, link, codeMm = DEFAULT_CODE_MM }) {
+export function plateGroup({ name, link, codeMm = DEFAULT_CODE_MM, font = null, hairline = false }) {
   const { d, size } = qrModules(link);
-  const { fontMm } = nameFit(name);
   const scale = codeMm / size;
   const x = (PLATE_MM - codeMm) / 2;
   const y = RULE_Y + (PLATE_MM - RULE_Y - codeMm) / 2;
+  // Two groups with stable ids, so a two-colour print can assign the filament change to #black at the layer the code starts.
+  // With a font the name is outlined into the black group; without one (tests only) it falls back to live text.
+  const nameEl = font
+    ? `<path d="${outlineName(font, name, { cx: PLATE_MM / 2, y: RULE_Y - 6 }).d}"/>`
+    : `<text x="${PLATE_MM / 2}" y="${RULE_Y - 6}" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="${nameFit(name).fontMm.toFixed(2)}">${esc(name)}</text>`;
   return [
-    `<rect width="${PLATE_MM}" height="${PLATE_MM}" rx="${CORNER_MM}" fill="#fff" stroke="#000" stroke-width="0.2"/>`,
-    `<text x="${PLATE_MM / 2}" y="${RULE_Y - 6}" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="${fontMm.toFixed(2)}" fill="#000">${esc(name)}</text>`,
-    `<rect x="8" y="${RULE_Y}" width="${PLATE_MM - 16}" height="0.8" fill="#000"/>`,
-    `<path transform="translate(${x} ${y}) scale(${scale})" d="${d}" fill="#000" shape-rendering="crispEdges"/>`,
+    `<g id="base" fill="#fff"${hairline ? ' stroke="#000" stroke-width="0.2"' : ""}><path d="${plateBodyPath()}"/></g>`,
+    `<g id="black" fill="#000">`,
+    nameEl,
+    `<rect x="8" y="${RULE_Y}" width="${PLATE_MM - 16}" height="0.8"/>`,
+    `<path transform="translate(${x} ${y}) scale(${scale})" d="${d}"/>`,
+    `</g>`,
   ].join("\n");
 }
 
 const svg = (w, h, inner) =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="${w}mm" height="${h}mm" viewBox="0 0 ${w} ${h}">\n${inner}\n</svg>\n`;
 
-export function tagSvg(tag, codeMm) {
-  return svg(PLATE_MM, PLATE_MM, plateGroup({ ...tag, codeMm }));
+export function tagSvg(tag, codeMm, font = null) {
+  return svg(PLATE_MM, PLATE_MM, plateGroup({ ...tag, codeMm, font }));
 }
 
 /** Many plates on one sheet, `columns` across, `gapMm` between. */
-export function sheetSvg(tags, { codeMm = DEFAULT_CODE_MM, columns = 4, gapMm = 5 } = {}) {
+export function sheetSvg(tags, { codeMm = DEFAULT_CODE_MM, columns = 4, gapMm = 5, font = null } = {}) {
   const rows = Math.ceil(tags.length / columns) || 1;
   const w = columns * PLATE_MM + (columns + 1) * gapMm;
   const h = rows * PLATE_MM + (rows + 1) * gapMm;
@@ -69,10 +171,20 @@ export function sheetSvg(tags, { codeMm = DEFAULT_CODE_MM, columns = 4, gapMm = 
     .map((t, i) => {
       const tx = gapMm + (i % columns) * (PLATE_MM + gapMm);
       const ty = gapMm + Math.floor(i / columns) * (PLATE_MM + gapMm);
-      return `<g transform="translate(${tx} ${ty})">\n${plateGroup({ ...t, codeMm })}\n</g>`;
+      return `<g transform="translate(${tx} ${ty})">\n${plateGroup({ ...t, codeMm, font, hairline: true }).replace(/ id="(base|black)"/g, ' class="$1"')}\n</g>`;
     })
     .join("\n");
   return svg(w, h, inner);
 }
 
 export const safeFileName = (s) => String(s).replace(/[^A-Za-z0-9._-]+/g, "_");
+
+/** The typed-URL list: what he reads from while typing each link into a model's customiser. Full URL, name beside it, in work order. */
+export function typingList(tags, { origin, shelterName = "" }) {
+  const w = Math.max(4, ...tags.map((t) => t.code.length));
+  const nw = Math.max(4, ...tags.map((t) => t.name.length));
+  const lines = [`Kennel tags${shelterName ? " for " + shelterName : ""}: ${tags.length} to type. Check the name matches before you move on.`, ""];
+  tags.forEach((t, i) => lines.push(`${String(i + 1).padStart(3)}.  ${t.code.padEnd(w)}  ${t.name.padEnd(nw)}  ${t.link}`));
+  lines.push("", `Every link starts ${origin}/e/ and ends in the code: a capital E then digits only. No letter I or O is ever used, so nothing here is a 1/I or 0/O mix-up.`);
+  return lines.join("\n") + "\n";
+}
