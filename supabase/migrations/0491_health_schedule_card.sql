@@ -1,7 +1,7 @@
--- consumer: src/lib/permissions/catalogue.ts, src/lib/permissions/cards.ts, src/lib/permissions/routes.ts
+-- consumer: src/lib/permissions/catalogue.ts, src/lib/permissions/cards.ts
 -- (write-time claim: the page stream for #bvsch, /management/health-schedule, is the reader of vaccination_due; see docs/decisions/2026-12-06-upcoming-health-report.md)
 --
--- DRAFT, UNNUMBERED. Becomes the migration once translations-one-per-field has merged and check-migration-numbers.mjs names the number.
+-- Numbered 0491 after translations-one-per-field (0490) merged.
 --
 -- The schema half of the upcoming blood-test and vaccination report (#bvsch).
 -- 1. The activity reports.health_schedule, Read/None (nothing on the page is ever done at Edit), management area.
