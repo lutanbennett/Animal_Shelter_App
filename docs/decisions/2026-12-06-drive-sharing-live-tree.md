@@ -53,7 +53,7 @@ checklists and were **not** touched, since `check-test-plan.mjs` reads them.
 
 ## Proposal for Lutan (a proposal, not a decision)
 
-*Settle the move on **2026-12-20**, two weeks after go-live, provided the live tree has read clean on that day (re-run
+*Settle the move on **2026-12-08** (Lutan chose this date on 2026-12-06, replacing the proposed 2026-12-20), provided the live tree has read clean on that day (re-run
 `node scripts/drive-sharing.mjs --env production --shelter lanna`). Then, in this order: (1) copy the two maps off this machine,
 somewhere private you control; (2) trash, never purge, the foundation-era tree `170MwT_…` in `lannaanimalfoundationbwm@gmail.com`;
 (3) ask the Director to trash her copy while her consent still stands; (4) only then disconnect.* **What is lost if it is wrong:**
