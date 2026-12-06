@@ -1411,6 +1411,41 @@ const en = {
         description: "Why the shelter system CooperJaidee carries the name of Cooper, a much-loved dog.",
         photoAlt: "Cooper",
       },
+      // #cstrn (2026-12-06): where the contributions go. Defaults only: every line, and each row of the list (items.N.date/what/cost/kind), is typed in /platform/content (page "spending") and shown over these.
+      // A row with a blank "what" is not drawn, so the twelve slots below are empty room, not content. docs/decisions/2026-12-06-where-the-money-goes.md
+      spending: {
+        searchTitle: "Where the money goes | CooperJaidee",
+        metaDescription: "What the contributions have paid for: the equipment bought, what it cost and the subscriptions that keep CooperJaidee running.",
+        kicker: "Open books",
+        heading: "Where the money goes",
+        lead: "CooperJaidee asks each shelter for a small contribution. This page lists what the project itself has spent, so you can see where it goes.",
+        inTitle: "What has come in",
+        inLabel: "Total contributions received",
+        inTotal: "",
+        inAsOf: "",
+        inNote: "One total, on purpose: what each shelter pays is that shelter’s own business.",
+        outTitle: "What it has paid for",
+        colDate: "Date",
+        colWhat: "What",
+        colCost: "Cost",
+        colKind: "One-off or yearly",
+        empty: "Nothing is listed here yet. When the project buys something or pays a subscription, it will appear here.",
+        notPublished: "Not published yet.",
+        items: [
+          { date: "", what: "", cost: "", kind: "" },
+          { date: "", what: "", cost: "", kind: "" },
+          { date: "", what: "", cost: "", kind: "" },
+          { date: "", what: "", cost: "", kind: "" },
+          { date: "", what: "", cost: "", kind: "" },
+          { date: "", what: "", cost: "", kind: "" },
+          { date: "", what: "", cost: "", kind: "" },
+          { date: "", what: "", cost: "", kind: "" },
+          { date: "", what: "", cost: "", kind: "" },
+          { date: "", what: "", cost: "", kind: "" },
+          { date: "", what: "", cost: "", kind: "" },
+          { date: "", what: "", cost: "", kind: "" },
+        ],
+      },
       // #cjfaq (2026-12-01): the questions a shelter asks before it enquires. Every answer has a source, listed in
       // docs/decisions/2026-12-01-product-faq.md; an answer with no source does not go here. Price is answered from docs/decisions/2026-12-05-price-on-the-page.md; support and terms are left out on purpose.
       faq: {
@@ -1458,6 +1493,7 @@ const en = {
         costTitle: "What it costs",
         costText: "CooperJaidee is a mission, not a profit line. Each shelter makes a small monthly contribution towards what it costs to keep the service running: the hosting, the backups and the support. It also goes towards the AI that reads your lab reports, and a disk in your own shelter.",
         priceLine: "฿200 a month for each shelter, or ฿2,400 if you would rather pay for the year in one go. Send an enquiry and we arrange the transfer with you. If you cannot pay it, tell us and it is free for you.",
+        spendingLink: "See where the money goes",
         featuresTitle: "What it does",
         // The mega menu (ProductNav) and the home page's short feature list both read these, matched by slug. Only band 0's mock is still drawn (the hero, when there is no photo).
         bands: [

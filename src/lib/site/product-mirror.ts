@@ -1,4 +1,4 @@
-import { PRODUCT_COOPER_PAGE, PRODUCT_FEATURE_SLUGS } from "@/lib/platform-features";
+import { PRODUCT_COOPER_PAGE, PRODUCT_FEATURE_SLUGS, PRODUCT_SPENDING_PAGE } from "@/lib/platform-features";
 import { COOPER_PHOTO_KEY } from "@/lib/site/cooper-page";
 import { homeShape, productPhotoId, productText, type ProductPageContent } from "@/lib/site/product-content";
 
@@ -25,7 +25,7 @@ export type MirrorSlot = {
   thStatus: string | null;
   driveFileId: string | null;
 };
-export type MirrorPage = { id: string; kind: "home" | "feature" | "cooper"; slug?: string; slots: MirrorSlot[]; live: boolean };
+export type MirrorPage = { id: string; kind: "home" | "feature" | "cooper" | "spending"; slug?: string; slots: MirrorSlot[]; live: boolean };
 
 type Base = Record<string, unknown>;
 

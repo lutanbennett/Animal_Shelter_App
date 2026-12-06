@@ -6,7 +6,7 @@ import { isPlatformSearchOpen } from "@/lib/public-site";
 import { getSiteOrigin } from "@/lib/site-origin";
 import { isPlatformHostname, platformHost, requestHost } from "@/lib/site-hosts";
 import Image from "next/image";
-import { productFeaturePath, PRODUCT_FAQ, PRODUCT_FAQ_ON_OVERVIEW } from "@/lib/platform-features";
+import { productFeaturePath, PRODUCT_FAQ, PRODUCT_FAQ_ON_OVERVIEW, PRODUCT_SPENDING } from "@/lib/platform-features";
 import { createClient } from "@/lib/supabase/server";
 import { loadProductPage, productImageUrl, overlayProductText, productPhotoId, productText } from "@/lib/site/product-content";
 import { ProductMockup } from "./ProductMockup";
@@ -143,6 +143,9 @@ export default async function AboutPage() {
         <h2 className="text-2xl font-semibold text-foreground">{a.costTitle}</h2>
         <p className="mt-2 max-w-prose text-foreground">{a.costText}</p>
         {a.priceLine ? <p className="mt-3 max-w-prose text-lg font-semibold text-foreground">{a.priceLine}</p> : null}
+        <a href={locale === "th" ? `/th${PRODUCT_SPENDING}` : PRODUCT_SPENDING} className="mt-3 inline-block text-sm font-medium text-foreground underline hover:text-primary">
+          {a.spendingLink} →
+        </a>
       </section>
 
       <section className="border-y border-border bg-surface">

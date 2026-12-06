@@ -95,7 +95,7 @@ export function overlayKeys(base: unknown, skip: readonly string[] = [], prefix 
  * src/app/platform/about/page.tsx, src/app/platform/features/[slug]/page.tsx and src/app/platform/cooper/page.tsx: a page that
  * starts reading a new key must add it here, or the console marks a live line as inert.
  */
-export function renderedProductKeys(about: { features: Record<string, unknown>; bands?: unknown }, featureSlugs: readonly string[], cooperPage: string): Map<string, Set<string>> {
+export function renderedProductKeys(about: { features: Record<string, unknown>; bands?: unknown }, featureSlugs: readonly string[], cooperPage: string, spending?: unknown, spendingPage = "spending"): Map<string, Set<string>> {
   const pages = new Map<string, Set<string>>();
   pages.set("home", overlayKeys(homeShape(about)).add("hero.photo"));
   for (const slug of featureSlugs) {
@@ -103,6 +103,7 @@ export function renderedProductKeys(about: { features: Record<string, unknown>; 
     if (base) pages.set(`feature-${slug}`, overlayKeys(base).add("photo"));
   }
   pages.set(cooperPage, new Set(["heading", "kicker", "story", "description", "photo"]));
+  if (spending) pages.set(spendingPage, overlayKeys(spending));
   return pages;
 }
 
@@ -112,7 +113,7 @@ export function renderedProductKeys(about: { features: Record<string, unknown>; 
  * when there is no photo), and `otherPages` and the `signIn*` lines are read from the dictionary by other files, so a row
  * for any of them changes nothing. KEEP IN STEP with src/app/platform/about/page.tsx and src/app/platform/cooper/page.tsx.
  */
-export const HOME_DRAWN = ["searchTitle", "metaDescription", "kicker", "heading", "lead", "seeMore", "navHome", "navLabel", "menuButton", "menuFeatures", "menuAbout", "backHome", "sampleNote", "claims", "questionsTitle", "moreQuestions", "costTitle", "costText", "priceLine", "featuresTitle", "bands", "whoTitle", "who", "whoMore", "joinTitle", "joinText", "enquire"] as const;
+export const HOME_DRAWN = ["searchTitle", "metaDescription", "kicker", "heading", "lead", "seeMore", "navHome", "navLabel", "menuButton", "menuFeatures", "menuAbout", "backHome", "sampleNote", "claims", "questionsTitle", "moreQuestions", "costTitle", "costText", "priceLine", "spendingLink", "featuresTitle", "bands", "whoTitle", "who", "whoMore", "joinTitle", "joinText", "enquire"] as const;
 
 export function homeShape(about: Record<string, unknown>): Record<string, unknown> {
   const out: Record<string, unknown> = {};
