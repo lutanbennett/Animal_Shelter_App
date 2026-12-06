@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // See, remove and restore "anyone with the link" on one environment's Google Drive tree (#yy9fz).
 //
-//   node scripts/drive-sharing.mjs --env uat            # REPORT only. Changes nothing.
+//   node scripts/drive-sharing.mjs --env uat --shelter <key>   # REPORT only, on the tree the APP serves for that shelter (#dvtwo)
+//   node scripts/drive-sharing.mjs --env uat --environment-account   # the old reading: the .env account (may be an abandoned copy)
 //   node scripts/drive-sharing.mjs --env uat --remove   # delete every `anyone` permission
 //   node scripts/drive-sharing.mjs --env uat --restore  # put `anyone: reader` back on every item
 //
@@ -42,15 +43,85 @@ if (WRITE && envName === "test" && !flag("--shared-tree-ok")) {
 }
 
 const env = loadEnv(envName);
-const root = env.GOOGLE_DRIVE_ROOT_FOLDER_ID;
-for (const k of ["GOOGLE_OAUTH_CLIENT_ID", "GOOGLE_OAUTH_CLIENT_SECRET", "GOOGLE_OAUTH_REFRESH_TOKEN"]) {
-  if (!env[k]) {
-    console.error(`${k} is not set for ${envName}.`);
+
+// WHOSE TREE IS MEASURED (#dvtwo). The app reads each shelter's OWN Google account and root folder from the database
+// (decideCredentials / decideRootFolder). This script used to read the ENVIRONMENT's account from .env.<env> instead, so after a
+// shelter moved to its own account it kept answering, cleanly and with exit 0, about the ABANDONED copy.
+// Now: name the shelter with --shelter <key> and it measures the tree the app serves. --environment-account keeps the old
+// reading on purpose, and says so in the header line.
+const si = argv.indexOf("--shelter");
+const shelterKey = si > -1 ? argv[si + 1] : undefined;
+const ENV_ACCOUNT = flag("--environment-account");
+if (ENV_ACCOUNT === !!shelterKey) {
+  console.error(
+    ENV_ACCOUNT
+      ? "Give --shelter <key> or --environment-account, not both."
+      : `Name whose tree to measure: --shelter <key> (the tree the app serves for that shelter), or --environment-account (the account in .env.${envName}, which may be an ABANDONED copy).`,
+  );
+  process.exit(2);
+}
+
+const envRoot = env.GOOGLE_DRIVE_ROOT_FOLDER_ID;
+let creds = { clientId: env.GOOGLE_OAUTH_CLIENT_ID, clientSecret: env.GOOGLE_OAUTH_CLIENT_SECRET, refreshToken: env.GOOGLE_OAUTH_REFRESH_TOKEN };
+let root = envRoot;
+let whose = `ENVIRONMENT account (.env.${envName}), not any shelter's own`;
+if (shelterKey) {
+  // The app's own functions read process.env; give them the environment this run was pointed at, not the shell's.
+  for (const k of ["DRIVE_CREDENTIALS_KEY", "GOOGLE_OAUTH_CLIENT_ID", "GOOGLE_OAUTH_CLIENT_SECRET", "GOOGLE_OAUTH_REFRESH_TOKEN"]) if (env[k]) process.env[k] = env[k];
+  // The app's TypeScript imports without extensions; the repo's own resolve hook lets a script load it (check-script-ts-imports.mjs).
+  (await import("node:module")).register("./test-support/resolve-hooks.mjs", import.meta.url);
+  const { decideCredentials, decideRootFolder } = await import("../src/lib/google/shelter-drive-decide.ts");
+  const { projectRef } = await import("./lib/env.mjs");
+  const lit = (v) => `'${String(v).replace(/'/g, "''")}'`;
+  const r = await fetch(`https://api.supabase.com/v1/projects/${projectRef(env)}/database/query`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${env.SUPABASE_ACCESS_TOKEN}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      read_only: true,
+      query: `select s.id, s.key, s.drive_root_folder_id, s.uses_environment_google, c.oauth_client_id, c.oauth_client_secret_enc, c.refresh_token_enc, c.staged, c.drive_account_email
+        from public.shelters s left join public.shelter_drive_credentials c on c.shelter_id = s.id where s.key = ${lit(shelterKey)}`,
+    }),
+  });
+  if (!r.ok) {
+    console.error(`Database read failed (HTTP ${r.status}). Nothing was measured.`);
     process.exit(2);
   }
+  const row = (await r.json())[0];
+  if (!row) {
+    console.error(`No shelter keyed "${shelterKey}" on ${envName}.`);
+    process.exit(2);
+  }
+  const hasRow = !!row.oauth_client_id || !!row.refresh_token_enc;
+  if (hasRow && !env.DRIVE_CREDENTIALS_KEY) {
+    console.error(`"${shelterKey}" has its own stored Google account on ${envName}, and DRIVE_CREDENTIALS_KEY is not set here, so it cannot be decrypted. Nothing was measured.`);
+    process.exit(2);
+  }
+  let live;
+  try {
+    live = await decideCredentials(
+      hasRow
+        ? { shelter_id: row.id, oauth_client_id: row.oauth_client_id, oauth_client_secret_enc: row.oauth_client_secret_enc, refresh_token_enc: row.refresh_token_enc, staged: row.staged }
+        : null,
+      row.uses_environment_google,
+    );
+  } catch (e) {
+    console.error(`The app could not choose an account for "${shelterKey}": ${e.message} Nothing was measured.`);
+    process.exit(2);
+  }
+  creds = { clientId: live.clientId, clientSecret: live.clientSecret, refreshToken: live.refreshToken };
+  root = decideRootFolder(row.drive_root_folder_id, row.uses_environment_google, envRoot ?? null);
+  whose = `shelter "${shelterKey}" via ${live.source === "env" ? "the ENVIRONMENT account (it has no account of its own)" : `its own account (${row.drive_account_email ?? "email not recorded"})`}`;
+  // The divergence this exists to expose: whenever the two roots differ, say both, so a figure cannot be mistaken for the other tree.
+  if (envRoot && root && envRoot !== root) {
+    console.log(`NOTE: the environment's root (${envRoot}, in the environment's account) is NOT this shelter's root (${root}, ${live.source}). This run measures ${root}.`);
+  }
+}
+if (!creds.clientId || !creds.clientSecret || !creds.refreshToken) {
+  console.error(`No complete Google credentials for ${whose} on ${envName}.`);
+  process.exit(2);
 }
 if (!root) {
-  console.error("GOOGLE_DRIVE_ROOT_FOLDER_ID is not set.");
+  console.error(`No Drive root folder for ${whose} on ${envName}.`);
   process.exit(2);
 }
 
@@ -62,9 +133,9 @@ async function token() {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({
-      client_id: env.GOOGLE_OAUTH_CLIENT_ID,
-      client_secret: env.GOOGLE_OAUTH_CLIENT_SECRET,
-      refresh_token: env.GOOGLE_OAUTH_REFRESH_TOKEN,
+      client_id: creds.clientId,
+      client_secret: creds.clientSecret,
+      refresh_token: creds.refreshToken,
       grant_type: "refresh_token",
     }),
   });
@@ -143,7 +214,7 @@ const changed = tally();
 let skipped = 0;
 const failed = [];
 
-console.log(`Environment: ${envName}   root: ${root}   mode: ${REMOVE ? "REMOVE" : RESTORE ? "RESTORE" : "report only (nothing is changed)"}`);
+console.log(`Environment: ${envName}   measuring: ${whose}   root: ${root}   mode: ${REMOVE ? "REMOVE" : RESTORE ? "RESTORE" : "report only (nothing is changed)"}`);
 
 for await (const item of walk()) {
   const kind = kindOf(item.mimeType);

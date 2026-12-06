@@ -54,3 +54,6 @@ Production's files were **not** individually checked for their own permissions.
 - UAT click-through with a real UAT session: not possible from here. Dev stands in for the receipt path.
 - `--restore` was never exercised (nothing was removed by the script).
 - Production's credential question stays open; the script refuses production until it is settled.
+
+
+> **Addition 2026-12-06 (#dvtwo): which tree this measured.** It read the environment account of the day (`.env.<env>`) for test, UAT and the report on production: the foundation-era account `lannaanimalfoundationbwm@gmail.com` that then held the shelter's files. It is a dated measurement of that tree and was correct on its date. Since the move on 2026-12-05 the shelter reads `cooperjaidee09@gmail.com`, so cite `2026-12-06-drive-sharing-live-tree.md`, not this file, for whether the live Drive is shared.

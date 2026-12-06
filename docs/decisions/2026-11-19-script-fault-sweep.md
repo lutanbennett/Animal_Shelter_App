@@ -51,3 +51,6 @@ product-admin stream's PR passes unless it adds a script with fetch + exit and n
 **Not covered:** a fetch made inside an imported lib, and a `.ts` file imported by a computed path.
 
 `#scimp` is **not ticked**: fault one is closed (listed, safe, guarded); fault two is guarded and 15 fixed, but 9 are at risk.
+
+
+> **Addition 2026-12-06 (#dvtwo): which tree this measured.** It swept scripts for faults and measured no tree; its note on `drive-sharing.mjs` describes the script as it read the environment account (`.env.<env>`), which `--shelter` now replaces. It is a dated measurement of that tree and was correct on its date. Since the move on 2026-12-05 the shelter reads `cooperjaidee09@gmail.com`, so cite `2026-12-06-drive-sharing-live-tree.md`, not this file, for whether the live Drive is shared.

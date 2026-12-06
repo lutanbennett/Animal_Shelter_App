@@ -90,3 +90,6 @@ its consent screen to the `drive.file` scope only, and fix the product name on t
 The assessment price; the refresh-token lifetime in days; the hinge; calendar's class; whether
 `drive.ts` callers beyond the grep touch only app-created files; whether a copy made by one client
 is visible to another.
+
+
+> **Addition 2026-12-06 (#dvtwo): which tree this measured.** It is a scope analysis, not a measurement, but its sharing statements describe the tree in the foundation-era account `lannaanimalfoundationbwm@gmail.com`, before the shelter moved to its own and then the platform account. It is a dated measurement of that tree and was correct on its date. Since the move on 2026-12-05 the shelter reads `cooperjaidee09@gmail.com`, so cite `2026-12-06-drive-sharing-live-tree.md`, not this file, for whether the live Drive is shared.

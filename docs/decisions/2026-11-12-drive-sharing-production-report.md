@@ -23,3 +23,6 @@ Considered a louder banner for production. Not added: the first output line alre
 ## Unchanged
 
 `docs/decisions/2026-11-10-drive-unshare.md` is unchanged and still authoritative. (Briefs and a handover cite it as `2026-11-09`; the real file is dated 2026-11-10.) Lutan locked production's Drive himself on 2026-11-12, so `--remove` is not needed there and its refusal stays absolute.
+
+
+> **Addition 2026-12-06 (#dvtwo): which tree this measured.** Production's tree was read with the dev Google account (it owns all three trees, as this file says), so it measured the foundation-era tree, root `170MwT_wbLbdt0p5Z2BLKGnYB0AigsZ21`. It is a dated measurement of that tree and was correct on its date. Since the move on 2026-12-05 the shelter reads `cooperjaidee09@gmail.com`, so cite `2026-12-06-drive-sharing-live-tree.md`, not this file, for whether the live Drive is shared.
