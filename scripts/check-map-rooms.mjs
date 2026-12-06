@@ -117,7 +117,7 @@ begin
   insert into translations (table_name, row_id, column_name, source_lang, target_lang, source_text, status, text)
     select 'map_rooms', id, 'description', 'en', 'th', 'Harness description', 'approved', 'harness-th'
       from map_rooms where name = 'Harness probe room'
-    on conflict (table_name, row_id, column_name) do update set status = 'approved', text = excluded.text;
+    on conflict (table_name, row_id, column_name, target_lang) do update set status = 'approved', text = excluded.text;
   insert into translations (table_name, row_id, column_name, source_lang, target_lang, source_text, status, text)
     select table_name, gen_random_uuid(), column_name, 'en', 'th', 'harness', 'approved', 'harness-other'
       from translatable_fields where table_name <> 'map_rooms' limit 1;
