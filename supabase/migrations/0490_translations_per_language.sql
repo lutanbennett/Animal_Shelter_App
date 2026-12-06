@@ -30,7 +30,7 @@ create or replace function private.translation_targets(p_source text, p_shelter 
 returns text[]
 language sql
 stable
-security definer
+-- security INVOKER on purpose: it only runs inside queue_translations(), owned by rls_definer, which reads shelters. A definer would need a card check (hard-coded-security).
 set search_path to 'public'
 as $$
   select coalesce(array(

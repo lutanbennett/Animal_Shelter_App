@@ -37,3 +37,7 @@ Counted on dev (`qxkmhwybjggxvsfxsxbd`) before and after applying 0490: **566 ro
 - **`loadTranslations()` keys by `rowId:column`** (`src/lib/translations/queries.ts`), so a second language row would overwrite the first in the map. Same fix: ask for a language.
 - **`platform_content` holds `en`/`th` as columns** (`#ptxlq`); not touched, and `0476` still works because it only calls the trigger function.
 - The Worker (`worker/translations.mjs`) passes `source_lang` and `target_lang` straight to the engine with no filter; confirmed and left alone.
+
+## `private.translation_targets` is security INVOKER, on purpose
+
+First written as `security definer`; the `hard-coded-security` CI check (rightly) fails a definer function that calls no card or Admin function. It does not need to be one: it only runs inside `queue_translations()`, owned by `rls_definer`, which can read `shelters`. Changed to invoker, re-applied to dev (`--forget` then apply), harness green, `prosecdef = false` read back.
