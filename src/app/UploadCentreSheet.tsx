@@ -14,7 +14,7 @@ import { DateInput } from "@/components/DateInput";
 
 const RESIDENT_PATH = /^\/residents\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(\/|$)/i;
 
-type Done = { uploadId: string; type: DocumentType; message: string; href: string | null };
+type Outcome = { file: File; ok: boolean; error?: string; uploadId: string; message: string; href: string | null };
 
 /**
  * The sheet behind the floating control. The person picks the file, says what it is (the type is a value in state, never implied
@@ -36,13 +36,14 @@ export function UploadCentreSheet({
   const residentId = RESIDENT_PATH.exec(pathname)?.[1] ?? null;
   const types = residentId ? residentTypes : neutralTypes;
   const [open, setOpen] = useState(false);
-  const [file, setFile] = useState<File | null>(null);
+  const [files, setFiles] = useState<File[]>([]);
   const [type, setType] = useState<DocumentType | "">("");
   const [folder, setFolder] = useState("");
   const [date, setDate] = useState(todayIso());
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [done, setDone] = useState<Done | null>(null);
+  const [outcomes, setOutcomes] = useState<Outcome[] | null>(null);
+  const [doneType, setDoneType] = useState<DocumentType | "">("");
   // The file stored once in Drive before the person says what it is (/api/uploads/stage); only the staged types are filed from it.
   const [staged, setStaged] = useState<{ driveFileId: string; fileName: string; mimeType: string } | null>(null);
   const [staging, setStaging] = useState(false);
@@ -83,28 +84,30 @@ export function UploadCentreSheet({
     }
   }
 
-  async function submitStaged(chosen: DocumentType, f: File) {
+  const fail = (f: File, error: string): Outcome => ({ file: f, ok: false, error, uploadId: "", message: "", href: null });
+
+  /** One file, start to finish. Never throws and never touches the others: each file's success or failure is its own. */
+  async function submitStaged(chosen: DocumentType, f: File, early: typeof staged): Promise<Outcome> {
     const isBill = BILL_TYPES.includes(chosen);
-    if (!residentId && !isBill) return setError(u.errors.generic);
-    if (chosen === "clinic_visit_report" && !visitId) return setError(u.noVisit);
-    let s = staged;
+    if (!residentId && !isBill) return fail(f, u.errors.generic);
+    if (chosen === "clinic_visit_report" && !visitId) return fail(f, u.noVisit);
+    let s = early;
     if (!s) {
-      // The early upload failed or has not finished: store it now, still before any form or filing.
+      // No early upload (several files, or it failed or has not finished): store it now, still before any form or filing.
       const body = new FormData();
       body.set("file", f);
       const res = await fetch("/api/uploads/stage", { method: "POST", body });
       const json = (await res.json().catch(() => ({}))) as { error?: string; driveFileId?: string; fileName?: string; mimeType?: string };
-      if (!res.ok || !json.driveFileId) return setError(json.error ?? u.errors.generic);
+      if (!res.ok || !json.driveFileId) return fail(f, json.error ?? u.errors.generic);
       s = { driveFileId: json.driveFileId, fileName: json.fileName ?? f.name, mimeType: json.mimeType ?? f.type };
-      setStaged(s);
     }
     const reg = await register((id) => registerStagedUpload({ chosenType: chosen, driveFileId: s.driveFileId, fileName: s.fileName, mimeType: s.mimeType, residentId: isBill ? null : residentId }, id));
-    if (!reg.ok || !("uploadId" in reg)) return setError(reg.ok ? u.errors.generic : (reg.error ?? u.errors.generic));
+    if (!reg.ok || !("uploadId" in reg)) return fail(f, reg.ok ? u.errors.generic : (reg.error ?? u.errors.generic));
     if (chosen === "blood_work") {
       // The activity's own form opens with the file already on it; its Save files the file by reference.
       setOpen(false);
       router.push(`/blood-tests/new?residentId=${residentId}&upload=${reg.uploadId}`);
-      return;
+      return { file: f, ok: true, uploadId: reg.uploadId, message: "", href: null };
     }
     const res = await fetch(`/api/uploads/${reg.uploadId}/attach`, {
       method: "POST",
@@ -116,17 +119,37 @@ export function UploadCentreSheet({
       ),
     });
     const json = (await res.json().catch(() => ({}))) as { error?: string };
-    if (!res.ok) {
-      setDone({ uploadId: reg.uploadId, type: chosen, message: u.stagedNotFiled, href: null });
-      return setError(json.error ?? u.errors.generic);
-    }
-    setDone({
-      uploadId: reg.uploadId,
-      type: chosen,
-      message: isBill ? u.doneBill : chosen === "clinic_visit_report" ? u.doneReport : u.donePhoto,
-      href: isBill ? "/bills" : null,
-    });
+    if (!res.ok) return fail(f, `${u.stagedNotFiled} ${json.error ?? ""}`.trim());
+    return { file: f, ok: true, uploadId: reg.uploadId, message: "", href: isBill ? "/bills" : null };
   }
+
+  /** The direct types: the type's own route stores the file and its record, then the upload is noted. */
+  async function submitDirect(chosen: DocumentType, f: File): Promise<Outcome> {
+    const body = new FormData();
+    body.set("file", f);
+    let url = "/api/bills/new";
+    if (chosen === "resident_photo" || chosen === "shelter_photo") {
+      if (!residentId) return fail(f, u.errors.generic);
+      body.set("category", chosen === "shelter_photo" ? "Shelter" : folder || photoFolders[0] || "");
+      body.set("dateTaken", date);
+      url = chosen === "shelter_photo" ? `/api/photos/shelter/${residentId}` : `/api/residents/${residentId}/photos`;
+    }
+    const res = await fetch(url, { method: "POST", body });
+    const json = (await res.json().catch(() => ({}))) as { error?: string; cardId?: string; attachmentId?: string; driveFileId?: string; mimeType?: string };
+    if (!res.ok || !json.driveFileId) return fail(f, json.error ?? u.errors.generic);
+    const isBill = BILL_TYPES.includes(chosen);
+    const recordId = isBill ? json.cardId : json.attachmentId;
+    if (!recordId) return fail(f, u.errors.generic);
+    const saved = await record((id) =>
+      recordDocumentUpload(
+        { chosenType: chosen, driveFileId: json.driveFileId!, fileName: f.name, mimeType: json.mimeType ?? f.type, residentId: isBill ? null : residentId, recordKind: isBill ? "bills_inbox" : "attachments", recordId },
+        id,
+      ),
+    );
+    // The file and its record are already saved; if only this note failed, say so rather than hide the file.
+    return { file: f, ok: true, uploadId: saved.ok && "uploadId" in saved ? saved.uploadId : "", message: saved.ok ? "" : (saved.error ?? u.errors.generic), href: isBill ? "/bills" : null };
+  }
+
   const input = useRef<HTMLInputElement>(null);
   const record = useWriteCall();
   const discard = useWriteCall();
@@ -134,77 +157,52 @@ export function UploadCentreSheet({
   if (types.length === 0) return null;
 
   function reset() {
-    setFile(null);
+    setFiles([]);
     setType("");
     setError(null);
-    setDone(null);
+    setOutcomes(null);
+    setStaged(null);
     if (input.current) input.current.value = "";
   }
 
   async function submit() {
-    if (!file || !type) return;
+    if (files.length === 0 || !type) return;
+    if (type === "blood_work" && files.length > 1) return setError(u.bloodOneAtATime);
     setBusy(true);
     setError(null);
+    const results: Outcome[] = [];
     try {
-      if (STAGED_TYPES.includes(type)) {
-        await submitStaged(type, file);
-        return;
+      for (const f of files) {
+        try {
+          results.push(STAGED_TYPES.includes(type) ? await submitStaged(type, f, files.length === 1 ? staged : null) : await submitDirect(type, f));
+        } catch {
+          results.push(fail(f, u.errors.generic));
+        }
+        // Sequential on purpose: a flaky phone connection should fail one file, not all of them at once.
       }
-      const body = new FormData();
-      body.set("file", file);
-      let url = "/api/bills/new";
-      if (type === "resident_photo" || type === "shelter_photo") {
-        if (!residentId) return setError(u.errors.generic);
-        body.set("category", type === "shelter_photo" ? "Shelter" : folder || photoFolders[0] || "");
-        body.set("dateTaken", date);
-        url = type === "shelter_photo" ? `/api/photos/shelter/${residentId}` : `/api/residents/${residentId}/photos`;
-      }
-      const res = await fetch(url, { method: "POST", body });
-      const json = (await res.json().catch(() => ({}))) as {
-        error?: string;
-        cardId?: string;
-        attachmentId?: string;
-        driveFileId?: string;
-        mimeType?: string;
-      };
-      if (!res.ok || !json.driveFileId) return setError(json.error ?? u.errors.generic);
-      const isBill = BILL_TYPES.includes(type);
-      const recordId = isBill ? json.cardId : json.attachmentId;
-      if (!recordId) return setError(u.errors.generic);
-      const saved = await record((id) =>
-        recordDocumentUpload(
-          {
-            chosenType: type,
-            driveFileId: json.driveFileId!,
-            fileName: file.name,
-            mimeType: json.mimeType ?? file.type,
-            residentId: isBill ? null : residentId,
-            recordKind: isBill ? "bills_inbox" : "attachments",
-            recordId,
-          },
-          id,
-        ),
-      );
-      setDone({
-        // The file and its record are already saved; if only this note failed, say so rather than hide the file.
-        uploadId: saved.ok && "uploadId" in saved ? saved.uploadId : "",
-        type,
-        message: isBill ? u.doneBill : u.donePhoto,
-        href: isBill ? "/bills" : null,
-      });
-      if (!saved.ok) setError(saved.error ?? u.errors.generic);
-    } catch {
-      setError(u.errors.generic);
+      if (type === "blood_work" && results[0]?.ok) return; // navigated away to the activity's own form
+      setOutcomes(results);
+      setDoneType(type);
     } finally {
       setBusy(false);
     }
   }
 
-  async function wrongType() {
-    if (!done?.uploadId) return;
-    const r = await discard((id) => discardDocumentUpload(done.uploadId, id));
+  /** Keep only the files that failed, in the form, so the person can press Add again for just those. */
+  function retryFailed() {
+    const failed = (outcomes ?? []).filter((o) => !o.ok).map((o) => o.file);
+    setFiles(failed);
+    setOutcomes(null);
+    setStaged(null);
+    setError(null);
+    if (input.current) input.current.value = "";
+  }
+
+  async function wrongType(o: Outcome) {
+    if (!o.uploadId) return;
+    const r = await discard((id) => discardDocumentUpload(o.uploadId, id));
     setError(r.ok ? null : (r.error ?? u.errors.generic));
-    if (r.ok) setDone({ ...done, uploadId: "", message: u.discarded, href: done.href });
+    if (r.ok) setOutcomes((all) => (all ?? []).map((x) => (x === o ? { ...x, uploadId: "", message: u.discarded } : x)));
   }
 
   return (
@@ -227,16 +225,40 @@ export function UploadCentreSheet({
                 <X className="h-5 w-5" aria-hidden />
               </button>
             </div>
-            {done ? (
-              <div className="flex flex-col gap-3 text-sm">
-                <p>{done.message}</p>
-                {error && <p role="alert" className="text-red-700">{error}</p>}
-                {done.href && <Link href={done.href} onClick={() => setOpen(false)} className="font-medium text-primary underline">{u.openInbox}</Link>}
-                {done.uploadId && (
-                  <button type="button" onClick={wrongType} className="self-start text-muted-foreground underline">{u.wrongType}</button>
-                )}
-                <button type="button" onClick={reset} className="self-start rounded border border-border px-3 py-2">{u.another}</button>
-              </div>
+            {outcomes ? (
+              (() => {
+                const landed = outcomes.filter((o) => o.ok);
+                const failed = outcomes.filter((o) => !o.ok);
+                const isBill = doneType !== "" && BILL_TYPES.includes(doneType);
+                const summary =
+                  failed.length > 0
+                    ? landed.length === 0 ? u.nothingAdded : u.partial(landed.length, outcomes.length)
+                    : landed.length === 1
+                      ? isBill ? u.doneBill : doneType === "clinic_visit_report" ? u.doneReport : u.donePhoto
+                      : isBill ? u.doneBills(landed.length) : doneType === "clinic_visit_report" ? u.doneReports(landed.length) : u.donePhotos(landed.length);
+                const href = landed.find((o) => o.href)?.href ?? null;
+                return (
+                  <div className="flex flex-col gap-3 text-sm">
+                    <p>{summary}</p>
+                    {failed.length > 0 && (
+                      <ul role="alert" className="list-disc pl-5 text-red-700">
+                        {failed.map((o, i) => <li key={i}>{o.file.name}: {o.error ?? u.errors.generic}</li>)}
+                      </ul>
+                    )}
+                    {landed.map((o, i) => (
+                      <div key={i} className="flex flex-col gap-1">
+                        {landed.length > 1 && <span>{o.file.name}</span>}
+                        {o.message && <span className={o.uploadId ? "" : "text-muted-foreground"}>{o.message}</span>}
+                        {o.uploadId && <button type="button" onClick={() => void wrongType(o)} className="self-start text-muted-foreground underline">{u.wrongType}</button>}
+                      </div>
+                    ))}
+                    {error && <p role="alert" className="text-red-700">{error}</p>}
+                    {href && <Link href={href} onClick={() => setOpen(false)} className="font-medium text-primary underline">{u.openInbox}</Link>}
+                    {failed.length > 0 && <button type="button" onClick={retryFailed} className="self-start rounded bg-primary px-3 py-2 font-medium text-primary-foreground">{u.retryFailed}</button>}
+                    <button type="button" onClick={reset} className="self-start rounded border border-border px-3 py-2">{u.another}</button>
+                  </div>
+                );
+              })()
             ) : (
               <form
                 className="flex flex-col gap-3 text-sm"
@@ -247,11 +269,14 @@ export function UploadCentreSheet({
               >
                 <label className="flex flex-col gap-1">
                   {u.chooseFile}
-                  <input ref={input} type="file" accept="image/*,application/pdf" onChange={(e) => {
-                      const f = e.target.files?.[0] ?? null;
-                      setFile(f);
-                      if (f) void stage(f);
+                  <input ref={input} type="file" multiple accept="image/*,application/pdf" onChange={(e) => {
+                      const picked = Array.from(e.target.files ?? []);
+                      setFiles(picked);
+                      setStaged(null);
+                      // One file is stored early, as before; several are stored one by one when Add file is pressed.
+                      if (picked.length === 1) void stage(picked[0]);
                     }} />
+                  <span className="text-xs text-muted-foreground">{files.length > 0 ? u.filesChosen(files.length) : u.multipleHint}</span>
                 </label>
                 <label className="flex flex-col gap-1">
                   {u.whatIs}
@@ -286,7 +311,7 @@ export function UploadCentreSheet({
                   </label>
                 )}
                 {error && <p role="alert" className="text-red-700">{error}</p>}
-                <button type="submit" disabled={!file || !type || busy || staging} className="rounded bg-primary px-4 py-2 font-medium text-primary-foreground disabled:opacity-50">
+                <button type="submit" disabled={files.length === 0 || !type || busy || staging} className="rounded bg-primary px-4 py-2 font-medium text-primary-foreground disabled:opacity-50">
                   {busy ? u.sending : u.send}
                 </button>
               </form>

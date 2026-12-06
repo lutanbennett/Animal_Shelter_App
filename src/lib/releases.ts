@@ -70,6 +70,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  "Add a file now takes several files at once. Choose them all together, say what they are once, and each one is added; if some do not go through, you are told which, and can try just those again.",
   { text: "Management → Health schedule is a new report of the blood tests and vaccinations that are overdue or coming up in the next 7, 14, 30 or 60 days, with Print and Download CSV. An animal never tested or never given a mandatory vaccine counts as overdue, except in its first 14 days at the shelter, when it is listed as a new arrival instead.", cards: ["view_health_schedule"] },
 ];
 
