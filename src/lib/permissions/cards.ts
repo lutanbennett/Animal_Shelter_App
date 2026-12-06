@@ -514,7 +514,8 @@ const NEW_CARDS: Record<NewCardKey, NewCard> = {
       { activity: "medical.blood_tests", level: "read" },
       { activity: "medical.immunizations", level: "read" },
     ],
-    opens: "/management/health-schedule",
+    // The Management hub until the page exists; the page stream of #bvsch points this at /management/health-schedule.
+    opens: "/management",
   },
 };
 

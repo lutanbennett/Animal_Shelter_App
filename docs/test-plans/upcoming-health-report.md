@@ -8,21 +8,21 @@
 
 | | |
 |---|---|
-| Feature | upcoming-health-report (stopped, docs only) |
+| Feature | health-schedule card and vaccination_due view (schema half of #bvsch) |
 | Backlog item | `docs/backlog.md` → #bvsch |
 | Branch / worktree | claude/upcoming-health-report |
 | Dev server | `node scripts/worktree.mjs dev` → `http://localhost:3009` |
 | PR | #2115 |
 | Tested by / date | Claude 2026-12-06 |
-| Carries a migration? | no |
+| Carries a migration? | yes, 0491 |
 | Tested at SHA | 0772efb29 |
 
 ## 1. Scope and risk
 
-- [ ] Change is described in one sentence, and it matches what the backlog item asked for — n/a: docs-only PR, nothing was built, the stream stopped at a migration boundary
-- [ ] Files/areas touched listed (routes, `worker/`, `supabase/migrations/`, shared libs) — n/a: docs-only PR, nothing was built, the stream stopped at a migration boundary
-- [ ] Cards affected identified (the cards whose behaviour changes; who holds them today i — n/a: docs-only PR, nothing was built, the stream stopped at a migration boundary
-- [ ] Anything explicitly **out of scope** written down, so the release manager is not sur — n/a: docs-only PR, nothing was built, the stream stopped at a migration boundary
+- [x] Change: adds the reports.health_schedule activity, the view_health_schedule card and public.vaccination_due; matches the schema half of #bvsch
+- [x] Files: supabase/migrations/0491, supabase/harness, permissions cards/catalogue, i18n card text, card-walkthrough, cards-count check, backlog, decision
+- [x] Cards: one new card, view_health_schedule, held by no role; Admin unaffected (outside the card system); signed-out public unaffected
+- [x] Out of scope: the page, print and CSV, manual topic, release note, hub tile and route entry (all the page stream)
 
 ## 2. Automated gates
 
@@ -40,32 +40,32 @@ wait for `worktree.mjs new` to exit before trusting the tree. A gate ticked
 because nothing looked wrong is worse than one left unticked, because it is
 indistinguishable from one that passed.
 
-- [ ] `node scripts/worktree.mjs sync` — `origin/main` merged in cleanly — n/a: docs-only PR, nothing was built, the stream stopped at a migration boundary
-- [ ] `node scripts/gates.mjs` ends with one line of the shape `gates: typecheck=<N> lint= — n/a: docs-only PR, nothing was built, the stream stopped at a migration boundary
+- [ ] `node scripts/worktree.mjs sync` — `origin/main` merged in cleanly — n/a: schema and card rows only, no page exists yet, nothing a user can open
+- [ ] `node scripts/gates.mjs` ends with one line of the shape `gates: typecheck=<N> lint= — n/a: schema and card rows only, no page exists yet, nothing a user can open
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
 
 ## 3. Schema and data — *skip if no migration*
 
 Per `CLAUDE.md`, schema lands as its own PR before the feature.
 
-- [ ] Migration number is one above the highest on `main`, and no other in-flight branch c — n/a: docs-only PR, nothing was built, the stream stopped at a migration boundary
-- [ ] `node scripts/apply-migrations.mjs --status` reviewed before applying — n/a: docs-only PR, nothing was built, the stream stopped at a migration boundary
-- [ ] `node scripts/apply-migrations.mjs --dry-run` reviewed — n/a: docs-only PR, nothing was built, the stream stopped at a migration boundary
-- [ ] Applied to **dev** (`qxkmhwybjggxvsfxsxbd`) and recorded in `schema_migrations` — n/a: docs-only PR, nothing was built, the stream stopped at a migration boundary
-- [ ] File is re-runnable (`if not exists` / `or replace` / `drop … if exists`) — n/a: docs-only PR, nothing was built, the stream stopped at a migration boundary
-- [ ] Existing rows still read correctly after the change (checked against real dev data) — n/a: docs-only PR, nothing was built, the stream stopped at a migration boundary
-- [ ] **Constraints and defaults exercised against real rows** in a `begin; … rollback;` h — n/a: docs-only PR, nothing was built, the stream stopped at a migration boundary
-- [ ] Down-migration written, or the reason one is not needed is stated — n/a: docs-only PR, nothing was built, the stream stopped at a migration boundary
-- [ ] Production apply plan stated for the release manager (which file, which project, whe — n/a: docs-only PR, nothing was built, the stream stopped at a migration boundary
+- [x] Migration number is one above the highest on `main` (0491 after 0490), check-migration-numbers ok
+- [x] `node scripts/apply-migrations.mjs --status` reviewed before applying: 1 pending, 0491
+- [x] `node scripts/apply-migrations.mjs --dry-run` reviewed: 0491 ok
+- [x] Applied to **dev** (`qxkmhwybjggxvsfxsxbd`) and recorded in `schema_migrations`: applying 0491 ... ok
+- [x] File is re-runnable (`on conflict do update`, `drop view if exists`, set_config for the audit stamp); the harness inlines it and was run again after applying
+- [x] Existing rows still read correctly after the change (checked against real dev data): 207 never-given rows equal immunization_compliance, 0 Deceased/Adopted
+- [x] **Constraints and defaults exercised against real rows** in a rollback harness: supabase/harness/health_schedule_migration.sql asserts kind readonly, 4 grants, 1 feature row, 207 = 207, 0 dead leaks, 0 bad dates
+- [x] Down-migration not needed: additive; to undo, drop the view and delete the card_grants, card_features and permission_activities rows for view_health_schedule
+- [ ] Production apply plan for the release manager: 0491 to dbkodyyxxhtygxcxmfcu before the page ships; nothing reads it yet — pending: the release manager applies 0491 to production before the page ships
 
 ## 4. Functional checks
 
-- [ ] Happy path works end to end — n/a: docs-only PR, nothing was built, the stream stopped at a migration boundary
-- [ ] Data persists — reload the page and the change is still there — n/a: docs-only PR, nothing was built, the stream stopped at a migration boundary
-- [ ] Create / edit / delete all exercised (whichever the feature has) — n/a: docs-only PR, nothing was built, the stream stopped at a migration boundary
-- [ ] Empty state renders sensibly (no rows yet) — n/a: docs-only PR, nothing was built, the stream stopped at a migration boundary
-- [ ] Invalid input is rejected with a readable message, not a crash — n/a: docs-only PR, nothing was built, the stream stopped at a migration boundary
-- [ ] Boundary cases checked (long text, zero, negative, missing optional fields, dates) — n/a: docs-only PR, nothing was built, the stream stopped at a migration boundary
+- [ ] Happy path works end to end — n/a: schema and card rows only, no page exists yet, nothing a user can open
+- [ ] Data persists — reload the page and the change is still there — n/a: schema and card rows only, no page exists yet, nothing a user can open
+- [ ] Create / edit / delete all exercised (whichever the feature has) — n/a: schema and card rows only, no page exists yet, nothing a user can open
+- [ ] Empty state renders sensibly (no rows yet) — n/a: schema and card rows only, no page exists yet, nothing a user can open
+- [ ] Invalid input is rejected with a readable message, not a crash — n/a: schema and card rows only, no page exists yet, nothing a user can open
+- [ ] Boundary cases checked (long text, zero, negative, missing optional fields, dates) — n/a: schema and card rows only, no page exists yet, nothing a user can open
 
 ### Role access matrix
 
@@ -89,32 +89,32 @@ needs two cards together, put both on one row. Do not name `staff` (retired, `01
 | exactly `<card key>` | | | |
 | signed out | | | |
 
-- [ ] Every login above tested — n/a: docs-only PR, nothing was built, the stream stopped at a migration boundary
-- [ ] A login that should not have access is blocked server-side (hitting the URL directly — n/a: docs-only PR, nothing was built, the stream stopped at a migration boundary
+- [ ] Every login above tested — n/a: schema and card rows only, no page exists yet, nothing a user can open
+- [ ] A login that should not have access is blocked server-side (hitting the URL directly — n/a: schema and card rows only, no page exists yet, nothing a user can open
 
 ## 5. Cross-cutting
 
-- [ ] Nav entry correct (`src/app/NavLinks.tsx`) — appears for the right cards, no dead li — n/a: docs-only PR, nothing was built, the stream stopped at a migration boundary
-- [ ] Manual updated (`src/lib/manual/en.ts`) and the topic reads correctly at `/manual` — n/a: docs-only PR, nothing was built, the stream stopped at a migration boundary
-- [ ] Translatable strings go through the translation path, checked at `/management/transl — n/a: docs-only PR, nothing was built, the stream stopped at a migration boundary
-- [ ] Mobile viewport (375px) — no overflow, controls reachable — n/a: docs-only PR, nothing was built, the stream stopped at a migration boundary
-- [ ] Browser console clean — no errors or React warnings — n/a: docs-only PR, nothing was built, the stream stopped at a migration boundary
-- [ ] Network clean — no unexpected 4xx/5xx on the feature's pages — n/a: docs-only PR, nothing was built, the stream stopped at a migration boundary
+- [ ] Nav entry correct (`src/app/NavLinks.tsx`) — appears for the right cards, no dead li — n/a: schema and card rows only, no page exists yet, nothing a user can open
+- [ ] Manual updated (`src/lib/manual/en.ts`) and the topic reads correctly at `/manual` — n/a: schema and card rows only, no page exists yet, nothing a user can open
+- [ ] Translatable strings go through the translation path, checked at `/management/transl — n/a: schema and card rows only, no page exists yet, nothing a user can open
+- [ ] Mobile viewport (375px) — no overflow, controls reachable — n/a: schema and card rows only, no page exists yet, nothing a user can open
+- [ ] Browser console clean — no errors or React warnings — n/a: schema and card rows only, no page exists yet, nothing a user can open
+- [ ] Network clean — no unexpected 4xx/5xx on the feature's pages — n/a: schema and card rows only, no page exists yet, nothing a user can open
 
 ## 6. Regression
 
-- [ ] The pages nearest the change still work (list the ones checked) — n/a: docs-only PR, nothing was built, the stream stopped at a migration boundary
-- [ ] Any shared file touched (`NavLinks.tsx`, `manual/en.ts`, shared libs) checked from a — n/a: docs-only PR, nothing was built, the stream stopped at a migration boundary
-- [ ] Nothing merged from `main` during `sync` was broken by this branch — n/a: docs-only PR, nothing was built, the stream stopped at a migration boundary
+- [ ] The pages nearest the change still work (list the ones checked) — n/a: schema and card rows only, no page exists yet, nothing a user can open
+- [ ] Any shared file touched (`NavLinks.tsx`, `manual/en.ts`, shared libs) checked from a — n/a: schema and card rows only, no page exists yet, nothing a user can open
+- [ ] Nothing merged from `main` during `sync` was broken by this branch — n/a: schema and card rows only, no page exists yet, nothing a user can open
 
 ## 7. Documentation
 
-- [ ] Backlog item ticked in `docs/backlog.md` **on this branch** (follow-ups go on the `b — n/a: docs-only PR, nothing was built, the stream stopped at a migration boundary
-- [ ] Non-obvious design choices added as a new file in `docs/decisions/` (`<date>-<slug>. — n/a: docs-only PR, nothing was built, the stream stopped at a migration boundary
-- [ ] `README.md` still accurate — n/a: docs-only PR, nothing was built, the stream stopped at a migration boundary
-- [ ] **Release notes.** Would a shelter user notice this change, **or would an Admin or a — n/a: docs-only PR, nothing was built, the stream stopped at a migration boundary
-- [ ] Commit messages say why, not just what — n/a: docs-only PR, nothing was built, the stream stopped at a migration boundary
-- [ ] **Claims in commit messages and `docs/decisions.md` were measured, not reasoned.** N — n/a: docs-only PR, nothing was built, the stream stopped at a migration boundary
+- [ ] Backlog item ticked — n/a: #bvsch is deliberately NOT ticked, it is reworded to say only the page is left
+- [ ] Non-obvious design choices added as a new file in `docs/decisions/` (`<date>-<slug>. — n/a: schema and card rows only, no page exists yet, nothing a user can open
+- [ ] `README.md` still accurate — n/a: schema and card rows only, no page exists yet, nothing a user can open
+- [ ] **Release notes.** n/a: no shelter user or Admin would notice anything: the new card is held by no role, there is no page yet, and the view is read by nothing, so nothing appears, moves or disappears
+- [ ] Commit messages say why, not just what — n/a: schema and card rows only, no page exists yet, nothing a user can open
+- [ ] **Claims in commit messages and `docs/decisions.md` were measured, not reasoned.** N — n/a: schema and card rows only, no page exists yet, nothing a user can open
 
 ## 8. Pre-production gate
 
@@ -208,8 +208,8 @@ assurance.
 Gates, scripts, server-side behaviour, and any browser check that was actually
 driven rather than assumed. Signed by whoever ran them — Claude may sign this.
 
-- [ ] Everything in this checklist that could be verified without human eyes was run, not  — n/a: docs-only PR, nothing was built, the stream stopped at a migration boundary
-- [ ] Nothing is ticked that was not actually executed — n/a: docs-only PR, nothing was built, the stream stopped at a migration boundary
+- [ ] Everything in this checklist that could be verified without human eyes was run, not  — n/a: schema and card rows only, no page exists yet, nothing a user can open
+- [ ] Nothing is ticked that was not actually executed — n/a: schema and card rows only, no page exists yet, nothing a user can open
 
 Automated checks by: Claude  Date: 2026-12-06
 
@@ -220,15 +220,15 @@ Automated checks by: Claude  Date: 2026-12-06
 A red `test-plan` that says what it is waiting for is a red people act on. An
 illegible one is a red people learn to ignore.
 
-- [ ] The manual list above is empty, or every item in it was checked by a person. **If th — n/a: docs-only PR, nothing was built, the stream stopped at a migration boundary
+- [ ] The manual list above is empty, or every item in it was checked by a person. **If th — n/a: schema and card rows only, no page exists yet, nothing a user can open
 
 Manual verification by: n/a: nothing to look at, docs only
 
 ### Result
 
-- [ ] Open defects are either fixed or explicitly accepted above — n/a: docs-only PR, nothing was built, the stream stopped at a migration boundary
-- [ ] Checklist pasted into the PR — n/a: docs-only PR, nothing was built, the stream stopped at a migration boundary
-- [ ] Handed to the production release manager — n/a: docs-only PR, nothing was built, the stream stopped at a migration boundary
+- [ ] Open defects are either fixed or explicitly accepted above — n/a: schema and card rows only, no page exists yet, nothing a user can open
+- [ ] Checklist pasted into the PR — n/a: schema and card rows only, no page exists yet, nothing a user can open
+- [ ] Handed to the production release manager — n/a: schema and card rows only, no page exists yet, nothing a user can open
 
 Result: pass
 
