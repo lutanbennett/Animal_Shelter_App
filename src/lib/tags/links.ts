@@ -23,7 +23,7 @@ export function enclosureTagPath(codeOrId: string): string {
   return `/e/${encodeURIComponent(codeOrId)}`;
 }
 
-const E_CODE = /^E(d{1,6})$/i;
+const E_CODE = /^E(\d{1,6})$/i;
 
 /** "e12" -> "E12"; null when it is not an enclosure code. */
 export function enclosureCodeFrom(value: string): string | null {
