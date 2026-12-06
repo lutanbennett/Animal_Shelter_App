@@ -1,162 +1,192 @@
-# Planner handover — edition `780`, 2026-12-05
+# Planner handover — edition `781`, 2026-12-06
 
-**A DELTA against `779`.** It covers **fifteen planned streams merged on 2026-12-05**, in five batches
-of three, planned by one chat across two plans (the second after Lutan rewrote his priorities at
-10:38Z). **Twelve have figures; three posted none** — see the bands section, where the pattern in the
-three is itself the finding.
+**A DELTA against `780`.** It covers **ten planned streams merged since that edition** — batch 3 of
+2026-12-05's second plan, then batches 1 and 2 and the first of batch 3 of a new plan written in one chat
+on 2026-12-06. **All ten posted a `stream-usage:` comment. That is the first complete set any edition has
+had**, and after `780`'s 20% unmeasured it is the most useful change here.
 
-**`779` was written early, at three streams, because the planner chat had become measurable on the
-machine. This one is at the normal trigger.** Nothing in `779`'s machine-load, Defender or
-archiving sections is contradicted here; none of it was re-measured, so treat those readings as dated
-rather than disproved.
+**Nothing in `780`'s machine-load, Defender or archiving sections was re-measured; treat those readings as
+dated rather than disproved.** Its retraction about instrument SCOPE held up again today and is quoted below.
 
 ---
 
 ## FOR YOUR FIRST TURN
 
-- **⚠ PRODUCTION IS SIX MIGRATIONS BEHIND: it is at `0481_hero_words.sql` (482 applied), `main` is at
-  `0487`.** Pending: `0482_adoption_update_submissions`, `0483_adoption_update_channel_website`,
-  `0484_shelter_own_words`, `0485_trial_sample_wipe_press`, `0486_shelter_colour_scheme`,
-  `0487_shelter_export_requests`. Read it yourself with
-  `node scripts/check-production.mjs schema-version` — it moved six times in one day. **`0487` must be
-  applied before the shelter-export Pi job is installed**, and `0485` before the sample-wipe press is
-  pressed on production.
-- **One open PR: #2105** (`project-accounts-decision`), opened while this edition was being written. `main` clean at `f56d54571`. **45 open items.**
-- **Batch 3 of the second plan is RUNNING** — he opened all three himself: `remove-shelter-press` (3001,
-  carries the migration), `designed-mail` (3002), `project-accounts-decision` (3005, already at PR #2105).
-  **Do not re-plan them and do not touch their branches** — he agreed all three, and each owns its files.
-  **Measure them in the NEXT edition**, not this one: they are the first three of the next complete set.
-- **BATCH SIZE IS NO LONGER UNSETTLED IN PRACTICE: it is three.** `779` said to ask or follow the
-  skill. Five batches of three ran on 2026-12-05 without comment, and he asked for "the next batch"
-  twice. **Follow the skill; do not put it to him again unless he raises it.**
-- **HE OPENS THE SESSIONS HIMSELF BY DEFAULT** (his decision of 2026-12-04, now in `CLAUDE.md` and the
-  skill). Hand back folder + port + dials and **stop**. He asked once on 2026-12-05 for them to be
-  started and they were; that was his ask, not a new default. **Do not ask every time.**
-- **Lutan's own hands:** the six migrations above; the production **Worker deploy** that is the whole of
-  what `#trlgs` is still waiting for (see the retraction below); the console **Key** field in a browser
-  (`#cvkey`); the three Supabase **auth mail templates**, once `designed-mail` hands them over; and
-  everything `779` and `776` listed that is still open.
+- **⚠ PRODUCTION IS NOW TEN MIGRATIONS BEHIND, UP FROM SIX.** It is still at `0481_hero_words.sql`
+  (482 applied); `main` is at `0491`. Pending: `0482_adoption_update_submissions`,
+  `0483_adoption_update_channel_website`, `0484_shelter_own_words`, `0485_trial_sample_wipe_press`,
+  `0486_shelter_colour_scheme`, `0487_shelter_export_requests`, `0488_remove_shelter_press`,
+  `0489_blood_test_due`, `0490_translations_per_language`, `0491_health_schedule_card`. Read it yourself
+  with `node scripts/check-production.mjs schema-version`. **`0489`, `0490` and `0491` must all be applied
+  before the upcoming-health-report page ships**, `0487` before the shelter-export Pi job is installed, and
+  `0485` before the sample-wipe press is pressed. **Ten is not ten times the risk of one, but it is ten
+  files in one run — say so when you offer it, and read `--status --env production` first.**
+- **BATCH 3 OF TODAY'S PLAN IS PART-MERGED. Do not re-plan it and do not touch the two live branches:**
+  `shelter-export-key` (3014) **merged as #2120**; `product-site-drive-home` (3012, `#pdsit` + `#icnlf`'s
+  guard) and `where-the-money-goes` (3013, `#cstrn`) are still open with no PR yet. `.plan-day.md` holds the
+  tables. **The migration slot for that batch is FREE** — `shelter-export-key` handed it back on purpose.
+- **One open PR this session did not open: #2119 `claude/front-door-flag`** (*"Front door: hide the chooser
+  for console holders"*, `#cjnav`), opened 2026-12-06 01:40Z, **not from any plan**, so no stream owns it.
+  **56 open items.**
+- **`.plan-day.md` WAS WRITTEN THIS TIME**, in the turn after the list, and the chain `779` and `780` both
+  recorded is broken. **It is also what let the planner answer "what is batch 2" from its own notes rather
+  than from him.** Keep doing it; it is the cheapest rule in the skill.
+- **Lutan's own hands:** the ten migrations above; the production **Worker deploy**;
+  **`CLOUDFLARE_WORKERS_DOMAIN_TOKEN`, which is set nowhere** (found 2026-12-06 — it is now the whole of
+  what `#shdom` and `#lcalg` wait on, and both were retagged `waiting:lutan` on that evidence); the three
+  Supabase **auth mail templates**; and everything `779` and `776` listed that is still open.
 
 ---
 
-## THE DAY'S ONE PROCESS FAULT, AND IT IS A BOOKKEEPING FAULT
+## THE DAY'S ONE PROCESS FAULT, AND IT IS A SPECIFICATION FAULT IN A BRIEF THE PLANNER WROTE
 
-**He was asked to approve a batch he had already approved.** His words: *"Why are you proposing again ?
-The process is you propose once at the beginning of the batches. We seem to have lost our process"*.
+**A NEW CARD IS A MIGRATION. The `upcoming-health-report` brief asked for one and forbade
+`supabase/migrations/` in the same document**, because the batch's only slot was held by
+`translations-one-per-field`. The stream stopped at the boundary exactly as told, built nothing, and opened
+PR #2115 titled `[unfinished]`.
 
-**The cause was not a misread rule. `.plan-day.md` had never been written for the corrected plan**, so
-the planner's own record still held a superseded batch table, and when it needed to know what batch 2
-was, **it went to him instead of to its own bookkeeping.** `779` listed the same omission for
-2026-12-03 — *"`.plan-day.md` for 2026-12-03 was never written"* — so this is the second edition in a
-row where the only process failure traces to that file being skipped.
+**What the planner had missed:** a card is database rows, not a line in `cards.ts`.
+`0317_expense_report_card.sql` is the model — `permission_activities`, `card_grants`, `card_features` — and
+`has_permission()` reads those rows. The stream also found the second half:
+`private.immunization_compliance` cannot be selected from the app client, so reaching it is a migration too.
+**So `#bvsch` was schema-first TWICE, and the planner read *"the schema half landed"* as *"all the schema is
+done"*.**
 
-**The rule, stated so it cannot be deferred:** step (e)'s paperwork happens in the turn **after** the
-list, not in the turn after that, and **not when there is a spare moment.** The list ends a turn; the
-next turn writes the file. A planner that has given a list and not yet written `.plan-day.md` is one
-message away from asking him something it already knows.
+**The skill already says this** — step 5.4: *"a NEW CARD cannot be split … A card item is one stream
+carrying its own migration."* **It was read and not applied, because the card was deliverable 2 of an app
+brief rather than the item's headline.** **The test to apply next time, in one line: "does this need a
+card?" is the same question as "does this need a migration?"**
 
----
-
-## NO BRIEF NAMES A MIGRATION NUMBER. EVER.
-
-**`shelter-own-words` was briefed with `0482` and collided.** `adopter-update-schema` merged `0482` and
-`0483` while the batch was building, and the stream had already applied its file to dev under the old
-name — dev showed *"Applied here, no file on origin/main: 1 — 0482_shelter_own_words.sql"*. It was
-caught from `worktree.mjs sync`'s own output before the stream pushed, renamed to `0484`, and re-applied.
-
-**The number belongs to `main` and is settled at commit time by `check-migration-numbers.mjs`.** A brief
-that names one is asserting a fact about a future `main`. Both batch-3 briefs written since say so in
-their own words, and **no brief names a number again.** The stream was told **not** to mark
-`rescoped=yes`: a filename changed, not the size of the job.
+It cost one stream's stop, one re-brief and one of Lutan's turns. **It is the `upload-centre-types` lesson
+again — a wrong constraint in a brief costs more than no brief** — and the running tally of that hypothesis
+is now **three held, four failed**.
 
 ---
 
-## THE BANDS: TWELVE FIGURES, SIX INSIDE, FOUR OVER, TWO UNDER
+## TWO BRIEF DEVICES FIRED THIS EDITION. BOTH WERE RECOMMENDED BY `780` OR WRITTEN AGAINST ITS FINDINGS.
+
+**(1) `780`'s one recommended brief-block change was made, and it fired the same day.** It asked for the
+usage comment to sit where a blocked stream still reaches it. It was added to the stop-rule block before
+these briefs were written, and **PR #2115 carries TWO comments**:
+
+- `tokens=184145 … merged=not-merged … rescoped=yes finished=blocked`
+- `tokens=215891 … merged=2026-12-06T01:21Z … rescoped=yes finished=yes`
+
+**So the stream that gave up reported its figure on the way out, and reported again when it was re-scoped
+and finished.** Keep the block. It is why this edition has ten figures from ten streams.
+
+**(2) A BRIEF WITH TWO BRIEFED OUTCOMES, ONE OF WHICH IS "DO NOT BUILD IT".** `shelter-export-key`'s first
+deliverable was to answer Lutan's own question — *"Does it need to be encrypted at all?"* — in writing,
+recommend one option, and **stop without writing the migration if the answer was "keep as is", handing the
+slot back.** It did exactly that, in **150,058 against a 150–185k band**, and `#shkey` closed as a decision
+with the re-wrap written into `docs/shelter-offboarding.md`.
+
+**This is NOT the `staged-upload-sweep` shape and must not be read as one.** That stream came under by
+delivering less than it was briefed. This one delivered one of the two outcomes the brief named. **The
+device worth copying: when an item's real content is a decision, make the decision deliverable 1 and write
+the not-building branch into the brief, including what happens to the migration slot.**
+
+---
+
+## TWO MIGRATIONS IN ONE BATCH, SEQUENCED ON PURPOSE — IT WORKED
+
+`CLAUDE.md` forbids planning two migration-carrying streams in one batch *expecting both green*. Batch 2
+ended with two anyway, because the re-scoped `upcoming-health-report` needed one. **It was sequenced rather
+than raced:** the stream was told to write its SQL but not number or apply it, to watch
+`gh pr list --state all --head claude/translations-one-per-field` itself, and then to sync and let
+`check-migration-numbers.mjs` settle the number.
+
+**Result: `0490_translations_per_language` then `0491_health_schedule_card`, no rename, no collision, both
+applied to dev.** Compare `780`, where `shelter-own-words` was briefed with `0482`, collided, and had to be
+renamed to `0484` after it had already been applied to dev.
+
+**The rule to carry forward: a second migration in one batch is survivable when the SECOND one waits in
+writing. It is not survivable when both are briefed as if the slot were theirs.**
+
+---
+
+## THE BANDS: TEN COMMENTS, EIGHT BAND READINGS, FOUR INSIDE, TWO OVER, TWO UNDER
 
 | stream | actual | band | verdict |
 |---|---|---|---|
-| `trial-host-actions` | 173,160 | 143–175k | inside |
-| `shelter-own-logo` | 178,960 | 150–185k | inside |
-| `upload-centre-types` | **218,502** | 170–210k | **over 8.5k (4%)** |
-| `account-holder-messaging-ids` | 171,993 | 143–170k | over 2k (1%) |
-| `upload-centre-older-types` | 198,783 | 185–225k | inside |
-| `shelter-own-words` | **214,544** | 165–195k | **over 19.5k (10%)** |
-| `shdom-what-is-left` | 156,909 | 145–190k | inside |
-| `trial-wipe-press` | **222,207** | 170–215k | **over 7k (3%)** |
-| `staged-upload-sweep` | 154,800 | 170–215k | **under 15k** |
-| `shelter-theme-colours` | **223,486** | 170–200k | **over 23k (12%)** |
-| `price-on-the-page` | 171,025 | 150–190k | inside |
-| `shelter-export-job` | 221,299 | 240–300k | **under 19k** |
+| `remove-shelter-press` | 200,508 | 220–280k | **under 19.5k** |
+| `designed-mail` | 201,469 | 200–250k | inside |
+| `project-accounts-decision` | **unmeasured** | — | `rescoped=yes`, no figures |
+| `second-shelter-walk` | **159,515** | 200–260k | **under 40.5k (20%)** |
+| `staged-orphan-sweep` | **194,478** | 145–180k | **over 14.5k (8%)** |
+| `blood-due-schema` | 154,026 | 150–175k | inside |
+| `upcoming-health-report` | 215,891 | 190–240k | `rescoped=yes` — **not a band reading** |
+| `translations-one-per-field` | 211,726 | 175–215k | inside |
+| `kennel-tag-models` | **183,420** | 130–165k | **over 18.4k (11%)** |
+| `shelter-export-key` | 150,058 | 150–185k | inside, at the bottom |
 
-All `claude-sonnet-5-5`/`low`, matching their bands' dials. **None compacted, none rescoped, all
-finished.**
+All `claude-sonnet-5-5`/`low`, matching their bands' dials. **None compacted.** Two rescoped, one unmeasured.
 
-**THE TWO UNDERS ARE THE USEFUL READINGS, AND THEY POINT THE SAME WAY.**
-`shelter-export-job` was the day's largest brief — a migration, a Pi job with units and a declaration,
-a console press — **and it came in 8% under a 240–300k band.** Its brief quoted the neighbouring
-press's decision file, named the instruments by path, and put its three genuinely open questions in the
-numbered deliverables as questions. The stream answered all three in its decision file and built
-nothing else. **`staged-upload-sweep` came under by delivering less than briefed** (a read-only report),
-which is a different thing and must not be read as efficiency.
+**THE BIG UNDER IS NOT EFFICIENCY, AND IT IS THE SAME SHAPE AS `780`'s `staged-upload-sweep`.**
+`second-shelter-walk` came in **20% under** because it could not do the job:
+`CLOUDFLARE_WORKERS_DOMAIN_TOKEN` is set nowhere, so the own-address walk was never driven. **A stream that
+cannot reach its apparatus bands like a smaller stream and must never be read as a cheaper one.**
+`remove-shelter-press`'s under is the ordinary kind.
 
-**Against that, `upload-centre-types`' overrun was a SPECIFICATION fault, not an estimating one:** the
-schema half's spec was wrong in one place (`chosen_type` is `NOT NULL`, so the row cannot exist before
-the pick), and **a wrong constraint in a brief costs more than no brief.** On the running tally the
-spec-discount hypothesis is now **three held, three failed** — still not a rule, and still worth one
-line per edition rather than a conclusion.
+**BOTH OVERRUNS WERE PREDICTED IN THEIR OWN BAND PARAGRAPHS, WHICH IS A FAILURE OF PRICING AND NOT OF
+FORESIGHT.** `kennel-tag-models`'s band said *"what could make it bigger is deliverable 5"* — what the
+MakerWorld model takes as input — and that is where it went, plus a real bug it found and fixed.
+`staged-orphan-sweep`'s brief named the age and the cadence as open questions and the stream answered both.
+**Naming the unknown is not pricing it. `780` said the same and the band was still written too tight: if a
+band paragraph names an unknown, raise the top until the band contains it.**
 
-**The floor, `tokens − messages`, from the complete set of twelve: 98,119 · 100,790 · 101,223 ·
-101,223 · 102,020 · 102,417 · 104,228 · 104,746 · 105,195 · 105,662 · 106,202 · 106,543** — so
-**~98.1–106.5k**, median ~103k, against `779`'s ~101.9–102.3k. **`101,223` appears twice to the digit,
-from two different briefs in the same batch**; `779` saw the same thing and `778` before it. **Record
-the repeats; offer no cause.**
+**The floor, `tokens − messages`, from the complete set: 101,223 · 101,223 · 101,672 · 101,984 · 102,105 ·
+102,105 · 104,382 · 104,855 · 105,167** — so **~101.2–105.2k**, median **102,105**, against `780`'s
+~98.1–106.5k.
 
----
-
-## THREE OF FIFTEEN POSTED NO `stream-usage:` COMMENT — AND THE THREE HAVE SOMETHING IN COMMON
-
-`second-shelter-proof` (#2099), `shelter-identity-remainder` (#2096) and `adopter-signposting` (#2103)
-posted nothing. **Searched every transcript, archived included, for each slug: no session ever wrote the
-line**, so this is a skipped step and not a failed `gh pr comment`. All three are `unmeasured` — **never
-a guess, never a neighbour's figure.**
-
-**#2099's title is `[unfinished] Second-shelter proof: storage and address need Lutan's presses`.** So at
-least one of the three stopped early — **which is exactly the case `finished=blocked` exists to record,
-and exactly the case that never reaches the finishing sequence to record it.** 20% unmeasured is the
-highest rate any edition has recorded.
-
-**What to do about it, in the brief rather than in prose:** the finishing block is already last in every
-brief. **Put the usage comment where a blocked stream still reaches it** — alongside "if you are told to
-stop, stop" — so a stream that gives up reports its figure on the way out. Not yet done; it is the one
-brief-block change this edition recommends.
+**TWO PAIRS OF EXACT REPEATS IN ONE SET, AND ONE OF THEM MATCHES YESTERDAY'S.** `101,223` appears twice to
+the digit, from two different briefs (`second-shelter-walk`, `translations-one-per-field`) — **and it is the
+same number `780` saw twice on 2026-12-05.** `102,105` likewise appears twice (`staged-orphan-sweep`,
+`shelter-export-key`). `779` and `778` recorded repeats too. **Record it; offer no cause.** The blocked
+first reading of #2115 was 101,102, inside the same band.
 
 ---
 
-## A CLAIM THE PLANNER MADE AND RETRACTED, AND WHY IT MATTERS MORE THAN THE CLAIM
+## FINDINGS THE STREAMS REPORTED AND ONLY A PLANNER CAN FILE
 
-He was told **"no `trial-*` host is attached in production at all"**, from
-`scripts/check-deployed-hosts.mjs`. **It was wrong.** That script's own header says it reads *"the
-addresses the environment answers on (wrangler.jsonc vars through `siteHosts()`: APP_HOST, PUBLIC_HOST,
-PLATFORM_HOST and the www. form of each)"* — **three host variables. It can never list a `trial-*`
-host, whatever is attached.** `curl https://trial-1.cooperjaidee.org/login` answers **200**; `trial-2`
-does not resolve.
+**Not yet filed — do this in your first turn, on the `backlog` branch.**
 
-**The lesson is not "check twice". It is that an instrument's SCOPE is part of its answer**, and a
-check that cannot see a thing reports its absence exactly like a check that looked. **Read the header
-before quoting the output.** `#trlgs`'s proof line was rewritten to name what is actually left: the
-production Worker deploy, which is his.
+- **`#2118`, handed over in its own words:** `private.approved_translations` returns one language per
+  **column**, and `loadTranslations()` keys by row+column. **Both must learn to ask for a language before a
+  second approved language exists.** The migration widened the table; the read path did not follow.
+- **`#2115`:** `immunization_next_due` has **no Deceased/Adopted filter**, unlike the two views beside it.
+  The report page must filter, or it names animals who have left.
+- **`#2114`:** a cron has **no request scope**, so the staged sweep covers the environment's Drive only —
+  **a shelter with its own Drive credentials is never swept.** Needs a per-shelter loop.
+- **`#2120`:** `#noscr` still names `#shkey` as open; its own remaining work is
+  `trial-wipe.mjs --all-but-sample`. **Reword it** — the stream correctly left another item's text alone.
+- **`#2116` found and fixed a real public-site bug outside its brief:** `src/lib/tags/links.ts` had
+  `E_CODE = /^E(d{1,6})$/i`, missing the backslash, **so `/e/E12` never resolved.** `#ecode` shipped the
+  short code on 2026-12-02 and the public lookup was broken until 2026-12-06. **Its own proof passed
+  anyway** — the same shape as `780`'s retraction: *an instrument's scope is part of its answer.*
+- **`#2116` also measured:** 8 of 64 dev enclosure names do not fit the plate at 6mm (E9, E19, E30, E42,
+  E45, E48, E51, E60), and the 0.65m read distance is an **unverified** rule of thumb.
+- **`#2112`:** the share card needs no Drive grant (the og:image swap was read from the page); the image
+  **bytes** behind the URL still need a real Drive, which is Lutan's.
 
 ---
 
 ## STILL OWED
 
-- **`776`'s carry-over, now unread across FIVE editions:** `#cjpzn`'s two purge values; `#dnsgp`'s
-  cause; UAT/production `shelter_hosts` nullability; `#shfil` and `#pimir`; his unanswered question of
-  2026-11-25. **`779` said four editions was past the point of a decision. Read them or declare them
-  abandoned in the next edition — do not carry this paragraph a sixth time.**
-- **The stale `waiting:` tags: still there, and there are 99 of them** on ticked items. He agreed to
-  strip them on 2026-12-03 (*"Yes, strip them"*) and again since. **Agreed twice, done never.** It is a
-  scripted edit on the `backlog` branch and nothing is blocking it.
+- **`776`'s carry-over, now unread across SIX editions:** `#cjpzn`'s two purge values; `#dnsgp`'s cause;
+  UAT/production `shelter_hosts` nullability; `#shfil` and `#pimir`; his unanswered question of 2026-11-25.
+  **`779` said four editions was past the point of a decision and `780` said not to carry it a sixth time.
+  It has been carried a sixth time. Read them in your first turn, or delete the paragraph and say they are
+  abandoned — do not pass this to a seventh.**
+- **The stale `waiting:` tags: still 99 of them**, on ticked items. Agreed 2026-12-03 (*"Yes, strip them"*)
+  and again since. **Agreed twice, done never, and nothing is blocking it** — a scripted edit on the
+  `backlog` branch.
 - **`#lntgt`** — `lint` at 299s, the slowest gate — filed 2026-12-03, still open, still never planned.
-- **`.plan-day.md` for the 2026-12-05 plans.** Written for the first, **not yet rewritten for the
-  second.** See the process fault above; this is the file that caused it.
+- **`#acctm`'s stale title**, flagged by `check-stale-titles.mjs`.
+- **The seven findings above, unfiled.**
+- **Not owed, for once:** `.plan-day.md`. See the first-turn section.
+
+**Streams covered by this edition (all planned, all merged):** `remove-shelter-press`, `designed-mail`,
+`project-accounts-decision`, `second-shelter-walk`, `staged-orphan-sweep`, `blood-due-schema`,
+`upcoming-health-report`, `translations-one-per-field`, `kennel-tag-models`, `shelter-export-key`.
+**All ten have comments; nine have figures.**
