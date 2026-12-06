@@ -447,6 +447,15 @@ export const ROUTES: readonly RouteEntry[] = [
     menu: false,
   },
   {
+    path: "/management/health-schedule",
+    activity: "reports.health_schedule",
+    level: "read",
+    icon: CalendarClock,
+    label: (t) => t.nav.healthSchedule,
+    device: "any",
+    menu: false,
+  },
+  {
     path: "/management/expenses",
     activity: "reports.expenses",
     // Read opens the page (0317); the page has no control that writes.

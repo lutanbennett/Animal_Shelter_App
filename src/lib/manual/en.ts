@@ -2113,6 +2113,21 @@ const manual: Manual = {
           ],
         },
         {
+          id: "health-schedule",
+          title: "Health schedule: blood tests and vaccinations due",
+          activity: "reports.health_schedule",
+          path: "Management → Health schedule",
+          intro:
+            "One page showing which animals are overdue, or coming up for, a blood test or a vaccination. It only shows; nothing on it changes anything.",
+          steps: [
+            "Overdue comes first. An animal that has never had a blood test, or has never had a vaccine the shelter treats as mandatory, counts as overdue. Never-done rows are listed before the ones with a date, then the oldest date first.",
+            "Coming up lists what falls due in the next 30 days. Pick 7, 14, 30 or 60 days at the top to change the window.",
+            "An animal that arrived in the last 14 days is not counted overdue yet, so a new arrival is not flagged before there has been a chance to book them in. They are still listed, in their own group, New arrivals, so nobody is forgotten; they move to Overdue on day 15.",
+            "Needs an interval set appears only when a vaccine has been given but has no interval (months between doses) set, so no next date can be worked out. It is a settings gap, not a missed dose: set the interval on the Immunization Types page and the rows move to Overdue or Coming up by themselves.",
+            "Download CSV saves everything on the page for a spreadsheet; Print prints the page without the buttons.",
+          ],
+        },
+        {
           id: "purchasing",
           title: "Purchasing: what to buy",
           activity: "stock.purchasing",

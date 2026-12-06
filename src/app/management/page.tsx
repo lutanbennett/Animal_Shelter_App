@@ -1,4 +1,4 @@
-import { Coins, Globe, Truck, Scissors, HandHeart, PartyPopper, Grid3x3, HandCoins, HeartHandshake, LayoutDashboard, Languages, Scale, ShoppingCart, ShoppingBag, Laugh, Film, FileText, ShieldCheck, BadgeCheck } from "lucide-react";
+import { CalendarClock, Coins, Globe, Truck, Scissors, HandHeart, PartyPopper, Grid3x3, HandCoins, HeartHandshake, LayoutDashboard, Languages, Scale, ShoppingCart, ShoppingBag, Laugh, Film, FileText, ShieldCheck, BadgeCheck } from "lucide-react";
 import { canOpen, routeFor } from "@/lib/permissions/routes";
 import { WHO_DOES_WHAT_PATH, opensWhoDoesWhat } from "@/lib/permissions/who-does-what";
 import { requireAnyPageIn } from "@/lib/permissions/require";
@@ -148,6 +148,12 @@ export default async function ManagementPage() {
       label: t.nav.expenses,
       description: t.management.landing.tiles.expenses,
       icon: Coins,
+    },
+    {
+      href: "/management/health-schedule",
+      label: t.nav.healthSchedule,
+      description: t.management.landing.tiles.healthSchedule,
+      icon: CalendarClock,
     },
     {
       href: "/management/foundation-papers",
