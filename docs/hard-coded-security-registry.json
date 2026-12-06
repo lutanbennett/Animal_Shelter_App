@@ -38,6 +38,7 @@
         "Does not touch the Admin bypass and loosens nothing for any app login.",
         "Not debt: no baseline, never counted."
       ],
+      "confirmed": "2026-12-06 (#adrec): still live. The anonymous form (#adupd, sendWebsiteUpdate) runs beside this account, not instead of it. See docs/decisions/2026-12-06-adopter-account-record.md.",
       "counted": false
     },
     "productAdmin": {
