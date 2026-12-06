@@ -209,6 +209,7 @@ export function ProductAdminPanel({
   enquiries,
   shelters,
   people,
+  myShelters,
   selfId,
   canWrite,
   stepUpPath,
@@ -219,6 +220,14 @@ export function ProductAdminPanel({
   enquiries: EnquiryRow[];
   shelters: ShelterRow[];
   people: PersonRow[];
+  /**
+   * The shelters THIS login holds a role at (#cjnav), from my_shelters(). The front door no longer offers the
+   * chooser to a console holder, so this is the only place that says which shelters are the person's own.
+   * NOT has_admin_role / has_admin_login on ShelterRow: those are facts about the SHELTER - whether it has an
+   * Admin role and whether anybody holds it - and wiring the badge to either would mark every properly set-up
+   * shelter as the reader's own.
+   */
+  myShelters: { id: string; canOpen: boolean }[];
   selfId: string;
   canWrite: boolean;
   stepUpPath: string;
@@ -474,6 +483,27 @@ export function ProductAdminPanel({
       say(`export:${s.id}`, r.ok, r.ok ? p.exportAsked : (r.error ?? ""));
     });
   };
+  // #cjnav. A plain yes: the card already says separately whether the shelter has an address and whether it is
+  // closed, so repeating either here would duplicate what is on screen. The chooser's three states exist because
+  // it links through the handoff, which refuses a closed shelter or one with no address; this card's own link is
+  // the shelter's plain address, which refuses nobody, so there is nothing for a third state to warn about.
+  const mineBadge = (s: ShelterRow) => {
+    const mine = myShelters.find((m) => m.id === s.id);
+    if (!mine) return null;
+    // Straight in, one press: the same handoff the chooser uses (#cjnav, #sgnwf step 4), so an admin who
+    // already signed in here does not sign in again at the shelter's own address. Pointing at it from this
+    // page widens nothing - handoff_mint() refuses a login that holds no role at the shelter, whoever asks.
+    if (mine.canOpen)
+      return (
+        <a href={`/platform/handoff?shelter=${encodeURIComponent(s.id)}`} className="rounded-full border border-success px-2 py-0.5 text-xs font-medium text-success underline">
+          {p.signInHere}
+        </a>
+      );
+    // Held, but the handoff would refuse it: archived, or no primary address to send anyone to. Say that it
+    // is yours without offering a door that bounces. The card already shows WHY, so it is not repeated.
+    return <span className="rounded-full border border-success px-2 py-0.5 text-xs font-medium text-success">{p.youHaveAccess}</span>;
+  };
+
   const trialBadge = (s: ShelterRow) =>
     s.is_trial ? (
       <span className="rounded-full border border-warning px-2 py-0.5 text-xs font-medium text-warning">{p.trialBadge((s.trial_ends_at ?? "").slice(0, 10))}</span>
@@ -624,6 +654,7 @@ export function ProductAdminPanel({
         <header className="flex flex-wrap items-start justify-between gap-2">
           <h3 className="text-base font-semibold text-foreground">{s.name}</h3>
           <span className="flex flex-wrap gap-1">
+            {mineBadge(s)}
             {trialBadge(s)}
             {badge(st)}
           </span>
@@ -782,6 +813,7 @@ export function ProductAdminPanel({
         </div>
         <header className="flex flex-wrap items-center gap-3">
           <h2 className="text-xl font-semibold text-foreground">{s.name}</h2>
+          {mineBadge(s)}
           {trialBadge(s)}
           {badge(st)}
           <span className="text-xs text-muted">

@@ -1085,6 +1085,8 @@ const th: Dictionary = {
       allShelters: "← ศูนย์ทั้งหมด",
       openSettings: "ตั้งค่า",
       visitSite: "เปิดเว็บไซต์",
+      youHaveAccess: "คุณมีสิทธิ์เข้าถึง",
+      signInHere: "เข้าสู่ระบบที่นี่",
       consoleAddress: "ที่อยู่ของคอนโซลนี้เอง",
       consoleAddressNote: "ที่อยู่นี้ใช้เปิดคอนโซลนี้ จึงลบจากที่นี่ไม่ได้",
       tabSummary: "สรุป",
