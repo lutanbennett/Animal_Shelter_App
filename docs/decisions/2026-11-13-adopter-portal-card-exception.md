@@ -20,3 +20,6 @@ before publishing, and reaches nothing else.
 Whether the sign-in is an app login at all, and how it links to the contact row. When built, record it under
 `outsideTheCardSystem` in `docs/hard-coded-security-registry.json`. This PR changes no code and not the check, which has
 nothing to ignore until then.
+
+## Dated addition, 2026-12-06 (`#adrec`) - not a change to what he decided
+Checked after Lutan said the adopter "no longer has an account". The account class still exists and the exception stands unchanged; the anonymous form of 2026-12-05 sits beside it. Evidence: `docs/decisions/2026-12-06-adopter-account-record.md`.
