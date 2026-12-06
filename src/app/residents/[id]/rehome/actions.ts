@@ -9,6 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/get-t";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 import { rehomeResident, type RehomeKind } from "@/lib/placements/rehome";
+import { inviteAdopter, type InviteOutcome } from "@/lib/adopter/invite";
 
 export type RehomeState = ActionRefusal | undefined;
 
@@ -89,7 +90,12 @@ export async function rehome(
       // counts; without this the Adopt page kept listing it (F-20).
       revalidatePath("/adopt", "layout");
       revalidatePath("/");
-      return { ok: true, redirectTo: `/residents/${residentId}` };
+      // The optional invitation rides on this same action: placement.rehome was asked above and the placement is recorded.
+      let invite: InviteOutcome | null = null;
+      if (formData.get("inviteCarer") === "on" && result.carerId) {
+        invite = await inviteAdopter(result.carerId, str(formData, "kind") === "foster");
+      }
+      return { ok: true, redirectTo: `/residents/${residentId}${invite && invite !== "sent" ? `?invite=${invite}` : ""}` };
     },
   );
   if (done.ok) redirect(done.redirectTo);

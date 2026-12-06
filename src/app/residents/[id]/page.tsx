@@ -44,7 +44,7 @@ export default async function ResidentPage(
   props: PageProps<"/residents/[id]">,
 ) {
   const { id } = await props.params;
-  const { archive: archiveFlag, list: listParam, tags: tagsFlag } = await props.searchParams;
+  const { archive: archiveFlag, list: listParam, tags: tagsFlag, invite: inviteFlag } = await props.searchParams;
   const supabase = await createClient();
 
   // The same guard as the record's own pages: a role that holds no read of the record gets the
@@ -301,7 +301,10 @@ export default async function ResidentPage(
     .filter((p) => !isMedicalFolder(p.sub_folder))
     .map((p) => ({ drive_file_id: p.drive_file_id, file_name: p.file_name }));
 
+  const inviteNotice = inviteFlag === "no_email" ? t.residents.rehome.invite.noEmail : inviteFlag === "failed" ? t.residents.rehome.invite.failed : null;
   return (
+    <>
+    {inviteNotice && <p role="status" className="mx-auto max-w-2xl p-3 text-sm text-foreground">{inviteNotice}</p>}
     <ResidentHub
       backHref={residentsListHref(listParam)}
       otherPhotos={otherPhotos}
@@ -380,5 +383,6 @@ export default async function ResidentPage(
       now={new Date().toISOString()}
       tagOrigin={tagOrigin}
     />
+    </>
   );
 }

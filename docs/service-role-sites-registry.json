@@ -242,6 +242,11 @@
       "reason": "Reads and writes carry .eq(\"shelter_id\", acting shelter) and inserts stamp shelter_id explicitly (a service-role write is not stamped by the database); with no acting shelter the call refuses or returns nothing. The adopter scope (adopter_may_submit placement) is unchanged: this only adds the shelter fence."
     },
     {
+      "id": "src/lib/adopter/invite.ts#inviteAdopter",
+      "classification": "filtered",
+      "reason": "Built with createAdminClient({ shelterId }) from actingShelterId() (refuses with none); the contacts read carries .eq(\"shelter_id\", that shelter). The auth login it makes is a platform object holding no role or card. Called only after placement.rehome was asked."
+    },
+    {
       "id": "src/lib/adopter/scope.ts#loadAdopterScope",
       "classification": "filtered",
       "reason": "Reads and writes carry .eq(\"shelter_id\", acting shelter) and inserts stamp shelter_id explicitly (a service-role write is not stamped by the database); with no acting shelter the call refuses or returns nothing. The adopter scope (adopter_may_submit placement) is unchanged: this only adds the shelter fence."

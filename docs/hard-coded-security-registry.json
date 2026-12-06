@@ -206,6 +206,11 @@
       "guard": "Only after the signed-in call to product_admin_permit_first_login (0425), which raises unless the caller is a product administrator at aal2, the shelter has an Admin role with no login yet, and the address is not already a login; isProductAdmin() and hasTwoStep() are checked first as the courtesy. PADMIN list, outside the card system (Lutan, 2026-11-20, docs/decisions/2026-11-20-padmin-create-login.md); not a precedent."
     },
     {
+      "file": "src/lib/adopter/invite.ts",
+      "for": "inviteAdopter (#adsgn option (b)): reads the carer's email, makes a role-less, password-less auth login for it if none exists (auth.admin.createUser), makes a one-time sign-in link (generateLink) and mails it.",
+      "guard": "Called only from src/app/residents/[id]/rehome/actions.ts after rehomeResident() asked can(perms, 'placement.rehome') and recorded the placement, and only for that placement's carer in actingShelterId(). The login holds no role, no card and no app_metadata flag; what it can reach is decided by loadAdopterScope()/adopter_may_submit exactly as for any adopter login. Part of the adopter website account exception (CLAUDE.md, 2026-11-13); widens nothing."
+    },
+    {
       "file": "src/lib/adopter/scope.ts",
       "for": "Finds the contacts row for an adopter's VERIFIED sign-in email and asks adopter_residents() (0357), because an adopter login has no table access to contacts or placement_history.",
       "guard": "Verified email from the session (email_confirmed_at set); returns a scope only for a live contact. Grants nothing: it answers which of their own animals a person adopted."

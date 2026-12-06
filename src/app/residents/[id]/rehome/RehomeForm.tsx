@@ -149,6 +149,14 @@ export function RehomeForm({
         />
       </fieldset>
 
+      <label className="flex items-start gap-2 text-sm text-foreground">
+        <input type="checkbox" name="inviteCarer" className="mt-1" />
+        <span>
+          <span className="font-medium">{r.invite.label}</span>
+          <span className="block text-xs text-muted">{r.invite.hint}</span>
+        </span>
+      </label>
+
       <fieldset className="flex min-w-0 flex-col gap-4">
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="flex flex-col gap-1">
