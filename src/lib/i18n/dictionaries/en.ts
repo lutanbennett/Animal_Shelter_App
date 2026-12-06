@@ -1201,6 +1201,7 @@ const en = {
       allShelters: "← All shelters",
       openSettings: "Settings",
       visitSite: "Visit site",
+      youHaveAccess: "You can sign in here",
       consoleAddress: "This console's own address",
       consoleAddressNote: "This address serves this console, so it cannot be removed here.",
       tabSummary: "Summary",

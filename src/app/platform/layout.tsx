@@ -52,7 +52,7 @@ export default async function PlatformLayout({ children }: { children: React.Rea
             {access?.console && (
               <a href="/platform" className="whitespace-nowrap rounded py-1 text-sm font-medium text-foreground hover:text-primary">{a.openConsole}</a>
             )}
-            {access?.shelters && (
+            {access?.shelters && !access.console && (
               <a href={CHOOSER_PATH} className="whitespace-nowrap rounded py-1 text-sm font-medium text-foreground hover:text-primary">{a.signInChooser}</a>
             )}
             <span className="break-all">{user.email}</span>

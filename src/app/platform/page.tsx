@@ -44,7 +44,7 @@ export default async function PlatformPage() {
     );
   }
 
-  const [shelters, people, twoStep, database, enquiries] = await Promise.all([
+  const [shelters, people, twoStep, database, enquiries, mine] = await Promise.all([
     supabase.rpc("product_admin_shelters"),
     supabase.rpc("product_admin_people"),
     hasTwoStep(),
@@ -52,6 +52,10 @@ export default async function PlatformPage() {
     runCheck(checkDatabase, 5_000),
     // The enquiry queue (#shsup): read through the table's own policy, newest first (0427 indexes created_at desc).
     supabase.from("shelter_enquiries").select("id, created_at, shelter_name, contact_name, email, phone, location, message, status, status_note, status_at, wants_trial").order("created_at", { ascending: false }).limit(200),
+    // #cjnav: which of these shelters THIS login holds a role at, so each card can say so. my_shelters() takes
+    // no argument and answers about auth.uid() only, so it tells the caller about the caller: nothing to leak,
+    // and no card to ask. Already granted to authenticated and already used by the front door.
+    supabase.rpc("my_shelters"),
   ]);
 
   return (
@@ -69,6 +73,7 @@ export default async function PlatformPage() {
         people={((people.data ?? []) as { kind: string; shelter_id: string | null; user_id: string; email: string | null }[]).map(
           (p): PersonRow => ({ kind: p.kind, shelterId: p.shelter_id, userId: p.user_id, email: p.email }),
         )}
+        myShelterIds={((mine.data ?? []) as { shelter_id: string }[]).map((r) => r.shelter_id)}
         selfId={user.id}
         // The writes need aal2 (0411's restrictive policies), so every control that acts is drawn only then.
         canWrite={twoStep}
