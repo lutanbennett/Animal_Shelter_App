@@ -11,7 +11,7 @@
 | PR | see the PR for this branch |
 | Tested by / date | Claude, 2026-12-06 |
 | Carries a migration? | yes |
-| Tested at SHA | SHA_HERE |
+| Tested at SHA | 695acd51e |
 
 ## 1. Scope and risk
 
@@ -26,7 +26,11 @@
 - [x] `node scripts/gates.mjs` ends with the gates line:
 
 ```
-GATES_HERE
+=== gates: typecheck exited 0 after 158s
+=== gates: lint exited 0 after 242s
+=== gates: test exited 0 after 118s
+=== gates: build exited 0 after 412s
+gates: typecheck=0 lint=0 test=0 build=0
 ```
 
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
