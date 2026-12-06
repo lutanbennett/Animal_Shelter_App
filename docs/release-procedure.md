@@ -681,6 +681,24 @@ following it is what opens the window. **Merge, pull, apply, deploy, in that
 order**, and confirm `git status -sb` says neither ahead nor behind before the
 apply rather than after it.
 
+**The SAME refusal has a second cause, and it is not yours: the backlog chat shares this checkout.**
+That session merges `backlog` into `main` in `C:\Development\Animal_Shelter_App` every few minutes, and
+each merge leaves `main` one commit ahead for the **~9 seconds** before the `post-merge` hook's push
+lands. A deploy pressed inside that window is refused with `(0 behind / 1 ahead)` and **nothing is built,
+uploaded or mailed** — `0.54.0` lost a press to it. **So before handing the production command over, ask
+the backlog session to hold its merges until the deploy is verified**, and tell it when it may resume;
+`git status -sb` saying neither ahead nor behind is a reading that can go stale in seconds, which is why
+the ask is better than the check. `node scripts/deploy.mjs --env production --plan` runs every guard and
+stops before building, so it is the cheap way to confirm the window is closed before he presses.
+
+**The ten-minute build window is the dangerous half of the same fact, and since 2026-12-06 the deploy
+catches it itself.** The opening guard runs once; a merge landing during the build used to change the
+tree under the bundle with nothing looking again. The deploy now re-asserts the checkout after the build
+and before anything leaves the machine, printing `deploy: checkout still the one cleared: <sha>, tree
+clean.`, and **refuses rather than uploading** if `HEAD` moved or the tree went dirty
+(`docs/decisions/2026-12-06-deploy-rechecks-the-checkout-before-upload.md`). **A refusal there is not a
+flake** — it means something edited the checkout mid-build, and the deploy should simply be run again.
+
 ### Thai columns nobody can reach (after the apply, production and test)
 
 ```bash
