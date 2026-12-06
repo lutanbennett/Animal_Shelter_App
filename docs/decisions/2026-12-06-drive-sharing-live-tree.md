@@ -64,14 +64,20 @@ the product site still read files from it (`2026-12-06-drive-move-to-platform-ac
   these block it: the maps and the four-file gap (1,019 foundation vs 1,015 live) matter only for ever touching the foundation tree. What it
   does need: the live `cooperjaidee09` tree is working in normal use (it holds the same 1,015 files, measured 2026-12-06), and a date no earlier
   than Lutan's **2026-12-08**. Trash, never purge: Google keeps trashed files 30 days. Copy the maps off the machine anyway; it is cheap.
-- **Method (settled 2026-12-06, from the backlog session's reading of the code):** the app cannot do it. `shelter_drive_credentials.shelter_id`
-  is a primary key (0404), one row per shelter with no history, and go-live's upsert (`drive-move-to-platform-account.mjs:232`,
-  `on conflict (shelter_id) do update set … refresh_token_enc = excluded.refresh_token_enc`) overwrote her token with `cooperjaidee09`'s. I also read
-  production on 2026-12-06: the one stored row is `cooperjaidee09@gmail.com`, updated 11:15 UTC that day, and no environment variable names her
-  account. **She trashes it herself:** the copies were made with her own token, so they are hers, in her My Drive. The 2026-12-05 map has one `root`
-  entry, the folder "Production" (365 folders and 1,015 files beneath it): one folder, trashed from the Drive web page. "Delete first, disconnect
-  second" no longer applies. Revoking the app in her Google account is harmless to the app (it reads `cooperjaidee09`); Google sign-in is the only way
-  into the app, so nobody should revoke any connection other than the old one on her account.
+- **Method (corrected 2026-12-06; an earlier wording, "the app cannot do it", overstated):** **no existing script can reach her account, and her credential is
+  recoverable from the pre-go-live backup.** `shelter_drive_credentials.shelter_id` is a primary key (0404), one row per shelter with no history, and go-live's
+  upsert (`drive-move-to-platform-account.mjs:232`, `on conflict (shelter_id) do update set … refresh_token_enc = excluded.refresh_token_enc`) overwrote
+  the **live** row with `cooperjaidee09`'s. "The live row is gone" is not "the credential is gone": dumps include `shelter_drive_credentials`
+  (`EXCLUDED_AUTH_TABLES` in `scripts/lib/backup-crypto.mjs:15` leaves it in) and the move required a backup under six hours old, so a dump holding her row
+  was taken on the morning of 2026-12-06. That the dump still exists is inferred from the prune policy, **not verified**. I read production on 2026-12-06:
+  the one stored row is `cooperjaidee09@gmail.com`, updated 11:15 UTC, and no environment variable names her account.
+  **Two paths, and the choice is Lutan's, a trade rather than a technicality:** **(a) she trashes the one folder** (three clicks, two minutes of her time, no
+  credential handled). The copies were made with her own token, so they are in her My Drive; the 2026-12-05 map has one `root` entry, the folder
+  "Production" (365 folders, 1,015 files). **(b) without her:** restore that morning's dump with his age key, lift her row, decrypt with
+  `DRIVE_CREDENTIALS_KEY`, trash the tree with a script that does not exist yet. Several hours, a live credential of her personal account in play, and it
+  fails outright if her consent has since been revoked (not established), so it can end at (a) anyway. (b) is only for when her time is the scarce thing.
+  Revoking the app in her Google account is harmless to the app (it reads `cooperjaidee09`); Google sign-in is the only way into the app, so nobody should
+  revoke any connection other than the old one on her account.
 - **Trashing frees no space.** Google counts trashed items against the quota until they are purged, so "Move to trash" on about 1.12 GB frees
   nothing at first. The sequence: trash the folder, check a resident's photos still load (the app reads `cooperjaidee09`), leave it in the Trash
   a few days, then empty the Trash deliberately if she needs the room before 30 days. **Do not use "Delete forever" the same day as the trashing.**
