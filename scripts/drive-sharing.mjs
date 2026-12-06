@@ -66,11 +66,10 @@ let creds = { clientId: env.GOOGLE_OAUTH_CLIENT_ID, clientSecret: env.GOOGLE_OAU
 let root = envRoot;
 let whose = `ENVIRONMENT account (.env.${envName}), not any shelter's own`;
 if (shelterKey) {
-  if (!env.DRIVE_CREDENTIALS_KEY) {
-    console.error(`DRIVE_CREDENTIALS_KEY is not set for ${envName}, so the shelter's stored credentials cannot be read.`);
-    process.exit(2);
-  }
-  process.env.DRIVE_CREDENTIALS_KEY = env.DRIVE_CREDENTIALS_KEY;
+  // The app's own functions read process.env; give them the environment this run was pointed at, not the shell's.
+  for (const k of ["DRIVE_CREDENTIALS_KEY", "GOOGLE_OAUTH_CLIENT_ID", "GOOGLE_OAUTH_CLIENT_SECRET", "GOOGLE_OAUTH_REFRESH_TOKEN"]) if (env[k]) process.env[k] = env[k];
+  // The app's TypeScript imports without extensions; the repo's own resolve hook lets a script load it (check-script-ts-imports.mjs).
+  (await import("node:module")).register("./test-support/resolve-hooks.mjs", import.meta.url);
   const { decideCredentials, decideRootFolder } = await import("../src/lib/google/shelter-drive-decide.ts");
   const { projectRef } = await import("./lib/env.mjs");
   const lit = (v) => `'${String(v).replace(/'/g, "''")}'`;
@@ -93,6 +92,10 @@ if (shelterKey) {
     process.exit(2);
   }
   const hasRow = !!row.oauth_client_id || !!row.refresh_token_enc;
+  if (hasRow && !env.DRIVE_CREDENTIALS_KEY) {
+    console.error(`"${shelterKey}" has its own stored Google account on ${envName}, and DRIVE_CREDENTIALS_KEY is not set here, so it cannot be decrypted. Nothing was measured.`);
+    process.exit(2);
+  }
   let live;
   try {
     live = await decideCredentials(
