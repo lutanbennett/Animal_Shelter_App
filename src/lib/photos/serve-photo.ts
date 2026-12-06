@@ -225,7 +225,9 @@ export async function servePhoto(
       ({ contentType, body } = await drive.downloadFile(fileId));
       if (width) cacheSeconds = FALLBACK_CACHE_SECONDS;
     }
-  } catch {
+  } catch (err) {
+    // Said in the log, not to the visitor. For the platform identity this is how a missing BACKUP_GOOGLE_OAUTH_* value shows up (#pdsit).
+    if (identity === "platform") console.error("Platform photo read failed (platform Google identity):", err instanceof Error ? err.message : err);
     // Drive itself may be unavailable (including, ironically, a throttled
     // file) — surface a clean error rather than caching a failure.
     return NextResponse.json({ error: (await getT()).t.uploads.errors.couldNotLoadPhoto }, { status: 502 });
