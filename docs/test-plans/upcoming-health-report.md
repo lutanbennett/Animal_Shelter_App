@@ -15,7 +15,7 @@
 | PR | #2115 |
 | Tested by / date | Claude 2026-12-06 |
 | Carries a migration? | yes, 0491 |
-| Tested at SHA | 0772efb29 |
+| Tested at SHA | 0ff2d3016 |
 
 ## 1. Scope and risk
 
@@ -40,8 +40,16 @@ wait for `worktree.mjs new` to exit before trusting the tree. A gate ticked
 because nothing looked wrong is worse than one left unticked, because it is
 indistinguishable from one that passed.
 
-- [ ] `node scripts/worktree.mjs sync` — `origin/main` merged in cleanly — n/a: schema and card rows only, no page exists yet, nothing a user can open
-- [ ] `node scripts/gates.mjs` ends with one line of the shape `gates: typecheck=<N> lint= — n/a: schema and card rows only, no page exists yet, nothing a user can open
+- [x] `node scripts/worktree.mjs sync`: origin/main merged in cleanly (pulled 0490)
+- [x] `node scripts/gates.mjs`: all four gates exit 0, output below, unedited
+
+```
+=== gates: typecheck exited 0 after 17s
+=== gates: lint exited 0 after 118s
+=== gates: test exited 0 after 62s
+=== gates: build exited 0 after 63s
+gates: typecheck=0 lint=0 test=0 build=0
+```
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
 
 ## 3. Schema and data — *skip if no migration*
@@ -112,7 +120,7 @@ needs two cards together, put both on one row. Do not name `staff` (retired, `01
 - [ ] Backlog item ticked — n/a: #bvsch is deliberately NOT ticked, it is reworded to say only the page is left
 - [ ] Non-obvious design choices added as a new file in `docs/decisions/` (`<date>-<slug>. — n/a: schema and card rows only, no page exists yet, nothing a user can open
 - [ ] `README.md` still accurate — n/a: schema and card rows only, no page exists yet, nothing a user can open
-- [ ] **Release notes.** n/a: no shelter user or Admin would notice anything: the new card is held by no role, there is no page yet, and the view is read by nothing, so nothing appears, moves or disappears
+- [ ] **Release notes.** n/a: the page this card opens does not exist yet, so a note would promise a report that cannot be opened; the one visible effect, a new card in Who does what that opens nothing, is outstanding until the page PR, which carries the release note
 - [ ] Commit messages say why, not just what — n/a: schema and card rows only, no page exists yet, nothing a user can open
 - [ ] **Claims in commit messages and `docs/decisions.md` were measured, not reasoned.** N — n/a: schema and card rows only, no page exists yet, nothing a user can open
 
