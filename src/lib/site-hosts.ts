@@ -188,7 +188,7 @@ export function hostRedirect(
   return null;
 }
 
-import { locales, defaultLocale } from "./i18n/locales";
+import { locales, defaultLocale } from "./i18n/locales.ts";
 
 /**
  * What the platform front door serves: the console, sign-in and the second step, plus what they load.
