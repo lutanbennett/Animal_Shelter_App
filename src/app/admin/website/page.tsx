@@ -203,6 +203,7 @@ export default async function WebsitePage({
     supabase,
     "site_pages",
     pages.map((p) => p.id),
+    /* #intpl: the editor panel shows Thai until it can choose a language */ "th",
   );
 
   const thaiNames = new Map(

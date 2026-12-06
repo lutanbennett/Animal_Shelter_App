@@ -69,7 +69,7 @@ export default async function SitePageEditPage(props: PageProps<"/admin/website/
     );
   }
 
-  const translations = await loadTranslations(supabase, "site_pages", [page.id]);
+  const translations = await loadTranslations(supabase, "site_pages", [page.id], /* #intpl: the editor panel shows Thai until it can choose a language */ "th");
   const tr = [
     translations.get(translationKey(page.id, "title")),
     translations.get(translationKey(page.id, "body")),

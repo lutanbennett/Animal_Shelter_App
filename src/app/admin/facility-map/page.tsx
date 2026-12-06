@@ -59,7 +59,7 @@ export default async function FacilityMapAdminPage() {
   // A room's description has its other language in translations, shown beside the box as on every
   // other prose field, so whoever writes it sees what a Thai reader will see.
   const roomRows = roomsResult.data ?? [];
-  const roomTranslations = await loadTranslations(supabase, "map_rooms", roomRows.map((r) => r.id));
+  const roomTranslations = await loadTranslations(supabase, "map_rooms", roomRows.map((r) => r.id), /* #intpl: the editor panel shows Thai until it can choose a language */ "th");
   const rooms: EditorRoom[] = [];
   for (const { id, name, name_th, description, map_room_placements } of roomRows) {
     const placements = map_room_placements.flatMap((p) => {

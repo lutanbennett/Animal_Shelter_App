@@ -13,8 +13,8 @@ export function localizedField(
   translations: PublicTranslations | undefined,
   column: string,
 ): string {
-  const t = translations?.[column];
-  if (t && t.lang === locale && t.text.trim()) return t.text.trim();
+  const text = translations?.[column]?.[locale];
+  if (typeof text === "string" && text.trim()) return text.trim();
   return original?.trim() ?? "";
 }
 

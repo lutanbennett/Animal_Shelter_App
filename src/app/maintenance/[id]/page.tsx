@@ -20,7 +20,7 @@ export default async function MaintenanceJobPage(props: PageProps<"/maintenance/
   const [job, translations] = await Promise.all([
     loadMaintenanceJob(supabase, id),
     // The job's title and description in the other language (0057).
-    loadTranslations(supabase, "maintenance", [id]),
+    loadTranslations(supabase, "maintenance", [id], /* #intpl: the editor panel shows Thai until it can choose a language */ "th"),
   ]);
   if (!job) notFound();
 

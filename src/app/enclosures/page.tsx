@@ -243,11 +243,11 @@ export default async function EnclosuresPage(props: PageProps<"/enclosures">) {
       .from("map_rooms")
       .select("id, name, name_th, description, map_room_placements(map_id, shape)")
       .returns<{ id: string; name: string; name_th: string | null; description: string | null; map_room_placements: { map_id: string; shape: unknown }[] }[]>();
-    const roomTranslations = await loadTranslations(supabase, "map_rooms", (roomRows ?? []).filter((r) => r.description).map((r) => r.id));
+    const roomTranslations = await loadTranslations(supabase, "map_rooms", (roomRows ?? []).filter((r) => r.description).map((r) => r.id), locale);
     const rooms: FacilityMapData["rooms"] = [];
     for (const { id, name, name_th, description, map_room_placements } of roomRows ?? []) {
       const tr = roomTranslations.get(translationKey(id, "description"));
-      const approved = tr && tr.status === "approved" && tr.text?.trim() ? { description: { lang: tr.target_lang, text: tr.text } } : null;
+      const approved = tr && tr.status === "approved" && tr.text?.trim() ? { description: { [tr.target_lang]: tr.text } } : null;
       for (const p of map_room_placements) {
         const shape = parseShape(p.shape);
         if (shape) rooms.push({ id, map_id: p.map_id, name, name_th, description, translations: approved, shape });

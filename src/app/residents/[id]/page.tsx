@@ -227,7 +227,7 @@ export default async function ResidentPage(
           .returns<{ name: string; name_th: string | null }[]>()
       : null,
     // The other-language versions of the public profile fields (0056).
-    loadTranslations(supabase, "residents", [id]),
+    loadTranslations(supabase, "residents", [id], /* #intpl: the editor panel shows Thai until it can choose a language */ "th"),
     getTagOrigin(),
   ]);
 

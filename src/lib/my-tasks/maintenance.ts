@@ -41,6 +41,7 @@ export async function loadMyMaintenanceTasks(
     supabase,
     "maintenance",
     open.map((job) => job.id),
+    locale,
   );
   const titleFor = (id: string, original: string) =>
     localizedFromRow(locale, original, translations.get(translationKey(id, "title")));

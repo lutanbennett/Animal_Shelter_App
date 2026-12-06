@@ -13,10 +13,16 @@ export function translationKey(rowId: string, column: string) {
   return `${rowId}:${column}`;
 }
 
+/**
+ * Translation rows, in ONE language, for some records of one table, keyed by translationKey().
+ * `lang` has no default on purpose (0490 made a field carry one row per target language): a caller
+ * with no language in hand is a caller to fix, not a reason to pick one.
+ */
 export async function loadTranslations(
   supabase: SupabaseClient,
   table: string,
   rowIds: string[],
+  lang: string,
 ): Promise<TranslationMap> {
   const map: TranslationMap = new Map();
   if (rowIds.length === 0) return map;
@@ -24,6 +30,7 @@ export async function loadTranslations(
     .from("translations")
     .select(ROW_COLUMNS)
     .eq("table_name", table)
+    .eq("target_lang", lang)
     .in("row_id", rowIds)
     .returns<TranslationRow[]>();
   for (const row of data ?? []) {

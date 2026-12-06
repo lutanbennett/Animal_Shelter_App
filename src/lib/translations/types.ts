@@ -40,13 +40,10 @@ export type TranslationQueueRow = TranslationRow & {
 
 /**
  * The `translations` jsonb on the public views: approved rows only, keyed
- * by column — `{ bio: { lang: "th", text: "…" } }` — or null when the
- * record has none.
+ * by column and then by target language — `{ bio: { th: "…", vi: "…" } }` (0493) — or null when the
+ * record has none. One entry per language, so a second approved language cannot hide the first.
  */
-export type PublicTranslations = Record<
-  string,
-  { lang: Locale; text: string }
-> | null;
+export type PublicTranslations = Record<string, Record<string, string>> | null;
 
 /** `residents.bio` — the key the dictionary labels fields by. */
 export function fieldKey(table: string, column: string) {
