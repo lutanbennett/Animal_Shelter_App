@@ -131,7 +131,7 @@ before a baht is spent. **Accuracy does not depend on speed; buy hardware for sp
   advice to negotiate toward ฿37,000–38,000 and to verify the card is the 16 GB variant at the viewing.
   **He had not bought it when this was written.** `#z04wr` carries the reasoning and has already been
   corrected once for a price that turned out not to exist; **re-read it rather than trusting this line.**
-- **Items filed this round:** `#bktok`, `#fchat`, `#xtrac`, `#imatc`, `#clmod`. **Ticked:** `#drvcl`, on
+- **Items filed this round:** `#bktok`, `#fchat`, `#xtrac`, `#imatc`, `#clmod`, `#adnav`. **Ticked:** `#drvcl`, on
   his account that the Director pressed Connect. **Unparked:** `#z04wr`. **Count the open items
   yourself.**
 - **One correction is owed in the repo and is not done:**
