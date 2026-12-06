@@ -42,6 +42,8 @@ as $$
   ), '{}'::text[]);
 $$;
 revoke all on function private.translation_targets(text, uuid) from public, anon, authenticated;
+-- queue_translations() is owned by rls_definer, so that role is the one that must be able to call it (the harness caught this).
+grant execute on function private.translation_targets(text, uuid) to rls_definer;
 
 -- 3. the queuing path: 0476's body, with the arbiter widened and the target a loop instead of other_language().
 -- Replaced BEFORE the old key is dropped so no statement is ever left naming a key that is not there.
