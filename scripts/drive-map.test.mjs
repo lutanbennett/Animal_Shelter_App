@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseMap, rootOf, leftoverSql, WRITABLE_APP_ENVS } from "./lib/drive-map.mjs";
+import { parseMap, rootOf, leftoverSql, WRITABLE_APP_ENVS, platformLeftoverSql, PLATFORM_TABLES } from "./lib/drive-map.mjs";
 
 const A = "1AAAAAAAAAAAAAAAAAAAA";
 const B = "1BBBBBBBBBBBBBBBBBBBB";
@@ -35,4 +35,12 @@ test("leftoverSql inlines only the parsed ids and refuses odd names", () => {
 test("only dev and uat may be touched", () => {
   assert.deepEqual([...WRITABLE_APP_ENVS].sort(), ["dev", "uat"]);
   assert.equal(WRITABLE_APP_ENVS.has("production"), false);
+});
+
+test("platform content is counted apart from the shelter's copies (#pdsit)", () => {
+  assert.ok(PLATFORM_TABLES.has("platform_content"));
+  const sql = platformLeftoverSql("platform_content", "drive_file_id", [{ from: "ORIGINALID01", to: "COPYID000001" }]);
+  assert.ok(sql.includes("('ORIGINALID01')")); // the fault is an ORIGINAL id; a platform-folder id is simply not counted
+  assert.doesNotMatch(sql, /COPYID000001/);
+  assert.throws(() => platformLeftoverSql("x; drop", "c", []), /unexpected name/);
 });

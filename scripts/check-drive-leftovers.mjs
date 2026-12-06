@@ -14,7 +14,7 @@
 import fs from "node:fs";
 import { loadEnv, projectRef } from "./lib/env.mjs";
 import { exitWith } from "./lib/exit.mjs";
-import { parseMap, leftoverSql } from "./lib/drive-map.mjs";
+import { parseMap, leftoverSql, platformLeftoverSql, PLATFORM_TABLES } from "./lib/drive-map.mjs";
 import { checkEnvironment } from "./lib/drive-move-guards.mjs";
 import { appEnvForSupabaseUrl } from "../src/lib/app-env.ts";
 
@@ -55,16 +55,30 @@ async function main() {
   );
   let outside = 0;
   let original = 0;
+  let platformInShelter = 0;
   for (const { t, c } of cols) {
+    if (PLATFORM_TABLES.has(t)) {
+      // #pdsit: platform ids are not the shelter's copies and are not counted as leftovers. They must NOT still be an original id of the
+      // shelter's tree: that is the product site depending on a customer's Drive. After the product-site move this is 0 and the check goes green.
+      const [p] = await query(platformLeftoverSql(t, c, pairs));
+      console.log(`  ${t}.${c}: ${p.total} platform ids, ${p.original} still an id in the shelter's tree`);
+      platformInShelter += p.original;
+      continue;
+    }
     const [r] = await query(leftoverSql(t, c, pairs));
     if (r.outside) console.log(`  ${t}.${c}: ${r.outside} not a copy` + (r.original ? ` (${r.original} still the original id)` : ""));
     outside += r.outside;
     original += r.original;
   }
-  if (!outside) {
-    console.log(`CLEAN: every Drive id in ${cols.length} columns is one of the copies.`);
+  if (platformInShelter) {
+    console.log(`PLATFORM CONTENT IN A SHELTER'S DRIVE: ${platformInShelter} platform ids still name a file in the shelter's tree (#pdsit).`);
+    console.log("DO NOT run drive-remap-ids.mjs --apply for these: it would move them onto the shelter account's copy, which is the fault. Run scripts/platform-content-to-platform-folder.mjs instead.");
+  }
+  if (!outside && !platformInShelter) {
+    console.log(`CLEAN: every Drive id in ${cols.length - [...cols].filter((x) => PLATFORM_TABLES.has(x.t)).length} shelter columns is one of the copies, and no platform id is in the shelter's tree.`);
     return 0;
   }
+  if (!outside) return 1;
   console.log(`LEFTOVERS: ${outside} ids are not copies (${original} still original: run drive-remap-ids.mjs --apply).`);
   console.log("The rest point outside the copied tree. Stop and look before letting anyone test.");
   return 1;
