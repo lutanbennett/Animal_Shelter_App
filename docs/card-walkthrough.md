@@ -901,10 +901,10 @@ Result: pending
 
 ## View health schedule (`view_health_schedule`)
 
-- Opens: `/management`
+- Opens: `/management/health-schedule`
 
 0. Sign in with `--cards view_health_schedule`. The home screen shows the **View health schedule** tile (or the tile of a card that includes it).
-1. Open `/management`: it loads.
+1. Open `/management/health-schedule`: it loads.
 2. **See:** Health schedule (blood tests and vaccinations due) (read only). Confirm it is visible, and that no add, edit or save control is offered for it.
 3. **See:** A resident's details, housing and history (read only). Confirm it is visible, and that no add, edit or save control is offered for it.
 4. **See:** Blood tests and their reports (read only). Confirm it is visible, and that no add, edit or save control is offered for it.

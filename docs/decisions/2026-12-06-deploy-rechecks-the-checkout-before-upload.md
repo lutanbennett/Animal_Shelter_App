@@ -17,6 +17,16 @@ each merge leaves `main` one commit ahead for the **~9 seconds** before the `pos
 lands — measured from `origin/main`'s reflog, merge at 12:36:10 and push at 12:36:19. His press fell
 inside one of those windows. Nothing was built, uploaded or mailed.
 
+**CORRECTED 2026-12-06, by the proof run itself: that attribution is too narrow, and the error made the
+race look rarer than it is.** The control deploy refused at the opening guard for the same reason with the
+backlog session provably holding its merges — `main and origin/main differ (1 behind / 0 ahead)` — because
+the `adopter-account-record` stream merged its own PR on green while the first deploy was building. **Any
+stream merging moves `origin/main`**, and merge-on-green means every stream does so unprompted, so the
+shared main checkout is out of step several times an hour rather than for ~9 seconds every few minutes.
+Two consequences: a deploy from this checkout is far likelier to meet the refusal than the paragraph above
+implies, and **asking only the backlog session to hold is not sufficient** — it is necessary, because that
+session is the one that merges on a timer, but it cannot close the window on its own.
+
 **That race fails closed, which is exactly why it was the one anybody noticed.** It costs a retry. The
 same cause has a second form with the opposite polarity: **a commit or merge landing during the
 ten-minute build changes the tree under the bundle about to be uploaded, and the opening guard has
