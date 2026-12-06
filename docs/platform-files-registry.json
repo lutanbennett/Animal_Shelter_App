@@ -13,6 +13,12 @@
       "reason": "The icon library is drawn by the platform from the route registry and is the same for every shelter. Lutan ruled 2026-11-20 it moves to the platform folder (#shfil)."
     },
     {
+      "path": "/Product site",
+      "writer": "scripts/platform-content-to-platform-folder.mjs",
+      "env": "PLATFORM_DRIVE_FOLDER_ID",
+      "reason": "The product site's own pictures (platform_content). The console writes them here as the platform account (src/app/platform/content/actions.ts; src/app/platform/ is checked for any reach into a shelter's Drive since #pdsit), and this script moves the two that were put in a shelter's Drive before that."
+    },
+    {
       "path": "/Admin/Backups",
       "writer": "scripts/backup.mjs",
       "env": "BACKUP_DRIVE_FOLDER_ID",
