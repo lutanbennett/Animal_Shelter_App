@@ -34,3 +34,24 @@ export function leftoverSql(table, column, pairs) {
 
 /** The environments these scripts may touch, decided by the Supabase project (src/lib/app-env.ts). */
 export const WRITABLE_APP_ENVS = new Set(["dev", "uat"]);
+
+/**
+ * Tables whose Drive ids are the PLATFORM's, not the shelter's (#pdsit): the product site's pictures. They are never in the shelter
+ * move's map, because they do not move with the shelter; they live in the platform folder, on the platform's Google account. Counting
+ * them as "not a copy" would keep check-drive-leftovers.mjs red for ever once they are where they belong, so red would mean nothing.
+ */
+export const PLATFORM_TABLES = new Set(["platform_content"]);
+
+/**
+ * For a platform table: how many ids are still an ORIGINAL id of the shelter's tree being moved. That is the fault (#pdsit): the
+ * product site's picture still lives in a shelter's Drive. Zero is correct, whatever the other ids are.
+ */
+export function platformLeftoverSql(table, column, pairs) {
+  if (!/^[a-z_][a-z0-9_]*$/.test(table) || !/^[a-z_][a-z0-9_]*$/.test(column)) {
+    throw new Error(`unexpected name ${table}.${column}`);
+  }
+  const originals = pairs.map((p) => `('${p.from}')`).join(",");
+  return `select count(*) filter (where x."${column}" is not null)::int total,
+          count(*) filter (where x."${column}" in (select f from (values ${originals}) as o(f)))::int original
+     from public."${table}" x where coalesce(x."${column}", '') <> ''`;
+}

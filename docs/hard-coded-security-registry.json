@@ -775,6 +775,10 @@
       "gates": "Which Drive folder holds photos and files."
     },
     {
+      "name": "PLATFORM_DRIVE_FOLDER_ID",
+      "gates": "Which Drive folder the platform's own files (the product site's pictures) go in, on the platform's Google account. Where files are kept, not who may do anything: the product console's own checks (is_product_admin, aal2) decide that first."
+    },
+    {
       "name": "GOOGLE_CALENDAR_ID",
       "gates": "Which Google Calendar the vet visits sync to."
     },

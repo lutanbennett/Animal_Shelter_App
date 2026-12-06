@@ -13,7 +13,7 @@ export type DriveCredentials = {
   clientId: string;
   clientSecret: string;
   refreshToken: string;
-  source: "shelter" | "env";
+  source: "shelter" | "env" | "platform";
 };
 
 export type DriveCredentialRow = {
@@ -38,6 +38,34 @@ export function fromEnv(): DriveCredentials {
     refreshToken: need("GOOGLE_OAUTH_REFRESH_TOKEN"),
     source: "env",
   };
+}
+
+/**
+ * The PLATFORM's own Google identity (the Cooper Jaidee account, the BACKUP_GOOGLE_OAUTH_* triple from #civwx), for files the
+ * platform owns and no shelter does: the product site's pictures (#pdsit). It never falls back to a shelter's credentials or to
+ * fromEnv(), because that fallback is the fault: it put the product site's files in a customer's Drive. Unset is a loud refusal that
+ * says which values it wanted.
+ */
+export function fromPlatform(): DriveCredentials {
+  const need = (name: string) => {
+    const v = process.env[name];
+    if (!v) throw new DriveCredentialsError(`Platform files need the platform's own Google identity (BACKUP_GOOGLE_OAUTH_*), and ${name} is not configured. They are never read or written with a shelter's account or the environment's GOOGLE_OAUTH_* identity (#pdsit).`);
+    return v;
+  };
+  return {
+    cacheKey: "platform",
+    clientId: need("BACKUP_GOOGLE_OAUTH_CLIENT_ID"),
+    clientSecret: need("BACKUP_GOOGLE_OAUTH_CLIENT_SECRET"),
+    refreshToken: need("BACKUP_GOOGLE_OAUTH_REFRESH_TOKEN"),
+    source: "platform",
+  };
+}
+
+/** The one folder platform files live in (PLATFORM_DRIVE_FOLDER_ID). Unset throws; there is no shelter root to fall back to. */
+export function platformFolderId(): string {
+  const v = process.env.PLATFORM_DRIVE_FOLDER_ID?.trim();
+  if (!v) throw new DriveCredentialsError("PLATFORM_DRIVE_FOLDER_ID is not configured, so there is nowhere to put platform files. They never go under a shelter's Drive root (#pdsit).");
+  return v;
 }
 
 /** Decrypts one stored row. Throws DriveCredentialsError if any of the three values is missing or unreadable. */
