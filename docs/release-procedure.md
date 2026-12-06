@@ -681,7 +681,12 @@ following it is what opens the window. **Merge, pull, apply, deploy, in that
 order**, and confirm `git status -sb` says neither ahead nor behind before the
 apply rather than after it.
 
-**The SAME refusal has a second cause, and it is not yours: the backlog chat shares this checkout.**
+**The SAME refusal has a second cause and it is not yours: ANY other session merging into `main`.** The
+backlog chat merges `backlog` into `main` in `C:DevelopmentAnimal_Shelter_App` every few minutes, and
+every feature stream merges its own PR on green without being told to — each leaves `main` one commit
+ahead, or behind `origin/main`, until the next pull. Measured 2026-12-06: a deploy was refused this way by
+a feature stream's merge while the backlog session was holding, so **holding the backlog session is
+necessary but not sufficient.**
 That session merges `backlog` into `main` in `C:\Development\Animal_Shelter_App` every few minutes, and
 each merge leaves `main` one commit ahead for the **~9 seconds** before the `post-merge` hook's push
 lands. A deploy pressed inside that window is refused with `(0 behind / 1 ahead)` and **nothing is built,
