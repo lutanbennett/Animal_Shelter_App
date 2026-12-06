@@ -11,7 +11,7 @@ import { loadEnv, parseEnvArg, projectRef } from "./lib/env.mjs";
 import { exitWith } from "./lib/exit.mjs";
 import { readWranglerConfig } from "./lib/wrangler.mjs";
 import { settleShelterRef } from "./lib/shelter-ref.mjs";
-import { DEFAULT_CODE_MM, moduleArithmetic, nameFit, safeFileName, sheetSvg, tagSvg } from "./lib/kennel-tag.mjs";
+import { DEFAULT_CODE_MM, loadNameFont, moduleArithmetic, outlineName, safeFileName, sheetSvg, tagSvg, typingList } from "./lib/kennel-tag.mjs";
 
 async function main() {
   const { name: envName, rest: args } = parseEnvArg(process.argv.slice(2));
@@ -20,9 +20,10 @@ async function main() {
   const outArg = val("--out");
   const codeMm = Number(val("--width", DEFAULT_CODE_MM));
   const columns = Number(val("--columns", 4));
-  if (!shelterRef || !outArg) { console.error("Usage: node scripts/kennel-tags.mjs --shelter <key|number> --out <folder> [--env ...] [--width 65] [--origin https://host]"); return 2; }
+  if (!shelterRef || !outArg) { console.error("Usage: node scripts/kennel-tags.mjs --shelter <key|number> --out <folder> [--env ...] [--width 65] [--origin https://host] [--font file.ttf]"); return 2; }
   if (!(codeMm > 0 && codeMm <= 90)) { console.error("--width must be between 1 and 90 (mm); the plate is 100."); return 2; }
 
+  const { font, file: fontFile } = loadNameFont(val("--font"));
   const env = loadEnv(envName);
   const ref = projectRef(env);
   const q = async (sql) => {
@@ -58,21 +59,22 @@ async function main() {
   const list = ["code,name,url"];
   let worst = null;
   for (const t of tags) {
-    writeFileSync(join(out, `${safeFileName(t.code)}-${safeFileName(t.name)}.svg`), tagSvg(t, codeMm));
+    writeFileSync(join(out, `${safeFileName(t.code)}-${safeFileName(t.name)}.svg`), tagSvg(t, codeMm, font));
     list.push(`${t.code},"${t.name.replace(/"/g, '""')}",${t.link}`);
     if (!worst || t.name.length > worst.name.length) worst = t;
   }
-  writeFileSync(join(out, "sheet.svg"), sheetSvg(tags, { codeMm, columns }));
+  writeFileSync(join(out, "sheet.svg"), sheetSvg(tags, { codeMm, columns, font }));
   writeFileSync(join(out, "tags.csv"), list.join("\n") + "\n");
+  writeFileSync(join(out, "typing-list.txt"), typingList(tags, { origin, shelterName: shelter.name ?? "" }));
 
-  console.log(`Wrote ${tags.length} tags, sheet.svg and tags.csv to ${out}.`);
+  console.log(`Wrote ${tags.length} tags, sheet.svg, tags.csv and typing-list.txt to ${out}. Name outlined from ${fontFile}.`);
   if (worst) {
     const a = moduleArithmetic(worst.link, codeMm);
     console.log(`Code for ${worst.link}: ${a.modules}x${a.modules} modules, ${a.mmPerModule.toFixed(2)} mm per module at ${codeMm} mm,`);
     console.log(`  read distance about ${(a.readDistanceMm / 1000).toFixed(2)} m at 10x the code width (rule of thumb, UNVERIFIED: check on a real phone).`);
     console.log(`Longest name: "${worst.name}" (${worst.name.length} characters).`);
   }
-  const tooLong = tags.filter((t) => !nameFit(t.name).fits);
+  const tooLong = tags.filter((t) => !outlineName(font, t.name, { cx: 50, y: 18 }).fits);
   console.log(tooLong.length ? `Names that do not fit above the rule at 6 mm: ${tooLong.map((t) => `${t.code} "${t.name}"`).join(", ")}` : "Every name fits above the rule.");
   return 0;
 }
