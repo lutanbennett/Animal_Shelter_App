@@ -53,6 +53,10 @@ export const ALLOWED = {
     reason:
       "the trial sample registry (0452, #sndpt): RLS on, NO policy and NO right for anon or authenticated, so no login reaches it under any owner; only the operator scripts (Management API) and nothing else read it. A definer_all policy would be the only policy on it and buys nothing; supabase/harness/trial_sample_rows.sql asserts no grants and no policy (docs/decisions/2026-11-29-trial-shelters-wipes.md).",
   },
+  "function:private.approved_translations": {
+    reason:
+      "created by 0056 and moved to private by 0082, so it is not new: 0493 only changes the jsonb it builds. It returns APPROVED translation text of one row, for the public_* views only, and is granted to anon exactly as before. Owner stays postgres as it has been since 0056.",
+  },
   "view:private.app_users": {
     reason:
       "joins auth.users, which has RLS on and no policies, and `postgres` cannot add one (Supabase owns `auth`); " +
