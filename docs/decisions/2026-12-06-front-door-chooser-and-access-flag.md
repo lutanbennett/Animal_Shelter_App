@@ -60,15 +60,42 @@ role, and whether anyone holds it. Wiring the badge to either would have marked
 every properly set-up shelter as the reader's own, which would read perfectly on
 a console where most shelters are set up. The prop carries a comment saying so.
 
-**2. The badge is a plain yes, and the chooser's three states are not wanted
-here.** The chooser distinguishes *open*, *closed* and *no address* because it
-links through the handoff, which refuses a closed shelter (`closed`) and one with
-no primary address (`no_address`). **This card's link is the shelter's plain
-address, which refuses nobody**, and the card already says separately whether the
-shelter has an address and whether it is closed. A three-state badge here would
-duplicate what is on screen and imply a gate that does not exist. The backlog
-item asked for three states; this is a deliberate departure from it, for that
-reason.
+**2. The badge needs the chooser's states after all, and the reason it first
+did not is worth keeping.** While the card's link was the shelter's plain address,
+which refuses nobody, a plain yes was right and a three-state badge would have
+implied a gate that did not exist — so this file argued against the three states
+the backlog item asked for. **Then Lutan asked for the handoff** (below), and that
+changed the premise rather than the judgement: the handoff *does* refuse a closed
+shelter (`closed`) and one with no primary address (`no_address`), so a badge
+promising a way in would bounce. The badge is therefore a **link** where the
+handoff would succeed and a plain **"You have access"** where it would not. The
+lesson is that the wording and the destination are one decision, not two.
+
+## Straight in, one press
+
+Lutan, the same day: *"can we also mint the token for access from the console too.
+An admin should have an easy access in not two authentication steps."* Before this,
+a console holder reached a shelter through the card's `visit site` link — the
+shelter's own address — and signed in again there, because the session belongs to
+that host and not to the front door.
+
+So where the login holds a role and the shelter can be opened, the badge **is** the
+way in: a link to `/platform/handoff?shelter=<id>`, the same route the chooser
+uses (#sgnwf step 4).
+
+**This widens nothing, and the reason is where the gate lives.** `handoff_mint()`
+in the database refuses to mint for a login that holds no role at the shelter, and
+refuses to redeem on any other shelter's host (migration 0475, service_role only).
+That rule does not care which page asked, so adding a second caller adds no
+privilege. Measured rather than assumed: asking the route for a shelter this login
+holds no role at came back `not_yours`.
+
+The `visit site` link is kept. It goes to the shelter's public site, which is a
+different thing from going in as yourself.
+
+**What this does NOT remove is the authenticator.** The handoff saves the second
+*sign-in*, not the second *factor*: an action at the shelter that needs aal2 still
+asks for the code there, exactly as the console's own writes do here.
 
 ## How it was checked
 
@@ -77,9 +104,15 @@ in the preview pane, which misreports a page loaded directly by its address.
 
 A login made both a product administrator (`scripts/add-product-admin.mjs`,
 against dev) and a shelter role holder: header showed `Open the console` and no
-`My shelters`; of the two shelters listed, **exactly the one it held a role at was
-badged**. That last part is the discriminating case — a wrong wiring badges all of
-them and still looks plausible.
+`My shelters`; **of the 22 shelters the console listed, exactly one carried a way
+in** — the one it held a role at. That is the discriminating case, and the count is
+what makes it evidence: a wrong wiring badges all 22 and still looks plausible.
+
+Pressing it answered `302` to
+`https://test.lannacare.org/auth/handoff#t=<43 base64url characters>` — the token
+minted, in the fragment, never in the path or a query. Asking the same route for a
+shelter the login holds no role at answered `not_yours` and sent it back to the
+chooser.
 
 Then the regression case, which is the one this change could break: a `volunteer`
 login, holding a role but no console. It still saw `My shelters` and no console

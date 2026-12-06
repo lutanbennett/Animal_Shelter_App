@@ -73,7 +73,12 @@ export default async function PlatformPage() {
         people={((people.data ?? []) as { kind: string; shelter_id: string | null; user_id: string; email: string | null }[]).map(
           (p): PersonRow => ({ kind: p.kind, shelterId: p.shelter_id, userId: p.user_id, email: p.email }),
         )}
-        myShelterIds={((mine.data ?? []) as { shelter_id: string }[]).map((r) => r.shelter_id)}
+        myShelters={((mine.data ?? []) as { shelter_id: string; host: string | null; archived: boolean }[]).map((r) => ({
+          id: r.shelter_id,
+          // Exactly handoff/route.ts's own preconditions: it answers no_address without a primary host and
+          // closed when archived. Read here so the console never offers a way in that bounces straight back.
+          canOpen: !!r.host && !r.archived,
+        }))}
         selfId={user.id}
         // The writes need aal2 (0411's restrictive policies), so every control that acts is drawn only then.
         canWrite={twoStep}
