@@ -284,7 +284,9 @@ function driftReport() {
   // A renumbered file leaves its old name recorded beside the new one; say so, and how to clear it.
   for (const { row, file } of renumberedRows(missingFile, mainFiles, applied)) {
     console.log(
-      `    ↳ ${row} looks like ${file} under its old number, and ${file} is applied here: nothing is missing.\n` +
+      `    ↳ ${row} names no file, and exactly one applied file shares its name: ${file}. That is a name match only;\n` +
+        `      schema_migrations stores a filename and a time, never the SQL, so nobody compared the two bodies.\n` +
+        `      Before clearing, confirm ${row} is not the name of a different migration (git log --follow, or the PR that renumbered it).\n` +
         `      Clear the old row on dev with: node scripts/apply-migrations.mjs --forget ${row}`,
     );
   }

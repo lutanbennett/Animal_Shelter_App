@@ -31,6 +31,15 @@ export function migrationDrift(applied: Iterable<string>, expected: Iterable<str
  * (docs/decisions/2026-11-26-dev-migration-0422.md). Only a match whose new
  * name is itself applied is returned: then the object is recorded under the
  * number that counts, and the old row is safe to clear with --forget.
+ *
+ * WHAT THIS PROVES, AND WHAT IT DOES NOT: a recorded row names a missing file,
+ * and exactly one applied file shares its descriptive name (number stripped).
+ * It does NOT prove the two contain the same SQL: schema_migrations stores only
+ * filename and applied_at, so what was applied is not kept and cannot be compared
+ * (the file on disk is the current text; comparing it to itself proves nothing).
+ * A later, different migration given the same name would match too. The stronger
+ * test an operator can make: a stale row whose name exists under NO number at all
+ * cannot be a renumbering. That case is not returned here.
  */
 export function renumberedRows(
   missingFile: Iterable<string>,
