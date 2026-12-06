@@ -534,7 +534,15 @@ if (!skipBuild) {
   const asked = rest.includes("--ref") ? rest[rest.indexOf("--ref") + 1] : null;
   const dirtyTree = git("status --porcelain") ? " (working tree has uncommitted changes)" : "";
   console.log(`deploy: built from ${built.slice(0, 12)}${dirtyTree}; release SHA asked for: ${asked ?? "none given (--ref <sha>)"}`);
-  if (asked && !built.startsWith(asked)) console.warn(`deploy: WARNING: the build is ${built.slice(0, 12)}, not the requested ${asked}.`);
+  // Was a WARNING, which is how a 0.42.0 test deploy shipped the wrong commit and
+  // said so in a line that scrolled past. If the operator names a ref, naming the
+  // wrong one is a mistake to stop on; and `--ref` answers a DIFFERENT question
+  // from the re-check below ("is this the commit the release names?" rather than
+  // "has the checkout moved since the guard?"), so neither supersedes the other.
+  if (asked && !built.startsWith(asked)) {
+    console.error(`deploy: the build is ${built.slice(0, 12)}, not the requested ${asked}. Nothing has been uploaded.`);
+    bail(2);
+  }
 }
 
 // Whatever .next holds now — fresh, or the previous run's under --skip-build —
