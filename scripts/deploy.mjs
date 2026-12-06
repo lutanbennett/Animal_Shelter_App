@@ -74,6 +74,7 @@ import { strayEnvFiles } from "./lib/env-leak.mjs";
 import { readWranglerConfig, routeHosts } from "./lib/wrangler.mjs";
 import { domainsToReassert, readFlaggedHosts } from "./lib/attached-hosts.mjs";
 import { takeTreeLock, treeProblems } from "./lib/tree-lock.mjs";
+import { checkoutChangedProblems } from "./lib/checkout-guard.mjs";
 import { ACTIONS_KEY_VAR, actionsKeyProblem, builtKeyProblem, keyFingerprint } from "./lib/actions-key.mjs";
 // TypeScript, loaded through Node's type stripping: the same file the app
 // renders, so the page, the tag and the email can't disagree.
@@ -354,6 +355,11 @@ if (pushSecrets) {
   }
 }
 
+// The commit this guard cleared, kept so the same question can be asked again
+// after the build (scripts/lib/checkout-guard.mjs). null where nothing was
+// cleared, which is every unguarded environment.
+let approvedHead = null;
+
 if (GUARDED) {
   git("fetch origin main --quiet");
   const branch = git("rev-parse --abbrev-ref HEAD");
@@ -367,6 +373,7 @@ if (GUARDED) {
     console.error(`deploy: ${envName} deploys only from a clean, pushed main:\n  - ` + problems.join("\n  - "));
     bail(2);
   }
+  approvedHead = git("rev-parse HEAD");
 }
 
 // The database must hold every migration this commit carries. 0.10.1 put a
@@ -527,7 +534,15 @@ if (!skipBuild) {
   const asked = rest.includes("--ref") ? rest[rest.indexOf("--ref") + 1] : null;
   const dirtyTree = git("status --porcelain") ? " (working tree has uncommitted changes)" : "";
   console.log(`deploy: built from ${built.slice(0, 12)}${dirtyTree}; release SHA asked for: ${asked ?? "none given (--ref <sha>)"}`);
-  if (asked && !built.startsWith(asked)) console.warn(`deploy: WARNING: the build is ${built.slice(0, 12)}, not the requested ${asked}.`);
+  // Was a WARNING, which is how a 0.42.0 test deploy shipped the wrong commit and
+  // said so in a line that scrolled past. If the operator names a ref, naming the
+  // wrong one is a mistake to stop on; and `--ref` answers a DIFFERENT question
+  // from the re-check below ("is this the commit the release names?" rather than
+  // "has the checkout moved since the guard?"), so neither supersedes the other.
+  if (asked && !built.startsWith(asked)) {
+    console.error(`deploy: the build is ${built.slice(0, 12)}, not the requested ${asked}. Nothing has been uploaded.`);
+    bail(2);
+  }
 }
 
 // Whatever .next holds now — fresh, or the previous run's under --skip-build —
@@ -540,6 +555,29 @@ if (!skipBuild) {
     bail(2);
   }
   console.log(`deploy: Server Actions key ${keyFingerprint(env[ACTIONS_KEY_VAR])} (the Pi's build must print the same)`);
+}
+
+// The last thing before anything leaves this machine: is this still the checkout
+// the guard cleared ten minutes ago? That guard runs ONCE, and the main checkout is
+// shared, so a commit or a merge landing during the build changes the tree under the
+// bundle about to be uploaded and nothing looks again. Deliberately placed after the
+// build and before the upload, so it covers the build AND --skip-build's reused one.
+// No override flag: an escape hatch here would be pressed exactly when it matters.
+{
+  const problems = checkoutChangedProblems({
+    approvedHead,
+    head: git("rev-parse HEAD"),
+    dirty: git("status --porcelain"),
+  });
+  if (problems.length) {
+    console.error(
+      `deploy: the checkout changed after the build, so what was built is not what ${envName} was cleared to ship:\n  - ` +
+        problems.join("\n  - ") +
+        `\n  Nothing has been uploaded. Run the deploy again from a clean, pushed main.`,
+    );
+    bail(2);
+  }
+  if (approvedHead) console.log(`deploy: checkout still the one cleared: ${approvedHead.slice(0, 12)}, tree clean.`);
 }
 
 if (pushSecrets) {
