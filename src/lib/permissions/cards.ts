@@ -67,6 +67,7 @@ export type NewCardKey =
   | "propose_website"
   | "approve_website"
   | "view_expenses"
+  | "view_health_schedule"
   | "project_folders"
   | "suppliers"
   | "diet_settings"
@@ -503,6 +504,19 @@ const NEW_CARDS: Record<NewCardKey, NewCard> = {
   // the shelter's expenses by type and month with a link to each receipt, for an outside accountant. Read only: reports.expenses is a
   // level activity because the bill activities are yes/no and could not be held without the right to write. Given to no role.
   view_expenses: { includes: [], bundle: [{ activity: "reports.expenses", level: "read" }], opens: "/management/expenses" },
+  // 2026-12-06 (#bvsch): the upcoming blood-test and vaccination schedule. The read that opens the page, plus exactly the reads its two views
+  // depend on (resident.record, medical.blood_tests, medical.immunizations) and nothing wider: it does not include view_medical.
+  view_health_schedule: {
+    includes: [],
+    bundle: [
+      { activity: "reports.health_schedule", level: "read" },
+      { activity: "resident.record", level: "read" },
+      { activity: "medical.blood_tests", level: "read" },
+      { activity: "medical.immunizations", level: "read" },
+    ],
+    // The Management hub until the page exists; the page stream of #bvsch points this at /management/health-schedule.
+    opens: "/management",
+  },
 };
 
 /** Titles of the new cards, from the dictionary; the eight jobs keep theirs under appHome.jobs. */
@@ -569,6 +583,7 @@ const NEW_CARD_LABEL: Record<NewCardKey, (t: Dictionary) => string> = {
   approve_website: (t) => t.appHome.cards.approveWebsite,
   propose_website: (t) => t.appHome.cards.proposeWebsite,
   view_expenses: (t) => t.appHome.cards.viewExpenses,
+  view_health_schedule: (t) => t.appHome.cards.viewHealthSchedule,
 };
 
 export const CARDS: Record<CardKey, Card> = {
