@@ -40,8 +40,7 @@ checklists and were **not** touched, since `check-test-plan.mjs` reads them.
 
 ## The old tree and the reversal maps
 
-- **What it is:** the foundation-era copy, root `170MwT_wbLbdt0p5Z2BLKGnYB0AigsZ21`, 366 folders and 1,019 files, in
-  `lannaanimalfoundationbwm@gmail.com`, plus the Director's personal-account copy from 2026-12-05 (1,015 files). Unreferenced by the app.
+- **What it is:** the foundation-account tree (root `170MwT_wbLbdt0p5Z2BLKGnYB0AigsZ21`, 366 folders, 1,019 files, `lannaanimalfoundationbwm@gmail.com`) is the staging source and is **kept**. The abandoned copy is the Director's (`lannacareforanimals@gmail.com`, 1,015 files, made 2026-12-05).
 - **Where the id maps are** (they are the reversal path; they list real production ids, so they stay out of git):
   `C:\Development\Animal_Shelter_App\.local\drive-move-production\` holds
   `PRODUCTION-lanna-foundation-to-director-2026-12-05.jsonl`, `PRODUCTION-lanna-foundation-to-cooperjaidee-2026-12-06.jsonl` and a
@@ -51,14 +50,22 @@ checklists and were **not** touched, since `check-test-plan.mjs` reads them.
   disconnect second, trash not purge). The foundation account and the maps are Lutan's. **A named owner and the date are his to give;
   nothing here sets either.**
 
-## Proposal for Lutan (a proposal, not a decision)
+## What to trash, and what to keep (corrected 2026-12-06 after Lutan's answer)
 
-*Settle the move on **2026-12-08** (Lutan chose this date on 2026-12-06, replacing the proposed 2026-12-20), provided the live tree has read clean on that day (re-run
-`node scripts/drive-sharing.mjs --env production --shelter lanna`). Then, in this order: (1) copy the two maps off this machine,
-somewhere private you control; (2) trash, never purge, the foundation-era tree `170MwT_…` in `lannaanimalfoundationbwm@gmail.com`;
-(3) ask the Director to trash her copy while her consent still stands; (4) only then disconnect.* **What is lost if it is wrong:**
-the reversal path. Trash keeps a file 30 days, which is the margin between a mistake and an incident. **Name the owner of step 2
-(you?) and answer yes, a different date, or not yet.**
+**An earlier version of this section proposed trashing the foundation-account tree. That was wrong and is withdrawn.** Lutan, 2026-12-06:
+the foundation account (`lannaanimalfoundationbwm@gmail.com`, which he calls "lannacare") is the **staging account the files were copied FROM**, and
+it **stays intact**. The copy to trash is the one in **the Director's personal account (`lannacareforanimals@gmail.com`)**, made on 2026-12-05
+and abandoned because that account had no room. There is a second reason to keep the foundation account: two `platform_content` rows and
+the product site still read files from it (`2026-12-06-drive-move-to-platform-account.md`, "What was deliberately left behind").
+
+- **Keep:** the foundation account's tree (the source of the 2026-12-06 move and the reversal path), and the live copy in `cooperjaidee09`.
+- **Trash:** the Director's copy only, 1,015 files. **Owner: Lutan** (named 2026-12-06). **This is the urgent one: her account is out of room**
+  (Lutan, 2026-12-06), so it is not held back for the foundation-tree questions. Because the foundation tree stays as the source, none of
+  these block it: the maps and the four-file gap (1,019 foundation vs 1,015 live) matter only for ever touching the foundation tree. What it
+  does need: the live `cooperjaidee09` tree is working in normal use (it holds the same 1,015 files, measured 2026-12-06), and a date no earlier
+  than Lutan's **2026-12-08**. Trash, never purge: Google keeps trashed files 30 days. Copy the maps off the machine anyway; it is cheap.
+- **Order with her consent:** the app can trash only files it created and only while her consent stands, and it may no longer hold her token
+  (not established). If it does not, she trashes by hand. Delete first, then revoke.
 
 ## Not done, and why
 
