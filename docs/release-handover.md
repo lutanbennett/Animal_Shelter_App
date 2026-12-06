@@ -1,166 +1,150 @@
-# Release handover — after 0.53.1
+# Release handover — after 0.54.0
 
 This outranks nothing. `docs/release-procedure.md` is the runbook and
-`docs/releases/2026-12-05-0-53-1.md` is what actually happened; this is the delta since the `0.53.0`
-edition, for whoever runs the next one. Where the record already says something, this cites it.
+`docs/releases/2026-12-06-0-54-0.md` is what actually happened; this is the delta since the `0.53.1`
+edition, and where the record already says something, this cites it.
 
-**`0.53.1` was a MINOR release that mailed nobody**, on Lutan's instruction *"Let's do a minor release
-no email, take note of any test gaps"* — both halves of the one question the runbook reserves for him,
-answered unprompted in his first message. **22 PRs, seven notes, six migrations, no email.**
+**`0.54.0` was a MAJOR release that MAILED**, on Lutan’s instruction *“lets do a major release, email to
+be sent and take note of gaps in test”* — both halves of the one question the runbook reserves for him,
+answered unprompted. **35 PRs, eleven notes, ten migrations, one email. Read sections 1 and 2 first.**
 
-**Read sections 2 and 3 first.** One is a check that went red for the first time ever; the other is a
-cost of a no-mail release nobody had written down.
+## 1. THE PRODUCTION MAIL TITLE WAS FINALLY PROVED — `#w4k9n` (e)
 
-## 1. TWO PLANNER ITEMS FROM THE LAST EDITION ARE FIXED, BY STREAMS IN THIS RELEASE
+**Taken, and it passes.** `#w4k9n` (e) had been owed since the `[UAT]`/`[Production]` tagging was fixed
+a month ago, and no release since then has mailed, so nobody could check it. `0.54.0` mailed, and the
+delivered message was read in the mailbox rather than inferred from the deploy log:
 
-Both sat on the last edition's *for the planner* list. The planner scheduled them, the streams built
-them, the release shipped them — the loop working as intended.
+| What was owed | What the delivered mail says |
+|---|---|
+| Title starts `[Production]` | `[Production] LCA release 0.54.0: …` |
+| Sender name does not say UAT | display name **`CooperJaidee Production`**, from `releases@lannacareforanimals.org` |
+| It reached a person | `sent 1, skipped 1` — delivered to Lutan 2026-12-06T05:47:02Z, 14,943 bytes, all **eleven** notes present |
 
-- **`release-prs.mjs`'s branch-keyed undercount is FIXED** by **#2078** (keys by PR number, counts merge
-  commits against first-parent). The last edition reported 41 against a true 42. **This release needed no
-  correction** — 22, contiguous #2066–#2087 with no gap, which is the cheap check if you ever doubt it.
-- **`#rbenv` is FIXED** by **#2077** — `release-procedure.md:804` now says **`.env.deploy.production`**
-  and spells out *"that clone has no `.env.local`"*. Read the line, not the item. **Stop carrying it.**
+**Stop carrying it.** The skip is the shelter's own `lannacareforanimals@gmail.com`, refused by the relay
+with `E_RECIPIENT_NOT_ALLOWED`, which is the known and expected state, not a failure.
 
-## 2. A RELEASE-TIME CHECK WENT RED FOR THE FIRST TIME, AND THE BLOCKING CI JOB WILL NEVER CATCH IT
+**One thing the mail revealed that nothing else would have, FILED NOT FIXED.** The subject is **422
+characters** — `release-mail.ts:31` appends the release’s whole `title`, and titles are now
+sentence-length summaries, so about 70 characters are visible in any client and the version survives
+while nothing after *“News and photos from the people who a”* does. **A suspicion of mine was WRONG and
+should not be re-raised:** `LCA release` is not stale product naming — line 31 uses `names.shortName`,
+the *shelter’s* short name, which is what makes the mail the shelter’s rather than the product’s.
 
-**`check-production.mjs translations-unlisted` exited 1 on production and test** — the first red on
-this check since it was built (every record back to `0.47.10` says exit 0). Three Thai columns `0481`
-added — `site_content.hero_eyebrow_th`, `hero_heading_th`, `hero_place_th` — are named by no
-`translatable_labels` row and are not in `DELIBERATE`.
+## 2. ONE OF THE LAST EDITION’S TWO PLANNER ITEMS IS FIXED — AND THE OTHER IS NOW INVISIBLE
 
-**Lutan was asked and chose to carry on and deploy.** Do not re-open it; what is owed is the fix, filed
-in section 6. The reasoning, so the next manager can judge the next one of these:
+**The red is gone.** `check-production.mjs translations-unlisted` **exits 0 on production AND on test**,
+where `0.53.1` recorded the first-ever red on it. **It was fixed on purpose, by a stream in this
+release:** `0484` (#2093, `shelter-own-words`) inserts `translatable_labels` rows for the three
+`site_content` hero columns `0481` added **and** its own three, and says so in its own header comment.
+The last edition asked for exactly that. **Stop carrying it.**
 
-- **It is a registration gap, not a broken feature, and that was MEASURED.** The three columns are
-  written by `src/app/admin/website/actions.ts:244-248` (Website → Contact) and read on the home page
-  via `pairedText`, so a person reaches them by the intended route. What they do not get is an automatic
-  Thai draft — and the note promises hand-entry, so **no note is false.**
-- **Holding would have protected nothing.** Migrations run before deploys, so `0481` was already on
-  production when the check ran. Stopping a deploy does not un-create a column.
-- **The remedy is code**, and a release does not write code (`0.41.1`).
+**BUT THE SECOND ITEM IS UNTOUCHED, AND CURING THE SYMPTOM HAS MADE IT HARDER TO SEE.**
+`scripts/check-translations-unlisted.mjs` has not changed since the last edition
+(`git log afe80284a..HEAD` on that file is empty), so its scanner still requires the **first**
+`add column` after `alter table` to be the `_th` one. **Measured on this release’s own files:**
 
-**THE PART THAT MATTERS MORE THAN THE RED: the blocking CI job passed on the same gap, and
-structurally always will.** Its scanner requires the **first** `add column` after `alter table` to be
-the `_th` one. `0481` is a **multi-column** `alter table` whose first clause is `hero_eyebrow`, so the
-match fails and **every `_th` column in that statement is invisible to the gate** — the file check
-reported *34 Thai columns declared, all registered or named as deliberate* and exited 0.
+- `0484` adds **six** Thai columns in one multi-column `alter table`. Running the scanner’s own regex
+  against that file returns **`[]`** — it sees none of them.
+- The CI job still reports **`34 Thai columns declared`**, the same figure as before a release that
+  added six. **A count that does not move while six columns arrive is the whole demonstration.** It
+  passes anyway, because the columns **are** registered — so the gate is green for a reason that has
+  nothing to do with its scanner working.
 
-- **This is exactly the hole the live half exists for**, and the live half worked. Its own decision file
-  says it *"catches a column that arrived any other way"*.
-- **It recurs for ANY multi-column `alter table` adding a `_th` column**, so do not read it as an `0481`
-  problem.
-- **So treat a green `translations-unlisted` CI job as weak evidence**, and keep running the live half at
-  release time. It is the only half that can see this.
+**What follows for the next release manager:** the live half was the only thing that ever revealed this,
+and it is now quiet because the gap it found has been closed. **Keep running it at release time anyway** —
+a green `translations-unlisted` job is weak evidence, and there is no red anywhere left to remind anybody.
 
-## 3. THE NOTES GAP WIDENED, AND IT SHOWS THE MAIL HAD BEEN DOING HALF THIS JOB
+## 3. A STALE CONSUMER HEADER IS NOW A PATTERN, NOT AN INCIDENT
 
-**Fifty-seven notes across six releases have never been read on the `/releases` page** (last reading
-`0.49.3`). It was fifty across five.
-
-**The last edition could say the gap was narrowing, because `0.53.0` read its own twelve in the
-delivered email.** This release cannot: **a release that sends no mail has no second route to its own
-notes**, so its seven are unread **anywhere** rather than merely unread on the page.
-
-- **This is a consequence of his instruction, not a defect**, and he accepted the gaps by asking for
-  them. It is written down because the mechanism was invisible: nobody had noticed the mail was standing
-  in for the page.
-- **What follows for the next release manager:** on a **minor** release, say plainly that the notes are
-  unverified end to end, and do not repeat `0.53.0`'s *"narrowed to per-audience filtering"* line — that
-  was true of a release that mailed.
-- **One sitting at `/releases` still closes all six**, in four audiences this time: Admin, a login
-  holding `website`, one holding `approve_product_translations`, and an ordinary login.
+`0.53.1` recorded it for `0479`/`0480`; **this release recorded it for `0482`**, whose header says
+*"none yet. The app half (#adupd, stream adopter-update-form) …"* while **five files under `src/` read the
+table and that stream is #2094, in this release.** The shape is always the same: a schema half written one
+batch before its app half, both landing in the same release.
+`docs/decisions/2026-10-02-migration-consumer-header.md` assumes they land in different releases, and the
+warning `apply-migrations.mjs` prints says so itself — *"a reader shipped since, even in the same release,
+gets no warning here."* **Neither release fixed it**, correctly: editing an applied migration's header on a
+release branch is the out-of-scope work `0.41.1` was pulled up for. **So it is a wording convention to
+decide, not a correction to make** — either the header says *"app half in the same release"* when that is
+the plan, or the check learns to look. **Two releases running makes it worth the planner's hour.**
 
 ## 4. WHAT IS SETTLED, SO DO NOT CARRY IT FORWARD
 
-- **`--verify` needed NO built base, first time in seven releases**, because **this cut added no note**,
-  so the plain command was right and `[7 vs 7]` is honest. **The warning still stands for next time**: it
-  depends on whether the cut publishes an owed note, not on the runbook changing.
-- **The dry-run fails on exactly one file when a pending migration builds on another, and the runner SAYS
-  SO** — `0480`, `relation "public.document_uploads" does not exist`, then *"NOT a fault … expected to
-  apply."* **Read that line.** And **work out WHICH files from what they reference, not from the shape of
-  the release**: this cut first predicted three failures where one was real, pre-excusing a genuine
-  failure in the other two. One grep per file settles it, and it was worth a second CI cycle.
-- **`audit:prod` exits 1 and the release is still clean**, third release running. `audit:register` judges:
-  exit 0, same one advisory (`glob`, `GHSA-5j98-mcp5-4vw2`), `ws` absent. **`audit` also ran for real on
-  the cut PR and passed** in 10s, a cut always changing `package.json`.
-- **No `wrangler.jsonc` var changed, FOURTH release running**: nothing went live at a Pi build, so
-  `#flrwh`'s shape could not occur. Measured.
-- **`check-deferred-notes.mjs` over-lists; still the right direction.** Five candidates, all answered,
-  **two by measuring rather than reading the plan** (section 5). **Budget a real look each.**
-- **A MINOR cut's mail absence is provable: an absence with a control.** `majorReleasesSince(previous)`
-  empty **plus** an older major still found from further back — the absence alone would be satisfied by a
-  function answering nothing. `deploy.mjs --plan` says it independently: *new since 0.53.0: none*.
-- **The test plans and the gate both held, two releases running.** 22 plans, all with a `Result:` (18
-  `pass`, 4 with accepted defects, none `fail`), no unfilled sign-off, no copies. **The gate did not
-  change; the plans did** — which argues harder than ever against stricter `check-test-plan.mjs` (`#tpcpy`).
-- **A SERIAL Pi build still got OOM-killed, which the runbook does not currently predict.** The test
-  clone died with exit 137 **after** production's build had finished and been verified — not in
-  parallel. Retried alone, it succeeded. **Read the failure rather than fearing it:** `.next.new` is
-  discarded and `.next` untouched, so the clone kept serving the old version throughout. **The `du`
-  comparison exonerated the cache** (no `.next/cache` on any clone); `free -h` read 1.9 GiB available
-  with 5.3 GiB swap, against a build that `scripts/pi/setup.sh` step 2b records as peaking above 6 GB.
-  **So budget a retry on the second and third Pi builds**, and read each one's closing lines.
-- **A BACKGROUND COMMAND'S REPORTED EXIT CODE IS AS MASKABLE AS A PIPELINE'S.** A Pi build that failed
-  with 137 was reported to me as `exit code 0`, because the command ended `; echo "exit=$?"` and the
-  harness reports the last command's status. **Write the code into the log** —
-  `… > log 2>&1; echo "EXIT=$?" >> log` — or read the log's own banner. Same family as the
-  `npm run build | tail` trap the runbook already names, in a place it does not.
+- **A MAJOR cut's mail is provable the same way a minor's absence is: a presence with a control.**
+  `majorReleasesSince(previous)` **exactly** the new version, **plus** an older major still found from
+  further back — presence alone would be satisfied by a function answering everything. Both shapes are now
+  on the record (`0.53.0`/`0.54.0` presence, `0.52.1`/`0.53.1` absence); do not re-derive either.
+- **`--verify` needed NO built base again**, because **this cut added no note** — second release running.
+  The warning still stands for next time: it depends on whether the cut publishes an owed note.
+- **THE DRY-RUN PREDICTION WAS WRONG, AND THE REASON IS WORTH MORE THAN THE PREDICTION WAS.**
+  `0.53.1` predicted three failures and got one; this predicted **zero** and got one, and the cut PR and
+  the cut's test plan both called it *"MEASURED"*, which it was not. `0486_shelter_colour_scheme.sql`
+  failed on both databases — `column "footer_name" does not exist`, its line 73, in the
+  `public_site_content` view it recreates — and **`0484` adds that column.** The grep behind the zero
+  asked after **tables, views and functions** and never after **columns**, so the release's one dependency
+  sat in the one category the method skipped. The apply was clean regardless (all ten `ok`, both
+  databases). **The fix is one word: identifiers, not objects** — grep each pending file's identifiers
+  against what *earlier pending files* add, columns included. Direction matters: over-predicting is the
+  dangerous way round, because it pre-excuses a real failure.
+- **`audit:prod` exits 1 and the release is still clean**, fourth release running: `audit:register` judges it exit 0, same one advisory (`glob`, `GHSA-5j98-mcp5-4vw2`), `ws` absent.
+- **No `wrangler.jsonc` var changed, FIFTH release running**: nothing went live at a Pi build, so `#flrwh`’s shape could not occur. Measured.
+- **The test plans and the gate held, three releases running.** 35 plans, every one with a `Result:` (27
+  `pass`, 8 with accepted defects, none `fail`), every unticked line reasoned, **`check-test-plan.mjs`
+  exits 0 across the range.** Two wrinkles, neither a defect in the gate: **five unfilled template
+  placeholders survive in two merged plans** (`kennel-tag-models`, `shelter-export-job`), reported as
+  *still being written* — right mid-flight, wrong on a merged PR, because nothing will fill them in now;
+  and two plans cite a migration file that does not exist, which it warns about rather than failing.
+- **READING THE MAIL HOOK ON BOTH PROJECTS NEEDS TWO TOKENS.** UAT is on a second Supabase account:
+  production's `SUPABASE_ACCESS_TOKEN` answers **403** on UAT's project, and `.env.deploy.uat` carries the
+  one that works. **A session reading both with one token records a false absence and calls it a
+  measurement.** Both read `hook_send_email_enabled = false` with no URI today.
+- **THE STALE APPLIED ROW ON DEV IS CLEARED — `--drift test` is clean again and should stay so.**
+  `0482_shelter_own_words.sql` was `0484`'s old number, applied to dev before the stream renumbered it.
+  **Verified safe before acting, and not on the runner's say-so:** `renumberedRows` matches on *filename
+  suffix only, not content*, so its "looks like" proves nothing — what makes `--forget` safe is that
+  `0482` on `main` is `0482_adoption_update_submissions.sql` and that is applied too, so the row named a
+  file existing under **no** number and nothing could be re-applied. Then `--forget` and a re-read: all
+  three databases now report `No drift`. **If `--drift test` reports a renumbered row again, re-run that
+  check rather than trusting the message.**
+- **THIS RELEASE COST LUTAN TWO PRESSES, NOT ONE, AND THE SECOND WAS AVOIDABLE.** The backlog chat and
+  the release manager share the main checkout. Each `git merge backlog` leaves `main` one commit ahead
+  for the ~9 seconds before the push hook lands, and `deploy.mjs`’s guard refuses on exactly that; his
+  first press fell inside one. **Ask that session to hold merges before handing him the command**, and
+  see `#syncr`, which also names the larger half: the guard runs once, so a merge arriving during the
+  ten-minute build is not caught at all.
 
-## 5. OUTSTANDING, AND ALL OF IT IS LUTAN'S HANDS
+## 5. TWO CARRIED ITEMS WERE MEASURED AND BOTH TURNED OUT FALSE
 
-Not blockers, and not work the next release manager can do.
+Both were about to be copied forward from the `0.53.1` edition. **Read production before you recopy
+either.**
 
-1. **`STATUS_READ_TOKEN` on the production Worker.** Four PRs' visible effect still waits on it, **five
-   editions running.** Still the single highest-value value he could set.
-2. **THE SEND EMAIL HOOK IS REGISTERED ON NEITHER PRODUCTION NOR UAT** — `hook_send_email_enabled =
-   false` with no hook URI on both, **measured this release rather than taken from a plan.** Two releases
-   of work (#2073, #2074) are code-only until it is registered, and both wrote their notes `n/a` naming
-   it, so nothing is over-promised. **A dashboard registration plus two Worker secrets.**
-3. **The `/releases` page, in four audiences** — 57 notes, six releases, none of this release's read in
-   mail either (section 3). **One sitting.**
-4. **Seven user-visible notes shipped and nobody has looked at any of them**: the shelter logo on public
-   and sign-in pages; a real blood-work PDF through the new button; the floating button's card-filtering;
-   the headline boxes in both languages; My shelters with no second sign-in; the console questions page.
-   **The largest block of unlooked-at user-visible change in recent releases.**
-5. **A Thai reader** on the new public-page labels. `public-pages-data-driven` says so in its own plan,
-   and no Claude session can close it.
-6. **The four System status tiles added at `0.51.0`**, still unseen, **fifth release running.**
-7. **The seven cards added at `0.53.0`** on Settings → Who does what, and giving one to a role.
-8. **The Daily backup tile.** `status.json` holds `result:"ok"`, `count:15`; nobody has seen the tile.
-9. **No trial shelter on production** — three releases of trial work unexercised there, now including
-   this release's Server Action host fix, which is why it published no note.
-10. **A printed enclosure tag scanned with a real phone.**
-11. **The Azure registration** behind the hidden Microsoft sign-in button.
+- **"No trial shelter exists on production" IS NO LONGER TRUE.** `shelters` holds `trial-1` ("Trial 1"),
+  `is_trial = true`, created 2026-12-02, **trial ends 2026-12-09 23:59:59**, `public_site = 'open'`.
+  **Every record since `0.51.0` said the opposite**, and `0.53.1` used it to defer
+  `trial-host-actions`' note on the reasoning *"a note is owed by whichever release first has a shelter
+  behind a trial host."* **That release is `0.54.0`, and it did not write that note** — the deferred-note
+  check never raised it, because `trial-host-actions` is not in this release's PR range. **So the rule
+  worked and the mechanism did not.** Whoever cuts the next release owes that note, or should decide
+  plainly that it is stale.
+- **The shelter's own public site is still locked, and the SETTING has now been read** rather than
+  inferred from a page: `lanna.public_site = 'locked'` while the deployment-wide `PUBLIC_SITE` is `open`.
+  **Five of this release's eleven notes are about public pages**, so most of what shipped is invisible to
+  a signed-out visitor until Lutan changes that one setting. **`trial-1` is `open`** — the first
+  production shelter whose pages a signed-out visitor can see at all.
 
-**Note what has LEFT this list: the public site is no longer locked.** `PUBLIC_SITE` has been `open`
-since 2026-11-25, so each shelter's own Website setting decides it. The last edition's item 6 — *"the one
-user-visible thing it shipped is the one nobody can see"* — no longer applies as written.
+## 6. THE RELEASE MAIL'S RECIPIENT LIST READS THE ROLE BY ITS KEY
 
-**BUT DO NOT READ THAT AS 'the public pages are checkable now'. I wrote that, and then measured it and it
-is false.** Loaded signed-out in a browser, **`lannacareforanimals.org` shows *Our site is under
-construction*** — the deployment-wide flag is `open`, and **Lanna's own console Website setting is not**.
-So the two notes about public pages (the shelter's own logo, the home-page headline) are **still not
-visible to a signed-out visitor on the shelter's own site**; what changed is only *which* setting hides
-them, and that is one Lutan can now change himself. **`cooperjaidee.org` IS fully public** and renders
-its product pages to a signed-out visitor, measured the same way — so the product half of `0.53.0`'s note is
-confirmed and the shelter half is not.
+`scripts/deploy.mjs` builds it with `user_roles?select=user_id,roles!inner(key)&roles.key=eq.admin`:
+**it names the role by key**, where Admin has been decided by the `roles.is_admin` column since `0277`,
+and it **does not filter by `shelter_id`**. Measured on production before the deploy was handed over,
+because on a mailing release a recipient list matching nothing is a silent no-mail.
 
-## 6. For the planner, not for the next release
-
-Nothing below is owed by a release (a release ships what is already on `main`), and all of it is filed.
-
-- **Register `site_content.hero_eyebrow_th`, `hero_heading_th`, `hero_place_th`**, or name them in
-  `DELIBERATE` with a reason (section 2); until then the release-time check is red on production and test.
-  **Deciding which is the real work**: their siblings on the same table (`tagline_th`, `hero_alt_th`) *are*
-  registered and do get a Thai draft, so hand-entry here may be an oversight rather than a choice.
-- **The `translations-unlisted` scanner misses every `_th` column in a multi-column `alter table`**
-  (section 2). A blocking CI job that passes while a gap exists. **The more valuable of the two fixes.**
-- **`0479` and `0480` declare `-- consumer: none yet (… a later batch)`, and that batch is in THIS
-  release** (#2082/#2087). A stale header only. **The runner names the hole itself:** *"2 file(s) declare
-  `-- consumer: none` … a reader shipped since, even in the same release, gets no warning here."*
-- **Dev's sign-in redirect allow-list still carries two production `/auth/callback` addresses**
-  (`lannacare.org`, `cooperjaidee.org`), **fourth release running.** `check-deployed-hosts.mjs` exits 0
-  because it checks presence, not the absence of extras.
-- **`#pvtmo`** `public-views` near its timeout — **passed first time again**, 19 of 19 on two separate
-  heads. **Two clean releases running**, so `0.52.1`'s 5m16s still reads as an outlier.
+- **Production holds TWO roles keyed `admin`**, one per shelter (`lanna`, `trial-1`), both
+  `is_admin = true` — `roles.key` is unique per shelter, not globally, since `0387`. The query returns
+  **three holders → two distinct addresses**: the shelter's own `lannacareforanimals@gmail.com`, refused
+  by the relay, and one deliverable. `sent 1, skipped 1` was predicted from this and then observed, so
+  the runbook's *"a major release currently mails ONE person"* is now measured rather than assumed.
+- **The risk is real but not today's:** a shelter naming its Admin role anything but `admin` has no admin
+  in this query, and the deploy prints *"no admin in production has an email; not announcing"* — a
+  release that silently does not mail. **Filed for the planner**: read `roles.is_admin`, the column of
+  record, and probably scope by shelter. It is not security (it decides who is emailed, not who may do
+  anything), so `check-hard-coded-security.mjs` is right to pass it — which is why it needs reading.
