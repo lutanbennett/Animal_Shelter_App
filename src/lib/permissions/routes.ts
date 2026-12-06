@@ -457,16 +457,6 @@ export const ROUTES: readonly RouteEntry[] = [
     menu: false,
   },
   {
-    path: "/management/health-schedule",
-    activity: "reports.health_schedule",
-    // Read opens the page; nothing on it writes. The page stream builds it (#bvsch).
-    level: "read",
-    icon: Coins,
-    label: (t) => t.nav.healthSchedule,
-    device: "any",
-    menu: false,
-  },
-  {
     path: "/management/cashflow",
     activity: "reports.cashflow",
     // Read opens the page (0280): the forecast card holds only that. Every control on it asks edit.
