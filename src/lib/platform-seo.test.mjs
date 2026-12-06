@@ -7,7 +7,7 @@ import { platformRedirect } from "./site-hosts.ts";
 
 const env = { PLATFORM_HOST: "cooperjaidee.example" };
 const origin = new URL("https://cooperjaidee.example");
-const ALL = ["/platform/about","/platform/features/residents","/platform/features/medical","/platform/features/adoptions","/platform/features/volunteers","/platform/features/website","/platform/features/money","/platform/features/daily","/platform/features/access","/platform/cooper","/platform/faq","/th/platform/about","/th/platform/features/residents","/th/platform/features/medical","/th/platform/features/adoptions","/th/platform/features/volunteers","/th/platform/features/website","/th/platform/features/money","/th/platform/features/daily","/th/platform/features/access","/th/platform/cooper","/th/platform/faq"];
+const ALL = ["/platform/about","/platform/features/residents","/platform/features/medical","/platform/features/adoptions","/platform/features/volunteers","/platform/features/website","/platform/features/money","/platform/features/daily","/platform/features/access","/platform/cooper","/platform/spending","/platform/faq","/th/platform/about","/th/platform/features/residents","/th/platform/features/medical","/th/platform/features/adoptions","/th/platform/features/volunteers","/th/platform/features/website","/th/platform/features/money","/th/platform/features/daily","/th/platform/features/access","/th/platform/cooper","/th/platform/spending","/th/platform/faq"];
 
 test("the product site is closed unless the switch is exactly 'open'", () => {
   for (const v of [undefined, "", "closed", "OPEN", "true", "locked"]) assert.equal(isPlatformSearchOpen(v), false, String(v));
