@@ -10,7 +10,7 @@
 |---|---|
 | Feature | upcoming-health-report (stopped, docs only) |
 | Backlog item | `docs/backlog.md` → #bvsch |
-| Branch / worktree | `claude/<feature>` @ `C:\Development\Animal_Shelter_<feature>` |
+| Branch / worktree | claude/upcoming-health-report |
 | Dev server | `node scripts/worktree.mjs dev` → `http://localhost:3009` |
 | PR | #2115 |
 | Tested by / date | Claude 2026-12-06 |
