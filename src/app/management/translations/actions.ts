@@ -39,7 +39,7 @@ function revalidateFor(row: TranslationRow, recordPathHint?: string | null) {
   if (row.table_name === "maintenance") revalidatePath("/maintenance");
   // The product site's words (#ptxlq): its pages read the approved Thai through public_platform_content.
   if (row.table_name === "platform_content") {
-    for (const path of ["/platform/about", "/platform/faq", "/platform/cooper", "/platform/content", "/platform/content/faq"]) revalidatePath(path);
+    for (const path of ["/platform/about", "/platform/faq", "/platform/cooper", "/platform/spending", "/platform/content", "/platform/content/faq"]) revalidatePath(path);
     revalidatePath("/platform/features/[slug]", "page");
   }
   if (row.table_name === "site_pages") {

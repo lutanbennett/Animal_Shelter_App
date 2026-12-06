@@ -125,6 +125,23 @@ const RULE_2_ALLOWED = {
  * so this list cannot drift away from the dictionary.
  */
 const ALLOWED = {
+  // Where the contributions go (#cstrn): English on purpose until a person approves the Thai at Management -> Translations; the page reads approved Thai only and falls back to English (docs/decisions/2026-12-06-where-the-money-goes.md).
+  "admin.productAdmin.about.spendingLink": "English until the Thai is approved in the translations queue; the page never shows a draft",
+  "admin.productAdmin.spending.searchTitle": "English until the Thai is approved in the translations queue; the page never shows a draft",
+  "admin.productAdmin.spending.metaDescription": "English until the Thai is approved in the translations queue; the page never shows a draft",
+  "admin.productAdmin.spending.kicker": "English until the Thai is approved in the translations queue; the page never shows a draft",
+  "admin.productAdmin.spending.heading": "English until the Thai is approved in the translations queue; the page never shows a draft",
+  "admin.productAdmin.spending.lead": "English until the Thai is approved in the translations queue; the page never shows a draft",
+  "admin.productAdmin.spending.inTitle": "English until the Thai is approved in the translations queue; the page never shows a draft",
+  "admin.productAdmin.spending.inLabel": "English until the Thai is approved in the translations queue; the page never shows a draft",
+  "admin.productAdmin.spending.inNote": "English until the Thai is approved in the translations queue; the page never shows a draft",
+  "admin.productAdmin.spending.outTitle": "English until the Thai is approved in the translations queue; the page never shows a draft",
+  "admin.productAdmin.spending.colDate": "English until the Thai is approved in the translations queue; the page never shows a draft",
+  "admin.productAdmin.spending.colWhat": "English until the Thai is approved in the translations queue; the page never shows a draft",
+  "admin.productAdmin.spending.colCost": "English until the Thai is approved in the translations queue; the page never shows a draft",
+  "admin.productAdmin.spending.colKind": "English until the Thai is approved in the translations queue; the page never shows a draft",
+  "admin.productAdmin.spending.empty": "English until the Thai is approved in the translations queue; the page never shows a draft",
+  "admin.productAdmin.spending.notPublished": "English until the Thai is approved in the translations queue; the page never shows a draft",
   // The product site's feature pages (#psubp): an address segment and a sample receipt code, neither a word.
   "admin.productAdmin.about.bands[0].slug": "an address segment (/platform/features/residents), not a translatable word",
   "admin.productAdmin.about.bands[1].slug": "an address segment (/platform/features/medical), not a translatable word",

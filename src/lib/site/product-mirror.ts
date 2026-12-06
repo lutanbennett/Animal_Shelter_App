@@ -1,4 +1,4 @@
-import { PRODUCT_COOPER_PAGE, PRODUCT_FEATURE_SLUGS } from "@/lib/platform-features";
+import { PRODUCT_COOPER_PAGE, PRODUCT_FEATURE_SLUGS, PRODUCT_SPENDING_PAGE } from "@/lib/platform-features";
 import { COOPER_PHOTO_KEY } from "@/lib/site/cooper-page";
 import { homeShape, productPhotoId, productText, type ProductPageContent } from "@/lib/site/product-content";
 
@@ -25,7 +25,7 @@ export type MirrorSlot = {
   thStatus: string | null;
   driveFileId: string | null;
 };
-export type MirrorPage = { id: string; kind: "home" | "feature" | "cooper"; slug?: string; slots: MirrorSlot[]; live: boolean };
+export type MirrorPage = { id: string; kind: "home" | "feature" | "cooper" | "spending"; slug?: string; slots: MirrorSlot[]; live: boolean };
 
 type Base = Record<string, unknown>;
 
@@ -74,8 +74,8 @@ function fromBase(content: ProductPageContent, enBase: unknown, thBase: unknown)
 
 /** `about` and `cooper` are the English and Thai dictionary subtrees (t.admin.productAdmin.about / .cooper). `pages` is every page's rows, by page name. */
 export function buildMirror(
-  en: { about: Base; cooper: Base },
-  th: { about: Base; cooper: Base },
+  en: { about: Base; cooper: Base; spending: Base },
+  th: { about: Base; cooper: Base; spending: Base },
   pages: Map<string, ProductPageContent>,
 ): MirrorPage[] {
   const empty: ProductPageContent = new Map();
@@ -107,5 +107,7 @@ export function buildMirror(
   const cs = (key: keyof typeof en.cooper) => slot(c, key as string, String(en.cooper[key] ?? ""), String(th.cooper[key] ?? ""));
   const photo = slot(c, COOPER_PHOTO_KEY, String(en.cooper.photoAlt ?? ""), String(th.cooper.photoAlt ?? ""), "photo");
   out.push({ id: PRODUCT_COOPER_PAGE, kind: "cooper", live: !!photo.driveFileId, slots: [cs("kicker"), cs("heading"), cs("story"), photo, cs("description")] });
+  // Where the contributions go (#cstrn): every line of src/app/platform/spending/page.tsx, in the dictionary order. KEEP IN STEP: a line the page starts reading must be in the dictionary subtree, or it is not offered here.
+  out.push({ id: PRODUCT_SPENDING_PAGE, kind: "spending", live: true, slots: fromBase(pages.get(PRODUCT_SPENDING_PAGE) ?? empty, en.spending, th.spending) });
   return out;
 }
