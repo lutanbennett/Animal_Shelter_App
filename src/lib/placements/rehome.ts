@@ -33,7 +33,7 @@ export type RehomeResidentInput = {
 };
 
 /** id is the placement_history row that was written (its notes can carry #tags). */
-export type RehomeResidentResult = { error: string } | { ok: true; id: string };
+export type RehomeResidentResult = { error: string } | { ok: true; id: string; carerId: string | null };
 
 export type ReturnToShelterInput = {
   residentId: string;
@@ -229,7 +229,7 @@ export async function rehomeResident(
       .eq("id", input.residentId);
   }
 
-  return { ok: true, id: placementId };
+  return { ok: true, id: placementId, carerId };
 }
 
 /**

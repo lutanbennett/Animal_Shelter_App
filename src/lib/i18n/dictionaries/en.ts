@@ -8041,9 +8041,15 @@ const en = {
       newCarer: {
         name: "Name",
         phone: "Phone",
-        email: "Email",
+        email: "Email — the address they will sign in with",
         lineId: "LINE ID",
-        hint: "Saved to contacts as a carer so they can be picked again next time.",
+        hint: "Saved to contacts as a carer so they can be picked again next time. Ask which email they will use to sign in on the website: an adopter who signs in with a different address sees no animals.",
+      },
+      invite: {
+        label: "Email them an invitation to the website",
+        hint: "Sends a link to the email on their contact, so they can send news and photos of this animal. They see only their own animals, and staff approve everything first.",
+        noEmail: "Recorded. No invitation was sent: this carer has no email on their contact.",
+        failed: "Recorded. The invitation could not be sent; try again later or tell them to ask the shelter.",
       },
       fields: {
         dateFoster: "Date fostered",
@@ -9086,6 +9092,7 @@ const en = {
     sending: "Sending…",
     sentWaiting: "Thank you. Your news is with the shelter, waiting to be read.",
     noAnimals: "We cannot find an animal adopted or fostered by this email address. If you recently took one home, please tell the shelter which email you gave them.",
+    noAnimalsFor: (email: string) => `We looked for animals adopted or fostered under ${email} and found none. If the shelter has a different address for you, sign out and sign in with that one; otherwise please contact the shelter.`,
     statusWaiting: "Waiting to be read",
     statusApproved: "Read and may be shown on the website",
     statusPrivate: "Read and kept private",

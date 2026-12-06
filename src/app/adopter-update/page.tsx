@@ -46,7 +46,7 @@ export default async function AdopterUpdatePage() {
         </div>
         <SignOutButton className="whitespace-nowrap rounded py-1 text-sm font-medium text-foreground hover:text-primary" />
       </header>
-      {scope.residents.length === 0 && <p className="text-base text-foreground">{a.noAnimals}</p>}
+      {scope.residents.length === 0 && <p className="text-base text-foreground">{a.noAnimalsFor(scope.email)}</p>}
       {scope.residents.map((r) => {
         const own = (rows ?? []).filter((x) => x.resident_id === r.residentId);
         return (
