@@ -79,7 +79,7 @@
 - [x] Backlog item ticked in `docs/backlog.md` (PR 2)
 - [x] Design choices in `docs/decisions/2026-12-07-adopter-update-files-display.md`
 - [x] `README.md` still accurate
-- [x] **Release notes.** One line added in each PR, tagged to the `adoption_news` card
+- [ ] **Release notes.** — n/a: PR 3 changes only a developer check script; the notes for the photo fix went in with PRs 1 and 2
 - [x] Commit messages say why
 - [x] Claims were measured
 
