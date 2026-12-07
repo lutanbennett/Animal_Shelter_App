@@ -10,4 +10,6 @@
 
 **Left to later stages:** filters, flattening, search, sorting, and any month or category sub-folders. Not built: drag and drop, rename, multi-select, preview pane.
 
-**Not proved: a thumbnail and a document opening from a shelter's own Google account.** The only dev shelter with its own connection (`test-shelter-2`) has no files, and its web address is not attached to the Test Worker (the name does not resolve). Attaching it (`shelter_hosts.attach_to_worker`, then a Test deploy) was refused by the session's permission check and was not attempted another way. No release note until this is proved.
+**Proved on Test, 2026-12-07,** with Lutan's yes in chat: on `test-shelter-2` (its own Google connection row, not staged; not the environment account) a PNG and a PDF were uploaded, the folder counted 2 files, the thumbnail drew, and both opened (200, image and PDF). No code difference was needed for the account. The shelter's address was attached for the run and removed after.
+
+**Found on the way, not fixed here.** Test's pages are served by the test Pi. Through it, a browser upload on that shelter's own address was refused ("Cross-site request refused."); with the Pi bypassed (`--no-pi`, since undone) the same upload succeeded. Likely cause, not proven: `refuseCrossSite` does not list per-shelter subdomains, and behind the Pi the Host header is not the public name. Production was not checked.

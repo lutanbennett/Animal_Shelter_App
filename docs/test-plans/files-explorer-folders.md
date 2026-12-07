@@ -80,7 +80,7 @@ gates: typecheck=0 lint=0 test=0 build=0
 - [ ] Backlog item ticked — n/a: stages 2 and 3 remain; the item's head was updated instead
 - [x] Decision file added
 - [x] `README.md` still accurate
-- [ ] **Release notes.** — n/a: the browse screen is not proved on a shelter's own account yet
+- [x] **Release notes.** one line in `unreleased` for `browse_files`
 - [x] Commit messages say why
 - [x] Claims were measured
 
@@ -100,17 +100,20 @@ gates: typecheck=0 lint=0 test=0 build=0
 - [ ] Migration ordering — n/a: no migration
 - [ ] Rollback — n/a: one page's layout; redeploying the previous commit reverts it
 
+Own Google account, driven on Test (`test-shelter-2`, Pi bypassed for the run): PNG and PDF upload 200, folder shows 2 files, thumbnail width 400, `/api/documents` 200 application/pdf, `/api/photos` 200 image/png.
+
 ## Defects found
 
 | # | Severity | What | Status |
 |---|---|---|---|
 | 1 | build | thumbnail width 320 is not an allowed size | fixed |
+| 2 | existing, outside this change | browser upload refused on a shelter subdomain when served through the test Pi | accepted here; in the PR for the planner to file |
 
 ## Left for manual verification
 
 | # | What to check | Where |
 |---|---|---|
-| 1 | A thumbnail and a document open from a shelter's own Google account | the test shelter on Test (its address is not attached), or UAT after a release |
+| | Nothing: the own-account proof was driven on Test (below) | |
 
 ## Sign-off
 
@@ -123,9 +126,9 @@ Automated checks by: Claude  Date: 2026-12-07
 
 ### Manual verification
 
-- [ ] The manual list above was checked by a person — pending: a thumbnail and a document from a shelter's own Google account
+- [x] The manual list above is empty
 
-Manual verification by: pending: a thumbnail and a document from a shelter's own Google account
+Manual verification by: n/a: nothing left that needs a person; the proof was driven
 
 ### Result
 
@@ -133,6 +136,6 @@ Manual verification by: pending: a thumbnail and a document from a shelter's own
 - [x] Checklist pasted into the PR
 - [ ] Handed to the production release manager — pending: the next release
 
-Result: pass
+Result: pass with accepted defects
 
 Release manager acknowledgement: pending: the next release
