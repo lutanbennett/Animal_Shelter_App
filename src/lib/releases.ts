@@ -70,6 +70,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "Enclosures → Kennel tags downloads QR tag artwork for every enclosure: one sheet to print, or a zip with a file per tag and a list of the links.", cards: ["enclosures"] },
   { text: "Management → Files is a new screen for browsing the shelter's files by the animal, project, job, event or bill they belong to. You see only the files your cards already let you see.", cards: ["browse_files"] },
   "Add a file now takes several files at once. Choose them all together, say what they are once, and each one is added; if some do not go through, you are told which, and can try just those again.",
   "When you record an adoption or a foster, you can tick \"Email them an invitation to the website\". The carer gets a link to a page where they can send news and photos of their own animal, and see only their own animals; staff still approve everything. The email field now asks for the address they will sign in with, and the page tells them which address it looked for if it finds no animals.",
