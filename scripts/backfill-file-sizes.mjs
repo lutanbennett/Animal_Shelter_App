@@ -1,6 +1,8 @@
 // One walk of a shelter's Drive tree, filling drive_file_sizes (0496, #shqta) for the files that were there before the
 // app started recording sizes. Run by hand, never from a page. Re-runnable: a file that already has a row is left alone.
-// Only for the shelter on the environment's Google account (shelters.uses_environment_google), whose credentials these are.
+// Covers every shelter ticked "Uses CooperJaidee storage" (shelters.uses_platform_storage, 0497). A shelter with a
+// connection of its own was moved onto the platform account, so it is read with BACKUP_GOOGLE_OAUTH_*; one with none is
+// still on the environment's GOOGLE_OAUTH_*.
 //
 //   node --env-file=.env.local scripts/backfill-file-sizes.mjs            (counts, writes nothing)
 //   node --env-file=.env.local scripts/backfill-file-sizes.mjs --apply
@@ -15,21 +17,33 @@ async function main() {
     return process.env[n];
   };
   const db = createClient(need("NEXT_PUBLIC_SUPABASE_URL"), need("SUPABASE_SERVICE_ROLE_KEY"), { auth: { persistSession: false } });
-  const { data: shelter, error } = await db.from("shelters").select("id, key, drive_root_folder_id").eq("uses_environment_google", true).maybeSingle();
-  if (error || !shelter) throw new Error(`No shelter on the environment's Google account: ${error?.message ?? "none flagged"}`);
-  const root = shelter.drive_root_folder_id?.trim() || need("GOOGLE_DRIVE_ROOT_FOLDER_ID");
+  const { data: shelters, error } = await db.from("shelters").select("id, key, drive_root_folder_id").eq("uses_platform_storage", true);
+  if (error) throw new Error(`Could not read the shelters: ${error.message}`);
+  if (!shelters.length) return console.log("No shelter is ticked as using the platform's storage; nothing to count.");
+  for (const shelter of shelters) await count(shelter);
 
-  const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
-    method: "POST",
-    body: new URLSearchParams({
-      client_id: need("GOOGLE_OAUTH_CLIENT_ID"),
-      client_secret: need("GOOGLE_OAUTH_CLIENT_SECRET"),
-      refresh_token: need("GOOGLE_OAUTH_REFRESH_TOKEN"),
-      grant_type: "refresh_token",
-    }),
-  });
-  const token = (await tokenRes.json()).access_token;
-  if (!token) throw new Error(`Google token refresh failed (${tokenRes.status}).`);
+  async function tokenFor(prefix) {
+    const res = await fetch("https://oauth2.googleapis.com/token", {
+      method: "POST",
+      body: new URLSearchParams({
+        client_id: need(`${prefix}_CLIENT_ID`),
+        client_secret: need(`${prefix}_CLIENT_SECRET`),
+        refresh_token: need(`${prefix}_REFRESH_TOKEN`),
+        grant_type: "refresh_token",
+      }),
+    });
+    const token = (await res.json()).access_token;
+    if (!token) throw new Error(`Google token refresh failed for ${prefix} (${res.status}).`);
+    return token;
+  }
+
+  async function count(shelter) {
+  const { data: row, error: rowError } = await db.from("shelter_drive_credentials").select("staged").eq("shelter_id", shelter.id).maybeSingle();
+  if (rowError) throw new Error(`Could not tell which account holds ${shelter.key}: ${rowError.message}`);
+  const moved = row && !row.staged;
+  const root = shelter.drive_root_folder_id?.trim() || (moved ? "" : need("GOOGLE_DRIVE_ROOT_FOLDER_ID"));
+  if (!root) throw new Error(`${shelter.key} has no Drive folder recorded.`);
+  const token = await tokenFor(moved ? "BACKUP_GOOGLE_OAUTH" : "GOOGLE_OAUTH");
 
   const files = [];
   const folders = [root];
@@ -67,6 +81,7 @@ async function main() {
   const { error: e2 } = await db.from("shelters").update({ storage_counted_at: new Date().toISOString() }).eq("id", shelter.id);
   if (e2) throw new Error(`Sizes written, but the count date was not: ${e2.message}`);
   console.log(`Added ${added}; ${files.length - added} already had a size.`);
+  }
 }
 
 main().catch((err) => {

@@ -1194,6 +1194,8 @@ const th: Dictionary = {
       healthSiteLocked: "เว็บไซต์สาธารณะ: กำลังปรับปรุง (เฉพาะเจ้าหน้าที่ที่ลงชื่อเข้าใช้)",
       healthSiteOff: "เว็บไซต์สาธารณะ: ปิดอยู่ (ไม่มีใครเห็น)",
       healthSiteHeld: (own: string, floor: string) => `${own} ผู้เยี่ยมชมเห็นเป็น ${floor}: ระบบนี้ตั้งทุกเว็บไซต์ไว้ที่ ${floor}`,
+      storagePlatform: "ใช้พื้นที่เก็บข้อมูลของ CooperJaidee",
+      storagePlatformSaved: "บันทึกแล้ว",
       storageTitle: "พื้นที่เก็บข้อมูล",
       storageUsage: (used: string, added: string) => `ใช้ไป ${used} GB เพิ่มขึ้น ${added} GB ใน 30 วันที่ผ่านมา`,
       storageNotCounted: "ยังไม่ได้นับครบ จึงแสดงเฉพาะไฟล์ที่อัปโหลดหลังเริ่มบันทึกขนาด",

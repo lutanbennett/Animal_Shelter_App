@@ -516,6 +516,22 @@ export async function setShelterStorageAllocation(shelterId: string, gigabytes: 
   });
 }
 
+/** Whether a shelter's files sit on the platform's storage (0497): which figure its status tile shows, nothing else. */
+export async function setShelterPlatformStorage(shelterId: string, on: boolean, requestId: string | null): Promise<ActionResult> {
+  const { t } = await getT();
+  const e = t.admin.productAdmin.errors;
+  const supabase = await createClient();
+  return runWriteAction("productAdmin.setPlatformStorage", write(t), { id: requestId, action: "productAdmin.setPlatformStorage", db: supabase }, async () => {
+    if (!(await isProductAdmin())) return { ok: false, error: e.notProductAdmin };
+    if (!(await hasTwoStep())) return { ok: false, error: e.needsTwoStep };
+    if (!UUID.test(shelterId)) return { ok: false, error: e.badHost };
+    const { error } = await supabase.rpc("product_admin_set_platform_storage", { p_shelter: shelterId, p_on: on });
+    if (error) return databaseFailure("productAdmin.setPlatformStorage", error, t.common);
+    revalidatePath("/platform");
+    return { ok: true };
+  });
+}
+
 export async function setShelterReceipts(
   shelterId: string,
   series: string,
