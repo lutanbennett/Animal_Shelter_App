@@ -14,7 +14,10 @@
 // The export is DATA ONLY: a new database gets its tables from the migrations, as a new shelter's would. Rows are read
 // per table with the shelter filter built in scripts/lib/shelter-export.mjs and nowhere else. A row with a null
 // shelter_id stops the export and is named: dropping it loses data and including it leaks (decision file).
-// Nothing is written unencrypted: the SQL is built in memory and goes straight into age.
+// Nothing is written unencrypted: the SQL is built in memory and goes straight into age. ONE exception, never the default:
+// --plain-for-request <id> (the Pi job only, docs/decisions/2026-12-07-shelter-leave-export.md) writes the same two files
+// unencrypted for a shelter that is to be handed its data. It refuses unless the database holds a claimed plain request with
+// that id for that shelter, which only a product administrator's press creates.
 
 import { spawn, spawnSync } from "node:child_process";
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
@@ -24,7 +27,7 @@ import { fileURLToPath } from "node:url";
 import { generateIdentity, identityToRecipient } from "age-encryption";
 import { decryptBackup, encryptBackup, parseRecipients } from "./lib/backup-crypto.mjs";
 import { envFile, loadEnv, parseEnvArg, projectRef } from "./lib/env.mjs";
-import { foreignRows, insertSql, nullRowsSql, parseCsv, planTables, q, readablePlan, readmeText, selectSql, toCsv, unzipFiles, zipFiles } from "./lib/shelter-export.mjs";
+import { foreignRows, insertSql, nullRowsSql, parseCsv, plainRefusal, planTables, q, readablePlan, readmeText, selectSql, toCsv, unzipFiles, zipFiles } from "./lib/shelter-export.mjs";
 import { ExitRequest, bail, runMain } from "./lib/exit.mjs";
 import { insideRepoMessage } from "./lib/outside-repo.mjs";
 import { unknownArgs, unknownArgsMessage } from "./lib/args.mjs";
@@ -34,7 +37,7 @@ async function main() {
 
 const { name: envName, rest: args } = parseEnvArg(process.argv.slice(2));
 // Before anything is read or written (#sflag). --env was already taken out of args by parseEnvArg.
-{ const unknown = unknownArgs(args, { flags: ["--prove", "--readable"], valued: ["--shelter","--confirm-shelter", "--out", "--port", "--age-recipient"] }); if (unknown.length) fail(unknownArgsMessage("shelter-export", unknown)); }
+{ const unknown = unknownArgs(args, { flags: ["--prove", "--readable"], valued: ["--shelter","--confirm-shelter", "--out", "--port", "--age-recipient", "--plain-for-request"] }); if (unknown.length) fail(unknownArgsMessage("shelter-export", unknown)); }
 const val = (f) => { const i = args.indexOf(f); return i < 0 ? null : args[i + 1]; };
 const prove = args.includes("--prove");
 const readable = args.includes("--readable"); // #offbd: also the copy a person can open
@@ -43,12 +46,16 @@ const outDir = val("--out");
 const port = Number(val("--port") ?? 55433);
 const PAGE = 500;
 let authFks = 0;
+const plainAsked = args.includes("--plain-for-request");
+const plainFor = plainAsked ? val("--plain-for-request") : null;
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 if (!shelterKey || !/^[a-z0-9_-]+$/.test(shelterKey)) fail("Usage: node scripts/shelter-export.mjs --shelter <key|number> (--out <dir> | --prove) [--env test|uat|production]");
 if (!prove && !outDir) fail("Give --out <dir> (outside the repo) or --prove.");
 const refusal = outDir ? insideRepoMessage("--out", outDir) : null;
 if (refusal) fail(refusal);
+const plainNo = plainAsked ? plainRefusal({ requestId: plainFor, outDir, prove, readable }) : null;
+if (plainNo) fail(plainNo);
 const env = loadEnv(envName);
 if (!env.SUPABASE_ACCESS_TOKEN) fail("SUPABASE_ACCESS_TOKEN is required.");
 const ref = projectRef(env);
@@ -58,7 +65,7 @@ let identity = null;
 if (prove) {
   identity = await generateIdentity(); // ephemeral: lives in this process only
   recipients = [await identityToRecipient(identity)];
-} else {
+} else if (!plainAsked) {
   try { recipients = parseRecipients(val("--age-recipient") ?? env.BACKUP_AGE_RECIPIENT); }
   catch (e) { fail(`Exports are always encrypted, and ${e.message}\nSet BACKUP_AGE_RECIPIENT in ${envFile(envName)} (or pass --age-recipient).`); }
 }
@@ -87,6 +94,11 @@ if (settled.error) fail(settled.error + ` (on ${envName})`);
 const shelter = settled.shelter;
 console.log(`Environment ${envName} (${ref}); shelter ${shelter.key} (${shelter.id})`);
 console.log(`${plan.tables.length} tables to export (${plan.tables.filter((t) => t.kind === "scoped").length} scoped, ${plan.tables.filter((t) => t.kind !== "scoped").length} shared); ${plan.cyclic.length} in or behind a foreign-key cycle`);
+
+if (plainAsked) {
+  const [asked] = await sql(`select 1 as ok from public.shelter_export_requests where id = '${plainFor}' and subject_shelter_id = '${shelter.id}' and plain and status = 'claimed'`);
+  if (!asked) fail("REFUSED: --plain-for-request: no claimed plain export request with that id for this shelter. Nothing written.");
+}
 
 // A row with no shelter: refuse and name it.
 const nulls = (await sql(nullRowsSql(plan.tables))).filter((r) => r.n > 0);
@@ -124,13 +136,17 @@ const total = [...expected.values()].reduce((a, b) => a + b, 0);
 console.log(`Read ${total} rows. Counts per table (non-empty):`);
 for (const [t, n] of expected) if (n) console.log(`  ${t.padEnd(36)} ${n}`);
 
-const encrypted = Buffer.from(await encryptBackup(new TextEncoder().encode(script), recipients));
+// What goes to disk: age-encrypted, except in the one plain mode.
+const seal = async (bytes) => (plainAsked ? Buffer.from(bytes) : Buffer.from(await encryptBackup(bytes, recipients)));
+const ext = plainAsked ? "" : ".age";
+const sealedAs = plainAsked ? "NOT encrypted: the shelter's plain copy" : "encrypted; no plaintext file exists";
+const encrypted = await seal(new TextEncoder().encode(script));
 if (outDir) {
   mkdirSync(outDir, { recursive: true, mode: 0o700 });
-  const file = join(outDir, `lannacare-${envName}-shelter-${shelter.key}-${new Date().toISOString().replace(/[-:]/g, "").slice(0, 15)}.sql.age`);
+  const file = join(outDir, `lannacare-${envName}-shelter-${shelter.key}-${new Date().toISOString().replace(/[-:]/g, "").slice(0, 15)}.sql${ext}`);
   writeFileSync(file, encrypted, { mode: 0o600 });
   chmodSync(file, 0o600);
-  console.log(`Wrote ${file} (${(encrypted.length / 1024).toFixed(1)} KB, encrypted; no plaintext file exists).`);
+  console.log(`Wrote ${file} (${(encrypted.length / 1024).toFixed(1)} KB, ${sealedAs}).`);
 }
 
 // --- 2b. the readable copy (--readable, #offbd) ---------------------------------
@@ -155,14 +171,14 @@ if (readable) {
   if (leak.length) fail(`REFUSED: the readable copy would hold rows that are not ${shelter.key}'s:\n  ${leak.join("\n  ")}`);
   const readme = readmeText({ shelter, envName, at, files: readableFiles, leftOut: rp.leftOut });
   const zip = zipFiles([{ name: "README.txt", data: Buffer.from(readme, "utf8") }, ...entries]);
-  readableEncrypted = Buffer.from(await encryptBackup(zip, recipients));
+  readableEncrypted = await seal(zip);
   console.log(`Readable copy: ${readableFiles.length} CSV files and README.txt; left out: ${rp.leftOut.map((l) => l.table).join(", ") || "nothing"}.`);
   for (const f of readableFiles.filter((x) => x.dropped.length)) console.log(`  ${f.file}: columns left out (secrets): ${f.dropped.join(", ")}`);
   if (outDir) {
-    const file = join(outDir, `lannacare-${envName}-shelter-${shelter.key}-${at.replace(/[-:]/g, "").slice(0, 15)}-readable.zip.age`);
+    const file = join(outDir, `lannacare-${envName}-shelter-${shelter.key}-${at.replace(/[-:]/g, "").slice(0, 15)}-readable.zip${ext}`);
     writeFileSync(file, readableEncrypted, { mode: 0o600 });
     chmodSync(file, 0o600);
-    console.log(`Wrote ${file} (${(readableEncrypted.length / 1024).toFixed(1)} KB, encrypted; no plaintext file exists).`);
+    console.log(`Wrote ${file} (${(readableEncrypted.length / 1024).toFixed(1)} KB, ${sealedAs}).`);
   }
 }
 

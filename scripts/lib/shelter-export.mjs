@@ -245,3 +245,11 @@ export function unzipFiles(buf) {
   }
   return out;
 }
+
+/** Why --plain-for-request (the one unencrypted mode) may not run with these arguments, or null. The database is asked separately. */
+export function plainRefusal({ requestId, outDir, prove, readable }) {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(requestId ?? "")) return "--plain-for-request needs the id of an export request.";
+  if (prove) return "--plain-for-request cannot be used with --prove.";
+  if (!outDir || !readable) return "--plain-for-request needs --out and --readable.";
+  return null;
+}
