@@ -23,7 +23,8 @@
 //       # (BACKUP_AGE_RECIPIENT in the env file does the same; several keys
 //       # may be given, comma-separated, and any one of them can decrypt)
 //   node scripts/backup.mjs --env production --local C:\backups
-//       # write the encrypted dump into that folder and skip Drive entirely
+//       # write the encrypted dump into that folder (outside the repo) and skip
+//       # Drive entirely
 //   node scripts/backup.mjs --env production --local-copy ~/backups/lannacare
 //       # upload to Drive AND keep a copy there; the newest --keep copies
 //       # stay and each older one removed is named in the output; the run also
@@ -76,14 +77,14 @@
 import { spawnSync } from "node:child_process";
 import { chmodSync, createReadStream, existsSync, mkdirSync, readdirSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, relative, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 import { google } from "googleapis";
 import { ENCRYPTED_SUFFIX, encryptBackup, excludeArgs, parseRecipients } from "./lib/backup-crypto.mjs";
 import { MIN_KEPT, planPrune } from "./lib/backup-prune.mjs";
 import { describeBackupFolder, resolveBackupFolder } from "./lib/backup-folder.mjs";
 import { envFile, loadEnv, parseEnvArg, projectRef as refOf } from "./lib/env.mjs";
 import { bail, ExitRequest, runMain } from "./lib/exit.mjs";
+import { insideRepoMessage } from "./lib/outside-repo.mjs";
 import { backupStatusPath, writeBackupStatus } from "./lib/backup-status.mjs";
 
 // Set once the arguments are read; fail() writes a "failed" status there (#bkloc).
@@ -97,6 +98,14 @@ const MIN_PG_MAJOR = 17;
 const SCHEMAS = ["public", "private", "auth"];
 
 const { name: envName, rest: args } = parseEnvArg(process.argv.slice(2));
+// Where the dump may land is settled first, before any environment file, network or database.
+const localDir = stringArg("--local");
+const copyDir = stringArg("--local-copy");
+if (localDir && copyDir) fail("--local (dump only, no upload) and --local-copy (upload and keep a copy) are alternatives.");
+// A dump is the whole database; it must not sit anywhere the app could serve.
+const refusal = localDir ? insideRepoMessage("--local", localDir) : copyDir ? insideRepoMessage("--local-copy", copyDir) : null;
+if (refusal) fail(refusal);
+
 const env = loadEnv(envName);
 const projectRef = refOf(env);
 
@@ -108,16 +117,7 @@ if (keepDays !== undefined && keepArg !== undefined) fail("--keep (a count) and 
 if (keepDays !== undefined && keepDays < 1) fail("--keep-days must be at least 1.");
 const keep = keepDays === undefined ? (keepArg ?? 12) : undefined;
 const retention = keepDays !== undefined ? `older than ${keepDays} days (never the newest ${MIN_KEPT})` : `beyond the newest ${keep}`;
-const localDir = stringArg("--local");
-const copyDir = stringArg("--local-copy");
 if (keep !== undefined && keep < 1) fail("--keep must be at least 1.");
-if (localDir && copyDir) fail("--local (dump only, no upload) and --local-copy (upload and keep a copy) are alternatives.");
-if (copyDir) {
-  // A dump is the whole database; it must not sit anywhere the app could serve.
-  const repoRoot = resolve(fileURLToPath(import.meta.url), "..", "..");
-  const rel = relative(repoRoot, resolve(copyDir));
-  if (rel === "" || (!rel.startsWith("..") && !rel.includes(":"))) fail(`--local-copy must be outside the repo (${repoRoot}).`);
-}
 const keepDir = localDir ?? copyDir;
 // The status file System status reads (scripts/lib/backup-status.mjs). Not for --local: that run uploads nothing.
 statusPath = localDir ? null : backupStatusPath({ statusFile: stringArg("--status-file"), copyDir });

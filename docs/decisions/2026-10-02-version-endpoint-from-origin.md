@@ -43,3 +43,11 @@ change.
 
 **Limit.** A build older than this PR has no route, so the first check after
 deploying this still falls back to the assumption.
+
+**Which box it answers for (added 2026-12-07).** `/api/version` reports **the Pi origin's build** and
+**cannot confirm a Worker deploy**: a Worker deploy does not move the Pi, and the request is passed through
+to it (`x-lanna-served-by: pi`). Only when the Pi does not answer does the Worker render this public path
+itself (`x-lanna-served-by: worker`), so read the header before believing the body. **To confirm a Worker
+deploy, ask Cloudflare's deployments API** which version is live on that Worker, and compare it with the
+version just uploaded. The deploy script's own upload line is the script reporting its own success, not a
+reading of what is live.

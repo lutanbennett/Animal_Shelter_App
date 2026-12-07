@@ -11,7 +11,7 @@ Make the login (dev project only; it never prints the password; `--remove` delet
 node scripts/dev-signin.mjs --cards <card key> --port <your port>
 ```
 
-71 cards. A step marked **TODO** is a named gap, not a step: the catalogue does not say what the job is, so the person running that group answers the question first.
+72 cards. A step marked **TODO** is a named gap, not a step: the catalogue does not say what the job is, so the person running that group answers the question first.
 
 ## Administer Medication (`administer_medication`)
 
@@ -910,6 +910,17 @@ Result: pending
 4. **See:** Blood tests and their reports (read only). Confirm it is visible, and that no add, edit or save control is offered for it.
 5. **See:** Immunizations (read only). Confirm it is visible, and that no add, edit or save control is offered for it.
 6. **Refused:** open `/operations/medication-list` (the page of **Administer Medication**, which this login does not hold). Expect a refusal or redirect, not the page.
+
+Result: pending
+
+## Browse files (`browse_files`)
+
+- Opens: `/management/files`
+
+0. Sign in with `--cards browse_files`. The home screen shows the **Browse files** tile (or the tile of a card that includes it).
+1. Open `/management/files`: it loads.
+2. **See:** Files page (browse files by record) (read only). Confirm it is visible, and that no add, edit or save control is offered for it.
+3. **Refused:** open `/operations/medication-list` (the page of **Administer Medication**, which this login does not hold). Expect a refusal or redirect, not the page.
 
 Result: pending
 

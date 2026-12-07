@@ -13,6 +13,7 @@
 
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { decryptBackup, ENCRYPTED_SUFFIX } from "./lib/backup-crypto.mjs";
+import { insideRepoMessage } from "./lib/outside-repo.mjs";
 
 const args = process.argv.slice(2);
 const input = args.find((a, i) => !a.startsWith("--") && !["--identity", "--out"].includes(args[i - 1]));
@@ -22,6 +23,9 @@ const identityFile = valueOf("--identity");
 const out = valueOf("--out") ?? (input?.endsWith(ENCRYPTED_SUFFIX) || input?.endsWith(".age") ? input.slice(0, -".age".length) : `${input}.dump`);
 
 if (!input || !identityFile) fail("Usage: node scripts/decrypt-backup.mjs <file>.dump.age --identity <private-key-file> [--out <file>]");
+// The output is PLAINTEXT, so it never goes inside the repo; that includes the default, beside the input.
+const refusal = insideRepoMessage("--out", out);
+if (refusal) fail(`${refusal}\nGive --out <file> somewhere else.`);
 if (!existsSync(input)) fail(`${input} not found.`);
 if (!existsSync(identityFile)) fail(`${identityFile} not found.`);
 if (existsSync(out)) fail(`${out} already exists; not overwriting it.`);
