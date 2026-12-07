@@ -70,6 +70,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "Photos that people send through the news form on the adoption pages now show on the screen where you read them.", cards: ["adoption_news"] },
 ];
 
 /** Newest first. */
