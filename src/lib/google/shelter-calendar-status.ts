@@ -6,6 +6,7 @@ export type ShelterCalendarStatus = {
   lastError: string | null;
   calendarId: string | null;
   calendarAccountEmail: string | null;
+  calendarName: string | null;
   connected: boolean;
 };
 
@@ -25,6 +26,7 @@ export async function getShelterCalendarStatus(): Promise<ShelterCalendarStatus 
     lastError: (row.last_error as string | null) ?? null,
     calendarId: (row.calendar_id as string | null) ?? null,
     calendarAccountEmail: (row.calendar_account_email as string | null) ?? null,
+    calendarName: (row.calendar_name as string | null) ?? null,
     connected: row.connected === true,
   };
 }
