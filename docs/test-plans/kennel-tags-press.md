@@ -75,7 +75,7 @@ gates: typecheck=0 lint=0 test=0 build=0
 
 ## 7. Documentation
 
-- [x] Backlog notes added to `#qr3dp` and `#noscr`; neither ticked (print test and the rest of `#noscr` remain)
+- [x] Backlog note added to `#qr3dp` here; the `#noscr` progress note goes on the `backlog` branch after merge. Neither ticked
 - [x] Decision: `docs/decisions/2026-12-07-kennel-tags-press.md`
 - [x] README still accurate
 - [x] **Release notes.** Line added, tagged `enclosures`
