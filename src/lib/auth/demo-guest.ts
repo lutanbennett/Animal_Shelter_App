@@ -47,6 +47,10 @@ export async function mintDemoToken(): Promise<string | null> {
     console.error("[demo-guest] no link:", error?.message);
     return null;
   }
+  // Likewise a display name typed by one visitor: the next one should not read it.
+  if (data.user.user_metadata?.full_name || data.user.user_metadata?.name) {
+    await admin.auth.admin.updateUserById(data.user.id, { user_metadata: { full_name: null, name: null } });
+  }
   const { data: factors } = await admin.auth.admin.mfa.listFactors({ userId: data.user.id });
   for (const factor of factors?.factors ?? []) await admin.auth.admin.mfa.deleteFactor({ userId: data.user.id, id: factor.id });
   return data.properties.hashed_token;
