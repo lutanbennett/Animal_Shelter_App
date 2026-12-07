@@ -18,7 +18,8 @@ import {
  * Settings → its landing page: a tile per admin page. "Settings" is the
  * menu's name for /admin since 2026-09-23; the URL and the admin role kept
  * theirs. The sidebar lists only Settings itself, so this grid is the menu
- * for everything under it.
+ * for everything under it, grouped by subject (a group is a heading only;
+ * what shows is decided by the filter below).
  *
  * Security is also pinned to the bottom of the sidebar (2026-09-22), but it
  * is still admin configuration and belongs on this page too — its tile
@@ -32,6 +33,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   const { google } = await searchParams;
   const { perms } = await requireAnyPageIn("settings");
   const { t } = await getT();
+  const groups = t.admin.landing.groups;
   const allTiles: SectionTile[] = [
     {
       href: "/admin/enclosures",
@@ -39,6 +41,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       description: t.admin.landing.tiles.enclosures,
       icon: ENCLOSURE_ICONS.enclosure,
       phoneNote: t.largerScreen.tileLabel,
+      group: groups.facility,
     },
     {
       href: "/admin/zones",
@@ -46,6 +49,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       description: t.admin.landing.tiles.zones,
       icon: ENCLOSURE_ICONS.zone,
       phoneNote: t.largerScreen.tileLabel,
+      group: groups.facility,
     },
     {
       href: "/admin/facility-map",
@@ -53,6 +57,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       description: t.admin.landing.tiles.facilityMap,
       icon: ENCLOSURE_ICONS.map,
       phoneNote: t.largerScreen.tileLabel,
+      group: groups.facility,
     },
     {
       href: "/admin/immunization-types",
@@ -60,18 +65,21 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       description: t.admin.landing.tiles.immunizationTypes,
       icon: SECTION_ICONS.immunizations,
       phoneNote: t.largerScreen.tileLabel,
+      group: groups.medical,
     },
     {
       href: "/admin/procedure-types",
       label: t.nav.procedureTypes,
       description: t.admin.landing.tiles.procedureTypes,
       icon: SECTION_ICONS.procedures,
+      group: groups.medical,
     },
     {
       href: "/admin/blood-test-types",
       label: t.nav.bloodTestTypes,
       description: t.admin.landing.tiles.bloodTestTypes,
       icon: SECTION_ICONS["blood-tests"],
+      group: groups.medical,
     },
     {
       href: "/admin/medications",
@@ -79,6 +87,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       description: t.admin.landing.tiles.medications,
       icon: SECTION_ICONS.prescriptions,
       phoneNote: t.largerScreen.tileLabel,
+      group: groups.medical,
     },
     {
       href: "/admin/diets",
@@ -86,19 +95,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       description: t.admin.landing.tiles.diets,
       icon: SECTION_ICONS.diet,
       phoneNote: t.largerScreen.tileLabel,
-    },
-    {
-      href: "/admin/intake-date",
-      label: t.nav.intakeDate,
-      description: t.admin.landing.tiles.intakeDate,
-      icon: CalendarClock,
-      phoneNote: t.largerScreen.tileLabel,
-    },
-    {
-      href: "/admin/sign-in-buttons",
-      label: t.nav.signInButtons,
-      description: t.admin.landing.tiles.signInButtons,
-      icon: LogIn,
+      group: groups.medical,
     },
     {
       href: "/admin/units",
@@ -106,42 +103,64 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       description: t.admin.landing.tiles.units,
       icon: SECTION_ICONS.diet,
       phoneNote: t.largerScreen.tileLabel,
+      group: groups.medical,
     },
     {
       href: "/admin/stocktaking",
       label: t.nav.stocktaking,
       description: t.admin.landing.tiles.stocktaking,
       icon: SECTION_ICONS.diet,
+      group: groups.daily,
     },
     {
-      href: "/admin/assistant",
-      label: t.nav.assistantLog,
-      description: t.admin.landing.tiles.assistantLog,
-      icon: Activity,
-    },
-    {
-      href: "/admin/security",
-      label: t.nav.security,
-      description: t.admin.landing.tiles.security,
-      icon: NAV_ICONS.security,
-    },
-    {
-      href: WHO_DOES_WHAT_PATH,
-      label: t.nav.whoDoesWhat,
-      description: t.admin.landing.tiles.whoDoesWhat,
-      icon: Grid3x3,
-    },
-    {
-      href: "/admin/recent-changes",
-      label: t.nav.recentChanges,
-      description: t.admin.landing.tiles.recentChanges,
-      icon: History,
+      href: "/admin/intake-date",
+      label: t.nav.intakeDate,
+      description: t.admin.landing.tiles.intakeDate,
+      icon: CalendarClock,
+      phoneNote: t.largerScreen.tileLabel,
+      group: groups.daily,
     },
     {
       href: "/admin/status",
       label: t.nav.systemStatus,
       description: t.admin.landing.tiles.systemStatus,
       icon: Activity,
+      group: groups.system,
+    },
+    {
+      href: "/admin/recent-changes",
+      label: t.nav.recentChanges,
+      description: t.admin.landing.tiles.recentChanges,
+      icon: History,
+      group: groups.system,
+    },
+    {
+      href: "/admin/security",
+      label: t.nav.security,
+      description: t.admin.landing.tiles.security,
+      icon: NAV_ICONS.security,
+      group: groups.system,
+    },
+    {
+      href: WHO_DOES_WHAT_PATH,
+      label: t.nav.whoDoesWhat,
+      description: t.admin.landing.tiles.whoDoesWhat,
+      icon: Grid3x3,
+      group: groups.system,
+    },
+    {
+      href: "/admin/sign-in-buttons",
+      label: t.nav.signInButtons,
+      description: t.admin.landing.tiles.signInButtons,
+      icon: LogIn,
+      group: groups.system,
+    },
+    {
+      href: "/admin/assistant",
+      label: t.nav.assistantLog,
+      description: t.admin.landing.tiles.assistantLog,
+      icon: Activity,
+      group: groups.system,
     },
   ];
   const tiles = allTiles.filter((tile) => {
