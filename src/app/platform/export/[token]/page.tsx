@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { linkFiles } from "@/lib/shelter-export-store";
-import { getT } from "@/lib/i18n/server";
+import { getT } from "@/lib/i18n/get-t";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { robots: { index: false, follow: false }, referrer: "no-referrer" };
