@@ -60,10 +60,10 @@ if (!key) { console.error("DRIVE_CREDENTIALS_KEY is not set for this environment
 
 let verified;
 try { verified = await verifyWithGoogle(input); } catch (e) { console.error(e.message); return 1; }
-console.log(`Google accepts it: calendar "${verified.calendarName}" can be read.`);
+console.log(`Google accepts it: calendar "${verified.calendarName ?? input.calendarId}" can be read.`);
 if (!args.includes("--apply")) { console.log(`Would connect shelter "${input.shelterKey}" on ${name}. Re-run with --apply.`); return 0; }
 
-const sql = await buildConnectSql(input, key);
+const sql = await buildConnectSql({ ...input, calendarName: verified.calendarName }, key);
 const res = await fetch(`https://api.supabase.com/v1/projects/${projectRef(env)}/database/query`, {
   method: "POST", headers: { Authorization: `Bearer ${env.SUPABASE_ACCESS_TOKEN}`, "Content-Type": "application/json" }, body: JSON.stringify({ query: sql }),
 });
