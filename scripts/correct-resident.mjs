@@ -88,6 +88,7 @@ import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { loadEnv, parseEnvArg, projectRef as refOf } from "./lib/env.mjs";
 import { nearMatchReason } from "../src/lib/residents/near-names.ts";
+import { insideRepoMessage } from "./lib/outside-repo.mjs";
 import { appEnvForSupabaseUrl } from "../src/lib/app-env.ts";
 
 // ---------------------------------------------------------------------------
@@ -106,6 +107,14 @@ const KNOWN = new Set([...VALUED, "--apply", "--force-names", "--enclosure-moves
 const unknown = args.filter((a, i) => a.startsWith("--") && !KNOWN.has(a) && !VALUED.includes(args[i - 1]));
 if (unknown.length) {
   console.error(`Unknown option(s): ${unknown.join(" ")}. See the top of scripts/correct-resident.mjs.`);
+  process.exit(2);
+}
+
+// The repo is public and a receipt holds real resident rows, so --receipt may not point into any checkout (#r7q41).
+// The restore mode's own default in the gitignored .local/ is chosen by the script, not typed, and is unaffected.
+const refusal = value("--receipt") ? insideRepoMessage("--receipt", value("--receipt")) : null;
+if (refusal) {
+  console.error(`${refusal}\nA receipt holds real resident rows and the repo is public. Put it on the Desktop (OneDrive\\Desktop),\nor leave --receipt out and the script chooses a safe place itself.`);
   process.exit(2);
 }
 

@@ -82,6 +82,7 @@
 
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { loadEnv, parseEnvArg, projectRef as refOf } from "./lib/env.mjs";
+import { insideRepoMessage } from "./lib/outside-repo.mjs";
 import { parseCsvObjects } from "./lib/csv.mjs";
 import { nearMatchReason } from "../src/lib/residents/near-names.ts";
 
@@ -105,6 +106,13 @@ const defaultSpecies = value("--species", "Dog");
 const sizeFromWeight = flag("--size-from-weight");
 const allowNameClash = flag("--allow-name-clash");
 const receiptPath = value("--receipt");
+
+// The repo is public and a receipt holds real resident rows, so --receipt may not point into any checkout (#r7q41).
+const refusal = receiptPath ? insideRepoMessage("--receipt", receiptPath) : null;
+if (refusal) {
+  console.error(`${refusal}\nA receipt holds real resident rows and the repo is public. Put it on the Desktop (OneDrive\\Desktop),\nor leave --receipt out to write no receipt file.`);
+  process.exit(2);
+}
 
 if (!file) {
   console.error("--file <csv> is required. See the header of this script for the columns.");

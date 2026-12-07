@@ -59,6 +59,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { loadEnv, parseEnvArg, projectRef as refOf } from "./lib/env.mjs";
+import { insideRepoMessage } from "./lib/outside-repo.mjs";
 import { appEnvForSupabaseUrl } from "../src/lib/app-env.ts";
 
 const { name: envName, rest: args } = parseEnvArg(process.argv.slice(2));
@@ -76,6 +77,13 @@ if (unknown.length) {
   process.exit(2);
 }
 const apply = flag("--apply");
+
+// The repo is public and a receipt holds real resident rows, so --receipt may not point into any checkout (#r7q41).
+const refusal = value("--receipt") ? insideRepoMessage("--receipt", value("--receipt")) : null;
+if (refusal) {
+  console.error(`${refusal}\nA receipt holds real resident rows and the repo is public. Put it on the Desktop (OneDrive\\Desktop),\nor leave --receipt out and the script puts it there itself.`);
+  process.exit(2);
+}
 
 // ---------------------------------------------------------------------------
 // The file
