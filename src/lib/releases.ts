@@ -70,6 +70,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "Management → Files now looks like the folders on a computer: open a folder to see what is in it, go back along the path at the top or with the up arrow, and see files as large pictures.", cards: ["browse_files"] },
   { text: "The Settings page now groups its tiles under headings (Facility, Medical reference data, Daily operations and System), so a page is easier to find.", cards: ["enclosures", "diet_settings", "edit_reference_types", "sign_in_settings"] },
   { text: "Settings now shows the name of the connected Google calendar. A calendar that was already connected may show its long code for a short while, until the app next checks the calendar.", admin: true },
   { text: "Settings → System status: a shelter that uses the CooperJaidee storage now sees how much of its own storage allocation its files take up, instead of the whole Google account. The allocation is a guide only: going over it stops nothing and deletes nothing. It is set per shelter in the platform console.", admin: true },
