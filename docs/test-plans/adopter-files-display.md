@@ -8,7 +8,7 @@
 | Backlog item | `docs/backlog.md` → `#advid` |
 | Branch / worktree | `claude/adopter-files-display` |
 | Dev server | port 3003 |
-| PR | PR 1 (migration), PR 2 (screen) |
+| PR | PR 1 (migration), PR 2 (screen), PR 3 (check script) |
 | Tested by / date | Claude, 2026-12-07 |
 | Carries a migration? | yes (0498, PR 1) |
 | Tested at SHA | the PR head |
@@ -101,11 +101,17 @@
 - [x] With the photo requests forced to 404 in headless Chrome, each photo shows the message and file name, at 1024px and 375px
 - [x] With nothing forced, the photos show and no message appears
 
+## PR 3: the check script proves something
+
+- [x] `check-can-see-drive-file.mjs` on dev: signed-in logins now see files (admin 71, management 56, bill_management 27, volunteer 7 of 73 ids), no disagreements, exit 0
+- [x] A copy with the pre-0498 function body (rolled back) fails: 7 disagreements each for service_role, admin and management, exit 1
+- [x] A copy sending no shelter header fails with "no login sees any file", exit 1
+
 ## Defects found
 
 | # | Severity | What | Status |
 |---|---|---|---|
-| 1 | low | `check-can-see-drive-file.mjs` is vacuous for signed-in rows (no shelter claim) | not fixed, recorded in the decision file |
+| 1 | low | `check-can-see-drive-file.mjs` is vacuous for signed-in rows (no shelter claim) | fixed in PR 3 |
 
 ## Left for manual verification
 
