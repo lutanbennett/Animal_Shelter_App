@@ -55,7 +55,8 @@ export default async function proxy(request: NextRequest) {
     if (toPlatform) return NextResponse.redirect(`https://${reqHost}${toPlatform}`, 307);
     // A scanned tag arrives on the platform host: send it on to the shelter's own address while that answers (#hredr).
     // Temporary (307): the answer changes the day the domain does.
-    if (/^/(r|e)//.test(thRest ?? request.nextUrl.pathname)) {
+    const tagPath = thRest ?? request.nextUrl.pathname;
+    if (tagPath.startsWith("/r/") || tagPath.startsWith("/e/")) {
       const own = await ownAddressFor(reqHost, requestShelterHeaders(request.headers.get(SHELTER_HEADER))[SHELTER_HEADER] ?? null);
       if (own) return NextResponse.redirect(`https://${own}${request.nextUrl.pathname}${request.nextUrl.search}`, 307);
     }
