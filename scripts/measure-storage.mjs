@@ -21,6 +21,9 @@ then prints what holds the bytes, by area, type and age, with duplicates and unr
 const FOLDER = "application/vnd.google-apps.folder";
 const mb = (n) => `${(n / 1024 ** 2).toFixed(1)} MB`;
 
+const BANDS = [["under 1 year", 1], ["1 to 2 years", 2], ["2 to 3 years", 3], ["3 to 5 years", 5], ["over 5 years", Infinity]];
+const bandOf = (years) => (years === null ? "unknown" : BANDS.find(([, max]) => years < max)[0]);
+
 const { name: envName, rest } = parseEnvArg(process.argv.slice(2));
 if (rest.includes("--help") || rest.includes("-h")) {
   console.log(HELP);
@@ -50,18 +53,21 @@ async function main() {
 
   const records = await readRecords(db, url, key);
 
-  const shelters = await selectAll(db, "shelters", "id, key, drive_root_folder_id, uses_environment_google, uses_platform_storage", "id");
+  const shelters = await selectAll(db, "shelters", "*", "id");
   const creds = await selectAll(db, "shelter_drive_credentials", "shelter_id, staged", "shelter_id");
+  const unread = [];
   for (const s of shelters) {
     const moved = creds.some((c) => c.shelter_id === s.id && !c.staged);
     // The same choice backfill-file-sizes.mjs makes. A shelter on its own Google cannot be read from here.
-    const prefix = moved ? (s.uses_platform_storage ? "BACKUP_GOOGLE_OAUTH" : null) : s.uses_environment_google ? "GOOGLE_OAUTH" : null;
+    // uses_platform_storage arrives with 0497; where that is not applied, the environment shelter is the moved one.
+    const platform = s.uses_platform_storage ?? s.uses_environment_google;
+    const prefix = moved ? (platform ? "BACKUP_GOOGLE_OAUTH" : null) : s.uses_environment_google ? "GOOGLE_OAUTH" : null;
     const root = s.drive_root_folder_id?.trim() || (moved ? "" : env.GOOGLE_DRIVE_ROOT_FOLDER_ID);
-    console.log(`\n=== Shelter ${s.key} ===`);
     if (!prefix || !root) {
-      console.log("Not measured: its Drive is its own (or has no folder recorded), which this script cannot read.");
+      unread.push(s.key);
       continue;
     }
+    console.log(`\n=== Shelter ${s.key} ===`);
     const get = await driveReader(need, prefix);
     report(await walk(get, root), records);
     const { storageQuota: q } = await get("about", { fields: "storageQuota" });
@@ -70,6 +76,7 @@ async function main() {
         `of that Drive ${mb(Number(q.usageInDrive ?? 0))}, Drive trash ${mb(Number(q.usageInDriveTrash ?? 0))}.`,
     );
   }
+  if (unread.length) console.log(`\nNot measured (own Google, or no folder recorded; this script cannot read them): ${unread.join(", ")}`);
 }
 
 async function selectAll(db, table, columns, order) {
@@ -196,9 +203,6 @@ function dated(f, records) {
   }
   return { source: "none", years: null };
 }
-
-const BANDS = [["under 1 year", 1], ["1 to 2 years", 2], ["2 to 3 years", 3], ["3 to 5 years", 5], ["over 5 years", Infinity]];
-const bandOf = (years) => (years === null ? "unknown" : BANDS.find(([, max]) => years < max)[0]);
 
 function table(title, files, keyOf) {
   const groups = new Map();
