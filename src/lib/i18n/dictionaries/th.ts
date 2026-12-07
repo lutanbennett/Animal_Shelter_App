@@ -8991,6 +8991,7 @@ const th: Dictionary = {
       declineHint: "พักรายการไว้โดยไม่บันทึกอะไรลงในบันทึก",
       attached: "แนบแล้ว",
       openRecord: "เปิดข่าวของสัตว์ตัวนี้",
+      photoCannotShow: "ไม่สามารถแสดงรูปนี้ได้",
       photosWaitForApproval:
         "ข้อความจะขึ้นเว็บไซต์ทันที รูปภาพจะรออยู่ในหน้าอนุมัติรูปภาพจนกว่าผู้ที่มีสิทธิอนุมัติรูปภาพจะอนุมัติ",
       cannotFilePhotosHint:
