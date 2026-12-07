@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowUp, ChevronRight, Folder } from "lucide-react";
 import { requirePermission } from "@/lib/permissions/require";
 import { getT } from "@/lib/i18n/get-t";
 import { formatDate } from "@/lib/format";
@@ -10,6 +11,10 @@ import { fileKind } from "@/lib/uploads/file-kind";
  * Management → Files (#fbrow, stage 1): browse the DATABASE INDEX (file_index, 0494) by the record each file hangs off, never the
  * Drive tree. The view is security_invoker, so every row has already passed the source table's own card and shelter rules; this page
  * adds no rule of its own beyond files.browse at read. Nothing here writes: there are no action controls, only links.
+ *
+ * It looks like a file explorer (folders, a path bar, files as large icons), but a "folder" is only a grouping of indexed rows:
+ * area, then the owning record. The index has no deeper levels, so there is no side tree. Counts come from the same view, so a
+ * folder never counts a row the login cannot see.
  */
 
 const AREAS = ["residents", "projects", "maintenance", "events", "bills", "outreach"] as const;
@@ -35,6 +40,26 @@ type FileRow = {
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
+
+const GRID = "grid grid-cols-[repeat(auto-fill,minmax(8rem,1fr))] gap-2";
+const TILE = "flex h-full flex-col items-center gap-1 rounded-lg border border-transparent p-2 text-center hover:border-border hover:bg-surface-hover";
+const FOLDER = "fill-amber-300 text-amber-500";
+
+function FolderGrid({ folders }: { folders: { key: string; href: string; name: string; detail: string }[] }) {
+  return (
+    <ul className={GRID}>
+      {folders.map((f) => (
+        <li key={f.key}>
+          <Link href={f.href} className={TILE}>
+            <Folder aria-hidden strokeWidth={1} className={`h-20 w-20 ${FOLDER}`} />
+            <span className="line-clamp-2 w-full break-words text-sm">{f.name}</span>
+            <span className="text-xs text-muted">{f.detail}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 export default async function FilesPage(props: PageProps<"/management/files">) {
   const { supabase } = await requirePermission("files.browse", "read");
@@ -71,16 +96,7 @@ export default async function FilesPage(props: PageProps<"/management/files">) {
     failed = counts.some((c) => c.error);
     const shown = AREAS.map((a, i) => ({ a, n: counts[i].count ?? 0 })).filter((x) => x.n > 0);
     body = shown.length ? (
-      <ul className="divide-y divide-border rounded-lg border border-border">
-        {shown.map(({ a, n }) => (
-          <li key={a}>
-            <Link href={href(a)} className="flex justify-between gap-3 p-3 hover:bg-surface-hover">
-              <span>{p.areas[a]}</span>
-              <span className="text-muted">{p.fileCount(n)}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <FolderGrid folders={shown.map(({ a, n }) => ({ key: a, href: href(a), name: p.areas[a], detail: p.fileCount(n) }))} />
     ) : (
       <p className="text-muted">{p.empty}</p>
     );
@@ -97,16 +113,14 @@ export default async function FilesPage(props: PageProps<"/management/files">) {
     failed = !!res.error;
     total = res.count ?? 0;
     body = res.data?.length ? (
-      <ul className="divide-y divide-border rounded-lg border border-border">
-        {res.data.map((g) => (
-          <li key={g.group_id ?? NO_GROUP}>
-            <Link href={href(area, g.group_id ?? NO_GROUP)} className="flex justify-between gap-3 p-3 hover:bg-surface-hover">
-              <span>{g.group_name ?? p.unnamed}</span>
-              <span className="text-muted">{p.fileCount(g.file_count)}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <FolderGrid
+        folders={res.data.map((g) => ({
+          key: g.group_id ?? NO_GROUP,
+          href: href(area, g.group_id ?? NO_GROUP),
+          name: g.group_name ?? p.unnamed,
+          detail: p.fileCount(g.file_count),
+        }))}
+      />
     ) : (
       <p className="text-muted">{p.empty}</p>
     );
@@ -139,7 +153,7 @@ export default async function FilesPage(props: PageProps<"/management/files">) {
     }
 
     body = files.length ? (
-      <ul className="divide-y divide-border rounded-lg border border-border">
+      <ul className={GRID}>
         {files.map((f) => {
           // Project and maintenance photo tables keep no file name; everything in them is a picture.
           const kind = f.file_name ? fileKind(f.file_name) : "image";
@@ -149,28 +163,27 @@ export default async function FilesPage(props: PageProps<"/management/files">) {
             : kind === "image"
               ? driveImageUrl(f.drive_file_id, 1200)
               : driveDocumentUrl(f.drive_file_id);
+          const name = f.file_name ?? p.untitled;
+          const details = [
+            p.types[f.owner_type as keyof typeof p.types],
+            f.category,
+            f.date_taken ? p.taken(formatDate(f.date_taken)) : null,
+            p.uploaded(formatDate(f.uploaded_at), (f.uploaded_by && names.get(f.uploaded_by)) || "—"),
+          ]
+            .filter(Boolean)
+            .join(" · ");
           return (
             <li key={f.id}>
-              <a href={url} target="_blank" rel="noreferrer" className="flex items-center gap-3 p-3 hover:bg-surface-hover">
+              <a href={url} target="_blank" rel="noreferrer" title={`${name}
+${details}`} className={TILE}>
                 {kind === "image" && !video ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={driveImageUrl(f.drive_file_id, 160)} alt="" loading="lazy" className="h-12 w-12 shrink-0 rounded object-cover" />
+                  <img src={driveImageUrl(f.drive_file_id, 400)} alt="" loading="lazy" className="h-24 w-full rounded object-cover" />
                 ) : (
-                  <FileTypeIcon kind={kind} className="h-12 w-12 p-2" />
+                  <FileTypeIcon kind={kind} className="h-24 w-24 p-4" />
                 )}
-                <span className="min-w-0">
-                  <span className="block break-words">{f.file_name ?? p.untitled}</span>
-                  <span className="block text-sm text-muted">
-                    {[
-                      p.types[f.owner_type as keyof typeof p.types],
-                      f.category,
-                      f.date_taken ? p.taken(formatDate(f.date_taken)) : null,
-                      p.uploaded(formatDate(f.uploaded_at), (f.uploaded_by && names.get(f.uploaded_by)) || "—"),
-                    ]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  </span>
-                </span>
+                <span className="line-clamp-2 w-full break-all text-sm">{name}</span>
+                <span className="line-clamp-3 w-full text-xs text-muted">{details}</span>
               </a>
             </li>
           );
@@ -182,25 +195,40 @@ export default async function FilesPage(props: PageProps<"/management/files">) {
   }
 
   const pages = Math.ceil(total / perPage);
+  const path: { name: string; href: string }[] = [{ name: p.title, href: href() }];
+  if (area) path.push({ name: p.areas[area], href: href(area) });
+  if (area && groupName && group) path.push({ name: groupName, href: href(area, group) });
+  const parent = path.at(-2);
 
   return (
-    <main className="mx-auto w-full max-w-3xl space-y-4 p-4">
+    <main className="mx-auto w-full max-w-5xl space-y-4 p-4">
       <h1 className="text-2xl font-semibold">{p.title}</h1>
-      <nav className="flex flex-wrap gap-2 text-sm">
-        <Link href={href()} className="underline">{p.title}</Link>
-        {area && (
-          <>
-            <span>/</span>
-            <Link href={href(area)} className="underline">{p.areas[area]}</Link>
-          </>
+      <div className="flex items-center gap-2">
+        {parent ? (
+          <Link href={parent.href} aria-label={p.up} title={p.up} className="rounded border border-border p-2 hover:bg-surface-hover">
+            <ArrowUp className="h-4 w-4" />
+          </Link>
+        ) : (
+          <span aria-hidden className="rounded border border-border p-2 text-muted opacity-40">
+            <ArrowUp className="h-4 w-4" />
+          </span>
         )}
-        {groupName && (
-          <>
-            <span>/</span>
-            <span>{groupName}</span>
-          </>
-        )}
-      </nav>
+        <nav aria-label={p.path} className="min-w-0 flex-1 rounded border border-border px-2 py-1">
+          <ol className="flex flex-wrap items-center gap-1 text-sm">
+            <li>
+              <Folder aria-hidden className={`h-4 w-4 ${FOLDER}`} />
+            </li>
+            {path.map((step, i) => (
+              <li key={step.href} className="flex items-center gap-1">
+                {i > 0 && <ChevronRight aria-hidden className="h-4 w-4 text-muted" />}
+                <Link href={step.href} aria-current={i === path.length - 1 ? "page" : undefined} className="rounded px-1 py-1 hover:bg-surface-hover">
+                  {step.name}
+                </Link>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      </div>
       {failed ? <p role="alert" className="text-danger">{p.failed}</p> : body}
       {pages > 1 && (
         <nav className="flex items-center justify-between text-sm">

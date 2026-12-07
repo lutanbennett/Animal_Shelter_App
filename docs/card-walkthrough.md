@@ -11,7 +11,7 @@ Make the login (dev project only; it never prints the password; `--remove` delet
 node scripts/dev-signin.mjs --cards <card key> --port <your port>
 ```
 
-72 cards. A step marked **TODO** is a named gap, not a step: the catalogue does not say what the job is, so the person running that group answers the question first.
+73 cards. A step marked **TODO** is a named gap, not a step: the catalogue does not say what the job is, so the person running that group answers the question first.
 
 ## Administer Medication (`administer_medication`)
 
@@ -111,6 +111,19 @@ Result: pending
 1. Open `/deliveries`: it loads.
 2. **Do:** Record a delivery. Use a disposable record named `walk-record_delivery`. **Read-back:** it is the first row of Recent deliveries on /deliveries after the save (six steps: what arrived, item, amount, day, details, check). It does not change the stock count; usage on /management/stock-usage and the forecast on /management/purchasing read it, and a card-only login is refused there (answered 2026-10-23).
 3. **Refused:** open `/operations/medication-list` (the page of **Administer Medication**, which this login does not hold). Expect a refusal or redirect, not the page.
+
+Result: pending
+
+## QR codes and playing cards (`print_signage`)
+
+- Opens: `/enclosures`
+
+0. Sign in with `--cards print_signage`. The home screen shows the **QR codes and playing cards** tile (or the tile of a card that includes it).
+1. Open `/enclosures`: it loads.
+2. **See:** Printing QR codes and playing cards (read only). Confirm it is visible, and that no add, edit or save control is offered for it.
+3. **See:** Enclosures, zones and the facility map (read only). Confirm it is visible, and that no add, edit or save control is offered for it.
+4. **See:** A resident's details, housing and history (read only). Confirm it is visible, and that no add, edit or save control is offered for it.
+5. **Refused:** open `/operations/medication-list` (the page of **Administer Medication**, which this login does not hold). Expect a refusal or redirect, not the page.
 
 Result: pending
 
