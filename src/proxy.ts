@@ -63,7 +63,10 @@ export default async function proxy(request: NextRequest) {
   if ((request.nextUrl.pathname === STATUS_ALERTS_PATH || request.nextUrl.pathname === CALENDAR_SWEEP_PATH || request.nextUrl.pathname === MERCH_SUPPLIER_EMAILS_PATH || request.nextUrl.pathname === REPORT_PHOTO_RETENTION_PATH || request.nextUrl.pathname === STAGED_SWEEP_PATH || request.nextUrl.pathname === AUTH_SEND_EMAIL_PATH) && request.method === "POST") {
     return NextResponse.next();
   }
-  if ((request.nextUrl.pathname === STATUS_HEALTH_PATH || request.nextUrl.pathname === SHELTER_PING_PATH) && request.method === "GET") {
+  if (request.nextUrl.pathname === SHELTER_PING_PATH && request.method === "GET") {
+    return NextResponse.next();
+  }
+  if (request.nextUrl.pathname === STATUS_HEALTH_PATH && request.method === "GET") {
     return NextResponse.next();
   }
   // A first visit from a Thai phone: no `locale` cookie yet, Thai first in
