@@ -70,6 +70,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "The Settings page now groups its tiles under headings (Facility, Medical reference data, Daily operations and System), so a page is easier to find.", cards: ["enclosures", "diet_settings", "edit_reference_types", "sign_in_settings"] },
   { text: "On that same screen, a photo that cannot be loaded now says so instead of leaving an empty space.", cards: ["adoption_news"] },
   { text: "Photos that people send through the news form on the adoption pages now show on the screen where you read them.", cards: ["adoption_news"] },
 ];
