@@ -63,9 +63,9 @@
 
 - [ ] Nav entry — n/a: none
 - [ ] Manual updated — n/a: it already describes the screen showing photos
-- [ ] Translatable strings — n/a: none in this PR
-- [ ] Mobile viewport — n/a: no layout change
-- [ ] Browser console — n/a: no client code changed
+- [x] Translatable strings (PR 2): one key, `photoCannotShow`, in `en.ts` and `th.ts`
+- [x] Mobile viewport (375px): the failure tile is the same size as a photo; looked at on a screenshot
+- [x] Browser console (PR 2): no page errors beyond the forced 404s
 - [x] Network clean: photo requests 200
 
 ## 6. Regression
@@ -76,10 +76,10 @@
 
 ## 7. Documentation
 
-- [ ] Backlog item ticked — pending: ticked in PR 2
+- [x] Backlog item ticked in `docs/backlog.md` (PR 2)
 - [x] Design choices in `docs/decisions/2026-12-07-adopter-update-files-display.md`
 - [x] `README.md` still accurate
-- [x] **Release notes.** One line added, tagged to the `adoption_news` card
+- [x] **Release notes.** One line added in each PR, tagged to the `adoption_news` card
 - [x] Commit messages say why
 - [x] Claims were measured
 
@@ -95,6 +95,11 @@
 - [x] Migration and code that reads it in one PR: no, the route already calls the function
 - [ ] Production dry-run and apply of 0498 — deferred: release manager
 - [x] Rollback: re-run 0380's function body; a Pi code rollback does not revert it
+
+## PR 2: the failure is visible
+
+- [x] With the photo requests forced to 404 in headless Chrome, each photo shows the message and file name, at 1024px and 375px
+- [x] With nothing forced, the photos show and no message appears
 
 ## Defects found
 

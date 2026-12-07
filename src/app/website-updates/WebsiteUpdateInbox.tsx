@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { BadgeCheck, ShieldAlert } from "lucide-react";
+import { BadgeCheck, ImageOff, ShieldAlert } from "lucide-react";
 import { driveImageUrl } from "@/lib/google/drive-client";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { useWriteCall } from "@/lib/use-write-form";
@@ -177,15 +177,7 @@ function SubmissionCard({
           <p className="text-xs text-muted">{w.photos(submission.files.length)}</p>
           <div className="flex flex-wrap gap-2">
             {submission.files.map((file) => (
-              <img
-                key={file.id}
-                src={driveImageUrl(file.driveFileId, 400)}
-                alt={file.fileName}
-                className="h-28 w-28 rounded-lg border border-border object-cover"
-                onError={(ev) => {
-                  ev.currentTarget.style.visibility = "hidden";
-                }}
-              />
+              <SubmissionPhoto key={file.id} driveFileId={file.driveFileId} fileName={file.fileName} />
             ))}
           </div>
         </div>
@@ -288,5 +280,36 @@ function SubmissionCard({
         </div>
       )}
     </li>
+  );
+}
+
+/** One photo as sent. One that cannot be loaded says so in its own space and is never hidden (#advid). */
+function SubmissionPhoto({ driveFileId, fileName }: { driveFileId: string; fileName: string }) {
+  const { t } = useI18n();
+  const [failed, setFailed] = useState(false);
+
+  if (failed) {
+    return (
+      <div
+        role="note"
+        className="flex h-28 w-28 flex-col items-center justify-center gap-1 overflow-hidden rounded-lg border border-dashed border-border bg-background p-2 text-center text-xs text-muted"
+      >
+        <ImageOff className="h-5 w-5 shrink-0" aria-hidden="true" />
+        <span>{t.websiteUpdate.inbox.photoCannotShow}</span>
+        <span className="w-full truncate" title={fileName}>{fileName}</span>
+      </div>
+    );
+  }
+  return (
+    <img
+      // The page is server-rendered, so a load can fail before React is listening and onError never fires.
+      ref={(img) => {
+        if (img?.complete && img.naturalWidth === 0) setFailed(true);
+      }}
+      src={driveImageUrl(driveFileId, 400)}
+      alt={fileName}
+      className="h-28 w-28 rounded-lg border border-border object-cover"
+      onError={() => setFailed(true)}
+    />
   );
 }

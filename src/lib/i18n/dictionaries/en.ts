@@ -9272,6 +9272,7 @@ const en = {
       declineHint: "Sets it aside without putting anything on the record.",
       attached: "Attached",
       openRecord: "Open the animal’s news",
+      photoCannotShow: "Can’t show this photo",
       photosWaitForApproval:
         "The words go on the website now. The photos wait in Approve photos until somebody who may approve photos passes them.",
       cannotFilePhotosHint:
