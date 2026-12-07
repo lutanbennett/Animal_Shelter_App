@@ -1,3 +1,7 @@
+// FOR --sample THE NORMAL ROUTE IS NOW THE PLATFORM CONSOLE (0485, docs/decisions/2026-12-05-trial-sample-wipe-press.md); here it is the fallback.
+// --all-but-sample STAYS A SCRIPT ON PURPOSE: the route we want is retire-and-replace, already a console press (retireTrialShelter),
+// and a button that empties a shelter should not exist to serve the other one (docs/decisions/2026-12-07-reuse-wipe-stays-a-script.md).
+//
 // The two trial wipes (#sndpt; docs/decisions/2026-11-29-trial-shelters-wipes.md). Both read ONE list, trial_sample_rows,
 // in opposite directions:
 //

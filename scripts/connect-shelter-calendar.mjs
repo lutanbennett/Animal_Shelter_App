@@ -1,3 +1,7 @@
+// THE NORMAL ROUTE IS THE APP: the shelter's own Admin presses Connect beside Calendar in Settings (src/app/admin/GoogleConnect.tsx,
+// /admin/google/start and /callback). #drvcl: the Director used it on production on 2026-12-05.
+// This script is the PERMANENT fallback, for where nobody can sign in as that shelter's Admin. Not a stopgap awaiting a press.
+//
 // Connects a shelter to ITS OWN Google Calendar (#calsh piece 1): checks the credentials against Google, refuses the fallback
 // shelter's calendar, encrypts the secrets, and writes the shelter_calendar_credentials row in one statement.
 //

@@ -10,8 +10,9 @@ admin** console at `/platform` (its own page on the platform's front door, not i
 any shelter's Settings) and can **create a shelter, set its names, add and remove
 its web addresses, give it an Admin role, create or link its first Admin login, set
 its receipt letters and add its starting content**, as well as add and remove
-product administrators. **Still not a screen:** the group origins list, connecting a
-shelter's Google Drive and calendar (Steps 4 and 5, scripts), and removing a shelter.
+product administrators. The shelter's own Admin connects its Google Drive and calendar
+by pressing **Connect** in the app (Steps 4 and 5), and a closed shelter is removed on
+the console's **Close** tab. **Still not a screen:** the group origins list.
 Every **NOT YET POSSIBLE** note below is a gap that is still true. The screen's
 pictures are listed in `scripts/manual-screenshots.mjs` (see "Screenshots"). **Every
 press on that screen needs the two-step code (aal2); see "What has been rehearsed".**
@@ -151,7 +152,7 @@ you are a product administrator **and** have passed the two-step code.
 - The checklist shows what is done and what is next, so you can stop and come back.
 - The card's Drive and Calendar lines are done by the **shelter's own Admin**, who
   presses **Connect** in the shelter's Settings (Steps 4 and 5). No terminal.
-- A shelter cannot be deleted from the screen (see "A shelter leaving").
+- Leaving is **Close** first; removing a closed shelter is a separate press (see "A shelter leaving").
 
 ## Step 2. Make the host answer  **[ADMIN SCREEN]** (product administrator), plus **[LUTAN ONLY]** for an own domain's part A
 
@@ -312,7 +313,8 @@ yours and not another shelter's.
 
 **With the Connect screen (Steps 4 and 5), point 1 is all that is needed:** the
 screen makes the Drive folder and the calendar itself and asks for no id, client or
-token. Points 2 to 6 are only for the terminal fallback at the end of Steps 4 and 5.
+token. Points 2 to 6 are only for the terminal fallback at the end of Steps 4 and 5: **skip
+them, and mint no token, unless a Connect button cannot be used.**
 
 1. Create the Google account for the shelter (or use one the shelter already has).
    Creating an account is yours alone.
@@ -353,7 +355,8 @@ you have finished**. Do not type a secret as `--something value`.
 
 ## Step 4. Connect the Drive  **[ADMIN SCREEN]** (the shelter's Admin)
 
-**The path (since `#drvcl`, 2026-11-22; production's web client live 2026-11-23):**
+**The path (since `#drvcl`, 2026-11-22; used on production by the shelter's Director,
+who is not a developer, on 2026-12-05):**
 
 1. Sign in as the shelter's Admin and open **Settings**. Beside *Photo storage
    (Google Drive)* press **Connect**.
@@ -372,7 +375,9 @@ for this system yet"*, the environment lacks `GOOGLE_CONNECT_CLIENT_ID` /
 
 ### Fallback: the terminal  **[TERMINAL]** (secrets are **[LUTAN ONLY]** to produce)
 
-Use this only if the screen cannot be used. It needs Step 3's points 2 to 5.
+**Not the normal route; skip it if Connect worked.** Use it only where the screen
+cannot be used, for instance an environment where nobody can sign in as that shelter's
+Admin. It stays for good. It needs Step 3's points 2, 4 and 5.
 
 The script is `scripts/connect-shelter-drive.mjs`. It asks Google whether the
 account really can open the folder, then writes the shelter's credentials
@@ -434,7 +439,8 @@ and one refused cannot disturb the other.
 
 ### Fallback: the terminal  **[TERMINAL]**
 
-Use this only if the screen cannot be used. It needs Step 3's points 3 and 6.
+**Not the normal route; skip it if Connect worked.** Use it only where the screen
+cannot be used, as in Step 4. It stays for good. It needs Step 3's points 3, 4 and 6.
 
 The script is `scripts/connect-shelter-calendar.mjs`. The same three secrets, in
 the same way (but the refresh token is the **calendar** one from Step 3), and optionally the account's address so an Admin can see which
@@ -660,12 +666,12 @@ cannot be done by you alone. The encrypted-file step itself was not reached, and
 public key was not available on the rehearsal machine, so item 2 stopped first with
 *Exports are always encrypted, and no age recipient given*.
 
-Giving the file to the shelter, and removing the shelter's rows and host from the
-live database afterwards, are **NOT YET POSSIBLE** as steps you can follow: there
-is no script that removes a shelter. `#shmgt` is where that belongs, and the
-console does not remove one. **A rehearsal shelter therefore stays on the database
-for good**: a shelter that owns any row cannot be deleted, by design. Name test
-shelters so nobody mistakes them for real ones.
+**Removing a closed shelter** is a product administrator's press: the console's
+**Close** tab, **Count** then **Remove** (`0488`,
+`docs/decisions/2026-12-05-remove-shelter-press.md`). It refuses `lanna`, an open
+shelter, and a shelter with real history, naming why. So a shelter that has been used
+usually stays, closed. `scripts/remove-shelter.mjs` is the terminal fallback. Name
+test shelters so nobody mistakes them for real ones.
 
 ---
 
