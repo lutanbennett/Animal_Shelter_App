@@ -22,8 +22,17 @@
 
 ## 2. Automated gates
 
-- [ ] `node scripts/worktree.mjs sync` — pending: run before the PR
-- [ ] `node scripts/gates.mjs` — pending: run before the PR
+- [x] `node scripts/worktree.mjs sync` — `origin/main` merged cleanly
+- [x] `node scripts/gates.mjs`
+
+```
+=== gates: typecheck exited 0 after 16s
+=== gates: lint exited 0 after 103s
+=== gates: test exited 0 after 145s
+=== gates: build exited 0 after 97s
+gates: typecheck=0 lint=0 test=0 build=0
+```
+
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
 
 ## 3. Schema and data
@@ -64,7 +73,7 @@
 
 - [x] Product overview loads with the link on the demo shelter and without it on another
 - [x] Shared files: ordinary shelter's residents page loaded as another login
-- [ ] Nothing merged from `main` was broken — pending: the gates after sync
+- [x] Nothing merged from `main` was broken: gates green after sync
 
 ## 7. Documentation
 
