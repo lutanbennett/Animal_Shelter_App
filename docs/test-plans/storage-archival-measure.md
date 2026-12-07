@@ -11,7 +11,7 @@
 | PR | opened after this commit |
 | Tested by / date | Claude, 2026-12-07 |
 | Carries a migration? | no |
-| Tested at SHA | SHAHERE |
+| Tested at SHA | c27e1c836 |
 
 ## 1. Scope and risk
 
@@ -23,9 +23,15 @@
 ## 2. Automated gates
 
 - [x] `node scripts/worktree.mjs sync` — `origin/main` merged in cleanly
-- [x] `node scripts/gates.mjs` ends with every gate 0
+- [x] `node scripts/gates.mjs` ends with every gate that ran at 0; typecheck and build were skipped by the script itself, no TypeScript or build input changed
 
-GATESHERE
+```
+=== gates: typecheck SKIPPED — no changed path is TypeScript (--all forces it)
+=== gates: lint exited 0 after 159s
+=== gates: test exited 0 after 80s
+=== gates: build SKIPPED — no changed path is read by next build (only documents, CI config or top-level scripts changed) (--all forces it)
+gates: typecheck=skipped lint=0 test=0 build=skipped
+```
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
 
 ## 3. Schema and data
