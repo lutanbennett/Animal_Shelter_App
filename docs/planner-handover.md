@@ -10,12 +10,16 @@ the same day, with a complete set of nine clean usage readings.** Zero PRs open 
 
 ## FOR YOUR FIRST TURN
 
-- **PRODUCTION IS ONE MIGRATION BEHIND, AND I MEASURED IT RATHER THAN QUOTING IT.**
-  `node scripts/apply-migrations.mjs --status --env production`, 2026-12-07: **496 applied, 1 pending —
-  `0496_storage_allocation.sql`**, merged this morning as `#2158`. **It is one file, not several**, which
-  is worth saying because the runner applies everything pending and "one migration" has been several
-  before. **Read it yourself before you quote it.** `782` exists because `781` led with a ten-migration
-  figure that was hours old.
+- **PRODUCTION IS TWO MIGRATIONS BEHIND, AND THE FIGURE MOVED WHILE I WAS WRITING THIS LINE.**
+  `node scripts/apply-migrations.mjs --status --env production`, 2026-12-07, against `origin/main
+  a4d4d5a22`: **496 applied, 2 not applied — `0496_storage_allocation.sql` and
+  `0497_uses_platform_storage.sql`.** `0496` came from `#2158` this morning; **`0497` arrived from the
+  `storage-flag` branch about an hour later, while this edition was being drafted**, and my first
+  version of this line said "one migration" because that was true when I measured it. **That is the
+  lesson, not the number:** `782` exists because `781` led with a ten-migration figure that was hours
+  old, and the same thing nearly happened again inside a single turn. **Re-run it yourself before you
+  quote it**, and remember the runner applies everything pending, so "one migration" has been several
+  before.
 - **TODAY'S PLAN IS COMPLETE. NINE SET UP, NINE MERGED, NOTHING OPEN.** Batch 1 —
   `files-page-browser` **#2146**, `instrument-record-fix` **#2144**, `backup-path-guard` **#2145**;
   batch 2 — `shelter-trial-demo` **#2152**, `platform-rename-order` **#2150**,
@@ -38,8 +42,9 @@ the same day, with a complete set of nine clean usage readings.** Zero PRs open 
     the body where the 320-character title limit requires it.
   - **`#qr3dp`'s print run, outdoor phone scan and weathered sample**, and the look at the MakerWorld
     licence page.
-  - **`0496` on production is NOT his.** `apply-migrations.mjs --env production` is the planner's, run
-    **bare**. Only the deploy is his. See `#stgpr`.
+  - **`0496` and `0497` on production are NOT his.** `apply-migrations.mjs --env production` is the
+    planner's, run **bare** (a `cd` prefix or a pipe and the classifier refuses it). Only the deploy is
+    his. See `#stgpr`, which was written when only `0496` was outstanding and now needs `0497` beside it.
 - **The release of `0.54.1` (#2154, #2155) is another chat's and I did not measure its deploy state.**
   Do not report it either way without reading it.
 
@@ -131,6 +136,40 @@ half was reported as needing the next slot. **Both shipped. Neither waited.**
 
 ---
 
+## AND THE OTHER HALF OF THE SAME LESSON: WHERE MY BRIEF ASSERTED, IT WAS WRONG WITHIN THE HOUR
+
+**`#2158` shipped and `#2159` corrected it about an hour later, and the cause was a line in my brief.**
+
+The brief told the stream to read the allocation *"**only** when the shelter is on platform storage
+(`uses_environment_google`)"* and offered `0467` and its unique index as the evidence. **The column
+exists and the index exists, so the assertion looked measured.** What I never checked was whether it
+still *identifies* the right shelter: `drive-move-to-platform-account.mjs` writes the moved shelter a
+Google connection row of its own, so **the one shelter actually on the platform account read as being
+on its own Google** — and would have been shown the whole account's figure, which is the exact fault
+the item was raised to fix.
+
+**The stream obeyed the brief, as it should have.** `#2159` replaced the guess with
+`shelters.uses_platform_storage`, which the product administrator ticks on the console — whose storage
+it is, is now **said rather than inferred**. Its migration header states that it chooses which figure
+is shown, **grants nothing and is read by no upload**, so it is a display choice and not coded
+security.
+
+**Three things to take from it, and the first is the one that would have caught it:**
+
+- **A column's existence is not evidence that it still means what it meant.** `0467` was true when it
+  was written; the Drive move changed what the column implies, and nobody re-read it. **Name the
+  column AND the question — "how does the app know whose storage this is?" — and let the stream settle
+  it.**
+- **It is the exact mirror of the section above.** `#trial`'s brief asked a question and the stream
+  answered it more cheaply than I would have; `#shqta`'s brief asserted a mechanism and the stream
+  built on it. **Same planner, same day, opposite outcomes, and the only difference was question
+  versus assertion.**
+- **`#stgpr` was corrected the same hour** and its production sequence changed shape, not just length:
+  two migrations, **and a console tick that is Lutan's and that nothing else can do**, before the
+  backfill.
+
+---
+
 ## WHAT THIS EDITION CLOSES, AND ONE THING IT DOES NOT
 
 - **`776`'s carry-over is DECLARED ABANDONED, with evidence.** It had been passed forward unread across
@@ -194,10 +233,11 @@ Every merged worktree of batches 2 and 3 was cleared by its own session. **Two r
 live sessions — ask, do not tear either down:**
 
 - **`export-db-route` (3002)** — another chat's, 3 ahead, 1 unpushed, session working. **Not this plan's.**
-- **`files-storage-allocation` (3005)** — its session merged `#2158` and has **moved on to a new branch,
-  `claude/storage-flag`, 1 ahead with no PR.** That is either Lutan directing it or the stream continuing;
-  **it is not this plan's work and not a leftover.** A branch ahead with no PR is normally the finish-line
-  fault, but the session is still working, so it is mid-flight rather than abandoned.
+- **`files-storage-allocation` (3005)** — its session merged `#2158` and then moved on to a second
+  branch, `claude/storage-flag`, **which merged while this edition was being written** and brought
+  `0497_uses_platform_storage.sql` with it. **Neither branch is this plan's work beyond `#2158`, and
+  neither is a leftover.** When I first read it the branch was 1 ahead with no PR, which is normally the
+  finish-line fault; it was mid-flight, and waiting one turn before saying so was the right call.
 
 ---
 
@@ -212,4 +252,4 @@ now worked around in prose instead of fixing in the file.
 **Streams covered by this edition:** `files-page-browser` (#2146), `instrument-record-fix` (#2144),
 `backup-path-guard` (#2145), `shelter-trial-demo` (#2152), `platform-rename-order` (#2150),
 `google-ai-opportunities` (#2149), `calendar-name-on-settings` (#2156), `backup-folder-reachable` (#2157),
-`files-storage-allocation` (#2158). **All nine have figures. None is read next morning.**
+`files-storage-allocation` (#2158). **All nine have figures. None is read next morning.** **PR #2159 is NOT among them and must not be counted**: it was a follow-up fix the `files-storage-allocation` session opened on a second branch, not a stream this plan created, and the 2026-11-20 rule is that only a planned stream counts (*"anything outside of your plan does not count"*). It posted no usage comment. Neither did `#2151`, `#2153` or the release pair `#2154`/`#2155`, all of which are other chats' work.
