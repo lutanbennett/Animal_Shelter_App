@@ -2128,6 +2128,20 @@ const manual: Manual = {
           ],
         },
         {
+          id: "files",
+          title: "Files: browse the shelter's files",
+          activity: "files.browse",
+          activityLevel: "read",
+          path: "Management → Files, or Home → Browse files",
+          intro:
+            "One screen of the files held by the shelter, listed by the record each one belongs to. It only shows; nothing on it changes, moves or deletes a file.",
+          steps: [
+            "Pick Residents, Projects, Maintenance, Events, Bills or Outreach, then the animal or job, then tap a file to open it. Bills open straight to the files.",
+            "You only see the files your other cards already let you see. A heading with nothing you may see is not listed. A resident's Medical photos also need the card that adds medical photos.",
+            "Each file shows the date it was uploaded, and the date it was taken where one was recorded. The uploader's name shows as a dash if your cards do not let you see other logins.",
+          ],
+        },
+        {
           id: "purchasing",
           title: "Purchasing: what to buy",
           activity: "stock.purchasing",

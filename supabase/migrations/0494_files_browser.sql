@@ -1,4 +1,4 @@
--- consumer: src/app/files/page.tsx
+-- consumer: src/app/management/files/page.tsx
 --
 -- #fbrow stage 1: the files page browses the DATABASE INDEX, never the Drive tree.
 -- 1. Activity files.browse (Read/None: nothing on the page writes) and the card browse_files, which grants that read and NOTHING else.
@@ -21,7 +21,7 @@ insert into card_grants (card, activity, level) values ('browse_files', 'files.b
 on conflict (card, activity) do update set level = excluded.level;
 
 insert into card_features (card, feature_id)
-select 'browse_files', f.id from features f where f.key = 'medical_information'
+select 'browse_files', f.id from features f where f.key = 'photos_videos_social'
 on conflict (card) do update set feature_id = excluded.feature_id;
 
 select set_config('request.headers', '', true);
