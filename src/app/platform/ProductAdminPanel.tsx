@@ -46,6 +46,7 @@ import {
   setShelterNames,
   setShelterPrimaryHost,
   setShelterReceipts,
+  setShelterStorageAllocation,
   unmapShelterHost,
   setShelterHostAttach,
 } from "./actions";
@@ -118,6 +119,8 @@ export type ShelterRow = {
   // corrected. The database decides; absent (a database before 0462) reads as not correctable.
   receipt_series_correctable?: boolean | null;
 };
+/** 0496 (#shqta): product_admin_storage(). on_platform false means the shelter uses its own Google, so no allocation applies. */
+export type StorageRow = { shelter_id: string; on_platform: boolean; allocation_bytes: number; used_bytes: number; added_30d_bytes: number; counted_at: string | null };
 type ReceiptIssuer = { name?: string; addressLines?: string[]; registrationLines?: string[]; statementLines?: string[] };
 // What the receipts form starts from: the stored values (setShelterReceipts writes the same block under TH and US).
 function storedReceipts(s: ShelterRow) {
@@ -209,6 +212,7 @@ const input = "min-h-11 rounded border border-border bg-background px-3 md:min-h
 export function ProductAdminPanel({
   enquiries,
   shelters,
+  storage,
   people,
   myShelters,
   selfId,
@@ -220,6 +224,7 @@ export function ProductAdminPanel({
 }: {
   enquiries: EnquiryRow[];
   shelters: ShelterRow[];
+  storage: StorageRow[];
   people: PersonRow[];
   /**
    * The shelters THIS login holds a role at (#cjnav), from my_shelters(). The front door no longer offers the
@@ -263,6 +268,7 @@ export function ProductAdminPanel({
   const [keyDrafts, setKeyDrafts] = useState<Record<string, string>>({});
   const [nameDrafts, setNameDrafts] =useState<Record<string, { full: string; short: string }>>({});
   const [tab, setTab] = useState<TabKey>("summary");
+  const [storageDrafts, setStorageDrafts] = useState<Record<string, string>>({});
   // Closed shelters stay in the data (Reopen lives on their card) but are hidden by default (#tstrm).
   const [showClosed, setShowClosed] = useState(false);
 
@@ -812,6 +818,9 @@ export function ProductAdminPanel({
                       );
                     })() : null;
     const section = "flex flex-col gap-2 border-t border-border pt-4";
+    const store = storage.find((r) => r.shelter_id === s.id && r.on_platform);
+    const gb = (bytes: number) => (bytes / 1024 ** 3).toFixed(2);
+    const allocationDraft = storageDrafts[s.id] ?? (store ? String(Math.round((store.allocation_bytes / 1024 ** 3) * 100) / 100) : "");
     const h4 = "text-sm font-semibold text-foreground";
 
     return (
@@ -895,6 +904,36 @@ export function ProductAdminPanel({
                 </li>
               </ul>
             </section>
+            )}
+
+            {tab === "summary" && store && (
+              <section className="flex flex-col gap-2 border-t border-border pt-4">
+                <h3 className="text-sm font-semibold text-foreground">{p.storageTitle}</h3>
+                <p className="text-sm">{p.storageUsage(gb(store.used_bytes), gb(store.added_30d_bytes))}</p>
+                <p className="text-xs text-muted">{store.counted_at ? p.storageCounted(store.counted_at.slice(0, 10)) : p.storageNotCounted}</p>
+                <p className="max-w-prose text-xs text-muted">{p.storageNote}</p>
+                {canWrite && (
+                  <form
+                    className="flex flex-wrap items-end gap-2"
+                    onSubmit={(ev) => {
+                      ev.preventDefault();
+                      startTransition(async () => {
+                        const r = await call((id) => setShelterStorageAllocation(s.id, Number(allocationDraft), id));
+                        say(`storage:${s.id}`, r.ok, r.ok ? p.storageSaved : (r.error ?? ""));
+                      });
+                    }}
+                  >
+                    <label className="flex flex-col gap-1 text-sm">
+                      {p.storageAllocation}
+                      <input type="number" min="0.01" step="any" required value={allocationDraft} onChange={(e) => setStorageDrafts((d) => ({ ...d, [s.id]: e.target.value }))} className={input} />
+                    </label>
+                    <ActionButton icon={ACTION_ICONS.add} variant="secondary" compact type="submit" disabled={pending}>
+                      {p.storageSave}
+                    </ActionButton>
+                  </form>
+                )}
+                {note(`storage:${s.id}`)}
+              </section>
             )}
 
             {tab === "connections" && (

@@ -466,6 +466,11 @@
       "guard": "Reads only the row whose id is actingShelterId(), returns a folder id to server code and exposes nothing to the caller; grants no access."
     },
     {
+      "file": "src/lib/storage/file-sizes.ts",
+      "for": "Writes and removes rows of drive_file_sizes (0496), the storage gauge's ledger; no login holds a write grant on it.",
+      "guard": "Called only by DriveClient after Drive has already accepted the upload or delete the caller's own checks allowed; the shelter is actingShelterId(), never a caller's argument. Reads nothing back and grants no access to anyone."
+    },
+    {
       "file": "src/lib/google/shelter-drive-credentials.ts",
       "for": "Reads the shelter being served's own Google Drive credentials (shelter_drive_credentials, 0404; no login holds a grant on it) and decrypts them, to choose which Google account the server acts as.",
       "guard": "Reads only the row whose shelter_id is actingShelterId(); secrets are ciphertext in the table and decrypted with DRIVE_CREDENTIALS_KEY, a Worker secret; returns them to server code only and exposes nothing to a caller. A shelter with no row other than the fallback shelter is refused. Grants no access to anyone."
@@ -1177,6 +1182,26 @@
         "migration": "0388_definer_all_donation_tax_ids_retention_runs.sql",
         "item": "policy public.retention_runs.definer_all",
         "reason": "Policy for the rls_definer role only, the convention 0375 set for every RLS table (docs/decisions/2026-11-14-tenancy-reown.md, 2026-11-16-definer-all-two-tables.md). rls_definer is a NOLOGIN owner role for definer functions, not a login, so it grants no person anything; no card could apply to it. Without it a definer-owned function reads the table as empty. Same shape as the policy 0375 created in a loop."
+      },
+      {
+        "migration": "0496_storage_allocation.sql",
+        "item": "policy public.drive_file_sizes.shelter_scope_select",
+        "reason": "The 0392 tenant scope for the new table. Restrictive: it only narrows to the shelter being served; drive_file_sizes_read decides who reads, through is_admin() or has_permission('files.browse')."
+      },
+      {
+        "migration": "0496_storage_allocation.sql",
+        "item": "policy public.drive_file_sizes.definer_all",
+        "reason": "Policy for the rls_definer role only, the 0375 convention. rls_definer is a NOLOGIN owner role, so it grants no person anything."
+      },
+      {
+        "migration": "0496_storage_allocation.sql",
+        "item": "function public.product_admin_storage definer",
+        "reason": "PADMIN list: gated by is_product_admin(), a list of people outside the card system by Lutan's 2026-11-18 decision. Reads each shelter's storage totals for the console; writes nothing."
+      },
+      {
+        "migration": "0496_storage_allocation.sql",
+        "item": "function public.product_admin_set_storage_allocation definer",
+        "reason": "PADMIN list: gated by is_product_admin() and aal2. Sets the gauge's allocation, which no upload path reads; grants nobody anything."
       },
       {
         "migration": "0482_adoption_update_submissions.sql",

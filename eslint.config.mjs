@@ -62,6 +62,7 @@ const eslintConfig = defineConfig([
       "src/lib/clinics/calendar-import.ts",
       "src/lib/status/alerts.ts",
       "src/lib/shelter-settings.ts",
+      "src/lib/storage/file-sizes.ts",
       "src/lib/google/shelter-drive-credentials.ts",
       "src/lib/google/shelter-calendar-credentials.ts",
       "src/lib/google/shelter-drive-tokens.ts",

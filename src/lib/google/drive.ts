@@ -28,6 +28,7 @@
 import { driveRootFolderId } from "@/lib/shelter-settings";
 import { ADOPTION_UPDATES_FOLDER } from "@/lib/adoption-updates/options";
 import { purgeCachedPhoto } from "@/lib/photo-cache";
+import { forgetFileSize, recordFileSize } from "@/lib/storage/file-sizes";
 import { DriveCredentialsError } from "./drive-credentials-crypto";
 import { resolveDriveCredentials } from "./shelter-drive-credentials";
 import { fromPlatform } from "./shelter-drive-decide";
@@ -278,7 +279,15 @@ export class DriveClient {
         body,
       },
     );
-    return (await res.json()) as DriveFile;
+    const created = (await res.json()) as DriveFile;
+    const { content } = params;
+    await this.recordSize(created.id, content instanceof Blob ? content.size : content.byteLength);
+    return created;
+  }
+
+  /** Notes a file's bytes against the shelter being served (the storage gauge, #shqta). The platform's own files are no shelter's. */
+  async recordSize(fileId: string, sizeBytes: number): Promise<void> {
+    if (this.identity === "acting") await recordFileSize(fileId, sizeBytes);
   }
 
   /**
@@ -300,7 +309,10 @@ export class DriveClient {
         body: params.content as BodyInit,
       },
     );
-    return (await res.json()) as DriveFile;
+    const updated = (await res.json()) as DriveFile;
+    const { content } = params;
+    await this.recordSize(params.fileId, content instanceof Blob ? content.size : content.byteLength);
+    return updated;
   }
 
   /**
@@ -340,12 +352,14 @@ export class DriveClient {
    * set-profile-photo all assume one file is one attachment.
    */
   async copyFile(fileId: string, parentId: string, name?: string): Promise<DriveFile> {
-    const res = await this.request(`${DRIVE_API}/files/${encodeURIComponent(fileId)}/copy?fields=id`, {
+    const res = await this.request(`${DRIVE_API}/files/${encodeURIComponent(fileId)}/copy?fields=id,size`, {
       method: "POST",
       headers: { "Content-Type": "application/json; charset=UTF-8" },
       body: JSON.stringify({ parents: [parentId], ...(name ? { name } : {}) }),
     });
-    return (await res.json()) as DriveFile;
+    const copy = (await res.json()) as DriveFile;
+    if (copy.size) await this.recordSize(copy.id, Number(copy.size));
+    return copy;
   }
 
   /** Metadata `files.update` changing only the name. */
@@ -481,6 +495,7 @@ export class DriveClient {
       body: JSON.stringify({ trashed: true }),
     });
     await purgeCachedPhoto(fileId);
+    await forgetFileSize(fileId);
   }
 
   /** `files.delete` — permanent, skips the trash. */
@@ -489,6 +504,7 @@ export class DriveClient {
       method: "DELETE",
     });
     await purgeCachedPhoto(fileId);
+    await forgetFileSize(fileId);
   }
 }
 
