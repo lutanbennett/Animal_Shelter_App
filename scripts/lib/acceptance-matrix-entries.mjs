@@ -868,6 +868,15 @@ export const ENTRIES = {
   ],
 
   // ── Enclosures ───────────────────────────────────────────────────────────
+  "kennel-tags": [
+    {
+      activity: "Download the kennel QR tags",
+      needs: "facility.enclosures:read",
+      device: "desktop",
+      do: "Open Enclosures, tap Kennel tags, then tap Download sheet and Download everything.",
+      expect: "A picture file with every tag and a zip arrive. Scanning a printed tag opens that enclosure.",
+    },
+  ],
   "enclosure-map": [
     {
       activity: "Find an enclosure on the map",

@@ -8280,6 +8280,15 @@ const en = {
   },
 
   enclosures: {
+    tagsTitle: "Kennel tags",
+    tagsIntro: "QR tag artwork for every enclosure, to print or to give to whoever makes your plates. The sheet has every tag on one page. The zip adds one file per tag, a spreadsheet and a numbered list of the links.",
+    tagsCount: "Enclosures to tag:",
+    tagsNone: "There are no enclosures yet, so there are no tags to make.",
+    tagsDownloadSheet: "Download sheet",
+    tagsDownloadAll: "Download everything (zip)",
+    tagsPreparing: "Preparing the files…",
+    tagsFailed: "The files could not be made. Reload the page and try again.",
+    tagsTooLong: "These names are too long to fit on a tag:",
     pageTitle: "Enclosures",
     pageSubtitle: "Browse residents by zone and enclosure.",
     couldntLoadEnclosures: "Couldn't load enclosures",
