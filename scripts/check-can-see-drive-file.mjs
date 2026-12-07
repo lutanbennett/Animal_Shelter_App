@@ -22,6 +22,7 @@ const BRANCHES = [
   // 0286 folded these in; the routes used to ask each as a separate select (memes, receipts, the two deceased-resident files)
   ["memes", "drive_file_id"], ["reels", "drive_file_id"], ["donation_receipts", "drive_file_id"],
   ["residents", "deceased_summary_drive_file_id"], ["residents", "deceased_index_drive_file_id"],
+  ["adoption_update_submission_files", "drive_file_id"], // 0498
 ];
 const oldBody = BRANCHES.map(([t, c]) => `begin if exists (select 1 from ${t} where ${c} = p_id) then return true; end if; exception when insufficient_privilege then null; end;`).join(" ");
 const sql = `
@@ -33,7 +34,8 @@ insert into ids select distinct drive_file_id from (
   union all select logo_drive_file_id from shelter_friends union all select label_drive_file_id from medication
   union all select label_drive_file_id from stock_medications
   union all select drive_file_id from memes union all select drive_file_id from reels union all select drive_file_id from donation_receipts
-  union all select deceased_summary_drive_file_id from residents union all select deceased_index_drive_file_id from residents) s where drive_file_id is not null;
+  union all select deceased_summary_drive_file_id from residents union all select deceased_index_drive_file_id from residents
+  union all select drive_file_id from adoption_update_submission_files) s where drive_file_id is not null;
 insert into ids values ('no-such-file-id-0000'), ('');
 grant all on ids to anon, authenticated, service_role;
 create temp table r (n serial, who text, total int, old_yes int, new_yes int, mismatches int);
