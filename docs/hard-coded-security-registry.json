@@ -486,6 +486,11 @@
       "guard": "Reads one presentation column of actingShelterId() only (the Worker's header; DEV_SHELTER_ID on next dev), never a shelter from the caller, and nothing about any person. Every failure reads as null (every button). Grants no access to anyone: which buttons are drawn is not a permission. The write is called only from src/app/admin/sign-in-buttons/actions.ts: Asks can(perms, 'shelter.sign_in_providers'), the activity of the card sign_in_settings (0456), and nothing else; names no role. Writes that one column of actingShelterId() only, never a shelter from the form. Refuses an empty choice and one hiding every provider the saver's own login uses, before the write; the column's check (0455) refuses {} and unknown names too. Grants no access to anyone."
     },
     {
+      "file": "src/lib/auth/demo-guest.ts",
+      "for": "The way into the read-only demo shelter (#trial): reads the serving shelter's key, asks resolve_shelter_site() whether the demo's address exists, mints a one-use sign-in token for the single demo guest login and removes any authenticator a visitor added to it.",
+      "guard": "Mints only for the constant DEMO_GUEST_EMAIL (never an address from the caller) and only when the serving shelter (actingShelterId()) is keyed demo. Signs a visitor in; grants nothing: the guest holds an ordinary role of view cards, which alone decide what it can do (scripts/check-demo-guest.mjs)."
+    },
+    {
       "file": "src/lib/auth/sign-in-link.ts",
       "for": "mayReceiveSignInLink(): for the signed-out login page's 'Email me a sign-in link' (#39ov2), answers whether an address belongs to a login holding an unarchived user_roles row in the serving shelter, so a link is mailed only to an address already on a staff record there (Lutan, 2026-12-01).",
       "guard": "Reads user_roles of actingShelterId() only (never a shelter from the caller) and those logins' own email through auth.admin.listUsers (listAllUsers). Returns one boolean, which the caller (src/app/login/actions.ts requestSignInLink) never shows: every address gets the same reply, cookies and minimum time. Names no role and reads no sign-in method. Decides only whether mail is sent; grants nothing: the link's session meets the same role check in src/app/auth/callback/route.ts as a Google sign-in, and cards alone decide what it can do."

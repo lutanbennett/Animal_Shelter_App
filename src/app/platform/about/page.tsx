@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
+import { demoEntryHref } from "@/lib/auth/demo-guest";
 import { getT } from "@/lib/i18n/get-t";
 import { isPlatformSearchOpen } from "@/lib/public-site";
 import { getSiteOrigin } from "@/lib/site-origin";
@@ -43,6 +44,7 @@ export async function generateMetadata(): Promise<Metadata> {
 const cta = "inline-block rounded bg-primary px-6 py-3 text-base font-medium !text-white hover:opacity-90";
 
 export default async function AboutPage() {
+  const demo = await demoEntryHref();
   const h = await headers();
   if (platformHost() && !isPlatformHostname(requestHost((n) => h.get(n)) ?? "")) notFound();
   const { t, locale } = await getT();
@@ -75,6 +77,11 @@ export default async function AboutPage() {
             <a href="/platform/enquire" className={cta}>
               {a.enquire}
             </a>
+            {demo && (
+              <a href={demo} className="text-sm font-medium text-foreground underline hover:text-primary">
+                {t.admin.productAdmin.demo.link}
+              </a>
+            )}
             <a href="#features" className="text-sm font-medium text-foreground underline hover:text-primary">
               {a.seeMore}
             </a>
