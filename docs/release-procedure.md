@@ -239,7 +239,7 @@ that they belong in the runbook instead (paperwork rule 4).
 - **A major release currently mails ONE person.** The shelter's own address is not on the production admin list, so "mails every admin" overstates the lever and makes the major-versus-minor choice a false one. **Tell him plainly when the call comes up.** Several releases running have sent no mail at all, and the `E_RECIPIENT_NOT_ALLOWED` skip older editions mention has not recurred in that time.
 - **`test-plan` is ADVISORY, permanently** (Lutan, 2026-10-20: *"we will NOT make this mandatory it stays as advisory"*). Do not raise it, and do not list it as a decision he owes. **If you find branch protection requiring it, say so rather than assuming it was intended** — as of 2026-10-23, `main` has no branch protection at all.
 
-## 0. Read the last release's record first
+## 0. Read the last release's record AND the handover first
 
 **Before anything else, read `docs/releases/<most recent>.md` end to end.** It is
 the only place that says how the last one actually went: who ran which step, what
@@ -249,6 +249,13 @@ its test plan records the major-versus-minor call as "confirmed in chat by
 Lutan". Both were sitting in the repo, unread, while this session guessed at
 both and got both wrong. A session that starts cold on `main` has none of the
 previous release's context except that file.
+
+**AND READ `docs/release-handover.md`, WHICH THIS STEP USED TO LEAVE OUT.** The record says what
+happened; the handover is the one document whose whole purpose is to carry work FORWARD, so it is
+where an owed note or an unfinished decision is waiting for you. `0.54.1` read it only after the cut
+had merged and three builds were running off it, and a release note owed since `0.53.1` therefore
+could not be written into the cut — see `#dfnrg` and that release's record. **Both files, before
+anything else.**
 
 ## 1. Before anything
 
