@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { LogOut } from "lucide-react";
+import { DEMO_GUEST_EMAIL } from "@/lib/auth/demo-guest-email";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 
 export function SignOutButton({
@@ -26,7 +27,10 @@ export function SignOutButton({
         // Loaded on the press, not with the page: the Supabase browser client is
         // ~260 KB of script this button only needs when someone signs out.
         const { createClient } = await import("@/lib/supabase/client");
-        await createClient().auth.signOut();
+        const supabase = createClient();
+        // The demo guest is one login shared by every visitor (#trial): leaving must end only this browser's visit.
+        const { data } = await supabase.auth.getSession();
+        await supabase.auth.signOut(data.session?.user.email === DEMO_GUEST_EMAIL ? { scope: "local" } : undefined);
         router.push("/login");
         router.refresh();
       }}

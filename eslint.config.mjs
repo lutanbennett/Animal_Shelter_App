@@ -91,6 +91,8 @@ const eslintConfig = defineConfig([
       "src/app/adopt/update/actions.ts",
       "src/app/adopt/update/photo/route.ts",
       "src/app/api/auth/send-email/route.ts",
+      // #trial: mints a session for the one demo guest login, only on the shelter keyed `demo` (it checks both itself).
+      "src/lib/auth/demo-guest.ts",
     ],
     rules: {
       "no-restricted-imports": [

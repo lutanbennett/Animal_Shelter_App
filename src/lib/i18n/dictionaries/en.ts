@@ -1404,6 +1404,13 @@ const en = {
       cancel: "Cancel",
       moreTitle: "Product administrators",
       /** The public enquiry form on the platform front door (#shsup): a stranger asking to use the app for a shelter. */
+      demo: {
+        link: "Look round a demo shelter",
+        title: "Look round a demo shelter",
+        intro: "A made-up shelter with made-up animals, so you can see the system as staff do. No sign-up and nothing to type. You can look at everything the demo opens, but not change it.",
+        enter: "Open the demo",
+        failed: "The demo could not be opened just now. Please try again.",
+      },
       enquiry: {
         title: "Ask about using CooperJaidee for your shelter",
         intro: "Tell us about your shelter and how to reach you. We read every enquiry and will be in touch. Sending this does not create an account.",

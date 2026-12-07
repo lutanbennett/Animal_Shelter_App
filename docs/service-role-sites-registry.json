@@ -275,6 +275,21 @@
       "reason": "Auth users are platform-wide, not per shelter. Called only after redeemHandoff returned ok: reads one auth user by the id the database returned and produces a one-time sign-in credential for exactly that login; the caller verifies it and re-checks a role at this shelter."
     },
     {
+      "id": "src/lib/auth/demo-guest.ts#isDemoShelter",
+      "classification": "filtered",
+      "reason": "Reads the key of the acting shelter only (.eq id = actingShelterId()) and refuses with none. Returns one boolean."
+    },
+    {
+      "id": "src/lib/auth/demo-guest.ts#demoEntryHref",
+      "classification": "cross-shelter",
+      "reason": "Asks resolve_shelter_site() about the one fixed address demo.<platform host>, from the product page which serves no shelter. Reads no tenant data; returns a link or null."
+    },
+    {
+      "id": "src/lib/auth/demo-guest.ts#mintDemoToken",
+      "classification": "cross-shelter",
+      "reason": "Auth admin calls only (no tenant table): a one-use token for the constant demo guest login, and removal of that login's authenticators and name. Refuses unless the acting shelter is the demo."
+    },
+    {
       "id": "src/lib/auth/sign-in-link.ts#mayReceiveSignInLink",
       "classification": "filtered",
       "reason": "The user_roles read carries .eq(\"shelter_id\", acting shelter) and refuses with no acting shelter; the login list is matched against that shelter staff only. Returns one boolean, never shown to the caller."
