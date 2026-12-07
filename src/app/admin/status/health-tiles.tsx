@@ -7,6 +7,7 @@ import type { getT } from "@/lib/i18n/get-t";
 import { checkCalendar, type PendingVisit } from "@/lib/clinics/calendar-sync";
 import { isSweepQuiet } from "@/lib/clinics/calendar-quiet";
 import { getDriveClient } from "@/lib/google/drive";
+import { createClient } from "@/lib/supabase/server";
 import { getHealthReport, type CredentialFacts, type PiJobFacts, type UpsFacts } from "@/lib/status/health";
 import { type CheckResult, type CheckState, runCheck } from "@/lib/status/run";
 import { CHECK_SCOPE } from "@/lib/status/scope";
@@ -239,12 +240,59 @@ async function CalendarTile({ t, locale, canVisits = false }: { t: T; locale: Lo
 }
 
 const GB = 1024 ** 3;
+const formatSize = (bytes: number) => (bytes < GB ? `${Math.round(bytes / 1024 ** 2)} MB` : formatGb(bytes));
 const formatGb = (bytes: number) => `${(bytes / GB).toLocaleString("en", { maximumFractionDigits: bytes >= 100 * GB ? 0 : 1 })} GB`;
+
+type StorageUsage = { on_platform: boolean; allocation_bytes: number; used_bytes: number; added_30d_bytes: number; counted_at: string | null };
+
+/**
+ * A shelter on the platform's storage (#shqta): its own recorded bytes against its own allocation, never the whole
+ * account. A gauge for a conversation, not a limit: nothing reads it when uploading, and it raises no alert email.
+ */
+async function AllocationTile({ t, locale, usage }: { t: T; locale: Locale; usage: StorageUsage }) {
+  const x = t.admin.status.tiles.driveSpace;
+  const supabase = await createClient();
+  const { data: rows } = await supabase.rpc("storage_breakdown");
+  const top = ((rows ?? []) as { area: keyof typeof t.files.areas; year: number; size_bytes: number }[]).slice(0, 5);
+  const result = await runCheck(async () => {
+    const percent = Math.round((usage.used_bytes / usage.allocation_bytes) * 100);
+    return {
+      state: percent >= 95 ? ("fail" as const) : percent >= 80 ? ("warn" as const) : ("ok" as const),
+      error: percent >= 100 ? x.overAllocation : percent >= 80 ? x.nearAllocation : undefined,
+      facts: { percent },
+    };
+  });
+  return (
+    <Tile title={x.title} result={result} t={t} locale={locale}>
+      <p>{x.allocation({ used: formatSize(usage.used_bytes), allocation: formatSize(usage.allocation_bytes), percent: result.facts?.percent ?? 0 })}</p>
+      <p>{x.recent({ added: formatSize(usage.added_30d_bytes) })}</p>
+      {top.length > 0 && (
+        <>
+          <p className="font-medium">{x.largest}</p>
+          <ul className="list-disc pl-5">
+            {top.map((r) => (
+              <li key={`${r.area}-${r.year}`}>
+                {t.files.areas[r.area]} {r.year}: {formatSize(r.size_bytes)}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      <p className="text-xs text-muted">{usage.counted_at ? x.counted({ date: formatDate(usage.counted_at.slice(0, 10), locale) }) : x.notCounted}</p>
+    </Tile>
+  );
+}
 
 /** How full the shelter's Drive is, so the 1 TB that videos fill is watched. Its own check, like the calendar's: a full disk is amber at 80% and red at 95%, but never raises an alert email. */
 async function DriveSpaceTile({ t, locale }: { t: T; locale: Locale }) {
   const x = t.admin.status.tiles.driveSpace;
+  const supabase = await createClient();
+  const { data: rows } = await supabase.rpc("storage_usage");
+  const own = (rows as StorageUsage[] | null)?.[0];
+  if (own?.on_platform) return <AllocationTile t={t} locale={locale} usage={own} />;
   const result = await runCheck(async () => {
+    // The query failing must not fall through to the whole account's figures.
+    if (!own) throw new Error(x.unknownStorage);
     const { usage, limit } = await getDriveClient().getStorageQuota();
     const percent = limit ? Math.round((usage / limit) * 100) : 0;
     return {

@@ -499,6 +499,23 @@ export async function setShelterKey(shelterId: string, key: string, requestId: s
   });
 }
 
+/** The storage gauge's allocation (0496, #shqta). Changes what the shelter is shown; refuses nothing anywhere. */
+export async function setShelterStorageAllocation(shelterId: string, gigabytes: number, requestId: string | null): Promise<ActionResult> {
+  const { t } = await getT();
+  const e = t.admin.productAdmin.errors;
+  const supabase = await createClient();
+  return runWriteAction("productAdmin.setStorage", write(t), { id: requestId, action: "productAdmin.setStorage", db: supabase }, async () => {
+    if (!(await isProductAdmin())) return { ok: false, error: e.notProductAdmin };
+    if (!(await hasTwoStep())) return { ok: false, error: e.needsTwoStep };
+    const bytes = Math.round(gigabytes * 1024 ** 3);
+    if (!UUID.test(shelterId) || !Number.isFinite(bytes) || bytes <= 0) return { ok: false, error: t.admin.productAdmin.storageBad };
+    const { error } = await supabase.rpc("product_admin_set_storage_allocation", { p_shelter: shelterId, p_bytes: bytes });
+    if (error) return databaseFailure("productAdmin.setStorage", error, t.common);
+    revalidatePath("/platform");
+    return { ok: true };
+  });
+}
+
 export async function setShelterReceipts(
   shelterId: string,
   series: string,
