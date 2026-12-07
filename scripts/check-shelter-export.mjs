@@ -105,8 +105,9 @@ for (const t of Object.keys(reg.exportTreatment ?? {})) expect(reg.tables[t], `r
 
 // the CLI makes no filter of its own
 const cli = fs.readFileSync("scripts/shelter-export.mjs", "utf8");
-expect(!/shelter_id\s*=/.test(cli.replace(/\/\/.*$/gm, "")) || /shelter_id is distinct from/.test(cli), "scripts/shelter-export.mjs builds a shelter filter of its own; it must come from scripts/lib/shelter-export.mjs");
-expect(!/shelter_id\s*=\s*'\$\{/.test(cli), "scripts/shelter-export.mjs interpolates a shelter_id filter itself");
+// \b: `subject_shelter_id` (a look-up of a request or log row) is not the `shelter_id` row filter; `_` is a word character.
+expect(!/\bshelter_id\s*=/.test(cli.replace(/\/\/.*$/gm, "")), "scripts/shelter-export.mjs builds a shelter filter of its own; it must come from scripts/lib/shelter-export.mjs");
+expect(!/\bshelter_id\s*=\s*'\$\{/.test(cli),"scripts/shelter-export.mjs interpolates a shelter_id filter itself");
 expect(!/writeFileSync\([^)]*\b(script|plain)\b/.test(cli), "the CLI writes the plaintext script to disk");
 
 bad.forEach((b) => console.log(`FAIL  ${b}`));
