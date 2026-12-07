@@ -12,6 +12,8 @@
  *   - not streamed: one JSON reply. Streaming would not shorten a CPU model's
  *     wait for its first word, which is the slow part.
  *   - tool_choice "auto" is sent only when tools are, as in the Claude path.
+ *   - reasoning_effort "none": a reasoning model such as qwen3 otherwise thinks
+ *     for minutes before it picks a tool, far past the per-step cap.
  *
  * Timeout: a CPU model reads the whole prompt (all the tool definitions)
  * before it says anything, so the default is generous, 180 s, and
@@ -116,6 +118,7 @@ export function createOpenAiAdapter(opts: OpenAiAdapterOptions): LlmAdapter {
         model,
         max_tokens: clampMaxTokens(request.maxTokens),
         stream: false,
+        reasoning_effort: "none",
         messages: toWire(request.system, request.messages),
         ...(request.tools?.length
           ? {

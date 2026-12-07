@@ -31,6 +31,7 @@ test("text reply, usage, model; request goes to chat/completions with system fir
   assert.deepEqual(f.calls[0].body.messages[0], { role: "system", content: "be brief" });
   assert.equal(f.calls[0].body.max_tokens, MAX_TOKENS_CEILING);
   assert.equal(f.calls[0].body.stream, false);
+  assert.equal(f.calls[0].body.reasoning_effort, "none"); // thinking off
   assert.equal(f.calls[0].body.tools, undefined);
   assert.equal(f.calls[0].init.headers.authorization, undefined);
 });
