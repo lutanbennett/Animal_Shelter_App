@@ -44,6 +44,7 @@ async function handlePost(request: Request) {
   if (Number(file.size) !== Number(upload.size_bytes) || file.mimeType !== upload.mime_type) {
     return NextResponse.json({ error: t.photos.videos.errors.incomplete }, { status: 400 });
   }
+  await getDriveClient().recordSize(driveFileId, Number(file.size));
   const duration = typeof durationMs === "number" && Number.isFinite(durationMs) && durationMs > 0 ? Math.round(durationMs) : null;
   const recorded = await recordAdopterFile(own, { driveFileId, fileName: upload.file_name, kind: "video", durationMs: duration });
   if ("error" in recorded) return NextResponse.json({ error: t.common.somethingWentWrong("adopter-update") }, { status: 500 });

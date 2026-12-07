@@ -72,6 +72,7 @@ async function handlePost(request: Request) {
   if (Number(file.size) !== Number(upload.size_bytes) || file.mimeType !== upload.mime_type) {
     return NextResponse.json({ error: t.photos.videos.errors.incomplete }, { status: 400 });
   }
+  await drive.recordSize(driveFileId, Number(file.size));
 
   const { residentIds, tags } = splitDescription(description, parseTagField(JSON.stringify(body.picks ?? [])));
   const duration = typeof durationMs === "number" && Number.isFinite(durationMs) && durationMs > 0 ? Math.round(durationMs) : null;

@@ -96,6 +96,7 @@ async function handlePost(
   if (Number(file.size) !== Number(upload.size_bytes) || file.mimeType !== upload.mime_type) {
     return NextResponse.json({ error: t.photos.videos.errors.incomplete }, { status: 400 });
   }
+  await drive.recordSize(driveFileId, Number(file.size));
 
   const { data: recordResult, error: recordError } = await supabase.rpc("record_attachment", {
     p_owner_type: "resident",
