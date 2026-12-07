@@ -80,7 +80,7 @@ export const RUNTIME_CONFIG = [
   { name: "LABEL_DRAFT_PASSWORD", where: "worker", secret: true, scrub: true, required: false, purpose: "Password of that machine login, which holds only the Propose a Thai label card (0296). Unset: the label drafter does nothing." },
   { name: "SUPABASE_ANON_KEY", where: "worker", secret: true, scrub: false, required: false, purpose: "The project's public anon key as a Worker run-time value, for the label drafter's sign-in. NEXT_PUBLIC_SUPABASE_ANON_KEY is inlined into the build and is not a Worker binding, so it cannot serve. Public by design; a secret only so each environment's own value comes from its values file instead of being committed per environment." },
   { name: "SUPABASE_ACCESS_TOKEN", where: "tools", secret: false, scrub: true, required: false, neverOnPi: true, purpose: "Management API token for migrations and deploys." },
-  { name: "SUPABASE_DB_URL", where: "tools", secret: false, scrub: true, required: false, purpose: "Session-pooler connection string with the password, for scripts/backup.mjs; set on the Pi so the backup never needs the Management API token." },
+  { name: "SUPABASE_DB_URL", where: "tools", secret: false, scrub: true, required: false, purpose: "Session-pooler connection string with the password, for scripts/backup.mjs and scripts/shelter-export.mjs; set on the Pi so neither needs the Management API token." },
   { name: "SUPABASE_DB_PASSWORD", where: "tools", secret: false, scrub: true, required: false, purpose: "Database password for scripts/backup.mjs." },
   { name: "BACKUP_AGE_RECIPIENT", where: "tools", secret: false, scrub: false, required: false, purpose: "The administrator's age public key; backup.mjs refuses to run without it." },
 ];
