@@ -228,7 +228,7 @@ async function main() {
     // One request: the ids, the root and the account change together, so no read sees half of it.
     const sql = `select set_config('app.deceased_lock_bypass','on',true);
       ${cols.map(({ t, c }) => `update public."${t}" x set "${c}" = m.t from ${m} where x."${c}" = m.f;`).join("\n")}
-      update public.shelters set drive_root_folder_id = ${lit(newRoot)} where id = ${lit(shelter.id)};
+      update public.shelters set drive_root_folder_id = ${lit(newRoot)}, uses_platform_storage = true where id = ${lit(shelter.id)};
       insert into public.shelter_drive_credentials (shelter_id, oauth_client_id, oauth_client_secret_enc, refresh_token_enc, drive_account_email, staged, updated_at)
         values (${lit(shelter.id)}, ${encId}, ${encSecret}, ${encRefresh}, ${lit(newWho)}, false, now())
         on conflict (shelter_id) do update set oauth_client_id = excluded.oauth_client_id, oauth_client_secret_enc = excluded.oauth_client_secret_enc,

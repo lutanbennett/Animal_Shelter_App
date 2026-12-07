@@ -1312,6 +1312,8 @@ const en = {
       healthSiteLocked: "Public website: under construction (only signed-in staff can see it)",
       healthSiteOff: "Public website: switched off (nobody can see it)",
       healthSiteHeld: (own: string, floor: string) => `${own}. Visitors see it ${floor}: the deployment keeps every website ${floor}.`,
+      storagePlatform: "Uses CooperJaidee storage",
+      storagePlatformSaved: "Saved.",
       storageTitle: "Storage",
       storageUsage: (used: string, added: string) => `${used} GB used; ${added} GB added in the last 30 days.`,
       storageNotCounted: "No full count yet, so this is only what was uploaded since sizes started being recorded.",
