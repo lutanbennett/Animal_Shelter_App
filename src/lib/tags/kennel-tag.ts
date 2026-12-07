@@ -1,9 +1,9 @@
-// Kennel QR tag artwork (#qr3dp). Pure functions: a link in, SVG text and module arithmetic out. No database, no network.
+// Kennel QR tag artwork (#qr3dp). Pure functions: a link in, SVG text and module arithmetic out. No database, no network, no filesystem:
+// the app (/enclosures/tags, in the browser) and scripts/kennel-tags.mjs both import this file, so both draw the same artwork.
+//
 // Encoded here with the repo's own qrcode-generator at error correction M, exactly as src/lib/site/line-qr-path.ts does, so no
 // third-party QR service ever learns which kennel a tag points at. Units are millimetres (the SVG viewBox is in mm).
 import qrcode from "qrcode-generator";
-import { existsSync } from "node:fs";
-import * as fontkit from "fontkit";
 
 export const PLATE_MM = 100;
 export const DEFAULT_CODE_MM = 65;
@@ -19,10 +19,10 @@ const RULE_Y = 24;
  * keeping every module edge that has a light (or outside) neighbour, then chaining them. Where two dark modules only touch at a
  * corner the chain turns so they stay two loops, never a figure-eight.
  */
-export function mergedOutline(n, isDark) {
-  const dark = (r, c) => r >= 0 && c >= 0 && r < n && c < n && isDark(r, c);
-  const out = new Map(); // "x,y" -> directed edges leaving that corner, dark on the right-hand side
-  const add = (x1, y1, x2, y2) => { const k = x1 + "," + y1; if (!out.has(k)) out.set(k, []); out.get(k).push([x2, y2]); };
+export function mergedOutline(n: number, isDark: (r: number, c: number) => boolean) {
+  const dark = (r: number, c: number) => r >= 0 && c >= 0 && r < n && c < n && isDark(r, c);
+  const out = new Map<string, number[][]>(); // "x,y" -> directed edges leaving that corner, dark on the right-hand side
+  const add = (x1: number, y1: number, x2: number, y2: number) => { const k = x1 + "," + y1; if (!out.has(k)) out.set(k, []); out.get(k)!.push([x2, y2]); };
   for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
     if (!dark(r, c)) continue;
     if (!dark(r - 1, c)) add(c, r, c + 1, r);
@@ -31,20 +31,20 @@ export function mergedOutline(n, isDark) {
     if (!dark(r, c - 1)) add(c, r + 1, c, r);
   }
   const dirs = [[1, 0], [0, 1], [-1, 0], [0, -1]];
-  const dirIndex = (dx, dy) => dirs.findIndex(([a, b]) => a === dx && b === dy);
+  const dirIndex = (dx: number, dy: number) => dirs.findIndex(([a, b]) => a === dx && b === dy);
   let d = "";
   for (const [k, list] of out) {
     while (list.length) {
       const [sx, sy] = k.split(",").map(Number);
       let [x, y] = [sx, sy];
-      let [nx, ny] = list.pop();
+      let [nx, ny] = list.pop()!;
       const pts = [[x, y]];
       let heading = dirIndex(nx - x, ny - y);
       for (;;) {
         x = nx; y = ny;
         if (x === sx && y === sy) break;
         pts.push([x, y]);
-        const cand = out.get(x + "," + y);
+        const cand = out.get(x + "," + y)!;
         let pick = -1;
         // right turn first, then straight, then left: corner-touching modules stay separate loops
         for (const turn of [1, 0, 3]) {
@@ -65,59 +65,63 @@ export function mergedOutline(n, isDark) {
 }
 
 /** The QR as module grid + one merged path in module units. */
-export function qrModules(link) {
+export function qrModules(link: string) {
   const qr = qrcode(0, "M");
   qr.addData(link, "Byte");
   qr.make();
   const n = qr.getModuleCount();
-  const isDark = (r, c) => qr.isDark(r, c);
+  const isDark = (r: number, c: number) => qr.isDark(r, c);
   return { d: mergedOutline(n, isDark), size: n, isDark };
 }
 
 /** Module count, mm per module and the rule-of-thumb read distance. The distance is UNVERIFIED: check it on a real phone. */
-export function moduleArithmetic(link, codeMm = DEFAULT_CODE_MM) {
+export function moduleArithmetic(link: string, codeMm = DEFAULT_CODE_MM) {
   const { size } = qrModules(link);
   return { modules: size, mmPerModule: codeMm / size, readDistanceMm: codeMm * 10 };
 }
 
-const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const esc = (s: string) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 /** Name font size that fits NAME_MAX_MM, by an estimate of 0.55 em per character; null fit flag when below the minimum. */
-export function nameFit(name) {
-  const est = (size) => name.length * size * 0.55;
+export function nameFit(name: string) {
+  const est = (size: number) => name.length * size * 0.55;
   if (est(NAME_FONT_MM) <= NAME_MAX_MM) return { fontMm: NAME_FONT_MM, fits: true };
   const fontMm = NAME_MAX_MM / (name.length * 0.55);
   return { fontMm: Math.max(fontMm, NAME_MIN_FONT_MM), fits: fontMm >= NAME_MIN_FONT_MM };
 }
 
-/** Fonts tried in order when --font is not given: an italic serif like the printed tags, then the Geist face Next ships (always present). */
-const FONT_CANDIDATES = [
-  "C:/Windows/Fonts/georgiai.ttf",
-  "/System/Library/Fonts/Supplemental/Georgia Italic.ttf",
-  "/usr/share/fonts/truetype/msttcorefonts/Georgia_Italic.ttf",
-  "node_modules/next/dist/compiled/@vercel/og/Geist-Regular.ttf",
-];
-export function loadNameFont(path = null) {
-  const file = path ?? FONT_CANDIDATES.find((p) => existsSync(p));
-  if (!file) throw new Error("No font found for the name: pass --font <a .ttf or .otf file>.");
-  return { font: fontkit.openSync(file), file };
-}
+/** The two things fontkit gives that the outline needs; any font it opens satisfies this. */
+export type NameFont = {
+  unitsPerEm: number;
+  hasGlyphForCodePoint(codePoint: number): boolean;
+  layout(text: string): {
+    glyphs: { path: { commands: { command: string; args: number[] }[] } }[];
+    positions: { xAdvance: number; xOffset: number; yOffset: number }[];
+  };
+};
+
+export type Tag = { code: string; name: string; link: string };
+type PlateTag = { name: string; link: string };
 
 /** The name as filled outlines (no live text, so no font is needed on the machine that opens the SVG). Centred on cx, baseline at y. */
-export function outlineName(font, name, { cx, y, maxMm = NAME_MAX_MM, fontMm = NAME_FONT_MM, minMm = NAME_MIN_FONT_MM }) {
+export function outlineName(
+  font: NameFont,
+  name: string,
+  { cx, y, maxMm = NAME_MAX_MM, fontMm = NAME_FONT_MM, minMm = NAME_MIN_FONT_MM }: { cx: number; y: number; maxMm?: number; fontMm?: number; minMm?: number },
+) {
   const run = font.layout(name);
   const em = font.unitsPerEm;
   const emWidth = run.positions.reduce((w, p) => w + p.xAdvance, 0) / em;
   const size = Math.max(Math.min(fontMm, maxMm / emWidth), minMm);
   const k = size / em;
   let x = cx - (emWidth * size) / 2;
-  const f = (v) => Number(v.toFixed(3));
+  const f = (v: number) => Number(v.toFixed(3));
   let d = "";
   run.glyphs.forEach((g, i) => {
     const p = run.positions[i];
     const gx = x + p.xOffset * k, gy = y - p.yOffset * k;
     for (const { command, args } of g.path.commands) {
-      const pt = (a, b) => `${f(gx + a * k)} ${f(gy - b * k)}`;
+      const pt = (a: number, b: number) => `${f(gx + a * k)} ${f(gy - b * k)}`;
       if (command === "moveTo") d += "M" + pt(args[0], args[1]);
       else if (command === "lineTo") d += "L" + pt(args[0], args[1]);
       else if (command === "quadraticCurveTo") d += "Q" + pt(args[0], args[1]) + " " + pt(args[2], args[3]);
@@ -135,7 +139,7 @@ export function plateBodyPath(size = PLATE_MM, r = CORNER_MM) {
 }
 
 /** One plate's inner SVG, origin at its top-left corner. Name on top, rule, code beneath. */
-export function plateGroup({ name, link, codeMm = DEFAULT_CODE_MM, font = null, hairline = false }) {
+export function plateGroup({ name, link, codeMm = DEFAULT_CODE_MM, font = null, hairline = false }: PlateTag & { codeMm?: number; font?: NameFont | null; hairline?: boolean }) {
   const { d, size } = qrModules(link);
   const scale = codeMm / size;
   const x = (PLATE_MM - codeMm) / 2;
@@ -155,15 +159,15 @@ export function plateGroup({ name, link, codeMm = DEFAULT_CODE_MM, font = null, 
   ].join("\n");
 }
 
-const svg = (w, h, inner) =>
+const svg = (w: number, h: number, inner: string) =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="${w}mm" height="${h}mm" viewBox="0 0 ${w} ${h}">\n${inner}\n</svg>\n`;
 
-export function tagSvg(tag, codeMm, font = null) {
+export function tagSvg(tag: PlateTag, codeMm = DEFAULT_CODE_MM, font: NameFont | null = null) {
   return svg(PLATE_MM, PLATE_MM, plateGroup({ ...tag, codeMm, font }));
 }
 
 /** Many plates on one sheet, `columns` across, `gapMm` between. */
-export function sheetSvg(tags, { codeMm = DEFAULT_CODE_MM, columns = 4, gapMm = 5, font = null } = {}) {
+export function sheetSvg(tags: PlateTag[], { codeMm = DEFAULT_CODE_MM, columns = 4, gapMm = 5, font = null }: { codeMm?: number; columns?: number; gapMm?: number; font?: NameFont | null } = {}) {
   const rows = Math.ceil(tags.length / columns) || 1;
   const w = columns * PLATE_MM + (columns + 1) * gapMm;
   const h = rows * PLATE_MM + (rows + 1) * gapMm;
@@ -177,14 +181,27 @@ export function sheetSvg(tags, { codeMm = DEFAULT_CODE_MM, columns = 4, gapMm = 
   return svg(w, h, inner);
 }
 
-export const safeFileName = (s) => String(s).replace(/[^A-Za-z0-9._-]+/g, "_");
+export const safeFileName = (s: string) => String(s).replace(/[^A-Za-z0-9._-]+/g, "_");
 
 /** The typed-URL list: what he reads from while typing each link into a model's customiser. Full URL, name beside it, in work order. */
-export function typingList(tags, { origin, shelterName = "" }) {
+export function typingList(tags: Tag[], { origin, shelterName = "" }: { origin: string; shelterName?: string }) {
   const w = Math.max(4, ...tags.map((t) => t.code.length));
   const nw = Math.max(4, ...tags.map((t) => t.name.length));
   const lines = [`Kennel tags${shelterName ? " for " + shelterName : ""}: ${tags.length} to type. Check the name matches before you move on.`, ""];
   tags.forEach((t, i) => lines.push(`${String(i + 1).padStart(3)}.  ${t.code.padEnd(w)}  ${t.name.padEnd(nw)}  ${t.link}`));
   lines.push("", `Every link starts ${origin}/e/ and ends in the code: a capital E then digits only. No letter I or O is ever used, so nothing here is a 1/I or 0/O mix-up.`);
   return lines.join("\n") + "\n";
+}
+
+/** Enclosures as tags, in code order by NUMBER (E2 before E10). The link is the short form, /e/<short code> (0470). */
+export function tagsFor(rows: { name: string; short_code: string }[], origin: string): Tag[] {
+  return rows
+    .map((r) => ({ code: r.short_code, name: r.name, link: `${origin}/e/${r.short_code}` }))
+    .sort((a, b) => Number(a.code.slice(1)) - Number(b.code.slice(1)));
+}
+
+export const tagFileName = (t: Tag) => `${safeFileName(t.code)}-${safeFileName(t.name)}.svg`;
+
+export function tagsCsv(tags: Tag[]) {
+  return ["code,name,url", ...tags.map((t) => `${t.code},"${t.name.replace(/"/g, '""')}",${t.link}`)].join("\n") + "\n";
 }

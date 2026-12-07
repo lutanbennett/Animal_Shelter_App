@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { moduleArithmetic, nameFit, qrModules, sheetSvg, tagSvg } from "./lib/kennel-tag.mjs";
+import { loadNameFont } from "./lib/kennel-font.mjs";
+import { zipStore } from "../src/lib/tags/zip.ts";
+import { moduleArithmetic, nameFit, qrModules, sheetSvg, tagSvg } from "../src/lib/tags/kennel-tag.ts";
 
 const SHORT = "https://lannacareforanimals.org/e/E12";
 const UUID = "https://lannacareforanimals.org/e/0b5f6c3a-1d2e-4f50-9a7b-3c4d5e6f7a8b";
@@ -42,7 +44,7 @@ test("the sheet holds every plate", () => {
   assert.equal((sheetSvg(tags, { columns: 2 }).match(/<g transform/g) ?? []).length, 5);
 });
 
-import { mergedOutline, loadNameFont, outlineName, plateBodyPath, typingList } from "./lib/kennel-tag.mjs";
+import { mergedOutline, outlineName, plateBodyPath, typingList } from "../src/lib/tags/kennel-tag.ts";
 
 function loops(d) { return d.split("Z").filter(Boolean).map((s) => s.slice(1).split("L").map((p) => p.split(" ").map(Number))); }
 const shoelace = (pts) => pts.reduce((a, p, i) => { const q = pts[(i + 1) % pts.length]; return a + (p[0] * q[1] - q[0] * p[1]); }, 0) / 2;
@@ -63,7 +65,7 @@ test("merged outline: two modules touching only at a corner stay two loops", () 
 });
 
 test("name is outlined to paths, the plate is one closed path with no hairline, and black is its own group", () => {
-  const { font } = loadNameFont();
+  const font = loadNameFont();
   const o = outlineName(font, "White 6", { cx: 50, y: 18 });
   assert.ok(o.d.startsWith("M") && o.widthMm > 10 && o.widthMm <= 84);
   const s = tagSvg({ name: "White 6", link: "https://example.org/e/E12" }, 65, font);
@@ -75,4 +77,19 @@ test("name is outlined to paths, the plate is one closed path with no hairline, 
 test("typing list: full URL beside the name, numbered", () => {
   const t = typingList([{ code: "E1", name: "White 6", link: "https://h.org/e/E1" }], { origin: "https://h.org" });
   assert.match(t, /1\.\s+E1\s+White 6\s+https:\/\/h\.org\/e\/E1/);
+});
+
+test("tags sort by code number, and a Thai name is covered by the embedded font", async () => {
+  const { tagsFor } = await import("../src/lib/tags/kennel-tag.ts");
+  assert.deepEqual(tagsFor([{ short_code: "E10", name: "b" }, { short_code: "E2", name: "a" }], "https://h").map((t) => t.link), ["https://h/e/E2", "https://h/e/E10"]);
+  const font = loadNameFont();
+  assert.ok([..."กรง ABC"].every((c) => font.hasGlyphForCodePoint(c.codePointAt(0))));
+});
+
+test("zip: stored entries, CRC and counts read back", () => {
+  const z = Buffer.from(zipStore([{ name: "a.txt", text: "hello" }, { name: "ข.svg", text: "x" }]));
+  assert.equal(z.readUInt32LE(0), 0x04034b50);
+  assert.equal(z.readUInt32LE(14), 0x3610a686); // CRC-32 of "hello"
+  assert.equal(z.readUInt32LE(z.length - 22), 0x06054b50);
+  assert.equal(z.readUInt16LE(z.length - 12), 2);
 });

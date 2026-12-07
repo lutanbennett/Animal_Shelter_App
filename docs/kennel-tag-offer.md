@@ -1,7 +1,8 @@
 # The kennel tag offer: two routes
 
-For one shelter, `node scripts/kennel-tags.mjs --shelter <key> --out <folder> [--env production] [--width 65] [--font file.ttf]`
-writes, for every enclosure, one SVG, plus `sheet.svg`, `tags.csv` and `typing-list.txt`. It only reads (no write path, no service-role
+For one shelter: **in the app, Enclosures → Kennel tags** (`/enclosures/tags`) downloads the sheet, or a zip of everything below. No developer needed.
+The developer fallback, `node scripts/kennel-tags.mjs --shelter <key> --out <folder> [--env production] [--width 65] [--font file.ttf]`
+writes, for every enclosure, one SVG, plus `sheet.svg`, `tags.csv` and `typing-list.txt`. The fallback only reads (no write path, no service-role
 key) and the files hold enclosure names and codes, no people. No price is quoted here: that is `#pcost`.
 
 The link on every tag is `https://<that shelter's public host>/e/<short code>`, for example `/e/E12`. The host carries the shelter, so two
@@ -23,8 +24,8 @@ The SVG is made to be extruded. Give the shelter the SVG (and, once designed, th
   code). Assign the filament change to `#black` at the layer the code starts. One file with two ids, not two files, because both colours stay in
   one coordinate frame and cannot drift apart; split in the slicer if an importer flattens groups.
 - **The code is merged outlines**, one closed loop per connected region, so there are no coincident edges between neighbouring squares.
-- **The name is outlined to paths.** No font is needed to open the file. Pass `--font` to choose the face; by default the script uses
-  Georgia Italic if the machine has it, otherwise the Geist face that ships with Next.
+- **The name is outlined to paths.** No font is needed to open the file. Pass `--font` to choose the face; the app and the script both use
+  Noto Sans Thai Regular (Latin and Thai), so every shelter gets the same artwork.
 
 ### No two-colour printer: the single-colour fallback
 
