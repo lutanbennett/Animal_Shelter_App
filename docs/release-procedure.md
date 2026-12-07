@@ -1192,9 +1192,16 @@ node scripts/purge-cache.mjs --env test
 the other zone purged and re-checked as normal, a closing `finished, but NOT PURGED: …` line, and **exit 1**.
 That is not a reason to stop the release: purge the named zone by hand in Cloudflare (that zone → Caching →
 Configuration → Purge Everything) and carry on. A `REFUSED by Cloudflare … 10000` on one zone means the token is
-not allowed on it. **As of 2026-11-27 production's purge token cannot see the `cooperjaidee.org` zone**, so until
-Lutan widens it and the zone id is added, expect this exit 1 and purge that zone by hand
-(`docs/decisions/2026-11-27-purge-missing-zone-fails-after-purging.md`).
+not allowed on it. **SUPERSEDED 2026-12-07: it can, and the purge exits 0 on BOTH production zones.** This read *"as of
+2026-11-27 production's purge token cannot see the `cooperjaidee.org` zone, so until Lutan widens it and the zone
+id is added, expect this exit 1 and purge that zone by hand"* — and a release manager meeting exit 0 would have
+gone looking for what the purge missed. **Measured on two consecutive releases**, `0.54.1` and `0.54.2`, both
+printing `purged everything for cooperjaidee.org and www.cooperjaidee.org` with **no hand step and exit 0**.
+`0.54.1` recorded it and deliberately did not edit this line, on the grounds that deleting a dated caveat wants a
+second confirmation; `0.54.2` is that confirmation. **What still holds:** a genuine `NOT PURGED` line, a
+`REFUSED by Cloudflare … 10000`, and the exit 1 that comes with them all mean exactly what they say, and the
+by-hand fallback (that zone → Caching → Configuration → Purge Everything) is unchanged. The original reading is
+in `docs/decisions/2026-11-27-purge-missing-zone-fails-after-purging.md`.
 
 **The second line covers test AND UAT.** They are one Cloudflare zone (`lannacare.org`), a purge is
 zone-wide, and the script re-checks both sites' stylesheets after it. `--env uat` does exactly the same;

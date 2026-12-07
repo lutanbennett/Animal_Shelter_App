@@ -1,134 +1,114 @@
-# Release handover — after 0.54.1
+# Release handover — after 0.54.2
 
 This outranks nothing. `docs/release-procedure.md` is the runbook and
-`docs/releases/2026-12-07-0-54-1.md` is what actually happened; this is the delta since the `0.54.0`
-edition, and where the record already says something, this cites it.
+`docs/releases/2026-12-07-0-54-2.md` is what actually happened; this is the delta since the `0.54.1`
+edition, written the same day, and where the record already says something this cites it.
 
-**`0.54.1` was a MINOR release that MAILED NOBODY**, on Lutan's instruction *"Let's do a minor release,
-no email take note of gaps in test"* — both halves of the one question the runbook reserves for him,
-answered unprompted in his first message. **29 PRs, five notes, four migrations, no email, ONE touch
-from him. Read section 1 first: it is a hole in the release-note machinery, not a one-off.**
+**`0.54.2` was a MINOR release that MAILED NOBODY**, on the same instruction as `0.54.1` —
+*"Let's do a minor release, no email take note of gaps in test"*. **7 PRs, one note, two migrations,
+no email, ONE touch from him.** **Two releases shipped in one day**, so read section 1 first: the
+item filed during the morning release reproduced itself during the afternoon one.
 
-## 1. A DEFERRED NOTE WHOSE STEP CLOSES IN A LATER RELEASE IS INVISIBLE TO EVERY LATER CHECK — `#dfnrg`
+## 1. `#dfnrg` REPRODUCED ITSELF INSIDE TWENTY-FOUR HOURS — IT IS NO LONGER AN ARGUMENT
 
-**The last edition told the next release manager it owed a note. It could not be written, and the reason
-is structural rather than anybody's slip.**
+`#dfnrg` was filed during `0.54.1` because a note deferred in one release is invisible to every later
+cut: `check-deferred-notes.mjs` reads only the plans **in the release being cut**.
 
-`docs/test-plans/trial-host-actions.md` answered its release-notes line *`n/a: not live until the
-production Worker deploy`*. That step closed when **`0.53.1`** was deployed. But
-`check-deferred-notes.mjs` reads only the plans **in the release being cut**, and that plan sits in
-`0.53.1`'s range — so `0.54.0` could not see it, `0.54.1` could not see it, and **no future cut ever
-will.** The note has been owed since 2026-12-05.
+- **The instance it was filed for is CLOSED.** `trial-host-actions`, owed since `0.53.1` and pushed
+  forward by two handovers, is **stale** — PR #2085 touched only `src/lib/site-hosts.ts` and its
+  test, so no page, component, wording, manual entry or dictionary changed. **An ordinary
+  `n/a: nobody would notice`, not a withheld note.** Settled on the item; **do not inherit it again.**
+- **Two new ones took its place the same afternoon.** `files-storage-allocation` and `storage-flag`
+  both defer on *"the production backfill has not run"*. `0.54.2` **deliberately did not run it** —
+  `scripts/backfill-file-sizes.mjs` is a production Drive walk of unknown duration nobody asked the
+  release for, and the storage tile already says in words when there has been no full walk. **Their
+  plans sit in `0.54.2`'s range, so `0.54.3`'s check cannot see them.**
 
-**Two correct rules compose into a hole:** `2026-10-11-release-note-truth-rule.md` rightly defers a note
-until its step closes, and `2026-10-28-release-note-guard.md` rightly refuses to let a cut skip the
-question — but only for its own PRs. **Nothing looks again afterwards.**
+**So the item now has two live instances and a worked example of the fault**, which is a different
+thing from the one-instance argument it was filed as. **Whoever runs that backfill owes the note in
+the same change.** Option (a) on the item — a ledger of answered plans — is the fix.
 
-**Why `0.54.1` did not just write it, which is a decision and not an oversight:** by the time this
-edition's predecessor was read, the cut had merged and three builds were running off it. Amending a
-published entry then would make what is deployed disagree with what the file says — the exact failure
-`--verify` exists to prevent. **Filed as `#dfnrg` with three options and a recommendation (a ledger of
-answered plans, so an unanswered one keeps reappearing).**
+## 2. THE DEPLOY GUARD HAS TWO RACES, AND ONLY ONE OF THEM IS ABOUT NINE SECONDS
 
-**WHAT THE NEXT RELEASE MANAGER SHOULD DO, AND IT IS NOT "WRITE THE NOTE":** `#dfnrg` carries a one-word
-question for Lutan — is that note still worth writing, or stale now that two of `0.54.0`'s own notes
-told Admin about the trial console presses? **Do not quietly inherit it a third time.** If it is still
-wanted, it needs a small PR adding the line to `unreleased`, which is how a deferred note is supposed to
-land anyway.
+**The `0.54.2` record first got this wrong and the Backlog session corrected it.** Worth reading
+properly once, because the nine-second framing is in `CLAUDE.md` and invites the wrong conclusion:
 
-## 2. STEP 0 NAMES THE RECORD AND NOT THE HANDOVER — WHICH IS WHY (1) WAS FOUND TOO LATE
+- **The narrow race fails CLOSED.** `deploy.mjs`'s opening guard refuses while `main` is ahead of
+  `origin/main` — the ~9 seconds between a `git merge backlog` and the push hook. **That is what cost
+  Lutan a second press on `0.54.0`.**
+- **The wide race used to fail OPEN.** The post-build re-check (#2126) asks
+  `checkoutChangedProblems` whether **the checkout has moved since the guard approved it**. That trips
+  on **any** merge during the build, however promptly it pushes. His build is ~14 minutes, so the
+  exposure is the whole build.
 
-`docs/release-procedure.md` §0 says *"read `docs/releases/<most recent>.md` end to end"* and stops there.
-**The owed note lived in the handover**, read only after the cut had merged. **Had the handover been read
-first, the note could have gone into the cut** and section 1 would be a closed item rather than a filed
-one. **The handover is the one document whose entire purpose is to carry work forward**, so it belongs in
-§0 beside the record. `0.54.1` added that line to the runbook in its record PR, under paperwork rule 4
-(*promote the durable thing once rather than recopy it*). **If a later edition finds §0 naming only the
-record again, that line was lost in a merge** — put it back rather than re-deriving this.
+**Therefore: ask the session that folds `backlog` into `main` to HOLD before handing him the
+command.** `CLAUDE.md` has said so since `0.54.0`; `0.54.2` is the first release that actually did
+it, and **the hold is visible in his log** as `checkout still the one cleared: ebd25c34af48, tree
+clean.` Tell that session it may keep committing to the `backlog` branch — only the fold-in matters —
+and message it again when the deploy is confirmed.
 
-## 3. THE DRY-RUN PREDICTION METHOD WAS CORRECTED AND IT HELD — ONCE
+## 3. THE DRY-RUN METHOD GOT ITS FIRST REAL TEST AND PASSED — BUT ONCE
 
-The last edition's fix was one word: *identifiers, not objects*. `0.53.1` predicted three failures and
-got one; `0.54.0` predicted zero, got one, and called it *"MEASURED"* when it was not — because its grep
-asked after tables, views and functions and `0486` failed on a **column** that `0484` adds.
+`0.54.1`'s edition said the corrected method (*identifiers, not objects*) had been exercised and not
+stressed, because that release had **no cross-file dependency at all**.
 
-**`0.54.1` made the prediction that way, over `0492`–`0495`'s identifiers including columns, and wrote it
-into the cut's test plan so it could be wrong in writing. Zero predicted, zero observed, on both
-databases.** **One release is not a vindicated method** — this release's four migrations happened to
-have no cross-file dependency at all, so the method was exercised rather than stressed. **Keep writing
-the prediction down before the dry run**, and keep it the safe way round: over-predicting pre-excuses a
+**`0.54.2` had a real one, and it was a COLUMN** — the exact category whose absence made `0.54.0`
+predict zero and then call the prediction *"MEASURED"* when it was not. `0497` fails the dry run with
+`column s.storage_allocation_bytes does not exist`, which `0496` adds; **the prediction for
+production was written before the run** and held, and both applied cleanly on both databases.
+
+**Two limits, stated so nobody over-reads it:** no prediction was written before the **UAT** run, so
+UAT is the instance and production the test; and one release is one release. **Keep writing the
+prediction down before the dry run, and keep it the safe way round** — over-predicting pre-excuses a
 real failure.
 
-## 4. A DATA FILE HAD TWO ENTRIES FOR ONE ITEM, AND THE STALE ONE WAS WINNING
+## 4. WHAT IS SETTLED, SO DO NOT CARRY IT FORWARD
 
-`docs/backlog-names.json` held **`#shkey` twice** — *"Leaving shelter gets plain files"* added at the top
-on 2026-12-07 by the stream that superseded the key approach, and *"Shelter-held export key"* near the
-bottom from 2026-12-05. **`JSON.parse` keeps the last**, so `gen-backlog.mjs` and the backlog page Lutan
-reads showed the **superseded** name for an **open** item.
+- **§6's purge caveat is DELETED — stop expecting exit 1.** It said production's token cannot reach
+  the `cooperjaidee.org` zone and to purge by hand. **Two consecutive releases purged both zones with
+  exit 0 and no hand step**, and `0.54.2` superseded the line in its own PR, as `0.54.1`'s edition
+  instructed. A real `NOT PURGED` or `REFUSED … 10000` still means what it says.
+- **`#ckast` changes what a release manager DOES, not just what it knows.** `check-assets.mjs`'s
+  `fail()` sets `process.exitCode` without stopping the script, so a fatal falls through. Benign
+  today — but **it is the script that proves the cache purge took**, so **read its EXIT CODE on each
+  Pi clone, not only its `ok` line.** `0.54.1` captured that for production only; `0.54.2` captured
+  all three. The fix itself is `#ckast`'s, not a release's.
+- **TWO SHAs IN ONE RELEASE IS NORMAL AND THE PROPERTY IS CODE IDENTITY.** Four backlog commits
+  folded in mid-release, so the production Pi built from `e1ff53c03` and everything else from
+  `ebd25c34a`. The allow-list diff between them is **empty**, and the inverse was **read** rather
+  than trusted (two backlog data files, neither built nor run at deploy). **Do not report SHA
+  equality and do not chase it.**
+- **AND IT MAKES PRODUCTION'S `/api/version` LOOK WRONG WHEN IT IS NOT.** It answers `0.54.2` with
+  `e1ff53c03`, because that is what its **Pi** was built from, while the Worker it now runs came from
+  `ebd25c34a`. **The SHA in that answer is the Pi's.** Read it as the Pi's build, not a mismatch.
+- **`audit:prod` exits 1 and the release is clean, SIXTH release running**; `audit:register` exit 0
+  on the same one `glob` advisory. The four-high-against-one-advisory arithmetic is in `0.54.1`'s
+  record; it is not a discrepancy to reconcile.
+- **No `wrangler.jsonc` var changed, SEVENTH release running.** Re-run after the mid-release merge
+  because that PR edits `scripts/lib/runtime-config.mjs`, which is what maps a var to a machine —
+  **worth re-running whenever that file is touched.**
+- **`--verify` needed no built base again, FOURTH release running**, because the cut added no note.
+- **`--secrets` is not needed**, established by reading the Worker (23 secrets, both Cloudflare names
+  present), not from `#cfdpi`, whose body still says otherwise while its header does not.
+- **ONE TOUCH, two releases running.** That is the runbook's target and it is now the norm rather
+  than the aspiration.
 
-**It was found by accident** — a rewrite collapsed the duplicate and the diff showed a name changing that
-nobody had edited. Fixed on the `backlog` branch; `check-backlog-waiting.mjs`'s rename lock correctly
-refused it, and `BACKLOG_RENAME_ALLOW=1` was set only after reading that it suppresses that one check and
-nothing else.
+## 5. TWO SMALL THINGS, NEITHER A FAULT
 
-**The general shape, worth more than the instance: a checker that validates the PARSED file cannot see a
-duplicate key, because parsing is what hides it.** Three checks read that file and all three passed
-throughout. **If a name on the backlog page ever looks out of date, check for a duplicate key before
-assuming the item was never renamed.**
+- **Both Pi build caches blew the 1024 MB ceiling** (1076 MB and 1026 MB) and were deleted, so those
+  builds recompiled from scratch. First time twice in one release. Harmless; it costs build minutes,
+  and if it becomes every release it is worth an item rather than a line here.
+- **The auto-mode permission classifier erred on every Bash call for several minutes**, between the
+  cut being written to disk and its commit, leaving the cut uncommitted. Nothing was lost — the files
+  were verified with the file-reading tools, which do not need it — but **an uncommitted cut is the
+  one moment in a release where a crash costs real work.** Do not retry in a loop; say what did not
+  reach disk and wait.
 
-## 5. WHAT IS SETTLED, SO DO NOT CARRY IT FORWARD
+## 6. THE OLDEST GAP GREW TWICE IN ONE DAY
 
-- **All three mail shapes are now on the record. Stop re-deriving any of them.** A MAJOR cut's mail is a
-  **presence with a control** (`0.53.0`, `0.54.0`); a minor's silence is an **absence with a control**
-  (`0.52.1`, `0.53.1`, `0.54.1`). `0.54.1` also proved the absence a **second time, independently**, at
-  deploy time: `--plan` printed *major releases new since 0.54.0: none* from the deployed file rather
-  than from the cut. **That second reading costs nothing and is worth keeping.**
-- **`--verify` needed NO built base again — third release running**, because the cut added no note. The
-  warning still stands for the release that publishes an owed one.
-- **`audit:prod` exits 1 and the release is still clean, FIFTH release running.** `audit:register` exits
-  0 on the same one advisory (`glob`, `GHSA-5j98-mcp5-4vw2`). **New this edition:** the counts differ —
-  **four `high` entries against one advisory** — because npm counts each package in the chain. Read from
-  `npm audit --json`; **it is not a discrepancy to reconcile by hand.**
-- **No `wrangler.jsonc` var changed, SIXTH release running**: nothing went live at a Pi build, so
-  `#flrwh`'s shape could not occur. Measured.
-- **The test plans and the gate held, four releases running.** 29 plans, every one with a `Result:` (20
-  `pass`, 9 with accepted defects, none `fail`), every unticked line reasoned, `check-test-plan.mjs`
-  exits 0 across the range.
-- **PRODUCTION'S TWO VERSION ENDPOINTS DISAGREE BY ONE DEPLOY, AND THAT IS CORRECT.** After the
-  production Pi build, `/api/version` answered **0.54.1** while `/api/releases/current` answered
-  **0.54.0**, its own header saying `x-lanna-served-by: worker`. The Pi serves the app; that one route is
-  the Worker's, and the Worker is Lutan's step. **Read `/api/version` for what users are getting.**
-  **This is ALREADY in the runbook, §7 *Verify*, which says it plainly and even names the window.**
-  It was re-derived here only because §7 was read after the reading was taken rather than before it —
-  which is its own small lesson: the runbook had the answer and the time to find it was earlier.
-- **A DATED RUNBOOK CAVEAT HAS GONE STALE, AND IT IS THE KIND THAT WASTES A RELEASE MANAGER’S TIME.**
-  §6 says to expect `purge-cache.mjs --env production` to **exit 1** because production’s purge token
-  cannot see the `cooperjaidee.org` zone, and to purge that zone by hand. **It purged both zones itself,
-  exit 0, no hand step.** Either the token was widened or the zone id was added since 2026-11-27.
-  **Not edited, deliberately:** the right change is deleting a dated caveat and one reading is thin
-  evidence. **If your purge also exits 0, that is the new normal — do not go hunting for what it missed;
-  delete the caveat and cite two releases.**
-- **#2126’s end-of-build checkout re-check IS EXERCISED NOW, on production only.** It shipped in this
-  release’s own range and fired on Lutan’s deploy the next day: `checkout still the one cleared:
-  e50a394e7e1c, tree clean.` It is a **no-op on test and UAT** because it is gated on `approvedHead`,
-  which only the production guard sets — so its absence from those two logs is correct, and a release
-  manager grepping for it there will find nothing. (This record first claimed it passed on both; the
-  grep that found nothing is what corrected it.)
-- **`attached hosts re-asserted as --domain:` CARRIED A HOST FOR THE FIRST TIME**, on production only:
-  `trial-1.cooperjaidee.org (1 flagged in shelter_hosts)`, against `none (0 flagged)` on test and UAT.
-  That is the trial shelter’s own address, which exists on production and nowhere else. **Expected, and
-  worth knowing before you meet it**, because that line has read `none` on every release until now.
-- **`#syncr` is ticked and the two-press cost did not recur.** `0.54.1` cost him **one** touch, the
-  production Worker deploy, which is the runbook's target.
-
-## 6. THE OLDEST GAP GREW, AND THE CHEAP MOMENT HAS PASSED
-
-**Seventy-three release notes have never been read on `/releases`**, eight releases deep, last read at
-`0.49.3`. **`0.54.0` was the one release that could have closed it cheaply and did not** — it mailed, and
-reading the eleven notes in the delivered message would have counted. **`0.54.1` mails nothing by
-design**, so the only route now is somebody opening the page. Every later minor release has the same
-problem, so **this does not get cheaper by waiting**; the next MAJOR release is the next cheap chance.
-
-Carried unchanged and still true: the four System status tiles from `0.51.0` have not been seen on
-production (**seventh** release), and `check-translations-unlisted.mjs`'s multi-column blind spot is
-untouched — no file in this release added a Thai column, so nothing new was hidden and nothing was fixed.
+**74 notes across nine releases have never been read on `/releases`**, last read at `0.49.3`. **Both
+of today's releases mail nobody**, so neither could narrow it — the cheap route, reading them in a
+delivered message, was last available at `0.54.0` and was not taken. **The next MAJOR release is the
+next cheap chance.** Carried unchanged: the four System status tiles from `0.51.0` are unseen on
+production (**eighth** release), and `check-translations-unlisted.mjs`'s multi-column blind spot is
+untouched — no file in this release added a Thai column.
