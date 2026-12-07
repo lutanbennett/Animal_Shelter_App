@@ -70,11 +70,19 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
-  "Settings no longer shows the long Google calendar code under the calendar connection while it is working. It appears only if the connection is broken, to quote when asking for help.",
 ];
 
 /** Newest first. */
 export const releases: Release[] = [
+  {
+    version: "0.54.2",
+    date: "2026-12-07",
+    title: "Settings keeps the long Google calendar code out of sight while the connection is working.",
+    major: false,
+    notes: [
+      "Settings no longer shows the long Google calendar code under the calendar connection while it is working. It appears only if the connection is broken, to quote when asking for help.",
+    ],
+  },
   {
     version: "0.54.1",
     date: "2026-12-07",
