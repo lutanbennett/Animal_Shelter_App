@@ -9,6 +9,8 @@
 import { exitWith } from "./lib/exit.mjs";
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { generateIdentity, identityToRecipient } from "age-encryption";
 import { decryptBackup, encryptBackup, ENCRYPTED_SUFFIX, excludeArgs, parseRecipients } from "./lib/backup-crypto.mjs";
 
@@ -46,7 +48,7 @@ check("backup.mjs never writes a plaintext dump (--file=)", !src.includes("--fil
 check("dump name is the encrypted one", src.includes("${ENCRYPTED_SUFFIX}") && ENCRYPTED_SUFFIX === ".dump.age");
 
 // Refuses to run with no recipient, before any database is touched.
-const r = spawnSync(process.execPath, ["scripts/backup.mjs", "--local", "os-tmp-unused"], { encoding: "utf8", env: { ...process.env, BACKUP_AGE_RECIPIENT: "" } });
+const r = spawnSync(process.execPath, ["scripts/backup.mjs", "--local", join(tmpdir(), "os-tmp-unused")], { encoding: "utf8", env: { ...process.env, BACKUP_AGE_RECIPIENT: "" } });
 check("backup.mjs refuses without a recipient", r.status === 1 && /always encrypted/.test(r.stderr), r.stderr + r.stdout);
 
 console.log(failures ? `\n${failures} check(s) failed.` : "\nAll checks passed.");

@@ -1,3 +1,6 @@
+# Database dumps (scripts/backup.mjs refuses a path in the repo; this covers any other tool) - #bkrep
+Backups/
+
 # OS
 .DS_Store
 Thumbs.db
