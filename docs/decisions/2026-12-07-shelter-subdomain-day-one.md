@@ -56,6 +56,6 @@ Worker.
 
 ## Not covered
 
-- `shelter_host_holds` is not yet listed in `docs/tenancy-shared-tables-registry.json` (another stream owns that file this batch).
+- `shelter_host_holds` is recorded in `docs/tenancy-shared-tables-registry.json` (added after the owning stream merged).
 - Real forwarding needs real DNS: proven by unit test and a rolled-back database harness (`supabase/harness/0501_shelter_hosts.sql`).
 - Tags already printed carry the old address. Nothing can change them.

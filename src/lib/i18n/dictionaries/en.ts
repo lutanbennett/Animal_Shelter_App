@@ -2236,6 +2236,12 @@ const en = {
       },
     },
     landing: {
+      groups: {
+        facility: "Facility",
+        medical: "Medical reference data",
+        daily: "Daily operations",
+        system: "System",
+      },
       title: "Settings",
       drive: {
         checking: "Checking photo storage…",

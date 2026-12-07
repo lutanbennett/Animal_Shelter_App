@@ -13,14 +13,39 @@ export type SectionTile = {
    * LargerScreenNotice there — so the tile warns before the tap does.
    */
   phoneNote?: string;
+  /**
+   * Heading the tile sits under. Layout only: it never decides whether a tile
+   * shows, so filter the list first and a group with no tiles has no heading.
+   */
+  group?: string;
 };
 
 /**
  * The card grid behind the Management and Admin landing pages: one big
  * target per destination the matching nav group lists, in the same order.
  * One column on a phone, two from `sm` and three from `lg`.
+ *
+ * Tiles that name a `group` are drawn under its heading, groups in the order
+ * they first appear. With no groups it is one grid.
  */
 export function SectionTiles({ tiles }: { tiles: SectionTile[] }) {
+  const groups = new Map<string | undefined, SectionTile[]>();
+  for (const tile of tiles) {
+    groups.set(tile.group, [...(groups.get(tile.group) ?? []), tile]);
+  }
+  return [...groups].map(([group, members]) =>
+    group === undefined ? (
+      <TileGrid key="" tiles={members} />
+    ) : (
+      <section key={group} className="flex flex-col gap-3">
+        <h2 className="text-lg font-semibold text-foreground">{group}</h2>
+        <TileGrid tiles={members} />
+      </section>
+    ),
+  );
+}
+
+function TileGrid({ tiles }: { tiles: SectionTile[] }) {
   return (
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {tiles.map(({ href, label, description, icon: Icon, phoneNote }) => (

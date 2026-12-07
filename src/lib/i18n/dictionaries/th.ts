@@ -2101,6 +2101,12 @@ const th: Dictionary = {
       },
     },
     landing: {
+      groups: {
+        facility: "สถานที่",
+        medical: "ข้อมูลอ้างอิงทางการแพทย์",
+        daily: "งานประจำวัน",
+        system: "ระบบ",
+      },
       title: "การตั้งค่า",
       drive: {
         checking: "กำลังตรวจสอบที่เก็บรูปภาพ…",
