@@ -5009,6 +5009,8 @@ const en = {
       empty: "No files to show.",
       unnamed: "Name not available",
       untitled: "Photo",
+      up: "Up one level",
+      path: "Folder path",
       failed: "The files could not be loaded. Try again.",
       previous: "Previous",
       next: "Next",
