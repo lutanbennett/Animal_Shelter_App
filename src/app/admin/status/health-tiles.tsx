@@ -240,7 +240,7 @@ async function CalendarTile({ t, locale, canVisits = false }: { t: T; locale: Lo
 }
 
 const GB = 1024 ** 3;
-const formatSize = (bytes: number) => (bytes < GB ? `${Math.round(bytes / 1024 ** 2)} MB` : formatGb(bytes));
+const formatSize = (bytes: number) => (bytes >= GB ? formatGb(bytes) : bytes >= 1024 ** 2 ? `${Math.round(bytes / 1024 ** 2)} MB` : `${Math.ceil(bytes / 1024)} KB`);
 const formatGb = (bytes: number) => `${(bytes / GB).toLocaleString("en", { maximumFractionDigits: bytes >= 100 * GB ? 0 : 1 })} GB`;
 
 type StorageUsage = { on_platform: boolean; allocation_bytes: number; used_bytes: number; added_30d_bytes: number; counted_at: string | null };
@@ -253,7 +253,7 @@ async function AllocationTile({ t, locale, usage }: { t: T; locale: Locale; usag
   const x = t.admin.status.tiles.driveSpace;
   const supabase = await createClient();
   const { data: rows } = await supabase.rpc("storage_breakdown");
-  const top = ((rows ?? []) as { area: keyof typeof t.files.areas; year: number; size_bytes: number }[]).slice(0, 5);
+  const top = ((rows ?? []) as { area: keyof typeof t.management.files.areas; year: number; size_bytes: number }[]).slice(0, 5);
   const result = await runCheck(async () => {
     const percent = Math.round((usage.used_bytes / usage.allocation_bytes) * 100);
     return {
@@ -272,7 +272,7 @@ async function AllocationTile({ t, locale, usage }: { t: T; locale: Locale; usag
           <ul className="list-disc pl-5">
             {top.map((r) => (
               <li key={`${r.area}-${r.year}`}>
-                {t.files.areas[r.area]} {r.year}: {formatSize(r.size_bytes)}
+                {t.management.files.areas[r.area]} {r.year}: {formatSize(r.size_bytes)}
               </li>
             ))}
           </ul>

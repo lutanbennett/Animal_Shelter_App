@@ -33,7 +33,7 @@ create policy drive_file_sizes_read on public.drive_file_sizes for select to aut
   using ((select public.is_admin()) or (select public.has_permission('files.browse', 'read')));
 
 drop policy if exists shelter_scope_select on public.drive_file_sizes;
-create policy shelter_scope_select on public.drive_file_sizes as restrictive for select to anon, authenticated
+create policy shelter_scope_select on public.drive_file_sizes as restrictive for select to authenticated
   using (public.is_trusted_caller() or shelter_id = public.current_shelter_id());
 
 do $$
@@ -70,7 +70,8 @@ returns table (area text, year int, size_bytes bigint)
 language sql
 stable
 security invoker
-set search_path = ''
+-- Not empty: the policies under file_index call functions by unqualified name.
+set search_path = public
 as $$
   select i.area, extract(year from coalesce(i.date_taken::timestamp, i.uploaded_at::timestamp))::int, sum(f.size_bytes)::bigint
   from (select distinct on (drive_file_id) drive_file_id, area, date_taken, uploaded_at from public.file_index order by drive_file_id, uploaded_at) i
