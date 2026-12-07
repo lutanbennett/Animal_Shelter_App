@@ -1,0 +1,29 @@
+import "server-only";
+import { actingShelterId } from "@/lib/supabase/acting-shelter";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { shelterAddresses, type HostRow, type ShelterAddresses } from "./hosts";
+
+export type ServingAddresses = ShelterAddresses & { shelterId: string; platformDomain: string };
+
+/**
+ * The serving shelter's recorded addresses (shelter_hosts, 0501; #hredr). A scanned tag is signed out and
+ * shelter_hosts is the service role's alone (0382), so this is a service-role read keyed by actingShelterId().
+ * Hostnames are public. Every failure is null: callers then use the address the request arrived on.
+ */
+export async function servingAddresses(): Promise<ServingAddresses | null> {
+  try {
+    const shelterId = await actingShelterId();
+    if (!shelterId) return null;
+    const db = createAdminClient({ shelterId });
+    const [shelter, hosts, domain] = await Promise.all([
+      db.from("shelters").select("key").eq("id", shelterId).abortSignal(AbortSignal.timeout(1500)).maybeSingle(),
+      db.from("shelter_hosts").select("host, is_primary, attach_to_worker, created_at").eq("shelter_id", shelterId).abortSignal(AbortSignal.timeout(1500)),
+      db.rpc("platform_shelter_domain").abortSignal(AbortSignal.timeout(1500)),
+    ]);
+    const platformDomain = typeof domain.data === "string" ? domain.data : null;
+    if (!shelter.data || !hosts.data || !platformDomain) return null;
+    return { ...shelterAddresses(hosts.data as HostRow[], shelter.data.key as string, platformDomain), shelterId, platformDomain };
+  } catch {
+    return null;
+  }
+}

@@ -209,6 +209,7 @@ export function ResidentHub({
   adoptionUpdates,
   now,
   tagOrigin,
+  shareOrigin,
   otherPhotos,
   backHref,
 }: {
@@ -272,6 +273,7 @@ export function ResidentHub({
   now: string;
   /** Origin for the RFID-card link (src/lib/tags/origin.ts). */
   tagOrigin: string | null;
+  shareOrigin: string | null;
 }) {
   const { t, locale } = useI18n();
   const [tab, setTab] = useState<"info" | "medical">("info");
@@ -598,6 +600,17 @@ export function ResidentHub({
                 name={displayName}
                 label={t.tagLinks.residentLabel}
               />
+              {shareOrigin !== tagOrigin && (
+                <div className="mt-2">
+                  <CopyTagLink
+                    field
+                    path={residentTagPath(resident.resident_code)}
+                    origin={shareOrigin}
+                    name={displayName}
+                    label={t.tagLinks.shareLabel}
+                  />
+                </div>
+              )}
             </div>
           </div>
         </div>

@@ -297,6 +297,7 @@ export function EnclosureHub({
   canOpenMaintenance = false,
   maintenanceJobs,
   tagOrigin,
+  shareOrigin,
 }: {
   enclosure: Enclosure;
   residents: EnclosureResident[];
@@ -311,6 +312,7 @@ export function EnclosureHub({
   maintenanceJobs: MaintenanceJob[];
   /** Origin for the QR-code link (src/lib/tags/origin.ts). */
   tagOrigin: string | null;
+  shareOrigin: string | null;
 }) {
   const { t, locale } = useI18n();
 
@@ -366,6 +368,17 @@ export function EnclosureHub({
                 name={placeName(locale, enclosure.name, enclosure.name_th)}
                 label={t.tagLinks.enclosureLabel}
               />
+              {shareOrigin !== tagOrigin && (
+                <div className="mt-2">
+                  <CopyTagLink
+                    field
+                    path={enclosureTagPath(enclosure.short_code)}
+                    origin={shareOrigin}
+                    name={placeName(locale, enclosure.name, enclosure.name_th)}
+                    label={t.tagLinks.shareLabel}
+                  />
+                </div>
+              )}
             </div>
           )}
         </div>

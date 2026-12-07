@@ -25,6 +25,8 @@ const STAGED_SWEEP_PATH = "/api/uploads/staged-sweep";
 const STATUS_HEALTH_PATH = "/api/status/health";
 /** Supabase's Send Email auth hook (src/app/api/auth/send-email/route.ts): POST only, guarded by its own signature check. */
 const AUTH_SEND_EMAIL_PATH = "/api/auth/send-email";
+/** Which shelter this address serves (src/app/api/shelter-ping/route.ts): GET only, asked by the server itself with no session. */
+const SHELTER_PING_PATH = "/api/shelter-ping";
 
 export default async function proxy(request: NextRequest) {
   // Pi only (see src/lib/origin-key.ts): refuse what did not come through the Worker.
@@ -61,7 +63,7 @@ export default async function proxy(request: NextRequest) {
   if ((request.nextUrl.pathname === STATUS_ALERTS_PATH || request.nextUrl.pathname === CALENDAR_SWEEP_PATH || request.nextUrl.pathname === MERCH_SUPPLIER_EMAILS_PATH || request.nextUrl.pathname === REPORT_PHOTO_RETENTION_PATH || request.nextUrl.pathname === STAGED_SWEEP_PATH || request.nextUrl.pathname === AUTH_SEND_EMAIL_PATH) && request.method === "POST") {
     return NextResponse.next();
   }
-  if (request.nextUrl.pathname === STATUS_HEALTH_PATH && request.method === "GET") {
+  if ((request.nextUrl.pathname === STATUS_HEALTH_PATH || request.nextUrl.pathname === SHELTER_PING_PATH) && request.method === "GET") {
     return NextResponse.next();
   }
   // A first visit from a Thai phone: no `locale` cookie yet, Thai first in

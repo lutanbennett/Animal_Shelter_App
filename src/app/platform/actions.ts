@@ -14,6 +14,7 @@ import { createAuthLogin, deleteAuthLogin } from "@/lib/platform/create-login";
 import { sampleContent } from "../../../scripts/lib/trial-sample-content.mjs";
 import { KEEP_TABLES } from "../../../scripts/lib/keep-and-clear.mjs";
 import { NEVER_WIPED } from "../../../scripts/lib/trial-shelter.mjs";
+import { getAppEnv } from "@/lib/app-env";
 import { attachDomain, detachDomain, detachDomainById, type DomainFailure } from "@/lib/platform/worker-domains";
 
 /*
@@ -111,20 +112,37 @@ function shelterError(
   return null;
 }
 
-export async function createShelter(key: string, name: string, requestId: string | null): Promise<ActionResult<{ created: string }>> {
+/**
+ * A new shelter is born with <key>.<platform domain> recorded (0501). This attaches it to the Worker at once, where it is marked to
+ * attach; a failure is not fatal because every deploy re-asserts marked hosts. Returns why it did not attach, or null.
+ */
+async function attachNewAddress(supabase: Awaited<ReturnType<typeof createClient>>, shelterId: string, t: Dictionary): Promise<string | null> {
+  // The test database marks none (0501), and attaching one the next deploy would remove is no use.
+  if (getAppEnv() === "dev") return null;
+  const { data } = await supabase.rpc("product_admin_shelters");
+  const host = ((data ?? []) as { id: string; primary_host: string | null }[]).find((x) => x.id === shelterId)?.primary_host;
+  if (!host) return null;
+  const live = await attachDomain(host);
+  if (live.ok) return null;
+  return live.kind === "noToken" ? t.admin.productAdmin.trialAttachNoToken : cloudflareFailure(t.admin.productAdmin.errors, live, host);
+}
+
+export async function createShelter(key: string, name: string, requestId: string | null): Promise<ActionResult<{ created: string; attachNote: string | null }>> {
   const { t } = await getT();
   const e = t.admin.productAdmin.errors;
   const supabase = await createClient();
   return runWriteAction("productAdmin.createShelter", write(t), { id: requestId, action: "productAdmin.createShelter", db: supabase }, async () => {
     if (!(await isProductAdmin())) return { ok: false, error: e.notProductAdmin };
     if (!(await hasTwoStep())) return { ok: false, error: e.needsTwoStep };
-    const { error } = await supabase.rpc("product_admin_create_shelter", { p_key: key.trim(), p_name: name.trim() });
+    const { data, error } = await supabase.rpc("product_admin_create_shelter", { p_key: key.trim(), p_name: name.trim() });
     if (error) {
+      if (error.code === "SH001") return { ok: false, error: e.hostHeld(error.message) };
       const msg = shelterError(e, error.code, e.shelterExists, e.badShelter, "creating the shelter");
       return msg ? { ok: false, error: msg } : databaseFailure("productAdmin.createShelter", error, t.common);
     }
+    const attachNote = await attachNewAddress(supabase, data as string, t);
     revalidatePath("/platform");
-    return { ok: true, created: name.trim() };
+    return { ok: true, created: name.trim(), attachNote };
   });
 }
 
@@ -247,6 +265,7 @@ export async function mapShelterHost(shelterId: string, host: string, requestId:
     if (!UUID.test(shelterId)) return { ok: false, error: e.badHost };
     const { error } = await supabase.rpc("product_admin_map_host", { p_shelter: shelterId, p_host: host.trim() });
     if (error) {
+      if (error.code === "SH001") return { ok: false, error: e.hostHeld(error.message) };
       const msg = shelterError(e, error.code, e.hostTaken, e.badHost, "adding that web address");
       return msg ? { ok: false, error: msg } : databaseFailure("productAdmin.mapHost", error, t.common);
     }
@@ -436,6 +455,7 @@ export async function unmapShelterHost(host: string, requestId: string | null): 
     if (!(await hasTwoStep())) return { ok: false, error: e.needsTwoStep };
     const { error } = await supabase.rpc("product_admin_unmap_host", { p_host: host });
     if (error) {
+      if (error.code === "SH002") return { ok: false, error: e.platformHostKept };
       const msg = shelterError(e, error.code, e.noSuchHost, e.noSuchHost, "removing that web address");
       return msg ? { ok: false, error: msg } : databaseFailure("productAdmin.unmapHost", error, t.common);
     }
@@ -1035,6 +1055,7 @@ export async function createShelterFromEnquiry(
     if (!UUID.test(enquiryId)) return { ok: false, error: q.carryNoEnquiry };
     const created = await supabase.rpc("product_admin_create_shelter", { p_key: key.trim(), p_name: name.trim() });
     if (created.error) {
+      if (created.error.code === "SH001") return { ok: false, error: e.hostHeld(created.error.message) };
       const msg = shelterError(e, created.error.code, e.shelterExists, e.badShelter, "creating the shelter");
       return msg ? { ok: false, error: msg } : databaseFailure("productAdmin.createFromEnquiry", created.error, t.common);
     }
@@ -1056,6 +1077,8 @@ export async function createShelterFromEnquiry(
       revalidatePath("/platform");
       return { ok: false, error: q.carryFailed(name.trim(), why) };
     }
+    const notAttached = await attachNewAddress(supabase, shelterId, t);
+    if (notAttached) console.error(`createFromEnquiry: new address not attached: ${notAttached}`);
     const read = await supabase.rpc("product_admin_shelters");
     const row = ((read.data ?? []) as { id: string; account_holder_name: string | null; account_holder_email: string | null; account_holder_phone: string | null; account_holder_location: string | null }[]).find((x) => x.id === shelterId);
     revalidatePath("/platform");
