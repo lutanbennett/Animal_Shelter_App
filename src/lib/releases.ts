@@ -70,6 +70,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  "Settings no longer shows the long Google calendar code under the calendar connection while it is working. It appears only if the connection is broken, to quote when asking for help.",
 ];
 
 /** Newest first. */
