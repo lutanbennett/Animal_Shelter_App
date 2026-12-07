@@ -68,6 +68,7 @@ export type NewCardKey =
   | "approve_website"
   | "view_expenses"
   | "view_health_schedule"
+  | "print_signage"
   | "browse_files"
   | "project_folders"
   | "suppliers"
@@ -108,6 +109,17 @@ export type Card = {
 type NewCard = Omit<Card, "key" | "label">;
 
 const NEW_CARDS: Record<NewCardKey, NewCard> = {
+  // #tapcd (0501): printing the signs on the fences is one person's job, so one card covers the enclosure QR codes and the resident
+  // playing cards. It is bigger than Enclosures on purpose: a playing card prints the animal's record, so its printer reads it.
+  print_signage: {
+    includes: [],
+    bundle: [
+      { activity: "facility.signage_print", level: "read" },
+      { activity: "facility.enclosures", level: "read" },
+      { activity: "resident.record", level: "read" },
+    ],
+    opens: "/enclosures",
+  },
   // Who and where, read only: the floor every role that opens the app can already have (0134).
   // Card review 1 (2026-10-26, 0265): the whole non-medical record (medical records are in their own tables) and the enclosure read, so the
   // Enclosure column fills. The "who and where only" narrowing was rejected for this card; the four job cards hold resident.who_and_where.
@@ -586,6 +598,7 @@ const NEW_CARD_LABEL: Record<NewCardKey, (t: Dictionary) => string> = {
   propose_website: (t) => t.appHome.cards.proposeWebsite,
   view_expenses: (t) => t.appHome.cards.viewExpenses,
   view_health_schedule: (t) => t.appHome.cards.viewHealthSchedule,
+  print_signage: (t) => t.appHome.cards.printSignage,
   browse_files: (t) => t.appHome.cards.browseFiles,
 };
 

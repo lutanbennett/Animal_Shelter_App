@@ -129,6 +129,7 @@ export const ACTIVITIES = [
   { key: "reports.expenses", kind: "readonly", area: "management", sort: 82, requires: [], probes: [] },
   { key: "reports.health_schedule", kind: "readonly", area: "management", sort: 96, requires: [], probes: [] },
   { key: "files.browse", kind: "readonly", area: "management", sort: 97, requires: [], probes: [] },
+  { key: "facility.signage_print", kind: "readonly", area: "enclosures", sort: 98, requires: [], probes: [] },
   { key: "social.library_manage", kind: "yesno", area: "management", sort: 83, requires: [], probes: [] },
   // 0329: the reels half of the same split. social.reels is add-and-change and recording a post; social.reels_manage archives, deletes and takes a post record off.
   { key: "social.reels", kind: "level", area: "management", sort: 84, requires: [], probes: [] },
