@@ -1,9 +1,9 @@
 {
+  "83137": "Per-environment deploy secrets",
   "xptok": "Export job needs a narrower token",
   "xstat": "Export job status command crashes",
   "dfnrg": "Deferred notes lost after one release",
   "shkey": "Leaving shelter gets plain files",
-  "83137": "Per-environment deploy secrets",
   "kbase": "AI knowledge repository as we build",
   "onbwz": "Onboarding wizard for a new shelter",
   "adnav": "Group the admin navigation",
@@ -11,7 +11,7 @@
   "xtrac": "Read fields out of uploaded files",
   "fchat": "Ask the files page in words",
   "clmod": "Calendar half and Testing mode",
-  "bktok": "Backup token cannot see its folder",
+  "bktok": "Duplicate dumps in the shelter tree",
   "pivrs": "Version endpoint reports the Pi",
   "mwind": "Any stream's merge moves main",
   "drfts": "Drift guard assumes a renumbering",
@@ -233,5 +233,8 @@
   "rnmcp": "Rename Workers, hosts, Pi to cooperjaidee",
   "d2cua": "File kinds the files page omits",
   "r7q41": "Receipt flags accept a repo path",
-  "locwv": "Shelter export registry entry"
+  "locwv": "Shelter export registry entry",
+  "stgpr": "Storage figure not true on production",
+  "stdrf": "Storage figure only goes up",
+  "bkprn": "Local dumps are never pruned"
 }
