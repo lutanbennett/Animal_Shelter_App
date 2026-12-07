@@ -6,11 +6,14 @@
 //   3. parents load before children, and a foreign-key cycle is reported rather than looped on;
 //   4. a row with no shelter is looked for in every scoped table (so it is refused, not dropped or included);
 //   5. the CLI builds no row filter of its own (all filters come from scripts/lib/shelter-export.mjs);
-//   6. the readable copy (--readable, #offbd) leaves out secrets and installation lists, and its CSV and zip round-trip exactly.
+//   6. the readable copy (--readable, #offbd) leaves out secrets and installation lists, and its CSV and zip round-trip exactly;
+//   7. the direct route (#xptok) refuses a connection string for another project, keeps the password out of it, and wraps a read
+//      as one JSON array.
 // What it cannot assert: that the live schema matches the fixture. That is `node scripts/shelter-export.mjs --prove`, which
 // needs a dev database holding a second shelter and a throwaway PostgreSQL server (docs/decisions/2026-11-17-per-shelter-export.md).
 import fs from "node:fs";
 import { foreignRows, insertSql, loadOrder, nullRowsSql, parseCsv, planTables, readablePlan, selectSql, toCsv, unzipFiles, zipFiles } from "./lib/shelter-export.mjs";
+import { directConnection, exportRoute, psqlScript } from "./lib/export-sql.mjs";
 
 const A = "11111111-1111-4111-8111-111111111111";
 const bad = [];
@@ -58,6 +61,18 @@ let threw = false; try { selectSql(plan.tables[0], "x' or true --"); } catch { t
 expect(threw, "a shelter id that is not a uuid must be refused");
 let collided = false; try { insertSql(plan.tables[0], [{ id: "$z$" }], "z"); } catch { collided = true; }
 expect(collided, "a dollar-quote collision must throw, not corrupt the SQL");
+
+// 7. the direct route (#xptok)
+expect(nullRowsSql([{ name: "translations", kind: "scoped" }]).includes("shelter_id is null and table_name <> 'platform_content'"), "platform translations must be excused, and only those");
+{
+  const ok = directConnection("postgresql://postgres.abc:p%40ss@pooler.example:5432/postgres", "abc");
+  expect(ok.password === "p@ss" && !ok.dbUrl.includes("ss@"), "the password must be taken out of the connection string");
+  expect(!directConnection("postgresql://postgres:x@db.abc.supabase.co:5432/postgres", "abc").error, "the project's direct host must be accepted");
+  const other = directConnection("postgresql://postgres.zzz:secretpw@pooler.example:5432/postgres", "abc");
+  expect(other.error && !other.error.includes("secretpw"), "a connection string for another project must be refused, without repeating it");
+  expect(exportRoute({ SUPABASE_DB_URL: "x", SUPABASE_ACCESS_TOKEN: "y" }) === "direct" && exportRoute({ SUPABASE_ACCESS_TOKEN: "y" }) === "api" && exportRoute({}) === null, "route choice is wrong");
+  expect(psqlScript("select 1 as n").includes("json_agg") && !psqlScript("insert into t values (1)").includes("json_agg"), "a read is wrapped as JSON and an insert is not");
+}
 
 // 6. the readable copy (#offbd): installation-wide lists and stored secrets are left out, secret columns dropped, a foreign row
 // is counted, and a CSV with commas, quotes, newlines and Thai survives the zip and the parse unchanged.

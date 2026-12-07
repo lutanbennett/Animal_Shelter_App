@@ -87,10 +87,14 @@ export function selectSql(table, shelterId) {
 // scoped table still refuses a null. #sndpt found the export refusing on any database that holds a platform host.
 export const PLATFORM_NULL_TABLES = ["shelter_hosts", "write_requests"];
 
+// 0476: a translation of the platform's own words belongs to no shelter. Only THOSE rows are excused; the table's constraint
+// allows a null for nothing else, and any other null translation still refuses.
+const NULL_EXCEPT = { translations: " and table_name <> 'platform_content'" };
+
 /** Rows that carry no shelter at all: refuse rather than drop (loses data) or include (leaks). */
 export function nullRowsSql(tables) {
   return tables.filter((t) => t.kind === "scoped" && !PLATFORM_NULL_TABLES.includes(t.name))
-    .map((t) => `select '${t.name}' as t, count(*)::int as n from ${q(t.name)} where shelter_id is null`).join("\nunion all\n");
+    .map((t) => `select '${t.name}' as t, count(*)::int as n from ${q(t.name)} where shelter_id is null${NULL_EXCEPT[t.name] ?? ""}`).join("\nunion all\n");
 }
 
 /** One insert per page of rows; jsonb_populate_recordset keeps every column's own type. */
