@@ -113,11 +113,11 @@ function shelterError(
 }
 
 /**
- * A new shelter is born with <key>.<platform domain> recorded (0501). This attaches it to the Worker at once, where it is marked to
+ * A new shelter is born with <key>.<platform domain> recorded (0502). This attaches it to the Worker at once, where it is marked to
  * attach; a failure is not fatal because every deploy re-asserts marked hosts. Returns why it did not attach, or null.
  */
 async function attachNewAddress(supabase: Awaited<ReturnType<typeof createClient>>, shelterId: string, t: Dictionary): Promise<string | null> {
-  // The test database marks none (0501), and attaching one the next deploy would remove is no use.
+  // The test database marks none (0502), and attaching one the next deploy would remove is no use.
   if (getAppEnv() === "dev") return null;
   const { data } = await supabase.rpc("product_admin_shelters");
   const host = ((data ?? []) as { id: string; primary_host: string | null }[]).find((x) => x.id === shelterId)?.primary_host;

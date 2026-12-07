@@ -1,5 +1,5 @@
 /**
- * Which of a shelter's recorded hosts goes where (#hredr, 0501). Pure, no imports: node tests read it.
+ * Which of a shelter's recorded hosts goes where (#hredr, 0502). Pure, no imports: node tests read it.
  *
  * `platformDomain` is the domain this database mints under (platform_shelter_domain()); a "platform host" is
  * anything under it, and it is the one kind of address that can always be re-pointed.

@@ -1,4 +1,4 @@
--- #hredr, against real rows, keeping nothing. Run on dev after 0501. Sends no anon claims, so it proves nothing about anon or shelter
+-- #hredr, against real rows, keeping nothing. Run on dev after 0502. Sends no anon claims, so it proves nothing about anon or shelter
 -- scoping; it proves the minting, the held-host refusal and the printed-tag promise. Success is the final 'HARNESS PASSED' error.
 begin;
 do $$

@@ -1,6 +1,6 @@
 # Every shelter gets a platform subdomain on day one, and tags carry it (#hredr)
 
-Branch `claude/shelter-subdomain-day-one`, migration `0501`. Dated for the brief; written 2026-12-08.
+Branch `claude/shelter-subdomain-day-one`, migration `0502`. Dated for the brief; written 2026-12-08.
 
 Lutan, 2026-12-06:
 
@@ -37,7 +37,7 @@ three deploy files (production press confirmed 2026-12-02, `#cfdpi`). Creating a
 **No DNS record, route or dashboard step is left for Lutan.** The ordinary production Worker deploy of the release is what first
 attaches the backfilled hosts (including `lanna.cooperjaidee.org`).
 
-Order at release, which is the normal order: apply `0501`, then deploy. The new tag address is attached by that deploy.
+Order at release, which is the normal order: apply `0502`, then deploy. The new tag address is attached by that deploy.
 
 Not measured: Cloudflare's per-zone ceiling on custom domains. At one or two per shelter it is far off.
 
@@ -57,5 +57,5 @@ Worker.
 ## Not covered
 
 - `shelter_host_holds` is recorded in `docs/tenancy-shared-tables-registry.json` (added after the owning stream merged).
-- Real forwarding needs real DNS: proven by unit test and a rolled-back database harness (`supabase/harness/0501_shelter_hosts.sql`).
+- Real forwarding needs real DNS: proven by unit test and a rolled-back database harness (`supabase/harness/0502_shelter_hosts.sql`).
 - Tags already printed carry the old address. Nothing can change them.

@@ -6,7 +6,7 @@ import { shelterAddresses, type HostRow, type ShelterAddresses } from "./hosts";
 export type ServingAddresses = ShelterAddresses & { shelterId: string; platformDomain: string };
 
 /**
- * The serving shelter's recorded addresses (shelter_hosts, 0501; #hredr). A scanned tag is signed out and
+ * The serving shelter's recorded addresses (shelter_hosts, 0502; #hredr). A scanned tag is signed out and
  * shelter_hosts is the service role's alone (0382), so this is a service-role read keyed by actingShelterId().
  * Hostnames are public. Every failure is null: callers then use the address the request arrived on.
  */

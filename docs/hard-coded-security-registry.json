@@ -1789,22 +1789,22 @@
         "reason": "PADMIN list (docs/decisions/2026-12-05-remove-shelter-press.md): called only by the two presses (execute revoked from public, anon and authenticated); the clear and delete itself, after their gate, restating every guard of scripts/remove-shelter.mjs. Outside the card system by Lutan’s 2026-11-18 decision for the product administrator. It grants nobody anything. Recorded under outsideTheCardSystem.productAdmin, not debt."
       },
       {
-        "migration": "0501_shelter_hosts.sql",
+        "migration": "0502_shelter_hosts.sql",
         "item": "policy public.shelter_host_holds.definer_all",
         "reason": "The 0375 convention: RLS on, one policy for the definer owner, nothing granted to anon or authenticated (docs/decisions/2026-12-07-shelter-subdomain-day-one.md). A list of hostnames each shelter has held; it grants nobody anything."
       },
       {
-        "migration": "0501_shelter_hosts.sql",
+        "migration": "0502_shelter_hosts.sql",
         "item": "function public.product_admin_create_shelter definer",
         "reason": "PADMIN list (docs/decisions/2026-12-07-shelter-subdomain-day-one.md): gated by is_product_admin() and aal2, outside the card system by Lutan's 2026-11-18 decision. Redefined for the shelter's platform address; it grants nobody anything."
       },
       {
-        "migration": "0501_shelter_hosts.sql",
+        "migration": "0502_shelter_hosts.sql",
         "item": "function public.product_admin_map_host definer",
         "reason": "PADMIN list (docs/decisions/2026-12-07-shelter-subdomain-day-one.md): gated by is_product_admin() and aal2, outside the card system by Lutan's 2026-11-18 decision. Redefined for the shelter's platform address; it grants nobody anything."
       },
       {
-        "migration": "0501_shelter_hosts.sql",
+        "migration": "0502_shelter_hosts.sql",
         "item": "function public.product_admin_unmap_host definer",
         "reason": "PADMIN list (docs/decisions/2026-12-07-shelter-subdomain-day-one.md): gated by is_product_admin() and aal2, outside the card system by Lutan's 2026-11-18 decision. Redefined for the shelter's platform address; it grants nobody anything."
       }
