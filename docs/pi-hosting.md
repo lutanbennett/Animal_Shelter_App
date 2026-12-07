@@ -793,9 +793,11 @@ red after 4, the way `spare-clone.sh status` ages the clone.
 
 `scripts/pi/shelter-export-job.mjs` performs the exports a product administrator asks for on the platform console's Close tab
 (`docs/decisions/2026-12-05-shelter-export-job.md`, migration `0487`). Every 10 minutes it claims the oldest pending request, runs
-`scripts/shelter-export.mjs` for that shelter and writes the encrypted result to `/mnt/lanna-mirror/_exports/<shelter>-<time>/`.
-It uses `.env.deploy.production` (Management API token and `BACKUP_AGE_RECIPIENT`), so the file is encrypted to the platform's
-backup key, not a key the shelter holds. Install, after `0487` is applied to production and the drive is mounted:
+`scripts/shelter-export.mjs` for that shelter, uploads the two **plain** files to the private Supabase bucket `shelter-exports`
+and deletes them from the drive at once. It deletes the stored copy after 7 days, or an hour after both files were taken through
+the link (`docs/decisions/2026-12-07-shelter-leave-export.md`). It uses `.env.deploy.production` (Management API token and the
+service-role key already there). **Updating an installed job** is the ordinary Pi deploy of the release that carries it, after
+`0495` is applied to production: the timer runs the script from the checkout, so no unit changes. Install, after `0487` is applied to production and the drive is mounted:
 
 ```
 cd ~/Animal_Shelter_App && git pull
