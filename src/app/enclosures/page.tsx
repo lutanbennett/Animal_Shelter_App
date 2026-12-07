@@ -4,6 +4,7 @@ import { getT } from "@/lib/i18n/get-t";
 import { occupancyLevel } from "@/lib/enclosures/occupancy";
 import { parseEnclosureSort } from "@/lib/enclosures/sort";
 import { byShelterOrder, inShelterOrder, natural } from "@/lib/enclosures/order";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { readZonePick, tidiedQuery, zoneIdsOf } from "@/lib/enclosures/place";
 import { getTagOrigin } from "@/lib/tags/origin";
@@ -305,7 +306,14 @@ export default async function EnclosuresPage(props: PageProps<"/enclosures">) {
           </h1>
           <p className="text-sm text-muted">{t.enclosures.pageSubtitle}</p>
         </div>
-        {hasMap && <ViewToggle map={showMap} />}
+        <div className="flex flex-wrap items-center gap-3">
+          {can(perms, "facility.enclosures", "read") && (
+            <Link href="/enclosures/tags" className="inline-flex min-h-11 items-center text-sm font-medium underline">
+              {t.enclosures.tagsTitle}
+            </Link>
+          )}
+          {hasMap && <ViewToggle map={showMap} />}
+        </div>
       </div>
 
       {mapData ? (

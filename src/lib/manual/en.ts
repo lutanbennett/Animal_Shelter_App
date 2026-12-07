@@ -1334,6 +1334,19 @@ const manual: Manual = {
           },
         },
         {
+          id: "kennel-tags",
+          title: "Printing kennel QR tags",
+          activity: "facility.enclosures",
+          activityLevel: "read",
+          path: "Operations → Enclosures → Kennel tags",
+          steps: [
+            "Open Enclosures and tap Kennel tags at the top. It makes a square tag for every enclosure, with its name above a QR code that opens that enclosure.",
+            "Download sheet saves one picture file (SVG) with every tag laid out four across, for printing. Download everything saves a zip with that sheet, one file per tag, a spreadsheet (tags.csv) and a numbered list of the links (typing-list.txt) for whoever makes the plates.",
+            "Print at actual size (100%): each plate is 100 mm square. Scan one with a phone before printing or making the rest. A large shelter's sheet is very tall, so a print shop or one file per tag may be easier than a home printer.",
+            "Renaming an enclosure changes the name on its next tag, not its link: a tag already on the wall still opens the same enclosure.",
+          ],
+        },
+        {
           id: "enclosure-map",
           title: "Finding your way round on the map",
           activity: "facility.enclosures",

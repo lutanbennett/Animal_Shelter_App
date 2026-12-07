@@ -19,6 +19,7 @@
     "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts"
   },
   "dependencies": {
+    "fontkit": "2.0.4",
     "@opennextjs/cloudflare": "^1.20.13",
     "@react-pdf/renderer": "^4.9.0",
     "@supabase/ssr": "^0.12.7",
@@ -38,7 +39,6 @@
     "eslint": "^9",
     "eslint-config-next": "16.3.8",
     "exceljs": "^4.4.0",
-    "fontkit": "2.0.4",
     "googleapis": "^181.0.0",
     "playwright-core": "^1.63.0",
     "tailwindcss": "^4",

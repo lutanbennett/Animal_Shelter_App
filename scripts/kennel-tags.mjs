@@ -1,3 +1,4 @@
+// DEVELOPER FALLBACK. A shelter gets its own tags from the app: Enclosures → Kennel tags (/enclosures/tags), with no developer.
 // READ-ONLY (#qr3dp): the kennel QR tag artwork for ONE shelter, one SVG per enclosure plus one plate sheet, and a list.
 //
 //   node scripts/kennel-tags.mjs --shelter <key|number> --out <folder> [--env test|uat|production] [--width 65] [--origin https://host] [--columns 4]
@@ -6,12 +7,14 @@
 // <origin>/e/<short code> (migration 0470), the shorter form, so its modules are coarser. Default origin: the environment's PUBLIC_HOST,
 // because /e/ is served from the public website (src/lib/tags/origin.ts). Files hold only enclosure names and codes, no people.
 import { mkdirSync, writeFileSync } from "node:fs";
+import * as fontkit from "fontkit";
 import { join, resolve } from "node:path";
 import { loadEnv, parseEnvArg, projectRef } from "./lib/env.mjs";
 import { exitWith } from "./lib/exit.mjs";
 import { readWranglerConfig } from "./lib/wrangler.mjs";
 import { settleShelterRef } from "./lib/shelter-ref.mjs";
-import { DEFAULT_CODE_MM, loadNameFont, moduleArithmetic, outlineName, safeFileName, sheetSvg, tagSvg, typingList } from "./lib/kennel-tag.mjs";
+import { loadNameFont } from "./lib/kennel-font.mjs";
+import { DEFAULT_CODE_MM, moduleArithmetic, outlineName, sheetSvg, tagFileName, tagSvg, tagsCsv, tagsFor, typingList } from "../src/lib/tags/kennel-tag.ts";
 
 async function main() {
   const { name: envName, rest: args } = parseEnvArg(process.argv.slice(2));
@@ -23,7 +26,9 @@ async function main() {
   if (!shelterRef || !outArg) { console.error("Usage: node scripts/kennel-tags.mjs --shelter <key|number> --out <folder> [--env ...] [--width 65] [--origin https://host] [--font file.ttf]"); return 2; }
   if (!(codeMm > 0 && codeMm <= 90)) { console.error("--width must be between 1 and 90 (mm); the plate is 100."); return 2; }
 
-  const { font, file: fontFile } = loadNameFont(val("--font"));
+  const fontArg = val("--font");
+  const font = fontArg ? fontkit.openSync(fontArg) : loadNameFont();
+  const fontFile = fontArg ?? "Noto Sans Thai Regular (the app's)";
   const env = loadEnv(envName);
   const ref = projectRef(env);
   const q = async (sql) => {
@@ -50,21 +55,17 @@ async function main() {
     `select e.name, e.short_code from public.enclosures e join public.zones z on z.id = e.zone_id
      where e.shelter_id = '${shelter.id}'::uuid and z.name <> 'Lifecycle' order by e.short_code`,
   );
-  const tags = rows
-    .map((r) => ({ code: r.short_code, name: r.name, link: `${origin}/e/${r.short_code}` }))
-    .sort((a, b) => Number(a.code.slice(1)) - Number(b.code.slice(1)));
+  const tags = tagsFor(rows, origin);
 
   const out = resolve(outArg);
   mkdirSync(out, { recursive: true });
-  const list = ["code,name,url"];
   let worst = null;
   for (const t of tags) {
-    writeFileSync(join(out, `${safeFileName(t.code)}-${safeFileName(t.name)}.svg`), tagSvg(t, codeMm, font));
-    list.push(`${t.code},"${t.name.replace(/"/g, '""')}",${t.link}`);
+    writeFileSync(join(out, tagFileName(t)), tagSvg(t, codeMm, font));
     if (!worst || t.name.length > worst.name.length) worst = t;
   }
   writeFileSync(join(out, "sheet.svg"), sheetSvg(tags, { codeMm, columns, font }));
-  writeFileSync(join(out, "tags.csv"), list.join("\n") + "\n");
+  writeFileSync(join(out, "tags.csv"), tagsCsv(tags));
   writeFileSync(join(out, "typing-list.txt"), typingList(tags, { origin, shelterName: shelter.name ?? "" }));
 
   console.log(`Wrote ${tags.length} tags, sheet.svg, tags.csv and typing-list.txt to ${out}. Name outlined from ${fontFile}.`);

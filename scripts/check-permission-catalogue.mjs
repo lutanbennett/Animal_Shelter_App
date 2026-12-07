@@ -266,6 +266,8 @@ const PINNED = {
   "/maintenance/[id]": { guards: ['requirePermission("maintenance.jobs", "read")'], decides: ["facility.enclosures:read", "maintenance.bills", "maintenance.delete", "maintenance.jobs", "maintenance.photos", "maintenance.progress", "social.library", "translations.manage"] },
   "/clinics/[id]": { guards: ['requirePermission("clinics.list", "read")'], decides: ["clinics.doctors", "clinics.list", "medical.visits", "medical.visits:read", "visit.book"] },
   "/contacts/[id]": { guards: ['requirePermission("contacts.browse")'], decides: ["contacts.directory", "friends.manage"] },
+  // Kennel tag artwork (#qr3dp): the same links /enclosures already offers to copy, so reading enclosures is the whole gate.
+  "/enclosures/tags": { guards: ['requirePermission("facility.enclosures", "read")'], decides: [] },
   "/enclosures/[id]": { guards: ['requirePermission("facility.enclosures", "read")'], decides: ["facility.enclosures", "maintenance.jobs", "maintenance.jobs:read", "resident.record:read", "resident.who_and_where:read"] },
   "/projects/[id]": { guards: ['requirePermission("projects.folders", "read")'], decides: ["projects.folders", "projects.photos", "projects.publish", "translations.manage"] },
   // A donation's own page is the receipt: issuing it is the yes/no activity, and nothing else.
