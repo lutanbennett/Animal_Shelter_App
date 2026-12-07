@@ -18,4 +18,5 @@ So there is no video question to put to Lutan for this fault.
 **Found, not fixed:** `scripts/check-can-see-drive-file.mjs` sends no shelter claim, so every signed-in row in it sees 0 ids and proves
 nothing for them.
 
-**Second PR:** the screen stops hiding a picture that fails to load and says so instead.
+**Second PR:** a photo that fails to load is replaced by a tile saying so, with the file name. The image's `ref` also checks
+`complete && naturalWidth === 0`, because a server-rendered image can fail before React attaches `onError`.
