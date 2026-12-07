@@ -1674,6 +1674,36 @@
         "reason": "PADMIN list (docs/decisions/2026-12-05-shelter-export-job.md): gated by is_product_admin() and aal2; it only writes a request row that the Pi job later performs. Outside the card system by Lutan’s 2026-11-18 decision for the product administrator. It grants nobody anything. Recorded under outsideTheCardSystem.productAdmin, not debt."
       },
       {
+        "migration": "0495_shelter_leave_export.sql",
+        "item": "function public.product_admin_request_shelter_export definer",
+        "reason": "Shelter leave export (docs/decisions/2026-12-07-shelter-leave-export.md): gated by is_product_admin() and aal2; writes one request row that the Pi job later performs. Outside the card system as the product administrator's (2026-11-18); it grants no login anything."
+      },
+      {
+        "migration": "0495_shelter_leave_export.sql",
+        "item": "function public.product_admin_shelter_exports definer",
+        "reason": "Shelter leave export (docs/decisions/2026-12-07-shelter-leave-export.md): gated by is_product_admin(); reads the latest requests of the one shelter named. Outside the card system as the product administrator's (2026-11-18); it grants no login anything."
+      },
+      {
+        "migration": "0495_shelter_leave_export.sql",
+        "item": "function public.product_admin_shelter_export_file definer",
+        "reason": "Shelter leave export (docs/decisions/2026-12-07-shelter-leave-export.md): gated by is_product_admin() and aal2; answers the storage path of one listed, unexpired file. Outside the card system as the product administrator's (2026-11-18); it grants no login anything."
+      },
+      {
+        "migration": "0495_shelter_leave_export.sql",
+        "item": "function public.product_admin_set_shelter_export_link definer",
+        "reason": "Shelter leave export (docs/decisions/2026-12-07-shelter-leave-export.md): gated by is_product_admin() and aal2; stores the hash of a single-use link for a ready export. Outside the card system as the product administrator's (2026-11-18); it grants no login anything."
+      },
+      {
+        "migration": "0495_shelter_leave_export.sql",
+        "item": "function public.shelter_export_link_files definer",
+        "reason": "Shelter leave export (docs/decisions/2026-12-07-shelter-leave-export.md): executable by service_role only; the app hashes the token it was handed, and the function lists that one unexpired request's files. Outside the card system as the product administrator's (2026-11-18); it grants no login anything."
+      },
+      {
+        "migration": "0495_shelter_leave_export.sql",
+        "item": "function public.shelter_export_link_claim definer",
+        "reason": "Shelter leave export (docs/decisions/2026-12-07-shelter-leave-export.md): executable by service_role only; hands out each file of one unexpired request once, to the holder of its token. Outside the card system as the product administrator's (2026-11-18); it grants no login anything."
+      },
+      {
         "migration": "0487_shelter_export_requests.sql",
         "item": "function public.product_admin_shelter_export_requests definer",
         "reason": "PADMIN list (docs/decisions/2026-12-05-shelter-export-job.md): gated by is_product_admin(); it only reads the latest requests of the one shelter named. Outside the card system by Lutan’s 2026-11-18 decision for the product administrator. It grants nobody anything. Recorded under outsideTheCardSystem.productAdmin, not debt."

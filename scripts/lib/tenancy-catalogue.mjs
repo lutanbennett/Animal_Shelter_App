@@ -29,6 +29,26 @@ export const ALLOWED = {
     reason:
       "NOT re-owned, on purpose (0487, #noscr): it writes shelter_export_requests, which has row security and NO policy, and rls_definer does not bypass that. Gated by is_product_admin() and aal2.",
   },
+  "function:public.product_admin_shelter_exports": {
+    reason:
+      "NOT re-owned, on purpose (0495): it uses shelter_export_requests, which has row security and NO policy, and rls_definer does not bypass that. Gated as docs/hard-coded-security-registry.json says.",
+  },
+  "function:public.product_admin_shelter_export_file": {
+    reason:
+      "NOT re-owned, on purpose (0495): it uses shelter_export_requests, which has row security and NO policy, and rls_definer does not bypass that. Gated as docs/hard-coded-security-registry.json says.",
+  },
+  "function:public.product_admin_set_shelter_export_link": {
+    reason:
+      "NOT re-owned, on purpose (0495): it uses shelter_export_requests, which has row security and NO policy, and rls_definer does not bypass that. Gated as docs/hard-coded-security-registry.json says.",
+  },
+  "function:public.shelter_export_link_files": {
+    reason:
+      "NOT re-owned, on purpose (0495): it uses shelter_export_requests, which has row security and NO policy, and rls_definer does not bypass that. Gated as docs/hard-coded-security-registry.json says.",
+  },
+  "function:public.shelter_export_link_claim": {
+    reason:
+      "NOT re-owned, on purpose (0495): it uses shelter_export_requests, which has row security and NO policy, and rls_definer does not bypass that. Gated as docs/hard-coded-security-registry.json says.",
+  },
   "function:public.product_admin_shelter_export_requests": {
     reason:
       "NOT re-owned, on purpose (0487, #noscr): it reads shelter_export_requests, which has row security and NO policy. Gated by is_product_admin(); returns only the one shelter's rows.",
