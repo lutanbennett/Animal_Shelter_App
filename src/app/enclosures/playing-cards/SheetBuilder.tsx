@@ -14,6 +14,7 @@ const PRINT_CSS = `
 #${SHEET_ID} { display: none; }
 @media print {
   @page { size: A4 portrait; margin: ${SHEET.margin}mm; }
+  :root { color-scheme: light !important; }
   html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; min-height: 0 !important; height: auto !important; }
   body > *:not(#${SHEET_ID}) { display: none !important; }
   #${SHEET_ID} { display: block !important; }
@@ -50,15 +51,20 @@ export function SheetBuilder({ residents, tagOrigin, labels }: { residents: Play
   const photoOf = (r: PlayingCard) => photoFor[r.id] ?? r.photos[0] ?? null;
   const pages = Array.from({ length: Math.ceil(chosen.length / SHEET.perPage) }, (_, i) => chosen.slice(i * SHEET.perPage, (i + 1) * SHEET.perPage));
 
-  // A face is a fixed size, so words that do not fit are cut off. Say which, from the drawn card.
+  // A face is a fixed size, so words that do not fit are cut off. Say which, from the drawn card: the observer reports each
+  // card once as it starts watching it, which is all a new selection needs.
   useEffect(() => {
-    const over = new Set<string>();
-    preview.current?.querySelectorAll<HTMLElement>("[data-playing-card]").forEach((card) => {
-      const text = card.querySelector<HTMLElement>("[data-card-text]");
-      if (text && text.scrollHeight > text.clientHeight + 1) over.add(card.dataset.playingCard!);
+    const observer = new ResizeObserver(() => {
+      const over = new Set<string>();
+      preview.current?.querySelectorAll<HTMLElement>("[data-playing-card]").forEach((card) => {
+        const text = card.querySelector<HTMLElement>("[data-card-text]");
+        if (text && text.scrollHeight > text.clientHeight + 1) over.add(card.dataset.playingCard!);
+      });
+      setTooLong(over);
     });
-    setTooLong((old) => (old.size === over.size && [...over].every((c) => old.has(c)) ? old : over));
-  });
+    preview.current?.querySelectorAll("[data-card-text]").forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [picked]);
 
   function toggle(id: string) {
     setPicked((old) => {
