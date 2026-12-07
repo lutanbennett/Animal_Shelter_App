@@ -1,4 +1,5 @@
 {
+  "ckast": "Asset check runs past its fatal",
   "83137": "Per-environment deploy secrets",
   "xptok": "Export job needs a narrower token",
   "xstat": "Export job status command crashes",
