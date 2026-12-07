@@ -19,13 +19,14 @@
 import { spawn, spawnSync } from "node:child_process";
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join, relative, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { generateIdentity, identityToRecipient } from "age-encryption";
 import { decryptBackup, encryptBackup, parseRecipients } from "./lib/backup-crypto.mjs";
 import { envFile, loadEnv, parseEnvArg, projectRef } from "./lib/env.mjs";
 import { foreignRows, insertSql, nullRowsSql, parseCsv, planTables, q, readablePlan, readmeText, selectSql, toCsv, unzipFiles, zipFiles } from "./lib/shelter-export.mjs";
 import { ExitRequest, bail, runMain } from "./lib/exit.mjs";
+import { insideRepoMessage } from "./lib/outside-repo.mjs";
 import { unknownArgs, unknownArgsMessage } from "./lib/args.mjs";
 import { settleShelterRef } from "./lib/shelter-ref.mjs";
 
@@ -46,10 +47,8 @@ const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 if (!shelterKey || !/^[a-z0-9_-]+$/.test(shelterKey)) fail("Usage: node scripts/shelter-export.mjs --shelter <key|number> (--out <dir> | --prove) [--env test|uat|production]");
 if (!prove && !outDir) fail("Give --out <dir> (outside the repo) or --prove.");
-if (outDir) {
-  const rel = relative(repoRoot, resolve(outDir));
-  if (rel === "" || (!rel.startsWith("..") && !rel.includes(":"))) fail(`--out must be outside the repo (${repoRoot}).`);
-}
+const refusal = outDir ? insideRepoMessage("--out", outDir) : null;
+if (refusal) fail(refusal);
 const env = loadEnv(envName);
 if (!env.SUPABASE_ACCESS_TOKEN) fail("SUPABASE_ACCESS_TOKEN is required.");
 const ref = projectRef(env);

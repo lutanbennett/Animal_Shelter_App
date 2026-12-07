@@ -16,6 +16,7 @@ The main checkout is shared: the backlog chat merges `backlog` into `main` in it
 each merge leaves `main` one commit ahead for the **~9 seconds** before the `post-merge` hook's push
 lands — measured from `origin/main`'s reflog, merge at 12:36:10 and push at 12:36:19. His press fell
 inside one of those windows. Nothing was built, uploaded or mailed.
+*(SUPERSEDED 2026-12-07 as to the cause: it is **any stream's merge**, not the backlog chat's alone. See the correction below.)*
 
 **CORRECTED 2026-12-06, by the proof run itself: that attribution is too narrow, and the error made the
 race look rarer than it is.** The control deploy refused at the opening guard for the same reason with the
@@ -33,6 +34,24 @@ ten-minute build changes the tree under the bundle about to be uploaded, and the
 already run.** A refusal is a good outcome; a silent wrong build is not, and only the second can reach
 production. The ranking in this paragraph is the backlog session's, argued against an earlier draft of
 mine that had them the other way round — it was right.
+
+## The proof method, its residual risk, and the recovery (added 2026-12-07)
+
+The negative run in `docs/test-plans/deploy-build-window.md` (section 7) dirtied the tracked `README.md`
+on purpose while a guarded UAT deploy was building. The method was not committed as a script, so this is
+its write-up for whoever repeats it.
+
+- **Residual risk.** The restore lives only in the proving script's `exit` handler. A script that is killed
+  leaves `README.md` dirty, and the next guarded deploy from that checkout refuses for a reason nobody can
+  attribute: it looks exactly like a real condition.
+- **Recovery,** in the checkout the proof ran in: `git checkout -- README.md`. Check `git diff README.md`
+  first, so that only the proof's own change is thrown away.
+- **Run it only when no deploy is live, and only a live process says so.** Look for `deploy.mjs` (and the
+  `next build` under it) in the process list:
+  `Get-CimInstance Win32_Process -Filter "name='node.exe'" | Where-Object CommandLine -match 'deploy.mjs|next.+build' | Select-Object ProcessId, CommandLine`.
+  **A session's idle flag does not say it.** `idle` means the session is not mid-turn, and a session waiting
+  on a background build reports the same word. Reverting during a live proof leaves the tree clean when the
+  re-check asks, which is a false pass on the very fault the run exists to catch.
 
 ## What was added
 
