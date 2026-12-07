@@ -1,5 +1,6 @@
 import { cookies, headers } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
+import { getLocale } from "@/lib/i18n/get-locale";
 import { authCookieOptions } from "./cookie-options";
 import { SHELTER_HEADER, requestShelterHeaders } from "./shelter-header";
 
@@ -13,12 +14,16 @@ export async function createClient() {
   // The shelter the Worker mapped this host to (worker/shelter.mjs); none means the database returns no rows.
   const shelter = requestShelterHeaders((await headers()).get(SHELTER_HEADER));
 
+  // The language this person is working in. The database reads it to say what language a saved text is in
+  // (private.source_language, 0499); it grants nothing.
+  const authorLang = await getLocale();
+
   return createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
       cookieOptions: authCookieOptions,
-      global: { headers: shelter },
+      global: { headers: { ...shelter, "x-author-lang": authorLang } },
       cookies: {
         getAll() {
           return cookieStore.getAll();
