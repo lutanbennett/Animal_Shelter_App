@@ -89,50 +89,22 @@ exactly the protection that makes the log worth having. **Tell them before they 
 
 ## On the last day
 
-### 4. Export their records  **[TERMINAL]**
+### 4. Make their copy  **[CONSOLE]**
 
-Make a folder **outside the repository and outside OneDrive**, for example
-`C:\Temp\<shelter-key>-export`. Then:
+Product admin → the shelter → **Close** tab → **Ask for an export**. Wait about ten minutes, then press **Check on exports**
+until it says **ready**. If it says **failed**, it gives the reason; stop and get a developer.
 
-```powershell
-node scripts/shelter-export.mjs --shelter <shelter-key> --out C:\Temp\<shelter-key>-export --readable --env production
-```
+### 5. Give it to them  **[CONSOLE]**
 
-Expected: a count per table, then **two** `Wrote …` lines:
+Either press **Make a link for the shelter**, copy the link and send it to the account holder (Product admin → the shelter →
+the account holder's email), or press the two **Download** lines and send the files yourself, by a private route. Then delete
+any copy you downloaded.
 
-- `…-shelter-<key>-<time>.sql.age` — the **database copy**, for whatever system they
-  move to.
-- `…-shelter-<key>-<time>-readable.zip.age` — the **readable copy**: one spreadsheet
-  (CSV) per kind of record, and a `README.txt` that lists every file and what was left
-  out.
+They receive two plain files: spreadsheets (a zip with a `README.txt`) and a database file. **Nothing needs decrypting.**
+Through the link each file downloads **once**; the link and the stored copy last **7 days**. If a download fails, make a new
+link; if the copy has gone, ask for a new export.
 
-Both are encrypted. Nothing readable is on the disk yet.
-
-### 5. Open them and hand them over  **[TERMINAL]**, then by hand
-
-Decrypt both with the private key file (on the encrypted USB drive):
-
-```powershell
-node scripts/decrypt-backup.mjs C:\Temp\<shelter-key>-export\<the -readable.zip.age file> --identity E:\path\to\your-key.txt
-```
-
-```powershell
-node scripts/decrypt-backup.mjs C:\Temp\<shelter-key>-export\<the .sql.age file> --identity E:\path\to\your-key.txt
-```
-
-Each writes the file next to it without the `.age` ending. Open the `.zip` once and
-look at `README.txt` to check it names the right shelter.
-
-**A file the console asked for** (Product admin → Close tab → *Ask for an export*) is made by the Pi job every ten
-minutes and is encrypted to the **platform's backup key**, not a key the shelter holds (decided 2026-12-06,
-`docs/decisions/2026-12-06-shelter-export-key.md`). It rests in `_exports/<shelter key>-<time>/` on the Pi's encrypted drive.
-Whoever has the Pi copies that folder to the PC and decrypts it exactly as above (`decrypt-backup.mjs … --identity`), then hands
-over the opened files. The shelter never needs a key of its own for this, and it never receives an `.age` file.
-
-**Send both to the shelter's account holder** (Product admin → the shelter → the
-account holder's email), by a private link that only that email can open, for example
-a Google Drive folder shared with that one address. Then **delete the two decrypted
-files and the folder** from the PC. The encrypted `.age` files may be kept.
+**Treat the link like the data itself:** anyone holding it can take the files.
 
 **Not in the copy, on purpose** (the README says this too): the staff's sign-in
 accounts, the stored Google connection secrets, and the installation-wide lists that
@@ -210,13 +182,14 @@ they were. If their Google connection was cleared or removed in step 8, their Ad
 | Step | Now | Why it is not a press |
 |---|---|---|
 | Close, Reopen | **Press** | — |
-| Export and the readable copy | Command | It reads through the database's own management interface and, for the proof, starts a throwaway database on the PC. Neither can run inside the website. |
-| Decrypt | Command | The private key must never be on the server. |
+| Make their copy and hand it over | **Press** | — (2026-12-07) |
 | Clear our stored Google connection | **Press** | — (built 2026-12-01, #sg4lz, migration 0457) |
 
 ---
 
 ## Rehearsed
+
+**Steps 4 and 5 changed on 2026-12-07** (see that day's decision file); what follows rehearsed the older commands.
 
 **2026-11-30, on the test (dev) database**, with a throwaway shelter made for it
 (`trial-offbd`): steps 1, 4, 5 (with a throwaway key), 6, 7 and Reopen. `PROOF PASSED`

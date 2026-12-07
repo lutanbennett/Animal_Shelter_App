@@ -426,6 +426,11 @@
       "guard": "Worker only."
     },
     {
+      "file": "src/lib/shelter-export-store.ts",
+      "for": "A shelter's plain export (0495): asks the two service_role-only link functions and makes a 60-second download address in the private bucket shelter-exports.",
+      "guard": "A path is only ever one a database function returned: the link claim (token hash, once per file, unexpired) or product_admin_shelter_export_file (product administrator at aal2). Grants no login anything."
+    },
+    {
       "file": "worker/translations.mjs",
       "for": "Translates labels in the background. Its label arm also reads the user_roles rows of its own machine login, to learn which shelter(s) to name in x-shelter-id (#lblcr).",
       "guard": "Worker only. The read is of the signed-in machine login's own roles and nothing else; the proposals themselves are made as that login, so they still need its Propose a Thai label card. Grants no access to anyone."

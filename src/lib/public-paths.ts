@@ -66,6 +66,7 @@ export const PUBLIC_PATH_PREFIXES = [
   "/api/photos/",
   "/api/videos/",
   "/platform/photo/", // the product site's own pictures (#hrosb): answers only a file in public_platform_content
+  "/platform/export/", // a shelter's single-use download link (0495): the token in the path is the only key, checked by the database
   "/platform/features/", // the product site's feature pages (#psubp); /platform/about is an exact entry above
   ...PUBLIC_PAGE_PREFIXES.map((p) => (PER_ITEM_PAGE_PREFIXES.includes(p) ? `${p}/` : p)),
 ];
@@ -83,7 +84,7 @@ export const PUBLIC_PATH_PREFIXES = [
  */
 export const LOCKED_PUBLIC_PATHS = ["/", "/login", "/login/forgot", "/login/request", "/auth/callback", "/auth/confirm", "/auth/handoff", "/robots.txt", "/sitemap.xml", "/lca-logo.jpg", "/lca-logo-160.jpg", "/lca-logo.png", "/lca-logo-transparent.png", "/cooper-jaidee-icon.svg", "/icon-192.png", "/api/version", "/demo", "/platform/enquire", "/platform/about", "/platform/cooper", "/platform/spending", "/platform/faq"];
 
-export const LOCKED_PUBLIC_PATH_PREFIXES = ["/privacy", "/platform/features/", "/platform/photo/"];
+export const LOCKED_PUBLIC_PATH_PREFIXES = ["/privacy", "/platform/export/", "/platform/features/", "/platform/photo/"];
 
 /**
  * Whether `pathname` is under `prefix` at a segment boundary: "/adopt" and

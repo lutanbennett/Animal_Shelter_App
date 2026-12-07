@@ -11,9 +11,11 @@
 // WHY A JOB ON THE PI: the export needs the Management API token and the age recipient, which only a machine holds
 // (docs/decisions/2026-12-04-export-press-needs-a-job-connect-scripts-stay.md). Both come from .env.deploy.<env> in the repo,
 // the same file drive-mirror reads. This script never reads or prints either.
-// WHERE THE FILE GOES: <dest>/_exports/<shelter key>-<UTC time>/, on the encrypted USB partition. Only *.age files are ever there:
-// shelter-export.mjs writes nothing unencrypted, and this job checks the folder afterwards and FAILS the request (and deletes the
-// stray file) if it finds anything else. Never emailed, never put in Drive, never served by the app.
+// WHERE THE FILES GO (docs/decisions/2026-12-07-shelter-leave-export.md): a request from the console is PLAIN. The two files are
+// written under <dest>/_exports/ on the encrypted USB partition, uploaded to the private bucket "shelter-exports" under
+// <request id>/, and the local folder is deleted at once, success or not. The stored copy is deleted here when it expires
+// (7 days) or an hour after every file has been taken through the link. A row from before 0495 (plain = false) is still written
+// encrypted and stays on the drive. Never emailed, never put in Drive.
 // WHICH SHELTERS: any, including a closed one. A shelter that has left is exactly the one that asks for its data, so this job
 // does not skip a closed shelter (declared exempt in scripts/pi/scheduled-jobs.json).
 import fs from "node:fs";
@@ -43,6 +45,14 @@ async function rest(method, table, query, body, prefer) {
   if (!r.ok) throw new Error(`${method} ${table}: HTTP ${r.status}`);
   return method === "GET" || prefer?.includes("representation") ? r.json() : null;
 }
+const BUCKET = "shelter-exports";
+const KEEP_MS = 7 * 24 * 60 * 60 * 1000;
+async function storage(method, route, body, type = "application/json") {
+  const r = await fetch(`${env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/${route}`, { method, headers: { ...headers, "Content-Type": type }, body });
+  if (!r.ok) throw new Error(r.status === 413 ? "the file is too big for the storage plan" : `storage ${method}: HTTP ${r.status}`);
+  return r.json();
+}
+const removeObjects = (names) => storage("DELETE", `object/${BUCKET}`, JSON.stringify({ prefixes: names }));
 const shelterKey = async (id) => (await rest("GET", "shelters", `select=key&id=eq.${id}`))[0]?.key;
 const stamp = () => new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+Z$/, "Z");
 
@@ -64,7 +74,39 @@ async function failStale() {
 }
 await failStale();
 
-const pending = await rest("GET", "shelter_export_requests", "select=id,subject_shelter_id,readable&status=eq.pending&order=requested_at.asc");
+// Delete stored copies that have expired or been taken, and any folder whose request row is gone (a removed shelter).
+async function purge() {
+  const dry = process.argv.includes("--plan");
+  const rows = await rest("GET", "shelter_export_requests", "select=id,files,expires_at,link_used,link_last_used_at&plain=is.true&purged_at=is.null&status=eq.done");
+  for (const r of rows) {
+    const expired = Date.parse(r.expires_at) <= Date.now();
+    const taken = r.files.every((f) => r.link_used.includes(f)) && Date.parse(r.link_last_used_at) < Date.now() - 60 * 60 * 1000;
+    if (!expired && !taken) continue;
+    if (dry) { console.log(`shelter-export-job --plan: would delete the stored copy of ${r.id} (${expired ? "expired" : "downloaded"})`); continue; }
+    await removeObjects(r.files.map((f) => `${r.id}/${f}`));
+    await rest("PATCH", "shelter_export_requests", `id=eq.${r.id}`, { purged_at: new Date().toISOString(), link_token_hash: null });
+    console.log(`shelter-export-job: stored copy of ${r.id} deleted`);
+  }
+  const list = (prefix) => storage("POST", `object/list/${BUCKET}`, JSON.stringify({ prefix, limit: 1000 }));
+  for (const folder of await list("")) {
+    const [row] = await rest("GET", "shelter_export_requests", `select=status,purged_at&id=eq.${folder.name}`);
+    if (row && !row.purged_at && row.status !== "failed") continue;
+    const names = (await list(folder.name)).map((o) => `${folder.name}/${o.name}`);
+    if (!dry && names.length) await removeObjects(names);
+  }
+}
+await purge();
+
+// A run cut off mid-way can leave plain files behind; only one run happens at a time, so anything unencrypted here is a leftover.
+const exportsDir = path.join(DEST, "_exports");
+if (!process.argv.includes("--plan") && fs.existsSync(exportsDir)) {
+  for (const d of fs.readdirSync(exportsDir)) {
+    const dir = path.join(exportsDir, d);
+    if (fs.statSync(dir).isDirectory() && fs.readdirSync(dir).some((f) => !f.endsWith(".age"))) fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+const pending = await rest("GET", "shelter_export_requests", "select=id,subject_shelter_id,readable,plain&status=eq.pending&order=requested_at.asc");
 if (process.argv.includes("--plan")) {
   console.log(`shelter-export-job --plan (${envName}): ${pending.length} pending request(s); nothing copied or written.`);
   for (const p of pending) console.log(`  ${await shelterKey(p.subject_shelter_id)}${p.readable ? " (+readable)" : ""} -> ${path.join(DEST, "_exports", "<key>-<time>")}`);
@@ -84,15 +126,27 @@ for (const p of pending) { // one at a time, oldest first
   try {
     if (!key) throw new Error("the shelter no longer exists");
     fs.mkdirSync(out, { recursive: true, mode: 0o700 });
-    const args = ["scripts/shelter-export.mjs", "--env", envName, "--shelter", key, "--out", out, ...(p.readable ? ["--readable"] : [])];
+    const args = ["scripts/shelter-export.mjs", "--env", envName, "--shelter", key, "--out", out, ...(p.readable ? ["--readable"] : []), ...(p.plain ? ["--plain-for-request", p.id] : [])];
     const r = spawnSync(process.execPath, args, { cwd: repo, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
     if (r.status !== 0) throw new Error(`export exited ${r.status}: ${(r.stderr || r.stdout || "").trim().split("\n").slice(-3).join(" | ").slice(0, 500)}`);
-    const strays = fs.readdirSync(out).filter((f) => !f.endsWith(".age"));
+    // The folder must hold exactly what this kind of request writes: plain = one .sql and one -readable.zip; otherwise only .age.
+    const written = fs.readdirSync(out);
+    const wanted = (f) => (p.plain ? f.endsWith(".sql") || f.endsWith("-readable.zip") : f.endsWith(".age"));
+    const strays = written.filter((f) => !wanted(f));
     for (const f of strays) fs.rmSync(path.join(out, f), { force: true });
-    if (strays.length) throw new Error(`a file that is not encrypted turned up (${strays.join(", ")}); deleted, request failed`);
+    if (strays.length) throw new Error(`an unexpected file turned up (${strays.join(", ")}); deleted, request failed`);
     const log = await rest("GET", "trial_export_log", `select=rows_exported&subject_shelter_id=eq.${p.subject_shelter_id}&order=exported_at.desc&limit=1`).catch(() => []);
-    await finish({ status: "done", file_path: out, rows_exported: log[0]?.rows_exported ?? null, error: null });
-    console.log(`shelter-export-job: ${key} done -> ${out}`);
+    const done = { status: "done", rows_exported: log[0]?.rows_exported ?? null, error: null };
+    if (p.plain) {
+      if (written.length !== 2) throw new Error(`expected two files, found ${written.length}`);
+      for (const f of written) await storage("POST", `object/${BUCKET}/${p.id}/${f}`, fs.readFileSync(path.join(out, f)), f.endsWith(".zip") ? "application/zip" : "application/sql");
+      await finish({ ...done, files: written, expires_at: new Date(Date.now() + KEEP_MS).toISOString() });
+      fs.rmSync(out, { recursive: true, force: true });
+      console.log(`shelter-export-job: ${key} done, uploaded`);
+    } else {
+      await finish({ ...done, file_path: out });
+      console.log(`shelter-export-job: ${key} done -> ${out}`);
+    }
   } catch (e) {
     failed++;
     fs.rmSync(out, { recursive: true, force: true }); // a failed run leaves no half-written folder behind

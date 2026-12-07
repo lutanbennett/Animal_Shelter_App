@@ -21,6 +21,9 @@
     }
   },
   "sites": [
+{"id":"src/lib/shelter-export-store.ts#linkFiles","classification":"cross-shelter","reason":"The visitor has no login or shelter: the database function answers only the one export request whose token hash matches, so the shelter is the request row's, never the address."},
+{"id":"src/lib/shelter-export-store.ts#claimLinkFile","classification":"cross-shelter","reason":"As linkFiles; the function hands out one listed file of that one request, once."},
+{"id":"src/lib/shelter-export-store.ts#signExportFile","classification":"cross-shelter","reason":"Signs only a path a database function returned (the link claim, or product_admin_shelter_export_file for a product administrator at aal2); no path comes from a visitor."},
 {
   "id": "src/app/adopt/update/actions.ts#sendWebsiteUpdate",
   "classification": "filtered",
