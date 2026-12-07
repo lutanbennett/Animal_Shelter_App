@@ -1,4 +1,5 @@
 {
+  "xptok": "Export job needs a narrower token",
   "xstat": "Export job status command crashes",
   "dfnrg": "Deferred notes lost after one release",
   "shkey": "Leaving shelter gets plain files",
