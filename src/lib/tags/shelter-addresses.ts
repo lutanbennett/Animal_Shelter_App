@@ -10,9 +10,10 @@ export type ServingAddresses = ShelterAddresses & { shelterId: string; platformD
  * shelter_hosts is the service role's alone (0382), so this is a service-role read keyed by actingShelterId().
  * Hostnames are public. Every failure is null: callers then use the address the request arrived on.
  */
-export async function servingAddresses(): Promise<ServingAddresses | null> {
+export async function servingAddresses(forShelter?: string | null): Promise<ServingAddresses | null> {
   try {
-    const shelterId = await actingShelterId();
+    // The proxy passes the id from the request it holds; pages read it from the request scope.
+    const shelterId = forShelter === undefined ? await actingShelterId() : forShelter;
     if (!shelterId) return null;
     const db = createAdminClient({ shelterId });
     const [shelter, hosts, domain] = await Promise.all([

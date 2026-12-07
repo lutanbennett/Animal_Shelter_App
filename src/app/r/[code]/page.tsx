@@ -32,7 +32,6 @@ import { loadResidentCard } from "@/lib/residents/card";
 import { loadPublicStoriesFor } from "@/lib/adoption-updates/public";
 import { PublicPhoto } from "@/components/PublicPhoto";
 import { residentTagPath } from "@/lib/tags/links";
-import { forwardToOwnAddress } from "@/lib/tags/origin";
 import { PublicHeader } from "@/app/adopt/PublicHeader";
 import { PublicFooter } from "@/app/adopt/PublicFooter";
 
@@ -74,7 +73,6 @@ export async function generateMetadata(
 
 export default async function ResidentCardPage(props: PageProps<"/r/[code]">) {
   const { code } = await props.params;
-  await forwardToOwnAddress(residentTagPath(code));
   const supabase = await createClient();
   const [
     {

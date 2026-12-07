@@ -10,7 +10,6 @@ import { getSiteOrigin } from "@/lib/site-origin";
 import { placeName } from "@/lib/enclosures/names";
 import { loadPublicEnclosure } from "@/lib/enclosures/public";
 import { enclosureCodeFrom, enclosureTagPath, isUuid, residentTagPath } from "@/lib/tags/links";
-import { forwardToOwnAddress } from "@/lib/tags/origin";
 import { PublicHeader } from "@/app/adopt/PublicHeader";
 import { PublicFooter } from "@/app/adopt/PublicFooter";
 import { ResidentCard } from "@/app/adopt/ResidentCard";
@@ -62,7 +61,6 @@ export default async function EnclosureTagPage(props: PageProps<"/e/[id]">) {
   const code = enclosureCodeFrom(raw);
   const id = code ?? raw;
   if (!code && !isUuid(raw)) notFound();
-  await forwardToOwnAddress(enclosureTagPath(id));
 
   const supabase = await createClient();
   const {

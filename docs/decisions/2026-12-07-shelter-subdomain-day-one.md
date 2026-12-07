@@ -18,7 +18,7 @@ Lutan, 2026-12-06:
 - A shelter's own address takes the *primary* mark from the platform one when it is added.
 - **Two origins.** `getTagOrigin()` (printed and programmed) and `getShareOrigin()` (read and passed on). The resident and
   enclosure pages show both when they differ. The QR print sheet and the lists' copy buttons use the tag origin.
-- A scan of `/r/` or `/e/` on a platform host is forwarded (307) to the shelter's own address **only while that address answers
+- A scan of `/r/` or `/e/` on a platform host is forwarded in the proxy, before the sign-in gate, (307) to the shelter's own address **only while that address answers
   `/api/shelter-ping` with this shelter's id**. A plain 200 is not enough: a lapsed domain bought by a stranger also returns 200.
   A deliberate attacker who owns the lapsed domain and knows the shelter id could imitate it; accepted, they already own every
   link ever shared on that domain, and the tag itself is unaffected once the address is removed from the shelter.
