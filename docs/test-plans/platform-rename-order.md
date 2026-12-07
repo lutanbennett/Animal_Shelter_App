@@ -8,7 +8,7 @@
 | Backlog item | `docs/backlog.md` → `#rnmcp` |
 | Branch / worktree | `claude/platform-rename-order` @ `C:\Development\Animal_Shelter_platform-rename-order` |
 | Dev server | not started: documents only |
-| PR | opened after this commit |
+| PR | #2150 |
 | Tested by / date | Claude, 2026-12-07 |
 | Carries a migration? | no |
 | Tested at SHA | the branch head |
@@ -22,8 +22,8 @@
 
 ## 2. Automated gates
 
-- [ ] `node scripts/worktree.mjs sync` — pending: run before the PR
-- [ ] `node scripts/gates.mjs` — pending: run before the PR; its output goes in the PR body
+- [x] `node scripts/worktree.mjs sync` — `origin/main` merged in cleanly (already up to date)
+- [ ] `node scripts/gates.mjs` — n/a: run; all four gates skipped because only documents changed (`gates: typecheck=skipped lint=skipped test=skipped build=skipped`)
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
 
 ## 3. Schema and data
@@ -43,7 +43,7 @@
 ## 6. Regression
 
 - [ ] Nearby pages and shared files — n/a: documents only
-- [ ] Nothing merged from `main` during `sync` was broken by this branch — pending: gates after sync
+- [ ] Nothing merged from `main` during `sync` was broken by this branch — n/a: nothing was merged in
 
 ## 7. Documentation
 
