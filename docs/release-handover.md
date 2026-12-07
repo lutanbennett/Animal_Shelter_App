@@ -101,6 +101,23 @@ assuming the item was never renamed.**
   **This is ALREADY in the runbook, §7 *Verify*, which says it plainly and even names the window.**
   It was re-derived here only because §7 was read after the reading was taken rather than before it —
   which is its own small lesson: the runbook had the answer and the time to find it was earlier.
+- **A DATED RUNBOOK CAVEAT HAS GONE STALE, AND IT IS THE KIND THAT WASTES A RELEASE MANAGER’S TIME.**
+  §6 says to expect `purge-cache.mjs --env production` to **exit 1** because production’s purge token
+  cannot see the `cooperjaidee.org` zone, and to purge that zone by hand. **It purged both zones itself,
+  exit 0, no hand step.** Either the token was widened or the zone id was added since 2026-11-27.
+  **Not edited, deliberately:** the right change is deleting a dated caveat and one reading is thin
+  evidence. **If your purge also exits 0, that is the new normal — do not go hunting for what it missed;
+  delete the caveat and cite two releases.**
+- **#2126’s end-of-build checkout re-check IS EXERCISED NOW, on production only.** It shipped in this
+  release’s own range and fired on Lutan’s deploy the next day: `checkout still the one cleared:
+  e50a394e7e1c, tree clean.` It is a **no-op on test and UAT** because it is gated on `approvedHead`,
+  which only the production guard sets — so its absence from those two logs is correct, and a release
+  manager grepping for it there will find nothing. (This record first claimed it passed on both; the
+  grep that found nothing is what corrected it.)
+- **`attached hosts re-asserted as --domain:` CARRIED A HOST FOR THE FIRST TIME**, on production only:
+  `trial-1.cooperjaidee.org (1 flagged in shelter_hosts)`, against `none (0 flagged)` on test and UAT.
+  That is the trial shelter’s own address, which exists on production and nowhere else. **Expected, and
+  worth knowing before you meet it**, because that line has read `none` on every release until now.
 - **`#syncr` is ticked and the two-press cost did not recur.** `0.54.1` cost him **one** touch, the
   production Worker deploy, which is the runbook's target.
 
