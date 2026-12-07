@@ -21,6 +21,7 @@
     }
   },
   "sites": [
+{"id":"src/lib/tags/shelter-addresses.ts#servingAddresses","classification":"filtered","reason":"Reads one shelter row and that shelter's hosts, both filtered by one shelter id (actingShelterId(), or in the proxy the id the Worker set for the host); platform_shelter_domain() answers a public hostname. Writes nothing."},
 {"id":"src/lib/storage/file-sizes.ts#recordFileSize","classification":"filtered","reason":"Writes one drive_file_sizes row whose shelter_id is actingShelterId(), never a caller argument; does nothing without one."},
 {"id":"src/lib/storage/file-sizes.ts#forgetFileSize","classification":"cross-shelter","reason":"Deletes the one row for a Drive file id (globally unique, the primary key) that DriveClient has just trashed or deleted; also runs from cron sweeps with no shelter in context. Reads nothing."},
 {"id":"src/lib/shelter-export-store.ts#linkFiles","classification":"cross-shelter","reason":"The visitor has no login or shelter: the database function answers only the one export request whose token hash matches, so the shelter is the request row's, never the address."},
