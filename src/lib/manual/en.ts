@@ -1347,6 +1347,20 @@ const manual: Manual = {
           ],
         },
         {
+          id: "playing-cards",
+          title: "Printing the residents' playing cards",
+          activity: "facility.signage_print",
+          activityLevel: "read",
+          path: "Operations → Enclosures → Playing cards",
+          steps: [
+            "Open Enclosures and tap Playing cards at the top. Tick the animals you want. The search box finds them by name or code.",
+            "Each chosen animal shows its card as it will print: photo, name and Thai name, sex, year of birth (Western and Thai, marked ~ because it is worked out from an estimated age) and the temperament note. Tap another picture to change the photo. Only photos approved for the website are offered.",
+            "Read the notes under each card. A description with no approved translation yet prints in the one language it has, and a note too long for the card is cut off.",
+            "Tap Print the sheet. Choose A4, scale 100% and no headers or footers. There are ten cards to a sheet.",
+            "Tap Download the chip list. It has the link to write onto each card's chip, in the same order as the sheet: left to right, then down. Write one chip, tap it with a phone and check the right animal opens before doing the rest.",
+          ],
+        },
+        {
           id: "enclosure-map",
           title: "Finding your way round on the map",
           activity: "facility.enclosures",

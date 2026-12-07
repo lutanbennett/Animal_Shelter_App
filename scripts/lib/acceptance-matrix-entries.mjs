@@ -877,6 +877,15 @@ export const ENTRIES = {
       expect: "A picture file with every tag and a zip arrive. Scanning a printed tag opens that enclosure.",
     },
   ],
+  "playing-cards": [
+    {
+      activity: "Print a sheet of resident playing cards",
+      needs: "facility.signage_print:read",
+      device: "desktop",
+      do: "Open Enclosures, tap Playing cards, tick three animals, change one photo, tap Print the sheet and then Download the chip list.",
+      expect: "The print preview shows the three cards, and the chip list names them in the same order with a link each.",
+    },
+  ],
   "enclosure-map": [
     {
       activity: "Find an enclosure on the map",

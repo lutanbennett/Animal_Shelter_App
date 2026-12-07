@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getT } from "@/lib/i18n/get-t";
+import { can } from "@/lib/permissions/can";
 import { requirePermission } from "@/lib/permissions/require";
 import { getTagOrigin } from "@/lib/tags/origin";
 import { TagPress } from "./TagPress";
@@ -12,7 +13,7 @@ const SYSTEM_ZONE = "Lifecycle";
  * the same tag links are already copyable from /enclosures. The shelter comes from the per-shelter policies.
  */
 export default async function KennelTagsPage() {
-  const { supabase } = await requirePermission("facility.enclosures", "read");
+  const { supabase, perms } = await requirePermission("facility.enclosures", "read");
   const { t } = await getT();
   const [{ data, error }, tagOrigin] = await Promise.all([
     supabase
@@ -30,6 +31,11 @@ export default async function KennelTagsPage() {
       </Link>
       <h1 className="text-2xl font-semibold text-foreground">{t.enclosures.tagsTitle}</h1>
       <p className="max-w-prose text-sm text-muted">{t.enclosures.tagsIntro}</p>
+      {can(perms, "facility.signage_print", "read") && (
+        <Link href="/enclosures/playing-cards" className="inline-flex min-h-11 w-fit items-center text-sm font-medium underline">
+          {t.playingCards.title}
+        </Link>
+      )}
       {error ? (
         <p className="text-sm text-danger">
           {t.enclosures.couldntLoadEnclosures}: {error.message}

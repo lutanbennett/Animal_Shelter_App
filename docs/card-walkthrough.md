@@ -116,10 +116,10 @@ Result: pending
 
 ## QR codes and playing cards (`print_signage`)
 
-- Opens: `/enclosures`
+- Opens: `/enclosures/playing-cards`
 
 0. Sign in with `--cards print_signage`. The home screen shows the **QR codes and playing cards** tile (or the tile of a card that includes it).
-1. Open `/enclosures`: it loads.
+1. Open `/enclosures/playing-cards`: it loads.
 2. **See:** Printing QR codes and playing cards (read only). Confirm it is visible, and that no add, edit or save control is offered for it.
 3. **See:** Enclosures, zones and the facility map (read only). Confirm it is visible, and that no add, edit or save control is offered for it.
 4. **See:** A resident's details, housing and history (read only). Confirm it is visible, and that no add, edit or save control is offered for it.

@@ -9776,6 +9776,31 @@ const en = {
   },
 
   /** What a visitor sees after scanning a resident's RFID card (/r/<code>). */
+  playingCards: {
+    title: "Playing cards",
+    intro: "Choose the animals, then a photo for each. Print the sheet on vinyl, then save the chip list: it is in the same order as the sheet. Only photos approved for the website are offered, because the cards hang where visitors see them.",
+    search: "Search by name or code",
+    none: "No animals match.",
+    chosen: "Chosen:",
+    sheets: "Sheets:",
+    clear: "Clear all",
+    print: "Print the sheet",
+    preparing: "Preparing…",
+    chipList: "Download the chip list",
+    printHint: "In the print window choose A4, scale 100% (not “fit to page”), and turn headers and footers off.",
+    choosePhoto: "Photo",
+    noPhoto: "No photo is approved for the website, so this card prints without one.",
+    noDescription: "No temperament note, so the card has no description.",
+    englishOnly: "No approved Thai translation of the description yet: it prints in English only.",
+    thaiOnly: "No approved English translation of the description yet: it prints in Thai only.",
+    noThaiName: "No Thai name on the record.",
+    tooLong: "Too much text for the card: the end is cut off. Shorten the temperament note.",
+    face: {
+      sex: "Sex",
+      year: "Year",
+      description: "Description"
+    }
+  },
   residentCard: {
     noPhoto: "No photo yet",
     withUsSince: "With us since",

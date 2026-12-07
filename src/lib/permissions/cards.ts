@@ -118,7 +118,7 @@ const NEW_CARDS: Record<NewCardKey, NewCard> = {
       { activity: "facility.enclosures", level: "read" },
       { activity: "resident.record", level: "read" },
     ],
-    opens: "/enclosures",
+    opens: "/enclosures/playing-cards",
   },
   // Who and where, read only: the floor every role that opens the app can already have (0134).
   // Card review 1 (2026-10-26, 0265): the whole non-medical record (medical records are in their own tables) and the enclosure read, so the
