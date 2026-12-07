@@ -1,3 +1,7 @@
+// THE NORMAL ROUTE IS THE APP: the shelter's own Admin presses Connect beside Drive in Settings (src/app/admin/GoogleConnect.tsx,
+// /admin/google/start and /callback). #drvcl: the Director used it on production on 2026-12-05.
+// This script is the PERMANENT fallback, for where nobody can sign in as that shelter's Admin. Not a stopgap awaiting a press.
+//
 // Connects a shelter to ITS OWN Google account (#cn7gk): checks the credentials against Google, encrypts the secrets, and
 // writes the shelter_drive_credentials row together with the shelter's Drive folder id, in one statement.
 //
