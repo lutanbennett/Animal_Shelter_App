@@ -1,4 +1,6 @@
 "use server";
+import { randomBytes } from "node:crypto";
+import { hashLinkToken } from "@/lib/shelter-export-store";
 
 import { revalidatePath } from "next/cache";
 import { type ActionResult, databaseFailure, runWriteAction, type WriteMessages } from "@/lib/action-result";
@@ -775,14 +777,16 @@ export async function removeShelter(shelterId: string, expected: number, request
   });
 }
 
-export type ExportRequestRow = { id: string; requested_at: string; readable: boolean; status: string; finished_at: string | null; file_path: string | null; rows_exported: number | null; error: string | null };
+export type ExportRequestRow = {
+  id: string; requested_at: string; plain: boolean; status: string; finished_at: string | null; file_path: string | null; rows_exported: number | null;
+  error: string | null; files: string[]; expires_at: string | null; purged_at: string | null; has_link: boolean; link_used: string[];
+};
 
 /**
- * Ask for a shelter's own export (#noscr). The export is performed LATER by the job on the Pi (scripts/pi/shelter-export-job.mjs),
- * which holds the Management API token and the age recipient; this press only writes the request. Same gate as every press here:
- * a product administrator at the second step, asked of the database function itself (0487).
+ * Ask for a shelter's own export (#noscr, 0495). The Pi job makes the plain files LATER and puts them in private storage; this
+ * press only writes the request. A product administrator at the second step, asked of the database function itself.
  */
-export async function requestShelterExport(shelterId: string, readable: boolean, requestId: string | null): Promise<ActionResult> {
+export async function requestShelterExport(shelterId: string, requestId: string | null): Promise<ActionResult> {
   const { t } = await getT();
   const e = t.admin.productAdmin.errors;
   const p = t.admin.productAdmin;
@@ -791,7 +795,7 @@ export async function requestShelterExport(shelterId: string, readable: boolean,
     if (!(await isProductAdmin())) return { ok: false, error: e.notProductAdmin };
     if (!(await hasTwoStep())) return { ok: false, error: e.needsTwoStep };
     if (!UUID.test(shelterId)) return { ok: false, error: e.badHost };
-    const { error } = await supabase.rpc("product_admin_request_shelter_export", { p_shelter: shelterId, p_readable: readable === true });
+    const { error } = await supabase.rpc("product_admin_request_shelter_export", { p_shelter: shelterId, p_readable: true });
     if (error) {
       if (error.code === "XR001") return { ok: false, error: p.exportAlready };
       const msg = shelterError(e, error.code, p.exportAlready, e.badHost, "asking for the export");
@@ -809,9 +813,31 @@ export async function listShelterExportRequests(shelterId: string): Promise<Acti
   const supabase = await createClient();
   if (!(await isProductAdmin())) return { ok: false, error: e.notProductAdmin };
   if (!UUID.test(shelterId)) return { ok: false, error: e.badHost };
-  const { data, error } = await supabase.rpc("product_admin_shelter_export_requests", { p_shelter: shelterId });
+  const { data, error } = await supabase.rpc("product_admin_shelter_exports", { p_shelter: shelterId });
   if (error) return databaseFailure("productAdmin.listShelterExportRequests", error, t.common);
   return { ok: true, rows: (data ?? []) as ExportRequestRow[] };
+}
+
+/**
+ * Make the single-use link a product administrator sends to the shelter (0495). Only the token's hash is stored, so the link is
+ * shown once; making another replaces it and starts it unused. The database refuses anyone else.
+ */
+export async function makeShelterExportLink(exportId: string): Promise<ActionResult<{ url: string }>> {
+  const { t } = await getT();
+  const p = t.admin.productAdmin;
+  const supabase = await createClient();
+  if (!(await isProductAdmin())) return { ok: false, error: p.errors.notProductAdmin };
+  if (!(await hasTwoStep())) return { ok: false, error: p.errors.needsTwoStep };
+  if (!UUID.test(exportId)) return { ok: false, error: p.errors.badHost };
+  const token = randomBytes(32).toString("base64url");
+  const { error } = await supabase.rpc("product_admin_set_shelter_export_link", { p_request: exportId, p_token_hash: hashLinkToken(token) });
+  if (error) {
+    if (error.code === "XR002") return { ok: false, error: p.exportNoFile };
+    return databaseFailure("productAdmin.makeShelterExportLink", error, t.common);
+  }
+  // Relative when no platform address is set (next dev): the panel puts the address it is on in front.
+  const path = `/platform/export/${token}`;
+  return { ok: true, url: platformUrl(path) ?? path };
 }
 
 /**

@@ -74,6 +74,7 @@ const eslintConfig = defineConfig([
       "src/app/api/reels/start/route.ts",
       "src/app/api/reels/finish/route.ts",
       "src/app/platform/enquire/actions.ts",
+      "src/lib/shelter-export-store.ts",
       "src/lib/adopter/scope.ts",
       "src/lib/adopter/invite.ts",
       "src/app/adopter-update/actions.ts",
