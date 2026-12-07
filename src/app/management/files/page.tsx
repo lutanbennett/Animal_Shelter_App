@@ -178,7 +178,7 @@ export default async function FilesPage(props: PageProps<"/management/files">) {
 ${details}`} className={TILE}>
                 {kind === "image" && !video ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={driveImageUrl(f.drive_file_id, 320)} alt="" loading="lazy" className="h-24 w-full rounded object-cover" />
+                  <img src={driveImageUrl(f.drive_file_id, 400)} alt="" loading="lazy" className="h-24 w-full rounded object-cover" />
                 ) : (
                   <FileTypeIcon kind={kind} className="h-24 w-24 p-4" />
                 )}
