@@ -45,7 +45,7 @@ gates: typecheck=0 lint=0 test=0 build=0
 - [x] Existing rows read correctly: new columns default to false/empty, the old function and console are untouched
 - [x] Harness `supabase/harness/0495_shelter_leave_export.sql`: another login and anon refused every door; each file taken once; wrong and expired tokens refused
 - [x] Undo is written in the migration's header
-- [ ] Production apply plan — deferred: release manager applies 0495 before deploying the app PR that reads it
+- [ ] Production apply plan — n/a: written here, the release manager applies 0495 before deploying the app PR that reads it
 
 ## 4. Functional checks
 
@@ -131,7 +131,7 @@ Manual verification by: n/a: schema only, nothing to look at
 
 - [x] No open defects
 - [ ] Checklist pasted into the PR — n/a: the file is in the PR
-- [ ] Handed to the release manager — deferred: release manager
+- [ ] Handed to the release manager — pending: the next release
 
 Result: pass
 
