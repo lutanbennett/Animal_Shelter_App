@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { can } from "@/lib/permissions/can";
 import { requirePermission } from "@/lib/permissions/require";
-import { getTagOrigin } from "@/lib/tags/origin";
+import { getShareOrigin, getTagOrigin } from "@/lib/tags/origin";
 import { loadEnclosureDetails } from "@/lib/enclosures/details";
 import { EnclosureHub } from "./EnclosureHub";
 
@@ -12,7 +12,7 @@ export default async function EnclosurePage(
   const { supabase, perms } = await requirePermission("facility.enclosures", "read");
 
   // The same loader as the facility map's details panel, so the two never disagree.
-  const [details, tagOrigin] = await Promise.all([loadEnclosureDetails(supabase, id), getTagOrigin()]);
+  const [details, tagOrigin, shareOrigin] = await Promise.all([loadEnclosureDetails(supabase, id), getTagOrigin(), getShareOrigin()]);
   if (!details) notFound();
 
   return (
@@ -26,6 +26,7 @@ export default async function EnclosurePage(
       canOpenMaintenance={can(perms, "maintenance.jobs", "read")}
       maintenanceJobs={details.maintenanceJobs}
       tagOrigin={tagOrigin}
+      shareOrigin={shareOrigin}
     />
   );
 }

@@ -1594,7 +1594,7 @@ export function ProductAdminPanel({
                   ev.preventDefault();
                   startTransition(async () => {
                     const r = await call((id) => createShelter(shelterKey, shelterName, id));
-                    say("create", r.ok, r.ok ? p.created(r.created) : (r.error ?? ""));
+                    say("create", r.ok, r.ok ? [p.created(r.created), r.attachNote && p.createdNotAttached(r.attachNote)].filter(Boolean).join(" ") : (r.error ?? ""));
                     if (r.ok) {
                       setShelterKey("");
                       setShelterName("");

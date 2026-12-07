@@ -8,12 +8,10 @@ import { RowActionButton } from "@/components/RowAction";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 
 /**
- * A tag's address (src/lib/tags/links.ts) with a Copy button, for handing
- * to whatever programs the enclosure QR code or resident RFID card. The
- * origin comes from the server (getTagOrigin — the real host behind
- * Cloudflare), so the link reads the public address (PUBLIC_HOST) /… whichever
- * machine it was copied on; if the request had no host at all, the
- * browser's own origin fills in.
+ * A tag path (src/lib/tags/links.ts) with a Copy button. The caller chooses the
+ * origin, from the server (src/lib/tags/origin.ts): getTagOrigin() for what is
+ * programmed into a QR code or RFID card, getShareOrigin() for a link to pass on.
+ * If the server knew no address at all, the browser's own origin fills in.
  *
  * `field` shows the URL beside the button so it can also be selected by
  * hand; the lists use the bare icon button instead.

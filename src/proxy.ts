@@ -4,6 +4,8 @@ import { originKeyRefuses } from "@/lib/origin-key";
 import { initialLocaleCookie, localeCookieName, localePathHeader } from "@/lib/i18n/locales";
 import { hostRedirect, platformRedirect, requestHost } from "@/lib/site-hosts";
 import { isPublicPage, thPathRest } from "@/lib/public-paths";
+import { SHELTER_HEADER, requestShelterHeaders } from "@/lib/supabase/shelter-header";
+import { ownAddressFor } from "@/lib/tags/origin";
 
 /**
  * The scheduled alert run (src/app/api/status/alerts/route.ts) has no
@@ -25,6 +27,8 @@ const STAGED_SWEEP_PATH = "/api/uploads/staged-sweep";
 const STATUS_HEALTH_PATH = "/api/status/health";
 /** Supabase's Send Email auth hook (src/app/api/auth/send-email/route.ts): POST only, guarded by its own signature check. */
 const AUTH_SEND_EMAIL_PATH = "/api/auth/send-email";
+/** Which shelter this address serves (src/app/api/shelter-ping/route.ts): GET only, asked by the server itself with no session. */
+const SHELTER_PING_PATH = "/api/shelter-ping";
 
 export default async function proxy(request: NextRequest) {
   // Pi only (see src/lib/origin-key.ts): refuse what did not come through the Worker.
@@ -49,6 +53,13 @@ export default async function proxy(request: NextRequest) {
     // A redirect is only a Location header the browser follows, so (unlike a rewrite) it is safe on the Pi's
     // 127.0.0.1 bind: measured by scripts/pi-shaped-check.mjs, docs/decisions/2026-11-23-pi-absolute-url-class.md.
     if (toPlatform) return NextResponse.redirect(`https://${reqHost}${toPlatform}`, 307);
+    // A scanned tag arrives on the platform host: send it on to the shelter's own address while that answers (#hredr).
+    // Temporary (307): the answer changes the day the domain does.
+    const tagPath = thRest ?? request.nextUrl.pathname;
+    if (tagPath.startsWith("/r/") || tagPath.startsWith("/e/")) {
+      const own = await ownAddressFor(reqHost, requestShelterHeaders(request.headers.get(SHELTER_HEADER))[SHELTER_HEADER] ?? null);
+      if (own) return NextResponse.redirect(`https://${own}${request.nextUrl.pathname}${request.nextUrl.search}`, 307);
+    }
     const to = hostRedirect(
       reqHost,
       thRest ?? request.nextUrl.pathname,
@@ -59,6 +70,9 @@ export default async function proxy(request: NextRequest) {
     }
   }
   if ((request.nextUrl.pathname === STATUS_ALERTS_PATH || request.nextUrl.pathname === CALENDAR_SWEEP_PATH || request.nextUrl.pathname === MERCH_SUPPLIER_EMAILS_PATH || request.nextUrl.pathname === REPORT_PHOTO_RETENTION_PATH || request.nextUrl.pathname === STAGED_SWEEP_PATH || request.nextUrl.pathname === AUTH_SEND_EMAIL_PATH) && request.method === "POST") {
+    return NextResponse.next();
+  }
+  if (request.nextUrl.pathname === SHELTER_PING_PATH && request.method === "GET") {
     return NextResponse.next();
   }
   if (request.nextUrl.pathname === STATUS_HEALTH_PATH && request.method === "GET") {

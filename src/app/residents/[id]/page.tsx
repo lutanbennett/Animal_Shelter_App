@@ -6,7 +6,7 @@ import { contactRelation } from "@/lib/contacts/visibility";
 import { requireFullResident } from "@/lib/residents/who-and-where";
 import { loadResidentCard } from "@/lib/residents/card";
 import { residentsListHref } from "@/lib/residents/list-view";
-import { getTagOrigin } from "@/lib/tags/origin";
+import { getShareOrigin, getTagOrigin } from "@/lib/tags/origin";
 import { loadTranslations } from "@/lib/translations/queries";
 import { placeName } from "@/lib/enclosures/names";
 import { SECTION_READS } from "@/lib/residents/section-reads";
@@ -209,7 +209,7 @@ export default async function ResidentPage(
     currentState?.current_status === "Hospitalised"
       ? currentState.active_hospital_previous_enclosure
       : null;
-  const [carerResult, previousEnclosureResult, translations, tagOrigin] = await Promise.all([
+  const [carerResult, previousEnclosureResult, translations, tagOrigin, shareOrigin] = await Promise.all([
     carerId
       ? supabase
           .from(contactRelation(perms))
@@ -229,6 +229,7 @@ export default async function ResidentPage(
     // The other-language versions of the public profile fields (0056).
     loadTranslations(supabase, "residents", [id], /* #intpl: the editor panel shows Thai until it can choose a language */ "th"),
     getTagOrigin(),
+    getShareOrigin(),
   ]);
 
   // The hub prints `.name`, so labels arrive in the reader's language (0166).
@@ -382,6 +383,7 @@ export default async function ResidentPage(
       mentionedIn={<MentionedIn mentions={mentions} />}
       now={new Date().toISOString()}
       tagOrigin={tagOrigin}
+      shareOrigin={shareOrigin}
     />
     </>
   );

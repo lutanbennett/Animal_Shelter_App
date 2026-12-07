@@ -987,7 +987,9 @@ runs the released code.
   Google's sign-in consent screen links to it and it must never be blank.
 - `src/lib/tags/` — the addresses programmed into enclosure QR codes and
   resident RFID cards (`/e/<id>`, `/r/<R-code>`, short redirects — see
-  `docs/decisions.md`, 2026-09-22) and the origin they are prefixed with;
+  `docs/decisions.md`, 2026-09-22) and the two origins: tags carry the
+  shelter's platform subdomain, share links its own address
+  (`docs/decisions/2026-12-07-shelter-subdomain-day-one.md`);
   `src/components/CopyTagLink.tsx` is the copy control on the hubs and
   lists, and `src/app/e/` / `src/app/r/` the redirects.
 - `src/lib/residents/` — the public slice of a resident

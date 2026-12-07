@@ -504,6 +504,11 @@
       "file": "src/lib/auth/sign-in-link.ts",
       "for": "mayReceiveSignInLink(): for the signed-out login page's 'Email me a sign-in link' (#39ov2), answers whether an address belongs to a login holding an unarchived user_roles row in the serving shelter, so a link is mailed only to an address already on a staff record there (Lutan, 2026-12-01).",
       "guard": "Reads user_roles of actingShelterId() only (never a shelter from the caller) and those logins' own email through auth.admin.listUsers (listAllUsers). Returns one boolean, which the caller (src/app/login/actions.ts requestSignInLink) never shows: every address gets the same reply, cookies and minimum time. Names no role and reads no sign-in method. Decides only whether mail is sent; grants nothing: the link's session meets the same role check in src/app/auth/callback/route.ts as a Google sign-in, and cards alone decide what it can do."
+    },
+    {
+      "file": "src/lib/tags/shelter-addresses.ts",
+      "for": "Reads the serving shelter's key, its shelter_hosts rows and platform_shelter_domain() so tags, share links and a scanned tag's forwarding use the right address (#hredr). The scan is signed out and shelter_hosts is the service role's alone (0382).",
+      "guard": "Reads only actingShelterId()'s rows (the Worker's header; DEV_SHELTER_ID on next dev), never a shelter from the caller; returns hostnames, which are public. Every failure reads as null. Writes nothing and grants no access."
     }
   ],
   "serviceRoleHelpers": [],
@@ -1782,6 +1787,26 @@
         "migration": "0488_remove_shelter_press.sql",
         "item": "function public.shelter_removal_run definer",
         "reason": "PADMIN list (docs/decisions/2026-12-05-remove-shelter-press.md): called only by the two presses (execute revoked from public, anon and authenticated); the clear and delete itself, after their gate, restating every guard of scripts/remove-shelter.mjs. Outside the card system by Lutan’s 2026-11-18 decision for the product administrator. It grants nobody anything. Recorded under outsideTheCardSystem.productAdmin, not debt."
+      },
+      {
+        "migration": "0502_shelter_hosts.sql",
+        "item": "policy public.shelter_host_holds.definer_all",
+        "reason": "The 0375 convention: RLS on, one policy for the definer owner, nothing granted to anon or authenticated (docs/decisions/2026-12-07-shelter-subdomain-day-one.md). A list of hostnames each shelter has held; it grants nobody anything."
+      },
+      {
+        "migration": "0502_shelter_hosts.sql",
+        "item": "function public.product_admin_create_shelter definer",
+        "reason": "PADMIN list (docs/decisions/2026-12-07-shelter-subdomain-day-one.md): gated by is_product_admin() and aal2, outside the card system by Lutan's 2026-11-18 decision. Redefined for the shelter's platform address; it grants nobody anything."
+      },
+      {
+        "migration": "0502_shelter_hosts.sql",
+        "item": "function public.product_admin_map_host definer",
+        "reason": "PADMIN list (docs/decisions/2026-12-07-shelter-subdomain-day-one.md): gated by is_product_admin() and aal2, outside the card system by Lutan's 2026-11-18 decision. Redefined for the shelter's platform address; it grants nobody anything."
+      },
+      {
+        "migration": "0502_shelter_hosts.sql",
+        "item": "function public.product_admin_unmap_host definer",
+        "reason": "PADMIN list (docs/decisions/2026-12-07-shelter-subdomain-day-one.md): gated by is_product_admin() and aal2, outside the card system by Lutan's 2026-11-18 decision. Redefined for the shelter's platform address; it grants nobody anything."
       }
     ],
     "stubs": [
