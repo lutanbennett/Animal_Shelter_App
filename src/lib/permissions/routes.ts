@@ -456,6 +456,15 @@ export const ROUTES: readonly RouteEntry[] = [
     menu: false,
   },
   {
+    path: "/management/files",
+    activity: "files.browse",
+    level: "read",
+    icon: FileText,
+    label: (t) => t.nav.files,
+    device: "any",
+    menu: false,
+  },
+  {
     path: "/management/expenses",
     activity: "reports.expenses",
     // Read opens the page (0317); the page has no control that writes.

@@ -156,6 +156,12 @@ export default async function ManagementPage() {
       icon: CalendarClock,
     },
     {
+      href: "/management/files",
+      label: t.nav.files,
+      description: t.management.landing.tiles.files,
+      icon: FileText,
+    },
+    {
       href: "/management/foundation-papers",
       label: t.foundationPapers.title,
       description: t.management.landing.tiles.foundationPapers,
