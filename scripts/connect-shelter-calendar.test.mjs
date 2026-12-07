@@ -28,6 +28,7 @@ test("the SQL holds ciphertext only, decrypts back, and is one statement", async
   const enc = sql.match(/'(v1:[^']+)'/g).map((s) => s.slice(1, -1));
   assert.deepEqual(await Promise.all(enc.map((e) => decryptSecret(e, KEY))), [good.clientSecret, good.refreshToken]);
   assert.match(sql, /insert into shelter_calendar_credentials/);
+  assert.match(await buildConnectSql({ ...good, calendarName: "Vet's diary" }, KEY), /'Vet''s diary'/);
   assert.equal(sql.trim().split(";").filter(Boolean).length, 1);
   await assert.rejects(() => buildConnectSql(good, ""));
 });
@@ -41,4 +42,6 @@ test("verification stops before storing when Google refuses", async () => {
   n = 5;
   const ok = async (u) => (String(u).includes("oauth2") ? { ok: true, json: async () => ({ access_token: "t" }) } : { ok: true, json: async () => ({ summary: "Vets" }) });
   assert.deepEqual(await verifyWithGoogle(good, ok), { calendarName: "Vets" });
+  const unnamed = async (u) => (String(u).includes("oauth2") ? { ok: true, json: async () => ({ access_token: "t" }) } : { ok: true, json: async () => ({}) });
+  assert.deepEqual(await verifyWithGoogle(good, unnamed), { calendarName: null });
 });
