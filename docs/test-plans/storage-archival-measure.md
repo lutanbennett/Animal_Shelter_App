@@ -16,7 +16,7 @@
 ## 1. Scope and risk
 
 - [x] Change is described in one sentence, and it matches what the backlog item asked for: measure what holds the space and price the options, building none of them
-- [x] Files/areas touched listed: `scripts/measure-storage.mjs`, `docs/decisions/2026-12-07-archival-strategy-options.md`, this plan
+- [x] Files/areas touched listed: `scripts/measure-storage.mjs`, `docs/decisions/2026-12-07-archival-strategy-options.md`, `docs/platform-files-registry.json` (the script declared read-only), this plan
 - [x] Cards affected identified: none; no app code changes
 - [x] Anything explicitly out of scope written down: no strategy, no deletion or move, no gauge change, no production run
 
