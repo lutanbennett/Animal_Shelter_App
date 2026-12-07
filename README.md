@@ -637,6 +637,10 @@ is kept (fourteen days under the daily job).
 node scripts/backup.mjs --env production
 ```
 
+**Can this machine reach the backups?** `node scripts/check-backup-reach.mjs --env production` resolves the configured folder
+with the backup token (read-only), says where it sits, and reports the newest dump. A missing token reads as NOT CHECKED. A
+wrong folder id is a wrong setting on that machine, not proof that backups stopped.
+
 `node scripts/check-backup-encryption.mjs` is the offline check of all this
 (round trip with a throwaway key, exclusions, no plaintext, no link); it needs
 no database or key of the shelter's.
