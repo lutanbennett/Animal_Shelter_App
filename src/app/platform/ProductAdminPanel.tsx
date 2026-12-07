@@ -39,6 +39,7 @@ import {
   requestShelterExport,
   listShelterExportRequests,
   type ExportRequestRow,
+  makeShelterExportLink,
   makeTrialShelter,
   convertTrialShelter,
   setShelterKey as renameShelterKey,
@@ -477,10 +478,19 @@ export function ProductAdminPanel({
       setExportRows((c) => ({ ...c, [s.id]: r.rows }));
     });
   };
-  const askExport = (s: ShelterRow, readable: boolean) => {
+  const [exportLinks, setExportLinks] = useState<Record<string, string>>({});
+  const askExport = (s: ShelterRow) => {
     startTransition(async () => {
-      const r = await call((id) => requestShelterExport(s.id, readable, id));
+      const r = await call((id) => requestShelterExport(s.id, id));
       say(`export:${s.id}`, r.ok, r.ok ? p.exportAsked : (r.error ?? ""));
+      if (r.ok) checkExports(s);
+    });
+  };
+  const makeLink = (s: ShelterRow, exportId: string) => {
+    startTransition(async () => {
+      const r = await makeShelterExportLink(exportId);
+      if (!r.ok) return say(`export:${s.id}`, false, r.error ?? "");
+      setExportLinks((c) => ({ ...c, [exportId]: new URL(r.url, window.location.origin).toString() }));
     });
   };
   // #cjnav. A plain yes: the card already says separately whether the shelter has an address and whether it is
@@ -1414,11 +1424,8 @@ export function ProductAdminPanel({
                 <h3 className={h4}>{p.exportTitle}</h3>
                 <p className="max-w-prose text-xs text-muted">{p.exportNote}</p>
                 <div className="flex flex-wrap items-end gap-3">
-                  <ActionButton icon={ACTION_ICONS.edit} variant="secondary" compact disabled={pending} onClick={() => askExport(s, false)}>
+                  <ActionButton icon={ACTION_ICONS.edit} variant="secondary" compact disabled={pending} onClick={() => askExport(s)}>
                     {p.exportAsk}
-                  </ActionButton>
-                  <ActionButton icon={ACTION_ICONS.edit} variant="secondary" compact disabled={pending} onClick={() => askExport(s, true)}>
-                    {p.exportAskReadable}
                   </ActionButton>
                   <ActionButton icon={ACTION_ICONS.edit} variant="secondary" compact disabled={pending} onClick={() => checkExports(s)}>
                     {p.exportCheck}
@@ -1427,9 +1434,39 @@ export function ProductAdminPanel({
                 {exportRows[s.id] && (
                   <ul className="flex max-w-prose flex-col gap-1 text-xs text-muted">
                     {exportRows[s.id].length === 0 && <li>{p.exportNone}</li>}
-                    {exportRows[s.id].map((x) => (
-                      <li key={x.id}>{p.exportLine(x.requested_at.slice(0, 16).replace("T", " "), x.status, x.readable, x.file_path, x.rows_exported, x.error)}</li>
-                    ))}
+                    {exportRows[s.id].map((x) => {
+                      const live = x.status === "done" && x.plain && !x.purged_at && !!x.expires_at && new Date(x.expires_at) > new Date();
+                      const state = x.status === "pending" ? p.exportState.pending
+                        : x.status === "claimed" ? p.exportState.claimed
+                        : x.status === "failed" ? p.exportState.failed(x.error ?? "")
+                        : live ? p.exportState.ready((x.expires_at ?? "").slice(0, 10))
+                        : x.plain ? p.exportState.gone
+                        : p.exportState.encrypted(x.file_path ?? "");
+                      return (
+                        <li key={x.id} className="flex flex-col gap-1">
+                          <span>{x.requested_at.slice(0, 16).replace("T", " ")}: {state}</span>
+                          {live && (
+                            <>
+                              {x.files.map((f) => (
+                                <a key={f} className="break-all underline" href={`/platform/export-file/${x.id}?f=${encodeURIComponent(f)}`}>
+                                  {p.exportDownload(f)}
+                                </a>
+                              ))}
+                              {x.has_link && <span>{p.exportLinkUsed(x.link_used.length, x.files.length)}</span>}
+                              <ActionButton icon={ACTION_ICONS.edit} variant="secondary" compact disabled={pending} onClick={() => makeLink(s, x.id)}>
+                                {p.exportMakeLink}
+                              </ActionButton>
+                              {exportLinks[x.id] && (
+                                <>
+                                  <span>{p.exportLinkNote}</span>
+                                  <input readOnly value={exportLinks[x.id]} onFocus={(ev) => ev.currentTarget.select()} aria-label={p.exportMakeLink} className="w-full rounded-md border border-border bg-transparent px-2 py-1" />
+                                </>
+                              )}
+                            </>
+                          )}
+                        </li>
+                      );
+                    })}
                   </ul>
                 )}
                 {note(`export:${s.id}`)}
