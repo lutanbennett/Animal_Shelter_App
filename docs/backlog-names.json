@@ -236,5 +236,6 @@
   "locwv": "Shelter export registry entry",
   "stgpr": "Storage figure not true on production",
   "stdrf": "Storage figure only goes up",
-  "bkprn": "Local dumps are never pruned"
+  "bkprn": "Local dumps are never pruned",
+  "xchkf": "Export leak check fails unnoticed"
 }
