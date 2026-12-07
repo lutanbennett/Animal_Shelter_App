@@ -46,6 +46,7 @@ import {
   setShelterNames,
   setShelterPrimaryHost,
   setShelterReceipts,
+  setShelterPlatformStorage,
   setShelterStorageAllocation,
   unmapShelterHost,
   setShelterHostAttach,
@@ -119,7 +120,7 @@ export type ShelterRow = {
   // corrected. The database decides; absent (a database before 0462) reads as not correctable.
   receipt_series_correctable?: boolean | null;
 };
-/** 0496 (#shqta): product_admin_storage(). on_platform false means the shelter uses its own Google, so no allocation applies. */
+/** 0496/0497 (#shqta): product_admin_storage(). on_platform is the console's own tickbox; the allocation applies only when it is ticked. */
 export type StorageRow = { shelter_id: string; on_platform: boolean; allocation_bytes: number; used_bytes: number; added_30d_bytes: number; counted_at: string | null };
 type ReceiptIssuer = { name?: string; addressLines?: string[]; registrationLines?: string[]; statementLines?: string[] };
 // What the receipts form starts from: the stored values (setShelterReceipts writes the same block under TH and US).
@@ -818,7 +819,7 @@ export function ProductAdminPanel({
                       );
                     })() : null;
     const section = "flex flex-col gap-2 border-t border-border pt-4";
-    const store = storage.find((r) => r.shelter_id === s.id && r.on_platform);
+    const store = storage.find((r) => r.shelter_id === s.id);
     const gb = (bytes: number) => (bytes / 1024 ** 3).toFixed(2);
     const allocationDraft = storageDrafts[s.id] ?? (store ? String(Math.round((store.allocation_bytes / 1024 ** 3) * 100) / 100) : "");
     const h4 = "text-sm font-semibold text-foreground";
@@ -909,6 +910,23 @@ export function ProductAdminPanel({
             {tab === "summary" && store && (
               <section className="flex flex-col gap-2 border-t border-border pt-4">
                 <h3 className="text-sm font-semibold text-foreground">{p.storageTitle}</h3>
+                <label className="flex min-h-11 items-center gap-2 text-sm md:min-h-9">
+                  <input
+                    type="checkbox"
+                    checked={store.on_platform}
+                    disabled={!canWrite || pending}
+                    onChange={(e) => {
+                      const on = e.target.checked;
+                      startTransition(async () => {
+                        const r = await call((id) => setShelterPlatformStorage(s.id, on, id));
+                        say(`storage:${s.id}`, r.ok, r.ok ? p.storagePlatformSaved : (r.error ?? ""));
+                      });
+                    }}
+                  />
+                  {p.storagePlatform}
+                </label>
+                {store.on_platform && (
+                <>
                 <p className="text-sm">{p.storageUsage(gb(store.used_bytes), gb(store.added_30d_bytes))}</p>
                 <p className="text-xs text-muted">{store.counted_at ? p.storageCounted(store.counted_at.slice(0, 10)) : p.storageNotCounted}</p>
                 <p className="max-w-prose text-xs text-muted">{p.storageNote}</p>
@@ -931,6 +949,8 @@ export function ProductAdminPanel({
                       {p.storageSave}
                     </ActionButton>
                   </form>
+                )}
+                </>
                 )}
                 {note(`storage:${s.id}`)}
               </section>
