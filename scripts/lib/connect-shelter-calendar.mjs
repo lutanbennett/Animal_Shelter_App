@@ -48,7 +48,8 @@ export async function verifyWithGoogle({ clientId, clientSecret, refreshToken, c
   const r = await fetchImpl(`https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(calendarId)}/events?maxResults=1`, { headers: { Authorization: `Bearer ${t.access_token}` } });
   const body = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(`This Google account cannot read calendar ${calendarId} (HTTP ${r.status}). Nothing was stored.`);
-  return { calendarName: body.summary ?? calendarId };
+  // The events list carries the calendar's own name as `summary`. Null when it does not: the screen then shows the id.
+  return { calendarName: typeof body.summary === "string" && body.summary.trim() ? body.summary.trim() : null };
 }
 
 const lit = (v) => (v == null || v === "" ? "null" : `'${String(v).replace(/'/g, "''")}'`);
@@ -57,15 +58,15 @@ const lit = (v) => (v == null || v === "" ? "null" : `'${String(v).replace(/'/g,
  * ONE statement, all-or-nothing. Matches the shelter by key and reports how many matched, so a mistyped key writes nothing. A
  * calendar_id already held by another shelter makes the unique index refuse the whole statement.
  */
-export async function buildConnectSql({ shelterKey, calendarId, clientId, clientSecret, refreshToken, accountEmail }, key = process.env.DRIVE_CREDENTIALS_KEY) {
+export async function buildConnectSql({ shelterKey, calendarId, clientId, clientSecret, refreshToken, accountEmail, calendarName }, key = process.env.DRIVE_CREDENTIALS_KEY) {
   const secretEnc = await encryptSecret(clientSecret, key); // throws without a key: never writes plaintext
   const tokenEnc = await encryptSecret(refreshToken, key);
   return `with s as (select id from shelters where key = ${lit(shelterKey)}),
 c as (
-  insert into shelter_calendar_credentials (shelter_id, calendar_id, oauth_client_id, oauth_client_secret_enc, refresh_token_enc, calendar_account_email, token_status, last_checked_at, last_error, dead_alerted_at, updated_at)
-  select id, ${lit(calendarId)}, ${lit(clientId)}, ${lit(secretEnc)}, ${lit(tokenEnc)}, ${lit(accountEmail)}, 'ok', now(), null, null, now() from s
+  insert into shelter_calendar_credentials (shelter_id, calendar_id, oauth_client_id, oauth_client_secret_enc, refresh_token_enc, calendar_account_email, calendar_name, token_status, last_checked_at, last_error, dead_alerted_at, updated_at)
+  select id, ${lit(calendarId)}, ${lit(clientId)}, ${lit(secretEnc)}, ${lit(tokenEnc)}, ${lit(accountEmail)}, ${lit(calendarName)}, 'ok', now(), null, null, now() from s
   on conflict (shelter_id) do update set calendar_id = excluded.calendar_id, oauth_client_id = excluded.oauth_client_id, oauth_client_secret_enc = excluded.oauth_client_secret_enc,
-    refresh_token_enc = excluded.refresh_token_enc, calendar_account_email = excluded.calendar_account_email, token_status = 'ok',
+    refresh_token_enc = excluded.refresh_token_enc, calendar_account_email = excluded.calendar_account_email, calendar_name = excluded.calendar_name, token_status = 'ok',
     last_checked_at = now(), last_error = null, dead_alerted_at = null, updated_at = now()
   returning shelter_id)
 select (select count(*) from s)::int as shelters_matched, (select count(*) from c)::int as credentials_written`;
