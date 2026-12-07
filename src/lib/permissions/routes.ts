@@ -171,6 +171,16 @@ export const ROUTES: readonly RouteEntry[] = [
     section: "operations",
   },
   {
+    // The residents' playing cards (#tapcd): its own activity, so printing can be given to one person.
+    path: "/enclosures/playing-cards",
+    activity: "facility.signage_print",
+    level: "read",
+    icon: NAV_ICONS.enclosures,
+    label: (t) => t.playingCards.title,
+    device: "any",
+    menu: false,
+  },
+  {
     path: "/management/dashboard",
     activity: "reports.dashboard",
     icon: LayoutDashboard,

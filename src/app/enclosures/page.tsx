@@ -312,6 +312,11 @@ export default async function EnclosuresPage(props: PageProps<"/enclosures">) {
               {t.enclosures.tagsTitle}
             </Link>
           )}
+          {can(perms, "facility.signage_print", "read") && (
+            <Link href="/enclosures/playing-cards" className="inline-flex min-h-11 items-center text-sm font-medium underline">
+              {t.playingCards.title}
+            </Link>
+          )}
           {hasMap && <ViewToggle map={showMap} />}
         </div>
       </div>
