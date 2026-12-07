@@ -217,6 +217,17 @@ async function calendarAccountEmail(db: ReturnType<typeof createAdminClient>, sh
   return data?.calendar_account_email ?? null;
 }
 
+/**
+ * Keeps the name Settings shows (0500) current from the poll's own events.list answer, whose `summary` is the calendar's name: no extra
+ * call to Google, and a calendar connected before names were stored gets one on the next run. Writes only when it differs. A shelter on
+ * the environment's calendar has no row, so nothing matches. A failure here never fails the poll.
+ */
+async function keepCalendarName(db: ReturnType<typeof createAdminClient>, shelterId: string, calendarId: string, name: string): Promise<void> {
+  const row = () => db.from("shelter_calendar_credentials");
+  const { data } = await row().select("calendar_name").eq("shelter_id", shelterId).eq("calendar_id", calendarId).maybeSingle<{ calendar_name: string | null }>();
+  if (data && data.calendar_name !== name) await row().update({ calendar_name: name }).eq("shelter_id", shelterId).eq("calendar_id", calendarId);
+}
+
 /** One shelter's poll: its calendar, its cursor, its visits. The cursor row names the shelter explicitly (a service-role run has no request shelter). */
 export async function pollShelterCalendar(shelterId: string, creds: CalendarCreds, origin: string | null): Promise<PollResult> {
   const result: PollResult = { configured: true, moved: 0, cancelled: 0, imported: 0, clashes: 0 };
@@ -257,7 +268,9 @@ export async function pollShelterCalendar(shelterId: string, creds: CalendarCred
         return result;
       }
       if (!res.ok) return await fail(`Calendar poll failed (${res.status}): ${await errorText(res)}`);
-      const body = (await res.json()) as { items?: GEvent[]; nextPageToken?: string; nextSyncToken?: string };
+      const body = (await res.json()) as { summary?: string; items?: GEvent[]; nextPageToken?: string; nextSyncToken?: string };
+      const name = body.summary?.trim();
+      if (page === 0 && name) await keepCalendarName(db, shelterId, calendarId, name).catch(() => undefined);
       if (!baseline) for (const event of body.items ?? []) await apply(event, shelterId, creds, origin, result);
       pageToken = body.nextPageToken ?? null;
       if (!pageToken) {

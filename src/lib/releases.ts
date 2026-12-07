@@ -70,7 +70,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
-  { text: "Settings now shows the name of the connected Google calendar. A calendar connected before this change shows its long code until it is connected again.", admin: true },
+  { text: "Settings now shows the name of the connected Google calendar. A calendar that was already connected may show its long code for a short while, until the app next checks the calendar.", admin: true },
   { text: "On that same screen, a photo that cannot be loaded now says so instead of leaving an empty space.", cards: ["adoption_news"] },
   { text: "Photos that people send through the news form on the adoption pages now show on the screen where you read them.", cards: ["adoption_news"] },
 ];
