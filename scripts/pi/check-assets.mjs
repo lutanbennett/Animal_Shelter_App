@@ -12,7 +12,7 @@
 import { fetchBytes } from "../lib/served-bytes.mjs";
 import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
-import { exitWith } from "../lib/exit.mjs";
+import { bail, runMain } from "../lib/exit.mjs";
 
 const args = process.argv.slice(2);
 const opt = (name, fallback) => {
@@ -26,39 +26,42 @@ if (!url) {
   process.exit(2);
 }
 
-async function fail(lines) {
+// Throws, so nothing after a fail() runs; runMain turns the throw into exit 1 (#ckast).
+function fail(lines) {
   console.error("check-assets: FAILED — the served stylesheet is not the one just built.");
   for (const l of lines) console.error("  " + l);
   console.error("  This is what a poisoned Cloudflare cache looks like: the app renders with no styling.");
   console.error("  Fix: Cloudflare dashboard → Caching → Configuration → Purge Everything, then run this again");
   console.error("  (docs/release-procedure.md, 'Purge the Cloudflare cache').");
-  await exitWith(1);
+  bail(1);
 }
 
-const page = await fetch(url, { redirect: "follow", headers: { "user-agent": "deploy-check-assets" } });
-const html = await page.text();
-const base = page.url;
-const hrefs = [...html.matchAll(/<link[^>]+href="([^"]*\/_next\/static\/[^"]+\.css)[^"]*"/g)].map((m) => m[1]);
-const unique = [...new Set(hrefs)];
-if (unique.length === 0) {
-  await fail([`fetched ${base} (HTTP ${page.status}, ${html.length} bytes) and found no /_next/static/*.css link in it`, "expected at least one stylesheet; the page may be an error or a login redirect"]);
-}
+await runMain(async () => {
+  const page = await fetch(url, { redirect: "follow", headers: { "user-agent": "deploy-check-assets" } });
+  const html = await page.text();
+  const base = page.url;
+  const hrefs = [...html.matchAll(/<link[^>]+href="([^"]*\/_next\/static\/[^"]+\.css)[^"]*"/g)].map((m) => m[1]);
+  const unique = [...new Set(hrefs)];
+  if (unique.length === 0) {
+    fail([`fetched ${base} (HTTP ${page.status}, ${html.length} bytes) and found no /_next/static/*.css link in it`, "expected at least one stylesheet; the page may be an error or a login redirect"]);
+  }
 
-const problems = [];
-for (const href of unique) {
-  const assetUrl = new URL(href, base);
-  const onDisk = join(dir, assetUrl.pathname.replace(/^.*\/_next\//, ""));
-  if (!existsSync(onDisk)) {
-    problems.push(`${assetUrl.pathname}: the page references it but ${onDisk} is not in this build`);
-    continue;
+  const problems = [];
+  for (const href of unique) {
+    const assetUrl = new URL(href, base);
+    const onDisk = join(dir, assetUrl.pathname.replace(/^.*\/_next\//, ""));
+    if (!existsSync(onDisk)) {
+      problems.push(`${assetUrl.pathname}: the page references it but ${onDisk} is not in this build`);
+      continue;
+    }
+    const expected = readFileSync(onDisk);
+    const { res, bytes: got } = await fetchBytes(assetUrl);
+    const cache = res.headers.get("cf-cache-status") ?? "none";
+    if (res.status !== 200 || !got.equals(expected)) {
+      problems.push(`${assetUrl.pathname}: expected 200 and ${expected.length} bytes, got HTTP ${res.status} and ${got.length} bytes (CF-Cache-Status: ${cache})`);
+    } else {
+      console.log(`check-assets: ok ${assetUrl.pathname} — ${got.length} bytes, identical to the build (CF-Cache-Status: ${cache})`);
+    }
   }
-  const expected = readFileSync(onDisk);
-  const { res, bytes: got } = await fetchBytes(assetUrl);
-  const cache = res.headers.get("cf-cache-status") ?? "none";
-  if (res.status !== 200 || !got.equals(expected)) {
-    problems.push(`${assetUrl.pathname}: expected 200 and ${expected.length} bytes, got HTTP ${res.status} and ${got.length} bytes (CF-Cache-Status: ${cache})`);
-  } else {
-    console.log(`check-assets: ok ${assetUrl.pathname} — ${got.length} bytes, identical to the build (CF-Cache-Status: ${cache})`);
-  }
-}
-if (problems.length) await fail(problems);
+  if (problems.length) fail(problems);
+});
