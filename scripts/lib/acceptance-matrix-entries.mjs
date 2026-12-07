@@ -1397,6 +1397,15 @@ export const ENTRIES = {
       expect: "Overdue is listed first, animals that arrived in the last 14 days are under New arrivals, upcoming doses follow, and nothing on the page can be changed.",
     },
   ],
+  files: [
+    {
+      activity: "Browse the shelter's files",
+      needs: "files.browse:read",
+      device: "both",
+      do: "Open Files, pick Residents, an animal, then one file.",
+      expect: "Only files the other cards allow are listed, the file opens, and nothing can be changed.",
+    },
+  ],
   translations: [
     {
       activity: "Translate a public text and see it on the website",

@@ -68,6 +68,7 @@ export type NewCardKey =
   | "approve_website"
   | "view_expenses"
   | "view_health_schedule"
+  | "browse_files"
   | "project_folders"
   | "suppliers"
   | "diet_settings"
@@ -516,6 +517,8 @@ const NEW_CARDS: Record<NewCardKey, NewCard> = {
     ],
     opens: "/management/health-schedule",
   },
+  // 2026-12-07 (#fbrow, 0494): opens the files page and nothing else. Which files show is decided by the cards that own each record.
+  browse_files: { includes: [], bundle: [{ activity: "files.browse", level: "read" }], opens: "/management/files" },
 };
 
 /** Titles of the new cards, from the dictionary; the eight jobs keep theirs under appHome.jobs. */
@@ -583,6 +586,7 @@ const NEW_CARD_LABEL: Record<NewCardKey, (t: Dictionary) => string> = {
   propose_website: (t) => t.appHome.cards.proposeWebsite,
   view_expenses: (t) => t.appHome.cards.viewExpenses,
   view_health_schedule: (t) => t.appHome.cards.viewHealthSchedule,
+  browse_files: (t) => t.appHome.cards.browseFiles,
 };
 
 export const CARDS: Record<CardKey, Card> = {
