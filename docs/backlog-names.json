@@ -1,4 +1,5 @@
 {
+  "tapcd": "Print sheet for resident tap cards",
   "advid": "Adopter update files never display",
   "ckast": "Asset check runs past its fatal",
   "83137": "Per-environment deploy secrets",
