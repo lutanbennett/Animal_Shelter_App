@@ -237,5 +237,6 @@
   "stgpr": "Storage figure not true on production",
   "stdrf": "Storage figure only goes up",
   "bkprn": "Local dumps are never pruned",
-  "xchkf": "Export leak check fails unnoticed"
+  "xchkf": "Export leak check fails unnoticed",
+  "wsadd": "Prepare for Google AI terms"
 }
