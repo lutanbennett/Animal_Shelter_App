@@ -1,4 +1,7 @@
 {
+  "xptok": "Export job needs a narrower token",
+  "xstat": "Export job status command crashes",
+  "dfnrg": "Deferred notes lost after one release",
   "shkey": "Leaving shelter gets plain files",
   "83137": "Per-environment deploy secrets",
   "kbase": "AI knowledge repository as we build",
@@ -227,7 +230,6 @@
   "adsgn": "Sign-post the adopter portal",
   "cstrn": "Show where the money goes",
   "bvsch": "Upcoming blood and vaccination report",
-  "shkey": "Shelter-held export key",
   "rnmcp": "Rename Workers, hosts, Pi to cooperjaidee",
   "d2cua": "File kinds the files page omits",
   "r7q41": "Receipt flags accept a repo path",
