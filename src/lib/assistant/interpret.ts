@@ -36,6 +36,7 @@ import {
   type LookupKind,
 } from "./llm-tools";
 import { cleanMentions } from "./mentions";
+import { likelyActions } from "./preselect";
 import { isWriteIntent, type AssistantTrace, type Draft, type ParseContext } from "./types";
 
 export type InterpretRows = Pick<
@@ -273,6 +274,54 @@ export function interpretTools(canWrite: boolean, holds: (activity: LevelKey) =>
     return needs === null || holds(needs);
   });
   return [LOOKUP_TOOL, ...actions, requestDetailsTool(actions)];
+}
+
+/**
+ * The part of an already permission-filtered list worth sending for these
+ * kinds. It can only remove: nothing is built here that `interpretTools` did
+ * not offer. When none of the likely actions is permitted, or nothing would be
+ * removed, the list comes back whole.
+ */
+export function narrowTools(permitted: LlmToolDef[], likely: ReadonlySet<string> | null): LlmToolDef[] {
+  if (!likely) return permitted;
+  const isAction = (t: LlmToolDef) => DRAFT_KINDS.includes(t.name as Draft["kind"]);
+  const actions = permitted.filter((t) => isAction(t) && likely.has(t.name));
+  if (actions.length === 0 || actions.length === permitted.filter(isAction).length) return permitted;
+  return [LOOKUP_TOOL, ...actions, requestDetailsTool(actions)];
+}
+
+/** Said to a model that answered in words when it had only been sent some of the tools. */
+export const WIDEN_NOTE =
+  "More action tools are now available. If one of them does what the sentence asks, call it; otherwise reply in one short sentence.";
+
+/**
+ * The tools to send first. Anything the exchange already shows decides it too,
+ * so a resumed sentence is never offered less than it had: a widened or
+ * mistaken leg stays wide, and an action already named stays on the list.
+ */
+function toolsToSend(
+  permitted: LlmToolDef[],
+  request: string,
+  rows: InterpretRows,
+  history: unknown,
+  messages: LlmMessage[],
+): LlmToolDef[] {
+  const parts = messages.flatMap((m) => m.content);
+  if (parts.some((p) => (p.type === "tool_result" && p.isError) || (p.type === "text" && p.text === WIDEN_NOTE))) {
+    return permitted;
+  }
+  const earlier = (Array.isArray(history) ? history.slice(-MAX_HISTORY) : [])
+    .map((h) => (h as HistoryLine | null)?.kind)
+    .filter((k): k is Draft["kind"] => DRAFT_KINDS.includes(k as Draft["kind"]));
+  const likely = likelyActions(request, rows, earlier);
+  if (likely) {
+    for (const p of parts) {
+      if (p.type !== "tool_call") continue;
+      const named = p.name === REQUEST_DETAILS ? String(p.input.action) : p.name;
+      if (DRAFT_KINDS.includes(named as Draft["kind"])) likely.add(named as Draft["kind"]);
+    }
+  }
+  return narrowTools(permitted, likely);
 }
 
 /**
@@ -727,8 +776,11 @@ export async function interpretSentence(input: {
   resume?: { state: unknown; answer: unknown };
 }): Promise<InterpretResult> {
   const { llm, rows } = input;
-  const tools = interpretTools(input.canWrite, input.holds);
-  const toolByName = new Map(tools.map((t) => [t.name, t]));
+  // Everything this login may use. Calls are checked against all of it; only
+  // part of it is sent (`tools` below), so a permitted action the model names
+  // without having been sent it is still honoured.
+  const permitted = interpretTools(input.canWrite, input.holds);
+  const toolByName = new Map(permitted.map((t) => [t.name, t]));
   const preface = historyPreface(input.history, rows);
   let messages: LlmMessage[] = [{ role: "user", content: [{ type: "text", text: input.request }] }];
   let usage = { inputTokens: 0, outputTokens: 0 };
@@ -741,6 +793,8 @@ export async function interpretSentence(input: {
     model = resumed.model || model;
   }
   let ledger = ledgerOf(messages);
+  // Held for the whole sentence so a local server can reuse what it has read; it only ever widens.
+  let tools = toolsToSend(permitted, input.request, rows, input.history, messages);
 
   const finish = (outcome: InterpretOutcome, errorKind?: string): InterpretResult => ({
     ok: false,
@@ -803,7 +857,13 @@ export async function interpretSentence(input: {
     ledger = ledgerOf(messages);
 
     if (response.stop === "refused") return finish("refused");
-    if (response.toolCalls.length === 0) return finish("no_draft");
+    if (response.toolCalls.length === 0) {
+      // It may have had nothing fitting to call: show it the rest before believing "none of these".
+      if (tools.length === permitted.length || leg === MAX_ROUNDS - 1) return finish("no_draft");
+      tools = permitted;
+      messages = [...messages, { role: "user", content: [{ type: "text", text: WIDEN_NOTE }] }];
+      continue;
+    }
 
     const results: LlmPart[] = [];
     let draft: Draft | null = null;
@@ -849,6 +909,8 @@ export async function interpretSentence(input: {
     }
     messages = [...messages, { role: "user", content: clip(results) }];
     ledger = ledgerOf(messages);
+    // A call that was refused may be a model reaching for a tool it was not sent.
+    if (results.some((p) => p.type === "tool_result" && p.isError)) tools = permitted;
     if (ask && ledger.malformed < MAX_MALFORMED) {
       // Counted as asked once it is shown; recounted from the answer on the way back.
       const shown = { ...ledger, asks: ledger.asks + 1 };
