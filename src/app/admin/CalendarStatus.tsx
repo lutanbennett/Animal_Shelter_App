@@ -4,7 +4,8 @@ import { getT } from "@/lib/i18n/get-t";
 /**
  * One line on Settings saying which calendar this shelter's vet visits go to and whether its connection works. Shows stored
  * status only (no call to Google). A shelter with no row is the fallback case (environment variables), not an error, so it
- * draws nothing. Admin only by the database function; the caller also gates on Admin.
+ * draws nothing. The raw calendar id shows only when the connection is broken, as something to quote when asking
+ * for help. Admin only by the database function; the caller also gates on Admin.
  */
 export async function CalendarStatus() {
   const { t } = await getT();
@@ -18,7 +19,7 @@ export async function CalendarStatus() {
         {dead ? c.failed : c.ok}
         {s.calendarAccountEmail ? <span className="text-muted"> ({s.calendarAccountEmail})</span> : null}
       </p>
-      {s.calendarId ? <p className="break-words text-xs text-muted">{c.calendarLabel}: {s.calendarId}</p> : null}
+      {dead && s.calendarId ? <p className="break-words text-xs text-muted">{c.calendarLabel}: {s.calendarId}</p> : null}
       {dead && s.lastError ? <p className="break-words text-xs text-muted">{s.lastError}</p> : null}
     </div>
   );
