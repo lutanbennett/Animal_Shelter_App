@@ -795,8 +795,9 @@ red after 4, the way `spare-clone.sh status` ages the clone.
 (`docs/decisions/2026-12-05-shelter-export-job.md`, migration `0487`). Every 10 minutes it claims the oldest pending request, runs
 `scripts/shelter-export.mjs` for that shelter, uploads the two **plain** files to the private Supabase bucket `shelter-exports`
 and deletes them from the drive at once. It deletes the stored copy after 7 days, or an hour after both files were taken through
-the link (`docs/decisions/2026-12-07-shelter-leave-export.md`). It uses `.env.deploy.production` (Management API token and the
-service-role key already there). **Updating an installed job** is the ordinary Pi deploy of the release that carries it, after
+the link (`docs/decisions/2026-12-07-shelter-leave-export.md`). It uses the Pi's `.env.deploy.production`: the service-role key for the request rows and the bucket,
+and `SUPABASE_DB_URL` for reading the shelter's rows with `psql`. The Pi holds **no** Management API token and must not be given one
+(`docs/decisions/2026-12-07-export-project-scoped-route.md`). **Updating an installed job** is the ordinary Pi deploy of the release that carries it, after
 `0495` is applied to production: the timer runs the script from the checkout, so no unit changes. Install, after `0487` is applied to production and the drive is mounted:
 
 ```

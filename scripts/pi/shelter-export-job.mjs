@@ -8,7 +8,8 @@
 // --plan writes nothing and runs nothing: it lists the pending requests and where each file would go.
 // --status prints the latest requests and how each went (read only).
 //
-// WHY A JOB ON THE PI: the export needs the Management API token and the age recipient, which only a machine holds
+// WHY A JOB ON THE PI: the export needs the database connection string (SUPABASE_DB_URL, one project; never the account-wide
+// Management API token) and the age recipient, which only a machine holds
 // (docs/decisions/2026-12-04-export-press-needs-a-job-connect-scripts-stay.md). Both come from .env.deploy.<env> in the repo,
 // the same file drive-mirror reads. This script never reads or prints either.
 // WHERE THE FILES GO (docs/decisions/2026-12-07-shelter-leave-export.md): a request from the console is PLAIN. The two files are
@@ -24,14 +25,16 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { loadEnv, parseEnvArg } from "../lib/env.mjs";
 import { unknownArgs, unknownArgsMessage } from "../lib/args.mjs";
-import { exitWith } from "../lib/exit.mjs";
+import { runMain } from "../lib/exit.mjs";
 
+// Every early finish is a `return <code>`: exitWith does not stop a script, so calling it mid-file fell through (#xstat).
+await runMain(async () => {
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const parsed = parseEnvArg(process.argv.slice(2));
 const argv = parsed.rest;
 const envName = process.argv.includes("--env") ? parsed.name : "production"; // the Pi's job is production unless told otherwise
 const unknown = unknownArgs(argv, { flags: ["--status", "--plan"], valued: ["--dest"] });
-if (unknown.length) { console.error(unknownArgsMessage("shelter-export-job", unknown)); await exitWith(2); }
+if (unknown.length) { console.error(unknownArgsMessage("shelter-export-job", unknown)); return 2; }
 const val = (f, d) => { const i = argv.indexOf(f); return i < 0 ? d : argv[i + 1]; };
 const DEST = val("--dest", process.env.MIRROR_DEST || "/mnt/lanna-mirror");
 const STALE_MS = 3 * 60 * 60 * 1000; // a claimed request older than this was interrupted (the unit's own timeout is 2h)
@@ -60,7 +63,7 @@ if (process.argv.includes("--status")) {
   const rows = await rest("GET", "shelter_export_requests", "select=id,subject_shelter_id,requested_at,readable,status,finished_at,file_path,rows_exported,error&order=requested_at.desc&limit=10");
   if (!rows.length) console.log("no requests yet");
   for (const r of rows) console.log(`${r.requested_at} ${await shelterKey(r.subject_shelter_id)} ${r.status}${r.readable ? " +readable" : ""}${r.file_path ? " " + r.file_path : ""}${r.error ? " ERROR: " + r.error : ""}`);
-  await exitWith(0);
+  return 0;
 }
 
 // A claimed row nobody finished (the Pi lost power mid-run) would block the shelter's next request for ever: the table allows one open request.
@@ -111,10 +114,10 @@ if (process.argv.includes("--plan")) {
   console.log(`shelter-export-job --plan (${envName}): ${pending.length} pending request(s); nothing copied or written.`);
   for (const p of pending) console.log(`  ${await shelterKey(p.subject_shelter_id)}${p.readable ? " (+readable)" : ""} -> ${path.join(DEST, "_exports", "<key>-<time>")}`);
   console.log(`  destination ${fs.existsSync(DEST) ? "is there" : "is MISSING (a real run would fail every request)"}`);
-  await exitWith(0);
+  return 0;
 }
-if (!pending.length) { console.log("shelter-export-job: nothing asked for."); await exitWith(0); }
-if (!fs.existsSync(DEST)) { console.error(`shelter-export-job: ${DEST} is not there (is the encrypted drive mounted?). Requests stay pending.`); await exitWith(1); }
+if (!pending.length) { console.log("shelter-export-job: nothing asked for."); return 0; }
+if (!fs.existsSync(DEST)) { console.error(`shelter-export-job: ${DEST} is not there (is the encrypted drive mounted?). Requests stay pending.`); return 1; }
 
 let failed = 0;
 for (const p of pending) { // one at a time, oldest first
@@ -154,4 +157,5 @@ for (const p of pending) { // one at a time, oldest first
     console.error(`shelter-export-job: ${key ?? p.subject_shelter_id} FAILED: ${e.message}`);
   }
 }
-await exitWith(failed ? 1 : 0);
+return failed ? 1 : 0;
+});

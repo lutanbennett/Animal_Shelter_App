@@ -2,7 +2,7 @@
 // README "Backups" -> "Exporting one shelter". docs/decisions/2026-11-17-per-shelter-export.md.
 //
 //   node scripts/shelter-export.mjs --shelter lanna --out C:\Temp\lanna-export [--env test|uat|production]
-//       reads through the Management API, writes ONE age-encrypted SQL file (never plaintext), prints a count per table
+//       reads from the database (SUPABASE_DB_URL if set, else the Management API; lib/export-sql.mjs), writes ONE age-encrypted SQL file (never plaintext), prints a count per table
 //   node scripts/shelter-export.mjs --shelter lanna --prove [--port 55433]
 //       the proof: exports, then loads the export (in memory, ephemeral key) into an empty throwaway PostgreSQL
 //       server and checks (a) every row is there, (b) no other shelter's row is, (c) every foreign key resolves
@@ -32,6 +32,7 @@ import { ExitRequest, bail, runMain } from "./lib/exit.mjs";
 import { insideRepoMessage } from "./lib/outside-repo.mjs";
 import { unknownArgs, unknownArgsMessage } from "./lib/args.mjs";
 import { settleShelterRef } from "./lib/shelter-ref.mjs";
+import { NO_ROUTE, directConnection, directSql, exportRoute, findPsql } from "./lib/export-sql.mjs";
 
 async function main() {
 
@@ -57,8 +58,18 @@ if (refusal) fail(refusal);
 const plainNo = plainAsked ? plainRefusal({ requestId: plainFor, outDir, prove, readable }) : null;
 if (plainNo) fail(plainNo);
 const env = loadEnv(envName);
-if (!env.SUPABASE_ACCESS_TOKEN) fail("SUPABASE_ACCESS_TOKEN is required.");
+const route = exportRoute(env);
+if (!route) fail(NO_ROUTE);
 const ref = projectRef(env);
+let direct = null;
+if (route === "direct") {
+  const conn = directConnection(env.SUPABASE_DB_URL, ref);
+  if (conn.error) fail(conn.error);
+  const psqlExe = findPsql();
+  if (!psqlExe) fail("SUPABASE_DB_URL is set but psql was not found. Install PostgreSQL's command-line tools or set PG_BIN.");
+  direct = directSql({ psql: psqlExe, ...conn });
+}
+console.log(`Database route: ${direct ? "direct connection (SUPABASE_DB_URL)" : "Management API"}`);
 
 let recipients;
 let identity = null;
@@ -317,6 +328,9 @@ async function schemaSql() {
 }
 
 async function sql(query) {
+  if (direct) {
+    try { return await direct(query); } catch (e) { fail(e.message); }
+  }
   let res;
   for (let attempt = 1; ; attempt++) {
     try {
