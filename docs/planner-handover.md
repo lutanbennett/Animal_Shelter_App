@@ -1,255 +1,175 @@
-# Planner handover — edition `783`, 2026-12-07
+# Planner handover — edition `784`, 2026-12-08
 
-**A DELTA against `782`.** It covers **nine planned streams, all three batches of one plan, all merged
-the same day, with a complete set of nine clean usage readings.** Zero PRs open at the time of writing.
+**A DELTA against `783`.** It covers **fourteen planned streams across TWO plans** — the whole of
+2026-12-07 (eight merged PRs; one stream opened none) and the first six of 2026-12-08 — because the nine
+mark was passed on 2026-12-07 and the edition was not written. **That is the first thing to know about
+this edition: it is late, and it was written when Lutan asked for it rather than when the counter said
+so.** Zero PRs open at the time of writing, other than this one.
 
-**Nothing in `780`'s machine-load, Defender or archiving sections was re-measured, and neither `781` nor
-`782` re-measured them; treat those readings as dated rather than disproved.**
+**Nothing in `780`'s machine-load, Defender or archiving sections was re-measured, and `781`–`783` did
+not re-measure them either; treat those readings as dated rather than disproved.**
 
 ---
 
 ## FOR YOUR FIRST TURN
 
-- **PRODUCTION IS TWO MIGRATIONS BEHIND, AND THE FIGURE MOVED WHILE I WAS WRITING THIS LINE.**
-  `node scripts/apply-migrations.mjs --status --env production`, 2026-12-07, against `origin/main
-  a4d4d5a22`: **496 applied, 2 not applied — `0496_storage_allocation.sql` and
-  `0497_uses_platform_storage.sql`.** `0496` came from `#2158` this morning; **`0497` arrived from the
-  `storage-flag` branch about an hour later, while this edition was being drafted**, and my first
-  version of this line said "one migration" because that was true when I measured it. **That is the
-  lesson, not the number:** `782` exists because `781` led with a ten-migration figure that was hours
-  old, and the same thing nearly happened again inside a single turn. **Re-run it yourself before you
-  quote it**, and remember the runner applies everything pending, so "one migration" has been several
-  before.
-- **TODAY'S PLAN IS COMPLETE. NINE SET UP, NINE MERGED, NOTHING OPEN.** Batch 1 —
-  `files-page-browser` **#2146**, `instrument-record-fix` **#2144**, `backup-path-guard` **#2145**;
-  batch 2 — `shelter-trial-demo` **#2152**, `platform-rename-order` **#2150**,
-  `google-ai-opportunities` **#2149**; batch 3 — `calendar-name-on-settings` **#2156**,
-  `backup-folder-reachable` **#2157**, `files-storage-allocation` **#2158**. `.plan-day.md` holds the
-  tables. **Nothing from this plan is resumable or owed; plan the next nine from the backlog.**
-- **64 open items, each tagged and named** (`check-backlog-waiting: ok`). **No open PR.** The backlog
-  page was republished at 64 with both sync directions zero first.
-- **Lutan's own hands, and I checked each one rather than copying it forward:**
-  - **`#bktok` — trash ONE folder.** `Backups` under **Production (lanna) / Admin** in the
-    `cooperjaidee09` Drive. **The `Backups` folder at the top of that My Drive must NOT be touched: it is
-    every current backup**, and the two have the same name. The other two parts of that item are done.
+- **PRODUCTION IS FIVE MIGRATIONS BEHIND, AND THIS IS A FRESH MEASUREMENT, NOT `783`'S.** Measured
+  2026-12-08 against `origin/main 1a7a5caec`: **498 applied, 5 pending — `0498`, `0499`, `0500`, `0501`,
+  `0502`.** `783` said two (`0496`, `0497`); those are now applied and five more have arrived.
+  **Re-run it yourself before you quote it** — `node scripts/apply-migrations.mjs --status --env
+  production`, **bare, with no `cd` prefix and no pipe**, or the classifier refuses it. The runner
+  applies everything pending, so "five migrations" is one command, not five.
+- **APPLYING THEM IS NOT HIS.** `apply-migrations.mjs --env production` is Claude's; only the **Worker
+  deploy** is his, by his instruction of 2026-10-02. Do not list this under his hands, as earlier
+  editions have.
+- **2026-12-08'S PLAN: SIX MERGED, BATCH 3 SET UP AND NOT OPENED.** Batch 1 — `files-flat-view`
+  **#2180**, `onboarding-wizard` **#2181**, `backup-folder-origin` **#2179**; batch 2 —
+  `translations-by-language` **#2182**, `drive-tree-convention` **#2183**, `extract-accuracy-test`
+  **#2184**. Batch 3's worktrees and briefs exist — `spending-tally` (3008, carries `0503`),
+  `files-page-kinds` (3009), `move-scripts-no-dumps` (3010) — **and no session has been opened for any
+  of them.** `.plan-day.md` holds the tables.
+- **58 open items, each tagged and named.** Both sync directions read zero. **The backlog PAGE has not
+  been republished since 2026-12-07** — he was offered it twice and said not now, so it is stale by
+  roughly a dozen edits. Offer it once; do not press it.
+- **Lutan's own hands, re-checked rather than carried forward:**
+  - **`#bktok` is DONE and must come off the list.** The 16 old dumps were trashed; `783` still listed
+    it. **It is also how `#bkwho` was found** (below).
   - **The production Worker deploy**, by his standing instruction of 2026-10-02.
   - **`CLOUDFLARE_WORKERS_DOMAIN_TOKEN`, still set nowhere** (what `#shdom` and `#lcalg` wait on).
   - **The three Supabase auth mail templates.**
-  - **`#acctm`'s Google account moves** — still not done. Measured 2026-12-07: the repository is still
-    `lutanbennett/Animal_Shelter_App`, public, with the same six Actions secrets, so the GitHub move has
-    not happened. **Cloudflare and Resend cannot be read from a worktree and are NOT established either
-    way.** Its title had promised the moves *"on 2026-12-06"*; that is corrected, with the measurement in
-    the body where the 320-character title limit requires it.
-  - **`#qr3dp`'s print run, outdoor phone scan and weathered sample**, and the look at the MakerWorld
-    licence page.
-  - **`0496` and `0497` on production are NOT his.** `apply-migrations.mjs --env production` is the
-    planner's, run **bare** (a `cd` prefix or a pipe and the classifier refuses it). Only the deploy is
-    his. See `#stgpr`, which was written when only `0496` was outstanding and now needs `0497` beside it.
-- **The release of `0.54.1` (#2154, #2155) is another chat's and I did not measure its deploy state.**
-  Do not report it either way without reading it.
+  - **`#acctm`'s Google account moves — still not done, measured 2026-12-08:**
+    `gh repo view lutanbennett/Animal_Shelter_App --json owner` returns `lutanbennett`, so the GitHub
+    transfer has not happened. **Supabase and Cloudflare are a look at those dashboards and are NOT
+    established either way** — do not report them as checked.
+  - **`#qr3dp`'s print run, outdoor phone scan and weathered sample.**
+  - **`#dvtwo` is DONE** — the director's Drive copy was trashed and the item ticked on 2026-12-08.
 
 ---
 
-## THE BAND EXPERIMENT FIRED, 2 OF 2 — THE MOST USEFUL RESULT IN THIS EDITION
+## HIS NEW RULE, AND IT CHANGES WHAT A BATCH MAY CONTAIN
 
-**The hypothesis, formed after batch 1 and written down before batch 3 was banded:** both quick wins came
-in about 20k over a 143–170k band while the floor had risen about 14k, so **most of each overrun was the
-floor and not the brief** — and the remedy was to raise the short rows, **not** to shift the table.
+**Lutan, 2026-12-08:** *"A lesson here for streams that require AI testing, they should be done outside
+of normal batch work when the PC is quiet."* **And his own correction minutes later, which is the half
+that must not be lost:** *"If it's on another device it's fine but this PC is trying to do builds in
+parallel with AI testing and it struggles to do both."*
 
-**Batch 3 was banded on that hypothesis**, at 150–180k and 160–195k instead of the table's 143–170k and
-145–180k. **Both landed inside: 164,817 and 176,993.**
+**So it is a CONTENTION rule, not a ban on planning AI work**, and it expires the day a model runs
+somewhere else. Filed as **`#aiqpc`** with the full reasoning, because a rule recorded only in a
+decision file does not reach the planner — which is exactly how *"analyse by card, not by role"* was
+broken within an hour of being written down.
 
-| row | table says | today's readings | proposed |
-| --- | --- | --- | --- |
-| Quick win (1–3 files) | 143–170k | 192,644 · 190,338 — both over ~20k | **185–215k** (two readings) |
-| An AUDIT or REPORT, wide but shallow | 145–190k | 196,359 · 206,749 — both over | **180–215k** (two readings) |
-| Ordinary well-briefed stream | 146–175k | nothing banded there today | **leave it** |
-| Medium and above | — | #2146 inside, #2158 over 19k, #2152 over 22k | **leave it** |
+**What it cost before he said it, and the cost was not the slowdown.** `extract-accuracy-test` held two
+8B models warm at once (Ollama keeps one resident ~5 minutes after use) while a sibling ran `next
+build`: **13.8 GB of models plus 5.2 GB of build on a 32 GB machine, free memory 0.7 GB, swapping.** He
+noticed it as a general slowdown and asked what had started. **Every timing taken in that window
+measured the swap rather than the model and had to be discarded** — the same fault that cost a bisect
+stream on 2026-11-02, already in `CLAUDE.md` for Lighthouse and not previously extended to local models.
 
-**DO NOT SHIFT THE REST OF THE TABLE, and this is now the second day that distinction has held.** The
-skill already records nine streams disproving the inference that a floor move implies a whole-table move;
-today adds two more on the other side of it. **Each scale row was measured from actuals, and every actual
-already contains whatever the floor was on its day.** Change the rows the evidence covers.
+**Three practical consequences for you:**
 
-**The three that still overran are the biggest builds, and that is a briefing question, not a floor one:**
-`shelter-trial-demo` +22k, `files-storage-allocation` +19k, and the two measurement streams. **Do not
-raise effort to fix an overrun; the cure is a tighter brief.**
-
----
-
-## THE FLOOR — 101.1–103.0k, and THREE streams landed on the same number
-
-| stream | tokens | messages | floor |
-| --- | --- | --- | --- |
-| `files-storage-allocation` | 268,579 | 167,486 | **101,093** |
-| `instrument-record-fix` | 192,644 | 91,177 | 101,467 |
-| `backup-path-guard` | 190,338 | 87,989 | **102,349** |
-| `calendar-name-on-settings` | 164,817 | 62,468 | **102,349** |
-| `backup-folder-reachable` | 176,993 | 74,644 | **102,349** |
-| `files-page-browser` | 246,602 | 143,941 | 102,661 |
-| `shelter-trial-demo` | 282,386 | 179,361 | 103,025 |
-
-**Seven of the nine; `platform-rename-order` and `google-ai-opportunities` posted figures but their
-`messages` were not captured.** It was 87.2–91.6k on 2026-11-21, **so it has risen about 13k**, and
-today's range is tighter than yesterday's 101.5–105.0k.
-
-**Three streams landed on exactly 102,349** — different work, different band rows, different setup times —
-and `instrument-record-fix` repeated 101,467 from a different stream the day before. **The skill says
-record the repeats and OFFER NO CAUSE, so none is offered.** One coincidence to state as **unestablished,
-never as a finding**: the auto-compact window on 1M models dropped to 400k on 2026-12-02. **Whether that
-is related is not established.**
-
-**Re-derive it tomorrow from tomorrow's complete set. Never carry it forward.**
+- **Never plan a model-running stream beside streams that build.** `#slow5` was pencilled into
+  2026-12-08's batch 3 and had to be swapped out for `#mvdmp` **because of his own rule** — that swap is
+  his, not a re-plan.
+- **Diagnosing a slowdown on his PC: look at MEMORY first, not CPU.** CPU read 100% and was the symptom;
+  0.7 GB free of 31.8 was the cause. `ollama ps` and working-set size answer it in one call.
+- **Accuracy survives a swapping window; timings do not.** Say which you are keeping.
 
 ---
 
-## `782`'s CARRIED PROCESS FAULT WAS THE RIGHT FIX: 9 OF 9
+## THE STREAM THAT PAID FOR ITSELF, AND THE ONE FINDING WORTH CARRYING
 
-`782` changed one word — **read a merged PR's `stream-usage:` comment when the PR MERGES, not when the
-worktree is cleared.** Today **all nine comments were present and read**, several within minutes of
-merging, and every merged worktree of batches 2 and 3 was cleared by its own session, often before this
-planner looked. **Under the old rule several of those nine figures would have been lost**, exactly as
-`#2140`'s was on 2026-12-06, when its session was gone before anyone read it.
+`extract-accuracy-test` (**#2184**) answered `#xtrac`: **can a local model read the fields off a lab
+report?** **Yes, with one sharp exception.** Lab values **120/120**, bill totals **24/24**, and no model
+ever refused a field that was there. **Dates are the weak field** — of 12, the text model got 5 cold and
+**12 when given layout notes**; the image model 2 cold, 7 guided, and **0 of 4 Thai-calendar dates.**
 
-`docs/decisions/2026-11-17-usage-comment-check-before-clearing.md` **still ties the read to clearing** and
-is now worked around in prose by two editions running. It is worth correcting in the file.
+**The finding that matters more than the headline:** layout notes cut silent wrong answers from 13 to 4.
+**Lutan predicted it before it was measured** — *"the accumulated knowledge is the asset, not the
+model"* — and it is now measured. **Quote it with the stream's own caveat:** it wrote those notes knowing
+where the traps were, so **that is an upper bound, not a forecast.**
 
----
-
-## A BRIEF'S OPEN QUESTION BEAT A PLANNER'S GUESS — KEEP WRITING THEM AS QUESTIONS
-
-**`#trial` was expected to need a migration and took none.** Its brief put the card question as a
-*question* in the numbered deliverables — can a demo guest hold ordinary view cards, or does this need a
-seventy-third card and therefore a migration? — rather than as a design. **The stream settled it the cheap
-way**: `src/lib/auth/demo-guest.ts`, no new card, nothing for `check-cards-count.mjs` to assert, no
-migration at all.
-
-**This is the skill's rule paying for itself:** *"a brief that says what the planner has not established
-gets corrected; one that asserts gets obeyed."* Had the brief asserted a card, the stream would have
-built one.
-
-**The same shape resolved a real collision in batch 3.** Both `#shqta` and `#calid` wanted a migration,
-and **two in one batch is what broke CI on 2026-11-25** (#1880/#1881). The slot went to `#shqta`, where
-the allocation column *is* the item; `#calid` was scoped to the path that needs no schema — hiding the raw
-id while the connection is healthy, which is what Lutan actually complained about — and its stored-name
-half was reported as needing the next slot. **Both shipped. Neither waited.**
+**Filed from it:** **`#dtcnv`** (have the model copy the date as printed and a script convert it — the
+*model reads, script writes and refuses* pattern, and a Buddhist-era year is arithmetic a script does
+perfectly and a model guesses); notes on **`#z04wr`** (one 8B model ≈ 7 GB; a text page ~50 s, a
+**scanned** page ~3.7 min, CPU only — **an input to the buy decision, not an argument to buy**, and
+document reading is a different workload from the assistant); and on **`#slow5`** (`qwen3-vl:8b`
+**ignores `think: false`** but a pre-filled closed think block works — check the flag took effect before
+recording any figure).
 
 ---
 
-## AND THE OTHER HALF OF THE SAME LESSON: WHERE MY BRIEF ASSERTED, IT WAS WRONG WITHIN THE HOUR
+## WHAT I GOT WRONG, SO YOU DO NOT REPEAT IT
 
-**`#2158` shipped and `#2159` corrected it about an hour later, and the cause was a line in my brief.**
-
-The brief told the stream to read the allocation *"**only** when the shelter is on platform storage
-(`uses_environment_google`)"* and offered `0467` and its unique index as the evidence. **The column
-exists and the index exists, so the assertion looked measured.** What I never checked was whether it
-still *identifies* the right shelter: `drive-move-to-platform-account.mjs` writes the moved shelter a
-Google connection row of its own, so **the one shelter actually on the platform account read as being
-on its own Google** — and would have been shown the whole account's figure, which is the exact fault
-the item was raised to fix.
-
-**The stream obeyed the brief, as it should have.** `#2159` replaced the guess with
-`shelters.uses_platform_storage`, which the product administrator ticks on the console — whose storage
-it is, is now **said rather than inferred**. Its migration header states that it chooses which figure
-is shown, **grants nothing and is read by no upload**, so it is a display choice and not coded
-security.
-
-**Three things to take from it, and the first is the one that would have caught it:**
-
-- **A column's existence is not evidence that it still means what it meant.** `0467` was true when it
-  was written; the Drive move changed what the column implies, and nobody re-read it. **Name the
-  column AND the question — "how does the app know whose storage this is?" — and let the stream settle
-  it.**
-- **It is the exact mirror of the section above.** `#trial`'s brief asked a question and the stream
-  answered it more cheaply than I would have; `#shqta`'s brief asserted a mechanism and the stream
-  built on it. **Same planner, same day, opposite outcomes, and the only difference was question
-  versus assertion.**
-- **`#stgpr` was corrected the same hour** and its production sequence changed shape, not just length:
-  two migrations, **and a console tick that is Lutan's and that nothing else can do**, before the
-  backfill.
+- **A BRIEF WRITTEN FROM AN ITEM'S OWN PROSE GETS OBEYED AND IS SOMETIMES WRONG.** `account-ownership-read`
+  (2026-12-07) was briefed from `#acctm`'s stale text asserting two facts were unread; they had been read
+  the day before and committed. The stream stopped at step zero, correctly, and opened no PR. **Cost: one
+  stream's setup. A briefing defect, not a stream defect.**
+- **IT HAPPENED AGAIN THE NEXT DAY, AND THE SECOND TIME I CAUGHT IT.** `#mulng`'s `STILL OPEN` list was
+  stale in two places — `0493` had already made the public views per-language and
+  `src/lib/translations/queries.ts:33` already asks for a language. **What the item did not mention was
+  the real blocker: a dedicated Thai COLUMN per field**, 51 migration files mentioning `name_th`. The
+  brief handed that over as evidence to confirm or contradict. **The lesson both times: an item is a
+  claim about the past, never evidence about now — open the file.**
+- **A BRIEF THAT ASKS FOR A MEASUREMENT MUST SAY WHO ELSE IS ON THE MACHINE.** Mine told
+  `extract-accuracy-test` to *record* the machine load and not to benchmark during a build, but never
+  told it to run one model at a time. **Recording a constraint is not imposing one.**
+- **Two streams of 2026-12-07 overran their bands and both were batch 3's**: `export-check-clean`
+  188,577 against 150–185k (**over by 2%**, on the day's narrowest band at 35k wide) and
+  `files-explorer-folders` 232,477 against 185–220k (**6%**). **A narrow band is the likeliest to be
+  missed, and 2% is not evidence about estimating.**
 
 ---
 
-## WHAT THIS EDITION CLOSES, AND ONE THING IT DOES NOT
+## FIGURES
 
-- **`776`'s carry-over is DECLARED ABANDONED, with evidence.** It had been passed forward unread across
-  **seven editions**. Read in full from `6156113ca` and checked line by line: the `0.52.0` deploy (we are
-  on `0.54.1`), `#tstrm`, `#cpstr` and `#pcedt` are all **ticked**; the root-owned test deploy was
-  **filed and ticked as `#tsrot`**; and the fourteen leftover worktrees are now two. **All six had closed
-  themselves. Stop carrying it.** Reading it cost one `git grep` and four `grep`s, against seven editions
-  of carrying a line that said *"read it or declare it abandoned"*.
-- **The "99 stale `waiting:` tags" figure stays abandoned.** `check-backlog-waiting` reports 64 open
-  items, each tagged and named. **Nobody established what the 99 counted. Do not quote it.**
-- **STILL NOT VERIFIED, and I am being explicit that I did not check it: `781`'s seven stream findings.**
-  `782` carried this unchecked too. **Today proves the check is worth running** — `#2158` re-reported the
-  `check-shelter-export.mjs` fault, and it was already open as `#locwv`, so checking first stopped a
-  duplicate. **Check before you re-file.**
+**2026-12-07, a complete set of nine — five in band, two over, one not a reading, one unmeasured:**
+`script-path-guards` 194,094 (185–220k, in); `language-detect-author` 187,105 (165–200k, in);
+`calendar-name-stored` 192,881 (165–200k, in); `storage-archival-measure` 210,324 (185–220k, in);
+`admin-nav-groups` 184,177 (180–215k, in); `export-check-clean` 188,577 (150–185k, **over**);
+`files-explorer-folders` 232,477 (185–220k, **over**); `shelter-subdomain-day-one` 153,013
+(**`compacted=yes`, NOT a reading**); `account-ownership-read` **unmeasured, no PR**.
 
----
+**THE FLOOR IS 101–103k FOR A THIRD DAY, AND THE BAND TABLE'S FLOOR ROW IS SEVENTEEN DAYS OLD.**
+2026-12-07's complete set: 101,067 / 101,462 / 101,499 / 102,344 / 102,344 / 102,656 / 102,656 /
+103,057. **Two exact repeats again** (102,344 twice, 102,656 twice) across different briefs, work and
+file counts — **record the repeats and offer no cause.** `783` read 101.1–103.0k. The table says
+`~87.2–91.6k`, measured 2026-11-21. **It is overdue re-measurement, and shifting it does NOT license
+shifting the scale rows** — those were measured from actuals, each already containing its own day's
+floor, and nine streams once disproved that arithmetic.
 
-## THREE FINDINGS FILED FROM THE MERGED PR BODIES
-
-A stream can report; only the planner can file. All three went into **Architecture**, beside `#shqta`, by
-a script that proved the section before writing.
-
-- **`#stgpr` — the one that matters.** The storage gauge shipped and is correct on dev, but `0496` is
-  unapplied on production and the backfill has never run, so **Lanna's tile under-reports**. It says so on
-  its own face, and **the release note was correctly held back** rather than promising a figure that is
-  not yet true (`docs/decisions/2026-10-11-release-note-truth-rule.md`). Three steps in order: apply
-  `0496`, run the backfill with production values, **then** write the note.
-- **`#stdrf`** — the figure only ever goes up. The backfill and the per-upload recording both add, so a
-  file deleted by hand in Drive stays counted for ever. **Not urgent, nothing breaks**, and the item says
-  to measure the drift before building anything.
-- **`#bkprn`** — nothing prunes the local production dumps on his PC. **The local backup is deliberate and
-  must not be "fixed" towards Drive**; this is accumulation only, and **those dumps are his files.**
-
-**`#bktok` was also renamed** with `BACKLOG_RENAME_ALLOW=1`, deliberately: its old name said the backup
-token could not see its folder, and since `#2157` it can. **The flag was read before it was taken** —
-`docs/decisions/2026-11-23-backlog-names-on-the-backlog-branch.md` says *"a rename is still a decision
-rather than drift"*, which is what this was.
+**2026-12-08 LAGS BY DESIGN: only `extract-accuracy-test` has a figure** — 214,763 against 175–215k,
+just inside, but **`rescoped=yes`** (I corrected its brief twice mid-flight), so it is **not evidence
+about estimating in either direction.** **#2179, #2180, #2181, #2182 and #2183 have no figure yet**;
+read them next morning from their PR comments, which do not expire.
 
 ---
 
-## TWO READING FAULTS OF MINE, BOTH CAUGHT BEFORE THEY REACHED HIM
+## STREAMS THIS EDITION COVERS
 
-**Worth more than a clean report, because both are cheap to repeat.**
+**2026-12-07 (8 merged PRs of 9 planned):** #2166 `script-path-guards`, #2167 `language-detect-author`,
+#2170 `calendar-name-stored`, #2171 `storage-archival-measure`, #2172 `admin-nav-groups`, #2174
+`export-check-clean`, #2176 `files-explorer-folders`, #2178 `shelter-subdomain-day-one`.
+`account-ownership-read` **opened no PR** and does not count.
 
-1. **I read an item from the Backlog worktree while it was three merged PRs behind `main`**, and nearly
-   reported that `#2157` had failed to reword `#bktok`. It had reworded it, correctly, and re-tagged it
-   `waiting:lutan` with a proof line. **`CLAUDE.md`'s "neither checkout is right until both directions of
-   the sync have run" is usually read as a rule about publishing the page. It applies just as much to
-   READING a single item.**
-2. **The `commit-msg` hook refused a commit of mine that carried another session's uncommitted `#z04wr`
-   reword**, and it was right to. **The shared Backlog worktree collects other sessions' half-finished
-   edits**, and this is now the second day it has happened. **Commit theirs on its own, with attribution,
-   then yours** — never bundle it under `BACKLOG_COMMIT_ALLOW_UNNAMED=1`, which is what the refusal
-   tempts you towards.
+**2026-12-08 (6 merged):** #2179 `backup-folder-origin`, #2180 `files-flat-view`, #2181
+`onboarding-wizard`, #2182 `translations-by-language`, #2183 `drive-tree-convention`, #2184
+`extract-accuracy-test`.
 
----
-
-## LEFTOVERS: NOTHING FOR THE PLANNER TO CLEAR
-
-Every merged worktree of batches 2 and 3 was cleared by its own session. **Two remain and both are HELD by
-live sessions — ask, do not tear either down:**
-
-- **`export-db-route` (3002)** — another chat's, 3 ahead, 1 unpushed, session working. **Not this plan's.**
-- **`files-storage-allocation` (3005)** — its session merged `#2158` and then moved on to a second
-  branch, `claude/storage-flag`, **which merged while this edition was being written** and brought
-  `0497_uses_platform_storage.sql` with it. **Neither branch is this plan's work beyond `#2158`, and
-  neither is a leftover.** When I first read it the branch was 1 ahead with no PR, which is normally the
-  finish-line fault; it was mid-flight, and waiting one turn before saying so was the right call.
+**NOT counted, because a plan did not create them** (`#2168` `storage-note`, `#2169`
+`adopter-files-display`, `#2173` `assistant-tool-trim`, `#2175` `playing-card-sheet-schema`, `#2177`
+`playing-card-sheet`). **Reset the counter to zero from this edition.**
 
 ---
 
-## WHAT THIS EDITION DOES NOT CHANGE
+## OWED, AND BE HONEST ABOUT THE OLDEST ONE
 
-The skill's hard sequence held on both setups: agreement, worktrees, briefs, `streams`, **then the list
-and stop**. `.plan-day.md` was written in a later turn each time. **Nothing here revises a decision of
-his.** The two mechanism changes recommended are: **raise the two short band rows** named above, and
-**correct `2026-11-17-usage-comment-check-before-clearing.md` to say "at merge"**, which two editions have
-now worked around in prose instead of fixing in the file.
-
-**Streams covered by this edition:** `files-page-browser` (#2146), `instrument-record-fix` (#2144),
-`backup-path-guard` (#2145), `shelter-trial-demo` (#2152), `platform-rename-order` (#2150),
-`google-ai-opportunities` (#2149), `calendar-name-on-settings` (#2156), `backup-folder-reachable` (#2157),
-`files-storage-allocation` (#2158). **All nine have figures. None is read next morning.** **PR #2159 is NOT among them and must not be counted**: it was a follow-up fix the `files-storage-allocation` session opened on a second branch, not a stream this plan created, and the 2026-11-20 rule is that only a planned stream counts (*"anything outside of your plan does not count"*). It posted no usage comment. Neither did `#2151`, `#2153` or the release pair `#2154`/`#2155`, all of which are other chats' work.
+- **`783`'s seven stream findings are STILL unverified as filed. This edition is the FOURTH to carry
+  that sentence forward.** Either verify them or say plainly that nobody will; carrying it a fifth time
+  is worse than dropping it, because it reads as a live commitment.
+- **`#cstrn` is answered and buildable** — his figures and start dates are on the item, nothing is left
+  to decide, and `spending-tally` is briefed to build it. **Two dates he has not given (the domain's
+  purchase and the three one-offs) change no total: ask once when the page needs them, never as a
+  blocker.**
+- **`#slow5` and `#dtcnv` both need a quiet machine** (`#aiqpc`). Neither belongs in a batch.
+- **`#mvdmp`'s counting half is the planner's**, not a worktree's: it reads production Drive across more
+  than one account.
