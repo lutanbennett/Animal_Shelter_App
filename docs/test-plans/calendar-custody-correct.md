@@ -11,7 +11,7 @@
 | PR | opened after this commit |
 | Tested by / date | Claude / 2026-12-08 |
 | Carries a migration? | no |
-| Tested at SHA | bb10f8726 |
+| Tested at SHA | 8b51f6a8b |
 
 ## 1. Scope and risk
 
@@ -26,12 +26,11 @@
 - [x] `node scripts/gates.mjs` all four gates exit 0
 
 ```
-=== gates: typecheck exited 0 after 96s
-=== gates: lint exited 1 after 133s
-=== gates: test exited 0 after 121s
-=== gates: build exited 0 after 348s
-gates: FAILED — lint
-gates: typecheck=0 lint=1 test=0 build=0
+=== gates: typecheck exited 0 after 19s
+=== gates: lint exited 0 after 89s
+=== gates: test exited 0 after 54s
+=== gates: build exited 0 after 59s
+gates: typecheck=0 lint=0 test=0 build=0
 ```
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
 
@@ -93,7 +92,7 @@ gates: typecheck=0 lint=1 test=0 build=0
 
 | # | Severity | What | Status |
 |---|---|---|---|
-| | | none | |
+| 1 | build | the first gates run failed lint: the new service-role file was not on the allow-list | fixed |
 
 ## Left for manual verification
 
