@@ -576,6 +576,11 @@
       "reason": "Reads the acting shelter's own shelter_drive_credentials row, .eq(shelter_id, actingShelterId()), and its shelters.key by id; no login holds a grant on either table."
     },
     {
+      "id": "src/lib/google/shelter-connection-dates.ts#getConnectedAt",
+      "classification": "filtered",
+      "reason": "Reads created_at and updated_at of the acting shelter's own shelter_drive_credentials / shelter_calendar_credentials row, .eq(shelter_id, actingShelterId()); no secret is selected and no login holds a grant on either table. Reads nothing unless the Admin-only status function returned a row."
+    },
+    {
       "id": "src/lib/google/shelter-google-connect.ts#completeConnect",
       "classification": "filtered",
       "reason": "Acts only on actingShelterId(): reads that shelter's shelters row by id, writes its own shelter_drive_credentials / shelter_calendar_credentials row (shelter_id = that id) and its shelters.drive_root_folder_id by id; no login holds a grant on either credentials table. Reached only from the Admin-only callback route."
