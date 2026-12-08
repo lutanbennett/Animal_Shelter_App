@@ -47,6 +47,8 @@ const eslintConfig = defineConfig([
       "src/app/admin/who-does-what/details/page.tsx",
       "src/app/admin/who-does-what/features/page.tsx",
       "src/app/admin/who-does-what/roles.ts",
+      // Setup steps (#onbwz): done/not-done for the acting shelter, called behind the page guard or perms.isAdmin.
+      "src/lib/onboarding/facts.ts",
       "src/lib/home/roles.ts",
       "src/lib/merch/checkout.ts",
       "src/lib/merch/supplier-email.ts",
