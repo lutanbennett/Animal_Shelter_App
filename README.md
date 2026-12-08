@@ -619,6 +619,8 @@ by default `Backups/` under `GOOGLE_DRIVE_ROOT_FOLDER_ID`; set
 `BACKUP_DRIVE_FOLDER_ID` to a folder id and `backup.mjs` uploads straight into
 that folder and the status tile reads it, so `Backups/` can sit outside the
 photo tree, shared with one person (decisions/2026-10-02-backup-encryption-rollout.md).
+If that setting is unset and no `Backups/` folder exists, `backup.mjs` refuses and uploads nothing; only an environment's
+first ever backup adds `--create-new-backups-folder` (decisions/2026-12-08-backup-folder-invention.md).
 The upload prefers its own Google token (`BACKUP_GOOGLE_OAUTH_CLIENT_ID`, `_CLIENT_SECRET`,
 `_REFRESH_TOKEN`); without it `backup.mjs` stops before the dump unless `--shared-drive-token` is
 given, which uses the app's token with a warning. **To mint the backup's token:** put the backup client's
@@ -639,7 +641,8 @@ node scripts/backup.mjs --env production
 
 **Can this machine reach the backups?** `node scripts/check-backup-reach.mjs --env production` resolves the configured folder
 with the backup token (read-only), says where it sits, and reports the newest dump. A missing token reads as NOT CHECKED. A
-wrong folder id is a wrong setting on that machine, not proof that backups stopped.
+wrong folder id is a wrong setting on that machine, not proof that backups stopped. It also fails when a
+production dump sits anywhere outside that folder. Moving a Drive tree copies whatever dumps are in it, so run it after one.
 
 `node scripts/check-backup-encryption.mjs` is the offline check of all this
 (round trip with a throwaway key, exclusions, no plaintext, no link); it needs
