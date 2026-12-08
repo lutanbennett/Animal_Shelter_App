@@ -54,6 +54,11 @@ async function load() {
   return Math.round(100 * (1 - (after.idle - before.idle) / (after.all - before.all)));
 }
 
+// qwen3-vl ignores think:false and spends the whole reply thinking (measured
+// 2026-12-08: empty content after 600 tokens). An already-closed think block,
+// pre-filled as the start of its reply, is what actually switches it off.
+const noThink = (model) => (model.startsWith("qwen3-vl") ? [{ role: "assistant", content: "<think>\n\n</think>\n\n" }] : []);
+
 async function read(model, input, mode, fixture) {
   const file = new URL(`./fixtures/${fixture.id}.${input === "image" ? "png" : "txt"}`, import.meta.url);
   const system = [TASK[fixture.kind], REFUSE, mode === "guided" ? NOTES[fixture.kind] : ""].filter(Boolean).join("\n\n");
@@ -62,7 +67,7 @@ async function read(model, input, mode, fixture) {
   // five-minute wait for headers.
   const res = await fetch("http://localhost:11434/api/chat", {
     method: "POST",
-    body: JSON.stringify({ model, stream: true, think: false, format: SCHEMA[fixture.kind], options: { temperature: 0, seed: 1, num_ctx: 8192, num_predict: 600 }, messages: [{ role: "system", content: system }, user] }),
+    body: JSON.stringify({ model, stream: true, think: false, format: SCHEMA[fixture.kind], options: { temperature: 0, seed: 1, num_ctx: 8192, num_predict: 600 }, messages: [{ role: "system", content: system }, user, ...noThink(model)] }),
   });
   if (!res.ok) throw new Error(`Ollama ${res.status}: ${await res.text()}`);
   let content = "";
