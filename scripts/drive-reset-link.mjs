@@ -12,6 +12,11 @@
 // Why 127.0.0.1 and not localhost: dev's redirect allow-list names localhost:3000 only, so a localhost:<other port> link is
 // sent to the test site instead. Supabase accepts a loopback IP on any port, with no setting changed.
 //
+// Dev lets very few auth mails out an hour. Two ways round it, neither changing a setting:
+//   --patient   wait and ask again when refused, so the real flow is collected over hours.
+//   --api       links from the Admin API (generate_link): no mail, no limit, but NOT the app's flow. They carry no PKCE
+//               code, so they only measure Supabase's side (is a link accepted, is it single use, does it age).
+//
 // Each run makes a throwaway login at a Resend sink address (delivered+...@resend.dev, reaches nobody) and deletes it.
 import { writeFileSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
@@ -28,6 +33,8 @@ const RUNS = Number(opt("--runs", 12));
 const REPEAT = Number(opt("--repeat", 3));
 const LATE_MIN = Number(opt("--late-minutes", 0));
 const only = opt("--only")?.split(",");
+const PATIENT = process.argv.includes("--patient");
+const API = process.argv.includes("--api");
 const base = `http://127.0.0.1:${port}`;
 
 const env = loadEnv("test");
@@ -63,9 +70,20 @@ async function newLogin() {
 }
 
 /** Tokens and codes are cut to eight characters: enough to tell two apart, useless to anyone reading the log. */
-const short = (s) => s?.replace(/((?:token|code|access_token|refresh_token)=(?:pkce_)?)([^&#]{8})[^&#]*/g, "$1$2…");
+const short = (s) => s?.replace(/((?<=[?&#])(?:token|code|access_token|refresh_token)=(?:pkce_)?)([^&#]{8})[^&#]*/g, "$1$2…");
 
 async function askForReset(page, login) {
+  for (;;) {
+    try {
+      return await askOnce(page, login);
+    } catch (e) {
+      if (!PATIENT || !/rate limit/i.test(e.message)) throw e;
+      await new Promise((done) => setTimeout(done, 5 * 60_000));
+    }
+  }
+}
+
+async function askOnce(page, login) {
   page.setDefaultTimeout(120_000); // a first compile on `next dev` can take most of a minute
   const asked = Date.now();
   await page.goto(`${base}/login/forgot`, { waitUntil: "networkidle" });
@@ -173,10 +191,51 @@ if (LATE_MIN) scenarios[`opened-after-${LATE_MIN}-minutes`] = { runs: 1, expect:
   return [{ ...(await click(await openMail(context, r.html))), secs: (Date.now() - r.asked) / 1000 }];
 } };
 
+/** An Admin API link, as the same mail would carry it. Supabase's answer to the link is what is recorded. */
+async function apiLink(login) {
+  const { data, error } = await db.auth.admin.generateLink({ type: "recovery", email: login.email, options: { redirectTo: `${base}/auth/callback` } });
+  if (error) throw error;
+  return { asked: Date.now(), link: data.properties.action_link };
+}
+async function verdict(link) {
+  const r = await fetch(link, { redirect: "manual" });
+  const to = new URL(r.headers.get("location") ?? "http://none/");
+  const f = new URLSearchParams(to.hash.slice(1));
+  return { ok: f.has("access_token"), code: f.get("error_code"), landing: short(to.href).slice(0, 160) };
+}
+const apiScenarios = {
+  "api-link-opened-once": { runs: RUNS, expect: true, async run() {
+    const r = await apiLink(await newLogin());
+    return [{ ...(await verdict(r.link)), secs: (Date.now() - r.asked) / 1000 }];
+  } },
+  "api-link-opened-twice": { runs: REPEAT, expect: false, async run() {
+    const r = await apiLink(await newLogin());
+    await verdict(r.link);
+    return [await verdict(r.link)];
+  } },
+  "api-older-link-after-a-newer-one": { runs: REPEAT, expect: false, async run() {
+    const login = await newLogin();
+    const older = await apiLink(login);
+    await apiLink(login);
+    return [await verdict(older.link)];
+  } },
+  "api-link-through-the-app": { runs: REPEAT, expect: false, async run(browser) {
+    const r = await apiLink(await newLogin());
+    const page = await (await browser.newContext()).newPage();
+    page.setDefaultTimeout(120_000);
+    return [await follow(page, () => page.goto(r.link))];
+  } },
+};
+if (LATE_MIN) apiScenarios[`api-link-after-${LATE_MIN}-minutes`] = { runs: REPEAT, expect: true, async run() {
+  const r = await apiLink(await newLogin());
+  await new Promise((done) => setTimeout(done, LATE_MIN * 60_000));
+  return [{ ...(await verdict(r.link)), secs: (Date.now() - r.asked) / 1000 }];
+} };
+
 const results = [];
 const browser = await launchBrowser();
 try {
-  for (const [name, s] of Object.entries(scenarios)) {
+  for (const [name, s] of Object.entries(API ? apiScenarios : scenarios)) {
     if (only && !only.includes(name)) continue;
     for (let i = 1; i <= s.runs; i++) {
       let records;
@@ -188,7 +247,8 @@ try {
       for (const c of browser.contexts()) await c.close();
       for (const rec of records) {
         results.push({ scenario: name, run: i, expected: s.expect, ...rec });
-        console.log(`${rec.ok === null ? "HARNESS-ERROR" : rec.ok === s.expect ? "as-expected" : "SURPRISE"}  ${name} #${i}  ${JSON.stringify(rec)}`);
+        if (opt("--json")) writeFileSync(opt("--json"), JSON.stringify(results, null, 2));
+        console.log(`${new Date().toISOString()} ${rec.ok === null ? "HARNESS-ERROR" : rec.ok === s.expect ? "as-expected" : "SURPRISE"}  ${name} #${i}  ${JSON.stringify(rec)}`);
       }
     }
   }
@@ -204,7 +264,7 @@ try {
 console.log(`\nProject ${ref} (dev). ${made.length} throwaway logins made and removed.`);
 for (const name of new Set(results.map((r) => r.scenario))) {
   const mine = results.filter((r) => r.scenario === name);
-  console.log(`${name}: ${mine.filter((r) => r.ok === true).length} reached "choose a new password", ${mine.filter((r) => r.ok === false).length} did not, ${mine.filter((r) => r.ok === null).length} harness errors, of ${mine.length}`);
+  console.log(`${name}: ${mine.filter((r) => r.ok === true).length} ${name.startsWith("api-link-through") || !name.startsWith("api-") ? 'reached "choose a new password"' : "accepted by Supabase"}, ${mine.filter((r) => r.ok === false).length} did not, ${mine.filter((r) => r.ok === null).length} harness errors, of ${mine.length}`);
 }
 if (opt("--json")) writeFileSync(opt("--json"), JSON.stringify(results, null, 2));
 process.exitCode = results.some((r) => r.ok === null) ? 1 : 0;
