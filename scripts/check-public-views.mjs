@@ -90,6 +90,7 @@ const PUBLIC_VIEWS = [
   "public_donation_channels",
   "public_shop_links",
   "public_platform_content", // installation-level: the product site's own pages, no shelter (0441)
+  "public_platform_costs", // installation-level: the project's own published costs, no shelter (0503)
   // 0369. Shown, unarchived merchandise products and their sizes/colours: no supplier, no stock count, no creator.
   "public_merch_products",
   "public_merch_variants",
@@ -209,7 +210,7 @@ if (!root.ok) {
   // docs/tenancy-shared-tables-registry.json) is listed in INSTALLATION_LEVEL_VIEWS: public_platform_content (0441) is the one today.
   // public_shelter_stats is an aggregate: it always answers one row, so its counts must all be zero.
   // A view that is also empty WITH the header proves nothing (no rows to leak): it is noted, never passed silently.
-  const INSTALLATION_LEVEL_VIEWS = new Set(["public_platform_content"]); // 0441: every row is public by intent and belongs to no shelter
+  const INSTALLATION_LEVEL_VIEWS = new Set(["public_platform_content", "public_platform_costs"]); // 0441: every row is public by intent and belongs to no shelter
   const bare = { apikey: key, Authorization: `Bearer ${key}` };
   for (const name of exposed.filter((n) => n.startsWith("public_") && !INSTALLATION_LEVEL_VIEWS.has(n))) {
     const read = await fetch(`${url}/rest/v1/${name}?select=*&limit=1000`, { headers: bare });
