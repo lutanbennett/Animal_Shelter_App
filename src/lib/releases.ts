@@ -70,6 +70,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  "Emails the app sends for your shelter, such as sign-in links, adoption invitations, supplier orders and status alerts, now carry your shelter’s own logo. This needs a logo added under Settings → Website and a website that is open to the public; otherwise they show the CooperJaidee mark.",
   "A password reset link now always asks you to choose a new password. Before, opening it more than ten minutes after asking could sign you in and leave your old password unchanged: if you reset your password that way, please check it, or reset it again.",
   { text: "Management → Files now says which kinds of file it does not list, such as donation receipts, foundation papers, memes and reels, and where to find them. Photos from adoption updates are labelled as such instead of showing a number.", cards: ["browse_files"] },
   "The public “Where the money goes” page now lists what the CooperJaidee project has paid for and adds up the total itself, growing as each monthly payment falls due.",

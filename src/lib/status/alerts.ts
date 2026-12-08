@@ -1,6 +1,6 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { getAppEnv } from "@/lib/app-env";
-import { shelterNames, shelterNamesOf } from "@/lib/shelter-settings";
+import { shelterNames, shelterNamesOf, shelterMailLogoUrl } from "@/lib/shelter-settings";
 import type { ShelterNames } from "@/lib/shelter-names-default";
 import { shelterSenderName } from "@/lib/mail-sender";
 import { renderMail, MAIL_LOGO_PATH, type MailBlock, type MailRow } from "@/lib/mail-layout";
@@ -261,18 +261,22 @@ export type Mail =
  * `names` (#g5z6q): the shelter the mail is about. The cron has no request shelter, so a caller that knows which
  * shelter it is mailing passes `shelterNamesOf(id)`. With none, the request's shelter is used (the fallback shelter
  * on the cron), which is right only for a request-reached caller or a platform mail.
+ *
+ * `shelterId` (#mlogo): the same shelter, for its logo. With none (a platform mail) the product mark is drawn.
  */
 export async function send(
   mail: Mail,
   to: string[],
   origin: string,
   names?: ShelterNames,
+  shelterId?: string | null,
 ): Promise<{ sent: string[]; skipped: Skipped[]; note: string | null }> {
   const env = workerEnv();
   const own = names ?? (await shelterNames());
   const site = hostOf(origin, own.shortName);
   const subject = `[${site}] ${mail.subject}`;
-  const rendered = "blocks" in mail ? renderMail({ shelterName: own.displayName, title: mail.title, blocks: mail.blocks, button: mail.button, footer: mail.footer, logoUrl: `${origin}${MAIL_LOGO_PATH}` }) : { text: mail.text, html: mail.html };
+  const logoUrl = "blocks" in mail ? await shelterMailLogoUrl(shelterId, `${origin}${MAIL_LOGO_PATH}`) : undefined;
+  const rendered = "blocks" in mail ? renderMail({ shelterName: own.displayName, title: mail.title, blocks: mail.blocks, button: mail.button, footer: mail.footer, logoUrl }) : { text: mail.text, html: mail.html };
   if (env?.STATUS_ALERT_MAIL && env.STATUS_ALERT_FROM) {
     const sent: string[] = [];
     const skipped: Skipped[] = [];
@@ -556,7 +560,7 @@ export async function runStatusAlerts(trigger: "cron" | "manual", origin: string
       // #g5z6q: a shelter's mail carries that shelter's names, read once per audience (the cron has no request shelter).
       // A platform mail keeps the request's names: it is about no one shelter.
       const names = g.audience.kind === "shelter" && g.audience.shelterId ? await shelterNamesOf(g.audience.shelterId) : undefined;
-      const out = await send(mail, to, origin, names);
+      const out = await send(mail, to, origin, names, g.audience.kind === "shelter" ? g.audience.shelterId : null);
       result.sent.push(...out.sent);
       result.skipped.push(...out.skipped);
       share(out.sent, out.skipped, out.note);
@@ -625,6 +629,7 @@ export async function sendTestAlert(
         to,
         origin,
         shelterId ? await shelterNamesOf(shelterId) : undefined,
+        shelterId,
       )
     : { sent: [], skipped: [], note: "No admin has an email address, so nobody could be told." };
   // #sccs7: the test is one shelter's, so it is recorded as that shelter's share, and no other shelter's tile reads it.

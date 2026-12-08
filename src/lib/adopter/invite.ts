@@ -1,7 +1,7 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { shelterSenderName } from "@/lib/mail-sender";
-import { shelterNamesOf } from "@/lib/shelter-settings";
+import { shelterMailLogoUrl, shelterNamesOf } from "@/lib/shelter-settings";
 import { MAIL_LOGO_PATH, renderMail } from "@/lib/mail-layout";
 import { AUTH_MAIL_ADDRESS, authMailFrom } from "@/lib/auth/auth-mail";
 import { listAllUsers } from "@/lib/auth/access-requests";
@@ -54,7 +54,8 @@ export async function inviteAdopter(carerId: string, fostered: boolean): Promise
 
     const names = await shelterNamesOf(shelterId);
     const content = adopterInviteMail(email, url.toString(), fostered);
-    const mail = renderMail({ ...content, shelterName: names.displayName, logoUrl: `${origin.origin}${MAIL_LOGO_PATH}` });
+    const logoUrl = await shelterMailLogoUrl(shelterId, `${origin.origin}${MAIL_LOGO_PATH}`, origin.host);
+    const mail = renderMail({ ...content, shelterName: names.displayName, logoUrl });
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },

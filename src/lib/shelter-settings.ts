@@ -1,5 +1,7 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { actingShelterId } from "@/lib/supabase/acting-shelter";
+import { chooseMailLogo } from "@/lib/mail-logo";
+import { publicSiteStateFor } from "@/lib/public-site";
 import { decideRootFolder } from "@/lib/google/shelter-drive-decide";
 import { DEFAULT_SHELTER_NAMES, PRODUCT_NAMES, namesFromRow, type ShelterNames } from "@/lib/shelter-names-default";
 
@@ -68,4 +70,38 @@ export async function shelterNames(): Promise<ShelterNames> {
 export async function shelterNamesOf(shelterId: string): Promise<ShelterNames> {
   const { data } = await createAdminClient({ shelterId }).from("shelters").select("display_name, short_name").eq("id", shelterId).maybeSingle();
   return namesFromRow(data as { display_name?: string | null; short_name?: string | null } | null);
+}
+
+/**
+ * The picture a NAMED shelter's mail carries (#mlogo): its own logo when a mail client can fetch it, else `fallbackUrl`
+ * (the product mark). The rule is chooseMailLogo(). Every read is keyed by the shelter or by the host, never "the first row".
+ */
+export async function shelterMailLogoUrl(shelterId: string | null | undefined, fallbackUrl: string | undefined, preferredHost?: string | null): Promise<string | undefined> {
+  const db = () => createAdminClient({ shelterId });
+  return chooseMailLogo(
+    shelterId,
+    {
+      async logoFileId(id) {
+        const { data } = await db().from("site_content").select("logo_drive_file_id").eq("shelter_id", id).maybeSingle();
+        return (data?.logo_drive_file_id as string | null | undefined) ?? null;
+      },
+      async hosts(id) {
+        const { data } = await db()
+          .from("shelter_hosts")
+          .select("host")
+          .eq("shelter_id", id)
+          .order("is_primary", { ascending: false })
+          .order("attach_to_worker", { ascending: false })
+          .order("created_at");
+        return (data ?? []).map((r) => r.host as string);
+      },
+      async resolve(host) {
+        const { data } = await db().rpc("resolve_shelter_site", { p_host: host });
+        const row = data as { id?: string | null; site?: string | null } | null;
+        return { id: row?.id ?? null, open: publicSiteStateFor(row?.site) === "open" };
+      },
+    },
+    fallbackUrl,
+    preferredHost,
+  );
 }

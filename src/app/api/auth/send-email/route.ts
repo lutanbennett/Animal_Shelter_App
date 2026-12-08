@@ -1,6 +1,6 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { shelterSenderName } from "@/lib/mail-sender";
-import { shelterNamesOf } from "@/lib/shelter-settings";
+import { shelterMailLogoUrl, shelterNamesOf } from "@/lib/shelter-settings";
 import { MAIL_LOGO_PATH, renderMail } from "@/lib/mail-layout";
 import { AUTH_MAIL_ADDRESS, authMail, authMailFrom, confirmLink, redirectHost, verifyHookSignature, verifyLink, type HookPayload } from "@/lib/auth/auth-mail";
 
@@ -42,18 +42,23 @@ export async function POST(request: Request) {
 
   let shelterName: string | null = null;
   const host = redirectHost(payload.email_data.redirect_to);
+  const productMark = host ? `https://${host}${MAIL_LOGO_PATH}` : undefined;
+  let logoUrl = productMark;
   try {
     if (host) {
       const { data } = await createAdminClient().rpc("resolve_shelter_site", { p_host: host });
       const id = (data as { id?: string } | null)?.id;
-      if (typeof id === "string") shelterName = (await shelterNamesOf(id)).displayName;
+      if (typeof id === "string") {
+        shelterName = (await shelterNamesOf(id)).displayName;
+        logoUrl = await shelterMailLogoUrl(id, productMark, host);
+      }
     }
   } catch (err) {
     console.error(`auth-mail: shelter lookup failed, signing as the product, ${(err as Error)?.message ?? err}`);
   }
 
   const content = authMail(action, link)!;
-  const mail = { subject: content.subject, ...renderMail({ ...content, shelterName: shelterName ?? "CooperJaidee", logoUrl: host ? `https://${host}${MAIL_LOGO_PATH}` : undefined }) };
+  const mail = { subject: content.subject, ...renderMail({ ...content, shelterName: shelterName ?? "CooperJaidee", logoUrl }) };
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },

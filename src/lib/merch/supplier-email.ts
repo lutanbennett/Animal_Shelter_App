@@ -3,7 +3,7 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getAppEnv } from "@/lib/app-env";
-import { shelterNamesOf } from "@/lib/shelter-settings";
+import { shelterMailLogoUrl, shelterNamesOf } from "@/lib/shelter-settings";
 import { DEFAULT_SHELTER_NAMES } from "@/lib/shelter-names-default";
 import { shelterSenderName } from "@/lib/mail-sender";
 import { renderMail, MAIL_LOGO_PATH } from "@/lib/mail-layout";
@@ -149,7 +149,8 @@ export async function runSupplierEmails(now = new Date()): Promise<SupplierRun[]
     // Sent from the cron, which has no request shelter: the From name is the supplier's own shelter (#g5z6q). A supplier
     // row with no shelter keeps the old default name.
     const senderName = sup.shelter_id ? (await shelterNamesOf(sup.shelter_id)).displayName : DEFAULT_SHELTER_NAMES.displayName;
-    const mail = buildEmail(date, parts, senderName, appUrl(MAIL_LOGO_PATH) ?? publicUrl(MAIL_LOGO_PATH) ?? undefined);
+    const logoUrl = await shelterMailLogoUrl(sup.shelter_id, appUrl(MAIL_LOGO_PATH) ?? publicUrl(MAIL_LOGO_PATH) ?? undefined);
+    const mail = buildEmail(date, parts, senderName, logoUrl);
     const ids = parts.map((p) => p.id);
     const { data: log, error: le } = await db
       .from("merch_supplier_emails")

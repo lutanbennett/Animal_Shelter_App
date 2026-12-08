@@ -20,11 +20,11 @@ export type MailContent = {
   button?: { label: string; url: string };
   /** Small print under the button. */
   footer?: string;
-  /** Absolute address of a PNG that loads with no cookies. Omitted: no image is drawn. */
+  /** Absolute address of a raster image that loads with no cookies. Omitted: no image is drawn. */
   logoUrl?: string;
 };
 
-/** The product mark as a PNG (SVG is stripped by Gmail); listed in public-paths.ts so it needs no session. */
+/** The fallback picture (a shelter's own logo is chosen in mail-logo.ts): the product mark as a PNG (SVG is stripped by Gmail); listed in public-paths.ts so it needs no session. */
 export const MAIL_LOGO_PATH = "/icon-192.png";
 /** Gmail clips a message over about 102 KB; the layout is tested to stay far under it. */
 export const GMAIL_CLIP_BYTES = 102 * 1024;
@@ -79,7 +79,7 @@ export function renderMail(c: MailContent): { html: string; text: string } {
   text.push("", `Sent by ${c.shelterName} through CooperJaidee.`);
 
   const logo = c.logoUrl
-    ? `<img src="${e(c.logoUrl)}" width="40" height="40" alt="" style="display:block;border:0;width:40px;height:40px">`
+    ? `<img src="${e(c.logoUrl)}" width="40" alt="" style="display:block;border:0;width:40px;height:auto">`
     : "";
   const button = c.button
     ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:16px 0 8px"><tr><td style="background:#d97706;border-radius:6px"><a href="${e(c.button.url)}" style="${FONT};display:inline-block;padding:12px 22px;font-size:15px;font-weight:bold;color:#ffffff;text-decoration:none">${e(c.button.label)}</a></td></tr></table><p style="${FONT};margin:0 0 12px;font-size:12px;color:#666666">If the button does not work, copy this address into your browser:<br>${e(c.button.url)}</p>`

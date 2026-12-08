@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { renderMail, GMAIL_CLIP_BYTES } from "./mail-layout.ts";
+import { chooseMailLogo } from "./mail-logo.ts";
 
 const base = {
   shelterName: "Hillside <Rescue>",
@@ -52,4 +53,45 @@ test("a large mail stays well under the Gmail clip", () => {
   const small = renderMail(base).html;
   console.log(`rendered size, small mail: ${Buffer.byteLength(small)} bytes; 100-row table: ${Buffer.byteLength(html)} bytes`);
   assert.ok(Buffer.byteLength(small) < 5000);
+});
+
+// #mlogo: whose picture a shelter's mail carries.
+const MARK = "https://product.example/icon-192.png";
+const shelters = {
+  a: { logo: "logo-a", hosts: ["a.example"] },
+  b: { logo: null, hosts: ["b.example"] },
+  c: { logo: "logo-c", hosts: ["c.example"] },
+};
+const reads = (closed = []) => ({
+  logoFileId: async (id) => shelters[id]?.logo ?? null,
+  hosts: async (id) => shelters[id]?.hosts ?? [],
+  resolve: async (host) => ({ id: Object.keys(shelters).find((k) => shelters[k].hosts.includes(host)) ?? null, open: !closed.includes(host) }),
+});
+
+test("a shelter with a logo: its own, on its own host, in the mail", async () => {
+  const logoUrl = await chooseMailLogo("a", reads(), MARK);
+  assert.equal(logoUrl, "https://a.example/api/photos/logo-a");
+  assert.ok(renderMail({ ...base, logoUrl }).html.includes('src="https://a.example/api/photos/logo-a"'));
+});
+
+test("a shelter without a logo, or no shelter at all, gets the product mark", async () => {
+  assert.equal(await chooseMailLogo("b", reads(), MARK), MARK);
+  assert.equal(await chooseMailLogo(null, reads(), MARK), MARK);
+  assert.equal(await chooseMailLogo("unknown", reads(), MARK), MARK);
+});
+
+test("never another shelter's: not its logo, and not through its address", async () => {
+  assert.equal(await chooseMailLogo("b", reads(), MARK, "a.example"), MARK);
+  assert.equal(await chooseMailLogo("a", reads(), MARK, "c.example"), "https://a.example/api/photos/logo-a");
+  assert.equal(await chooseMailLogo("a", reads(["a.example"]), MARK, "c.example"), MARK);
+});
+
+test("a closed website (a stranger could not fetch the picture) or a failed read gets the product mark", async () => {
+  assert.equal(await chooseMailLogo("c", reads(["c.example"]), MARK), MARK);
+  assert.equal(await chooseMailLogo("a", { ...reads(), logoFileId: async () => { throw new Error("down"); } }, MARK), MARK);
+});
+
+test("a wide logo keeps its shape: width is fixed, height is not", () => {
+  const { html } = renderMail({ ...base, logoUrl: MARK });
+  assert.ok(html.includes('width="40"') && html.includes("height:auto") && !html.includes('height="40"'));
 });
