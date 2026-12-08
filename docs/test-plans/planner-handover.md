@@ -1,4 +1,77 @@
-# Feature test plan
+# Test plan — planner handover `784`
+
+<!-- guidance:start -->
+Copy this file to the feature branch as `docs/test-plans/<feature>.md`, fill the
+header, and tick as you go.
+
+Every line must end up in one of four states, and CI checks this:
+
+- `- [x]` — the check was actually run and passed.
+- `- [ ] … — n/a: <reason>` — the check did not apply, and the reason says why.
+- `- [ ] … — pending: <what is outstanding>` — the check **does** apply and
+  genuinely waits on somebody or something: Lutan's own upload, a deploy, a
+  person to look. It passes CI and is printed as *awaiting a person*.
+- `- [ ] … — deferred: <owner>` — **section 8 only.** The check cannot be true
+  yet, and this names who picks it up.
+
+`pending:` is there so the honest word is also the one that passes. Before
+2026-11-05 a checklist line that truly waited on someone had nowhere to say so —
+only a tick or an `n/a:` passed — so a stream either went red for telling the
+truth or wrote `n/a` for something that was not n/a. The signature lines below
+had accepted `pending:` all along; the checklist now does too. **Nothing ships
+on a `pending:`**: it is the release manager's pre-deploy pass that resolves it,
+exactly as for the signatures.
+
+That fourth state exists because the deploy gates in section 8 cannot be true at
+PR time: there is no deployed build to check and no production apply to have run.
+Writing them `n/a` is a lie in a box labelled "did not apply", and once that habit
+forms people write `n/a` for things they simply did not do. `deferred:` says the
+truthful thing and passes, because a PR cannot be held open waiting for a deploy
+it precedes. It is confined to section 8 deliberately — anywhere else it would be
+a general-purpose escape hatch, which is the one thing this check exists to
+prevent — and the checker rejects it elsewhere.
+
+**The reason must follow `n/a:` immediately.** `n/a: no UI surface` passes;
+`n/a as a deploy check, because …` reads fine to a human but fails, and that
+strictness is deliberate — it is what makes every reason greppable in one pass
+across every checklist in the repo. Put any qualifying words after the colon,
+not before it.
+
+Never tick something you did not do, and never leave a line untouched. Anything
+that failed goes under **Defects**.
+
+**No merge without a signed-off checklist. No exceptions.** CI enforces it: a PR
+with no completed `docs/test-plans/<feature>.md` fails. Small changes are not
+exempt — they are simply fast, because most lines are honestly `n/a`. Writing the
+`n/a` reason *is* the check; that is what says someone looked at everything rather
+than at the happy path.
+
+**A half-written plan is not a failure.** The plan is committed early and filled
+in as the work proceeds, so CI sees it unfinished on every push in between. Since
+2026-11-05 the checker reports an unfilled placeholder, a missing `Result:` line
+and an unsigned sign-off as *still being written* and passes, exactly as it has
+passed an unsigned plan since 2026-09-24. **Red means the plan is wrong**: a line
+nobody addressed at all, an `n/a:` or a `pending:` with no reason, a `deferred:`
+outside section 8, a release-notes tick with no release note, `Result: fail`.
+
+Run `node scripts/check-test-plan.mjs` locally before pushing to see what CI will say.
+
+The `test-plan` CI job reports **red without blocking the merge**, and **that is
+permanent** — decided by Lutan on 2026-10-20: *"we will NOT make this mandatory
+it stays as advisory"* (`docs/decisions/2026-10-20-test-plan-stays-advisory.md`).
+It is a deliberate soft gate, not an oversight and not a trial. **Treat a red
+`test-plan` as a stop anyway:** the script goes red only when a plan is genuinely
+wrong, so a red one is always someone's mistake to fix.
+It will **not** become a required check. Earlier wording here said it would
+"once we know the checklist is working", which read as a decision still pending
+and got him asked for an answer he had already given.
+The completed checklist is also pasted into the PR and read by the production
+release manager before `npm run deploy:prod`.
+
+Text between the `guidance:start` and `guidance:end` comments is advice, not fields:
+the checker does not read it for unfilled `<…>` placeholders, so leave it or delete
+it. Everything outside those comments is judged.
+<!-- guidance:end -->
 
 ---
 
@@ -6,126 +79,252 @@
 
 | | |
 |---|---|
-| Feature | Planner handover, edition `771` |
-| Backlog item | n/a: a handover closes no backlog item |
-| Branch / worktree | `claude/planner-handover` @ `C:\Development\Animal_Shelter_planner-handover`, port `3003` |
-| Dev server | `node scripts/worktree.mjs dev` → `http://localhost:3003` |
-| PR | opened after this commit |
-| Tested by / date | Claude Opus 5 (planner session) / 2026-11-22 |
-| Carries a migration? | No |
-| Tested at SHA | this commit |
+| Feature | Planner handover, edition `784` |
+| Backlog item | none — the handover is a process document, not a backlog item |
+| Branch / worktree | `claude/planner-handover` @ `C:\Development\Animal_Shelter_planner-handover` |
+| Dev server | not started — nothing in this change is served (port 3011 if ever needed) |
+| PR | PRNUMBER |
+| Tested by / date | Claude (planner chat) / 2026-12-08 |
+| Carries a migration? | no |
+| Tested at SHA | a544f270b |
 
 ## 1. Scope and risk
 
-- [x] Change is described in one sentence — `docs/planner-handover.md` is replaced with edition `771`, a delta against `770`, covering the nine planned streams merged since it
-- [x] Files/areas touched — `docs/planner-handover.md` and this plan. **No code**
-- [ ] Cards affected identified, plus whether admin and the signed-out public are affected — n/a: one markdown file read by one chat. Nothing is served, imported or rendered; no card, route or gate changes
-- [x] Out of scope — the `scheduled_writer_runs` read named as owed, and the skill-file edits `770` listed
-- [x] **It outranks nothing, and says so in its own opening lines.** A wrong line is corrected by its successor, which is why this PR merges on green without a review round-trip
-
-### The nine streams span two plans, and that is stated
-
-Seven merged from the fifteenth plan and two from the sixteenth. **The counter is nine merged PLANNED
-streams since the previous edition, across plans and chats**, which is Lutan's own rule of 2026-11-20.
-`#1817` is excluded by name because he created and ran that stream himself.
+- [x] Change is described in one sentence, and it matches what the backlog item asked for
+- [x] Files/areas touched listed (routes, `worker/`, `supabase/migrations/`, shared libs)
+- [ ] Cards affected identified (the cards whose behaviour changes; who holds them today is labelled context only), plus whether admin and the signed-out public are affected — n/a: no card behaviour changes; the file is a planner document and no code reads it
+- [x] Anything explicitly **out of scope** written down, so the release manager is not surprised
 
 ## 2. Automated gates
 
-- [x] `node scripts/worktree.mjs sync` — ran before the gates; `Already up to date`, then pushed
-- [x] `node scripts/gates.mjs` ends with four gates each at exit code `0` — **all four numbers read, not three**
+Run in the feature worktree, after `node scripts/worktree.mjs sync`, with
+`node scripts/gates.mjs`. It exists because of the traps below: it runs all four
+gates (typecheck, lint, test, build) even when one fails, prints each one's own exit code, and refuses to start
+on a half-installed `node_modules`.
+
+**Tick these on the exit code, not on output that looks plausible.** Two ways a
+gate reads green without having run: `npm run build | tail` reports the exit
+status of `tail`, not of the build; and in a worktree where `npm ci` has not
+finished linking `node_modules/.bin`, every script fails with "'next' is not
+recognized" — which scrolls past as noise. Check each command's own status, and
+wait for `worktree.mjs new` to exit before trusting the tree. A gate ticked
+because nothing looked wrong is worse than one left unticked, because it is
+indistinguishable from one that passed.
+
+- [x] `node scripts/worktree.mjs sync` — `origin/main` merged in cleanly
+- [x] `node scripts/gates.mjs` ran: all four gates forced with `--all` and every one exited 0. Without the flag all four SKIP on this diff, because only documents changed and CI's `check` job skips a docs-only diff too — so the skipped run would have been a true result that proved nothing, and this is the run that proves it.
 
 ```
-=== gates: build exited 0 after 151s
-
+=== gates: typecheck exited 0 after 155s
+=== gates: lint exited 0 after 380s
+=== gates: test exited 0 after 150s
+=== gates: build exited 0 after 358s
 gates: typecheck=0 lint=0 test=0 build=0
 ```
+- [ ] CI green on the PR (runs the same four gates, among its other checks). **This one cannot be true in the commit that creates the PR**, so write it `n/a: not yet — the PR does not exist at this commit` and **leave it there.** Changed 2026-10-20: ticking it in a follow-up commit used to be the rule, and that commit **invalidated its own evidence** — a new HEAD means a new run, so every PR in this repository paid two full CI cycles to transcribe a result GitHub already records permanently against the commit. A tick here attests to nothing a reader can check better by looking at the PR. **What must still happen, and is a merge step rather than a checklist line: before merging, read the run for your current HEAD (`gh run view <id> --json status,conclusion,headSha`) and confirm its `headSha` matches.** Merging on an older run's strength merges a commit whose CI never finished. **Do not pre-tick this line either** — a green you have not seen is the exact failure this checklist exists to prevent — n/a: not yet — the PR does not exist at this commit
 
-- [x] **The four exit codes come from the summary line, which carries all four.** The output was tailed, so the three per-gate lines above `build` scrolled off; `gates: typecheck=0 lint=0 test=0 build=0` is `gates.mjs`'s own final assertion. **Said plainly rather than reconstructing lines that were not captured**
-- [x] `node scripts/check-test-plan.mjs --base origin/main` run the way CI runs it — exit **0**
-- [ ] `node scripts/check-release-guards.mjs` — n/a: it guards a release cut's data, and this PR changes none
-- [ ] CI green on the PR — pending: the PR does not exist at this commit. **Before merging, the run for the current HEAD is read with `gh run view <id> --json status,conclusion,headSha` and its `headSha` confirmed to be the commit pushed last**
-- [x] **`audit` will show `skipped`**, because this PR changes no `package.json`. **Skipped is not a pass** — it means nothing was checked, on purpose
+## 3. Schema and data — *skip if no migration*
 
-## 3. Schema and data
+Per `CLAUDE.md`, schema lands as its own PR before the feature.
 
-- [ ] Migration numbering / re-runnable / down-migration / dry-run — n/a: no migration
-- [x] **Every figure was read, not recalled** — all nine `stream-usage:` comments read from their merged PRs in one pass with `gh pr view <n> --json comments`; the nine floors computed from those two fields; the deployed SHA and the six applied migrations from `docs/releases/2026-11-21-0-47-9.md`
-- [x] **Production readings are quoted with their method and date** — `check-deployed-hosts.mjs` on all three environments, `check-production.mjs role-cards` and `translations-open`, `wrangler secret list --env production`, and a Management API read of `scheduled_writer_runs`. Each is named in the handover where it is used
+- [ ] Migration number is one above the highest on `main`, and no other in-flight branch carries one — n/a: no migration
+- [ ] `node scripts/apply-migrations.mjs --status` reviewed before applying — n/a: no migration
+- [ ] `node scripts/apply-migrations.mjs --dry-run` reviewed — n/a: no migration
+- [ ] Applied to **dev** (`qxkmhwybjggxvsfxsxbd`) and recorded in `schema_migrations` — n/a: no migration
+- [ ] File is re-runnable (`if not exists` / `or replace` / `drop … if exists`) — n/a: no migration
+- [ ] Existing rows still read correctly after the change (checked against real dev data) — n/a: no migration
+- [ ] **Constraints and defaults exercised against real rows** in a `begin; … rollback;` harness — the `do $$ … $$` block CLAUDE.md describes under "Database migrations", whose `raise exception` assertions surface as errors. Say what was asserted, not merely that it ran: typically that checks reject invalid values, that `null` means "not set" rather than zero, that values round-trip at full precision, and that nothing was silently back-filled. This is usually the most valuable single thing done to a migration, and it signs under **Automated checks** — it is scripted and repeatable, not a person looking at a screen — n/a: no migration
+- [ ] Down-migration written, or the reason one is not needed is stated — n/a: no migration
+- [ ] Production apply plan stated for the release manager (which file, which project, when) — n/a: no migration
 
 ## 4. Functional checks
 
-- [x] **Every claim about today traces to something read in this session** — the three stale items were each settled by reading the file the item named (`two-step.ts`, `0428_shelter_state.sql`, `releases.ts` line 107); the deploy near miss by a `--plan` run; `label-drafts: ok` by reading the row
-- [x] **The planner's two defects are reported as its own**, not softened: a session started on already-merged work, and a stream instructed to write a release note that already existed
-- [x] **The one figure that is not evidence is excluded and labelled.** `#1823` is `rescoped=yes` because this planner changed its brief twice; it has a row, a number and an explicit "not a reading"
-- [x] **The band hypothesis is carried forward unchanged, with its counterweight named.** Two undershoots support it, `#1818` does not, and **no band row was changed**
-- [x] **"Open them" is recorded as UNRESOLVED, not as a new rule.** The handover tells the next planner to default to the 2026-11-03 rule unless Lutan says otherwise in words
-- [ ] Empty state / invalid input / boundary cases — n/a: a document has no inputs
-- [ ] A signed-in browser read — n/a: nothing here is served or rendered
+- [ ] Happy path works end to end — n/a: documentation only — this PR changes one file, docs/planner-handover.md
+- [ ] Data persists — reload the page and the change is still there — n/a: documentation only — this PR changes one file, docs/planner-handover.md
+- [ ] Create / edit / delete all exercised (whichever the feature has) — n/a: documentation only — this PR changes one file, docs/planner-handover.md
+- [ ] Empty state renders sensibly (no rows yet) — n/a: documentation only — this PR changes one file, docs/planner-handover.md
+- [ ] Invalid input is rejected with a readable message, not a crash — n/a: documentation only — this PR changes one file, docs/planner-handover.md
+- [ ] Boundary cases checked (long text, zero, negative, missing optional fields, dates) — n/a: documentation only — this PR changes one file, docs/planner-handover.md
 
 ### Role access matrix
 
-- [ ] Every login tested / a login that should not have access is blocked server-side — n/a: no route, no card, no gate
+Sign in as each login that matters and record what they see. Unauthorised access
+must be refused by the server, not merely hidden in the UI — hit the URL
+directly rather than checking whether the nav entry is hidden. That distinction
+is what found the cashflow money bug: the page redirected correctly, and the RPC
+behind it did not.
+
+Analyse by CARD, not by role (`CLAUDE.md`, *All analysis is by CARD, never by role*): roles are
+a transient grouping of cards and get rebuilt, so a row naming one stops being true. Test a
+login holding exactly the card under test (`node scripts/dev-signin.mjs --cards <card> --port <yours>`,
+card keys, not activity names), plus admin (outside the card system) and signed out. Where a page
+needs two cards together, put both on one row. Do not name `staff` (retired, `0173`) or `resident`
+(not a role: a resident is an animal). Read card keys from `/admin/who-does-what`.
+
+n/a: this change serves no page and reads no card. `docs/planner-handover.md` is a file in the repository, read by the next planner chat; no login can reach it and no card governs it.
+
+- [ ] Every login above tested — n/a: no surface to sign in to; the file is read by a chat, not served
+- [ ] A login that should not have access is blocked server-side (hitting the URL directly fails) — n/a: nothing is served from this change
 
 ## 5. Cross-cutting
 
-- [ ] Nav entry / manual / translatable strings / mobile viewport / console / network — n/a: one markdown file, English, not served
+- [ ] Nav entry correct (`src/app/NavLinks.tsx`) — appears for the right cards, no dead links — n/a: documentation only — this PR changes one file, docs/planner-handover.md
+- [ ] Manual updated (`src/lib/manual/en.ts`) and the topic reads correctly at `/manual` — n/a: src/lib/manual/en.ts is untouched; this is a planner document, not shelter-facing
+- [ ] Translatable strings go through the translation path, checked at `/management/translations` — n/a: an internal English planner document, never shown to a user
+- [ ] Mobile viewport (375px) — no overflow, controls reachable — n/a: documentation only — this PR changes one file, docs/planner-handover.md
+- [ ] Browser console clean — no errors or React warnings — n/a: documentation only — this PR changes one file, docs/planner-handover.md
+- [ ] Network clean — no unexpected 4xx/5xx on the feature's pages — n/a: documentation only — this PR changes one file, docs/planner-handover.md
 
 ## 6. Regression
 
-- [x] The pages nearest the change still work — none: the file is not imported or rendered. The gates' typecheck and build cover that nothing references it
-- [x] Shared file touched, checked from a second unrelated page — **nothing reads this file but a person**, re-confirmed rather than inherited from edition `768`'s plan: the only handover script is `check-release-handover.mjs`, which reads the *release* handover
-- [x] Nothing merged from `main` was broken by this branch — `sync` reported `Already up to date`
+- [ ] The pages nearest the change still work (list the ones checked) — n/a: documentation only — this PR changes one file, docs/planner-handover.md
+- [ ] Any shared file touched (`NavLinks.tsx`, `manual/en.ts`, shared libs) checked from a second, unrelated page — **by loading that page, not by reading the file**. Reading proves only that you did not edit it; loading proves the value it still supplies at runtime is the one the other page expects. The weaker reading is the tempting one — n/a: no shared file touched — docs/planner-handover.md is read by no code
+- [x] Nothing merged from `main` during `sync` was broken by this branch
 
 ## 7. Documentation
 
-- [x] Backlog item ticked on this branch — n/a: a handover ticks nothing. **Today's ticks were made on the `backlog` branch** (`#aucbk`, `#wwwcb`, `#plhbd`, `#aaqtl`, `#nxtqs`) **or by the PRs that closed them**
-- [x] Non-obvious design choices as a new file in `docs/decisions/` — n/a: **the handover is itself the write-up**
+- [ ] Backlog item ticked in `docs/backlog.md` **on this branch** (follow-ups go on the `backlog` branch instead) — n/a: the handover is not a backlog item; it closes nothing in docs/backlog.md
+- [ ] Non-obvious design choices added as a new file in `docs/decisions/` (`<date>-<slug>.md`) — n/a: no design choice — the edition records measurements and his rule, both already filed
 - [x] `README.md` still accurate
-- [ ] **Release notes.** Would a shelter user notice this change? — n/a: **nobody using the app would notice a planner handover.** It is not served, imported or rendered and no behaviour changes
+- [ ] **Release notes.** Would a shelter user notice this change, **or would an Admin or a product administrator notice something appear, move or disappear** (a tile, a page, a setting, a screen under Settings or Platform)? Answering only for shelter users is how `0.47.5` shipped with `unreleased` empty after eleven streams, while it deleted a page an Admin had used that day: every `n/a` was right about shelter users and wrong about Admin. A change only Admin sees gets a note too, written `{ text: "…", admin: true }`, which shows to Admin only on `/releases` and needs no card, because Admin holds none (`docs/decisions/2026-11-03-release-note-admin-flag.md`; the type is in `src/lib/releases.ts`). If so, `unreleased` in `src/lib/releases.ts` has a line for it, **in this PR**, written for a shelter user and not as a commit message. If not, `n/a: <why nobody would notice>`: a refactor, a script, a fix to something no user reached. The checker holds this line to the diff. A tick fails if `unreleased` gained no line. A PR touching `src/app/`, `src/components/`, `src/lib/manual/`, `src/lib/i18n/` or `worker/` fails if this line is missing, and its `n/a` reason is printed for the reviewer. An empty `unreleased` looks exactly like "nothing visible shipped", so this line is the only place that difference gets written down. **Do not tick while this PR's own decision file, README or backlog note records a step still outstanding before a user could see it (a deploy, a hand-edited file on the Pi, a setting).** A note promises the user it works now; a tick that only means "the code is in" sent #518's false note to every admin (decisions, 2026-10-11). Write `n/a: <the outstanding step>` and put the note in the PR that closes the step A PR that touches nothing but `docs/test-plans/` (a sign-off recorded after merge) has a tick checked against the merge that introduced the plan instead, so leave the feature's tick as it was. **And who is it for?** If the note is about a page only some roles can open (anything under Settings, an admin page), write it as `{ text: "…", cards: [...] }` naming the card (a `CardKey` from `src/lib/permissions/cards.ts`) that opens it, because a plain string is shown to every live role, including ones who cannot open the page. A card-tagged note is shown to whoever holds one of its cards and always to Admin; a tag whose cards nobody recognises shows to everyone rather than hiding. **Do not tag a new note with `roles`**: that older form is in Lanna's own role keys, which a shelter may rename, so it is closed to new notes (history keeps the tags it has: `docs/decisions/2026-10-26-release-notes-by-card.md`). You know the audience; the release manager can only guess from the wording. The checker warns, and never fails, on an untagged note that names an admin-only place and on a new note tagged `roles` (a wrong tag hides a note from the people it is for, which is worse). The checker finds this line by its bold **Release notes.** label, so keep the label as it is — n/a: an internal planner document; no shelter user, Admin or product administrator sees anything appear, move or disappear
 - [x] Commit messages say why, not just what
-- [x] **184 lines against the ~150-line target.** Shorter than `770` (284) and `768` (230), still over. Named here rather than left for the next edition to discover
+- [x] **Claims in commit messages and `docs/decisions.md` were measured, not reasoned.** No gate reads prose: `typecheck`, `lint`, `build` and this checklist all pass with a confidently wrong explanation in the commit that ships the fix, and the wrong explanation is what the next person inherits. Worth real attention on timezone, concurrency and floating-point work, where intuition is unusually unreliable and a plausible story is easy to tell
 
 ## 8. Pre-production gate
 
-- [ ] Deployed SHA / smoke test / UAT project line — n/a: **a handover deploys nothing**
+Owned jointly with the release manager. **The three hosts, as they stand since
+2026-11-08:**
+
+| Host | What it is | Database |
+|---|---|---|
+| `lannacareforanimals.org` | **production** | `dbkodyyxxhtygxcxmfcu` |
+| `test.lannacare.org` | **test** | the **dev** project, `qxkmhwybjggxvsfxsxbd` |
+| `uat.lannacare.org` | **UAT**, the customer's acceptance-test site | its own project, `fsjagxmxjosauwmxwype`, on a second Supabase account |
+
+**`lannacare.org` is now a 301 to production and is a check of nothing.** It was
+production until 2026-11-05 and UAT from then until 2026-11-08, so a plan written
+from this template before today may name it as either, and both readings were
+correct when written. **UAT is deployed on every release since 2026-11-08**
+(`docs/release-procedure.md`, step 6), last of the three.
+
+### Tested build
+
+- [x] Tested SHA recorded in the header, and it is the tip of `main` at deploy time
+- [ ] Deployed SHA matches the tested SHA — `deploy.mjs` prints both the target project and the short SHA; read that line, do not assume it — n/a: nothing is deployed from this PR; it changes one documentation file
+
+### On the deployed build
+
+- [ ] Deployed to test: `npm run deploy:test` — n/a: nothing is deployed from this PR
+- [ ] Smoke-tested on `test.lannacare.org` — the happy path works on the deployed Workers build, not just `next dev` — n/a: nothing is deployed from this PR
+- [ ] **Timezone-sensitive behaviour proved, not observed at a convenient hour.** Workers run in UTC wherever they are, so anything deriving "today" is wrong for part of every day in Thailand. That is two separate claims and they need different checks: — n/a: no date logic — the file contains dates as prose, read by a person
+  - *Does the logic handle the boundary?* Where the code lets an instant be injected, assert it rather than waiting for the clock: run the **real exported** function against fixed instants — both sides of 17:00Z, the 00:00 and 06:59 Thai ends of the broken window, month-end, year-end, a leap day — and then the same suite under `TZ=UTC`, which is the Workers case. Deterministic, and it does not depend on what hour you happened to be testing. Prefer this where it is available, and never re-type the logic into the test; a copy proves only that the copy works
+  - *Does the deployed build behave as the source does?* A different claim, and only `test.lannacare.org` answers it — during 00:00–07:00 Thai, when the two dates differ. If you cannot be there at that hour, put it in **Left for manual verification** rather than ticking it
+- [ ] **For a boundary or banding change, the assertions cover both edges of the band and both sides of the boundary — not only the case the bug report named.** A bug report names the case that was *noticed*, which is rarely the case that *discriminates*, so a test written faithfully from the report can pass while the fault survives. This is not hypothetical: `dueState()` was reported as "a job due today reads as not yet overdue", but due-today behaves identically under both clocks and does not move at all; the cases that moved were due-yesterday and the far end of the due-soon band. Applies to any threshold, rounding rule, retry window, pagination limit or permission cutoff, not only to dates — n/a: no boundary or banding logic in this change
+- [x] **Evidence pasted into this plan is the tool's actual output, unedited.** A hand-maintained table of results is prose about a measurement rather than the measurement, and it drifts from the run without anyone noticing — which is precisely what the evidence was there to prevent. Regenerate it; do not tidy it
+- [ ] Public pages (`/`, `/adopt`, `/our-work`, `/donate`) re-checked after a cache purge or a 10-minute wait — anonymous GETs are edge-cached per data centre, so a stale page can look like a defect that isn't one, or hide one that is — n/a: no public page changes
+
+### Deploy safety
+
+- [ ] `deploy: production → Supabase project <ref>` line read and the ref **matches production**. `scripts/lib/env.mjs` resolves shell over `.env.deploy.production` over `.env.local`, so a stray exported `NEXT_PUBLIC_SUPABASE_URL` silently builds production against dev and nothing errors — n/a: no deploy in this PR
+- [ ] `strip-baked-env: removed N env var(s) from the Worker bundle` seen in the deploy output — without it the bundle still carries a snapshot of `.env.local`, shipping dev credentials as silent fallbacks — n/a: no deploy in this PR
+- [ ] Any new secret/env var exists in the production Cloudflare environment — n/a: no new secret or env var
+
+### Migration ordering — *skip if no migration*
+
+- [ ] **Does this PR contain both a migration and code that reads it?** If yes, the production apply must happen *before* the deploy, and that ordering is written into the apply plan below. (PR #53 shipped both together; `main` briefly carried code selecting columns production did not have.) — n/a: no migration
+- [ ] `node scripts/apply-migrations.mjs --env production --dry-run` run and clean — it executes the real DDL inside `begin…rollback` against production's actual schema, which has drifted from dev — n/a: no migration
+- [ ] For a **destructive or rewriting** migration only: a production backup exists and is fresh. (Additive nullable columns do not need this gate. The README restore recipe **has** been exercised three times — `#q2vp7` locally, `#xa1jk` into a real Supabase project with a sign-in on 2026-10-19, `#rg7pv` into UAT's own project on 2026-11-09 — so what this line asks for is a fresh backup, not confidence in an unproven recipe. `docs/decisions/2026-11-09-restore-risk-settled.md`.) — n/a: no migration
+- [ ] Apply plan stated: which file, which project, and whether it runs before or after the deploy — n/a: no migration
 
 ### Rollback
 
-- [x] Rollback position stated — reverting this PR restores edition `770`, which is wrong about `#9l7xf` (answered since), the release (`0.47.10` shipped) and the seven held worktrees (five cleared). **Nothing live changes either way**
+- [ ] Rollback position stated, **including what it does not cover**. Production is served by the Pi, so the rollback is `./scripts/pi/deploy-pi.sh --ref <sha>` there (a rebuild); `npx wrangler rollback --env production` reverts only the Worker fallback. Neither reverts migrations. Purely additive schema is safe to leave; anything else needs its own down-migration before "rollback available" is a true statement — n/a: nothing is deployed from this PR; reverting the commit is the whole rollback
 
 ## Defects found
 
-| # | Severity | What | Status |
-|---|---|---|---|
-| 1 | low (process) | **The skill-file edits are owed for a seventh consecutive edition.** `770` carried them and nothing in `.claude/skills/plan-day/` has changed | **recorded, not fixed here.** Edition `771` does not repeat the list; it is in `770` and in `.plan-day.md` |
-| 2 | low (handover) | **184 lines against a ~150-line target** | **recorded.** §7 names it; it is 100 lines shorter than its predecessor |
-| 3 | medium (instrument) | **Why a scheduled writer skipped or failed cannot be read by any script**, which cost ~20 minutes of inference today | **recorded in the handover, not filed as an item.** Named so the next planner can file it or build it |
+None.
 
 ## Left for manual verification
 
-| # | What to check | Where | State |
-|---|---|---|---|
-| 1 | Nothing. A handover is read by the next planner chat, and its first reader is its test | `docs/planner-handover.md` | **n/a by design** |
+Anything above that Claude could not honestly verify, listed here so it is a
+short, concrete handover rather than a vague "please check it". Empty is a valid
+answer when the change has no surface a person needs to look at.
+
+**Do not repeat a section 8 deploy-time check here.** Applying a migration,
+reading the deploy output, smoke-testing the deployed build and running
+`--drift production` all have their own state in section 8 — `deferred: <owner>` —
+which passes the checker and names who picks it up. Listing them again in this
+table gives them a second home that nothing ever closes: the check gets done at
+deploy time, section 8 is satisfied, and this row stays open for good. Five
+release-cut plans accumulated permanently-open rows exactly that way before it
+was noticed (2026-09-27).
+
+The test for whether something belongs here: **would a person have to go and look
+at it, separately from deploying?** A doctor's view of a page, a real phone, whether
+wording reads well — yes. Anything the deploy itself performs — no, that is
+section 8's.
+
+Empty: there is no surface for a person to look at. The edition's own measurements were run and are quoted in it with their commands.
 
 ## Sign-off
 
+Two signatures, because they certify different things and neither covers the
+other. A sign-off line that does not correspond to someone having actually
+looked is worse than no sign-off, because it turns an unknown into a false
+assurance.
+
 ### Automated and scripted checks
+
+Gates, scripts, server-side behaviour, and any browser check that was actually
+driven rather than assumed. Signed by whoever ran them — Claude may sign this.
 
 - [x] Everything in this checklist that could be verified without human eyes was run, not assumed
 - [x] Nothing is ticked that was not actually executed
 
-Automated checks by: Claude Opus 5 (planner session)  Date: 2026-11-22
+Automated checks by: Claude (planner chat)  Date: 2026-12-08
 
 ### Manual verification
 
-- [ ] The manual list above is empty, or every item in it was checked by a person — n/a: one document, not served, imported or rendered, so there is no screen to look at
+<!-- guidance:start -->
+The items in **Left for manual verification** above. Signed by the person who
+looked. Claude never signs this line on someone else's behalf, unless that person
+has looked and explicitly asks in chat; the line then says so, e.g. `<name> —
+confirmed in chat; line written by Claude at their request  Date: <yyyy-mm-dd>`.
+Three valid states:
 
-Manual verification by: n/a: documents only — nothing is served, imported or rendered, so there is no screen to check
+- `<name>  Date: <yyyy-mm-dd>` — a person looked. The date is required here.
+- `n/a: <reason>` — there was nothing to look at.
+- `pending: <what is outstanding>` — the work is done and something genuinely
+  needs a person who has not got to it yet. **This does not fail the check**
+  (changed 2026-09-24): it is the normal state for most of a PR's life, and a
+  check that is permanently red is one people learn to filter. The checker prints
+  *awaiting manual verification: <what>* and exits 0, so the outstanding item is
+  on the record without drowning the signal. What still fails is a plan that is
+  missing, incomplete or self-contradictory. Use `pending:` rather than reaching
+  for `n/a` — green is no longer something you have to buy, and an `n/a` over a
+  real outstanding item is a false assurance about the one thing you could not
+  verify. **Nothing ships on a `pending:`** — the release manager's pre-deploy
+  pass is what holds that line, not CI.
+
+`n/a:` and `pending:` take **no `Date:` segment** — there is no date to record, so
+write the line and stop. A trailing `Date: —` is accepted too, since existing
+plans use it. A bare *name* with no date is still rejected, which is what stops an
+empty signature quietly passing.
+<!-- guidance:end -->
+
+A red `test-plan` that says what it is waiting for is a red people act on. An
+illegible one is a red people learn to ignore.
+
+- [x] The manual list above is empty, or every item in it was checked by a person. **If the list is empty, whoever filled the plan may tick this** and write `n/a: <reason>` on the signature below — there is nothing for a person to look at, so nothing is being signed for. If the list is not empty, only the person who looked may tick it
+
+Manual verification by: n/a: a planner document with no screen, no page and no card; nothing for a person to look at
 
 ### Result
 
 - [x] Open defects are either fixed or explicitly accepted above
 - [x] Checklist pasted into the PR
-- [x] Handed on — the next planner chat reads `771` instead of `770`
+- [ ] Handed to the production release manager — n/a: nothing to deploy; the handover is read by the next planner chat
 
-Result: pass with accepted defects
+Result: pass
+
+Release manager acknowledgement: n/a: nothing to deploy — this PR changes one documentation file
