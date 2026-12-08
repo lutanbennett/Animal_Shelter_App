@@ -23,6 +23,7 @@
     "docs/test-plans/drive-to-platform.md": "#shqta's production backfill, as above",
     "docs/test-plans/signin-link-any-browser.md": "#lnkbr is open: the reset link still fails from another browser",
     "docs/test-plans/shelter-trial-demo.md": "the demo shelter seeded on production, with its address",
-    "docs/test-plans/assistant-tool-trim.md": "a try on a deployed environment (#ttrim)"
+    "docs/test-plans/assistant-tool-trim.md": "a try on a deployed environment (#ttrim)",
+    "docs/test-plans/auth-mail-hook.md": "the two Worker secrets: measured 2026-12-08 on production, SEND_EMAIL_HOOK_SECRET and RESEND_API_KEY are both absent from its 23 secrets, so the route refuses every call and Supabase still sends the auth mail itself. The Supabase hook IS registered (#lnkbr, measured 2026-12-08); only the second half is open."
   }
 }

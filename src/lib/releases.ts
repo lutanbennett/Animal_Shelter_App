@@ -70,25 +70,33 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
-  { text: "Platform console: the export for a shelter that is leaving now comes as ordinary files that need no decrypting. Press Ask for an export, wait for it to show as ready, then download the files yourself or make a link for the shelter, which lets each file be downloaded once within 7 days.", admin: true },
-  "Emails the app sends for your shelter, such as sign-in links, adoption invitations, supplier orders and status alerts, now carry your shelter’s own logo. This needs a logo added under Settings → Website and a website that is open to the public; otherwise they show the CooperJaidee mark.",
-  "A password reset link now always asks you to choose a new password. Before, opening it more than ten minutes after asking could sign you in and leave your old password unchanged: if you reset your password that way, please check it, or reset it again.",
-  { text: "Management → Files now says which kinds of file it does not list, such as donation receipts, foundation papers, memes and reels, and where to find them. Photos from adoption updates are labelled as such instead of showing a number.", cards: ["browse_files"] },
-  "The public “Where the money goes” page now lists what the CooperJaidee project has paid for and adds up the total itself, growing as each monthly payment falls due.",
-  { text: "Settings → Set up your shelter: a list of everything to decide for a new shelter, showing what is done and what is next. It can also create a suggested set of roles and cards, which you can change first and which does nothing until you press the button.", admin: true },
-  { text: "Management → Files can now show every file in one list: search by file name, and narrow by category, month or what the file belongs to, such as all medical files from November.", cards: ["browse_files"] },
-  "A resident’s page and an enclosure’s page now have two links: one to put on the RFID card or QR code, which never needs reprinting, and one to share on social media, which carries the shelter’s own web address.",
-  { text: "Enclosures → Playing cards: choose animals and a photo for each, print their cards ten to an A4 sheet, and download the list of links to write onto the chips.", cards: ["print_signage"] },
-  { text: "Management → Files now looks like the folders on a computer: open a folder to see what is in it, go back along the path at the top or with the up arrow, and see files as large pictures.", cards: ["browse_files"] },
-  { text: "The Settings page now groups its tiles under headings (Facility, Medical reference data, Daily operations and System), so a page is easier to find.", cards: ["enclosures", "diet_settings", "edit_reference_types", "sign_in_settings"] },
-  { text: "Settings now shows the name of the connected Google calendar. A calendar that was already connected may show its long code for a short while, until the app next checks the calendar.", admin: true },
-  { text: "Settings → System status: a shelter that uses the CooperJaidee storage now sees how much of its own storage allocation its files take up, instead of the whole Google account. The allocation is a guide only: going over it stops nothing and deletes nothing. It is set per shelter in the platform console.", admin: true },
-  { text: "On that same screen, a photo that cannot be loaded now says so instead of leaving an empty space.", cards: ["adoption_news"] },
-  { text: "Photos that people send through the news form on the adoption pages now show on the screen where you read them.", cards: ["adoption_news"] },
 ];
 
 /** Newest first. */
 export const releases: Release[] = [
+  {
+    version: "0.55.0",
+    date: "2026-12-08",
+    title: "Files now browses and searches like the folders on a computer, a set-up list walks a new shelter through every decision, emails carry your own logo, and a password reset always asks for the new password.",
+    major: true,
+    notes: [
+      { text: "Platform console: the export for a shelter that is leaving now comes as ordinary files that need no decrypting. Press Ask for an export, wait for it to show as ready, then download the files yourself or make a link for the shelter, which lets each file be downloaded once within 7 days.", admin: true },
+      "Emails the app sends for your shelter, such as sign-in links, adoption invitations, supplier orders and status alerts, now carry your shelter’s own logo. This needs a logo added under Settings → Website and a website that is open to the public; otherwise they show the CooperJaidee mark.",
+      "A password reset link now always asks you to choose a new password. Before, opening it more than ten minutes after asking could sign you in and leave your old password unchanged: if you reset your password that way, please check it, or reset it again.",
+      { text: "Management → Files now says which kinds of file it does not list, such as donation receipts, foundation papers, memes and reels, and where to find them. Photos from adoption updates are labelled as such instead of showing a number.", cards: ["browse_files"] },
+      "The public “Where the money goes” page now lists what the CooperJaidee project has paid for and adds up the total itself, growing as each monthly payment falls due.",
+      { text: "Settings → Set up your shelter: a list of everything to decide for a new shelter, showing what is done and what is next. It can also create a suggested set of roles and cards, which you can change first and which does nothing until you press the button.", admin: true },
+      { text: "Management → Files can now show every file in one list: search by file name, and narrow by category, month or what the file belongs to, such as all medical files from November.", cards: ["browse_files"] },
+      "A resident’s page and an enclosure’s page now have two links: one to put on the RFID card or QR code, which never needs reprinting, and one to share on social media, which carries the shelter’s own web address.",
+      { text: "Enclosures → Playing cards: choose animals and a photo for each, print their cards ten to an A4 sheet, and download the list of links to write onto the chips.", cards: ["print_signage"] },
+      { text: "Management → Files now looks like the folders on a computer: open a folder to see what is in it, go back along the path at the top or with the up arrow, and see files as large pictures.", cards: ["browse_files"] },
+      { text: "The Settings page now groups its tiles under headings (Facility, Medical reference data, Daily operations and System), so a page is easier to find.", cards: ["enclosures", "diet_settings", "edit_reference_types", "sign_in_settings"] },
+      { text: "Settings now shows the name of the connected Google calendar. A calendar that was already connected may show its long code for a short while, until the app next checks the calendar.", admin: true },
+      { text: "Settings → System status: a shelter that uses the CooperJaidee storage now sees how much of its own storage allocation its files take up, instead of the whole Google account. The allocation is a guide only: going over it stops nothing and deletes nothing. It is set per shelter in the platform console.", admin: true },
+      { text: "On that same screen, a photo that cannot be loaded now says so instead of leaving an empty space.", cards: ["adoption_news"] },
+      { text: "Photos that people send through the news form on the adoption pages now show on the screen where you read them.", cards: ["adoption_news"] },
+    ],
+  },
   {
     version: "0.54.2",
     date: "2026-12-07",
