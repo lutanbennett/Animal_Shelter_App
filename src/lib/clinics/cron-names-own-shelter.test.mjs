@@ -37,7 +37,7 @@ test("status-alert send() takes the shelter's names, and every cron caller of it
   const alerts = src("../status/alerts.ts");
   assert.match(alerts, /export async function send\([^)]*names\?: ShelterNames/s);
   assert.equal(alerts.match(/\bshelterNames\(\)/g)?.length, 1, "send() reads the request's names once, only as its fallback");
-  assert.match(alerts, /send\(mail, to, origin, names\)/, "runStatusAlerts passes each shelter audience's names, then its id for the logo (#mlogo)");
+  assert.match(alerts, /send\(mail, to, origin, names, g\.audience/, "runStatusAlerts passes each shelter audience's names, then its id for the logo (#mlogo)");
   assert.match(src("./calendar-poll.ts"), /to, origin, names\)/, "tellAdmins passes the calendar's shelter's names");
   const drive = src("../google/shelter-drive-tokens.ts");
   assert.equal(drive.match(/to, origin, names\)/g)?.length, 2, "both Drive token mails name their shelter");
