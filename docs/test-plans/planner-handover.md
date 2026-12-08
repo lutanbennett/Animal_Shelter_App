@@ -83,7 +83,7 @@ it. Everything outside those comments is judged.
 | Backlog item | none — the handover is a process document, not a backlog item |
 | Branch / worktree | `claude/planner-handover` @ `C:\Development\Animal_Shelter_planner-handover` |
 | Dev server | not started — nothing in this change is served (port 3011 if ever needed) |
-| PR | PRNUMBER |
+| PR | #2187 |
 | Tested by / date | Claude (planner chat) / 2026-12-08 |
 | Carries a migration? | no |
 | Tested at SHA | a544f270b |
