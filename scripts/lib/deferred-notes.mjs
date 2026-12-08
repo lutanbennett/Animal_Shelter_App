@@ -39,12 +39,31 @@ export function scanPlans(plans) {
   const candidates = [];
   const others = [];
   for (const { file, text } of plans) {
-    if (/cut-release-/.test(file)) continue; // a cut's own plan is always `n/a` (release-procedure.md)
+    // A cut's and a release record's own plans are always `n/a` (release-procedure.md).
+    if (/cut-release-|\/record-\d+-\d+-\d+\.md$/.test(file)) continue;
     const a = releaseNoteAnswer(text);
     if (!a) continue;
     (a.deferred ? candidates : others).push({ file, reason: a.reason });
   }
   return { candidates, others };
+}
+
+/**
+ * Candidates from BEFORE this release's range (#dfnrg): a step that closes later would otherwise never be looked
+ * at again. They stay until the plan's line is ticked or the ledger answers them.
+ * ledger: { settled: { <plan>: why }, waiting: { <plan>: on what } }. Settled is gone; waiting is shown apart,
+ * so a step known to be open is never presented as a note that may be owed.
+ */
+export function splitCarried(candidates, ledger) {
+  const carried = [];
+  const waiting = [];
+  for (const c of candidates) {
+    if (Object.hasOwn(ledger.settled ?? {}, c.file)) continue;
+    const on = ledger.waiting?.[c.file];
+    if (on) waiting.push({ ...c, on });
+    else carried.push(c);
+  }
+  return { carried, waiting };
 }
 
 export const short = (s, n = 220) => (s.length > n ? s.slice(0, n - 1) + "…" : s);

@@ -97,9 +97,10 @@ if (!verify) {
   } catch (e) {
     die(`could not list deferred release notes (${e.message}); fix that or pass --since <ref>`);
   }
-  if (scan.candidates.length && !(reviewed ?? "").trim()) {
+  const owing = scan.candidates.length + scan.carried.length;
+  if (owing && !(reviewed ?? "").trim()) {
     die(
-      `${scan.candidates.length} PR(s) above wrote n/a for a step that may close in this release. For each, decide: ` +
+      `${owing} PR(s) above wrote n/a for a step that may close in this release. For each, decide: ` +
         'closed now -> add its note to unreleased first; still open -> leave it. Then re-run with --deferred-reviewed "<one line per PR: note added / still open and why>". Nothing written.',
     );
   }
