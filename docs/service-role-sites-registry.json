@@ -561,6 +561,11 @@
       "reason": "Updates sign_in_providers of the acting shelter row only, .eq(id, actingShelterId()); its one caller, saveSignInButtons(), asks can(perms, shelter.sign_in_providers) first (#prvpk)."
     },
     {
+      "id": "src/lib/shelter-settings.ts#shelterMailLogoUrl",
+      "classification": "filtered",
+      "reason": "For one named shelter mail (#mlogo): site_content.logo_drive_file_id and shelter_hosts rows by .eq(shelter_id, id), and resolve_shelter_site(host), whose answer must equal that id before the host is used. Mail senders and cron jobs have no login to read as."
+    },
+    {
       "id": "src/lib/shelter-settings.ts#shelterNamesOf",
       "classification": "filtered",
       "reason": "Reads display_name and short_name of ONE named shelter row, .eq(id, shelterId): the acting shelter when called by shelterNames(), or the shelter a cron job is working on (#g5z6q). shelters is a tenant table no login can read, so the service role is the only reader."
