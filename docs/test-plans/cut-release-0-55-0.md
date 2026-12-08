@@ -140,7 +140,7 @@ Four candidates needed an answer at this cut, and all four were answered in `--d
 
 - [ ] Deployed to test — deferred: release manager
 - [ ] Smoke-tested — deferred: release manager
-- [ ] **A release mail IS expected, and its arrival is the check** — deferred: release manager. `majorReleasesSince("0.54.2")` is `["0.55.0"]`. **Read the subject and the sender's name:** the subject must start `[Production]` and the name must not say *UAT* (`0.42.0` and `0.43.0` went out mislabelled; no release has mailed since the fix, so **this is the first release to prove it** — `#w4k9n` (e)). `lannacareforanimals@gmail.com` is expected to be skipped with `E_RECIPIENT_NOT_ALLOWED`
+- [ ] **A release mail IS expected, and its arrival is the check** — deferred: release manager. `majorReleasesSince("0.54.2")` is `["0.55.0"]`. **Read the subject and the sender's name:** the subject must start `[Production]` and the name must not say *UAT* (`0.42.0` and `0.43.0` went out mislabelled). **CORRECTED: this is NOT the first release to prove the fix — `0.54.0` did, on 2026-12-06**, with subject `[Production] LCA release 0.54.0: …` delivered to Lutan and all eleven notes present. This is the second confirmation. **Predicted from that run: subject `[Production] LCA release 0.55.0: <title>`, and `sent 1, skipped 1`**. `lannacareforanimals@gmail.com` is expected to be skipped with `E_RECIPIENT_NOT_ALLOWED`
 - [ ] Timezone-sensitive behaviour proved — n/a: the cut derives no date from the clock; the entry's date is an argument asserted by `--verify`
 - [ ] Boundary or banding change — n/a: none in the cut
 - [x] **Evidence pasted into this plan is the tool's actual output, unedited**
