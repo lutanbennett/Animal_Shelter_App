@@ -68,7 +68,7 @@ n/a: no migration. The release's six are recorded in the record with their dry r
 
 - [ ] Deployed to test / smoke-tested — n/a: documents are not deployed
 - [x] **The release mail was sent** — `[Production]: sent 1, skipped 1`
-- [ ] **The delivered mail has been read** — pending: Lutan. The subject and sender name are the check (`0.42.0`/`0.43.0` went out mislabelled with correct configuration)
+- [x] **The delivered mail has been read — by Lutan, 2026-12-08, and it is correct.** Subject `[Production] LCA release 0.55.0: …`, sender **"CooperJaidee Production" <releases@lannacareforanimals.org>**, all fifteen notes in the body. **Second confirmation of the `[UAT]` fix after `0.54.0`**, so `docs/release-procedure.md` §7's "go and prove it" line is superseded in this PR
 - [ ] Timezone-sensitive behaviour / boundary change — n/a: neither
 - [x] **Evidence pasted into the record is each tool's actual output, unedited**
 - [ ] Public pages re-checked after a purge — n/a: a documents PR serves no page; the release itself re-checked them after both purges and the record has the readings
@@ -88,7 +88,7 @@ None in this PR. **The release it records has one: three presses against a targe
 
 ## Left for manual verification
 
-1. **The delivered release email** — that it arrived, and that its subject starts `[Production]` and its sender does not say *UAT*.
+1. ~~**The delivered release email**~~ — **DONE**: Lutan read it on 2026-12-08. Subject starts `[Production]`, sender is "CooperJaidee Production", fifteen notes present. Recorded in the release record and in §7 of the runbook.
 2. **Nine of the release's 34 plans end `pending:`**, six of them needing Lutan's own eyes or hands.
 3. **The 74 older release notes still unread on `/releases`** — this release's mail carried its own 15.
 4. **The four System status tiles from `0.51.0`** — ninth release unseen on production.
@@ -104,7 +104,7 @@ Automated checks by: Claude (release manager)  Date: 2026-12-08
 
 ### Manual verification
 
-Manual verification by: pending: the four items above. Item 1 is one glance at an inbox and is the cheapest of the four. **Only the person who looked may tick this line**
+Manual verification by: pending: items 2, 3 and 4. **Item 1 is CLOSED** — Lutan read the delivered email on 2026-12-08 and showed it, which is what closed it. **This line stays unsigned because the person who looked has not asked for it to be signed, and nobody else may sign it**
 
 ### Result
 
