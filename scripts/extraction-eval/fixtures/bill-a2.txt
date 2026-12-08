@@ -1,0 +1,13 @@
+Imaginary Feed Supply Co.
+Tax ID 0-0000-00000-00-0
+TAX INVOICE
+Date 29/09/2026
+Due 29/10/2026
+
+Bill to: Sample Shelter · Customer no. C-4471
+
+Description	Qty	Unit	Amount
+Wet food case	8	415.50	3,324.00
+Subtotal 3,324.00
+VAT 7% 232.68
+TOTAL 3,556.68

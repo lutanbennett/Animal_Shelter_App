@@ -1,0 +1,12 @@
+Fictional Paws Diagnostics
+12 Nowhere Road, Exampleville
+Patient	Mivvet	Report printed	09/09/2026
+Owner	Sample Shelter	Collected	07/09/2026
+Species	Canine	Received	07/09/2026
+Veterinarian	Dr. Imaginary	Lab no.	FP-88102
+Complete Blood Count
+Test	Result	Unit	Reference
+WBC	5.2	10^3/uL	6.0-17.0
+RBC	4.41	10^6/uL	5.5-8.5
+HCT	28.9	%	37-55
+PLT	97	10^3/uL	200-500

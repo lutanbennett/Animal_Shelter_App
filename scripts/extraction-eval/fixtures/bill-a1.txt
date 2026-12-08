@@ -1,0 +1,15 @@
+Imaginary Feed Supply Co.
+Tax ID 0-0000-00000-00-0
+TAX INVOICE
+No. IV-2611-0042
+Date 04/11/2026
+Due 04/12/2026
+
+Bill to: Sample Shelter · Customer no. C-4471
+
+Description	Qty	Unit	Amount
+Dry dog food 20 kg	6	890.00	5,340.00
+Cat litter 10 L	10	145.00	1,450.00
+Subtotal 6,790.00
+VAT 7% 475.30
+TOTAL 7,265.30
