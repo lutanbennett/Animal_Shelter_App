@@ -46,8 +46,9 @@
 //      on restore. (mfa_* holds the TOTP secrets, so everyone re-enrols their
 //      authenticator app after a restore.) Then encrypts it with age.
 //   2. Uploads the file as Backups/lannacare-<env>-<timestamp>.dump.age under
-//      GOOGLE_DRIVE_ROOT_FOLDER_ID, creating the Backups folder if needed, or
-//      straight into the folder BACKUP_DRIVE_FOLDER_ID names when that is set.
+//      GOOGLE_DRIVE_ROOT_FOLDER_ID, or straight into the folder
+//      BACKUP_DRIVE_FOLDER_ID names when that is set. A missing Backups folder is
+//      REFUSED, not made, unless --create-new-backups-folder is given (#bkwho).
 //      The Drive link is deliberately not printed: the output goes to
 //      backup.log, and a log of live links is its own exposure.
 //   3. Moves older dumps for the same environment older than --keep-days, or
@@ -81,7 +82,7 @@ import { join } from "node:path";
 import { google } from "googleapis";
 import { ENCRYPTED_SUFFIX, encryptBackup, excludeArgs, parseRecipients } from "./lib/backup-crypto.mjs";
 import { MIN_KEPT, planPrune } from "./lib/backup-prune.mjs";
-import { describeBackupFolder, resolveBackupFolder } from "./lib/backup-folder.mjs";
+import { CREATE_FOLDER_FLAG, describeBackupFolder, findBackupsFolder, resolveBackupFolder }from "./lib/backup-folder.mjs";
 import { envFile, loadEnv, parseEnvArg, projectRef as refOf } from "./lib/env.mjs";
 import { bail, ExitRequest, runMain } from "./lib/exit.mjs";
 import { insideRepoMessage } from "./lib/outside-repo.mjs";
@@ -375,17 +376,18 @@ async function ensureBackupsFolder(drive) {
   if (where.source === "explicit") return where.folderId;
   const root = where.rootId;
   if (!root) fail("Set BACKUP_DRIVE_FOLDER_ID or GOOGLE_DRIVE_ROOT_FOLDER_ID to upload to Drive (use --local to skip the upload).");
-  const found = await drive.files.list({
-    q: `'${root}' in parents and name = 'Backups' and mimeType = 'application/vnd.google-apps.folder' and trashed = false`,
-    fields: "files(id)",
-  });
-  if (found.data.files?.length) return found.data.files[0].id;
-  const created = await drive.files.create({
-    requestBody: { name: "Backups", mimeType: "application/vnd.google-apps.folder", parents: [root] },
-    fields: "id",
-  });
-  console.log("Created the Backups folder in Drive.");
-  return created.data.id;
+  const folder = await findBackupsFolder(drive, root, { mayCreate: args.includes(CREATE_FOLDER_FLAG), settingsFile: envFile(envName) });
+  if (folder.refusal) {
+    cleanupTemp(); // this run's encrypted temp file; a --local-copy dump stays
+    fail(folder.refusal);
+  }
+  if (folder.created) {
+    console.warn(
+      `WARNING: made a NEW Drive folder "Backups" (id ${folder.id}) inside folder id ${root}. Nothing monitors it until ` +
+        `BACKUP_DRIVE_FOLDER_ID names it, here and wherever System status runs.`,
+    );
+  }
+  return folder.id;
 }
 }
 

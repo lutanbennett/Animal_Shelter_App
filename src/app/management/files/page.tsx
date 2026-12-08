@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { ArrowUp, ChevronRight, Folder } from "lucide-react";
 import { requirePermission } from "@/lib/permissions/require";
 import { getT } from "@/lib/i18n/get-t";
@@ -6,6 +7,8 @@ import { formatDate } from "@/lib/format";
 import { FileTypeIcon } from "@/components/FileTypeIcon";
 import { driveDocumentUrl, driveImageUrl, videoUrl } from "@/lib/google/drive-client";
 import { fileKind } from "@/lib/uploads/file-kind";
+import { PHOTO_CATEGORIES } from "@/lib/google/drive-client";
+import { OWNER_TYPES, applyFlatFilter, parseFlatFilter } from "@/lib/files/flat-filter";
 
 /**
  * Management → Files (#fbrow, stage 1): browse the DATABASE INDEX (file_index, 0494) by the record each file hangs off, never the
@@ -15,6 +18,9 @@ import { fileKind } from "@/lib/uploads/file-kind";
  * It looks like a file explorer (folders, a path bar, files as large icons), but a "folder" is only a grouping of indexed rows:
  * area, then the owning record. The index has no deeper levels, so there is no side tree. Counts come from the same view, so a
  * folder never counts a row the login cannot see.
+ *
+ * Stage 2: `?view=all` is one flat list across every folder, narrowed by name, category, month and kind (src/lib/files/flat-filter.ts).
+ * The search form is a plain GET, so the filters live in the address and a filtered view can be linked and reloaded.
  */
 
 const AREAS = ["residents", "projects", "maintenance", "events", "bills", "outreach"] as const;
@@ -44,6 +50,7 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 const GRID = "grid grid-cols-[repeat(auto-fill,minmax(8rem,1fr))] gap-2";
 const TILE = "flex h-full flex-col items-center gap-1 rounded-lg border border-transparent p-2 text-center hover:border-border hover:bg-surface-hover";
 const FOLDER = "fill-amber-300 text-amber-500";
+const FIELD = "rounded border border-border bg-transparent px-2 py-2";
 
 function FolderGrid({ folders }: { folders: { key: string; href: string; name: string; detail: string }[] }) {
   return (
@@ -71,6 +78,15 @@ export default async function FilesPage(props: PageProps<"/management/files">) {
   const group = rawGroup && (rawGroup === NO_GROUP || UUID.test(rawGroup)) ? rawGroup : undefined;
   const page = Math.max(1, Math.floor(Number(one(params.page))) || 1);
 
+  const flat = one(params.view) === "all";
+  const filter = parseFlatFilter(params);
+  const flatHref = (n: number) => {
+    const q = new URLSearchParams({ view: "all" });
+    for (const [k, v] of Object.entries(filter)) if (v) q.set(k, v);
+    if (n > 1) q.set("page", String(n));
+    return `/management/files?${q}`;
+  };
+
   const href = (a?: Area, g?: string, n = 1) => {
     const q = new URLSearchParams();
     if (a) q.set("area", a);
@@ -83,13 +99,88 @@ export default async function FilesPage(props: PageProps<"/management/files">) {
   // Bills have no owning name, so they go straight to the file list.
   const openGroup = area === "bills" ? NO_GROUP : group;
 
+  async function fileList(files: (FileRow & { group_name: string | null })[]) {
+    // Names come from app_users under its own row rules; where a login may not read it, the uploader shows as a dash.
+    const ids = [...new Set(files.map((f) => f.uploaded_by).filter((v): v is string => !!v))];
+    const names = new Map<string, string>();
+    if (ids.length) {
+      const { data } = await supabase.from("app_users").select("id, email, display_name").in("id", ids);
+      for (const u of data ?? []) names.set(u.id, u.display_name || String(u.email ?? "").split("@")[0]);
+    }
+
+    return (
+      <ul className={GRID}>
+        {files.map((f) => {
+          // Project and maintenance photo tables keep no file name; everything in them is a picture.
+          const kind = f.file_name ? fileKind(f.file_name) : "image";
+          const video = f.media_kind === "video";
+          const url = video
+            ? videoUrl(f.drive_file_id)
+            : kind === "image"
+              ? driveImageUrl(f.drive_file_id, 1200)
+              : driveDocumentUrl(f.drive_file_id);
+          const name = f.file_name ?? p.untitled;
+          const details = [
+            p.types[f.owner_type as keyof typeof p.types],
+            flat ? f.group_name : null,
+            f.category,
+            f.date_taken ? p.taken(formatDate(f.date_taken)) : null,
+            p.uploaded(formatDate(f.uploaded_at), (f.uploaded_by && names.get(f.uploaded_by)) || "—"),
+          ]
+            .filter(Boolean)
+            .join(" · ");
+          return (
+            <li key={f.id}>
+              <a href={url} target="_blank" rel="noreferrer" title={`${name}
+${details}`} className={TILE}>
+                {kind === "image" && !video ? (
+                  <img src={driveImageUrl(f.drive_file_id, 400)} alt="" loading="lazy" className="h-24 w-full rounded object-cover" />
+                ) : (
+                  <FileTypeIcon kind={kind} className="h-24 w-24 p-4" />
+                )}
+                <span className="line-clamp-2 w-full break-all text-sm">{name}</span>
+                <span className="line-clamp-3 w-full text-xs text-muted">{details}</span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    );
+  }
+
   let body: React.ReactNode;
   let total = 0;
   let perPage = GROUPS_PER_PAGE;
   let groupName: string | null = null;
   let failed = false;
 
-  if (!area) {
+  if (flat) {
+    perPage = FILES_PER_PAGE;
+    const from = (page - 1) * FILES_PER_PAGE;
+    const res = await applyFlatFilter(
+      supabase
+        .from("file_index")
+        .select("id, owner_type, category, date_taken, uploaded_at, uploaded_by, file_name, media_kind, drive_file_id, group_name", {
+          count: "exact",
+        }),
+      filter,
+    )
+      .order("uploaded_at", { ascending: false })
+      .order("id")
+      .range(from, from + FILES_PER_PAGE - 1)
+      .returns<(FileRow & { group_name: string | null })[]>();
+    // A page past the end (an old link) goes back to the first: PostgREST answers PGRST103 and gives no count.
+    if (res.error?.code === "PGRST103") redirect(flatHref(1));
+    failed = !!res.error;
+    total = res.count ?? 0;
+    const files = res.data ?? [];
+    body = (
+      <>
+        <p role="status" className="text-sm text-muted">{p.fileCount(total)}</p>
+        {files.length ? await fileList(files) : <p className="text-muted">{p.noMatch}</p>}
+      </>
+    );
+  } else if (!area) {
     const counts = await Promise.all(
       AREAS.map((a) => supabase.from("file_index").select("id", { count: "exact", head: true }).eq("area", a)),
     );
@@ -144,60 +235,14 @@ export default async function FilesPage(props: PageProps<"/management/files">) {
     const files = res.data ?? [];
     if (area !== "bills") groupName = files[0]?.group_name ?? p.unnamed;
 
-    // Names come from app_users under its own row rules; where a login may not read it, the uploader shows as a dash.
-    const ids = [...new Set(files.map((f) => f.uploaded_by).filter((v): v is string => !!v))];
-    const names = new Map<string, string>();
-    if (ids.length) {
-      const { data } = await supabase.from("app_users").select("id, email, display_name").in("id", ids);
-      for (const u of data ?? []) names.set(u.id, u.display_name || String(u.email ?? "").split("@")[0]);
-    }
-
-    body = files.length ? (
-      <ul className={GRID}>
-        {files.map((f) => {
-          // Project and maintenance photo tables keep no file name; everything in them is a picture.
-          const kind = f.file_name ? fileKind(f.file_name) : "image";
-          const video = f.media_kind === "video";
-          const url = video
-            ? videoUrl(f.drive_file_id)
-            : kind === "image"
-              ? driveImageUrl(f.drive_file_id, 1200)
-              : driveDocumentUrl(f.drive_file_id);
-          const name = f.file_name ?? p.untitled;
-          const details = [
-            p.types[f.owner_type as keyof typeof p.types],
-            f.category,
-            f.date_taken ? p.taken(formatDate(f.date_taken)) : null,
-            p.uploaded(formatDate(f.uploaded_at), (f.uploaded_by && names.get(f.uploaded_by)) || "—"),
-          ]
-            .filter(Boolean)
-            .join(" · ");
-          return (
-            <li key={f.id}>
-              <a href={url} target="_blank" rel="noreferrer" title={`${name}
-${details}`} className={TILE}>
-                {kind === "image" && !video ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={driveImageUrl(f.drive_file_id, 400)} alt="" loading="lazy" className="h-24 w-full rounded object-cover" />
-                ) : (
-                  <FileTypeIcon kind={kind} className="h-24 w-24 p-4" />
-                )}
-                <span className="line-clamp-2 w-full break-all text-sm">{name}</span>
-                <span className="line-clamp-3 w-full text-xs text-muted">{details}</span>
-              </a>
-            </li>
-          );
-        })}
-      </ul>
-    ) : (
-      <p className="text-muted">{p.empty}</p>
-    );
+    body = files.length ? await fileList(files) : <p className="text-muted">{p.empty}</p>;
   }
 
   const pages = Math.ceil(total / perPage);
   const path: { name: string; href: string }[] = [{ name: p.title, href: href() }];
-  if (area) path.push({ name: p.areas[area], href: href(area) });
-  if (area && groupName && group) path.push({ name: groupName, href: href(area, group) });
+  if (flat) path.push({ name: p.allFiles, href: "/management/files?view=all" });
+  else if (area) path.push({ name: p.areas[area], href: href(area) });
+  if (!flat && area && groupName && group) path.push({ name: groupName, href: href(area, group) });
   const parent = path.at(-2);
 
   return (
@@ -229,12 +274,49 @@ ${details}`} className={TILE}>
           </ol>
         </nav>
       </div>
+      {flat ? (
+        // Keyed by the filter so the fields refill when the address changes without a full load.
+        <form key={flatHref(1)} method="get" action="/management/files" className="flex flex-wrap items-end gap-2 text-sm">
+          <input type="hidden" name="view" value="all" />
+          <label className="flex flex-col gap-1">
+            {p.search}
+            <input type="search" name="q" defaultValue={filter.q} className={FIELD} />
+          </label>
+          <label className="flex flex-col gap-1">
+            {p.category}
+            <select name="category" defaultValue={filter.category} className={FIELD}>
+              <option value="">{p.any}</option>
+              {PHOTO_CATEGORIES.map((c) => (
+                <option key={c} value={c}>{c === "Medical" ? p.medicalAll : p.categories[c]}</option>
+              ))}
+            </select>
+          </label>
+          <label className="flex flex-col gap-1">
+            {p.month}
+            <input type="month" name="month" defaultValue={filter.month} placeholder="2026-11" className={FIELD} />
+          </label>
+          <label className="flex flex-col gap-1">
+            {p.kind}
+            <select name="type" defaultValue={filter.type} className={FIELD}>
+              <option value="">{p.any}</option>
+              {OWNER_TYPES.map((o) => (
+                <option key={o} value={o}>{p.types[o]}</option>
+              ))}
+            </select>
+          </label>
+          <button type="submit" className="rounded border border-border px-3 py-2 hover:bg-surface-hover">{p.show}</button>
+          <Link href="/management/files?view=all" className="py-2 underline">{p.clear}</Link>
+          <p className="basis-full text-xs text-muted">{p.filterNote}</p>
+        </form>
+      ) : (
+        <Link href="/management/files?view=all" className="inline-block text-sm underline">{p.allFilesLink}</Link>
+      )}
       {failed ? <p role="alert" className="text-danger">{p.failed}</p> : body}
       {pages > 1 && (
         <nav className="flex items-center justify-between text-sm">
-          {page > 1 ? <Link href={href(area, group, page - 1)} className="underline">{p.previous}</Link> : <span />}
+          {page > 1 ? <Link href={flat ? flatHref(page - 1) : href(area, group, page - 1)} className="underline">{p.previous}</Link> : <span />}
           <span className="text-muted">{p.pageOf(page, pages)}</span>
-          {page < pages ? <Link href={href(area, group, page + 1)} className="underline">{p.next}</Link> : <span />}
+          {page < pages ? <Link href={flat ? flatHref(page + 1) : href(area, group, page + 1)} className="underline">{p.next}</Link> : <span />}
         </nav>
       )}
     </main>

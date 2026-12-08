@@ -22,10 +22,11 @@
       "path": "/Admin/Backups",
       "writer": "scripts/backup.mjs",
       "env": "BACKUP_DRIVE_FOLDER_ID",
-      "reason": "Database dumps belong to the platform, on their own account and folder since #civwx (2026-11-19). Declared here so it is on the list; not re-pointed by #shfil. Known residue: backup.mjs still falls back to Backups/ under GOOGLE_DRIVE_ROOT_FOLDER_ID when BACKUP_DRIVE_FOLDER_ID is unset."
+      "reason": "Database dumps belong to the platform, on their own account and folder since #civwx (2026-11-19). Declared here so it is on the list; not re-pointed by #shfil. Known residue: backup.mjs still falls back to Backups/ under GOOGLE_DRIVE_ROOT_FOLDER_ID when BACKUP_DRIVE_FOLDER_ID is unset, though since #bkwho it makes that folder only when told to (--create-new-backups-folder)."
     }
   ],
   "otherDriveWriters": [
+    { "file": "scripts/lib/backup-folder.mjs", "reason": "The lookup and the flag-only creation of the Backups folder for scripts/backup.mjs, whose platformPaths entry (/Admin/Backups) says where the files live (#bkwho)." },
     { "file": "scripts/lib/google-identity.mjs", "reason": "Read-only: a token refresh and one Drive about GET to tell whether two tokens are the same account; writes nothing." },
     { "file": "scripts/backfill-file-sizes.mjs", "reason": "Read-only on Drive: lists one shelter tree to record file sizes in the database (#shqta); writes nothing to Drive." },
     { "file": "scripts/measure-storage.mjs", "reason": "Read-only on Drive and the database: GETs a shelter tree and the account quota to report what holds the space (#starc); writes nothing." },

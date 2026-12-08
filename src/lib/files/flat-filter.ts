@@ -1,0 +1,58 @@
+/**
+ * The flat files list's filters (#fbrow stage 2), read from the address and turned into where-clauses on file_index (0494).
+ * Filtering only: who may see a row is the view's business, never this file's.
+ */
+
+export const OWNER_TYPES = [
+  "resident", "blood_test", "procedure", "clinic_visit", "project", "maintenance", "event", "community_outing",
+  "maintenance_bill", "utility_bill", "general_bill", "stock_delivery", "stock_receipt", "bill_inbox",
+] as const;
+const CATEGORIES = ["Shelter", "Medical", "Foster", "Adoption"];
+
+export type FlatFilter = { q: string; category: string; month: string; type: string };
+
+export function parseFlatFilter(params: Record<string, string | string[] | undefined>): FlatFilter {
+  const one = (k: string) => {
+    const v = params[k];
+    return ((Array.isArray(v) ? v[0] : v) ?? "").trim();
+  };
+  return {
+    q: one("q").slice(0, 100),
+    category: CATEGORIES.includes(one("category")) ? one("category") : "",
+    month: /^\d{4}-(0[1-9]|1[0-2])$/.test(one("month")) ? one("month") : "",
+    type: (OWNER_TYPES as readonly string[]).includes(one("type")) ? one("type") : "",
+  };
+}
+
+/**
+ * The month as a PostgREST or() body: by the date taken, and by the upload date where no date taken was recorded.
+ * Upload times are compared in the shelter's zone (SHELTER_TIME_ZONE, a fixed +07:00).
+ */
+export function monthClause(month: string): string {
+  const [y, m] = month.split("-").map(Number);
+  const first = `${month}-01`;
+  const next = new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 10);
+  return [
+    `and(date_taken.gte.${first},date_taken.lt.${next})`,
+    `and(date_taken.is.null,uploaded_at.gte.${first}T00:00:00+07:00,uploaded_at.lt.${next}T00:00:00+07:00)`,
+  ].join(",");
+}
+
+/**
+ * "Medical" means the resident's Medical photo folder AND the files on blood tests, procedures and clinic visits, which carry
+ * no category of their own. The other categories exist only on resident files.
+ */
+export const MEDICAL_CLAUSE = "category.ilike.Medical,owner_type.in.(blood_test,procedure,clinic_visit)";
+
+type Query = { or(f: string): Query; eq(c: string, v: string): Query; ilike(c: string, v: string): Query };
+
+// Q is not constrained to Query: checking supabase-js's builder against it sends tsc into TS2589.
+export function applyFlatFilter<Q>(query: Q, f: FlatFilter): Q {
+  let q = query as unknown as Query;
+  if (f.q) q = q.ilike("file_name", `%${f.q.replace(/[\\%_]/g, "\\$&")}%`);
+  if (f.category === "Medical") q = q.or(MEDICAL_CLAUSE);
+  else if (f.category) q = q.ilike("category", f.category);
+  if (f.month) q = q.or(monthClause(f.month));
+  if (f.type) q = q.eq("owner_type", f.type);
+  return q as unknown as Q;
+}
