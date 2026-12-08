@@ -19,7 +19,6 @@
   "pivrs": "Version endpoint reports the Pi",
   "mwind": "Any stream's merge moves main",
   "drfts": "Drift guard assumes a renumbering",
-  "dvtwo": "Sharing check reads the wrong tree",
   "syncr": "Deploy races a backlog sync",
   "starc": "Storage archival strategy",
   "fbrow": "Drive-style file browser",
@@ -243,5 +242,9 @@
   "bkprn": "Local dumps are never pruned",
   "xchkf": "Export leak check fails unnoticed",
   "wsadd": "Prepare for Google AI terms",
-  "bkwho": "Unexplained backup folder write"
+  "bkwho": "Unexplained backup folder write",
+  "mvdmp": "Move scripts copy database dumps",
+  "catdt": "Date where a file category belongs",
+  "aiqpc": "AI testing needs a quiet PC",
+  "dtcnv": "Model copies the date, script converts"
 }
