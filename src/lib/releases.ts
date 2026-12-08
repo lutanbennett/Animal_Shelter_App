@@ -70,6 +70,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "Management → Files can now show every file in one list: search by file name, and narrow by category, month or what the file belongs to, such as all medical files from November.", cards: ["browse_files"] },
   "A resident’s page and an enclosure’s page now have two links: one to put on the RFID card or QR code, which never needs reprinting, and one to share on social media, which carries the shelter’s own web address.",
   { text: "Enclosures → Playing cards: choose animals and a photo for each, print their cards ten to an A4 sheet, and download the list of links to write onto the chips.", cards: ["print_signage"] },
   { text: "Management → Files now looks like the folders on a computer: open a folder to see what is in it, go back along the path at the top or with the up arrow, and see files as large pictures.", cards: ["browse_files"] },
