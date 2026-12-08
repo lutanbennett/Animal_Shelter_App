@@ -8519,10 +8519,16 @@ const en = {
     },
   },
 
-  /** /no-access: where a page's role check sends a signed-in app user it refuses. */
+  /**
+   * /no-access. pageTitle/body: a login that is in the app and was refused one page. nothingTitle/nothingBody: a login
+   * whose cards open nothing at all (reaches here only while the shelter's website is off). That login may be brand new,
+   * such as someone trying the system, or have had its cards taken away, so the words are true of both. Never name a role.
+   */
   noAccess: {
     pageTitle: "You don't have access to this page",
-    body: "Your login's cards don't include this page. If you need it for your work, ask an Admin, who gives out the cards.",
+    body: "Your login's cards don't include this page. If you need it for your work, ask the person who gives out access at your shelter.",
+    nothingTitle: "There is nothing for your login to open yet",
+    nothingBody: "You are signed in, but your login has not been given access to any pages here. If you are new or trying out the system, it may still be being set up. Ask the person who invited you or who gives out access at your shelter, then sign in again. To leave, press Sign out.",
     goToMy: "Go to My tasks",
   },
 
