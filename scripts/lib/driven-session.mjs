@@ -19,11 +19,8 @@ export function sessionCookies(snippet, base) {
   return out;
 }
 
-export async function signedInPage({ args, base, viewport = { width: 1024, height: 768 } }) {
-  const snippet = execFileSync(process.execPath, [join(process.cwd(), "scripts/dev-signin.mjs"), ...args], {
-    encoding: "utf8",
-    stdio: ["ignore", "pipe", "inherit"],
-  });
+/** Headless Chrome (or Edge), signed in to nothing: for a proof that starts signed out (scripts/drive-reset-link.mjs). */
+export async function launchBrowser() {
   let browser;
   for (const channel of ["chrome", "msedge"]) {
     try {
@@ -32,6 +29,15 @@ export async function signedInPage({ args, base, viewport = { width: 1024, heigh
     } catch {}
   }
   if (!browser) throw new Error("neither Chrome nor Edge could be started by playwright-core");
+  return browser;
+}
+
+export async function signedInPage({ args, base, viewport = { width: 1024, height: 768 } }) {
+  const snippet = execFileSync(process.execPath, [join(process.cwd(), "scripts/dev-signin.mjs"), ...args], {
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "inherit"],
+  });
+  const browser = await launchBrowser();
   const context = await browser.newContext({ viewport });
   await context.addCookies([...sessionCookies(snippet, base), { name: "locale", value: "en", url: base }]);
   return { browser, context, page: await context.newPage() };
