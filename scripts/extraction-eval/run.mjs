@@ -64,7 +64,7 @@ const noThink = (model) => (model.startsWith("qwen3-vl") ? [{ role: "assistant",
 // reading, so each row says whether one was running (Windows only, as this is).
 function building() {
   const lines = execFileSync("powershell", ["-NoProfile", "-Command", "Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'node.exe' } | ForEach-Object { $_.CommandLine }"], { encoding: "utf8" });
-  return /next(.js)?["']?s+build|opennextjs|gates.mjs/i.test(lines);
+  return /next(\.js)?["']?\s+build|opennextjs|gates\.mjs/i.test(lines);
 }
 
 // One model in memory at a time: Ollama keeps the last one warm for minutes,
