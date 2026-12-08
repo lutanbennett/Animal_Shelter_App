@@ -251,5 +251,6 @@
   "nulbn": "NUL bytes make a tsx binary",
   "bcats": "Bill categories the shelter agreed",
   "rstsk": "Reset can skip the reset",
-  "bilui": "Walk the bills journey together"
+  "bilui": "Walk the bills journey together",
+  "bulku": "Bulk upload base data in sequence"
 }
