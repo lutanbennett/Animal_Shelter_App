@@ -4,6 +4,7 @@
  */
 import { createAdminClient } from "@/lib/supabase/admin";
 import { actingShelterId } from "@/lib/supabase/acting-shelter";
+import { loadCardGrants } from "@/lib/permissions/card-grants";
 import { checkDriveConnection } from "@/lib/google/drive";
 import { getShelterCalendarStatus } from "@/lib/google/shelter-calendar-status";
 import { STEP_KEYS, type Facts, type StepState } from "./steps";
@@ -11,6 +12,11 @@ import { STEP_KEYS, type Facts, type StepState } from "./steps";
 type Admin = ReturnType<typeof createAdminClient>;
 
 const allTodo = (): Facts => Object.fromEntries(STEP_KEYS.map((k) => [k, "todo"])) as Facts;
+
+/** The shared card catalogue's "also gives" lines for the proposal (card_grants has no shelter). */
+export async function loadProposalGrants() {
+  return loadCardGrants(createAdminClient());
+}
 
 /** Whether any role in the shelter holds a card: until one does, only Admin can do anything. */
 export async function anyRoleHoldsACard(): Promise<boolean> {

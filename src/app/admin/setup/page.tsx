@@ -4,10 +4,9 @@ import { getT } from "@/lib/i18n/get-t";
 import { requireAnyPageIn } from "@/lib/permissions/require";
 import { CARDS } from "@/lib/permissions/cards";
 import { needsApprover } from "@/lib/permissions/approvers";
-import { includedBy, loadCardGrants } from "@/lib/permissions/card-grants";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { includedBy } from "@/lib/permissions/card-grants";
 import { PROPOSED_ROLES } from "@/lib/onboarding/default-roles";
-import { loadSetupFacts } from "@/lib/onboarding/facts";
+import { loadProposalGrants, loadSetupFacts } from "@/lib/onboarding/facts";
 import { nextStep, setupSteps, type StepGroup } from "@/lib/onboarding/steps";
 import { GoogleConnect } from "../GoogleConnect";
 import { DefaultRoles } from "./DefaultRoles";
@@ -33,7 +32,7 @@ export default async function SetupPage() {
 
   const cardsStep = steps.find((x) => x.key === "cards");
   const canGive = !!perms?.isAdmin && (await hasTwoStep());
-  const grants = cardsStep && canGive ? await loadCardGrants(createAdminClient()) : null;
+  const grants = cardsStep && canGive ? await loadProposalGrants() : null;
   const proposal = grants
     ? PROPOSED_ROLES.map((r) => ({
         id: r.id,
