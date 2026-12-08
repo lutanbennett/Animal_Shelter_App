@@ -3,6 +3,7 @@ import { completeSignIn } from "@/lib/auth/complete-sign-in";
 import { createClient } from "@/lib/supabase/server";
 import { PROVIDER_COOKIE, failedSignInCode } from "@/lib/auth/sign-in-providers";
 import { getSiteOrigin } from "@/lib/site-origin";
+import { isRecoveryExchange } from "@/lib/auth/password-change";
 
 /**
  * Return leg for "Continue with Google", "Continue with Microsoft" and an emailed sign-in link (#39ov2, requestSignInLink), all PKCE (see signInWithProvider in
@@ -15,9 +16,9 @@ import { getSiteOrigin } from "@/lib/site-origin";
  *
  * ?next= is where to land afterwards: the page a signed-out visitor was
  * bounced from (src/lib/auth/next-path.ts — the proxy sets it, the login
- * page threads it through signInWithProvider), or /account/password?reset=1
- * on a password recovery link (requestPasswordReset). Only a same-origin
- * path is honoured, so the parameter can't send anyone off-site.
+ * page threads it through signInWithProvider). Only a same-origin path is
+ * honoured, so the parameter can't send anyone off-site. A password recovery
+ * link needs no ?next=: the exchange itself says it is one (#rstsk).
  */
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
@@ -38,10 +39,11 @@ export async function GET(request: NextRequest) {
   }
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.exchangeCodeForSession(code);
+  const { data, error } = await supabase.auth.exchangeCodeForSession(code);
   if (error) {
     return NextResponse.redirect(failed);
   }
 
-  return completeSignIn(request, supabase, origin);
+  // A reset link always goes on to "choose a new password", whatever the cookies still say (#rstsk).
+  return completeSignIn(request, supabase, origin, { recovery: isRecoveryExchange(data) });
 }
