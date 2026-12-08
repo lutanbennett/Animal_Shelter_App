@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { ArrowUp, ChevronRight, Folder } from "lucide-react";
 import { requirePermission } from "@/lib/permissions/require";
 import { getT } from "@/lib/i18n/get-t";
@@ -133,7 +134,6 @@ export default async function FilesPage(props: PageProps<"/management/files">) {
               <a href={url} target="_blank" rel="noreferrer" title={`${name}
 ${details}`} className={TILE}>
                 {kind === "image" && !video ? (
-                  // eslint-disable-next-line @next/next/no-img-element
                   <img src={driveImageUrl(f.drive_file_id, 400)} alt="" loading="lazy" className="h-24 w-full rounded object-cover" />
                 ) : (
                   <FileTypeIcon kind={kind} className="h-24 w-24 p-4" />
@@ -169,8 +169,9 @@ ${details}`} className={TILE}>
       .order("id")
       .range(from, from + FILES_PER_PAGE - 1)
       .returns<(FileRow & { group_name: string | null })[]>();
-    // A page past the end (an old link) is not a failure: PostgREST answers PGRST103.
-    failed = !!res.error && res.error.code !== "PGRST103";
+    // A page past the end (an old link) goes back to the first: PostgREST answers PGRST103 and gives no count.
+    if (res.error?.code === "PGRST103") redirect(flatHref(1));
+    failed = !!res.error;
     total = res.count ?? 0;
     const files = res.data ?? [];
     body = (

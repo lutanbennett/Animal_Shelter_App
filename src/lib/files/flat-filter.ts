@@ -44,14 +44,15 @@ export function monthClause(month: string): string {
  */
 export const MEDICAL_CLAUSE = "category.ilike.Medical,owner_type.in.(blood_test,procedure,clinic_visit)";
 
-type Query<Q> = { or(f: string): Q; eq(c: string, v: string): Q; ilike(c: string, v: string): Q };
+type Query = { or(f: string): Query; eq(c: string, v: string): Query; ilike(c: string, v: string): Query };
 
-export function applyFlatFilter<Q extends Query<Q>>(query: Q, f: FlatFilter): Q {
-  let q = query;
+// Q is not constrained to Query: checking supabase-js's builder against it sends tsc into TS2589.
+export function applyFlatFilter<Q>(query: Q, f: FlatFilter): Q {
+  let q = query as unknown as Query;
   if (f.q) q = q.ilike("file_name", `%${f.q.replace(/[\\%_]/g, "\\$&")}%`);
   if (f.category === "Medical") q = q.or(MEDICAL_CLAUSE);
   else if (f.category) q = q.ilike("category", f.category);
   if (f.month) q = q.or(monthClause(f.month));
   if (f.type) q = q.eq("owner_type", f.type);
-  return q;
+  return q as unknown as Q;
 }
