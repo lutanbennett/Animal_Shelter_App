@@ -10,6 +10,10 @@
 //   rule 3  a public table that has RLS enabled: `create policy definer_all on …` in the same file
 // or an ALLOWED entry by name (the same map, scripts/lib/tenancy-catalogue.mjs), so the reason lives in one place.
 //
+// Rule 1 also judges a view an earlier file already created (#vwown; docs/decisions/2026-12-08-dev-view-owner.md): `create or replace
+// view` keeps whatever owner that database's view happens to have, so a file that says nothing leaves a postgres-owned one that way,
+// and it drops security_invoker if WITH is not restated. Restating the owner is a no-op where it is already right.
+//
 // Pure functions: text in, findings out.
 import { sqlCodeOnly } from "./sql-code-only.mjs";
 
@@ -38,7 +42,7 @@ export function createdObjects(sql) {
     if ((m = s.match(new RegExp(String.raw`^create (?:or replace )?function ${IDENT}\s*\(`, "i"))))
       out.push({ kind: "function", key: keyOf("function", m[1]), rule: 2, secdef: /\bsecurity definer\b/i.test(s) });
     else if ((m = s.match(new RegExp(String.raw`^create (?:or replace )?(?:materialized )?view (?:if not exists )?${IDENT}`, "i"))))
-      out.push({ kind: "view", key: keyOf("view", m[1]), rule: 1, invoker: /security_invoker\s*=\s*(true|on)/i.test(s) });
+      out.push({ kind: "view", key: keyOf("view", m[1]), rule: 1, plain: !/^create (?:or replace )?materialized /i.test(s), invoker: /security_invoker\s*=\s*(true|on)/i.test(s) });
     else if ((m = s.match(new RegExp(String.raw`^create table (?:if not exists )?${IDENT}`, "i"))))
       out.push({ kind: "table", key: keyOf("table", m[1]), rule: 3 });
   }
@@ -82,22 +86,23 @@ function facts(sql) {
 
 /**
  * Findings for one migration file.
- *   existing: Set of keys an earlier migration already created. A `create or replace` of one of those keeps its owner, which this file
- *             cannot see (0375 re-owned in a loop), so it is left to the nightly.
+ *   existing: Set of keys an earlier migration already created. A `create or replace` of a function or table among them is left to the
+ *             nightly. A plain view is judged all the same (see the header), unless judgeReplacedViews is false.
  *   allowed:  the ALLOWED map from tenancy-catalogue.mjs.
  */
-export function lintMigration(sql, { existing = new Set(), allowed = {} } = {}) {
+export function lintMigration(sql, { existing = new Set(), allowed = {}, judgeReplacedViews = true } = {}) {
   const f = facts(sql);
   const findings = [];
   const allowedHit = [];
   for (const o of createdObjects(sql)) {
-    if (existing.has(o.key)) continue;
+    const replaced = existing.has(o.key);
+    if (replaced && !(judgeReplacedViews && o.plain)) continue;
     let ok;
     if (o.kind === "view") ok = o.invoker || f.owned.has(o.key);
     else if (o.kind === "function") ok = !o.secdef || !f.apiReachable(o.key) || f.owned.has(o.key);
     else ok = !f.rls.has(o.key) || f.definerAll.has(o.key) || !o.key.startsWith("table:public.");
     if (ok) continue;
-    (allowed[o.key] ? allowedHit : findings).push({ rule: o.rule, object: o.key });
+    (allowed[o.key] ? allowedHit : findings).push({ rule: o.rule, object: o.key, replaced });
   }
   return { findings, allowedHit };
 }

@@ -82,11 +82,27 @@ test("migration gate: views need invoker or an owner; RLS tables need definer_al
   assert.equal(lintMigration("create table public.t (id int);").findings.length, 0);
 });
 
-test("migration gate: redefinitions of existing objects are left to the nightly; ALLOWED entries pass, by name", () => {
+test("migration gate: redefinitions of existing functions are left to the nightly; ALLOWED entries pass, by name", () => {
   assert.equal(lintMigration(fn("a"), { existing: new Set(["function:public.a"]) }).findings.length, 0);
   const r = lintMigration(fn("a"), { allowed: { "function:public.a": { reason: "r" } } });
   assert.equal(r.findings.length, 0);
   assert.equal(r.allowedHit.length, 1);
   assert.equal(lintMigration("-- create view v as select 1;\nselect 1;").findings.length, 0);
   assert.deepEqual(qualify('"Private"."X"'), { schema: "private", name: "x" });
+});
+
+test("migration gate: replacing an existing view must restate its owner or security_invoker (#vwown)", () => {
+  const existing = new Set(["view:public.v"]);
+  const replace = "create or replace view public.v as select 1;";
+  const owner = " alter view public.v owner to rls_definer;";
+  const found = lintMigration(replace, { existing }).findings;
+  assert.deepEqual(found.map((x) => [x.rule, x.object, x.replaced]), [[1, "view:public.v", true]]);
+  assert.equal(lintMigration("drop view v; create view v as select 1;", { existing }).findings.length, 1);
+  assert.equal(lintMigration(replace + owner, { existing }).findings.length, 0);
+  assert.equal(lintMigration(`${replace} do $$ begin ${owner} end $$;`, { existing }).findings.length, 0);
+  assert.equal(lintMigration("create or replace view v with (security_invoker = true) as select 1;", { existing }).findings.length, 0);
+  assert.equal(lintMigration(replace, { existing, allowed: { "view:public.v": { reason: "r" } } }).findings.length, 0);
+  // files older than the rule, and materialized views (no "or replace" form), are not judged
+  assert.equal(lintMigration(replace, { existing, judgeReplacedViews: false }).findings.length, 0);
+  assert.equal(lintMigration("create materialized view if not exists v as select 1;", { existing }).findings.length, 0);
 });
