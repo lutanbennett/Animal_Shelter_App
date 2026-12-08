@@ -21,6 +21,9 @@
     }
   },
   "sites": [
+{"id":"src/lib/onboarding/facts.ts#loadProposalGrants","classification":"cross-shelter","reason":"Reads card_grants, the shared card catalogue, which has no shelter. Writes nothing."},
+{"id":"src/lib/onboarding/facts.ts#anyRoleHoldsACard","classification":"filtered","reason":"Counts role_cards filtered by actingShelterId(); answers false with no shelter. Writes nothing."},
+{"id":"src/lib/onboarding/facts.ts#loadSetupFacts","classification":"filtered","reason":"Every read is filtered by actingShelterId() (the shelters read by its id); only done or not done is returned. Writes nothing."},
 {"id":"src/lib/tags/shelter-addresses.ts#servingAddresses","classification":"filtered","reason":"Reads one shelter row and that shelter's hosts, both filtered by one shelter id (actingShelterId(), or in the proxy the id the Worker set for the host); platform_shelter_domain() answers a public hostname. Writes nothing."},
 {"id":"src/lib/storage/file-sizes.ts#recordFileSize","classification":"filtered","reason":"Writes one drive_file_sizes row whose shelter_id is actingShelterId(), never a caller argument; does nothing without one."},
 {"id":"src/lib/storage/file-sizes.ts#forgetFileSize","classification":"cross-shelter","reason":"Deletes the one row for a Drive file id (globally unique, the primary key) that DriveClient has just trashed or deleted; also runs from cron sweeps with no shelter in context. Reads nothing."},
