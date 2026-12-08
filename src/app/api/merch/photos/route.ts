@@ -9,6 +9,7 @@ import { findOrCreateFolder, getDriveClient, uploadImageToFolder } from "@/lib/g
 import { driveImageUrl } from "@/lib/google/drive-client";
 import { withDriveErrors } from "@/lib/google/drive-errors";
 import { refuseCrossSite } from "@/lib/auth/same-origin";
+import { MERCH_FOLDER } from "@/lib/google/drive-folders";
 
 const ALLOWED_MIME_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif", "image/gif"]);
 
@@ -44,7 +45,7 @@ async function handlePost(request: Request) {
   const rootId = await driveRootFolderId();
   if (!rootId) throw new Error("GOOGLE_DRIVE_ROOT_FOLDER_ID is not configured.");
   const drive = getDriveClient();
-  const folderId = await findOrCreateFolder(drive, rootId, "Merch");
+  const folderId = await findOrCreateFolder(drive, rootId, MERCH_FOLDER);
   const driveFileId = await uploadImageToFolder(drive, folderId, { name: file.name, mimeType, content: file });
 
   return NextResponse.json({ driveFileId, fileUrl: driveImageUrl(driveFileId) });

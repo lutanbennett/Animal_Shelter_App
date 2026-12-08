@@ -29,7 +29,7 @@ import { todayIso } from "@/lib/format";
  */
 
 const ALLOWED_MIME_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"]);
-const FOLDER = "Medical";
+const CATEGORY = "Medical";
 
 async function handlePost(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const crossSite = refuseCrossSite(request);
@@ -44,7 +44,7 @@ async function handlePost(request: Request, { params }: { params: Promise<{ id: 
     return NextResponse.json({ error: e.notAuthorized }, { status: 403 });
   }
   // Whoever can file in Medical at all; the role's own scope is checked again in the database.
-  if (!photoCategoriesFor(perms).includes(FOLDER)) {
+  if (!photoCategoriesFor(perms).includes(CATEGORY)) {
     return NextResponse.json({ error: e.onlyMedical }, { status: 403 });
   }
 
@@ -87,7 +87,7 @@ async function handlePost(request: Request, { params }: { params: Promise<{ id: 
   const { residentFolderId, uploadFolderId, isNewResidentFolder } = await ensureResidentPhotosFolder(
     drive,
     resident,
-    FOLDER,
+    CATEGORY,
     dateToYymm(dateTaken),
   );
   if (isNewResidentFolder) {
@@ -109,7 +109,7 @@ async function handlePost(request: Request, { params }: { params: Promise<{ id: 
     p_owner_id: id,
     p_drive_file_id: driveFileId,
     p_file_name: file.name,
-    p_sub_folder: FOLDER,
+    p_sub_folder: CATEGORY,
     p_date_taken: dateTaken,
     p_adoption_update_id: null,
   });

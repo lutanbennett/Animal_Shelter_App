@@ -26,7 +26,7 @@ import { todayIso } from "@/lib/format";
  */
 
 const ALLOWED_MIME_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"]);
-const FOLDER = "Shelter";
+const CATEGORY = "Shelter";
 
 async function handlePost(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const crossSite = refuseCrossSite(request);
@@ -37,7 +37,7 @@ async function handlePost(request: Request, { params }: { params: Promise<{ id: 
 
   // Drive is not RLS-protected, so this runs before any Drive call.
   const perms = await loadPermissions();
-  if (!can(perms, "photos.shelter_add") || !photoCategoriesFor(perms).includes(FOLDER)) {
+  if (!can(perms, "photos.shelter_add") || !photoCategoriesFor(perms).includes(CATEGORY)) {
     return NextResponse.json({ error: t.photos.errors.notAuthorized }, { status: 403 });
   }
 
@@ -61,8 +61,8 @@ async function handlePost(request: Request, { params }: { params: Promise<{ id: 
     );
   }
   // This login files into Shelter and nowhere else, and never an adopter's photo.
-  if (formData.get("category") !== FOLDER || formData.get("adoptionUpdateId")) {
-    return NextResponse.json({ error: t.photos.errors.onlyFolder(FOLDER) }, { status: 403 });
+  if (formData.get("category") !== CATEGORY || formData.get("adoptionUpdateId")) {
+    return NextResponse.json({ error: t.photos.errors.onlyFolder(CATEGORY) }, { status: 403 });
   }
 
   // The resident must be one this login can see: the same view the picker reads.
@@ -96,7 +96,7 @@ async function handlePost(request: Request, { params }: { params: Promise<{ id: 
   const { residentFolderId, uploadFolderId, isNewResidentFolder } = await ensureResidentPhotosFolder(
     drive,
     { name: resident.name, resident_code: resident.resident_code, drive_folder_id: folderRows[0].drive_folder_id },
-    FOLDER,
+    CATEGORY,
     dateToYymm(dateTaken),
   );
   if (isNewResidentFolder) {
@@ -118,7 +118,7 @@ async function handlePost(request: Request, { params }: { params: Promise<{ id: 
     p_owner_id: id,
     p_drive_file_id: driveFileId,
     p_file_name: file.name,
-    p_sub_folder: FOLDER,
+    p_sub_folder: CATEGORY,
     p_date_taken: dateTaken,
     p_adoption_update_id: null,
   });

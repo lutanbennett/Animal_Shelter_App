@@ -13,6 +13,7 @@ import { MAX_UPLOAD_BYTES } from "@/lib/uploads/limits";
 import { checkFileSignature } from "@/lib/uploads/file-signature";
 import { confirmUploaded, findOrCreateFolder, getDriveClient, uploadImageToFolder } from "@/lib/google/drive";
 import { activityFor, isPaperCategory, monthToFirstDay, MONTHLY_CATEGORIES } from "@/lib/foundation/papers";
+import { FOUNDATION_PAPERS_FOLDER } from "@/lib/google/drive-folders";
 
 const write = (t: Dictionary): WriteMessages => ({
   somethingWentWrong: t.common.somethingWentWrong,
@@ -26,7 +27,6 @@ const write = (t: Dictionary): WriteMessages => ({
  * ask, so a login holding only Foundation papers is refused an ID copy here and again by the policy. The file is never public: it is read only
  * through /api/documents/<id>, which asks can_see_drive_file().
  */
-const FOLDER = "Foundation papers";
 const ACCEPTED = new Set(["image/jpeg", "image/png", "image/webp", "image/heic", "application/pdf"]);
 
 async function trashQuietly(fileId: string) {
@@ -65,7 +65,7 @@ export async function fileFoundationPaper(formData: FormData): Promise<ActionRes
     let fileId: string;
     try {
       const drive = getDriveClient();
-      const folderId = await findOrCreateFolder(drive, rootId, FOLDER);
+      const folderId = await findOrCreateFolder(drive, rootId, FOUNDATION_PAPERS_FOLDER);
       fileId = await uploadImageToFolder(drive, folderId, { name: file.name, mimeType, content: file });
       await confirmUploaded(drive, fileId, file.size);
     } catch (err) {

@@ -12,6 +12,7 @@ import { withDriveErrors } from "@/lib/google/drive-errors";
 import { refuseCrossSite } from "@/lib/auth/same-origin";
 import { isUuid } from "@/lib/tags/links";
 import { enclosureNameFor } from "@/lib/photos/pending";
+import { NO_PLACE_FOLDER, UNSORTED_PHOTOS_FOLDER } from "@/lib/google/drive-folders";
 
 /**
  * A photo tagged to an ENCLOSURE because the person did not know which resident it is (0218). The sibling of
@@ -27,10 +28,8 @@ import { enclosureNameFor } from "@/lib/photos/pending";
  */
 
 const ALLOWED_MIME_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"]);
-const HOLDING_FOLDER = "Unsorted";
 // A photo with no enclosure and no resident (0332) goes in a fixed subfolder, not the Unsorted root: the root then only ever
 // holds folders, one per enclosure, and these are as easy to find and to clear as any of them.
-const NO_PLACE_FOLDER = "No place given";
 
 async function handlePost(request: Request) {
   const crossSite = refuseCrossSite(request);
@@ -85,7 +84,7 @@ async function handlePost(request: Request) {
   const rootId = await driveRootFolderId();
   if (!rootId) throw new Error("GOOGLE_DRIVE_ROOT_FOLDER_ID is not configured.");
   const drive = getDriveClient();
-  const holdingId = await findOrCreateFolder(drive, rootId, HOLDING_FOLDER);
+  const holdingId = await findOrCreateFolder(drive, rootId, UNSORTED_PHOTOS_FOLDER);
   // Slashes cannot appear in a Drive path segment, the same rule as a resident's folder name.
   const enclosureFolderId = await findOrCreateFolder(drive, holdingId, folderName.trim().replace(/\//g, "-"));
   const driveFileId = await uploadImageToFolder(drive, enclosureFolderId, {

@@ -5,6 +5,7 @@ import { findOrCreateFolder, getDriveClient, upsertGeneratedFile } from "@/lib/g
 import type { DonationReceiptRow } from "./donations";
 import { receiptFileName, type ReceiptDocument } from "./receipt";
 import { renderReceiptPdf } from "./receipt-pdf";
+import { RECEIPTS_PATH } from "@/lib/google/drive-folders";
 
 /**
  * Receipts on the server: the PDF from a register row, and filing it on Drive.
@@ -20,7 +21,6 @@ export const RECEIPT_COLUMNS =
   "id, number, donation_id, country, issued_on, issued_at, content, issuer, drive_file_id, drive_saved_at, sent_at, voided_at, void_reason";
 
 /** Admin/Donations/Receipts/<year>/ under the Drive root. Share it with the Director only, like Backups. */
-const RECEIPTS_PATH = ["Admin", "Donations", "Receipts"] as const;
 
 export function receiptDocument(row: DonationReceiptRow): ReceiptDocument {
   return {

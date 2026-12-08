@@ -70,6 +70,7 @@
 import { loadEnv, parseEnvArg, projectRef as refOf } from "./lib/env.mjs";
 import { nearMatchReason, normaliseName } from "../src/lib/residents/near-names.ts";
 import { appEnvForSupabaseUrl } from "../src/lib/app-env.ts";
+import { BLOOD_TESTS_FOLDER, RESIDENTS_FOLDER } from "../src/lib/google/drive-folders.ts";
 import { readFileSync } from "node:fs";
 
 // The skill's three Drive folders on the BWM account (2026-10-15).
@@ -211,10 +212,10 @@ async function bloodTestFolder(resident, isoDate) {
   const isNew = !residentFolderId;
   if (isNew) {
     if (!env.GOOGLE_DRIVE_ROOT_FOLDER_ID) throw new Error("GOOGLE_DRIVE_ROOT_FOLDER_ID is not configured.");
-    const residentsRoot = await findOrCreateFolder(env.GOOGLE_DRIVE_ROOT_FOLDER_ID, "Residents");
+    const residentsRoot = await findOrCreateFolder(env.GOOGLE_DRIVE_ROOT_FOLDER_ID, RESIDENTS_FOLDER);
     residentFolderId = await findOrCreateFolder(residentsRoot, `${resident.name.trim().replace(/\//g, "-")} (${resident.resident_code})`);
   }
-  const bloodTests = await findOrCreateFolder(residentFolderId, "Blood Tests");
+  const bloodTests = await findOrCreateFolder(residentFolderId, BLOOD_TESTS_FOLDER);
   const folderId = await findOrCreateFolder(bloodTests, isoDate.replace(/-/g, ""));
   return { folderId, residentFolderId, isNew };
 }
