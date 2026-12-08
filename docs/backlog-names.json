@@ -249,5 +249,6 @@
   "mlogo": "Shelter logo on its mail",
   "ckdev": "Live dev reads redden every branch",
   "nulbn": "NUL bytes make a tsx binary",
-  "bcats": "Bill categories the shelter agreed"
+  "bcats": "Bill categories the shelter agreed",
+  "rstsk": "Reset can skip the reset"
 }
