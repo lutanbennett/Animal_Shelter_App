@@ -9,8 +9,9 @@
 //
 // Different documents run one after another, so Ollama's reuse of an identical
 // prompt prefix cannot flatter the timings (2026-12-07-fewer-tools-per-call).
-import { appendFileSync, readFileSync } from "node:fs";
-import { cpus } from "node:os";
+import { execFileSync } from "node:child_process";
+import { appendFileSync, existsSync, readFileSync } from "node:fs";
+import { cpus, freemem } from "node:os";
 import { ANALYTES, FIXTURES, KNOWN, NOTES } from "./fixtures.mjs";
 import { score } from "./score.mjs";
 
@@ -59,6 +60,20 @@ async function load() {
 // pre-filled as the start of its reply, is what actually switches it off.
 const noThink = (model) => (model.startsWith("qwen3-vl") ? [{ role: "assistant", content: "<think>\n\n</think>\n\n" }] : []);
 
+// Is anything else building? A timing taken beside a `next build` is not a
+// reading, so each row says whether one was running (Windows only, as this is).
+function building() {
+  const lines = execFileSync("powershell", ["-NoProfile", "-Command", "Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'node.exe' } | ForEach-Object { $_.CommandLine }"], { encoding: "utf8" });
+  return /next(.js)?["']?s+build|opennextjs|gates.mjs/i.test(lines);
+}
+
+// One model in memory at a time: Ollama keeps the last one warm for minutes,
+// and two 8B models beside a build left this 32 GB machine swapping.
+async function unloadOthers(model) {
+  const { models } = await (await fetch("http://localhost:11434/api/ps")).json();
+  for (const other of models.filter((m) => m.name !== model)) await fetch("http://localhost:11434/api/generate", { method: "POST", body: JSON.stringify({ model: other.name, keep_alive: 0 }) });
+}
+
 async function read(model, input, mode, fixture) {
   const file = new URL(`./fixtures/${fixture.id}.${input === "image" ? "png" : "txt"}`, import.meta.url);
   const system = [TASK[fixture.kind], REFUSE, mode === "guided" ? NOTES[fixture.kind] : ""].filter(Boolean).join("\n\n");
@@ -95,10 +110,12 @@ function report(path) {
   const median = (n) => [...n].sort((a, b) => a - b)[Math.floor(n.length / 2)];
   for (const [name, list] of groups) {
     const all = list.flatMap((r) => Object.values(r.score));
-    const secs = list.map((r) => r.seconds);
+    // Timings only from rows with no build beside them and memory to spare.
+    const clean = list.filter((r) => r.build === false);
+    const secs = clean.map((r) => r.seconds);
     console.log(`\n## ${name}: ${list.length} documents, ${all.length} fields`);
     console.log(`right ${count(all)[0]} (${Math.round((100 * count(all)[0]) / all.length)}%), refused ${count(all)[1]}, wrong-caught ${count(all)[2]}, wrong-silent ${count(all)[3]}`);
-    console.log(`seconds: median ${median(secs)}, min ${Math.min(...secs)}, max ${Math.max(...secs)}; CPU busy before each: ${Math.min(...list.map((r) => r.cpuBefore))}-${Math.max(...list.map((r) => r.cpuBefore))}%`);
+    console.log(clean.length ? `seconds (${clean.length} runs with no build beside them): median ${median(secs)}, min ${Math.min(...secs)}, max ${Math.max(...secs)}; CPU busy before each ${Math.min(...clean.map((r) => r.cpuBefore))}-${Math.max(...clean.map((r) => r.cpuBefore))}%, free memory ${Math.min(...clean.map((r) => r.freeGbBefore))}-${Math.max(...clean.map((r) => r.freeGbBefore))} GB` : "no timing without a build beside it");
     console.log("field | right | refused | wrong-caught | wrong-silent");
     for (const field of new Set(list.flatMap((r) => Object.keys(r.score)))) console.log(`${field} | ${count(list.flatMap((r) => (field in r.score ? [r.score[field]] : []))).join(" | ")}`);
     for (const r of list) {
@@ -115,8 +132,15 @@ else {
   const out = value("--out", "results.jsonl");
   const only = value("--only")?.split(",");
   const modes = value("--mode") ? [value("--mode")] : ["cold", "guided"];
+  // Rows already in --out are kept, so a run that was cut off carries on.
+  const done = new Set(existsSync(out) ? readFileSync(out, "utf8").trim().split("
+").filter(Boolean).map((l) => JSON.parse(l)).map((r) => `${r.model} ${r.input} ${r.mode} ${r.id}`) : []);
+  await unloadOthers(model);
   for (const mode of modes) {
     for (const fixture of FIXTURES.filter((f) => !only || only.includes(f.id))) {
+      if (done.has(`${model} ${input} ${mode} ${fixture.id}`)) continue;
+      const buildBefore = building();
+      const freeGbBefore = Math.round(freemem() / 1e8) / 10;
       const cpuBefore = await load();
       const started = Date.now();
       const { content, stats } = await read(model, input, mode, fixture);
@@ -127,7 +151,7 @@ else {
       } catch {
         // an unreadable reply scores as refused on every field
       }
-      const row = { model, input, mode, id: fixture.id, seconds, cpuBefore, cpuAfter: await load(), promptTokens: stats.prompt_eval_count, outputTokens: stats.eval_count, reading, raw: reading ? undefined : content, score: score(reading, fixture.truth) };
+      const row = { model, input, mode, id: fixture.id, seconds, cpuBefore, cpuAfter: await load(), freeGbBefore, build: buildBefore || building(), promptTokens: stats.prompt_eval_count, outputTokens: stats.eval_count, reading, raw: reading ? undefined : content, score: score(reading, fixture.truth) };
       appendFileSync(out, JSON.stringify(row) + "\n");
       console.log(`${mode} ${fixture.id} ${seconds}s cpu=${cpuBefore}% ${Object.values(row.score).filter((o) => o === "right").length}/${Object.keys(row.score).length}`);
     }
