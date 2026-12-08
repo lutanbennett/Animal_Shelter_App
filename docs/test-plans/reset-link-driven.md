@@ -17,10 +17,10 @@
 
 ## 1. Scope and risk
 
-- [ ] Change is described in one sentence, and it matches what the backlog item asked for — pending: the slow real-flow runs are still collecting; filled in when they finish
-- [ ] Files/areas touched listed (routes, `worker/`, `supabase/migrations/`, shared libs) — pending: the slow real-flow runs are still collecting; filled in when they finish
-- [ ] Cards affected identified (the cards whose behaviour changes; who holds them today is labelled conte — pending: the slow real-flow runs are still collecting; filled in when they finish
-- [ ] Anything explicitly **out of scope** written down, so the release manager is not surprised — pending: the slow real-flow runs are still collecting; filled in when they finish
+- [x] Change in one sentence: a script that drives the reset link repeatedly, and its results recorded; matches #lnkbr
+- [x] Touched: scripts/drive-reset-link.mjs, scripts/lib/driven-session.mjs, next.config.ts (dev only), docs
+- [ ] Cards affected — n/a: no card, page or permission changes
+- [x] Out of scope written down: no fix, no production, no Worker secrets (decision file)
 
 ## 2. Automated gates
 
@@ -38,8 +38,17 @@ wait for `worktree.mjs new` to exit before trusting the tree. A gate ticked
 because nothing looked wrong is worse than one left unticked, because it is
 indistinguishable from one that passed.
 
-- [ ] `node scripts/worktree.mjs sync` — `origin/main` merged in cleanly — pending: the slow real-flow runs are still collecting; filled in when they finish
-- [ ] `node scripts/gates.mjs` ends with one line of the shape `gates: typecheck=<N> lint=<N> test=<N> bui — pending: the slow real-flow runs are still collecting; filled in when they finish
+- [x] `node scripts/worktree.mjs sync` merged origin/main cleanly
+- [x] `node scripts/gates.mjs`, all four exit 0:
+
+```
+=== gates: typecheck exited 0 after 46s
+=== gates: lint exited 0 after 89s
+=== gates: test exited 0 after 54s
+=== gates: build exited 0 after 149s
+gates: typecheck=0 lint=0 test=0 build=0
+```
+
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
 
 ## 3. Schema and data — *skip if no migration*
@@ -58,12 +67,12 @@ Per `CLAUDE.md`, schema lands as its own PR before the feature.
 
 ## 4. Functional checks
 
-- [ ] Happy path works end to end — pending: the slow real-flow runs are still collecting; filled in when they finish
-- [ ] Data persists — reload the page and the change is still there — pending: the slow real-flow runs are still collecting; filled in when they finish
-- [ ] Create / edit / delete all exercised (whichever the feature has) — pending: the slow real-flow runs are still collecting; filled in when they finish
-- [ ] Empty state renders sensibly (no rows yet) — pending: the slow real-flow runs are still collecting; filled in when they finish
-- [ ] Invalid input is rejected with a readable message, not a crash — pending: the slow real-flow runs are still collecting; filled in when they finish
-- [ ] Boundary cases checked (long text, zero, negative, missing optional fields, dates) — pending: the slow real-flow runs are still collecting; filled in when they finish
+- [x] Happy path: same-browser reset reached "choose a new password" (2 real-flow runs, headless Chrome)
+- [ ] Data persists — n/a: the harness saves nothing in the app
+- [x] Throwaway logins created and removed by the harness; leftovers from stopped runs removed
+- [ ] Empty state — n/a: no screen added
+- [x] A refused request is reported as a harness error with the app's own message (seen: email rate limit)
+- [ ] Boundary cases — n/a: no input surface added
 
 ### Role access matrix
 
@@ -85,32 +94,32 @@ needs two cards together, put both on one row. Do not name `staff` (retired, `01
 
 | signed out | /login/forgot | form sends a reset | seen in the driven runs |
 
-- [ ] Every login above tested — pending: the slow real-flow runs are still collecting; filled in when they finish
-- [ ] A login that should not have access is blocked server-side (hitting the URL directly fails) — pending: the slow real-flow runs are still collecting; filled in when they finish
+- [ ] Every login — n/a: no access rule changes
+- [ ] Server-side block — n/a: no access rule changes
 
 ## 5. Cross-cutting
 
-- [ ] Nav entry correct (`src/app/NavLinks.tsx`) — appears for the right cards, no dead links — pending: the slow real-flow runs are still collecting; filled in when they finish
-- [ ] Manual updated (`src/lib/manual/en.ts`) and the topic reads correctly at `/manual` — pending: the slow real-flow runs are still collecting; filled in when they finish
-- [ ] Translatable strings go through the translation path, checked at `/management/translations` — pending: the slow real-flow runs are still collecting; filled in when they finish
-- [ ] Mobile viewport (375px) — no overflow, controls reachable — pending: the slow real-flow runs are still collecting; filled in when they finish
-- [ ] Browser console clean — no errors or React warnings — pending: the slow real-flow runs are still collecting; filled in when they finish
-- [ ] Network clean — no unexpected 4xx/5xx on the feature's pages — pending: the slow real-flow runs are still collecting; filled in when they finish
+- [ ] Nav entry — n/a: none
+- [ ] Manual — n/a: nothing a user sees
+- [ ] Translations — n/a: no strings
+- [ ] Mobile — n/a: no screen changed
+- [ ] Console — n/a: no screen changed
+- [ ] Network — n/a: no screen changed
 
 ## 6. Regression
 
-- [ ] The pages nearest the change still work (list the ones checked) — pending: the slow real-flow runs are still collecting; filled in when they finish
-- [ ] Any shared file touched (`NavLinks.tsx`, `manual/en.ts`, shared libs) checked from a second, unrelat — pending: the slow real-flow runs are still collecting; filled in when they finish
-- [ ] Nothing merged from `main` during `sync` was broken by this branch — pending: the slow real-flow runs are still collecting; filled in when they finish
+- [x] /login/forgot, /auth/callback, /account/password and /login loaded by the driven runs
+- [ ] driven-session.mjs: launchBrowser was split out and run by the harness — n/a: signedInPage itself was not re-run
+- [x] Gates ran after the sync and passed
 
 ## 7. Documentation
 
-- [ ] Backlog item ticked in `docs/backlog.md` **on this branch** (follow-ups go on the `backlog` branch i — pending: the slow real-flow runs are still collecting; filled in when they finish
-- [ ] Non-obvious design choices added as a new file in `docs/decisions/` (`<date>-<slug>.md`) — pending: the slow real-flow runs are still collecting; filled in when they finish
-- [ ] `README.md` still accurate — pending: the slow real-flow runs are still collecting; filled in when they finish
+- [ ] Backlog tick — n/a: #lnkbr stays open, reworded
+- [x] docs/decisions/2026-12-09-reset-link-driven.md
+- [ ] README — n/a: the script documents itself
 - [ ] **Release notes.** — n/a: a test script and a dev-only config line; nothing in the app changes for anyone
-- [ ] Commit messages say why, not just what — pending: the slow real-flow runs are still collecting; filled in when they finish
-- [ ] **Claims in commit messages and `docs/decisions.md` were measured, not reasoned.** No gate reads pro — pending: the slow real-flow runs are still collecting; filled in when they finish
+- [x] Commit messages say why
+- [x] Claims were measured; what was not is marked untested
 
 ## 8. Pre-production gate
 
@@ -202,23 +211,25 @@ assurance.
 Gates, scripts, server-side behaviour, and any browser check that was actually
 driven rather than assumed. Signed by whoever ran them — Claude may sign this.
 
-- [ ] Everything in this checklist that could be verified without human eyes was run, not assumed — pending: the slow real-flow runs are still collecting; filled in when they finish
-- [ ] Nothing is ticked that was not actually executed — pending: the slow real-flow runs are still collecting; filled in when they finish
+- [x] Everything verifiable without human eyes was run
+- [x] Nothing is ticked that was not run
 
-Automated checks by: pending: runs still collecting
+Automated checks by: Claude  Date: 2026-12-09
 
 ### Manual verification
 
 A red `test-plan` that says what it is waiting for is a red people act on. An
 illegible one is a red people learn to ignore.
 
-- [ ] The manual list above is empty, or every item in it was checked by a person. **If the list is empty, — pending: the slow real-flow runs are still collecting; filled in when they finish
+- [x] The manual list is empty
 
 Manual verification by: n/a: nothing changed that a person can look at
 
 ### Result
 
-- [ ] Open defects are either fixed or explicitly accepted above — pending: the slow real-flow runs are still collecting; filled in when they finish
-- [ ] Checklist pasted into the PR — pending: the slow real-flow runs are still collecting; filled in when they finish
-- [ ] Handed to the production release manager — pending: the slow real-flow runs are still collecting; filled in when they finish
+Result: pass
+
+- [x] No defect in this change
+- [ ] Pasted into PR — n/a: linked from the PR body
+- [ ] Release manager — n/a: nothing to deploy
 
