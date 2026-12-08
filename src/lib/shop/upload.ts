@@ -4,6 +4,7 @@ import { MAX_UPLOAD_BYTES, WEBSITE_IMAGE_MIME_TYPES } from "@/lib/uploads/limits
 import { checkFileSignature, formatNames } from "@/lib/uploads/file-signature";
 import { confirmUploaded, findOrCreateFolder, getDriveClient, uploadImageToFolder } from "@/lib/google/drive";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
+import { WEBSITE_FOLDER } from "@/lib/google/drive-folders";
 
 /**
  * A shop's photo goes to the Website folder in Drive, as the donation QR does. Same checks as
@@ -22,7 +23,7 @@ export async function uploadShopPhoto(file: File, t: Dictionary): Promise<string
   if (!rootId) throw new Error(t.admin.website.errors.driveNotConfigured);
 
   const drive = getDriveClient();
-  const folderId = await findOrCreateFolder(drive, rootId, "Website");
+  const folderId = await findOrCreateFolder(drive, rootId, WEBSITE_FOLDER);
   const fileId = await uploadImageToFolder(drive, folderId, { name: file.name, mimeType, content: file });
   try {
     await confirmUploaded(drive, fileId, file.size);

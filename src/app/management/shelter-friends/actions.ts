@@ -28,6 +28,7 @@ import {
 import { driveErrorMessage } from "@/lib/google/drive-errors";
 import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
+import { SHELTER_FRIENDS_FOLDER, WEBSITE_FOLDER } from "@/lib/google/drive-folders";
 
 /** The words runWriteAction() needs; the same three for every write here. */
 const write = (t: Dictionary): WriteMessages => ({
@@ -549,8 +550,8 @@ export async function uploadFriendLogo(
     let driveFileId: string;
     try {
       const drive = getDriveClient();
-      const website = await findOrCreateFolder(drive, rootId, "Website");
-      const folderId = await findOrCreateFolder(drive, website, "Shelter Friends");
+      const website = await findOrCreateFolder(drive, rootId, WEBSITE_FOLDER);
+      const folderId = await findOrCreateFolder(drive, website, SHELTER_FRIENDS_FOLDER);
       driveFileId = await uploadImageToFolder(drive, folderId, {
         name: file.name,
         mimeType,

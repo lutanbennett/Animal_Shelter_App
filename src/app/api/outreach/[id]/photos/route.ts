@@ -10,6 +10,7 @@ import { findOrCreateFolder, getDriveClient, uploadImageToFolder } from "@/lib/g
 import { driveImageUrl } from "@/lib/google/drive-client";
 import { withDriveErrors } from "@/lib/google/drive-errors";
 import { refuseCrossSite } from "@/lib/auth/same-origin";
+import { OUTREACH_FOLDER } from "@/lib/google/drive-folders";
 
 const ALLOWED_MIME_TYPES = new Set([
   "image/jpeg",
@@ -21,7 +22,6 @@ const ALLOWED_MIME_TYPES = new Set([
 ]);
 
 /** Under GOOGLE_DRIVE_ROOT_FOLDER_ID: Outreach visits/<yyyy-mm>/. */
-const OUTREACH_FOLDER = "Outreach visits";
 
 /**
  * Adds one photo to an outreach visit (0169). Same shape as the project

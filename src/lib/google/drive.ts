@@ -26,12 +26,12 @@
  */
 
 import { driveRootFolderId } from "@/lib/shelter-settings";
-import { ADOPTION_UPDATES_FOLDER } from "@/lib/adoption-updates/options";
 import { purgeCachedPhoto } from "@/lib/photo-cache";
 import { forgetFileSize, recordFileSize } from "@/lib/storage/file-sizes";
 import { DriveCredentialsError } from "./drive-credentials-crypto";
 import { resolveDriveCredentials } from "./shelter-drive-credentials";
 import { fromPlatform } from "./shelter-drive-decide";
+import { ADOPTION_UPDATES_FOLDER, BILLS_FOLDER, BLOOD_TESTS_FOLDER, DECEASED_ARCHIVE_FOLDER, EVENTS_FOLDER, MAINTENANCE_PATH, PROCEDURES_FOLDER, PROJECTS_FOLDER, RESIDENTS_FOLDER, RESIDENT_PHOTOS_FOLDER, UPLOADS_FOLDER, WEBSITE_UPDATES_FOLDER, ZONE_WIDE_FOLDER } from "@/lib/google/drive-folders";
 
 /** Whose Google account a Drive call acts as: the shelter being served (default), or the platform (#pdsit). */
 export type DriveIdentity = "acting" | "platform";
@@ -588,17 +588,6 @@ export async function findOrCreateFolder(
   return created.id;
 }
 
-/** Top-level folder under GOOGLE_DRIVE_ROOT_FOLDER_ID holding every resident. */
-const RESIDENTS_FOLDER = "Residents";
-
-/**
- * Where a resident's folder is moved once they die — `Residents/Deceased/`,
- * the legacy convention the old Apps Script polling trigger
- * (`archiveDeceasedResidentFolders`) maintained (requirements doc, Section
- * 5.1). Staff navigate this in Drive by hand, so the name is fixed.
- */
-const DECEASED_ARCHIVE_FOLDER = "Deceased";
-
 /**
  * "<Name> (<ID>)" — the per-resident folder name staff already know.
  * Slashes can't appear in a Drive path segment, so they become hyphens.
@@ -649,7 +638,7 @@ export async function ensureResidentPhotosFolder(
 ): Promise<{ residentFolderId: string; uploadFolderId: string; isNewResidentFolder: boolean }> {
   const { residentFolderId, isNewResidentFolder } = await ensureResidentFolder(drive, resident);
 
-  const photosFolderId = await findOrCreateFolder(drive, residentFolderId, "Photos");
+  const photosFolderId = await findOrCreateFolder(drive, residentFolderId, RESIDENT_PHOTOS_FOLDER);
   const categoryFolderId = await findOrCreateFolder(drive, photosFolderId, category);
   const uploadFolderId = await findOrCreateFolder(drive, categoryFolderId, yymm);
 
@@ -670,7 +659,7 @@ export async function ensureResidentBloodTestFolder(
 ): Promise<{ residentFolderId: string; uploadFolderId: string; isNewResidentFolder: boolean }> {
   const { residentFolderId, isNewResidentFolder } = await ensureResidentFolder(drive, resident);
 
-  const bloodTestsFolderId = await findOrCreateFolder(drive, residentFolderId, "Blood Tests");
+  const bloodTestsFolderId = await findOrCreateFolder(drive, residentFolderId, BLOOD_TESTS_FOLDER);
   const uploadFolderId = await findOrCreateFolder(drive, bloodTestsFolderId, yyyymmdd);
 
   return { residentFolderId, uploadFolderId, isNewResidentFolder };
@@ -717,7 +706,7 @@ export async function ensureResidentProcedureFolder(
 ): Promise<{ residentFolderId: string; uploadFolderId: string; isNewResidentFolder: boolean }> {
   const { residentFolderId, isNewResidentFolder } = await ensureResidentFolder(drive, resident);
 
-  const proceduresFolderId = await findOrCreateFolder(drive, residentFolderId, "Procedures");
+  const proceduresFolderId = await findOrCreateFolder(drive, residentFolderId, PROCEDURES_FOLDER);
   const uploadFolderId = await findOrCreateFolder(drive, proceduresFolderId, folderName);
 
   return { residentFolderId, uploadFolderId, isNewResidentFolder };
@@ -792,8 +781,6 @@ export async function confirmUploaded(
  * sits under a fixed "Zone-wide" segment in place of the enclosure name so
  * every job folder is the same depth.
  */
-const MAINTENANCE_PATH = ["Projects", "Shelter Projects", "Enclosure Maintenance"];
-const ZONE_WIDE_FOLDER = "Zone-wide";
 
 /** A Drive path segment: slashes aren't allowed, and trailing space isn't kept. */
 function driveSegment(name: string): string {
@@ -1077,7 +1064,6 @@ export { driveImageUrl } from "./drive-client";
  * name, never recreated, because maintenance already keeps its jobs under
  * Projects/Shelter Projects/Enclosure Maintenance/ (syncMaintenanceJobFolder).
  */
-const PROJECTS_FOLDER = "Projects";
 
 /** The Drive segment for a project folder — its name, made Drive-safe. */
 export function projectFolderSegment(name: string): string {
@@ -1163,9 +1149,6 @@ export async function moveProjectDriveFolder(
   });
 }
 
-/** Top-level folder under GOOGLE_DRIVE_ROOT_FOLDER_ID holding every bill photo; never public. */
-const BILLS_FOLDER = "Bills";
-
 /** Bills/<year>/<month>/ for a YYYY-MM-DD day (docs/decisions/2026-10-12-bills-inbox.md). */
 export async function ensureBillsFolder(drive: DriveClient, isoDate: string): Promise<string> {
   const rootId = await driveRootFolderId();
@@ -1181,9 +1164,6 @@ export async function ensureBillsFolder(drive: DriveClient, isoDate: string): Pr
 // ---------------------------------------------------------------------------
 // Fundraising events (0314)
 // ---------------------------------------------------------------------------
-
-/** Top-level folder under GOOGLE_DRIVE_ROOT_FOLDER_ID holding the photos of every fundraising event. */
-const EVENTS_FOLDER = "Events";
 
 /**
  * Where an event's photos live: Events/<year>/<YYYY-MM-DD Title>/. Dated so Drive sorts it as the calendar does, and
@@ -1203,9 +1183,6 @@ export async function ensureEventFolder(drive: DriveClient, event: { event_date:
 // Upload centre staging (#updct)
 // ---------------------------------------------------------------------------
 
-/** Top-level folder under the shelter's Drive root where the upload centre keeps a file until its form files it. */
-const UPLOADS_FOLDER = "Uploads";
-
 /** Uploads/<yyyy-mm>: where a file waits between "stored" and "filed". The activity's own action moves it out (moveFile keeps the id). */
 export async function ensureUploadsFolder(drive: DriveClient, yyyyMm: string): Promise<string> {
   const rootId = await driveRootFolderId();
@@ -1219,9 +1196,6 @@ export async function ensureUploadsFolder(drive: DriveClient, yyyyMm: string): P
 // ---------------------------------------------------------------------------
 // Anonymous website updates (#adupd, 0482)
 // ---------------------------------------------------------------------------
-
-/** Top-level folder under the shelter's Drive root where a photo sent through the public form waits to be vetted. */
-const WEBSITE_UPDATES_FOLDER = "Website updates";
 
 /**
  * `Website updates/<yyyy-mm>`: where a photo sent by a stranger through the anonymous form on the adoption page waits

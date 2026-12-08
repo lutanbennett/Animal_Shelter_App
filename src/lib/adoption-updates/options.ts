@@ -19,9 +19,6 @@ export function isAdoptionUpdateChannel(value: unknown): value is AdoptionUpdate
   return (ADOPTION_UPDATE_CHANNELS as readonly unknown[]).includes(value);
 }
 
-/** Residents/<Name> (<ID>)/Adoption updates/<YYYYMMDD>/ in Drive. */
-export const ADOPTION_UPDATES_FOLDER = "Adoption updates";
-
 /**
  * Where an adopter's photo came from, read through
  * attachments.adoption_update_id in one embed wherever a resident photo is
