@@ -1,3 +1,4 @@
+import { ConnectionSince } from "./ConnectionSince";
 import { getShelterCalendarStatus } from "@/lib/google/shelter-calendar-status";
 import { getT } from "@/lib/i18n/get-t";
 
@@ -21,6 +22,7 @@ export async function CalendarStatus() {
         {s.calendarAccountEmail ? <span className="text-muted"> ({s.calendarAccountEmail})</span> : null}
       </p>
       {shown ? <p className="break-words text-xs text-muted">{c.calendarLabel}: {shown}</p> : null}
+      <ConnectionSince kind="calendar" />
       {dead && s.lastError ? <p className="break-words text-xs text-muted">{s.lastError}</p> : null}
     </div>
   );

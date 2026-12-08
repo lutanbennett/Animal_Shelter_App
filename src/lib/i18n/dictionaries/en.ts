@@ -2330,6 +2330,11 @@ const en = {
         failed: "Vet-visit calendar is not working: visits are not reaching the calendar until it is reconnected.",
         calendarLabel: "Calendar",
       },
+      connectionSince: {
+        on: "This account was connected on {date}.",
+        unknown: "The date this account was connected was not recorded.",
+        replaced: "If you connected a different Google account, it has been replaced by this one.",
+      },
       googleConnect: {
         title: "Connect your Google account",
         intro:

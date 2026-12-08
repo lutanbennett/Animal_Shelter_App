@@ -491,6 +491,11 @@
       "guard": "Called only from POST /api/status/alerts, which is bearer-authenticated with the service-role key. Mails only the shelter's own admins, writes only status columns of that table, returns no secret. Grants no access to anyone."
     },
     {
+      "file": "src/lib/google/shelter-connection-dates.ts",
+      "for": "Reads created_at and updated_at of the shelter being served's Google Drive or Calendar credentials row (0404, 0409; no login holds a grant on either), so the Settings status lines can say when the connection was made (#clmod).",
+      "guard": "Reads nothing unless shelter_drive_status() or shelter_calendar_status() returns a row for the caller, which the database does for Admin only. Acts only on actingShelterId(); selects two timestamps and no secret. Grants no access to anyone."
+    },
+    {
       "file": "src/lib/google/shelter-google-connect.ts",
       "for": "Stores the shelter being served's own Google Drive or Calendar credentials (shelter_drive_credentials 0404, shelter_calendar_credentials 0409; no login holds a grant on either) after an Admin completes Google's consent, and writes that shelter's Drive folder id.",
       "guard": "Called only from GET /admin/google/callback, which requires perms.isAdmin (the Admin bypass, outside the card system) and a state matching its own cookie. Acts only on actingShelterId(); never takes a shelter id from the caller; proves the token against Google before storing; secrets are encrypted with DRIVE_CREDENTIALS_KEY before they are written; returns no secret. Grants no access to anyone."

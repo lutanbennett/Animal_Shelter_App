@@ -79,7 +79,8 @@ export async function checkShelterDriveTokens(origin: string): Promise<ShelterTo
     r.status = result.status;
     r.error = result.error ? redactSecrets(result.error) : null;
     const now = new Date().toISOString();
-    const patch: Record<string, unknown> = { last_checked_at: now, updated_at: now };
+    // Not updated_at: that is when the connection was made (connectedAt), and a check does not change the connection.
+    const patch: Record<string, unknown> = { last_checked_at: now };
     if (result.status !== "unknown") {
       patch.token_status = result.status;
       patch.last_error = r.error;

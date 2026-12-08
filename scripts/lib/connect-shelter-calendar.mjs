@@ -67,7 +67,7 @@ c as (
   select id, ${lit(calendarId)}, ${lit(clientId)}, ${lit(secretEnc)}, ${lit(tokenEnc)}, ${lit(accountEmail)}, ${lit(calendarName)}, 'ok', now(), null, null, now() from s
   on conflict (shelter_id) do update set calendar_id = excluded.calendar_id, oauth_client_id = excluded.oauth_client_id, oauth_client_secret_enc = excluded.oauth_client_secret_enc,
     refresh_token_enc = excluded.refresh_token_enc, calendar_account_email = excluded.calendar_account_email, calendar_name = excluded.calendar_name, token_status = 'ok',
-    last_checked_at = now(), last_error = null, dead_alerted_at = null, updated_at = now()
+    last_checked_at = now(), last_error = null, dead_alerted_at = null, created_at = now(), updated_at = now()
   returning shelter_id)
 select (select count(*) from s)::int as shelters_matched, (select count(*) from c)::int as credentials_written`;
 }

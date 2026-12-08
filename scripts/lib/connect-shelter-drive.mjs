@@ -60,7 +60,7 @@ c as (
   select id, ${lit(clientId)}, ${lit(secretEnc)}, ${lit(tokenEnc)}, ${lit(email)}, 'ok', now(), null, null, now() from s
   on conflict (shelter_id) do update set oauth_client_id = excluded.oauth_client_id, oauth_client_secret_enc = excluded.oauth_client_secret_enc,
     refresh_token_enc = excluded.refresh_token_enc, drive_account_email = excluded.drive_account_email, token_status = 'ok',
-    last_checked_at = now(), last_error = null, dead_alerted_at = null, updated_at = now()
+    last_checked_at = now(), last_error = null, dead_alerted_at = null, created_at = now(), updated_at = now()
   returning shelter_id),
 u as (update shelters set drive_root_folder_id = ${lit(folderId)} where id in (select id from s) returning id)
 select (select count(*) from s)::int as shelters_matched, (select count(*) from c)::int as credentials_written, (select count(*) from u)::int as folder_written`;

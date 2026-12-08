@@ -101,7 +101,8 @@ rewrite is only available while the source copy exists.
 
 Deleting her copy is therefore a separate, later step, and **its order matters**:
 the app's token is `drive.file`-scoped, so it can trash only files it created,
-and only while her consent stands. **Delete first, disconnect second.** If she
+and only while her consent stands. **Delete first, disconnect second.**
+*(SUPERSEDED 2026-12-06: no longer holds as written, see the addition at the foot of this file. And 2026-12-08: do not disconnect at all, the shelter's calendar runs through the same account.)* If she
 revokes the app before the files are cleared, 1,015 files are stranded in her
 account and only she can remove them, by hand. Trash, never purge — Google keeps
 a trashed file for 30 days, which is the difference between a mistake and an

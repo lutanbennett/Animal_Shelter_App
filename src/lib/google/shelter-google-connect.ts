@@ -70,7 +70,7 @@ export async function completeConnect(kind: ConnectKind, code: string, origin: s
         if (!who.ok || !email) return { ok: false, reason: "google" };
         const st = await db.from("shelter_drive_credentials").upsert({
           shelter_id: shelterId, oauth_client_id: c.clientId, oauth_client_secret_enc: await encryptSecret(c.clientSecret), refresh_token_enc: await encryptSecret(tok.refresh_token),
-          drive_account_email: email, token_status: "ok", last_checked_at: now, last_error: null, dead_alerted_at: null, updated_at: now, staged: true,
+          drive_account_email: email, token_status: "ok", last_checked_at: now, last_error: null, dead_alerted_at: null, created_at: now, updated_at: now, staged: true,
         }, { onConflict: "shelter_id" });
         return st.error ? { ok: false, reason: "store" } : { ok: true, staged: true };
       }
@@ -97,7 +97,7 @@ export async function completeConnect(kind: ConnectKind, code: string, origin: s
       const { data: prior } = await db.from("shelter_drive_credentials").select("shelter_id").eq("shelter_id", shelterId).maybeSingle();
       const up = await db.from("shelter_drive_credentials").upsert({
         shelter_id: shelterId, oauth_client_id: c.clientId, oauth_client_secret_enc: await encryptSecret(c.clientSecret), refresh_token_enc: await encryptSecret(tok.refresh_token),
-        drive_account_email: verified.email, token_status: "ok", last_checked_at: now, last_error: null, dead_alerted_at: null, updated_at: now,
+        drive_account_email: verified.email, token_status: "ok", last_checked_at: now, last_error: null, dead_alerted_at: null, created_at: now, updated_at: now,
       }, { onConflict: "shelter_id" });
       if (up.error) return { ok: false, reason: "store" };
       const set = await db.from("shelters").update({ drive_root_folder_id: folderId }).eq("id", shelterId);
@@ -138,7 +138,7 @@ export async function completeConnect(kind: ConnectKind, code: string, origin: s
     const { calendarName } = await verifyCalendar(input);
     const up = await db.from("shelter_calendar_credentials").upsert({
       shelter_id: shelterId, calendar_id: calendarId, oauth_client_id: c.clientId, oauth_client_secret_enc: await encryptSecret(c.clientSecret), refresh_token_enc: await encryptSecret(tok.refresh_token),
-      calendar_account_email: email, calendar_name: calendarName, token_status: "ok", last_checked_at: now, last_error: null, dead_alerted_at: null, updated_at: now,
+      calendar_account_email: email, calendar_name: calendarName, token_status: "ok", last_checked_at: now, last_error: null, dead_alerted_at: null, created_at: now, updated_at: now,
     }, { onConflict: "shelter_id" });
     if (up.error) return { ok: false, reason: up.error.code === "23505" ? "calendar_taken" : "store" };
     return { ok: true };

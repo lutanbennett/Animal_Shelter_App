@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { consentUrl, readStateCookie, missingScopes, folderNameFor, calendarNameFor, SCOPES } from "./shelter-google-connect-decide.ts";
+import { consentUrl, readStateCookie, missingScopes, folderNameFor, calendarNameFor, connectedAt, SCOPES } from "./shelter-google-connect-decide.ts";
 
 test("consent url asks offline, with consent, for only the narrow scope", () => {
   const u = new URL(consentUrl({ clientId: "cid", origin: "http://localhost:3001", kind: "drive", state: "s".repeat(24) }));
@@ -43,4 +43,12 @@ test("calendar name is the shelter's own and never carries a control character",
 test("folder name never carries a path separator", () => {
   assert.equal(folderNameFor("A/B"), "A B (animal shelter app)");
   assert.equal(folderNameFor(null), "Animal shelter app");
+});
+
+test("a connection date is only given when it is really the connection's", () => {
+  const made = "2026-12-09T01:00:00.123+00:00";
+  assert.equal(connectedAt(made, made), made);
+  // Reconnected or health-checked under the old code: updated_at moved on, so it is not shown.
+  assert.equal(connectedAt(made, "2026-12-10T01:00:00+00:00"), null);
+  assert.equal(connectedAt(null, null), null);
 });

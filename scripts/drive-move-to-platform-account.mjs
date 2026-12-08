@@ -228,7 +228,7 @@ async function main() {
       insert into public.shelter_drive_credentials (shelter_id, oauth_client_id, oauth_client_secret_enc, refresh_token_enc, drive_account_email, staged, updated_at)
         values (${lit(shelter.id)}, ${encId}, ${encSecret}, ${encRefresh}, ${lit(newWho)}, false, now())
         on conflict (shelter_id) do update set oauth_client_id = excluded.oauth_client_id, oauth_client_secret_enc = excluded.oauth_client_secret_enc,
-          refresh_token_enc = excluded.refresh_token_enc, drive_account_email = excluded.drive_account_email, staged = false, updated_at = now();`;
+          refresh_token_enc = excluded.refresh_token_enc, drive_account_email = excluded.drive_account_email, staged = false, created_at = now(), updated_at = now();`;
     await query(sql);
     const [after] = await query(`select c.staged, c.drive_account_email, s.drive_root_folder_id = ${lit(newRoot)} as root_set
       from public.shelters s join public.shelter_drive_credentials c on c.shelter_id = s.id where s.id = ${lit(shelter.id)}`);

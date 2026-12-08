@@ -222,7 +222,7 @@ async function main() {
     const sql = `select set_config('app.deceased_lock_bypass','on',true);
       ${cols.map(({ t, c }) => `update public."${t}" x set "${c}" = m.t from ${m} where x."${c}" = m.f;`).join("\n")}
       update public.shelters set drive_root_folder_id = ${lit(newRoot)}, uses_platform_storage = false where id = ${lit(row.id)};
-      update public.shelter_drive_credentials set staged = false, updated_at = now() where shelter_id = ${lit(row.id)} and staged;`;
+      update public.shelter_drive_credentials set staged = false, created_at = now(), updated_at = now() where shelter_id = ${lit(row.id)} and staged;`;
     await query(sql);
     const [after] = await query(`select c.staged, s.drive_root_folder_id = ${lit(newRoot)} as root_set from shelters s join shelter_drive_credentials c on c.shelter_id = s.id where s.id = ${lit(row.id)}`);
     console.log(`LIVE: ${cols.length} id columns remapped; staged=${after.staged}, root set=${after.root_set}. Now run check-drive-leftovers.mjs --map ${MAP} --env ${envName}.`);

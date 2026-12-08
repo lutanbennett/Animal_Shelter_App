@@ -19,6 +19,16 @@ export const SCOPES: Record<ConnectKind, string[]> = {
   calendar: ["https://www.googleapis.com/auth/calendar.app.created", "https://www.googleapis.com/auth/userinfo.email"],
 };
 
+/**
+ * When the connection now stored was made, or null when that was not recorded. Every write of a connection sets created_at and
+ * updated_at to the same moment and nothing else writes either, so they are equal only when updated_at really is that moment.
+ * A row last written before this rule has them apart (a reconnect or the old health check moved updated_at): say nothing rather
+ * than a wrong date.
+ */
+export function connectedAt(createdAt: string | null | undefined, updatedAt: string | null | undefined): string | null {
+  return createdAt && updatedAt && createdAt === updatedAt ? updatedAt : null;
+}
+
 export function isConnectKind(v: unknown): v is ConnectKind {
   return v === "drive" || v === "calendar";
 }

@@ -166,6 +166,7 @@ What the stocktake found, and what became of it:
 - **Secret:** the Web client has one enabled secret ending `LzIH`. Only the last four are recorded here, as everywhere in this document; the secret never belongs in this repository, which is public.
 - **`lanna-care-dev`** was refused at authuser 0 and 1 and served at **authuser=2**. It had five clients on 2026-11-21; `hinge probe` was deleted by Lutan on 2026-11-22, leaving four.
 - **`endless-bonus-458210-d4` and `project-36366f84-5606-437c-869`** did not appear in Manage resources at authuser=0 on 2026-11-21. That establishes only that they are not under that account; they may sit under an account that was not signed in, so the rows are marked, not deleted.
+- **`cooperjaidee` publishing status: published ("In production"). INFERRED on 2026-12-08, not read in the console.** A project left in Testing expires refresh tokens after 7 days. The production Pi's `BACKUP_GOOGLE_OAUTH_REFRESH_TOKEN` (a client in this project) was the same token in the settings file of 2026-11-23 and of 2026-12-08 (compared by hash), and the nightly backup uploaded with it through 2026-12-07T20:00Z (`~/backups/backup.log`, `status.json`), which is more than 7 days. Confirming it takes a look at Google Auth Platform → Audience in that project.
 - The consent screen of neither project was touched or opened for editing. `lanna-care-dev`'s is verified and editing it can put the branding back under review (`docs/domain-checklist.md` P3).
 
 ### Where the Drive values are consumed
