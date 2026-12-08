@@ -133,8 +133,7 @@ else {
   const only = value("--only")?.split(",");
   const modes = value("--mode") ? [value("--mode")] : ["cold", "guided"];
   // Rows already in --out are kept, so a run that was cut off carries on.
-  const done = new Set(existsSync(out) ? readFileSync(out, "utf8").trim().split("
-").filter(Boolean).map((l) => JSON.parse(l)).map((r) => `${r.model} ${r.input} ${r.mode} ${r.id}`) : []);
+  const done = new Set(existsSync(out) ? readFileSync(out, "utf8").trim().split("\n").filter(Boolean).map((l) => JSON.parse(l)).map((r) => `${r.model} ${r.input} ${r.mode} ${r.id}`) : []);
   await unloadOthers(model);
   for (const mode of modes) {
     for (const fixture of FIXTURES.filter((f) => !only || only.includes(f.id))) {
