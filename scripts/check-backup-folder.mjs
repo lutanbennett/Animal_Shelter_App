@@ -29,4 +29,6 @@ check("neither side reads BACKUP_DRIVE_FOLDER_ID itself", !/env\.BACKUP_DRIVE_FO
 const entry = RUNTIME_CONFIG.find((c) => c.name === "BACKUP_DRIVE_FOLDER_ID");
 check("the setting is declared for both the Worker and the Pi", entry?.where === "both", String(entry?.where));
 
+check("backup.mjs makes no Drive folder of its own", !/google-apps\.folder/.test(read("./backup.mjs")));
+
 await exitWith(failures ? 1 : 0);

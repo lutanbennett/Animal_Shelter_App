@@ -5,9 +5,11 @@
 // This one asks Google, with the configured BACKUP_GOOGLE_OAUTH_* token. It is
 // READ-ONLY (files.get and files.list), and is deliberately not in CI or gates.
 // Two answers are kept apart: does the id resolve, and are dumps arriving there.
+// A third (#bkwho): does a dump this token can see sit anywhere else.
 //
 // Exit 0: everything that could be checked is fine (NOT CHECKED is not a failure).
-// Exit 1: a configured folder cannot be reached with the configured token, or
+// Exit 1: a configured folder cannot be reached with the configured token, a
+//         production dump sits outside it, or
 //         production's folder has had no new dump for STALE_HOURS.
 // docs/decisions/2026-12-07-backup-folder-reach-check.md
 import { existsSync } from "node:fs";
@@ -85,6 +87,17 @@ async function checkEnv(name) {
     }
     console.log(`PASS  folder id ${id} resolves: "${folder.name}", at ${await pathOf(drive, folder)}, created ${folder.createdTime.slice(0, 10)}.`);
 
+    const strays = await strayDumps(drive, id, name);
+    const strayFail = strays.length > 0 && name === "production";
+    if (strays.length) {
+      console.log(`${strayFail ? "FAIL" : "NOTE"}  ${strays.length} ${name} dump(s) sit OUTSIDE that folder, where nothing monitors or prunes them:`);
+      for (const [parent, files] of Map.groupBy(strays, (f) => f.parents?.[0] ?? "")) {
+        const p = parent ? await get(drive, parent) : null;
+        const at = p ? `${await pathOf(drive, p)} / ${p.name}` : "(folder not visible)";
+        console.log(`        ${files.length} in ${at} (id ${parent || "none"}), first created ${files.map((f) => f.createdTime).sort()[0]}`);
+      }
+    }
+
     const dumps = await dumpsIn(drive, id, name);
     if (!dumps.length) {
       console.log(`${name === "production" ? "FAIL" : "NOTE"}  no ${name} dump in that folder.`);
@@ -96,7 +109,7 @@ async function checkEnv(name) {
     const stale = hours > STALE_HOURS;
     const verdict = !stale ? "PASS" : name === "production" ? "FAIL" : "NOTE";
     console.log(`${verdict}  ${dumps.length} ${name} dump(s); newest ${newest.name}, uploaded ${newest.createdTime} (${hours} h ago).`);
-    return verdict === "FAIL";
+    return verdict === "FAIL" || strayFail;
   } catch (e) {
     const status = e?.response?.status;
     if (e?.response?.data?.error === "invalid_grant") {
@@ -146,6 +159,23 @@ async function dumpsIn(drive, folderId, name) {
   } while (pageToken);
   // The timestamp is in the name; createdTime changes when a tree is copied.
   return files.filter((f) => f.name.startsWith(`lannacare-${name}-`) && f.name.includes(".dump")).sort((a, b) => b.name.localeCompare(a.name));
+}
+
+/** Every dump of this environment the token can see that is not in the configured folder. */
+async function strayDumps(drive, folderId, name) {
+  const files = [];
+  let pageToken;
+  do {
+    const { data } = await drive.files.list({
+      q: `name contains 'lannacare-${name}-' and trashed = false`,
+      fields: "nextPageToken, files(name, createdTime, parents)",
+      pageSize: 1000,
+      pageToken,
+    });
+    files.push(...(data.files ?? []));
+    pageToken = data.nextPageToken;
+  } while (pageToken);
+  return files.filter((f) => f.name.startsWith(`lannacare-${name}-`) && f.name.includes(".dump") && !f.parents?.includes(folderId));
 }
 
 /** Names are not identity: show every "Backups" folder with its id, place and contents. */
