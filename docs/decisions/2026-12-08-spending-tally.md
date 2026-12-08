@@ -14,6 +14,12 @@ running so each month the outlay increases based on recurring costs"*, and the A
 - His relative dates are stored as mid-month (the 1st for Drive) and marked approximate. The page prints those as month and year,
   and rounds an approximate sum of 1,000 or more to the nearest 100 behind the word "About".
 
+## Why the view answers without a shelter
+
+`public_platform_costs` is installation-level, listed with `public_platform_content` in `check-public-views.mjs`. These are the
+project's own costs, public so a stranger can read them. The tables have no shelter column, no app screen writes to them, and the only
+write is the product administrators' function, so no shelter's own spending can land there.
+
 ## Who may edit: the product administrators' list, not a card
 
 The brief asked for a new card. Asked on 2026-12-08, Lutan chose the product-administrator list. A card is handed out inside a shelter,
