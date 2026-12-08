@@ -13,7 +13,7 @@ export type ProductFeatureSlug = (typeof PRODUCT_FEATURE_SLUGS)[number];
 export const PRODUCT_COOPER = "/platform/cooper";
 export const PRODUCT_COOPER_PAGE = "cooper";
 
-/** Where the contributions go (#cstrn): a typed page, words and figures only. Its rows are page "spending"; the words ship in the dictionaries so it is always live. */
+/** Where the contributions go (#cstrn). Its words are page "spending" rows over the dictionaries, so it is always live; its figures are the cost ledger (0503). */
 export const PRODUCT_SPENDING = "/platform/spending";
 export const PRODUCT_SPENDING_PAGE = "spending";
 
