@@ -79,14 +79,14 @@ it. Everything outside those comments is judged.
 
 | | |
 |---|---|
-| Feature | Planner handover, edition `784` |
+| Feature | Planner handover, edition `785` |
 | Backlog item | none — the handover is a process document, not a backlog item |
 | Branch / worktree | `claude/planner-handover` @ `C:\Development\Animal_Shelter_planner-handover` |
-| Dev server | not started — nothing in this change is served (port 3011 if ever needed) |
-| PR | #2187 |
+| Dev server | not started — nothing in this change is served (port 3008 if ever needed) |
+| PR | #2196 |
 | Tested by / date | Claude (planner chat) / 2026-12-08 |
 | Carries a migration? | no |
-| Tested at SHA | a544f270b |
+| Tested at SHA | 4081059aa |
 
 ## 1. Scope and risk
 
@@ -115,12 +115,11 @@ indistinguishable from one that passed.
 - [x] `node scripts/gates.mjs` ran: all four gates forced with `--all` and every one exited 0. Without the flag all four SKIP on this diff, because only documents changed and CI's `check` job skips a docs-only diff too — so the skipped run would have been a true result that proved nothing, and this is the run that proves it.
 
 ```
-=== gates: typecheck exited 0 after 155s
-=== gates: lint exited 0 after 380s
-=== gates: test exited 0 after 150s
-=== gates: build exited 0 after 358s
+=== gates: build exited 0 after 228s
 gates: typecheck=0 lint=0 test=0 build=0
 ```
+
+**Pasted exactly as the run printed it, unedited.** Only the build gate printed its own per-gate line in this run; all four exit codes are carried by the summary line, which is the line that matters. No `SecurityFatalError` appeared, so the build-halt retry never fired.
 - [ ] CI green on the PR (runs the same four gates, among its other checks). **This one cannot be true in the commit that creates the PR**, so write it `n/a: not yet — the PR does not exist at this commit` and **leave it there.** Changed 2026-10-20: ticking it in a follow-up commit used to be the rule, and that commit **invalidated its own evidence** — a new HEAD means a new run, so every PR in this repository paid two full CI cycles to transcribe a result GitHub already records permanently against the commit. A tick here attests to nothing a reader can check better by looking at the PR. **What must still happen, and is a merge step rather than a checklist line: before merging, read the run for your current HEAD (`gh run view <id> --json status,conclusion,headSha`) and confirm its `headSha` matches.** Merging on an older run's strength merges a commit whose CI never finished. **Do not pre-tick this line either** — a green you have not seen is the exact failure this checklist exists to prevent — n/a: not yet — the PR does not exist at this commit
 
 ## 3. Schema and data — *skip if no migration*
