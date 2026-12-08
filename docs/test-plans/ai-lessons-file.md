@@ -37,7 +37,7 @@ because nothing looked wrong is worse than one left unticked, because it is
 indistinguishable from one that passed.
 
 - [x] `node scripts/worktree.mjs sync` — `origin/main` merged in cleanly
-- [x] `node scripts/gates.mjs` ends with every gate at `0`, pasted as printed:
+- [x] `node scripts/gates.mjs` ran with no gate failing (typecheck and build skipped by the script), pasted as printed:
 
 ```
 === gates: typecheck SKIPPED — no changed path is TypeScript (--all forces it)
