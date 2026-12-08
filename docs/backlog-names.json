@@ -211,7 +211,6 @@
   "acctm": "Project accounts off his personal one",
   "updct": "One upload centre for every document",
   "mhtml": "Mail designed like ours",
-  "snam2": "One sender name, many shelters",
   "lnkbr": "Sign-in link, wrong browser",
   "fqcon": "Edit the FAQ from the console",
   "ptxlq": "Product console translation queue",
@@ -246,5 +245,10 @@
   "mvdmp": "Move scripts copy database dumps",
   "catdt": "Date where a file category belongs",
   "aiqpc": "AI testing needs a quiet PC",
-  "dtcnv": "Model copies the date, script converts"
+  "dtcnv": "Model copies the date, script converts",
+  "mlogo": "Shelter logo on its mail",
+  "ckdev": "Live dev reads redden every branch",
+  "nulbn": "NUL bytes make a tsx binary",
+  "bcats": "Bill categories the shelter agreed",
+  "rstsk": "Reset can skip the reset"
 }
