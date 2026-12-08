@@ -253,5 +253,6 @@
   "rstsk": "Reset can skip the reset",
   "bilui": "Walk the bills journey together",
   "bulku": "Bulk upload base data in sequence",
-  "vwown": "Dev view owned by postgres"
+  "vwown": "Dev view owned by postgres",
+  "dprac": "Deploy and fold-in collide"
 }
