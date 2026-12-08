@@ -19,7 +19,6 @@
   "pivrs": "Version endpoint reports the Pi",
   "mwind": "Any stream's merge moves main",
   "drfts": "Drift guard assumes a renumbering",
-  "dvtwo": "Sharing check reads the wrong tree",
   "syncr": "Deploy races a backlog sync",
   "starc": "Storage archival strategy",
   "fbrow": "Drive-style file browser",
