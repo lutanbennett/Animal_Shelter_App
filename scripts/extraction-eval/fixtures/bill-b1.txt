@@ -1,0 +1,14 @@
+PRETEND PET MART
+   branch 00 (sample)
+RCPT#0098231   POS 02
+18/10/2026 16:42
+------------------------------
+3 Puppy milk            960.00
+2 Flea shampoo          370.00
+5 Chew toy              245.00
+------------------------------
+TOTAL                 1,575.00
+CASH                  2,000.00
+CHANGE                  425.00
+VAT INCLUDED
+    thank you / member 000123

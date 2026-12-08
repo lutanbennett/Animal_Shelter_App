@@ -1,0 +1,20 @@
+EXAMPLE VET LABORATORY            21/10/26  09:14
+ID 000481
+SAMPLE SHELTER / Plimsy      K9  F
+PREV = visit of 02/06/26
+
+=== HEMA ===
+ITEM          RESULT    PREV     UNIT       RANGE
+WBC           18.9      20.2     10^3/uL    6.0-17.0
+RBC           5.12      5.6      10^6/uL    5.5-8.5
+HCT           33.6      37.3     %          37-55
+PLT           151       170.6    10^3/uL    200-500
+
+=== CHEM ===
+ITEM          RESULT    PREV     UNIT       RANGE
+ALT           212       226.8    U/L        10-100
+AST           88        95.9     U/L        0-50
+Creatinine    2.4       2.7      mg/dL      0.5-1.8
+BUN           41        46.3     mg/dL      7-27
+
+*** end of report ***

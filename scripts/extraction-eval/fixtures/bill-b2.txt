@@ -1,0 +1,13 @@
+PRETEND PET MART
+   branch 00 (sample)
+RCPT#0101774   POS 02
+02/12/2026 16:42
+------------------------------
+12 Collar M             948.00
+6 Lead 1.5 m            774.00
+------------------------------
+TOTAL                 1,722.00
+CASH                  2,000.00
+CHANGE                  278.00
+VAT INCLUDED
+    thank you / member 000123

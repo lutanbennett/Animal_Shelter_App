@@ -1,0 +1,18 @@
+Fictional Paws Diagnostics
+12 Nowhere Road, Exampleville
+Patient	Zorbo	Report printed	06/11/2026
+Owner	Sample Shelter	Collected	03/11/2026
+Species	Canine	Received	04/11/2026
+Veterinarian	Dr. Imaginary	Lab no.	FP-90311
+Complete Blood Count
+Test	Result	Unit	Reference
+WBC	11.4	10^3/uL	6.0-17.0
+RBC	6.82	10^6/uL	5.5-8.5
+HCT	44.1	%	37-55
+PLT	288	10^3/uL	200-500
+Biochemistry
+Test	Result	Unit	Reference
+ALT	64	U/L	10-100
+AST	31	U/L	0-50
+Creatinine	1.1	mg/dL	0.5-1.8
+BUN	18	mg/dL	7-27
