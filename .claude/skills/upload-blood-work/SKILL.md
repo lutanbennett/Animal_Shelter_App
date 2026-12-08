@@ -29,6 +29,9 @@ when they disagree. It lives outside the repo on purpose. The repo is public,
 and this file names residents and labs. It is also edited after every run,
 which must not need a PR.
 
+Then read `docs/extraction-knowledge.md` in the repo: the general rules that
+name nobody. The lessons file overrides it too.
+
 **Database:** use what the lessons file's `Database:` line says. `test` means
 no `--env` flag. `live` means `--env production` on every command. If the line
 is missing, use test and say so.
