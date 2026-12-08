@@ -248,5 +248,6 @@
   "aiqpc": "AI testing needs a quiet PC",
   "dtcnv": "Model copies the date, script converts",
   "mlogo": "Shelter logo on its mail",
-  "ckdev": "Live dev reads redden every branch"
+  "ckdev": "Live dev reads redden every branch",
+  "nulbn": "NUL bytes make a tsx binary"
 }
