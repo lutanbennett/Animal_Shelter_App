@@ -24,7 +24,8 @@
 //       # may be given, comma-separated, and any one of them can decrypt)
 //   node scripts/backup.mjs --env production --local C:\backups
 //       # write the encrypted dump into that folder (outside the repo) and skip
-//       # Drive entirely
+//       # Drive entirely, then name (never delete) dumps there past the newest
+//       # three (lib/local-dump-report.mjs)
 //   node scripts/backup.mjs --env production --local-copy ~/backups/lannacare
 //       # upload to Drive AND keep a copy there; the newest --keep copies
 //       # stay and each older one removed is named in the output; the run also
@@ -87,6 +88,7 @@ import { envFile, loadEnv, parseEnvArg, projectRef as refOf } from "./lib/env.mj
 import { bail, ExitRequest, runMain } from "./lib/exit.mjs";
 import { insideRepoMessage } from "./lib/outside-repo.mjs";
 import { backupStatusPath, writeBackupStatus } from "./lib/backup-status.mjs";
+import { localDumpReport } from "./lib/local-dump-report.mjs";
 
 // Set once the arguments are read; fail() writes a "failed" status there (#bkloc).
 let statusPath = null;
@@ -179,6 +181,12 @@ console.log(`Wrote ${dumpName}, encrypted for ${recipients.length} recipient(s) 
 
 if (localDir) {
   console.log(`Kept locally in ${localDir}; not uploaded (--local).`);
+  // Report only. The dump is already written, so a report that fails must not fail the backup.
+  try {
+    for (const line of localDumpReport(localDir, envName)) console.log(line);
+  } catch (e) {
+    console.warn(`Could not list ${localDir} for older dumps (${e.message}); the backup itself is fine.`);
+  }
   bail(0);
 }
 
