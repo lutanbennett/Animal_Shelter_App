@@ -39,7 +39,7 @@ export function SpendingEditor({ costs, canWrite, stepUpPath }: { costs: Cost[];
       ))}
       {canWrite &&
         (adding ? (
-          <CostForm initial={newCost} canWrite onDone={() => setAdding(false)} />
+          <CostForm initial={newCost} canWrite={canWrite} onDone={() => setAdding(false)} />
         ) : (
           <button type="button" className={`${btn} self-start`} onClick={() => setAdding(true)}>
             {e.add}
