@@ -13,7 +13,7 @@
 | PR | #2204 |
 | Tested by / date | Claude, 2026-12-09 |
 | Carries a migration? | no |
-| Tested at SHA | d78436115 |
+| Tested at SHA | c61f395d0 |
 
 ## 1. Scope and risk
 
