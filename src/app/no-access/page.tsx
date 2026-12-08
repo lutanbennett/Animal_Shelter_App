@@ -26,12 +26,15 @@ export default async function NoAccessPage() {
   // and for it Home would only come straight back; the header's Sign out is
   // its way on.
   const showHome = entersApp(perms);
+  // The two readers are told apart by what the login can reach, never a role.
+  const title = showHome ? n.pageTitle : n.nothingTitle;
+  const body = showHome ? n.body : n.nothingBody;
 
   return (
     <main className="flex min-w-0 flex-1 flex-col gap-4 p-6">
       <div>
-        <h1 className="text-2xl font-semibold text-foreground">{n.pageTitle}</h1>
-        <p className="mt-1 text-sm text-muted">{n.body}</p>
+        <h1 className="text-2xl font-semibold text-foreground">{title}</h1>
+        <p className="mt-1 text-sm text-muted">{body}</p>
       </div>
       {showHome && (
       <div>
