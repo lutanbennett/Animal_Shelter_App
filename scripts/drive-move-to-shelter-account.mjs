@@ -31,7 +31,7 @@ import { decryptSecret } from "../src/lib/google/drive-credentials-crypto.ts";
 import { appEnvForSupabaseUrl } from "../src/lib/app-env.ts";
 import { createInterface } from "node:readline/promises";
 import {
-  checkAccounts, checkBackupFile, checkConfirmation, checkDestination, checkEnvironment, confirmationPhrase, platformFolderWarning, platformFoldersIn,
+  checkAccounts, checkBackupFile, checkConfirmation, checkDestination, checkEnvironment, confirmationPhrase, platformFolderWarning, platformFoldersIn, dumpSkipLines, walkTree,
 } from "./lib/drive-move-guards.mjs";
 
 const argv = process.argv.slice(2);
@@ -44,7 +44,6 @@ let MAP = arg("--map", null);
 const API = "https://www.googleapis.com/drive/v3";
 const UPLOAD = "https://www.googleapis.com/upload/drive/v3";
 const FOLDER = "application/vnd.google-apps.folder";
-const NATIVE = /^application\/vnd\.google-apps\./;
 const ID = /^[A-Za-z0-9_-]{10,200}$/;
 const lit = (v) => `'${String(v).replace(/'/g, "''")}'`;
 
@@ -75,26 +74,22 @@ async function fetchRetry(tok, url, init = {}, tries = 5) {
 }
 const json = async (tok, path, init) => (await fetchRetry(tok, `${API}${path}`, init)).json();
 
+// The listing only; what gets copied is decided by walkTree (lib/drive-move-guards.mjs), shared with the sibling script.
 async function walk(tok, root) {
-  const folders = [], files = [], skipped = [];
   const rootInfo = await json(tok, `/files/${root}?fields=id,name`);
-  const go = async (id, path) => {
+  const children = async (id) => {
+    const out = [];
     let page = "";
     do {
       const p = new URLSearchParams({ q: `'${id}' in parents and trashed = false`, fields: "nextPageToken,files(id,name,mimeType,size)", pageSize: "1000" });
       if (page) p.set("pageToken", page);
       const j = await json(tok, `/files?${p}`);
-      for (const c of j.files ?? []) {
-        const here = `${path}/${c.name}`;
-        if (c.mimeType === FOLDER) { folders.push({ id: c.id, name: c.name, path: here, parent: id }); await go(c.id, here); }
-        else if (NATIVE.test(c.mimeType)) skipped.push({ id: c.id, path: here, mime: c.mimeType });
-        else files.push({ id: c.id, name: c.name, mime: c.mimeType, size: Number(c.size ?? 0), parent: id, path: here });
-      }
+      out.push(...(j.files ?? []));
       page = j.nextPageToken ?? "";
     } while (page);
+    return out;
   };
-  await go(root, rootInfo.name);
-  return { rootInfo, folders, files, skipped };
+  return { rootInfo, ...(await walkTree(children, root, rootInfo.name)) };
 }
 
 async function main() {
@@ -145,13 +140,14 @@ async function main() {
 
   const oldWho = (await json(oldTok, "/about?fields=user(emailAddress)")).user?.emailAddress;
   const newAbout = await json(newTok, "/about?fields=storageQuota,user(emailAddress)");
-  const { rootInfo, folders, files, skipped } = await walk(oldTok, SOURCE);
+  const { rootInfo, folders, files, skipped, dumps } = await walk(oldTok, SOURCE);
   const bytes = files.reduce((s, f) => s + f.size, 0);
   const gb = (n) => (n / 1024 ** 3).toFixed(2) + " GB";
   const limit = newAbout.storageQuota?.limit ? Number(newAbout.storageQuota.limit) : null;
   const free = limit === null ? null : limit - Number(newAbout.storageQuota?.usage ?? 0);
   console.log(`Env ${envName} (${appEnv}), shelter ${SHELTER}. OLD account ${oldWho} -> NEW account ${newAbout.user?.emailAddress}.`);
   console.log(`Source "${rootInfo.name}": ${folders.length} folders, ${files.length} files, ${gb(bytes)}; ${skipped.length} Google-native files skipped (not exported).`);
+  for (const l of dumpSkipLines(dumps)) console.log(l);
   console.log(`New account free space: ${free === null ? "unlimited" : gb(free)}. Already mapped: ${mapped.size} (${MAP}).`);
   // #icnlf: say so BEFORE anything is moved, in the dry run as much as in the real one.
   for (const p of platformFoldersIn(SOURCE, folders, files)) console.log(platformFolderWarning(p));
