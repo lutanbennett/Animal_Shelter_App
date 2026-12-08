@@ -47,7 +47,8 @@ const nextConfig: NextConfig = {
   // mobile-first testing without waiting on a Cloudflare deploy. `*` matches
   // exactly one dotted label, so this survives DHCP handing out a new last
   // octet. Ignored in production builds.
-  allowedDevOrigins: ["192.168.1.*"],
+  // 127.0.0.1: scripts/drive-reset-link.mjs drives the app there, because Supabase redirects to a loopback IP on any port.
+  allowedDevOrigins: ["192.168.1.*", "127.0.0.1"],
 
   // Every page's <title>, description, canonical and share tags go in
   // <head>, for every reader. Next's default streams them into <body>
