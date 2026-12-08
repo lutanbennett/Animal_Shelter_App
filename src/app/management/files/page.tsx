@@ -19,6 +19,8 @@ import { OWNER_TYPES, applyFlatFilter, parseFlatFilter } from "@/lib/files/flat-
  * area, then the owning record. The index has no deeper levels, so there is no side tree. Counts come from the same view, so a
  * folder never counts a row the login cannot see.
  *
+ * Not every file is here (#d2cua, docs/decisions/2026-12-08-files-page-kinds.md): the "not listed" panel says which and where.
+ *
  * Stage 2: `?view=all` is one flat list across every folder, narrowed by name, category, month and kind (src/lib/files/flat-filter.ts).
  * The search form is a plain GET, so the filters live in the address and a filtered view can be linked and reloaded.
  */
@@ -123,7 +125,8 @@ export default async function FilesPage(props: PageProps<"/management/files">) {
           const details = [
             p.types[f.owner_type as keyof typeof p.types],
             flat ? f.group_name : null,
-            f.category,
+            // An adoption update's photos are filed under the day the news arrived (YYYYMMDD), which is not a category.
+            f.category && /^\d{8}$/.test(f.category) ? p.adoptionUpdate : f.category,
             f.date_taken ? p.taken(formatDate(f.date_taken)) : null,
             p.uploaded(formatDate(f.uploaded_at), (f.uploaded_by && names.get(f.uploaded_by)) || "—"),
           ]
@@ -153,6 +156,7 @@ ${details}`} className={TILE}>
   let perPage = GROUPS_PER_PAGE;
   let groupName: string | null = null;
   let failed = false;
+  let nothing = false;
 
   if (flat) {
     perPage = FILES_PER_PAGE;
@@ -174,6 +178,7 @@ ${details}`} className={TILE}>
     failed = !!res.error;
     total = res.count ?? 0;
     const files = res.data ?? [];
+    nothing = !files.length;
     body = (
       <>
         <p role="status" className="text-sm text-muted">{p.fileCount(total)}</p>
@@ -186,6 +191,7 @@ ${details}`} className={TILE}>
     );
     failed = counts.some((c) => c.error);
     const shown = AREAS.map((a, i) => ({ a, n: counts[i].count ?? 0 })).filter((x) => x.n > 0);
+    nothing = !shown.length;
     body = shown.length ? (
       <FolderGrid folders={shown.map(({ a, n }) => ({ key: a, href: href(a), name: p.areas[a], detail: p.fileCount(n) }))} />
     ) : (
@@ -203,6 +209,7 @@ ${details}`} className={TILE}>
       .returns<Group[]>();
     failed = !!res.error;
     total = res.count ?? 0;
+    nothing = !res.data?.length;
     body = res.data?.length ? (
       <FolderGrid
         folders={res.data.map((g) => ({
@@ -234,6 +241,8 @@ ${details}`} className={TILE}>
     total = res.count ?? 0;
     const files = res.data ?? [];
     if (area !== "bills") groupName = files[0]?.group_name ?? p.unnamed;
+
+    nothing = !files.length;
 
     body = files.length ? await fileList(files) : <p className="text-muted">{p.empty}</p>;
   }
@@ -312,6 +321,15 @@ ${details}`} className={TILE}>
         <Link href="/management/files?view=all" className="inline-block text-sm underline">{p.allFilesLink}</Link>
       )}
       {failed ? <p role="alert" className="text-danger">{p.failed}</p> : body}
+      {/* What the index leaves out on purpose (0494), as fixed words: nothing is counted or read. Open when the listing is empty. */}
+      <details key={String(nothing)} open={nothing} className="text-sm text-muted">
+        <summary className="cursor-pointer py-1">{p.notListed}</summary>
+        <ul className="list-disc space-y-1 pl-5">
+          {p.notListedItems.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+      </details>
       {pages > 1 && (
         <nav className="flex items-center justify-between text-sm">
           {page > 1 ? <Link href={flat ? flatHref(page - 1) : href(area, group, page - 1)} className="underline">{p.previous}</Link> : <span />}

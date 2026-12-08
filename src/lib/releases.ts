@@ -70,6 +70,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "Management → Files now says which kinds of file it does not list, such as donation receipts, foundation papers, memes and reels, and where to find them. Photos from adoption updates are labelled as such instead of showing a number.", cards: ["browse_files"] },
   { text: "Settings → Set up your shelter: a list of everything to decide for a new shelter, showing what is done and what is next. It can also create a suggested set of roles and cards, which you can change first and which does nothing until you press the button.", admin: true },
   { text: "Management → Files can now show every file in one list: search by file name, and narrow by category, month or what the file belongs to, such as all medical files from November.", cards: ["browse_files"] },
   "A resident’s page and an enclosure’s page now have two links: one to put on the RFID card or QR code, which never needs reprinting, and one to share on social media, which carries the shelter’s own web address.",
