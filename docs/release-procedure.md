@@ -1319,8 +1319,15 @@ from `releases@lannacareforanimals.org` with the version in its subject.
 **For the production mail, read the title and the sender's name too:** the subject must start
 `[Production]` and the name must not say *UAT*. `0.42.0` and `0.43.0` went out titled *"[UAT] Lanna
 Care release …"* from *"Lanna Care UAT"*; `RELEASE_MAIL_ENV: "Production"` was set and read in the
-production deploy on 2026-11-06 (`0.43.3`), and no release has mailed since, so **the first minor
-release after that is the proof** (`#w4k9n` (e)). If it still says UAT, that is a fault to record.
+production deploy on 2026-11-06 (`0.43.3`). **SUPERSEDED 2026-12-08: the fix is PROVED, twice, so stop
+waiting for the proof** — this read *"no release has mailed since, so the first minor release after
+that is the proof"* (`#w4k9n` (e)), which was true when written and is not now. **`0.54.0`
+(2026-12-06) delivered `[Production] LCA release 0.54.0: …`, and `0.55.0` (2026-12-08) delivered
+`[Production] LCA release 0.55.0: …` from "CooperJaidee Production"
+<releases@lannacareforanimals.org>, read in the inbox both times** — the second confirmation a dated
+caveat wants before it is retired, the same bar `0.54.2` used to delete the purge caveat. **Keep
+reading the subject and the sender anyway**: if one ever says UAT that is a fault to record, and the
+check costs one glance.
 `lannacareforanimals@gmail.com` is expected to be skipped with
 `E_RECIPIENT_NOT_ALLOWED` — the shelter's own address refused by the relay, a
 known open question, not a delivery failure.
