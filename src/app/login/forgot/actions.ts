@@ -35,7 +35,8 @@ export async function requestPasswordReset(
   // URL handed over stays bare (#nxtqs). A leftover "which provider" cookie from an earlier sign-in is dropped, so a reset
   // link that fails is not reported as a failed Google or Microsoft sign-in.
   const origin = await requestOrigin();
-  (await cookies()).delete({ name: PROVIDER_COOKIE, path: NEXT_COOKIE_PATH });
+  // Expired with set() rather than removed by name: a browser cookie, not a row, and expiring it twice is the same as once.
+  (await cookies()).set(PROVIDER_COOKIE, "", { path: NEXT_COOKIE_PATH, maxAge: 0 });
 
   const supabase = await createClient();
   const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
