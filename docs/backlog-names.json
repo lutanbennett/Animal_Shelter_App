@@ -1,9 +1,10 @@
 {
+  "83137": "Per-environment deploy secrets",
+  "slow5": "Assistant steps over the cap",
   "ttrim": "Fewer tools per assistant call",
   "tapcd": "Print sheet for resident tap cards",
   "advid": "Adopter update files never display",
   "ckast": "Asset check runs past its fatal",
-  "83137": "Per-environment deploy secrets",
   "xptok": "Export job needs a narrower token",
   "xstat": "Export job status command crashes",
   "dfnrg": "Deferred notes lost after one release",
@@ -15,7 +16,6 @@
   "xtrac": "Read fields out of uploaded files",
   "fchat": "Ask the files page in words",
   "clmod": "Calendar half and Testing mode",
-  "bktok": "Duplicate dumps in the shelter tree",
   "pivrs": "Version endpoint reports the Pi",
   "mwind": "Any stream's merge moves main",
   "drfts": "Drift guard assumes a renumbering",
@@ -242,5 +242,6 @@
   "stdrf": "Storage figure only goes up",
   "bkprn": "Local dumps are never pruned",
   "xchkf": "Export leak check fails unnoticed",
-  "wsadd": "Prepare for Google AI terms"
+  "wsadd": "Prepare for Google AI terms",
+  "bkwho": "Unexplained backup folder write"
 }
