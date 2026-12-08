@@ -159,6 +159,22 @@ export const ALLOWED = {
       "against cannot happen to it. Its writers are the two product_admin_*_platform_content functions above, owned by postgres " +
       "(docs/decisions/2026-11-26-tenancy-catalogue-gate.md).",
   },
+  "function:public.product_admin_save_platform_cost": {
+    reason:
+      "writes platform_costs, whose only policy is for select to rls_definer, so under rls_definer the write would be refused. No shelter_id, so there is no tenant filter to bypass. Gated by is_product_admin() and aal2 (docs/decisions/2026-12-08-spending-tally.md).",
+  },
+  "function:public.product_admin_delete_platform_cost": {
+    reason:
+      "deletes from platform_costs, whose only policy is for select to rls_definer, so under rls_definer the write would be refused. No shelter_id, so there is no tenant filter to bypass. Gated by is_product_admin() and aal2 (docs/decisions/2026-12-08-spending-tally.md).",
+  },
+  "table:public.platform_costs": {
+    reason:
+      "no shelter_id and no tenant policy to bypass; read only through public_platform_costs (owned by rls_definer) and its own select policy; written only by the product_admin_*_platform_cost functions (docs/decisions/2026-12-08-spending-tally.md).",
+  },
+  "table:public.platform_cost_rates": {
+    reason:
+      "no shelter_id and no tenant policy to bypass; read only through public_platform_costs (owned by rls_definer) and its own select policy; written only by the product_admin_*_platform_cost functions (docs/decisions/2026-12-08-spending-tally.md).",
+  },
   "function:public.login_display_name": {
     reason:
       "reads auth.users (RLS on, no policy; postgres cannot add one), so a re-owned role reads 0 rows. Stays owned by postgres; " +

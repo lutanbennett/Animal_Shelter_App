@@ -3,6 +3,8 @@
   "tables": {
     "shelters": "The tenant table itself; its row is the shelter.",
     "platform_content": "Installation-level: the words and photo ids of the cooperjaidee.org product pages (0441). The product site has no shelter, every row is public by intent, writes are product-administrator only through definer functions. docs/decisions/2026-11-25-product-page-content-storage.md.",
+    "platform_costs": "Installation-level: the project's own published costs (0503), not any shelter's; public by intent, product-administrator writes only. docs/decisions/2026-12-08-spending-tally.md.",
+    "platform_cost_rates": "Installation-level: the project's own published costs (0503), not any shelter's; public by intent, product-administrator writes only. docs/decisions/2026-12-08-spending-tally.md.",
     "schema_migrations": "Platform: which migrations ran.",
     "status_alert_checks": "Installation monitoring (Pi/Worker health), platform.",
     "status_alert_runs": "Installation monitoring, platform.",
@@ -44,6 +46,8 @@
     "trial_export_log": "none",
     "shelter_export_requests": "none",
     "shelter_host_holds": "none",
-    "platform_content": "none"
+    "platform_content": "none",
+    "platform_costs": "none",
+    "platform_cost_rates": "none"
   }
 }

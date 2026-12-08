@@ -1,5 +1,7 @@
 # Where the contributions go: a typed public page (#cstrn)
 
+**SUPERSEDED 2026-12-08** for the list of costs and who types it: Lutan asked for a tally that grows by itself. See `2026-12-08-spending-tally.md`. The income line and the public wiring below still stand.
+
 **Shape (a), his choice, 2026-12-05:** a typed page, no schema, no admin screen. Shape (b), a ledger in the database, is right
 "the day the list is long enough to add up wrongly by hand"; shape (c), nothing public, forfeits the point.
 
