@@ -242,5 +242,7 @@
   "bkprn": "Local dumps are never pruned",
   "xchkf": "Export leak check fails unnoticed",
   "wsadd": "Prepare for Google AI terms",
-  "bkwho": "Unexplained backup folder write"
+  "bkwho": "Unexplained backup folder write",
+  "mvdmp": "Move scripts copy database dumps",
+  "catdt": "Date where a file category belongs"
 }
