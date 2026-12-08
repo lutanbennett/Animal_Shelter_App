@@ -10,10 +10,15 @@
 // (default HEAD). Prints; exits 0. Not the last "Cut x.y.z" commit by message: 0.49.1's was worded
 // "Cut release 0.49.1", so the grep skipped it (docs/decisions/2026-11-26-instrument-accuracy.md).
 // It cannot know whether a step has closed, so it only shows. cut-release.mjs is what refuses.
+//
+// It ALSO re-reads "may owe" plans from before that range, back to the fixed `since` in
+// docs/deferred-notes-settled.json, until each plan's line is ticked or that file answers it (#dfnrg;
+// docs/decisions/2026-12-08-deferred-note-reach.md).
 import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { scanPlans, short, releaseNoteAnswer } from "./lib/deferred-notes.mjs";
+import { scanPlans, splitCarried, short, releaseNoteAnswer } from "./lib/deferred-notes.mjs";
 
 const repo = join(dirname(fileURLToPath(import.meta.url)), "..");
 const git = (...a) => execFileSync("git", ["-C", repo, ...a], { encoding: "utf8", maxBuffer: 64 << 20 });
@@ -28,19 +33,36 @@ export function lastCut(head = "HEAD") {
   return out;
 }
 
+const LEDGER = "docs/deferred-notes-settled.json";
+const changed = (from, to) => git("diff", "--name-only", "--diff-filter=AM", `${from}..${to}`, "--", "docs/test-plans")
+  .split("\n").map((s) => s.trim()).filter((f) => f.endsWith(".md"));
+const read = (files, head) => files.map((file) => ({ file, text: git("show", `${head}:${file}`) }));
+
 export function scanRange(since, head = "HEAD") {
-  const files = git("diff", "--name-only", "--diff-filter=AM", `${since}..${head}`, "--", "docs/test-plans")
-    .split("\n").map((s) => s.trim()).filter((f) => f.endsWith(".md"));
-  const plans = files.map((file) => ({ file, text: git("show", `${head}:${file}`) }));
-  return { files: files.length, ...scanPlans(plans) };
+  const files = changed(since, head);
+  // The ledger is read from the working tree: the cutter answers it before committing.
+  const ledger = JSON.parse(readFileSync(join(repo, LEDGER), "utf8"));
+  const inRange = new Set(files);
+  const answered = new Set(Object.keys(ledger.settled ?? {}));
+  const present = new Set(git("ls-tree", "-r", "--name-only", head, "--", "docs/test-plans").split("\n"));
+  // A plan touched in this range is listed above, not twice.
+  const older = changed(ledger.since, since).filter((f) => present.has(f) && !inRange.has(f) && !answered.has(f));
+  const earlier = scanPlans(read(older, head)).candidates;
+  return { files: files.length, ...scanPlans(read(files, head)), ...splitCarried(earlier, ledger) };
 }
 
-export function report({ files, candidates, others }, since, head = "HEAD") {
+export function report({ files, candidates, others, carried = [], waiting = [] }, since, head = "HEAD") {
   const L = [`Release-notes line answered n/a, ${since.slice(0, 8)}..${head} (${files} test plans changed):`, ""];
   L.push(candidates.length
     ? `MAY OWE A NOTE — the reason points at a step still to happen (${candidates.length}). For each, is the step closed by this release? If so its note is owed here:`
     : "May owe a note: none.");
   for (const c of candidates) L.push(`  - ${c.file}\n      ${short(c.reason)}`);
+  L.push("", carried.length
+    ? `CARRIED FROM EARLIER RELEASES, unanswered (${carried.length}). Step closed: write the note and tick the plan. Never owed: add it to "settled" in ${LEDGER}. Still open: "waiting".`
+    : "Carried from earlier releases, unanswered: none.");
+  for (const c of carried) L.push(`  - ${c.file}\n      ${short(c.reason)}`);
+  if (waiting.length) L.push("", `Still waiting on a step, from earlier releases (${waiting.length}); has any of these happened?`);
+  for (const w of waiting) L.push(`  - ${w.file.replace("docs/test-plans/", "")}: ${short(w.on, 150)}`);
   L.push("", `Other n/a answers (${others.length}), for a skim:`);
   for (const o of others) L.push(`  - ${o.file.replace("docs/test-plans/", "")}: ${short(o.reason, 110)}`);
   return L.join("\n");

@@ -42,7 +42,7 @@ gates: typecheck=0 lint=0 test=0 build=0
 
 ## 4. Functional checks
 
-- [ ] Happy path end to end — pending: dev cannot make a real export (353 rows with no shelter); link, download and clean-up were driven on a made-up export
+- [x] Happy path end to end: 2026-12-07 on production, `trial-1`, a console request was run by the Pi job (`done, uploaded`; `#shkey` in the backlog). Download and link were driven on a made-up export only; the production downloads have not been reported by anyone
 - [x] Data persists: the row read back after the downloads and after the job
 - [x] Create / delete: stored copy uploaded, taken, deleted by the real job
 - [x] Empty state: a wrong token shows "This link no longer works"
@@ -51,12 +51,12 @@ gates: typecheck=0 lint=0 test=0 build=0
 
 | Login (card(s) held) | Can reach | Expected | Result |
 |---|---|---|---|
-| product administrator | console buttons | works | not pressed, see below |
+| product administrator | console buttons | works | Ask for an export worked 2026-12-07; downloads not reported |
 | any other login | nothing | refused | refused in the 0495 harness |
 | signed out, with link | the link page | each file once | as expected (headless Chrome) |
 | signed out, no link | nothing | refused | admin download redirects to sign-in |
 
-- [ ] Every login above tested — pending: the product administrator's presses
+- [x] Every login above tested: the administrator's Ask for an export was pressed on production 2026-12-07 (`#shkey`). The administrator's download buttons were not reported pressed
 - [x] Refused server-side
 
 ## 5. Cross-cutting
@@ -79,7 +79,7 @@ gates: typecheck=0 lint=0 test=0 build=0
 - [ ] Backlog item ticked — n/a: reopened and reworded; production and Pi steps remain
 - [x] Decision file added
 - [x] README still accurate
-- [ ] **Release notes.** — n/a: 0495 on production and the Pi update are still outstanding
+- [x] **Release notes.** Written 2026-12-08 under `#dfnrg`, after 0495 and the Pi update had closed
 - [x] Commit messages say why
 - [x] Claims were measured
 

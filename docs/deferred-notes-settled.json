@@ -1,0 +1,28 @@
+{
+  "about": "Answers for deferred release notes from earlier releases (#dfnrg). settled: nothing is owed. waiting: a step is still open. Anything not here, from 'since' on, is listed at every cut.",
+  "since": "acc5fd5e46559f85f5105f36a2325405b0d13aac",
+  "settled": {
+    "docs/test-plans/trial-host-actions.md": "Stale (release manager, 2026-12-07): a host-matching rule only, no page or wording changed; 0.54.0 already told Admin about the trial console presses.",
+    "docs/test-plans/shelter-export-job.md": "Told by the note for shelter-leave-export (#dfnrg).",
+    "docs/test-plans/shelter-leave-export-schema.md": "Told by the note for shelter-leave-export (#dfnrg).",
+    "docs/test-plans/blood-due-schema.md": "The Health schedule note shipped with the report.",
+    "docs/test-plans/upcoming-health-report.md": "The Health schedule note shipped with the report.",
+    "docs/test-plans/playing-card-sheet-schema.md": "The playing cards note is written with the print screen.",
+    "docs/test-plans/adopter-invitation-registry.md": "Registry record only; the note shipped in #2137.",
+    "docs/test-plans/deploy-build-window.md": "Deploy script only.",
+    "docs/test-plans/drift-guard-evidence.md": "Operator tooling only.",
+    "docs/test-plans/fix-rbdoc-pointer.md": "Internal documents only.",
+    "docs/test-plans/resident-codes-per-shelter.md": "Nobody sees it until a shelter's ten-thousandth animal.",
+    "docs/test-plans/storage-archival-measure.md": "A measurement; a chosen strategy would be a new change.",
+    "docs/test-plans/third-language-read-path.md": "No language added.",
+    "docs/test-plans/product-site-drive-home.md": "A visitor sees the same pictures wherever they are stored."
+  },
+  "waiting": {
+    "docs/test-plans/files-storage-allocation.md": "the production run of scripts/backfill-file-sizes.mjs",
+    "docs/test-plans/storage-flag.md": "the production run of scripts/backfill-file-sizes.mjs",
+    "docs/test-plans/drive-to-platform.md": "#shqta's production backfill, as above",
+    "docs/test-plans/signin-link-any-browser.md": "#lnkbr is open: the reset link still fails from another browser",
+    "docs/test-plans/shelter-trial-demo.md": "the demo shelter seeded on production, with its address",
+    "docs/test-plans/assistant-tool-trim.md": "a try on a deployed environment (#ttrim)"
+  }
+}

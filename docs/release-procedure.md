@@ -559,6 +559,9 @@ which is the failure `docs/decisions.md` records on 2026-09-24. **Expect this sh
 again while the security rebuild runs**, since it lands schema and code in separate
 PRs by design.
 
+**It also carries unanswered ones from earlier releases** (`#dfnrg`): answer each by writing its note and ticking its
+plan, or in `docs/deferred-notes-settled.json` (`settled`, or `waiting` while the step is open).
+
 **Know how it over-lists before you start, and budget one lookup per candidate.**
 Promoted here 2026-11-08, after `0.43.4`, `0.43.5` and `0.43.6` each recorded it as
 a defect and carried it in a handover rather than fixing it at source. Two quirks,
