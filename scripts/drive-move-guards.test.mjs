@@ -103,6 +103,6 @@ test("both move scripts copy only what the shared walk returns, and print what i
     assert.match(src, /await walkTree\(children,/, `${s} must list through walkTree`);
     assert.match(src, /dumpSkipLines\(dumps\)/, `${s} must say what it skipped`);
     assert.doesNotMatch(src, /files\.push\(|dumps\.(map|forEach)|of dumps\b/, `${s} must not build or copy its own file list`);
-    assert.equal(src.match(/?alt=media/g)?.length, 1, `${s}: a second download path would go round the walk`);
+    assert.equal(src.match(/\?alt=media/g)?.length, 1, `${s}: a second download path would go round the walk`);
   }
 });
