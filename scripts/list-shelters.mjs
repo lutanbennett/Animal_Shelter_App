@@ -5,6 +5,8 @@
 //   node scripts/list-shelters.mjs --env test          (dev; also the default)
 //   node scripts/list-shelters.mjs --env uat
 //
+// No x-shelter-id header: this is the Management API, not a Data API call, and it lists every shelter on purpose.
+//
 // There is no write path: one fixed SELECT, sent with the Management API's read_only flag, and no argument other than
 // --env is accepted. It exists apart from remove-shelter.mjs so that asking "what is there?" never runs a script whose
 // job is removing.
