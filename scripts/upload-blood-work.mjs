@@ -8,8 +8,11 @@
 // against the database, and writes it. It refuses rather than guesses, and it
 // prints JSON so the skill can read the answer.
 //
-//   node scripts/upload-blood-work.mjs inbox
-//       the files waiting in the inbox
+//   node scripts/upload-blood-work.mjs stage
+//       copies the files waiting in the inbox down to .local/blood-work-inbox/
+//       and prints where each one is. The skill reads those local copies; this
+//       script is the only thing that talks to Drive, and no model is in it
+//       (docs/decisions/2026-12-08-blood-work-local-staging.md)
 //   node scripts/upload-blood-work.mjs lookup --name "Mom" --name "Coffee" --date 2026-09-29
 //       residents whose names match, each with the clinic visits on the day
 //       and the day before and the blood tests already on that date; plus
@@ -71,7 +74,9 @@ import { loadEnv, parseEnvArg, projectRef as refOf } from "./lib/env.mjs";
 import { nearMatchReason, normaliseName } from "../src/lib/residents/near-names.ts";
 import { appEnvForSupabaseUrl } from "../src/lib/app-env.ts";
 import { BLOOD_TESTS_FOLDER, RESIDENTS_FOLDER } from "../src/lib/google/drive-folders.ts";
-import { readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 // The skill's three Drive folders on the BWM account (2026-10-15).
 export const FOLDERS = {
@@ -83,6 +88,8 @@ const SHELTER_TZ = "Asia/Bangkok";
 const SHELTER_OFFSET = "+07:00";
 const LIVE_REF = "dbkodyyxxhtygxcxmfcu";
 const FOLDER_MIME = "application/vnd.google-apps.folder";
+// Gitignored (.local/): lab reports name residents and the repo is public.
+const STAGING = fileURLToPath(new URL("../.local/blood-work-inbox/", import.meta.url));
 
 const { name: envName, rest: argv } = parseEnvArg(process.argv.slice(2));
 const command = argv[0];
@@ -172,7 +179,16 @@ async function drive(path, init = {}, base = "https://www.googleapis.com/drive/v
   headers.set("Authorization", `Bearer ${accessToken}`);
   const res = await fetch(`${base}${path}`, { ...init, headers });
   if (!res.ok) throw new Error(`Drive ${init.method ?? "GET"} ${path.split("?")[0]} failed: ${res.status} ${await res.text()}`);
-  return res.json();
+  return init.bytes ? Buffer.from(await res.arrayBuffer()) : res.json();
+}
+
+/** The staged copy's file name: the Drive id first, so it can be found again. */
+const stagedName = ({ id, name }) => `${id}__${name.replace(/[<>:"/\\|?*\x00-\x1f]/g, "-")}`;
+
+/** Once a report is loaded or parked, its local copy has no further use. */
+function unstage(id) {
+  if (!existsSync(STAGING)) return;
+  for (const f of readdirSync(STAGING)) if (f.startsWith(`${id}__`)) rmSync(join(STAGING, f), { force: true });
 }
 
 const fileMeta = (id) => drive(`/files/${encodeURIComponent(id)}?fields=id,name,mimeType,parents,trashed,createdTime`);
@@ -258,9 +274,22 @@ async function actorId() {
 // Commands
 // ---------------------------------------------------------------------------
 
-async function inbox() {
+async function stage() {
   const files = await listChildren(FOLDERS.inbox);
-  done({ files: files.map(({ id, name, mimeType, createdTime, size }) => ({ id, name, mimeType, createdTime, size })) });
+  mkdirSync(STAGING, { recursive: true });
+  const staged = [];
+  for (const { id, name, mimeType, createdTime, size } of files) {
+    const entry = { id, name, mimeType, createdTime, size };
+    if (mimeType.startsWith("application/vnd.google-apps.")) {
+      // A Google Doc or shortcut has no bytes to download.
+      staged.push({ ...entry, localPath: null, note: "not a downloadable file: ask the user for a PDF or photo" });
+      continue;
+    }
+    const localPath = join(STAGING, stagedName(entry));
+    writeFileSync(localPath, await drive(`/files/${encodeURIComponent(id)}?alt=media`, { bytes: true }));
+    staged.push({ ...entry, localPath });
+  }
+  done({ files: staged });
 }
 
 async function lookup() {
@@ -455,6 +484,7 @@ async function load() {
 
   if (!live) {
     const [rows] = await query(`begin; ${write(file.id, "")} commit;`);
+    unstage(file.id);
     done({ wrote: summary, ...rows, drive: "test: the original was attached where it is; nothing on Drive moved" });
     return;
   }
@@ -481,6 +511,7 @@ async function load() {
     fail(`The database refused, so nothing was saved; the copy went to the Drive trash and the original is still in the inbox. ${e.message}`);
   }
   await moveFile(file.id, FOLDERS.inbox, FOLDERS.loaded);
+  unstage(file.id);
   done({ wrote: summary, ...rows, drive: { copiedTo: `Residents/${resident.name} (${resident.resident_code})/Blood Tests/${date.replace(/-/g, "")}`, copyId: copy.id, originalMovedTo: "Loaded into system" } });
 }
 
@@ -492,6 +523,7 @@ async function park() {
   if (!live) return done({ wouldMove: meta.name, drive: "test: nothing on Drive moves" });
   if (!apply) return done({ dryRun: true, wouldMove: meta.name, to: "No match" });
   await moveFile(id, FOLDERS.inbox, FOLDERS.noMatch);
+  unstage(id);
   done({ moved: meta.name, to: "No match" });
 }
 
@@ -518,7 +550,7 @@ async function createType() {
   done(apply ? { created: row } : { dryRun: true, wouldCreate: { name } });
 }
 
-const COMMANDS = { inbox, lookup, load, park, "create-clinic": createClinic, "create-type": createType };
+const COMMANDS = { stage, lookup, load, park, "create-clinic": createClinic, "create-type": createType };
 try {
   if (!COMMANDS[command]) fail(`Command must be one of: ${Object.keys(COMMANDS).join(", ")}.`, 2);
   await COMMANDS[command]();

@@ -37,7 +37,27 @@ test("the allowed archive edge, type imports and comments pass", () => {
   assert.equal(result.status, 0, result.stderr);
 });
 
+test("a skill that reads a local copy passes", () => {
+  const result = run({
+    ".claude/skills/load/SKILL.md": "Run the script's stage command, then open each local copy with Read. Never open it in Drive.\n",
+  });
+  assert.equal(result.status, 0, result.stderr);
+});
+
 const violations = {
+  "a skill reading a report through the Drive connector": [
+    ".claude/skills/load/SKILL.md",
+    "Read each file with the Drive connector's `read_file_content`.\n",
+  ],
+  "a skill naming a connector tool by its full name": [
+    ".claude/skills/load/references/more.md",
+    "Call mcp__0a1b__download_file_content on it.\n",
+  ],
+  "a skill fetching from the Drive REST API": [
+    ".claude/skills/load/SKILL.md",
+    "curl https://www.googleapis.com/drive/v3/files/ID\n",
+  ],
+  "a skill reading the Pi mirror": [".claude/skills/load/SKILL.md", "Open the copy under lanna-mirror.\n"],
   "the assistant importing Drive": ["src/lib/assistant/files.ts", 'import { getDriveClient } from "@/lib/google/drive";\n'],
   "the assistant reaching Drive through a helper": [
     "src/lib/assistant/files.ts",
