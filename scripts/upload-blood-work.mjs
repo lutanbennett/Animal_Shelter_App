@@ -395,10 +395,14 @@ async function load() {
   const actor = await actorId();
 
   // The resident
-  const [resident] = await query(`
+  const configured = scriptShelterId(env, envName);
+  const matches = await query(`
     select r.id, r.resident_code, r.name, r.drive_folder_id, r.shelter_id, s.is_deceased
     from residents r left join resident_current_state s on s.resident_id = r.id
-    where r.resident_code = ${q(String(code ?? "").toUpperCase())}`);
+    where r.resident_code = ${q(String(code ?? "").toUpperCase())}${configured ? ` and r.shelter_id = ${q(configured)}` : ""}`);
+  // Codes are per shelter, so one can name two animals.
+  if (matches.length > 1) fail(`${code} is a resident at more than one shelter, so it cannot be told which is meant. Set ${live ? "SHELTER_ID" : "DEV_SHELTER_ID"}.`);
+  const [resident] = matches;
   if (!resident) fail(`There is no resident ${code}.`);
   if (resident.is_deceased) fail(`${resident.name} (${resident.resident_code}) is recorded as deceased, so the database locks their record. Ask the user.`);
 
