@@ -14,6 +14,7 @@ import { MAX_UPLOAD_BYTES, WEBSITE_IMAGE_MIME_TYPES } from "@/lib/uploads/limits
 import { checkFileSignature, formatNames } from "@/lib/uploads/file-signature";
 import { writeRequestIdFrom } from "@/lib/write-requests";
 import { PRODUCT_PAGE_RE, PRODUCT_KEY_RE } from "@/lib/site/product-content";
+import { PRODUCT_SITE_FOLDER } from "@/lib/google/drive-folders";
 
 /*
  * The product site's words and photos (#pcmsx, console half). The checks here are the courtesy: both database functions
@@ -96,7 +97,7 @@ async function uploadToProductFolder(file: File, t: Dictionary): Promise<string>
   // fallback to it: both of these throw, naming what is missing, rather than quietly use a customer's Drive (#pdsit).
   const rootId = platformFolderId();
   const drive = getPlatformDriveClient();
-  const folderId = await findOrCreateFolder(drive, rootId, "Product site");
+  const folderId = await findOrCreateFolder(drive, rootId, PRODUCT_SITE_FOLDER);
   const fileId = await uploadImageToFolder(drive, folderId, { name: file.name, mimeType, content: file });
   try {
     await confirmUploaded(drive, fileId, file.size);

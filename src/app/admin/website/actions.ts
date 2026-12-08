@@ -49,6 +49,7 @@ import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
 import { hideableEntries } from "@/lib/public-pages";
 import { parseSiteTheme } from "@/lib/site/theme";
+import { WEBSITE_FOLDER } from "@/lib/google/drive-folders";
 
 export type SiteContentFormState = ActionResult<{ success: string }> | undefined;
 
@@ -544,7 +545,7 @@ async function uploadToWebsiteFolder(file: File) {
   if (!rootId) throw new Error(t.admin.website.errors.driveNotConfigured);
 
   const drive = getDriveClient();
-  const folderId = await findOrCreateFolder(drive, rootId, "Website");
+  const folderId = await findOrCreateFolder(drive, rootId, WEBSITE_FOLDER);
   const fileId = await uploadImageToFolder(drive, folderId, {
     name: file.name,
     mimeType,

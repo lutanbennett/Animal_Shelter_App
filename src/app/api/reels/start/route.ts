@@ -10,6 +10,7 @@ import { loadPermissions } from "@/lib/permissions/load";
 import { findOrCreateFolder, getDriveClient } from "@/lib/google/drive";
 import { withDriveErrors } from "@/lib/google/drive-errors";
 import { refuseCrossSite } from "@/lib/auth/same-origin";
+import { REELS_FOLDER } from "@/lib/google/drive-folders";
 
 /**
  * Step 1 of a reel upload, the reel twin of /api/residents/[id]/videos/start (docs/decisions/2026-11-06-reels-app.md):
@@ -20,7 +21,6 @@ import { refuseCrossSite } from "@/lib/auth/same-origin";
  * is not RLS-protected. The service-role client is used only for video_uploads (service role only, 0229), after that
  * check; the row is owner_kind 'reel' with no resident, as 0322 allows.
  */
-const REELS_FOLDER = "Reels";
 
 async function handlePost(request: Request) {
   const crossSite = refuseCrossSite(request);

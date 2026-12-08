@@ -23,6 +23,7 @@ import {
 import { driveErrorMessage } from "@/lib/google/drive-errors";
 import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
+import { MEDICATIONS_FOLDER, MEDICATION_LABELS_FOLDER } from "@/lib/google/drive-folders";
 
 /** The words runWriteAction() needs; the same three for every write here. */
 const write = (t: Dictionary): WriteMessages => ({
@@ -221,8 +222,8 @@ export async function uploadMedicationLabel(
     let driveFileId: string;
     try {
       const drive = getDriveClient();
-      const medications = await findOrCreateFolder(drive, rootId, "Medications");
-      const folderId = await findOrCreateFolder(drive, medications, "Labels");
+      const medications = await findOrCreateFolder(drive, rootId, MEDICATIONS_FOLDER);
+      const folderId = await findOrCreateFolder(drive, medications, MEDICATION_LABELS_FOLDER);
       driveFileId = await uploadImageToFolder(drive, folderId, {
         name: file.name,
         mimeType,

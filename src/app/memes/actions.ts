@@ -16,6 +16,7 @@ import { checkMemeFields, checkPostUrl, parseTags, MEME_NOTE_MAX, type MemeField
 import { isPlatform } from "@/lib/memes/platforms";
 import { resolveSource } from "@/lib/memes/source-server";
 import { isSourceKind, type SourceKind } from "@/lib/memes/sources";
+import { MEMES_FOLDER } from "@/lib/google/drive-folders";
 
 // PI FAILOVER (D), 2026-11-01: every write here goes through runWriteAction() (docs/decisions/2026-11-01-write-paths-tail-a.md).
 // A write added to this file goes through it too, or the page addresses it sits on can never be listed.
@@ -33,7 +34,6 @@ const write = (t: Dictionary): WriteMessages => ({
  * serves it only to a session that can select the memes row. docs/decisions/2026-10-18-meme-library-app.md.
  */
 
-const MEME_FOLDER = "Memes";
 const IMAGE_MIME_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/gif", "image/heic", "image/heif"]);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -113,7 +113,7 @@ export async function createMeme(formData: FormData): Promise<ActionResult<{ id:
     let fileId: string;
     try {
       const drive = getDriveClient();
-      const folderId = await findOrCreateFolder(drive, rootId, MEME_FOLDER);
+      const folderId = await findOrCreateFolder(drive, rootId, MEMES_FOLDER);
       fileId = await uploadImageToFolder(drive, folderId, { name: file.name, mimeType, content: file });
       await confirmUploaded(drive, fileId, file.size);
     } catch (err) {

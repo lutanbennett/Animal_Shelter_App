@@ -5,10 +5,10 @@ import { lineAmount, loadDietOptions } from "@/lib/diets/recipes";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { dateToYymm, dateToYyyymmdd } from "@/lib/google/drive-client";
 import {
-  ADOPTION_UPDATES_FOLDER,
   RESIDENT_PHOTO_SELECT,
   type PhotoProvenance,
 } from "@/lib/adoption-updates/options";
+import { ADOPTION_UPDATES_FOLDER } from "@/lib/google/drive-folders";
 
 /**
  * Everything the shelter holds on one resident, in one object.
