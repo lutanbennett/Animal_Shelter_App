@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useConfirm } from "@/components/ConfirmProvider";
+import { DateInput } from "@/components/DateInput";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { useWriteCall } from "@/lib/use-write-form";
 import type { Cost, CostRate } from "@/lib/site/spending";
@@ -121,12 +122,12 @@ function CostForm({ initial, canWrite, onDone }: { initial: Cost; canWrite: bool
           </label>
           <label className="flex flex-col gap-1 text-sm text-muted">
             {recurring ? e.from : e.bought}
-            <input className={field} type="date" value={r.startsOn ?? ""} disabled={off} onChange={(ev) => setRate(i, { startsOn: ev.target.value || null })} />
+            <DateInput className={field} value={r.startsOn ?? ""} disabled={off} onChange={(ev) => setRate(i, { startsOn: ev.target.value || null })} />
           </label>
           {recurring && (
             <label className="flex flex-col gap-1 text-sm text-muted">
               {e.until}
-              <input className={field} type="date" value={r.endsOn ?? ""} disabled={off} onChange={(ev) => setRate(i, { endsOn: ev.target.value || null })} />
+              <DateInput className={field} value={r.endsOn ?? ""} disabled={off} onChange={(ev) => setRate(i, { endsOn: ev.target.value || null })} />
             </label>
           )}
           <label className="flex items-center gap-2 text-sm text-foreground">
