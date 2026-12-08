@@ -70,6 +70,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "Settings now says when the shelter’s Google Drive and Google Calendar accounts were connected, so you can tell if an account you connected has been replaced. A connection made before this shows that the date was not recorded.", admin: true },
 ];
 
 /** Newest first. */
