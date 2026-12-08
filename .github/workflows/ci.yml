@@ -167,6 +167,8 @@ jobs:
         with:
           node-version: 22
       - run: node scripts/check-translations-unlisted.mjs
+      # No NEW code or column that assumes there are two languages (#mulng). The baseline is today's count, not zero.
+      - run: node scripts/check-two-languages.mjs
 
   # A migration added on this branch must not create a policy that names a role
   # (current_user_role() or an app_role literal): policies ask what you may do,
