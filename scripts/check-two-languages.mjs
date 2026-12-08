@@ -18,6 +18,8 @@ const BASELINE = "docs/two-language-baseline.json";
 const REPORT = "docs/two-language-assumptions.md";
 
 const HIT = /_th\b|["']th["'`]|[a-z]Th\b|\bth\??:|\.th\b|thai_?[Nn]ame\b|["']th[-_]TH["']|\/th(?=[/$"'`])|`th:/;
+// 0172 renames this table through format(), which no scan of the SQL text can follow.
+const RENAMED = { "vets.name_th": "clinics.name_th" };
 const FIELD = /<(input|textarea|select|Field|TextField)\b/;
 
 /** Drop comments, keeping line numbers. `//` counts as a comment only at the start or after a space, so URLs survive. */
@@ -70,23 +72,22 @@ export function classify(path, source) {
 export function thaiColumns(files) {
   const set = new Set();
   for (const { sql } of files)
-    for (const statement of sql.replace(/--[^
-]*/g, "").split(";")) {
-      const alter = statement.match(/alters+tables+(?:ifs+existss+)?(?:onlys+)?(?:public.)?(w+)/i);
-      const create = statement.match(/creates+tables+(?:ifs+nots+existss+)?(?:public.)?(w+)s*(/i);
-      if (create) for (const m of statement.matchAll(/[(,]s*(w+_th)s+(?:text|varchar)/gi)) set.add(`${create[1]}.${m[1]}`);
+    for (const statement of sql.replace(/--.*/g, "").split(";")) {
+      const alter = statement.match(/\balter\s+table\s+(?:if\s+exists\s+)?(?:only\s+)?(?:public\.)?(\w+)/i);
+      const create = statement.match(/\bcreate\s+table\s+(?:if\s+not\s+exists\s+)?(?:public\.)?(\w+)\s*\(/i);
+      if (create) for (const m of statement.matchAll(/[(,]\s*(\w+_th)\s+(?:text|varchar)\b/gi)) set.add(`${create[1]}.${m[1]}`);
       if (!alter) continue;
       const table = alter[1];
-      for (const m of statement.matchAll(/adds+(?:columns+)?(?:ifs+nots+existss+)?(w+_th)/gi)) set.add(`${table}.${m[1]}`);
-      for (const m of statement.matchAll(/drops+columns+(?:ifs+existss+)?(w+_th)/gi)) set.delete(`${table}.${m[1]}`);
-      const renamed = statement.match(/renames+tos+(w+)/i)?.[1];
+      for (const m of statement.matchAll(/\badd\s+(?:column\s+)?(?:if\s+not\s+exists\s+)?(\w+_th)\b/gi)) set.add(`${table}.${m[1]}`);
+      for (const m of statement.matchAll(/\bdrop\s+column\s+(?:if\s+exists\s+)?(\w+_th)\b/gi)) set.delete(`${table}.${m[1]}`);
+      const renamed = statement.match(/\brename\s+to\s+(\w+)/i)?.[1];
       if (renamed)
         for (const key of [...set].filter((k) => k.startsWith(`${table}.`))) {
           set.delete(key);
           set.add(`${renamed}.${key.split(".")[1]}`);
         }
     }
-  return [...set];
+  return [...set].map((c) => RENAMED[c] ?? c);
 }
 
 function walk(dir, out = []) {

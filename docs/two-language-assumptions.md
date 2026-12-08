@@ -7,7 +7,7 @@ Recommendation: `docs/decisions/2026-12-08-two-language-assumptions.md`.
 
 | kind | lines |
 |---|---|
-| pair (schema columns, not lines) | 35 |
+| pair (schema columns, not lines) | 41 |
 | code | 1480 |
 | incidental | 183 |
 | form | 62 |
@@ -32,9 +32,10 @@ Recommendation: `docs/decisions/2026-12-08-two-language-assumptions.md`.
 | form | 34 |
 | incidental | 33 |
 
-## Column pairs (35)
+## Column pairs (41)
 
 - `blood_test_types.name_th`
+- `clinics.name_th`
 - `diet_types.name_th`
 - `diets.name_th`
 - `enclosures.name_th`
@@ -59,15 +60,20 @@ Recommendation: `docs/decisions/2026-12-08-two-language-assumptions.md`.
 - `site_content.about_photo_alt_th`
 - `site_content.contact_address_th`
 - `site_content.donate_photo_alt_th`
+- `site_content.footer_name_th`
 - `site_content.foster_photo_alt_th`
 - `site_content.hero_alt_th`
+- `site_content.hero_eyebrow_th`
+- `site_content.hero_heading_th`
+- `site_content.hero_place_th`
+- `site_content.meta_title_th`
 - `site_content.registration_text_th`
+- `site_content.share_description_th`
 - `site_content.tagline_th`
 - `site_content.visiting_hours_th`
 - `site_content.volunteer_photo_alt_th`
 - `site_content_photos.alt_th`
 - `units.name_th`
-- `vets.name_th`
 - `zones.name_th`
 
 `residents.thai_name` is a second name rather than a translation (0056) and is not counted as a pair, though its readers are listed below.
