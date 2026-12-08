@@ -653,7 +653,8 @@ never the newest five whatever their age, and nothing at all unless that run's
 upload was confirmed; `--keep N` instead keeps the newest N (default 12). Give one,
 not both. `node scripts/check-backup-prune.mjs` is the offline check of those
 rules. `--local <dir>` writes the encrypted dump there
-instead of uploading (for a restore rehearsal); `--local-copy <dir>` uploads
+instead of uploading (for a restore rehearsal, and before a Drive move) and
+then names the dumps there beyond the newest three without deleting any; `--local-copy <dir>` uploads
 *and* keeps a copy there, removing local copies by the same retention
 after the upload is confirmed and printing each one it removes. The folder
 must be outside the repo; it is created `0700` and each dump `0600`. It
