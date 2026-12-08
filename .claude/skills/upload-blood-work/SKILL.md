@@ -70,6 +70,30 @@ From each report, take:
 - **Flags.** Note every value marked HIGH or LOW, or outside its reference
   range, and any comment the lab wrote.
 
+**Keep what you read.** For each report, write a read file into the scratchpad
+as soon as you have read it:
+
+```json
+{
+  "model": "<your own model id>",
+  "at": "2026-09-30T10:00:00+07:00",
+  "text": "<every word of the report, as printed, in its own languages>",
+  "fields": {
+    "resident": "<R-code, only if you can tell>",
+    "date": "<YYYY-MM-DD>",
+    "clinic": "<clinic name as lookup lists it>",
+    "tests": [ { "type": "<panel type>", "results": "<your summary, as in §5>" } ]
+  }
+}
+```
+
+`text` is a transcription, not a summary. `fields` is your own first answer:
+fill it from the report and the lookup, **before** you ask the user anything,
+and leave out what you could not tell. **Never edit it afterwards to agree with
+what the user said.** Their answer goes in the plan; the difference between the
+two is what shows which fields get read wrong. The file names residents and
+labs: it stays in the scratchpad, never in the repo.
+
 ## 3. Look each one up
 
 ```
@@ -130,7 +154,8 @@ Write one plan file per report into the scratchpad:
   "resident": "R-0062",
   "date": "2026-09-29",
   "visit": { "id": "<existing visit id>" },
-  "tests": [ { "type": "CBC (Complete Blood Count)", "results": "<summary>" } ]
+  "tests": [ { "type": "CBC (Complete Blood Count)", "results": "<summary>" } ],
+  "read": { "…": "the read file from §2, unchanged" }
 }
 ```
 
@@ -165,10 +190,14 @@ read its dry run, then add `--apply`. Do this before loading the report.
 A report the user sent to "No match", or one that still has a gap:
 
 ```
-… upload-blood-work.mjs park --file <drive id> --apply
+… upload-blood-work.mjs park --file <drive id> --read <read file> --as <email> --apply
 ```
 
-On test this moves nothing, by design. Test and live share one Drive. On live,
+This keeps what you read and then moves the file. For a file nobody could read,
+use `--unreadable` instead of `--read`. If it says it cannot tell which shelter,
+ask, and pass `--shelter <key>`.
+
+On test this moves nothing (the read is still kept), by design. Test and live share one Drive. On live,
 `load --apply` has already moved each loaded report to "Loaded into system".
 
 ## 7. Report, then update the lessons file
