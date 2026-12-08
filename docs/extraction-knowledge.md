@@ -80,6 +80,7 @@ Source for all of this: `docs/decisions/2026-12-08-local-extraction-accuracy.md`
   measured. It needs a production read or a Drive listing.
 - No real lab's layout, and no lab, clinic, supplier, resident or alias. Those are the private file's.
 - Nothing from the private file was read or copied to write this.
-- No text of any report is stored, here or in the app. `#wsadd` rules out holding extracted text or summaries of
-  Drive file contents until Google's Workspace AI Addendum has been read.
+- No text of any report is stored in this file. Since 2026-12-09 `/upload-blood-work` keeps each read's text and
+  fields in the database (`lab_report_reads`; `lab_report_read_changes` shows which fields were corrected). It is
+  not searchable and must not be put in a search index until Google's Workspace AI Addendum has been read.
 - Nothing measured on handwriting, poor phone photos, multi-page files or a real PDF's text layer.

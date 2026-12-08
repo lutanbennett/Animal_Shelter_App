@@ -21,8 +21,10 @@
 //       dry run: checks the plan, runs the whole write inside begin…rollback
 //   node scripts/upload-blood-work.mjs load --plan plan.json --as <email> --apply
 //       does it (see WHAT LOAD WRITES)
-//   node scripts/upload-blood-work.mjs park --file <drive id> [--apply]
-//       moves a report the skill could not place into "No match"
+//   node scripts/upload-blood-work.mjs park --file <drive id> --read read.json --as <email> [--apply]
+//       keeps what was read, then moves a report the skill could not place into
+//       "No match". --unreadable instead of --read for a file nobody could read.
+//       --shelter <key> only if it says it cannot tell which shelter.
 //   node scripts/upload-blood-work.mjs create-clinic --name "Siri Pet Hospital" --as <email> [--apply]
 //   node scripts/upload-blood-work.mjs create-type --name "SDMA" [--apply]
 //
@@ -37,13 +39,20 @@
 //     "visit":    { "id": "<clinic_visits.id>" }
 //              or { "create": { "clinic": "<clinics.id>", "at": "2026-09-29T09:17",
 //                               "reason": "Blood test" } }     at = shelter time
-//     "tests":   [ { "type": "CBC (Complete Blood Count)", "results": "…" }, … ]
+//     "tests":   [ { "type": "CBC (Complete Blood Count)", "results": "…" }, … ],
+//     "read":    { "model": "<who read it>", "at": "<ISO time, optional>",
+//                  "text": "<every word of the report, as read>",
+//                  "fields": { "resident", "date", "clinic", "tests" } }
 //   }
+// "read" is what was read BEFORE anyone answered a question or corrected it, and
+// is never edited to agree with the rest of the plan: the difference between the
+// two is the point. park's --read file is that same object.
 //
 // WHAT LOAD WRITES, in one transaction: the clinic visit if the plan creates
 // one (status completed), one blood_tests row per panel linked to that visit,
-// and one attachments row per blood test, all pointing at the same file.
-// created_by and the audit actor are the --as person.
+// and one attachments row per blood test, all pointing at the same file; and one
+// lab_report_reads row keeping what was read beside what was saved. Every row
+// takes the resident's shelter. created_by and the audit actor are the --as person.
 //
 // DRIVE. Test and live share one Drive (the BWM account), so only --env
 // production touches it: it copies the report into the resident's
@@ -62,6 +71,7 @@
 //     before; creating a visit when one already exists on those days
 //     (use it, or pass --new-visit if the user said a second visit is right)
 //   - a test type that is not in blood_test_types (create-type, after asking)
+//   - a plan with no "read": a report's words are not thrown away
 //   - a blood test of the same type already on that date for that resident:
 //     that is how a report loaded twice is caught
 //   - on production, a file that is no longer in the inbox
@@ -74,6 +84,8 @@ import { loadEnv, parseEnvArg, projectRef as refOf } from "./lib/env.mjs";
 import { nearMatchReason, normaliseName } from "../src/lib/residents/near-names.ts";
 import { appEnvForSupabaseUrl } from "../src/lib/app-env.ts";
 import { BLOOD_TESTS_FOLDER, RESIDENTS_FOLDER } from "../src/lib/google/drive-folders.ts";
+import { flattenFields, readProblems } from "./lib/lab-report-read.mjs";
+import { scriptShelterId } from "./lib/shelter-env.mjs";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -152,6 +164,18 @@ async function query(statement) {
 }
 
 const q = (v) => (v === null || v === undefined ? "null" : `'${String(v).replace(/'/g, "''")}'`);
+/** Every shelter_id column defaults to current_shelter_id(), which reads this header; the Management API sends none. */
+const inShelter = (id) => `select set_config('request.headers', json_build_object('x-shelter-id', ${q(id)})::text, true);`;
+
+/** The row that keeps what was read. saved === null means the report was parked. */
+const readInsert = ({ read, file, actor, attachedId, residentId, saved, typeNames }) => `
+  insert into lab_report_reads (read_by, read_at, model, file_drive_id, file_name, attached_drive_file_id, resident_id,
+                                outcome, read_text, read_fields, saved_fields)
+  values (${q(actor)}, ${read.at ? `${q(read.at)}::timestamptz` : "now()"}, ${q(read.model)}, ${q(file.id)}, ${q(file.name)}, ${q(attachedId)},
+          ${q(residentId)}, ${q(saved ? "loaded" : "parked")}, ${q(read.text)},
+          ${q(JSON.stringify(flattenFields(read.fields, typeNames)))}::jsonb,
+          ${saved ? `${q(JSON.stringify(flattenFields(saved, typeNames)))}::jsonb` : "null"})
+  returning id;`;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // ---------------------------------------------------------------------------
@@ -358,7 +382,8 @@ async function load() {
     fail(`Cannot read the plan: ${e.message}`, 2);
   }
   const problems = [];
-  const { file, resident: code, date, visit, tests } = plan ?? {};
+  const { file, resident: code, date, visit, tests, read } = plan ?? {};
+  problems.push(...readProblems(read));
 
   if (!file?.id || !file?.name) problems.push("file.id and file.name are required.");
   if (!isRealDate(date ?? "")) problems.push(`date "${date}" is not a real YYYY-MM-DD date.`);
@@ -371,7 +396,7 @@ async function load() {
 
   // The resident
   const [resident] = await query(`
-    select r.id, r.resident_code, r.name, r.drive_folder_id, s.is_deceased
+    select r.id, r.resident_code, r.name, r.drive_folder_id, r.shelter_id, s.is_deceased
     from residents r left join resident_current_state s on s.resident_id = r.id
     where r.resident_code = ${q(String(code ?? "").toUpperCase())}`);
   if (!resident) fail(`There is no resident ${code}.`);
@@ -422,7 +447,7 @@ async function load() {
   }
 
   // The panels
-  const allTypes = await query("select id, name from blood_test_types");
+  const allTypes = await query(`select id, name from blood_test_types where shelter_id = ${q(resident.shelter_id)}`);
   const resolved = [];
   for (const t of tests) {
     const type = allTypes.find((x) => x.name.toLowerCase() === String(t.type ?? "").trim().toLowerCase());
@@ -451,9 +476,22 @@ async function load() {
     file: file.name,
   };
 
+  // The clinic as saved: the new visit's, or the existing one's.
+  const savedFields = {
+    resident: resident.resident_code,
+    date,
+    clinic: visitSummary.clinic,
+    tests: resolved.map((r) => ({ type: r.type.name, results: r.results })),
+  };
+  const keep = (attachId) =>
+    readInsert({ read, file: { id: file.id, name: meta.name }, actor, attachedId: attachId, residentId: resident.id, saved: savedFields, typeNames: allTypes.map((t) => t.name) });
+
+  // The Management API answers with the last statement's rows, so the counts stay last.
   const write = (attachId, folderUpdate) => `
     select set_config('app.actor', ${q(actor)}, true);
+    ${inShelter(resident.shelter_id)}
     ${folderUpdate}
+    ${keep(attachId)}
     with v as (${visitSql}),
     t as (
       insert into blood_tests (resident_id, clinic_visit_id, blood_test_type_id, date, results, created_by)
@@ -515,16 +553,56 @@ async function load() {
   done({ wrote: summary, ...rows, drive: { copiedTo: `Residents/${resident.name} (${resident.resident_code})/Blood Tests/${date.replace(/-/g, "")}`, copyId: copy.id, originalMovedTo: "Loaded into system" } });
 }
 
+/** The shelter a parked report belongs to: no resident says, so configuration does, and it refuses rather than picks. */
+async function parkShelter() {
+  const key = value("--shelter");
+  const configured = scriptShelterId(env, envName);
+  const rows = await query(
+    key
+      ? `select id, key from shelters where key = ${q(key)}`
+      : configured
+        ? `select id, key from shelters where id = ${q(configured)}`
+        : "select id, key from shelters where archived_at is null",
+  );
+  if (rows.length !== 1) {
+    fail(`Cannot tell which shelter this report belongs to. Pass --shelter <key>${rows.length ? `: ${rows.map((r) => r.key).join(", ")}` : ""}.`, 2);
+  }
+  return rows[0].id;
+}
+
 async function park() {
   const id = value("--file");
   if (!id) fail("--file <drive id> is required.", 2);
+  const readPath = value("--read");
+  const unreadable = argv.includes("--unreadable");
+  if (!readPath === !unreadable) fail("Give --read <file.json> (what was read), or --unreadable if nobody could read the file.", 2);
+  let read = null;
+  if (readPath) {
+    try {
+      read = JSON.parse(readFileSync(readPath, "utf8"));
+    } catch (e) {
+      fail(`Cannot read the --read file: ${e.message}`, 2);
+    }
+    const problems = readProblems(read);
+    if (problems.length) fail(problems.join(" "), 2);
+  }
   const meta = await fileMeta(id);
   if (!(meta.parents ?? []).includes(FOLDERS.inbox)) fail(`${meta.name} is not in the Blood Work inbox.`);
-  if (!live) return done({ wouldMove: meta.name, drive: "test: nothing on Drive moves" });
-  if (!apply) return done({ dryRun: true, wouldMove: meta.name, to: "No match" });
+
+  // Kept before anything moves or the local copy goes. A dry run rehearses it and rolls back.
+  let readId = null;
+  if (read) {
+    const actor = await actorId();
+    const shelter = await parkShelter();
+    const insert = readInsert({ read, file: { id, name: meta.name }, actor, attachedId: null, residentId: null, saved: null, typeNames: [] });
+    const [row] = await query(`begin; ${inShelter(shelter)} ${insert} ${apply ? "commit" : "rollback"};`);
+    readId = apply ? row?.id : null;
+  }
+  if (!apply) return done({ dryRun: true, wouldMove: meta.name, to: "No match", wouldKeepRead: Boolean(read) });
+  if (!live) return done({ readId, wouldMove: meta.name, drive: "test: nothing on Drive moves" });
   await moveFile(id, FOLDERS.inbox, FOLDERS.noMatch);
   unstage(id);
-  done({ moved: meta.name, to: "No match" });
+  done({ readId, moved: meta.name, to: "No match" });
 }
 
 async function createClinic() {
