@@ -13,6 +13,7 @@ import { loadMyRecurringTasks } from "@/lib/my-tasks/recurring";
 import { loadMyDoneToday } from "@/lib/my-tasks/done-today";
 import type { MyTaskSection } from "@/lib/my-tasks/types";
 import { MyTaskList } from "./MyTaskList";
+import { anyRoleHoldsACard } from "@/lib/onboarding/facts";
 
 /**
  * /my — "what I need to do today": the work assigned to the signed-in
@@ -54,12 +55,24 @@ export default async function MyPage() {
   // An admin whose login has no authenticator app is prompted until it does.
   const needsTwoStep = !!perms?.isAdmin && !(await getAssuranceLevel()).enrolled;
 
+  // #onbwz: while no role holds a card, only Admin can do anything, so Admin's first screen points at the setup steps.
+  const needsSetup = !!perms?.isAdmin && !(await anyRoleHoldsACard());
+
   return (
     <main className="flex min-w-0 flex-1 flex-col gap-6 p-6">
       <div>
         <h1 className="text-2xl font-semibold text-foreground">{t.my.pageTitle}</h1>
         <p className="text-sm text-muted">{t.my.pageSubtitle}</p>
       </div>
+
+      {needsSetup && (
+        <section className="flex flex-col gap-1 rounded-lg border border-warning/40 bg-warning/10 p-4">
+          <p className="max-w-prose text-sm text-foreground">{t.admin.setup.banner}</p>
+          <Link href="/admin/setup" className="w-fit text-sm font-medium text-primary underline">
+            {t.admin.setup.bannerLink}
+          </Link>
+        </section>
+      )}
 
       {needsTwoStep && (
         <section className="flex flex-col gap-1 rounded-lg border border-warning/40 bg-warning/10 p-4">

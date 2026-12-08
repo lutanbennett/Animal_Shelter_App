@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { Activity, CalendarClock, Grid3x3, History, LogIn } from "lucide-react";
 import { DriveStatus } from "./DriveStatus";
 import { CalendarStatus } from "./CalendarStatus";
@@ -178,6 +179,10 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         </h1>
         <p className="text-sm text-muted">{t.admin.landing.subtitle}</p>
       </div>
+
+      <Link href="/admin/setup" className="self-start rounded border border-primary px-3 py-2 text-sm font-medium text-primary">
+        {t.admin.setup.settingsLink}
+      </Link>
 
       {perms?.isAdmin && (
         <Suspense fallback={<p className="text-sm text-muted">{t.admin.landing.drive.checking}</p>}>
