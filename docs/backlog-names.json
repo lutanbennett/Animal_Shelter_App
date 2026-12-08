@@ -244,5 +244,6 @@
   "wsadd": "Prepare for Google AI terms",
   "bkwho": "Unexplained backup folder write",
   "mvdmp": "Move scripts copy database dumps",
-  "catdt": "Date where a file category belongs"
+  "catdt": "Date where a file category belongs",
+  "aiqpc": "AI testing needs a quiet PC"
 }
