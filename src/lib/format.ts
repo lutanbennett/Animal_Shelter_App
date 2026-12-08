@@ -328,3 +328,14 @@ export function formatUnitCost(amount: number, locale: Locale = "en") {
     maximumFractionDigits: UNIT_COST_DECIMALS,
   });
 }
+
+/** "Sep 2026" / "ก.ย. 2569", for a date known only to the month. */
+export function formatMonthYear(value: string, locale: Locale = "en") {
+  const { month, year } = dateParts(value, locale);
+  return `${month} ${year}`;
+}
+
+/** A sum in any currency, with its symbol; whole amounts carry no decimals. */
+export function formatCurrency(amount: number, currency: string, locale: Locale = "en") {
+  return new Intl.NumberFormat(NUMBER_LOCALE_TAG[locale], { style: "currency", currency, currencyDisplay: "narrowSymbol", minimumFractionDigits: Number.isInteger(amount) ? 0 : 2 }).format(amount);
+}
