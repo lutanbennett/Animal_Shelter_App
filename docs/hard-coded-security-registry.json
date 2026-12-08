@@ -493,7 +493,7 @@
     {
       "file": "src/lib/google/shelter-connection-dates.ts",
       "for": "Reads created_at and updated_at of the shelter being served's Google Drive or Calendar credentials row (0404, 0409; no login holds a grant on either), so the Settings status lines can say when the connection was made (#clmod).",
-      "guard": "Called only by src/app/admin/ConnectionSince.tsx, drawn only after shelter_drive_status() or shelter_calendar_status() returned a row, which the database does for Admin only. Acts only on actingShelterId(); selects two timestamps and no secret. Grants no access to anyone."
+      "guard": "Reads nothing unless shelter_drive_status() or shelter_calendar_status() returns a row for the caller, which the database does for Admin only. Acts only on actingShelterId(); selects two timestamps and no secret. Grants no access to anyone."
     },
     {
       "file": "src/lib/google/shelter-google-connect.ts",
