@@ -28,7 +28,7 @@
 // other function.
 
 import { loadEnv, parseEnvArg } from "./lib/env.mjs";
-import { classifyUnlistedView } from "./lib/public-view-owner.mjs";
+import { classifyUnlistedView, probableCause } from "./lib/public-view-owner.mjs";
 import { exitWith } from "./lib/exit.mjs";
 import { scriptShelterHeaders } from "./lib/shelter-env.mjs";
 
@@ -59,7 +59,9 @@ let assertions = 0;
 
 function report(ok, label, detail) {
   assertions += 1;
-  const line = `${ok ? "ok  " : "FAIL"}  ${label}${detail ? ` — ${detail}` : ""}`;
+  // A failure about a named object says whose change it probably is (#ckdev).
+  const cause = ok ? "" : probableCause(label.match(/^[a-z0-9_]+/)?.[0] ?? "");
+  const line = `${ok ? "ok  " : "FAIL"}  ${label}${detail ? ` — ${detail}` : ""}${cause ? ` — ${cause}` : ""}`;
   console.log(line);
   if (!ok) failures.push(line);
 }
@@ -584,6 +586,9 @@ console.log(`\nProject: ${new URL(url).hostname}`);
 if (failures.length) {
   console.log(`\n${failures.length} failure(s):`);
   for (const line of failures) console.log(line);
+  // The one thing a reader of somebody else's red needs to know (#ckdev).
+  console.log("This check reads the LIVE SHARED DEV DATABASE, not only this pull request. If your PR did not create or change the object named above, " +
+    "another stream's migration is the likely cause: find its owner rather than editing your branch, and do not weaken the assertion.");
 }
 // The last line of a run that reached the end. A job cancelled by its timeout never prints it, so its absence
 // (not a red tick alone) is what says the run was cut short rather than that an assertion failed (#pvtmo).

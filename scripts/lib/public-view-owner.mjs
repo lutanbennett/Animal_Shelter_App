@@ -52,3 +52,45 @@ export function classifyUnlistedView(name, cwd) {
   if (own.length === 0 && foreign.length > 0) return { kind: "foreign", branches: foreign };
   return { kind: "own", refs: own };
 }
+
+/**
+ * One sentence on whose change probably made `name` fail, for the failure line itself (#ckdev). It only words a
+ * failure: it never decides whether something fails. The database is shared, so the object a run trips over may come
+ * from a branch the reader has never seen.
+ */
+const causes = new Map();
+
+export function probableCause(name, cwd = process.cwd()) {
+  const key = `${cwd} ${name}`;
+  if (!causes.has(key)) causes.set(key, findCause(name, cwd));
+  return causes.get(key);
+}
+
+function findCause(name, cwd) {
+  if (!SAFE_NAME.test(name)) return "";
+  const s = "[[:space:]]+";
+  const pattern =
+    `(create${s}(or${s}replace${s})?(materialized${s})?(view|table|function)${s}(if${s}not${s}exists${s})?|alter${s}(view|table|function)${s})` +
+    `(\\"?public\\"?\.)?\\"?${name}\\"?([^a-z0-9_]|$)`;
+  const branches = git(["for-each-ref", "--format=%(refname:short)", "refs/remotes/origin"], cwd)
+    .split("\n")
+    .map((x) => x.trim())
+    .filter((x) => x && x !== "origin" && x !== "origin/HEAD" && x !== "origin/main");
+  // One git grep over every tree at once: a run with many failures must not crawl.
+  const found = git(["grep", "-l", "-i", "-E", pattern, "HEAD", "origin/main", ...branches, "--", "supabase/migrations"], cwd)
+    .split("\n")
+    .filter(Boolean);
+  const filesOn = (ref) => found.filter((l) => l.startsWith(`${ref}:`)).map((l) => l.slice(ref.length + 1).replace("supabase/migrations/", ""));
+  const main = filesOn("origin/main");
+  const here = filesOn("HEAD").filter((f) => !main.includes(f));
+  if (here.length) return `YOURS: this branch's own migration ${here.join(", ")} creates or alters it`;
+  const others = branches.flatMap((x) => {
+    const added = filesOn(x).filter((f) => !main.includes(f));
+    return added.length ? [`${x} (${added.join(", ")})`] : [];
+  });
+  if (others.length) return `PROBABLY NOT YOURS: another branch's migration, applied to the shared dev database: ${others.join("; ")}`;
+  if (main.length) {
+    return `already on main (${main.at(-1)}): if your PR did not touch it, main is wrong or an unpushed migration changed it on the shared dev database`;
+  }
+  return "PROBABLY NOT YOURS: no migration on any fetched branch names it, so someone applied it to the shared dev database from an unpushed branch";
+}
