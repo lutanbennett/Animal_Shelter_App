@@ -6,6 +6,9 @@
 // ONE EXCEPTION, by edge and not by module: the assistant's death write runs the same deceased archive as the page
 // does, after a person confirms. Nothing from it reaches the model. Do not add another without a decision file.
 //
+// SKILLS: a skill is instructions to an AI session, so no file under .claude/skills/ may name a Drive connector tool,
+// a Drive REST URL or the mirror. There is no comment stripping there: say what not to do without the tool's name.
+//
 //   node scripts/check-drive-ai-boundary.mjs
 
 import { execFileSync } from "node:child_process";
@@ -17,6 +20,8 @@ const EXTRACTION = /extract/i;
 const MODEL_CALL = /chat\/completions|\/api\/(chat|generate)\b|:11434\b|(from\s*|import\s*\(\s*)["'][^"']*\/llm(-openai)?(\.ts)?["']/;
 const READERS = /^(src\/lib\/google\/drive\.ts|src\/lib\/photos\/serve-photo\.ts|src\/lib\/mirror-read\.ts|scripts\/pi\/drive-[a-z-]+\.mjs)$/;
 const LITERALS = /googleapis\.com\/(upload\/)?drive|alt=media|MIRROR_DEST|lanna-mirror/;
+const CONNECTOR_TOOLS =
+  /(?<![a-z0-9])(read_file_content|download_file_content|search_files|list_recent_files|list_file_revisions|get_file_metadata|get_file_permissions|list_shared_drives|get_shared_drive_metadata|copy_file|create_file|update_file|trash_file|share_file)(?![a-z0-9_])/;
 const ALLOWED_EDGES = new Set(["src/app/assistant/actions.ts -> src/lib/archive/archive-deceased-resident.ts"]);
 const SELF = "scripts/check-drive-ai-boundary.mjs";
 
@@ -78,14 +83,29 @@ for (const start of roots) {
   }
 }
 
+const skills = execFileSync("git", ["ls-files", "-z", ".claude/skills"], { cwd: root, encoding: "utf8" })
+  .split(String.fromCharCode(0))
+  .filter(Boolean);
+for (const file of skills) {
+  let text;
+  try {
+    text = readFileSync(join(root, file), "utf8");
+  } catch (error) {
+    if (error.code !== "ENOENT") throw error;
+    continue;
+  }
+  const found = text.match(CONNECTOR_TOOLS)?.[0] ?? text.match(LITERALS)?.[0];
+  if (found) bad.push(`${file}  [a skill sends a session to Drive or the mirror: ${found}]`);
+}
+
 if (!roots.some((f) => ASSISTANT.test(f))) bad.push("no assistant files found: if the assistant moved, move ASSISTANT in this check with it");
 
 if (bad.length) {
-  console.error(`FAIL  ${bad.length} path(s) let the assistant, a model call or extraction reach Drive or the Pi mirror:`);
+  console.error(`FAIL  ${bad.length} path(s) let the assistant, a model call, extraction or a skill reach Drive or the Pi mirror:`);
   for (const b of bad) console.error(`  ${b}`);
   console.error("Extract from the locally staged bytes, before the original goes to Drive.");
   console.error("Why: docs/decisions/2026-12-08-drive-ai-terms-rules.md");
   process.exitCode = 1;
 } else {
-  console.log(`drive-ai-boundary: ${roots.length} assistant, model-calling and extraction files, none reaches Drive or the mirror`);
+  console.log(`drive-ai-boundary: ${roots.length} assistant, model-calling and extraction files and ${skills.length} skill file(s), none reaches Drive or the mirror`);
 }
