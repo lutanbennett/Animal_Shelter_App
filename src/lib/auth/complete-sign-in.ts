@@ -6,7 +6,7 @@ import { getPublicSiteState } from "@/lib/public-site-request";
 import { NEXT_COOKIE, NEXT_COOKIE_PATH, resolveNext } from "@/lib/auth/next-cookie";
 import { CHOOSER_PATH, isChooserPath } from "@/lib/auth/chooser-path";
 import { frontDoorLanding, onFrontDoor } from "@/lib/auth/front-door";
-import { PASSWORD_CHANGE_PATH } from "@/lib/auth/password-change";
+import { PASSWORD_CHANGE_PATH, RECOVERY_LANDING } from "@/lib/auth/password-change";
 import { ADOPTER_PATH, loadAdopterScope } from "@/lib/adopter/scope";
 import { actingShelterId } from "@/lib/supabase/acting-shelter";
 
@@ -15,18 +15,24 @@ import { actingShelterId } from "@/lib/supabase/acting-shelter";
  * Microsoft, an older emailed link) and /auth/confirm (an emailed link's token hash, #lnkbr). A person with no user_roles row is
  * signed out again, whichever door they used, so the two cannot drift apart.
  */
-export async function completeSignIn(request: NextRequest, supabase: SupabaseClient, origin: string): Promise<NextResponse> {
+export async function completeSignIn(
+  request: NextRequest,
+  supabase: SupabaseClient,
+  origin: string,
+  { recovery = false }: { recovery?: boolean } = {},
+): Promise<NextResponse> {
   const { searchParams } = request.nextUrl;
   const role = await loadSessionRole(supabase);
   // An adopter holds no staff card; a verified email that is a live contact is sent to the page for sending news (#l5gxn).
   if (!role?.entersApp && (await loadAdopterScope(supabase))) {
-    return NextResponse.redirect(`${origin}${ADOPTER_PATH}`);
+    return NextResponse.redirect(`${origin}${recovery ? RECOVERY_LANDING : ADOPTER_PATH}`);
   }
   // The platform front door (#fdsgn): no shelter here by design, so a role-less login is asked what it holds ACROSS shelters.
   if (!role && (await onFrontDoor())) {
     const landing = await frontDoorLanding(supabase, resolveNext(request.cookies.get(NEXT_COOKIE)?.value, searchParams.get("next")));
     if (!landing) await supabase.auth.signOut();
-    const done = NextResponse.redirect(`${origin}${landing ?? "/login?error=no_platform"}`);
+    const to = landing ? (recovery ? RECOVERY_LANDING : landing) : "/login?error=no_platform";
+    const done = NextResponse.redirect(`${origin}${to}`);
     done.cookies.delete({ name: NEXT_COOKIE, path: NEXT_COOKIE_PATH });
     return done;
   }
@@ -47,11 +53,14 @@ export async function completeSignIn(request: NextRequest, supabase: SupabaseCli
   }
 
   // A public viewer lands on the home page (src/lib/auth/app-access.ts) —
-  // but a password-recovery link's ?next= is the change-password page,
-  // which every account may use, so that is honoured for anyone.
+  // but a password-recovery link goes to the change-password page, which
+  // every account may use, so that is so for anyone. (A ?next= naming that
+  // page is still honoured, for links minted before #rstsk.)
   // Cookie first, then a legacy ?next= (see next-cookie.ts); safeNextPath runs inside resolveNext on the way in.
   const next = resolveNext(request.cookies.get(NEXT_COOKIE)?.value, searchParams.get("next"));
-  const landing = next?.startsWith(PASSWORD_CHANGE_PATH) ? next : signedInLandingPath(role, next, await getPublicSiteState());
+  const landing = recovery
+    ? RECOVERY_LANDING
+    : next?.startsWith(PASSWORD_CHANGE_PATH) ? next : signedInLandingPath(role, next, await getPublicSiteState());
   const done = NextResponse.redirect(`${origin}${landing}`);
   done.cookies.delete({ name: NEXT_COOKIE, path: NEXT_COOKIE_PATH });
   return done;

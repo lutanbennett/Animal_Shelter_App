@@ -16,6 +16,17 @@ export const MUST_CHANGE_PASSWORD = "must_change_password";
 
 export const PASSWORD_CHANGE_PATH = "/account/password";
 
+/**
+ * Where a reset link goes (#rstsk). `redirectType` is what exchangeCodeForSession() reports: auth-js saves "/recovery" beside
+ * the PKCE code verifier when a reset is asked for, so it lasts as long as the link can be finished at all. The destination used
+ * to ride in the ten-minute `auth_next` cookie, and a link opened later signed the person in without asking for a new password.
+ * docs/decisions/2026-12-08-password-reset-always-asks.md
+ */
+export const RECOVERY_LANDING = `${PASSWORD_CHANGE_PATH}?reset=1`;
+export function isRecoveryExchange(data: unknown): boolean {
+  return (data as { redirectType?: unknown } | null)?.redirectType === "recovery";
+}
+
 export function mustChangePassword(user: Pick<User, "app_metadata"> | null | undefined): boolean {
   return user?.app_metadata?.[MUST_CHANGE_PASSWORD] === true;
 }

@@ -194,7 +194,7 @@ import { locales, defaultLocale } from "./i18n/locales.ts";
  * What the platform front door serves: the console, sign-in and the second step, plus what they load.
  * Everything else is a shelter's page and would come up empty with no shelter header.
  */
-const PLATFORM_KEEPS = ["/platform", "/login", "/auth/", "/api/", "/admin/security/verify", "/lca-logo.jpg", "/lca-logo-160.jpg", "/lca-logo.png", "/lca-logo-transparent.png", "/robots.txt", "/sitemap.xml", ...locales.filter((l) => l !== defaultLocale).flatMap((l) => ["about", "cooper", "spending", "faq", "features"].map((p) => `/${l}/platform/${p}`)), "/privacy"];
+const PLATFORM_KEEPS = ["/platform", "/login", "/account/password", "/auth/", "/api/", "/admin/security/verify", "/lca-logo.jpg", "/lca-logo-160.jpg", "/lca-logo.png", "/lca-logo-transparent.png", "/robots.txt", "/sitemap.xml", ...locales.filter((l) => l !== defaultLocale).flatMap((l) => ["about", "cooper", "spending", "faq", "features"].map((p) => `/${l}/platform/${p}`)), "/privacy"];
 
 /**
  * On the platform host, the path a navigation should be sent to instead, or null to serve it here.

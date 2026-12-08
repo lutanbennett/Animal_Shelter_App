@@ -5,8 +5,8 @@
 // database. docs/decisions/2026-11-01-write-paths-tail-b.md, section 3.
 
 import { cookies } from "next/headers";
-import { callbackUrl, nextCookieOptions, NEXT_COOKIE } from "@/lib/auth/next-cookie";
-import { PASSWORD_CHANGE_PATH } from "@/lib/auth/password-change";
+import { callbackUrl, NEXT_COOKIE_PATH } from "@/lib/auth/next-cookie";
+import { PROVIDER_COOKIE } from "@/lib/auth/sign-in-providers";
 import { getSiteOrigin } from "@/lib/site-origin";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/get-t";
@@ -31,12 +31,11 @@ export async function requestPasswordReset(
     return { error: t.login.forgot.errors.emailRequired };
   }
 
-  // The destination rides in the cookie, not on the callback URL: Supabase matches the whole
-  // redirectTo against exact allow-list entries and a miss is silently replaced by SITE_URL
-  // (#nxtqs, src/lib/auth/next-cookie.ts). Set before the call, so it is already in the browser
-  // that asked -- the same browser the PKCE code verifier beside it requires anyway.
+  // No destination travels with the link: the callback learns it is a recovery from the exchange itself (#rstsk), and the
+  // URL handed over stays bare (#nxtqs). A leftover "which provider" cookie from an earlier sign-in is dropped, so a reset
+  // link that fails is not reported as a failed Google or Microsoft sign-in.
   const origin = await requestOrigin();
-  (await cookies()).set(NEXT_COOKIE, `${PASSWORD_CHANGE_PATH}?reset=1`, nextCookieOptions(origin));
+  (await cookies()).delete({ name: PROVIDER_COOKIE, path: NEXT_COOKIE_PATH });
 
   const supabase = await createClient();
   const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
