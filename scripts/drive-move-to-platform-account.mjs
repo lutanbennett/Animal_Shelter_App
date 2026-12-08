@@ -26,7 +26,7 @@ import { loadEnv, projectRef } from "./lib/env.mjs";
 import { exitWith } from "./lib/exit.mjs";
 import { decryptSecret, encryptSecret } from "../src/lib/google/drive-credentials-crypto.ts";
 import { appEnvForSupabaseUrl } from "../src/lib/app-env.ts";
-import { checkBackupFile, checkConfirmation, checkEnvironment } from "./lib/drive-move-guards.mjs";
+import { checkBackupFile, checkConfirmation, checkEnvironment, dumpSkipLines, walkTree } from "./lib/drive-move-guards.mjs";
 
 const argv = process.argv.slice(2);
 const arg = (n, d) => { const i = argv.indexOf(n); return i > -1 ? argv[i + 1] : d; };
@@ -37,7 +37,6 @@ const SHELTER = arg("--shelter", "lanna");
 const API = "https://www.googleapis.com/drive/v3";
 const UPLOAD = "https://www.googleapis.com/upload/drive/v3";
 const FOLDER = "application/vnd.google-apps.folder";
-const NATIVE = /^application\/vnd\.google-apps\./;
 const ID = /^[A-Za-z0-9_-]{10,200}$/;
 const lit = (v) => `'${String(v).replace(/'/g, "''")}'`;
 const gb = (n) => (n / 1024 ** 3).toFixed(2) + " GB";
@@ -69,26 +68,22 @@ async function fetchRetry(tok, url, init = {}, tries = 5) {
 }
 const json = async (tok, path, init) => (await fetchRetry(tok, `${API}${path}`, init)).json();
 
+// The listing only; what gets copied is decided by walkTree (lib/drive-move-guards.mjs), shared with the sibling script.
 async function walk(tok, root) {
-  const folders = [], files = [], skipped = [];
   const rootInfo = await json(tok, `/files/${root}?fields=id,name`);
-  const go = async (id, path) => {
+  const children = async (id) => {
+    const out = [];
     let page = "";
     do {
       const p = new URLSearchParams({ q: `'${id}' in parents and trashed = false`, fields: "nextPageToken,files(id,name,mimeType,size)", pageSize: "1000" });
       if (page) p.set("pageToken", page);
       const j = await json(tok, `/files?${p}`);
-      for (const c of j.files ?? []) {
-        const here = `${path}/${c.name}`;
-        if (c.mimeType === FOLDER) { folders.push({ id: c.id, name: c.name, path: here, parent: id }); await go(c.id, here); }
-        else if (NATIVE.test(c.mimeType)) skipped.push({ id: c.id, path: here, mime: c.mimeType });
-        else files.push({ id: c.id, name: c.name, mime: c.mimeType, size: Number(c.size ?? 0), parent: id, path: here });
-      }
+      out.push(...(j.files ?? []));
       page = j.nextPageToken ?? "";
     } while (page);
+    return out;
   };
-  await go(root, rootInfo.name);
-  return { rootInfo, folders, files, skipped };
+  return { rootInfo, ...(await walkTree(children, root, rootInfo.name)) };
 }
 
 async function main() {
@@ -136,12 +131,13 @@ async function main() {
   if (!oldWho || !newWho) throw new Error("Could not read which Google account is which; refusing rather than guessing.");
   if (oldWho.toLowerCase() === newWho.toLowerCase()) throw new Error(`Source and platform are the SAME account (${newWho}); that would copy nothing anywhere.`);
 
-  const { rootInfo, folders, files, skipped } = await walk(oldTok, SOURCE);
+  const { rootInfo, folders, files, skipped, dumps } = await walk(oldTok, SOURCE);
   const bytes = files.reduce((s, f) => s + f.size, 0);
   const limit = newAbout.storageQuota?.limit ? Number(newAbout.storageQuota.limit) : null;
   const free = limit === null ? null : limit - Number(newAbout.storageQuota?.usage ?? 0);
   console.log(`Env ${envName} (${appEnv}), shelter ${SHELTER}. SOURCE account ${oldWho} -> PLATFORM account ${newWho}.`);
   console.log(`Source "${rootInfo.name}": ${folders.length} folders, ${files.length} files, ${gb(bytes)}; ${skipped.length} Google-native files skipped (not exported).`);
+  for (const l of dumpSkipLines(dumps)) console.log(l);
   console.log(`Platform free space: ${free === null ? "unlimited" : gb(free)}. Already mapped: ${mapped.size} (${MAP}).`);
   if (!(free === null || free > bytes)) { console.log("Fits: NO. Stop."); return 1; }
 

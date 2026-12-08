@@ -113,3 +113,48 @@ export function platformFolderWarning(p) {
     + "and a product-site page that reads them would then depend on the shelter's Drive. Move them to the platform folder first "
     + "(scripts/platform-content-to-platform-folder.mjs), or leave them out on purpose and say so.";
 }
+
+/**
+ * "Is this file a copy of the database?" (#mvdmp). By name: backup.mjs writes lannacare-<env>-<time>.dump.age, and the
+ * dumps from before encryption end .dump. Matching ".dump" wherever no letter follows it also catches a renamed twin
+ * ("... .dump (1).age"). Not ".age" or the "lannacare-" prefix alone: the first is any encrypted file, and the second
+ * would miss a dump somebody renamed.
+ */
+export function isDatabaseDump(name) {
+  return /\.dump(?![a-z])/i.test(name);
+}
+
+const FOLDER = "application/vnd.google-apps.folder";
+const NATIVE = /^application\/vnd\.google-apps\./;
+
+/**
+ * The walk both move scripts copy from, so there is one rule about what gets copied. `children(folderId)` returns every
+ * untrashed child ({ id, name, mimeType, size }), all pages. Only `files` is ever copied: a database dump goes to
+ * `dumps` and so is neither uploaded, counted against free space, nor waited for by --go-live. Nothing is written.
+ *
+ * SKIPPED, NOT REFUSED: a move is a long unattended run and a dump in the tree is no reason to stop copying the
+ * shelter's files. There is no flag to carry one: backup.mjs is how a backup is put somewhere.
+ */
+export async function walkTree(children, rootId, rootName) {
+  const folders = [], files = [], skipped = [], dumps = [];
+  const go = async (id, path) => {
+    for (const c of await children(id)) {
+      const here = `${path}/${c.name}`;
+      if (c.mimeType === FOLDER) { folders.push({ id: c.id, name: c.name, path: here, parent: id }); await go(c.id, here); }
+      else if (isDatabaseDump(c.name)) dumps.push({ id: c.id, path: here });
+      else if (NATIVE.test(c.mimeType)) skipped.push({ id: c.id, path: here, mime: c.mimeType });
+      else files.push({ id: c.id, name: c.name, mime: c.mimeType, size: Number(c.size ?? 0), parent: id, path: here });
+    }
+  };
+  await go(rootId, rootName);
+  return { folders, files, skipped, dumps };
+}
+
+/** The loud lines for what was left behind: printed by the dry run, --apply and --go-live alike. */
+export function dumpSkipLines(dumps) {
+  if (!dumps.length) return [];
+  return [
+    `SKIPPED ${dumps.length} database dump${dumps.length === 1 ? "" : "s"}: NOT copied, left where ${dumps.length === 1 ? "it is" : "they are"}. A move carries the shelter's files, never the database.`,
+    ...dumps.map((d) => `  skipped dump: ${d.path}`),
+  ];
+}

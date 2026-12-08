@@ -1,7 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import {
   checkAccounts, checkBackupFile, checkConfirmation, checkDestination, checkEnvironment, confirmationPhrase, platformFolderWarning, platformFoldersIn,
+  dumpSkipLines, isDatabaseDump, walkTree,
 } from "./lib/drive-move-guards.mjs";
 
 test("environment: the env name and the database must agree", () => {
@@ -73,4 +75,34 @@ test("platform folders in a tree about to be moved are named, with the files bel
   assert.deepEqual(found, [{ path: "Root/Product site", files: 3 }]); // top of the tree only; a resident folder of the same name is not one
   assert.match(platformFolderWarning(found[0]), /PLATFORM folder, "Root\/Product site" \(3 files\)/);
   assert.deepEqual(platformFoldersIn("root", folders.slice(2), files), []);
+});
+
+test("a database dump is known by its name, encrypted or not, renamed twin included (#mvdmp)", () => {
+  for (const n of ["lannacare-production-2026-11-05T1317Z.dump.age", "lannacare-test-2026-09-01T0300Z.dump", "Copy of backup.DUMP.age", "x.dump (1).age"])
+    assert.equal(isDatabaseDump(n), true, n);
+  for (const n of ["683ca5ad.File.091544.jpg", "Photo.dumpling.jpg", "dump.pdf", "consent.age"]) assert.equal(isDatabaseDump(n), false, n);
+});
+
+test("the walk never puts a dump among the files to copy, and says what it left (#mvdmp)", async () => {
+  const folder = "application/vnd.google-apps.folder";
+  const tree = {
+    root: [{ id: "adm", name: "Admin", mimeType: folder }, { id: "p", name: "photo.jpg", mimeType: "image/jpeg", size: "5" }],
+    adm: [{ id: "bk", name: "Backups", mimeType: folder }],
+    bk: [{ id: "d", name: "lannacare-production-2026-11-05T1317Z.dump.age", mimeType: "application/octet-stream", size: "900" }],
+  };
+  const r = await walkTree(async (id) => tree[id] ?? [], "root", "Production");
+  assert.deepEqual(r.files.map((f) => f.id), ["p"]);
+  assert.deepEqual(r.dumps, [{ id: "d", path: "Production/Admin/Backups/lannacare-production-2026-11-05T1317Z.dump.age" }]);
+  assert.match(dumpSkipLines(r.dumps).join("\n"), /SKIPPED 1 database dump: NOT copied[\s\S]*Admin\/Backups\/lannacare-production/);
+  assert.deepEqual(dumpSkipLines([]), []);
+});
+
+test("both move scripts copy only what the shared walk returns, and print what it skipped (#mvdmp)", () => {
+  for (const s of ["drive-move-to-platform-account.mjs", "drive-move-to-shelter-account.mjs"]) {
+    const src = readFileSync(new URL(s, import.meta.url), "utf8");
+    assert.match(src, /await walkTree\(children,/, `${s} must list through walkTree`);
+    assert.match(src, /dumpSkipLines\(dumps\)/, `${s} must say what it skipped`);
+    assert.doesNotMatch(src, /files\.push\(|dumps\.(map|forEach)|of dumps\b/, `${s} must not build or copy its own file list`);
+    assert.equal(src.match(/?alt=media/g)?.length, 1, `${s}: a second download path would go round the walk`);
+  }
 });
