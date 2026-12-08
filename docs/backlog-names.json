@@ -246,5 +246,6 @@
   "mvdmp": "Move scripts copy database dumps",
   "catdt": "Date where a file category belongs",
   "aiqpc": "AI testing needs a quiet PC",
-  "dtcnv": "Model copies the date, script converts"
+  "dtcnv": "Model copies the date, script converts",
+  "mlogo": "Shelter logo on its mail"
 }
