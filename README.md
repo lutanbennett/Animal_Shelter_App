@@ -1070,7 +1070,9 @@ runs the released code.
   `docs/decisions/2026-10-09-resident-corrections-script.md` and
   `docs/decisions/2026-10-20-correct-resident-enclosure-moves.md`),
   `upload-blood-work.mjs` (the `/upload-blood-work` skill's writer: loads lab
-  reports from the Blood Work inbox on Drive as a clinic visit plus one blood
+  reports from the Blood Work inbox on Drive (its `stage` command copies them
+  to the gitignored `.local/blood-work-inbox/`, which is all the session reads)
+  as a clinic visit plus one blood
   test per panel with the report attached; dry run by default, `--apply` to
   write, test by default and `--env production` when the skill's lessons file
   says live; see `docs/decisions/2026-10-15-upload-blood-work-skill.md`),
