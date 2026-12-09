@@ -2689,7 +2689,7 @@ const th: Dictionary = {
         },
         driveSpace: {
           allocation: (v: { used: string; allocation: string; percent: number }) => `ใช้ไป ${v.used} จากพื้นที่ที่จัดสรร ${v.allocation} (${v.percent}%)`,
-          recent: (v: { added: string }) => `เพิ่มขึ้น ${v.added} ใน 30 วันที่ผ่านมา (ไม่นับไฟล์ที่ลบไปแล้ว)`,
+          recent: (v: { added: string }) => `เพิ่มขึ้น ${v.added} ใน 30 วันที่ผ่านมา (ไม่นับไฟล์ที่ลบในแอปไปแล้ว)`,
           largest: "กลุ่มที่ใช้พื้นที่มากที่สุด แยกตามประเภทและปี:",
           counted: (v: { date: string }) => `รวมจากขนาดไฟล์ที่บันทึกไว้ ณ ตอนนี้ นับพื้นที่เก็บทั้งหมดครั้งล่าสุด: ${v.date}`,
           notCounted: "ยังไม่ได้นับครบทั้งหมด: รวมเฉพาะไฟล์ที่อัปโหลดหลังเริ่มบันทึกขนาด",

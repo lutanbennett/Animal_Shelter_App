@@ -70,7 +70,6 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
-  { text: "If your shelter uses CooperJaidee storage, the Drive space tile on System status now says that the figure can read high, because a file removed by hand in Google Drive is still counted. The new Thai wording has not been checked by a Thai speaker.", admin: true },
   "The page you see when your sign-in cannot open something is clearer. If your sign-in has not been given any pages yet, it now says so and tells you what to do next. The new Thai wording has not been checked by a Thai speaker.",
   { text: "Settings now says when the shelter’s Google Drive and Google Calendar accounts were connected, so you can tell if an account you connected has been replaced. A connection made before this shows that the date was not recorded.", admin: true },
 ];

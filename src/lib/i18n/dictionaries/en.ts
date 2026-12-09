@@ -2830,7 +2830,7 @@ const en = {
         },
         driveSpace: {
           allocation: (v: { used: string; allocation: string; percent: number }) => `${v.used} of your ${v.allocation} allocation used (${v.percent}%).`,
-          recent: (v: { added: string }) => `${v.added} added in the last 30 days (files since removed are not counted).`,
+          recent: (v: { added: string }) => `${v.added} added in the last 30 days (not counting files since removed in the app).`,
           largest: "Largest groups, by kind and year:",
           counted: (v: { date: string }) => `Totalled now from recorded file sizes. Last full count of the storage: ${v.date}.`,
           notCounted: "Not a full count yet: only files uploaded since sizes started being recorded are included.",
