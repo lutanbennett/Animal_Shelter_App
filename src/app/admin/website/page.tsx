@@ -147,15 +147,22 @@ export default async function WebsitePage({
       // applies (0042), read through the staff summary view for the
       // thumbnail. Most recently edited first, since a story just
       // published by mistake is the usual reason to be looking.
-      supabase
-        .from("project_folder_summary")
-        .select(
-          "id, name, name_th, top_level_category, project_date, photo_count, thumbnail_drive_file_id",
-        )
-        .eq("is_public", true)
-        .not("parent_folder_id", "is", null)
-        .order("updated_at", { ascending: false })
-        .returns<PublishedProjectRow[]>(),
+      // The summary view has no labels column, so the Thai names come from project_folders by id.
+      (async () => {
+        const summary = await supabase
+          .from("project_folder_summary")
+          .select("id, name, top_level_category, project_date, photo_count, thumbnail_drive_file_id")
+          .eq("is_public", true)
+          .not("parent_folder_id", "is", null)
+          .order("updated_at", { ascending: false })
+          .returns<Omit<PublishedProjectRow, "labels">[]>();
+        const rows = summary.data ?? [];
+        const names = rows.length
+          ? await supabase.from("project_folders").select("id, labels").in("id", rows.map((r) => r.id)).returns<{ id: string; labels: PublishedProjectRow["labels"] }[]>()
+          : { data: [], error: null };
+        const byId = new Map((names.data ?? []).map((r) => [r.id, r.labels]));
+        return { error: summary.error ?? names.error, data: rows.map((r) => ({ ...r, labels: byId.get(r.id) ?? null })) as PublishedProjectRow[] };
+      })(),
       // The starting numbers behind the homepage band (0156).
       supabase
         .from("impact_baselines")

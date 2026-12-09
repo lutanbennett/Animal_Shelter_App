@@ -22,22 +22,22 @@ export default async function FacilityMapAdminPage() {
   const { t } = await getT();
 
   const [zonesResult, enclosuresResult, plansResult, roomsResult] = await Promise.all([
-    supabase.from("zones").select("id, name, name_th, internal, map_shape, sort_order").neq("name", "Lifecycle").eq("internal", true),
-    supabase.from("enclosures").select("id, name, name_th, zone_id, map_shape, sort_order"),
+    supabase.from("zones").select("id, name, labels, internal, map_shape, sort_order").neq("name", "Lifecycle").eq("internal", true),
+    supabase.from("enclosures").select("id, name, labels, zone_id, map_shape, sort_order"),
     supabase.from("facility_maps").select("id, kind, zone_id, image_path, width, height").returns<PlanRow[]>(),
     supabase
       .from("map_rooms")
-      .select("id, name, name_th, description, map_room_placements(map_id, shape)")
+      .select("id, name, labels, description, map_room_placements(map_id, shape)")
       .order("created_at")
-      .returns<{ id: string; name: string; name_th: string | null; description: string | null; map_room_placements: { map_id: string; shape: unknown }[] }[]>(),
+      .returns<{ id: string; name: string; labels: { name?: { th?: string } } | null; description: string | null; map_room_placements: { map_id: string; shape: unknown }[] }[]>(),
   ]);
 
   // Listed in the shelter's order (Settings → Zones and Enclosures).
-  const zones: EditorZone[] = inShelterOrder(zonesResult.data ?? []).map((z) => ({ id: z.id, name: z.name, name_th: z.name_th, shape: parseShape(z.map_shape) }));
+  const zones: EditorZone[] = inShelterOrder(zonesResult.data ?? []).map((z) => ({ id: z.id, name: z.name, labels: z.labels, shape: parseShape(z.map_shape) }));
   const zoneIds = new Set(zones.map((z) => z.id));
   const enclosures: EditorEnclosure[] = inShelterOrder(enclosuresResult.data ?? [])
     .filter((e) => zoneIds.has(e.zone_id))
-    .map((e) => ({ id: e.id, name: e.name, name_th: e.name_th, zone_id: e.zone_id, shape: parseShape(e.map_shape) }));
+    .map((e) => ({ id: e.id, name: e.name, labels: e.labels, zone_id: e.zone_id, shape: parseShape(e.map_shape) }));
   // Each uploaded plan's history (who replaced it, and what an Undo would put back) is a small file
   // beside its pictures in the store.
   const plans: EditorPlan[] = await Promise.all(
@@ -61,12 +61,12 @@ export default async function FacilityMapAdminPage() {
   const roomRows = roomsResult.data ?? [];
   const roomTranslations = await loadTranslations(supabase, "map_rooms", roomRows.map((r) => r.id), /* #intpl: the editor panel shows Thai until it can choose a language */ "th");
   const rooms: EditorRoom[] = [];
-  for (const { id, name, name_th, description, map_room_placements } of roomRows) {
+  for (const { id, name, labels, description, map_room_placements } of roomRows) {
     const placements = map_room_placements.flatMap((p) => {
       const shape = parseShape(p.shape);
       return shape ? [{ map_id: p.map_id, shape }] : [];
     });
-    rooms.push({ id, name, name_th, description, placements, translation: roomTranslations.get(translationKey(id, "description")) ?? null });
+    rooms.push({ id, name, labels, description, placements, translation: roomTranslations.get(translationKey(id, "description")) ?? null });
   }
 
   const error = zonesResult.error ?? enclosuresResult.error ?? plansResult.error ?? roomsResult.error;

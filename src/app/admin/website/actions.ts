@@ -765,7 +765,7 @@ export async function uploadGalleryPhoto(formData: FormData): Promise<ActionResu
     const { error } = await supabase.from("site_content_photos").insert({
       drive_file_id: driveFileId,
       alt,
-      alt_th: altTh || null,
+      labels: altTh ? { alt: { th: altTh } } : {},
       sort_order: nextSortOrder,
       created_by: user?.id ?? null,
     });
@@ -1272,9 +1272,14 @@ export async function savePagePhotoAlt(page: string, formData: FormData): Promis
       const v = String(formData.get(name) ?? "").trim().slice(0, 300);
       return v === "" ? null : v;
     };
+    // Merge the Thai key into labels so other languages' keys survive (0506's trigger copies it to _th).
+    const altKey = `${page}_photo_alt`;
+    const { data: cur } = await supabase.from("site_content").select("labels").eq("id", true).maybeSingle<{ labels: Record<string, Record<string, string>> | null }>();
+    const { th: _oldTh, ...altRest } = cur?.labels?.[altKey] ?? {};
+    const altTh = clean("alt_th");
     const { data, error } = await supabase
       .from("site_content")
-      .update({ [`${page}_photo_alt`]: clean("alt"), [`${page}_photo_alt_th`]: clean("alt_th") })
+      .update({ [altKey]: clean("alt"), labels: { ...cur?.labels, [altKey]: { ...altRest, ...(altTh ? { th: altTh } : {}) } } })
       .eq("id", true).select("id");
     if (error) return refuse(error.message);
     if (!data?.length) return refuse(t.admin.website.noRow);

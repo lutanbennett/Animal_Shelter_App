@@ -16,7 +16,7 @@ import { useWriteCall } from "@/lib/use-write-form";
 export type ZoneRow = {
   id: string;
   name: string;
-  name_th: string | null;
+  labels: { name?: { th?: string } } | null;
   internal: boolean;
   sort_order: number | null;
   colour: string | null;
@@ -37,7 +37,7 @@ function ZoneRowItem({
   const isSystem = zone.name === "Lifecycle";
 
   const [name, setName] = useState(zone.name);
-  const [nameTh, setNameTh] = useState(zone.name_th ?? "");
+  const [nameTh, setNameTh] = useState(zone.labels?.name?.th ?? "");
   const [internal, setInternal] = useState(zone.internal);
   const [colour, setColour] = useState(zone.colour ?? "");
   const [editing, setEditing] = useState(false);
@@ -115,7 +115,7 @@ function ZoneRowItem({
               className="w-48 rounded border border-border bg-background px-2 py-1 text-sm text-foreground outline-none focus:border-primary"
             />
           ) : (
-            <span className="text-foreground">{zone.name_th ?? t.common.dash}</span>
+            <span className="text-foreground">{zone.labels?.name?.th ?? t.common.dash}</span>
           )}
         </td>
         <td className="px-4 py-2">
@@ -188,7 +188,7 @@ function ZoneRowItem({
                     onClick={() => {
                       setEditing(false);
                       setName(zone.name);
-                      setNameTh(zone.name_th ?? "");
+                      setNameTh(zone.labels?.name?.th ?? "");
                       setInternal(zone.internal);
                       setColour(zone.colour ?? "");
                     }}

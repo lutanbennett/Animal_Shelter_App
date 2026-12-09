@@ -55,7 +55,7 @@ export async function createZone(
       if (!name) return refuse(t.admin.zones.errors.nameRequired);
       if (colour === undefined) return refuse(t.admin.zones.colourInvalid);
 
-      const { error } = await supabase.from("zones").insert({ name, name_th: nameTh, internal, colour });
+      const { error } = await supabase.from("zones").insert({ name, labels: nameTh ? { name: { th: nameTh } } : {}, internal, colour });
 
       if (error) return refuse(error.message);
 
@@ -81,9 +81,12 @@ export async function updateZone(
     const colour = parseZoneColour(colourValue);
     if (colour === undefined) return refuse(t.admin.zones.colourInvalid);
 
+    // Merge the Thai key into labels so other languages' keys survive (0506's trigger copies it to _th).
+    const { data: cur } = await supabase.from("zones").select("labels").eq("id", id).maybeSingle<{ labels: Record<string, Record<string, string>> | null }>();
+    const { th: _oldTh, ...nameRest } = cur?.labels?.name ?? {};
     const { error } = await supabase
       .from("zones")
-      .update({ name: name.trim(), name_th: nameTh?.trim() || null, internal, colour })
+      .update({ name: name.trim(), labels: { ...cur?.labels, name: { ...nameRest, ...((nameTh?.trim()) ? { th: nameTh?.trim() } : {}) } }, internal, colour })
       .eq("id", id);
 
     if (error) return refuse(error.message);

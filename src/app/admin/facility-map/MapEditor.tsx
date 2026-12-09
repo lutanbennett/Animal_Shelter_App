@@ -39,8 +39,8 @@ import { AddPlan, ReplacePlan } from "./PlanUpload";
  * off the plan is picked, so placing a zone is a run of drawing with nothing in between.
  */
 
-export type EditorZone = { id: string; name: string; name_th: string | null; shape: Point[] | null };
-export type EditorEnclosure = { id: string; name: string; name_th: string | null; zone_id: string; shape: Point[] | null };
+export type EditorZone = { id: string; name: string; labels: { name?: { th?: string } } | null; shape: Point[] | null };
+export type EditorEnclosure = { id: string; name: string; labels: { name?: { th?: string } } | null; zone_id: string; shape: Point[] | null };
 
 type Tool = "rect" | "poly";
 
@@ -56,7 +56,7 @@ export type EditorPlan = MapPlan & {
 export type EditorRoom = {
   id: string;
   name: string;
-  name_th: string | null;
+  labels: { name?: { th?: string } } | null;
   description: string | null;
   /** Where the room is drawn (0198): one outline per plan it is on, none for a room on no plan. */
   placements: { map_id: string; shape: Point[] }[];
@@ -107,7 +107,7 @@ export function MapEditor({
   // The rooms, each placed on any number of plans (0198).
   const [roomList, setRoomList] = useState(rooms);
   // A room being added: named, waiting to be drawn. It is stored only once it has a shape.
-  const [newRoom, setNewRoom] = useState<{ name: string; name_th: string } | null>(null);
+  const [newRoom, setNewRoom] = useState<{ name: string; nameTh: string } | null>(null);
   // A replace that cleared the shapes, an undo that put them back, or a saved description (whose
   // translation row the database writes) changes them on the server: take the fresh rows when the page
   // sends them, without losing which plan is open.
@@ -129,7 +129,7 @@ export function MapEditor({
   const svgRef = useRef<SVGSVGElement>(null);
 
   const zoneName = useCallback(
-    (z: EditorZone) => placeName(locale, z.name, z.name_th),
+    (z: EditorZone) => placeName(locale, z.name, z.labels?.name?.th ?? null),
     [locale],
   );
 
@@ -139,13 +139,13 @@ export function MapEditor({
     if (plan.kind === "overview") return zones.map((z) => ({ id: z.id, name: zoneName(z), target: "zone" as const }));
     return enclosures
       .filter((e) => e.zone_id === plan.zone_id)
-      .map((e) => ({ id: e.id, name: placeName(locale, e.name, e.name_th), target: "enclosure" as const }));
+      .map((e) => ({ id: e.id, name: placeName(locale, e.name, e.labels?.name?.th ?? null), target: "enclosure" as const }));
   }, [plan, zones, enclosures, zoneName, locale]);
   // Every room is listed on every plan; one drawn on another plan shows here as on another plan.
   const roomItems: Item[] = useMemo(
     () => [
-      ...roomList.map((r) => ({ id: roomKey(r.id), name: placeName(locale, r.name, r.name_th), target: "room" as const })),
-      ...(newRoom ? [{ id: NEW_ROOM, name: placeName(locale, newRoom.name, newRoom.name_th), target: "room" as const }] : []),
+      ...roomList.map((r) => ({ id: roomKey(r.id), name: placeName(locale, r.name, r.labels?.name?.th ?? null), target: "room" as const })),
+      ...(newRoom ? [{ id: NEW_ROOM, name: placeName(locale, newRoom.name, newRoom.nameTh), target: "room" as const }] : []),
     ],
     [roomList, newRoom, locale],
   );
@@ -248,15 +248,15 @@ export function MapEditor({
     setSaving(true);
     setMessage(null);
     if (item.id === NEW_ROOM && newRoom) {
-      const r = await writeAddRoom((requestId) => addRoom(plan.id, requestId, newRoom.name, newRoom.name_th, shape));
+      const r = await writeAddRoom((requestId) => addRoom(plan.id, requestId, newRoom.name, newRoom.nameTh, shape));
       setSaving(false);
       if (!r.ok) {
         setMessage({ kind: "error", text: r.error });
         return null;
       }
-      setRoomList((prev) => [...prev, { id: r.id, name: r.name, name_th: r.name_th, description: null, placements: [{ map_id: plan.id, shape: r.shape }], translation: null }]);
+      setRoomList((prev) => [...prev, { id: r.id, name: r.name, labels: r.labels, description: null, placements: [{ map_id: plan.id, shape: r.shape }], translation: null }]);
       setNewRoom(null);
-      setMessage({ kind: "ok", text: m.roomAdded(placeName(locale, r.name, r.name_th)) });
+      setMessage({ kind: "ok", text: m.roomAdded(placeName(locale, r.name, r.labels?.name?.th ?? null)) });
       return roomKey(r.id);
     }
     if (!room) return null;
@@ -603,12 +603,12 @@ export function MapEditor({
                       )}
                       {on && room && (
                         <RoomDetails
-                          key={`${room.id}:${room.name}:${room.name_th ?? ""}:${room.description ?? ""}`}
+                          key={`${room.id}:${room.name}:${room.labels?.name?.th ?? ""}:${room.description ?? ""}`}
                           room={room}
                           canManageTranslations={canManageTranslations}
                           onSaved={(saved) => {
                             setRoomList((prev) => prev.map((x) => (x.id === room.id ? { ...x, ...saved } : x)));
-                            setMessage({ kind: "ok", text: m.saved(placeName(locale, saved.name, saved.name_th)) });
+                            setMessage({ kind: "ok", text: m.saved(placeName(locale, saved.name, saved.labels?.name?.th ?? null)) });
                             // The database queues the description's translation: fetch its row for the panel.
                             router.refresh();
                           }}
@@ -620,7 +620,7 @@ export function MapEditor({
               </ul>
               {newRoom ? null : (
                 <AddRoomForm
-                  others={roomList.filter((r) => !plan || !r.placements.some((p) => p.map_id === plan.id)).map((r) => ({ id: r.id, name: placeName(locale, r.name, r.name_th) }))}
+                  others={roomList.filter((r) => !plan || !r.placements.some((p) => p.map_id === plan.id)).map((r) => ({ id: r.id, name: placeName(locale, r.name, r.labels?.name?.th ?? null) }))}
                   onPlaceExisting={(id) => pick(roomKey(id))}
                   onStart={(names) => {
                     setNewRoom(names);
@@ -819,7 +819,7 @@ function AddRoomForm({
   others,
   onPlaceExisting,
 }: {
-  onStart: (names: { name: string; name_th: string }) => void;
+  onStart: (names: { name: string; nameTh: string }) => void;
   /** Rooms not on the open plan, for "place a room already on another plan". */
   others: { id: string; name: string }[];
   onPlaceExisting: (id: string) => void;
@@ -846,7 +846,7 @@ function AddRoomForm({
       onSubmit={(e) => {
         e.preventDefault();
         if (!name.trim()) return;
-        onStart({ name: name.trim(), name_th: nameTh.trim() });
+        onStart({ name: name.trim(), nameTh: nameTh.trim() });
       }}
     >
       <div className="flex flex-col gap-2 border-b border-border pb-2">
@@ -913,17 +913,17 @@ function RoomDetails({
 }: {
   room: EditorRoom;
   canManageTranslations: boolean;
-  onSaved: (saved: { name: string; name_th: string | null; description: string | null }) => void;
+  onSaved: (saved: { name: string; labels: { name?: { th?: string } } | null; description: string | null }) => void;
 }) {
   const { t } = useI18n();
   const m = t.admin.facilityMap;
   const [name, setName] = useState(room.name);
-  const [nameTh, setNameTh] = useState(room.name_th ?? "");
+  const [nameTh, setNameTh] = useState(room.labels?.name?.th ?? "");
   const [description, setDescription] = useState(room.description ?? "");
   const writeRoomDetails = useWriteCall();
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
-  const changed = name !== room.name || nameTh !== (room.name_th ?? "") || description !== (room.description ?? "");
+  const changed = name !== room.name || nameTh !== (room.labels?.name?.th ?? "") || description !== (room.description ?? "");
 
   return (
     <div className="flex flex-col gap-2 px-1.5 pb-1">
@@ -936,7 +936,7 @@ function RoomDetails({
           const r = await writeRoomDetails((requestId) => saveRoomDetails(room.id, requestId, { name, nameTh, description }));
           setPending(false);
           if (!r.ok) setError(r.error);
-          else onSaved({ name: r.name, name_th: r.name_th, description: r.description });
+          else onSaved({ name: r.name, labels: r.labels, description: r.description });
         }}
       >
         <label className="flex flex-col gap-1 text-xs font-medium text-muted">

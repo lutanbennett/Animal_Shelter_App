@@ -16,7 +16,8 @@ import { unpublishProject } from "./actions";
 export type PublishedProjectRow = {
   id: string;
   name: string;
-  name_th: string | null;
+  /** From project_folders: the summary view carries no labels column. */
+  labels: { name?: { th?: string } } | null;
   top_level_category: string;
   project_date: string | null;
   photo_count: number;
@@ -59,7 +60,7 @@ export function PublishedProjects({ projects, canOpenProject = false, canEdit = 
       ) : (
         <ul className="flex flex-col divide-y divide-border rounded border border-border bg-background">
           {projects.map((project) => {
-            const title = (locale === "th" && project.name_th) || project.name;
+            const title = (locale === "th" && project.labels?.name?.th) || project.name;
             return (
               <li key={project.id} className="flex items-center gap-3 p-3">
                 <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded bg-surface">
@@ -96,7 +97,7 @@ export function PublishedProjects({ projects, canOpenProject = false, canEdit = 
                       .filter(Boolean)
                       .join(" · ")}
                   </span>
-                  {!project.name_th?.trim() && (
+                  {!project.labels?.name?.th?.trim() && (
                     <span className="text-xs text-primary">
                       {p.noThaiTitle}{" "}
                       {canOpenProject && (

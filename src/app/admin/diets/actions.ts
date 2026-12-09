@@ -39,7 +39,7 @@ export type DietDefinitionFields = {
 
 type DietDefinitionRow = {
   name: string;
-  name_th: string | null;
+  labels: { name: { th: string } } | Record<string, never>;
   unit: string;
   notes: string | null;
 };
@@ -97,7 +97,7 @@ async function parseFields(
   return {
     row: {
       name,
-      name_th: optional(fields.nameTh),
+      labels: optional(fields.nameTh) ? { name: { th: optional(fields.nameTh) as string } } : {},
       unit,
       notes: optional(fields.notes),
     },
@@ -137,7 +137,14 @@ export async function updateDietDefinition(id: string, fields: DietDefinitionFie
     if (refused) return refused;
     const parsed = await parseFields(fields, t);
     if (parsed.error !== undefined) return refuse(parsed.error);
-    const { error } = await supabase.from("diet_types").update(parsed.row).eq("id", id);
+    // Merge the Thai key into labels so other languages' keys survive (0506's trigger copies it to _th).
+    const { data: cur } = await supabase.from("diet_types").select("labels").eq("id", id).maybeSingle<{ labels: Record<string, Record<string, string>> | null }>();
+    const { th: _oldTh, ...nameRest } = cur?.labels?.name ?? {};
+    const newTh = (parsed.row.labels as { name?: { th?: string } }).name?.th;
+    const { error } = await supabase
+      .from("diet_types")
+      .update({ ...parsed.row, labels: { ...cur?.labels, name: { ...nameRest, ...(newTh ? { th: newTh } : {}) } } })
+      .eq("id", id);
     if (error) return refuse(error.message);
     revalidateDietPages();
     return { ok: true };

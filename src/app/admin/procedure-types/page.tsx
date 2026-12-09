@@ -15,9 +15,9 @@ export default async function ProcedureTypesPage() {
   const [typesResult, proceduresResult] = await Promise.all([
     supabase
       .from("procedure_types")
-      .select("id, name, name_th")
+      .select("id, name, labels")
       .order("name")
-      .returns<Pick<ProcedureTypeRow, "id" | "name" | "name_th">[]>(),
+      .returns<Pick<ProcedureTypeRow, "id" | "name" | "labels">[]>(),
     // One row per procedure is cheap at shelter scale and gives the
     // reference counts that gate the delete buttons.
     supabase

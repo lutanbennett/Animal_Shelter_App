@@ -81,12 +81,12 @@ function roomShape(shape: Point[], e: RoomErrors): Point[] | string {
 }
 
 /** A room's two names: English required, Thai optional (a label, so typed here, not queued). */
-function roomNames(name: string, nameTh: string, e: RoomErrors): { name: string; name_th: string | null } | string {
+function roomNames(name: string, nameTh: string, e: RoomErrors): { name: string; labels: { name?: { th: string } } } | string {
   const en = cleanRoomName(name);
   if (!en) return e.roomNameRequired;
   const th = cleanRoomName(nameTh);
   if (en.length > ROOM_NAME_MAX || (th?.length ?? 0) > ROOM_NAME_MAX) return e.roomNameTooLong;
-  return { name: en, name_th: th };
+  return { name: en, labels: th ? { name: { th } } : {} };
 }
 
 /**
@@ -100,7 +100,7 @@ export async function addRoom(
   name: string,
   nameTh: string,
   shape: Point[],
-): Promise<ActionResult<{ id: string; name: string; name_th: string | null; shape: Point[] }>> {
+): Promise<ActionResult<{ id: string; name: string; labels: { name?: { th?: string } }; shape: Point[] }>> {
   const { t } = await getT();
   const supabase = await createClient();
   const e = t.admin.facilityMap.errors;
@@ -161,7 +161,7 @@ export async function saveRoomDetails(
   id: string,
   requestId: string,
   fields: { name: string; nameTh: string; description: string },
-): Promise<ActionResult<{ name: string; name_th: string | null; description: string | null }>> {
+): Promise<ActionResult<{ name: string; labels: { name?: { th?: string } }; description: string | null }>> {
   const { t } = await getT();
   const supabase = await createClient();
   const e = t.admin.facilityMap.errors;
@@ -171,13 +171,17 @@ export async function saveRoomDetails(
     if (typeof names === "string") return refuse(names);
     const description = cleanRoomDescription(fields.description);
     if ((description?.length ?? 0) > ROOM_DESCRIPTION_MAX) return refuse(e.roomDescriptionTooLong);
-    const { data, error } = await supabase.from("map_rooms").update({ ...names, description }).eq("id", id).select("id");
+    // Merge the Thai key into labels so other languages' keys survive (0506's trigger copies it to _th).
+    const { data: cur } = await supabase.from("map_rooms").select("labels").eq("id", id).maybeSingle<{ labels: Record<string, Record<string, string>> | null }>();
+    const { th: _oldTh, ...nameRest } = cur?.labels?.name ?? {};
+    const labels = { ...cur?.labels, name: { ...nameRest, ...(names.labels.name ? { th: names.labels.name.th } : {}) } };
+    const { data, error } = await supabase.from("map_rooms").update({ name: names.name, labels, description }).eq("id", id).select("id");
     if (error) return databaseFailure("facilityMap.saveRoomDetails", error, t.common);
     if (!data?.length) return refuse(e.notFound);
 
     refreshMapViews();
     revalidatePath("/management/translations");
-    return { ok: true, ...names, description };
+    return { ok: true, name: names.name, labels, description };
   });
 }
 
@@ -224,9 +228,9 @@ async function shapesOn(supabase: Supabase, plan: PlanRow): Promise<ShapeSnapsho
       : supabase.from("enclosures").select("id, map_shape").eq("zone_id", plan.zone_id!).not("map_shape", "is", null).returns<ShapeRow[]>(),
     supabase
       .from("map_room_placements")
-      .select("shape, map_rooms!inner(id, kind, name, name_th, description)")
+      .select("shape, map_rooms!inner(id, kind, name, labels, description)")
       .eq("map_id", plan.id)
-      .returns<{ shape: unknown; map_rooms: { id: string; kind: string | null; name: string; name_th: string | null; description: string | null } }[]>(),
+      .returns<{ shape: unknown; map_rooms: { id: string; kind: string | null; name: string; labels: { name?: { th?: string } } | null; description: string | null } }[]>(),
   ]);
   if (places.error) throw places.error;
   if (rooms.error) throw rooms.error;
@@ -239,7 +243,7 @@ async function shapesOn(supabase: Supabase, plan: PlanRow): Promise<ShapeSnapsho
     enclosures: plan.kind === "zone" ? list : [],
     rooms: (rooms.data ?? []).flatMap(({ shape: raw, map_rooms: r }) => {
       const shape = parseShape(raw);
-      return shape ? [{ id: r.id, kind: r.kind, name: r.name, name_th: r.name_th, description: r.description, shape }] : [];
+      return shape ? [{ id: r.id, kind: r.kind, name: r.name, name_th: r.labels?.name?.th ?? null, description: r.description, shape }] : [];
     }),
   };
 }
@@ -259,10 +263,10 @@ async function clearShapesOn(supabase: Supabase, plan: PlanRow) {
  * The three original rooms' names, for a history entry written before rooms had stored names (it holds
  * only `kind`). Used for nothing else: every room in the table has its own name since 0175.
  */
-const LEGACY_ROOM_NAMES: Record<string, { name: string; name_th: string }> = {
-  medical: { name: "Medical room", name_th: "ห้องพยาบาล" },
-  kitchen: { name: "Kitchen", name_th: "ครัว" },
-  storage: { name: "Storage", name_th: "ห้องเก็บของ" },
+const LEGACY_ROOM_NAMES: Record<string, { name: string; labels: { name: { th: string } } }> = {
+  medical: { name: "Medical room", labels: { name: { th: "ห้องพยาบาล" } } },
+  kitchen: { name: "Kitchen", labels: { name: { th: "ครัว" } } },
+  storage: { name: "Storage", labels: { name: { th: "ห้องเก็บของ" } } },
 };
 
 /**
@@ -283,7 +287,7 @@ async function restoreShapes(supabase: Supabase, planId: string, snap: ShapeSnap
     let roomId = r.id;
     if (roomId && r.name) {
       const id = roomId;
-      const row = { id, name: r.name, name_th: r.name_th ?? null, description: r.description ?? null };
+      const row = { id, name: r.name, labels: r.name_th ? { name: { th: r.name_th } } : {}, description: r.description ?? null };
       const back = await supabase.from("map_rooms").upsert(row, { onConflict: "id", ignoreDuplicates: true });
       if (back.error) throw back.error;
     } else {

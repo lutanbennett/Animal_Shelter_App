@@ -43,11 +43,11 @@ export async function loadRoles(): Promise<Role[]> {
   if (!shelterId) return [];
   const { data, error } = await createAdminClient()
     .from("roles")
-    .select("id, key, name, name_th, kind")
+    .select("id, key, name, labels, kind")
     .eq("shelter_id", shelterId)
     .neq("kind", "fixed");
   if (error) throw new Error(`Who does what: ${error.message}`);
   return (data ?? [])
-    .map((r) => ({ id: r.id as string, key: r.key as string, name: r.name as string, nameTh: (r.name_th as string | null) ?? null, kind: r.kind as string }))
+    .map((r) => ({ id: r.id as string, key: r.key as string, name: r.name as string, nameTh: (r.labels as Record<string, Record<string, string>> | null)?.name?.th ?? null, kind: r.kind as string }))
     .sort(columnOrder);
 }

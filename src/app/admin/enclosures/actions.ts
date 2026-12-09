@@ -54,7 +54,7 @@ export async function createEnclosure(
     }
     const { error } = await supabase
       .from("enclosures")
-      .insert({ name, name_th: nameTh, zone_id: zoneId, capacity, notes });
+      .insert({ name, labels: nameTh ? { name: { th: nameTh } } : {}, zone_id: zoneId, capacity, notes });
 
     if (error) return refuse(error.message);
 
@@ -80,11 +80,14 @@ export async function updateEnclosure(
     if (!can(await loadPermissions(), "facility.enclosures")) return refuse(t.admin.security.errors.adminAccessRequired);
     if (!fields.name.trim()) return refuse(t.admin.enclosures.errors.nameRequired);
     if (!fields.zoneId) return refuse(t.admin.enclosures.errors.selectZone);
+    // Merge the Thai key into labels so other languages' keys survive (0506's trigger copies it to _th).
+    const { data: cur } = await supabase.from("enclosures").select("labels").eq("id", id).maybeSingle<{ labels: Record<string, Record<string, string>> | null }>();
+    const { th: _oldTh, ...nameRest } = cur?.labels?.name ?? {};
     const { error } = await supabase
       .from("enclosures")
       .update({
         name: fields.name.trim(),
-        name_th: fields.nameTh?.trim() || null,
+        labels: { ...cur?.labels, name: { ...nameRest, ...((fields.nameTh?.trim()) ? { th: fields.nameTh?.trim() } : {}) } },
         zone_id: fields.zoneId,
         capacity: fields.capacity,
         notes: fields.notes?.trim() || null,

@@ -123,7 +123,7 @@ export async function createUnit(_state: UnitFormState, formData: FormData): Pro
         .maybeSingle<{ sort_order: number }>();
       const { error } = await supabase.from("units").insert({
         name,
-        name_th: optional(formData.get("nameTh")),
+        labels: optional(formData.get("nameTh")) ? { name: { th: optional(formData.get("nameTh")) } } : {},
         for_ingredients: forIngredients,
         for_medicines: forMedicines,
         sort_order: (last?.sort_order ?? 0) + 10,
@@ -164,11 +164,14 @@ export async function updateUnit(id: string, requestId: string, fields: UnitFiel
       return refuse(e.untagInUse(current.name, t.admin.units.tags.medicines, where(t, use, "medicines")));
     }
 
+    // Merge the Thai key into labels so other languages' keys survive (0506's trigger copies it to _th).
+    const { data: cur } = await supabase.from("units").select("labels").eq("id", id).maybeSingle<{ labels: Record<string, Record<string, string>> | null }>();
+    const { th: _oldTh, ...nameRest } = cur?.labels?.name ?? {};
     const { error } = await supabase
       .from("units")
       .update({
         name,
-        name_th: optional(fields.nameTh),
+        labels: { ...cur?.labels, name: { ...nameRest, ...((optional(fields.nameTh)) ? { th: optional(fields.nameTh) } : {}) } },
         for_ingredients: fields.forIngredients,
         for_medicines: fields.forMedicines,
       })

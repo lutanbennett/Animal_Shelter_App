@@ -145,7 +145,7 @@ async function givableRole(key: string | null): Promise<GivableRole | null> {
   if (!key || !shelterId) return null;
   const { data } = await createAdminClient()
     .from("roles")
-    .select("id, key, name, name_th")
+    .select("id, key, name, labels")
     .eq("shelter_id", shelterId)
     .eq("key", key)
     .maybeSingle();
@@ -154,7 +154,7 @@ async function givableRole(key: string | null): Promise<GivableRole | null> {
     id: data.id as string,
     key: data.key as string,
     name: data.name as string,
-    nameTh: (data.name_th as string | null) ?? null,
+    nameTh: (data.labels as Record<string, Record<string, string>> | null)?.name?.th ?? null,
     shelterId,
   };
 }

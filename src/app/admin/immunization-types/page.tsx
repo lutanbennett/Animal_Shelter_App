@@ -19,7 +19,7 @@ export default async function ImmunizationTypesPage() {
   // send a string, so it is normalised once here.
   const { data, error } = await supabase
     .from("immunization_types")
-    .select("id, name, name_th, is_mandatory, interval_months, cost, stock_on_hand")
+    .select("id, name, labels, is_mandatory, interval_months, cost, stock_on_hand")
     .order("name")
     .returns<(Omit<ImmunizationTypeRow, "cost" | "stock_on_hand"> & {
       cost: number | string | null;

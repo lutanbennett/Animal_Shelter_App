@@ -33,12 +33,12 @@ export default async function WhoDoesWhatFeaturesPage() {
 
   const admin = createAdminClient();
   const [{ data: featureRows, error: featuresError }, { data: cardFeatureRows, error: cardFeaturesError }] = await Promise.all([
-    admin.from("features").select("id, name, name_th, position").order("position").order("name"),
+    admin.from("features").select("id, name, labels, position").order("position").order("name"),
     admin.from("card_features").select("card, feature_id"),
   ]);
   const loadError = featuresError ?? cardFeaturesError;
   if (loadError) throw new Error(`Who does what: ${loadError.message}`);
-  const features = (featureRows ?? []).map((x) => ({ id: x.id as string, name: x.name as string, nameTh: (x.name_th as string | null) ?? "" }));
+  const features = (featureRows ?? []).map((x) => ({ id: x.id as string, name: x.name as string, nameTh: (x.labels as Record<string, Record<string, string>> | null)?.name?.th ?? "" }));
   const featureIds = new Set(features.map((x) => x.id));
   const featureOf = new Map((cardFeatureRows ?? []).map((r) => [r.card as string, r.feature_id && featureIds.has(r.feature_id as string) ? (r.feature_id as string) : null]));
 

@@ -80,7 +80,7 @@ export async function createRecipe(_state: RecipeFormState, formData: FormData):
       .from("diets")
       .insert({
         name,
-        name_th: optional(formData.get("nameTh")),
+        labels: optional(formData.get("nameTh")) ? { name: { th: optional(formData.get("nameTh")) } } : {},
         notes: optional(formData.get("notes")),
       })
       .select("id")
@@ -100,9 +100,12 @@ export async function updateRecipe(id: string, fields: RecipeFields, requestId: 
     if (refused) return refused;
     const name = optional(fields.name);
     if (!name) return refuse(e.nameRequired);
+    // Merge the Thai key into labels so other languages' keys survive (0506's trigger copies it to _th).
+    const { data: cur } = await supabase.from("diets").select("labels").eq("id", id).maybeSingle<{ labels: Record<string, Record<string, string>> | null }>();
+    const { th: _oldTh, ...nameRest } = cur?.labels?.name ?? {};
     const { error } = await supabase
       .from("diets")
-      .update({ name, name_th: optional(fields.nameTh), notes: optional(fields.notes) })
+      .update({ name, labels: { ...cur?.labels, name: { ...nameRest, ...((optional(fields.nameTh)) ? { th: optional(fields.nameTh) } : {}) } }, notes: optional(fields.notes) })
       .eq("id", id);
     if (error) return refuse(error.code === "23505" ? e.nameTaken : error.message);
     revalidateRecipePages();

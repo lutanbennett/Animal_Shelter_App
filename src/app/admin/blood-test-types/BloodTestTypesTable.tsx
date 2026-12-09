@@ -16,7 +16,7 @@ import {
 export type BloodTestTypeRow = {
   id: string;
   name: string;
-  name_th: string | null;
+  labels: { name?: { th?: string } } | null;
   /** Every blood test logged with it — any at all blocks delete. */
   blood_test_count: number;
 };
@@ -35,7 +35,7 @@ function BloodTestTypeRowItem({
   const confirm = useConfirm();
   const p = t.admin.bloodTestTypes;
   const [name, setName] = useState(bloodTestType.name);
-  const [nameTh, setNameTh] = useState(bloodTestType.name_th ?? "");
+  const [nameTh, setNameTh] = useState(bloodTestType.labels?.name?.th ?? "");
   const [mode, setMode] = useState<"view" | "edit" | "merge">("view");
   const [mergeInto, setMergeInto] = useState("");
   const [message, setMessage] = useState<
@@ -51,7 +51,7 @@ function BloodTestTypeRowItem({
 
   function reset() {
     setName(bloodTestType.name);
-    setNameTh(bloodTestType.name_th ?? "");
+    setNameTh(bloodTestType.labels?.name?.th ?? "");
     setMergeInto("");
     setMode("view");
   }
@@ -128,9 +128,9 @@ function BloodTestTypeRowItem({
               <span className="font-medium text-foreground">
                 {bloodTestType.name}
               </span>
-              {bloodTestType.name_th && (
+              {bloodTestType.labels?.name?.th && (
                 <span lang="th" className="text-sm text-foreground">
-                  {bloodTestType.name_th}
+                  {bloodTestType.labels?.name?.th}
                 </span>
               )}
             </div>

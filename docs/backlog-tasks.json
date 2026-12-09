@@ -395,6 +395,11 @@
     },
     {
       "state": "buildable",
+      "text": "Admin slice moved onto labels (PR labels-callers-admin). Still naming _th under src/app/admin: the site_content draft patch (website/actions.ts siteContentPatch, shared with propose_website_draft), loader-fed reads in website (SiteSettingsForm, PagePhotoCard, preview-context, pages/[slug]), impact baselines label_th (lib/site/impact), and parsePermissions name_th:null (lib). Each needs a lib or RPC change outside the slice",
+      "since": "2026-12-09"
+    },
+    {
+      "state": "buildable",
       "text": "Then the app streams",
       "detail": "Then the app streams — the 158 src/ and worker/ files the 0509 decision file lists with line numbers",
       "blockedBy": "mulng.1",
