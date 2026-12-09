@@ -63,6 +63,7 @@ const th: Dictionary = {
   },
   // Refusals a database function raises as a KEY (src/lib/db-refusal.ts). UNREVIEWED Thai, as the rest of the app.
   refusals: {
+    "import.rows_not_an_array": () => "อ่านไฟล์สัตว์เป็นรายการแถวไม่ได้ กรุณาเลือกไฟล์ใหม่",
     "translation.product_not_allowed": () => "สิทธิ์ของคุณไม่รวมการอนุมัติคำแปลของเว็บไซต์ผลิตภัณฑ์",
     "translation.text_required": () => "กรุณาเขียนคำแปลก่อนอนุมัติ",
     "label.translate_not_allowed": () => "สิทธิ์ของคุณไม่รวมการแปลป้ายชื่อ",

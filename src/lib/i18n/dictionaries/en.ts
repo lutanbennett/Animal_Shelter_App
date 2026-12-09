@@ -83,6 +83,7 @@ const en = {
   // parameters arrive from the error's detail as strings. A key with no entry here falls back to
   // common.somethingWentWrong with a reference, never to the key itself. Later groups add their keys to this block.
   refusals: {
+    "import.rows_not_an_array": () => "The residents file could not be read as a list of rows. Choose the file again.",
     "translation.product_not_allowed": () => "Your access does not include approving the product site's translations.",
     "translation.text_required": () => "Write the translation before approving it.",
     "label.translate_not_allowed": () => "Your access does not include translating labels.",

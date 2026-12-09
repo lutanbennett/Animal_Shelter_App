@@ -19,3 +19,7 @@ Five sheets at `/admin/setup/import/<sheet>` in the order the foreign keys fix: 
 ## Not done (the planner decides)
 
 The other twelve wizard steps (units, medicines, vaccination, procedure and blood-test types, diets); a column-mapping screen; fuzzy matching; undo. Microchip numbers and group origins are not columns on the residents sheet.
+
+## Two-language baseline re-recorded
+
+`check-two-languages.mjs --write` was run: `src/lib/onboarding/import/sheets.ts` now has 9 lines naming the existing `name_th` and `thai_name` columns, because the zones, enclosures and residents sheets write those columns that already exist. No new `_th` column and no new language assumption beyond the schema's; the sheets will need a column added the day a third language gets one (`labels`, 0506).
