@@ -6,6 +6,8 @@
 //   ... add --shelter <key|id> to either form: the role (and login) is on that shelter instead of the default one
 //   ... add --aal2 to either form: the session is then aal2 (a dev-only step-up, see scripts/lib/dev-aal2.mjs), so /platform
 //                                                      and /admin/security can be pressed. The login is NOT given a role or card by it.
+//   ... add --product-admin to either form (#dvpad): the login is also put on public.product_admins with a note saying what made it.
+//                                                      Refused unless the project ref in use is the dev/test one (scripts/lib/product-admin-guard.mjs). --remove takes the row away.
 //   node scripts/dev-signin.mjs --remove <role>        delete only that role's login (a roles.key, or a dev_signin_cards_<hash>_<port> key)
 //   node scripts/dev-signin.mjs --remove --cards a,b [--port N]   delete only the login and throwaway role for those cards on that port
 //   node scripts/dev-signin.mjs --remove <role> --clear-held   also delete the test clinic visits / bulk batches that login created, when those are all that hold it
@@ -39,6 +41,7 @@ import { createHash } from "node:crypto";
 import { loadCards } from "./lib/load-cards.mjs";
 import { stepUpToAal2 } from "./lib/dev-aal2.mjs";
 import { bail, runMain } from "./lib/exit.mjs";
+import { productAdminRefusal, productAdminNote } from "./lib/product-admin-guard.mjs";
 
 async function main() {
 
@@ -47,6 +50,11 @@ const { loadEnv, projectRef } = await import(pathToFileURL(join(root, "scripts/l
 const env = loadEnv("test");
 if (projectRef(env) !== "qxkmhwybjggxvsfxsxbd") throw new Error(`refusing: ${projectRef(env)} is not the dev project`);
 
+// #dvpad: --product-admin refuses before anything is written unless the project ref in use is on the allow-list.
+if (process.argv.includes("--product-admin") && !process.argv.includes("--remove")) {
+  const why = productAdminRefusal(projectRef(env));
+  if (why) throw new Error(why);
+}
 const url = env.NEXT_PUBLIC_SUPABASE_URL;
 // --shelter <key|id> (#dvshl): the login's role lives on THAT shelter instead of the default one DEV_SHELTER_ID names.
 const shelterOpt = (() => {
@@ -160,6 +168,8 @@ if (args.includes("--remove")) {
   const wantEmail = target ? loginEmail(target) : null;
   const mine = (await allUsers()).filter((u) => u.email?.startsWith(PREFIX) && u.email.endsWith(DOMAIN) && (!wantEmail || u.email === wantEmail));
   for (const u of mine) {
+    // #dvpad: the product-admin row goes with its login, on every removal path (the FK would cascade, but say so and do it first).
+    { const { error: paErr } = await service.from("product_admins").delete().eq("user_id", u.id); if (paErr) console.log(`could not clear product_admins for ${u.email}: ${paErr.message}`); }
     // Archive first: the last-Admin guard (user_roles_keep_an_admin) only counts live rows, and this login is being deleted on purpose.
     await service.from("user_roles").update({ archived_at: new Date().toISOString() }).eq("user_id", u.id).is("archived_at", null);
     await service.from("user_roles").delete().eq("user_id", u.id);
@@ -295,6 +305,12 @@ const alreadyHeld = (await service.from("user_roles").select("role_id").eq("user
 // resolved or the script stops, and it would have re-asked by key the question the lookup above answers by flag.)
 const { error: giveErr } = alreadyHeld ? { error: null } : await service.from("user_roles").insert({ user_id: user.id, role_id: roleRow.id });
 if (giveErr) throw giveErr;
+
+if (args.includes("--product-admin")) {
+  const { error: paErr } = await service.from("product_admins").upsert({ user_id: user.id, added_by: user.id, note: productAdminNote(email) }, { onConflict: "user_id" });
+  if (paErr) throw new Error(`could not make ${email} a product admin: ${paErr.message}`);
+  console.error(`${email} is now on public.product_admins (dev/test only; --remove takes the row away with the login).`);
+}
 
 const jar = new Map();
 const ssr = createServerClient(url, env.NEXT_PUBLIC_SUPABASE_ANON_KEY, {
