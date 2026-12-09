@@ -234,7 +234,7 @@ Manual verification by: pending: a Thai speaker reads the new tab's wording
 
 - [x] Open defects are either fixed or explicitly accepted above
 - [ ] Checklist pasted into the PR — pending: pasted when the PR is opened
-- [ ] Handed to the production release manager — deferred: release manager
+- [ ] Handed to the production release manager — pending: release manager
 
 Result: pass with accepted defects
 
