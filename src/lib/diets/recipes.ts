@@ -2,6 +2,7 @@ import type { createClient } from "@/lib/supabase/server";
 import type { Locale } from "@/lib/i18n/locales";
 import { localLabel } from "@/lib/translations/labels";
 import { dayAmount, type DietServings } from "@/lib/diets/servings";
+import { labelOr, type Labels } from "@/lib/i18n/labels";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
@@ -51,13 +52,13 @@ export async function loadDietOptions(supabase: Supabase, locale: Locale) {
   const [diets, lines, ingredients] = await Promise.all([
     supabase
       .from("diets")
-      .select("id, name, name_th, is_standard, servings_small, servings_medium, servings_large")
+      .select("id, name, labels, is_standard, servings_small, servings_medium, servings_large")
       .order("name")
       .returns<
         {
           id: string;
           name: string;
-          name_th: string | null;
+          labels: Labels;
           is_standard: boolean;
           servings_small: number | string;
           servings_medium: number | string;
@@ -111,7 +112,7 @@ export async function loadDietOptions(supabase: Supabase, locale: Locale) {
   const data: DietOption[] | null = diets.data
     ? diets.data.map((d) => ({
         id: d.id,
-        name: localLabel(locale, d.name, d.name_th),
+        name: labelOr(d.labels, "name", locale, d.name),
         isStandard: d.is_standard,
         servings: servingsByDiet.get(d.id)!,
         lines: (linesByDiet.get(d.id) ?? []).sort((a, b) => a.ingredient.localeCompare(b.ingredient)),
