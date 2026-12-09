@@ -100,7 +100,9 @@ export type AuditedTable = (typeof AUDITED_TABLES)[number];
  * meets it here. Empty today: every audited table is something an admin could be asked about, and a row
  * nobody can label is worse than a longer filter. The check reads this object's keys.
  */
-export const AUDIT_TABLES_NOT_LISTED: Record<string, string> = {};
+export const AUDIT_TABLES_NOT_LISTED: Record<string, string> = {
+  supplier_locations: "0510 schema half, no screen writes it yet and the app half (#slocn) lists it with en/th labels when it adds the branches screen",
+};
 
 /**
  * The columns that name a record in the list, those the row has, joined with `sep`.
