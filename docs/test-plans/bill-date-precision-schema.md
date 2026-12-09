@@ -11,7 +11,7 @@
 | PR | pending: number assigned at creation |
 | Tested by / date | Claude / 2026-12-09 |
 | Carries a migration? | yes — `0511_bill_date_precision.sql` |
-| Tested at SHA | `dcd330aa0` |
+| Tested at SHA | `9dbe2ba4f` |
 
 ## 1. Scope and risk
 
