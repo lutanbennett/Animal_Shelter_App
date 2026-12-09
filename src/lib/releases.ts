@@ -70,6 +70,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "The “Connect your Google account” buttons have moved off the Settings front page to their own Google connection tile. A working connection now shows no button at all; if it stops working, the page names the account to connect again with, and choosing a different Google account is something to ask us for.", admin: true },
   "The Management and Operations pages now put their cards under headings, such as Money or Animals today, so the one you want is quicker to find. Nothing has been added or taken away. The new Thai headings have not been checked by a Thai speaker.",
   "The page you see when your sign-in cannot open something is clearer. If your sign-in has not been given any pages yet, it now says so and tells you what to do next. The new Thai wording has not been checked by a Thai speaker.",
   { text: "Settings now says when the shelter’s Google Drive and Google Calendar accounts were connected, so you can tell if an account you connected has been replaced. A connection made before this shows that the date was not recorded.", admin: true },
