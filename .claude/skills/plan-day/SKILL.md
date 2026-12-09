@@ -101,17 +101,17 @@ batch starts while he is in the middle of something else, which is the thing he 
 - **RECORD THE MODE IN `.plan-day.md`** (step 7). A fresh chat resuming mid-day reads that file and
   nothing else; without the line it falls back to the default and the chain silently stops, which is
   the regression shape he has complained about before.
-- **THE AUTO-START IS NOT PROVEN IN THIS HARNESS AND MAY BE REFUSED. READ THIS BEFORE YOU PROMISE HIM
-  A CHAIN.** Starting a session on a turn that an automated event began is normally refused; the carve-out
-  is a `<side-sessions-event>` turn that follows the user's own turn (or another such turn), in this
-  project, for a step he asked to have in its own session — which is what "run the day" makes every
-  batch. **But it was tried on 2026-11-02 and refused verbatim**, and that reading is dated rather than
-  disproved. **So the chain's first run is the test.** If a start is refused: **say the refusal in ONE
-  line, ask for his word, and retry the IDENTICAL call** — that recovery has worked three times out of
-  three. **Do every other piece of the round first** (actuals, PR reads, worktrees, briefs) so his one
-  word is the only thing outstanding. **Never report a batch as started that was refused**, and **write
-  down in `.plan-day.md` which way it went**, so the next edition records a measurement rather than
-  re-deriving this.
+- **THE AUTO-START IS INTERMITTENT AND ITS CAUSE IS NOT ESTABLISHED. STATE NO CAUSE AS SETTLED.** Six
+  attempts on 2026-12-09: two worked (3 and 3 sessions), four were refused, two refusal texts. Table:
+  `reference.md` ("six attempts"), backlog `#rcchn`. **SUPERSEDED, both wrong:** "Lutan is on Remote Control"
+  (`isRemote: false`) and "the Remote Control switch is on" (attempt 6 started with it on).
+  **The 2026-11-02 "refused on an automated turn" reading is superseded for the user-turn case** by
+  attempts 2 and 6. **When he says the phrase, TELL HIM WHICH MODE IS IN FORCE then, never at the
+  first refusal.** If a start is refused, say so in one line, never report it as started, and record it
+  in `.plan-day.md`. **Degraded mode is sequencing-only:** set up and hand back each next batch
+  unprompted (no session start needed); **nothing wakes you**, so he says when a batch has merged. **HIS STANDING OBJECTION (2026-12-09): "we will revert to just running them one batch at a
+  time with remote on so I can at least monitor progress" — the reason is VISIBILITY, not the refusals.
+  Never push the chain at him because the refusals are fixed.**
 - **Three limits to state to him rather than paper over.** You cannot poll CI, so a green PR merges at
   your next wake rather than the instant it goes green (a minute or two in practice). A session that
   dies **without ending a turn** wakes nobody — so **on every wake, re-read the PR state, and if
@@ -413,7 +413,7 @@ an unplanned interruption is a briefing defect even when every check is green.
 
 ## 8. Finish
 
-Once the current batch has MERGED, **set up the next batch without asking him** — he triggers the plan and you sequence its batches (2026-11-11); *never nine worktrees* is a reason to wait for the merge, never a reason to ask permission. **What ends a turn is handing the list back, not a request for a go-ahead.** (The one case that does re-present: a FRESH conversation resuming a plan it did not write presents the batch first, because to him nothing was ever proposed — the 2026-11-08 incident. Resuming ≠ asking.) Tell him in one line that running `/plan-day` again sets up the next batch — **unless he said "run the day", in which case you start the next batch's sessions too and tell him nothing is needed from him** (see that section above). (The
+Once the current batch has MERGED, **set up the next batch without asking him** — he triggers the plan and you sequence its batches (2026-11-11); *never nine worktrees* is a reason to wait for the merge, never a reason to ask permission. **What ends a turn is handing the list back, not a request for a go-ahead.** (The one case that does re-present: a FRESH conversation resuming a plan it did not write presents the batch first, because to him nothing was ever proposed — the 2026-11-08 incident. Resuming ≠ asking.) Tell him in one line that running `/plan-day` again sets up the next batch — **unless he said "run the day", in which case you try to start the next batch's sessions too (it may be refused: see that section)** (see that section above). (The
 list itself is step 4 of the hard sequence above; this is the third place it used to be restated, and
 restating it three times is what let the sequence be broken.)
 

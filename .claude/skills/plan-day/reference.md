@@ -395,9 +395,7 @@ true and should not be re-derived:
 - **There is no per-folder model memory.** `lastModelUsage` in `~/.claude.json` is a **cost ledger**, with
   a record on one folder out of 999 and none on any worktree. A planner once read that single record as
   the cause and told him so; it was wrong.
-- **A start is refused on a turn an automated event began, and over Remote Control** — but the condition
-  is a property of the TURN, so a fresh typed message from him satisfies it even over Remote Control. Both
-  times it was refused, the identical call succeeded after one line from him.
+- **A start was refused on a turn an automated event began, and over Remote Control — SUPERSEDED as a cause** (see "The run-the-day auto-start, six attempts" below); the cause is not established.
 - **The banding consequence, which outlived the trial: a dial you set is not evidence of his choice.** The
   twenty-one-stream model observation in handover `537` was built on dials **he** picked, and that era
   ended the moment the planner took the dials. No model finding is drawable from a recommended dial.
@@ -519,3 +517,22 @@ any sibling build invalidates the measurement itself.
 **The answer on slotting**, owed by the item and chosen 2026-12-09: a measurement deliverable gets its own
 quiet slot because the figures are what is being bought and a contended run is thrown away; a brief model try
 does not justify a whole slot, so it waits inside the batch for the siblings' builds.
+
+## The run-the-day auto-start, six attempts (2026-12-09, `#rcchn`)
+
+Identical `start_session` call each time (`use_worktree: false`, sonnet-5-5 / low). **Evidence, not a mechanism.**
+
+| # | Situation | Result |
+|---|---|---|
+| 1 | before batch 1 | refused: "working over Remote Control … can't be started that way yet" |
+| 2 | batch 1, after "run the day (from my PC)" | all three STARTED |
+| 3 | batch 2 | refused, same Remote Control text |
+| 4 | batch 2, later turn; `isRemote: false`, `remoteControlActive: true`, state `"on"` | refused, same text |
+| 5 | Remote Control set off, retried | refused, DIFFERENT reason: "Start sessions only on the user's own words to you here; this turn runs an automated event, another session's message, or the task another session gave you." |
+| 6 | Remote Control back on (`"connecting"`), he said "start the next batch streams" | all three STARTED; state read `"on"` afterwards |
+
+- **Established: only that it is intermittent** and that both confident diagnoses were wrong.
+- **Hypothesis only, do not write it as the mechanism:** the block may key on the link being fully `"on"` rather than `"connecting"`.
+- **Not measured:** what "this turn runs an automated event" keys on (attempt 5 followed a tool result and two system reminders inside a turn he started).
+- **The one measurement still owed (the planner's, on a plain user turn):** attempt a start with `remoteControlState` read as `"on"` immediately before. A worktree stream cannot take it.
+- **His decision, 2026-12-09:** chain OFF, one batch at a time with Remote Control on, to monitor progress. Visibility is a standing objection separate from the refusals.
