@@ -50,7 +50,13 @@ export async function loadImportCatalogue(supabase: SupabaseClient, perms: Permi
   return {
     kinds,
     places: (placesR.data ?? []).filter((p) => !p.archived_at).map((p) => ({ id: p.id, name: p.name })),
-    accounts: (accountsR.data ?? []).filter((a) => !a.archived_at).map((a) => ({ id: a.id, label: accountLabel(accountSupplierText(a.supplier, a.supplier_location), a.account_ref), premisesId: a.premises_id })),
+    accounts: (accountsR.data ?? []).filter((a) => !a.archived_at).map((a) => {
+      const label = accountLabel(accountSupplierText(a.supplier, a.supplier_location), a.account_ref);
+      // A matched account is named by its branch, but a file written before the match still says what was typed then: the kept
+      // text answers to the same account by id. An unmatched account has no alias and reads exactly as before.
+      const kept = accountLabel(a.supplier, a.account_ref);
+      return { id: a.id, label, premisesId: a.premises_id, aliases: kept !== label ? [kept] : [] };
+    }),
     photos,
     mayFile: (route: ImportRoute) => mayFileRoute(perms, route),
   };
