@@ -6,10 +6,12 @@ import { ActionButton } from "@/components/ActionButton";
 import { ACTION_ICONS } from "@/components/hub-icons";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { useWriteCall } from "@/lib/use-write-form";
+import { groupUnmatched, type MatchGroup } from "@/lib/suppliers/match-groups";
 import {
   addKind,
   addPremises,
   renameKind,
+  matchAccountsToBranch,
   saveAccount,
   setAccountArchived,
   setKindArchived,
@@ -19,7 +21,7 @@ import {
 
 export type PremisesRow = { id: string; name: string; note: string; archived: boolean };
 export type AccountRow = { id: string; supplier: string; accountRef: string; note: string; premisesId: string; kindId: string; supplierLocationId: string; archived: boolean };
-export type BranchOption = { id: string; label: string; supplierName: string; archived: boolean };
+export type BranchOption = { id: string; label: string; supplierName: string; name: string; branchCode: string | null; archived: boolean };
 export type KindRow = { id: string; key: string; label: string; parentId: string | null; sort: number; archived: boolean };
 
 const inputClass =
@@ -46,7 +48,7 @@ function useRun() {
   return { run, pending, error };
 }
 
-type Tab = "premises" | "accounts" | "kinds";
+type Tab = "premises" | "accounts" | "match" | "kinds";
 
 export function BillsSettings({ premises, accounts, kinds, branches }: { premises: PremisesRow[]; accounts: AccountRow[]; kinds: KindRow[]; branches: BranchOption[] }) {
   const { t } = useI18n();
@@ -55,6 +57,7 @@ export function BillsSettings({ premises, accounts, kinds, branches }: { premise
   const tabs: { key: Tab; label: string }[] = [
     { key: "premises", label: s.tabs.premises },
     { key: "accounts", label: s.tabs.accounts },
+    { key: "match", label: s.tabs.match },
     { key: "kinds", label: s.tabs.kinds },
   ];
   return (
@@ -75,6 +78,7 @@ export function BillsSettings({ premises, accounts, kinds, branches }: { premise
       </div>
       {tab === "premises" && <PremisesList rows={premises} />}
       {tab === "accounts" && <AccountsList rows={accounts} premises={premises} kinds={kinds} branches={branches} />}
+      {tab === "match" && <MatchOld accounts={accounts} branches={branches} />}
       {tab === "kinds" && <KindsList rows={kinds} />}
     </div>
   );
@@ -179,6 +183,71 @@ function PremisesItem({ row }: { row: PremisesRow }) {
 }
 
 // ---------------------------------------------------------------- accounts
+
+/**
+ * The old free-text suppliers, grouped by shop so one press matches every way a shop was written (#slocn). The action asks bills.sites,
+ * the activity this whole page opens for, and writes only the branch: the typed text and the place stay.
+ */
+function MatchOld({ accounts, branches }: { accounts: AccountRow[]; branches: BranchOption[] }) {
+  const { t } = useI18n();
+  const s = t.bills.settings;
+  const open = branches.filter((b) => !b.archived);
+  const groups = groupUnmatched(
+    accounts.filter((a) => !a.archived && !a.supplierLocationId).map((a) => ({ id: a.id, supplier: a.supplier, accountRef: a.accountRef || null })),
+    open.map((b) => ({ id: b.id, supplierName: b.supplierName, name: b.name, branchCode: b.branchCode })),
+  );
+  return (
+    <section className="flex flex-col gap-3">
+      <p className="max-w-3xl text-sm text-muted">{s.match.hint}</p>
+      {open.length === 0 && <p className="rounded border border-border bg-surface p-4 text-sm text-muted">{s.match.noBranches}</p>}
+      {groups.length === 0 ? (
+        <p className="rounded border border-border bg-surface p-4 text-sm text-muted">{s.match.none}</p>
+      ) : (
+        <ul className="flex flex-col gap-2">
+          {groups.map((g) => (
+            <MatchGroupRow key={g.key} group={g} branches={open} />
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+function MatchGroupRow({ group, branches }: { group: MatchGroup; branches: BranchOption[] }) {
+  const { t } = useI18n();
+  const s = t.bills.settings;
+  const { run, pending, error } = useRun();
+  const write = useWriteCall();
+  const [pick, setPick] = useState(group.suggestedId);
+  const n = group.accountIds.length;
+  return (
+    <li className="flex flex-col gap-2 rounded border border-border bg-surface p-3">
+      <p className="text-sm font-medium text-foreground">{s.match.accounts(n)}</p>
+      <ul className="text-sm text-muted">
+        {group.strings.map((x) => (
+          <li key={x}>{x}</li>
+        ))}
+      </ul>
+      <div className="flex flex-wrap items-end gap-3">
+        <label className="flex flex-col gap-1 text-sm font-medium text-muted">
+          {group.suggestedId && pick === group.suggestedId ? s.accounts.branch + " · " + s.match.suggested : s.accounts.branch}
+          <select value={pick} onChange={(e) => setPick(e.target.value)} className={`${inputClass} w-72`}>
+            <option value="">{s.match.pick}</option>
+            {branches.map((b) => (
+              <option key={b.id} value={b.id}>
+                {b.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <ActionButton compact icon={ACTION_ICONS.save} disabled={pending || !pick} onClick={() => run(() => write((id) => matchAccountsToBranch(group.accountIds, pick, id)))}>
+          {s.match.action(n)}
+        </ActionButton>
+      </div>
+      {error && <p className="text-sm text-danger">{error}</p>}
+    </li>
+  );
+}
 
 function AccountsList({ rows, premises, kinds, branches }: { rows: AccountRow[]; premises: PremisesRow[]; kinds: KindRow[]; branches: BranchOption[] }) {
   const { t } = useI18n();

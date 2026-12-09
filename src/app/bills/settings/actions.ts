@@ -118,6 +118,29 @@ export async function saveAccount(id: string | null, input: AccountInput, reques
   });
 }
 
+/**
+ * Matches a group of old accounts to one supplier branch (#slocn). Asks bills.sites, as saveAccount does (the policy on bill_accounts).
+ * Only accounts with no branch yet are touched, only supplier_location_id is written: the typed supplier text, the account number and the
+ * premises (the shelter's own property, a different idea) are left exactly as they were.
+ */
+export async function matchAccountsToBranch(accountIds: string[], supplierLocationId: string, requestId: string | null): Promise<ActionResult<{ matched: number }>> {
+  return wrapped<{ matched: number }>("bills.matchAccountsToBranch", requestId, async (t) => {
+    if (!(await allowed())) return { ok: false, error: t.bills.errors.notAuthorized };
+    if (!supplierLocationId || accountIds.length === 0) return { ok: false, error: t.bills.settings.errors.gone };
+    const supabase = await createClient();
+    const { data: branch } = await supabase.from("supplier_locations").select("id").eq("id", supplierLocationId).is("archived_at", null).maybeSingle<{ id: string }>();
+    if (!branch) return { ok: false, error: t.bills.settings.errors.gone };
+    const { error, count } = await supabase
+      .from("bill_accounts")
+      .update({ supplier_location_id: supplierLocationId }, { count: "exact" })
+      .in("id", accountIds.slice(0, 500))
+      .is("supplier_location_id", null);
+    if (error) return failed(t, error.message, error.code);
+    revalidatePath("/bills/settings");
+    return { ok: true, matched: count ?? 0 };
+  });
+}
+
 export async function setAccountArchived(id: string, archived: boolean, requestId: string | null): Promise<ActionResult> {
   return wrapped<object>("bills.setAccountArchived", requestId, async (t) => {
     if (!(await allowed())) return { ok: false, error: t.bills.errors.notAuthorized };

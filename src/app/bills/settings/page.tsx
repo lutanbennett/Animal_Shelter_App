@@ -38,7 +38,7 @@ export default async function BillsSettingsPage() {
       .returns<{ id: string; name: string; branch_code: string | null; archived_at: string | null; supplier: { name: string } | null }[]>(),
   ]);
   const loadError = premises.error ?? accounts.error ?? kinds.error ?? branches.error;
-  const branchRows: BranchOption[] = (branches.data ?? []).filter((x) => x.supplier).map((x) => ({ id: x.id, label: branchLabel(x.supplier!.name, x.name, x.branch_code), supplierName: x.supplier!.name, archived: x.archived_at != null })).sort((p, q) => p.label.localeCompare(q.label));
+  const branchRows: BranchOption[] = (branches.data ?? []).filter((x) => x.supplier).map((x) => ({ id: x.id, label: branchLabel(x.supplier!.name, x.name, x.branch_code), supplierName: x.supplier!.name, name: x.name, branchCode: x.branch_code, archived: x.archived_at != null })).sort((p, q) => p.label.localeCompare(q.label));
 
   const premisesRows: PremisesRow[] = (premises.data ?? []).map((p) => ({ id: p.id, name: p.name, note: p.note ?? "", archived: p.archived_at != null }));
   const kindRows: KindRow[] = (kinds.data ?? []).map((k) => ({ id: k.id, key: k.key, label: k.label, parentId: k.parent_id, sort: k.sort, archived: k.archived_at != null }));
