@@ -39,12 +39,12 @@ export default async function MemesPage() {
         </div>
       </div>
       <MemeLibrary
-        memes={memes.map(({ id, drive_file_id, title, caption_en, caption_th, tags, residents, platforms, source_kind }) => ({
+        memes={memes.map(({ id, drive_file_id, title, caption_en, labels, tags, residents, platforms, source_kind }) => ({
           id,
           drive_file_id,
           title,
           caption_en,
-          caption_th,
+          labels,
           tags,
           residents,
           platforms,

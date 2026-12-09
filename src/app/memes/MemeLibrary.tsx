@@ -9,6 +9,7 @@ import { matchesSearch } from "@/lib/memes/form";
 import { SOURCE_KINDS, type SourceKind } from "@/lib/memes/sources";
 import { PLATFORMS, type Platform } from "@/lib/memes/platforms";
 import { SharedOn } from "./PlatformIcon";
+import { type Labels } from "@/lib/i18n/labels";
 
 /** The grid's own view of a meme: what the server loaded, minus the shares themselves. */
 export type LibraryMeme = {
@@ -16,7 +17,7 @@ export type LibraryMeme = {
   drive_file_id: string;
   title: string;
   caption_en: string | null;
-  caption_th: string | null;
+  labels: Labels;
   tags: string[];
   residents: { id: string; name: string; thai_name: string | null }[];
   platforms: Platform[];

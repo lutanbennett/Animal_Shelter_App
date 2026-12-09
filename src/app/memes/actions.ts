@@ -17,6 +17,7 @@ import { isPlatform } from "@/lib/memes/platforms";
 import { resolveSource } from "@/lib/memes/source-server";
 import { isSourceKind, type SourceKind } from "@/lib/memes/sources";
 import { MEMES_FOLDER } from "@/lib/google/drive-folders";
+import { withLabel, type Labels } from "@/lib/i18n/labels";
 
 // PI FAILOVER (D), 2026-11-01: every write here goes through runWriteAction() (docs/decisions/2026-11-01-write-paths-tail-a.md).
 // A write added to this file goes through it too, or the page addresses it sits on can never be listed.
@@ -129,7 +130,7 @@ export async function createMeme(formData: FormData): Promise<ActionResult<{ id:
         file_name: file.name,
         title: fields.title.trim(),
         caption_en: fields.captionEn.trim() || null,
-        caption_th: fields.captionTh.trim() || null,
+        labels: withLabel(null, "caption_en", "th", fields.captionTh),
         tags: parseTags(fields.tags),
         source_kind: sourceKind,
         outing_id: link.outingId,
@@ -181,12 +182,14 @@ export async function updateMeme(id: string, formData: FormData): Promise<Action
       .select("resident_id")
       .eq("meme_id", id)
       .returns<{ resident_id: string }[]>();
+    // Saving the Thai caption merges into the stored labels, so another language kept there survives.
+    const { data: current } = await supabase.from("memes").select("labels").eq("id", id).maybeSingle<{ labels: Labels }>();
     const { data, error } = await supabase
       .from("memes")
       .update({
         title: fields.title.trim(),
         caption_en: fields.captionEn.trim() || null,
-        caption_th: fields.captionTh.trim() || null,
+        labels: withLabel(current?.labels, "caption_en", "th", fields.captionTh),
         tags: parseTags(fields.tags),
       })
       .eq("id", id)
