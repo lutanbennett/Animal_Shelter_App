@@ -25,13 +25,19 @@
 ## 2. Automated gates
 
 - [x] `node scripts/worktree.mjs sync` — `origin/main` merged in cleanly
-- [x] `node scripts/gates.mjs` ends with one line of the shape `gates: typecheck=<N> lint=<N> test=<N> build=<N>`
+- [x] `node scripts/gates.mjs` ends with one line of the shape `gates: typecheck=<N> lint=<N> test=<N> build=<N>` — **ticked on the real output, and TWO OF THE FOUR READ `skipped`, NOT `0`.** `gates.mjs` decided that itself: no changed path is TypeScript and no changed path is read by `next build`, because this PR changes one skill file and two documents. Lint and test ran for real and both exited 0. **`--all` would have forced the other two and was deliberately not used** — a five-minute build on a markdown-only change is ceremony, not care, and typing four zeros when the script printed two `skipped` would be the dishonest option. **Re-run on the final commit `28c6fa064`**, not on the earlier one the first run saw, so the SHA in the header is the SHA the gates actually read
 
 ```
-GATES_BLOCK_PLACEHOLDER
+=== gates: typecheck SKIPPED — no changed path is TypeScript (--all forces it)
+=== gates: lint — npm run lint
+=== gates: lint exited 0 after 150s
+=== gates: test — npm test
+=== gates: test exited 0 after 77s
+=== gates: build SKIPPED — no changed path is read by next build (only documents, CI config or top-level scripts changed) (--all forces it)
+gates: typecheck=skipped lint=0 test=0 build=skipped
 ```
 
-- [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
+- [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit. **And when it is green, read it for what it is: `check-docs-only.mjs` will almost certainly judge this PR docs-only and SKIP every real check, exactly as it did for #2195 yesterday.** That is correct here, because there is no code to verify — but it means a green tick on this PR is evidence of nothing, and the lint and test runs pasted above are the only real evidence this change has
 
 ## 3. Schema and data — *skip if no migration*
 
