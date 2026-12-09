@@ -113,7 +113,7 @@ needs two cards together, put both on one row. Do not name `staff` (retired, `01
 ## 7. Documentation
 
 - [x] Backlog tasks updated in docs/backlog-tasks.json (item stays open: one task now waits on production credentials, one on a person)
-- [x] Finding recorded in docs/decisions/2026-12-10-dump-copies-count.md
+- [x] Finding recorded in docs/decisions/2026-12-09-dump-copies-count.md
 - [ ] `README.md` still accurate — n/a: no code or UI changed; a read-only Drive count plus docs
 - [ ] **Release notes.** — n/a: an internal measurement; no user-visible surface
 - [x] Commit messages say why, not just what

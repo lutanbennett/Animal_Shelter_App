@@ -28,7 +28,7 @@
   "mvdmp": [
     {
       "state": "buildable",
-      "text": "Run the count with production credentials from the main checkout (a worktree has no .env.deploy.production): _count.mjs production GOOGLE_OAUTH and BACKUP_GOOGLE_OAUTH, plus node scripts/check-backup-reach.mjs --env production; add the figures to docs/decisions/2026-12-10-dump-copies-count.md",
+      "text": "Run the count with production credentials from the main checkout (a worktree has no .env.deploy.production): _count.mjs production GOOGLE_OAUTH and BACKUP_GOOGLE_OAUTH, plus node scripts/check-backup-reach.mjs --env production; add the figures to docs/decisions/2026-12-09-dump-copies-count.md",
       "since": "2026-12-09"
     },
     {
