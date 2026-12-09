@@ -23,6 +23,11 @@ const LITERALS = /googleapis\.com\/(upload\/)?drive|alt=media|MIRROR_DEST|lanna-
 const CONNECTOR_TOOLS =
   /(?<![a-z0-9])(read_file_content|download_file_content|search_files|list_recent_files|list_file_revisions|get_file_metadata|get_file_permissions|list_shared_drives|get_shared_drive_metadata|copy_file|create_file|update_file|trash_file|share_file)(?![a-z0-9_])/;
 const ALLOWED_EDGES = new Set(["src/app/assistant/actions.ts -> src/lib/archive/archive-deceased-resident.ts"]);
+// ORDER (2026-12-09): a function that suggests or extracts must take the arrival copy, never a Drive file id; and no file may
+// name both the Pi arrival folder and the mirror, so no reader can reach both. By hand: what a caller passes in.
+const DRIVE_ID_INTO_MODEL = /\b(suggest|extract|classify|guess)\w*\s*\(\s*_?\w*(driveFileId|drive_file_id|fileId)\b/i;
+const ARRIVAL = /ARRIVAL_DIR|lanna-arrival/;
+const MIRROR = /MIRROR_DEST|lanna-mirror/;
 const SELF = "scripts/check-drive-ai-boundary.mjs";
 
 const root = execFileSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim();
@@ -81,6 +86,12 @@ for (const start of roots) {
       queue.push([...chain, next]);
     }
   }
+}
+
+for (const f of files) {
+  const c = code(f);
+  if (DRIVE_ID_INTO_MODEL.test(c)) bad.push(`${f}  [a suggest/extract function takes a Drive file id: it must take the arrival copy]`);
+  if (ARRIVAL.test(c) && MIRROR.test(c)) bad.push(`${f}  [names both the Pi arrival folder and the Drive mirror]`);
 }
 
 const skills = execFileSync("git", ["ls-files", "-z", ".claude/skills"], { cwd: root, encoding: "utf8" })
