@@ -737,5 +737,30 @@
       "blockedBy": "evart.1",
       "since": "2026-12-09"
     }
+  ],
+  "dsxal": [
+    {
+      "state": "buildable",
+      "text": "Count how many of the 308 residents read desexed yes, no and unknown today. No read-only script reports it, so this is the first thing to establish",
+      "since": "2026-12-09"
+    },
+    {
+      "state": "buildable",
+      "text": "Find Moo Ping by name in Main Zone / Main room and prove she is the only one. If two residents answer to that name, STOP and ask - excluding the wrong one publishes the opposite of the truth about both",
+      "since": "2026-12-09"
+    },
+    {
+      "state": "decision",
+      "by": "lutan",
+      "text": "Say which residents \"everyone else\" means: (a) every resident currently in the shelter, (b) every record ever held, or (c) only the ones currently unknown, leaving every deliberate yes or no alone",
+      "blockedBy": "dsxal.1",
+      "since": "2026-12-09"
+    },
+    {
+      "state": "buildable",
+      "text": "Write and run a one-off script in correct-resident.mjs's shape - dry run by default, a receipt of every row it would change written FIRST, then --apply --confirm",
+      "blockedBy": "dsxal.3",
+      "since": "2026-12-09"
+    }
   ]
 }
