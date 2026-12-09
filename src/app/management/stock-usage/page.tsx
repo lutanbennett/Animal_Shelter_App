@@ -3,6 +3,7 @@ import { Truck } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/get-t";
 import { localLabel } from "@/lib/translations/labels";
+import { labelOr, type Labels } from "@/lib/i18n/labels";
 import { dietUnitLabel, doseUnitLabel } from "@/lib/i18n/enum-labels";
 import { formatDate, formatDateTime, todayIso } from "@/lib/format";
 import { toCsv } from "@/lib/csv";
@@ -74,7 +75,7 @@ type CorrectionQueryRow = {
   counted_at: string;
 };
 
-type ItemRow = { id: string; name: string; name_th?: string | null; unit: string; stock_counted_at: string | null };
+type ItemRow = { id: string; name: string; labels?: Labels; unit: string; stock_counted_at: string | null };
 
 /** Forecast statuses each RPC leaves out (0044 / 0051). */
 const EXCLUDED: Record<Kind, string[]> = {
@@ -124,12 +125,12 @@ export default async function StockUsagePage(props: PageProps<"/management/stock
       .returns<HistoryRow[]>(),
     supabase
       .from("medication")
-      .select("id, name, name_th, unit:dose_unit, stock_counted_at")
+      .select("id, name, labels, unit:dose_unit, stock_counted_at")
       .order("name")
       .returns<ItemRow[]>(),
     supabase
       .from("diet_types")
-      .select("id, name, name_th, unit, stock_counted_at")
+      .select("id, name, labels, unit, stock_counted_at")
       .order("name")
       .returns<ItemRow[]>(),
     // Residents whose status today keeps them out of a forecast, for the
@@ -200,7 +201,7 @@ export default async function StockUsagePage(props: PageProps<"/management/stock
     diet: correctionsOf("diet"),
   };
   // Names in the reader's language from here on (0166).
-  const local = (rows: ItemRow[] | null) => (rows ?? []).map((r) => ({ ...r, name: localLabel(locale, r.name, r.name_th) }));
+  const local = (rows: ItemRow[] | null) => (rows ?? []).map((r) => ({ ...r, name: labelOr(r.labels, "name", locale, r.name) }));
   const items: Record<Kind, ItemRow[]> = {
     medication: local(medicationResult.data),
     diet: local(dietResult.data),

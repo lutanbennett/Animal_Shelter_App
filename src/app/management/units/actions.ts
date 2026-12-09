@@ -5,6 +5,7 @@ import { runWriteAction, type ActionResult, type WriteMessages } from "@/lib/act
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/get-t";
+import { withLabel, type Labels } from "@/lib/i18n/labels";
 import { dietUnitLabel, doseUnitLabel } from "@/lib/i18n/enum-labels";
 import { costPerBaseUnit, defaultUnit, parseConversion, type ItemKind } from "@/lib/units";
 import { loadConversions } from "@/lib/units-server";
@@ -119,9 +120,16 @@ export async function saveConversion(
       if (error) return refuse(`${e.failed}: ${error.message}`);
     }
 
+    // Merge the Thai into the row's own labels so any other language already there survives.
+    let currentLabels: Labels = null;
+    if (id) {
+      const cur = await supabase.from("item_unit_conversions").select("labels").eq("id", id).maybeSingle<{ labels: Labels }>();
+      if (cur.error) return refuse(`${e.failed}: ${cur.error.message}`);
+      currentLabels = cur.data?.labels;
+    }
     const row = {
       unit: parsed.unit,
-      unit_th: fields.unitTh.trim() || null,
+      labels: withLabel(currentLabels, "unit", "th", fields.unitTh),
       base_units_per: parsed.basePer,
       is_purchase_unit: fields.isPurchase || fields.isDefaultPurchase,
       is_default_purchase: fields.isDefaultPurchase,

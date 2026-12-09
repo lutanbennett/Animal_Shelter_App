@@ -1,0 +1,59 @@
+import type { Locale } from "./locales";
+import { defaultLocale } from "./locales";
+
+/**
+ * The shape of the `labels jsonb` column (0506) on every translatable table:
+ * `{ <english column>: { <language>: text } }`, e.g. `{ name: { th: "..." } }`.
+ * The English text stays in its own column; `labels` holds the OTHER languages,
+ * so a third language is a new key, never a new column.
+ */
+export type Labels = Record<string, Record<string, string | null> | null | undefined> | null | undefined;
+
+/**
+ * The text stored for one column in one language, or null when there is none.
+ * Empty and whitespace-only strings count as unset. Asking for the default
+ * language (English) always answers null: that text lives in the column itself.
+ */
+export function labelIn(labels: Labels, column: string, locale: Locale): string | null {
+  if (locale === defaultLocale) return null;
+  const text = labels?.[column]?.[locale];
+  return typeof text === "string" && text.trim() ? text.trim() : null;
+}
+
+/**
+ * A label in the reader's language, falling back to the English column when
+ * that language has none. This is the one fallback rule every caller inherits
+ * (same as the old localLabel(): Thai when set and wanted, English otherwise).
+ * A caller that needs to know the language is missing uses labelIn() instead.
+ */
+export function labelOr(
+  labels: Labels,
+  column: string,
+  locale: Locale,
+  english: string | null | undefined,
+): string {
+  return labelIn(labels, column, locale) ?? english ?? "";
+}
+
+
+/**
+ * `labels` with one language's text for one column set (or removed, when the
+ * text is empty). Every other column and language is kept, so writing Thai
+ * never erases a third language. Pure: returns a new object. A write that
+ * edits an existing row reads its current `labels` first and passes it here.
+ */
+export function withLabel(
+  labels: Labels,
+  column: string,
+  locale: Locale,
+  text: string | null | undefined,
+): NonNullable<Labels> {
+  const next: NonNullable<Labels> = { ...(labels ?? {}) };
+  const forColumn = { ...(next[column] ?? {}) };
+  const value = text?.trim();
+  if (value) forColumn[locale] = value;
+  else delete forColumn[locale];
+  if (Object.keys(forColumn).length) next[column] = forColumn;
+  else delete next[column];
+  return next;
+}

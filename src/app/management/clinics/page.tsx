@@ -14,7 +14,7 @@ export default async function ClinicsAdminPage() {
   const [clinicsResult, visitsResult, doctorsResult] = await Promise.all([
     supabase
       .from("clinics")
-      .select("id, name, name_th, contact_info, notes")
+      .select("id, name, labels, contact_info, notes")
       .order("name")
       .returns<Omit<ClinicRow, "visit_count" | "doctor_count">[]>(),
     // One row per visit is cheap at shelter scale and avoids a view just

@@ -3,13 +3,13 @@ import type { getDictionary } from "@/lib/i18n/get-dictionary";
 import type { createClient } from "@/lib/supabase/server";
 import type { Locale } from "@/lib/i18n/locales";
 import { formatDate, todayIso } from "@/lib/format";
-import { localLabel } from "@/lib/translations/labels";
+import { labelOr, type Labels } from "@/lib/i18n/labels";
 import type { ForecastWindow } from "@/lib/management/forecast-window";
 
 type TypeRow = {
   id: string;
   name: string;
-  name_th: string | null;
+  labels: Labels;
   stock_on_hand: number | string | null;
   stock_counted_at: string | null;
 };
@@ -51,7 +51,7 @@ export async function VaccineStockSection({
   const [typesResult, overdueResult, stateResult, ...dueResults] = await Promise.all([
     supabase
       .from("immunization_types")
-      .select("id, name, name_th, stock_on_hand, stock_counted_at")
+      .select("id, name, labels, stock_on_hand, stock_counted_at")
       .not("interval_months", "is", null)
       .order("name")
       .returns<TypeRow[]>(),
@@ -100,7 +100,7 @@ export async function VaccineStockSection({
     const overdue = overdueBy.get(type.id) ?? 0;
     return {
       id: type.id,
-      name: localLabel(locale, type.name, type.name_th),
+      name: labelOr(type.labels, "name", locale, type.name),
       stock,
       countedAt: type.stock_counted_at,
       overdue,

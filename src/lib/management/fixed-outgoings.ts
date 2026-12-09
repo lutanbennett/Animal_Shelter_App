@@ -1,3 +1,4 @@
+import type { Labels } from "@/lib/i18n/labels";
 import type { CashflowRow } from "./cashflow";
 
 /**
@@ -17,8 +18,8 @@ export const MAX_FIXED_OUTGOINGS = 24;
 export type FixedOutgoing = {
   id: string;
   label: string;
-  /** Display only (0166): the label a Thai reader sees, when written. */
-  label_th: string | null;
+  /** Display only (0166): other languages' words, `{ label: { th: ... } }` (0506). */
+  labels: Labels;
   monthly_amount: number | string;
   note: string | null;
   active: boolean;
