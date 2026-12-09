@@ -74,7 +74,7 @@ check_backlog_titles() {
 # Every open item says who it waits on and keeps a stable name (#bkwai). Fails on a missing or
 # malformed tag or name; never on staleness. Fails open like the others.
 check_backlog_waiting() {
-  git diff --cached --quiet -- docs/backlog.md docs/backlog-names.json && return 0
+  git diff --cached --quiet -- docs/backlog.md docs/backlog-names.json docs/backlog-tasks.json && return 0
   command -v node >/dev/null 2>&1 || return 0
   [ -f scripts/check-backlog-waiting.mjs ] || return 0
   node scripts/check-backlog-waiting.mjs --staged
@@ -84,25 +84,26 @@ check_backlog_waiting() {
   return 0
 }
 
-# A pull request cannot leave a backlog tag behind its own edit (2026-12-01), and neither can a commit on the `backlog`
-# branch, which CI never sees (it reaches main by `git merge backlog` with no PR). Fails open like the others.
-check_backlog_tags() {
-  git diff --cached --quiet -- docs/backlog.md && return 0
+# Every open backlog item has tasks, each well formed (2026-12-09; replaces the waiting-tag guard). Its state is
+# derived from them, so there is no hand-set tag left to police. Runs on a commit to the `backlog` branch too,
+# which CI never sees. Fails open like the others: exit 3 refuses, anything else non-zero lets the commit through.
+check_backlog_tasks() {
+  git diff --cached --quiet -- docs/backlog.md docs/backlog-tasks.json && return 0
   command -v node >/dev/null 2>&1 || return 0
-  [ -f scripts/check-backlog-tags.mjs ] || return 0
-  node scripts/check-backlog-tags.mjs --staged
+  [ -f scripts/check-backlog-tasks.mjs ] || return 0
+  node scripts/check-backlog-tasks.mjs --staged
   rc=$?
   [ "$rc" -eq 3 ] && return 1
-  [ "$rc" -ne 0 ] && echo "pre-commit: backlog tag check crashed (exit $rc) — commit allowed; CI checks the PR." >&2
+  [ "$rc" -ne 0 ] && echo "pre-commit: backlog tasks check crashed (exit $rc) — commit allowed; CI checks the PR." >&2
   return 0
 }
 
-# The backlog branch only ever touches the two backlog data files (CLAUDE.md, "The
-# backlog branch"): docs/backlog.md and docs/backlog-names.json, which holds one
-# short name per open item. The daily `git merge backlog && git push` reaches main
+# The backlog branch only ever touches the three backlog data files (CLAUDE.md, "The
+# backlog branch"): docs/backlog.md, docs/backlog-names.json, which holds one
+# short name per open item, and docs/backlog-tasks.json, which holds each item's tasks. The daily `git merge backlog && git push` reaches main
 # with no PR, no CI and no review, so any other file committed there rides along
 # unchecked: a CLAUDE.md rule did on 2026-10-07 and a misfiled line on 2026-10-19.
-# The names file is allowed because it is backlog DATA in the same risk class as
+# The names and tasks files are allowed because it is backlog DATA in the same risk class as
 # backlog.md — a flat map of id to name, read by the checks and executed by nothing
 # — and because #bkwai made a name compulsory for every open item, which left
 # filing one refused both ways: with the file, by this rule; without it, by
@@ -111,9 +112,9 @@ check_backlog_tags() {
 # the diff cannot be read it lets the commit through.
 check_backlog_branch() {
   [ "$(git symbolic-ref --short -q HEAD 2>/dev/null)" = "backlog" ] || return 0
-  others=$(git diff --cached --name-only --no-renames 2>/dev/null | grep -v -x -e "docs/backlog.md" -e "docs/backlog-names.json")
+  others=$(git diff --cached --name-only --no-renames 2>/dev/null | grep -v -x -e "docs/backlog.md" -e "docs/backlog-names.json" -e "docs/backlog-tasks.json")
   [ -z "$others" ] && return 0
-  echo "pre-commit: refused. The backlog branch may only change docs/backlog.md and docs/backlog-names.json, because it reaches main with no PR, no CI and no review. Staged:" >&2
+  echo "pre-commit: refused. The backlog branch may only change docs/backlog.md, docs/backlog-names.json and docs/backlog-tasks.json, because it reaches main with no PR, no CI and no review. Staged:" >&2
   echo "$others" | sed 's/^/  /' >&2
   echo "Unstage them (git restore --staged <file>) and put that change on a claude/<feature> branch with a PR." >&2
   return 1
@@ -125,5 +126,5 @@ check_backlog || exit 1
 check_backlog_ids || exit 1
 check_backlog_titles || exit 1
 check_backlog_waiting || exit 1
-check_backlog_tags || exit 1
+check_backlog_tasks || exit 1
 exit 0

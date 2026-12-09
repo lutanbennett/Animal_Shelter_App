@@ -810,6 +810,25 @@ Two neighbouring faults, same shape:
 "decide/settle/waiting" title). It is a heuristic with false positives, always
 exits 0, and `/plan-day` runs it; it is not in CI on purpose.
 
+## Stories and tasks: an item's state is derived, and every stream keeps its story's tasks
+
+**Lutan, 2026-12-09:** *"we need the backlog items as user stories and then we need individual tasks
+under each user story, that will allow us to work through the action items and be in agreement
+regarding next action and who should it be allocated to."* (`docs/decisions/2026-12-09-backlog-stories-and-tasks.md`.)
+
+- **An open item is a story; `docs/backlog-tasks.json` holds its tasks**, an ordered array per item id:
+  `{ text, state, by?, since, blockedBy? }`, or `{ text, done: "<date>" }` once finished (it stays, struck
+  through). `state` is one of the nine (`buildable stream lutan director decision person event parked purchasing`);
+  `decision` carries `by:`. Tasks are numbered by position among the **open** ones (`mlogo.2` is the second still open).
+- **The story's state is NOT typed anywhere: it is the state of its first open task.** The `<!--waiting:-->`
+  tag is gone from item lines and so is its guard (`check-backlog-tags.mjs`, #tgsmd closed by removing it).
+- **EVERY STREAM UPDATES ITS STORY'S TASKS AS IT COMPLETES ITS WORK**: tick the task it finished, add
+  what it found, in the same PR. **A PR that touches an item's line edits its tasks in the same breath.**
+- `node scripts/check-backlog-tasks.mjs` (pre-commit and a blocking CI job) refuses an open item with no open
+  task, a bad state, a `decision` with no `by:`, a bad date, or a `blockedBy` that names nothing.
+  `node scripts/backlog-waiting.mjs --who lutan` lists his **tasks**, each naming its story.
+- **The `waiting:lutan` rule below still holds, applied to a task:** a task is his only if it needs his hands.
+
 ## `waiting:lutan` means his HANDS, not his opinion
 
 **Lutan, 2026-12-01:** *"An answer required from me to progress an item is not assigned to
@@ -855,8 +874,9 @@ yesterday's merges visible to them. `/plan-day` does this step.
 ## The backlog branch
 
 `backlog` is the one permanent branch besides `main`, and it only ever
-touches the two backlog data files: `docs/backlog.md` and
-`docs/backlog-names.json`, which holds one short name per open item. It
+touches the three backlog data files: `docs/backlog.md`,
+`docs/backlog-names.json`, which holds one short name per open item, and
+`docs/backlog-tasks.json`, which holds each open item's tasks. It
 is checked out as a git worktree at
 `C:\Development\Animal_Shelter_Backlog` (a fresh clone recreates it with
 `git worktree add ../Animal_Shelter_Backlog backlog`), so backlog edits
@@ -871,13 +891,15 @@ dev server running, none of it matters.
   **A new item also needs a name in `docs/backlog-names.json`** (three to
   six words, unique among open items), and that file is committed on this
   branch with it — `node scripts/check-backlog-waiting.mjs` refuses an open
-  item that has none. **Those two files are the whole allowance.** Everything
+  item that has none. **A new item also needs at least one open task in
+  `docs/backlog-tasks.json`** (see "Stories and tasks" below), committed with it.
+  **Those three files are the whole allowance.** Everything
   else is still refused there, because the daily `git merge backlog` reaches
   `main` with no PR, no CI and no review: a `CLAUDE.md` rule rode along that
-  way on 2026-10-07 and a misfiled line on 2026-10-19. The names file is let
-  through because it is backlog *data* in the same risk class as the backlog
+  way on 2026-10-07 and a misfiled line on 2026-10-19. The names and tasks files are let
+  through because they are backlog *data* in the same risk class as the backlog
   itself — a flat map of id to name, read by the checks and executed by
-  nothing (`docs/decisions/2026-11-23-backlog-names-on-the-backlog-branch.md`).
+  nothing (`docs/decisions/2026-11-23-backlog-names-on-the-backlog-branch.md`; the tasks file on the same reasoning, `docs/decisions/2026-12-09-backlog-stories-and-tasks.md`).
   New items go **in the section their subject belongs to**, and above `## Completed`.
   **Appending to the end of the file is ALWAYS WRONG**, however well it satisfies "above
   `## Completed`": `## Fundraising` is the last section, so an item appended there lands in

@@ -15,7 +15,7 @@ import { parseNames } from "./lib/backlog-waiting.mjs";
 const SCRIPT = fileURLToPath(new URL("./check-backlog-waiting.mjs", import.meta.url));
 
 // One valid open item, so nothing BUT the names file is ever what fails below.
-const GOOD_ITEM = "- [ ] <!--#aaaaa--> **A title that reads as a job.** Body. <!--waiting:buildable since:2026-01-01-->";
+const GOOD_ITEM = "- [ ] <!--#aaaaa--> **A title that reads as a job.** Body.";
 const GOOD_NAMES = '{\n  "aaaaa": "A test item name"\n}\n';
 
 // Runs the real script in a throwaway directory, so it reads these files and not the repo's.
@@ -75,7 +75,7 @@ test("a names file that is ABSENT is a crash, not a finding, so old branches sti
 
 test("a real finding in the items themselves still exits 3", () => {
   // Proves the names path above did not swallow the ordinary case.
-  const r = run({ backlog: "# Backlog\n\n- [ ] <!--#aaaaa--> **No tag at all.**\n\n## Completed\n" });
+  const r = run({ backlog: "# Backlog\n\n- [ ] <!--#aaaaa--> **Nobody named it.**\n\n## Completed\n", names: "{}\n" });
   assert.equal(r.code, 3, r.out);
 });
 
@@ -115,7 +115,7 @@ test("proof lines: only waiting:lutan needs one, and the marker is found", () =>
 
 test("who can run a proof line (#o5glo): declared beats inferred, and an unplaceable line is the cautious group", async () => {
   const { proofWho, proofCount, declaredWho } = await import("./lib/backlog-waiting.mjs");
-  const p = (t) => "- [ ] x **Proof:** " + t + " <!--waiting:lutan since:2026-11-23-->";
+  const p = (t) => "- [ ] x **Proof:** " + t + "";
   assert.deepEqual(proofWho(p("`node scripts/check-deployed-hosts.mjs` reads it back")), { who: "worktree", how: "inferred" });
   assert.deepEqual(proofWho(p("`ssh lanna-pi-mesh \"lsblk\"`, read-only")), { who: "reach", how: "inferred" });
   assert.deepEqual(proofWho(p("on a phone, open `/reels` and pick three clips")), { who: "person", how: "inferred" });

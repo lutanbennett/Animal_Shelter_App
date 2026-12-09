@@ -9,3 +9,5 @@ scripts/pi/*.yml text eol=lf
 # (docs/decisions/2026-11-08-backlog-binary-guard.md). An explicit attribute overrides the
 # binary guess; scripts/check-backlog-ids.mjs refuses the byte itself.
 docs/backlog.md text eol=lf
+docs/backlog-tasks.json text eol=lf
+docs/backlog-names.json text eol=lf
