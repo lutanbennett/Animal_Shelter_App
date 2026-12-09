@@ -373,26 +373,35 @@
   ],
   "mulng": [
     {
+      "text": "Migrations 1 and 2 (0506, 0509): labels jsonb on 24 tables, the SQL functions moved onto it, equality with _th kept both ways",
+      "done": "2026-12-09"
+    },
+    {
+      "text": "The three code slices moved: admin (PR #2241), management plus the shared src/lib/i18n/labels.ts helper (#2240), and the rest (#2244)",
+      "done": "2026-12-09"
+    },
+    {
+      "text": "View migration: add labels to the 16 views and RPCs named with their columns in docs/decisions/2026-12-09-labels-callers-rest.md, keeping the *_th outputs",
       "state": "buildable",
-      "text": "Schema stream first: the 41 _th columns for labels and website words",
       "since": "2026-12-09"
     },
     {
+      "text": "Move the view and RPC readers onto labels: the ~21 files the three slices left, plus the { name, nameTh } shape and lib/units.ts unitTh",
       "state": "buildable",
-      "text": "Admin slice moved onto labels (PR labels-callers-admin). Still naming _th under src/app/admin: the site_content draft patch (website/actions.ts siteContentPatch, shared with propose_website_draft), loader-fed reads in website (SiteSettingsForm, PagePhotoCard, preview-context, pages/[slug]), impact baselines label_th (lib/site/impact), and parsePermissions name_th:null (lib). Each needs a lib or RPC change outside the slice",
-      "since": "2026-12-09"
+      "since": "2026-12-09",
+      "blockedBy": "mulng.1"
     },
     {
+      "text": "Drop the _th columns, once no reader remains and that has been proved rather than assumed",
       "state": "buildable",
-      "text": "Then the app streams",
-      "detail": "Then the app streams — the 158 src/ and worker/ files the 0509 decision file lists with line numbers",
-      "blockedBy": "mulng.1",
-      "since": "2026-12-09"
+      "since": "2026-12-09",
+      "blockedBy": "mulng.2"
     },
     {
+      "text": "Then the rest of the item: the worker engine prompts and label drafting, the /th/ prefix and Thai date locales, the editor panels (#intpl), #hrotx, and last the language and its dictionary",
       "state": "buildable",
-      "text": "View migration: add labels to the public_* (site_content, site_content_photos, resident_profiles, resident_cards, enclosures, projects, impact_figures), picker_*, stock_*, medication_list_*, project_folder_summary views, my_permissions() role name and label_translations(), then move their readers (list in docs/decisions/2026-12-09-labels-callers-rest.md)",
-      "since": "2026-12-09"
+      "since": "2026-12-09",
+      "blockedBy": "mulng.3"
     }
   ],
   "mhtml": [
