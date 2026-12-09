@@ -4795,6 +4795,7 @@ const en = {
   /** Operations (/operations): the landing of tiles for the daily work (agreed 2026-10-08). */
   operations: {
     landing: {
+      groups: { today: "Animals today", place: "Place and things", out: "Out and about", other: "Everything else" },
       title: "Operations",
       subtitle: "The daily work of running the shelter. Pick a job to open it.",
       tiles: {
@@ -4818,6 +4819,7 @@ const en = {
 
   management: {
     landing: {
+      groups: { money: "Money", people: "People and organisations", care: "Animal care", publicFace: "Public face", running: "Running the shelter" },
       title: "Management",
       subtitle:
         "The reports and lists behind the shelter's day-to-day work. Pick a section to open it.",
