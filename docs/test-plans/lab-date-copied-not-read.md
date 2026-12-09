@@ -8,12 +8,12 @@
 |---|---|
 | Feature | printed-date converter: model copies date, script converts or refuses |
 | Backlog item | `docs/backlog.md` → #dtcnv |
-| Branch / worktree | `claude/<feature>` @ `C:\Development\Animal_Shelter_<feature>` |
+| Branch / worktree | `claude/lab-date-copied-not-read` @ `C:DevelopmentAnimal_Shelter_lab-date-copied-not-read` |
 | Dev server | n/a: no UI |
 | PR | see PR |
 | Tested by / date | Claude, 2026-12-09 |
 | Carries a migration? | no |
-| Tested at SHA | 528219e8e |
+| Tested at SHA | 5c16a17a0 |
 
 ## 1. Scope and risk
 
