@@ -17,33 +17,37 @@ import { landingGroupTiles, leadWith } from "@/lib/home/landing";
  * nobody's access. It opens for anyone who can open one tile, so staff and volunteers, who never
  * had Management or Settings, have this section in their menu.
  */
-const TILES: { href: string; description: (t: Dictionary) => string }[] = [
-  { href: "/enclosures", description: (t) => t.operations.landing.tiles.enclosures },
-  { href: "/operations/medication-list", description: (t) => t.operations.landing.tiles.medicationList },
-  { href: "/operations/feeding-list", description: (t) => t.operations.landing.tiles.feedingList },
-  { href: "/maintenance", description: (t) => t.operations.landing.tiles.maintenance },
-  { href: "/stocktake", description: (t) => t.operations.landing.tiles.stocktake },
-  { href: "/deliveries", description: (t) => t.operations.landing.tiles.deliveries },
-  { href: "/projects", description: (t) => t.operations.landing.tiles.projects },
-  { href: "/outreach", description: (t) => t.operations.landing.tiles.outreach },
-  { href: "/upcoming-visits", description: (t) => t.operations.landing.tiles.vetVisits },
-  { href: "/clinics", description: (t) => t.operations.landing.tiles.vets },
-  { href: "/website-updates", description: (t) => t.operations.landing.tiles.websiteUpdates },
-  { href: "/contacts", description: (t) => t.operations.landing.tiles.contacts },
+type Group = keyof Dictionary["operations"]["landing"]["groups"];
+
+const TILES: { href: string; group: Group; description: (t: Dictionary) => string }[] = [
+  { href: "/enclosures", group: "place", description: (t) => t.operations.landing.tiles.enclosures },
+  { href: "/operations/medication-list", group: "today", description: (t) => t.operations.landing.tiles.medicationList },
+  { href: "/operations/feeding-list", group: "today", description: (t) => t.operations.landing.tiles.feedingList },
+  { href: "/maintenance", group: "place", description: (t) => t.operations.landing.tiles.maintenance },
+  { href: "/stocktake", group: "place", description: (t) => t.operations.landing.tiles.stocktake },
+  { href: "/deliveries", group: "place", description: (t) => t.operations.landing.tiles.deliveries },
+  { href: "/projects", group: "out", description: (t) => t.operations.landing.tiles.projects },
+  { href: "/outreach", group: "out", description: (t) => t.operations.landing.tiles.outreach },
+  { href: "/upcoming-visits", group: "today", description: (t) => t.operations.landing.tiles.vetVisits },
+  { href: "/clinics", group: "today", description: (t) => t.operations.landing.tiles.vets },
+  { href: "/website-updates", group: "other", description: (t) => t.operations.landing.tiles.websiteUpdates },
+  { href: "/contacts", group: "other", description: (t) => t.operations.landing.tiles.contacts },
 ];
 
 export default async function OperationsPage() {
   const { perms } = await requireAnyPageIn("operations");
   const { t } = await getT();
 
-  const listed: SectionTile[] = TILES.flatMap(({ href, description }) => {
+  const listed: SectionTile[] = TILES.flatMap(({ href, group, description }) => {
     const route = routeFor(href);
     return route && canOpen(perms, route)
-      ? [{ href, label: route.label(t), description: description(t), icon: route.icon }]
+      ? [{ href, label: route.label(t), description: description(t), icon: route.icon, group: t.operations.landing.groups[group] }]
       : [];
   });
   // The role's Operations group leads, in its order (src/lib/home/landing.ts); the rest of the list follows.
-  const tiles = leadWith(listed, await landingGroupTiles(perms, "operations", t), (x) => ({ href: x.href, label: x.label, description: "", icon: x.icon }));
+  const led = leadWith<SectionTile>(listed, await landingGroupTiles(perms, "operations", t), (x) => ({ href: x.href, label: x.label, description: "", icon: x.icon }));
+  // A led tile this page does not list has no subject heading: keep it at the top, not under someone else's heading.
+  const tiles = [...led.filter((x) => !x.group), ...led.filter((x) => x.group)];
 
   return (
     <main className="flex flex-1 flex-col gap-6 p-4 md:p-6">
