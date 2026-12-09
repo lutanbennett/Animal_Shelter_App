@@ -255,5 +255,6 @@
   "bulku": "Bulk upload base data in sequence",
   "vwown": "Dev view owned by postgres",
   "dprac": "Deploy and fold-in collide",
-  "mgnav": "Group Management and Operations tiles"
+  "mgnav": "Group Management and Operations tiles",
+  "gconn": "Google connect off the front page"
 }
