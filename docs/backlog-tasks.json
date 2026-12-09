@@ -471,27 +471,22 @@
       "text": "Measured: 0497 ticks the flag at apply time and it was applied 2026-12-08, so no console press was ever outstanding"
     },
     {
-      "state": "buildable",
-      "text": "Give backfill-file-sizes.mjs an --env flag and a checkEnvironment guard",
-      "detail": "Give backfill-file-sizes.mjs an --env flag and a checkEnvironment guard; it has neither, so any env file silently decides which database it writes to",
-      "since": "2026-12-09"
+      "done": "2026-12-10",
+      "text": "Give backfill-file-sizes.mjs an --env flag and a checkEnvironment guard"
     },
     {
-      "state": "buildable",
-      "text": "Add uses_platform_storage and storage_counted_at to list-shelters.mjs, and read…",
-      "detail": "Add uses_platform_storage and storage_counted_at to list-shelters.mjs, and read production once",
-      "since": "2026-12-09"
+      "done": "2026-12-10",
+      "text": "Add uses_platform_storage and storage_counted_at to list-shelters.mjs, and read…"
     },
     {
       "state": "buildable",
       "text": "Run the backfill against production",
-      "blockedBy": "stgpr.1",
       "since": "2026-12-09"
     },
     {
       "state": "buildable",
       "text": "Write the release note",
-      "blockedBy": "stgpr.3",
+      "blockedBy": "stgpr.1",
       "since": "2026-12-09"
     }
   ],
