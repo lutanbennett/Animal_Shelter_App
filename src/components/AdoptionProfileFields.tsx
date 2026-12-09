@@ -1,6 +1,7 @@
 "use client";
 
 import { useI18n } from "@/lib/i18n/I18nProvider";
+import { labelTh, type Labels } from "@/lib/i18n/labels";
 import {
   COMPATIBILITY_VALUES,
   ENERGY_LEVELS,
@@ -10,6 +11,8 @@ import {
 
 export type AdoptionProfile = {
   colour: string | null;
+  /** The row's labels (0506): `{ colour: { th: ... } }`. Preferred over colour_th, which stays only until every caller passes labels. */
+  labels?: Labels;
   colour_th?: string | null;
   is_desexed: boolean | null;
   good_with_dogs: string | null;
@@ -81,7 +84,7 @@ export function AdoptionProfileFields({
             id={id("colourTh")}
             name="colourTh"
             lang="th"
-            defaultValue={value?.colour_th ?? ""}
+            defaultValue={labelTh(value?.labels, "colour") ?? value?.colour_th ?? ""}
             aria-describedby={id("colourThHint")}
             className={inputClass}
           />

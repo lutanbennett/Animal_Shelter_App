@@ -1,7 +1,8 @@
 import { getT } from "@/lib/i18n/get-t";
 import { loadLoginNames, loadTranslationQueue } from "@/lib/translations/queries";
-import { labelPath, loadLabelTranslations, localLabel, SHOWS, type LabelItem, type LabelRow, type Show } from "@/lib/translations/labels";
+import { labelPath, loadLabelTranslations, SHOWS, type LabelItem, type LabelRow, type Show } from "@/lib/translations/labels";
 import { placeName } from "@/lib/enclosures/names";
+import { labelIn, labelOr, type Labels } from "@/lib/i18n/labels";
 import { TranslationQueue } from "./TranslationQueue";
 import { ProductSiteTranslations, type ProductSiteRow } from "./ProductSiteTranslations";
 import { ROW_COLUMNS, type TranslationRow, type TranslationStatus } from "@/lib/translations/types";
@@ -89,18 +90,18 @@ async function labelContexts(supabase: SupabaseClient, rows: LabelRow[], locale:
   if (unitIds.length > 0) {
     const { data } = await supabase
       .from("item_unit_conversions")
-      .select("id, medication(name, name_th), diet_types(name, name_th)")
+      .select("id, medication(name, labels), diet_types(name, labels)")
       .in("id", unitIds)
       .returns<
         {
           id: string;
-          medication: { name: string; name_th: string | null } | null;
-          diet_types: { name: string; name_th: string | null } | null;
+          medication: { name: string; labels: Labels } | null;
+          diet_types: { name: string; labels: Labels } | null;
         }[]
       >();
     for (const u of data ?? []) {
       const item = u.medication ?? u.diet_types;
-      if (item) out.set(`item_unit_conversions:${u.id}`, localLabel(locale, item.name, item.name_th));
+      if (item) out.set(`item_unit_conversions:${u.id}`, labelOr(item.labels, "name", locale, item.name));
     }
   }
 
@@ -108,11 +109,11 @@ async function labelContexts(supabase: SupabaseClient, rows: LabelRow[], locale:
   if (enclosureIds.length > 0) {
     const { data } = await supabase
       .from("enclosures")
-      .select("id, zones(name, name_th)")
+      .select("id, zones(name, labels)")
       .in("id", enclosureIds)
-      .returns<{ id: string; zones: { name: string; name_th: string | null } | null }[]>();
+      .returns<{ id: string; zones: { name: string; labels: Labels } | null }[]>();
     for (const e of data ?? []) {
-      if (e.zones) out.set(`enclosures:${e.id}`, placeName(locale, e.zones.name, e.zones.name_th));
+      if (e.zones) out.set(`enclosures:${e.id}`, placeName(locale, e.zones.name, labelIn(e.zones.labels, "name", locale)));
     }
   }
   return out;

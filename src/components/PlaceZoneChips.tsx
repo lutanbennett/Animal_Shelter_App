@@ -4,13 +4,16 @@ import type { CSSProperties } from "react";
 import Link from "next/link";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { placeName } from "@/lib/enclosures/names";
+import { labelIn, type Labels } from "@/lib/i18n/labels";
 import { Check } from "lucide-react";
 import { zoneColour } from "@/lib/zones/palette";
 
 export type PlaceZoneChip = {
   id: string;
   name: string;
-  name_th: string | null;
+  /** zones.labels (0506): `{ name: { th: ... } }`. Preferred over name_th, which stays only until every caller passes labels. */
+  labels?: Labels;
+  name_th?: string | null;
   /** zones.colour (0162): the chip is tinted with it, solid when chosen; null keeps the plain chip. */
   colour: string | null;
   /** Where tapping it goes: the list with this zone added or taken off. */
@@ -94,7 +97,7 @@ export function PlaceZoneChips({
             style={chip.style}
           >
             {zone.active && chip.style && <Check aria-hidden="true" className="h-4 w-4 shrink-0" />}
-            {placeName(locale, zone.name, zone.name_th)}
+            {placeName(locale, zone.name, labelIn(zone.labels, "name", locale) ?? zone.name_th)}
           </Link>
         );
       })}

@@ -2,6 +2,7 @@ import { ActionLink } from "@/components/ActionLink";
 import { ArrowLeft, ArrowUpDown, ClipboardCheck, ListChecks, Scale, ShoppingCart, Truck } from "lucide-react";
 import { getT } from "@/lib/i18n/get-t";
 import { localLabel } from "@/lib/translations/labels";
+import { labelOr, type Labels } from "@/lib/i18n/labels";
 import { DietStockCards, type DietStockRow } from "./DietStockCards";
 import { ForecastWindowPicker } from "@/components/ForecastWindowPicker";
 import { formatDate } from "@/lib/format";
@@ -22,7 +23,7 @@ import { moveDietType } from "./actions";
 type DietTypeQueryRow = {
   id: string;
   name: string;
-  name_th: string | null;
+  labels: Labels;
   unit: string;
   is_standard: boolean;
   cost_per_unit: number | string;
@@ -62,10 +63,10 @@ export default async function DietStockPage(props: PageProps<"/management/diets"
   if (searchParams.view === "order" && canEdit) {
     const { data, error } = await supabase
       .from("diet_types")
-      .select("id, name, name_th, unit")
+      .select("id, name, labels, unit")
       .order("sort_order", { nullsFirst: false })
       .order("name")
-      .returns<{ id: string; name: string; name_th: string | null; unit: string }[]>();
+      .returns<{ id: string; name: string; labels: Labels; unit: string }[]>();
     const o = t.management.stock.order;
     return (
       <main className="flex min-w-0 flex-1 flex-col gap-4 p-4 sm:p-6">
@@ -86,7 +87,7 @@ export default async function DietStockPage(props: PageProps<"/management/diets"
         <CupboardOrder
           items={(data ?? []).map((row) => ({
             id: row.id,
-            name: localLabel(locale, row.name, row.name_th),
+            name: labelOr(row.labels, "name", locale, row.name),
             unit: dietUnitLabel(t, row.unit),
           }))}
           move={moveDietType}
@@ -104,7 +105,7 @@ export default async function DietStockPage(props: PageProps<"/management/diets"
     supabase
       .from("diet_types")
       .select(
-        "id, name, name_th, unit, cost_per_unit, stock_on_hand, stock_counted_at, reorder_lead_days, safety_stock, sort_order",
+        "id, name, labels, unit, cost_per_unit, stock_on_hand, stock_counted_at, reorder_lead_days, safety_stock, sort_order",
       )
       // The cupboard order (0161), as the stocktake sheet walks it; name breaks a tie.
       .order("sort_order", { nullsFirst: false })
@@ -157,7 +158,7 @@ export default async function DietStockPage(props: PageProps<"/management/diets"
     const stock = stockFiguresOf(type);
     return {
       id: type.id,
-      name: localLabel(locale, type.name, type.name_th),
+      name: labelOr(type.labels, "name", locale, type.name),
       is_standard: false,
       unit: type.unit,
       cost_per_unit: Number(type.cost_per_unit),

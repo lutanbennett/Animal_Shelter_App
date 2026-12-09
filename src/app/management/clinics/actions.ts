@@ -5,6 +5,7 @@ import { runWriteAction, type ActionResult, type WriteMessages } from "@/lib/act
 import { writeRequestIdFrom } from "@/lib/write-requests";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/get-t";
+import { withLabel, type Labels } from "@/lib/i18n/labels";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
@@ -52,7 +53,7 @@ export async function createClinic(
 
     const { error } = await supabase.from("clinics").insert({
       name,
-      name_th: optional(formData.get("nameTh")),
+      labels: withLabel(null, "name", "th", optional(formData.get("nameTh"))),
       contact_info: optional(formData.get("contactInfo")),
       notes: optional(formData.get("notes")),
     });
@@ -72,11 +73,15 @@ export async function updateClinic(id: string, fields: ClinicFields, requestId: 
     const name = optional(fields.name);
     if (!name) return refuse(t.management.vets.errors.nameRequired);
 
+    // Merge the Thai into the row's own labels so any other language already there survives.
+    const current = await supabase.from("clinics").select("labels").eq("id", id).maybeSingle<{ labels: Labels }>();
+    if (current.error) return refuse(current.error.message);
+
     const { error } = await supabase
       .from("clinics")
       .update({
         name,
-        name_th: optional(fields.nameTh),
+        labels: withLabel(current.data?.labels, "name", "th", optional(fields.nameTh)),
         contact_info: optional(fields.contactInfo),
         notes: optional(fields.notes),
       })

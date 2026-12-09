@@ -9,11 +9,12 @@ import { useI18n } from "@/lib/i18n/I18nProvider";
 import { useWriteCall } from "@/lib/use-write-form";
 import { ACTION_ICONS } from "@/components/hub-icons";
 import { RowActionButton } from "@/components/RowAction";
+import { labelTh, type Labels } from "@/lib/i18n/labels";
 
 export type ClinicRow = {
   id: string;
   name: string;
-  name_th: string | null;
+  labels: Labels;
   contact_info: string | null;
   notes: string | null;
   /** Logged visits, all statuses — a clinic with any can't be deleted. */
@@ -36,7 +37,7 @@ function ClinicRowItem({ clinic, canManageDoctors = false }: { clinic: ClinicRow
   // One per action: a request id kept from an unknown save must never reach another action.
   const deleteClinicCall = useWriteCall();
   const updateClinicCall = useWriteCall();
-  const [nameTh, setNameTh] = useState(clinic.name_th ?? "");
+  const [nameTh, setNameTh] = useState(labelTh(clinic.labels, "name") ?? "");
   const [contactInfo, setContactInfo] = useState(clinic.contact_info ?? "");
   const [notes, setNotes] = useState(clinic.notes ?? "");
   const [editing, setEditing] = useState(false);
@@ -47,7 +48,7 @@ function ClinicRowItem({ clinic, canManageDoctors = false }: { clinic: ClinicRow
 
   function reset() {
     setName(clinic.name);
-    setNameTh(clinic.name_th ?? "");
+    setNameTh(labelTh(clinic.labels, "name") ?? "");
     setContactInfo(clinic.contact_info ?? "");
     setNotes(clinic.notes ?? "");
   }
@@ -103,9 +104,9 @@ function ClinicRowItem({ clinic, canManageDoctors = false }: { clinic: ClinicRow
               >
                 {clinic.name}
               </Link>
-              {clinic.name_th && (
+              {labelTh(clinic.labels, "name") && (
                 <span lang="th" className="text-sm text-foreground">
-                  {clinic.name_th}
+                  {labelTh(clinic.labels, "name")}
                 </span>
               )}
             </div>
