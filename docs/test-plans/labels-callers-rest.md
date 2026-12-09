@@ -1,35 +1,35 @@
-# Feature test plan — labels-callers-admin
+# Feature test plan — labels-callers-rest
 
 ## Header
 
 | | |
 |---|---|
-| Feature | `src/app/admin` reads and writes Thai labels through `labels jsonb` instead of the `_th` columns |
+| Feature | the last slice of `src/app/*` and `src/lib/**` reads and writes Thai labels through `labels jsonb` where the source is a table |
 | Backlog item | `docs/backlog.md` → `#mulng` (A third language) |
-| Branch / worktree | `claude/labels-callers-admin` @ `C:\Development\Animal_Shelter_labels-callers-admin` |
-| Dev server | `http://localhost:3002` |
+| Branch / worktree | `claude/labels-callers-rest` @ `C:\Development\Animal_Shelter_labels-callers-rest` |
+| Dev server | `http://localhost:3007` |
 | PR | pending: number is known once opened |
 | Tested by / date | Claude / 2026-12-09 |
 | Carries a migration? | no |
-| Tested at SHA | pending: gates ran before the final sync with `origin/main`; CI runs the merged head |
+| Tested at SHA | 27bfac58f |
 
 ## 1. Scope and risk
 
-- [x] Change is described in one sentence — admin screens and actions select, read and write `labels -> <column> ->> 'th'` instead of `<column>_th`; writes merge the Thai key so other languages' keys survive
-- [x] Files/areas touched listed — 33 files under `src/app/admin` (reference tables, units, diets, zones, enclosures, facility map, who-does-what, security role options, website project names and photo alt), `scripts/check-roles-columns.mjs`, `docs/backlog-tasks.json`
+- [x] Change is described in one sentence — enclosures, zones, clinics, blood-test and procedure types, diets, roles and groups, memes, fixed outgoings, Thai breed/colour, project folders and the onboarding import read `labels -> <column> ->> 'th'` instead of `<column>_th`; writes read the row's `labels` first and merge the Thai key so other languages survive
+- [x] Files/areas touched listed — about 45 files under `src/app` and `src/lib` (list in `docs/decisions/2026-12-09-labels-callers-rest.md`), `src/lib/memes/form.test.mjs`, `docs/backlog-tasks.json`
 - [x] Cards affected identified — none changed: every action keeps its own card check and RLS; no gate was added or removed
-- [x] Out of scope written down — the website `site_content` draft patch, loader-fed reads in `website/`, impact baselines (`lib/site/impact`) and `parsePermissions`' `name_th: null` (lib) still name `_th`; each needs a change outside this slice (task added to `#mulng`)
+- [x] Out of scope written down — everything that reads a VIEW or RPC with no `labels` column (public_*, picker_*, stock_*, medication_list_*, project_folder_summary, `my_permissions()`, `label_translations()`) and the `{ name, nameTh }` types fed by them: one table in the decision file is the view-migration specification, and a `#mulng` task was added for it
 
 ## 2. Automated gates
 
-- [x] `node scripts/worktree.mjs sync` — `origin/main` merged; one conflict in `docs/backlog-tasks.json` resolved by keeping origin's shape and re-adding this stream's task
+- [x] `node scripts/worktree.mjs sync` — `origin/main` merged cleanly
 - [x] `node scripts/gates.mjs`, run before the sync, closing lines as printed:
 
 ```
-=== gates: typecheck exited 0 after 19s
-=== gates: lint exited 0 after 134s
-=== gates: test exited 0 after 77s
-=== gates: build exited 0 after 251s
+=== gates: typecheck exited 0 after 90s
+=== gates: lint exited 0 after 95s
+=== gates: test exited 0 after 61s
+=== gates: build exited 0 after 179s
 
 gates: typecheck=0 lint=0 test=0 build=0
 ```
@@ -50,9 +50,9 @@ gates: typecheck=0 lint=0 test=0 build=0
 
 ## 4. Functional checks
 
-- [x] Happy path works end to end — driven in headless Chrome on dev as Admin: `/admin/zones` and `/admin/enclosures` render Thai names read from `labels`; `/admin/medications`, `/admin/who-does-what`, `/admin/facility-map`, `/admin/website` load with no error
-- [x] Data persists — edited a zone's Thai name through the UI, reloaded, the new value showed
-- [x] Create / edit / delete all exercised — edit exercised and restored on zones; create and delete not pressed (insert paths use the same shape; typechecked)
+- [x] Happy path works end to end — driven in headless Chrome on dev as Admin in Thai: `/enclosures`, `/clinics`, `/residents`, `/maintenance` show Thai names read from `labels`
+- [x] Data persists — planted a `vi` key on a fixed-outgoings row, saved the Thai through the editor, read the row back: Thai changed, `vi` kept, `label_th` mirrored; test row deleted
+- [x] Create / edit / delete all exercised — edit pressed on fixed outgoings only; other write paths (memes, project folders, breed/colour, import) typechecked, not pressed
 - [ ] Empty state renders sensibly — n/a: no change to empty handling; an absent label reads as undefined and falls back as `null` did
 - [ ] Invalid input is rejected — n/a: validation untouched
 - [ ] Boundary cases — n/a: trimming and empty-means-no-Thai kept as before (empty removes the `th` key)
@@ -62,7 +62,7 @@ gates: typecheck=0 lint=0 test=0 build=0
 | Login (card(s) held) | Can reach | Expected | Result |
 |---|---|---|---|
 | admin | admin pages above | load and edit | pass |
-| exactly one card | n/a | no card check changed | pending: not driven; the moved callers' gating is the open gap `#mulng` already names |
+| exactly one card | n/a | no card check changed | pending: not driven |
 | signed out | n/a | unchanged | n/a: no access rule touched |
 
 - [ ] Every login above tested — pending: only Admin driven
@@ -74,23 +74,23 @@ gates: typecheck=0 lint=0 test=0 build=0
 - [ ] Manual — n/a: no behaviour change
 - [ ] Translatable strings — n/a: no strings
 - [ ] Mobile viewport — n/a: no layout change
-- [x] Browser console clean — pages loaded with no thrown errors in the driven run
+- [ ] Browser console clean — n/a: console not read in the driven run
 - [ ] Network clean — n/a: not separately inspected
 
 ## 6. Regression
 
-- [x] The pages nearest the change still work — zones, enclosures, medications, who-does-what, facility map, website loaded
+- [x] The pages nearest the change still work — enclosures, clinics, residents, maintenance loaded
 - [ ] Shared file touched checked from a second page — n/a: no shared app file touched
 - [x] Nothing merged from `main` during `sync` was broken — typecheck re-run clean after the merge
 
 ## 7. Documentation
 
 - [ ] Backlog item ticked — n/a: `#mulng` stays open; its task list gained the remainder
-- [x] Design choices recorded — `docs/decisions/2026-12-09-labels-callers-admin.md`
+- [x] Design choices recorded — `docs/decisions/2026-12-09-labels-callers-rest.md`
 - [x] `README.md` still accurate — it does not mention these columns
 - [ ] **Release notes.** — n/a: plumbing only, output identical for every user and Admin
 - [x] Commit messages say why
-- [x] **Claims were measured, not reasoned** — the file counts and the Thai round trip were measured
+- [x] **Claims were measured, not reasoned** — the Thai reads and the third-language round trip were run
 
 ## 8. Pre-production gate
 
