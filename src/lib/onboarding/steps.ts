@@ -9,6 +9,8 @@
  */
 import { canOpen, routeFor } from "@/lib/permissions/routes";
 import type { Permissions } from "@/lib/permissions/can";
+import { canImportSheet } from "./import/access";
+import type { ImportSheet } from "./import/sheets";
 
 export const STEP_KEYS = [
   "cards",
@@ -18,6 +20,9 @@ export const STEP_KEYS = [
   "zones",
   "enclosures",
   "map",
+  "residents",
+  "contacts",
+  "placements",
   "units",
   "medications",
   "immunizations",
@@ -31,7 +36,7 @@ export const STEP_KEYS = [
 ] as const;
 export type StepKey = (typeof STEP_KEYS)[number];
 
-export type StepGroup = "team" | "connections" | "facility" | "medical" | "daily" | "public";
+export type StepGroup = "team" | "connections" | "facility" | "animals" | "medical" | "daily" | "public";
 
 type StepDef = {
   group: StepGroup;
@@ -45,6 +50,10 @@ type StepDef = {
    * Stocktaking, Google connect). Every other step asks its page's registry entry.
    */
   adminRule?: true;
+  /** The spreadsheet that can fill this step in (#bulku); offered only to a login canImportSheet lets in. */
+  importSheet?: ImportSheet;
+  /** The page that types one record at a time, for a step whose own href is its spreadsheet page. */
+  alsoHref?: string;
 };
 
 export const STEPS: Record<StepKey, StepDef> = {
@@ -52,9 +61,12 @@ export const STEPS: Record<StepKey, StepDef> = {
   people: { group: "team", href: "/admin/security", required: true, adminRule: true, needs: ["cards"] },
   drive: { group: "connections", href: "/admin", required: true, adminRule: true },
   calendar: { group: "connections", href: "/admin", required: false, adminRule: true },
-  zones: { group: "facility", href: "/admin/zones", required: true },
-  enclosures: { group: "facility", href: "/admin/enclosures", required: true, needs: ["zones"] },
+  zones: { group: "facility", href: "/admin/zones", required: true, importSheet: "zones" },
+  enclosures: { group: "facility", href: "/admin/enclosures", required: true, needs: ["zones"], importSheet: "enclosures" },
   map: { group: "facility", href: "/admin/facility-map", required: false, needs: ["zones"] },
+  residents: { group: "animals", href: "/admin/setup/import/residents", required: false, importSheet: "residents", alsoHref: "/residents/new" },
+  contacts: { group: "animals", href: "/admin/setup/import/contacts", required: false, importSheet: "contacts", alsoHref: "/contacts" },
+  placements: { group: "animals", href: "/admin/setup/import/placements", required: false, needs: ["enclosures", "residents"], importSheet: "placements" },
   units: { group: "medical", href: "/admin/units", required: false },
   medications: { group: "medical", href: "/admin/medications", required: false },
   immunizations: { group: "medical", href: "/admin/immunization-types", required: false },
@@ -79,6 +91,9 @@ export type Step = {
   state: StepState;
   /** The unmet prerequisites; while there are any, the control points at the first of them instead. */
   waitingFor: StepKey[];
+  /** The spreadsheet page for this step when it is not the step's own href and this login may use it. */
+  importHref: string | null;
+  alsoHref: string | null;
 };
 
 export function mayOpenStep(perms: Permissions | null | undefined, key: StepKey): boolean {
@@ -99,6 +114,8 @@ export function setupSteps(facts: Facts, perms: Permissions | null | undefined):
       required: def.required,
       state: facts[key],
       waitingFor: (def.needs ?? []).filter((n) => facts[n] !== "done"),
+      importHref: def.importSheet && def.href !== `/admin/setup/import/${def.importSheet}` && canImportSheet(perms, def.importSheet) ? `/admin/setup/import/${def.importSheet}` : null,
+      alsoHref: def.alsoHref ?? null,
     };
   });
 }

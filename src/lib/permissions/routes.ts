@@ -663,6 +663,52 @@ export const ROUTES: readonly RouteEntry[] = [
     menu: false,
   },
   {
+    // #bulku: zones from a spreadsheet, the activity canImportSheet asks.
+    path: "/admin/setup/import/zones",
+    activity: "facility.enclosures",
+    icon: FileText,
+    label: (t) => t.admin.setup.import.sheetTitle.zones,
+    device: "any",
+    menu: false,
+  },
+  {
+    // #bulku: enclosures from a spreadsheet, the activity canImportSheet asks.
+    path: "/admin/setup/import/enclosures",
+    activity: "facility.enclosures",
+    icon: FileText,
+    label: (t) => t.admin.setup.import.sheetTitle.enclosures,
+    device: "any",
+    menu: false,
+  },
+  {
+    // #bulku: residents from a spreadsheet, the activity canImportSheet asks.
+    path: "/admin/setup/import/residents",
+    activity: "resident.register",
+    icon: FileText,
+    label: (t) => t.admin.setup.import.sheetTitle.residents,
+    device: "any",
+    menu: false,
+  },
+  {
+    // #bulku: contacts from a spreadsheet, the activity canImportSheet asks.
+    path: "/admin/setup/import/contacts",
+    activity: "contacts.add",
+    icon: FileText,
+    label: (t) => t.admin.setup.import.sheetTitle.contacts,
+    device: "any",
+    menu: false,
+  },
+  {
+    // #bulku: placements from a spreadsheet, the activity canImportSheet asks.
+    path: "/admin/setup/import/placements",
+    activity: "placement.move",
+    alsoActivity: "placement.rehome",
+    icon: FileText,
+    label: (t) => t.admin.setup.import.sheetTitle.placements,
+    device: "any",
+    menu: false,
+  },
+  {
     // Settings → Units (0252): the units of measure ingredients and medicines are counted in.
     path: "/admin/units",
     activity: "reference.types",

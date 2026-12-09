@@ -39,7 +39,7 @@ export async function loadSetupFacts(): Promise<Facts> {
   const count = (table: string) => db.from(table).select("*", { count: "exact", head: true }).eq("shelter_id", shelterId);
   const done = (b: boolean): StepState => (b ? "done" : "todo");
 
-  const [cards, people, shelter, drive, calendar, zones, enclosures, map, units, medications, immunizations, procedures, bloodTests, diets, site, shop] = await Promise.all([
+  const [cards, people, shelter, drive, calendar, zones, enclosures, map, residents, contacts, placements, units, medications, immunizations, procedures, bloodTests, diets, site, shop] = await Promise.all([
     anyRoleHoldsACard(),
     // A live login on a role that is not Admin: somebody besides the Admin can get in.
     has(db.from("user_roles").select("user_id, roles!inner(is_admin)", { count: "exact", head: true }).eq("shelter_id", shelterId).is("archived_at", null).eq("roles.is_admin", false)),
@@ -50,6 +50,10 @@ export async function loadSetupFacts(): Promise<Facts> {
     has(count("zones").eq("internal", true).eq("protected", false)),
     has(count("enclosures").eq("protected", false)),
     has(count("facility_maps")),
+    has(count("residents")),
+    has(count("contacts")),
+    // Any placement beyond the Intake row every resident is born with: a move, foster or adoption someone recorded.
+    has(count("placement_history").neq("placement_type", "Intake")),
     has(count("units")),
     has(count("medication")),
     has(count("immunization_types")),
@@ -74,6 +78,9 @@ export async function loadSetupFacts(): Promise<Facts> {
     zones: done(zones),
     enclosures: done(enclosures),
     map: done(map),
+    residents: done(residents),
+    contacts: done(contacts),
+    placements: done(placements),
     units: done(units),
     medications: done(medications),
     immunizations: done(immunizations),
