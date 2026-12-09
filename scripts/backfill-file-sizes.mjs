@@ -4,19 +4,36 @@
 // connection of its own was moved onto the platform account, so it is read with BACKUP_GOOGLE_OAUTH_*; one with none is
 // still on the environment's GOOGLE_OAUTH_*.
 //
-//   node --env-file=.env.local scripts/backfill-file-sizes.mjs            (counts, writes nothing)
-//   node --env-file=.env.local scripts/backfill-file-sizes.mjs --apply
+//   node scripts/backfill-file-sizes.mjs --env production            (counts, writes nothing)
+//   node scripts/backfill-file-sizes.mjs --env production --apply
+//
+// --env is REQUIRED and has no default: a script that writes must be told which database, in words, every time. It
+// loads that environment's values itself (scripts/lib/env.mjs) and refuses, before any read or write, when the
+// project they reach is not that environment per src/lib/app-env.ts (checkEnvironment). It prints the project first.
+// docs/decisions/2026-12-10-backfill-file-sizes-names-its-environment.md.
 import { createClient } from "@supabase/supabase-js";
+import { unknownArgs, unknownArgsMessage } from "./lib/args.mjs";
+import { checkEnvironment } from "./lib/drive-move-guards.mjs";
+import { loadEnv, parseEnvArg, projectRef } from "./lib/env.mjs";
+import { appEnvForSupabaseUrl } from "../src/lib/app-env.ts";
 
 const FOLDER = "application/vnd.google-apps.folder";
-const apply = process.argv.includes("--apply");
+const argv = process.argv.slice(2);
+const apply = argv.includes("--apply");
 
 async function main() {
+  if (!argv.includes("--env")) throw new Error("--env <test|uat|production> is required; this script writes, so it will not guess the database.");
+  const { name: envName } = parseEnvArg(argv);
+  const env = loadEnv(envName);
   const need = (n) => {
-    if (!process.env[n]) throw new Error(`Not set: ${n}. Pass --env-file=<file>.`);
-    return process.env[n];
+    if (!env[n]) throw new Error(`Not set for ${envName}: ${n}`);
+    return env[n];
   };
-  const db = createClient(need("NEXT_PUBLIC_SUPABASE_URL"), need("SUPABASE_SERVICE_ROLE_KEY"), { auth: { persistSession: false } });
+  const url = need("NEXT_PUBLIC_SUPABASE_URL");
+  const wrong = checkEnvironment(envName, appEnvForSupabaseUrl(url), projectRef(env));
+  if (wrong) throw new Error(wrong);
+  console.log(`Environment: ${envName}, project ${projectRef(env)}. ${apply ? "WRITING (--apply)." : "Counting only; nothing will be written."}`);
+  const db = createClient(url, need("SUPABASE_SERVICE_ROLE_KEY"), { auth: { persistSession: false } });
   const { data: shelters, error } = await db.from("shelters").select("id, key, drive_root_folder_id").eq("uses_platform_storage", true);
   if (error) throw new Error(`Could not read the shelters: ${error.message}`);
   if (!shelters.length) return console.log("No shelter is ticked as using the platform's storage; nothing to count.");
@@ -84,7 +101,13 @@ async function main() {
   }
 }
 
-main().catch((err) => {
-  console.error(`FAIL: ${err.message}`);
-  process.exitCode = 1;
-});
+const bad = unknownArgs(argv, { flags: ["--apply"], valued: ["--env"] });
+if (bad.length) {
+  console.error(unknownArgsMessage("backfill-file-sizes", bad));
+  process.exitCode = 2;
+} else {
+  await main().catch((err) => {
+    console.error(`FAIL: ${err.message}`);
+    process.exitCode = 1;
+  });
+}

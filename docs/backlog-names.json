@@ -271,5 +271,6 @@
   "tgsmd": "Tag guard blocks same-day edits",
   "bfmis": "Brief and folder can disagree",
   "dsxal": "Mark residents desexed but Moo Ping",
-  "bkacc": "Backlog page shows titles not prose"
+  "bkacc": "Backlog page shows titles not prose",
+  "bkpct": "Progress indicator per user story"
 }
