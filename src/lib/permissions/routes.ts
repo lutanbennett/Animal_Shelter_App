@@ -679,6 +679,14 @@ export const ROUTES: readonly RouteEntry[] = [
     device: "any",
     menu: false,
   },
+  {
+    path: "/admin/google-connection",
+    adminOnly: true,
+    icon: Activity,
+    label: (t) => t.nav.googleConnection,
+    device: "any",
+    menu: false,
+  },
 ];
 
 /** Whether `perms` opens this entry. */

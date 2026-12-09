@@ -16,7 +16,7 @@ export async function GET(request: NextRequest) {
   const kind = request.nextUrl.searchParams.get("kind");
   if (!isConnectKind(kind)) return NextResponse.redirect(`${origin}/admin`);
   const client = connectClient();
-  if (!client) return NextResponse.redirect(`${origin}/admin?google=${kind}-not_set_up`);
+  if (!client) return NextResponse.redirect(`${origin}/admin/google-connection?google=${kind}-not_set_up`);
 
   const state = crypto.randomUUID().replace(/-/g, "") + crypto.randomUUID().replace(/-/g, "");
   const res = NextResponse.redirect(consentUrl({ clientId: client.clientId, origin, kind, state }));

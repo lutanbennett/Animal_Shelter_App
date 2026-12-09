@@ -233,6 +233,7 @@ const en = {
     animalReports: "Animal reports",
     security: "Security",
     systemStatus: "System status",
+    googleConnection: "Google connection",
     productAdmin: "Product admin",
     assistantLog: "Assistant log",
     stocktaking: "Stocktaking",
@@ -2344,6 +2345,12 @@ const en = {
         calendarTitle: "Vet-visit calendar (Google Calendar)",
         connect: "Connect",
         reconnect: "Connect again",
+        healthy: "Connected and working. There is nothing to press here.",
+        deadFor: (account: string) => `This connection has stopped working. Connect again with the same account: ${account}. Using another account will be refused and nothing will change.`,
+        deadNoAccount: "This connection has stopped working. Connect again with the same Google account this shelter used before. Using another account will be refused and nothing will change.",
+        replaces: "Connecting again replaces the shelter's existing connection.",
+        differentTitle: "Want to use a different Google account?",
+        differentBody: "Ask us. Pointing the app at another Drive does not move your photos and documents; we move them across with a script, so nothing is lost. There is deliberately no button for this.",
         notSetUp: "Connecting is not switched on for this system yet. Ask the person who looks after the system.",
         done: {
           drive: "Google Drive is connected. A folder for your shelter was made in that Drive.",
@@ -2390,6 +2397,7 @@ const en = {
         intakeDate:
           "Fix a resident's intake date when it was typed wrongly. Their first place, starting diet, intake weight and age estimate move with it.",
         signInButtons: "Which sign-in buttons this shelter's login page shows: Google, Microsoft or both.",
+        googleConnection: "Which Google account holds your photos and vet-visit calendar. Set once; open this only if the connection has stopped working.",
         diets:
           "The food list staff pick from: names, units, the daily amount for each size, the standard diet, and the units each is bought and counted in.",
         security:
