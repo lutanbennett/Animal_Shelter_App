@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { requireAdminUser } from "@/lib/auth/require-admin";
+import { loadPermissions } from "@/lib/permissions/load";
 import { getT } from "@/lib/i18n/get-t";
 import { DriveStatus } from "../DriveStatus";
 import { CalendarStatus } from "../CalendarStatus";
@@ -13,6 +14,7 @@ import { GoogleConnect } from "../GoogleConnect";
 export default async function GoogleConnectionPage({ searchParams }: { searchParams: Promise<{ google?: string }> }) {
   const { google } = await searchParams;
   await requireAdminUser();
+  const perms = await loadPermissions();
   const { t } = await getT();
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-4 p-6">
@@ -24,7 +26,7 @@ export default async function GoogleConnectionPage({ searchParams }: { searchPar
         <CalendarStatus />
       </Suspense>
       <Suspense fallback={null}>
-        <GoogleConnect canConnect result={google} />
+        <GoogleConnect canConnect={perms?.isAdmin === true} result={google} />
       </Suspense>
     </main>
   );
