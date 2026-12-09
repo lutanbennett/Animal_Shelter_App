@@ -70,6 +70,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  "A supplier can now have branches. In Management → Suppliers, the new Branches link beside each supplier lets you add the shops or sites it has, with the branch number printed on the receipt. In Bills settings, an account can be matched to a branch, and the bills pages then show the supplier and branch together. The name you typed before is kept. The new Thai wording has not been checked by a Thai speaker.",
   "The menu on the left now lists every page you can open, grouped under headings such as Money, Animals and People, so you no longer have to type an address to reach Bills or any other page. Click a heading to open it. You only see pages your sign-in can already open. The new Thai headings have not been checked by a Thai speaker.",
 ];
 

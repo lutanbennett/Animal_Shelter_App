@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Permissions } from "@/lib/permissions/can";
 import { mayFileRoute, type BillKind } from "@/lib/bills/kinds";
 import { accountLabel, type ImportCatalogue, type ImportRoute } from "@/lib/bills/import";
+import { ACCOUNT_LOCATION_EMBED, accountSupplierText, type AccountLocationEmbed } from "@/lib/suppliers/locations";
 
 /** The inbox is read a page at a time: the database hands back at most 1000 rows per request. */
 const PAGE = 1000;
@@ -23,8 +24,8 @@ export async function loadImportCatalogue(supabase: SupabaseClient, perms: Permi
     supabase.from("premises").select("id, name, archived_at").returns<{ id: string; name: string; archived_at: string | null }[]>(),
     supabase
       .from("bill_accounts")
-      .select("id, supplier, account_ref, premises_id, archived_at")
-      .returns<{ id: string; supplier: string; account_ref: string | null; premises_id: string | null; archived_at: string | null }[]>(),
+      .select(`id, supplier, account_ref, premises_id, archived_at, ${ACCOUNT_LOCATION_EMBED}`)
+      .returns<{ id: string; supplier: string; account_ref: string | null; premises_id: string | null; archived_at: string | null; supplier_location: AccountLocationEmbed }[]>(),
   ]);
   const failed = kindsR.error ?? placesR.error ?? accountsR.error;
   if (failed) return { error: failed.message };
@@ -49,7 +50,7 @@ export async function loadImportCatalogue(supabase: SupabaseClient, perms: Permi
   return {
     kinds,
     places: (placesR.data ?? []).filter((p) => !p.archived_at).map((p) => ({ id: p.id, name: p.name })),
-    accounts: (accountsR.data ?? []).filter((a) => !a.archived_at).map((a) => ({ id: a.id, label: accountLabel(a.supplier, a.account_ref), premisesId: a.premises_id })),
+    accounts: (accountsR.data ?? []).filter((a) => !a.archived_at).map((a) => ({ id: a.id, label: accountLabel(accountSupplierText(a.supplier, a.supplier_location), a.account_ref), premisesId: a.premises_id })),
     photos,
     mayFile: (route: ImportRoute) => mayFileRoute(perms, route),
   };

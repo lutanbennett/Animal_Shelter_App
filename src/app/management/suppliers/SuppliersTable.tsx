@@ -198,6 +198,11 @@ function SupplierRowItem({ supplier, canEdit }: { supplier: SupplierRow; canEdit
               ) : (
                 <RowActionButton onClick={() => setEditing(true)} label={t.common.edit} subject={supplier.name} icon={ACTION_ICONS.edit} />
               )}
+              {!editing && (
+                <Link href={`/management/suppliers/${supplier.id}/branches`} className="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline">
+                  {t.management.suppliers.branches.link}
+                </Link>
+              )}
               {!editing && <ArchiveSupplierControl iconOnly supplier={supplier} />}
             </div>
           )}

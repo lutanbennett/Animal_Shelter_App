@@ -18,7 +18,8 @@ import {
 } from "./actions";
 
 export type PremisesRow = { id: string; name: string; note: string; archived: boolean };
-export type AccountRow = { id: string; supplier: string; accountRef: string; note: string; premisesId: string; kindId: string; archived: boolean };
+export type AccountRow = { id: string; supplier: string; accountRef: string; note: string; premisesId: string; kindId: string; supplierLocationId: string; archived: boolean };
+export type BranchOption = { id: string; label: string; supplierName: string; archived: boolean };
 export type KindRow = { id: string; key: string; label: string; parentId: string | null; sort: number; archived: boolean };
 
 const inputClass =
@@ -47,7 +48,7 @@ function useRun() {
 
 type Tab = "premises" | "accounts" | "kinds";
 
-export function BillsSettings({ premises, accounts, kinds }: { premises: PremisesRow[]; accounts: AccountRow[]; kinds: KindRow[] }) {
+export function BillsSettings({ premises, accounts, kinds, branches }: { premises: PremisesRow[]; accounts: AccountRow[]; kinds: KindRow[]; branches: BranchOption[] }) {
   const { t } = useI18n();
   const s = t.bills.settings;
   const [tab, setTab] = useState<Tab>("premises");
@@ -73,7 +74,7 @@ export function BillsSettings({ premises, accounts, kinds }: { premises: Premise
         ))}
       </div>
       {tab === "premises" && <PremisesList rows={premises} />}
-      {tab === "accounts" && <AccountsList rows={accounts} premises={premises} kinds={kinds} />}
+      {tab === "accounts" && <AccountsList rows={accounts} premises={premises} kinds={kinds} branches={branches} />}
       {tab === "kinds" && <KindsList rows={kinds} />}
     </div>
   );
@@ -179,19 +180,19 @@ function PremisesItem({ row }: { row: PremisesRow }) {
 
 // ---------------------------------------------------------------- accounts
 
-function AccountsList({ rows, premises, kinds }: { rows: AccountRow[]; premises: PremisesRow[]; kinds: KindRow[] }) {
+function AccountsList({ rows, premises, kinds, branches }: { rows: AccountRow[]; premises: PremisesRow[]; kinds: KindRow[]; branches: BranchOption[] }) {
   const { t } = useI18n();
   const s = t.bills.settings;
   return (
     <section className="flex flex-col gap-3">
       <p className="max-w-3xl text-sm text-muted">{s.accounts.hint}</p>
-      <AccountForm key="new" row={null} premises={premises} kinds={kinds} />
+      <AccountForm key="new" row={null} premises={premises} kinds={kinds} branches={branches} />
       {rows.length === 0 ? (
         <p className="rounded border border-border bg-surface p-4 text-sm text-muted">{s.accounts.none}</p>
       ) : (
         <ul className="flex flex-col gap-2">
           {rows.map((r) => (
-            <AccountForm key={r.id} row={r} premises={premises} kinds={kinds} />
+            <AccountForm key={r.id} row={r} premises={premises} kinds={kinds} branches={branches} />
           ))}
         </ul>
       )}
@@ -199,7 +200,7 @@ function AccountsList({ rows, premises, kinds }: { rows: AccountRow[]; premises:
   );
 }
 
-function AccountForm({ row, premises, kinds }: { row: AccountRow | null; premises: PremisesRow[]; kinds: KindRow[] }) {
+function AccountForm({ row, premises, kinds, branches }: { row: AccountRow | null; premises: PremisesRow[]; kinds: KindRow[]; branches: BranchOption[] }) {
   const { t } = useI18n();
   const s = t.bills.settings;
   const { run, pending, error } = useRun();
@@ -210,7 +211,9 @@ function AccountForm({ row, premises, kinds }: { row: AccountRow | null; premise
   const [note, setNote] = useState(row?.note ?? "");
   const [premisesId, setPremisesId] = useState(row?.premisesId ?? "");
   const [kindId, setKindId] = useState(row?.kindId ?? "");
-  const input = { supplier, accountRef, note, premisesId, kindId };
+  const [supplierLocationId, setSupplierLocationId] = useState(row?.supplierLocationId ?? "");
+  const input = { supplier, accountRef, note, premisesId, kindId, supplierLocationId };
+  const branchOptions = branches.filter((x) => !x.archived || x.id === supplierLocationId);
   // A retired place or kind is still shown on the account that has it, but is not offered to a new choice.
   const placeOptions = premises.filter((p) => !p.archived || p.id === premisesId);
   const kindOptions = kinds.filter((k) => !k.archived || k.id === kindId);
@@ -220,6 +223,26 @@ function AccountForm({ row, premises, kinds }: { row: AccountRow | null; premise
         <label className="flex flex-col gap-1 text-sm font-medium text-muted">
           {s.accounts.supplier}
           <input value={supplier} onChange={(e) => setSupplier(e.target.value)} className={`${inputClass} w-56`} />
+        </label>
+        <label className="flex flex-col gap-1 text-sm font-medium text-muted">
+          {s.accounts.branch}
+          <select
+            value={supplierLocationId}
+            onChange={(e) => {
+              setSupplierLocationId(e.target.value);
+              const picked = branches.find((x) => x.id === e.target.value);
+              if (picked && !supplier.trim()) setSupplier(picked.supplierName);
+            }}
+            title={s.accounts.branchHint}
+            className={`${inputClass} w-56`}
+          >
+            <option value="">{s.accounts.noBranch}</option>
+            {branchOptions.map((x) => (
+              <option key={x.id} value={x.id}>
+                {x.label}
+              </option>
+            ))}
+          </select>
         </label>
         <label className="flex flex-col gap-1 text-sm font-medium text-muted">
           {s.accounts.reference}

@@ -5,6 +5,7 @@ import { getT } from "@/lib/i18n/get-t";
 import { formatBahtExact, formatDate } from "@/lib/format";
 import { driveImageUrl } from "@/lib/google/drive-client";
 import { BillPhotosSection, type BillPhoto } from "@/components/BillPhotosSection";
+import { ACCOUNT_LOCATION_EMBED, accountSupplierText, type AccountLocationEmbed } from "@/lib/suppliers/locations";
 
 type Row = {
   id: string;
@@ -35,7 +36,7 @@ export default async function GeneralBillsPage() {
       .returns<Row[]>(),
     supabase.from("bill_kinds").select("id, label").returns<{ id: string; label: string }[]>(),
     supabase.from("premises").select("id, name").returns<{ id: string; name: string }[]>(),
-    supabase.from("bill_accounts").select("id, supplier, account_ref").returns<{ id: string; supplier: string; account_ref: string | null }[]>(),
+    supabase.from("bill_accounts").select(`id, supplier, account_ref, ${ACCOUNT_LOCATION_EMBED}`).returns<{ id: string; supplier: string; account_ref: string | null; supplier_location: AccountLocationEmbed }[]>(),
   ]);
 
   const bills = billsResult.data ?? [];
@@ -59,7 +60,7 @@ export default async function GeneralBillsPage() {
 
   const kindName = new Map((kindsResult.data ?? []).map((k) => [k.id, k.label]));
   const placeName = new Map((premisesResult.data ?? []).map((p) => [p.id, p.name]));
-  const accountName = new Map((accountsResult.data ?? []).map((a) => [a.id, a.account_ref ? a.supplier + " · " + a.account_ref : a.supplier]));
+  const accountName = new Map((accountsResult.data ?? []).map((a) => [a.id, a.account_ref ? accountSupplierText(a.supplier, a.supplier_location) + " · " + a.account_ref : accountSupplierText(a.supplier, a.supplier_location)]));
   const canAdd = can(perms, "bills.general");
   const loadError = billsResult.error?.message ?? photoError;
 

@@ -13,6 +13,7 @@ import { driveImageUrl } from "@/lib/google/drive-client";
 import { kindsFor, tailoringOf, type BillKind } from "@/lib/bills/kinds";
 import { ActionChips } from "@/components/ActionChips";
 import { BillsInbox, type BillCard, type BillSuggestion, type KindOption, type PlaceOption, type AccountOption } from "./BillsInbox";
+import { ACCOUNT_LOCATION_EMBED, accountSupplierText, type AccountLocationEmbed } from "@/lib/suppliers/locations";
 
 /** How far back a delivery or visit is offered as a likely match. */
 const LOOKBACK_DAYS = 14;
@@ -92,10 +93,10 @@ export default async function BillsPage() {
     supabase.from("premises").select("id, name").is("archived_at", null).order("name").returns<{ id: string; name: string }[]>(),
     supabase
       .from("bill_accounts")
-      .select("id, supplier, account_ref, premises_id, kind_id")
+      .select(`id, supplier, account_ref, premises_id, kind_id, ${ACCOUNT_LOCATION_EMBED}`)
       .is("archived_at", null)
       .order("supplier")
-      .returns<{ id: string; supplier: string; account_ref: string | null; premises_id: string | null; kind_id: string | null }[]>(),
+      .returns<{ id: string; supplier: string; account_ref: string | null; premises_id: string | null; kind_id: string | null; supplier_location: AccountLocationEmbed }[]>(),
   ]);
 
   const cards = cardsResult.data ?? [];
@@ -121,7 +122,7 @@ export default async function BillsPage() {
   const places: PlaceOption[] = premisesResult.data ?? [];
   const accountOptions: AccountOption[] = (accountsResult.data ?? []).map((a) => ({
     id: a.id,
-    label: a.account_ref ? a.supplier + " · " + a.account_ref : a.supplier,
+    label: a.account_ref ? accountSupplierText(a.supplier, a.supplier_location) + " · " + a.account_ref : accountSupplierText(a.supplier, a.supplier_location),
     premisesId: a.premises_id,
     kindId: a.kind_id,
   }));
