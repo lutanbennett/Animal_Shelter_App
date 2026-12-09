@@ -47,14 +47,8 @@ everything after them, and is lettered so it cannot be confused with this file's
   session per stream with the dials set, and then give the links in that same reply.
   **THE LIST IS THE LAST THING YOU DO THIS TURN. STOP AFTER IT.** Not one more tool call — no
   measurement, no `.plan-day.md`, no clearing, no backlog page, no reading a PR body. **"First in
-  your reply" was the old wording and it is NOT ENOUGH: a planner can put the list at the top of its
-  text and still make him wait through twenty minutes of (e) before the text arrives.** That is
-  exactly what happened on **2026-12-01**, when a planner ran all six of (e)'s steps — usage
-  comments, clearing three worktrees, amending `.plan-day.md`, regenerating and trying to republish
-  the backlog page — before a single word reached him, and he answered: *"Why are you doing
-  maintenance and paperwork before giving me my streams, we seem to be regressing badly with
-  process"*. **The rule as written was satisfied and he still waited. So the boundary is the turn,
-  which cannot be satisfied halfway.**
+  your reply" is NOT ENOUGH: a list at the top of your text still waits behind (e). So the boundary
+  is the turn, which cannot be satisfied halfway** (`reference.md` §1, 2026-12-01).
 - **(e)** **IN A LATER TURN, NEVER THE ONE THAT CARRIED THE LIST** — his next message, or the turn
   the app continues you on. **If you find yourself reaching for any of this before the list has gone,
   you have already broken (d):** the PR bodies, the backlog filing, the bands, `.plan-day.md`, **and clearing
@@ -189,6 +183,7 @@ moved under the plan" is no longer a reason — that is the re-check he removed 
 Must be on `main` and clean; if not, stop and report — he decides. Then:
 
 ```
+node C:/Development/Animal_Shelter_App/scripts/guard-deploy-in-flight.mjs      # FIRST: non-zero = do not move main (a deploy or build is running, or it cannot tell)
 git -C C:/Development/Animal_Shelter_App checkout main
 git -C C:/Development/Animal_Shelter_App pull
 git -C C:/Development/Animal_Shelter_App merge backlog
@@ -364,6 +359,10 @@ unranked. Per candidate:
    Process docs beside code get their own PR, even a one-paragraph one. **Also fold an item whose
    correctness depends on what a neighbour changes:** would its deliverable still be right if the
    neighbour merged first?
+9. **While the model runs on the development PC, a local model and a sibling's build cannot share it** (contention, not
+   a ban: it lapses when the model moves to another device). Ask **"is the measurement the deliverable?"**, not "does it
+   touch a model?". Yes: a quiet slot of its own, outside the three. No (a brief try): plan it in the batch, and its
+   brief defers the model run until the siblings' builds are done. (`reference.md` §8.)
 
 **When an instruction of his is absolute, brief the whole job as ONE stream. Do not slice it and do not
 offer him an order** — offering a choice feels like deference and reads as delay. And **measure a job
