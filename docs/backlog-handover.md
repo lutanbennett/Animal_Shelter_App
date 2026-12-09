@@ -1,149 +1,117 @@
-# Backlog manager handover — edition `5`, 2026-12-06
+# Backlog manager handover — edition `6`, 2026-12-09
 
-**This is a DELTA against `4`.** It repeats nothing from its predecessors: read editions `1`–`4` in git
+**This is a DELTA against `5`.** It repeats nothing from its predecessors: read editions `1`–`5` in git
 history (`git log -p -- docs/backlog-handover.md`) for the grooming, filing, positioning and building
-rules, which all still stand. What is here is what a round spent **being corrected** needs, which none
-of them covers.
+rules, and for edition `5`'s lesson on overclaiming, which all still stand.
 
 **It outranks nothing.** One chat reads it, one round replaces it, and a wrong line is corrected by its
 successor rather than by a reviewer.
 **Nothing here outranks `CLAUDE.md`, `docs/backlog.md` or `.claude/skills/plan-day/SKILL.md`.**
-**Read first:** `CLAUDE.md` → this → `docs/backlog.md`. **The next edition is `6`.**
+**Read first:** `CLAUDE.md` → this → `docs/backlog.md`. **The next edition is `7`.**
 
 > **Never carried forward: anything read from the repo** — item counts, line numbers, which items are
-> open, which streams are live, what is in `Next up`. **Re-read every time, never diffed.**
+> open, who holds what, what is in `Next up`. **Re-read every time, never diffed.** Item ids below are
+> pointers to read, never claims about their state.
 
-**THIS ROUND WAS WRONG IN PUBLIC FOUR TIMES IN ONE AFTERNOON AND LUTAN CAUGHT EVERY ONE.** Nothing was
-broken by it, because each was caught before anything acted on it — but the round's real output is the
-pattern they share, which is below and is worth more than the work that got done. It also carried out
-the largest destructive action this backlog has authorised (binning 1,376 files in a third party's
-Google account) and costed a machine from scratch. **Editions `1`–`4` describe rounds that were right.
-This one describes being wrong well, which is the commoner case.**
+**Edition `5` was about a measurement that was taken and then overclaimed. This round's fault is the
+one before it: not measuring at all, and writing from an item's own prose.** That is a commoner fault
+and a costlier one, because its output is work asked of a person who has already done it.
 
 ---
 
-## EVERY MISTAKE THIS ROUND HAD THE SAME SHAPE: A NARROW MEASUREMENT ASSERTED AS A WIDE CLAIM
+## THE BACKLOG GOES STALE IN ONE DIRECTION: TOWARD LUTAN
 
-Not four different errors. **One error, four costumes.** In each case a real measurement was taken, and
-then a statement was made that the measurement did not support.
+Over two days, item after item tagged to him turned out to need nothing from him, or far less than it
+said. **Not one went stale in the other direction.** Measured examples, each the same shape:
 
-| Measured | Asserted | Actually |
-|---|---|---|
-| the live credentials row was overwritten | "nothing can reach her account" | the credential was in the backup the move itself required |
-| a folder id returned `404` | "backups may be failing" | backups were fine; the *id* was stale |
-| a Drive dump predates the go-live | "that is the dump to use" | the move's own guard backup was local, on his PC, and closer |
-| `#drvcl`'s prose said Calendar was in Testing | "her consent lapses on the 12th" | 14 consecutive nightly backups on the same project disprove it |
+| What the item asked of him | What had actually happened |
+|---|---|
+| paste three auth mail templates | a hook had shipped that bypasses templates entirely — and makes one of the three impossible to use |
+| his production Worker deploy | it had ridden in with an ordinary release days earlier |
+| copy two pictures, deploy, then repoint | a Drive migration had already done all three |
+| connect Drive as a second shelter's Admin | it was already connected, and had been for days |
+| create a Cloudflare token | set in all three environments, and in all three env files |
+| a console press only a product admin can do | streams had been granting themselves that right since November |
+| his hardware key, to decrypt a credential | an earlier session had extracted it and left it on disk |
 
-**The tell is the same every time: the second statement is about a wider subject than the first.** A row
-is not a credential. A folder id is not a backup system. A dump is not *the* dump. An item's prose is not
-a measurement. **Before writing a conclusion, name the subject of the sentence and ask whether that is
-the thing that was measured.**
+**None was wrong when written.** Each was true, then something else changed — a hook went live, a
+migration ran, a release shipped — **and nothing told the item.** The backlog has no mechanism for an
+item to learn that its premise has moved. **You are that mechanism.**
 
-**And the fifth was about a person, which is the one no check would catch.** Having binned her files,
-this round wrote that the Director was "exactly the person who then opens Google's app list and tidies
-up", and built priority on it. Lutan: *"she does not even know how to revoke access unless I show her."*
-**A measurement about a system comes from the system; a prediction about a person comes from whoever
-knows them.** He was in the conversation the whole time.
+**The asymmetry is the part to correct.** When a session is unsure who owns a step, it writes "his
+hands". That is the safe-feeling choice and it is wrong: it costs a person's attention, and a list that
+mixes real blockers with phantoms makes the real ones impossible to pick out.
 
-## A READING THAT A PERMISSION GUARANTEES PROVES NOTHING — THE BEST THING IN THIS ROUND
+## AGE IS NOT THE MECHANISM. READING THE ITEM INSTEAD OF THE SYSTEM IS.
 
-Five folders refused to be trashed with `403 write access to all of the children`. To find out whether
-they held the Director's own files, this round listed their children and found **every one belonged to
-the move**. That looked like proof the folders were ours alone.
+One item was rewritten **that same morning** by a live stream, putting on his list a task that had been
+completed the evening before. The stream read the item's prose, which was stale by a day, and wrote
+"left (his hands)" from it.
 
-**It was guaranteed by the token.** A `drive.file`-scoped token can only *see* files the app created, so
-"no foreign children" was the only answer that listing could ever return. **The check could not have
-failed.** A check that cannot fail is not evidence, and this one was one sentence from being written
-into a decision file as a finding.
+**So "re-check old items" is the wrong rule.** A freshly written item can be stale on arrival.
+**The rule is: before writing that anything is his, read the live system.**
 
-**Generalise it, because the shape recurs:** whenever a query runs under a restriction, ask what the
-restriction excludes from the *answer*, not just from the action. The same trap is latent anywhere this
-repo reads through RLS, a card-scoped session or a scoped token and reports what it found.
+## THE FIVE CHECKS THAT ANSWER "IS THIS STILL TRUE?"
 
-## LUTAN'S OWN ACCOUNT IS EVIDENCE, AND IT BEAT INFERENCE FIVE TIMES
+All cheap, all read-only, all usable from the main checkout.
 
-*"The backup were put onto my pc not into drive"* — correct, and `checkBackupFile()` proves it: a
-production move accepts only a `--local` dump, which uploads nothing. This round had searched Drive and
-concluded from finding something there. *"I thought the project has already been published?"* — correct.
-*"She connected the calendar to her gmail account"* — unmeasurable from here, and true. *"It
-automatically downgrades the ram if I downgrade the storage"* — a configurator behaviour no amount of
-price-reading would have surfaced.
+1. **Is the code on `main`?** `git grep -l <symbol> origin/main -- src/`
+2. **Is it in what production RUNS?** Get the deployed sha from `https://<host>/api/version` — never from a
+   release note — then `git merge-base --is-ancestor <commit> <sha>`.
+3. **Does the live address answer, and where does it end up?** `curl -sL -o /dev/null -w "%{url_effective} %{http_code}"`.
+   **Follow the redirects.** A `307` to `/login` is a finding, not a failure to load.
+4. **Is the secret really set?** `npx.cmd wrangler secret list --env <env>` lists the NAMES. For anything the
+   Pi serves, read the Pi's own env too — see below.
+5. **Has someone already done it?** Read the row. On dev/test, a `read_only` query through the Supabase
+   Management API; on production, only the allow-listed scripts, run bare.
 
-**Where he reports something he saw or did, take it and move on.** An earlier draft hedged his calendar
-statement as "not measured", which was the wrong kind of caution: there is no read-only script for
-`shelter_calendar_credentials`, so his account is the best evidence that exists, not a weak substitute
-for one.
+## WHICH MACHINE SERVES THE ROUTE DECIDES WHERE A SECRET MUST LIVE
 
-## DESTRUCTIVE WORK IN SOMEONE ELSE'S ACCOUNT
+`curl -s -o /dev/null -D - <url>` and read **`x-lanna-served-by`**. If it says `pi`, the app is being served
+by the Raspberry Pi and **Worker secrets alone prove nothing** — the Pi reads its own `.env.production.local`,
+regenerated by `scripts/pi/write-env.mjs`.
 
-Done on his explicit *"Yes, trash it"*, after a read-only go/no-go. The shape is worth copying:
+This round, an item said "set the two Worker secrets", both were set, and a correctly signed request was
+still refused — because the machine doing the work had never heard of them. **Before believing a secret is
+in place, know which machine needs it.**
 
-- **Recover, test, then act.** Mint a token and *read* something first. If consent has lapsed you learn
-  it in seconds instead of mid-run.
-- **Verify the target by name and owner in the same script that writes**, and refuse on mismatch. An id
-  from a map is not a target until the thing at that id is what you expect.
-- **Trash, never purge.** 30 days of recoverability is the difference between a mistake and an incident.
-- **Whole-folder deletion is not available** under `drive.file`: `files.update {trashed:true}` on a root
-  fails `403` before touching anything. It has to be done leaf-first from the move's own id map.
-- **Leave what refuses.** Five items still refuse, repeatably, and whether they hold her files cannot be
-  established (above). Empty folders occupy no storage, so there is nothing to win by pushing.
-- **Delete the recovered credential and the plaintext dump the moment they are done with**, and say so.
+## A `404` CAN BE EVIDENCE THAT SOMETHING WORKED
 
-**Unfinished, deliberately:** her space does not come back until the binned items are purged, which must
-be done **by id, never `files.emptyTrash`**, which would take anything of hers in the bin with it.
+A migration script that reads as the account a move came *from* will answer `404 File not found` for every
+file the move succeeded in relocating. **That is the proof, not the fault.** Confirm with the live URL that
+serves the file, never with the old tool's read.
 
-## COSTING HARDWARE: NEVER FROM MEMORY, AND THE QUESTION IS WHAT IS WELDED IN
+## WHEN HE SAYS IT DOES NOT WORK, HIS CLICK BEATS YOUR CODE READ
 
-This round priced a machine for the local model and **every recollection it started with was stale or
-wrong** — a used 3090 turned out to cost more than his whole budget, the card generation it recommended
-is end-of-life, and the Mac configuration it quoted does not exist at that price. **Search every
-figure.** Prices, availability and product lines move faster than anything else this backlog touches.
+Three explanations were written into one item from reading source, with confidence, and **all three were
+overturned** — twice by him trying it, once by him copying two addresses out of a mail and finding them
+identical.
 
-**The framing that actually decided it, and which generalises:** separate what can be changed later
-cheaply from what is welded in at purchase. Storage is fixable with an external drive; soldered memory
-never is; a graphics card can be swapped and holds resale value. **Put the money where the decision is
-irreversible, and let a measurement decide that one.**
+**Ask for the artefact.** The address from the bar, the part after the `#`, the copied link, the header. A
+sentence of reasoning is not evidence and does not survive the next click.
 
-**And the recommendation that outlived three reversals:** the accuracy test needs no hardware at all.
-Ground truth already exists — loaded blood tests sit beside their own files, and `attachments` labels
-every resident photo with its resident — so a candidate model can be scored automatically, on a laptop,
-before a baht is spent. **Accuracy does not depend on speed; buy hardware for speed only.**
+## THE FOLD-IN RACES A PRODUCTION DEPLOY — READ `#dprac`
 
-## MECHANICAL THINGS THAT COST TIME THIS ROUND
+A `git merge backlog` into `main` during a production build makes the deploy refuse, because it re-checks
+the checkout between build and upload. It cost presses on two consecutive releases, and the second failure
+was caused by **the commit that filed the item describing it**.
 
-- **Backlog ids are exactly five lowercase alphanumerics** (`check-backlog-ids.mjs`, its `ITEM` regex).
-  A four-character id fails the pre-commit hook with "no id", which reads like a missing marker rather
-  than a malformed one.
-- **The artifact publish will 409** when another session has published since your `get_artifact`. Before
-  overwriting, check `origin/main` has not moved past the commit you generated from; if it has not,
-  yours is current and you republish on the live `base_version`.
-- **A peer session can be archived mid-conversation**, after which `SendMessage` refuses it outright. A
-  correction to something you told a stream is worth sending *immediately*, not after the next task.
-- **`start_session` is refused while Lutan is on Remote Control** — no card can be shown, so a proposal
-  has to be made in prose instead.
-- **Chained `rm` commands are blocked** by the safety check even when each target is innocuous; issue
-  them one at a time, and a top-level folder cannot be removed at all.
+- **Before `git merge backlog` into `main`, check nothing is deploying.** A stream's `next dev` is not a
+  deploy; look for `deploy.mjs` or an OpenNext build.
+- **Cross-session messages START A TURN in the receiving session.** Asking three sessions to hold still wakes
+  the three sessions that can move `main`. Coordination is not free and is not a guarantee.
+- **The guarantee is a no-op:** when `backlog` is already an ancestor of `main`, the merge cannot move
+  anything, whoever runs it.
 
-## STATE, RE-READ EVERY TIME
+## TWO CHECKERS THAT WILL BOUNCE YOUR COMMIT
 
-- **The hardware decision is live and nearly closed.** A complete used build in Bangkok at ฿42,000 —
-  i5-14400F, **RTX 5060 Ti 16 GB**, 16 GB DDR5, 1 TB NVMe, 750 W — was put to him and recommended, with
-  advice to negotiate toward ฿37,000–38,000 and to verify the card is the 16 GB variant at the viewing.
-  **He had not bought it when this was written.** `#z04wr` carries the reasoning and has already been
-  corrected once for a price that turned out not to exist; **re-read it rather than trusting this line.**
-- **Items filed this round:** `#bktok`, `#fchat`, `#xtrac`, `#imatc`, `#clmod`, `#adnav`. **Ticked:** `#drvcl`, on
-  his account that the Director pressed Connect. **Unparked:** `#z04wr`. **Count the open items
-  yourself.**
-- **One correction is owed in the repo and is not done:**
-  `docs/decisions/2026-12-06-drive-sharing-live-tree.md` on `main` says *"Revoking the app in her Google
-  account is harmless to the app"*. That is now false — the shelter's calendar is on her account — and
-  the sentence came from this session, via a message to the stream that wrote #2133. It needs a small
-  docs PR, and the *"delete first, disconnect second"* note in
-  `2026-12-06-drive-move-to-platform-account.md` wants marking superseded in the same change.
-  **Not urgent:** the failure path is an adviser reading it, not a click of hers.
-- **Nothing sets `ASSISTANT_LLM_*` in `.env.deploy.production`**, so the assistant's language half is not
-  running in production at all. Three of the four model uses now on the list need a **vision** model, and
-  `docs/self-hosted-model-runbook.md` has none in its candidate table and is written for Windows.
-- **The backlog page is republished** from `scripts/gen-backlog.mjs`, with both `git rev-list` counts
-  between `origin/main` and `origin/backlog` reading `0` first. Republishing is part of a round, not a
-  favour afterwards.
+Both rejected commits this round; the pre-commit hook prints the reason and the fix.
+
+- **An id is exactly five lowercase alphanumerics.** Four characters is rejected.
+- **A short name is three to six words.** Seven is rejected.
+
+## WRITE THE CHECK, NOT THE CONCLUSION
+
+Several items said "left: his hands" where the honest content was "nobody has established X". **Those are
+different sentences and only one of them is actionable.** If the next step is a measurement, write the
+measurement — with the command — and leave the ownership until the answer is in.
