@@ -1,5 +1,7 @@
 {
+  "wpubl": "Four presses to publish, two screens",
   "83137": "Per-environment deploy secrets",
+  "evart": "Event artwork and start time",
   "slow5": "Assistant steps over the cap",
   "ttrim": "Fewer tools per assistant call",
   "tapcd": "Print sheet for resident tap cards",
@@ -256,5 +258,9 @@
   "vwown": "Dev view owned by postgres",
   "dprac": "Deploy and fold-in collide",
   "mgnav": "Group Management and Operations tiles",
-  "gconn": "Google connect off the front page"
+  "gconn": "Google connect off the front page",
+  "rcchn": "Run the day over Remote Control",
+  "ainav": "An AI navigator as Admin's home",
+  "bdate": "How precisely a date is known",
+  "slocn": "Suppliers need branches"
 }
