@@ -13,6 +13,7 @@ import {
   syncProjectFolderMove,
   syncProjectFolderRename,
 } from "@/lib/projects/drive-sync";
+import { withLabel, type Labels } from "@/lib/i18n/labels";
 
 type ProjectOutcome = {
   driveWarning?: string | null;
@@ -61,6 +62,12 @@ function revalidateFolder(folderId: string | null, parentId: string | null) {
   if (parentId) revalidatePath(`/projects/${parentId}`);
 }
 
+/** The folder's stored labels, read first so saving the Thai name keeps every other language. */
+async function currentFolderLabels(supabase: Awaited<ReturnType<typeof createClient>>, folderId: string): Promise<Labels> {
+  const { data } = await supabase.from("project_folders").select("labels").eq("id", folderId).maybeSingle<{ labels: Labels }>();
+  return data?.labels ?? null;
+}
+
 export async function createProjectFolder(
   parentId: string,
   formData: FormData,
@@ -84,7 +91,7 @@ export async function createProjectFolder(
         top_level_category: "Miscellaneous",
         parent_folder_id: parentId,
         name,
-        name_th: str(formData, "nameTh"),
+        labels: withLabel(null, "name", "th", str(formData, "nameTh")),
         created_by: user?.id ?? null,
       })
       .select("id")
@@ -112,9 +119,10 @@ export async function renameProjectFolder(
     const name = str(formData, "name");
     if (!name) return refuse(t.projects.errors.nameRequired);
 
+    const current = await currentFolderLabels(supabase, folderId);
     const { data, error } = await supabase
       .from("project_folders")
-      .update({ name, name_th: str(formData, "nameTh") })
+      .update({ name, labels: withLabel(current, "name", "th", str(formData, "nameTh")) })
       .eq("id", folderId)
       .select("id, parent_folder_id")
       .returns<{ id: string; parent_folder_id: string | null }[]>();
@@ -145,10 +153,11 @@ export async function updateProjectFolderInfo(
 
     // projects.publish owns the website switch (0182): without it the form leaves is_public as it is.
     const canPublish = can(await loadPermissions(), "projects.publish");
+    const current = await currentFolderLabels(supabase, folderId);
     const { data, error } = await supabase
       .from("project_folders")
       .update({
-        name_th: str(formData, "nameTh"),
+        labels: withLabel(current, "name", "th", str(formData, "nameTh")),
         summary: str(formData, "summary"),
         project_date: projectDate,
         location: str(formData, "location"),
