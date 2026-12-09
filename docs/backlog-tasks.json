@@ -404,6 +404,11 @@
       "detail": "Then the app streams — the 158 src/ and worker/ files the 0509 decision file lists with line numbers",
       "blockedBy": "mulng.1",
       "since": "2026-12-09"
+    },
+    {
+      "state": "buildable",
+      "text": "View migration: add labels to the public_* (site_content, site_content_photos, resident_profiles, resident_cards, enclosures, projects, impact_figures), picker_*, stock_*, medication_list_*, project_folder_summary views, my_permissions() role name and label_translations(), then move their readers (list in docs/decisions/2026-12-09-labels-callers-rest.md)",
+      "since": "2026-12-09"
     }
   ],
   "mhtml": [
