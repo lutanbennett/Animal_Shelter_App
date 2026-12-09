@@ -61,7 +61,7 @@ export async function createImmunizationType(
     const { error } = await supabase.from("immunization_types").insert({
       name,
       // Optional: empty means Thai readers see the English (0166).
-      name_th: (formData.get("nameTh") as string | null)?.trim() || null,
+      labels: ((formData.get("nameTh") as string | null)?.trim() || null) ? { name: { th: (formData.get("nameTh") as string).trim() } } : {},
       is_mandatory: isMandatory,
       interval_months: interval.value,
       cost: cost.value,
@@ -109,13 +109,16 @@ export async function updateImmunizationType(
     if (fields.stockOnHand != null && !(fields.stockOnHand >= 0)) {
       return refuse(t.admin.immunizationTypes.errors.stockInvalid);
     }
+    // Merge the Thai key into labels so other languages' keys survive (0506's trigger copies it to _th).
+    const { data: cur } = await supabase.from("immunization_types").select("labels").eq("id", id).maybeSingle<{ labels: Record<string, Record<string, string>> | null }>();
+    const { th: _oldTh, ...nameRest } = cur?.labels?.name ?? {};
     const { error } = await supabase
       .from("immunization_types")
       .update({
         // Only named when it changed: the trigger restamps the count whenever it is in the SET list.
         ...(fields.stockOnHand !== undefined ? { stock_on_hand: fields.stockOnHand } : {}),
         name: fields.name.trim(),
-        name_th: fields.nameTh.trim() || null,
+        labels: { ...cur?.labels, name: { ...nameRest, ...((fields.nameTh.trim()) ? { th: fields.nameTh.trim() } : {}) } },
         is_mandatory: fields.isMandatory,
         interval_months: fields.intervalMonths,
         cost: cost.value,

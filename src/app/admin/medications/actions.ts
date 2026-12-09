@@ -86,7 +86,7 @@ export async function createMedication(
     if (!name) return refuse(t.management.medications.errors.nameRequired);
     const doseUnit = await medicineUnit(optional(formData.get("doseUnit")));
     if (!doseUnit) return refuse(t.management.medications.errors.unitInvalid);
-    const { error } = await supabase.from("medication").insert({ name, name_th: optional(formData.get("nameTh")), dose_unit: doseUnit });
+    const { error } = await supabase.from("medication").insert({ name, labels: optional(formData.get("nameTh")) ? { name: { th: optional(formData.get("nameTh")) } } : {}, dose_unit: doseUnit });
     if (error) return refuse(error.message);
 
     revalidateMedicationPages();
@@ -113,7 +113,10 @@ export async function updateMedicationDefinition(
     if (!name) return refuse(t.management.medications.errors.nameRequired);
     const doseUnit = await medicineUnit(optional(fields.doseUnit));
     if (!doseUnit) return refuse(t.management.medications.errors.unitInvalid);
-    const { error } = await supabase.from("medication").update({ name, name_th: optional(fields.nameTh), dose_unit: doseUnit }).eq("id", id);
+    // Merge the Thai key into labels so other languages' keys survive (0506's trigger copies it to _th).
+    const { data: cur } = await supabase.from("medication").select("labels").eq("id", id).maybeSingle<{ labels: Record<string, Record<string, string>> | null }>();
+    const { th: _oldTh, ...nameRest } = cur?.labels?.name ?? {};
+    const { error } = await supabase.from("medication").update({ name, labels: { ...cur?.labels, name: { ...nameRest, ...((optional(fields.nameTh)) ? { th: optional(fields.nameTh) } : {}) } }, dose_unit: doseUnit }).eq("id", id);
     if (error) return refuse(error.message);
     revalidateMedicationPages();
     return { ok: true };

@@ -61,7 +61,7 @@ export async function createBloodTestType(
     if (!name) return refuse(t.admin.bloodTestTypes.errors.nameRequired);
     // Optional: an empty Thai name means Thai readers see the English (0166).
     const nameTh = (formData.get("nameTh") as string | null)?.trim() || null;
-    const { error } = await supabase.from("blood_test_types").insert({ name, name_th: nameTh });
+    const { error } = await supabase.from("blood_test_types").insert({ name, labels: nameTh ? { name: { th: nameTh } } : {} });
 
     if (error) return refuse(error.message);
 
@@ -82,9 +82,12 @@ export async function updateBloodTestType(
 
     const name = fields.name.trim();
     if (!name) return refuse(t.admin.bloodTestTypes.errors.nameRequired);
+    // Merge the Thai key into labels so other languages' keys survive (0506's trigger copies it to _th).
+    const { data: cur } = await supabase.from("blood_test_types").select("labels").eq("id", id).maybeSingle<{ labels: Record<string, Record<string, string>> | null }>();
+    const { th: _oldTh, ...nameRest } = cur?.labels?.name ?? {};
     const { error } = await supabase
       .from("blood_test_types")
-      .update({ name, name_th: fields.nameTh.trim() || null })
+      .update({ name, labels: { ...cur?.labels, name: { ...nameRest, ...((fields.nameTh.trim()) ? { th: fields.nameTh.trim() } : {}) } } })
       .eq("id", id);
 
     if (error) return refuse(error.message);
