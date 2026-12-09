@@ -9,18 +9,21 @@
   "gwsmc": [
     {
       "state": "buildable",
-      "text": "Read the GWS API Policies and the Google APIs Terms of Service, which the Addendum incorporates by reference and nobody has read",
+      "text": "Read the GWS API Policies and the Google APIs Terms of Service, which the…",
+      "detail": "Read the GWS API Policies and the Google APIs Terms of Service, which the Addendum incorporates by reference and nobody has read",
       "since": "2026-12-09"
     },
     {
       "state": "buildable",
-      "text": "Classify each Drive caller as AI-driven or not: upload-blood-work.mjs, the nightly mirror, src/lib/**/drive.ts",
+      "text": "Classify each Drive caller as AI-driven or not",
+      "detail": "Classify each Drive caller as AI-driven or not: upload-blood-work.mjs, the nightly mirror, src/lib/**/drive.ts",
       "since": "2026-12-09"
     },
     {
       "state": "decision",
       "by": "lutan",
-      "text": "Decide whether the Pi mirror may keep a closed shelter's Drive copy, against item 2(d)",
+      "text": "Decide whether the Pi mirror may keep a closed shelter's Drive copy, against…",
+      "detail": "Decide whether the Pi mirror may keep a closed shelter's Drive copy, against item 2(d)",
       "blockedBy": "gwsmc.1",
       "since": "2026-12-09"
     }
@@ -28,12 +31,14 @@
   "mvdmp": [
     {
       "state": "buildable",
-      "text": "Run the count with production credentials from the main checkout (a worktree has no .env.deploy.production): _count.mjs production GOOGLE_OAUTH and BACKUP_GOOGLE_OAUTH, plus node scripts/check-backup-reach.mjs --env production; add the figures to docs/decisions/2026-12-09-dump-copies-count.md",
+      "text": "Run the count with production credentials from the main checkout (a worktree…",
+      "detail": "Run the count with production credentials from the main checkout (a worktree has no .env.deploy.production): _count.mjs production GOOGLE_OAUTH and BACKUP_GOOGLE_OAUTH, plus node scripts/check-backup-reach.mjs --env production; add the figures to docs/decisions/2026-12-09-dump-copies-count.md",
       "since": "2026-12-09"
     },
     {
       "state": "person",
-      "text": "Director's account has no token we hold: someone signed in to it searches Drive and its bin for lannacare-production-",
+      "text": "Director's account has no token we hold",
+      "detail": "Director's account has no token we hold: someone signed in to it searches Drive and its bin for lannacare-production-",
       "since": "2026-12-09"
     }
   ],
@@ -45,7 +50,8 @@
     },
     {
       "state": "buildable",
-      "text": "Then design the per-language cards; the three translation cards are still language-blind",
+      "text": "Then design the per-language cards",
+      "detail": "Then design the per-language cards; the three translation cards are still language-blind",
       "blockedBy": "intpl.1",
       "since": "2026-12-09"
     }
@@ -68,7 +74,8 @@
     },
     {
       "state": "lutan",
-      "text": "In an elevated PowerShell, pin the NordLynx metric above Ethernet 2 or give it resolvers — the fault state is live now",
+      "text": "In an elevated PowerShell, pin the NordLynx metric above Ethernet 2 or give it resolvers",
+      "detail": "In an elevated PowerShell, pin the NordLynx metric above Ethernet 2 or give it resolvers — the fault state is live now",
       "since": "2026-12-09"
     }
   ],
@@ -95,12 +102,14 @@
   "mzu7v": [
     {
       "state": "lutan",
-      "text": "Delete the broken flat `rest:` block from configuration.yaml on the Home Assistant Green",
+      "text": "Delete the broken flat `rest:` block from configuration.yaml on the Home…",
+      "detail": "Delete the broken flat `rest:` block from configuration.yaml on the Home Assistant Green",
       "since": "2026-12-09"
     },
     {
       "state": "lutan",
-      "text": "Walk through Uptime Kuma, Glances on the Pi, the dashboard and the endpoint-token automation — an evening, not a coffee break",
+      "text": "Walk through Uptime Kuma, Glances on the Pi, the dashboard and the…",
+      "detail": "Walk through Uptime Kuma, Glances on the Pi, the dashboard and the endpoint-token automation — an evening, not a coffee break",
       "since": "2026-12-09"
     }
   ],
@@ -137,7 +146,8 @@
     },
     {
       "state": "buildable",
-      "text": "Any report grouping by a period says how many rows are less precise than the grouping",
+      "text": "Any report grouping by a period says how many rows are less precise than the…",
+      "detail": "Any report grouping by a period says how many rows are less precise than the grouping",
       "since": "2026-12-09"
     },
     {
@@ -149,17 +159,20 @@
   "bcats": [
     {
       "state": "stream",
-      "text": "Blocked on #bdate's APP half (an undated bill still cannot be filed or imported) and on #slocn's matching (the ~303 old strings, and the import by branch id). Both PRs say so in their own bodies — #2233 and #2235 shipped the schema and the screens only",
+      "text": "Blocked on #bdate's APP half (an undated bill still cannot be filed or…",
+      "detail": "Blocked on #bdate's APP half (an undated bill still cannot be filed or imported) and on #slocn's matching (the ~303 old strings, and the import by branch id). Both PRs say so in their own bodies — #2233 and #2235 shipped the schema and the screens only",
       "since": "2026-12-09"
     },
     {
       "state": "lutan",
-      "text": "Read what bill_kinds is actually called on the live site, Bills → Settings. Shelter data, so it cannot be read from a dev machine; doable at any time and needed before the map",
+      "text": "Read what bill_kinds is actually called on the live site, Bills → Settings",
+      "detail": "Read what bill_kinds is actually called on the live site, Bills → Settings. Shelter data, so it cannot be read from a dev machine; doable at any time and needed before the map",
       "since": "2026-12-09"
     },
     {
       "state": "buildable",
-      "text": "Map their nine hand-made labels to kinds; two of the nine would be refused outright today",
+      "text": "Map their nine hand-made labels to kinds",
+      "detail": "Map their nine hand-made labels to kinds; two of the nine would be refused outright today",
       "blockedBy": "bcats.1",
       "since": "2026-12-09"
     }
@@ -167,12 +180,14 @@
   "y1dqu": [
     {
       "state": "person",
-      "text": "A Thai speaker does the week's read; docs/thai-read-progress.md holds the position and the exact command",
+      "text": "A Thai speaker does the week's read",
+      "detail": "A Thai speaker does the week's read; docs/thai-read-progress.md holds the position and the exact command",
       "since": "2026-12-09"
     },
     {
       "state": "buildable",
-      "text": "Make this a recurring routine rather than an open item, which by its own words can never be ticked",
+      "text": "Make this a recurring routine rather than an open item, which by its own words…",
+      "detail": "Make this a recurring routine rather than an open item, which by its own words can never be ticked",
       "since": "2026-12-09"
     }
   ],
@@ -192,7 +207,8 @@
   "9b0vq": [
     {
       "state": "event",
-      "text": "Wait for #bcats to import the 1,133 categorised bills (2024-2026) that arrived 2026-12-09",
+      "text": "Wait for #bcats to import the 1,133 categorised bills (2024-2026) that arrived…",
+      "detail": "Wait for #bcats to import the 1,133 categorised bills (2024-2026) that arrived 2026-12-09",
       "since": "2026-12-09"
     },
     {
@@ -205,7 +221,8 @@
   "ainav": [
     {
       "state": "parked",
-      "text": "Parked by Lutan; finish the assistant first (#slow5), with #mgnav's menu as the floor under it",
+      "text": "Parked by Lutan; finish the assistant first (#slow5), with #mgnav's menu as the…",
+      "detail": "Parked by Lutan; finish the assistant first (#slow5), with #mgnav's menu as the floor under it",
       "since": "2026-12-09"
     }
   ],
@@ -213,7 +230,8 @@
     {
       "state": "decision",
       "by": "lutan",
-      "text": "One word: (a) measure on the machine the live app will actually use, (b) try a smaller model, or (c) raise the per-step cap. Same decision as #z04wr",
+      "text": "One word: (a) measure on the machine the live app will actually use, (b) try a…",
+      "detail": "One word: (a) measure on the machine the live app will actually use, (b) try a smaller model, or (c) raise the per-step cap. Same decision as #z04wr",
       "since": "2026-12-09"
     }
   ],
@@ -224,20 +242,23 @@
     },
     {
       "state": "buildable",
-      "text": "Run run.mjs --mode copied on a quiet PC — a local model does not share this machine with a build (#aiqpc)",
+      "text": "Run run.mjs --mode copied on a quiet PC",
+      "detail": "Run run.mjs --mode copied on a quiet PC — a local model does not share this machine with a build (#aiqpc)",
       "since": "2026-12-09"
     }
   ],
   "imatc": [
     {
       "state": "buildable",
-      "text": "Measure top-1 and top-5 accuracy against the photos already in the database, on hardware already owned",
+      "text": "Measure top-1 and top-5 accuracy against the photos already in the database, on…",
+      "detail": "Measure top-1 and top-5 accuracy against the photos already in the database, on hardware already owned",
       "since": "2026-12-09"
     },
     {
       "state": "decision",
       "by": "lutan",
-      "text": "Then decide whether the figure justifies building the shortlist into the upload flow",
+      "text": "Then decide whether the figure justifies building the shortlist into the upload…",
+      "detail": "Then decide whether the figure justifies building the shortlist into the upload flow",
       "blockedBy": "imatc.1",
       "since": "2026-12-09"
     }
@@ -245,7 +266,8 @@
   "xtrac": [
     {
       "state": "buildable",
-      "text": "Score a candidate local model field by field against the blood tests already held, Thai and English separately",
+      "text": "Score a candidate local model field by field against the blood tests already…",
+      "detail": "Score a candidate local model field by field against the blood tests already held, Thai and English separately",
       "since": "2026-12-09"
     },
     {
@@ -259,7 +281,8 @@
   "fchat": [
     {
       "state": "buildable",
-      "text": "Establish whether the machine serving the app can run a model fast enough: no ASSISTANT_LLM_* value is set in any env file, dev included (measured 2026-12-09)",
+      "text": "Establish whether the machine serving the app can run a model fast enough",
+      "detail": "Establish whether the machine serving the app can run a model fast enough: no ASSISTANT_LLM_* value is set in any env file, dev included (measured 2026-12-09)",
       "since": "2026-12-09"
     },
     {
@@ -269,7 +292,8 @@
     },
     {
       "state": "buildable",
-      "text": "Then turn a sentence into a filter, with a test proving a login holding only the browse card gets an empty list",
+      "text": "Then turn a sentence into a filter, with a test proving a login holding only…",
+      "detail": "Then turn a sentence into a filter, with a test proving a login holding only the browse card gets an empty list",
       "blockedBy": "fchat.2",
       "since": "2026-12-09"
     }
@@ -277,19 +301,22 @@
   "updct": [
     {
       "state": "parked",
-      "text": "Parked by Lutan until a facility has actually tried the new door; the evidence is somebody's use of it, not the passage of weeks",
+      "text": "Parked by Lutan until a facility has actually tried the new door",
+      "detail": "Parked by Lutan until a facility has actually tried the new door; the evidence is somebody's use of it, not the passage of weeks",
       "since": "2026-12-09"
     }
   ],
   "stgor": [
     {
       "state": "buildable",
-      "text": "Read one real sweep report — staged-orphan-sweep has run daily and was ok 15h before 2026-12-09",
+      "text": "Read one real sweep report",
+      "detail": "Read one real sweep report — staged-orphan-sweep has run daily and was ok 15h before 2026-12-09",
       "since": "2026-12-09"
     },
     {
       "state": "buildable",
-      "text": "Choose the age, record it in the decision file, then switch STAGED_SWEEP_REMOVE on",
+      "text": "Choose the age, record it in the decision file, then switch STAGED_SWEEP_REMOVE…",
+      "detail": "Choose the age, record it in the decision file, then switch STAGED_SWEEP_REMOVE on",
       "blockedBy": "stgor.1",
       "since": "2026-12-09"
     }
@@ -298,7 +325,8 @@
     {
       "state": "decision",
       "by": "lutan",
-      "text": "One word: buy a model machine or not. It is a workbench, not the app's model server",
+      "text": "One word: buy a model machine or not",
+      "detail": "One word: buy a model machine or not. It is a workbench, not the app's model server",
       "since": "2026-12-09"
     },
     {
@@ -309,7 +337,8 @@
     },
     {
       "state": "buildable",
-      "text": "Fix the malformed title: it opens with four asterisks, so it parses as empty and the title check passes it",
+      "text": "Fix the malformed title",
+      "detail": "Fix the malformed title: it opens with four asterisks, so it parses as empty and the title check passes it",
       "since": "2026-12-09"
     }
   ],
@@ -320,7 +349,8 @@
     },
     {
       "state": "buildable",
-      "text": "Send recovery through our own /auth/confirm, built together with #rstsk so a completed recovery lands on set-a-new-password and never a plain session",
+      "text": "Send recovery through our own /auth/confirm, built together with #rstsk so a…",
+      "detail": "Send recovery through our own /auth/confirm, built together with #rstsk so a completed recovery lands on set-a-new-password and never a plain session",
       "since": "2026-12-09"
     }
   ],
@@ -331,7 +361,8 @@
     },
     {
       "state": "buildable",
-      "text": "Serve a shelter's stored logo from a public route, used by chooseMailLogo() and loginLogo(). Lutan's ruling: if a logo is stored it must be used — no website state, host probe or resolution step may deny it",
+      "text": "Serve a shelter's stored logo from a public route, used by chooseMailLogo() and…",
+      "detail": "Serve a shelter's stored logo from a public route, used by chooseMailLogo() and loginLogo(). Lutan's ruling: if a logo is stored it must be used — no website state, host probe or resolution step may deny it",
       "since": "2026-12-09"
     },
     {
@@ -345,7 +376,8 @@
     {
       "state": "decision",
       "by": "lutan",
-      "text": "Decide whether the three rules, the CI check and the unpriced arrival build still stand, now the Addendum turns out to govern how a tool ACCESSES Workspace rather than whether AI may read a stored file",
+      "text": "Decide whether the three rules, the CI check and the unpriced arrival build…",
+      "detail": "Decide whether the three rules, the CI check and the unpriced arrival build still stand, now the Addendum turns out to govern how a tool ACCESSES Workspace rather than whether AI may read a stored file",
       "since": "2026-12-09"
     },
     {
@@ -363,7 +395,8 @@
     },
     {
       "state": "buildable",
-      "text": "Then the app streams — the 158 src/ and worker/ files the 0509 decision file lists with line numbers",
+      "text": "Then the app streams",
+      "detail": "Then the app streams — the 158 src/ and worker/ files the 0509 decision file lists with line numbers",
       "blockedBy": "mulng.1",
       "since": "2026-12-09"
     }
@@ -397,7 +430,8 @@
     },
     {
       "state": "lutan",
-      "text": "Transfer the repository to cooperjaidee09 and re-add the six Actions secrets before the next CI run, or CI is red",
+      "text": "Transfer the repository to cooperjaidee09 and re-add the six Actions secrets…",
+      "detail": "Transfer the repository to cooperjaidee09 and re-add the six Actions secrets before the next CI run, or CI is red",
       "since": "2026-12-09"
     },
     {
@@ -407,7 +441,8 @@
     },
     {
       "state": "buildable",
-      "text": "Write a reader script: no command can re-check who owns a Supabase or Google project, which is why this was mis-briefed",
+      "text": "Write a reader script",
+      "detail": "Write a reader script: no command can re-check who owns a Supabase or Google project, which is why this was mis-briefed",
       "since": "2026-12-09"
     }
   ],
@@ -419,7 +454,8 @@
     },
     {
       "state": "buildable",
-      "text": "Then run the order in docs/platform-rename-order.md, option (a), keeping test.lannacare.org and uat.lannacare.org",
+      "text": "Then run the order in docs/platform-rename-order.md, option (a), keeping…",
+      "detail": "Then run the order in docs/platform-rename-order.md, option (a), keeping test.lannacare.org and uat.lannacare.org",
       "blockedBy": "rnmcp.1",
       "since": "2026-12-09"
     }
@@ -431,12 +467,14 @@
     },
     {
       "state": "buildable",
-      "text": "Give backfill-file-sizes.mjs an --env flag and a checkEnvironment guard; it has neither, so any env file silently decides which database it writes to",
+      "text": "Give backfill-file-sizes.mjs an --env flag and a checkEnvironment guard",
+      "detail": "Give backfill-file-sizes.mjs an --env flag and a checkEnvironment guard; it has neither, so any env file silently decides which database it writes to",
       "since": "2026-12-09"
     },
     {
       "state": "buildable",
-      "text": "Add uses_platform_storage and storage_counted_at to list-shelters.mjs, and read production once",
+      "text": "Add uses_platform_storage and storage_counted_at to list-shelters.mjs, and read…",
+      "detail": "Add uses_platform_storage and storage_counted_at to list-shelters.mjs, and read production once",
       "since": "2026-12-09"
     },
     {
@@ -473,21 +511,24 @@
   "el9zw": [
     {
       "state": "parked",
-      "text": "Build the lint guard only if a function-valued prop crosses a client boundary again; the trigger is a second occurrence, not elapsed time",
+      "text": "Build the lint guard only if a function-valued prop crosses a client boundary again",
+      "detail": "Build the lint guard only if a function-valued prop crosses a client boundary again; the trigger is a second occurrence, not elapsed time",
       "since": "2026-12-09"
     }
   ],
   "shres": [
     {
       "state": "parked",
-      "text": "Build only on bulk damage actually happening, or a shelter or contract asking for a point-in-time guarantee; neither has",
+      "text": "Build only on bulk damage actually happening, or a shelter or contract asking…",
+      "detail": "Build only on bulk damage actually happening, or a shelter or contract asking for a point-in-time guarantee; neither has",
       "since": "2026-12-09"
     }
   ],
   "gcln7": [
     {
       "state": "parked",
-      "text": "Keep the old sign-in client. Revisit only if the move is old enough that a revert is implausible, or the client is seen being used",
+      "text": "Keep the old sign-in client",
+      "detail": "Keep the old sign-in client. Revisit only if the move is old enough that a revert is implausible, or the client is seen being used",
       "since": "2026-12-09"
     }
   ],
@@ -498,7 +539,8 @@
     },
     {
       "state": "buildable",
-      "text": "Re-read the tree: this item claims Projects holds 18 folders and not one file, and the 2026-12-09 Drive walk shows 163 files and 943.3 MB — the largest area in it",
+      "text": "Re-read the tree: this item claims Projects holds 18 folders and not one file…",
+      "detail": "Re-read the tree: this item claims Projects holds 18 folders and not one file, and the 2026-12-09 Drive walk shows 163 files and 943.3 MB — the largest area in it",
       "since": "2026-12-09"
     },
     {
@@ -508,7 +550,8 @@
     },
     {
       "state": "buildable",
-      "text": "Rename and move the seven folders that really are the shelter's to the written convention",
+      "text": "Rename and move the seven folders that really are the shelter's to the written…",
+      "detail": "Rename and move the seven folders that really are the shelter's to the written convention",
       "blockedBy": "drtre.2",
       "since": "2026-12-09"
     }
@@ -520,13 +563,15 @@
     },
     {
       "state": "lutan",
-      "text": "Sign in to the foundation account and LOOK, change nothing: does Drive root still hold Home screen icons and Product site, and does it own the Lanna Care - Dev project?",
+      "text": "Sign in to the foundation account and LOOK, change nothing",
+      "detail": "Sign in to the foundation account and LOOK, change nothing: does Drive root still hold Home screen icons and Product site, and does it own the Lanna Care - Dev project?",
       "since": "2026-12-09"
     },
     {
       "state": "decision",
       "by": "lutan",
-      "text": "Then decide on retiring it, knowing it may hold #gcln7's sign-in client and the only way back from the Drive move",
+      "text": "Then decide on retiring it, knowing it may hold #gcln7's sign-in client and the…",
+      "detail": "Then decide on retiring it, knowing it may hold #gcln7's sign-in client and the only way back from the Drive move",
       "blockedBy": "icnlf.1",
       "since": "2026-12-09"
     }
@@ -534,21 +579,24 @@
   "mcvst": [
     {
       "state": "buildable",
-      "text": "Correct CLAUDE.md: it tells every session that check-menu-coverage.mjs is role-shaped, which has not been true since 2026-10-28",
+      "text": "Correct CLAUDE.md: it tells every session that check-menu-coverage.mjs is…",
+      "detail": "Correct CLAUDE.md: it tells every session that check-menu-coverage.mjs is role-shaped, which has not been true since 2026-10-28",
       "since": "2026-12-09"
     }
   ],
   "bfmis": [
     {
       "state": "buildable",
-      "text": "Make a session notice when its folder and its brief disagree; one opened on the previous batch's worktree and read a brief for work that had already shipped",
+      "text": "Make a session notice when its folder and its brief disagree",
+      "detail": "Make a session notice when its folder and its brief disagree; one opened on the previous batch's worktree and read a brief for work that had already shipped",
       "since": "2026-12-09"
     }
   ],
   "s0jgi": [
     {
       "state": "person",
-      "text": "A staff member and a volunteer follow the manual on a phone for a day and write down what it got wrong",
+      "text": "A staff member and a volunteer follow the manual on a phone for a day and write…",
+      "detail": "A staff member and a volunteer follow the manual on a phone for a day and write down what it got wrong",
       "since": "2026-12-09"
     },
     {
@@ -560,7 +608,8 @@
   "1o5tk": [
     {
       "state": "event",
-      "text": "Wait for #s0jgi, the real-use review, so the manual is translated once rather than twice",
+      "text": "Wait for #s0jgi, the real-use review, so the manual is translated once rather…",
+      "detail": "Wait for #s0jgi, the real-use review, so the manual is translated once rather than twice",
       "since": "2026-12-09"
     },
     {
@@ -577,33 +626,38 @@
     },
     {
       "state": "buildable",
-      "text": "Take the one cheap measurement nobody has: a start on a plain user turn with remoteControlState read as 'on' immediately before",
+      "text": "Take the one cheap measurement nobody has",
+      "detail": "Take the one cheap measurement nobody has: a start on a plain user turn with remoteControlState read as 'on' immediately before",
       "since": "2026-12-09"
     }
   ],
   "dnsit": [
     {
       "state": "lutan",
-      "text": "Walk the six devices from the Da Nang site together and record each one as wanted, not wanted, or changed",
+      "text": "Walk the six devices from the Da Nang site together and record each one as…",
+      "detail": "Walk the six devices from the Da Nang site together and record each one as wanted, not wanted, or changed",
       "since": "2026-12-09"
     }
   ],
   "tgdom": [
     {
       "state": "buildable",
-      "text": "Print tag and card links on the shelter's own cooperjaidee.org subdomain, and serve /e/ and /r/ there directly instead of bouncing to its primary host",
+      "text": "Print tag and card links on the shelter's own cooperjaidee.org subdomain, and…",
+      "detail": "Print tag and card links on the shelter's own cooperjaidee.org subdomain, and serve /e/ and /r/ there directly instead of bouncing to its primary host",
       "since": "2026-12-09"
     }
   ],
   "lcalg": [
     {
       "state": "buildable",
-      "text": "Upload a logo for test-shelter-2 and confirm the share card serves its logo, while a shelter with none serves the product mark and never another shelter's",
+      "text": "Upload a logo for test-shelter-2 and confirm the share card serves its logo…",
+      "detail": "Upload a logo for test-shelter-2 and confirm the share card serves its logo, while a shelter with none serves the product mark and never another shelter's",
       "since": "2026-12-09"
     },
     {
       "state": "buildable",
-      "text": "Change OfflineBanner's PROBE_URL off /lca-logo.jpg, so every shelter's browser stops fetching Lanna's file",
+      "text": "Change OfflineBanner's PROBE_URL off /lca-logo.jpg, so every shelter's browser…",
+      "detail": "Change OfflineBanner's PROBE_URL off /lca-logo.jpg, so every shelter's browser stops fetching Lanna's file",
       "since": "2026-12-09"
     }
   ],
@@ -614,36 +668,42 @@
     },
     {
       "state": "buildable",
-      "text": "Fix a scanned kennel tag landing on /login instead of the enclosure, recorded 2026-12-09",
+      "text": "Fix a scanned kennel tag landing on /login instead of the enclosure, recorded…",
+      "detail": "Fix a scanned kennel tag landing on /login instead of the enclosure, recorded 2026-12-09",
       "since": "2026-12-09"
     },
     {
       "state": "decision",
       "by": "lutan",
-      "text": "Shorten the eight enclosure names that do not fit at the 6 mm minimum, or accept them small — better decided before a sheet is printed",
+      "text": "Shorten the eight enclosure names that do not fit at the 6 mm minimum, or…",
+      "detail": "Shorten the eight enclosure names that do not fit at the 6 mm minimum, or accept them small — better decided before a sheet is printed",
       "since": "2026-12-09"
     },
     {
       "state": "decision",
       "by": "lutan",
-      "text": "Offer a 3MF for a shelter with an AMS printer, or a documented single-colour fallback",
+      "text": "Offer a 3MF for a shelter with an AMS printer, or a documented single-colour…",
+      "detail": "Offer a 3MF for a shelter with an AMS printer, or a documented single-colour fallback",
       "since": "2026-12-09"
     },
     {
       "state": "lutan",
-      "text": "Print a plate and scan it from a phone outdoors at two times of day, and check a weathered sample",
+      "text": "Print a plate and scan it from a phone outdoors at two times of day, and check…",
+      "detail": "Print a plate and scan it from a phone outdoors at two times of day, and check a weathered sample",
       "since": "2026-12-09"
     }
   ],
   "prufs": [
     {
       "state": "person",
-      "text": "Ask the Director whether she will be quoted and named, and what she would actually say",
+      "text": "Ask the Director whether she will be quoted and named, and what she would…",
+      "detail": "Ask the Director whether she will be quoted and named, and what she would actually say",
       "since": "2026-12-09"
     },
     {
       "state": "buildable",
-      "text": "Put her words, her role and the shelter's name above the feature list, not below it",
+      "text": "Put her words, her role and the shelter's name above the feature list, not…",
+      "detail": "Put her words, her role and the shelter's name above the feature list, not below it",
       "blockedBy": "prufs.1",
       "since": "2026-12-09"
     }
@@ -670,7 +730,8 @@
     },
     {
       "state": "director",
-      "text": "Then add the website to the shelter's Google Business Profile, and set Website → Map link",
+      "text": "Then add the website to the shelter's Google Business Profile, and set Website…",
+      "detail": "Then add the website to the shelter's Google Business Profile, and set Website → Map link",
       "blockedBy": "uao7r.1",
       "since": "2026-12-09"
     }
@@ -678,7 +739,8 @@
   "vkswg": [
     {
       "state": "parked",
-      "text": "Parked on priority, and the trigger condition has already been met and answered no. Revisit only when Lutan raises it",
+      "text": "Parked on priority, and the trigger condition has already been met and answered no",
+      "detail": "Parked on priority, and the trigger condition has already been met and answered no. Revisit only when Lutan raises it",
       "since": "2026-12-09"
     }
   ],
@@ -690,7 +752,8 @@
     },
     {
       "state": "lutan",
-      "text": "Then verify lannacareforanimals.org in Search Console as a Domain property — a TXT record in Cloudflare — and submit the sitemap",
+      "text": "Then verify lannacareforanimals.org in Search Console as a Domain property",
+      "detail": "Then verify lannacareforanimals.org in Search Console as a Domain property — a TXT record in Cloudflare — and submit the sitemap",
       "blockedBy": "z7d6h.1",
       "since": "2026-12-09"
     }
@@ -712,12 +775,14 @@
     {
       "state": "decision",
       "by": "lutan",
-      "text": "Pick: (a) one 'put this on the website' panel on the record, (b) finish it from the queue instead, or (c) a readiness line only. They are not exclusive",
+      "text": "Pick: (a) one 'put this on the website' panel on the record, (b) finish it from…",
+      "detail": "Pick: (a) one 'put this on the website' panel on the record, (b) finish it from the queue instead, or (c) a readiness line only. They are not exclusive",
       "since": "2026-12-09"
     },
     {
       "state": "buildable",
-      "text": "Then build it, and prove it on one record before generalising to the other five types",
+      "text": "Then build it, and prove it on one record before generalising to the other five…",
+      "detail": "Then build it, and prove it on one record before generalising to the other five types",
       "blockedBy": "wpubl.1",
       "since": "2026-12-09"
     }
@@ -733,12 +798,14 @@
     {
       "state": "decision",
       "by": "lutan",
-      "text": "Say what 'artwork' means: (a) stop the cover cropping so a poster shows whole, (b) give an event its own artwork slot, or (c) nothing, the cover is enough",
+      "text": "Say what 'artwork' means",
+      "detail": "Say what 'artwork' means: (a) stop the cover cropping so a poster shows whole, (b) give an event its own artwork slot, or (c) nothing, the cover is enough",
       "since": "2026-12-09"
     },
     {
       "state": "buildable",
-      "text": "Then build part A (a time of day on an event) and part B, riding on A's migration",
+      "text": "Then build part A (a time of day on an event) and part B, riding on A's…",
+      "detail": "Then build part A (a time of day on an event) and part B, riding on A's migration",
       "blockedBy": "evart.1",
       "since": "2026-12-09"
     }
@@ -746,46 +813,29 @@
   "dsxal": [
     {
       "state": "buildable",
-      "text": "Count how many of the 308 residents read desexed yes, no and unknown today. No read-only script reports it, so this is the first thing to establish",
+      "text": "Count how many of the 308 residents read desexed yes, no and unknown today",
+      "detail": "Count how many of the 308 residents read desexed yes, no and unknown today. No read-only script reports it, so this is the first thing to establish",
       "since": "2026-12-09"
     },
     {
       "state": "buildable",
-      "text": "Find Moo Ping by name in Main Zone / Main room and prove she is the only one. If two residents answer to that name, STOP and ask - excluding the wrong one publishes the opposite of the truth about both",
+      "text": "Find Moo Ping by name in Main Zone / Main room and prove she is the only one",
+      "detail": "Find Moo Ping by name in Main Zone / Main room and prove she is the only one. If two residents answer to that name, STOP and ask - excluding the wrong one publishes the opposite of the truth about both",
       "since": "2026-12-09"
     },
     {
       "state": "decision",
       "by": "lutan",
-      "text": "Say which residents \"everyone else\" means: (a) every resident currently in the shelter, (b) every record ever held, or (c) only the ones currently unknown, leaving every deliberate yes or no alone",
+      "text": "Say which residents \"everyone else\" means",
+      "detail": "Say which residents \"everyone else\" means: (a) every resident currently in the shelter, (b) every record ever held, or (c) only the ones currently unknown, leaving every deliberate yes or no alone",
       "blockedBy": "dsxal.1",
       "since": "2026-12-09"
     },
     {
       "state": "buildable",
-      "text": "Write and run a one-off script in correct-resident.mjs's shape - dry run by default, a receipt of every row it would change written FIRST, then --apply --confirm",
+      "text": "Write and run a one-off script in correct-resident.mjs's shape - dry run by…",
+      "detail": "Write and run a one-off script in correct-resident.mjs's shape - dry run by default, a receipt of every row it would change written FIRST, then --apply --confirm",
       "blockedBy": "dsxal.3",
-      "since": "2026-12-09"
-    }
-  ],
-  "bkacc": [
-    {
-      "state": "buildable",
-      "text": "Card shows short name, then tasks with assignees, then one collapsed accordion",
-      "detail": "The accordion holds the long title and the whole item prose. gen-backlog.mjs:149 is where the body is assembled today.",
-      "since": "2026-12-09"
-    },
-    {
-      "state": "buildable",
-      "text": "Give a task an optional detail, shown only inside the accordion",
-      "detail": "Agreed by Lutan 2026-12-09. Keeps a task attached to the measurement that justified it, which folding detail into the item prose would lose.",
-      "since": "2026-12-09"
-    },
-    {
-      "state": "buildable",
-      "text": "Shorten the 70 task texts over 80 characters into titles",
-      "detail": "Median 89 characters across 109 open tasks, 29 over 120, longest 252. What each sentence said moves to detail.",
-      "blockedBy": "bkacc.2",
       "since": "2026-12-09"
     }
   ]

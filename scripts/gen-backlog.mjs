@@ -133,6 +133,7 @@ function itemHtml(item, idPrefix) {
         (t.blockedBy ? `<em class="blk">blocked by #${esc(t.blockedBy)}</em>` : "") + `</li>`;
     }).join("") + `</ol>`;
   })();
+  const detailList = (() => { const ds = ((itemId && TASKS[itemId]) || []).filter((t) => !t.done && t.detail); return ds.length ? `<ul class="tdetail">` + ds.map((t) => `<li><b>${inline(t.text)}</b> ${inline(t.detail)}</li>`).join("") + `</ul>` : ""; })();
   const anchor = itemId ? `i-${itemId}` : uniqueId(idPrefix + "-" + slug(title));
   return (
     `<li class="item${done ? " done" : ""}" id="${anchor}"${stateKey ? ` data-wstate="${esc(stateKey)}"` : ""}>\n` +
@@ -146,7 +147,7 @@ function itemHtml(item, idPrefix) {
     (stable ? `<span class="ttl"><b class="nm">${esc(stable)}</b></span>` : `<span class="ttl">${inline(title)}</span>`) +
     badge +
     `<span class="chev" aria-hidden="true"></span></summary>\n` +
-    `    <div class="body">${stable ? `<p class="tlead">${inline(title)}</p>` : ""}${taskList}${body}</div>\n` +
+    `    <div class="body">${taskList ? taskList + `<details class="more"><summary>Details</summary>${detailList}${stable ? `<p class="tlead">${inline(title)}</p>` : ""}${body}</details>` : (stable ? `<p class="tlead">${inline(title)}</p>` : "") + body}</div>\n` +
     `  </details>\n</li>`
   );
 }
