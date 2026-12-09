@@ -35,10 +35,6 @@ export function labelOr(
   return labelIn(labels, column, locale) ?? english ?? "";
 }
 
-/** The Thai of a label, for the places that still address Thai by name (editor panels, the queue). */
-export function labelTh(labels: Labels, column: string): string | null {
-  return labelIn(labels, column, "th");
-}
 
 /**
  * `labels` with one language's text for one column set (or removed, when the

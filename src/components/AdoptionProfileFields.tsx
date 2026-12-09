@@ -1,7 +1,7 @@
 "use client";
 
 import { useI18n } from "@/lib/i18n/I18nProvider";
-import { labelTh, type Labels } from "@/lib/i18n/labels";
+import { labelIn, type Labels } from "@/lib/i18n/labels";
 import {
   COMPATIBILITY_VALUES,
   ENERGY_LEVELS,
@@ -84,7 +84,7 @@ export function AdoptionProfileFields({
             id={id("colourTh")}
             name="colourTh"
             lang="th"
-            defaultValue={labelTh(value?.labels, "colour") ?? value?.colour_th ?? ""}
+            defaultValue={labelIn(value?.labels, "colour", "th") ?? value?.colour_th ?? ""}
             aria-describedby={id("colourThHint")}
             className={inputClass}
           />

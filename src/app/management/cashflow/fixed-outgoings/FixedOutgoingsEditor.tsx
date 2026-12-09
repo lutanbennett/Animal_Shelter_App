@@ -9,7 +9,7 @@ import { ACTION_ICONS } from "@/components/hub-icons";
 import { ActionButton } from "@/components/ActionButton";
 import { RowActionButton } from "@/components/RowAction";
 import type { FixedOutgoing, FixedOutgoingFields } from "@/lib/management/fixed-outgoings";
-import { labelOr, labelTh } from "@/lib/i18n/labels";
+import { labelIn, labelOr } from "@/lib/i18n/labels";
 import { createFixedOutgoing, deleteFixedOutgoing, updateFixedOutgoing } from "./actions";
 
 const inputClass =
@@ -27,7 +27,7 @@ const BLANK: FixedOutgoingFields = {
 
 const toFields = (line: FixedOutgoing): FixedOutgoingFields => ({
   label: line.label,
-  labelTh: labelTh(line.labels, "label") ?? "",
+  labelTh: labelIn(line.labels, "label", "th") ?? "",
   monthlyAmount: String(Number(line.monthly_amount)),
   note: line.note ?? "",
   active: line.active,
