@@ -61,6 +61,8 @@ function columnsOf(table) {
         if (w && !/^(constraint|primary|unique|foreign|check|exclude|like)$/.test(w)) cols.set(w, f);
       }
     }
+    // 0506 adds `labels` to each table in its VALUES list inside a DO loop (dynamic SQL the patterns above cannot see).
+    if (/add column if not exists labels jsonb/i.test(sql) && sql.includes(`('${table}',`)) cols.set("labels", f);
     while ((m = add.exec(sql))) {
       for (const a of m[1].matchAll(/add\s+column\s+(?:if\s+not\s+exists\s+)?"?(\w+)"?/gi)) cols.set(a[1].toLowerCase(), f);
       for (const a of m[1].matchAll(/drop\s+column\s+(?:if\s+exists\s+)?"?(\w+)"?/gi)) cols.delete(a[1].toLowerCase());
