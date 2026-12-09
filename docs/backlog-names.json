@@ -262,5 +262,6 @@
   "ainav": "An AI navigator as Admin's home",
   "bdate": "How precisely a date is known",
   "slocn": "Suppliers need branches",
-  "tgdom": "Tag links on the shelter subdomain"
+  "tgdom": "Tag links on the shelter subdomain",
+  "dvpad": "Dev product admin, supported"
 }
