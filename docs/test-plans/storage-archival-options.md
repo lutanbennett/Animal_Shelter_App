@@ -14,7 +14,7 @@
 | PR | opened from this commit |
 | Tested by / date | Claude, 2026-12-09 |
 | Carries a migration? | no |
-| Tested at SHA | ff53a80a1 |
+| Tested at SHA | 733571686 |
 
 ## 1. Scope and risk
 
@@ -109,7 +109,7 @@ needs two cards together, put both on one row. Do not name `staff` (retired, `01
 
 ## 7. Documentation
 
-- [ ] Backlog item ticked — n/a: #starc stays open with the choice written into it, awaiting one word
+- [x] Backlog item ticked: Lutan answered "wait" on 2026-12-09, after the first PR (#2207) merged
 - [x] Non-obvious design choices added as a new file in `docs/decisions/` (`<date>-<slug>.md`)
 - [x] `README.md` still accurate
 - [ ] **Release notes.** — n/a: documents only, no screen, setting or behaviour changes

@@ -1,6 +1,7 @@
 # No archival strategy yet: the space is empty, and the lever is photo size (#starc)
 
-**Status: nothing built, nothing deleted, moved or resized. The choice is Lutan's.** Follows
+**Decided 2026-12-09: Lutan answered "wait".** Nothing is built, deleted, moved or resized. Look again if a shelter passes
+25 GB, half its allocation; "uploads" and "shrink" below were not chosen. Follows
 `2026-12-07-archival-strategy-options.md`, which had no production figures. Figures:
 `docs/storage-measurement-2026-12-09.md` (shelter `lanna`; `trial-1` not measured).
 
