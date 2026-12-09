@@ -66,7 +66,7 @@ export const STEPS: Record<StepKey, StepDef> = {
   map: { group: "facility", href: "/admin/facility-map", required: false, needs: ["zones"] },
   residents: { group: "animals", href: "/admin/setup/import/residents", required: false, importSheet: "residents", alsoHref: "/residents/new" },
   contacts: { group: "animals", href: "/admin/setup/import/contacts", required: false, importSheet: "contacts", alsoHref: "/contacts" },
-  placements: { group: "animals", href: "/admin/setup/import/placements", required: false, needs: ["enclosures", "residents"], importSheet: "placements" },
+  placements: { group: "animals", href: "/admin/setup/import/placements", required: false, importSheet: "placements" },
   units: { group: "medical", href: "/admin/units", required: false },
   medications: { group: "medical", href: "/admin/medications", required: false },
   immunizations: { group: "medical", href: "/admin/immunization-types", required: false },
