@@ -455,27 +455,22 @@
       "text": "Measured: 0497 ticks the flag at apply time and it was applied 2026-12-08, so no console press was ever outstanding"
     },
     {
-      "state": "buildable",
-      "text": "Give backfill-file-sizes.mjs an --env flag and a checkEnvironment guard",
-      "detail": "Give backfill-file-sizes.mjs an --env flag and a checkEnvironment guard; it has neither, so any env file silently decides which database it writes to",
-      "since": "2026-12-09"
+      "done": "2026-12-09",
+      "text": "Give backfill-file-sizes.mjs an --env flag and a checkEnvironment guard"
     },
     {
-      "state": "buildable",
-      "text": "Add uses_platform_storage and storage_counted_at to list-shelters.mjs, and read…",
-      "detail": "Add uses_platform_storage and storage_counted_at to list-shelters.mjs, and read production once",
-      "since": "2026-12-09"
+      "done": "2026-12-09",
+      "text": "Add uses_platform_storage and storage_counted_at to list-shelters.mjs, and read…"
     },
     {
       "state": "buildable",
       "text": "Run the backfill against production",
-      "blockedBy": "stgpr.1",
       "since": "2026-12-09"
     },
     {
       "state": "buildable",
       "text": "Write the release note",
-      "blockedBy": "stgpr.3",
+      "blockedBy": "stgpr.1",
       "since": "2026-12-09"
     }
   ],
@@ -825,6 +820,14 @@
       "text": "Write and run a one-off script in correct-resident.mjs's shape - dry run by…",
       "detail": "Write and run a one-off script in correct-resident.mjs's shape - dry run by default, a receipt of every row it would change written FIRST, then --apply --confirm",
       "blockedBy": "dsxal.3",
+      "since": "2026-12-09"
+    }
+  ],
+  "bkpct": [
+    {
+      "state": "buildable",
+      "text": "Show tasks done over tasks total, with the percentage, on each story row",
+      "detail": "In scripts/gen-backlog.mjs, beside the state badge. The row already carries the id, short name and badge, so it must not push the name onto a second line on a phone.",
       "since": "2026-12-09"
     }
   ]
