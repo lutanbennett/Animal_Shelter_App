@@ -153,8 +153,7 @@ chat reads the wrong one. This repository has already paid for that twice — th
 
 ## 0. Resume, or plan from scratch?
 
-Read `C:/Development/Animal_Shelter_App/.plan-day.md`. In a fresh chat read `docs/planner-handover.md`
-first.
+Read `C:/Development/Animal_Shelter_App/.plan-day.md`. **Do NOT read `docs/planner-handover.md` yet**: the checkout is behind until step 1's pull (2026-12-09).
 
 **If it holds a batch not yet set up, resume — do not re-plan.** Do step 1, then check the current batch
 has actually landed (if streams are still open, name them and ask), and go to step 2.
@@ -195,7 +194,9 @@ node C:/Development/Animal_Shelter_App/scripts/guarded-install.mjs          # np
 node C:/Development/Animal_Shelter_App/scripts/worktree.mjs clean           # prunes Turbopack cache over 3 GB
 node C:/Development/Animal_Shelter_App/scripts/check-planner-preflight.mjs  # what can this session REACH?
 node C:/Development/Animal_Shelter_App/scripts/check-release-handover.mjs   # advisory: exits 0; if it says STALE, tell Lutan the release manager owes an edition
+node C:/Development/Animal_Shelter_App/scripts/check-handover-fresh.mjs     # advisory: STALE/UNKNOWN = your planner handover is not origin/main's
 ```
+**In a fresh chat read `docs/planner-handover.md` NOW, after the pull** (step 0 until 2026-12-09: every read was stale).
 
 **`git merge backlog` conflicts most days and that is normal** — one item per long line, reworded on both
 sides. **Resolve it item by item, taking each from its NEWER side, and guard that nothing is lost.** Do
@@ -203,8 +204,7 @@ not assume `main` is newer: on 2026-11-08 two items were newer on `main` and one
 because the planner had filed his answer there that morning. Compare the two texts, keep the one carrying
 the later content, and have your script exit non-zero if an anchor is missing.
 
-**The preflight is last:** say in the plan what you cannot reach, and **never ask him to check something
-you have merely lost the ability to read** (`reference.md` §2).
+**Preflight last:** say what you cannot reach; **never ask him to check what you have merely lost the ability to read** (`reference.md` §2).
 
 ## 2. Set up — the current batch only
 
@@ -428,7 +428,7 @@ happened yet*, **not that he never started them** — on 2026-11-18 a planner re
 **When the merged-stream count reaches nine:** offer to update `docs/planner-handover.md` now, in this chat,
 while the context exists; then he starts a fresh chat. Reset the counter once it is written.
 
-**The handover is not written until its PR is MERGED.** On 2026-11-08 edition `708` was written, pushed
+**Every edition opens with the standing line** (no template; copy it from the last edition) under the title: `> **Before quoting this, check its edition against origin/main:** node scripts/check-handover-fresh.mjs`. **The handover is not written until its PR is MERGED.** On 2026-11-08 edition `708` was written, pushed
 and never PR'd, so `main` read the previous edition for a day. Its test plan is part of it. It merges on
 green like everything else. **Write it when the count reaches nine, and list the streams it covers.**
 

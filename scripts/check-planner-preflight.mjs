@@ -19,6 +19,7 @@
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { exitWith } from "./lib/exit.mjs";
+import { checkHandoverFresh } from "./lib/handover-fresh.mjs";
 import { readGoogleIdentity, readRegistry, compare } from "./lib/google-identity.mjs";
 
 const root = process.cwd();
@@ -112,6 +113,12 @@ try {
 } catch (e) {
   console.log(`note  Google identity not checked (${e.code ?? "error"})`);
 }
+
+// ------------------------------------------------------- planner handover freshness (#hvstl)
+// A reachable-but-superseded handover is not "reachable": 2026-12-09 printed the all-clear over edition 786
+// while 787 had merged. UNKNOWN counts too: not being able to tell is not fresh.
+const hf = checkHandoverFresh(root);
+say(hf.status === "CURRENT", "docs/planner-handover.md is the newest edition", `${hf.status}: ${hf.detail}`);
 
 console.log("");
 if (failed) {
