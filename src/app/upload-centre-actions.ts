@@ -151,13 +151,12 @@ export async function listVisitsForReport(residentId: string): Promise<VisitChoi
 }
 
 /**
- * THE SEAM for a model (phase 2, not built; production has no model). `suggestDocumentType(driveFileId)` reads the stored file (it
- * exists in Drive from /api/uploads/stage, before the person picks) and returns a type with a confidence and its own name; the sheet
- * passes those into registerStagedUpload, which would write suggested_type / suggestion_confidence / suggested_by beside chosen_type,
- * and the picker pre-selects a confident suggestion. The row cannot exist before the pick (chosen_type is NOT NULL in 0479), so the
- * model reads the file by its Drive id, not the row. The person's pick still lands in chosen_type, which nothing overwrites.
- * Today it returns null, so the sheet always asks.
+ * THE SEAM for a model (phase 2, not built; production has no model). It takes an ARRIVAL id, never a Drive file id: a model may read
+ * only bytes that have not been in Google (docs/decisions/2026-12-09-drive-ai-staging-order.md), so the file it reads must be the
+ * Pi arrival copy, held before any Drive write. /api/uploads/stage stores in Drive before the person picks, so it CANNOT feed this
+ * seam as built; do not switch a model on until the arrival step in that decision file exists. check-drive-ai-boundary fails a
+ * suggest/extract function that takes a Drive file id. Today it returns null, so the sheet always asks.
  */
-export async function suggestDocumentType(_driveFileId: string): Promise<{ type: string; confidence: number; by: string } | null> {
+export async function suggestDocumentType(_arrivalId: string): Promise<{ type: string; confidence: number; by: string } | null> {
   return null;
 }
