@@ -62,7 +62,8 @@ function columnsOf(table) {
       }
     }
     // 0506 adds `labels` to each table in its VALUES list inside a DO loop (dynamic SQL the patterns above cannot see).
-    if (/add column if not exists labels jsonb/i.test(sql) && readFileSync(join(migDir, f), "utf8").includes(`('${table}',`)) cols.set("labels", f);
+    const raw = f.startsWith("0506_") ? readFileSync(join(migDir, f), "utf8") : "";
+    if (/add column if not exists labels jsonb/i.test(raw) && raw.includes(`('${table}',`)) cols.set("labels", f);
     while ((m = add.exec(sql))) {
       for (const a of m[1].matchAll(/add\s+column\s+(?:if\s+not\s+exists\s+)?"?(\w+)"?/gi)) cols.set(a[1].toLowerCase(), f);
       for (const a of m[1].matchAll(/drop\s+column\s+(?:if\s+exists\s+)?"?(\w+)"?/gi)) cols.delete(a[1].toLowerCase());
