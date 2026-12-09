@@ -5,7 +5,8 @@ import { usePathname } from "next/navigation";
 import type { LucideIcon } from "lucide-react";
 import { NAV_ICONS } from "@/components/hub-icons";
 import { useI18n } from "@/lib/i18n/I18nProvider";
-import { ROUTES, sectionOf, type Section } from "@/lib/permissions/routes";
+import { ROUTES, routeFor, sectionOf, type Section } from "@/lib/permissions/routes";
+import { subjectMenuFor } from "@/lib/menu/subject-menu";
 import { useMobileNav } from "./MobileNavContext";
 
 type NavItem = {
@@ -47,6 +48,7 @@ export function NavLinks({
   hasTasks,
   canAppointments,
   urgentCount,
+  openPaths,
 }: {
   /** Whoever may change who can sign in: the Security link. Not an activity (an Admin rule). */
   canSecurity: boolean;
@@ -72,6 +74,8 @@ export function NavLinks({
   canAppointments: boolean;
   /** My tasks due today or overdue, shown on the My tasks link when > 0. */
   urgentCount: number;
+  /** Every registered page this login may open (canOpen). Layout reads it; it never widens what opens. */
+  openPaths: string[];
 }) {
   const pathname = usePathname();
   const { t } = useI18n();
@@ -175,7 +179,21 @@ export function NavLinks({
       : []),
   ];
 
-  const current = activeHref(pathname, [...groups.flat(), ...footerItems]);
+  // Every page this login may open, grouped by subject (#mgnav). Layout only: the cards decided openPaths.
+  const openSet = new Set(openPaths);
+  const subjects = subjectMenuFor(
+    (p) => openSet.has(p),
+    (p) => routeFor(p)?.label(t) ?? p,
+  ).map((g) => ({
+    key: g.key,
+    heading: t.nav.subjects[g.key],
+    items: g.paths.flatMap((p) => {
+      const route = routeFor(p);
+      return route ? [{ href: p, label: route.label(t), icon: route.icon }] : [];
+    }) as NavItem[],
+  }));
+
+  const current = activeHref(pathname, [...groups.flat(), ...subjects.flatMap((g) => g.items), ...footerItems]);
 
   const renderLinks = (list: NavItem[]) =>
     list.map((item) => {
@@ -222,11 +240,26 @@ export function NavLinks({
       </div>
     ));
 
+  const renderSubjects = () =>
+    subjects.map((g) => (
+      <details
+        key={g.key}
+        open={g.items.some((i) => i.href === current) || undefined}
+        className="mt-1 border-t border-border pt-2"
+      >
+        <summary className="cursor-pointer rounded px-3 py-1 text-xs font-semibold uppercase tracking-wide text-muted hover:text-foreground">
+          {g.heading}
+        </summary>
+        <div className="mt-1 flex flex-col gap-1">{renderLinks(g.items)}</div>
+      </details>
+    ));
+
   return (
     <>
       {/* Desktop: persistent sidebar */}
       <nav className="hidden w-48 shrink-0 flex-col gap-1 border-r border-border bg-surface p-4 md:sticky md:top-[var(--app-header-h)] md:flex md:h-[calc(100dvh-var(--app-header-h))] md:self-start md:overflow-y-auto md:overscroll-contain">
         {renderGroups()}
+        {renderSubjects()}
         {/* The sidebar is pinned under the header and exactly as tall as the
             rest of the window, so mt-auto puts this group at the bottom of
             the window; a menu longer than the window (an admin's on a small
@@ -249,6 +282,7 @@ export function NavLinks({
             className="absolute inset-y-0 left-0 flex w-64 max-w-[80vw] flex-col gap-1 overflow-y-auto border-r border-border bg-surface p-4 shadow-xl"
           >
             {renderGroups()}
+            {renderSubjects()}
             {/* The drawer scrolls, so the same group simply comes last
                 behind a divider instead of being pinned to the bottom. */}
             <div className="mt-2 flex flex-col gap-1 border-t border-border pt-3">

@@ -1,7 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { can, entersApp } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
-import { canOpen, opensAnyIn, pagesIn, routeFor } from "@/lib/permissions/routes";
+import { ROUTES, canOpen, opensAnyIn, pagesIn, routeFor } from "@/lib/permissions/routes";
 import { todayIso } from "@/lib/format";
 import { countMyUrgentAccessRequests } from "@/lib/my-tasks/access-requests";
 import { countMyUrgentMaintenance } from "@/lib/my-tasks/maintenance";
@@ -56,6 +56,7 @@ export async function NavPane() {
       hasTasks={can(perms, "recurring.do_own")}
       canAppointments={opens("/appointments")}
       urgentCount={urgentCount}
+      openPaths={ROUTES.filter((r) => canOpen(perms, r)).map((r) => r.path)}
     />
   );
 }
