@@ -1,6 +1,6 @@
 {
-  "wpubl": "Four presses to publish, two screens",
   "83137": "Per-environment deploy secrets",
+  "wpubl": "Four presses to publish, two screens",
   "evart": "Event artwork and start time",
   "slow5": "Assistant steps over the cap",
   "ttrim": "Fewer tools per assistant call",
@@ -35,7 +35,6 @@
   "gaift": "What Google AI could do here",
   "onsto": "Onsite storage on the Pi",
   "drtre": "Shelter Drive tree review",
-  "pdsit": "Product site writes to shelter Drive",
   "icnlf": "Icon library in shelter Drive",
   "rbenv": "Runbook names a missing Pi file",
   "rlprb": "Second PR on a branch unseen",
