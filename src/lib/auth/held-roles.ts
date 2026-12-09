@@ -3,6 +3,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { actingShelterId } from "@/lib/supabase/acting-shelter";
 import { todayIso } from "@/lib/format";
 import type { AppUser } from "./app-users";
+import { type Labels } from "@/lib/i18n/labels";
 
 /**
  * Every role key each of these logins holds today, main role first: the main row, then any additional role (cover)
@@ -50,7 +51,7 @@ export async function withHeldRoles(users: readonly AppUser[]): Promise<AppUser[
   return users.map((u) => ({ ...u, role_keys: held.get(u.id) ?? [u.role_key] }));
 }
 
-export type HeldRole = { key: string; name: string; nameTh: string | null; isMain: boolean; endsOn: string | null };
+export type HeldRole = { key: string; name: string; labels: Labels; isMain: boolean; endsOn: string | null };
 
 /**
  * One login's roles in force today for the home screen: the main role first, then each cover with the last day it
@@ -62,7 +63,7 @@ export async function loadHeldRoles(userId: string): Promise<HeldRole[]> {
   const today = todayIso();
   const { data, error } = await createAdminClient()
     .from("user_roles")
-    .select("is_main, starts_on, ends_on, roles(key, name, name_th)")
+    .select("is_main, starts_on, ends_on, roles(key, name, labels)")
     .eq("user_id", userId)
     .eq("shelter_id", shelterId)
     .is("archived_at", null)
@@ -74,11 +75,11 @@ export async function loadHeldRoles(userId: string): Promise<HeldRole[]> {
     is_main: boolean;
     starts_on: string | null;
     ends_on: string | null;
-    roles: { key: string; name: string; name_th: string | null } | null;
+    roles: { key: string; name: string; labels: Labels } | null;
   }[]) {
     if (!row.roles) continue;
     if ((row.starts_on && row.starts_on > today) || (row.ends_on && row.ends_on < today)) continue;
-    out.push({ key: row.roles.key, name: row.roles.name, nameTh: row.roles.name_th, isMain: row.is_main, endsOn: row.ends_on });
+    out.push({ key: row.roles.key, name: row.roles.name, labels: row.roles.labels, isMain: row.is_main, endsOn: row.ends_on });
   }
   return out;
 }
