@@ -15,7 +15,7 @@ export async function GET(request: NextRequest) {
   const p = request.nextUrl.searchParams;
   const kind = readStateCookie(request.cookies.get(CONNECT_COOKIE)?.value, p.get("state"));
   const done = (result: string) => {
-    const r = NextResponse.redirect(`${origin}/admin?google=${result}`);
+    const r = NextResponse.redirect(`${origin}/admin/google-connection?google=${result}`);
     r.cookies.delete({ name: CONNECT_COOKIE, path: "/admin/google" });
     return r;
   };

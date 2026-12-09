@@ -3,7 +3,6 @@ import Link from "next/link";
 import { Activity, CalendarClock, Grid3x3, History, LogIn } from "lucide-react";
 import { DriveStatus } from "./DriveStatus";
 import { CalendarStatus } from "./CalendarStatus";
-import { GoogleConnect } from "./GoogleConnect";
 import { canOpen, routeFor } from "@/lib/permissions/routes";
 import { WHO_DOES_WHAT_PATH, opensWhoDoesWhat } from "@/lib/permissions/who-does-what";
 import { requireAnyPageIn } from "@/lib/permissions/require";
@@ -30,8 +29,7 @@ import {
  * rather than an activity. The page opens for whoever can open one of them,
  * which today is Admin alone.
  */
-export default async function AdminPage({ searchParams }: { searchParams: Promise<{ google?: string }> }) {
-  const { google } = await searchParams;
+export default async function AdminPage() {
   const { perms } = await requireAnyPageIn("settings");
   const { t } = await getT();
   const groups = t.admin.landing.groups;
@@ -136,6 +134,13 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       group: groups.system,
     },
     {
+      href: "/admin/google-connection",
+      label: t.nav.googleConnection,
+      description: t.admin.landing.tiles.googleConnection,
+      icon: Activity,
+      group: groups.system,
+    },
+    {
       href: "/admin/security",
       label: t.nav.security,
       description: t.admin.landing.tiles.security,
@@ -165,7 +170,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     },
   ];
   const tiles = allTiles.filter((tile) => {
-    if (tile.href === "/admin/security" || tile.href === "/admin/stocktaking" || tile.href === "/admin/assistant" || tile.href === "/admin/recent-changes") return perms.isAdmin;
+    if (tile.href === "/admin/security" || tile.href === "/admin/google-connection" || tile.href === "/admin/stocktaking" || tile.href === "/admin/assistant" || tile.href === "/admin/recent-changes") return perms.isAdmin;
     if (tile.href === WHO_DOES_WHAT_PATH) return opensWhoDoesWhat(perms);
     const route = routeFor(tile.href);
     return !!route && canOpen(perms, route);
@@ -195,10 +200,6 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           <CalendarStatus />
         </Suspense>
       )}
-
-      <Suspense fallback={null}>
-        <GoogleConnect canConnect={perms?.isAdmin === true} result={google} />
-      </Suspense>
 
       <SectionTiles tiles={tiles} />
     </main>
