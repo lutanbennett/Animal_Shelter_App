@@ -1,5 +1,7 @@
 # Planner handover — edition `787`, 2026-12-09
 
+> **Before quoting this, check its edition against origin/main:** `node scripts/check-handover-fresh.mjs`. A copy read before a pull is stale.
+
 **A DELTA against `786`, and ~50 lines over the ~150 target.** It covers **nine merged stream PRs**
 (#2212–#2220) from the **2026-12-09 plan**: a nine-stream day run in three batches of three. **Every one
 has a figure, and all nine are valid band readings** — same model, same effort, none compacted, none
