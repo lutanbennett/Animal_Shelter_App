@@ -16,7 +16,7 @@ type ZoneOption = { id: string; name: string; sort_order: number | null };
 export type EnclosureRow = {
   id: string;
   name: string;
-  name_th: string | null;
+  labels: { name?: { th?: string } } | null;
   capacity: number | null;
   notes: string | null;
   zone_id: string;
@@ -84,7 +84,7 @@ function EnclosureRowItem({
   const isSystem = enclosure.zones?.name === "Lifecycle";
 
   const [name, setName] = useState(enclosure.name);
-  const [nameTh, setNameTh] = useState(enclosure.name_th ?? "");
+  const [nameTh, setNameTh] = useState(enclosure.labels?.name?.th ?? "");
   const [zoneId, setZoneId] = useState(enclosure.zone_id);
   const [capacity, setCapacity] = useState(
     enclosure.capacity?.toString() ?? "",
@@ -182,7 +182,7 @@ function EnclosureRowItem({
               className="w-40 rounded border border-border bg-background px-2 py-1 text-sm text-foreground outline-none focus:border-primary"
             />
           ) : (
-            <span className="text-foreground">{enclosure.name_th ?? t.common.dash}</span>
+            <span className="text-foreground">{enclosure.labels?.name?.th ?? t.common.dash}</span>
           )}
         </td>
         <td className="px-4 py-2">
@@ -261,7 +261,7 @@ function EnclosureRowItem({
                     onClick={() => {
                       setEditing(false);
                       setName(enclosure.name);
-                      setNameTh(enclosure.name_th ?? "");
+                      setNameTh(enclosure.labels?.name?.th ?? "");
                       setZoneId(enclosure.zone_id);
                       setCapacity(enclosure.capacity?.toString() ?? "");
                       setNotes(enclosure.notes ?? "");

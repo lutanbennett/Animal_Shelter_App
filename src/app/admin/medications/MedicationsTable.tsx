@@ -15,7 +15,7 @@ import { deleteMedication, mergeMedication, updateMedicationDefinition } from ".
 export type MedicationDefinitionRow = {
   id: string;
   name: string;
-  name_th: string | null;
+  labels: { name?: { th?: string } } | null;
   dose_unit: string;
   /** Every prescription ever written for it — any at all blocks delete. */
   prescription_count: number;
@@ -39,7 +39,7 @@ function MedicationRowItem({
   const confirm = useConfirm();
   const m = t.management.medications;
   const [name, setName] = useState(medication.name);
-  const [nameTh, setNameTh] = useState(medication.name_th ?? "");
+  const [nameTh, setNameTh] = useState(medication.labels?.name?.th ?? "");
   const [doseUnit, setDoseUnit] = useState(medication.dose_unit);
   const [mode, setMode] = useState<"view" | "edit" | "merge">("view");
   const [mergeInto, setMergeInto] = useState("");
@@ -52,7 +52,7 @@ function MedicationRowItem({
 
   function reset() {
     setName(medication.name);
-    setNameTh(medication.name_th ?? "");
+    setNameTh(medication.labels?.name?.th ?? "");
     setDoseUnit(medication.dose_unit);
     setMergeInto("");
     setMode("view");
@@ -134,9 +134,9 @@ function MedicationRowItem({
           ) : (
             <div className="flex flex-col">
               <span className="font-medium text-foreground">{medication.name}</span>
-              {medication.name_th && (
+              {medication.labels?.name?.th && (
                 <span lang="th" className="text-sm text-foreground">
-                  {medication.name_th}
+                  {medication.labels?.name?.th}
                 </span>
               )}
             </div>

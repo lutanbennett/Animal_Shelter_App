@@ -15,7 +15,7 @@ export default async function EnclosuresPage() {
   const [enclosuresResult, zonesResult] = await Promise.all([
     supabase
       .from("enclosures")
-      .select("id, name, name_th, capacity, notes, zone_id, sort_order, zones(name)")
+      .select("id, name, labels, capacity, notes, zone_id, sort_order, zones(name)")
       .returns<EnclosureRow[]>(),
     supabase
       .from("zones")

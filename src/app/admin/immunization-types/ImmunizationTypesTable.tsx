@@ -14,7 +14,7 @@ import { parseStockCount } from "@/lib/management/stock";
 export type ImmunizationTypeRow = {
   id: string;
   name: string;
-  name_th: string | null;
+  labels: { name?: { th?: string } } | null;
   is_mandatory: boolean;
   interval_months: number | null;
   /** Baht for one dose (0071). Null means nobody has priced it yet. */
@@ -33,7 +33,7 @@ function ImmunizationTypeRowItem({
   const { t, locale } = useI18n();
   const confirm = useConfirm();
   const [name, setName] = useState(immunizationType.name);
-  const [nameTh, setNameTh] = useState(immunizationType.name_th ?? "");
+  const [nameTh, setNameTh] = useState(immunizationType.labels?.name?.th ?? "");
   const [isMandatory, setIsMandatory] = useState(immunizationType.is_mandatory);
   const [intervalMonths, setIntervalMonths] = useState(
     immunizationType.interval_months?.toString() ?? "",
@@ -133,9 +133,9 @@ function ImmunizationTypeRowItem({
           ) : (
             <div className="flex flex-col">
               <span className="text-foreground">{immunizationType.name}</span>
-              {immunizationType.name_th && (
+              {immunizationType.labels?.name?.th && (
                 <span lang="th" className="text-sm text-foreground">
-                  {immunizationType.name_th}
+                  {immunizationType.labels?.name?.th}
                 </span>
               )}
             </div>
@@ -239,7 +239,7 @@ function ImmunizationTypeRowItem({
                   onClick={() => {
                     setEditing(false);
                     setName(immunizationType.name);
-                    setNameTh(immunizationType.name_th ?? "");
+                    setNameTh(immunizationType.labels?.name?.th ?? "");
                     setIsMandatory(immunizationType.is_mandatory);
                     setIntervalMonths(
                       immunizationType.interval_months?.toString() ?? "",

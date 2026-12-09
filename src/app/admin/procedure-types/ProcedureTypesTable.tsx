@@ -16,7 +16,7 @@ import {
 export type ProcedureTypeRow = {
   id: string;
   name: string;
-  name_th: string | null;
+  labels: { name?: { th?: string } } | null;
   /** Every procedure logged with it — any at all blocks delete. */
   procedure_count: number;
 };
@@ -35,7 +35,7 @@ function ProcedureTypeRowItem({
   const confirm = useConfirm();
   const p = t.admin.procedureTypes;
   const [name, setName] = useState(procedureType.name);
-  const [nameTh, setNameTh] = useState(procedureType.name_th ?? "");
+  const [nameTh, setNameTh] = useState(procedureType.labels?.name?.th ?? "");
   const [mode, setMode] = useState<"view" | "edit" | "merge">("view");
   const [mergeInto, setMergeInto] = useState("");
   const [message, setMessage] = useState<
@@ -49,7 +49,7 @@ function ProcedureTypeRowItem({
 
   function reset() {
     setName(procedureType.name);
-    setNameTh(procedureType.name_th ?? "");
+    setNameTh(procedureType.labels?.name?.th ?? "");
     setMergeInto("");
     setMode("view");
   }
@@ -126,9 +126,9 @@ function ProcedureTypeRowItem({
               <span className="font-medium text-foreground">
                 {procedureType.name}
               </span>
-              {procedureType.name_th && (
+              {procedureType.labels?.name?.th && (
                 <span lang="th" className="text-sm text-foreground">
-                  {procedureType.name_th}
+                  {procedureType.labels?.name?.th}
                 </span>
               )}
             </div>
