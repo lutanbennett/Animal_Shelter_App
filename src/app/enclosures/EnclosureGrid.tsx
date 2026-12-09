@@ -9,17 +9,18 @@ import { occupancyTotals, type OccupancyTotals } from "@/lib/enclosures/occupanc
 import { enclosureTagPath } from "@/lib/tags/links";
 import { OccupancyIndicator } from "./OccupancyIndicator";
 import { ZoneName } from "@/components/ZoneName";
+import { labelIn, type Labels } from "@/lib/i18n/labels";
 
 export type EnclosureSummary = {
   id: string;
   name: string;
-  name_th: string | null;
+  labels: Labels;
   short_code: string;
   capacity: number | null;
   notes: string | null;
   zone_id: string;
   zone_name: string;
-  zone_name_th: string | null;
+  zone_labels: Labels;
   zone_internal: boolean;
   /** zones.colour (0162): the dot beside the zone's name. */
   zone_colour: string | null;
@@ -35,7 +36,7 @@ export type EnclosureSummary = {
 export type ZoneGroup = {
   id: string;
   name: string;
-  name_th: string | null;
+  labels: Labels;
   internal: boolean;
   colour: string | null;
   enclosures: EnclosureSummary[];
@@ -59,7 +60,7 @@ function EnclosureCard({
   showZone?: boolean;
 }) {
   const { t, locale } = useI18n();
-  const name = placeName(locale, enclosure.name, enclosure.name_th);
+  const name = placeName(locale, enclosure.name, labelIn(enclosure.labels, "name", locale));
   const special = enclosure.special_diet_residents;
   // The whole card opens the enclosure, via the name link's ::after
   // stretched over it; the copy button sits above that layer so a
@@ -110,7 +111,7 @@ function EnclosureCard({
       </div>
       {showZone && !enclosure.is_system && (
         <ZoneName
-          name={placeName(locale, enclosure.zone_name, enclosure.zone_name_th)}
+          name={placeName(locale, enclosure.zone_name, labelIn(enclosure.zone_labels, "name", locale))}
           colour={enclosure.zone_colour}
           className="-mt-2 text-xs text-muted"
         />
@@ -236,7 +237,7 @@ export function EnclosureGrid({
         <section key={zone.id} className="flex flex-col gap-3">
           <div className="flex flex-col gap-1">
             <h2 className="text-lg font-semibold text-foreground">
-              <ZoneName name={placeName(locale, zone.name, zone.name_th)} colour={zone.colour} />
+              <ZoneName name={placeName(locale, zone.name, labelIn(zone.labels, "name", locale))} colour={zone.colour} />
             </h2>
             <p
               className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm text-muted"

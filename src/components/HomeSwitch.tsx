@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { HomeRole } from "@/lib/home/roles";
 import { getT } from "@/lib/i18n/get-t";
+import { labelOr } from "@/lib/i18n/labels";
 
 /**
  * Admin's switch between home screens: Settings, then every role that has one (§8). It is how
@@ -15,7 +16,7 @@ export async function HomeSwitch({ roles, current }: { roles: HomeRole[]; curren
   const { t, locale } = await getT();
   const items = [
     { key: "settings", href: "/admin", label: t.appHome.settings },
-    ...roles.map((r) => ({ key: r.key, href: `/home/${r.key}`, label: (locale === "th" && r.nameTh) || r.name })),
+    ...roles.map((r) => ({ key: r.key, href: `/home/${r.key}`, label: labelOr(r.labels, "name", locale, r.name) })),
   ];
   return (
     <nav aria-label={t.appHome.switchLabel} className="flex flex-col gap-1.5">

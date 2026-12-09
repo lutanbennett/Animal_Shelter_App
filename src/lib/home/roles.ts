@@ -6,6 +6,7 @@ import { isCardKey, type CardKey } from "@/lib/permissions/cards";
 import { parsePermissions, type Permissions } from "@/lib/permissions/can";
 import type { Locale } from "@/lib/i18n/locales";
 import type { RoleCards, RoleGroup } from "@/lib/home/tiles";
+import { labelOr, type Labels } from "@/lib/i18n/labels";
 
 /**
  * The roles Admin can open the home of, and one role's permissions to draw it with.
@@ -14,19 +15,19 @@ import type { RoleCards, RoleGroup } from "@/lib/home/tiles";
  * so a caller who is not Admin gets nothing back from here even if a page forgot to check.
  * The pages check as well, and refuse; this is the second lock, not the first.
  */
-export type HomeRole = { key: string; name: string; nameTh: string | null };
+export type HomeRole = { key: string; name: string; labels: Labels };
 
 /** Every live role that opens the app, but Admin: Admin's own homes are Settings and the others. */
 export async function listHomeRoles(supabase: SupabaseClient): Promise<HomeRole[]> {
   const { data, error } = await supabase
     .from("roles")
-    .select("key, name, name_th, kind")
+    .select("key, name, labels, kind")
     .neq("kind", "fixed")
     .order("kind")
     .order("name");
   // No roles would read as "nobody can be previewed", not as a failed read (docs/decisions/2026-10-11-silent-empty-reads.md).
   if (error) throw new Error(`Home roles: could not read roles: ${error.message}`);
-  const roles = (data ?? []).map((r) => ({ key: r.key as string, name: r.name as string, nameTh: (r.name_th as string | null) ?? null }));
+  const roles = (data ?? []).map((r) => ({ key: r.key as string, name: r.name as string, labels: (r.labels as Labels) ?? null }));
   // The shelter's own roles in the order a manager reaches for them: Management first.
   return roles.sort((a, b) => Number(b.key === "management") - Number(a.key === "management"));
 }
@@ -53,8 +54,8 @@ export async function loadCardsByRole(roleKeys: readonly string[], locale: Local
   return Object.fromEntries(await Promise.all(keys.map(async (key) => [key, await loadRoleCards(key, locale)] as const)));
 }
 
-type GroupRow = { id: string; name: string; name_th: string | null; icon: string; position: number };
-const groupLabel = (g: GroupRow, locale: Locale) => (locale === "th" && g.name_th) || g.name;
+type GroupRow = { id: string; name: string; labels: Labels; icon: string; position: number };
+const groupLabel = (g: GroupRow, locale: Locale) => labelOr(g.labels, "name", locale, g.name);
 
 /**
  * The cards a role has, in the order its home shows them, and its groups (0241) with the cards in each. role_cards and
@@ -69,7 +70,7 @@ export async function loadRoleCards(roleKey: string, locale: Locale): Promise<Ro
   if (!role) return { cards: [], groups: [] };
   const [{ data, error }, { data: groupRows, error: groupError }] = await Promise.all([
     admin.from("role_cards").select("card, group_id").eq("role_id", role.id).order("position").returns<{ card: string; group_id: string | null }[]>(),
-    admin.from("role_groups").select("id, name, name_th, icon, position").eq("role_id", role.id).order("position").order("name").returns<GroupRow[]>(),
+    admin.from("role_groups").select("id, name, labels, icon, position").eq("role_id", role.id).order("position").order("name").returns<GroupRow[]>(),
   ]);
   if (error) throw new Error(`Home cards: could not read role_cards: ${error.message}`);
   if (groupError) throw new Error(`Home cards: could not read role_groups: ${groupError.message}`);
@@ -94,7 +95,7 @@ export async function loadGroup(id: string, locale: Locale): Promise<{ roleKey: 
   const admin = createAdminClient();
   const { data: g } = await admin
     .from("role_groups")
-    .select("id, name, name_th, icon, position, roles!inner(key)")
+    .select("id, name, labels, icon, position, roles!inner(key)")
     .eq("shelter_id", shelterId)
     .eq("id", id)
     .maybeSingle<GroupRow & { roles: { key: string } }>();

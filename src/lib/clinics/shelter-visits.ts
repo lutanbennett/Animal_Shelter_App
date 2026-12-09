@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { addDaysIso, SHELTER_TIME_ZONE, todayIso } from "@/lib/format";
 import { visitDate } from "./linkable";
+import { type Labels } from "@/lib/i18n/labels";
 
 /** One visit as the shelter-wide /vet-visits page lists it. */
 export type ShelterVisit = {
@@ -12,7 +13,7 @@ export type ShelterVisit = {
   reason: string | null;
   doctor_name: string | null;
   residents: { name: string; thai_name: string | null; profile_photo_drive_file_id: string | null } | null;
-  clinics: { name: string; name_th: string | null } | null;
+  clinics: { name: string; labels: Labels } | null;
 };
 
 /** How far back finished and cancelled visits are loaded, in days. Scheduled ones are never cut off. */
@@ -34,7 +35,7 @@ export async function loadShelterVisits(
   const { data, error } = await supabase
     .from("clinic_visits")
     .select(
-      "id, resident_id, clinic_id, appointment_date, status, reason, doctor_name, residents(name, thai_name, profile_photo_drive_file_id), clinics(name, name_th)",
+      "id, resident_id, clinic_id, appointment_date, status, reason, doctor_name, residents(name, thai_name, profile_photo_drive_file_id), clinics(name, labels)",
     )
     .is("archived_at", null)
     .or(`status.eq.scheduled,appointment_date.gte.${since}T00:00:00+07:00`)

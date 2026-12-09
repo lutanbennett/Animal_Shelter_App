@@ -115,8 +115,8 @@ export async function resolveListView(supabase: Supabase, searchParams: Params) 
   // Zones and enclosures come first: which ?zone= and ?enclosure= ids are
   // honoured depends on them, and the list query needs the survivors.
   const [zonesResult, enclosuresResult] = await Promise.all([
-    supabase.from("zones").select("id, name, name_th, internal, sort_order, colour"),
-    supabase.from("enclosures").select("id, name, name_th, zone_id, sort_order"),
+    supabase.from("zones").select("id, name, labels, internal, sort_order, colour"),
+    supabase.from("enclosures").select("id, name, labels, zone_id, sort_order"),
   ]);
 
   // A failed read here must not become "no zones": the chips vanish and every ?zone= link is

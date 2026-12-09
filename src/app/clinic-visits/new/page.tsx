@@ -3,7 +3,7 @@ import { canTagNote } from "@/lib/note-tags/can";
 import { requirePermission } from "@/lib/permissions/require";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/get-t";
-import { localLabel } from "@/lib/translations/labels";
+import { labelOr, type Labels } from "@/lib/i18n/labels";
 import { NOT_DECEASED } from "@/lib/residents/status";
 import { loadDoctorNamesByClinic } from "@/lib/clinics/doctors";
 import { bookingReturnPath } from "@/lib/clinics/booking-return";
@@ -33,7 +33,7 @@ export default async function NewClinicVisitPage(
 
   const supabase = await createClient();
 
-  const clinicsQuery = supabase.from("clinics").select("id, name, name_th").order("name");
+  const clinicsQuery = supabase.from("clinics").select("id, name, labels").order("name");
 
   const [residentsResult, clinicsResult, doctorNamesByClinic] = await Promise.all([
     supabase
@@ -54,8 +54,8 @@ export default async function NewClinicVisitPage(
     }),
   );
 
-  const clinics: ClinicOption[] = ((clinicsResult.data ?? []) as (ClinicOption & { name_th: string | null })[]).map(
-    ({ name_th, ...clinic }) => ({ ...clinic, name: localLabel(locale, clinic.name, name_th) }),
+  const clinics: ClinicOption[] = ((clinicsResult.data ?? []) as (ClinicOption & { labels: Labels })[]).map(
+    ({ labels, ...clinic }) => ({ ...clinic, name: labelOr(labels, "name", locale, clinic.name) }),
   );
 
   return (

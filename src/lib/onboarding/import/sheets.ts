@@ -1,4 +1,5 @@
 import { parseCsv, decodeUtf8Csv } from "@/lib/csv-read";
+import { withLabel, type Labels } from "@/lib/i18n/labels";
 
 /**
  * Spreadsheet uploads for the setup wizard (#bulku), in the order the database's own foreign keys fix: zones, then enclosures (which
@@ -54,7 +55,7 @@ export type Catalogue = {
 
 export type RejectCode = "cellCount" | "required" | "unknown" | "many" | "exists" | "repeated" | "badDate" | "badNumber" | "badChoice" | "needsBoth" | "notFor" | "beforeStart" | "notCarer" | "noDiet" | "notAllowed";
 export type Reject = { line: number; code: RejectCode; column: string; detail: string; cells: string[] };
-export type GoodRow = { line: number; cells: string[]; payload: Record<string, string | number | boolean | null> };
+export type GoodRow = { line: number; cells: string[]; payload: Record<string, string | number | boolean | null | NonNullable<Labels>> };
 export type FileFault = { code: "notUtf8" | "utf16" | "empty" | "unterminatedQuote" | "tooBig" | "noFile" | "noRows" } | { code: "badHeader"; detail: string } | { code: "tooManyRows"; detail: string };
 export type Parsed = { ok: true; good: GoodRow[]; rejects: Reject[]; header: string[]; total: number } | { ok: false; fault: FileFault };
 
@@ -124,7 +125,7 @@ const CHECKS: Record<ImportSheet, Check> = {
     if (first) return fail("repeated", "name", name + "|" + first);
     seen.set(name, ctx.line);
     // internal is true for a zone typed in the wizard's own page too: the animals' side, not the public one.
-    return { name, name_th: ctx.get("name_th") || null, internal: true };
+    return { name, labels: withLabel(null, "name", "th", ctx.get("name_th")), internal: true };
   },
   enclosures(ctx, seen, fail) {
     const zoneName = ctx.get("zone");
@@ -140,7 +141,7 @@ const CHECKS: Record<ImportSheet, Check> = {
     const capacity = optionalNumber(ctx, "capacity", fail, true);
     if (capacity === undefined) return null;
     seen.set(key, ctx.line);
-    return { zone_id: zone.id, name, name_th: ctx.get("name_th") || null, capacity, notes: ctx.get("notes") || null };
+    return { zone_id: zone.id, name, labels: withLabel(null, "name", "th", ctx.get("name_th")), capacity, notes: ctx.get("notes") || null };
   },
   residents(ctx, seen, fail) {
     const name = ctx.get("name");

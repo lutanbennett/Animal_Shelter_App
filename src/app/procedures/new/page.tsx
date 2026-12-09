@@ -3,7 +3,7 @@ import { requirePermission } from "@/lib/permissions/require";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/get-t";
-import { localLabel } from "@/lib/translations/labels";
+import { labelOr, type Labels } from "@/lib/i18n/labels";
 import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
 import {
@@ -64,9 +64,9 @@ export default async function NewProcedurePage(props: PageProps<"/procedures/new
         >(),
       supabase
         .from("procedure_types")
-        .select("id, name, name_th")
+        .select("id, name, labels")
         .order("name", { ascending: true })
-        .returns<(ProcedureTypeOption & { name_th: string | null })[]>(),
+        .returns<(ProcedureTypeOption & { labels: Labels })[]>(),
       supabase
         .from("clinic_visits")
         .select("id, appointment_date, reason")
@@ -155,9 +155,9 @@ export default async function NewProcedurePage(props: PageProps<"/procedures/new
             ? { number: resident.microchip_number, implantedOn: resident.microchip_implanted_on }
             : null
         }
-        procedureTypes={(typesResult.data ?? []).map(({ name_th, ...type }) => ({
+        procedureTypes={(typesResult.data ?? []).map(({ labels, ...type }) => ({
           ...type,
-          name: localLabel(locale, type.name, name_th),
+          name: labelOr(labels, "name", locale, type.name),
         }))}
         clinicVisits={clinicVisitsResult.data ?? []}
         preselectedClinicVisitId={

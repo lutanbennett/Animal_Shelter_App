@@ -21,6 +21,7 @@ import { PLATFORMS, type Platform } from "@/lib/memes/platforms";
 import type { SourceKind } from "@/lib/memes/sources";
 import { PlatformIcon } from "../PlatformIcon";
 import { recordMemeShare, removeMemeShare, setMemeArchived } from "../actions";
+import { labelIn, type Labels } from "@/lib/i18n/labels";
 
 export type ViewMeme = {
   id: string;
@@ -28,7 +29,7 @@ export type ViewMeme = {
   file_name: string | null;
   title: string;
   caption_en: string | null;
-  caption_th: string | null;
+  labels: Labels;
   tags: string[];
   archived: boolean;
   created_at: string;
@@ -52,6 +53,7 @@ export function MemeView({ meme, canEdit, canManage = false, today }: { meme: Vi
   const removeShareWrite = useWriteCall();
   const archiveWrite = useWriteCall();
   const m = t.memes;
+  const captionTh = labelIn(meme.labels, "caption_en", "th");
   const router = useRouter();
   const confirm = useConfirm();
   const [pending, startTransition] = useTransition();
@@ -248,7 +250,7 @@ export function MemeView({ meme, canEdit, canManage = false, today }: { meme: Vi
 
       <section className="flex flex-col gap-2">
         <h2 className="text-lg font-semibold text-foreground">{m.page.caption}</h2>
-        {!meme.caption_en && !meme.caption_th ? (
+        {!meme.caption_en && !captionTh ? (
           <p className="text-base text-muted">—</p>
         ) : (
           <dl className="flex flex-col gap-2">
@@ -258,10 +260,10 @@ export function MemeView({ meme, canEdit, canManage = false, today }: { meme: Vi
                 <dd className="whitespace-pre-wrap text-base text-foreground">{meme.caption_en}</dd>
               </div>
             )}
-            {meme.caption_th && (
+            {captionTh && (
               <div>
                 <dt className="text-xs uppercase text-muted">{m.page.captionTh}</dt>
-                <dd className="whitespace-pre-wrap text-base text-foreground">{meme.caption_th}</dd>
+                <dd className="whitespace-pre-wrap text-base text-foreground">{captionTh}</dd>
               </div>
             )}
           </dl>

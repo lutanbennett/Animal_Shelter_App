@@ -14,6 +14,7 @@ import { HomeTiles } from "@/components/HomeTiles";
 import { HomeGroups } from "@/components/HomeGroups";
 import { loadHeldRoles } from "@/lib/auth/held-roles";
 import { formatDate, todayIso } from "@/lib/format";
+import { labelOr } from "@/lib/i18n/labels";
 
 /**
  * /home — where a sign-in lands (§8). It decides, then either redirects or draws:
@@ -55,7 +56,7 @@ export default async function HomePage() {
   const held = groups.length > 1 ? await loadHeldRoles(user.id) : [];
   const views = groups.map((g) => {
     const r = held.find((h) => h.key === g.roleKey);
-    const name = (locale === "th" && r?.nameTh) || r?.name || g.roleKey;
+    const name = (r ? labelOr(r.labels, "name", locale, r.name) : "") || g.roleKey;
     return {
       key: g.roleKey,
       heading: name,

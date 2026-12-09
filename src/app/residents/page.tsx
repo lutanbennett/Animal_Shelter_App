@@ -27,6 +27,7 @@ import { PlaceZoneChips } from "@/components/PlaceZoneChips";
 import { ResidentsTable, type ResidentRow } from "./ResidentsTable";
 import { ActionLink } from "@/components/ActionLink";
 import { ACTION_ICONS } from "@/components/hub-icons";
+import { labelIn } from "@/lib/i18n/labels";
 
 function buildHref(sort: ListSort, params: {
   zones: string[];
@@ -277,7 +278,7 @@ export default async function ResidentsPage(props: PageProps<"/residents">) {
               ? {
                   id: OFFSITE,
                   name: t.enclosures.offsiteChip,
-                  name_th: null,
+                  labels: null,
                   colour: null,
                   href: hrefFor(toggleZone(zoneIds, OFFSITE)),
                   active: zoneIds.includes(OFFSITE),
@@ -285,7 +286,7 @@ export default async function ResidentsPage(props: PageProps<"/residents">) {
               : {
                   id: zone.id,
                   name: zone.name,
-                  name_th: zone.name_th,
+                  labels: zone.labels,
                   colour: zone.colour,
                   href: hrefFor(toggleZone(zoneIds, zone.id)),
                   active: zoneIds.includes(zone.id),
@@ -350,7 +351,7 @@ export default async function ResidentsPage(props: PageProps<"/residents">) {
               <option value="">{t.residents.list.allEnclosures}</option>
               {enclosures.map((enclosure) => (
                 <option key={enclosure.id} value={enclosure.id}>
-                  {placeName(locale, enclosure.name, enclosure.name_th)}
+                  {placeName(locale, enclosure.name, labelIn(enclosure.labels, "name", locale))}
                 </option>
               ))}
             </select>

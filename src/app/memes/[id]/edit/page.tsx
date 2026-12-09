@@ -6,6 +6,7 @@ import { requirePermission } from "@/lib/permissions/require";
 import { loadMeme } from "@/lib/memes/queries";
 import { loadMemeResidents } from "@/lib/memes/residents";
 import { MemeForm } from "../../MemeForm";
+import { labelIn } from "@/lib/i18n/labels";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -30,7 +31,7 @@ export default async function EditMemePage(props: PageProps<"/memes/[id]/edit">)
         initial={{
           title: meme.title,
           captionEn: meme.caption_en ?? "",
-          captionTh: meme.caption_th ?? "",
+          captionTh: labelIn(meme.labels, "caption_en", "th") ?? "",
           tags: meme.tags.join(", "),
           residentIds: meme.residents.map((r) => r.id),
         }}

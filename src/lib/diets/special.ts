@@ -1,7 +1,7 @@
 import type { createClient } from "@/lib/supabase/server";
 import { todayIso } from "@/lib/format";
 import type { Locale } from "@/lib/i18n/locales";
-import { localLabel } from "@/lib/translations/labels";
+import { labelOr, type Labels } from "@/lib/i18n/labels";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
@@ -36,11 +36,11 @@ export async function loadSpecialDiets(
   // Diets (recipes, 0239) are readable by whoever can see a resident's diet.
   const { data: types } = await supabase
     .from("diets")
-    .select("id, name, name_th, is_standard")
-    .returns<{ id: string; name: string; name_th: string | null; is_standard: boolean }[]>();
+    .select("id, name, labels, is_standard")
+    .returns<{ id: string; name: string; labels: Labels; is_standard: boolean }[]>();
   if (!types?.some((t) => t.is_standard)) return special;
   const nameOf = new Map(
-    types.filter((t) => !t.is_standard).map((t) => [t.id, localLabel(locale, t.name, t.name_th)]),
+    types.filter((t) => !t.is_standard).map((t) => [t.id, labelOr(t.labels, "name", locale, t.name)]),
   );
 
   const today = todayIso();

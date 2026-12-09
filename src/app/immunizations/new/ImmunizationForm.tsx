@@ -14,6 +14,7 @@ import { ZoneSelectFrame } from "@/components/ZoneName";
 import { recordImmunizations } from "./actions";
 import { scanCardStrings } from "@/app/medical/scan-card-strings";
 import { DateInput } from "@/components/DateInput";
+import { labelIn, type Labels } from "@/lib/i18n/labels";
 
 export type ResidentOption = {
   id: string;
@@ -32,8 +33,8 @@ export type ImmunizationTypeOption = {
   interval_months: number | null;
 };
 
-export type ZoneOption = { id: string; name: string; name_th: string | null; colour: string | null };
-export type EnclosureOption = { id: string; name: string; name_th: string | null; zone_id: string };
+export type ZoneOption = { id: string; name: string; labels: Labels; colour: string | null };
+export type EnclosureOption = { id: string; name: string; labels: Labels; zone_id: string };
 
 export function ImmunizationForm({
   residents,
@@ -163,7 +164,7 @@ export function ImmunizationForm({
                 <option value="">{t.immunizations.selectZone}</option>
                 {zones.map((z) => (
                   <option key={z.id} value={z.id}>
-                    {placeName(locale, z.name, z.name_th)}
+                    {placeName(locale, z.name, labelIn(z.labels, "name", locale))}
                   </option>
                 ))}
               </select>
@@ -185,7 +186,7 @@ export function ImmunizationForm({
                 <option value="">{t.immunizations.selectEnclosure}</option>
                 {enclosures.map((e) => (
                   <option key={e.id} value={e.id}>
-                    {placeName(locale, e.name, e.name_th)}
+                    {placeName(locale, e.name, labelIn(e.labels, "name", locale))}
                   </option>
                 ))}
               </select>

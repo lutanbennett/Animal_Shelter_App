@@ -23,7 +23,7 @@ test("a share link is optional and https only, as the database says", () => {
 });
 
 test("search looks at the title and both captions, ignoring case", () => {
-  const m = { title: "Monday", caption_en: "When the food bowl is empty", caption_th: "หิว" };
+  const m = { title: "Monday", caption_en: "When the food bowl is empty", labels: { caption_en: { th: "หิว" } } };
   assert.equal(matchesSearch(m, "BOWL"), true);
   assert.equal(matchesSearch(m, "หิว"), true);
   assert.equal(matchesSearch(m, "monday"), true);

@@ -1,3 +1,5 @@
+import type { Labels } from "@/lib/i18n/labels";
+
 /**
  * What the Add and Edit forms carry, and how the words are checked, in one place for the client and the Server
  * Actions. Plain functions, no imports, so a test can load it under node.
@@ -45,8 +47,8 @@ export function checkPostUrl(url: string): boolean {
 }
 
 /** Case-insensitive "does this meme's caption or title contain the words typed". */
-export function matchesSearch(meme: { title: string; caption_en: string | null; caption_th: string | null }, typed: string): boolean {
+export function matchesSearch(meme: { title: string; caption_en: string | null; labels: Labels }, typed: string): boolean {
   const term = typed.trim().toLowerCase();
   if (!term) return true;
-  return [meme.title, meme.caption_en ?? "", meme.caption_th ?? ""].some((s) => s.toLowerCase().includes(term));
+  return [meme.title, meme.caption_en ?? "", ...Object.values(meme.labels?.caption_en ?? {}).map((s) => s ?? "")].some((s) => s.toLowerCase().includes(term));
 }

@@ -18,6 +18,7 @@ import { OccupancyIndicator } from "../OccupancyIndicator";
 import { EnclosureMaintenance, EnclosureNotes, EnclosureResidents } from "../[id]/EnclosureHub";
 import { loadEnclosurePanel } from "./actions";
 import { PanZoom } from "./PanZoom";
+import { labelIn } from "@/lib/i18n/labels";
 
 /**
  * The read-only facility map on /enclosures (step 2 of 3, docs/facility-map-scope.md): a hand-drawn
@@ -95,7 +96,7 @@ export function FacilityMap({ data, canOpenMaintenance = false }: { data: Facili
 
   const zoneName = (id: string) => {
     const z = zoneById.get(id);
-    return z ? placeName(locale, z.name, z.name_th) : t.common.dash;
+    return z ? placeName(locale, z.name, labelIn(z.labels, "name", locale)) : t.common.dash;
   };
 
   // What is drawn on this plan, and what could be but is not placed yet.
@@ -110,7 +111,7 @@ export function FacilityMap({ data, canOpenMaintenance = false }: { data: Facili
           placed.push({
             kind: "zone",
             id: z.id,
-            name: placeName(locale, z.name, z.name_th),
+            name: placeName(locale, z.name, labelIn(z.labels, "name", locale)),
             colour: z.colour,
             shape: z.shape,
             level: occupancyLevel(z.resident_count, z.capacity),
@@ -132,7 +133,7 @@ export function FacilityMap({ data, canOpenMaintenance = false }: { data: Facili
         placed.push({
           kind: "enclosure",
           id: e.id,
-          name: placeName(locale, e.name, e.name_th),
+          name: placeName(locale, e.name, labelIn(e.labels, "name", locale)),
           shape: e.shape,
           level: occupancyLevel(e.resident_count, e.capacity),
           count: e.resident_count,
@@ -156,7 +157,7 @@ export function FacilityMap({ data, canOpenMaintenance = false }: { data: Facili
         .map((r) => ({
           kind: "room" as const,
           id: r.id,
-          name: placeName(locale, r.name, r.name_th),
+          name: placeName(locale, r.name, labelIn(r.labels, "name", locale)),
           description: localizedField(locale, r.description, r.translations, "description") || null,
           shape: r.shape,
           level: "unknown" as const,
@@ -177,7 +178,7 @@ export function FacilityMap({ data, canOpenMaintenance = false }: { data: Facili
     setPickedId(null);
   }
 
-  const planTitle = plan.kind === "overview" ? m.overview : zone ? placeName(locale, zone.name, zone.name_th) : t.common.dash;
+  const planTitle = plan.kind === "overview" ? m.overview : zone ? placeName(locale, zone.name, labelIn(zone.labels, "name", locale)) : t.common.dash;
   const unplacedCount = unplaced.zones.length + unplaced.enclosures.length;
 
   return (
@@ -258,7 +259,7 @@ export function FacilityMap({ data, canOpenMaintenance = false }: { data: Facili
           <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {unplaced.zones.map((z) => {
               const target = planOf.get(z.id);
-              const label = placeName(locale, z.name, z.name_th);
+              const label = placeName(locale, z.name, labelIn(z.labels, "name", locale));
               const body = (
                 <>
                   <ZoneName name={label} colour={z.colour} className="font-medium text-foreground" />
@@ -283,7 +284,7 @@ export function FacilityMap({ data, canOpenMaintenance = false }: { data: Facili
             {unplaced.enclosures.map((e) => (
               <li key={e.id}>
                 <Link href={`/enclosures/${e.id}`} className="flex min-h-11 items-center justify-between gap-2 rounded-lg border border-border bg-surface px-3 py-2 text-sm hover:bg-surface-hover">
-                  <span className="min-w-0 break-words font-medium text-foreground">{placeName(locale, e.name, e.name_th)}</span>
+                  <span className="min-w-0 break-words font-medium text-foreground">{placeName(locale, e.name, labelIn(e.labels, "name", locale))}</span>
                   <span className="shrink-0 text-xs text-muted">
                     {e.capacity ? t.enclosures.occupancy(e.resident_count, e.capacity) : t.enclosures.residentsCount(e.resident_count)}
                   </span>

@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { can, type Permissions } from "@/lib/permissions/can";
 import { isPlatform, type Platform } from "./platforms";
 import { isSourceKind, type SourceKind } from "./sources";
+import { type Labels } from "@/lib/i18n/labels";
 
 /**
  * The meme library's reads (memes, meme_residents, social_shares with owner_type 'meme': 0223). Every query runs as
@@ -26,7 +27,7 @@ export type MemeSummary = {
   file_name: string | null;
   title: string;
   caption_en: string | null;
-  caption_th: string | null;
+  labels: Labels;
   tags: string[];
   archived: boolean;
   created_at: string;
@@ -45,7 +46,7 @@ type MemeRow = {
   file_name: string | null;
   title: string;
   caption_en: string | null;
-  caption_th: string | null;
+  labels: Labels;
   tags: string[] | null;
   archived: boolean;
   created_at: string;
@@ -55,7 +56,7 @@ type MemeRow = {
 type LinkRow = { meme_id: string; resident_id: string };
 type ShareRow = { id: string; owner_id: string; platform: string; shared_on: string; post_url: string | null; note: string | null };
 
-const MEME_COLUMNS = "id, drive_file_id, file_name, title, caption_en, caption_th, tags, archived, created_at, source_kind";
+const MEME_COLUMNS = "id, drive_file_id, file_name, title, caption_en, labels, tags, archived, created_at, source_kind";
 
 /** Whether this login may open the library at all (Read), and whether it may change it (Edit). */
 export const canBrowseMemes = (perms: Permissions | null | undefined): boolean => can(perms, "social.library", "read");

@@ -10,6 +10,7 @@ import { getT } from "@/lib/i18n/get-t";
 import { HomeTiles } from "@/components/HomeTiles";
 import { HomeSwitch } from "@/components/HomeSwitch";
 import Link from "next/link";
+import { labelOr } from "@/lib/i18n/labels";
 
 /**
  * /home/<role> — another role's home screen, as that role sees it. Admin only (§8): it is how the
@@ -44,7 +45,7 @@ export default async function RoleHomePage(props: PageProps<"/home/[role]">) {
   const listed = roles.find((r) => r.key === roleKey);
   if (!perms || !listed) notFound();
 
-  const name = (locale === "th" && listed.nameTh) || listed.name;
+  const name = labelOr(listed.labels, "name", locale, listed.name);
   const tiles = homeTilesFor(perms, t, await countBillsWaiting(supabase, perms), await loadRoleCards(roleKey, locale), {
     photosWaiting: await countPhotosWaiting(supabase, perms),
   });

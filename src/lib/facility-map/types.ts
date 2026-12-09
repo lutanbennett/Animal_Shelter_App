@@ -1,5 +1,6 @@
 import type { Point } from "./geometry";
 import type { PublicTranslations } from "@/lib/translations/types";
+import type { Labels } from "@/lib/i18n/labels";
 
 /** One `facility_maps` row, with the file's URL resolved. */
 export type MapPlan = {
@@ -16,7 +17,7 @@ export type MapPlan = {
 export type MapZone = {
   id: string;
   name: string;
-  name_th: string | null;
+  labels: Labels;
   /** zones.colour (0162): a dot beside the zone's name in the plan list and card, never the outline's fill. */
   colour: string | null;
   shape: Point[] | null;
@@ -30,7 +31,7 @@ export type MapZone = {
 export type MapEnclosure = {
   id: string;
   name: string;
-  name_th: string | null;
+  labels: Labels;
   zone_id: string;
   shape: Point[] | null;
   capacity: number | null;
@@ -46,7 +47,7 @@ export type MapRoom = {
   id: string;
   map_id: string;
   name: string;
-  name_th: string | null;
+  labels: Labels;
   /** What the room is for, as typed (in either language); null when nobody has written one. */
   description: string | null;
   /** The description's approved translation, if there is one: `{ description: { lang, text } }`. */
