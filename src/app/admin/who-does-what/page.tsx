@@ -63,34 +63,34 @@ export default async function WhoDoesWhatPage(props: { searchParams: Promise<{ r
     roleId ? admin.from("role_cards").select("card, position, group_id").eq("shelter_id", shelterId).eq("role_id", roleId).order("position") : noRows,
     roleId ? admin.from("roles").select("key, name, kind, home_path, show_menu").eq("shelter_id", shelterId).eq("id", roleId).maybeSingle() : noRows,
     roleId ? admin.from("role_permissions").select("activity, level").eq("shelter_id", shelterId).eq("role_id", roleId) : noRows,
-    roleId ? admin.from("role_groups").select("id, name, name_th, icon").eq("shelter_id", shelterId).eq("role_id", roleId).order("position").order("name") : noRows,
-    admin.from("features").select("id, name, name_th, position").order("position").order("name"),
+    roleId ? admin.from("role_groups").select("id, name, labels, icon").eq("shelter_id", shelterId).eq("role_id", roleId).order("position").order("name") : noRows,
+    admin.from("features").select("id, name, labels, position").order("position").order("name"),
     admin.from("card_features").select("card, feature_id"),
   ]);
   const { count: endedLinks } = roleId ? await admin.from("user_roles").select("user_id", { count: "exact", head: true }).eq("shelter_id", shelterId).eq("role_id", roleId).not("archived_at", "is", null) : { count: 0 };
   const loadError = cardsError ?? groupsError ?? featuresError ?? cardFeaturesError;
   if (loadError) throw new Error(`Who does what: ${loadError.message}`);
   // Features (0255): sections of the Available column. A card with no row, a null feature, or a feature that is gone is Not yet sorted.
-  const features = (featureRows ?? []).map((x) => ({ id: x.id as string, name: x.name as string, nameTh: (x.name_th as string | null) ?? "", label: (locale === "th" && (x.name_th as string)) || (x.name as string) }));
+  const features = (featureRows ?? []).map((x) => ({ id: x.id as string, name: x.name as string, nameTh: (x.labels as Record<string, Record<string, string>> | null)?.name?.th ?? "", label: (locale === "th" && (x.labels as Record<string, Record<string, string>> | null)?.name?.th) || (x.name as string) }));
   const featureIds = new Set(features.map((x) => x.id));
   const featureOf = new Map((cardFeatureRows ?? []).map((r) => [r.card as string, r.feature_id && featureIds.has(r.feature_id as string) ? (r.feature_id as string) : null]));
   // Groups on the role's home (0241): where a card shows, never what it gives.
   const groupOf = new Map((cardRows ?? []).map((r) => [r.card as string, (r.group_id as string | null) ?? null]));
-  const groups = (groupRows ?? []).map((g) => ({ id: g.id as string, label: (locale === "th" && (g.name_th as string)) || (g.name as string), icon: g.icon as string }));
+  const groups = (groupRows ?? []).map((g) => ({ id: g.id as string, label: (locale === "th" && (g.labels as Record<string, Record<string, string>> | null)?.name?.th) || (g.name as string), icon: g.icon as string }));
 
   // Who approves photos right now, asked as the database asks it (0222): live, not Admin, holding the activity.
   const { data: approverRows, error: approverError } = await admin
     .from("role_permissions")
-    .select("activity, level, roles!inner(key, name, name_th)")
+    .select("activity, level, roles!inner(key, name, labels)")
     .eq("shelter_id", shelterId)
     .eq("activity", APPROVE_ACTIVITY)
     .gte("level", 1)
-    .returns<{ activity: string; level: number; roles: { key: string; name: string; name_th: string | null } }[]>();
+    .returns<{ activity: string; level: number; roles: { key: string; name: string; labels: Record<string, Record<string, string>> | null } }[]>();
   if (approverError) throw new Error(`Who does what: ${approverError.message}`);
   const approvers = approverNames(
     (approverRows ?? []).map((x) => ({
       roleKey: x.roles.key,
-      roleName: roleName({ key: x.roles.key, name: x.roles.name, nameTh: x.roles.name_th }, t, locale),
+      roleName: roleName({ key: x.roles.key, name: x.roles.name, nameTh: x.roles.labels?.name?.th ?? null }, t, locale),
       activity: x.activity,
       level: x.level,
     })),

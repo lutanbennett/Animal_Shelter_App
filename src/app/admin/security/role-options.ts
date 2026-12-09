@@ -43,14 +43,14 @@ export async function loadRoleOptions(
 ): Promise<{ roles: RoleOption[]; error: string | null }> {
   const { data, error } = await admin
     .from("roles")
-    .select("key, name, name_th, is_admin")
+    .select("key, name, labels, is_admin")
     .eq("shelter_id", shelterId ?? "00000000-0000-0000-0000-000000000000");
   if (error) return { roles: [], error: error.message };
   const roles = (data ?? [])
     .map((r) => ({
       key: r.key as string,
       name: r.name as string,
-      nameTh: (r.name_th as string | null) ?? null,
+      nameTh: (r.labels as Record<string, Record<string, string>> | null)?.name?.th ?? null,
       isAdmin: r.is_admin === true,
     }))
     .sort((a, b) => rank(a.key) - rank(b.key) || a.name.localeCompare(b.name));
@@ -58,7 +58,7 @@ export async function loadRoleOptions(
 }
 
 /**
- * A built-in role's name comes from the dictionary (their rows carry no name_th); a configured role's is its
+ * A built-in role's name comes from the dictionary (their rows carry no Thai name); a configured role's is its
  * own, in Thai when it has one. Never the borrowed enum's: a 2IC must not read as "Volunteer".
  */
 export function roleOptionLabel(t: Dictionary, locale: Locale, role: Pick<RoleOption, "key" | "name" | "nameTh">) {

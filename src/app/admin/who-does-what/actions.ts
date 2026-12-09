@@ -192,7 +192,7 @@ export async function addGroup(roleKey: string, name: string, nameTh: string, ic
     const groups = await currentGroups(g.supabase, g.roleId);
     if (!groups) return { ok: false, error: t.common.somethingWentWrong("groups") };
     const position = groups.reduce((m, x) => Math.max(m, x.position + 1), 0);
-    const { error } = await g.supabase.from("role_groups").insert({ role_id: g.roleId, name: en, name_th: th || null, icon, position });
+    const { error } = await g.supabase.from("role_groups").insert({ role_id: g.roleId, name: en, labels: th ? { name: { th } } : {}, icon, position });
     if (error?.code === "23505") return { ok: false, error: c.nameTaken };
     if (error) return databaseFailure("whoDoesWhat.addGroup", error, t.common);
     return done();
@@ -361,7 +361,7 @@ export async function addFeature(name: string, nameTh: string, requestId: string
     if (readError) return databaseFailure("whoDoesWhat.addFeature", readError, t.common);
     const position = (data ?? []).reduce((m, x) => Math.max(m, x.position + 1), 1);
     const key = featureKey(en, new Set((data ?? []).map((x) => x.key)));
-    const { error } = await g.supabase.from("features").insert({ key, name: en, name_th: th || null, position });
+    const { error } = await g.supabase.from("features").insert({ key, name: en, labels: th ? { name: { th } } : {}, position });
     if (error) return databaseFailure("whoDoesWhat.addFeature", error, t.common);
     return done();
   });
@@ -378,7 +378,10 @@ export async function renameFeature(id: string, name: string, nameTh: string, re
     const th = nameTh.trim();
     if (!en) return { ok: false, error: c.namesNeeded };
     if (en.length > 80 || th.length > 80) return { ok: false, error: c.tooLong };
-    const { data, error } = await g.supabase.from("features").update({ name: en, name_th: th || null }).eq("id", id).select("id");
+    // Merge the Thai key into labels so other languages' keys survive (0506's trigger copies it to _th).
+    const { data: cur } = await g.supabase.from("features").select("labels").eq("id", id).maybeSingle<{ labels: Record<string, Record<string, string>> | null }>();
+    const { th: _oldTh, ...nameRest } = cur?.labels?.name ?? {};
+    const { data, error } = await g.supabase.from("features").update({ name: en, labels: { ...cur?.labels, name: { ...nameRest, ...(th ? { th } : {}) } } }).eq("id", id).select("id");
     if (error) return databaseFailure("whoDoesWhat.renameFeature", error, t.common);
     if (!data?.length) return { ok: false, error: c.notFound };
     return done();
@@ -456,7 +459,7 @@ export async function createRole(name: string, nameTh: string, requestId: string
     const key = roleKeyFromName(en);
     if (!key) return { ok: false, error: c.needLatin };
     if (RESERVED_ROLE_KEYS.includes(key)) return { ok: false, error: c.reserved(key) };
-    const { error } = await supabase.from("roles").insert({ key, name: en, name_th: th || null, kind: "custom" });
+    const { error } = await supabase.from("roles").insert({ key, name: en, labels: th ? { name: { th } } : {}, kind: "custom" });
     if (error?.code === "23505") return { ok: false, error: c.keyTaken(key) };
     if (error) return databaseFailure("whoDoesWhat.createRole", error, t.common);
     revalidatePath("/", "layout");
