@@ -68,7 +68,9 @@ export const CATEGORY_PRICE_PATH: Record<CashflowCategory, string> = {
  * the Medications and Diets tables draw as columns, and those pages would
  * change shape if it moved. A cashflow window is a month or a quarter —
  * 7 days of outgoings is not a useful figure — so this page carries its
- * own two and reuses the picker and the parser unchanged.
+ * own two and reuse the picker and the parser unchanged. The split is
+ * permanent (2026-10-09, re-confirmed 2026-12-09; see
+ * docs/decisions/2026-12-09-forecast-windows-stay-separate.md): do not unify.
  */
 export const CASHFLOW_FIXED_DAYS = [30, 90] as const;
 

@@ -15,7 +15,13 @@ export type ForecastWindow = {
   days: number | null;
 };
 
-/** The fixed windows, in days from today inclusive. */
+/**
+ * The fixed windows, in days from today inclusive. DELIBERATELY not shared
+ * with Cashflow (CASHFLOW_FIXED_DAYS, 30/90): these are stock columns, so
+ * 7 days is the reorder horizon and 30 the monthly buy; a quarter of diet
+ * quantities is longer than food is bought for. Settled 2026-12-09, see
+ * docs/decisions/2026-12-09-forecast-windows-stay-separate.md.
+ */
 export const FIXED_FORECAST_DAYS = [7, 30] as const;
 
 /** Longest custom window accepted, so a stray year-long range can't stall the query. */
