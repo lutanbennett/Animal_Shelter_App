@@ -120,7 +120,7 @@ export function BranchesManager({
                   </td>
                   <td className="px-4 py-2">{r.phone ?? (supplier.phone ? inherit : t.common.dash)}</td>
                   <td className="px-4 py-2">
-                    <ActionButton compact disabled={pending} onClick={() => archive(r)}>
+                    <ActionButton icon={r.archived_at ? ACTION_ICONS.restore : ACTION_ICONS.archive} compact disabled={pending} onClick={() => archive(r)}>
                       {r.archived_at ? b.restore : b.archive}
                     </ActionButton>
                   </td>
