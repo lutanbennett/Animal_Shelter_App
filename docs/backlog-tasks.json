@@ -113,22 +113,6 @@
       "since": "2026-12-09"
     }
   ],
-  "slocn": [
-    {
-      "done": "2026-12-09",
-      "text": "Schema (0510) and app half (PR #2235) both shipped"
-    },
-    {
-      "state": "buildable",
-      "text": "Match the old free-text location strings to branches",
-      "since": "2026-12-09"
-    },
-    {
-      "state": "buildable",
-      "text": "Make the bill import match by branch id",
-      "since": "2026-12-09"
-    }
-  ],
   "bdate": [
     {
       "done": "2026-12-09",
@@ -160,7 +144,7 @@
     {
       "state": "stream",
       "text": "Blocked on #bdate's APP half (an undated bill still cannot be filed or…",
-      "detail": "Blocked on #bdate's APP half (an undated bill still cannot be filed or imported) and on #slocn's matching (the ~303 old strings, and the import by branch id). Both PRs say so in their own bodies — #2233 and #2235 shipped the schema and the screens only",
+      "detail": "Blocked on #bdate's APP half (an undated bill still cannot be filed or imported) and, until 2026-12-10, on #slocn's matching. #slocn's half is now shipped (a grouped Match old suppliers screen in Bills settings, and the import answering to a matched account's kept text); only #bdate's app half is left. Both PRs say so in their own bodies — #2233 and #2235 shipped the schema and the screens only",
       "since": "2026-12-09"
     },
     {

@@ -211,3 +211,17 @@ test("decode: a BOM is stripped and the text is untouched", () => {
   const r = decodeUtf8Csv(new Uint8Array([0xef, 0xbb, 0xbf, 0x61]));
   assert.deepEqual(r, { ok: true, text: "a" });
 });
+
+test("an account matched to a branch also answers to the text kept beside it, and an unmatched one is unchanged", () => {
+  const acc = [
+    { id: "a-m", label: "Makro, Chiang Mai (00048) 99", premisesId: null, aliases: ["Makro CM 99"] },
+    { id: "a-u", label: "Plain shop", premisesId: null },
+  ];
+  const row = (a) => `general,Materials,,"${a}",10.00,2026-01-05,,`;
+  const asLabel = only([row("Makro, Chiang Mai (00048) 99")], { accounts: acc });
+  const asKept = only([row("Makro CM 99")], { accounts: acc });
+  assert.equal(asLabel.good[0].accountId, "a-m");
+  assert.equal(asKept.good[0].accountId, "a-m");
+  assert.equal(only([row("Plain shop")], { accounts: acc }).good[0].accountId, "a-u");
+  assert.deepEqual(codes([row("Makro")], { accounts: acc }), ["accountUnknown"]);
+});

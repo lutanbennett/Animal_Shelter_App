@@ -21,7 +21,13 @@ export type ImportRoute = Extract<KindRoute, "utility" | "general">;
 
 export type ImportPlace = { id: string; name: string };
 /** The account's name as typed in the file: the supplier, then a space and the reference when it has one. */
-export type ImportAccount = { id: string; label: string; premisesId: string | null };
+export type ImportAccount = {
+  id: string;
+  label: string;
+  premisesId: string | null;
+  /** Other names a file may use for this account: the free text kept beside a matched branch (bill_accounts.supplier), which a matched account's label no longer shows. */
+  aliases?: readonly string[];
+};
 /** One uploaded photo still waiting in the Bills inbox (attachments with owner_type = bill_inbox). */
 export type ImportPhoto = { id: string; fileName: string };
 
@@ -169,7 +175,7 @@ export function checkBillRows(rows: string[][], cat: ImportCatalogue): ImportPar
     }
     let accountId: string | null = null;
     if (accountName) {
-      const found = byName(cat.accounts, (a) => a.label, accountName);
+      const found = cat.accounts.filter((a) => a.label === accountName || (a.aliases ?? []).includes(accountName));
       if (found.length === 0) return reject("accountUnknown", accountName);
       if (found.length > 1) return reject("accountMany", accountName);
       if (placeId && found[0].premisesId && found[0].premisesId !== placeId) return reject("accountElsewhere", accountName);
