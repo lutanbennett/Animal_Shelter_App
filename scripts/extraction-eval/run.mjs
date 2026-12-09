@@ -12,8 +12,9 @@
 import { execFileSync } from "node:child_process";
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { cpus, freemem } from "node:os";
-import { ANALYTES, FIXTURES, KNOWN, NOTES } from "./fixtures.mjs";
+import { ANALYTES, FIXTURES, KNOWN, NOTES, TODAY } from "./fixtures.mjs";
 import { score } from "./score.mjs";
+import { parsePrintedDate, DateRefusal } from "../lib/printed-date.mjs";
 
 const args = process.argv.slice(2);
 const value = (flag, fallback) => (args.includes(flag) ? args[args.indexOf(flag) + 1] : fallback);
@@ -44,6 +45,12 @@ const TASK = {
 - invoice_number: the invoice or receipt number.
 - total: the amount of this bill, as a number.`,
 };
+// "copied" mode (#dtcnv): the model transcribes the date and nothing else about it;
+// printed-date.mjs decides what it means. No instruction below asks for a conversion.
+const COPY = "For the date field, copy the characters printed on the page exactly as they appear (same digits, same separators, same month word, same year). Do not reformat, convert or correct it. If you cannot read it for certain, return null.";
+const asPrinted = (task) => task.replace(/as YYYY-MM-DD in the Common Era/, "copied exactly as printed");
+// Every layout in the set prints day first; that is the lab’s known format, from its layout notes.
+const ORDER = "dmy";
 const REFUSE = "Never guess. If the document does not show a field, or you cannot read it for certain, return null for it.";
 
 async function load() {
@@ -76,7 +83,7 @@ async function unloadOthers(model) {
 
 async function read(model, input, mode, fixture) {
   const file = new URL(`./fixtures/${fixture.id}.${input === "image" ? "png" : "txt"}`, import.meta.url);
-  const system = [TASK[fixture.kind], REFUSE, mode === "guided" ? NOTES[fixture.kind] : ""].filter(Boolean).join("\n\n");
+  const system = [mode === "copied" ? asPrinted(TASK[fixture.kind]) : TASK[fixture.kind], REFUSE, mode === "guided" ? NOTES[fixture.kind] : "", mode === "copied" ? COPY : ""].filter(Boolean).join("\n\n");
   const user = input === "image" ? { role: "user", content: "Read this document.", images: [readFileSync(file).toString("base64")] } : { role: "user", content: `The document:\n\n${readFileSync(file, "utf8")}` };
   // Streamed, so a reply that takes many minutes does not trip fetch's
   // five-minute wait for headers.
@@ -150,7 +157,18 @@ else {
       } catch {
         // an unreadable reply scores as refused on every field
       }
-      const row = { model, input, mode, id: fixture.id, seconds, cpuBefore, cpuAfter: await load(), freeGbBefore, build: buildBefore || building(), promptTokens: stats.prompt_eval_count, outputTokens: stats.eval_count, reading, raw: reading ? undefined : content, score: score(reading, fixture.truth) };
+      let printed;
+      if (mode === "copied" && reading) {
+        const f = "date" in reading ? "date" : "collection_date";
+        printed = reading[f];
+        try {
+          reading[f] = printed == null ? null : parsePrintedDate(String(printed), { order: ORDER, today: TODAY }).iso;
+        } catch (e) {
+          if (!(e instanceof DateRefusal)) throw e;
+          reading[f] = null; // refused: a person is asked
+        }
+      }
+      const row = { printed, model, input, mode, id: fixture.id, seconds, cpuBefore, cpuAfter: await load(), freeGbBefore, build: buildBefore || building(), promptTokens: stats.prompt_eval_count, outputTokens: stats.eval_count, reading, raw: reading ? undefined : content, score: score(reading, fixture.truth) };
       appendFileSync(out, JSON.stringify(row) + "\n");
       console.log(`${mode} ${fixture.id} ${seconds}s cpu=${cpuBefore}% ${Object.values(row.score).filter((o) => o === "right").length}/${Object.keys(row.score).length}`);
     }
