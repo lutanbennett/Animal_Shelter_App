@@ -31,8 +31,14 @@
   "mvdmp": [
     {
       "state": "buildable",
-      "text": "Count the copies of the old database dumps that already exist, with the…",
-      "detail": "Count the copies of the old database dumps that already exist, with the commands in docs/decisions/2026-12-08-move-scripts-skip-dumps.md",
+      "text": "Run the count with production credentials from the main checkout (a worktree…",
+      "detail": "Run the count with production credentials from the main checkout (a worktree has no .env.deploy.production): _count.mjs production GOOGLE_OAUTH and BACKUP_GOOGLE_OAUTH, plus node scripts/check-backup-reach.mjs --env production; add the figures to docs/decisions/2026-12-09-dump-copies-count.md",
+      "since": "2026-12-09"
+    },
+    {
+      "state": "person",
+      "text": "Director's account has no token we hold",
+      "detail": "Director's account has no token we hold: someone signed in to it searches Drive and its bin for lannacare-production-",
       "since": "2026-12-09"
     }
   ],
