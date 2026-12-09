@@ -1,4 +1,5 @@
 {
+  "evart": "Event artwork and start time",
   "83137": "Per-environment deploy secrets",
   "slow5": "Assistant steps over the cap",
   "ttrim": "Fewer tools per assistant call",
