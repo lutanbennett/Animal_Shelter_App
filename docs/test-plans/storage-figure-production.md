@@ -9,9 +9,9 @@
 | Branch / worktree | `claude/storage-figure-production` @ `C:\Development\Animal_Shelter_storage-figure-production` |
 | Dev server | n/a: scripts only |
 | PR | opened after this commit |
-| Tested by / date | Claude, 2026-12-10 |
+| Tested by / date | Claude, 2026-12-09 |
 | Carries a migration? | no |
-| Tested at SHA | SHA_HERE |
+| Tested at SHA | 2ab88cd9e |
 
 ## 1. Scope and risk
 
@@ -22,7 +22,7 @@
 
 ## 2. Automated gates
 
-- [x] `node scripts/worktree.mjs sync` — SYNC_HERE
+- [x] `node scripts/worktree.mjs sync` — origin/main merged in; already up to date
 - [x] `node scripts/gates.mjs` ends with every gate `0`
 
 ```
@@ -79,7 +79,7 @@ GATES_HERE
 ## 7. Documentation
 
 - [x] Backlog item's tasks 1 and 2 ticked in `docs/backlog-tasks.json`
-- [x] Decision file added: `docs/decisions/2026-12-10-backfill-file-sizes-names-its-environment.md`
+- [x] Decision file added: `docs/decisions/2026-12-09-backfill-file-sizes-names-its-environment.md`
 - [ ] `README.md` still accurate — n/a: README does not describe these scripts
 - [ ] **Release notes.** — n/a: no shelter user would notice a script change; the gauge note is the item's open task
 - [x] Commit messages say why, not just what
@@ -123,7 +123,7 @@ GATES_HERE
 - [x] Everything in this checklist that could be verified without human eyes was run, not assumed, apart from the lines marked pending
 - [x] Nothing is ticked that was not actually executed
 
-Automated checks by: Claude (Sonnet 5.5)  Date: 2026-12-10
+Automated checks by: Claude (Sonnet 5.5)  Date: 2026-12-09
 
 ### Manual verification
 

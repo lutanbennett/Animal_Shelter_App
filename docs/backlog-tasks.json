@@ -471,11 +471,11 @@
       "text": "Measured: 0497 ticks the flag at apply time and it was applied 2026-12-08, so no console press was ever outstanding"
     },
     {
-      "done": "2026-12-10",
+      "done": "2026-12-09",
       "text": "Give backfill-file-sizes.mjs an --env flag and a checkEnvironment guard"
     },
     {
-      "done": "2026-12-10",
+      "done": "2026-12-09",
       "text": "Add uses_platform_storage and storage_counted_at to list-shelters.mjs, and read…"
     },
     {
