@@ -701,6 +701,22 @@ bisect stream.
 - **Record the machine load beside every figure.** A timing without its machine load is not a reading, exactly as a count
   without its database is not one.
 
+## A local model and a build cannot share this PC
+
+**Lutan, 2026-12-08:** *"A lesson here for streams that require AI testing, they should be done outside of normal batch
+work when the PC is quiet."* And minutes later, on its scope: *"If it's on another device it's fine but this PC is
+trying to do builds in parallel with AI testing and it struggles to do both."*
+
+**While the model runs on the development PC**, a run that loads it is a measurement and needs the machine to itself.
+**It is a contention rule, not a ban on AI work**: it stops applying the day the model runs on another device.
+(`docs/decisions/2026-12-09-quiet-pc-contention-rule.md`.)
+
+- **Do not run a local model while any stream is building**, and do not start a build while one is loaded.
+- **One model resident at a time.** Ollama holds a model warm for about five minutes: unload it before loading the next.
+- **Record the machine load beside every figure**, as above. A timing taken while swapping measures the swap.
+- **Planning it:** if the measurement is the deliverable, the stream gets a quiet slot of its own; if it only has to try
+  a model briefly, it runs in a batch and leaves that step until its siblings' builds are done.
+
 ## A bot pull request (Dependabot) is owned by whoever meets it
 
 **Decided 2026-11-06 (`docs/decisions/2026-11-06-dependabot-pr-ownership.md`).** Merge-on-green covers a PR a

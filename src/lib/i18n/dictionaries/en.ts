@@ -1348,6 +1348,7 @@ const en = {
       storageTitle: "Storage",
       storageUsage: (used: string, added: string) => `${used} GB used; ${added} GB added in the last 30 days.`,
       storageNotCounted: "No full count yet, so this is only what was uploaded since sizes started being recorded.",
+      storageDrift: "This can read high: a file removed by hand in Google Drive is still counted.",
       storageCounted: (date: string) => `Last full count: ${date}.`,
       storageAllocation: "Allocation (GB)",
       storageNote: "A gauge for the shelter, not a limit: nothing is ever refused or removed.",
@@ -2829,10 +2830,11 @@ const en = {
         },
         driveSpace: {
           allocation: (v: { used: string; allocation: string; percent: number }) => `${v.used} of your ${v.allocation} allocation used (${v.percent}%).`,
-          recent: (v: { added: string }) => `${v.added} added in the last 30 days (files since removed are not counted).`,
+          recent: (v: { added: string }) => `${v.added} added in the last 30 days (not counting files since removed in the app).`,
           largest: "Largest groups, by kind and year:",
           counted: (v: { date: string }) => `Totalled now from recorded file sizes. Last full count of the storage: ${v.date}.`,
           notCounted: "Not a full count yet: only files uploaded since sizes started being recorded are included.",
+          drift: "This can read high: a file removed by hand in Google Drive is still counted.",
           nearAllocation: "Close to the allocation. Uploads carry on as normal; talk to us about more space or archiving.",
           overAllocation: "Over the allocation. Uploads carry on as normal; talk to us about more space or archiving.",
           unknownStorage: "The storage figures could not be read.",
@@ -4793,6 +4795,7 @@ const en = {
   /** Operations (/operations): the landing of tiles for the daily work (agreed 2026-10-08). */
   operations: {
     landing: {
+      groups: { today: "Animals today", place: "Place and things", out: "Out and about", other: "Everything else" },
       title: "Operations",
       subtitle: "The daily work of running the shelter. Pick a job to open it.",
       tiles: {
@@ -4816,6 +4819,7 @@ const en = {
 
   management: {
     landing: {
+      groups: { money: "Money", people: "People and organisations", care: "Animal care", publicFace: "Public face", running: "Running the shelter" },
       title: "Management",
       subtitle:
         "The reports and lists behind the shelter's day-to-day work. Pick a section to open it.",

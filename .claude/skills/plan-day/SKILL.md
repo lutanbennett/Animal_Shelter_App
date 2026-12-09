@@ -47,14 +47,8 @@ everything after them, and is lettered so it cannot be confused with this file's
   session per stream with the dials set, and then give the links in that same reply.
   **THE LIST IS THE LAST THING YOU DO THIS TURN. STOP AFTER IT.** Not one more tool call — no
   measurement, no `.plan-day.md`, no clearing, no backlog page, no reading a PR body. **"First in
-  your reply" was the old wording and it is NOT ENOUGH: a planner can put the list at the top of its
-  text and still make him wait through twenty minutes of (e) before the text arrives.** That is
-  exactly what happened on **2026-12-01**, when a planner ran all six of (e)'s steps — usage
-  comments, clearing three worktrees, amending `.plan-day.md`, regenerating and trying to republish
-  the backlog page — before a single word reached him, and he answered: *"Why are you doing
-  maintenance and paperwork before giving me my streams, we seem to be regressing badly with
-  process"*. **The rule as written was satisfied and he still waited. So the boundary is the turn,
-  which cannot be satisfied halfway.**
+  your reply" is NOT ENOUGH: a list at the top of your text still waits behind (e). So the boundary
+  is the turn, which cannot be satisfied halfway** (`reference.md` §1, 2026-12-01).
 - **(e)** **IN A LATER TURN, NEVER THE ONE THAT CARRIED THE LIST** — his next message, or the turn
   the app continues you on. **If you find yourself reaching for any of this before the list has gone,
   you have already broken (d):** the PR bodies, the backlog filing, the bands, `.plan-day.md`, **and clearing
@@ -78,6 +72,57 @@ not** (`reference.md` §1).
 **`reference.md`**; the verbatim brief blocks in **`brief-blocks.md`**. **Cite them; do not copy them back
 in here. If you add to this file, something else comes out.**
 
+## "RUN THE DAY" — the per-day switch that chains the three batches
+
+**His decision, 2026-12-09, asked directly after a day where he had to say "set up the streams" and
+"start the streams" six times:** *"can we have this as an option in the rule that I can turn on or off
+… sometimes I still want to have breaks between the batches to work on other stuff"*, and, asked
+whether it should be a saved setting or a phrase: **"Per-day phrase."**
+
+**THE DEFAULT IS UNCHANGED. He starts the sessions himself unless he says the phrase.** The switch is
+on only for the day he says it on, and **nothing carries it to the next day** — a saved "on" is how a
+batch starts while he is in the middle of something else, which is the thing he asked to avoid.
+
+- **The phrase is "run the day"**, said when he triggers the plan (or at any batch boundary). Chosen
+  because it is hard to say by accident. **Treat nothing else as the switch** — not "start the
+  streams", which starts THIS batch only, exactly as it always has.
+- **What it turns on:** after step 6's agreement, set up batch 1, start its three sessions with the
+  dials set, hand back the list with links — **and then, on each later wake, carry the chain yourself**:
+  read the batch's PRs, nudge any stream sitting green-but-unmerged, and **when the batch has merged,
+  set up AND start the next batch** without handing back and waiting. Then batch 3, then stop and
+  report.
+- **What wakes you is a side-sessions event**: the app continues you once every session you started has
+  ended a turn. **That is the whole mechanism, and it is reliable but not instant** — it fired every
+  time across nine streams on 2026-12-08/09.
+- **He can stop it mid-flight, and these are the words to honour:** *"pause after this batch"* — hand
+  back the next list instead of starting it; *"stop the chain"* — stop at once and say where things
+  stand. **A decision that is genuinely his still pauses the chain**, as it always did; that is his own
+  rule and the switch does not override it.
+- **RECORD THE MODE IN `.plan-day.md`** (step 7). A fresh chat resuming mid-day reads that file and
+  nothing else; without the line it falls back to the default and the chain silently stops, which is
+  the regression shape he has complained about before.
+- **THE AUTO-START IS NOT PROVEN IN THIS HARNESS AND MAY BE REFUSED. READ THIS BEFORE YOU PROMISE HIM
+  A CHAIN.** Starting a session on a turn that an automated event began is normally refused; the carve-out
+  is a `<side-sessions-event>` turn that follows the user's own turn (or another such turn), in this
+  project, for a step he asked to have in its own session — which is what "run the day" makes every
+  batch. **But it was tried on 2026-11-02 and refused verbatim**, and that reading is dated rather than
+  disproved. **So the chain's first run is the test.** If a start is refused: **say the refusal in ONE
+  line, ask for his word, and retry the IDENTICAL call** — that recovery has worked three times out of
+  three. **Do every other piece of the round first** (actuals, PR reads, worktrees, briefs) so his one
+  word is the only thing outstanding. **Never report a batch as started that was refused**, and **write
+  down in `.plan-day.md` which way it went**, so the next edition records a measurement rather than
+  re-deriving this.
+- **Three limits to state to him rather than paper over.** You cannot poll CI, so a green PR merges at
+  your next wake rather than the instant it goes green (a minute or two in practice). A session that
+  dies **without ending a turn** wakes nobody — so **on every wake, re-read the PR state, and if
+  nothing has moved across two consecutive wakes, say so** rather than looking busy. And the chain
+  still never starts a tenth stream: nine is a target, not a quota.
+
+**ONE SKILL, ONE SWITCH — do not split this into a second skill.** He raised that option and it was
+argued down on 2026-12-09: two copies of these rules drift, a fix lands in one of them, and the next
+chat reads the wrong one. This repository has already paid for that twice — the stale
+`.local/gen-backlog.mjs`, and merge-on-green saying one thing while every stream did another.
+
 ## HIS DECISIONS — SETTLED, DO NOT RE-OPEN OR PUT TO HIM AGAIN
 
 - **HE OPENS THE SESSIONS HIMSELF BY DEFAULT; THE PLANNER STARTS THEM ONLY WHEN ASKED.** Create the
@@ -87,7 +132,9 @@ in here. If you add to this file, something else comes out.**
   asked."* **So do not ask every time, and never start them unprompted.** When he does ask, start one
   session per stream with the dials already set, and do not quote a rule back at him. (What stood here —
   *"do not start sessions"*, as a decision of 2026-11-03 — **he says was never a decision**, and planners
-  had been starting them for him regardless. **The ban was wrong; the default is not.**)
+  had been starting them for him regardless. **The ban was wrong; the default is not.**) **AND SINCE
+  2026-12-09 HE CAN TURN THE WHOLE DAY INTO A CHAIN BY SAYING SO — see "RUN THE DAY" below. That is a
+  switch he throws per day, not a change to this default.**
 - **Keep recommending `low`.** Band at `low`; state the +25% adjusted figure beside it when he sets
   `medium`. The dials are his and a `medium` he sets is a choice, not a deviation to flag. (2026-11-08.)
 - **Never block his paid usage.** Warn, advise, forecast; never gate, never refuse to start, never put a
@@ -136,6 +183,7 @@ moved under the plan" is no longer a reason — that is the re-check he removed 
 Must be on `main` and clean; if not, stop and report — he decides. Then:
 
 ```
+node C:/Development/Animal_Shelter_App/scripts/guard-deploy-in-flight.mjs      # FIRST: non-zero = do not move main (a deploy or build is running, or it cannot tell)
 git -C C:/Development/Animal_Shelter_App checkout main
 git -C C:/Development/Animal_Shelter_App pull
 git -C C:/Development/Animal_Shelter_App merge backlog
@@ -311,6 +359,10 @@ unranked. Per candidate:
    Process docs beside code get their own PR, even a one-paragraph one. **Also fold an item whose
    correctness depends on what a neighbour changes:** would its deliverable still be right if the
    neighbour merged first?
+9. **While the model runs on the development PC, a local model and a sibling's build cannot share it** (contention, not
+   a ban: it lapses when the model moves to another device). Ask **"is the measurement the deliverable?"**, not "does it
+   touch a model?". Yes: a quiet slot of its own, outside the three. No (a brief try): plan it in the batch, and its
+   brief defers the model run until the siblings' builds are done. (`reference.md` §8.)
 
 **When an instruction of his is absolute, brief the whole job as ONE stream. Do not slice it and do not
 offer him an order** — offering a choice feels like deference and reads as delay. And **measure a job
@@ -340,6 +392,8 @@ script run by path, `out.split(from).join(to)` — **never `replace()`**, which 
 **with a guard that exits non-zero when an anchor is missing**, and normalise `\r\n` first. Why each of
 those, and the line-ending trap: `reference.md` §6.
 
+**Its FIRST line after the title says the mode: `Mode: chained ("run the day", <when he said it>)` or `Mode: he starts each batch`.** A fresh chat resuming mid-day reads this file and nothing else, so the mode has to be in it.
+
 It holds the date, and per batch a status (`pending` / `set up <when>` / `merged`) with each item's slug,
 title, area, migration flag and one-line why, plus any dependency that fixed the ordering. Keep statuses
 current. Keep a `slug | model | effort | scale | estimated | actual` table, and record the dials the
@@ -359,7 +413,7 @@ an unplanned interruption is a briefing defect even when every check is green.
 
 ## 8. Finish
 
-Once the current batch has MERGED, **set up the next batch without asking him** — he triggers the plan and you sequence its batches (2026-11-11); *never nine worktrees* is a reason to wait for the merge, never a reason to ask permission. **What ends a turn is handing the list back, not a request for a go-ahead.** (The one case that does re-present: a FRESH conversation resuming a plan it did not write presents the batch first, because to him nothing was ever proposed — the 2026-11-08 incident. Resuming ≠ asking.) Tell him in one line that running `/plan-day` again sets up the next batch. (The
+Once the current batch has MERGED, **set up the next batch without asking him** — he triggers the plan and you sequence its batches (2026-11-11); *never nine worktrees* is a reason to wait for the merge, never a reason to ask permission. **What ends a turn is handing the list back, not a request for a go-ahead.** (The one case that does re-present: a FRESH conversation resuming a plan it did not write presents the batch first, because to him nothing was ever proposed — the 2026-11-08 incident. Resuming ≠ asking.) Tell him in one line that running `/plan-day` again sets up the next batch — **unless he said "run the day", in which case you start the next batch's sessions too and tell him nothing is needed from him** (see that section above). (The
 list itself is step 4 of the hard sequence above; this is the third place it used to be restated, and
 restating it three times is what let the sequence be broken.)
 
