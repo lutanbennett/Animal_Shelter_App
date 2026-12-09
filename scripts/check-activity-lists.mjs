@@ -35,6 +35,7 @@ const ALLOWED = new Map([
   ["scripts/check-permission-catalogue.mjs", "compares catalogue.ts to the database"],
   ["scripts/gen-card-walkthrough.mjs", "describes cards by activity"],
   ["src/app/photos/add/page.tsx", "the activities that open this page (requireAnyPermission), as routes.ts gates it"],
+  ["src/app/admin/setup/import/placements/page.tsx", "the activities that open this page (requireAnyPermission), as routes.ts gates it: a move or a rehome, the two the placement insert policy asks"],
   ["src/app/bills/import/page.tsx", "the activities that open this page (requireAnyPermission), as routes.ts gates it"],
   ["src/lib/home/add-photos-card.test.mjs", "pins what cards.ts gives this card"],
   ["src/lib/home/approve-photos-card.test.mjs", "pins what cards.ts gives (and withholds from) this card"],
