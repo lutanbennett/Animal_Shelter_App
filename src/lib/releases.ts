@@ -70,15 +70,23 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
-  { text: "Setting up a new shelter no longer means typing everything in. In Settings → Set up your shelter, zones, enclosures, animals, contacts and where each animal lives can each be loaded from a spreadsheet you download from the app, which already lists the names you have added so you pick them rather than spell them. Every row with a problem is listed with what to fix, and nothing is added until the whole file is right. The new Thai wording has not been checked by a Thai speaker.", admin: true },
-  { text: "The “Connect your Google account” buttons have moved off the Settings front page to their own Google connection tile. A working connection now shows no button at all; if it stops working, the page names the account to connect again with, and choosing a different Google account is something to ask us for.", admin: true },
-  "The Management and Operations pages now put their cards under headings, such as Money or Animals today, so the one you want is quicker to find. Nothing has been added or taken away. The new Thai headings have not been checked by a Thai speaker.",
-  "The page you see when your sign-in cannot open something is clearer. If your sign-in has not been given any pages yet, it now says so and tells you what to do next. The new Thai wording has not been checked by a Thai speaker.",
-  { text: "Settings now says when the shelter’s Google Drive and Google Calendar accounts were connected, so you can tell if an account you connected has been replaced. A connection made before this shows that the date was not recorded.", admin: true },
 ];
 
 /** Newest first. */
 export const releases: Release[] = [
+  {
+    version: "0.55.1",
+    date: "2026-12-09",
+    title: "Set up a new shelter from spreadsheets, Google connections move to their own tile and say when they were made, and the Management and Operations pages group their cards under headings.",
+    major: false,
+    notes: [
+      { text: "Setting up a new shelter no longer means typing everything in. In Settings → Set up your shelter, zones, enclosures, animals, contacts and where each animal lives can each be loaded from a spreadsheet you download from the app, which already lists the names you have added so you pick them rather than spell them. Every row with a problem is listed with what to fix, and nothing is added until the whole file is right. The new Thai wording has not been checked by a Thai speaker.", admin: true },
+      { text: "The “Connect your Google account” buttons have moved off the Settings front page to their own Google connection tile. A working connection now shows no button at all; if it stops working, the page names the account to connect again with, and choosing a different Google account is something to ask us for.", admin: true },
+      "The Management and Operations pages now put their cards under headings, such as Money or Animals today, so the one you want is quicker to find. Nothing has been added or taken away. The new Thai headings have not been checked by a Thai speaker.",
+      "The page you see when your sign-in cannot open something is clearer. If your sign-in has not been given any pages yet, it now says so and tells you what to do next. The new Thai wording has not been checked by a Thai speaker.",
+      { text: "Settings now says when the shelter’s Google Drive and Google Calendar accounts were connected, so you can tell if an account you connected has been replaced. A connection made before this shows that the date was not recorded.", admin: true },
+    ],
+  },
   {
     version: "0.55.0",
     date: "2026-12-08",
