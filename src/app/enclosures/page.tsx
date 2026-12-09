@@ -22,18 +22,19 @@ import {
   type EnclosureSummary,
   type ZoneGroup,
 } from "./EnclosureGrid";
+import { type Labels } from "@/lib/i18n/labels";
 
 type EnclosureRow = {
   id: string;
   name: string;
-  name_th: string | null;
+  labels: Labels;
   short_code: string;
   capacity: number | null;
   notes: string | null;
   zone_id: string;
   map_shape: unknown;
   sort_order: number | null;
-  zones: { name: string; name_th: string | null; internal: boolean; colour: string | null } | null;
+  zones: { name: string; labels: Labels; internal: boolean; colour: string | null } | null;
 };
 
 type PlanRow = {
@@ -85,10 +86,10 @@ export default async function EnclosuresPage(props: PageProps<"/enclosures">) {
   // The map is a view of the enclosures, so whoever may read them may see it (facility.map is retired:
   // docs/decisions/2026-10-15-facility-map-is-a-view-of-enclosures.md).
   const [zonesResult, enclosuresResult, residentsResult, jobsResult, tagOrigin, specialDiets, plansResult] = await Promise.all([
-    supabase.from("zones").select("id, name, name_th, internal, map_shape, sort_order, colour"),
+    supabase.from("zones").select("id, name, labels, internal, map_shape, sort_order, colour"),
     supabase
       .from("enclosures")
-      .select("id, name, name_th, short_code, capacity, notes, zone_id, map_shape, sort_order, zones(name, name_th, internal, colour)")
+      .select("id, name, labels, short_code, capacity, notes, zone_id, map_shape, sort_order, zones(name, labels, internal, colour)")
       .returns<EnclosureRow[]>(),
     loadOccupants(supabase),
     // Open maintenance per enclosure, and per zone for zone-wide jobs
@@ -154,13 +155,13 @@ export default async function EnclosuresPage(props: PageProps<"/enclosures">) {
     .map((row) => ({
       id: row.id,
       name: row.name,
-      name_th: row.name_th,
+      labels: row.labels,
       short_code: row.short_code,
       capacity: row.capacity,
       notes: row.notes,
       zone_id: row.zone_id,
       zone_name: row.zones?.name ?? t.common.dash,
-      zone_name_th: row.zones?.name_th ?? null,
+      zone_labels: row.zones?.labels ?? null,
       zone_colour: row.zones?.colour ?? null,
       zone_internal: row.zones?.internal ?? true,
       is_system: row.zones?.name === SYSTEM_ZONE,
@@ -180,7 +181,7 @@ export default async function EnclosuresPage(props: PageProps<"/enclosures">) {
       (e) =>
         !term ||
         e.name.toLowerCase().includes(term) ||
-        (e.name_th ?? "").toLowerCase().includes(term),
+        Object.values(e.labels?.name ?? {}).some((text) => (text ?? "").toLowerCase().includes(term)),
     );
 
   // The status buckets go above the zones, in their fixed order, whatever
@@ -195,7 +196,7 @@ export default async function EnclosuresPage(props: PageProps<"/enclosures">) {
     .map((zone) => ({
       id: zone.id,
       name: zone.name,
-      name_th: zone.name_th,
+      labels: zone.labels,
       internal: zone.internal,
       colour: zone.colour,
       enclosures: physical.filter((e) => e.zone_id === zone.id),
@@ -242,16 +243,16 @@ export default async function EnclosuresPage(props: PageProps<"/enclosures">) {
     // A room is placed on zero or more plans (0198): one entry per placement, all with the room's one name and text.
     const { data: roomRows } = await supabase
       .from("map_rooms")
-      .select("id, name, name_th, description, map_room_placements(map_id, shape)")
-      .returns<{ id: string; name: string; name_th: string | null; description: string | null; map_room_placements: { map_id: string; shape: unknown }[] }[]>();
+      .select("id, name, labels, description, map_room_placements(map_id, shape)")
+      .returns<{ id: string; name: string; labels: Labels; description: string | null; map_room_placements: { map_id: string; shape: unknown }[] }[]>();
     const roomTranslations = await loadTranslations(supabase, "map_rooms", (roomRows ?? []).filter((r) => r.description).map((r) => r.id), locale);
     const rooms: FacilityMapData["rooms"] = [];
-    for (const { id, name, name_th, description, map_room_placements } of roomRows ?? []) {
+    for (const { id, name, labels, description, map_room_placements } of roomRows ?? []) {
       const tr = roomTranslations.get(translationKey(id, "description"));
       const approved = tr && tr.status === "approved" && tr.text?.trim() ? { description: { [tr.target_lang]: tr.text } } : null;
       for (const p of map_room_placements) {
         const shape = parseShape(p.shape);
-        if (shape) rooms.push({ id, map_id: p.map_id, name, name_th, description, translations: approved, shape });
+        if (shape) rooms.push({ id, map_id: p.map_id, name, labels, description, translations: approved, shape });
       }
     }
     const onSite = summaries.filter((e) => !e.is_system && e.zone_internal);
@@ -274,7 +275,7 @@ export default async function EnclosuresPage(props: PageProps<"/enclosures">) {
           return {
             id: zone.id,
             name: zone.name,
-            name_th: zone.name_th,
+            labels: zone.labels,
             colour: zone.colour,
             shape: parseShape(zone.map_shape),
             enclosure_count: inZone.length,
@@ -285,7 +286,7 @@ export default async function EnclosuresPage(props: PageProps<"/enclosures">) {
       enclosures: onSite.map((e) => ({
         id: e.id,
         name: e.name,
-        name_th: e.name_th,
+        labels: e.labels,
         zone_id: e.zone_id,
         shape: shapeOf.get(e.id) ?? null,
         capacity: e.capacity,

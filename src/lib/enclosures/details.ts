@@ -3,6 +3,7 @@ import { loadMaintenanceJobs, type MaintenanceJob } from "@/lib/maintenance/quer
 import { loadSpecialDiets } from "@/lib/diets/special";
 import { getLocale } from "@/lib/i18n/get-locale";
 import { todayIso } from "@/lib/format";
+import type { Labels } from "@/lib/i18n/labels";
 import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
 import { loadOccupants } from "@/lib/residents/who-and-where";
@@ -14,12 +15,12 @@ type Supabase = Awaited<ReturnType<typeof createClient>>;
 type EnclosureRow = {
   id: string;
   name: string;
-  name_th: string | null;
+  labels: Labels;
   short_code: string;
   capacity: number | null;
   notes: string | null;
   zone_id: string;
-  zones: { name: string; name_th: string | null; internal: boolean; colour: string | null } | null;
+  zones: { name: string; labels: Labels; internal: boolean; colour: string | null } | null;
 };
 
 export type EnclosureDetails = {
@@ -40,7 +41,7 @@ export async function loadEnclosureDetails(supabase: Supabase, id: string): Prom
   const [enclosureResult, occupantsResult, maintenanceResult] = await Promise.all([
     supabase
       .from("enclosures")
-      .select("id, name, name_th, short_code, capacity, notes, zone_id, zones(name, name_th, internal, colour)")
+      .select("id, name, labels, short_code, capacity, notes, zone_id, zones(name, labels, internal, colour)")
       .eq("id", id)
       .limit(1)
       .returns<EnclosureRow[]>(),
@@ -97,13 +98,13 @@ export async function loadEnclosureDetails(supabase: Supabase, id: string): Prom
     enclosure: {
       id: row.id,
       name: row.name,
-      name_th: row.name_th,
+      labels: row.labels,
       short_code: row.short_code,
       capacity: row.capacity,
       notes: row.notes,
       zone_id: row.zone_id,
       zone_name: row.zones?.name ?? "—",
-      zone_name_th: row.zones?.name_th ?? null,
+      zone_labels: row.zones?.labels ?? null,
       zone_colour: row.zones?.colour ?? null,
       zone_internal: row.zones?.internal ?? true,
       isSystem: row.zones?.name === "Lifecycle",

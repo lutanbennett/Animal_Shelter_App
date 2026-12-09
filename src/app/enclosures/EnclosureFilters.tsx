@@ -7,11 +7,12 @@ import { useI18n } from "@/lib/i18n/I18nProvider";
 import { PlaceZoneChips } from "@/components/PlaceZoneChips";
 import { ENCLOSURE_SORTS, type EnclosureSort } from "@/lib/enclosures/sort";
 import { OFFSITE, toggleZone, zoneChipOrder } from "@/lib/enclosures/place";
+import { type Labels } from "@/lib/i18n/labels";
 
 type ZoneOption = {
   id: string;
   name: string;
-  name_th: string | null;
+  labels: Labels;
   internal: boolean;
   colour: string | null;
   /** The Lifecycle pseudo-zone: its chip comes last, after Off-site. */
@@ -80,7 +81,7 @@ export function EnclosureFilters({
             ? {
                 id: OFFSITE,
                 name: t.enclosures.offsiteChip,
-                name_th: null,
+                labels: null,
                 colour: null,
                 href: buildHref({ ...rest, zones: toggleZone(zoneIds, OFFSITE) }),
                 active: zoneIds.includes(OFFSITE),
@@ -88,7 +89,7 @@ export function EnclosureFilters({
             : {
                 id: zone.id,
                 name: zone.name,
-                name_th: zone.name_th,
+                labels: zone.labels,
                 colour: zone.colour,
                 href: buildHref({ ...rest, zones: toggleZone(zoneIds, zone.id) }),
                 active: zoneIds.includes(zone.id),

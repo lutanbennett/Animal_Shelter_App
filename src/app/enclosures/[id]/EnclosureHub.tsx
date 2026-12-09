@@ -18,17 +18,18 @@ import {
 import { enclosureTagPath } from "@/lib/tags/links";
 import { OccupancyIndicator } from "../OccupancyIndicator";
 import { ZoneName } from "@/components/ZoneName";
+import { labelIn, type Labels } from "@/lib/i18n/labels";
 
 export type Enclosure = {
   id: string;
   name: string;
-  name_th: string | null;
+  labels: Labels;
   short_code: string;
   capacity: number | null;
   notes: string | null;
   zone_id: string;
   zone_name: string;
-  zone_name_th: string | null;
+  zone_labels: Labels;
   zone_internal: boolean;
   zone_colour: string | null;
   isSystem: boolean;
@@ -333,7 +334,7 @@ export function EnclosureHub({
               className="h-6 w-6 shrink-0 text-muted"
             />
             <h1 className="text-2xl font-semibold text-foreground">
-              {placeName(locale, enclosure.name, enclosure.name_th)}
+              {placeName(locale, enclosure.name, labelIn(enclosure.labels, "name", locale))}
             </h1>
             {enclosure.isSystem && (
               <span className="rounded-full bg-surface-hover px-2 py-0.5 text-xs font-medium text-muted">
@@ -344,7 +345,7 @@ export function EnclosureHub({
           <p className="flex items-center gap-1 text-sm text-muted">
             <ENCLOSURE_ICONS.zone aria-hidden="true" className="h-4 w-4" />
             <ZoneName
-              name={placeName(locale, enclosure.zone_name, enclosure.zone_name_th)}
+              name={placeName(locale, enclosure.zone_name, labelIn(enclosure.zone_labels, "name", locale))}
               colour={enclosure.zone_colour}
             />
             {" · "}
@@ -365,7 +366,7 @@ export function EnclosureHub({
                 field
                 path={enclosureTagPath(enclosure.short_code)}
                 origin={tagOrigin}
-                name={placeName(locale, enclosure.name, enclosure.name_th)}
+                name={placeName(locale, enclosure.name, labelIn(enclosure.labels, "name", locale))}
                 label={t.tagLinks.enclosureLabel}
               />
               {shareOrigin !== tagOrigin && (
@@ -374,7 +375,7 @@ export function EnclosureHub({
                     field
                     path={enclosureTagPath(enclosure.short_code)}
                     origin={shareOrigin}
-                    name={placeName(locale, enclosure.name, enclosure.name_th)}
+                    name={placeName(locale, enclosure.name, labelIn(enclosure.labels, "name", locale))}
                     label={t.tagLinks.shareLabel}
                   />
                 </div>
