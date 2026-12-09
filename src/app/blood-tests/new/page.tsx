@@ -3,7 +3,7 @@ import { requirePermission } from "@/lib/permissions/require";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/get-t";
-import { localLabel } from "@/lib/translations/labels";
+import { labelOr, type Labels } from "@/lib/i18n/labels";
 import {
   BloodTestForm,
   type BloodTestTypeOption,
@@ -81,9 +81,9 @@ export default async function NewBloodTestPage(
       .returns<{ is_deceased: boolean }[]>(),
     supabase
       .from("blood_test_types")
-      .select("id, name, name_th")
+      .select("id, name, labels")
       .order("name")
-      .returns<(BloodTestTypeOption & { name_th: string | null })[]>(),
+      .returns<(BloodTestTypeOption & { labels: Labels })[]>(),
   ]);
 
   const resident = residentResult.data?.[0];
@@ -138,9 +138,9 @@ export default async function NewBloodTestPage(
         residentDisplayName={displayName}
         closedRecord={closedRecord}
         stagedUpload={closedRecord ? null : stagedUpload}
-        bloodTestTypes={(typesResult.data ?? []).map(({ name_th, ...type }) => ({
+        bloodTestTypes={(typesResult.data ?? []).map(({ labels, ...type }) => ({
           ...type,
-          name: localLabel(locale, type.name, name_th),
+          name: labelOr(labels, "name", locale, type.name),
         }))}
         clinicVisits={clinicVisits}
         preselectedClinicVisitId={

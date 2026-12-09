@@ -12,6 +12,7 @@ import { actingShelterId } from "@/lib/supabase/acting-shelter";
 import { listToConfirm } from "@/lib/clinics/calendar-import";
 import { ConfirmList } from "./ConfirmList";
 import { VetVisitsView, type VisitRow } from "./VetVisitsView";
+import { labelOr } from "@/lib/i18n/labels";
 
 /**
  * /upcoming-visits — every visit at every clinic, for whoever books them (the Director, Management,
@@ -39,14 +40,14 @@ export default async function VetVisitsPage() {
     const r = visit.residents;
     const day = visitDate(visit);
     const residentName = r ? (r.thai_name ? `${r.name} (${r.thai_name})` : r.name) : v.unknownResident;
-    const clinicName = visit.clinics ? (locale === "th" && visit.clinics.name_th ? visit.clinics.name_th : visit.clinics.name) : "—";
+    const clinicName = visit.clinics ? labelOr(visit.clinics.labels, "name", locale, visit.clinics.name) : "—";
     return {
       id: visit.id,
       residentId: visit.resident_id,
       residentName: r ? (r.thai_name ? `${r.name} (${r.thai_name})` : r.name) : v.unknownResident,
       photoUrl: r?.profile_photo_drive_file_id ? driveImageUrl(r.profile_photo_drive_file_id, 160) : null,
       clinicId: visit.clinic_id,
-      clinicName: visit.clinics ? (locale === "th" && visit.clinics.name_th ? visit.clinics.name_th : visit.clinics.name) : "—",
+      clinicName,
       doctor: visit.doctor_name,
       reason: visit.reason,
       status: visit.status,

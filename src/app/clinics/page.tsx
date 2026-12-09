@@ -3,7 +3,7 @@ import { ACTION_ICONS } from "@/components/hub-icons";
 import { can } from "@/lib/permissions/can";
 import { requirePermission } from "@/lib/permissions/require";
 import { getT } from "@/lib/i18n/get-t";
-import { localLabel } from "@/lib/translations/labels";
+import { labelOr, type Labels } from "@/lib/i18n/labels";
 import {
   lastVisit,
   scheduleSummary,
@@ -15,7 +15,7 @@ import { ClinicGrid, type ClinicSummary } from "./ClinicGrid";
 type ClinicRow = {
   id: string;
   name: string;
-  name_th: string | null;
+  labels: Labels;
   contact_info: string | null;
 };
 
@@ -30,7 +30,7 @@ export default async function ClinicsPage() {
   const [clinicsResult, visitsResult] = await Promise.all([
     supabase
       .from("clinics")
-      .select("id, name, name_th, contact_info")
+      .select("id, name, labels, contact_info")
       .order("name")
       .returns<ClinicRow[]>(),
     supabase
@@ -55,7 +55,7 @@ export default async function ClinicsPage() {
     const schedule = scheduleSummary(visits, now);
     return {
       ...clinic,
-      name: localLabel(locale, clinic.name, clinic.name_th),
+      name: labelOr(clinic.labels, "name", locale, clinic.name),
       visitCount: happened.length,
       residentCount: new Set(happened.map((v) => v.resident_id)).size,
       upcomingCount: schedule.upcoming.length,
