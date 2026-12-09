@@ -70,6 +70,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  "The menu on the left now lists every page you can open, grouped under headings such as Money, Animals and People, so you no longer have to type an address to reach Bills or any other page. Click a heading to open it. You only see pages your sign-in can already open. The new Thai headings have not been checked by a Thai speaker.",
 ];
 
 /** Newest first. */
