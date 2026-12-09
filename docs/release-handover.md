@@ -1,155 +1,141 @@
-# Release handover — after 0.55.0
+# Release handover — after 0.55.1
 
 This outranks nothing. `docs/release-procedure.md` is the runbook and
-`docs/releases/2026-12-08-0-55-0.md` is what actually happened; this is the delta since the `0.54.2`
+`docs/releases/2026-12-09-0-55-1.md` is what actually happened; this is the delta since the `0.55.0`
 edition, and where the record already says something this cites it.
 
-**`0.55.0` was a MAJOR release that MAILED**, on the instruction *"Let's do a major release, email to
-be sent, note gaps in test"*. **36 PRs, fifteen notes, six migrations — and THREE PRESSES from him against a target of one.**
-Read section 1 first: the item that dominated the last two editions is finished.
+**`0.55.1` was a MINOR release that MAILED NOBODY**, on the instruction *"lets do a minor release, no
+email. Take note of gaps in test"*. **31 PRs, five notes, seven migrations — and ONE PRESS from him
+against a target of one.** Read section 1 first: the last edition's central warning now has a
+counter-example, and the difference is cheap to copy.
 
-## 1. `#dfnrg` IS CLOSED IN THE TOOLING. STOP CARRYING IT
+## 1. ONE PRESS. THE HOLD WAS NEVER THE CONTROL — EMPTYING THE QUEUE BEFORE THE CUT IS
 
-`0.54.2`'s edition said the item had *"two live instances and a worked example of the fault"* and
-that option (a), a ledger of answered plans, was the fix. **That fix shipped in `0.55.0`'s own range
-as PR #2198, and this cut is the evidence it works.**
+`0.55.0` cost three presses and its edition told you the hold *"is neither sufficient nor free"*. That
+was right. **What this release did instead, and it worked first time:**
 
-The prediction was explicit: `files-storage-allocation` and `storage-flag` *"sit in `0.54.2`'s range,
-so `0.54.3`'s check cannot see them."* **They were not invisible.** `check-deferred-notes.mjs` listed
-both under *Still waiting on a step, from earlier releases*, read from
-`docs/deferred-notes-settled.json`. **The predicted failure did not occur because the cause was
-fixed in the same range.**
+1. **Fold `backlog` into `main` BEFORE the cut**, as part of step 1. The commit that moved `main`
+   under `0.55.0`'s build was the daily fold-in; doing it first means it is already in the release.
+2. **Cut with no pull request open**, and check it (`gh pr list --state open`). Four streams merged
+   during this release's preparation — **before** the cut, which is fine; what matters is that the
+   queue was empty when the cut went in.
+3. **Message no session at all from the cut onwards.** `0.55.0` proved that *asking* a session to hold
+   `main` starts a turn in a session working in the shared main checkout. **Say so to Lutan in
+   advance** — that a merge during his ~14-minute build refuses the deploy and costs a press, that it
+   fails closed, and that you will stay silent rather than promise protection.
 
-- **Do not inherit the structural argument again.** The ledger is the mechanism now: answer each
-  candidate in `--deferred-reviewed` AND put the durable answer in the ledger (`settled`, or
-  `waiting` with what is open).
-- **The two backfill instances are still `waiting`**, because `scripts/backfill-file-sizes.mjs` has
-  still not been run on production. **Whoever runs it owes both notes in the same change.** That is
-  now a tracked line in a file, not a thing to remember.
+**His log carried the line that says it did not happen:** `deploy: checkout still the one cleared:
+0ebad0b6e697, tree clean.`
 
-## 2. THE HOLD IS NOT THE CONTROL. IT COST LUTAN THREE PRESSES TONIGHT
+**One release is not a proof**, and `#dprac`'s fix to the guard (ask whether the build's *inputs*
+moved, not whether `HEAD` moved) is still the thing that would make this structural. But the practice
+above costs nothing and is what the evidence now favours. **Do not go back to asking sessions to
+hold.**
 
-**Read this before you copy `0.54.2`'s advice, because `0.55.0` followed it and still lost two
-presses.** The mechanism is in the record; the short version is that asking sessions to hold `main`
-is neither sufficient nor free.
+## 2. THE DRY-RUN METHOD HAS NOW BEEN SEEN TO OVER-LIST, WHICH IS THE RIGHT DIRECTION
 
-- **It depends on knowing the live sessions.** The first failure was a **Planner session that did not
-  exist** when the hold was taken — `/plan-day` step 1's daily sync, whose opening move is
-  `git merge backlog`. An earlier Planner had been held and had since been archived.
-- **The act of asking is itself a trigger.** A "please hold `main`" message **starts a turn** in a
-  session that works in the shared main checkout. **Both failures happened inside turns this
-  session's own messages started**, and the third press succeeded only after it stopped messaging
-  anyone.
-- **The second failure was the release manager's own doing**, and it is the best evidence there is:
-  the commit that killed it was **the backlog item written to describe this race**, filed on my
-  instruction after the Backlog session had warned me that filing it would reopen the race.
+Three editions have tracked this. **Four releases, four shapes, and this is the first to exercise the
+false positive:**
 
-**What to do instead, until the two fixes land:** take the hold if you like, but **do not treat it as
-protection**. Say plainly to Lutan that a merge during his ~14-minute build will refuse the deploy and
-cost a press, press when the other sessions are idle, **and then stop messaging them**. The refusal
-fails closed — nothing is built wrongly, uploaded or mailed — so the cost is his time, not a bad
-release.
+- `0.54.2` — a real column dependency, and the scan **found** it.
+- `0.55.0` — no dependency at all, and the scan **invented** none.
+- `0.55.1` — **two things that look exactly like dependencies and are not.** `0508` names
+  `import_residents`, which `0507` creates, but it is `create or replace` of the same function with
+  one line changed, so it needs nothing to pre-exist; `0510` names `definer_all`, which `0505`
+  creates, but that is a **policy** name and each file creates its own on its **own** table.
 
-**The two fixes, both filed, and they compose:** `#dprac` makes the post-build re-check ask whether
-any of the **build's inputs** moved rather than whether `HEAD` moved (framed as inputs because the
-real hazard is a **torn build**, not a different SHA); and `/plan-day` step 1 refuses to start while a
-`deploy.mjs` or OpenNext build is running, the way `guarded-install.mjs` already does. **Both of
-tonight's moves were `docs/backlog.md` and `docs/backlog-names.json` only, so neither refusal needed
-to happen.**
+**So the scan over-lists, and the cost is one file read per flag.** Keep writing the prediction down
+before the run and keep it the strict way round. **Budget one lookup per flag, and do not narrow the
+scan to stop it flagging.**
 
-**Two things NOT to reach for, both read before being ruled out:**
+## 3. THE DEV-ONLY TENANCY FINDING IS CLOSED. STOP EXPECTING EXIT 1 ON DEV
 
-- **`--ref <sha>` does not pin anything.** It only asserts the build's `HEAD` matches the named
-  commit and bails if not. Under a moving `main` it fails *earlier*, not better.
-- **`--skip-build` on production needs the bundle proved first, and tonight it failed that.** The
-  leftover `.open-next` held dev's project ref in more files than production's (1358 v 1059) in a
-  checkout that had run test and UAT deploys the same day. It may be innocent, but the failure mode
-  is production reading the dev database.
+`0.55.0`'s edition said *"expect this exit 1 on dev until a migration re-owns it"*. **`0504` is that
+migration** (`#vwown`) and it shipped in this release's own range. The expectation went into the cut
+plan before the apply and it held: **the dev tenancy lint now reads `0 flagged`, exit 0**, and
+production is unchanged at `0 flagged`. **Quote the flags beside the figure** — the same production
+database reads 125 flagged without `--strict --tenant-role rls_definer`.
 
-## 3. THE DRY-RUN METHOD: `0.54.2`'S STATED LIMIT IS CLOSED, AND THE NEW TEST IS THE WEAKER ONE
+## 4. A DEFERRED NOTE'S OWN REASON HAD GONE STALE, AND ONLY MEASURING FOUND IT
 
-`0.54.2` wrote one honest limit: **no prediction was written before the UAT run**, so UAT was the
-instance and production the test. **`0.55.0` wrote one prediction before BOTH runs** — a scan of
-what each pending file CREATES against what later files NAME — predicted **zero failures**, and both
-databases answered exactly that.
+**`storage-figure-drift`'s `n/a` says *"production has neither `0496` nor `0497`"*. Production has
+held both since `0.55.0`**, because the runner applies every pending file, not only the ones a
+release thinks it carries (`assert-schema --env production --ref a3bb0277d`, exit 0).
 
-**Do not over-read it.** This batch had **no cross-file dependency at all**, so a clean result proves
-the scan does not *invent* one; it does not prove the scan *finds* one. That half was proved on
-`0.54.2`'s column case. **Three releases, three shapes. Keep writing the prediction down before the
-run and keep it the safe way round** — over-predicting failures pre-excuses a real one.
+- **The note is still not owed, for a different reason:** the line is drawn only on the
+  platform-storage tile, and **whether any production shelter is ticked `uses_platform_storage` is
+  NOT ESTABLISHED** — no read-only check reads that flag. The backfill has not run there either.
+- **The measurement is in `docs/deferred-notes-settled.json`**, so you inherit a reading, not a
+  question. **`#stgpr` and `docs/decisions/2026-12-09-storage-figure-drift-is-said.md` still carry the
+  false sentence — that is the planner's to correct, not a release's.**
+- **The general lesson, and it is the one to carry:** a deferred note's stated reason is a claim about
+  the past. **Re-measure it before acting on it either way** — withholding a note on a dead reason is
+  as wrong as publishing one early.
 
-## 4. A WORKED EXAMPLE OF "MEASURE THE WORKER, DO NOT READ THE ITEM"
+## 5. ONE READING ANSWERS TWO DEFERRED NOTES, AND IT IS STILL OPEN
 
-`auth-mail-hook`'s deferred note had rested for days on two conditions with only the first measured,
-and `#lnkbr` said in writing that **the next release manager decides it by reading the Worker
-environment**. Done: the Supabase hook **is** registered, and **`SEND_EMAIL_HOOK_SECRET` and
-`RESEND_API_KEY` are both absent** from production's 23 Worker secrets, so the route refuses every
-call and Supabase still sends the auth mail itself.
+`wrangler secret list --env production`, 2026-12-09: **23 secrets, and neither
+`SEND_EMAIL_HOOK_SECRET` nor `RESEND_API_KEY` among them.** So `/api/auth/send-email` refuses every
+call, Supabase still sends the auth mail itself, and **both `auth-mail-hook` and
+`reset-link-real-flow` stay `waiting` on that one pair.** Re-measure it rather than inheriting it; it
+is one command.
 
-- **No note is owed**, and the answer is in the ledger **with the measurement**, so it is inherited
-  as a reading rather than a question.
-- **The two secrets being unset is a real open item and NOT a release's job.** Nobody asked this
-  release to set them. If you are tempted, that is `0.41.1`'s rule.
+**Setting those two secrets is NOT a release's job** — nobody has asked for it, and whose hands it is
+in has still never been tested. That restraint is deliberate (`0.55.0`'s record says why).
 
-## 5. TWO NEW THINGS THIS RELEASE PUT IN FRONT OF YOU
+## 6. TEST GAPS: TEN PLANS, AND THE ONLY THEME IS THAI
 
-- **A dev-only tenancy finding, filed and not fixed.** `check-tenancy-catalogue.mjs --env test
-  --strict --tenant-role rls_definer` exits 1 on `view:public.public_site_content owner=postgres`.
-  **Production is `0 flagged`.** No file in this release touches that view; `0441` was the last to
-  re-own it and `0481`/`0484`/`0486` each `create or replace` it without re-owning, so the two
-  databases diverged by how they were applied, not by what was. Both read 504/0 with no drift,
-  because ownership is not in `schema_migrations`. **Expect this exit 1 on dev until a migration
-  re-owns it.**
-- **`0502` gave every shelter its own subdomain, so the `attached hosts` line is long now.** The
-  backfill is insert-only and skips any host another shelter has held, but on production the new rows
-  are marked `attach_to_worker`, so **a Worker deploy attaches more than `0.54.2`'s single host.**
-  **Measured with `--plan` rather than guessed: it is TWO** — `lanna.cooperjaidee.org` and
-  `trial-1.cooperjaidee.org` — because production holds one shelter plus one trial. **Expect the list
-  to grow by one per shelter, not to explode**, and read it with `deploy.mjs --env production --plan`,
-  which prints the exact `--domain` arguments and costs nothing. Sign-in was already covered by the wildcard
-  `https://*.cooperjaidee.org/auth/callback` entry.
+Of 31 plans: **25 `pass`, 6 `pass with accepted defects`, none `fail`**, `check-test-plan.mjs` exit 0
+across the range. **Twelve end `pending:`; two of those are `0.55.0`'s own paperwork**, in range
+because its record PR merged inside it, so **ten are this release's.** The record lists all ten.
 
-## 6. WHAT THE RELEASE MAIL ACTUALLY CARRIES — READ THIS BEFORE CLAIMING THE GAP NARROWED
-
-`buildReleaseMail` is handed `majorReleasesSince(previous)`, so **the mail carries the notes of the
-releases newer than what was live, and nothing older.** Here that was `["0.55.0"]` alone: **15
-notes.**
-
-**So a mailing release narrows the unread-notes backlog by its own notes only.** Before this release
-74 notes across nine releases had never been read on `/releases`; this one adds 15 that WERE
-delivered, and the other 74 are narrowed only if the link in the mail is followed. The last two
-editions called a mailing release *"the next cheap chance"* — **it is cheap, but it is 15 of 89, not
-a clearance.** Say it that way in the next record.
+**Three of the ten wait on the same thing — a Thai speaker reading new strings**
+(`management-nav-groups`, `storage-figure-drift`, `trial-no-access-wording`), and **two of the five
+release notes disclose it in their own text**, which is the right shape. **It is one gap, not three,
+and no release can close it.** It is the one most worth putting in front of someone.
 
 ## 7. WHAT IS SETTLED, SO DO NOT CARRY IT FORWARD
 
-- **`#dfnrg`** — section 1. Closed in the tooling.
-- **The purge caveat stays deleted**; `0.55.0` purged both production zones with exit 0 again. A
-  real `NOT PURGED` or `REFUSED … 10000` still means what it says.
-- **`#ckast` is unfixed and still matters**: read `check-assets.mjs`'s EXIT CODE per Pi clone, not
-  only its `ok` line. All three read 0 this release.
-- **TWO SHAs IN ONE RELEASE IS NORMAL; THE PROPERTY IS CODE IDENTITY.** Production's `/api/version`
-  SHA is its **Pi's** build — do not report SHA equality or chase it.
-- **Streaks, all still running:** `audit:prod` exits 1 on the one registered `glob` advisory while
-  `audit:register` exits 0 (**7th**); no `wrangler.jsonc` var changed (**8th** — re-run it after any
-  merge touching `scripts/lib/runtime-config.mjs`); `--verify` needed no built base (**5th**).
+- **The purge caveat stays deleted** — both production zones exit 0 again, **fourth release running**.
+  A real `NOT PURGED` or `REFUSED … 10000` still means what it says.
+- **Streaks:** `audit:prod` exits 1 on the one registered `glob` advisory while `audit:register` exits
+  0 (**8th**); no `wrangler.jsonc` var changed (**9th** — re-run after any merge touching
+  `scripts/lib/runtime-config.mjs`); `--verify` needed no built base (**6th**).
 - **`--secrets` is not needed** — 23 secrets, both Cloudflare names present, read from the Worker.
+- **`#ckast` is unfixed and still matters**: read `check-assets.mjs`'s EXIT CODE per clone, not only
+  its `ok` line. All three read 0.
+- **Attached hosts on production are TWO** (`lanna.cooperjaidee.org`, `trial-1.cooperjaidee.org`),
+  unchanged from `0.55.0`. `0502`'s per-shelter rows grow that list by one **per new shelter**, so it
+  only moves when a shelter is added. Read it with `--plan`, which costs nothing.
+- **Three Server Actions keys, one per environment** (`cbd55beae8d8` / `ecc41837fc0b` /
+  `cdeca9cbc4de`), unchanged. Compare **within** an environment only.
 
-## 8. TEST GAPS, AND ONE THAT CANNOT CLOSE YET
+## 8. TWO SMALL THINGS, NEITHER A FAULT
 
-**Nine of 34 plans end `pending:`**, every `Result:` is a pass or a pass with accepted defects, and
-`check-test-plan.mjs` exits 0 across the range — the gap is people-looking, not correctness. The
-record lists all nine. One needs separating, because it reads as though a mailing release should
-close it:
+- **`wrangler deployments list` prints OLDEST FIRST.** Reading the first `Tag:` line reported
+  `v0.54.2` on test while the live tag was `v0.55.1`. **Read the last block, not the first** — this is
+  the command the runbook calls the definitive confirmation, so the wrong end of it would be reported
+  as a release that had not deployed.
+- **One of eight hosts answered `CF HIT` on the re-check straight after a purge-everything**
+  (`lannacareforanimals.org`; the other seven `MISS`). **Byte-identical to the build**, so the edge
+  holds the right object and nothing is stale — the risk a purge covers is stale HTML naming an old
+  asset, which the byte comparison excludes. Worth a line, not an investigation.
 
-**`shelter-logo-on-mail` waits on a delivered mail showing a shelter's logo, and a mailing release
-does NOT close it.** The release mail is a **platform** mail, not one of the shelter emails the note
-is about; and the note's own precondition is *a website open to the public*, while
-`lannacareforanimals.org` still answers with the *under construction* banner. **It cannot be closed
-on Lanna until its own Website setting is opened**, which is Lutan's to change.
+## 9. THE CODE-IDENTITY CHECK WAS NOT EXERCISED, AGAIN
 
-## 9. THE OLDEST GAPS, UNCHANGED
+**`main` did not move once**: `b45502525` before the cut, `0ebad0b6e` at every one of the six builds
+and at the hand-over, clean tree, no open PR throughout. **So there is no pair of SHAs to diff and the
+property is satisfied trivially.** `0.54.2`, which built from two SHAs with an empty allow-list diff,
+is still the last real pass of it. **Two releases running with nothing to compare — do not report
+either as evidence the check works.**
 
-- **The four System status tiles from `0.51.0` are still unseen on production — NINTH release.**
-- **`check-translations-unlisted.mjs`'s multi-column blind spot is untouched**; no file in this
-  release added a Thai column.
+## 10. THE OLDEST GAPS
+
+- **89 notes across ten releases have never been read on `/releases`**, and this release mails nobody,
+  so it narrowed nothing and added five more. **The next MAJOR release is the next cheap chance, and
+  `0.55.0` measured how cheap: its mail carried its own 15 and no others.** Say it that way.
+- **The four System status tiles from `0.51.0` are still unseen on production — TENTH release.**
+- **`check-translations-unlisted.mjs`'s multi-column blind spot is untouched.** No `_th` column was
+  added. **But note the shape change:** `0506` and `0509` move Thai label text into a `labels`
+  **jsonb** column, which that check does not look at. Nothing is hidden today; it is worth knowing
+  before someone reads the two as related.

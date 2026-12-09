@@ -270,6 +270,7 @@ const th: Dictionary = {
     openMenu: "เปิดเมนู",
     closeMenu: "ปิดเมนู",
     home: "หน้าหลัก",
+    subjects: { money: "การเงิน", animals: "สัตว์", place: "สถานที่และสิ่งของ", people: "ผู้คน", publicFace: "ภาพลักษณ์สาธารณะ", running: "การบริหารศูนย์", settings: "หน้าตั้งค่า" },
   },
 
   appHome: {

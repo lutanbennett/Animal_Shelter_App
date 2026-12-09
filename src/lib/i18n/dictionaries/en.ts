@@ -291,6 +291,7 @@ const en = {
     openMenu: "Open menu",
     closeMenu: "Close menu",
     home: "Home",
+    subjects: { money: "Money", animals: "Animals", place: "Place and things", people: "People", publicFace: "Public face", running: "Running the shelter", settings: "Settings pages" },
   },
 
   /** The signed-in home screens (/home): tiles for a role, and Admin's switch between homes. */
