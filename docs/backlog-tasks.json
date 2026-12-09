@@ -762,5 +762,26 @@
       "blockedBy": "dsxal.3",
       "since": "2026-12-09"
     }
+  ],
+  "bkacc": [
+    {
+      "state": "buildable",
+      "text": "Card shows short name, then tasks with assignees, then one collapsed accordion",
+      "detail": "The accordion holds the long title and the whole item prose. gen-backlog.mjs:149 is where the body is assembled today.",
+      "since": "2026-12-09"
+    },
+    {
+      "state": "buildable",
+      "text": "Give a task an optional detail, shown only inside the accordion",
+      "detail": "Recommended over folding detail into the item prose, which separates a task from the measurement that justified it.",
+      "since": "2026-12-09"
+    },
+    {
+      "state": "buildable",
+      "text": "Shorten the 70 task texts over 80 characters into titles",
+      "detail": "Median 89 characters across 109 open tasks, 29 over 120, longest 252. What each sentence said moves to detail.",
+      "blockedBy": "bkacc.2",
+      "since": "2026-12-09"
+    }
   ]
 }
