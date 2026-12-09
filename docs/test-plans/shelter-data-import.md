@@ -140,7 +140,7 @@ Automated checks by: Claude  Date: 2026-12-09
 
 ### Manual verification
 
-- [ ] The manual list above is empty
+- [ ] The manual list above is empty — pending: one row for a person (Excel and phone look)
 
 Manual verification by: pending: Excel and phone look
 
