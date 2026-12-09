@@ -89,6 +89,14 @@ begin
   end loop;
 end $$;
 
+do $$
+begin
+  if exists (select 1 from pg_roles where rolname = 'rls_definer') then
+    drop policy if exists definer_all on public.supplier_locations;
+    create policy definer_all on public.supplier_locations for all to rls_definer using (true) with check (true);
+  end if;
+end $$;
+
 -- A bill account may name the branch it buys from. The text column stays, untouched.
 alter table public.bill_accounts
   add column if not exists supplier_location_id uuid references public.supplier_locations (id);
