@@ -1,10 +1,13 @@
 #!/usr/bin/env node
 // exit-ok: every child process is a *Sync call and nothing opens a socket, so no handle is open at process.exit
 /**
- * Every OPEN backlog item says who it waits on, and keeps a name that does not move (#bkwai).
+ * Every OPEN backlog item keeps a name that does not move (#bkwai). Since 2026-12-09 an item's
+ * waiting state is no longer a tag on its line: it is derived from docs/backlog-tasks.json and
+ * policed by check-backlog-tasks.mjs. What stays here: names, and the proof line a story needs
+ * while its first open task is Lutan's.
  *
- * Fails (exit 3): a missing tag, an unknown state, `decision` without `by:`, a `since:`/`date:` that
- * does not parse, a `since:` in the future, an open item with no name in docs/backlog-names.json,
+ * Fails (exit 3): an open item with no name in docs/backlog-names.json, a story whose first open
+ * task is `lutan` with no proof line,
  * two open items sharing a name, a name changed against HEAD (set BACKLOG_RENAME_ALLOW=1 for a
  * deliberate rename — the lock exists so a rename is a decision, not drift).
  * Does NOT fail on staleness: an item can wait on a person for months; `backlog-waiting.mjs --stale`
@@ -17,11 +20,13 @@
  */
 import { readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
-import { STATES, DECIDERS, parseTag, validDate, openItems, parseNames, sinceInFuture, needsProof, hasProof, proofText, proofClass, proofWho, proofCount, declaredWho, WHO_GROUPS } from "./lib/backlog-waiting.mjs";
+import { parseTasks, derivedState } from "./lib/backlog-tasks.mjs";
+import { openItems, parseNames, needsProof, hasProof, proofText, proofClass, proofWho, proofCount, declaredWho, WHO_GROUPS } from "./lib/backlog-waiting.mjs";
 
 const STAGED = process.argv.includes("--staged");
 const FILE = "docs/backlog.md";
 const NAMES = "docs/backlog-names.json";
+const TASKS = "docs/backlog-tasks.json";
 const git = (...a) => execFileSync("git", a, { encoding: "utf8", maxBuffer: 64 * 1024 * 1024, stdio: ["ignore", "pipe", "ignore"] });
 const read = (f) => (STAGED ? git("show", `:${f}`) : readFileSync(f, "utf8"));
 
@@ -42,6 +47,11 @@ try {
   console.error(`\nEvery open item is checked against that file, so nothing at all was verified. Fix the file rather than committing past this.\n`);
   process.exit(3);
 }
+// Tasks give each story its derived state. Unreadable or corrupt: no proof rules can be applied, and
+// check-backlog-tasks.mjs is the one that reports it, so this check carries on with names alone.
+let tasks = {};
+try { tasks = parseTasks(read(TASKS)); } catch { /* reported by check-backlog-tasks */ }
+const tagOf = (id) => { const d = id && tasks[id] ? derivedState(tasks[id]) : null; return d ? { state: d.state, by: d.by } : null; };
 let before = null;
 try { before = parseNames(git("show", `HEAD:${NAMES}`)); } catch { /* new file, or a HEAD copy that is no use: nothing to lock against */ }
 
@@ -63,7 +73,7 @@ if (!items.length) { console.error("check-backlog-waiting: no open items found �
 // split into "run it" and "not a command - read it". The planner runs this before any list names Lutan.
 if (process.argv.includes("--proofs")) {
   const want = process.argv.filter((a) => /^#?[a-z0-9]{5}$/.test(a) && a !== "--proofs").map((a) => a.replace(/^#/, ""));
-  const rows = items.filter((it) => (want.length ? want.includes(it.id) : needsProof(parseTag(it.line)))).map((it) => ({ ...it, cls: proofClass(it.line), text: proofText(it.line).replace(/^[who:[^]]*]s*/i, ""), ...proofWho(it.line), n: proofCount(it.line) }));
+  const rows = items.filter((it) => (want.length ? want.includes(it.id) : needsProof(tagOf(it.id)))).map((it) => ({ ...it, cls: proofClass(it.line), text: proofText(it.line).replace(/^[who:[^]]*]s*/i, ""), ...proofWho(it.line), n: proofCount(it.line) }));
   const show = (title, list) => { if (!list.length) return; console.log(title); for (const r of list) console.log("  #" + r.id + " (line " + r.lineNo + ")" + (r.how === "unplaced" ? " [could not tell who can run it]" : "") + ": " + r.text.slice(0, 400)); console.log(""); };
   const runs = rows.filter((r) => r.cls === "run");
   show("RUN IT - ANY SESSION CAN, FROM A WORKTREE - run it before naming him, and say what it showed:", runs.filter((r) => r.who === "worktree"));
@@ -79,20 +89,10 @@ if (process.argv.includes("--proofs")) {
 
 for (const { lineNo, id, line } of items) {
   const who = `line ${lineNo}${id ? ` (#${id})` : ""}`;
-  const tag = parseTag(line);
-  if (!tag) { problems.push(`${who}: no <!--waiting:<state> since:YYYY-MM-DD--> tag at the end of the line`); }
-  else {
-    if (!STATES.includes(tag.state)) problems.push(`${who}: unknown state "${tag.state}" (one of ${STATES.join(", ")})`);
-    if (tag.bad.length) problems.push(`${who}: unreadable tag part(s): ${tag.bad.join(" ")}`);
-    if (tag.state === "decision" && !DECIDERS.includes(tag.by)) problems.push(`${who}: decision needs by:${DECIDERS.join("|")}`);
-    if (tag.by && tag.state !== "decision") problems.push(`${who}: by: only belongs on a decision`);
-    if (!validDate(tag.since)) problems.push(`${who}: since:"${tag.since}" does not parse as YYYY-MM-DD`);
-    else if (sinceInFuture(tag.since)) problems.push(`${who}: since:${tag.since} is in the future`);
-    if (hasProof(line) && proofCount(line) > 1) noProof.push(`${who}: has ${proofCount(line)} "**Proof:**" passages; keep one (a warning, not a failure: it must not go red on a merge-order lag)`);
-    { const d = declaredWho(line); if (d && !WHO_GROUPS.includes(d)) problems.push(`${who}: [who: ${d}] is not one of ${WHO_GROUPS.join(", ")}`); }
-    if (needsProof(tag) && !hasProof(line)) (PROOF_STRICT ? problems : noProof).push(`${who}: waiting:lutan with no "**Proof:** <how to check it is done>" line`);
-    if (tag.date && !validDate(tag.date)) problems.push(`${who}: date:"${tag.date}" does not parse as YYYY-MM-DD`);
-  }
+  const tag = tagOf(id);
+  if (hasProof(line) && proofCount(line) > 1) noProof.push(`${who}: has ${proofCount(line)} "**Proof:**" passages; keep one (a warning, not a failure: it must not go red on a merge-order lag)`);
+  { const d = declaredWho(line); if (d && !WHO_GROUPS.includes(d)) problems.push(`${who}: [who: ${d}] is not one of ${WHO_GROUPS.join(", ")}`); }
+  if (needsProof(tag) && !hasProof(line)) (PROOF_STRICT ? problems : noProof).push(`${who}: first open task is lutan's but the item has no "**Proof:** <how to check it is done>" line`);
   if (!id) continue;
   const name = names[id];
   if (!name || !String(name).trim()) { problems.push(`${who}: no name in ${NAMES}`); continue; }
@@ -108,11 +108,10 @@ for (const { lineNo, id, line } of items) {
 if (problems.length) {
   console.error(`check-backlog-waiting: ${problems.length} problem(s)\n`);
   for (const p of problems.slice(0, 25)) console.error(`  ${p}`);
-  console.error(`\nTag shape: <!--waiting:<state> [by:<who>] since:YYYY-MM-DD [date:YYYY-MM-DD]--> (since = when the state was last MEASURED).\n`);
   process.exit(3);
 }
 if (noProof.length) {
-  console.log(`check-backlog-waiting: ${noProof.length} waiting:lutan item(s) have no proof line yet (reported, not failing):`);
+  console.log(`check-backlog-waiting: ${noProof.length} stories waiting on lutan have no proof line yet (reported, not failing):`);
   for (const p of noProof) console.log(`  ${p}`);
 }
-console.log(`check-backlog-waiting: ok — ${items.length} open items, each tagged and named`);
+console.log(`check-backlog-waiting: ok — ${items.length} open items, each named`);

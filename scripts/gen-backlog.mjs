@@ -15,9 +15,13 @@ const OUT = process.argv[3] ?? "backlog.html";
 const md = readFileSync(`${REPO}/docs/backlog.md`, "utf8");
 // Waiting state and stable names (#bkwai). The tag is machine-readable and is STRIPPED from the
 // rendered body: this page escapes HTML, so a left-in comment would print as clutter.
-import { parseTag, stripTag } from "./lib/backlog-waiting.mjs";
+import { stripTag } from "./lib/backlog-waiting.mjs";
+import { parseTasks, openTasks, derivedState, stateLabel } from "./lib/backlog-tasks.mjs";
 let NAMES = {};
 try { NAMES = JSON.parse(readFileSync(`${REPO}/docs/backlog-names.json`, "utf8")); } catch { /* page still renders without names */ }
+// Stories and tasks (2026-12-09): an item's state is the state of its first open task, never typed.
+let TASKS = {};
+try { TASKS = parseTasks(readFileSync(`${REPO}/docs/backlog-tasks.json`, "utf8")); } catch { /* page still renders without tasks */ }
 const sha = execSync("git rev-parse --short HEAD", { cwd: REPO }).toString().trim();
 const stamp = new Date().toLocaleString("sv-SE", { timeZone: "Asia/Bangkok" }).slice(0, 16);
 
@@ -96,7 +100,7 @@ const uniqueId = (base) => {
  * in this file are always a numbered sub-list (the guided-tour item).
  */
 function itemHtml(item, idPrefix) {
-  const tag = parseTag(item.head);
+  const tag = (() => { const m0 = item.head.match(/<!--#([a-z0-9]+)-->/); const d = m0 && TASKS[m0[1]] ? derivedState(TASKS[m0[1]]) : null; return d ? { state: d.state, by: d.by } : null; })();
   const m = stripTag(item.head).match(ITEM_RE);
   if (!m) return "";
   const [, tick, itemId, title, rest] = m;
@@ -117,7 +121,18 @@ function itemHtml(item, idPrefix) {
   if (!itemId) noId++;
   const stable = itemId && NAMES[itemId];
   const stateKey = tag ? tag.state : "";
-  const badge = tag ? `<span class="wstate w-${esc(tag.state)}">${esc(tag.state === "decision" ? "decision · " + (tag.by || "?") : tag.state)}</span>` : "";
+  const badge = tag ? `<span class="wstate w-${esc(tag.state)}">${esc(stateLabel(tag))}</span>` : "";
+  const taskList = (() => {
+    const ts = itemId && TASKS[itemId];
+    if (!ts || !ts.length) return "";
+    let n = 0;
+    return `<ol class="tasks">` + ts.map((t) => {
+      if (t.done) return `<li class="t tdone"><span class="tick">✓</span><s>${inline(t.text)}</s> <em>done ${esc(t.done)}</em></li>`;
+      n++;
+      return `<li class="t"><span class="tn">${n}</span><span class="wstate w-${esc(t.state)}">${esc(stateLabel(t))}</span><span class="tt">${inline(t.text)}</span>` +
+        (t.blockedBy ? `<em class="blk">blocked by #${esc(t.blockedBy)}</em>` : "") + `</li>`;
+    }).join("") + `</ol>`;
+  })();
   const anchor = itemId ? `i-${itemId}` : uniqueId(idPrefix + "-" + slug(title));
   return (
     `<li class="item${done ? " done" : ""}" id="${anchor}"${stateKey ? ` data-wstate="${esc(stateKey)}"` : ""}>\n` +
@@ -131,7 +146,7 @@ function itemHtml(item, idPrefix) {
     (stable ? `<span class="ttl"><b class="nm">${esc(stable)}</b></span>` : `<span class="ttl">${inline(title)}</span>`) +
     badge +
     `<span class="chev" aria-hidden="true"></span></summary>\n` +
-    `    <div class="body">${stable ? `<p class="tlead">${inline(title)}</p>` : ""}${body}</div>\n` +
+    `    <div class="body">${stable ? `<p class="tlead">${inline(title)}</p>` : ""}${taskList}${body}</div>\n` +
     `  </details>\n</li>`
   );
 }

@@ -324,9 +324,7 @@ comment were all green.** Accounting for a deliverable is not the same as checki
 `docs/backlog.md`. **Write the finding into your PR body in full and say "for the planner to file". Do
 not claim to have filed it, and do not add items to `docs/backlog.md`** — the only edit to that file that
 belongs in your PR is ticking your own item.
-**AND ANY ITEM LINE YOU EDIT, ITS `waiting:` TAG MOVES WITH IT.** If you reword an open item, set its tag to
-what it waits on now, or re-stamp `since:` if the tag is still right; when you tick one, delete its tag.
-CI's `backlog-tags` check fails an open item whose line changed under an unchanged tag.
+**AND YOUR STORY'S TASKS MOVE WITH YOUR WORK.** An open item's state is derived from `docs/backlog-tasks.json`, so when you finish a task, tick it there (`"done": "<date>"`, text unchanged); when you find more to do, add a task with its state and today's `since`. Do this in your PR. CI's `backlog-tasks` check refuses an open item with no open task.
 ```
 
 ---
