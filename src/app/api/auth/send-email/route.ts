@@ -36,8 +36,8 @@ export async function POST(request: Request) {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.RESEND_API_KEY;
   const action = payload.email_data?.email_action_type;
-  // A sign-in link goes straight to our own /auth/confirm (any browser, #lnkbr); a password reset keeps Supabase's verify link.
-  const link = action === "magiclink" ? confirmLink(payload.email_data) : supabaseUrl ? verifyLink(supabaseUrl, payload.email_data) : null;
+  // A sign-in link and a password reset both go straight to our own /auth/confirm (any browser, #lnkbr); a reset lands on "choose a new password".
+  const link = action === "magiclink" || action === "recovery" ? confirmLink(payload.email_data, action) : supabaseUrl ? verifyLink(supabaseUrl, payload.email_data) : null;
   if (!to || !supabaseUrl || !key || !link || !authMail(action, link)) return reply(422, "Cannot send this mail.");
 
   let shelterName: string | null = null;

@@ -73,11 +73,11 @@ export type HookPayload = {
  * The emailed sign-in link that works in ANY browser (#lnkbr): our own /auth/confirm on the host the person asked from (redirect_to),
  * carrying the token hash, verified with verifyOtp. Null when redirect_to is not a URL, and the caller then refuses to send.
  */
-export function confirmLink(d: HookPayload["email_data"]): string | null {
+export function confirmLink(d: HookPayload["email_data"], type: "magiclink" | "recovery" = "magiclink"): string | null {
   try {
     const u = new URL("/auth/confirm", d.redirect_to);
     u.searchParams.set("token_hash", d.token_hash ?? "");
-    u.searchParams.set("type", "magiclink");
+    u.searchParams.set("type", type);
     return u.toString();
   } catch {
     return null;
