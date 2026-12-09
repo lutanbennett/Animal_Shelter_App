@@ -40,7 +40,7 @@ because nothing looked wrong is worse than one left unticked, because it is
 indistinguishable from one that passed.
 
 - [x] `node scripts/worktree.mjs sync` — `origin/main` merged in cleanly
-- [x] `node scripts/gates.mjs` ends with every gate at 0
+- [ ] `node scripts/gates.mjs` ends with every gate at 0 — n/a: gates.mjs judged the diff documents-only and skipped all four; its line is below
 
 ```
 gates: typecheck=skipped lint=skipped test=skipped build=skipped
