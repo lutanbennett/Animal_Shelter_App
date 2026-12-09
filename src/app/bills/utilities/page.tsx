@@ -4,6 +4,7 @@ import { getT } from "@/lib/i18n/get-t";
 import { formatBahtExact, formatDate, formatMonth, todayIso } from "@/lib/format";
 import { kindsFor, tailoringOf, type BillKind } from "@/lib/bills/kinds";
 import { UtilityForm } from "./UtilityForm";
+import { ACCOUNT_LOCATION_EMBED, accountSupplierText, type AccountLocationEmbed } from "@/lib/suppliers/locations";
 
 type Row = {
   id: string;
@@ -41,9 +42,9 @@ export default async function UtilitiesPage() {
     supabase.from("premises").select("id, name").order("name").returns<{ id: string; name: string }[]>(),
     supabase
       .from("bill_accounts")
-      .select("id, supplier, account_ref, premises_id, kind_id, archived_at")
+      .select(`id, supplier, account_ref, premises_id, kind_id, archived_at, ${ACCOUNT_LOCATION_EMBED}`)
       .order("supplier")
-      .returns<{ id: string; supplier: string; account_ref: string | null; premises_id: string | null; kind_id: string | null; archived_at: string | null }[]>(),
+      .returns<{ id: string; supplier: string; account_ref: string | null; premises_id: string | null; kind_id: string | null; archived_at: string | null; supplier_location: AccountLocationEmbed }[]>(),
   ]);
 
   const bills = billsResult.data ?? [];
@@ -57,7 +58,10 @@ export default async function UtilitiesPage() {
   }));
   const kindName = new Map(allKinds.map((k) => [k.id, k.label]));
   const placeName = new Map((premisesResult.data ?? []).map((p) => [p.id, p.name]));
-  const accountLabel = (a: { supplier: string; account_ref: string | null }) => (a.account_ref ? a.supplier + " · " + a.account_ref : a.supplier);
+  const accountLabel = (a: { supplier: string; account_ref: string | null; supplier_location: AccountLocationEmbed }) => {
+    const who = accountSupplierText(a.supplier, a.supplier_location);
+    return a.account_ref ? who + " · " + a.account_ref : who;
+  };
   const accountName = new Map((accountsResult.data ?? []).map((a) => [a.id, accountLabel(a)]));
 
   const choosable = kindsFor(perms, allKinds).filter((k) => tailoringOf(k, allKinds).route === "utility");
