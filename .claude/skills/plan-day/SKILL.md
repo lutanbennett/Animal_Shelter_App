@@ -107,6 +107,17 @@ batch starts while he is in the middle of something else, which is the thing he 
 - **RECORD THE MODE IN `.plan-day.md`** (step 7). A fresh chat resuming mid-day reads that file and
   nothing else; without the line it falls back to the default and the chain silently stops, which is
   the regression shape he has complained about before.
+- **THE AUTO-START IS NOT PROVEN IN THIS HARNESS AND MAY BE REFUSED. READ THIS BEFORE YOU PROMISE HIM
+  A CHAIN.** Starting a session on a turn that an automated event began is normally refused; the carve-out
+  is a `<side-sessions-event>` turn that follows the user's own turn (or another such turn), in this
+  project, for a step he asked to have in its own session — which is what "run the day" makes every
+  batch. **But it was tried on 2026-11-02 and refused verbatim**, and that reading is dated rather than
+  disproved. **So the chain's first run is the test.** If a start is refused: **say the refusal in ONE
+  line, ask for his word, and retry the IDENTICAL call** — that recovery has worked three times out of
+  three. **Do every other piece of the round first** (actuals, PR reads, worktrees, briefs) so his one
+  word is the only thing outstanding. **Never report a batch as started that was refused**, and **write
+  down in `.plan-day.md` which way it went**, so the next edition records a measurement rather than
+  re-deriving this.
 - **Three limits to state to him rather than paper over.** You cannot poll CI, so a green PR merges at
   your next wake rather than the instant it goes green (a minute or two in practice). A session that
   dies **without ending a turn** wakes nobody — so **on every wake, re-read the PR state, and if

@@ -53,6 +53,25 @@ started has ended a turn. That fired every time across nine streams on 2026-12-0
   else; without the line it falls back to the default and the chain stops silently, which is the
   regression shape he has complained about before.
 
+## THE ONE THING THIS DECISION DOES NOT ESTABLISH: whether the auto-start actually fires
+
+**Stated here rather than discovered by the next planner.** Starting a session on a turn that an
+automated event began is normally refused. The carve-out in the current harness is a
+`<side-sessions-event>` turn following the user's own turn, in this project, for a step he asked to have
+in its own session — which is what "run the day" makes every batch after the first.
+
+**It was tried on 2026-11-02 and refused verbatim:** *"Start sessions only on the user's own words to
+you here; this turn runs an automated event, another session's message, or the task another session gave
+you."* That reading is **dated, not disproved** — it predates the current harness wording, which grants
+the exception explicitly — but nothing since has measured it.
+
+**So the first "run the day" is the test, and the skill says what to do when it fails:** say the refusal
+in one line, ask for his word, retry the identical call (a recovery that has worked three times out of
+three), and record which way it went. **Everything else about the chain works regardless** — the
+planner is reliably woken, reads the PRs, nudges a green-but-unmerged stream and sets up the next
+batch's worktrees and briefs. If the start is refused, what he types shrinks from two instructions per
+batch to one word, which is most of the saving even in the failure case.
+
 ## What was not done, and why
 
 **Nothing was removed from `SKILL.md` to pay for the 46 added lines**, although the file's own rule says
