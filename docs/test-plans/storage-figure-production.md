@@ -26,7 +26,11 @@
 - [x] `node scripts/gates.mjs` ends with every gate `0`
 
 ```
-GATES_HERE
+=== gates: typecheck SKIPPED — no changed path is TypeScript (--all forces it)
+=== gates: lint exited 0 after 266s
+=== gates: test exited 0 after 143s
+=== gates: build SKIPPED — no changed path is read by next build (only documents, CI config or top-level scripts changed) (--all forces it)
+gates: typecheck=skipped lint=0 test=0 build=skipped
 ```
 
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
