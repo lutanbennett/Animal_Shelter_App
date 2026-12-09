@@ -44,3 +44,31 @@ test("moving an item between sections unchanged is not an edit", () => {
   const moved = ["# Backlog", "## Architecture", item(" ", "aaaaa", "Build the thing.", "buildable since:2026-11-30"), "## Completed", ""].join("\n");
   assert.equal(compareBacklog(BASE, moved).faults.length, 0);
 });
+
+// --staged (2026-12-09): the hook's mode, HEAD against the index, exit 3 on a finding, in a throwaway repo.
+import { mkdtempSync, mkdirSync, writeFileSync, copyFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import { execFileSync, spawnSync } from "node:child_process";
+
+test("--staged: fails (3) on a staged edit that leaves the tag, passes (0) once the tag moves", () => {
+  const here = dirname(fileURLToPath(import.meta.url));
+  const dir = mkdtempSync(join(tmpdir(), "tagguard-"));
+  const g = (...a) => execFileSync("git", ["-c", "user.email=t@t", "-c", "user.name=t", "-c", "core.hooksPath=", ...a], { cwd: dir, stdio: "ignore" });
+  mkdirSync(join(dir, "scripts/lib"), { recursive: true });
+  mkdirSync(join(dir, "docs"));
+  for (const f of ["check-backlog-tags.mjs", "lib/backlog-tag-guard.mjs", "lib/backlog-waiting.mjs"]) copyFileSync(join(here, f), join(dir, "scripts", f));
+  g("init", "-q");
+  writeFileSync(join(dir, "docs/backlog.md"), BASE);
+  g("add", "."); g("commit", "-qm", "base");
+  const run = () => spawnSync("node", ["scripts/check-backlog-tags.mjs", "--staged"], { cwd: dir, encoding: "utf8" });
+  writeFileSync(join(dir, "docs/backlog.md"), doc(item(" ", "aaaaa", "Only Lutan's step is left.", "buildable since:2026-11-30")));
+  g("add", "docs/backlog.md");
+  const bad = run();
+  assert.equal(bad.status, 3, bad.stdout + bad.stderr);
+  assert.match(bad.stdout, /#aaaaa/);
+  writeFileSync(join(dir, "docs/backlog.md"), doc(item(" ", "aaaaa", "Only Lutan's step is left.", "lutan since:2026-12-09")));
+  g("add", "docs/backlog.md");
+  assert.equal(run().status, 0);
+});
