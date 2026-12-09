@@ -12,6 +12,7 @@ import {
 } from "@/lib/management/fixed-outgoings";
 import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
+import { type Labels } from "@/lib/i18n/labels";
 
 /** The words runWriteAction() needs; the same three for every write here. */
 const write = (t: Dictionary): WriteMessages => ({
@@ -85,7 +86,8 @@ export async function updateFixedOutgoing(
     if (!can(await loadPermissions(), "reports.cashflow")) {
       return { ok: false, error: t.management.errors.managementAccessRequired };
     }
-    const parsed = parseFixedOutgoing(fields);
+    const { data: current } = await supabase.from("fixed_outgoings").select("labels").eq("id", id).maybeSingle<{ labels: Labels }>();
+    const parsed = parseFixedOutgoing(fields, current?.labels);
     if (!parsed.ok) return { ok: false, error: m.errors[parsed.error] };
 
     const { error } = await supabase.from("fixed_outgoings").update(parsed.row).eq("id", id);

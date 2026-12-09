@@ -1,4 +1,4 @@
-import type { Labels } from "@/lib/i18n/labels";
+import { withLabel, type Labels } from "@/lib/i18n/labels";
 import type { CashflowRow } from "./cashflow";
 
 /**
@@ -56,14 +56,16 @@ function monthToDate(value: string): string | null | undefined {
 }
 
 /** The row to write, or the reason it cannot be. */
+/** `existing` is the row's current `labels` when editing, so saving the Thai label keeps every other language. */
 export function parseFixedOutgoing(
   fields: FixedOutgoingFields,
+  existing?: Labels,
 ):
   | {
       ok: true;
       row: {
         label: string;
-        label_th: string | null;
+        labels: NonNullable<Labels>;
         monthly_amount: number;
         note: string | null;
         active: boolean;
@@ -95,7 +97,7 @@ export function parseFixedOutgoing(
     ok: true,
     row: {
       label,
-      label_th: fields.labelTh.trim() || null,
+      labels: withLabel(existing, "label", "th", fields.labelTh),
       monthly_amount: Math.round(amount * 100) / 100,
       note: fields.note.trim() || null,
       active: fields.active,
