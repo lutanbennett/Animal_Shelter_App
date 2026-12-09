@@ -168,6 +168,12 @@ arithmetic applies to a batch.
   got past a planner who had just read the hard sequence. **The rule now says it in (e) and in step 2:
   read `list`, remove nothing.**
 
+- **2026-12-01, why (d) is a turn boundary and not a place in the reply.** A planner ran all six of (e)'s
+  steps (usage comments, clearing three worktrees, amending `.plan-day.md`, regenerating and trying to
+  republish the backlog page) before a single word reached him, and he answered: *"Why are you doing
+  maintenance and paperwork before giving me my streams, we seem to be regressing badly with process"*.
+  **The "first in your reply" wording was satisfied and he still waited.**
+
 ## 2. The three rules from the worst evening — 2026-11-04
 
 Eleven interruptions, an hour of work redone, and him ending with *"I have wasted a whole evening doing
@@ -494,3 +500,22 @@ three streams. The two rules fought and the handover rule lost. Edition `761` co
 because Lutan answered "Not yet" twice: the cadence was being rate-limited by him. Counting batches was
 rejected too: a batch is one to three streams (`761`'s batch 3 was one). Nine streams is also what makes a
 complete set of figures for the floor row. Full reasoning: `docs/decisions/2026-11-18-handover-every-nine-streams.md`.
+
+## 8. A local model needs the PC to itself (step 5, rule 9)
+
+**His rule, 2026-12-08:** *"A lesson here for streams that require AI testing, they should be done outside of
+normal batch work when the PC is quiet."* **His correction minutes later:** *"If it's on another device it's
+fine but this PC is trying to do builds in parallel with AI testing and it struggles to do both."*
+
+**Measured the same morning.** `extract-accuracy-test` (`#xtrac`) was comparing `qwen3:8b` with
+`qwen3-vl:8b`. Ollama holds a model warm for about five minutes, so loading the second put 13.8 GB of models
+on a 32 GB machine that was also running another stream's `next build` (5.2 GB) and four Claude sessions.
+Free memory fell to 0.7 GB of 31.8 and it swapped. Unloading both returned 12.6 GB free; stopping Ollama, 17.4 GB.
+**The run was discarded:** its timings measured the swap. Accuracy figures survive such a window; timings do not.
+
+**Why files-disjoint is not enough:** rule 2 asks whether a stream changes what another's checks READ. Here
+any sibling build invalidates the measurement itself.
+
+**The answer on slotting**, owed by the item and chosen 2026-12-09: a measurement deliverable gets its own
+quiet slot because the figures are what is being bought and a contended run is thrown away; a brief model try
+does not justify a whole slot, so it waits inside the batch for the siblings' builds.
