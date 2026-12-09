@@ -929,6 +929,7 @@ export function ProductAdminPanel({
                 <>
                 <p className="text-sm">{p.storageUsage(gb(store.used_bytes), gb(store.added_30d_bytes))}</p>
                 <p className="text-xs text-muted">{store.counted_at ? p.storageCounted(store.counted_at.slice(0, 10)) : p.storageNotCounted}</p>
+                <p className="max-w-prose text-xs text-muted">{p.storageDrift}</p>
                 <p className="max-w-prose text-xs text-muted">{p.storageNote}</p>
                 {canWrite && (
                   <form
