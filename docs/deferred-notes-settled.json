@@ -15,7 +15,8 @@
     "docs/test-plans/resident-codes-per-shelter.md": "Nobody sees it until a shelter's ten-thousandth animal.",
     "docs/test-plans/storage-archival-measure.md": "A measurement; a chosen strategy would be a new change.",
     "docs/test-plans/third-language-read-path.md": "No language added.",
-    "docs/test-plans/product-site-drive-home.md": "A visitor sees the same pictures wherever they are stored."
+    "docs/test-plans/product-site-drive-home.md": "A visitor sees the same pictures wherever they are stored.",
+    "docs/test-plans/deploy-rechecks-docs-move.md": "Release tooling only (release manager, 2026-12-09): the post-build re-check is run by whoever deploys; no screen, setting or behaviour in the app changes, so there is no step to close."
   },
   "waiting": {
     "docs/test-plans/files-storage-allocation.md": "the production run of scripts/backfill-file-sizes.mjs",
@@ -24,6 +25,9 @@
     "docs/test-plans/signin-link-any-browser.md": "#lnkbr is open: the reset link still fails from another browser",
     "docs/test-plans/shelter-trial-demo.md": "the demo shelter seeded on production, with its address",
     "docs/test-plans/assistant-tool-trim.md": "a try on a deployed environment (#ttrim)",
-    "docs/test-plans/auth-mail-hook.md": "the two Worker secrets: measured 2026-12-08 on production, SEND_EMAIL_HOOK_SECRET and RESEND_API_KEY are both absent from its 23 secrets, so the route refuses every call and Supabase still sends the auth mail itself. The Supabase hook IS registered (#lnkbr, measured 2026-12-08); only the second half is open."
+    "docs/test-plans/auth-mail-hook.md": "the two Worker secrets: measured 2026-12-08 on production, SEND_EMAIL_HOOK_SECRET and RESEND_API_KEY are both absent from its 23 secrets, so the route refuses every call and Supabase still sends the auth mail itself. The Supabase hook IS registered (#lnkbr, measured 2026-12-08); only the second half is open.",
+    "docs/test-plans/reset-link-real-flow.md": "the two production Worker secrets: measured again 2026-12-09, 23 secrets and neither SEND_EMAIL_HOOK_SECRET nor RESEND_API_KEY among them, so /api/auth/send-email still refuses every call. Same pair as auth-mail-hook above; one reading answers both.",
+    "docs/test-plans/storage-figure-drift.md": "ITS OWN STATED REASON IS STALE AND THE NOTE IS STILL NOT OWED, for a different reason. The plan and docs/decisions/2026-12-09-storage-figure-drift-is-said.md both say production has neither 0496 nor 0497; measured 2026-12-09, production holds every migration a3bb0277d carries, those two included (assert-schema --env production --ref a3bb0277d, exit 0). What is NOT established is whether any production shelter is ticked uses_platform_storage, which is what draws the line, and scripts/backfill-file-sizes.mjs has still not run there. The note stays with #stgpr, whose own wording needs the same correction.",
+    "docs/test-plans/supplier-locations-schema.md": "the app half (#slocn): 0510 is additive and no screen shows a supplier's branches yet, so the note ships with the screen."
   }
 }
