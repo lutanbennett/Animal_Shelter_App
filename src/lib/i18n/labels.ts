@@ -39,3 +39,25 @@ export function labelOr(
 export function labelTh(labels: Labels, column: string): string | null {
   return labelIn(labels, column, "th");
 }
+
+/**
+ * `labels` with one language's text for one column set (or removed, when the
+ * text is empty). Every other column and language is kept, so writing Thai
+ * never erases a third language. Pure: returns a new object. A write that
+ * edits an existing row reads its current `labels` first and passes it here.
+ */
+export function withLabel(
+  labels: Labels,
+  column: string,
+  locale: Locale,
+  text: string | null | undefined,
+): NonNullable<Labels> {
+  const next: NonNullable<Labels> = { ...(labels ?? {}) };
+  const forColumn = { ...(next[column] ?? {}) };
+  const value = text?.trim();
+  if (value) forColumn[locale] = value;
+  else delete forColumn[locale];
+  if (Object.keys(forColumn).length) next[column] = forColumn;
+  else delete next[column];
+  return next;
+}
