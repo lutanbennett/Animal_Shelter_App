@@ -19,7 +19,7 @@ export type FixedOutgoing = {
   id: string;
   label: string;
   /** Display only (0166): other languages' words, `{ label: { th: ... } }` (0506). */
-  label_th: string | null;
+  labels: Labels;
   monthly_amount: number | string;
   note: string | null;
   active: boolean;
