@@ -254,6 +254,7 @@ const PINNED = {
   // Suppliers (0338): the add form asks the edit level; a supplier's page opens at read and draws Archive / Restore only at edit and the Shelter Friend card's controls only with friends.manage.
   "/management/merch-shop/order/[id]": { guards: ['requirePermission("merch.manage", "read")'], decides: ["merch.manage"] },
   "/management/suppliers/new": { guards: ['requirePermission("suppliers.directory", "edit")'], decides: [] },
+  "/management/suppliers/[id]/branches": { guards: ['requirePermission("suppliers.directory", "edit")'], decides: [] },
   "/suppliers/[id]": { guards: ['requirePermission("suppliers.directory", "read")'], decides: ["suppliers.directory", "friends.manage"] },
   "/management/shelter-friends/new": { guards: ['requirePermission("friends.manage")'], decides: [] },
   "/management/cashflow/fixed-outgoings": { guards: ['requirePermission("reports.cashflow", "edit")'], decides: [] },
