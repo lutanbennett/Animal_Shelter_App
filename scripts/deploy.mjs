@@ -74,7 +74,7 @@ import { strayEnvFiles } from "./lib/env-leak.mjs";
 import { readWranglerConfig, routeHosts } from "./lib/wrangler.mjs";
 import { domainsToReassert, readFlaggedHosts } from "./lib/attached-hosts.mjs";
 import { takeTreeLock, treeProblems } from "./lib/tree-lock.mjs";
-import { checkoutChangedProblems } from "./lib/checkout-guard.mjs";
+import { checkoutChangedProblems, pathsMovedBetween } from "./lib/checkout-guard.mjs";
 import { ACTIONS_KEY_VAR, actionsKeyProblem, builtKeyProblem, keyFingerprint } from "./lib/actions-key.mjs";
 // TypeScript, loaded through Node's type stripping: the same file the app
 // renders, so the page, the tag and the email can't disagree.
@@ -563,11 +563,16 @@ if (!skipBuild) {
 // bundle about to be uploaded and nothing looks again. Deliberately placed after the
 // build and before the upload, so it covers the build AND --skip-build's reused one.
 // No override flag: an escape hatch here would be pressed exactly when it matters.
+// A move that changed only documents (the daily backlog fold-in) is let through.
 {
+  const head = git("rev-parse HEAD");
+  // Not git(): that returns "" when git fails, which here would read as a clean tree.
+  const status = spawnSync("git status --porcelain", { shell: true, encoding: "utf8" });
   const problems = checkoutChangedProblems({
     approvedHead,
-    head: git("rev-parse HEAD"),
-    dirty: git("status --porcelain"),
+    head,
+    dirty: status.status === 0 ? status.stdout.trim() : null,
+    pathsMoved: pathsMovedBetween,
   });
   if (problems.length) {
     console.error(
@@ -577,7 +582,8 @@ if (!skipBuild) {
     );
     bail(2);
   }
-  if (approvedHead) console.log(`deploy: checkout still the one cleared: ${approvedHead.slice(0, 12)}, tree clean.`);
+  if (approvedHead && head === approvedHead) console.log(`deploy: checkout still the one cleared: ${approvedHead.slice(0, 12)}, tree clean.`);
+  else if (approvedHead) console.log(`deploy: HEAD moved ${approvedHead.slice(0, 12)} -> ${head.slice(0, 12)} during the build, documents only, tree clean: carrying on.`);
 }
 
 if (pushSecrets) {
