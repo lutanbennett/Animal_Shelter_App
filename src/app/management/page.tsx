@@ -71,7 +71,7 @@ export default async function ManagementPage() {
       label: t.nav.events,
       description: t.eventsAdmin.landingTile,
       icon: PartyPopper,
-      group: groups.running,
+      group: groups.money,
     },
     {
       href: "/management/sterilisation-drives",
