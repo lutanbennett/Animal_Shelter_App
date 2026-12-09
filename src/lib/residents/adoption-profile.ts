@@ -4,6 +4,7 @@ import {
   type Compatibility,
   type EnergyLevel,
 } from "@/lib/i18n/enum-labels";
+import { withLabel, type Labels } from "@/lib/i18n/labels";
 
 /**
  * Length limits for the resident page's prose (0094 leaves length to the
@@ -36,13 +37,16 @@ export function readAdoptionCopy(
   return { hook_line: hook, ideal_home: idealHome };
 }
 
-/** The Thai breed and colour (0205): the edit form only, blank = null = the English is shown. */
-export function readThaiBreedColour(formData: FormData) {
+/**
+ * The Thai breed and colour (0205): the edit form only, blank = unset = the English is shown. `existing` is the
+ * resident's current `labels`, so saving these two never erases another language stored beside them.
+ */
+export function readThaiBreedColour(formData: FormData, existing: Labels) {
   const str = (name: string) => {
     const value = formData.get(name);
     return typeof value === "string" && value.trim() ? value.trim() : null;
   };
-  return { breed_th: str("breedTh"), colour_th: str("colourTh") };
+  return { labels: withLabel(withLabel(existing, "breed", "th", str("breedTh")), "colour", "th", str("colourTh")) };
 }
 
 /**
