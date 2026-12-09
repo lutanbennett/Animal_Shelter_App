@@ -279,6 +279,7 @@ async function AllocationTile({ t, locale, usage }: { t: T; locale: Locale; usag
         </>
       )}
       <p className="text-xs text-muted">{usage.counted_at ? x.counted({ date: formatDate(usage.counted_at.slice(0, 10), locale) }) : x.notCounted}</p>
+      <p className="text-xs text-muted"><p className="text-xs text-muted">{x.drift}</p>
     </Tile>
   );
 }
