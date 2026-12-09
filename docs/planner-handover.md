@@ -1,181 +1,142 @@
-# Planner handover — edition `788`, 2026-12-09
+# Planner handover — edition `789`, 2026-12-09
 
 > **Before quoting this, check its edition against origin/main:** `node scripts/check-handover-fresh.mjs`. A copy read before a pull is stale.
 
-**A DELTA against `787`.** It covers **ten merged stream PRs** — #2222, #2224, #2225, #2226, #2228, #2229,
-#2230, #2233, #2234, #2235 — from the **second** nine-stream plan of 2026-12-09. #2222 is included because
-it merged 50 seconds before `787` and fell outside its range. **All ten are valid band readings:** same
-model, same effort, none compacted, none rescoped, all finished.
+**A DELTA against `788`, and WRITTEN EARLY ON LUTAN'S INSTRUCTION — the count is SIX, not nine.** He asked
+for it in the same message as batch 3's setup. It covers #2238, #2240, #2241, #2242, #2243 and #2244: the
+first two batches of the **second** nine-stream plan of 2026-12-09. **Batch 3 was set up in the same turn
+and is in flight**, so its three streams carry over to `790`.
 
-**ON THE LENGTH.** `787` said what should come out next: *"the OWED list, the moment its five items are
-filed as backlog items"*. **This edition has no OWED list** — every finding below was filed on the
-`backlog` branch in `a9dbe775c` before this was written. **That is the mechanism working rather than an
-accident, and the next edition should keep it: file first, then write.**
-
-**Read `787` for:** the nine streams of the first plan (#2212–#2220), the handover-staleness incident and
-its correction, and the auto-start refusal history. **Read `786` for:** the two-endpoint rule
-(`/api/version` is the Pi, `/api/releases/current` is the Worker — still true and still a trap), the dev
-email rate limit refusal, `#cstrn`'s two start dates and `#aiqpc`. **None of it is repeated here.**
-
-**`780`'s machine-load, Defender and archiving sections remain un-re-measured by `781`–`788`: dated, not
-disproved.**
+**Read `788` for:** the first plan's ten streams, the stories-and-tasks change, the `#bcats` false
+"unblocked" and the `check-handover-fresh.mjs` wording trap. **Read `786`** for the two-endpoint rule
+(`/api/version` is the Pi, `/api/releases/current` is the Worker — still a trap). **None of it is
+repeated here.** `780`'s machine-load, Defender and archiving sections remain un-re-measured by
+`781`–`789`: dated, not disproved.
 
 ---
 
 ## FOR YOUR FIRST TURN
 
-**Run `node scripts/check-handover-fresh.mjs` before you quote this file.** It exists as of today
-(#2228, `#hvstl`) and `check-planner-preflight.mjs` runs it at step 1, so the preflight can no longer
-print *"Everything a planner needs is reachable"* over a stale handover. **`SKILL.md` now reads the
-handover in step 1, AFTER the pull, not in step 0** — that was the fault that cost a round trip with Lutan
-this morning, and it is fixed in the skill rather than in anyone's memory.
-
-**One wording trap in that new check, noticed while writing this edition.** Its logic is right, and it
-correctly avoids the `git show <ref>:<path>` trap by using `git grep`. But it prints **`CURRENT: edition N
-matches origin/main` whenever the local copy is not BEHIND** — so a planner who has just written a new
-edition sees *"matches"* while the local copy is in fact **ahead and unpushed**. **Read it as "not
-stale", never as "already on `origin/main`".**
-
-**Two counters, both true now:**
-
-- **Streams merged since this edition: 0 of 9.** Offer `789` when it reaches nine.
-- **Streams set up in the current plan: 9 of 9.** The day is complete. `.plan-day.md` holds the detail.
-
-**"Run the day" is OFF**, by his decision today and **for VISIBILITY, not because of the refusals** — he
-said he sometimes wants breaks between batches to work on other things, and chose a **per-day phrase**
-rather than a saved setting. **So the default stands: he opens the sessions himself.** He said *"Start the
-streams as soon as they are ready"* for batch 1, *"I'll open them"* for batch 2, and opened batch 3
-himself. **Do not read any of those as a standing instruction for tomorrow.**
-
-**Production is at 511 applied, 1 pending** (`0511_bill_date_precision.sql`, merged today), read directly
-at 12:5x. **`787`'s "504 applied / 3 pending" is superseded:** release `0.55.1` applied them. **The five
-pending migrations Lutan said *"Not yet"* to this morning are therefore no longer pending** — do not carry
-that as an open offer, and do not re-ask him about `0511`. Mention it in a clause if a release needs it.
+- **Streams merged since this edition: 0 of 9.** Batch 3's three (`labels-views-schema`,
+  `bill-date-precision-app`, `tag-links-shelter-subdomain`) count toward it when they merge.
+- **The day's plan: 9 of 9 set up, 6 of 9 merged.** `.plan-day.md` holds the detail.
+- **Mode: he starts each batch.** The chain is off, by his decision and **for visibility, not because of
+  the refusals**. He has said "setup batch N" at each boundary and opened the sessions himself.
+- **Production: 511 applied, 1 pending (`0511_bill_date_precision.sql`).** Unchanged from `788`. **Do not
+  re-offer the five he said "Not yet" to — `0.55.1` applied them.**
+- **The migration slot is HELD by `labels-views-schema` at `0512`.** Nothing else may take it until that
+  merges.
 
 ---
 
-## THE TEN MEASUREMENTS
+## THE SIX MEASUREMENTS
 
-Model `sonnet-5-5`, effort `low`, throughout.
+Model `sonnet-5-5`, effort `low`, throughout; none compacted, none rescoped.
 
 | PR | slug | tokens | band | verdict |
 | --- | --- | --- | --- | --- |
-| #2222 | `shelter-data-import` | 317,094 | 240–310k | **over by 7k (2.3%)** |
-| #2224 | `run-the-day-refusal-wording` | 150,844 | 143–170k | inside |
-| #2225 | `dev-signin-product-admin` | 183,417 | 145–175k | **over by 8.4k (4.8%)** |
-| #2226 | `labels-jsonb-callers` | 189,719 | 165–200k | inside |
-| #2228 | `handover-read-before-pull` | 157,815 | 155–190k | inside |
-| #2229 | `supplier-locations-schema` | 187,803 | 150–185k | **over by 2.8k (1.5%)** |
-| #2230 | `second-shelter-own-address` | 167,472 | 200–260k | **under by 32.5k (16%)** |
-| #2233 | `bill-date-precision-schema` | 160,970 | 150–185k | inside |
-| #2234 | `complete-menu-grouped` | 178,571 | 165–200k | inside |
-| #2235 | `supplier-locations-app` | 208,367 | 210–270k | **under by 1.6k (0.8%)** |
+| #2238 | `move-scripts-dump-count` | 147,144 | 143–170k | inside — **but `finished=blocked`, so NOT a band reading** |
+| #2240 | `labels-callers-management` | 214,698 | 170–210k | over by 4.7k (2.2%) |
+| #2241 | `labels-callers-admin` | 237,149 | 185–230k | over by 7.1k (3.1%) |
+| #2242 | `storage-figure-production` | 171,958 | 155–190k | inside |
+| #2243 | `supplier-location-matching` | 219,496 | 200–260k | inside |
+| #2244 | `labels-callers-rest` | 279,041 | 195–240k | **over by 39k (16%)** |
 
-**Six of ten inside, three over by under 5%, one well under.** The three small overruns are not worth
-re-banding. **`#2230` is, and the error is mine: 200–260k for a driven walk on a second shelter was too
-high by a third.** A driven browser walk with no schema change and no new screen sits nearer 165–175k.
+**Floor, re-derived from all six `tokens − messages`: 102,483 – 106,772, mean ~105,400.** Slightly above
+yesterday's 100,354–105,708 — **re-derive it daily rather than carrying either number.**
 
-**`#2235` is the most useful reading of the ten.** It came in 1.6k UNDER its floor having deliberately
-left one deliverable — the matching of the ~303 supplier strings — unbuilt, exactly as its brief told it
-to (*"three finished deliverables and a priced plan for the fourth is a better PR than four half-built
-ones"*). **So the band was right for the full scope and the boundary instruction is what kept it there.**
-That instruction is worth repeating in any brief whose widest deliverable is genuinely open-ended.
+### The one band that really failed, and the arithmetic says my reasoning was right and my number wrong
 
-**THE FLOOR, re-derived today from `tokens − messages`: 100,354 – 105,708, mean ~103,000.** Ten readings,
-all within 5.4k of each other. **So a stream's real work is roughly `tokens − 103k`**, which makes the
-table far more legible: `#2224` did 48k of work and `#2222` did 217k — a 4.5× spread inside one day's plan.
-**Re-derive this daily rather than carrying the number**; it moves with memory files, MCP tools and skills,
-none of which are a stream's doing.
+**I banded `labels-callers-rest` at 195–240k on the hypothesis that it would be the CHEAPEST of the three
+slices per file, because the shared helper existed by then. The hypothesis fired. The band still failed by
+16%, because I converted "cheapest per file" into "cheap in total" and the slice was twice the size.**
 
-**TWO THINGS ABOUT THE `stream-usage:` FORM ITSELF, neither a fault to chase:**
+Work, meaning `tokens − floor`, per file:
 
-- **`model=` comes back two ways** — some streams write `sonnet-5-5` and some `claude-sonnet-5-5`.
-  **They are the same model.** Do not read a difference into it, and do not ask anyone to normalise it.
-- **`#2228` wrote `merged=pending`**, because the rule says post the comment *immediately before*
-  `gh pr merge`, at which point the merge time does not exist. `CLAUDE.md` asks for `merged=<now UTC>`.
-  **`pending` is the more honest answer and reads correctly; treat it as valid.**
+| slice | files | work | per file |
+| --- | --- | --- | --- |
+| `labels-callers-admin` | 37 | 133,356 | **3,604** |
+| `labels-callers-management` | 24 | 108,489 | **4,520** |
+| `labels-callers-rest` | 72 | 172,269 | **2,393** |
 
-**`#2234` posted no comment at all.** Its figures above were read from its live session with
-`get_usage`/`get_session` **before its worktree was cleared** — which is exactly what the
-usage-comment-check step exists for. **Nothing was lost, and that is the second time that step has earned
-itself.**
+**Per file the third slice cost 34% less than the first and 47% less than the second**, which is exactly
+what a landed helper should do — and the management slice is dearest per file because it *designed* the
+helper rather than using it. **So the instrument to carry forward is a per-file rate, not a band:** for a
+mechanical call-site move with the line numbers handed over and a helper in place, **~2,400 per file plus
+the floor.** On 72 files that predicts 279k. **It would have hit this stream's figure almost exactly.**
 
----
+**The lesson, and it is mine:** when a brief's own banding note says a slice will be *relatively* cheaper,
+the band must still be computed from the slice's *size*. I wrote the right hypothesis and then ignored it
+when choosing the number.
 
-## FOUR FINDINGS, ALL FILED, AND TWO OF THEM ARE ABOUT THE PLANNER
+### Two readings worth keeping
 
-**`#mcvst` — `CLAUDE.md` has been telling every session that `check-menu-coverage.mjs` is role-shaped, and
-it has not been since 2026-10-28.** Its real first line is *"Menu coverage, asked of CARDS: which pages can
-a login holding EXACTLY ONE card (and nothing else) reach"*; it takes `--card=<key>`; `--roles` is an
-opt-in walk its own comment marks *"not a finding"*. **This is the planner's error as much as the
-document's:** I repeated the stale claim in `complete-menu-grouped`'s brief without opening the file, the
-stream believed it, and **PR #2234 shipped a `Not done:` line for a fault that does not exist.** The same
-section's claim about `check-production.mjs` has not been re-measured either. **Open anything you assert
-in a brief — `CLAUDE.md` says so, and this is what skipping it costs.**
+- **`#2243` chose shape (b)**, the grouped unmatched-locations screen, which was the planner's
+  recommendation of three priced options — and landed at 219,496, comfortably inside 200–260k. **That band
+  has now been tested twice on the same item: 208k with this deliverable removed, 219k with it included.**
+  A band tested from both sides is worth more than two independent guesses.
+- **`#2238` reports `finished=blocked`: "no production credentials in worktree; count partial".** It is
+  not a band reading. **And it sits against `#2242`, which says in its own comment that "production read
+  was possible from the main checkout (env file lives only there)".** Both are true, and together they are
+  a planning fact rather than a fault: **a count that needs Google OAuth or production credentials cannot
+  be given to a worktree stream.** It belongs to the planner or to the main checkout. **Band such a task
+  as the planner's time, not a stream's.**
 
-**`#tgsmd` — the backlog tag guard cannot be satisfied by a second honest edit on the same day, and it
-blocked one within hours of merging.** #2227 added `--staged` so the pre-commit hook covers the `backlog`
-branch; a good change. But its remedy is *"change the tag, or re-stamp `since:`"*, and **both are
-unavailable when the item was already stamped today.** Of the three items it named, `#y1dqu` could be
-re-stamped honestly (last measured 2026-11-26) and `#bdate` carried a `date:` naming no real event, so
-removing it was a genuine correction. **`#slocn` had nothing honest to change, so its note was held over
-to tomorrow.** **The three wrong answers, so nobody reaches for one:** `--no-verify`; re-stamping `since:`
-to a date nothing was measured on; and using `date:` as a re-stamp field, when the grammar says it
-*"appears only where a real date exists"*. **This interaction was predicted before #2227 merged, and the
-prediction was right.**
-
-**`#bfmis` — a session opened on the wrong one of two worktrees whose names differ by one word.**
-*Supplier locations app* was opened on `Animal_Shelter_supplier-locations-schema`, the previous batch's
-folder, whose PR had merged hours earlier. **Step zero caught it:** the session proved the gap was closed,
-refused to build, named the right folder and committed nothing. **That is step zero catching the BRIEF
-rather than the item, the case it is least often credited for.** It cost one turn and a ~15-minute late
-start. Schema-then-app items will keep producing this shape, and `.brief.md` already carries `slug=`, so
-one comparison closes it.
-
-**`#bcats` was marked UNBLOCKED by a stream, and it is not.** The note said both items it was queued behind
-had merged — #2233 and #2235. **Both of those PRs say in their own bodies that they left this item's
-blockers in place:** #2233 shipped only the schema and states *"#bcats now waits on the app half"*, and
-#2235 states *"Not done (left on #slocn): matching the ~303 old strings to branches"*, which is the one
-deliverable that would have unblocked it. **Retagged back to `stream`.** **GENERALISE THIS, because it is
-the mirror of the false-block fault the repo already documents:** a note saying an item is unblocked is a
-**claim about other items**, so test it against them — and in this house, against their PRs rather than
-their titles. **A false "unblocked" is worse than a false block:** it sends a stream at work it cannot
-finish, and nothing in the backlog ever contradicts it.
+**Two form slips, neither worth chasing:** `#2241` wrote `finished=finished` rather than `yes`, and
+`#2238` wrote `merged=pending`, which `788` already ruled valid and more honest than a guessed timestamp.
 
 ---
 
-## WHAT THE DAY LEFT FOR TOMORROW
+## THE FINDING THAT CHANGED THE PLAN: THE VIEWS HAVE NO `labels`
 
-- **Batch 3's three worktrees are still live and `HELD` by his own sessions**, so none could be cleared:
-  `bill-date-precision-schema`, `complete-menu-grouped` and `supplier-locations-app`, ports 3007–3009, all
-  with nothing beyond `main`. **`HELD` means ask, not tear down.** Clear them once he has closed them.
-- **`#slocn`'s three priced matching shapes go onto the item tomorrow**, when `since:` can honestly move to
-  2026-12-10: a per-account picker on bills settings (smallest, ~303 presses); a grouped *unmatched
-  locations* screen that offers the likely supplier (most work, most value); or a scripted first pass
-  proposing matches for a person to confirm. **They are in `.plan-day.md` so they survive the brief's
-  deletion. Do not lose them: this is the deliverable `#bcats` waits on and the pricing is already done.**
-- **`#bdate`'s app half has a named first job**, found by the schema stream and not fixed: the two expense
-  views filter on `bill_date`, so an undated bill now **drops out of every dated report silently**. That is
-  the invented date by another route, and the item already demands that a report say when its rows are less
-  precise than its period.
-- **The `#rcchn` measurement is still untaken and it is the planner's own**: attempt a `start_session` on a
-  plain user turn with `remoteControlState` read as `"on"` immediately beforehand. **It read `"on"` on
-  every live session today**, so the condition is available; there was no legitimate session to start, and
-  starting one purely to test is not a reason. **#2224 recorded the cause as unestablished, and `787` says
-  do not write a third cause. Hold to that.**
-- **`#y1dqu`'s Thai read now has the seven new sidebar group headings at the front of it** — on every page
-  for every login, flagged by the stream itself as unchecked by a Thai speaker. Its `since:` was re-stamped
-  today, so it is measured, not decayed.
+**Three streams converged on the same wall independently, which is why this is a specification and not a
+suspicion.** #2240: *"`purchasing`, `bills`, `dashboard`: they read views (`stock_*`, `picker_*`) that
+expose `name_th` only, no `labels`. Needs a view migration first."* #2241 found it at
+`project_folder_summary`. #2244 then produced **a table of 16 views and RPCs, each with its columns and
+every file that reads it** — `docs/decisions/2026-12-09-labels-callers-rest.md`.
+
+**So the `_th` drop that batch 3 was planned to carry CANNOT RUN**, and that is not a judgement call: a
+drop stream's first job is to prove no reader remains, and the views guarantee readers remain. **I
+substituted a view migration (`0512`) in its place and told Lutan I had done so and why.** The drop moves
+to a later plan, behind the readers.
+
+**`#mulng`'s task list is now untangled** (backlog branch, this round). It had task 1 as *"schema stream
+first: the 41 `_th` columns"* — made stale by `0506` and `0509` — with task 3 `blockedBy` that stale task.
+It now reads: two done, then **view migration → readers → drop → the rest of the item**, in dependency
+order. **That ordering is the useful part; do not re-derive it.**
+
+**One real third-language proof landed, and it is the first:** #2244 *"planted a `vi` key, saved Thai
+through the fixed-outgoings editor, read back: `vi` survived."* **That is the whole point of `#mulng`
+demonstrated once**, rather than argued. Ask for it again on the readers stream.
+
+---
+
+## WHAT I GOT WRONG THIS ROUND
+
+- **The band above**, and the arithmetic that shows how.
+- **I dated three briefs 2026-12-10 when today is 2026-12-09.** The day had two plans in it and I started
+  calling the second one tomorrow's. **It told three streams to tick their tasks with a future date, which
+  `check-backlog-tasks.mjs` refuses** — it caught my own edit and that is how I found it. **Corrected in
+  all three live briefs (14 occurrences).** The checker is the reason this cost nothing; without it, three
+  streams would each have hit a blocking CI job.
+- **`#lnkbr` is still open and it is already built.** The planner verified on 2026-12-09 that
+  `send-email/route.ts` routes both a magic link and a recovery through `/auth/confirm` — its comment
+  cites `#lnkbr` by name — that `/auth/confirm` accepts `type === "recovery"`, and that `completeSignIn`
+  sends a recovery to `RECOVERY_LANDING`. It shipped with `#rstsk`, which is ticked, and nobody went back.
+  **Ticking it was offered to Lutan and he moved on to the next batch, so it was left rather than done.**
+  **Tick it when you next touch the backlog, with that evidence.**
 
 ---
 
 ## WHAT NOT TO RE-DERIVE
 
-- **Three streams ≈ 2% of the weekly allowance; nine ≈ 6%.** The reading at 12:5x was **6% weekly and 34%
-  of the 5-hour window** after eighteen streams and a release — consistent, and worth nothing as a
-  constraint. **Never gate his usage on it.**
-- **One batch at a time, two or three live.** Merging is the bottleneck, not building.
-- **The planner cannot start a batch on the turn where it discovers the previous batch merged** — measured
-  again today. Hand the list back.
-- **The list ends the turn.** Paperwork — PR bodies, backlog filing, bands, `.plan-day.md`, clearing — goes
-  in a later turn. **This edition exists because that rule was kept.**
+- **Three streams ≈ 2% of the weekly allowance, nine ≈ 6%.** Never gate his usage on it.
+- **One batch at a time, two or three live.** Merging is the bottleneck.
+- **The planner cannot start a batch on the turn where it discovers the previous batch merged.** Hand the
+  list back.
+- **The list ends the turn** — except where he asks for more in the same message, as he did for this
+  edition. **Paperwork still goes after the list, never instead of it.**
+- **Measure the item, never read it.** This round found `#lnkbr` already built, `#mulng`'s task 1 stale and
+  `#stgpr`'s first task accurate only after a false-positive grep on `--env-file`. **Lutan asked "has some
+  of this already been done?" and he was right about one of nine** — the check that answered him was
+  reading the code, and it took four greps.
