@@ -183,6 +183,7 @@ moved under the plan" is no longer a reason — that is the re-check he removed 
 Must be on `main` and clean; if not, stop and report — he decides. Then:
 
 ```
+node C:/Development/Animal_Shelter_App/scripts/guard-deploy-in-flight.mjs      # FIRST: non-zero = do not move main (a deploy or build is running, or it cannot tell)
 git -C C:/Development/Animal_Shelter_App checkout main
 git -C C:/Development/Animal_Shelter_App pull
 git -C C:/Development/Animal_Shelter_App merge backlog
