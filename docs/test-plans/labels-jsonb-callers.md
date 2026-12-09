@@ -145,6 +145,6 @@ Automated checks by: Claude  Date: 2026-12-09
 
 ### Manual verification
 
-n/a: no UI surface
+Manual verification by: n/a: no UI surface
 
 Result: pass
