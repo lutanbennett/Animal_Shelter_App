@@ -70,6 +70,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  "A supplier can now have branches. In Management → Suppliers, the new Branches link beside each supplier lets you add the shops or sites it has, with the branch number printed on the receipt. In Bills settings, an account can be matched to a branch, and the bills pages then show the supplier and branch together. The name you typed before is kept. The new Thai wording has not been checked by a Thai speaker.",
 ];
 
 /** Newest first. */

@@ -90,7 +90,7 @@ export async function setPremisesArchived(id: string, archived: boolean, request
   });
 }
 
-export type AccountInput = { supplier: string; accountRef: string; note: string; premisesId: string; kindId: string };
+export type AccountInput = { supplier: string; accountRef: string; note: string; premisesId: string; kindId: string; supplierLocationId?: string };
 
 export async function saveAccount(id: string | null, input: AccountInput, requestId: string | null): Promise<ActionResult> {
   return wrapped<object>("bills.saveAccount", requestId, async (t) => {
@@ -98,6 +98,7 @@ export async function saveAccount(id: string | null, input: AccountInput, reques
     if (!input.supplier.trim()) return { ok: false, error: t.bills.settings.errors.supplierNeeded };
     const row = {
       supplier: input.supplier.trim(),
+      supplier_location_id: input.supplierLocationId || null,
       account_ref: input.accountRef.trim() || null,
       note: input.note.trim() || null,
       premises_id: input.premisesId || null,
