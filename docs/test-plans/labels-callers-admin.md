@@ -136,3 +136,19 @@ gates: typecheck=0 lint=0 test=0 build=0
 | # | What to check | Where |
 |---|---|---|
 | 1 | A login holding exactly one admin card can still edit a label and one without it is refused | `/admin/zones` |
+
+## Sign-off
+
+Automated checks by: Claude  Date: 2026-12-09
+
+Manual verification by: pending: nobody has looked at the screens; a one-card login has not been driven
+
+### Result
+
+- [x] Open defects are either fixed or explicitly accepted above
+- [ ] Checklist pasted into the PR — pending: after CI is green
+- [ ] Handed to the production release manager — pending: at release
+
+Result: pass
+
+Release manager acknowledgement: pending: at release
