@@ -1229,6 +1229,11 @@
         "reason": "PADMIN list: gated by is_product_admin() and aal2. Says whose storage a shelter's files are on, which only picks the gauge shown; grants nobody anything."
       },
       {
+        "migration": "0510_supplier_locations.sql",
+        "item": "policy public.supplier_locations.definer_all",
+        "reason": "Policy for the rls_definer role only, the convention 0375 set for every RLS table (docs/decisions/2026-11-14-tenancy-reown.md), same shape as 0482. rls_definer is a NOLOGIN owner role for definer functions, not a login, so it grants no person anything; no card could apply to it. Every login-facing policy on this table names has_permission(suppliers.directory) or the supplier-naming screens activities."
+      },
+      {
         "migration": "0482_adoption_update_submissions.sql",
         "item": "policy public.adoption_update_submissions.definer_all",
         "reason": "Policy for the rls_definer role only, the convention 0375 set for every RLS table (docs/decisions/2026-11-14-tenancy-reown.md), same shape as 0388 and 0479. rls_definer is a NOLOGIN owner role for definer functions, not a login, so it grants no person anything; no card could apply to it. Every login-facing policy on these two tables names has_permission(resident.adoption_news)."
