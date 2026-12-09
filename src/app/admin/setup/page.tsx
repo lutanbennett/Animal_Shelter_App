@@ -11,7 +11,7 @@ import { nextStep, setupSteps, type StepGroup } from "@/lib/onboarding/steps";
 import { GoogleConnect } from "../GoogleConnect";
 import { DefaultRoles } from "./DefaultRoles";
 
-const GROUPS: StepGroup[] = ["team", "connections", "facility", "medical", "daily", "public"];
+const GROUPS: StepGroup[] = ["team", "connections", "facility", "animals", "medical", "daily", "public"];
 
 /**
  * Settings → Set up your shelter (#onbwz): every step, which are done, and what to do next. Progress is derived on each
@@ -93,6 +93,13 @@ export default async function SetupPage() {
                       <Link href="/admin" className="self-start text-sm font-medium text-primary underline">{s.openSettings}</Link>
                     ) : (
                       <Link href={step.href} className="self-start text-sm font-medium text-primary underline">{s.open(words.title)}</Link>
+                    )}
+
+                    {!(blocker && step.state !== "done") && step.importHref && (
+                      <Link href={step.importHref} className="self-start text-sm font-medium text-primary underline">{s.import.uploadInstead}</Link>
+                    )}
+                    {!(blocker && step.state !== "done") && step.alsoHref && (
+                      <Link href={step.alsoHref} className="self-start text-sm font-medium text-primary underline">{s.import.typeInstead}</Link>
                     )}
 
                     {step.key === "cards" && canGive && (

@@ -14,6 +14,11 @@ import { exitWith } from "./lib/exit.mjs";
 const HUBS = { operations: "src/app/operations/page.tsx", management: "src/app/management/page.tsx", settings: "src/app/admin/page.tsx" };
 // path -> why it is not a hub tile. A reason is required.
 const ACCEPTED = {
+  "/admin/setup/import/zones": "reached from Set up your shelter (a link on its zones step), not a Settings tile (#bulku)",
+  "/admin/setup/import/enclosures": "reached from Set up your shelter (a link on its enclosures step), not a Settings tile (#bulku)",
+  "/admin/setup/import/residents": "the residents step of Set up your shelter links here; not a Settings tile (#bulku)",
+  "/admin/setup/import/contacts": "the contacts step of Set up your shelter links here; not a Settings tile (#bulku)",
+  "/admin/setup/import/placements": "the placements step of Set up your shelter links here; not a Settings tile (#bulku)",
   "/admin/who-does-what": "the Management hub opens it through WHO_DOES_WHAT_PATH, the constant, not a literal href",
 };
 const read = (f) => readFileSync(f, "utf8").split("\r\n").join("\n");

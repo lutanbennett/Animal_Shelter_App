@@ -330,6 +330,7 @@
   "src/lib/memes/queries.ts": 5,
   "src/lib/my-tasks/maintenance.ts": 2,
   "src/lib/onboarding/default-roles.ts": 4,
+  "src/lib/onboarding/import/sheets.ts": 9,
   "src/lib/permissions/can.ts": 2,
   "src/lib/photos/pending.ts": 12,
   "src/lib/platform-features.ts": 4,
