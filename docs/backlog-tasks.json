@@ -773,7 +773,7 @@
     {
       "state": "buildable",
       "text": "Give a task an optional detail, shown only inside the accordion",
-      "detail": "Recommended over folding detail into the item prose, which separates a task from the measurement that justified it.",
+      "detail": "Agreed by Lutan 2026-12-09. Keeps a task attached to the measurement that justified it, which folding detail into the item prose would lose.",
       "since": "2026-12-09"
     },
     {
