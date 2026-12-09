@@ -1,6 +1,6 @@
 # Matching the old supplier strings to branches (`#slocn`, last two tasks)
 
-2026-12-10, `claude/supplier-location-matching`. No migration.
+2026-12-09, `claude/supplier-location-matching`. No migration.
 
 ## What the real strings look like (the counts behind the choice)
 
