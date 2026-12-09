@@ -1887,6 +1887,8 @@ const en = {
           badHeader: (d: string) => `The headings do not match the downloaded spreadsheet (${d}). Download it again and keep the headings as they are.`,
           tooManyRows: (n: string) => `There are more than ${n} rows. Split the file into smaller ones.`,
           loadFailed: (m: string) => `Could not read what is already set up: ${m}`,
+          dateBefore: (line: number) => `Line ${line}: the date is before the placement it follows.`,
+          noSystemPlace: (name: string) => `The shelter has no place called “${name}”, which this kind of row needs.`,
           refusedRows: (n: number) => `${n} rows still need fixing, so nothing was added.`,
           writeFailed: (m: string) => `Nothing was added, because the database refused the file: ${m}`,
         },

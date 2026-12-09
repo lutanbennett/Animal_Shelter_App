@@ -79,7 +79,7 @@ export async function importSheet(sheet: string, formData: FormData, requestId: 
       const { parsed, sheet: which } = r;
       if (!which) return { ok: false, error: t.admin.setup.import.fault.noFile };
       if (parsed.rejects.length > 0) return { ok: false, error: t.admin.setup.import.fault.refusedRows(parsed.rejects.length) };
-      const failure = await write(r.supabase, which, parsed.good);
+      const failure = await write(r.supabase, which, parsed.good, t);
       if (failure) return { ok: false, error: t.admin.setup.import.fault.writeFailed(failure) };
       revalidatePath("/admin/setup");
       revalidatePath("/residents");
@@ -92,7 +92,7 @@ export async function importSheet(sheet: string, formData: FormData, requestId: 
 }
 
 /** Writes the good rows; returns the database's message when it refused, else null. One statement or one call, so all or nothing. */
-async function write(supabase: Db, sheet: ImportSheet, good: GoodRow[]): Promise<string | null> {
+async function write(supabase: Db, sheet: ImportSheet, good: GoodRow[], t: Dictionary): Promise<string | null> {
   const rows = good.map((g) => g.payload);
   if (sheet === "zones" || sheet === "enclosures" || sheet === "contacts") {
     const { error } = await supabase.from(sheet).insert(rows);
@@ -102,7 +102,7 @@ async function write(supabase: Db, sheet: ImportSheet, good: GoodRow[]): Promise
     const { error } = await supabase.rpc("import_residents", { p_rows: rows });
     return error?.message ?? null;
   }
-  return writePlacements(supabase, good);
+  return writePlacements(supabase, good, t);
 }
 
 /**
@@ -110,7 +110,7 @@ async function write(supabase: Db, sheet: ImportSheet, good: GoodRow[]): Promise
  * were (previous_enclosure_id) and starts after it. Foster and Adopt go to the shelter's own Fostered / Adopted place, as the foster
  * and adopt forms do. All rows go in as one insert; the database closes each earlier placement itself.
  */
-async function writePlacements(supabase: Db, good: GoodRow[]): Promise<string | null> {
+async function writePlacements(supabase: Db, good: GoodRow[], t: Dictionary): Promise<string | null> {
   const ids = [...new Set(good.map((g) => String(g.payload.resident_id)))];
   const [openRows, systemRows] = await Promise.all([
     supabase.from("placement_history").select("resident_id, enclosure_id, start_date").in("resident_id", ids).is("end_date", null).returns<{ resident_id: string; enclosure_id: string | null; start_date: string }[]>(),
@@ -128,13 +128,13 @@ async function writePlacements(supabase: Db, good: GoodRow[]): Promise<string | 
     const rid = String(p.resident_id);
     const prev = open.get(rid);
     const start = prev ? placementStartAfter(String(p.start_date), now, prev.start) : new Date(`${p.start_date}T12:00:00.000Z`).toISOString();
-    if (!start) return `line ${g.line}: the date is before the placement it follows`;
+    if (!start) return t.admin.setup.import.fault.dateBefore(g.line);
     const kind = String(p.kind);
     const target = kind === "Move" ? { id: String(p.enclosure_id), zone: String(p.zone_id) } : (() => {
       const e = system.get(kind === "Foster" ? "Fostered" : "Adopted");
       return e ? { id: e.id, zone: e.zone_id } : null;
     })();
-    if (!target) return `the shelter has no "${kind === "Foster" ? "Fostered" : "Adopted"}" place`;
+    if (!target) return t.admin.setup.import.fault.noSystemPlace(kind === "Foster" ? "Fostered" : "Adopted");
     out.push({
       resident_id: rid,
       placement_type: kind === "Move" ? "ChangeEnclosure" : kind,
