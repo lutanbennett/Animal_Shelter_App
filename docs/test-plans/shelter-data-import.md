@@ -11,7 +11,7 @@
 | PR | to be opened |
 | Tested by / date | Claude, 2026-12-09 |
 | Carries a migration? | yes, 0507 (`import_residents`, security invoker) |
-| Tested at SHA | SHA_HERE |
+| Tested at SHA | acf77daea |
 
 ## 1. Scope and risk
 
@@ -26,7 +26,11 @@
 - [x] `node scripts/gates.mjs`, every gate 0
 
 ```
-GATES_HERE
+=== gates: typecheck exited 0 after 11s
+=== gates: lint exited 0 after 135s
+=== gates: test exited 0 after 109s
+=== gates: build exited 0 after 137s
+gates: typecheck=0 lint=0 test=0 build=0
 ```
 
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
