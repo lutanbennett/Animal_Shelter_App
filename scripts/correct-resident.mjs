@@ -222,7 +222,7 @@ if (!desexAll && !restoreCode && (!removeCode || !keepCode)) {
   );
   process.exit(2);
 }
-if (!restoreCode && removeCode === keepCode) {
+if (!desexAll && !restoreCode && removeCode === keepCode) {
   console.error(`--remove and --keep are both ${removeCode}.`);
   process.exit(2);
 }
