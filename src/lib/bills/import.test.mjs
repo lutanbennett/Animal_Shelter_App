@@ -11,6 +11,7 @@ const kinds = [
   { id: "k-mat", key: "materials", label: "Materials", parentId: null, sort: 2, archived: false },
   { id: "k-other", key: "other", label: "Other", parentId: null, sort: 3, archived: false },
   { id: "k-food", key: "food", label: "Dog food", parentId: null, sort: 4, archived: false },
+  { id: "k-med", key: "medicine", label: "Medicine", parentId: null, sort: 4, archived: false },
   { id: "k-old", key: "cleaning_products", label: "Old cleaning", parentId: null, sort: 5, archived: true },
 ];
 const places = [
@@ -31,7 +32,12 @@ const photos = [
 const cat = (over = {}) => ({ kinds, places, accounts, photos, mayFile: () => true, ...over });
 const HEAD = BILL_IMPORT_COLUMNS.join(",");
 const bytes = (text) => new TextEncoder().encode(text);
-const run = (rows, over) => parseBillImport(bytes([HEAD, ...rows].join("\r\n") + "\r\n"), cat(over));
+// Test rows are written with the first eight columns; the ninth (description) is added empty unless the row already carries it.
+const pad = (r) => {
+  const p = parseCsv(r);
+  return p.ok && p.rows[0]?.length === BILL_IMPORT_COLUMNS.length - 1 ? r + "," : r;
+};
+const run = (rows, over) => parseBillImport(bytes([HEAD, ...rows.map(pad)].join("\r\n") + "\r\n"), cat(over));
 const only = (rows, over) => {
   const r = run(rows, over);
   assert.ok(r.ok, JSON.stringify(r));
@@ -55,18 +61,18 @@ test("good utility and general rows come through with their ids, month and photo
 
 test("columns may be in any order", () => {
   const cols = [...BILL_IMPORT_COLUMNS].reverse();
-  const row = { destination: "general", kind: "Other", place: "", account: "", amount: "5", date: "2026-01-02", covers_month: "", photo_filename: "" };
+  const row = { destination: "general", kind: "Other", place: "", account: "", amount: "5", date: "2026-01-02", covers_month: "", photo_filename: "", description: "" };
   const r = parseBillImport(bytes(cols.join(",") + "\n" + cols.map((c) => row[c]).join(",") + "\n"), cat());
   assert.ok(r.ok && r.good.length === 1 && r.rejects.length === 0);
 });
 
 test("encoding: UTF-8 with and without a byte-order mark is accepted, Thai survives", () => {
-  const text = [HEAD, "general,Other,,,10,2026-01-02,,"].join("\n") + "\n";
+  const text = [HEAD, "general,Other,,,10,2026-01-02,,,"].join("\n") + "\n";
   assert.ok(parseBillImport(bytes(text), cat()).ok);
   const withBom = new Uint8Array([0xef, 0xbb, 0xbf, ...bytes(text)]);
   const r = parseBillImport(withBom, cat());
   assert.ok(r.ok && r.good.length === 1, "a BOM must not spoil the first column name");
-  const thai = parseBillImport(bytes([HEAD, "general,Materials,ศูนย์พักพิง,,10,2026-01-02,,"].join("\n")), cat());
+  const thai = parseBillImport(bytes([HEAD, "general,Materials,ศูนย์พักพิง,,10,2026-01-02,,,"].join("\n")), cat());
   assert.ok(thai.ok && thai.good[0].placeId === "p-annex");
 });
 
@@ -157,13 +163,13 @@ test("the destination must match the kind, and only utility and general are file
   assert.deepEqual(codes(["general,Electricity,,,5,2026-01-02,,"]), ["kindWrongDestination"]);
   assert.deepEqual(codes(["utility,Materials,,,5,2026-01-02,2026-10,"]), ["kindWrongDestination"]);
   assert.deepEqual(codes(["maintenance,Materials,,,5,2026-01-02,,"]), ["destinationUnknown"]);
-  assert.deepEqual(codes(["general,Dog food,,,5,2026-01-02,,"]), ["kindNotHere"], "a delivery kind needs a delivery");
+  assert.deepEqual(codes(["utility,Dog food,,,5,2026-01-02,2026-10,"]), ["kindWrongDestination"], "only a utility kind files as a utility bill");
   assert.deepEqual(codes(["general,Old cleaning,,,5,2026-01-02,,"]), ["kindArchived"]);
 });
 
 test("a kind that has no place or account refuses one rather than dropping it silently", () => {
-  assert.deepEqual(codes(["general,Other,Main shelter,,5,2026-01-02,,"]), ["kindNoPlace"]);
-  assert.deepEqual(codes(["general,Other,,MEA 1234,5,2026-01-02,,"]), ["kindNoAccount"]);
+  assert.deepEqual(codes(["utility,Electricity,,,5,2026-01-02,2026-10,"]), []);
+  assert.deepEqual(codes(["general,Other,Main shelter,,5,2026-01-02,,"]), [], "the plain form takes a place (bill-category decision)");
 });
 
 test("rights are asked per row, for that row's own destination", () => {
@@ -263,4 +269,17 @@ test("dates the receipt does not fully give are filed with their precision, neve
 
 test("a blank date and an impossible month are still refused", () => {
   assert.deepEqual(codes(["general,Other,,,5,,,", "general,Other,,,5,2024-13,,", "general,Other,,,5,13/2024,,", "general,Other,,,5,32/11,,"]), ["dateInvalid", "dateInvalid", "dateInvalid", "dateInvalid"]);
+});
+
+test("a food or medicine bill files as a general bill with nothing attached, and the description becomes its note", () => {
+  const r = only(["general,Dog food,Main shelter,,640,2026-01-02,,,Kibble 20 kg", "general,Medicine,,,95,2026-01-03,,,"]);
+  assert.equal(r.rejects.length, 0, JSON.stringify(r.rejects));
+  assert.equal(r.good.length, 2);
+  assert.equal(r.good[0].note, "Kibble 20 kg");
+  assert.equal(r.good[0].route, "general");
+});
+
+test("the byte cap still holds 2,000 rows with a description on each", () => {
+  const row = "general,Materials,Main shelter,,12900.00,2026-11-05,,IMG_0413.jpg,Meter reading 4410 paid at the counter";
+  assert.ok(bytes([HEAD, ...Array(2000).fill(row)].join("\r\n")).length < 512_000);
 });

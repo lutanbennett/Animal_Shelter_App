@@ -2,7 +2,7 @@ import { parseCsv, decodeUtf8Csv } from "@/lib/csv-read";
 import { parseBahtAmount } from "@/lib/format";
 import { coversMonthDate } from "@/lib/bills/utility";
 import { importDate, type BillDateColumns } from "@/lib/bills/date-precision";
-import { tailoringOf, type BillKind, type KindRoute } from "@/lib/bills/kinds";
+import { filedAs, tailoringOf, type BillKind, type KindRoute } from "@/lib/bills/kinds";
 
 /**
  * Bulk bills from a strict templated CSV (docs/decisions/2026-11-12-bill-import-csv.md). Pure and client-safe: the page and the
@@ -11,7 +11,7 @@ import { tailoringOf, type BillKind, type KindRoute } from "@/lib/bills/kinds";
  */
 
 /** The template's columns, in the order the downloaded file has them. The file may reorder them, but not add, drop or rename. */
-export const BILL_IMPORT_COLUMNS = ["destination", "kind", "place", "account", "amount", "date", "covers_month", "photo_filename"] as const;
+export const BILL_IMPORT_COLUMNS = ["destination", "kind", "place", "account", "amount", "date", "covers_month", "photo_filename", "description"] as const;
 type Column = (typeof BILL_IMPORT_COLUMNS)[number];
 
 /**
@@ -71,6 +71,8 @@ export type GoodRow = {
   coversMonth: string | null;
   photoId: string | null;
   photoName: string;
+  /** The description column as typed, kept for the rejects file. */
+  description: string;
 };
 
 export type RejectCode =
@@ -78,7 +80,6 @@ export type RejectCode =
   | "kindMissing"
   | "kindUnknown"
   | "kindArchived"
-  | "kindNotHere"
   | "kindWrongDestination"
   | "kindNoPlace"
   | "kindNoAccount"
@@ -169,8 +170,8 @@ export function checkBillRows(rows: string[][], cat: ImportCatalogue): ImportPar
     const kind = kinds.find((k) => !k.archived);
     if (!kind) return reject("kindArchived", kindName);
     const form = tailoringOf(kind, cat.kinds);
-    if (form.route !== "utility" && form.route !== "general") return reject("kindNotHere", kindName);
-    if (form.route !== route) return reject("kindWrongDestination", kindName + "|" + form.route);
+    // A kind usually attached to a delivery, visit or job may still be filed on its own, as a general bill.
+    if (filedAs(form.route) !== route) return reject("kindWrongDestination", kindName + "|" + filedAs(form.route));
     // Per-row rights: the activity of THIS row's destination, the one its own action and the database ask.
     if (!cat.mayFile(route)) return reject("notAllowed", route);
 
@@ -223,8 +224,10 @@ export function checkBillRows(rows: string[][], cat: ImportCatalogue): ImportPar
       photoId = found[0].id;
     }
 
+    const description = at(cells, "description");
+    const noteText = [description, imported.note].filter(Boolean).join(" · ") || null;
     if (photoId) photoUsed.set(photoId, line);
-    good.push({ line, route, kindId: kind.id, kindLabel: kind.label, placeId, placeName, accountId, accountName, amount: amount.value, date, dateColumns: imported.columns, note: imported.note, coversMonth, photoId, photoName });
+    good.push({ line, route, kindId: kind.id, kindLabel: kind.label, placeId, placeName, accountId, accountName, amount: amount.value, date, dateColumns: imported.columns, note: noteText, coversMonth, photoId, photoName, description });
   });
   return { ok: true, good, rejects, header, total: body.length };
 }
@@ -237,12 +240,12 @@ export function rejectsAsRows(header: string[], rejects: Reject[], reason: (r: R
 /** The template: the columns and two worked examples from the shelter's own names (or blanks when it has none yet). */
 export function templateRows(cat: Pick<ImportCatalogue, "kinds" | "places">): string[][] {
   const util = cat.kinds.find((k) => !k.archived && tailoringOf(k, cat.kinds).route === "utility");
-  const gen = cat.kinds.find((k) => !k.archived && tailoringOf(k, cat.kinds).route === "general");
+  const gen = cat.kinds.find((k) => !k.archived && filedAs(tailoringOf(k, cat.kinds).route) === "general");
   const place = cat.places[0]?.name ?? "";
   const placeFor = (k: BillKind | undefined) => (k && tailoringOf(k, cat.kinds).premises ? place : "");
   return [
     [...BILL_IMPORT_COLUMNS],
-    ["utility", util?.label ?? "", placeFor(util), "", "4820.50", "2026-11-03", "2026-10", "IMG_0412.jpg"],
-    ["general", gen?.label ?? "", placeFor(gen), "", "640.00", "2026-11-06", "", ""],
+    ["utility", util?.label ?? "", placeFor(util), "", "4820.50", "2026-11-03", "2026-10", "IMG_0412.jpg", "Meter reading 4410"],
+    ["general", gen?.label ?? "", placeFor(gen), "", "640.00", "2026-11-06", "", "", "Bag of rice"],
   ];
 }

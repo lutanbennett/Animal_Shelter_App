@@ -913,6 +913,10 @@
       "done": "2026-12-10"
     },
     {
+      "done": "2026-12-10",
+      "text": "Description column added to the import template (writes the bill's note), with food and medicine rows no longer refused (#bkind)"
+    },
+    {
       "text": "Load the spreadsheet as bills: category, supplier, amount, and the date with its precision",
       "state": "buildable",
       "since": "2026-12-10"

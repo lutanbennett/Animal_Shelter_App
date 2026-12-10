@@ -9,18 +9,26 @@ import { can, type Permissions } from "@/lib/permissions/can";
  */
 export type BillKind = { id: string; key: string; label: string; parentId: string | null; sort: number; archived: boolean };
 
-/** Where a card of this kind is filed. Each route is one activity, the one its own action and the database ask. */
+/**
+ * The record a kind of bill is usually ATTACHED to, which decides what the Bills screen suggests matching it with and which card is
+ * asked when it is attached there. It is an affordance, never a requirement: "utility" is the one route with a table of its own
+ * (it needs the month covered), and every other kind may also be filed on its own as a general bill (see filedAs).
+ */
 export type KindRoute = "visit" | "delivery" | "job" | "utility" | "general";
 
 export type KindTailoring = { route: KindRoute; premises: boolean; account: boolean };
 
-/** Every field a kind implies is optional (Answer B): Other, and anything unknown, is the plain form. */
-const PLAIN: KindTailoring = { route: "general", premises: false, account: false };
+/**
+ * Every field a kind implies is optional (Answer B): Other, and anything unknown, is the plain form. The plain form offers a place
+ * and an account too, both optional (docs/decisions/2026-12-10-bill-category-is-not-a-route.md): a shelter that files a bill on its own
+ * still knows who it was from and where it was for.
+ */
+const PLAIN: KindTailoring = { route: "general", premises: true, account: true };
 
 const KNOWN: Record<string, KindTailoring> = {
-  vet_appointment: { route: "visit", premises: false, account: false },
-  food: { route: "delivery", premises: false, account: false },
-  medicine: { route: "delivery", premises: false, account: false },
+  vet_appointment: { route: "visit", premises: true, account: true },
+  food: { route: "delivery", premises: true, account: true },
+  medicine: { route: "delivery", premises: true, account: true },
   maintenance: { route: "job", premises: true, account: true },
   materials: { route: "general", premises: true, account: true },
   cleaning_products: { route: "general", premises: true, account: true },
@@ -40,6 +48,11 @@ export function tailoringOf(kind: BillKind, all: readonly BillKind[]): KindTailo
   return PLAIN;
 }
 
+/** Where a bill of this route is filed WITHOUT attaching it to anything: utility bills have their own table, every other route is a general bill. */
+export function filedAs(route: KindRoute): "utility" | "general" {
+  return route === "utility" ? "utility" : "general";
+}
+
 /** Whether this login may file a card of this route: the question the route's own action asks. */
 export function mayFileRoute(perms: Permissions | null | undefined, route: KindRoute): boolean {
   switch (route) {
@@ -56,12 +69,18 @@ export function mayFileRoute(perms: Permissions | null | undefined, route: KindR
   }
 }
 
+/** Whether this login may file a bill of this kind on its own (no delivery, visit or job): the activity of the table it lands in. */
+export function mayFileAlone(perms: Permissions | null | undefined, kind: BillKind, all: readonly BillKind[]): boolean {
+  return mayFileRoute(perms, filedAs(tailoringOf(kind, all).route));
+}
+
 /**
- * The kinds this login may choose, derived from its cards like photoCategoriesFor(): a kind is offered only when the
- * login holds the activity of the place that kind is filed. Archived kinds are not offered.
+ * The kinds this login may choose, derived from its cards like photoCategoriesFor(): a kind is offered when the login holds the
+ * activity of the table it is filed in on its own (bills.general or bills.utilities), or of the record it attaches to
+ * (stock.delivery, medical.visits, maintenance.bills). Archived kinds are not offered.
  */
 export function kindsFor(perms: Permissions | null | undefined, all: readonly BillKind[]): BillKind[] {
-  return all.filter((k) => !k.archived && mayFileRoute(perms, tailoringOf(k, all).route));
+  return all.filter((k) => !k.archived && (mayFileAlone(perms, k, all) || mayFileRoute(perms, tailoringOf(k, all).route)));
 }
 
 /** A kind's key is made once, from its first label, and never changes: the form it asks for is code keyed by it. */

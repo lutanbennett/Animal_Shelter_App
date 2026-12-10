@@ -16,8 +16,12 @@ const all = [
 ];
 const keys = (p) => kindsFor(p, all).map((x) => x.key);
 
-test("a login holding only bills.general is offered materials, cleaning products, Other and unknown kinds", () => {
-  assert.deepEqual(keys(perms({ "bills.general": 2 })), ["materials", "cleaning_products", "other", "annual_fees"]);
+test("a login holding only bills.general is offered every kind that files as a general bill, food and medicine included", () => {
+  assert.deepEqual(keys(perms({ "bills.general": 2 })), ["vet_appointment", "food", "medicine", "maintenance", "materials", "cleaning_products", "other", "annual_fees"]);
+});
+
+test("a login holding only stock.delivery is still offered the kinds attached to a delivery", () => {
+  assert.deepEqual(keys(perms({ "stock.delivery": 2 })), ["food", "medicine"]);
 });
 
 test("a login holding only bills.utilities is offered Utilities and its types, nothing else", () => {
@@ -41,7 +45,7 @@ test("Admin is offered every kind that is not archived", () => {
 });
 
 test("Other and an unknown kind get the plain form; a child inherits its parent's", () => {
-  const plain = { route: "general", premises: false, account: false };
+  const plain = { route: "general", premises: true, account: true };
   assert.deepEqual(tailoringOf(all.find((x) => x.key === "other"), all), plain);
   assert.deepEqual(tailoringOf(all.find((x) => x.key === "annual_fees"), all), plain);
   assert.equal(tailoringOf(all.find((x) => x.key === "utility_water"), all).route, "utility");

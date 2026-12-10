@@ -41,7 +41,7 @@ export type BillSuggestion = {
 };
 
 /** A kind the login may choose, with what its form asks for (lib/bills/kinds.ts). Every field a kind implies is optional. */
-export type KindOption = { id: string; label: string; parentId: string | null; offered: boolean; route: KindRoute; premises: boolean; account: boolean };
+export type KindOption = { id: string; label: string; parentId: string | null; offered: boolean; /** The login may file a bill of this kind with nothing attached (bills.general, or bills.utilities for a utility kind): the question the filing action asks. */ canFileAlone: boolean; route: KindRoute; premises: boolean; account: boolean };
 export type PlaceOption = { id: string; name: string };
 export type AccountOption = { id: string; label: string; premisesId: string | null; kindId: string | null };
 
@@ -245,7 +245,7 @@ function CardView({
   const showDetails = kinds.length === 0 || !!kindId || !!(amount || date || note);
   const showPlace = !!kind?.premises;
   const showAccount = !!kind?.account;
-  const filesHere = !!kind?.offered && (kind.route === "general" || kind.route === "utility");
+  const filesHere = !!kind?.offered && kind.canFileAlone;
   const chosenPrecision = filesHere ? precision : "day";
   const details = {
     amount,
@@ -449,7 +449,7 @@ function CardView({
 
       <div className="flex flex-col gap-2">
         <p className="text-sm font-medium text-foreground">{b.forWhat}</p>
-        {kind?.offered && kind.route === "general" && (
+        {kind?.offered && kind.canFileAlone && kind.route !== "utility" && (
           <div>
             <ActionButton
               variant="primary"
@@ -461,7 +461,7 @@ function CardView({
             </ActionButton>
           </div>
         )}
-        {kind?.offered && kind.route === "utility" && (
+        {kind?.offered && kind.canFileAlone && kind.route === "utility" && (
           <div>
             <ActionButton
               variant="primary"

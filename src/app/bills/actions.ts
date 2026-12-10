@@ -10,7 +10,7 @@ import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
 import { canUseBills } from "@/lib/bills/access";
 import { runWriteAction, type ActionResult } from "@/lib/action-result";
-import { kindsFor, tailoringOf, type BillKind } from "@/lib/bills/kinds";
+import { filedAs, kindsFor, tailoringOf, type BillKind } from "@/lib/bills/kinds";
 
 // PI FAILOVER (D), 2026-11-01: every write here goes through runWriteAction() via wrapped(), which is what lets the
 // Worker replay a save the Pi did not clearly answer (docs/decisions/2026-11-01-write-paths-tail-a.md). A new write
@@ -209,7 +209,7 @@ export async function recordGeneralBill(cardId: string, input: CardDetails, requ
     if (!input.kindId) return { ok: false, error: e.kindNeeded };
     const kinds = await loadKinds();
     const kind = kinds.find((k) => k.id === input.kindId);
-    if (!kind || !kindsFor(perms, kinds).some((k) => k.id === kind.id) || tailoringOf(kind, kinds).route !== "general") {
+    if (!kind || !kindsFor(perms, kinds).some((k) => k.id === kind.id) || filedAs(tailoringOf(kind, kinds).route) !== "general") {
       return { ok: false, error: e.kindNotAllowed };
     }
     const form = tailoringOf(kind, kinds);
