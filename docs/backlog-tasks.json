@@ -1048,5 +1048,30 @@
       "since": "2026-12-10",
       "blockedBy": "bkind.2"
     }
+  ],
+  "shcon": [
+    {
+      "state": "buildable",
+      "text": "Read the bills, deliveries and stock paths first, where three seeds are already known, and write one line per constraint: file, what it demands, what it refuses, whether it looks necessary",
+      "since": "2026-12-10"
+    },
+    {
+      "state": "buildable",
+      "text": "Widen to clinic visits, maintenance jobs, placements and the resident lifecycle: anything that will not save without a prior record, a reference or a parent",
+      "since": "2026-12-10",
+      "blockedBy": "shcon.1"
+    },
+    {
+      "state": "lutan",
+      "text": "Go through the inventory in a guided session, one at a time, and rule on each",
+      "since": "2026-12-10",
+      "blockedBy": "shcon.2"
+    },
+    {
+      "state": "buildable",
+      "text": "File each ruling that needs work as its own backlog item, as #bkind was; build no fixes under this item",
+      "since": "2026-12-10",
+      "blockedBy": "shcon.3"
+    }
   ]
 }

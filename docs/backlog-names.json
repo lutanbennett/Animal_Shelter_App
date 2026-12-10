@@ -276,5 +276,6 @@
   "bldat": "Bills filed by upload date",
   "blimp": "Importer for the 1,100 bills",
   "mtred": "Capture utility meter readings",
-  "bkind": "Bill category without delivery"
+  "bkind": "Bill category without delivery",
+  "shcon": "Constraints shelters cannot meet"
 }
