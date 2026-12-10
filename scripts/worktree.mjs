@@ -22,6 +22,10 @@
 //       .brief.md exists, and the model, effort and band read from the brief's first
 //       line (<!-- stream: slug=… port=… model=… effort=… band=… migration=… -->).
 //       Offline and fast; a brief with no such line still gets a row, dials blank.
+//   node scripts/worktree.mjs here [--expect <slug>]
+//       a session's step zero: does this folder, its branch and its .brief.md agree, and is the
+//       stream already merged? Exits 1 with the reason if not. --expect is the slug the session
+//       was opened for (its title). docs/decisions/2026-12-10-folder-brief-mismatch.md
 //   node scripts/worktree.mjs launch [--quiet]
 //       rewrite this checkout's .claude/launch.json for its .port (the
 //       post-merge hook does this after every pull).
@@ -653,6 +657,38 @@ function briefMeta(dir) {
   return { brief: "yes", ...kv };
 }
 
+/** Reasons this folder is the wrong place to work: folder, branch and brief slug must agree, and the stream must not be merged. */
+function hereProblems(dir, branch, meta, expect, merged) {
+  const out = [];
+  const folderSlug = path.basename(dir).replace(/^Animal_Shelter_/, "");
+  const branchSlug = branch.startsWith(BRANCH_PREFIX) ? branch.slice(BRANCH_PREFIX.length) : null;
+  if (branchSlug === null) out.push(`branch '${branch}' is not a ${BRANCH_PREFIX}* stream branch`);
+  if (meta.brief === "no") out.push("no .brief.md in this folder");
+  const slug = meta.slug;
+  if (slug && slug !== folderSlug) out.push(`brief says slug=${slug} but the folder is ${path.basename(dir)}`);
+  if (slug && branchSlug && slug !== branchSlug) out.push(`brief says slug=${slug} but the branch is ${branch}`);
+  if (expect && expect !== folderSlug) out.push(`you were opened for '${expect}' but this folder is '${folderSlug}'; the right folder is Animal_Shelter_${expect}`);
+  if (merged) out.push(`this stream is already merged (${merged}); its brief describes finished work`);
+  return out;
+}
+
+function cmdHere(args) {
+  const i = args.indexOf("--expect");
+  const expect = i >= 0 ? args[i + 1] : null;
+  const dir = git(["rev-parse", "--show-toplevel"]);
+  const branch = git(["rev-parse", "--abbrev-ref", "HEAD"]);
+  const ahead = tryGit(["rev-list", "--count", branch, "--not", "origin/main"]);
+  const merged = ahead && ahead !== "0" ? proofState(branch, ahead).replace(/ - .*$/, "").replace(/^$/, "") : "";
+  const problems = hereProblems(dir, branch, briefMeta(dir), expect, /merged/.test(merged) ? merged : "");
+  if (problems.length === 0) {
+    console.log(`here: OK - ${path.basename(dir)} on ${branch}, brief agrees`);
+    return;
+  }
+  for (const p of problems) console.log(`here: WRONG FOLDER - ${p}`);
+  console.log("here: stop, commit nothing, and open the session on the right folder");
+  bail(1);
+}
+
 function cmdStreams() {
   const rows = worktrees()
     .filter((t) => t.branch.startsWith(BRANCH_PREFIX) && existsSync(t.dir))
@@ -666,7 +702,7 @@ function cmdStreams() {
         model: m.model ?? "",
         effort: m.effort ?? "",
         band: m.band ?? "",
-        note: m.note ?? (m.brief === "no" ? "no .brief.md" : m.port && String(m.port) !== String(readPort(t.dir)) ? "brief port differs from .port" : ""),
+        note: m.note ?? (m.slug && m.slug !== path.basename(t.dir).replace(/^Animal_Shelter_/, "") ? `brief slug=${m.slug} does not match this folder` : m.brief === "no" ? "no .brief.md" : m.port && String(m.port) !== String(readPort(t.dir)) ? "brief port differs from .port" : ""),
       };
     });
   if (rows.length === 0) {
@@ -1007,6 +1043,7 @@ switch (cmd) {
   case "sync": cmdSync(); break;
   case "list": cmdList(); break;
   case "streams": cmdStreams(); break;
+  case "here": cmdHere(rest); break;
   case "launch": cmdLaunch(rest); break;
   case "done": cmdDone(rest); break;
   case "clean": cmdClean(rest); break;
