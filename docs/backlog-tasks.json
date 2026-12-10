@@ -1080,5 +1080,25 @@
       "blockedBy": "tnstl.2",
       "since": "2026-12-10"
     }
+  ],
+  "phorg": [
+    {
+      "text": "Cache the unsized original on disk for a public file",
+      "detail": "Give the original its own cache key so serve-photo.ts lines 170 and 220 no longer require a width. Fixes mail, /login and share cards together. Never by giving the logo a width: Drive's thumbnailer loses the alpha.",
+      "state": "buildable",
+      "since": "2026-12-10"
+    },
+    {
+      "text": "Decide whether /api/shelter-logo may be edge-cached while a website is locked",
+      "detail": "A cache decision about a locked site, so write it down rather than slip it in. The route is public by the 2026-12-09 ruling and bound to one file id per shelter.",
+      "state": "buildable",
+      "since": "2026-12-10"
+    },
+    {
+      "text": "Prove it: the same unsized URL under 200ms on the second ask, and a logo that renders at once in a desktop mail client",
+      "state": "buildable",
+      "blockedBy": "phorg.1",
+      "since": "2026-12-10"
+    }
   ]
 }
