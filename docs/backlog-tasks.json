@@ -514,16 +514,34 @@
       "done": "2026-12-10"
     },
     {
-      "state": "stream",
-      "text": "Blocked until #acctm's account moves are done",
-      "since": "2026-12-09"
+      "text": "Where the four non-shelter things under Admin belong: Backups, the app icons and Buttons, PDF Templates, and the Google Forms Bulk Uploads debris",
+      "state": "decision",
+      "by": "lutan",
+      "since": "2026-12-10"
     },
     {
+      "text": "One home for outreach: Projects/Community Outreach in Drive, or the declared top-level Outreach visits",
+      "state": "decision",
+      "by": "lutan",
+      "since": "2026-12-10"
+    },
+    {
+      "text": "The eight declared top-level folders that do not exist yet: review the top level they will make before they appear",
+      "state": "decision",
+      "by": "lutan",
+      "since": "2026-12-10"
+    },
+    {
+      "text": "Fold what is agreed into docs/drive-folder-convention.md, whose shape section was written believing Projects was empty",
       "state": "buildable",
-      "text": "Rename and move the seven folders that really are the shelter's to the written…",
-      "detail": "Rename and move the seven folders that really are the shelter's to the written convention",
-      "blockedBy": "drtre.1",
-      "since": "2026-12-09"
+      "since": "2026-12-10",
+      "blockedBy": "drtre.1"
+    },
+    {
+      "text": "Rename and move: the drive-folders.ts value deployed and the Drive rename together, with nothing uploading in between",
+      "state": "buildable",
+      "since": "2026-12-10",
+      "blockedBy": "drtre.4"
     }
   ],
   "icnlf": [
