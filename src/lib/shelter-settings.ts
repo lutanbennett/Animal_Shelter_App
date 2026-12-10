@@ -97,8 +97,8 @@ export async function shelterMailLogoUrl(shelterId: string | null | undefined, f
       },
       async resolve(host) {
         const { data } = await db().rpc("resolve_shelter_site", { p_host: host });
-        const row = data as { id?: string | null; site?: string | null } | null;
-        return { id: row?.id ?? null, open: publicSiteStateFor(row?.site) === "open" };
+        const row = data as { id?: string | null } | null;
+        return { id: row?.id ?? null };
       },
     },
     fallbackUrl,

@@ -323,7 +323,7 @@
       "text": "All four mail callers draw on the shared layout, shelter logo else product mark"
     },
     {
-      "state": "buildable",
+      "done": "2026-12-10",
       "text": "Serve a shelter's stored logo from a public route, used by chooseMailLogo() and…",
       "detail": "Serve a shelter's stored logo from a public route, used by chooseMailLogo() and loginLogo(). Lutan's ruling: if a logo is stored it must be used — no website state, host probe or resolution step may deny it",
       "since": "2026-12-09"

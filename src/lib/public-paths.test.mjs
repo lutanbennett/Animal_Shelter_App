@@ -36,6 +36,13 @@ test("the locked site: only sign-in, the landing page, robots, the logo, version
   }
 });
 
+test("the shelter logo route is public in both states, and takes no file id (#mlogo)", () => {
+  for (const locked of [false, true]) {
+    assert.equal(isPublicPath("/api/shelter-logo", locked), true, "locked=" + locked);
+    assert.equal(isPublicPath("/api/shelter-logoz", locked), false, "look-alike, locked=" + locked);
+  }
+});
+
 test("the product's own pictures are public in both states, and the resident photo route is still not (#hrosb)", () => {
   for (const locked of [false, true]) {
     assert.equal(isPublicPath("/platform/photo/abc", locked), true, "product photo doorway, locked=" + locked);
