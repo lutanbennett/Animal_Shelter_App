@@ -284,3 +284,4 @@ if (process.argv[1]?.endsWith("bills-import-convert.mjs")) {
   writeFileSync(output + ".report.txt", lines.join("\n") + "\n");
   console.log(lines.join("\n"));
 }
+}
