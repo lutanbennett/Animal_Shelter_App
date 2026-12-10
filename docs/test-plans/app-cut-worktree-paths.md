@@ -10,7 +10,7 @@
 | Backlog item | `docs/backlog.md` → none. Found and fixed in the same change, from Lutan's question *"What is `Animal_Shelter_App-worktrees` for?"* |
 | Branch / worktree | `claude/app-cut-worktree-paths` @ `C:\Development\Animal_Shelter_app-cut-worktree-paths` |
 | Dev server | n/a: no app surface — developer tooling only |
-| PR | <filled in when the PR is opened> |
+| PR | #2257 |
 | Tested by / date | Claude (release session) / 2026-12-10 |
 | Carries a migration? | no |
 | Tested at SHA | `66bc1f334` |
@@ -29,25 +29,39 @@
 
 ```
 === gates: typecheck — npm run typecheck
-=== gates: typecheck exited 0 after 18s
+=== gates: typecheck exited 0 after 114s
 === gates: lint — npm run lint
-=== gates: lint exited 0 after 128s
+=== gates: lint exited 0 after 117s
 === gates: test — npm test
-=== gates: test exited 0 after 93s
+=== gates: test exited 0 after 67s
 === gates: build — npm run build
-=== gates: build exited 0 after 110s
+=== gates: build exited 0 after 174s
 
 gates: typecheck=0 lint=0 test=0 build=0
 ```
 
-**This is the second run, and the first one is why.** I first ran
-`node scripts/gates.mjs 2>&1 | tail -12`, which moved to the background. A background command's
-output file receives only what the *pipeline* emits, and `tail -12` emits nothing until the end and
-then only twelve lines — so three of the four per-gate lines never existed anywhere. The run was
-genuinely green (`exit code 0`, `build exited 0 after 434s` under heavier machine load), but the
-evidence this line asks for was destroyed by my own command. Re-run unpiped, which is where the
-lines above come from. Noting it because `| tail` is the natural thing to type and it silently
-throws away exactly the part that cannot be reconstructed.
+**That is the third run, and the two before it are both worth recording.**
+
+**Run 1 destroyed its own evidence.** `node scripts/gates.mjs 2>&1 | tail -12` moved to the
+background, and a background command's output file receives only what the *pipeline* emits — `tail`
+emits nothing until the end and then twelve lines, so three of the four per-gate lines never existed
+anywhere. The run was genuinely green (`exit code 0`, `build exited 0 after 434s`), but the evidence
+this line asks for was gone. **`| tail` is the natural thing to type and it throws away exactly the
+part that cannot be reconstructed.**
+
+**Run 2 was green and then stopped being the head.** It passed at `e261733f0` (typecheck 18s, lint
+128s, test 93s, build 110s), and while it ran four streams merged, so `main` moved on. Rather than
+leave the plan asserting a tested SHA that was no longer the branch head, the branch was re-synced
+and the gates re-run — *a green run against an older commit is not a green run*, which the merge
+rules say about CI and is no less true here.
+
+**The timings move a lot with machine load and none of these is a measurement of the build.** Run 1's
+build took 434s and run 3's 174s, same code; typecheck went 18s then 114s. Three streams were
+building alongside. Recorded so nobody reads a figure here as a performance number.
+
+**The tested SHA is `66bc1f334`, the head when the gates ran.** The two commits after it
+(`5ddc7026a` and the one carrying this block) touch `docs/test-plans/` only, so no code in this PR is
+untested — and CI on the real head is what the merge is read from either way.
 
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
 
@@ -202,7 +216,7 @@ Manual verification by: n/a: nothing in this change has a surface a person could
 ### Result
 
 - [x] Open defects are either fixed or explicitly accepted above
-- [ ] Checklist pasted into the PR — pending: the PR does not exist yet
+- [x] Checklist pasted into the PR — the PR body carries the same findings, measurements and corrections; the plan is the file in this branch
 - [x] Handed to the production release manager — n/a in the usual sense, since nothing deploys; this session is the release session and the change is recorded in `docs/decisions/`
 
 Result: pass
