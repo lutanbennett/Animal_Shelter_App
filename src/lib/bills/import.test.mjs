@@ -90,9 +90,19 @@ test("the header must be exactly the template's columns", () => {
 
 test("an unterminated quote and too many rows refuse the whole file", () => {
   assert.deepEqual(parseBillImport(bytes(HEAD + '\ngeneral,"Other,,,5,2026-01-02,,\n'), cat()), { ok: false, fault: { code: "unterminatedQuote" } });
-  const many = Array.from({ length: 501 }, () => "general,Other,,,5,2026-01-02,,");
+  const many = Array.from({ length: 2001 }, () => "general,Other,,,5,2026-01-02,,");
   const r = parseBillImport(bytes([HEAD, ...many].join("\n")), cat());
   assert.ok(!r.ok && r.fault.code === "tooManyRows");
+});
+
+test("the caps hold the ~1,133-row backfill but not 5,000 rows or a huge file", () => {
+  const row = "general,Other,,,5,2026-01-02,,";
+  const ok = parseBillImport(bytes([HEAD, ...Array.from({ length: 1133 }, () => row)].join("\n")), cat());
+  assert.ok(ok.ok && ok.total === 1133, JSON.stringify(ok).slice(0, 200));
+  const five = parseBillImport(bytes([HEAD, ...Array.from({ length: 5000 }, () => row)].join("\n")), cat());
+  assert.ok(!five.ok && five.fault.code === "tooManyRows");
+  const big = parseBillImport(new Uint8Array(512_001), cat());
+  assert.ok(!big.ok && big.fault.code === "tooBig");
 });
 
 test("dates: only 2026-11-11 and only a real day", () => {
