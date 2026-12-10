@@ -19,6 +19,15 @@ import { lineLink, pairedText, socialLinks, visitingHoursLines } from "@/lib/sit
 export const PRODUCT_MARK_PATH = "/cooper-jaidee-icon.svg";
 
 /**
+ * The shelter logo at share-card size, through /api/shelter-logo and not /api/photos/<id>: that route stays reachable signed out while
+ * the website is locked (#mlogo), and a share card is fetched signed out by Facebook, LINE and Google. `v` is only a cache key (the
+ * route takes no file id; it serves the host's own logo). Proved on dev 2026-12-10: locked, /api/photos/ 307s to /login, this is a 200 image.
+ */
+function shelterLogoShareUrl(fileId: string): string {
+  return `/api/shelter-logo?w=1200&v=${encodeURIComponent(fileId)}`;
+}
+
+/**
  * The share picture for a page that has none of its own: the hero photo
  * from Settings → Website, else the shelter's own logo (Settings → Website), else the product mark. All are reachable with no
  * session — the hero through the photo proxy, which serves any file a
@@ -37,7 +46,7 @@ export function defaultShareImage(
     };
   }
   // A logo is near-square, so it reads as a plain summary card, as the product mark does.
-  if (content?.logo_drive_file_id) return { url: driveImageUrl(content.logo_drive_file_id, 1200), alt: appName, card: "summary" };
+  if (content?.logo_drive_file_id) return { url: shelterLogoShareUrl(content.logo_drive_file_id), alt: appName, card: "summary" };
   return { url: PRODUCT_MARK_PATH, alt: appName, card: "summary" };
 }
 
@@ -85,7 +94,7 @@ export function animalShelterJsonLd(
     (url): url is string => Boolean(url),
   );
   const hours = visitingHoursLines(locale, content);
-  const logoUrl = content?.logo_drive_file_id ? driveImageUrl(content.logo_drive_file_id, 1200) : PRODUCT_MARK_PATH;
+  const logoUrl = content?.logo_drive_file_id ? shelterLogoShareUrl(content.logo_drive_file_id) : PRODUCT_MARK_PATH;
   const image = [
     abs(logoUrl),
     ...(content?.hero_drive_file_id ? [abs(driveImageUrl(content.hero_drive_file_id, 1200))] : []),
