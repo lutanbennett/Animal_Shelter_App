@@ -122,6 +122,17 @@ function itemHtml(item, idPrefix) {
   const stable = itemId && NAMES[itemId];
   const stateKey = tag ? tag.state : "";
   const badge = tag ? `<span class="wstate w-${esc(tag.state)}">${esc(stateLabel(tag))}</span>` : "";
+  // Progress: done tasks over all tasks, kept done tasks included so the denominator never shrinks.
+  // No tasks (or a ticked item) shows nothing, never 0/0 or NaN%. All tasks done on a story that is
+  // still open is flagged, so it cannot read as finished.
+  const progress = (() => {
+    const ts = !done && itemId && TASKS[itemId];
+    if (!ts || !ts.length) return "";
+    const d = ts.filter((t) => t.done).length;
+    const pct = Math.round((100 * d) / ts.length);
+    const all = d === ts.length;
+    return `<span class="prog${all ? " prog-all" : ""}" title="${d} of ${ts.length} tasks done${all ? " - all tasks done but the story is still open" : ""}">${d}/${ts.length} · ${pct}%${all ? " · still open" : ""}</span>`;
+  })();
   const taskList = (() => {
     const ts = itemId && TASKS[itemId];
     if (!ts || !ts.length) return "";
@@ -145,7 +156,7 @@ function itemHtml(item, idPrefix) {
     // rather than a placeholder — `noId` above is what reports those.
     (itemId ? `<code class="iid">#${itemId}</code>` : "") +
     (stable ? `<span class="ttl"><b class="nm">${esc(stable)}</b></span>` : `<span class="ttl">${inline(title)}</span>`) +
-    badge +
+    badge + progress +
     `<span class="chev" aria-hidden="true"></span></summary>\n` +
     `    <div class="body">${taskList ? taskList + `<details class="more"><summary>Details</summary>${detailList}${stable ? `<p class="tlead">${inline(title)}</p>` : ""}${body}</details>` : (stable ? `<p class="tlead">${inline(title)}</p>` : "") + body}</div>\n` +
     `  </details>\n</li>`

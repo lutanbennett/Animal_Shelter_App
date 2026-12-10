@@ -5578,6 +5578,9 @@ const en = {
       lessPreciseLead: "Not in the dated figures above:",
       lessPrecise: (n: number, total: string, how: string) => `${n} ${n === 1 ? "bill" : "bills"} (${total}) where ${how}.`,
       howMonth: "only the month is known",
+      monthOnlyIncluded: (n: number, total: string) => `Includes ${n} ${n === 1 ? "bill" : "bills"} (${total}) dated only to the month, so the day is not known.`,
+      monthOnlyMark: "month only",
+      monthOnlyTotalNote: (n: number, total: string) => `These figures include ${n} ${n === 1 ? "bill" : "bills"} (${total}) dated only to the month. They are counted in their month, and the day they were paid is not known.`,
       howYear: "only the year is known",
       howNone: "the date cannot be read",
       lessPreciseMissing: "Bills whose date is only a month, only a year or unreadable are left out of these figures, and this page cannot yet count them: that needs a database update that has not been applied.",
@@ -8561,6 +8564,7 @@ const en = {
   enclosures: {
     tagsTitle: "Kennel tags",
     tagsIntro: "QR tag artwork for every enclosure, to print or to give to whoever makes your plates. The sheet has every tag on one page. The zip adds one file per tag, a spreadsheet and a numbered list of the links.",
+    tagsVisitor: "What a visitor sees: anyone who scans a tag or taps a card, signed in or not, sees the animal's public profile, or who lives in the enclosure, and no more. Staff get a link on that page that signs them in and opens the full record. The address is short and belongs to the product, so it never changes if your shelter changes its own website address.",
     tagsCount: "Enclosures to tag:",
     tagsNone: "There are no enclosures yet, so there are no tags to make.",
     tagsDownloadSheet: "Download sheet",

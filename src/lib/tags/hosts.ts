@@ -26,21 +26,6 @@ export function shelterAddresses(rows: HostRow[], key: string, platformDomain: s
 }
 
 /**
- * Where a scan that arrived on `requestHost` should be sent: the shelter's own address when it came in on a
- * platform host and that address `answers`; otherwise null, and the page is served where it was asked for.
- */
-export async function forwardHost(
-  requestHost: string | null,
-  addresses: ShelterAddresses,
-  platformDomain: string | null,
-  answers: (host: string) => Promise<boolean>,
-): Promise<string | null> {
-  const own = addresses.ownHost;
-  if (!requestHost || !own || own === requestHost || !isPlatformHost(requestHost, platformDomain)) return null;
-  return (await answers(own)) ? own : null;
-}
-
-/**
  * Whether `host` is serving THIS shelter, not merely answering: a lapsed domain somebody else has bought also
  * returns 200. It must give back the shelter id from /api/shelter-ping. Every failure is "no".
  */
