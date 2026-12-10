@@ -176,11 +176,14 @@
   ],
   "slow5": [
     {
-      "state": "decision",
-      "by": "lutan",
-      "text": "One word: (a) measure on the machine the live app will actually use, (b) try a…",
-      "detail": "One word: (a) measure on the machine the live app will actually use, (b) try a smaller model, or (c) raise the per-step cap. Same decision as #z04wr",
-      "since": "2026-12-09"
+      "done": "2026-12-10",
+      "text": "Which way to go - ANSWERED BY LUTAN 2026-12-10: PARK IT BEHIND THE MODEL MACHINE. Measuring on this PC tells us nothing about production, and a machine needs to be 2-3x faster than this one on the same sentences before it is worth trusting. Settle #z04wr's 'what serves the model in production' first, then measure once, properly. Do NOT try a smaller model or raise the per-step cap in the meantime"
+    },
+    {
+      "state": "parked",
+      "text": "Parked 2026-12-10 behind #z04wr: measure once, on whatever machine is settled there, using Lutan's own sentences so the figures compare with the 2026-12-08 reading",
+      "since": "2026-12-10",
+      "blockedBy": "z04wr.6"
     }
   ],
   "fchat": [
@@ -318,7 +321,7 @@
     },
     {
       "text": "See it once in a delivered production mail",
-      "detail": "Settings -> System status -> send a test alert, then open it in Gmail. Nothing else blocks it: the route was driven signed out on production 2026-12-10 and serves the shelter's own logo.",
+      "detail": "Settings -> System status -> send a test alert, then WAIT FOR THE NEXT QUARTER HOUR and open it in Gmail. The press only queues: the Pi cannot mail, so the Worker's 15-minute cron sends it. Nothing else blocks it - the route was driven signed out on production 2026-12-10 and serves the shelter's own logo.",
       "state": "lutan",
       "since": "2026-12-09"
     }
@@ -742,11 +745,8 @@
   ],
   "wpubl": [
     {
-      "state": "decision",
-      "by": "lutan",
-      "text": "Pick: (a) one 'put this on the website' panel on the record, (b) finish it from…",
-      "detail": "Pick: (a) one 'put this on the website' panel on the record, (b) finish it from the queue instead, or (c) a readiness line only. They are not exclusive",
-      "since": "2026-12-09"
+      "done": "2026-12-10",
+      "text": "Pick the shape - ANSWERED BY LUTAN 2026-12-10: option (a), ONE 'put this on the website' panel on the record's own page, listing all four states and offering whichever press is outstanding, photo approval included, inline. It must ask each control's own activity so a login is never offered a press the database would refuse. (c), the readiness line, is its first half so something useful lands early. Prove it on one record before generalising: six record types mount the same bar"
     },
     {
       "state": "buildable",
@@ -765,11 +765,8 @@
   ],
   "evart": [
     {
-      "state": "decision",
-      "by": "lutan",
-      "text": "Say what 'artwork' means",
-      "detail": "Say what 'artwork' means: (a) stop the cover cropping so a poster shows whole, (b) give an event its own artwork slot, or (c) nothing, the cover is enough",
-      "since": "2026-12-09"
+      "done": "2026-12-10",
+      "text": "Say what 'artwork' means - ANSWERED BY LUTAN 2026-12-10: *\"It's the cover photo\"*. So part B is ALREADY SHIPPED and there is no schema work in it: an event's gallery (fundraising_event_photos, 0312) already has is_cover with one cover per event, uploaded through src/app/api/events/[id]/photos/route.ts and approved through the ordinary photos.approve queue. Build nothing new for the artwork itself"
     },
     {
       "state": "buildable",
@@ -777,6 +774,11 @@
       "detail": "Then build part A (a time of day on an event) and part B, riding on A's migration",
       "blockedBy": "evart.1",
       "since": "2026-12-09"
+    },
+    {
+      "state": "buildable",
+      "text": "HE CANNOT ATTACH THE ARTWORK WHILE CREATING THE EVENT, reported 2026-12-10 in his own words: \"I can't upload it until I save the event, so I have to click save then go back into the event and edit it to be able to add artwork.\" The gallery is mounted on the SAVED event's page and the upload route is /api/events/[id]/photos, so a new event has no id and nowhere to put a file. Let the artwork be chosen while the event is being created and attached when it saves. THIS IS ALSO A SEED FOR #shcon: the app refuses to record something true because an earlier administrative step is not finished",
+      "since": "2026-12-10"
     }
   ],
   "fr2vp": [
@@ -866,9 +868,13 @@
       "blockedBy": "pjdat.1"
     },
     {
-      "text": "Decide: do nested project folders take a date, and are the three existing folders backfilled from their own names?",
+      "done": "2026-12-10",
+      "text": "Decide the date rule - ANSWERED BY LUTAN 2026-12-10: *\"for project folders it should be blank but required\"*. So the field starts EMPTY and must be filled before the space is created. NO DEFAULT TO TODAY, deliberately: a project space is often created long after the thing it records began, and the item warns a 2022 rescue entered last month would be dated 2026. STILL OPEN and carried to the task below: whether nested project folders take a date too, and whether the three existing folders are backfilled from their own names"
+    },
+    {
       "state": "decision",
       "by": "lutan",
+      "text": "Two parts left from the date rule: do NESTED project folders (parent_folder_id) take a date of their own, or only the top one? And are the three existing project folders backfilled by reading the dates out of their own names? Recommendation: top folder only, and backfill the three, since their names already carry the dates",
       "since": "2026-12-10"
     }
   ],
@@ -1018,7 +1024,7 @@
   "shcon": [
     {
       "state": "buildable",
-      "text": "Read the bills, deliveries and stock paths first, where three seeds are already known, and write one line per constraint: file, what it demands, what it refuses, whether it looks necessary",
+      "text": "Read the bills, deliveries and stock paths first, where three seeds are already known, and write one line per constraint: file, what it demands, what it refuses, whether it looks necessary FOURTH SEED, from Lutan 2026-12-10: an event's advertising artwork cannot be attached while the event is being created, because the gallery hangs off the saved record - so he saves, goes back in and edits. Look for the same shape wherever a file or a child record can only be added after a parent is saved",
       "since": "2026-12-10"
     },
     {
