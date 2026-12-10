@@ -272,5 +272,6 @@
   "fr2vp": "FR205 VPN as the way in",
   "mdryr": "CI never parses migration SQL",
   "bwvis": "Blood test without a visit",
-  "pjdat": "Date on a project space"
+  "pjdat": "Date on a project space",
+  "bldat": "Bills filed by upload date"
 }

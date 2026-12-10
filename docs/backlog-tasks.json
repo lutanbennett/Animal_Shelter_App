@@ -540,9 +540,8 @@
       "since": "2026-12-10"
     },
     {
-      "text": "The two platform duplicates (Home screen icons, Product site) leaving the shelter's tree",
-      "state": "decision",
-      "by": "lutan",
+      "text": "Remove the platform files from the shelter's tree - but first check the 48 icons against the live catalogue and whether IMG_0020.jpeg is referenced",
+      "state": "buildable",
       "since": "2026-12-10"
     },
     {
@@ -886,6 +885,30 @@
       "state": "decision",
       "by": "lutan",
       "since": "2026-12-10"
+    }
+  ],
+  "bldat": [
+    {
+      "text": "Establish how the 1,100 arrive - the same photo path, or an importer of its own",
+      "state": "buildable",
+      "since": "2026-12-10"
+    },
+    {
+      "text": "File by the bill's date in upload.ts and attach-older.ts, and write that date on the attachment row",
+      "state": "buildable",
+      "since": "2026-12-10"
+    },
+    {
+      "text": "The three imprecise cases: month to <year>/<yyyy-mm>, year only to <year>, unreadable to Undated/",
+      "state": "buildable",
+      "since": "2026-12-10",
+      "blockedBy": "bldat.2"
+    },
+    {
+      "text": "Move the seven bills already filed under their upload month",
+      "state": "buildable",
+      "since": "2026-12-10",
+      "blockedBy": "bldat.2"
     }
   ]
 }
