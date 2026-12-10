@@ -1120,10 +1120,10 @@
       "done": "2026-12-11"
     },
     {
-      "text": "Give the converter's supplier map two columns - supplier name and supplier location - instead of one free-text account name",
-      "state": "buildable",
+      "text": "Give the converter two map columns and two review sheets - a distinct supplier list and a distinct supplier/location list",
+      "state": "stream",
       "since": "2026-12-11",
-      "detail": "Lutan's call, 2026-12-11, and it matches suppliers.name + supplier_locations.name. Change scripts/bills-import-convert.mjs: suppliers.csv gains 'supplier name' and 'supplier location' in place of 'account name to use', --suppliers reads both, and the account string is composed with branchLabel() rather than typed, so the map cannot disagree with what the importer matches. A script and its decision file, no schema. Leave branch_code null (only 6% of bills carry a code and the same branch is coded three different ways)."
+      "detail": "HANDED TO THE bills-supplier-map STREAM 2026-12-11 (worktree C:DevelopmentAnimal_Shelter_bills-supplier-map, branch claude/bills-supplier-map, port 3001, brief written). Lutan's call: suppliers.csv gains 'supplier name' and 'supplier location' in place of 'account name to use', read back BY HEADER NAME (readMap takes the last column today and would silently use the location alone), and the account string is composed with branchLabel() rather than typed. Plus one exceljs workbook, two sheets, for his review before anything is created: Suppliers (name, bills, spellings collapsed, branches) and Supplier locations (name, location, bills, the composed account label, and 'written as' listing the original strings merged in). A script, a decision file and a test plan; no schema. Leave branch_code null - only 6% of bills carry a code and the same branch is coded three ways."
     },
     {
       "text": "Fill the two map columns in suppliers.csv: merge the 44 shops written more than one way, with each branch kept as its own location",
