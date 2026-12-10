@@ -451,15 +451,13 @@
       "text": "Add uses_platform_storage and storage_counted_at to list-shelters.mjs, and read…"
     },
     {
-      "state": "buildable",
-      "text": "Run the backfill against production",
-      "since": "2026-12-09"
+      "done": "2026-12-10",
+      "text": "Run the backfill against production — ran 2026-12-10 with --apply: \"Added 0; 1004 already had a size\". 375 folders, 1.108 GB. Nothing was outstanding; it needed checking, not running"
     },
     {
       "state": "buildable",
       "text": "Write the release note",
-      "blockedBy": "stgpr.1",
-      "since": "2026-12-09"
+      "since": "2026-12-10"
     }
   ],
   "fbrow": [
