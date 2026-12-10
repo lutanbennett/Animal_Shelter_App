@@ -19,7 +19,7 @@ export async function loginLogo(): Promise<{ src: string; unoptimized: boolean }
   // A shelter: its own logo (site_content.logo_drive_file_id), else the product mark — never another shelter's (#lcalg).
   try {
     const content = await loadSiteContent(await createClient());
-    if (content?.logo_drive_file_id) return { src: driveImageUrl(content.logo_drive_file_id), unoptimized: false };
+    if (content?.logo_drive_file_id) return { src: `/api/shelter-logo?v=${encodeURIComponent(content.logo_drive_file_id)}`, unoptimized: false };
   } catch {
     // unreadable: the product's own
   }

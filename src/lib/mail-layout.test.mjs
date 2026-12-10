@@ -70,8 +70,8 @@ const reads = (closed = []) => ({
 
 test("a shelter with a logo: its own, on its own host, in the mail", async () => {
   const logoUrl = await chooseMailLogo("a", reads(), MARK);
-  assert.equal(logoUrl, "https://a.example/api/photos/logo-a");
-  assert.ok(renderMail({ ...base, logoUrl }).html.includes('src="https://a.example/api/photos/logo-a"'));
+  assert.equal(logoUrl, "https://a.example/api/shelter-logo?v=logo-a");
+  assert.ok(renderMail({ ...base, logoUrl }).html.includes('src="https://a.example/api/shelter-logo?v=logo-a"'));
 });
 
 test("a shelter without a logo, or no shelter at all, gets the product mark", async () => {
@@ -82,7 +82,7 @@ test("a shelter without a logo, or no shelter at all, gets the product mark", as
 
 test("never another shelter's: not its logo, and not through its address", async () => {
   assert.equal(await chooseMailLogo("b", reads(), MARK, "a.example"), MARK);
-  assert.equal(await chooseMailLogo("a", reads(), MARK, "c.example"), "https://a.example/api/photos/logo-a");
+  assert.equal(await chooseMailLogo("a", reads(), MARK, "c.example"), "https://a.example/api/shelter-logo?v=logo-a");
   assert.equal(await chooseMailLogo("a", reads(["a.example"]), MARK, "c.example"), MARK);
 });
 

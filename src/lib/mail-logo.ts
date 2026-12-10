@@ -10,8 +10,8 @@
 export type MailLogoReads = {
   /** The shelter's recorded addresses, best first. */
   hosts(shelterId: string): Promise<string[]>;
-  /** Which shelter an address serves, and whether a stranger can reach its website. */
-  resolve(host: string): Promise<{ id: string | null; open: boolean }>;
+  /** Which shelter an address serves. */
+  resolve(host: string): Promise<{ id: string | null }>;
   /** This shelter's site_content.logo_drive_file_id. */
   logoFileId(shelterId: string): Promise<string | null>;
 };
@@ -31,7 +31,7 @@ export async function chooseMailLogo(
     for (const host of new Set(hosts)) {
       const site = await reads.resolve(host);
       // No width: Drive's resized copy loses a PNG's transparency (2026-11-21-logo-served-as-original.md).
-      if (site.id === shelterId && site.open) return `https://${host}/api/photos/${encodeURIComponent(fileId)}`;
+      if (site.id === shelterId) return `https://${host}/api/shelter-logo?v=${encodeURIComponent(fileId)}`;
     }
   } catch (err) {
     // A picture is never worth losing the mail over.
