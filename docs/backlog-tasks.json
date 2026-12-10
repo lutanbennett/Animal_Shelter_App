@@ -6,28 +6,6 @@
       "since": "2026-12-09"
     }
   ],
-  "gwsmc": [
-    {
-      "state": "buildable",
-      "text": "Read the GWS API Policies and the Google APIs Terms of Service, which the…",
-      "detail": "Read the GWS API Policies and the Google APIs Terms of Service, which the Addendum incorporates by reference and nobody has read",
-      "since": "2026-12-09"
-    },
-    {
-      "state": "buildable",
-      "text": "Classify each Drive caller as AI-driven or not",
-      "detail": "Classify each Drive caller as AI-driven or not: upload-blood-work.mjs, the nightly mirror, src/lib/**/drive.ts",
-      "since": "2026-12-09"
-    },
-    {
-      "state": "decision",
-      "by": "lutan",
-      "text": "Decide whether the Pi mirror may keep a closed shelter's Drive copy, against…",
-      "detail": "Decide whether the Pi mirror may keep a closed shelter's Drive copy, against item 2(d)",
-      "blockedBy": "gwsmc.1",
-      "since": "2026-12-09"
-    }
-  ],
   "mvdmp": [
     {
       "state": "buildable",
@@ -93,6 +71,11 @@
     }
   ],
   "chpap": [
+    {
+      "state": "stream",
+      "text": "Put the agreed wording on the public International adoption page",
+      "since": "2026-12-10"
+    },
     {
       "state": "director",
       "text": "Put the microchip line on the adoption paperwork and name the register",
@@ -219,67 +202,23 @@
       "since": "2026-12-09"
     }
   ],
-  "dtcnv": [
-    {
-      "done": "2026-12-09",
-      "text": "Date split built: scripts/lib/printed-date.mjs"
-    },
-    {
-      "state": "buildable",
-      "text": "Run run.mjs --mode copied on a quiet PC",
-      "detail": "Run run.mjs --mode copied on a quiet PC — a local model does not share this machine with a build (#aiqpc)",
-      "since": "2026-12-09"
-    }
-  ],
-  "imatc": [
-    {
-      "state": "buildable",
-      "text": "Measure top-1 and top-5 accuracy against the photos already in the database, on…",
-      "detail": "Measure top-1 and top-5 accuracy against the photos already in the database, on hardware already owned",
-      "since": "2026-12-09"
-    },
-    {
-      "state": "decision",
-      "by": "lutan",
-      "text": "Then decide whether the figure justifies building the shortlist into the upload…",
-      "detail": "Then decide whether the figure justifies building the shortlist into the upload flow",
-      "blockedBy": "imatc.1",
-      "since": "2026-12-09"
-    }
-  ],
-  "xtrac": [
-    {
-      "state": "buildable",
-      "text": "Score a candidate local model field by field against the blood tests already…",
-      "detail": "Score a candidate local model field by field against the blood tests already held, Thai and English separately",
-      "since": "2026-12-09"
-    },
-    {
-      "state": "decision",
-      "by": "lutan",
-      "text": "Then decide whether the figures justify the hardware tier",
-      "blockedBy": "xtrac.1",
-      "since": "2026-12-09"
-    }
-  ],
   "fchat": [
     {
-      "state": "buildable",
-      "text": "Establish whether the machine serving the app can run a model fast enough",
-      "detail": "Establish whether the machine serving the app can run a model fast enough: no ASSISTANT_LLM_* value is set in any env file, dev included (measured 2026-12-09)",
-      "since": "2026-12-09"
+      "state": "event",
+      "text": "Wait for #z04wr to settle what serves the model in production; nothing runs one today",
+      "blockedBy": "z04wr",
+      "since": "2026-12-10"
     },
     {
       "state": "event",
       "text": "Wait for #fbrow stage 3, whose index this would run against",
-      "since": "2026-12-09"
+      "since": "2026-12-10"
     },
     {
       "state": "buildable",
-      "text": "Then turn a sentence into a filter, with a test proving a login holding only…",
-      "detail": "Then turn a sentence into a filter, with a test proving a login holding only the browse card gets an empty list",
+      "text": "Then turn a sentence into a filter, with a test proving a login holding only the browse card gets an empty list",
       "blockedBy": "fchat.2",
-      "since": "2026-12-09"
+      "since": "2026-12-10"
     }
   ],
   "updct": [
@@ -288,6 +227,12 @@
       "text": "Parked by Lutan until a facility has actually tried the new door",
       "detail": "Parked by Lutan until a facility has actually tried the new door; the evidence is somebody's use of it, not the passage of weeks",
       "since": "2026-12-09"
+    },
+    {
+      "state": "event",
+      "text": "Phase 2 also needs a vision model, which #z04wr's runbook still does not name",
+      "blockedBy": "z04wr",
+      "since": "2026-12-10"
     }
   ],
   "stgor": [
@@ -307,23 +252,56 @@
   ],
   "z04wr": [
     {
-      "state": "decision",
-      "by": "lutan",
-      "text": "One word: buy a model machine or not",
-      "detail": "One word: buy a model machine or not. It is a workbench, not the app's model server",
-      "since": "2026-12-09"
+      "done": "2026-12-08",
+      "text": "Extraction accuracy measured on 12 documents: lab values 120/120, bill totals 24/24, dates weak"
     },
     {
-      "state": "lutan",
-      "text": "Then buy it and run runbook steps 5-9 on the machine itself",
-      "blockedBy": "z04wr.1",
-      "since": "2026-12-09"
+      "done": "2026-12-09",
+      "text": "Date split built: scripts/lib/printed-date.mjs"
     },
     {
       "state": "buildable",
-      "text": "Fix the malformed title",
-      "detail": "Fix the malformed title: it opens with four asterisks, so it parses as empty and the title check passes it",
-      "since": "2026-12-09"
+      "text": "Put a vision model in the runbook's candidate table; it names none and three of the four jobs need one",
+      "since": "2026-12-10"
+    },
+    {
+      "state": "buildable",
+      "text": "Give the runbook a macOS path and a timeout that is not a laptop's",
+      "since": "2026-12-10"
+    },
+    {
+      "state": "buildable",
+      "text": "Quiet PC, one at a time: the date-only measurement, run.mjs --mode copied",
+      "since": "2026-12-10"
+    },
+    {
+      "state": "buildable",
+      "text": "Quiet PC: photo-matching top-1 and top-5 against the photos already in the database",
+      "since": "2026-12-10"
+    },
+    {
+      "state": "buildable",
+      "text": "Quiet PC: score real documents, none of which has been read",
+      "since": "2026-12-10"
+    },
+    {
+      "state": "decision",
+      "by": "lutan",
+      "text": "Decide what serves the model in production; the Worker reaching a Meshnet machine is reasoned, not measured, and #fchat and #slow5 both wait on this",
+      "since": "2026-12-10"
+    },
+    {
+      "state": "decision",
+      "by": "lutan",
+      "text": "Decide whether to buy a model machine, once the vision model and the measurements above are in",
+      "blockedBy": "z04wr.1",
+      "since": "2026-12-10"
+    },
+    {
+      "state": "lutan",
+      "text": "Buy it, then run runbook steps 5-9 on the machine itself",
+      "blockedBy": "z04wr.7",
+      "since": "2026-12-10"
     }
   ],
   "lnkbr": [
@@ -358,45 +336,75 @@
   ],
   "wsadd": [
     {
-      "state": "decision",
-      "by": "lutan",
-      "text": "Decide whether the three rules, the CI check and the unpriced arrival build…",
-      "detail": "Decide whether the three rules, the CI check and the unpriced arrival build still stand, now the Addendum turns out to govern how a tool ACCESSES Workspace rather than whether AI may read a stored file",
-      "since": "2026-12-09"
+      "done": "2026-12-09",
+      "text": "Addendum read at workspace.google.com/terms/ai-tools; parts 0, 3 and 4 settled"
     },
     {
       "state": "buildable",
-      "text": "Resolve the staging-order contradiction in src/app/api/uploads/stage/route.ts",
+      "text": "Read the GWS API Policies and the Google APIs Terms of Service, which the Addendum incorporates and nobody has read",
+      "since": "2026-12-10"
+    },
+    {
+      "state": "buildable",
+      "text": "Classify each Drive caller as AI-driven or not, upload-blood-work.mjs included",
+      "since": "2026-12-10"
+    },
+    {
+      "state": "decision",
+      "by": "lutan",
+      "text": "Decide whether the Pi mirror may keep a closed shelter's Drive copy, once the policies are read",
       "blockedBy": "wsadd.1",
-      "since": "2026-12-09"
+      "since": "2026-12-10"
+    },
+    {
+      "state": "decision",
+      "by": "lutan",
+      "text": "Decide whether the three rules and the drive-ai-boundary check stand as measured",
+      "blockedBy": "wsadd.1",
+      "since": "2026-12-10"
+    },
+    {
+      "state": "buildable",
+      "text": "Build the Pi arrival step, before any model is switched on",
+      "blockedBy": "wsadd.4",
+      "since": "2026-12-10"
     }
   ],
   "mulng": [
     {
+      "text": "Migrations 1 and 2 (0506, 0509): labels jsonb on 24 tables, the SQL functions moved onto it, equality with _th kept both ways",
+      "done": "2026-12-09"
+    },
+    {
+      "text": "The three code slices moved: admin (PR #2241), management plus the shared src/lib/i18n/labels.ts helper (#2240), and the rest (#2244)",
+      "done": "2026-12-09"
+    },
+    {
+      "text": "View migration: add labels to the 16 views and RPCs named with their columns in docs/decisions/2026-12-09-labels-callers-rest.md, keeping the *_th outputs",
       "state": "buildable",
-      "text": "Schema stream first: the 41 _th columns for labels and website words",
       "since": "2026-12-09"
     },
     {
+      "text": "Move the view and RPC readers onto labels (views carry it since 0512; key = the view's own English column, docs/decisions/2026-12-10-views-expose-labels.md): the ~21 files the three slices left, plus the { name, nameTh } shape and lib/units.ts unitTh",
       "state": "buildable",
-      "text": "Admin slice moved onto labels (PR labels-callers-admin). Still naming _th under src/app/admin: the site_content draft patch (website/actions.ts siteContentPatch, shared with propose_website_draft), loader-fed reads in website (SiteSettingsForm, PagePhotoCard, preview-context, pages/[slug]), impact baselines label_th (lib/site/impact), and parsePermissions name_th:null (lib). Each needs a lib or RPC change outside the slice",
-      "since": "2026-12-09"
+      "since": "2026-12-09",
+      "blockedBy": "mulng.1"
     },
     {
+      "text": "Drop the _th columns, once no reader remains and that has been proved rather than assumed",
       "state": "buildable",
-      "text": "Then the app streams",
-      "detail": "Then the app streams — the 158 src/ and worker/ files the 0509 decision file lists with line numbers",
-      "blockedBy": "mulng.1",
-      "since": "2026-12-09"
+      "since": "2026-12-09",
+      "blockedBy": "mulng.2"
     },
     {
       "text": "View migration: add labels to the public_* (site_content, site_content_photos, resident_profiles, resident_cards, enclosures, projects, impact_figures), picker_*, stock_*, medication_list_*, project_folder_summary views, my_permissions() role name and label_translations(), then move their readers (list in docs/decisions/2026-12-09-labels-callers-rest.md)",
       "done": "2026-12-10"
     },
     {
+      "text": "Then the rest of the item: the worker engine prompts and label drafting, the /th/ prefix and Thai date locales, the editor panels (#intpl), #hrotx, and last the language and its dictionary",
       "state": "buildable",
-      "text": "Move the readers in the view table onto labels (0512): public_*, picker_*, stock_*, medication_list_*, resident views, project_folder_summary, my_permissions role.labels, label_translations_for(lang); key = the view's own English column; see docs/decisions/2026-12-10-views-expose-labels.md",
-      "since": "2026-12-10"
+      "since": "2026-12-09",
+      "blockedBy": "mulng.3"
     }
   ],
   "mhtml": [
