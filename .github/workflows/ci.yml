@@ -149,6 +149,20 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
 
+  # Every supabase/migrations file must tokenise: balanced dollar quotes, strings and comments (#mdryr; 0512 shipped "$;" for "$;").
+  # Blocking: reads files only, no database, so it only goes red on a real defect. Limits are in the script header.
+  migration-sql:
+    needs: changes
+    if: github.event_name == 'pull_request' && needs.changes.outputs.docs-only != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - run: node scripts/check-migration-sql.mjs
+
   # A `_th` column a migration adds must be registered in translatable_labels (or named as deliberate in the script), or
   # no manager can translate it from Management -> Translations. Blocking: it reads only the migration files, so it
   # cannot fail for a reason outside the pull request. See docs/decisions/2026-11-02-translations-unlisted-ci-gate.md.

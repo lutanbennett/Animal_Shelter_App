@@ -52,7 +52,7 @@ export function lint(sql) {
   return problems;
 }
 
-if (import.meta.url === `file:///${process.argv[1]?.replace(/\/g, "/")}` || process.argv[1]?.endsWith("check-migration-sql.mjs")) {
+if (process.argv[1]?.endsWith("check-migration-sql.mjs")) {
   const dir = "supabase/migrations";
   const files = process.argv.length > 2 ? process.argv.slice(2)
     : fs.readdirSync(dir).filter((f) => f.endsWith(".sql")).sort().map((f) => path.join(dir, f));
