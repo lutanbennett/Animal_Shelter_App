@@ -70,16 +70,29 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
-  "Every resident at Lanna is now recorded as desexed, except Moo Ping (Lek), on the Director's word. Open a resident and the Desexed field reads Yes where it used to read Unknown, and the public profiles of the residents shown on the website now carry the Desexed tick.",
-  "A shelter's own logo now shows on its sign-in pages even while its website is locked. Before, the logo could appear broken there because the picture was only available to people already signed in.",
-  "You can now file a bill even when you cannot read its date. On the bill form, choose that the date is only a month, only a year, or cannot be read, and the app no longer makes up a day for you. Importing old bills works the same way. On Management → Expenses, a bill dated only to a month is counted in that month and marked with a star, with a line saying how many bills and how much of the month's figure rests on a day nobody knows. Bills known only to the year, or not at all, are listed in a separate line above the figures and are not added to any month. The new Thai wording has not been checked by a Thai speaker.",
-  "A supplier can now have branches. In Management → Suppliers, the new Branches link beside each supplier lets you add the shops or sites it has, with the branch number printed on the receipt. In Bills settings, an account can be matched to a branch, and the bills pages then show the supplier and branch together. The name you typed before is kept. The new Thai wording has not been checked by a Thai speaker.",
-  "The menu on the left now lists every page you can open, grouped under headings such as Money, Animals and People, so you no longer have to type an address to reach Bills or any other page. Click a heading to open it. You only see pages your sign-in can already open. The new Thai headings have not been checked by a Thai speaker.",
-  "Bills settings has a new Match old suppliers tab. The supplier names typed in before branches existed are grouped by shop, so one press matches every way a shop was written to its branch. It suggests the branch from the branch number on the receipt when there is one. The name you typed is kept, and an old bill file that uses it still works. The new Thai wording has not been checked by a Thai speaker.",
 ];
 
 /** Newest first. */
 export const releases: Release[] = [
+  {
+    version: "0.55.2",
+    date: "2026-12-10",
+    title: "Bills whose date you cannot read, branches for each supplier, and a left-hand menu that lists every page you can open.",
+    major: false,
+    notes: [
+      "Every resident at Lanna is now recorded as desexed, except Moo Ping (Lek), on the Director's word. Open a resident and the Desexed field reads Yes where it used to read Unknown, and the public profiles of the residents shown on the website now carry the Desexed tick.",
+      "A shelter's own logo now shows on its sign-in pages even while its website is locked. Before, the logo could appear broken there because the picture was only available to people already signed in.",
+      "You can now file a bill even when you cannot read its date. On the bill form, choose that the date is only a month, only a year, or cannot be read, and the app no longer makes up a day for you. Importing old bills works the same way. On Management → Expenses, a bill dated only to a month is counted in that month and marked with a star, with a line saying how many bills and how much of the month's figure rests on a day nobody knows. Bills known only to the year, or not at all, are listed in a separate line above the figures and are not added to any month. The new Thai wording has not been checked by a Thai speaker.",
+      "A supplier can now have branches. In Management → Suppliers, the new Branches link beside each supplier lets you add the shops or sites it has, with the branch number printed on the receipt. In Bills settings, an account can be matched to a branch, and the bills pages then show the supplier and branch together. The name you typed before is kept. The new Thai wording has not been checked by a Thai speaker.",
+      "The menu on the left now lists every page you can open, grouped under headings such as Money, Animals and People, so you no longer have to type an address to reach Bills or any other page. Click a heading to open it. You only see pages your sign-in can already open. The new Thai headings have not been checked by a Thai speaker.",
+      "Bills settings has a new Match old suppliers tab. The supplier names typed in before branches existed are grouped by shop, so one press matches every way a shop was written to its branch. It suggests the branch from the branch number on the receipt when there is one. The name you typed is kept, and an old bill file that uses it still works. The new Thai wording has not been checked by a Thai speaker.",
+      {
+        text:
+          "The release announcement email, and the email sent when a trial shelter is set up, now use the same layout as the app's other emails, so they carry the same heading and look. Nothing they tell you has changed.",
+        admin: true,
+      },
+    ],
+  },
   {
     version: "0.55.1",
     date: "2026-12-09",
