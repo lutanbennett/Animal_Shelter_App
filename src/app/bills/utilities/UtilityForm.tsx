@@ -32,6 +32,11 @@ export function UtilityForm({ kinds, places, accounts, today }: { kinds: Kind[];
   const [precision, setPrecision] = useState<DatePrecision>("day");
   const [month, setMonth] = useState(monthInputValue(today));
   const [note, setNote] = useState("");
+  const [opening, setOpening] = useState("");
+  const [closing, setClosing] = useState("");
+  const [units, setUnits] = useState("");
+  const [unitLabel, setUnitLabel] = useState("");
+  const [rate, setRate] = useState("");
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -40,10 +45,16 @@ export function UtilityForm({ kinds, places, accounts, today }: { kinds: Kind[];
     (a) => (!premisesId || !a.premisesId || a.premisesId === premisesId) && (!a.kindId || a.kindId === kindId || a.kindId === parentOfKind),
   );
 
+  // Suggest units = closing - opening while the units box is empty; it stays editable and a mismatch never blocks a save (rollover).
+  const suggest = (o: string, c: string) => {
+    const on = Number(o), cn = Number(c);
+    if (units === "" && o.trim() !== "" && c.trim() !== "" && Number.isFinite(on) && Number.isFinite(cn) && cn >= on) setUnits(String(Math.round((cn - on) * 1000) / 1000));
+  };
+
   const save = () =>
     startTransition(async () => {
       setMessage(null);
-      const result = await write((id) => recordUtilityBill({ kindId, premisesId, accountId, amount, date, datePrecision: precision, coversMonth: month, note }, id));
+      const result = await write((id) => recordUtilityBill({ kindId, premisesId, accountId, amount, date, datePrecision: precision, coversMonth: month, note, reading: { opening, closing, units, label: unitLabel, rate } }, id));
       if (!result.ok) {
         setMessage({ ok: false, text: result.error });
         return;
