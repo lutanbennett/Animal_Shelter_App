@@ -1,6 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { convert, convertDate, convertAmount, utilityKind, utilityMonth, propertyOf } from "./bills-import-convert.mjs";
+import { writeFileSync, mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { convert, convertDate, convertAmount, utilityKind, utilityMonth, propertyOf, readSupplierMap, composeAccount, reviewSheets, tallyLines, classifyLocation } from "./bills-import-convert.mjs";
+import { branchLabel } from "../src/lib/suppliers/locations.ts";
 
 // Every value below is invented. The real file is financial data and stays in .local/.
 const HEAD = ["Date", "Date (Thai BE)", "Category", "Description", "Location", "Amount (THB)"];
@@ -56,6 +60,66 @@ test("convert: TOTAL dropped, kinds mapped, utility needs a month, supplier text
   assert.equal(r.stat.dropped, 1);
   assert.deepEqual(r.out[1], ["general", "Food", "", "", "1200.00", "2026-02-03", "", "", "Rice · Supplier: Some Shop, Town"]);
   assert.deepEqual(r.out[2], ["utility", "Electricity", "125/9 Moo 12, Pa Daet", "", "300.00", "2024-08-09", "2024-07", "", "Electricity (Jul 2024)"]);
-  const named = convert(rows, { suppliers: new Map([["Some Shop, Town", "Some Shop"]]) });
+  const named = convert(rows, { suppliers: new Map([["Some Shop, Town", { name: "Some Shop", location: "" }]]) });
   assert.deepEqual(named.out[1].slice(3, 4).concat(named.out[1][8]), ["Some Shop", "Rice"]);
+});
+
+const rowsFor = (...locs) => [HEAD, ...locs.map((l) => ["03/02/2026", "", "Food supplies", "Rice", l, "100.00"])];
+const mapOf = (...e) => new Map(e.map(([t, name, location]) => [t, { name, location }]));
+const acct = (r, i) => r.out[i + 1][3];
+
+test("two-column map: both filled composes the importer's own label; supplier only is the name; neither stays in the note", () => {
+  const rows = rowsFor("Petmart 5", "Petmart 2", "Solo shop", "Nobody");
+  const r = convert(rows, { suppliers: mapOf(["Petmart 5", "Petmart", "Ratchaphruek"], ["Petmart 2", "Petmart", "San Phak Wan"], ["Solo shop", "Solo", ""]) });
+  assert.equal(acct(r, 0), branchLabel("Petmart", "Ratchaphruek", null));
+  assert.equal(acct(r, 0), "Petmart, Ratchaphruek");
+  assert.equal(acct(r, 2), "Solo");
+  assert.equal(acct(r, 3), "");
+  assert.equal(r.out[4][8], "Rice · Supplier: Nobody");
+  assert.equal(r.stat.noSupplierName, 1);
+});
+
+test("one shop with two locations makes two distinct accounts; two spellings of one branch make one", () => {
+  const r = convert(rowsFor("P branch 5", "P branch 2", "P 00005 spelt differently"), {
+    suppliers: mapOf(["P branch 5", "Petmart", "Ratchaphruek"], ["P branch 2", "Petmart", "San Phak Wan"], ["P 00005 spelt differently", "Petmart", "Ratchaphruek"]),
+  });
+  assert.notEqual(acct(r, 0), acct(r, 1));
+  assert.equal(acct(r, 0), acct(r, 2));
+  const review = reviewSheets(r.billsOf);
+  assert.equal(review.suppliers.length, 1);
+  assert.deepEqual(review.suppliers[0], { name: "Petmart", bills: 3, spellings: 3, locations: 2 });
+  assert.equal(review.locations.length, 2);
+  const ratch = review.locations.find((l) => l.location === "Ratchaphruek");
+  assert.equal(ratch.account, "Petmart, Ratchaphruek");
+  assert.equal(ratch.bills, 2);
+  assert.deepEqual(ratch.writtenAs, ["P 00005 spelt differently", "P branch 5"]);
+});
+
+test("review sheets sort by bills, biggest first", () => {
+  const r = convert(rowsFor("a", "b", "b", "b", "c", "c"), { suppliers: mapOf(["a", "A", ""], ["b", "B", ""], ["c", "C", ""]) });
+  assert.deepEqual(reviewSheets(r.billsOf).suppliers.map((s) => s.name), ["B", "C", "A"]);
+});
+
+test("the map is read by header name, so column order and extra columns do not matter; a missing column is refused", () => {
+  const dir = mkdtempSync(join(tmpdir(), "bsm-"));
+  const good = join(dir, "good.csv");
+  writeFileSync(good, "supplier location,notes,location,bills,supplier name\r\nRatchaphruek,x,\"P, 5\",3,Petmart\r\n,,blank one,1,\r\n");
+  const m = readSupplierMap(good);
+  assert.deepEqual([...m], [["P, 5", { name: "Petmart", location: "Ratchaphruek" }]]);
+  const old = join(dir, "old.csv");
+  writeFileSync(old, "location,bills,account name to use\r\nx,1,Y\r\n");
+  assert.throws(() => readSupplierMap(old), /supplier name/);
+  assert.equal(composeAccount({ name: "S", location: "" }), "S");
+});
+
+test("tally: counts come from the data, in two groups", () => {
+  const r = convert(rowsFor("Chiang Mai", "Hang Dong, Chiang Mai", "12/3 Moo 5, Ban Kat", "Shop (name faded), Chiang Mai", "Real shop"));
+  assert.equal(classifyLocation("Chiang Mai"), "place");
+  assert.equal(classifyLocation("12/3 Moo 5, Ban Kat"), "address");
+  assert.equal(classifyLocation("Petmart (branch name faded)"), "shop");
+  const text = tallyLines(r.stat, reviewSheets(r.billsOf), r.supplierCount).join("\n");
+  assert.match(text, /holds a place, not a shop: 2 bills/);
+  assert.match(text, /holds an address, not a shop: 1 bills/);
+  assert.match(text, /unreadable on the photograph: 1 bills/);
+  assert.match(text, /not counted until the supplier map is filled/);
 });

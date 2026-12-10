@@ -12,8 +12,11 @@
  *   <out>                  the import file
  *   <out>.report.txt       counts only, safe to quote
  *   <out>.unplaced.csv     every row it could not place, and why (real data: stays in .local/)
- *   <out>.suppliers.csv    each distinct Location on a non-utility bill, with its count and the account name to use
- *                          (blank = none yet); fill the last column, pass the file back with --suppliers, and re-run
+ *   <out>.suppliers.csv    each distinct Location on a non-utility bill, with its count and two columns to fill:
+ *                          "supplier name" and "supplier location" (blank = none yet); pass the file back with --suppliers, re-run.
+ *                          The account is COMPOSED from the two by branchLabel(), the function the importer's catalogue uses, so the
+ *                          map cannot disagree with what the importer matches (docs/decisions/2026-12-11-bills-supplier-map-two-columns.md)
+ *   <out>.review.xlsx      two sheets to review before anything is created: Suppliers, and Supplier locations (with "written as")
  *   <out>.places.csv       each own-property address found on a utility bill, with its count and the place name to use
  *                          (blank = the address itself); same round trip with --places
  *
@@ -21,7 +24,9 @@
  * docs/decisions/2026-12-11-bills-import-file-conversion.md records the mapping and why.
  */
 import { readFileSync, writeFileSync } from "node:fs";
+import ExcelJS from "exceljs";
 import { decodeUtf8Csv, parseCsv } from "../src/lib/csv-read.ts";
+import { branchLabel } from "../src/lib/suppliers/locations.ts";
 
 const IMPORT_COLUMNS = ["destination", "kind", "place", "account", "amount", "date", "covers_month", "photo_filename", "description"];
 
@@ -159,6 +164,29 @@ function readCsv(path) {
   if (!parsed.ok) throw new Error(`${path}: unterminated quote`);
   return parsed.rows;
 }
+/**
+ * The supplier map: columns read BY HEADER NAME ("location", "supplier name", "supplier location"), never by position.
+ * Returns Map<location text, { name, location }>; a row with no supplier name is left out (it stays in the note).
+ */
+export function readSupplierMap(path) {
+  const map = new Map();
+  if (!path) return map;
+  const [head, ...rest] = readCsv(path);
+  const idx = (n) => {
+    const i = head.map((h) => h.trim().toLowerCase()).indexOf(n);
+    if (i < 0) throw new Error(`${path}: no "${n}" column (found: ${head.join(", ")})`);
+    return i;
+  };
+  const [cFound, cName, cLoc] = ["location", "supplier name", "supplier location"].map(idx);
+  for (const r of rest) {
+    const name = r[cName]?.trim();
+    if (r[cFound] && name) map.set(r[cFound], { name, location: r[cLoc]?.trim() ?? "" });
+  }
+  return map;
+}
+/** The account string the importer matches. Branch code left out on purpose: see the decision file. */
+export const composeAccount = ({ name, location }) => (location ? branchLabel(name, location, null) : name);
+
 /** A map file: any number of columns, the first is the text found, the last is what to use. Blank = leave as is. */
 function readMap(path) {
   const map = new Map();
@@ -178,7 +206,7 @@ export function convert(rows, { suppliers = new Map(), places = new Map() } = {}
 
   const out = [IMPORT_COLUMNS];
   const unplaced = [["line", "problem", "date", "category", "amount", "description", "location"]];
-  const stat = { read: 0, dropped: 0, emitted: 0, utility: 0, general: 0, byKind: {}, byDate: {}, covers: {}, problems: {}, unplacedProperty: 0, noSupplierName: 0 };
+  const stat = { read: 0, dropped: 0, emitted: 0, utility: 0, general: 0, byKind: {}, byDate: {}, covers: {}, problems: {}, unplacedProperty: 0, noSupplierName: 0, totalRows: 0, supplierKinds: {} };
   const bump = (o, k) => (o[k] = (o[k] ?? 0) + 1);
   const supplierCount = new Map();
   const placeCount = new Map();
@@ -187,7 +215,7 @@ export function convert(rows, { suppliers = new Map(), places = new Map() } = {}
     const line = i + 2;
     stat.read++;
     if (r.every((c) => !c.trim())) return void stat.dropped++;
-    if (r.some((c) => c.trim().toUpperCase() === "TOTAL")) return void stat.dropped++;
+    if (r.some((c) => c.trim().toUpperCase() === "TOTAL")) return void (stat.totalRows++, stat.dropped++);
     const get = (c) => (r[c] ?? "").trim();
     const problem = (why) => {
       bump(stat.problems, why);
@@ -240,7 +268,8 @@ export function convert(rows, { suppliers = new Map(), places = new Map() } = {}
       if (!kind) return void problem(`category "${category}" is not one of their nine`), void stat.dropped++;
       if (location) {
         supplierCount.set(location, (supplierCount.get(location) ?? 0) + 1);
-        account = suppliers.get(location) ?? "";
+        const m = suppliers.get(location);
+        account = m ? composeAccount(m) : "";
       }
       if (location && !account) stat.noSupplierName++;
     }
@@ -252,7 +281,111 @@ export function convert(rows, { suppliers = new Map(), places = new Map() } = {}
     const note = [description, kept && (destination === "utility" ? "Property: " : "Supplier: ") + kept].filter(Boolean).join(" · ");
     out.push([destination, kind, place, account, amount, date.text, covers, "", note]);
   });
-  return { out, unplaced, stat, supplierCount, placeCount };
+  return { out, unplaced, stat, supplierCount, placeCount, billsOf: supplierBills(supplierCount, suppliers) };
+}
+
+// ---- what the Location column held -------------------------------------------------------------------------------------
+
+/** Places that stand alone in the Location column; a string made only of these names a place, not a shop. */
+const PLACE_WORDS = /^(chiang mai|hang dong|mae wang|san pa tong|mueang( chiang mai)?|saraphi|san kamphaeng|doi saket|mae rim|ban kat|ban waen|nam bo luang|nong khwai|don pao|mae hia|pa daet|san phak wan|lamphun|chom thong|thung sala|nong kaeo|suthep|nong hoi|chai sathan|thailand|(?:chiang mai )?\d{5})$/i;
+/** Wording the person typing used when the photograph itself defeated them. Where a shop is named and only its BRANCH is faded, the shop is known, so that is excluded in classifyLocation. */
+const UNREADABLE = /illegible|unreadable|blacked out|not legible|faded|highlight|cut off|not in frame/i;
+/**
+ * What a non-utility bill's Location text is. "shop" = anything else.
+ *  unreadable: the receipt defeated whoever typed it (the shop's name is illegible or blacked out): NOT their mistake
+ *  address:    starts with a house number, so a street address stands where a shop's name should
+ *  place:      only town / district names, no shop
+ */
+export function classifyLocation(text) {
+  const t = text.trim();
+  if (UNREADABLE.test(t) && !/(branch|company|head office) name faded/i.test(t)) return "unreadable";
+  if (/^\d+([/-]\d+)*[ ,]/.test(t)) return "address";
+  const parts = t.split(",").map((p) => p.trim()).filter(Boolean);
+  if (parts.length && parts.every((p) => PLACE_WORDS.test(p))) return "place";
+  return "shop";
+}
+
+/** Bills per filled supplier-map entry, for the review sheets. */
+function supplierBills(supplierCount, suppliers) {
+  const rows = [];
+  for (const [text, n] of supplierCount) {
+    const m = suppliers.get(text);
+    if (m) rows.push({ text, bills: n, name: m.name, location: m.location });
+  }
+  return rows;
+}
+
+/**
+ * The two review lists, from the filled map. Suppliers = distinct supplier names; locations = distinct (name, location) pairs.
+ * "written as" lists every original string folded into the row: a merge he cannot see is a merge he cannot check.
+ * Both sorted by bills, biggest first (ties by name, so every run gives the same file).
+ */
+export function reviewSheets(rows) {
+  const pairs = new Map();
+  for (const r of rows) {
+    const key = JSON.stringify([r.name, r.location]);
+    const p = pairs.get(key) ?? { name: r.name, location: r.location, bills: 0, writtenAs: [] };
+    p.bills += r.bills;
+    p.writtenAs.push(r.text);
+    pairs.set(key, p);
+  }
+  const locations = [...pairs.values()].sort((a, b) => b.bills - a.bills || a.name.localeCompare(b.name) || a.location.localeCompare(b.location));
+  const sup = new Map();
+  for (const p of locations) {
+    const s = sup.get(p.name) ?? { name: p.name, bills: 0, spellings: 0, locations: 0 };
+    s.bills += p.bills;
+    s.spellings += p.writtenAs.length;
+    s.locations += 1;
+    sup.set(p.name, s);
+  }
+  return {
+    suppliers: [...sup.values()].sort((a, b) => b.bills - a.bills || a.name.localeCompare(b.name)),
+    locations: locations.map((p) => ({ ...p, account: composeAccount(p), writtenAs: [...p.writtenAs].sort() })),
+  };
+}
+
+async function writeReview(path, review) {
+  // Deliberately plain: no autoFilter (Excel refused one as corrupt, see make-backlog-sheet.mjs), no whole-row styling.
+  const wb = new ExcelJS.Workbook();
+  const s1 = wb.addWorksheet("Suppliers");
+  s1.addRow(["supplier name", "bills", "spellings", "locations"]);
+  for (const s of review.suppliers) s1.addRow([s.name, s.bills, s.spellings, s.locations]);
+  [44, 8, 11, 11].forEach((w, i) => (s1.getColumn(i + 1).width = w));
+  s1.getRow(1).font = { bold: true };
+  const s2 = wb.addWorksheet("Supplier locations");
+  s2.addRow(["supplier name", "supplier location", "bills", "account label", "written as"]);
+  for (const l of review.locations) s2.addRow([l.name, l.location, l.bills, l.account, l.writtenAs.join("\n")]);
+  [36, 30, 8, 52, 80].forEach((w, i) => (s2.getColumn(i + 1).width = w));
+  s2.getRow(1).font = { bold: true };
+  for (let r = 2; r <= review.locations.length + 1; r++) s2.getRow(r).getCell(5).alignment = { vertical: "top", wrapText: true };
+  await wb.xlsx.writeFile(path);
+}
+
+/** The corrections tally, counts only. Two groups, because a faded receipt is not somebody's mistake. */
+export function tallyLines(stat, review, supplierCount) {
+  const texts = (kind) => [...supplierCount].filter(([t]) => classifyLocation(t) === kind);
+  const bills = (kind) => texts(kind).reduce((n, [, c]) => n + c, 0);
+  const unwritten = (stat.covers["from the bill's own date (month not written on it)"] ?? 0) + (stat.covers.NONE ?? 0);
+  const undated = (stat.byDate.none ?? 0) + (stat.byDate.blank ?? 0);
+  const multi = review.suppliers.filter((s) => s.spellings > 1);
+  return [
+    "",
+    "Tally of what had to be fixed (counts only)",
+    "",
+    "Could have been done differently:",
+    review.suppliers.length
+      ? `  shops written more than one way: ${multi.length} shops, ${multi.reduce((n, s) => n + s.bills, 0)} bills (read from the filled supplier map)`
+      : "  shops written more than one way: not counted until the supplier map is filled and passed back with --suppliers",
+    `  Location holds a place, not a shop: ${bills("place")} bills (${texts("place").length} texts)`,
+    `  Location holds an address, not a shop: ${bills("address")} bills (${texts("address").length} texts)`,
+    `  rows with no date: ${undated} of ${stat.emitted}`,
+    `  utility bills with the month unwritten: ${unwritten} of ${stat.utility}`,
+    `  TOTAL row left in the data: ${stat.totalRows}`,
+    "",
+    "The receipt made it impossible:",
+    `  shop's name unreadable on the photograph: ${bills("unreadable")} bills`,
+    `  utility address that cannot be placed: ${stat.unplacedProperty} bills`,
+  ];
 }
 
 // ---- main ------------------------------------------------------------------------------------------------------------
@@ -266,11 +399,13 @@ if (process.argv[1]?.endsWith("bills-import-convert.mjs")) {
     process.exitCode = 2;
   } else {
   const [input, output] = files;
-  const r = convert(readCsv(input), { suppliers: readMap(flag("--suppliers")), places: readMap(flag("--places")) });
+  const r = convert(readCsv(input), { suppliers: readSupplierMap(flag("--suppliers")), places: readMap(flag("--places")) });
   writeFileSync(output, toCsv(r.out));
   writeFileSync(output + ".unplaced.csv", toCsv(r.unplaced));
-  writeFileSync(output + ".suppliers.csv", toCsv([["location", "bills", "account name to use"], ...[...r.supplierCount].sort((a, b) => b[1] - a[1]).map(([k, n]) => [k, String(n), ""])]));
+  writeFileSync(output + ".suppliers.csv", toCsv([["location", "bills", "supplier name", "supplier location"], ...[...r.supplierCount].sort((a, b) => b[1] - a[1]).map(([k, n]) => [k, String(n), "", ""])]));
   writeFileSync(output + ".places.csv", toCsv([["address-derived property", "bills", "place name to use"], ...[...r.placeCount].sort((a, b) => b[1] - a[1]).map(([k, n]) => [k, String(n), ""])]));
+  const review = reviewSheets(r.billsOf);
+  await writeReview(output + ".review.xlsx", review);
   const s = r.stat;
   const lines = [
     `rows read: ${s.read}; dropped (TOTAL, blank, bad amount): ${s.dropped}; emitted: ${s.emitted} (${s.utility} utility, ${s.general} general)`,
@@ -278,8 +413,9 @@ if (process.argv[1]?.endsWith("bills-import-convert.mjs")) {
     "dates: " + JSON.stringify(s.byDate),
     "utility months: " + JSON.stringify(s.covers),
     `utility bills with no property: ${s.unplacedProperty}`,
-    `non-utility bills with a supplier text and no account name yet: ${s.noSupplierName} (${r.supplierCount.size} distinct texts)`,
+    `non-utility bills with a supplier text and no supplier name yet: ${s.noSupplierName} (${r.supplierCount.size} distinct texts)`,
     "problems: " + JSON.stringify(s.problems, null, 1),
+    ...tallyLines(s, review, r.supplierCount),
   ];
   writeFileSync(output + ".report.txt", lines.join("\n") + "\n");
   console.log(lines.join("\n"));
