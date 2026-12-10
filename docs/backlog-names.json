@@ -269,5 +269,6 @@
   "dsxal": "Mark residents desexed but Moo Ping",
   "bkacc": "Backlog page shows titles not prose",
   "bkpct": "Progress indicator per user story",
-  "fr2vp": "FR205 VPN as the way in"
+  "fr2vp": "FR205 VPN as the way in",
+  "mdryr": "CI never parses migration SQL"
 }
