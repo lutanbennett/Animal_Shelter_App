@@ -847,14 +847,6 @@
       "since": "2026-12-09"
     }
   ],
-  "bkpct": [
-    {
-      "state": "buildable",
-      "text": "Show tasks done over tasks total, with the percentage, on each story row",
-      "detail": "In scripts/gen-backlog.mjs, beside the state badge. The row already carries the id, short name and badge, so it must not push the name onto a second line on a phone.",
-      "since": "2026-12-09"
-    }
-  ],
   "fr2vp": [
     {
       "state": "lutan",
