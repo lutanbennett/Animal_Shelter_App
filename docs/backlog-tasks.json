@@ -95,33 +95,6 @@
       "since": "2026-12-09"
     }
   ],
-  "bdate": [
-    {
-      "done": "2026-12-09",
-      "text": "Schema half shipped: 0511, PR #2233"
-    },
-    {
-      "done": "2026-12-10",
-      "text": "Bill form: an honest 'I cannot read the date'"
-    },
-    {
-      "done": "2026-12-10",
-      "text": "Import carries precision instead of inventing a day"
-    },
-    {
-      "done": "2026-12-10",
-      "text": "Apply expense_less_precise() so the expense report counts undated bills"
-    },
-    {
-      "done": "2026-12-10",
-      "text": "Should a month-only bill count in its month total (flagged), or stay in the undated line?"
-    },
-    {
-      "state": "event",
-      "text": "0511 applied to production at the next release",
-      "since": "2026-12-09"
-    }
-  ],
   "bcats": [
     {
       "done": "2026-12-10",
