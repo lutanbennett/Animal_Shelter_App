@@ -62,7 +62,8 @@ summary:focus-visible{outline:2px solid var(--primary);outline-offset:-2px}
    user-select:all makes one click select the whole id, ready to copy. */
 .iid{flex:none;margin-top:1px;font:12px/1.5 "Geist Mono",ui-monospace,Menlo,Consolas,monospace;color:var(--muted);background:var(--code);padding:.1em .4em;border-radius:4px;user-select:all}
 .item.done .iid{opacity:.55}
-.ttl{flex:1;font-weight:500}
+.ttl{flex:1;font-weight:500;min-width:0}
+.prog{flex:none;white-space:nowrap;margin-top:2px;font-size:11px;font-variant-numeric:tabular-nums;color:var(--muted)}.prog-all{color:#5a2a05;font-weight:600}
 .item.done .ttl{color:var(--muted);font-weight:400;text-decoration:line-through;text-decoration-color:var(--border)}
 .chev{flex:none;width:8px;height:8px;margin:7px 4px 0 0;border:solid var(--muted);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);transition:transform .15s}
 details[open]>summary .chev{transform:rotate(-135deg);margin-top:10px}
