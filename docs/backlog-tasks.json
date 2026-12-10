@@ -110,9 +110,13 @@
       "text": "Import carries precision instead of inventing a day"
     },
     {
+      "done": "2026-12-10",
+      "text": "Apply expense_less_precise() so the expense report counts undated bills"
+    },
+    {
       "state": "buildable",
-      "text": "Apply expense_less_precise() so the expense report counts undated bills",
-      "detail": "The app side is built (expenses page asks for it and says so while it is missing). The SQL is written and harness-proved in docs/decisions/2026-12-10-bill-date-precision-app.md and needs a migration number. Also decide whether a month-only bill counts in its month (Lutan's call).",
+      "text": "Should a month-only bill count in its month total (flagged), or stay in the undated line?",
+      "detail": "Option A (recommended): count it in its month, flagged as month-only, so the monthly figure is closer to what was spent. Option B: leave it in the Not in the dated figures line, so the monthly totals stay exactly as dated bills. Changes the report figures, so decide before building. 0514 expense_less_precise() is applied to dev; production gets it at the next release.",
       "since": "2026-12-10"
     },
     {
@@ -125,7 +129,7 @@
     {
       "state": "stream",
       "text": "Blocked on #bdate's APP half (an undated bill still cannot be filed or…",
-      "detail": "Blocked on #bdate's APP half (an undated bill still cannot be filed or imported) and, until 2026-12-10, on #slocn's matching. #slocn's half is now shipped (a grouped Match old suppliers screen in Bills settings, and the import answering to a matched account's kept text); only #bdate's app half is left. Both PRs say so in their own bodies — #2233 and #2235 shipped the schema and the screens only",
+      "detail": "The app half of #bdate is now shipped (PR #2248) and #slocn matching is merged (PR #2243). Once 0514 (expense_less_precise) is merged and applied to dev, an undated bill can be filed, imported and counted; the history load is unblocked on the app side. 0511 and 0514 still reach production at the next release.",
       "since": "2026-12-09"
     },
     {
