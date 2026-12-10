@@ -101,17 +101,12 @@
       "text": "Unblocked: #bdate's app half shipped in PR #2248, #slocn matching in PR #2243, and 0514 (expense_less_precise) merged in PR #2251, so an undated bill can be filed, imported and counted. 0511 and 0514 still reach production at the next release"
     },
     {
-      "state": "lutan",
-      "text": "Read what bill_kinds is actually called on the live site, Bills → Settings",
-      "detail": "Read what bill_kinds is actually called on the live site, Bills → Settings. Shelter data, so it cannot be read from a dev machine; doable at any time and needed before the map",
-      "since": "2026-12-09"
+      "done": "2026-12-10",
+      "text": "Read what bill_kinds is actually called on the live site, Bills -> Settings - LUTAN DID THIS 2026-12-10 and sent the screens. Production holds: Vet appointment (visit), Food (delivery), Medicine (delivery), Maintenance (job), Materials and equipment (general), Cleaning products (general), Utilities (utility) with six children Water, Electricity, Internet, Phone, Gas, Waste"
     },
     {
-      "state": "buildable",
-      "text": "Map their nine hand-made labels to kinds",
-      "detail": "Map their nine hand-made labels to kinds; two of the nine would be refused outright today",
-      "blockedBy": "bcats.1",
-      "since": "2026-12-09"
+      "done": "2026-12-10",
+      "text": "Map their nine hand-made labels to kinds - DRAFTED 2026-12-10 from their real file: eight are new (Food supplies, Meds & medical supplies, Building & hardware, Fuel, General supplies, Unclassified, Police protection, Vehicle) and their ninth is Bills, which maps to the existing Utilities. THE MAPPING NARROWS IF #bkind LANDS: once a category stops demanding a delivery, Food supplies and Meds & medical supplies may simply be the existing Food and Medicine"
     },
     {
       "state": "buildable",
@@ -316,9 +311,15 @@
       "since": "2026-12-09"
     },
     {
-      "state": "lutan",
+      "text": "Correct the stale rule in mail-logo.ts's own doc comment",
+      "detail": "The comment still says the shelter's website must be open; the code no longer checks site.open. A comment-only change, but it is the exact fault that made this item: a record describing a rule that was overruled.",
+      "state": "buildable",
+      "since": "2026-12-10"
+    },
+    {
       "text": "See it once in a delivered production mail",
-      "blockedBy": "mlogo.1",
+      "detail": "Settings -> System status -> send a test alert, then open it in Gmail. Nothing else blocks it: the route was driven signed out on production 2026-12-10 and serves the shelter's own logo.",
+      "state": "lutan",
       "since": "2026-12-09"
     }
   ],
@@ -421,7 +422,7 @@
     },
     {
       "state": "lutan",
-      "text": "Transfer the repository to cooperjaidee09 and re-add the six Actions secrets…",
+      "text": "MEASURED 2026-12-10: gh repo view still reports owner lutanbennett, so this is genuinely outstanding. Transfer the repository to cooperjaidee09 and re-add the six Actions secrets…",
       "detail": "Transfer the repository to cooperjaidee09 and re-add the six Actions secrets before the next CI run, or CI is red",
       "since": "2026-12-09"
     },
@@ -552,7 +553,7 @@
     },
     {
       "state": "lutan",
-      "text": "Sign in to the foundation account and LOOK, change nothing",
+      "text": "PARTLY MEASURED 2026-12-10 over the Drive connector: two Home screen icons folders exist, both owned by lannaanimalfoundationbwm, one under Production and one under UAT; a Product site folder sits under Production. WHICH ACCOUNT IS THE OLD ONE IS NOT ESTABLISHED from here, so his look still settles it. Sign in to the foundation account and LOOK, change nothing",
       "detail": "Sign in to the foundation account and LOOK, change nothing: does Drive root still hold Home screen icons and Product site, and does it own the Lanna Care - Dev project?",
       "since": "2026-12-09"
     },
@@ -636,7 +637,7 @@
     },
     {
       "state": "lutan",
-      "text": "Add tg.cooperjaidee.org as a Worker route or custom domain in Cloudflare for production",
+      "text": "SAME PRESS AS #tgdom.1 - do it once, tick both. Add tg.cooperjaidee.org as a Worker route or custom domain in Cloudflare for production (MEASURED 2026-12-10: tg.cooperjaidee.org does not resolve, so this is genuinely outstanding)",
       "detail": "Step 1 of the deploy order in docs/decisions/2026-12-10-tag-host-serves-tags.md: a *.cooperjaidee.org wildcard may already cover it. Then the Worker and app deploy (the production one is his), and only then print. Until the host answers, no printed tag can be scanned at all",
       "since": "2026-12-10"
     },
@@ -946,9 +947,8 @@
       "since": "2026-12-10"
     },
     {
-      "state": "decision",
-      "by": "lutan",
-      "text": "Should a plain general bill be allowed a supplier? Today a kind the code does not recognise gets the plain form, which refuses a place and an account, so a row carrying one is REJECTED rather than ignored - which would leave the supplier empty on 977 of the 1,133 bills even though the file has it and the matching machinery (#slocn, aliases, 0510) is already built. Nesting the new kinds under one that allows suppliers works today with no code change but files Food supplies under Materials and equipment, which reads as nonsense later",
+      "state": "stream",
+      "text": "Should a plain general bill be allowed a supplier and a place? HANDED TO THE bills-category-no-delivery STREAM 2026-12-10 as its own open question, because it sits next to what that stream is already changing and may fall out for free. NOT Lutans: it changes how the code works, not what the shelter does",
       "since": "2026-12-10"
     },
     {
