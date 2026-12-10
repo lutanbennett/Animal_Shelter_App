@@ -72,9 +72,8 @@
   ],
   "chpap": [
     {
-      "state": "stream",
-      "text": "Put the agreed wording on the public International adoption page",
-      "since": "2026-12-10"
+      "text": "Put the agreed wording on the public International adoption page (en + th; shows only where a shelter has not written its own page)",
+      "done": "2026-12-10"
     },
     {
       "state": "director",
