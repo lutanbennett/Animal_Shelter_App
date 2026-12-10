@@ -4,7 +4,10 @@ import { useEffect, useState } from "react";
 import { WifiOff } from "lucide-react";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 
-const PROBE_URL = "/lca-logo.jpg";
+// The PRODUCT's own small icon, not any shelter's file: it was /lca-logo.jpg, the first
+// shelter's photograph, so every shelter's browser polled it every ten seconds. Static, 5 KB,
+// and in both PUBLIC_PATHS and LOCKED_PUBLIC_PATHS, so it answers when a site is locked.
+const PROBE_URL = "/icon-192.png";
 const PROBE_EVERY_MS = 10_000;
 
 function isOwnOrigin(input: RequestInfo | URL): boolean {
