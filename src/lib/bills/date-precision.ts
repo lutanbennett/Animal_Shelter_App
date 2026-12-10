@@ -13,6 +13,9 @@ export function isPrecision(v: unknown): v is DatePrecision {
   return typeof v === "string" && (DATE_PRECISIONS as readonly string[]).includes(v);
 }
 
+import { formatDate, formatMonth } from "@/lib/format";
+import type { Locale } from "@/lib/i18n/locales";
+
 /** "2026-11-03" as a real calendar day, or null. */
 function realDay(raw: string): string | null {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw);
@@ -77,4 +80,16 @@ export function formDateColumns(precision: DatePrecision | undefined, value: str
   const p = precision ?? "day";
   if (p === "day" && !value.trim()) return dateColumns("day", today);
   return dateColumns(p, value);
+}
+
+/** How a bill's date reads on screen: the day, "June 2024", "2024", or the words for "not readable". Never a day it does not have. */
+export function billDateText(
+  row: { bill_date: string | null; bill_period?: string | null; date_precision?: string | null },
+  locale: Locale,
+  unreadable: string,
+): string {
+  if (row.bill_date) return formatDate(row.bill_date, locale);
+  if (row.bill_period && row.date_precision === "month") return formatMonth(row.bill_period, locale, true);
+  if (row.bill_period && row.date_precision === "year") return row.bill_period.slice(0, 4);
+  return unreadable;
 }

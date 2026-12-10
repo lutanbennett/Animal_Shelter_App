@@ -37,13 +37,19 @@ export default async function ExpensesPage(props: PageProps<"/management/expense
   const year = Number.isInteger(asked) && asked >= 2000 && asked <= thisYear + 1 ? asked : thisYear;
 
   const supabase = await createClient();
-  const [report, waiting] = await Promise.all([
+  const [report, waiting, lessPrecise] = await Promise.all([
     supabase.rpc("expense_report", { p_from: `${year}-01-01`, p_to: `${year}-12-31` }),
     supabase.rpc("expense_waiting_count"),
+    // Bills whose date is only a month, only a year or unreadable (0511) are not in expense_report, which filters on a day. This
+    // asks for them so they are shown as undated rather than absent. The function is proposed in
+    // docs/decisions/2026-12-10-bill-date-precision-app.md and may not exist yet: that is reported, never hidden.
+    supabase.rpc("expense_less_precise", { p_from: `${year}-01-01`, p_to: `${year}-12-31` }),
   ]);
   const failed = report.error ?? waiting.error;
   const rows = ((report.data ?? []) as ExpenseRow[]).map((r) => ({ ...r, amountNum: Number(r.amount) }));
   const waitingCount = typeof waiting.data === "number" ? waiting.data : 0;
+  const lessPreciseRows = lessPrecise.error ? null : ((lessPrecise.data ?? []) as { date_precision: string; bills: number; total: number | string }[]);
+  const howLabel: Record<string, string> = { month: c.howMonth, year: c.howYear, none: c.howNone };
 
   // A vet visit has no bill type (clinic_visits has no kind_id); every visit is the one type, Veterinary (Lutan, 2026-11-05).
   const typeLabel = (r: ExpenseRow) => r.source === "clinic_visit" ? c.veterinary : (r.parent_label ? `${r.parent_label} › ${r.kind_label}` : (r.kind_label ?? ""));
@@ -99,6 +105,17 @@ export default async function ExpensesPage(props: PageProps<"/management/expense
       <p className="rounded border border-border bg-surface px-4 py-3 text-sm text-foreground" role="status">
         <span className="font-medium">{c.waitingLead}</span> {waitingCount > 0 ? c.waiting(waitingCount) : c.allFiled}
       </p>
+
+      {lessPreciseRows === null ? (
+        <p className="rounded border border-border bg-surface px-4 py-3 text-sm text-foreground" role="status">
+          {c.lessPreciseMissing}
+        </p>
+      ) : lessPreciseRows.length > 0 ? (
+        <p className="rounded border border-border bg-surface px-4 py-3 text-sm text-foreground" role="status">
+          <span className="font-medium">{c.lessPreciseLead}</span>{" "}
+          {lessPreciseRows.map((r) => c.lessPrecise(Number(r.bills), formatBaht(Number(r.total), locale), howLabel[r.date_precision] ?? r.date_precision)).join(" ")}
+        </p>
+      ) : null}
 
       {failed ? (
         <p className="text-sm text-danger">

@@ -4477,6 +4477,7 @@ const en = {
       datePrecisionLabel: "How well can you read the date?",
       datePrecision: { day: "The full date", month: "Only the month", year: "Only the year", none: "I cannot read it" },
       dateNoneNote: "No date will be recorded. Nothing makes up a day.",
+      dateUnreadable: "Date not readable",
       dateMonth: "Month on the bill",
       dateYear: "Year on the bill",
       note: "Note",
@@ -5574,6 +5575,12 @@ const en = {
         clinic_visit: "Vet visit",
       } as Record<string, string>,
       waitingLead: "Not in these figures yet:",
+      lessPreciseLead: "Not in the dated figures above:",
+      lessPrecise: (n: number, total: string, how: string) => `${n} ${n === 1 ? "bill" : "bills"} (${total}) where ${how}.`,
+      howMonth: "only the month is known",
+      howYear: "only the year is known",
+      howNone: "the date cannot be read",
+      lessPreciseMissing: "Bills whose date is only a month, only a year or unreadable are left out of these figures, and this page cannot yet count them: that needs a database update that has not been applied.",
       waiting: (n: number) =>
         n === 1
           ? "1 bill is still waiting to be filed or given a type in Bills, so it is not counted anywhere on this page."
