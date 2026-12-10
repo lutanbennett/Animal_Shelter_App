@@ -662,3 +662,26 @@ $function$;
 
 revoke all on function public.label_translations_for(text) from public, anon;
 grant execute on function public.label_translations_for(text) to authenticated, service_role;
+
+-- Ownership stays with rls_definer (create or replace keeps it; said again because the text does not show it).
+alter view public.medication_list_medications owner to rls_definer;
+alter view public.medication_list_residents owner to rls_definer;
+alter view public.picker_diet_types owner to rls_definer;
+alter view public.picker_diets owner to rls_definer;
+alter view public.picker_enclosures owner to rls_definer;
+alter view public.picker_immunization_types owner to rls_definer;
+alter view public.picker_medications owner to rls_definer;
+alter view public.picker_zones owner to rls_definer;
+alter view public.public_enclosures owner to rls_definer;
+alter view public.public_impact_figures owner to rls_definer;
+alter view public.public_projects owner to rls_definer;
+alter view public.public_resident_cards owner to rls_definer;
+alter view public.public_resident_profiles owner to rls_definer;
+alter view public.public_site_content owner to rls_definer;
+alter view public.public_site_content_photos owner to rls_definer;
+alter view public.resident_who_and_where owner to rls_definer;
+alter view public.special_diet_list owner to rls_definer;
+alter view public.stock_diet_types owner to rls_definer;
+alter view public.stock_medications owner to rls_definer;
+alter function public.my_permissions() owner to rls_definer;
+alter function public.label_translations_for(text) owner to rls_definer;
