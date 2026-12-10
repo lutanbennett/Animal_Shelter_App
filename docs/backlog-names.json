@@ -275,5 +275,6 @@
   "pjdat": "Date on a project space",
   "bldat": "Bills filed by upload date",
   "blimp": "Importer for the 1,100 bills",
-  "mtred": "Capture utility meter readings"
+  "mtred": "Capture utility meter readings",
+  "bkind": "Bill category without delivery"
 }

@@ -115,8 +115,9 @@
     },
     {
       "state": "buildable",
-      "text": "Add the eight new kinds in Bills -> Settings (Food supplies, Meds & medical supplies, Building & hardware, Fuel, General supplies, Unclassified, Police protection, Vehicle), each 'On its own'. Rename nothing and archive nothing: renameKind changes the label only, so renaming Food would keep the key food and the import would refuse every one of those 260 rows",
-      "since": "2026-12-10"
+      "text": "Add the eight new kinds in Bills -> Settings (Food supplies, Meds & medical supplies, Building & hardware, Fuel, General supplies, Unclassified, Police protection, Vehicle), each 'On its own'. Rename nothing and archive nothing: renameKind changes the label only, so renaming Food would keep the key food and the import would refuse every one of those 260 rows - HELD until #bkind lands; if the category stops demanding a delivery, most of these eight are not needed at all",
+      "since": "2026-12-10",
+      "blockedBy": "bkind.2"
     },
     {
       "state": "buildable",
@@ -1021,6 +1022,31 @@
       "state": "person",
       "text": "The meter numbers for each property and utility, for bill_accounts.account_ref - not in the spreadsheet, so they come from the shelter or off the bill photographs",
       "since": "2026-12-10"
+    }
+  ],
+  "bkind": [
+    {
+      "state": "buildable",
+      "text": "Settle and record what a kind's route means once it is an affordance rather than a requirement: which fields the form offers, which table the bill lands in, and which card is asked",
+      "since": "2026-12-10"
+    },
+    {
+      "state": "buildable",
+      "text": "Let a general bill carry a kind whose route is delivery, visit or job, with no delivery, visit or job attached; attaching one stays possible and asks that route's own card",
+      "since": "2026-12-10",
+      "blockedBy": "bkind.1"
+    },
+    {
+      "state": "buildable",
+      "text": "Stop the import rejecting kindNotHere for a general destination, and prove it with a trial file carrying a Food row and a Medicine row",
+      "since": "2026-12-10",
+      "blockedBy": "bkind.2"
+    },
+    {
+      "state": "buildable",
+      "text": "Check the expense report reads one line per category afterwards, and that kindsFor() still offers only what the login's cards allow",
+      "since": "2026-12-10",
+      "blockedBy": "bkind.2"
     }
   ]
 }
