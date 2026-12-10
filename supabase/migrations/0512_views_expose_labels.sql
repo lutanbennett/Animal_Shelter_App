@@ -23,7 +23,7 @@ as $$
                 from jsonb_each(coalesce(p_labels, '{}'::jsonb)) e
                where jsonb_typeof(e.value) = 'object' and e.value <> '{}'::jsonb), '{}'::jsonb),
     '{}'::jsonb)
-$;
+$$;
 
 -- private functions get no execute by default here (see approved_translations): the definers that run the views and my_permissions() need it.
 revoke all on function private.labels_keep(jsonb) from public;
