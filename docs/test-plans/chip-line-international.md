@@ -22,8 +22,8 @@
 
 ## 2. Automated gates
 
-- [ ] `node scripts/worktree.mjs sync` — pending: run before the PR
-- [ ] `node scripts/gates.mjs` — pending: run before the PR
+- [x] `node scripts/worktree.mjs sync` — merged origin/main; one conflict in docs/backlog-tasks.json, resolved by marking main's stream task done
+- [x] `node scripts/gates.mjs`, after the merge: `gates: typecheck=0 lint=0 test=0 build=0`
 - [ ] CI green on the PR — pending: PR not yet open
 
 ## 3. Schema and data — *skip if no migration*
@@ -69,7 +69,7 @@
 
 - [x] The pages nearest the change still work — rest of /adopt/international renders unchanged
 - [ ] Shared file touched checked from a second page — n/a: dictionaries only feed this starter text
-- [ ] Nothing merged from `main` during `sync` was broken — pending: after sync
+- [x] Nothing merged from `main` during `sync` was broken — gates green after the merge
 
 ## 7. Documentation
 
