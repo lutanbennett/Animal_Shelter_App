@@ -11,7 +11,7 @@
 | PR | pending: number is known once opened |
 | Tested by / date | Claude / 2026-12-10 |
 | Carries a migration? | yes: 0512 |
-| Tested at SHA | pending: filled when the PR is opened |
+| Tested at SHA | 7ed7ad919 |
 
 ## 1. Scope and risk
 
@@ -22,8 +22,8 @@
 
 ## 2. Automated gates
 
-- [x] `node scripts/worktree.mjs sync` — pending: run before the PR; see PR body
-- [x] `node scripts/gates.mjs` — pending: see PR body for the printed closing lines
+- [x] `node scripts/worktree.mjs sync` — origin/main merged; one conflict in docs/backlog-tasks.json resolved by hand
+- [x] `node scripts/gates.mjs` — typecheck=0 lint=0 test=0 build=0
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
 
 ## 3. Schema and data
@@ -71,7 +71,7 @@
 
 - [x] The pages nearest the change still work — n/a in effect: every existing output is unchanged; views read without error under anon and authenticated
 - [ ] Shared file touched checked from a second page — n/a: none
-- [x] Nothing merged from `main` during `sync` was broken — pending: checked at sync
+- [x] Nothing merged from `main` during `sync` was broken — gates run after the merge
 
 ## 7. Documentation
 
