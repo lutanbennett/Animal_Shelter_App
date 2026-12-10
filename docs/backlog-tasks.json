@@ -820,30 +820,6 @@
       "since": "2026-12-09"
     }
   ],
-  "dsxal": [
-    {
-      "done": "2026-12-10",
-      "text": "Counted on production 2026-12-10: 308 rows, desexed yes 12, no 2, unknown 294. Of the 14 non-null, 8 are the Sample yard demo rows (6 yes, 2 no) - so only 6 real residents carry a deliberate value and NO real resident reads no. By zone, live residents: Cat 5, Front 37, House 50, Left 72, Main 63, Middle 20, Right 38 (285 total, 5 yes / 280 unknown); Lifecycle holds 1 Adopted and 14 Deceased; Sample yard 8"
-    },
-    {
-      "done": "2026-12-10",
-      "text": "Read off production 2026-12-10: SIX residents have Moo in the name and TWO are called Moo Ping - R-0178 Moo Ping (Lek) / little, in Main Zone / Enclosure 1 (Main Room), and R-0183 Moo Ping (big), in Main Zone / Enclosure 2 (Main Room Garden). The Director's own words select R-0178 on two counts (little, and the Main Room); both read desexed unknown today. Eighteen residents sit in a Main Zone enclosure whose name contains Main. Lutan to confirm R-0178 before anything runs (task below)"
-    },
-    {
-      "state": "decision",
-      "by": "lutan",
-      "text": "Say which residents \"everyone else\" means",
-      "detail": "Say which residents \"everyone else\" means: (a) every resident currently in the shelter, (b) every record ever held, or (c) only the ones currently unknown, leaving every deliberate yes or no alone. AND confirm the exclusion is R-0178 Moo Ping (Lek), in Enclosure 1 (Main Room) - there is a second Moo Ping (R-0183, big, Main Room Garden). Measured 2026-12-10: no REAL resident reads no, so (a) and (c) differ only over the 8 Sample yard demo rows and the 14 Deceased; recommend (c) plus leaving Sample yard and Lifecycle alone",
-      "since": "2026-12-09"
-    },
-    {
-      "state": "buildable",
-      "text": "Write and run a one-off script in correct-resident.mjs's shape - dry run by…",
-      "detail": "Write and run a one-off script in correct-resident.mjs's shape - dry run by default, a receipt of every row it would change written FIRST, then --apply --confirm",
-      "blockedBy": "dsxal.1",
-      "since": "2026-12-09"
-    }
-  ],
   "fr2vp": [
     {
       "state": "lutan",
