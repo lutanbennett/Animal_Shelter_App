@@ -824,11 +824,14 @@
   "mdryr": [
     {
       "text": "Add a credential-free structural lint for migration SQL (balanced dollar-quote tags, no bare $;) as a blocking CI job",
-      "state": "buildable",
-      "since": "2026-12-10"
+      "done": "2026-12-10"
     },
     {
       "text": "Decide between a scheduled dry-run against dev and a per-migration checksum, given that a public repo's CI must not hold a dev credential (#1573)",
+      "done": "2026-12-10"
+    },
+    {
+      "text": "Build per-migration checksum in schema_migrations (own small schema PR) so apply-migrations --status flags an edited applied file; see docs/decisions/2026-12-10-migration-sql-checksum-over-dry-run.md",
       "state": "buildable",
       "since": "2026-12-10"
     }
