@@ -277,5 +277,6 @@
   "blimp": "Importer for the 1,100 bills",
   "mtred": "Capture utility meter readings",
   "bkind": "Bill category without delivery",
-  "shcon": "Constraints shelters cannot meet"
+  "shcon": "Constraints shelters cannot meet",
+  "dtreq": "Dates required, blank by default"
 }
