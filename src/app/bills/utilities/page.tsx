@@ -30,7 +30,12 @@ export default async function UtilitiesPage() {
   const { t, locale } = await getT();
   const u = t.bills.utilities;
 
-  const [billsResult, kindsResult, premisesResult, accountsResult] = await Promise.all([
+  const [billsResult, kindsResult, premisesResult, accountsResult, readingsResult] = await Promise.all([
+    supabase
+      .from("meter_readings")
+      .select("id, account_id, utility_bill_id, period_end, units_used, closing_reading, opening_reading, unit_label")
+      .order("period_end", { ascending: false })
+      .returns<{ id: string; account_id: string; utility_bill_id: string | null; period_end: string; units_used: number | string | null; closing_reading: number | string | null; opening_reading: number | string | null; unit_label: string | null }[]>(),
     supabase
       .from("utility_bills")
       .select("id, kind_id, premises_id, account_id, bill_date, bill_period, date_precision, covers_month, amount, note")
@@ -96,6 +101,52 @@ export default async function UtilitiesPage() {
         accounts={accounts}
         today={todayIso()}
       />
+
+      <section className="flex flex-col gap-2">
+        <h2 className="text-lg font-semibold text-foreground">{u.reportTitle}</h2>
+        <p className="text-sm text-muted">{u.reportSubtitle}</p>
+        {readingsResult.error && <p className="text-sm text-danger">{readingsResult.error.message}</p>}
+        {meters.length === 0 ? (
+          <p className="text-sm text-muted">{u.reportNone}</p>
+        ) : (
+          <div className="overflow-x-auto rounded-lg border border-border">
+            <table className="w-full text-sm">
+              <thead className="bg-surface-hover text-left text-muted">
+                <tr>
+                  <th className="px-3 py-2 font-medium">{u.reportProperty}</th>
+                  <th className="px-3 py-2 font-medium">{u.reportMeter}</th>
+                  {readMonths.map((m) => (
+                    <th key={m} className="px-3 py-2 text-right font-medium">{formatMonth(m + "-01", locale, true)}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {meters.map((a) => (
+                  <tr key={a.id} className="border-t border-border">
+                    <td className="px-3 py-2 text-foreground">{(a.premisesId && placeName.get(a.premisesId)) || u.reportNoProperty}</td>
+                    <td className="px-3 py-2 text-foreground">{a.name}</td>
+                    {readMonths.map((m) => {
+                      const r = readings.find((x) => x.account_id === a.id && x.period_end.startsWith(m));
+                      const units = r ? unitsOf(r) : null;
+                      const cost = r?.utility_bill_id ? billAmount.get(r.utility_bill_id) : undefined;
+                      return (
+                        <td key={m} className="px-3 py-2 text-right text-foreground">
+                          {units == null ? "—" : (
+                            <>
+                              {nf.format(units)}{r?.unit_label ? " " + r.unit_label : ""}
+                              {cost != null && units > 0 && <span className="block text-xs text-muted">{u.reportCostPerUnit}: {formatBahtExact(cost / units, locale)}</span>}
+                            </>
+                          )}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
 
       {months.length === 0 ? (
         <p className="text-sm text-muted">{u.none}</p>
