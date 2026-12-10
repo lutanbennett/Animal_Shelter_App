@@ -26,6 +26,7 @@
     }
   ],
   "otherDriveWriters": [
+    { "file": "scripts/load-bills-inbox.mjs", "reason": "Read-only on Drive: lists a folder of bill photos and attaches them where they are, as shelter data in the database (#blimp); writes nothing to Drive." },
     { "file": "scripts/lib/backup-folder.mjs", "reason": "The lookup and the flag-only creation of the Backups folder for scripts/backup.mjs, whose platformPaths entry (/Admin/Backups) says where the files live (#bkwho)." },
     { "file": "scripts/lib/google-identity.mjs", "reason": "Read-only: a token refresh and one Drive about GET to tell whether two tokens are the same account; writes nothing." },
     { "file": "scripts/backfill-file-sizes.mjs", "reason": "Read-only on Drive: lists one shelter tree to record file sizes in the database (#shqta); writes nothing to Drive." },
