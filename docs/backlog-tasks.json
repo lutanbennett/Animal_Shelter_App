@@ -869,5 +869,24 @@
       "state": "buildable",
       "since": "2026-12-10"
     }
+  ],
+  "pjdat": [
+    {
+      "text": "Schema: a date column on project_folders, nullable so nothing is forced",
+      "state": "buildable",
+      "since": "2026-12-10"
+    },
+    {
+      "text": "Ask for it when a project space is created, and derive the Drive folder name as <YYYY-MM-DD> <name>",
+      "state": "buildable",
+      "since": "2026-12-10",
+      "blockedBy": "pjdat.1"
+    },
+    {
+      "text": "Decide: do nested project folders take a date, and are the three existing folders backfilled from their own names?",
+      "state": "decision",
+      "by": "lutan",
+      "since": "2026-12-10"
+    }
   ]
 }

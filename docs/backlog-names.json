@@ -271,5 +271,6 @@
   "bkpct": "Progress indicator per user story",
   "fr2vp": "FR205 VPN as the way in",
   "mdryr": "CI never parses migration SQL",
-  "bwvis": "Blood test without a visit"
+  "bwvis": "Blood test without a visit",
+  "pjdat": "Date on a project space"
 }
