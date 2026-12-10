@@ -17,8 +17,8 @@ import { driveImageUrl, type PhotoWidth } from "@/lib/google/drive-client";
  */
 const SRCSET_WIDTHS: PhotoWidth[] = [400, 800, 1200];
 
-export function publicPhotoSrcSet(fileId: string): string {
-  return SRCSET_WIDTHS.map((w) => `${driveImageUrl(fileId, w)} ${w}w`).join(", ");
+export function publicPhotoSrcSet(fileId: string, prefix = ""): string {
+  return SRCSET_WIDTHS.map((w) => `${prefix}${driveImageUrl(fileId, w)} ${w}w`).join(", ");
 }
 
 export function PublicPhoto({
@@ -28,6 +28,7 @@ export function PublicPhoto({
   fallback = 800,
   priority = false,
   className = "",
+  prefix = "",
 }: {
   fileId: string;
   alt: string;
@@ -37,9 +38,11 @@ export function PublicPhoto({
   fallback?: PhotoWidth;
   priority?: boolean;
   className?: string;
+  /** "/<number>" on the tag host (src/lib/tags/tag-host-request.ts), so the photo route is reached there. */
+  prefix?: string;
 }) {
-  const src = driveImageUrl(fileId, fallback);
-  const srcSet = publicPhotoSrcSet(fileId);
+  const src = `${prefix}${driveImageUrl(fileId, fallback)}`;
+  const srcSet = publicPhotoSrcSet(fileId, prefix);
   if (priority) {
     preload(src, { as: "image", imageSrcSet: srcSet, imageSizes: sizes, fetchPriority: "high" });
   }

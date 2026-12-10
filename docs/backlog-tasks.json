@@ -644,10 +644,10 @@
   ],
   "tgdom": [
     {
-      "state": "buildable",
       "text": "Print tag and card links on the shelter's own cooperjaidee.org subdomain, and…",
       "detail": "Print tag and card links on the shelter's own cooperjaidee.org subdomain, and serve /e/ and /r/ there directly instead of bouncing to its primary host",
-      "since": "2026-12-09"
+      "since": "2026-12-09",
+      "done": "2026-12-10"
     },
     {
       "state": "lutan",

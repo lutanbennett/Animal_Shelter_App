@@ -1,7 +1,6 @@
 import "server-only";
-import { isSiteHostname } from "@/lib/site-hosts";
 import { getPublicOrigin } from "@/lib/site-origin";
-import { forwardHost, servesShelter } from "./hosts";
+import { servesShelter } from "./hosts";
 import { servingAddresses, type ServingAddresses } from "./shelter-addresses";
 
 /** Remembered for a minute per host, so a list of tags or a burst of scans asks once. */
@@ -15,6 +14,9 @@ async function answers(host: string, shelterId: string): Promise<boolean> {
   probes.set(key, { ok, until: Date.now() + 60_000 });
   return ok;
 }
+
+/** The first label of the tag host; worker/tag-host.mjs builds the same name from PLATFORM_HOST. */
+const TAG_HOST_LABEL = "tg";
 
 const fallback = async () => (await getPublicOrigin())?.origin ?? null;
 
@@ -39,15 +41,3 @@ export async function getShareOrigin(): Promise<string | null> {
   return a?.tagHost ? `https://${a.tagHost}` : fallback();
 }
 
-/**
- * For a scan of /r/ or /e/ (src/proxy.ts): the shelter's own address when the request came in on its platform host and
- * that address is serving it, else null. Asked in the proxy, BEFORE the sign-in gate: a shelter with its website closed
- * must still send staff to the address they are signed in on, not to a sign-in page on the platform host.
- */
-export async function ownAddressFor(host: string | null, shelterId: string | null): Promise<string | null> {
-  // No shelter or a configured address: never a platform host, so nothing is read.
-  if (!host || !shelterId || isSiteHostname(host)) return null;
-  const a = await servingAddresses(shelterId);
-  if (!a) return null;
-  return forwardHost(host, a, a.platformDomain, (own) => answers(own, a.shelterId));
-}

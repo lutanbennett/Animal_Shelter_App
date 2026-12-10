@@ -1,25 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { forwardHost, servesShelter, shelterAddresses } from "./hosts.ts";
-import { residentTagPath } from "./links.ts";
+import { servesShelter, shelterAddresses } from "./hosts.ts";
 
 const D = "platform.example";
 const row = (host, extra = {}) => ({ host, is_primary: false, attach_to_worker: false, created_at: "2026-01-01", ...extra });
 const born = row(`paws.${D}`, { attach_to_worker: true });
 const before = [born, row("old-site.example", { is_primary: true })];
-const after = [born, row("new-site.example", { is_primary: true })];
-const yes = async () => true;
-const no = async () => false;
-const tagUrl = (rows, key = "paws") => `https://${shelterAddresses(rows, key, D).tagHost}${residentTagPath("R-0042")}`;
-
-test("an old /r/<code> tag is the same address after the shelter changes its public domain", async () => {
-  const printed = tagUrl(before);
-  assert.equal(printed, `https://paws.${D}/r/R-0042`);
-  assert.equal(tagUrl(after), printed);
-  const { host } = new URL(printed);
-  assert.equal(await forwardHost(host, shelterAddresses(after, "paws", D), D, yes), "new-site.example");
-  assert.equal(await forwardHost(host, shelterAddresses(after, "paws", D), D, no), null);
-});
 
 test("the tag host and the shelter's own host are two different values", () => {
   assert.deepEqual(shelterAddresses(before, "paws", D), { tagHost: `paws.${D}`, ownHost: "old-site.example" });
@@ -34,11 +20,6 @@ test("renaming the key moves no tag; mapping the new name's host does, and the o
 test("a platform host not marked to attach is never printed", () => {
   assert.equal(shelterAddresses([row(`paws.${D}`)], "paws", D).tagHost, null);
   assert.equal(shelterAddresses(before, "paws", null).tagHost, null);
-});
-
-test("no forwarding from the shelter's own address, or with no own address", async () => {
-  assert.equal(await forwardHost("old-site.example", shelterAddresses(before, "paws", D), D, yes), null);
-  assert.equal(await forwardHost(`paws.${D}`, shelterAddresses([born], "paws", D), D, yes), null);
 });
 
 test("an address answers only when it gives back this shelter", async () => {

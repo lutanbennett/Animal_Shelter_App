@@ -446,6 +446,11 @@
       "guard": "Worker only. Reads one function and writes nothing; strips any x-shelter-id the visitor sent; a failed lookup sends no header, so the database returns no rows. Grants no access to anyone."
     },
     {
+      "file": "worker/tag-host.mjs",
+      "for": "Serves the tag host (tg.<platform domain>): asks resolve_shelter_by_number(p_number) (0513, executable by service_role only) which shelter a printed tag number belongs to, then hands the scan to the same two public pages (#tgdom).",
+      "guard": "Worker only. Reads one function and writes nothing; serves only /<number>/e/<code>, /<number>/r/<code> and the page photo, and every other path is a 404 in the Worker, so it cannot browse a locked website. The pages behind it read the same public views as before, so a stranger sees no more. Grants no access to anyone."
+    },
+    {
       "file": "worker/heartbeat.mjs",
       "for": "Writes one 'the trigger fired' row to status_alert_runs each time the 15-minute cron runs, so a dead cron can be told from a skipped stage.",
       "guard": "Worker only. Writes and patches only status_alert_runs; grants no access to anyone."

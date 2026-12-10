@@ -19,6 +19,8 @@ import { createClient } from "@/lib/supabase/server";
 import { driveImageUrl } from "@/lib/google/drive-client";
 import { getT } from "@/lib/i18n/get-t";
 import { getSiteOrigin } from "@/lib/site-origin";
+import { getShareOrigin } from "@/lib/tags/origin";
+import { tagHostPrefix } from "@/lib/tags/tag-host-request";
 import { localizedField } from "@/lib/translations/localize";
 import {
   compatibilityLabel,
@@ -200,11 +202,16 @@ export default async function ResidentCardPage(props: PageProps<"/r/[code]">) {
   // Once adopted: the news the adopter agreed to share, from the public view only.
   const stories = resident.status === "Adopted" ? await loadPublicStoriesFor(supabase, resident.id) : [];
 
-  const signInHref = `/login?next=${encodeURIComponent(residentTagPath(code))}`;
+  // On the tag host (#tgdom) only a tag page and its photo are served: links into the shelter go to its own address, and the site
+  // header and footer, whose links all point at pages that host does not serve, are left off.
+  const prefix = await tagHostPrefix();
+  const onTagHost = prefix !== "";
+  const appBase = onTagHost ? ((await getShareOrigin()) ?? "") : "";
+  const signInHref = `${appBase}/login?next=${encodeURIComponent(residentTagPath(code))}`;
 
   return (
     <main className="flex flex-1 flex-col">
-      <PublicHeader />
+      {!onTagHost && <PublicHeader />}
 
       <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 px-6 py-10 sm:px-12">
         {!user && (
@@ -220,7 +227,7 @@ export default async function ResidentCardPage(props: PageProps<"/r/[code]">) {
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-2">
           {resident.profile_photo_drive_file_id ? (
             <img
-              src={driveImageUrl(resident.profile_photo_drive_file_id, 1200)}
+              src={`${prefix}${driveImageUrl(resident.profile_photo_drive_file_id, 1200)}`}
               alt={resident.name}
               className="aspect-square w-full rounded-[20px] border border-border object-cover"
             />
@@ -265,6 +272,7 @@ export default async function ResidentCardPage(props: PageProps<"/r/[code]">) {
                         alt={t.adopt.successStories.photoAlt(resident.name)}
                         sizes="(min-width: 640px) 380px, 100vw"
                         className="object-cover"
+                        prefix={prefix}
                       />
                     </div>
                     {story.story && (
@@ -346,7 +354,7 @@ export default async function ResidentCardPage(props: PageProps<"/r/[code]">) {
 
             {resident.is_public_visible && resident.status === "Resident" && (
               <Link
-                href={`/adopt/${resident.id}`}
+                href={`${appBase}/adopt/${resident.id}`}
                 className="w-fit rounded bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary-hover"
               >
                 {c.fullProfile(resident.name)}
@@ -392,7 +400,7 @@ export default async function ResidentCardPage(props: PageProps<"/r/[code]">) {
         )}
       </div>
 
-      <PublicFooter />
+      {!onTagHost && <PublicFooter />}
     </main>
   );
 }
