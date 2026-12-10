@@ -234,10 +234,10 @@
   ],
   "stgor": [
     {
-      "state": "buildable",
-      "text": "Read one real sweep report",
-      "detail": "Read one real sweep report — staged-orphan-sweep has run daily and was ok 15h before 2026-12-09",
-      "since": "2026-12-09"
+      "state": "event",
+      "text": "Read one real sweep report — no orphan can be 30 days old before about 2026-01-04",
+      "detail": "Measured 2026-12-10: the sweep's age is MIN_AGE_DAYS = 30 (scripts/lib/staged-orphans.mjs) and the staging itself shipped 2026-12-05 (#2087), so the oldest possible orphan today is five days old and every report must read zero. docs/decisions/2026-12-06-staged-orphan-sweep.md says so in its own last line: \"waiting on time: once an orphan is 30 days old, read one report\". It was offered as a stream on 2026-12-10 and withdrawn for this reason. Nothing to build until then; a report read before then proves nothing",
+      "since": "2026-12-10"
     },
     {
       "state": "buildable",
