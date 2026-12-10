@@ -15,6 +15,11 @@
 //       default, --apply --confirm to commit. Its receipt is written FIRST to the main checkout's gitignored .local/, named
 //       for the database and resident. See RESTORE A DEATH at the foot of this file.
 //
+//   node scripts/correct-resident.mjs --env production --desex-all --shelter lanna --statuses Resident,Deceased --except R-0178 --siblings-checked [--apply --confirm <row count>]
+//       the third job (backlog #dsxal): record every resident of ONE shelter, in the named statuses, whose desexed field is blank
+//       (null) as desexed, bar the named exceptions. Same shape: dry run by default, receipt in the main checkout's gitignored .local/,
+//       --apply --confirm <the row count the dry run printed>. See DESEX ALL at the foot of this file.
+//
 // Without --env it works on the test database, as the other scripts do.
 //
 // WHO RUNS IT. Lutan asks a chat in plain words ("delete R-0208, it's a
@@ -102,8 +107,8 @@ const value = (name) => {
   return i >= 0 ? (args[i + 1] ?? null) : null;
 };
 
-const VALUED = ["--remove", "--keep", "--receipt", "--confirm", "--copy", "--restore-death", "--date"];
-const KNOWN = new Set([...VALUED, "--apply", "--force-names", "--enclosure-moves", "--drive-trashed", "--merge-into", "--leave-cascade"]);
+const VALUED = ["--remove", "--keep", "--receipt", "--confirm", "--copy", "--restore-death", "--date", "--desex-all", "--shelter", "--statuses", "--except"];
+const KNOWN = new Set([...VALUED, "--apply", "--force-names", "--enclosure-moves", "--drive-trashed", "--merge-into", "--leave-cascade", "--siblings-checked"]);
 const unknown = args.filter((a, i) => a.startsWith("--") && !KNOWN.has(a) && !VALUED.includes(args[i - 1]));
 if (unknown.length) {
   console.error(`Unknown option(s): ${unknown.join(" ")}. See the top of scripts/correct-resident.mjs.`);
@@ -170,6 +175,29 @@ const copyFields = (value("--copy") ?? "")
 const restoreCode = code(value("--restore-death"));
 const restoreDate = value("--date");
 const leaveCascade = flag("--leave-cascade");
+
+// The third mode (backlog #dsxal): record a whole shelter's residents as desexed. See DESEX ALL below.
+const desexAll = flag("--desex-all");
+const desexShelter = value("--shelter");
+const desexStatuses = (value("--statuses") ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+const desexExcept = (value("--except") ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+const siblingsChecked = flag("--siblings-checked");
+if (desexAll) {
+  if (removeCode || keepCode || restoreCode || copyFields.length) {
+    console.error("--desex-all is its own job: do not combine it with --remove, --keep, --copy or --restore-death.");
+    process.exit(2);
+  }
+  if (!desexShelter || !desexStatuses.length) {
+    console.error("--desex-all needs --shelter <shelters.key> and --statuses <Resident,Deceased,...>: it never guesses a shelter or a status.");
+    process.exit(2);
+  }
+  const okStatus = ["Resident", "Deceased", "Hospitalised", "Fostered", "Adopted", "Outreach"];
+  const badStatus = desexStatuses.filter((x) => !okStatus.includes(x));
+  if (badStatus.length) {
+    console.error(`Unknown status(es) ${badStatus.join(", ")}. The statuses are: ${okStatus.join(", ")}.`);
+    process.exit(2);
+  }
+}
 if (flag("--restore-death") && !restoreCode) {
   console.error("--restore-death needs a resident code, for example --restore-death R-0323.");
   process.exit(2);
@@ -185,7 +213,7 @@ if (restoreCode && !/^\d{4}-\d{2}-\d{2}$/.test(restoreDate ?? "")) {
   );
   process.exit(2);
 }
-if (!restoreCode && (!removeCode || !keepCode)) {
+if (!desexAll && !restoreCode && (!removeCode || !keepCode)) {
   console.error(
     "Say which resident to remove and which one it duplicates, by code:\n" +
       "  node scripts/correct-resident.mjs --remove R-0240 --keep R-0220\n" +
@@ -194,7 +222,7 @@ if (!restoreCode && (!removeCode || !keepCode)) {
   );
   process.exit(2);
 }
-if (!restoreCode && removeCode === keepCode) {
+if (!desexAll && !restoreCode && removeCode === keepCode) {
   console.error(`--remove and --keep are both ${removeCode}.`);
   process.exit(2);
 }
@@ -226,7 +254,7 @@ if (!rightDatabase) {
   console.error(`Refusing: NEXT_PUBLIC_SUPABASE_URL (${url ?? "not set"}) is not the ${live ? "live" : "test"} database.`);
   process.exit(2);
 }
-if (live && apply && code(value("--confirm")) !== (restoreCode ?? removeCode)) {
+if (live && apply && !desexAll && code(value("--confirm")) !== (restoreCode ?? removeCode)) {
   console.error(
     `Refusing: changing the LIVE database needs --confirm ${restoreCode ?? removeCode} as well as --apply.\n` +
       "Run it without --apply first; the dry run prints the exact line.",
@@ -247,6 +275,22 @@ const desktop = [join(homedir(), "OneDrive", "Desktop"), join(homedir(), "Deskto
 function receiptFile() {
   if (value("--receipt")) return resolve(value("--receipt"));
   const stamp = new Date().toISOString().slice(0, 10);
+  if (desexAll) {
+    let mainCheckout = null;
+    try {
+      const common = execFileSync("git", ["rev-parse", "--path-format=absolute", "--git-common-dir"], { encoding: "utf8" }).trim();
+      mainCheckout = dirname(common);
+    } catch {
+      // not in a git checkout: fall through to the Desktop
+    }
+    const dir = mainCheckout ? join(mainCheckout, ".local") : desktop;
+    mkdirSync(dir, { recursive: true });
+    // The name says it holds production data: the repo is public and .local/ is gitignored.
+    const base = join(dir, `${live ? "production" : "test"}-RESIDENT-DATA-desex-all-${desexShelter}-${apply ? "before" : "dryrun"}-${stamp}`);
+    let path = `${base}.json`;
+    for (let n = 2; existsSync(path); n++) path = `${base}-${n}.json`;
+    return path;
+  }
   if (restoreCode) {
     // The restore mode's receipt goes to the main checkout's gitignored .local/ (the item's own wording), named for the
     // database and the resident. Found from git's common dir, so it is the same folder from any worktree. The repo is
@@ -339,7 +383,9 @@ const residentSql = (c) =>
   `(select to_jsonb(r) || jsonb_build_object('place', ${placeSql("r.id")}, 'deceased', resident_is_deceased(r.id)) from residents r where r.resident_code = ${q(c)})`;
 
 console.log(
-  restoreCode
+  desexAll
+    ? `\nRecord every ${desexStatuses.join("/")} resident of ${desexShelter} as desexed, except ${desexExcept.join(", ") || "none"} — ${dbLabel} (${projectRef})`
+    : restoreCode
     ? `\nRestore the withdrawn death of ${restoreCode} (originally ${restoreDate}) — ${dbLabel} (${projectRef})`
     : `\nRemove ${removeCode}, keep ${keepCode} — ${dbLabel} (${projectRef})`,
 );
@@ -348,7 +394,7 @@ console.log(
 // assertion on Windows while fetch still holds a socket (load-residents.mjs
 // has the same note). So the rest sets process.exitCode and returns instead.
 try {
-  await (restoreCode ? runRestoreDeath() : run());
+  await (desexAll ? runDesexAll() : restoreCode ? runRestoreDeath() : run());
 } catch (error) {
   console.error(`\nCould not read the database: ${error.message}\nNothing was changed.`);
   process.exitCode = 1;
@@ -835,4 +881,166 @@ end $$;`;
   }
   const [after] = await query(`select json_build_object('resident', ${residentSql(restoreCode)}) as data`);
   console.log(`\n${restoreCode} now ${after.data.resident.deceased ? "reads deceased (restored)" : "DOES NOT READ DECEASED — check by hand"}; place: ${after.data.resident.place ?? "none"}.`);
+}
+
+// ---------------------------------------------------------------------------
+// DESEX ALL (--desex-all) — backlog #dsxal, 2026-12-10
+// ---------------------------------------------------------------------------
+//
+// The Director said every resident is desexed bar one (decisions/2026-12-10-desex-all-residents.md). This records that in bulk.
+//
+//   Scope       ONE shelter, by shelters.key, resolved to its id; every row is matched on residents.shelter_id. Never by zone name.
+//   Statuses    --statuses names the current statuses to write (resident_current_state.current_status), so the next shelter's answer
+//               is its own and nothing is hard-coded to this shelter's.
+//   Only blank  is_desexed is null. A deliberate true or false is never touched, and the run says how many it skipped.
+//   Exceptions  --except takes codes. If another resident of the shelter shares an excepted resident's name (the part before any
+//               bracket), the run REFUSES until --siblings-checked says the codes listed are the intended ones: that is the two
+//               Moo Pings, built in rather than remembered.
+//   Deceased    a deceased resident's record is read-only (enforce_deceased_lock, 0026/0052) and is_desexed is not an open column.
+//               Only when Deceased is among --statuses does the write set app.deceased_lock_bypass for this one transaction (the
+//               setting the death workflow itself uses), and the same statement can only change is_desexed (checked after).
+//   Token       --apply --confirm <the number of rows the dry run printed>; a mismatch refuses.
+//   Receipt     every row it is about to change, before the write, in the main checkout's gitignored .local/. A dry run writes one too.
+async function runDesexAll() {
+  const [found] = await query(`select json_build_object(
+    'shelter', (select to_jsonb(s) from shelters s where s.key = ${q(desexShelter)}),
+    'rows', coalesce((select json_agg(json_build_object(
+        'id', r.id, 'resident_code', r.resident_code, 'name', r.name, 'thai_name', r.thai_name, 'shelter_id', r.shelter_id,
+        'shelter_key', s.key, 'is_desexed', r.is_desexed, 'status', c.current_status, 'is_public', r.is_public_visible,
+        'place', ${placeSql("r.id")}) order by r.resident_code)
+      from residents r
+      left join shelters s on s.id = r.shelter_id
+      left join resident_current_state c on c.resident_id = r.id), '[]'::json)
+  ) as data`);
+  const { shelter, rows } = found.data;
+  const refusals = [];
+  if (!shelter) {
+    console.error(`There is no shelter with key "${desexShelter}" in the ${dbLabel}.\nNothing was changed.`);
+    process.exitCode = 1;
+    return;
+  }
+  const label = (r) => `${r.resident_code}  ${r.name}${r.thai_name ? ` (${r.thai_name})` : ""}`;
+  const base = (n) => n.split("(")[0].trim().toLowerCase();
+  const inShelter = rows.filter((r) => r.shelter_id === shelter.id);
+  const others = rows.filter((r) => r.shelter_id !== shelter.id);
+
+  const exceptRows = [];
+  for (const c of desexExcept) {
+    const cc = code(c);
+    const hit = cc && inShelter.find((r) => r.resident_code === cc);
+    if (!hit) {
+      refusals.push(`--except ${c}: no resident with that code in ${desexShelter}. Exceptions are given by code.`);
+      continue;
+    }
+    exceptRows.push(hit);
+    const twins = inShelter.filter((r) => r.id !== hit.id && base(r.name) === base(hit.name));
+    if (twins.length && !siblingsChecked) {
+      refusals.push(
+        `--except ${cc} (${hit.name}): ${twins.length} other resident(s) here share that name: ${twins.map((t) => t.resident_code).join(", ")}. ` +
+          `Only ${cc} is excluded and the others WILL be written. If that is right, add --siblings-checked.`,
+      );
+    }
+    for (const t of twins) console.log(`  (same name as the exception, NOT excluded: ${label(t)}, now ${t.status}, desexed ${t.is_desexed ?? "unknown"})`);
+  }
+
+  const exceptIds = new Set(exceptRows.map((r) => r.id));
+  const todo = inShelter.filter((r) => desexStatuses.includes(r.status) && r.is_desexed === null && !exceptIds.has(r.id));
+  const skipSet = inShelter.filter((r) => desexStatuses.includes(r.status) && r.is_desexed !== null && !exceptIds.has(r.id));
+  const skipStatus = inShelter.filter((r) => !desexStatuses.includes(r.status) && !exceptIds.has(r.id));
+  const nonNullStatus = todo.filter((r) => !r.status);
+  if (nonNullStatus.length) refusals.push(`${nonNullStatus.length} row(s) have no current status; refusing to guess.`);
+
+  const byStatus = (list) => {
+    const m = {};
+    for (const r of list) m[r.status ?? "none"] = (m[r.status ?? "none"] ?? 0) + 1;
+    return Object.entries(m).map(([k, v]) => `${k} ${v}`).join(", ") || "none";
+  };
+  console.log(`\nShelter ${shelter.key} (${shelter.id}): ${inShelter.length} residents in all.`);
+  console.log(`  will be written (blank → desexed yes): ${todo.length}  [${byStatus(todo)}]`);
+  console.log(`  excluded by name (--except): ${exceptRows.map(label).join("; ") || "none"}`);
+  console.log(`  not written, desexed already set: ${skipSet.length}${skipSet.length ? " — " + skipSet.map((r) => `${r.resident_code} ${r.name} (${r.is_desexed ? "yes" : "no"})`).join("; ") : ""}`);
+  console.log(`  not written, other status: ${skipStatus.length} [${byStatus(skipStatus)}]${skipStatus.length ? " — " + skipStatus.map(label).join("; ") : ""}`);
+  console.log(`  not written, another shelter's: ${others.length}${others.length ? " — " + others.map((r) => `${r.shelter_key ?? "no shelter"} ${r.resident_code} ${r.name}`).join("; ") : ""}`);
+
+  if (!todo.length && !refusals.length) refusals.push("Nothing to write: no resident matches.");
+  if (todo.some((r) => r.shelter_id !== shelter.id)) refusals.push("A row to write is not in the named shelter. (should be impossible)");
+  if (apply && String(value("--confirm")) !== String(todo.length)) {
+    refusals.push(`--apply needs --confirm ${todo.length} (the number of rows this run will change); you gave "${value("--confirm") ?? "nothing"}".`);
+  }
+  if (refusals.length) {
+    console.error(`\nNot done — ${refusals.length} reason(s):`);
+    for (const r of refusals) console.error(`  - ${r}`);
+    console.error("\nNothing was changed.");
+    process.exitCode = 1;
+    return;
+  }
+
+  const receipt = {
+    note: `Rows changed by scripts/correct-resident.mjs --desex-all: is_desexed null → true. HOLDS REAL RESIDENT DATA; never commit it.`,
+    written_at: new Date().toISOString(),
+    database: `${dbLabel} (${projectRef})`,
+    command: `node scripts/correct-resident.mjs ${process.argv.slice(2).join(" ")}`,
+    dry_run: !apply,
+    shelter: { key: shelter.key, id: shelter.id },
+    statuses: desexStatuses,
+    excluded: exceptRows.map((r) => r.resident_code),
+    rows: todo.map((r) => ({
+      resident_code: r.resident_code, name: r.name, thai_name: r.thai_name, status: r.status, enclosure: r.place,
+      is_desexed_before: r.is_desexed, is_desexed_after: true,
+    })),
+  };
+  writeFileSync(receiptPath, `${JSON.stringify(receipt, null, 2)}\n`);
+  console.log(`\nReceipt written first: ${receiptPath}`);
+
+  const idList = `array[${todo.map((r) => q(r.id)).join(", ")}]::uuid[]`;
+  const bypass = desexStatuses.includes("Deceased") ? "perform set_config('app.deceased_lock_bypass', 'on', true);" : "";
+  const block = `do $$
+declare
+  v_n int;
+  v_before jsonb;
+begin
+  ${bypass}
+  -- Re-check inside the transaction: still blank, still this shelter, still exactly the rows read.
+  select count(*) into v_n from residents where id = any(${idList}) and shelter_id = ${q(shelter.id)}::uuid and is_desexed is null;
+  if v_n <> ${todo.length} then raise exception 'refused: % of the ${todo.length} rows are still blank and in the shelter', v_n; end if;
+  if exists (select 1 from residents where resident_code = any(array[${exceptRows.map((r) => q(r.resident_code)).join(", ")}]::text[]) and id = any(${idList})) then
+    raise exception 'refused: an excluded resident is in the write list';
+  end if;
+  select coalesce(jsonb_agg(to_jsonb(r) - 'is_desexed' - 'updated_at' order by r.id), '[]') into v_before from residents r where r.id = any(${idList});
+
+  update residents set is_desexed = true where id = any(${idList}) and is_desexed is null and shelter_id = ${q(shelter.id)}::uuid;
+  get diagnostics v_n = row_count;
+  if v_n <> ${todo.length} then raise exception 'expected to change ${todo.length} row(s), changed %', v_n; end if;
+
+  if (select coalesce(jsonb_agg(to_jsonb(r) - 'is_desexed' - 'updated_at' order by r.id), '[]') from residents r where r.id = any(${idList})) is distinct from v_before then
+    raise exception 'a column other than is_desexed changed';
+  end if;
+  ${bypass ? "perform set_config('app.deceased_lock_bypass', 'off', true);" : ""}
+end $$;`;
+
+  process.stdout.write(`\n${apply ? "Doing it" : "Trying it (rolled back)"} … `);
+  try {
+    await query(`begin;\n${block}\n${apply ? "commit" : "rollback"};`);
+    console.log("ok");
+  } catch (error) {
+    console.log("FAILED");
+    console.error(error.message);
+    console.error("Nothing was changed.");
+    process.exitCode = 1;
+    return;
+  }
+  if (!apply) {
+    const line = [
+      "node scripts/correct-resident.mjs", live ? "--env production" : "",
+      `--desex-all --shelter ${desexShelter} --statuses ${desexStatuses.join(",")}`,
+      desexExcept.length ? `--except ${desexExcept.join(",")}` : "", siblingsChecked ? "--siblings-checked" : "",
+      `--apply --confirm ${todo.length}`,
+    ].filter(Boolean).join(" ");
+    console.log(`\nNothing was changed; it runs cleanly. To do it:\n\n  ${line}\n`);
+    return;
+  }
+  const [after] = await query(`select json_build_object(
+    'still_blank', (select count(*) from residents where id = any(${idList}) and is_desexed is null),
+    'now_yes', (select count(*) from residents where id = any(${idList}) and is_desexed is true)) as data`);
+  console.log(`\nAfter: ${after.data.now_yes} of ${todo.length} read desexed yes, ${after.data.still_blank} still blank. Read the rows back before reporting done.`);
 }

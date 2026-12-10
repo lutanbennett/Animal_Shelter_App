@@ -812,26 +812,6 @@
       "since": "2026-12-09"
     }
   ],
-  "dsxal": [
-    {
-      "done": "2026-12-10",
-      "text": "Counted on production 2026-12-10: 308 rows, desexed yes 12, no 2, unknown 294. Of the 14 non-null, 8 are the Sample yard demo rows (6 yes, 2 no) - so only 6 real residents carry a deliberate value and NO real resident reads no. By zone, live residents: Cat 5, Front 37, House 50, Left 72, Main 63, Middle 20, Right 38 (285 total, 5 yes / 280 unknown); Lifecycle holds 1 Adopted and 14 Deceased; Sample yard 8"
-    },
-    {
-      "done": "2026-12-10",
-      "text": "Read off production 2026-12-10: SIX residents have Moo in the name and TWO are called Moo Ping - R-0178 Moo Ping (Lek) / little, in Main Zone / Enclosure 1 (Main Room), and R-0183 Moo Ping (big), in Main Zone / Enclosure 2 (Main Room Garden). The Director's own words select R-0178 on two counts (little, and the Main Room); both read desexed unknown today. Eighteen residents sit in a Main Zone enclosure whose name contains Main. Lutan to confirm R-0178 before anything runs (task below)"
-    },
-    {
-      "done": "2026-12-10",
-      "text": "ANSWERED BY LUTAN 2026-12-10: \"Everyone else means all residents except moo ping\". Scoped by what was then measured on production: the population is LANNA's residents only (the 8 rows in Sample yard belong to shelter trial-1, a different shelter, and are not the Director's animals), and R-0178 Moo Ping (Lek) is the exclusion"
-    },
-    {
-      "state": "stream",
-      "text": "Add a third job to correct-resident.mjs and run it on production",
-      "detail": "Measured on production 2026-12-10: shelter lanna holds 285 Resident (4 yes, 281 unknown), 14 Deceased (1 yes, 13 unknown) and 1 Adopted (yes); shelter trial-1 holds the 8 Sample yard rows and is out of scope. ANSWERED AGAIN 2026-12-10, asked whether the 13 unknown Deceased were included: \"Yes, include them\". So the write is lanna's Resident AND Deceased rows reading unknown, minus R-0178 = 293 rows (294 unknown rows on all of production, every one of them lanna's, minus Moo Ping). The 1 Adopted row already reads true. correct-resident.mjs already has the right shape (dry run by default, receipt written FIRST, then --apply --confirm) and is already allow-listed, so a third job there needs no new permission",
-      "since": "2026-12-10"
-    }
-  ],
   "fr2vp": [
     {
       "state": "lutan",
