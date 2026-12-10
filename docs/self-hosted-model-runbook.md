@@ -99,7 +99,7 @@ busy building the app.
 
 Pull a picture model exactly like the others, for example
 `ollama pull qwen3-vl:8b`. To try one on a photograph on a Mac or in PowerShell, put
-the picture's path after your question: `ollama run qwen3-vl:8b "Read this bill: C:\bills\one.jpg"`.
+the picture's path after your question: `ollama run qwen3-vl:8b "Read this bill: the full path of the picture"`.
 
 ## Step 3. Check it answers
 
