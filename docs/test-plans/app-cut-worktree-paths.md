@@ -25,11 +25,29 @@
 ## 2. Automated gates
 
 - [x] `node scripts/worktree.mjs sync` — `origin/main` merged in cleanly (13 files, including `0515`; merge commit `e261733f0`, pushed)
-- [ ] `node scripts/gates.mjs` ends with one line of the shape `gates: typecheck=<N> lint=<N> test=<N> build=<N>` — pending: the run is still going; its real closing lines replace the placeholder below before this is ticked
+- [x] `node scripts/gates.mjs` ends with one line of the shape `gates: typecheck=<N> lint=<N> test=<N> build=<N>` — four gates, every exit code `0`, at `e261733f0` (after the `sync` merge)
 
 ```
-<the run is in progress; its own closing lines go here verbatim>
+=== gates: typecheck — npm run typecheck
+=== gates: typecheck exited 0 after 18s
+=== gates: lint — npm run lint
+=== gates: lint exited 0 after 128s
+=== gates: test — npm test
+=== gates: test exited 0 after 93s
+=== gates: build — npm run build
+=== gates: build exited 0 after 110s
+
+gates: typecheck=0 lint=0 test=0 build=0
 ```
+
+**This is the second run, and the first one is why.** I first ran
+`node scripts/gates.mjs 2>&1 | tail -12`, which moved to the background. A background command's
+output file receives only what the *pipeline* emits, and `tail -12` emits nothing until the end and
+then only twelve lines — so three of the four per-gate lines never existed anywhere. The run was
+genuinely green (`exit code 0`, `build exited 0 after 434s` under heavier machine load), but the
+evidence this line asks for was destroyed by my own command. Re-run unpiped, which is where the
+lines above come from. Noting it because `| tail` is the natural thing to type and it silently
+throws away exactly the part that cannot be reconstructed.
 
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
 
