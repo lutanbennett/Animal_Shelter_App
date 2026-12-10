@@ -109,20 +109,21 @@
       "text": "Map their nine hand-made labels to kinds - DRAFTED 2026-12-10 from their real file: eight are new (Food supplies, Meds & medical supplies, Building & hardware, Fuel, General supplies, Unclassified, Police protection, Vehicle) and their ninth is Bills, which maps to the existing Utilities. THE MAPPING NARROWS IF #bkind LANDS: once a category stops demanding a delivery, Food supplies and Meds & medical supplies may simply be the existing Food and Medicine"
     },
     {
-      "state": "buildable",
       "text": "Add the eight new kinds in Bills -> Settings (Food supplies, Meds & medical supplies, Building & hardware, Fuel, General supplies, Unclassified, Police protection, Vehicle), each 'On its own'. Rename nothing and archive nothing: renameKind changes the label only, so renaming Food would keep the key food and the import would refuse every one of those 260 rows - HELD until #bkind lands; if the category stops demanding a delivery, most of these eight are not needed at all",
-      "since": "2026-12-10",
-      "blockedBy": "bkind.2"
+      "done": "2026-12-11"
     },
     {
-      "state": "buildable",
       "text": "Map their Bills column to the existing Utilities kind in the import file; Lutan refused the rename on 2026-12-10 because the application is called Bills",
-      "since": "2026-12-10"
+      "done": "2026-12-11"
     },
     {
-      "state": "buildable",
       "text": "Delete the single TOTAL row from the file before import, or it is filed as a bill",
-      "since": "2026-12-10"
+      "done": "2026-12-11"
+    },
+    {
+      "state": "lutan",
+      "text": "Add four kinds in Bills -> Settings, each 'On its own': Fuel, Vehicle, Police protection, Other. Nothing else is needed: the converter files Food supplies as Food, Meds & medical supplies as Medicine, Building & hardware and General supplies as Materials and equipment, Bills as Electricity and Water. Vehicle may be folded into Fuel if he would rather keep three (docs/decisions/2026-12-11-bills-import-file-conversion.md)",
+      "since": "2026-12-11"
     }
   ],
   "y1dqu": [
@@ -934,9 +935,7 @@
     },
     {
       "text": "Dry run over the real spreadsheet before anything is written",
-      "state": "buildable",
-      "since": "2026-12-10",
-      "blockedBy": "blimp.2"
+      "done": "2026-12-11"
     },
     {
       "state": "buildable",
@@ -944,19 +943,16 @@
       "since": "2026-12-10"
     },
     {
-      "state": "buildable",
       "text": "Their six columns (Date, Date (Thai BE), Category, Description, Location, Amount (THB)) match none of the template's eight (destination, kind, place, account, amount, date, covers_month, photo_filename); destination, covers_month and photo_filename must be generated",
-      "since": "2026-12-10"
+      "done": "2026-12-11"
     },
     {
-      "state": "buildable",
       "text": "THEIR Location COLUMN MEANS TWO DIFFERENT THINGS, confirmed by Lutan 2026-12-10: on a utility bill it is the shelter's OWN property supplied (premises_id); on every other bill it is which retail branch they bought from (supplier_locations, 0510). The model already separates these - 0510's own header says so - so the importer must split the column by category, not map it one way",
-      "since": "2026-12-10"
+      "done": "2026-12-11"
     },
     {
-      "state": "buildable",
       "text": "Split the 156 utility bills by type and property: MEASURED 2026-12-10 all 156 type cleanly as 79 Electricity and 77 Water, but ONLY FROM Description AND Location TOGETHER - the supplier alone identifies just 36, because 120 rows carry the property address rather than the utility company. The property resolves for 148 of 156 across six addresses; 8 cannot be told from the row. Only Electricity and Water appear: the Gas, Internet, Phone and Waste sub-kinds have no bills",
-      "since": "2026-12-10"
+      "done": "2026-12-11"
     },
     {
       "state": "stream",
@@ -972,6 +968,11 @@
       "detail": "She named four properties and confirmed Don Pao is the shelter, but could not tell whether Nam Bo Luang is Ed's house or the guesthouse. Three house addresses, three names, no mapping. She has the per-address list of all 156 rows (on Lutan's Desktop); the bills themselves are what will settle it, and they arrive with the image Drive.",
       "state": "person",
       "since": "2026-12-10"
+    },
+    {
+      "state": "lutan",
+      "text": "After the four kinds exist: run scripts/bills-import-convert.mjs on the real spreadsheet, upload the file it writes in Bills -> Import and read the preview; its 1,133 rows all pass the importer's own checks offline, but it cannot name a supplier or a property yet, so the supplier text rides in each bill's note until the accounts and places exist",
+      "since": "2026-12-11"
     }
   ],
   "mtred": [
