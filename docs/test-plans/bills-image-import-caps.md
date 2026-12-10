@@ -12,7 +12,7 @@
 | Backlog item | `docs/backlog.md` → #blimp (tasks 1-2 of 6) |
 | Branch / worktree | `claude/bills-image-import-caps` @ `C:\Development\Animal_Shelter_bills-image-import-caps` |
 | Dev server | `node scripts/worktree.mjs dev` → `http://localhost:3002` |
-| PR | @@PR@@ |
+| PR | https://github.com/lutanbennett/Animal_Shelter_App/pull/2270 |
 | Tested by / date | Claude, 2026-12-10 |
 | Carries a migration? | no |
 | Tested at SHA | b145149b5 |
