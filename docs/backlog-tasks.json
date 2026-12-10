@@ -94,6 +94,11 @@
   ],
   "chpap": [
     {
+      "state": "stream",
+      "text": "Put the agreed wording on the public International adoption page",
+      "since": "2026-12-10"
+    },
+    {
       "state": "director",
       "text": "Put the microchip line on the adoption paperwork and name the register",
       "since": "2026-12-09"
