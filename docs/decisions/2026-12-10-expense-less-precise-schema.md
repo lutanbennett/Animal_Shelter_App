@@ -9,6 +9,8 @@ The SQL is the one written in `2026-12-10-bill-date-precision-app.md`, taken ver
 a faulty function and was the harness. With it: a login holding `reports.expenses` at read gets rows (month, year, none, correct
 sums; a day-dated bill never appears), a login without it gets 42501, anon gets "permission denied".
 
+**Owner.** CI's tenancy check refused a postgres-owned definer function (BYPASSRLS skips shelter policies). 0514 now ends with `alter function ... owner to rls_definer`, like expense_report; re-proved: the harness holder now sees only its own shelter's bills (the earlier run had also counted another bill on dev).
+
 **Driven page.** A login holding only `view_expenses` on `/management/expenses` now prints the "Not in the dated figures above" line
 with month, unreadable and year bills; the "cannot yet count them" line is gone.
 

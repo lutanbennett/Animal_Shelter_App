@@ -22,3 +22,5 @@ end;
 $$;
 revoke all on function public.expense_less_precise(date, date) from public, anon;
 grant execute on function public.expense_less_precise(date, date) to authenticated, service_role;
+-- Owned by rls_definer like expense_report: postgres has BYPASSRLS and would skip every shelter policy (tenancy rule 2).
+alter function public.expense_less_precise(date, date) owner to rls_definer;
