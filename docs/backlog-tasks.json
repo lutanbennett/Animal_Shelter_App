@@ -1121,9 +1121,7 @@
     },
     {
       "text": "Give the converter's supplier map two columns - supplier name and supplier location - instead of one free-text account name",
-      "state": "buildable",
-      "since": "2026-12-11",
-      "detail": "Lutan's call, 2026-12-11, and it matches suppliers.name + supplier_locations.name. Change scripts/bills-import-convert.mjs: suppliers.csv gains 'supplier name' and 'supplier location' in place of 'account name to use', --suppliers reads both, and the account string is composed with branchLabel() rather than typed, so the map cannot disagree with what the importer matches. A script and its decision file, no schema. Leave branch_code null (only 6% of bills carry a code and the same branch is coded three different ways)."
+      "done": "2026-12-11"
     },
     {
       "text": "Fill the two map columns in suppliers.csv: merge the 44 shops written more than one way, with each branch kept as its own location",
