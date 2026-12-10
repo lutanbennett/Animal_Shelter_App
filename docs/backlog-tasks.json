@@ -514,34 +514,33 @@
       "done": "2026-12-10"
     },
     {
-      "text": "Where the four non-shelter things under Admin belong: Backups, the app icons and Buttons, PDF Templates, and the Google Forms Bulk Uploads debris",
+      "text": "Build the agreed tree: Finances with Bills and Donations, Labels into Admin, Memes plus Updates Reels Merch under Website - drive-folders.ts and seven call sites, with the four Drive moves (14 files) in the same ship",
+      "state": "buildable",
+      "since": "2026-12-10"
+    },
+    {
+      "text": "Walk the Projects half of the review with Lutan: the Shelter projects nesting, mixed case in one path, and status folders that disagree between zones",
       "state": "decision",
       "by": "lutan",
       "since": "2026-12-10"
     },
     {
-      "text": "One home for outreach: Projects/Community Outreach in Drive, or the declared top-level Outreach visits",
+      "text": "The two platform duplicates in the shelter's tree: Home screen icons (560 stale against 608 live) and Product site (2) leaving it rather than moving into Admin",
       "state": "decision",
       "by": "lutan",
       "since": "2026-12-10"
     },
     {
-      "text": "The eight declared top-level folders that do not exist yet: review the top level they will make before they appear",
-      "state": "decision",
-      "by": "lutan",
-      "since": "2026-12-10"
-    },
-    {
-      "text": "Fold what is agreed into docs/drive-folder-convention.md, whose shape section was written believing Projects was empty",
+      "text": "Fold the agreed tree into docs/drive-folder-convention.md, whose shape section was written believing Projects was empty",
       "state": "buildable",
       "since": "2026-12-10",
       "blockedBy": "drtre.1"
     },
     {
-      "text": "Rename and move: the drive-folders.ts value deployed and the Drive rename together, with nothing uploading in between",
+      "text": "The leftovers: Bills/2026/10 as a bare month, Website's five loose files, and the two empty Google Forms folders under Bulk Uploads",
       "state": "buildable",
       "since": "2026-12-10",
-      "blockedBy": "drtre.4"
+      "blockedBy": "drtre.1"
     }
   ],
   "icnlf": [
