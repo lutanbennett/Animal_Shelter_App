@@ -887,11 +887,6 @@
   ],
   "bldat": [
     {
-      "text": "Read the spreadsheet and the image Drive: which columns, and how a row points at its image",
-      "state": "buildable",
-      "since": "2026-12-10"
-    },
-    {
       "text": "File by the bill's date in upload.ts and attach-older.ts, and write that date on the attachment row",
       "state": "buildable",
       "since": "2026-12-10"
@@ -900,13 +895,18 @@
       "text": "The three imprecise cases: month to <year>/<yyyy-mm>, year only to <year>, unreadable to Undated/",
       "state": "buildable",
       "since": "2026-12-10",
-      "blockedBy": "bldat.2"
+      "blockedBy": "bldat.1"
     },
     {
       "text": "Move the seven bills already filed under their upload month",
       "state": "buildable",
       "since": "2026-12-10",
-      "blockedBy": "bldat.2"
+      "blockedBy": "bldat.1"
+    },
+    {
+      "text": "See the image Drive: whether its file names carry a date or a bill number, which decides whether the join is mechanical",
+      "state": "lutan",
+      "since": "2026-12-10"
     }
   ]
 }
