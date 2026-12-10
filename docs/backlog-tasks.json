@@ -836,7 +836,7 @@
     {
       "state": "stream",
       "text": "Add a third job to correct-resident.mjs and run it on production",
-      "detail": "Measured on production 2026-12-10: shelter lanna holds 285 Resident (4 yes, 281 unknown), 14 Deceased (1 yes, 13 unknown) and 1 Adopted (yes); shelter trial-1 holds the 8 Sample yard rows and is out of scope. So the write is lanna's 281 unknown residents minus R-0178 = 280 rows, and the 13 unknown Deceased are listed separately in the receipt for his one-word call. correct-resident.mjs already has the right shape (dry run by default, receipt written FIRST, then --apply --confirm) and is already allow-listed, so a third job there needs no new permission",
+      "detail": "Measured on production 2026-12-10: shelter lanna holds 285 Resident (4 yes, 281 unknown), 14 Deceased (1 yes, 13 unknown) and 1 Adopted (yes); shelter trial-1 holds the 8 Sample yard rows and is out of scope. ANSWERED AGAIN 2026-12-10, asked whether the 13 unknown Deceased were included: \"Yes, include them\". So the write is lanna's Resident AND Deceased rows reading unknown, minus R-0178 = 293 rows (294 unknown rows on all of production, every one of them lanna's, minus Moo Ping). The 1 Adopted row already reads true. correct-resident.mjs already has the right shape (dry run by default, receipt written FIRST, then --apply --confirm) and is already allow-listed, so a third job there needs no new permission",
       "since": "2026-12-10"
     }
   ],
