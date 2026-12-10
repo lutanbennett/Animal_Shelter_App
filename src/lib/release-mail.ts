@@ -1,4 +1,5 @@
 import type { Release, ReleaseNote } from "./releases";
+import { renderMail, type MailBlock } from "./mail-layout.ts";
 
 /**
  * The email that tells admins about a major release. Built by
@@ -22,7 +23,7 @@ const escapeHtml = (s: string) =>
  */
 const lineOf = (note: ReleaseNote) => (typeof note === "string" ? note : note.text);
 
-export function buildReleaseMail(list: Release[], siteOrigin: string, names: { displayName: string; shortName: string }): ReleaseMail {
+export function buildReleaseMail(list: Release[], siteOrigin: string, names: { displayName: string; shortName: string }, logoUrl?: string): ReleaseMail {
   const pageUrl = `${siteOrigin}/releases`;
   const newest = list[0];
   const subject =
@@ -30,29 +31,20 @@ export function buildReleaseMail(list: Release[], siteOrigin: string, names: { d
       ? `${names.shortName} release ${newest.version}: ${newest.title}`
       : `${names.shortName} releases ${list.map((r) => r.version).join(", ")}`;
 
-  const text = [
-    ...list.flatMap((r) => [
-      `${r.version} — ${r.title} (${r.date})`,
-      ...r.notes.map((n) => `  • ${lineOf(n)}`),
-      "",
-    ]),
-    `All release notes: ${pageUrl}`,
-    "",
-    `You get this because you are an admin in ${names.displayName}.`,
-  ].join("\n");
-
-  const html = [
-    `<div style="font-family:system-ui,sans-serif;font-size:15px;line-height:1.5;color:#222">`,
-    ...list.map(
-      (r) =>
-        `<h2 style="font-size:17px;margin:20px 0 4px">${escapeHtml(r.version)} — ${escapeHtml(r.title)}</h2>` +
-        `<p style="margin:0 0 8px;color:#666;font-size:13px">${escapeHtml(r.date)}</p>` +
-        `<ul style="margin:0;padding-left:20px">${r.notes.map((n) => `<li>${escapeHtml(lineOf(n))}</li>`).join("")}</ul>`,
-    ),
-    `<p style="margin-top:24px"><a href="${escapeHtml(pageUrl)}">All release notes</a></p>`,
-    `<p style="color:#888;font-size:12px">You get this because you are an admin in ${escapeHtml(names.displayName)}.</p>`,
-    `</div>`,
-  ].join("\n");
+  const blocks: MailBlock[] = list.flatMap((rel): MailBlock[] => [
+    { kind: "heading", text: `${rel.version} — ${rel.title}` },
+    { kind: "p", text: rel.date, small: true },
+    { kind: "list", plain: true, items: rel.notes.map((n) => ({ title: lineOf(n) })) },
+  ]);
+  // The shared layout (#mhtml): the shelter's name first, one button, a plain-text part built from the same blocks.
+  const { html, text } = renderMail({
+    shelterName: names.displayName,
+    title: "Release notes",
+    blocks,
+    button: { label: "All release notes", url: pageUrl },
+    footer: `You get this because you are an admin in ${names.displayName}.`,
+    logoUrl,
+  });
 
   return { subject, text, html };
 }
