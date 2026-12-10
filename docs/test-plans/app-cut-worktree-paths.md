@@ -13,7 +13,7 @@
 | PR | <filled in when the PR is opened> |
 | Tested by / date | Claude (release session) / 2026-12-10 |
 | Carries a migration? | no |
-| Tested at SHA | `e261733f0` |
+| Tested at SHA | `66bc1f334` |
 
 ## 1. Scope and risk
 
@@ -24,7 +24,7 @@
 
 ## 2. Automated gates
 
-- [x] `node scripts/worktree.mjs sync` — `origin/main` merged in cleanly (13 files, including `0515`; merge commit `e261733f0`, pushed)
+- [x] `node scripts/worktree.mjs sync` — `origin/main` merged in cleanly **twice**: first 13 files including `0515` (`e261733f0`), then a further 9 files as four streams merged while the gates ran (`66bc1f334`, pushed). Gates were re-run after the second merge rather than leaving the plan claiming a tested SHA that was no longer the branch head
 - [x] `node scripts/gates.mjs` ends with one line of the shape `gates: typecheck=<N> lint=<N> test=<N> build=<N>` — four gates, every exit code `0`, at `e261733f0` (after the `sync` merge)
 
 ```
@@ -115,7 +115,7 @@ signed-out user — `scripts/worktree.mjs` is a developer command run from a ter
 
 - [x] The pages nearest the change still work (list the ones checked) — read as *the commands nearest the change*: `worktree.mjs list` (the only command touching both changed functions) runs clean; `worktree.mjs sync` ran and merged `origin/main` with the changed file in the tree; `worktree.mjs new` was the command that created this worktree **before** the change and so is the control. `worktrees()` is also called by `nextFreePort()`, `cmdDev`, `cmdDone` and `cmdClean`; `sync` and `list` exercise it, and `done` is exercised below
 - [x] Any shared file touched checked from a second, unrelated place — **by running it, not by reading it.** `scripts/worktree.mjs` is shared by every stream. The second, unrelated caller exercised is `nextFreePort()`, which asks `worktrees({ includeSpare: true })` — the branch this change does **not** alter — and it was exercised by `worktree.mjs new app-cut-worktree-paths` assigning port 3006 while five other streams held ports. `includeSpare: true` must keep returning spares so a spare's port is never handed out twice, and the change leaves that path untouched by construction: the new test is inside the `!includeSpare` guard
-- [x] Nothing merged from `main` during `sync` was broken by this branch — `sync` brought in 13 files including `0515_expense_month_only.sql` and two test plans; gates were run **after** the merge, at `e261733f0`, and all four passed
+- [x] Nothing merged from `main` during `sync` was broken by this branch — the two syncs brought in 22 files in all, including `0515_expense_month_only.sql`, four test plans and two decision files; gates were run **after** the second merge, at `66bc1f334`, and all four passed. The two behaviours this change owns were also re-measured after that merge: the assertion suite still passes, and `list` still prints no husks line
 
 ## 7. Documentation
 
