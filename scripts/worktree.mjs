@@ -49,6 +49,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { bail, runMain } from "./lib/exit.mjs";
+import { isSpareCheckout, isSpareHolder } from "./lib/spare-checkout.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, "..");
@@ -130,8 +131,9 @@ function fail(msg) {
 
 /**
  * All worktrees as { dir, branch, main, prunable } — the first one is the main checkout.
- * `includeSpare` also returns the desktop app's spare checkouts under .claude/worktrees/: not streams
- * (so never listed or cleaned) but real folders that can hold a port.
+ * `includeSpare` also returns the desktop app's spare checkouts (either location — see
+ * isSpareCheckout): not streams (so never listed or cleaned) but real folders that can
+ * hold a port.
  */
 function worktrees({ includeSpare = false } = {}) {
   const out = git(["worktree", "list", "--porcelain"]);
@@ -141,9 +143,9 @@ function worktrees({ includeSpare = false } = {}) {
     if (!dir) continue;
     const branch = block.match(/^branch refs\/heads\/(.+)$/m)?.[1] ?? "(detached)";
     const prunable = /^prunable/m.test(block);
-    // The desktop app keeps spare checkouts under .claude/worktrees/ and reuses or
-    // reaps them itself; they are not streams and must not be listed or cleaned.
-    if (!includeSpare && list.length > 0 && /[\/]\.claude[\/]worktrees[\/]/.test(dir)) continue;
+    // The desktop app keeps spare checkouts in its own folders and reuses or reaps them
+    // itself; they are not streams and must not be listed or cleaned.
+    if (!includeSpare && list.length > 0 && isSpareCheckout(dir)) continue;
     list.push({ dir: path.resolve(dir), branch, main: list.length === 0, prunable });
   }
   return list;
@@ -418,12 +420,21 @@ function namedHolders(procs, sessions) {
   ];
 }
 
-/** Sibling Animal_Shelter_* folders that are neither a registered worktree nor a repo of their own. */
+/**
+ * Sibling Animal_Shelter_* folders that are neither a registered worktree nor a repo of their own.
+ *
+ * `-worktrees` is excluded, and it is NOT a tidy-up: the desktop app's sibling worktree folder is
+ * `<repo>-worktrees`, which begins with FOLDER_PREFIX, holds no `.git` of its own and is no
+ * worktree, so it met every condition here and was reported as a husk. `/clean-streams` proposes
+ * husks for deletion and `done <name>` removes them, so with a live app-cut session inside it that
+ * folder was one confirmation away from being deleted under a running session. It was empty when
+ * this was found (2026-12-10), which is the only reason it cost nothing.
+ */
 function husks(trees) {
   const parent = path.dirname(trees[0].dir);
   const known = new Set(trees.map((t) => t.dir.toLowerCase()));
   return readdirSync(parent, { withFileTypes: true })
-    .filter((e) => e.isDirectory() && e.name.startsWith(FOLDER_PREFIX))
+    .filter((e) => e.isDirectory() && e.name.startsWith(FOLDER_PREFIX) && !isSpareHolder(e.name))
     .map((e) => path.join(parent, e.name))
     .filter((d) => !known.has(d.toLowerCase()) && !existsSync(path.join(d, ".git")));
 }
