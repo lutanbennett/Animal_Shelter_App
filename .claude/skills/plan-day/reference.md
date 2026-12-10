@@ -536,3 +536,9 @@ Identical `start_session` call each time (`use_worktree: false`, sonnet-5-5 / lo
 - **Not measured:** what "this turn runs an automated event" keys on (attempt 5 followed a tool result and two system reminders inside a turn he started).
 - **The one measurement still owed (the planner's, on a plain user turn):** attempt a start with `remoteControlState` read as `"on"` immediately before. A worktree stream cannot take it.
 - **His decision, 2026-12-09:** chain OFF, one batch at a time with Remote Control on, to monitor progress. Visibility is a standing objection separate from the refusals.
+
+## Superseded readings moved here from SKILL.md (2026-12-10, `#mcvst`)
+
+On the auto-start refusals of 2026-12-09: **SUPERSEDED, both wrong:** "Lutan is on Remote Control"
+(`isRemote: false`) and "the Remote Control switch is on" (attempt 6 started with it on). **The
+2026-11-02 "refused on an automated turn" reading is superseded for the user-turn case** by attempts 2 and 6.

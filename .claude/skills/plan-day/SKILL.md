@@ -103,10 +103,7 @@ batch starts while he is in the middle of something else, which is the thing he 
   the regression shape he has complained about before.
 - **THE AUTO-START IS INTERMITTENT AND ITS CAUSE IS NOT ESTABLISHED. STATE NO CAUSE AS SETTLED.** Six
   attempts on 2026-12-09: two worked (3 and 3 sessions), four were refused, two refusal texts. Table:
-  `reference.md` ("six attempts"), backlog `#rcchn`. **SUPERSEDED, both wrong:** "Lutan is on Remote Control"
-  (`isRemote: false`) and "the Remote Control switch is on" (attempt 6 started with it on).
-  **The 2026-11-02 "refused on an automated turn" reading is superseded for the user-turn case** by
-  attempts 2 and 6. **When he says the phrase, TELL HIM WHICH MODE IS IN FORCE then, never at the
+  `reference.md` ("six attempts", which also holds the superseded readings), backlog `#rcchn`. **When he says the phrase, TELL HIM WHICH MODE IS IN FORCE then, never at the
   first refusal.** If a start is refused, say so in one line, never report it as started, and record it
   in `.plan-day.md`. **Degraded mode is sequencing-only:** set up and hand back each next batch
   unprompted (no session start needed); **nothing wakes you**, so he says when a batch has merged. **HIS STANDING OBJECTION (2026-12-09): "we will revert to just running them one batch at a
@@ -135,6 +132,16 @@ chat reads the wrong one. This repository has already paid for that twice — th
   had been starting them for him regardless. **The ban was wrong; the default is not.**) **AND SINCE
   2026-12-09 HE CAN TURN THE WHOLE DAY INTO A CHAIN BY SAYING SO — see "RUN THE DAY" below. That is a
   switch he throws per day, not a change to this default.**
+- **WORK STRAIGHT DOWN HIS PRIORITIES LIST; EVERY NUMBER YOU SKIP, YOU EXPLAIN. SEQUENCING IS A REASON
+  THAT GOES BACK TO HIM, NOT A LICENCE TO RE-RANK.** His words, 2026-12-10: *"you work directly from teh
+  priorities list, if you can't do for example number 2 you tell me why you can't do it"*, *"otherwise
+  there is no point in prioritising and I should just let you radomly choose what you think should be
+  next"*, and *"sequencing is a legitimate reason that should trigger me to reprioritise"*. So: a file
+  collision, a migration slot or a stream already in flight is a legitimate reason a number cannot run
+  now, **but you say which number and why, and he re-ranks; you never quietly re-order.** *Why it is
+  written down:* a plan on 2026-12-10 ordered its batches by file collision, let that silently override
+  his ranking, put two of his lowest items first, and he had to ask *"How does this align to the
+  customer priorities?"* (`docs/decisions/2026-12-10-menu-coverage-claim-corrected.md`.)
 - **Keep recommending `low`.** Band at `low`; state the +25% adjusted figure beside it when he sets
   `medium`. The dials are his and a `medium` he sets is a choice, not a deviation to flag. (2026-11-08.)
 - **Never block his paid usage.** Warn, advise, forecast; never gate, never refuse to start, never put a

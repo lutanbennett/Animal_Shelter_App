@@ -323,7 +323,7 @@
       "text": "All four mail callers draw on the shared layout, shelter logo else product mark"
     },
     {
-      "state": "buildable",
+      "done": "2026-12-10",
       "text": "Serve a shelter's stored logo from a public route, used by chooseMailLogo() and…",
       "detail": "Serve a shelter's stored logo from a public route, used by chooseMailLogo() and loginLogo(). Lutan's ruling: if a logo is stored it must be used — no website state, host probe or resolution step may deny it",
       "since": "2026-12-09"
@@ -575,14 +575,6 @@
       "text": "Then decide on retiring it, knowing it may hold #gcln7's sign-in client and the…",
       "detail": "Then decide on retiring it, knowing it may hold #gcln7's sign-in client and the only way back from the Drive move",
       "blockedBy": "icnlf.1",
-      "since": "2026-12-09"
-    }
-  ],
-  "mcvst": [
-    {
-      "state": "buildable",
-      "text": "Correct CLAUDE.md: it tells every session that check-menu-coverage.mjs is…",
-      "detail": "Correct CLAUDE.md: it tells every session that check-menu-coverage.mjs is role-shaped, which has not been true since 2026-10-28",
       "since": "2026-12-09"
     }
   ],
