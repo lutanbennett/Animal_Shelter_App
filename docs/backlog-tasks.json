@@ -1117,9 +1117,19 @@
     },
     {
       "text": "Derive the required rows from the shelter's own file: every distinct place and account string the 1,133 rows name, with counts",
+      "done": "2026-12-11"
+    },
+    {
+      "text": "Fill the account-name column in suppliers.csv: merge the 44 shops written more than one way, WITHOUT merging real branches",
       "state": "buildable",
       "since": "2026-12-11",
-      "detail": "The matcher is exact equality, so the deliverable is the exact strings, not a description of them: for each, the supplier text, the account reference, the property it belongs to, and the composed label accountLabel() will produce. 156 utility rows are the ones that need accounts; the other ~978 need suppliers and branches."
+      "detail": "The converter already emits the file with a blank 'account name to use' column and takes it back with --suppliers, so this is the map, not a new mechanism. Measured 2026-12-11: 44 clusters, 126 of 270 strings, 425 bills; a crude collapse gives 270 -> 188, so the real figure is lower. Do NOT merge Petmart branch 00002 with branch 00005, or any case where the difference is the branch: supplier_locations holds those. The filled map stays in .local/; the repo gets the decision, not the data."
+    },
+    {
+      "text": "Decide what happens to the 250 general bills whose Location names no shop",
+      "state": "buildable",
+      "since": "2026-12-11",
+      "detail": "156 bills give only a place (139 of them the bare 'Chiang Mai'), 94 give only a street address, 24 say the name was unreadable. The 94 are largely recoverable by matching the address against a named supplier's address in the same file. The other 180 are not a spelling problem: either the photograph is read, or they import against one deliberate 'supplier not recorded' row, or they import with no supplier at all. Pick one and write it down. What must not happen is 180 junk suppliers created to receive them."
     },
     {
       "text": "Create the four properties as premises rows, spelled as the import file will spell them",
@@ -1138,7 +1148,7 @@
       "state": "buildable",
       "since": "2026-12-11",
       "detail": "Two utilities, electricity and water, across four properties, and NOT one account per property: three water references were found at one village (no 2350/2351/2352). premises_id must be right or a row naming both place and account is rejected as accountElsewhere.",
-      "blockedBy": "blimp.10"
+      "blockedBy": "blimp.6"
     },
     {
       "text": "Dry run the real file and show no row rejected for an unknown or ambiguous place or account",
@@ -1151,7 +1161,7 @@
       "state": "person",
       "since": "2026-12-11",
       "detail": "The water references came off the receipts, but nothing says the electricity accounts are all there. Overlaps #mtred's meter-number task - take them in one ask, not two.",
-      "blockedBy": "mtred.3"
+      "blockedBy": "mtred.1"
     }
   ]
 }
