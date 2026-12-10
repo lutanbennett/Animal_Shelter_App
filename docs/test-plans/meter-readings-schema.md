@@ -16,7 +16,7 @@
 ## 1. Scope and risk
 
 - [x] Change is described in one sentence, and it matches what the backlog item asked for — a table to hold meter readings, tied to the account and optionally the bill
-- [x] Files/areas touched listed — `supabase/migrations/0516_meter_readings.sql`, `supabase/harness/meter_readings.sql`, `docs/decisions/2026-12-10-meter-readings-schema.md`, `docs/backlog-tasks.json`, this plan
+- [x] Files/areas touched listed — `supabase/migrations/0516_meter_readings.sql`, `supabase/harness/meter_readings.sql`, `docs/decisions/2026-12-10-meter-readings-schema.md`, `docs/backlog-tasks.json`, `src/lib/audit/recent-changes.ts` (one-line audit exclusion, forced by CI check-audited-tables, as 0510 did), `docs/hard-coded-security-registry.json` (definer_all declared), this plan
 - [x] Roles affected identified — none today: nothing reads the table; access follows the `bills.utilities` / `bills.sites` cards
 - [x] Anything explicitly **out of scope** written down — all of `src/` (form, report, import) and the meter numbers, which come from the shelter
 
