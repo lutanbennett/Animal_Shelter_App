@@ -1120,10 +1120,16 @@
       "done": "2026-12-11"
     },
     {
-      "text": "Fill the account-name column in suppliers.csv: merge the 44 shops written more than one way, WITHOUT merging real branches",
+      "text": "Give the converter's supplier map two columns - supplier name and supplier location - instead of one free-text account name",
       "state": "buildable",
       "since": "2026-12-11",
-      "detail": "The converter already emits the file with a blank 'account name to use' column and takes it back with --suppliers, so this is the map, not a new mechanism. Measured 2026-12-11: 44 clusters, 126 of 270 strings, 425 bills; a crude collapse gives 270 -> 188, so the real figure is lower. Do NOT merge Petmart branch 00002 with branch 00005, or any case where the difference is the branch: supplier_locations holds those. The filled map stays in .local/; the repo gets the decision, not the data."
+      "detail": "Lutan's call, 2026-12-11, and it matches suppliers.name + supplier_locations.name. Change scripts/bills-import-convert.mjs: suppliers.csv gains 'supplier name' and 'supplier location' in place of 'account name to use', --suppliers reads both, and the account string is composed with branchLabel() rather than typed, so the map cannot disagree with what the importer matches. A script and its decision file, no schema. Leave branch_code null (only 6% of bills carry a code and the same branch is coded three different ways)."
+    },
+    {
+      "text": "Fill the two map columns in suppliers.csv: merge the 44 shops written more than one way, with each branch kept as its own location",
+      "state": "buildable",
+      "since": "2026-12-11",
+      "detail": "Measured 2026-12-11: 44 clusters, 126 of 270 strings, 425 bills; a crude collapse on the shop name alone gives 270 -> 188, so the real figure is lower. With supplier name and supplier location as separate columns, Petmart branch 00002 and branch 00005 keep the same supplier name and differ only in location, so the branch cannot be lost by accident. Leave branch_code null. The filled map stays in .local/; the repo gets the decision, not the data."
     },
     {
       "text": "Decide what happens to the 250 general bills whose Location names no shop",
