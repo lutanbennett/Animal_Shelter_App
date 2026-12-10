@@ -1,6 +1,6 @@
 ---
 name: clean-streams
-description: Tidy up finished workstreams — list the worktrees, find the leftovers whose PRs have merged (and any husks), plus the two kinds `worktree.mjs` cannot see (app-cut worktrees under `.claude/worktrees/` and `claude/*` branches with no worktree), confirm with the user, then `worktree.mjs done` each folder, remove the rest with git, and report what remains. Use when the user asks to clean up streams, worktrees or leftovers, or "what can we get rid of".
+description: Tidy up finished workstreams — list the worktrees, find the leftovers whose PRs have merged (and any husks), plus the two kinds `worktree.mjs` cannot see (app-cut worktrees, in either `<repo>/.claude/worktrees/` or the sibling `<repo>-worktrees/`, and `claude/*` branches with no worktree), confirm with the user, then `worktree.mjs done` each folder, remove the rest with git, and report what remains. Use when the user asks to clean up streams, worktrees or leftovers, or "what can we get rid of".
 ---
 
 # Clean up finished workstreams
@@ -37,23 +37,43 @@ git -C C:/Development/Animal_Shelter_App fetch -q origin --prune
 git -C C:/Development/Animal_Shelter_App branch -a --list 'claude/*' 'remotes/origin/claude/*'
 ```
 
-**(a) App-cut worktrees under `<repo>/.claude/worktrees/<slug>-<hash>`.** The desktop app cuts its
-own worktree for a session when it is configured that way, and that behaviour is **intermittent** —
-on 2026-10-16 two sessions of nine got one and seven did not, so expect both at once. They are
-normally on a **detached HEAD**, so they hold no branch. `worktree.mjs list` does not show them and
-`done` does not know they exist.
+**(a) App-cut worktrees, in EITHER OF TWO PLACES.** The desktop app cuts its own worktree for a
+session when it is configured that way, and that behaviour is **intermittent** — on 2026-10-16 two
+sessions of nine got one and seven did not, so expect both at once. They are normally on a
+**detached HEAD**, so they hold no branch, and `done` does not know they exist.
+
+**THE APP USES TWO LOCATIONS AND NEITHER REPLACED THE OTHER**, so look in both every time:
+
+| Where | Seen |
+| --- | --- |
+| `<repo>/.claude/worktrees/<name>` | `docs/test-plans/check-harness-crashes.md`; two cost 1 GB (2026-10-22) |
+| `<repo>-worktrees/<name>` — a **sibling** of the repo, e.g. `C:/Development/Animal_Shelter_App-worktrees/` | `docs/test-plans/alert-test-relay.md` (19 Oct), `status-health-endpoint.md`, `who-does-what-save-fix.md`, `activities-rulings-build.md`, `expense-less-precise-schema.md` (3.0 GB, 2026-12-10) |
+
+**This was measured on 2026-12-10, after the sibling location had gone unswept for seven weeks**
+because this section named only the first one. The sibling location is the one in use lately and it
+is the one that had never been looked at. Do not "tidy" this back to a single path: the dates overlap,
+so the app has used both concurrently since at least 19 October. The names are the app's own, either
+an adjective-and-scientist pair (`eager-dijkstra-16f0cf`) or the session's slug with a hash
+(`expense-less-precise-schema-dcf6dc`) — nothing of ours ever names a folder that way.
+
+**`worktree.mjs list` hid only the first location until 2026-12-10**, so a sibling-location worktree
+appeared in the table as though it were a stream, with `(detached)` where a branch should be. That is
+fixed (`isSpareCheckout` in `scripts/worktree.mjs`), so `list` now hides both — which means **`list`
+is no longer where you will spot one.** The `git worktree list` sweep below is.
 
 **(b) `claude/*` branches with no worktree at all**, usually named `<slug>-<hash>`. An app-cut
 worktree's branch outlives the folder, so these pile up with nothing pointing at them. `done` never
 sees them because there is no folder to look up.
 
-**(c) Folders under `.claude/worktrees/` that git no longer knows.** An app-cut worktree whose
+**(c) Folders in either of those two places that git no longer knows.** An app-cut worktree whose
 registration was pruned leaves its folder (often with `node_modules`/`.next`) behind, and it appears in
 neither `git worktree list` nor `worktree.mjs list`. Two survived this way and cost 1 GB (2026-10-22).
-Find them:
+**`git worktree remove` can leave one too:** on 2026-12-10 it cleared 3.0 GB and left an empty `.next`
+tree (zero files, 20 KB of empty directories) behind in the folder. Look in both places:
 
 ```
 ls C:/Development/Animal_Shelter_App/.claude/worktrees
+ls C:/Development/Animal_Shelter_App-worktrees
 git -C C:/Development/Animal_Shelter_App worktree list --porcelain
 ```
 
@@ -62,6 +82,14 @@ show its size and the date of its newest file, and compare its files against `ma
 nothing is lost. Delete only on the user's yes. Loose `Animal_Shelter_*` folders under
 `C:/Development` that git does not know are husks, which `worktree.mjs list` already prints and
 `worktree.mjs done <name>` clears.
+
+**`Animal_Shelter_App-worktrees` IS NOT A HUSK, and it used to be reported as one.** It begins
+`Animal_Shelter_`, holds no `.git`, and is no worktree, so it met every condition the husk scan
+tested — and husks are proposed for deletion, so with a live app-cut session inside it, one
+confirmation would have deleted that session's folder. It was empty when this was found
+(2026-12-10), which is the only reason it cost nothing. `husks()` now excludes any sibling ending
+`-worktrees`. **Do not propose it even if some future `list` prints it, and never `done` it** — the
+app reuses that folder, and the thing to clear is a worktree *inside* it, by the steps below.
 
 ### Sorting these, and the test that matters
 
@@ -110,15 +138,30 @@ git -C C:/Development/Animal_Shelter_App push origin --delete claude/<branch>
   `-D` and why.
 - **A branch may exist locally, on `origin`, or both.** Check before pushing a delete:
   `git rev-parse --verify -q origin/claude/<branch>`.
-- **Never `git worktree remove --force`** on your own, and never remove a worktree that is not under
-  `.claude/worktrees/`.
+- **Never `git worktree remove --force`** on your own, and never remove a worktree that is not in
+  one of the **two** app-cut locations named in (a) — `<repo>/.claude/worktrees/<name>` or the
+  sibling `<repo>-worktrees/<name>`. The point of this guard is that raw git must never be pointed
+  at a stream's folder, where `done` and its checks are the tool. **It is not a guard against the
+  second location**: on 2026-12-10 this line still named only the first, so clearing a 3.0 GB
+  app-cut worktree in the sibling folder read as forbidden when it was exactly the case this
+  section exists for.
+- **The holder folder itself is never removed** — not `.claude/worktrees`, not
+  `Animal_Shelter_App-worktrees`. Remove the worktree *inside* it and leave the folder; the app
+  reuses it.
 - If `git worktree remove` refuses because the tree is dirty or in use, **report it and move on** —
   a session or editor is in there.
+- **Check what it left.** It can clear gigabytes and still leave an empty `.next` tree behind
+  (2026-12-10). Look inside, and if what remains is empty directories and no files, remove them as
+  part of the same removal rather than leaving a half-gone folder for the next sweep to puzzle over.
 - Afterwards, `git worktree prune` is safe and tidies git's registry.
 
 **Include both kinds in step 3's table and step 5's report**, under their own heading so they are not
-confused with folders `done` handled. Count app-cut worktrees with `git worktree list`, never with
-`worktree.mjs list`.
+confused with folders `done` handled. **Count app-cut worktrees with `git worktree list`, never with
+`worktree.mjs list`** — and since 2026-12-10 `list` hides both locations on purpose, so it will
+never show you one.
+
+**Step 5's re-check must `ls` both holder folders, not just `git worktree list`**, or a folder git
+has already forgotten (kind (c)) goes unseen.
 
 ## 2. Sort each worktree
 
