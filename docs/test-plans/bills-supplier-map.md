@@ -37,7 +37,7 @@ because nothing looked wrong is worse than one left unticked, because it is
 indistinguishable from one that passed.
 
 - [x] `node scripts/worktree.mjs sync` — merged, already up to date
-- [x] `node scripts/gates.mjs` ends `gates: typecheck=0 lint=0 test=0 build=0` — GATES_LINE
+- [x] `node scripts/gates.mjs` ends — gates: typecheck=skipped lint=0 test=0 build=skipped (no path read by next build changed)
 - [ ] CI green on the PR (runs the same checks) — pending: the PR does not exist at this commit
 
 ## 3. Schema and data — *skip if no migration*
