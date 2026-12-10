@@ -14,8 +14,14 @@ import { tailoringOf, type BillKind, type KindRoute } from "@/lib/bills/kinds";
 export const BILL_IMPORT_COLUMNS = ["destination", "kind", "place", "account", "amount", "date", "covers_month", "photo_filename"] as const;
 type Column = (typeof BILL_IMPORT_COLUMNS)[number];
 
-export const BILL_IMPORT_MAX_ROWS = 500;
-export const BILL_IMPORT_MAX_BYTES = 1_000_000;
+/**
+ * Caps, raised 2026-12-10 for the ~1,133-bill backfill (#blimp). The row cap bounds ONE server action: importBills writes row by
+ * row (about three round trips each), so what is limited is the write time, not the file. 2,000 holds the backfill with ~75% to
+ * spare and stays a few minutes of work; 5,000 would not. The byte cap is the file's own size: a real row is 100-200 bytes, so
+ * 2,000 rows is ~400 KB at most, and 512 KB sits under the 1 MB a Server Action body is allowed, with room for the framing.
+ */
+export const BILL_IMPORT_MAX_ROWS = 2000;
+export const BILL_IMPORT_MAX_BYTES = 512_000;
 
 /** The two destinations this import files. Maintenance, delivery and clinic bills need a parent record and are not covered. */
 export type ImportRoute = Extract<KindRoute, "utility" | "general">;
