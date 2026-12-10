@@ -641,19 +641,6 @@
       "since": "2026-12-10"
     }
   ],
-  "lcalg": [
-    {
-      "state": "buildable",
-      "text": "Upload a logo for test-shelter-2 and confirm the share card serves its logo…",
-      "detail": "Upload a logo for test-shelter-2 and confirm the share card serves its logo, while a shelter with none serves the product mark and never another shelter's",
-      "since": "2026-12-09"
-    },
-    {
-      "done": "2026-12-10",
-      "text": "Change OfflineBanner's PROBE_URL off /lca-logo.jpg, so every shelter's browser…",
-      "detail": "Change OfflineBanner's PROBE_URL off /lca-logo.jpg, so every shelter's browser stops fetching Lanna's file"
-    }
-  ],
   "qr3dp": [
     {
       "done": "2026-12-07",
