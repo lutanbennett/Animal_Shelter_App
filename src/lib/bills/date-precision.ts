@@ -67,3 +67,14 @@ export function importDate(raw: string): ImportedDate | null {
 function withNote(c: BillDateColumns | null, note: string | null): ImportedDate | null {
   return c ? { columns: c, note } : null;
 }
+
+/**
+ * The three columns for a bill typed in a form. A blank DAY still means today (the form's long-standing default, so a bill
+ * filed in a hurry is dated the day it was filed); a blank month or year is refused rather than guessed, and "none" needs no value.
+ * Returns null when the value is not usable for the precision chosen.
+ */
+export function formDateColumns(precision: DatePrecision | undefined, value: string, today: string): BillDateColumns | null {
+  const p = precision ?? "day";
+  if (p === "day" && !value.trim()) return dateColumns("day", today);
+  return dateColumns(p, value);
+}

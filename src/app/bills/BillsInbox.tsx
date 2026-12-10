@@ -15,6 +15,8 @@ import { monthInputValue } from "@/lib/bills/utility";
 import { deleteCard, matchBill, matchBillToJob, recordGeneralBill, saveCard, type SuggestionKind } from "./actions";
 import type { KindRoute } from "@/lib/bills/kinds";
 import { DateInput } from "@/components/DateInput";
+import { BillDateField } from "@/components/BillDateField";
+import type { DatePrecision } from "@/lib/bills/date-precision";
 
 export type BillCard = {
   id: string;
@@ -215,6 +217,9 @@ function CardView({
   const router = useRouter();
   const [amount, setAmount] = useState(card.amount);
   const [date, setDate] = useState(card.date);
+  // How well the date can be read. Only a general or utility bill can be filed with less than a day (general_bills and
+  // utility_bills carry it, 0511); every other action here keeps the day, and a card saved part-way keeps none.
+  const [precision, setPrecision] = useState<DatePrecision>("day");
   const [note, setNote] = useState(card.note);
   const [kindId, setKindId] = useState(card.kindId);
   const [premisesId, setPremisesId] = useState(card.premisesId);
@@ -240,9 +245,11 @@ function CardView({
   const showDetails = kinds.length === 0 || !!kindId || !!(amount || date || note);
   const showPlace = !!kind?.premises;
   const showAccount = !!kind?.account;
+  const filesHere = !!kind?.offered && (kind.route === "general" || kind.route === "utility");
+  const chosenPrecision = filesHere ? precision : "day";
   const details = {
     amount,
-    date,
+    date: precision === "day" ? date : "",
     note,
     kindId,
     premisesId: showPlace ? premisesId : "",
@@ -385,10 +392,14 @@ function CardView({
             className={`${inputClass} w-36`}
           />
         </label>
-        <label className="flex flex-col gap-1 text-sm font-medium text-muted">
-          {b.date}
-          <DateInput value={date} onChange={(e) => setDate(e.target.value)} className={`${inputClass} w-44`} />
-        </label>
+        {filesHere ? (
+          <BillDateField precision={precision} value={date} onChange={(p, v) => { setPrecision(p); setDate(v); }} />
+        ) : (
+          <label className="flex flex-col gap-1 text-sm font-medium text-muted">
+            {b.date}
+            <DateInput value={precision === "day" ? date : ""} onChange={(e) => { setPrecision("day"); setDate(e.target.value); }} className={`${inputClass} w-44`} />
+          </label>
+        )}
         {showPlace && (
           <label className="flex flex-col gap-1 text-sm font-medium text-muted">
             {b.placeLabel}
@@ -444,7 +455,7 @@ function CardView({
               variant="primary"
               icon={ACTION_ICONS.save}
               disabled={pending}
-              onClick={() => run(() => generalWrite((id) => recordGeneralBill(card.id, details, id)), b.recorded)}
+              onClick={() => run(() => generalWrite((id) => recordGeneralBill(card.id, { ...details, date: filesHere ? date : details.date, datePrecision: chosenPrecision }, id)), b.recorded)}
             >
               {b.recordBill}
             </ActionButton>
@@ -456,7 +467,7 @@ function CardView({
               variant="primary"
               icon={ACTION_ICONS.save}
               disabled={pending}
-              onClick={() => run(() => utilityWrite((id) => fileCardAsUtilityBill(card.id, { ...details, coversMonth }, id)), b.recorded)}
+              onClick={() => run(() => utilityWrite((id) => fileCardAsUtilityBill(card.id, { ...details, date: filesHere ? date : details.date, datePrecision: chosenPrecision, coversMonth }, id)), b.recorded)}
             >
               {t.bills.utilities.fileIt}
             </ActionButton>

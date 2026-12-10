@@ -4,7 +4,8 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ActionButton } from "@/components/ActionButton";
 import { ACTION_ICONS } from "@/components/hub-icons";
-import { DateInput } from "@/components/DateInput";
+import { BillDateField } from "@/components/BillDateField";
+import type { DatePrecision } from "@/lib/bills/date-precision";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { useWriteCall } from "@/lib/use-write-form";
 import { monthInputValue } from "@/lib/bills/utility";
@@ -28,6 +29,7 @@ export function UtilityForm({ kinds, places, accounts, today }: { kinds: Kind[];
   const [accountId, setAccountId] = useState("");
   const [amount, setAmount] = useState("");
   const [date, setDate] = useState(today);
+  const [precision, setPrecision] = useState<DatePrecision>("day");
   const [month, setMonth] = useState(monthInputValue(today));
   const [note, setNote] = useState("");
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
@@ -41,7 +43,7 @@ export function UtilityForm({ kinds, places, accounts, today }: { kinds: Kind[];
   const save = () =>
     startTransition(async () => {
       setMessage(null);
-      const result = await write((id) => recordUtilityBill({ kindId, premisesId, accountId, amount, date, coversMonth: month, note }, id));
+      const result = await write((id) => recordUtilityBill({ kindId, premisesId, accountId, amount, date, datePrecision: precision, coversMonth: month, note }, id));
       if (!result.ok) {
         setMessage({ ok: false, text: result.error });
         return;
@@ -49,6 +51,8 @@ export function UtilityForm({ kinds, places, accounts, today }: { kinds: Kind[];
       setMessage({ ok: true, text: u.recorded });
       setAmount("");
       setNote("");
+      setPrecision("day");
+      setDate(today);
       router.refresh();
     });
 
@@ -107,10 +111,7 @@ export function UtilityForm({ kinds, places, accounts, today }: { kinds: Kind[];
           {u.covers}
           <input type="month" value={month} onChange={(e) => setMonth(e.target.value)} className={`${inputClass} w-44`} />
         </label>
-        <label className="flex flex-col gap-1 text-sm font-medium text-muted">
-          {t.bills.page.date}
-          <DateInput value={date} onChange={(e) => setDate(e.target.value)} className={`${inputClass} w-44`} />
-        </label>
+        <BillDateField precision={precision} value={date} onChange={(p, v) => { setPrecision(p); setDate(v); }} />
         <label className="flex flex-col gap-1 text-sm font-medium text-muted">
           {t.bills.page.cost}
           <input

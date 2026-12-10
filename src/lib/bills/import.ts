@@ -56,7 +56,12 @@ export type GoodRow = {
   accountId: string | null;
   accountName: string;
   amount: number;
+  /** The date as the file wrote it, for the rejects file and the preview. */
   date: string;
+  /** What the three date columns become: a day, a month, a year or nothing, never an invented day. */
+  dateColumns: BillDateColumns;
+  /** Text to keep in the bill's note when the date cannot be held (a day and month with no year), else null. */
+  note: string | null;
   coversMonth: string | null;
   photoId: string | null;
   photoName: string;
