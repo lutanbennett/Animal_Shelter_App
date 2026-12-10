@@ -147,6 +147,7 @@ Five items were offered as workstreams on 2026-10-21 and **all five were already
 the planner trusted the items' prose over the decision files and the commits. Do not repeat it.
 Before writing anything:
 
+0. `node scripts/worktree.mjs here --expect <slug>` — if it says WRONG FOLDER, stop, commit nothing, and name the right folder.
 1. <the one grep that tests THIS stream's premise>
 2. `ls docs/decisions/ | grep -i <subject>` and `git log -S "<a distinctive symbol>" --oneline | head`
 3. Read the file the work lands in and confirm with your own eyes that the gap is still there.
