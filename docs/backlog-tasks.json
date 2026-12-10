@@ -1124,6 +1124,12 @@
       "done": "2026-12-11"
     },
     {
+      "text": "Propose the map automatically, so the review sheets have something in them: supplier side by Thai legal name, branch side properly",
+      "state": "buildable",
+      "since": "2026-12-11",
+      "detail": "PR #2278 built the sheets and they came out empty, because nothing fills the map and the brief deferred filling to the next task. A review artefact whose content comes from a later task is a template, not a deliverable. Measured 2026-12-11: the bracketed Thai legal name is the most reliable identity in the file; an exact-token-set seed plus a strict-subset fold takes 270 strings to about 106 suppliers and merges the vet hospital's 136 bills correctly. The BRANCH side is the hard half and a regex will not do it: a scratch attempt offered 'Ltd.' and 'name faded' as branch names and split one real branch three ways (Ratchaphruek, PMX Ratchaphruek, Petmart Ratchaphruek). Belongs in the repo as a script with tests, not in a scratchpad. Output: a filled map he can review in the workbook and correct."
+    },
+    {
       "text": "Fill the two map columns in suppliers.csv: merge the 44 shops written more than one way, with each branch kept as its own location",
       "state": "buildable",
       "since": "2026-12-11",
