@@ -82,6 +82,7 @@ export function utilityKind(description, location) {
 }
 
 const THAI_MONTHS = { "ม.ค.": 1, "ก.พ.": 2, "มี.ค.": 3, "เม.ย.": 4, "พ.ค.": 5, "มิ.ย.": 6, "ก.ค.": 7, "ส.ค.": 8, "ก.ย.": 9, "ต.ค.": 10, "พ.ย.": 11, "ธ.ค.": 12 };
+const THAI_FULL = { มกราคม: 1, กุมภาพันธ์: 2, มีนาคม: 3, เมษายน: 4, พฤษภาคม: 5, มิถุนายน: 6, กรกฎาคม: 7, สิงหาคม: 8, กันยายน: 9, ตุลาคม: 10, พฤศจิกายน: 11, ธันวาคม: 12 };
 const EN_MONTHS = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
 /** A Thai Buddhist-era year, four digits (2567) or two (67), as the Gregorian year. */
 const beYear = (s) => (s.length === 2 ? 2500 + Number(s) : Number(s)) - 543;
@@ -110,6 +111,18 @@ export function utilityMonth(description) {
       const r = ok(beYear(y[1]), num);
       if (r) return { month: r, source: "written" };
     }
+  }
+  // A month named in full or in English followed by a year, Buddhist or Gregorian: "กันยายน 2569", "March 2568".
+  for (const [name, num] of Object.entries(THAI_FULL)) {
+    const y = new RegExp(name + "\\s*(25\\d{2})").exec(description);
+    const r = y && ok(beYear(y[1]), num);
+    if (r) return { month: r, source: "written" };
+  }
+  m = new RegExp("\\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\.? (\\d{4})\\b", "i").exec(description);
+  if (m) {
+    const y = Number(m[2]);
+    const r = ok(y > 2400 ? y - 543 : y, EN_MONTHS[m[1].toLowerCase()]);
+    if (r) return { month: r, source: "written" };
   }
   m = /(?:read|meter read|reading)[^0-9]{0,12}(\d{1,2})\/(\d{1,2})\/(\d{2,4})\b/i.exec(description);
   if (m) {
