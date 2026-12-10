@@ -32,6 +32,11 @@ export function UtilityForm({ kinds, places, accounts, today }: { kinds: Kind[];
   const [precision, setPrecision] = useState<DatePrecision>("day");
   const [month, setMonth] = useState(monthInputValue(today));
   const [note, setNote] = useState("");
+  const [opening, setOpening] = useState("");
+  const [closing, setClosing] = useState("");
+  const [units, setUnits] = useState("");
+  const [unitLabel, setUnitLabel] = useState("");
+  const [rate, setRate] = useState("");
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -40,10 +45,16 @@ export function UtilityForm({ kinds, places, accounts, today }: { kinds: Kind[];
     (a) => (!premisesId || !a.premisesId || a.premisesId === premisesId) && (!a.kindId || a.kindId === kindId || a.kindId === parentOfKind),
   );
 
+  // Suggest units = closing - opening while the units box is empty; it stays editable and a mismatch never blocks a save (rollover).
+  const suggest = (o: string, c: string) => {
+    const on = Number(o), cn = Number(c);
+    if (units === "" && o.trim() !== "" && c.trim() !== "" && Number.isFinite(on) && Number.isFinite(cn) && cn >= on) setUnits(String(Math.round((cn - on) * 1000) / 1000));
+  };
+
   const save = () =>
     startTransition(async () => {
       setMessage(null);
-      const result = await write((id) => recordUtilityBill({ kindId, premisesId, accountId, amount, date, datePrecision: precision, coversMonth: month, note }, id));
+      const result = await write((id) => recordUtilityBill({ kindId, premisesId, accountId, amount, date, datePrecision: precision, coversMonth: month, note, reading: { opening, closing, units, label: unitLabel, rate } }, id));
       if (!result.ok) {
         setMessage({ ok: false, text: result.error });
         return;
@@ -51,6 +62,11 @@ export function UtilityForm({ kinds, places, accounts, today }: { kinds: Kind[];
       setMessage({ ok: true, text: u.recorded });
       setAmount("");
       setNote("");
+      setOpening("");
+      setClosing("");
+      setUnits("");
+      setUnitLabel("");
+      setRate("");
       setPrecision("day");
       setDate(today);
       router.refresh();
@@ -129,6 +145,31 @@ export function UtilityForm({ kinds, places, accounts, today }: { kinds: Kind[];
           <input value={note} onChange={(e) => setNote(e.target.value)} className={`${inputClass} w-full`} />
         </label>
       </div>
+      <fieldset className="flex flex-col gap-2">
+        <legend className="text-sm font-semibold text-foreground">{u.readingHeading}</legend>
+        <div className="flex flex-wrap items-end gap-3">
+          <label className="flex flex-col gap-1 text-sm font-medium text-muted">
+            {u.readingOpening}
+            <input type="number" min={0} step="any" inputMode="decimal" value={opening} onChange={(e) => { setOpening(e.target.value); suggest(e.target.value, closing); }} className={`${inputClass} w-36`} />
+          </label>
+          <label className="flex flex-col gap-1 text-sm font-medium text-muted">
+            {u.readingClosing}
+            <input type="number" min={0} step="any" inputMode="decimal" value={closing} onChange={(e) => { setClosing(e.target.value); suggest(opening, e.target.value); }} className={`${inputClass} w-36`} />
+          </label>
+          <label className="flex flex-col gap-1 text-sm font-medium text-muted">
+            {u.readingUnits}
+            <input type="number" min={0} step="any" inputMode="decimal" value={units} onChange={(e) => setUnits(e.target.value)} className={`${inputClass} w-32`} />
+          </label>
+          <label className="flex flex-col gap-1 text-sm font-medium text-muted">
+            {u.readingLabel}
+            <input value={unitLabel} onChange={(e) => setUnitLabel(e.target.value)} className={`${inputClass} w-32`} />
+          </label>
+          <label className="flex flex-col gap-1 text-sm font-medium text-muted">
+            {u.readingRate}
+            <input type="number" min={0} step="any" inputMode="decimal" value={rate} onChange={(e) => setRate(e.target.value)} className={`${inputClass} w-32`} />
+          </label>
+        </div>
+      </fieldset>
       <div>
         <ActionButton variant="primary" icon={ACTION_ICONS.save} disabled={pending} onClick={save}>
           {u.save}

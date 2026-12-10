@@ -229,6 +229,11 @@ export function formatAxisDate(
 
 // Costs are Thai baht — the shelter's only currency — shown whole (quotes
 // and invoices are in whole baht) with the locale's grouping separator.
+/** A plain number to at most three decimals, with the locale's separators (meter units). */
+export function formatNumber(n: number, locale: Locale = "en") {
+  return n.toLocaleString(NUMBER_LOCALE_TAG[locale], { maximumFractionDigits: 3 });
+}
+
 export function formatBaht(amount: number, locale: Locale = "en") {
   return amount.toLocaleString(NUMBER_LOCALE_TAG[locale], {
     style: "currency",

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requirePermission } from "@/lib/permissions/require";
 import { getT } from "@/lib/i18n/get-t";
-import { formatBahtExact, formatMonth, todayIso } from "@/lib/format";
+import { formatBahtExact, formatMonth, formatNumber, todayIso } from "@/lib/format";
 import { billDateText } from "@/lib/bills/date-precision";
 import { kindsFor, tailoringOf, type BillKind } from "@/lib/bills/kinds";
 import { UtilityForm } from "./UtilityForm";
@@ -30,7 +30,12 @@ export default async function UtilitiesPage() {
   const { t, locale } = await getT();
   const u = t.bills.utilities;
 
-  const [billsResult, kindsResult, premisesResult, accountsResult] = await Promise.all([
+  const [readingsResult, billsResult, kindsResult, premisesResult, accountsResult] = await Promise.all([
+    supabase
+      .from("meter_readings")
+      .select("id, account_id, utility_bill_id, period_end, units_used, closing_reading, opening_reading, unit_label")
+      .order("period_end", { ascending: false })
+      .returns<{ id: string; account_id: string; utility_bill_id: string | null; period_end: string; units_used: number | string | null; closing_reading: number | string | null; opening_reading: number | string | null; unit_label: string | null }[]>(),
     supabase
       .from("utility_bills")
       .select("id, kind_id, premises_id, account_id, bill_date, bill_period, date_precision, covers_month, amount, note")
@@ -79,6 +84,18 @@ export default async function UtilitiesPage() {
   const total = (month: string, kindId?: string) =>
     bills.filter((b) => b.covers_month === month && (!kindId || b.kind_id === kindId)).reduce((s, b) => s + Number(b.amount), 0);
 
+  // Consumption report: one row per meter (property · account), one column per month, units as billed. A month with no reading is a dash, never a zero.
+  const readings = readingsResult.data ?? [];
+  const accountRows = (accountsResult.data ?? []).map((a) => ({ id: a.id, premisesId: a.premises_id, name: accountName.get(a.id) ?? "—" }));
+  const readMonths = [...new Set(readings.map((r) => r.period_end.slice(0, 7)))].sort().reverse();
+  const meters = accountRows
+    .filter((a) => readings.some((r) => r.account_id === a.id))
+    .sort((x, y) => (placeName.get(x.premisesId ?? "") ?? "￿").localeCompare(placeName.get(y.premisesId ?? "") ?? "￿") || x.name.localeCompare(y.name));
+  const billAmount = new Map(bills.map((b) => [b.id, Number(b.amount)]));
+  const unitsOf = (r: (typeof readings)[number]) =>
+    r.units_used != null ? Number(r.units_used) : r.closing_reading != null && r.opening_reading != null ? Number(r.closing_reading) - Number(r.opening_reading) : null;
+  const nf = { format: (n: number) => formatNumber(n, locale) };
+
   return (
     <main className="flex min-w-0 flex-1 flex-col gap-6 p-4 sm:p-6">
       <div>
@@ -96,6 +113,52 @@ export default async function UtilitiesPage() {
         accounts={accounts}
         today={todayIso()}
       />
+
+      <section className="flex flex-col gap-2">
+        <h2 className="text-lg font-semibold text-foreground">{u.reportTitle}</h2>
+        <p className="text-sm text-muted">{u.reportSubtitle}</p>
+        {readingsResult.error && <p className="text-sm text-danger">{readingsResult.error.message}</p>}
+        {meters.length === 0 ? (
+          <p className="text-sm text-muted">{u.reportNone}</p>
+        ) : (
+          <div className="overflow-x-auto rounded-lg border border-border">
+            <table className="w-full text-sm">
+              <thead className="bg-surface-hover text-left text-muted">
+                <tr>
+                  <th className="px-3 py-2 font-medium">{u.reportProperty}</th>
+                  <th className="px-3 py-2 font-medium">{u.reportMeter}</th>
+                  {readMonths.map((m) => (
+                    <th key={m} className="px-3 py-2 text-right font-medium">{formatMonth(m + "-01", locale, true)}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {meters.map((a) => (
+                  <tr key={a.id} className="border-t border-border">
+                    <td className="px-3 py-2 text-foreground">{(a.premisesId && placeName.get(a.premisesId)) || u.reportNoProperty}</td>
+                    <td className="px-3 py-2 text-foreground">{a.name}</td>
+                    {readMonths.map((m) => {
+                      const r = readings.find((x) => x.account_id === a.id && x.period_end.startsWith(m));
+                      const units = r ? unitsOf(r) : null;
+                      const cost = r?.utility_bill_id ? billAmount.get(r.utility_bill_id) : undefined;
+                      return (
+                        <td key={m} className="px-3 py-2 text-right text-foreground">
+                          {units == null ? "—" : (
+                            <>
+                              {nf.format(units)}{r?.unit_label ? " " + r.unit_label : ""}
+                              {cost != null && units > 0 && <span className="block text-xs text-muted">{u.reportCostPerUnit}: {formatBahtExact(cost / units, locale)}</span>}
+                            </>
+                          )}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
 
       {months.length === 0 ? (
         <p className="text-sm text-muted">{u.none}</p>
