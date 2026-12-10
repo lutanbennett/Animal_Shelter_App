@@ -22,8 +22,12 @@
 
 ## 2. Automated gates
 
-- [ ] `node scripts/worktree.mjs sync` — pending: ran at the previous commit; re-run before merge if main moves
-- [ ] `node scripts/gates.mjs` — pending: run in progress when this plan was written; the closing lines get pasted here once it finishes
+- [x] `node scripts/worktree.mjs sync` — origin/main merged in cleanly
+- [x] `node scripts/gates.mjs` — all four gates exit 0:
+
+```
+gates: typecheck=0 lint=0 test=0 build=0
+```
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
 
 ## 3. Schema and data — *skip if no migration*
