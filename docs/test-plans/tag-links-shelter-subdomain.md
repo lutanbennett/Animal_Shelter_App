@@ -130,8 +130,8 @@ Manual verification by: pending: item 1 above, after the Cloudflare host and Wor
 ### Result
 
 - [ ] Open defects are either fixed or explicitly accepted above — n/a: none found
-- [ ] Checklist pasted into the PR — pending: PR not open yet
-- [ ] Handed to the production release manager — deferred: release manager
+- [ ] Checklist pasted into the PR — pending: the PR is #2252, paste after the checks settle
+- [ ] Handed to the production release manager — pending: the release manager reads it before deploy
 
 Result: pass with accepted defects
 

@@ -8,7 +8,7 @@ const ok = async () => new Response(JSON.stringify(ID));
 const none = async () => new Response("null");
 
 test("another host is not the tag host's business", async () => {
-  assert.equal(await handleTagHost(new Request("https://lanna.cooperjaidee.org/e/E1"), env, ok), null);
+  assert.equal(await handleTagHost(new Request("https://some-shelter.cooperjaidee.org/e/E1"), env, ok), null);
   assert.equal(await handleTagHost(new Request("https://tg.cooperjaidee.org/1/e/E1"), {}, ok), null);
 });
 
