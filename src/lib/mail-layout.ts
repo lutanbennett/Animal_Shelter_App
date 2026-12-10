@@ -9,7 +9,7 @@ export type MailRow = { label: string; value: string; small?: boolean };
 export type MailBlock =
   | { kind: "heading"; text: string }
   | { kind: "p"; text: string; bold?: boolean; small?: boolean }
-  | { kind: "list"; items: { title: string; rows?: MailRow[] }[] }
+  | { kind: "list"; items: { title: string; rows?: MailRow[] }[]; /** Items are plain sentences, not bold headings. */ plain?: boolean }
   | { kind: "table"; head: string[]; rows: string[][]; textRow: (row: string[]) => string };
 
 export type MailContent = {
@@ -45,7 +45,7 @@ function blockHtml(b: MailBlock): string {
       return `<ul style="${FONT};margin:0 0 12px;padding-left:20px;font-size:15px;line-height:1.5;color:#1f1a14">${b.items
         .map(
           (i) =>
-            `<li style="margin-bottom:8px"><strong>${e(i.title)}</strong>${(i.rows ?? [])
+            `<li style="margin-bottom:8px">${b.plain ? e(i.title) : `<strong>${e(i.title)}</strong>`}${(i.rows ?? [])
               .map((r) => (r.small ? `<br><span style="color:#666666;font-size:12px">${e(r.label)}: ${e(r.value)}</span>` : `<br><strong>${e(r.label)}:</strong> ${e(r.value)}`))
               .join("")}</li>`,
         )
