@@ -66,6 +66,7 @@ import openNext from "../.open-next/worker.js";
 import { handleReleaseRequest } from "./release-mail.mjs";
 import { originOrLocal } from "./origin.mjs";
 import { withShelter } from "./shelter.mjs";
+import { handleTagHost } from "./tag-host.mjs";
 import { siteIsOpenForCache } from "./cache-guard.mjs";
 import { handleCspReport } from "./csp-report.mjs";
 import { withSecurityHeaders } from "./security-headers.mjs";
