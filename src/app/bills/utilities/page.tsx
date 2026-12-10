@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requirePermission } from "@/lib/permissions/require";
 import { getT } from "@/lib/i18n/get-t";
-import { formatBahtExact, formatMonth, todayIso } from "@/lib/format";
+import { formatBahtExact, formatMonth, formatNumber, todayIso } from "@/lib/format";
 import { billDateText } from "@/lib/bills/date-precision";
 import { kindsFor, tailoringOf, type BillKind } from "@/lib/bills/kinds";
 import { UtilityForm } from "./UtilityForm";
@@ -94,7 +94,7 @@ export default async function UtilitiesPage() {
   const billAmount = new Map(bills.map((b) => [b.id, Number(b.amount)]));
   const unitsOf = (r: (typeof readings)[number]) =>
     r.units_used != null ? Number(r.units_used) : r.closing_reading != null && r.opening_reading != null ? Number(r.closing_reading) - Number(r.opening_reading) : null;
-  const nf = new Intl.NumberFormat(locale === "th" ? "th-TH" : "en-GB", { maximumFractionDigits: 3 });
+  const nf = { format: (n: number) => formatNumber(n, locale) };
 
   return (
     <main className="flex min-w-0 flex-1 flex-col gap-6 p-4 sm:p-6">
