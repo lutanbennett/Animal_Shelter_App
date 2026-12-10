@@ -1132,6 +1132,12 @@
       "detail": "Measured 2026-12-11: 44 clusters, 126 of 270 strings, 425 bills; a crude collapse on the shop name alone gives 270 -> 188, so the real figure is lower. With supplier name and supplier location as separate columns, Petmart branch 00002 and branch 00005 keep the same supplier name and differ only in location, so the branch cannot be lost by accident. Leave branch_code null. The filled map stays in .local/; the repo gets the decision, not the data."
     },
     {
+      "text": "Tally what had to be fixed, split into what the next person could do differently and what the receipt made impossible",
+      "state": "buildable",
+      "since": "2026-12-11",
+      "detail": "Lutan 2026-12-11: he wants to feed it back to the two people who did the categorising. Grow bills-import-convert.mjs's report.txt a tally section; it already keeps a problems map, a noSupplierName count and an unplaced.csv with reasons. Counts and a few examples only - the rows are financial data and the repo is public, so the forwarded copy goes on the Desktop. Group A (avoidable): 44 shops written more than one way across 425 bills, 156 bills naming a place not a shop, 94 naming an address, 77 rows with no date, 70 utility bills with the month unwritten, one TOTAL row. Group B (not their fault): 24 unreadable photographs, 11 utility addresses that cannot be placed, and the two category names OUR routing refuses."
+    },
+    {
       "text": "Decide what happens to the 250 general bills whose Location names no shop",
       "state": "buildable",
       "since": "2026-12-11",
