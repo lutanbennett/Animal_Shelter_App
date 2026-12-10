@@ -964,8 +964,13 @@
       "since": "2026-12-10"
     },
     {
+      "text": "Ask the Director to name the properties behind the utility addresses",
+      "done": "2026-12-10"
+    },
+    {
+      "text": "Which house is Ed's, which is the guesthouse, which is Happy Hill",
+      "detail": "She named four properties and confirmed Don Pao is the shelter, but could not tell whether Nam Bo Luang is Ed's house or the guesthouse. Three house addresses, three names, no mapping. She has the per-address list of all 156 rows (on Lutan's Desktop); the bills themselves are what will settle it, and they arrive with the image Drive.",
       "state": "person",
-      "text": "SENT TO THE DIRECTOR BY LUTAN, 2026-12-10 - do not ask him again, it is not his to answer. Name the six properties behind the utility addresses: Ban Nong Ha (66 bills), 125/30 Moo 12 Pa Daet (21), 40 Moo 5 Nam Bo Luang (19), 125/9 Moo 12 Pa Daet (18), Don Pao / Mae Wang incl 'the dog farm' (14), Ban Huai Kaeo (10). Lutan named three of the shelter's properties - Ed's home, The Shelter, Happy Fields - and which address is which is not derivable. NOTE 125/9 and 125/30 Moo 12 Pa Daet are TWO properties on one street; a loose match on 'Moo 12 Pa Daet' merges 39 bills wrongly",
       "since": "2026-12-10"
     }
   ],
@@ -1057,6 +1062,51 @@
       "text": "Make the changes the audit finds: dates required and empty, except a resident photo's which keeps today. Leave #bdate's imprecise bill dates alone - required is about asking, not about precision",
       "since": "2026-12-10",
       "blockedBy": "dtreq.1"
+    }
+  ],
+  "tnstl": [
+    {
+      "text": "Sample /api/version on all four hosts for an hour and record the spike rate",
+      "done": "2026-12-10"
+    },
+    {
+      "text": "Sample across a whole day before any config change",
+      "detail": "The hour showed a 29-minute episode that ended by itself at 16:12Z with nothing in the tunnel log, so a restart would have been credited with a coincidence. A day at a low rate shows whether episodes track the time of day. Writes to .local/.",
+      "state": "buildable",
+      "since": "2026-12-10"
+    },
+    {
+      "text": "Restart cloudflared, then set the tunnel to http2 if the stalls survive",
+      "detail": "Lutan's hands: cloudflared is in /etc and his passwordless sudo covers only lanna-care{,-test} restart and is-active. ONLY after the day-long sample, and only if episodes are still there: the hour of 2026-12-10 proved a restart would have been followed by a quiet half hour it did not cause. Compare a full day against a full day, never an hour.",
+      "state": "lutan",
+      "blockedBy": "tnstl.1",
+      "since": "2026-12-10"
+    },
+    {
+      "text": "Re-run the sampling and show the spikes gone",
+      "state": "buildable",
+      "blockedBy": "tnstl.2",
+      "since": "2026-12-10"
+    }
+  ],
+  "phorg": [
+    {
+      "text": "Cache the unsized original on disk for a public file",
+      "detail": "Give the original its own cache key so serve-photo.ts lines 170 and 220 no longer require a width. Fixes mail, /login and share cards together. Never by giving the logo a width: Drive's thumbnailer loses the alpha.",
+      "state": "buildable",
+      "since": "2026-12-10"
+    },
+    {
+      "text": "Decide whether /api/shelter-logo may be edge-cached while a website is locked",
+      "detail": "A cache decision about a locked site, so write it down rather than slip it in. The route is public by the 2026-12-09 ruling and bound to one file id per shelter.",
+      "state": "buildable",
+      "since": "2026-12-10"
+    },
+    {
+      "text": "Prove it: the same unsized URL under 200ms on the second ask, and a logo that renders at once in a desktop mail client",
+      "state": "buildable",
+      "blockedBy": "phorg.1",
+      "since": "2026-12-10"
     }
   ]
 }
