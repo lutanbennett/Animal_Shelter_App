@@ -280,5 +280,6 @@
   "shcon": "Constraints shelters cannot meet",
   "dtreq": "Dates required, blank by default",
   "tnstl": "Requests stall in the tunnel",
-  "phorg": "Original-size photos never cached"
+  "phorg": "Original-size photos never cached",
+  "bbase": "Base data before the bills upload"
 }

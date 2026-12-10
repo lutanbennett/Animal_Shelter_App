@@ -1107,5 +1107,51 @@
       "blockedBy": "phorg.1",
       "since": "2026-12-10"
     }
+  ],
+  "bbase": [
+    {
+      "text": "Count what production actually holds, and make it repeatable: premises, bill_kinds, bill_accounts, suppliers, supplier_locations",
+      "state": "buildable",
+      "since": "2026-12-11",
+      "detail": "No read-only check names any of these five, so the counts cannot be stated today without an ad-hoc production read, which is refused. Add one named check to scripts/lib/readonly-checks.mjs (counts only, live vs archived) so this item can be measured rather than argued. 13 live suppliers is the one figure that can be read today, from supplier-vendor-rows."
+    },
+    {
+      "text": "Derive the required rows from the shelter's own file: every distinct place and account string the 1,133 rows name, with counts",
+      "state": "buildable",
+      "since": "2026-12-11",
+      "detail": "The matcher is exact equality, so the deliverable is the exact strings, not a description of them: for each, the supplier text, the account reference, the property it belongs to, and the composed label accountLabel() will produce. 156 utility rows are the ones that need accounts; the other ~978 need suppliers and branches."
+    },
+    {
+      "text": "Create the four properties as premises rows, spelled as the import file will spell them",
+      "state": "buildable",
+      "since": "2026-12-11",
+      "detail": "The Director named four: the shelter, Ed's house, the guesthouse and Happy Hill. A premises row needs only a name, so this does not wait on knowing which house is which - that decides which ACCOUNT hangs off which property, not whether the property exists."
+    },
+    {
+      "text": "Create the suppliers and their branches, then run the Match old suppliers tab over the old typed names",
+      "state": "buildable",
+      "since": "2026-12-11",
+      "detail": "#slocn shipped the tab on 2026-12-10: it groups the old typed supplier names by shop and suggests the branch from the branch number on the receipt. Watch the one fault it recorded: a login holding only `bill_sites` cannot read supplier names, so its branch pickers come up empty."
+    },
+    {
+      "text": "Create the utility accounts in bill_accounts, each pointed at its property",
+      "state": "buildable",
+      "since": "2026-12-11",
+      "detail": "Two utilities, electricity and water, across four properties, and NOT one account per property: three water references were found at one village (no 2350/2351/2352). premises_id must be right or a row naming both place and account is rejected as accountElsewhere.",
+      "blockedBy": "blimp.10"
+    },
+    {
+      "text": "Dry run the real file and show no row rejected for an unknown or ambiguous place or account",
+      "state": "buildable",
+      "since": "2026-12-11",
+      "detail": "The proof this item is finished, and it is the same dry run #blimp task 7 wants. kindUnknown rejections are #bcats's to clear, not this item's."
+    },
+    {
+      "text": "The account references themselves, where they are not on the bills already",
+      "state": "person",
+      "since": "2026-12-11",
+      "detail": "The water references came off the receipts, but nothing says the electricity accounts are all there. Overlaps #mtred's meter-number task - take them in one ask, not two.",
+      "blockedBy": "mtred.3"
+    }
   ]
 }
