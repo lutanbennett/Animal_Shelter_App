@@ -908,5 +908,30 @@
       "state": "lutan",
       "since": "2026-12-10"
     }
+  ],
+  "blimp": [
+    {
+      "text": "Load the spreadsheet as bills: category, supplier, amount, and the date with its precision",
+      "state": "buildable",
+      "since": "2026-12-10"
+    },
+    {
+      "text": "Join each image to its row by date and amount, and list everything that did not match",
+      "state": "buildable",
+      "since": "2026-12-10",
+      "blockedBy": "blimp.1"
+    },
+    {
+      "text": "A by-hand path for the 78 rows that can never match by date",
+      "state": "buildable",
+      "since": "2026-12-10",
+      "blockedBy": "blimp.2"
+    },
+    {
+      "text": "Dry run over the real spreadsheet before anything is written",
+      "state": "buildable",
+      "since": "2026-12-10",
+      "blockedBy": "blimp.2"
+    }
   ]
 }
