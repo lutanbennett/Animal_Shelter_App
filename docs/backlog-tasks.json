@@ -101,17 +101,12 @@
       "text": "Unblocked: #bdate's app half shipped in PR #2248, #slocn matching in PR #2243, and 0514 (expense_less_precise) merged in PR #2251, so an undated bill can be filed, imported and counted. 0511 and 0514 still reach production at the next release"
     },
     {
-      "state": "lutan",
-      "text": "Read what bill_kinds is actually called on the live site, Bills → Settings",
-      "detail": "Read what bill_kinds is actually called on the live site, Bills → Settings. Shelter data, so it cannot be read from a dev machine; doable at any time and needed before the map",
-      "since": "2026-12-09"
+      "done": "2026-12-10",
+      "text": "Read what bill_kinds is actually called on the live site, Bills -> Settings - LUTAN DID THIS 2026-12-10 and sent the screens. Production holds: Vet appointment (visit), Food (delivery), Medicine (delivery), Maintenance (job), Materials and equipment (general), Cleaning products (general), Utilities (utility) with six children Water, Electricity, Internet, Phone, Gas, Waste"
     },
     {
-      "state": "buildable",
-      "text": "Map their nine hand-made labels to kinds",
-      "detail": "Map their nine hand-made labels to kinds; two of the nine would be refused outright today",
-      "blockedBy": "bcats.1",
-      "since": "2026-12-09"
+      "done": "2026-12-10",
+      "text": "Map their nine hand-made labels to kinds - DRAFTED 2026-12-10 from their real file: eight are new (Food supplies, Meds & medical supplies, Building & hardware, Fuel, General supplies, Unclassified, Police protection, Vehicle) and their ninth is Bills, which maps to the existing Utilities. THE MAPPING NARROWS IF #bkind LANDS: once a category stops demanding a delivery, Food supplies and Meds & medical supplies may simply be the existing Food and Medicine"
     },
     {
       "state": "buildable",
