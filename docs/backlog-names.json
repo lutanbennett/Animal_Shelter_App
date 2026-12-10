@@ -274,5 +274,8 @@
   "bwvis": "Blood test without a visit",
   "pjdat": "Date on a project space",
   "bldat": "Bills filed by upload date",
-  "blimp": "Importer for the 1,100 bills"
+  "blimp": "Importer for the 1,100 bills",
+  "mtred": "Capture utility meter readings",
+  "bkind": "Bill category without delivery",
+  "shcon": "Constraints shelters cannot meet"
 }
