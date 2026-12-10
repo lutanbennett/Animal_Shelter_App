@@ -87,3 +87,13 @@ test("the mail says nothing was deleted and gives the three choices", () => {
   assert.match(m.text, /--shelter trial-1 --all-but-sample/);
   assert.match(m.text, /move the end date/);
 });
+
+test("the trial mail is on the shared layout: name first, logo, plain text stands alone (#mhtml)", () => {
+  const m = trialMail(trial(), { RELEASE_MAIL_ENV: "UAT", STATUS_ALERT_SITE: "https://uat.example/" });
+  assert.ok(m.text.startsWith("CooperJaidee\nTrial ended:"));
+  assert.match(m.text, /Sent by CooperJaidee through CooperJaidee/);
+  assert.equal(m.html.split("<img").length - 1, 1);
+  assert.ok(m.html.includes('src="https://uat.example/icon-192.png"'));
+  assert.ok(!trialMail(trial(), {}).html.includes("<img"));
+  assert.ok(m.subject.startsWith("[UAT] Trial ended"));
+});

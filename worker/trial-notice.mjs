@@ -17,6 +17,7 @@
 // admins (adminEmailsOf), who are the wrong people for this. The resolver is worker/product-admins.mjs, shared with the status alerts.
 import { releaseMailOffReason } from "./release-mail.mjs";
 import { productAdminEmails } from "./product-admins.mjs";
+import { renderMail, MAIL_LOGO_PATH } from "../src/lib/mail-layout.ts";
 
 const day = (iso) => String(iso).slice(0, 10);
 
@@ -91,22 +92,23 @@ export function trialMail(t, env) {
   const name = t.display_name || t.name;
   const ended = day(t.trial_ends_at);
   const subject = `Trial ended: ${name} (${t.key})`;
-  const lines = [
-    `The trial for ${name} (${t.key}) reached its end date, ${ended}.`,
-    "",
-    "Nothing has been deleted and nothing has changed. The shelter can still sign in and use it.",
-    "",
-    "Your three choices, after you have talked to them:",
-    "  - They want to keep it: on the console, Close tab, press Stop the trial, then wipe the sample data",
-    `    (node scripts/trial-wipe.mjs --env <env> --shelter ${t.key} --sample). Their own records stay.`,
-    "  - They want longer: on the console, Close tab, move the end date. You will be told again on the new date.",
-    "  - Not interested: wipe everything but the sample so the sandpit is ready for the next shelter",
-    `    (node scripts/trial-wipe.mjs --env <env> --shelter ${t.key} --all-but-sample), and remove their login.`,
-    "",
-    "Each wipe takes an export first and shows every row before it deletes anything.",
-  ];
-  const text = lines.join("\n");
-  const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  const html = `<pre style="font-family:inherit;white-space:pre-wrap">${esc(text)}</pre>`;
+  // The shared layout (#mhtml). It goes to the product administrators, so it is signed by the product, not by the trial shelter.
+  const origin = env?.STATUS_ALERT_SITE ? String(env.STATUS_ALERT_SITE).replace(/\/$/, "") : null;
+  const { html, text } = renderMail({
+    shelterName: "CooperJaidee",
+    title: `Trial ended: ${name}`,
+    blocks: [
+      { kind: "p", text: `The trial for ${name} (${t.key}) reached its end date, ${ended}.` },
+      { kind: "p", text: "Nothing has been deleted and nothing has changed. The shelter can still sign in and use it.", bold: true },
+      { kind: "heading", text: "Your three choices, after you have talked to them" },
+      { kind: "list", plain: true, items: [
+        { title: "They want to keep it: on the console, Close tab, press Stop the trial, then wipe the sample data", rows: [{ label: "Command", value: `node scripts/trial-wipe.mjs --env <env> --shelter ${t.key} --sample` }, { label: "Their own records", value: "stay", small: true }] },
+        { title: "They want longer: on the console, Close tab, move the end date. You will be told again on the new date." },
+        { title: "Not interested: wipe everything but the sample so the sandpit is ready for the next shelter, and remove their login", rows: [{ label: "Command", value: `node scripts/trial-wipe.mjs --env <env> --shelter ${t.key} --all-but-sample` }] },
+      ] },
+      { kind: "p", text: "Each wipe takes an export first and shows every row before it deletes anything.", small: true },
+    ],
+    logoUrl: origin ? `${origin}${MAIL_LOGO_PATH}` : undefined,
+  });
   return { subject: env?.RELEASE_MAIL_ENV ? `[${env.RELEASE_MAIL_ENV}] ${subject}` : subject, text, html };
 }

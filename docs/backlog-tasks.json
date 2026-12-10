@@ -414,20 +414,17 @@
       "text": "Re-measured: nothing is left for Lutan to paste; the auth templates are handed over"
     },
     {
-      "state": "buildable",
       "text": "Draw release mail and the trial notice on the shared layout",
-      "since": "2026-12-09"
+      "done": "2026-12-10"
     },
     {
       "state": "lutan",
       "text": "Open one delivered example of each and read it — not inspect the HTML",
-      "blockedBy": "mhtml.1",
       "since": "2026-12-09"
     },
     {
-      "state": "buildable",
       "text": "Fix the stale title, which still says Lutan pastes the three auth templates",
-      "since": "2026-12-09"
+      "done": "2026-12-10"
     }
   ],
   "acctm": [
@@ -540,10 +537,8 @@
       "text": "Convention written and folder names moved into one module (PR #2183)"
     },
     {
-      "state": "buildable",
       "text": "Re-read the tree: this item claims Projects holds 18 folders and not one file…",
-      "detail": "Re-read the tree: this item claims Projects holds 18 folders and not one file, and the 2026-12-09 Drive walk shows 163 files and 943.3 MB — the largest area in it",
-      "since": "2026-12-09"
+      "done": "2026-12-10"
     },
     {
       "state": "stream",
@@ -554,7 +549,7 @@
       "state": "buildable",
       "text": "Rename and move the seven folders that really are the shelter's to the written…",
       "detail": "Rename and move the seven folders that really are the shelter's to the written convention",
-      "blockedBy": "drtre.2",
+      "blockedBy": "drtre.1",
       "since": "2026-12-09"
     }
   ],
