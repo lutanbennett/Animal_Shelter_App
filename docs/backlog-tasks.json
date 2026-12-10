@@ -961,25 +961,23 @@
     {
       "state": "buildable",
       "text": "Decide and record the shape: columns on bills, or a meter_readings table of its own (its own table if a property is ever read between bills)",
-      "since": "2026-12-10"
+      "done": "2026-12-10"
     },
     {
       "state": "buildable",
       "text": "Schema half: somewhere to hold an opening reading, a closing reading, a unit count and the period, tied to the bill and its bill_account",
-      "since": "2026-12-10",
-      "blockedBy": "mtred.1"
+      "done": "2026-12-10"
     },
     {
       "state": "buildable",
       "text": "App half: the fields on the utility bill form, and the figures surviving a round trip",
-      "since": "2026-12-10",
-      "blockedBy": "mtred.2"
+      "since": "2026-12-10"
     },
     {
       "state": "buildable",
       "text": "One report: consumption per property over time",
       "since": "2026-12-10",
-      "blockedBy": "mtred.3"
+      "blockedBy": "mtred.1"
     },
     {
       "state": "person",
