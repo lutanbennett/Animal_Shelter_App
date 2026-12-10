@@ -30,11 +30,14 @@ export function ResidentCard({
   t,
   locale = "en",
   href = `/adopt/${resident.id}`,
+  photoPrefix = "",
 }: {
   resident: ResidentCardRow;
   t: Dictionary;
   locale?: Locale;
   href?: string;
+  /** "/<number>" on the tag host, for the photo. */
+  photoPrefix?: string;
 }) {
   return (
     <Link
@@ -50,6 +53,7 @@ export function ResidentCard({
             fallback={400}
             sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
             className="object-cover transition group-hover:scale-105"
+            prefix={photoPrefix}
           />
         ) : (
           <EmptyPhoto label={t.adopt.noPhoto} />

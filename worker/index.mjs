@@ -142,7 +142,11 @@ async function route(request, env, ctx) {
   if (report) return withHeaders(report, { "x-lanna-served-by": "worker", "x-lanna-cache": "BYPASS" });
 
   // Which shelter this host belongs to, as x-shelter-id (worker/shelter.mjs). Edge-cache keys are per URL, so per host.
-  request = await withShelter(request, env);
+  // The tag host (tg.<platform domain>, worker/tag-host.mjs) carries its shelter in the path, so it sets x-shelter-id itself and must not
+  // go through the host lookup, which knows no shelter for it. It answers 404 to anything but a tag page and its photo.
+  const tag = await handleTagHost(request, env);
+  if (tag instanceof Response) return withHeaders(tag, { "x-lanna-served-by": "worker", "x-lanna-cache": "BYPASS" });
+  request = tag && tag !== request ? tag : await withShelter(request, env);
 
   const url = new URL(request.url);
   // Never served from or stored in the edge cache unless the EFFECTIVE state is open: the more closed of the deployment floor
