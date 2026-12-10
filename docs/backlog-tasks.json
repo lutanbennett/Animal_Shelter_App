@@ -246,14 +246,12 @@
       "text": "Date split built: scripts/lib/printed-date.mjs"
     },
     {
-      "state": "buildable",
-      "text": "Put a vision model in the runbook's candidate table; it names none and three of the four jobs need one",
-      "since": "2026-12-10"
+      "done": "2026-12-10",
+      "text": "Put a vision model in the runbook's candidate table; it names none and three of the four jobs need one"
     },
     {
-      "state": "buildable",
-      "text": "Give the runbook a macOS path and a timeout that is not a laptop's",
-      "since": "2026-12-10"
+      "done": "2026-12-10",
+      "text": "Give the runbook a macOS path and a timeout that is not a laptop's"
     },
     {
       "state": "buildable",
@@ -280,13 +278,13 @@
       "state": "decision",
       "by": "lutan",
       "text": "Decide whether to buy a model machine, once the vision model and the measurements above are in",
-      "blockedBy": "z04wr.1",
+      "blockedBy": "z04wr.3",
       "since": "2026-12-10"
     },
     {
       "state": "lutan",
       "text": "Buy it, then run runbook steps 5-9 on the machine itself",
-      "blockedBy": "z04wr.7",
+      "blockedBy": "z04wr.5",
       "since": "2026-12-10"
     }
   ],
