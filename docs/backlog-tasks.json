@@ -1059,5 +1059,26 @@
       "since": "2026-12-10",
       "blockedBy": "dtreq.1"
     }
+  ],
+  "tnstl": [
+    {
+      "text": "Sample /api/version on all four hosts for an hour and record the spike rate",
+      "detail": "A baseline nothing can argue with: per-minute TTFB on lannacareforanimals.org, cooperjaidee.org, test and uat, with machine load and time of day beside every figure. Writes to .local/, not the repo.",
+      "state": "buildable",
+      "since": "2026-12-10"
+    },
+    {
+      "text": "Restart cloudflared, then set the tunnel to http2 if the stalls survive",
+      "detail": "Lutan's hands: cloudflared is in /etc and his passwordless sudo covers only lanna-care{,-test} restart and is-active. Try the plain restart first; --protocol http2 is the candidate fix for QUIC stalling on a consumer line.",
+      "state": "lutan",
+      "blockedBy": "tnstl.1",
+      "since": "2026-12-10"
+    },
+    {
+      "text": "Re-run the sampling and show the spikes gone",
+      "state": "buildable",
+      "blockedBy": "tnstl.2",
+      "since": "2026-12-10"
+    }
   ]
 }

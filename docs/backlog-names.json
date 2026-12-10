@@ -278,5 +278,6 @@
   "mtred": "Capture utility meter readings",
   "bkind": "Bill category without delivery",
   "shcon": "Constraints shelters cannot meet",
-  "dtreq": "Dates required, blank by default"
+  "dtreq": "Dates required, blank by default",
+  "tnstl": "Requests stall in the tunnel"
 }
