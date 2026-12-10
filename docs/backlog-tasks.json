@@ -112,6 +112,22 @@
       "detail": "Map their nine hand-made labels to kinds; two of the nine would be refused outright today",
       "blockedBy": "bcats.1",
       "since": "2026-12-09"
+    },
+    {
+      "state": "buildable",
+      "text": "Add the eight new kinds in Bills -> Settings (Food supplies, Meds & medical supplies, Building & hardware, Fuel, General supplies, Unclassified, Police protection, Vehicle), each 'On its own'. Rename nothing and archive nothing: renameKind changes the label only, so renaming Food would keep the key food and the import would refuse every one of those 260 rows - HELD until #bkind lands; if the category stops demanding a delivery, most of these eight are not needed at all",
+      "since": "2026-12-10",
+      "blockedBy": "bkind.2"
+    },
+    {
+      "state": "buildable",
+      "text": "Map their Bills column to the existing Utilities kind in the import file; Lutan refused the rename on 2026-12-10 because the application is called Bills",
+      "since": "2026-12-10"
+    },
+    {
+      "state": "buildable",
+      "text": "Delete the single TOTAL row from the file before import, or it is filed as a bill",
+      "since": "2026-12-10"
     }
   ],
   "y1dqu": [
@@ -230,14 +246,12 @@
       "text": "Date split built: scripts/lib/printed-date.mjs"
     },
     {
-      "state": "buildable",
-      "text": "Put a vision model in the runbook's candidate table; it names none and three of the four jobs need one",
-      "since": "2026-12-10"
+      "done": "2026-12-10",
+      "text": "Put a vision model in the runbook's candidate table; it names none and three of the four jobs need one"
     },
     {
-      "state": "buildable",
-      "text": "Give the runbook a macOS path and a timeout that is not a laptop's",
-      "since": "2026-12-10"
+      "done": "2026-12-10",
+      "text": "Give the runbook a macOS path and a timeout that is not a laptop's"
     },
     {
       "state": "buildable",
@@ -264,13 +278,13 @@
       "state": "decision",
       "by": "lutan",
       "text": "Decide whether to buy a model machine, once the vision model and the measurements above are in",
-      "blockedBy": "z04wr.1",
+      "blockedBy": "z04wr.3",
       "since": "2026-12-10"
     },
     {
       "state": "lutan",
       "text": "Buy it, then run runbook steps 5-9 on the machine itself",
-      "blockedBy": "z04wr.7",
+      "blockedBy": "z04wr.5",
       "since": "2026-12-10"
     }
   ],
@@ -872,9 +886,22 @@
       "text": "See the image Drive: whether its file names carry a date or a bill number, which decides whether the join is mechanical",
       "state": "lutan",
       "since": "2026-12-10"
+    },
+    {
+      "state": "buildable",
+      "text": "MEASURED 2026-12-10 on the real file: of 1,133 bills, 1,016 carry a full dd/mm/yyyy date and 117 do not - 77 say 'not legible', 33 give a month only, 6 a year only, 1 is blank and 1 is a day and month with no year. The dates are dd/mm/yyyy, NOT ISO, so the importer must convert",
+      "since": "2026-12-10"
     }
   ],
   "blimp": [
+    {
+      "text": "Raise the import caps: BILL_IMPORT_MAX_ROWS is 500 and BILL_IMPORT_MAX_BYTES is 1,000,000 (src/lib/bills/import.ts:17-18), so a 1,133-row file is refused outright with tooManyRows before any row is read",
+      "done": "2026-12-10"
+    },
+    {
+      "text": "Bulk-load the image Drive into the Bills inbox (attachments, owner_type = bill_inbox): the importer already JOINS a photo to its row by the photo_filename column and handles none/many/already-claimed (import.ts:209-220), so what is missing is getting ~1,133 images into the inbox, not the join",
+      "done": "2026-12-10"
+    },
     {
       "done": "2026-12-10",
       "text": "Description column added to the import template (writes the bill's note), with food and medicine rows no longer refused (#bkind)"
@@ -901,6 +928,117 @@
       "state": "buildable",
       "since": "2026-12-10",
       "blockedBy": "blimp.2"
+    },
+    {
+      "state": "buildable",
+      "text": "Add a description/note column to the import template: their file has a Description column and BILL_IMPORT_COLUMNS has no home for it, so all 1,133 would be dropped. Bills already have a note column (0305) and the importer already writes to it. LUTAN, 2026-12-10: 'Yes we need a description column, that should be there already and if it's not it needs to be in there'. It is load-bearing: the description is what types three quarters of the utility bills, and it carries two years of meter readings (#mtred)",
+      "since": "2026-12-10"
+    },
+    {
+      "state": "buildable",
+      "text": "Their six columns (Date, Date (Thai BE), Category, Description, Location, Amount (THB)) match none of the template's eight (destination, kind, place, account, amount, date, covers_month, photo_filename); destination, covers_month and photo_filename must be generated",
+      "since": "2026-12-10"
+    },
+    {
+      "state": "buildable",
+      "text": "THEIR Location COLUMN MEANS TWO DIFFERENT THINGS, confirmed by Lutan 2026-12-10: on a utility bill it is the shelter's OWN property supplied (premises_id); on every other bill it is which retail branch they bought from (supplier_locations, 0510). The model already separates these - 0510's own header says so - so the importer must split the column by category, not map it one way",
+      "since": "2026-12-10"
+    },
+    {
+      "state": "buildable",
+      "text": "Split the 156 utility bills by type and property: MEASURED 2026-12-10 all 156 type cleanly as 79 Electricity and 77 Water, but ONLY FROM Description AND Location TOGETHER - the supplier alone identifies just 36, because 120 rows carry the property address rather than the utility company. The property resolves for 148 of 156 across six addresses; 8 cannot be told from the row. Only Electricity and Water appear: the Gas, Internet, Phone and Waste sub-kinds have no bills",
+      "since": "2026-12-10"
+    },
+    {
+      "state": "decision",
+      "by": "lutan",
+      "text": "Should a plain general bill be allowed a supplier? Today a kind the code does not recognise gets the plain form, which refuses a place and an account, so a row carrying one is REJECTED rather than ignored - which would leave the supplier empty on 977 of the 1,133 bills even though the file has it and the matching machinery (#slocn, aliases, 0510) is already built. Nesting the new kinds under one that allows suppliers works today with no code change but files Food supplies under Materials and equipment, which reads as nonsense later",
+      "since": "2026-12-10"
+    },
+    {
+      "state": "person",
+      "text": "SENT TO THE DIRECTOR BY LUTAN, 2026-12-10 - do not ask him again, it is not his to answer. Name the six properties behind the utility addresses: Ban Nong Ha (66 bills), 125/30 Moo 12 Pa Daet (21), 40 Moo 5 Nam Bo Luang (19), 125/9 Moo 12 Pa Daet (18), Don Pao / Mae Wang incl 'the dog farm' (14), Ban Huai Kaeo (10). Lutan named three of the shelter's properties - Ed's home, The Shelter, Happy Fields - and which address is which is not derivable. NOTE 125/9 and 125/30 Moo 12 Pa Daet are TWO properties on one street; a loose match on 'Moo 12 Pa Daet' merges 39 bills wrongly",
+      "since": "2026-12-10"
+    }
+  ],
+  "mtred": [
+    {
+      "state": "buildable",
+      "text": "Decide and record the shape: columns on bills, or a meter_readings table of its own (its own table if a property is ever read between bills)",
+      "since": "2026-12-10"
+    },
+    {
+      "state": "buildable",
+      "text": "Schema half: somewhere to hold an opening reading, a closing reading, a unit count and the period, tied to the bill and its bill_account",
+      "since": "2026-12-10",
+      "blockedBy": "mtred.1"
+    },
+    {
+      "state": "buildable",
+      "text": "App half: the fields on the utility bill form, and the figures surviving a round trip",
+      "since": "2026-12-10",
+      "blockedBy": "mtred.2"
+    },
+    {
+      "state": "buildable",
+      "text": "One report: consumption per property over time",
+      "since": "2026-12-10",
+      "blockedBy": "mtred.3"
+    },
+    {
+      "state": "person",
+      "text": "The meter numbers for each property and utility, for bill_accounts.account_ref - not in the spreadsheet, so they come from the shelter or off the bill photographs",
+      "since": "2026-12-10"
+    }
+  ],
+  "bkind": [
+    {
+      "state": "buildable",
+      "text": "Settle and record what a kind's route means once it is an affordance rather than a requirement: which fields the form offers, which table the bill lands in, and which card is asked",
+      "since": "2026-12-10"
+    },
+    {
+      "state": "buildable",
+      "text": "Let a general bill carry a kind whose route is delivery, visit or job, with no delivery, visit or job attached; attaching one stays possible and asks that route's own card",
+      "since": "2026-12-10",
+      "blockedBy": "bkind.1"
+    },
+    {
+      "state": "buildable",
+      "text": "Stop the import rejecting kindNotHere for a general destination, and prove it with a trial file carrying a Food row and a Medicine row",
+      "since": "2026-12-10",
+      "blockedBy": "bkind.2"
+    },
+    {
+      "state": "buildable",
+      "text": "Check the expense report reads one line per category afterwards, and that kindsFor() still offers only what the login's cards allow",
+      "since": "2026-12-10",
+      "blockedBy": "bkind.2"
+    }
+  ],
+  "shcon": [
+    {
+      "state": "buildable",
+      "text": "Read the bills, deliveries and stock paths first, where three seeds are already known, and write one line per constraint: file, what it demands, what it refuses, whether it looks necessary",
+      "since": "2026-12-10"
+    },
+    {
+      "state": "buildable",
+      "text": "Widen to clinic visits, maintenance jobs, placements and the resident lifecycle: anything that will not save without a prior record, a reference or a parent",
+      "since": "2026-12-10",
+      "blockedBy": "shcon.1"
+    },
+    {
+      "state": "lutan",
+      "text": "Go through the inventory in a guided session, one at a time, and rule on each",
+      "since": "2026-12-10",
+      "blockedBy": "shcon.2"
+    },
+    {
+      "state": "buildable",
+      "text": "File each ruling that needs work as its own backlog item, as #bkind was; build no fixes under this item",
+      "since": "2026-12-10",
+      "blockedBy": "shcon.3"
     }
   ]
 }
