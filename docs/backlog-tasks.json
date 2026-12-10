@@ -578,14 +578,6 @@
       "since": "2026-12-09"
     }
   ],
-  "mcvst": [
-    {
-      "state": "buildable",
-      "text": "Correct CLAUDE.md: it tells every session that check-menu-coverage.mjs is…",
-      "detail": "Correct CLAUDE.md: it tells every session that check-menu-coverage.mjs is role-shaped, which has not been true since 2026-10-28",
-      "since": "2026-12-09"
-    }
-  ],
   "bfmis": [
     {
       "state": "buildable",

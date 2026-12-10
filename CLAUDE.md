@@ -156,12 +156,23 @@ as *"doctor 9, management 10, 2IC 5"*. So it lives here instead, where every ses
   governs what **code may read**. This one governs what **a person or a session may conclude and
   report** — prose, tables, bands, briefs. A perfectly card-driven codebase can still be analysed,
   briefed and reported entirely by role, and that is what was happening.
-- **IT REACHES THE INSTRUMENTS, WHICH IS WHY PROSE ALONE WILL NOT HOLD IT.**
-  `scripts/check-menu-coverage.mjs` says in its own first line *"which pages would become unreachable
-  for each non-Admin role"* and loops over roles; most of `scripts/check-production.mjs` is keyed on
-  roles the same way. **Every brief and band is written from their output, so while they answer per
-  role the rule keeps being broken by people trying to follow it.** Making them card-shaped is its own
-  backlog item under *Security*.
+- **IT REACHES THE INSTRUMENTS, WHICH IS WHY PROSE ALONE WILL NOT HOLD IT — AND THE INSTRUMENTS ARE NOW
+  MOSTLY CARD-SHAPED.** Every brief and band is written from their output, so their shape matters.
+  **Read each one before you describe it** (a version of this passage described them from memory and was
+  wrong, and a stream repeated it into a PR body, `#mcvst`, 2026-12-10).
+  - `scripts/check-menu-coverage.mjs` **is card-shaped, and has been since 2026-10-28** (#1047 / #1054 /
+    #1058, ticked as `#wzukp`). Its first line reads *"Menu coverage, asked of CARDS: which pages can a
+    login holding EXACTLY ONE card (and nothing else) reach"*; it takes `--card=<key>`. `--roles` is an
+    **opt-in** walk, DEV only, whose own comment calls it *"transient context"*: do not quote it as a
+    finding. **There is no outstanding backlog item to make it card-shaped.**
+  - `scripts/check-production.mjs` runs the named checks in `scripts/lib/readonly-checks.mjs`. Measured
+    2026-12-10: **29 checks; 7 are keyed on a role** (`role-cells`, `role-cards`, `role-cards-coverage`,
+    `cards-union`, `fault-residents-lifecycle`, `fault-clinic-visit-save`, and `doctor-cells`), and
+    **six of those seven say in their own `asks:` that they are TRANSIENT CONTEXT, not a finding**
+    (`doctor-cells` is the exception: a deliberate test-role probe). The card-shaped ones that
+    superseded them are `card-grants-applied`, `card-cells-backed`, `card-lifecycle-enclosures`,
+    `card-clinic-visit-save`, `fault-maintenance-delete`; the rest ask nothing about access. So it is
+    **not** "mostly keyed on roles": quote a role-keyed answer only as labelled context.
 - **The shape to copy is already in the repo.** `fault-maintenance-delete` was rewritten on 2026-10-28
   (#1040) from *"which roles hold Do Maintenance"* to *"does any card grant `maintenance.delete`"*.
   Same subject, card-shaped — and it turned a check that reported the intended design as a fault on
