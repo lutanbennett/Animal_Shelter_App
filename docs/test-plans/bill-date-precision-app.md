@@ -148,7 +148,7 @@ Automated checks by: Claude  Date: 2026-12-10
 
 ### Manual verification
 
-- [ ] The manual list above is empty, or every item in it was checked by a person
+- [ ] The manual list above is empty, or every item in it was checked by a person — pending: Thai wording not looked at by a person
 
 Manual verification by: pending: Thai wording not looked at by a person
 
