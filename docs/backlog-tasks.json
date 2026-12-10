@@ -535,9 +535,8 @@
       "blockedBy": "drtre.3"
     },
     {
-      "text": "Four-digit year or YYMMDD in file names, and one spelling of X-Ray",
-      "state": "decision",
-      "by": "lutan",
+      "text": "One spelling of X-Ray: the type comes from the data, so fix it at source",
+      "state": "buildable",
       "since": "2026-12-10"
     },
     {
