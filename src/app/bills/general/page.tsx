@@ -2,7 +2,8 @@ import Link from "next/link";
 import { requirePermission } from "@/lib/permissions/require";
 import { can } from "@/lib/permissions/can";
 import { getT } from "@/lib/i18n/get-t";
-import { formatBahtExact, formatDate } from "@/lib/format";
+import { formatBahtExact } from "@/lib/format";
+import { billDateText } from "@/lib/bills/date-precision";
 import { driveImageUrl } from "@/lib/google/drive-client";
 import { BillPhotosSection, type BillPhoto } from "@/components/BillPhotosSection";
 import { ACCOUNT_LOCATION_EMBED, accountSupplierText, type AccountLocationEmbed } from "@/lib/suppliers/locations";
@@ -12,7 +13,9 @@ type Row = {
   kind_id: string;
   premises_id: string | null;
   account_id: string | null;
-  bill_date: string;
+  bill_date: string | null;
+  bill_period: string | null;
+  date_precision: string;
   amount: number | string;
   note: string | null;
 };
@@ -30,8 +33,8 @@ export default async function GeneralBillsPage() {
   const [billsResult, kindsResult, premisesResult, accountsResult] = await Promise.all([
     supabase
       .from("general_bills")
-      .select("id, kind_id, premises_id, account_id, bill_date, amount, note")
-      .order("bill_date", { ascending: false })
+      .select("id, kind_id, premises_id, account_id, bill_date, bill_period, date_precision, amount, note")
+      .order("bill_date", { ascending: false, nullsFirst: false })
       .order("created_at", { ascending: false })
       .returns<Row[]>(),
     supabase.from("bill_kinds").select("id, label").returns<{ id: string; label: string }[]>(),
@@ -89,7 +92,7 @@ export default async function GeneralBillsPage() {
                   <span className="font-medium text-foreground">{formatBahtExact(Number(b.amount), locale)}</span>
                 </div>
                 <span className="text-xs text-muted">
-                  {[b.account_id ? accountName.get(b.account_id) : null, g.billDated(formatDate(b.bill_date, locale)), b.note, photos.length > 0 ? g.pages(photos.length) : g.noPages]
+                  {[b.account_id ? accountName.get(b.account_id) : null, g.billDated(billDateText(b, locale, t.bills.page.dateUnreadable)), b.note, photos.length > 0 ? g.pages(photos.length) : g.noPages]
                     .filter(Boolean)
                     .join(" · ")}
                 </span>

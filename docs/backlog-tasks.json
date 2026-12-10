@@ -102,20 +102,18 @@
       "text": "Schema half shipped: 0511, PR #2233"
     },
     {
-      "state": "buildable",
-      "text": "Bill form: an honest 'I cannot read the date'",
-      "since": "2026-12-09"
+      "done": "2026-12-10",
+      "text": "Bill form: an honest 'I cannot read the date'"
+    },
+    {
+      "done": "2026-12-10",
+      "text": "Import carries precision instead of inventing a day"
     },
     {
       "state": "buildable",
-      "text": "Import carries precision instead of inventing a day",
-      "since": "2026-12-09"
-    },
-    {
-      "state": "buildable",
-      "text": "Any report grouping by a period says how many rows are less precise than the…",
-      "detail": "Any report grouping by a period says how many rows are less precise than the grouping",
-      "since": "2026-12-09"
+      "text": "Apply expense_less_precise() so the expense report counts undated bills",
+      "detail": "The app side is built (expenses page asks for it and says so while it is missing). The SQL is written and harness-proved in docs/decisions/2026-12-10-bill-date-precision-app.md and needs a migration number. Also decide whether a month-only bill counts in its month (Lutan's call).",
+      "since": "2026-12-10"
     },
     {
       "state": "event",

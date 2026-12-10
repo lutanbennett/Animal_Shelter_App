@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { requirePermission } from "@/lib/permissions/require";
 import { getT } from "@/lib/i18n/get-t";
-import { formatBahtExact, formatDate, formatMonth, todayIso } from "@/lib/format";
+import { formatBahtExact, formatMonth, todayIso } from "@/lib/format";
+import { billDateText } from "@/lib/bills/date-precision";
 import { kindsFor, tailoringOf, type BillKind } from "@/lib/bills/kinds";
 import { UtilityForm } from "./UtilityForm";
 import { ACCOUNT_LOCATION_EMBED, accountSupplierText, type AccountLocationEmbed } from "@/lib/suppliers/locations";
@@ -11,7 +12,9 @@ type Row = {
   kind_id: string;
   premises_id: string | null;
   account_id: string | null;
-  bill_date: string;
+  bill_date: string | null;
+  bill_period: string | null;
+  date_precision: string;
   covers_month: string;
   amount: number | string;
   note: string | null;
@@ -30,7 +33,7 @@ export default async function UtilitiesPage() {
   const [billsResult, kindsResult, premisesResult, accountsResult] = await Promise.all([
     supabase
       .from("utility_bills")
-      .select("id, kind_id, premises_id, account_id, bill_date, covers_month, amount, note")
+      .select("id, kind_id, premises_id, account_id, bill_date, bill_period, date_precision, covers_month, amount, note")
       .order("covers_month", { ascending: false })
       .order("created_at", { ascending: false })
       .returns<Row[]>(),
@@ -147,7 +150,7 @@ export default async function UtilitiesPage() {
                           <span className="font-medium text-foreground">{formatBahtExact(Number(b.amount), locale)}</span>
                         </div>
                         <span className="text-xs text-muted">
-                          {[b.account_id ? accountName.get(b.account_id) : null, u.billDated(formatDate(b.bill_date, locale)), b.note]
+                          {[b.account_id ? accountName.get(b.account_id) : null, u.billDated(billDateText(b, locale, t.bills.page.dateUnreadable)), b.note]
                             .filter(Boolean)
                             .join(" · ")}
                         </span>

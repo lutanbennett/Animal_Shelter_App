@@ -10,6 +10,7 @@ import { loadPermissions } from "@/lib/permissions/load";
 import { runWriteAction, type ActionResult } from "@/lib/action-result";
 import { kindsFor, tailoringOf, type BillKind } from "@/lib/bills/kinds";
 import { coversMonthDate } from "@/lib/bills/utility";
+import { formDateColumns, type DatePrecision } from "@/lib/bills/date-precision";
 
 // PI FAILOVER (D): every write here goes through runWriteAction() via wrapped(), with its own action name.
 async function wrapped<R extends object>(
@@ -32,7 +33,7 @@ async function wrapped<R extends object>(
 }
 
 /** premisesId and accountId are "" when none is chosen. coversMonth is a month input value ("2026-10"). */
-export type UtilityDetails = { kindId: string; premisesId: string; accountId: string; amount: string; date: string; coversMonth: string; note: string };
+export type UtilityDetails = { kindId: string; premisesId: string; accountId: string; amount: string; date: string; datePrecision?: DatePrecision; coversMonth: string; note: string };
 
 /** Validates a utility bill and returns the row to insert, or the message to show. Asks bills.utilities, the activity the table's policy asks. */
 async function utilityRow(
@@ -47,6 +48,9 @@ async function utilityRow(
   const covers = coversMonthDate(input.coversMonth);
   if (!covers) return { error: e.monthNeeded };
   if (!input.kindId) return { error: e.kindNeeded };
+  // The three date columns are sent explicitly: the column defaults say "day" and must never decide this.
+  const dateCols = formDateColumns(input.datePrecision, input.date, todayIso());
+  if (!dateCols) return { error: e.dateInvalid };
 
   const supabase = await createClient();
   const { data } = await supabase
@@ -64,7 +68,7 @@ async function utilityRow(
       premises_id: input.premisesId || null,
       account_id: input.accountId || null,
       amount: amount.value,
-      bill_date: input.date || todayIso(),
+      ...dateCols,
       covers_month: covers,
       note: input.note.trim() || null,
     },

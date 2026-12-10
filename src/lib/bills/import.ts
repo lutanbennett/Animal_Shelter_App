@@ -1,6 +1,7 @@
 import { parseCsv, decodeUtf8Csv } from "@/lib/csv-read";
 import { parseBahtAmount } from "@/lib/format";
 import { coversMonthDate } from "@/lib/bills/utility";
+import { importDate, type BillDateColumns } from "@/lib/bills/date-precision";
 import { tailoringOf, type BillKind, type KindRoute } from "@/lib/bills/kinds";
 
 /**
@@ -55,7 +56,12 @@ export type GoodRow = {
   accountId: string | null;
   accountName: string;
   amount: number;
+  /** The date as the file wrote it, for the rejects file and the preview. */
   date: string;
+  /** What the three date columns become: a day, a month, a year or nothing, never an invented day. */
+  dateColumns: BillDateColumns;
+  /** Text to keep in the bill's note when the date cannot be held (a day and month with no year), else null. */
+  note: string | null;
   coversMonth: string | null;
   photoId: string | null;
   photoName: string;
@@ -187,8 +193,9 @@ export function checkBillRows(rows: string[][], cat: ImportCatalogue): ImportPar
     const amount = /^\d+(\.\d{1,2})?$/.test(rawAmount) ? parseBahtAmount(rawAmount) : { ok: false as const };
     if (!amount.ok || amount.value == null) return reject("amountInvalid", rawAmount);
 
-    const date = strictDate(at(cells, "date"));
-    if (!date) return reject("dateInvalid", at(cells, "date"));
+    const date = at(cells, "date");
+    const imported = importDate(date);
+    if (!imported) return reject("dateInvalid", date);
 
     const rawMonth = at(cells, "covers_month");
     let coversMonth: string | null = null;
@@ -211,7 +218,7 @@ export function checkBillRows(rows: string[][], cat: ImportCatalogue): ImportPar
     }
 
     if (photoId) photoUsed.set(photoId, line);
-    good.push({ line, route, kindId: kind.id, kindLabel: kind.label, placeId, placeName, accountId, accountName, amount: amount.value, date, coversMonth, photoId, photoName });
+    good.push({ line, route, kindId: kind.id, kindLabel: kind.label, placeId, placeName, accountId, accountName, amount: amount.value, date, dateColumns: imported.columns, note: imported.note, coversMonth, photoId, photoName });
   });
   return { ok: true, good, rejects, header, total: body.length };
 }
