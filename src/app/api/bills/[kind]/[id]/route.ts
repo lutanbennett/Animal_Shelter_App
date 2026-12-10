@@ -26,7 +26,7 @@ async function handlePost(request: Request, { params }: { params: Promise<{ kind
   if (refused) return refused;
   const read = await readBillFile(request);
   if ("response" in read) return read.response;
-  return fileBillPhoto(owner, id, read.file, read.mimeType);
+  return fileBillPhoto(owner, id, read.file, read.mimeType, read.billDate);
 }
 
 export const POST = withDriveErrors(handlePost);

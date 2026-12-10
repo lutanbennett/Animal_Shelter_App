@@ -11,9 +11,10 @@ import { dateToYymm, driveImageUrl, photoCategoriesFor, type PhotoCategory } fro
 import { mayFileBill, type BillOwnerType } from "@/lib/bills/upload";
 import { BILL_TYPES } from "@/lib/uploads/document-types";
 import { todayIso } from "@/lib/format";
+import { billAttachmentDate, billFolderPath, postedBillDate } from "@/lib/bills/date-precision";
 
 type Up = { id: string; chosen_type: string; drive_file_id: string; file_name: string; mime_type: string; uploaded_at: string };
-type Input = { ownerId: string; category: unknown; dateTaken: unknown };
+type Input = { ownerId: string; category: unknown; dateTaken: unknown; billDate?: unknown; datePrecision?: unknown };
 const IMAGE_MIMES = new Set(["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"]);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -50,17 +51,19 @@ export async function fileOlderType(
   if (isBill) {
     const owner = up.chosen_type as BillOwnerType;
     if (!mayFileBill(perms, owner) || !mayFileBill(perms, "bill_inbox")) return refuse(t.photos.errors.notAuthorized, 403);
+    const billDate = postedBillDate(input.billDate, input.datePrecision, todayIso());
+    if (!billDate) return refuse(t.uploads.errors.dateTakenInvalid, 400);
     const { data: card, error: cardError } = await supabase.from("bills_inbox").insert({}).select("id").limit(1).returns<{ id: string }[]>();
     const cardId = card?.[0]?.id;
     if (cardError || !cardId) return refuse(cardError?.message ?? t.uploads.errors.couldNotStartBill, 500);
-    const folderId = await ensureBillsFolder(drive, todayIso());
+    const folderId = await ensureBillsFolder(drive, billFolderPath(billDate));
     await drive.moveFile({ fileId: up.drive_file_id, addParents: folderId, removeParents: stagingId });
     const { data, error } = await supabase.rpc("record_attachment", {
       p_owner_type: "bill_inbox",
       p_owner_id: cardId,
       p_drive_file_id: up.drive_file_id,
       p_file_name: up.file_name,
-      p_date_taken: todayIso(),
+      p_date_taken: billAttachmentDate(billDate),
     });
     const row = (data as { attachment: { id: string } }[] | null)?.[0];
     if (error || !row) {

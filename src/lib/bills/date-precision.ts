@@ -93,3 +93,36 @@ export function billDateText(
   if (row.bill_period && row.date_precision === "year") return row.bill_period.slice(0, 4);
   return unreadable;
 }
+
+/**
+ * Where a bill's photo is filed in Drive, under Bills/: by the BILL'S OWN date, never the upload date (#bldat).
+ * A day or a month gives [yyyy, yyyy-mm]; a year only gives [yyyy]; unreadable gives ["Undated"]. Nothing invents a day or a month.
+ */
+export function billFolderPath(c: BillDateColumns): string[] {
+  if (c.date_precision === "day" && c.bill_date) return [c.bill_date.slice(0, 4), c.bill_date.slice(0, 7)];
+  if (c.date_precision === "month" && c.bill_period) return [c.bill_period.slice(0, 4), c.bill_period.slice(0, 7)];
+  if (c.date_precision === "year" && c.bill_period) return [c.bill_period.slice(0, 4)];
+  return ["Undated"];
+}
+
+/** The day to write on the attachment row (date_taken): only a known day. A month, a year or nothing is stored as null, never a made-up day. */
+export function billAttachmentDate(c: BillDateColumns): string | null {
+  return c.date_precision === "day" ? c.bill_date : null;
+}
+
+/**
+ * The bill's date as posted with a photo: `billDate` ("YYYY-MM-DD", "YYYY-MM" or "YYYY") and `datePrecision`.
+ * Neither sent = today, as a bill photographed the day it arrived always was. Returns null when what was sent is unusable.
+ */
+export function postedBillDate(billDate: unknown, precision: unknown, today: string): BillDateColumns | null {
+  const p = precision == null || precision === "" ? undefined : precision;
+  if (p !== undefined && !isPrecision(p)) return null;
+  const v = typeof billDate === "string" ? billDate : "";
+  if (p === undefined && !v.trim()) return dateColumns("day", today);
+  if (p === undefined) {
+    // No precision named: infer it from the shape of the value.
+    const inferred = /^\d{4}-\d{2}-\d{2}$/.test(v.trim()) ? "day" : /^\d{4}-\d{2}$/.test(v.trim()) ? "month" : /^\d{4}$/.test(v.trim()) ? "year" : null;
+    return inferred ? dateColumns(inferred, v) : null;
+  }
+  return dateColumns(p, v);
+}

@@ -24,7 +24,7 @@ async function handlePost(request: Request) {
 
   let response: NextResponse;
   try {
-    response = await fileBillPhoto("bill_inbox", card.id, read.file, read.mimeType);
+    response = await fileBillPhoto("bill_inbox", card.id, read.file, read.mimeType, read.billDate);
   } catch (err) {
     await supabase.from("bills_inbox").delete().eq("id", card.id);
     throw err;
