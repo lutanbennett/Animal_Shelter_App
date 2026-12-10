@@ -16,10 +16,7 @@ const { parseBillImport } = await import("../src/lib/bills/import.ts");
 const { parseCsv, decodeUtf8Csv } = await import("../src/lib/csv-read.ts");
 
 const file = process.argv[2];
-if (!file) {
-  console.error("usage: node scripts/bills-import-dryrun.mjs <converted.csv>");
-  process.exit(2);
-}
+if (!file) throw new Error("usage: node scripts/bills-import-dryrun.mjs <converted.csv>");
 const bytes = readFileSync(file);
 const rows = parseCsv(decodeUtf8Csv(bytes).text).rows;
 const h = rows[0];
@@ -41,10 +38,7 @@ const cat = {
   mayFile: () => true,
 };
 const r = parseBillImport(bytes, cat);
-if (!r.ok) {
-  console.log("FILE REFUSED:", JSON.stringify(r.fault));
-  process.exit(1);
-}
+if (!r.ok) throw new Error("FILE REFUSED: " + JSON.stringify(r.fault));
 const by = {};
 for (const x of r.rejects) by[x.code] = (by[x.code] ?? 0) + 1;
 const kinds2 = {};

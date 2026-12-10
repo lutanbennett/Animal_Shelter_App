@@ -263,8 +263,8 @@ if (process.argv[1]?.endsWith("bills-import-convert.mjs")) {
   const files = args.filter((a, i) => !a.startsWith("--") && !args[i - 1]?.startsWith("--"));
   if (files.length !== 2) {
     console.error("usage: node scripts/bills-import-convert.mjs <their.csv> <out.csv> [--suppliers map.csv] [--places map.csv]");
-    process.exit(2);
-  }
+    process.exitCode = 2;
+  } else {
   const [input, output] = files;
   const r = convert(readCsv(input), { suppliers: readMap(flag("--suppliers")), places: readMap(flag("--places")) });
   writeFileSync(output, toCsv(r.out));
