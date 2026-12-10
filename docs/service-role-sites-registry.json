@@ -658,6 +658,11 @@
       "reason": "Reads the key only to compare it, in constant time, with the bearer token a release-mail request carries; it queries nothing and writes nothing."
     },
     {
+      "id": "worker/tag-host.mjs#resolveShelterNumber",
+      "classification": "cross-shelter",
+      "reason": "Calls resolve_shelter_by_number(p_number) (0513, executable by service_role only) to learn which shelter a printed tag number belongs to, and sends the answer as x-shelter-id. Writes nothing; an unknown or archived number is a 404 and nothing else on the tag host is served (#tgdom)."
+    },
+    {
       "id": "worker/shelter.mjs#resolveShelterSite",
       "classification": "cross-shelter",
       "reason": "Calls resolve_shelter_host(p_host) (0382, executable by service_role only) to learn which shelter a request host belongs to, and sends the answer as x-shelter-id. Writes nothing; a failed lookup sends no header, so the database returns no rows."

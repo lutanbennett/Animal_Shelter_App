@@ -4475,6 +4475,12 @@ const en = {
       addedBy: (who: string, when: string) => "Added by " + who + ", " + when,
       cost: "Cost (baht)",
       date: "Date on the bill",
+      datePrecisionLabel: "How well can you read the date?",
+      datePrecision: { day: "The full date", month: "Only the month", year: "Only the year", none: "I cannot read it" },
+      dateNoneNote: "No date will be recorded. Nothing makes up a day.",
+      dateUnreadable: "Date not readable",
+      dateMonth: "Month on the bill",
+      dateYear: "Year on the bill",
       note: "Note",
       save: "Save details",
       saved: "Saved.",
@@ -4517,7 +4523,7 @@ const en = {
       stepTemplate: "1. Download the spreadsheet to fill in. It already has the right columns and one example of each kind of bill. Delete the examples.",
       templateLink: "Download the template",
       stepRules:
-        "2. Fill one bill on each row. Save it as CSV UTF-8. Dates look like 2026-11-11 and the month a utility bill covers looks like 2026-11. Kind, place and account must be written exactly as they are listed below. The photo filename is optional: it joins the row to a photo you have already added in Bills.",
+        "2. Fill one bill on each row. Save it as CSV UTF-8. Dates look like 2026-11-11. If the receipt only gives a month write 2026-11, if only a year write 2026, and if you cannot read it at all write unreadable: nothing makes up a day. The month a utility bill covers looks like 2026-11. Kind, place and account must be written exactly as they are listed below. The photo filename is optional: it joins the row to a photo you have already added in Bills.",
       stepChoose: "3. Choose the file. You will see what would happen before anything is saved.",
       chooseFile: "Choose the CSV file",
       check: "Check the file",
@@ -4586,7 +4592,7 @@ const en = {
         accountElsewhere: (d: string) => "The account '" + d + "' belongs to a different place.",
         amountMissing: () => "The amount is empty.",
         amountInvalid: (d: string) => "The amount '" + d + "' must be a plain number like 250 or 250.50, with no commas or symbols.",
-        dateInvalid: (d: string) => "The date '" + d + "' must look like 2026-11-11.",
+        dateInvalid: (d: string) => "The date '" + d + "' must look like 2026-11-11 (or 2026-11 for a month only, 2026 for a year only, or the word unreadable).",
         monthMissing: () => "A utility bill needs the month it covers, like 2026-11.",
         monthInvalid: (d: string) => "The month '" + d + "' must look like 2026-11.",
         monthNotUtility: () => "Only utility bills have a month they cover. Leave it empty.",
@@ -4700,6 +4706,7 @@ const en = {
       kindNotAllowed: "You can't file a bill under that kind.",
       kindNeeded: "Choose what the bill is for first.",
       monthNeeded: "Choose the month the bill covers.",
+      dateInvalid: "The date is not complete: fill in the part you chose, or choose I cannot read it.",
     },
   },
   deliveries: {
@@ -5569,6 +5576,12 @@ const en = {
         clinic_visit: "Vet visit",
       } as Record<string, string>,
       waitingLead: "Not in these figures yet:",
+      lessPreciseLead: "Not in the dated figures above:",
+      lessPrecise: (n: number, total: string, how: string) => `${n} ${n === 1 ? "bill" : "bills"} (${total}) where ${how}.`,
+      howMonth: "only the month is known",
+      howYear: "only the year is known",
+      howNone: "the date cannot be read",
+      lessPreciseMissing: "Bills whose date is only a month, only a year or unreadable are left out of these figures, and this page cannot yet count them: that needs a database update that has not been applied.",
       waiting: (n: number) =>
         n === 1
           ? "1 bill is still waiting to be filed or given a type in Bills, so it is not counted anywhere on this page."
@@ -8549,6 +8562,7 @@ const en = {
   enclosures: {
     tagsTitle: "Kennel tags",
     tagsIntro: "QR tag artwork for every enclosure, to print or to give to whoever makes your plates. The sheet has every tag on one page. The zip adds one file per tag, a spreadsheet and a numbered list of the links.",
+    tagsVisitor: "What a visitor sees: anyone who scans a tag or taps a card, signed in or not, sees the animal's public profile, or who lives in the enclosure, and no more. Staff get a link on that page that signs them in and opens the full record. The address is short and belongs to the product, so it never changes if your shelter changes its own website address.",
     tagsCount: "Enclosures to tag:",
     tagsNone: "There are no enclosures yet, so there are no tags to make.",
     tagsDownloadSheet: "Download sheet",

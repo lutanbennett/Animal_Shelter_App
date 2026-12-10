@@ -446,6 +446,11 @@
       "guard": "Worker only. Reads one function and writes nothing; strips any x-shelter-id the visitor sent; a failed lookup sends no header, so the database returns no rows. Grants no access to anyone."
     },
     {
+      "file": "worker/tag-host.mjs",
+      "for": "Serves the tag host (tg.<platform domain>): asks resolve_shelter_by_number(p_number) (0513, executable by service_role only) which shelter a printed tag number belongs to, then hands the scan to the same two public pages (#tgdom).",
+      "guard": "Worker only. Reads one function and writes nothing; serves only /<number>/e/<code>, /<number>/r/<code> and the page photo, and every other path is a 404 in the Worker, so it cannot browse a locked website. The pages behind it read the same public views as before, so a stranger sees no more. Grants no access to anyone."
+    },
+    {
       "file": "worker/heartbeat.mjs",
       "for": "Writes one 'the trigger fired' row to status_alert_runs each time the 15-minute cron runs, so a dead cron can be told from a skipped stage.",
       "guard": "Worker only. Writes and patches only status_alert_runs; grants no access to anyone."
@@ -928,6 +933,16 @@
     "scannedFrom": 262,
     "note": "The check reads migration files from this number on; everything before it was inventoried from the LIVE database on 2026-10-25 (see the decision file). A new policy that does not call has_permission() or is_admin(), a new security definer function that does not call has_permission(), is_admin() or role_can(), a read of a retired role column, or a grant to anon/public must be declared here with a reason, or become a card.",
     "declared": [
+      {
+        "migration": "0512_views_expose_labels.sql",
+        "item": "function public.my_permissions definer",
+        "reason": "0512 only appends a labels column to views anon already read, and my_permissions() returns role.labels beside role.name_th; nothing newly granted or decided, and the deciding half of my_permissions() is unchanged. There is no card for a visitor reading the public website. docs/decisions/2026-12-10-views-expose-labels.md"
+      },
+      {
+        "migration": "0512_views_expose_labels.sql",
+        "item": "grant to anon",
+        "reason": "0512 only appends a labels column to views anon already read, and my_permissions() returns role.labels beside role.name_th; nothing newly granted or decided, and the deciding half of my_permissions() is unchanged. There is no card for a visitor reading the public website. docs/decisions/2026-12-10-views-expose-labels.md"
+      },
       {
         "migration": "0493_approved_translations_per_language.sql",
         "item": "function private.approved_translations definer",

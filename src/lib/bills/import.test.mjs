@@ -225,3 +225,32 @@ test("an account matched to a branch also answers to the text kept beside it, an
   assert.equal(only([row("Plain shop")], { accounts: acc }).good[0].accountId, "a-u");
   assert.deepEqual(codes([row("Makro")], { accounts: acc }), ["accountUnknown"]);
 });
+
+// #bdate: the shelter's own history has bills whose day cannot be read. Each case below is one of the four real shapes
+// (docs/decisions/2026-12-09-bill-date-precision.md); none of them may acquire a day nobody knows.
+test("dates the receipt does not fully give are filed with their precision, never an invented day", () => {
+  const r = only([
+    "general,Other,,,5,2026-11-06,,",
+    "general,Other,,,6,06/2024,,",
+    "general,Other,,,7,2024-06,,",
+    "general,Other,,,8,2023,,",
+    "general,Other,,,9,unreadable,,",
+    "general,Other,,,10,24/11,,",
+    "utility,Electricity,,,11,not legible,2026-10,",
+  ]);
+  assert.equal(r.rejects.length, 0, JSON.stringify(r.rejects));
+  const cols = r.good.map((g) => [g.dateColumns.date_precision, g.dateColumns.bill_date, g.dateColumns.bill_period, g.note]);
+  assert.deepEqual(cols, [
+    ["day", "2026-11-06", null, null],
+    ["month", null, "2024-06-01", null],
+    ["month", null, "2024-06-01", null],
+    ["year", null, "2023-01-01", null],
+    ["none", null, null, null],
+    ["none", null, null, "Date on the receipt: 24/11 (no year)"],
+    ["none", null, null, null],
+  ]);
+});
+
+test("a blank date and an impossible month are still refused", () => {
+  assert.deepEqual(codes(["general,Other,,,5,,,", "general,Other,,,5,2024-13,,", "general,Other,,,5,13/2024,,", "general,Other,,,5,32/11,,"]), ["dateInvalid", "dateInvalid", "dateInvalid", "dateInvalid"]);
+});

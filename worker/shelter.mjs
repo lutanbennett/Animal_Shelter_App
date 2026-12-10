@@ -69,6 +69,7 @@ export async function withShelter(request, env, fetchImpl) {
   headers.delete(HEADER);
   headers.delete(SITE_HEADER);
   headers.delete(ARCHIVED_HEADER);
+  headers.delete("x-tg-number"); // only worker/tag-host.mjs sets it
   if (id) headers.set(HEADER, id);
   if (site) headers.set(SITE_HEADER, site);
   // A closed shelter: its website is off (nothing cached, nothing shown) and the sign-in page can say why.

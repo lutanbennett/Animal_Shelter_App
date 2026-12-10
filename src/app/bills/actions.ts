@@ -1,5 +1,6 @@
 "use server";
 
+import { formDateColumns, type DatePrecision } from "@/lib/bills/date-precision";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/get-t";
@@ -34,7 +35,7 @@ async function wrapped<R extends object>(
 }
 
 /** kindId, premisesId and accountId are "" when none is chosen: every one of them is optional (an Other bill belongs to none). */
-export type CardDetails = { amount: string; date: string; note: string; kindId: string; premisesId: string; accountId: string };
+export type CardDetails = { amount: string; date: string; /** Only the two filing actions read it; absent means a day. */ datePrecision?: DatePrecision; note: string; kindId: string; premisesId: string; accountId: string };
 export type MatchKind = "stock_receipt" | "clinic_visit";
 export type SuggestionKind = MatchKind | "maintenance_job";
 
@@ -212,6 +213,9 @@ export async function recordGeneralBill(cardId: string, input: CardDetails, requ
       return { ok: false, error: e.kindNotAllowed };
     }
     const form = tailoringOf(kind, kinds);
+    // The three date columns are sent explicitly: the column defaults say "day" and must never decide this.
+    const dateCols = formDateColumns(input.datePrecision, input.date, todayIso());
+    if (!dateCols) return { ok: false, error: e.dateInvalid };
 
     const supabase = await createClient();
     const { data: bill, error } = await supabase
@@ -221,7 +225,7 @@ export async function recordGeneralBill(cardId: string, input: CardDetails, requ
         premises_id: form.premises && input.premisesId ? input.premisesId : null,
         account_id: form.account && input.accountId ? input.accountId : null,
         amount: amount.value,
-        bill_date: input.date || todayIso(),
+        ...dateCols,
         note: input.note.trim() || null,
       })
       .select("id")

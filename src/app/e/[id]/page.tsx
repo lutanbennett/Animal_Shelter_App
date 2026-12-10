@@ -7,6 +7,8 @@ import { loadPermissions } from "@/lib/permissions/load";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/get-t";
 import { getSiteOrigin } from "@/lib/site-origin";
+import { getShareOrigin } from "@/lib/tags/origin";
+import { tagHostPrefix } from "@/lib/tags/tag-host-request";
 import { placeName } from "@/lib/enclosures/names";
 import { loadPublicEnclosure } from "@/lib/enclosures/public";
 import { enclosureCodeFrom, enclosureTagPath, isUuid, residentTagPath } from "@/lib/tags/links";
@@ -78,11 +80,16 @@ export default async function EnclosureTagPage(props: PageProps<"/e/[id]">) {
   if (staff) redirect(`/enclosures/${enclosure.id}`);
 
   const c = t.enclosureCard;
-  const signInHref = `/login?next=${encodeURIComponent(enclosureTagPath(id))}`;
+  // On the tag host (#tgdom) nothing but a tag page and its photo is served, so the way into the app is the shelter's own address, and
+  // the site header and footer (whose links all point at pages that host does not serve) are left off.
+  const prefix = await tagHostPrefix();
+  const onTagHost = prefix !== "";
+  const appBase = onTagHost ? ((await getShareOrigin()) ?? "") : "";
+  const signInHref = `${appBase}/login?next=${encodeURIComponent(enclosureTagPath(id))}`;
 
   return (
     <main className="flex flex-1 flex-col">
-      <PublicHeader />
+      {!onTagHost && <PublicHeader />}
 
       <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 px-6 py-10 sm:px-12">
         <div className="flex flex-col gap-2">
@@ -108,7 +115,8 @@ export default async function EnclosureTagPage(props: PageProps<"/e/[id]">) {
                   key={resident.id}
                   resident={resident}
                   t={t}
-                  href={residentTagPath(resident.resident_code)}
+                  href={`${prefix}${residentTagPath(resident.resident_code)}`}
+                  photoPrefix={prefix}
                 />
               ))}
             </div>
@@ -131,7 +139,7 @@ export default async function EnclosureTagPage(props: PageProps<"/e/[id]">) {
         )}
       </div>
 
-      <PublicFooter />
+      {!onTagHost && <PublicFooter />}
     </main>
   );
 }

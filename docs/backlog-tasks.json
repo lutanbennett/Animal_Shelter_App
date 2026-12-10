@@ -6,28 +6,6 @@
       "since": "2026-12-09"
     }
   ],
-  "gwsmc": [
-    {
-      "state": "buildable",
-      "text": "Read the GWS API Policies and the Google APIs Terms of Service, which the…",
-      "detail": "Read the GWS API Policies and the Google APIs Terms of Service, which the Addendum incorporates by reference and nobody has read",
-      "since": "2026-12-09"
-    },
-    {
-      "state": "buildable",
-      "text": "Classify each Drive caller as AI-driven or not",
-      "detail": "Classify each Drive caller as AI-driven or not: upload-blood-work.mjs, the nightly mirror, src/lib/**/drive.ts",
-      "since": "2026-12-09"
-    },
-    {
-      "state": "decision",
-      "by": "lutan",
-      "text": "Decide whether the Pi mirror may keep a closed shelter's Drive copy, against…",
-      "detail": "Decide whether the Pi mirror may keep a closed shelter's Drive copy, against item 2(d)",
-      "blockedBy": "gwsmc.1",
-      "since": "2026-12-09"
-    }
-  ],
   "mvdmp": [
     {
       "state": "buildable",
@@ -94,7 +72,7 @@
   ],
   "chpap": [
     {
-      "text": "Microchip line now on the public International adoption page (en + th; shows only where a shelter has not written its own page)",
+      "text": "Put the agreed wording on the public International adoption page (en + th; shows only where a shelter has not written its own page)",
       "done": "2026-12-10"
     },
     {
@@ -123,20 +101,22 @@
       "text": "Schema half shipped: 0511, PR #2233"
     },
     {
-      "state": "buildable",
-      "text": "Bill form: an honest 'I cannot read the date'",
-      "since": "2026-12-09"
+      "done": "2026-12-10",
+      "text": "Bill form: an honest 'I cannot read the date'"
+    },
+    {
+      "done": "2026-12-10",
+      "text": "Import carries precision instead of inventing a day"
+    },
+    {
+      "done": "2026-12-10",
+      "text": "Apply expense_less_precise() so the expense report counts undated bills"
     },
     {
       "state": "buildable",
-      "text": "Import carries precision instead of inventing a day",
-      "since": "2026-12-09"
-    },
-    {
-      "state": "buildable",
-      "text": "Any report grouping by a period says how many rows are less precise than the…",
-      "detail": "Any report grouping by a period says how many rows are less precise than the grouping",
-      "since": "2026-12-09"
+      "text": "Should a month-only bill count in its month total (flagged), or stay in the undated line?",
+      "detail": "Option A (recommended): count it in its month, flagged as month-only, so the monthly figure is closer to what was spent. Option B: leave it in the Not in the dated figures line, so the monthly totals stay exactly as dated bills. Changes the report figures, so decide before building. 0514 expense_less_precise() is applied to dev; production gets it at the next release.",
+      "since": "2026-12-10"
     },
     {
       "state": "event",
@@ -148,7 +128,7 @@
     {
       "state": "stream",
       "text": "Blocked on #bdate's APP half (an undated bill still cannot be filed or…",
-      "detail": "Blocked on #bdate's APP half (an undated bill still cannot be filed or imported) and, until 2026-12-10, on #slocn's matching. #slocn's half is now shipped (a grouped Match old suppliers screen in Bills settings, and the import answering to a matched account's kept text); only #bdate's app half is left. Both PRs say so in their own bodies — #2233 and #2235 shipped the schema and the screens only",
+      "detail": "The app half of #bdate is now shipped (PR #2248) and #slocn matching is merged (PR #2243). Once 0514 (expense_less_precise) is merged and applied to dev, an undated bill can be filed, imported and counted; the history load is unblocked on the app side. 0511 and 0514 still reach production at the next release.",
       "since": "2026-12-09"
     },
     {
@@ -223,67 +203,23 @@
       "since": "2026-12-09"
     }
   ],
-  "dtcnv": [
-    {
-      "done": "2026-12-09",
-      "text": "Date split built: scripts/lib/printed-date.mjs"
-    },
-    {
-      "state": "buildable",
-      "text": "Run run.mjs --mode copied on a quiet PC",
-      "detail": "Run run.mjs --mode copied on a quiet PC — a local model does not share this machine with a build (#aiqpc)",
-      "since": "2026-12-09"
-    }
-  ],
-  "imatc": [
-    {
-      "state": "buildable",
-      "text": "Measure top-1 and top-5 accuracy against the photos already in the database, on…",
-      "detail": "Measure top-1 and top-5 accuracy against the photos already in the database, on hardware already owned",
-      "since": "2026-12-09"
-    },
-    {
-      "state": "decision",
-      "by": "lutan",
-      "text": "Then decide whether the figure justifies building the shortlist into the upload…",
-      "detail": "Then decide whether the figure justifies building the shortlist into the upload flow",
-      "blockedBy": "imatc.1",
-      "since": "2026-12-09"
-    }
-  ],
-  "xtrac": [
-    {
-      "state": "buildable",
-      "text": "Score a candidate local model field by field against the blood tests already…",
-      "detail": "Score a candidate local model field by field against the blood tests already held, Thai and English separately",
-      "since": "2026-12-09"
-    },
-    {
-      "state": "decision",
-      "by": "lutan",
-      "text": "Then decide whether the figures justify the hardware tier",
-      "blockedBy": "xtrac.1",
-      "since": "2026-12-09"
-    }
-  ],
   "fchat": [
     {
-      "state": "buildable",
-      "text": "Establish whether the machine serving the app can run a model fast enough",
-      "detail": "Establish whether the machine serving the app can run a model fast enough: no ASSISTANT_LLM_* value is set in any env file, dev included (measured 2026-12-09)",
-      "since": "2026-12-09"
+      "state": "event",
+      "text": "Wait for #z04wr to settle what serves the model in production; nothing runs one today",
+      "blockedBy": "z04wr",
+      "since": "2026-12-10"
     },
     {
       "state": "event",
       "text": "Wait for #fbrow stage 3, whose index this would run against",
-      "since": "2026-12-09"
+      "since": "2026-12-10"
     },
     {
       "state": "buildable",
-      "text": "Then turn a sentence into a filter, with a test proving a login holding only…",
-      "detail": "Then turn a sentence into a filter, with a test proving a login holding only the browse card gets an empty list",
+      "text": "Then turn a sentence into a filter, with a test proving a login holding only the browse card gets an empty list",
       "blockedBy": "fchat.2",
-      "since": "2026-12-09"
+      "since": "2026-12-10"
     }
   ],
   "updct": [
@@ -292,6 +228,12 @@
       "text": "Parked by Lutan until a facility has actually tried the new door",
       "detail": "Parked by Lutan until a facility has actually tried the new door; the evidence is somebody's use of it, not the passage of weeks",
       "since": "2026-12-09"
+    },
+    {
+      "state": "event",
+      "text": "Phase 2 also needs a vision model, which #z04wr's runbook still does not name",
+      "blockedBy": "z04wr",
+      "since": "2026-12-10"
     }
   ],
   "stgor": [
@@ -311,23 +253,56 @@
   ],
   "z04wr": [
     {
-      "state": "decision",
-      "by": "lutan",
-      "text": "One word: buy a model machine or not",
-      "detail": "One word: buy a model machine or not. It is a workbench, not the app's model server",
-      "since": "2026-12-09"
+      "done": "2026-12-08",
+      "text": "Extraction accuracy measured on 12 documents: lab values 120/120, bill totals 24/24, dates weak"
     },
     {
-      "state": "lutan",
-      "text": "Then buy it and run runbook steps 5-9 on the machine itself",
-      "blockedBy": "z04wr.1",
-      "since": "2026-12-09"
+      "done": "2026-12-09",
+      "text": "Date split built: scripts/lib/printed-date.mjs"
     },
     {
       "state": "buildable",
-      "text": "Fix the malformed title",
-      "detail": "Fix the malformed title: it opens with four asterisks, so it parses as empty and the title check passes it",
-      "since": "2026-12-09"
+      "text": "Put a vision model in the runbook's candidate table; it names none and three of the four jobs need one",
+      "since": "2026-12-10"
+    },
+    {
+      "state": "buildable",
+      "text": "Give the runbook a macOS path and a timeout that is not a laptop's",
+      "since": "2026-12-10"
+    },
+    {
+      "state": "buildable",
+      "text": "Quiet PC, one at a time: the date-only measurement, run.mjs --mode copied",
+      "since": "2026-12-10"
+    },
+    {
+      "state": "buildable",
+      "text": "Quiet PC: photo-matching top-1 and top-5 against the photos already in the database",
+      "since": "2026-12-10"
+    },
+    {
+      "state": "buildable",
+      "text": "Quiet PC: score real documents, none of which has been read",
+      "since": "2026-12-10"
+    },
+    {
+      "state": "decision",
+      "by": "lutan",
+      "text": "Decide what serves the model in production; the Worker reaching a Meshnet machine is reasoned, not measured, and #fchat and #slow5 both wait on this",
+      "since": "2026-12-10"
+    },
+    {
+      "state": "decision",
+      "by": "lutan",
+      "text": "Decide whether to buy a model machine, once the vision model and the measurements above are in",
+      "blockedBy": "z04wr.1",
+      "since": "2026-12-10"
+    },
+    {
+      "state": "lutan",
+      "text": "Buy it, then run runbook steps 5-9 on the machine itself",
+      "blockedBy": "z04wr.7",
+      "since": "2026-12-10"
     }
   ],
   "lnkbr": [
@@ -362,17 +337,38 @@
   ],
   "wsadd": [
     {
-      "state": "decision",
-      "by": "lutan",
-      "text": "Decide whether the three rules, the CI check and the unpriced arrival build…",
-      "detail": "Decide whether the three rules, the CI check and the unpriced arrival build still stand, now the Addendum turns out to govern how a tool ACCESSES Workspace rather than whether AI may read a stored file",
-      "since": "2026-12-09"
+      "done": "2026-12-09",
+      "text": "Addendum read at workspace.google.com/terms/ai-tools; parts 0, 3 and 4 settled"
     },
     {
       "state": "buildable",
-      "text": "Resolve the staging-order contradiction in src/app/api/uploads/stage/route.ts",
+      "text": "Read the GWS API Policies and the Google APIs Terms of Service, which the Addendum incorporates and nobody has read",
+      "since": "2026-12-10"
+    },
+    {
+      "state": "buildable",
+      "text": "Classify each Drive caller as AI-driven or not, upload-blood-work.mjs included",
+      "since": "2026-12-10"
+    },
+    {
+      "state": "decision",
+      "by": "lutan",
+      "text": "Decide whether the Pi mirror may keep a closed shelter's Drive copy, once the policies are read",
       "blockedBy": "wsadd.1",
-      "since": "2026-12-09"
+      "since": "2026-12-10"
+    },
+    {
+      "state": "decision",
+      "by": "lutan",
+      "text": "Decide whether the three rules and the drive-ai-boundary check stand as measured",
+      "blockedBy": "wsadd.1",
+      "since": "2026-12-10"
+    },
+    {
+      "state": "buildable",
+      "text": "Build the Pi arrival step, before any model is switched on",
+      "blockedBy": "wsadd.4",
+      "since": "2026-12-10"
     }
   ],
   "mulng": [
@@ -390,7 +386,7 @@
       "since": "2026-12-09"
     },
     {
-      "text": "Move the view and RPC readers onto labels: the ~21 files the three slices left, plus the { name, nameTh } shape and lib/units.ts unitTh",
+      "text": "Move the view and RPC readers onto labels (views carry it since 0512; key = the view's own English column, docs/decisions/2026-12-10-views-expose-labels.md): the ~21 files the three slices left, plus the { name, nameTh } shape and lib/units.ts unitTh",
       "state": "buildable",
       "since": "2026-12-09",
       "blockedBy": "mulng.1"
@@ -400,6 +396,10 @@
       "state": "buildable",
       "since": "2026-12-09",
       "blockedBy": "mulng.2"
+    },
+    {
+      "text": "View migration: add labels to the public_* (site_content, site_content_photos, resident_profiles, resident_cards, enclosures, projects, impact_figures), picker_*, stock_*, medication_list_*, project_folder_summary views, my_permissions() role name and label_translations(), then move their readers (list in docs/decisions/2026-12-09-labels-callers-rest.md)",
+      "done": "2026-12-10"
     },
     {
       "text": "Then the rest of the item: the worker engine prompts and label drafting, the /th/ prefix and Thai date locales, the editor panels (#intpl), #hrotx, and last the language and its dictionary",
@@ -643,10 +643,15 @@
   ],
   "tgdom": [
     {
-      "state": "buildable",
       "text": "Print tag and card links on the shelter's own cooperjaidee.org subdomain, and…",
       "detail": "Print tag and card links on the shelter's own cooperjaidee.org subdomain, and serve /e/ and /r/ there directly instead of bouncing to its primary host",
-      "since": "2026-12-09"
+      "since": "2026-12-09",
+      "done": "2026-12-10"
+    },
+    {
+      "state": "lutan",
+      "text": "Add tg.cooperjaidee.org in Cloudflare and the Worker before any tag is printed",
+      "since": "2026-12-10"
     }
   ],
   "lcalg": [
@@ -847,6 +852,48 @@
       "text": "Show tasks done over tasks total, with the percentage, on each story row",
       "detail": "In scripts/gen-backlog.mjs, beside the state badge. The row already carries the id, short name and badge, so it must not push the name onto a second line on a phone.",
       "since": "2026-12-09"
+    }
+  ],
+  "fr2vp": [
+    {
+      "state": "lutan",
+      "text": "Phase 0 on the router pages: does the FR205 offer a WireGuard server, and is the home connection behind CGNAT",
+      "detail": "Phase 0 of docs/fr205-remote-access-checklist.md, items 0.1 and 0.2: needs his hands on the FR205 and main router admin pages; stop and use Tailscale if either fails",
+      "since": "2026-12-10"
+    },
+    {
+      "state": "lutan",
+      "text": "Establish whether the main router can forward UDP and whether the address changes (0.3, 0.4)",
+      "detail": "Checklist 0.3 and 0.4; the ISP router cannot be inspected, so its questions go to the ISP",
+      "since": "2026-12-10"
+    },
+    {
+      "state": "buildable",
+      "text": "Write the decision file: protocol, what VPN clients may reach, Pi-to-laptop rule, one inbound port",
+      "detail": "Checklist phase 1, items 1.1 to 1.5; options and a recommendation are already in the checklist",
+      "blockedBy": "fr2vp.1",
+      "since": "2026-12-10"
+    },
+    {
+      "state": "buildable",
+      "text": "Build: laptop onto the FR205 LAN, server, peers, firewall rules, forward, DDNS (phase 2)",
+      "detail": "Checklist phase 2; keys never written in the repo or chat",
+      "blockedBy": "fr2vp.3",
+      "since": "2026-12-10"
+    },
+    {
+      "state": "buildable",
+      "text": "Run the phase 3 tests from a hotspot, including both negative tests, and record the result",
+      "detail": "Checklist phase 3; the 2026-11-10 Meshnet run was from home so it proved no remote path",
+      "blockedBy": "fr2vp.4",
+      "since": "2026-12-10"
+    },
+    {
+      "state": "buildable",
+      "text": "Cutover: update the three docs, re-measure #dnsgp, retire Meshnet and Nord",
+      "detail": "Checklist phase 4; keep Meshnet at least a week beside it",
+      "blockedBy": "fr2vp.5",
+      "since": "2026-12-10"
     }
   ]
 }

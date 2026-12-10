@@ -138,7 +138,7 @@ type Db = Awaited<ReturnType<typeof createClient>>;
 /** Writes one row; returns the reason it failed, or null. */
 async function writeRow(supabase: Db, row: GoodRow, photoGone: string): Promise<string | null> {
   const table = row.route === "utility" ? "utility_bills" : "general_bills";
-  const common = { kind_id: row.kindId, premises_id: row.placeId, account_id: row.accountId, amount: row.amount, bill_date: row.date };
+  const common = { kind_id: row.kindId, premises_id: row.placeId, account_id: row.accountId, amount: row.amount, ...row.dateColumns, note: row.note };
   const values: Record<string, string | number | null> = row.route === "utility" ? { ...common, covers_month: row.coversMonth } : common;
   const { data: bill, error } = await supabase.from(table).insert(values).select("id").single<{ id: string }>();
   if (error || !bill) return error?.message ?? "no row came back";

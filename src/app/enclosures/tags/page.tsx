@@ -31,6 +31,7 @@ export default async function KennelTagsPage() {
       </Link>
       <h1 className="text-2xl font-semibold text-foreground">{t.enclosures.tagsTitle}</h1>
       <p className="max-w-prose text-sm text-muted">{t.enclosures.tagsIntro}</p>
+      <p className="max-w-prose text-sm text-muted">{t.enclosures.tagsVisitor}</p>
       {can(perms, "facility.signage_print", "read") && (
         <Link href="/enclosures/playing-cards" className="inline-flex min-h-11 w-fit items-center text-sm font-medium underline">
           {t.playingCards.title}
