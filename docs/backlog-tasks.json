@@ -673,10 +673,14 @@
       "text": "Kennel tags became a press in the app (PR #2148); the artwork script and the typed-URL list shipped before it"
     },
     {
-      "state": "buildable",
-      "text": "Fix a scanned kennel tag landing on /login instead of the enclosure, recorded…",
-      "detail": "Fix a scanned kennel tag landing on /login instead of the enclosure, recorded 2026-12-09",
-      "since": "2026-12-09"
+      "done": "2026-12-10",
+      "text": "Built in PR #2252 (#tgdom): a scan goes to tg.<platform domain>/<shelter number>/e/<code>, and worker/tag-host.mjs sends x-public-site: open for those pages only, so a shelter's website lock no longer sends a scanner to /login (docs/decisions/2026-12-10-tag-host-serves-tags.md). NOT LIVE: the Worker half runs only in Cloudflare, so it is proved by unit tests and by the pages on a shelter's own address, never on the tag host itself"
+    },
+    {
+      "state": "lutan",
+      "text": "Add tg.cooperjaidee.org as a Worker route or custom domain in Cloudflare for production",
+      "detail": "Step 1 of the deploy order in docs/decisions/2026-12-10-tag-host-serves-tags.md: a *.cooperjaidee.org wildcard may already cover it. Then the Worker and app deploy (the production one is his), and only then print. Until the host answers, no printed tag can be scanned at all",
+      "since": "2026-12-10"
     },
     {
       "state": "decision",
