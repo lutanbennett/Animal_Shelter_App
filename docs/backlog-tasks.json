@@ -865,9 +865,13 @@
       "blockedBy": "pjdat.1"
     },
     {
-      "text": "Decide: do nested project folders take a date, and are the three existing folders backfilled from their own names?",
+      "done": "2026-12-10",
+      "text": "Decide the date rule - ANSWERED BY LUTAN 2026-12-10: *\"for project folders it should be blank but required\"*. So the field starts EMPTY and must be filled before the space is created. NO DEFAULT TO TODAY, deliberately: a project space is often created long after the thing it records began, and the item warns a 2022 rescue entered last month would be dated 2026. STILL OPEN and carried to the task below: whether nested project folders take a date too, and whether the three existing folders are backfilled from their own names"
+    },
+    {
       "state": "decision",
       "by": "lutan",
+      "text": "Two parts left from the date rule: do NESTED project folders (parent_folder_id) take a date of their own, or only the top one? And are the three existing project folders backfilled by reading the dates out of their own names? Recommendation: top folder only, and backfill the three, since their names already carry the dates",
       "since": "2026-12-10"
     }
   ],
