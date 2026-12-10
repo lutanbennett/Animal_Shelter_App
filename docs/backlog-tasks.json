@@ -911,14 +911,12 @@
   ],
   "blimp": [
     {
-      "state": "buildable",
       "text": "Raise the import caps: BILL_IMPORT_MAX_ROWS is 500 and BILL_IMPORT_MAX_BYTES is 1,000,000 (src/lib/bills/import.ts:17-18), so a 1,133-row file is refused outright with tooManyRows before any row is read",
-      "since": "2026-12-10"
+      "done": "2026-12-10"
     },
     {
-      "state": "buildable",
       "text": "Bulk-load the image Drive into the Bills inbox (attachments, owner_type = bill_inbox): the importer already JOINS a photo to its row by the photo_filename column and handles none/many/already-claimed (import.ts:209-220), so what is missing is getting ~1,133 images into the inbox, not the join",
-      "since": "2026-12-10"
+      "done": "2026-12-10"
     },
     {
       "text": "Load the spreadsheet as bills: category, supplier, amount, and the date with its precision",
