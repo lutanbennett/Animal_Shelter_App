@@ -1120,7 +1120,7 @@
       "done": "2026-12-11"
     },
     {
-      "text": "Give the converter's supplier map two columns - supplier name and supplier location - instead of one free-text account name",
+      "text": "Give the converter two map columns and two review sheets - a distinct supplier list and a distinct supplier/location list",
       "done": "2026-12-11"
     },
     {
@@ -1133,7 +1133,7 @@
       "text": "Tally what had to be fixed, split into what the next person could do differently and what the receipt made impossible",
       "state": "buildable",
       "since": "2026-12-11",
-      "detail": "Lutan 2026-12-11: he wants to feed it back to the two people who did the categorising. Grow bills-import-convert.mjs's report.txt a tally section; it already keeps a problems map, a noSupplierName count and an unplaced.csv with reasons. Counts and a few examples only - the rows are financial data and the repo is public, so the forwarded copy goes on the Desktop. Group A (avoidable): 44 shops written more than one way across 425 bills, 156 bills naming a place not a shop, 94 naming an address, 77 rows with no date, 70 utility bills with the month unwritten, one TOTAL row. Group B (not their fault): 24 unreadable photographs, 11 utility addresses that cannot be placed, and the two category names OUR routing refuses."
+      "detail": "Lutan 2026-12-11: he wants to feed it back to the two people who did the categorising. Grow bills-import-convert.mjs's report.txt a tally section; it already keeps a problems map, a noSupplierName count and an unplaced.csv with reasons. Counts and a few examples only - the rows are financial data and the repo is public, so the forwarded copy goes on the Desktop. Group A (avoidable): 44 shops written more than one way across 425 bills, 156 bills naming a place not a shop, 94 naming an address, 77 rows with no date, 70 utility bills with the month unwritten, one TOTAL row. Group B (not their fault): 24 unreadable photographs, 11 utility addresses that cannot be placed, and the two category names OUR routing refuses. PART DONE 2026-12-11 (bills-supplier-map PR): report.txt now prints both groups, counted from the data, for everything except the 44-shops line (needs the filled map, task above) and the two category names. Still to do: those two, and the forwarded copy on the Desktop."
     },
     {
       "text": "Decide what happens to the 250 general bills whose Location names no shop",
