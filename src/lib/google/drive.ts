@@ -1150,15 +1150,15 @@ export async function moveProjectDriveFolder(
 }
 
 /** Bills/<year>/<month>/ for a YYYY-MM-DD day (docs/decisions/2026-10-12-bills-inbox.md). */
-export async function ensureBillsFolder(drive: DriveClient, isoDate: string): Promise<string> {
+export async function ensureBillsFolder(drive: DriveClient, path: string[]): Promise<string> {
   const rootId = await driveRootFolderId();
   if (!rootId) {
     throw new Error("GOOGLE_DRIVE_ROOT_FOLDER_ID is not configured.");
   }
-  const [year, month] = isoDate.split("-");
-  const billsId = await findOrCreateFolder(drive, rootId, BILLS_FOLDER);
-  const yearId = await findOrCreateFolder(drive, billsId, year);
-  return findOrCreateFolder(drive, yearId, month);
+  // path comes from billFolderPath() (bills/date-precision.ts): the bill's own date, [yyyy, yyyy-mm], [yyyy] or ["Undated"] (#bldat).
+  let parent = await findOrCreateFolder(drive, rootId, BILLS_FOLDER);
+  for (const segment of path) parent = await findOrCreateFolder(drive, parent, segment);
+  return parent;
 }
 
 // ---------------------------------------------------------------------------

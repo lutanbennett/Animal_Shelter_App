@@ -11,6 +11,7 @@ import { getDriveClient, ensureBillsFolder, uploadImageToFolder } from "@/lib/go
 import { driveImageUrl } from "@/lib/google/drive-client";
 import { refuseCrossSite } from "@/lib/auth/same-origin";
 import { todayIso } from "@/lib/format";
+import { billAttachmentDate, billFolderPath, postedBillDate, type BillDateColumns } from "@/lib/bills/date-precision";
 
 // general_bill is accepted since /bills/general shows a filed general bill with its pages and offers "add a page" (a second page can
 // arrive after the bill is filed). Before that a multi-page bill got all its pages while still a card in the Bills inbox (bill_inbox,
@@ -43,7 +44,7 @@ export function mayFileBill(perms: Permissions | null, owner: BillOwnerType): bo
 /** Reads and checks the posted file; the response is set when it is refused. */
 export async function readBillFile(
   request: Request,
-): Promise<{ file: File; mimeType: string } | { response: NextResponse }> {
+): Promise<{ file: File; mimeType: string; billDate: BillDateColumns } | { response: NextResponse }> {
   const formData = await request.formData();
   const file = formData.get("file");
   if (!(file instanceof File)) {
@@ -68,7 +69,12 @@ export async function readBillFile(
       ),
     };
   }
-  return { file, mimeType };
+  // The bill's own date, if the caller knows it (#bldat); otherwise today, as before.
+  const billDate = postedBillDate(formData.get("billDate"), formData.get("datePrecision"), todayIso());
+  if (!billDate) {
+    return { response: NextResponse.json({ error: (await getT()).t.uploads.errors.dateTakenInvalid }, { status: 400 }) };
+  }
+  return { file, mimeType, billDate };
 }
 
 export async function refuseUnlessAllowed(request: Request, owner: BillOwnerType): Promise<NextResponse | null> {
@@ -90,11 +96,11 @@ export async function fileBillPhoto(
   ownerId: string,
   file: File,
   mimeType: string,
+  billDate: BillDateColumns = postedBillDate(null, null, todayIso())!,
 ): Promise<NextResponse> {
   const supabase = await createClient();
-  const today = todayIso();
   const drive = getDriveClient();
-  const folderId = await ensureBillsFolder(drive, today);
+  const folderId = await ensureBillsFolder(drive, billFolderPath(billDate));
   const driveFileId = await uploadImageToFolder(drive, folderId, { name: file.name, mimeType, content: file });
 
   const { data, error } = await supabase.rpc("record_attachment", {
@@ -102,7 +108,7 @@ export async function fileBillPhoto(
     p_owner_id: ownerId,
     p_drive_file_id: driveFileId,
     p_file_name: file.name,
-    p_date_taken: today,
+    p_date_taken: billAttachmentDate(billDate),
   });
   const row = (data as { attachment: { id: string } }[] | null)?.[0];
   if (error || !row) {

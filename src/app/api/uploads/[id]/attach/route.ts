@@ -27,7 +27,7 @@ async function handlePost(request: Request, { params }: { params: Promise<{ id: 
   if (crossSite) return crossSite;
   const { id: uploadId } = await params;
   const { t } = await getT();
-  const body = (await request.json().catch(() => ({}))) as { ownerId?: unknown; category?: unknown; dateTaken?: unknown };
+  const body = (await request.json().catch(() => ({}))) as { ownerId?: unknown; category?: unknown; dateTaken?: unknown; billDate?: unknown; datePrecision?: unknown };
   const ownerId = typeof body.ownerId === "string" ? body.ownerId : "";
   if (!UUID.test(uploadId)) return NextResponse.json({ error: t.uploadCentre.errors.generic }, { status: 400 });
 
@@ -43,7 +43,7 @@ async function handlePost(request: Request, { params }: { params: Promise<{ id: 
 
   if ((OLDER_TYPES as readonly string[]).includes(up.chosen_type)) {
     // Bills and photos: filed by reference into the activity's own record_attachment(); see attach-older.ts.
-    const filed = await fileOlderType(supabase, up, { ownerId, category: body.category, dateTaken: body.dateTaken });
+    const filed = await fileOlderType(supabase, up, { ownerId, category: body.category, dateTaken: body.dateTaken, billDate: body.billDate, datePrecision: body.datePrecision });
     if (filed.link) {
       await supabase
         .from("document_uploads")
