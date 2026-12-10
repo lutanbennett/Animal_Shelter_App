@@ -326,10 +326,8 @@
       "since": "2026-12-10"
     },
     {
-      "text": "See it once in a delivered production mail",
-      "detail": "Settings -> System status -> send a test alert, then WAIT FOR THE NEXT QUARTER HOUR and open it in Gmail. The press only queues: the Pi cannot mail, so the Worker's 15-minute cron sends it. Nothing else blocks it - the route was driven signed out on production 2026-12-10 and serves the shelter's own logo.",
-      "state": "lutan",
-      "since": "2026-12-09"
+      "text": "See it in a delivered production mail",
+      "done": "2026-12-10"
     }
   ],
   "wsadd": [
