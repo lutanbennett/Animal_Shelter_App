@@ -888,20 +888,16 @@
   "bldat": [
     {
       "text": "File by the bill's date in upload.ts and attach-older.ts, and write that date on the attachment row",
-      "state": "buildable",
-      "since": "2026-12-10"
+      "done": "2026-12-10"
     },
     {
       "text": "The three imprecise cases: month to <year>/<yyyy-mm>, year only to <year>, unreadable to Undated/",
-      "state": "buildable",
-      "since": "2026-12-10",
-      "blockedBy": "bldat.1"
+      "done": "2026-12-10"
     },
     {
       "text": "Move the seven bills already filed under their upload month",
       "state": "buildable",
-      "since": "2026-12-10",
-      "blockedBy": "bldat.1"
+      "since": "2026-12-10"
     },
     {
       "text": "See the image Drive: whether its file names carry a date or a bill number, which decides whether the join is mechanical",
