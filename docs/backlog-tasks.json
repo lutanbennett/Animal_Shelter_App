@@ -844,5 +844,43 @@
       "detail": "In scripts/gen-backlog.mjs, beside the state badge. The row already carries the id, short name and badge, so it must not push the name onto a second line on a phone.",
       "since": "2026-12-09"
     }
+  ],
+  "fr2vp": [
+    {
+      "state": "lutan",
+      "text": "Phase 0 on the router pages: does the FR205 offer a WireGuard server, and is the home connection behind CGNAT",
+      "detail": "Phase 0 of docs/fr205-remote-access-checklist.md, items 0.1 and 0.2: needs his hands on the FR205 and main router admin pages; stop and use Tailscale if either fails",
+      "since": "2026-12-10"
+    },
+    {
+      "state": "lutan",
+      "text": "Establish whether the main router can forward UDP and whether the address changes (0.3, 0.4)",
+      "detail": "Checklist 0.3 and 0.4; the ISP router cannot be inspected, so its questions go to the ISP",
+      "since": "2026-12-10"
+    },
+    {
+      "state": "buildable",
+      "text": "Write the decision file: protocol, what VPN clients may reach, Pi-to-laptop rule, one inbound port",
+      "detail": "Checklist phase 1, items 1.1 to 1.5; options and a recommendation are already in the checklist",
+      "since": "2026-12-10"
+    },
+    {
+      "state": "buildable",
+      "text": "Build: laptop onto the FR205 LAN, server, peers, firewall rules, forward, DDNS (phase 2)",
+      "detail": "Checklist phase 2; keys never written in the repo or chat",
+      "since": "2026-12-10"
+    },
+    {
+      "state": "buildable",
+      "text": "Run the phase 3 tests from a hotspot, including both negative tests, and record the result",
+      "detail": "Checklist phase 3; the 2026-11-10 Meshnet run was from home so it proved no remote path",
+      "since": "2026-12-10"
+    },
+    {
+      "state": "buildable",
+      "text": "Cutover: update the three docs, re-measure #dnsgp, retire Meshnet and Nord",
+      "detail": "Checklist phase 4; keep Meshnet at least a week beside it",
+      "since": "2026-12-10"
+    }
   ]
 }
