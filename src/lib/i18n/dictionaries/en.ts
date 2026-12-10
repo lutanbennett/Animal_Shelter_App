@@ -4516,7 +4516,7 @@ const en = {
       stepTemplate: "1. Download the spreadsheet to fill in. It already has the right columns and one example of each kind of bill. Delete the examples.",
       templateLink: "Download the template",
       stepRules:
-        "2. Fill one bill on each row. Save it as CSV UTF-8. Dates look like 2026-11-11 and the month a utility bill covers looks like 2026-11. Kind, place and account must be written exactly as they are listed below. The photo filename is optional: it joins the row to a photo you have already added in Bills.",
+        "2. Fill one bill on each row. Save it as CSV UTF-8. Dates look like 2026-11-11. If the receipt only gives a month write 2026-11, if only a year write 2026, and if you cannot read it at all write unreadable: nothing makes up a day. The month a utility bill covers looks like 2026-11. Kind, place and account must be written exactly as they are listed below. The photo filename is optional: it joins the row to a photo you have already added in Bills.",
       stepChoose: "3. Choose the file. You will see what would happen before anything is saved.",
       chooseFile: "Choose the CSV file",
       check: "Check the file",
@@ -4585,7 +4585,7 @@ const en = {
         accountElsewhere: (d: string) => "The account '" + d + "' belongs to a different place.",
         amountMissing: () => "The amount is empty.",
         amountInvalid: (d: string) => "The amount '" + d + "' must be a plain number like 250 or 250.50, with no commas or symbols.",
-        dateInvalid: (d: string) => "The date '" + d + "' must look like 2026-11-11.",
+        dateInvalid: (d: string) => "The date '" + d + "' must look like 2026-11-11 (or 2026-11 for a month only, 2026 for a year only, or the word unreadable).",
         monthMissing: () => "A utility bill needs the month it covers, like 2026-11.",
         monthInvalid: (d: string) => "The month '" + d + "' must look like 2026-11.",
         monthNotUtility: () => "Only utility bills have a month they cover. Leave it empty.",

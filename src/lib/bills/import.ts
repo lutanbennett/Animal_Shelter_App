@@ -1,6 +1,7 @@
 import { parseCsv, decodeUtf8Csv } from "@/lib/csv-read";
 import { parseBahtAmount } from "@/lib/format";
 import { coversMonthDate } from "@/lib/bills/utility";
+import { importDate, type BillDateColumns } from "@/lib/bills/date-precision";
 import { tailoringOf, type BillKind, type KindRoute } from "@/lib/bills/kinds";
 
 /**
@@ -187,8 +188,9 @@ export function checkBillRows(rows: string[][], cat: ImportCatalogue): ImportPar
     const amount = /^\d+(\.\d{1,2})?$/.test(rawAmount) ? parseBahtAmount(rawAmount) : { ok: false as const };
     if (!amount.ok || amount.value == null) return reject("amountInvalid", rawAmount);
 
-    const date = strictDate(at(cells, "date"));
-    if (!date) return reject("dateInvalid", at(cells, "date"));
+    const date = at(cells, "date");
+    const imported = importDate(date);
+    if (!imported) return reject("dateInvalid", date);
 
     const rawMonth = at(cells, "covers_month");
     let coversMonth: string | null = null;
@@ -211,7 +213,7 @@ export function checkBillRows(rows: string[][], cat: ImportCatalogue): ImportPar
     }
 
     if (photoId) photoUsed.set(photoId, line);
-    good.push({ line, route, kindId: kind.id, kindLabel: kind.label, placeId, placeName, accountId, accountName, amount: amount.value, date, coversMonth, photoId, photoName });
+    good.push({ line, route, kindId: kind.id, kindLabel: kind.label, placeId, placeName, accountId, accountName, amount: amount.value, date, dateColumns: imported.columns, note: imported.note, coversMonth, photoId, photoName });
   });
   return { ok: true, good, rejects, header, total: body.length };
 }
