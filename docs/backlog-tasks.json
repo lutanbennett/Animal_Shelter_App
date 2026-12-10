@@ -514,33 +514,48 @@
       "done": "2026-12-10"
     },
     {
-      "text": "Build the agreed tree: Finances with Bills and Donations, Labels into Admin, Memes plus Updates Reels Merch under Website - drive-folders.ts and seven call sites, with the four Drive moves (14 files) in the same ship",
+      "text": "Point the local .env.deploy.production at the live root (Production (lanna)) so scripts stop reading the frozen source copy",
       "state": "buildable",
       "since": "2026-12-10"
     },
     {
-      "text": "Walk the Projects half of the review with Lutan: the Shelter projects nesting, mixed case in one path, and status folders that disagree between zones",
+      "text": "File bills by the bill's own date, not the upload date - BEFORE the 1,100 bills for 2024-2025 arrive",
+      "state": "buildable",
+      "since": "2026-12-10"
+    },
+    {
+      "text": "Build the agreed tree: Finances, Admin, Website family, Events under Projects, and the resident branches Photos/Medical/Adoption",
+      "state": "buildable",
+      "since": "2026-12-10"
+    },
+    {
+      "text": "Name files on upload (type in the name) so the folder stops being the only record of what a file is",
+      "state": "buildable",
+      "since": "2026-12-10",
+      "blockedBy": "drtre.3"
+    },
+    {
+      "text": "Four-digit year or YYMMDD in file names, and one spelling of X-Ray",
       "state": "decision",
       "by": "lutan",
       "since": "2026-12-10"
     },
     {
-      "text": "The two platform duplicates in the shelter's tree: Home screen icons (560 stale against 608 live) and Product site (2) leaving it rather than moving into Admin",
+      "text": "The two platform duplicates (Home screen icons, Product site) leaving the shelter's tree",
       "state": "decision",
       "by": "lutan",
       "since": "2026-12-10"
     },
     {
-      "text": "Fold the agreed tree into docs/drive-folder-convention.md, whose shape section was written believing Projects was empty",
+      "text": "Correct the Buddhist-era dates on R-0003, R-0005, R-0006, R-0008 - the 6907 and 6811 folders are the symptom",
       "state": "buildable",
-      "since": "2026-12-10",
-      "blockedBy": "drtre.1"
+      "since": "2026-12-10"
     },
     {
-      "text": "The leftovers: Bills/2026/10 as a bare month, Website's five loose files, and the two empty Google Forms folders under Bulk Uploads",
+      "text": "Fold the agreed tree into docs/drive-folder-convention.md, whose shape section was written from the wrong root and a wrong Projects reading",
       "state": "buildable",
       "since": "2026-12-10",
-      "blockedBy": "drtre.1"
+      "blockedBy": "drtre.3"
     }
   ],
   "icnlf": [
@@ -834,6 +849,23 @@
     },
     {
       "text": "Decide between a scheduled dry-run against dev and a per-migration checksum, given that a public repo's CI must not hold a dev credential (#1573)",
+      "state": "buildable",
+      "since": "2026-12-10"
+    }
+  ],
+  "bwvis": [
+    {
+      "text": "Let the plan carry no visit: accept visit omitted, stop refusing it at line 392",
+      "state": "buildable",
+      "since": "2026-12-10"
+    },
+    {
+      "text": "Stop planning a new visit when none is found - the skill's own instruction changes with it",
+      "state": "buildable",
+      "since": "2026-12-10"
+    },
+    {
+      "text": "Prove it: load a report for a resident with no appointment that day and read the row back with clinic_visit_id null",
       "state": "buildable",
       "since": "2026-12-10"
     }
