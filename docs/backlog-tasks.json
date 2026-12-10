@@ -287,7 +287,7 @@
     {
       "state": "decision",
       "by": "lutan",
-      "text": "Decide what serves the model in production; the Worker can never reach a Meshnet machine, and #fchat and #slow5 both wait on this",
+      "text": "Decide what serves the model in production; the Worker reaching a Meshnet machine is reasoned, not measured, and #fchat and #slow5 both wait on this",
       "since": "2026-12-10"
     },
     {
