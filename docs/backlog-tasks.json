@@ -661,10 +661,9 @@
       "since": "2026-12-09"
     },
     {
-      "state": "buildable",
+      "done": "2026-12-10",
       "text": "Change OfflineBanner's PROBE_URL off /lca-logo.jpg, so every shelter's browser…",
-      "detail": "Change OfflineBanner's PROBE_URL off /lca-logo.jpg, so every shelter's browser stops fetching Lanna's file",
-      "since": "2026-12-09"
+      "detail": "Change OfflineBanner's PROBE_URL off /lca-logo.jpg, so every shelter's browser stops fetching Lanna's file"
     }
   ],
   "qr3dp": [
