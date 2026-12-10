@@ -414,20 +414,17 @@
       "text": "Re-measured: nothing is left for Lutan to paste; the auth templates are handed over"
     },
     {
-      "state": "buildable",
       "text": "Draw release mail and the trial notice on the shared layout",
-      "since": "2026-12-09"
+      "done": "2026-12-10"
     },
     {
       "state": "lutan",
       "text": "Open one delivered example of each and read it — not inspect the HTML",
-      "blockedBy": "mhtml.1",
       "since": "2026-12-09"
     },
     {
-      "state": "buildable",
       "text": "Fix the stale title, which still says Lutan pastes the three auth templates",
-      "since": "2026-12-09"
+      "done": "2026-12-10"
     }
   ],
   "acctm": [
