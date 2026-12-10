@@ -1068,13 +1068,17 @@
   "tnstl": [
     {
       "text": "Sample /api/version on all four hosts for an hour and record the spike rate",
-      "detail": "A baseline nothing can argue with: per-minute TTFB on lannacareforanimals.org, cooperjaidee.org, test and uat, with machine load and time of day beside every figure. Writes to .local/, not the repo.",
+      "done": "2026-12-10"
+    },
+    {
+      "text": "Sample across a whole day before any config change",
+      "detail": "The hour showed a 29-minute episode that ended by itself at 16:12Z with nothing in the tunnel log, so a restart would have been credited with a coincidence. A day at a low rate shows whether episodes track the time of day. Writes to .local/.",
       "state": "buildable",
       "since": "2026-12-10"
     },
     {
       "text": "Restart cloudflared, then set the tunnel to http2 if the stalls survive",
-      "detail": "Lutan's hands: cloudflared is in /etc and his passwordless sudo covers only lanna-care{,-test} restart and is-active. Try the plain restart first; --protocol http2 is the candidate fix for QUIC stalling on a consumer line.",
+      "detail": "Lutan's hands: cloudflared is in /etc and his passwordless sudo covers only lanna-care{,-test} restart and is-active. ONLY after the day-long sample, and only if episodes are still there: the hour of 2026-12-10 proved a restart would have been followed by a quiet half hour it did not cause. Compare a full day against a full day, never an hour.",
       "state": "lutan",
       "blockedBy": "tnstl.1",
       "since": "2026-12-10"
