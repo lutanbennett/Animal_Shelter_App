@@ -1121,9 +1121,13 @@
     },
     {
       "text": "Give the converter two map columns and two review sheets - a distinct supplier list and a distinct supplier/location list",
-      "state": "stream",
+      "done": "2026-12-11"
+    },
+    {
+      "text": "Propose the map automatically, so the review sheets have something in them: supplier side by Thai legal name, branch side properly",
+      "state": "buildable",
       "since": "2026-12-11",
-      "detail": "HANDED TO THE bills-supplier-map STREAM 2026-12-11 (worktree C:DevelopmentAnimal_Shelter_bills-supplier-map, branch claude/bills-supplier-map, port 3001, brief written). Lutan's call: suppliers.csv gains 'supplier name' and 'supplier location' in place of 'account name to use', read back BY HEADER NAME (readMap takes the last column today and would silently use the location alone), and the account string is composed with branchLabel() rather than typed. Plus one exceljs workbook, two sheets, for his review before anything is created: Suppliers (name, bills, spellings collapsed, branches) and Supplier locations (name, location, bills, the composed account label, and 'written as' listing the original strings merged in). A script, a decision file and a test plan; no schema. Leave branch_code null - only 6% of bills carry a code and the same branch is coded three ways."
+      "detail": "PR #2278 built the sheets and they came out empty, because nothing fills the map and the brief deferred filling to the next task. A review artefact whose content comes from a later task is a template, not a deliverable. Measured 2026-12-11: the bracketed Thai legal name is the most reliable identity in the file; an exact-token-set seed plus a strict-subset fold takes 270 strings to about 106 suppliers and merges the vet hospital's 136 bills correctly. The BRANCH side is the hard half and a regex will not do it: a scratch attempt offered 'Ltd.' and 'name faded' as branch names and split one real branch three ways (Ratchaphruek, PMX Ratchaphruek, Petmart Ratchaphruek). Belongs in the repo as a script with tests, not in a scratchpad. Output: a filled map he can review in the workbook and correct."
     },
     {
       "text": "Fill the two map columns in suppliers.csv: merge the 44 shops written more than one way, with each branch kept as its own location",
