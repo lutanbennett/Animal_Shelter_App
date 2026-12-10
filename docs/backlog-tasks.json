@@ -267,10 +267,9 @@
       "since": "2026-12-10"
     },
     {
-      "state": "decision",
-      "by": "lutan",
-      "text": "Decide what serves the model in production; the Worker reaching a Meshnet machine is reasoned, not measured, and #fchat and #slow5 both wait on this",
-      "since": "2026-12-10"
+      "state": "buildable",
+      "since": "2026-12-10",
+      "text": "MEASURE WHETHER A CLOUDFLARE WORKER CAN REACH A MACHINE ON THE MESHNET - Lutan, 2026-12-10, asked what should serve the model in production and chose to settle the unproven claim first. It has been REASONED since PR #1118 (*\"Worker cannot reach localhost/LAN (reasoned, not tested)\"*) and never tested, and this item's own text says *\"Establish it before building anything\"*. Everything downstream rests on it: #slow5 is parked behind this, and #fchat waits on it too. Near-certain by architecture is not measured. Report the method and the result; the production-serving decision comes back to him AFTER it"
     },
     {
       "state": "decision",
@@ -284,6 +283,13 @@
       "text": "Buy it, then run runbook steps 5-9 on the machine itself",
       "blockedBy": "z04wr.5",
       "since": "2026-12-10"
+    },
+    {
+      "state": "decision",
+      "by": "lutan",
+      "text": "Decide what serves the model in production, once the Worker/Meshnet claim is measured: accept that a self-hosted model answers only while the Pi is serving and degrades to the keyword assistant when the Worker is, or keep the machine a workbench and never self-host for production",
+      "since": "2026-12-10",
+      "blockedBy": "z04wr.1"
     }
   ],
   "lnkbr": [
@@ -645,18 +651,13 @@
       "since": "2026-12-10"
     },
     {
-      "state": "decision",
-      "by": "lutan",
-      "text": "Shorten the eight enclosure names that do not fit at the 6 mm minimum, or…",
-      "detail": "Shorten the eight enclosure names that do not fit at the 6 mm minimum, or accept them small — better decided before a sheet is printed",
-      "since": "2026-12-09"
+      "state": "buildable",
+      "since": "2026-12-10",
+      "text": "RE-MEASURE WHETHER THE EIGHT NAMES ACTUALLY FAIL, BEFORE ASKING ANYONE TO SHORTEN ANYTHING. Lutan, 2026-12-10, asked to choose between shortening them and accepting them small: *\"We agreed to use a shelter Id not name so we should have room\"* - he is challenging the premise, not picking an option. The short-code route was chosen after the figures in this item were taken (29x29 modules at 2.24 mm against a UUID's 37x37 at 1.76 mm), so the code is COARSER and may leave more plate for the name than the dev run assumed. Re-run the layout for E9, E19, E30, E42, E45, E48, E51 and E60 at the current code width and say whether any still falls below the 6 mm minimum. If none do, this question is closed and no name is shortened. If some do, bring back the actual list and the millimetres"
     },
     {
-      "state": "decision",
-      "by": "lutan",
-      "text": "Offer a 3MF for a shelter with an AMS printer, or a documented single-colour…",
-      "detail": "Offer a 3MF for a shelter with an AMS printer, or a documented single-colour fallback",
-      "since": "2026-12-09"
+      "done": "2026-12-10",
+      "text": "The offer - ANSWERED BY LUTAN 2026-12-10: BOTH. A 3MF carrying the per-layer filament assignment for a shelter with an AMS printer, AND a documented single-colour fallback - recessed code, filled with paint - for anyone else. Tags posted at cost stays on offer alongside. NOTE: the single-colour fallback needs its own scan test and a hand-finishing step; it is not proven by the AMS prints"
     },
     {
       "state": "lutan",
