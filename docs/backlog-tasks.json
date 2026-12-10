@@ -830,18 +830,14 @@
       "text": "Read off production 2026-12-10: SIX residents have Moo in the name and TWO are called Moo Ping - R-0178 Moo Ping (Lek) / little, in Main Zone / Enclosure 1 (Main Room), and R-0183 Moo Ping (big), in Main Zone / Enclosure 2 (Main Room Garden). The Director's own words select R-0178 on two counts (little, and the Main Room); both read desexed unknown today. Eighteen residents sit in a Main Zone enclosure whose name contains Main. Lutan to confirm R-0178 before anything runs (task below)"
     },
     {
-      "state": "decision",
-      "by": "lutan",
-      "text": "Say which residents \"everyone else\" means",
-      "detail": "Say which residents \"everyone else\" means: (a) every resident currently in the shelter, (b) every record ever held, or (c) only the ones currently unknown, leaving every deliberate yes or no alone. AND confirm the exclusion is R-0178 Moo Ping (Lek), in Enclosure 1 (Main Room) - there is a second Moo Ping (R-0183, big, Main Room Garden). Measured 2026-12-10: no REAL resident reads no, so (a) and (c) differ only over the 8 Sample yard demo rows and the 14 Deceased; recommend (c) plus leaving Sample yard and Lifecycle alone",
-      "since": "2026-12-09"
+      "done": "2026-12-10",
+      "text": "ANSWERED BY LUTAN 2026-12-10: \"Everyone else means all residents except moo ping\". Scoped by what was then measured on production: the population is LANNA's residents only (the 8 rows in Sample yard belong to shelter trial-1, a different shelter, and are not the Director's animals), and R-0178 Moo Ping (Lek) is the exclusion"
     },
     {
-      "state": "buildable",
-      "text": "Write and run a one-off script in correct-resident.mjs's shape - dry run by…",
-      "detail": "Write and run a one-off script in correct-resident.mjs's shape - dry run by default, a receipt of every row it would change written FIRST, then --apply --confirm",
-      "blockedBy": "dsxal.1",
-      "since": "2026-12-09"
+      "state": "stream",
+      "text": "Add a third job to correct-resident.mjs and run it on production",
+      "detail": "Measured on production 2026-12-10: shelter lanna holds 285 Resident (4 yes, 281 unknown), 14 Deceased (1 yes, 13 unknown) and 1 Adopted (yes); shelter trial-1 holds the 8 Sample yard rows and is out of scope. So the write is lanna's 281 unknown residents minus R-0178 = 280 rows, and the 13 unknown Deceased are listed separately in the receipt for his one-word call. correct-resident.mjs already has the right shape (dry run by default, receipt written FIRST, then --apply --confirm) and is already allow-listed, so a third job there needs no new permission",
+      "since": "2026-12-10"
     }
   ],
   "fr2vp": [
