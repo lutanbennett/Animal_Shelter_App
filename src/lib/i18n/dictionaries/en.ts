@@ -767,6 +767,7 @@ const en = {
         "## Paperwork and health requirements",
         "Every country has its own rules for bringing an animal in, and they change from time to time. An overseas home usually needs some of the following, done with a doctor before the animal travels:",
         "- A microchip\n- Vaccinations, including rabies\n- Blood tests, where the destination country asks for them\n- Health certificates, and the export and import permits that go with them",
+        "{b}If this animal is travelling abroad:{/b} it will need a microchip fitted by a vet. Ask the vet to register the chip number with the Department of Livestock Development (กรมปศุสัตว์), and keep that record with the animal's travel papers.",
         "We work through what your country asks for with you, one step at a time.",
         "## The journey",
         "The journey is arranged together with you: how the animal will travel, a crate they can travel in safely, and who meets them when they arrive. We help them get used to their crate before the day, so the trip is as calm as it can be.",

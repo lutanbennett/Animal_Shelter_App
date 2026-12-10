@@ -72,9 +72,8 @@
   ],
   "chpap": [
     {
-      "state": "stream",
-      "text": "Put the agreed wording on the public International adoption page",
-      "since": "2026-12-10"
+      "text": "Put the agreed wording on the public International adoption page (en + th; shows only where a shelter has not written its own page)",
+      "done": "2026-12-10"
     },
     {
       "state": "director",
@@ -661,10 +660,9 @@
       "since": "2026-12-09"
     },
     {
-      "state": "buildable",
+      "done": "2026-12-10",
       "text": "Change OfflineBanner's PROBE_URL off /lca-logo.jpg, so every shelter's browser…",
-      "detail": "Change OfflineBanner's PROBE_URL off /lca-logo.jpg, so every shelter's browser stops fetching Lanna's file",
-      "since": "2026-12-09"
+      "detail": "Change OfflineBanner's PROBE_URL off /lca-logo.jpg, so every shelter's browser stops fetching Lanna's file"
     }
   ],
   "qr3dp": [
