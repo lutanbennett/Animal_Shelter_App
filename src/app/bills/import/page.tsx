@@ -3,7 +3,7 @@ import { getT } from "@/lib/i18n/get-t";
 import { can } from "@/lib/permissions/can";
 import { requireAnyPermission } from "@/lib/permissions/require";
 import { loadImportCatalogue } from "@/lib/bills/import-load";
-import { tailoringOf } from "@/lib/bills/kinds";
+import { filedAs, tailoringOf } from "@/lib/bills/kinds";
 import { ImportBills } from "./ImportBills";
 
 /**
@@ -21,7 +21,7 @@ export default async function ImportBillsPage() {
   const loadError = "error" in cat ? cat.error : null;
 
   // Only the kinds this login could add a row for, written as the file must write them.
-  const kinds = "error" in cat ? [] : cat.kinds.filter((k) => !k.archived).map((k) => ({ label: k.label, route: tailoringOf(k, cat.kinds).route })).filter((k) => (k.route === "utility" || k.route === "general") && mayRoute[k.route as "utility" | "general"]);
+  const kinds = "error" in cat ? [] : cat.kinds.filter((k) => !k.archived).map((k) => ({ label: k.label, route: filedAs(tailoringOf(k, cat.kinds).route) })).filter((k) => mayRoute[k.route]);
   const list = (items: string[]) => (items.length === 0 ? <p className="text-sm text-muted">{m.noneListed}</p> : <p className="text-sm text-foreground">{items.join(" · ")}</p>);
 
   return (

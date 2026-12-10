@@ -4577,7 +4577,6 @@ const en = {
         kindMissing: () => "The kind is empty.",
         kindUnknown: (d: string) => "There is no kind called '" + d + "'.",
         kindArchived: (d: string) => "The kind '" + d + "' is no longer in use.",
-        kindNotHere: (d: string) => "'" + d + "' bills belong to a delivery, visit or job and cannot be added here.",
         kindWrongDestination: (d: string) => {
           const [kind, route] = d.split("|");
           return "'" + kind + "' is a " + route + " kind, so the destination must be " + route + ".";

@@ -4414,7 +4414,6 @@ const th: Dictionary = {
         kindMissing: () => "ไม่ได้ใส่ประเภท",
         kindUnknown: (d: string) => "ไม่มีประเภทชื่อ '" + d + "'",
         kindArchived: (d: string) => "ประเภท '" + d + "' เลิกใช้แล้ว",
-        kindNotHere: (d: string) => "บิล '" + d + "' เป็นของการส่งของ การพบสัตวแพทย์ หรืองานซ่อม เพิ่มที่นี่ไม่ได้",
         kindWrongDestination: (d: string) => {
           const [kind, route] = d.split("|");
           return "'" + kind + "' เป็นประเภท " + route + " ปลายทางจึงต้องเป็น " + route;

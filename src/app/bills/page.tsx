@@ -10,7 +10,7 @@ import { localLabel } from "@/lib/translations/labels";
 import { appUserLabel, loadAppUsersById } from "@/lib/auth/app-users";
 import { formatDateTime, todayIso } from "@/lib/format";
 import { driveImageUrl } from "@/lib/google/drive-client";
-import { kindsFor, tailoringOf, type BillKind } from "@/lib/bills/kinds";
+import { kindsFor, mayFileAlone, tailoringOf, type BillKind } from "@/lib/bills/kinds";
 import { ActionChips } from "@/components/ActionChips";
 import { BillsInbox, type BillCard, type BillSuggestion, type KindOption, type PlaceOption, type AccountOption } from "./BillsInbox";
 import { ACCOUNT_LOCATION_EMBED, accountSupplierText, type AccountLocationEmbed } from "@/lib/suppliers/locations";
@@ -118,7 +118,7 @@ export default async function BillsPage() {
   const held = new Set(cards.map((c) => c.kind_id).filter((id): id is string => id != null));
   const kindOptions: KindOption[] = allKinds
     .filter((k) => offered.has(k.id) || held.has(k.id))
-    .map((k) => ({ id: k.id, label: k.label, parentId: k.parentId, offered: offered.has(k.id), ...tailoringOf(k, allKinds) }));
+    .map((k) => ({ id: k.id, label: k.label, parentId: k.parentId, offered: offered.has(k.id), canFileAlone: mayFileAlone(perms, k, allKinds), ...tailoringOf(k, allKinds) }));
   const places: PlaceOption[] = premisesResult.data ?? [];
   const accountOptions: AccountOption[] = (accountsResult.data ?? []).map((a) => ({
     id: a.id,
