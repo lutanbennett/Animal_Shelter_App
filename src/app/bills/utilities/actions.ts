@@ -102,9 +102,20 @@ export async function recordUtilityBill(input: UtilityDetails, requestId: string
   return wrapped<object>("bills.recordUtilityBill", requestId, async (t) => {
     const made = await utilityRow(input, t);
     if ("error" in made) return { ok: false, error: made.error };
+    const reading = readingColumns(input.reading, t);
+    if ("error" in reading) return { ok: false, error: reading.error };
+    // A reading belongs to the meter (the account), so one cannot be saved on a bill with no account chosen.
+    if (reading.cols && !input.accountId) return { ok: false, error: t.bills.utilities.readingNeedsAccount };
     const supabase = await createClient();
-    const { error } = await supabase.from("utility_bills").insert(made.row);
-    if (error) return { ok: false, error: `${t.bills.errors.failed}: ${error.message}` };
+    const { data: bill, error } = await supabase.from("utility_bills").insert(made.row).select("id, bill_date, covers_month").single<{ id: string; bill_date: string | null; covers_month: string }>();
+    if (error || !bill) return { ok: false, error: `${t.bills.errors.failed}: ${error?.message ?? ""}` };
+    if (reading.cols) {
+      // period_end defaults to the bill date, else the month covered; upsert on (account, period_end) so a repeat is idempotent.
+      const { error: rErr } = await supabase
+        .from("meter_readings")
+        .upsert({ ...reading.cols, account_id: input.accountId, utility_bill_id: bill.id, period_end: bill.bill_date ?? bill.covers_month }, { onConflict: "account_id,period_end" });
+      if (rErr) return { ok: false, error: `${t.bills.utilities.readingNotSaved}: ${rErr.message}` };
+    }
     revalidatePath("/bills/utilities");
     return { ok: true };
   });

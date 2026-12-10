@@ -30,7 +30,7 @@ export default async function UtilitiesPage() {
   const { t, locale } = await getT();
   const u = t.bills.utilities;
 
-  const [billsResult, kindsResult, premisesResult, accountsResult, readingsResult] = await Promise.all([
+  const [readingsResult, billsResult, kindsResult, premisesResult, accountsResult] = await Promise.all([
     supabase
       .from("meter_readings")
       .select("id, account_id, utility_bill_id, period_end, units_used, closing_reading, opening_reading, unit_label")
@@ -83,6 +83,18 @@ export default async function UtilitiesPage() {
   const kindsUsed = [...new Set(bills.map((b) => b.kind_id))];
   const total = (month: string, kindId?: string) =>
     bills.filter((b) => b.covers_month === month && (!kindId || b.kind_id === kindId)).reduce((s, b) => s + Number(b.amount), 0);
+
+  // Consumption report: one row per meter (property · account), one column per month, units as billed. A month with no reading is a dash, never a zero.
+  const readings = readingsResult.data ?? [];
+  const accountRows = (accountsResult.data ?? []).map((a) => ({ id: a.id, premisesId: a.premises_id, name: accountName.get(a.id) ?? "—" }));
+  const readMonths = [...new Set(readings.map((r) => r.period_end.slice(0, 7)))].sort().reverse();
+  const meters = accountRows
+    .filter((a) => readings.some((r) => r.account_id === a.id))
+    .sort((x, y) => (placeName.get(x.premisesId ?? "") ?? "￿").localeCompare(placeName.get(y.premisesId ?? "") ?? "￿") || x.name.localeCompare(y.name));
+  const billAmount = new Map(bills.map((b) => [b.id, Number(b.amount)]));
+  const unitsOf = (r: (typeof readings)[number]) =>
+    r.units_used != null ? Number(r.units_used) : r.closing_reading != null && r.opening_reading != null ? Number(r.closing_reading) - Number(r.opening_reading) : null;
+  const nf = new Intl.NumberFormat(locale === "th" ? "th-TH" : "en-GB", { maximumFractionDigits: 3 });
 
   return (
     <main className="flex min-w-0 flex-1 flex-col gap-6 p-4 sm:p-6">

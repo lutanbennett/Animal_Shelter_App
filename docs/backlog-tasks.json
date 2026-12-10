@@ -983,13 +983,12 @@
     {
       "state": "buildable",
       "text": "App half: the fields on the utility bill form, and the figures surviving a round trip",
-      "since": "2026-12-10"
+      "done": "2026-12-11"
     },
     {
       "state": "buildable",
       "text": "One report: consumption per property over time",
-      "since": "2026-12-10",
-      "blockedBy": "mtred.1"
+      "done": "2026-12-11"
     },
     {
       "state": "person",
