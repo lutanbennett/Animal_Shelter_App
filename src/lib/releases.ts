@@ -70,6 +70,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "The storage figure on the Status page now shows a full count of the files your shelter has stored, with the date it was counted, rather than saying a full count has not been done.", admin: true },
 ];
 
 /** Newest first. */

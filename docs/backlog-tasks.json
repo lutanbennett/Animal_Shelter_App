@@ -437,29 +437,6 @@
       "since": "2026-12-09"
     }
   ],
-  "stgpr": [
-    {
-      "done": "2026-12-09",
-      "text": "Measured: 0497 ticks the flag at apply time and it was applied 2026-12-08, so no console press was ever outstanding"
-    },
-    {
-      "done": "2026-12-09",
-      "text": "Give backfill-file-sizes.mjs an --env flag and a checkEnvironment guard"
-    },
-    {
-      "done": "2026-12-09",
-      "text": "Add uses_platform_storage and storage_counted_at to list-shelters.mjs, and read…"
-    },
-    {
-      "done": "2026-12-10",
-      "text": "Run the backfill against production — ran 2026-12-10 with --apply: \"Added 0; 1004 already had a size\". 375 folders, 1.108 GB. Nothing was outstanding; it needed checking, not running"
-    },
-    {
-      "state": "buildable",
-      "text": "Write the release note",
-      "since": "2026-12-10"
-    }
-  ],
   "fbrow": [
     {
       "state": "parked",
@@ -571,14 +548,6 @@
       "text": "Then decide on retiring it, knowing it may hold #gcln7's sign-in client and the…",
       "detail": "Then decide on retiring it, knowing it may hold #gcln7's sign-in client and the only way back from the Drive move",
       "blockedBy": "icnlf.1",
-      "since": "2026-12-09"
-    }
-  ],
-  "bfmis": [
-    {
-      "state": "buildable",
-      "text": "Make a session notice when its folder and its brief disagree",
-      "detail": "Make a session notice when its folder and its brief disagree; one opened on the previous batch's worktree and read a brief for work that had already shipped",
       "since": "2026-12-09"
     }
   ],
