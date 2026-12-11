@@ -286,5 +286,6 @@
   "subrb": "Suburb on a supplier branch",
   "drvwd": "Drive warning says token, links nowhere",
   "2stnm": "Authenticator window keyed on a name",
-  "acreq": "Access request nobody is told about"
+  "acreq": "Access request nobody is told about",
+  "nwsgn": "New Google accounts cannot sign in"
 }

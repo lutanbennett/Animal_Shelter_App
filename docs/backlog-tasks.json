@@ -1409,5 +1409,25 @@
       "since": "2026-12-11",
       "detail": "src/app/login/request/page.tsx explains that signing in with Google IS the request and offers the same buttons. That is honest, but the link is called Request access and sits under a message telling you to wait, so the natural reading is that a step is still owed - Lutan read it that way within a minute of meeting it. Either rename the link to what the page is (it explains how to get in), or give the page a real action that records why they want access, which would also answer the question an admin has when a name appears in the list and means nothing to them."
     }
+  ],
+  "nwsgn": [
+    {
+      "state": "lutan",
+      "text": "Look at the two settings only you can see: the Google consent screen's publishing status, and Supabase's new-sign-up setting",
+      "since": "2026-12-11",
+      "detail": "Google first, because it has done this before: console.cloud.google.com, the CooperJaidee project, APIs & Services -> OAuth consent screen. If it says Testing, only the accounts on its test-user list can authorise, and everyone else is refused at the consent step - which is exactly what lutan.bennett1 saw, and exactly what broke every Drive upload on 2026-09-25 until the client was published. Then Supabase: the production project's Authentication -> Sign In / Providers, whether new sign-ups are allowed. Say which of the two it is, or that both look right - that answer decides whether this is a five-minute change or a real investigation. **Proof:** after changing it, a Google account that has never used the system signs in at https://trial-1.cooperjaidee.org and is told it has no access yet, rather than that sign-in did not complete."
+    },
+    {
+      "state": "buildable",
+      "text": "Make the refusal say which refusal it was, instead of 'Google sign-in didn't complete'",
+      "since": "2026-12-11",
+      "detail": "src/app/auth/callback/route.ts collapses three different failures into one message: no code at all, Google returning an error in the query, and exchangeCodeForSession failing. They have different causes and different fixes, and the one Lutan hit - Google refusing an unlisted account - reads identically to a dropped connection, which is why it looked like something to retry. Google's own reason arrives in searchParams as error and error_description and is thrown away unread. Keep the user-facing sentence plain, but record the reason where someone can find it, and distinguish at least 'Google refused this account' from 'the sign-in did not finish'. Nothing here is a permission change."
+    },
+    {
+      "state": "buildable",
+      "text": "A check that would have caught it: assert production admits an unknown identity",
+      "since": "2026-12-11",
+      "detail": "The reason this survived is that every account used to test already exists, so no test ever exercised the new-identity path. check-deployed-hosts.mjs already reads the production auth config through the Management API and prints the callback allow-list and whether Google is enabled; the same read can report whether new sign-ups are allowed, which is one more field off a response already being fetched. The Google consent screen's publishing status is not in that API and would need its own read if it can be read at all - say so plainly rather than leaving a check that only covers half the question."
+    }
   ]
 }
