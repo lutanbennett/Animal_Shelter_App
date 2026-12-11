@@ -290,5 +290,7 @@
   "bwmrt": "Retire the old shelter Google account",
   "bedit": "Correcting a recorded bill",
   "skind": "Vendor declares its bill kinds",
-  "trord": "Translations page order"
+  "trord": "Translations page order",
+  "trsav": "Save and approve fails everywhere",
+  "supdp": "Duplicate supplier name message"
 }
