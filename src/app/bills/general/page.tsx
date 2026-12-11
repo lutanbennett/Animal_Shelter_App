@@ -7,6 +7,7 @@ import { billDateText, dateInputValue, type DatePrecision } from "@/lib/bills/da
 import { driveImageUrl } from "@/lib/google/drive-client";
 import { BillPhotosSection, type BillPhoto } from "@/components/BillPhotosSection";
 import { BillRowActions } from "../BillRowActions";
+import { BillSupplierControl } from "../BillSupplierControl";
 import { ACCOUNT_LOCATION_EMBED, accountSupplierText, type AccountLocationEmbed } from "@/lib/suppliers/locations";
 
 type Row = {
@@ -80,6 +81,7 @@ export default async function GeneralBillsPage({ searchParams }: { searchParams:
   // Change and Void ask bills.correct, which is what correctBill and voidBill ask (with bills.general, the table's own activity).
   const canCorrect = can(perms, "bills.correct") && canAdd;
   const c = t.bills.correct;
+  const accountOptions = (accountsResult.data ?? []).map((a) => ({ id: a.id, label: accountName.get(a.id) ?? a.supplier }));
   const labelOf = (b: Row) => [kindName.get(b.kind_id), b.premises_id ? placeName.get(b.premises_id) : null, formatBahtExact(Number(b.amount), locale), billDateText(b, locale, t.bills.page.dateUnreadable)].filter(Boolean).join(" · ");
   const byId = new Map(all.map((b) => [b.id, b]));
   const loadError = billsResult.error?.message ?? photoError;
@@ -133,6 +135,9 @@ export default async function GeneralBillsPage({ searchParams }: { searchParams:
                     bill={{ table: "general_bills", id: b.id, amount: String(b.amount), vat: b.vat_amount == null ? "" : String(b.vat_amount), note: b.note ?? "", precision: b.date_precision as DatePrecision, dateValue: dateInputValue(b) }}
                     others={all.filter((o) => o.id !== b.id && !o.voided_at).map((o) => ({ id: o.id, label: labelOf(o) }))}
                   />
+                )}
+                {canCorrect && !b.voided_at && (
+                  <BillSupplierControl billId={b.id} accountId={b.account_id ?? ""} noName={b.no_name_on_receipt} accounts={accountOptions} />
                 )}
                 <BillPhotosSection kind="general_bill" ownerId={b.id} photos={photos} canAdd={canAdd} />
               </li>
