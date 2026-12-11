@@ -824,9 +824,10 @@
       "since": "2026-12-10"
     },
     {
-      "text": "See the image Drive: whether its file names carry a date or a bill number, which decides whether the join is mechanical",
-      "done": "2026-12-11",
-      "detail": "ANSWERED BY LUTAN, 2026-12-11: the photo filenames are 'YYMMDD-Supplier Name-bill number'. THE JOIN IS MECHANICAL. All three parts are useful and the file supports each: the DATE matches either date column - both are fully populated with the same day, 1,016 of 1,133 as a full dd/mm, one Gregorian and one Thai BE - and the converter can tell which calendar from the value itself, since 24-26 is Gregorian and 67-69 is BE, so nothing has to be asked. The SUPPLIER matches against the 270 receipt spellings or the 63 names, because the map now joins the two. The BILL NUMBER is the tiebreak, and it is needed: 117 date-and-location pairs occur more than once in the file, so date plus supplier alone is ambiguous for those. AND THE FILENAME IS BETTER THAN THE ROW FOR 118 OF THEM: that many rows carry no full date - 77 'not legible', 33 a month only, 6 a year only, 1 blank - so the photo supplies a date the spreadsheet lost, which is this item's own subject."
+      "state": "person",
+      "since": "2026-12-11",
+      "text": "Whether the image Drive actually follows YYMMDD-Supplier Name-bill number - nobody has been able to look",
+      "detail": "CORRECTED 2026-12-11, AND THE CORRECTION MATTERS. Lutan said 'The image Drive: YYMMDD-Supplier Name-bill number' and this was ticked as though he had looked and reported. HE HAD NOT: 'no that's how I want them stored' - it is the convention he WANTS, not a reading of the folder. And he cannot read it: he has said twice today that he does not have Drive access and is chasing it, so asking him to look again an hour later was re-asking a question he had already answered. WHAT IS TRUE EITHER WAY, because the convention alone makes the join designable: the DATE matches either date column, both fully populated with the same day, and the converter can tell Gregorian from Thai BE by the value (24-26 against 67-69); the SUPPLIER matches the map's 270 spellings or the 63 names; the BILL NUMBER is the tiebreak and is needed, because 117 date-and-location pairs occur more than once; and for the 118 rows with no full date the filename supplies one the spreadsheet lost. WHAT IS NOT TRUE UNTIL SOMEBODY LOOKS: that the files on the Drive actually carry it. Two years of photographs named before the convention existed may not. THIS WAITS ON DRIVE ACCESS, which is #bbase's own person task - NOT on Lutan, who has asked for it."
     },
     {
       "state": "buildable",
