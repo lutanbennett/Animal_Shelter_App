@@ -2,7 +2,10 @@
 /**
  * Turn the shelter's hand-kept receipts spreadsheet into the file Bills -> Import accepts (#bcats, #blimp).
  *
- *   node scripts/bills-import-convert.mjs <their.csv> <out.csv> [--suppliers map.csv] [--places map.csv]
+ *   node scripts/bills-import-convert.mjs <their.csv> <out.csv> [--suppliers map.csv] [--places map.csv] [--only general|utility]
+ *
+ * --only writes one of the two uploads (shop and vet bills = general, utility bills = utility); absent = both, as before.
+ * Rows of the other kind are left out of every output and counted as held back in the report (the 2026-12-11 two-upload split).
  *
  * Reads one file, writes files next to <out.csv>, touches no database. Re-runnable: the same input always gives the same output.
  * Their six columns (Date, Date (Thai BE), Category, Description, Location, Amount (THB)) become the importer's nine
@@ -195,7 +198,8 @@ function readMap(path) {
   return map;
 }
 
-export function convert(rows, { suppliers = new Map(), places = new Map() } = {}) {
+export function convert(rows, { suppliers = new Map(), places = new Map(), only } = {}) {
+  if (only !== undefined && only !== "general" && only !== "utility") throw new Error(`--only takes general or utility, not "${only}"`);
   const header = rows[0].map((h) => h.trim());
   const col = (name) => {
     const i = header.indexOf(name);
@@ -206,7 +210,7 @@ export function convert(rows, { suppliers = new Map(), places = new Map() } = {}
 
   const out = [IMPORT_COLUMNS];
   const unplaced = [["line", "problem", "date", "category", "amount", "description", "location"]];
-  const stat = { read: 0, dropped: 0, emitted: 0, utility: 0, general: 0, byKind: {}, byDate: {}, covers: {}, problems: {}, unplacedProperty: 0, noSupplierName: 0, totalRows: 0, supplierKinds: {} };
+  const stat = { read: 0, dropped: 0, emitted: 0, utility: 0, general: 0, byKind: {}, byDate: {}, covers: {}, problems: {}, unplacedProperty: 0, heldBack: 0, noSupplierName: 0, totalRows: 0, supplierKinds: {} };
   const bump = (o, k) => (o[k] = (o[k] ?? 0) + 1);
   const supplierCount = new Map();
   const placeCount = new Map();
@@ -217,6 +221,7 @@ export function convert(rows, { suppliers = new Map(), places = new Map() } = {}
     if (r.every((c) => !c.trim())) return void stat.dropped++;
     if (r.some((c) => c.trim().toUpperCase() === "TOTAL")) return void (stat.totalRows++, stat.dropped++);
     const get = (c) => (r[c] ?? "").trim();
+    if (only && (get(cCat) === "Bills" ? "utility" : "general") !== only) return void stat.heldBack++;
     const problem = (why) => {
       bump(stat.problems, why);
       unplaced.push([String(line), why, get(cDate), get(cCat), get(cAmt), get(cDesc), get(cLoc)]);
@@ -395,11 +400,18 @@ if (process.argv[1]?.endsWith("bills-import-convert.mjs")) {
   const flag = (n) => (args.includes(n) ? args[args.indexOf(n) + 1] : undefined);
   const files = args.filter((a, i) => !a.startsWith("--") && !args[i - 1]?.startsWith("--"));
   if (files.length !== 2) {
-    console.error("usage: node scripts/bills-import-convert.mjs <their.csv> <out.csv> [--suppliers map.csv] [--places map.csv]");
+    console.error("usage: node scripts/bills-import-convert.mjs <their.csv> <out.csv> [--suppliers map.csv] [--places map.csv] [--only general|utility]");
     process.exitCode = 2;
   } else {
   const [input, output] = files;
-  const r = convert(readCsv(input), { suppliers: readSupplierMap(flag("--suppliers")), places: readMap(flag("--places")) });
+  const only = flag("--only");
+  let r;
+  try {
+    r = convert(readCsv(input), { suppliers: readSupplierMap(flag("--suppliers")), places: readMap(flag("--places")), only });
+  } catch (e) {
+    console.error(e.message);
+    process.exit(2);
+  }
   writeFileSync(output, toCsv(r.out));
   writeFileSync(output + ".unplaced.csv", toCsv(r.unplaced));
   writeFileSync(output + ".suppliers.csv", toCsv([["location", "bills", "supplier name", "supplier location"], ...[...r.supplierCount].sort((a, b) => b[1] - a[1]).map(([k, n]) => [k, String(n), "", ""])]));
@@ -408,7 +420,7 @@ if (process.argv[1]?.endsWith("bills-import-convert.mjs")) {
   await writeReview(output + ".review.xlsx", review);
   const s = r.stat;
   const lines = [
-    `rows read: ${s.read}; dropped (TOTAL, blank, bad amount): ${s.dropped}; emitted: ${s.emitted} (${s.utility} utility, ${s.general} general)`,
+    `rows read: ${s.read}; dropped (TOTAL, blank, bad amount): ${s.dropped}; emitted: ${s.emitted} (${s.utility} utility, ${s.general} general)${only ? `; --only ${only}: ${s.heldBack} rows of the other kind held back` : ""}`,
     "by kind: " + JSON.stringify(s.byKind, null, 1),
     "dates: " + JSON.stringify(s.byDate),
     "utility months: " + JSON.stringify(s.covers),

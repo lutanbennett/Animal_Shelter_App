@@ -123,3 +123,25 @@ test("tally: counts come from the data, in two groups", () => {
   assert.match(text, /unreadable on the photograph: 1 bills/);
   assert.match(text, /not counted until the supplier map is filled/);
 });
+
+test("--only: absent writes both, general and utility each write only their own, a bad value is refused", () => {
+  const rows = [
+    HEAD,
+    ["03/02/2026", "", "Food supplies", "Rice", "Some Shop", "100.00"],
+    ["03/02/2026", "", "Fuel", "Diesel", "Some Shop", "200.00"],
+    ["09/08/2024", "", "Bills", "Electricity (Jul 2024)", "125/9 Moo 12, Pa Daet", "300.00"],
+    ["", "", "TOTAL", "", "", "600.00"],
+  ];
+  const both = convert(rows);
+  assert.deepEqual([both.stat.general, both.stat.utility, both.stat.heldBack], [2, 1, 0]);
+  const gen = convert(rows, { only: "general" });
+  assert.deepEqual([gen.stat.general, gen.stat.utility, gen.stat.heldBack, gen.out.length - 1], [2, 0, 1, 2]);
+  assert.ok(gen.out.slice(1).every((r) => r[0] === "general"));
+  assert.equal(gen.placeCount.size, 0);
+  const util = convert(rows, { only: "utility" });
+  assert.deepEqual([util.stat.general, util.stat.utility, util.stat.heldBack, util.out.length - 1], [0, 1, 2, 1]);
+  assert.equal(util.out[1][0], "utility");
+  assert.equal(util.supplierCount.size, 0);
+  assert.equal(gen.stat.dropped, 1); // TOTAL is still dropped, not "held back"
+  assert.throws(() => convert(rows, { only: "both" }), /general or utility/);
+});
