@@ -1257,20 +1257,6 @@
       "done": "2026-12-11"
     }
   ],
-  "bkmak": [
-    {
-      "done": "2026-12-11",
-      "text": "Fix it in BillsInbox and prove it by driving the screen, not by reading the code",
-      "since": "2026-12-11",
-      "detail": "src/app/bills/BillsInbox.tsx, accountChoices at lines 258-262. The proof has to be a driven one: create a bill account with its kind set to Food, sign in with a login holding the card that files a general bill, open the inbox on a cleaning-products bill and read the dropdown back - scripts/lib/driven-session.mjs loads the cookies into headless Chrome, as CLAUDE.md requires for anything that presses something. Reading the filter and reasoning about it is what missed this in the first place. Whatever shape is chosen, the control still follows the cards: it shows only where the login may already file that bill, which is the activity the inbox's own save asks."
-    },
-    {
-      "state": "parked",
-      "since": "2026-12-11",
-      "text": "Parked by Lutan: leave the kind blank and the supplier appears everywhere - the answer he was already given",
-      "detail": "ANSWERED, AND HE HAD ANSWERED IT BEFORE: 'Macro has two types of purchases and I raised this previously as a concern which I was told we just leave the type blank and it appears in all.' That is the correct workaround and it is already the written rule for this upload - #bbase carries 'leave bill_accounts.kind_id null on all 63 suppliers'. Putting the three shapes to him again was asking a question he had already settled. WHAT IS NOT FIXED, and is why this stays filed rather than ticked: an account that DOES carry a kind makes its supplier silently absent from the dropdown for every other kind - no message, nothing to click. Nobody has set one, so nothing bites today; the trap is armed for whoever sets a kind from Bills -> Settings later. Unpark only if somebody sets one, or if a shelter asks why a supplier it can see in Management is missing when filing a bill. GROOMED 2026-12-11: THIS IS NO LONGER A PARK, AND READING IT AS ONE HID BUILDABLE WORK. Because an item's state is the state of its FIRST OPEN TASK, a parked task sitting first made the whole item read 'parked' while the fix below was buildable all along. AND HE RE-RAISED IT THE SAME DAY, IN THESE WORDS: 'Macro has two types of purchases and I raised this previously as a concern which I was told we just leave the type blank and it appears in all.' That is him naming the workaround as a concern he has had to raise twice, not endorsing it. Moved below the fix so the item reads buildable, which is what it is. SUPERSEDED IN PRINCIPLE 2026-12-11 BY HIS OWN BETTER DESIGN, now #skind: a vendor declares which kinds it supplies, as a multi-select, so Makro is {Food, General} and simply is not offered on a vet bill. That removes the choice between blank (appears everywhere, the workaround parked here) and one kind (vanishes elsewhere, the fault). PR #2296 has already stopped the vanishing; #skind is what makes the list right rather than merely complete. Leave this parked until #skind lands, then this item closes with it."
-    }
-  ],
   "subrb": [
     {
       "text": "Free text with a suggestion list, or a managed lookup? The cost was asserted and is now measured",
@@ -1456,7 +1442,7 @@
       "state": "buildable",
       "since": "2026-12-11",
       "text": "Schema PR: a supplier_kinds join table, additive, nothing reading it yet",
-      "detail": "supplier_kinds (shelter_id, supplier_id, kind_id), unique on (supplier_id, kind_id), policies resolving through has_permission() as 0510 did - read by the screens that already name a supplier, write on suppliers.directory - plus 0392's three restrictive per-shelter policies and the record_audit trigger. A JOIN TABLE RATHER THAN AN ARRAY COLUMN: the kind then carries a real foreign key to bill_kinds, so an archived or renamed kind cannot leave a dangling id behind, and 'which suppliers sell Food' is a query rather than a scan. Additive and re-runnable; nothing reads it until the app half."
+      "detail": "supplier_kinds (shelter_id, supplier_id, kind_id), unique on (supplier_id, kind_id), policies resolving through has_permission() as 0510 did - read by the screens that already name a supplier, write on suppliers.directory - plus 0392's three restrictive per-shelter policies and the record_audit trigger. A JOIN TABLE RATHER THAN AN ARRAY COLUMN: the kind then carries a real foreign key to bill_kinds, so an archived or renamed kind cannot leave a dangling id behind, and 'which suppliers sell Food' is a query rather than a scan. Additive and re-runnable; nothing reads it until the app half. #bkmak CLOSED 2026-12-11 and this item now carries the whole subject: the fault is fixed and what remains is the better model."
     },
     {
       "state": "buildable",
