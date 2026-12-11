@@ -13,8 +13,8 @@ by label, so a child kind resolves exactly as a top-level one does.
 
 - 1,134 rows read, 1 dropped (the TOTAL row), 1,133 emitted (156 utility, 977 general).
 - **1,133 accepted, 0 rejected, so there is no rejection reason to group.** Against a catalogue that already holds every place and account name the file uses (the dry run builds one); on production those must exist first, which is `#bbase`.
-- Date precision in the converted file: 1,016 full, 33 month only, 6 year only, 78 none.
-- **Reconciling 77 against 78:** the converter's report says 77 "none" plus 1 "no year" (a day and month, no year). The importer counts both as no usable date, so **78 is right** for "cannot match by date"; 77 is only the "not legible" ones.
+- Date precision in the converted file: 1,016 full, 33 month only, 6 year only, 78 none (117 without a full date in all, which is the by-hand pile).
+- **Reconciling the counts:** 78 rows have no usable date (77 not legible + 1 with no year), which is the brief's and `#blimp`'s 78; 117 rows lack a FULL date (78 + 33 month-only + 6 year-only), which is the by-hand pile main's grooming settled on. Both are right for what they count.
 - 748 general bills carry a supplier name, 229 are untagged (supplier not yet named), 0 flagged no-name-on-receipt. 11 utility bills have no property.
 
 ## The image join: not run, and why
@@ -50,3 +50,8 @@ The file side is: 1,133 of 1,133 pass the real checker. **Three things are still
 1. `#bedit`'s correction path (a recorded bill cannot be corrected or deleted today); this is why nothing was written.
 2. The base data on production, `#bbase`: places, supplier names and branches, utility accounts. Until they exist the real preview will reject rows that name them.
 3. The images in the Bills inbox and their file names, for the join.
+
+## Correction to the join key
+
+Main's grooming (2026-12-11) found the filename shape is `YYMMDD-Supplier Name-bill number` and carries no amount, so the join is by date, supplier
+and bill number, not date + amount. The date + amount tally above is therefore a weaker proxy; the real feasibility needs the file names.
