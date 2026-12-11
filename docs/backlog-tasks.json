@@ -1412,5 +1412,26 @@
       "detail": "Retiring the account forces this, which is the point: #gcln7 is parked on purpose, and closing an account around a live OAuth client is not the same as deciding about it. The client has a valid secret, nobody monitors it, and no environment points at it - so deleting it is the clean end, and keeping it needs a reason written down. blockedBy the question above, because what the project holds decides whether this is a deletion or an account transfer.",
       "blockedBy": "bwmrt.2"
     }
+  ],
+  "bedit": [
+    {
+      "state": "decision",
+      "by": "lutan",
+      "text": "Decide whether changing a bill's branch re-points the bill or edits the account",
+      "since": "2026-12-11",
+      "detail": "The two are different intentions and only one is a correction. RE-POINT THE BILL: this one invoice was from a different branch than the account says - affects that bill alone, needs a new update path on general_bills, and is what his question literally asked for. EDIT THE ACCOUNT: the account itself was filed under the wrong branch - affects every bill on it, past and future, and is already possible today on Bills -> Settings with no warning shown. Both are legitimate; a bill-level edit that silently did the second would be the dangerous one. Recommendation: build the bill-level edit (re-point) and leave the account edit where it is, but put a line on the account screen saying how many bills will move."
+    },
+    {
+      "state": "buildable",
+      "text": "Build an edit path for a recorded bill, gated on the card its record action asks",
+      "since": "2026-12-11",
+      "detail": "Nothing in src/ updates general_bills or utility_bills. The edit asks the same activity as the record action (bills.general / bills.utilities), per the rule that a control is drawn only where the login's cards allow the action. The audit trigger is already on both tables, so the change is recorded without new work. Whether a DELETE is also wanted is a separate question and probably no - an archive or a correcting note is safer for a financial record, and the import is about to create 1,133 of them."
+    },
+    {
+      "state": "buildable",
+      "text": "Make the #bbase import's account-to-branch mapping right BEFORE it runs",
+      "since": "2026-12-11",
+      "detail": "A precondition, not a tidy-up: with no bill-level edit, a branch wrong for one invoice is permanent, while a branch wrong for a whole supplier is one fix on Settings. The known contradiction is Mr DIY branch 00048, answered Hang Dong on one row of his sheet and Mae Hia on another. Also worth his confirmation before loading: naming branches by suburb merges Pet Mart's Ratchaphruek and San Phak Wan into one Hang Dong location and PT's 01841 and 02121 likewise."
+    }
   ]
 }
