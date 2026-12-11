@@ -329,6 +329,12 @@
   ],
   "mlogo": [
     {
+      "state": "buildable",
+      "text": "Lanna's sign-in shows the CooperJaidee mark: find out whether the logo id is missing or the new route is failing",
+      "since": "2026-12-11",
+      "detail": "Reported by Lutan 2026-12-11. loginLogo() falls back to the product mark only when site_content.logo_drive_file_id is null or loadSiteContent throws, so this is one of those two and not a style choice. PR f30d11b08 changed that same line on 2026-12-10, from driveImageUrl(id) to /api/shelter-logo?v=<id>, which now goes through servePhoto, Drive, the Pi and the tunnel - so a route that is slow or refusing is the first suspect, and the second is a logo id that was never set on Lanna. Start with the cheap read: GET https://lannacareforanimals.org/api/shelter-logo signed out. An image proves the id is set and the route serves, which would mean loadSiteContent threw at render; a 404 sends you to the id or the route. Do NOT change the fallback to hide it: showing another organisation's mark is the symptom, and #lcalg exists because the one thing it must never do is show ANOTHER SHELTER's."
+    },
+    {
       "done": "2026-12-08",
       "text": "All four mail callers draw on the shared layout, shelter logo else product mark"
     },
@@ -1390,14 +1396,13 @@
       "state": "buildable",
       "text": "Make the message true: say what actually happens, and stop promising that somebody was told",
       "since": "2026-12-11",
-      "detail": "t.login.errors.noRole. Today: 'an administrator has been told and will approve you - try signing in again later'. Nobody is told: there is no mail for an access request (decided 2026-09-28) and nothing is sent. The honest version says the account is not set up yet, says who to contact - the shelter's own contact email is already loaded on the request page (loadSiteContent, site.contact_email) - and does not promise a notification. Its sibling noRolePassword is already honest ('Ask an administrator to assign you a role'), which is the tone to match. Check th.ts says the same."
+      "detail": "t.login.errors.noRole. Today: 'an administrator has been told and will approve you - try signing in again later'. Nobody is told: there is no mail for an access request (decided 2026-09-28) and nothing is sent. The honest version says the account is not set up yet, says who to contact - the shelter's own contact email is already loaded on the request page (loadSiteContent, site.contact_email) - and does not promise a notification. Its sibling noRolePassword is already honest ('Ask an administrator to assign you a role'), which is the tone to match. Check th.ts says the same. AND THE WORDING IS ALREADY WRITTEN, on the Access requests tile of Settings -> System status: 'Who is asking is shown only on Security, after your authenticator app. Every admin also has a Review access requests task on My tasks until they are dealt with. No mail is sent.' That tile is honest and the login page is not, about the same mechanism. Say the same thing on both."
     },
     {
-      "state": "decision",
-      "by": "lutan",
+      "state": "buildable",
       "since": "2026-12-11",
-      "text": "How should a second shelter approve someone who already works at another, without learning where",
-      "detail": "RESHAPED 2026-12-11 BY HIS OWN RULE, which turns this from a trade-off into a defect with a design question attached. Lutan: 'we set that rule early on that volunteers would most likely work at many shelters in different capacities so yes a person needs to have discrete permissions per shelter and can hold more than one shelter access'. So holding access at several shelters is INTENDED, not an edge case - which means the current behaviour blocks a path the product exists to support, and the question is no longer whether to allow it but how to let shelter B approve someone without telling B where else they work. THREE SHAPES. (a) List them as an access request on every shelter they are signed in at: simplest, and it tells that shelter's admin an email already has an account on the platform - not where, not what. (b) Do not list them, but let an admin add a person BY EMAIL ADDRESS, which they were given by the person anyway: reveals nothing, needs no list, and is the same control the Add person button already is. (c) The person asks the first shelter's admin to introduce them. Recommend (b), because it leaks nothing and the control already exists - what is missing is that it works for an address that already has a login. Whatever is chosen, the message must stop claiming someone was told."
+      "text": "Let Add person attach an EXISTING login to this shelter's role, instead of refusing it",
+      "detail": "RETAGGED FROM A DECISION TO BUILDABLE 2026-12-11: his rule settles the question and the measurement settles the shape, so there is nothing left to ask him. The rule - 'a person needs to have discrete permissions per shelter and can hold more than one shelter access' - makes this a hard block on the stated model rather than a privacy trade-off. And both doors are shut: the login cannot appear as a request (listUsersOfShelter filters out a login holding a role elsewhere) and cannot be added by hand (createUser returns email_exists, which becomes 'There is already a login with that email'). THE FIX IS THE SECOND DOOR, because it reveals nothing: when the address already has a login, look it up and give it a user_roles row for THIS shelter rather than refusing. The admin was given the address by the person; nothing about the other shelter is shown, no list changes, and the control, screen, card and second step are all already right. Watch two things while building it: a login that is archived or disabled elsewhere, and the keep-an-admin rule of 0423, which asks about the row's own role rather than a name. Prove it by driving the screen with two shelters, as CLAUDE.md requires for anything that presses something. CORRECTED 2026-12-11: the platform console ALREADY does this and I missed it by checking only the shelter's screen. src/app/platform/ShelterAccess.tsx offers 'add an existing login to an existing role'; shelterAccessAdd() takes an email and a role key and calls product_admin_access_add (0443), which inserts or re-roles an existing login, product admin plus aal2, reporting a COUNT of the login's other shelters and never their names (0444, Lutan's privacy line). So the design question is answered by working code and this task is now a port, not an invention: do what that RPC does, from the shelter's own Security page, behind the shelter's own card and second step. Read 0443 and 0444 before writing anything, and keep the count-not-names rule."
     },
     {
       "state": "buildable",
@@ -1408,10 +1413,9 @@
   ],
   "nwsgn": [
     {
-      "state": "lutan",
-      "text": "Look at the two settings only you can see: the Google consent screen's publishing status, and Supabase's new-sign-up setting",
-      "since": "2026-12-11",
-      "detail": "Google first, because it has done this before: console.cloud.google.com, the CooperJaidee project, APIs & Services -> OAuth consent screen. If it says Testing, only the accounts on its test-user list can authorise, and everyone else is refused at the consent step - which is exactly what lutan.bennett1 saw, and exactly what broke every Drive upload on 2026-09-25 until the client was published. Then Supabase: the production project's Authentication -> Sign In / Providers, whether new sign-ups are allowed. Say which of the two it is, or that both look right - that answer decides whether this is a five-minute change or a real investigation. **Proof:** after changing it, a Google account that has never used the system signs in at https://trial-1.cooperjaidee.org and is told it has no access yet, rather than that sign-in did not complete."
+      "text": "One click: is 'Allow new users to sign up' on in the production Supabase project?",
+      "done": "2026-12-11",
+      "detail": "It was OFF. He found it and turned it on the same day. Every reading fits with nothing left over: both sign-in routes had to create an auth.users row for an unknown identity and both were refused at that step, on every host, while existing accounts signed in normally. Retest after a minute - Supabase's auth config is eventually consistent on write."
     },
     {
       "state": "buildable",
@@ -1423,7 +1427,14 @@
       "state": "buildable",
       "text": "A check that would have caught it: assert production admits an unknown identity",
       "since": "2026-12-11",
-      "detail": "The reason this survived is that every account used to test already exists, so no test ever exercised the new-identity path. check-deployed-hosts.mjs already reads the production auth config through the Management API and prints the callback allow-list and whether Google is enabled; the same read can report whether new sign-ups are allowed, which is one more field off a response already being fetched. The Google consent screen's publishing status is not in that API and would need its own read if it can be read at all - say so plainly rather than leaving a check that only covers half the question."
+      "detail": "The reason this survived is that every account used to test already exists, so no test ever exercised the new-identity path. check-deployed-hosts.mjs already reads the production auth config through the Management API and prints the callback allow-list and whether Google is enabled; the same read can report whether new sign-ups are allowed, which is one more field off a response already being fetched. The Google consent screen's publishing status is not in that API and would need its own read if it can be read at all - say so plainly rather than leaving a check that only covers half the question. Now that the cross-host test has settled that this is project-wide, this check is the thing that stops it coming back silently: one more field printed from a document check-deployed-hosts.mjs already fetches."
+    },
+    {
+      "state": "decision",
+      "by": "lutan",
+      "text": "Public sign-up is back on, and it was very likely off on purpose - decide whether to leave it",
+      "since": "2026-12-11",
+      "detail": "Turning it on reopens what it was protecting. Anyone with a Google account can now create a login on production from any shelter's sign-in page; they get no role and can reach nothing, but they appear in the access-requests list, and this product has been burned by that before - access-requests.ts says in its own comment that 'once junk sign-ups outnumbered a page, real logins fell off Security and out of the access-request count with no sign anything was missing', which is why listAllUsers() pages. So the choice is between a trial customer being able to sign themselves in and a public door that collects junk. The middle ground is already recommended on #acreq: an admin adds a person by the email address they were given, which needs no self-signup at all - build that and this switch can go back off. Until then, leave it on and glance at the access-requests list now and then."
     }
   ]
 }
