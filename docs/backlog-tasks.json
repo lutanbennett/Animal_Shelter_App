@@ -95,37 +95,6 @@
       "since": "2026-12-09"
     }
   ],
-  "bcats": [
-    {
-      "done": "2026-12-10",
-      "text": "Unblocked: #bdate's app half shipped in PR #2248, #slocn matching in PR #2243, and 0514 (expense_less_precise) merged in PR #2251, so an undated bill can be filed, imported and counted. 0511 and 0514 still reach production at the next release"
-    },
-    {
-      "done": "2026-12-10",
-      "text": "Read what bill_kinds is actually called on the live site, Bills -> Settings - LUTAN DID THIS 2026-12-10 and sent the screens. Production holds: Vet appointment (visit), Food (delivery), Medicine (delivery), Maintenance (job), Materials and equipment (general), Cleaning products (general), Utilities (utility) with six children Water, Electricity, Internet, Phone, Gas, Waste"
-    },
-    {
-      "done": "2026-12-10",
-      "text": "Map their nine hand-made labels to kinds - DRAFTED 2026-12-10 from their real file: eight are new (Food supplies, Meds & medical supplies, Building & hardware, Fuel, General supplies, Unclassified, Police protection, Vehicle) and their ninth is Bills, which maps to the existing Utilities. THE MAPPING NARROWS IF #bkind LANDS: once a category stops demanding a delivery, Food supplies and Meds & medical supplies may simply be the existing Food and Medicine"
-    },
-    {
-      "text": "Add the eight new kinds in Bills -> Settings (Food supplies, Meds & medical supplies, Building & hardware, Fuel, General supplies, Unclassified, Police protection, Vehicle), each 'On its own'. Rename nothing and archive nothing: renameKind changes the label only, so renaming Food would keep the key food and the import would refuse every one of those 260 rows - HELD until #bkind lands; if the category stops demanding a delivery, most of these eight are not needed at all",
-      "done": "2026-12-11"
-    },
-    {
-      "text": "Map their Bills column to the existing Utilities kind in the import file; Lutan refused the rename on 2026-12-10 because the application is called Bills",
-      "done": "2026-12-11"
-    },
-    {
-      "text": "Delete the single TOTAL row from the file before import, or it is filed as a bill",
-      "done": "2026-12-11"
-    },
-    {
-      "state": "lutan",
-      "text": "Add four kinds in Bills -> Settings, each 'On its own': Fuel, Vehicle, Police protection, Other. Nothing else is needed: the converter files Food supplies as Food, Meds & medical supplies as Medicine, Building & hardware and General supplies as Materials and equipment, Bills as Electricity and Water. Vehicle may be folded into Fuel if he would rather keep three (docs/decisions/2026-12-11-bills-import-file-conversion.md)",
-      "since": "2026-12-11"
-    }
-  ],
   "y1dqu": [
     {
       "state": "person",
@@ -311,22 +280,6 @@
       "blockedBy": "z04wr.1"
     }
   ],
-  "lnkbr": [
-    {
-      "done": "2026-12-09",
-      "text": "Cause established by Lutan comparing two addresses in a real reset mail: identical. The mail app opens the DEFAULT browser, which holds no PKCE verifier"
-    },
-    {
-      "done": "2026-12-10",
-      "text": "Built and on main: src/app/auth/confirm/route.ts accepts type=recovery and passes recovery:true to completeSignIn, so a link opened in a browser that never asked lands on set-a-new-password"
-    },
-    {
-      "state": "lutan",
-      "text": "On the next failing reset mail, copy the button's address and compare it with the pasted one",
-      "detail": "Nothing a session can read explains the intermittent failure, and three causes written from code were each overturned by a click. On a mail that fails: right-click the button, Copy link address, and say which mail app and browser. The hook and both Worker secrets have been live on production since 2026-12-08",
-      "since": "2026-12-10"
-    }
-  ],
   "mlogo": [
     {
       "state": "buildable",
@@ -431,25 +384,6 @@
       "blockedBy": "mulng.3"
     }
   ],
-  "mhtml": [
-    {
-      "done": "2026-12-09",
-      "text": "Re-measured: nothing is left for Lutan to paste; the auth templates are handed over"
-    },
-    {
-      "text": "Draw release mail and the trial notice on the shared layout",
-      "done": "2026-12-10"
-    },
-    {
-      "state": "lutan",
-      "text": "Open one delivered example of each and read it — not inspect the HTML",
-      "since": "2026-12-09"
-    },
-    {
-      "text": "Fix the stale title, which still says Lutan pastes the three auth templates",
-      "done": "2026-12-10"
-    }
-  ],
   "acctm": [
     {
       "done": "2026-12-09",
@@ -458,7 +392,7 @@
     {
       "state": "lutan",
       "text": "MEASURED 2026-12-10: gh repo view still reports owner lutanbennett, so this is genuinely outstanding. Transfer the repository to cooperjaidee09 and re-add the six Actions secrets…",
-      "detail": "Transfer the repository to cooperjaidee09 and re-add the six Actions secrets before the next CI run, or CI is red",
+      "detail": "Transfer the repository to cooperjaidee09 and re-add the six Actions secrets before the next CI run, or CI is red RE-MEASURED 2026-12-11: gh repo view still answers lutanbennett/Animal_Shelter_App. Genuinely outstanding.",
       "since": "2026-12-09"
     },
     {
@@ -492,18 +426,6 @@
       "state": "parked",
       "text": "Stage 3, the Drive gestures, is parked; stages 1 and 2 shipped",
       "since": "2026-12-09"
-    }
-  ],
-  "sndpt": [
-    {
-      "done": "2026-12-09",
-      "text": "Read production: only lanna and trial-1 exist; trial-2..5 are not shelter rows"
-    },
-    {
-      "state": "lutan",
-      "text": "One Google sign-in on https://trial-1.cooperjaidee.org",
-      "since": "2026-12-09",
-      "detail": "Everything that press depends on is in place, re-measured on production 2026-12-11: trial-1 exists, is flagged as a trial, carries 51 sample rows and has trial-1.cooperjaidee.org attached (node scripts/list-shelters.mjs --env production). And the first-sign-in path is already right: a Google sign-in holding no role is signed out with ?error=no_role and told 'This account doesn't have access yet. If you're new, an administrator has been told and will approve you', which is true - the login becomes an access request that Settings -> Security lists and System status counts, so he will see himself waiting and can give the role. NOTHING IS BUILDABLE ON THIS ITEM. **Proof:** sign in at https://trial-1.cooperjaidee.org with a Google account, then look at Settings -> Security on that shelter and give the login a role."
     }
   ],
   "el9zw": [
@@ -582,43 +504,6 @@
       "blockedBy": "drtre.3"
     }
   ],
-  "icnlf": [
-    {
-      "state": "buildable",
-      "text": "A check nobody has: does every Drive id stored in a column still resolve?",
-      "since": "2026-12-11",
-      "detail": "Found missing on 2026-12-11, when Lutan deleted the platform folders from the shelter's tree and then purged the bin, so there is no undo. What was proved covers most of it - all 30 drive-id columns were read against Home screen icons on 2026-12-05 and none matched, and platform_content holds 0 ids in the shelter's tree - but the 1,544 ids that check-drive-leftovers.mjs reports as 'not a copy' are counts, not ids, and were never asked of Drive. NOTHING IN scripts/ ASKS THAT QUESTION: check-drive-leftovers.mjs asks whether an id is in a map; check-drive-token.mjs checks one root; backfill-file-sizes.mjs walks a tree to fill sizes. The check wanted is read-only and simple: select every non-empty *_drive_file_id and *_drive_folder_id on an environment, ask Drive for each with the shelter's own credentials (as drive-sharing.mjs does), and name every id that 404s with its table and column. It turns a deletion from a judged act into a measured one, and it is worth having BEFORE the next tree is moved or binned rather than after. Mind the request count - roughly 1,500 ids on production today - so batch it and cache repeats."
-    },
-    {
-      "state": "buildable",
-      "text": "Delete the two dead Drive strings on the Home screen icons page",
-      "since": "2026-12-11",
-      "detail": "account.homeIcons.driveLink ('Open the shared folder in Google Drive') and driveHint ('The folder holds every card's icon, in both sizes. It is refreshed at each release.') are in en.ts and th.ts and nothing renders them - IconLibrary.tsx never mentions them and they appear nowhere outside the dictionaries. They are left from when the page linked to Drive; it does not now, and iconCatalogue() builds every icon from the card's own Lucide icon. The hint is also the only place the app still claims that Drive folder is refreshed at each release, which is not true, so it should go with the folder rather than outlive it. Tiny, and it belongs to whichever change bins the folder."
-    },
-    {
-      "text": "Prove the three Product site folders are unreferenced on production, then they can go",
-      "done": "2026-12-11",
-      "detail": "Proved on production the same day with an instrument that already existed: node scripts/check-drive-leftovers.mjs --env production --map drive-move-map.production.lanna.jsonl, read-only, the map left in the main checkout by the 2026-12-05 move. It reports 'platform_content.drive_file_id: 2 platform ids, 0 still an id in the shelter's tree' - the check written for #pdsit, whose own comment says that after the product-site move this is 0 and the check goes green. It is 0, so the product site's two files are not in the shelter's Drive and nothing the platform serves depends on those folders. With the 2026-12-05 pass that cleared Home screen icons, every platform folder in the shelter's tree is proved unreferenced by the thing that created it. The residual, stated honestly: this proves the PLATFORM does not reference them, not that no shelter row points at a file inside one; the same run lists 1,544 ids that are not copies, which is expected after the move but is reported as counts rather than ids."
-    },
-    {
-      "done": "2026-12-09",
-      "text": "Blocker closed: #pdsit is ticked, and cooperjaidee.org serves its picture from /platform/photo/... as 200 image/jpeg through the platform identity"
-    },
-    {
-      "state": "lutan",
-      "since": "2026-12-11",
-      "text": "One question, and it is in the Cloud console not Drive: does the foundation account own the Lanna Care - Dev project?",
-      "detail": "THE DRIVE HALF IS ANSWERED, measured over the connector 2026-12-11 and needing no sign-in. Four platform folders exist, not three, all owned by lannaanimalfoundationbwm@gmail.com and all under one tree called LCA Health System: Production holds Home screen icons (2026-10-21) and Product site (2026-12-02), UAT holds Home screen icons (2026-11-08), and Test holds a Product site (2026-11-25) that nobody had recorded. The decisive part: GOOGLE_DRIVE_ROOT_FOLDER_ID in .env.deploy.production is that Production folder, so these are not an archived copy - they are inside the tree production writes into daily, still owned by the foundation account. The connector reports canEdit false and canTrash false on all four, so only the owner can move or bin them. WHAT IS LEFT IS THE CLOUD QUESTION: whether that account owns the Lanna Care - Dev project, which decides whether it can be retired at all and which #gcln7's sign-in client may sit in. **Proof:** console.cloud.google.com signed in as the foundation account - is Lanna Care - Dev in its project list?"
-    },
-    {
-      "state": "decision",
-      "by": "lutan",
-      "text": "Then decide on retiring it, knowing it may hold #gcln7's sign-in client and the…",
-      "detail": "Then decide on retiring it, knowing it may hold #gcln7's sign-in client and the only way back from the Drive move",
-      "blockedBy": "icnlf.1",
-      "since": "2026-12-09"
-    }
-  ],
   "s0jgi": [
     {
       "state": "person",
@@ -676,7 +561,8 @@
     {
       "state": "lutan",
       "text": "Add tg.cooperjaidee.org in Cloudflare and the Worker before any tag is printed",
-      "since": "2026-12-10"
+      "since": "2026-12-10",
+      "detail": "RE-MEASURED 2026-12-11: tg.cooperjaidee.org still does not resolve (curl 'Could not resolve host', nslookup 'Non-existent domain'). Genuinely outstanding, not stale."
     }
   ],
   "qr3dp": [
@@ -691,7 +577,7 @@
     {
       "state": "lutan",
       "text": "SAME PRESS AS #tgdom.1 - do it once, tick both. Add tg.cooperjaidee.org as a Worker route or custom domain in Cloudflare for production (MEASURED 2026-12-10: tg.cooperjaidee.org does not resolve, so this is genuinely outstanding)",
-      "detail": "Step 1 of the deploy order in docs/decisions/2026-12-10-tag-host-serves-tags.md: a *.cooperjaidee.org wildcard may already cover it. Then the Worker and app deploy (the production one is his), and only then print. Until the host answers, no printed tag can be scanned at all",
+      "detail": "Step 1 of the deploy order in docs/decisions/2026-12-10-tag-host-serves-tags.md: a *.cooperjaidee.org wildcard may already cover it. Then the Worker and app deploy (the production one is his), and only then print. Until the host answers, no printed tag can be scanned at all RE-MEASURED 2026-12-11: still does not resolve. Genuinely outstanding.",
       "since": "2026-12-10"
     },
     {
@@ -1017,7 +903,8 @@
     {
       "state": "lutan",
       "text": "After the four kinds exist: run scripts/bills-import-convert.mjs on the real spreadsheet, upload the file it writes in Bills -> Import and read the preview; its 1,133 rows all pass the importer's own checks offline, but it cannot name a supplier or a property yet, so the supplier text rides in each bill's note until the accounts and places exist",
-      "since": "2026-12-11"
+      "since": "2026-12-11",
+      "detail": "THE PRECONDITION IS MET AS OF 2026-12-11: Lutan added the four kinds in Bills -> Settings (#bcats, ticked that day), so this no longer waits on anything and can be run whenever he wants to see the preview."
     }
   ],
   "mtred": [
@@ -1230,17 +1117,15 @@
       "blockedBy": "mtred.1"
     },
     {
-      "state": "decision",
-      "by": "lutan",
       "text": "Land tax has no bill kind and no reminder, and the one in the file was paid 40% late",
-      "since": "2026-12-11",
-      "detail": "Found 2026-12-11 by reading the two government-office receipts after he said 'rates for the properties each year' and then 'Land tax'. He is right about one of the two and the other turns out to be something else. (1) Nam Bo Luang Subdistrict Administrative Organisation, 28/10/2567, 8,198.19 THB: 'Land and building tax 2567 5,733.00 + 40% penalty 2,293.20 + 3 months late surcharge 171.99' - so 2,465.19 of it, 43% on top of the tax, was penalty and interest. The shelter's own Category on that row is 'Unclassified', so the largest avoidable cost in the file is also invisible in their own figures. (2) District Administration Office, 29/10/2568, 500 THB: its description names the Dmax pickup's plate and an annual licence fee on form น.6(3), so that one is the VEHICLE licence, not rates. Three things follow and each needs his word. FIRST, land tax belongs to a PROPERTY, like a utility bill, not to a supplier - and bill_kinds has no kind for it: Utilities' children are water, electricity, internet, phone, gas and waste (0305). Either it is a general bill with a Type of its own, or Utilities gains a seventh child, or it gets a kind of its own outside Utilities. SECOND, land tax is collected by the LOCAL authority for land in its own area, and the import file's six address-derived properties sit in at least four tambons - Pa Daet, Nam Bo Luang, Don Pao, plus Ban Nong Ha and Ban Huai Kaeo whose tambon is not in the file - so there could be up to four separate land-tax bills a year from four different offices, only one of which is in these receipts. THIRD, only ONE land-tax receipt exists in a file covering 2567 to 2569, so either the other years were paid with no receipt kept, are not in this batch, or are unpaid; that is worth knowing before anyone reads a per-property cost from this data."
+      "done": "2026-12-11",
+      "detail": "ANSWERED BY LUTAN, 2026-12-11: 'Let's create a type called government fees' - a new bill kind, not a seventh child of Utilities as recommended. HIS ANSWER IS BETTER THAN THE RECOMMENDATION AND THE REASON IS MEASURABLE: a utility row MUST declare covers_month (import.ts rejects monthMissing), and an annual land tax bill covers no month, so the recommended shape would have rejected the row. A kind the code has never heard of falls through to PLAIN in tailoringOf() - route general, premises OPTIONAL, account OPTIONAL - so a Government fees bill can still name its property, which is what the per-property question wanted, without the utility machinery. TWO ROWS IN THE FILE, 8,698 THB: the land tax (8,198, their Category 'Unclassified') and the Dmax's annual licence (500, their Category 'Vehicle'). The converter maps by Category and neither of those is government-shaped, so THESE TWO ROWS ARE MAPPED BY HAND - trivial at two rows, but it must be written down or they land as Other and Vehicle. NOT THIS: electricity reconnection fees (ค่าธรรมเนียมต่อไฟ) are part of an electricity bill and stay utility; a search for 'fee' catches six of them."
     },
     {
       "text": "Settle the branch names for the eight suppliers that have branch candidates",
       "state": "lutan",
       "since": "2026-12-11",
-      "detail": "Pet Mart 9 candidates, Mr DIY 6, Makro 4, Petmart 4, PT Petrol 3, and one each for Royal Project Shop, Fascino Pharmacy and Thonglor Pet Hospital. Shown as the receipts wrote them, deliberately not normalised: a first pass that invented branch names offered 'Ltd.' and 'name faded' and split Ratchaphruek three ways. Only he can say whether PMX Ratchaphruek, Ratchaphruek and branch 00005 are one branch or three. **Proof:** sheet 2 of the Desktop workbook, column 'branch, as the receipt wrote it'."
+      "detail": "REBUILT AS ITS OWN FILE 2026-12-11, because he asked which file it was in and the honest answer was none: the branch sheet was on 'Supplier list 4' and '5', which were superseded, and the final list 8 does not carry it. It is now 'Supplier branches - to settle - FINANCIAL-DATA.xlsx' on his Desktop, built against the CURRENT names - so it reflects the Pet Mart / Petmart collapse, the Phoemphun fold and the rest, which the old sheet did not. NINE suppliers have branch candidates, not the eight this task said: Pet Mart 11 ways of writing a branch across 69 bills, Mr DIY 6, Makro 4, PT Petrol 3, Fascino Pharmacy 2, Pet Shop Co 2, and one each for Royal Project Shop, Citrus Pharmacy and Thonglor Pet Hospital. Shown exactly as the receipts wrote them, deliberately not normalised: a first pass that invented branch names offered 'Ltd.' and 'name faded' and split Ratchaphruek three ways. The sheet asks one thing per row - one branch or several, and what to call it - with a blank meaning 'merge into the row above'. WHY IT MATTERS, written on the sheet itself: a branch becomes a supplier_locations row and the import matches an account by its label with exact string equality, so three spellings become three branches unless he says they are one. **Proof:** 'Supplier branches - to settle - FINANCIAL-DATA.xlsx' on his Desktop, last column filled."
     },
     {
       "state": "person",
@@ -1339,15 +1224,26 @@
       "text": "Decide what happens to the 250 general bills whose Location names no shop",
       "done": "2026-12-11",
       "detail": "Closed by the same answer as the catch-all task above: Ad Hoc Supplier where the receipt has no name printed on it, quarantine for manual entry otherwise. 209 bills quarantine, 32 go to Ad Hoc."
+    },
+    {
+      "state": "buildable",
+      "text": "Make the converter's kind labels match the kinds that actually exist - three of them do not, and 36 rows would be rejected",
+      "since": "2026-12-11",
+      "detail": "HE ADDED THE KINDS ON 2026-12-11 AND SENT THE SCREEN, AND THREE OF THE CONVERTER'S LABELS DO NOT MATCH WHAT IS THERE. The importer matches a kind by its LABEL with exact string equality (import.ts: byName(cat.kinds, k => k.label, kindName), then reject kindUnknown), so a difference of one capital letter rejects the row. KIND_FOR_CATEGORY in scripts/bills-import-convert.mjs emits: Fuel (matches), Vehicle (THERE IS NO SUCH KIND - the screen has 'Vehicle costs' and 'Vehicle Repairs'), 'Police protection' (the screen has 'Police Protection', capital P), Other (matches). That is 20 Vehicle rows and 16 Police protection rows = 36 rejections, every one reading kindUnknown. AND 'Government Fees' is his capitalisation, not 'Government fees' as this item first wrote it. THE FIX GOES IN THE CONVERTER, NOT IN HIS SETTINGS: the names on that screen are the shelter's own and should not bend to a script. So: map their Category 'Vehicle' to whichever of Vehicle costs or Vehicle Repairs he means - 20 rows, and the two are not the same thing, so ask; map 'Police protection' to 'Police Protection'; and add the two government rows by description override to 'Government Fees' exactly. THEN READ THE WHOLE LIST BACK off Bills -> Settings and diff it against KIND_FOR_CATEGORY before the dry run, rather than assuming the rest match: the four above are only the ones visible in one screenshot. HIS ANSWER 2026-12-11: 'All costs except fuel go there for vehicles' - so their Category 'Vehicle' maps to 'Vehicle costs'. READ BACK FROM THE FILE, that is 19 of the 20 rows and 23,370 of the 23,870 THB: four tyres at 9,500, parts, oil changes, servicing on the Dmax, chains, brake pads, inner tubes and labour. THE TWENTIETH IS THE ANNUAL LICENCE FEE, 500 THB, and it is the one he asked about. TWO THINGS WORTH KNOWING BEFORE THE MAPPING IS WRITTEN. FIRST, every one of the 19 is a part, a tyre, oil, servicing or a repair, so NOTHING in this upload would land in 'Vehicle Repairs' - he has a kind this file will not use, and if he meant Repairs to take the repair rows then the split has to come from the description rather than from their Category. SECOND, the licence fee: recommend GOVERNMENT FEES, because the reason that kind exists is that a statutory payment with a deadline was invisible - the land tax sat under 'Unclassified' and cost 2,465 THB in penalty and late interest - and an annual vehicle licence has exactly that risk, while burying it among oil changes hides the deadline. The cost of moving it out is 2% of the vehicle total, so the truck's running cost is still readable without it."
+    },
+    {
+      "state": "lutan",
+      "text": "How many of the properties actually get a land-tax bill, and were 2568 and 2569 paid?",
+      "since": "2026-12-11",
+      "detail": "The two halves of the land-tax question his 'government fees' answer does not reach. FIRST, land tax is collected by the LOCAL authority for land in its own area, and the file's six address-derived properties sit in at least four tambons - Pa Daet, Nam Bo Luang, Don Pao, plus Ban Nong Ha and Ban Huai Kaeo whose tambon is not in the file - so there could be up to four bills a year from four offices, and only one is in these receipts. SECOND, only ONE land-tax receipt exists across 2567 to 2569, so the other years were paid with no receipt kept, are not in this batch, or are unpaid. The second matters more than the bookkeeping: the one receipt we have carries 2,465.19 THB of penalty and late interest, 43% on top of the tax, so a year nobody noticed is expensive. **Proof:** a line here saying how many properties are taxed and what happened in 2568 and 2569."
     }
   ],
   "bkmak": [
     {
-      "state": "decision",
-      "by": "lutan",
-      "text": "Choose the shape: show the supplier disabled with the reason, offer a show-all escape, or drop the narrowing",
+      "state": "parked",
       "since": "2026-12-11",
-      "detail": "Three options and they differ in risk, not much in effort. SHOW IT DISABLED with the reason beside it ('keyed to Food bills') is the smallest change and cures the silence outright - the person sees the supplier and learns why it is unavailable. A SHOW ALL SUPPLIERS escape is nearly as small and lets them carry on, at the cost of a control that overrides a deliberate setting. DROPPING the narrowing is tempting now that #bkind has made a bill's kind an affordance rather than a route, but it needs care: bill_accounts.kind_id is also what keeps a utility account off a general bill, which is the case it was written for, so dropping it wholesale would put every electricity account in the dropdown for a food bill. Recommend the first."
+      "text": "Parked by Lutan: leave the kind blank and the supplier appears everywhere - the answer he was already given",
+      "detail": "ANSWERED, AND HE HAD ANSWERED IT BEFORE: 'Macro has two types of purchases and I raised this previously as a concern which I was told we just leave the type blank and it appears in all.' That is the correct workaround and it is already the written rule for this upload - #bbase carries 'leave bill_accounts.kind_id null on all 63 suppliers'. Putting the three shapes to him again was asking a question he had already settled. WHAT IS NOT FIXED, and is why this stays filed rather than ticked: an account that DOES carry a kind makes its supplier silently absent from the dropdown for every other kind - no message, nothing to click. Nobody has set one, so nothing bites today; the trap is armed for whoever sets a kind from Bills -> Settings later. Unpark only if somebody sets one, or if a shelter asks why a supplier it can see in Management is missing when filing a bill."
     },
     {
       "state": "buildable",
@@ -1358,23 +1254,21 @@
   ],
   "subrb": [
     {
-      "state": "decision",
-      "by": "lutan",
-      "text": "Free text or a per-shelter lookup list for the suburb, and what to call the field",
-      "since": "2026-12-11",
-      "detail": "Free text is one column and one input; it drifts the first time somebody types 'Sansai', and grouping then fails silently. A per-shelter lookup list cannot drift and 0403 already made seven lists per-shelter, so an eighth is a known shape. Recommend the lookup. The naming matters as much: 'suburb' is not a Thai administrative level - San Sai is a district and Nong Khwai a sub-district - so recommend one loose 'suburb / area' field in his own words rather than separate tambon and amphoe boxes, which would leave the next person guessing which to fill."
+      "text": "Free text with a suggestion list, or a managed lookup? The cost was asserted and is now measured",
+      "done": "2026-12-11",
+      "detail": "ANSWERED BY LUTAN, 2026-12-11: 'add the drop-down' - free text with a suggestion list, not a managed lookup and not a bare input. So: one column on supplier_locations, one input on the branch form offering the suburbs already entered, and NO admin screen, which is what the measurement said the managed list would have cost (each of the seven per-shelter lists has its own page; there is no shared one)."
     },
     {
       "state": "buildable",
-      "text": "Schema PR: the suburb column (or list) on supplier_locations, address untouched",
+      "text": "Schema PR: one `suburb` text column on supplier_locations, nullable, address untouched",
       "since": "2026-12-11",
-      "detail": "supplier_locations (0510) gains the field; address, map_url and phone are unchanged and keep inheriting from the supplier when null, as 0510's own comment says. Additive and harmless to code that does not know about it. If the lookup list is chosen it also wants shelter_id, the current_shelter_id() default and 0392's three restrictive policies, exactly as 0403 did for the other seven - copy that migration rather than inventing the shape."
+      "detail": "His decision of 2026-12-11 settles the shape: a plain nullable text column, NOT a lookup table and not a foreign key - the suggestion list is drawn from the column's own existing values at render, so there is nothing else to create. address, map_url and phone are unchanged and keep inheriting from the supplier when null, as 0510's own comment says. Additive and harmless to code that does not know about it. Name it in his word: suburb."
     },
     {
       "state": "buildable",
-      "text": "Show it: the branch form, the branch label, and a list of what we buy in one suburb",
+      "text": "The drop-down on the branch form, the suburb in branchLabel(), and a list of what we buy in one suburb",
       "since": "2026-12-11",
-      "detail": "Three places. The branch form under /management/suppliers gains the field. branchLabel() in src/lib/suppliers/locations.ts decides what every picker reads - today supplier, branch name, branch code - and this is the one function to change, because accountSupplierText() calls it and the bills screens read that. Then the thing the field is actually for: listing or filtering suppliers by suburb, which is what a name could never do. Every control follows the cards: the form shows only where the login holds suppliers.directory at edit, which is what the suppliers card applies."
+      "detail": "THE DROP-DOWN IS THE POINT, and it is a plain input with a suggestion list (an HTML datalist), not a select: a new suburb must still be typeable or the first branch in a new area cannot be saved. Fill the list from the distinct suburbs already on this shelter's supplier_locations rows, so it grows as they use it and starts empty rather than wrong. Then branchLabel() in src/lib/suppliers/locations.ts, which decides what every picker reads - today supplier, branch name, branch code - and is the one function to change, because accountSupplierText() calls it and the bills screens read that. Then the thing the field is for: listing or filtering suppliers by suburb, which a branch name could never do. Every control follows the cards: the form shows only where the login holds suppliers.directory at edit."
     }
   ],
   "drvwd": [
@@ -1466,6 +1360,36 @@
       "text": "Public sign-up is back on, and it was very likely off on purpose - decide whether to leave it",
       "since": "2026-12-11",
       "detail": "Turning it on reopens what it was protecting. Anyone with a Google account can now create a login on production from any shelter's sign-in page; they get no role and can reach nothing, but they appear in the access-requests list, and this product has been burned by that before - access-requests.ts says in its own comment that 'once junk sign-ups outnumbered a page, real logins fell off Security and out of the access-request count with no sign anything was missing', which is why listAllUsers() pages. So the choice is between a trial customer being able to sign themselves in and a public door that collects junk. The middle ground is already recommended on #acreq: an admin adds a person by the email address they were given, which needs no self-signup at all - build that and this switch can go back off. Until then, leave it on and glance at the access-requests list now and then."
+    }
+  ],
+  "drvid": [
+    {
+      "state": "buildable",
+      "text": "Write the check: every stored Drive id, asked of Drive, with its table and column when it 404s",
+      "since": "2026-12-11",
+      "detail": "Found missing on 2026-12-11, when Lutan deleted the platform folders from the shelter's tree and then purged the bin, so there is no undo. What was proved covers most of it - all 30 drive-id columns were read against Home screen icons on 2026-12-05 and none matched, and platform_content holds 0 ids in the shelter's tree - but the 1,544 ids that check-drive-leftovers.mjs reports as 'not a copy' are counts, not ids, and were never asked of Drive. NOTHING IN scripts/ ASKS THAT QUESTION: check-drive-leftovers.mjs asks whether an id is in a map; check-drive-token.mjs checks one root; backfill-file-sizes.mjs walks a tree to fill sizes. The check wanted is read-only and simple: select every non-empty *_drive_file_id and *_drive_folder_id on an environment, ask Drive for each with the shelter's own credentials (as drive-sharing.mjs does), and name every id that 404s with its table and column. It turns a deletion from a judged act into a measured one, and it is worth having BEFORE the next tree is moved or binned rather than after. Mind the request count - roughly 1,500 ids on production today - so batch it and cache repeats."
+    }
+  ],
+  "bwmrt": [
+    {
+      "state": "event",
+      "text": "Wait until 2027-01-10: thirty days after the Drive copies were deleted and the bin purged",
+      "since": "2026-12-11",
+      "detail": "His interval, given 2026-12-11: 'the retirement of bwm happens in 30 days'. The clock is there because that account was the only way back from the Drive move (#rqv5c, 1,015 files copied 2026-12-05) and the last of that safety went on 2026-12-11 when the platform copies were deleted and the bin purged. A quiet month is the evidence the move held. Nothing to do until then; if a broken image turns up on the public site, a shelter logo or a resident photo before then, that is the signal to look rather than wait."
+    },
+    {
+      "state": "lutan",
+      "text": "Then: does that account own the Lanna Care - Dev Cloud project, and what else is registered to it?",
+      "since": "2026-12-11",
+      "detail": "console.cloud.google.com signed in as lannaanimalfoundationbwm@gmail.com. Lanna Care - Dev is where #gcln7's old sign-in client lives (1036347359893-udugtetbu312ee8301th8r0uo1jucupd, still registered, no environment pointing at it). Name anything else the account still owns - a Drive, a calendar, an app registration - before it is closed rather than after. **Proof:** a line on this item listing what the account holds, or that it holds nothing."
+    },
+    {
+      "state": "decision",
+      "by": "lutan",
+      "text": "Then decide #gcln7 for real: delete the old sign-in client or keep it and say why",
+      "since": "2026-12-11",
+      "detail": "Retiring the account forces this, which is the point: #gcln7 is parked on purpose, and closing an account around a live OAuth client is not the same as deciding about it. The client has a valid secret, nobody monitors it, and no environment points at it - so deleting it is the clean end, and keeping it needs a reason written down. blockedBy the question above, because what the project holds decides whether this is a deletion or an account transfer.",
+      "blockedBy": "bwmrt.2"
     }
   ]
 }
