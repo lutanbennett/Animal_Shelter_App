@@ -405,7 +405,7 @@
     {
       "state": "lutan",
       "text": "MEASURED 2026-12-10: gh repo view still reports owner lutanbennett, so this is genuinely outstanding. Transfer the repository to cooperjaidee09 and re-add the six Actions secrets…",
-      "detail": "Transfer the repository to cooperjaidee09 and re-add the six Actions secrets before the next CI run, or CI is red",
+      "detail": "Transfer the repository to cooperjaidee09 and re-add the six Actions secrets before the next CI run, or CI is red RE-MEASURED 2026-12-11: gh repo view still answers lutanbennett/Animal_Shelter_App. Genuinely outstanding.",
       "since": "2026-12-09"
     },
     {
@@ -574,7 +574,8 @@
     {
       "state": "lutan",
       "text": "Add tg.cooperjaidee.org in Cloudflare and the Worker before any tag is printed",
-      "since": "2026-12-10"
+      "since": "2026-12-10",
+      "detail": "RE-MEASURED 2026-12-11: tg.cooperjaidee.org still does not resolve (curl 'Could not resolve host', nslookup 'Non-existent domain'). Genuinely outstanding, not stale."
     }
   ],
   "qr3dp": [
@@ -589,7 +590,7 @@
     {
       "state": "lutan",
       "text": "SAME PRESS AS #tgdom.1 - do it once, tick both. Add tg.cooperjaidee.org as a Worker route or custom domain in Cloudflare for production (MEASURED 2026-12-10: tg.cooperjaidee.org does not resolve, so this is genuinely outstanding)",
-      "detail": "Step 1 of the deploy order in docs/decisions/2026-12-10-tag-host-serves-tags.md: a *.cooperjaidee.org wildcard may already cover it. Then the Worker and app deploy (the production one is his), and only then print. Until the host answers, no printed tag can be scanned at all",
+      "detail": "Step 1 of the deploy order in docs/decisions/2026-12-10-tag-host-serves-tags.md: a *.cooperjaidee.org wildcard may already cover it. Then the Worker and app deploy (the production one is his), and only then print. Until the host answers, no printed tag can be scanned at all RE-MEASURED 2026-12-11: still does not resolve. Genuinely outstanding.",
       "since": "2026-12-10"
     },
     {
@@ -915,7 +916,8 @@
     {
       "state": "lutan",
       "text": "After the four kinds exist: run scripts/bills-import-convert.mjs on the real spreadsheet, upload the file it writes in Bills -> Import and read the preview; its 1,133 rows all pass the importer's own checks offline, but it cannot name a supplier or a property yet, so the supplier text rides in each bill's note until the accounts and places exist",
-      "since": "2026-12-11"
+      "since": "2026-12-11",
+      "detail": "THE PRECONDITION IS MET AS OF 2026-12-11: Lutan added the four kinds in Bills -> Settings (#bcats, ticked that day), so this no longer waits on anything and can be run whenever he wants to see the preview."
     }
   ],
   "mtred": [
