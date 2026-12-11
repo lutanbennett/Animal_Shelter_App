@@ -1386,10 +1386,9 @@
   ],
   "acreq": [
     {
-      "state": "buildable",
       "text": "Confirm the mechanism by reading production: does the account he used hold a role on lanna?",
-      "since": "2026-12-11",
-      "detail": "The explanation is strong but not proved: listUsersOfShelter leaves out a login whose roles are all in another shelter, so if the second Google account he used holds any role on lanna, that is exactly why trial-1 showed nobody. The alternative - that the auth user was never created - is already ruled out, because the callback only reaches ?error=no_role after a session existed, which means Supabase had created the user. Settle it with a read, not an argument: there is no script that lists logins and their roles on production, so one is wanted anyway (list-shelters.mjs is the shape to copy - read-only, --env, a name no classifier reads as destructive). Then say in the item which account it was."
+      "done": "2026-12-11",
+      "detail": "CONFIRMED BY LUTAN THE SAME DAY, with no script needed: the account was lutan.bennett3, and it holds a role on lannacare. So the chain is exactly as diagnosed - lutan.bennett3 holds a role at lanna; it signs in at trial-1 and holds none there; listUsersOfShelter keeps logins with a role HERE plus logins with no role ANYWHERE, so anywhere.has(id) is true and here.has(id) is false, and the login is filtered out; trial-1's Security therefore says 'No one is waiting for access' while the person has been told an administrator was told. The alternative - that the auth user was never created - was already ruled out, because the callback only reaches ?error=no_role after a session existed. A read-only lister for production logins and their roles is still worth having, but this item no longer needs one."
     },
     {
       "state": "buildable",
@@ -1400,9 +1399,9 @@
     {
       "state": "decision",
       "by": "lutan",
-      "text": "Should a shelter be able to see and approve someone who already holds a role at another shelter?",
       "since": "2026-12-11",
-      "detail": "This is the tenancy question and it is his, because it trades privacy against the trial working at all. Leaving it as it is means a person who works at one shelter can never join a second through the normal path, and is told otherwise. Letting the second shelter see them means an admin learns that this email already has an account somewhere on the platform - not where, not what, but that it exists. A middle option: the login can be approved by email address without being listed, so the second shelter's admin adds them by typing the address they were given, which reveals nothing and needs no list. Recommend the middle one. Nothing here changes who may press anything: it is the same Security page behind the same card and the same second step."
+      "text": "How should a second shelter approve someone who already works at another, without learning where",
+      "detail": "RESHAPED 2026-12-11 BY HIS OWN RULE, which turns this from a trade-off into a defect with a design question attached. Lutan: 'we set that rule early on that volunteers would most likely work at many shelters in different capacities so yes a person needs to have discrete permissions per shelter and can hold more than one shelter access'. So holding access at several shelters is INTENDED, not an edge case - which means the current behaviour blocks a path the product exists to support, and the question is no longer whether to allow it but how to let shelter B approve someone without telling B where else they work. THREE SHAPES. (a) List them as an access request on every shelter they are signed in at: simplest, and it tells that shelter's admin an email already has an account on the platform - not where, not what. (b) Do not list them, but let an admin add a person BY EMAIL ADDRESS, which they were given by the person anyway: reveals nothing, needs no list, and is the same control the Add person button already is. (c) The person asks the first shelter's admin to introduce them. Recommend (b), because it leaks nothing and the control already exists - what is missing is that it works for an address that already has a login. Whatever is chosen, the message must stop claiming someone was told."
     },
     {
       "state": "buildable",
