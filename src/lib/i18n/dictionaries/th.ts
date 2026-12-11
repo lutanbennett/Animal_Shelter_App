@@ -4484,6 +4484,10 @@ const th: Dictionary = {
       queueFilter: "ยังไม่ระบุผู้ขาย",
       queueAll: "บิลทั้งหมด",
       queueNone: "บิลที่ไม่มีผู้ขายได้รับการตรวจแล้วทั้งหมด",
+      supplierLabel: "ผู้ขาย",
+      noSupplierOption: "ยังไม่ระบุผู้ขาย",
+      noNameTick: "ใบเสร็จไม่มีชื่อผู้ขาย",
+      saveSupplier: "บันทึกผู้ขาย",
     },
     utilities: {
       open: "บิลค่าสาธารณูปโภครายเดือน",
