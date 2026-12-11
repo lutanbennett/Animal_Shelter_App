@@ -285,5 +285,6 @@
   "bkmak": "Supplier hidden by its account kind",
   "subrb": "Suburb on a supplier branch",
   "drvwd": "Drive warning says token, links nowhere",
-  "2stnm": "Authenticator window keyed on a name"
+  "2stnm": "Authenticator window keyed on a name",
+  "acreq": "Access request nobody is told about"
 }

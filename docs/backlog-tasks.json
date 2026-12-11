@@ -1383,5 +1383,32 @@
       "since": "2026-12-11",
       "detail": "The deeper fault is the silence, and it outlives the name bug: any login that reaches /admin/security/verify with no approved factor and no open window is stuck, and the page does not say so or tell them who can open it. That is true today for a login whose window expired - SETUP_WINDOW_MS is three days. One sentence naming what is needed and who can give it would turn a dead end into an instruction. Worth doing even if the rename case never happens."
     }
+  ],
+  "acreq": [
+    {
+      "state": "buildable",
+      "text": "Confirm the mechanism by reading production: does the account he used hold a role on lanna?",
+      "since": "2026-12-11",
+      "detail": "The explanation is strong but not proved: listUsersOfShelter leaves out a login whose roles are all in another shelter, so if the second Google account he used holds any role on lanna, that is exactly why trial-1 showed nobody. The alternative - that the auth user was never created - is already ruled out, because the callback only reaches ?error=no_role after a session existed, which means Supabase had created the user. Settle it with a read, not an argument: there is no script that lists logins and their roles on production, so one is wanted anyway (list-shelters.mjs is the shape to copy - read-only, --env, a name no classifier reads as destructive). Then say in the item which account it was."
+    },
+    {
+      "state": "buildable",
+      "text": "Make the message true: say what actually happens, and stop promising that somebody was told",
+      "since": "2026-12-11",
+      "detail": "t.login.errors.noRole. Today: 'an administrator has been told and will approve you - try signing in again later'. Nobody is told: there is no mail for an access request (decided 2026-09-28) and nothing is sent. The honest version says the account is not set up yet, says who to contact - the shelter's own contact email is already loaded on the request page (loadSiteContent, site.contact_email) - and does not promise a notification. Its sibling noRolePassword is already honest ('Ask an administrator to assign you a role'), which is the tone to match. Check th.ts says the same."
+    },
+    {
+      "state": "decision",
+      "by": "lutan",
+      "text": "Should a shelter be able to see and approve someone who already holds a role at another shelter?",
+      "since": "2026-12-11",
+      "detail": "This is the tenancy question and it is his, because it trades privacy against the trial working at all. Leaving it as it is means a person who works at one shelter can never join a second through the normal path, and is told otherwise. Letting the second shelter see them means an admin learns that this email already has an account somewhere on the platform - not where, not what, but that it exists. A middle option: the login can be approved by email address without being listed, so the second shelter's admin adds them by typing the address they were given, which reveals nothing and needs no list. Recommend the middle one. Nothing here changes who may press anything: it is the same Security page behind the same card and the same second step."
+    },
+    {
+      "state": "buildable",
+      "text": "Make 'Request access' either do something or stop looking as though it does",
+      "since": "2026-12-11",
+      "detail": "src/app/login/request/page.tsx explains that signing in with Google IS the request and offers the same buttons. That is honest, but the link is called Request access and sits under a message telling you to wait, so the natural reading is that a step is still owed - Lutan read it that way within a minute of meeting it. Either rename the link to what the page is (it explains how to get in), or give the page a real action that records why they want access, which would also answer the question an admin has when a name appears in the list and means nothing to them."
+    }
   ]
 }
