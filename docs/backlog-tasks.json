@@ -1125,15 +1125,25 @@
     },
     {
       "text": "Propose the map automatically, so the review sheets have something in them: supplier side by Thai legal name, branch side properly",
-      "state": "buildable",
-      "since": "2026-12-11",
-      "detail": "PR #2278 built the sheets and they came out empty, because nothing fills the map and the brief deferred filling to the next task. A review artefact whose content comes from a later task is a template, not a deliverable. Measured 2026-12-11: the bracketed Thai legal name is the most reliable identity in the file; an exact-token-set seed plus a strict-subset fold takes 270 strings to about 106 suppliers and merges the vet hospital's 136 bills correctly. The BRANCH side is the hard half and a regex will not do it: a scratch attempt offered 'Ltd.' and 'name faded' as branch names and split one real branch three ways (Ratchaphruek, PMX Ratchaphruek, Petmart Ratchaphruek). Belongs in the repo as a script with tests, not in a scratchpad. Output: a filled map he can review in the workbook and correct."
+      "done": "2026-12-11"
     },
     {
-      "text": "Fill the two map columns in suppliers.csv: merge the 44 shops written more than one way, with each branch kept as its own location",
+      "text": "Round 2 of the review: settle Petmart v Pet Mart, three one-letter spellings, the three missing Types, and the 97 unanswered shop strings",
+      "state": "lutan",
+      "since": "2026-12-11",
+      "detail": "Round 1 is in: 87 names and 79 Types, 270 strings down to 36 suppliers, 562 of 975 bills. 'Supplier review 2 - your names applied - FINANCIAL-DATA.xlsx' is on his Desktop; its third sheet, Needs your eye, is the whole of round 2. The 97 unanswered shop strings are only 150 bills (15%), so the tail is cheap. **Proof:** the workbook was built from his own two columns read back out of the Desktop file, and the 36 suppliers come from the real converter run, not a reconstruction."
+    },
+    {
+      "text": "Settle the branch names for the eight suppliers that have branch candidates",
+      "state": "lutan",
+      "since": "2026-12-11",
+      "detail": "Pet Mart 9 candidates, Mr DIY 6, Makro 4, Petmart 4, PT Petrol 3, and one each for Royal Project Shop, Fascino Pharmacy and Thonglor Pet Hospital. Shown as the receipts wrote them, deliberately not normalised: a first pass that invented branch names offered 'Ltd.' and 'name faded' and split Ratchaphruek three ways. Only he can say whether PMX Ratchaphruek, Ratchaphruek and branch 00005 are one branch or three. **Proof:** sheet 2 of the Desktop workbook, column 'branch, as the receipt wrote it'."
+    },
+    {
+      "text": "Give suppliers a Type column, and the map a Type to fill",
       "state": "buildable",
       "since": "2026-12-11",
-      "detail": "Measured 2026-12-11: 44 clusters, 126 of 270 strings, 425 bills; a crude collapse on the shop name alone gives 270 -> 188, so the real figure is lower. With supplier name and supplier location as separate columns, Petmart branch 00002 and branch 00005 keep the same supplier name and differ only in location, so the branch cannot be lost by accident. Leave branch_code null. The filled map stays in .local/; the repo gets the decision, not the data."
+      "detail": "His own field, nine values on 79 suppliers: Vet, Pet Supplies, Medication, Shelter Supplies and Food, Petrol, Hardware Supplies, Food, Police Protection, Other. suppliers has no such column - only delivery_method was ever added (0369). Not bill_kinds under another name: they overlap, but Vet is a kind of supplier with no bill category, and a bill's kind is what was bought rather than who sold it. A schema PR of its own first, then the column in suppliers.csv and the workbook. It answers 'what do we spend at vets', which nothing can answer today."
     },
     {
       "text": "Tally what had to be fixed, split into what the next person could do differently and what the receipt made impossible",
