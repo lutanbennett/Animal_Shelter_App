@@ -1104,10 +1104,8 @@
   ],
   "bbase": [
     {
-      "state": "buildable",
       "text": "Split the upload in two: the 977 shop and vet bills first, the 156 utility bills held back",
-      "since": "2026-12-11",
-      "detail": "His instruction, 2026-12-11: 'Can you keep the utilities back as a second upload after the determination on address is made (AFTER WE GET ACCESS TO THE FILES)'. scripts/bills-import-convert.mjs takes <their.csv> <out.csv> [--suppliers map.csv] [--places map.csv] and has no destination filter, so it needs one flag - emit only the general rows, or only the utility rows, into their own file with their own report. WHAT THIS UNBLOCKS, and it is most of the item: NO GENERAL BILL NAMES A PROPERTY AT ALL - all 977 carry a blank place column, and general_bills.premises_id is nullable - so creating the premises rows, the utility accounts in bill_accounts, the account references, the meter readings of #mtred and the director's whole address question all move to upload two and stop blocking upload one. Upload one then needs only: the four bill kinds (Fuel, Vehicle, Police protection, Other), the 63 suppliers, the no-name flag, and the photographs. The land tax bill stays in upload one, because it is a general bill today. Report the two counts separately so neither upload's rejections can be mistaken for the other's."
+      "done": "2026-12-11"
     },
     {
       "text": "Schema PR: a 'no name on the receipt' flag on general_bills, so an empty supplier can mean two different things",
