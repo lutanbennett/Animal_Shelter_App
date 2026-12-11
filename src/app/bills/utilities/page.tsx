@@ -2,8 +2,10 @@ import Link from "next/link";
 import { requirePermission } from "@/lib/permissions/require";
 import { getT } from "@/lib/i18n/get-t";
 import { formatBahtExact, formatMonth, formatNumber, todayIso } from "@/lib/format";
-import { billDateText } from "@/lib/bills/date-precision";
+import { billDateText, dateInputValue, type DatePrecision } from "@/lib/bills/date-precision";
+import { can } from "@/lib/permissions/can";
 import { kindsFor, tailoringOf, type BillKind } from "@/lib/bills/kinds";
+import { BillRowActions } from "../BillRowActions";
 import { UtilityForm } from "./UtilityForm";
 import { ACCOUNT_LOCATION_EMBED, accountSupplierText, type AccountLocationEmbed } from "@/lib/suppliers/locations";
 
@@ -18,6 +20,11 @@ type Row = {
   covers_month: string;
   amount: number | string;
   note: string | null;
+  vat_amount: number | string | null;
+  voided_at: string | null;
+  void_reason: string | null;
+  duplicate_of: string | null;
+  correction_reason: string | null;
 };
 
 /**
@@ -38,7 +45,7 @@ export default async function UtilitiesPage() {
       .returns<{ id: string; account_id: string; utility_bill_id: string | null; period_end: string; units_used: number | string | null; closing_reading: number | string | null; opening_reading: number | string | null; unit_label: string | null }[]>(),
     supabase
       .from("utility_bills")
-      .select("id, kind_id, premises_id, account_id, bill_date, bill_period, date_precision, covers_month, amount, note")
+      .select("id, kind_id, premises_id, account_id, bill_date, bill_period, date_precision, covers_month, amount, note, vat_amount, voided_at, void_reason, duplicate_of, correction_reason")
       .order("covers_month", { ascending: false })
       .order("created_at", { ascending: false })
       .returns<Row[]>(),
@@ -55,7 +62,11 @@ export default async function UtilitiesPage() {
       .returns<{ id: string; supplier: string; account_ref: string | null; premises_id: string | null; kind_id: string | null; archived_at: string | null; supplier_location: AccountLocationEmbed }[]>(),
   ]);
 
-  const bills = billsResult.data ?? [];
+  const allBills = billsResult.data ?? [];
+  // A voided bill is listed greyed out with its reason, but is left out of every total, comparison and consumption cost below.
+  const bills = allBills.filter((b) => !b.voided_at);
+  const canCorrect = can(perms, "bills.correct") && can(perms, "bills.utilities");
+  const c = t.bills.correct;
   const allKinds: BillKind[] = (kindsResult.data ?? []).map((k) => ({
     id: k.id,
     key: k.key,
@@ -79,8 +90,10 @@ export default async function UtilitiesPage() {
     .map((a) => ({ id: a.id, label: accountLabel(a), premisesId: a.premises_id, kindId: a.kind_id }));
 
   // One row per month covered, newest first, with a total per kind so water and electricity read side by side.
-  const months = [...new Set(bills.map((b) => b.covers_month))];
+  const months = [...new Set(allBills.map((b) => b.covers_month))];
   const kindsUsed = [...new Set(bills.map((b) => b.kind_id))];
+  const labelOf = (b: Row) => [kindName.get(b.kind_id), b.premises_id ? placeName.get(b.premises_id) : null, formatBahtExact(Number(b.amount), locale), formatMonth(b.covers_month, locale, true)].filter(Boolean).join(" · ");
+  const byId = new Map(allBills.map((b) => [b.id, b]));
   const total = (month: string, kindId?: string) =>
     bills.filter((b) => b.covers_month === month && (!kindId || b.kind_id === kindId)).reduce((s, b) => s + Number(b.amount), 0);
 
@@ -202,10 +215,10 @@ export default async function UtilitiesPage() {
               <div key={m} className="flex flex-col gap-2">
                 <h3 className="text-sm font-semibold text-foreground">{formatMonth(m, locale, true)}</h3>
                 <ul className="flex flex-col gap-2">
-                  {bills
+                  {allBills
                     .filter((b) => b.covers_month === m)
                     .map((b) => (
-                      <li key={b.id} className="flex flex-col gap-1 rounded-lg border border-border bg-surface p-3 text-sm">
+                      <li key={b.id} className={`flex flex-col gap-1 rounded-lg border border-border bg-surface p-3 text-sm ${b.voided_at ? "opacity-60" : ""}`}>
                         <div className="flex flex-wrap items-baseline justify-between gap-2">
                           <span className="font-medium text-foreground">
                             {[kindName.get(b.kind_id), b.premises_id ? placeName.get(b.premises_id) : null].filter(Boolean).join(" · ")}
@@ -217,6 +230,19 @@ export default async function UtilitiesPage() {
                             .filter(Boolean)
                             .join(" · ")}
                         </span>
+                        {b.voided_at && (
+                          <span className="text-xs font-medium text-danger">
+                            {c.voidedBadge} · {c.voidedBecause(b.void_reason ?? "")}
+                            {b.duplicate_of && byId.get(b.duplicate_of) ? " · " + c.repeatOf(labelOf(byId.get(b.duplicate_of)!)) : ""}
+                          </span>
+                        )}
+                        {!b.voided_at && b.correction_reason && <span className="text-xs text-muted">{c.correctedBecause(b.correction_reason)}</span>}
+                        {canCorrect && !b.voided_at && (
+                          <BillRowActions
+                            bill={{ table: "utility_bills", id: b.id, amount: String(b.amount), vat: b.vat_amount == null ? "" : String(b.vat_amount), note: b.note ?? "", precision: b.date_precision as DatePrecision, dateValue: dateInputValue(b) }}
+                            others={bills.filter((o) => o.id !== b.id).map((o) => ({ id: o.id, label: labelOf(o) }))}
+                          />
+                        )}
                       </li>
                     ))}
                 </ul>
