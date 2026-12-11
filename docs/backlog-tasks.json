@@ -1251,23 +1251,21 @@
   ],
   "subrb": [
     {
-      "state": "decision",
-      "by": "lutan",
       "text": "Free text with a suggestion list, or a managed lookup? The cost was asserted and is now measured",
-      "since": "2026-12-11",
-      "detail": "RECOMMENDATION REVERSED 2026-12-11 after he asked what a lookup actually buys. WHAT IT BUYS: grouping that works. The whole point of the field is 'what do we buy in San Sai', and that needs the values to match exactly - free text gives San Sai, Sansai, san sai and a trailing space, and the filter silently misses rows. WHAT IT COSTS, AND THIS IS THE PART THAT WAS ASSERTED RATHER THAN READ: 'an eighth list is a known shape' is true of the MIGRATION and false of the screen. Each of the seven per-shelter lists has its OWN admin page - blood-test-types, immunization-types, procedure-types, units, diets, medications - and there is no shared manage-a-list component, so a managed suburb list means a new admin screen as well as a column. THE MIDDLE OPTION, NOW RECOMMENDED: free text with a suggestion list drawn from the suburbs already entered (a datalist on the input). One column, one input, no admin screen; the second person picks San Sai from the list instead of retyping it, so drift is unlikely without being prevented. For one shelter with a handful of suburbs that is the right trade; revisit if a shelter ends up with dozens."
+      "done": "2026-12-11",
+      "detail": "ANSWERED BY LUTAN, 2026-12-11: 'add the drop-down' - free text with a suggestion list, not a managed lookup and not a bare input. So: one column on supplier_locations, one input on the branch form offering the suburbs already entered, and NO admin screen, which is what the measurement said the managed list would have cost (each of the seven per-shelter lists has its own page; there is no shared one)."
     },
     {
       "state": "buildable",
-      "text": "Schema PR: the suburb column (or list) on supplier_locations, address untouched",
+      "text": "Schema PR: one `suburb` text column on supplier_locations, nullable, address untouched",
       "since": "2026-12-11",
-      "detail": "supplier_locations (0510) gains the field; address, map_url and phone are unchanged and keep inheriting from the supplier when null, as 0510's own comment says. Additive and harmless to code that does not know about it. If the lookup list is chosen it also wants shelter_id, the current_shelter_id() default and 0392's three restrictive policies, exactly as 0403 did for the other seven - copy that migration rather than inventing the shape."
+      "detail": "His decision of 2026-12-11 settles the shape: a plain nullable text column, NOT a lookup table and not a foreign key - the suggestion list is drawn from the column's own existing values at render, so there is nothing else to create. address, map_url and phone are unchanged and keep inheriting from the supplier when null, as 0510's own comment says. Additive and harmless to code that does not know about it. Name it in his word: suburb."
     },
     {
       "state": "buildable",
-      "text": "Show it: the branch form, the branch label, and a list of what we buy in one suburb",
+      "text": "The drop-down on the branch form, the suburb in branchLabel(), and a list of what we buy in one suburb",
       "since": "2026-12-11",
-      "detail": "Three places. The branch form under /management/suppliers gains the field. branchLabel() in src/lib/suppliers/locations.ts decides what every picker reads - today supplier, branch name, branch code - and this is the one function to change, because accountSupplierText() calls it and the bills screens read that. Then the thing the field is actually for: listing or filtering suppliers by suburb, which is what a name could never do. Every control follows the cards: the form shows only where the login holds suppliers.directory at edit, which is what the suppliers card applies."
+      "detail": "THE DROP-DOWN IS THE POINT, and it is a plain input with a suggestion list (an HTML datalist), not a select: a new suburb must still be typeable or the first branch in a new area cannot be saved. Fill the list from the distinct suburbs already on this shelter's supplier_locations rows, so it grows as they use it and starts empty rather than wrong. Then branchLabel() in src/lib/suppliers/locations.ts, which decides what every picker reads - today supplier, branch name, branch code - and is the one function to change, because accountSupplierText() calls it and the bills screens read that. Then the thing the field is for: listing or filtering suppliers by suburb, which a branch name could never do. Every control follows the cards: the form shows only where the login holds suppliers.directory at edit."
     }
   ],
   "drvwd": [
