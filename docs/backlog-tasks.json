@@ -1114,11 +1114,9 @@
       "blockedBy": "mtred.1"
     },
     {
-      "state": "decision",
-      "by": "lutan",
       "text": "Land tax has no bill kind and no reminder, and the one in the file was paid 40% late",
-      "since": "2026-12-11",
-      "detail": "Found 2026-12-11 by reading the two government-office receipts after he said 'rates for the properties each year' and then 'Land tax'. He is right about one of the two and the other turns out to be something else. (1) Nam Bo Luang Subdistrict Administrative Organisation, 28/10/2567, 8,198.19 THB: 'Land and building tax 2567 5,733.00 + 40% penalty 2,293.20 + 3 months late surcharge 171.99' - so 2,465.19 of it, 43% on top of the tax, was penalty and interest. The shelter's own Category on that row is 'Unclassified', so the largest avoidable cost in the file is also invisible in their own figures. (2) District Administration Office, 29/10/2568, 500 THB: its description names the Dmax pickup's plate and an annual licence fee on form น.6(3), so that one is the VEHICLE licence, not rates. Three things follow and each needs his word. FIRST, land tax belongs to a PROPERTY, like a utility bill, not to a supplier - and bill_kinds has no kind for it: Utilities' children are water, electricity, internet, phone, gas and waste (0305). Either it is a general bill with a Type of its own, or Utilities gains a seventh child, or it gets a kind of its own outside Utilities. SECOND, land tax is collected by the LOCAL authority for land in its own area, and the import file's six address-derived properties sit in at least four tambons - Pa Daet, Nam Bo Luang, Don Pao, plus Ban Nong Ha and Ban Huai Kaeo whose tambon is not in the file - so there could be up to four separate land-tax bills a year from four different offices, only one of which is in these receipts. THIRD, only ONE land-tax receipt exists in a file covering 2567 to 2569, so either the other years were paid with no receipt kept, are not in this batch, or are unpaid; that is worth knowing before anyone reads a per-property cost from this data."
+      "done": "2026-12-11",
+      "detail": "ANSWERED BY LUTAN, 2026-12-11: 'Let's create a type called government fees' - a new bill kind, not a seventh child of Utilities as recommended. HIS ANSWER IS BETTER THAN THE RECOMMENDATION AND THE REASON IS MEASURABLE: a utility row MUST declare covers_month (import.ts rejects monthMissing), and an annual land tax bill covers no month, so the recommended shape would have rejected the row. A kind the code has never heard of falls through to PLAIN in tailoringOf() - route general, premises OPTIONAL, account OPTIONAL - so a Government fees bill can still name its property, which is what the per-property question wanted, without the utility machinery. TWO ROWS IN THE FILE, 8,698 THB: the land tax (8,198, their Category 'Unclassified') and the Dmax's annual licence (500, their Category 'Vehicle'). The converter maps by Category and neither of those is government-shaped, so THESE TWO ROWS ARE MAPPED BY HAND - trivial at two rows, but it must be written down or they land as Other and Vehicle. NOT THIS: electricity reconnection fees (ค่าธรรมเนียมต่อไฟ) are part of an electricity bill and stay utility; a search for 'fee' catches six of them."
     },
     {
       "text": "Settle the branch names for the eight suppliers that have branch candidates",
@@ -1223,6 +1221,18 @@
       "text": "Decide what happens to the 250 general bills whose Location names no shop",
       "done": "2026-12-11",
       "detail": "Closed by the same answer as the catch-all task above: Ad Hoc Supplier where the receipt has no name printed on it, quarantine for manual entry otherwise. 209 bills quarantine, 32 go to Ad Hoc."
+    },
+    {
+      "state": "buildable",
+      "text": "Add the Government fees kind and hand-map the two rows the converter cannot",
+      "since": "2026-12-11",
+      "detail": "His decision of 2026-12-11. The kind is created in Bills -> Settings like the other four, named exactly 'Government fees' - the importer matches a kind by its LABEL, by exact string equality, so the name in Settings and the name in the file must agree character for character. Keep the key off food, medicine, maintenance, utilities and vet_appointment: a name the code has never heard of falls through to PLAIN (route general, premises and account both optional), which is what this needs. Then the converter: KIND_FOR_CATEGORY in scripts/bills-import-convert.mjs maps their nine Categories, and these two rows are not identifiable by Category - land tax is filed 'Unclassified' and the licence 'Vehicle' - so they need a row-level override on the description (ค่าภาษีที่ดินและสิ่งปลูกสร้าง and ค่าธรรมเนียมใบอนุญาตประจำปี). Two rows, 8,698 THB. Do NOT let the override catch electricity reconnection fees, which carry ค่าธรรมเนียม too and belong to their electricity bill."
+    },
+    {
+      "state": "lutan",
+      "text": "How many of the properties actually get a land-tax bill, and were 2568 and 2569 paid?",
+      "since": "2026-12-11",
+      "detail": "The two halves of the land-tax question his 'government fees' answer does not reach. FIRST, land tax is collected by the LOCAL authority for land in its own area, and the file's six address-derived properties sit in at least four tambons - Pa Daet, Nam Bo Luang, Don Pao, plus Ban Nong Ha and Ban Huai Kaeo whose tambon is not in the file - so there could be up to four bills a year from four offices, and only one is in these receipts. SECOND, only ONE land-tax receipt exists across 2567 to 2569, so the other years were paid with no receipt kept, are not in this batch, or are unpaid. The second matters more than the bookkeeping: the one receipt we have carries 2,465.19 THB of penalty and late interest, 43% on top of the tax, so a year nobody noticed is expensive. **Proof:** a line here saying how many properties are taxed and what happened in 2568 and 2569."
     }
   ],
   "bkmak": [
