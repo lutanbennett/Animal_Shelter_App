@@ -1131,14 +1131,18 @@
       "text": "Round 2 of the review on the single list: Petmart v Pet Mart, three one-letter spellings, three missing Types, 112 rows not yet collapsed",
       "state": "lutan",
       "since": "2026-12-11",
-      "detail": "'Supplier list - FINANCIAL-DATA.xlsx' is on his Desktop. At his ask sheet 1 is the list and nothing else - name, Type, bills, yours? - 148 rows covering all 975 general bills, his 36 and the 112 not yet collapsed, sorted by bills; the spellings, flags and branches are on Matching and Branch candidates. Round 1 took 270 strings to 36 suppliers over 562 bills. **Proof:** built from his own two columns read back out of the Desktop file; the 36 come from a real converter run."
+      "detail": "'Supplier list 2 - petrol merged - FINANCIAL-DATA.xlsx' is on his Desktop (the earlier file was open in Excel, so it could not be overwritten). Sheet 1 is the list and nothing else - name, Type, bills, yours? - 142 rows covering all 975 general bills, his 35 and the 107 not yet collapsed, sorted by bills; spellings, flags and branches are on Matching and Branch candidates. **Proof:** built from his own two columns read back out of the Desktop file, with the petrol decision applied; the supplier rows come from a real converter run."
     },
     {
       "text": "Decide the catch-all suppliers: Petrol Stations, and whether the same device answers the 263 bills that name no shop",
+      "done": "2026-12-11"
+    },
+    {
+      "text": "Apply the catch-all device to the 263 bills that name no shop, now that Petrol Stations has proved it",
       "state": "decision",
       "by": "lutan",
       "since": "2026-12-11",
-      "detail": "His idea, 2026-12-11. Measured: fuel is ~121 bills and 89 of them (74%) are at CHM Petrol Station, the second-largest supplier in the file; PT Petrol is 19 more, so 89% of fuel is at two stations. The real tail is ~15 bills over seven names. RECOMMENDED: keep CHM and PT named, put the rest under one Petrol Stations. Mechanical reason it matters: convert() drops the original Location text once a supplier is matched and keeps it only when nothing matched, so a catch-all loses the station's name from the app's record. The idea generalises, which is the bigger win: a few deliberate catch-alls would answer the 44 strings and 263 bills that name no shop at all (Unprinted cash sale 14, the blacked-out vet clinics), which have been undecided since the file was first read."
+      "detail": "Petrol settled it for fuel: CHM 89 bills and PT 19 stay named, 11 receipt strings became one Petrol Stations row of 13 bills, each one checked against their own Fuel category first. The same shape fits the 44 strings and 263 bills that name no shop at all - Unprinted cash sale 14, the blacked-out vet clinics, 139 bills whose Location is the bare string 'Chiang Mai', and 94 bills giving only a street address. The addresses are different: several match a named supplier's own address in the same file, so they are recoverable rather than catch-all material. What is needed from him is the small set of catch-all names and which group each kind goes to."
     },
     {
       "text": "Settle the branch names for the eight suppliers that have branch candidates",
