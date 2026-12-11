@@ -1305,6 +1305,18 @@
       "since": "2026-12-11",
       "detail": "The water references came off the receipts, but nothing says the electricity accounts are all there. Overlaps #mtred's meter-number task - take them in one ask, not two.",
       "blockedBy": "mtred.1"
+    },
+    {
+      "state": "buildable",
+      "text": "NOT ONE of the 1,133 rows carries a photo_filename, so the upload would create 1,133 bills with no photograph attached",
+      "since": "2026-12-11",
+      "detail": "Measured 2026-12-11 by running every row of bills-import-FINANCIAL-DATA.csv against the importer's own non-database rules. THE GOOD NEWS FIRST, because it is most of the file: zero problems on destination, kind, amount, date, covers_month or cell count - 1,133 of 1,133 clean, including the Thai BE dates and the 156 utility rows that must declare a month. The one failure is total: the photo_filename column is EMPTY ON EVERY ROW, and import.ts attaches a photograph by matching that column against the photos already uploaded to the Bills inbox (attachments with owner_type = bill_inbox). So the upload as it stands creates 1,133 bills and attaches nothing. The photographs are the evidence - they are the reason a quarantined bill can be tagged by a person at all, and without them his queue of 173 is a list of amounts with nothing to look at. WHY IT IS NOT A SMALL FIX: their spreadsheet has six columns (Date, Date (Thai BE), Category, Description, Location, Amount) and NO filename column at all, so there is nothing for the converter to copy. Only 26 of the 1,134 rows name an image anywhere, inside the free-text Description ('items on IMG_5358'), across 28 distinct names - about 2%. So 98% of the rows have no stated link to a photograph and the matching has to come from somewhere else: the Drive folder's own structure, the file dates against the bill dates, or a person. THIS IS THE LARGEST REMAINING UNKNOWN ON THE DATA SIDE and it needs the Drive of photographs read before anyone can size it - how the folders are arranged, whether the filenames carry dates, and how many photographs there even are against 1,133 bills."
+    },
+    {
+      "state": "lutan",
+      "text": "Name the properties: the file has SIX address groups, not the four the plan assumed",
+      "since": "2026-12-11",
+      "detail": "The converter's own places.csv derives six properties from the 145 placeable utility bills, and every 'place name to use' is still blank: Ban Nong Ha 66 bills, 125/30 Moo 12 Pa Daet 21, 40 Moo 5 Nam Bo Luang 19, 125/9 Moo 12 Pa Daet 18, Don Pao Mae Wang 11, Ban Huai Kaeo 10. The creation task below says four, which was an assumption, and the two Pa Daet house numbers 125/30 and 125/9 are the likely reason - they may be one property with two meters, or two properties, and only he knows. Every utility bill matches its property by EXACT STRING EQUALITY on the name, so the names he gives are the names that must be created, spelled identically. **Proof:** .local/bills-journey-PERSONAL-DATA/bills-import-FINANCIAL-DATA.csv.places.csv, six rows, third column blank."
     }
   ],
   "bkmak": [
@@ -1320,6 +1332,27 @@
       "text": "Fix it in BillsInbox and prove it by driving the screen, not by reading the code",
       "since": "2026-12-11",
       "detail": "src/app/bills/BillsInbox.tsx, accountChoices at lines 258-262. The proof has to be a driven one: create a bill account with its kind set to Food, sign in with a login holding the card that files a general bill, open the inbox on a cleaning-products bill and read the dropdown back - scripts/lib/driven-session.mjs loads the cookies into headless Chrome, as CLAUDE.md requires for anything that presses something. Reading the filter and reasoning about it is what missed this in the first place. Whatever shape is chosen, the control still follows the cards: it shows only where the login may already file that bill, which is the activity the inbox's own save asks."
+    }
+  ],
+  "subrb": [
+    {
+      "state": "decision",
+      "by": "lutan",
+      "text": "Free text or a per-shelter lookup list for the suburb, and what to call the field",
+      "since": "2026-12-11",
+      "detail": "Free text is one column and one input; it drifts the first time somebody types 'Sansai', and grouping then fails silently. A per-shelter lookup list cannot drift and 0403 already made seven lists per-shelter, so an eighth is a known shape. Recommend the lookup. The naming matters as much: 'suburb' is not a Thai administrative level - San Sai is a district and Nong Khwai a sub-district - so recommend one loose 'suburb / area' field in his own words rather than separate tambon and amphoe boxes, which would leave the next person guessing which to fill."
+    },
+    {
+      "state": "buildable",
+      "text": "Schema PR: the suburb column (or list) on supplier_locations, address untouched",
+      "since": "2026-12-11",
+      "detail": "supplier_locations (0510) gains the field; address, map_url and phone are unchanged and keep inheriting from the supplier when null, as 0510's own comment says. Additive and harmless to code that does not know about it. If the lookup list is chosen it also wants shelter_id, the current_shelter_id() default and 0392's three restrictive policies, exactly as 0403 did for the other seven - copy that migration rather than inventing the shape."
+    },
+    {
+      "state": "buildable",
+      "text": "Show it: the branch form, the branch label, and a list of what we buy in one suburb",
+      "since": "2026-12-11",
+      "detail": "Three places. The branch form under /management/suppliers gains the field. branchLabel() in src/lib/suppliers/locations.ts decides what every picker reads - today supplier, branch name, branch code - and this is the one function to change, because accountSupplierText() calls it and the bills screens read that. Then the thing the field is actually for: listing or filtering suppliers by suburb, which is what a name could never do. Every control follows the cards: the form shows only where the login holds suppliers.directory at edit, which is what the suppliers card applies."
     }
   ]
 }

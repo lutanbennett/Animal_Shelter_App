@@ -282,5 +282,6 @@
   "tnstl": "Requests stall in the tunnel",
   "phorg": "Original-size photos never cached",
   "bbase": "Base data before the bills upload",
-  "bkmak": "Supplier hidden by its account kind"
+  "bkmak": "Supplier hidden by its account kind",
+  "subrb": "Suburb on a supplier branch"
 }
