@@ -172,19 +172,19 @@
       "state": "buildable",
       "text": "Schema PR: two small tables keyed on the login, one for pinned cards and one for recent visits",
       "since": "2026-12-11",
-      "detail": "Nothing in the codebase stores either today. Both are per-login, not per-role, because a favourite belongs to a person. Keep them additive and harmless to code that does not know about them, as the house rule asks, and let the pin table store a CARD KEY rather than a path - a card is what he said he wants to pin (\"their favourite functions from the cards\") and a path would rot the day a page moves. The recent table stores a route path with a timestamp and is capped per login, so it cannot grow without bound; decide the cap in the PR and say why."
+      "detail": "Nothing in the codebase stores either today. Both are per-login, not per-role, because a favourite belongs to a person. Keep them additive and harmless to code that does not know about them, as the house rule asks, and let the pin table store a CARD KEY rather than a path - a card is what he said he wants to pin (\"their favourite functions from the cards\") and a path would rot the day a page moves. The recent table stores a route path with a timestamp and is capped per login, so it cannot grow without bound; decide the cap in the PR and say why. SCOPE, HIS ANSWER 2026-12-11: Admin's home page only - 'Other roles are narrow and only have a few cards allocated'. That does not change the tables, which stay keyed on the login rather than on Admin, because a table that knows about Admin would have to be rebuilt the day the feature is offered to another role."
     },
     {
       "state": "buildable",
-      "text": "Pinned favourites on the home page, re-checked against the cards at render and saying so when a pin has gone",
+      "text": "Pinned favourites on ADMIN'S home page, re-checked against the cards at render",
       "since": "2026-12-11",
-      "detail": "The pin list is drawn through the same cardTilesFor()/can() path as the tiles, never from what was stored, so a pin can never become a door. The part that needs writing rather than copying: when a stored pin no longer resolves - the card was taken away, the page retired - the screen must SAY so instead of quietly drawing one tile fewer. CLAUDE.md names the silent version as how faults come out of nowhere, and a pin is worse than a tile because the person chose it and will look for it. Admin never loses cards, so this is only visible on other roles, which is itself an argument for building it for every role."
+      "detail": "His answer of 2026-12-11 is Admin's home page only, and it makes this smaller. Drawing the section for perms.isAdmin is a placement choice, not a permission one - Admin already opens every page - so it never touches the card system. The pin list is still drawn through cardTilesFor()/can() rather than from what was stored, so a stored pin can never become a door if the feature is later offered elsewhere. The silent-vanish worry mostly falls away too, because Admin holds no cards and never loses any: what remains is a page retired or a card deleted from the catalogue, which still leaves a pin pointing at nothing, so a pin that no longer resolves must say so rather than quietly draw one tile fewer."
     },
     {
       "state": "buildable",
-      "text": "Recently used: the pages and functions this login last visited, filtered by the cards at render",
+      "text": "Recently used on Admin's home page: the pages and functions this login last visited",
       "since": "2026-12-11",
-      "detail": "73 entries in the route registry, so the raw list is cheap; the questions are how many to show, whether a page visited once a month ago is worth a slot, and whether a resident-scoped page (a particular animal's medical records) counts as a visit worth repeating. Recommend: the last five distinct routes, registry pages only to start with, and canOpen() asked again at render so a route whose card has gone is simply not listed."
+      "detail": "Admin's home page only, his answer of 2026-12-11. Admin may open roughly sixty pages against the 73 in the route registry, which is exactly why a recent list is worth more here than anywhere else. The open questions are how many to show, whether a page visited once a month ago deserves a slot, and whether a resident-scoped page (a particular animal's medical records) counts as a visit worth repeating. Recommend the last five distinct routes, registry pages only to start with, and canOpen() asked again at render."
     },
     {
       "state": "parked",
