@@ -10,6 +10,9 @@ import { useI18n } from "@/lib/i18n/I18nProvider";
 import { useWriteCall } from "@/lib/use-write-form";
 import { monthInputValue } from "@/lib/bills/utility";
 import { recordUtilityBill } from "./actions";
+import { findLookalikeBills, type Lookalike } from "../actions";
+import { VatField } from "../VatField";
+import { LookalikeWarning } from "../LookalikeWarning";
 
 const inputClass =
   "rounded border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/40";
@@ -32,6 +35,8 @@ export function UtilityForm({ kinds, places, accounts, today }: { kinds: Kind[];
   const [precision, setPrecision] = useState<DatePrecision>("day");
   const [month, setMonth] = useState(monthInputValue(today));
   const [note, setNote] = useState("");
+  const [vat, setVat] = useState("");
+  const [lookalikes, setLookalikes] = useState<Lookalike[] | null>(null);
   const [opening, setOpening] = useState("");
   const [closing, setClosing] = useState("");
   const [units, setUnits] = useState("");
@@ -51,16 +56,25 @@ export function UtilityForm({ kinds, places, accounts, today }: { kinds: Kind[];
     if (units === "" && o.trim() !== "" && c.trim() !== "" && Number.isFinite(on) && Number.isFinite(cn) && cn >= on) setUnits(String(Math.round((cn - on) * 1000) / 1000));
   };
 
-  const save = () =>
+  const save = (confirmed = false) =>
     startTransition(async () => {
       setMessage(null);
-      const result = await write((id) => recordUtilityBill({ kindId, premisesId, accountId, amount, date, datePrecision: precision, coversMonth: month, note, reading: { opening, closing, units, label: unitLabel, rate } }, id));
+      setLookalikes(null);
+      if (!confirmed) {
+        const found = await findLookalikeBills("utility", { kindId, accountId, amount, date, datePrecision: precision });
+        if (found.length > 0) {
+          setLookalikes(found);
+          return;
+        }
+      }
+      const result = await write((id) => recordUtilityBill({ kindId, premisesId, accountId, amount, vat, date, datePrecision: precision, coversMonth: month, note, reading: { opening, closing, units, label: unitLabel, rate } }, id));
       if (!result.ok) {
         setMessage({ ok: false, text: result.error });
         return;
       }
       setMessage({ ok: true, text: u.recorded });
       setAmount("");
+      setVat("");
       setNote("");
       setOpening("");
       setClosing("");
@@ -140,6 +154,7 @@ export function UtilityForm({ kinds, places, accounts, today }: { kinds: Kind[];
             className={`${inputClass} w-36`}
           />
         </label>
+        <VatField gross={amount} value={vat} onChange={setVat} />
         <label className="flex min-w-0 flex-1 basis-48 flex-col gap-1 text-sm font-medium text-muted">
           {t.bills.page.note}
           <input value={note} onChange={(e) => setNote(e.target.value)} className={`${inputClass} w-full`} />
@@ -171,10 +186,11 @@ export function UtilityForm({ kinds, places, accounts, today }: { kinds: Kind[];
         </div>
       </fieldset>
       <div>
-        <ActionButton variant="primary" icon={ACTION_ICONS.save} disabled={pending} onClick={save}>
+        <ActionButton variant="primary" icon={ACTION_ICONS.save} disabled={pending} onClick={() => save()}>
           {u.save}
         </ActionButton>
       </div>
+      {lookalikes && <LookalikeWarning matches={lookalikes} route="utility" pending={pending} onNo={() => setLookalikes(null)} onYes={() => save(true)} />}
       {message && (
         <p role="status" className={`text-sm ${message.ok ? "text-success" : "text-danger"}`}>
           {message.text}

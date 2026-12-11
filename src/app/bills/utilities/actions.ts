@@ -33,7 +33,7 @@ async function wrapped<R extends object>(
 }
 
 /** premisesId and accountId are "" when none is chosen. coversMonth is a month input value ("2026-10"). */
-export type UtilityDetails = { kindId: string; premisesId: string; accountId: string; amount: string; date: string; datePrecision?: DatePrecision; coversMonth: string; note: string; reading?: ReadingInput };
+export type UtilityDetails = { kindId: string; premisesId: string; accountId: string; amount: string; /** VAT printed on the invoice, blank when none; the gross stays in amount. */ vat?: string; date: string; datePrecision?: DatePrecision; coversMonth: string; note: string; reading?: ReadingInput };
 
 /** The optional meter reading typed on the bill form. Every field may be blank; a blank reading saves nothing. */
 export type ReadingInput = { opening: string; closing: string; units: string; label: string; rate: string };
@@ -67,6 +67,10 @@ async function utilityRow(
   const amount = parseBahtAmount(input.amount);
   if (!amount.ok) return { error: e.costInvalid };
   if (amount.value == null) return { error: e.amountNeeded };
+  const vat = parseBahtAmount(input.vat);
+  if (!vat.ok) return { error: e.costInvalid };
+  // Only "VAT more than the whole bill" is refused; 7/107 is a hint on the form and never decides what is saved (0519).
+  if (vat.value != null && vat.value > amount.value) return { error: e.vatTooBig };
   const covers = coversMonthDate(input.coversMonth);
   if (!covers) return { error: e.monthNeeded };
   if (!input.kindId) return { error: e.kindNeeded };
@@ -90,6 +94,7 @@ async function utilityRow(
       premises_id: input.premisesId || null,
       account_id: input.accountId || null,
       amount: amount.value,
+      vat_amount: vat.value,
       ...dateCols,
       covers_month: covers,
       note: input.note.trim() || null,
