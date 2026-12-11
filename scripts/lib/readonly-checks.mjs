@@ -536,6 +536,33 @@ export const CHECKS = {
       `Suppliers: ${r.suppliers_live} live, ${r.suppliers_archived} archived`,
     ],
   },
+  "supplier-names": {
+    asks:
+      "Which suppliers does the database hold, when was each created, how many branches has it, and do any two live names normalise to the same thing? Names and dates only: no address, phone or spend. Wanted because a bulk load can create a second row for a supplier that was already there under another spelling (#bbase).",
+    sql: `select json_build_object(
+        'rows', (select coalesce(json_agg(json_build_object(
+              'name', s.name,
+              'created', to_char(s.created_at, 'YYYY-MM-DD HH24:MI'),
+              'archived', s.archived_at is not null,
+              'branches', (select count(*) from supplier_locations l where l.supplier_id = s.id))
+            order by s.created_at, lower(s.name)), '[]'::json) from suppliers s),
+        'duplicates', (select coalesce(json_agg(d.g), '[]'::json) from (
+              select json_build_object('norm', norm, 'names', json_agg(name order by name)) as g
+              from (select name, regexp_replace(lower(name), '[^[:alnum:]]', '', 'g') as norm
+                      from suppliers where archived_at is null) n
+              group by norm having count(*) > 1 order by norm) d))`,
+    render: (r) => [
+      `${r.rows.length} supplier row(s); ${r.rows.filter((s) => s.archived).length} archived`,
+      ...r.rows.map(
+        (s) =>
+          `  ${s.created}  ${s.archived ? "ARCHIVED " : ""}${s.name}${s.branches ? ` (${s.branches} branch${s.branches > 1 ? "es" : ""})` : ""}`,
+      ),
+      r.duplicates.length
+        ? `${r.duplicates.length} name(s) shared by two live rows once spacing and punctuation are ignored:`
+        : "No two live names normalise to the same thing.",
+      ...r.duplicates.map((d) => `  SAME: ${d.names.join(" | ")}`),
+    ],
+  },
   "table-policy-commands": {
     asks: "For each public table with row security on, which commands (select/insert/update/delete) have no policy that can answer true for anyone? A policy counts as live when it resolves through has_permission(), is_admin() or a row test; one that only calls a function known to be false, or has no policy at all, does not. (Table and command names only.)",
     // RLS denies by default, so a command with no live policy is refused for everyone, Admin included (Admin's bypass runs inside
