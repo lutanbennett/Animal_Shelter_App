@@ -1489,9 +1489,14 @@
     },
     {
       "text": "APPLY 0522 TO PRODUCTION - it is merged but NOT applied, so the fault is still live for Lutan on lannacareforanimals.org",
-      "state": "buildable",
+      "detail": "APPLIED BY RELEASE 0.56.0, not by this session. The release manager cut #2304 (eb2d4c5bd) and applied the migrations to all three databases. VERIFIED from the main checkout 2026-12-11: apply-migrations.mjs --status --env production now reports 523 applied, 0 PENDING, against origin/main eb2d4c5bd, and every recorded checksum still matches. WORTH KNOWING: the fault is fixed by the MIGRATION ALONE and does not wait on the production Worker deploy. The screen reads private.translation_queue, which 0522 now filters by shelter, so the foreign rows stop being listed as soon as the database has it. The Worker deploy carries the code half - the four distinct messages that replaced the one notFound string - which improves what a future failure SAYS but is not what makes saving work.",
+      "done": "2026-12-11"
+    },
+    {
+      "text": "Press Save & approve on a listed translation on lannacareforanimals.org and confirm it saves and reads back",
+      "state": "lutan",
       "since": "2026-12-11",
-      "detail": "MEASURED 2026-12-11 from the main checkout: `apply-migrations.mjs --status --env production` reports 522 applied, 1 pending, and the pending file is 0522_translation_queue_scoped_by_shelter.sql. So PR 2303 fixed the code and the schema fix has not reached the database Lutan uses. Until it is applied, Save & approve still refuses the 26 trial-1 rows the screen lists. Run it bare from the main checkout (no cd prefix, no pipes) - a worktree cannot. Then prove it by pressing Save & approve on a listed row, not by the command exiting 0."
+      "detail": "HIS HANDS, and it cannot be delegated: production sign-in is Google-only, so no session can sign in as a production user to press it. Everything else is done - the code merged in PR 2303 and 0522 is applied to production by release 0.56.0 (verified: 523 applied, 0 pending against eb2d4c5bd). WHAT TO EXPECT: the page should stop listing the 26 trial-1 rows entirely, because 0522 filters the view the screen reads. Six open rows are Lanna own (1 site page, 2 shelter friends, 3 fundraising events) and those should save. IF A LANNA ROW STILL REFUSES, something else is in play and the item reopens - that is the whole reason this step is not being ticked on reasoning."
     }
   ],
   "supdp": [
