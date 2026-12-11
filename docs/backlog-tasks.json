@@ -1140,8 +1140,7 @@
     },
     {
       "text": "Count what production actually holds, and make it repeatable: premises, bill_kinds, bill_accounts, suppliers, supplier_locations",
-      "state": "buildable",
-      "since": "2026-12-11",
+      "done": "2026-12-11",
       "detail": "No read-only check names any of these five, so the counts cannot be stated today without an ad-hoc production read, which is refused. Add one named check to scripts/lib/readonly-checks.mjs (counts only, live vs archived) so this item can be measured rather than argued. 13 live suppliers is the one figure that can be read today, from supplier-vendor-rows."
     },
     {

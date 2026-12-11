@@ -767,6 +767,19 @@ export const CHECKS = {
       ...r.rows.map((x) => `   ${x.code} died ${x.died ?? "unknown"}; archived ${x.archived_at ?? "NOT SET"}; summary ${x.summary ? "yes" : "NO"}; index ${x.index ? "yes" : "NO"}; placements ${x.placements}`),
     ],
   },
+  "bill-tables-counts": {
+    asks: "How many rows does the database hold in premises, bill_kinds, bill_accounts, suppliers and supplier_locations? Counts only, REPORT-ONLY: it asserts no figure (nobody has measured production yet, and a guessed number would go red on its first run) and says nothing about access. Wanted before the bill upload pushes rows at production (#bbase task 7).",
+    sql: `select json_build_object(
+        'premises', (select count(*) from premises),
+        'bill_kinds', (select count(*) from bill_kinds),
+        'bill_accounts', (select count(*) from bill_accounts),
+        'suppliers', (select count(*) from suppliers),
+        'supplier_locations', (select count(*) from supplier_locations))`,
+    render: (r) => [
+      `premises ${r.premises}; bill_kinds ${r.bill_kinds}; bill_accounts ${r.bill_accounts}; suppliers ${r.suppliers}; supplier_locations ${r.supplier_locations}.`,
+      "Report only: no figure is asserted.",
+    ],
+  },
 };
 
 /** Wrap one check in a read-only transaction. The result rides out in an exception message, as the harnesses do. */
