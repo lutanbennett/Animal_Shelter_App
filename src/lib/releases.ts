@@ -74,6 +74,7 @@ export const unreleased: ReleaseNote[] = [
   "A utility bill can now carry its meter reading (opening, closing, units used, unit and price per unit), all optional, and the Utility bills page shows consumption by property, month by month.",
   "A bill for food, medicine or a vet visit can now be filed on its own, without a delivery, visit or job attached, and keeps its category. The bills import takes a description column, and any bill can carry a place and supplier.",
   { text: "The storage figure on the Status page now shows a full count of the files your shelter has stored, with the date it was counted, rather than saying a full count has not been done.", admin: true },
+  "Filing a bill in the Bills inbox: a supplier account set up for one kind of bill (say Food) no longer disappears when you file a different kind (say Cleaning products). It is listed under its own heading, Set up for another kind of bill, with its kind beside it.",
 ];
 
 /** Newest first. */
