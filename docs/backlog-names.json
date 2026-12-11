@@ -283,5 +283,7 @@
   "phorg": "Original-size photos never cached",
   "bbase": "Base data before the bills upload",
   "bkmak": "Supplier hidden by its account kind",
-  "subrb": "Suburb on a supplier branch"
+  "subrb": "Suburb on a supplier branch",
+  "drvwd": "Drive warning says token, links nowhere",
+  "2stnm": "Authenticator window keyed on a name"
 }
