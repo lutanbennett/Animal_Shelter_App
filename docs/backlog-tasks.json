@@ -939,9 +939,16 @@
       "done": "2026-12-11"
     },
     {
-      "state": "person",
-      "text": "The meter numbers for each property and utility, for bill_accounts.account_ref - not in the spreadsheet, so they come from the shelter or off the bill photographs",
-      "since": "2026-12-10"
+      "state": "event",
+      "since": "2026-12-11",
+      "text": "The meter numbers come off the invoice photographs - his answer, so this waits on the invoices, not on the shelter",
+      "detail": "ANSWERED BY HIM 2026-12-11: 'we will extract these from the actual invoices when we get them.' So it is NOT a question for the shelter and it is not his hands either - it waits on the bill photographs arriving, which is the Drive access on #bldat and then the import on #blimp. HE IS RIGHT, AND A CHECK RUN THE SAME DAY NEARLY CONCLUDED THE OPPOSITE, SO THE EVIDENCE IS WORTH KEEPING. The spreadsheet descriptions are full of the word 'meter' followed by a number - 62 of the 156 utility rows - and that looks at first like the meter numbers already being in the data. THEY ARE READINGS, NOT NUMBERS, and the arithmetic proves it: 'Water - meter 3858 read 31/08/67, 3850 read 30/07/67, 8 units used' is 3858 minus 3850 equals the 8 units it states, and 'meter 0936 read 31/08/67, 0936 read 31/07/67, 0 units used' is the same meter face twice with the zero units it states. So 'meter 0936' means the meter READS 0936. THE METER NUMBER IS ON THE INVOICE AND NOWHERE ELSE, exactly as this task said and exactly as he answered."
+    },
+    {
+      "state": "buildable",
+      "since": "2026-12-11",
+      "text": "Import the readings the spreadsheet DOES hold - 45 rows with both meter faces, 89 with a unit count",
+      "detail": "SPLIT OUT 2026-12-11 and buildable today, which is the useful half of his answer. The meter NUMBER waits on the invoices, but THE READINGS ARE ALREADY IN THE HISTORY: of the 156 utility rows, 45 carry both meter faces (an opening and a closing), 89 carry a unit count with no faces, and 22 carry neither. THAT IS EXACTLY THE SHAPE 0516 WAS WRITTEN FOR - meter_readings.opening, .closing and .units are each nullable, and the migration's own comment says so: 'opening/closing/units are each nullable because the shelter's history holds \"8 units used\" with no meter faces; a row must hold a closing reading or a unit count.' So the importer can populate meter_readings from the descriptions as it loads the utility bills, rather than leaving the table empty until somebody types readings off 156 photographs. THREE DESCRIPTION FORMS TO PARSE, all present in the file: 'meter X read <date>, Y read <date>, N units used @rate = total'; 'meter X to Y = N units'; and 'water: meter X on <date>, previous Y on <date>, N units'. A row that parses to neither a closing reading nor a unit count is left without a meter_readings row, which the schema permits - a bill with no reading simply has no row. The row hangs off the ACCOUNT, and the account's meter number stays null until the invoices arrive, so nothing here is blocked by the task above."
     }
   ],
   "shcon": [
