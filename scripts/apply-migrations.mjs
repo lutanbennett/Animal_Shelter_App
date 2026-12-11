@@ -286,10 +286,30 @@ async function columnExists() {
 let hasChecksum = await columnExists();
 
 // The SQL a recorded checksum should match: origin/main's copy, else this checkout's (a schema-first file not merged yet).
+// One git process for every blob (519 separate `git show` calls took minutes on Windows).
+let mainSqlByName = null;
+function loadMainSql() {
+  mainSqlByName = new Map();
+  const r = spawnSync("git", ["cat-file", "--batch"], {
+    input: mainFiles.map((n) => `${mainBlobs.get(n)}\n`).join(""),
+    maxBuffer: 512 * 1024 * 1024,
+  });
+  if (r.status !== 0) return;
+  const buf = r.stdout;
+  let at = 0;
+  for (const name of mainFiles) {
+    const eol = buf.indexOf(10, at);
+    const [, type, size] = buf.toString("utf8", at, eol).split(" ");
+    if (type !== "blob") return;
+    const end = eol + 1 + Number(size);
+    mainSqlByName.set(name, buf.toString("utf8", eol + 1, end));
+    at = end + 1;
+  }
+}
 function currentSql(name) {
   if (mainBlobs.has(name)) {
-    const r = spawnSync("git", ["show", `origin/main:${MIGRATIONS_DIR}/${name}`], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
-    if (r.status === 0) return r.stdout;
+    if (!mainSqlByName) loadMainSql();
+    if (mainSqlByName.has(name)) return mainSqlByName.get(name);
   }
   return files.includes(name) ? readFileSync(join(MIGRATIONS_DIR, name), "utf8") : null;
 }
