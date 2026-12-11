@@ -361,14 +361,12 @@
       "text": "Addendum read at workspace.google.com/terms/ai-tools; parts 0, 3 and 4 settled"
     },
     {
-      "state": "buildable",
       "text": "Read the GWS API Policies and the Google APIs Terms of Service, which the Addendum incorporates and nobody has read",
-      "since": "2026-12-10"
+      "done": "2026-12-11"
     },
     {
-      "state": "buildable",
       "text": "Classify each Drive caller as AI-driven or not, upload-blood-work.mjs included",
-      "since": "2026-12-10"
+      "done": "2026-12-11"
     },
     {
       "state": "decision",
@@ -389,6 +387,11 @@
       "text": "Build the Pi arrival step, before any model is switched on",
       "blockedBy": "wsadd.4",
       "since": "2026-12-10"
+    },
+    {
+      "state": "buildable",
+      "text": "Read the Drive API Terms and Drive Program Policies (linked from the GWS policy page) and the policy page's Drive-scope \"backup to Drive\" line in context; then say who runs each script marked not established in docs/decisions/2026-12-11-gws-api-policies-read.md",
+      "since": "2026-12-11"
     }
   ],
   "mulng": [
