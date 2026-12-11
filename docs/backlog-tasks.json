@@ -493,7 +493,8 @@
     {
       "state": "lutan",
       "text": "One Google sign-in on https://trial-1.cooperjaidee.org",
-      "since": "2026-12-09"
+      "since": "2026-12-09",
+      "detail": "Everything that press depends on is in place, re-measured on production 2026-12-11: trial-1 exists, is flagged as a trial, carries 51 sample rows and has trial-1.cooperjaidee.org attached (node scripts/list-shelters.mjs --env production). And the first-sign-in path is already right: a Google sign-in holding no role is signed out with ?error=no_role and told 'This account doesn't have access yet. If you're new, an administrator has been told and will approve you', which is true - the login becomes an access request that Settings -> Security lists and System status counts, so he will see himself waiting and can give the role. NOTHING IS BUILDABLE ON THIS ITEM. **Proof:** sign in at https://trial-1.cooperjaidee.org with a Google account, then look at Settings -> Security on that shelter and give the login a role."
     }
   ],
   "el9zw": [
@@ -1339,6 +1340,46 @@
       "text": "Show it: the branch form, the branch label, and a list of what we buy in one suburb",
       "since": "2026-12-11",
       "detail": "Three places. The branch form under /management/suppliers gains the field. branchLabel() in src/lib/suppliers/locations.ts decides what every picker reads - today supplier, branch name, branch code - and this is the one function to change, because accountSupplierText() calls it and the bills screens read that. Then the thing the field is actually for: listing or filtering suppliers by suburb, which is what a name could never do. Every control follows the cards: the form shows only where the login holds suppliers.directory at edit, which is what the suppliers card applies."
+    }
+  ],
+  "drvwd": [
+    {
+      "state": "buildable",
+      "text": "Rewrite the two shelter-facing strings without jargon, and move the thrown one into the dictionaries",
+      "since": "2026-12-11",
+      "detail": "The headline is t.admin.landing.drive.notConnected and its sibling .failed; both must stop saying 'token' and must differ, because never-connected wants Connect and stopped-working wants Reconnect. The sub-line is harder and is the real fix: it comes from result.detail, which for a shelter that never connected is the message of a DriveCredentialsError thrown in src/lib/google/shelter-drive-decide.ts - a hard-coded English literal that th.ts cannot carry. Give that case its own dictionary string and let the thrown message stay in the logs where it belongs. Google's own text, the other source of result.detail, is a separate question: it is genuinely useful to whoever debugs a broken connection and genuinely meaningless to a shelter manager, so decide whether it stays and under what heading."
+    },
+    {
+      "state": "buildable",
+      "text": "Add the link to Settings -> Google connection, drawn only where it can be pressed",
+      "since": "2026-12-11",
+      "detail": "The page is src/app/admin/google-connection/page.tsx, Admin-only by requireAdminUser, and /admin/google/start asks perms.isAdmin. So the link follows the same rule the control does and must not be drawn for a login that would be refused at the other end - the button rule of CLAUDE.md, read from the page's own guard rather than guessed. One placement note: DriveStatus renders both on the Settings landing and on the google-connection page itself, where a link to the page you are already on is noise; pass it in rather than hard-coding it inside the component."
+    },
+    {
+      "state": "buildable",
+      "text": "Correct the alert mail's reconnectDrive instruction, which names a page the control left",
+      "since": "2026-12-11",
+      "detail": "src/lib/i18n/dictionaries/en.ts, the reconnectDrive action text, and its th.ts twin: 'An admin opens Settings, finds \"Photo storage (Google Drive)\" under \"Connect your Google account\", and presses \"Connect again\"'. #gconn moved both connect controls off the Settings front page onto /admin/google-connection behind a tile, so that instruction describes a screen that no longer exists. It is the one action in alerts.ts marked as the shelter's own to fix, and it is mailed at the moment Drive has broken, so a wrong instruction costs them the recovery. Check the Thai string says the same thing after the change."
+    }
+  ],
+  "2stnm": [
+    {
+      "state": "buildable",
+      "text": "Open the window on roles.is_admin instead of role.key, and let givableRole carry the flag",
+      "since": "2026-12-11",
+      "detail": "src/app/admin/security/actions.ts: givableRole() selects id, key, name, labels from roles - add is_admin, and change the two places that test role.key === 'admin' to test the flag. Read the whole file while in there: there is more than one role.key comparison and they do not all mean the same thing, which is why the registry's notAccess entry for this file does not settle this line. Nothing about who may press anything changes; this is the same decision asked of the column that owns it since 0277."
+    },
+    {
+      "state": "buildable",
+      "text": "Prove it with a shelter whose Admin role is NOT named admin",
+      "since": "2026-12-11",
+      "detail": "The reason this has never been caught is that every shelter is seeded with key = 'admin' (0415), so a test that uses a seeded shelter proves nothing. Make a role with is_admin true and some other key, create a login carrying it, and read back that app_metadata.two_step_setup_until was set. Drive it rather than reason about it: dev-signin.mjs plus scripts/lib/driven-session.mjs, as CLAUDE.md requires for anything that presses something."
+    },
+    {
+      "state": "buildable",
+      "text": "Say something when a login reaches the second step with no way to enrol",
+      "since": "2026-12-11",
+      "detail": "The deeper fault is the silence, and it outlives the name bug: any login that reaches /admin/security/verify with no approved factor and no open window is stuck, and the page does not say so or tell them who can open it. That is true today for a login whose window expired - SETUP_WINDOW_MS is three days. One sentence naming what is needed and who can give it would turn a dead end into an instruction. Worth doing even if the rename case never happens."
     }
   ]
 }
