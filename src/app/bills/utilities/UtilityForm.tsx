@@ -191,7 +191,6 @@ export function UtilityForm({ kinds, places, accounts, today }: { kinds: Kind[];
         </ActionButton>
       </div>
       {lookalikes && <LookalikeWarning matches={lookalikes} route="utility" pending={pending} onNo={() => setLookalikes(null)} onYes={() => save(true)} />}
-      {lookalikes && <LookalikeWarning matches={lookalikes} route="utility" pending={pending} onNo={() => setLookalikes(null)} onYes={() => save(true)} />}
       {message && (
         <p role="status" className={`text-sm ${message.ok ? "text-success" : "text-danger"}`}>
           {message.text}
