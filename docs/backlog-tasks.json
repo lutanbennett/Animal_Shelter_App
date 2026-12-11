@@ -579,28 +579,6 @@
       "blockedBy": "drtre.3"
     }
   ],
-  "icnlf": [
-    {
-      "text": "Prove the three Product site folders are unreferenced on production, then they can go",
-      "done": "2026-12-11",
-      "detail": "Proved on production the same day with an instrument that already existed: node scripts/check-drive-leftovers.mjs --env production --map drive-move-map.production.lanna.jsonl, read-only, the map left in the main checkout by the 2026-12-05 move. It reports 'platform_content.drive_file_id: 2 platform ids, 0 still an id in the shelter's tree' - the check written for #pdsit, whose own comment says that after the product-site move this is 0 and the check goes green. It is 0, so the product site's two files are not in the shelter's Drive and nothing the platform serves depends on those folders. With the 2026-12-05 pass that cleared Home screen icons, every platform folder in the shelter's tree is proved unreferenced by the thing that created it. The residual, stated honestly: this proves the PLATFORM does not reference them, not that no shelter row points at a file inside one; the same run lists 1,544 ids that are not copies, which is expected after the move but is reported as counts rather than ids."
-    },
-    {
-      "done": "2026-12-09",
-      "text": "Blocker closed: #pdsit is ticked, and cooperjaidee.org serves its picture from /platform/photo/... as 200 image/jpeg through the platform identity"
-    },
-    {
-      "text": "Sign in to the foundation account and LOOK, change nothing: does Drive root still hold Home screen icons and Product site, and does it own the Lanna Care - Dev project?",
-      "done": "2026-12-11",
-      "detail": "The Drive half is answered and acted on: Lutan deleted the platform copies from the lannacare tree on 2026-12-11 and purged the bin, having first had check-drive-leftovers.mjs report 0 platform ids still in the shelter's tree. The icons page works. The Cloud half - whether that account owns Lanna Care - Dev - is not a question of its own; it is the thing the retire decision below turns on, so it lives there."
-    },
-    {
-      "state": "lutan",
-      "since": "2026-12-09",
-      "text": "Retire lannaanimalfoundationbwm@gmail.com, or say what is still in it",
-      "detail": "The last thing on this item. Its Drive no longer matters - the copies are deleted - so what is left is whether anything ELSE lives in that account. The one thing known to ask: does it own the Lanna Care - Dev Google Cloud project, which #gcln7's old sign-in client may sit in, and which was the only way back from the Drive move. Check console.cloud.google.com signed in as that account; if the project is not there, nothing else is known to hold the account open. **Proof:** the account closed, or a line here naming what is still in it."
-    }
-  ],
   "s0jgi": [
     {
       "state": "person",
