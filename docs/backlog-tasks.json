@@ -1441,5 +1441,17 @@
       "text": "Read it in BillsInbox and UtilityForm, keeping #2296's optgroup as the escape hatch",
       "detail": "KEEP THE GROUPING THAT SHIPPED IN #2296 - accounts for other kinds listed below under 'Set up for another kind of bill' - because that is what stops this becoming the hiding fault one level up. What his change does is make that group SHORT: today it is every other supplier the shelter has, and afterwards it is only the genuinely unlikely ones. It also settles #2296's own found-not-fixed note on src/app/bills/utilities/UtilityForm.tsx:45, which narrows its list the same way and was left 'for the planner to decide': with kinds on the supplier, a utility account keyed to a utility type is narrowing on a fact the supplier declared rather than on a guess."
     }
+  ],
+  "trord": [
+    {
+      "text": "Render TranslationQueue above ProductSiteTranslations, so the counts and the ?show= filter are the first thing on the page",
+      "state": "buildable",
+      "since": "2026-12-11"
+    },
+    {
+      "text": "Give the product-site section a status filter so approved rows are not listed by default, and prove it by driving the page",
+      "state": "buildable",
+      "since": "2026-12-11"
+    }
   ]
 }
