@@ -145,3 +145,27 @@ test("--only: absent writes both, general and utility each write only their own,
   assert.equal(gen.stat.dropped, 1); // TOTAL is still dropped, not "held back"
   assert.throws(() => convert(rows, { only: "both" }), /general or utility/);
 });
+
+test("dispositions: named / untagged / flagged no-name, and a supplier is never flagged", () => {
+  const rows = [...rowsFor("Named shop", "Unmapped", "Faded one"), ["03/02/2026", "", "Food supplies", "Rice", "", "100.00"]];
+  const map = new Map([["Named shop", { name: "Named", location: "" }], ["Faded one", { noName: true }]]);
+  const r = convert(rows, { suppliers: map });
+  assert.deepEqual(r.noNameFlags, [false, false, true, false]);
+  assert.deepEqual([r.stat.named, r.stat.noName, r.stat.untagged], [1, 1, 2]);
+  assert.equal(acct(r, 2), "");
+  r.out.slice(1).forEach((row, i) => assert.ok(!(row[3] && r.noNameFlags[i]), "supplier + flag must be impossible"));
+});
+
+test("the marker: blank means not looked at; the marker flags; marker with a location is refused", () => {
+  const dir = mkdtempSync(join(tmpdir(), "bills-"));
+  const head = "location,bills,supplier name,supplier location\n";
+  const ok = join(dir, "ok.csv");
+  writeFileSync(ok, head + "Blank one,1,,\nFaded,1,(No Name On Receipt),\nReal,1,Real Shop,\n");
+  const m = readSupplierMap(ok);
+  assert.equal(m.has("Blank one"), false);
+  assert.deepEqual(m.get("Faded"), { noName: true });
+  assert.deepEqual(m.get("Real"), { name: "Real Shop", location: "" });
+  const bad = join(dir, "bad.csv");
+  writeFileSync(bad, head + "Faded,1,(no name on receipt),Somewhere\n");
+  assert.throws(() => readSupplierMap(bad), /also has a supplier location/);
+});

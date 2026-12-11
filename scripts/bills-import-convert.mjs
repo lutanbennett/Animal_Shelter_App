@@ -183,10 +183,22 @@ export function readSupplierMap(path) {
   const [cFound, cName, cLoc] = ["location", "supplier name", "supplier location"].map(idx);
   for (const r of rest) {
     const name = r[cName]?.trim();
-    if (r[cFound] && name) map.set(r[cFound], { name, location: r[cLoc]?.trim() ?? "" });
+    const loc = r[cLoc]?.trim() ?? "";
+    if (name && isNoNameMarker(name)) {
+      // The fourth disposition (a supplier AND the flag) is made impossible here: a marked row may not also carry a location.
+      if (loc) throw new Error(`${path}: "${r[cFound]}" is marked ${NO_NAME_MARKER} but also has a supplier location`);
+      if (r[cFound]) map.set(r[cFound], { noName: true });
+    } else if (r[cFound] && name) map.set(r[cFound], { name, location: loc });
   }
   return map;
 }
+/**
+ * THE MARKER for "someone looked, and the receipt carries no name": the supplier-name cell holds exactly this (any case, trimmed).
+ * A blank cell stays "not looked at yet". Chosen over a fifth column so existing four-column maps keep working unchanged, and
+ * because no real shop is called this. See docs/decisions/2026-12-11-bills-convert-dispositions.md.
+ */
+export const NO_NAME_MARKER = "(no name on receipt)";
+const isNoNameMarker = (v) => v.trim().toLowerCase() === NO_NAME_MARKER;
 /** The account string the importer matches. Branch code left out on purpose: see the decision file. */
 export const composeAccount = ({ name, location }) => (location ? branchLabel(name, location, null) : name);
 
@@ -209,8 +221,10 @@ export function convert(rows, { suppliers = new Map(), places = new Map(), only 
   const [cDate, cCat, cDesc, cLoc, cAmt] = ["Date", "Category", "Description", "Location", "Amount (THB)"].map(col);
 
   const out = [IMPORT_COLUMNS];
+  /** Parallel to out.slice(1): the importer's file cannot carry a new column, so the flag travels beside it. */
+  const noNameFlags = [];
   const unplaced = [["line", "problem", "date", "category", "amount", "description", "location"]];
-  const stat = { read: 0, dropped: 0, emitted: 0, utility: 0, general: 0, byKind: {}, byDate: {}, covers: {}, problems: {}, unplacedProperty: 0, heldBack: 0, noSupplierName: 0, totalRows: 0, supplierKinds: {} };
+  const stat = { named: 0, noName: 0, untagged: 0, read: 0, dropped: 0, emitted: 0, utility: 0, general: 0, byKind: {}, byDate: {}, covers: {}, problems: {}, unplacedProperty: 0, heldBack: 0, noSupplierName: 0, totalRows: 0, supplierKinds: {} };
   const bump = (o, k) => (o[k] = (o[k] ?? 0) + 1);
   const supplierCount = new Map();
   const placeCount = new Map();
@@ -240,6 +254,7 @@ export function convert(rows, { suppliers = new Map(), places = new Map(), only 
     let place = "";
     let account = "";
     let covers = "";
+    let noName = false;
 
     if (category === "Bills") {
       destination = "utility";
@@ -274,10 +289,13 @@ export function convert(rows, { suppliers = new Map(), places = new Map(), only 
       if (location) {
         supplierCount.set(location, (supplierCount.get(location) ?? 0) + 1);
         const m = suppliers.get(location);
-        account = m ? composeAccount(m) : "";
+        if (m?.noName) noName = true;
+        else account = m ? composeAccount(m) : "";
       }
-      if (location && !account) stat.noSupplierName++;
+      if (location && !account && !noName) stat.noSupplierName++;
     }
+    if (destination === "general") stat[account ? "named" : noName ? "noName" : "untagged"]++;
+    noNameFlags.push(noName && !account); // never true beside a supplier
     bump(stat.byKind, `${destination}: ${kind}`);
     stat[destination]++;
     stat.emitted++;
@@ -286,7 +304,7 @@ export function convert(rows, { suppliers = new Map(), places = new Map(), only 
     const note = [description, kept && (destination === "utility" ? "Property: " : "Supplier: ") + kept].filter(Boolean).join(" · ");
     out.push([destination, kind, place, account, amount, date.text, covers, "", note]);
   });
-  return { out, unplaced, stat, supplierCount, placeCount, billsOf: supplierBills(supplierCount, suppliers) };
+  return { out, noNameFlags, unplaced, stat, supplierCount, placeCount, billsOf: supplierBills(supplierCount, suppliers) };
 }
 
 // ---- what the Location column held -------------------------------------------------------------------------------------
@@ -408,6 +426,7 @@ if (process.argv[1]?.endsWith("bills-import-convert.mjs")) {
   const only = onlyArg;
   const r = convert(readCsv(input), { suppliers: readSupplierMap(flag("--suppliers")), places: readMap(flag("--places")), only });
   writeFileSync(output, toCsv(r.out));
+  writeFileSync(output + ".no-name.csv", toCsv([["row", "no_name_on_receipt"], ...r.noNameFlags.map((f, i) => [String(i + 2), f ? "true" : "false"])]));
   writeFileSync(output + ".unplaced.csv", toCsv(r.unplaced));
   writeFileSync(output + ".suppliers.csv", toCsv([["location", "bills", "supplier name", "supplier location"], ...[...r.supplierCount].sort((a, b) => b[1] - a[1]).map(([k, n]) => [k, String(n), "", ""])]));
   writeFileSync(output + ".places.csv", toCsv([["address-derived property", "bills", "place name to use"], ...[...r.placeCount].sort((a, b) => b[1] - a[1]).map(([k, n]) => [k, String(n), ""])]));
@@ -420,6 +439,7 @@ if (process.argv[1]?.endsWith("bills-import-convert.mjs")) {
     "dates: " + JSON.stringify(s.byDate),
     "utility months: " + JSON.stringify(s.covers),
     `utility bills with no property: ${s.unplacedProperty}`,
+    `general bills: ${s.named} named, ${s.noName} flagged no-name-on-receipt, ${s.untagged} untagged (no supplier, not looked at yet)`,
     `non-utility bills with a supplier text and no supplier name yet: ${s.noSupplierName} (${r.supplierCount.size} distinct texts)`,
     "problems: " + JSON.stringify(s.problems, null, 1),
     ...tallyLines(s, review, r.supplierCount),
