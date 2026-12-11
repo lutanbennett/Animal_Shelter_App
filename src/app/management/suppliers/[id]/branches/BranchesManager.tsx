@@ -16,10 +16,12 @@ export function BranchesManager({
   supplierId,
   supplier,
   rows,
+  suburbs,
 }: {
   supplierId: string;
   supplier: { address: string | null; mapUrl: string | null; phone: string | null };
   rows: SupplierLocation[];
+  suburbs: string[];
 }) {
   const { t } = useI18n();
   const b = t.management.suppliers.branches;
@@ -27,6 +29,7 @@ export function BranchesManager({
   const archiveCall = useWriteCall();
   const [name, setName] = useState("");
   const [branchCode, setBranchCode] = useState("");
+  const [suburb, setSuburb] = useState("");
   const [address, setAddress] = useState("");
   const [mapUrl, setMapUrl] = useState("");
   const [phone, setPhone] = useState("");
@@ -36,10 +39,11 @@ export function BranchesManager({
   function add() {
     setError(null);
     startTransition(async () => {
-      const r = await addCall((id) => addBranch(supplierId, { name, branchCode, address, mapUrl, phone }, id));
+      const r = await addCall((id) => addBranch(supplierId, { name, branchCode, suburb, address, mapUrl, phone }, id));
       if (!r.ok) return setError(r.error);
       setName("");
       setBranchCode("");
+      setSuburb("");
       setAddress("");
       setMapUrl("");
       setPhone("");
@@ -65,6 +69,15 @@ export function BranchesManager({
         <label className="flex flex-col gap-1 text-sm font-medium text-muted">
           {b.code}
           <input value={branchCode} onChange={(e) => setBranchCode(e.target.value)} className={`${inputClass} w-32`} />
+        </label>
+        <label className="flex flex-col gap-1 text-sm font-medium text-muted">
+          {b.suburb}
+          <input list="branch-suburbs" value={suburb} onChange={(e) => setSuburb(e.target.value)} className={`${inputClass} w-40`} />
+          <datalist id="branch-suburbs">
+            {suburbs.map((x) => (
+              <option key={x} value={x} />
+            ))}
+          </datalist>
         </label>
         <label className="flex flex-col gap-1 text-sm font-medium text-muted">
           {b.address}
@@ -97,6 +110,7 @@ export function BranchesManager({
               <tr>
                 <th className="px-4 py-2 font-medium">{b.name}</th>
                 <th className="px-4 py-2 font-medium">{b.code}</th>
+                <th className="px-4 py-2 font-medium">{b.suburb}</th>
                 <th className="px-4 py-2 font-medium">{b.address}</th>
                 <th className="px-4 py-2 font-medium">{b.phone}</th>
                 <th className="px-4 py-2 font-medium" />
@@ -110,6 +124,7 @@ export function BranchesManager({
                     {r.archived_at && <span className="ml-2 text-xs text-muted">{b.archived}</span>}
                   </td>
                   <td className="px-4 py-2">{r.branch_code ?? t.common.dash}</td>
+                  <td className="px-4 py-2">{r.suburb ?? t.common.dash}</td>
                   <td className="px-4 py-2">
                     {r.address ? addressText(r.address) : supplier.address ? inherit : t.common.dash}
                     {(r.map_url ?? supplier.mapUrl) && (
