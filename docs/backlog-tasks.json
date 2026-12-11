@@ -582,12 +582,6 @@
   "icnlf": [
     {
       "state": "buildable",
-      "text": "A check nobody has: does every Drive id stored in a column still resolve?",
-      "since": "2026-12-11",
-      "detail": "Found missing on 2026-12-11, when Lutan deleted the platform folders from the shelter's tree and then purged the bin, so there is no undo. What was proved covers most of it - all 30 drive-id columns were read against Home screen icons on 2026-12-05 and none matched, and platform_content holds 0 ids in the shelter's tree - but the 1,544 ids that check-drive-leftovers.mjs reports as 'not a copy' are counts, not ids, and were never asked of Drive. NOTHING IN scripts/ ASKS THAT QUESTION: check-drive-leftovers.mjs asks whether an id is in a map; check-drive-token.mjs checks one root; backfill-file-sizes.mjs walks a tree to fill sizes. The check wanted is read-only and simple: select every non-empty *_drive_file_id and *_drive_folder_id on an environment, ask Drive for each with the shelter's own credentials (as drive-sharing.mjs does), and name every id that 404s with its table and column. It turns a deletion from a judged act into a measured one, and it is worth having BEFORE the next tree is moved or binned rather than after. Mind the request count - roughly 1,500 ids on production today - so batch it and cache repeats."
-    },
-    {
-      "state": "buildable",
       "text": "Delete the two dead Drive strings on the Home screen icons page",
       "since": "2026-12-11",
       "detail": "account.homeIcons.driveLink ('Open the shared folder in Google Drive') and driveHint ('The folder holds every card's icon, in both sizes. It is refreshed at each release.') are in en.ts and th.ts and nothing renders them - IconLibrary.tsx never mentions them and they appear nowhere outside the dictionaries. They are left from when the page linked to Drive; it does not now, and iconCatalogue() builds every icon from the card's own Lucide icon. The hint is also the only place the app still claims that Drive folder is refreshed at each release, which is not true, so it should go with the folder rather than outlive it. Tiny, and it belongs to whichever change bins the folder."
@@ -1463,6 +1457,14 @@
       "text": "Public sign-up is back on, and it was very likely off on purpose - decide whether to leave it",
       "since": "2026-12-11",
       "detail": "Turning it on reopens what it was protecting. Anyone with a Google account can now create a login on production from any shelter's sign-in page; they get no role and can reach nothing, but they appear in the access-requests list, and this product has been burned by that before - access-requests.ts says in its own comment that 'once junk sign-ups outnumbered a page, real logins fell off Security and out of the access-request count with no sign anything was missing', which is why listAllUsers() pages. So the choice is between a trial customer being able to sign themselves in and a public door that collects junk. The middle ground is already recommended on #acreq: an admin adds a person by the email address they were given, which needs no self-signup at all - build that and this switch can go back off. Until then, leave it on and glance at the access-requests list now and then."
+    }
+  ],
+  "drvid": [
+    {
+      "state": "buildable",
+      "text": "Write the check: every stored Drive id, asked of Drive, with its table and column when it 404s",
+      "since": "2026-12-11",
+      "detail": "Found missing on 2026-12-11, when Lutan deleted the platform folders from the shelter's tree and then purged the bin, so there is no undo. What was proved covers most of it - all 30 drive-id columns were read against Home screen icons on 2026-12-05 and none matched, and platform_content holds 0 ids in the shelter's tree - but the 1,544 ids that check-drive-leftovers.mjs reports as 'not a copy' are counts, not ids, and were never asked of Drive. NOTHING IN scripts/ ASKS THAT QUESTION: check-drive-leftovers.mjs asks whether an id is in a map; check-drive-token.mjs checks one root; backfill-file-sizes.mjs walks a tree to fill sizes. The check wanted is read-only and simple: select every non-empty *_drive_file_id and *_drive_folder_id on an environment, ask Drive for each with the shelter's own credentials (as drive-sharing.mjs does), and name every id that 404s with its table and column. It turns a deletion from a judged act into a measured one, and it is worth having BEFORE the next tree is moved or binned rather than after. Mind the request count - roughly 1,500 ids on production today - so batch it and cache repeats."
     }
   ]
 }
