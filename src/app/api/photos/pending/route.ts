@@ -6,13 +6,13 @@ import { checkFileSignature, formatNames } from "@/lib/uploads/file-signature";
 import { getT } from "@/lib/i18n/get-t";
 import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
-import { findOrCreateFolder, getDriveClient, uploadImageToFolder } from "@/lib/google/drive";
+import { findOrCreateFolder, findOrCreateFolderPath, getDriveClient, uploadImageToFolder } from "@/lib/google/drive";
 import { photoCategoriesFor } from "@/lib/google/drive-client";
 import { withDriveErrors } from "@/lib/google/drive-errors";
 import { refuseCrossSite } from "@/lib/auth/same-origin";
 import { isUuid } from "@/lib/tags/links";
 import { enclosureNameFor } from "@/lib/photos/pending";
-import { NO_PLACE_FOLDER, UNSORTED_PHOTOS_FOLDER } from "@/lib/google/drive-folders";
+import { NO_PLACE_FOLDER, UNSORTED_PHOTOS_PATH } from "@/lib/google/drive-folders";
 
 /**
  * A photo tagged to an ENCLOSURE because the person did not know which resident it is (0218). The sibling of
@@ -84,7 +84,7 @@ async function handlePost(request: Request) {
   const rootId = await driveRootFolderId();
   if (!rootId) throw new Error("GOOGLE_DRIVE_ROOT_FOLDER_ID is not configured.");
   const drive = getDriveClient();
-  const holdingId = await findOrCreateFolder(drive, rootId, UNSORTED_PHOTOS_FOLDER);
+  const holdingId = await findOrCreateFolderPath(drive, rootId, UNSORTED_PHOTOS_PATH);
   // Slashes cannot appear in a Drive path segment, the same rule as a resident's folder name.
   const enclosureFolderId = await findOrCreateFolder(drive, holdingId, folderName.trim().replace(/\//g, "-"));
   const driveFileId = await uploadImageToFolder(drive, enclosureFolderId, {

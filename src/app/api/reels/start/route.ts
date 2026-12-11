@@ -7,10 +7,10 @@ import { MAX_VIDEO_BYTES, VIDEO_MIME_TYPES } from "@/lib/uploads/limits";
 import { getT } from "@/lib/i18n/get-t";
 import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
-import { findOrCreateFolder, getDriveClient } from "@/lib/google/drive";
+import { findOrCreateFolderPath, getDriveClient } from "@/lib/google/drive";
 import { withDriveErrors } from "@/lib/google/drive-errors";
 import { refuseCrossSite } from "@/lib/auth/same-origin";
-import { REELS_FOLDER } from "@/lib/google/drive-folders";
+import { REELS_PATH, REELS_SUB_FOLDER } from "@/lib/google/drive-folders";
 
 /**
  * Step 1 of a reel upload, the reel twin of /api/residents/[id]/videos/start (docs/decisions/2026-11-06-reels-app.md):
@@ -59,7 +59,7 @@ async function handlePost(request: Request) {
   if (!rootId) return NextResponse.json({ error: t.reels.errors.driveNotConfigured }, { status: 500 });
 
   const drive = getDriveClient();
-  const folderId = await findOrCreateFolder(drive, rootId, REELS_FOLDER);
+  const folderId = await findOrCreateFolderPath(drive, rootId, REELS_PATH);
   const uploadUrl = await drive.startResumableUpload({ name: fileName, mimeType, parentId: folderId, size, origin });
 
   const shelterId = await actingShelterId();
@@ -71,7 +71,7 @@ async function handlePost(request: Request) {
       shelter_id: shelterId,
       owner_kind: "reel",
       resident_id: null,
-      sub_folder: REELS_FOLDER,
+      sub_folder: REELS_SUB_FOLDER,
       file_name: fileName,
       mime_type: mimeType,
       size_bytes: size,

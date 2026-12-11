@@ -11,9 +11,9 @@ import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
 import { MAX_UPLOAD_BYTES } from "@/lib/uploads/limits";
 import { checkFileSignature } from "@/lib/uploads/file-signature";
-import { confirmUploaded, findOrCreateFolder, getDriveClient, uploadImageToFolder } from "@/lib/google/drive";
+import { confirmUploaded, findOrCreateFolderPath, getDriveClient, uploadImageToFolder } from "@/lib/google/drive";
 import { activityFor, isPaperCategory, monthToFirstDay, MONTHLY_CATEGORIES } from "@/lib/foundation/papers";
-import { FOUNDATION_PAPERS_FOLDER } from "@/lib/google/drive-folders";
+import { FOUNDATION_PAPERS_PATH } from "@/lib/google/drive-folders";
 
 const write = (t: Dictionary): WriteMessages => ({
   somethingWentWrong: t.common.somethingWentWrong,
@@ -65,7 +65,7 @@ export async function fileFoundationPaper(formData: FormData): Promise<ActionRes
     let fileId: string;
     try {
       const drive = getDriveClient();
-      const folderId = await findOrCreateFolder(drive, rootId, FOUNDATION_PAPERS_FOLDER);
+      const folderId = await findOrCreateFolderPath(drive, rootId, FOUNDATION_PAPERS_PATH);
       fileId = await uploadImageToFolder(drive, folderId, { name: file.name, mimeType, content: file });
       await confirmUploaded(drive, fileId, file.size);
     } catch (err) {

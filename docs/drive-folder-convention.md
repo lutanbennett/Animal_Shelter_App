@@ -4,16 +4,42 @@ Written 2026-12-08 (`#drtre`). The fixed names live in `src/lib/google/drive-fol
 `node scripts/check-drive-folder-names.mjs --list` prints each one and every line that uses it.
 **Nothing in Drive has been renamed or moved.**
 
-## Shape: by subject
+## Shape: the agreed tree
 
-The top level says what a file is about. Below it, the folder follows how people look for it:
+**Agreed with Lutan, 2026-12-10, walking the live tree together. It is his, not a proposal.** Re-written the same
+week the code was changed to match (`#drtre`). The top level is five folders plus one:
 
-- animals: `Residents/<Name> (<code>)/<kind>/<date>`
-- dated paperwork and events: `<subject>/<year>/…` or `<subject>/<yyyy-mm>`
-- work: `Projects/<category>/…`, mirroring the app's project folders
+```
+Residents/<Name> (<code>)/…          set and agreed; not touched by this pass
+Projects/<category>/…                the seeded categories keep their names (below)
+  Events/<year>/<date title>         an event is a project: a start and a finish
+  Community Outreach/<yyyy-mm>       outreach visits
+Finances/
+  Bills/<year>/<yyyy-mm>             by the bill's own date (#bldat); a year-only bill is in <year>; unreadable is Undated
+  Donations/<year>                   receipts; the Receipts level is gone
+  Foundation papers                  asked for by the accountant
+Admin/                               Bulk Uploads, Icons and app images, PDF Templates, Labels (medication labels)
+Website/                             the site's own images, plus Memes, Reels, Merch, Updates/<yyyy-mm>
+Temp/                                Uploads/<yyyy-mm> and Unsorted/: they empty themselves, do not curate them
+```
 
-Not by year at the top: an animal's record would be split across years. Not by resident at the top:
-most of the tree is not about one animal.
+**Parts of the earlier version of this section that were WRONG, so nobody trusts what they read from it:**
+
+- It believed `Projects` was empty shells. It is the largest area (989 MB of 1,205 MB at the 2026-12-10 reading).
+- It was written from the wrong root: `.env.deploy.production` still named the move's SOURCE folder, not the live one.
+  Every count in it came from there. The live root is `Production (lanna)`.
+- It said "by subject, top level" and put Bills, Events, Outreach visits, Foundation papers, Medications, Memes, Reels, Merch,
+  Uploads, Unsorted and Website updates each at the top, which would have taken the top level from 9 to 17. They now sit
+  under the five above.
+- It kept `Admin/Donations/Receipts` and said `Admin` was for people to browse. Donations are finance, not admin.
+- It listed `Home screen icons` and `Product site` as the shelter's. They belong to the platform's own folder.
+
+**The seeded project categories keep their names permanently** (the Director defined them, Lutan 2026-12-10): `Shelter Projects`,
+`Community Projects`, `Community Outreach`, `Visitors and Volunteers`, `Social Media`, `Puppies`, `Sterilisations`, `Donations`,
+`Fundraising Campaigns`, `Events`, `Rescues`, `Miscellaneous` (0034). The naming rules below do not apply to them.
+
+**Decided but NOT built by this change:** photos by year with `MMDD` in the file name; `Medical/<year>/<MMDD>/` for blood tests
+and procedures together; no maintenance status level; files named `YYMMDD - <type>` on upload; the Drive move of what already exists.
 
 ## Naming
 
@@ -35,10 +61,8 @@ Names that do not follow this yet, to change only as part of the move:
 
 The shelter owns the account, so it sees everything. The difference is who is expected to change it.
 
-- **For people to browse:** `Residents` (including `Deceased`), `Projects`, `Admin`, `Website/Shelter Friends`,
-  `Bills`, `Foundation papers`, `Events`, `Outreach visits`.
-- **The app's working space, not to be tidied by hand:** `Uploads`, `Website updates`, `Unsorted`, `Website`,
-  `Medications`, `Memes`, `Reels`, `Merch`.
+- **For people to browse:** `Residents` (including `Deceased`), `Projects`, `Finances`, `Admin`.
+- **The app's working space, not to be tidied by hand:** `Temp` (`Uploads`, `Unsorted`), `Website` (`Updates`, `Memes`, `Reels`, `Merch`).
 - **Made by people, never read by the app:** `Admin/Bulk Uploads`, `Admin/Icons and app images`,
   `Admin/PDF Templates`. No code names them.
 - **Not the shelter's:** `Home screen icons` (`#icnlf`) and `Product site` (`#pdsit`). They belong in the
@@ -54,13 +78,12 @@ an existing link or photo**. The harm is that the next write makes a new, empty 
 | `Residents` | by name | `drive.ts` `ensureResidentFolder`, both deceased moves; `upload-blood-work.mjs` | **No.** New animals go to a second `Residents` |
 | `Projects` | by name, every time | `drive.ts` `ensureProjectFolderPath`, `syncMaintenanceJobFolder` | **No** |
 | `Website` | by name | `admin/website/actions.ts`, `shelter-friends/actions.ts`, `shop/upload.ts` | **No** |
-| `Admin` | by name (receipts only) | `donations/receipts-server.ts` | **No** |
-| `Bills` | by name | `drive.ts` `ensureBillsFolder` | **No** |
-| `Medications` | by name | `management/medications/actions.ts` | **No** |
-| `Memes` | by name | `memes/actions.ts` | **No** |
-| `Events` | by name | `drive.ts` `ensureEventFolder` | **No** |
+| `Admin` | by name (`Labels` only) | `management/medications/actions.ts` | **No** |
+| `Finances` | by name | `drive.ts` `ensureBillsFolder`, `donations/receipts-server.ts`, `management/foundation-papers/actions.ts` | **No** |
+| `Temp` | by name | `drive.ts` `ensureUploadsFolder`, `api/photos/pending/route.ts` | **No** |
+| `Website` family: `Updates`, `Memes`, `Reels`, `Merch` | by name, below `Website` | `drive.ts`, `memes/actions.ts`, `api/reels/start/route.ts`, `api/merch/photos/route.ts` | **No** |
+| `Projects/Events`, `Projects/Community Outreach` | by name, below `Projects` | `drive.ts` `ensureEventFolder`, `api/outreach/[id]/photos/route.ts` | **No** |
 | `Uploads` | by name | `drive.ts` `ensureUploadsFolder` | **No** |
-| `Website updates` | by name | `drive.ts` `ensureWebsiteUpdatesFolder` | **No** |
 | `Merch` | by name | `api/merch/photos/route.ts` | **No** |
 | `Reels` | by name | `api/reels/start/route.ts` | **No** |
 | `Outreach visits` | by name | `api/outreach/[id]/photos/route.ts` | **No** |
@@ -79,7 +102,7 @@ Below the top level:
 | A maintenance job folder | stored id; the app renames and moves it | The app owns it |
 | `Shelter Projects`, `Enclosure Maintenance`, zone, enclosure, status | by name, every sync | **No** |
 | `Deceased`, `Photos`, `Blood Tests`, `Procedures`, `Adoption updates`, category and date folders | by name | **No** |
-| `Donations`, `Receipts`, `Labels`, `Shelter Friends`, `No place given`, `Zone-wide` | by name | **No** |
+| `Donations`, `Shelter Friends`, `No place given`, `Zone-wide` | by name | **No** |
 | `Admin/Bulk Uploads`, `Icons and app images`, `PDF Templates` | never looked up | **Yes** |
 
 **So a rename is always two changes together:** the value in `drive-folders.ts` deployed, and the Drive folder
