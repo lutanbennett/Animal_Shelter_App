@@ -11,7 +11,7 @@ Make the login (dev project only; it never prints the password; `--remove` delet
 node scripts/dev-signin.mjs --cards <card key> --port <your port>
 ```
 
-73 cards. A step marked **TODO** is a named gap, not a step: the catalogue does not say what the job is, so the person running that group answers the question first.
+74 cards. A step marked **TODO** is a named gap, not a step: the catalogue does not say what the job is, so the person running that group answers the question first.
 
 ## Administer Medication (`administer_medication`)
 
@@ -863,6 +863,19 @@ Result: pending
 1. Open `/bills/settings`: it loads.
 2. **TODO:** Manage bill places, accounts and kinds. Do it on a disposable record named `walk-bill_sites`. Question: where should this write show afterwards (which page, which row)?
 3. **Refused:** open `/operations/medication-list` (the page of **Administer Medication**, which this login does not hold). Expect a refusal or redirect, not the page.
+
+Result: pending
+
+## Correct and void bills (`correct_bills`)
+
+- Opens: `/bills/general`
+
+0. Sign in with `--cards correct_bills`. The home screen shows the **Correct and void bills** tile (or the tile of a card that includes it).
+1. Open `/bills/general`: it loads.
+2. **Do:** Correcting and voiding bills. Use a disposable record named `walk-correct_bills`. **Read-back:** on /bills/general (or /bills/utilities) press Change on a bill, save with a reason, and the bill shows the new figure with "Changed: <reason>" under it; press Void on another and it greys out with "Voided: <reason>" and stops counting in /management/expenses.
+3. **TODO:** Add and see utility bills. Do it on a disposable record named `walk-correct_bills`. Question: where should this write show afterwards (which page, which row)?
+4. **TODO:** Add and see general bills. Do it on a disposable record named `walk-correct_bills`. Question: where should this write show afterwards (which page, which row)?
+5. **Refused:** open `/operations/medication-list` (the page of **Administer Medication**, which this login does not hold). Expect a refusal or redirect, not the page.
 
 Result: pending
 

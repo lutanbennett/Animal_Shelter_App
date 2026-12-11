@@ -72,6 +72,8 @@ export const AUDITED_TABLES = [
   "maintenance",
   "maintenance_bills",
   "bills_inbox",
+  "general_bills",
+  "utility_bills",
   "stock_receipts",
   "stock_deliveries",
   // Appeals and fundraising events (0210, 0312), desexing drives (0233).
@@ -103,8 +105,6 @@ export type AuditedTable = (typeof AUDITED_TABLES)[number];
 export const AUDIT_TABLES_NOT_LISTED: Record<string, string> = {
   supplier_locations: "0510 schema half, no screen writes it yet and the app half (#slocn) lists it with en/th labels when it adds the branches screen",
   meter_readings: "0516; written by the utility bill form since #mtred (app half), but its audit listing with en/th labels is still to add",
-  general_bills: "0519 schema half, no screen edits a bill yet; the correction path (#bedit) lists it with en/th labels when it adds the edit screen",
-  utility_bills: "0519 schema half, no screen edits a bill yet; the correction path (#bedit) lists it with en/th labels when it adds the edit screen",
 };
 
 /**
@@ -151,6 +151,8 @@ const NAME_FROM_IMAGE: Record<AuditedTable, NameColumns> = {
   maintenance: { cols: ["title"] },
   maintenance_bills: { cols: ["bill_date"] },
   bills_inbox: { cols: ["bill_date"] },
+  general_bills: { cols: ["bill_date"] },
+  utility_bills: { cols: ["covers_month"] },
   stock_receipts: { cols: [] },
   stock_deliveries: { cols: ["bill_date"] },
   appeals: { cols: ["title"] },

@@ -69,6 +69,7 @@ export type NewCardKey =
   | "view_expenses"
   | "view_health_schedule"
   | "print_signage"
+  | "correct_bills"
   | "browse_files"
   | "project_folders"
   | "suppliers"
@@ -499,6 +500,8 @@ const NEW_CARDS: Record<NewCardKey, NewCard> = {
   // 0305 made one card per bill activity; 0327 (Lutan, 2026-11-05) folded utility_bills and general_bills into bills, the one card for filing a bill.
   // bill_sites stays apart: it administers the places, accounts and kinds (opens Bills settings), which is not filing a bill.
   bill_sites: { includes: [], bundle: [{ activity: "bills.sites" }], opens: "/bills/settings" },
+  // 0520 (#bedit): correct and void filed bills. It carries bills.utilities and bills.general because the two bill pages and their rows are read under those.
+  correct_bills: { includes: [], bundle: [{ activity: "bills.correct" }, { activity: "bills.utilities" }, { activity: "bills.general" }], opens: "/bills/general" },
   // 0312 (Lutan, 2026-11-04: an event is its own thing, with its own table): plan, publish and close a fundraising event and
   // its photos. It does NOT include run_appeals or add_photos and grants no approval: every event photo still waits in the
   // /photos/approve queue (photos.approve). opens /management/events (0314).
@@ -599,6 +602,7 @@ const NEW_CARD_LABEL: Record<NewCardKey, (t: Dictionary) => string> = {
   view_expenses: (t) => t.appHome.cards.viewExpenses,
   view_health_schedule: (t) => t.appHome.cards.viewHealthSchedule,
   print_signage: (t) => t.appHome.cards.printSignage,
+  correct_bills: (t) => t.appHome.cards.correctBills,
   browse_files: (t) => t.appHome.cards.browseFiles,
 };
 

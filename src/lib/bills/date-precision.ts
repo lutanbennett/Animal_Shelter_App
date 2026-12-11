@@ -126,3 +126,11 @@ export function postedBillDate(billDate: unknown, precision: unknown, today: str
   }
   return dateColumns(p, v);
 }
+
+/** What BillDateField is given back for a row: YYYY-MM-DD, YYYY-MM or YYYY by precision, "" when unreadable. */
+export function dateInputValue(row: { bill_date: string | null; bill_period?: string | null; date_precision?: string | null }): string {
+  if (row.date_precision === "day" || (!row.date_precision && row.bill_date)) return row.bill_date ?? "";
+  if (row.date_precision === "month") return (row.bill_period ?? "").slice(0, 7);
+  if (row.date_precision === "year") return (row.bill_period ?? "").slice(0, 4);
+  return "";
+}

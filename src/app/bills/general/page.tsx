@@ -3,9 +3,10 @@ import { requirePermission } from "@/lib/permissions/require";
 import { can } from "@/lib/permissions/can";
 import { getT } from "@/lib/i18n/get-t";
 import { formatBahtExact } from "@/lib/format";
-import { billDateText } from "@/lib/bills/date-precision";
+import { billDateText, dateInputValue, type DatePrecision } from "@/lib/bills/date-precision";
 import { driveImageUrl } from "@/lib/google/drive-client";
 import { BillPhotosSection, type BillPhoto } from "@/components/BillPhotosSection";
+import { BillRowActions } from "../BillRowActions";
 import { ACCOUNT_LOCATION_EMBED, accountSupplierText, type AccountLocationEmbed } from "@/lib/suppliers/locations";
 
 type Row = {
@@ -19,6 +20,11 @@ type Row = {
   date_precision: string;
   amount: number | string;
   note: string | null;
+  vat_amount: number | string | null;
+  voided_at: string | null;
+  void_reason: string | null;
+  duplicate_of: string | null;
+  correction_reason: string | null;
 };
 
 /**
@@ -35,7 +41,7 @@ export default async function GeneralBillsPage({ searchParams }: { searchParams:
   const [billsResult, kindsResult, premisesResult, accountsResult] = await Promise.all([
     supabase
       .from("general_bills")
-      .select("id, kind_id, premises_id, account_id, no_name_on_receipt, bill_date, bill_period, date_precision, amount, note")
+      .select("id, kind_id, premises_id, account_id, no_name_on_receipt, bill_date, bill_period, date_precision, amount, note, vat_amount, voided_at, void_reason, duplicate_of, correction_reason")
       .order("bill_date", { ascending: false, nullsFirst: false })
       .order("created_at", { ascending: false })
       .returns<Row[]>(),
@@ -46,8 +52,9 @@ export default async function GeneralBillsPage({ searchParams }: { searchParams:
 
   const all = billsResult.data ?? [];
   // The queue is the bills nobody has looked at: no supplier AND not flagged as having no name on the receipt.
-  const queueCount = all.filter((b) => !b.account_id && !b.no_name_on_receipt).length;
-  const bills = queueOnly ? all.filter((b) => !b.account_id && !b.no_name_on_receipt) : all;
+  const inQueue = (b: Row) => !b.voided_at && !b.account_id && !b.no_name_on_receipt;
+  const queueCount = all.filter(inQueue).length;
+  const bills = queueOnly ? all.filter(inQueue) : all;
   const photosByBill = new Map<string, BillPhoto[]>();
   let photoError: string | null = null;
   if (bills.length > 0) {
@@ -70,6 +77,11 @@ export default async function GeneralBillsPage({ searchParams }: { searchParams:
   const placeName = new Map((premisesResult.data ?? []).map((p) => [p.id, p.name]));
   const accountName = new Map((accountsResult.data ?? []).map((a) => [a.id, a.account_ref ? accountSupplierText(a.supplier, a.supplier_location) + " · " + a.account_ref : accountSupplierText(a.supplier, a.supplier_location)]));
   const canAdd = can(perms, "bills.general");
+  // Change and Void ask bills.correct, which is what correctBill and voidBill ask (with bills.general, the table's own activity).
+  const canCorrect = can(perms, "bills.correct") && canAdd;
+  const c = t.bills.correct;
+  const labelOf = (b: Row) => [kindName.get(b.kind_id), b.premises_id ? placeName.get(b.premises_id) : null, formatBahtExact(Number(b.amount), locale), billDateText(b, locale, t.bills.page.dateUnreadable)].filter(Boolean).join(" · ");
+  const byId = new Map(all.map((b) => [b.id, b]));
   const loadError = billsResult.error?.message ?? photoError;
 
   return (
@@ -97,7 +109,7 @@ export default async function GeneralBillsPage({ searchParams }: { searchParams:
           {bills.map((b) => {
             const photos = photosByBill.get(b.id) ?? [];
             return (
-              <li key={b.id} className="flex flex-col gap-2 rounded-lg border border-border bg-surface p-3 text-sm">
+              <li key={b.id} className={`flex flex-col gap-2 rounded-lg border border-border bg-surface p-3 text-sm ${b.voided_at ? "opacity-60" : ""}`}>
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <span className="font-medium text-foreground">
                     {[kindName.get(b.kind_id), b.premises_id ? placeName.get(b.premises_id) : null].filter(Boolean).join(" · ")}
@@ -109,6 +121,19 @@ export default async function GeneralBillsPage({ searchParams }: { searchParams:
                     .filter(Boolean)
                     .join(" · ")}
                 </span>
+                {b.voided_at && (
+                  <span className="text-xs font-medium text-danger">
+                    {c.voidedBadge} · {c.voidedBecause(b.void_reason ?? "")}
+                    {b.duplicate_of && byId.get(b.duplicate_of) ? " · " + c.repeatOf(labelOf(byId.get(b.duplicate_of)!)) : ""}
+                  </span>
+                )}
+                {!b.voided_at && b.correction_reason && <span className="text-xs text-muted">{c.correctedBecause(b.correction_reason)}</span>}
+                {canCorrect && !b.voided_at && (
+                  <BillRowActions
+                    bill={{ table: "general_bills", id: b.id, amount: String(b.amount), vat: b.vat_amount == null ? "" : String(b.vat_amount), note: b.note ?? "", precision: b.date_precision as DatePrecision, dateValue: dateInputValue(b) }}
+                    others={all.filter((o) => o.id !== b.id && !o.voided_at).map((o) => ({ id: o.id, label: labelOf(o) }))}
+                  />
+                )}
                 <BillPhotosSection kind="general_bill" ownerId={b.id} photos={photos} canAdd={canAdd} />
               </li>
             );
