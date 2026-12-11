@@ -35,7 +35,7 @@ async function wrapped<R extends object>(
 }
 
 /** kindId, premisesId and accountId are "" when none is chosen: every one of them is optional (an Other bill belongs to none). */
-export type CardDetails = { amount: string; date: string; /** Only the two filing actions read it; absent means a day. */ datePrecision?: DatePrecision; note: string; kindId: string; premisesId: string; accountId: string };
+export type CardDetails = { amount: string; date: string; /** Only the two filing actions read it; absent means a day. */ datePrecision?: DatePrecision; note: string; kindId: string; premisesId: string; accountId: string; /** The receipt carries no supplier name: only recordGeneralBill reads it, and naming an account always clears it. */ noNameOnReceipt?: boolean };
 export type MatchKind = "stock_receipt" | "clinic_visit";
 export type SuggestionKind = MatchKind | "maintenance_job";
 
@@ -224,6 +224,8 @@ export async function recordGeneralBill(cardId: string, input: CardDetails, requ
         kind_id: kind.id,
         premises_id: form.premises && input.premisesId ? input.premisesId : null,
         account_id: form.account && input.accountId ? input.accountId : null,
+        // Naming a supplier resets the flag, so the account-and-flag contradiction cannot be written from here.
+        no_name_on_receipt: !(form.account && input.accountId) && !!input.noNameOnReceipt,
         amount: amount.value,
         ...dateCols,
         note: input.note.trim() || null,

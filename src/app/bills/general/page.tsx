@@ -13,6 +13,7 @@ type Row = {
   kind_id: string;
   premises_id: string | null;
   account_id: string | null;
+  no_name_on_receipt: boolean;
   bill_date: string | null;
   bill_period: string | null;
   date_precision: string;
@@ -25,7 +26,8 @@ type Row = {
  * add-a-page control. The whole page asks bills.general, the activity the general_bills policy asks; the add control asks
  * the same activity the upload route asks for a general_bill owner (mayFileBill: bills.general).
  */
-export default async function GeneralBillsPage() {
+export default async function GeneralBillsPage({ searchParams }: { searchParams: Promise<{ queue?: string }> }) {
+  const queueOnly = (await searchParams).queue === "1";
   const { supabase, perms } = await requirePermission("bills.general");
   const { t, locale } = await getT();
   const g = t.bills.general;
@@ -33,7 +35,7 @@ export default async function GeneralBillsPage() {
   const [billsResult, kindsResult, premisesResult, accountsResult] = await Promise.all([
     supabase
       .from("general_bills")
-      .select("id, kind_id, premises_id, account_id, bill_date, bill_period, date_precision, amount, note")
+      .select("id, kind_id, premises_id, account_id, no_name_on_receipt, bill_date, bill_period, date_precision, amount, note")
       .order("bill_date", { ascending: false, nullsFirst: false })
       .order("created_at", { ascending: false })
       .returns<Row[]>(),
@@ -42,7 +44,10 @@ export default async function GeneralBillsPage() {
     supabase.from("bill_accounts").select(`id, supplier, account_ref, ${ACCOUNT_LOCATION_EMBED}`).returns<{ id: string; supplier: string; account_ref: string | null; supplier_location: AccountLocationEmbed }[]>(),
   ]);
 
-  const bills = billsResult.data ?? [];
+  const all = billsResult.data ?? [];
+  // The queue is the bills nobody has looked at: no supplier AND not flagged as having no name on the receipt.
+  const queueCount = all.filter((b) => !b.account_id && !b.no_name_on_receipt).length;
+  const bills = queueOnly ? all.filter((b) => !b.account_id && !b.no_name_on_receipt) : all;
   const photosByBill = new Map<string, BillPhoto[]>();
   let photoError: string | null = null;
   if (bills.length > 0) {
@@ -77,8 +82,16 @@ export default async function GeneralBillsPage() {
       <Link href="/bills" className="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline">
         {g.backToBills}
       </Link>
+      <div className="flex flex-wrap gap-2" role="group">
+        <Link href="/bills/general" aria-current={!queueOnly} className={`inline-flex min-h-11 items-center rounded-full border px-3 text-sm ${!queueOnly ? "border-primary text-primary" : "border-border text-muted"}`}>
+          {g.queueAll}
+        </Link>
+        <Link href="/bills/general?queue=1" aria-current={queueOnly} className={`inline-flex min-h-11 items-center rounded-full border px-3 text-sm ${queueOnly ? "border-primary text-primary" : "border-border text-muted"}`}>
+          {g.queueFilter} ({queueCount})
+        </Link>
+      </div>
       {bills.length === 0 ? (
-        <p className="text-sm text-muted">{g.none}</p>
+        <p className="text-sm text-muted">{queueOnly ? g.queueNone : g.none}</p>
       ) : (
         <ul className="flex flex-col gap-3">
           {bills.map((b) => {
@@ -92,7 +105,7 @@ export default async function GeneralBillsPage() {
                   <span className="font-medium text-foreground">{formatBahtExact(Number(b.amount), locale)}</span>
                 </div>
                 <span className="text-xs text-muted">
-                  {[b.account_id ? accountName.get(b.account_id) : null, g.billDated(billDateText(b, locale, t.bills.page.dateUnreadable)), b.note, photos.length > 0 ? g.pages(photos.length) : g.noPages]
+                  {[b.account_id ? accountName.get(b.account_id) : b.no_name_on_receipt ? g.noNameOnReceipt : null, g.billDated(billDateText(b, locale, t.bills.page.dateUnreadable)), b.note, photos.length > 0 ? g.pages(photos.length) : g.noPages]
                     .filter(Boolean)
                     .join(" · ")}
                 </span>
