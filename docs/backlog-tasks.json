@@ -866,13 +866,15 @@
       "text": "Join each image to its row by date and amount, and list everything that did not match",
       "state": "buildable",
       "since": "2026-12-10",
-      "blockedBy": "blimp.1"
+      "blockedBy": "blimp.1",
+      "detail": "MEASURED 2026-12-11 from the spreadsheet alone: 998 of 1,016 full-date rows are unique by date + amount; 18 have 2-4 candidates. NOT RUN on images: the image Drive file names and the images are not here. Needs his access to the Drive (hands). docs/decisions/2026-12-11-bills-import-preview-and-image-join.md"
     },
     {
       "text": "A by-hand path for the 78 rows that can never match by date",
       "state": "buildable",
       "since": "2026-12-10",
-      "blockedBy": "blimp.2"
+      "blockedBy": "blimp.2",
+      "detail": "Designed 2026-12-11 (a worklist sheet, not a screen); 78 is the right count (77 not legible + 1 with no year). Waits on the join."
     },
     {
       "text": "Dry run over the real spreadsheet before anything is written",
@@ -911,10 +913,8 @@
       "since": "2026-12-10"
     },
     {
-      "state": "buildable",
       "text": "Run the converter on the real spreadsheet and read the preview - the four kinds now exist, so this is unblocked",
-      "since": "2026-12-11",
-      "detail": "GROOMED 2026-12-11: this was tagged waiting:lutan on the condition 'after the four kinds exist'. THEY EXIST - he added them the same day and sent a screenshot of Bills -> Settings showing Waste, Vehicle costs, Fuel, Vehicle Repairs, Police Protection, Government Fees and Other. SO THE CONDITION IS MET AND NOTHING HERE NEEDS HIS HANDS: a stream signs in with scripts/dev-signin.mjs, uploads the converted file in Bills -> Import and reads the preview, which is the waiting:lutan test applied properly - he could not do this faster than a stream can. ONE REAL PREREQUISITE, AND IT IS A TASK ON #bbase, NOT A WAIT ON HIM: the converter's kind labels do not match the kinds he created - it writes 'Vehicle' where the screen says 'Vehicle costs' and 'Police protection' where the screen says 'Police Protection' - so 36 rows would be rejected as kindUnknown. Fix the labels first, then this reads a clean preview. THE PRECONDITION IS MET AS OF 2026-12-11: Lutan added the four kinds in Bills -> Settings (#bcats, ticked that day), so this no longer waits on anything and can be run whenever he wants to see the preview."
+      "done": "2026-12-11"
     }
   ],
   "mtred": [
