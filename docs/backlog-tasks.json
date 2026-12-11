@@ -1151,10 +1151,8 @@
     },
     {
       "text": "Say whether the two near-identical supplier pairs are one supplier each",
-      "state": "decision",
-      "by": "lutan",
-      "since": "2026-12-11",
-      "detail": "'Pet Mart' (48 bills) against 'Petmart' (21), and 'Lanna Vet' (27) against 'Lanna Vet Group' (8). Both pairs came out of his own round-1 and round-2 answers, where the same shop was named twice with different spacing, so neither is a machine guess to be argued with - they are two of his names that mean one shop. One word each and they collapse. Left alone, the database will carry two suppliers for one shop and the spend report will split."
+      "done": "2026-12-11",
+      "detail": "Answered 'Yes, collapse' the same day. 'Petmart' folded into 'Pet Mart' (6 receipt strings, 21 bills) and 'Lanna Vet Group' into 'Lanna Vet' (5 strings, 8 bills). 51 suppliers now, 116 rows on the review sheet, and no near-identical pair is left among his own names - the Matching sheet's spelling check finds none. Pet Mart becomes the third-largest supplier in the file at 69 bills and Lanna Vet the eighth at 35. The collapse forced one Type choice, because he had given the two Lanna Vet rows different Types: it is 'Medicine', and that is measured rather than chosen - all 26 of that supplier's rows carry the shelter's own Category 'Meds & medical supplies', so it is a veterinary drug supplier and not a clinic. Round 5 is 'Supplier list 5 - names collapsed' on his Desktop."
     },
     {
       "text": "Fix the Type vocabulary as a closed list before it becomes a database column",
