@@ -1483,9 +1483,15 @@
       "detail": "Four strings now: notFound, saveRefused, savedCantShow, platformGone."
     },
     {
-      "text": "Run `node scripts/check-production.mjs translations-by-shelter` from the main checkout once 0522 is merged and applied, to confirm production carried the same fault and that it has gone (counts only; a worktree cannot reach production)",
+      "text": "Run check-production.mjs translations-by-shelter from the main checkout",
+      "done": "2026-12-11",
+      "detail": "RUN 2026-12-11 from the main checkout. It CONFIRMS the diagnosis on production: lannacareforanimals.org resolves to shelter 'lanna', and of 472 translations rows, 26 OPEN rows belong to trial-1 - 18 residents and 8 site_pages. Those are exactly the rows the screen listed and could not save. Also clean: 332 platform rows with no shelter (correct) and ZERO rows with no shelter that are not platform. ONE NUANCE WORTH KEEPING, because it qualifies his 'every single one does it': 26 of the 32 open rows are trial-1's, but SIX are Lanna's own (1 site_pages, 2 shelter_friends, 3 fundraising_events) and those should always have saved. At 81% foreign, pressing only failing ones is very likely, but it is not literally every row - so if a Lanna row still refuses after 0522 is applied, something else is in play. NOTE THE CHECK WILL KEEP EXITING 1 while trial-1 holds open rows: it counts table rows, which 0522 does not move, so it is a standing condition and not a before/after test."
+    },
+    {
+      "text": "APPLY 0522 TO PRODUCTION - it is merged but NOT applied, so the fault is still live for Lutan on lannacareforanimals.org",
       "state": "buildable",
-      "since": "2026-12-11"
+      "since": "2026-12-11",
+      "detail": "MEASURED 2026-12-11 from the main checkout: `apply-migrations.mjs --status --env production` reports 522 applied, 1 pending, and the pending file is 0522_translation_queue_scoped_by_shelter.sql. So PR 2303 fixed the code and the schema fix has not reached the database Lutan uses. Until it is applied, Save & approve still refuses the 26 trial-1 rows the screen lists. Run it bare from the main checkout (no cd prefix, no pipes) - a worktree cannot. Then prove it by pressing Save & approve on a listed row, not by the command exiting 0."
     }
   ],
   "supdp": [
