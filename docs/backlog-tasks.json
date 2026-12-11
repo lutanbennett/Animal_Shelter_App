@@ -1237,11 +1237,10 @@
   ],
   "bkmak": [
     {
-      "state": "decision",
-      "by": "lutan",
-      "text": "Choose the shape: show the supplier disabled with the reason, offer a show-all escape, or drop the narrowing",
+      "state": "parked",
       "since": "2026-12-11",
-      "detail": "Three options and they differ in risk, not much in effort. SHOW IT DISABLED with the reason beside it ('keyed to Food bills') is the smallest change and cures the silence outright - the person sees the supplier and learns why it is unavailable. A SHOW ALL SUPPLIERS escape is nearly as small and lets them carry on, at the cost of a control that overrides a deliberate setting. DROPPING the narrowing is tempting now that #bkind has made a bill's kind an affordance rather than a route, but it needs care: bill_accounts.kind_id is also what keeps a utility account off a general bill, which is the case it was written for, so dropping it wholesale would put every electricity account in the dropdown for a food bill. Recommend the first."
+      "text": "Parked by Lutan: leave the kind blank and the supplier appears everywhere - the answer he was already given",
+      "detail": "ANSWERED, AND HE HAD ANSWERED IT BEFORE: 'Macro has two types of purchases and I raised this previously as a concern which I was told we just leave the type blank and it appears in all.' That is the correct workaround and it is already the written rule for this upload - #bbase carries 'leave bill_accounts.kind_id null on all 63 suppliers'. Putting the three shapes to him again was asking a question he had already settled. WHAT IS NOT FIXED, and is why this stays filed rather than ticked: an account that DOES carry a kind makes its supplier silently absent from the dropdown for every other kind - no message, nothing to click. Nobody has set one, so nothing bites today; the trap is armed for whoever sets a kind from Bills -> Settings later. Unpark only if somebody sets one, or if a shelter asks why a supplier it can see in Management is missing when filing a bill."
     },
     {
       "state": "buildable",
@@ -1254,9 +1253,9 @@
     {
       "state": "decision",
       "by": "lutan",
-      "text": "Free text or a per-shelter lookup list for the suburb, and what to call the field",
+      "text": "Free text with a suggestion list, or a managed lookup? The cost was asserted and is now measured",
       "since": "2026-12-11",
-      "detail": "Free text is one column and one input; it drifts the first time somebody types 'Sansai', and grouping then fails silently. A per-shelter lookup list cannot drift and 0403 already made seven lists per-shelter, so an eighth is a known shape. Recommend the lookup. The naming matters as much: 'suburb' is not a Thai administrative level - San Sai is a district and Nong Khwai a sub-district - so recommend one loose 'suburb / area' field in his own words rather than separate tambon and amphoe boxes, which would leave the next person guessing which to fill."
+      "detail": "RECOMMENDATION REVERSED 2026-12-11 after he asked what a lookup actually buys. WHAT IT BUYS: grouping that works. The whole point of the field is 'what do we buy in San Sai', and that needs the values to match exactly - free text gives San Sai, Sansai, san sai and a trailing space, and the filter silently misses rows. WHAT IT COSTS, AND THIS IS THE PART THAT WAS ASSERTED RATHER THAN READ: 'an eighth list is a known shape' is true of the MIGRATION and false of the screen. Each of the seven per-shelter lists has its OWN admin page - blood-test-types, immunization-types, procedure-types, units, diets, medications - and there is no shared manage-a-list component, so a managed suburb list means a new admin screen as well as a column. THE MIDDLE OPTION, NOW RECOMMENDED: free text with a suggestion list drawn from the suburbs already entered (a datalist on the input). One column, one input, no admin screen; the second person picks San Sai from the list instead of retyping it, so drift is unlikely without being prevented. For one shelter with a handful of suburbs that is the right trade; revisit if a shelter ends up with dozens."
     },
     {
       "state": "buildable",
