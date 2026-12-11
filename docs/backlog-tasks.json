@@ -1138,16 +1138,31 @@
     },
     {
       "text": "Round 4: name the Hero Dog wholesaler, settle the Ban Kat cluster's name, and answer the four questions on the Questions sheet",
+      "done": "2026-12-11",
+      "detail": "He answered on all three sheets of round 5. The Ban Kat cluster is 'Phoemphun' - written on both 385/2 and 497 Moo 5, so the stamp wins over the two printed readings and 12 receipt spellings / 27 bills fold into Phoemphun Phanit, now the 9th-largest supplier in the file. The Hero Dog wholesaler at 200/1 Wua Lai Rd he has 'Asked director', so that moves to a person task. The rest of his notes answered the two big dispositions below."
+    },
+    {
       "state": "lutan",
+      "text": "Round 6: fifteen receipts carrying a real name that has no short name yet, and two questions the dispositions raised",
       "since": "2026-12-11",
-      "detail": "Only nine address rows are left, 34 bills, and two of them carry the weight. 200/1 Wua Lai Rd, Hai Ya is 13 bills of Hero Dog 20 kg sacks from a bulk wholesaler whose name is nowhere in the file, and the same purchases sit on 15 more bills whose Location is only 'Chiang Mai' - so a name there clears part of that pile too. Whoever does the feed run will know it, so this is his hands only in the sense that he has to ask them. 385/2 Moo 5 Ban Kat is written three ways in the file ('Ban Kat shop', 'Mangmoon Panich', 'Phoemphun Phanit' on a stamp) and now names four rows rather than two, because his 'Same Company' folded 338/2 and 491 in. 497 Moo 5 was left blank and so has NOT been folded in. **Proof:** 'Supplier list 4 - your notes applied - FINANCIAL-DATA.xlsx' on his Desktop, sheets 'Addresses still open' and 'Questions for you'."
+      "detail": "Nineteen bills, and they are the last of the naming. The biggest is 'S. Phesatchakon (ส.เภสัชกร)' at 5 bills, one pharmacy written two ways. Three look like folds into names he already has and each needs a yes: 'Pro Fascino Co., Ltd., Mae Hia branch 00233' is the same company AND the same branch number he named Fascino Pharmacy; 'Mae Wang Kan Faifa (แม่วางการไฟฟ้า)' is plainly his 'Mae Wang Electronics'; and the receipt written 'Unnamed tyre shop' carries the same telephone number as 'Pho Ae / Daeng Dam', 086-1840858, so those two are one supplier and it is a tyre shop. Two cannot be named by anyone - 'District Administration Office' and 'Branch 01534 Mueang Mai' - and quarantine unless he recognises them. The two questions: whether 'Ad Hoc Supplier' is the name he wants showing in every supplier list and spend report, and where a quarantined bill goes, since 209 of them is a real queue and the app's bills inbox (src/app/bills/BillsInbox.tsx) is the natural home. **Proof:** 'Supplier list 6 - the last names - FINANCIAL-DATA.xlsx' on his Desktop."
+    },
+    {
+      "state": "person",
+      "text": "The Hero Dog wholesaler's name, which the director was asked for",
+      "since": "2026-12-11",
+      "detail": "200/1 Wua Lai Rd, Hai Ya: 13 bills of Hero Dog 20 kg sacks from a bulk dog-food wholesaler whose name is nowhere in the file, and the same purchases sit on about 15 more bills whose Location reads only 'Chiang Mai'. He has asked the director. Until it comes back those 13 bills quarantine with the rest, so nothing is blocked - but a name here is worth more than any other single answer left, because it also pulls bills out of the 140-bill 'Chiang Mai' pile."
+    },
+    {
+      "state": "buildable",
+      "text": "Teach the converter the three dispositions his answers created: a name, Ad Hoc Supplier, or quarantine",
+      "since": "2026-12-11",
+      "detail": "The map file has grown a disposition column. Today scripts/bills-import-convert.mjs only substitutes a supplier name, so it has no way to say 'this row does not import, a person will type it'. It needs: a named supplier as now; the literal Ad Hoc Supplier, which is an ordinary supplier row and needs creating like any other; and quarantine, where the row is left out of the import file and listed separately with its photograph reference so someone can work through it in the bills inbox. 209 of 975 rows take the third path, so this is not an edge case - it is a fifth of the file, and the converter's report has to count it honestly rather than showing it as a rejection."
     },
     {
       "text": "Decide whether a bottled-gas bill is a general bill from Petrol Stations or a utility bill against a gas account",
-      "state": "decision",
-      "by": "lutan",
-      "since": "2026-12-11",
-      "detail": "His own note raised it: 'Petrol Station but type of bill is utility (you can buy gas bottles at PTT)'. The supplier side is applied - the LPG rows at 13/1 M.1 Don Pao go to Petrol Stations. But the importer treats a utility bill quite differently from a general one: a utility row is matched to a premises and a bill_accounts row, which is why the electricity and water bills need accounts created at all, and an LPG cylinder bought over the counter has no account number to match on. So either these stay general bills with a Type of their own, or every property gets a gas account and they become utility bills. The first costs nothing; the second buys per-property gas spend. Not answerable from the file - it is how he wants to read the spend."
+      "done": "2026-12-11",
+      "detail": "Answered: 'Purchased from a petrol station but bill type is Gas (Utilities). Petrol stations sell gas bottles.' It needs nothing built - bill_kinds already carries 'Gas' as a child of Utilities, seeded in 0305 - and a utility bill does NOT have to carry an account: src/lib/bills/import.ts only rejects an account it cannot find, never a missing one, so the LPG rows can be Gas utility bills against a property with no account number. One wrinkle for the converter: a utility row must declare covers_month (import.ts rejects monthMissing), and a cylinder bought on a day covers no month, so the converter will use the purchase month unless he says otherwise."
     },
     {
       "text": "Say whether the two near-identical supplier pairs are one supplier each",
@@ -1167,10 +1182,8 @@
     },
     {
       "text": "Apply the catch-all device to the 263 bills that name no shop, now that Petrol Stations has proved it",
-      "state": "decision",
-      "by": "lutan",
-      "since": "2026-12-11",
-      "detail": "Petrol settled it for fuel: CHM 89 bills and PT 19 stay named, 11 receipt strings became one Petrol Stations row of 13 bills, each one checked against their own Fuel category first. The same shape fits the 44 strings and 263 bills that name no shop at all - Unprinted cash sale 14, the blacked-out vet clinics, 139 bills whose Location is the bare string 'Chiang Mai', and 94 bills giving only a street address. The addresses are different: several match a named supplier's own address in the same file, so they are recoverable rather than catch-all material. What is needed from him is the small set of catch-all names and which group each kind goes to."
+      "done": "2026-12-11",
+      "detail": "Answered in two parts, and the split is his, not a machine's. 'Ad Hoc Supplier' for a receipt that carries no shop name at all - he tagged 'Unprinted cash sale' and 'Unnamed shop', and the whole family went with them, 17 receipt spellings and 32 bills. QUARANTINE for everything else: 'Any that remain unmatched should be quarantined for manual upload and entry', which is 36 spellings and 209 bills, 21% of the file. The distinction he drew is exact: Ad Hoc is where the typist recorded that the receipt has no name, quarantine is where the typist simply gave us nothing to go on, so 'not stated' and 'Faded thermal slip' quarantine rather than folding in."
     },
     {
       "text": "Settle the branch names for the eight suppliers that have branch candidates",
@@ -1192,9 +1205,8 @@
     },
     {
       "text": "Decide what happens to the 250 general bills whose Location names no shop",
-      "state": "buildable",
-      "since": "2026-12-11",
-      "detail": "156 bills give only a place (139 of them the bare 'Chiang Mai'), 94 give only a street address, 24 say the name was unreadable. The 94 are largely recoverable by matching the address against a named supplier's address in the same file. The other 180 are not a spelling problem: either the photograph is read, or they import against one deliberate 'supplier not recorded' row, or they import with no supplier at all. Pick one and write it down. What must not happen is 180 junk suppliers created to receive them."
+      "done": "2026-12-11",
+      "detail": "Closed by the same answer as the catch-all task above: Ad Hoc Supplier where the receipt has no name printed on it, quarantine for manual entry otherwise. 209 bills quarantine, 32 go to Ad Hoc."
     },
     {
       "text": "Create the four properties as premises rows, spelled as the import file will spell them",
