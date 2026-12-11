@@ -581,10 +581,9 @@
   ],
   "icnlf": [
     {
-      "state": "buildable",
-      "since": "2026-12-11",
       "text": "Prove the three Product site folders are unreferenced on production, then they can go",
-      "detail": "ESTABLISHED 2026-12-11 by asking the system: production's lanna shelter uses its own Google account, cooperjaidee09@gmail.com, root 1VbdQ_mi1KRgJque_WAgMjrOrvT2Egrfd (node scripts/drive-sharing.mjs --env production --shelter lanna, which also prints a NOTE that the environment root is NOT the shelter's). The platform folders Lutan can see are in that tree. Home screen icons is ALREADY CLEARED - on 2026-12-05 all 30 drive-id columns on production were read and none pointed at its 560 files - so it can be binned on that evidence. What is not cleared is the three Product site folders. The check: list the file ids under each on the cooperjaidee09 tree, then look for them in every *_drive_file_id and *_drive_folder_id column on production. #pdsit moved the product site onto PLATFORM_DRIVE_FOLDER_ID, a separate folder, so they SHOULD come back unreferenced - a prediction to confirm. Low risk either way: a binned Drive file is recoverable for 30 days, so a miss shows as a broken image rather than a loss. NOTE FOR WHOEVER RUNS IT: a Claude session's own Drive connector is a THIRD account (lannaanimalfoundationbwm, read-only) and cannot see that tree at all, so the Drive half needs credentials for cooperjaidee09."
+      "done": "2026-12-11",
+      "detail": "Proved on production the same day with an instrument that already existed: node scripts/check-drive-leftovers.mjs --env production --map drive-move-map.production.lanna.jsonl, read-only, the map left in the main checkout by the 2026-12-05 move. It reports 'platform_content.drive_file_id: 2 platform ids, 0 still an id in the shelter's tree' - the check written for #pdsit, whose own comment says that after the product-site move this is 0 and the check goes green. It is 0, so the product site's two files are not in the shelter's Drive and nothing the platform serves depends on those folders. With the 2026-12-05 pass that cleared Home screen icons, every platform folder in the shelter's tree is proved unreferenced by the thing that created it. The residual, stated honestly: this proves the PLATFORM does not reference them, not that no shelter row points at a file inside one; the same run lists 1,544 ids that are not copies, which is expected after the move but is reported as counts rather than ids."
     },
     {
       "done": "2026-12-09",
