@@ -1455,21 +1455,25 @@
   ],
   "trsav": [
     {
-      "text": "Establish which site Lutan saw it on - production or test.lannacare.org - before anything else, because the shelter-scope arm depends on it",
-      "state": "buildable",
-      "since": "2026-12-11"
+      "text": "Establish which site Lutan saw it on",
+      "done": "2026-12-11",
+      "detail": "Production, lannacareforanimals.org, signed in as Admin."
     },
     {
-      "text": "Reproduce it with a driven signed-in session and find which of the eight conditions fires",
+      "text": "On production, read two values: what current_shelter_id() returns for his session, and whether any translations row carries a null or other shelter_id. They decide whether the fix is the session, the rows, or security_invoker on translation_queue",
       "state": "buildable",
-      "since": "2026-12-11",
-      "blockedBy": "trsav.1"
+      "since": "2026-12-11"
     },
     {
       "text": "Fix the cause",
       "state": "buildable",
       "since": "2026-12-11",
-      "blockedBy": "trsav.2"
+      "blockedBy": "trsav.1"
+    },
+    {
+      "text": "Give translation_queue the same scoping as the table it reads, so a row can never list through the view and refuse on the table",
+      "state": "buildable",
+      "since": "2026-12-11"
     },
     {
       "text": "Split notFound into separate messages so a refusal, a missing row and a failed RPC each report themselves",
