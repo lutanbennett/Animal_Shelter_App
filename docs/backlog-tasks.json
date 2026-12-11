@@ -329,6 +329,12 @@
   ],
   "mlogo": [
     {
+      "state": "buildable",
+      "text": "Lanna's sign-in shows the CooperJaidee mark: find out whether the logo id is missing or the new route is failing",
+      "since": "2026-12-11",
+      "detail": "Reported by Lutan 2026-12-11. loginLogo() falls back to the product mark only when site_content.logo_drive_file_id is null or loadSiteContent throws, so this is one of those two and not a style choice. PR f30d11b08 changed that same line on 2026-12-10, from driveImageUrl(id) to /api/shelter-logo?v=<id>, which now goes through servePhoto, Drive, the Pi and the tunnel - so a route that is slow or refusing is the first suspect, and the second is a logo id that was never set on Lanna. Start with the cheap read: GET https://lannacareforanimals.org/api/shelter-logo signed out. An image proves the id is set and the route serves, which would mean loadSiteContent threw at render; a 404 sends you to the id or the route. Do NOT change the fallback to hide it: showing another organisation's mark is the symptom, and #lcalg exists because the one thing it must never do is show ANOTHER SHELTER's."
+    },
+    {
       "done": "2026-12-08",
       "text": "All four mail callers draw on the shared layout, shelter logo else product mark"
     },
@@ -1410,8 +1416,8 @@
     {
       "state": "lutan",
       "since": "2026-12-11",
-      "text": "Two clicks: the Supabase sign-up setting, and the same new account on another production host",
-      "detail": "GOOGLE IS RULED OUT - he looked on 2026-12-11 and the CooperJaidee consent screen is 'In production', so an unlisted account is not being refused at the consent step and the 2026-09-25 failure is not repeating. A trigger on auth.users is ruled out too: no migration creates one. TWO THINGS LEFT AND BOTH ARE HIS. (1) Supabase, the production project, Authentication -> Sign In / Providers: is 'Allow new users to sign up' on? (2) Better than reading a setting, because it covers causes nobody has thought of: sign in with lutan.bennett1 on cooperjaidee.org or lannacareforanimals.org. If it fails there too the cause is project-wide; if it succeeds, something about trial-1 is doing it. Do (2) first - it is one click and it tells us which half of the problem we are in. **Proof:** a Google account that has never used the system reaches the 'no access yet' message rather than 'sign-in didn't complete'."
+      "text": "One click: is 'Allow new users to sign up' on in the production Supabase project?",
+      "detail": "Everything else is eliminated. Google's consent screen is In production (he looked, 2026-12-11). No migration creates a trigger on auth.users. And the cross-host test is ALREADY DONE - 'We have confirmed that multiple times' - so a new Google account fails on every production host, not just trial-1, which rules out anything specific to the sandpit. What is left is Authentication -> Sign In / Providers on the production project, dbkodyyxxhtygxcxmfcu. If it is off, turning it on is the fix and the task below stops it hiding again. If it is ON, nothing we have thought of explains this and it needs a real investigation with the Supabase auth logs. **Proof:** a Google account that has never used the system signs in and is told it has no access yet, rather than that sign-in did not complete."
     },
     {
       "state": "buildable",
@@ -1423,7 +1429,7 @@
       "state": "buildable",
       "text": "A check that would have caught it: assert production admits an unknown identity",
       "since": "2026-12-11",
-      "detail": "The reason this survived is that every account used to test already exists, so no test ever exercised the new-identity path. check-deployed-hosts.mjs already reads the production auth config through the Management API and prints the callback allow-list and whether Google is enabled; the same read can report whether new sign-ups are allowed, which is one more field off a response already being fetched. The Google consent screen's publishing status is not in that API and would need its own read if it can be read at all - say so plainly rather than leaving a check that only covers half the question."
+      "detail": "The reason this survived is that every account used to test already exists, so no test ever exercised the new-identity path. check-deployed-hosts.mjs already reads the production auth config through the Management API and prints the callback allow-list and whether Google is enabled; the same read can report whether new sign-ups are allowed, which is one more field off a response already being fetched. The Google consent screen's publishing status is not in that API and would need its own read if it can be read at all - say so plainly rather than leaving a check that only covers half the question. Now that the cross-host test has settled that this is project-wide, this check is the thing that stops it coming back silently: one more field printed from a document check-deployed-hosts.mjs already fetches."
     }
   ]
 }
