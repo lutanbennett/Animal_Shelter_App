@@ -1363,5 +1363,25 @@
       "since": "2026-12-11",
       "detail": "src/lib/i18n/dictionaries/en.ts, the reconnectDrive action text, and its th.ts twin: 'An admin opens Settings, finds \"Photo storage (Google Drive)\" under \"Connect your Google account\", and presses \"Connect again\"'. #gconn moved both connect controls off the Settings front page onto /admin/google-connection behind a tile, so that instruction describes a screen that no longer exists. It is the one action in alerts.ts marked as the shelter's own to fix, and it is mailed at the moment Drive has broken, so a wrong instruction costs them the recovery. Check the Thai string says the same thing after the change."
     }
+  ],
+  "2stnm": [
+    {
+      "state": "buildable",
+      "text": "Open the window on roles.is_admin instead of role.key, and let givableRole carry the flag",
+      "since": "2026-12-11",
+      "detail": "src/app/admin/security/actions.ts: givableRole() selects id, key, name, labels from roles - add is_admin, and change the two places that test role.key === 'admin' to test the flag. Read the whole file while in there: there is more than one role.key comparison and they do not all mean the same thing, which is why the registry's notAccess entry for this file does not settle this line. Nothing about who may press anything changes; this is the same decision asked of the column that owns it since 0277."
+    },
+    {
+      "state": "buildable",
+      "text": "Prove it with a shelter whose Admin role is NOT named admin",
+      "since": "2026-12-11",
+      "detail": "The reason this has never been caught is that every shelter is seeded with key = 'admin' (0415), so a test that uses a seeded shelter proves nothing. Make a role with is_admin true and some other key, create a login carrying it, and read back that app_metadata.two_step_setup_until was set. Drive it rather than reason about it: dev-signin.mjs plus scripts/lib/driven-session.mjs, as CLAUDE.md requires for anything that presses something."
+    },
+    {
+      "state": "buildable",
+      "text": "Say something when a login reaches the second step with no way to enrol",
+      "since": "2026-12-11",
+      "detail": "The deeper fault is the silence, and it outlives the name bug: any login that reaches /admin/security/verify with no approved factor and no open window is stuck, and the page does not say so or tell them who can open it. That is true today for a login whose window expired - SETUP_WINDOW_MS is three days. One sentence naming what is needed and who can give it would turn a dead end into an instruction. Worth doing even if the rename case never happens."
+    }
   ]
 }
