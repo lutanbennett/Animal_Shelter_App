@@ -13,7 +13,7 @@ import { contactAddressFields } from "@/lib/contacts/contacts";
  * update policies ask. There is no delete: a branch is archived, because a bill account can point at it.
  */
 
-export type BranchInput = { name: string; branchCode: string; address: string; mapUrl: string; phone: string };
+export type BranchInput = { name: string; branchCode: string; suburb: string; address: string; mapUrl: string; phone: string };
 
 const blank = (v: string) => (v.trim() ? v.trim() : null);
 
@@ -42,6 +42,7 @@ export async function addBranch(supplierId: string, input: BranchInput, requestI
       supplier_id: supplierId,
       name,
       branch_code: blank(input.branchCode),
+      suburb: blank(input.suburb),
       address: place.address,
       map_url: place.map_url,
       phone: blank(input.phone),
