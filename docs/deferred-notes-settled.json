@@ -20,11 +20,14 @@
     "docs/test-plans/supplier-locations-schema.md": "Settled at the 0.55.2 cut: the app half (#slocn) shipped in this range (#2235 supplier-locations-app, #2243 supplier-location-matching) and the supplier-branches note is in that release, so the step the n/a named is closed.",
     "docs/test-plans/bill-date-precision-app.md": "Settled at the 0.55.2 cut: its n/a said the reporting half was outstanding because expense_less_precise was not applied. 0514 and 0515 are applied in that release and its bill-date note describes the month section, the star and the undated line.",
     "docs/test-plans/expense-less-precise-schema.md": "Settled at the 0.55.2 cut: its n/a said the note was true only once 0514 reached production. 0514 and 0515 were applied in that release and the bill-date note carries it.",
-    "docs/test-plans/release-mail-shared-layout.md": "Settled at the 0.55.2 cut, by writing its note. Its n/a said 'the mail only changes once a release is deployed, which has not happened' — 0.55.2 is that deploy, so the reason died with it and the note was added to the cut, admin-tagged (the release mail and the trial notice are seen by Admin and a product administrator, not by a shelter user)."
+    "docs/test-plans/release-mail-shared-layout.md": "Settled at the 0.55.2 cut, by writing its note. Its n/a said 'the mail only changes once a release is deployed, which has not happened' — 0.55.2 is that deploy, so the reason died with it and the note was added to the cut, admin-tagged (the release mail and the trial notice are seen by Admin and a product administrator, not by a shelter user).",
+    "docs/test-plans/files-storage-allocation.md": "Settled (release manager, 0.56.0 cut): the production backfill HAS run — list-shelters.mjs --env production reads lanna counted 2026-12-10 13:17Z with 1020 sized files — and the note went out with this release, published at PR #2268 (#stgpr).",
+    "docs/test-plans/storage-flag.md": "Settled (release manager, 0.56.0 cut): same reading as files-storage-allocation — the production count is done (1020 sized files, counted 2026-12-10 13:17Z) and PR #2268 published the one note that covers both.",
+    "docs/test-plans/ai-runbook-vision-model.md": "No note ever owed (release manager, 0.56.0 cut): documentation only, no step to close.",
+    "docs/test-plans/drive-tree-build.md": "No note owed (release manager, 0.56.0 cut): Drive folder paths only, the old folders are untouched, and nobody in the shelter sees a path.",
+    "docs/test-plans/fix-0512-delimiter.md": "No note owed (release manager, 0.56.0 cut): a migration that could not parse never reached a database a user touches."
   },
   "waiting": {
-    "docs/test-plans/files-storage-allocation.md": "the production run of scripts/backfill-file-sizes.mjs",
-    "docs/test-plans/storage-flag.md": "the production run of scripts/backfill-file-sizes.mjs",
     "docs/test-plans/drive-to-platform.md": "#shqta's production backfill, as above",
     "docs/test-plans/signin-link-any-browser.md": "#lnkbr is open: the reset link still fails from another browser",
     "docs/test-plans/shelter-trial-demo.md": "the demo shelter seeded on production, with its address",
@@ -32,6 +35,8 @@
     "docs/test-plans/auth-mail-hook.md": "the two Worker secrets: re-measured 2026-12-10 at the 0.55.2 cut, production holds 23 secrets and neither SEND_EMAIL_HOOK_SECRET nor RESEND_API_KEY is among them, so the route refuses every call and Supabase still sends the auth mail itself. The Supabase hook IS registered (#lnkbr, measured 2026-12-08); only the second half is open.",
     "docs/test-plans/reset-link-real-flow.md": "the two production Worker secrets: re-measured 2026-12-10 at the 0.55.2 cut, 23 secrets and neither of the pair among them, so /api/auth/send-email still refuses every call. Same pair as auth-mail-hook above; one reading answers both.",
     "docs/test-plans/storage-figure-drift.md": "ITS OWN STATED REASON IS STALE AND THE NOTE IS STILL NOT OWED, for a different reason. The plan and docs/decisions/2026-12-09-storage-figure-drift-is-said.md both say production has neither 0496 nor 0497; measured 2026-12-09, production holds every migration a3bb0277d carries, those two included (assert-schema --env production --ref a3bb0277d, exit 0). What is NOT established is whether any production shelter is ticked uses_platform_storage, which is what draws the line, and scripts/backfill-file-sizes.mjs has still not run there. The note stays with #stgpr, whose own wording needs the same correction.",
-    "docs/test-plans/tag-links-shelter-subdomain.md": "the tg. host added in Cloudflare and a Worker deploy behind it (#tgdom). Read at the 0.55.2 cut: 0513 gives each shelter its permanent number but nothing reads it yet, and adding the host is Lutan's hands, so the note goes in the PR that closes that step."
+    "docs/test-plans/tag-links-shelter-subdomain.md": "the tg. host added in Cloudflare and a Worker deploy behind it (#tgdom). Read at the 0.55.2 cut: 0513 gives each shelter its permanent number but nothing reads it yet, and adding the host is Lutan's hands, so the note goes in the PR that closes that step.",
+    "docs/test-plans/bills-filed-by-bill-date.md": "the importer half ships only as scripts run by hand and the production refile has not run, so no user sees a changed Drive folder yet (read at the 0.56.0 cut)",
+    "docs/test-plans/bills-photo-by-bill-date.md": "the production run of scripts/bills-refile-by-bill-date.mjs, which needs the production Drive credentials (read at the 0.56.0 cut)"
   }
 }
