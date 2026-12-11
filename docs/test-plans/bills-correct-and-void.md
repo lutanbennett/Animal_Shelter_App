@@ -9,12 +9,12 @@
 |---|---|
 | Feature | Correct and void a filed bill, bills.correct card, suburb, voided bills out of the expense figures |
 | Backlog item | `docs/backlog.md` → #bedit (tasks), #subrb schema task |
-| Branch / worktree | `claude/<feature>` @ `C:\Development\Animal_Shelter_<feature>` |
+| Branch / worktree | `claude/bills-correct-and-void` @ `C:\Development\Animal_Shelter_bills-correct-and-void` |
 | Dev server | `node scripts/worktree.mjs dev` → `http://localhost:<.port>` |
 | PR | see the PR description |
 | Tested by / date | Claude, 2026-12-11 |
 | Carries a migration? | yes, 0520 |
-| Tested at SHA | 1be68c5f2 |
+| Tested at SHA | 22bf13982 |
 
 ## 1. Scope and risk
 
@@ -44,14 +44,14 @@ indistinguishable from one that passed.
 
 ```
 === gates: typecheck — npm run typecheck
-=== gates: typecheck exited 0 after 50s
+=== gates: typecheck exited 0 after 12s
 === gates: lint — npm run lint
-=== gates: lint exited 0 after 94s
+=== gates: lint exited 0 after 156s
 === gates: test — npm test
-=== gates: test exited 1 after 75s
+=== gates: test exited 0 after 87s
 === gates: build — npm run build
-=== gates: build exited 0 after 222s
-gates: typecheck=0 lint=0 test=1 build=0
+=== gates: build exited 0 after 101s
+gates: typecheck=0 lint=0 test=0 build=0
 ```
 
 - [ ] CI green on the PR (runs the same four gates, among its other checks). **This one cannot be true in the commit that creates the PR**, so write it `n/a: not yet — the PR does not exist at this commit` and **leave it there.** Changed 2026-10-20: ticking it in a follow-up commit used to be the rule, and that commit **invalidated its own evidence** — a new HEAD means a new run, so every PR in this repository paid two full CI cycles to transcribe a result GitHub already records permanently against the commit. A tick here attests to nothing a reader can check better by looking at the PR. **What must still happen, and is a merge step rather than a checklist line: before merging, read the run for your current HEAD (`gh run view <id> --json status,conclusion,headSha`) and confirm its `headSha` matches.** Merging on an older run's strength merges a commit whose CI never finished. **Do not pre-tick this line either** — a green you have not seen is the exact failure this checklist exists to prevent — n/a: not yet — the PR does not exist at this commit
