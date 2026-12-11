@@ -1435,5 +1435,27 @@
       "since": "2026-12-11",
       "detail": "Found missing on 2026-12-11, when Lutan deleted the platform folders from the shelter's tree and then purged the bin, so there is no undo. What was proved covers most of it - all 30 drive-id columns were read against Home screen icons on 2026-12-05 and none matched, and platform_content holds 0 ids in the shelter's tree - but the 1,544 ids that check-drive-leftovers.mjs reports as 'not a copy' are counts, not ids, and were never asked of Drive. NOTHING IN scripts/ ASKS THAT QUESTION: check-drive-leftovers.mjs asks whether an id is in a map; check-drive-token.mjs checks one root; backfill-file-sizes.mjs walks a tree to fill sizes. The check wanted is read-only and simple: select every non-empty *_drive_file_id and *_drive_folder_id on an environment, ask Drive for each with the shelter's own credentials (as drive-sharing.mjs does), and name every id that 404s with its table and column. It turns a deletion from a judged act into a measured one, and it is worth having BEFORE the next tree is moved or binned rather than after. Mind the request count - roughly 1,500 ids on production today - so batch it and cache repeats."
     }
+  ],
+  "bwmrt": [
+    {
+      "state": "event",
+      "text": "Wait until 2027-01-10: thirty days after the Drive copies were deleted and the bin purged",
+      "since": "2026-12-11",
+      "detail": "His interval, given 2026-12-11: 'the retirement of bwm happens in 30 days'. The clock is there because that account was the only way back from the Drive move (#rqv5c, 1,015 files copied 2026-12-05) and the last of that safety went on 2026-12-11 when the platform copies were deleted and the bin purged. A quiet month is the evidence the move held. Nothing to do until then; if a broken image turns up on the public site, a shelter logo or a resident photo before then, that is the signal to look rather than wait."
+    },
+    {
+      "state": "lutan",
+      "text": "Then: does that account own the Lanna Care - Dev Cloud project, and what else is registered to it?",
+      "since": "2026-12-11",
+      "detail": "console.cloud.google.com signed in as lannaanimalfoundationbwm@gmail.com. Lanna Care - Dev is where #gcln7's old sign-in client lives (1036347359893-udugtetbu312ee8301th8r0uo1jucupd, still registered, no environment pointing at it). Name anything else the account still owns - a Drive, a calendar, an app registration - before it is closed rather than after. **Proof:** a line on this item listing what the account holds, or that it holds nothing."
+    },
+    {
+      "state": "decision",
+      "by": "lutan",
+      "text": "Then decide #gcln7 for real: delete the old sign-in client or keep it and say why",
+      "since": "2026-12-11",
+      "detail": "Retiring the account forces this, which is the point: #gcln7 is parked on purpose, and closing an account around a live OAuth client is not the same as deciding about it. The client has a valid secret, nobody monitors it, and no environment points at it - so deleting it is the clean end, and keeping it needs a reason written down. blockedBy the question above, because what the project holds decides whether this is a deletion or an account transfer.",
+      "blockedBy": "bwmrt.2"
+    }
   ]
 }

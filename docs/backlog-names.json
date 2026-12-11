@@ -288,5 +288,6 @@
   "2stnm": "Authenticator window keyed on a name",
   "acreq": "Access request nobody is told about",
   "nwsgn": "New Google accounts cannot sign in",
-  "drvid": "Dangling Drive ids go unnoticed"
+  "drvid": "Dangling Drive ids go unnoticed",
+  "bwmrt": "Retire the old shelter Google account"
 }
