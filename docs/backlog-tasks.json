@@ -1306,5 +1306,20 @@
       "detail": "The water references came off the receipts, but nothing says the electricity accounts are all there. Overlaps #mtred's meter-number task - take them in one ask, not two.",
       "blockedBy": "mtred.1"
     }
+  ],
+  "bkmak": [
+    {
+      "state": "decision",
+      "by": "lutan",
+      "text": "Choose the shape: show the supplier disabled with the reason, offer a show-all escape, or drop the narrowing",
+      "since": "2026-12-11",
+      "detail": "Three options and they differ in risk, not much in effort. SHOW IT DISABLED with the reason beside it ('keyed to Food bills') is the smallest change and cures the silence outright - the person sees the supplier and learns why it is unavailable. A SHOW ALL SUPPLIERS escape is nearly as small and lets them carry on, at the cost of a control that overrides a deliberate setting. DROPPING the narrowing is tempting now that #bkind has made a bill's kind an affordance rather than a route, but it needs care: bill_accounts.kind_id is also what keeps a utility account off a general bill, which is the case it was written for, so dropping it wholesale would put every electricity account in the dropdown for a food bill. Recommend the first."
+    },
+    {
+      "state": "buildable",
+      "text": "Fix it in BillsInbox and prove it by driving the screen, not by reading the code",
+      "since": "2026-12-11",
+      "detail": "src/app/bills/BillsInbox.tsx, accountChoices at lines 258-262. The proof has to be a driven one: create a bill account with its kind set to Food, sign in with a login holding the card that files a general bill, open the inbox on a cleaning-products bill and read the dropdown back - scripts/lib/driven-session.mjs loads the cookies into headless Chrome, as CLAUDE.md requires for anything that presses something. Reading the filter and reasoning about it is what missed this in the first place. Whatever shape is chosen, the control still follows the cards: it shows only where the login may already file that bill, which is the activity the inbox's own save asks."
+    }
   ]
 }

@@ -281,5 +281,6 @@
   "dtreq": "Dates required, blank by default",
   "tnstl": "Requests stall in the tunnel",
   "phorg": "Original-size photos never cached",
-  "bbase": "Base data before the bills upload"
+  "bbase": "Base data before the bills upload",
+  "bkmak": "Supplier hidden by its account kind"
 }
