@@ -70,20 +70,28 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
-  { text: "Management → Translations: Save & approve works again. It had been failing on every line with \"That translation no longer exists\", because the page was listing other shelters' lines alongside your own and those could never be saved. The page now shows only your own shelter's lines, plus the product-site section as before. If a save does fail from now on, the message says which of three things happened — nothing was saved, something was saved but could not be shown back to you, or the line really has gone — instead of one sentence covering all of them. The Thai wording has not been read by a Thai speaker.", cards: ["translations"] },
-  "When you record a bill from the Bills inbox, or type a utility bill, there is now a VAT box: type the VAT printed on the invoice (leave it blank if there is none). The cost stays the full amount and the bill shows what it comes to without VAT. Before recording, the app also asks whether a bill that looks the same as one you already have (same supplier, amount and date) is really a second one, and lets you carry on if it is. The Thai wording has not been read by a Thai speaker.",
-  { text: "A supplier branch can now have a suburb (Management, Suppliers, Branches): type one, or pick from the suburbs already entered. Pickers then read Pet Mart — San Sai instead of just a house number, the full address is kept as it was, and Bills settings has a By suburb tab listing what was bought in a suburb (bills and total per branch).", cards: ["suppliers", "bill_sites"] },
-  { text: "On the general bills page, a filed bill can now be given a supplier, or ticked No name on the receipt, straight from the list, so the bills still under No supplier yet can be worked through there. Needs the Correct and void bills card. The Thai wording has not been read by a Thai speaker.", cards: ["correct_bills"] },
-  { text: "A filed general or utility bill can now be changed (amount, date, VAT, note) with a reason, or voided if it was entered twice or by mistake. A voided bill stays on the list greyed out with its reason, links to the bill that was kept, and no longer counts in the expense figures. Who may do this is a new card, Correct and void bills, which nobody holds until it is given in Who does what. The Thai wording has not been read by a Thai speaker.", cards: ["correct_bills"] },
-  "On the general bills page, a No supplier yet filter shows the bills nobody has named a supplier for, and a bill filed from the inbox can be ticked No name on the receipt so it leaves that list.",
-  "A utility bill can now carry its meter reading (opening, closing, units used, unit and price per unit), all optional, and the Utility bills page shows consumption by property, month by month.",
-  "A bill for food, medicine or a vet visit can now be filed on its own, without a delivery, visit or job attached, and keeps its category. The bills import takes a description column, and any bill can carry a place and supplier.",
-  { text: "The storage figure on the Status page now shows a full count of the files your shelter has stored, with the date it was counted, rather than saying a full count has not been done.", admin: true },
-  "Filing a bill in the Bills inbox: a supplier account set up for one kind of bill (say Food) no longer disappears when you file a different kind (say Cleaning products). It is listed under its own heading, Set up for another kind of bill, with its kind beside it.",
 ];
 
 /** Newest first. */
 export const releases: Release[] = [
+  {
+    version: "0.56.0",
+    date: "2026-12-11",
+    title: "Bills you can correct, VAT on every bill, meter readings, and supplier branches with a suburb",
+    major: true,
+    notes: [
+      { text: "Management → Translations: Save & approve works again. It had been failing on every line with \"That translation no longer exists\", because the page was listing other shelters' lines alongside your own and those could never be saved. The page now shows only your own shelter's lines, plus the product-site section as before. If a save does fail from now on, the message says which of three things happened — nothing was saved, something was saved but could not be shown back to you, or the line really has gone — instead of one sentence covering all of them. The Thai wording has not been read by a Thai speaker.", cards: ["translations"] },
+      "When you record a bill from the Bills inbox, or type a utility bill, there is now a VAT box: type the VAT printed on the invoice (leave it blank if there is none). The cost stays the full amount and the bill shows what it comes to without VAT. Before recording, the app also asks whether a bill that looks the same as one you already have (same supplier, amount and date) is really a second one, and lets you carry on if it is. The Thai wording has not been read by a Thai speaker.",
+      { text: "A supplier branch can now have a suburb (Management, Suppliers, Branches): type one, or pick from the suburbs already entered. Pickers then read Pet Mart — San Sai instead of just a house number, the full address is kept as it was, and Bills settings has a By suburb tab listing what was bought in a suburb (bills and total per branch).", cards: ["suppliers", "bill_sites"] },
+      { text: "On the general bills page, a filed bill can now be given a supplier, or ticked No name on the receipt, straight from the list, so the bills still under No supplier yet can be worked through there. Needs the Correct and void bills card. The Thai wording has not been read by a Thai speaker.", cards: ["correct_bills"] },
+      { text: "A filed general or utility bill can now be changed (amount, date, VAT, note) with a reason, or voided if it was entered twice or by mistake. A voided bill stays on the list greyed out with its reason, links to the bill that was kept, and no longer counts in the expense figures. Who may do this is a new card, Correct and void bills, which nobody holds until it is given in Who does what. The Thai wording has not been read by a Thai speaker.", cards: ["correct_bills"] },
+      "On the general bills page, a No supplier yet filter shows the bills nobody has named a supplier for, and a bill filed from the inbox can be ticked No name on the receipt so it leaves that list.",
+      "A utility bill can now carry its meter reading (opening, closing, units used, unit and price per unit), all optional, and the Utility bills page shows consumption by property, month by month.",
+      "A bill for food, medicine or a vet visit can now be filed on its own, without a delivery, visit or job attached, and keeps its category. The bills import takes a description column, and any bill can carry a place and supplier.",
+      { text: "The storage figure on the Status page now shows a full count of the files your shelter has stored, with the date it was counted, rather than saying a full count has not been done.", admin: true },
+      "Filing a bill in the Bills inbox: a supplier account set up for one kind of bill (say Food) no longer disappears when you file a different kind (say Cleaning products). It is listed under its own heading, Set up for another kind of bill, with its kind beside it.",
+    ],
+  },
   {
     version: "0.55.2",
     date: "2026-12-10",
