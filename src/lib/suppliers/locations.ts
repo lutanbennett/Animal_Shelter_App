@@ -7,6 +7,7 @@ export type SupplierLocation = {
   supplier_id: string;
   name: string;
   branch_code: string | null;
+  suburb: string | null;
   address: string | null;
   map_url: string | null;
   phone: string | null;

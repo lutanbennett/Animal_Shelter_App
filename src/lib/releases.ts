@@ -70,6 +70,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "A supplier branch can now have a suburb (Management, Suppliers, Branches): type one, or pick from the suburbs already entered. Pickers then read Pet Mart — San Sai instead of just a house number, the full address is kept as it was, and Bills settings has a By suburb tab listing what was bought in a suburb (bills and total per branch).", cards: ["suppliers", "bill_sites"] },
   { text: "A filed general or utility bill can now be changed (amount, date, VAT, note) with a reason, or voided if it was entered twice or by mistake. A voided bill stays on the list greyed out with its reason, links to the bill that was kept, and no longer counts in the expense figures. Who may do this is a new card, Correct and void bills, which nobody holds until it is given in Who does what. The Thai wording has not been read by a Thai speaker.", cards: ["correct_bills"] },
   "On the general bills page, a No supplier yet filter shows the bills nobody has named a supplier for, and a bill filed from the inbox can be ticked No name on the receipt so it leaves that list.",
   "A utility bill can now carry its meter reading (opening, closing, units used, unit and price per unit), all optional, and the Utility bills page shows consumption by property, month by month.",

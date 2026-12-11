@@ -1273,24 +1273,6 @@
       "detail": "ANSWERED, AND HE HAD ANSWERED IT BEFORE: 'Macro has two types of purchases and I raised this previously as a concern which I was told we just leave the type blank and it appears in all.' That is the correct workaround and it is already the written rule for this upload - #bbase carries 'leave bill_accounts.kind_id null on all 63 suppliers'. Putting the three shapes to him again was asking a question he had already settled. WHAT IS NOT FIXED, and is why this stays filed rather than ticked: an account that DOES carry a kind makes its supplier silently absent from the dropdown for every other kind - no message, nothing to click. Nobody has set one, so nothing bites today; the trap is armed for whoever sets a kind from Bills -> Settings later. Unpark only if somebody sets one, or if a shelter asks why a supplier it can see in Management is missing when filing a bill. GROOMED 2026-12-11: THIS IS NO LONGER A PARK, AND READING IT AS ONE HID BUILDABLE WORK. Because an item's state is the state of its FIRST OPEN TASK, a parked task sitting first made the whole item read 'parked' while the fix below was buildable all along. AND HE RE-RAISED IT THE SAME DAY, IN THESE WORDS: 'Macro has two types of purchases and I raised this previously as a concern which I was told we just leave the type blank and it appears in all.' That is him naming the workaround as a concern he has had to raise twice, not endorsing it. Moved below the fix so the item reads buildable, which is what it is."
     }
   ],
-  "subrb": [
-    {
-      "text": "Free text with a suggestion list, or a managed lookup? The cost was asserted and is now measured",
-      "done": "2026-12-11",
-      "detail": "ANSWERED BY LUTAN, 2026-12-11: 'add the drop-down' - free text with a suggestion list, not a managed lookup and not a bare input. So: one column on supplier_locations, one input on the branch form offering the suburbs already entered, and NO admin screen, which is what the measurement said the managed list would have cost (each of the seven per-shelter lists has its own page; there is no shared one)."
-    },
-    {
-      "text": "Schema PR: one `suburb` text column on supplier_locations, nullable, address untouched",
-      "detail": "His decision of 2026-12-11 settles the shape: a plain nullable text column, NOT a lookup table and not a foreign key - the suggestion list is drawn from the column's own existing values at render, so there is nothing else to create. address, map_url and phone are unchanged and keep inheriting from the supplier when null, as 0510's own comment says. Additive and harmless to code that does not know about it. Name it in his word: suburb. DONE 2026-12-11 in 0520 (bills-correct-and-void): suburb text, nullable, on supplier_locations; 0519 had left it out.",
-      "done": "2026-12-11"
-    },
-    {
-      "state": "buildable",
-      "text": "The drop-down on the branch form, the suburb in branchLabel(), and a list of what we buy in one suburb",
-      "since": "2026-12-11",
-      "detail": "THE DROP-DOWN IS THE POINT, and it is a plain input with a suggestion list (an HTML datalist), not a select: a new suburb must still be typeable or the first branch in a new area cannot be saved. Fill the list from the distinct suburbs already on this shelter's supplier_locations rows, so it grows as they use it and starts empty rather than wrong. Then branchLabel() in src/lib/suppliers/locations.ts, which decides what every picker reads - today supplier, branch name, branch code - and is the one function to change, because accountSupplierText() calls it and the bills screens read that. Then the thing the field is for: listing or filtering suppliers by suburb, which a branch name could never do. Every control follows the cards: the form shows only where the login holds suppliers.directory at edit."
-    }
-  ],
   "drvwd": [
     {
       "state": "buildable",
