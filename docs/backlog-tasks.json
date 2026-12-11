@@ -280,22 +280,6 @@
       "blockedBy": "z04wr.1"
     }
   ],
-  "lnkbr": [
-    {
-      "done": "2026-12-09",
-      "text": "Cause established by Lutan comparing two addresses in a real reset mail: identical. The mail app opens the DEFAULT browser, which holds no PKCE verifier"
-    },
-    {
-      "done": "2026-12-10",
-      "text": "Built and on main: src/app/auth/confirm/route.ts accepts type=recovery and passes recovery:true to completeSignIn, so a link opened in a browser that never asked lands on set-a-new-password"
-    },
-    {
-      "state": "buildable",
-      "since": "2026-12-11",
-      "text": "He gave the two addresses on 2026-12-09 - find them and work from those, do not ask him again",
-      "detail": "ASKED AND ANSWERED ALREADY. Lutan, 2026-12-11: 'I also gave you these links two days ago for lnkbr. Are they required again considering the fix hasn't been built yet' - and the answer is no. He supplied the button address and the pasted address to the session he was in on 2026-12-09; no session sees another's transcript, so they were never written down here, and this task went on reading as though he still owed them. NOTHING HAS CHANGED SINCE THAT WOULD MAKE A FRESH PAIR MORE USEFUL: the any-browser half shipped 2026-12-09 and the hook and both Worker secrets have been set since 2026-12-08, so the failing case he captured is the same failing case. WHAT TO DO: ask him for the two addresses he already sent, or for where he sent them, and PASTE THEM INTO THIS ITEM so they are never asked for a third time. If they turn out to be lost, say so plainly and then - and only then - ask for a new capture."
-    }
-  ],
   "mlogo": [
     {
       "state": "buildable",
