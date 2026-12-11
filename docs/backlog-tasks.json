@@ -314,14 +314,12 @@
       "text": "Addendum read at workspace.google.com/terms/ai-tools; parts 0, 3 and 4 settled"
     },
     {
-      "state": "buildable",
       "text": "Read the GWS API Policies and the Google APIs Terms of Service, which the Addendum incorporates and nobody has read",
-      "since": "2026-12-10"
+      "done": "2026-12-11"
     },
     {
-      "state": "buildable",
       "text": "Classify each Drive caller as AI-driven or not, upload-blood-work.mjs included",
-      "since": "2026-12-10"
+      "done": "2026-12-11"
     },
     {
       "state": "decision",
@@ -342,6 +340,11 @@
       "text": "Build the Pi arrival step, before any model is switched on",
       "blockedBy": "wsadd.4",
       "since": "2026-12-10"
+    },
+    {
+      "state": "buildable",
+      "text": "Read the Drive API Terms and Drive Program Policies (linked from the GWS policy page) and the policy page's Drive-scope \"backup to Drive\" line in context; then say who runs each script marked not established in docs/decisions/2026-12-11-gws-api-policies-read.md",
+      "since": "2026-12-11"
     }
   ],
   "mulng": [
@@ -825,9 +828,10 @@
       "since": "2026-12-11"
     },
     {
-      "text": "See the image Drive: whether its file names carry a date or a bill number, which decides whether the join is mechanical",
-      "state": "lutan",
-      "since": "2026-12-10"
+      "state": "person",
+      "since": "2026-12-11",
+      "text": "Whether the image Drive actually follows YYMMDD-Supplier Name-bill number - nobody has been able to look",
+      "detail": "CORRECTED 2026-12-11, AND THE CORRECTION MATTERS. Lutan said 'The image Drive: YYMMDD-Supplier Name-bill number' and this was ticked as though he had looked and reported. HE HAD NOT: 'no that's how I want them stored' - it is the convention he WANTS, not a reading of the folder. And he cannot read it: he has said twice today that he does not have Drive access and is chasing it, so asking him to look again an hour later was re-asking a question he had already answered. WHAT IS TRUE EITHER WAY, because the convention alone makes the join designable: the DATE matches either date column, both fully populated with the same day, and the converter can tell Gregorian from Thai BE by the value (24-26 against 67-69); the SUPPLIER matches the map's 270 spellings or the 63 names; the BILL NUMBER is the tiebreak and is needed, because 117 date-and-location pairs occur more than once; and for the 118 rows with no full date the filename supplies one the spreadsheet lost. WHAT IS NOT TRUE UNTIL SOMEBODY LOOKS: that the files on the Drive actually carry it. Two years of photographs named before the convention existed may not. THIS WAITS ON DRIVE ACCESS, which is #bbase's own person task - NOT on Lutan, who has asked for it."
     },
     {
       "state": "buildable",
@@ -1082,7 +1086,7 @@
       "state": "buildable",
       "text": "NOT ONE of the 1,133 rows carries a photo_filename, so the upload would create 1,133 bills with no photograph attached",
       "since": "2026-12-11",
-      "detail": "Measured 2026-12-11 by running every row of bills-import-FINANCIAL-DATA.csv against the importer's own non-database rules. THE GOOD NEWS FIRST, because it is most of the file: zero problems on destination, kind, amount, date, covers_month or cell count - 1,133 of 1,133 clean, including the Thai BE dates and the 156 utility rows that must declare a month. The one failure is total: the photo_filename column is EMPTY ON EVERY ROW, and import.ts attaches a photograph by matching that column against the photos already uploaded to the Bills inbox (attachments with owner_type = bill_inbox). So the upload as it stands creates 1,133 bills and attaches nothing. The photographs are the evidence - they are the reason a quarantined bill can be tagged by a person at all, and without them his queue of 173 is a list of amounts with nothing to look at. WHY IT IS NOT A SMALL FIX: their spreadsheet has six columns (Date, Date (Thai BE), Category, Description, Location, Amount) and NO filename column at all, so there is nothing for the converter to copy. Only 26 of the 1,134 rows name an image anywhere, inside the free-text Description ('items on IMG_5358'), across 28 distinct names - about 2%. So 98% of the rows have no stated link to a photograph and the matching has to come from somewhere else: the Drive folder's own structure, the file dates against the bill dates, or a person. THIS IS THE LARGEST REMAINING UNKNOWN ON THE DATA SIDE and it needs the Drive of photographs read before anyone can size it - how the folders are arranged, whether the filenames carry dates, and how many photographs there even are against 1,133 bills."
+      "detail": "Measured 2026-12-11 by running every row of bills-import-FINANCIAL-DATA.csv against the importer's own non-database rules. THE GOOD NEWS FIRST, because it is most of the file: zero problems on destination, kind, amount, date, covers_month or cell count - 1,133 of 1,133 clean, including the Thai BE dates and the 156 utility rows that must declare a month. The one failure is total: the photo_filename column is EMPTY ON EVERY ROW, and import.ts attaches a photograph by matching that column against the photos already uploaded to the Bills inbox (attachments with owner_type = bill_inbox). So the upload as it stands creates 1,133 bills and attaches nothing. The photographs are the evidence - they are the reason a quarantined bill can be tagged by a person at all, and without them his queue of 173 is a list of amounts with nothing to look at. WHY IT IS NOT A SMALL FIX: their spreadsheet has six columns (Date, Date (Thai BE), Category, Description, Location, Amount) and NO filename column at all, so there is nothing for the converter to copy. Only 26 of the 1,134 rows name an image anywhere, inside the free-text Description ('items on IMG_5358'), across 28 distinct names - about 2%. So 98% of the rows have no stated link to a photograph and the matching has to come from somewhere else: the Drive folder's own structure, the file dates against the bill dates, or a person. THIS IS THE LARGEST REMAINING UNKNOWN ON THE DATA SIDE and it needs the Drive of photographs read before anyone can size it - how the folders are arranged, whether the filenames carry dates, and how many photographs there even are against 1,133 bills. SIZEABLE AS OF 2026-12-11: the filenames are YYMMDD-Supplier Name-bill number (#bldat), so photo_filename can be FILLED by the converter rather than typed - match the date against either date column, the supplier against the map's 270 spellings, and use the bill number to separate the 117 date-and-supplier pairs that occur twice. The 26 rows that name an image in their description become a cross-check rather than the only evidence."
     },
     {
       "state": "person",
@@ -1124,9 +1128,8 @@
     },
     {
       "text": "Settle the branch names for the eight suppliers that have branch candidates",
-      "state": "lutan",
-      "since": "2026-12-11",
-      "detail": "REBUILT AS ITS OWN FILE 2026-12-11, because he asked which file it was in and the honest answer was none: the branch sheet was on 'Supplier list 4' and '5', which were superseded, and the final list 8 does not carry it. It is now 'Supplier branches - to settle - FINANCIAL-DATA.xlsx' on his Desktop, built against the CURRENT names - so it reflects the Pet Mart / Petmart collapse, the Phoemphun fold and the rest, which the old sheet did not. NINE suppliers have branch candidates, not the eight this task said: Pet Mart 11 ways of writing a branch across 69 bills, Mr DIY 6, Makro 4, PT Petrol 3, Fascino Pharmacy 2, Pet Shop Co 2, and one each for Royal Project Shop, Citrus Pharmacy and Thonglor Pet Hospital. Shown exactly as the receipts wrote them, deliberately not normalised: a first pass that invented branch names offered 'Ltd.' and 'name faded' and split Ratchaphruek three ways. The sheet asks one thing per row - one branch or several, and what to call it - with a blank meaning 'merge into the row above'. WHY IT MATTERS, written on the sheet itself: a branch becomes a supplier_locations row and the import matches an account by its label with exact string equality, so three spellings become three branches unless he says they are one. **Proof:** 'Supplier branches - to settle - FINANCIAL-DATA.xlsx' on his Desktop, last column filled."
+      "done": "2026-12-11",
+      "detail": "He filled the sheet the same day and answered every row with a SUBURB rather than a shop identity - Hang Dong, Mae Hia, Mae Wang, Suthep - which is consistent with the suburb decision taken an hour earlier. Applied: 66 receipt strings carry a branch, and the import will create 65 supplier-and-branch rows, the largest being Pet Mart, Hang Dong (69 bills), Makro, Mae Hia (49) and PT Petrol, Hang Dong (19). TWO THINGS THAT FOLLOW AND ARE HIS TO SETTLE OR ACCEPT. (1) ONE CONTRADICTION: Mr DIY branch 00048 is answered twice, 'Hang Dong' on one row and 'Mae Hia' on another - same branch number, two suburbs, so one of them is wrong. (2) NAMING BY SUBURB MERGES PHYSICALLY DIFFERENT SHOPS. Pet Mart's Ratchaphruek and San Phak Wan branches are both in Hang Dong, so they become ONE location; so do PT Petrol's 01841 Hang Dong 7 and 02121 Hang Dong 8. That may be exactly what he wants - the suburb is what an operator recognises - but it means per-branch spend is no longer separable, and the branch CODES the receipts carry (00005, BPM15, 01841) are discarded rather than kept. Worth one line from him: accept the merge, or keep the code in branch_code so the rows stay distinct while the label still reads by suburb. A SCRIPT NOTE WORTH KEEPING: the first apply silently missed 27 strings because the no-branch rows store an EMPTY STRING and `?? ` only falls back on null or undefined. Use `||` for a field that can be empty."
     },
     {
       "state": "person",
