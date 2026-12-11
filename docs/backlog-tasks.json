@@ -1029,7 +1029,7 @@
     },
     {
       "text": "Restart cloudflared, then set the tunnel to http2 if the stalls survive",
-      "detail": "Lutan's hands: cloudflared is in /etc and his passwordless sudo covers only lanna-care{,-test} restart and is-active. ONLY after the day-long sample, and only if episodes are still there: the hour of 2026-12-10 proved a restart would have been followed by a quiet half hour it did not cause. Compare a full day against a full day, never an hour.",
+      "detail": "Lutan's hands: cloudflared is in /etc and his passwordless sudo covers only lanna-care{,-test} restart and is-active. ONLY after the day-long sample, and only if episodes are still there: the hour of 2026-12-10 proved a restart would have been followed by a quiet half hour it did not cause. Compare a full day against a full day, never an hour. BLOCKED ON THE DAY-LONG SAMPLE 2026-12-11, and the interim reading argues against doing it at all: at 340 of 480 ticks the stalls are NOT simultaneous across hostnames (117 ticks with exactly one host slow, 4 with three or more), which is the evidence the shared-hop diagnosis rested on. It is his hands and it destroys the before-picture, so it waits for the finished sample.",
       "state": "lutan",
       "blockedBy": "tnstl.1",
       "since": "2026-12-10"
