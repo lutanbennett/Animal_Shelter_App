@@ -26,6 +26,7 @@
     }
   ],
   "otherDriveWriters": [
+    { "file": "scripts/bills-refile-by-bill-date.mjs", "reason": "Operator re-filing of a shelter's bill photos from Bills/<yyyy>/<mm> into Bills/<yyyy>/<yyyy-mm> (#bldat); shelter data under that shelter's own root, not platform files." },
     { "file": "scripts/load-bills-inbox.mjs", "reason": "Read-only on Drive: lists a folder of bill photos and attaches them where they are, as shelter data in the database (#blimp); writes nothing to Drive." },
     { "file": "scripts/lib/backup-folder.mjs", "reason": "The lookup and the flag-only creation of the Backups folder for scripts/backup.mjs, whose platformPaths entry (/Admin/Backups) says where the files live (#bkwho)." },
     { "file": "scripts/lib/google-identity.mjs", "reason": "Read-only: a token refresh and one Drive about GET to tell whether two tokens are the same account; writes nothing." },

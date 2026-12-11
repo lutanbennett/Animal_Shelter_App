@@ -820,8 +820,12 @@
     },
     {
       "text": "Move the seven bills already filed under their upload month",
-      "state": "buildable",
-      "since": "2026-12-10"
+      "done": "2026-12-11"
+    },
+    {
+      "text": "PLANNER: run node scripts/bills-refile-by-bill-date.mjs --env production (dry run first, then --apply at a keyboard); it needs the shelter Drive credentials this folder lacks",
+      "state": "stream",
+      "since": "2026-12-11"
     },
     {
       "state": "person",
