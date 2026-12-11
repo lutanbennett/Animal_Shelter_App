@@ -241,7 +241,7 @@ Manual verification by: pending: the three rows under Left for manual verificati
 
 - [x] Open defects are either fixed or explicitly accepted above
 - [x] Checklist pasted into the PR
-- [ ] Handed to the production release manager — deferred: release manager
+- [ ] Handed to the production release manager — pending: not yet handed over
 
 Result: pass
 
