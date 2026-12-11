@@ -956,9 +956,9 @@
       "done": "2026-12-11"
     },
     {
-      "state": "buildable",
       "text": "Add a description/note column to the import template: their file has a Description column and BILL_IMPORT_COLUMNS has no home for it, so all 1,133 would be dropped. Bills already have a note column (0305) and the importer already writes to it. LUTAN, 2026-12-10: 'Yes we need a description column, that should be there already and if it's not it needs to be in there'. It is load-bearing: the description is what types three quarters of the utility bills, and it carries two years of meter readings (#mtred)",
-      "since": "2026-12-10"
+      "done": "2026-12-10",
+      "detail": "A duplicate: the task two above it ('Description column added to the import template') was already ticked for the same work. Shipped in PR #2272 - BILL_IMPORT_COLUMNS now ends with 'description' and import.ts reads it at line 227 into the bill's note. Closed by grooming 2026-12-11."
     },
     {
       "text": "Their six columns (Date, Date (Thai BE), Category, Description, Location, Amount (THB)) match none of the template's eight (destination, kind, place, account, amount, date, covers_month, photo_filename); destination, covers_month and photo_filename must be generated",
@@ -973,9 +973,9 @@
       "done": "2026-12-11"
     },
     {
-      "state": "stream",
       "text": "Should a plain general bill be allowed a supplier and a place? HANDED TO THE bills-category-no-delivery STREAM 2026-12-10 as its own open question, because it sits next to what that stream is already changing and may fall out for free. NOT Lutans: it changes how the code works, not what the shelter does",
-      "since": "2026-12-10"
+      "done": "2026-12-10",
+      "detail": "ANSWERED by the stream it was handed to: docs/decisions/2026-12-10-bill-category-is-not-a-route.md has a section headed 'Place and supplier on a plain bill (the open question): yes, optional'. PLAIN is now { route: general, premises: true, account: true }, and the file's own words are that the plain form used to refuse a place and an account 'so an import row naming a supplier was rejected rather than ignored'. That mattered for the upload: it is why 570 general rows can carry a supplier at all. Closed by grooming 2026-12-11."
     },
     {
       "text": "Ask the Director to name the properties behind the utility addresses",
@@ -1018,31 +1018,6 @@
       "state": "person",
       "text": "The meter numbers for each property and utility, for bill_accounts.account_ref - not in the spreadsheet, so they come from the shelter or off the bill photographs",
       "since": "2026-12-10"
-    }
-  ],
-  "bkind": [
-    {
-      "state": "buildable",
-      "text": "Settle and record what a kind's route means once it is an affordance rather than a requirement: which fields the form offers, which table the bill lands in, and which card is asked",
-      "since": "2026-12-10"
-    },
-    {
-      "state": "buildable",
-      "text": "Let a general bill carry a kind whose route is delivery, visit or job, with no delivery, visit or job attached; attaching one stays possible and asks that route's own card",
-      "since": "2026-12-10",
-      "blockedBy": "bkind.1"
-    },
-    {
-      "state": "buildable",
-      "text": "Stop the import rejecting kindNotHere for a general destination, and prove it with a trial file carrying a Food row and a Medicine row",
-      "since": "2026-12-10",
-      "blockedBy": "bkind.2"
-    },
-    {
-      "state": "buildable",
-      "text": "Check the expense report reads one line per category afterwards, and that kindsFor() still offers only what the login's cards allow",
-      "since": "2026-12-10",
-      "blockedBy": "bkind.2"
     }
   ],
   "shcon": [
@@ -1128,10 +1103,128 @@
   ],
   "bbase": [
     {
+      "state": "buildable",
+      "text": "Split the upload in two: the 977 shop and vet bills first, the 156 utility bills held back",
+      "since": "2026-12-11",
+      "detail": "His instruction, 2026-12-11: 'Can you keep the utilities back as a second upload after the determination on address is made (AFTER WE GET ACCESS TO THE FILES)'. scripts/bills-import-convert.mjs takes <their.csv> <out.csv> [--suppliers map.csv] [--places map.csv] and has no destination filter, so it needs one flag - emit only the general rows, or only the utility rows, into their own file with their own report. WHAT THIS UNBLOCKS, and it is most of the item: NO GENERAL BILL NAMES A PROPERTY AT ALL - all 977 carry a blank place column, and general_bills.premises_id is nullable - so creating the premises rows, the utility accounts in bill_accounts, the account references, the meter readings of #mtred and the director's whole address question all move to upload two and stop blocking upload one. Upload one then needs only: the four bill kinds (Fuel, Vehicle, Police protection, Other), the 63 suppliers, the no-name flag, and the photographs. The land tax bill stays in upload one, because it is a general bill today. Report the two counts separately so neither upload's rejections can be mistaken for the other's."
+    },
+    {
+      "state": "buildable",
+      "text": "Schema PR: a 'no name on the receipt' flag on general_bills, so an empty supplier can mean two different things",
+      "since": "2026-12-11",
+      "detail": "His decision of 2026-12-11. general_bills.account_id is already nullable, so a bill with no supplier works today - but empty means both 'nobody has looked yet' and 'somebody looked and the receipt has no name on it', and nothing can tell them apart. One boolean column, not null default false, additive and harmless to code that does not know about it, as the house rule asks. Keep it to general_bills: a utility bill with no account is a different thing and must not be swept in. Decide in the PR whether it also wants a date and a person, which would answer 'who looked, and when' - cheap now, awkward to add later."
+    },
+    {
+      "state": "buildable",
+      "text": "Teach the converter the dispositions, and give the bills list a no-supplier filter so his queue exists",
+      "since": "2026-12-11",
+      "detail": "The map file has grown a disposition column. Today scripts/bills-import-convert.mjs only substitutes a supplier name, so it has no way to say 'this row does not import, a person will type it'. It needs: a named supplier as now; the literal Ad Hoc Supplier, which is an ordinary supplier row and needs creating like any other; and quarantine, where the row is left out of the import file and listed separately with its photograph reference so someone can work through it in the bills inbox. 209 of 975 rows take the third path, so this is not an edge case - it is a fifth of the file, and the converter's report has to count it honestly rather than showing it as a rejection. HIS DESIGN, ANSWERED 2026-12-11, IS SIMPLER THAN THE ONE OFFERED AND MOSTLY ALREADY SUPPORTED: 'quarantined bill will be items where we load the image in but leave it untagged to a supplier, I'll then go through each one in the queue and associate a supplier to it'. So the bill DOES import, with its photograph, carrying no supplier - it is not skipped into the inbox as was proposed, and the converter's report should not count it as a rejection. Checked against the code the same day: account_id is nullable on bills_inbox and maintenance_bills and 0305's own comment says 'An Other bill is a row here with premises_id and account_id null', so a bill with no supplier is a first-class state and needs nothing built; src/app/bills/actions.ts already writes account_id on an existing bill, so tagging one later needs nothing built either. THE ONE MISSING PIECE IS THE QUEUE: src/app/bills/general/page.tsx reads no searchParams and has no filter at all, so nothing can list the bills that have no supplier. That filter is the whole of the new work his answer asks for, and it is far less than skipping 173 rows into the inbox would have been."
+    },
+    {
+      "state": "buildable",
+      "text": "The queue itself: filter the general bills list to no supplier and not flagged, and put the tickbox on the inbox card",
+      "since": "2026-12-11",
+      "detail": "Two small pieces and they are the whole of what his design asks for. FIRST the list: src/app/bills/general/page.tsx reads no searchParams and has no filter at all, so nothing can show the bills that need a supplier. With the flag, his working queue is 'account_id is null AND not flagged' - 173 bills today rather than 205 - and each row should read 'no name on the receipt' where the shop would go when it is flagged, instead of looking unfinished. SECOND the tickbox: a general bill is filed from the Bills inbox, where each photographed bill is a card with a supplier dropdown (src/app/bills/BillsInbox.tsx, the select at about line 426). The tickbox goes beside that dropdown, and THAT is where the flag earns its keep beyond this import: someone photographing a cash-sale slip next March ticks it, and that bill never enters the queue at all. Without it every nameless receipt from here on quietly joins the pile. Both controls follow the cards: the tickbox shows only where the login may already file the bill, which is the activity BillsInbox's own save asks."
+    },
+    {
+      "state": "buildable",
+      "text": "Leave bill_accounts.kind_id null on all 63 suppliers, or Makro vanishes from the dropdown on a cleaning-products bill",
+      "since": "2026-12-11",
+      "detail": "His Makro question turned up a dependency that DOES exist, in a place neither of us was looking. bill_accounts has an OPTIONAL kind_id (0305), and src/app/bills/BillsInbox.tsx narrows the supplier dropdown by it: accountChoices keeps an account only when !a.kindId || a.kindId === kindId || a.kindId === kind.parentId || it is already selected (lines 258-262). So an account with its kind set to Food is SILENTLY ABSENT when someone files a cleaning-products bill - no message, nothing to click, exactly the fault CLAUDE.md describes as coming out of nowhere. That is his Makro worry precisely, and it is live today. TWO THINGS THAT MAKE IT MANAGEABLE RATHER THAN URGENT: it is opt-in, so leaving kind_id null on every account created for these 63 suppliers avoids it entirely; and the IMPORT does not apply that filter at all - src/lib/bills/import.ts matches an account by label alone - so the 977-bill upload cannot be affected either way. The rule for the creation task: kind_id stays null unless a supplier genuinely sells one kind of thing and somebody asks for the narrowing. Worth a second look at whether that silent narrowing should say something on screen, which would be a change to the inbox rather than to the data."
+    },
+    {
+      "text": "Create the suppliers and their branches, then run the Match old suppliers tab over the old typed names",
+      "state": "buildable",
+      "since": "2026-12-11",
+      "detail": "#slocn shipped the tab on 2026-12-10: it groups the old typed supplier names by shop and suggests the branch from the branch number on the receipt. Watch the one fault it recorded: a login holding only `bill_sites` cannot read supplier names, so its branch pickers come up empty."
+    },
+    {
       "text": "Count what production actually holds, and make it repeatable: premises, bill_kinds, bill_accounts, suppliers, supplier_locations",
       "state": "buildable",
       "since": "2026-12-11",
       "detail": "No read-only check names any of these five, so the counts cannot be stated today without an ad-hoc production read, which is refused. Add one named check to scripts/lib/readonly-checks.mjs (counts only, live vs archived) so this item can be measured rather than argued. 13 live suppliers is the one figure that can be read today, from supplier-vendor-rows."
+    },
+    {
+      "text": "Dry run the real file and show no row rejected for an unknown or ambiguous place or account",
+      "state": "buildable",
+      "since": "2026-12-11",
+      "detail": "The proof this item is finished, and it is the same dry run #blimp task 7 wants. kindUnknown rejections are #bcats's to clear, not this item's."
+    },
+    {
+      "text": "Tally what had to be fixed, split into what the next person could do differently and what the receipt made impossible",
+      "state": "buildable",
+      "since": "2026-12-11",
+      "detail": "Lutan 2026-12-11: he wants to feed it back to the two people who did the categorising. Grow bills-import-convert.mjs's report.txt a tally section; it already keeps a problems map, a noSupplierName count and an unplaced.csv with reasons. Counts and a few examples only - the rows are financial data and the repo is public, so the forwarded copy goes on the Desktop. Group A (avoidable): 44 shops written more than one way across 425 bills, 156 bills naming a place not a shop, 94 naming an address, 77 rows with no date, 70 utility bills with the month unwritten, one TOTAL row. Group B (not their fault): 24 unreadable photographs, 11 utility addresses that cannot be placed, and the two category names OUR routing refuses. PART DONE 2026-12-11 (bills-supplier-map PR): report.txt now prints both groups, counted from the data, for everything except the 44-shops line (needs the filled map, task above) and the two category names. Still to do: those two, and the forwarded copy on the Desktop."
+    },
+    {
+      "state": "buildable",
+      "text": "NOT ONE of the 1,133 rows carries a photo_filename, so the upload would create 1,133 bills with no photograph attached",
+      "since": "2026-12-11",
+      "detail": "Measured 2026-12-11 by running every row of bills-import-FINANCIAL-DATA.csv against the importer's own non-database rules. THE GOOD NEWS FIRST, because it is most of the file: zero problems on destination, kind, amount, date, covers_month or cell count - 1,133 of 1,133 clean, including the Thai BE dates and the 156 utility rows that must declare a month. The one failure is total: the photo_filename column is EMPTY ON EVERY ROW, and import.ts attaches a photograph by matching that column against the photos already uploaded to the Bills inbox (attachments with owner_type = bill_inbox). So the upload as it stands creates 1,133 bills and attaches nothing. The photographs are the evidence - they are the reason a quarantined bill can be tagged by a person at all, and without them his queue of 173 is a list of amounts with nothing to look at. WHY IT IS NOT A SMALL FIX: their spreadsheet has six columns (Date, Date (Thai BE), Category, Description, Location, Amount) and NO filename column at all, so there is nothing for the converter to copy. Only 26 of the 1,134 rows name an image anywhere, inside the free-text Description ('items on IMG_5358'), across 28 distinct names - about 2%. So 98% of the rows have no stated link to a photograph and the matching has to come from somewhere else: the Drive folder's own structure, the file dates against the bill dates, or a person. THIS IS THE LARGEST REMAINING UNKNOWN ON THE DATA SIDE and it needs the Drive of photographs read before anyone can size it - how the folders are arranged, whether the filenames carry dates, and how many photographs there even are against 1,133 bills."
+    },
+    {
+      "state": "person",
+      "text": "Access to the Drive of bill photographs and the utility paper files, which he is chasing again",
+      "since": "2026-12-11",
+      "detail": "Two things wait on it and neither can be sized without it. THE PHOTOGRAPHS: photo_filename is empty on all 1,133 rows and only 26 rows name an image anywhere, so how the photographs are matched depends entirely on how that Drive is arranged - folder structure, whether filenames carry dates, and how many photographs there are against 1,133 bills. THE UTILITY FILES: the director's determination needs the paper, because 8 of the 156 utility bills name only an electricity office and the meter number is what settles the rest. He said 2026-12-11 'I'll ask again for access to the drive', so this is with whoever grants it rather than with him - he has already asked."
+    },
+    {
+      "state": "person",
+      "text": "The director settles which property each utility bill belongs to, from the paper files",
+      "since": "2026-12-11",
+      "detail": "His instruction, 2026-12-11: 'this will have to be looked at by the director, she doesn't understand why there are so many addresses and we will have to look at the files to see', and it waits on Drive access he is chasing again. MEASURED FOR HER THE SAME DAY, because the premise of her question is wrong and that is the useful part: there are NOT many addresses. 156 utility bills carry 34 different pieces of text in one column, and those 34 are THREE DIFFERENT KINDS OF THING - our own property (by house number, by village name, or shortened: '125/30 Moo 12, Pa Daet' and '125/30 M.12' are one place); the UTILITY COMPANY's name ('Ban Nong Ha Village Waterworks', 'Provincial Electricity Authority'), which is who was paid and not where the meter is; and the UTILITY'S OWN BRANCH OFFICE ('PEA San Pa Tong office, branch 00028'), which is THEIR address printed on the receipt. Grouped, it is about five places: Ban Nong Ha 66 bills across 8 spellings, Don Pao / Ban Huai Kaeo 24 across 10, 125/30 Pa Daet 21 across 3, 40 Moo 5 Nam Bo Luang 19 across 4, 125/9 Pa Daet 18 across 3, and 8 bills whose text names only an electricity office so nothing in it says which property. SO THE QUESTION TO PUT TO HER IS NOT 'WHICH ADDRESS' BUT 'FOR EACH BILL, WHICH OF OUR PROPERTIES' - and the meter number on the bill is usually what settles it. One thing the measurement turned up for free: a bill written 'The dog farm, Soi 7, Moo 1, Don Pao' puts their own site at Soi 7 Moo 1 Don Pao, which explains the three vet deposits earlier filed as a transcription artefact - the typist used the shelter's OWN address for transfer slips that carried no shop address. **Proof:** 'Utility addresses - for the director - FINANCIAL-DATA.xlsx' on his Desktop, three sheets: the explanation, the five places, and all 34 pieces of text with what each one actually is."
+    },
+    {
+      "text": "UPLOAD TWO: create the properties as premises rows - SIX address groups in the file, not four - spelled as the import will spell them",
+      "state": "buildable",
+      "since": "2026-12-11",
+      "detail": "The Director named four: the shelter, Ed's house, the guesthouse and Happy Hill. A premises row needs only a name, so this does not wait on knowing which house is which - that decides which ACCOUNT hangs off which property, not whether the property exists. CORRECTED BY GROOMING 2026-12-11: the task said FOUR, which was an assumption; the converter's own places.csv derives SIX - Ban Nong Ha 66 bills, 125/30 Moo 12 Pa Daet 21, 40 Moo 5 Nam Bo Luang 19, 125/9 Moo 12 Pa Daet 18, Don Pao 11, Ban Huai Kaeo 10 - and the two Pa Daet house numbers may be one property with two meters. It is also UPLOAD TWO work now, blocked behind the director's determination, because no general bill names a property at all.",
+      "blockedBy": "bbase.12"
+    },
+    {
+      "text": "Create the utility accounts in bill_accounts, each pointed at its property",
+      "state": "buildable",
+      "since": "2026-12-11",
+      "detail": "Two utilities, electricity and water, across four properties, and NOT one account per property: three water references were found at one village (no 2350/2351/2352). premises_id must be right or a row naming both place and account is rejected as accountElsewhere.",
+      "blockedBy": "blimp.4"
+    },
+    {
+      "text": "The account references themselves, where they are not on the bills already",
+      "state": "person",
+      "since": "2026-12-11",
+      "detail": "The water references came off the receipts, but nothing says the electricity accounts are all there. Overlaps #mtred's meter-number task - take them in one ask, not two.",
+      "blockedBy": "mtred.1"
+    },
+    {
+      "state": "decision",
+      "by": "lutan",
+      "text": "Land tax has no bill kind and no reminder, and the one in the file was paid 40% late",
+      "since": "2026-12-11",
+      "detail": "Found 2026-12-11 by reading the two government-office receipts after he said 'rates for the properties each year' and then 'Land tax'. He is right about one of the two and the other turns out to be something else. (1) Nam Bo Luang Subdistrict Administrative Organisation, 28/10/2567, 8,198.19 THB: 'Land and building tax 2567 5,733.00 + 40% penalty 2,293.20 + 3 months late surcharge 171.99' - so 2,465.19 of it, 43% on top of the tax, was penalty and interest. The shelter's own Category on that row is 'Unclassified', so the largest avoidable cost in the file is also invisible in their own figures. (2) District Administration Office, 29/10/2568, 500 THB: its description names the Dmax pickup's plate and an annual licence fee on form น.6(3), so that one is the VEHICLE licence, not rates. Three things follow and each needs his word. FIRST, land tax belongs to a PROPERTY, like a utility bill, not to a supplier - and bill_kinds has no kind for it: Utilities' children are water, electricity, internet, phone, gas and waste (0305). Either it is a general bill with a Type of its own, or Utilities gains a seventh child, or it gets a kind of its own outside Utilities. SECOND, land tax is collected by the LOCAL authority for land in its own area, and the import file's six address-derived properties sit in at least four tambons - Pa Daet, Nam Bo Luang, Don Pao, plus Ban Nong Ha and Ban Huai Kaeo whose tambon is not in the file - so there could be up to four separate land-tax bills a year from four different offices, only one of which is in these receipts. THIRD, only ONE land-tax receipt exists in a file covering 2567 to 2569, so either the other years were paid with no receipt kept, are not in this batch, or are unpaid; that is worth knowing before anyone reads a per-property cost from this data."
+    },
+    {
+      "text": "Settle the branch names for the eight suppliers that have branch candidates",
+      "state": "lutan",
+      "since": "2026-12-11",
+      "detail": "Pet Mart 9 candidates, Mr DIY 6, Makro 4, Petmart 4, PT Petrol 3, and one each for Royal Project Shop, Fascino Pharmacy and Thonglor Pet Hospital. Shown as the receipts wrote them, deliberately not normalised: a first pass that invented branch names offered 'Ltd.' and 'name faded' and split Ratchaphruek three ways. Only he can say whether PMX Ratchaphruek, Ratchaphruek and branch 00005 are one branch or three. **Proof:** sheet 2 of the Desktop workbook, column 'branch, as the receipt wrote it'."
+    },
+    {
+      "state": "person",
+      "text": "Who is the paint-and-hardware shop at 12 Moo 12, Nong Khwai, Hang Dong?",
+      "since": "2026-12-11",
+      "detail": "The one quarantined receipt with anything traceable on it, checked 2026-12-11 at his ask: 1,380 THB of 80% shade cloth, 20/10/2569, typed as 'Hardware shop, red stamp \"...พาณิชย์\" tel 053-839181, 053-111258'. The first number resolves, in a paint dealers' directory, to a dealer at 12 Moo 12, Nong Khwai, HANG DONG - 25 km from Ban Kat - and the directory lists the proprietor rather than a trading name, so it gives an address and not a shop name. The second number resolves nowhere and the 053-112xxx range is the provincial offices, so it is probably a misread. The shelter does shop in Nong Khwai (Pet Mart at 456 Moo 7, Lanna Vet at 10/1 Moo 11), so a hardware shop there is ordinary. Whoever buys fencing will know the shop. Details, including the proprietor's name, are in .local/bills-journey-PERSONAL-DATA/red-stamp-hardware-shop-PERSONAL-DATA.md - NOT here, because this repo is public and that is a private individual."
+    },
+    {
+      "state": "buildable",
+      "text": "The quarantine pile is 173 general bills and 288,339 THB today; hold that figure as the number the import has to account for",
+      "since": "2026-12-11",
+      "detail": "Measured 2026-12-11 against the import file and the receipts, not against a document. GENERAL bills, 977 in the import file: 785 named across 53 suppliers, 173 quarantined across 34 receipt spellings, 19 still open on the last-names sheet - so the quarantine ceiling is 192 if none of those 19 can be named. The 173 are worth 288,339 THB of the file's 4,631,478, which is 6.2%, and that proportion matters more than the count: the pile is 18% of the bills but 6% of the money, because a receipt with no shop name on it is usually a small cash purchase. SEPARATELY, and not part of that number, 11 UTILITY bills (13,465 THB) cannot be placed from their address at all - they are PEA San Pa Tong electricity and reconnection fees with no property in them, listed in the converter's own .unplaced.csv. Their practical fate is the same as quarantine, so the honest whole-file figure is 184 of 1,133 rows, 16%, needing a person. One reconciliation worth keeping: a naive per-receipt count gives 175 rather than 173, and the two extra are the water bills at 'Mae Wang, Chiang Mai' - a Location string shared by one general bill and two utility ones, which is why the supplier review counts 1 there."
+    },
+    {
+      "text": "Give suppliers a Type column, and the map a Type to fill",
+      "state": "parked",
+      "since": "2026-12-11",
+      "detail": "His own field, nine values on 79 suppliers: Vet, Pet Supplies, Medication, Shelter Supplies and Food, Petrol, Hardware Supplies, Food, Police Protection, Other. suppliers has no such column - only delivery_method was ever added (0369). Not bill_kinds under another name: they overlap, but Vet is a kind of supplier with no bill category, and a bill's kind is what was bought rather than who sold it. A schema PR of its own first, then the column in suppliers.csv and the workbook. It answers 'what do we spend at vets', which nothing can answer today. PARKED 2026-12-11 pending the task above: the measurement says the column duplicates the bill kind, which is already on every row and answers the spend question better. Do not build it until he says the Type column is wanted."
     },
     {
       "text": "Derive the required rows from the shelter's own file: every distinct place and account string the 1,133 rows name, with counts",
@@ -1170,18 +1263,6 @@
       "detail": "Answered 'Yes, file the flag'. So Ad Hoc Supplier is NOT created: the 32 bills across 16 receipt spellings import with no supplier and the flag set, and they stay out of his queue. Applied to the map the same day - the review file's disposition column now reads 'no-name-on-the-receipt' for them. The supplier list drops from 64 to 63, named bills from 804 to 772, and the queue stays 173. A correction was made in the same breath, because the case put to him had been overstated: there is NO spend-by-supplier report in the app today - general_bills is read in five files and not one groups by supplier - so this decision has no reporting consequence yet and turns entirely on what his queue holds and what the supplier picker offers. And it is cheap to reverse in either direction: one update over 32 rows."
     },
     {
-      "state": "buildable",
-      "text": "Schema PR: a 'no name on the receipt' flag on general_bills, so an empty supplier can mean two different things",
-      "since": "2026-12-11",
-      "detail": "His decision of 2026-12-11. general_bills.account_id is already nullable, so a bill with no supplier works today - but empty means both 'nobody has looked yet' and 'somebody looked and the receipt has no name on it', and nothing can tell them apart. One boolean column, not null default false, additive and harmless to code that does not know about it, as the house rule asks. Keep it to general_bills: a utility bill with no account is a different thing and must not be swept in. Decide in the PR whether it also wants a date and a person, which would answer 'who looked, and when' - cheap now, awkward to add later."
-    },
-    {
-      "state": "buildable",
-      "text": "The queue itself: filter the general bills list to no supplier and not flagged, and put the tickbox on the inbox card",
-      "since": "2026-12-11",
-      "detail": "Two small pieces and they are the whole of what his design asks for. FIRST the list: src/app/bills/general/page.tsx reads no searchParams and has no filter at all, so nothing can show the bills that need a supplier. With the flag, his working queue is 'account_id is null AND not flagged' - 173 bills today rather than 205 - and each row should read 'no name on the receipt' where the shop would go when it is flagged, instead of looking unfinished. SECOND the tickbox: a general bill is filed from the Bills inbox, where each photographed bill is a card with a supplier dropdown (src/app/bills/BillsInbox.tsx, the select at about line 426). The tickbox goes beside that dropdown, and THAT is where the flag earns its keep beyond this import: someone photographing a cash-sale slip next March ticks it, and that bill never enters the queue at all. Without it every nameless receipt from here on quietly joins the pile. Both controls follow the cards: the tickbox shows only where the login may already file the bill, which is the activity BillsInbox's own save asks."
-    },
-    {
       "text": "The Hero Dog wholesaler's name, which the director was asked for",
       "done": "2026-12-11",
       "detail": "The director answered the same day: 'Wualai agricultural'. Applied to 200/1 Wua Lai Rd, Hai Ya - 13 bills, 109,520 THB - as Wualai Agricultural, Type Food. 53 suppliers now cover 760 of 975 general bills (78%). The name also turned up a much larger finding, below."
@@ -1190,31 +1271,6 @@
       "text": "Pull 24 bills and 334,645 THB out of quarantine as Wualai Agricultural, on a description rule rather than a location one",
       "done": "2026-12-11",
       "detail": "Answered 'Yes move the 24 into wualai'. Done, and it had to be done as a DESCRIPTION rule rather than a location one, because all 139 'Chiang Mai' bills share one key: location 'Chiang Mai' AND /hero ?dog|\bHDd/i in the description -> Wualai Agricultural. The rule is written beside the map as supplier-description-rules-FINANCIAL-DATA.json, and the converter task below is what makes it executable. Wualai Agricultural now carries 37 bills; naming reaches 785 of 977 general bills (80%) across 53 suppliers, and the bare word 'Chiang Mai' drops from 139 bills to 115. Counting it exposed a small defect of my own: two receipt spellings carried 0 bills in my working copy where the converter's own suppliers.csv says 1 each (the tyre shop with the traceable phone number, and a 'Hardware shop' whose red stamp reads '...พาณิชย์' - the Phoemphun ending - with two telephone numbers on it). Both corrected, so the review map totals 977 as the import file does."
-    },
-    {
-      "state": "buildable",
-      "text": "The quarantine pile is 173 general bills and 288,339 THB today; hold that figure as the number the import has to account for",
-      "since": "2026-12-11",
-      "detail": "Measured 2026-12-11 against the import file and the receipts, not against a document. GENERAL bills, 977 in the import file: 785 named across 53 suppliers, 173 quarantined across 34 receipt spellings, 19 still open on the last-names sheet - so the quarantine ceiling is 192 if none of those 19 can be named. The 173 are worth 288,339 THB of the file's 4,631,478, which is 6.2%, and that proportion matters more than the count: the pile is 18% of the bills but 6% of the money, because a receipt with no shop name on it is usually a small cash purchase. SEPARATELY, and not part of that number, 11 UTILITY bills (13,465 THB) cannot be placed from their address at all - they are PEA San Pa Tong electricity and reconnection fees with no property in them, listed in the converter's own .unplaced.csv. Their practical fate is the same as quarantine, so the honest whole-file figure is 184 of 1,133 rows, 16%, needing a person. One reconciliation worth keeping: a naive per-receipt count gives 175 rather than 173, and the two extra are the water bills at 'Mae Wang, Chiang Mai' - a Location string shared by one general bill and two utility ones, which is why the supplier review counts 1 there."
-    },
-    {
-      "state": "decision",
-      "by": "lutan",
-      "text": "Land tax has no bill kind and no reminder, and the one in the file was paid 40% late",
-      "since": "2026-12-11",
-      "detail": "Found 2026-12-11 by reading the two government-office receipts after he said 'rates for the properties each year' and then 'Land tax'. He is right about one of the two and the other turns out to be something else. (1) Nam Bo Luang Subdistrict Administrative Organisation, 28/10/2567, 8,198.19 THB: 'Land and building tax 2567 5,733.00 + 40% penalty 2,293.20 + 3 months late surcharge 171.99' - so 2,465.19 of it, 43% on top of the tax, was penalty and interest. The shelter's own Category on that row is 'Unclassified', so the largest avoidable cost in the file is also invisible in their own figures. (2) District Administration Office, 29/10/2568, 500 THB: its description names the Dmax pickup's plate and an annual licence fee on form น.6(3), so that one is the VEHICLE licence, not rates. Three things follow and each needs his word. FIRST, land tax belongs to a PROPERTY, like a utility bill, not to a supplier - and bill_kinds has no kind for it: Utilities' children are water, electricity, internet, phone, gas and waste (0305). Either it is a general bill with a Type of its own, or Utilities gains a seventh child, or it gets a kind of its own outside Utilities. SECOND, land tax is collected by the LOCAL authority for land in its own area, and the import file's six address-derived properties sit in at least four tambons - Pa Daet, Nam Bo Luang, Don Pao, plus Ban Nong Ha and Ban Huai Kaeo whose tambon is not in the file - so there could be up to four separate land-tax bills a year from four different offices, only one of which is in these receipts. THIRD, only ONE land-tax receipt exists in a file covering 2567 to 2569, so either the other years were paid with no receipt kept, are not in this batch, or are unpaid; that is worth knowing before anyone reads a per-property cost from this data."
-    },
-    {
-      "state": "person",
-      "text": "Who is the paint-and-hardware shop at 12 Moo 12, Nong Khwai, Hang Dong?",
-      "since": "2026-12-11",
-      "detail": "The one quarantined receipt with anything traceable on it, checked 2026-12-11 at his ask: 1,380 THB of 80% shade cloth, 20/10/2569, typed as 'Hardware shop, red stamp \"...พาณิชย์\" tel 053-839181, 053-111258'. The first number resolves, in a paint dealers' directory, to a dealer at 12 Moo 12, Nong Khwai, HANG DONG - 25 km from Ban Kat - and the directory lists the proprietor rather than a trading name, so it gives an address and not a shop name. The second number resolves nowhere and the 053-112xxx range is the provincial offices, so it is probably a misread. The shelter does shop in Nong Khwai (Pet Mart at 456 Moo 7, Lanna Vet at 10/1 Moo 11), so a hardware shop there is ordinary. Whoever buys fencing will know the shop. Details, including the proprietor's name, are in .local/bills-journey-PERSONAL-DATA/red-stamp-hardware-shop-PERSONAL-DATA.md - NOT here, because this repo is public and that is a private individual."
-    },
-    {
-      "state": "buildable",
-      "text": "Teach the converter the dispositions, and give the bills list a no-supplier filter so his queue exists",
-      "since": "2026-12-11",
-      "detail": "The map file has grown a disposition column. Today scripts/bills-import-convert.mjs only substitutes a supplier name, so it has no way to say 'this row does not import, a person will type it'. It needs: a named supplier as now; the literal Ad Hoc Supplier, which is an ordinary supplier row and needs creating like any other; and quarantine, where the row is left out of the import file and listed separately with its photograph reference so someone can work through it in the bills inbox. 209 of 975 rows take the third path, so this is not an edge case - it is a fifth of the file, and the converter's report has to count it honestly rather than showing it as a rejection. HIS DESIGN, ANSWERED 2026-12-11, IS SIMPLER THAN THE ONE OFFERED AND MOSTLY ALREADY SUPPORTED: 'quarantined bill will be items where we load the image in but leave it untagged to a supplier, I'll then go through each one in the queue and associate a supplier to it'. So the bill DOES import, with its photograph, carrying no supplier - it is not skipped into the inbox as was proposed, and the converter's report should not count it as a rejection. Checked against the code the same day: account_id is nullable on bills_inbox and maintenance_bills and 0305's own comment says 'An Other bill is a row here with premises_id and account_id null', so a bill with no supplier is a first-class state and needs nothing built; src/app/bills/actions.ts already writes account_id on an existing bill, so tagging one later needs nothing built either. THE ONE MISSING PIECE IS THE QUEUE: src/app/bills/general/page.tsx reads no searchParams and has no filter at all, so nothing can list the bills that have no supplier. That filter is the whole of the new work his answer asks for, and it is far less than skipping 173 rows into the inbox would have been."
     },
     {
       "text": "Decide whether a bottled-gas bill is a general bill from Petrol Stations or a utility bill against a gas account",
@@ -1232,12 +1288,6 @@
       "detail": "ANSWERED BY HIM, 2026-12-11, and he got there independently: 'why there is a dependancy between supplier and type, this may be a problem for example at Makro where we can buy food and cleaning supplies from the one supplier'. The same counter-example the measurement had reached an hour earlier, so the Type column is dropped rather than parked. THE HONEST ANSWER TO HIS QUESTION IS THAT NO SUCH DEPENDENCY EXISTS IN THE SYSTEM: suppliers (0335) holds name, phone, email, line_id, messenger_id, whatsapp, address, map_url, notes and the archive columns, and the only column ever added to it since is delivery_method (0369), which is about how an order reaches them. Nothing in src/app/management/suppliers/ groups or filters by a category. The Type column was MINE - put on the round-1 review sheet to help him group 270 spellings, filled in by him at my ask, and then proposed as schema. He was right to push back on it."
     },
     {
-      "state": "buildable",
-      "text": "Leave bill_accounts.kind_id null on all 63 suppliers, or Makro vanishes from the dropdown on a cleaning-products bill",
-      "since": "2026-12-11",
-      "detail": "His Makro question turned up a dependency that DOES exist, in a place neither of us was looking. bill_accounts has an OPTIONAL kind_id (0305), and src/app/bills/BillsInbox.tsx narrows the supplier dropdown by it: accountChoices keeps an account only when !a.kindId || a.kindId === kindId || a.kindId === kind.parentId || it is already selected (lines 258-262). So an account with its kind set to Food is SILENTLY ABSENT when someone files a cleaning-products bill - no message, nothing to click, exactly the fault CLAUDE.md describes as coming out of nowhere. That is his Makro worry precisely, and it is live today. TWO THINGS THAT MAKE IT MANAGEABLE RATHER THAN URGENT: it is opt-in, so leaving kind_id null on every account created for these 63 suppliers avoids it entirely; and the IMPORT does not apply that filter at all - src/lib/bills/import.ts matches an account by label alone - so the 977-bill upload cannot be affected either way. The rule for the creation task: kind_id stays null unless a supplier genuinely sells one kind of thing and somebody asks for the narrowing. Worth a second look at whether that silent narrowing should say something on screen, which would be a change to the inbox rather than to the data."
-    },
-    {
       "text": "#bcats's central warning is superseded by #bkind and has to be corrected before anyone acts on it",
       "done": "2026-12-11",
       "detail": "Found 2026-12-11 while comparing the vocabularies. #bcats, written 2026-12-08, says in capitals that a kind whose route is not utility or general is REFUSED by the import, that food and medicine route to delivery, and therefore that keying their Food supplies or Meds & medical supplies onto the existing food or medicine kinds would reject every one of those rows - 602 of 977 bills. THAT IS NO LONGER TRUE. Lutan's decision of 2026-12-10 (#bkind, docs/decisions/2026-12-10-bill-category-is-not-a-route.md: a rule that a food bill must have a delivery is 'not tenable') made a route an affordance rather than a requirement, and filedAs() now returns 'general' for every route except utility. import.ts's own comment says it: 'A kind usually attached to a delivery, visit or job may still be filed on its own, as a general bill.' So the only destination mismatch left is a utility kind on a general row or the reverse. CONSEQUENCE: scripts/bills-import-convert.mjs's KIND_FOR_CATEGORY, which maps Food supplies onto the existing 'Food' and Meds & medical supplies onto the existing 'Medicine', is CORRECT as written, and #bcats's counter-intuitive advice to give eight of the nine keys names the code has never heard of is no longer needed. Correct #bcats in place rather than deleting the passage, because a session reading the old item would otherwise rename kinds for a reason that has gone away. Only four kinds still need creating: Fuel, Vehicle, Police protection and Other (KINDS_TO_ADD, read from production on 2026-12-10). CORRECTED IN PLACE on #bcats the same day, rather than left as a task: the passage is in capitals and reads as a live warning, so leaving it for later risked a session renaming kinds for a reason that has gone away. Everything in #bcats about exact string matching and reproducing their nine strings character for character is untouched."
@@ -1252,83 +1302,9 @@
       "detail": "Answered in two parts, and the split is his, not a machine's. 'Ad Hoc Supplier' for a receipt that carries no shop name at all - he tagged 'Unprinted cash sale' and 'Unnamed shop', and the whole family went with them, 17 receipt spellings and 32 bills. QUARANTINE for everything else: 'Any that remain unmatched should be quarantined for manual upload and entry', which is 36 spellings and 209 bills, 21% of the file. The distinction he drew is exact: Ad Hoc is where the typist recorded that the receipt has no name, quarantine is where the typist simply gave us nothing to go on, so 'not stated' and 'Faded thermal slip' quarantine rather than folding in."
     },
     {
-      "text": "Settle the branch names for the eight suppliers that have branch candidates",
-      "state": "lutan",
-      "since": "2026-12-11",
-      "detail": "Pet Mart 9 candidates, Mr DIY 6, Makro 4, Petmart 4, PT Petrol 3, and one each for Royal Project Shop, Fascino Pharmacy and Thonglor Pet Hospital. Shown as the receipts wrote them, deliberately not normalised: a first pass that invented branch names offered 'Ltd.' and 'name faded' and split Ratchaphruek three ways. Only he can say whether PMX Ratchaphruek, Ratchaphruek and branch 00005 are one branch or three. **Proof:** sheet 2 of the Desktop workbook, column 'branch, as the receipt wrote it'."
-    },
-    {
-      "text": "Give suppliers a Type column, and the map a Type to fill",
-      "state": "parked",
-      "since": "2026-12-11",
-      "detail": "His own field, nine values on 79 suppliers: Vet, Pet Supplies, Medication, Shelter Supplies and Food, Petrol, Hardware Supplies, Food, Police Protection, Other. suppliers has no such column - only delivery_method was ever added (0369). Not bill_kinds under another name: they overlap, but Vet is a kind of supplier with no bill category, and a bill's kind is what was bought rather than who sold it. A schema PR of its own first, then the column in suppliers.csv and the workbook. It answers 'what do we spend at vets', which nothing can answer today. PARKED 2026-12-11 pending the task above: the measurement says the column duplicates the bill kind, which is already on every row and answers the spend question better. Do not build it until he says the Type column is wanted."
-    },
-    {
-      "text": "Tally what had to be fixed, split into what the next person could do differently and what the receipt made impossible",
-      "state": "buildable",
-      "since": "2026-12-11",
-      "detail": "Lutan 2026-12-11: he wants to feed it back to the two people who did the categorising. Grow bills-import-convert.mjs's report.txt a tally section; it already keeps a problems map, a noSupplierName count and an unplaced.csv with reasons. Counts and a few examples only - the rows are financial data and the repo is public, so the forwarded copy goes on the Desktop. Group A (avoidable): 44 shops written more than one way across 425 bills, 156 bills naming a place not a shop, 94 naming an address, 77 rows with no date, 70 utility bills with the month unwritten, one TOTAL row. Group B (not their fault): 24 unreadable photographs, 11 utility addresses that cannot be placed, and the two category names OUR routing refuses. PART DONE 2026-12-11 (bills-supplier-map PR): report.txt now prints both groups, counted from the data, for everything except the 44-shops line (needs the filled map, task above) and the two category names. Still to do: those two, and the forwarded copy on the Desktop."
-    },
-    {
       "text": "Decide what happens to the 250 general bills whose Location names no shop",
       "done": "2026-12-11",
       "detail": "Closed by the same answer as the catch-all task above: Ad Hoc Supplier where the receipt has no name printed on it, quarantine for manual entry otherwise. 209 bills quarantine, 32 go to Ad Hoc."
-    },
-    {
-      "text": "Create the four properties as premises rows, spelled as the import file will spell them",
-      "state": "buildable",
-      "since": "2026-12-11",
-      "detail": "The Director named four: the shelter, Ed's house, the guesthouse and Happy Hill. A premises row needs only a name, so this does not wait on knowing which house is which - that decides which ACCOUNT hangs off which property, not whether the property exists."
-    },
-    {
-      "text": "Create the suppliers and their branches, then run the Match old suppliers tab over the old typed names",
-      "state": "buildable",
-      "since": "2026-12-11",
-      "detail": "#slocn shipped the tab on 2026-12-10: it groups the old typed supplier names by shop and suggests the branch from the branch number on the receipt. Watch the one fault it recorded: a login holding only `bill_sites` cannot read supplier names, so its branch pickers come up empty."
-    },
-    {
-      "text": "Create the utility accounts in bill_accounts, each pointed at its property",
-      "state": "buildable",
-      "since": "2026-12-11",
-      "detail": "Two utilities, electricity and water, across four properties, and NOT one account per property: three water references were found at one village (no 2350/2351/2352). premises_id must be right or a row naming both place and account is rejected as accountElsewhere.",
-      "blockedBy": "blimp.6"
-    },
-    {
-      "text": "Dry run the real file and show no row rejected for an unknown or ambiguous place or account",
-      "state": "buildable",
-      "since": "2026-12-11",
-      "detail": "The proof this item is finished, and it is the same dry run #blimp task 7 wants. kindUnknown rejections are #bcats's to clear, not this item's."
-    },
-    {
-      "text": "The account references themselves, where they are not on the bills already",
-      "state": "person",
-      "since": "2026-12-11",
-      "detail": "The water references came off the receipts, but nothing says the electricity accounts are all there. Overlaps #mtred's meter-number task - take them in one ask, not two.",
-      "blockedBy": "mtred.1"
-    },
-    {
-      "state": "buildable",
-      "text": "NOT ONE of the 1,133 rows carries a photo_filename, so the upload would create 1,133 bills with no photograph attached",
-      "since": "2026-12-11",
-      "detail": "Measured 2026-12-11 by running every row of bills-import-FINANCIAL-DATA.csv against the importer's own non-database rules. THE GOOD NEWS FIRST, because it is most of the file: zero problems on destination, kind, amount, date, covers_month or cell count - 1,133 of 1,133 clean, including the Thai BE dates and the 156 utility rows that must declare a month. The one failure is total: the photo_filename column is EMPTY ON EVERY ROW, and import.ts attaches a photograph by matching that column against the photos already uploaded to the Bills inbox (attachments with owner_type = bill_inbox). So the upload as it stands creates 1,133 bills and attaches nothing. The photographs are the evidence - they are the reason a quarantined bill can be tagged by a person at all, and without them his queue of 173 is a list of amounts with nothing to look at. WHY IT IS NOT A SMALL FIX: their spreadsheet has six columns (Date, Date (Thai BE), Category, Description, Location, Amount) and NO filename column at all, so there is nothing for the converter to copy. Only 26 of the 1,134 rows name an image anywhere, inside the free-text Description ('items on IMG_5358'), across 28 distinct names - about 2%. So 98% of the rows have no stated link to a photograph and the matching has to come from somewhere else: the Drive folder's own structure, the file dates against the bill dates, or a person. THIS IS THE LARGEST REMAINING UNKNOWN ON THE DATA SIDE and it needs the Drive of photographs read before anyone can size it - how the folders are arranged, whether the filenames carry dates, and how many photographs there even are against 1,133 bills."
-    },
-    {
-      "state": "buildable",
-      "text": "Split the upload in two: the 977 shop and vet bills first, the 156 utility bills held back",
-      "since": "2026-12-11",
-      "detail": "His instruction, 2026-12-11: 'Can you keep the utilities back as a second upload after the determination on address is made (AFTER WE GET ACCESS TO THE FILES)'. scripts/bills-import-convert.mjs takes <their.csv> <out.csv> [--suppliers map.csv] [--places map.csv] and has no destination filter, so it needs one flag - emit only the general rows, or only the utility rows, into their own file with their own report. WHAT THIS UNBLOCKS, and it is most of the item: NO GENERAL BILL NAMES A PROPERTY AT ALL - all 977 carry a blank place column, and general_bills.premises_id is nullable - so creating the premises rows, the utility accounts in bill_accounts, the account references, the meter readings of #mtred and the director's whole address question all move to upload two and stop blocking upload one. Upload one then needs only: the four bill kinds (Fuel, Vehicle, Police protection, Other), the 63 suppliers, the no-name flag, and the photographs. The land tax bill stays in upload one, because it is a general bill today. Report the two counts separately so neither upload's rejections can be mistaken for the other's."
-    },
-    {
-      "state": "person",
-      "text": "Access to the Drive of bill photographs and the utility paper files, which he is chasing again",
-      "since": "2026-12-11",
-      "detail": "Two things wait on it and neither can be sized without it. THE PHOTOGRAPHS: photo_filename is empty on all 1,133 rows and only 26 rows name an image anywhere, so how the photographs are matched depends entirely on how that Drive is arranged - folder structure, whether filenames carry dates, and how many photographs there are against 1,133 bills. THE UTILITY FILES: the director's determination needs the paper, because 8 of the 156 utility bills name only an electricity office and the meter number is what settles the rest. He said 2026-12-11 'I'll ask again for access to the drive', so this is with whoever grants it rather than with him - he has already asked."
-    },
-    {
-      "state": "person",
-      "text": "The director settles which property each utility bill belongs to, from the paper files",
-      "since": "2026-12-11",
-      "detail": "His instruction, 2026-12-11: 'this will have to be looked at by the director, she doesn't understand why there are so many addresses and we will have to look at the files to see', and it waits on Drive access he is chasing again. MEASURED FOR HER THE SAME DAY, because the premise of her question is wrong and that is the useful part: there are NOT many addresses. 156 utility bills carry 34 different pieces of text in one column, and those 34 are THREE DIFFERENT KINDS OF THING - our own property (by house number, by village name, or shortened: '125/30 Moo 12, Pa Daet' and '125/30 M.12' are one place); the UTILITY COMPANY's name ('Ban Nong Ha Village Waterworks', 'Provincial Electricity Authority'), which is who was paid and not where the meter is; and the UTILITY'S OWN BRANCH OFFICE ('PEA San Pa Tong office, branch 00028'), which is THEIR address printed on the receipt. Grouped, it is about five places: Ban Nong Ha 66 bills across 8 spellings, Don Pao / Ban Huai Kaeo 24 across 10, 125/30 Pa Daet 21 across 3, 40 Moo 5 Nam Bo Luang 19 across 4, 125/9 Pa Daet 18 across 3, and 8 bills whose text names only an electricity office so nothing in it says which property. SO THE QUESTION TO PUT TO HER IS NOT 'WHICH ADDRESS' BUT 'FOR EACH BILL, WHICH OF OUR PROPERTIES' - and the meter number on the bill is usually what settles it. One thing the measurement turned up for free: a bill written 'The dog farm, Soi 7, Moo 1, Don Pao' puts their own site at Soi 7 Moo 1 Don Pao, which explains the three vet deposits earlier filed as a transcription artefact - the typist used the shelter's OWN address for transfer slips that carried no shop address. **Proof:** 'Utility addresses - for the director - FINANCIAL-DATA.xlsx' on his Desktop, three sheets: the explanation, the five places, and all 34 pieces of text with what each one actually is."
     }
   ],
   "bkmak": [
