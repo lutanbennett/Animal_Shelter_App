@@ -581,12 +581,6 @@
   ],
   "icnlf": [
     {
-      "state": "buildable",
-      "text": "Delete the two dead Drive strings on the Home screen icons page",
-      "since": "2026-12-11",
-      "detail": "account.homeIcons.driveLink ('Open the shared folder in Google Drive') and driveHint ('The folder holds every card's icon, in both sizes. It is refreshed at each release.') are in en.ts and th.ts and nothing renders them - IconLibrary.tsx never mentions them and they appear nowhere outside the dictionaries. They are left from when the page linked to Drive; it does not now, and iconCatalogue() builds every icon from the card's own Lucide icon. The hint is also the only place the app still claims that Drive folder is refreshed at each release, which is not true, so it should go with the folder rather than outlive it. Tiny, and it belongs to whichever change bins the folder."
-    },
-    {
       "text": "Prove the three Product site folders are unreferenced on production, then they can go",
       "done": "2026-12-11",
       "detail": "Proved on production the same day with an instrument that already existed: node scripts/check-drive-leftovers.mjs --env production --map drive-move-map.production.lanna.jsonl, read-only, the map left in the main checkout by the 2026-12-05 move. It reports 'platform_content.drive_file_id: 2 platform ids, 0 still an id in the shelter's tree' - the check written for #pdsit, whose own comment says that after the product-site move this is 0 and the check goes green. It is 0, so the product site's two files are not in the shelter's Drive and nothing the platform serves depends on those folders. With the 2026-12-05 pass that cleared Home screen icons, every platform folder in the shelter's tree is proved unreferenced by the thing that created it. The residual, stated honestly: this proves the PLATFORM does not reference them, not that no shelter row points at a file inside one; the same run lists 1,544 ids that are not copies, which is expected after the move but is reported as counts rather than ids."
@@ -596,18 +590,15 @@
       "text": "Blocker closed: #pdsit is ticked, and cooperjaidee.org serves its picture from /platform/photo/... as 200 image/jpeg through the platform identity"
     },
     {
-      "state": "lutan",
-      "since": "2026-12-11",
-      "text": "One question, and it is in the Cloud console not Drive: does the foundation account own the Lanna Care - Dev project?",
-      "detail": "THE DRIVE HALF IS ANSWERED, measured over the connector 2026-12-11 and needing no sign-in. Four platform folders exist, not three, all owned by lannaanimalfoundationbwm@gmail.com and all under one tree called LCA Health System: Production holds Home screen icons (2026-10-21) and Product site (2026-12-02), UAT holds Home screen icons (2026-11-08), and Test holds a Product site (2026-11-25) that nobody had recorded. The decisive part: GOOGLE_DRIVE_ROOT_FOLDER_ID in .env.deploy.production is that Production folder, so these are not an archived copy - they are inside the tree production writes into daily, still owned by the foundation account. The connector reports canEdit false and canTrash false on all four, so only the owner can move or bin them. WHAT IS LEFT IS THE CLOUD QUESTION: whether that account owns the Lanna Care - Dev project, which decides whether it can be retired at all and which #gcln7's sign-in client may sit in. **Proof:** console.cloud.google.com signed in as the foundation account - is Lanna Care - Dev in its project list?"
+      "text": "Sign in to the foundation account and LOOK, change nothing: does Drive root still hold Home screen icons and Product site, and does it own the Lanna Care - Dev project?",
+      "done": "2026-12-11",
+      "detail": "The Drive half is answered and acted on: Lutan deleted the platform copies from the lannacare tree on 2026-12-11 and purged the bin, having first had check-drive-leftovers.mjs report 0 platform ids still in the shelter's tree. The icons page works. The Cloud half - whether that account owns Lanna Care - Dev - is not a question of its own; it is the thing the retire decision below turns on, so it lives there."
     },
     {
-      "state": "decision",
-      "by": "lutan",
-      "text": "Then decide on retiring it, knowing it may hold #gcln7's sign-in client and the…",
-      "detail": "Then decide on retiring it, knowing it may hold #gcln7's sign-in client and the only way back from the Drive move",
-      "blockedBy": "icnlf.1",
-      "since": "2026-12-09"
+      "state": "lutan",
+      "since": "2026-12-09",
+      "text": "Retire lannaanimalfoundationbwm@gmail.com, or say what is still in it",
+      "detail": "The last thing on this item. Its Drive no longer matters - the copies are deleted - so what is left is whether anything ELSE lives in that account. The one thing known to ask: does it own the Lanna Care - Dev Google Cloud project, which #gcln7's old sign-in client may sit in, and which was the only way back from the Drive move. Check console.cloud.google.com signed in as that account; if the project is not there, nothing else is known to hold the account open. **Proof:** the account closed, or a line here naming what is still in it."
     }
   ],
   "s0jgi": [
