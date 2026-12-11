@@ -4511,6 +4511,7 @@ const en = {
       placeNone: "No place",
       accountLabel: "Account (optional)",
       accountNone: "No account",
+      accountOtherKinds: "Set up for another kind of bill",
       noNameOnReceipt: "No name on the receipt",
       recordBill: "Record this bill",
       recorded: "Recorded.",

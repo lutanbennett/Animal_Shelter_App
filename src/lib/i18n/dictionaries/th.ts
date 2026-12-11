@@ -4348,6 +4348,7 @@ const th: Dictionary = {
       placeNone: "ไม่ระบุสถานที่",
       accountLabel: "บัญชี (ไม่บังคับ)",
       accountNone: "ไม่ระบุบัญชี",
+      accountOtherKinds: "ตั้งไว้สำหรับบิลประเภทอื่น",
       noNameOnReceipt: "ใบเสร็จไม่มีชื่อผู้ขาย",
       recordBill: "บันทึกบิลนี้",
       recorded: "บันทึกแล้ว",
