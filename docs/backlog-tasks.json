@@ -1381,5 +1381,31 @@
       "since": "2026-12-11",
       "detail": "The deeper fault is the silence, and it outlives the name bug: any login that reaches /admin/security/verify with no approved factor and no open window is stuck, and the page does not say so or tell them who can open it. That is true today for a login whose window expired - SETUP_WINDOW_MS is three days. One sentence naming what is needed and who can give it would turn a dead end into an instruction. Worth doing even if the rename case never happens."
     }
+  ],
+  "acreq": [
+    {
+      "text": "Confirm the mechanism by reading production: does the account he used hold a role on lanna?",
+      "done": "2026-12-11",
+      "detail": "CONFIRMED BY LUTAN THE SAME DAY, with no script needed: the account was lutan.bennett3, and it holds a role on lannacare. So the chain is exactly as diagnosed - lutan.bennett3 holds a role at lanna; it signs in at trial-1 and holds none there; listUsersOfShelter keeps logins with a role HERE plus logins with no role ANYWHERE, so anywhere.has(id) is true and here.has(id) is false, and the login is filtered out; trial-1's Security therefore says 'No one is waiting for access' while the person has been told an administrator was told. The alternative - that the auth user was never created - was already ruled out, because the callback only reaches ?error=no_role after a session existed. A read-only lister for production logins and their roles is still worth having, but this item no longer needs one."
+    },
+    {
+      "state": "buildable",
+      "text": "Make the message true: say what actually happens, and stop promising that somebody was told",
+      "since": "2026-12-11",
+      "detail": "t.login.errors.noRole. Today: 'an administrator has been told and will approve you - try signing in again later'. Nobody is told: there is no mail for an access request (decided 2026-09-28) and nothing is sent. The honest version says the account is not set up yet, says who to contact - the shelter's own contact email is already loaded on the request page (loadSiteContent, site.contact_email) - and does not promise a notification. Its sibling noRolePassword is already honest ('Ask an administrator to assign you a role'), which is the tone to match. Check th.ts says the same."
+    },
+    {
+      "state": "decision",
+      "by": "lutan",
+      "since": "2026-12-11",
+      "text": "How should a second shelter approve someone who already works at another, without learning where",
+      "detail": "RESHAPED 2026-12-11 BY HIS OWN RULE, which turns this from a trade-off into a defect with a design question attached. Lutan: 'we set that rule early on that volunteers would most likely work at many shelters in different capacities so yes a person needs to have discrete permissions per shelter and can hold more than one shelter access'. So holding access at several shelters is INTENDED, not an edge case - which means the current behaviour blocks a path the product exists to support, and the question is no longer whether to allow it but how to let shelter B approve someone without telling B where else they work. THREE SHAPES. (a) List them as an access request on every shelter they are signed in at: simplest, and it tells that shelter's admin an email already has an account on the platform - not where, not what. (b) Do not list them, but let an admin add a person BY EMAIL ADDRESS, which they were given by the person anyway: reveals nothing, needs no list, and is the same control the Add person button already is. (c) The person asks the first shelter's admin to introduce them. Recommend (b), because it leaks nothing and the control already exists - what is missing is that it works for an address that already has a login. Whatever is chosen, the message must stop claiming someone was told."
+    },
+    {
+      "state": "buildable",
+      "text": "Make 'Request access' either do something or stop looking as though it does",
+      "since": "2026-12-11",
+      "detail": "src/app/login/request/page.tsx explains that signing in with Google IS the request and offers the same buttons. That is honest, but the link is called Request access and sits under a message telling you to wait, so the natural reading is that a step is still owed - Lutan read it that way within a minute of meeting it. Either rename the link to what the page is (it explains how to get in), or give the page a real action that records why they want access, which would also answer the question an admin has when a name appears in the list and means nothing to them."
+    }
   ]
 }
