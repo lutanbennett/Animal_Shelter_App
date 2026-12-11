@@ -120,6 +120,8 @@ export const ACTIVITIES = [
   { key: "bills.utilities", kind: "yesno", area: "maintenance", sort: 76, requires: [], probes: [] },
   { key: "bills.general", kind: "yesno", area: "maintenance", sort: 77, requires: [], probes: [] },
   { key: "bills.sites", kind: "yesno", area: "maintenance", sort: 78, requires: [], probes: [] },
+  // 0520 (#bedit): change or void a filed bill. The update policies on utility_bills and general_bills ask it besides their own activity.
+  { key: "bills.correct", kind: "yesno", area: "maintenance", sort: 99, requires: [], probes: [] },
   // 0312: run a fundraising event (its own table, apart from appeals and projects). Sort 79, after 78, for the reason above.
   { key: "events.run", kind: "yesno", area: "management", sort: 79, requires: [], probes: [] },
   // 0315: propose a website change (it waits as a draft) and approve it. Sort 80 and 81, after 79, for the reason above.
