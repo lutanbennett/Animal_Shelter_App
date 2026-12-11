@@ -4655,6 +4655,10 @@ const en = {
       queueFilter: "No supplier yet",
       queueAll: "All bills",
       queueNone: "Every bill without a supplier has been looked at.",
+      supplierLabel: "Supplier",
+      noSupplierOption: "No supplier yet",
+      noNameTick: "No name on the receipt",
+      saveSupplier: "Save supplier",
     },
     utilities: {
       open: "Utility bills by month",
