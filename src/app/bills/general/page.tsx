@@ -81,6 +81,7 @@ export default async function GeneralBillsPage({ searchParams }: { searchParams:
   // Change and Void ask bills.correct, which is what correctBill and voidBill ask (with bills.general, the table's own activity).
   const canCorrect = can(perms, "bills.correct") && canAdd;
   const c = t.bills.correct;
+  const accountOptions = (accountsResult.data ?? []).map((a) => ({ id: a.id, label: accountName.get(a.id) ?? a.supplier }));
   const labelOf = (b: Row) => [kindName.get(b.kind_id), b.premises_id ? placeName.get(b.premises_id) : null, formatBahtExact(Number(b.amount), locale), billDateText(b, locale, t.bills.page.dateUnreadable)].filter(Boolean).join(" · ");
   const byId = new Map(all.map((b) => [b.id, b]));
   const loadError = billsResult.error?.message ?? photoError;
