@@ -4,12 +4,12 @@
 |---|---|
 | Feature | Script that re-files bill photos filed under their upload month into the bill's own date folder |
 | Backlog item | `docs/backlog.md` → **#bldat** (task 3; tasks 1-2 shipped in #2269) |
-| Branch / worktree | `claude/<feature>` @ `C:\Development\Animal_Shelter_<feature>` |
+| Branch / worktree | `claude/bills-photo-by-bill-date` @ `C:DevelopmentAnimal_Shelter_bills-photo-by-bill-date` |
 | Dev server | `node scripts/worktree.mjs dev` → not started — no UI surface |
 | PR | this PR |
 | Tested by / date | Claude / 2026-12-11 |
 | Carries a migration? | no |
-| Tested at SHA | `a67545522` |
+| Tested at SHA | `f62f8d584` |
 
 ## 1. Scope and risk
 
@@ -35,7 +35,7 @@ because nothing looked wrong is worse than one left unticked, because it is
 indistinguishable from one that passed.
 
 - [x] `node scripts/worktree.mjs sync` — `origin/main` merged in cleanly — pending
-- [x] `node scripts/gates.mjs` — GATES_LINE
+- [x] `node scripts/gates.mjs` — `gates: typecheck=skipped lint=0 test=0 build=skipped` (typecheck and build skipped by the gate itself: no src change)
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
 
 ## 3. Schema and data — *skip if no migration*
