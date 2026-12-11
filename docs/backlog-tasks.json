@@ -1128,10 +1128,21 @@
       "done": "2026-12-11"
     },
     {
-      "text": "Round 2 of the review on the single list: Petmart v Pet Mart, three one-letter spellings, three missing Types, 112 rows not yet collapsed",
+      "text": "Round 2 of the review on the single list, plus the address research",
+      "done": "2026-12-11"
+    },
+    {
+      "text": "Round 3: confirm the address shortlist, name the Hero Dog wholesaler, and fix the Type vocabulary",
       "state": "lutan",
       "since": "2026-12-11",
-      "detail": "'Supplier list 2 - petrol merged - FINANCIAL-DATA.xlsx' is on his Desktop (the earlier file was open in Excel, so it could not be overwritten). Sheet 1 is the list and nothing else - name, Type, bills, yours? - 142 rows covering all 975 general bills, his 35 and the 107 not yet collapsed, sorted by bills; spellings, flags and branches are on Matching and Branch candidates. **Proof:** built from his own two columns read back out of the Desktop file, with the petrol decision applied; the supplier rows come from a real converter run."
+      "detail": "'Supplier list 3 - addresses researched - FINANCIAL-DATA.xlsx' is on his Desktop; its Address shortlist sheet carries a name, a confidence and the evidence for all 94 address-only bills. Six rows are settled and applied. To confirm: Lanna Vet at 10/1 Moo 11 Nong Khwai (8 bills) and its San Sai branch, Fascino Pharmacy at 77/25 Moo 3 Mae Hia, Pet Mart at 56/456 M.7 Nong Khwai. To name by hand: 200/1 Wua Lai Rd, 13 bills of bulk Hero Dog, whose products also appear on 15 bills labelled only 'Chiang Mai'. Also his own drift to settle: Medication v Medicine, Hardware v Building Supplies, Supplies v Shelter Supplies and Food, and Lanna Vet carrying two Types. **Proof:** naming now covers 51 suppliers and 653 of 975 bills (67%), read off a real converter run."
+    },
+    {
+      "text": "Fix the Type vocabulary as a closed list before it becomes a database column",
+      "state": "decision",
+      "by": "lutan",
+      "since": "2026-12-11",
+      "detail": "Round 1 gave nine values, round 2 added five more and three of them are near-duplicates of round 1's: Medicine against Medication, Building Supplies against Hardware Supplies, Supplies against Shelter Supplies and Food. Free text will not survive a second reviewer, and the column is meant to answer 'what do we spend at vets'. Needs a closed list he approves, then the schema task can carry it as a check constraint or its own small table."
     },
     {
       "text": "Decide the catch-all suppliers: Petrol Stations, and whether the same device answers the 263 bills that name no shop",
