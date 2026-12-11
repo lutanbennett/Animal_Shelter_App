@@ -1414,10 +1414,9 @@
   ],
   "nwsgn": [
     {
-      "state": "lutan",
-      "since": "2026-12-11",
       "text": "One click: is 'Allow new users to sign up' on in the production Supabase project?",
-      "detail": "Everything else is eliminated. Google's consent screen is In production (he looked, 2026-12-11). No migration creates a trigger on auth.users. And the cross-host test is ALREADY DONE - 'We have confirmed that multiple times' - so a new Google account fails on every production host, not just trial-1, which rules out anything specific to the sandpit. What is left is Authentication -> Sign In / Providers on the production project, dbkodyyxxhtygxcxmfcu. If it is off, turning it on is the fix and the task below stops it hiding again. If it is ON, nothing we have thought of explains this and it needs a real investigation with the Supabase auth logs. **Proof:** a Google account that has never used the system signs in and is told it has no access yet, rather than that sign-in did not complete. SHARPENED 2026-12-11: the emailed sign-in link fails for a new address too (?error=email_link on cooperjaidee.org), and OAuth and a magic link share nothing except having to create the auth.users row. Searched the repo the same day: nothing in scripts/, supabase/ or the docs sets or records disable_signup, so there is no second place to look and no record to contradict the dashboard."
+      "done": "2026-12-11",
+      "detail": "It was OFF. He found it and turned it on the same day. Every reading fits with nothing left over: both sign-in routes had to create an auth.users row for an unknown identity and both were refused at that step, on every host, while existing accounts signed in normally. Retest after a minute - Supabase's auth config is eventually consistent on write."
     },
     {
       "state": "buildable",
@@ -1430,6 +1429,13 @@
       "text": "A check that would have caught it: assert production admits an unknown identity",
       "since": "2026-12-11",
       "detail": "The reason this survived is that every account used to test already exists, so no test ever exercised the new-identity path. check-deployed-hosts.mjs already reads the production auth config through the Management API and prints the callback allow-list and whether Google is enabled; the same read can report whether new sign-ups are allowed, which is one more field off a response already being fetched. The Google consent screen's publishing status is not in that API and would need its own read if it can be read at all - say so plainly rather than leaving a check that only covers half the question. Now that the cross-host test has settled that this is project-wide, this check is the thing that stops it coming back silently: one more field printed from a document check-deployed-hosts.mjs already fetches."
+    },
+    {
+      "state": "decision",
+      "by": "lutan",
+      "text": "Public sign-up is back on, and it was very likely off on purpose - decide whether to leave it",
+      "since": "2026-12-11",
+      "detail": "Turning it on reopens what it was protecting. Anyone with a Google account can now create a login on production from any shelter's sign-in page; they get no role and can reach nothing, but they appear in the access-requests list, and this product has been burned by that before - access-requests.ts says in its own comment that 'once junk sign-ups outnumbered a page, real logins fell off Security and out of the access-request count with no sign anything was missing', which is why listAllUsers() pages. So the choice is between a trial customer being able to sign themselves in and a public door that collects junk. The middle ground is already recommended on #acreq: an admin adds a person by the email address they were given, which needs no self-signup at all - build that and this switch can go back off. Until then, leave it on and glance at the access-requests list now and then."
     }
   ]
 }
