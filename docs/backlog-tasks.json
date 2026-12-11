@@ -169,10 +169,28 @@
   ],
   "ainav": [
     {
+      "state": "buildable",
+      "text": "Schema PR: two small tables keyed on the login, one for pinned cards and one for recent visits",
+      "since": "2026-12-11",
+      "detail": "Nothing in the codebase stores either today. Both are per-login, not per-role, because a favourite belongs to a person. Keep them additive and harmless to code that does not know about them, as the house rule asks, and let the pin table store a CARD KEY rather than a path - a card is what he said he wants to pin (\"their favourite functions from the cards\") and a path would rot the day a page moves. The recent table stores a route path with a timestamp and is capped per login, so it cannot grow without bound; decide the cap in the PR and say why."
+    },
+    {
+      "state": "buildable",
+      "text": "Pinned favourites on the home page, re-checked against the cards at render and saying so when a pin has gone",
+      "since": "2026-12-11",
+      "detail": "The pin list is drawn through the same cardTilesFor()/can() path as the tiles, never from what was stored, so a pin can never become a door. The part that needs writing rather than copying: when a stored pin no longer resolves - the card was taken away, the page retired - the screen must SAY so instead of quietly drawing one tile fewer. CLAUDE.md names the silent version as how faults come out of nowhere, and a pin is worse than a tile because the person chose it and will look for it. Admin never loses cards, so this is only visible on other roles, which is itself an argument for building it for every role."
+    },
+    {
+      "state": "buildable",
+      "text": "Recently used: the pages and functions this login last visited, filtered by the cards at render",
+      "since": "2026-12-11",
+      "detail": "73 entries in the route registry, so the raw list is cheap; the questions are how many to show, whether a page visited once a month ago is worth a slot, and whether a resident-scoped page (a particular animal's medical records) counts as a visit worth repeating. Recommend: the last five distinct routes, registry pages only to start with, and canOpen() asked again at render so a route whose card has gone is simply not listed."
+    },
+    {
       "state": "parked",
-      "text": "Parked by Lutan; finish the assistant first (#slow5), with #mgnav's menu as the…",
-      "detail": "Parked by Lutan; finish the assistant first (#slow5), with #mgnav's menu as the floor under it",
-      "since": "2026-12-09"
+      "text": "The AI harness as the home page's front, driving navigation AND system actions",
+      "since": "2026-12-11",
+      "detail": "Keeps the order the item argues for and he has not contradicted: finish the assistant first (#slow5 for correctness, #z04wr for the model and hardware), with #mgnav's complete menu as the permanent floor under it. His 2026-12-11 words add \"system actions\" to the navigation intent, and that is new ground rather than a tenth intent: all nine of today's tools draft a resident record, and nothing in the assistant can run a system or admin action. Each one would need a tool whose needs is the same card-derived activity the action itself asks, and some admin actions cannot be undone, which the confirm card was never designed for. Not started on his instruction that he is asked before anything is built."
     }
   ],
   "slow5": [
