@@ -40,12 +40,12 @@ export const KIND_FOR_CATEGORY = {
   "Building & hardware": "Materials and equipment",
   "General supplies": "Materials and equipment",
   Fuel: "Fuel",
-  Vehicle: "Vehicle",
-  "Police protection": "Police protection",
+  Vehicle: "Vehicle costs",
+  "Police protection": "Police Protection",
   Unclassified: "Other",
 };
 /** Kinds the file needs that the shelter did not have on 2026-12-10 (production list read from Bills -> Settings). */
-export const KINDS_TO_ADD = ["Fuel", "Vehicle", "Police protection", "Other"];
+export const KINDS_TO_ADD = ["Fuel", "Vehicle costs", "Vehicle Repairs", "Police Protection", "Other"];
 const UTILITIES = "Utilities";
 
 // ---- reading ---------------------------------------------------------------------------------------------------------
