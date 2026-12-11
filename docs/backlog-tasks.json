@@ -1128,10 +1128,10 @@
       "done": "2026-12-11"
     },
     {
-      "text": "Round 2 of the review: settle Petmart v Pet Mart, three one-letter spellings, the three missing Types, and the 97 unanswered shop strings",
+      "text": "Round 2 of the review, as ONE list: Petmart v Pet Mart, three one-letter spellings, three missing Types, 73 unanswered shop rows",
       "state": "lutan",
       "since": "2026-12-11",
-      "detail": "Round 1 is in: 87 names and 79 Types, 270 strings down to 36 suppliers, 562 of 975 bills. 'Supplier review 2 - your names applied - FINANCIAL-DATA.xlsx' is on his Desktop; its third sheet, Needs your eye, is the whole of round 2. The 97 unanswered shop strings are only 150 bills (15%), so the tail is cheap. **Proof:** the workbook was built from his own two columns read back out of the Desktop file, and the 36 suppliers come from the real converter run, not a reconstruction."
+      "detail": "Round 1 is in: 87 names and 79 Types, 270 strings down to 36 suppliers, 562 of 975 bills. 'Supplier review 2 - one list - FINANCIAL-DATA.xlsx' is on his Desktop: at his ask the Suppliers sheet now carries all 149 rows and all 975 bills in three labelled states (yours 36/562, NOT ANSWERED 73/150, NAMES NO SHOP 40/263), with the flags on the row in a 'needs your eye' column rather than a sheet of their own. The unanswered rows are grouped by the name the machine proposed, as he reviewed them in round 1 - per receipt string they fragment (T. Animal Feed became seven rows of 8/3/2/2/1/1/1 instead of one row of 18). **Proof:** built from his own two columns read back out of the Desktop file; the 36 suppliers come from a real converter run."
     },
     {
       "text": "Settle the branch names for the eight suppliers that have branch candidates",
