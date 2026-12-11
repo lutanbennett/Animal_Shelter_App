@@ -493,7 +493,8 @@
     {
       "state": "lutan",
       "text": "One Google sign-in on https://trial-1.cooperjaidee.org",
-      "since": "2026-12-09"
+      "since": "2026-12-09",
+      "detail": "Everything that press depends on is in place, re-measured on production 2026-12-11: trial-1 exists, is flagged as a trial, carries 51 sample rows and has trial-1.cooperjaidee.org attached (node scripts/list-shelters.mjs --env production). And the first-sign-in path is already right: a Google sign-in holding no role is signed out with ?error=no_role and told 'This account doesn't have access yet. If you're new, an administrator has been told and will approve you', which is true - the login becomes an access request that Settings -> Security lists and System status counts, so he will see himself waiting and can give the role. NOTHING IS BUILDABLE ON THIS ITEM. **Proof:** sign in at https://trial-1.cooperjaidee.org with a Google account, then look at Settings -> Security on that shelter and give the login a role."
     }
   ],
   "el9zw": [
