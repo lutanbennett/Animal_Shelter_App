@@ -1182,6 +1182,12 @@
       "detail": "Measured 2026-12-11 against the import file and the receipts, not against a document. GENERAL bills, 977 in the import file: 785 named across 53 suppliers, 173 quarantined across 34 receipt spellings, 19 still open on the last-names sheet - so the quarantine ceiling is 192 if none of those 19 can be named. The 173 are worth 288,339 THB of the file's 4,631,478, which is 6.2%, and that proportion matters more than the count: the pile is 18% of the bills but 6% of the money, because a receipt with no shop name on it is usually a small cash purchase. SEPARATELY, and not part of that number, 11 UTILITY bills (13,465 THB) cannot be placed from their address at all - they are PEA San Pa Tong electricity and reconnection fees with no property in them, listed in the converter's own .unplaced.csv. Their practical fate is the same as quarantine, so the honest whole-file figure is 184 of 1,133 rows, 16%, needing a person. One reconciliation worth keeping: a naive per-receipt count gives 175 rather than 173, and the two extra are the water bills at 'Mae Wang, Chiang Mai' - a Location string shared by one general bill and two utility ones, which is why the supplier review counts 1 there."
     },
     {
+      "state": "person",
+      "text": "Who is the paint-and-hardware shop at 12 Moo 12, Nong Khwai, Hang Dong?",
+      "since": "2026-12-11",
+      "detail": "The one quarantined receipt with anything traceable on it, checked 2026-12-11 at his ask: 1,380 THB of 80% shade cloth, 20/10/2569, typed as 'Hardware shop, red stamp \"...พาณิชย์\" tel 053-839181, 053-111258'. The first number resolves, in a paint dealers' directory, to a dealer at 12 Moo 12, Nong Khwai, HANG DONG - 25 km from Ban Kat - and the directory lists the proprietor rather than a trading name, so it gives an address and not a shop name. The second number resolves nowhere and the 053-112xxx range is the provincial offices, so it is probably a misread. The shelter does shop in Nong Khwai (Pet Mart at 456 Moo 7, Lanna Vet at 10/1 Moo 11), so a hardware shop there is ordinary. Whoever buys fencing will know the shop. Details, including the proprietor's name, are in .local/bills-journey-PERSONAL-DATA/red-stamp-hardware-shop-PERSONAL-DATA.md - NOT here, because this repo is public and that is a private individual."
+    },
+    {
       "state": "buildable",
       "text": "Teach the converter the three dispositions his answers created: a name, Ad Hoc Supplier, or quarantine",
       "since": "2026-12-11",
