@@ -256,11 +256,11 @@ function CardView({
     premisesId: showPlace ? premisesId : "",
     accountId: showAccount ? accountId : "",
   };
-  const accountChoices = accounts.filter(
-    (a) =>
-      (!premisesId || !a.premisesId || a.premisesId === premisesId) &&
-      (!a.kindId || a.kindId === kindId || a.kindId === kind?.parentId || a.id === accountId),
-  );
+  const atThisPlace = accounts.filter((a) => !premisesId || !a.premisesId || a.premisesId === premisesId);
+  const isForThisKind = (a: AccountOption) => !a.kindId || a.kindId === kindId || a.kindId === kind?.parentId || a.id === accountId;
+  const accountChoices = atThisPlace.filter(isForThisKind);
+  // An account set up for another kind stays pickable, under its own heading with that kind beside it, so it is never silently absent (#bkmak).
+  const accountsOfOtherKinds = atThisPlace.filter((a) => !isForThisKind(a));
   const wanted = kind ? ROUTE_SUGGESTION[kind.route] : undefined;
   const shownSuggestions = kind ? suggestions.filter((x) => x.kind === wanted) : suggestions;
   const byNearness = [...shownSuggestions].sort(
@@ -436,6 +436,15 @@ function CardView({
                   {a.label}
                 </option>
               ))}
+              {accountsOfOtherKinds.length > 0 && (
+                <optgroup label={b.accountOtherKinds}>
+                  {accountsOfOtherKinds.map((a) => (
+                    <option key={a.id} value={a.id}>
+                      {a.label} ({kinds.find((k) => k.id === a.kindId)?.label ?? ""})
+                    </option>
+                  ))}
+                </optgroup>
+              )}
             </select>
           </label>
         )}
