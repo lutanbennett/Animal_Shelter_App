@@ -3,6 +3,8 @@
 // guards their numbering). One definition, so the two can never disagree
 // about which files exist on origin/main or what "the highest" is.
 
+import { createHash } from "node:crypto";
+
 export const MIGRATIONS_DIR = "supabase/migrations";
 export const MIGRATION_NAME = /^\d{4}_.+\.sql$/;
 
@@ -95,4 +97,29 @@ export function collisionsWithOpenPrs(freshNames, prs, ownBranch) {
     }
   }
   return hits;
+}
+
+/**
+ * The checksum recorded in schema_migrations.checksum: sha256 of the file's SQL with line endings
+ * normalised to LF, so a CRLF checkout and an LF one agree. Hex, 64 chars.
+ */
+export function migrationChecksum(sql) {
+  return createHash("sha256").update(sql.replace(/\r\n/g, "\n")).digest("hex");
+}
+
+/**
+ * Compare recorded checksums with the files' current SQL.
+ * `rows` = [{ filename, checksum|null }], `sqlOf(name)` = current SQL or null when there is no file.
+ * Returns { edited: [names whose recorded checksum differs], unrecorded: [names with a null checksum] }.
+ * A null is never "edited"; a row with no file is the drift report's business, not this one's.
+ */
+export function checksumReport(rows, sqlOf) {
+  const edited = [];
+  const unrecorded = [];
+  for (const { filename, checksum } of rows) {
+    if (!checksum) { unrecorded.push(filename); continue; }
+    const sql = sqlOf(filename);
+    if (sql != null && migrationChecksum(sql) !== checksum) edited.push(filename);
+  }
+  return { edited, unrecorded };
 }

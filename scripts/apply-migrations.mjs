@@ -10,6 +10,13 @@
 //       # diff that database's schema_migrations against the files on
 //       # origin/main, both ways; exits 1 if they disagree (same as
 //       # `--drift --env production`)
+//       # --status also flags an applied file whose SQL no longer matches the checksum recorded when it
+//       # was applied (an edit after apply; #mdryr). A row with no checksum (applied before 0518) is not
+//       # flagged; it is counted. Report only: nothing is blocked.
+//   node scripts/apply-migrations.mjs --backfill-checksums
+//       # stamp every row that has no checksum from the file's CURRENT SQL (origin/main's copy, else this
+//       # checkout's). Run once per environment after 0518. It trusts the files as they are now, so an edit
+//       # made before this run is blessed, not caught.
 //   node scripts/apply-migrations.mjs --dry-run  # run pending files inside begin…rollback
 //   node scripts/apply-migrations.mjs --upto 0180_x.sql
 //       # apply pending files in order and stop AFTER that one; the rest are
@@ -61,7 +68,7 @@ import { spawnSync } from "node:child_process";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { ENVIRONMENTS, SITE_ORIGINS, loadEnv, parseEnvArg, projectRef as refOf } from "./lib/env.mjs";
-import { MIGRATION_NAME, MIGRATIONS_DIR, parseLsTree } from "./lib/migrations.mjs";
+import { MIGRATION_NAME, MIGRATIONS_DIR, checksumReport, migrationChecksum, parseLsTree } from "./lib/migrations.mjs";
 import { consumerReport, liveRelease } from "./lib/migration-consumers.mjs";
 // Shared with Settings → System status, so the page and --drift agree.
 import { migrationDrift, renumberedRows } from "../src/lib/migration-drift.ts";
@@ -123,6 +130,11 @@ const isAppliedIndex = args.indexOf("--is-applied");
 const isApplied = isAppliedIndex >= 0 ? args[isAppliedIndex + 1] : null;
 if (isAppliedIndex >= 0 && (!isApplied || isApplied.startsWith("--"))) {
   console.error("--is-applied needs a migration filename, e.g. --is-applied 0365_something.sql");
+  bail(2);
+}
+const backfill = args.includes("--backfill-checksums");
+if (backfill && (statusOnly || drift || dryRun || allHistory || baseline || upto || forget)) {
+  console.error("--backfill-checksums stands alone: give it no other mode flag.");
   bail(2);
 }
 const readOnly = statusOnly || drift || isAppliedIndex >= 0;
@@ -263,6 +275,67 @@ if (readOnly) {
   `);
 }
 
+// schema_migrations.checksum arrives with 0518; before that file is applied the column is absent and nothing is recorded.
+async function columnExists() {
+  if (!hasTable) return false;
+  const [{ exists }] = await query(
+    "select exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'schema_migrations' and column_name = 'checksum') as exists",
+  );
+  return exists;
+}
+let hasChecksum = await columnExists();
+
+// The SQL a recorded checksum should match: origin/main's copy, else this checkout's (a schema-first file not merged yet).
+// One git process for every blob (519 separate `git show` calls took minutes on Windows).
+let mainSqlByName = null;
+function loadMainSql() {
+  mainSqlByName = new Map();
+  const r = spawnSync("git", ["cat-file", "--batch"], {
+    input: mainFiles.map((n) => `${mainBlobs.get(n)}\n`).join(""),
+    maxBuffer: 512 * 1024 * 1024,
+  });
+  if (r.status !== 0) return;
+  const buf = r.stdout;
+  let at = 0;
+  for (const name of mainFiles) {
+    const eol = buf.indexOf(10, at);
+    const [, type, size] = buf.toString("utf8", at, eol).split(" ");
+    if (type !== "blob") return;
+    const end = eol + 1 + Number(size);
+    mainSqlByName.set(name, buf.toString("utf8", eol + 1, end));
+    at = end + 1;
+  }
+}
+function currentSql(name) {
+  if (mainBlobs.has(name)) {
+    if (!mainSqlByName) loadMainSql();
+    if (mainSqlByName.has(name)) return mainSqlByName.get(name);
+  }
+  return files.includes(name) ? readFileSync(join(MIGRATIONS_DIR, name), "utf8") : null;
+}
+const checksumRows = hasChecksum ? await query("select filename, checksum from schema_migrations order by filename") : [];
+
+function checksumSection() {
+  if (!hasChecksum) {
+    console.log("Checksums: this database has no checksum column yet (migration 0518 is pending), so edits to applied files cannot be detected here.");
+    return;
+  }
+  const { edited, unrecorded } = checksumReport(checksumRows, currentSql);
+  if (edited.length) {
+    console.log(`EDITED AFTER APPLY: ${edited.length} applied file(s) no longer match the checksum recorded when they were applied:`);
+    for (const name of edited) console.log(`    ${name}`);
+    console.log(
+      "  Applied files are never edited. Put the file back to what was applied (git log -p on it shows the edit), and put any real change in a NEW migration.\n" +
+        "  If the edit was a deliberate no-op (a comment) and is already on main, nobody needs to act; say so in the PR that made it.",
+    );
+  } else {
+    console.log("Checksums: every applied file with a recorded checksum still matches.");
+  }
+  if (unrecorded.length) {
+    console.log(`  ${unrecorded.length} applied row(s) have no checksum (applied before 0518), so they cannot be checked. Record them once with: node scripts/apply-migrations.mjs --backfill-checksums`);
+  }
+}
+
 const applied = new Set(
   hasTable
     ? (await query("select filename from schema_migrations order by filename")).map((row) => row.filename)
@@ -310,6 +383,27 @@ if (drift) {
   }
   console.log(gaps ? `Drift: ${envName} and origin/main disagree.` : `No drift: ${envName} matches origin/main.`);
   bail(gaps ? 1 : 0);
+}
+
+if (backfill) {
+  if (!hasChecksum) {
+    console.error("--backfill-checksums: no checksum column here. Apply migration 0518 first. Nothing was changed.");
+    bail(2);
+  }
+  const missing = checksumRows.filter((r) => !r.checksum);
+  const stamps = [];
+  for (const { filename } of missing) {
+    const sql = currentSql(filename);
+    if (sql == null) console.log(`  skipped ${filename}: no file to hash`);
+    else stamps.push(`(${literal(filename)}, ${literal(migrationChecksum(sql))})`);
+  }
+  if (stamps.length) {
+    await query(
+      `update schema_migrations m set checksum = v.checksum from (values ${stamps.join(", ")}) as v(filename, checksum) where m.filename = v.filename and m.checksum is null;`,
+    );
+  }
+  console.log(`Recorded a checksum for ${stamps.length} row(s) from the files as they are now (${mainSha}).`);
+  bail(0);
 }
 
 if (forget) {
@@ -365,7 +459,10 @@ if (statusOnly || pending.length === 0) {
   for (const name of pending) {
     console.log(`  pending: ${name}${mainBlobs.has(name) ? "" : " (not on origin/main)"}`);
   }
-  if (statusOnly) driftReport();
+  if (statusOnly) {
+    driftReport();
+    checksumSection();
+  }
   bail(0);
 }
 
@@ -441,12 +538,13 @@ for (const name of pending) {
   process.stdout.write(`${dryRun ? "dry-run" : "applying"} ${name} … `);
   try {
     await query(
-      `begin;\n${sql}\ninsert into schema_migrations (filename) values (${literal(name)});\n${
-        dryRun ? "rollback" : "commit"
-      };`,
+      `begin;\n${sql}\ninsert into schema_migrations (filename${hasChecksum ? ", checksum" : ""}) values (${literal(name)}${
+        hasChecksum ? `, ${literal(migrationChecksum(sql))}` : ""
+      });\n${dryRun ? "rollback" : "commit"};`,
     );
     console.log("ok");
     done.push(name);
+    if (!hasChecksum && !dryRun) hasChecksum = await columnExists(); // 0518 itself switches recording on for the files after it
   } catch (error) {
     console.log("FAILED");
     console.error(error.message);

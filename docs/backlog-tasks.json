@@ -765,8 +765,12 @@
     },
     {
       "text": "Build per-migration checksum in schema_migrations (own small schema PR) so apply-migrations --status flags an edited applied file; see docs/decisions/2026-12-10-migration-sql-checksum-over-dry-run.md",
-      "state": "buildable",
-      "since": "2026-12-10"
+      "done": "2026-12-11"
+    },
+    {
+      "text": "After 0518 reaches UAT and production with a release, run apply-migrations --backfill-checksums once on each so their old rows are checked too (the release manager adds it to the release steps)",
+      "state": "event",
+      "since": "2026-12-11"
     }
   ],
   "bwvis": [
