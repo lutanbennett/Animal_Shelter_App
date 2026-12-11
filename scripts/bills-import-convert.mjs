@@ -399,19 +399,14 @@ if (process.argv[1]?.endsWith("bills-import-convert.mjs")) {
   const args = process.argv.slice(2);
   const flag = (n) => (args.includes(n) ? args[args.indexOf(n) + 1] : undefined);
   const files = args.filter((a, i) => !a.startsWith("--") && !args[i - 1]?.startsWith("--"));
-  if (files.length !== 2) {
+  const onlyArg = flag("--only");
+  if (files.length !== 2 || (onlyArg !== undefined && onlyArg !== "general" && onlyArg !== "utility")) {
     console.error("usage: node scripts/bills-import-convert.mjs <their.csv> <out.csv> [--suppliers map.csv] [--places map.csv] [--only general|utility]");
     process.exitCode = 2;
   } else {
   const [input, output] = files;
-  const only = flag("--only");
-  let r;
-  try {
-    r = convert(readCsv(input), { suppliers: readSupplierMap(flag("--suppliers")), places: readMap(flag("--places")), only });
-  } catch (e) {
-    console.error(e.message);
-    process.exit(2);
-  }
+  const only = onlyArg;
+  const r = convert(readCsv(input), { suppliers: readSupplierMap(flag("--suppliers")), places: readMap(flag("--places")), only });
   writeFileSync(output, toCsv(r.out));
   writeFileSync(output + ".unplaced.csv", toCsv(r.unplaced));
   writeFileSync(output + ".suppliers.csv", toCsv([["location", "bills", "supplier name", "supplier location"], ...[...r.supplierCount].sort((a, b) => b[1] - a[1]).map(([k, n]) => [k, String(n), "", ""])]));
