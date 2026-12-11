@@ -31,7 +31,7 @@ import { forgetFileSize, recordFileSize } from "@/lib/storage/file-sizes";
 import { DriveCredentialsError } from "./drive-credentials-crypto";
 import { resolveDriveCredentials } from "./shelter-drive-credentials";
 import { fromPlatform } from "./shelter-drive-decide";
-import { ADOPTION_UPDATES_FOLDER, BILLS_FOLDER, BLOOD_TESTS_FOLDER, DECEASED_ARCHIVE_FOLDER, EVENTS_FOLDER, MAINTENANCE_PATH, PROCEDURES_FOLDER, PROJECTS_FOLDER, RESIDENTS_FOLDER, RESIDENT_PHOTOS_FOLDER, UPLOADS_FOLDER, WEBSITE_UPDATES_FOLDER, ZONE_WIDE_FOLDER } from "@/lib/google/drive-folders";
+import { ADOPTION_UPDATES_FOLDER, BILLS_PATH, BLOOD_TESTS_FOLDER, DECEASED_ARCHIVE_FOLDER, EVENTS_PATH, MAINTENANCE_PATH, PROCEDURES_FOLDER, PROJECTS_FOLDER, RESIDENTS_FOLDER, RESIDENT_PHOTOS_FOLDER, UPLOADS_PATH, WEBSITE_UPDATES_PATH, ZONE_WIDE_FOLDER } from "@/lib/google/drive-folders";
 
 /** Whose Google account a Drive call acts as: the shelter being served (default), or the platform (#pdsit). */
 export type DriveIdentity = "acting" | "platform";
@@ -566,6 +566,13 @@ export async function checkDriveConnection(): Promise<DriveConnectionCheck> {
  * upstream (the upload UI sends files one at a time), since this
  * check-then-create can't be made fully atomic against Drive.
  */
+/** Walks a path of folder names below parentId, creating what is missing, and returns the last folder's id. */
+export async function findOrCreateFolderPath(drive: DriveClient, parentId: string, path: readonly string[]): Promise<string> {
+  let id = parentId;
+  for (const name of path) id = await findOrCreateFolder(drive, id, name);
+  return id;
+}
+
 export async function findOrCreateFolder(
   drive: DriveClient,
   parentId: string,
@@ -1156,9 +1163,7 @@ export async function ensureBillsFolder(drive: DriveClient, path: string[]): Pro
     throw new Error("GOOGLE_DRIVE_ROOT_FOLDER_ID is not configured.");
   }
   // path comes from billFolderPath() (bills/date-precision.ts): the bill's own date, [yyyy, yyyy-mm], [yyyy] or ["Undated"] (#bldat).
-  let parent = await findOrCreateFolder(drive, rootId, BILLS_FOLDER);
-  for (const segment of path) parent = await findOrCreateFolder(drive, parent, segment);
-  return parent;
+  return findOrCreateFolderPath(drive, rootId, [...BILLS_PATH, ...path]);
 }
 
 // ---------------------------------------------------------------------------
@@ -1174,7 +1179,7 @@ export async function ensureEventFolder(drive: DriveClient, event: { event_date:
   if (!rootId) {
     throw new Error("GOOGLE_DRIVE_ROOT_FOLDER_ID is not configured.");
   }
-  const eventsId = await findOrCreateFolder(drive, rootId, EVENTS_FOLDER);
+  const eventsId = await findOrCreateFolderPath(drive, rootId, EVENTS_PATH);
   const yearId = await findOrCreateFolder(drive, eventsId, event.event_date.slice(0, 4));
   return findOrCreateFolder(drive, yearId, driveSegment(`${event.event_date} ${event.title}`));
 }
@@ -1189,7 +1194,7 @@ export async function ensureUploadsFolder(drive: DriveClient, yyyyMm: string): P
   if (!rootId) {
     throw new Error("GOOGLE_DRIVE_ROOT_FOLDER_ID is not configured.");
   }
-  const uploadsId = await findOrCreateFolder(drive, rootId, UPLOADS_FOLDER);
+  const uploadsId = await findOrCreateFolderPath(drive, rootId, UPLOADS_PATH);
   return findOrCreateFolder(drive, uploadsId, yyyyMm);
 }
 
@@ -1210,6 +1215,6 @@ export async function ensureWebsiteUpdatesFolder(drive: DriveClient, yyyyMm: str
   if (!rootId) {
     throw new Error("GOOGLE_DRIVE_ROOT_FOLDER_ID is not configured.");
   }
-  const parentId = await findOrCreateFolder(drive, rootId, WEBSITE_UPDATES_FOLDER);
+  const parentId = await findOrCreateFolderPath(drive, rootId, WEBSITE_UPDATES_PATH);
   return findOrCreateFolder(drive, parentId, yyyyMm);
 }

@@ -6,11 +6,11 @@ import { checkFileSignature, formatNames } from "@/lib/uploads/file-signature";
 import { getT } from "@/lib/i18n/get-t";
 import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
-import { findOrCreateFolder, getDriveClient, uploadImageToFolder } from "@/lib/google/drive";
+import { findOrCreateFolder, findOrCreateFolderPath, getDriveClient, uploadImageToFolder } from "@/lib/google/drive";
 import { driveImageUrl } from "@/lib/google/drive-client";
 import { withDriveErrors } from "@/lib/google/drive-errors";
 import { refuseCrossSite } from "@/lib/auth/same-origin";
-import { OUTREACH_FOLDER } from "@/lib/google/drive-folders";
+import { OUTREACH_PATH } from "@/lib/google/drive-folders";
 
 const ALLOWED_MIME_TYPES = new Set([
   "image/jpeg",
@@ -73,7 +73,7 @@ async function handlePost(request: Request, { params }: { params: Promise<{ id: 
   const rootId = await driveRootFolderId();
   if (!rootId) throw new Error("GOOGLE_DRIVE_ROOT_FOLDER_ID is not configured.");
   const drive = getDriveClient();
-  const outreachId = await findOrCreateFolder(drive, rootId, OUTREACH_FOLDER);
+  const outreachId = await findOrCreateFolderPath(drive, rootId, OUTREACH_PATH);
   const monthId = await findOrCreateFolder(drive, outreachId, outing.outing_on.slice(0, 7));
   const driveFileId = await uploadImageToFolder(drive, monthId, {
     name: `${outing.outing_on} ${file.name}`,

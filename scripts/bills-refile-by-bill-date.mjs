@@ -90,7 +90,7 @@ async function main() {
       console.log(`  ${ownerType} ${r.id}: Bills/${y.name}/${p.name} -> Bills/${path.join("/")}  (date_taken ${billAttachmentDate(cols3) ?? "null"})`);
       moved++;
       if (!APPLY) continue;
-      let dest = await findOrCreate(root, "Bills");
+      let dest = await findOrCreate(await findOrCreate(root, "Finances"), "Bills"); // Finances/Bills since #drtre; BILLS_PATH in drive-folders.ts
       for (const seg of path) dest = await findOrCreate(dest, seg);
       await drive(`/files/${f.id}?addParents=${dest}&removeParents=${parent}&fields=id`, { method: "PATCH", body: "{}" });
       const day = billAttachmentDate(cols3);

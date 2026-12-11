@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { procedureTypeKey } from "@/lib/procedures/type-key";
 import { databaseFailure, runWriteAction, type ActionResult, type WriteMessages } from "@/lib/action-result";
 import { writeRequestIdFrom } from "@/lib/write-requests";
 import { createClient } from "@/lib/supabase/server";
@@ -81,13 +82,14 @@ export async function createProcedure(
       if (!procedureTypeId && newTypeName) {
         // Reuse a type that already exists under this name (case-insensitively)
         // rather than tripping the unique constraint on a re-typed "x-ray".
-        const { data: existing } = await supabase
+        // The match ignores case, spaces and hyphens, so "Xray" and "X ray" reuse "X-ray" (#drtre).
+        const { data: allTypes } = await supabase
           .from("procedure_types")
           .select("id, name")
-          .ilike("name", newTypeName)
-          .limit(1)
           .returns<{ id: string; name: string }[]>();
-        if (existing?.[0]) {
+        const wanted = procedureTypeKey(newTypeName);
+        const existing = (allTypes ?? []).filter((row) => procedureTypeKey(row.name) === wanted);
+        if (existing[0]) {
           procedureTypeId = existing[0].id;
           typeName = existing[0].name;
         } else {

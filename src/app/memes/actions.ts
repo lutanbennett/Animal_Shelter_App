@@ -11,12 +11,12 @@ import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
 import { MAX_UPLOAD_BYTES } from "@/lib/uploads/limits";
 import { checkFileSignature, formatNames } from "@/lib/uploads/file-signature";
-import { confirmUploaded, findOrCreateFolder, getDriveClient, uploadImageToFolder } from "@/lib/google/drive";
+import { confirmUploaded, findOrCreateFolderPath, getDriveClient, uploadImageToFolder } from "@/lib/google/drive";
 import { checkMemeFields, checkPostUrl, parseTags, MEME_NOTE_MAX, type MemeFields } from "@/lib/memes/form";
 import { isPlatform } from "@/lib/memes/platforms";
 import { resolveSource } from "@/lib/memes/source-server";
 import { isSourceKind, type SourceKind } from "@/lib/memes/sources";
-import { MEMES_FOLDER } from "@/lib/google/drive-folders";
+import { MEMES_PATH } from "@/lib/google/drive-folders";
 import { withLabel, type Labels } from "@/lib/i18n/labels";
 
 // PI FAILOVER (D), 2026-11-01: every write here goes through runWriteAction() (docs/decisions/2026-11-01-write-paths-tail-a.md).
@@ -114,7 +114,7 @@ export async function createMeme(formData: FormData): Promise<ActionResult<{ id:
     let fileId: string;
     try {
       const drive = getDriveClient();
-      const folderId = await findOrCreateFolder(drive, rootId, MEMES_FOLDER);
+      const folderId = await findOrCreateFolderPath(drive, rootId, MEMES_PATH);
       fileId = await uploadImageToFolder(drive, folderId, { name: file.name, mimeType, content: file });
       await confirmUploaded(drive, fileId, file.size);
     } catch (err) {

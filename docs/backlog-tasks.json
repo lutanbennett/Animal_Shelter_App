@@ -456,25 +456,21 @@
       "since": "2026-12-10"
     },
     {
-      "text": "File bills by the bill's own date, not the upload date - BEFORE the 1,100 bills for 2024-2025 arrive",
-      "state": "buildable",
-      "since": "2026-12-10"
+      "text": "File bills by the bill's own date, not the upload date - BEFORE the 1,100 bills for 2024-2025 arrive (shipped by #2269 for new bills and #2289 for the re-file script; the 'seven' already filed are #bldat's, and the script finds 0 on production today)",
+      "done": "2026-12-11"
     },
     {
-      "text": "Build the agreed tree: Finances, Admin, Website family, Events under Projects, and the resident branches Photos/Medical/Adoption",
-      "state": "buildable",
-      "since": "2026-12-10"
+      "text": "Build the agreed tree: Finances, Admin, Website family, Events under Projects, and the resident branches Photos/Medical/Adoption (built in code on 2026-12-11: Finances, Admin/Labels, Website family, Projects/Events, Projects/Community Outreach, Temp. NOT the resident branches, which are decided but a separate change, and NOT the Drive move of existing files)",
+      "done": "2026-12-11"
     },
     {
       "text": "Name files on upload (type in the name) so the folder stops being the only record of what a file is",
       "state": "buildable",
-      "since": "2026-12-10",
-      "blockedBy": "drtre.3"
+      "since": "2026-12-10"
     },
     {
-      "text": "One spelling of X-Ray: the type comes from the data, so fix it at source",
-      "state": "buildable",
-      "since": "2026-12-10"
+      "text": "One spelling of X-Ray: the type comes from the data, so fix it at source (stopped at the source, the inline type form, 2026-12-11; duplicates ALREADY in production's procedure_types still need merging at /admin/procedure-types)",
+      "done": "2026-12-11"
     },
     {
       "text": "Remove the platform files from the shelter's tree - but first check the 48 icons against the live catalogue and whether IMG_0020.jpeg is referenced",
@@ -488,9 +484,17 @@
     },
     {
       "text": "Fold the agreed tree into docs/drive-folder-convention.md, whose shape section was written from the wrong root and a wrong Projects reading",
+      "done": "2026-12-11"
+    },
+    {
+      "text": "Move the existing Drive folders to the new tree on production (Bills, Receipts, Labels, Memes) and merge duplicate procedure types at /admin/procedure-types - the code now writes the new paths, so the old folders go stale the moment this deploys",
+      "state": "lutan",
+      "since": "2026-12-11"
+    },
+    {
+      "text": "Build the resident branches the walk decided: Photos by year with MMDD in the name, Medical/<year>/<MMDD>, no maintenance status level (src/lib/maintenance/drive-sync.ts)",
       "state": "buildable",
-      "since": "2026-12-10",
-      "blockedBy": "drtre.3"
+      "since": "2026-12-11"
     }
   ],
   "s0jgi": [
