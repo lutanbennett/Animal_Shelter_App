@@ -1001,15 +1001,13 @@
   ],
   "dtreq": [
     {
-      "state": "buildable",
       "text": "Audit every date input in src/: is it required, does it default, does the default match the rule? Record all three per field, and do not change anything yet",
-      "since": "2026-12-10"
+      "done": "2026-12-11"
     },
     {
       "state": "buildable",
-      "text": "Make the changes the audit finds: dates required and empty, except a resident photo's which keeps today. Leave #bdate's imprecise bill dates alone - required is about asking, not about precision",
-      "since": "2026-12-10",
-      "blockedBy": "dtreq.1"
+      "text": "Apply the rule to the breaches in docs/date-inputs-audit.md: (A) 23 required dates that start at today become blank; (B) make Event date, Project date, Maintenance-bill date required in form AND save; (D) stop the server turning an empty bill date into today (maintenance bills only; leave #bdate). Resident photo dates (PhotoUploader, PhotoGallery, UploadCentre) keep today. Optional-by-meaning fields in section C wait for his ruling.",
+      "since": "2026-12-10"
     }
   ],
   "tnstl": [
