@@ -1125,7 +1125,7 @@
     },
     {
       "state": "stream",
-      "text": "Bills list: a no-supplier filter (account_id null and no_name_on_receipt false) and the inbox tickbox, so his queue exists. The converter half is done: it writes <out>.no-name.csv beside the import file; the importer (src/lib/bills/import.ts rejects added columns) still has to read it",
+      "text": "Make the bills importer read <out>.no-name.csv (the converter writes it beside the import file) and set no_name_on_receipt = true on those rows; src/lib/bills/import.ts rejects added columns, so the flag cannot ride in the import CSV",
       "since": "2026-12-11"
     },
     {
