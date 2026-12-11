@@ -70,17 +70,6 @@
       "since": "2026-12-09"
     }
   ],
-  "chpap": [
-    {
-      "text": "Put the agreed wording on the public International adoption page (en + th; shows only where a shelter has not written its own page)",
-      "done": "2026-12-10"
-    },
-    {
-      "state": "director",
-      "text": "Put the microchip line on the adoption paperwork and name the register",
-      "since": "2026-12-09"
-    }
-  ],
   "mzu7v": [
     {
       "state": "lutan",
@@ -672,6 +661,12 @@
       "text": "Then make the press on the production console; she has no access to it",
       "blockedBy": "pl7aq.1",
       "since": "2026-12-09"
+    },
+    {
+      "state": "buildable",
+      "since": "2026-12-11",
+      "text": "At launch, check the International adoption page actually shows the microchip line",
+      "detail": "FROM #chpap, 2026-12-11, which is closed because its remaining task was outside the system. The agreed microchip wording is in internationalStarter.body in en.ts and th.ts (verified: the register's Thai name appears once in each dictionary and the English line reads 'Department of Livestock Development (the Thai register), and keep that record with the animal's travel papers'). BUT sitePageStarter() returns that text ONLY while a shelter's site_pages row has no body of its own, so IF LANNA HAS WRITTEN ITS OWN INTERNATIONAL ADOPTION PAGE THE LINE DOES NOT APPEAR AND NOBODY WOULD KNOW. Whether their row has a body was not established when #chpap was written, and it is one read of site_pages or one look at the live page. If it has its own body, add the line in the website editor by hand - the wording is in #chpap's own record and in 'Adoption form - microchip line.md' on his Desktop. Filed here rather than on #chpap because launching the site is when it becomes visible and checkable."
     }
   ],
   "wpubl": [
