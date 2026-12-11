@@ -1455,24 +1455,23 @@
   ],
   "trsav": [
     {
-      "text": "Establish which site Lutan saw it on - production or test.lannacare.org - before anything else, because the shelter-scope arm depends on it",
-      "state": "buildable",
-      "since": "2026-12-11"
+      "text": "Establish which site Lutan saw it on — ANSWERED by the reproduction: the cause is private.translation_queue bypassing RLS, identical on every site, so which shelter the session carries no longer changes the diagnosis",
+      "done": "2026-12-11"
     },
     {
       "text": "Reproduce it with a driven signed-in session and find which of the eight conditions fires",
-      "state": "buildable",
-      "since": "2026-12-11",
-      "blockedBy": "trsav.1"
+      "done": "2026-12-11"
     },
     {
       "text": "Fix the cause",
-      "state": "buildable",
-      "since": "2026-12-11",
-      "blockedBy": "trsav.2"
+      "done": "2026-12-11"
     },
     {
       "text": "Split notFound into separate messages so a refusal, a missing row and a failed RPC each report themselves",
+      "done": "2026-12-11"
+    },
+    {
+      "text": "Run `node scripts/check-production.mjs translations-by-shelter` from the main checkout once 0522 is merged and applied, to confirm production carried the same fault and that it has gone (counts only; a worktree cannot reach production)",
       "state": "buildable",
       "since": "2026-12-11"
     }
