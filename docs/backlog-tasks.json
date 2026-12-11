@@ -586,9 +586,9 @@
     },
     {
       "state": "lutan",
-      "text": "PARTLY MEASURED 2026-12-10 over the Drive connector: two Home screen icons folders exist, both owned by lannaanimalfoundationbwm, one under Production and one under UAT; a Product site folder sits under Production. WHICH ACCOUNT IS THE OLD ONE IS NOT ESTABLISHED from here, so his look still settles it. Sign in to the foundation account and LOOK, change nothing",
-      "detail": "Sign in to the foundation account and LOOK, change nothing: does Drive root still hold Home screen icons and Product site, and does it own the Lanna Care - Dev project?",
-      "since": "2026-12-09"
+      "since": "2026-12-11",
+      "text": "One question, and it is in the Cloud console not Drive: does the foundation account own the Lanna Care - Dev project?",
+      "detail": "THE DRIVE HALF IS ANSWERED, measured over the connector 2026-12-11 and needing no sign-in. Four platform folders exist, not three, all owned by lannaanimalfoundationbwm@gmail.com and all under one tree called LCA Health System: Production holds Home screen icons (2026-10-21) and Product site (2026-12-02), UAT holds Home screen icons (2026-11-08), and Test holds a Product site (2026-11-25) that nobody had recorded. The decisive part: GOOGLE_DRIVE_ROOT_FOLDER_ID in .env.deploy.production is that Production folder, so these are not an archived copy - they are inside the tree production writes into daily, still owned by the foundation account. The connector reports canEdit false and canTrash false on all four, so only the owner can move or bin them. WHAT IS LEFT IS THE CLOUD QUESTION: whether that account owns the Lanna Care - Dev project, which decides whether it can be retired at all and which #gcln7's sign-in client may sit in. **Proof:** console.cloud.google.com signed in as the foundation account - is Lanna Care - Dev in its project list?"
     },
     {
       "state": "decision",
