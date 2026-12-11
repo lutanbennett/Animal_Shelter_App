@@ -21,7 +21,8 @@ import {
 
 export type PremisesRow = { id: string; name: string; note: string; archived: boolean };
 export type AccountRow = { id: string; supplier: string; accountRef: string; note: string; premisesId: string; kindId: string; supplierLocationId: string; archived: boolean };
-export type BranchOption = { id: string; label: string; supplierName: string; name: string; branchCode: string | null; archived: boolean };
+export type BranchOption = { id: string; label: string; supplierName: string; name: string; branchCode: string | null; suburb: string | null; archived: boolean };
+export type SuburbSpend = { id: string; suburb: string; label: string; count: number; total: number };
 export type KindRow = { id: string; key: string; label: string; parentId: string | null; sort: number; archived: boolean };
 
 const inputClass =
@@ -48,9 +49,9 @@ function useRun() {
   return { run, pending, error };
 }
 
-type Tab = "premises" | "accounts" | "match" | "kinds";
+type Tab = "premises" | "accounts" | "match" | "suburb" | "kinds";
 
-export function BillsSettings({ premises, accounts, kinds, branches }: { premises: PremisesRow[]; accounts: AccountRow[]; kinds: KindRow[]; branches: BranchOption[] }) {
+export function BillsSettings({ premises, accounts, kinds, branches, suburbSpend, spendSources }: { premises: PremisesRow[]; accounts: AccountRow[]; kinds: KindRow[]; branches: BranchOption[]; suburbSpend: SuburbSpend[]; spendSources: { utilities: boolean; general: boolean } }) {
   const { t } = useI18n();
   const s = t.bills.settings;
   const [tab, setTab] = useState<Tab>("premises");
@@ -58,6 +59,7 @@ export function BillsSettings({ premises, accounts, kinds, branches }: { premise
     { key: "premises", label: s.tabs.premises },
     { key: "accounts", label: s.tabs.accounts },
     { key: "match", label: s.tabs.match },
+    { key: "suburb", label: s.tabs.suburb },
     { key: "kinds", label: s.tabs.kinds },
   ];
   return (
@@ -79,7 +81,68 @@ export function BillsSettings({ premises, accounts, kinds, branches }: { premise
       {tab === "premises" && <PremisesList rows={premises} />}
       {tab === "accounts" && <AccountsList rows={accounts} premises={premises} kinds={kinds} branches={branches} />}
       {tab === "match" && <MatchOld accounts={accounts} branches={branches} />}
+      {tab === "suburb" && <BySuburb rows={suburbSpend} sources={spendSources} />}
       {tab === "kinds" && <KindsList rows={kinds} />}
+    </div>
+  );
+}
+
+/** What we buy in one suburb: pick a suburb, see its branches with the bills filed on them (count and total). */
+function BySuburb({ rows, sources }: { rows: SuburbSpend[]; sources: { utilities: boolean; general: boolean } }) {
+  const { t } = useI18n();
+  const s = t.bills.settings.suburb;
+  const suburbs = [...new Set(rows.map((r) => r.suburb))].sort((a, b) => a.localeCompare(b));
+  const [pick, setPick] = useState("");
+  const shown = rows.filter((r) => r.suburb === pick).sort((a, b) => b.total - a.total);
+  const count = shown.reduce((n, r) => n + r.count, 0);
+  const total = shown.reduce((n, r) => n + r.total, 0);
+  const fmt = (n: number) => n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return (
+    <div className="flex flex-col gap-3">
+      <p className="max-w-3xl text-sm text-muted">{s.hint}</p>
+      {suburbs.length === 0 ? (
+        <p className="rounded border border-border bg-surface p-4 text-sm text-muted">{s.none}</p>
+      ) : (
+        <label className="flex flex-col gap-1 text-sm font-medium text-muted">
+          {s.pick}
+          <select value={pick} onChange={(e) => setPick(e.target.value)} className={`${inputClass} w-64`}>
+            <option value="">{s.choose}</option>
+            {suburbs.map((x) => (
+              <option key={x} value={x}>
+                {x}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {!sources.utilities && !sources.general && <p className="text-sm text-muted">{s.noAccess}</p>}
+      {pick && (
+        <div className="overflow-x-auto rounded border border-border">
+          <table className="w-full text-left text-sm">
+            <thead className="bg-surface text-muted">
+              <tr>
+                <th className="px-4 py-2 font-medium">{s.branch}</th>
+                <th className="px-4 py-2 text-right font-medium">{s.bills}</th>
+                <th className="px-4 py-2 text-right font-medium">{s.total}</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border">
+              {shown.map((r) => (
+                <tr key={r.id}>
+                  <td className="px-4 py-2">{r.label}</td>
+                  <td className="px-4 py-2 text-right">{r.count}</td>
+                  <td className="px-4 py-2 text-right">{fmt(r.total)}</td>
+                </tr>
+              ))}
+              <tr className="font-semibold">
+                <td className="px-4 py-2">{pick}</td>
+                <td className="px-4 py-2 text-right">{count}</td>
+                <td className="px-4 py-2 text-right">{fmt(total)}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   );
 }

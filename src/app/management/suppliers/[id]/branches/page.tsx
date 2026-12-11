@@ -17,12 +17,15 @@ export default async function BranchesPage(props: PageProps<"/management/supplie
   const { t } = await getT();
   const b = t.management.suppliers.branches;
 
-  const [supplier, locations] = await Promise.all([
+  const [supplier, locations, suburbRows] = await Promise.all([
     supabase.from("suppliers").select("id, name, address, map_url, phone").eq("id", id).limit(1).returns<{ id: string; name: string; address: string | null; map_url: string | null; phone: string | null }[]>(),
     supabase.from("supplier_locations").select(LOCATION_COLUMNS).eq("supplier_id", id).order("name").returns<SupplierLocation[]>(),
+    supabase.from("supplier_locations").select("suburb").not("suburb", "is", null).returns<{ suburb: string }[]>(),
   ]);
   const s = supplier.data?.[0];
   if (!s) notFound();
+  // The suggestion list grows as suburbs are entered: the distinct values already on this shelter's branches.
+  const suburbs = [...new Set((suburbRows.data ?? []).map((r) => r.suburb.trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
   const all = locations.data ?? [];
   const rows = showArchived ? all : all.filter((l) => !l.archived_at);
   const archivedCount = all.length - all.filter((l) => !l.archived_at).length;
@@ -45,7 +48,7 @@ export default async function BranchesPage(props: PageProps<"/management/supplie
           {showArchived ? b.hideArchived : `${b.showArchived} (${archivedCount})`}
         </Link>
       )}
-      <BranchesManager supplierId={id} supplier={{ address: s.address, mapUrl: s.map_url, phone: s.phone }} rows={rows} />
+      <BranchesManager supplierId={id} supplier={{ address: s.address, mapUrl: s.map_url, phone: s.phone }} rows={rows} suburbs={suburbs} />
     </main>
   );
 }
