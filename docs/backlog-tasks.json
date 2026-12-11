@@ -1133,9 +1133,28 @@
     },
     {
       "text": "Round 3: confirm the address shortlist, name the Hero Dog wholesaler, and fix the Type vocabulary",
+      "done": "2026-12-11",
+      "detail": "He answered on the sheet itself, in a 'My Notes' column he added to the Address shortlist. Nine rows answered, and the eleven the sheet had marked 'already answered by your own file' were applied too - they had been reported as settled but never written into the map. 17 strings named, 46 bills. Naming now covers 53 suppliers and 699 of 975 general bills (72%), up from 51 and 653. Round 4 is on his Desktop as 'Supplier list 4 - your notes applied'. Two of his answers were not taken literally and both are flagged on the sheet: he wrote 'Foscino Pharmacy' where every receipt spells it Fascino, so the list keeps the receipts' spelling; and his 'Same Company' on 338/2 and 491 Ban Kat was applied to the name he had already given that cluster, 'Ban Kat', which the 385/2 question may yet rename."
+    },
+    {
+      "text": "Round 4: name the Hero Dog wholesaler, settle the Ban Kat cluster's name, and answer the four questions on the Questions sheet",
       "state": "lutan",
       "since": "2026-12-11",
-      "detail": "'Supplier list 3 - addresses researched - FINANCIAL-DATA.xlsx' is on his Desktop; its Address shortlist sheet carries a name, a confidence and the evidence for all 94 address-only bills. Six rows are settled and applied. To confirm: Lanna Vet at 10/1 Moo 11 Nong Khwai (8 bills) and its San Sai branch, Fascino Pharmacy at 77/25 Moo 3 Mae Hia, Pet Mart at 56/456 M.7 Nong Khwai. To name by hand: 200/1 Wua Lai Rd, 13 bills of bulk Hero Dog, whose products also appear on 15 bills labelled only 'Chiang Mai'. Also his own drift to settle: Medication v Medicine, Hardware v Building Supplies, Supplies v Shelter Supplies and Food, and Lanna Vet carrying two Types. **Proof:** naming now covers 51 suppliers and 653 of 975 bills (67%), read off a real converter run."
+      "detail": "Only nine address rows are left, 34 bills, and two of them carry the weight. 200/1 Wua Lai Rd, Hai Ya is 13 bills of Hero Dog 20 kg sacks from a bulk wholesaler whose name is nowhere in the file, and the same purchases sit on 15 more bills whose Location is only 'Chiang Mai' - so a name there clears part of that pile too. Whoever does the feed run will know it, so this is his hands only in the sense that he has to ask them. 385/2 Moo 5 Ban Kat is written three ways in the file ('Ban Kat shop', 'Mangmoon Panich', 'Phoemphun Phanit' on a stamp) and now names four rows rather than two, because his 'Same Company' folded 338/2 and 491 in. 497 Moo 5 was left blank and so has NOT been folded in. **Proof:** 'Supplier list 4 - your notes applied - FINANCIAL-DATA.xlsx' on his Desktop, sheets 'Addresses still open' and 'Questions for you'."
+    },
+    {
+      "text": "Decide whether a bottled-gas bill is a general bill from Petrol Stations or a utility bill against a gas account",
+      "state": "decision",
+      "by": "lutan",
+      "since": "2026-12-11",
+      "detail": "His own note raised it: 'Petrol Station but type of bill is utility (you can buy gas bottles at PTT)'. The supplier side is applied - the LPG rows at 13/1 M.1 Don Pao go to Petrol Stations. But the importer treats a utility bill quite differently from a general one: a utility row is matched to a premises and a bill_accounts row, which is why the electricity and water bills need accounts created at all, and an LPG cylinder bought over the counter has no account number to match on. So either these stay general bills with a Type of their own, or every property gets a gas account and they become utility bills. The first costs nothing; the second buys per-property gas spend. Not answerable from the file - it is how he wants to read the spend."
+    },
+    {
+      "text": "Say whether the two near-identical supplier pairs are one supplier each",
+      "state": "decision",
+      "by": "lutan",
+      "since": "2026-12-11",
+      "detail": "'Pet Mart' (48 bills) against 'Petmart' (21), and 'Lanna Vet' (27) against 'Lanna Vet Group' (8). Both pairs came out of his own round-1 and round-2 answers, where the same shop was named twice with different spacing, so neither is a machine guess to be argued with - they are two of his names that mean one shop. One word each and they collapse. Left alone, the database will carry two suppliers for one shop and the spend report will split."
     },
     {
       "text": "Fix the Type vocabulary as a closed list before it becomes a database column",
