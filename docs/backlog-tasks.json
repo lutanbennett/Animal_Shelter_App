@@ -581,6 +581,12 @@
   ],
   "icnlf": [
     {
+      "state": "buildable",
+      "text": "Delete the two dead Drive strings on the Home screen icons page",
+      "since": "2026-12-11",
+      "detail": "account.homeIcons.driveLink ('Open the shared folder in Google Drive') and driveHint ('The folder holds every card's icon, in both sizes. It is refreshed at each release.') are in en.ts and th.ts and nothing renders them - IconLibrary.tsx never mentions them and they appear nowhere outside the dictionaries. They are left from when the page linked to Drive; it does not now, and iconCatalogue() builds every icon from the card's own Lucide icon. The hint is also the only place the app still claims that Drive folder is refreshed at each release, which is not true, so it should go with the folder rather than outlive it. Tiny, and it belongs to whichever change bins the folder."
+    },
+    {
       "text": "Prove the three Product site folders are unreferenced on production, then they can go",
       "done": "2026-12-11",
       "detail": "Proved on production the same day with an instrument that already existed: node scripts/check-drive-leftovers.mjs --env production --map drive-move-map.production.lanna.jsonl, read-only, the map left in the main checkout by the 2026-12-05 move. It reports 'platform_content.drive_file_id: 2 platform ids, 0 still an id in the shelter's tree' - the check written for #pdsit, whose own comment says that after the product-site move this is 0 and the check goes green. It is 0, so the product site's two files are not in the shelter's Drive and nothing the platform serves depends on those folders. With the 2026-12-05 pass that cleared Home screen icons, every platform folder in the shelter's tree is proved unreferenced by the thing that created it. The residual, stated honestly: this proves the PLATFORM does not reference them, not that no shelter row points at a file inside one; the same run lists 1,544 ids that are not copies, which is expected after the move but is reported as counts rather than ids."
