@@ -823,9 +823,10 @@
       "done": "2026-12-11"
     },
     {
-      "text": "PLANNER: run node scripts/bills-refile-by-bill-date.mjs --env production (dry run first, then --apply at a keyboard); it needs the shelter Drive credentials this folder lacks",
-      "state": "stream",
-      "since": "2026-12-11"
+      "state": "buildable",
+      "since": "2026-12-11",
+      "text": "Re-run bills-refile-by-bill-date AFTER the import - measured today, there is nothing for it to move yet",
+      "detail": "GROOMED 2026-12-11, AND BOTH HALVES OF THE OLD TASK WERE WRONG. It read 'PLANNER: run ... it needs the shelter Drive credentials this folder lacks' and was tagged as a stream job needing a keyboard. MEASURED INSTEAD OF ASSUMED: 'node scripts/bills-refile-by-bill-date.mjs --env production --shelter lanna' RAN FROM THE MAIN CHECKOUT and reported 'Environment: production (production), shelter lanna. DRY RUN: nothing is changed. Would move 0; already in place 0; unreadable/skipped 0.' SO THE CREDENTIALS CLAIM IS FALSE - the script reads them from shelter_drive_credentials through decryptSecret, not from the environment, which is why it worked - AND THERE IS NOTHING TO RE-FILE: zero files in the old upload-month shape. Read the zeros honestly: 0 moved AND 0 already in place most likely means production holds no bill photographs yet, since the 1,133 are not imported. So this is 'nothing to do today', not 'proven clean for ever'. WHAT IT ACTUALLY NEEDS: re-run the dry run after the import has loaded the bills and their photographs, and only then does --apply matter. Its own header says --apply on production needs a person at the keyboard (it asks through readline), so THAT half is genuinely his - but only once the dry run finds something."
     },
     {
       "state": "person",
@@ -906,10 +907,10 @@
       "since": "2026-12-10"
     },
     {
-      "state": "lutan",
-      "text": "After the four kinds exist: run scripts/bills-import-convert.mjs on the real spreadsheet, upload the file it writes in Bills -> Import and read the preview; its 1,133 rows all pass the importer's own checks offline, but it cannot name a supplier or a property yet, so the supplier text rides in each bill's note until the accounts and places exist",
+      "state": "buildable",
+      "text": "Run the converter on the real spreadsheet and read the preview - the four kinds now exist, so this is unblocked",
       "since": "2026-12-11",
-      "detail": "THE PRECONDITION IS MET AS OF 2026-12-11: Lutan added the four kinds in Bills -> Settings (#bcats, ticked that day), so this no longer waits on anything and can be run whenever he wants to see the preview."
+      "detail": "GROOMED 2026-12-11: this was tagged waiting:lutan on the condition 'after the four kinds exist'. THEY EXIST - he added them the same day and sent a screenshot of Bills -> Settings showing Waste, Vehicle costs, Fuel, Vehicle Repairs, Police Protection, Government Fees and Other. SO THE CONDITION IS MET AND NOTHING HERE NEEDS HIS HANDS: a stream signs in with scripts/dev-signin.mjs, uploads the converted file in Bills -> Import and reads the preview, which is the waiting:lutan test applied properly - he could not do this faster than a stream can. ONE REAL PREREQUISITE, AND IT IS A TASK ON #bbase, NOT A WAIT ON HIM: the converter's kind labels do not match the kinds he created - it writes 'Vehicle' where the screen says 'Vehicle costs' and 'Police protection' where the screen says 'Police Protection' - so 36 rows would be rejected as kindUnknown. Fix the labels first, then this reads a clean preview. THE PRECONDITION IS MET AS OF 2026-12-11: Lutan added the four kinds in Bills -> Settings (#bcats, ticked that day), so this no longer waits on anything and can be run whenever he wants to see the preview."
     }
   ],
   "mtred": [
@@ -1261,16 +1262,16 @@
   ],
   "bkmak": [
     {
-      "state": "parked",
-      "since": "2026-12-11",
-      "text": "Parked by Lutan: leave the kind blank and the supplier appears everywhere - the answer he was already given",
-      "detail": "ANSWERED, AND HE HAD ANSWERED IT BEFORE: 'Macro has two types of purchases and I raised this previously as a concern which I was told we just leave the type blank and it appears in all.' That is the correct workaround and it is already the written rule for this upload - #bbase carries 'leave bill_accounts.kind_id null on all 63 suppliers'. Putting the three shapes to him again was asking a question he had already settled. WHAT IS NOT FIXED, and is why this stays filed rather than ticked: an account that DOES carry a kind makes its supplier silently absent from the dropdown for every other kind - no message, nothing to click. Nobody has set one, so nothing bites today; the trap is armed for whoever sets a kind from Bills -> Settings later. Unpark only if somebody sets one, or if a shelter asks why a supplier it can see in Management is missing when filing a bill."
-    },
-    {
       "state": "buildable",
       "text": "Fix it in BillsInbox and prove it by driving the screen, not by reading the code",
       "since": "2026-12-11",
       "detail": "src/app/bills/BillsInbox.tsx, accountChoices at lines 258-262. The proof has to be a driven one: create a bill account with its kind set to Food, sign in with a login holding the card that files a general bill, open the inbox on a cleaning-products bill and read the dropdown back - scripts/lib/driven-session.mjs loads the cookies into headless Chrome, as CLAUDE.md requires for anything that presses something. Reading the filter and reasoning about it is what missed this in the first place. Whatever shape is chosen, the control still follows the cards: it shows only where the login may already file that bill, which is the activity the inbox's own save asks."
+    },
+    {
+      "state": "parked",
+      "since": "2026-12-11",
+      "text": "Parked by Lutan: leave the kind blank and the supplier appears everywhere - the answer he was already given",
+      "detail": "ANSWERED, AND HE HAD ANSWERED IT BEFORE: 'Macro has two types of purchases and I raised this previously as a concern which I was told we just leave the type blank and it appears in all.' That is the correct workaround and it is already the written rule for this upload - #bbase carries 'leave bill_accounts.kind_id null on all 63 suppliers'. Putting the three shapes to him again was asking a question he had already settled. WHAT IS NOT FIXED, and is why this stays filed rather than ticked: an account that DOES carry a kind makes its supplier silently absent from the dropdown for every other kind - no message, nothing to click. Nobody has set one, so nothing bites today; the trap is armed for whoever sets a kind from Bills -> Settings later. Unpark only if somebody sets one, or if a shelter asks why a supplier it can see in Management is missing when filing a bill. GROOMED 2026-12-11: THIS IS NO LONGER A PARK, AND READING IT AS ONE HID BUILDABLE WORK. Because an item's state is the state of its FIRST OPEN TASK, a parked task sitting first made the whole item read 'parked' while the fix below was buildable all along. AND HE RE-RAISED IT THE SAME DAY, IN THESE WORDS: 'Macro has two types of purchases and I raised this previously as a concern which I was told we just leave the type blank and it appears in all.' That is him naming the workaround as a concern he has had to raise twice, not endorsing it. Moved below the fix so the item reads buildable, which is what it is."
     }
   ],
   "subrb": [
