@@ -28,7 +28,7 @@ const kinds = [
   kind("materials", "Materials and equipment"), kind("cleaning_products", "Cleaning products"), kind("utilities", "Utilities"),
   ...["Water", "Electricity", "Internet", "Phone", "Gas", "Waste"].map((l) => kind(l.toLowerCase(), l, "utilities")),
   // the four the shelter must add, each "on its own": no key the code knows, so the plain form and a general bill
-  kind("fuel", "Fuel"), kind("vehicle", "Vehicle"), kind("police_protection", "Police protection"), kind("other", "Other"),
+  kind("vehicle_costs", "Vehicle costs"), kind("fuel", "Fuel", "vehicle_costs"), kind("vehicle_repairs", "Vehicle Repairs", "vehicle_costs"), kind("police_protection", "Police Protection"), kind("other", "Other"),
 ];
 const cat = {
   kinds,
