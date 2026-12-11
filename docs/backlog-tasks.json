@@ -1406,7 +1406,6 @@
       "done": "2026-12-11"
     },
     {
-
       "text": "Let a filed general bill be named, or marked no name on the receipt, from the general bills list: the tickbox is only on the inbox card, so the 173 already-filed bills cannot leave the queue without an edit control",
       "done": "2026-12-11",
       "detail": " MOVED TO #bedit 2026-12-11, grooming #bbase on his reading that it holds 'tasks out of sequence and potentially tasks that don't belong'. An edit control on an ALREADY FILED bill is exactly #bedit's subject, and #bedit did not exist when this was written. The 173 filed bills needing one are the same problem as a mis-keyed amount needing one. 2026-12-11 (0520): the Change control now exists on the general bills list for amount, date, VAT and note, but not yet for the supplier account or the no-name flag, so this task still stands."
@@ -1450,6 +1449,47 @@
     },
     {
       "text": "Give the product-site section a status filter so approved rows are not listed by default, and prove it by driving the page",
+      "state": "buildable",
+      "since": "2026-12-11"
+    }
+  ],
+  "trsav": [
+    {
+      "text": "Establish which site Lutan saw it on - production or test.lannacare.org - before anything else, because the shelter-scope arm depends on it",
+      "state": "buildable",
+      "since": "2026-12-11"
+    },
+    {
+      "text": "Reproduce it with a driven signed-in session and find which of the eight conditions fires",
+      "state": "buildable",
+      "since": "2026-12-11",
+      "blockedBy": "trsav.1"
+    },
+    {
+      "text": "Fix the cause",
+      "state": "buildable",
+      "since": "2026-12-11",
+      "blockedBy": "trsav.2"
+    },
+    {
+      "text": "Split notFound into separate messages so a refusal, a missing row and a failed RPC each report themselves",
+      "state": "buildable",
+      "since": "2026-12-11"
+    }
+  ],
+  "supdp": [
+    {
+      "text": "Catch the unique violation in createSupplier and updateSupplier and show a plain message naming the supplier that holds the name",
+      "state": "buildable",
+      "since": "2026-12-11"
+    },
+    {
+      "text": "Word the archived case separately - the clashing row is invisible to the user - and point at restoring it",
+      "state": "buildable",
+      "since": "2026-12-11"
+    },
+    {
+      "text": "Prove both ways in by driving the screen: a new supplier with a taken name, and a rename onto another name",
       "state": "buildable",
       "since": "2026-12-11"
     }
