@@ -1135,10 +1135,13 @@
       "since": "2026-12-11"
     },
     {
-      "state": "buildable",
       "text": "The queue itself: filter the general bills list to no supplier and not flagged, and put the tickbox on the inbox card",
-      "since": "2026-12-11",
-      "detail": "Two small pieces and they are the whole of what his design asks for. FIRST the list: src/app/bills/general/page.tsx reads no searchParams and has no filter at all, so nothing can show the bills that need a supplier. With the flag, his working queue is 'account_id is null AND not flagged' - 173 bills today rather than 205 - and each row should read 'no name on the receipt' where the shop would go when it is flagged, instead of looking unfinished. SECOND the tickbox: a general bill is filed from the Bills inbox, where each photographed bill is a card with a supplier dropdown (src/app/bills/BillsInbox.tsx, the select at about line 426). The tickbox goes beside that dropdown, and THAT is where the flag earns its keep beyond this import: someone photographing a cash-sale slip next March ticks it, and that bill never enters the queue at all. Without it every nameless receipt from here on quietly joins the pile. Both controls follow the cards: the tickbox shows only where the login may already file the bill, which is the activity BillsInbox's own save asks."
+      "done": "2026-12-11"
+    },
+    {
+      "state": "buildable",
+      "text": "Let a filed general bill be named, or marked no name on the receipt, from the general bills list: the tickbox is only on the inbox card, so the 173 already-filed bills cannot leave the queue without an edit control",
+      "since": "2026-12-11"
     },
     {
       "text": "Leave bill_accounts.kind_id null on all 63 suppliers, or Makro vanishes from the dropdown on a cleaning-products bill",

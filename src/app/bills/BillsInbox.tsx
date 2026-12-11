@@ -224,6 +224,7 @@ function CardView({
   const [kindId, setKindId] = useState(card.kindId);
   const [premisesId, setPremisesId] = useState(card.premisesId);
   const [accountId, setAccountId] = useState(card.accountId);
+  const [noName, setNoName] = useState(false);
   // The month a utility bill covers, a month input ("2026-10"); the action turns it into the first of that month.
   const [coversMonth, setCoversMonth] = useState(monthInputValue(card.date || card.day));
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
@@ -423,7 +424,12 @@ function CardView({
         {showAccount && (
           <label className="flex flex-col gap-1 text-sm font-medium text-muted">
             {b.accountLabel}
-            <select value={accountId} onChange={(e) => setAccountId(e.target.value)} className={`${inputClass} w-56`}>
+            <select value={accountId} onChange={(e) => {
+                setAccountId(e.target.value);
+                if (e.target.value) setNoName(false);
+              }}
+              className={`${inputClass} w-56`}
+            >
               <option value="">{b.accountNone}</option>
               {accountChoices.map((a) => (
                 <option key={a.id} value={a.id}>
@@ -431,6 +437,12 @@ function CardView({
                 </option>
               ))}
             </select>
+          </label>
+        )}
+        {showAccount && filesHere && kind?.route !== "utility" && !accountId && (
+          <label className="flex min-h-11 items-center gap-2 text-sm font-medium text-muted">
+            <input type="checkbox" checked={noName} onChange={(e) => setNoName(e.target.checked)} />
+            {b.noNameOnReceipt}
           </label>
         )}
         {kind?.offered && kind.route === "utility" && (
@@ -455,7 +467,7 @@ function CardView({
               variant="primary"
               icon={ACTION_ICONS.save}
               disabled={pending}
-              onClick={() => run(() => generalWrite((id) => recordGeneralBill(card.id, { ...details, date: filesHere ? date : details.date, datePrecision: chosenPrecision }, id)), b.recorded)}
+              onClick={() => run(() => generalWrite((id) => recordGeneralBill(card.id, { ...details, noNameOnReceipt: noName && !accountId, date: filesHere ? date : details.date, datePrecision: chosenPrecision }, id)), b.recorded)}
             >
               {b.recordBill}
             </ActionButton>

@@ -70,6 +70,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  "On the general bills page, a No supplier yet filter shows the bills nobody has named a supplier for, and a bill filed from the inbox can be ticked No name on the receipt so it leaves that list.",
   "A utility bill can now carry its meter reading (opening, closing, units used, unit and price per unit), all optional, and the Utility bills page shows consumption by property, month by month.",
   "A bill for food, medicine or a vet visit can now be filed on its own, without a delivery, visit or job attached, and keeps its category. The bills import takes a description column, and any bill can carry a place and supplier.",
   { text: "The storage figure on the Status page now shows a full count of the files your shelter has stored, with the date it was counted, rather than saying a full count has not been done.", admin: true },

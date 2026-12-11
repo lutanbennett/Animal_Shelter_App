@@ -4511,6 +4511,7 @@ const en = {
       placeNone: "No place",
       accountLabel: "Account (optional)",
       accountNone: "No account",
+      noNameOnReceipt: "No name on the receipt",
       recordBill: "Record this bill",
       recorded: "Recorded.",
       utilityLater: "Pick the month the bill covers, then file it as a utility bill.",
@@ -4614,6 +4615,10 @@ const en = {
       billDated: (d: string) => "Billed " + d,
       pages: (n: number) => (n === 1 ? "1 page" : n + " pages"),
       noPages: "No pages yet",
+      noNameOnReceipt: "No name on receipt",
+      queueFilter: "No supplier yet",
+      queueAll: "All bills",
+      queueNone: "Every bill without a supplier has been looked at.",
     },
     utilities: {
       open: "Utility bills by month",

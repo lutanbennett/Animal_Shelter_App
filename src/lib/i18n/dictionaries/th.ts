@@ -4348,6 +4348,7 @@ const th: Dictionary = {
       placeNone: "ไม่ระบุสถานที่",
       accountLabel: "บัญชี (ไม่บังคับ)",
       accountNone: "ไม่ระบุบัญชี",
+      noNameOnReceipt: "ใบเสร็จไม่มีชื่อผู้ขาย",
       recordBill: "บันทึกบิลนี้",
       recorded: "บันทึกแล้ว",
       utilityLater: "เลือกเดือนที่บิลครอบคลุม แล้วบันทึกเป็นบิลค่าสาธารณูปโภค",
@@ -4451,6 +4452,10 @@ const th: Dictionary = {
       billDated: (d: string) => "บิลลงวันที่ " + d,
       pages: (n: number) => n + " หน้า",
       noPages: "ยังไม่มีหน้า",
+      noNameOnReceipt: "ใบเสร็จไม่มีชื่อผู้ขาย",
+      queueFilter: "ยังไม่ระบุผู้ขาย",
+      queueAll: "บิลทั้งหมด",
+      queueNone: "บิลที่ไม่มีผู้ขายได้รับการตรวจแล้วทั้งหมด",
     },
     utilities: {
       open: "บิลค่าสาธารณูปโภครายเดือน",
