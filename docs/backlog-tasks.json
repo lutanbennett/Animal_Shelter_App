@@ -1409,9 +1409,9 @@
   "nwsgn": [
     {
       "state": "lutan",
-      "text": "Look at the two settings only you can see: the Google consent screen's publishing status, and Supabase's new-sign-up setting",
       "since": "2026-12-11",
-      "detail": "Google first, because it has done this before: console.cloud.google.com, the CooperJaidee project, APIs & Services -> OAuth consent screen. If it says Testing, only the accounts on its test-user list can authorise, and everyone else is refused at the consent step - which is exactly what lutan.bennett1 saw, and exactly what broke every Drive upload on 2026-09-25 until the client was published. Then Supabase: the production project's Authentication -> Sign In / Providers, whether new sign-ups are allowed. Say which of the two it is, or that both look right - that answer decides whether this is a five-minute change or a real investigation. **Proof:** after changing it, a Google account that has never used the system signs in at https://trial-1.cooperjaidee.org and is told it has no access yet, rather than that sign-in did not complete."
+      "text": "Two clicks: the Supabase sign-up setting, and the same new account on another production host",
+      "detail": "GOOGLE IS RULED OUT - he looked on 2026-12-11 and the CooperJaidee consent screen is 'In production', so an unlisted account is not being refused at the consent step and the 2026-09-25 failure is not repeating. A trigger on auth.users is ruled out too: no migration creates one. TWO THINGS LEFT AND BOTH ARE HIS. (1) Supabase, the production project, Authentication -> Sign In / Providers: is 'Allow new users to sign up' on? (2) Better than reading a setting, because it covers causes nobody has thought of: sign in with lutan.bennett1 on cooperjaidee.org or lannacareforanimals.org. If it fails there too the cause is project-wide; if it succeeds, something about trial-1 is doing it. Do (2) first - it is one click and it tells us which half of the problem we are in. **Proof:** a Google account that has never used the system reaches the 'no access yet' message rather than 'sign-in didn't complete'."
     },
     {
       "state": "buildable",
