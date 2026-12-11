@@ -35,7 +35,7 @@ async function wrapped<R extends object>(
 }
 
 /** kindId, premisesId and accountId are "" when none is chosen: every one of them is optional (an Other bill belongs to none). */
-export type CardDetails = { amount: string; date: string; /** Only the two filing actions read it; absent means a day. */ datePrecision?: DatePrecision; note: string; kindId: string; premisesId: string; accountId: string; /** The receipt carries no supplier name: only recordGeneralBill reads it, and naming an account always clears it. */ noNameOnReceipt?: boolean };
+export type CardDetails = { amount: string; /** The VAT printed on the invoice (baht), blank when none. Only the general-bill filing reads it; the gross stays in `amount`. */ vat?: string; date: string; /** Only the two filing actions read it; absent means a day. */ datePrecision?: DatePrecision; note: string; kindId: string; premisesId: string; accountId: string; /** The receipt carries no supplier name: only recordGeneralBill reads it, and naming an account always clears it. */ noNameOnReceipt?: boolean };
 export type MatchKind = "stock_receipt" | "clinic_visit";
 export type SuggestionKind = MatchKind | "maintenance_job";
 
@@ -207,6 +207,10 @@ export async function recordGeneralBill(cardId: string, input: CardDetails, requ
     if (!amount.ok) return { ok: false, error: e.costInvalid };
     if (amount.value == null) return { ok: false, error: e.amountNeeded };
     if (!input.kindId) return { ok: false, error: e.kindNeeded };
+    const vat = parseBahtAmount(input.vat);
+    if (!vat.ok) return { ok: false, error: e.costInvalid };
+    // Only "VAT more than the whole bill" is refused; 7/107 is a hint on the form and never decides what is saved (0519).
+    if (vat.value != null && vat.value > amount.value) return { ok: false, error: e.vatTooBig };
     const kinds = await loadKinds();
     const kind = kinds.find((k) => k.id === input.kindId);
     if (!kind || !kindsFor(perms, kinds).some((k) => k.id === kind.id) || filedAs(tailoringOf(kind, kinds).route) !== "general") {
@@ -227,6 +231,7 @@ export async function recordGeneralBill(cardId: string, input: CardDetails, requ
         // Naming a supplier resets the flag, so the account-and-flag contradiction cannot be written from here.
         no_name_on_receipt: !(form.account && input.accountId) && !!input.noNameOnReceipt,
         amount: amount.value,
+        vat_amount: vat.value,
         ...dateCols,
         note: input.note.trim() || null,
       })
@@ -298,4 +303,41 @@ export async function deleteCard(cardId: string, requestId: string | null): Prom
     revalidateBills();
     return { ok: true };
   });
+}
+
+export type Lookalike = { id: string; date: string; amount: number; note: string };
+export type LookalikeInput = { kindId: string; accountId: string; amount: string; date: string; datePrecision?: DatePrecision };
+
+const addDays = (iso: string, n: number) => new Date(Date.parse(`${iso}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
+
+/**
+ * Bills already recorded that look like the one being entered: same supplier (or, with none named, the same kind with none named),
+ * same amount, same day. It ASKS and never refuses: 117 date-and-supplier groups in the shelter's own file repeat and almost all are
+ * real (three dogs at one clinic, two water meters), so the caller shows these and takes yes for an answer. A bill with no usable day
+ * (a hand-written cash receipt, a month, a year) widens to the same supplier and amount within three days of the period, or of today
+ * when there is no date at all. Voided bills never match. Asks the activity the filing action asks (bills.general / bills.utilities).
+ */
+export async function findLookalikeBills(route: "general" | "utility", input: LookalikeInput): Promise<Lookalike[]> {
+  const perms = await loadPermissions();
+  if (!can(perms, route === "general" ? "bills.general" : "bills.utilities")) return [];
+  const amount = parseBahtAmount(input.amount);
+  if (!amount.ok || amount.value == null) return [];
+  const cols = formDateColumns(input.datePrecision, input.date, todayIso());
+  if (!cols) return [];
+  const supabase = await createClient();
+  let q = supabase
+    .from(route === "general" ? "general_bills" : "utility_bills")
+    .select("id, bill_date, bill_period, date_precision, amount, note")
+    .eq("amount", amount.value)
+    .is("voided_at", null);
+  q = input.accountId ? q.eq("account_id", input.accountId) : q.is("account_id", null).eq("kind_id", input.kindId || "00000000-0000-0000-0000-000000000000");
+  if (cols.date_precision === "day" && cols.bill_date) {
+    q = q.eq("bill_date", cols.bill_date);
+  } else {
+    const from = cols.bill_period ?? todayIso();
+    const to = cols.date_precision === "month" ? addDays(from, 31) : cols.date_precision === "year" ? addDays(from, 366) : from;
+    q = q.or(`and(bill_date.gte.${addDays(from, -3)},bill_date.lte.${addDays(to, 3)}),date_precision.eq.none`);
+  }
+  const { data } = await q.limit(5).returns<{ id: string; bill_date: string | null; bill_period: string | null; date_precision: string; amount: number | string; note: string | null }[]>();
+  return (data ?? []).map((b) => ({ id: b.id, date: b.bill_date ?? b.bill_period ?? "", amount: Number(b.amount), note: b.note ?? "" }));
 }

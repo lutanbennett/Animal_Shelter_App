@@ -12,7 +12,9 @@ import { formatDate } from "@/lib/format";
 import { useWriteCall } from "@/lib/use-write-form";
 import { fileCardAsUtilityBill } from "./utilities/actions";
 import { monthInputValue } from "@/lib/bills/utility";
-import { deleteCard, matchBill, matchBillToJob, recordGeneralBill, saveCard, type SuggestionKind } from "./actions";
+import { VatField } from "./VatField";
+import { LookalikeWarning } from "./LookalikeWarning";
+import { deleteCard, findLookalikeBills, matchBill, matchBillToJob, recordGeneralBill, saveCard, type SuggestionKind, type Lookalike } from "./actions";
 import type { KindRoute } from "@/lib/bills/kinds";
 import { DateInput } from "@/components/DateInput";
 import { BillDateField } from "@/components/BillDateField";
@@ -220,6 +222,9 @@ function CardView({
   // How well the date can be read. Only a general or utility bill can be filed with less than a day (general_bills and
   // utility_bills carry it, 0511); every other action here keeps the day, and a card saved part-way keeps none.
   const [precision, setPrecision] = useState<DatePrecision>("day");
+  const [vat, setVat] = useState("");
+  // Bills that look like the one about to be filed; the person answers before it is filed (it asks, it never refuses).
+  const [lookalikes, setLookalikes] = useState<Lookalike[] | null>(null);
   const [note, setNote] = useState(card.note);
   const [kindId, setKindId] = useState(card.kindId);
   const [premisesId, setPremisesId] = useState(card.premisesId);
@@ -283,6 +288,26 @@ function CardView({
       setMessage({ ok: true, text: done });
       router.refresh();
     });
+
+  // Files the card, first asking whether it repeats a bill already recorded. `confirmed` is the person's yes.
+  const fileChecked = (route: "general" | "utility", confirmed: boolean, file: () => Promise<{ ok: true } | { ok: false; error: string }>) => {
+    if (confirmed) {
+      setLookalikes(null);
+      return run(file, b.recorded);
+    }
+    return startTransition(async () => {
+      setMessage(null);
+      const found = await findLookalikeBills(route, { kindId, accountId: showAccount ? accountId : "", amount, date: filesHere ? date : details.date, datePrecision: chosenPrecision });
+      if (found.length > 0) {
+        setLookalikes(found);
+        return;
+      }
+      const result = await file();
+      if (!result.ok) return setMessage({ ok: false, text: result.error });
+      setMessage({ ok: true, text: b.recorded });
+      router.refresh();
+    });
+  };
 
   const addPage = async (list: FileList | null) => {
     if (!list || list.length === 0) return;
@@ -401,6 +426,7 @@ function CardView({
             <DateInput value={precision === "day" ? date : ""} onChange={(e) => { setPrecision("day"); setDate(e.target.value); }} className={`${inputClass} w-44`} />
           </label>
         )}
+        {filesHere && kind?.route !== "visit" && kind?.route !== "delivery" && kind?.route !== "job" && <VatField gross={amount} value={vat} onChange={setVat} />}
         {showPlace && (
           <label className="flex flex-col gap-1 text-sm font-medium text-muted">
             {b.placeLabel}
@@ -476,7 +502,7 @@ function CardView({
               variant="primary"
               icon={ACTION_ICONS.save}
               disabled={pending}
-              onClick={() => run(() => generalWrite((id) => recordGeneralBill(card.id, { ...details, noNameOnReceipt: noName && !accountId, date: filesHere ? date : details.date, datePrecision: chosenPrecision }, id)), b.recorded)}
+              onClick={() => fileChecked("general", false, () => generalWrite((id) => recordGeneralBill(card.id, { ...details, vat, noNameOnReceipt: noName && !accountId, date: filesHere ? date : details.date, datePrecision: chosenPrecision }, id)))}
             >
               {b.recordBill}
             </ActionButton>
@@ -488,7 +514,7 @@ function CardView({
               variant="primary"
               icon={ACTION_ICONS.save}
               disabled={pending}
-              onClick={() => run(() => utilityWrite((id) => fileCardAsUtilityBill(card.id, { ...details, date: filesHere ? date : details.date, datePrecision: chosenPrecision, coversMonth }, id)), b.recorded)}
+              onClick={() => fileChecked("utility", false, () => utilityWrite((id) => fileCardAsUtilityBill(card.id, { ...details, vat, date: filesHere ? date : details.date, datePrecision: chosenPrecision, coversMonth }, id)))}
             >
               {t.bills.utilities.fileIt}
             </ActionButton>
@@ -549,6 +575,19 @@ function CardView({
           {b.deleteCard}
         </ActionButton>
       </div>
+      {lookalikes && kind && (
+        <LookalikeWarning
+          matches={lookalikes}
+          route={kind.route === "utility" ? "utility" : "general"}
+          pending={pending}
+          onNo={() => setLookalikes(null)}
+          onYes={() =>
+            kind.route === "utility"
+              ? fileChecked("utility", true, () => utilityWrite((id) => fileCardAsUtilityBill(card.id, { ...details, vat, date: filesHere ? date : details.date, datePrecision: chosenPrecision, coversMonth }, id)))
+              : fileChecked("general", true, () => generalWrite((id) => recordGeneralBill(card.id, { ...details, vat, noNameOnReceipt: noName && !accountId, date: filesHere ? date : details.date, datePrecision: chosenPrecision }, id)))
+          }
+        />
+      )}
       {message && (
         <p role="status" className={`text-sm ${message.ok ? "text-success" : "text-danger"}`}>
           {message.text}
