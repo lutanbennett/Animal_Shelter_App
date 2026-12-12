@@ -21,4 +21,4 @@ name, in either order, and a re-run plans nothing (tested). The two duplicates t
 - 70 bill accounts and 977 general bills, 0 rejected: 748 with an account, 9 with a stated VAT; dates 864 day, 29 month, 6 year, 78 none. The total equals the file's.
 - The kind tree was already there. 20 bills are on "Vehicle costs", which is a parent; the converter still types them that way.
 - Not loaded: batch two (156 utility bills, needs the properties), and photographs (the file names none).
-- Production's dry run should now expect 15 branch rows' worth of pairs rather than 19 new ones; run it before `--apply`.
+- Production: dry run first and read the branch counts; twins are no longer planned twice.
