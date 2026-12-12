@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { checkTasks, derivedState } from "./lib/backlog-tasks.mjs";
+import { checkTasks, derivedState, refLabel } from "./lib/backlog-tasks.mjs";
 
 const SCRIPT = fileURLToPath(new URL("./check-backlog-tasks.mjs", import.meta.url));
 const BACKLOG = "# Backlog\n\n## Security\n\n- [ ] <!--#aaaaa--> **A title.** Body.\n\n## Completed\n";
@@ -48,4 +48,24 @@ test("rules, on the pure function", () => {
 test("a story's state is its first OPEN task, and a done task is skipped", () => {
   assert.deepEqual(derivedState([{ text: "a", done: "2026-12-09" }, T({ state: "decision", by: "lutan" }), T({ state: "lutan" })]), { state: "decision", by: "lutan" });
   assert.equal(derivedState([{ text: "a", done: "2026-12-09" }]), null);
+});
+
+test("a stable id keeps pointing at the same task when one above it is ticked", () => {
+  const ids = ["aaaaa", "bbbbb"];
+  const b = [T({ id: "t1" }), T({ id: "t2" })];
+  const a = [T({ blockedBy: "bbbbb.t2" })];
+  assert.equal(refLabel({ aaaaa: a, bbbbb: b }, "bbbbb.t2"), "bbbbb.2");
+  const ticked = [{ id: "t1", text: "x", done: "2026-12-09" }, b[1]];
+  assert.equal(checkTasks({ aaaaa: a, bbbbb: ticked }, ids, "2026-12-09").length, 0);
+  assert.equal(refLabel({ aaaaa: a, bbbbb: ticked }, "bbbbb.t2"), "bbbbb.1");
+});
+
+test("stable ids: a done or missing target, a self-reference, a duplicate and a bad shape all fail", () => {
+  const bad = (tasks) => checkTasks(tasks, ["aaaaa", "bbbbb"], "2026-12-09")[0];
+  const done = { id: "t1", text: "x", done: "2026-12-09" };
+  assert.match(bad({ aaaaa: [T({ blockedBy: "bbbbb.t1" })], bbbbb: [done, T({ id: "t2" })] }), /names no open task/);
+  assert.match(bad({ aaaaa: [T({ blockedBy: "bbbbb.t9" })], bbbbb: [T()] }), /names no open task/);
+  assert.match(bad({ aaaaa: [T({ id: "t1", blockedBy: "aaaaa.t1" })], bbbbb: [T()] }), /is the task itself/);
+  assert.match(bad({ aaaaa: [T({ id: "t1" }), T({ id: "t1" })], bbbbb: [T()] }), /used twice/);
+  assert.match(bad({ aaaaa: [T({ id: "1" })], bbbbb: [T()] }), /is not t<number>/);
 });
