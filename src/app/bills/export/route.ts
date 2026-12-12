@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { getT } from "@/lib/i18n/get-t";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
@@ -35,7 +36,7 @@ export async function GET(request: Request) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) return new Response("Not signed in.", { status: 401 });
+  if (!user) return new Response((await getT()).t.management.expenses.signInDownload, { status: 401 });
 
   const params = new URL(request.url).searchParams;
   const asked = params.get("list");

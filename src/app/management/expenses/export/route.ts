@@ -33,7 +33,7 @@ export async function GET(request: Request) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) return new Response("Not signed in.", { status: 401 });
+  if (!user) return new Response(t.management.expenses.signInDownload, { status: 401 });
   if (!can(await loadPermissions(), "reports.expenses", "read")) return new Response("Not allowed.", { status: 403 });
 
   const year = expenseYear(new URL(request.url).searchParams.get("year"));

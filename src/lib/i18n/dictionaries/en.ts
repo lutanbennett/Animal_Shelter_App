@@ -5621,6 +5621,7 @@ const en = {
       title: "Expenses",
       subtitle: "What the shelter has spent, by type and by month, from the bills that have been filed. Each line links to its receipt.",
       year: "Year",
+      signInDownload: "Sign in to download this file.",
       download: "Download for Excel (CSV)",
       previousYear: "Previous year",
       nextYear: "Next year",
