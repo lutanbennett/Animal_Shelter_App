@@ -976,6 +976,13 @@
       "since": "2026-12-12"
     },
     {
+      "state": "buildable",
+      "since": "2026-12-12",
+      "text": "Load the 977 general bills into production - AFTER #bdsln, by his decision of 2026-12-12",
+      "blockedBy": "bdsln.4",
+      "detail": "THE LOAD ITSELF HAD NO TASK: the review before it and the reconciliation after it were both written down, and the step between them was not. It is blocked on #bdsln's splitter (bdsln.4) by Lutan's decision of 2026-12-12 - 'the structure has to be built before the upload is done' - so the bills arrive with their lines on them and are never revisited. The rehearsal on UAT is done and so is the review material; what this waits on is the structure, not the data."
+    },
+    {
       "text": "Decide where the 20 bills typed 'Vehicle costs' belong, now it is a parent that holds no bills",
       "detail": "Lutan 2026-12-12: sort them by description. 19 are Vehicle Repairs, 1 Vehicle Fees, on UAT and in the converter. Re-run the converter before the production load: the file written earlier still says Vehicle costs.",
       "done": "2026-12-12"
@@ -1910,8 +1917,9 @@
     {
       "state": "buildable",
       "since": "2026-12-12",
-      "text": "Run it over the bills already loaded, and report what it could and could not split",
-      "detail": "Because the upload goes first, this is a pass over rows that already exist rather than a step in the importer - and it is re-runnable, since the note is untouched. Report the counts the same way the converter's report does (counts only, never a description or an amount to the console: the repo is public). The figures to beat are in this item: 882 rows with a separator, of which roughly 662 are in the categories where a split means line items."
+      "text": "Split as part of the production load, and keep it re-runnable afterwards",
+      "blockedBy": "bdsln.2",
+      "detail": "His decision of 2026-12-12 puts this ahead of the load, so the 977 general bills arrive with their lines already on them rather than being revisited. Re-runnable all the same, because the note is never altered: a better splitter can be run again later, and the by-hand corrections of task 3 must survive it - so a line a person has edited is left alone. Report the counts as the converter's report does, counts only and never a description or an amount to the console, since the repo is public. The figures to beat are in this item: 882 rows carry a separator, of which roughly 662 are in the categories where a split means line items."
     }
   ]
 }
