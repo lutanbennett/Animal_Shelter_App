@@ -2619,6 +2619,7 @@ const en = {
         residents: "Resident",
         contacts: "Contact",
         suppliers: "Supplier",
+        supplier_kinds: "Supplier's kind of bill",
         prescriptions: "Prescription",
         clinic_visits: "Clinic visit",
         vet_appointments: "Clinic visit",
@@ -6243,6 +6244,12 @@ const en = {
       added: (name: string) => `Added: ${name}`,
       couldntLoad: "Couldn't load suppliers",
       createdSupplier: (name: string) => `Created supplier "${name}".`,
+      kinds: {
+        label: "Kinds of bill",
+        any: "Any kind of bill",
+        hint: "Tick what this supplier sells, to list it first on those bills. Tick nothing to list it on every bill.",
+        notSaved: "The supplier was saved, but its kinds of bill were not. Edit it and try again.",
+      },
       createForm: {
         namePlaceholder: "e.g. Chiang Mai Pet Supplies",
         notesPlaceholder: "What they supply, opening hours, account number…",

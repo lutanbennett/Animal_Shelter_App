@@ -13,6 +13,7 @@ import { useWriteCall } from "@/lib/use-write-form";
 import { fileCardAsUtilityBill } from "./utilities/actions";
 import { monthInputValue } from "@/lib/bills/utility";
 import { VatField } from "./VatField";
+import { setUpFor, splitByKind } from "@/lib/bills/account-kinds";
 import { LookalikeWarning } from "./LookalikeWarning";
 import { deleteCard, findLookalikeBills, matchBill, matchBillToJob, recordGeneralBill, saveCard, type SuggestionKind, type Lookalike } from "./actions";
 import type { KindRoute } from "@/lib/bills/kinds";
@@ -45,7 +46,7 @@ export type BillSuggestion = {
 /** A kind the login may choose, with what its form asks for (lib/bills/kinds.ts). Every field a kind implies is optional. */
 export type KindOption = { id: string; label: string; parentId: string | null; offered: boolean; /** The login may file a bill of this kind with nothing attached (bills.general, or bills.utilities for a utility kind): the question the filing action asks. */ canFileAlone: boolean; route: KindRoute; premises: boolean; account: boolean };
 export type PlaceOption = { id: string; name: string };
-export type AccountOption = { id: string; label: string; premisesId: string | null; kindId: string | null };
+export type AccountOption = { id: string; label: string; premisesId: string | null; kindId: string | null; supplierKindIds: string[] };
 
 /** The match a card's chosen route is shown; a utility or general bill is matched to nothing. */
 const ROUTE_SUGGESTION: Partial<Record<KindRoute, SuggestionKind>> = { visit: "clinic_visit", delivery: "stock_receipt", job: "maintenance_job" };
@@ -262,10 +263,9 @@ function CardView({
     accountId: showAccount ? accountId : "",
   };
   const atThisPlace = accounts.filter((a) => !premisesId || !a.premisesId || a.premisesId === premisesId);
-  const isForThisKind = (a: AccountOption) => !a.kindId || a.kindId === kindId || a.kindId === kind?.parentId || a.id === accountId;
-  const accountChoices = atThisPlace.filter(isForThisKind);
   // An account set up for another kind stays pickable, under its own heading with that kind beside it, so it is never silently absent (#bkmak).
-  const accountsOfOtherKinds = atThisPlace.filter((a) => !isForThisKind(a));
+  const { fitting: accountChoices, others: accountsOfOtherKinds } = splitByKind(atThisPlace, kindId, kind?.parentId, accountId);
+  const kindName = new Map(kinds.map((k) => [k.id, k.label]));
   const wanted = kind ? ROUTE_SUGGESTION[kind.route] : undefined;
   const shownSuggestions = kind ? suggestions.filter((x) => x.kind === wanted) : suggestions;
   const byNearness = [...shownSuggestions].sort(
@@ -466,7 +466,7 @@ function CardView({
                 <optgroup label={b.accountOtherKinds}>
                   {accountsOfOtherKinds.map((a) => (
                     <option key={a.id} value={a.id}>
-                      {a.label} ({kinds.find((k) => k.id === a.kindId)?.label ?? ""})
+                      {a.label}{setUpFor(a, kindName) && ` (${setUpFor(a, kindName)})`}
                     </option>
                   ))}
                 </optgroup>

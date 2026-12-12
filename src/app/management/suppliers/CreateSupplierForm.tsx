@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useWriteForm } from "@/lib/use-write-form";
 import { ACTION_ICONS } from "@/components/hub-icons";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { createSupplier } from "./actions";
+import { SupplierKindsPicker } from "@/components/SupplierKindsPicker";
+import type { SupplierKindOption } from "@/lib/suppliers/kinds";
 
 const inputClass =
   "rounded border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/40";
@@ -15,7 +17,8 @@ const inputClass =
  * Add a supplier. Rendered only on /management/suppliers/new, whose page asks suppliers.directory at edit; createSupplier asks
  * the same. A saved supplier returns to the list with "Added: <name>" shown.
  */
-export function CreateSupplierForm({ listHref }: { listHref: string }) {
+export function CreateSupplierForm({ listHref, kinds }: { listHref: string; kinds: SupplierKindOption[] }) {
+  const [kindIds, setKindIds] = useState<string[]>([]);
   const [state, onSubmit, pending] = useWriteForm(createSupplier, undefined);
   const { t } = useI18n();
   const router = useRouter();
@@ -23,7 +26,7 @@ export function CreateSupplierForm({ listHref }: { listHref: string }) {
   const s = t.management.suppliers.createForm;
 
   useEffect(() => {
-    if (state?.ok) router.push(`${listHref}?added=${encodeURIComponent(state.name ?? "")}`);
+    if (state?.ok) router.push(`${listHref}?added=${encodeURIComponent(state.name ?? "")}${state.kindsFailed ? "&kindsFailed=1" : ""}`);
   }, [listHref, state, router]);
 
   const field = (id: string, label: string, width: string, extra: { type?: string; placeholder?: string; hint?: string; required?: boolean; inputMode?: "url" } = {}) => (
@@ -47,6 +50,13 @@ export function CreateSupplierForm({ listHref }: { listHref: string }) {
       {field("address", f.address, "w-72", { placeholder: f.addressPlaceholder, hint: f.addressHint })}
       {field("mapUrl", f.mapUrl, "w-72", { inputMode: "url", placeholder: f.mapUrlPlaceholder, hint: f.mapUrlHint })}
       {field("notes", f.notes, "w-72", { placeholder: s.notesPlaceholder })}
+      {kinds.length > 0 && (
+        <div className="flex flex-col gap-1">
+          <span className="text-sm font-medium text-muted">{t.management.suppliers.kinds.label}</span>
+          <SupplierKindsPicker options={kinds} value={kindIds} onChange={setKindIds} />
+          <span className="max-w-xs text-xs text-muted">{t.management.suppliers.kinds.hint}</span>
+        </div>
+      )}
       <button
         type="submit"
         disabled={pending}

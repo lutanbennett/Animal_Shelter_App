@@ -15,12 +15,16 @@ import { useWriteCall } from "@/lib/use-write-form";
 import { addressText, contactAddressFields, isArchived } from "@/lib/contacts/contacts";
 import { supplierHref, type Supplier } from "@/lib/suppliers/suppliers";
 import { updateSupplier } from "./actions";
+import { SupplierKindsPicker } from "@/components/SupplierKindsPicker";
+import type { SupplierKindOption } from "@/lib/suppliers/kinds";
 
 export type SupplierRow = Supplier & {
   /** Shelter Friend profile (0336): null when there is none, else whether it is published. */
   friend_published: boolean | null;
   /** How merchandise orders reach this supplier (0369): a value with room to grow, today only daily_email. */
   delivery_method: string;
+  /** The kinds of bill it has declared (0523); empty means every kind. */
+  kind_ids: string[];
 };
 
 /** The two boxes as they open for editing (a link at the front of the address opens already split, as for contacts). */
@@ -34,7 +38,7 @@ function placeFields(supplier: Supplier) {
 const inputClass =
   "w-full rounded border border-border bg-background px-2 py-1 text-sm text-foreground outline-none focus:border-primary";
 
-function SupplierRowItem({ supplier, canEdit }: { supplier: SupplierRow; canEdit: boolean }) {
+function SupplierRowItem({ supplier, canEdit, kinds }: { supplier: SupplierRow; canEdit: boolean; kinds: SupplierKindOption[] }) {
   const { t, locale } = useI18n();
   const c = t.management.contacts;
   const a = t.contacts.archive;
@@ -51,6 +55,7 @@ function SupplierRowItem({ supplier, canEdit }: { supplier: SupplierRow; canEdit
   const [mapUrl, setMapUrl] = useState(() => placeFields(supplier).mapUrl);
   const [notes, setNotes] = useState(supplier.notes ?? "");
   const [deliveryMethod, setDeliveryMethod] = useState(supplier.delivery_method);
+  const [kindIds, setKindIds] = useState(supplier.kind_ids);
   const [editing, setEditing] = useState(false);
   const [message, setMessage] = useState<{ type: "error" | "success"; text: string } | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -67,13 +72,14 @@ function SupplierRowItem({ supplier, canEdit }: { supplier: SupplierRow; canEdit
     setMapUrl(place.mapUrl);
     setNotes(supplier.notes ?? "");
     setDeliveryMethod(supplier.delivery_method);
+    setKindIds(supplier.kind_ids);
   }
 
   function handleSave() {
     setMessage(null);
     startTransition(async () => {
       const result = await updateCall((requestId) =>
-        updateSupplier(supplier.id, { name, phone, email, lineId, messengerId, whatsapp, address, mapUrl, notes, deliveryMethod }, requestId),
+        updateSupplier(supplier.id, { name, phone, email, lineId, messengerId, whatsapp, address, mapUrl, notes, deliveryMethod, kindIds: kinds.length > 0 ? kindIds : undefined }, requestId),
       );
       if (!result.ok) {
         setMessage({ type: "error", text: result.error });
@@ -169,9 +175,22 @@ function SupplierRowItem({ supplier, canEdit }: { supplier: SupplierRow; canEdit
                   ))}
                 </select>
               </label>
+              {kinds.length > 0 && (
+                <div className="flex flex-col text-xs text-muted">
+                  {t.management.suppliers.kinds.label}
+                  <SupplierKindsPicker options={kinds} value={kindIds} onChange={setKindIds} />
+                </div>
+              )}
             </div>
           ) : (
-            <span className="line-clamp-2 max-w-xs whitespace-pre-line text-muted">{supplier.notes ?? t.common.dash}</span>
+            <div className="flex flex-col gap-1">
+              <span className="line-clamp-2 max-w-xs whitespace-pre-line text-muted">{supplier.notes ?? t.common.dash}</span>
+              {kinds.some((k) => supplier.kind_ids.includes(k.id)) && (
+                <span className="max-w-xs text-xs text-muted">
+                  {t.management.suppliers.kinds.label}: {kinds.filter((k) => supplier.kind_ids.includes(k.id)).map((k) => k.label).join(", ")}
+                </span>
+              )}
+            </div>
           )}
         </td>
         <td className="px-4 py-2">
@@ -219,7 +238,7 @@ function SupplierRowItem({ supplier, canEdit }: { supplier: SupplierRow; canEdit
   );
 }
 
-export function SuppliersTable({ suppliers, canEdit = false }: { suppliers: SupplierRow[]; canEdit?: boolean }) {
+export function SuppliersTable({ suppliers, canEdit = false, kinds = [] }: { suppliers: SupplierRow[]; canEdit?: boolean; kinds?: SupplierKindOption[] }) {
   const { t } = useI18n();
   const h = t.management.suppliers.table;
   return (
@@ -236,7 +255,7 @@ export function SuppliersTable({ suppliers, canEdit = false }: { suppliers: Supp
         </thead>
         <tbody className="divide-y divide-border">
           {suppliers.map((supplier) => (
-            <SupplierRowItem key={supplier.id} supplier={supplier} canEdit={canEdit} />
+            <SupplierRowItem key={supplier.id} supplier={supplier} canEdit={canEdit} kinds={kinds} />
           ))}
           {suppliers.length === 0 && (
             <tr>

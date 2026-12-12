@@ -848,9 +848,10 @@
       "detail": "CORRECTED 2026-12-11, AND THE CORRECTION MATTERS. Lutan said 'The image Drive: YYMMDD-Supplier Name-bill number' and this was ticked as though he had looked and reported. HE HAD NOT: 'no that's how I want them stored' - it is the convention he WANTS, not a reading of the folder. And he cannot read it: he has said twice today that he does not have Drive access and is chasing it, so asking him to look again an hour later was re-asking a question he had already answered. WHAT IS TRUE EITHER WAY, because the convention alone makes the join designable: the DATE matches either date column, both fully populated with the same day, and the converter can tell Gregorian from Thai BE by the value (24-26 against 67-69); the SUPPLIER matches the map's 270 spellings or the 63 names; the BILL NUMBER is the tiebreak and is needed, because 117 date-and-location pairs occur more than once; and for the 118 rows with no full date the filename supplies one the spreadsheet lost. WHAT IS NOT TRUE UNTIL SOMEBODY LOOKS: that the files on the Drive actually carry it. Two years of photographs named before the convention existed may not. THIS WAITS ON DRIVE ACCESS, which is #bbase's own person task - NOT on Lutan, who has asked for it."
     },
     {
-      "state": "buildable",
       "text": "MEASURED 2026-12-10 on the real file: of 1,133 bills, 1,016 carry a full dd/mm/yyyy date and 117 do not - 77 say 'not legible', 33 give a month only, 6 a year only, 1 is blank and 1 is a day and month with no year. The dates are dd/mm/yyyy, NOT ISO, so the importer must convert",
-      "since": "2026-12-10"
+      "since": "2026-12-10",
+      "done": "2026-12-12",
+      "detail": "TICKED 2026-12-12: both halves are concluded. The measurement was taken on 2026-12-10, and the conversion it asked for is in the converter - scripts/bills-import-convert.mjs line 61, 'dd/mm/yyyy -> yyyy-mm-dd when it is a real day; month-only, year-only, not legible and dd/mm pass as the importer reads them'. Nothing was left to do and it had been reading as outstanding work."
     }
   ],
   "blimp": [
@@ -1000,7 +1001,7 @@
       "since": "2026-12-12",
       "text": "Load the 977 general bills into production - after the structure, and after the UAT rehearsal",
       "blockedBy": "blimp.8",
-      "detail": "THE LOAD ITSELF HAD NO TASK: the review before it and the reconciliation after it were both written down, and the step between them was not. It is blocked on #bdsln's splitter (bdsln.4) by Lutan's decision of 2026-12-12 - 'the structure has to be built before the upload is done' - so the bills arrive with their lines on them and are never revisited. The 2026-12-12 rehearsal proved the LOAD; the rehearsal this now waits on proves the SPLIT over those same UAT bills, by his instruction of 2026-12-12. What this waits on is the structure and that run, not the data."
+      "detail": "THE LOAD ITSELF HAD NO TASK: the review before it and the reconciliation after it were both written down, and the step between them was not. It is blocked on #bdsln's splitter (bdsln.4) by Lutan's decision of 2026-12-12 - 'the structure has to be built before the upload is done' - so the bills arrive with their lines on them and are never revisited. The 2026-12-12 rehearsal proved the LOAD; the rehearsal this now waits on proves the SPLIT over those same UAT bills, by his instruction of 2026-12-12. What this waits on is the structure and that run, not the data. CONFIRMED BY LUTAN 2026-12-12, asked outright whether to load now and split later: 'No the load can wait' - and he was told first that the structure had become a programme and that the queue in front of this had grown twice in an hour. So this wait is a decision taken with its cost in view, not a drift, and #bldat's deadline is no argument against it: that fix has shipped (upload.ts:103 and :111). REAFFIRMED 2026-12-12: 'I'd prefer to delay the load and get it all correct.' WHAT THE LOAD WAITS FOR IS BOUNDED, AND THE BOUNDARY IS WRITTEN DOWN HERE SO 'all correct' CANNOT GROW BY INFERENCE - measured 2026-12-12, the one bill path (#bdsln) is the ONLY structural work it waits for. It does NOT wait for: #skind's multi-select, which narrows pickers and changes no loaded row; #kmove, because a bill records its kind and never its parent, so a regroup redraws every past bill with no migration and is instantly reversible (measured on the item itself); #mtred, which has SHIPPED - meter_readings (0516) plus the utilities page and actions that read and write it; #orgcl, whose own text says it does not retrofit the past because the 977 have no visits to attach to; and #bldat, whose deadline is met (upload.ts:103 and :111). If a later session wants to add a gate to this load, it needs a reason of the same kind: that the bills would land in the wrong shape and have to be touched again."
     },
     {
       "text": "Decide where the 20 bills typed 'Vehicle costs' belong, now it is a parent that holds no bills",
@@ -1438,27 +1439,6 @@
       "blockedBy": "bwmrt.2"
     }
   ],
-  "skind": [
-    {
-      "since": "2026-12-11",
-      "text": "Schema PR: a supplier_kinds join table, additive, nothing reading it yet",
-      "done": "2026-12-12",
-      "detail": "supplier_kinds (shelter_id, supplier_id, kind_id), unique on (supplier_id, kind_id), policies resolving through has_permission() as 0510 did - read by the screens that already name a supplier, write on suppliers.directory - plus 0392's three restrictive per-shelter policies and the record_audit trigger. A JOIN TABLE RATHER THAN AN ARRAY COLUMN: the kind then carries a real foreign key to bill_kinds, so an archived or renamed kind cannot leave a dangling id behind, and 'which suppliers sell Food' is a query rather than a scan. Additive and re-runnable; nothing reads it until the app half. #bkmak CLOSED 2026-12-11 and this item now carries the whole subject: the fault is fixed and what remains is the better model."
-    },
-    {
-      "state": "buildable",
-      "since": "2026-12-11",
-      "text": "The multi-select on the supplier form, gated on suppliers.directory as the rest of that screen is",
-      "detail": "A supplier with NO kinds selected must keep meaning 'everywhere', exactly as a blank bill_accounts.kind_id does today - otherwise every existing supplier disappears from every list the moment this ships. That is the one way this change could break the screen, so it is the first thing to test. MOVED INTO THE STRUCTURE WORK 2026-12-12 ON HIS INSTRUCTION, after he looked for the multi-select and could not find it: the table exists on dev and nothing reads it. It now waits on #bdsln's one-bill-path design, because that design decides whether a kind is a fact about the whole bill or about each of its lines, and therefore what this picker is narrowing. Note for whoever builds it: #sfind's type filter on the suppliers list waits on THIS task, so it inherits the same wait.",
-      "blockedBy": "bdsln.1"
-    },
-    {
-      "state": "buildable",
-      "since": "2026-12-11",
-      "text": "Read it in BillsInbox and UtilityForm, keeping #2296's optgroup as the escape hatch",
-      "detail": "KEEP THE GROUPING THAT SHIPPED IN #2296 - accounts for other kinds listed below under 'Set up for another kind of bill' - because that is what stops this becoming the hiding fault one level up. What his change does is make that group SHORT: today it is every other supplier the shelter has, and afterwards it is only the genuinely unlikely ones. It also settles #2296's own found-not-fixed note on src/app/bills/utilities/UtilityForm.tsx:45, which narrows its list the same way and was left 'for the planner to decide': with kinds on the supplier, a utility account keyed to a utility type is narrowing on a fact the supplier declared rather than on a guess."
-    }
-  ],
   "trord": [
     {
       "text": "Render TranslationQueue above ProductSiteTranslations, so the counts and the ?show= filter are the first thing on the page",
@@ -1853,8 +1833,7 @@
       "state": "buildable",
       "since": "2026-12-12",
       "text": "Filter by type, reading supplier_kinds, with \"not declared\" matching every type",
-      "blockedBy": "skind.1",
-      "detail": "Blocked on `#skind`'s multi-select (`skind.1`), which is what puts rows in `supplier_kinds` - `0523` is the schema only and nothing writes it, so this filter would match nobody if built first. When it is built: no row for a supplier means it issues every kind, so it must match whichever type is chosen, never be excluded. Worth showing the declared kinds on the row too, so the filter's result is explicable without opening each supplier."
+      "detail": "Unblocked 2026-12-12: #skind's multi-select writes supplier_kinds. No row for a supplier means it issues every kind, so it must match whichever type is chosen, never be excluded. The list page already loads each row's declared kinds (kind_ids) and shows them."
     }
   ],
   "bdsln": [
@@ -1862,7 +1841,13 @@
       "state": "buildable",
       "since": "2026-12-12",
       "text": "Write the table layout and build order against the code, from the design Lutan decided on 2026-12-12",
-      "detail": "The behaviour is decided and written on the item; do not re-ask it. Still to work out from the code: whether general_bills is widened into the one header or a new table replaces the four, a real supplier key on the header (which also answers #expac's supplier task), how a line points at stock receipts, meter readings, maintenance jobs, residents and visits, how the recorded-then-reviewed state extends what bills_inbox does today, which cards in the catalogue are replaced by the one Bills card, how the total rule is enforced, and the cut-over order. Old paths need not keep working."
+      "detail": "The behaviour is decided and written on the item; do not re-ask it. Still to work out from the code: whether general_bills is widened into the one header or a new table replaces the four, a real supplier key on the header (which also answers #expac's supplier task), how a line points at stock receipts, meter readings, maintenance jobs, residents and visits, how the recorded-then-reviewed state extends what bills_inbox does today, which cards in the catalogue are replaced by the one Bills card, how the total rule is enforced, and the cut-over order. Old paths need not keep working.",
+      "done": "2026-12-12"
+    },
+    {
+      "text": "Put the seven questions in the bill path layout to Lutan, one at a time",
+      "detail": "docs/decisions/2026-12-12-one-bill-path-layout.md section 7, each with a recommended answer. The planner asks; the schema step waits on the answers.",
+      "done": "2026-12-12"
     },
     {
       "state": "buildable",

@@ -2482,6 +2482,7 @@ const th: Dictionary = {
         residents: "สัตว์",
         contacts: "ผู้ติดต่อ",
         suppliers: "ซัพพลายเออร์",
+        supplier_kinds: "ประเภทบิลของซัพพลายเออร์",
         prescriptions: "ใบสั่งยา",
         clinic_visits: "การไปคลินิก",
         vet_appointments: "การไปคลินิก",
@@ -6058,6 +6059,12 @@ const th: Dictionary = {
       added: (name: string) => `เพิ่มแล้ว: ${name}`,
       couldntLoad: "โหลดซัพพลายเออร์ไม่ได้",
       createdSupplier: (name: string) => `สร้างซัพพลายเออร์ "${name}" แล้ว`,
+      kinds: {
+        label: "ประเภทบิล",
+        any: "บิลทุกประเภท",
+        hint: "เลือกสิ่งที่ซัพพลายเออร์รายนี้ขาย เพื่อให้แสดงก่อนในบิลประเภทนั้น หากไม่เลือกเลย จะแสดงในบิลทุกประเภท",
+        notSaved: "บันทึกซัพพลายเออร์แล้ว แต่ยังไม่ได้บันทึกประเภทบิล กรุณาแก้ไขแล้วลองอีกครั้ง",
+      },
       createForm: {
         namePlaceholder: "เช่น ร้านอาหารสัตว์เชียงใหม่",
         notesPlaceholder: "สิ่งที่จำหน่าย เวลาทำการ เลขที่บัญชี…",
