@@ -11,7 +11,7 @@
 | PR | PR 2 on this branch |
 | Tested by / date | Claude, 2026-12-12 |
 | Carries a migration? | no |
-| Tested at SHA | 6dd55fd25 |
+| Tested at SHA | 100424dee |
 
 ## 1. Scope and risk
 
@@ -26,17 +26,14 @@
 - [x] `node scripts/gates.mjs` ends with the four-gate line, every exit code 0:
 
 ```
-=== gates: typecheck — npm run typecheck
-=== gates: typecheck exited 0 after 103s
-=== gates: lint — npm run lint
-=== gates: lint exited 0 after 118s
-=== gates: test — npm test
-=== gates: test exited 0 after 63s
-=== gates: build — npm run build
-=== gates: build exited 0 after 143s
+=== gates: typecheck exited 0 after 19s
+=== gates: lint exited 0 after 116s
+=== gates: test exited 0 after 67s
+=== gates: build exited 0 after 57s
 gates: typecheck=0 lint=0 test=0 build=0
 ```
 
+- [x] A first gates run after the merge failed typecheck and build (`platform` missing from the `ReleaseNote` union; the note using it was committed after the earlier run). Fixed in 100424dee and rerun, above
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
 
 ## 3. Schema and data
@@ -58,6 +55,7 @@ gates: typecheck=0 lint=0 test=0 build=0
 - [ ] Create / edit / delete — n/a: nothing is stored
 - [ ] Empty state — n/a: no UI surface
 - [ ] Invalid input — n/a: no input
+- [x] Admin roles not named `admin` are found (dev, both real PostgREST queries, 2026-12-12). Old `roles.key=eq.admin`: 10 rows, 10 people. New `roles.is_admin=eq.true`: 12 rows, 12 people. The 2 extra are Admin roles keyed `dev_signin_admin_*`, both people missed by name; nobody found by name is lost. Renaming the real Admin role was tried first and the database refused it ("The admin role is fixed: it cannot be renamed or re-kinded"), so nothing was changed
 - [ ] Boundary cases — n/a: a one-identifier swap
 
 ### Role access matrix
