@@ -967,6 +967,10 @@
       "detail": "Loaded 2026-12-12: 977 bills, 0 rejected, total matches the file. 748 named, 9 with VAT. Batch two (156 utility bills) waits on the properties (#bbase). No photographs: the file names none."
     },
     {
+      "text": "Rehearse the production load on UAT: mirror production suppliers, reload the bills, read them back",
+      "done": "2026-12-12"
+    },
+    {
       "text": "Lutan reviews the shape of the bills before any production load - either on uat.lannacare.org (Bills) or from the spreadsheet of all 977 read out of UAT on 2026-12-12 (Desktop, UAT-bills-for-review-FINANCIAL-DATA.xlsx: one row per bill with type split into parent and leaf, plus a by-type sheet)",
       "state": "lutan",
       "since": "2026-12-12"
