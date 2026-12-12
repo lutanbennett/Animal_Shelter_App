@@ -208,3 +208,10 @@ test("two branches of one shop with different codes stay two accounts, one branc
   const sheets = reviewSheets([...map].map(([text, m]) => ({ text, bills: 1, ...m })));
   assert.equal(sheets.locations.length, 3);
 });
+
+import { KIND_FOR_CATEGORY } from "./bills-import-convert.mjs";
+test("every kind label the converter writes is one the shelter's Bills -> Settings list holds, spelt exactly (the importer matches by equality)", () => {
+  // The list Lutan read off his own production screen on 2026-12-11, plus the three the code seeds in every shelter (0305). His word, not a live read.
+  const live = new Set(["Food", "Medicine", "Materials and equipment", "Fuel", "Vehicle costs", "Vehicle Repairs", "Police Protection", "Other", "Phone", "Gas", "Waste"]);
+  for (const [category, label] of Object.entries(KIND_FOR_CATEGORY)) assert.ok(live.has(label), `${category} -> "${label}" is not a kind that exists`);
+});
