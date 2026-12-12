@@ -1,4 +1,4 @@
-# Test plan: stable backlog task ids (step 1 of 3)
+# Test plan: stable backlog task ids (all three steps)
 
 ## Header
 
@@ -11,14 +11,14 @@
 | PR | opened after this commit |
 | Tested by / date | Claude, 2026-12-12 |
 | Carries a migration? | no |
-| Tested at SHA | 87985a319 |
+| Tested at SHA | 7aa69bf2c |
 
 ## 1. Scope and risk
 
-- [x] Change is described in one sentence, and it matches what the backlog item asked for: the shared lib and checker accept `<item>.t<n>` as well as a position
-- [x] Files/areas touched listed: scripts/lib/backlog-tasks.mjs, scripts/gen-backlog.mjs, scripts/backlog-waiting.mjs, scripts/check-backlog-tasks.test.mjs, one decision file
+- [x] Change is described in one sentence, and it matches what the backlog item asked for: tasks carry a stable id and dependency tags use it (step 1, merged in #2335, accepted either; this change requires the id)
+- [x] Files/areas touched listed: scripts/lib/backlog-tasks.mjs, scripts/gen-backlog.mjs, scripts/backlog-waiting.mjs, scripts/check-backlog-tasks.test.mjs, one decision file, CLAUDE.md, the groom-backlog skill, the three backlog data files
 - [ ] Cards affected identified — n/a: repository tooling only, no app code
-- [x] Anything explicitly **out of scope** written down: data gets ids, then ids are required and documents change, in later steps
+- [x] Anything explicitly **out of scope** written down: no app code, no migration
 
 ## 2. Automated gates
 
@@ -26,10 +26,10 @@
 - [x] `node scripts/gates.mjs`, all four exit 0:
 
 ```
-=== gates: typecheck exited 0 after 48s
-=== gates: lint exited 0 after 121s
-=== gates: test exited 0 after 95s
-=== gates: build exited 0 after 358s
+=== gates: typecheck exited 0 after 89s
+=== gates: lint exited 0 after 138s
+=== gates: test exited 0 after 109s
+=== gates: build exited 0 after 206s
 gates: typecheck=0 lint=0 test=0 build=0
 ```
 
@@ -70,7 +70,7 @@ gates: typecheck=0 lint=0 test=0 build=0
 
 ## 7. Documentation
 
-- [ ] Backlog item ticked — n/a: two of its three tasks remain after this step
+- [x] Backlog item ticked 
 - [x] Non-obvious design choices added as a new file in docs/decisions
 - [x] README.md still accurate
 - [ ] **Release notes.** — n/a: repository tooling, no shelter user or Admin sees it
@@ -86,7 +86,7 @@ gates: typecheck=0 lint=0 test=0 build=0
 
 | # | Severity | What | Status |
 |---|---|---|---|
-| 1 | low | #bdsln task 4 is blockedBy bdsln.1, which is itself (slid tag in existing data) | fixed in the data step |
+| 1 | low | #bdsln task 4 is blockedBy bdsln.1, which is itself (slid tag in existing data) | fixed: tags removed |
 
 ## Left for manual verification
 

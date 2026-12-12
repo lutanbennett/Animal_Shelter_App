@@ -828,9 +828,9 @@ under each user story, that will allow us to work through the action items and b
 regarding next action and who should it be allocated to."* (`docs/decisions/2026-12-09-backlog-stories-and-tasks.md`.)
 
 - **An open item is a story; `docs/backlog-tasks.json` holds its tasks**, an ordered array per item id:
-  `{ text, state, by?, since, blockedBy? }`, or `{ text, done: "<date>" }` once finished (it stays, struck
+  `{ id, text, state, by?, since, blockedBy? }`, or `{ id, text, done: "<date>" }` once finished (it stays, struck
   through). `state` is one of the nine (`buildable stream lutan director decision person event parked purchasing`);
-  `decision` carries `by:`. Tasks are numbered by position among the **open** ones (`mlogo.2` is the second still open).
+  `decision` carries `by:`. **Every task has an `id` (`t1`, `t2`, …) that never changes and is never reused** (`#tskid`): a new one is one past the highest its item has used, so tick a task rather than delete it. `blockedBy` is an item id or `<item>.t<n>`; when you tick a task others are blocked by, remove their `blockedBy` (the check names them). The number on the page (`mlogo.2`, the second still open) is only a label and moves; never store it.
 - **The story's state is NOT typed anywhere: it is the state of its first open task.** The `<!--waiting:-->`
   tag is gone from item lines and so is its guard (`check-backlog-tags.mjs`, #tgsmd closed by removing it).
 - **EVERY STREAM UPDATES ITS STORY'S TASKS AS IT COMPLETES ITS WORK**: tick the task it finished, add

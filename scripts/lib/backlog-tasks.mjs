@@ -1,13 +1,13 @@
 // Stories and tasks (docs/decisions/2026-12-09-backlog-stories-and-tasks.md).
 // docs/backlog-tasks.json maps an open item's id to an ORDERED array of tasks:
-//   { text, state, by?, since, blockedBy? }   an open task
-//   { text, done: "YYYY-MM-DD" }              a finished one, kept so the story shows what was done
+//   { id, text, state, by?, since, blockedBy? }   an open task
+//   { id, text, done: "YYYY-MM-DD" }              a finished one, kept so the story shows what was done
 // An item's state is NOT typed anywhere: it is the state of its first open task.
-// A task may carry `id: "t<n>"`, unique within its item and never changed or reused: the next one is
+// Every task carries `id: "t<n>"`, unique within its item and never changed or reused: the next one is
 // one past the highest the item has ever used (done tasks stay in the file). #tskid.
 // The number a PERSON reads is the position among the OPEN tasks ("mlogo.1" is the first task still
-// open); it moves on every tick. `blockedBy` is an item id, "<item>.t<n>" (stable) or, until every
-// task has an id, "<item>.<position>".
+// open); it moves on every tick. `blockedBy` is an item id or "<item>.t<n>",
+// never a position.
 import { STATES, DECIDERS, validDate } from "./backlog-waiting.mjs";
 export { STATES, DECIDERS };
 
@@ -35,7 +35,7 @@ export function resolveRef(tasks, ref) {
   const s = String(ref), dot = s.indexOf(".");
   if (dot < 0) return { item: s };
   const item = s.slice(0, dot), part = s.slice(dot + 1), ts = tasks[item] || [], open = openTasks(ts);
-  const task = TASK_ID.test(part) ? ts.find((t) => t.id === part) : /^[1-9]\d*$/.test(part) ? open[+part - 1] : undefined;
+  const task = TASK_ID.test(part) ? ts.find((t) => t.id === part) : undefined;
   return { item, task: task || null, n: task ? open.indexOf(task) + 1 : null };
 }
 
@@ -59,8 +59,10 @@ export function checkTasks(tasks, openIds, today) {
     if (!ot.length) problems.push(`#${id}: every task is done — the story is finished, tick the item`);
     const seen = new Set();
     for (const t of ts) {
-      if (t.id === undefined) continue;
-      if (!TASK_ID.test(t.id)) problems.push(`#${id}: task id "${t.id}" is not t<number>`);
+      if (t.id === undefined) {
+        const next = 1 + Math.max(0, ...ts.map((u) => +String(u.id || "").slice(1) || 0));
+        problems.push(`#${id}: a task has no id (give it "id": "t${next}", one past the item's highest): ${String(t.text).slice(0, 60)}`);
+      } else if (!TASK_ID.test(t.id)) problems.push(`#${id}: task id "${t.id}" is not t<number>`);
       else if (seen.has(t.id)) problems.push(`#${id}: task id "${t.id}" is used twice`);
       seen.add(t.id);
     }
@@ -79,8 +81,8 @@ export function checkTasks(tasks, openIds, today) {
       if (t.blockedBy !== undefined) {
         const r = resolveRef(tasks, t.blockedBy);
         if (!open.has(r.item)) problems.push(`${w}: blockedBy "${t.blockedBy}" names no open item`);
-        else if (r.task === null || r.task?.done) problems.push(`${w}: blockedBy "${t.blockedBy}" names no open task`);
-        else if (r.task === t && TASK_ID.test(String(t.blockedBy).split(".")[1])) problems.push(`${w}: blockedBy "${t.blockedBy}" is the task itself`);
+        else if (r.task === null || r.task?.done) problems.push(`${w}: blockedBy "${t.blockedBy}" names no open task (use <item>.t<n>; if that task is done, remove the blockedBy)`);
+        else if (r.task === t) problems.push(`${w}: blockedBy "${t.blockedBy}" is the task itself`);
       }
     });
   }

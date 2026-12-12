@@ -13,3 +13,13 @@ and then you have to crawl though any dependency tags to redo those".
   (2) data gains ids and tags are rewritten; (3) the id is required and positional tags are dropped.
 - A positional self-reference is not rejected in step 1: `main` holds one (`#bdsln` task 4, slid when
   the schema task was ticked), and a PR cannot fix data it does not own. It is corrected in step 2.
+
+## Done (step 2 and 3)
+
+- 331 tasks were given ids and 65 open tags rewritten, each proven to resolve to the same task object
+  (backlog commit 1ae9c93db). The id is now required and positional tags are refused.
+- **A blocker that is done is dropped, and this is a rule, not a side effect.** A position silently
+  moved to whatever came next; a stable id keeps naming the finished task, so the check refuses it and
+  whoever ticked the task removes the tag.
+- Three tags that had slid (`bdsln` tasks 4 and 5, and `blimp`'s upload split) all meant `bdsln`'s
+  schema task, which is done, and were removed. The bill load still waits through `blimp`'s own chain.
