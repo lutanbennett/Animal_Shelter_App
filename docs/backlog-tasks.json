@@ -1867,26 +1867,6 @@
       "since": "2026-12-12"
     }
   ],
-  "plnep": [
-    {
-      "text": "Rewrite plan-day SKILL.md steps 4 and 5: take the batch from the top epic and work down it, instead of ranking stories",
-      "state": "buildable",
-      "since": "2026-12-12",
-      "detail": "THE PLANNER'S SKILL still picks work the old way and would mis-plan the next batch: `.claude/skills/plan-day/SKILL.md` step 4 says *\"Section and item order are his priority for everything unranked\"* and step 5 ranks stories. Rewrite both for how Lutan says work is now chosen, 2026-12-12: *\"the customer will say epic x is their priority and the planner and I work through the epic as the priority, rather than ticking and sequencing every user story\"* - TAKE THE BATCH FROM THE TOP EPIC AND WORK DOWN IT, do not scan and rank 79 stories, and pull a story out of its epic's order only for a real blocker (a migration collision, a wait on a person) with the reason written ON THE TASK rather than expressed by moving it. Also revisit what step 4's Customer priorities artifact is for, since the choice is now one epic. Not the generated page - the skill, so it needs its own PR"
-    },
-    {
-      "text": "Make the skill read blockers off the task notes, since the order no longer carries that signal, and record a bring-forward when he asks for one",
-      "state": "buildable",
-      "since": "2026-12-12",
-      "detail": "Sequencing within an epic is Lutan's and the planner's decision; every other session now reports a blocker ON THE TASK and leaves the story where it is, so a planner that reads only the order will miss every one of them. THE EXCEPTION IN HIS OWN WORDS, 2026-12-12: \"The only exception is if I ask the planner to bring forward a specific user story or bug. That may sit outside of the customer defined epic priority. But that is a specific request I will make at the plan day stage.\" So a story jumps its epic ONLY when he asks the planner in words AT PLAN-DAY - never from a document, a standing instruction, the planner reading something as urgent, or because a stream is already in those files. IT IS A REQUEST, NOT A REORDERING: the epic order on the page is untouched and the batch simply carries that story. AND IT MUST BE RECORDED - which story, and that he asked - in .plan-day.md and in the list handed to him, because without that line a legitimate bring-forward reads a week later exactly like the drift the rule exists to stop, and the planner is the only one who can write it."
-    },
-    {
-      "text": "Settle what step 4's Customer priorities artifact is still for, now the choice is one epic",
-      "state": "buildable",
-      "since": "2026-12-12",
-      "detail": "It was built to carry a ranked list. The choice is now one word. Either it becomes the epic list - which #epcpt is already putting at the top of the backlog page, so say why two are wanted - or it goes. Do not leave it describing a ranking nobody makes."
-    }
-  ],
   "sfind": [
     {
       "state": "buildable",
