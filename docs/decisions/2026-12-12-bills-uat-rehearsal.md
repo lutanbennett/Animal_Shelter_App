@@ -22,3 +22,9 @@ name, in either order, and a re-run plans nothing (tested). The two duplicates t
 - The kind tree was already there. 20 bills are on "Vehicle costs", which is a parent; the converter still types them that way.
 - Not loaded: batch two (156 utility bills, needs the properties), and photographs (the file names none).
 - Production: dry run first and read the branch counts; twins are no longer planned twice.
+
+## Vehicle bills (Lutan, 2026-12-12: sort them by description)
+
+`Vehicle costs` is a heading that holds no bills. The converter now types a licence, registration, road tax or insurance charge as `Vehicle Fees` and every other vehicle bill as
+`Vehicle Repairs`. The 20 on UAT were moved the same way: 19 repairs, 1 fee. **Re-run the converter before the production load**; a file written earlier still says `Vehicle costs`,
+and `Vehicle Fees` must exist there first.

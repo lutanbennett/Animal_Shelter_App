@@ -974,9 +974,8 @@
     },
     {
       "text": "Decide where the 20 bills typed 'Vehicle costs' belong, now it is a parent that holds no bills",
-      "state": "buildable",
-      "since": "2026-12-12",
-      "detail": "Options: (a) the converter routes them to Vehicle Repairs or Vehicle Fees by their description (recommended); (b) leave them on the parent; (c) re-type them by hand on screen."
+      "detail": "Lutan 2026-12-12: sort them by description. 19 are Vehicle Repairs, 1 Vehicle Fees, on UAT and in the converter. Re-run the converter before the production load: the file written earlier still says Vehicle costs.",
+      "done": "2026-12-12"
     }
   ],
   "mtred": [

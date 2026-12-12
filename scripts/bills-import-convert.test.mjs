@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { writeFileSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { convert, convertDate, convertAmount, utilityKind, utilityMonth, propertyOf, readSupplierMap, composeAccount, reviewSheets, tallyLines, classifyLocation } from "./bills-import-convert.mjs";
+import { convert, convertDate, convertAmount, utilityKind, utilityMonth, propertyOf, readSupplierMap, composeAccount, reviewSheets, tallyLines, classifyLocation, vehicleKind } from "./bills-import-convert.mjs";
 import { branchLabel } from "../src/lib/suppliers/locations.ts";
 
 // Every value below is invented. The real file is financial data and stays in .local/.
@@ -212,6 +212,12 @@ test("two branches of one shop with different codes stay two accounts, one branc
 import { KIND_FOR_CATEGORY } from "./bills-import-convert.mjs";
 test("every kind label the converter writes is one the shelter's Bills -> Settings list holds, spelt exactly (the importer matches by equality)", () => {
   // The list Lutan read off his own production screen on 2026-12-11, plus the three the code seeds in every shelter (0305). His word, not a live read.
-  const live = new Set(["Food", "Medicine", "Materials and equipment", "Fuel", "Vehicle costs", "Vehicle Repairs", "Police Protection", "Other", "Phone", "Gas", "Waste"]);
+  const live = new Set(["Food", "Medicine", "Materials and equipment", "Fuel", "Vehicle costs", "Vehicle Repairs", "Vehicle Fees", "Police Protection", "Other", "Phone", "Gas", "Waste"]);
   for (const [category, label] of Object.entries(KIND_FOR_CATEGORY)) assert.ok(live.has(label), `${category} -> "${label}" is not a kind that exists`);
+});
+
+test("a vehicle bill is a repair unless it is a licence, tax or insurance charge", () => {
+  assert.equal(vehicleKind("Government annual licence fee 500"), "Vehicle Fees");
+  assert.equal(vehicleKind("ค่าธรรมเนียม 500"), "Vehicle Fees");
+  assert.equal(vehicleKind("tyre and labour, ภาษีมูลค่าเพิ่ม 7%"), "Vehicle Repairs");
 });
