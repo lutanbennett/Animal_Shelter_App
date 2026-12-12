@@ -978,8 +978,15 @@
     {
       "state": "buildable",
       "since": "2026-12-12",
+      "blockedBy": "bdsln.1",
+      "text": "Split the upload file's Description column into bill lines where possible",
+      "detail": "HIS ASK, 2026-12-12: 'can we take the description field and split that into the bill line items where possible. It currently sits in the description field.' MEASURED THE SAME DAY on the shelter's own file (shelter-receipts-2024-2026, financial data, stays in .local/; counts only): of 1,133 rows 882 carry a separator - 627 a comma, 131 a plus, 121 a slash - and 167 carry a quantity (x2, chin, thung, kg). On commas alone, 241 split into two parts, 159 into three, 83 into four, 56 into five and 88 into six or more. Median description 77 characters, longest 387, and exactly one row has no description. WHERE IT IS REALLY LINE ITEMS, WHICH IS THE 'WHERE POSSIBLE': Meds 300 of 342, Food 227 of 260, Building and hardware 75 of 92, General supplies 46 of 69, Vehicle 14 of 20 - roughly 662 rows. WHERE A SEPARATOR MEANS SOMETHING ELSE AND SPLITTING DESTROYS DATA: the 156 utility bills show 143 with a separator and NOT ONE is a line item - those commas carry the month and the meter faces, which is the two years of readings blimp.1 imports - and Fuel (55 of 159) and Police protection (16 of 16) are one payment apiece with a comma in the wording. So the splitter runs BY CATEGORY. TWO RULES THAT ARE NOT NEGOTIABLE: the note keeps the full original text, so a wrong guess loses nothing and can be read back; and a line with no money figure gets no amount, so the lines will not sum to the bill - expected, and what the totals view is for. ONE CONSTRAINT ON WHERE IT RUNS: the lines cannot ride in the import CSV, which takes nine fixed columns and rejects extras (the lesson behind this item's own no-name task), so it is a sidecar file beside the import file as .no-name.csv and .vat.csv already are, or it runs server-side in the importer. Blocked on bdsln.1 because there is nowhere to put a line until general bills have lines."
+    },
+    {
+      "state": "buildable",
+      "since": "2026-12-12",
       "text": "Load the 977 general bills into production - AFTER #bdsln, by his decision of 2026-12-12",
-      "blockedBy": "bdsln.4",
+      "blockedBy": "blimp.7",
       "detail": "THE LOAD ITSELF HAD NO TASK: the review before it and the reconciliation after it were both written down, and the step between them was not. It is blocked on #bdsln's splitter (bdsln.4) by Lutan's decision of 2026-12-12 - 'the structure has to be built before the upload is done' - so the bills arrive with their lines on them and are never revisited. The rehearsal on UAT is done and so is the review material; what this waits on is the structure, not the data."
     },
     {
@@ -1900,26 +1907,14 @@
       "state": "buildable",
       "since": "2026-12-12",
       "text": "Schema: general bills get lines of their own, as 0308 gave deliveries theirs",
-      "detail": "A lines table against general_bills (and the question of utility_bills answered in the same file, even if the answer is no), modelled on 0308 rather than invented: a line is a stock item or a typed description, a typed line counts toward no stock figure, and the lines are checked against the bill's printed total and never enforced - 0308's stock_delivery_totals already shows a mismatch instead of blocking, which is the behaviour to copy. ADDITIVE AND NULLABLE: every bill that has no lines must keep reading exactly as it does now, because 1,133 of them will have none. Do NOT reach for stock_deliveries to get this for free: #bkind settled on 2026-12-10 that a bill is never required to have a delivery."
+      "detail": "A lines table against general_bills, and the utility_bills question answered in the same file even if the answer is no. Copy 0308 rather than invent: a line is a stock item or a typed description, a typed line counts toward no stock figure, no stocktake, no reorder warning and no purchasing list, and the lines are shown against the bill's printed total and never enforced - 0308's stock_delivery_totals is the behaviour to match. ADDITIVE AND NULLABLE: a bill with no lines must read exactly as it does now, because almost every bill the shelter has will have none. Do NOT reach for stock_deliveries to get this for free - #bkind settled on 2026-12-10 that a bill is never required to have a delivery."
     },
     {
       "state": "buildable",
       "since": "2026-12-12",
-      "text": "The splitter, run by category, leaving the note exactly as it is",
-      "detail": "Split on comma, plus and slash, and read the quantity where one is there (167 rows carry x2, ชิ้น, ถุง or kg). TWO RULES THAT ARE NOT NEGOTIABLE. First, BY CATEGORY: utilities, fuel and police protection are NOT split - their separators carry the month, the meter faces and the wording of a single payment, and 143 of the 156 utility rows would be shredded along with the readings #mtred imports. Second, THE DESCRIPTION STAYS: the lines are additional, never a replacement for the note, so nothing is lost when the split guesses wrong and the original can always be read back. Where a line carries no money figure it gets no amount, and the lines will not sum to the bill - that is expected and is what the totals view is for."
-    },
-    {
-      "state": "buildable",
-      "since": "2026-12-12",
-      "text": "Show the lines on the bill, and let someone correct a bad split by hand",
-      "detail": "A split made by pattern will be wrong sometimes, so the screen is what makes it safe: the lines are visible, a line can be edited, merged back or deleted, and the original description is on the page beside them. Gate every control on the activity its own action asks, as the buttons-follow-cards rule requires. A bill with no lines shows no lines section at all rather than an empty one."
-    },
-    {
-      "state": "buildable",
-      "since": "2026-12-12",
-      "text": "Split as part of the production load, and keep it re-runnable afterwards",
-      "blockedBy": "bdsln.2",
-      "detail": "His decision of 2026-12-12 puts this ahead of the load, so the 977 general bills arrive with their lines already on them rather than being revisited. Re-runnable all the same, because the note is never altered: a better splitter can be run again later, and the by-hand corrections of task 3 must survive it - so a line a person has edited is left alone. Report the counts as the converter's report does, counts only and never a description or an amount to the console, since the repo is public. The figures to beat are in this item: 882 rows carry a separator, of which roughly 662 are in the categories where a split means line items."
+      "blockedBy": "bdsln.1",
+      "text": "Show the lines on the bill, and let someone add, edit or delete one by hand",
+      "detail": "A bill with no lines shows no lines section at all rather than an empty one. The original note stays on the page beside the lines, which is what makes a bad line safe to correct rather than a mystery. Gate every control on the activity its own action asks, as the buttons-follow-cards rule requires. This is also what #blimp's split needs in order to be correctable: a line a person has edited must survive the splitter being run again, so the screen and the re-run rule are one design, decided here."
     }
   ]
 }
