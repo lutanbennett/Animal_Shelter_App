@@ -11,14 +11,13 @@ import { can } from "@/lib/permissions/can";
 import { requirePermission } from "@/lib/permissions/require";
 import { SHELTER_FRIEND_COLUMNS, type ShelterFriend } from "@/lib/shelter-friends/friends";
 import { SUPPLIER_COLUMNS, type Supplier } from "@/lib/suppliers/suppliers";
-import { loadTranslations, translationKey } from "@/lib/translations/queries";
-import { ShelterFriendCard } from "@/app/contacts/[id]/ShelterFriendCard";
+import { FriendTag } from "@/components/FriendTag";
 
 /**
  * A supplier's own page (0338): the link the translation queue and the Suppliers list use. Read opens it
  * (suppliers.directory at read). Archive and Restore are drawn only when the login holds suppliers.directory at edit, the
- * activity archiveSupplier and restoreSupplier ask; the Shelter Friend card's controls only with friends.manage, the one
- * its actions ask. Editing the details is on the list (Management → Suppliers), which asks edit.
+ * activity archiveSupplier and restoreSupplier ask; the Shelter Friend tag opens the profile only with friends.manage, the one that
+ * page asks. Editing the details is on the list (Management → Suppliers), which asks edit.
  */
 export default async function SupplierPage(props: PageProps<"/suppliers/[id]">) {
   const { id } = await props.params;
@@ -39,15 +38,11 @@ export default async function SupplierPage(props: PageProps<"/suppliers/[id]">) 
   if (friendResult.error) throw new Error(friendResult.error.message);
   const friend = friendResult.data?.[0] ?? null;
 
-  const [map, translations] = await Promise.all([
-    addressMap(contactMapSource(supplier)),
-    loadTranslations(supabase, "shelter_friends", friend ? [friend.id] : [], /* #intpl: the editor panel shows Thai until it can choose a language */ "th"),
-  ]);
-  const friendTranslation = (column: string) => (friend ? translations.get(translationKey(friend.id, column)) : undefined);
+  const map = await addressMap(contactMapSource(supplier));
   const archived = isArchived(supplier);
   const canEdit = can(perms, "suppliers.directory", "edit");
   const canManageFriend = can(perms, "friends.manage");
-  const intro = canEdit ? (canManageFriend ? s.pageIntroEditFriend : s.pageIntroEdit) : canManageFriend ? s.pageIntroFriend : s.pageIntro;
+  const intro = canEdit ? s.pageIntroEdit : s.pageIntro;
 
   return (
     <main className="flex min-w-0 flex-1 flex-col gap-6 p-4 sm:p-6">
@@ -60,6 +55,13 @@ export default async function SupplierPage(props: PageProps<"/suppliers/[id]">) 
         <h1 className="flex flex-wrap items-center gap-2 text-2xl font-semibold text-foreground">
           {supplier.name}
           {archived && <ArchivedBadge label={a.badge} />}
+          {friend && (
+            <FriendTag
+              href={canManageFriend ? `/management/shelter-friends/${friend.id}` : null}
+              label={t.shelterFriends.badge}
+              published={friend.published && !archived}
+            />
+          )}
         </h1>
         <p className="text-sm text-muted">{intro}</p>
         {archived && (
@@ -84,19 +86,6 @@ export default async function SupplierPage(props: PageProps<"/suppliers/[id]">) 
           <ArchiveSupplierControl supplier={supplier} />
         </div>
       )}
-
-      <ShelterFriendCard
-        contact={supplier}
-        kind="supplier"
-        friend={friend}
-        canManage={canManageFriend}
-        map={map}
-        translations={{
-          blurb: friendTranslation("blurb"),
-          help_kind: friendTranslation("help_kind"),
-          discount_note: friendTranslation("discount_note"),
-        }}
-      />
     </main>
   );
 }

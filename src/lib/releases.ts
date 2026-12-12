@@ -76,6 +76,8 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "Shelter Friends are now added, edited and removed only under Management → Shelter Friends: tap a name to open its profile. A contact's or supplier's page just shows the Shelter Friend tag. Add a Shelter Friend from Contacts starts on partners and from Suppliers starts on suppliers. The Thai wording has not been read by a Thai speaker.", cards: ["publish_shelter_friends"] },
+  { text: "Contacts: the count of archived contacts now matches what Show archived reveals.", cards: ["contacts"] },
   "A clinic visit no longer has to name a clinic. Tick \"Done at the shelter\" for volunteer work with no clinic, or tick it and choose the clinic when a clinic's vet comes to the shelter. A visit needs a clinic or the tick. The Thai wording has not been read by a Thai speaker.",
   "Date boxes on the forms now start empty and must be filled in, instead of starting on today: new resident, moves, hospital, rehoming, death, immunization, weight, blood test, procedure, prescription, diet, delivery, donation, outing, recurring jobs, memes and reels. Event, project folder and maintenance bill dates are now required too, and a maintenance bill without a date is no longer given today's. Photo dates still start on today. The Thai wording has not been read by a Thai speaker.",
   { text: "Adding or renaming a supplier to a name that is already taken now tells you which supplier has it, and says so when that supplier is archived, so you know to restore it.", cards: ["suppliers"] },

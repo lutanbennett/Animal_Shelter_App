@@ -10,7 +10,6 @@ import {
 } from "@/lib/contacts/contacts";
 import { addressMap } from "@/lib/contacts/map-preview";
 import { SHELTER_FRIEND_COLUMNS, type ShelterFriend } from "@/lib/shelter-friends/friends";
-import { loadTranslations, translationKey } from "@/lib/translations/queries";
 import { ContactHub, type CarerPlacement } from "./ContactHub";
 
 export default async function ContactPage(props: PageProps<"/contacts/[id]">) {
@@ -54,12 +53,7 @@ export default async function ContactPage(props: PageProps<"/contacts/[id]">) {
   // followed to what it points at), so it waits until the contact is known.
   if (friendResult.error) throw new Error(friendResult.error.message);
   const friend = friendResult.data?.[0] ?? null;
-  const [map, translations] = await Promise.all([
-    addressMap(contactMapSource(contact)),
-    loadTranslations(supabase, "shelter_friends", friend ? [friend.id] : [], /* #intpl: the editor panel shows Thai until it can choose a language */ "th"),
-  ]);
-  const friendTranslation = (column: string) =>
-    friend ? translations.get(translationKey(friend.id, column)) : undefined;
+  const map = await addressMap(contactMapSource(contact));
 
   return (
     <ContactHub
@@ -69,11 +63,6 @@ export default async function ContactPage(props: PageProps<"/contacts/[id]">) {
       canManageFriends={can(perms, "friends.manage")}
       map={map}
       friend={friend}
-      friendTranslations={{
-        blurb: friendTranslation("blurb"),
-        help_kind: friendTranslation("help_kind"),
-        discount_note: friendTranslation("discount_note"),
-      }}
     />
   );
 }

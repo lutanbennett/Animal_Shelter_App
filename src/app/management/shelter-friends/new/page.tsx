@@ -21,6 +21,8 @@ export default async function AddShelterFriendPage(
   const { t } = await getT();
   const w = t.shelterFriends.wizard;
   const searchParams = await props.searchParams;
+  // Where the button was: Contacts asks for Partner, Suppliers for Supplier.
+  const initialType = searchParams.type === "Partner" || searchParams.type === "Supplier" ? searchParams.type : null;
   const initialStep = parseStepParam(searchParams.step, FRIEND_STEPS.length);
 
   const supabase = await createClient();
@@ -59,7 +61,7 @@ export default async function AddShelterFriendPage(
         </p>
       )}
 
-      <FriendWizard contacts={contacts} initialStep={initialStep} />
+      <FriendWizard contacts={contacts} initialStep={initialStep} initialType={initialType} />
     </main>
   );
 }

@@ -6251,8 +6251,6 @@ const en = {
       // The sentence names only what this login can do here: archiving asks suppliers.directory edit, the Shelter Friend card asks friends.manage.
       pageIntro: "A supplier is a business the shelter buys from.",
       pageIntroEdit: "A supplier is a business the shelter buys from. Archive it here.",
-      pageIntroFriend: "A supplier is a business the shelter buys from. Make it a Shelter Friend here.",
-      pageIntroEditFriend: "A supplier is a business the shelter buys from. Archive it, or make it a Shelter Friend, here.",
       backToList: "← All suppliers",
       archive: {
         confirmArchive: "Archive supplier",
@@ -10549,10 +10547,6 @@ const en = {
     filterChip: "Shelter Friends",
     card: {
       heading: "Shelter Friend",
-      intro:
-        "A business that helps the shelter can be thanked on the website's Shelter Friends page, with what they do for us and the links and contact details they agree to show.",
-      make: "Make a Shelter Friend",
-      making: "Creating…",
       onWebsite: "On the website",
       notOnWebsite: "Not on the website",
       /** An unpublished profile of a live contact: saved, but not public. */
@@ -10564,7 +10558,6 @@ const en = {
       unpublish: "Unpublish",
       viewOnSite: "View on the website",
       editProfile: "Edit profile",
-      readOnly: "Changing this profile needs the permission \"Shelter Friends: add, publish, unpublish\".",
       archivedHidden:
         "This record is archived, so its card is off the website until it is restored.",
       blurb: "What they do for the shelter",
@@ -10607,7 +10600,6 @@ const en = {
       actionsHint:
         "Unpublish hides the card for now and keeps the profile. Remove Shelter Friend status means they are no longer a Friend — the profile is deleted, the record stays.",
       removed: "No longer a Shelter Friend. The record is unchanged.",
-      created: "Profile created — fill it in, then Publish.",
       published: "Published — it's on the website now.",
       unpublished: "Taken off the website.",
     },
@@ -10620,7 +10612,7 @@ const en = {
     manage: {
       title: "Shelter Friends",
       subtitle:
-        "The businesses thanked on the public website, in the order they appear there. Edit a profile from the contact's or supplier's page.",
+        "The businesses thanked on the public website, in the order they appear there. Tap a name to edit or remove its profile.",
       viewPage: "View the Shelter Friends page",
       empty: "No Shelter Friends yet. Tap Add a Shelter Friend to thank the first business.",
       moveUp: (name: string) => `Move ${name} up`,
