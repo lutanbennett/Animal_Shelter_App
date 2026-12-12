@@ -2535,6 +2535,8 @@ const th: Dictionary = {
         maintenance: "งานซ่อมบำรุง",
         maintenance_bills: "บิลงานซ่อมบำรุง",
         bills_inbox: "บิลในกล่องรับ",
+        bills: "บิล",
+        bill_lines: "รายการในบิล",
         general_bills: "บิลทั่วไป",
         utility_bills: "บิลสาธารณูปโภค",
         stock_receipts: "ใบรับสต็อก",

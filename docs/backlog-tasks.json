@@ -1854,7 +1854,8 @@
       "since": "2026-12-12",
       "blockedBy": "bdsln.1",
       "text": "Schema: the one bill header and its lines, replacing the old bill tables",
-      "detail": "No bills are loaded until this is built and the old paths need not keep working (Lutan, 2026-12-12), so this is a cut-over rather than an additive layer. The few existing vet bills are moved across and checked by hand. blimp's split task waits on this."
+      "detail": "No bills are loaded until this is built and the old paths need not keep working (Lutan, 2026-12-12), so this is a cut-over rather than an additive layer. The few existing vet bills are moved across and checked by hand. blimp's split task waits on this.",
+      "done": "2026-12-12"
     },
     {
       "state": "buildable",

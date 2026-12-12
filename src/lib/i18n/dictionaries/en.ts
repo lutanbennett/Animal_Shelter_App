@@ -2672,6 +2672,8 @@ const en = {
         maintenance: "Maintenance job",
         maintenance_bills: "Maintenance bill",
         bills_inbox: "Bill in the inbox",
+        bills: "Bill",
+        bill_lines: "Bill line",
         general_bills: "General bill",
         utility_bills: "Utility bill",
         stock_receipts: "Stock receipt",
