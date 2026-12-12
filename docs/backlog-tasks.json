@@ -1618,38 +1618,36 @@
   "rmaud": [
     {
       "text": "A, the stopgap: send the release email under PRODUCT_NAMES instead of DEFAULT_SHELTER_NAMES - three lines, its own PR, lands first",
-      "state": "stream",
-      "since": "2026-12-12",
-      "detail": "A stream is set up and waiting for Lutan to open it: worktree C:\\Development\\Animal_Shelter_release-mail-audience on claude/release-mail-audience, port 3001, brief written. The stopgap is three lines and lands as its own PR before the rest."
+      "detail": "A stream is set up and waiting for Lutan to open it: worktree C:\\Development\\Animal_Shelter_release-mail-audience on claude/release-mail-audience, port 3001, brief written. The stopgap is three lines and lands as its own PR before the rest.",
+      "done": "2026-12-12"
     },
     {
       "text": "B: a fourth note shape meaning product-administrator-only, keeping an untagged note as everyone",
-      "state": "buildable",
-      "since": "2026-12-12"
+      "done": "2026-12-12"
     },
     {
       "text": "B: route one email per recipient class - product admins get product notes under the product's identity, each shelter's admins get their shelter's notes, name and logo",
-      "state": "buildable",
-      "since": "2026-12-12",
-      "blockedBy": "rmaud.2",
-      "detail": "DECIDED 2026-12-12: the shelter's logo goes in the message as a CID attachment or data: URI, NOT as a URL pointing at /api/shelter-logo - that route measured 1688-2779ms with cf-cache-status DYNAMIC on every run (#lgcch). Inlining removes the origin fetch per recipient entirely. Rendering the whole mail as an image was considered and rejected: it does not fix the fetch, and it breaks blocked-image clients, translation, phones and spam scoring. PREREQUISITE, UNVERIFIED, 2026-12-12: worker/release-mail.mjs:98 calls env.RELEASE_MAIL.send({from,to,subject,text,html}) - no attachment field, and nothing in that file mentions MIME. So CID inlining changes the relay interface, not the body. Gmail is also documented to strip data: URIs and the one live recipient is on Gmail. Establish which route works BEFORE writing the inline code, report it in the PR body, and if it cannot be done without changing how mail is sent, stop and ask Lutan - it touches deliverability and the verified-destination limit. If it needs his decision, ship the routing and the audiences with the logo URL unchanged rather than let the logo hold the stream up, and say in the PR body which was done."
+      "detail": "DECIDED 2026-12-12: the shelter's logo goes in the message as a CID attachment or data: URI, NOT as a URL pointing at /api/shelter-logo - that route measured 1688-2779ms with cf-cache-status DYNAMIC on every run (#lgcch). Inlining removes the origin fetch per recipient entirely. Rendering the whole mail as an image was considered and rejected: it does not fix the fetch, and it breaks blocked-image clients, translation, phones and spam scoring. PREREQUISITE, UNVERIFIED, 2026-12-12: worker/release-mail.mjs:98 calls env.RELEASE_MAIL.send({from,to,subject,text,html}) - no attachment field, and nothing in that file mentions MIME. So CID inlining changes the relay interface, not the body. Gmail is also documented to strip data: URIs and the one live recipient is on Gmail. Establish which route works BEFORE writing the inline code, report it in the PR body, and if it cannot be done without changing how mail is sent, stop and ask Lutan - it touches deliverability and the verified-destination limit. If it needs his decision, ship the routing and the audiences with the logo URL unchanged rather than let the logo hold the stream up, and say in the PR body which was done.",
+      "done": "2026-12-12"
     },
     {
       "text": "B: a release whose notes are all product-level mails NO shelter at all - this is the acceptance test for his deeper question",
-      "state": "buildable",
-      "since": "2026-12-12",
-      "blockedBy": "rmaud.3"
+      "done": "2026-12-12"
     },
     {
       "text": "B: filter each email's notes to its recipient, so the mail stops being the exception to /releases",
-      "state": "buildable",
-      "since": "2026-12-12",
-      "blockedBy": "rmaud.3"
+      "done": "2026-12-12"
     },
     {
       "text": "Stop reading the role by name: find admins by roles.is_admin, not roles.key - it is against his own rule and it fails silently",
-      "state": "buildable",
-      "since": "2026-12-12"
+      "done": "2026-12-12"
+    },
+    {
+      "text": "Put each shelter's own logo in its release email, inlined (CID or data: URI), once the send path is shown to carry an attachment",
+      "state": "decision",
+      "by": "lutan",
+      "since": "2026-12-12",
+      "detail": "Routing shipped with the product mark's URL unchanged. env.RELEASE_MAIL.send({from,to,subject,text,html}) in worker/release-mail.mjs has no attachment field and nothing in this repo shows the live binding accepts one (only miniflare's local simulator models inline attachments with a content id; field names unverified). Changing the send mechanism touches deliverability and Cloudflare's verified-destination limit, so it is his call. Gmail stripping data: URIs is a prior, not a measurement."
     }
   ]
 }
