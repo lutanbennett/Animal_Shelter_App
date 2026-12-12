@@ -1899,10 +1899,9 @@
       "done": "2026-12-12"
     },
     {
-      "state": "buildable",
-      "since": "2026-12-12",
       "text": "Put the seven questions in the bill path layout to Lutan, one at a time",
-      "detail": "docs/decisions/2026-12-12-one-bill-path-layout.md section 7, each with a recommended answer. The planner asks; the schema step waits on the answers."
+      "detail": "docs/decisions/2026-12-12-one-bill-path-layout.md section 7, each with a recommended answer. The planner asks; the schema step waits on the answers.",
+      "done": "2026-12-12"
     },
     {
       "state": "buildable",
