@@ -161,14 +161,14 @@
       "state": "parked",
       "text": "Parked 2026-12-10 behind #z04wr: measure once, on whatever machine is settled there, using Lutan's own sentences so the figures compare with the 2026-12-08 reading",
       "since": "2026-12-10",
-      "blockedBy": "z04wr.6"
+      "blockedBy": "z04wr.7"
     }
   ],
   "fchat": [
     {
       "state": "event",
       "text": "Wait for #z04wr to settle what serves the model in production; nothing runs one today",
-      "blockedBy": "z04wr.7",
+      "blockedBy": "z04wr.8",
       "since": "2026-12-10"
     },
     {
@@ -246,6 +246,12 @@
     },
     {
       "state": "buildable",
+      "since": "2026-12-12",
+      "text": "Write the bills-upload mapping into the extraction knowledge, public and private halves",
+      "detail": "HIS POINT, 2026-12-12: 'all the mapping we have done on this spreadsheet to line it up with suppliers etc may be useful in the AI / ocr knowledge base. The spreadsheet came from an ocr process that someone else did so I expect these same items to reappear when we are offering inline document and image reading.' HE IS RIGHT AND IT IS NOWHERE: docs/extraction-knowledge.md exists (#kbase, done 2026-12-09) and says nothing about any of it. The mapping is in code and in local files instead - scripts/bills-import-convert.mjs and the filled maps in .local/ - where a model's prompt will never see it. SPLIT IT THE WAY THAT FILE ALREADY SPLITS THINGS, by its own table at line 9: rules true of documents in general go in the repo, each real supplier's layout and confirmed aliases go in the private lessons.md in the LCA blood work folder on OneDrive. PUBLIC HALF: what a person types when a receipt defeats them (illegible, blacked out, not legible, faded, highlighted over, cut off, not in frame - the converter's own UNREADABLE list, a reusable vocabulary for an OCR failure); that an address beginning with a house number stands where a shop name should, and that a string of only district names is a place and not a shop (classifyLocation); that a receipt states its VAT as the figure following the word, sometimes with the percentage and an equals sign (statedVat); that a utility bill's month comes from the description, written as a Thai month name with a Buddhist-era year or as ประจำเดือน with a month and year; and the measurements - of 1,133 rows, 1,016 carry a full dd/mm/yyyy date and 117 do not (77 not legible, 33 a month only, 6 a year only, 1 blank, 1 a day and month with no year), dates are dd/mm/yyyy and NOT ISO, 78 per cent of descriptions list more than one item, and electricity-versus-water typed all 156 utility bills from description and location together while the supplier alone typed only 36. PRIVATE HALF: the 63 suppliers and 11 branches with their written-as spellings (the aliases are the reusable asset - the same OCR will mangle the same names again), and the six property addresses behind the utility bills. WHY IT IS HERE AND NOT ON THE BILLS ITEMS: the bills upload is a one-off, and this is the part of it that keeps paying - it is the input to reading a document inline, which is this story."
+    },
+    {
+      "state": "buildable",
       "since": "2026-12-10",
       "text": "MEASURE WHETHER A CLOUDFLARE WORKER CAN REACH A MACHINE ON THE MESHNET - Lutan, 2026-12-10, asked what should serve the model in production and chose to settle the unproven claim first. It has been REASONED since PR #1118 (*\"Worker cannot reach localhost/LAN (reasoned, not tested)\"*) and never tested, and this item's own text says *\"Establish it before building anything\"*. Everything downstream rests on it: #slow5 is parked behind this, and #fchat waits on it too. Near-certain by architecture is not measured. Report the method and the result; the production-serving decision comes back to him AFTER it"
     },
@@ -259,7 +265,7 @@
     {
       "state": "lutan",
       "text": "Buy it, then run runbook steps 5-9 on the machine itself",
-      "blockedBy": "z04wr.5",
+      "blockedBy": "z04wr.6",
       "since": "2026-12-10"
     },
     {
@@ -985,9 +991,16 @@
     {
       "state": "buildable",
       "since": "2026-12-12",
-      "text": "Load the 977 general bills into production - AFTER #bdsln, by his decision of 2026-12-12",
-      "blockedBy": "blimp.7",
-      "detail": "THE LOAD ITSELF HAD NO TASK: the review before it and the reconciliation after it were both written down, and the step between them was not. It is blocked on #bdsln's splitter (bdsln.4) by Lutan's decision of 2026-12-12 - 'the structure has to be built before the upload is done' - so the bills arrive with their lines on them and are never revisited. The rehearsal on UAT is done and so is the review material; what this waits on is the structure, not the data."
+      "text": "Run the splitter over the UAT load first, once the structure is released",
+      "detail": "HIS INSTRUCTION, 2026-12-12: 'Yes we can run it over the UAT load before we hit production after we do the structure and release it.' The 977 are ALREADY on UAT (this item's own task 24, done 2026-12-12), so there is a real body of bills to split without touching production. TWO THINGS THAT SET THE TIMING, read from scripts/deploy.mjs rather than assumed: UAT refuses unreleased release notes (its line 59), and UAT is deployed on every release (release-procedure step 6) - so the structure reaches UAT with the next release after it merges, which is what 'release it' means here, not a deploy of its own. A test or UAT deploy is Claude's to run (decided 2026-11-28), production is Lutan's. WHAT TO READ BACK, not just that it ran: how many bills got lines, how many lines each, how many lines carry an amount, and that the 156 utility bills got NONE. Then read a handful on the screen the way a person would. The figures to compare against are in the split task.",
+      "blockedBy": "blimp.7"
+    },
+    {
+      "state": "buildable",
+      "since": "2026-12-12",
+      "text": "Load the 977 general bills into production - after the structure, and after the UAT rehearsal",
+      "blockedBy": "blimp.8",
+      "detail": "THE LOAD ITSELF HAD NO TASK: the review before it and the reconciliation after it were both written down, and the step between them was not. It is blocked on #bdsln's splitter (bdsln.4) by Lutan's decision of 2026-12-12 - 'the structure has to be built before the upload is done' - so the bills arrive with their lines on them and are never revisited. The 2026-12-12 rehearsal proved the LOAD; the rehearsal this now waits on proves the SPLIT over those same UAT bills, by his instruction of 2026-12-12. What this waits on is the structure and that run, not the data."
     },
     {
       "text": "Decide where the 20 bills typed 'Vehicle costs' belong, now it is a parent that holds no bills",
