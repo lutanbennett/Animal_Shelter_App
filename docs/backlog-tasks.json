@@ -1829,7 +1829,7 @@
       "blockedBy": "frpar.1"
     },
     {
-      "text": "Tell the Add a Shelter Friend wizard to say why the contacts half is empty - no Partner contacts yet, set a contact's type to Partner - in both dictionaries",
+      "text": "Open the friend wizard already filtered to where it was clicked from: Partner when it comes from Contacts, Supplier when it comes from Suppliers. The explanatory hint and the type filter already exist - do not add another",
       "state": "buildable",
       "since": "2026-12-12"
     }
