@@ -1407,7 +1407,8 @@
   "skind": [
     {
       "since": "2026-12-11",
-      "text": "Schema PR: a supplier_kinds join table, additive, nothing reading it yet", "done": "2026-12-12",
+      "text": "Schema PR: a supplier_kinds join table, additive, nothing reading it yet",
+      "done": "2026-12-12",
       "detail": "supplier_kinds (shelter_id, supplier_id, kind_id), unique on (supplier_id, kind_id), policies resolving through has_permission() as 0510 did - read by the screens that already name a supplier, write on suppliers.directory - plus 0392's three restrictive per-shelter policies and the record_audit trigger. A JOIN TABLE RATHER THAN AN ARRAY COLUMN: the kind then carries a real foreign key to bill_kinds, so an archived or renamed kind cannot leave a dangling id behind, and 'which suppliers sell Food' is a query rather than a scan. Additive and re-runnable; nothing reads it until the app half. #bkmak CLOSED 2026-12-11 and this item now carries the whole subject: the fault is fixed and what remains is the better model."
     },
     {
@@ -1712,6 +1713,36 @@
       "since": "2026-12-12",
       "blockedBy": "expac.4",
       "detail": "Lutan, 2026-12-12: 'the other pivot would be Type > Supplier > Month > daily Details'. Four levels. Once a supplier is a real field this is the same regrouping as the other two and costs little; before that it is not buildable at all. Decide what a bill with no supplier does - a named group rather than a silent omission, because the shelter will have plenty of them for a long time."
+    }
+  ],
+  "orgcl": [
+    {
+      "text": "Design first, nothing built: the migration plan, the row rules, the field mapping and the clinic-to-supplier pairing, as a decision file for Lutan to approve",
+      "state": "buildable",
+      "since": "2026-12-12"
+    },
+    {
+      "text": "Name the single table, and say whether a clinic that is never paid still gets a record",
+      "state": "lutan",
+      "since": "2026-12-12"
+    },
+    {
+      "text": "Schema half: the is_clinic flag, the composite keys that refuse the un-tick, the clinic-only sub table, and the row rules that keep clinics.list and suppliers.directory apart",
+      "state": "buildable",
+      "since": "2026-12-12",
+      "blockedBy": "orgcl.1"
+    },
+    {
+      "text": "App half: repoint clinic_visits, doctors and doctor_clinics; the /clinics and Suppliers screens over one table",
+      "state": "buildable",
+      "since": "2026-12-12",
+      "blockedBy": "orgcl.3"
+    },
+    {
+      "text": "Let a visit point at the bills that paid for it - a join table, not a column, because one invoice covers several animals; only safe once the organisation is single",
+      "state": "buildable",
+      "since": "2026-12-12",
+      "blockedBy": "orgcl.4"
     }
   ]
 }
