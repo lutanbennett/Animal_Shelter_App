@@ -229,6 +229,20 @@ const total = openCount + doneCount;
 const pct = Math.round((doneCount / total) * 100);
 
 // ---- render ----------------------------------------------------------------
+// One epic's figures, over its OPEN items only: done tasks out of all their tasks. Counting items
+// would mean little (one to seven tasks each), and counting finished items would read ~95% forever.
+// The denominator is always written out, because the backlog grows and a bare percentage goes
+// backwards on the day something is filed (#epcpt).
+const epicStats = (s) => {
+  const items = s.items.filter((i) => i.head.startsWith("- [ ]"));
+  const ts = items.flatMap((i) => TASKS[i.head.match(/<!--#([a-z0-9]+)-->/)?.[1]] ?? []);
+  const d = ts.filter((t) => t.done).length;
+  return {
+    n: items.length,
+    tasks: ts.length ? `${d} of ${ts.length} tasks done - ${Math.round((100 * d) / ts.length)}%` : "",
+  };
+};
+
 const nav = open
   .map((s) => {
     const n = s.items.filter((i) => i.head.startsWith("- [ ]")).length;
@@ -238,7 +252,7 @@ const nav = open
 
 const sections = open
   .map((s) => {
-    const n = s.items.filter((i) => i.head.startsWith("- [ ]")).length;
+    const { n, tasks } = epicStats(s);
     const intro = s.intro.some(Boolean)
       ? `<details class="introbox"><summary>Notes for this section</summary><div class="intro">${blocks(s.intro)}</div></details>`
       : "  ";
@@ -247,7 +261,7 @@ const sections = open
     const items = s.items.filter((i) => i.head.startsWith("- [ ]")).map((i) => itemHtml(i, slug(s.name))).join("");
     return (
       `<section id="${slug(s.name)}">\n  <h2>${esc(s.name)} ` +
-      `<span class="count">${n} open</span></h2>\n  ${intro}\n` +
+      `<span class="count">${n} open${tasks ? ` · ${tasks}` : ""}</span></h2>\n  ${intro}\n` +
       `  <ol class="items">${items}</ol>\n</section>`
     );
   })
