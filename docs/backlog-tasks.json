@@ -1740,7 +1740,7 @@
       "blockedBy": "orgcl.2"
     },
     {
-      "text": "Reconcile the six visits that carry a cost, then bill_visit_lines (bill, visit, amount; lines sum to the bill); clinic pages total the lines and cost becomes read-only history",
+      "text": "Reconcile the six visits that carry a cost against the bills; how a bill links to a visit waits on the one-path-for-bills question (the lines proposal is superseded)",
       "state": "buildable",
       "since": "2026-12-12",
       "blockedBy": "orgcl.3"

@@ -21,7 +21,7 @@
 
 - [x] Change is described in one sentence, and it matches what the backlog item asked for
 
-Second amendment: documents and backlog data only (money is a bill, linked to visits by lines that carry the amount, the table keeps its name, on-site visits move to `#cvopt`).
+Second amendment: documents and backlog data only (the bill-to-visit proposal is superseded and a money-visibility finding recorded, the table keeps its name, on-site visits move to `#cvopt`).
 
 - [x] Files/areas touched listed (routes, `worker/`, `supabase/migrations/`, shared libs)
 - [x] Cards affected identified (the cards whose behaviour changes; who holds them today is labelled context only), plus whether admin and the signed-out public are affected

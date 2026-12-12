@@ -174,54 +174,83 @@ For a matched clinic the repoint order matters: `clinic_visits_doctor_fk` points
 `doctor_clinics (clinic_id, doctor_id)`, so add the new links, move visits and bulk appointments, then delete
 the old links.
 
-## 5. The invoice's three homes (not built)
+## 5. The invoice's homes: not designed here
 
-A general bill (`general_bills.amount`, the Bills figures and charts), **`clinic_visits.cost`** (`0053`, typed
-from the invoice, totalled per clinic on the clinic pages) and a bill photo on a visit. The first two are real
-money, and **nothing links them or notices the same invoice in both**.
+**SUPERSEDED 2026-12-12**, everything this section proposed, including `bill_visit_lines`, before any of it was
+built. Lutan, relayed by the planner: *"I think we need to drop this whole delivery link, it's confusing / just
+have one path for bills"*. A vet-only lines table would be a second splitting mechanism. The one-path question
+is with him and unanswered, and **no replacement is designed here**.
 
-**Settled by Lutan, 2026-12-12:** *"yes it should always be a bill"*, and *"vet invoices are always by animal,
-if they take three animals they will get three bills"*.
+Still true whatever he decides: money on a visit and money on a bill are separate, nothing links them, and the
+six visits carrying a cost should be reconciled before clinic bills and visit costs can both count one invoice.
 
-Then, the same day, on the case the first answer did not cover: *"and if it was a vet that gave all animals in one
-bill then the bill record needs to hold cost by resident"*. **One bill per animal is the normal case, not the only
-one.**
+<details><summary>The superseded proposal, kept for the trail</summary>
 
-- Money is always a general bill. `clinic_visits.cost` stops being entered and is kept read-only as history;
-  the clinic pages total the linked bill lines; a photo stays a photo.
-- **The link is a lines table that carries the amount:**
-  `bill_visit_lines (id, shelter_id, bill_id, clinic_visit_id, amount numeric(12,2) > 0, unique (bill_id,
-  clinic_visit_id))`. One line for the whole bill in the ordinary case; one per animal when a vet bills several
-  together; several bills may name one visit. The shape follows `donation_lines` (`0168`), with both foreign keys
-  carrying `shelter_id` as `supplier_kinds` does. Amounts are shares of the gross `amount`, VAT included.
-- **Lines must sum to the bill. Recommended: a deferred constraint trigger** on the lines (insert, update, delete)
-  and on a change of `general_bills.amount`: a bill with any line must equal the sum of its lines at commit; a
-  bill with none is left alone (most bills are not clinical). A check constraint cannot span rows, and a check
-  script only finds the fault afterwards. Because the app cannot hold a transaction open across requests, the
-  lines are saved by one function that replaces a bill's lines together, asking `bills.general`.
-- **The line names the visit, not the resident.** A second `resident_id` could disagree with the visit's. An
-  animal billed with no visit on record gets its visit recorded first: the bill is evidence that it happened, and
-  `#cvopt` lets it have no clinic if on-site. This rests on every billed animal being a resident with a visit;
-  if the shelter is billed for care that is no visit at all, this needs revisiting.
-- **Who sees the money.** Clinic pages show cost to `medical.visits` readers, who cannot read `general_bills`
-  (`bills.general`). So lines are readable by `bills.general` or `medical.visits` (read), and writable by
-  `bills.general`. A voided bill's lines must not be totalled, and a clinic reader cannot see the void: the
-  total comes from a function that asks the same two activities and leaves voided bills out. This lets clinic
-  readers see each visit's share, and nothing else of the bill.
-- Not enforced: that the bill's supplier is the visit's clinic. A bill reaches a supplier only through its
-  account, when it has one.
+> A general bill (`general_bills.amount`, the Bills figures and charts), **`clinic_visits.cost`** (`0053`, typed
+> from the invoice, totalled per clinic on the clinic pages) and a bill photo on a visit. The first two are real
+> money, and **nothing links them or notices the same invoice in both**.
+>
+> **Settled by Lutan, 2026-12-12:** *"yes it should always be a bill"*, and *"vet invoices are always by animal,
+> if they take three animals they will get three bills"*.
+>
+> Then, the same day, on the case the first answer did not cover: *"and if it was a vet that gave all animals in one
+> bill then the bill record needs to hold cost by resident"*. **One bill per animal is the normal case, not the only
+> one.**
+>
+> - Money is always a general bill. `clinic_visits.cost` stops being entered and is kept read-only as history;
+>   the clinic pages total the linked bill lines; a photo stays a photo.
+> - **The link is a lines table that carries the amount:**
+>   `bill_visit_lines (id, shelter_id, bill_id, clinic_visit_id, amount numeric(12,2) > 0, unique (bill_id,
+>   clinic_visit_id))`. One line for the whole bill in the ordinary case; one per animal when a vet bills several
+>   together; several bills may name one visit. The shape follows `donation_lines` (`0168`), with both foreign keys
+>   carrying `shelter_id` as `supplier_kinds` does. Amounts are shares of the gross `amount`, VAT included.
+> - **Lines must sum to the bill. Recommended: a deferred constraint trigger** on the lines (insert, update, delete)
+>   and on a change of `general_bills.amount`: a bill with any line must equal the sum of its lines at commit; a
+>   bill with none is left alone (most bills are not clinical). A check constraint cannot span rows, and a check
+>   script only finds the fault afterwards. Because the app cannot hold a transaction open across requests, the
+>   lines are saved by one function that replaces a bill's lines together, asking `bills.general`.
+> - **The line names the visit, not the resident.** A second `resident_id` could disagree with the visit's. An
+>   animal billed with no visit on record gets its visit recorded first: the bill is evidence that it happened, and
+>   `#cvopt` lets it have no clinic if on-site. This rests on every billed animal being a resident with a visit;
+>   if the shelter is billed for care that is no visit at all, this needs revisiting.
+> - **Who sees the money.** Clinic pages show cost to `medical.visits` readers, who cannot read `general_bills`
+>   (`bills.general`). So lines are readable by `bills.general` or `medical.visits` (read), and writable by
+>   `bills.general`. A voided bill's lines must not be totalled, and a clinic reader cannot see the void: the
+>   total comes from a function that asks the same two activities and leaves voided bills out. This lets clinic
+>   readers see each visit's share, and nothing else of the bill.
+> - Not enforced: that the bill's supplier is the visit's clinic. A bill reaches a supplier only through its
+>   account, when it has one.
+>
+> Superseded, kept for the trail:
+>
+> - ~~A join table `clinic_visit_bills (visit, bill)`, many to many, because one invoice covers several animals;
+>   per-animal cost is lost unless the join carries an optional amount.~~ **SUPERSEDED 2026-12-12** by
+>   `bill_visit_lines`, where the amount is required.
+> - ~~A nullable `general_bills.clinic_visit_id`: a bill belongs to at most one visit, and no invoice is ever split
+>   across animals (*"vet invoices are always by animal, if they take three animals they will get three
+>   bills"*).~~ **SUPERSEDED 2026-12-12** by the second quote above: it cannot express one bill for several animals.
+>
+> - **Timing:** reconcile the six existing cost rows by hand (find or enter the bill and give it its line) **before** the
+>   imported clinic bills are filed as vet appointments, or both sets count the same spend.
 
-Superseded, kept for the trail:
+</details>
 
-- ~~A join table `clinic_visit_bills (visit, bill)`, many to many, because one invoice covers several animals;
-  per-animal cost is lost unless the join carries an optional amount.~~ **SUPERSEDED 2026-12-12** by
-  `bill_visit_lines`, where the amount is required.
-- ~~A nullable `general_bills.clinic_visit_id`: a bill belongs to at most one visit, and no invoice is ever split
-  across animals (*"vet invoices are always by animal, if they take three animals they will get three
-  bills"*).~~ **SUPERSEDED 2026-12-12** by the second quote above: it cannot express one bill for several animals.
+## Finding: who can see what a visit cost (the system as it stands, 2026-12-12)
 
-- **Timing:** reconcile the six existing cost rows by hand (find or enter the bill and give it its line) **before** the
-  imported clinic bills are filed as vet appointments, or both sets count the same spend.
+This stands apart from any design.
+
+- **A login holding `medical.visits` (read) and not `bills.general` cannot read `general_bills`** (policy on dev
+  and `0520`).
+- **Not a fault today.** The visit page, the resident's visit list and the clinic page show
+  `clinic_visits.cost`, and none of them reads a bill. It bites the moment visit money moves to bills: those
+  readers would lose the figure unless the new shape gives it to them deliberately.
+- **The two sets of money already meet in one total.** `expense_report()` (`0520`, asks `reports.expenses`) adds
+  `clinic_visits.cost` to the bill tables. An invoice typed on a visit **and** entered as a bill of any kind is
+  counted twice on the expenses page today. The cashflow forecast and the dashboard also read visit costs.
+  Whether any production invoice is in both was **not established**: no bill is filed as a vet appointment, but
+  clinic vendors' invoices filed under another kind would double all the same.
+- **Suggested for the planner to file:** check the six costed visits against the loaded bills for an invoice
+  counted twice. It does not wait on the one-path question.
 
 ## The table's name: closed
 
