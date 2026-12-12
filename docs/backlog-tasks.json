@@ -1863,5 +1863,19 @@
       "state": "buildable",
       "since": "2026-12-12"
     }
+  ],
+  "epcpt": [
+    {
+      "text": "Show done-over-total TASKS beside each epic heading, with the denominator written out, not a bare percentage",
+      "state": "buildable",
+      "since": "2026-12-12",
+      "detail": "scripts/gen-backlog.mjs line 249 renders the heading and its 'N open' count; the generator already reads docs/backlog-tasks.json for the per-task state chips, so the numbers need no new input. Count tasks on the epic's OPEN items: a percentage of items means little when items run from one task to seven, and one counting all 1,462 finished items would read 95% on every epic forever. Write it as '59 of 79 tasks done - 75%': the backlog grows, so a bare percentage goes backwards on a day when three items are filed and reads as lost work."
+    },
+    {
+      "text": "Prove it on the real file against the three figures measured by hand on 2026-12-12",
+      "state": "buildable",
+      "since": "2026-12-12",
+      "detail": "The upload 75% (59 of 79), the structure 24% (8 of 33), speed 38% (6 of 16). If the generator disagrees with those, the counting rule is wrong, not the hand figures - they were taken from the same tasks file. Then grep the published file as always: wfilter, data-wstate and class=\"nm\" non-zero, with class=\"nm\" equal to the open-item count."
+    }
   ]
 }
