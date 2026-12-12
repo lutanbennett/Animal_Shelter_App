@@ -1650,5 +1650,44 @@
       "state": "buildable",
       "since": "2026-12-12"
     }
+  ],
+  "uatrf": [
+    {
+      "text": "Decide what a refresh carries: production identities in auth or UAT re-seeded with its own, and whether contact emails are scrubbed on the way in",
+      "state": "decision",
+      "by": "lutan",
+      "since": "2026-12-12",
+      "detail": "The one genuinely open question, and it shapes the tooling rather than following it. A test environment that can mail a real contact is the way this goes wrong. Record the answer, and record that he chose a second copy of real personal data knowingly."
+    },
+    {
+      "text": "Build the restore path into the UAT Supabase project - nothing does this today; restore-rehearsal.mjs only targets a throwaway local Postgres",
+      "state": "buildable",
+      "since": "2026-12-12",
+      "blockedBy": "uatrf.1"
+    },
+    {
+      "text": "Remap shelter_hosts to uat.lannacare.org as the LAST step of any refresh, or UAT resolves to no shelter and every list reads empty",
+      "state": "buildable",
+      "since": "2026-12-12",
+      "blockedBy": "uatrf.2"
+    },
+    {
+      "text": "Settle what happens to Drive file ids, since restored rows name files in production's Drive and UAT has its own copy",
+      "state": "buildable",
+      "since": "2026-12-12",
+      "blockedBy": "uatrf.2"
+    },
+    {
+      "text": "Replay the grants with restore-grants.mjs --env uat and prove the result, since it already supports this and exists because grants do not survive a restore",
+      "state": "buildable",
+      "since": "2026-12-12",
+      "blockedBy": "uatrf.2"
+    },
+    {
+      "text": "Make it repeatable and write the runbook: one command that is his (the age key), everything else automatic, and say how often it should run",
+      "state": "buildable",
+      "since": "2026-12-12",
+      "blockedBy": "uatrf.3"
+    }
   ]
 }
