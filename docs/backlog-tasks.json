@@ -1035,9 +1035,14 @@
     },
     {
       "text": "Find why four sites on ONE Pi, through ONE tunnel, differ three-fold - cooperjaidee ~270ms against uat ~830ms, with production at ~640ms and a minimum of 83ms",
+      "detail": "THIS REPLACES THE RETIRED 'restart cloudflared, then http2' TASK, which aimed at a shared-hop cause the sample disproves. The spread is stable across both segments and every response is BYPASS on a route that reads nothing, so it is per-site request handling: four Next.js builds on one box, differing in what each does before answering. Worth knowing before optimising anything: production is 2.4x the product site on a route that does no work, and its own floor is 83ms, so the 640ms median is not a physical limit. Measure with the machine load beside every figure, and never while a stream is building (CLAUDE.md). ANSWERED 2026-12-12 BY THE BURST: the spread is the per-host cold Supabase lookup and it DISAPPEARS when warm (96/142/82/83ms against 564/278/666/901 cold). Not per-site request handling after all.",
+      "done": "2026-12-12"
+    },
+    {
+      "text": "Decide whether the Worker's 60-second shelter-lookup cache should be longer, knowing a longer TTL delays a newly added host going live",
       "state": "buildable",
       "since": "2026-12-12",
-      "detail": "THIS REPLACES THE RETIRED 'restart cloudflared, then http2' TASK, which aimed at a shared-hop cause the sample disproves. The spread is stable across both segments and every response is BYPASS on a route that reads nothing, so it is per-site request handling: four Next.js builds on one box, differing in what each does before answering. Worth knowing before optimising anything: production is 2.4x the product site on a route that does no work, and its own floor is 83ms, so the 640ms median is not a physical limit. Measure with the machine load beside every figure, and never while a stream is building (CLAUDE.md)."
+      "detail": "The one real question the sample leaves. The cost is about 480ms on a miss, paid once per host per 60s per edge isolate. worker/shelter.mjs chose 60s on purpose - 'a host added to shelter_hosts is live within a minute everywhere with nothing to purge' - so this is a trade, not a bug. Weigh it against #lgcch, which is a far larger number on the same pages."
     }
   ],
   "phorg": [
@@ -1564,6 +1569,44 @@
       "state": "buildable",
       "since": "2026-12-12",
       "blockedBy": "adter.1"
+    }
+  ],
+  "lgcch": [
+    {
+      "text": "Make Cloudflare actually cache /api/shelter-logo - it already sends max-age=86400 and gets cf-cache-status DYNAMIC - then re-measure before touching anything else",
+      "state": "buildable",
+      "since": "2026-12-12"
+    },
+    {
+      "text": "Re-measure after the cache rule: four runs cold and warm, with cf-cache-status beside every figure",
+      "state": "buildable",
+      "since": "2026-12-12",
+      "blockedBy": "lgcch.1"
+    },
+    {
+      "text": "If it is still slow on a miss, cut the chain: stop the Google Drive fetch per request and collapse the three Supabase round trips",
+      "state": "buildable",
+      "since": "2026-12-12",
+      "blockedBy": "lgcch.2"
+    }
+  ],
+  "hdrsq": [
+    {
+      "text": "Measure how much of a signed-in page's time-to-first-byte is AppHeader, before changing anything",
+      "state": "buildable",
+      "since": "2026-12-12"
+    },
+    {
+      "text": "Run the independent awaits together with Promise.all, and re-measure to show the gain",
+      "state": "buildable",
+      "since": "2026-12-12",
+      "blockedBy": "hdrsq.1"
+    },
+    {
+      "text": "Stop reading the database per page just to find the logo file id",
+      "state": "buildable",
+      "since": "2026-12-12",
+      "blockedBy": "hdrsq.1"
     }
   ]
 }
