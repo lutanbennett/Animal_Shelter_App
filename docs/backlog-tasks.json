@@ -1927,5 +1927,31 @@
       "blockedBy": "skind.1",
       "detail": "Blocked on `#skind`'s multi-select (`skind.1`), which is what puts rows in `supplier_kinds` - `0523` is the schema only and nothing writes it, so this filter would match nobody if built first. When it is built: no row for a supplier means it issues every kind, so it must match whichever type is chosen, never be excluded. Worth showing the declared kinds on the row too, so the filter's result is explicable without opening each supplier."
     }
+  ],
+  "bdsln": [
+    {
+      "state": "buildable",
+      "since": "2026-12-12",
+      "text": "Schema: general bills get lines of their own, as 0308 gave deliveries theirs",
+      "detail": "A lines table against general_bills (and the question of utility_bills answered in the same file, even if the answer is no), modelled on 0308 rather than invented: a line is a stock item or a typed description, a typed line counts toward no stock figure, and the lines are checked against the bill's printed total and never enforced - 0308's stock_delivery_totals already shows a mismatch instead of blocking, which is the behaviour to copy. ADDITIVE AND NULLABLE: every bill that has no lines must keep reading exactly as it does now, because 1,133 of them will have none. Do NOT reach for stock_deliveries to get this for free: #bkind settled on 2026-12-10 that a bill is never required to have a delivery."
+    },
+    {
+      "state": "buildable",
+      "since": "2026-12-12",
+      "text": "The splitter, run by category, leaving the note exactly as it is",
+      "detail": "Split on comma, plus and slash, and read the quantity where one is there (167 rows carry x2, ชิ้น, ถุง or kg). TWO RULES THAT ARE NOT NEGOTIABLE. First, BY CATEGORY: utilities, fuel and police protection are NOT split - their separators carry the month, the meter faces and the wording of a single payment, and 143 of the 156 utility rows would be shredded along with the readings #mtred imports. Second, THE DESCRIPTION STAYS: the lines are additional, never a replacement for the note, so nothing is lost when the split guesses wrong and the original can always be read back. Where a line carries no money figure it gets no amount, and the lines will not sum to the bill - that is expected and is what the totals view is for."
+    },
+    {
+      "state": "buildable",
+      "since": "2026-12-12",
+      "text": "Show the lines on the bill, and let someone correct a bad split by hand",
+      "detail": "A split made by pattern will be wrong sometimes, so the screen is what makes it safe: the lines are visible, a line can be edited, merged back or deleted, and the original description is on the page beside them. Gate every control on the activity its own action asks, as the buttons-follow-cards rule requires. A bill with no lines shows no lines section at all rather than an empty one."
+    },
+    {
+      "state": "buildable",
+      "since": "2026-12-12",
+      "text": "Run it over the bills already loaded, and report what it could and could not split",
+      "detail": "Because the upload goes first, this is a pass over rows that already exist rather than a step in the importer - and it is re-runnable, since the note is untouched. Report the counts the same way the converter's report does (counts only, never a description or an amount to the console: the repo is public). The figures to beat are in this item: 882 rows with a separator, of which roughly 662 are in the categories where a split means line items."
+    }
   ]
 }
