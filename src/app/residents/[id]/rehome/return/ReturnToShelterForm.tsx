@@ -145,7 +145,6 @@ export function ReturnToShelterForm({
                 required
                 min={leftOn ? todayIso(new Date(leftOn)) : undefined}
                 max={today}
-                defaultValue={today}
                 className={inputClass}
               />
             </div>

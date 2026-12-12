@@ -432,7 +432,6 @@ export function IntakeForm({
                 name="intakeDate"
                 required
                 max={todayIso()}
-                defaultValue={todayIso()}
                 className={inputClass}
               />
             </div>

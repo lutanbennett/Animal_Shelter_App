@@ -147,7 +147,7 @@ export async function updateProjectFolderInfo(
   const supabase = await createClient();
   return runWriteAction<ProjectOutcome>("projects.updateProjectFolderInfo", write(t), { id: requestId, action: "projects.updateProjectFolderInfo", db: supabase }, async () => {
     const projectDate = str(formData, "projectDate");
-    if (projectDate && Number.isNaN(new Date(projectDate).getTime())) {
+    if (!projectDate || Number.isNaN(new Date(projectDate).getTime())) {
       return refuse(t.projects.errors.invalidDate);
     }
 

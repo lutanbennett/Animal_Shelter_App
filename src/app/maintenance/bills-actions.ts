@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/get-t";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
-import { parseBahtAmount, todayIso } from "@/lib/format";
+import { parseBahtAmount } from "@/lib/format";
 import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
 import { runWriteAction, type ActionResult, type WriteMessages } from "@/lib/action-result";
@@ -47,6 +47,7 @@ export async function addJobBill(jobId: string, input: BillDetails, requestId: s
     if (!(await mayBill())) return { ok: false, error: e.notAuthorized };
     const amount = parseBahtAmount(input.amount);
     if (!amount.ok || amount.value == null) return { ok: false, error: e.amountInvalid };
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(input.date) || Number.isNaN(Date.parse(input.date))) return { ok: false, error: e.dateRequired };
 
     const supabase = await createClient();
     const { data, error } = await supabase
@@ -54,7 +55,7 @@ export async function addJobBill(jobId: string, input: BillDetails, requestId: s
       .insert({
         maintenance_id: jobId,
         amount: amount.value,
-        bill_date: input.date || todayIso(),
+        bill_date: input.date,
         note: input.note.trim() || null,
       })
       .select("id")

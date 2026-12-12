@@ -71,7 +71,7 @@ export function DonationForm({
   // One per action: a request id kept from an unknown save must never reach another action.
   const createDonorCall = useWriteCall();
   const recordCall = useWriteCall();
-  const startOn = presetReceivedOn || today;
+  const startOn = presetReceivedOn || "";
   const [tax, setTax] = useState<TaxIdFields>(NO_TAX_ID);
   const [fields, setFields] = useState<DonationFields>({
     receivedOn: startOn,

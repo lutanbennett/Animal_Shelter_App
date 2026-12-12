@@ -15,7 +15,7 @@ import { useConfirm } from "@/components/ConfirmProvider";
 import { ACTION_ICONS } from "@/components/hub-icons";
 import { textareaClass } from "@/components/textareaClass";
 import { driveImageUrl } from "@/lib/google/drive-client";
-import { formatDate, todayIso } from "@/lib/format";
+import { formatDate } from "@/lib/format";
 import { MEME_NOTE_MAX } from "@/lib/memes/form";
 import { PLATFORMS, type Platform } from "@/lib/memes/platforms";
 import type { SourceKind } from "@/lib/memes/sources";
@@ -60,7 +60,7 @@ export function MemeView({ meme, canEdit, canManage = false, today }: { meme: Vi
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [recording, setRecording] = useState(false);
   const [platform, setPlatform] = useState<Platform>("facebook");
-  const [sharedOn, setSharedOn] = useState(today || todayIso());
+  const [sharedOn, setSharedOn] = useState("");
   const [postUrl, setPostUrl] = useState("");
   const [note, setNote] = useState("");
 

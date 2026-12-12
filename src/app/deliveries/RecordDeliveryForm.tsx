@@ -83,7 +83,7 @@ export function RecordDeliveryForm({
   const [totals, setTotals] = useState<BillTotals | null>(null);
   const [itemId, setItemId] = useState("");
   const [lines, setLines] = useState<Line[]>(() => [newLine("", billCost ?? "")]);
-  const [date, setDate] = useState(today);
+  const [date, setDate] = useState("");
   const [timing, setTiming] = useState<DeliveryTiming | null>(null);
   const [supplierId, setSupplierId] = useState("");
   const [cardId, setCardId] = useState(fromBill ?? null);

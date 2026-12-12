@@ -186,8 +186,9 @@ export function OutingForm({
           {o.fields.date}
           <DateInput
             name="outingOn"
+            required
             max={todayIso()}
-            defaultValue={initial?.outing_on ?? todayIso()}
+            defaultValue={initial?.outing_on ?? ""}
             className={inputClass}
           />
         </label>
