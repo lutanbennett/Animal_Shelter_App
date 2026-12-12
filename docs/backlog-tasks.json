@@ -1407,7 +1407,8 @@
   "skind": [
     {
       "since": "2026-12-11",
-      "text": "Schema PR: a supplier_kinds join table, additive, nothing reading it yet", "done": "2026-12-12",
+      "text": "Schema PR: a supplier_kinds join table, additive, nothing reading it yet",
+      "done": "2026-12-12",
       "detail": "supplier_kinds (shelter_id, supplier_id, kind_id), unique on (supplier_id, kind_id), policies resolving through has_permission() as 0510 did - read by the screens that already name a supplier, write on suppliers.directory - plus 0392's three restrictive per-shelter policies and the record_audit trigger. A JOIN TABLE RATHER THAN AN ARRAY COLUMN: the kind then carries a real foreign key to bill_kinds, so an archived or renamed kind cannot leave a dangling id behind, and 'which suppliers sell Food' is a query rather than a scan. Additive and re-runnable; nothing reads it until the app half. #bkmak CLOSED 2026-12-11 and this item now carries the whole subject: the fault is fixed and what remains is the better model."
     },
     {
@@ -1712,6 +1713,55 @@
       "since": "2026-12-12",
       "blockedBy": "expac.4",
       "detail": "Lutan, 2026-12-12: 'the other pivot would be Type > Supplier > Month > daily Details'. Four levels. Once a supplier is a real field this is the same regrouping as the other two and costs little; before that it is not buildable at all. Decide what a bill with no supplier does - a named group rather than a silent omission, because the shelter will have plenty of them for a long time."
+    }
+  ],
+  "orgcl": [
+    {
+      "text": "Design first, nothing built: the migration plan, the row rules, the field mapping and the clinic-to-supplier pairing, as a decision file for Lutan to approve",
+      "state": "buildable",
+      "since": "2026-12-12",
+      "done": "2026-12-12"
+    },
+    {
+      "text": "Name the single table: organisations (recommended), businesses, or keep suppliers (docs/decisions/2026-12-12-one-organisation-clinic-flagged-design.md)",
+      "state": "buildable",
+      "since": "2026-12-12"
+    },
+    {
+      "text": "Settle the pairing, checked against production clinic list: Novel same; CMCAH, Family Pet, Mae Wang unsure (recommended: CMCAH and Family Pet same as the look-alike supplier, Mae Wang new); file on the Desktop",
+      "state": "buildable",
+      "since": "2026-12-12"
+    },
+    {
+      "text": "Schema half: additive step (is_clinic, unique key, clinic details sub table), then the switch migration (mapping table, repoint clinic_visits, doctor_clinics, bulk_appointments, re-key translations, row rules), released with the app half; land #sdcrd first",
+      "state": "buildable",
+      "since": "2026-12-12",
+      "blockedBy": "orgcl.1"
+    },
+    {
+      "text": "App half: /clinics and Suppliers screens over one table, the clinic pickers, remove-a-clinic RPC",
+      "state": "buildable",
+      "since": "2026-12-12",
+      "blockedBy": "orgcl.3"
+    },
+    {
+      "text": "Let a visit point at the bills that paid for it - a join table, not a column, because one invoice covers several animals; only safe once the organisation is single",
+      "state": "buildable",
+      "since": "2026-12-12",
+      "blockedBy": "orgcl.4"
+    }
+  ],
+  "sdcrd": [
+    {
+      "text": "Measure it on production as well as dev: what can a login holding only suppliers.directory actually read and edit",
+      "state": "buildable",
+      "since": "2026-12-12"
+    },
+    {
+      "text": "A migration restoring suppliers.directory to both policies without taking away what 0369 and merch legitimately need",
+      "state": "buildable",
+      "since": "2026-12-12",
+      "blockedBy": "sdcrd.1"
     }
   ]
 }
