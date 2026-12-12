@@ -294,7 +294,14 @@
     },
     {
       "text": "See it in a delivered production mail",
-      "done": "2026-12-10"
+      "done": "2026-12-10",
+      "detail": "READ AT LAST ON 2026-12-11, in the delivered 0.56.0 release mail, and IT SHOWED THE PRODUCT MARK, NOT LANNA'S LOGO. This tick records that a delivered mail was finally read, which is what it asked; it does NOT record the logo appearing. See the task below for what the reading found."
+    },
+    {
+      "text": "The shelter-logo-on-mail feature is never reached by any mail that actually gets sent: decide whether to wire it up or to say in mail-logo.ts that the release mail deliberately wears the product mark",
+      "state": "buildable",
+      "since": "2026-12-12",
+      "detail": "MEASURED DURING RELEASE 0.56.0, 2026-12-11, the first time anyone has read a DELIVERED production release mail since this item shipped - which is precisely why the gap survived. THE MAIL carries <img src=\"https://lannacareforanimals.org/icon-192.png\">, the product mark, which is MAIL_LOGO_PATH, the fallback. LANNA HAS A LOGO: /login serves /api/shelter-logo?v=1rqDrC4EeXfVfA25igZRQJW6tCy2sE_-J and that route answers 200 image/png, so the feature had everything it needed and was simply not asked. CAUSE, read from the code rather than inferred from the mail: scripts/deploy.mjs:657 passes SITE_ORIGINS[envName] + MAIL_LOGO_PATH as the logoUrl and never calls shelterMailLogoUrl/chooseMailLogo; worker/trial-notice.mjs:111 does the same. The ONLY caller that chooses a shelter's own logo is src/app/api/auth/send-email/route.ts, and that route is DEAD on production because SEND_EMAIL_HOOK_SECRET and RESEND_API_KEY are both absent (re-measured 2026-12-11: 23 Worker secrets, neither among them). SO src/lib/mail-logo.ts AND ITS TESTS ARE CORRECT AND UNREACHED. This is NOT a regression and NO release note is false - 0.55.2's note promised the logo on SIGN-IN PAGES, which is true and was seen. EITHER ANSWER IS DEFENSIBLE and the second may be the better one: the release mail is from CooperJaidee about the product, so wearing the product mark is arguably correct - but then mail-logo.ts must SAY so, or the next person who reads a delivered mail files this again. TEST-PLAN CONSEQUENCE: shelter-logo-mail-route's pending line is ANSWERED but MUST NOT BE TICKED - the mail route was never exercised. release-mail-shared-layout IS closed: the delivered mail uses the shared layout, read in the HTML (cream #f7f4ee ground, white 600px card, orange #d97706 button, 'Sent by ... through CooperJaidee' footer)."
     }
   ],
   "wsadd": [
@@ -1023,22 +1030,14 @@
     },
     {
       "text": "Sample across a whole day before any config change",
-      "detail": "The hour showed a 29-minute episode that ended by itself at 16:12Z with nothing in the tunnel log, so a restart would have been credited with a coincidence. A day at a low rate shows whether episodes track the time of day. Writes to .local/.",
-      "state": "buildable",
-      "since": "2026-12-10"
+      "done": "2026-12-12",
+      "detail": "RAN 2026-12-10 20:44Z to 2026-12-11 18:26Z: 435 of 480 ticks, 1,740 requests, 22 of 24 local hours, ZERO failures. Ended early because the laptop restarted overnight, and release 0.56.0 restarted the three Pi app services at about 14:00Z, so it is two segments - but both effects are small next to what it settles. Data in .local/tnstl/day-2026-12-11.csv. Answer: no time-of-day effect, no recurrence, not a shared hop, not this PC."
     },
     {
-      "text": "Restart cloudflared, then set the tunnel to http2 if the stalls survive",
-      "detail": "Lutan's hands: cloudflared is in /etc and his passwordless sudo covers only lanna-care{,-test} restart and is-active. ONLY after the day-long sample, and only if episodes are still there: the hour of 2026-12-10 proved a restart would have been followed by a quiet half hour it did not cause. Compare a full day against a full day, never an hour. BLOCKED ON THE DAY-LONG SAMPLE 2026-12-11, and the interim reading argues against doing it at all: at 340 of 480 ticks the stalls are NOT simultaneous across hostnames (117 ticks with exactly one host slow, 4 with three or more), which is the evidence the shared-hop diagnosis rested on. It is his hands and it destroys the before-picture, so it waits for the finished sample.",
-      "state": "lutan",
-      "blockedBy": "tnstl.1",
-      "since": "2026-12-10"
-    },
-    {
-      "text": "Re-run the sampling and show the spikes gone",
+      "text": "Find why four sites on ONE Pi, through ONE tunnel, differ three-fold - cooperjaidee ~270ms against uat ~830ms, with production at ~640ms and a minimum of 83ms",
       "state": "buildable",
-      "blockedBy": "tnstl.2",
-      "since": "2026-12-10"
+      "since": "2026-12-12",
+      "detail": "THIS REPLACES THE RETIRED 'restart cloudflared, then http2' TASK, which aimed at a shared-hop cause the sample disproves. The spread is stable across both segments and every response is BYPASS on a route that reads nothing, so it is per-site request handling: four Next.js builds on one box, differing in what each does before answering. Worth knowing before optimising anything: production is 2.4x the product site on a route that does no work, and its own floor is 83ms, so the 640ms median is not a physical limit. Measure with the machine load beside every figure, and never while a stream is building (CLAUDE.md)."
     }
   ],
   "phorg": [
@@ -1489,9 +1488,14 @@
     },
     {
       "text": "APPLY 0522 TO PRODUCTION - it is merged but NOT applied, so the fault is still live for Lutan on lannacareforanimals.org",
-      "state": "buildable",
+      "detail": "APPLIED BY RELEASE 0.56.0, not by this session. The release manager cut #2304 (eb2d4c5bd) and applied the migrations to all three databases. VERIFIED from the main checkout 2026-12-11: apply-migrations.mjs --status --env production now reports 523 applied, 0 PENDING, against origin/main eb2d4c5bd, and every recorded checksum still matches. WORTH KNOWING: the fault is fixed by the MIGRATION ALONE and does not wait on the production Worker deploy. The screen reads private.translation_queue, which 0522 now filters by shelter, so the foreign rows stop being listed as soon as the database has it. The Worker deploy carries the code half - the four distinct messages that replaced the one notFound string - which improves what a future failure SAYS but is not what makes saving work.",
+      "done": "2026-12-11"
+    },
+    {
+      "text": "Press Save & approve on a listed translation on lannacareforanimals.org and confirm it saves and reads back",
+      "state": "lutan",
       "since": "2026-12-11",
-      "detail": "MEASURED 2026-12-11 from the main checkout: `apply-migrations.mjs --status --env production` reports 522 applied, 1 pending, and the pending file is 0522_translation_queue_scoped_by_shelter.sql. So PR 2303 fixed the code and the schema fix has not reached the database Lutan uses. Until it is applied, Save & approve still refuses the 26 trial-1 rows the screen lists. Run it bare from the main checkout (no cd prefix, no pipes) - a worktree cannot. Then prove it by pressing Save & approve on a listed row, not by the command exiting 0."
+      "detail": "HIS HANDS, and it cannot be delegated: production sign-in is Google-only, so no session can sign in as a production user to press it. Everything else is done - the code merged in PR 2303 and 0522 is applied to production by release 0.56.0 (verified: 523 applied, 0 pending against eb2d4c5bd). WHAT TO EXPECT: the page should stop listing the 26 trial-1 rows entirely, because 0522 filters the view the screen reads. Six open rows are Lanna own (1 site page, 2 shelter friends, 3 fundraising events) and those should save. IF A LANNA ROW STILL REFUSES, something else is in play and the item reopens - that is the whole reason this step is not being ticked on reasoning."
     }
   ],
   "supdp": [
@@ -1509,6 +1513,57 @@
       "text": "Prove both ways in by driving the screen: a new supplier with a taken name, and a rename onto another name",
       "state": "buildable",
       "since": "2026-12-11"
+    }
+  ],
+  "trxid": [
+    {
+      "text": "Change #trxsh to #trsav in readonly-checks.mjs:811 and en.ts:9888, and grep for any other occurrence",
+      "state": "buildable",
+      "since": "2026-12-12"
+    }
+  ],
+  "tpsql": [
+    {
+      "text": "Decide the rule: commit the harness .sql beside the plan, or paste its output and stop citing a file",
+      "state": "buildable",
+      "since": "2026-12-12"
+    },
+    {
+      "text": "Apply it to the three named plans - bills-edit-schema, suppliers-unique-name, record-0-55-2",
+      "state": "buildable",
+      "since": "2026-12-12",
+      "blockedBy": "tpsql.1"
+    },
+    {
+      "text": "Make the release warning able to go quiet once a plan is right, so it stops being noise",
+      "state": "buildable",
+      "since": "2026-12-12",
+      "blockedBy": "tpsql.1"
+    }
+  ],
+  "dnsin": [
+    {
+      "text": "Rename since to since_commit, or add a check that refuses anything that is not a hex sha - and say in the file what the field is for",
+      "state": "buildable",
+      "since": "2026-12-12"
+    },
+    {
+      "text": "Grep every reader of deferred-notes-settled.json and confirm none of them compares that field as a date",
+      "state": "buildable",
+      "since": "2026-12-12"
+    }
+  ],
+  "adter": [
+    {
+      "text": "Establish whether the terser sourcesContent flaw is reachable in this app, build-time only or not",
+      "state": "buildable",
+      "since": "2026-12-12"
+    },
+    {
+      "text": "Record the conclusion in docs/decisions/ and add the dated entry to docs/advisory-register.json so audit:register passes",
+      "state": "buildable",
+      "since": "2026-12-12",
+      "blockedBy": "adter.1"
     }
   ]
 }
