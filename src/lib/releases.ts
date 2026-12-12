@@ -59,7 +59,8 @@ import type { CardKey } from "./permissions/cards";
 export type ReleaseNote =
   | string
   | { text: string; cards: CardKey[] }
-  | { text: string; admin: true };
+  | { text: string; admin: true }
+  | { text: string; platform: true };
 
 export const noteText = (note: ReleaseNote): string =>
   typeof note === "string" ? note : note.text;
