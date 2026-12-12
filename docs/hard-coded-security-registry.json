@@ -1882,6 +1882,56 @@
         "migration": "0502_shelter_hosts.sql",
         "item": "function public.product_admin_unmap_host definer",
         "reason": "PADMIN list (docs/decisions/2026-12-07-shelter-subdomain-day-one.md): gated by is_product_admin() and aal2, outside the card system by Lutan's 2026-11-18 decision. Redefined for the shelter's platform address; it grants nobody anything."
+      },
+      {
+        "migration": "0526_one_bill_path.sql",
+        "item": "policy public.bills.shelter_scope_select",
+        "reason": "The 0392 tenant scope on a new table (restrictive, shelter_id = current_shelter_id()). Tenancy, not access: it grants no activity, the permissive policies ask has_permission(bills.all)."
+      },
+      {
+        "migration": "0526_one_bill_path.sql",
+        "item": "policy public.bills.shelter_scope_update",
+        "reason": "The 0392 tenant scope on a new table (restrictive, shelter_id = current_shelter_id()). Tenancy, not access: it grants no activity, the permissive policies ask has_permission(bills.all)."
+      },
+      {
+        "migration": "0526_one_bill_path.sql",
+        "item": "policy public.bills.shelter_scope_delete",
+        "reason": "The 0392 tenant scope on a new table (restrictive, shelter_id = current_shelter_id()). Tenancy, not access: it grants no activity, the permissive policies ask has_permission(bills.all)."
+      },
+      {
+        "migration": "0526_one_bill_path.sql",
+        "item": "policy public.bills.definer_all",
+        "reason": "Policy for the rls_definer role only, the convention 0375 set for every RLS table. rls_definer is a NOLOGIN owner role for definer functions, not a login, so it grants no person anything."
+      },
+      {
+        "migration": "0526_one_bill_path.sql",
+        "item": "policy public.bill_lines.shelter_scope_select",
+        "reason": "The 0392 tenant scope on a new table (restrictive, shelter_id = current_shelter_id()). Tenancy, not access: it grants no activity, the permissive policies ask has_permission(bills.all)."
+      },
+      {
+        "migration": "0526_one_bill_path.sql",
+        "item": "policy public.bill_lines.shelter_scope_update",
+        "reason": "The 0392 tenant scope on a new table (restrictive, shelter_id = current_shelter_id()). Tenancy, not access: it grants no activity, the permissive policies ask has_permission(bills.all)."
+      },
+      {
+        "migration": "0526_one_bill_path.sql",
+        "item": "policy public.bill_lines.shelter_scope_delete",
+        "reason": "The 0392 tenant scope on a new table (restrictive, shelter_id = current_shelter_id()). Tenancy, not access: it grants no activity, the permissive policies ask has_permission(bills.all)."
+      },
+      {
+        "migration": "0526_one_bill_path.sql",
+        "item": "policy public.bill_lines.definer_all",
+        "reason": "Policy for the rls_definer role only, the convention 0375 set for every RLS table. rls_definer is a NOLOGIN owner role for definer functions, not a login, so it grants no person anything."
+      },
+      {
+        "migration": "0526_one_bill_path.sql",
+        "item": "function public.seed_shelter_defaults definer",
+        "reason": "0419's body with the VAT preset and the hidden unallocated kind added. It still refuses anyone but a product administrator at aal2 (outside the card system, 2026-11-18); no card applies to setting up a shelter."
+      },
+      {
+        "migration": "0526_one_bill_path.sql",
+        "item": "grant to anon",
+        "reason": "Not a grant: the restrictive tenant policies on bills and bill_lines name `to anon, authenticated` as 0392 did. anon holds no table rights on either and is given none."
       }
     ],
     "stubs": [

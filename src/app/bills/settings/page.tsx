@@ -30,6 +30,7 @@ export default async function BillsSettingsPage() {
     supabase
       .from("bill_kinds")
       .select("id, key, label, parent_id, sort, archived_at")
+      .neq("key", "unallocated")
       .order("sort")
       .returns<{ id: string; key: string; label: string; parent_id: string | null; sort: number; archived_at: string | null }[]>(),
     supabase

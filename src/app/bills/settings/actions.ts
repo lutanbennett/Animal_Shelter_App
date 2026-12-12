@@ -157,10 +157,11 @@ export async function setAccountArchived(id: string, archived: boolean, requestI
 }
 
 /** A new kind: top level, or a child of a top-level kind (a utility type under Utilities). The key is made from the label. */
-export async function addKind(label: string, parentId: string, requestId: string | null): Promise<ActionResult> {
+export async function addKind(label: string, parentId: string, vatRule: string, requestId: string | null): Promise<ActionResult> {
   return wrapped<object>("bills.addKind", requestId, async (t) => {
     if (!(await allowed())) return { ok: false, error: t.bills.errors.notAuthorized };
     if (!label.trim()) return { ok: false, error: t.bills.settings.errors.nameNeeded };
+    if (!["vat", "exempt", "medication", "none"].includes(vatRule)) return { ok: false, error: t.bills.settings.errors.vatNeeded };
     const supabase = await createClient();
     if (parentId) {
       const { data: parent } = await supabase.from("bill_kinds").select("parent_id").eq("id", parentId).maybeSingle<{ parent_id: string | null }>();
@@ -180,7 +181,7 @@ export async function addKind(label: string, parentId: string, requestId: string
       .returns<{ sort: number }[]>();
     // New kinds sort after the existing ones and before Other (900).
     const sort = Math.min(890, (last?.[0]?.sort ?? 0) + 10);
-    const { error } = await supabase.from("bill_kinds").insert({ key, label: label.trim(), parent_id: parentId || null, sort });
+    const { error } = await supabase.from("bill_kinds").insert({ key, label: label.trim(), parent_id: parentId || null, sort, vat_rule: vatRule });
     if (error) return failed(t, error.message, error.code);
     revalidatePath("/bills/settings");
     revalidatePath("/bills");
