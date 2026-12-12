@@ -1830,14 +1830,16 @@
   "frpar": [
     {
       "text": "A reviewable script, dry run first: create a Partner contact per friend, repoint the same shelter_friends row, delete the orphaned supplier - refusing any supplier with a branch, an account or a bill",
-      "state": "buildable",
-      "since": "2026-12-12"
+      "done": "2026-12-12"
     },
     {
       "text": "Run it on production and read back that all four friends still publish with their blurbs, logos and Thai translations intact",
+      "done": "2026-12-12"
+    },
+    {
+      "text": "Get scripts/move-partner-friends.mjs into the repo with its test plan - it ran from the planner's working copy, which was right for getting it done and is not where it should live",
       "state": "buildable",
-      "since": "2026-12-12",
-      "blockedBy": "frpar.1"
+      "since": "2026-12-12"
     },
     {
       "text": "Open the friend wizard already filtered to where it was clicked from: Partner when it comes from Contacts, Supplier when it comes from Suppliers. The explanatory hint and the type filter already exist - do not add another",
