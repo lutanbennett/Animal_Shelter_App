@@ -312,6 +312,6 @@
   "epcpt": "Percent complete per epic",
   "plnep": "Plan-day picks by epic",
   "sfind": "Find a supplier in the list",
-  "bdsln": "General bills get their own lines",
+  "bdsln": "One path for bills, with lines",
   "epemp": "Empty epics in the priority list"
 }
