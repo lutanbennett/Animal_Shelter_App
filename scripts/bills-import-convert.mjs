@@ -20,6 +20,8 @@
  *                          The account is COMPOSED from the two by branchLabel(), the function the importer's catalogue uses, so the
  *                          map cannot disagree with what the importer matches (docs/decisions/2026-12-11-bills-supplier-map-two-columns.md)
  *   <out>.review.xlsx      two sheets to review before anything is created: Suppliers, and Supplier locations (with "written as")
+ *   <out>.no-name.csv     one row per import row (row = the import file's own line number): no_name_on_receipt true/false, for load-bills.mjs
+ *   <out>.vat.csv         the same, for the VAT the receipt STATES (vat_amount, blank when none); amount stays the gross
  *   <out>.places.csv       each own-property address found on a utility bill, with its count and the place name to use
  *                          (blank = the address itself); same round trip with --places
  *
@@ -30,6 +32,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import ExcelJS from "exceljs";
 import { decodeUtf8Csv, parseCsv } from "../src/lib/csv-read.ts";
 import { branchLabel } from "../src/lib/suppliers/locations.ts";
+import { vatCheck } from "../src/lib/bills/vat.ts";
 
 const IMPORT_COLUMNS = ["destination", "kind", "place", "account", "amount", "date", "covers_month", "photo_filename", "description"];
 
@@ -181,6 +184,9 @@ export function readSupplierMap(path) {
     return i;
   };
   const [cFound, cName, cLoc] = ["location", "supplier name", "supplier location"].map(idx);
+  // Optional, so a map written before the branch columns existed still reads: the number printed on the receipt, and the district.
+  const opt = (n) => head.map((h) => h.trim().toLowerCase()).indexOf(n);
+  const [cCode, cSub] = [opt("branch code"), opt("suburb")];
   for (const r of rest) {
     const name = r[cName]?.trim();
     const loc = r[cLoc]?.trim() ?? "";
@@ -188,7 +194,12 @@ export function readSupplierMap(path) {
       // The fourth disposition (a supplier AND the flag) is made impossible here: a marked row may not also carry a location.
       if (loc) throw new Error(`${path}: "${r[cFound]}" is marked ${NO_NAME_MARKER} but also has a supplier location`);
       if (r[cFound]) map.set(r[cFound], { noName: true });
-    } else if (r[cFound] && name) map.set(r[cFound], { name, location: loc });
+    } else if (r[cFound] && name) {
+      // code and suburb are carried only when filled, so a map without them reads exactly as it always did.
+      const code = (cCode >= 0 ? r[cCode]?.trim() : "") ?? "";
+      const suburb = (cSub >= 0 ? r[cSub]?.trim() : "") ?? "";
+      map.set(r[cFound], { name, location: loc, ...(code ? { code } : {}), ...(suburb ? { suburb } : {}) });
+    }
   }
   return map;
 }
@@ -200,7 +211,17 @@ export function readSupplierMap(path) {
 export const NO_NAME_MARKER = "(no name on receipt)";
 const isNoNameMarker = (v) => v.trim().toLowerCase() === NO_NAME_MARKER;
 /** The account string the importer matches. Branch code left out on purpose: see the decision file. */
-export const composeAccount = ({ name, location }) => (location ? branchLabel(name, location, null) : name);
+export const composeAccount = ({ name, location, code, suburb }) => (location ? branchLabel(name, location, code || null, suburb || null) : name);
+
+/**
+ * The VAT a receipt STATES in its description ("... + VAT 7% 74.77 = 1,144.00", "... + VAT 74.77"): the figure that follows the word,
+ * with the rate skipped. A figure must carry its two decimals, so "+ VAT 7 = 1000.00" (a rate, no amount) and "VAT; paid by QR" read
+ * as stating none. Returns "74.77" or null. Never computed from the amount: gross x 7/107 is only a CHECK on this (vatCheck).
+ */
+export function statedVat(description) {
+  const m = /\bVAT\b\s*(?:\d+(?:\.\d+)?\s*%)?\s*[:=]?\s*(\d{1,3}(?:,\d{3})+\.\d{2}|\d+\.\d{2})/i.exec(description);
+  return m ? m[1].replace(/,/g, "") : null;
+}
 
 /** A map file: any number of columns, the first is the text found, the last is what to use. Blank = leave as is. */
 function readMap(path) {
@@ -223,8 +244,10 @@ export function convert(rows, { suppliers = new Map(), places = new Map(), only 
   const out = [IMPORT_COLUMNS];
   /** Parallel to out.slice(1): the importer's file cannot carry a new column, so the flag travels beside it. */
   const noNameFlags = [];
+  /** Parallel again: the VAT the receipt states for that row ("" = none), kept beside the file for the same reason. */
+  const vats = [];
   const unplaced = [["line", "problem", "date", "category", "amount", "description", "location"]];
-  const stat = { named: 0, noName: 0, untagged: 0, read: 0, dropped: 0, emitted: 0, utility: 0, general: 0, byKind: {}, byDate: {}, covers: {}, problems: {}, unplacedProperty: 0, heldBack: 0, noSupplierName: 0, totalRows: 0, supplierKinds: {} };
+  const stat = { named: 0, noName: 0, untagged: 0, read: 0, dropped: 0, emitted: 0, utility: 0, general: 0, byKind: {}, byDate: {}, covers: {}, problems: {}, unplacedProperty: 0, heldBack: 0, noSupplierName: 0, totalRows: 0, supplierKinds: {}, vat: { stated: 0, agrees: 0, differs: 0, impossible: 0 } };
   const bump = (o, k) => (o[k] = (o[k] ?? 0) + 1);
   const supplierCount = new Map();
   const placeCount = new Map();
@@ -296,6 +319,14 @@ export function convert(rows, { suppliers = new Map(), places = new Map(), only 
     }
     if (destination === "general") stat[account ? "named" : noName ? "noName" : "untagged"]++;
     noNameFlags.push(noName && !account); // never true beside a supplier
+    const said = statedVat(description);
+    if (said && Number(said) > Number(amount)) stat.vat.impossible++; // more VAT than the whole bill: a typo, never written
+    if (said && Number(said) <= Number(amount)) {
+      stat.vat.stated++;
+      const expect = vatCheck(amount);
+      stat.vat[expect !== null && Math.abs(expect - Number(said)) < 0.005 ? "agrees" : "differs"]++;
+    }
+    vats.push(said && Number(said) <= Number(amount) ? said : "");
     bump(stat.byKind, `${destination}: ${kind}`);
     stat[destination]++;
     stat.emitted++;
@@ -304,7 +335,7 @@ export function convert(rows, { suppliers = new Map(), places = new Map(), only 
     const note = [description, kept && (destination === "utility" ? "Property: " : "Supplier: ") + kept].filter(Boolean).join(" · ");
     out.push([destination, kind, place, account, amount, date.text, covers, "", note]);
   });
-  return { out, noNameFlags, unplaced, stat, supplierCount, placeCount, billsOf: supplierBills(supplierCount, suppliers) };
+  return { out, noNameFlags, vats, unplaced, stat, supplierCount, placeCount, billsOf: supplierBills(supplierCount, suppliers) };
 }
 
 // ---- what the Location column held -------------------------------------------------------------------------------------
@@ -333,7 +364,7 @@ function supplierBills(supplierCount, suppliers) {
   const rows = [];
   for (const [text, n] of supplierCount) {
     const m = suppliers.get(text);
-    if (m) rows.push({ text, bills: n, name: m.name, location: m.location });
+    if (m) rows.push({ text, bills: n, name: m.name, location: m.location, code: m.code ?? "", suburb: m.suburb ?? "" });
   }
   return rows;
 }
@@ -346,8 +377,9 @@ function supplierBills(supplierCount, suppliers) {
 export function reviewSheets(rows) {
   const pairs = new Map();
   for (const r of rows) {
-    const key = JSON.stringify([r.name, r.location]);
-    const p = pairs.get(key) ?? { name: r.name, location: r.location, bills: 0, writtenAs: [] };
+    // A receipt's branch code is the branch's identity: two codes under one name are two shops, whatever the location text says.
+    const key = JSON.stringify([r.name, r.location, r.code ?? ""]);
+    const p = pairs.get(key) ?? { name: r.name, location: r.location, code: r.code ?? "", suburb: r.suburb ?? "", bills: 0, writtenAs: [] };
     p.bills += r.bills;
     p.writtenAs.push(r.text);
     pairs.set(key, p);
@@ -427,8 +459,9 @@ if (process.argv[1]?.endsWith("bills-import-convert.mjs")) {
   const r = convert(readCsv(input), { suppliers: readSupplierMap(flag("--suppliers")), places: readMap(flag("--places")), only });
   writeFileSync(output, toCsv(r.out));
   writeFileSync(output + ".no-name.csv", toCsv([["row", "no_name_on_receipt"], ...r.noNameFlags.map((f, i) => [String(i + 2), f ? "true" : "false"])]));
+  writeFileSync(output + ".vat.csv", toCsv([["row", "vat_amount"], ...r.vats.map((v, i) => [String(i + 2), v])]));
   writeFileSync(output + ".unplaced.csv", toCsv(r.unplaced));
-  writeFileSync(output + ".suppliers.csv", toCsv([["location", "bills", "supplier name", "supplier location"], ...[...r.supplierCount].sort((a, b) => b[1] - a[1]).map(([k, n]) => [k, String(n), "", ""])]));
+  writeFileSync(output + ".suppliers.csv", toCsv([["location", "bills", "supplier name", "supplier location", "branch code", "suburb"], ...[...r.supplierCount].sort((a, b) => b[1] - a[1]).map(([k, n]) => [k, String(n), "", "", "", ""])]));
   writeFileSync(output + ".places.csv", toCsv([["address-derived property", "bills", "place name to use"], ...[...r.placeCount].sort((a, b) => b[1] - a[1]).map(([k, n]) => [k, String(n), ""])]));
   const review = reviewSheets(r.billsOf);
   await writeReview(output + ".review.xlsx", review);
@@ -441,6 +474,7 @@ if (process.argv[1]?.endsWith("bills-import-convert.mjs")) {
     `utility bills with no property: ${s.unplacedProperty}`,
     `general bills: ${s.named} named, ${s.noName} flagged no-name-on-receipt, ${s.untagged} untagged (no supplier, not looked at yet)`,
     `non-utility bills with a supplier text and no supplier name yet: ${s.noSupplierName} (${r.supplierCount.size} distinct texts)`,
+    `VAT the receipts state: ${s.vat.stated} rows (${s.vat.agrees} agree with gross x 7/107 to the satang, ${s.vat.differs} differ and are written as stated; ${s.vat.impossible} state more than the bill and are left out)`,
     "problems: " + JSON.stringify(s.problems, null, 1),
     ...tallyLines(s, review, r.supplierCount),
   ];
