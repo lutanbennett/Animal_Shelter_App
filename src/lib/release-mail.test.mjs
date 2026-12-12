@@ -19,11 +19,13 @@ test("another shelter's names appear instead", () => {
 });
 
 import fs from "node:fs";
-test("deploy.mjs builds the release-mail subject from the product code literal, not the stored shelter name (#shnm8, #rmaud)", () => {
-  // If this fails, the subject of every release email is about to follow a database value. That is a decision about the
-  // shelter's own name: confirm it, then update scripts/lib/release-subject.mjs and this test together.
+test("deploy.mjs mails through the router, with the product's names for the product class and no Lanna literal (#shnm8, #rmaud)", () => {
+  // If this fails, the release email may be about to name a shelter it should not. Each shelter's own name now comes from its
+  // shelters row via namesFromRow(), which falls back to the PRODUCT, never to Lanna.
   const src = fs.readFileSync(new URL("../../scripts/deploy.mjs", import.meta.url), "utf8");
-  assert.ok(src.includes("buildReleaseMail(majors, SITE_ORIGINS[envName], PRODUCT_NAMES, `${SITE_ORIGINS[envName]}${MAIL_LOGO_PATH}`)"));
+  assert.ok(src.includes("routeReleaseMails(majors, SITE_ORIGINS[envName], PRODUCT_NAMES,"));
+  assert.ok(!src.includes("DEFAULT_SHELTER_NAMES"));
+  assert.ok(!/roles\.key=eq/.test(src) && src.includes("roles.is_admin=eq.true"), "admin is the is_admin column, never a role name");
 });
 
 test("the short name is LCA and the check script compares against the same literal (#shnm8)", () => {

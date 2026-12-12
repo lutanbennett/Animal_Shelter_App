@@ -80,9 +80,9 @@ import { ACTIONS_KEY_VAR, actionsKeyProblem, builtKeyProblem, keyFingerprint } f
 // renders, so the page, the tag and the email can't disagree.
 import { latestRelease, majorReleasesSince, unreleased } from "../src/lib/releases.ts";
 import { appEnvForSupabaseUrl } from "../src/lib/app-env.ts";
-import { buildReleaseMail } from "../src/lib/release-mail.ts";
+import { routeReleaseMails } from "../src/lib/release-mail-routing.ts";
 import { MAIL_LOGO_PATH } from "../src/lib/mail-layout.ts";
-import { PRODUCT_NAMES } from "../src/lib/shelter-names-default.ts";
+import { PRODUCT_NAMES, namesFromRow } from "../src/lib/shelter-names-default.ts";
 import { SITE_HOST_VARS } from "../src/lib/site-hosts.ts";
 import { bail, runMain } from "./lib/exit.mjs";
 import { DNS_RETRY_MAX, dnsRetryDecision, dnsRetryDelayMs } from "./lib/dns-retry.mjs";
@@ -629,43 +629,67 @@ async function announce() {
     await new Promise((r) => setTimeout(r, 5_000));
   }
 
-  // user_roles, then each login's email from the Auth admin API — not the
-  // app_users view, which shows nothing without a signed-in role (0063).
+  // WHO gets what (#rmaud): product administrators get the product-level notes under the product's name, each shelter's admins get
+  // that shelter's notes under that shelter's name, one email per class (src/lib/release-mail-routing.ts). Admin is decided by
+  // roles.is_admin, never by the role's name (CLAUDE.md, "No code may fall back to a role BY NAME"). Emails come from the Auth admin
+  // API, not the app_users view, which shows nothing without a signed-in role (0063).
   const auth = { headers: { apikey: key, authorization: `Bearer ${key}` } };
-  const rolesRes = await fetch(
-    `${env.NEXT_PUBLIC_SUPABASE_URL}/rest/v1/user_roles?select=user_id,roles!inner(key)&roles.key=eq.admin&archived_at=is.null`,
-    auth,
-  );
-  if (!rolesRes.ok) {
-    console.warn(`deploy: could not list admins (${rolesRes.status}); not announcing ${versions}.`);
-    return;
-  }
-  const to = [];
-  for (const { user_id } of await rolesRes.json()) {
-    const userRes = await fetch(`${env.NEXT_PUBLIC_SUPABASE_URL}/auth/v1/admin/users/${user_id}`, auth);
-    const email = userRes.ok ? (await userRes.json()).email : null;
-    if (email) to.push(email);
-  }
-  if (!to.length) {
-    console.warn(`deploy: no admin in ${envName} has an email; not announcing ${versions}.`);
+  const rest = async (path) => {
+    const r = await fetch(`${env.NEXT_PUBLIC_SUPABASE_URL}/rest/v1/${path}`, auth);
+    if (!r.ok) throw new Error(`${path.split("?")[0]} answered ${r.status}`);
+    return r.json();
+  };
+  const emailCache = new Map();
+  const emailOf = async (userId) => {
+    if (!emailCache.has(userId)) {
+      const r = await fetch(`${env.NEXT_PUBLIC_SUPABASE_URL}/auth/v1/admin/users/${userId}`, auth);
+      emailCache.set(userId, r.ok ? ((await r.json()).email ?? null) : null);
+    }
+    return emailCache.get(userId);
+  };
+  let productAdmins = [];
+  let shelters = [];
+  try {
+    const adminRows = await rest("user_roles?select=user_id,roles!inner(shelter_id,is_admin)&roles.is_admin=eq.true&archived_at=is.null");
+    const shelterRows = await rest("shelters?select=id,display_name,short_name");
+    const byShelter = new Map();
+    for (const { user_id, roles } of adminRows) {
+      const email = await emailOf(user_id);
+      if (!email) continue;
+      byShelter.set(roles.shelter_id, [...(byShelter.get(roles.shelter_id) ?? []), email]);
+    }
+    shelters = shelterRows.map((row) => ({ id: row.id, names: namesFromRow(row), admins: byShelter.get(row.id) ?? [] }));
+    for (const { user_id } of await rest("product_admins?select=user_id")) {
+      const email = await emailOf(user_id);
+      if (email) productAdmins.push(email);
+    }
+  } catch (err) {
+    console.warn(`deploy: could not list who to mail (${err.message}); not announcing ${versions}.`);
     return;
   }
 
-  const res = await fetch(`${SITE_ORIGINS[envName]}/api/releases/mail`, {
-    method: "POST",
-    headers: { "content-type": "application/json", authorization: `Bearer ${key}` },
-    body: JSON.stringify({ ...buildReleaseMail(majors, SITE_ORIGINS[envName], PRODUCT_NAMES, `${SITE_ORIGINS[envName]}${MAIL_LOGO_PATH}`), to }),
-  });
-  const result = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    console.warn(`deploy: the release mail relay answered ${res.status}: ${result.error ?? "no detail"}`);
+  const routed = routeReleaseMails(majors, SITE_ORIGINS[envName], PRODUCT_NAMES, productAdmins, shelters, `${SITE_ORIGINS[envName]}${MAIL_LOGO_PATH}`);
+  if (!routed.length) {
+    console.warn(`deploy: nobody to mail for ${versions}: no product-level note with a product administrator, and no shelter admin with a note they can see.`);
     return;
   }
-  console.log(
-    `deploy: release mail for ${versions} [${result.environment || "off"}]: sent ${result.sent.length}, skipped ${result.skipped.length}`,
-  );
-  for (const a of result.sent) console.log(`  sent     ${a}`);
-  for (const s of result.skipped) console.log(`  skipped  ${s.address}: ${s.reason}`);
+  for (const { audience, to, mail } of routed) {
+    const res = await fetch(`${SITE_ORIGINS[envName]}/api/releases/mail`, {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: `Bearer ${key}` },
+      body: JSON.stringify({ ...mail, to }),
+    });
+    const result = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      console.warn(`deploy: the release mail relay answered ${res.status} for ${audience === "platform" ? "product administrators" : `shelter ${audience}`}: ${result.error ?? "no detail"}`);
+      continue;
+    }
+    console.log(
+      `deploy: release mail for ${versions} to ${audience === "platform" ? "product administrators" : `shelter ${audience}`} [${result.environment || "off"}]: sent ${result.sent.length}, skipped ${result.skipped.length}`,
+    );
+    for (const a of result.sent) console.log(`  sent     ${a}`);
+    for (const s of result.skipped) console.log(`  skipped  ${s.address}: ${s.reason}`);
+  }
 }
 }
 

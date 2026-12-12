@@ -49,6 +49,8 @@ import type { CardKey } from "./permissions/cards";
  * every line; a card nobody recognises widens, never narrows.
  * `{ text, admin: true }` is for Admin ONLY, on /releases under every view; Admin holds no card, so no card tag can say it
  * (docs/decisions/2026-11-03-release-note-admin-flag.md). The mail goes to admins, so it carries these too.
+ * `{ text, platform: true }` is for the PRODUCT administrators only (the platform console): a shelter's own admins do not see it
+ * on /releases or in the mail, and the mail it rides in goes to product administrators alone (docs/decisions/2026-12-12-release-mail-audience.md).
  * There is no role tag: a shelter may rename its roles, and the tag would then mean nothing. The old role-tagged history
  * was converted on 2026-11-04 (docs/decisions/2026-11-04-release-notes-by-card.md). Tag a line only when it is plainly not
  * for some card's holders, since an untagged line is never filtered out, and a wrong tag hides it from the people it is
@@ -64,6 +66,9 @@ export const noteText = (note: ReleaseNote): string =>
 
 export const noteAdmin = (note: ReleaseNote): boolean =>
   typeof note !== "string" && "admin" in note && note.admin === true;
+
+export const notePlatform = (note: ReleaseNote): boolean =>
+  typeof note !== "string" && "platform" in note && note.platform === true;
 
 export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
   typeof note === "string" || !("cards" in note) ? undefined : note.cards;
