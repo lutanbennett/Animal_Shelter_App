@@ -1735,6 +1735,11 @@
       "since": "2026-12-12",
       "blockedBy": "expac.1",
       "detail": "Lutan, 2026-12-12: 'the other pivot would be Type > Supplier > Month > daily Details'. Four levels. Once a supplier is a real field this is the same regrouping as the other two and costs little; before that it is not buildable at all. Decide what a bill with no supplier does - a named group rather than a silent omission, because the shelter will have plenty of them for a long time."
+    },
+    {
+      "text": "Open Expenses on a phone after the release and look at the real year in the new accordion, in English and Thai",
+      "state": "lutan",
+      "since": "2026-12-12"
     }
   ],
   "orgcl": [
