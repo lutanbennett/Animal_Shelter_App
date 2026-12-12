@@ -76,6 +76,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "Management → Suppliers has a search box, which also finds a supplier by any of its branches' names or suburbs, and a filter by kind of bill. The Thai wording has not been read by a Thai speaker.", cards: ["suppliers"] },
   { text: "On the Expenses page, every bill now opens month by month, then type, then the bills, each with its total. You can switch it to type first, then month. The Thai wording has not been read by a Thai speaker.", cards: ["view_expenses"] },
   { text: "Bills settings: adding a new kind of bill now asks what VAT it has, which will pre-tick VAT on bill lines. The Thai wording has not been read by a Thai speaker.", cards: ["bill_sites"] },
   { text: "Expenses, General bills and Utility bills have a Download for Excel button. The file has one line per bill, with Thai notes intact, ready to sort or pivot. The Thai wording has not been read by a Thai speaker.", cards: ["view_expenses", "bills"] },

@@ -5,6 +5,7 @@ import { ACTION_ICONS } from "@/components/hub-icons";
 import { can } from "@/lib/permissions/can";
 import { requirePermission } from "@/lib/permissions/require";
 import { SUPPLIER_COLUMNS, type Supplier } from "@/lib/suppliers/suppliers";
+import type { SearchableBranch } from "@/lib/suppliers/filter";
 import { loadSupplierKindOptions } from "@/lib/suppliers/kinds";
 import { kindsBySupplier } from "@/lib/bills/account-kinds";
 import { SuppliersTable, type SupplierRow } from "./SuppliersTable";
@@ -24,13 +25,15 @@ export default async function SuppliersAdminPage(props: PageProps<"/management/s
   let suppliersQuery = supabase.from("suppliers").select(`${SUPPLIER_COLUMNS}, delivery_method`).order("name");
   if (!showArchived) suppliersQuery = suppliersQuery.is("archived_at", null);
 
-  const [suppliersResult, archivedResult, friendsResult, declaredResult] = await Promise.all([
+  const [suppliersResult, archivedResult, friendsResult, declaredResult, branchesResult] = await Promise.all([
     suppliersQuery.returns<(Supplier & { delivery_method: string })[]>(),
     // Counted in both modes: hidden, it is what the toggle would reveal.
     supabase.from("suppliers").select("id", { count: "exact", head: true }).not("archived_at", "is", null),
     // Friends reads need friends.manage or friends.view (0155); a login with neither simply sees no badge.
     supabase.from("shelter_friends").select("supplier_id, published").not("supplier_id", "is", null).returns<{ supplier_id: string; published: boolean }[]>(),
     supabase.from("supplier_kinds").select("supplier_id, kind_id").returns<{ supplier_id: string; kind_id: string }[]>(),
+    // Live branches only, for the search (#sfind): a branch is found by its suburb.
+    supabase.from("supplier_locations").select("supplier_id, name, branch_code, suburb, address").is("archived_at", null).order("name").returns<(SearchableBranch & { supplier_id: string })[]>(),
   ]);
   const archivedCount = archivedResult.count ?? 0;
   const friends = new Map((friendsResult.data ?? []).map((row) => [row.supplier_id, row.published]));
@@ -38,9 +41,14 @@ export default async function SuppliersAdminPage(props: PageProps<"/management/s
   if (declaredResult.error) throw new Error(declaredResult.error.message);
   const declared = kindsBySupplier(declaredResult.data ?? []);
   const kinds = await loadSupplierKindOptions(supabase, new Set((declaredResult.data ?? []).map((row) => row.kind_id)));
+  // A failed read would make the search quietly miss every branch.
+  if (branchesResult.error) throw new Error(branchesResult.error.message);
+  const branches = new Map<string, SearchableBranch[]>();
+  for (const b of branchesResult.data ?? []) branches.set(b.supplier_id, [...(branches.get(b.supplier_id) ?? []), b]);
   const suppliers: SupplierRow[] = (suppliersResult.data ?? []).map((supplier) => ({
     ...supplier,
     kind_ids: declared.get(supplier.id) ?? [],
+    branches: branches.get(supplier.id) ?? [],
     friend_published: friends.get(supplier.id) ?? null,
   }));
   const canEdit = can(perms, "suppliers.directory", "edit");

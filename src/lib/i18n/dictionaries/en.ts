@@ -6285,6 +6285,14 @@ const en = {
         addButton: "Add supplier",
       },
       table: { name: "Name", contactDetails: "Contact", address: "Address", notes: "Notes", noSuppliers: "No suppliers yet." },
+      filter: {
+        search: "Search",
+        placeholder: "Name, place, phone, notes…",
+        allKinds: "All kinds",
+        anyKindNote: "Suppliers with no kinds ticked are listed under every kind.",
+        showing: (shown: number, total: number) => `Showing ${shown} of ${total}`,
+        noMatches: "No supplier matches.",
+      },
       openPage: "Open this supplier's page",
       // The sentence names only what this login can do here: archiving asks suppliers.directory edit, the Shelter Friend card asks friends.manage.
       pageIntro: "A supplier is a business the shelter buys from.",
