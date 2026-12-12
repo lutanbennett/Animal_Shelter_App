@@ -501,7 +501,7 @@ const NEW_CARDS: Record<NewCardKey, NewCard> = {
   // bill_sites stays apart: it administers the places, accounts and kinds (opens Bills settings), which is not filing a bill.
   bill_sites: { includes: [], bundle: [{ activity: "bills.sites" }], opens: "/bills/settings" },
   // 0520 (#bedit): correct and void filed bills. It carries bills.utilities and bills.general because the two bill pages and their rows are read under those.
-  correct_bills: { includes: [], bundle: [{ activity: "bills.correct" }, { activity: "bills.utilities" }, { activity: "bills.general" }, { activity: "bills.all" }], opens: "/bills/general" },
+  correct_bills: { includes: [], bundle: [{ activity: "bills.correct" }, { activity: "bills.utilities" }, { activity: "bills.general" }, { activity: "bills.all" }], opens: "/bills/list" },
   // 0312 (Lutan, 2026-11-04: an event is its own thing, with its own table): plan, publish and close a fundraising event and
   // its photos. It does NOT include run_appeals or add_photos and grants no approval: every event photo still waits in the
   // /photos/approve queue (photos.approve). opens /management/events (0314).

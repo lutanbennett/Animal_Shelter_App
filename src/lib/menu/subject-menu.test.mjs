@@ -20,9 +20,9 @@ test("a login that opens nothing gets no groups, and never a bare heading", () =
 });
 
 test("it never adds a page the login cannot open", () => {
-  const allowed = new Set(["/bills/general", "/contacts"]);
+  const allowed = new Set(["/bills/list", "/contacts"]);
   const menu = subjectMenuFor((p) => allowed.has(p), (p) => p).flatMap((g) => g.paths);
-  assert.deepEqual(menu.sort(), ["/bills/general", "/contacts"]);
+  assert.deepEqual(menu.sort(), ["/bills/list", "/contacts"]);
 });
 
 test("two copies with one label draw once, the first the login can open", () => {
