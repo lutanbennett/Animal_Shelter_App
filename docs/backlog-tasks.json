@@ -60,8 +60,9 @@
   "gbfki": [
     {
       "state": "event",
-      "text": "Wait for the Director to press Connect on a second shelter (#rqv5c)",
-      "since": "2026-12-09"
+      "text": "Wait for a second shelter to connect its own Google Drive - MEASURED 2026-12-12: trial-1 has not, so there is still only one connected shelter to read a tick for",
+      "since": "2026-12-09",
+      "detail": "The reference to #rqv5c was wrong and is removed: #rqv5c is Lanna's own files moving to Lanna's account, which is ticked, so anyone reading this concluded the wait was over. What this actually waits for is a SECOND shelter connecting. Measured on production 2026-12-12 with node scripts/drive-sharing.mjs --env production --shelter trial-1, which answered that the shelter has not connected a Google Drive account yet."
     },
     {
       "state": "buildable",
@@ -86,15 +87,15 @@
   ],
   "y1dqu": [
     {
-      "state": "person",
-      "text": "A Thai speaker does the week's read",
-      "detail": "A Thai speaker does the week's read; docs/thai-read-progress.md holds the position and the exact command",
-      "since": "2026-12-09"
-    },
-    {
       "state": "buildable",
       "text": "Make this a recurring routine rather than an open item, which by its own words…",
       "detail": "Make this a recurring routine rather than an open item, which by its own words can never be ticked",
+      "since": "2026-12-09"
+    },
+    {
+      "state": "person",
+      "text": "A Thai speaker does the week's read",
+      "detail": "A Thai speaker does the week's read; docs/thai-read-progress.md holds the position and the exact command",
       "since": "2026-12-09"
     }
   ],
@@ -114,8 +115,8 @@
   "9b0vq": [
     {
       "state": "event",
-      "text": "Wait for #bcats to import the 1,133 categorised bills (2024-2026) that arrived…",
-      "detail": "Wait for #bcats to import the 1,133 categorised bills (2024-2026) that arrived 2026-12-09",
+      "text": "Wait for the 1,133 categorised bills to be loaded - that is #blimp's import, not #bcats, which is ticked",
+      "detail": "The bills arrived 2026-12-09 and #bcats, which categorised them, is ticked - so this read as a wait on something finished. The load itself is #blimp, which is open and whose last task is Lutan reviewing the shape before any production load. Re-aim here if the forecast only needs the numbers in UAT rather than production.",
       "since": "2026-12-09"
     },
     {
@@ -167,7 +168,7 @@
     {
       "state": "event",
       "text": "Wait for #z04wr to settle what serves the model in production; nothing runs one today",
-      "blockedBy": "z04wr",
+      "blockedBy": "z04wr.7",
       "since": "2026-12-10"
     },
     {
@@ -192,7 +193,7 @@
     {
       "state": "event",
       "text": "Phase 2 also needs a vision model, which #z04wr's runbook still does not name",
-      "blockedBy": "z04wr",
+      "blockedBy": "z04wr.2",
       "since": "2026-12-10"
     }
   ],
@@ -317,6 +318,11 @@
       "done": "2026-12-11"
     },
     {
+      "state": "buildable",
+      "text": "Read the Drive API Terms and Drive Program Policies (linked from the GWS policy page) and the policy page's Drive-scope \"backup to Drive\" line in context; then say who runs each script marked not established in docs/decisions/2026-12-11-gws-api-policies-read.md",
+      "since": "2026-12-11"
+    },
+    {
       "state": "decision",
       "by": "lutan",
       "text": "Decide whether the Pi mirror may keep a closed shelter's Drive copy, once the policies are read",
@@ -333,13 +339,8 @@
     {
       "state": "buildable",
       "text": "Build the Pi arrival step, before any model is switched on",
-      "blockedBy": "wsadd.4",
+      "blockedBy": "wsadd.1",
       "since": "2026-12-10"
-    },
-    {
-      "state": "buildable",
-      "text": "Read the Drive API Terms and Drive Program Policies (linked from the GWS policy page) and the policy page's Drive-scope \"backup to Drive\" line in context; then say who runs each script marked not established in docs/decisions/2026-12-11-gws-api-policies-read.md",
-      "since": "2026-12-11"
     }
   ],
   "mulng": [
@@ -385,6 +386,12 @@
       "text": "Measured: gh repo view still returns lutanbennett, public, with the same six Actions secrets — so (b) has not happened"
     },
     {
+      "state": "buildable",
+      "text": "Write a reader script",
+      "detail": "Write a reader script: no command can re-check who owns a Supabase or Google project, which is why this was mis-briefed",
+      "since": "2026-12-09"
+    },
+    {
       "state": "lutan",
       "text": "MEASURED 2026-12-10: gh repo view still reports owner lutanbennett, so this is genuinely outstanding. Transfer the repository to cooperjaidee09 and re-add the six Actions secrets…",
       "detail": "Transfer the repository to cooperjaidee09 and re-add the six Actions secrets before the next CI run, or CI is red RE-MEASURED 2026-12-11: gh repo view still answers lutanbennett/Animal_Shelter_App. Genuinely outstanding.",
@@ -393,12 +400,6 @@
     {
       "state": "lutan",
       "text": "Move the three Supabase projects and the Pi's Cloudflare tunnel",
-      "since": "2026-12-09"
-    },
-    {
-      "state": "buildable",
-      "text": "Write a reader script",
-      "detail": "Write a reader script: no command can re-check who owns a Supabase or Google project, which is why this was mis-briefed",
       "since": "2026-12-09"
     }
   ],
@@ -574,10 +575,8 @@
       "text": "Built in PR #2252 (#tgdom): a scan goes to tg.<platform domain>/<shelter number>/e/<code>, and worker/tag-host.mjs sends x-public-site: open for those pages only, so a shelter's website lock no longer sends a scanner to /login (docs/decisions/2026-12-10-tag-host-serves-tags.md). NOT LIVE: the Worker half runs only in Cloudflare, so it is proved by unit tests and by the pages on a shelter's own address, never on the tag host itself"
     },
     {
-      "state": "lutan",
-      "text": "SAME PRESS AS #tgdom.1 - do it once, tick both. Add tg.cooperjaidee.org as a Worker route or custom domain in Cloudflare for production (MEASURED 2026-12-10: tg.cooperjaidee.org does not resolve, so this is genuinely outstanding)",
-      "detail": "Step 1 of the deploy order in docs/decisions/2026-12-10-tag-host-serves-tags.md: a *.cooperjaidee.org wildcard may already cover it. Then the Worker and app deploy (the production one is his), and only then print. Until the host answers, no printed tag can be scanned at all RE-MEASURED 2026-12-11: still does not resolve. Genuinely outstanding.",
-      "since": "2026-12-10"
+      "done": "2026-12-10",
+      "text": "The offer - ANSWERED BY LUTAN 2026-12-10: BOTH. A 3MF carrying the per-layer filament assignment for a shelter with an AMS printer, AND a documented single-colour fallback - recessed code, filled with paint - for anyone else. Tags posted at cost stays on offer alongside. NOTE: the single-colour fallback needs its own scan test and a hand-finishing step; it is not proven by the AMS prints"
     },
     {
       "state": "buildable",
@@ -585,8 +584,10 @@
       "text": "RE-MEASURE WHETHER THE EIGHT NAMES ACTUALLY FAIL, BEFORE ASKING ANYONE TO SHORTEN ANYTHING. Lutan, 2026-12-10, asked to choose between shortening them and accepting them small: *\"We agreed to use a shelter Id not name so we should have room\"* - he is challenging the premise, not picking an option. The short-code route was chosen after the figures in this item were taken (29x29 modules at 2.24 mm against a UUID's 37x37 at 1.76 mm), so the code is COARSER and may leave more plate for the name than the dev run assumed. Re-run the layout for E9, E19, E30, E42, E45, E48, E51 and E60 at the current code width and say whether any still falls below the 6 mm minimum. If none do, this question is closed and no name is shortened. If some do, bring back the actual list and the millimetres"
     },
     {
-      "done": "2026-12-10",
-      "text": "The offer - ANSWERED BY LUTAN 2026-12-10: BOTH. A 3MF carrying the per-layer filament assignment for a shelter with an AMS printer, AND a documented single-colour fallback - recessed code, filled with paint - for anyone else. Tags posted at cost stays on offer alongside. NOTE: the single-colour fallback needs its own scan test and a hand-finishing step; it is not proven by the AMS prints"
+      "state": "lutan",
+      "text": "SAME PRESS AS #tgdom.1 - do it once, tick both. Add tg.cooperjaidee.org as a Worker route or custom domain in Cloudflare for production (MEASURED 2026-12-10: tg.cooperjaidee.org does not resolve, so this is genuinely outstanding)",
+      "detail": "Step 1 of the deploy order in docs/decisions/2026-12-10-tag-host-serves-tags.md: a *.cooperjaidee.org wildcard may already cover it. Then the Worker and app deploy (the production one is his), and only then print. Until the host answers, no printed tag can be scanned at all RE-MEASURED 2026-12-11: still does not resolve. Genuinely outstanding.",
+      "since": "2026-12-10"
     },
     {
       "state": "lutan",
@@ -685,9 +686,8 @@
     },
     {
       "state": "buildable",
-      "text": "Then build it, and prove it on one record before generalising to the other five…",
+      "text": "Build it, and prove it on one record before generalising to the other five…",
       "detail": "Then build it, and prove it on one record before generalising to the other five types",
-      "blockedBy": "wpubl.1",
       "since": "2026-12-09"
     }
   ],
@@ -705,9 +705,8 @@
     },
     {
       "state": "buildable",
-      "text": "Then build part A (a time of day on an event) and part B, riding on A's…",
+      "text": "Build part A (a time of day on an event) and part B, riding on A's…",
       "detail": "Then build part A (a time of day on an event) and part B, riding on A's migration",
-      "blockedBy": "evart.1",
       "since": "2026-12-09"
     },
     {
@@ -976,6 +975,12 @@
       "text": "Decide where the 20 bills typed 'Vehicle costs' belong, now it is a parent that holds no bills",
       "detail": "Lutan 2026-12-12: sort them by description. 19 are Vehicle Repairs, 1 Vehicle Fees, on UAT and in the converter. Re-run the converter before the production load: the file written earlier still says Vehicle costs.",
       "done": "2026-12-12"
+    },
+    {
+      "state": "buildable",
+      "text": "Reconcile the load against the quarantine ceiling measured 2026-12-11: 173 general bills, 288,339 THB, 6.2% of the file's 4,631,478",
+      "since": "2026-12-11",
+      "detail": "Measured 2026-12-11 against the import file and the receipts, not against a document. GENERAL bills, 977 in the import file: 785 named across 53 suppliers, 173 quarantined across 34 receipt spellings, 19 still open on the last-names sheet - so the quarantine ceiling is 192 if none of those 19 can be named. The 173 are worth 288,339 THB of the file's 4,631,478, which is 6.2%, and that proportion matters more than the count: the pile is 18% of the bills but 6% of the money, because a receipt with no shop name on it is usually a small cash purchase. SEPARATELY, and not part of that number, 11 UTILITY bills (13,465 THB) cannot be placed from their address at all - they are PEA San Pa Tong electricity and reconnection fees with no property in them, listed in the converter's own .unplaced.csv. Their practical fate is the same as quarantine, so the honest whole-file figure is 184 of 1,133 rows, 16%, needing a person. One reconciliation worth keeping: a naive per-receipt count gives 175 rather than 173, and the two extra are the water bills at 'Mae Wang, Chiang Mai' - a Location string shared by one general bill and two utility ones, which is why the supplier review counts 1 there."
     }
   ],
   "mtred": [
@@ -1275,12 +1280,6 @@
       "since": "2026-12-11",
       "detail": "Two utilities, electricity and water, across four properties, and NOT one account per property: three water references were found at one village (no 2350/2351/2352). premises_id must be right or a row naming both place and account is rejected as accountElsewhere. RE-AIMED 2026-12-11: this pointed at a task that has been folded into the one Director session (the paint shop's identity, and which house is which). It now points at that session, which is the truthful dependency - neither the properties nor the accounts can be created until she has answered.",
       "blockedBy": "bbase.1"
-    },
-    {
-      "state": "buildable",
-      "text": "The quarantine pile is 173 general bills and 288,339 THB today; hold that figure as the number the import has to account for",
-      "since": "2026-12-11",
-      "detail": "Measured 2026-12-11 against the import file and the receipts, not against a document. GENERAL bills, 977 in the import file: 785 named across 53 suppliers, 173 quarantined across 34 receipt spellings, 19 still open on the last-names sheet - so the quarantine ceiling is 192 if none of those 19 can be named. The 173 are worth 288,339 THB of the file's 4,631,478, which is 6.2%, and that proportion matters more than the count: the pile is 18% of the bills but 6% of the money, because a receipt with no shop name on it is usually a small cash purchase. SEPARATELY, and not part of that number, 11 UTILITY bills (13,465 THB) cannot be placed from their address at all - they are PEA San Pa Tong electricity and reconnection fees with no property in them, listed in the converter's own .unplaced.csv. Their practical fate is the same as quarantine, so the honest whole-file figure is 184 of 1,133 rows, 16%, needing a person. One reconciliation worth keeping: a naive per-receipt count gives 175 rather than 173, and the two extra are the water bills at 'Mae Wang, Chiang Mai' - a Location string shared by one general bill and two utility ones, which is why the supplier review counts 1 there."
     },
     {
       "text": "FOUR supplier names the import map uses do not exist on production and would reject rows: Namping (prod has 'Nam Ping'), PetMart (prod has 'Pet Mart' - the 2026-12-11 rename was made in the map and not on production), Wualai pet shop (two candidates, 'Wualai Agricultural' or 'Pet Shop Co' - Lutan's call), and Changnoi Vet Clinic (nothing close; a real clinic in the vet re-map set). Found 2026-12-12 when Lutan stopped the UAT stream inventing them to fill gaps - which would have made UAT pass and production fail -- FIXED BY LUTAN THE SAME DAY on production: Nam Ping -> Namping, Pet Mart -> PetMart, Wualai Agricultural -> Wualai pet shop, and Changnoi Vet Clinic now present. Re-measured after: 0 of the map's 60 names absent, 62 rows, 0 archived, no two names colliding. The UAT mirror and reload then ran 977/977",
@@ -1607,11 +1606,18 @@
       "done": "2026-12-12"
     },
     {
-      "text": "Put each shelter's own logo in its release email, inlined (CID or data: URI), once the send path is shown to carry an attachment",
+      "text": "Establish whether the live send binding carries an inline attachment at all - until that is known there is nothing for anyone to decide",
+      "state": "buildable",
+      "since": "2026-12-12",
+      "detail": "env.RELEASE_MAIL.send({from,to,subject,text,html}) in worker/release-mail.mjs takes five fields and nothing in this repo shows the live binding accepting an attachment; only miniflare's local simulator models inline attachments, and the field names are unverified. That is a measurement, not an opinion, and it decides the whole question: if an inline logo can be sent, the answer Lutan already gave stands and it is simply built. Nothing sends unless RELEASE_MAIL_ENV is exactly UAT or Production, so say how it was measured."
+    },
+    {
+      "text": "ONLY IF the binding cannot carry one: decide whether changing how release mail is sent is worth a shelter's own logo",
       "state": "decision",
       "by": "lutan",
       "since": "2026-12-12",
-      "detail": "Routing shipped with the product mark's URL unchanged. env.RELEASE_MAIL.send({from,to,subject,text,html}) in worker/release-mail.mjs has no attachment field and nothing in this repo shows the live binding accepts one (only miniflare's local simulator models inline attachments with a content id; field names unverified). Changing the send mechanism touches deliverability and Cloudflare's verified-destination limit, so it is his call. Gmail stripping data: URIs is a prior, not a measurement."
+      "detail": "Lutan's answer of 2026-12-12 is already recorded and is NOT in question: inline the logo (CID or data: URI) rather than render the mail as an image. This task exists only for the one case that answer does not cover - the send mechanism itself having to change, which touches deliverability and Cloudflare's verified-destination limit. If task 1 says the binding carries an attachment, tick this without asking him.",
+      "blockedBy": "rmaud.1"
     }
   ],
   "uatrf": [
