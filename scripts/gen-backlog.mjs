@@ -16,7 +16,7 @@ const md = readFileSync(`${REPO}/docs/backlog.md`, "utf8");
 // Waiting state and stable names (#bkwai). The tag is machine-readable and is STRIPPED from the
 // rendered body: this page escapes HTML, so a left-in comment would print as clutter.
 import { stripTag } from "./lib/backlog-waiting.mjs";
-import { parseTasks, openTasks, derivedState, stateLabel } from "./lib/backlog-tasks.mjs";
+import { parseTasks, openTasks, derivedState, stateLabel, refLabel } from "./lib/backlog-tasks.mjs";
 let NAMES = {};
 try { NAMES = JSON.parse(readFileSync(`${REPO}/docs/backlog-names.json`, "utf8")); } catch { /* page still renders without names */ }
 // Stories and tasks (2026-12-09): an item's state is the state of its first open task, never typed.
@@ -139,7 +139,7 @@ function itemHtml(item, idPrefix) {
       if (t.done) return `<li class="t tdone"><span class="tick">✓</span><s>${inline(t.text)}</s> <em>done ${esc(t.done)}</em></li>`;
       n++;
       return `<li class="t"><span class="tn">${n}</span><span class="wstate w-${esc(t.state)}">${esc(stateLabel(t))}</span><span class="tt">${inline(t.text)}</span>` +
-        (t.blockedBy ? `<em class="blk">blocked by #${esc(t.blockedBy)}</em>` : "") + `</li>`;
+        (t.blockedBy ? `<em class="blk">blocked by #${esc(refLabel(TASKS, t.blockedBy))}</em>` : "") + `</li>`;
     }).join("") + `</ol>`;
   })();
   const detailList = (() => { const ds = ((itemId && TASKS[itemId]) || []).filter((t) => !t.done && t.detail); return ds.length ? `<ul class="tdetail">` + ds.map((t) => `<li><b>${inline(t.text)}</b> ${inline(t.detail)}</li>`).join("") + `</ul>` : ""; })();
