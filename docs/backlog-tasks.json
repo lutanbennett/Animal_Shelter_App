@@ -1838,35 +1838,6 @@
       "detail": "This is the whole risk in the item and it is invisible everywhere except Excel on Windows: a BOM-less UTF-8 CSV reads clean in VS Code, in Numbers and in a browser, and mangles in Excel. Open it in Excel and read a Thai note back."
     }
   ],
-  "frpar": [
-    {
-      "text": "A reviewable script, dry run first: create a Partner contact per friend, repoint the same shelter_friends row, delete the orphaned supplier - refusing any supplier with a branch, an account or a bill",
-      "done": "2026-12-12"
-    },
-    {
-      "text": "Run it on production and read back that all four friends still publish with their blurbs, logos and Thai translations intact",
-      "done": "2026-12-12"
-    },
-    {
-      "text": "Get scripts/move-partner-friends.mjs into the repo with its test plan - it ran from the planner's working copy, which was right for getting it done and is not where it should live",
-      "done": "2026-12-12"
-    },
-    {
-      "text": "Open the friend wizard already filtered to where it was clicked from: Partner when it comes from Contacts, Supplier when it comes from Suppliers. The explanatory hint and the type filter already exist - do not add another",
-      "state": "buildable",
-      "since": "2026-12-12"
-    },
-    {
-      "text": "One home for Shelter Friends: adding and removing happen only in Shelter Friends. The contact hub and the supplier page keep a read-only tag showing the organisation is a Friend, and lose Make and Remove",
-      "state": "buildable",
-      "since": "2026-12-12"
-    },
-    {
-      "text": "Contacts: the archived count must apply the same Vendor filter as the list, so 14 hidden does not reveal 1",
-      "state": "buildable",
-      "since": "2026-12-12"
-    }
-  ],
   "epcpt": [
     {
       "text": "Show done-over-total TASKS beside each epic heading, with the denominator written out, not a bare percentage",
