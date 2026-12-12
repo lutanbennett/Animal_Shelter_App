@@ -1480,22 +1480,5 @@
       "state": "buildable",
       "since": "2026-12-11"
     }
-  ],
-  "supdp": [
-    {
-      "text": "Catch the unique violation in createSupplier and updateSupplier and show a plain message naming the supplier that holds the name",
-      "state": "buildable",
-      "since": "2026-12-11"
-    },
-    {
-      "text": "Word the archived case separately - the clashing row is invisible to the user - and point at restoring it",
-      "state": "buildable",
-      "since": "2026-12-11"
-    },
-    {
-      "text": "Prove both ways in by driving the screen: a new supplier with a taken name, and a rename onto another name",
-      "state": "buildable",
-      "since": "2026-12-11"
-    }
   ]
 }
