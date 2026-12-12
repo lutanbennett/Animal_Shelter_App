@@ -1438,27 +1438,6 @@
       "blockedBy": "bwmrt.2"
     }
   ],
-  "skind": [
-    {
-      "since": "2026-12-11",
-      "text": "Schema PR: a supplier_kinds join table, additive, nothing reading it yet",
-      "done": "2026-12-12",
-      "detail": "supplier_kinds (shelter_id, supplier_id, kind_id), unique on (supplier_id, kind_id), policies resolving through has_permission() as 0510 did - read by the screens that already name a supplier, write on suppliers.directory - plus 0392's three restrictive per-shelter policies and the record_audit trigger. A JOIN TABLE RATHER THAN AN ARRAY COLUMN: the kind then carries a real foreign key to bill_kinds, so an archived or renamed kind cannot leave a dangling id behind, and 'which suppliers sell Food' is a query rather than a scan. Additive and re-runnable; nothing reads it until the app half. #bkmak CLOSED 2026-12-11 and this item now carries the whole subject: the fault is fixed and what remains is the better model."
-    },
-    {
-      "state": "buildable",
-      "since": "2026-12-11",
-      "text": "The multi-select on the supplier form, gated on suppliers.directory as the rest of that screen is",
-      "detail": "A supplier with NO kinds selected must keep meaning 'everywhere', exactly as a blank bill_accounts.kind_id does today - otherwise every existing supplier disappears from every list the moment this ships. That is the one way this change could break the screen, so it is the first thing to test. MOVED INTO THE STRUCTURE WORK 2026-12-12 ON HIS INSTRUCTION, after he looked for the multi-select and could not find it: the table exists on dev and nothing reads it. It now waits on #bdsln's one-bill-path design, because that design decides whether a kind is a fact about the whole bill or about each of its lines, and therefore what this picker is narrowing. Note for whoever builds it: #sfind's type filter on the suppliers list waits on THIS task, so it inherits the same wait.",
-      "blockedBy": "bdsln.1"
-    },
-    {
-      "state": "buildable",
-      "since": "2026-12-11",
-      "text": "Read it in BillsInbox and UtilityForm, keeping #2296's optgroup as the escape hatch",
-      "detail": "KEEP THE GROUPING THAT SHIPPED IN #2296 - accounts for other kinds listed below under 'Set up for another kind of bill' - because that is what stops this becoming the hiding fault one level up. What his change does is make that group SHORT: today it is every other supplier the shelter has, and afterwards it is only the genuinely unlikely ones. It also settles #2296's own found-not-fixed note on src/app/bills/utilities/UtilityForm.tsx:45, which narrows its list the same way and was left 'for the planner to decide': with kinds on the supplier, a utility account keyed to a utility type is narrowing on a fact the supplier declared rather than on a guess."
-    }
-  ],
   "trord": [
     {
       "text": "Render TranslationQueue above ProductSiteTranslations, so the counts and the ?show= filter are the first thing on the page",
@@ -1885,8 +1864,7 @@
       "state": "buildable",
       "since": "2026-12-12",
       "text": "Filter by type, reading supplier_kinds, with \"not declared\" matching every type",
-      "blockedBy": "skind.1",
-      "detail": "Blocked on `#skind`'s multi-select (`skind.1`), which is what puts rows in `supplier_kinds` - `0523` is the schema only and nothing writes it, so this filter would match nobody if built first. When it is built: no row for a supplier means it issues every kind, so it must match whichever type is chosen, never be excluded. Worth showing the declared kinds on the row too, so the filter's result is explicable without opening each supplier."
+      "detail": "Unblocked 2026-12-12: #skind's multi-select writes supplier_kinds. No row for a supplier means it issues every kind, so it must match whichever type is chosen, never be excluded. The list page already loads each row's declared kinds (kind_ids) and shows them."
     }
   ],
   "bdsln": [
