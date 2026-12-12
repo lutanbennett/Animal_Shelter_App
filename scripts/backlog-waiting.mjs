@@ -13,7 +13,7 @@
  */
 import { readFileSync } from "node:fs";
 import { openItems } from "./lib/backlog-waiting.mjs";
-import { parseTasks, openTasks, derivedState, stateLabel } from "./lib/backlog-tasks.mjs";
+import { parseTasks, openTasks, derivedState, stateLabel, refLabel } from "./lib/backlog-tasks.mjs";
 
 const args = process.argv.slice(2);
 const opt = (k) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : null; };
@@ -26,7 +26,7 @@ const rows = [];
 for (const it of items) {
   openTasks(tasks[it.id] || []).forEach((t, i) => rows.push({
     id: it.id, n: i + 1, name: names[it.id] || "(unnamed)", state: t.state, by: t.by, since: t.since,
-    text: t.text, blockedBy: t.blockedBy, ofWho: t.state === "decision" ? t.by : t.state,
+    text: t.text, blockedBy: t.blockedBy && refLabel(tasks, t.blockedBy), ofWho: t.state === "decision" ? t.by : t.state,
   }));
 }
 const show = (r) => `  #${r.id}.${r.n}  ${r.name}: ${r.text}  [${stateLabel(r)}, since ${r.since}${r.blockedBy ? `, blocked by #${r.blockedBy}` : ""}]`;
