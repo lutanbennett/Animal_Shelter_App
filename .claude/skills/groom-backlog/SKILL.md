@@ -58,10 +58,9 @@ Each one is paid for by a real fault, named so nobody argues with it.
    with the options written in), a `person` that is really an `event`, a `parked` he has
    since re-raised, and — the quiet one — **a `parked` sitting FIRST while buildable work
    hides underneath it**, because the first open task sets the item's state.
-9. **Does every `blockedBy` still resolve, and does it still mean what it meant?** They are
-   numbered **by position among the OPEN tasks**, so every tick or insert silently re-aims
-   them. **Resolve each one to its target OBJECT before you edit anything, then rewrite the
-   numbers from where those objects ended up.** Two broke in one round without it.
+9. **Does every `blockedBy` still make sense?** It names a stable id (`<item>.t<n>`), so a tick or
+   insert cannot re-aim it and `check-backlog-tasks` refuses one naming nothing. A new task takes
+   the id one past its item's highest; never renumber or reuse one.
 10. **Is the claimed blocker real, and is it system work at all?** One task said it *"needs
     the shelter Drive credentials this folder lacks"*; the production dry run ran first time
     from the main checkout and reported nothing to do. And Lutan's own test, from `#chpap`:
