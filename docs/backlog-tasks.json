@@ -1023,22 +1023,14 @@
     },
     {
       "text": "Sample across a whole day before any config change",
-      "detail": "The hour showed a 29-minute episode that ended by itself at 16:12Z with nothing in the tunnel log, so a restart would have been credited with a coincidence. A day at a low rate shows whether episodes track the time of day. Writes to .local/.",
-      "state": "buildable",
-      "since": "2026-12-10"
+      "done": "2026-12-12",
+      "detail": "RAN 2026-12-10 20:44Z to 2026-12-11 18:26Z: 435 of 480 ticks, 1,740 requests, 22 of 24 local hours, ZERO failures. Ended early because the laptop restarted overnight, and release 0.56.0 restarted the three Pi app services at about 14:00Z, so it is two segments - but both effects are small next to what it settles. Data in .local/tnstl/day-2026-12-11.csv. Answer: no time-of-day effect, no recurrence, not a shared hop, not this PC."
     },
     {
-      "text": "Restart cloudflared, then set the tunnel to http2 if the stalls survive",
-      "detail": "Lutan's hands: cloudflared is in /etc and his passwordless sudo covers only lanna-care{,-test} restart and is-active. ONLY after the day-long sample, and only if episodes are still there: the hour of 2026-12-10 proved a restart would have been followed by a quiet half hour it did not cause. Compare a full day against a full day, never an hour. BLOCKED ON THE DAY-LONG SAMPLE 2026-12-11, and the interim reading argues against doing it at all: at 340 of 480 ticks the stalls are NOT simultaneous across hostnames (117 ticks with exactly one host slow, 4 with three or more), which is the evidence the shared-hop diagnosis rested on. It is his hands and it destroys the before-picture, so it waits for the finished sample.",
-      "state": "lutan",
-      "blockedBy": "tnstl.1",
-      "since": "2026-12-10"
-    },
-    {
-      "text": "Re-run the sampling and show the spikes gone",
+      "text": "Find why four sites on ONE Pi, through ONE tunnel, differ three-fold - cooperjaidee ~270ms against uat ~830ms, with production at ~640ms and a minimum of 83ms",
       "state": "buildable",
-      "blockedBy": "tnstl.2",
-      "since": "2026-12-10"
+      "since": "2026-12-12",
+      "detail": "THIS REPLACES THE RETIRED 'restart cloudflared, then http2' TASK, which aimed at a shared-hop cause the sample disproves. The spread is stable across both segments and every response is BYPASS on a route that reads nothing, so it is per-site request handling: four Next.js builds on one box, differing in what each does before answering. Worth knowing before optimising anything: production is 2.4x the product site on a route that does no work, and its own floor is 83ms, so the 640ms median is not a physical limit. Measure with the machine load beside every figure, and never while a stream is building (CLAUDE.md)."
     }
   ],
   "phorg": [
