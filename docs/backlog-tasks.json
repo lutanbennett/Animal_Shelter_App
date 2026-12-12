@@ -1784,14 +1784,16 @@
     },
     {
       "text": "Apply 0524 to production BEFORE the app half is deployed: the forms and actions on main already expect clinic_visits.on_site and its constraint, so a deploy without it breaks saving a visit",
-      "state": "buildable",
-      "since": "2026-12-12"
+      "done": "2026-12-12"
     },
     {
       "text": "Clear the 22 on-site visits and delete the pseudo-clinic on production - planner's, and only once the above has shipped",
-      "state": "buildable",
-      "since": "2026-12-12",
-      "blockedBy": "cvopt.1"
+      "done": "2026-12-12"
+    },
+    {
+      "text": "Watch for the next on-site visit being recorded with the tick rather than an invented clinic - the fault is only really closed when somebody uses it that way",
+      "state": "event",
+      "since": "2026-12-12"
     }
   ],
   "xlexp": [
