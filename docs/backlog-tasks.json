@@ -1728,12 +1728,12 @@
       "since": "2026-12-12"
     },
     {
-      "text": "Settle the pairing, checked against production clinic list: Novel same; CMCAH, Family Pet, Mae Wang unsure (recommended: CMCAH and Family Pet same as the look-alike supplier, Mae Wang new); file on the Desktop",
+      "text": "Settle the pairing (file on the Desktop): Novel same; CMCAH, Family Pet, Mae Wang, Siri unsure (recommended: CMCAH and Family Pet the same as the look-alike supplier, Mae Wang and Siri new); and the 22 on-site visits: no clinic, marked on-site (recommended), or name each clinic",
       "state": "buildable",
       "since": "2026-12-12"
     },
     {
-      "text": "Schema half: additive step (is_clinic, unique key, clinic details sub table), then the switch migration (mapping table, repoint clinic_visits, doctor_clinics, bulk_appointments, re-key translations, row rules), released with the app half; land #sdcrd first",
+      "text": "Schema half: additive step (is_clinic, unique key, clinic details sub table), then the switch migration (mapping table, repoint clinic_visits, doctor_clinics, bulk_appointments, re-key translations, row rules), released with the app half; land #sdcrd first; add clinic_visits.on_site and a check that every foreign key to the organisation carries the flag or is listed as supplier-side",
       "state": "buildable",
       "since": "2026-12-12",
       "blockedBy": "orgcl.1"
@@ -1745,7 +1745,7 @@
       "blockedBy": "orgcl.3"
     },
     {
-      "text": "Let a visit point at the bills that paid for it - a join table, not a column, because one invoice covers several animals; only safe once the organisation is single",
+      "text": "Reconcile the six visits that carry a cost, then let a visit point at the bills that paid for it - a join table, not a column, because one invoice covers several animals; only safe once the organisation is single",
       "state": "buildable",
       "since": "2026-12-12",
       "blockedBy": "orgcl.4"

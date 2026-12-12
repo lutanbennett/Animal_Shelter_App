@@ -17,6 +17,30 @@ There is no delete policy. So `#sdcrd` is confirmed: **`suppliers.directory` nei
 `clinics` select asks `clinics.list` (read); insert, update and delete ask `clinics.list` (edit).
 `clinics.list` is granted by the cards `contacts` (edit), `view_contacts` and `view_medical` (read).
 
+## Production, as the planner read it on 2026-12-12
+
+Two read-only checks, committed with this follow-up: `clinic-visit-costs` (prints money; keep its output out
+of the repo) and `clinic-visit-doctors` (counts). Production holds **6 clinics** and 97 visits; 6 visits carry a
+cost; no general bill of kind `vet_appointment` exists yet. Only Novel has doctors on file (2), and only 5 of
+its 38 visits name one, so **a doctor cannot be used to work out a clinic**. 22 visits sit on "LCA Onsite blood
+work", none naming a doctor, even as text.
+
+## Who provided the care and where it happened are two facts
+
+Lutan, 2026-12-12: *"The on-site visits are carried out by volunteers from clinics so they should be attached to
+the clinics."* So "LCA Onsite blood work" is **not an organisation**: it is a place standing in for a clinic,
+because a visit has nowhere to say where it happened.
+
+- **Add `clinic_visits.on_site boolean not null default false`.** `clinic_id` stays the organisation that gave
+  the care. A new on-site visit names the volunteer's clinic and ticks on-site.
+- **Not `premises`.** It lists the places bills are for. It would answer "which of our sites", which nobody has
+  asked; a `premises_id` can be added later if they do.
+- **The 22 old visits cannot be re-pointed from the data**, and nothing infers it. Recommended: **no clinic,
+  marked on-site**, and the placeholder clinic row goes. `clinic_visits.clinic_id` is already nullable, a null
+  skips the composite key, and "clinic not recorded" is true. The others: a person says which clinic each
+  was (22 recollections going back months), or the placeholder stays as an organisation (untrue). The screens
+  must show a visit with no clinic properly; check that in the app half.
+
 ## 1. The un-tick rule
 
 **Chosen: the composite foreign key, with a generated column, and no trigger for this rule.**
@@ -43,6 +67,14 @@ generated column refused.
 - **Deeper records are covered.** `prescriptions`, `procedures`, `blood_tests` and `weight` reference only
   `clinic_visits` (checked in `pg_constraint`); one with no visit names no clinic at all. Archived visits are
   still rows, so they also block the un-tick.
+- Every table that reaches a clinic, by foreign key: `clinic_visits`, `doctor_clinics`, `bulk_appointments`
+  (direct); `prescriptions`, `procedures`, `blood_tests`, `weight` (through a visit); `prescription_rounds`
+  (through a prescription). `clinic_visit_id` is nullable on lab results and procedures, so one can exist with no
+  visit; today it then names no clinic.
+- **Lutan's rule covers clinical records not linked through a visit**, so a later table that names an
+  organisation directly must not escape. The schema half adds a read-only check, run in CI against the
+  migrations or on the database: **every foreign key to `<org>` either carries `clinic_flag` or is on a written
+  list of supplier-side tables.**
 - A doctor link blocks the un-tick too, even one marked left. That is intended: it is history.
 - The sub table deliberately does **not** carry the flag: its details are not a clinical record.
 
@@ -121,9 +153,12 @@ view with fewer columns instead of the table. The design recommends the plain ro
 
 ## 4. The pairing
 
+**Production's six clinics: only one (Novel) matches its supplier's spelling exactly.** That is the case against
+matching by name, measured. One (LCA Onsite) is not an organisation; the other four are unsure.
+
 A mapping file in the gitignored `.local/` (real names, public repo). Dev holds 5 clinics and only test
 suppliers, so dev alone pairs nothing; candidates were taken by hand from the production supplier sheet of
-2026-12-11. Counts: **5 clinics: 1 same** (stated by Lutan), **3 unsure**, **1 no match**.
+2026-12-11. Counts: **6 clinics: 1 same** (stated by Lutan), **4 unsure**, **1 not an organisation**.
 
 **No name is matched by code, and no name goes into a migration.** A script loads his answers into a mapping
 table `(clinic_id, org_id or null)`; the switch migration refuses to run while any `clinics` row has no entry.
@@ -143,13 +178,19 @@ For a matched clinic the repoint order matters: `clinic_visits_doctor_fk` points
 `doctor_clinics (clinic_id, doctor_id)`, so add the new links, move visits and bulk appointments, then delete
 the old links.
 
-## 5. The invoice's two homes (a view, not built)
+## 5. The invoice's three homes (a view, not built)
 
-Agreed with the planner: **money is always a bill**; a photo on a visit stays a photo; a visit later names the
-bills that paid for it through a join table `clinic_visit_bills (visit, bill)`, many to many, because one
-invoice covers several animals. Before building it, settle a **third** home noticed here:
-`clinic_visits.cost` (15 dev visits hold one). Recommendation: it stays an estimate or note per animal and is
-never added to bill totals. Whether any total adds it today was not checked.
+A general bill (`general_bills.amount`, the Bills figures and charts), **`clinic_visits.cost`** (`0053`, typed
+from the invoice, totalled per clinic on the clinic pages) and a bill photo on a visit. The first two are real
+money, and **nothing links them or notices the same invoice in both**.
+
+Recommended: **money is always a bill.** A visit names the bills that paid for it through
+`clinic_visit_bills (visit, bill)`, many to many, because one invoice covers several animals. The clinic pages
+then total the linked bills; `cost` stops being entered and is kept read-only as history. A photo stays a photo.
+The existing reconciliation is six visits, done by hand: find or enter the bill and link it. **Do it before the
+clinic vendors' imported bills are filed as vet appointments**, after which both sets would count the same
+spend. A visit's share of a shared invoice is not recorded by a join table; per-animal cost is lost unless the
+join carries an optional amount, to be settled when it is built.
 
 ## Open, and his: the table's name
 

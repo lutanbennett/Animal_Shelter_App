@@ -563,6 +563,45 @@ export const CHECKS = {
       ...r.duplicates.map((d) => `  SAME: ${d.names.join(" | ")}`),
     ],
   },
+  "clinic-visit-costs": {
+    asks:
+      "How much spend is already recorded on clinic visits themselves, rather than as bills? clinic_visits.cost (0053) is a baht figure typed in from the invoice after the visit, and the clinic hub totals it per clinic — so the same invoice can be counted there AND as a general bill, with nothing linking the two or detecting the double. Wanted to size what #orgcl has to reconcile before any organisation migration. PRINTS MONEY ON PURPOSE: the figure is the point. Keep its output out of PRs and test plans — this repo is public.",
+    sql: `select json_build_object(
+        'visits', (select count(*) from clinic_visits),
+        'withCost', (select count(*) from clinic_visits where cost is not null),
+        'total', (select coalesce(sum(cost), 0) from clinic_visits),
+        'first', (select to_char(min(appointment_date), 'YYYY-MM-DD') from clinic_visits where cost is not null),
+        'last', (select to_char(max(appointment_date), 'YYYY-MM-DD') from clinic_visits where cost is not null),
+        'byClinic', (select coalesce(json_agg(x order by x->>'name'), '[]'::json) from (
+              select json_build_object(
+                  'name', c.name,
+                  'visits', count(v.id),
+                  'withCost', count(v.cost),
+                  'total', coalesce(sum(v.cost), 0)) as x
+                from clinics c left join clinic_visits v on v.clinic_id = c.id
+               group by c.id, c.name) y),
+        'vetBills', (select count(*) from general_bills b join bill_kinds k on k.id = b.kind_id where k.key = 'vet_appointment'))`,
+    render: (r) => [
+      `${r.visits} clinic visit(s); ${r.withCost} carry a cost, totalling ${Number(r.total).toLocaleString()} THB${r.first ? ` (${r.first} to ${r.last})` : ""}`,
+      ...r.byClinic.map((c) => `  ${c.name}: ${c.visits} visit(s), ${c.withCost} with a cost, ${Number(c.total).toLocaleString()} THB`),
+      r.withCost
+        ? `${r.vetBills} general bill(s) of kind vet_appointment exist separately. NOTHING links the two sets: an invoice can be in both.`
+        : "No visit carries a cost, so there is only one set of books today.",
+    ],
+  },
+  "clinic-visit-doctors": {
+    asks: "For each clinic, how many of its visits name a doctor row (which itself belongs to a clinic) and how many name only free text? Counts only, no names. Wanted because the on-site visits are done by volunteers FROM clinics, so they should hang off the volunteer's own clinic, and we need to know whether that can be recovered from the data or needs a person (#orgcl).",
+    sql: `select coalesce(json_agg(json_build_object(
+          'name', c.name,
+          'visits', (select count(*) from clinic_visits v where v.clinic_id = c.id),
+          'withDoctorRow', (select count(*) from clinic_visits v where v.clinic_id = c.id and v.doctor_id is not null),
+          'freeTextOnly', (select count(*) from clinic_visits v where v.clinic_id = c.id and v.doctor_id is null and coalesce(btrim(v.doctor_name), '') <> ''),
+          'noDoctorAtAll', (select count(*) from clinic_visits v where v.clinic_id = c.id and v.doctor_id is null and coalesce(btrim(v.doctor_name), '') = ''),
+          'doctorsOnFile', (select count(*) from doctor_clinics dc where dc.clinic_id = c.id))
+        order by c.name), '[]'::json) from clinics c`,
+    render: (rows) => rows.map((c) =>
+      `${c.name}: ${c.visits} visit(s) — ${c.withDoctorRow} name a doctor on file, ${c.freeTextOnly} name a doctor only as text, ${c.noDoctorAtAll} name none; ${c.doctorsOnFile} doctor(s) on file`),
+  },
   "table-policy-commands": {
     asks: "For each public table with row security on, which commands (select/insert/update/delete) have no policy that can answer true for anyone? A policy counts as live when it resolves through has_permission(), is_admin() or a row test; one that only calls a function known to be false, or has no policy at all, does not. (Table and command names only.)",
     // RLS denies by default, so a command with no live policy is refused for everyone, Admin included (Admin's bypass runs inside
