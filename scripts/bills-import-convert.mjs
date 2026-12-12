@@ -43,12 +43,15 @@ export const KIND_FOR_CATEGORY = {
   "Building & hardware": "Materials and equipment",
   "General supplies": "Materials and equipment",
   Fuel: "Fuel",
-  Vehicle: "Vehicle costs",
+  Vehicle: "Vehicle Repairs", // or Vehicle Fees: see vehicleKind()
   "Police protection": "Police Protection",
   Unclassified: "Other",
 };
 /** Kinds the file needs that the shelter did not have on 2026-12-10 (production list read from Bills -> Settings). */
-export const KINDS_TO_ADD = ["Fuel", "Vehicle costs", "Vehicle Repairs", "Police Protection", "Other"];
+export const KINDS_TO_ADD = ["Fuel", "Vehicle costs", "Vehicle Repairs", "Vehicle Fees", "Police Protection", "Other"];
+
+/** "Vehicle costs" is a heading that holds no bills: a licence, registration, road tax or insurance charge is a fee, all else a repair. */
+export const vehicleKind = (description) => (/licen[cs]e fee|registration|road tax|insurance|ค่าธรรมเนียม|ภาษีรถ|ภาษีประจำปี|พ\.ร\.บ/i.test(description) ? "Vehicle Fees" : "Vehicle Repairs");
 const UTILITIES = "Utilities";
 
 // ---- reading ---------------------------------------------------------------------------------------------------------
@@ -307,7 +310,7 @@ export function convert(rows, { suppliers = new Map(), places = new Map(), only 
         bump(stat.covers, "NONE");
       }
     } else {
-      kind = KIND_FOR_CATEGORY[category];
+      kind = category === "Vehicle" ? vehicleKind(description) : KIND_FOR_CATEGORY[category];
       if (!kind) return void problem(`category "${category}" is not one of their nine`), void stat.dropped++;
       if (location) {
         supplierCount.set(location, (supplierCount.get(location) ?? 0) + 1);
