@@ -301,5 +301,7 @@
   "hdrsq": "Header awaits six things serially",
   "rmaud": "Release email audience",
   "uatrf": "Refresh UAT from production",
-  "kmove": "Move a bill kind between groups"
+  "kmove": "Move a bill kind between groups",
+  "uatgd": "Six scripts still refuse UAT",
+  "expac": "Expenses by month as accordion"
 }
