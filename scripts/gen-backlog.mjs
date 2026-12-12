@@ -280,8 +280,12 @@ const epicList =
   `<section id="epics">\n  <h2>Epics, in priority order</h2>\n` +
   `  <p class="lead">Between epics, the order is <strong>priority</strong>: the top one comes first. ` +
   `Inside an epic, the order of the stories is <strong>sequence</strong> (what gets built after what), ` +
-  `not importance.</p>\n  <ol class="epics">` +
+  `not importance. To change the order, ask in chat to move an epic up or down: ` +
+  `it is the order of the headings in <code>docs/backlog.md</code>.</p>\n  <ol class="epics">` +
   open
+    // An epic with no open stories is nothing to choose between (#epemp). Its section and nav
+    // entry stay: the heading is where the next story in that subject gets filed.
+    .filter((s) => epicStats(s).n > 0)
     .map((s) => {
       const { n, tasks } = epicStats(s);
       return `<li><a href="#${slug(s.name)}">${esc(s.name)}</a> <span class="count">${n} open${tasks ? ` · ${tasks}` : ""}</span></li>`;
