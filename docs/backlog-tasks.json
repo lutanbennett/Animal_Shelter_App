@@ -298,10 +298,9 @@
       "detail": "READ AT LAST ON 2026-12-11, in the delivered 0.56.0 release mail, and IT SHOWED THE PRODUCT MARK, NOT LANNA'S LOGO. This tick records that a delivered mail was finally read, which is what it asked; it does NOT record the logo appearing. See the task below for what the reading found."
     },
     {
-      "text": "The shelter-logo-on-mail feature is never reached by any mail that actually gets sent: decide whether to wire it up or to say in mail-logo.ts that the release mail deliberately wears the product mark",
-      "state": "buildable",
-      "since": "2026-12-12",
-      "detail": "MEASURED DURING RELEASE 0.56.0, 2026-12-11, the first time anyone has read a DELIVERED production release mail since this item shipped - which is precisely why the gap survived. THE MAIL carries <img src=\"https://lannacareforanimals.org/icon-192.png\">, the product mark, which is MAIL_LOGO_PATH, the fallback. LANNA HAS A LOGO: /login serves /api/shelter-logo?v=1rqDrC4EeXfVfA25igZRQJW6tCy2sE_-J and that route answers 200 image/png, so the feature had everything it needed and was simply not asked. CAUSE, read from the code rather than inferred from the mail: scripts/deploy.mjs:657 passes SITE_ORIGINS[envName] + MAIL_LOGO_PATH as the logoUrl and never calls shelterMailLogoUrl/chooseMailLogo; worker/trial-notice.mjs:111 does the same. The ONLY caller that chooses a shelter's own logo is src/app/api/auth/send-email/route.ts, and that route is DEAD on production because SEND_EMAIL_HOOK_SECRET and RESEND_API_KEY are both absent (re-measured 2026-12-11: 23 Worker secrets, neither among them). SO src/lib/mail-logo.ts AND ITS TESTS ARE CORRECT AND UNREACHED. This is NOT a regression and NO release note is false - 0.55.2's note promised the logo on SIGN-IN PAGES, which is true and was seen. EITHER ANSWER IS DEFENSIBLE and the second may be the better one: the release mail is from CooperJaidee about the product, so wearing the product mark is arguably correct - but then mail-logo.ts must SAY so, or the next person who reads a delivered mail files this again. TEST-PLAN CONSEQUENCE: shelter-logo-mail-route's pending line is ANSWERED but MUST NOT BE TICKED - the mail route was never exercised. release-mail-shared-layout IS closed: the delivered mail uses the shared layout, read in the HTML (cream #f7f4ee ground, white 600px card, orange #d97706 button, 'Sent by ... through CooperJaidee' footer)."
+      "text": "SUPERSEDED BY #rmaud: the shelter-logo-on-mail gap is the small half of the release email not knowing its audience, and is being built there",
+      "detail": "SUPERSEDED 2026-12-12, an hour after it was filed. Lutan read the delivered 0.56.0 mail, asked how it would work with multiple shelters and whether a product-level release should mail a shelter at all, and answered himself: 'Yes do a and b'. So the logo is one of five faults in one mail and splitting them would split one piece of work. The evidence that was here is now on #rmaud, which also carries the worktree. NOTHING IS LOST BY TICKING THIS ONE: chooseMailLogo() being correct, tested and uncalled is written down on #rmaud, as is the dead send-email route and the two missing Worker secrets. KEPT HERE because it is this item's business and not #rmaud's: shelter-logo-mail-route's pending line is ANSWERED but MUST NOT BE TICKED - the mail route was never exercised. release-mail-shared-layout IS closed: the delivered mail uses the shared layout, read in the HTML.",
+      "done": "2026-12-12"
     }
   ],
   "wsadd": [
@@ -1574,8 +1573,9 @@
   "lgcch": [
     {
       "text": "Make Cloudflare actually cache /api/shelter-logo - it already sends max-age=86400 and gets cf-cache-status DYNAMIC - then re-measure before touching anything else",
-      "state": "buildable",
-      "since": "2026-12-12"
+      "state": "stream",
+      "since": "2026-12-12",
+      "detail": "A stream is set up and waiting for Lutan to open it: worktree C:\\Development\\Animal_Shelter_logo-cache on claude/logo-cache, port 3002, brief written. The brief tells it to do the cache rule and RE-MEASURE BEFORE ANYTHING ELSE, and that finding the rest unnecessary is a good outcome. It is also told to leave the mail side (#rmaud), the choice of logo (#mlogo) and cloudflared (#tnstl, an artefact) alone."
     },
     {
       "text": "Re-measure after the cache rule: four runs cold and warm, with cf-cache-status beside every figure",
@@ -1588,6 +1588,12 @@
       "state": "buildable",
       "since": "2026-12-12",
       "blockedBy": "lgcch.2"
+    },
+    {
+      "text": "Establish whether a mail client's image proxy (Gmail via googleusercontent) means the origin is hit once per image rather than once per recipient",
+      "state": "buildable",
+      "since": "2026-12-12",
+      "detail": "Raised by the release manager and written into the #rmaud stream's brief as something NOT to design around until it is measured. It bears only on the MAIL case; the app's own pages, where Lutan sees the delay, are unaffected either way. #lgcch owns the caching fault and the #rmaud stream has been told not to fix it there, but to put any reading it gets into its PR body."
     }
   ],
   "hdrsq": [
@@ -1607,6 +1613,43 @@
       "state": "buildable",
       "since": "2026-12-12",
       "blockedBy": "hdrsq.1"
+    }
+  ],
+  "rmaud": [
+    {
+      "text": "A, the stopgap: send the release email under PRODUCT_NAMES instead of DEFAULT_SHELTER_NAMES - three lines, its own PR, lands first",
+      "state": "stream",
+      "since": "2026-12-12",
+      "detail": "A stream is set up and waiting for Lutan to open it: worktree C:\\Development\\Animal_Shelter_release-mail-audience on claude/release-mail-audience, port 3001, brief written. The stopgap is three lines and lands as its own PR before the rest."
+    },
+    {
+      "text": "B: a fourth note shape meaning product-administrator-only, keeping an untagged note as everyone",
+      "state": "buildable",
+      "since": "2026-12-12"
+    },
+    {
+      "text": "B: route one email per recipient class - product admins get product notes under the product's identity, each shelter's admins get their shelter's notes, name and logo",
+      "state": "buildable",
+      "since": "2026-12-12",
+      "blockedBy": "rmaud.2",
+      "detail": "DECIDED 2026-12-12: the shelter's logo goes in the message as a CID attachment or data: URI, NOT as a URL pointing at /api/shelter-logo - that route measured 1688-2779ms with cf-cache-status DYNAMIC on every run (#lgcch). Inlining removes the origin fetch per recipient entirely. Rendering the whole mail as an image was considered and rejected: it does not fix the fetch, and it breaks blocked-image clients, translation, phones and spam scoring. PREREQUISITE, UNVERIFIED, 2026-12-12: worker/release-mail.mjs:98 calls env.RELEASE_MAIL.send({from,to,subject,text,html}) - no attachment field, and nothing in that file mentions MIME. So CID inlining changes the relay interface, not the body. Gmail is also documented to strip data: URIs and the one live recipient is on Gmail. Establish which route works BEFORE writing the inline code, report it in the PR body, and if it cannot be done without changing how mail is sent, stop and ask Lutan - it touches deliverability and the verified-destination limit. If it needs his decision, ship the routing and the audiences with the logo URL unchanged rather than let the logo hold the stream up, and say in the PR body which was done."
+    },
+    {
+      "text": "B: a release whose notes are all product-level mails NO shelter at all - this is the acceptance test for his deeper question",
+      "state": "buildable",
+      "since": "2026-12-12",
+      "blockedBy": "rmaud.3"
+    },
+    {
+      "text": "B: filter each email's notes to its recipient, so the mail stops being the exception to /releases",
+      "state": "buildable",
+      "since": "2026-12-12",
+      "blockedBy": "rmaud.3"
+    },
+    {
+      "text": "Stop reading the role by name: find admins by roles.is_admin, not roles.key - it is against his own rule and it fails silently",
+      "state": "buildable",
+      "since": "2026-12-12"
     }
   ]
 }
