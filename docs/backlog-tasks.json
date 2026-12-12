@@ -951,6 +951,26 @@
       "since": "2026-12-11",
       "detail": "Lutan 2026-12-11: he wants to feed it back to the two people who did the categorising. Grow bills-import-convert.mjs's report.txt a tally section; it already keeps a problems map, a noSupplierName count and an unplaced.csv with reasons. Counts and a few examples only - the rows are financial data and the repo is public, so the forwarded copy goes on the Desktop. Group A (avoidable): 44 shops written more than one way across 425 bills, 156 bills naming a place not a shop, 94 naming an address, 77 rows with no date, 70 utility bills with the month unwritten, one TOTAL row. Group B (not their fault): 24 unreadable photographs, 11 utility addresses that cannot be placed, and the two category names OUR routing refuses. PART DONE 2026-12-11 (bills-supplier-map PR): report.txt now prints both groups, counted from the data, for everything except the 44-shops line (needs the filled map, task above) and the two category names. Still to do: those two, and the forwarded copy on the Desktop. MOVED TO #blimp 2026-12-11, grooming #bbase on his reading that it holds 'tasks out of sequence and potentially tasks that don't belong'. A retrospective on how the import went, so it belongs at the END of #blimp, not in the data that precedes it.",
       "blockedBy": "blimp.4"
+    },
+    {
+      "text": "Fix load-suppliers.mjs's stale UAT guard - line 24 still says 'There is no UAT database yet', untrue since 2026-11-06 - and its line 28 sanity check, which accepts only the production ref or a dev url",
+      "state": "buildable",
+      "since": "2026-12-12",
+      "detail": "Blocks the UAT rehearsal entirely: without it the 63 suppliers and 11 branches cannot be put on UAT, so every bill row would be rejected for an unknown supplier. UAT has had its own Supabase project since 2026-11-06 and has been live at uat.lannacare.org since 2026-11-08."
+    },
+    {
+      "text": "Upload the supplier list into UAT - the 63 suppliers and their 11 branches, on UAT's own shelter id - so the bills rehearsal has the base data the import joins to",
+      "state": "buildable",
+      "since": "2026-12-12",
+      "blockedBy": "blimp.6",
+      "detail": "HIS INSTRUCTION 2026-12-12, replacing a full production restore (#uatrf, which he parked the same day): \"we can replicate our steps in UAT to set it up (suppliers upload and a few bill types hand added)\". THE SPLIT: the SUPPLIERS are a script run (this task), the BILL KINDS are four he adds by hand in Bills -> Settings. THE FOUR KINDS, with their parents, read from scripts/bills-import-dryrun.mjs:31 which already models the intended shape - 'Vehicle costs' (top level), 'Fuel' (CHILD of Vehicle costs), 'Vehicle Repairs' (CHILD of Vehicle costs), 'Police Protection' (top level). 'Other' is the fifth name in KINDS_TO_ADD but 0416 already seeds it for a new shelter, so it should be there; check rather than assume. SPELLING IS LOAD-BEARING AND INCONSISTENT: bills-import-convert.mjs:36 says 'Exact labels: the importer matches names exactly', and the labels are 'Vehicle costs' (small c), 'Vehicle Repairs' (big R), 'Police Protection' (both big), 'Fuel'. Three of these are what blimp.1's 36 rejected rows are about. BLOCKED ON THE STALE GUARD: load-suppliers.mjs:24 still refuses --env uat, and its line 28 accepts only the production ref or a dev url. UAT is also its own shelter id, so the suppliers must be created there, not copied."
+    },
+    {
+      "text": "Load the bills into UAT and have Lutan review the shape there BEFORE any production import",
+      "state": "buildable",
+      "since": "2026-12-12",
+      "detail": "His own ask, 2026-12-12. Note UAT ships only a RELEASED main (scripts/pi/deploy-pi.sh guards uat as it guards production), so the importer work must be in a release first. If he wants the shape sooner, test.lannacare.org is unguarded and takes any branch - at the cost of putting real financial data in the dev database every stream shares.",
+      "blockedBy": "blimp.7"
     }
   ],
   "mtred": [
@@ -1010,9 +1030,14 @@
       "done": "2026-12-11"
     },
     {
-      "state": "buildable",
-      "text": "Apply the rule to the breaches in docs/date-inputs-audit.md: (A) 23 required dates that start at today become blank; (B) make Event date, Project date, Maintenance-bill date required in form AND save; (D) stop the server turning an empty bill date into today (maintenance bills only; leave #bdate). Resident photo dates (PhotoUploader, PhotoGallery, UploadCentre) keep today. Optional-by-meaning fields in section C wait for his ruling.",
-      "since": "2026-12-10"
+      "text": "Apply the rule to the breaches in docs/date-inputs-audit.md (A, B, D)",
+      "done": "2026-12-12"
+    },
+    {
+      "state": "decision",
+      "by": "lutan",
+      "text": "Rule on section C of docs/date-inputs-audit.md: optional-by-meaning dates (event end, prescription/diet end, microchip, shelter friend, appeal deadline, drive close, clinic report, delivery earlier date, maintenance due) and the linked-visit prefill",
+      "since": "2026-12-12"
     }
   ],
   "tnstl": [
@@ -1452,23 +1477,6 @@
       "detail": "HIS HANDS, and it cannot be delegated: production sign-in is Google-only, so no session can sign in as a production user to press it. Everything else is done - the code merged in PR 2303 and 0522 is applied to production by release 0.56.0 (verified: 523 applied, 0 pending against eb2d4c5bd). WHAT TO EXPECT: the page should stop listing the 26 trial-1 rows entirely, because 0522 filters the view the screen reads. Six open rows are Lanna own (1 site page, 2 shelter friends, 3 fundraising events) and those should save. IF A LANNA ROW STILL REFUSES, something else is in play and the item reopens - that is the whole reason this step is not being ticked on reasoning."
     }
   ],
-  "supdp": [
-    {
-      "text": "Catch the unique violation in createSupplier and updateSupplier and show a plain message naming the supplier that holds the name",
-      "state": "buildable",
-      "since": "2026-12-11"
-    },
-    {
-      "text": "Word the archived case separately - the clashing row is invisible to the user - and point at restoring it",
-      "state": "buildable",
-      "since": "2026-12-11"
-    },
-    {
-      "text": "Prove both ways in by driving the screen: a new supplier with a taken name, and a rename onto another name",
-      "state": "buildable",
-      "since": "2026-12-11"
-    }
-  ],
   "trxid": [
     {
       "text": "Change #trxsh to #trsav in readonly-checks.mjs:811 and en.ts:9888, and grep for any other occurrence",
@@ -1597,6 +1605,44 @@
       "text": "Stop reading the role by name: find admins by roles.is_admin, not roles.key - it is against his own rule and it fails silently",
       "state": "buildable",
       "since": "2026-12-12"
+    }
+  ],
+  "uatrf": [
+    {
+      "text": "Decide what a refresh carries: production identities in auth or UAT re-seeded with its own, and whether contact emails are scrubbed on the way in",
+      "state": "parked",
+      "since": "2026-12-12",
+      "detail": "PARKED BY LUTAN 2026-12-12, the same day it was filed: \"Not super urgent as we can replicate our steps in UAT to set it up (suppliers upload and a few bill types hand added).\" So the BILLS rehearsal does not wait on this - the supplier list is uploaded by script (#blimp) and the four missing bill kinds are hand-added by him. THE ITEM IS NOT WRONG AND MUST NOT BE QUIETLY DROPPED: UAT has had no refresh path since it went live on 2026-11-08, docs/decisions/2026-11-06-uat-own-database.md still carries a section headed 'Not done: the data half', and his own reason for having UAT is to test against relatively real data. Replicating the steps by hand works for one rehearsal and does nothing about the staleness. The one genuinely open question, and it shapes the tooling rather than following it. A test environment that can mail a real contact is the way this goes wrong. Record the answer, and record that he chose a second copy of real personal data knowingly."
+    },
+    {
+      "text": "Build the restore path into the UAT Supabase project - nothing does this today; restore-rehearsal.mjs only targets a throwaway local Postgres",
+      "state": "buildable",
+      "since": "2026-12-12",
+      "blockedBy": "uatrf.1"
+    },
+    {
+      "text": "Remap shelter_hosts to uat.lannacare.org as the LAST step of any refresh, or UAT resolves to no shelter and every list reads empty",
+      "state": "buildable",
+      "since": "2026-12-12",
+      "blockedBy": "uatrf.2"
+    },
+    {
+      "text": "Settle what happens to Drive file ids, since restored rows name files in production's Drive and UAT has its own copy",
+      "state": "buildable",
+      "since": "2026-12-12",
+      "blockedBy": "uatrf.2"
+    },
+    {
+      "text": "Replay the grants with restore-grants.mjs --env uat and prove the result, since it already supports this and exists because grants do not survive a restore",
+      "state": "buildable",
+      "since": "2026-12-12",
+      "blockedBy": "uatrf.2"
+    },
+    {
+      "text": "Make it repeatable and write the runbook: one command that is his (the age key), everything else automatic, and say how often it should run",
+      "state": "buildable",
+      "since": "2026-12-12",
+      "blockedBy": "uatrf.3"
     }
   ]
 }

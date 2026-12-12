@@ -79,7 +79,7 @@ export function BloodTestForm({
       const match = clinicVisits.find((a) => a.id === preselectedClinicVisitId);
       if (match) return visitDate(match);
     }
-    return todayIso();
+    return "";
   });
   const uploads = useDeferredUploads();
   const tabHref = `/residents/${residentId}/blood-tests`;

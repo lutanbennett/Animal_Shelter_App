@@ -151,7 +151,7 @@ export function PrescriptionForm({
   const [startDate, setStartDate] = useState(() => {
     if (initial) return initial.start_date;
     if (preselectedVisit) return visitDate(preselectedVisit);
-    return todayIso();
+    return "";
   });
   const [endDate, setEndDate] = useState(initial?.end_date ?? "");
 

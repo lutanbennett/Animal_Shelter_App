@@ -265,7 +265,6 @@ export function ImmunizationForm({
               id="dateAdministered"
               name="dateAdministered"
               required
-              defaultValue={todayIso()}
               max={todayIso()}
               className="rounded border border-border bg-surface px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/40"
             />

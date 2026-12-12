@@ -170,7 +170,6 @@ export function RehomeForm({
               required
               min={current.since ? todayIso(new Date(current.since)) : undefined}
               max={today}
-              defaultValue={today}
               className={inputClass}
             />
           </div>

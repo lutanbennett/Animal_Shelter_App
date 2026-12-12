@@ -17,7 +17,7 @@ export default async function NewReelPage() {
     <main className="flex min-w-0 flex-1 flex-col gap-4 p-4 md:p-6">
       <BackLink href="/reels">{t.reels.page.back}</BackLink>
       <h1 className="text-2xl font-semibold text-foreground">{t.reels.form.newTitle}</h1>
-      <ReelForm mode="new" initial={{ description: "", dateTaken: today }} today={today} canTag={can(perms, "resident.who_and_where", "read")} />
+      <ReelForm mode="new" initial={{ description: "", dateTaken: "" }} today={today} canTag={can(perms, "resident.who_and_where", "read")} />
     </main>
   );
 }

@@ -94,7 +94,7 @@ export function AdoptionUpdateForm({
   const sectionHref = `/residents/${residentId}/adoption-updates`;
 
   const [savedId, setSavedId] = useState<string | null>(update?.id ?? null);
-  const [receivedOn, setReceivedOn] = useState(update?.received_on ?? today);
+  const [receivedOn, setReceivedOn] = useState(update?.received_on ?? "");
   const [senderId, setSenderId] = useState(
     update ? (update.sender_contact_id ?? "") : (defaultSenderId ?? ""),
   );

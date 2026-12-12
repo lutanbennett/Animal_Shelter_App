@@ -13,7 +13,6 @@ import { dietUnitLabel, sizeLabel } from "@/lib/i18n/enum-labels";
 import { formatAmount } from "@/lib/diets/servings";
 import { withUnit } from "@/lib/unit-list";
 import { lineAmount, type DietOption } from "@/lib/diets/recipes";
-import { todayIso } from "@/lib/format";
 import { OptionalDateInput } from "@/components/OptionalDateInput";
 import { DateInput } from "@/components/DateInput";
 
@@ -67,7 +66,7 @@ export function DietForm({
   const { t } = useI18n();
 
   const [dietPick, setDietPick] = useState(initial?.diet_id ?? "");
-  const [startDate, setStartDate] = useState(initial?.start_date ?? todayIso());
+  const [startDate, setStartDate] = useState(initial?.start_date ?? "");
   const [endDate, setEndDate] = useState(initial?.end_date ?? "");
 
   const selected = diets.find((diet) => diet.id === dietPick);
