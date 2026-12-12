@@ -966,10 +966,11 @@
       "detail": "Blocks the UAT rehearsal entirely: without it the 63 suppliers and 11 branches cannot be put on UAT, so every bill row would be rejected for an unknown supplier. UAT has had its own Supabase project since 2026-11-06 and has been live at uat.lannacare.org since 2026-11-08."
     },
     {
-      "text": "Load the base data onto UAT - suppliers, branches, premises, accounts - on UAT's own shelter id, since UAT is not a copy of production",
+      "text": "Upload the supplier list into UAT - the 63 suppliers and their 11 branches, on UAT's own shelter id - so the bills rehearsal has the base data the import joins to",
       "state": "buildable",
       "since": "2026-12-12",
-      "blockedBy": "blimp.10"
+      "blockedBy": "blimp.10",
+      "detail": "HIS INSTRUCTION 2026-12-12, replacing a full production restore (#uatrf, which he parked the same day): \"we can replicate our steps in UAT to set it up (suppliers upload and a few bill types hand added)\". THE SPLIT: the SUPPLIERS are a script run (this task), the BILL KINDS are four he adds by hand in Bills -> Settings. THE FOUR KINDS, with their parents, read from scripts/bills-import-dryrun.mjs:31 which already models the intended shape - 'Vehicle costs' (top level), 'Fuel' (CHILD of Vehicle costs), 'Vehicle Repairs' (CHILD of Vehicle costs), 'Police Protection' (top level). 'Other' is the fifth name in KINDS_TO_ADD but 0416 already seeds it for a new shelter, so it should be there; check rather than assume. SPELLING IS LOAD-BEARING AND INCONSISTENT: bills-import-convert.mjs:36 says 'Exact labels: the importer matches names exactly', and the labels are 'Vehicle costs' (small c), 'Vehicle Repairs' (big R), 'Police Protection' (both big), 'Fuel'. Three of these are what blimp.1's 36 rejected rows are about. BLOCKED ON THE STALE GUARD: load-suppliers.mjs:24 still refuses --env uat, and its line 28 accepts only the production ref or a dev url. UAT is also its own shelter id, so the suppliers must be created there, not copied."
     },
     {
       "text": "Load the bills into UAT and have Lutan review the shape there BEFORE any production import",
@@ -1654,10 +1655,9 @@
   "uatrf": [
     {
       "text": "Decide what a refresh carries: production identities in auth or UAT re-seeded with its own, and whether contact emails are scrubbed on the way in",
-      "state": "decision",
-      "by": "lutan",
+      "state": "parked",
       "since": "2026-12-12",
-      "detail": "The one genuinely open question, and it shapes the tooling rather than following it. A test environment that can mail a real contact is the way this goes wrong. Record the answer, and record that he chose a second copy of real personal data knowingly."
+      "detail": "PARKED BY LUTAN 2026-12-12, the same day it was filed: \"Not super urgent as we can replicate our steps in UAT to set it up (suppliers upload and a few bill types hand added).\" So the BILLS rehearsal does not wait on this - the supplier list is uploaded by script (#blimp) and the four missing bill kinds are hand-added by him. THE ITEM IS NOT WRONG AND MUST NOT BE QUIETLY DROPPED: UAT has had no refresh path since it went live on 2026-11-08, docs/decisions/2026-11-06-uat-own-database.md still carries a section headed 'Not done: the data half', and his own reason for having UAT is to test against relatively real data. Replicating the steps by hand works for one rehearsal and does nothing about the staleness. The one genuinely open question, and it shapes the tooling rather than following it. A test environment that can mail a real contact is the way this goes wrong. Record the answer, and record that he chose a second copy of real personal data knowingly."
     },
     {
       "text": "Build the restore path into the UAT Supabase project - nothing does this today; restore-rehearsal.mjs only targets a throwaway local Postgres",
