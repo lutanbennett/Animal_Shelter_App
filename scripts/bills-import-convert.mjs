@@ -194,7 +194,12 @@ export function readSupplierMap(path) {
       // The fourth disposition (a supplier AND the flag) is made impossible here: a marked row may not also carry a location.
       if (loc) throw new Error(`${path}: "${r[cFound]}" is marked ${NO_NAME_MARKER} but also has a supplier location`);
       if (r[cFound]) map.set(r[cFound], { noName: true });
-    } else if (r[cFound] && name) map.set(r[cFound], { name, location: loc, code: (cCode >= 0 ? r[cCode]?.trim() : "") ?? "", suburb: (cSub >= 0 ? r[cSub]?.trim() : "") ?? "" });
+    } else if (r[cFound] && name) {
+      // code and suburb are carried only when filled, so a map without them reads exactly as it always did.
+      const code = (cCode >= 0 ? r[cCode]?.trim() : "") ?? "";
+      const suburb = (cSub >= 0 ? r[cSub]?.trim() : "") ?? "";
+      map.set(r[cFound], { name, location: loc, ...(code ? { code } : {}), ...(suburb ? { suburb } : {}) });
+    }
   }
   return map;
 }

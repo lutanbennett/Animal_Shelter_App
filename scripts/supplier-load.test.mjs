@@ -21,6 +21,21 @@ test("a second run has nothing to create", () => {
 });
 test("bill_accounts are never planned, so kind_id stays null", () => {
   const p = plan(readPairs(csv), none);
-  assert.deepEqual(Object.keys(p).sort(), ["accounts", "already", "locations", "suppliers"]);
+  assert.deepEqual(Object.keys(p).sort(), ["accounts", "already", "locations", "suppliers", "updates"]);
   assert.ok(p.accounts.every((a) => typeof a === "string"));
+});
+
+const withCodes = "location,bills,supplier name,supplier location,branch code,suburb\nA north,3,Acme Mart,North,00005,Hang Dong\nA north again,2,Acme Mart,Northern,00005,\nA south,1,Acme Mart,South,00002,Hang Dong\n";
+test("a branch code is the branch: one code is one location however it is spelt, two codes under one name are two", () => {
+  const pairs = readPairs(withCodes);
+  assert.equal(pairs.length, 2);
+  const p = plan(pairs, none);
+  assert.equal(p.locations.length, 2);
+  assert.deepEqual(p.accounts, ["Acme Mart — Hang Dong, North (00005)", "Acme Mart — Hang Dong, South (00002)"]);
+});
+test("a branch already there without its code or suburb is filled, never overwritten", () => {
+  const ex = { suppliers: [{ id: "a", name: "Acme Mart" }], locations: [{ supplier_id: "a", name: "North", branch_code: null, suburb: null }, { supplier_id: "a", name: "South", branch_code: "00099", suburb: "Elsewhere" }] };
+  const p = plan(readPairs(withCodes), ex);
+  assert.deepEqual(p.updates, [{ supplier: "Acme Mart", name: "North", branch_code: "00005", suburb: "Hang Dong" }]);
+  assert.equal(p.locations.length, 1); // 00002 is not the existing South (00099): a different code is a different branch
 });
