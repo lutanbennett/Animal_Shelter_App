@@ -1689,5 +1689,27 @@
       "since": "2026-12-12",
       "blockedBy": "uatrf.3"
     }
+  ],
+  "kmove": [
+    {
+      "state": "buildable",
+      "since": "2026-12-12",
+      "text": "Schema: let the tree nest more than two deep, and store each kind's behaviour on the kind itself",
+      "detail": "Two halves, both settled by Lutan 2026-12-12. DEPTH: addKind (src/app/bills/settings/actions.ts:167) refuses a parent that itself has a parent, so the tree is exactly two levels. He chose multi-level, because the first thing an accountant asks for is a third ('put Medical, Food and Cleaning under Operating costs'). Whatever depth is allowed, a cycle and a kind moved under its own descendant must both be refused, and the report's parent join has to cope with more than one level. BEHAVIOUR: today tailoringOf() in src/lib/bills/kinds.ts resolves a kind's form from its OWN key when the code knows it, and otherwise FROM THE NEAREST ANCESTOR IT KNOWS - so a shelter-created kind moved under medicine would silently start asking for a delivery form. His decision: the behaviour is chosen when the kind is created and travels with it wherever it is moved. Needs a back-fill of the eight known keys (vet_appointment visit, food delivery, medicine delivery, maintenance job, materials, cleaning_products, utilities, other general) so the current behaviour is written down rather than inferred."
+    },
+    {
+      "state": "buildable",
+      "since": "2026-12-12",
+      "blockedBy": "kmove.1",
+      "text": "The move itself: set, change or clear a kind's parent from Bills -> Settings",
+      "detail": "Nothing can re-parent an existing kind today: addKind takes a parent only at creation, renameKind changes the label alone, and nothing in src/ updates bill_kinds.parent_id. Gate it on whatever card the other kind actions already ask (allowed() in src/app/bills/settings/actions.ts) - this adds no new activity, so no new card. SAFE BY CONSTRUCTION, measured 2026-12-12: a bill records its kind_id and never its parent, so a move touches no bill and is instantly reversible; say so on the screen, because a shelter will hesitate otherwise. A kind's key is made once from its first label and never changes, so a move must not touch the key."
+    },
+    {
+      "state": "buildable",
+      "since": "2026-12-12",
+      "blockedBy": "kmove.2",
+      "text": "Subtotal the expenses report by parent, so a grouping is worth making",
+      "detail": "The reorganising half is already free: expense_report (0317, re-done in 0321) resolves the parent with a live left join on bill_kinds.parent_id, so a regroup redraws every past bill under the new structure with no migration. What is missing is the display - src/app/management/expenses/page.tsx:60 renders 'parent > child' as one label and subtotals nothing by parent. Until that exists, parents give longer labels rather than slicing, which is the measurement that stopped a plan to parent every kind on 2026-12-12."
+    }
   ]
 }
