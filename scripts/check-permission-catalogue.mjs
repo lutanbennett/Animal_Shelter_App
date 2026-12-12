@@ -256,7 +256,7 @@ const PINNED = {
   "/management/suppliers/new": { guards: ['requirePermission("suppliers.directory", "edit")'], decides: [] },
   "/management/suppliers/[id]/branches": { guards: ['requirePermission("suppliers.directory", "edit")'], decides: [] },
   "/suppliers/[id]": { guards: ['requirePermission("suppliers.directory", "read")'], decides: ["suppliers.directory", "friends.manage"] },
-  "/management/shelter-friends/[id]": { guards: ['requirePermission("friends.manage")'], decides: [] },
+  "/management/shelter-friends/[id]": { guards: ['requirePermission("friends.manage")'], decides: ["friends.manage"] },
   "/management/shelter-friends/new": { guards: ['requirePermission("friends.manage")'], decides: [] },
   "/management/cashflow/fixed-outgoings": { guards: ['requirePermission("reports.cashflow", "edit")'], decides: [] },
   "/management/clinics/[id]/doctors": { guards: ['requirePermission("clinics.doctors")'], decides: ["clinics.list", "clinics.list:read"] },

@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { contactMapSource, CONTACT_COLUMNS, type Contact } from "@/lib/contacts/contacts";
 import { addressMap } from "@/lib/contacts/map-preview";
 import { getT } from "@/lib/i18n/get-t";
+import { can } from "@/lib/permissions/can";
 import { requirePermission } from "@/lib/permissions/require";
 import { friendSubjectHref, SHELTER_FRIEND_COLUMNS, type ShelterFriend } from "@/lib/shelter-friends/friends";
 import { SUPPLIER_COLUMNS, type Supplier } from "@/lib/suppliers/suppliers";
@@ -15,7 +16,7 @@ import { ShelterFriendCard, type FriendSubject } from "../ShelterFriendCard";
  */
 export default async function ShelterFriendPage(props: PageProps<"/management/shelter-friends/[id]">) {
   const { id } = await props.params;
-  const { supabase } = await requirePermission("friends.manage");
+  const { supabase, perms } = await requirePermission("friends.manage");
   const { t } = await getT();
   const m = t.shelterFriends.manage;
 
@@ -55,6 +56,7 @@ export default async function ShelterFriendPage(props: PageProps<"/management/sh
         contact={subject}
         kind={kind}
         friend={friend}
+        canManageTranslations={can(perms, "friends.manage")}
         map={map}
         translations={{
           blurb: translation("blurb"),

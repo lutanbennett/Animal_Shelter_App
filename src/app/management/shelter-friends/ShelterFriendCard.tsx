@@ -80,6 +80,7 @@ export function ShelterFriendCard({
   contact,
   kind = "contact",
   friend,
+  canManageTranslations = false,
   map,
   translations,
 }: {
@@ -87,6 +88,8 @@ export function ShelterFriendCard({
   /** Whose profile this is: a contact (default) or a supplier. */
   kind?: FriendSubjectKind;
   friend: ShelterFriend;
+  /** friends.manage, what the translation panel's saves ask. */
+  canManageTranslations?: boolean;
   /** The contact's address as a map (map-preview.ts), for the preview when Map is ticked. */
   map: AddressMap | null;
   translations: Partial<Record<"blurb" | "help_kind" | "discount_note", TranslationRow>>;
@@ -320,7 +323,7 @@ export function ShelterFriendCard({
                   <TranslationPanel
                     key={translations[p.key]!.id + translations[p.key]!.updated_at}
                     row={translations[p.key]!}
-                    canManage
+                    canManage={canManageTranslations}
                     recordPath={`/management/shelter-friends/${friend.id}`}
                   />
                 )}
