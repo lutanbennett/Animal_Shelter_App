@@ -124,6 +124,43 @@ begin
   end if;
   reset role;
 
+  -- VAT (0527): worked out at 7/107, typed figures stand, and the lines must reconcile with the printed figure
+  set local role authenticated;
+  bill := save_bill('{"amount":1070,"vat_amount":70}', json_build_array(json_build_object('kind_id', k_mat, 'amount', 1070, 'vat_applicable', true))::jsonb);
+  select * into r from bill_lines where bill_id = bill;
+  if r.vat_amount <> 70 or r.vat_is_typed then raise exception 'VAT not worked out: %', r.vat_amount; end if;
+  -- tolerance: 1 baht passes, more is refused. 0.5% of a large VAT figure is the wider bound
+  perform save_bill('{"amount":1070,"vat_amount":71}', json_build_array(json_build_object('kind_id', k_mat, 'amount', 1070, 'vat_applicable', true))::jsonb);
+  failed := false;
+  begin perform save_bill('{"amount":1070,"vat_amount":71.01}', json_build_array(json_build_object('kind_id', k_mat, 'amount', 1070, 'vat_applicable', true))::jsonb);
+  exception when others then failed := sqlerrm = 'bill.vat_not_reconciled'; end;
+  if not failed then raise exception 'VAT more than 1 baht out saved'; end if;
+  perform save_bill('{"amount":107000,"vat_amount":7035}', json_build_array(json_build_object('kind_id', k_mat, 'amount', 107000, 'vat_applicable', true))::jsonb);
+  failed := false;
+  begin perform save_bill('{"amount":107000,"vat_amount":7036}', json_build_array(json_build_object('kind_id', k_mat, 'amount', 107000, 'vat_applicable', true))::jsonb);
+  exception when others then failed := sqlerrm = 'bill.vat_not_reconciled'; end;
+  if not failed then raise exception 'VAT more than half a percent out saved'; end if;
+  -- a typed figure stands, a blank header is not reconciled, and a line with no VAT carries none
+  bill := save_bill('{"amount":200}', json_build_array(json_build_object('kind_id', k_mat, 'amount', 100, 'vat_amount', 3),
+                                                        json_build_object('kind_id', k_food, 'amount', 100))::jsonb);
+  if (select sum(vat_amount) from bill_lines where bill_id = bill) <> 3 or (select count(*) from bill_lines where bill_id = bill and vat_is_typed and vat_applicable) <> 1 then
+    raise exception 'typed VAT wrong';
+  end if;
+  failed := false;
+  begin perform save_bill('{"amount":100}', json_build_array(json_build_object('kind_id', k_mat, 'amount', 100, 'vat_amount', 3, 'vat_applicable', false))::jsonb);
+  exception when others then failed := sqlerrm = 'bill.vat_on_exempt_line'; end;
+  if not failed then raise exception 'VAT on an exempt line saved'; end if;
+  failed := false;
+  begin perform save_bill('{"amount":100}', json_build_array(json_build_object('kind_id', k_mat, 'amount', 5, 'vat_amount', 6))::jsonb);
+  exception when others then failed := sqlerrm = 'bill.vat_over_price'; end;
+  if not failed then raise exception 'VAT over the price saved'; end if;
+  -- the remainder line's VAT can be said
+  bill := save_bill('{"amount":1070,"vat_amount":70}', json_build_array(json_build_object('kind_id', k_food, 'amount', 0),
+                    json_build_object('is_unallocated', true, 'vat_applicable', true))::jsonb);
+  if (select vat_amount from bill_lines where bill_id = bill and is_unallocated) <> 70 then raise exception 'remainder VAT wrong'; end if;
+  set constraints all immediate; set constraints all deferred;
+  reset role;
+
   -- a write around the function that breaks the total is refused at commit
   failed := false;
   begin
