@@ -70,6 +70,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "Adding or renaming a supplier to a name that is already taken now tells you which supplier has it, and says so when that supplier is archived, so you know to restore it.", cards: ["suppliers"] },
 ];
 
 /** Newest first. */

@@ -6263,6 +6263,9 @@ const en = {
       },
       errors: {
         nameRequired: "Name is required.",
+        nameTaken: "A supplier with that name already exists on this shelter.",
+        nameTakenBy: (supplier: string) => `A supplier called "${supplier}" already exists. Find it in the list and edit that one, or use a different name.`,
+        nameTakenArchived: (supplier: string) => `"${supplier}" is an archived supplier and holds that name, so it is not in the list. Show archived suppliers and restore it, or use a different name.`,
         notFound: "That supplier isn't there any more. Reload the page.",
       },
       branches: {

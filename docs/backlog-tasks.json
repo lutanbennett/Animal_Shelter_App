@@ -1521,23 +1521,6 @@
       "detail": "HIS HANDS, and it cannot be delegated: production sign-in is Google-only, so no session can sign in as a production user to press it. Everything else is done - the code merged in PR 2303 and 0522 is applied to production by release 0.56.0 (verified: 523 applied, 0 pending against eb2d4c5bd). WHAT TO EXPECT: the page should stop listing the 26 trial-1 rows entirely, because 0522 filters the view the screen reads. Six open rows are Lanna own (1 site page, 2 shelter friends, 3 fundraising events) and those should save. IF A LANNA ROW STILL REFUSES, something else is in play and the item reopens - that is the whole reason this step is not being ticked on reasoning."
     }
   ],
-  "supdp": [
-    {
-      "text": "Catch the unique violation in createSupplier and updateSupplier and show a plain message naming the supplier that holds the name",
-      "state": "buildable",
-      "since": "2026-12-11"
-    },
-    {
-      "text": "Word the archived case separately - the clashing row is invisible to the user - and point at restoring it",
-      "state": "buildable",
-      "since": "2026-12-11"
-    },
-    {
-      "text": "Prove both ways in by driving the screen: a new supplier with a taken name, and a rename onto another name",
-      "state": "buildable",
-      "since": "2026-12-11"
-    }
-  ],
   "trxid": [
     {
       "text": "Change #trxsh to #trsav in readonly-checks.mjs:811 and en.ts:9888, and grep for any other occurrence",
