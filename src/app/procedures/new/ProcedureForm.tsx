@@ -90,7 +90,7 @@ export function ProcedureForm({
       const match = clinicVisits.find((a) => a.id === preselectedClinicVisitId);
       if (match) return visitDate(match);
     }
-    return todayIso();
+    return "";
   });
   const uploads = useDeferredUploads();
   const tabHref = `/residents/${residentId}/procedures`;

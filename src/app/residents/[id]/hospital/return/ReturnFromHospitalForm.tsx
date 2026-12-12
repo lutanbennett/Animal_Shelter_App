@@ -131,7 +131,6 @@ export function ReturnFromHospitalForm({
                 required
                 min={admittedOn ? todayIso(new Date(admittedOn)) : undefined}
                 max={today}
-                defaultValue={today}
                 className={inputClass}
               />
             </div>

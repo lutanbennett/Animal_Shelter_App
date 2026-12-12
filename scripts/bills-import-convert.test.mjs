@@ -169,3 +169,49 @@ test("the marker: blank means not looked at; the marker flags; marker with a loc
   writeFileSync(bad, head + "Faded,1,(no name on receipt),Somewhere\n");
   assert.throws(() => readSupplierMap(bad), /also has a supplier location/);
 });
+
+// ---- VAT stated on the receipt, and branch codes (bills-converter-correctness) -------------------------------------------------
+import { statedVat } from "./bills-import-convert.mjs";
+
+test("statedVat reads the figure after the word VAT, skips the rate, and states none when there is no amount", () => {
+  assert.equal(statedVat("Dog food 12 bags + VAT 7% 74.77 = 1,144.00"), "74.77");
+  assert.equal(statedVat("Fees 700.00 + VAT 49.00"), "49.00");
+  assert.equal(statedVat("Goods 1,000.00 incl. VAT 1,234.56"), "1234.56");
+  assert.equal(statedVat("Meter fee 200 + VAT,"), null);
+  assert.equal(statedVat("rice + VAT 7 = 1000.00"), null); // a rate with no amount of VAT
+  assert.equal(statedVat("includes VAT; paid by QR"), null);
+  assert.equal(statedVat("no tax words here"), null);
+});
+
+test("convert: the VAT a receipt states travels beside the file, the gross stays the amount, and 7/107 is only a check", () => {
+  const rows = [HEAD,
+    ["09/08/2024", "", "Food supplies", "Rice + VAT 7% 74.84 = 1144.00", "", "1144.00"], // agrees with 7/107
+    ["10/08/2024", "", "Food supplies", "Basket + VAT 3.00", "", "500.00"], // part-exempt: differs, written as stated
+    ["11/08/2024", "", "Food supplies", "Absurd + VAT 900.00", "", "100.00"], // more VAT than the bill: left out
+    ["12/08/2024", "", "Food supplies", "Plain", "", "10.00"]];
+  const r = convert(rows);
+  assert.deepEqual(r.vats, ["74.84", "3.00", "", ""]);
+  assert.equal(r.out[1][4], "1144.00"); // amount unchanged
+  assert.deepEqual({ ...r.stat.vat }, { stated: 2, agrees: 1, differs: 1, impossible: 1 });
+});
+
+test("two branches of one shop with different codes stay two accounts, one branch spelt two ways stays one", () => {
+  const dir = mkdtempSync(join(tmpdir(), "bills-"));
+  const f = join(dir, "map.csv");
+  writeFileSync(f, ["location,bills,supplier name,supplier location,branch code,suburb",
+    "Shop north 00005,2,Acme,North,00005,Hang Dong", "Acme north branch,1,Acme,North,00005,Hang Dong", "Shop south 00002,1,Acme,South,00002,Hang Dong", "Old map row,1,Acme,Plain,,"].join("\n"));
+  const map = readSupplierMap(f);
+  assert.equal(composeAccount(map.get("Shop north 00005")), composeAccount(map.get("Acme north branch")));
+  assert.notEqual(composeAccount(map.get("Shop north 00005")), composeAccount(map.get("Shop south 00002")));
+  assert.equal(composeAccount(map.get("Shop north 00005")), branchLabel("Acme", "North", "00005", "Hang Dong"));
+  assert.equal(composeAccount(map.get("Old map row")), "Acme, Plain"); // a row with no code or suburb reads exactly as before
+  const sheets = reviewSheets([...map].map(([text, m]) => ({ text, bills: 1, ...m })));
+  assert.equal(sheets.locations.length, 3);
+});
+
+import { KIND_FOR_CATEGORY } from "./bills-import-convert.mjs";
+test("every kind label the converter writes is one the shelter's Bills -> Settings list holds, spelt exactly (the importer matches by equality)", () => {
+  // The list Lutan read off his own production screen on 2026-12-11, plus the three the code seeds in every shelter (0305). His word, not a live read.
+  const live = new Set(["Food", "Medicine", "Materials and equipment", "Fuel", "Vehicle costs", "Vehicle Repairs", "Police Protection", "Other", "Phone", "Gas", "Waste"]);
+  for (const [category, label] of Object.entries(KIND_FOR_CATEGORY)) assert.ok(live.has(label), `${category} -> "${label}" is not a kind that exists`);
+});

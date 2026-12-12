@@ -88,7 +88,7 @@ export function RecurringJobForm({
   const [weekdays, setWeekdays] = useState<number[]>(job?.weekdays ?? [isoWeekday(today)]);
   const [monthDay, setMonthDay] = useState(String(job?.month_day ?? 1));
   const [weekOfMonth, setWeekOfMonth] = useState(job?.week_of_month ?? 1);
-  const [startsOn, setStartsOn] = useState(job?.starts_on ?? today);
+  const [startsOn, setStartsOn] = useState(job?.starts_on ?? "");
   const [endsOn, setEndsOn] = useState(job?.ends_on ?? "");
   const [dependsOn, setDependsOn] = useState(job?.depends_on_job_id ?? "");
   const [assigneeIds, setAssigneeIds] = useState<Set<string>>(() => new Set(team.map((m) => m.id)));

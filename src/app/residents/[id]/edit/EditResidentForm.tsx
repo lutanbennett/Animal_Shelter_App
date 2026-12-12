@@ -453,7 +453,6 @@ export function EditResidentForm({
                         name="moveDate"
                         required
                         max={todayIso()}
-                        defaultValue={todayIso()}
                         className={inputClass}
                       />
                     </div>

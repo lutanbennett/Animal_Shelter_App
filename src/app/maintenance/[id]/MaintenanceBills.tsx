@@ -52,6 +52,10 @@ export function MaintenanceBills({
   const save = () =>
     startTransition(async () => {
       setError(null);
+      if (!date) {
+        setError(b.errors.dateRequired);
+        return;
+      }
       const result = await addWrite((id) => addJobBill(jobId, { amount, date, note }, id));
       if (!result.ok) {
         setError(result.error);
@@ -114,8 +118,8 @@ export function MaintenanceBills({
               />
             </label>
             <label className="flex flex-col gap-1 text-sm font-medium text-muted">
-              {b.date}
-              <DateInput value={date} onChange={(e) => setDate(e.target.value)} className={`${inputClass} w-44`} />
+              {b.date} <span className="text-danger">*</span>
+              <DateInput required value={date} onChange={(e) => setDate(e.target.value)} className={`${inputClass} w-44`} />
             </label>
             <label className="flex min-w-0 flex-1 basis-48 flex-col gap-1 text-sm font-medium text-muted">
               {b.note}

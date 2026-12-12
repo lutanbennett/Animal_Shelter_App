@@ -76,7 +76,7 @@ export function WeightForm({
       const match = clinicVisits.find((a) => a.id === preselectedClinicVisitId);
       if (match) return visitDate(match);
     }
-    return todayIso();
+    return "";
   });
 
   const sameDay = readings.find((r) => r.date === date) ?? null;

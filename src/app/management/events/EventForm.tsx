@@ -96,8 +96,8 @@ export function EventForm({
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="flex flex-col gap-1">
-            <label htmlFor="ev-date" className={labelClass}>{f.date}</label>
-            <DateInput id="ev-date" value={fields.eventDate} onChange={(e) => set("eventDate", e.target.value)} className={inputClass} />
+            <label htmlFor="ev-date" className={labelClass}>{f.date} <span className="text-danger">*</span></label>
+            <DateInput id="ev-date" required value={fields.eventDate} onChange={(e) => set("eventDate", e.target.value)} className={inputClass} />
           </div>
           <div className="flex flex-col gap-1">
             <label htmlFor="ev-end" className={labelClass}>{f.endDate}</label>

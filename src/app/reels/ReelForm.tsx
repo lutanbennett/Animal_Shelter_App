@@ -71,9 +71,9 @@ export function ReelForm({
   const [rows, setRows] = useState<Record<string, RowFields>>({});
   const doneClips = items.filter((it) => it.status === "done" && it.reelId);
   const allDone = batch && items.length > 0 && items.every((it) => it.status === "done");
-  const rowOf = (id: string): RowFields => rows[id] ?? { description: "", dateTaken: today, picks: [] };
+  const rowOf = (id: string): RowFields => rows[id] ?? { description: "", dateTaken: "", picks: [] };
   const setRow = (id: string, patch: Partial<RowFields>) =>
-    setRows((cur) => ({ ...cur, [id]: { ...(cur[id] ?? { description: "", dateTaken: today, picks: [] }), ...patch, saved: false, error: undefined } }));
+    setRows((cur) => ({ ...cur, [id]: { ...(cur[id] ?? { description: "", dateTaken: "", picks: [] }), ...patch, saved: false, error: undefined } }));
 
   /** Save each described row with updateReel. An untouched row is skipped: it is the reel as it already stands. */
   function saveRows() {
@@ -84,7 +84,7 @@ export function ReelForm({
       for (const it of doneClips) {
         const id = it.reelId!;
         const r = next[id];
-        if (!r || r.saved || (r.description === "" && r.dateTaken === today)) continue;
+        if (!r || r.saved || (r.description === "" && r.dateTaken === "")) continue;
         const data = new FormData();
         data.set("description", r.description);
         data.set("dateTaken", r.dateTaken);
