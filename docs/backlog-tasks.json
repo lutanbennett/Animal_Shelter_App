@@ -1749,6 +1749,12 @@
       "state": "buildable",
       "since": "2026-12-12",
       "blockedBy": "orgcl.3"
+    },
+    {
+      "text": "A cost-per-animal report over a date range, built on the bill lines - the reason the per-animal split exists, for sponsors and long-term medical cases",
+      "state": "buildable",
+      "since": "2026-12-12",
+      "blockedBy": "orgcl.1"
     }
   ],
   "sdcrd": [
