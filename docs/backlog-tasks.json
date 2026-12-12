@@ -1906,5 +1906,26 @@
       "since": "2026-12-12",
       "detail": "It was built to carry a ranked list. The choice is now one word. Either it becomes the epic list - which #epcpt is already putting at the top of the backlog page, so say why two are wanted - or it goes. Do not leave it describing a ranking nobody makes."
     }
+  ],
+  "sfind": [
+    {
+      "state": "buildable",
+      "since": "2026-12-12",
+      "text": "Decide where the filtering happens, and load the branches with the list",
+      "detail": "The page has no pagination and no limit today, so every supplier is already in the browser: a client-side filter over the rows in hand is the cheaper correct answer and is the recommendation, because one `.or()` cannot reach both `suppliers` and the embedded `supplier_locations` and a server filter would therefore need two queries or a view. It needs `supplier_locations` loaded alongside the suppliers (one extra query, the branches are not read by this page today). Say in the decision file what row count would make this wrong, so the next person knows when to move it to the server rather than guessing - the count was not measured when this was filed."
+    },
+    {
+      "state": "buildable",
+      "since": "2026-12-12",
+      "text": "The free-text box: supplier name, address, notes, contact details, and every branch's name, suburb and address",
+      "detail": "His words were \"free text search that searches location as well as supplier and type etc\", so one box across everything on the row rather than a search-by-field picker. Two things to get right: the branch fields are the point (see the item - the suburb is how a person finds a branch), and if any part of it does reach the server, carry the donors page's `q.replace(/[,()%_\\\\*]/g, \" \")` guard with it. Keep the archived toggle working alongside it: searching must not quietly re-include archived suppliers."
+    },
+    {
+      "state": "buildable",
+      "since": "2026-12-12",
+      "text": "Filter by type, reading supplier_kinds, with \"not declared\" matching every type",
+      "blockedBy": "skind.1",
+      "detail": "Blocked on `#skind`'s multi-select (`skind.1`), which is what puts rows in `supplier_kinds` - `0523` is the schema only and nothing writes it, so this filter would match nobody if built first. When it is built: no row for a supplier means it issues every kind, so it must match whichever type is chosen, never be excluded. Worth showing the declared kinds on the row too, so the filter's result is explicable without opening each supplier."
+    }
   ]
 }
