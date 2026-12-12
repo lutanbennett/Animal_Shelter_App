@@ -56,7 +56,8 @@ export async function updateClinicVisit(
 
       const costNotesOnly = str(formData, "costNotesOnly") === "1";
       const clinicId = costNotesOnly ? null : str(formData, "clinicId");
-      if (!costNotesOnly && !clinicId) return { ok: false, error: e.selectVet };
+      const onSite = str(formData, "onSite") === "1";
+      if (!costNotesOnly && !clinicId && !onSite) return { ok: false, error: e.clinicOrOnSite };
 
       const appointmentDateLocal = str(formData, "appointmentDate");
       if (!costNotesOnly && !appointmentDateLocal) return { ok: false, error: e.enterDateTime };
@@ -84,6 +85,7 @@ export async function updateClinicVisit(
               { notes: str(formData, "notes"), cost }
             : {
                 clinic_id: clinicId,
+                on_site: onSite,
                 appointment_date: appointmentDate.toISOString(),
                 status,
                 reason: str(formData, "reason"),

@@ -113,7 +113,7 @@ export type SyncOutcome = "created" | "updated" | "deleted" | "unchanged" | "fai
 /** Whether this visit should have an event: the rule is in calendar-change.ts (past and completed visits keep theirs). */
 function rowWantsEvent(row: Row): boolean {
   return wantsEvent(
-    { status: row.status, archived_at: row.archived_at, hasEvent: Boolean(row.calendar_event_id), hasNames: Boolean(row.residents && row.clinics) },
+    { status: row.status, archived_at: row.archived_at, hasEvent: Boolean(row.calendar_event_id), hasNames: Boolean(row.residents) },
     todayIso(new Date(row.appointment_date).getTime()),
     todayIso(),
   );
@@ -161,7 +161,8 @@ async function syncRow(row: Row, origin: string | null, creds: CalendarCreds): P
         id: row.id,
         residentId: row.resident_id,
         residentName: row.residents!.name,
-        clinicName: row.clinics!.name,
+        // No clinic means the visit was done at the shelter (#cvopt); it still gets its calendar entry.
+        clinicName: row.clinics?.name ?? "Shelter",
         appointmentDate: row.appointment_date,
         reason: row.reason,
       },

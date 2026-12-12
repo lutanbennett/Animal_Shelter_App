@@ -6587,6 +6587,9 @@ const en = {
     selectResidents: "Select residents",
     vetClinic: "Clinic",
     selectVet: "Select a clinic",
+    noClinic: "No clinic (volunteer work done at the shelter)",
+    onSite: "Done at the shelter",
+    onSiteHint: "Tick if the care was given here. Choose the clinic as well if a vet from a clinic came to us. Leave the clinic blank only when no clinic was involved.",
     doctorName: "Doctor (optional)",
     doctorNamePlaceholder: "e.g. Dr Somchai",
     doctorNone: "No doctor recorded",
@@ -6604,6 +6607,7 @@ const en = {
     statusHint:
       "A scheduled visit whose date has passed shows as overdue until someone marks it completed or cancelled.",
     record: {
+      where: "Where",
       title: "Clinic visit",
       open: "Open this visit",
       view: "Open",
@@ -6661,6 +6665,7 @@ const en = {
     errors: {
       selectResident: "Select at least one resident.",
       selectVet: "Select a clinic.",
+      clinicOrOnSite: "Choose a clinic, or tick “Done at the shelter” if no clinic was involved.",
       enterDateTime: "Enter an appointment date and time.",
       invalidDate: "Invalid appointment date.",
       invalidStatus: "Choose a valid status.",
