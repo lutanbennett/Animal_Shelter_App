@@ -75,6 +75,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "The release email now goes out once per kind of reader: product administrators get the product-level notes under the product's name, and each shelter's admins get only the notes they can see, under their own shelter's name. A release whose notes are all product-level mails no shelter at all, and a shelter's admins are found by the Admin flag on the role, not by the role being named admin. A note can now be marked platform: true for product administrators only.", platform: true },
 ];
 
 /** Newest first. */

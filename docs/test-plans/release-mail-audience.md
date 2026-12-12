@@ -11,7 +11,7 @@
 | PR | PR 2 on this branch |
 | Tested by / date | Claude, 2026-12-12 |
 | Carries a migration? | no |
-| Tested at SHA | SHA_HERE |
+| Tested at SHA | 6dd55fd25 |
 
 ## 1. Scope and risk
 
