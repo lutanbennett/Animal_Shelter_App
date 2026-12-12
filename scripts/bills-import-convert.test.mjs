@@ -221,3 +221,20 @@ test("a vehicle bill is a repair unless it is a licence, tax or insurance charge
   assert.equal(vehicleKind("ค่าธรรมเนียม 500"), "Vehicle Fees");
   assert.equal(vehicleKind("tyre and labour, ภาษีมูลค่าเพิ่ม 7%"), "Vehicle Repairs");
 });
+
+test("the supplier map's kind column: a hospital's bill becomes Vet appointment, the animal pharmacy's stays Medicine", () => {
+  const dir = mkdtempSync(join(tmpdir(), "bills-kind-"));
+  const map = join(dir, "suppliers.csv");
+  writeFileSync(map, "location,bills,supplier name,supplier location,kind\r\nSome Animal Hospital,1,Some Animal Hospital,,Vet appointment\r\nLanna animal pharmacy,1,Lanna animal pharmacy,,\r\n");
+  const med = (shop) => ["03/02/2026", "", "Meds & medical supplies", "Tablets", shop, "100.00"];
+  const r = convert([HEAD, med("Some Animal Hospital"), med("Lanna animal pharmacy"), ["03/02/2026", "", "Food supplies", "Diet", "Some Animal Hospital", "50.00"]], { suppliers: readSupplierMap(map) });
+  assert.deepEqual(r.out.slice(1).map((x) => x[1]), ["Vet appointment", "Medicine", "Vet appointment"]);
+  assert.equal(r.stat.kindFromSupplier, 2);
+});
+
+test("the supplier map's kind column must agree across every spelling of one supplier", () => {
+  const dir = mkdtempSync(join(tmpdir(), "bills-kind-"));
+  const map = join(dir, "suppliers.csv");
+  writeFileSync(map, "location,supplier name,supplier location,kind\r\nHospital A,Some Hospital,,Vet appointment\r\nHosp. A,Some Hospital,,\r\n");
+  assert.throws(() => readSupplierMap(map), /different "kind"/);
+});

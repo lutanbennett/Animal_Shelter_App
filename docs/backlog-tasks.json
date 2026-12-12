@@ -968,6 +968,20 @@
       "detail": "Loaded 2026-12-12: 977 bills, 0 rejected, total matches the file. 748 named, 9 with VAT. Batch two (156 utility bills) waits on the properties (#bbase). No photographs: the file names none."
     },
     {
+      "text": "Type hospital and clinic bills as Vet appointment (supplier map kind column), and correct the 182 on UAT",
+      "done": "2026-12-12"
+    },
+    {
+      "text": "Rename the supplier Lanna Vet to Lanna animal pharmacy on the Suppliers Edit screen, on UAT and production, before any reload (the supplier map already says the new name)",
+      "state": "lutan",
+      "since": "2026-12-12"
+    },
+    {
+      "text": "Before the production load, re-run the converter with the supplier map that has the kind column and check its report counts the supplier-decided rows",
+      "state": "buildable",
+      "since": "2026-12-12"
+    },
+    {
       "text": "Lutan reviews the shape of the bills on uat.lannacare.org (Bills) before any production load",
       "state": "lutan",
       "since": "2026-12-12"
