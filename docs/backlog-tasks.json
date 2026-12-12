@@ -1917,19 +1917,5 @@
       "text": "Move the readers over: the importer, the expense report and the pivots",
       "detail": "expense_report (0520) reads general_bills, utility_bills, stock_deliveries, maintenance_bills AND clinic_visits.cost; #expac's pivots and #xlexp's export read whatever it returns. Each has to keep answering the same figures while the shape moves underneath it, which is the part that makes this a programme rather than a migration. Retiring an old path is a later step and a later release, not this one."
     }
-  ],
-  "epemp": [
-    {
-      "state": "buildable",
-      "since": "2026-12-12",
-      "text": "Leave an epic with no open stories out of the priority list",
-      "detail": "One condition in epicList in scripts/gen-backlog.mjs, where the nav a few lines above already has the pattern (class=\"empty\" on a zero count). A priority list is a list of things to choose between, and an epic with nothing in it is not choosable. KEEP THE SECTION AND THE NAV ENTRY: the heading is where the next story in that subject gets filed, so removing the heading is not the fix. Check the page afterwards the way the rule requires - wfilter, data-wstate and class=\"nm\" all non-zero with class=\"nm\" equal to the open count - because this touches the generator and that is exactly the shape of change that has quietly broken the page before."
-    },
-    {
-      "state": "buildable",
-      "since": "2026-12-12",
-      "text": "Say on the page how the order is changed, since he had to ask",
-      "detail": "The lead paragraph explains what the order means and not how to move something. Add a clause to it: the order is the order of the headings in the backlog file, so ask in chat to move an epic up or down. One sentence, in the same paragraph, so it is read by whoever reads the list."
-    }
   ]
 }
