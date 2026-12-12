@@ -9,6 +9,7 @@ import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 import { contactAddressFields } from "@/lib/contacts/contacts";
 import { mapLinkLeadsSomewhere } from "@/lib/contacts/map-preview";
 import { insertSupplier } from "@/lib/suppliers/create";
+import { setSupplierKinds } from "@/lib/suppliers/kinds";
 import { duplicateSupplierNameMessage } from "@/lib/suppliers/duplicate-name";
 import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
@@ -27,7 +28,7 @@ const write = (t: Dictionary): WriteMessages => ({
 
 const refuse = (error: string) => ({ ok: false as const, error });
 
-export type SupplierFormState = ActionResult<{ success: string; name?: string }> | undefined;
+export type SupplierFormState = ActionResult<{ success: string; name?: string; kindsFailed?: boolean }> | undefined;
 
 export type SupplierFields = {
   name: string;
@@ -41,6 +42,8 @@ export type SupplierFields = {
   notes: string | null;
   /** Optional: only the management screen sends it. Checked by the database against the known methods (0369). */
   deliveryMethod?: string;
+  /** The kinds of bill the supplier issues (0523). Left out, they are not touched. */
+  kindIds?: string[];
 };
 
 function optional(value: FormDataEntryValue | string | null | undefined) {
@@ -55,6 +58,8 @@ function revalidateSupplierPages(id?: string) {
   revalidatePath("/deliveries");
   revalidatePath("/management/purchasing");
   revalidatePath("/management/shelter-friends");
+  // The bill forms order their account lists by the supplier's kinds (#skind).
+  revalidatePath("/bills", "layout");
 }
 
 export async function createSupplier(_state: SupplierFormState, formData: FormData): Promise<SupplierFormState> {
@@ -78,9 +83,11 @@ export async function createSupplier(_state: SupplierFormState, formData: FormDa
       notes: text("notes"),
     });
     if (!created.ok) return refuse(created.error);
+    // The supplier is saved by now, so a failure here is told as such: refusing would invite a retry that hits its own name.
+    const kindsError = await setSupplierKinds(supabase, created.id, formData.getAll("kindIds").map(String));
 
     revalidateSupplierPages();
-    return { ok: true, success: t.management.suppliers.createdSupplier(created.name), name: created.name };
+    return { ok: true, success: t.management.suppliers.createdSupplier(created.name), name: created.name, kindsFailed: kindsError != null };
   });
 }
 
@@ -128,6 +135,10 @@ export async function updateSupplier(id: string, fields: SupplierFields, request
     if (error) return refuse((await duplicateSupplierNameMessage(supabase, t, name, error, id)) ?? error.message);
     // An update that matches nothing (RLS, or a supplier gone) is not an error to PostgREST.
     if (!data?.length) return refuse(t.management.suppliers.errors.notFound);
+    if (fields.kindIds) {
+      const kindsError = await setSupplierKinds(supabase, id, fields.kindIds);
+      if (kindsError) return refuse(`${t.management.suppliers.kinds.notSaved} ${kindsError}`);
+    }
     revalidateSupplierPages(id);
     return { ok: true };
   });

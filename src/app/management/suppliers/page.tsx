@@ -5,6 +5,8 @@ import { ACTION_ICONS } from "@/components/hub-icons";
 import { can } from "@/lib/permissions/can";
 import { requirePermission } from "@/lib/permissions/require";
 import { SUPPLIER_COLUMNS, type Supplier } from "@/lib/suppliers/suppliers";
+import { loadSupplierKindOptions } from "@/lib/suppliers/kinds";
+import { kindsBySupplier } from "@/lib/bills/account-kinds";
 import { SuppliersTable, type SupplierRow } from "./SuppliersTable";
 
 /**
@@ -22,17 +24,23 @@ export default async function SuppliersAdminPage(props: PageProps<"/management/s
   let suppliersQuery = supabase.from("suppliers").select(`${SUPPLIER_COLUMNS}, delivery_method`).order("name");
   if (!showArchived) suppliersQuery = suppliersQuery.is("archived_at", null);
 
-  const [suppliersResult, archivedResult, friendsResult] = await Promise.all([
+  const [suppliersResult, archivedResult, friendsResult, declaredResult] = await Promise.all([
     suppliersQuery.returns<(Supplier & { delivery_method: string })[]>(),
     // Counted in both modes: hidden, it is what the toggle would reveal.
     supabase.from("suppliers").select("id", { count: "exact", head: true }).not("archived_at", "is", null),
     // Friends reads need friends.manage or friends.view (0155); a login with neither simply sees no badge.
     supabase.from("shelter_friends").select("supplier_id, published").not("supplier_id", "is", null).returns<{ supplier_id: string; published: boolean }[]>(),
+    supabase.from("supplier_kinds").select("supplier_id, kind_id").returns<{ supplier_id: string; kind_id: string }[]>(),
   ]);
   const archivedCount = archivedResult.count ?? 0;
   const friends = new Map((friendsResult.data ?? []).map((row) => [row.supplier_id, row.published]));
+  // A failed read must not look like "nothing declared": saving a row would then add to what it could not see.
+  if (declaredResult.error) throw new Error(declaredResult.error.message);
+  const declared = kindsBySupplier(declaredResult.data ?? []);
+  const kinds = await loadSupplierKindOptions(supabase, new Set((declaredResult.data ?? []).map((row) => row.kind_id)));
   const suppliers: SupplierRow[] = (suppliersResult.data ?? []).map((supplier) => ({
     ...supplier,
+    kind_ids: declared.get(supplier.id) ?? [],
     friend_published: friends.get(supplier.id) ?? null,
   }));
   const canEdit = can(perms, "suppliers.directory", "edit");
@@ -64,6 +72,7 @@ export default async function SuppliersAdminPage(props: PageProps<"/management/s
           {s.added(searchParams.added)}
         </p>
       )}
+      {searchParams.kindsFailed === "1" && <p role="alert" className="text-sm text-danger">{s.kinds.notSaved}</p>}
       <div className="flex flex-col gap-2">
         {archivedCount > 0 && (
           <p className="flex flex-wrap items-center gap-2 text-sm text-muted">
@@ -79,7 +88,7 @@ export default async function SuppliersAdminPage(props: PageProps<"/management/s
             </Link>
           </p>
         )}
-        <SuppliersTable suppliers={suppliers} canEdit={canEdit} />
+        <SuppliersTable suppliers={suppliers} canEdit={canEdit} kinds={kinds} />
       </div>
     </main>
   );

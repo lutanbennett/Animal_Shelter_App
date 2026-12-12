@@ -12,6 +12,7 @@ import { monthInputValue } from "@/lib/bills/utility";
 import { recordUtilityBill } from "./actions";
 import { findLookalikeBills, type Lookalike } from "../actions";
 import { VatField } from "../VatField";
+import { setUpFor, splitByKind } from "@/lib/bills/account-kinds";
 import { LookalikeWarning } from "../LookalikeWarning";
 
 const inputClass =
@@ -19,10 +20,10 @@ const inputClass =
 
 type Kind = { id: string; label: string; parentId: string | null };
 type Place = { id: string; name: string };
-type Account = { id: string; label: string; premisesId: string | null; kindId: string | null };
+type Account = { id: string; label: string; premisesId: string | null; kindId: string | null; supplierKindIds: string[] };
 
 /** Record a utility bill with no photo. Drawn only on a page that already asked bills.utilities, and recordUtilityBill asks it again. */
-export function UtilityForm({ kinds, places, accounts, today }: { kinds: Kind[]; places: Place[]; accounts: Account[]; today: string }) {
+export function UtilityForm({ kinds, kindNames, places, accounts, today }: { kinds: Kind[]; kindNames: (readonly [string, string])[]; places: Place[]; accounts: Account[]; today: string }) {
   const { t } = useI18n();
   const u = t.bills.utilities;
   const router = useRouter();
@@ -46,9 +47,9 @@ export function UtilityForm({ kinds, places, accounts, today }: { kinds: Kind[];
   const [pending, startTransition] = useTransition();
 
   const parentOfKind = kinds.find((k) => k.id === kindId)?.parentId;
-  const choices = accounts.filter(
-    (a) => (!premisesId || !a.premisesId || a.premisesId === premisesId) && (!a.kindId || a.kindId === kindId || a.kindId === parentOfKind),
-  );
+  const atThisPlace = accounts.filter((a) => !premisesId || !a.premisesId || a.premisesId === premisesId);
+  const { fitting: choices, others } = splitByKind(atThisPlace, kindId, parentOfKind);
+  const kindName = new Map(kindNames);
 
   // Suggest units = closing - opening while the units box is empty; it stays editable and a mismatch never blocks a save (rollover).
   const suggest = (o: string, c: string) => {
@@ -135,6 +136,16 @@ export function UtilityForm({ kinds, places, accounts, today }: { kinds: Kind[];
                 {a.label}
               </option>
             ))}
+            {/* Only once a kind is chosen: before that there is no "other" kind to speak of. */}
+            {kindId && others.length > 0 && (
+              <optgroup label={t.bills.page.accountOtherKinds}>
+                {others.map((a) => (
+                  <option key={a.id} value={a.id}>
+                    {a.label}{setUpFor(a, kindName) && ` (${setUpFor(a, kindName)})`}
+                  </option>
+                ))}
+              </optgroup>
+            )}
           </select>
         </label>
         <label className="flex flex-col gap-1 text-sm font-medium text-muted">
