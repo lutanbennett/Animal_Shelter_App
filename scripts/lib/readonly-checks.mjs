@@ -807,6 +807,40 @@ export const CHECKS = {
       "Report only: no figure is asserted.",
     ],
   },
+  "translations-by-shelter": {
+    asks: "Which shelter owns each translations row, and how many of the rows Management → Translations was listing did NOT belong to the shelter the app resolves the host to? Before 0522 that view ran as the owner of `translations` and so skipped the per-shelter policy, and every row it listed that belonged to another shelter failed to save with 'That translation no longer exists' (#trxsh). Prints shelter keys, table names and COUNTS only — no source text, no translation, no row id, no person. Exits 1 if any open row belongs to a shelter other than the host's, which is exactly the set that could not be saved.",
+    sql: `with host as (
+          select h.shelter_id from shelter_hosts h where h.host in ('lannacareforanimals.org', 'www.lannacareforanimals.org') limit 1)
+        select json_build_object(
+          'host_shelter', (select s.key from shelters s where s.id = (select shelter_id from host)),
+          'host_mapped', (select count(*) from host where shelter_id is not null),
+          'total', (select count(*) from translations),
+          'platform', (select count(*) from translations where shelter_id is null and table_name = 'platform_content'),
+          'no_shelter_not_platform', (select count(*) from translations where shelter_id is null and table_name <> 'platform_content'),
+          'others_open', (select count(*) from translations t
+                           where t.shelter_id is not null and t.shelter_id is distinct from (select shelter_id from host)
+                             and t.status in ('pending', 'stale', 'draft')),
+          'by_shelter', coalesce((select json_agg(x order by x.rows desc, x.shelter) from (
+              select coalesce(s.key, '(no shelter)') as shelter,
+                     t.table_name,
+                     count(*) as rows,
+                     count(*) filter (where t.status in ('pending', 'stale', 'draft')) as open_rows,
+                     bool_or(t.shelter_id is not distinct from (select shelter_id from host)) as is_host_shelter
+                from translations t
+                left join shelters s on s.id = t.shelter_id
+               group by 1, 2) x), '[]'::json))`,
+    render: (r) => [
+      r.host_mapped === 0
+        ? "lannacareforanimals.org is NOT in shelter_hosts: the app sends no shelter header for it, so nothing would be readable at all. Read this check again once the host is mapped."
+        : `lannacareforanimals.org resolves to shelter "${r.host_shelter}".`,
+      `${r.total} translations row(s) in all: ${r.platform} platform (no shelter, correct), ${r.no_shelter_not_platform} with no shelter and not platform (should be 0).`,
+      ...r.by_shelter.map((x) => `   ${x.shelter}${x.is_host_shelter ? " (this host)" : ""} · ${x.table_name}: ${x.rows} row(s), ${x.open_rows} still open`),
+      r.others_open === 0
+        ? "No open row belongs to another shelter: nothing the screen listed was unsavable for this reason."
+        : `${r.others_open} OPEN row(s) belong to a shelter other than this host's. Before 0522 the Translations screen listed every one of them and each failed to save.`,
+    ],
+    failed: (r) => r.others_open > 0,
+  },
 };
 
 /** Wrap one check in a read-only transaction. The result rides out in an exception message, as the harnesses do. */
