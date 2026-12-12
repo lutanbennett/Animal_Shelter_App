@@ -5,6 +5,8 @@ import { formatBaht, formatDate, formatMonth, todayIso } from "@/lib/format";
 import { driveImageUrl } from "@/lib/google/drive-client";
 import { requirePermission } from "@/lib/permissions/require";
 import { expenseYear } from "@/lib/bills/expense-year";
+import { groupExpenses, type ExpenseLine } from "@/lib/bills/expense-groups";
+import { ChevronDown } from "lucide-react";
 
 type ExpenseRow = {
   source: string;
@@ -19,6 +21,27 @@ type ExpenseRow = {
   receipt_file_id: string | null;
   receipt_count: number;
 };
+
+type DayRow = ExpenseRow & { amountNum: number };
+type MonthOnlyRow = { bill_month: string; label: string };
+type Line = ExpenseLine<DayRow | MonthOnlyRow>;
+
+/** One level of the accordion: a native <details>, closed on every visit, with its own total on the closed line. */
+function Fold({ label, total, marked, children }: { label: string; total: string; marked: boolean; children: React.ReactNode }) {
+  return (
+    <details className="border-b border-border">
+      <summary className="flex min-h-11 cursor-pointer items-center gap-2 py-2 text-sm font-medium text-foreground hover:bg-surface-hover [&::-webkit-details-marker]:hidden">
+        <ChevronDown aria-hidden="true" className="h-4 w-4 shrink-0 text-muted transition-transform [details[open]>summary>&]:rotate-180" />
+        <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{label}</span>
+        <span className="shrink-0 tabular-nums">
+          {total}
+          {marked && <span aria-hidden="true"> *</span>}
+        </span>
+      </summary>
+      <div className="flex flex-col pb-2 pl-4 sm:pl-6">{children}</div>
+    </details>
+  );
+}
 
 /**
  * Management → Expenses: what the shelter has spent, by type and by month, each line linking to its receipt. For an outside
@@ -35,6 +58,8 @@ export default async function ExpensesPage(props: PageProps<"/management/expense
 
   const thisYear = Number(todayIso().slice(0, 4));
   const year = expenseYear(searchParams.year);
+  const typeFirst = searchParams.by === "type";
+  const href = (y: number, byType: boolean) => `/management/expenses?year=${y}${byType ? "&by=type" : ""}`;
 
   const supabase = await createClient();
   const [report, waiting, lessPrecise, monthOnly] = await Promise.all([
@@ -69,21 +94,40 @@ export default async function ExpensesPage(props: PageProps<"/management/expense
   const monthOnlySum = (monthOnlyRows ?? []).reduce((n, r) => n + r.totalNum, 0);
   const total = rows.reduce((sum, r) => sum + r.amountNum, 0) + monthOnlySum;
   const byType = new Map<string, { sum: number; n: number }>();
-  const byMonth = new Map<string, typeof rows>();
   for (const r of rows) {
     const k = typeLabel(r);
     const cur = byType.get(k) ?? { sum: 0, n: 0 };
     byType.set(k, { sum: cur.sum + r.amountNum, n: cur.n + 1 });
-    const m = r.bill_date.slice(0, 7);
-    byMonth.set(m, [...(byMonth.get(m) ?? []), r]);
   }
   for (const r of monthOnlyRows ?? []) {
     const cur = byType.get(r.label) ?? { sum: 0, n: 0 };
     byType.set(r.label, { sum: cur.sum + r.totalNum, n: cur.n + Number(r.bills) });
-    if (!byMonth.has(r.key)) byMonth.set(r.key, []);
   }
   const typeRows = [...byType.entries()].sort((a, b) => a[0].localeCompare(b[0]));
-  const months = [...byMonth.keys()].sort().reverse();
+
+  // The top type groups; a child type splits it inside, so Fuel is never money beside Vehicle costs.
+  const typeParts = (r: { parent_label: string | null; kind_label: string | null }) =>
+    r.parent_label ? { type: r.parent_label, sub: r.kind_label ?? "" } : { type: r.kind_label ?? "", sub: null };
+  const lines: Line[] = [
+    ...rows.map((r) => ({
+      month: r.bill_date.slice(0, 7),
+      ...(r.source === "clinic_visit" ? { type: c.veterinary, sub: null } : typeParts(r)),
+      amount: r.amountNum,
+      bills: 1,
+      monthOnly: false,
+      value: r,
+    })),
+    ...(monthOnlyRows ?? []).map((r) => ({
+      month: r.key,
+      ...typeParts(r),
+      amount: r.totalNum,
+      bills: Number(r.bills),
+      monthOnly: true,
+      value: r,
+    })),
+  ];
+  const groups = groupExpenses(lines, typeFirst ? ["type", "month"] : ["month", "type"]);
+  const monthLabel = (m: string) => formatMonth(`${m}-01`, locale, true);
 
   const receiptCell = (r: ExpenseRow) =>
     r.source === "clinic_visit" ? (
@@ -99,6 +143,55 @@ export default async function ExpensesPage(props: PageProps<"/management/expense
       <span className="text-muted">{c.noReceipt}</span>
     );
 
+  // Newest day first; bills dated only to the month have no day and sit under them in italics.
+  const dayTable = (list: Line[]) => (
+    <div className="overflow-x-auto">
+      <table className="w-full text-sm">
+        <thead>
+          <tr className="border-b border-border text-left text-muted">
+            <th className="py-1 pr-3 font-normal">{c.date}</th>
+            <th className="py-1 pr-3 text-right font-normal">{c.amount}</th>
+            <th className="py-1 pr-3 font-normal">{c.note}</th>
+            <th className="py-1 pr-3 font-normal">{c.source}</th>
+            <th className="py-1 pr-3 font-normal">{c.covers}</th>
+            <th className="py-1 font-normal">{c.receipt}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {list
+            .filter((l) => !l.monthOnly)
+            .map((l) => l.value as DayRow)
+            .sort((a, b) => b.bill_date.localeCompare(a.bill_date))
+            .map((r) => (
+              <tr key={`${r.source}-${r.row_id}`} className="border-b border-border align-top">
+                <td className="py-1 pr-3 whitespace-nowrap">{formatDate(r.bill_date, locale)}</td>
+                <td className="py-1 pr-3 text-right whitespace-nowrap tabular-nums">{formatBaht(r.amountNum, locale)}</td>
+                <td className="py-1 pr-3">{r.note ?? ""}</td>
+                <td className="py-1 pr-3">{c.sources[r.source] ?? r.source}</td>
+                <td className="py-1 pr-3 whitespace-nowrap">{r.covers_month ? formatMonth(r.covers_month, locale, true) : ""}</td>
+                <td className="py-1">{receiptCell(r)}</td>
+              </tr>
+            ))}
+          {list
+            .filter((l) => l.monthOnly)
+            .map((l) => {
+              const r = l.value as MonthOnlyRow;
+              return (
+                <tr key={`mo-${r.bill_month}-${r.label}`} className="border-b border-border align-top italic">
+                  <td className="py-1 pr-3 whitespace-nowrap text-muted">{c.monthOnlyMark}</td>
+                  <td className="py-1 pr-3 text-right whitespace-nowrap tabular-nums">{formatBaht(l.amount, locale)}</td>
+                  <td className="py-1 pr-3 text-muted">{c.bills(l.bills)}</td>
+                  <td className="py-1 pr-3" />
+                  <td className="py-1 pr-3" />
+                  <td className="py-1" />
+                </tr>
+              );
+            })}
+        </tbody>
+      </table>
+    </div>
+  );
+
   return (
     <main className="flex flex-1 flex-col gap-6 p-6">
       <div className="flex flex-col gap-1">
@@ -107,14 +200,14 @@ export default async function ExpensesPage(props: PageProps<"/management/expense
       </div>
 
       <nav className="flex items-center gap-3 text-sm" aria-label={c.year}>
-        <Link href={`/management/expenses?year=${year - 1}`} className="text-primary underline">
+        <Link href={href(year - 1, typeFirst)} className="text-primary underline">
           {c.previousYear}
         </Link>
         <span className="font-medium text-foreground">
           {c.year} {year}
         </span>
         {year < thisYear && (
-          <Link href={`/management/expenses?year=${year + 1}`} className="text-primary underline">
+          <Link href={href(year + 1, typeFirst)} className="text-primary underline">
             {c.nextYear}
           </Link>
         )}
@@ -174,63 +267,39 @@ export default async function ExpensesPage(props: PageProps<"/management/expense
             </table>
           </section>
 
-          <section className="flex flex-col gap-4">
-            <h2 className="text-lg font-semibold text-foreground">{c.byMonth}</h2>
-            {months.map((m) => {
-              const list = byMonth.get(m) ?? [];
-              const mo = (monthOnlyRows ?? []).filter((r) => r.key === m);
-              const moSum = mo.reduce((n, r) => n + r.totalNum, 0);
-              const moBills = mo.reduce((n, r) => n + Number(r.bills), 0);
-              const monthTotal = list.reduce((sum, r) => sum + r.amountNum, 0) + moSum;
-              return (
-                <div key={m} className="flex flex-col gap-1 overflow-x-auto">
-                  <h3 className="text-base font-medium text-foreground">
-                    {formatMonth(`${m}-01`, locale, true)}: {formatBaht(monthTotal, locale)}
-                    {moBills > 0 && <span aria-hidden="true"> *</span>}
-                  </h3>
-                  {moBills > 0 && <p className="text-sm text-muted">* {c.monthOnlyIncluded(moBills, formatBaht(moSum, locale))}</p>}
-                  <table className="w-full text-sm">
-                    <thead>
-                      <tr className="border-b border-border text-left text-muted">
-                        <th className="py-1 pr-3 font-normal">{c.date}</th>
-                        <th className="py-1 pr-3 font-normal">{c.type}</th>
-                        <th className="py-1 pr-3 font-normal">{c.source}</th>
-                        <th className="py-1 pr-3 font-normal">{c.covers}</th>
-                        <th className="py-1 pr-3 font-normal">{c.note}</th>
-                        <th className="py-1 pr-3 text-right font-normal">{c.amount}</th>
-                        <th className="py-1 font-normal">{c.receipt}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {list.map((r) => (
-                        <tr key={`${r.source}-${r.row_id}`} className="border-b border-border align-top">
-                          <td className="py-1 pr-3 whitespace-nowrap">{formatDate(r.bill_date, locale)}</td>
-                          <td className="py-1 pr-3">{typeLabel(r)}</td>
-                          <td className="py-1 pr-3">{c.sources[r.source] ?? r.source}</td>
-                          <td className="py-1 pr-3 whitespace-nowrap">
-                            {r.covers_month ? formatMonth(r.covers_month, locale, true) : ""}
-                          </td>
-                          <td className="py-1 pr-3">{r.note ?? ""}</td>
-                          <td className="py-1 pr-3 text-right tabular-nums">{formatBaht(r.amountNum, locale)}</td>
-                          <td className="py-1">{receiptCell(r)}</td>
-                        </tr>
+          <section className="flex flex-col gap-2">
+            <h2 className="text-lg font-semibold text-foreground">{c.everyBill}</h2>
+            <nav className="flex flex-wrap gap-2 text-sm" aria-label={c.groupBy}>
+              {[false, true].map((byTypeFirst) => (
+                <Link
+                  key={String(byTypeFirst)}
+                  href={href(year, byTypeFirst)}
+                  scroll={false}
+                  aria-current={byTypeFirst === typeFirst ? "true" : undefined}
+                  className={`inline-flex min-h-11 items-center rounded border px-4 ${byTypeFirst === typeFirst ? "border-primary font-medium text-primary" : "border-border text-foreground hover:bg-surface-hover"}`}
+                >
+                  {byTypeFirst ? c.typeFirst : c.monthFirst}
+                </Link>
+              ))}
+            </nav>
+            {/* Keyed, so a change of year or order starts closed rather than keeping what was open. */}
+            <div key={`${year}-${typeFirst}`} className="flex flex-col border-t border-border">
+              {groups.map((outer) => (
+                <Fold key={outer.key} label={typeFirst ? outer.key : monthLabel(outer.key)} total={formatBaht(outer.total, locale)} marked={outer.monthOnlyBills > 0}>
+                  {outer.monthOnlyBills > 0 && <p className="py-1 text-sm text-muted">* {c.monthOnlyIncluded(outer.monthOnlyBills, formatBaht(outer.monthOnlySum, locale))}</p>}
+                  {outer.children.map((inner) => (
+                    <Fold key={inner.key} label={typeFirst ? monthLabel(inner.key) : inner.key} total={formatBaht(inner.total, locale)} marked={inner.monthOnlyBills > 0}>
+                      {inner.lines.length > 0 && dayTable(inner.lines)}
+                      {inner.subs.map((sub) => (
+                        <Fold key={sub.key} label={sub.key} total={formatBaht(sub.total, locale)} marked={sub.monthOnlyBills > 0}>
+                          {dayTable(sub.lines)}
+                        </Fold>
                       ))}
-                      {mo.map((r) => (
-                        <tr key={`mo-${r.bill_month}-${r.label}`} className="border-b border-border align-top italic">
-                          <td className="py-1 pr-3 whitespace-nowrap text-muted">{c.monthOnlyMark}</td>
-                          <td className="py-1 pr-3">{r.label}</td>
-                          <td className="py-1 pr-3" />
-                          <td className="py-1 pr-3" />
-                          <td className="py-1 pr-3 text-muted">{c.bills(Number(r.bills))}</td>
-                          <td className="py-1 pr-3 text-right tabular-nums">{formatBaht(r.totalNum, locale)}</td>
-                          <td className="py-1" />
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              );
-            })}
+                    </Fold>
+                  ))}
+                </Fold>
+              ))}
+            </div>
           </section>
         </>
       )}
