@@ -456,6 +456,7 @@ function KindsList({ rows }: { rows: KindRow[] }) {
   const addWrite = useWriteCall();
   const [label, setLabel] = useState("");
   const [parentId, setParentId] = useState("");
+  const [vatRule, setVatRule] = useState("");
   const tops = rows.filter((k) => !k.parentId && !k.archived);
   const ordered = rows
     .filter((k) => !k.parentId)
@@ -468,10 +469,11 @@ function KindsList({ rows }: { rows: KindRow[] }) {
         onSubmit={(e) => {
           e.preventDefault();
           run(
-            () => addWrite((id) => addKind(label, parentId, id)),
+            () => addWrite((id) => addKind(label, parentId, vatRule, id)),
             () => {
               setLabel("");
               setParentId("");
+              setVatRule("");
             },
           );
         }}
@@ -487,6 +489,17 @@ function KindsList({ rows }: { rows: KindRow[] }) {
             {tops.map((k) => (
               <option key={k.id} value={k.id}>
                 {k.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="flex flex-col gap-1 text-sm font-medium text-muted">
+          {s.kinds.vat}
+          <select required value={vatRule} onChange={(e) => setVatRule(e.target.value)} className={`${inputClass} w-64`}>
+            <option value="">{s.kinds.vatChoose}</option>
+            {(["vat", "exempt", "medication", "none"] as const).map((v) => (
+              <option key={v} value={v}>
+                {s.kinds.vatRules[v]}
               </option>
             ))}
           </select>

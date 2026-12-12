@@ -83,6 +83,21 @@ const en = {
   // parameters arrive from the error's detail as strings. A key with no entry here falls back to
   // common.somethingWentWrong with a reference, never to the key itself. Later groups add their keys to this block.
   refusals: {
+    "bill.save_not_allowed": () => "Your access does not include entering bills.",
+    "bill.amount_needed": () => "Type the bill's total.",
+    "bill.lines_unreadable": () => "The bill's lines could not be read. Try again.",
+    "bill.correct_not_allowed": () => "Your access does not include correcting bills.",
+    "bill.not_found": () => "That bill is no longer there.",
+    "bill.voided": () => "That bill has been voided and cannot be changed.",
+    "bill.reason_needed": () => "Say why you are correcting the bill.",
+    "bill.supplier_unknown": () => "Choose the supplier and branch again.",
+    "bill.lines_over_total": () => "The lines add up to more than the bill.",
+    "bill.line_subject_unknown": () => "Something a line points at is no longer there. Choose it again.",
+    "bill.visit_other_resident": () => "That visit belongs to a different animal.",
+    "bill.receipt_already_billed": () => "Those goods are already on another bill.",
+    "bill.utility_needs_property": () => "A utility line needs a property.",
+    "bill.treatment_needs_animal": () => "A vet treatment line needs an animal.",
+    "bill.lines_not_total": () => "The lines do not add up to the bill.",
     "import.rows_not_an_array": () => "The residents file could not be read as a list of rows. Choose the file again.",
     "translation.product_not_allowed": () => "Your access does not include approving the product site's translations.",
     "translation.text_required": () => "Write the translation before approving it.",
@@ -2316,6 +2331,7 @@ const en = {
         "maintenance.bills": "Add and see a maintenance job's bills and costs",
         "bills.utilities": "Add and see utility bills",
         "bills.general": "Add and see general bills",
+        "bills.all": "See and enter every kind of bill",
         "bills.sites": "Manage bill places, accounts and kinds",
         "projects.folders": "Project folders and their stories",
         "projects.photos": "Add and remove project photos",
@@ -4753,6 +4769,9 @@ const en = {
         under: "Where it sits",
         topLevel: "On its own",
         add: "Add kind",
+        vat: "VAT",
+        vatChoose: "Choose…",
+        vatRules: { vat: "Has VAT", exempt: "VAT free", medication: "VAT only from a supplier that also treats animals", none: "Decide on each bill" },
       },
       errors: {
         failed: "Couldn't save",
@@ -4761,6 +4780,7 @@ const en = {
         supplierNeeded: "Type the supplier first.",
         gone: "That entry is already gone.",
         parentInvalid: "Choose a kind that is on its own to put this one under.",
+        vatNeeded: "Choose what VAT this kind has.",
       },
     },
     tile: {
@@ -5643,6 +5663,7 @@ const en = {
       bills: (n: number) => (n === 1 ? "1 bill" : `${n} bills`),
       nothing: "No bills with a type were filed for this year.",
       sources: {
+        bill: "Bill",
         utility_bill: "Utility bill",
         general_bill: "General bill",
         maintenance_bill: "Maintenance job bill",
