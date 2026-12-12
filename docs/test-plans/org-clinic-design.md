@@ -12,16 +12,16 @@
 | Backlog item | `docs/backlog.md` → `#orgcl` |
 | Branch / worktree | `claude/org-clinic-design` @ `C:\Development\Animal_Shelter_org-clinic-design` |
 | Dev server | not started: no app code changed |
-| PR | follow-up to #2315 |
+| PR | second follow-up, left unmerged for Lutan's review |
 | Tested by / date | Claude, 2026-12-12 |
 | Carries a migration? | no |
-| Tested at SHA | e316a6f95 |
+| Tested at SHA | 1b9ee22a3 |
 
 ## 1. Scope and risk
 
 - [x] Change is described in one sentence, and it matches what the backlog item asked for
 
-Follow-up: the design gains the visit's place and the money's homes, and `scripts/lib/readonly-checks.mjs` gains `clinic-visit-costs` and `clinic-visit-doctors`. Both were run with `--env test` (dev) and exited 0; this worktree cannot read production.
+Second amendment: documents and backlog data only (money is a bill per visit, the table keeps its name, on-site visits move to `#cvopt`).
 
 - [x] Files/areas touched listed (routes, `worker/`, `supabase/migrations/`, shared libs)
 - [x] Cards affected identified (the cards whose behaviour changes; who holds them today is labelled context only), plus whether admin and the signed-out public are affected
@@ -44,15 +44,7 @@ because nothing looked wrong is worse than one left unticked, because it is
 indistinguishable from one that passed.
 
 - [x] `node scripts/worktree.mjs sync` — `origin/main` merged in cleanly
-- [x] `node scripts/gates.mjs` ends with every exit code `0` (run with `--all`, because a docs-only diff skips them)
-
-```
-=== gates: typecheck exited 0 after 10s
-=== gates: lint exited 0 after 100s
-=== gates: test exited 0 after 114s
-=== gates: build exited 0 after 69s
-gates: typecheck=0 lint=0 test=0 build=0
-```
+- [ ] `node scripts/gates.mjs` ends with every exit code `0` — n/a: this amendment changes only documents and backlog data, so the four gates are skipped here and in CI
 
 - [ ] CI green on the PR (runs the same four gates, among its other checks). **This one cannot be true in the commit that creates the PR**, so write it `n/a: not yet — the PR does not exist at this commit` and **leave it there.** Changed 2026-10-20: ticking it in a follow-up commit used to be the rule, and that commit **invalidated its own evidence** — a new HEAD means a new run, so every PR in this repository paid two full CI cycles to transcribe a result GitHub already records permanently against the commit. A tick here attests to nothing a reader can check better by looking at the PR. **What must still happen, and is a merge step rather than a checklist line: before merging, read the run for your current HEAD (`gh run view <id> --json status,conclusion,headSha`) and confirm its `headSha` matches.** Merging on an older run's strength merges a commit whose CI never finished. **Do not pre-tick this line either** — a green you have not seen is the exact failure this checklist exists to prevent — n/a: not yet — the PR does not exist at this commit
 
@@ -60,24 +52,24 @@ gates: typecheck=0 lint=0 test=0 build=0
 
 Per `CLAUDE.md`, schema lands as its own PR before the feature.
 
-- [ ] Migration number is one above the highest on `main`, and no other in-flight branch carries one — n/a: design document, backlog data and two read-only check queries; no app code, no migration
-- [ ] `node scripts/apply-migrations.mjs --status` reviewed before applying — n/a: design document, backlog data and two read-only check queries; no app code, no migration
-- [ ] `node scripts/apply-migrations.mjs --dry-run` reviewed — n/a: design document, backlog data and two read-only check queries; no app code, no migration
-- [ ] Applied to **dev** (`qxkmhwybjggxvsfxsxbd`) and recorded in `schema_migrations` — n/a: design document, backlog data and two read-only check queries; no app code, no migration
-- [ ] File is re-runnable (`if not exists` / `or replace` / `drop … if exists`) — n/a: design document, backlog data and two read-only check queries; no app code, no migration
-- [ ] Existing rows still read correctly after the change (checked against real dev data) — n/a: design document, backlog data and two read-only check queries; no app code, no migration
-- [ ] **Constraints and defaults exercised against real rows** in a `begin; … rollback;` harness — the `do $$ … $$` block CLAUDE.md describes under "Database migrations", whose `raise exception` assertions surface as errors. Say what was asserted, not merely that it ran: typically that checks reject invalid values, that `null` means "not set" rather than zero, that values round-trip at full precision, and that nothing was silently back-filled. This is usually the most valuable single thing done to a migration, and it signs under **Automated checks** — it is scripted and repeatable, not a person looking at a screen — n/a: design document, backlog data and two read-only check queries; no app code, no migration
-- [ ] Down-migration written, or the reason one is not needed is stated — n/a: design document, backlog data and two read-only check queries; no app code, no migration
-- [ ] Production apply plan stated for the release manager (which file, which project, when) — n/a: design document, backlog data and two read-only check queries; no app code, no migration
+- [ ] Migration number is one above the highest on `main`, and no other in-flight branch carries one — n/a: design document and backlog data only; no app code, no migration
+- [ ] `node scripts/apply-migrations.mjs --status` reviewed before applying — n/a: design document and backlog data only; no app code, no migration
+- [ ] `node scripts/apply-migrations.mjs --dry-run` reviewed — n/a: design document and backlog data only; no app code, no migration
+- [ ] Applied to **dev** (`qxkmhwybjggxvsfxsxbd`) and recorded in `schema_migrations` — n/a: design document and backlog data only; no app code, no migration
+- [ ] File is re-runnable (`if not exists` / `or replace` / `drop … if exists`) — n/a: design document and backlog data only; no app code, no migration
+- [ ] Existing rows still read correctly after the change (checked against real dev data) — n/a: design document and backlog data only; no app code, no migration
+- [ ] **Constraints and defaults exercised against real rows** in a `begin; … rollback;` harness — the `do $$ … $$` block CLAUDE.md describes under "Database migrations", whose `raise exception` assertions surface as errors. Say what was asserted, not merely that it ran: typically that checks reject invalid values, that `null` means "not set" rather than zero, that values round-trip at full precision, and that nothing was silently back-filled. This is usually the most valuable single thing done to a migration, and it signs under **Automated checks** — it is scripted and repeatable, not a person looking at a screen — n/a: design document and backlog data only; no app code, no migration
+- [ ] Down-migration written, or the reason one is not needed is stated — n/a: design document and backlog data only; no app code, no migration
+- [ ] Production apply plan stated for the release manager (which file, which project, when) — n/a: design document and backlog data only; no app code, no migration
 
 ## 4. Functional checks
 
-- [ ] Happy path works end to end — n/a: design document, backlog data and two read-only check queries; no app code, no migration
-- [ ] Data persists — reload the page and the change is still there — n/a: design document, backlog data and two read-only check queries; no app code, no migration
-- [ ] Create / edit / delete all exercised (whichever the feature has) — n/a: design document, backlog data and two read-only check queries; no app code, no migration
-- [ ] Empty state renders sensibly (no rows yet) — n/a: design document, backlog data and two read-only check queries; no app code, no migration
-- [ ] Invalid input is rejected with a readable message, not a crash — n/a: design document, backlog data and two read-only check queries; no app code, no migration
-- [ ] Boundary cases checked (long text, zero, negative, missing optional fields, dates) — n/a: design document, backlog data and two read-only check queries; no app code, no migration
+- [ ] Happy path works end to end — n/a: design document and backlog data only; no app code, no migration
+- [ ] Data persists — reload the page and the change is still there — n/a: design document and backlog data only; no app code, no migration
+- [ ] Create / edit / delete all exercised (whichever the feature has) — n/a: design document and backlog data only; no app code, no migration
+- [ ] Empty state renders sensibly (no rows yet) — n/a: design document and backlog data only; no app code, no migration
+- [ ] Invalid input is rejected with a readable message, not a crash — n/a: design document and backlog data only; no app code, no migration
+- [ ] Boundary cases checked (long text, zero, negative, missing optional fields, dates) — n/a: design document and backlog data only; no app code, no migration
 
 ### Role access matrix
 
@@ -98,23 +90,23 @@ needs two cards together, put both on one row. Do not name `staff` (retired, `01
 |---|---|---|---|
 | no login tested | n/a: no code or policy changed | | |
 
-- [ ] Every login above tested — n/a: design document, backlog data and two read-only check queries; no app code, no migration
-- [ ] A login that should not have access is blocked server-side (hitting the URL directly fails) — n/a: design document, backlog data and two read-only check queries; no app code, no migration
+- [ ] Every login above tested — n/a: design document and backlog data only; no app code, no migration
+- [ ] A login that should not have access is blocked server-side (hitting the URL directly fails) — n/a: design document and backlog data only; no app code, no migration
 
 ## 5. Cross-cutting
 
-- [ ] Nav entry correct (`src/app/NavLinks.tsx`) — appears for the right cards, no dead links — n/a: design document, backlog data and two read-only check queries; no app code, no migration
-- [ ] Manual updated (`src/lib/manual/en.ts`) and the topic reads correctly at `/manual` — n/a: design document, backlog data and two read-only check queries; no app code, no migration
-- [ ] Translatable strings go through the translation path, checked at `/management/translations` — n/a: design document, backlog data and two read-only check queries; no app code, no migration
-- [ ] Mobile viewport (375px) — no overflow, controls reachable — n/a: design document, backlog data and two read-only check queries; no app code, no migration
-- [ ] Browser console clean — no errors or React warnings — n/a: design document, backlog data and two read-only check queries; no app code, no migration
-- [ ] Network clean — no unexpected 4xx/5xx on the feature's pages — n/a: design document, backlog data and two read-only check queries; no app code, no migration
+- [ ] Nav entry correct (`src/app/NavLinks.tsx`) — appears for the right cards, no dead links — n/a: design document and backlog data only; no app code, no migration
+- [ ] Manual updated (`src/lib/manual/en.ts`) and the topic reads correctly at `/manual` — n/a: design document and backlog data only; no app code, no migration
+- [ ] Translatable strings go through the translation path, checked at `/management/translations` — n/a: design document and backlog data only; no app code, no migration
+- [ ] Mobile viewport (375px) — no overflow, controls reachable — n/a: design document and backlog data only; no app code, no migration
+- [ ] Browser console clean — no errors or React warnings — n/a: design document and backlog data only; no app code, no migration
+- [ ] Network clean — no unexpected 4xx/5xx on the feature's pages — n/a: design document and backlog data only; no app code, no migration
 
 ## 6. Regression
 
-- [ ] The pages nearest the change still work (list the ones checked) — n/a: design document, backlog data and two read-only check queries; no app code, no migration
-- [ ] Any shared file touched (`NavLinks.tsx`, `manual/en.ts`, shared libs) checked from a second, unrelated page — **by loading that page, not by reading the file**. Reading proves only that you did not edit it; loading proves the value it still supplies at runtime is the one the other page expects. The weaker reading is the tempting one — n/a: design document, backlog data and two read-only check queries; no app code, no migration
-- [ ] Nothing merged from `main` during `sync` was broken by this branch — n/a: design document, backlog data and two read-only check queries; no app code, no migration
+- [ ] The pages nearest the change still work (list the ones checked) — n/a: design document and backlog data only; no app code, no migration
+- [ ] Any shared file touched (`NavLinks.tsx`, `manual/en.ts`, shared libs) checked from a second, unrelated page — **by loading that page, not by reading the file**. Reading proves only that you did not edit it; loading proves the value it still supplies at runtime is the one the other page expects. The weaker reading is the tempting one — n/a: design document and backlog data only; no app code, no migration
+- [ ] Nothing merged from `main` during `sync` was broken by this branch — n/a: design document and backlog data only; no app code, no migration
 
 ## 7. Documentation
 
@@ -144,36 +136,36 @@ correct when written. **UAT is deployed on every release since 2026-11-08**
 
 ### Tested build
 
-- [ ] Tested SHA recorded in the header, and it is the tip of `main` at deploy time — n/a: design document, backlog data and two read-only check queries; no app code, no migration
-- [ ] Deployed SHA matches the tested SHA — `deploy.mjs` prints both the target project and the short SHA; read that line, do not assume it — n/a: design document, backlog data and two read-only check queries; no app code, no migration
+- [ ] Tested SHA recorded in the header, and it is the tip of `main` at deploy time — n/a: design document and backlog data only; no app code, no migration
+- [ ] Deployed SHA matches the tested SHA — `deploy.mjs` prints both the target project and the short SHA; read that line, do not assume it — n/a: design document and backlog data only; no app code, no migration
 
 ### On the deployed build
 
-- [ ] Deployed to test: `npm run deploy:test` — n/a: design document, backlog data and two read-only check queries; no app code, no migration
-- [ ] Smoke-tested on `test.lannacare.org` — the happy path works on the deployed Workers build, not just `next dev` — n/a: design document, backlog data and two read-only check queries; no app code, no migration
-- [ ] **Timezone-sensitive behaviour proved, not observed at a convenient hour.** Workers run in UTC wherever they are, so anything deriving "today" is wrong for part of every day in Thailand. That is two separate claims and they need different checks: — n/a: design document, backlog data and two read-only check queries; no app code, no migration
+- [ ] Deployed to test: `npm run deploy:test` — n/a: design document and backlog data only; no app code, no migration
+- [ ] Smoke-tested on `test.lannacare.org` — the happy path works on the deployed Workers build, not just `next dev` — n/a: design document and backlog data only; no app code, no migration
+- [ ] **Timezone-sensitive behaviour proved, not observed at a convenient hour.** Workers run in UTC wherever they are, so anything deriving "today" is wrong for part of every day in Thailand. That is two separate claims and they need different checks: — n/a: design document and backlog data only; no app code, no migration
   - *Does the logic handle the boundary?* Where the code lets an instant be injected, assert it rather than waiting for the clock: run the **real exported** function against fixed instants — both sides of 17:00Z, the 00:00 and 06:59 Thai ends of the broken window, month-end, year-end, a leap day — and then the same suite under `TZ=UTC`, which is the Workers case. Deterministic, and it does not depend on what hour you happened to be testing. Prefer this where it is available, and never re-type the logic into the test; a copy proves only that the copy works
   - *Does the deployed build behave as the source does?* A different claim, and only `test.lannacare.org` answers it — during 00:00–07:00 Thai, when the two dates differ. If you cannot be there at that hour, put it in **Left for manual verification** rather than ticking it
-- [ ] **For a boundary or banding change, the assertions cover both edges of the band and both sides of the boundary — not only the case the bug report named.** A bug report names the case that was *noticed*, which is rarely the case that *discriminates*, so a test written faithfully from the report can pass while the fault survives. This is not hypothetical: `dueState()` was reported as "a job due today reads as not yet overdue", but due-today behaves identically under both clocks and does not move at all; the cases that moved were due-yesterday and the far end of the due-soon band. Applies to any threshold, rounding rule, retry window, pagination limit or permission cutoff, not only to dates — n/a: design document, backlog data and two read-only check queries; no app code, no migration
-- [ ] **Evidence pasted into this plan is the tool's actual output, unedited.** A hand-maintained table of results is prose about a measurement rather than the measurement, and it drifts from the run without anyone noticing — which is precisely what the evidence was there to prevent. Regenerate it; do not tidy it — n/a: design document, backlog data and two read-only check queries; no app code, no migration
-- [ ] Public pages (`/`, `/adopt`, `/our-work`, `/donate`) re-checked after a cache purge or a 10-minute wait — anonymous GETs are edge-cached per data centre, so a stale page can look like a defect that isn't one, or hide one that is — n/a: design document, backlog data and two read-only check queries; no app code, no migration
+- [ ] **For a boundary or banding change, the assertions cover both edges of the band and both sides of the boundary — not only the case the bug report named.** A bug report names the case that was *noticed*, which is rarely the case that *discriminates*, so a test written faithfully from the report can pass while the fault survives. This is not hypothetical: `dueState()` was reported as "a job due today reads as not yet overdue", but due-today behaves identically under both clocks and does not move at all; the cases that moved were due-yesterday and the far end of the due-soon band. Applies to any threshold, rounding rule, retry window, pagination limit or permission cutoff, not only to dates — n/a: design document and backlog data only; no app code, no migration
+- [ ] **Evidence pasted into this plan is the tool's actual output, unedited.** A hand-maintained table of results is prose about a measurement rather than the measurement, and it drifts from the run without anyone noticing — which is precisely what the evidence was there to prevent. Regenerate it; do not tidy it — n/a: design document and backlog data only; no app code, no migration
+- [ ] Public pages (`/`, `/adopt`, `/our-work`, `/donate`) re-checked after a cache purge or a 10-minute wait — anonymous GETs are edge-cached per data centre, so a stale page can look like a defect that isn't one, or hide one that is — n/a: design document and backlog data only; no app code, no migration
 
 ### Deploy safety
 
-- [ ] `deploy: production → Supabase project <ref>` line read and the ref **matches production**. `scripts/lib/env.mjs` resolves shell over `.env.deploy.production` over `.env.local`, so a stray exported `NEXT_PUBLIC_SUPABASE_URL` silently builds production against dev and nothing errors — n/a: design document, backlog data and two read-only check queries; no app code, no migration
-- [ ] `strip-baked-env: removed N env var(s) from the Worker bundle` seen in the deploy output — without it the bundle still carries a snapshot of `.env.local`, shipping dev credentials as silent fallbacks — n/a: design document, backlog data and two read-only check queries; no app code, no migration
-- [ ] Any new secret/env var exists in the production Cloudflare environment — n/a: design document, backlog data and two read-only check queries; no app code, no migration
+- [ ] `deploy: production → Supabase project <ref>` line read and the ref **matches production**. `scripts/lib/env.mjs` resolves shell over `.env.deploy.production` over `.env.local`, so a stray exported `NEXT_PUBLIC_SUPABASE_URL` silently builds production against dev and nothing errors — n/a: design document and backlog data only; no app code, no migration
+- [ ] `strip-baked-env: removed N env var(s) from the Worker bundle` seen in the deploy output — without it the bundle still carries a snapshot of `.env.local`, shipping dev credentials as silent fallbacks — n/a: design document and backlog data only; no app code, no migration
+- [ ] Any new secret/env var exists in the production Cloudflare environment — n/a: design document and backlog data only; no app code, no migration
 
 ### Migration ordering — *skip if no migration*
 
-- [ ] **Does this PR contain both a migration and code that reads it?** If yes, the production apply must happen *before* the deploy, and that ordering is written into the apply plan below. (PR #53 shipped both together; `main` briefly carried code selecting columns production did not have.) — n/a: design document, backlog data and two read-only check queries; no app code, no migration
-- [ ] `node scripts/apply-migrations.mjs --env production --dry-run` run and clean — it executes the real DDL inside `begin…rollback` against production's actual schema, which has drifted from dev — n/a: design document, backlog data and two read-only check queries; no app code, no migration
+- [ ] **Does this PR contain both a migration and code that reads it?** If yes, the production apply must happen *before* the deploy, and that ordering is written into the apply plan below. (PR #53 shipped both together; `main` briefly carried code selecting columns production did not have.) — n/a: design document and backlog data only; no app code, no migration
+- [ ] `node scripts/apply-migrations.mjs --env production --dry-run` run and clean — it executes the real DDL inside `begin…rollback` against production's actual schema, which has drifted from dev — n/a: design document and backlog data only; no app code, no migration
 - [x] `README.md` still accurate
-- [ ] Apply plan stated: which file, which project, and whether it runs before or after the deploy — n/a: design document, backlog data and two read-only check queries; no app code, no migration
+- [ ] Apply plan stated: which file, which project, and whether it runs before or after the deploy — n/a: design document and backlog data only; no app code, no migration
 
 ### Rollback
 
-- [ ] Rollback position stated, **including what it does not cover**. Production is served by the Pi, so the rollback is `./scripts/pi/deploy-pi.sh --ref <sha>` there (a rebuild); `npx wrangler rollback --env production` reverts only the Worker fallback. Neither reverts migrations. Purely additive schema is safe to leave; anything else needs its own down-migration before "rollback available" is a true statement — n/a: design document, backlog data and two read-only check queries; no app code, no migration
+- [ ] Rollback position stated, **including what it does not cover**. Production is served by the Pi, so the rollback is `./scripts/pi/deploy-pi.sh --ref <sha>` there (a rebuild); `npx wrangler rollback --env production` reverts only the Worker fallback. Neither reverts migrations. Purely additive schema is safe to leave; anything else needs its own down-migration before "rollback available" is a true statement — n/a: design document and backlog data only; no app code, no migration
 
 ## Defects found
 
