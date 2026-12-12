@@ -1740,7 +1740,7 @@
       "blockedBy": "orgcl.2"
     },
     {
-      "text": "Reconcile the six visits that carry a cost, then let a bill name the visit it paid for (general_bills.clinic_visit_id: one bill, one visit); clinic pages total the bills and cost becomes read-only history",
+      "text": "Reconcile the six visits that carry a cost, then bill_visit_lines (bill, visit, amount; lines sum to the bill); clinic pages total the lines and cost becomes read-only history",
       "state": "buildable",
       "since": "2026-12-12",
       "blockedBy": "orgcl.3"
