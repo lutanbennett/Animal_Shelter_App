@@ -1900,5 +1900,19 @@
       "text": "Show the lines on the bill, and let someone add, edit or delete one by hand",
       "detail": "A bill with no lines shows no lines section at all rather than an empty one. The original note stays on the page beside the lines, which is what makes a bad line safe to correct rather than a mystery. Gate every control on the activity its own action asks, as the buttons-follow-cards rule requires. This is also what #blimp's split needs in order to be correctable: a line a person has edited must survive the splitter being run again, so the screen and the re-run rule are one design, decided here."
     }
+  ],
+  "epemp": [
+    {
+      "state": "buildable",
+      "since": "2026-12-12",
+      "text": "Leave an epic with no open stories out of the priority list",
+      "detail": "One condition in epicList in scripts/gen-backlog.mjs, where the nav a few lines above already has the pattern (class=\"empty\" on a zero count). A priority list is a list of things to choose between, and an epic with nothing in it is not choosable. KEEP THE SECTION AND THE NAV ENTRY: the heading is where the next story in that subject gets filed, so removing the heading is not the fix. Check the page afterwards the way the rule requires - wfilter, data-wstate and class=\"nm\" all non-zero with class=\"nm\" equal to the open count - because this touches the generator and that is exactly the shape of change that has quietly broken the page before."
+    },
+    {
+      "state": "buildable",
+      "since": "2026-12-12",
+      "text": "Say on the page how the order is changed, since he had to ask",
+      "detail": "The lead paragraph explains what the order means and not how to move something. Add a clause to it: the order is the order of the headings in the backlog file, so ask in chat to move an epic up or down. One sentence, in the same paragraph, so it is read by whoever reads the list."
+    }
   ]
 }
