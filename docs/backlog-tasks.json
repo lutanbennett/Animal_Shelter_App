@@ -1573,8 +1573,9 @@
   "lgcch": [
     {
       "text": "Make Cloudflare actually cache /api/shelter-logo - it already sends max-age=86400 and gets cf-cache-status DYNAMIC - then re-measure before touching anything else",
-      "state": "buildable",
-      "since": "2026-12-12"
+      "state": "stream",
+      "since": "2026-12-12",
+      "detail": "A stream is set up and waiting for Lutan to open it: worktree C:\\Development\\Animal_Shelter_logo-cache on claude/logo-cache, port 3002, brief written. The brief tells it to do the cache rule and RE-MEASURE BEFORE ANYTHING ELSE, and that finding the rest unnecessary is a good outcome. It is also told to leave the mail side (#rmaud), the choice of logo (#mlogo) and cloudflared (#tnstl, an artefact) alone."
     },
     {
       "text": "Re-measure after the cache rule: four runs cold and warm, with cf-cache-status beside every figure",
