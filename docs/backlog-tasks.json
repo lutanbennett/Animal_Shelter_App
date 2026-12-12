@@ -1836,38 +1836,6 @@
       "since": "2026-12-12"
     }
   ],
-  "xlexp": [
-    {
-      "text": "Decide the file: CSV with a BOM, a real .xlsx, or both - and say what it costs",
-      "state": "buildable",
-      "since": "2026-12-12",
-      "detail": "Not a decision for Lutan: it is a build judgement with a clear test, which is whether an accountant can open it and pivot Thai notes without repair. CSV+BOM is one line and would fix the existing exports too; .xlsx needs exceljs moved from devDependencies into the shipped app (it is used today only by scripts/bills-import-convert.mjs) and brings real number and date types. Whichever is chosen, write it down with the reason - the next export will copy it."
-    },
-    {
-      "text": "Export the Expenses page: one line per bill, filtered the same way the page is",
-      "state": "buildable",
-      "since": "2026-12-12",
-      "detail": "Copy src/app/residents/export/route.ts, which reads the same query string the page reads through the same resolver, so the file is the list that was on screen. Carry type, parent type, date, amount, covers-month, source and note; leave the totals to Excel - the accountant this page exists for (docs/decisions/2026-11-05-accountant-card-expenses.md) will pivot it themselves. The year is in the query string already. Do not silently drop the month-only bills (0515) or the ones whose date cannot be read: name them in the file, as the page names them on screen, or the file will not reconcile to the page."
-    },
-    {
-      "text": "Export the Bills list, with the same file shape",
-      "state": "buildable",
-      "since": "2026-12-12",
-      "detail": "src/app/bills/ has an import and no export. One shape for both pages, so there is one thing to maintain and one thing to explain."
-    },
-    {
-      "text": "Gate each download button on the activity its own route asks, and prove it with a login that holds only the read card",
-      "state": "buildable",
-      "since": "2026-12-12",
-      "detail": "Expenses asks reports.expenses read (page.tsx:30); Bills asks stock.delivery, medical.visits and maintenance.bills. The button is drawn from the same can() the route checks, and the route still checks - hiding is the courtesy, never the security. node scripts/dev-signin.mjs --cards <card> --port <yours> models a login holding exactly one card."
-    },
-    {
-      "text": "Prove the Thai survives - open the file in real Excel, not in a text editor or a browser",
-      "state": "buildable",
-      "since": "2026-12-12",
-      "detail": "This is the whole risk in the item and it is invisible everywhere except Excel on Windows: a BOM-less UTF-8 CSV reads clean in VS Code, in Numbers and in a browser, and mangles in Excel. Open it in Excel and read a Thai note back."
-    }
-  ],
   "sfind": [
     {
       "state": "buildable",
