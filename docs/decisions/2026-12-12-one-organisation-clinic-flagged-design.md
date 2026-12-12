@@ -1,5 +1,7 @@
 # One organisation record, with the clinic flagged: the design (`#orgcl`, plan only)
 
+**The settled design is on `#orgcl` in `docs/backlog.md`; this file records how it was reached.**
+
 **Nothing is built.** No migration and no `src/` change. Measured on **dev** on 2026-12-12; production was not
 read. The shape (one organisation row carrying `is_clinic`, a small sub table, "clinics reads flagged rows,
 suppliers reads all") is Lutan's, settled 2026-12-12, and is not reopened here. **The single table keeps the
