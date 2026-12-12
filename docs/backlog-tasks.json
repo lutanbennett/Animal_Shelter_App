@@ -1894,7 +1894,14 @@
       "state": "buildable",
       "since": "2026-12-12",
       "text": "Write the table layout and build order against the code, from the design Lutan decided on 2026-12-12",
-      "detail": "The behaviour is decided and written on the item; do not re-ask it. Still to work out from the code: whether general_bills is widened into the one header or a new table replaces the four, a real supplier key on the header (which also answers #expac's supplier task), how a line points at stock receipts, meter readings, maintenance jobs, residents and visits, how the recorded-then-reviewed state extends what bills_inbox does today, which cards in the catalogue are replaced by the one Bills card, how the total rule is enforced, and the cut-over order. Old paths need not keep working."
+      "detail": "The behaviour is decided and written on the item; do not re-ask it. Still to work out from the code: whether general_bills is widened into the one header or a new table replaces the four, a real supplier key on the header (which also answers #expac's supplier task), how a line points at stock receipts, meter readings, maintenance jobs, residents and visits, how the recorded-then-reviewed state extends what bills_inbox does today, which cards in the catalogue are replaced by the one Bills card, how the total rule is enforced, and the cut-over order. Old paths need not keep working.",
+      "done": "2026-12-12"
+    },
+    {
+      "state": "buildable",
+      "since": "2026-12-12",
+      "text": "Put the seven questions in the bill path layout to Lutan, one at a time",
+      "detail": "docs/decisions/2026-12-12-one-bill-path-layout.md section 7, each with a recommended answer. The planner asks; the schema step waits on the answers."
     },
     {
       "state": "buildable",
