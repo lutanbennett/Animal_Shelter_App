@@ -1449,7 +1449,8 @@
       "state": "buildable",
       "since": "2026-12-11",
       "text": "The multi-select on the supplier form, gated on suppliers.directory as the rest of that screen is",
-      "detail": "A supplier with NO kinds selected must keep meaning 'everywhere', exactly as a blank bill_accounts.kind_id does today - otherwise every existing supplier disappears from every list the moment this ships. That is the one way this change could break the screen, so it is the first thing to test."
+      "detail": "A supplier with NO kinds selected must keep meaning 'everywhere', exactly as a blank bill_accounts.kind_id does today - otherwise every existing supplier disappears from every list the moment this ships. That is the one way this change could break the screen, so it is the first thing to test. MOVED INTO THE STRUCTURE WORK 2026-12-12 ON HIS INSTRUCTION, after he looked for the multi-select and could not find it: the table exists on dev and nothing reads it. It now waits on #bdsln's one-bill-path design, because that design decides whether a kind is a fact about the whole bill or about each of its lines, and therefore what this picker is narrowing. Note for whoever builds it: #sfind's type filter on the suppliers list waits on THIS task, so it inherits the same wait.",
+      "blockedBy": "bdsln.1"
     },
     {
       "state": "buildable",
