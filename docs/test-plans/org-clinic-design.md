@@ -14,7 +14,7 @@
 | Dev server | not started: no app code changed |
 | PR | opened after this commit |
 | Tested by / date | Claude, 2026-12-12 |
-| Carries a migration? | yes / no |
+| Carries a migration? | no |
 | Tested at SHA | 241605404 |
 
 ## 1. Scope and risk
