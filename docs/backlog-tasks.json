@@ -2186,7 +2186,21 @@
       "state": "buildable",
       "since": "2026-12-12",
       "text": "The entry screen: allocate a bill across animals with a price on each line",
-      "detail": "His requirement, 2026-12-12: 'when entering a bill you may need to allocate it to more than one animal and provide prices against each line.' The lines are visible, a line can be added, edited or deleted, the note stays on the page beside them, and the running total against the bill's gross is shown as the person types. Gate every control on the activity its own action asks, as the buttons-follow-cards rule requires. A line a person has edited by hand must survive a splitter being re-run over the same bill."
+      "detail": "His requirement, 2026-12-12: 'when entering a bill you may need to allocate it to more than one animal and provide prices against each line.' The lines are visible, a line can be added, edited or deleted, the note stays on the page beside them, and the running total against the bill's gross is shown as the person types. Gate every control on the activity its own action asks, as the buttons-follow-cards rule requires. A line a person has edited by hand must survive a splitter being re-run over the same bill.",
+      "done": "2026-12-12"
+    },
+    {
+      "id": "t6",
+      "state": "buildable",
+      "since": "2026-12-12",
+      "text": "Step 3: record a bill for review, finalise or reject it",
+      "detail": "The inbox, the upload button, the waiting counts and the recording card. Until then the inbox still matches cards to deliveries, visits and maintenance jobs the old way."
+    },
+    {
+      "id": "t7",
+      "state": "buildable",
+      "since": "2026-12-12",
+      "text": "Steps 4 to 6: stock receiving, maintenance costs and vet costs read and write bill lines"
     },
     {
       "id": "t5",

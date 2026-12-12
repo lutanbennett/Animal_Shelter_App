@@ -1628,16 +1628,37 @@ const manual: Manual = {
           ],
         },
         {
-          id: "bills-utility",
-          title: "Bills: filing a utility bill",
-          activity: "bills.utilities",
-          path: "Home → Bills → choose the bill's type",
+          id: "bills-list",
+          title: "Bills: entering a bill and its lines",
+          activity: "bills.all",
+          path: "Home → Bills → All bills",
           intro:
-            "Water, electricity, internet and the like are filed by the month they cover, so one month can be compared with another.",
+            "Every kind of bill is entered and listed on one page. A bill has a supplier, a date and a total, and one or more lines that say what it was for.",
           steps: [
-            "Open Bills, tap a waiting bill's picture and choose its type.",
-            "Pick the month it covers and tap File as a utility bill. The photo moves onto the bill.",
-            "To type one in with no photo, or to compare one month with another, open Utility bills by month. Cost only: no units or meter readings.",
+            "Open All bills from the Bills page. Choose the supplier, type the total as printed (VAT included) and, if the receipt shows one, the VAT figure.",
+            "Choose what the bill is for. A supplier with types ticked under Management, Suppliers offers only those types. For an ordinary bill that is all: tap Save the bill, and the one line takes the whole total.",
+            "For a bill that covers several things, tap Add a line and give each its price. A vet treatment line names the animal. A utility line names the property, and may carry the account, the month it covers and the meter reading. A maintenance line may name the job.",
+            "A line left with no price is not priced; 0 means free. If the lines add up to less than the bill, the rest is saved as an Unallocated line. Lines adding up to more than the bill cannot be saved.",
+            "Has VAT is ticked for you from the type and can be changed on any line. If the lines' VAT does not match the receipt's, check them one by one. If the prices were typed without VAT, the page offers to add it.",
+            "Before saving a bill that looks like one already entered (same supplier, total and date), the page asks whether it is a second one.",
+          ],
+          callouts: [
+            {
+              kind: "note",
+              text: "With the Correct bills card you can also Change a bill (which includes naming its supplier) or Void it. A voided bill stays on the list with its reason and drops out of the totals.",
+            },
+          ],
+        },
+        {
+          id: "bills-utility",
+          title: "Bills: utility bills by month",
+          activity: "bills.all",
+          path: "Home → Bills → Utility bills by month",
+          intro:
+            "Water, electricity, internet and the like, by the month each one covers, with the units used on each meter. This page only shows them; bills are entered and changed on All bills.",
+          steps: [
+            "To file a photographed utility bill: open Bills, tap the picture, choose its type, pick the month it covers and tap File as a utility bill.",
+            "To type one in with no photo, use All bills, choose the utility type and fill in the property and the month.",
           ],
         },
         {
@@ -1651,7 +1672,7 @@ const manual: Manual = {
             "Open Bills settings from the Bills page. It has three tabs: Places, Accounts and Kinds of bill.",
             "Places: type the name of a place the shelter pays bills for, such as the shelter itself or another property, and tap Add place.",
             "Accounts: type the supplier, the account number if there is one, and tie it to a place and a kind of bill if it belongs to them. Tap Add account.",
-            "Kinds of bill: add a kind, and say where it sits. A kind you add gets the plain bill form.",
+            "Kinds of bill: add a kind, say where it sits and what VAT it has. The VAT setting of an existing kind can be changed here too; it only ticks Has VAT on new bill lines.",
             "Nothing is deleted. A place, account or kind that is no longer used is archived, so bills already filed keep their label, and Restore brings it back.",
           ],
         },
@@ -1661,7 +1682,7 @@ const manual: Manual = {
           activity: "bills.general",
           path: "Home → Bills → Add many bills from a spreadsheet",
           intro:
-            "For a stack of receipts typed up away from the app. Utility bills and general bills only; bills for a delivery, a visit or a maintenance job are still filed one at a time.",
+            "For a stack of receipts typed up away from the app. This page is being rebuilt for the new All bills list and is not offered from the Bills page for now: bills added through it do not appear on that list yet.",
           steps: [
             "Open Add many bills from a spreadsheet and tap Download the template. It has the right columns and one example of each kind. Delete the examples.",
             "Fill one bill on each row and save the file as CSV UTF-8. Dates are written 2026-11-11. A utility bill also needs the month it covers, written 2026-11. Kind, place and account must be spelled exactly as they are listed at the bottom of the page.",
@@ -2345,7 +2366,7 @@ const manual: Manual = {
             "By type adds the year up by the type chosen on each bill. Every bill, below it, holds the bills themselves, closed to one line per month with that month's total. Tap a month to see its types, and a type to see its bills, newest first: date, amount, note, how it was recorded, the month a utility bill covers and a Receipt link. A bill with no photo says no receipt. A type with smaller types of its own, such as Fuel under Vehicle costs, holds them inside it, and its total includes them.",
             "The two buttons above that list change the order: Month, then type, or Type, then month. A star beside a total means it includes bills dated only to the month; inside, they are in italics with no day.",
             "Every bill is placed by the date printed on it, not the day it was paid or entered. The month a utility bill covers is shown beside it but is never used to group it.",
-            "Download for Excel (CSV) saves the year on screen as a spreadsheet: one line per bill with its date, type, parent type, amount, the month it covers and its note. The Amount column adds up to the total on the page. Bills dated only to a month or a year, or with a date that cannot be read, are one line per group with the number of bills; year-only and unreadable ones are in their own column, outside the total. General bills and Utility bills have the same button, for the bills listed there; voided bills are left out of the file.",
+            "Download for Excel (CSV) saves the year on screen as a spreadsheet: one line per bill with its date, type, parent type, amount, the month it covers and its note. The Amount column adds up to the total on the page. Bills dated only to a month or a year, or with a date that cannot be read, are one line per group with the number of bills; year-only and unreadable ones are in their own column, outside the total. All bills and Utility bills have the same button, with one line for each bill line; voided bills are left out of the file.",
           ],
           callouts: [
             {

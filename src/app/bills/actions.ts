@@ -1,6 +1,6 @@
 "use server";
 
-import { formDateColumns, type DatePrecision } from "@/lib/bills/date-precision";
+import { type DatePrecision } from "@/lib/bills/date-precision";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/get-t";
@@ -10,7 +10,9 @@ import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
 import { canUseBills } from "@/lib/bills/access";
 import { runWriteAction, type ActionResult } from "@/lib/action-result";
-import { filedAs, kindsFor, tailoringOf, type BillKind } from "@/lib/bills/kinds";
+import { writeBill } from "@/lib/bills/save";
+import { supplierOfAccount } from "@/lib/bills/account-supplier";
+import { kindsFor, tailoringOf, type BillKind } from "@/lib/bills/kinds";
 
 // PI FAILOVER (D), 2026-11-01: every write here goes through runWriteAction() via wrapped(), which is what lets the
 // Worker replay a save the Pi did not clearly answer (docs/decisions/2026-11-01-write-paths-tail-a.md). A new write
@@ -192,66 +194,80 @@ export async function matchBillToJob(cardId: string, jobId: string, input: CardD
   });
 }
 
+/** kindId, premisesId and accountId are "" when none is chosen. coversMonth is a month input value ("2026-10"). */
+export type UtilityDetails = { kindId: string; premisesId: string; accountId: string; amount: string; vat?: string; date: string; datePrecision?: DatePrecision; coversMonth: string; note: string };
+
 /**
- * Files a card as a general bill (0305 general_bills): any kind with no table of its own, materials, cleaning products and
- * Other. Needs bills.general, the activity the table's policy asks, and a kind this login may choose that is filed here.
- * Only the kind and the cost are required; the place and account are kept when the kind implies them and are optional.
- * The bill is made first and removed again if the photos then fail to move, so the card is never lost.
+ * Files a card as a bill of one line, then moves its photos onto the bill and deletes the card. A login cannot delete a
+ * bill, so if the photos fail to move the bill stands and the card stays; filing it again meets the look-alike warning.
  */
+async function fileCard(cardId: string, input: CardDetails & { coversMonth?: string }, t: Dictionary): Promise<ActionResult> {
+  const e = t.bills.errors;
+  const supplier = input.accountId ? await supplierOfAccount(input.accountId) : { supplierId: "", supplierLocationId: "" };
+  const written = await writeBill(
+    {
+      id: "",
+      ...supplier,
+      noName: !!input.noNameOnReceipt,
+      date: input.date,
+      precision: input.datePrecision ?? "day",
+      amount: input.amount,
+      vat: input.vat ?? "",
+      note: input.note,
+      reason: "",
+      lines: [
+        {
+          kindId: input.kindId,
+          description: "",
+          amount: "",
+          vatApplicable: input.vat?.trim() ? true : null,
+          vatTyped: input.vat ?? "",
+          premisesId: input.premisesId,
+          accountId: input.accountId,
+          coversMonth: input.coversMonth ?? "",
+          maintenanceId: "",
+          residentId: "",
+          clinicVisitId: "",
+          stockReceiptId: "",
+        },
+      ],
+    },
+    t,
+  );
+  if (!written.ok) return written;
+
+  const supabase = await createClient();
+  const { error: moveError } = await supabase
+    .from("attachments")
+    .update({ owner_type: "bill", owner_id: written.id })
+    .eq("owner_type", "bill_inbox")
+    .eq("owner_id", cardId);
+  if (moveError) return { ok: false, error: `${e.failed}: ${moveError.message}` };
+  const { error: deleteError } = await supabase.from("bills_inbox").delete().eq("id", cardId);
+  if (deleteError) return { ok: false, error: `${e.failed}: ${deleteError.message}` };
+  revalidateBills();
+  revalidatePath("/bills/list");
+  return { ok: true };
+}
+
+/** Files a card under a type with no record of its own. Asks what the button asks (bills.general), then bills.all in writeBill. */
 export async function recordGeneralBill(cardId: string, input: CardDetails, requestId: string | null): Promise<ActionResult> {
   return wrapped<object>("bills.recordGeneralBill", requestId, async (t) => {
-    const e = t.bills.errors;
     const perms = await loadPermissions();
-    if (!can(perms, "bills.general")) return { ok: false, error: e.notAuthorized };
-    const amount = parseBahtAmount(input.amount);
-    if (!amount.ok) return { ok: false, error: e.costInvalid };
-    if (amount.value == null) return { ok: false, error: e.amountNeeded };
-    if (!input.kindId) return { ok: false, error: e.kindNeeded };
-    const vat = parseBahtAmount(input.vat);
-    if (!vat.ok) return { ok: false, error: e.costInvalid };
-    // Only "VAT more than the whole bill" is refused; 7/107 is a hint on the form and never decides what is saved (0519).
-    if (vat.value != null && vat.value > amount.value) return { ok: false, error: e.vatTooBig };
-    const kinds = await loadKinds();
-    const kind = kinds.find((k) => k.id === input.kindId);
-    if (!kind || !kindsFor(perms, kinds).some((k) => k.id === kind.id) || filedAs(tailoringOf(kind, kinds).route) !== "general") {
-      return { ok: false, error: e.kindNotAllowed };
-    }
-    const form = tailoringOf(kind, kinds);
-    // The three date columns are sent explicitly: the column defaults say "day" and must never decide this.
-    const dateCols = formDateColumns(input.datePrecision, input.date, todayIso());
-    if (!dateCols) return { ok: false, error: e.dateInvalid };
+    if (!can(perms, "bills.general")) return { ok: false, error: t.bills.errors.notAuthorized };
+    if (!input.kindId) return { ok: false, error: t.bills.errors.kindNeeded };
+    return fileCard(cardId, input, t);
+  });
+}
 
-    const supabase = await createClient();
-    const { data: bill, error } = await supabase
-      .from("general_bills")
-      .insert({
-        kind_id: kind.id,
-        premises_id: form.premises && input.premisesId ? input.premisesId : null,
-        account_id: form.account && input.accountId ? input.accountId : null,
-        // Naming a supplier resets the flag, so the account-and-flag contradiction cannot be written from here.
-        no_name_on_receipt: !(form.account && input.accountId) && !!input.noNameOnReceipt,
-        amount: amount.value,
-        vat_amount: vat.value,
-        ...dateCols,
-        note: input.note.trim() || null,
-      })
-      .select("id")
-      .single<{ id: string }>();
-    if (error || !bill) return { ok: false, error: `${e.failed}: ${error?.message ?? ""}` };
-
-    const { error: moveError } = await supabase
-      .from("attachments")
-      .update({ owner_type: "general_bill", owner_id: bill.id })
-      .eq("owner_type", "bill_inbox")
-      .eq("owner_id", cardId);
-    if (moveError) {
-      await supabase.from("general_bills").delete().eq("id", bill.id);
-      return { ok: false, error: `${e.failed}: ${moveError.message}` };
-    }
-    const { error: deleteError } = await supabase.from("bills_inbox").delete().eq("id", cardId);
-    if (deleteError) return { ok: false, error: `${e.failed}: ${deleteError.message}` };
-    revalidateBills();
-    return { ok: true };
+/** Files a card as a utility bill, for the month it covers. */
+export async function fileCardAsUtilityBill(cardId: string, input: UtilityDetails, requestId: string | null): Promise<ActionResult> {
+  return wrapped<object>("bills.fileCardAsUtilityBill", requestId, async (t) => {
+    const perms = await loadPermissions();
+    if (!can(perms, "bills.utilities")) return { ok: false, error: t.bills.errors.notAuthorized };
+    if (!input.kindId) return { ok: false, error: t.bills.errors.kindNeeded };
+    if (!input.coversMonth) return { ok: false, error: t.bills.errors.monthNeeded };
+    return fileCard(cardId, input, t);
   });
 }
 
@@ -303,41 +319,4 @@ export async function deleteCard(cardId: string, requestId: string | null): Prom
     revalidateBills();
     return { ok: true };
   });
-}
-
-export type Lookalike = { id: string; date: string; amount: number; note: string };
-export type LookalikeInput = { kindId: string; accountId: string; amount: string; date: string; datePrecision?: DatePrecision };
-
-const addDays = (iso: string, n: number) => new Date(Date.parse(`${iso}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
-
-/**
- * Bills already recorded that look like the one being entered: same supplier (or, with none named, the same kind with none named),
- * same amount, same day. It ASKS and never refuses: 117 date-and-supplier groups in the shelter's own file repeat and almost all are
- * real (three dogs at one clinic, two water meters), so the caller shows these and takes yes for an answer. A bill with no usable day
- * (a hand-written cash receipt, a month, a year) widens to the same supplier and amount within three days of the period, or of today
- * when there is no date at all. Voided bills never match. Asks the activity the filing action asks (bills.general / bills.utilities).
- */
-export async function findLookalikeBills(route: "general" | "utility", input: LookalikeInput): Promise<Lookalike[]> {
-  const perms = await loadPermissions();
-  if (!can(perms, route === "general" ? "bills.general" : "bills.utilities")) return [];
-  const amount = parseBahtAmount(input.amount);
-  if (!amount.ok || amount.value == null) return [];
-  const cols = formDateColumns(input.datePrecision, input.date, todayIso());
-  if (!cols) return [];
-  const supabase = await createClient();
-  let q = supabase
-    .from(route === "general" ? "general_bills" : "utility_bills")
-    .select("id, bill_date, bill_period, date_precision, amount, note")
-    .eq("amount", amount.value)
-    .is("voided_at", null);
-  q = input.accountId ? q.eq("account_id", input.accountId) : q.is("account_id", null).eq("kind_id", input.kindId || "00000000-0000-0000-0000-000000000000");
-  if (cols.date_precision === "day" && cols.bill_date) {
-    q = q.eq("bill_date", cols.bill_date);
-  } else {
-    const from = cols.bill_period ?? todayIso();
-    const to = cols.date_precision === "month" ? addDays(from, 31) : cols.date_precision === "year" ? addDays(from, 366) : from;
-    q = q.or(`and(bill_date.gte.${addDays(from, -3)},bill_date.lte.${addDays(to, 3)}),date_precision.eq.none`);
-  }
-  const { data } = await q.limit(5).returns<{ id: string; bill_date: string | null; bill_period: string | null; date_precision: string; amount: number | string; note: string | null }[]>();
-  return (data ?? []).map((b) => ({ id: b.id, date: b.bill_date ?? b.bill_period ?? "", amount: Number(b.amount), note: b.note ?? "" }));
 }

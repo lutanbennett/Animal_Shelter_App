@@ -1363,10 +1363,15 @@ export const ENTRIES = {
       expect: "The preview lists the rows that will be added and the rows that cannot, with a reason each. After the Add button the good rows appear under Utility bills and Other bills, and the rows that were not added can be downloaded.",
     },
   ],
+  "bills-list": [
+    { activity: "Enter a bill with its lines", needs: "bills.all", device: "both", do: "Open Bills, then All bills. Choose a supplier, type the total and what it was for, and tap Save the bill.", expect: "The bill appears in the list below with its line and total." },
+    { activity: "Enter a bill that covers more than one thing, with VAT", needs: "bills.all", device: "desktop", do: "Type the total and the receipt's VAT, add a second line, give each a price, and save.", expect: "Each line shows with its price. Lines over the total cannot be saved; a shortfall shows as Unallocated." },
+    { activity: "Change or void a bill", needs: "bills.correct", device: "desktop", do: "On All bills tap Change on a bill, edit it, say why and save. Tap Void on another and say why.", expect: "The change shows with its reason. The voided bill stays listed, greyed out, and leaves the totals." },
+  ],
   "bills-utility": [
     {
       activity: "File a utility bill by the month it covers",
-      needs: "bills.utilities",
+      needs: "bills.all",
       device: "phone",
       do: "Open Bills from Home, tap a waiting bill, choose a utility type, pick the month it covers, and tap File as a utility bill.",
       expect: "The card disappears and the waiting count goes down. Utility bills by month shows the bill under that month.",

@@ -869,10 +869,10 @@ Result: pending
 
 ## Correct and void bills (`correct_bills`)
 
-- Opens: `/bills/general`
+- Opens: `/bills/list`
 
 0. Sign in with `--cards correct_bills`. The home screen shows the **Correct and void bills** tile (or the tile of a card that includes it).
-1. Open `/bills/general`: it loads.
+1. Open `/bills/list`: it loads.
 2. **Do:** Correcting and voiding bills. Use a disposable record named `walk-correct_bills`. **Read-back:** on /bills/general (or /bills/utilities) press Change on a bill, save with a reason, and the bill shows the new figure with "Changed: <reason>" under it; press Void on another and it greys out with "Voided: <reason>" and stops counting in /management/expenses.
 3. **TODO:** Add and see utility bills. Do it on a disposable record named `walk-correct_bills`. Question: where should this write show afterwards (which page, which row)?
 4. **TODO:** Add and see general bills. Do it on a disposable record named `walk-correct_bills`. Question: where should this write show afterwards (which page, which row)?
