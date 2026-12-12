@@ -12,6 +12,9 @@
  * opening words, collided on the same 60-character slug, and the second
  * silently lost its star and could not be picked at all.
  *
+ * (That panel was retired on 2026-12-12, #epcpt: priority is now the order of the epics. Anchors
+ * and references still need a stable id.)
+ *
  * Ids fixed that (`- [ ] <!--#a7f3k--> **TITLE**`). This check is what stops it
  * coming back one item at a time: an item filed without an id falls back to the
  * old title-derived anchor, works perfectly, and is fragile again — which is
@@ -113,8 +116,8 @@ if (problems.length) {
   for (const p of problems.slice(0, 20)) console.error(`  ${p}`);
   if (problems.length > 20) console.error(`  … and ${problems.length - 20} more`);
   console.error(
-    `\nEvery backlog item carries a permanent id so that renaming it does not detach` +
-      `\nLutan's Customer priorities from it. Fix them all with:` +
+    `\nEvery backlog item carries a permanent id so that renaming it does not break` +
+      `\nlinks and references to it. Fix them all with:` +
       `\n\n  node scripts/backlog-ids.mjs ${FILE}\n`
   );
   process.exit(3);

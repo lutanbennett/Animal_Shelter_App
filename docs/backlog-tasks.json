@@ -1868,26 +1868,6 @@
       "since": "2026-12-12"
     }
   ],
-  "epcpt": [
-    {
-      "text": "Show done-over-total TASKS beside each epic heading, with the denominator written out, not a bare percentage",
-      "state": "buildable",
-      "since": "2026-12-12",
-      "detail": "scripts/gen-backlog.mjs line 249 renders the heading and its 'N open' count; the generator already reads docs/backlog-tasks.json for the per-task state chips, so the numbers need no new input. Count tasks on the epic's OPEN items: a percentage of items means little when items run from one task to seven, and one counting all 1,462 finished items would read 95% on every epic forever. Write it as '59 of 79 tasks done - 75%': the backlog grows, so a bare percentage goes backwards on a day when three items are filed and reads as lost work."
-    },
-    {
-      "text": "Prove it on the real file against the three figures measured by hand on 2026-12-12",
-      "state": "buildable",
-      "since": "2026-12-12",
-      "detail": "The upload 75% (59 of 79), the structure 24% (8 of 33), speed 38% (6 of 16). If the generator disagrees with those, the counting rule is wrong, not the hand figures - they were taken from the same tasks file. Then grep the published file as always: wfilter, data-wstate and class=\"nm\" non-zero, with class=\"nm\" equal to the open-item count."
-    },
-    {
-      "text": "Put the epics at the top of the page as the priority list - in order, each with its open count and its tasks figure - and say on the page that order between epics is priority while order inside one is sequence",
-      "state": "buildable",
-      "since": "2026-12-12",
-      "detail": "Lutan, 2026-12-12: 'Can we add changing customer priorities from user stories to epics.' Before today a priority meant dragging one story above another among 79, which could not be read without reading the whole file; twelve epics can be ranked at a glance. The list is the same arithmetic as task 1, gathered at the top rather than repeated down the page, so build it after that one. The sentence about the two orders matters more than it looks: the page currently shows one list and means two different things by position, and the file head is the only place that says so."
-    }
-  ],
   "plnep": [
     {
       "text": "Rewrite plan-day SKILL.md steps 4 and 5: take the batch from the top epic and work down it, instead of ranking stories",

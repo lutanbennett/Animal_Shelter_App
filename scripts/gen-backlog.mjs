@@ -77,9 +77,7 @@ const slug = (s) =>
 // An id is the first 60 characters of a title, and two items CAN produce the
 // same one. On 2026-11-03 two Next up items were both retitled to lead with
 // "SCHEMA HALF SHIPPED 2026-11-03 (0304/0305, bills-sites-schema); ..." and
-// collided exactly. That is not cosmetic: the priorities panel finds items with
-// getElementById, which returns only the first, so the second item silently
-// loses its star and cannot be picked at all. Ids must be unique per page.
+// collided exactly, so a link to one reached the other. Ids must be unique per page.
 // An item line is `- [ ] <!--#a7f3k--> **TITLE** body…`; the id is optional so
 // an item filed before anyone ran `.local/backlog-ids.mjs` still renders.
 // `[\s\S]` and not `.`: a lone CR inside a line made one item invisible to a
@@ -274,34 +272,22 @@ const completed = done
   })
   .join("");
 
-// Finished items are not rendered, so the priorities panel cannot otherwise
-// tell "this pick is done" from "this pick was renamed" — both simply fail to
-// appear. Emit the slug of every finished title so the panel can drop the
-// first and keep the second. Slug, not id: an item ticked in place keeps its
-// section prefix while one moved under `## Completed` gains a `done-` one, and
-// the title's slug is the part that survives both.
-const finishedItems = [
-  ...done.flatMap((s) => s.items),
-  ...open.flatMap((s) => s.items.filter((i) => i.head.startsWith("- [x]"))),
-];
-const parsed = finishedItems.map((i) => i.head.match(ITEM_RE)).filter(Boolean);
-// What a pick points at now: the item's own id, which a retitle cannot change.
-const doneIds = [...new Set(parsed.map((m) => m[2]).filter(Boolean).map((x) => `i-${x}`))];
-// TRANSITIONAL, and safe to delete once no pick is keyed the old way: picks
-// made before the ids existed hold a title slug, so a finished item still has
-// to be recognisable by the old key too, or such a pick would never be dropped.
-const doneSlugs = [...new Set(parsed.map((m) => slug(m[3])))];
-const sectionSlugs = open.map((s) => slug(s.name));
-// Every value holds only [a-z0-9-], so no `</script>` can appear inside them.
-const finishedJson =
-  `<script id="prio-finished" type="application/json">` +
-  JSON.stringify({ ids: doneIds, done: doneSlugs, sections: sectionSlugs }) +
-  `</script>\n`;
-
 const head = readFileSync(new URL("./lib/backlog-page/head.html", import.meta.url), "utf8");
-// Customer priorities panel and its script. The ranking and suggestions
-// live in the artifact's own db, so they survive every republish.
-const priorities = readFileSync(new URL("./lib/backlog-page/priorities.html", import.meta.url), "utf8");
+// The priority list (#epcpt): the epics in file order, which IS their priority. It is what a
+// customer chooses from, so it reads without opening anything. It replaced the story ranking panel
+// (Lutan, 2026-12-12); that panel's stored ranking is left where it is in the artifact's db.
+const epicList =
+  `<section id="epics">\n  <h2>Epics, in priority order</h2>\n` +
+  `  <p class="lead">Between epics, the order is <strong>priority</strong>: the top one comes first. ` +
+  `Inside an epic, the order of the stories is <strong>sequence</strong> (what gets built after what), ` +
+  `not importance.</p>\n  <ol class="epics">` +
+  open
+    .map((s) => {
+      const { n, tasks } = epicStats(s);
+      return `<li><a href="#${slug(s.name)}">${esc(s.name)}</a> <span class="count">${n} open${tasks ? ` · ${tasks}` : ""}</span></li>`;
+    })
+    .join("") +
+  `</ol>\n</section>\n`;
 
 const STATES = ["buildable", "stream", "lutan", "director", "decision", "purchasing", "person", "event", "parked"];
 const filterBar =
@@ -320,10 +306,9 @@ const html =
   `<div><b>${doneCount}</b> <span>done</span></div>` +
   `<div><b>${pct}%</b> <span>of ${total}</span></div></div>\n` +
   `  <div class="bar"><i style="width:${pct}%"></i></div>\n` +
-  `  <nav><a href="#priorities">Priorities</a>${nav}</nav>\n</header>\n` +
-  finishedJson +
+  `  <nav><a href="#epics">Priorities</a>${nav}</nav>\n</header>\n` +
+  epicList +
   filterBar +
-  priorities +
   sections +
   `\n<p class="foot">Rendered from <code>docs/backlog.md</code> at <code>${sha}</code>. ` +
   `This page shows open items only; the ${doneCount} finished ones stay in the file, ` +
@@ -335,5 +320,5 @@ console.log(`${OUT}: ${openCount} open, ${doneCount} done, ${pct}% of ${total} �
 if (noId)
   console.log(
     `NOTE: ${noId} item(s) have no id, so their anchors still come from the title and a` +
-      ` retitle will detach any priority pointing at them. Run: node .local/backlog-ids.mjs <backlog.md>`
+      ` retitle will break any link pointing at them. Run: node .local/backlog-ids.mjs <backlog.md>`
   );
