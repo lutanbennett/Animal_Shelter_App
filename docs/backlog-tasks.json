@@ -1005,10 +1005,15 @@
       "done": "2026-12-11"
     },
     {
-      "state": "buildable",
-      "text": "Apply the rule to the breaches in docs/date-inputs-audit.md: (A) 23 required dates that start at today become blank; (B) make Event date, Project date, Maintenance-bill date required in form AND save; (D) stop the server turning an empty bill date into today (maintenance bills only; leave #bdate). Resident photo dates (PhotoUploader, PhotoGallery, UploadCentre) keep today. Optional-by-meaning fields in section C wait for his ruling.",
-      "since": "2026-12-10"
-    }
+   "text": "Apply the rule to the breaches in docs/date-inputs-audit.md (A, B, D)",
+   "done": "2026-12-12"
+  },
+  {
+   "state": "decision",
+   "by": "lutan",
+   "text": "Rule on section C of docs/date-inputs-audit.md: optional-by-meaning dates (event end, prescription/diet end, microchip, shelter friend, appeal deadline, drive close, clinic report, delivery earlier date, maintenance due) and the linked-visit prefill",
+   "since": "2026-12-12"
+  }
   ],
   "tnstl": [
     {
