@@ -118,7 +118,7 @@ begin
   v_report := v_report || 'A: edit undo applies and is logged as a new UPDATE by the admin | ';
 
   -- B: delete undo for five tables, full-row equality, INSERT logged under the admin.
-  insert into clinic_visits (id, resident_id, appointment_date, reason) values (v_visit, v_res, date '2026-08-10', 'harness');
+  insert into clinic_visits (id, resident_id, appointment_date, reason, on_site) values (v_visit, v_res, date '2026-08-10', 'harness', true);
   insert into weight (resident_id, date, weight_kg) values (v_res, date '2026-08-12', 11) returning id into v_w;
   insert into immunization_records (resident_id, immunization_type_id, date_administered)
     values (v_res, v_type, date '2026-08-12') returning id into v_i;
