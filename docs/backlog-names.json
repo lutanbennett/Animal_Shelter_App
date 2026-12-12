@@ -309,5 +309,6 @@
   "cvopt": "A visit may have no clinic",
   "xlexp": "Export bills and expenses to Excel",
   "frpar": "Three friends are partners, not suppliers",
-  "epcpt": "Percent complete per epic"
+  "epcpt": "Percent complete per epic",
+  "plnep": "Plan-day picks by epic"
 }

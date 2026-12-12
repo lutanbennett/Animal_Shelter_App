@@ -1886,11 +1886,26 @@
       "state": "buildable",
       "since": "2026-12-12",
       "detail": "Lutan, 2026-12-12: 'Can we add changing customer priorities from user stories to epics.' Before today a priority meant dragging one story above another among 79, which could not be read without reading the whole file; twelve epics can be ranked at a glance. The list is the same arithmetic as task 1, gathered at the top rather than repeated down the page, so build it after that one. The sentence about the two orders matters more than it looks: the page currently shows one list and means two different things by position, and the file head is the only place that says so."
+    }
+  ],
+  "plnep": [
+    {
+      "text": "Rewrite plan-day SKILL.md steps 4 and 5: take the batch from the top epic and work down it, instead of ranking stories",
+      "state": "buildable",
+      "since": "2026-12-12",
+      "detail": "THE PLANNER'S SKILL still picks work the old way and would mis-plan the next batch: `.claude/skills/plan-day/SKILL.md` step 4 says *\"Section and item order are his priority for everything unranked\"* and step 5 ranks stories. Rewrite both for how Lutan says work is now chosen, 2026-12-12: *\"the customer will say epic x is their priority and the planner and I work through the epic as the priority, rather than ticking and sequencing every user story\"* - TAKE THE BATCH FROM THE TOP EPIC AND WORK DOWN IT, do not scan and rank 79 stories, and pull a story out of its epic's order only for a real blocker (a migration collision, a wait on a person) with the reason written ON THE TASK rather than expressed by moving it. Also revisit what step 4's Customer priorities artifact is for, since the choice is now one epic. Not the generated page - the skill, so it needs its own PR"
     },
     {
-      "text": "THE PLANNER'S SKILL still picks work the old way and would mis-plan the next batch: `.claude/skills/plan-day/SKILL.md` step 4 says *\"Section and item order are his priority for everything unranked\"* and step 5 ranks stories. Rewrite both for how Lutan says work is now chosen, 2026-12-12: *\"the customer will say epic x is their priority and the planner and I work through the epic as the priority, rather than ticking and sequencing every user story\"* - TAKE THE BATCH FROM THE TOP EPIC AND WORK DOWN IT, do not scan and rank 79 stories, and pull a story out of its epic's order only for a real blocker (a migration collision, a wait on a person) with the reason written ON THE TASK rather than expressed by moving it. Also revisit what step 4's Customer priorities artifact is for, since the choice is now one epic. Not the generated page - the skill, so it needs its own PR",
+      "text": "Make the skill read the task notes for blockers, since the order no longer carries that signal, and record a bring-forward as one",
       "state": "buildable",
-      "since": "2026-12-12"
+      "since": "2026-12-12",
+      "detail": "Sequencing within an epic is Lutan's and the planner's decision; every other session now reports a blocker ON THE TASK and leaves the story where it is, so a planner that reads only the order will miss every one of them. And when he asks at plan-day for a story or bug to be brought forward - the one exception, his words - the skill writes which story and that he asked, in .plan-day.md and in what it hands him. Without that line a departure from the epic priority is indistinguishable from drift a week later."
+    },
+    {
+      "text": "Settle what step 4's Customer priorities artifact is still for, now the choice is one epic",
+      "state": "buildable",
+      "since": "2026-12-12",
+      "detail": "It was built to carry a ranked list. The choice is now one word. Either it becomes the epic list - which #epcpt is already putting at the top of the backlog page, so say why two are wanted - or it goes. Do not leave it describing a ranking nobody makes."
     }
   ]
 }
