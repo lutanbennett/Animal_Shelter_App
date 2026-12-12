@@ -311,5 +311,6 @@
   "frpar": "Three friends are partners, not suppliers",
   "epcpt": "Percent complete per epic",
   "plnep": "Plan-day picks by epic",
-  "sfind": "Find a supplier in the list"
+  "sfind": "Find a supplier in the list",
+  "bdsln": "Split a bill's description into lines"
 }
