@@ -49,6 +49,8 @@ import type { CardKey } from "./permissions/cards";
  * every line; a card nobody recognises widens, never narrows.
  * `{ text, admin: true }` is for Admin ONLY, on /releases under every view; Admin holds no card, so no card tag can say it
  * (docs/decisions/2026-11-03-release-note-admin-flag.md). The mail goes to admins, so it carries these too.
+ * `{ text, platform: true }` is for the PRODUCT administrators only (the platform console): a shelter's own admins do not see it
+ * on /releases or in the mail, and the mail it rides in goes to product administrators alone (docs/decisions/2026-12-12-release-mail-audience.md).
  * There is no role tag: a shelter may rename its roles, and the tag would then mean nothing. The old role-tagged history
  * was converted on 2026-11-04 (docs/decisions/2026-11-04-release-notes-by-card.md). Tag a line only when it is plainly not
  * for some card's holders, since an untagged line is never filtered out, and a wrong tag hides it from the people it is
@@ -57,13 +59,17 @@ import type { CardKey } from "./permissions/cards";
 export type ReleaseNote =
   | string
   | { text: string; cards: CardKey[] }
-  | { text: string; admin: true };
+  | { text: string; admin: true }
+  | { text: string; platform: true };
 
 export const noteText = (note: ReleaseNote): string =>
   typeof note === "string" ? note : note.text;
 
 export const noteAdmin = (note: ReleaseNote): boolean =>
   typeof note !== "string" && "admin" in note && note.admin === true;
+
+export const notePlatform = (note: ReleaseNote): boolean =>
+  typeof note !== "string" && "platform" in note && note.platform === true;
 
 export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
   typeof note === "string" || !("cards" in note) ? undefined : note.cards;
@@ -72,6 +78,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 export const unreleased: ReleaseNote[] = [
   "Date boxes on the forms now start empty and must be filled in, instead of starting on today: new resident, moves, hospital, rehoming, death, immunization, weight, blood test, procedure, prescription, diet, delivery, donation, outing, recurring jobs, memes and reels. Event, project folder and maintenance bill dates are now required too, and a maintenance bill without a date is no longer given today's. Photo dates still start on today. The Thai wording has not been read by a Thai speaker.",
   { text: "Adding or renaming a supplier to a name that is already taken now tells you which supplier has it, and says so when that supplier is archived, so you know to restore it.", cards: ["suppliers"] },
+  { text: "The release email now goes out once per kind of reader: product administrators get the product-level notes under the product's name, and each shelter's admins get only the notes they can see, under their own shelter's name. A release whose notes are all product-level mails no shelter at all, and a shelter's admins are found by the Admin flag on the role, not by the role being named admin. A note can now be marked platform: true for product administrators only.", platform: true },
 ];
 
 /** Newest first. */
