@@ -1587,6 +1587,12 @@
       "state": "buildable",
       "since": "2026-12-12",
       "blockedBy": "lgcch.2"
+    },
+    {
+      "text": "Establish whether a mail client's image proxy (Gmail via googleusercontent) means the origin is hit once per image rather than once per recipient",
+      "state": "buildable",
+      "since": "2026-12-12",
+      "detail": "Raised by the release manager and written into the #rmaud stream's brief as something NOT to design around until it is measured. It bears only on the MAIL case; the app's own pages, where Lutan sees the delay, are unaffected either way. #lgcch owns the caching fault and the #rmaud stream has been told not to fix it there, but to put any reading it gets into its PR body."
     }
   ],
   "hdrsq": [
