@@ -1,7 +1,7 @@
 // exit-ok: stop() exits only before any request is open
 // Load the converted spreadsheet as bills: category, supplier, amount, the date with its precision, the VAT the receipt states, and the
 // "no name on the receipt" flag (#blimp, #bedit). The row checks are Bills -> Import's own; this adds what its template has no column for.
-//   node scripts/load-bills.mjs <import.csv> --suppliers <map.csv> --added-by <user id> [--env production] [--apply]
+//   node scripts/load-bills.mjs <import.csv> --suppliers <map.csv> --added-by <user id> [--env uat|production] [--apply]
 // Without --apply it reads the database and prints what it WOULD write; nothing is written. With --apply it creates the bill accounts the
 // file names (the import has never been able to) and then the bills, each in one transaction.
 // Reads <import.csv>.no-name.csv and <import.csv>.vat.csv beside the file (the converter writes both) and REFUSES to run without them or
@@ -11,7 +11,7 @@
 import { readFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { loadEnv, parseEnvArg, projectRef as refOf } from "./lib/env.mjs";
-import { appEnvForSupabaseUrl } from "../src/lib/app-env.ts";
+import { wrongDatabase } from "./lib/target-db.mjs";
 import { scriptShelterId } from "./lib/shelter-env.mjs";
 import { readPairs } from "./lib/supplier-load.mjs";
 import { readSidecar, planAccounts, billInserts } from "./lib/bills-load.mjs";
@@ -22,7 +22,6 @@ const { decodeUtf8Csv } = await import("../src/lib/csv-read.ts");
 const { accountLabel } = await import("../src/lib/bills/import.ts");
 const { accountSupplierText } = await import("../src/lib/suppliers/locations.ts");
 
-const LIVE_REF = "dbkodyyxxhtygxcxmfcu";
 const { name: envName, rest: argv } = parseEnvArg(process.argv.slice(2));
 const apply = argv.includes("--apply");
 const allowExisting = argv.includes("--allow-existing");
@@ -32,13 +31,11 @@ function stop(message, code = 2) {
   console.log(JSON.stringify({ ok: false, error: message }, null, 2));
   process.exit(code);
 }
-if (!file || !flag("--suppliers") || !flag("--added-by")) stop("usage: node scripts/load-bills.mjs <import.csv> --suppliers <map.csv> --added-by <user id> [--env production] [--apply] [--allow-existing]");
-if (envName === "uat") stop("There is no UAT database yet.");
-const live = envName === "production";
+if (!file || !flag("--suppliers") || !flag("--added-by")) stop("usage: node scripts/load-bills.mjs <import.csv> --suppliers <map.csv> --added-by <user id> [--env uat|production] [--apply] [--allow-existing]");
 const env = loadEnv(envName);
 const url = env.NEXT_PUBLIC_SUPABASE_URL;
-const right = live ? Boolean(url) && appEnvForSupabaseUrl(url) === "production" && refOf(env) === LIVE_REF : Boolean(url) && appEnvForSupabaseUrl(url) === "dev";
-if (!right) stop(`NEXT_PUBLIC_SUPABASE_URL (${url ?? "not set"}) is not the ${live ? "live" : "test"} database.`);
+const wrong = wrongDatabase(envName, url);
+if (wrong) stop(wrong);
 if (!env.SUPABASE_ACCESS_TOKEN) stop("SUPABASE_ACCESS_TOKEN is required.");
 const addedBy = flag("--added-by");
 if (!/^[0-9a-f-]{36}$/i.test(addedBy)) stop("--added-by must be a user id (uuid).");
