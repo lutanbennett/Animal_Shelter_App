@@ -1,6 +1,6 @@
 // exit-ok: stop() exits only before any request is open
 // Delete named supplier rows that should never have existed, after proving nothing points at them (#bbase).
-//   node scripts/delete-stale-suppliers.mjs --name "PetMart" --name "Namping" [--env production] [--apply]
+//   node scripts/delete-stale-suppliers.mjs --name "PetMart" --name "Namping" [--env uat|production] [--apply]
 //
 // WHY THIS EXISTS, AND WHY IT IS NOT A DELETE BUTTON. Suppliers are archived, never deleted: 0335 created a
 // delete policy and 0338 DROPPED it on purpose ("Suppliers are archived, never deleted"), so RLS refuses a
@@ -25,11 +25,10 @@
 // A delete here is recorded: suppliers carries the audit_suppliers trigger (0335), so audit_log keeps the whole
 // old row with the actor and the time. That is the recovery route, and it needs an Admin to read it.
 import { loadEnv, parseEnvArg, projectRef as refOf } from "./lib/env.mjs";
-import { appEnvForSupabaseUrl } from "../src/lib/app-env.ts";
+import { wrongDatabase } from "./lib/target-db.mjs";
 import { scriptShelterId } from "./lib/shelter-env.mjs";
 import { planFor, REFERENCES } from "./lib/stale-suppliers.mjs";
 
-const LIVE_REF = "dbkodyyxxhtygxcxmfcu";
 const { name: envName, rest: argv } = parseEnvArg(process.argv.slice(2));
 const apply = argv.includes("--apply");
 const force = argv.includes("--i-know-it-is-referenced");
@@ -40,22 +39,18 @@ function stop(message, code = 2) {
   console.log(JSON.stringify({ ok: false, error: message }, null, 2));
   process.exit(code);
 }
-if (!names.length) stop('usage: node scripts/delete-stale-suppliers.mjs --name "<supplier>" [--name …] [--env production] [--apply]');
+if (!names.length) stop('usage: node scripts/delete-stale-suppliers.mjs --name "<supplier>" [--name …] [--env uat|production] [--apply]');
 const known = ["--apply", "--i-know-it-is-referenced", "--name", "--env"];
 const unknown = argv.filter((a, i) => a.startsWith("--") && !known.includes(a) && argv[i - 1] !== "--name");
 if (unknown.length) stop(`unknown flag(s): ${unknown.join(", ")}`);
-if (envName === "uat") stop("There is no UAT database yet.");
 
-const live = envName === "production";
 const env = loadEnv(envName);
 const url = env.NEXT_PUBLIC_SUPABASE_URL;
-const right = live
-  ? Boolean(url) && appEnvForSupabaseUrl(url) === "production" && refOf(env) === LIVE_REF
-  : Boolean(url) && appEnvForSupabaseUrl(url) === "dev";
-if (!right) stop(`NEXT_PUBLIC_SUPABASE_URL (${url ?? "not set"}) is not the ${live ? "live" : "test"} database.`);
+const wrong = wrongDatabase(envName, url);
+if (wrong) stop(wrong);
 if (!env.SUPABASE_ACCESS_TOKEN) stop("SUPABASE_ACCESS_TOKEN is required.");
 const shelter = scriptShelterId(env, envName ?? "test");
-if (!shelter) stop(`No shelter id: set ${live ? "SHELTER_ID" : "DEV_SHELTER_ID"}. Without it every read returns nothing.`);
+if (!shelter) stop(`No shelter id: set ${envName === "test" ? "DEV_SHELTER_ID" : "SHELTER_ID"}. Without it every read returns nothing.`);
 
 async function query(statement) {
   const res = await fetch(`https://api.supabase.com/v1/projects/${refOf(env)}/database/query`, {

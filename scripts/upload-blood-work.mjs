@@ -82,7 +82,7 @@
 
 import { loadEnv, parseEnvArg, projectRef as refOf } from "./lib/env.mjs";
 import { nearMatchReason, normaliseName } from "../src/lib/residents/near-names.ts";
-import { appEnvForSupabaseUrl } from "../src/lib/app-env.ts";
+import { wrongDatabase } from "./lib/target-db.mjs";
 import { BLOOD_TESTS_FOLDER, RESIDENTS_FOLDER } from "../src/lib/google/drive-folders.ts";
 import { flattenFields, readProblems } from "./lib/lab-report-read.mjs";
 import { scriptShelterId } from "./lib/shelter-env.mjs";
@@ -98,7 +98,6 @@ export const FOLDERS = {
 };
 const SHELTER_TZ = "Asia/Bangkok";
 const SHELTER_OFFSET = "+07:00";
-const LIVE_REF = "dbkodyyxxhtygxcxmfcu";
 const FOLDER_MIME = "application/vnd.google-apps.folder";
 // Gitignored (.local/): lab reports name residents and the repo is public.
 const STAGING = fileURLToPath(new URL("../.local/blood-work-inbox/", import.meta.url));
@@ -133,14 +132,12 @@ function done(result) {
 // Which database: same guard as correct-resident.mjs
 // ---------------------------------------------------------------------------
 
-if (envName === "uat") stop("There is no UAT database yet. Use --env production for the live site, or leave --env out for test.", 2);
 const live = envName === "production";
+const dbName = { test: "test", uat: "UAT", production: "live" }[envName];
 const env = loadEnv(envName);
 const url = env.NEXT_PUBLIC_SUPABASE_URL;
-const rightDatabase = live
-  ? Boolean(url) && appEnvForSupabaseUrl(url) === "production" && refOf(env) === LIVE_REF
-  : Boolean(url) && appEnvForSupabaseUrl(url) === "dev";
-if (!rightDatabase) stop(`NEXT_PUBLIC_SUPABASE_URL (${url ?? "not set"}) is not the ${live ? "live" : "test"} database.`, 2);
+const wrong = wrongDatabase(envName, url);
+if (wrong) stop(wrong, 2);
 if (!env.SUPABASE_ACCESS_TOKEN) stop("SUPABASE_ACCESS_TOKEN is required (it is what reaches the Management API).", 2);
 const projectRef = refOf(env);
 
@@ -290,7 +287,7 @@ async function actorId() {
   const email = value("--as");
   if (!email) fail("--as <email> is required: the person the records are created by.", 2);
   const rows = await query(`select id from auth.users where lower(email) = lower(${q(email)})`);
-  if (!rows[0]) fail(`No user with the email given to --as in the ${live ? "live" : "test"} database.`, 2);
+  if (!rows[0]) fail(`No user with the email given to --as in the ${dbName} database.`, 2);
   return rows[0].id;
 }
 
@@ -401,7 +398,7 @@ async function load() {
     from residents r left join resident_current_state s on s.resident_id = r.id
     where r.resident_code = ${q(String(code ?? "").toUpperCase())}${configured ? ` and r.shelter_id = ${q(configured)}` : ""}`);
   // Codes are per shelter, so one can name two animals.
-  if (matches.length > 1) fail(`${code} is a resident at more than one shelter, so it cannot be told which is meant. Set ${live ? "SHELTER_ID" : "DEV_SHELTER_ID"}.`);
+  if (matches.length > 1) fail(`${code} is a resident at more than one shelter, so it cannot be told which is meant. Set ${envName === "test" ? "DEV_SHELTER_ID" : "SHELTER_ID"}.`);
   const [resident] = matches;
   if (!resident) fail(`There is no resident ${code}.`);
   if (resident.is_deceased) fail(`${resident.name} (${resident.resident_code}) is recorded as deceased, so the database locks their record. Ask the user.`);
@@ -527,7 +524,7 @@ async function load() {
   if (!live) {
     const [rows] = await query(`begin; ${write(file.id, "")} commit;`);
     unstage(file.id);
-    done({ wrote: summary, ...rows, drive: "test: the original was attached where it is; nothing on Drive moved" });
+    done({ wrote: summary, ...rows, drive: `${dbName}: the original was attached where it is; nothing on Drive moved` });
     return;
   }
 
@@ -603,7 +600,7 @@ async function park() {
     readId = apply ? row?.id : null;
   }
   if (!apply) return done({ dryRun: true, wouldMove: meta.name, to: "No match", wouldKeepRead: Boolean(read) });
-  if (!live) return done({ readId, wouldMove: meta.name, drive: "test: nothing on Drive moves" });
+  if (!live) return done({ readId, wouldMove: meta.name, drive: `${dbName}: nothing on Drive moves` });
   await moveFile(id, FOLDERS.inbox, FOLDERS.noMatch);
   unstage(id);
   done({ readId, moved: meta.name, to: "No match" });
