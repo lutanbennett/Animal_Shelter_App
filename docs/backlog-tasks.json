@@ -954,23 +954,29 @@
     },
     {
       "text": "Fix load-suppliers.mjs's stale UAT guard - line 24 still says 'There is no UAT database yet', untrue since 2026-11-06 - and its line 28 sanity check, which accepts only the production ref or a dev url",
-      "state": "buildable",
-      "since": "2026-12-12",
-      "detail": "Blocks the UAT rehearsal entirely: without it the 63 suppliers and 11 branches cannot be put on UAT, so every bill row would be rejected for an unknown supplier. UAT has had its own Supabase project since 2026-11-06 and has been live at uat.lannacare.org since 2026-11-08."
+      "detail": "Blocks the UAT rehearsal entirely: without it the 63 suppliers and 11 branches cannot be put on UAT, so every bill row would be rejected for an unknown supplier. UAT has had its own Supabase project since 2026-11-06 and has been live at uat.lannacare.org since 2026-11-08.",
+      "done": "2026-12-12"
     },
     {
       "text": "Upload the supplier list into UAT - the 63 suppliers and their 11 branches, on UAT's own shelter id - so the bills rehearsal has the base data the import joins to",
-      "state": "buildable",
-      "since": "2026-12-12",
-      "blockedBy": "blimp.6",
-      "detail": "HIS INSTRUCTION 2026-12-12, replacing a full production restore (#uatrf, which he parked the same day): \"we can replicate our steps in UAT to set it up (suppliers upload and a few bill types hand added)\". THE SPLIT: the SUPPLIERS are a script run (this task), the BILL KINDS are four he adds by hand in Bills -> Settings. THE FOUR KINDS, with their parents, read from scripts/bills-import-dryrun.mjs:31 which already models the intended shape - 'Vehicle costs' (top level), 'Fuel' (CHILD of Vehicle costs), 'Vehicle Repairs' (CHILD of Vehicle costs), 'Police Protection' (top level). 'Other' is the fifth name in KINDS_TO_ADD but 0416 already seeds it for a new shelter, so it should be there; check rather than assume. SPELLING IS LOAD-BEARING AND INCONSISTENT: bills-import-convert.mjs:36 says 'Exact labels: the importer matches names exactly', and the labels are 'Vehicle costs' (small c), 'Vehicle Repairs' (big R), 'Police Protection' (both big), 'Fuel'. Three of these are what blimp.1's 36 rejected rows are about. BLOCKED ON THE STALE GUARD: load-suppliers.mjs:24 still refuses --env uat, and its line 28 accepts only the production ref or a dev url. UAT is also its own shelter id, so the suppliers must be created there, not copied."
+      "detail": "HIS INSTRUCTION 2026-12-12, replacing a full production restore (#uatrf, which he parked the same day): \"we can replicate our steps in UAT to set it up (suppliers upload and a few bill types hand added)\". THE SPLIT: the SUPPLIERS are a script run (this task), the BILL KINDS are four he adds by hand in Bills -> Settings. THE FOUR KINDS, with their parents, read from scripts/bills-import-dryrun.mjs:31 which already models the intended shape - 'Vehicle costs' (top level), 'Fuel' (CHILD of Vehicle costs), 'Vehicle Repairs' (CHILD of Vehicle costs), 'Police Protection' (top level). 'Other' is the fifth name in KINDS_TO_ADD but 0416 already seeds it for a new shelter, so it should be there; check rather than assume. SPELLING IS LOAD-BEARING AND INCONSISTENT: bills-import-convert.mjs:36 says 'Exact labels: the importer matches names exactly', and the labels are 'Vehicle costs' (small c), 'Vehicle Repairs' (big R), 'Police Protection' (both big), 'Fuel'. Three of these are what blimp.1's 36 rejected rows are about. BLOCKED ON THE STALE GUARD: load-suppliers.mjs:24 still refuses --env uat, and its line 28 accepts only the production ref or a dev url. UAT is also its own shelter id, so the suppliers must be created there, not copied.",
+      "done": "2026-12-12"
     },
     {
-      "text": "Load the bills into UAT and have Lutan review the shape there BEFORE any production import",
+      "text": "Load batch one (977 shop and vet bills) into UAT",
+      "done": "2026-12-12",
+      "detail": "Loaded 2026-12-12: 977 bills, 0 rejected, total matches the file. 748 named, 9 with VAT. Batch two (156 utility bills) waits on the properties (#bbase). No photographs: the file names none."
+    },
+    {
+      "text": "Lutan reviews the shape of the bills on uat.lannacare.org (Bills) before any production load",
+      "state": "lutan",
+      "since": "2026-12-12"
+    },
+    {
+      "text": "Decide where the 20 bills typed 'Vehicle costs' belong, now it is a parent that holds no bills",
       "state": "buildable",
       "since": "2026-12-12",
-      "detail": "His own ask, 2026-12-12. Note UAT ships only a RELEASED main (scripts/pi/deploy-pi.sh guards uat as it guards production), so the importer work must be in a release first. If he wants the shape sooner, test.lannacare.org is unguarded and takes any branch - at the cost of putting real financial data in the dev database every stream shares.",
-      "blockedBy": "blimp.7"
+      "detail": "Options: (a) the converter routes them to Vehicle Repairs or Vehicle Fees by their description (recommended); (b) leave them on the parent; (c) re-type them by hand on screen."
     }
   ],
   "mtred": [
