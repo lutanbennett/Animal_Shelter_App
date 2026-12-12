@@ -1751,7 +1751,7 @@
       "blockedBy": "orgcl.3"
     },
     {
-      "text": "A cost-per-animal report over a date range, built on the bill lines - the reason the per-animal split exists, for sponsors and long-term medical cases",
+      "text": "A cost-per-animal report over a date range, built on the bill lines: VET COSTS ONLY (not medicine, which is bulk), and labelled as veterinary care rather than what the animal cost - for sponsors and long-term medical cases",
       "state": "buildable",
       "since": "2026-12-12",
       "blockedBy": "orgcl.1"
