@@ -74,8 +74,8 @@ begin
     ('early',    (v_today + 1 + time '06:00') at time zone shelter_time_zone()),
     ('empty',    (v_today - 3 + time '10:00') at time zone shelter_time_zone());
   insert into harness select k, gen_random_uuid() from harness_visits;
-  insert into clinic_visits (id, resident_id, appointment_date, reason)
-  select h.id, v_res, v.at, 'Harness ' || v.k
+  insert into clinic_visits (id, resident_id, appointment_date, reason, on_site)
+  select h.id, v_res, v.at, 'Harness ' || v.k, true
   from harness_visits v join harness h using (k);
 end $setup$;
 `;

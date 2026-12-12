@@ -70,9 +70,9 @@ begin
   insert into harness values ('res', v_res), ('v1', v_v1), ('v2', v_v2);
   insert into harness select 'intake_w', id from weight where resident_id = v_res;
 
-  insert into clinic_visits (id, resident_id, appointment_date, reason)
-  values (v_v1, v_res, timestamptz '2026-08-01 10:00+07', 'Harness visit same day as intake'),
-         (v_v2, v_res, timestamptz '2026-08-10 10:00+07', 'Harness visit later');
+  insert into clinic_visits (id, resident_id, appointment_date, reason, on_site)
+  values (v_v1, v_res, timestamptz '2026-08-01 10:00+07', 'Harness visit same day as intake', true),
+         (v_v2, v_res, timestamptz '2026-08-10 10:00+07', 'Harness visit later', true);
 
   if not (select applied_already from harness_before) then
     -- Two readings on one visit, different days, created in order.
