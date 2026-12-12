@@ -1755,7 +1755,7 @@
   ],
   "cvopt": [
     {
-      "text": "Schema: clinic_visits.on_site boolean not null default false, its own PR, applied to dev",
+      "text": "Schema: clinic_visits.on_site boolean not null default false, plus a check constraint that clinic_id or on_site must be set; its own PR, applied to dev",
       "state": "buildable",
       "since": "2026-12-12"
     },
