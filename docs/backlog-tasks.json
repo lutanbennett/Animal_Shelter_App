@@ -1406,9 +1406,8 @@
   ],
   "skind": [
     {
-      "state": "buildable",
       "since": "2026-12-11",
-      "text": "Schema PR: a supplier_kinds join table, additive, nothing reading it yet",
+      "text": "Schema PR: a supplier_kinds join table, additive, nothing reading it yet", "done": "2026-12-12",
       "detail": "supplier_kinds (shelter_id, supplier_id, kind_id), unique on (supplier_id, kind_id), policies resolving through has_permission() as 0510 did - read by the screens that already name a supplier, write on suppliers.directory - plus 0392's three restrictive per-shelter policies and the record_audit trigger. A JOIN TABLE RATHER THAN AN ARRAY COLUMN: the kind then carries a real foreign key to bill_kinds, so an archived or renamed kind cannot leave a dangling id behind, and 'which suppliers sell Food' is a query rather than a scan. Additive and re-runnable; nothing reads it until the app half. #bkmak CLOSED 2026-12-11 and this item now carries the whole subject: the fault is fixed and what remains is the better model."
     },
     {
