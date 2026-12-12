@@ -968,6 +968,20 @@
       "detail": "Loaded 2026-12-12: 977 bills, 0 rejected, total matches the file. 748 named, 9 with VAT. Batch two (156 utility bills) waits on the properties (#bbase). No photographs: the file names none."
     },
     {
+      "text": "Type hospital and clinic bills as Vet appointment (supplier map kind column), and correct the 182 on UAT",
+      "done": "2026-12-12"
+    },
+    {
+      "text": "Rename the supplier Lanna Vet to Lanna animal pharmacy on the Suppliers Edit screen, on UAT and production, before any reload (the supplier map already says the new name)",
+      "state": "lutan",
+      "since": "2026-12-12"
+    },
+    {
+      "text": "Before the production load, re-run the converter with the supplier map that has the kind column and check its report counts the supplier-decided rows",
+      "state": "buildable",
+      "since": "2026-12-12"
+    },
+    {
       "text": "Lutan reviews the shape of the bills on uat.lannacare.org (Bills) before any production load",
       "state": "lutan",
       "since": "2026-12-12"
@@ -1407,7 +1421,8 @@
   "skind": [
     {
       "since": "2026-12-11",
-      "text": "Schema PR: a supplier_kinds join table, additive, nothing reading it yet", "done": "2026-12-12",
+      "text": "Schema PR: a supplier_kinds join table, additive, nothing reading it yet",
+      "done": "2026-12-12",
       "detail": "supplier_kinds (shelter_id, supplier_id, kind_id), unique on (supplier_id, kind_id), policies resolving through has_permission() as 0510 did - read by the screens that already name a supplier, write on suppliers.directory - plus 0392's three restrictive per-shelter policies and the record_audit trigger. A JOIN TABLE RATHER THAN AN ARRAY COLUMN: the kind then carries a real foreign key to bill_kinds, so an archived or renamed kind cannot leave a dangling id behind, and 'which suppliers sell Food' is a query rather than a scan. Additive and re-runnable; nothing reads it until the app half. #bkmak CLOSED 2026-12-11 and this item now carries the whole subject: the fault is fixed and what remains is the better model."
     },
     {

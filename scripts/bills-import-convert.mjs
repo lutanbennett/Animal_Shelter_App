@@ -176,6 +176,9 @@ function readCsv(path) {
 /**
  * The supplier map: columns read BY HEADER NAME ("location", "supplier name", "supplier location"), never by position.
  * Returns Map<location text, { name, location }>; a row with no supplier name is left out (it stays in the note).
+ * An optional "kind" column makes the SUPPLIER decide the bill kind, whatever category the row was typed under (a clinic's bills are
+ * "Vet appointment", not the spreadsheet's "Meds & medical supplies"). A list kept by hand, never a match on the name: a veterinary
+ * PHARMACY is not a clinic. Stopgap until supplier_kinds (0523) is read: docs/decisions/2026-12-12-bills-supplier-kind-override.md.
  */
 export function readSupplierMap(path) {
   const map = new Map();
@@ -189,7 +192,9 @@ export function readSupplierMap(path) {
   const [cFound, cName, cLoc] = ["location", "supplier name", "supplier location"].map(idx);
   // Optional, so a map written before the branch columns existed still reads: the number printed on the receipt, and the district.
   const opt = (n) => head.map((h) => h.trim().toLowerCase()).indexOf(n);
-  const [cCode, cSub] = [opt("branch code"), opt("suburb")];
+  const [cCode, cSub, cKind] = [opt("branch code"), opt("suburb"), opt("kind")];
+  /** supplier name (lower case) -> the kind on its first row: every spelling of one supplier must say the same. */
+  const kindOf = new Map();
   for (const r of rest) {
     const name = r[cName]?.trim();
     const loc = r[cLoc]?.trim() ?? "";
@@ -201,7 +206,11 @@ export function readSupplierMap(path) {
       // code and suburb are carried only when filled, so a map without them reads exactly as it always did.
       const code = (cCode >= 0 ? r[cCode]?.trim() : "") ?? "";
       const suburb = (cSub >= 0 ? r[cSub]?.trim() : "") ?? "";
-      map.set(r[cFound], { name, location: loc, ...(code ? { code } : {}), ...(suburb ? { suburb } : {}) });
+      const kind = (cKind >= 0 ? r[cKind]?.trim() : "") ?? "";
+      const key = name.toLowerCase();
+      if (kindOf.has(key) && kindOf.get(key) !== kind) throw new Error(`${path}: "${name}" has a different "kind" on different rows; fill every row of that supplier the same`);
+      kindOf.set(key, kind);
+      map.set(r[cFound], { name, location: loc, ...(code ? { code } : {}), ...(suburb ? { suburb } : {}), ...(kind ? { kind } : {}) });
     }
   }
   return map;
@@ -250,7 +259,7 @@ export function convert(rows, { suppliers = new Map(), places = new Map(), only 
   /** Parallel again: the VAT the receipt states for that row ("" = none), kept beside the file for the same reason. */
   const vats = [];
   const unplaced = [["line", "problem", "date", "category", "amount", "description", "location"]];
-  const stat = { named: 0, noName: 0, untagged: 0, read: 0, dropped: 0, emitted: 0, utility: 0, general: 0, byKind: {}, byDate: {}, covers: {}, problems: {}, unplacedProperty: 0, heldBack: 0, noSupplierName: 0, totalRows: 0, supplierKinds: {}, vat: { stated: 0, agrees: 0, differs: 0, impossible: 0 } };
+  const stat = { named: 0, noName: 0, untagged: 0, read: 0, dropped: 0, emitted: 0, utility: 0, general: 0, byKind: {}, byDate: {}, covers: {}, problems: {}, unplacedProperty: 0, heldBack: 0, noSupplierName: 0, kindFromSupplier: 0, totalRows: 0, supplierKinds: {}, vat: { stated: 0, agrees: 0, differs: 0, impossible: 0 } };
   const bump = (o, k) => (o[k] = (o[k] ?? 0) + 1);
   const supplierCount = new Map();
   const placeCount = new Map();
@@ -317,6 +326,10 @@ export function convert(rows, { suppliers = new Map(), places = new Map(), only 
         const m = suppliers.get(location);
         if (m?.noName) noName = true;
         else account = m ? composeAccount(m) : "";
+        if (m?.kind) {
+          kind = m.kind;
+          stat.kindFromSupplier++;
+        }
       }
       if (location && !account && !noName) stat.noSupplierName++;
     }
@@ -476,6 +489,7 @@ if (process.argv[1]?.endsWith("bills-import-convert.mjs")) {
     "utility months: " + JSON.stringify(s.covers),
     `utility bills with no property: ${s.unplacedProperty}`,
     `general bills: ${s.named} named, ${s.noName} flagged no-name-on-receipt, ${s.untagged} untagged (no supplier, not looked at yet)`,
+    `non-utility bills whose kind came from the supplier map's "kind" column: ${s.kindFromSupplier}`,
     `non-utility bills with a supplier text and no supplier name yet: ${s.noSupplierName} (${r.supplierCount.size} distinct texts)`,
     `VAT the receipts state: ${s.vat.stated} rows (${s.vat.agrees} agree with gross x 7/107 to the satang, ${s.vat.differs} differ and are written as stated; ${s.vat.impossible} state more than the bill and are left out)`,
     "problems: " + JSON.stringify(s.problems, null, 1),
