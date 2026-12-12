@@ -968,7 +968,7 @@
       "detail": "Loaded 2026-12-12: 977 bills, 0 rejected, total matches the file. 748 named, 9 with VAT. Batch two (156 utility bills) waits on the properties (#bbase). No photographs: the file names none."
     },
     {
-      "text": "Lutan reviews the shape of the bills on uat.lannacare.org (Bills) before any production load",
+      "text": "Lutan reviews the shape of the bills before any production load - either on uat.lannacare.org (Bills) or from the spreadsheet of all 977 read out of UAT on 2026-12-12 (Desktop, UAT-bills-for-review-FINANCIAL-DATA.xlsx: one row per bill with type split into parent and leaf, plus a by-type sheet)",
       "state": "lutan",
       "since": "2026-12-12"
     },
@@ -1283,9 +1283,8 @@
       "detail": "Measured 2026-12-11 against the import file and the receipts, not against a document. GENERAL bills, 977 in the import file: 785 named across 53 suppliers, 173 quarantined across 34 receipt spellings, 19 still open on the last-names sheet - so the quarantine ceiling is 192 if none of those 19 can be named. The 173 are worth 288,339 THB of the file's 4,631,478, which is 6.2%, and that proportion matters more than the count: the pile is 18% of the bills but 6% of the money, because a receipt with no shop name on it is usually a small cash purchase. SEPARATELY, and not part of that number, 11 UTILITY bills (13,465 THB) cannot be placed from their address at all - they are PEA San Pa Tong electricity and reconnection fees with no property in them, listed in the converter's own .unplaced.csv. Their practical fate is the same as quarantine, so the honest whole-file figure is 184 of 1,133 rows, 16%, needing a person. One reconciliation worth keeping: a naive per-receipt count gives 175 rather than 173, and the two extra are the water bills at 'Mae Wang, Chiang Mai' - a Location string shared by one general bill and two utility ones, which is why the supplier review counts 1 there."
     },
     {
-      "text": "FOUR supplier names the import map uses do not exist on production and would reject rows: Namping (prod has 'Nam Ping'), PetMart (prod has 'Pet Mart' - the 2026-12-11 rename was made in the map and not on production), Wualai pet shop (two candidates, 'Wualai Agricultural' or 'Pet Shop Co' - Lutan's call), and Changnoi Vet Clinic (nothing close; a real clinic in the vet re-map set). Found 2026-12-12 when Lutan stopped the UAT stream inventing them to fill gaps - which would have made UAT pass and production fail",
-      "state": "lutan",
-      "since": "2026-12-12"
+      "text": "FOUR supplier names the import map uses do not exist on production and would reject rows: Namping (prod has 'Nam Ping'), PetMart (prod has 'Pet Mart' - the 2026-12-11 rename was made in the map and not on production), Wualai pet shop (two candidates, 'Wualai Agricultural' or 'Pet Shop Co' - Lutan's call), and Changnoi Vet Clinic (nothing close; a real clinic in the vet re-map set). Found 2026-12-12 when Lutan stopped the UAT stream inventing them to fill gaps - which would have made UAT pass and production fail -- FIXED BY LUTAN THE SAME DAY on production: Nam Ping -> Namping, Pet Mart -> PetMart, Wualai Agricultural -> Wualai pet shop, and Changnoi Vet Clinic now present. Re-measured after: 0 of the map's 60 names absent, 62 rows, 0 archived, no two names colliding. The UAT mirror and reload then ran 977/977",
+      "done": "2026-12-12"
     }
   ],
   "drvwd": [
