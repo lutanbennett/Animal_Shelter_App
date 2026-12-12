@@ -1672,5 +1672,17 @@
       "text": "Subtotal the expenses report by parent, so a grouping is worth making",
       "detail": "The reorganising half is already free: expense_report (0317, re-done in 0321) resolves the parent with a live left join on bill_kinds.parent_id, so a regroup redraws every past bill under the new structure with no migration. What is missing is the display - src/app/management/expenses/page.tsx:60 renders 'parent > child' as one label and subtotals nothing by parent. Until that exists, parents give longer labels rather than slicing, which is the measurement that stopped a plan to parent every kind on 2026-12-12."
     }
+  ],
+  "uatgd": [
+    {
+      "text": "Replace the stale guard in load-bills-inbox.mjs with scripts/lib/target-db.mjs - this is the one the bill photographs need",
+      "state": "buildable",
+      "since": "2026-12-12"
+    },
+    {
+      "text": "Replace it in the other five: delete-stale-suppliers.mjs, upload-blood-work.mjs, correct-resident.mjs, correct-calendar-cancelled.mjs, fix-residents.mjs",
+      "state": "buildable",
+      "since": "2026-12-12"
+    }
   ]
 }
