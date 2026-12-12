@@ -6,7 +6,8 @@
 // Never writes to anything but UAT. Scoped by who added the bills and on which day, so a bill typed by hand survives, and so does its
 // account. Suppliers are matched BY NAME and keep their ids (shelter_friends cascades on delete, so delete-and-recreate would take the
 // friends with it); one production lacks is removed only if nothing points at it, otherwise the run refuses. Without --from, suppliers are
-// left alone. One transaction, recorded by the tables' audit triggers. Needs SHELTER_ID. Prints counts only, never a name or amount.
+// left alone. With --replace (beside --from) EVERY UAT supplier and branch is removed and production's are created afresh, with new ids;
+// the same refusal applies to anything pointing at any of them. One transaction, recorded by the tables' audit triggers. Needs SHELTER_ID. Prints counts only, never a name or amount.
 import { readFileSync, writeFileSync } from "node:fs";
 import { loadEnv, parseEnvArg, projectRef } from "./lib/env.mjs";
 import { wrongDatabase } from "./lib/target-db.mjs";
@@ -91,6 +92,12 @@ async function main() {
     const extraSup = [...mine].filter(([k]) => !theirs.has(k)).map(([, s]) => s.id);
     const extraLoc = [...myLocs].filter(([k]) => !theirLocs.has(k)).map(([, l]) => l.id);
 
+    if (argv.includes("--replace")) {
+      extraSup.splice(0, extraSup.length, ...here.suppliers.map((s) => s.id));
+      extraLoc.splice(0, extraLoc.length, ...here.locations.map((l) => l.id));
+      mine.clear();
+      myLocs.clear();
+    }
     const gone = accountIds.length ? `and id not in (${accountIds.map(q).join(", ")})` : "";
     const list = (ids) => ids.map(q).join(", ");
     const held = [];
