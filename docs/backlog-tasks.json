@@ -1832,6 +1832,11 @@
       "text": "Open the friend wizard already filtered to where it was clicked from: Partner when it comes from Contacts, Supplier when it comes from Suppliers. The explanatory hint and the type filter already exist - do not add another",
       "state": "buildable",
       "since": "2026-12-12"
+    },
+    {
+      "text": "One home for Shelter Friends: adding and removing happen only in Shelter Friends. The contact hub and the supplier page keep a read-only tag showing the organisation is a Friend, and lose Make and Remove",
+      "state": "buildable",
+      "since": "2026-12-12"
     }
   ]
 }
