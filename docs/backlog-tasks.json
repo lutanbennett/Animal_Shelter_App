@@ -1827,6 +1827,11 @@
       "state": "buildable",
       "since": "2026-12-12",
       "blockedBy": "frpar.1"
+    },
+    {
+      "text": "Tell the Add a Shelter Friend wizard to say why the contacts half is empty - no Partner contacts yet, set a contact's type to Partner - in both dictionaries",
+      "state": "buildable",
+      "since": "2026-12-12"
     }
   ]
 }
