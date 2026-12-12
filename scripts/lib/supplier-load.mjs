@@ -49,22 +49,26 @@ export function plan(pairs, existing) {
   const suppliers = new Map();
   const locations = new Map();
   const already = { suppliers: 0, locations: 0 };
-  const accounts = [];
-  for (const { name, location, code, suburb } of pairs) {
+  const accounts = pairs.map(({ name, location, code, suburb }) => (location ? branchLabel(name, location, code || null, suburb || null) : name));
+  for (const { name } of pairs) if (!haveSup.has(key(name)) && !suppliers.has(key(name))) suppliers.set(key(name), name);
+  // Coded pairs first: a row with no code is the same branch as a coded one of the same name, whichever comes first in the map.
+  for (const { name, location, code, suburb } of [...pairs].sort((a, b) => Boolean(b.code) - Boolean(a.code))) {
+    if (!location) continue;
     const sk = key(name);
-    if (!haveSup.has(sk) && !suppliers.has(sk)) suppliers.set(sk, name);
-    if (location) {
-      const lk = code ? `${sk}|#${key(code)}` : `${sk}|${key(location)}`;
-      const there = existing.locations.find((l) => idToKey.get(l.supplier_id) === sk && (code && l.branch_code ? key(l.branch_code) === key(code) : key(l.name) === key(location) && (!code || !l.branch_code)));
-      if (there) {
-        already.locations++;
-        const fill = {};
-        if (code && !there.branch_code) fill.branch_code = code;
-        if (suburb && !there.suburb) fill.suburb = suburb;
-        if (Object.keys(fill).length) updates.push({ supplier: name, name: there.name, ...fill });
-      } else if (!locations.has(lk)) locations.set(lk, { supplier: name, name: location, ...(code ? { code } : {}), ...(suburb ? { suburb } : {}) });
-      accounts.push(branchLabel(name, location, code || null, suburb || null));
-    } else accounts.push(name);
+    const mine = existing.locations.filter((l) => idToKey.get(l.supplier_id) === sk);
+    const named = mine.filter((l) => key(l.name) === key(location));
+    const there = code
+      ? (mine.find((l) => l.branch_code && key(l.branch_code) === key(code)) ?? named.find((l) => !l.branch_code))
+      : (named.find((l) => !l.branch_code) ?? named[0]);
+    if (there) {
+      already.locations++;
+      const fill = {};
+      if (code && !there.branch_code) fill.branch_code = code;
+      if (suburb && !there.suburb) fill.suburb = suburb;
+      if (Object.keys(fill).length) updates.push({ supplier: name, name: there.name, ...fill });
+    } else if (code || ![...locations.values()].some((l) => key(l.supplier) === sk && key(l.name) === key(location))) {
+      locations.set(code ? `${sk}|#${key(code)}` : `${sk}|${key(location)}`, { supplier: name, name: location, ...(code ? { code } : {}), ...(suburb ? { suburb } : {}) });
+    }
   }
   const supplierNames = new Set(pairs.map((p) => key(p.name)));
   already.suppliers = [...supplierNames].filter((k) => haveSup.has(k)).length;
