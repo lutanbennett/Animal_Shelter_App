@@ -985,7 +985,7 @@
     {
       "state": "buildable",
       "since": "2026-12-12",
-      "blockedBy": "bdsln.2",
+      "blockedBy": "bdsln.1",
       "text": "Split the upload file's Description column into bill lines where possible",
       "detail": "HIS ASK, 2026-12-12: 'can we take the description field and split that into the bill line items where possible. It currently sits in the description field.' MEASURED THE SAME DAY on the shelter's own file (shelter-receipts-2024-2026, financial data, stays in .local/; counts only): of 1,133 rows 882 carry a separator - 627 a comma, 131 a plus, 121 a slash - and 167 carry a quantity (x2, chin, thung, kg). On commas alone, 241 split into two parts, 159 into three, 83 into four, 56 into five and 88 into six or more. Median description 77 characters, longest 387, and exactly one row has no description. WHERE IT IS REALLY LINE ITEMS, WHICH IS THE 'WHERE POSSIBLE': Meds 300 of 342, Food 227 of 260, Building and hardware 75 of 92, General supplies 46 of 69, Vehicle 14 of 20 - roughly 662 rows. WHERE A SEPARATOR MEANS SOMETHING ELSE AND SPLITTING DESTROYS DATA: the 156 utility bills show 143 with a separator and NOT ONE is a line item - those commas carry the month and the meter faces, which is the two years of readings blimp.1 imports - and Fuel (55 of 159) and Police protection (16 of 16) are one payment apiece with a comma in the wording. So the splitter runs BY CATEGORY. TWO RULES THAT ARE NOT NEGOTIABLE: the note keeps the full original text, so a wrong guess loses nothing and can be read back; and a line with no money figure gets no amount, so the lines will not sum to the bill - expected, and what the totals view is for. ONE CONSTRAINT ON WHERE IT RUNS: the lines cannot ride in the import CSV, which takes nine fixed columns and rejects extras (the lesson behind this item's own no-name task), so it is a sidecar file beside the import file as .no-name.csv and .vat.csv already are, or it runs server-side in the importer. Blocked on bdsln.1 because there is nowhere to put a line until general bills have lines. SUPERSEDED 2026-12-12 for the totals: lines that fall short of the bill get an Unallocated line for the difference, and lines may not exceed the total (see #bdsln)."
     },
@@ -1852,21 +1852,20 @@
     {
       "state": "buildable",
       "since": "2026-12-12",
-      "blockedBy": "bdsln.1",
       "text": "Schema: the one bill header and its lines, replacing the old bill tables",
       "detail": "No bills are loaded until this is built and the old paths need not keep working (Lutan, 2026-12-12), so this is a cut-over rather than an additive layer. The few existing vet bills are moved across and checked by hand. blimp's split task waits on this."
     },
     {
       "state": "buildable",
       "since": "2026-12-12",
-      "blockedBy": "bdsln.2",
+      "blockedBy": "bdsln.1",
       "text": "The entry screen: allocate a bill across animals with a price on each line",
       "detail": "His requirement, 2026-12-12: 'when entering a bill you may need to allocate it to more than one animal and provide prices against each line.' The lines are visible, a line can be added, edited or deleted, the note stays on the page beside them, and the running total against the bill's gross is shown as the person types. Gate every control on the activity its own action asks, as the buttons-follow-cards rule requires. A line a person has edited by hand must survive a splitter being re-run over the same bill."
     },
     {
       "state": "buildable",
       "since": "2026-12-12",
-      "blockedBy": "bdsln.2",
+      "blockedBy": "bdsln.1",
       "text": "Move the readers over: the importer, the expense report and the pivots",
       "detail": "expense_report (0520) reads general_bills, utility_bills, stock_deliveries, maintenance_bills AND clinic_visits.cost; #expac's pivots and #xlexp's export read whatever it returns. Each has to keep answering the same figures while the shape moves underneath it, which is the part that makes this a programme rather than a migration. Retiring an old path is a later step and a later release, not this one."
     }
