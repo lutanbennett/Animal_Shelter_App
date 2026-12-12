@@ -1719,21 +1719,27 @@
     {
       "text": "Design first, nothing built: the migration plan, the row rules, the field mapping and the clinic-to-supplier pairing, as a decision file for Lutan to approve",
       "state": "buildable",
+      "since": "2026-12-12",
+      "done": "2026-12-12"
+    },
+    {
+      "text": "Name the single table: organisations (recommended), businesses, or keep suppliers (docs/decisions/2026-12-12-one-organisation-clinic-flagged-design.md)",
+      "state": "buildable",
       "since": "2026-12-12"
     },
     {
-      "text": "Name the single table - 'supplier' is wrong for a clinic never paid; 0172 shows the rename path",
-      "state": "lutan",
+      "text": "Settle the pairing, checked against production clinic list: Novel same; CMCAH, Family Pet, Mae Wang unsure (recommended: CMCAH and Family Pet same as the look-alike supplier, Mae Wang new); file on the Desktop",
+      "state": "buildable",
       "since": "2026-12-12"
     },
     {
-      "text": "Schema half: the is_clinic flag, the composite keys that refuse the un-tick, the clinic-only sub table, and the row rules that keep clinics.list and suppliers.directory apart",
+      "text": "Schema half: additive step (is_clinic, unique key, clinic details sub table), then the switch migration (mapping table, repoint clinic_visits, doctor_clinics, bulk_appointments, re-key translations, row rules), released with the app half; land #sdcrd first",
       "state": "buildable",
       "since": "2026-12-12",
       "blockedBy": "orgcl.1"
     },
     {
-      "text": "App half: repoint clinic_visits, doctors and doctor_clinics; the /clinics and Suppliers screens over one table",
+      "text": "App half: /clinics and Suppliers screens over one table, the clinic pickers, remove-a-clinic RPC",
       "state": "buildable",
       "since": "2026-12-12",
       "blockedBy": "orgcl.3"
