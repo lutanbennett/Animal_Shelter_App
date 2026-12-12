@@ -312,5 +312,6 @@
   "plnep": "Plan-day picks by epic",
   "sfind": "Find a supplier in the list",
   "bdsln": "One path for bills, with lines",
-  "epemp": "Empty epics in the priority list"
+  "epemp": "Empty epics in the priority list",
+  "regst": "Regional settings per shelter"
 }
