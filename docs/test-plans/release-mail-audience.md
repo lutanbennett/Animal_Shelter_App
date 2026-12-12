@@ -1,24 +1,24 @@
-# Feature test plan: release-mail-audience (PR 1 of 2, stopgap A)
+# Feature test plan: release-mail-audience (PR 2 of 2, shape B; PR 1 was #2306)
 
 ## Header
 
 | | |
 |---|---|
-| Feature | Release email wears the product's name, not Lanna's |
+| Feature | Release email routed by recipient class, with a product-level note audience |
 | Backlog item | `docs/backlog.md` → #rmaud (PR 2 closes it; not ticked here) |
 | Branch / worktree | `claude/release-mail-audience` @ `C:\Development\Animal_Shelter_release-mail-audience` |
 | Dev server | n/a, nothing in the app changed |
-| PR | this PR |
+| PR | PR 2 on this branch |
 | Tested by / date | Claude, 2026-12-12 |
 | Carries a migration? | no |
-| Tested at SHA | 011566602 |
+| Tested at SHA | SHA_HERE |
 
 ## 1. Scope and risk
 
-- [x] Change is described in one sentence: `deploy.mjs` builds the release email with `PRODUCT_NAMES` instead of `DEFAULT_SHELTER_NAMES`
-- [x] Files touched: `scripts/deploy.mjs`, `src/lib/release-mail.test.mjs`, one decision file
+- [x] Change is described in one sentence: the release email is built once per recipient class (product admins; each shelter's admins), each reading only the notes it may see
+- [x] Files touched: `scripts/deploy.mjs`, `src/lib/release-mail-routing.ts` (+test), `src/lib/releases.ts`, `src/lib/release-audience.ts`, `scripts/lib/release-note-tags.mjs`, `docs/backlog-tasks.json`, one decision file
 - [ ] Cards affected — n/a: no card changes; this is a deploy-time script and the people who receive the mail are unchanged
-- [x] Out of scope: recipients, note filtering, logo, new audience (all PR 2)
+- [x] Out of scope: the per-shelter inlined logo (needs Lutan's decision on the send path), `worker/trial-notice.mjs`, the auth-mail secrets, #lgcch
 
 ## 2. Automated gates
 
@@ -26,13 +26,15 @@
 - [x] `node scripts/gates.mjs` ends with the four-gate line, every exit code 0:
 
 ```
-=== gates: typecheck SKIPPED — no changed path is TypeScript (--all forces it)
+=== gates: typecheck — npm run typecheck
+=== gates: typecheck exited 0 after 103s
 === gates: lint — npm run lint
-=== gates: lint exited 0 after 287s
+=== gates: lint exited 0 after 118s
 === gates: test — npm test
-=== gates: test exited 0 after 78s
-=== gates: build SKIPPED — no changed path is read by next build (only documents, CI config or top-level scripts changed) (--all forces it)
-gates: typecheck=skipped lint=0 test=0 build=skipped
+=== gates: test exited 0 after 63s
+=== gates: build — npm run build
+=== gates: build exited 0 after 143s
+gates: typecheck=0 lint=0 test=0 build=0
 ```
 
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
@@ -51,7 +53,7 @@ gates: typecheck=skipped lint=0 test=0 build=skipped
 
 ## 4. Functional checks
 
-- [x] Happy path: `src/lib/release-mail.test.mjs` passes, including the test that pins the literal passed to `buildReleaseMail` in `deploy.mjs`
+- [x] Happy path: unit tests in `release-mail-routing.test.mjs` cover grouping, per-shelter names, note filtering, an all-product release mailing no shelter, and no email for an empty class. These are unit tests of the pure builder, not a delivered email; the live send is untested (relay refuses outside UAT/Production)
 - [ ] Data persists — n/a: nothing is stored
 - [ ] Create / edit / delete — n/a: nothing is stored
 - [ ] Empty state — n/a: no UI surface
@@ -84,10 +86,10 @@ gates: typecheck=skipped lint=0 test=0 build=skipped
 
 ## 7. Documentation
 
-- [ ] Backlog item ticked — n/a: #rmaud stays open until PR 2
-- [x] Design choice recorded in `docs/decisions/2026-12-12-release-mail-wears-the-product-name.md`
+- [x] Backlog tasks ticked in `docs/backlog-tasks.json`; item #rmaud stays open for the logo decision task
+- [x] Design choice recorded in `docs/decisions/2026-12-12-release-mail-audience.md`
 - [ ] README still accurate — n/a: README does not describe the email's name
-- [ ] **Release notes.** n/a: a script change to who the email says it is from; no shelter user sees a change in the app (PR 2 carries the audience note)
+- [x] **Release notes.** `unreleased` gained a `platform: true` line (product administrators only), since only they would notice the change
 - [x] Commit messages say why, not just what
 - [x] Claims were measured, not reasoned: the pinned-literal test fails if the literal and the test disagree
 
