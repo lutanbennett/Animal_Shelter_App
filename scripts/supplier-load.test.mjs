@@ -39,3 +39,15 @@ test("a branch already there without its code or suburb is filled, never overwri
   assert.deepEqual(p.updates, [{ supplier: "Acme Mart", name: "North", branch_code: "00005", suburb: "Hang Dong" }]);
   assert.equal(p.locations.length, 1); // 00002 is not the existing South (00099): a different code is a different branch
 });
+
+test("a branch written with and without its code is one branch in either order, and a re-run plans nothing", () => {
+  const coded = { name: "Shop", location: "North", code: "001", suburb: "Town" };
+  const bare = { name: "Shop", location: "North" };
+  for (const pairs of [[coded, bare], [bare, coded]]) {
+    const first = plan(pairs, { suppliers: [], locations: [] });
+    assert.equal(first.locations.length, 1);
+    assert.equal(first.locations[0].code, "001");
+    const again = plan(pairs, { suppliers: [{ id: "s", name: "Shop" }], locations: [{ supplier_id: "s", name: "North", branch_code: "001", suburb: "Town" }] });
+    assert.deepEqual([again.locations, again.updates], [[], []]);
+  }
+});
