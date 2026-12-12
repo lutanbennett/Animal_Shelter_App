@@ -304,5 +304,6 @@
   "kmove": "Move a bill kind between groups",
   "uatgd": "Six scripts still refuse UAT",
   "expac": "Expenses by month as accordion",
-  "orgcl": "One organisation, clinic flagged"
+  "orgcl": "One organisation, clinic flagged",
+  "sdcrd": "Suppliers card no longer edits"
 }

@@ -1722,7 +1722,7 @@
       "since": "2026-12-12"
     },
     {
-      "text": "Name the single table, and say whether a clinic that is never paid still gets a record",
+      "text": "Name the single table - 'supplier' is wrong for a clinic never paid; 0172 shows the rename path",
       "state": "lutan",
       "since": "2026-12-12"
     },
@@ -1743,6 +1743,19 @@
       "state": "buildable",
       "since": "2026-12-12",
       "blockedBy": "orgcl.4"
+    }
+  ],
+  "sdcrd": [
+    {
+      "text": "Measure it on production as well as dev: what can a login holding only suppliers.directory actually read and edit",
+      "state": "buildable",
+      "since": "2026-12-12"
+    },
+    {
+      "text": "A migration restoring suppliers.directory to both policies without taking away what 0369 and merch legitimately need",
+      "state": "buildable",
+      "since": "2026-12-12",
+      "blockedBy": "sdcrd.1"
     }
   ]
 }
