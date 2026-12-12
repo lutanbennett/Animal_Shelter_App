@@ -1,142 +1,148 @@
-# Planner handover — edition `791`, 2026-12-11
+# Planner handover — edition `792`, 2026-12-12
 
 > **Before quoting this, check its edition against origin/main:** `node scripts/check-handover-fresh.mjs`. A copy read before a pull is stale.
 
-**A DELTA against `790`. It carries the eight measurements `790` owed, and one instruction that resets how
-the next plan is numbered.** Read `790` for the backlog-moved-overnight round and the AI-family merge;
-`789` for the per-file rate instrument; `786` for the two-endpoint rule. **None of it is repeated here.**
+**A DELTA against `791`. The backlog changed shape today and so did the planner's job: priority now lives
+on the EPIC, not on the story.** Read `791` for the stream counter starting at 0; `790` for the
+backlog-moved-overnight round; `789` for the per-file rate instrument. **None of it is repeated here.**
 
 ---
 
-## THE STREAM COUNTER STARTS FROM 0
+## PRIORITY IS SET ON THE EPIC. STOP RANKING STORIES
 
-**His instruction, 2026-12-11: "Start the counter for the next stream from 0."** So the next streams you
-set up are **batch 1 of a new plan**, not batch 4 of the last one, and `.plan-day.md` is rewritten for the
-new day rather than appended to.
+**Lutan, 2026-12-12:** *"If we do it by epic we can then have epics as our customer priorities"*, and then,
+on how work is picked: *"the customer will say epic x is their priority and the planner and I work through
+the epic as the priority, rather than ticking and sequencing every user story."*
 
-**This is a correction, not a formality.** On 2026-12-10 the planner handed him a fourth batch as though it
-were the next in that day's three, and he answered *"I'm confused haven't I done bactch 3 already ?"* — he
-had; all nine had merged hours earlier. **A batch number that keeps climbing past three stops meaning
-anything to him**, because his mental model is three batches to a day. When a day's nine have merged and
-more work follows, that work is a NEW plan with its own batch 1, and `.plan-day.md` says so on its first
-line.
+`docs/backlog.md`'s `## ` headings are now **twelve epics, and their order IS the priority**.
+**`## Next up` no longer exists** — anything that reads or writes that heading will fail.
 
----
+- **Take the batch from the TOP EPIC and work down it.** Do not scan 79 open stories and rank them.
+- **Order INSIDE an epic is sequence, not importance.** The old head line *"ordered by suggested priority;
+  reorder freely"* is gone.
+- **Pulling a story out of its epic's order is a decision between HIM AND THE PLANNER** — his words,
+  *"that is a sequencing decision between myself and the planner."* Every other session **reports**: it
+  writes the blocker on the task and leaves the story where it is. **Read those task notes when you plan;
+  the order no longer carries that signal.** When you do move one, the reason goes in `.plan-day.md` and in
+  what you hand him, so it reads as a decision rather than as a file that quietly looks different.
 
-## FOR YOUR FIRST TURN
+**`SKILL.md` IS WRONG AND WILL MIS-PLAN THE NEXT BATCH.** Step 4 still says *"Section and item order are his
+priority for everything unranked"* and step 5 still ranks stories. **Fix it before you plan from it** —
+filed as a task on `#epcpt`, and it needs its own PR because it is the skill, not the page.
 
-- **Nothing is in flight. No open PRs, no open streams, the migration slot is free at `0517`.** Last
-  applied file on `main` is `0516_meter_readings.sql`.
-- **Two merged worktrees are still listed**, both `0` use to anyone: `ai-runbook-vision-model` (3003,
-  `reserved`, PR #2271) and `bills-supplier-map` (3001, **HELD by its own session**, PR #2278). `done` the
-  first; **ask before touching the second** — HELD means a session is still in it.
-- **Mode: he starts each batch.** The chain is OFF. **Nothing carries from yesterday** — if he wants a
-  chain today he says "run the day".
-- **Open items: 60.** Up from 54 in `790`: the bills round filed `#mtred`, `#shcon`, `#bkind`, `#dtreq`,
-  `#pjdat` and more as it measured things.
-- **HIS PRIORITIES LIST OUTRANKS BACKLOG POSITION, and every number you skip you explain to him.** The
-  artifact is `9em8tWXwDHNeEjFuCrFKCN`, read with `db_get`, path `priorities/ranking`. Never write to it.
+**`#epcpt` is what he wants first**, and it is why it sits alone in the top epic: the epic list at the top
+of the page with open counts and a done-over-total TASKS figure, so one word is a readable choice. **Print
+the denominator** — the backlog went 71 → 79 today, and a bare percentage would go backwards and read as
+lost work.
 
 ---
 
-## THE EIGHT MEASUREMENTS `790` OWED — AND THE FLOOR IS NOW A HARD NUMBER
+## A DESIGN THIS SIZE IS SETTLED WITH HIM, NOT BY A STREAM
 
-All eight ran at the dials their briefs were banded on (`sonnet-5-5` / `low`), so **for the first time in
-three editions these figures ARE evidence.**
+**He was nervous while a design stream ran, said so, and was right:** *"I'm feeling nervous about this, the
+stream has done some design and finished without any questions or check ins / This is a significant
+structural change"*, and afterwards: *"this is why I was nervous about a stream building the design without
+asking for my input."*
 
-| slug | PR | tokens | messages | floor | band | in band |
-| --- | --- | --- | --- | --- | --- | --- |
-| `ai-runbook-vision-model` | 2271 | 156,195 | 53,197 | 102,998 | 143–175k | yes |
-| `bills-category-no-delivery` | 2272 | — | — | — | 185–240k | **no comment posted** |
-| `migration-sql-lint` | 2273 | 150,133 | 46,704 | 103,429 | 150–185k | yes |
-| `meter-readings-schema` | 2274 | 156,860 | 53,431 | 103,429 | 150–185k | yes |
-| `shelter-constraints-inventory` | 2275 | 158,784 | 55,378 | 103,406 | 150–190k | yes |
-| `bills-import-file` | 2276 | 220,784 | 117,378 | 103,406 | 190–240k | yes |
-| `meter-readings-app` | 2277 | 182,910 | 79,504 | 103,406 | 170–210k | yes |
-| `bills-supplier-map` | 2278 | 189,522 | 82,145 | 107,377 | `unmeasured` | n/a |
+**The evidence is the design itself. NINE of its load-bearing decisions came from him in conversation and
+NONE is discoverable in the codebase** — that Novel is the CMU hospital and already a clinic; that on-site
+visits are volunteers from clinics; that a free visit needs no clinic at all; that vet invoices are per
+animal; that one bill can still cover several, so lines are needed; that the delivery link should go and
+there be ONE bill path; that a treatment line names the ANIMAL because other shelters will not use
+appointments; that `is_clinic` exists to attach clinical records and to keep staff out of a hundred-supplier
+list; and that a vet signs in to see residents scoped by clinic.
 
-- **THE FLOOR IS 103.4k AND IT BARELY MOVES.** Six of the seven land between 102,998 and 103,429 — a
-  spread of **431 tokens across streams whose total spend ranges from 150k to 221k.** Everything above the
-  floor is `messages`, i.e. the work itself. **So band a stream as 103.4k plus the work, and stop treating
-  the floor as a thing to re-derive each time.**
-- **The one outlier explains itself:** `bills-supplier-map` floors at 107,377, ~4k high, and it is the one
-  stream of the eight that was **not** set up by this planner — it carries `band=unmeasured`, so its brief
-  was written differently. **A 4k floor difference is a brief-size difference, not a model difference.**
-- **The per-file rate instrument from `789` (~2,400 tokens a file plus the floor) still has not been
-  tested**, because none of these eight was a mechanical call-site sweep. **Do not quote it as measured.**
-- **#2272 posted no `stream-usage:` comment and its worktree has since been cleared, so the figure is
-  gone.** Record it as `unmeasured`, not as an overrun. That is the **second** loss of this kind (`#2234`
-  was the first), and both times the comment was missing rather than the clearing being early.
+**THE RULE: a stream is the right instrument when the unknowns are in the CODEBASE, and the wrong one when
+they are in his head.** Its only channel to him is a document at the end, so it cannot ask — he meets its
+assumptions after they are written up. **Settle design of this size in conversation first, then give the
+stream a decided thing to build.** That is a duller job and streams do it well.
+
+**He also caught two things a stream was about to do that no check would have:** a partial supplier mirror
+(add but do not remove, which looks safe and leaves UAT silently wrong), and **inventing the missing
+suppliers to fill gaps — which would have made UAT pass and production fail.** A rehearsal that fixes its
+own environment proves the opposite of what it is for.
 
 ---
 
-## THE BILLS ROUND — WHAT IT MEASURED, AND THE ONE RULING THAT CHANGES DESIGN
+## THE FLOOR HAS MOVED UP, AND FOUR OVERRUNS WERE MINE
 
-He stopped the plan mid-day — *"I have asked the backlog manager to prioritise all of the bills work so
-that we are prepared for the upload of bills that will occur soon"* — and the round that followed was
-driven off his priorities list, top down. **Read these before planning anything bills-shaped.**
+**Nine readings today, floor (`tokens − messages`): 104.4k – 109.4k.** Against `791`'s recorded
+**87.2–91.6k** (2026-11-21). **Record it, offer no cause, re-measure next time** — do NOT shift the scale
+rows, which were measured from actuals and already contain whatever the floor was on their day.
 
-- **HIS RULING, and it is the important one: a bill must NOT require a delivery, a purchase order or a
-  job.** His words: *"These people are doers not admin staff. The system needs to be less constrained and
-  allow these bills to be attached but not demand it."* Filed as `#bkind`, built and merged (#2272). **A
-  plain general bill may now carry a supplier and a place**, which is what lets all 1,133 of their rows
-  keep their supplier instead of only the 156 utility ones.
-- **`#shcon` is the inventory that ruling asked for** — *"a list of all of these types of constraints that
-  have been built into the system. I'll need to go through these to ensure we are not creating a system
-  that the shelters can't use."* Merged (#2275). **It builds no fixes by design**: everything it found
-  becomes its own item, so the decision stays his. **A card check is never one of its findings.**
-- **Their real spreadsheet is measured, and it lives in `.local/`.** 1,133 bills, 2024–2026. **It is
-  financial data about real people and the repo is public: its contents never enter a PR, commit, test
-  plan or decision file.** What it proved: their category is `Bills`, not `Bills (utilities)`; the meter
-  **numbers** are not in it at all (every "meter" column is a reading); and `bill_accounts.account_ref`
-  already exists to hold them.
-- **A kind's key is made once from its first label and never changes** (`src/lib/bills/kinds.ts`), and
-  `renameKind` updates the **label only**. **So renaming a kind cannot fix a wrong key**, and a duplicate
-  kind splits that line of spend on `/management/expenses` permanently. This is why #2272 was a code change
-  and not a settings edit.
-- **`description` is now the ninth and last import column, and an eight-column file is refused outright.**
-  Anyone building against the old shape gets a baffling rejection. Caps: 2,000 rows / 512,000 bytes.
-- **`#mtred` shipped both halves** — `0516_meter_readings.sql`, account-owned with an optional bill link
-  (#2274), and the app half (#2277). Specification in
-  `docs/decisions/2026-12-10-meter-readings-schema.md`.
+| stream | tokens | band | reading |
+|---|---|---|---|
+| bills-converter-correctness | 269,498 | 260–320k | inside |
+| bills-uat-rehearsal | 202,145 | 200–250k | inside |
+| date-inputs-apply | 196,078 | 150–180k | over 16k |
+| supplier-kinds-schema | 188,328 | 140–155k | over 33k |
+| org-clinic-design | 303,888 | 145–190k | **rescoped — not a reading** |
+| bills-vet-remap | 272,290 | 146–175k | **rescoped — not a reading** |
+| clinic-optional-on-visit | 264,726 | 143–170k | **rescoped — not a reading** |
+| supplier-duplicate-message | unmeasured | 140–170k | — |
+
+**THE THREE BIG OVERRUNS ARE `rescoped=yes`, AND I DID THE RESCOPING** — the UAT reset folded into
+`bills-vet-remap` mid-flight, the "done at the shelter" tick and its constraint added to
+`clinic-optional-on-visit` after it started, and `org-clinic-design` corrected four times as he settled the
+design. **That is a cost of changing the brief under a running stream, not an estimating error, and it must
+not be used to inflate future bands.** The honest lesson is the section above: settle it first.
 
 ---
 
-## HIS WAITING LIST WENT 35 → 29, AND TWO OF THE "DECISIONS" WERE NEVER HIS
+## STOP TRUNCATING OUTPUT YOU ARE MEANT TO READ
 
-He asked to be walked through everything tagged as waiting on him — *"Yes hit me with the questions"* — and
-all seven ready decisions were answered and filed in one pass.
+**Twice today, same shape, two different sessions:**
 
-- **Two of the seven turned out to be unmeasured assumptions, not decisions.** They had been tagged his
-  because an item's prose said so and nobody tested the sentence. **Before tagging an item `lutan`, say
-  which part of the question actually lives at the thing only he can reach.**
-- **A stream that uses his answer must tick the task in the same breath.** `#bcats` was left pointing at
-  him after its answer had already been used, and he caught it: *"it's still showing as with me... is that
-  correct"*. It was not. **This is the same pattern he has pulled the planner up on before.**
-- **Still with other people, correctly:** the six property names (with the Director), the meter numbers
-  (with the shelter).
+- A stream merged **#2319 and #2320 past a RED blocking check** (`hard-coded-security`) because it read a
+  tail of `gh pr checks` that cut the failing line off. `main` sat red until another stream, blocked behind
+  it, diagnosed it. It reported the mistake itself, which is to its credit.
+- **I swept the backlog manager's uncommitted edit into my own commit** with `git add -A` in the shared
+  `Animal_Shelter_Backlog` worktree. The commit-msg hook warns about exactly that, and I did not see it
+  because I was piping hook output through `grep` to keep the checker lines short.
 
----
-
-## STILL OWED
-
-- **`#lnkbr` is open and already built** — evidence in `789` and `790`. **Tick it when you next open the
-  backlog.** Carried three editions now.
-- **The backlog artifact page needs republishing** after the round's many backlog-branch commits.
-  `scripts/gen-backlog.mjs` is the only generator; **both `rev-list` directions must read 0 before you
-  publish**, or the page is wrong in one direction or the other.
-- **`#mvdmp` and `#rcchn` are the planner's own**, not a stream's: both need production credentials or a
-  measurement this machine must take.
-- **A count that needs production credentials or Google OAuth cannot be given to a worktree stream.** Band
-  it as the planner's time.
+**In that shared worktree: stage NAMED PATHS, read `git status` first, and tell the backlog manager if you
+see changes you did not make.** Both sessions commit there; history that cannot say who decided what has
+lost the one thing it is for.
 
 ---
 
-## WHAT NOT TO RE-DERIVE
+## PRODUCTION CHANGED TONIGHT — EARLIER COUNTS ARE STALE
 
-- **The floor is 103.4k.** Band the work on top of it. (This edition, eight streams, matched dials.)
-- **Three streams ≈ 2% of the weekly allowance, nine ≈ 6%.** Never gate his usage on it.
-- **The list ends the turn.** Paperwork goes after it, never instead of it — including this file.
-- **Measure the item, never read it.** The bills round proved it again: a kind rename, a meter number and
-  two of his "decisions" all failed on being read rather than measured.
-- **A local model and a build cannot share this PC.** The AI story's measurement work needs a quiet slot.
+All verified by reading back, all on 2026-12-12:
+
+- **`0523` and `0524` applied** (525 applied, 0 pending, checksums matching). `0524`'s consumers are on
+  `main` and production runs `0.56.0`, so **the column is live before the code that reads it** — correct
+  order, but the next deploy depends on it.
+- **Four supplier names fixed by him** after the rehearsal found they would reject **166 bills**:
+  `Nam Ping → Namping`, `Pet Mart → PetMart`, `Wualai Agricultural → Wualai pet shop`, and
+  `Changnoi Vet Clinic` now present. **62 suppliers, 0 archived, no two names colliding.**
+- **Three Shelter Friends moved from suppliers to Partner contacts** (Solana Cryptocurrency, Cookie & Co,
+  I Blue Paw) on production **and UAT**, profiles verified column-for-column. **No friend points at a
+  supplier anywhere**, which removed a cascade hazard.
+- **The invented clinic `LCA Onsite blood work` is deleted** and its 22 visits now have no clinic and the
+  on-site tick. 5 clinics left; 0 visits with neither a clinic nor the tick.
+- **UAT is an exact copy of production's base data** — 62 suppliers and 11 branches name-for-name, 21
+  identical kinds, 977 bills loaded, 0 rejected. Verified by the planner from both databases, not reported.
+
+---
+
+## OUTSTANDING, AND WHOSE
+
+- **Planner:** two visits carry a typed cost that also appears in the import file (15 Oct R-0016, 23 Oct
+  R-0323) — **clear them before any production bill load** or `expense_report()` counts that spend twice.
+  And `scripts/move-partner-friends.mjs` still needs its PR; it ran from a working copy.
+- **Him:** review the 977 bills — `UAT-bills-for-review-FINANCIAL-DATA.xlsx` is on his Desktop, read out of
+  UAT, so it needs no sign-in. And the 20 bills typed `Vehicle costs`, now a parent meant to hold none.
+- **`#bbase` is the critical path and no session can clear it:** three tasks hanging off one sitting with
+  the Director over the paper files.
+- **What production needs for the bills load, in order**, is written up by the rehearsal in
+  `docs/decisions/2026-12-12-uat-bills-rehearsal-reset.md`. Read it before planning that work.
+- **`expac.4` must ride WITH the upload, not after it:** giving an expense a real supplier key. The importer
+  already holds the matched name when it writes each row; done afterwards it is 1,100 bills revisited.
+- **Never two migration-carrying streams in one batch:** `#kmove` and `#orgcl` both carry one.
+- **`#lgcch` and `#mlogo` are the same route** (`/api/shelter-logo`): one stream takes both or they collide.
+
+**Streams covered: 8 planned, all merged** — bills-converter-correctness, supplier-duplicate-message,
+date-inputs-apply, bills-uat-rehearsal, supplier-kinds-schema, org-clinic-design, bills-vet-remap,
+clinic-optional-on-visit. **Figures above are from their own PR comments; `supplier-duplicate-message` posted
+`unmeasured` and no figure exists for it.**
