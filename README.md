@@ -128,11 +128,13 @@ Keep at least two admins enrolled so route 1 is always available. `scripts/check
    ```
 
    It is what the backlog page anchors on, so rewording a title no longer
-   detaches the priorities pointing at it. A new item gets one from
+   breaks the links pointing at it. A new item gets one from
    `node scripts/backlog-ids.mjs docs/backlog.md`, which never changes an id
    that already exists; `node scripts/check-backlog-ids.mjs` enforces it in
    CI and in the pre-commit hook.
-   `node scripts/gen-backlog.mjs . <out.html>` renders the page itself.
+   `node scripts/gen-backlog.mjs . <out.html>` renders the page itself: the
+   epics at the top in priority order (their order in the file), each with its
+   open count and its tasks done out of all tasks on its open items.
 
 7. **Feature worktrees** (one per workstream)
 
