@@ -104,6 +104,12 @@ export default async function GeneralBillsPage({ searchParams }: { searchParams:
           {g.queueFilter} ({queueCount})
         </Link>
       </div>
+      {bills.some((b) => !b.voided_at) && (
+        // A file download from a route handler: a plain link, not client routing.
+        <a href={queueOnly ? "/bills/export?list=general&queue=1" : "/bills/export?list=general"} className="inline-flex min-h-11 items-center self-start rounded border border-border px-4 text-sm text-foreground hover:bg-surface-hover">
+          {t.management.expenses.download}
+        </a>
+      )}
       {bills.length === 0 ? (
         <p className="text-sm text-muted">{queueOnly ? g.queueNone : g.none}</p>
       ) : (

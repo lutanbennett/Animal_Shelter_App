@@ -4,6 +4,7 @@ import { getT } from "@/lib/i18n/get-t";
 import { formatBaht, formatDate, formatMonth, todayIso } from "@/lib/format";
 import { driveImageUrl } from "@/lib/google/drive-client";
 import { requirePermission } from "@/lib/permissions/require";
+import { expenseYear } from "@/lib/bills/expense-year";
 
 type ExpenseRow = {
   source: string;
@@ -33,8 +34,7 @@ export default async function ExpensesPage(props: PageProps<"/management/expense
   const searchParams = await props.searchParams;
 
   const thisYear = Number(todayIso().slice(0, 4));
-  const asked = Number(Array.isArray(searchParams.year) ? searchParams.year[0] : searchParams.year);
-  const year = Number.isInteger(asked) && asked >= 2000 && asked <= thisYear + 1 ? asked : thisYear;
+  const year = expenseYear(searchParams.year);
 
   const supabase = await createClient();
   const [report, waiting, lessPrecise, monthOnly] = await Promise.all([
@@ -119,6 +119,11 @@ export default async function ExpensesPage(props: PageProps<"/management/expense
           </Link>
         )}
       </nav>
+
+      {/* A file download from a route handler: a plain link, not client routing. */}
+      <a href={`/management/expenses/export?year=${year}`} className="inline-flex min-h-11 items-center self-start rounded border border-border px-4 text-sm text-foreground hover:bg-surface-hover">
+        {c.download}
+      </a>
 
       <p className="rounded border border-border bg-surface px-4 py-3 text-sm text-foreground" role="status">
         <span className="font-medium">{c.waitingLead}</span> {waitingCount > 0 ? c.waiting(waitingCount) : c.allFiled}
