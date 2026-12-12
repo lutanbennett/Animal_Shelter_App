@@ -313,5 +313,6 @@
   "sfind": "Find a supplier in the list",
   "bdsln": "One path for bills, with lines",
   "epemp": "Empty epics in the priority list",
-  "regst": "Regional settings per shelter"
+  "regst": "Regional settings per shelter",
+  "tskid": "Stable ids for backlog tasks"
 }

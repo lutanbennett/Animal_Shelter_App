@@ -1898,5 +1898,27 @@
       "text": "REPORT ON THE TIME ZONE BEFORE TOUCHING IT - 48 places, 30 files, 11 of them migrations",
       "detail": "DO NOT SWEEP THIS BLIND, and that is why this task is a report rather than a change. Asia/Bangkok is in shelter_today() (0073), recurring jobs (0095) and a visit-not-in-the-future check (0107), so what 'today' means for a shelter is decided in SQL. Read each of the 30 files and say, per occurrence, whether it is presentation (safe), a date boundary (changes which day a record belongs to) or a rule (changes whether a write is refused), then say what a migration would have to preserve and what would move. A shelter in another time zone is the point of the exercise; a shelter whose records silently change day is not. Only then is there something to build, and it may well be its own story."
     }
+  ],
+  "tskid": [
+    {
+      "state": "buildable",
+      "since": "2026-12-12",
+      "text": "Teach the checker and the shared lib to accept either a position or a stable id",
+      "detail": "scripts/lib/backlog-tasks.mjs lines 51-55 is the only place a blockedBy is resolved; gen-backlog.mjs and backlog-waiting.mjs just print it. Accept both shapes for one release: a bare number resolves by position as it does today, a t-prefixed id resolves against the task's own id. THIS GOES FIRST BECAUSE THE DATA AND THE CODE ARE ON DIFFERENT BRANCHES - the task files reach main through the daily merge with no PR and no CI, so the code has to be ready for ids before any id exists. Extend scripts/check-backlog-tasks.test.mjs with a fixture for each shape, and one for an id that names nothing."
+    },
+    {
+      "state": "buildable",
+      "since": "2026-12-12",
+      "blockedBy": "tskid.1",
+      "text": "Give all 325 tasks an id and rewrite the 64 dependency tags to use it",
+      "detail": "Mechanical, on the backlog branch, in one commit. The id is one past the highest that item has ever used, counting done tasks, so nothing is ever reused and no new state is needed. PROVE IT RATHER THAN TRUST IT, the same way the dependency crawl is done today: resolve all 64 tags to the task OBJECT each one means BEFORE the edit, then after the edit assert that every tag resolves to that same object. Keyed by object identity, not by array index - an insert shifts indexes and that is how a careful script still gets it wrong."
+    },
+    {
+      "state": "buildable",
+      "since": "2026-12-12",
+      "blockedBy": "tskid.2",
+      "text": "Require the id, drop positional resolution, and move the two documents with it",
+      "detail": "Refuse a bare positional blockedBy once every tag is an id, so the fault cannot come back. Then CLAUDE.md line 833, which states the rule being replaced, and the grooming skill's check 9, which exists only because of this fault - it stops being 'resolve each one to its target object before you edit anything' and becomes 'every tag is an id, so assert they all resolve'. Keep the positional number as the label a person reads on the page: it is how Lutan refers to a task in conversation and nothing about that should change."
+    }
   ]
 }
