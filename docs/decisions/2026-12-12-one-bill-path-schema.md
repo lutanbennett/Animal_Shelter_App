@@ -24,3 +24,13 @@ Layout: `2026-12-12-one-bill-path-layout.md`. Lutan's answers on the item outran
 
 A VAT tick per line, preset as `save_bill` presets it (send `vat_applicable` to override); a way to edit an existing kind's
 `vat_rule`; refusal keys `bill.*` are already worded.
+
+## VAT (0527), agreed by Lutan after 0526
+
+- A line's VAT is `round(price * 7/107, 2)` when `vat_applicable`, unless a person typed it (`vat_is_typed`). The rate is
+  written in `save_bill` (and `src/lib/bills/vat.ts`); #regst owns moving it.
+- Lines must agree with the header `vat_amount` within the larger of 1 baht and 0.5% of it. A blank header is not
+  reconciled: no rule was agreed for it.
+- **Step 2:** send a line's `vat_amount` only when `vat_is_typed`, or a worked-out figure becomes a typed one. The screen
+  is also where lines typed net are noticed (they add up to the total less the VAT) and the VAT offered. `save_bill` does
+  not detect that: it sees a shortfall and adds an Unallocated line, whose VAT can be sent with `is_unallocated: true`.

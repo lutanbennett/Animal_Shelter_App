@@ -6,10 +6,10 @@
 | Backlog item | `docs/backlog.md` → `#bdsln` |
 | Branch / worktree | `claude/bills-tables` @ `C:\Development\Animal_Shelter_bills-tables` |
 | Dev server | http://localhost:3001 |
-| PR | to be opened |
+| PR | #2333, then the VAT follow-up |
 | Tested by / date | Claude, 2026-12-12 |
 | Carries a migration? | yes |
-| Tested at SHA | 5e03a7afc |
+| Tested at SHA | d7d7e4a0b |
 
 ## 1. Scope and risk
 
@@ -18,16 +18,18 @@
 - [x] Cards affected identified: `bills` and `correct_bills` gain `bills.all`; `bill_sites` sees a VAT choice on add-kind; Admin unchanged, signed-out public unaffected
 - [x] Anything explicitly **out of scope** written down: no new screens, no old table dropped, nothing on production
 
+Follow-up (0527): line VAT worked out at 7/107, typed override kept, lines reconciled with the header VAT within 1 baht or 0.5% of it.
+
 ## 2. Automated gates
 
 - [x] `node scripts/worktree.mjs sync` — `origin/main` merged in cleanly
 - [x] `node scripts/gates.mjs` ends with every gate 0
 
 ```
-=== gates: typecheck exited 0 after 64s
-=== gates: lint exited 0 after 98s
-=== gates: test exited 0 after 80s
-=== gates: build exited 0 after 148s
+=== gates: typecheck exited 0 after 54s
+=== gates: lint exited 0 after 151s
+=== gates: test exited 0 after 77s
+=== gates: build exited 0 after 232s
 gates: typecheck=0 lint=0 test=0 build=0
 ```
 
@@ -41,9 +43,9 @@ gates: typecheck=0 lint=0 test=0 build=0
 - [x] Applied to **dev** and recorded in `schema_migrations` (0526 was forgotten and re-applied once before merge to fix the seed function)
 - [x] File is re-runnable: 0526 was applied a second time cleanly
 - [x] Existing rows still read correctly after the change: the report's new branch reads empty tables, and existing kinds gained only `vat_rule`
-- [x] **Constraints and defaults exercised against real rows** in a rollback harness: ends `HARNESS OK bdsln` (over total refused, remainder line typed, unpriced saves, utility and treatment rules, VAT presets, card refusals, voided not counted)
+- [x] **Constraints and defaults exercised against real rows** in a rollback harness: ends `HARNESS OK bdsln` (over total refused, remainder line typed, unpriced saves, utility and treatment rules, VAT presets, card refusals, voided not counted; for 0527: VAT worked out, both tolerance bounds either side, typed and remainder VAT, refusals)
 - [ ] Down-migration written — n/a: additive, nothing on production reads the new tables; dropping them and the columns undoes it
-- [x] Production apply plan stated: 0525 then 0526 on production in the next release, before the deploy
+- [x] Production apply plan stated: 0525, 0526 then 0527 on production in the next release, before the deploy
 
 ## 4. Functional checks
 
@@ -85,7 +87,7 @@ gates: typecheck=0 lint=0 test=0 build=0
 - [ ] Backlog item ticked — n/a: the item stays open; its schema task is ticked in `docs/backlog-tasks.json`
 - [x] Non-obvious design choices added as a new file in `docs/decisions/`
 - [ ] `README.md` still accurate — n/a: README does not describe the bill tables
-- [x] **Release notes.** `unreleased` has a line for the VAT choice on new kinds, tagged `bill_sites`
+- [ ] **Release notes.** n/a: the VAT follow-up adds only refusal wording for a save no screen calls yet; the line for the VAT choice shipped with #2333
 - [x] Commit messages say why, not just what
 - [x] **Claims in commit messages and decisions were measured, not reasoned.**
 
@@ -105,7 +107,7 @@ gates: typecheck=0 lint=0 test=0 build=0
 - [x] **Migration and code that reads it:** yes. 0525 and 0526 must be applied to production before the deploy, because Bills settings writes `vat_rule`
 - [ ] Production dry run — deferred: release manager
 - [ ] Backup for destructive migration — n/a: additive only
-- [x] Apply plan stated: 0525, 0526, production, before the deploy
+- [x] Apply plan stated: 0525, 0526, 0527, production, before the deploy
 - [x] Rollback position stated: roll the Pi back with `deploy-pi.sh --ref`; the additive schema stays, but the old add-kind form would then be refused (`vat_rule` required)
 
 ## Defects found
