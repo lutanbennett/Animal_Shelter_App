@@ -1722,11 +1722,6 @@
       "since": "2026-12-12"
     },
     {
-      "text": "Name the single table - 'supplier' is wrong for a clinic never paid; 0172 shows the rename path",
-      "state": "lutan",
-      "since": "2026-12-12"
-    },
-    {
       "text": "Schema half: the is_clinic flag, the composite keys that refuse the un-tick, the clinic-only sub table, and the row rules that keep clinics.list and suppliers.directory apart",
       "state": "buildable",
       "since": "2026-12-12",
