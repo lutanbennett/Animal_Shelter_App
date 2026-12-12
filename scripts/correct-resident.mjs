@@ -73,14 +73,12 @@
 // cannot be moved to another resident (enforce_placement_history_immutability,
 // 0001) without being deleted and re-created, which is rewriting the record.
 //
-// WHICH DATABASE. --env test (the default) must reach the dev project, and
-// --env production must reach the project production is today (LIVE_REF),
-// both checked against the Supabase URL itself (src/lib/app-env.ts), so a stray
-// shell variable cannot aim it elsewhere. After the cutover that project is
-// UAT, app-env.ts says so, and this refuses until LIVE_REF is updated: it fails
-// closed. --apply on production also needs --confirm <the code being removed>,
-// so a test command pasted with --env production added cannot delete on live
-// by accident. --env uat is refused: there is no UAT project yet.
+// WHICH DATABASE. --env test (the default), uat and production must each reach
+// their own project, checked against the Supabase URL itself
+// (scripts/lib/target-db.mjs), so a stray shell variable cannot aim it
+// elsewhere. --apply on production also needs --confirm <the code being
+// removed>, so a test command pasted with --env production added cannot delete
+// on live by accident.
 //
 // How R-0240 was deleted on 2026-10-05 although 0119 guards placement history:
 // 0119 and 0001 guard UPDATE only, and the Management API runs as the database
@@ -94,7 +92,7 @@ import { dirname, join, resolve } from "node:path";
 import { loadEnv, parseEnvArg, projectRef as refOf } from "./lib/env.mjs";
 import { nearMatchReason } from "../src/lib/residents/near-names.ts";
 import { insideRepoMessage } from "./lib/outside-repo.mjs";
-import { appEnvForSupabaseUrl } from "../src/lib/app-env.ts";
+import { wrongDatabase } from "./lib/target-db.mjs";
 
 // ---------------------------------------------------------------------------
 // Arguments
@@ -236,22 +234,16 @@ if (badCopy.length) {
 // Which database (see WHICH DATABASE above)
 // ---------------------------------------------------------------------------
 
-// The live project today. Not taken from app-env.ts alone: that calls every
-// unknown project "production", so on its own it cannot tell live from a typo.
-const LIVE_REF = "dbkodyyxxhtygxcxmfcu";
 const live = envName === "production";
+const dbName = { test: "test", uat: "UAT", production: "live" }[envName];
+// What a printed follow-up command needs to reach the same database again.
+const envFlag = envName === "test" ? "" : `--env ${envName}`;
 
-if (envName === "uat") {
-  console.error("Refusing: there is no UAT database yet. Use --env production for the live site, or leave --env out for test.");
-  process.exit(2);
-}
 const env = loadEnv(envName);
 const url = env.NEXT_PUBLIC_SUPABASE_URL;
-const rightDatabase = live
-  ? Boolean(url) && appEnvForSupabaseUrl(url) === "production" && refOf(env) === LIVE_REF
-  : Boolean(url) && appEnvForSupabaseUrl(url) === "dev";
-if (!rightDatabase) {
-  console.error(`Refusing: NEXT_PUBLIC_SUPABASE_URL (${url ?? "not set"}) is not the ${live ? "live" : "test"} database.`);
+const wrong = wrongDatabase(envName, url);
+if (wrong) {
+  console.error(`Refusing: ${wrong}`);
   process.exit(2);
 }
 if (live && apply && !desexAll && code(value("--confirm")) !== (restoreCode ?? removeCode)) {
@@ -266,7 +258,7 @@ if (!env.SUPABASE_ACCESS_TOKEN) {
   process.exit(2);
 }
 const projectRef = refOf(env);
-const dbLabel = live ? "LIVE database" : "test database";
+const dbLabel = live ? "LIVE database" : `${dbName} database`;
 
 // The receipt: --receipt if given, otherwise a new file on the Desktop. Not the
 // repo folder: the repo is public, and a stray JSON file there is one
@@ -286,7 +278,7 @@ function receiptFile() {
     const dir = mainCheckout ? join(mainCheckout, ".local") : desktop;
     mkdirSync(dir, { recursive: true });
     // The name says it holds production data: the repo is public and .local/ is gitignored.
-    const base = join(dir, `${live ? "production" : "test"}-RESIDENT-DATA-desex-all-${desexShelter}-${apply ? "before" : "dryrun"}-${stamp}`);
+    const base = join(dir, `${envName}-RESIDENT-DATA-desex-all-${desexShelter}-${apply ? "before" : "dryrun"}-${stamp}`);
     let path = `${base}.json`;
     for (let n = 2; existsSync(path); n++) path = `${base}-${n}.json`;
     return path;
@@ -304,12 +296,12 @@ function receiptFile() {
     }
     const dir = mainCheckout ? join(mainCheckout, ".local") : desktop;
     mkdirSync(dir, { recursive: true });
-    const base = join(dir, `${live ? "production" : "test"}-${restoreCode}-restore-death-before-${stamp}`);
+    const base = join(dir, `${envName}-${restoreCode}-restore-death-before-${stamp}`);
     let path = `${base}.json`;
     for (let n = 2; existsSync(path); n++) path = `${base}-${n}.json`;
     return path;
   }
-  const base = join(desktop, `removed-${removeCode}-${live ? "live" : "test"}-${stamp}`);
+  const base = join(desktop, `removed-${removeCode}-${dbName.toLowerCase()}-${stamp}`);
   let path = `${base}.json`;
   for (let n = 2; existsSync(path); n++) path = `${base}-${n}.json`;
   return path;
@@ -664,7 +656,7 @@ end $$;`;
   if (!apply) {
     const line = [
       "node scripts/correct-resident.mjs",
-      live ? "--env production" : "",
+      envFlag,
       `--remove ${removeCode} --keep ${keepCode}`,
       copied.length ? `--copy ${copied.join(",")}` : "",
       forceNames ? "--force-names" : "",
@@ -868,7 +860,7 @@ end $$;`;
   if (!apply) {
     const line = [
       "node scripts/correct-resident.mjs",
-      live ? "--env production" : "",
+      envFlag,
       `--restore-death ${restoreCode} --date ${restoreDate}`,
       leaveCascade ? "--leave-cascade" : "",
       "--apply",
@@ -1031,7 +1023,7 @@ end $$;`;
   }
   if (!apply) {
     const line = [
-      "node scripts/correct-resident.mjs", live ? "--env production" : "",
+      "node scripts/correct-resident.mjs", envFlag,
       `--desex-all --shelter ${desexShelter} --statuses ${desexStatuses.join(",")}`,
       desexExcept.length ? `--except ${desexExcept.join(",")}` : "", siblingsChecked ? "--siblings-checked" : "",
       `--apply --confirm ${todo.length}`,

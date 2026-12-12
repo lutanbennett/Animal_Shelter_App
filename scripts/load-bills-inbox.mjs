@@ -2,7 +2,7 @@
 // Fill the Bills inbox from a Drive folder of bill photos: the bulk path the bills importer's photo_filename join needs
 // (#blimp, docs/decisions/2026-12-10-bills-inbox-bulk-load.md). Shape follows scripts/upload-blood-work.mjs.
 //
-//   node scripts/load-bills-inbox.mjs --folder <drive folder id> --as <email> [--env production] [--apply]
+//   node scripts/load-bills-inbox.mjs --folder <drive folder id> --as <email> [--env uat|production] [--apply]
 //
 // Without --apply it reads Drive and the database, runs the whole write inside begin...rollback and prints what it WOULD have done.
 // With --apply it commits. It is safe to run again: a Drive file already attached anywhere is skipped, so a second run adds nothing.
@@ -21,10 +21,9 @@
 // Test and production share one Drive account, so the same folder id works for both; --env production writes the live database.
 
 import { loadEnv, parseEnvArg, projectRef as refOf } from "./lib/env.mjs";
-import { appEnvForSupabaseUrl } from "../src/lib/app-env.ts";
+import { wrongDatabase } from "./lib/target-db.mjs";
 import { scriptShelterId } from "./lib/shelter-env.mjs";
 
-const LIVE_REF = "dbkodyyxxhtygxcxmfcu";
 const FOLDER_MIME = "application/vnd.google-apps.folder";
 const SHELTER_TZ = "Asia/Bangkok";
 const ACCEPTED = new Set(["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif", "application/pdf"]); // = ALLOWED_MIME_TYPES in src/lib/bills/upload.ts
@@ -49,14 +48,11 @@ function stop(message, code) {
   process.exit(code);
 }
 
-if (envName === "uat") stop("There is no UAT database yet. Use --env production for the live site, or leave --env out for test.", 2);
-const live = envName === "production";
+const dbName = { test: "test", uat: "UAT", production: "live" }[envName];
 const env = loadEnv(envName);
 const url = env.NEXT_PUBLIC_SUPABASE_URL;
-const rightDatabase = live
-  ? Boolean(url) && appEnvForSupabaseUrl(url) === "production" && refOf(env) === LIVE_REF
-  : Boolean(url) && appEnvForSupabaseUrl(url) === "dev";
-if (!rightDatabase) stop(`NEXT_PUBLIC_SUPABASE_URL (${url ?? "not set"}) is not the ${live ? "live" : "test"} database.`, 2);
+const wrong = wrongDatabase(envName, url);
+if (wrong) stop(wrong, 2);
 if (!env.SUPABASE_ACCESS_TOKEN) stop("SUPABASE_ACCESS_TOKEN is required (it is what reaches the Management API).", 2);
 const projectRef = refOf(env);
 
@@ -151,9 +147,9 @@ async function main() {
   const email = value("--as");
   if (!email) fail("--as <email> is required: the person the cards are taken by.", 2);
   const [actor] = await query(`select id from auth.users where lower(email) = lower(${q(email)})`);
-  if (!actor) fail(`No user with the email given to --as in the ${live ? "live" : "test"} database.`, 2);
+  if (!actor) fail(`No user with the email given to --as in the ${dbName} database.`, 2);
   const shelter = scriptShelterId(env, envName);
-  if (!shelter) fail(`${envName === "production" ? "SHELTER_ID" : "DEV_SHELTER_ID"} is not set, so the rows would take no shelter and be invisible.`, 2);
+  if (!shelter) fail(`${envName === "test" ? "DEV_SHELTER_ID" : "SHELTER_ID"} is not set, so the rows would take no shelter and be invisible.`, 2);
 
   const all = await listFiles(folder);
   const images = all.filter((f) => ACCEPTED.has(f.mimeType));
