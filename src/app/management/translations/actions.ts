@@ -111,9 +111,13 @@ export async function approveTranslation(
     if (isPlatform) {
       const { data: ok, error: rpcError } = await supabase.rpc("approve_platform_translation", { p_id: id, p_text: trimmed });
       if (rpcError) return dbRefusal("translations.approveTranslation", rpcError, t);
-      if (ok !== true) return refuse(t.translations.errors.notFound);
+      // false means the function matched no platform row by that id: it really has gone (0477 raises, it does not
+      // return false, when the card is missing or the text is empty).
+      if (ok !== true) return refuse(t.translations.errors.platformGone);
       const { data: saved } = await supabase.from("translations").select(ROW_COLUMNS).eq("id", id).limit(1).returns<TranslationRow[]>();
-      if (!saved?.[0]) return refuse(t.translations.errors.notFound);
+      // The write went through (the function is a definer); only reading it back failed. Saying "nothing was saved"
+      // here would be a lie, and the worst kind: it invites the same press again.
+      if (!saved?.[0]) return refuse(t.translations.errors.savedCantShow);
       revalidateFor(saved[0], recordPathHint);
       return { ok: true, row: saved[0] };
     }
@@ -136,7 +140,9 @@ export async function approveTranslation(
 
     if (error) return refuse(error.message);
     const row = data?.[0];
-    if (!row) return refuse(t.translations.errors.notFound);
+    // The row was readable a moment ago and the update still matched nothing. Under RLS a refused UPDATE comes back
+    // as zero rows and NO error, so this is a refusal, not a missing row — it must not borrow notFound's words.
+    if (!row) return refuse(t.translations.errors.saveRefused);
     revalidateFor(row, recordPathHint);
     return { ok: true, row };
   });
@@ -162,9 +168,9 @@ export async function clearTranslation(
       if (!can(perms, "translations.product")) return refuse(t.management.errors.managementAccessRequired);
       const { data: ok, error: rpcError } = await supabase.rpc("clear_platform_translation", { p_id: id });
       if (rpcError) return dbRefusal("translations.clearTranslation", rpcError, t);
-      if (ok !== true) return refuse(t.translations.errors.notFound);
+      if (ok !== true) return refuse(t.translations.errors.platformGone);
       const { data: saved } = await supabase.from("translations").select(ROW_COLUMNS).eq("id", id).limit(1).returns<TranslationRow[]>();
-      if (!saved?.[0]) return refuse(t.translations.errors.notFound);
+      if (!saved?.[0]) return refuse(t.translations.errors.savedCantShow);
       revalidateFor(saved[0], recordPathHint);
       return { ok: true, row: saved[0] };
     }
@@ -186,7 +192,8 @@ export async function clearTranslation(
 
     if (error) return refuse(error.message);
     const row = data?.[0];
-    if (!row) return refuse(t.translations.errors.notFound);
+    // Read a moment ago, and the update matched nothing: a refusal, not a missing row (see approveTranslation).
+    if (!row) return refuse(t.translations.errors.saveRefused);
     revalidateFor(row, recordPathHint);
     return { ok: true, row };
   });

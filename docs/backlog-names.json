@@ -292,5 +292,12 @@
   "skind": "Vendor declares its bill kinds",
   "trord": "Translations page order",
   "trsav": "Save and approve fails everywhere",
-  "supdp": "Duplicate supplier name message"
+  "supdp": "Duplicate supplier name message",
+  "trxid": "Two comments cite a missing id",
+  "tpsql": "Test plans name uncommitted files",
+  "dnsin": "A commit misread as date",
+  "adter": "New terser advisory to assess",
+  "lgcch": "Shelter logo costs 1.7 seconds",
+  "hdrsq": "Header awaits six things serially",
+  "rmaud": "Release email audience"
 }

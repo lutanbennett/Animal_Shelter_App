@@ -9885,7 +9885,16 @@ const en = {
       textRequired: "Write the translation before approving it.",
       linksDiffer: (added: string, removed: string) =>
         `The translation's links are not the same as the English's.${added ? ` It has links the English does not: ${added}.` : ""}${removed ? ` It is missing links the English has: ${removed}.` : ""} If the English was edited after this was written, the English is what changed. Remove or add the links so both match, keeping each address exactly as it is.`,
-      notFound: "That translation no longer exists — the original may have been cleared.",
+      /**
+       * The four ways a save can come back with nothing in hand, kept apart on purpose (#trxsh). They used to be
+       * one sentence, so a refused write, a row that had really gone, a row belonging to another shelter and a
+       * write that SUCCEEDED but could not be read back all read as "no longer exists". A person cannot act on
+       * that when the truth is "you were refused", and neither can the next session reading a bug report.
+       */
+      notFound: "We can’t read that translation any more, so nothing was saved. The English may have been cleared, or the line may not be this shelter’s. Reload the page to see what is still there.",
+      saveRefused: "The database would not save that translation, so nothing was saved. Your access may have changed since this page was opened. Reload the page and try again.",
+      savedCantShow: "The change was saved, but this page could not read it back to show you. Reload the page to see it.",
+      platformGone: "That product-site line is no longer there — it may have been removed. Reload the page.",
       labelNotFound: "That item no longer exists — it may have been deleted.",
       proposalRequired: "Write the Thai before proposing it.",
       nothingWaiting: "Nothing is waiting on this one any more — someone else may have dealt with it.",

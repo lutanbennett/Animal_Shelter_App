@@ -87,6 +87,7 @@ const CACHE_TTL_SECONDS = 600;
 // public pages. /r/ and /e/ are public but deliberately not cached (the reason
 // is written beside NOT_EDGE_CACHED_PAGE_PREFIXES there). Not /login (forms),
 // not /api/photos (already edge-cached by its own Cache-Control headers).
+// /api/shelter-logo is kept by serveLogo() below (#lgcch).
 const isPublicPage = isEdgeCachedPage;
 
 function cookieValue(request, name) {
@@ -134,6 +135,21 @@ async function serve(request, env, ctx) {
   return withHeaders(response, { "x-lanna-served-by": servedBy });
 }
 
+async function serveLogo(request, url, env, ctx) {
+  const cache = caches.default;
+  const key = new Request(url.toString(), { method: "GET" });
+  const hit = await cache.match(key);
+  if (hit) return withHeaders(hit, { "x-lanna-cache": "HIT" });
+  const response = await serve(request, env, ctx);
+  const cc = response.headers.get("cache-control") ?? "";
+  if (response.status === 200 && !response.headers.has("set-cookie") && response.body && /public/.test(cc) && /max-age=\d+/.test(cc)) {
+    const [toClient, toCache] = response.body.tee();
+    ctx.waitUntil(cache.put(key, new Response(toCache, { status: 200, headers: response.headers })));
+    return withHeaders(new Response(toClient, response), { "x-lanna-cache": "MISS" });
+  }
+  return withHeaders(response, { "x-lanna-cache": "MISS" });
+}
+
 async function route(request, env, ctx) {
   const release = await handleReleaseRequest(request, env);
   if (release) return withHeaders(release, { "x-lanna-served-by": "worker", "x-lanna-cache": "BYPASS" });
@@ -149,6 +165,10 @@ async function route(request, env, ctx) {
   request = tag && tag !== request ? tag : await withShelter(request, env);
 
   const url = new URL(request.url);
+  // The shelter logo (#lgcch): Cloudflare never caches an extensionless path on its own, whatever Cache-Control says (it showed
+  // cf-cache-status DYNAMIC at ~1.7 s a hit), so the Worker keeps it, keyed by the full URL (host + ?v=<file id>). It is served
+  // signed out whether the site is open or locked, so it does NOT go through siteIsOpenForCache; it is one file, never page content.
+  if (request.method === "GET" && url.pathname === "/api/shelter-logo") return serveLogo(request, url, env, ctx);
   // Never served from or stored in the edge cache unless the EFFECTIVE state is open: the more closed of the deployment floor
   // (env.PUBLIC_SITE) and the shelter's own setting (x-public-site, #wbsof). Reading only the header let the holding page be
   // stored while the floor was locked, to be served after it lifted (#wbcch). See worker/cache-guard.mjs.
