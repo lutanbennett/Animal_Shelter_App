@@ -74,8 +74,6 @@ export default async function DeliveriesPage(props: PageProps<"/deliveries">) {
   const d = t.deliveries;
   const searchParams = await props.searchParams;
   const initialKind: DeliveryKind = searchParams.tab === "diets" ? "diet" : "medication";
-  // Opened from a card in the Bills inbox ("Record a new delivery from this bill"): its photos move onto the delivery.
-  const fromBill = typeof searchParams.fromBill === "string" && /^[0-9a-f-]{36}$/i.test(searchParams.fromBill) ? searchParams.fromBill : null;
   const billCost = billCostParam(searchParams.cost);
 
   const [medicationResult, dietResult, countsResult, suppliersResult, receiptsResult, conversionsResult] = await Promise.all([
@@ -186,7 +184,6 @@ export default async function DeliveriesPage(props: PageProps<"/deliveries">) {
     },
     countDays,
     suppliers: suppliers.filter((s) => s.archived_at == null).map(({ id, name }) => ({ id, name })),
-    fromBill,
     billCost,
   };
 

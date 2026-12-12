@@ -185,7 +185,7 @@ const manual: Manual = {
             "If your cards let you file a bill or a photo, a round Add a file button floats at the bottom right of every screen. You do not need to know which screen to start from. If your cards let you file nothing, the button is not there.",
           steps: [
             "Tap Add a file, choose the file (on a phone this can open the camera), and answer What is it? The list only shows what your cards let you file.",
-            "A bill (general, utility, maintenance job, or a stock delivery): it goes into the Bills inbox, and the sheet gives you a link to open the inbox, where you say what it is for as usual.",
+            "A bill or receipt: it goes to the Bills page to wait for someone with the Bills card to check it, and the sheet gives you a link to it.",
             "A photo of a resident: open that resident first, then tap Add a file. The sheet offers the photo types your cards allow, and the resident is already chosen. Pick the folder and the date taken.",
             "Chose the wrong type? Tap That was the wrong type on the confirmation. The mistake is kept on record (nothing is deleted), but the file stays where it was added: remove it there if it is not wanted.",
           ],
@@ -1603,29 +1603,31 @@ const manual: Manual = {
       topics: [
         {
           id: "bills",
-          title: "Bills: filing the photo of a receipt",
-          activity: "bills.general",
-          path: "Home → Bills (the Bills tile, where the Bills card is held)",
+          title: "Bills: recording a receipt",
+          activity: "bills.record",
+          path: "Home → Bills (the Bills tile, with the Record a receipt card)",
           intro:
-            "A bill here is the paper from a shop, a clinic, a tradesman or a utility company, kept as a photo with what it cost. A bill reaches the shelter four ways: with a delivery, at a clinic visit, against a maintenance job, or as a utility bill, and this page files all four. (Donation receipts are something else: those are the shelter's own receipts to donors.) You can photograph a bill when you record the delivery or finish the visit, or do them all at once at night or at the end of the week.",
+            "Photograph the paper from a shop, a clinic, a tradesman or a utility company, type what it cost and a few words, and someone with the Bills card checks it and saves it as a bill. (Donation receipts are something else: the shelter's own receipts to donors.)",
           steps: [
-            "At the time: on Record a delivery, tap Add a photo of the bill beside the cost. On a phone this opens the camera. Add another page for a long bill. The photo is filed with the whole bill when you save it, so it belongs to every item on the bill, not just the first. A bill with several items is recorded one item at a time on Record a delivery (see Recording a delivery). On a clinic visit, open its Edit page and use the Bill photos section under the form; type the cost in the Cost box as before.",
-            "Later, in one sitting: open Bills and tap Add bills. Choose many photos at once from the phone's camera roll, or the files from a scanner. Each photo becomes a small picture on the page, so you can see every waiting bill at once. A number on a picture means that bill has several pages.",
-            "Tap a picture to see the bill full size. Answer the one question, What type of bill is this?, and the boxes that type needs appear: the cost (and the date on the bill if it is not today), then tap what it is for. Under Likely matches are deliveries and clinic visits from the last two weeks that have no bill photo and no cost yet, nearest the day of the photo first. Tap one and the photo and cost move onto it and the card disappears.",
-            "If the delivery was never recorded, tap Record a new delivery from this bill. It opens Record a delivery with the cost filled in; when you save, the bill is filed on the new delivery.",
-            "A water, electricity or other utility bill: see Utility bills, below. A bill for a maintenance job: see Maintenance: adding a bill to a job.",
-            "Not sure yet? Leave the card where it is. Save details keeps what you typed, and the card is still there tomorrow. The number of bills waiting shows at the top of the page and, for roles that have the tile, on the Home screen. Delete this bill is for a photo taken by mistake.",
+            "Open Bills and tap Add bills. Take or choose one photo or many at once; each becomes a small picture on the page. You can also use Add a file at the bottom of any screen.",
+            "Tap a picture, type the amount and a short note, and tap Save details. Add another page for a long receipt.",
+            "You see only your own receipts. One disappears once it is saved as a bill. A rejected one is listed under Rejected, with the reason.",
           ],
-          callouts: [
-            {
-              kind: "note",
-              text: "You only see matches for what your role may record: a delivery for someone who records deliveries, a clinic visit for someone who records visits. Bill photos are never shown on the public website.",
-            },
-            {
-              kind: "tip",
-              text: "Reading the cost off the photo automatically is not part of this yet; type it in.",
-            },
+          callouts: [{ kind: "note", text: "A receipt waiting here counts in no expense figure until it is saved as a bill. Receipt photos are never shown on the public website." }],
+        },
+        {
+          id: "bills-review",
+          title: "Bills: checking recorded receipts",
+          activity: "bills.all",
+          path: "Home → Bills",
+          intro: "Every receipt waiting to be checked, from everyone who records them, and your own photos too.",
+          steps: [
+            "Tap a picture. The bill form opens under the photo, starting with the amount, note and date already given.",
+            "Fill in the supplier and what it was for, as on All bills, and tap Save as a bill. The photos move onto the bill and the receipt leaves the list.",
+            "If it should not become a bill, type why and tap Reject. It is kept, with its photo, under Rejected.",
+            "A bill you enter yourself on All bills is final at once and needs no checking.",
           ],
+          callouts: [{ kind: "tip", text: "Reading the details off the photo automatically is not part of this yet." }],
         },
         {
           id: "bills-list",
@@ -1657,7 +1659,7 @@ const manual: Manual = {
           intro:
             "Water, electricity, internet and the like, by the month each one covers, with the units used on each meter. This page only shows them; bills are entered and changed on All bills.",
           steps: [
-            "To file a photographed utility bill: open Bills, tap the picture, choose its type, pick the month it covers and tap File as a utility bill.",
+            "To enter a photographed utility bill: open Bills, tap the picture, choose the utility type, fill in the property and the month, and tap Save as a bill.",
             "To type one in with no photo, use All bills, choose the utility type and fill in the property and the month.",
           ],
         },
@@ -2271,7 +2273,7 @@ const manual: Manual = {
             "Type the amount, change the date if the bill is not from today, and add a note such as \"paint, Thai Watsadu\". Tap Take or choose a photo (on a phone this opens the camera), then Save bill. A long bill can have more pages: tap Add another page under the bill.",
             "Add one bill for each receipt. The total shows above the list and becomes the job's Actual cost on the right.",
             "If someone typed an Actual cost by hand and the job has bills too, the page shows both and says the bills are used. Delete the bills, and the typed cost counts again.",
-            "At night: photograph the day's receipts on the Bills page, type each amount, then under Likely matches tap the maintenance job it was for. The photo and amount move onto that job as one of its bills. A job match needs the amount typed first.",
+            "A receipt photographed on the Bills page is saved as a bill by someone with the Bills card, who can name the maintenance job on a maintenance line.",
           ],
           callouts: [
             {

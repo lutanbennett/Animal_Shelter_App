@@ -51,7 +51,8 @@ const number = (raw: string): number | null | "bad" => {
   return Number.isFinite(n) && n >= 0 ? n : "bad";
 };
 
-export async function writeBill(input: BillInput, t: Dictionary): Promise<{ ok: true; id: string } | { ok: false; error: string }> {
+/** cardId: the waiting card being finalised; the database then saves the bill, moves its photos and stamps the card together. */
+export async function writeBill(input: BillInput, t: Dictionary, cardId?: string): Promise<{ ok: true; id: string } | { ok: false; error: string }> {
   const e = t.bills.errors;
   const perms = await loadPermissions();
   if (!can(perms, "bills.all") || (input.id && !can(perms, "bills.correct"))) return { ok: false, error: e.notAuthorized };
@@ -123,7 +124,7 @@ export async function writeBill(input: BillInput, t: Dictionary): Promise<{ ok: 
     oldReadings.push(...(old ?? []).map((r) => r.id));
   }
 
-  const { data: id, error } = await supabase.rpc("save_bill", {
+  const args = {
     p_bill: {
       id: input.id,
       supplier_id: input.supplierId,
@@ -136,7 +137,10 @@ export async function writeBill(input: BillInput, t: Dictionary): Promise<{ ok: 
       correction_reason: input.reason,
     },
     p_lines: lines,
-  });
+  };
+  const { data: id, error } = cardId
+    ? await supabase.rpc("finalise_bill_card", { p_card: cardId, p_bill: args.p_bill, p_lines: args.p_lines })
+    : await supabase.rpc("save_bill", { p_bill: args.p_bill, p_lines: args.p_lines });
   if (error) return { ok: false, error: dbRefusal("bills.saveBill", error, t).error };
 
   const written: string[] = [];
