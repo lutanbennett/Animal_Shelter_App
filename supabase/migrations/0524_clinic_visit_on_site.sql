@@ -18,10 +18,13 @@ comment on column public.clinic_visits.on_site is
 -- The one writer of clinic-less visits found: the trial shelter's invented sample set. Its existing rows (by the registry,
 -- never by name) are marked done at the shelter; the seeder below writes new ones that way. Nothing else is back-filled:
 -- any other visit with neither makes this file fail and keep nothing, and a person decides what that visit was.
+-- A trial user may have marked a sample animal deceased, which locks its visits (0026): lifted for this one statement.
+select set_config('app.deceased_lock_bypass', 'on', true);
 update public.clinic_visits v set on_site = true
   from public.trial_sample_rows s
  where v.clinic_id is null and not v.on_site
    and s.table_name = 'clinic_visits' and s.shelter_id = v.shelter_id and s.row_id = '(' || v.id::text || ')';
+select set_config('app.deceased_lock_bypass', '', true);
 
 alter table public.clinic_visits drop constraint if exists clinic_visits_clinic_or_on_site;
 alter table public.clinic_visits
