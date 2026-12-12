@@ -13,6 +13,7 @@ import { driveImageUrl } from "@/lib/google/drive-client";
 import { kindsFor, mayFileAlone, tailoringOf, type BillKind } from "@/lib/bills/kinds";
 import { ActionChips } from "@/components/ActionChips";
 import { BillsInbox, type BillCard, type BillSuggestion, type KindOption, type PlaceOption, type AccountOption } from "./BillsInbox";
+import { kindsBySupplier } from "@/lib/bills/account-kinds";
 import { ACCOUNT_LOCATION_EMBED, accountSupplierText, type AccountLocationEmbed } from "@/lib/suppliers/locations";
 
 /** How far back a delivery or visit is offered as a likely match. */
@@ -49,7 +50,7 @@ export default async function BillsPage() {
   const forJobs = can(perms, "maintenance.bills");
   const since = daysAgo(LOOKBACK_DAYS);
 
-  const [cardsResult, receiptsResult, visitsResult, jobsResult, kindsResult, premisesResult, accountsResult] = await Promise.all([
+  const [cardsResult, receiptsResult, visitsResult, jobsResult, kindsResult, premisesResult, accountsResult, declaredResult] = await Promise.all([
     supabase
       .from("bills_inbox")
       .select("id, taken_by, created_at, bill_date, amount, note, kind_id, premises_id, account_id")
@@ -97,7 +98,9 @@ export default async function BillsPage() {
       .is("archived_at", null)
       .order("supplier")
       .returns<{ id: string; supplier: string; account_ref: string | null; premises_id: string | null; kind_id: string | null; supplier_location: AccountLocationEmbed }[]>(),
+    supabase.from("supplier_kinds").select("supplier_id, kind_id").returns<{ supplier_id: string; kind_id: string }[]>(),
   ]);
+  const declared = kindsBySupplier(declaredResult.data ?? []);
 
   const cards = cardsResult.data ?? [];
   const receipts = receiptsResult.data ?? [];
@@ -125,6 +128,7 @@ export default async function BillsPage() {
     label: a.account_ref ? accountSupplierText(a.supplier, a.supplier_location) + " · " + a.account_ref : accountSupplierText(a.supplier, a.supplier_location),
     premisesId: a.premises_id,
     kindId: a.kind_id,
+    supplierKindIds: declared.get(a.supplier_location?.supplier_id ?? "") ?? [],
   }));
 
   // One query for every card's photos and one for which candidates already hold a bill photo.
@@ -213,7 +217,7 @@ export default async function BillsPage() {
     };
   });
 
-  const loadError = cardsResult.error ?? receiptsResult.error ?? visitsResult.error ?? jobsResult.error ?? kindsResult.error ?? premisesResult.error ?? accountsResult.error ?? photosResult.error;
+  const loadError = cardsResult.error ?? receiptsResult.error ?? visitsResult.error ?? jobsResult.error ?? kindsResult.error ?? premisesResult.error ?? accountsResult.error ?? declaredResult.error ?? photosResult.error;
 
   return (
     <main className="flex min-w-0 flex-1 flex-col gap-6 p-4 sm:p-6">

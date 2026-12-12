@@ -7,6 +7,7 @@ import { can } from "@/lib/permissions/can";
 import { kindsFor, tailoringOf, type BillKind } from "@/lib/bills/kinds";
 import { BillRowActions } from "../BillRowActions";
 import { UtilityForm } from "./UtilityForm";
+import { kindsBySupplier } from "@/lib/bills/account-kinds";
 import { ACCOUNT_LOCATION_EMBED, accountSupplierText, type AccountLocationEmbed } from "@/lib/suppliers/locations";
 
 type Row = {
@@ -37,7 +38,7 @@ export default async function UtilitiesPage() {
   const { t, locale } = await getT();
   const u = t.bills.utilities;
 
-  const [readingsResult, billsResult, kindsResult, premisesResult, accountsResult] = await Promise.all([
+  const [readingsResult, billsResult, kindsResult, premisesResult, accountsResult, declaredResult] = await Promise.all([
     supabase
       .from("meter_readings")
       .select("id, account_id, utility_bill_id, period_end, units_used, closing_reading, opening_reading, unit_label")
@@ -60,7 +61,9 @@ export default async function UtilitiesPage() {
       .select(`id, supplier, account_ref, premises_id, kind_id, archived_at, ${ACCOUNT_LOCATION_EMBED}`)
       .order("supplier")
       .returns<{ id: string; supplier: string; account_ref: string | null; premises_id: string | null; kind_id: string | null; archived_at: string | null; supplier_location: AccountLocationEmbed }[]>(),
+    supabase.from("supplier_kinds").select("supplier_id, kind_id").returns<{ supplier_id: string; kind_id: string }[]>(),
   ]);
+  const declared = kindsBySupplier(declaredResult.data ?? []);
 
   const allBills = billsResult.data ?? [];
   // A voided bill is listed greyed out with its reason, but is left out of every total, comparison and consumption cost below.
@@ -87,7 +90,7 @@ export default async function UtilitiesPage() {
   const places = (premisesResult.data ?? []).map((p) => ({ id: p.id, name: p.name }));
   const accounts = (accountsResult.data ?? [])
     .filter((a) => a.archived_at == null)
-    .map((a) => ({ id: a.id, label: accountLabel(a), premisesId: a.premises_id, kindId: a.kind_id }));
+    .map((a) => ({ id: a.id, label: accountLabel(a), premisesId: a.premises_id, kindId: a.kind_id, supplierKindIds: declared.get(a.supplier_location?.supplier_id ?? "") ?? [] }));
 
   // One row per month covered, newest first, with a total per kind so water and electricity read side by side.
   const months = [...new Set(allBills.map((b) => b.covers_month))];
@@ -121,6 +124,7 @@ export default async function UtilitiesPage() {
       </Link>
 
       <UtilityForm
+        kindNames={allKinds.map((k) => [k.id, k.label] as const)}
         kinds={choosable.map((k) => ({ id: k.id, label: k.label, parentId: k.parentId }))}
         places={places}
         accounts={accounts}

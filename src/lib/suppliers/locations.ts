@@ -19,9 +19,9 @@ export type SupplierLocation = {
 export const LOCATION_COLUMNS = "id, supplier_id, name, branch_code, suburb, address, map_url, phone, notes, archived_at, archive_reason";
 
 /** The embed every bill_accounts reader adds to its select. */
-export const ACCOUNT_LOCATION_EMBED = "supplier_location:supplier_locations(name, branch_code, suburb, supplier:suppliers(name))";
+export const ACCOUNT_LOCATION_EMBED = "supplier_location:supplier_locations(supplier_id, name, branch_code, suburb, supplier:suppliers(name))";
 
-export type AccountLocationEmbed = { name: string; branch_code: string | null; suburb?: string | null; supplier: { name: string } | null } | null;
+export type AccountLocationEmbed = { supplier_id?: string; name: string; branch_code: string | null; suburb?: string | null; supplier: { name: string } | null } | null;
 
 /**
  * What a picker reads. The suburb is how a person finds a branch, so it leads: "Pet Mart — San Sai", then the branch name
