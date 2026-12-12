@@ -1624,6 +1624,11 @@
         "reason": "PADMIN list (docs/decisions/2026-12-02-trial-one-press.md): granted to nobody; called by product_admin_make_trial (product administrator at aal2) and by the operator script through the Management API (a trusted caller). Writes sample rows into one is_trial shelter and records them in trial_sample_rows; refuses any other shelter. It grants nobody anything. Recorded under outsideTheCardSystem.productAdmin, not debt."
       },
       {
+        "migration": "0524_clinic_visit_on_site.sql",
+        "item": "function public.trial_seed_sample_core definer",
+        "reason": "PADMIN list (docs/decisions/2026-12-12-clinic-visit-on-site-schema.md): 0468's function made again with create or replace, so its standing is as declared for 0468: granted to nobody; called by product_admin_make_trial (product administrator at aal2) and by the operator script through the Management API (a trusted caller); writes sample rows into one is_trial shelter and refuses any other. The only change is that the sample clinic visits are written with on_site = true, because they name no clinic and clinic_visits_clinic_or_on_site requires a clinic or the flag. The gate is unchanged and it grants nobody anything. Recorded under outsideTheCardSystem.productAdmin, not debt."
+      },
+      {
         "migration": "0453_trial_retire_and_replace.sql",
         "item": "function public.trial_make_sandpit definer",
         "reason": "PADMIN list (docs/decisions/2026-11-30-trial-sandpit-retire.md): gated by is_product_admin() and aal2, a list of people outside the card system, by Lutan’s 2026-11-18 decision; granted to nobody, called only by the two functions below. It makes a shelter, its Admin role (holding no cards) and its defaults through the existing product-admin functions, each re-checking the same gate, and sets is_trial, which decides nothing. It grants nobody anything. Recorded under outsideTheCardSystem.productAdmin, not debt."
