@@ -87,7 +87,7 @@ export function FriendsOrder({ friends }: { friends: FriendOrderRow[] }) {
               </div>
               <div className="flex min-w-[10rem] flex-1 flex-col gap-1">
                 <Link
-                  href={friend.supplier_id ? supplierHref(friend.supplier_id) : `/contacts/${friend.contact_id}`}
+                  href={`/management/shelter-friends/${friend.id}`}
                   className="truncate font-medium text-foreground hover:underline"
                 >
                   {name}

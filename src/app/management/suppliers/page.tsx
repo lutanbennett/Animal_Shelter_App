@@ -44,9 +44,14 @@ export default async function SuppliersAdminPage(props: PageProps<"/management/s
           <h1 className="text-2xl font-semibold text-foreground">{s.title}</h1>
           <p className="text-sm text-muted">{s.subtitle}</p>
         </div>
-        {canEdit && (
-          <ActionLink href="/management/suppliers/new" label={s.newButton} icon={ACTION_ICONS.add} variant="primary" iconOnlyOnMobile={false} />
-        )}
+        <div className="flex flex-wrap gap-2">
+          {canEdit && (
+            <ActionLink href="/management/suppliers/new" label={s.newButton} icon={ACTION_ICONS.add} variant="primary" iconOnlyOnMobile={false} />
+          )}
+          {can(perms, "friends.manage") && (
+            <ActionLink href="/management/shelter-friends/new?type=Supplier" label={t.shelterFriends.wizard.addButton} icon={ACTION_ICONS.add} iconOnlyOnMobile={false} />
+          )}
+        </div>
       </div>
 
       {suppliersResult.error && (

@@ -6251,8 +6251,6 @@ const en = {
       // The sentence names only what this login can do here: archiving asks suppliers.directory edit, the Shelter Friend card asks friends.manage.
       pageIntro: "A supplier is a business the shelter buys from.",
       pageIntroEdit: "A supplier is a business the shelter buys from. Archive it here.",
-      pageIntroFriend: "A supplier is a business the shelter buys from. Make it a Shelter Friend here.",
-      pageIntroEditFriend: "A supplier is a business the shelter buys from. Archive it, or make it a Shelter Friend, here.",
       backToList: "← All suppliers",
       archive: {
         confirmArchive: "Archive supplier",
@@ -10549,10 +10547,6 @@ const en = {
     filterChip: "Shelter Friends",
     card: {
       heading: "Shelter Friend",
-      intro:
-        "A business that helps the shelter can be thanked on the website's Shelter Friends page, with what they do for us and the links and contact details they agree to show.",
-      make: "Make a Shelter Friend",
-      making: "Creating…",
       onWebsite: "On the website",
       notOnWebsite: "Not on the website",
       /** An unpublished profile of a live contact: saved, but not public. */
@@ -10564,7 +10558,6 @@ const en = {
       unpublish: "Unpublish",
       viewOnSite: "View on the website",
       editProfile: "Edit profile",
-      readOnly: "Changing this profile needs the permission \"Shelter Friends: add, publish, unpublish\".",
       archivedHidden:
         "This record is archived, so its card is off the website until it is restored.",
       blurb: "What they do for the shelter",
@@ -10607,7 +10600,6 @@ const en = {
       actionsHint:
         "Unpublish hides the card for now and keeps the profile. Remove Shelter Friend status means they are no longer a Friend — the profile is deleted, the record stays.",
       removed: "No longer a Shelter Friend. The record is unchanged.",
-      created: "Profile created — fill it in, then Publish.",
       published: "Published — it's on the website now.",
       unpublished: "Taken off the website.",
     },
@@ -10620,7 +10612,7 @@ const en = {
     manage: {
       title: "Shelter Friends",
       subtitle:
-        "The businesses thanked on the public website, in the order they appear there. Edit a profile from the contact's or supplier's page.",
+        "The businesses thanked on the public website, in the order they appear there. Tap a name to edit or remove its profile.",
       viewPage: "View the Shelter Friends page",
       empty: "No Shelter Friends yet. Tap Add a Shelter Friend to thank the first business.",
       moveUp: (name: string) => `Move ${name} up`,
@@ -10705,7 +10697,7 @@ const en = {
         previewLogoNote: "A logo you chose is added once the profile is saved.",
         choiceHeading: "Ready?",
         choiceHint:
-          "Publish now puts the card on the website straight away. Save as a draft keeps it private — publish it later from their contact page or Management → Shelter Friends.",
+          "Publish now puts the card on the website straight away. Save as a draft keeps it private — publish it later from Management → Shelter Friends.",
         publishNow: "Publish now",
         saveDraft: "Save as a draft",
         saving: "Saving…",
@@ -10714,7 +10706,7 @@ const en = {
         published ? `${name} is now a Shelter Friend, and on the website.` : `${name} is saved as a draft.`,
       done: {
         draftHint:
-          "It is not on the website yet. Publish it from their contact page or Management → Shelter Friends when you are ready.",
+          "It is not on the website yet. Publish it from Management → Shelter Friends when you are ready.",
         publishedHint: "It is on the Shelter Friends page now.",
         logoUploaded: "Their logo is uploaded.",
         logoMissing: "Saved without a logo — add it from the friend's card.",
@@ -10724,7 +10716,7 @@ const en = {
       },
       errors: {
         contactKept: (name: string) =>
-          `${name} was added to Contacts, but their Shelter Friend profile could not be saved and the new contact could not be removed again. Open them under Contacts and tap Make a Shelter Friend to finish.`,
+          `${name} was added to Contacts, but their Shelter Friend profile could not be saved and the new contact could not be removed again. Tap Add a Shelter Friend and pick them to finish.`,
       },
     },
   },

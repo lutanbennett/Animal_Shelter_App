@@ -14,7 +14,6 @@ import { insertSupplier } from "@/lib/suppliers/create";
 import { checkFacebookUrl, checkHttpsUrl, FACEBOOK_HOSTS, type LinkCheck } from "@/lib/links/validate";
 import {
   canBecomeFriend,
-  friendSubjectHref,
   FRIEND_OPT_INS,
   type FriendOptIn,
   type FriendSubjectKind,
@@ -45,7 +44,7 @@ const write = (t: Dictionary): WriteMessages => ({
 
 const refuse = (error: string): ActionRefusal => ({ ok: false, error });
 
-/** The editable part of a profile, as the contact hub's card sends it. */
+/** The editable part of a profile, as the profile card sends it. */
 export type FriendFields = {
   blurb: string;
   helpKind: string;
@@ -140,85 +139,6 @@ async function nextSortOrder(supabase: Awaited<ReturnType<typeof createClient>>)
     .limit(1)
     .returns<{ sort_order: number }[]>();
   return (last?.[0]?.sort_order ?? -1) + 1;
-}
-
-/**
- * Make a Shelter Friend: an empty, unpublished profile with every detail
- * opted out (the table's defaults), placed last in the public order.
- * Offered only where canBecomeFriend() says — the one gate.
- */
-export async function createFriend(contactId: string, requestId: string): Promise<ActionResult<{ success: string }>> {
-  const { t } = await getT();
-  const supabase = await createClient();
-  return runWriteAction("shelterFriends.createFriend", write(t), { id: requestId, action: "shelterFriends.createFriend", db: supabase }, async () => {
-    if (!can(await loadPermissions(), "friends.manage")) return refuse(t.management.errors.managementAccessRequired);
-    const e = t.shelterFriends.errors;
-
-    const { data: contacts, error: contactError } = await supabase
-      .from("contacts")
-      .select("id, type")
-      .eq("id", contactId)
-      .limit(1)
-      .returns<{ id: string; type: ContactType }[]>();
-    if (contactError) return refuse(contactError.message);
-    const contact = contacts?.[0];
-    if (!contact || !canBecomeFriend(contact)) return refuse(e.notOffered);
-
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-
-    const { error } = await supabase.from("shelter_friends").insert({
-      contact_id: contactId,
-      sort_order: await nextSortOrder(supabase),
-      updated_by: user?.id ?? null,
-    });
-    // contact_id is unique: a second tab's click lands here.
-    if (error) return refuse(error.code === "23505" ? e.alreadyFriend : error.message);
-
-    revalidateFriendPages({ contact_id: contactId });
-    return { ok: true, success: t.shelterFriends.card.created };
-  });
-}
-
-/**
- * Make a supplier a Shelter Friend (0336 allows it): the same empty, unpublished profile as createFriend, with supplier_id in
- * place of contact_id. There is no type gate, because a supplier is a business by definition; an archived one is refused.
- * Asks friends.manage, as createFriend does (the activity the shelter_friends policies ask), and the supplier read it needs is
- * open to friends.manage (the suppliers select policy).
- */
-export async function createSupplierFriend(supplierId: string, requestId: string): Promise<ActionResult<{ success: string }>> {
-  const { t } = await getT();
-  const supabase = await createClient();
-  return runWriteAction("shelterFriends.createSupplierFriend", write(t), { id: requestId, action: "shelterFriends.createSupplierFriend", db: supabase }, async () => {
-    if (!can(await loadPermissions(), "friends.manage")) return refuse(t.management.errors.managementAccessRequired);
-    const e = t.shelterFriends.errors;
-
-    const { data: suppliers, error: supplierError } = await supabase
-      .from("suppliers")
-      .select("id, archived_at")
-      .eq("id", supplierId)
-      .limit(1)
-      .returns<{ id: string; archived_at: string | null }[]>();
-    if (supplierError) return refuse(supplierError.message);
-    const supplier = suppliers?.[0];
-    if (!supplier || isArchived(supplier)) return refuse(e.notOffered);
-
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-
-    const { error } = await supabase.from("shelter_friends").insert({
-      supplier_id: supplierId,
-      sort_order: await nextSortOrder(supabase),
-      updated_by: user?.id ?? null,
-    });
-    // supplier_id is unique: a second tab's click lands here.
-    if (error) return refuse(error.code === "23505" ? e.alreadyFriend : error.message);
-
-    revalidateFriendPages({ supplier_id: supplierId });
-    return { ok: true, success: t.shelterFriends.card.created };
-  });
 }
 
 export async function updateFriend(
@@ -431,7 +351,7 @@ export async function addShelterFriend(input: {
       success: t.shelterFriends.wizard.created(name, input.publish === true),
       friendId,
       contactId: subjectId,
-      href: friendSubjectHref({ kind: supplierId ? "supplier" : "contact", id: subjectId }),
+      href: `/management/shelter-friends/${friendId}`,
       name,
     };
   });

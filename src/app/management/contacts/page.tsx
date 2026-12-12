@@ -52,6 +52,7 @@ export default async function ContactsAdminPage(
     supabase
       .from("contacts")
       .select("id", { count: "exact", head: true })
+      .neq("type", "Vendor")
       .not("archived_at", "is", null),
     supabase
       .from("shelter_friends")
@@ -122,7 +123,7 @@ export default async function ContactsAdminPage(
           />
           {can(perms, "friends.manage") && (
             <ActionLink
-              href="/management/shelter-friends/new"
+              href="/management/shelter-friends/new?type=Partner"
               label={t.shelterFriends.wizard.addButton}
               icon={ACTION_ICONS.add}
               iconOnlyOnMobile={false}

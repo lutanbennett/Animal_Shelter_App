@@ -149,7 +149,7 @@ type Result = {
  * behind it: every opt-in starts off, and the words beside them are the
  * point of the step — see docs/decisions, 2026-09-24 and 2026-10-02.
  */
-export function FriendWizard(props: { contacts: FriendCandidate[]; initialStep?: number }) {
+export function FriendWizard(props: { contacts: FriendCandidate[]; initialStep?: number; initialType?: string | null }) {
   // Client-only: the draft lives in sessionStorage, which the server render
   // cannot see, so the form is not drawn until it can read it (drawing it
   // first and swapping the answers in would flash an empty wizard).
@@ -164,9 +164,11 @@ export function FriendWizard(props: { contacts: FriendCandidate[]; initialStep?:
 function FriendWizardForm({
   contacts,
   initialStep = 0,
+  initialType = null,
 }: {
   contacts: FriendCandidate[];
   initialStep?: number;
+  initialType?: string | null;
 }) {
   const { t, locale } = useI18n();
   const w = t.shelterFriends.wizard;
@@ -195,7 +197,9 @@ function FriendWizardForm({
     return initialStep;
   });
 
-  const [draft, setDraft] = useState<Draft>(saved?.draft ?? EMPTY_DRAFT);
+  const [draft, setDraft] = useState<Draft>(saved?.draft ?? { ...EMPTY_DRAFT, newType: initialType ?? EMPTY_DRAFT.newType });
+  // Which kind the existing list shows; null is both.
+  const [kindFilter, setKindFilter] = useState(initialType);
   const [logo, setLogo] = useState<File | null>(null);
   const [lostLogoName, setLostLogoName] = useState(saved?.logoName ?? "");
   const [logoError, setLogoError] = useState<string | null>(null);
@@ -283,7 +287,9 @@ function FriendWizardForm({
 
   const query = draft.query.trim().toLowerCase();
   const matches = contacts.filter(
-    (c) => !query || c.name.toLowerCase().includes(query) || (c.phone ?? "").includes(query),
+    (c) =>
+      (!kindFilter || c.type === kindFilter) &&
+      (!query || c.name.toLowerCase().includes(query) || (c.phone ?? "").includes(query)),
   );
 
   const optInValue: Record<FriendOptIn, string | null> = {
@@ -565,6 +571,23 @@ function FriendWizardForm({
                     className={inputClass}
                   />,
                 )}
+                <div className="flex flex-wrap gap-2" role="group">
+                  {[...FRIEND_CONTACT_TYPES, "Supplier" as const].map((type) => (
+                    <button
+                      key={type}
+                      type="button"
+                      aria-pressed={kindFilter === type}
+                      onClick={() => setKindFilter(kindFilter === type ? null : type)}
+                      className={`min-h-11 rounded-full border px-3 py-1 text-xs font-medium md:min-h-0 ${
+                        kindFilter === type
+                          ? "border-primary bg-primary/10 text-primary"
+                          : "border-border text-muted hover:text-foreground"
+                      }`}
+                    >
+                      {contactTypeLabel(t, type)}
+                    </button>
+                  ))}
+                </div>
                 <ul className="flex max-h-72 flex-col gap-1 overflow-y-auto rounded border border-border bg-background p-1">
                   {matches.length === 0 && (
                     <li className="px-3 py-2 text-sm text-muted">{w.who.noMatches}</li>

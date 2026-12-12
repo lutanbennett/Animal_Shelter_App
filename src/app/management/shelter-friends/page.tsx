@@ -8,9 +8,8 @@ import { requirePermission } from "@/lib/permissions/require";
 
 /**
  * Management → Shelter Friends: every profile in the order /friends shows
- * them, to reorder and to publish or take down. The profile itself is
- * written on the contact's page, where the business's details are — this
- * is the running order, not a second editor.
+ * them, to reorder and to publish or take down. Each name opens that
+ * Friend's profile ([id]), where it is edited or removed.
  */
 export default async function ShelterFriendsPage() {
   await requirePermission("friends.manage");

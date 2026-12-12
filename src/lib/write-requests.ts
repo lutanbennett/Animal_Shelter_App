@@ -200,6 +200,7 @@ export const WRAPPED_WRITE_PATHS = [
   "/management/purchasing",
   "/management/recurring-jobs",
   "/management/shelter-friends",
+  "/management/shelter-friends/[id]",
   "/management/shelter-friends/new",
   "/management/stock-usage",
   "/management/translations",

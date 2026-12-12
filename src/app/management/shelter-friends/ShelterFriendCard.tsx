@@ -3,6 +3,7 @@
 import { useConfirm } from "@/components/ConfirmProvider";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { ExternalLink, Eye, EyeOff } from "lucide-react";
 import { FriendBadge } from "@/components/FriendBadge";
@@ -15,9 +16,7 @@ import { useWriteCall } from "@/lib/use-write-form";
 import { PendingPuppy } from "@/components/PuppyLoader";
 import { checkFacebookUrl, checkHttpsUrl, FACEBOOK_HOSTS, type LinkCheck } from "@/lib/links/validate";
 import {
-  canBecomeFriend,
   friendAnchor,
-  friendSubjectHref,
   type FriendSubjectKind,
   FRIEND_OPT_INS,
   previewPublicFriend,
@@ -27,8 +26,6 @@ import {
 import type { TranslationRow } from "@/lib/translations/types";
 import { runUploadAction } from "@/lib/uploads/run-upload-action";
 import {
-  createFriend,
-  createSupplierFriend,
   deleteFriend,
   removeFriendLogo,
   setFriendPublished,
@@ -75,34 +72,31 @@ function fieldsFrom(friend: ShelterFriend): FriendFields {
 }
 
 /**
- * The "Shelter Friend" card on a contact's page (0076). A manager makes
- * the contact a Friend, writes the profile, ticks what the business agreed
- * to show, publishes it and sees the card exactly as /friends will draw it
- * (the same FriendCard, fed by previewPublicFriend). Every other role sees
- * that the contact is a Friend and whether it is live, read-only.
- *
- * Offered only where canBecomeFriend() allows — Vendors and Partners. A
- * contact that already has a profile keeps the card whatever its type.
+ * The Shelter Friend profile, on its own page under Management → Shelter Friends (the one place a Friend is edited or
+ * removed; adding is the wizard). Write the profile, tick what the business agreed to show, publish it and see the card
+ * exactly as /friends will draw it (the same FriendCard, fed by previewPublicFriend). The page asks friends.manage.
  */
 export function ShelterFriendCard({
   contact,
   kind = "contact",
   friend,
-  canManage,
+  canManageTranslations = false,
   map,
   translations,
 }: {
   contact: FriendSubject;
-  /** Whose page this is: a contact (default) or a supplier. A supplier needs no type gate. */
+  /** Whose profile this is: a contact (default) or a supplier. */
   kind?: FriendSubjectKind;
-  friend: ShelterFriend | null;
-  canManage: boolean;
+  friend: ShelterFriend;
+  /** friends.manage, what the translation panel's saves ask. */
+  canManageTranslations?: boolean;
   /** The contact's address as a map (map-preview.ts), for the preview when Map is ticked. */
   map: AddressMap | null;
   translations: Partial<Record<"blurb" | "help_kind" | "discount_note", TranslationRow>>;
 }) {
   const { t, locale } = useI18n();
   const confirm = useConfirm();
+  const router = useRouter();
   const f = t.shelterFriends;
   const c = f.card;
   const [isPending, startTransition] = useTransition();
@@ -112,7 +106,6 @@ export function ShelterFriendCard({
   const updateFriendCall = useWriteCall();
   const removeFriendLogoCall = useWriteCall();
   const uploadFriendLogoCall = useWriteCall();
-  const createFriendCall = useWriteCall();
   // `at: "logo"` puts the message under the logo row. It used to show only
   // below Save, a screen away on a phone, so a failed upload (2026-09-25)
   // looked like nothing happened, or like the form had gone wrong.
@@ -156,31 +149,7 @@ export function ShelterFriendCard({
     );
   const feedback = feedbackFor();
 
-  // --- Not a Friend yet: a manager may make one, where the gate allows.
-  if (!friend) {
-    if (!canManage || !(kind === "supplier" || canBecomeFriend(contact as Contact)) || isArchived(contact)) return null;
-    return (
-      <section className="flex flex-col gap-3 rounded-lg border border-dashed border-border bg-surface p-5">
-        <h2 className="text-lg font-semibold text-foreground">{c.heading}</h2>
-        <p className="text-sm text-muted">{c.intro}</p>
-        <div className="self-start">
-          <ActionButton
-            icon={ACTION_ICONS.add}
-            variant="primary"
-            disabled={isPending}
-            onClick={() => run(() => createFriendCall((requestId) => (kind === "supplier" ? createSupplierFriend(contact.id, requestId) : createFriend(contact.id, requestId))), () => setEditing(true))}
-          >
-            {isPending ? c.making : c.make}
-          </ActionButton>
-        </div>
-        {feedback}
-      </section>
-    );
-  }
-
-  // The draft is seeded by Edit profile; until then (and straight after
-  // Make a Shelter Friend, when the new row has just arrived) it is the
-  // saved profile.
+  // The draft is seeded by Edit profile; until then it is the saved profile.
   const fields = draft ?? fieldsFrom(friend);
 
   const archived = isArchived(contact);
@@ -243,7 +212,7 @@ export function ShelterFriendCard({
           profile is indistinguishable from outside from a broken page
           (/friends just looks empty). So a draft says so for as long as
           it is one — including while it is being edited, just above Save. */}
-      {canManage && isDraft && (
+      {isDraft && (
         <p className="rounded border border-dashed border-primary/40 bg-background px-3 py-2 text-sm text-foreground">
           {c.draftNotice}
         </p>
@@ -256,7 +225,7 @@ export function ShelterFriendCard({
       )}
 
       <div className="flex flex-wrap gap-2">
-        {canManage && !editing && (
+        {!editing && (
           <>
             <ActionButton
               icon={friend.published ? ACTION_ICONS.unpublish : ACTION_ICONS.publish}
@@ -303,7 +272,7 @@ export function ShelterFriendCard({
         )}
         {/* Beside Unpublish rather than inside the edit form, so "hide for
             now" and "no longer a Friend" are read side by side. */}
-        {canManage && !editing && (
+        {!editing && (
           <span className="sm:ml-auto">
             <ActionButton
               icon={ACTION_ICONS.delete}
@@ -311,7 +280,8 @@ export function ShelterFriendCard({
               disabled={isPending}
               onClick={async () => {
                 if (await confirm({ body: c.removeConfirm(contact.name) })) {
-                  run(() => deleteFriendCall((requestId) => deleteFriend(friend.id, requestId)), () => setDraft(null));
+                  // The profile this page is about is gone, so back to the list.
+                  run(() => deleteFriendCall((requestId) => deleteFriend(friend.id, requestId)), () => router.push("/management/shelter-friends"));
                 }
               }}
             >
@@ -320,7 +290,7 @@ export function ShelterFriendCard({
           </span>
         )}
       </div>
-      {canManage && !editing && <p className="text-xs text-muted">{c.actionsHint}</p>}
+      {!editing && <p className="text-xs text-muted">{c.actionsHint}</p>}
       {!editing && feedback}
 
       {showPreview && (
@@ -353,8 +323,8 @@ export function ShelterFriendCard({
                   <TranslationPanel
                     key={translations[p.key]!.id + translations[p.key]!.updated_at}
                     row={translations[p.key]!}
-                    canManage={canManage}
-                    recordPath={friendSubjectHref({ kind, id: contact.id })}
+                    canManage={canManageTranslations}
+                    recordPath={`/management/shelter-friends/${friend.id}`}
                   />
                 )}
               </div>
@@ -367,11 +337,10 @@ export function ShelterFriendCard({
                 .join(" · ") || t.common.dash}
             </dd>
           </div>
-          {!canManage && <p className="text-xs text-muted">{c.readOnly}</p>}
         </dl>
       )}
 
-      {canManage && editing && (
+      {editing && (
         // noValidate: the browser's own type="url" check would refuse a
         // bare "www.shop.co.th" that checkHttpsUrl accepts, so the shared
         // validator is the only rule (the inputs keep type="url" for the
