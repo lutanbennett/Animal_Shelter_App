@@ -2,8 +2,8 @@
 
 **Nothing is built.** No migration and no `src/` change. Measured on **dev** on 2026-12-12; production was not
 read. The shape (one organisation row carrying `is_clinic`, a small sub table, "clinics reads flagged rows,
-suppliers reads all") is Lutan's, settled 2026-12-12, and is not reopened here. The table is called **`<org>`**
-below: its name is the one open question.
+suppliers reads all") is Lutan's, settled 2026-12-12, and is not reopened here. **The single table keeps the
+name `suppliers`** (see the end).
 
 This is not the contacts/suppliers overlap, which `0348` closed (`#xkfsv`).
 
@@ -31,26 +31,21 @@ Lutan, 2026-12-12: *"The on-site visits are carried out by volunteers from clini
 the clinics."* So "LCA Onsite blood work" is **not an organisation**: it is a place standing in for a clinic,
 because a visit has nowhere to say where it happened.
 
-- **Add `clinic_visits.on_site boolean not null default false`.** `clinic_id` stays the organisation that gave
-  the care. A new on-site visit names the volunteer's clinic and ticks on-site.
-- **Not `premises`.** It lists the places bills are for. It would answer "which of our sites", which nobody has
-  asked; a `premises_id` can be added later if they do.
-- **The 22 old visits cannot be re-pointed from the data**, and nothing infers it. Recommended: **no clinic,
-  marked on-site**, and the placeholder clinic row goes. `clinic_visits.clinic_id` is already nullable, a null
-  skips the composite key, and "clinic not recorded" is true. The others: a person says which clinic each
-  was (22 recollections going back months), or the placeholder stays as an organisation (untrue). The screens
-  must show a visit with no clinic properly; check that in the app half.
+**This is its own item, `#cvopt`:** a visit's clinic becomes optional, `clinic_visits.on_site` is added, and a
+check requires `clinic_id is not null or on_site` (both blank is refused). The 22 old visits get no clinic and
+the tick, and the planner deletes the placeholder clinic on production afterwards. Nothing about them is left
+to decide here. A null `clinic_id` skips the composite key, so `#cvopt` and this design do not collide.
 
 ## 1. The un-tick rule
 
 **Chosen: the composite foreign key, with a generated column, and no trigger for this rule.**
 
 ```sql
-alter table <org> add column is_clinic boolean not null default false;
-create unique index on <org> (id, shelter_id, is_clinic);
+alter table suppliers add column is_clinic boolean not null default false;
+create unique index on suppliers (id, shelter_id, is_clinic);
 -- on every clinical child
 alter table <child> add column clinic_flag boolean not null generated always as (true) stored;
-alter table <child> add foreign key (clinic_id, shelter_id, clinic_flag) references <org> (id, shelter_id, is_clinic);
+alter table <child> add foreign key (clinic_id, shelter_id, clinic_flag) references suppliers (id, shelter_id, is_clinic);
 ```
 
 The children are the **three** tables that reference `clinics` today: `clinic_visits`, `doctor_clinics` and
@@ -73,24 +68,24 @@ generated column refused.
   visit; today it then names no clinic.
 - **Lutan's rule covers clinical records not linked through a visit**, so a later table that names an
   organisation directly must not escape. The schema half adds a read-only check, run in CI against the
-  migrations or on the database: **every foreign key to `<org>` either carries `clinic_flag` or is on a written
+  migrations or on the database: **every foreign key to `suppliers` either carries `clinic_flag` or is on a written
   list of supplier-side tables.**
 - A doctor link blocks the un-tick too, even one marked left. That is intended: it is history.
 - The sub table deliberately does **not** carry the flag: its details are not a clinical record.
 
 ## 2. The sub table and the field mapping
 
-`<org>_clinic_details (org_id primary key, shelter_id, labels jsonb, name_th text, notes text)`, keyed to
-`<org> (id, shelter_id)`, `on delete cascade`.
+`supplier_clinic_details (supplier_id primary key, shelter_id, labels jsonb, name_th text, notes text)`, keyed to
+`suppliers (id, shelter_id)`, `on delete cascade`.
 
 | `clinics` | Goes to | Note |
 | --- | --- | --- |
-| `id` | `<org>.id` | Unmatched clinic: **same uuid**, so links and `/clinics/<id>` survive. Matched: children repointed to the supplier's id; the old id is gone. |
-| `shelter_id` | `<org>.shelter_id` | Must be equal on a match. |
-| `name` | `<org>.name` | On a match only one name survives. **The other spelling is LOST** unless he keeps it. |
+| `id` | `suppliers.id` | Unmatched clinic: **same uuid**, so links and `/clinics/<id>` survive. Matched: children repointed to the supplier's id; the old id is gone. |
+| `shelter_id` | `suppliers.shelter_id` | Must be equal on a match. |
+| `name` | `suppliers.name` | On a match only one name survives. **The other spelling is LOST** unless he keeps it. |
 | `name_th`, `labels` | sub table | `clinic_name` no longer exists (`0172` folded it into `name`). A Thai name is not really clinic-only; it sits here because he asked for it, and can move up later. The `aa_labels_sync` trigger and label registry move with it. |
 | `contact_info` | `phone`, `map_url`, `address`, else sub table `notes` | Free text, the same things as the supplier's columns under one name. Split **by hand** on the mapping file; never parsed. Where the supplier already has a different value, both are kept, the clinic's in the sub table notes. |
-| `notes` | sub table `notes` | **Not** merged into `<org>.notes`: every billing and stock card reads that. |
+| `notes` | sub table `notes` | **Not** merged into `suppliers.notes`: every billing and stock card reads that. |
 | `created_at` | dropped on a match | The supplier's is kept. |
 
 Supplier-only and unchanged: `email`, `line_id`, `messenger_id`, `whatsapp`, `archived_*`, `delivery_method`.
@@ -154,7 +149,7 @@ view with fewer columns instead of the table. The design recommends the plain ro
 ## 4. The pairing
 
 **Production's six clinics: only one (Novel) matches its supplier's spelling exactly.** That is the case against
-matching by name, measured. One (LCA Onsite) is not an organisation; the other four are unsure.
+matching by name, measured. One (LCA Onsite) is not an organisation and is handled by `#cvopt`; the other four are unsure.
 
 A mapping file in the gitignored `.local/` (real names, public repo). Dev holds 5 clinics and only test
 suppliers, so dev alone pairs nothing; candidates were taken by hand from the production supplier sheet of
@@ -168,31 +163,39 @@ supplier, which is the right failure. Production's clinic list must be exported 
 ## Order of building
 
 1. `#sdcrd` (the policy repair).
-2. Additive: `is_clinic`, the unique index, the sub table. Harmless to today's app.
-3. **The switch**: mapping table, copy, repoint, re-key, functions, a read-only `clinics` compatibility view as
+2. `#cvopt`, so the placeholder clinic is gone before the pairing is loaded.
+3. Additive: `is_clinic`, the unique index, the sub table. Harmless to today's app.
+4. **The switch**: mapping table, copy, repoint, re-key, functions, a read-only `clinics` compatibility view as
    in `0172`. It breaks today's clinic writes, so it merges and releases **with** the app half, not days ahead
    (the dev database is shared). This is the risky step and wants a rehearsal on UAT.
-4. Drop the old table and view a release later.
+5. Drop the old table and view a release later.
 
 For a matched clinic the repoint order matters: `clinic_visits_doctor_fk` points at
 `doctor_clinics (clinic_id, doctor_id)`, so add the new links, move visits and bulk appointments, then delete
 the old links.
 
-## 5. The invoice's three homes (a view, not built)
+## 5. The invoice's three homes (not built)
 
 A general bill (`general_bills.amount`, the Bills figures and charts), **`clinic_visits.cost`** (`0053`, typed
 from the invoice, totalled per clinic on the clinic pages) and a bill photo on a visit. The first two are real
 money, and **nothing links them or notices the same invoice in both**.
 
-Recommended: **money is always a bill.** A visit names the bills that paid for it through
-`clinic_visit_bills (visit, bill)`, many to many, because one invoice covers several animals. The clinic pages
-then total the linked bills; `cost` stops being entered and is kept read-only as history. A photo stays a photo.
-The existing reconciliation is six visits, done by hand: find or enter the bill and link it. **Do it before the
-clinic vendors' imported bills are filed as vet appointments**, after which both sets would count the same
-spend. A visit's share of a shared invoice is not recorded by a join table; per-animal cost is lost unless the
-join carries an optional amount, to be settled when it is built.
+**Settled by Lutan, 2026-12-12:** *"yes it should always be a bill"*, and *"vet invoices are always by animal,
+if they take three animals they will get three bills"*.
 
-## Open, and his: the table's name
+- Money is always a general bill. `clinic_visits.cost` stops being entered and is kept read-only as history;
+  the clinic pages total the linked bills; a photo stays a photo.
+- The link is a nullable **`general_bills.clinic_visit_id`**: a bill belongs to at most one visit, a visit may
+  have several bills. **No invoice is ever split across animals.**
+- ~~A join table `clinic_visit_bills (visit, bill)`, many to many, because one invoice covers several
+  animals.~~ **SUPERSEDED 2026-12-12** by the first quote above: the premise was wrong.
+- ~~Per-animal cost is lost unless the join carries an optional amount, to be settled when it is built.~~
+  **SUPERSEDED 2026-12-12**, same quote: the bill is that animal's bill, and there is nothing to settle.
+- **Timing:** reconcile the six existing cost rows by hand (find or enter the bill and link it) **before** the
+  imported clinic bills are filed as vet appointments, or both sets count the same spend.
 
-`organisations` (recommended: his own word, true of a clinic never paid), `businesses`, or keep `suppliers`
-(cheapest, and wrong for an unpaid clinic).
+## The table's name: closed
+
+It stays `suppliers`. Settled with Lutan on 2026-12-12 and **not to be re-opened**: it was a preference, not a
+problem. The screens keep their own words, Suppliers and Clinics being two views of one list, and nothing in
+the design depends on the name.

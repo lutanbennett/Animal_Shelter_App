@@ -968,20 +968,6 @@
       "detail": "Loaded 2026-12-12: 977 bills, 0 rejected, total matches the file. 748 named, 9 with VAT. Batch two (156 utility bills) waits on the properties (#bbase). No photographs: the file names none."
     },
     {
-      "text": "Type hospital and clinic bills as Vet appointment (supplier map kind column), and correct the 182 on UAT",
-      "done": "2026-12-12"
-    },
-    {
-      "text": "Rename the supplier Lanna Vet to Lanna animal pharmacy on the Suppliers Edit screen, on UAT and production, before any reload (the supplier map already says the new name)",
-      "state": "lutan",
-      "since": "2026-12-12"
-    },
-    {
-      "text": "Before the production load, re-run the converter with the supplier map that has the kind column and check its report counts the supplier-decided rows",
-      "state": "buildable",
-      "since": "2026-12-12"
-    },
-    {
       "text": "Lutan reviews the shape of the bills on uat.lannacare.org (Bills) before any production load",
       "state": "lutan",
       "since": "2026-12-12"
@@ -1737,17 +1723,12 @@
       "done": "2026-12-12"
     },
     {
-      "text": "Name the single table: organisations (recommended), businesses, or keep suppliers (docs/decisions/2026-12-12-one-organisation-clinic-flagged-design.md)",
+      "text": "Settle the pairing (file on the Desktop): Novel same; CMCAH, Family Pet, Mae Wang, Siri unsure (recommended: CMCAH and Family Pet the same as the look-alike supplier, Mae Wang and Siri new)",
       "state": "buildable",
       "since": "2026-12-12"
     },
     {
-      "text": "Settle the pairing (file on the Desktop): Novel same; CMCAH, Family Pet, Mae Wang, Siri unsure (recommended: CMCAH and Family Pet the same as the look-alike supplier, Mae Wang and Siri new); and the 22 on-site visits: no clinic, marked on-site (recommended), or name each clinic",
-      "state": "buildable",
-      "since": "2026-12-12"
-    },
-    {
-      "text": "Schema half: additive step (is_clinic, unique key, clinic details sub table), then the switch migration (mapping table, repoint clinic_visits, doctor_clinics, bulk_appointments, re-key translations, row rules), released with the app half; land #sdcrd first; add clinic_visits.on_site and a check that every foreign key to the organisation carries the flag or is listed as supplier-side",
+      "text": "Schema half: additive step (is_clinic, unique key, clinic details sub table), then the switch migration (mapping table, repoint clinic_visits, doctor_clinics, bulk_appointments, re-key translations, row rules), released with the app half; land #sdcrd first; add a check that every foreign key to suppliers carries the flag or is listed as supplier-side",
       "state": "buildable",
       "since": "2026-12-12",
       "blockedBy": "orgcl.1"
@@ -1756,13 +1737,13 @@
       "text": "App half: /clinics and Suppliers screens over one table, the clinic pickers, remove-a-clinic RPC",
       "state": "buildable",
       "since": "2026-12-12",
-      "blockedBy": "orgcl.3"
+      "blockedBy": "orgcl.2"
     },
     {
-      "text": "Reconcile the six visits that carry a cost, then let a visit point at the bills that paid for it - a join table, not a column, because one invoice covers several animals; only safe once the organisation is single",
+      "text": "Reconcile the six visits that carry a cost, then let a bill name the visit it paid for (general_bills.clinic_visit_id: one bill, one visit); clinic pages total the bills and cost becomes read-only history",
       "state": "buildable",
       "since": "2026-12-12",
-      "blockedBy": "orgcl.4"
+      "blockedBy": "orgcl.3"
     }
   ],
   "sdcrd": [
@@ -1776,6 +1757,31 @@
       "state": "buildable",
       "since": "2026-12-12",
       "blockedBy": "sdcrd.1"
+    }
+  ],
+  "cvopt": [
+    {
+      "text": "Schema: clinic_visits.on_site boolean not null default false, plus a check constraint that clinic_id or on_site must be set; its own PR, applied to dev",
+      "state": "buildable",
+      "since": "2026-12-12"
+    },
+    {
+      "text": "App: both forms and both actions accept no clinic, and carry the 'done at the shelter' tick; the four combinations each read correctly",
+      "state": "buildable",
+      "since": "2026-12-12",
+      "blockedBy": "cvopt.1"
+    },
+    {
+      "text": "Check every screen that shows a visit renders one with no clinic and shows the tick: the visit page, the clinic hub, the resident record, the calendar import",
+      "state": "buildable",
+      "since": "2026-12-12",
+      "blockedBy": "cvopt.2"
+    },
+    {
+      "text": "Clear the 22 on-site visits and delete the pseudo-clinic on production - planner's, and only once the above has shipped",
+      "state": "lutan",
+      "since": "2026-12-12",
+      "blockedBy": "cvopt.3"
     }
   ]
 }
