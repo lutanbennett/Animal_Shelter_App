@@ -985,7 +985,7 @@
     {
       "state": "buildable",
       "since": "2026-12-12",
-      "blockedBy": "bdsln.2",
+      "blockedBy": "bdsln.1",
       "text": "Split the upload file's Description column into bill lines where possible",
       "detail": "HIS ASK, 2026-12-12: 'can we take the description field and split that into the bill line items where possible. It currently sits in the description field.' MEASURED THE SAME DAY on the shelter's own file (shelter-receipts-2024-2026, financial data, stays in .local/; counts only): of 1,133 rows 882 carry a separator - 627 a comma, 131 a plus, 121 a slash - and 167 carry a quantity (x2, chin, thung, kg). On commas alone, 241 split into two parts, 159 into three, 83 into four, 56 into five and 88 into six or more. Median description 77 characters, longest 387, and exactly one row has no description. WHERE IT IS REALLY LINE ITEMS, WHICH IS THE 'WHERE POSSIBLE': Meds 300 of 342, Food 227 of 260, Building and hardware 75 of 92, General supplies 46 of 69, Vehicle 14 of 20 - roughly 662 rows. WHERE A SEPARATOR MEANS SOMETHING ELSE AND SPLITTING DESTROYS DATA: the 156 utility bills show 143 with a separator and NOT ONE is a line item - those commas carry the month and the meter faces, which is the two years of readings blimp.1 imports - and Fuel (55 of 159) and Police protection (16 of 16) are one payment apiece with a comma in the wording. So the splitter runs BY CATEGORY. TWO RULES THAT ARE NOT NEGOTIABLE: the note keeps the full original text, so a wrong guess loses nothing and can be read back; and a line with no money figure gets no amount, so the lines will not sum to the bill - expected, and what the totals view is for. ONE CONSTRAINT ON WHERE IT RUNS: the lines cannot ride in the import CSV, which takes nine fixed columns and rejects extras (the lesson behind this item's own no-name task), so it is a sidecar file beside the import file as .no-name.csv and .vat.csv already are, or it runs server-side in the importer. Blocked on bdsln.1 because there is nowhere to put a line until general bills have lines. SUPERSEDED 2026-12-12 for the totals: lines that fall short of the bill get an Unallocated line for the difference, and lines may not exceed the total (see #bdsln)."
     },
@@ -1852,7 +1852,6 @@
     {
       "state": "buildable",
       "since": "2026-12-12",
-      "blockedBy": "bdsln.1",
       "text": "Schema: the one bill header and its lines, replacing the old bill tables",
       "detail": "No bills are loaded until this is built and the old paths need not keep working (Lutan, 2026-12-12), so this is a cut-over rather than an additive layer. The few existing vet bills are moved across and checked by hand. blimp's split task waits on this.",
       "done": "2026-12-12"
@@ -1860,16 +1859,45 @@
     {
       "state": "buildable",
       "since": "2026-12-12",
-      "blockedBy": "bdsln.2",
+      "blockedBy": "bdsln.1",
       "text": "The entry screen: allocate a bill across animals with a price on each line",
       "detail": "His requirement, 2026-12-12: 'when entering a bill you may need to allocate it to more than one animal and provide prices against each line.' The lines are visible, a line can be added, edited or deleted, the note stays on the page beside them, and the running total against the bill's gross is shown as the person types. Gate every control on the activity its own action asks, as the buttons-follow-cards rule requires. A line a person has edited by hand must survive a splitter being re-run over the same bill."
     },
     {
       "state": "buildable",
       "since": "2026-12-12",
-      "blockedBy": "bdsln.2",
+      "blockedBy": "bdsln.1",
       "text": "Move the readers over: the importer, the expense report and the pivots",
       "detail": "expense_report (0520) reads general_bills, utility_bills, stock_deliveries, maintenance_bills AND clinic_visits.cost; #expac's pivots and #xlexp's export read whatever it returns. Each has to keep answering the same figures while the shape moves underneath it, which is the part that makes this a programme rather than a migration. Retiring an old path is a later step and a later release, not this one."
+    }
+  ],
+  "regst": [
+    {
+      "state": "buildable",
+      "since": "2026-12-12",
+      "text": "Decide the shape, and put it where the console already writes shelter settings",
+      "detail": "Follow the seven product_admin_set_shelter_* RPCs in src/app/platform/actions.ts rather than inventing a route, and follow receipt_issuers in particular: a jsonb block on shelters that no login can write, read through a function as 0395 does. Recommended first contents - country code, the tax's NAME (VAT, GST, none), its rate, the currency code, and the time zone - with the name and the rate separate, because a shelter can have a tax called GST at a rate of zero. Say in the decision file whether it is one jsonb or separate columns and why; receipt_issuers is jsonb and languages is an array, so there is precedent either way. WHAT IT MUST NOT DO: record a shelter's country anywhere that can disagree with src/lib/donations/issuer.ts's TH/US list - settle in this task whether that list reads this setting or is replaced by it."
+    },
+    {
+      "state": "buildable",
+      "since": "2026-12-12",
+      "blockedBy": "regst.1",
+      "text": "Tax name and rate read the setting: the rate in one function, the word in ten files",
+      "detail": "The rate is cheap - vatCheck() in src/lib/bills/vat.ts is the only place the 7 and the 7/107 appear. The word is 24 mentions across 10 files: the en and th dictionaries, VatField.tsx, three bill action files, vat.ts and two donation-receipt assets. The dictionaries are the awkward part, because a label that today reads 'VAT' has to become the shelter's own word in both languages without turning every sentence into a template - say how in the decision file. NOTHING RECORDED CHANGES: the VAT on a bill is typed and stored and the rate is only a check beside the box (0519), so no past figure is restated and no migration of data is needed."
+    },
+    {
+      "state": "buildable",
+      "since": "2026-12-12",
+      "blockedBy": "regst.1",
+      "text": "Currency reads the setting, and the 'only currency' comment goes",
+      "detail": "src/lib/format.ts passes currency: 'THB' in three places under a comment stating that baht is the shelter's only currency. Three call sites, one assumption, and the comment is the real deliverable: leaving it there after the setting exists is how the next person re-derives the limit. Decide what a shelter with no currency set falls back to, and make sure a figure already stored is never reinterpreted - an amount is a number, and only its presentation changes."
+    },
+    {
+      "state": "buildable",
+      "since": "2026-12-12",
+      "blockedBy": "regst.1",
+      "text": "REPORT ON THE TIME ZONE BEFORE TOUCHING IT - 48 places, 30 files, 11 of them migrations",
+      "detail": "DO NOT SWEEP THIS BLIND, and that is why this task is a report rather than a change. Asia/Bangkok is in shelter_today() (0073), recurring jobs (0095) and a visit-not-in-the-future check (0107), so what 'today' means for a shelter is decided in SQL. Read each of the 30 files and say, per occurrence, whether it is presentation (safe), a date boundary (changes which day a record belongs to) or a rule (changes whether a write is refused), then say what a migration would have to preserve and what would move. A shelter in another time zone is the point of the exercise; a shelter whose records silently change day is not. Only then is there something to build, and it may well be its own story."
     }
   ]
 }
