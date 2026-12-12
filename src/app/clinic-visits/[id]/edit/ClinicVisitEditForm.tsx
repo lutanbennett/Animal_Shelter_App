@@ -18,6 +18,7 @@ export type ClinicVisitInitial = {
   id: string;
   resident_id: string;
   clinic_id: string | null;
+  on_site: boolean;
   appointment_date: string;
   status: string;
   reason: string | null;
@@ -89,20 +90,25 @@ export function ClinicVisitEditForm({
           <select
             id="clinicId"
             name="clinicId"
-            required
             value={clinicId}
             onChange={(e) => setClinicId(e.target.value)}
             className={inputClass}
           >
-            <option value="" disabled>
-              {v.selectVet}
-            </option>
+            <option value="">{v.noClinic}</option>
             {clinics.map((clinic) => (
               <option key={clinic.id} value={clinic.id}>
                 {clinic.name}
               </option>
             ))}
           </select>
+        </div>
+
+<div className="flex flex-col gap-1">
+          <label className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-foreground md:min-h-0">
+            <input type="checkbox" name="onSite" value="1" defaultChecked={visit.on_site} className="h-5 w-5 accent-primary" />
+            {v.onSite}
+          </label>
+          <p className="text-xs text-muted">{v.onSiteHint}</p>
         </div>
 
         <DoctorNameField

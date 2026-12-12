@@ -13,6 +13,8 @@ export type VisitRow = {
   photoUrl: string | null;
   clinicId: string;
   clinicName: string;
+  /** "Done at the shelter" for a visit that also names a clinic; with no clinic it is already clinicName. */
+  onSite: string | null;
   doctor: string | null;
   reason: string | null;
   status: string;
@@ -125,7 +127,7 @@ export function VetVisitsView({
           <span className="text-sm font-medium text-foreground">{r.time}</span>
         </div>
         <div className="text-xs text-muted">
-          {[r.clinicName, r.doctor, r.reason ?? labels.fallbackReason].filter(Boolean).join(" · ")}
+          {[r.clinicName, r.onSite, r.doctor, r.reason ?? labels.fallbackReason].filter(Boolean).join(" · ")}
         </div>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           {r.status !== "scheduled" && (

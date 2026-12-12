@@ -84,20 +84,25 @@ export function ClinicVisitForm({
           <select
             id="clinicId"
             name="clinicId"
-            required
             value={clinicId}
             onChange={(e) => setClinicId(e.target.value)}
             className="rounded border border-border bg-surface px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/40"
           >
-            <option value="" disabled>
-              {t.vetVisits.selectVet}
-            </option>
+            <option value="">{t.vetVisits.noClinic}</option>
             {clinics.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
               </option>
             ))}
           </select>
+        </div>
+
+<div className="flex flex-col gap-1">
+          <label className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-foreground md:min-h-0">
+            <input type="checkbox" name="onSite" value="1" defaultChecked={false} className="h-5 w-5 accent-primary" />
+            {t.vetVisits.onSite}
+          </label>
+          <p className="text-xs text-muted">{t.vetVisits.onSiteHint}</p>
         </div>
 
         <DoctorNameField

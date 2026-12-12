@@ -36,7 +36,10 @@ export async function bookClinicVisit(
       const residentIds = formData
         .getAll("residentIds")
         .filter((id): id is string => typeof id === "string" && id.length > 0);
-      const clinicId = formData.get("clinicId");
+      // The clinic is who gave the care and may be blank; onSite is where (#cvopt). One of the two is required.
+      const clinicRaw = formData.get("clinicId");
+      const clinicId = typeof clinicRaw === "string" && clinicRaw ? clinicRaw : null;
+      const onSite = formData.get("onSite") === "1";
       const appointmentDateLocal = formData.get("appointmentDate");
       const reason = formData.get("reason");
       const notes = formData.get("notes");
@@ -49,8 +52,8 @@ export async function bookClinicVisit(
       if (residentIds.length === 0) {
         return { ok: false, error: t.vetVisits.errors.selectResident };
       }
-      if (typeof clinicId !== "string" || !clinicId) {
-        return { ok: false, error: t.vetVisits.errors.selectVet };
+      if (!clinicId && !onSite) {
+        return { ok: false, error: t.vetVisits.errors.clinicOrOnSite };
       }
       if (typeof appointmentDateLocal !== "string" || !appointmentDateLocal) {
         return { ok: false, error: t.vetVisits.errors.enterDateTime };
@@ -71,6 +74,7 @@ export async function bookClinicVisit(
         // One call, one transaction (0102): the database links the name to the
         // clinic's doctor list, adding it if it is new.
         p_doctor_name: doctorName,
+        p_on_site: onSite,
       });
 
       if (error) return databaseFailure("clinicVisits.create", error, t.common);

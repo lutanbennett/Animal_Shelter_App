@@ -33,6 +33,7 @@ export type Clinic = {
 export type ClinicHubVisit = ClinicVisit & {
   doctor_id: string | null;
   doctor_name: string | null;
+  on_site: boolean;
   residents: {
     name: string;
     thai_name: string | null;
@@ -465,7 +466,7 @@ export function ClinicHub({
                           {formatDateTime(visit.appointment_date, locale)}
                         </span>
                         <span className="truncate text-xs text-muted">
-                          {[visit.reason ?? t.residents.sections.vetVisitFallback, visit.doctor_name]
+                          {[visit.reason ?? t.residents.sections.vetVisitFallback, visit.on_site && t.vetVisits.onSite, visit.doctor_name]
                             .filter(Boolean)
                             .join(" · ")}
                         </span>
@@ -663,6 +664,7 @@ export function ClinicHub({
                       </span>
                       <span className="truncate text-xs text-muted">
                         {visit.reason ?? t.residents.sections.vetVisitFallback}
+                        {visit.on_site && ` · ${t.vetVisits.onSite}`}
                         {visit.doctor_name && ` · ${visit.doctor_name}`}
                       </span>
                     </div>
