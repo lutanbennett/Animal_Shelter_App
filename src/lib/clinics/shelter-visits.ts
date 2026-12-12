@@ -7,7 +7,8 @@ import { type Labels } from "@/lib/i18n/labels";
 export type ShelterVisit = {
   id: string;
   resident_id: string;
-  clinic_id: string;
+  clinic_id: string | null;
+  on_site: boolean;
   appointment_date: string;
   status: string;
   reason: string | null;
@@ -35,7 +36,7 @@ export async function loadShelterVisits(
   const { data, error } = await supabase
     .from("clinic_visits")
     .select(
-      "id, resident_id, clinic_id, appointment_date, status, reason, doctor_name, residents(name, thai_name, profile_photo_drive_file_id), clinics(name, labels)",
+      "id, resident_id, clinic_id, on_site, appointment_date, status, reason, doctor_name, residents(name, thai_name, profile_photo_drive_file_id), clinics(name, labels)",
     )
     .is("archived_at", null)
     .or(`status.eq.scheduled,appointment_date.gte.${since}T00:00:00+07:00`)

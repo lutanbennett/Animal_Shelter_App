@@ -38,7 +38,7 @@ export default async function ClinicPage(props: PageProps<"/clinics/[id]">) {
       supabase
         .from("clinic_visits")
         .select(
-          "id, resident_id, appointment_date, status, reason, doctor_id, doctor_name, cost, residents(name, thai_name, resident_code, profile_photo_drive_file_id)",
+          "id, resident_id, appointment_date, status, reason, doctor_id, doctor_name, on_site, cost, residents(name, thai_name, resident_code, profile_photo_drive_file_id)",
         )
         .is("archived_at", null)
         .eq("clinic_id", id)

@@ -22,6 +22,7 @@ type Visit = {
   id: string;
   resident_id: string;
   clinic_id: string | null;
+  on_site: boolean;
   appointment_date: string;
   status: string;
   reason: string | null;
@@ -48,7 +49,7 @@ export default async function ClinicVisitPage(props: PageProps<"/clinic-visits/[
   const { data: rows, error } = await supabase
     .from("clinic_visits")
     .select(
-      "id, resident_id, clinic_id, appointment_date, status, reason, doctor_name, notes, cost, residents(name, thai_name, resident_code, profile_photo_drive_file_id), clinics(name, name_th)",
+      "id, resident_id, clinic_id, on_site, appointment_date, status, reason, doctor_name, notes, cost, residents(name, thai_name, resident_code, profile_photo_drive_file_id), clinics(name, name_th)",
     )
     .eq("id", id)
     .limit(1)
@@ -200,6 +201,7 @@ export default async function ClinicVisitPage(props: PageProps<"/clinic-visits/[
 
       <dl className="grid max-w-2xl grid-cols-1 gap-3 sm:grid-cols-2">
         {field(v.clinic, clinicName)}
+        {visit.on_site && field(v.where, t.vetVisits.onSite)}
         {field(v.doctor, visit.doctor_name)}
         {field(v.when, formatDateTime(visit.appointment_date, locale))}
         {field(v.status, <span className="capitalize">{appointmentStatusLabel(t, visit.status)}</span>)}

@@ -40,14 +40,15 @@ export default async function VetVisitsPage() {
     const r = visit.residents;
     const day = visitDate(visit);
     const residentName = r ? (r.thai_name ? `${r.name} (${r.thai_name})` : r.name) : v.unknownResident;
-    const clinicName = visit.clinics ? labelOr(visit.clinics.labels, "name", locale, visit.clinics.name) : "—";
+    const clinicName = visit.clinics ? labelOr(visit.clinics.labels, "name", locale, visit.clinics.name) : visit.on_site ? t.vetVisits.onSite : "—";
     return {
       id: visit.id,
       residentId: visit.resident_id,
       residentName: r ? (r.thai_name ? `${r.name} (${r.thai_name})` : r.name) : v.unknownResident,
       photoUrl: r?.profile_photo_drive_file_id ? driveImageUrl(r.profile_photo_drive_file_id, 160) : null,
-      clinicId: visit.clinic_id,
+      clinicId: visit.clinic_id ?? "",
       clinicName,
+      onSite: visit.on_site && visit.clinics ? t.vetVisits.onSite : null,
       doctor: visit.doctor_name,
       reason: visit.reason,
       status: visit.status,
@@ -62,7 +63,7 @@ export default async function VetVisitsPage() {
   for (const row of rows) {
     dayLabels[row.day] ??= formatDate(`${row.day}T12:00:00+07:00`, locale);
   }
-  const clinics = [...new Map(rows.map((r) => [r.clinicId, r.clinicName])).entries()]
+  const clinics = [...new Map(rows.filter((r) => r.clinicId).map((r) => [r.clinicId, r.clinicName])).entries()]
     .map(([id, name]) => ({ id, name }))
     .sort((a, b) => a.name.localeCompare(b.name));
 
