@@ -51,16 +51,16 @@
 //   - a move for a resident in hospital, fostered or adopted
 // A row that is already done (the app was used first) is skipped and said so.
 //
-// WHICH DATABASE. Same guards as scripts/correct-resident.mjs: --env test must
-// reach the dev project, --env production must reach LIVE_REF, both checked
-// against the Supabase URL itself; --env uat is refused.
+// WHICH DATABASE. Same guard as scripts/correct-resident.mjs: each --env must
+// reach its own project, checked against the Supabase URL itself
+// (scripts/lib/target-db.mjs).
 
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { loadEnv, parseEnvArg, projectRef as refOf } from "./lib/env.mjs";
 import { insideRepoMessage } from "./lib/outside-repo.mjs";
-import { appEnvForSupabaseUrl } from "../src/lib/app-env.ts";
+import { wrongDatabase } from "./lib/target-db.mjs";
 
 const { name: envName, rest: args } = parseEnvArg(process.argv.slice(2));
 const flag = (name) => args.includes(name);
@@ -142,19 +142,13 @@ if (fileProblems.length) {
 // Which database
 // ---------------------------------------------------------------------------
 
-const LIVE_REF = "dbkodyyxxhtygxcxmfcu";
 const live = envName === "production";
-if (envName === "uat") {
-  console.error("Refusing: there is no UAT database yet. Use --env production for the live site, or leave --env out for test.");
-  process.exit(2);
-}
+const dbName = { test: "test", uat: "UAT", production: "live" }[envName];
 const env = loadEnv(envName);
 const url = env.NEXT_PUBLIC_SUPABASE_URL;
-const rightDatabase = live
-  ? Boolean(url) && appEnvForSupabaseUrl(url) === "production" && refOf(env) === LIVE_REF
-  : Boolean(url) && appEnvForSupabaseUrl(url) === "dev";
-if (!rightDatabase) {
-  console.error(`Refusing: NEXT_PUBLIC_SUPABASE_URL (${url ?? "not set"}) is not the ${live ? "live" : "test"} database.`);
+const wrong = wrongDatabase(envName, url);
+if (wrong) {
+  console.error(`Refusing: ${wrong}`);
   process.exit(2);
 }
 if (live && apply && String(value("--confirm")) !== String(entries.length)) {
@@ -169,13 +163,13 @@ if (!env.SUPABASE_ACCESS_TOKEN) {
   process.exit(2);
 }
 const projectRef = refOf(env);
-const dbLabel = live ? "LIVE database" : "test database";
+const dbLabel = live ? "LIVE database" : `${dbName} database`;
 
 // The receipt goes on the Desktop, not in the repo (the repo is public). Never overwritten.
 const desktop = [join(homedir(), "OneDrive", "Desktop"), join(homedir(), "Desktop")].find(existsSync) ?? homedir();
 function receiptFile() {
   if (value("--receipt")) return resolve(value("--receipt"));
-  const base = join(desktop, `corrected-residents-${live ? "live" : "test"}-${new Date().toISOString().slice(0, 10)}`);
+  const base = join(desktop, `corrected-residents-${dbName.toLowerCase()}-${new Date().toISOString().slice(0, 10)}`);
   let path = `${base}.json`;
   for (let n = 2; existsSync(path); n++) path = `${base}-${n}.json`;
   return path;
@@ -405,7 +399,7 @@ end $$;`;
   if (!apply) {
     const line = [
       "node scripts/fix-residents.mjs",
-      live ? "--env production" : "",
+      envName === "test" ? "" : `--env ${envName}`,
       `--file ${value("--file")}`,
       "--apply",
       live ? `--confirm ${entries.length}` : "",
