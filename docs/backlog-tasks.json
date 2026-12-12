@@ -1630,7 +1630,8 @@
       "text": "B: route one email per recipient class - product admins get product notes under the product's identity, each shelter's admins get their shelter's notes, name and logo",
       "state": "buildable",
       "since": "2026-12-12",
-      "blockedBy": "rmaud.2"
+      "blockedBy": "rmaud.2",
+      "detail": "DECIDED 2026-12-12: the shelter's logo goes in the message as a CID attachment or data: URI, NOT as a URL pointing at /api/shelter-logo - that route measured 1688-2779ms with cf-cache-status DYNAMIC on every run (#lgcch). Inlining removes the origin fetch per recipient entirely. Rendering the whole mail as an image was considered and rejected: it does not fix the fetch, and it breaks blocked-image clients, translation, phones and spam scoring."
     },
     {
       "text": "B: a release whose notes are all product-level mails NO shelter at all - this is the acceptance test for his deeper question",
