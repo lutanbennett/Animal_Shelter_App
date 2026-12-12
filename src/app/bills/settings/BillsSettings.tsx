@@ -11,6 +11,7 @@ import {
   addKind,
   addPremises,
   renameKind,
+  setKindVatRule,
   matchAccountsToBranch,
   saveAccount,
   setAccountArchived,
@@ -23,7 +24,7 @@ export type PremisesRow = { id: string; name: string; note: string; archived: bo
 export type AccountRow = { id: string; supplier: string; accountRef: string; note: string; premisesId: string; kindId: string; supplierLocationId: string; archived: boolean };
 export type BranchOption = { id: string; label: string; supplierName: string; name: string; branchCode: string | null; suburb: string | null; archived: boolean };
 export type SuburbSpend = { id: string; suburb: string; label: string; count: number; total: number };
-export type KindRow = { id: string; key: string; label: string; parentId: string | null; sort: number; archived: boolean };
+export type KindRow = { id: string; key: string; label: string; parentId: string | null; sort: number; vatRule: string; archived: boolean };
 
 const inputClass =
   "rounded border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/40";
@@ -522,6 +523,7 @@ function KindItem({ row }: { row: KindRow }) {
   const { t } = useI18n();
   const s = t.bills.settings;
   const { run, pending, error } = useRun();
+  const vatWrite = useWriteCall();
   const saveWrite = useWriteCall();
   const archiveWrite = useWriteCall();
   const [label, setLabel] = useState(row.label);
@@ -531,6 +533,25 @@ function KindItem({ row }: { row: KindRow }) {
         <label className="flex flex-col gap-1 text-sm font-medium text-muted">
           {s.kinds.label}
           <input value={label} onChange={(e) => setLabel(e.target.value)} className={`${inputClass} w-64`} />
+        </label>
+        <label className="flex flex-col gap-1 text-sm font-medium text-muted">
+          {s.kinds.vat}
+          <select
+            name="kind-vat-rule"
+            value={row.vatRule}
+            disabled={pending}
+            onChange={(e) => {
+              const rule = e.target.value;
+              run(() => vatWrite((id) => setKindVatRule(row.id, rule, id)));
+            }}
+            className="rounded border border-border bg-background px-3 py-2 text-sm text-foreground"
+          >
+            {(["vat", "exempt", "medication", "none"] as const).map((v) => (
+              <option key={v} value={v}>
+                {s.kinds.vatRules[v]}
+              </option>
+            ))}
+          </select>
         </label>
         <ActionButton compact icon={ACTION_ICONS.save} disabled={pending} onClick={() => run(() => saveWrite((id) => renameKind(row.id, label, id)))}>
           {s.save}

@@ -10,12 +10,12 @@ import { uploadAttachmentFile } from "@/components/AttachmentUploader";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { formatDate } from "@/lib/format";
 import { useWriteCall } from "@/lib/use-write-form";
-import { fileCardAsUtilityBill } from "./utilities/actions";
 import { monthInputValue } from "@/lib/bills/utility";
 import { VatField } from "./VatField";
 import { setUpFor, splitByKind } from "@/lib/bills/account-kinds";
 import { LookalikeWarning } from "./LookalikeWarning";
-import { deleteCard, findLookalikeBills, matchBill, matchBillToJob, recordGeneralBill, saveCard, type SuggestionKind, type Lookalike } from "./actions";
+import { deleteCard, matchBill, matchBillToJob, recordGeneralBill, fileCardAsUtilityBill, saveCard, type SuggestionKind } from "./actions";
+import { findLookalikeBills, type Lookalike } from "./list/actions";
 import type { KindRoute } from "@/lib/bills/kinds";
 import { DateInput } from "@/components/DateInput";
 import { BillDateField } from "@/components/BillDateField";
@@ -297,7 +297,7 @@ function CardView({
     }
     return startTransition(async () => {
       setMessage(null);
-      const found = await findLookalikeBills(route, { kindId, accountId: showAccount ? accountId : "", amount, date: filesHere ? date : details.date, datePrecision: chosenPrecision });
+      const found = await findLookalikeBills({ accountId: showAccount ? accountId : "", amount, date: filesHere ? date : details.date, precision: chosenPrecision });
       if (found.length > 0) {
         setLookalikes(found);
         return;
@@ -578,7 +578,7 @@ function CardView({
       {lookalikes && kind && (
         <LookalikeWarning
           matches={lookalikes}
-          route={kind.route === "utility" ? "utility" : "general"}
+         
           pending={pending}
           onNo={() => setLookalikes(null)}
           onYes={() =>

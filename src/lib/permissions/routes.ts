@@ -626,18 +626,18 @@ export const ROUTES: readonly RouteEntry[] = [
     menu: false,
   },
   {
-    // Utility bills by month: recorded and listed here, on its own card's activity, bills.utilities.
+    // Utility bills by month, read from the bill lines.
     path: "/bills/utilities",
-    activity: "bills.utilities",
+    activity: "bills.all",
     icon: Receipt,
     label: (t) => t.nav.billsUtilities,
     device: "any",
     menu: false,
   },
   {
-    // Filed general bills, with their pages and an add-a-page control: its own card's activity, bills.general.
-    path: "/bills/general",
-    activity: "bills.general",
+    // The one bill screen (#bdsln): enter and list every bill, on the Bills activity.
+    path: "/bills/list",
+    activity: "bills.all",
     icon: Receipt,
     label: (t) => t.nav.billsGeneral,
     device: "any",

@@ -1,0 +1,328 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { Ban, Plus, Trash2 } from "lucide-react";
+import { ActionButton } from "@/components/ActionButton";
+import { ACTION_ICONS } from "@/components/hub-icons";
+import { BillDateField } from "@/components/BillDateField";
+import { useI18n } from "@/lib/i18n/I18nProvider";
+import { useWriteCall } from "@/lib/use-write-form";
+import { formatBahtExact, todayIso } from "@/lib/format";
+import { addVatOffer, lineVat, vatReconciles } from "@/lib/bills/vat";
+import { kindsForSupplier, lineShape, vatPreset, type EntryKind } from "@/lib/bills/entry";
+import { LookalikeWarning } from "../LookalikeWarning";
+import { findLookalikeBills, saveBill, type BillInput, type LineInput, type Lookalike } from "./actions";
+
+const inputClass =
+  "w-full rounded border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/40";
+const labelClass = "flex min-w-0 flex-col gap-1 text-sm font-medium text-muted";
+
+export type FormOptions = {
+  kinds: EntryKind[];
+  suppliers: { id: string; name: string; kindIds: string[] }[];
+  places: { id: string; name: string }[];
+  accounts: { id: string; label: string; premisesId: string | null }[];
+  residents: { id: string; name: string }[];
+  jobs: { id: string; label: string }[];
+};
+
+const NO_READING = { opening: "", closing: "", units: "", label: "", rate: "" };
+
+const blankLine = (kindId = ""): LineInput => ({
+  kindId, description: "", amount: "", vatApplicable: null, vatTyped: "", premisesId: "", accountId: "", coversMonth: "",
+  maintenanceId: "", residentId: "", clinicVisitId: "", stockReceiptId: "", reading: { ...NO_READING },
+});
+
+const blankBill = (): BillInput => ({
+  id: "", supplierId: "", supplierLocationId: "", noName: false, date: todayIso(), precision: "day", amount: "", vat: "", note: "", reason: "",
+  lines: [blankLine()],
+});
+
+const num = (v: string) => {
+  const n = Number(v.trim().replace(/,/g, ""));
+  return v.trim() && Number.isFinite(n) ? n : null;
+};
+const cents = (n: number) => Math.round(n * 100) / 100;
+
+/**
+ * Enter a bill, or correct one (initial.id set). Drawn only on a page that asked bills.all, and for a correction only
+ * with bills.correct: the two activities saveBill and save_bill() ask.
+ */
+export function BillForm({ options, initial, onDone }: { options: FormOptions; initial?: BillInput; onDone?: () => void }) {
+  const { t, locale } = useI18n();
+  const b = t.bills.entry;
+  const u = t.bills.utilities;
+  const router = useRouter();
+  const write = useWriteCall();
+  const [bill, setBill] = useState<BillInput>(() => initial ?? blankBill());
+  const [lookalikes, setLookalikes] = useState<Lookalike[] | null>(null);
+  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  const [pending, startTransition] = useTransition();
+
+  const set = (patch: Partial<BillInput>) => setBill((v) => ({ ...v, ...patch }));
+  const lines = bill.lines.filter((l) => !l.unallocated);
+  const rest = bill.lines.find((l) => l.unallocated) ?? { ...blankLine(), unallocated: true };
+  const setLines = (next: LineInput[], nextRest: LineInput = rest) => set({ lines: [...next, nextRest] });
+  const setLine = (i: number, patch: Partial<LineInput>) => setLines(lines.map((l, j) => (j === i ? { ...l, ...patch } : l)));
+
+  const declared = options.suppliers.find((s) => s.id === bill.supplierId)?.kindIds ?? [];
+  const kindOf = (id: string) => options.kinds.find((k) => k.id === id);
+  const vetSupplier = declared.some((id) => kindOf(id)?.key === "vet_appointment");
+
+  const total = num(bill.amount);
+  const header = num(bill.vat);
+  const price = (l: LineInput) => num(l.amount) ?? (lines.length === 1 && !l.amount.trim() ? (total ?? 0) : 0);
+  const applies = (l: LineInput) => l.vatApplicable ?? vatPreset(kindOf(l.kindId), vetSupplier);
+  const sum = cents(lines.reduce((a, l) => a + price(l), 0));
+  const left = total == null ? 0 : cents(total - sum);
+  const restApplies = rest.vatApplicable ?? vatPreset(kindOf(declared.length === 1 ? declared[0] : ""), vetSupplier);
+  const lineVats = lines.reduce((a, l) => a + lineVat(price(l), applies(l), num(l.vatTyped)), 0);
+  const vatSum = cents(lineVats + (left > 0 ? lineVat(left, restApplies, num(rest.vatTyped)) : 0));
+  const offer = total == null ? null : addVatOffer(lines.map((l) => ({ amount: price(l), applies: applies(l) })), total, header);
+  const over = total != null && left < 0;
+  const vatOff = total != null && !over && !vatReconciles(vatSum, header);
+
+  const save = (confirmed = false) =>
+    startTransition(async () => {
+      setMessage(null);
+      setLookalikes(null);
+      if (!confirmed && !bill.id) {
+        const found = await findLookalikeBills({ supplierId: bill.supplierId, amount: bill.amount, date: bill.date, precision: bill.precision });
+        if (found.length > 0) {
+          setLookalikes(found);
+          return;
+        }
+      }
+      const sent = lines.map((l) => (lineShape(kindOf(l.kindId), options.kinds) === "utility" ? l : { ...l, reading: undefined }));
+      if (left > 0) sent.push({ ...rest, reading: undefined });
+      const result = await write((id) => saveBill({ ...bill, lines: sent }, id));
+      if (!result.ok) {
+        setMessage({ ok: false, text: result.error });
+        return;
+      }
+      setMessage({ ok: true, text: t.bills.page.recorded });
+      if (!bill.id) setBill(blankBill());
+      router.refresh();
+      onDone?.();
+    });
+
+  const vatBoxes = (l: LineInput, on: boolean, amount: number, patch: (p: Partial<LineInput>) => void) => (
+    <div className="flex flex-wrap items-end gap-3">
+      <label className="flex min-h-11 items-center gap-2 text-sm text-foreground">
+        <input type="checkbox" name="line-vat-applies" checked={on} onChange={(e) => patch({ vatApplicable: e.target.checked, vatTyped: "" })} />
+        {b.vatApplies}
+      </label>
+      {on && (
+        <label className={`${labelClass} w-32`}>
+          {b.lineVat}
+          <input inputMode="decimal" value={l.vatTyped} placeholder={lineVat(amount, true, null).toFixed(2)} onChange={(e) => patch({ vatTyped: e.target.value })} className={inputClass} />
+        </label>
+      )}
+    </div>
+  );
+
+  return (
+    <section className="flex min-w-0 flex-col gap-3 rounded-lg border border-border bg-surface p-4">
+      <h2 className="text-lg font-semibold text-foreground">{bill.id ? b.change : b.add}</h2>
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <label className={labelClass}>
+          {b.supplier}
+          <select
+            name="bill-supplier"
+            value={bill.supplierId}
+            onChange={(e) => {
+              const s = options.suppliers.find((x) => x.id === e.target.value);
+              // A supplier with exactly one type fills in a line that has none yet.
+              const only = s?.kindIds.length === 1 ? s.kindIds[0] : "";
+              set({ supplierId: e.target.value, supplierLocationId: "", noName: false, lines: bill.lines.map((l) => (l.unallocated || l.kindId ? l : { ...l, kindId: only })) });
+            }}
+            className={inputClass}
+          >
+            <option value="">{b.noSupplier}</option>
+            {options.suppliers.map((s) => (
+              <option key={s.id} value={s.id}>{s.name}</option>
+            ))}
+          </select>
+        </label>
+        <label className={labelClass}>
+          {b.total}
+          <input name="bill-total" inputMode="decimal" value={bill.amount} onChange={(e) => set({ amount: e.target.value })} className={inputClass} />
+        </label>
+        <label className={labelClass}>
+          {t.bills.page.vat}
+          <input name="bill-vat" inputMode="decimal" value={bill.vat} onChange={(e) => set({ vat: e.target.value })} className={inputClass} />
+        </label>
+        <label className={labelClass}>
+          {t.bills.page.note}
+          <input name="bill-note" value={bill.note} onChange={(e) => set({ note: e.target.value })} className={inputClass} />
+        </label>
+      </div>
+      <BillDateField precision={bill.precision} value={bill.date} onChange={(precision, date) => set({ precision, date })} />
+      {!bill.supplierId && (
+        <label className="flex min-h-11 items-center gap-2 text-sm text-foreground">
+          <input type="checkbox" checked={bill.noName} onChange={(e) => set({ noName: e.target.checked })} />
+          {t.bills.page.noNameOnReceipt}
+        </label>
+      )}
+
+      <ol className="flex flex-col gap-3">
+        {lines.map((l, i) => {
+          const shape = lineShape(kindOf(l.kindId), options.kinds);
+          return (
+            <li key={i} className="flex flex-col gap-3 rounded border border-border bg-background p-3">
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                <label className={labelClass}>
+                  {b.type}
+                  <select
+                    name="line-type"
+                    value={l.kindId}
+                    onChange={(e) => setLine(i, { kindId: e.target.value, vatApplicable: null, vatTyped: "", accountId: "", residentId: "", clinicVisitId: "", maintenanceId: "", coversMonth: "" })}
+                    className={inputClass}
+                  >
+                    <option value="">{b.chooseType}</option>
+                    {kindsForSupplier(options.kinds, declared, l.kindId).map((k) => (
+                      <option key={k.id} value={k.id}>{k.label}</option>
+                    ))}
+                  </select>
+                </label>
+                <label className={labelClass}>
+                  {b.price}
+                  <input name="line-price" inputMode="decimal" value={l.amount} placeholder={lines.length === 1 ? bill.amount : b.notPriced} onChange={(e) => setLine(i, { amount: e.target.value })} className={inputClass} />
+                </label>
+                <label className={labelClass}>
+                  {b.description}
+                  <input name="line-description" value={l.description} onChange={(e) => setLine(i, { description: e.target.value })} className={inputClass} />
+                </label>
+                {shape === "treatment" ? (
+                  <label className={labelClass}>
+                    {b.animal}
+                    <select name="line-animal" value={l.residentId} onChange={(e) => setLine(i, { residentId: e.target.value, clinicVisitId: "" })} className={inputClass}>
+                      <option value="">{b.chooseAnimal}</option>
+                      {options.residents.map((r) => (
+                        <option key={r.id} value={r.id}>{r.name}</option>
+                      ))}
+                    </select>
+                  </label>
+                ) : (
+                  <label className={labelClass}>
+                    {shape === "utility" ? b.property : t.bills.page.placeLabel}
+                    <select name="line-place" value={l.premisesId} onChange={(e) => setLine(i, { premisesId: e.target.value, accountId: "" })} className={inputClass}>
+                      <option value="">{t.bills.page.placeNone}</option>
+                      {options.places.map((p) => (
+                        <option key={p.id} value={p.id}>{p.name}</option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+                {shape === "maintenance" && options.jobs.length > 0 && (
+                  <label className={labelClass}>
+                    {b.job}
+                    <select name="line-job" value={l.maintenanceId} onChange={(e) => setLine(i, { maintenanceId: e.target.value })} className={inputClass}>
+                      <option value="">{b.noJob}</option>
+                      {options.jobs.map((j) => (
+                        <option key={j.id} value={j.id}>{j.label}</option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+                {shape === "utility" && (
+                  <>
+                    <label className={labelClass}>
+                      {t.bills.page.accountLabel}
+                      <select name="line-account" value={l.accountId} onChange={(e) => setLine(i, { accountId: e.target.value })} className={inputClass}>
+                        <option value="">{t.bills.page.accountNone}</option>
+                        {options.accounts
+                          .filter((a) => !l.premisesId || !a.premisesId || a.premisesId === l.premisesId || a.id === l.accountId)
+                          .map((a) => (
+                            <option key={a.id} value={a.id}>{a.label}</option>
+                          ))}
+                      </select>
+                    </label>
+                    <label className={labelClass}>
+                      {u.covers}
+                      <input name="line-month" type="month" value={l.coversMonth.slice(0, 7)} onChange={(e) => setLine(i, { coversMonth: e.target.value })} className={inputClass} />
+                    </label>
+                  </>
+                )}
+              </div>
+              {shape === "utility" && (
+                <details open={Object.values(l.reading ?? NO_READING).some(Boolean) || undefined}>
+                  <summary className="cursor-pointer text-sm font-medium text-muted">{u.readingHeading}</summary>
+                  <div className="grid gap-3 pt-2 sm:grid-cols-3 lg:grid-cols-5">
+                    {([
+                      ["opening", u.readingOpening],
+                      ["closing", u.readingClosing],
+                      ["units", u.readingUnits],
+                      ["label", u.readingLabel],
+                      ["rate", u.readingRate],
+                    ] as const).map(([field, label]) => (
+                      <label key={field} className={labelClass}>
+                        {label}
+                        <input
+                          name={`reading-${field}`}
+                          inputMode={field === "label" ? "text" : "decimal"}
+                          value={l.reading?.[field] ?? ""}
+                          onChange={(e) => setLine(i, { reading: { ...(l.reading ?? NO_READING), [field]: e.target.value } })}
+                          className={inputClass}
+                        />
+                      </label>
+                    ))}
+                  </div>
+                </details>
+              )}
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                {vatBoxes(l, applies(l), price(l), (p) => setLine(i, p))}
+                {lines.length > 1 && (
+                  <ActionButton compact icon={Trash2} onClick={() => setLines(lines.filter((_, j) => j !== i))}>{b.removeLine}</ActionButton>
+                )}
+              </div>
+            </li>
+          );
+        })}
+        {left > 0 && (
+          <li className="flex flex-col gap-2 rounded border border-dashed border-border p-3">
+            <p className="text-sm font-medium text-foreground">{b.unallocated(formatBahtExact(left, locale))}</p>
+            {vatBoxes(rest, restApplies, left, (p) => setLines(lines, { ...rest, ...p }))}
+          </li>
+        )}
+      </ol>
+      <div>
+        <ActionButton
+          compact
+          icon={Plus}
+          onClick={() =>
+            // The first line's price stops being "the whole bill" once there is a second one, so it is written in.
+            setLines([...lines.map((l) => (lines.length === 1 && !l.amount.trim() ? { ...l, amount: bill.amount } : l)), blankLine(declared.length === 1 ? declared[0] : "")])
+          }
+        >
+          {b.addLine}
+        </ActionButton>
+      </div>
+
+      {over && <p role="alert" className="text-sm text-danger">{b.over(formatBahtExact(-left, locale))}</p>}
+      {header != null && !over && <p className={`text-sm ${vatOff ? "text-danger" : "text-muted"}`}>{b.vatSum(formatBahtExact(vatSum, locale), formatBahtExact(header, locale))}</p>}
+      {vatOff && <p role="alert" className="text-sm text-danger">{b.vatReview}</p>}
+      {offer && (
+        <div className="flex flex-wrap items-center gap-3 rounded border border-warning p-3 text-sm">
+          <span className="text-foreground">{b.netTyped}</span>
+          <ActionButton compact icon={Plus} onClick={() => setLines(lines.map((l, i) => ({ ...l, amount: String(offer[i]), vatTyped: "" })))}>{b.addVat}</ActionButton>
+        </div>
+      )}
+      {bill.id && (
+        <label className={labelClass}>
+          {t.bills.correct.reasonChange}
+          <input name="bill-reason" value={bill.reason} onChange={(e) => set({ reason: e.target.value })} className={inputClass} />
+        </label>
+      )}
+      <div className="flex flex-wrap gap-2">
+        <ActionButton variant="primary" icon={ACTION_ICONS.save} disabled={pending || over || vatOff || total == null || (!!bill.id && !bill.reason.trim())} onClick={() => save()}>
+          {bill.id ? t.bills.correct.saveChange : b.save}
+        </ActionButton>
+        {onDone && <ActionButton icon={Ban} disabled={pending} onClick={onDone}>{t.bills.correct.cancel}</ActionButton>}
+      </div>
+      {lookalikes && <LookalikeWarning matches={lookalikes} pending={pending} onNo={() => setLookalikes(null)} onYes={() => save(true)} />}
+      {message && <p role="status" className={`text-sm ${message.ok ? "text-success" : "text-danger"}`}>{message.text}</p>}
+    </section>
+  );
+}

@@ -5,13 +5,13 @@ import { ActionButton } from "@/components/ActionButton";
 import { ACTION_ICONS } from "@/components/hub-icons";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { formatDate } from "@/lib/format";
-import type { Lookalike } from "./actions";
+import type { Lookalike } from "./list/actions";
 
 /**
  * "This looks like a bill you already have." It asks and never refuses: the person answers yes (a real second bill) or goes back.
  * The existing bill is fixed on its own list (Void, with "it repeats this one"), so this links there rather than offering a second way.
  */
-export function LookalikeWarning({ matches, route, pending, onYes, onNo }: { matches: Lookalike[]; route: "general" | "utility"; pending: boolean; onYes: () => void; onNo: () => void }) {
+export function LookalikeWarning({ matches, pending, onYes, onNo }: { matches: Lookalike[]; pending: boolean; onYes: () => void; onNo: () => void }) {
   const { t, locale } = useI18n();
   const b = t.bills.page;
   return (
@@ -32,7 +32,7 @@ export function LookalikeWarning({ matches, route, pending, onYes, onNo }: { mat
         <ActionButton icon={ACTION_ICONS.back} disabled={pending} onClick={onNo}>
           {b.lookalikeCancel}
         </ActionButton>
-        <Link href={route === "general" ? "/bills/general" : "/bills/utilities"} className="text-sm font-medium text-primary hover:underline">
+        <Link href="/bills/list" className="text-sm font-medium text-primary hover:underline">
           {b.lookalikeLook}
         </Link>
       </div>

@@ -41,7 +41,7 @@ export default async function BillsPage() {
   const { t, locale } = await getT();
   const b = t.bills;
   // One chip per page that hangs off this one, each drawn only when the destination itself would open (same registry entry).
-  const chips = ["/bills/utilities", "/bills/general", "/bills/import", "/bills/settings"].flatMap((href) => {
+  const chips = ["/bills/list", "/bills/utilities", "/bills/settings"].flatMap((href) => {
     const route = routeFor(href);
     return route && canOpen(perms, route) ? [{ href, label: route.label(t) }] : [];
   });

@@ -219,3 +219,18 @@ export async function setKindArchived(id: string, archived: boolean, requestId: 
     return { ok: true };
   });
 }
+
+/** What VAT the lines of an existing kind start with. It presets the tick only (bill_kinds.vat_rule, 0526). */
+export async function setKindVatRule(id: string, vatRule: string, requestId: string | null): Promise<ActionResult> {
+  return wrapped<object>("bills.setKindVatRule", requestId, async (t) => {
+    if (!(await allowed())) return { ok: false, error: t.bills.errors.notAuthorized };
+    if (!["vat", "exempt", "medication", "none"].includes(vatRule)) return { ok: false, error: t.bills.settings.errors.vatNeeded };
+    const supabase = await createClient();
+    const { error, count } = await supabase.from("bill_kinds").update({ vat_rule: vatRule }, { count: "exact" }).eq("id", id);
+    if (error) return failed(t, error.message, error.code);
+    if (!count) return { ok: false, error: t.bills.settings.errors.gone };
+    revalidatePath("/bills/settings");
+    revalidatePath("/bills/list");
+    return { ok: true };
+  });
+}

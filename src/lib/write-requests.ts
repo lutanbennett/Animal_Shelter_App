@@ -135,7 +135,7 @@ export const WRAPPED_WRITE_PATHS = [
   "/appointments",
   "/assistant",
   "/bills",
-  "/bills/general",
+  "/bills/list",
   "/bills/import",
   "/bills/settings",
   "/bills/utilities",
