@@ -11,7 +11,7 @@
 | PR | opened after this commit |
 | Tested by / date | Claude, 2026-12-12 |
 | Carries a migration? | no |
-| Tested at SHA | 87985a319 |
+| Tested at SHA | 7aa69bf2c |
 
 ## 1. Scope and risk
 
@@ -26,10 +26,10 @@
 - [x] `node scripts/gates.mjs`, all four exit 0:
 
 ```
-=== gates: typecheck exited 0 after 48s
-=== gates: lint exited 0 after 121s
-=== gates: test exited 0 after 95s
-=== gates: build exited 0 after 358s
+=== gates: typecheck exited 0 after 89s
+=== gates: lint exited 0 after 138s
+=== gates: test exited 0 after 109s
+=== gates: build exited 0 after 206s
 gates: typecheck=0 lint=0 test=0 build=0
 ```
 
