@@ -306,5 +306,6 @@
   "expac": "Expenses by month as accordion",
   "orgcl": "One organisation, clinic flagged",
   "sdcrd": "Suppliers card no longer edits",
-  "cvopt": "A visit may have no clinic"
+  "cvopt": "A visit may have no clinic",
+  "xlexp": "Export bills and expenses to Excel"
 }
