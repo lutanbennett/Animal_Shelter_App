@@ -2,6 +2,15 @@
 
 **The settled design is on `#orgcl` in `docs/backlog.md`; this file records how it was reached.**
 
+> **Wrong document if you want the specification.** The design was finished with Lutan after this file was
+> written, and the item carries it with his words. What follows is history, superseded shapes included.
+> Only the item has: **one bill path** (a header with the gross, lines driven by type and summing to it, no
+> separate delivery link); **a treatment line names the animal**, the visit optional, since some shelters never
+> use appointments; **`is_clinic` stays separate from the Treatments kind**, to attach clinical records and
+> filter every clinical picker; **what the migration must preserve** (the clinic page's six things, the doctor
+> card's six actions, `doctor_clinics`); **which id wins** when a clinic and a supplier are one organisation;
+> and **doctor-login scoping**, `current_clinic_resident_ids()`, which fails silently.
+
 **Nothing is built.** No migration and no `src/` change. Measured on **dev** on 2026-12-12; production was not
 read. The shape (one organisation row carrying `is_clinic`, a small sub table, "clinics reads flagged rows,
 suppliers reads all") is Lutan's, settled 2026-12-12, and is not reopened here. **The single table keeps the
