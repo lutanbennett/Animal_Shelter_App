@@ -10697,7 +10697,7 @@ const en = {
         previewLogoNote: "A logo you chose is added once the profile is saved.",
         choiceHeading: "Ready?",
         choiceHint:
-          "Publish now puts the card on the website straight away. Save as a draft keeps it private — publish it later from their contact page or Management → Shelter Friends.",
+          "Publish now puts the card on the website straight away. Save as a draft keeps it private — publish it later from Management → Shelter Friends.",
         publishNow: "Publish now",
         saveDraft: "Save as a draft",
         saving: "Saving…",
@@ -10706,7 +10706,7 @@ const en = {
         published ? `${name} is now a Shelter Friend, and on the website.` : `${name} is saved as a draft.`,
       done: {
         draftHint:
-          "It is not on the website yet. Publish it from their contact page or Management → Shelter Friends when you are ready.",
+          "It is not on the website yet. Publish it from Management → Shelter Friends when you are ready.",
         publishedHint: "It is on the Shelter Friends page now.",
         logoUploaded: "Their logo is uploaded.",
         logoMissing: "Saved without a logo — add it from the friend's card.",
@@ -10716,7 +10716,7 @@ const en = {
       },
       errors: {
         contactKept: (name: string) =>
-          `${name} was added to Contacts, but their Shelter Friend profile could not be saved and the new contact could not be removed again. Open them under Contacts and tap Make a Shelter Friend to finish.`,
+          `${name} was added to Contacts, but their Shelter Friend profile could not be saved and the new contact could not be removed again. Tap Add a Shelter Friend and pick them to finish.`,
       },
     },
   },
