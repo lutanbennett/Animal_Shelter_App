@@ -40,7 +40,7 @@ because nothing looked wrong is worse than one left unticked, because it is
 indistinguishable from one that passed.
 
 - [x] `node scripts/worktree.mjs sync` — `origin/main` merged in cleanly (already up to date)
-- [x] `node scripts/gates.mjs` — all four gates exit 0, its own closing lines below
+- [x] `node scripts/gates.mjs` — lint and test exit 0; typecheck and build are skipped by the script, as no changed path is TypeScript
 
 ```
 === gates: lint exited 0 after 118s
