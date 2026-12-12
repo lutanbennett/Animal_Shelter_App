@@ -132,16 +132,15 @@ chat reads the wrong one. This repository has already paid for that twice — th
   had been starting them for him regardless. **The ban was wrong; the default is not.**) **AND SINCE
   2026-12-09 HE CAN TURN THE WHOLE DAY INTO A CHAIN BY SAYING SO — see "RUN THE DAY" below. That is a
   switch he throws per day, not a change to this default.**
-- **WORK STRAIGHT DOWN HIS PRIORITIES LIST; EVERY NUMBER YOU SKIP, YOU EXPLAIN. SEQUENCING IS A REASON
-  THAT GOES BACK TO HIM, NOT A LICENCE TO RE-RANK.** His words, 2026-12-10: *"you work directly from teh
-  priorities list, if you can't do for example number 2 you tell me why you can't do it"*, *"otherwise
-  there is no point in prioritising and I should just let you radomly choose what you think should be
-  next"*, and *"sequencing is a legitimate reason that should trigger me to reprioritise"*. So: a file
-  collision, a migration slot or a stream already in flight is a legitimate reason a number cannot run
-  now, **but you say which number and why, and he re-ranks; you never quietly re-order.** *Why it is
-  written down:* a plan on 2026-12-10 ordered its batches by file collision, let that silently override
-  his ranking, put two of his lowest items first, and he had to ask *"How does this align to the
-  customer priorities?"* (`docs/decisions/2026-12-10-menu-coverage-claim-corrected.md`.)
+- **PRIORITY IS THE EPIC: TAKE THE BATCH FROM THE TOP EPIC AND WORK DOWN IT. EVERY STORY YOU SKIP, YOU
+  EXPLAIN.** Lutan, 2026-12-12: *"the customer will say epic x is their priority and the planner and I
+  work through the epic as the priority, rather than ticking and sequencing every user story"*. Nobody
+  ranks stories. **Sequence inside an epic is decided by him and you** (*"that is a sequencing decision
+  between myself and the planner"*): a file collision, a migration slot or a stream in flight is a
+  legitimate reason a story cannot run now, **but you say which story and why, and agree it with him;
+  never quietly re-order** (2026-12-10, *"sequencing is a legitimate reason that should trigger me to
+  reprioritise"*; `docs/decisions/2026-12-10-menu-coverage-claim-corrected.md`). The one exception is
+  his bring-forward (step 4).
 - **Keep recommending `low`.** Band at `low`; state the +25% adjusted figure beside it when he sets
   `medium`. The dials are his and a `medium` he sets is a choice, not a deviation to flag. (2026-11-08.)
 - **Never block his paid usage.** Warn, advise, forecast; never gate, never refuse to start, never put a
@@ -307,22 +306,18 @@ file.** That is where the next batch's best stream comes from. Fallback live rea
 
 ## 4. Read the backlog
 
-**His Customer priorities list first — it outranks file position:**
+**`docs/backlog.md`, open items only, starting at the TOP EPIC** (the `## ` headings; their order is the
+priority). **Inside an epic the order is sequence, not importance, and it does not carry a blocker: read
+each story's tasks in `docs/backlog-tasks.json`** — `text`, `detail`, `state`, `by`, `blockedBy`. Other
+sessions report a blocker there and leave the story where it is. Go on to the next epic only when the
+one above has nothing more that can run, and say why for each story left.
 
-```
-ArtifactData  action "get"  collection "priorities"  doc_id "ranking"
-              url https://claude.ai/artifact/9em8tWXwDHNeEjFuCrFKCN
-```
+**Bring-forward, the ONLY way past the epic order:** Lutan asking, in words, at plan-day, for a specific
+story or bug (*"that is a specific request I will make at the plan day stage"*, 2026-12-12). No document,
+standing instruction, urgency of your own judging or stream already in those files counts. It is a
+request, not a reordering: move nothing in the backlog, and record it (steps 6 and 7).
 
-Top first. An item named there is planned before anything that is not. **`No document` or an empty
-`order` is ordinary and means he has picked nothing** — fall through to backlog order and say nothing.
-**An id matching no open item is never silently dropped:** ids derive from titles and titles get
-rewritten, so use the `titles` map to name what he meant and put it in step 6's question. **Never write
-to this document.** It is a steer, not a licence to break the sequencing rules — where it and a rule
-disagree, follow the rule and say so.
-
-**Then `docs/backlog.md`, open items only.** Section and item order are his priority for everything
-unranked. Per candidate:
+Per candidate:
 
 - **Read the WHOLE item, tail included.** Answers, `SUPERSEDED` notes and *still open* lines are
   **appended**, not inserted. `sed -n '<n>p' docs/backlog.md | tail -c 900`.
@@ -337,15 +332,16 @@ unranked. Per candidate:
   method counted it, and what had been read when a conclusion was written. *"Nothing to build"* and
   *"X is ruled out"* are findings with a date, not facts — and ruling out one mechanism is not ruling out
   a cause.
-- **Check the SECTION, the ITEM and the TICK.** `check-backlog-sections.mjs` tests position only and
-  will never catch a wrong section. Does the tick cover everything the item claimed?
+- **Check the EPIC, the ITEM and the TICK.** `check-backlog-sections.mjs` tests position only and
+  will never catch a wrong epic. Does the tick cover everything the item claimed?
 - **A hold is a RULE, not a list.** Test every candidate against the hold's reason, not its membership.
 - Note who does it (Claude-buildable or his hands), whether it is blocked, its area, whether it needs
   schema, what it depends on, and its size.
 
 ## 5. Choose
 
-1. **His priorities list, then backlog order.** Depart only for the rules below, and say so.
+1. **A story he brought forward, then the top epic, worked down.** The rules below say why a story cannot
+   run now; they never licence a silent swap. Name each one skipped and why.
 2. **Disjoint within a batch; overlap across batches is fine.** Two streams that collide are one stream.
    **Files are not the only axis — the shared dev database and the check suite are the other.** Ask: does
    any stream here change what another's checks READ? If the other merely has to ignore a red, say so in
@@ -360,9 +356,9 @@ unranked. Per candidate:
    exact count from `cards.ts` and `check-card-grants` proves the database against it, so both halves
    must land in one change. A card item is one stream carrying its own migration.
 5. **Dependencies flow forwards.**
-6. **Mix sizes** — one quick win per batch keeps the merge train moving.
+6. **Mix sizes** where the epic's sequence allows it; never reach past a story for a quick win.
 7. **Nine is a target, not a quota.** Plan fewer and say why rather than padding with his own hands.
-8. **Fold small items into one stream, but only work of the SAME KIND** — every stream pays a floor.
+8. **Fold small items into one stream, but only items the order already reaches and work of the SAME KIND** — every stream pays a floor.
    Process docs beside code get their own PR, even a one-paragraph one. **Also fold an item whose
    correctness depends on what a neighbour changes:** would its deliverable still be right if the
    neighbour merged first?
@@ -385,7 +381,8 @@ Items under **NOT A COMMAND** are read out, never run, never reported as a faile
 Three tables, one per batch: `#`, slug, the item's bold title, area, migration yes/no, **model and
 effort** (never blank — name the default), the band, and one line on why now. A line per batch saying
 what makes it a batch. Under them: *token figures are context-window size, a measure of scale, not a
-bill.* Then **Not today** — his own hands, and anything blocked with the reason.
+bill.* Then **Not today** — his own hands, and anything blocked or skipped with the reason. Name the epic
+the plan is working, and mark any story **brought forward at his request**.
 
 Then **one** `AskUserQuestion`. **Confirming a batch is SINGLE-select — "all three" or "I want a swap".**
 (reference.md 5b.) Bundle any decision he owes into the same question.
@@ -402,7 +399,9 @@ those, and the line-ending trap: `reference.md` §6.
 **Its FIRST line after the title says the mode: `Mode: chained ("run the day", <when he said it>)` or `Mode: he starts each batch`.** A fresh chat resuming mid-day reads this file and nothing else, so the mode has to be in it.
 
 It holds the date, and per batch a status (`pending` / `set up <when>` / `merged`) with each item's slug,
-title, area, migration flag and one-line why, plus any dependency that fixed the ordering. Keep statuses
+title, area, migration flag and one-line why, plus any dependency that fixed the ordering. **A
+bring-forward is written as `Brought forward: <story>, asked by Lutan <date>`**; without that line it
+looks like drift a week later. Keep statuses
 current. Keep a `slug | model | effort | scale | estimated | actual` table, and record the dials the
 stream **actually ran on**, never what you recommended.
 
