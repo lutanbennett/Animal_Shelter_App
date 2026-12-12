@@ -4,7 +4,7 @@
  * Every OPEN backlog item has tasks, and every task is well formed
  * (docs/decisions/2026-12-09-backlog-stories-and-tasks.md). Replaces the hand-set
  * <!--waiting:--> tag and the guard that policed it: an item's state is derived from its tasks.
- * Fails (exit 3): an open item with no open task, an unknown state, `decision` without by:, a
+ * Fails (exit 3): an open item with no open task, an unknown state, a task with no id or a repeated one, `decision` without by:, a
  * since:/done: that does not parse, a since: in the future (shelter day), a blockedBy naming nothing,
  * tasks for an item that is not open. A present-but-corrupt docs/backlog-tasks.json is a finding.
  * CANNOT catch: whether a task is TRUE or whether it is allocated to the right person.
@@ -42,7 +42,7 @@ problems.push(...checkTasks(tasks, ids, shelterToday()));
 if (problems.length) {
   console.error(`check-backlog-tasks: ${problems.length} problem(s)\n`);
   for (const p of problems.slice(0, 25)) console.error(`  ${p}`);
-  console.error(`\nTask shape: { "text": "...", "state": "<one of the nine>", "since": "YYYY-MM-DD" } or { "text": "...", "done": "YYYY-MM-DD" }.\n`);
+  console.error(`\nTask shape: { "id": "t<n>", "text": "...", "state": "<one of the nine>", "since": "YYYY-MM-DD" } or { "id": "t<n>", "text": "...", "done": "YYYY-MM-DD" }.\n`);
   process.exit(3);
 }
 console.log(`check-backlog-tasks: ok — ${ids.length} open items, each with an open task`);

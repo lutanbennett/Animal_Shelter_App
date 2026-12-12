@@ -1,19 +1,46 @@
 {
   "00e3u": [
     {
-      "state": "parked",
+      "id": "t1",
       "text": "Parked by Lutan's answer of 2026-11-13; revisit only if he raises it",
-      "since": "2026-12-09"
+      "since": "2026-12-09",
+      "done": "2026-12-12",
+      "detail": "He raised it on 2026-12-12 - 'Can you take #00e3u off the parked list' - which is the condition this task named, so it is spent. The item is buildable again and its body was folded the same day from eleven dated notes."
+    },
+    {
+      "id": "t2",
+      "state": "buildable",
+      "since": "2026-12-12",
+      "text": "Settle what the fuller report shows - a choice, not a wait",
+      "detail": "Nobody has ever said what 'fuller' means, and the Director was already asked in November and answered that nothing else tax-shaped was outstanding, so this is Lutan's call about what he wants to see. THREE OPTIONS, shortest first. (a) A TAX PACK: expenses by type for a chosen period with every receipt linked, beside the list of donation receipts issued in the same period - RECOMMENDED, because it is what an accountant asked for, it reuses the screen and the export that already exist, and it needs one new activity rather than a new model. (b) A PERIOD SUMMARY: money in (donations, and shop income once that is captured) set against expenses by type, which is the P&L shape an accountant would recognise but depends on income the app does not yet record. (c) Both, (a) first. Also decide here whether the card opens the bills and purchasing screens read-only or only the reports; the narrower start is safer and can be widened."
+    },
+    {
+      "id": "t3",
+      "state": "buildable",
+      "since": "2026-12-12",
+      "blockedBy": "00e3u.t2",
+      "text": "The report and its levelled read activity, shipping together with the card that opens it",
+      "detail": "reports.finance does not exist (checked 2026-12-12 against the migrations and src/): create it as a LEVELLED activity read at 'read', beside reports.expenses and reports.cashflow. Do not add a read level to donation.receipt, bills.utilities, bills.general or bills.sites - they are yes/no and widening them widens the issue-and-edit screens. Read the LIVE database for stock.purchasing's level before relying on it: the migrations show both 'read' (0263:221) and bare (0284:167). The card ships in this same piece of work, never ahead of it, because a card that grants nothing draws a tile that leads nowhere. Honour the four data facts in the item - invoice date, fixed_outgoings is a forecast, untyped bills are absent so print the waiting count, and never double-count a headerless stock line."
+    },
+    {
+      "id": "t4",
+      "state": "buildable",
+      "since": "2026-12-12",
+      "blockedBy": "00e3u.t2",
+      "text": "The accountant's read of issued donation receipts as a period list",
+      "detail": "Today a receipt is one PDF at a time (src/app/management/donations/receipts/[id]/pdf/route.ts, asking the yes/no donation.receipt) and there is no way to get a period's receipts as a set. The read an accountant gets must be SEPARATE from the yes/no activity that issues one, or the card hands them the power to issue receipts. Coordinate with #99zuk, which owns donation receipts and the Thai e-Donation shape and has been in build since 2026-11-15: if it has already built a list, this task is to open it to the accountant's activity rather than to build a second one."
     }
   ],
   "mvdmp": [
     {
+      "id": "t1",
       "state": "buildable",
       "text": "Run the count with production credentials from the main checkout (a worktree…",
       "detail": "Run the count with production credentials from the main checkout (a worktree has no .env.deploy.production): _count.mjs production GOOGLE_OAUTH and BACKUP_GOOGLE_OAUTH, plus node scripts/check-backup-reach.mjs --env production; add the figures to docs/decisions/2026-12-09-dump-copies-count.md",
       "since": "2026-12-09"
     },
     {
+      "id": "t2",
       "state": "person",
       "text": "Director's account has no token we hold",
       "detail": "Director's account has no token we hold: someone signed in to it searches Drive and its bin for lannacare-production-",
@@ -22,24 +49,28 @@
   ],
   "intpl": [
     {
+      "id": "t1",
       "state": "event",
       "text": "Wait for a second interpreter language to be genuinely wanted (#mulng)",
       "since": "2026-12-09"
     },
     {
+      "id": "t2",
       "state": "buildable",
       "text": "Then design the per-language cards",
       "detail": "Then design the per-language cards; the three translation cards are still language-blind",
-      "blockedBy": "intpl.1",
+      "blockedBy": "intpl.t1",
       "since": "2026-12-09"
     }
   ],
   "mrmlt": [
     {
+      "id": "t1",
       "done": "2026-12-09",
       "text": "Measured: ssh lanna-pi-mesh shows one shelter folder (lanna) beside _mirror, _exports and _platform"
     },
     {
+      "id": "t2",
       "state": "event",
       "text": "Wait for a second shelter to connect its Drive, which is the only real proof",
       "since": "2026-12-09"
@@ -47,10 +78,12 @@
   ],
   "dnsgp": [
     {
+      "id": "t1",
       "done": "2026-12-09",
       "text": "Measured: NordLynx Connected at interface metric 5 with NO DNS servers; Ethernet 2 at 25 with the real resolvers"
     },
     {
+      "id": "t2",
       "state": "lutan",
       "text": "In an elevated PowerShell, pin the NordLynx metric above Ethernet 2 or give it resolvers",
       "detail": "In an elevated PowerShell, pin the NordLynx metric above Ethernet 2 or give it resolvers — the fault state is live now",
@@ -59,26 +92,30 @@
   ],
   "gbfki": [
     {
+      "id": "t1",
       "state": "event",
       "text": "Wait for a second shelter to connect its own Google Drive - MEASURED 2026-12-12: trial-1 has not, so there is still only one connected shelter to read a tick for",
       "since": "2026-12-09",
       "detail": "The reference to #rqv5c was wrong and is removed: #rqv5c is Lanna's own files moving to Lanna's account, which is ticked, so anyone reading this concluded the wait was over. What this actually waits for is a SECOND shelter connecting. Measured on production 2026-12-12 with node scripts/drive-sharing.mjs --env production --shelter trial-1, which answered that the shelter has not connected a Google Drive account yet."
     },
     {
+      "id": "t2",
       "state": "buildable",
       "text": "Then read one alert tick with two connected shelters",
-      "blockedBy": "gbfki.1",
+      "blockedBy": "gbfki.t1",
       "since": "2026-12-09"
     }
   ],
   "mzu7v": [
     {
+      "id": "t1",
       "state": "lutan",
       "text": "Delete the broken flat `rest:` block from configuration.yaml on the Home…",
       "detail": "Delete the broken flat `rest:` block from configuration.yaml on the Home Assistant Green",
       "since": "2026-12-09"
     },
     {
+      "id": "t2",
       "state": "lutan",
       "text": "Walk through Uptime Kuma, Glances on the Pi, the dashboard and the…",
       "detail": "Walk through Uptime Kuma, Glances on the Pi, the dashboard and the endpoint-token automation — an evening, not a coffee break",
@@ -87,12 +124,14 @@
   ],
   "y1dqu": [
     {
+      "id": "t1",
       "state": "buildable",
       "text": "Make this a recurring routine rather than an open item, which by its own words…",
       "detail": "Make this a recurring routine rather than an open item, which by its own words can never be ticked",
       "since": "2026-12-09"
     },
     {
+      "id": "t2",
       "state": "person",
       "text": "A Thai speaker does the week's read",
       "detail": "A Thai speaker does the week's read; docs/thai-read-progress.md holds the position and the exact command",
@@ -101,51 +140,59 @@
   ],
   "u2bo6": [
     {
+      "id": "t1",
       "state": "person",
       "text": "Two bilingual managers each mark a printed copy of the comparison",
       "since": "2026-12-09"
     },
     {
+      "id": "t2",
       "state": "person",
       "text": "Then a session to compare their marks",
-      "blockedBy": "u2bo6.1",
+      "blockedBy": "u2bo6.t1",
       "since": "2026-12-09"
     }
   ],
   "9b0vq": [
     {
+      "id": "t1",
       "state": "event",
       "text": "Wait for the 1,133 categorised bills to be loaded - that is #blimp's import, not #bcats, which is ticked",
       "detail": "The bills arrived 2026-12-09 and #bcats, which categorised them, is ticked - so this read as a wait on something finished. The load itself is #blimp, which is open and whose last task is Lutan reviewing the shape before any production load. Re-aim here if the forecast only needs the numbers in UAT rather than production.",
       "since": "2026-12-09"
     },
     {
+      "id": "t2",
       "state": "buildable",
       "text": "Then forecast against actuals, and a per-clinic visit average",
-      "blockedBy": "9b0vq.1",
+      "blockedBy": "9b0vq.t1",
       "since": "2026-12-09"
     }
   ],
   "ainav": [
     {
+      "id": "t1",
       "state": "buildable",
       "text": "Schema PR: two small tables keyed on the login, one for pinned cards and one for recent visits",
       "since": "2026-12-11",
       "detail": "Nothing in the codebase stores either today. Both are per-login, not per-role, because a favourite belongs to a person. Keep them additive and harmless to code that does not know about them, as the house rule asks, and let the pin table store a CARD KEY rather than a path - a card is what he said he wants to pin (\"their favourite functions from the cards\") and a path would rot the day a page moves. The recent table stores a route path with a timestamp and is capped per login, so it cannot grow without bound; decide the cap in the PR and say why. SCOPE, HIS ANSWER 2026-12-11: Admin's home page only - 'Other roles are narrow and only have a few cards allocated'. That does not change the tables, which stay keyed on the login rather than on Admin, because a table that knows about Admin would have to be rebuilt the day the feature is offered to another role."
     },
     {
+      "id": "t2",
       "state": "buildable",
       "text": "Pinned favourites on ADMIN'S home page, re-checked against the cards at render",
       "since": "2026-12-11",
       "detail": "His answer of 2026-12-11 is Admin's home page only, and it makes this smaller. Drawing the section for perms.isAdmin is a placement choice, not a permission one - Admin already opens every page - so it never touches the card system. The pin list is still drawn through cardTilesFor()/can() rather than from what was stored, so a stored pin can never become a door if the feature is later offered elsewhere. The silent-vanish worry mostly falls away too, because Admin holds no cards and never loses any: what remains is a page retired or a card deleted from the catalogue, which still leaves a pin pointing at nothing, so a pin that no longer resolves must say so rather than quietly draw one tile fewer."
     },
     {
+      "id": "t3",
       "state": "buildable",
       "text": "Recently used on Admin's home page: the pages and functions this login last visited",
       "since": "2026-12-11",
       "detail": "Admin's home page only, his answer of 2026-12-11. Admin may open roughly sixty pages against the 73 in the route registry, which is exactly why a recent list is worth more here than anywhere else. The open questions are how many to show, whether a page visited once a month ago deserves a slot, and whether a resident-scoped page (a particular animal's medical records) counts as a visit worth repeating. Recommend the last five distinct routes, registry pages only to start with, and canOpen() asked again at render."
     },
     {
+      "id": "t4",
       "state": "parked",
       "text": "The AI harness as the home page's front, driving navigation AND system actions",
       "since": "2026-12-11",
@@ -154,157 +201,184 @@
   ],
   "slow5": [
     {
+      "id": "t1",
       "done": "2026-12-10",
       "text": "Which way to go - ANSWERED BY LUTAN 2026-12-10: PARK IT BEHIND THE MODEL MACHINE. Measuring on this PC tells us nothing about production, and a machine needs to be 2-3x faster than this one on the same sentences before it is worth trusting. Settle #z04wr's 'what serves the model in production' first, then measure once, properly. Do NOT try a smaller model or raise the per-step cap in the meantime"
     },
     {
+      "id": "t2",
       "state": "parked",
       "text": "Parked 2026-12-10 behind #z04wr: measure once, on whatever machine is settled there, using Lutan's own sentences so the figures compare with the 2026-12-08 reading",
       "since": "2026-12-10",
-      "blockedBy": "z04wr.7"
+      "blockedBy": "z04wr.t11"
     }
   ],
   "fchat": [
     {
+      "id": "t1",
       "state": "event",
       "text": "Wait for #z04wr to settle what serves the model in production; nothing runs one today",
-      "blockedBy": "z04wr.8",
+      "blockedBy": "z04wr.t12",
       "since": "2026-12-10"
     },
     {
+      "id": "t2",
       "state": "event",
       "text": "Wait for #fbrow stage 3, whose index this would run against",
       "since": "2026-12-10"
     },
     {
+      "id": "t3",
       "state": "buildable",
       "text": "Then turn a sentence into a filter, with a test proving a login holding only the browse card gets an empty list",
-      "blockedBy": "fchat.2",
+      "blockedBy": "fchat.t2",
       "since": "2026-12-10"
     }
   ],
   "updct": [
     {
+      "id": "t1",
       "state": "parked",
       "text": "Parked by Lutan until a facility has actually tried the new door",
       "detail": "Parked by Lutan until a facility has actually tried the new door; the evidence is somebody's use of it, not the passage of weeks",
       "since": "2026-12-09"
     },
     {
+      "id": "t2",
       "state": "event",
       "text": "Phase 2 also needs a vision model, which #z04wr's runbook still does not name",
-      "blockedBy": "z04wr.2",
+      "blockedBy": "z04wr.t6",
       "since": "2026-12-10"
     }
   ],
   "stgor": [
     {
+      "id": "t1",
       "state": "event",
       "text": "Read one real sweep report — no orphan can be 30 days old before about 2026-01-04",
       "detail": "Measured 2026-12-10: the sweep's age is MIN_AGE_DAYS = 30 (scripts/lib/staged-orphans.mjs) and the staging itself shipped 2026-12-05 (#2087), so the oldest possible orphan today is five days old and every report must read zero. docs/decisions/2026-12-06-staged-orphan-sweep.md says so in its own last line: \"waiting on time: once an orphan is 30 days old, read one report\". It was offered as a stream on 2026-12-10 and withdrawn for this reason. Nothing to build until then; a report read before then proves nothing",
       "since": "2026-12-10"
     },
     {
+      "id": "t2",
       "state": "buildable",
       "text": "Choose the age, record it in the decision file, then switch STAGED_SWEEP_REMOVE…",
       "detail": "Choose the age, record it in the decision file, then switch STAGED_SWEEP_REMOVE on",
-      "blockedBy": "stgor.1",
+      "blockedBy": "stgor.t1",
       "since": "2026-12-09"
     }
   ],
   "z04wr": [
     {
+      "id": "t1",
       "done": "2026-12-08",
       "text": "Extraction accuracy measured on 12 documents: lab values 120/120, bill totals 24/24, dates weak"
     },
     {
+      "id": "t2",
       "done": "2026-12-09",
       "text": "Date split built: scripts/lib/printed-date.mjs"
     },
     {
+      "id": "t3",
       "done": "2026-12-10",
       "text": "Put a vision model in the runbook's candidate table; it names none and three of the four jobs need one"
     },
     {
+      "id": "t4",
       "done": "2026-12-10",
       "text": "Give the runbook a macOS path and a timeout that is not a laptop's"
     },
     {
+      "id": "t5",
       "state": "buildable",
       "text": "Quiet PC, one at a time: the date-only measurement, run.mjs --mode copied",
       "since": "2026-12-10"
     },
     {
+      "id": "t6",
       "state": "buildable",
       "text": "Quiet PC: photo-matching top-1 and top-5 against the photos already in the database",
       "since": "2026-12-10"
     },
     {
+      "id": "t7",
       "state": "buildable",
       "text": "Quiet PC: score real documents, none of which has been read",
       "since": "2026-12-10"
     },
     {
+      "id": "t8",
       "state": "buildable",
       "since": "2026-12-12",
       "text": "Write the bills-upload mapping into the extraction knowledge, public and private halves",
       "detail": "HIS POINT, 2026-12-12: 'all the mapping we have done on this spreadsheet to line it up with suppliers etc may be useful in the AI / ocr knowledge base. The spreadsheet came from an ocr process that someone else did so I expect these same items to reappear when we are offering inline document and image reading.' HE IS RIGHT AND IT IS NOWHERE: docs/extraction-knowledge.md exists (#kbase, done 2026-12-09) and says nothing about any of it. The mapping is in code and in local files instead - scripts/bills-import-convert.mjs and the filled maps in .local/ - where a model's prompt will never see it. SPLIT IT THE WAY THAT FILE ALREADY SPLITS THINGS, by its own table at line 9: rules true of documents in general go in the repo, each real supplier's layout and confirmed aliases go in the private lessons.md in the LCA blood work folder on OneDrive. PUBLIC HALF: what a person types when a receipt defeats them (illegible, blacked out, not legible, faded, highlighted over, cut off, not in frame - the converter's own UNREADABLE list, a reusable vocabulary for an OCR failure); that an address beginning with a house number stands where a shop name should, and that a string of only district names is a place and not a shop (classifyLocation); that a receipt states its VAT as the figure following the word, sometimes with the percentage and an equals sign (statedVat); that a utility bill's month comes from the description, written as a Thai month name with a Buddhist-era year or as ประจำเดือน with a month and year; and the measurements - of 1,133 rows, 1,016 carry a full dd/mm/yyyy date and 117 do not (77 not legible, 33 a month only, 6 a year only, 1 blank, 1 a day and month with no year), dates are dd/mm/yyyy and NOT ISO, 78 per cent of descriptions list more than one item, and electricity-versus-water typed all 156 utility bills from description and location together while the supplier alone typed only 36. PRIVATE HALF: the 63 suppliers and 11 branches with their written-as spellings (the aliases are the reusable asset - the same OCR will mangle the same names again), and the six property addresses behind the utility bills. WHY IT IS HERE AND NOT ON THE BILLS ITEMS: the bills upload is a one-off, and this is the part of it that keeps paying - it is the input to reading a document inline, which is this story."
     },
     {
+      "id": "t9",
       "state": "buildable",
       "since": "2026-12-10",
       "text": "MEASURE WHETHER A CLOUDFLARE WORKER CAN REACH A MACHINE ON THE MESHNET - Lutan, 2026-12-10, asked what should serve the model in production and chose to settle the unproven claim first. It has been REASONED since PR #1118 (*\"Worker cannot reach localhost/LAN (reasoned, not tested)\"*) and never tested, and this item's own text says *\"Establish it before building anything\"*. Everything downstream rests on it: #slow5 is parked behind this, and #fchat waits on it too. Near-certain by architecture is not measured. Report the method and the result; the production-serving decision comes back to him AFTER it"
     },
     {
+      "id": "t10",
       "state": "decision",
       "by": "lutan",
       "text": "Decide whether to buy a model machine, once the vision model and the measurements above are in",
-      "blockedBy": "z04wr.3",
+      "blockedBy": "z04wr.t7",
       "since": "2026-12-10"
     },
     {
+      "id": "t11",
       "state": "lutan",
       "text": "Buy it, then run runbook steps 5-9 on the machine itself",
-      "blockedBy": "z04wr.6",
+      "blockedBy": "z04wr.t10",
       "since": "2026-12-10"
     },
     {
+      "id": "t12",
       "state": "decision",
       "by": "lutan",
       "text": "Decide what serves the model in production, once the Worker/Meshnet claim is measured: accept that a self-hosted model answers only while the Pi is serving and degrades to the keyword assistant when the Worker is, or keep the machine a workbench and never self-host for production",
       "since": "2026-12-10",
-      "blockedBy": "z04wr.1"
+      "blockedBy": "z04wr.t5"
     }
   ],
   "mlogo": [
     {
+      "id": "t1",
       "state": "buildable",
       "text": "Lanna's sign-in shows the CooperJaidee mark: find out whether the logo id is missing or the new route is failing",
       "since": "2026-12-11",
       "detail": "Reported by Lutan 2026-12-11. loginLogo() falls back to the product mark only when site_content.logo_drive_file_id is null or loadSiteContent throws, so this is one of those two and not a style choice. PR f30d11b08 changed that same line on 2026-12-10, from driveImageUrl(id) to /api/shelter-logo?v=<id>, which now goes through servePhoto, Drive, the Pi and the tunnel - so a route that is slow or refusing is the first suspect, and the second is a logo id that was never set on Lanna. Start with the cheap read: GET https://lannacareforanimals.org/api/shelter-logo signed out. An image proves the id is set and the route serves, which would mean loadSiteContent threw at render; a 404 sends you to the id or the route. Do NOT change the fallback to hide it: showing another organisation's mark is the symptom, and #lcalg exists because the one thing it must never do is show ANOTHER SHELTER's."
     },
     {
+      "id": "t2",
       "done": "2026-12-08",
       "text": "All four mail callers draw on the shared layout, shelter logo else product mark"
     },
     {
+      "id": "t3",
       "done": "2026-12-10",
       "text": "Serve a shelter's stored logo from a public route, used by chooseMailLogo() and…",
       "detail": "Serve a shelter's stored logo from a public route, used by chooseMailLogo() and loginLogo(). Lutan's ruling: if a logo is stored it must be used — no website state, host probe or resolution step may deny it",
       "since": "2026-12-09"
     },
     {
+      "id": "t4",
       "text": "Correct the stale rule in mail-logo.ts's own doc comment",
       "detail": "The comment still says the shelter's website must be open; the code no longer checks site.open. A comment-only change, but it is the exact fault that made this item: a record describing a rule that was overruled.",
       "state": "buildable",
       "since": "2026-12-10"
     },
     {
+      "id": "t5",
       "text": "See it in a delivered production mail",
       "done": "2026-12-10",
       "detail": "READ AT LAST ON 2026-12-11, in the delivered 0.56.0 release mail, and IT SHOWED THE PRODUCT MARK, NOT LANNA'S LOGO. This tick records that a delivered mail was finally read, which is what it asked; it does NOT record the logo appearing. See the task below for what the reading found."
     },
     {
+      "id": "t6",
       "text": "SUPERSEDED BY #rmaud: the shelter-logo-on-mail gap is the small half of the release email not knowing its audience, and is being built there",
       "detail": "SUPERSEDED 2026-12-12, an hour after it was filed. Lutan read the delivered 0.56.0 mail, asked how it would work with multiple shelters and whether a product-level release should mail a shelter at all, and answered himself: 'Yes do a and b'. So the logo is one of five faults in one mail and splitting them would split one piece of work. The evidence that was here is now on #rmaud, which also carries the worktree. NOTHING IS LOST BY TICKING THIS ONE: chooseMailLogo() being correct, tested and uncalled is written down on #rmaud, as is the dead send-email route and the two missing Worker secrets. KEPT HERE because it is this item's business and not #rmaud's: shelter-logo-mail-route's pending line is ANSWERED but MUST NOT BE TICKED - the mail route was never exercised. release-mail-shared-layout IS closed: the delivered mail uses the shared layout, read in the HTML.",
       "done": "2026-12-12"
@@ -312,98 +386,116 @@
   ],
   "wsadd": [
     {
+      "id": "t1",
       "done": "2026-12-09",
       "text": "Addendum read at workspace.google.com/terms/ai-tools; parts 0, 3 and 4 settled"
     },
     {
+      "id": "t2",
       "text": "Read the GWS API Policies and the Google APIs Terms of Service, which the Addendum incorporates and nobody has read",
       "done": "2026-12-11"
     },
     {
+      "id": "t3",
       "text": "Classify each Drive caller as AI-driven or not, upload-blood-work.mjs included",
       "done": "2026-12-11"
     },
     {
+      "id": "t4",
       "state": "buildable",
       "text": "Read the Drive API Terms and Drive Program Policies (linked from the GWS policy page) and the policy page's Drive-scope \"backup to Drive\" line in context; then say who runs each script marked not established in docs/decisions/2026-12-11-gws-api-policies-read.md",
       "since": "2026-12-11"
     },
     {
+      "id": "t5",
       "state": "decision",
       "by": "lutan",
       "text": "Decide whether the Pi mirror may keep a closed shelter's Drive copy, once the policies are read",
-      "blockedBy": "wsadd.1",
+      "blockedBy": "wsadd.t4",
       "since": "2026-12-10"
     },
     {
+      "id": "t6",
       "state": "decision",
       "by": "lutan",
       "text": "Decide whether the three rules and the drive-ai-boundary check stand as measured",
-      "blockedBy": "wsadd.1",
+      "blockedBy": "wsadd.t4",
       "since": "2026-12-10"
     },
     {
+      "id": "t7",
       "state": "buildable",
       "text": "Build the Pi arrival step, before any model is switched on",
-      "blockedBy": "wsadd.1",
+      "blockedBy": "wsadd.t4",
       "since": "2026-12-10"
     }
   ],
   "mulng": [
     {
+      "id": "t1",
       "text": "Migrations 1 and 2 (0506, 0509): labels jsonb on 24 tables, the SQL functions moved onto it, equality with _th kept both ways",
       "done": "2026-12-09"
     },
     {
+      "id": "t2",
       "text": "The three code slices moved: admin (PR #2241), management plus the shared src/lib/i18n/labels.ts helper (#2240), and the rest (#2244)",
       "done": "2026-12-09"
     },
     {
+      "id": "t3",
       "text": "View migration: add labels to the 16 views and RPCs named with their columns in docs/decisions/2026-12-09-labels-callers-rest.md, keeping the *_th outputs",
       "state": "buildable",
       "since": "2026-12-09"
     },
     {
+      "id": "t4",
       "text": "Move the view and RPC readers onto labels (views carry it since 0512; key = the view's own English column, docs/decisions/2026-12-10-views-expose-labels.md): the ~21 files the three slices left, plus the { name, nameTh } shape and lib/units.ts unitTh",
       "state": "buildable",
       "since": "2026-12-09",
-      "blockedBy": "mulng.1"
+      "blockedBy": "mulng.t3"
     },
     {
+      "id": "t5",
       "text": "Drop the _th columns, once no reader remains and that has been proved rather than assumed",
       "state": "buildable",
       "since": "2026-12-09",
-      "blockedBy": "mulng.2"
+      "blockedBy": "mulng.t4"
     },
     {
+      "id": "t6",
       "text": "View migration: add labels to the public_* (site_content, site_content_photos, resident_profiles, resident_cards, enclosures, projects, impact_figures), picker_*, stock_*, medication_list_*, project_folder_summary views, my_permissions() role name and label_translations(), then move their readers (list in docs/decisions/2026-12-09-labels-callers-rest.md)",
       "done": "2026-12-10"
     },
     {
+      "id": "t7",
       "text": "Then the rest of the item: the worker engine prompts and label drafting, the /th/ prefix and Thai date locales, the editor panels (#intpl), #hrotx, and last the language and its dictionary",
       "state": "buildable",
       "since": "2026-12-09",
-      "blockedBy": "mulng.3"
+      "blockedBy": "mulng.t5"
     }
   ],
   "acctm": [
     {
+      "id": "t1",
       "done": "2026-12-09",
       "text": "Measured: gh repo view still returns lutanbennett, public, with the same six Actions secrets — so (b) has not happened"
     },
     {
+      "id": "t2",
       "state": "buildable",
       "text": "Write a reader script",
       "detail": "Write a reader script: no command can re-check who owns a Supabase or Google project, which is why this was mis-briefed",
       "since": "2026-12-09"
     },
     {
+      "id": "t3",
       "state": "lutan",
       "text": "MEASURED 2026-12-10: gh repo view still reports owner lutanbennett, so this is genuinely outstanding. Transfer the repository to cooperjaidee09 and re-add the six Actions secrets…",
       "detail": "Transfer the repository to cooperjaidee09 and re-add the six Actions secrets before the next CI run, or CI is red RE-MEASURED 2026-12-11: gh repo view still answers lutanbennett/Animal_Shelter_App. Genuinely outstanding.",
       "since": "2026-12-09"
     },
     {
+      "id": "t4",
       "state": "lutan",
       "text": "Move the three Supabase projects and the Pi's Cloudflare tunnel",
       "since": "2026-12-09"
@@ -411,20 +503,23 @@
   ],
   "rnmcp": [
     {
+      "id": "t1",
       "state": "stream",
       "text": "Blocked until #acctm's account moves are done; no rename step runs before them",
       "since": "2026-12-09"
     },
     {
+      "id": "t2",
       "state": "buildable",
       "text": "Then run the order in docs/platform-rename-order.md, option (a), keeping…",
       "detail": "Then run the order in docs/platform-rename-order.md, option (a), keeping test.lannacare.org and uat.lannacare.org",
-      "blockedBy": "rnmcp.1",
+      "blockedBy": "rnmcp.t1",
       "since": "2026-12-09"
     }
   ],
   "fbrow": [
     {
+      "id": "t1",
       "state": "parked",
       "text": "Stage 3, the Drive gestures, is parked; stages 1 and 2 shipped",
       "since": "2026-12-09"
@@ -432,6 +527,7 @@
   ],
   "el9zw": [
     {
+      "id": "t1",
       "state": "parked",
       "text": "Build the lint guard only if a function-valued prop crosses a client boundary again",
       "detail": "Build the lint guard only if a function-valued prop crosses a client boundary again; the trigger is a second occurrence, not elapsed time",
@@ -440,6 +536,7 @@
   ],
   "shres": [
     {
+      "id": "t1",
       "state": "parked",
       "text": "Build only on bulk damage actually happening, or a shelter or contract asking…",
       "detail": "Build only on bulk damage actually happening, or a shelter or contract asking for a point-in-time guarantee; neither has",
@@ -448,6 +545,7 @@
   ],
   "gcln7": [
     {
+      "id": "t1",
       "state": "parked",
       "text": "Keep the old sign-in client",
       "detail": "Keep the old sign-in client. Revisit only if the move is old enough that a revert is implausible, or the client is seen being used",
@@ -456,55 +554,67 @@
   ],
   "drtre": [
     {
+      "id": "t1",
       "done": "2026-12-08",
       "text": "Convention written and folder names moved into one module (PR #2183)"
     },
     {
+      "id": "t2",
       "text": "Re-read the tree: this item claims Projects holds 18 folders and not one file…",
       "done": "2026-12-10"
     },
     {
+      "id": "t3",
       "text": "Point the local .env.deploy.production at the live root (Production (lanna)) so scripts stop reading the frozen source copy",
       "state": "buildable",
       "since": "2026-12-10"
     },
     {
+      "id": "t4",
       "text": "File bills by the bill's own date, not the upload date - BEFORE the 1,100 bills for 2024-2025 arrive (shipped by #2269 for new bills and #2289 for the re-file script; the 'seven' already filed are #bldat's, and the script finds 0 on production today)",
       "done": "2026-12-11"
     },
     {
+      "id": "t5",
       "text": "Build the agreed tree: Finances, Admin, Website family, Events under Projects, and the resident branches Photos/Medical/Adoption (built in code on 2026-12-11: Finances, Admin/Labels, Website family, Projects/Events, Projects/Community Outreach, Temp. NOT the resident branches, which are decided but a separate change, and NOT the Drive move of existing files)",
       "done": "2026-12-11"
     },
     {
+      "id": "t6",
       "text": "Name files on upload (type in the name) so the folder stops being the only record of what a file is",
       "state": "buildable",
       "since": "2026-12-10"
     },
     {
+      "id": "t7",
       "text": "One spelling of X-Ray: the type comes from the data, so fix it at source (stopped at the source, the inline type form, 2026-12-11; duplicates ALREADY in production's procedure_types still need merging at /admin/procedure-types)",
       "done": "2026-12-11"
     },
     {
+      "id": "t8",
       "text": "Remove the platform files from the shelter's tree - but first check the 48 icons against the live catalogue and whether IMG_0020.jpeg is referenced",
       "state": "buildable",
       "since": "2026-12-10"
     },
     {
+      "id": "t9",
       "text": "Correct the Buddhist-era dates on R-0003, R-0005, R-0006, R-0008 - the 6907 and 6811 folders are the symptom",
       "state": "buildable",
       "since": "2026-12-10"
     },
     {
+      "id": "t10",
       "text": "Fold the agreed tree into docs/drive-folder-convention.md, whose shape section was written from the wrong root and a wrong Projects reading",
       "done": "2026-12-11"
     },
     {
+      "id": "t11",
       "text": "Move the existing Drive folders to the new tree on production (Bills, Receipts, Labels, Memes) and merge duplicate procedure types at /admin/procedure-types - the code now writes the new paths, so the old folders go stale the moment this deploys",
       "state": "lutan",
       "since": "2026-12-11"
     },
     {
+      "id": "t12",
       "text": "Build the resident branches the walk decided: Photos by year with MMDD in the name, Medical/<year>/<MMDD>, no maintenance status level (src/lib/maintenance/drive-sync.ts)",
       "state": "buildable",
       "since": "2026-12-11"
@@ -512,12 +622,14 @@
   ],
   "s0jgi": [
     {
+      "id": "t1",
       "state": "person",
       "text": "A staff member and a volunteer follow the manual on a phone for a day and write…",
       "detail": "A staff member and a volunteer follow the manual on a phone for a day and write down what it got wrong",
       "since": "2026-12-09"
     },
     {
+      "id": "t2",
       "state": "lutan",
       "text": "Arrange the day — that part is asking, not doing",
       "since": "2026-12-09"
@@ -525,24 +637,28 @@
   ],
   "1o5tk": [
     {
+      "id": "t1",
       "state": "event",
       "text": "Wait for #s0jgi, the real-use review, so the manual is translated once rather…",
       "detail": "Wait for #s0jgi, the real-use review, so the manual is translated once rather than twice",
       "since": "2026-12-09"
     },
     {
+      "id": "t2",
       "state": "buildable",
       "text": "Then create the Thai edition from nothing; src/lib/manual/th.ts does not exist",
-      "blockedBy": "1o5tk.1",
+      "blockedBy": "1o5tk.t1",
       "since": "2026-12-09"
     }
   ],
   "rcchn": [
     {
+      "id": "t1",
       "done": "2026-12-09",
       "text": "Skill wording shipped (PR #2224); Lutan decided to run one batch at a time with Remote Control on"
     },
     {
+      "id": "t2",
       "state": "buildable",
       "text": "Take the one cheap measurement nobody has",
       "detail": "Take the one cheap measurement nobody has: a start on a plain user turn with remoteControlState read as 'on' immediately before",
@@ -551,6 +667,7 @@
   ],
   "dnsit": [
     {
+      "id": "t1",
       "state": "lutan",
       "text": "Walk the six devices from the Da Nang site together and record each one as…",
       "detail": "Walk the six devices from the Da Nang site together and record each one as wanted, not wanted, or changed",
@@ -559,12 +676,14 @@
   ],
   "tgdom": [
     {
+      "id": "t1",
       "text": "Print tag and card links on the shelter's own cooperjaidee.org subdomain, and…",
       "detail": "Print tag and card links on the shelter's own cooperjaidee.org subdomain, and serve /e/ and /r/ there directly instead of bouncing to its primary host",
       "since": "2026-12-09",
       "done": "2026-12-10"
     },
     {
+      "id": "t2",
       "state": "lutan",
       "text": "Add tg.cooperjaidee.org in Cloudflare and the Worker before any tag is printed",
       "since": "2026-12-10",
@@ -573,29 +692,35 @@
   ],
   "qr3dp": [
     {
+      "id": "t1",
       "done": "2026-12-07",
       "text": "Kennel tags became a press in the app (PR #2148); the artwork script and the typed-URL list shipped before it"
     },
     {
+      "id": "t2",
       "done": "2026-12-10",
       "text": "Built in PR #2252 (#tgdom): a scan goes to tg.<platform domain>/<shelter number>/e/<code>, and worker/tag-host.mjs sends x-public-site: open for those pages only, so a shelter's website lock no longer sends a scanner to /login (docs/decisions/2026-12-10-tag-host-serves-tags.md). NOT LIVE: the Worker half runs only in Cloudflare, so it is proved by unit tests and by the pages on a shelter's own address, never on the tag host itself"
     },
     {
+      "id": "t3",
       "done": "2026-12-10",
       "text": "The offer - ANSWERED BY LUTAN 2026-12-10: BOTH. A 3MF carrying the per-layer filament assignment for a shelter with an AMS printer, AND a documented single-colour fallback - recessed code, filled with paint - for anyone else. Tags posted at cost stays on offer alongside. NOTE: the single-colour fallback needs its own scan test and a hand-finishing step; it is not proven by the AMS prints"
     },
     {
+      "id": "t4",
       "state": "buildable",
       "since": "2026-12-10",
       "text": "RE-MEASURE WHETHER THE EIGHT NAMES ACTUALLY FAIL, BEFORE ASKING ANYONE TO SHORTEN ANYTHING. Lutan, 2026-12-10, asked to choose between shortening them and accepting them small: *\"We agreed to use a shelter Id not name so we should have room\"* - he is challenging the premise, not picking an option. The short-code route was chosen after the figures in this item were taken (29x29 modules at 2.24 mm against a UUID's 37x37 at 1.76 mm), so the code is COARSER and may leave more plate for the name than the dev run assumed. Re-run the layout for E9, E19, E30, E42, E45, E48, E51 and E60 at the current code width and say whether any still falls below the 6 mm minimum. If none do, this question is closed and no name is shortened. If some do, bring back the actual list and the millimetres"
     },
     {
+      "id": "t5",
       "state": "lutan",
       "text": "SAME PRESS AS #tgdom.1 - do it once, tick both. Add tg.cooperjaidee.org as a Worker route or custom domain in Cloudflare for production (MEASURED 2026-12-10: tg.cooperjaidee.org does not resolve, so this is genuinely outstanding)",
       "detail": "Step 1 of the deploy order in docs/decisions/2026-12-10-tag-host-serves-tags.md: a *.cooperjaidee.org wildcard may already cover it. Then the Worker and app deploy (the production one is his), and only then print. Until the host answers, no printed tag can be scanned at all RE-MEASURED 2026-12-11: still does not resolve. Genuinely outstanding.",
       "since": "2026-12-10"
     },
     {
+      "id": "t6",
       "state": "lutan",
       "text": "Print a plate and scan it from a phone outdoors at two times of day, and check…",
       "detail": "Print a plate and scan it from a phone outdoors at two times of day, and check a weathered sample",
@@ -604,49 +729,56 @@
   ],
   "prufs": [
     {
+      "id": "t1",
       "state": "person",
       "text": "Ask the Director whether she will be quoted and named, and what she would…",
       "detail": "Ask the Director whether she will be quoted and named, and what she would actually say",
       "since": "2026-12-09"
     },
     {
+      "id": "t2",
       "state": "buildable",
       "text": "Put her words, her role and the shelter's name above the feature list, not…",
       "detail": "Put her words, her role and the shelter's name above the feature list, not below it",
-      "blockedBy": "prufs.1",
+      "blockedBy": "prufs.t1",
       "since": "2026-12-09"
     }
   ],
   "pcost": [
     {
+      "id": "t1",
       "state": "person",
       "text": "Ask an accountant what receiving money obliges: receipts, refunds, tax",
       "since": "2026-12-09"
     },
     {
+      "id": "t2",
       "state": "decision",
       "by": "lutan",
       "text": "Then decide whether Thai shelters get the yearly option",
-      "blockedBy": "pcost.1",
+      "blockedBy": "pcost.t1",
       "since": "2026-12-09"
     }
   ],
   "uao7r": [
     {
+      "id": "t1",
       "state": "event",
       "text": "Wait for the website launch (#pl7aq)",
       "since": "2026-12-09"
     },
     {
+      "id": "t2",
       "state": "director",
       "text": "Then add the website to the shelter's Google Business Profile, and set Website…",
       "detail": "Then add the website to the shelter's Google Business Profile, and set Website → Map link",
-      "blockedBy": "uao7r.1",
+      "blockedBy": "uao7r.t1",
       "since": "2026-12-09"
     }
   ],
   "vkswg": [
     {
+      "id": "t1",
       "state": "parked",
       "text": "Parked on priority, and the trigger condition has already been met and answered no",
       "detail": "Parked on priority, and the trigger condition has already been met and answered no. Revisit only when Lutan raises it",
@@ -655,31 +787,36 @@
   ],
   "z7d6h": [
     {
+      "id": "t1",
       "state": "event",
       "text": "Wait for the website launch (#pl7aq)",
       "since": "2026-12-09"
     },
     {
+      "id": "t2",
       "state": "lutan",
       "text": "Then verify lannacareforanimals.org in Search Console as a Domain property",
       "detail": "Then verify lannacareforanimals.org in Search Console as a Domain property — a TXT record in Cloudflare — and submit the sitemap",
-      "blockedBy": "z7d6h.1",
+      "blockedBy": "z7d6h.t1",
       "since": "2026-12-09"
     }
   ],
   "pl7aq": [
     {
+      "id": "t1",
       "state": "director",
       "text": "The Director decides when her shelter's website goes public",
       "since": "2026-12-09"
     },
     {
+      "id": "t2",
       "state": "lutan",
       "text": "Then make the press on the production console; she has no access to it",
-      "blockedBy": "pl7aq.1",
+      "blockedBy": "pl7aq.t1",
       "since": "2026-12-09"
     },
     {
+      "id": "t3",
       "text": "At launch, check the International adoption page actually shows the microchip line",
       "done": "2026-12-11",
       "detail": "ANSWERED BY HIM 2026-12-11: 'They have not written their own page, it's at the default still.' So sitePageStarter() serves internationalStarter.body and THE AGREED MICROCHIP LINE IS ALREADY ON LANNA'S INTERNATIONAL ADOPTION PAGE, in English and Thai, with nothing to add by hand. That closes the one piece of #chpap that was genuinely system work. The limit still holds for any OTHER shelter: a shelter that writes its own version of that page stops seeing the starter text and would have to add the line itself."
@@ -687,10 +824,12 @@
   ],
   "wpubl": [
     {
+      "id": "t1",
       "done": "2026-12-10",
       "text": "Pick the shape - ANSWERED BY LUTAN 2026-12-10: option (a), ONE 'put this on the website' panel on the record's own page, listing all four states and offering whichever press is outstanding, photo approval included, inline. It must ask each control's own activity so a login is never offered a press the database would refuse. (c), the readiness line, is its first half so something useful lands early. Prove it on one record before generalising: six record types mount the same bar"
     },
     {
+      "id": "t2",
       "state": "buildable",
       "text": "Build it, and prove it on one record before generalising to the other five…",
       "detail": "Then build it, and prove it on one record before generalising to the other five types",
@@ -699,6 +838,7 @@
   ],
   "kxksr": [
     {
+      "id": "t1",
       "state": "director",
       "text": "Add the PromptPay card with its id and account name, and upload the QR",
       "since": "2026-12-09"
@@ -706,16 +846,19 @@
   ],
   "evart": [
     {
+      "id": "t1",
       "done": "2026-12-10",
       "text": "Say what 'artwork' means - ANSWERED BY LUTAN 2026-12-10: *\"It's the cover photo\"*. So part B is ALREADY SHIPPED and there is no schema work in it: an event's gallery (fundraising_event_photos, 0312) already has is_cover with one cover per event, uploaded through src/app/api/events/[id]/photos/route.ts and approved through the ordinary photos.approve queue. Build nothing new for the artwork itself"
     },
     {
+      "id": "t2",
       "state": "buildable",
       "text": "Build part A (a time of day on an event) and part B, riding on A's…",
       "detail": "Then build part A (a time of day on an event) and part B, riding on A's migration",
       "since": "2026-12-09"
     },
     {
+      "id": "t3",
       "state": "buildable",
       "text": "HE CANNOT ATTACH THE ARTWORK WHILE CREATING THE EVENT, reported 2026-12-10 in his own words: \"I can't upload it until I save the event, so I have to click save then go back into the event and edit it to be able to add artwork.\" The gallery is mounted on the SAVED event's page and the upload route is /api/events/[id]/photos, so a new event has no id and nowhere to put a file. Let the artwork be chosen while the event is being created and attached when it saves. THIS IS ALSO A SEED FOR #shcon: the app refuses to record something true because an earlier administrative step is not finished",
       "since": "2026-12-10"
@@ -723,60 +866,70 @@
   ],
   "fr2vp": [
     {
+      "id": "t1",
       "state": "lutan",
       "text": "Phase 0 on the router pages: does the FR205 offer a WireGuard server, and is the home connection behind CGNAT",
       "detail": "Phase 0 of docs/fr205-remote-access-checklist.md, items 0.1 and 0.2: needs his hands on the FR205 and main router admin pages; stop and use Tailscale if either fails",
       "since": "2026-12-10"
     },
     {
+      "id": "t2",
       "state": "lutan",
       "text": "Establish whether the main router can forward UDP and whether the address changes (0.3, 0.4)",
       "detail": "Checklist 0.3 and 0.4; the ISP router cannot be inspected, so its questions go to the ISP",
       "since": "2026-12-10"
     },
     {
+      "id": "t3",
       "state": "buildable",
       "text": "Write the decision file: protocol, what VPN clients may reach, Pi-to-laptop rule, one inbound port",
       "detail": "Checklist phase 1, items 1.1 to 1.5; options and a recommendation are already in the checklist",
-      "blockedBy": "fr2vp.1",
+      "blockedBy": "fr2vp.t1",
       "since": "2026-12-10"
     },
     {
+      "id": "t4",
       "state": "buildable",
       "text": "Build: laptop onto the FR205 LAN, server, peers, firewall rules, forward, DDNS (phase 2)",
       "detail": "Checklist phase 2; keys never written in the repo or chat",
-      "blockedBy": "fr2vp.3",
+      "blockedBy": "fr2vp.t3",
       "since": "2026-12-10"
     },
     {
+      "id": "t5",
       "state": "buildable",
       "text": "Run the phase 3 tests from a hotspot, including both negative tests, and record the result",
       "detail": "Checklist phase 3; the 2026-11-10 Meshnet run was from home so it proved no remote path",
-      "blockedBy": "fr2vp.4",
+      "blockedBy": "fr2vp.t4",
       "since": "2026-12-10"
     },
     {
+      "id": "t6",
       "state": "buildable",
       "text": "Cutover: update the three docs, re-measure #dnsgp, retire Meshnet and Nord",
       "detail": "Checklist phase 4; keep Meshnet at least a week beside it",
-      "blockedBy": "fr2vp.5",
+      "blockedBy": "fr2vp.t5",
       "since": "2026-12-10"
     }
   ],
   "mdryr": [
     {
+      "id": "t1",
       "text": "Add a credential-free structural lint for migration SQL (balanced dollar-quote tags, no bare $;) as a blocking CI job",
       "done": "2026-12-10"
     },
     {
+      "id": "t2",
       "text": "Decide between a scheduled dry-run against dev and a per-migration checksum, given that a public repo's CI must not hold a dev credential (#1573)",
       "done": "2026-12-10"
     },
     {
+      "id": "t3",
       "text": "Build per-migration checksum in schema_migrations (own small schema PR) so apply-migrations --status flags an edited applied file; see docs/decisions/2026-12-10-migration-sql-checksum-over-dry-run.md",
       "done": "2026-12-11"
     },
     {
+      "id": "t4",
       "text": "After 0518 reaches UAT and production with a release, run apply-migrations --backfill-checksums once on each so their old rows are checked too (the release manager adds it to the release steps)",
       "state": "event",
       "since": "2026-12-11"
@@ -784,16 +937,19 @@
   ],
   "bwvis": [
     {
+      "id": "t1",
       "text": "Let the plan carry no visit: accept visit omitted, stop refusing it at line 392",
       "state": "buildable",
       "since": "2026-12-10"
     },
     {
+      "id": "t2",
       "text": "Stop planning a new visit when none is found - the skill's own instruction changes with it",
       "state": "buildable",
       "since": "2026-12-10"
     },
     {
+      "id": "t3",
       "text": "Prove it: load a report for a resident with no appointment that day and read the row back with clinic_visit_id null",
       "state": "buildable",
       "since": "2026-12-10"
@@ -801,21 +957,25 @@
   ],
   "pjdat": [
     {
+      "id": "t1",
       "text": "Schema: a date column on project_folders, nullable so nothing is forced",
       "state": "buildable",
       "since": "2026-12-10"
     },
     {
+      "id": "t2",
       "text": "Ask for it when a project space is created, and derive the Drive folder name as <YYYY-MM-DD> <name>",
       "state": "buildable",
       "since": "2026-12-10",
-      "blockedBy": "pjdat.1"
+      "blockedBy": "pjdat.t1"
     },
     {
+      "id": "t3",
       "done": "2026-12-10",
       "text": "Decide the date rule - ANSWERED BY LUTAN 2026-12-10: *\"for project folders it should be blank but required\"*. So the field starts EMPTY and must be filled before the space is created. NO DEFAULT TO TODAY, deliberately: a project space is often created long after the thing it records began, and the item warns a 2022 rescue entered last month would be dated 2026. STILL OPEN and carried to the task below: whether nested project folders take a date too, and whether the three existing folders are backfilled from their own names"
     },
     {
+      "id": "t4",
       "state": "decision",
       "by": "lutan",
       "text": "Two parts left from the date rule: do NESTED project folders (parent_folder_id) take a date of their own, or only the top one? And are the three existing project folders backfilled by reading the dates out of their own names? Recommendation: top folder only, and backfill the three, since their names already carry the dates",
@@ -824,30 +984,36 @@
   ],
   "bldat": [
     {
+      "id": "t1",
       "text": "File by the bill's date in upload.ts and attach-older.ts, and write that date on the attachment row",
       "done": "2026-12-10"
     },
     {
+      "id": "t2",
       "text": "The three imprecise cases: month to <year>/<yyyy-mm>, year only to <year>, unreadable to Undated/",
       "done": "2026-12-10"
     },
     {
+      "id": "t3",
       "text": "Move the seven bills already filed under their upload month",
       "done": "2026-12-11"
     },
     {
+      "id": "t4",
       "state": "buildable",
       "since": "2026-12-11",
       "text": "Re-run bills-refile-by-bill-date AFTER the import - measured today, there is nothing for it to move yet",
       "detail": "GROOMED 2026-12-11, AND BOTH HALVES OF THE OLD TASK WERE WRONG. It read 'PLANNER: run ... it needs the shelter Drive credentials this folder lacks' and was tagged as a stream job needing a keyboard. MEASURED INSTEAD OF ASSUMED: 'node scripts/bills-refile-by-bill-date.mjs --env production --shelter lanna' RAN FROM THE MAIN CHECKOUT and reported 'Environment: production (production), shelter lanna. DRY RUN: nothing is changed. Would move 0; already in place 0; unreadable/skipped 0.' SO THE CREDENTIALS CLAIM IS FALSE - the script reads them from shelter_drive_credentials through decryptSecret, not from the environment, which is why it worked - AND THERE IS NOTHING TO RE-FILE: zero files in the old upload-month shape. Read the zeros honestly: 0 moved AND 0 already in place most likely means production holds no bill photographs yet, since the 1,133 are not imported. So this is 'nothing to do today', not 'proven clean for ever'. WHAT IT ACTUALLY NEEDS: re-run the dry run after the import has loaded the bills and their photographs, and only then does --apply matter. Its own header says --apply on production needs a person at the keyboard (it asks through readline), so THAT half is genuinely his - but only once the dry run finds something."
     },
     {
+      "id": "t5",
       "state": "person",
       "since": "2026-12-11",
       "text": "Whether the image Drive actually follows YYMMDD-Supplier Name-bill number - nobody has been able to look",
       "detail": "CORRECTED 2026-12-11, AND THE CORRECTION MATTERS. Lutan said 'The image Drive: YYMMDD-Supplier Name-bill number' and this was ticked as though he had looked and reported. HE HAD NOT: 'no that's how I want them stored' - it is the convention he WANTS, not a reading of the folder. And he cannot read it: he has said twice today that he does not have Drive access and is chasing it, so asking him to look again an hour later was re-asking a question he had already answered. WHAT IS TRUE EITHER WAY, because the convention alone makes the join designable: the DATE matches either date column, both fully populated with the same day, and the converter can tell Gregorian from Thai BE by the value (24-26 against 67-69); the SUPPLIER matches the map's 270 spellings or the 63 names; the BILL NUMBER is the tiebreak and is needed, because 117 date-and-location pairs occur more than once; and for the 118 rows with no full date the filename supplies one the spreadsheet lost. WHAT IS NOT TRUE UNTIL SOMEBODY LOOKS: that the files on the Drive actually carry it. Two years of photographs named before the convention existed may not. THIS WAITS ON DRIVE ACCESS, which is #bbase's own person task - NOT on Lutan, who has asked for it."
     },
     {
+      "id": "t6",
       "text": "MEASURED 2026-12-10 on the real file: of 1,133 bills, 1,016 carry a full dd/mm/yyyy date and 117 do not - 77 say 'not legible', 33 give a month only, 6 a year only, 1 is blank and 1 is a day and month with no year. The dates are dd/mm/yyyy, NOT ISO, so the importer must convert",
       "since": "2026-12-10",
       "done": "2026-12-12",
@@ -856,159 +1022,189 @@
   ],
   "blimp": [
     {
+      "id": "t1",
       "text": "Raise the import caps: BILL_IMPORT_MAX_ROWS is 500 and BILL_IMPORT_MAX_BYTES is 1,000,000 (src/lib/bills/import.ts:17-18), so a 1,133-row file is refused outright with tooManyRows before any row is read",
       "done": "2026-12-10"
     },
     {
+      "id": "t2",
       "text": "Bulk-load the image Drive into the Bills inbox (attachments, owner_type = bill_inbox): the importer already JOINS a photo to its row by the photo_filename column and handles none/many/already-claimed (import.ts:209-220), so what is missing is getting ~1,133 images into the inbox, not the join",
       "done": "2026-12-10"
     },
     {
+      "id": "t3",
       "done": "2026-12-10",
       "text": "Description column added to the import template (writes the bill's note), with food and medicine rows no longer refused (#bkind)"
     },
     {
+      "id": "t4",
       "text": "Dry run over the real spreadsheet before anything is written",
       "done": "2026-12-11"
     },
     {
+      "id": "t5",
       "text": "Add a description/note column to the import template: their file has a Description column and BILL_IMPORT_COLUMNS has no home for it, so all 1,133 would be dropped. Bills already have a note column (0305) and the importer already writes to it. LUTAN, 2026-12-10: 'Yes we need a description column, that should be there already and if it's not it needs to be in there'. It is load-bearing: the description is what types three quarters of the utility bills, and it carries two years of meter readings (#mtred)",
       "done": "2026-12-10",
       "detail": "A duplicate: the task two above it ('Description column added to the import template') was already ticked for the same work. Shipped in PR #2272 - BILL_IMPORT_COLUMNS now ends with 'description' and import.ts reads it at line 227 into the bill's note. Closed by grooming 2026-12-11."
     },
     {
+      "id": "t6",
       "text": "Their six columns (Date, Date (Thai BE), Category, Description, Location, Amount (THB)) match none of the template's eight (destination, kind, place, account, amount, date, covers_month, photo_filename); destination, covers_month and photo_filename must be generated",
       "done": "2026-12-11"
     },
     {
+      "id": "t7",
       "text": "THEIR Location COLUMN MEANS TWO DIFFERENT THINGS, confirmed by Lutan 2026-12-10: on a utility bill it is the shelter's OWN property supplied (premises_id); on every other bill it is which retail branch they bought from (supplier_locations, 0510). The model already separates these - 0510's own header says so - so the importer must split the column by category, not map it one way",
       "done": "2026-12-11"
     },
     {
+      "id": "t8",
       "text": "Split the 156 utility bills by type and property: MEASURED 2026-12-10 all 156 type cleanly as 79 Electricity and 77 Water, but ONLY FROM Description AND Location TOGETHER - the supplier alone identifies just 36, because 120 rows carry the property address rather than the utility company. The property resolves for 148 of 156 across six addresses; 8 cannot be told from the row. Only Electricity and Water appear: the Gas, Internet, Phone and Waste sub-kinds have no bills",
       "done": "2026-12-11"
     },
     {
+      "id": "t9",
       "text": "Should a plain general bill be allowed a supplier and a place? HANDED TO THE bills-category-no-delivery STREAM 2026-12-10 as its own open question, because it sits next to what that stream is already changing and may fall out for free. NOT Lutans: it changes how the code works, not what the shelter does",
       "done": "2026-12-10",
       "detail": "ANSWERED by the stream it was handed to: docs/decisions/2026-12-10-bill-category-is-not-a-route.md has a section headed 'Place and supplier on a plain bill (the open question): yes, optional'. PLAIN is now { route: general, premises: true, account: true }, and the file's own words are that the plain form used to refuse a place and an account 'so an import row naming a supplier was rejected rather than ignored'. That mattered for the upload: it is why 570 general rows can carry a supplier at all. Closed by grooming 2026-12-11."
     },
     {
+      "id": "t10",
       "text": "Ask the Director to name the properties behind the utility addresses",
       "done": "2026-12-10"
     },
     {
+      "id": "t11",
       "text": "NOT ONE of the 1,133 rows carries a photo_filename, so the upload would create 1,133 bills with no photograph attached",
       "done": "2026-12-11",
       "detail": "Measured 2026-12-11 by running every row of bills-import-FINANCIAL-DATA.csv against the importer's own non-database rules. THE GOOD NEWS FIRST, because it is most of the file: zero problems on destination, kind, amount, date, covers_month or cell count - 1,133 of 1,133 clean, including the Thai BE dates and the 156 utility rows that must declare a month. The one failure is total: the photo_filename column is EMPTY ON EVERY ROW, and import.ts attaches a photograph by matching that column against the photos already uploaded to the Bills inbox (attachments with owner_type = bill_inbox). So the upload as it stands creates 1,133 bills and attaches nothing. The photographs are the evidence - they are the reason a quarantined bill can be tagged by a person at all, and without them his queue of 173 is a list of amounts with nothing to look at. WHY IT IS NOT A SMALL FIX: their spreadsheet has six columns (Date, Date (Thai BE), Category, Description, Location, Amount) and NO filename column at all, so there is nothing for the converter to copy. Only 26 of the 1,134 rows name an image anywhere, inside the free-text Description ('items on IMG_5358'), across 28 distinct names - about 2%. So 98% of the rows have no stated link to a photograph and the matching has to come from somewhere else: the Drive folder's own structure, the file dates against the bill dates, or a person. THIS IS THE LARGEST REMAINING UNKNOWN ON THE DATA SIDE and it needs the Drive of photographs read before anyone can size it - how the folders are arranged, whether the filenames carry dates, and how many photographs there even are against 1,133 bills. SIZEABLE AS OF 2026-12-11: the filenames are YYMMDD-Supplier Name-bill number (#bldat), so photo_filename can be FILLED by the converter rather than typed - match the date against either date column, the supplier against the map's 270 spellings, and use the bill number to separate the 117 date-and-supplier pairs that occur twice. The 26 rows that name an image in their description become a cross-check rather than the only evidence. MOVED TO #blimp 2026-12-11, grooming #bbase on his reading that it holds 'tasks out of sequence and potentially tasks that don't belong'. This IS the photograph join, which is a #blimp task in its own right - the same subject stated twice in two items. FOLDED INTO THE PHOTOGRAPH JOIN TASK 2026-12-11: it stated the problem that task solves, so keeping both open counted one job twice."
     },
     {
+      "id": "t12",
       "text": "Run the converter on the real spreadsheet and read the preview - the four kinds now exist, so this is unblocked",
       "done": "2026-12-11",
       "detail": "Done in PR #2291: 1,133 of 1,133 rows pass the real parseBillImport against a catalogue holding the names the file uses, 0 rejected. See docs/decisions/2026-12-11-bills-import-preview-and-image-join.md"
     },
     {
+      "id": "t13",
       "text": "Make the converter's kind labels match the kinds that actually exist - three of them do not, and 36 rows would be rejected",
       "detail": "HE ADDED THE KINDS ON 2026-12-11 AND SENT THE SCREEN, AND THREE OF THE CONVERTER'S LABELS DO NOT MATCH WHAT IS THERE. The importer matches a kind by its LABEL with exact string equality (import.ts: byName(cat.kinds, k => k.label, kindName), then reject kindUnknown), so a difference of one capital letter rejects the row. KIND_FOR_CATEGORY in scripts/bills-import-convert.mjs emits: Fuel (matches), Vehicle (THERE IS NO SUCH KIND - the screen has 'Vehicle costs' and 'Vehicle Repairs'), 'Police protection' (the screen has 'Police Protection', capital P), Other (matches). That is 20 Vehicle rows and 16 Police protection rows = 36 rejections, every one reading kindUnknown. AND 'Government Fees' is his capitalisation, not 'Government fees' as this item first wrote it. THE FIX GOES IN THE CONVERTER, NOT IN HIS SETTINGS: the names on that screen are the shelter's own and should not bend to a script. So: map their Category 'Vehicle' to whichever of Vehicle costs or Vehicle Repairs he means - 20 rows, and the two are not the same thing, so ask; map 'Police protection' to 'Police Protection'; and add the two government rows by description override to 'Government Fees' exactly. THEN READ THE WHOLE LIST BACK off Bills -> Settings and diff it against KIND_FOR_CATEGORY before the dry run, rather than assuming the rest match: the four above are only the ones visible in one screenshot. HIS ANSWER 2026-12-11: 'All costs except fuel go there for vehicles' - so their Category 'Vehicle' maps to 'Vehicle costs'. READ BACK FROM THE FILE, that is 19 of the 20 rows and 23,370 of the 23,870 THB: four tyres at 9,500, parts, oil changes, servicing on the Dmax, chains, brake pads, inner tubes and labour. THE TWENTIETH IS THE ANNUAL LICENCE FEE, 500 THB, and it is the one he asked about. TWO THINGS WORTH KNOWING BEFORE THE MAPPING IS WRITTEN. FIRST, every one of the 19 is a part, a tyre, oil, servicing or a repair, so NOTHING in this upload would land in 'Vehicle Repairs' - he has a kind this file will not use, and if he meant Repairs to take the repair rows then the split has to come from the description rather than from their Category. SECOND, the licence fee: recommend GOVERNMENT FEES, because the reason that kind exists is that a statutory payment with a deadline was invisible - the land tax sat under 'Unclassified' and cost 2,465 THB in penalty and late interest - and an annual vehicle licence has exactly that risk, while burying it among oil changes hides the deadline. The cost of moving it out is 2% of the vehicle total, so the truck's running cost is still readable without it. MOVED TO #blimp 2026-12-11, grooming #bbase on his reading that it holds 'tasks out of sequence and potentially tasks that don't belong'. scripts/bills-import-convert.mjs is the converter, which is #blimp's. It is also the one prerequisite of #blimp's first task, so it belongs immediately before it. PROGRESS 2026-12-11 (PR #2291): Vehicle -> Vehicle costs and Police protection -> Police Protection amended in the converter map and the dry-run catalogue. NOT DONE: the two government rows by description override to Government Fees, and reading the full list back off Bills -> Settings.",
       "done": "2026-12-12"
     },
     {
+      "id": "t14",
       "text": "Load the spreadsheet as bills: category, supplier, amount, and the date with its precision",
       "done": "2026-12-12"
     },
     {
+      "id": "t15",
       "text": "Make the bills importer read <out>.no-name.csv (the converter writes it beside the import file) and set no_name_on_receipt = true on those rows; src/lib/bills/import.ts rejects added columns, so the flag cannot ride in the import CSV",
       "detail": " MOVED TO #blimp 2026-12-11, grooming #bbase on his reading that it holds 'tasks out of sequence and potentially tasks that don't belong'. This changes src/lib/bills/import.ts. #bbase is the DATA that has to exist before the import; the importer itself is #blimp.",
       "done": "2026-12-12"
     },
     {
+      "id": "t16",
       "state": "buildable",
       "since": "2026-12-11",
       "text": "Import the readings the spreadsheet DOES hold - 45 rows with both meter faces, 89 with a unit count",
       "detail": "SPLIT OUT 2026-12-11 and buildable today, which is the useful half of his answer. The meter NUMBER waits on the invoices, but THE READINGS ARE ALREADY IN THE HISTORY: of the 156 utility rows, 45 carry both meter faces (an opening and a closing), 89 carry a unit count with no faces, and 22 carry neither. THAT IS EXACTLY THE SHAPE 0516 WAS WRITTEN FOR - meter_readings.opening, .closing and .units are each nullable, and the migration's own comment says so: 'opening/closing/units are each nullable because the shelter's history holds \"8 units used\" with no meter faces; a row must hold a closing reading or a unit count.' So the importer can populate meter_readings from the descriptions as it loads the utility bills, rather than leaving the table empty until somebody types readings off 156 photographs. THREE DESCRIPTION FORMS TO PARSE, all present in the file: 'meter X read <date>, Y read <date>, N units used @rate = total'; 'meter X to Y = N units'; and 'water: meter X on <date>, previous Y on <date>, N units'. A row that parses to neither a closing reading nor a unit count is left without a meter_readings row, which the schema permits - a bill with no reading simply has no row. The row hangs off the ACCOUNT, and the account's meter number stays null until the invoices arrive, so nothing here is blocked by the task above. MOVED TO #blimp 2026-12-11, answering his question of how these three items relate. THE DIVIDING LINE: #mtred owns the SCREEN where somebody types a reading from now on; pulling two years of readings out of the spreadsheet descriptions happens INSIDE THE IMPORT, as each utility bill is created, so it is the importer's job and it belongs beside the other 'parse their column into our column' tasks rather than in a feature of its own."
     },
     {
+      "id": "t17",
       "text": "Dry run the real file and show no row rejected for an unknown or ambiguous place or account",
       "detail": "The proof this item is finished, and it is the same dry run #blimp task 7 wants. kindUnknown rejections are #bcats's to clear, not this item's. MOVED TO #blimp 2026-12-11, grooming #bbase on his reading that it holds 'tasks out of sequence and potentially tasks that don't belong'. A dry run of the importer over the real file is the importer's own proof, and it sits beside #blimp's converter preview rather than in the base data.",
       "done": "2026-12-12"
     },
     {
+      "id": "t18",
       "text": "Get access to the Drive of bill photographs: photo_filename is empty on all 1,133 rows and only 26 name an image anywhere, so how they are matched depends entirely on how that Drive is arranged",
       "state": "person",
       "since": "2026-12-11",
       "detail": "MOVED HERE FROM #bbase 2026-12-11. It sat on the base-data item, where it was the first open task and so made that whole item read as blocked, while the work that actually needs the photographs is on THIS item - joining each image to its row by date, supplier and bill number. Lutan said 2026-12-11 'I'll ask again for access to the drive', so it is with whoever grants it rather than with him. The agreed filename format is YYMMDD-Supplier Name-bill number, which is his SPECIFICATION for how they are to be stored, not an observation of how they are stored today - nobody has seen the Drive. Do not plan the join around it until the Drive has been looked at."
     },
     {
+      "id": "t19",
       "text": "Join each image to its row by DATE, SUPPLIER AND BILL NUMBER - not by amount; the filename carries no amount",
       "state": "buildable",
       "since": "2026-12-10",
-      "blockedBy": "blimp.2",
+      "blockedBy": "blimp.t18",
       "detail": " CORRECTED 2026-12-11: this read 'by date and amount', which predates #bldat settling the filename shape as YYMMDD-Supplier Name-bill number. THE AMOUNT IS NOT IN THE FILENAME AT ALL, so a join on it cannot work; the three parts that are there are the date, the supplier and the bill number, and the bill number is the part that matters because 117 date-and-supplier groups repeat. Also needs the Drive access #bbase is chasing - nobody has been able to look at the folder, so whether the files really follow that convention is still unknown (#bldat). THE SAME PROBLEM WAS ALSO FILED SEPARATELY AND IS FOLDED IN HERE, 2026-12-11: 'NOT ONE of the 1,133 rows carries a photo_filename, so the upload would create 1,133 bills with no photograph attached.' That was the statement of the problem and this is the work that answers it - two tasks for one job, which is what made these items read longer than they are."
     },
     {
+      "id": "t20",
       "text": "A by-hand path for the 117 rows with no full date - the figure was 78 and the real file says 117",
       "state": "buildable",
       "since": "2026-12-10",
       "detail": " CORRECTED 2026-12-11: the text said 78 rows. MEASURED ON THE REAL FILE (#bldat, 2026-12-10): of 1,133 bills 1,016 carry a full dd/mm/yyyy date and 117 DO NOT - 77 say 'not legible', 33 give a month only, 6 a year only, 1 is blank and 1 is a day and month with no year. So the by-hand pile is 117, not 78."
     },
     {
+      "id": "t21",
       "text": "Tally what had to be fixed, split into what the next person could do differently and what the receipt made impossible",
       "state": "buildable",
       "since": "2026-12-11",
       "detail": "Lutan 2026-12-11: he wants to feed it back to the two people who did the categorising. Grow bills-import-convert.mjs's report.txt a tally section; it already keeps a problems map, a noSupplierName count and an unplaced.csv with reasons. Counts and a few examples only - the rows are financial data and the repo is public, so the forwarded copy goes on the Desktop. Group A (avoidable): 44 shops written more than one way across 425 bills, 156 bills naming a place not a shop, 94 naming an address, 77 rows with no date, 70 utility bills with the month unwritten, one TOTAL row. Group B (not their fault): 24 unreadable photographs, 11 utility addresses that cannot be placed, and the two category names OUR routing refuses. PART DONE 2026-12-11 (bills-supplier-map PR): report.txt now prints both groups, counted from the data, for everything except the 44-shops line (needs the filled map, task above) and the two category names. Still to do: those two, and the forwarded copy on the Desktop. MOVED TO #blimp 2026-12-11, grooming #bbase on his reading that it holds 'tasks out of sequence and potentially tasks that don't belong'. A retrospective on how the import went, so it belongs at the END of #blimp, not in the data that precedes it.",
-      "blockedBy": "blimp.4"
+      "blockedBy": "blimp.t20"
     },
     {
+      "id": "t22",
       "text": "Fix load-suppliers.mjs's stale UAT guard - line 24 still says 'There is no UAT database yet', untrue since 2026-11-06 - and its line 28 sanity check, which accepts only the production ref or a dev url",
       "detail": "Blocks the UAT rehearsal entirely: without it the 63 suppliers and 11 branches cannot be put on UAT, so every bill row would be rejected for an unknown supplier. UAT has had its own Supabase project since 2026-11-06 and has been live at uat.lannacare.org since 2026-11-08.",
       "done": "2026-12-12"
     },
     {
+      "id": "t23",
       "text": "Upload the supplier list into UAT - the 63 suppliers and their 11 branches, on UAT's own shelter id - so the bills rehearsal has the base data the import joins to",
       "detail": "HIS INSTRUCTION 2026-12-12, replacing a full production restore (#uatrf, which he parked the same day): \"we can replicate our steps in UAT to set it up (suppliers upload and a few bill types hand added)\". THE SPLIT: the SUPPLIERS are a script run (this task), the BILL KINDS are four he adds by hand in Bills -> Settings. THE FOUR KINDS, with their parents, read from scripts/bills-import-dryrun.mjs:31 which already models the intended shape - 'Vehicle costs' (top level), 'Fuel' (CHILD of Vehicle costs), 'Vehicle Repairs' (CHILD of Vehicle costs), 'Police Protection' (top level). 'Other' is the fifth name in KINDS_TO_ADD but 0416 already seeds it for a new shelter, so it should be there; check rather than assume. SPELLING IS LOAD-BEARING AND INCONSISTENT: bills-import-convert.mjs:36 says 'Exact labels: the importer matches names exactly', and the labels are 'Vehicle costs' (small c), 'Vehicle Repairs' (big R), 'Police Protection' (both big), 'Fuel'. Three of these are what blimp.1's 36 rejected rows are about. BLOCKED ON THE STALE GUARD: load-suppliers.mjs:24 still refuses --env uat, and its line 28 accepts only the production ref or a dev url. UAT is also its own shelter id, so the suppliers must be created there, not copied.",
       "done": "2026-12-12"
     },
     {
+      "id": "t24",
       "text": "Load batch one (977 shop and vet bills) into UAT",
       "done": "2026-12-12",
       "detail": "Loaded 2026-12-12: 977 bills, 0 rejected, total matches the file. 748 named, 9 with VAT. Batch two (156 utility bills) waits on the properties (#bbase). No photographs: the file names none."
     },
     {
+      "id": "t25",
       "text": "Rehearse the production load on UAT: mirror production suppliers, reload the bills, read them back",
       "done": "2026-12-12"
     },
     {
+      "id": "t26",
       "text": "Lutan reviews the shape of the bills before any production load - either on uat.lannacare.org (Bills) or from the spreadsheet of all 977 read out of UAT on 2026-12-12 (Desktop, UAT-bills-for-review-FINANCIAL-DATA.xlsx: one row per bill with type split into parent and leaf, plus a by-type sheet)",
       "state": "lutan",
       "since": "2026-12-12"
     },
     {
+      "id": "t27",
       "state": "buildable",
       "since": "2026-12-12",
-      "blockedBy": "bdsln.1",
       "text": "Split the upload file's Description column into bill lines where possible",
       "detail": "HIS ASK, 2026-12-12: 'can we take the description field and split that into the bill line items where possible. It currently sits in the description field.' MEASURED THE SAME DAY on the shelter's own file (shelter-receipts-2024-2026, financial data, stays in .local/; counts only): of 1,133 rows 882 carry a separator - 627 a comma, 131 a plus, 121 a slash - and 167 carry a quantity (x2, chin, thung, kg). On commas alone, 241 split into two parts, 159 into three, 83 into four, 56 into five and 88 into six or more. Median description 77 characters, longest 387, and exactly one row has no description. WHERE IT IS REALLY LINE ITEMS, WHICH IS THE 'WHERE POSSIBLE': Meds 300 of 342, Food 227 of 260, Building and hardware 75 of 92, General supplies 46 of 69, Vehicle 14 of 20 - roughly 662 rows. WHERE A SEPARATOR MEANS SOMETHING ELSE AND SPLITTING DESTROYS DATA: the 156 utility bills show 143 with a separator and NOT ONE is a line item - those commas carry the month and the meter faces, which is the two years of readings blimp.1 imports - and Fuel (55 of 159) and Police protection (16 of 16) are one payment apiece with a comma in the wording. So the splitter runs BY CATEGORY. TWO RULES THAT ARE NOT NEGOTIABLE: the note keeps the full original text, so a wrong guess loses nothing and can be read back; and a line with no money figure gets no amount, so the lines will not sum to the bill - expected, and what the totals view is for. ONE CONSTRAINT ON WHERE IT RUNS: the lines cannot ride in the import CSV, which takes nine fixed columns and rejects extras (the lesson behind this item's own no-name task), so it is a sidecar file beside the import file as .no-name.csv and .vat.csv already are, or it runs server-side in the importer. Blocked on bdsln.1 because there is nowhere to put a line until general bills have lines. SUPERSEDED 2026-12-12 for the totals: lines that fall short of the bill get an Unallocated line for the difference, and lines may not exceed the total (see #bdsln)."
     },
     {
+      "id": "t28",
       "state": "buildable",
       "since": "2026-12-12",
       "text": "Run the splitter over the UAT load first, once the structure is released",
       "detail": "HIS INSTRUCTION, 2026-12-12: 'Yes we can run it over the UAT load before we hit production after we do the structure and release it.' The 977 are ALREADY on UAT (this item's own task 24, done 2026-12-12), so there is a real body of bills to split without touching production. TWO THINGS THAT SET THE TIMING, read from scripts/deploy.mjs rather than assumed: UAT refuses unreleased release notes (its line 59), and UAT is deployed on every release (release-procedure step 6) - so the structure reaches UAT with the next release after it merges, which is what 'release it' means here, not a deploy of its own. A test or UAT deploy is Claude's to run (decided 2026-11-28), production is Lutan's. WHAT TO READ BACK, not just that it ran: how many bills got lines, how many lines each, how many lines carry an amount, and that the 156 utility bills got NONE. Then read a handful on the screen the way a person would. The figures to compare against are in the split task.",
-      "blockedBy": "blimp.7"
+      "blockedBy": "blimp.t27"
     },
     {
+      "id": "t29",
       "state": "buildable",
       "since": "2026-12-12",
       "text": "Load the 977 general bills into production - after the structure, and after the UAT rehearsal",
-      "blockedBy": "blimp.8",
+      "blockedBy": "blimp.t28",
       "detail": "THE LOAD ITSELF HAD NO TASK: the review before it and the reconciliation after it were both written down, and the step between them was not. It is blocked on #bdsln's splitter (bdsln.4) by Lutan's decision of 2026-12-12 - 'the structure has to be built before the upload is done' - so the bills arrive with their lines on them and are never revisited. The 2026-12-12 rehearsal proved the LOAD; the rehearsal this now waits on proves the SPLIT over those same UAT bills, by his instruction of 2026-12-12. What this waits on is the structure and that run, not the data. CONFIRMED BY LUTAN 2026-12-12, asked outright whether to load now and split later: 'No the load can wait' - and he was told first that the structure had become a programme and that the queue in front of this had grown twice in an hour. So this wait is a decision taken with its cost in view, not a drift, and #bldat's deadline is no argument against it: that fix has shipped (upload.ts:103 and :111). REAFFIRMED 2026-12-12: 'I'd prefer to delay the load and get it all correct.' WHAT THE LOAD WAITS FOR IS BOUNDED, AND THE BOUNDARY IS WRITTEN DOWN HERE SO 'all correct' CANNOT GROW BY INFERENCE - measured 2026-12-12, the one bill path (#bdsln) is the ONLY structural work it waits for. It does NOT wait for: #skind's multi-select, which narrows pickers and changes no loaded row; #kmove, because a bill records its kind and never its parent, so a regroup redraws every past bill with no migration and is instantly reversible (measured on the item itself); #mtred, which has SHIPPED - meter_readings (0516) plus the utilities page and actions that read and write it; #orgcl, whose own text says it does not retrofit the past because the 977 have no visits to attach to; and #bldat, whose deadline is met (upload.ts:103 and :111). If a later session wants to add a gate to this load, it needs a reason of the same kind: that the bills would land in the wrong shape and have to be touched again."
     },
     {
+      "id": "t30",
       "text": "Decide where the 20 bills typed 'Vehicle costs' belong, now it is a parent that holds no bills",
       "detail": "Lutan 2026-12-12: sort them by description. 19 are Vehicle Repairs, 1 Vehicle Fees, on UAT and in the converter. Re-run the converter before the production load: the file written earlier still says Vehicle costs.",
       "done": "2026-12-12"
     },
     {
+      "id": "t31",
       "state": "buildable",
       "text": "Reconcile the load against the quarantine ceiling measured 2026-12-11: 173 general bills, 288,339 THB, 6.2% of the file's 4,631,478",
       "since": "2026-12-11",
@@ -1017,26 +1213,31 @@
   ],
   "mtred": [
     {
+      "id": "t1",
       "state": "buildable",
       "text": "Decide and record the shape: columns on bills, or a meter_readings table of its own (its own table if a property is ever read between bills)",
       "done": "2026-12-10"
     },
     {
+      "id": "t2",
       "state": "buildable",
       "text": "Schema half: somewhere to hold an opening reading, a closing reading, a unit count and the period, tied to the bill and its bill_account",
       "done": "2026-12-10"
     },
     {
+      "id": "t3",
       "state": "buildable",
       "text": "App half: the fields on the utility bill form, and the figures surviving a round trip",
       "done": "2026-12-11"
     },
     {
+      "id": "t4",
       "state": "buildable",
       "text": "One report: consumption per property over time",
       "done": "2026-12-11"
     },
     {
+      "id": "t5",
       "state": "event",
       "since": "2026-12-11",
       "text": "The meter numbers come off the invoice photographs - his answer, so this waits on the invoices, not on the shelter",
@@ -1045,37 +1246,44 @@
   ],
   "shcon": [
     {
+      "id": "t1",
       "done": "2026-12-11",
       "text": "Read the bills, deliveries and stock paths first, where three seeds are already known, and write one line per constraint: file, what it demands, what it refuses, whether it looks necessary FOURTH SEED, from Lutan 2026-12-10: an event's advertising artwork cannot be attached while the event is being created, because the gallery hangs off the saved record - so he saves, goes back in and edits. Look for the same shape wherever a file or a child record can only be added after a parent is saved",
       "since": "2026-12-10"
     },
     {
+      "id": "t2",
       "text": "Widen to clinic visits, maintenance jobs, placements and the resident lifecycle: anything that will not save without a prior record, a reference or a parent",
       "since": "2026-12-10",
       "done": "2026-12-11"
     },
     {
+      "id": "t3",
       "state": "lutan",
       "text": "Go through the inventory in a guided session, one at a time, and rule on each",
       "since": "2026-12-10"
     },
     {
+      "id": "t4",
       "state": "buildable",
       "text": "File each ruling that needs work as its own backlog item, as #bkind was; build no fixes under this item",
       "since": "2026-12-10",
-      "blockedBy": "shcon.1"
+      "blockedBy": "shcon.t3"
     }
   ],
   "dtreq": [
     {
+      "id": "t1",
       "text": "Audit every date input in src/: is it required, does it default, does the default match the rule? Record all three per field, and do not change anything yet",
       "done": "2026-12-11"
     },
     {
+      "id": "t2",
       "text": "Apply the rule to the breaches in docs/date-inputs-audit.md (A, B, D)",
       "done": "2026-12-12"
     },
     {
+      "id": "t3",
       "state": "decision",
       "by": "lutan",
       "text": "Rule on section C of docs/date-inputs-audit.md: optional-by-meaning dates (event end, prescription/diet end, microchip, shelter friend, appeal deadline, drive close, clinic report, delivery earlier date, maintenance due) and the linked-visit prefill",
@@ -1084,20 +1292,24 @@
   ],
   "tnstl": [
     {
+      "id": "t1",
       "text": "Sample /api/version on all four hosts for an hour and record the spike rate",
       "done": "2026-12-10"
     },
     {
+      "id": "t2",
       "text": "Sample across a whole day before any config change",
       "done": "2026-12-12",
       "detail": "RAN 2026-12-10 20:44Z to 2026-12-11 18:26Z: 435 of 480 ticks, 1,740 requests, 22 of 24 local hours, ZERO failures. Ended early because the laptop restarted overnight, and release 0.56.0 restarted the three Pi app services at about 14:00Z, so it is two segments - but both effects are small next to what it settles. Data in .local/tnstl/day-2026-12-11.csv. Answer: no time-of-day effect, no recurrence, not a shared hop, not this PC."
     },
     {
+      "id": "t3",
       "text": "Find why four sites on ONE Pi, through ONE tunnel, differ three-fold - cooperjaidee ~270ms against uat ~830ms, with production at ~640ms and a minimum of 83ms",
       "detail": "THIS REPLACES THE RETIRED 'restart cloudflared, then http2' TASK, which aimed at a shared-hop cause the sample disproves. The spread is stable across both segments and every response is BYPASS on a route that reads nothing, so it is per-site request handling: four Next.js builds on one box, differing in what each does before answering. Worth knowing before optimising anything: production is 2.4x the product site on a route that does no work, and its own floor is 83ms, so the 640ms median is not a physical limit. Measure with the machine load beside every figure, and never while a stream is building (CLAUDE.md). ANSWERED 2026-12-12 BY THE BURST: the spread is the per-host cold Supabase lookup and it DISAPPEARS when warm (96/142/82/83ms against 564/278/666/901 cold). Not per-site request handling after all.",
       "done": "2026-12-12"
     },
     {
+      "id": "t4",
       "text": "Decide whether the Worker's 60-second shelter-lookup cache should be longer, knowing a longer TTL delays a newly added host going live",
       "state": "buildable",
       "since": "2026-12-12",
@@ -1106,232 +1318,277 @@
   ],
   "phorg": [
     {
+      "id": "t1",
       "text": "Cache the unsized original on disk for a public file",
       "detail": "Give the original its own cache key so serve-photo.ts lines 170 and 220 no longer require a width. Fixes mail, /login and share cards together. Never by giving the logo a width: Drive's thumbnailer loses the alpha.",
       "state": "buildable",
       "since": "2026-12-10"
     },
     {
+      "id": "t2",
       "text": "Decide whether /api/shelter-logo may be edge-cached while a website is locked",
       "detail": "A cache decision about a locked site, so write it down rather than slip it in. The route is public by the 2026-12-09 ruling and bound to one file id per shelter.",
       "state": "buildable",
       "since": "2026-12-10"
     },
     {
+      "id": "t3",
       "text": "Prove it: the same unsized URL under 200ms on the second ask, and a logo that renders at once in a desktop mail client",
       "state": "buildable",
-      "blockedBy": "phorg.1",
+      "blockedBy": "phorg.t1",
       "since": "2026-12-10"
     }
   ],
   "bbase": [
     {
+      "id": "t1",
       "text": "Split the upload in two: the 977 shop and vet bills first, the 156 utility bills held back",
       "done": "2026-12-11"
     },
     {
+      "id": "t2",
       "text": "Schema PR: a 'no name on the receipt' flag on general_bills, so an empty supplier can mean two different things",
       "detail": "His decision of 2026-12-11. general_bills.account_id is already nullable, so a bill with no supplier works today - but empty means both 'nobody has looked yet' and 'somebody looked and the receipt has no name on it', and nothing can tell them apart. One boolean column, not null default false, additive and harmless to code that does not know about it, as the house rule asks. Keep it to general_bills: a utility bill with no account is a different thing and must not be swept in. Decide in the PR whether it also wants a date and a person, which would answer 'who looked, and when' - cheap now, awkward to add later.",
       "done": "2026-12-11"
     },
     {
+      "id": "t3",
       "text": "Teach the converter the dispositions, and give the bills list a no-supplier filter so his queue exists",
       "detail": "The map file has grown a disposition column. Today scripts/bills-import-convert.mjs only substitutes a supplier name, so it has no way to say 'this row does not import, a person will type it'. It needs: a named supplier as now; the literal Ad Hoc Supplier, which is an ordinary supplier row and needs creating like any other; and quarantine, where the row is left out of the import file and listed separately with its photograph reference so someone can work through it in the bills inbox. 209 of 975 rows take the third path, so this is not an edge case - it is a fifth of the file, and the converter's report has to count it honestly rather than showing it as a rejection. HIS DESIGN, ANSWERED 2026-12-11, IS SIMPLER THAN THE ONE OFFERED AND MOSTLY ALREADY SUPPORTED: 'quarantined bill will be items where we load the image in but leave it untagged to a supplier, I'll then go through each one in the queue and associate a supplier to it'. So the bill DOES import, with its photograph, carrying no supplier - it is not skipped into the inbox as was proposed, and the converter's report should not count it as a rejection. Checked against the code the same day: account_id is nullable on bills_inbox and maintenance_bills and 0305's own comment says 'An Other bill is a row here with premises_id and account_id null', so a bill with no supplier is a first-class state and needs nothing built; src/app/bills/actions.ts already writes account_id on an existing bill, so tagging one later needs nothing built either. THE ONE MISSING PIECE IS THE QUEUE: src/app/bills/general/page.tsx reads no searchParams and has no filter at all, so nothing can list the bills that have no supplier. That filter is the whole of the new work his answer asks for, and it is far less than skipping 173 rows into the inbox would have been.",
       "done": "2026-12-11"
     },
     {
+      "id": "t4",
       "text": "The queue itself: filter the general bills list to no supplier and not flagged, and put the tickbox on the inbox card",
       "done": "2026-12-11"
     },
     {
+      "id": "t5",
       "text": "Leave bill_accounts.kind_id null on all 63 suppliers, or Makro vanishes from the dropdown on a cleaning-products bill",
       "detail": "His Makro question turned up a dependency that DOES exist, in a place neither of us was looking. bill_accounts has an OPTIONAL kind_id (0305), and src/app/bills/BillsInbox.tsx narrows the supplier dropdown by it: accountChoices keeps an account only when !a.kindId || a.kindId === kindId || a.kindId === kind.parentId || it is already selected (lines 258-262). So an account with its kind set to Food is SILENTLY ABSENT when someone files a cleaning-products bill - no message, nothing to click, exactly the fault CLAUDE.md describes as coming out of nowhere. That is his Makro worry precisely, and it is live today. TWO THINGS THAT MAKE IT MANAGEABLE RATHER THAN URGENT: it is opt-in, so leaving kind_id null on every account created for these 63 suppliers avoids it entirely; and the IMPORT does not apply that filter at all - src/lib/bills/import.ts matches an account by label alone - so the 977-bill upload cannot be affected either way. The rule for the creation task: kind_id stays null unless a supplier genuinely sells one kind of thing and somebody asks for the narrowing. Worth a second look at whether that silent narrowing should say something on screen, which would be a change to the inbox rather than to the data.",
       "done": "2026-12-11"
     },
     {
+      "id": "t6",
       "text": "Create the suppliers and their branches, then run the Match old suppliers tab over the old typed names",
       "detail": "#slocn shipped the tab on 2026-12-10: it groups the old typed supplier names by shop and suggests the branch from the branch number on the receipt. Watch the one fault it recorded: a login holding only `bill_sites` cannot read supplier names, so its branch pickers come up empty.",
       "done": "2026-12-11"
     },
     {
+      "id": "t7",
       "text": "Run scripts/load-suppliers.mjs --env production on the filled map (dry run first), then press Match old suppliers over the old typed names",
       "done": "2026-12-11",
       "detail": "RUN BY THE PLANNER ON PRODUCTION, 2026-12-11. Dry run clean, then applied, then read back: 63 suppliers and 11 supplier_locations are there and a re-run creates nothing. THREE THINGS THE NEXT PERSON NEEDS. (1) THE FILLED MAP IS .local/bills-journey-PERSONAL-DATA/suppliers-YOUR-NAMES-FINANCIAL-DATA.csv - 65 pairs, 11 of them with a location. The file named after the converter (bills-import-...csv.suppliers.csv) is the UNFILLED template, and readPairs() returns 0 pairs from it, which the loader reports as a CLEAN DRY RUN WITH NOTHING TO CREATE - a silent nothing, not an error. (2) SHELTER_ID was unset, as this task recorded, and is now IN .env.deploy.production (Lanna on production, d72f9b22-44b3-4b09-a6bf-db6d525c65f4). It was read from the database with kennel-tags.mjs --shelter lanna, which prints the resolved shelter and its id; check-shelter-settings and populate-shelter-settings print the key but not the id. Put in the file rather than passed in a shell so the next run cannot hit the same wall. (3) THE MATCH OLD SUPPLIERS PRESS HAS NOTHING TO MATCH: production holds ZERO bill_accounts rows (bill-tables-counts, 2026-12-11), so the premise that each OLD bill_accounts row needs pointing at its branch is not true on production, and nobody should be asked to press it. The real consequence is for the import: every account it names has to be created by it, and a supplier-only row needs a bill_accounts row whose supplier text equals the supplier name. suppliers reads 74 in total, not 63 - eleven rows predate this load and come from elsewhere."
     },
     {
+      "id": "t8",
       "text": "Count what production actually holds, and make it repeatable: premises, bill_kinds, bill_accounts, suppliers, supplier_locations",
       "done": "2026-12-11",
       "detail": "No read-only check names any of these five, so the counts cannot be stated today without an ad-hoc production read, which is refused. Add one named check to scripts/lib/readonly-checks.mjs (counts only, live vs archived) so this item can be measured rather than argued. 13 live suppliers is the one figure that can be read today, from supplier-vendor-rows."
     },
     {
+      "id": "t9",
       "text": "Land tax has no bill kind and no reminder, and the one in the file was paid 40% late",
       "done": "2026-12-11",
       "detail": "ANSWERED BY LUTAN, 2026-12-11: 'Let's create a type called government fees' - a new bill kind, not a seventh child of Utilities as recommended. HIS ANSWER IS BETTER THAN THE RECOMMENDATION AND THE REASON IS MEASURABLE: a utility row MUST declare covers_month (import.ts rejects monthMissing), and an annual land tax bill covers no month, so the recommended shape would have rejected the row. A kind the code has never heard of falls through to PLAIN in tailoringOf() - route general, premises OPTIONAL, account OPTIONAL - so a Government fees bill can still name its property, which is what the per-property question wanted, without the utility machinery. TWO ROWS IN THE FILE, 8,698 THB: the land tax (8,198, their Category 'Unclassified') and the Dmax's annual licence (500, their Category 'Vehicle'). The converter maps by Category and neither of those is government-shaped, so THESE TWO ROWS ARE MAPPED BY HAND - trivial at two rows, but it must be written down or they land as Other and Vehicle. NOT THIS: electricity reconnection fees (ค่าธรรมเนียมต่อไฟ) are part of an electricity bill and stay utility; a search for 'fee' catches six of them."
     },
     {
+      "id": "t10",
       "text": "Settle the branch names for the eight suppliers that have branch candidates",
       "done": "2026-12-11",
       "detail": "He filled the sheet the same day and answered every row with a SUBURB rather than a shop identity - Hang Dong, Mae Hia, Mae Wang, Suthep - which is consistent with the suburb decision taken an hour earlier. Applied: 66 receipt strings carry a branch, and the import will create 65 supplier-and-branch rows, the largest being Pet Mart, Hang Dong (69 bills), Makro, Mae Hia (49) and PT Petrol, Hang Dong (19). TWO THINGS THAT FOLLOW AND ARE HIS TO SETTLE OR ACCEPT. (1) ONE CONTRADICTION: Mr DIY branch 00048 is answered twice, 'Hang Dong' on one row and 'Mae Hia' on another - same branch number, two suburbs, so one of them is wrong. (2) NAMING BY SUBURB MERGES PHYSICALLY DIFFERENT SHOPS. Pet Mart's Ratchaphruek and San Phak Wan branches are both in Hang Dong, so they become ONE location; so do PT Petrol's 01841 Hang Dong 7 and 02121 Hang Dong 8. That may be exactly what he wants - the suburb is what an operator recognises - but it means per-branch spend is no longer separable, and the branch CODES the receipts carry (00005, BPM15, 01841) are discarded rather than kept. Worth one line from him: accept the merge, or keep the code in branch_code so the rows stay distinct while the label still reads by suburb. A SCRIPT NOTE WORTH KEEPING: the first apply silently missed 27 strings because the no-branch rows store an EMPTY STRING and `?? ` only falls back on null or undefined. Use `||` for a field that can be empty."
     },
     {
+      "id": "t11",
       "text": "Give suppliers a Type column, and the map a Type to fill",
       "done": "2026-12-11",
       "detail": "His own field, nine values on 79 suppliers: Vet, Pet Supplies, Medication, Shelter Supplies and Food, Petrol, Hardware Supplies, Food, Police Protection, Other. suppliers has no such column - only delivery_method was ever added (0369). Not bill_kinds under another name: they overlap, but Vet is a kind of supplier with no bill category, and a bill's kind is what was bought rather than who sold it. A schema PR of its own first, then the column in suppliers.csv and the workbook. It answers 'what do we spend at vets', which nothing can answer today. PARKED 2026-12-11 pending the task above: the measurement says the column duplicates the bill kind, which is already on every row and answers the spend question better. Do not build it until he says the Type column is wanted. SUPERSEDED AND CLOSED 2026-12-11 BY #skind, his own design: 'a multi select dropdown with the types that can be selected for a vendor so Makro could be two'. THIS TASK ASKED FOR A SINGLE Type COLUMN, which is exactly the too-narrow option that caused #bkmak - one type per supplier hides it from every other kind of bill. His multi-select is what this task should have said, it is filed as #skind in Next up, and the map does not need a Type column filled by hand because the kinds belong on the supplier record rather than in the import."
     },
     {
+      "id": "t12",
       "text": "Derive the required rows from the shelter's own file: every distinct place and account string the 1,133 rows name, with counts",
       "done": "2026-12-11"
     },
     {
+      "id": "t13",
       "text": "Give the converter two map columns and two review sheets - a distinct supplier list and a distinct supplier/location list",
       "done": "2026-12-11"
     },
     {
+      "id": "t14",
       "text": "Propose the map automatically, so the review sheets have something in them: supplier side by Thai legal name, branch side properly",
       "done": "2026-12-11"
     },
     {
+      "id": "t15",
       "text": "Round 2 of the review on the single list, plus the address research",
       "done": "2026-12-11"
     },
     {
+      "id": "t16",
       "text": "Round 3: confirm the address shortlist, name the Hero Dog wholesaler, and fix the Type vocabulary",
       "done": "2026-12-11",
       "detail": "He answered on the sheet itself, in a 'My Notes' column he added to the Address shortlist. Nine rows answered, and the eleven the sheet had marked 'already answered by your own file' were applied too - they had been reported as settled but never written into the map. 17 strings named, 46 bills. Naming now covers 53 suppliers and 699 of 975 general bills (72%), up from 51 and 653. Round 4 is on his Desktop as 'Supplier list 4 - your notes applied'. Two of his answers were not taken literally and both are flagged on the sheet: he wrote 'Foscino Pharmacy' where every receipt spells it Fascino, so the list keeps the receipts' spelling; and his 'Same Company' on 338/2 and 491 Ban Kat was applied to the name he had already given that cluster, 'Ban Kat', which the 385/2 question may yet rename."
     },
     {
+      "id": "t17",
       "text": "Round 4: name the Hero Dog wholesaler, settle the Ban Kat cluster's name, and answer the four questions on the Questions sheet",
       "done": "2026-12-11",
       "detail": "He answered on all three sheets of round 5. The Ban Kat cluster is 'Phoemphun' - written on both 385/2 and 497 Moo 5, so the stamp wins over the two printed readings and 12 receipt spellings / 27 bills fold into Phoemphun Phanit, now the 9th-largest supplier in the file. The Hero Dog wholesaler at 200/1 Wua Lai Rd he has 'Asked director', so that moves to a person task. The rest of his notes answered the two big dispositions below."
     },
     {
+      "id": "t18",
       "text": "Round 6: fifteen receipts carrying a real name that has no short name yet, and two questions the dispositions raised",
       "done": "2026-12-11",
       "detail": "He answered all fifteen and THE NAMING IS FINISHED: every one of the 977 general bills now has an answer, 804 named across 64 suppliers and 173 untagged, nothing open. 'Phesatchakon pharmacy' in his wording not mine (5 bills); Pro Fascino folded into Fascino Pharmacy; 'Yes same shop' folding Mae Wang Kan Faifa into Mae Wang Electronics; Permpaisan Electric kept separate; Saha Furniture, Nakhonaek Tools, SN Medical Equipment, Super Lao Shop as suggested; and 'Daeng Dam', dropping the 'Pho Ae' half and taking the tyre shop with it OUT of Ad Hoc Supplier on the shared telephone number. TWO ADDRESSES CAME OUT OF QUARANTINE on his word rather than on any inference: 'Yes same supplier as the Chiang Mai Hod Road' folds 222 M.4 into Mungkorn Metal Sheet, and 'yes same as unnamed one' folds 323 Moo 4 into Itthi Sri Wilai. He named the district office 'Mae Wang district office' and renamed the SAO row 'Nam Bo Luang government admin'. He also chose NOT to name two he could have - Phet Mae Wang and Branch 01534 Mueang Mai both go untagged - which is his own device working as he designed it. Final list: 'Supplier list 7 - FINAL, nothing open' on his Desktop. Seven suppliers still carry no Type, which the Type task below covers."
     },
     {
+      "id": "t19",
       "text": "Whether 'Ad Hoc Supplier' should exist at all, now that untagged is a real state",
       "done": "2026-12-11",
       "detail": "Answered 'Yes, file the flag'. So Ad Hoc Supplier is NOT created: the 32 bills across 16 receipt spellings import with no supplier and the flag set, and they stay out of his queue. Applied to the map the same day - the review file's disposition column now reads 'no-name-on-the-receipt' for them. The supplier list drops from 64 to 63, named bills from 804 to 772, and the queue stays 173. A correction was made in the same breath, because the case put to him had been overstated: there is NO spend-by-supplier report in the app today - general_bills is read in five files and not one groups by supplier - so this decision has no reporting consequence yet and turns entirely on what his queue holds and what the supplier picker offers. And it is cheap to reverse in either direction: one update over 32 rows."
     },
     {
+      "id": "t20",
       "text": "The Hero Dog wholesaler's name, which the director was asked for",
       "done": "2026-12-11",
       "detail": "The director answered the same day: 'Wualai agricultural'. Applied to 200/1 Wua Lai Rd, Hai Ya - 13 bills, 109,520 THB - as Wualai Agricultural, Type Food. 53 suppliers now cover 760 of 975 general bills (78%). The name also turned up a much larger finding, below."
     },
     {
+      "id": "t21",
       "text": "Pull 24 bills and 334,645 THB out of quarantine as Wualai Agricultural, on a description rule rather than a location one",
       "done": "2026-12-11",
       "detail": "Answered 'Yes move the 24 into wualai'. Done, and it had to be done as a DESCRIPTION rule rather than a location one, because all 139 'Chiang Mai' bills share one key: location 'Chiang Mai' AND /hero ?dog|\bHDd/i in the description -> Wualai Agricultural. The rule is written beside the map as supplier-description-rules-FINANCIAL-DATA.json, and the converter task below is what makes it executable. Wualai Agricultural now carries 37 bills; naming reaches 785 of 977 general bills (80%) across 53 suppliers, and the bare word 'Chiang Mai' drops from 139 bills to 115. Counting it exposed a small defect of my own: two receipt spellings carried 0 bills in my working copy where the converter's own suppliers.csv says 1 each (the tyre shop with the traceable phone number, and a 'Hardware shop' whose red stamp reads '...พาณิชย์' - the Phoemphun ending - with two telephone numbers on it). Both corrected, so the review map totals 977 as the import file does."
     },
     {
+      "id": "t22",
       "text": "Decide whether a bottled-gas bill is a general bill from Petrol Stations or a utility bill against a gas account",
       "done": "2026-12-11",
       "detail": "Answered: 'Purchased from a petrol station but bill type is Gas (Utilities). Petrol stations sell gas bottles.' It needs nothing built - bill_kinds already carries 'Gas' as a child of Utilities, seeded in 0305 - and a utility bill does NOT have to carry an account: src/lib/bills/import.ts only rejects an account it cannot find, never a missing one, so the LPG rows can be Gas utility bills against a property with no account number. One wrinkle for the converter: a utility row must declare covers_month (import.ts rejects monthMissing), and a cylinder bought on a day covers no month, so the converter will use the purchase month unless he says otherwise."
     },
     {
+      "id": "t23",
       "text": "Say whether the two near-identical supplier pairs are one supplier each",
       "done": "2026-12-11",
       "detail": "Answered 'Yes, collapse' the same day. 'Petmart' folded into 'Pet Mart' (6 receipt strings, 21 bills) and 'Lanna Vet Group' into 'Lanna Vet' (5 strings, 8 bills). 51 suppliers now, 116 rows on the review sheet, and no near-identical pair is left among his own names - the Matching sheet's spelling check finds none. Pet Mart becomes the third-largest supplier in the file at 69 bills and Lanna Vet the eighth at 35. The collapse forced one Type choice, because he had given the two Lanna Vet rows different Types: it is 'Medicine', and that is measured rather than chosen - all 26 of that supplier's rows carry the shelter's own Category 'Meds & medical supplies', so it is a veterinary drug supplier and not a clinic. Round 5 is 'Supplier list 5 - names collapsed' on his Desktop."
     },
     {
+      "id": "t24",
       "text": "Decide whether suppliers need a Type column AT ALL: it duplicates a vocabulary the bills already carry",
       "done": "2026-12-11",
       "detail": "ANSWERED BY HIM, 2026-12-11, and he got there independently: 'why there is a dependancy between supplier and type, this may be a problem for example at Makro where we can buy food and cleaning supplies from the one supplier'. The same counter-example the measurement had reached an hour earlier, so the Type column is dropped rather than parked. THE HONEST ANSWER TO HIS QUESTION IS THAT NO SUCH DEPENDENCY EXISTS IN THE SYSTEM: suppliers (0335) holds name, phone, email, line_id, messenger_id, whatsapp, address, map_url, notes and the archive columns, and the only column ever added to it since is delivery_method (0369), which is about how an order reaches them. Nothing in src/app/management/suppliers/ groups or filters by a category. The Type column was MINE - put on the round-1 review sheet to help him group 270 spellings, filled in by him at my ask, and then proposed as schema. He was right to push back on it."
     },
     {
+      "id": "t25",
       "text": "#bcats's central warning is superseded by #bkind and has to be corrected before anyone acts on it",
       "done": "2026-12-11",
       "detail": "Found 2026-12-11 while comparing the vocabularies. #bcats, written 2026-12-08, says in capitals that a kind whose route is not utility or general is REFUSED by the import, that food and medicine route to delivery, and therefore that keying their Food supplies or Meds & medical supplies onto the existing food or medicine kinds would reject every one of those rows - 602 of 977 bills. THAT IS NO LONGER TRUE. Lutan's decision of 2026-12-10 (#bkind, docs/decisions/2026-12-10-bill-category-is-not-a-route.md: a rule that a food bill must have a delivery is 'not tenable') made a route an affordance rather than a requirement, and filedAs() now returns 'general' for every route except utility. import.ts's own comment says it: 'A kind usually attached to a delivery, visit or job may still be filed on its own, as a general bill.' So the only destination mismatch left is a utility kind on a general row or the reverse. CONSEQUENCE: scripts/bills-import-convert.mjs's KIND_FOR_CATEGORY, which maps Food supplies onto the existing 'Food' and Meds & medical supplies onto the existing 'Medicine', is CORRECT as written, and #bcats's counter-intuitive advice to give eight of the nine keys names the code has never heard of is no longer needed. Correct #bcats in place rather than deleting the passage, because a session reading the old item would otherwise rename kinds for a reason that has gone away. Only four kinds still need creating: Fuel, Vehicle, Police protection and Other (KINDS_TO_ADD, read from production on 2026-12-10). CORRECTED IN PLACE on #bcats the same day, rather than left as a task: the passage is in capitals and reads as a live warning, so leaving it for later risked a session renaming kinds for a reason that has gone away. Everything in #bcats about exact string matching and reproducing their nine strings character for character is untouched."
     },
     {
+      "id": "t26",
       "text": "Decide the catch-all suppliers: Petrol Stations, and whether the same device answers the 263 bills that name no shop",
       "done": "2026-12-11"
     },
     {
+      "id": "t27",
       "text": "Apply the catch-all device to the 263 bills that name no shop, now that Petrol Stations has proved it",
       "done": "2026-12-11",
       "detail": "Answered in two parts, and the split is his, not a machine's. 'Ad Hoc Supplier' for a receipt that carries no shop name at all - he tagged 'Unprinted cash sale' and 'Unnamed shop', and the whole family went with them, 17 receipt spellings and 32 bills. QUARANTINE for everything else: 'Any that remain unmatched should be quarantined for manual upload and entry', which is 36 spellings and 209 bills, 21% of the file. The distinction he drew is exact: Ad Hoc is where the typist recorded that the receipt has no name, quarantine is where the typist simply gave us nothing to go on, so 'not stated' and 'Faded thermal slip' quarantine rather than folding in."
     },
     {
+      "id": "t28",
       "text": "Decide what happens to the 250 general bills whose Location names no shop",
       "done": "2026-12-11",
       "detail": "Closed by the same answer as the catch-all task above: Ad Hoc Supplier where the receipt has no name printed on it, quarantine for manual entry otherwise. 209 bills quarantine, 32 go to Ad Hoc."
     },
     {
+      "id": "t29",
       "text": "The 117 repeated date-and-supplier groups are real bills, not duplicates - checked on the totals",
       "done": "2026-12-11",
       "detail": "Checked 2026-12-11 at his ask: of the 117 date-and-supplier groups covering 311 rows, compare the AMOUNTS and see whether any look like one bill entered twice. ALMOST NONE DO, and the ones that repeat are repeating for good reasons. Only ONE set shares a date, a supplier, an amount AND a description - three rows of '1 rice 860' - and seven more share date, supplier and amount with DIFFERENT descriptions, of which six are plainly legitimate: two 10.00 water bills at Ban Nong Ha on one day are TWO DIFFERENT METERS (0936 and 0143), three 2,100 bills at Novel on one day are THREE DIFFERENT DOGS (Sing, Sushi, Makam Dang) having the same treatment, and two 1,050 bills are two cats with consecutive receipt numbers 968004 and 968005. THE TWO CANDIDATES ARE BOTH UNDATED AND NEITHER IS DEMONSTRABLE: three 'rice 860' rows and two 'dog food 1 @850' rows, all with 'not legible' in the date, so they group together because they have NO date rather than because they share one - and a shelter buying the same sack of rice at the same price more than once is ordinary. SO NOTHING SHOULD BE DELETED ON THIS EVIDENCE. TWO THINGS WORTH CARRYING FORWARD. First, the bill number in the photograph filename is doing real work: Novel treating three dogs on one day for an identical fee is exactly what date-plus-supplier cannot separate, and 311 rows sit in that position. Second, some descriptions ALREADY carry the receipt number ('Receipt No. 968004'), which is a second source for the same tiebreak and is readable today, without the Drive. TICKED 2026-12-11: this is a CONCLUDED INVESTIGATION, not outstanding work. It was checked, the answer was 'real bills, nothing to delete', and it has been recorded on the item. Leaving a finished finding open is how an item comes to read as though it still has eighteen things to do."
     },
     {
+      "id": "t30",
       "text": "VAT: is there anything to reclaim? If not the gross figure is the right one and nothing changes",
       "done": "2026-12-11",
       "detail": "DECIDED BY HIM THE SAME DAY, 2026-12-11, and he did not need the reclaim question answered to decide it: 'So I would have a flag on the bills page that says includes VAT, the user will enter gross amount and the system will reverse engineer VAT if the field is ticked. I can guarantee all the major shops like pet mart and the agricultur company all charge VAT.' So the shape is settled: the user keeps typing the gross figure, which is what the receipt shows and what left the bank, and the system derives the VAT behind it. The build task carries what measuring it against the real receipts then proved and what it caught."
     },
     {
+      "id": "t31",
       "text": "The director settles which property each utility bill belongs to, from the paper files",
       "detail": "His instruction, 2026-12-11: 'this will have to be looked at by the director, she doesn't understand why there are so many addresses and we will have to look at the files to see', and it waits on Drive access he is chasing again. MEASURED FOR HER THE SAME DAY, because the premise of her question is wrong and that is the useful part: there are NOT many addresses. 156 utility bills carry 34 different pieces of text in one column, and those 34 are THREE DIFFERENT KINDS OF THING - our own property (by house number, by village name, or shortened: '125/30 Moo 12, Pa Daet' and '125/30 M.12' are one place); the UTILITY COMPANY's name ('Ban Nong Ha Village Waterworks', 'Provincial Electricity Authority'), which is who was paid and not where the meter is; and the UTILITY'S OWN BRANCH OFFICE ('PEA San Pa Tong office, branch 00028'), which is THEIR address printed on the receipt. Grouped, it is about five places: Ban Nong Ha 66 bills across 8 spellings, Don Pao / Ban Huai Kaeo 24 across 10, 125/30 Pa Daet 21 across 3, 40 Moo 5 Nam Bo Luang 19 across 4, 125/9 Pa Daet 18 across 3, and 8 bills whose text names only an electricity office so nothing in it says which property. SO THE QUESTION TO PUT TO HER IS NOT 'WHICH ADDRESS' BUT 'FOR EACH BILL, WHICH OF OUR PROPERTIES' - and the meter number on the bill is usually what settles it. One thing the measurement turned up for free: a bill written 'The dog farm, Soi 7, Moo 1, Don Pao' puts their own site at Soi 7 Moo 1 Don Pao, which explains the three vet deposits earlier filed as a transcription artefact - the typist used the shelter's OWN address for transfer slips that carried no shop address. **Proof:** 'Utility addresses - for the director - FINANCIAL-DATA.xlsx' on his Desktop, three sheets: the explanation, the five places, and all 34 pieces of text with what each one actually is. FOLDED INTO THE SINGLE DIRECTOR SESSION TASK 2026-12-11 (its question 1: which property each utility bill belongs to). Kept as a ticked task so its own measurements and wording survive; the open work is the one session, not five.",
       "done": "2026-12-11"
     },
     {
+      "id": "t32",
       "text": "Which house is Ed's, which is the guesthouse, which is Happy Hill",
       "detail": "She named four properties and confirmed Don Pao is the shelter, but could not tell whether Nam Bo Luang is Ed's house or the guesthouse. Three house addresses, three names, no mapping. She has the per-address list of all 156 rows (on Lutan's Desktop); the bills themselves are what will settle it, and they arrive with the image Drive. MOVED HERE FROM #blimp 2026-12-11 ON HIS OWN READING: 'potentially tasks in there that don't belong (things like determine which locations belong to which utility bill)'. HE IS RIGHT - naming the shelter's own properties is BASE DATA, which is this item's whole subject, and #blimp is the importer. It also sat one line away from a near-duplicate here: the task above settles which property each utility bill belongs to, and this one names the houses those properties are. They are the same conversation with the Director and should be asked together. FOLDED INTO THE SINGLE DIRECTOR SESSION TASK 2026-12-11 (its question 2: which house is Ed's, which is the guesthouse, which is Happy Hill). Kept as a ticked task so its own measurements and wording survive; the open work is the one session, not five.",
       "done": "2026-12-11"
     },
     {
+      "id": "t33",
       "text": "The account references themselves, where they are not on the bills already",
       "detail": "The water references came off the receipts, but nothing says the electricity accounts are all there. Overlaps #mtred's meter-number task - take them in one ask, not two. FOLDED INTO THE SINGLE DIRECTOR SESSION TASK 2026-12-11 (its question 3: the account (meter) references where they are not on the bills already - though his answer of 2026-12-11 is that these come off the invoices when they arrive, so this part may answer itself). Kept as a ticked task so its own measurements and wording survive; the open work is the one session, not five.",
       "done": "2026-12-11"
     },
     {
+      "id": "t34",
       "text": "Who is the paint-and-hardware shop at 12 Moo 12, Nong Khwai, Hang Dong?",
       "detail": "The one quarantined receipt with anything traceable on it, checked 2026-12-11 at his ask: 1,380 THB of 80% shade cloth, 20/10/2569, typed as 'Hardware shop, red stamp \"...พาณิชย์\" tel 053-839181, 053-111258'. The first number resolves, in a paint dealers' directory, to a dealer at 12 Moo 12, Nong Khwai, HANG DONG - 25 km from Ban Kat - and the directory lists the proprietor rather than a trading name, so it gives an address and not a shop name. The second number resolves nowhere and the 053-112xxx range is the provincial offices, so it is probably a misread. The shelter does shop in Nong Khwai (Pet Mart at 456 Moo 7, Lanna Vet at 10/1 Moo 11), so a hardware shop there is ordinary. Whoever buys fencing will know the shop. Details, including the proprietor's name, are in .local/bills-journey-PERSONAL-DATA/red-stamp-hardware-shop-PERSONAL-DATA.md - NOT here, because this repo is public and that is a private individual. FOLDED INTO THE SINGLE DIRECTOR SESSION TASK 2026-12-11 (its question 4: who the paint-and-hardware shop at 12 Moo 12, Nong Khwai, Hang Dong is). Kept as a ticked task so its own measurements and wording survive; the open work is the one session, not five.",
       "done": "2026-12-11"
     },
     {
+      "id": "t35",
       "text": "How many of the properties actually get a land-tax bill, and were 2568 and 2569 paid?",
       "detail": "The two halves of the land-tax question his 'government fees' answer does not reach. FIRST, land tax is collected by the LOCAL authority for land in its own area, and the file's six address-derived properties sit in at least four tambons - Pa Daet, Nam Bo Luang, Don Pao, plus Ban Nong Ha and Ban Huai Kaeo whose tambon is not in the file - so there could be up to four bills a year from four offices, and only one is in these receipts. SECOND, only ONE land-tax receipt exists across 2567 to 2569, so the other years were paid with no receipt kept, are not in this batch, or are unpaid. The second matters more than the bookkeeping: the one receipt we have carries 2,465.19 THB of penalty and late interest, 43% on top of the tax, so a year nobody noticed is expensive. **Proof:** a line here saying how many properties are taxed and what happened in 2568 and 2569. FOLDED INTO THE SINGLE DIRECTOR SESSION TASK 2026-12-11 (its question 5: how many properties get a land-tax bill, and whether 2568 and 2569 were paid). Kept as a ticked task so its own measurements and wording survive; the open work is the one session, not five.",
       "done": "2026-12-11"
     },
     {
+      "id": "t36",
       "state": "person",
       "since": "2026-12-11",
       "text": "ONE session with the Director over the paper files - four questions and a list of months to look for",
       "detail": "COLLAPSED FROM FIVE SEPARATE TASKS, FOUR OF WHICH SURVIVE AS QUESTIONS 2026-12-11, on his reading that this item holds 'tasks out of sequence and potentially tasks that don't belong'. HE NAMED ONE OF THEM AS THE EXAMPLE - 'things like determine which locations belong to which utility bill' - AND THE POINT GENERALISES: five tasks were scattered through this list that are all ONE VISIT TO THE PAPER FILES WITH THE DIRECTOR, and five open tasks made the item read as five separate waits on five different people. THE FIVE QUESTIONS, TO ASK IN ONE GO: 1) which property each utility bill belongs to; 2) which house is Ed's, which is the guesthouse, which is Happy Hill; 4) who the paint-and-hardware shop at 12 Moo 12, Nong Khwai, Hang Dong is; 5) how many properties get a land-tax bill, and whether 2568 and 2569 were paid. WHY ONE TASK IS RIGHT AND FIVE WAS WRONG: nobody makes five trips to the same filing cabinet, and nothing can be answered without the files in front of them, so splitting it only multiplied the apparent blockers. It is 'person' rather than his hands because it is the Director reading her own paper files, exactly as his own waiting:lutan rule says. IT IS ALSO THE SAME TRIP AS THE DRIVE ACCESS TASK ABOVE, since the utility paper files and the photograph Drive were always one ask. The detail each question carried is kept on the five ticked tasks below rather than repeated here. ONE OF THE FIVE WAS DROPPED RATHER THAN FOLDED IN, 2026-12-11, because he had already answered it: the account (meter) references are NOT a question for the Director. 'We will extract these from the actual invoices when we get them.' bill_accounts.account_ref IS the meter number - 0516's own header says so - so that fact was being tracked in two places at once, here and as #mtred's first task. IT LIVES ON #mtred NOW AND ONLY THERE. The accounts this item creates are made WITHOUT their meter numbers, which the column permits, and #mtred fills them in once the invoices can be read. A FIFTH THING TO DO IN THE SAME SESSION, ADDED 2026-12-11: LOOK FOR SPECIFIC MISSING MONTHS. He asked for a pattern check - 'look by suppliers for patterns that may be missing an invoice' - then refined it twice, first that a cadence may be weekly or quarterly rather than monthly, then that vet invoices must be treated as a whole 'as they may have moved between vets'. The second refinement generalises: the shelter's NEED is continuous and the supplier meeting it is not, so the question is whether a CATEGORY went quiet. THE UTILITIES ARE THE RELIABLE HALF, because a meter is billed whether or not anyone buys anything: 29 months are missing across 8 meters, and NINE MONTHS ARE MISSING ON TWO OR MORE METERS AT ONCE, which is a batch nobody filed rather than a lost envelope. 2025-12 IS THE WORST - four meters, water at Ban Nong Ha plus three electricity - and 125/9 Moo 12 Pa Daet and 40 Moo 5 Nam Bo Luang are missing EXACTLY THE SAME FOUR MONTHS (2025-07, 2025-12, 2026-03, 2026-07), so those envelopes were handled together. ON THE SHOP CATEGORIES, FOUR PLACES WORTH HER LOOKING: 2025-05 is empty in Building & hardware AND General supplies with Meds thin the same month, three categories at once in a well-kept stretch; 2025-06 and 2025-08 are also empty in Building & hardware, which otherwise runs two a month; 2025-03 is empty in Meds, which averages 5.5. AND THE THING THAT SAVES HER THE MOST TIME: the record does not start in January 2024, it starts about July 2024 - the first half of 2024 holds 15 bills against 70 to 90 a quarter afterwards - so every empty month in Feb to May 2024 is the record beginning and not paper to hunt for. Lists on his Desktop: 'Missing utility months', 'Months that went quiet' and 'Missing bills by cadence'. FOLDED IN 2026-12-11: the Drive/paper-files access task that used to sit above this one is now part of THIS task, because it said so itself ('IT IS ALSO THE SAME TRIP AS THE DRIVE ACCESS TASK ABOVE'). Two open tasks for one visit made the item read as two separate waits. The PHOTOGRAPHS half moved to #blimp, where the work that needs them lives. Lutan asked again for Drive access 2026-12-11, so the access is with whoever grants it, not with him."
     },
     {
+      "id": "t37",
       "text": "UPLOAD TWO: create the properties as premises rows - SIX address groups in the file, not four - spelled as the import will spell them",
       "state": "buildable",
       "since": "2026-12-11",
       "detail": "The Director named four: the shelter, Ed's house, the guesthouse and Happy Hill. A premises row needs only a name, so this does not wait on knowing which house is which - that decides which ACCOUNT hangs off which property, not whether the property exists. CORRECTED BY GROOMING 2026-12-11: the task said FOUR, which was an assumption; the converter's own places.csv derives SIX - Ban Nong Ha 66 bills, 125/30 Moo 12 Pa Daet 21, 40 Moo 5 Nam Bo Luang 19, 125/9 Moo 12 Pa Daet 18, Don Pao 11, Ban Huai Kaeo 10 - and the two Pa Daet house numbers may be one property with two meters. It is also UPLOAD TWO work now, blocked behind the director's determination, because no general bill names a property at all. RE-AIMED 2026-12-11: this pointed at a task that has been folded into the one Director session (the paint shop's identity, and which house is which). It now points at that session, which is the truthful dependency - neither the properties nor the accounts can be created until she has answered.",
-      "blockedBy": "bbase.1"
+      "blockedBy": "bbase.t36"
     },
     {
+      "id": "t38",
       "text": "Create the utility accounts in bill_accounts, each pointed at its property",
       "state": "buildable",
       "since": "2026-12-11",
       "detail": "Two utilities, electricity and water, across four properties, and NOT one account per property: three water references were found at one village (no 2350/2351/2352). premises_id must be right or a row naming both place and account is rejected as accountElsewhere. RE-AIMED 2026-12-11: this pointed at a task that has been folded into the one Director session (the paint shop's identity, and which house is which). It now points at that session, which is the truthful dependency - neither the properties nor the accounts can be created until she has answered.",
-      "blockedBy": "bbase.1"
+      "blockedBy": "bbase.t36"
     },
     {
+      "id": "t39",
       "text": "FOUR supplier names the import map uses do not exist on production and would reject rows: Namping (prod has 'Nam Ping'), PetMart (prod has 'Pet Mart' - the 2026-12-11 rename was made in the map and not on production), Wualai pet shop (two candidates, 'Wualai Agricultural' or 'Pet Shop Co' - Lutan's call), and Changnoi Vet Clinic (nothing close; a real clinic in the vet re-map set). Found 2026-12-12 when Lutan stopped the UAT stream inventing them to fill gaps - which would have made UAT pass and production fail -- FIXED BY LUTAN THE SAME DAY on production: Nam Ping -> Namping, Pet Mart -> PetMart, Wualai Agricultural -> Wualai pet shop, and Changnoi Vet Clinic now present. Re-measured after: 0 of the map's 60 names absent, 62 rows, 0 archived, no two names colliding. The UAT mirror and reload then ran 977/977",
       "done": "2026-12-12"
     }
   ],
   "drvwd": [
     {
+      "id": "t1",
       "state": "buildable",
       "text": "Rewrite the two shelter-facing strings without jargon, and move the thrown one into the dictionaries",
       "since": "2026-12-11",
       "detail": "The headline is t.admin.landing.drive.notConnected and its sibling .failed; both must stop saying 'token' and must differ, because never-connected wants Connect and stopped-working wants Reconnect. The sub-line is harder and is the real fix: it comes from result.detail, which for a shelter that never connected is the message of a DriveCredentialsError thrown in src/lib/google/shelter-drive-decide.ts - a hard-coded English literal that th.ts cannot carry. Give that case its own dictionary string and let the thrown message stay in the logs where it belongs. Google's own text, the other source of result.detail, is a separate question: it is genuinely useful to whoever debugs a broken connection and genuinely meaningless to a shelter manager, so decide whether it stays and under what heading."
     },
     {
+      "id": "t2",
       "state": "buildable",
       "text": "Add the link to Settings -> Google connection, drawn only where it can be pressed",
       "since": "2026-12-11",
       "detail": "The page is src/app/admin/google-connection/page.tsx, Admin-only by requireAdminUser, and /admin/google/start asks perms.isAdmin. So the link follows the same rule the control does and must not be drawn for a login that would be refused at the other end - the button rule of CLAUDE.md, read from the page's own guard rather than guessed. One placement note: DriveStatus renders both on the Settings landing and on the google-connection page itself, where a link to the page you are already on is noise; pass it in rather than hard-coding it inside the component."
     },
     {
+      "id": "t3",
       "state": "buildable",
       "text": "Correct the alert mail's reconnectDrive instruction, which names a page the control left",
       "since": "2026-12-11",
@@ -1340,18 +1597,21 @@
   ],
   "2stnm": [
     {
+      "id": "t1",
       "state": "buildable",
       "text": "Open the window on roles.is_admin instead of role.key, and let givableRole carry the flag",
       "since": "2026-12-11",
       "detail": "src/app/admin/security/actions.ts: givableRole() selects id, key, name, labels from roles - add is_admin, and change the two places that test role.key === 'admin' to test the flag. Read the whole file while in there: there is more than one role.key comparison and they do not all mean the same thing, which is why the registry's notAccess entry for this file does not settle this line. Nothing about who may press anything changes; this is the same decision asked of the column that owns it since 0277."
     },
     {
+      "id": "t2",
       "state": "buildable",
       "text": "Prove it with a shelter whose Admin role is NOT named admin",
       "since": "2026-12-11",
       "detail": "The reason this has never been caught is that every shelter is seeded with key = 'admin' (0415), so a test that uses a seeded shelter proves nothing. Make a role with is_admin true and some other key, create a login carrying it, and read back that app_metadata.two_step_setup_until was set. Drive it rather than reason about it: dev-signin.mjs plus scripts/lib/driven-session.mjs, as CLAUDE.md requires for anything that presses something."
     },
     {
+      "id": "t3",
       "state": "buildable",
       "text": "Say something when a login reaches the second step with no way to enrol",
       "since": "2026-12-11",
@@ -1360,23 +1620,27 @@
   ],
   "acreq": [
     {
+      "id": "t1",
       "text": "Confirm the mechanism by reading production: does the account he used hold a role on lanna?",
       "done": "2026-12-11",
       "detail": "CONFIRMED BY LUTAN THE SAME DAY, with no script needed: the account was lutan.bennett3, and it holds a role on lannacare. So the chain is exactly as diagnosed - lutan.bennett3 holds a role at lanna; it signs in at trial-1 and holds none there; listUsersOfShelter keeps logins with a role HERE plus logins with no role ANYWHERE, so anywhere.has(id) is true and here.has(id) is false, and the login is filtered out; trial-1's Security therefore says 'No one is waiting for access' while the person has been told an administrator was told. The alternative - that the auth user was never created - was already ruled out, because the callback only reaches ?error=no_role after a session existed. A read-only lister for production logins and their roles is still worth having, but this item no longer needs one."
     },
     {
+      "id": "t2",
       "state": "buildable",
       "text": "Make the message true: say what actually happens, and stop promising that somebody was told",
       "since": "2026-12-11",
       "detail": "t.login.errors.noRole. Today: 'an administrator has been told and will approve you - try signing in again later'. Nobody is told: there is no mail for an access request (decided 2026-09-28) and nothing is sent. The honest version says the account is not set up yet, says who to contact - the shelter's own contact email is already loaded on the request page (loadSiteContent, site.contact_email) - and does not promise a notification. Its sibling noRolePassword is already honest ('Ask an administrator to assign you a role'), which is the tone to match. Check th.ts says the same. AND THE WORDING IS ALREADY WRITTEN, on the Access requests tile of Settings -> System status: 'Who is asking is shown only on Security, after your authenticator app. Every admin also has a Review access requests task on My tasks until they are dealt with. No mail is sent.' That tile is honest and the login page is not, about the same mechanism. Say the same thing on both."
     },
     {
+      "id": "t3",
       "state": "buildable",
       "since": "2026-12-11",
       "text": "Let Add person attach an EXISTING login to this shelter's role, instead of refusing it",
       "detail": "RETAGGED FROM A DECISION TO BUILDABLE 2026-12-11: his rule settles the question and the measurement settles the shape, so there is nothing left to ask him. The rule - 'a person needs to have discrete permissions per shelter and can hold more than one shelter access' - makes this a hard block on the stated model rather than a privacy trade-off. And both doors are shut: the login cannot appear as a request (listUsersOfShelter filters out a login holding a role elsewhere) and cannot be added by hand (createUser returns email_exists, which becomes 'There is already a login with that email'). THE FIX IS THE SECOND DOOR, because it reveals nothing: when the address already has a login, look it up and give it a user_roles row for THIS shelter rather than refusing. The admin was given the address by the person; nothing about the other shelter is shown, no list changes, and the control, screen, card and second step are all already right. Watch two things while building it: a login that is archived or disabled elsewhere, and the keep-an-admin rule of 0423, which asks about the row's own role rather than a name. Prove it by driving the screen with two shelters, as CLAUDE.md requires for anything that presses something. CORRECTED 2026-12-11: the platform console ALREADY does this and I missed it by checking only the shelter's screen. src/app/platform/ShelterAccess.tsx offers 'add an existing login to an existing role'; shelterAccessAdd() takes an email and a role key and calls product_admin_access_add (0443), which inserts or re-roles an existing login, product admin plus aal2, reporting a COUNT of the login's other shelters and never their names (0444, Lutan's privacy line). So the design question is answered by working code and this task is now a port, not an invention: do what that RPC does, from the shelter's own Security page, behind the shelter's own card and second step. Read 0443 and 0444 before writing anything, and keep the count-not-names rule."
     },
     {
+      "id": "t4",
       "state": "buildable",
       "text": "Make 'Request access' either do something or stop looking as though it does",
       "since": "2026-12-11",
@@ -1385,23 +1649,27 @@
   ],
   "nwsgn": [
     {
+      "id": "t1",
       "text": "One click: is 'Allow new users to sign up' on in the production Supabase project?",
       "done": "2026-12-11",
       "detail": "It was OFF. He found it and turned it on the same day. Every reading fits with nothing left over: both sign-in routes had to create an auth.users row for an unknown identity and both were refused at that step, on every host, while existing accounts signed in normally. Retest after a minute - Supabase's auth config is eventually consistent on write."
     },
     {
+      "id": "t2",
       "state": "buildable",
       "text": "Make the refusal say which refusal it was, instead of 'Google sign-in didn't complete'",
       "since": "2026-12-11",
       "detail": "src/app/auth/callback/route.ts collapses three different failures into one message: no code at all, Google returning an error in the query, and exchangeCodeForSession failing. They have different causes and different fixes, and the one Lutan hit - Google refusing an unlisted account - reads identically to a dropped connection, which is why it looked like something to retry. Google's own reason arrives in searchParams as error and error_description and is thrown away unread. Keep the user-facing sentence plain, but record the reason where someone can find it, and distinguish at least 'Google refused this account' from 'the sign-in did not finish'. Nothing here is a permission change."
     },
     {
+      "id": "t3",
       "state": "buildable",
       "text": "A check that would have caught it: assert production admits an unknown identity",
       "since": "2026-12-11",
       "detail": "The reason this survived is that every account used to test already exists, so no test ever exercised the new-identity path. check-deployed-hosts.mjs already reads the production auth config through the Management API and prints the callback allow-list and whether Google is enabled; the same read can report whether new sign-ups are allowed, which is one more field off a response already being fetched. The Google consent screen's publishing status is not in that API and would need its own read if it can be read at all - say so plainly rather than leaving a check that only covers half the question. Now that the cross-host test has settled that this is project-wide, this check is the thing that stops it coming back silently: one more field printed from a document check-deployed-hosts.mjs already fetches."
     },
     {
+      "id": "t4",
       "state": "decision",
       "by": "lutan",
       "text": "Public sign-up is back on, and it was very likely off on purpose - decide whether to leave it",
@@ -1411,6 +1679,7 @@
   ],
   "drvid": [
     {
+      "id": "t1",
       "state": "buildable",
       "text": "Write the check: every stored Drive id, asked of Drive, with its table and column when it 404s",
       "since": "2026-12-11",
@@ -1419,33 +1688,38 @@
   ],
   "bwmrt": [
     {
+      "id": "t1",
       "state": "event",
       "text": "Wait until 2027-01-10: thirty days after the Drive copies were deleted and the bin purged",
       "since": "2026-12-11",
       "detail": "His interval, given 2026-12-11: 'the retirement of bwm happens in 30 days'. The clock is there because that account was the only way back from the Drive move (#rqv5c, 1,015 files copied 2026-12-05) and the last of that safety went on 2026-12-11 when the platform copies were deleted and the bin purged. A quiet month is the evidence the move held. Nothing to do until then; if a broken image turns up on the public site, a shelter logo or a resident photo before then, that is the signal to look rather than wait."
     },
     {
+      "id": "t2",
       "state": "lutan",
       "text": "Then: does that account own the Lanna Care - Dev Cloud project, and what else is registered to it?",
       "since": "2026-12-11",
       "detail": "console.cloud.google.com signed in as lannaanimalfoundationbwm@gmail.com. Lanna Care - Dev is where #gcln7's old sign-in client lives (1036347359893-udugtetbu312ee8301th8r0uo1jucupd, still registered, no environment pointing at it). Name anything else the account still owns - a Drive, a calendar, an app registration - before it is closed rather than after. **Proof:** a line on this item listing what the account holds, or that it holds nothing."
     },
     {
+      "id": "t3",
       "state": "decision",
       "by": "lutan",
       "text": "Then decide #gcln7 for real: delete the old sign-in client or keep it and say why",
       "since": "2026-12-11",
       "detail": "Retiring the account forces this, which is the point: #gcln7 is parked on purpose, and closing an account around a live OAuth client is not the same as deciding about it. The client has a valid secret, nobody monitors it, and no environment points at it - so deleting it is the clean end, and keeping it needs a reason written down. blockedBy the question above, because what the project holds decides whether this is a deletion or an account transfer.",
-      "blockedBy": "bwmrt.2"
+      "blockedBy": "bwmrt.t2"
     }
   ],
   "trord": [
     {
+      "id": "t1",
       "text": "Render TranslationQueue above ProductSiteTranslations, so the counts and the ?show= filter are the first thing on the page",
       "state": "buildable",
       "since": "2026-12-11"
     },
     {
+      "id": "t2",
       "text": "Give the product-site section a status filter so approved rows are not listed by default, and prove it by driving the page",
       "state": "buildable",
       "since": "2026-12-11"
@@ -1453,44 +1727,53 @@
   ],
   "trsav": [
     {
+      "id": "t1",
       "text": "Establish which site Lutan saw it on",
       "done": "2026-12-11",
       "detail": "Production, lannacareforanimals.org, signed in as Admin."
     },
     {
+      "id": "t2",
       "text": "On production, read what current_shelter_id() returns and whether any translations row carries a null or other shelter_id — ANSWERED on dev 2026-12-11: NEITHER was the fault. Both were right. private.translation_queue is postgres-owned, so the policy never ran for anything the screen listed",
       "done": "2026-12-11"
     },
     {
+      "id": "t3",
       "text": "Reproduce it with a driven signed-in session and find which of the eight conditions fires",
       "done": "2026-12-11",
       "detail": "The pre-read in approveTranslation(). Driven with playwright-core on dev; the queue view returned rows the table did not."
     },
     {
+      "id": "t4",
       "text": "Give translation_queue the same scoping as the table it reads, so a row can never list through the view and refuse on the table",
       "done": "2026-12-11",
       "detail": "0522. The filter went in private.translation_queue, which is the view that was bypassing; the public wrapper was already bound."
     },
     {
+      "id": "t5",
       "text": "Fix the cause",
       "done": "2026-12-11"
     },
     {
+      "id": "t6",
       "text": "Split notFound into separate messages so a refusal, a missing row and a failed RPC each report themselves",
       "done": "2026-12-11",
       "detail": "Four strings now: notFound, saveRefused, savedCantShow, platformGone."
     },
     {
+      "id": "t7",
       "text": "Run check-production.mjs translations-by-shelter from the main checkout",
       "done": "2026-12-11",
       "detail": "RUN 2026-12-11 from the main checkout. It CONFIRMS the diagnosis on production: lannacareforanimals.org resolves to shelter 'lanna', and of 472 translations rows, 26 OPEN rows belong to trial-1 - 18 residents and 8 site_pages. Those are exactly the rows the screen listed and could not save. Also clean: 332 platform rows with no shelter (correct) and ZERO rows with no shelter that are not platform. ONE NUANCE WORTH KEEPING, because it qualifies his 'every single one does it': 26 of the 32 open rows are trial-1's, but SIX are Lanna's own (1 site_pages, 2 shelter_friends, 3 fundraising_events) and those should always have saved. At 81% foreign, pressing only failing ones is very likely, but it is not literally every row - so if a Lanna row still refuses after 0522 is applied, something else is in play. NOTE THE CHECK WILL KEEP EXITING 1 while trial-1 holds open rows: it counts table rows, which 0522 does not move, so it is a standing condition and not a before/after test."
     },
     {
+      "id": "t8",
       "text": "APPLY 0522 TO PRODUCTION - it is merged but NOT applied, so the fault is still live for Lutan on lannacareforanimals.org",
       "detail": "APPLIED BY RELEASE 0.56.0, not by this session. The release manager cut #2304 (eb2d4c5bd) and applied the migrations to all three databases. VERIFIED from the main checkout 2026-12-11: apply-migrations.mjs --status --env production now reports 523 applied, 0 PENDING, against origin/main eb2d4c5bd, and every recorded checksum still matches. WORTH KNOWING: the fault is fixed by the MIGRATION ALONE and does not wait on the production Worker deploy. The screen reads private.translation_queue, which 0522 now filters by shelter, so the foreign rows stop being listed as soon as the database has it. The Worker deploy carries the code half - the four distinct messages that replaced the one notFound string - which improves what a future failure SAYS but is not what makes saving work.",
       "done": "2026-12-11"
     },
     {
+      "id": "t9",
       "text": "Press Save & approve on a listed translation on lannacareforanimals.org and confirm it saves and reads back",
       "state": "lutan",
       "since": "2026-12-11",
@@ -1499,6 +1782,7 @@
   ],
   "trxid": [
     {
+      "id": "t1",
       "text": "Change #trxsh to #trsav in readonly-checks.mjs:811 and en.ts:9888, and grep for any other occurrence",
       "state": "buildable",
       "since": "2026-12-12"
@@ -1506,30 +1790,35 @@
   ],
   "tpsql": [
     {
+      "id": "t1",
       "text": "Decide the rule: commit the harness .sql beside the plan, or paste its output and stop citing a file",
       "state": "buildable",
       "since": "2026-12-12"
     },
     {
+      "id": "t2",
       "text": "Apply it to the three named plans - bills-edit-schema, suppliers-unique-name, record-0-55-2",
       "state": "buildable",
       "since": "2026-12-12",
-      "blockedBy": "tpsql.1"
+      "blockedBy": "tpsql.t1"
     },
     {
+      "id": "t3",
       "text": "Make the release warning able to go quiet once a plan is right, so it stops being noise",
       "state": "buildable",
       "since": "2026-12-12",
-      "blockedBy": "tpsql.1"
+      "blockedBy": "tpsql.t1"
     }
   ],
   "dnsin": [
     {
+      "id": "t1",
       "text": "Rename since to since_commit, or add a check that refuses anything that is not a hex sha - and say in the file what the field is for",
       "state": "buildable",
       "since": "2026-12-12"
     },
     {
+      "id": "t2",
       "text": "Grep every reader of deferred-notes-settled.json and confirm none of them compares that field as a date",
       "state": "buildable",
       "since": "2026-12-12"
@@ -1537,34 +1826,40 @@
   ],
   "adter": [
     {
+      "id": "t1",
       "text": "Establish whether the terser sourcesContent flaw is reachable in this app, build-time only or not",
       "state": "buildable",
       "since": "2026-12-12"
     },
     {
+      "id": "t2",
       "text": "Record the conclusion in docs/decisions/ and add the dated entry to docs/advisory-register.json so audit:register passes",
       "state": "buildable",
       "since": "2026-12-12",
-      "blockedBy": "adter.1"
+      "blockedBy": "adter.t1"
     }
   ],
   "lgcch": [
     {
+      "id": "t1",
       "text": "Make Cloudflare actually cache /api/shelter-logo - it already sends max-age=86400 and gets cf-cache-status DYNAMIC - then re-measure before touching anything else",
       "detail": "A stream is set up and waiting for Lutan to open it: worktree C:\\Development\\Animal_Shelter_logo-cache on claude/logo-cache, port 3002, brief written. The brief tells it to do the cache rule and RE-MEASURE BEFORE ANYTHING ELSE, and that finding the rest unnecessary is a good outcome. It is also told to leave the mail side (#rmaud), the choice of logo (#mlogo) and cloudflared (#tnstl, an artefact) alone.",
       "done": "2026-12-12"
     },
     {
+      "id": "t2",
       "text": "Re-measure after the cache rule: four runs cold and warm, with cf-cache-status beside every figure",
       "done": "2026-12-12"
     },
     {
+      "id": "t3",
       "text": "If it is still slow on a miss, cut the chain: stop the Google Drive fetch per request and collapse the three Supabase round trips",
       "state": "buildable",
       "since": "2026-12-12",
       "detail": "Re-measured 2026-12-12 on test after the Worker cache (docs/decisions/2026-12-12-shelter-logo-kept-by-the-worker.md): warm 0.1 s HIT, a miss is still ~2.1 s. Only a first request per data centre per logo pays it. Worth doing only if that is felt."
     },
     {
+      "id": "t4",
       "text": "Establish whether a mail client's image proxy (Gmail via googleusercontent) means the origin is hit once per image rather than once per recipient",
       "state": "buildable",
       "since": "2026-12-12",
@@ -1573,132 +1868,154 @@
   ],
   "hdrsq": [
     {
+      "id": "t1",
       "text": "Measure how much of a signed-in page's time-to-first-byte is AppHeader, before changing anything",
       "state": "buildable",
       "since": "2026-12-12"
     },
     {
+      "id": "t2",
       "text": "Run the independent awaits together with Promise.all, and re-measure to show the gain",
       "state": "buildable",
       "since": "2026-12-12",
-      "blockedBy": "hdrsq.1"
+      "blockedBy": "hdrsq.t1"
     },
     {
+      "id": "t3",
       "text": "Stop reading the database per page just to find the logo file id",
       "state": "buildable",
       "since": "2026-12-12",
-      "blockedBy": "hdrsq.1"
+      "blockedBy": "hdrsq.t1"
     }
   ],
   "rmaud": [
     {
+      "id": "t1",
       "text": "A, the stopgap: send the release email under PRODUCT_NAMES instead of DEFAULT_SHELTER_NAMES - three lines, its own PR, lands first",
       "detail": "A stream is set up and waiting for Lutan to open it: worktree C:\\Development\\Animal_Shelter_release-mail-audience on claude/release-mail-audience, port 3001, brief written. The stopgap is three lines and lands as its own PR before the rest.",
       "done": "2026-12-12"
     },
     {
+      "id": "t2",
       "text": "B: a fourth note shape meaning product-administrator-only, keeping an untagged note as everyone",
       "done": "2026-12-12"
     },
     {
+      "id": "t3",
       "text": "B: route one email per recipient class - product admins get product notes under the product's identity, each shelter's admins get their shelter's notes, name and logo",
       "detail": "DECIDED 2026-12-12: the shelter's logo goes in the message as a CID attachment or data: URI, NOT as a URL pointing at /api/shelter-logo - that route measured 1688-2779ms with cf-cache-status DYNAMIC on every run (#lgcch). Inlining removes the origin fetch per recipient entirely. Rendering the whole mail as an image was considered and rejected: it does not fix the fetch, and it breaks blocked-image clients, translation, phones and spam scoring. PREREQUISITE, UNVERIFIED, 2026-12-12: worker/release-mail.mjs:98 calls env.RELEASE_MAIL.send({from,to,subject,text,html}) - no attachment field, and nothing in that file mentions MIME. So CID inlining changes the relay interface, not the body. Gmail is also documented to strip data: URIs and the one live recipient is on Gmail. Establish which route works BEFORE writing the inline code, report it in the PR body, and if it cannot be done without changing how mail is sent, stop and ask Lutan - it touches deliverability and the verified-destination limit. If it needs his decision, ship the routing and the audiences with the logo URL unchanged rather than let the logo hold the stream up, and say in the PR body which was done.",
       "done": "2026-12-12"
     },
     {
+      "id": "t4",
       "text": "B: a release whose notes are all product-level mails NO shelter at all - this is the acceptance test for his deeper question",
       "done": "2026-12-12"
     },
     {
+      "id": "t5",
       "text": "B: filter each email's notes to its recipient, so the mail stops being the exception to /releases",
       "done": "2026-12-12"
     },
     {
+      "id": "t6",
       "text": "Stop reading the role by name: find admins by roles.is_admin, not roles.key - it is against his own rule and it fails silently",
       "done": "2026-12-12"
     },
     {
+      "id": "t7",
       "text": "Establish whether the live send binding carries an inline attachment at all - until that is known there is nothing for anyone to decide",
       "state": "buildable",
       "since": "2026-12-12",
       "detail": "env.RELEASE_MAIL.send({from,to,subject,text,html}) in worker/release-mail.mjs takes five fields and nothing in this repo shows the live binding accepting an attachment; only miniflare's local simulator models inline attachments, and the field names are unverified. That is a measurement, not an opinion, and it decides the whole question: if an inline logo can be sent, the answer Lutan already gave stands and it is simply built. Nothing sends unless RELEASE_MAIL_ENV is exactly UAT or Production, so say how it was measured."
     },
     {
+      "id": "t8",
       "text": "ONLY IF the binding cannot carry one: decide whether changing how release mail is sent is worth a shelter's own logo",
       "state": "decision",
       "by": "lutan",
       "since": "2026-12-12",
       "detail": "Lutan's answer of 2026-12-12 is already recorded and is NOT in question: inline the logo (CID or data: URI) rather than render the mail as an image. This task exists only for the one case that answer does not cover - the send mechanism itself having to change, which touches deliverability and Cloudflare's verified-destination limit. If task 1 says the binding carries an attachment, tick this without asking him.",
-      "blockedBy": "rmaud.1"
+      "blockedBy": "rmaud.t7"
     }
   ],
   "uatrf": [
     {
+      "id": "t1",
       "text": "Decide what a refresh carries: production identities in auth or UAT re-seeded with its own, and whether contact emails are scrubbed on the way in",
       "state": "parked",
       "since": "2026-12-12",
       "detail": "PARKED BY LUTAN 2026-12-12, the same day it was filed: \"Not super urgent as we can replicate our steps in UAT to set it up (suppliers upload and a few bill types hand added).\" So the BILLS rehearsal does not wait on this - the supplier list is uploaded by script (#blimp) and the four missing bill kinds are hand-added by him. THE ITEM IS NOT WRONG AND MUST NOT BE QUIETLY DROPPED: UAT has had no refresh path since it went live on 2026-11-08, docs/decisions/2026-11-06-uat-own-database.md still carries a section headed 'Not done: the data half', and his own reason for having UAT is to test against relatively real data. Replicating the steps by hand works for one rehearsal and does nothing about the staleness. The one genuinely open question, and it shapes the tooling rather than following it. A test environment that can mail a real contact is the way this goes wrong. Record the answer, and record that he chose a second copy of real personal data knowingly."
     },
     {
+      "id": "t2",
       "text": "Build the restore path into the UAT Supabase project - nothing does this today; restore-rehearsal.mjs only targets a throwaway local Postgres",
       "state": "buildable",
       "since": "2026-12-12",
-      "blockedBy": "uatrf.1"
+      "blockedBy": "uatrf.t1"
     },
     {
+      "id": "t3",
       "text": "Remap shelter_hosts to uat.lannacare.org as the LAST step of any refresh, or UAT resolves to no shelter and every list reads empty",
       "state": "buildable",
       "since": "2026-12-12",
-      "blockedBy": "uatrf.2"
+      "blockedBy": "uatrf.t2"
     },
     {
+      "id": "t4",
       "text": "Settle what happens to Drive file ids, since restored rows name files in production's Drive and UAT has its own copy",
       "state": "buildable",
       "since": "2026-12-12",
-      "blockedBy": "uatrf.2"
+      "blockedBy": "uatrf.t2"
     },
     {
+      "id": "t5",
       "text": "Replay the grants with restore-grants.mjs --env uat and prove the result, since it already supports this and exists because grants do not survive a restore",
       "state": "buildable",
       "since": "2026-12-12",
-      "blockedBy": "uatrf.2"
+      "blockedBy": "uatrf.t2"
     },
     {
+      "id": "t6",
       "text": "Make it repeatable and write the runbook: one command that is his (the age key), everything else automatic, and say how often it should run",
       "state": "buildable",
       "since": "2026-12-12",
-      "blockedBy": "uatrf.3"
+      "blockedBy": "uatrf.t3"
     }
   ],
   "kmove": [
     {
+      "id": "t1",
       "state": "buildable",
       "since": "2026-12-12",
       "text": "Schema: let the tree nest more than two deep, and store each kind's behaviour on the kind itself",
       "detail": "Two halves, both settled by Lutan 2026-12-12. DEPTH: addKind (src/app/bills/settings/actions.ts:167) refuses a parent that itself has a parent, so the tree is exactly two levels. He chose multi-level, because the first thing an accountant asks for is a third ('put Medical, Food and Cleaning under Operating costs'). Whatever depth is allowed, a cycle and a kind moved under its own descendant must both be refused, and the report's parent join has to cope with more than one level. BEHAVIOUR: today tailoringOf() in src/lib/bills/kinds.ts resolves a kind's form from its OWN key when the code knows it, and otherwise FROM THE NEAREST ANCESTOR IT KNOWS - so a shelter-created kind moved under medicine would silently start asking for a delivery form. His decision: the behaviour is chosen when the kind is created and travels with it wherever it is moved. Needs a back-fill of the eight known keys (vet_appointment visit, food delivery, medicine delivery, maintenance job, materials, cleaning_products, utilities, other general) so the current behaviour is written down rather than inferred."
     },
     {
+      "id": "t2",
       "state": "buildable",
       "since": "2026-12-12",
-      "blockedBy": "kmove.1",
+      "blockedBy": "kmove.t1",
       "text": "The move itself: set, change or clear a kind's parent from Bills -> Settings",
       "detail": "Nothing can re-parent an existing kind today: addKind takes a parent only at creation, renameKind changes the label alone, and nothing in src/ updates bill_kinds.parent_id. Gate it on whatever card the other kind actions already ask (allowed() in src/app/bills/settings/actions.ts) - this adds no new activity, so no new card. SAFE BY CONSTRUCTION, measured 2026-12-12: a bill records its kind_id and never its parent, so a move touches no bill and is instantly reversible; say so on the screen, because a shelter will hesitate otherwise. A kind's key is made once from its first label and never changes, so a move must not touch the key."
     },
     {
+      "id": "t3",
       "state": "buildable",
       "since": "2026-12-12",
-      "blockedBy": "kmove.2",
+      "blockedBy": "kmove.t2",
       "text": "Subtotal the expenses report by parent, so a grouping is worth making",
       "detail": "The reorganising half is already free: expense_report (0317, re-done in 0321) resolves the parent with a live left join on bill_kinds.parent_id, so a regroup redraws every past bill under the new structure with no migration. What is missing is the display - src/app/management/expenses/page.tsx:60 renders 'parent > child' as one label and subtotals nothing by parent. Until that exists, parents give longer labels rather than slicing, which is the measurement that stopped a plan to parent every kind on 2026-12-12."
     }
   ],
   "uatgd": [
     {
+      "id": "t1",
       "text": "Replace the stale guard in load-bills-inbox.mjs with scripts/lib/target-db.mjs - this is the one the bill photographs need",
       "state": "buildable",
       "since": "2026-12-12"
     },
     {
+      "id": "t2",
       "text": "Replace it in the other five: delete-stale-suppliers.mjs, upload-blood-work.mjs, correct-resident.mjs, correct-calendar-cancelled.mjs, fix-residents.mjs",
       "state": "buildable",
       "since": "2026-12-12"
@@ -1706,111 +2023,136 @@
   ],
   "expac": [
     {
+      "id": "t1",
       "text": "Make the By month section a three-level accordion: month > expense type > the days, each level collapsed and showing its own total",
-      "state": "buildable",
+      "done": "2026-12-12",
       "since": "2026-12-12",
       "detail": "The section is a flat months.map() at src/app/management/expenses/page.tsx:174 with one table of every bill per month - 488 rows on the year Lutan was looking at. <details>/<summary> is already used across this codebase, so this needs no new dependency and the page can stay a server component. Nest a child type under its parent (typeLabel() at :66 renders 'Parent > Child', so Fuel belongs INSIDE Vehicle costs, not beside it) or the same money is shown twice. Keep the month-only rows (0515, expense_month_only): they are per-type aggregates with no day, so they are a type group with no day level, and the '* included in this month' note must survive."
     },
     {
+      "id": "t2",
       "text": "Let the grid pivot, so the same data also reads expense type > month > the days",
-      "state": "buildable",
+      "done": "2026-12-12",
       "since": "2026-12-12",
       "detail": "Lutan asked for this in the same breath as the accordion. It is the By type table at the top of the page made openable: today it gives a type its year total and there is nowhere to go from it. Month-first is the default because that is the order he asked for first; the pivot is a control on the section. The grouping is built in the page from rows (byMonth at :72), not in SQL, so both pivots are the same data regrouped and neither needs a new RPC."
     },
     {
+      "id": "t3",
       "text": "Check it on a real year's data and on a phone - a year is hundreds of bills and the point is that it opens as twelve lines, not that it merely collapses",
-      "state": "buildable",
+      "done": "2026-12-12",
       "since": "2026-12-12",
       "detail": "The section already has overflow-x-auto on each month because the table is seven columns wide. An accordion that still renders every row inside a closed <details> fixes the scrolling but not the page weight - say which it does."
     },
     {
+      "id": "t4",
       "text": "Give an expense a supplier it can be grouped by - a real key to the suppliers table, not a free-text label and not a line in the note",
       "state": "buildable",
       "since": "2026-12-12",
       "detail": "PREREQUISITE for the Type > Supplier > Month > day pivot, and the only part of this story that is not a page change. Today a bill reaches a supplier only through account_id -> bill_accounts.supplier (0305), which is free text with no key to the suppliers table (0335); an unmatched supplier is kept in the free-text note instead (bills-import-convert.mjs:334, 'Supplier: <text>'), and expense_report() (0317) returns no supplier column at all. Production holds zero bill_accounts rows, so grouping on what exists today would file every bill under 'no supplier'. Sequence it against the bills import (#blimp) rather than beside it: the import is what will actually put suppliers on hundreds of bills, and it already has the matched name in hand at the moment it writes each row."
     },
     {
+      "id": "t5",
       "text": "Add the fourth-level pivot: expense type > supplier > month > the days",
       "state": "buildable",
       "since": "2026-12-12",
-      "blockedBy": "expac.4",
+      "blockedBy": "expac.t4",
       "detail": "Lutan, 2026-12-12: 'the other pivot would be Type > Supplier > Month > daily Details'. Four levels. Once a supplier is a real field this is the same regrouping as the other two and costs little; before that it is not buildable at all. Decide what a bill with no supplier does - a named group rather than a silent omission, because the shelter will have plenty of them for a long time."
+    },
+    {
+      "id": "t6",
+      "text": "Open Expenses on a phone after the release and look at the real year in the new accordion, in English and Thai",
+      "state": "lutan",
+      "since": "2026-12-12"
     }
   ],
   "orgcl": [
     {
+      "id": "t1",
       "text": "Design first, nothing built: the migration plan, the row rules, the field mapping and the clinic-to-supplier pairing, as a decision file for Lutan to approve",
       "state": "buildable",
       "since": "2026-12-12",
       "done": "2026-12-12"
     },
     {
+      "id": "t2",
       "text": "Settle the pairing (file on the Desktop): Novel same; CMCAH, Family Pet, Mae Wang, Siri unsure (recommended: CMCAH and Family Pet the same as the look-alike supplier, Mae Wang and Siri new)",
       "state": "buildable",
       "since": "2026-12-12"
     },
     {
+      "id": "t3",
       "text": "Schema half: additive step (is_clinic, unique key, clinic details sub table), then the switch migration (mapping table, repoint clinic_visits, doctor_clinics, bulk_appointments, re-key translations, row rules), released with the app half; land #sdcrd first; add a check that every foreign key to suppliers carries the flag or is listed as supplier-side",
       "state": "buildable",
       "since": "2026-12-12",
-      "blockedBy": "orgcl.1"
+      "blockedBy": "orgcl.t2"
     },
     {
+      "id": "t4",
       "text": "App half: /clinics and Suppliers screens over one table, the clinic pickers, remove-a-clinic RPC",
       "state": "buildable",
       "since": "2026-12-12",
-      "blockedBy": "orgcl.2"
+      "blockedBy": "orgcl.t3"
     },
     {
+      "id": "t5",
       "text": "Reconcile the six visits that carry a cost against the bills; how a bill links to a visit waits on the one-path-for-bills question (the lines proposal is superseded)",
       "state": "buildable",
       "since": "2026-12-12",
-      "blockedBy": "orgcl.3",
+      "blockedBy": "orgcl.t4",
       "detail": " THE BILL LINES THIS RESTS ON ARE #bdsln's (the one bill path, owned there since 2026-12-12)."
     },
     {
+      "id": "t6",
       "text": "A cost-per-animal report over a date range, built on the bill lines: VET COSTS ONLY (not medicine, which is bulk), and labelled as veterinary care rather than what the animal cost - for sponsors and long-term medical cases",
       "state": "buildable",
       "since": "2026-12-12",
-      "blockedBy": "orgcl.1",
+      "blockedBy": "orgcl.t2",
       "detail": " THE BILL LINES THIS RESTS ON ARE #bdsln's (the one bill path, owned there since 2026-12-12)."
     }
   ],
   "sdcrd": [
     {
+      "id": "t1",
       "text": "Measure it on production as well as dev: what can a login holding only suppliers.directory actually read and edit",
       "state": "buildable",
       "since": "2026-12-12"
     },
     {
+      "id": "t2",
       "text": "A migration restoring suppliers.directory to both policies without taking away what 0369 and merch legitimately need",
       "state": "buildable",
       "since": "2026-12-12",
-      "blockedBy": "sdcrd.1"
+      "blockedBy": "sdcrd.t1"
     }
   ],
   "cvopt": [
     {
+      "id": "t1",
       "text": "Schema: clinic_visits.on_site boolean not null default false, plus a check constraint that clinic_id or on_site must be set; its own PR, applied to dev",
       "done": "2026-12-12"
     },
     {
+      "id": "t2",
       "text": "App: both forms and both actions accept no clinic, and carry the 'done at the shelter' tick; the four combinations each read correctly",
       "done": "2026-12-12"
     },
     {
+      "id": "t3",
       "text": "Check every screen that shows a visit renders one with no clinic and shows the tick: the visit page, the clinic hub, the resident record, the calendar import",
       "done": "2026-12-12"
     },
     {
+      "id": "t4",
       "text": "Apply 0524 to production BEFORE the app half is deployed: the forms and actions on main already expect clinic_visits.on_site and its constraint, so a deploy without it breaks saving a visit",
       "done": "2026-12-12"
     },
     {
+      "id": "t5",
       "text": "Clear the 22 on-site visits and delete the pseudo-clinic on production - planner's, and only once the above has shipped",
       "done": "2026-12-12"
     },
     {
+      "id": "t6",
       "text": "Watch for the next on-site visit being recorded with the tick rather than an invented clinic - the fault is only really closed when somebody uses it that way",
       "state": "event",
       "since": "2026-12-12"
@@ -1818,18 +2160,21 @@
   ],
   "sfind": [
     {
+      "id": "t1",
       "state": "buildable",
       "since": "2026-12-12",
       "text": "Decide where the filtering happens, and load the branches with the list",
       "detail": "The page has no pagination and no limit today, so every supplier is already in the browser: a client-side filter over the rows in hand is the cheaper correct answer and is the recommendation, because one `.or()` cannot reach both `suppliers` and the embedded `supplier_locations` and a server filter would therefore need two queries or a view. It needs `supplier_locations` loaded alongside the suppliers (one extra query, the branches are not read by this page today). Say in the decision file what row count would make this wrong, so the next person knows when to move it to the server rather than guessing - the count was not measured when this was filed."
     },
     {
+      "id": "t2",
       "state": "buildable",
       "since": "2026-12-12",
       "text": "The free-text box: supplier name, address, notes, contact details, and every branch's name, suburb and address",
       "detail": "His words were \"free text search that searches location as well as supplier and type etc\", so one box across everything on the row rather than a search-by-field picker. Two things to get right: the branch fields are the point (see the item - the suburb is how a person finds a branch), and if any part of it does reach the server, carry the donors page's `q.replace(/[,()%_\\\\*]/g, \" \")` guard with it. Keep the archived toggle working alongside it: searching must not quietly re-include archived suppliers."
     },
     {
+      "id": "t3",
       "state": "buildable",
       "since": "2026-12-12",
       "text": "Filter by type, reading supplier_kinds, with \"not declared\" matching every type",
@@ -1838,6 +2183,7 @@
   ],
   "bdsln": [
     {
+      "id": "t1",
       "state": "buildable",
       "since": "2026-12-12",
       "text": "Write the table layout and build order against the code, from the design Lutan decided on 2026-12-12",
@@ -1845,11 +2191,13 @@
       "done": "2026-12-12"
     },
     {
+      "id": "t2",
       "text": "Put the seven questions in the bill path layout to Lutan, one at a time",
       "detail": "docs/decisions/2026-12-12-one-bill-path-layout.md section 7, each with a recommended answer. The planner asks; the schema step waits on the answers.",
       "done": "2026-12-12"
     },
     {
+      "id": "t3",
       "state": "buildable",
       "since": "2026-12-12",
       "text": "Schema: the one bill header and its lines, replacing the old bill tables",
@@ -1857,81 +2205,65 @@
       "done": "2026-12-12"
     },
     {
+      "id": "t4",
       "state": "buildable",
       "since": "2026-12-12",
-      "blockedBy": "bdsln.1",
       "text": "The entry screen: allocate a bill across animals with a price on each line",
       "detail": "His requirement, 2026-12-12: 'when entering a bill you may need to allocate it to more than one animal and provide prices against each line.' The lines are visible, a line can be added, edited or deleted, the note stays on the page beside them, and the running total against the bill's gross is shown as the person types. Gate every control on the activity its own action asks, as the buttons-follow-cards rule requires. A line a person has edited by hand must survive a splitter being re-run over the same bill.",
       "done": "2026-12-12"
     },
     {
+      "id": "t6",
       "state": "buildable",
       "since": "2026-12-12",
       "text": "Step 3: record a bill for review, finalise or reject it",
       "detail": "The inbox, the upload button, the waiting counts and the recording card. Until then the inbox still matches cards to deliveries, visits and maintenance jobs the old way."
     },
     {
+      "id": "t7",
       "state": "buildable",
       "since": "2026-12-12",
       "text": "Steps 4 to 6: stock receiving, maintenance costs and vet costs read and write bill lines"
     },
     {
+      "id": "t5",
       "state": "buildable",
       "since": "2026-12-12",
-      "blockedBy": "bdsln.1",
       "text": "Move the readers over: the importer, the expense report and the pivots",
       "detail": "expense_report (0520) reads general_bills, utility_bills, stock_deliveries, maintenance_bills AND clinic_visits.cost; #expac's pivots and #xlexp's export read whatever it returns. Each has to keep answering the same figures while the shape moves underneath it, which is the part that makes this a programme rather than a migration. Retiring an old path is a later step and a later release, not this one."
     }
   ],
   "regst": [
     {
+      "id": "t1",
       "state": "buildable",
       "since": "2026-12-12",
       "text": "Decide the shape, and put it where the console already writes shelter settings",
       "detail": "Follow the seven product_admin_set_shelter_* RPCs in src/app/platform/actions.ts rather than inventing a route, and follow receipt_issuers in particular: a jsonb block on shelters that no login can write, read through a function as 0395 does. Recommended first contents - country code, the tax's NAME (VAT, GST, none), its rate, the currency code, and the time zone - with the name and the rate separate, because a shelter can have a tax called GST at a rate of zero. Say in the decision file whether it is one jsonb or separate columns and why; receipt_issuers is jsonb and languages is an array, so there is precedent either way. WHAT IT MUST NOT DO: record a shelter's country anywhere that can disagree with src/lib/donations/issuer.ts's TH/US list - settle in this task whether that list reads this setting or is replaced by it."
     },
     {
+      "id": "t2",
       "state": "buildable",
       "since": "2026-12-12",
-      "blockedBy": "regst.1",
+      "blockedBy": "regst.t1",
       "text": "Tax name and rate read the setting: the rate in one function, the word in ten files",
       "detail": "The rate is cheap - vatCheck() in src/lib/bills/vat.ts is the only place the 7 and the 7/107 appear. The word is 24 mentions across 10 files: the en and th dictionaries, VatField.tsx, three bill action files, vat.ts and two donation-receipt assets. The dictionaries are the awkward part, because a label that today reads 'VAT' has to become the shelter's own word in both languages without turning every sentence into a template - say how in the decision file. NOTHING RECORDED CHANGES: the VAT on a bill is typed and stored and the rate is only a check beside the box (0519), so no past figure is restated and no migration of data is needed."
     },
     {
+      "id": "t3",
       "state": "buildable",
       "since": "2026-12-12",
-      "blockedBy": "regst.1",
+      "blockedBy": "regst.t1",
       "text": "Currency reads the setting, and the 'only currency' comment goes",
       "detail": "src/lib/format.ts passes currency: 'THB' in three places under a comment stating that baht is the shelter's only currency. Three call sites, one assumption, and the comment is the real deliverable: leaving it there after the setting exists is how the next person re-derives the limit. Decide what a shelter with no currency set falls back to, and make sure a figure already stored is never reinterpreted - an amount is a number, and only its presentation changes."
     },
     {
+      "id": "t4",
       "state": "buildable",
       "since": "2026-12-12",
-      "blockedBy": "regst.1",
+      "blockedBy": "regst.t1",
       "text": "REPORT ON THE TIME ZONE BEFORE TOUCHING IT - 48 places, 30 files, 11 of them migrations",
       "detail": "DO NOT SWEEP THIS BLIND, and that is why this task is a report rather than a change. Asia/Bangkok is in shelter_today() (0073), recurring jobs (0095) and a visit-not-in-the-future check (0107), so what 'today' means for a shelter is decided in SQL. Read each of the 30 files and say, per occurrence, whether it is presentation (safe), a date boundary (changes which day a record belongs to) or a rule (changes whether a write is refused), then say what a migration would have to preserve and what would move. A shelter in another time zone is the point of the exercise; a shelter whose records silently change day is not. Only then is there something to build, and it may well be its own story."
-    }
-  ],
-  "tskid": [
-    {
-      "state": "buildable",
-      "since": "2026-12-12",
-      "text": "Teach the checker and the shared lib to accept either a position or a stable id",
-      "detail": "scripts/lib/backlog-tasks.mjs lines 51-55 is the only place a blockedBy is resolved; gen-backlog.mjs and backlog-waiting.mjs just print it. Accept both shapes for one release: a bare number resolves by position as it does today, a t-prefixed id resolves against the task's own id. THIS GOES FIRST BECAUSE THE DATA AND THE CODE ARE ON DIFFERENT BRANCHES - the task files reach main through the daily merge with no PR and no CI, so the code has to be ready for ids before any id exists. Extend scripts/check-backlog-tasks.test.mjs with a fixture for each shape, and one for an id that names nothing."
-    },
-    {
-      "state": "buildable",
-      "since": "2026-12-12",
-      "blockedBy": "tskid.1",
-      "text": "Give all 325 tasks an id and rewrite the 64 dependency tags to use it",
-      "detail": "Mechanical, on the backlog branch, in one commit. The id is one past the highest that item has ever used, counting done tasks, so nothing is ever reused and no new state is needed. PROVE IT RATHER THAN TRUST IT, the same way the dependency crawl is done today: resolve all 64 tags to the task OBJECT each one means BEFORE the edit, then after the edit assert that every tag resolves to that same object. Keyed by object identity, not by array index - an insert shifts indexes and that is how a careful script still gets it wrong."
-    },
-    {
-      "state": "buildable",
-      "since": "2026-12-12",
-      "blockedBy": "tskid.2",
-      "text": "Require the id, drop positional resolution, and move the two documents with it",
-      "detail": "Refuse a bare positional blockedBy once every tag is an id, so the fault cannot come back. Then CLAUDE.md line 833, which states the rule being replaced, and the grooming skill's check 9, which exists only because of this fault - it stops being 'resolve each one to its target object before you edit anything' and becomes 'every tag is an id, so assert they all resolve'. Keep the positional number as the label a person reads on the page: it is how Lutan refers to a task in conversation and nothing about that should change."
     }
   ]
 }
