@@ -1757,5 +1757,23 @@
       "since": "2026-12-12",
       "blockedBy": "sdcrd.1"
     }
+  ],
+  "cvopt": [
+    {
+      "text": "Let both forms and both server actions accept no clinic, with a blank option that says what it means; no schema, no RPC change",
+      "state": "buildable",
+      "since": "2026-12-12"
+    },
+    {
+      "text": "Check every screen that shows a visit renders one with no clinic: the visit page, the clinic hub, the resident record, the calendar import",
+      "state": "buildable",
+      "since": "2026-12-12"
+    },
+    {
+      "text": "Clear the 22 on-site visits and delete the pseudo-clinic on production - planner's, and only once the above has shipped",
+      "state": "lutan",
+      "since": "2026-12-12",
+      "blockedBy": "cvopt.1"
+    }
   ]
 }
