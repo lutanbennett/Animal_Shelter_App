@@ -9019,6 +9019,7 @@ const en = {
       errors: {
         notAuthorized: "You can't do that.",
         amountInvalid: "Enter the amount as a number, like 250 or 250.50.",
+        dateRequired: "Enter the date on the bill.",
         failed: "Couldn't save the bill.",
         gone: "That bill is already gone.",
       },

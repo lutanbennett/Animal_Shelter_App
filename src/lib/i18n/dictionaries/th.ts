@@ -8753,6 +8753,7 @@ const th: Dictionary = {
       errors: {
         notAuthorized: "คุณทำสิ่งนี้ไม่ได้",
         amountInvalid: "ใส่จำนวนเงินเป็นตัวเลข เช่น 250 หรือ 250.50",
+        dateRequired: "ใส่วันที่ในบิล",
         failed: "บันทึกบิลไม่สำเร็จ",
         gone: "ไม่มีบิลนี้แล้ว",
       },

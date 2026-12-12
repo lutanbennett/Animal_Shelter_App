@@ -12,7 +12,7 @@ import { useWriteCall } from "@/lib/use-write-form";
 import { ACTION_ICONS } from "@/components/hub-icons";
 import { RowActionButton } from "@/components/RowAction";
 import { roleKeyLabel } from "@/lib/i18n/enum-labels";
-import { addDaysIso, formatDate, formatDateTime } from "@/lib/format";
+import { formatDate, formatDateTime } from "@/lib/format";
 import { describeRule, describeSpan, isoWeekday } from "@/lib/recurring-jobs/rule";
 import type { RecurringJob } from "@/lib/recurring-jobs/queries";
 import type { Eligibility } from "@/lib/recurring-jobs/eligibility";
@@ -337,8 +337,8 @@ function HandOver({ people, from, today }: { people: PersonOption[]; from: TeamM
   const [fromId, setFromId] = useState("");
   const [toIds, setToIds] = useState<Set<string>>(new Set());
   const [mode, setMode] = useState<"dates" | "permanent">("dates");
-  const [startDate, setStartDate] = useState(today);
-  const [endDate, setEndDate] = useState(addDaysIso(today, 6));
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
   const [note, setNote] = useState("");
   const [result, setResult] = useState<{ ok?: string; error?: string; failed?: string[] } | null>(null);
 
@@ -426,11 +426,12 @@ function HandOver({ people, from, today }: { people: PersonOption[]; from: TeamM
             <>
               <label className="flex flex-col gap-1 font-medium text-foreground">
                 {h.startDate}
-                <DateInput className={inputClass} value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+                <DateInput required className={inputClass} value={startDate} onChange={(e) => setStartDate(e.target.value)} />
               </label>
               <label className="flex flex-col gap-1 font-medium text-foreground">
                 {h.endDate}
                 <DateInput
+                  required
                   className={inputClass}
                   value={endDate}
                   min={startDate}

@@ -117,7 +117,6 @@ export function MoveResidentForm({
                 name="moveDate"
                 required
                 max={todayIso()}
-                defaultValue={todayIso()}
                 className={inputClass}
               />
             </div>

@@ -15,7 +15,7 @@ import { RowActionButton } from "@/components/RowAction";
 import { useConfirm } from "@/components/ConfirmProvider";
 import { ACTION_ICONS } from "@/components/hub-icons";
 import { textareaClass } from "@/components/textareaClass";
-import { formatDate, todayIso } from "@/lib/format";
+import { formatDate } from "@/lib/format";
 import { videoUrl as driveVideoUrl } from "@/lib/google/drive-client";
 import { formatDuration, REEL_NOTE_MAX } from "@/lib/reels/form";
 import { PLATFORMS, type Platform } from "@/lib/memes/platforms";
@@ -61,7 +61,7 @@ export function ReelView({ reel, canEdit, canManage = false, today }: { reel: Vi
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [recording, setRecording] = useState(false);
   const [platform, setPlatform] = useState<Platform>("facebook");
-  const [sharedOn, setSharedOn] = useState(today || todayIso());
+  const [sharedOn, setSharedOn] = useState("");
   const [postUrl, setPostUrl] = useState("");
   const [note, setNote] = useState("");
 

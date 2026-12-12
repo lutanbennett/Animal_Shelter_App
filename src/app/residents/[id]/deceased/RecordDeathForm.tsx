@@ -87,7 +87,6 @@ export function RecordDeathForm({
                 name="date"
                 required
                 max={today}
-                defaultValue={today}
                 className={inputClass}
               />
             </div>
