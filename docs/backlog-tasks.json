@@ -1815,5 +1815,18 @@
       "since": "2026-12-12",
       "detail": "This is the whole risk in the item and it is invisible everywhere except Excel on Windows: a BOM-less UTF-8 CSV reads clean in VS Code, in Numbers and in a browser, and mangles in Excel. Open it in Excel and read a Thai note back."
     }
+  ],
+  "frpar": [
+    {
+      "text": "A reviewable script, dry run first: create a Partner contact per friend, repoint the same shelter_friends row, delete the orphaned supplier - refusing any supplier with a branch, an account or a bill",
+      "state": "buildable",
+      "since": "2026-12-12"
+    },
+    {
+      "text": "Run it on production and read back that all four friends still publish with their blurbs, logos and Thai translations intact",
+      "state": "buildable",
+      "since": "2026-12-12",
+      "blockedBy": "frpar.1"
+    }
   ]
 }
