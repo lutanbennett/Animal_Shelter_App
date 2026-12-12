@@ -958,6 +958,25 @@
       "since": "2026-12-11",
       "detail": "Lutan 2026-12-11: he wants to feed it back to the two people who did the categorising. Grow bills-import-convert.mjs's report.txt a tally section; it already keeps a problems map, a noSupplierName count and an unplaced.csv with reasons. Counts and a few examples only - the rows are financial data and the repo is public, so the forwarded copy goes on the Desktop. Group A (avoidable): 44 shops written more than one way across 425 bills, 156 bills naming a place not a shop, 94 naming an address, 77 rows with no date, 70 utility bills with the month unwritten, one TOTAL row. Group B (not their fault): 24 unreadable photographs, 11 utility addresses that cannot be placed, and the two category names OUR routing refuses. PART DONE 2026-12-11 (bills-supplier-map PR): report.txt now prints both groups, counted from the data, for everything except the 44-shops line (needs the filled map, task above) and the two category names. Still to do: those two, and the forwarded copy on the Desktop. MOVED TO #blimp 2026-12-11, grooming #bbase on his reading that it holds 'tasks out of sequence and potentially tasks that don't belong'. A retrospective on how the import went, so it belongs at the END of #blimp, not in the data that precedes it.",
       "blockedBy": "blimp.8"
+    },
+    {
+      "text": "Fix load-suppliers.mjs's stale UAT guard - line 24 still says 'There is no UAT database yet', untrue since 2026-11-06 - and its line 28 sanity check, which accepts only the production ref or a dev url",
+      "state": "buildable",
+      "since": "2026-12-12",
+      "detail": "Blocks the UAT rehearsal entirely: without it the 63 suppliers and 11 branches cannot be put on UAT, so every bill row would be rejected for an unknown supplier. UAT has had its own Supabase project since 2026-11-06 and has been live at uat.lannacare.org since 2026-11-08."
+    },
+    {
+      "text": "Load the base data onto UAT - suppliers, branches, premises, accounts - on UAT's own shelter id, since UAT is not a copy of production",
+      "state": "buildable",
+      "since": "2026-12-12",
+      "blockedBy": "blimp.10"
+    },
+    {
+      "text": "Load the bills into UAT and have Lutan review the shape there BEFORE any production import",
+      "state": "buildable",
+      "since": "2026-12-12",
+      "detail": "His own ask, 2026-12-12. Note UAT ships only a RELEASED main (scripts/pi/deploy-pi.sh guards uat as it guards production), so the importer work must be in a release first. If he wants the shape sooner, test.lannacare.org is unguarded and takes any branch - at the cost of putting real financial data in the dev database every stream shares.",
+      "blockedBy": "blimp.11"
     }
   ],
   "mtred": [
@@ -1505,23 +1524,6 @@
       "state": "lutan",
       "since": "2026-12-11",
       "detail": "HIS HANDS, and it cannot be delegated: production sign-in is Google-only, so no session can sign in as a production user to press it. Everything else is done - the code merged in PR 2303 and 0522 is applied to production by release 0.56.0 (verified: 523 applied, 0 pending against eb2d4c5bd). WHAT TO EXPECT: the page should stop listing the 26 trial-1 rows entirely, because 0522 filters the view the screen reads. Six open rows are Lanna own (1 site page, 2 shelter friends, 3 fundraising events) and those should save. IF A LANNA ROW STILL REFUSES, something else is in play and the item reopens - that is the whole reason this step is not being ticked on reasoning."
-    }
-  ],
-  "supdp": [
-    {
-      "text": "Catch the unique violation in createSupplier and updateSupplier and show a plain message naming the supplier that holds the name",
-      "state": "buildable",
-      "since": "2026-12-11"
-    },
-    {
-      "text": "Word the archived case separately - the clashing row is invisible to the user - and point at restoring it",
-      "state": "buildable",
-      "since": "2026-12-11"
-    },
-    {
-      "text": "Prove both ways in by driving the screen: a new supplier with a taken name, and a rename onto another name",
-      "state": "buildable",
-      "since": "2026-12-11"
     }
   ],
   "trxid": [

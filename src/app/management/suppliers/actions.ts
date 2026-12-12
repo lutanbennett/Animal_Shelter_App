@@ -9,6 +9,7 @@ import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 import { contactAddressFields } from "@/lib/contacts/contacts";
 import { mapLinkLeadsSomewhere } from "@/lib/contacts/map-preview";
 import { insertSupplier } from "@/lib/suppliers/create";
+import { duplicateSupplierNameMessage } from "@/lib/suppliers/duplicate-name";
 import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
 
@@ -124,7 +125,7 @@ export async function updateSupplier(id: string, fields: SupplierFields, request
       })
       .eq("id", id)
       .select("id");
-    if (error) return refuse(error.message);
+    if (error) return refuse((await duplicateSupplierNameMessage(supabase, t, name, error, id)) ?? error.message);
     // An update that matches nothing (RLS, or a supplier gone) is not an error to PostgREST.
     if (!data?.length) return refuse(t.management.suppliers.errors.notFound);
     revalidateSupplierPages(id);

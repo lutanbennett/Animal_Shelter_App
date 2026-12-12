@@ -71,6 +71,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
   "Date boxes on the forms now start empty and must be filled in, instead of starting on today: new resident, moves, hospital, rehoming, death, immunization, weight, blood test, procedure, prescription, diet, delivery, donation, outing, recurring jobs, memes and reels. Event, project folder and maintenance bill dates are now required too, and a maintenance bill without a date is no longer given today's. Photo dates still start on today. The Thai wording has not been read by a Thai speaker.",
+  { text: "Adding or renaming a supplier to a name that is already taken now tells you which supplier has it, and says so when that supplier is archived, so you know to restore it.", cards: ["suppliers"] },
 ];
 
 /** Newest first. */
