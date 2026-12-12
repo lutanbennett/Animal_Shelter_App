@@ -137,6 +137,6 @@ Result: pass
 
 - [x] Open defects are either fixed or explicitly accepted above
 - [ ] Checklist pasted into the PR — n/a: the plan is in the branch
-- [ ] Handed to the production release manager — deferred: release manager reads it at release time
+- [ ] Handed to the production release manager — pending: the release manager reads it at release time
 
 Release manager acknowledgement: pending: release manager
