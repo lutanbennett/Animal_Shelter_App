@@ -120,6 +120,13 @@ export default async function UtilitiesPage() {
         {u.backToBills}
       </Link>
 
+      {bills.length > 0 && (
+        // A file download from a route handler: a plain link, not client routing.
+        <a href="/bills/export?list=utilities" className="inline-flex min-h-11 items-center self-start rounded border border-border px-4 text-sm text-foreground hover:bg-surface-hover">
+          {t.management.expenses.download}
+        </a>
+      )}
+
       <UtilityForm
         kinds={choosable.map((k) => ({ id: k.id, label: k.label, parentId: k.parentId }))}
         places={places}
