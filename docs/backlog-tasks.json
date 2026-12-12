@@ -1699,6 +1699,19 @@
       "state": "buildable",
       "since": "2026-12-12",
       "detail": "The section already has overflow-x-auto on each month because the table is seven columns wide. An accordion that still renders every row inside a closed <details> fixes the scrolling but not the page weight - say which it does."
+    },
+    {
+      "text": "Give an expense a supplier it can be grouped by - a real key to the suppliers table, not a free-text label and not a line in the note",
+      "state": "buildable",
+      "since": "2026-12-12",
+      "detail": "PREREQUISITE for the Type > Supplier > Month > day pivot, and the only part of this story that is not a page change. Today a bill reaches a supplier only through account_id -> bill_accounts.supplier (0305), which is free text with no key to the suppliers table (0335); an unmatched supplier is kept in the free-text note instead (bills-import-convert.mjs:334, 'Supplier: <text>'), and expense_report() (0317) returns no supplier column at all. Production holds zero bill_accounts rows, so grouping on what exists today would file every bill under 'no supplier'. Sequence it against the bills import (#blimp) rather than beside it: the import is what will actually put suppliers on hundreds of bills, and it already has the matched name in hand at the moment it writes each row."
+    },
+    {
+      "text": "Add the fourth-level pivot: expense type > supplier > month > the days",
+      "state": "buildable",
+      "since": "2026-12-12",
+      "blockedBy": "expac.4",
+      "detail": "Lutan, 2026-12-12: 'the other pivot would be Type > Supplier > Month > daily Details'. Four levels. Once a supplier is a real field this is the same regrouping as the other two and costs little; before that it is not buildable at all. Decide what a bill with no supplier does - a named group rather than a silent omission, because the shelter will have plenty of them for a long time."
     }
   ]
 }
