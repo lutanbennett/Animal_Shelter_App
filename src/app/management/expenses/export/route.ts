@@ -37,14 +37,15 @@ export async function GET(request: Request) {
   if (!can(await loadPermissions(), "reports.expenses", "read")) return new Response("Not allowed.", { status: 403 });
 
   const year = expenseYear(new URL(request.url).searchParams.get("year"));
-  const range = { p_from: `${year}-01-01`, p_to: `${year}-12-31` };
+  const yearStart = `${year}-01-01`;
+  const yearEnd = `${year}-12-31`;
   try {
     const [rows, monthOnly, less] = await Promise.all([
-      allRows<Row>((from, to) => supabase.rpc("expense_report", range).range(from, to)),
+      allRows<Row>((from, to) => supabase.rpc("expense_report", { p_from: yearStart, p_to: yearEnd }).range(from, to)),
       allRows<{ bill_month: string; kind_label: string | null; parent_label: string | null; bills: number; total: number | string }>((from, to) =>
-        supabase.rpc("expense_month_only", range).range(from, to),
+        supabase.rpc("expense_month_only", { p_from: yearStart, p_to: yearEnd }).range(from, to),
       ),
-      allRows<{ date_precision: string; bills: number; total: number | string }>((from, to) => supabase.rpc("expense_less_precise", range).range(from, to)),
+      allRows<{ date_precision: string; bills: number; total: number | string }>((from, to) => supabase.rpc("expense_less_precise", { p_from: yearStart, p_to: yearEnd }).range(from, to)),
     ]);
     const lines: BillLine[] = [
       ...rows.map((r): BillLine => ({
