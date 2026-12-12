@@ -32,11 +32,14 @@ function revalidateBills() {
   revalidatePath("/bills/list");
   revalidatePath("/bills/utilities");
   revalidatePath("/management/expenses");
+  revalidatePath("/bills");
+  revalidatePath("/home");
 }
 
-export async function saveBill(input: BillInput, requestId: string | null): Promise<ActionResult> {
+/** cardId: finalising a waiting card (/bills) instead of typing a bill from scratch. */
+export async function saveBill(input: BillInput, requestId: string | null, cardId?: string): Promise<ActionResult> {
   return wrapped("bills.saveBill", requestId, async (t) => {
-    const result = await writeBill(input, t);
+    const result = await writeBill(input, t, cardId);
     if (!result.ok) return result;
     revalidateBills();
     return { ok: true };

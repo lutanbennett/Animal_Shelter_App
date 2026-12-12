@@ -49,7 +49,7 @@ const cents = (n: number) => Math.round(n * 100) / 100;
  * Enter a bill, or correct one (initial.id set). Drawn only on a page that asked bills.all, and for a correction only
  * with bills.correct: the two activities saveBill and save_bill() ask.
  */
-export function BillForm({ options, initial, onDone }: { options: FormOptions; initial?: BillInput; onDone?: () => void }) {
+export function BillForm({ options, initial, onDone, cardId }: { options: FormOptions; initial?: BillInput; onDone?: () => void; /** A waiting card being finalised: the bill takes its photos. */ cardId?: string }) {
   const { t, locale } = useI18n();
   const b = t.bills.entry;
   const u = t.bills.utilities;
@@ -96,13 +96,13 @@ export function BillForm({ options, initial, onDone }: { options: FormOptions; i
       }
       const sent = lines.map((l) => (lineShape(kindOf(l.kindId), options.kinds) === "utility" ? l : { ...l, reading: undefined }));
       if (left > 0) sent.push({ ...rest, reading: undefined });
-      const result = await write((id) => saveBill({ ...bill, lines: sent }, id));
+      const result = await write((id) => saveBill({ ...bill, lines: sent }, id, cardId));
       if (!result.ok) {
         setMessage({ ok: false, text: result.error });
         return;
       }
       setMessage({ ok: true, text: t.bills.page.recorded });
-      if (!bill.id) setBill(blankBill());
+      if (!bill.id && !cardId) setBill(blankBill());
       router.refresh();
       onDone?.();
     });
@@ -124,7 +124,7 @@ export function BillForm({ options, initial, onDone }: { options: FormOptions; i
 
   return (
     <section className="flex min-w-0 flex-col gap-3 rounded-lg border border-border bg-surface p-4">
-      <h2 className="text-lg font-semibold text-foreground">{bill.id ? b.change : b.add}</h2>
+      <h2 className="text-lg font-semibold text-foreground">{bill.id ? b.change : cardId ? b.finalise : b.add}</h2>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <label className={labelClass}>
           {b.supplier}
@@ -317,7 +317,7 @@ export function BillForm({ options, initial, onDone }: { options: FormOptions; i
       )}
       <div className="flex flex-wrap gap-2">
         <ActionButton variant="primary" icon={ACTION_ICONS.save} disabled={pending || over || vatOff || total == null || (!!bill.id && !bill.reason.trim())} onClick={() => save()}>
-          {bill.id ? t.bills.correct.saveChange : b.save}
+          {bill.id ? t.bills.correct.saveChange : cardId ? b.finalise : b.save}
         </ActionButton>
         {onDone && <ActionButton icon={Ban} disabled={pending} onClick={onDone}>{t.bills.correct.cancel}</ActionButton>}
       </div>

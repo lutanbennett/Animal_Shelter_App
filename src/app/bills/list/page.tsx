@@ -5,12 +5,9 @@ import { getT } from "@/lib/i18n/get-t";
 import { formatBahtExact } from "@/lib/format";
 import { billDateText, dateInputValue, type DatePrecision } from "@/lib/bills/date-precision";
 import { driveImageUrl } from "@/lib/google/drive-client";
-import { localLabel } from "@/lib/translations/labels";
-import { kindsBySupplier } from "@/lib/bills/account-kinds";
-import { allRows } from "@/lib/bills/export";
-import { ACCOUNT_LOCATION_EMBED, accountSupplierText, type AccountLocationEmbed } from "@/lib/suppliers/locations";
+import { loadBillFormOptions } from "@/lib/bills/form-options";
 import { BillPhotosSection, type BillPhoto } from "@/components/BillPhotosSection";
-import { BillForm, type FormOptions } from "./BillForm";
+import { BillForm } from "./BillForm";
 import { BillActions } from "./BillActions";
 import type { BillInput } from "./actions";
 
@@ -76,30 +73,11 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
     .limit(SHOWN);
   if (queueOnly) billsQuery = billsQuery.is("supplier_id", null).eq("no_name_on_receipt", false).is("voided_at", null);
 
-  const [billsResult, kinds, suppliers, declaredResult, placesResult, accountsResult, residentsResult, jobsResult] = await Promise.all([
-    billsQuery.returns<Bill[]>(),
-    supabase.from("bill_kinds").select("id, key, label, parent_id, vat_rule, archived_at").order("sort").returns<{ id: string; key: string; label: string; parent_id: string | null; vat_rule: string; archived_at: string | null }[]>(),
-    allRows<{ id: string; name: string }>((from, to) => supabase.from("suppliers").select("id, name").order("name").order("id").range(from, to)),
-    supabase.from("supplier_kinds").select("supplier_id, kind_id").returns<{ supplier_id: string; kind_id: string }[]>(),
-    supabase.from("premises").select("id, name").is("archived_at", null).order("name").returns<{ id: string; name: string }[]>(),
-    supabase.from("bill_accounts").select(`id, supplier, account_ref, premises_id, ${ACCOUNT_LOCATION_EMBED}`).order("supplier").returns<{ id: string; supplier: string; account_ref: string | null; premises_id: string | null; supplier_location: AccountLocationEmbed }[]>(),
-    supabase.rpc("bill_animal_picker"),
-    can(perms, "maintenance.job_picker")
-      ? supabase.from("maintenance_job_picker").select("id, job_code, title").order("updated_at", { ascending: false }).limit(100).returns<{ id: string; job_code: string; title: string }[]>()
-      : Promise.resolve({ data: [] as { id: string; job_code: string; title: string }[], error: null }),
-  ]);
-
+  const [billsResult, form] = await Promise.all([billsQuery.returns<Bill[]>(), loadBillFormOptions(supabase, perms, locale)]);
   const bills = billsResult.data ?? [];
-  const declared = kindsBySupplier(declaredResult.data ?? []);
-  const residents = ((residentsResult.data ?? []) as { id: string; name: string; thai_name: string | null }[]).map((r) => ({ id: r.id, name: localLabel(locale, r.name, r.thai_name) }));
-  const options: FormOptions = {
-    kinds: (kinds.data ?? []).map((k) => ({ id: k.id, key: k.key, label: k.label, parentId: k.parent_id, vatRule: k.vat_rule, archived: k.archived_at != null })),
-    suppliers: suppliers.map((s) => ({ ...s, kindIds: declared.get(s.id) ?? [] })),
-    places: placesResult.data ?? [],
-    accounts: (accountsResult.data ?? []).map((a) => ({ id: a.id, premisesId: a.premises_id, label: [accountSupplierText(a.supplier, a.supplier_location), a.account_ref].filter(Boolean).join(" · ") })),
-    residents,
-    jobs: (jobsResult.data ?? []).map((j) => ({ id: j.id, label: `${j.job_code} · ${j.title}` })),
-  };
+  const options = form.options;
+  const suppliers = options.suppliers;
+  const residents = options.residents;
 
   const lineIds = bills.flatMap((x) => x.bill_lines.filter((l) => l.account_id).map((l) => l.id));
   const readingsResult = lineIds.length
@@ -167,7 +145,7 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
   });
 
   const loadError =
-    billsResult.error?.message ?? kinds.error?.message ?? declaredResult.error?.message ?? placesResult.error?.message ?? accountsResult.error?.message ?? residentsResult.error?.message ?? jobsResult.error?.message ?? readingsResult.error?.message ?? photoError;
+    billsResult.error?.message ?? form.error ?? readingsResult.error?.message ?? photoError;
 
   return (
     <main className="flex min-w-0 flex-1 flex-col gap-6 p-4 sm:p-6">

@@ -1,78 +1,40 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { FileText } from "lucide-react";
+import { Ban, FileText } from "lucide-react";
 import { ActionButton } from "@/components/ActionButton";
 import { ACTION_ICONS } from "@/components/hub-icons";
 import { uploadAttachmentFile } from "@/components/AttachmentUploader";
 import { useI18n } from "@/lib/i18n/I18nProvider";
-import { formatDate } from "@/lib/format";
 import { useWriteCall } from "@/lib/use-write-form";
-import { monthInputValue } from "@/lib/bills/utility";
-import { VatField } from "./VatField";
-import { setUpFor, splitByKind } from "@/lib/bills/account-kinds";
-import { LookalikeWarning } from "./LookalikeWarning";
-import { deleteCard, matchBill, matchBillToJob, recordGeneralBill, fileCardAsUtilityBill, saveCard, type SuggestionKind } from "./actions";
-import { findLookalikeBills, type Lookalike } from "./list/actions";
-import type { KindRoute } from "@/lib/bills/kinds";
-import { DateInput } from "@/components/DateInput";
-import { BillDateField } from "@/components/BillDateField";
-import type { DatePrecision } from "@/lib/bills/date-precision";
+import { BillForm, type FormOptions } from "./list/BillForm";
+import { rejectCard, saveCard } from "./actions";
 
 export type BillCard = {
   id: string;
-  /** YYYY-MM-DD the photo was added; suggestions nearest this day come first. */
-  day: string;
   addedBy: string;
   amount: string;
+  /** YYYY-MM-DD the bill form starts on: the card's date, else the day the photo was added. */
   date: string;
   note: string;
-  kindId: string;
-  premisesId: string;
-  accountId: string;
+  supplierId: string;
+  rejectReason: string;
   photos: { id: string; url: string; name: string; isPdf: boolean }[];
 };
-
-export type BillSuggestion = {
-  kind: SuggestionKind;
-  id: string;
-  day: string;
-  title: string;
-  detail: string;
-};
-
-/** A kind the login may choose, with what its form asks for (lib/bills/kinds.ts). Every field a kind implies is optional. */
-export type KindOption = { id: string; label: string; parentId: string | null; offered: boolean; /** The login may file a bill of this kind with nothing attached (bills.general, or bills.utilities for a utility kind): the question the filing action asks. */ canFileAlone: boolean; route: KindRoute; premises: boolean; account: boolean };
-export type PlaceOption = { id: string; name: string };
-export type AccountOption = { id: string; label: string; premisesId: string | null; kindId: string | null; supplierKindIds: string[] };
-
-/** The match a card's chosen route is shown; a utility or general bill is matched to nothing. */
-const ROUTE_SUGGESTION: Partial<Record<KindRoute, SuggestionKind>> = { visit: "clinic_visit", delivery: "stock_receipt", job: "maintenance_job" };
 
 const inputClass =
   "rounded border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/40";
 
-const dayNumber = (iso: string) => Math.floor(new Date(`${iso}T00:00:00Z`).getTime() / 86_400_000);
-
-/** How many likely matches one card offers: enough to tap one, not a list to search. */
-const SHOWN = 4;
-
 export function BillsInbox({
   cards,
-  suggestions,
-  canDeliver,
-  kinds,
-  places,
-  accounts,
+  rejected,
+  options,
 }: {
   cards: BillCard[];
-  suggestions: BillSuggestion[];
-  canDeliver: boolean;
-  kinds: KindOption[];
-  places: PlaceOption[];
-  accounts: AccountOption[];
+  rejected: BillCard[];
+  /** The bill form's pickers, only for a login that reviews (bills.all). Null draws the recorder's card. */
+  options: FormOptions | null;
 }) {
   const { t } = useI18n();
   const b = t.bills.page;
@@ -175,11 +137,31 @@ export function BillsInbox({
             className="w-full max-w-2xl rounded-lg border border-border bg-surface p-4"
             onClick={(e) => e.stopPropagation()}
           >
-            <CardView card={openCard} suggestions={suggestions} canDeliver={canDeliver} kinds={kinds} places={places} accounts={accounts} onClose={() => setOpenId(null)} />
+            <CardView key={openCard.id} card={openCard} options={options} onClose={() => setOpenId(null)} />
           </div>
         </div>
       )}
       {cards.length > 0 && <p className="text-xs text-muted">{b.keep}</p>}
+      {rejected.length > 0 && (
+        <details>
+          <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium text-muted">{b.rejectedHeading(rejected.length)}</summary>
+          <ul className="flex flex-col gap-2">
+            {rejected.map((card) => (
+              <li key={card.id} className="flex flex-col gap-1 rounded border border-border bg-surface p-3 text-sm">
+                <span className="text-xs text-muted">{[card.addedBy, card.amount, card.note].filter(Boolean).join(" · ")}</span>
+                <span className="text-danger">{b.rejectedBecause(card.rejectReason)}</span>
+                <span className="flex flex-wrap gap-3">
+                  {card.photos.map((p, i) => (
+                    <a key={p.id} href={p.url} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center font-medium text-primary hover:underline">
+                      {b.photoN(i + 1)}
+                    </a>
+                  ))}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
     </div>
   );
 }
@@ -198,84 +180,20 @@ function Thumb({ photo, alt }: { photo: BillCard["photos"][number] | undefined; 
   return <img src={photo.url} alt={alt} loading="lazy" className="aspect-[3/4] w-full object-cover" />;
 }
 
-function CardView({
-  card,
-  suggestions,
-  canDeliver,
-  kinds,
-  places,
-  accounts,
-  onClose,
-}: {
-  onClose: () => void;
-  card: BillCard;
-  suggestions: BillSuggestion[];
-  canDeliver: boolean;
-  kinds: KindOption[];
-  places: PlaceOption[];
-  accounts: AccountOption[];
-}) {
-  const { t, locale } = useI18n();
+function CardView({ card, options, onClose }: { card: BillCard; options: FormOptions | null; onClose: () => void }) {
+  const { t } = useI18n();
   const b = t.bills.page;
   const router = useRouter();
   const [amount, setAmount] = useState(card.amount);
-  const [date, setDate] = useState(card.date);
-  // How well the date can be read. Only a general or utility bill can be filed with less than a day (general_bills and
-  // utility_bills carry it, 0511); every other action here keeps the day, and a card saved part-way keeps none.
-  const [precision, setPrecision] = useState<DatePrecision>("day");
-  const [vat, setVat] = useState("");
-  // Bills that look like the one about to be filed; the person answers before it is filed (it asks, it never refuses).
-  const [lookalikes, setLookalikes] = useState<Lookalike[] | null>(null);
   const [note, setNote] = useState(card.note);
-  const [kindId, setKindId] = useState(card.kindId);
-  const [premisesId, setPremisesId] = useState(card.premisesId);
-  const [accountId, setAccountId] = useState(card.accountId);
-  const [noName, setNoName] = useState(false);
-  // The month a utility bill covers, a month input ("2026-10"); the action turns it into the first of that month.
-  const [coversMonth, setCoversMonth] = useState(monthInputValue(card.date || card.day));
+  const [reason, setReason] = useState("");
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, startTransition] = useTransition();
   const [adding, setAdding] = useState(false);
   const pageInput = useRef<HTMLInputElement>(null);
-  // One useWriteCall per action (use-write-form.ts): an id kept from an unknown Save must never reach Delete.
+  // One useWriteCall per action (use-write-form.ts): an id kept from an unknown Save must never reach Reject.
   const saveWrite = useWriteCall();
-  const deleteWrite = useWriteCall();
-  const matchWrite = useWriteCall();
-  const matchJobWrite = useWriteCall();
-  const generalWrite = useWriteCall();
-  const utilityWrite = useWriteCall();
-
-  const kind = kinds.find((k) => k.id === kindId);
-  // The form the chosen kind implies: its place and account (both optional), and where the card is filed. No kind, Other, or a
-  // kind the code does not know is the plain form, with the matching below exactly as it was.
-  // One question first: the rest of the form appears once a type is chosen, or at once for a bill that already carries figures.
-  const showDetails = kinds.length === 0 || !!kindId || !!(amount || date || note);
-  const showPlace = !!kind?.premises;
-  const showAccount = !!kind?.account;
-  const filesHere = !!kind?.offered && kind.canFileAlone;
-  const chosenPrecision = filesHere ? precision : "day";
-  const details = {
-    amount,
-    date: precision === "day" ? date : "",
-    note,
-    kindId,
-    premisesId: showPlace ? premisesId : "",
-    accountId: showAccount ? accountId : "",
-  };
-  const atThisPlace = accounts.filter((a) => !premisesId || !a.premisesId || a.premisesId === premisesId);
-  // An account set up for another kind stays pickable, under its own heading with that kind beside it, so it is never silently absent (#bkmak).
-  const { fitting: accountChoices, others: accountsOfOtherKinds } = splitByKind(atThisPlace, kindId, kind?.parentId, accountId);
-  const kindName = new Map(kinds.map((k) => [k.id, k.label]));
-  const wanted = kind ? ROUTE_SUGGESTION[kind.route] : undefined;
-  const shownSuggestions = kind ? suggestions.filter((x) => x.kind === wanted) : suggestions;
-  const byNearness = [...shownSuggestions].sort(
-    (x, y) => Math.abs(dayNumber(x.day) - dayNumber(card.day)) - Math.abs(dayNumber(y.day) - dayNumber(card.day)),
-  );
-  // The nearest of each kind first, so up to thirty recent jobs cannot push every delivery or visit off the card.
-  const firstOfKind = byNearness.filter((x, i) => byNearness.findIndex((y) => y.kind === x.kind) === i);
-  const nearest = [...firstOfKind, ...byNearness.filter((x) => !firstOfKind.includes(x))]
-    .slice(0, SHOWN)
-    .sort((x, y) => byNearness.indexOf(x) - byNearness.indexOf(y));
+  const rejectWrite = useWriteCall();
 
   const run = (work: () => Promise<{ ok: true } | { ok: false; error: string }>, done: string) =>
     startTransition(async () => {
@@ -288,26 +206,6 @@ function CardView({
       setMessage({ ok: true, text: done });
       router.refresh();
     });
-
-  // Files the card, first asking whether it repeats a bill already recorded. `confirmed` is the person's yes.
-  const fileChecked = (route: "general" | "utility", confirmed: boolean, file: () => Promise<{ ok: true } | { ok: false; error: string }>) => {
-    if (confirmed) {
-      setLookalikes(null);
-      return run(file, b.recorded);
-    }
-    return startTransition(async () => {
-      setMessage(null);
-      const found = await findLookalikeBills({ accountId: showAccount ? accountId : "", amount, date: filesHere ? date : details.date, precision: chosenPrecision });
-      if (found.length > 0) {
-        setLookalikes(found);
-        return;
-      }
-      const result = await file();
-      if (!result.ok) return setMessage({ ok: false, text: result.error });
-      setMessage({ ok: true, text: b.recorded });
-      router.refresh();
-    });
-  };
 
   const addPage = async (list: FileList | null) => {
     if (!list || list.length === 0) return;
@@ -365,228 +263,46 @@ function CardView({
         />
       </div>
 
-      <div>
-  {kinds.length > 0 && (
-    <label className="flex flex-col gap-1 text-base font-medium text-foreground">
-      {b.kindLabel}
-      <select
-        value={kindId}
-        onChange={(e) => {
-          setKindId(e.target.value);
-          setAccountId("");
-        }}
-        className={`${inputClass} w-full sm:w-72`}
-      >
-        <option value="">{b.kindNone}</option>
-        {kinds
-          .filter((k) => !k.parentId)
-          .map((k) => {
-            const children = kinds.filter((c) => c.parentId === k.id);
-            return children.length === 0 ? (
-              <option key={k.id} value={k.id} disabled={!k.offered}>
-                {k.label}
-              </option>
-            ) : (
-              <optgroup key={k.id} label={k.label}>
-                <option value={k.id} disabled={!k.offered}>
-                  {b.kindAnyOf(k.label)}
-                </option>
-                {children.map((c) => (
-                  <option key={c.id} value={c.id} disabled={!c.offered}>
-                    {c.label}
-                  </option>
-                ))}
-              </optgroup>
-            );
-          })}
-      </select>
-    </label>
-  )}
-      </div>
 
-      {showDetails && (
-      <div className="flex flex-wrap items-end gap-3">
-        <label className="flex flex-col gap-1 text-sm font-medium text-muted">
-          {b.cost}
-          <input
-            type="number"
-            min={0}
-            step="0.01"
-            inputMode="decimal"
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-            className={`${inputClass} w-36`}
+      {options ? (
+        <>
+          {/* What the recorder typed starts the form. Saving it makes the bill, moves the photos and closes the card. */}
+          <BillForm
+            cardId={card.id}
+            options={options}
+            initial={{
+              id: "", supplierId: card.supplierId, supplierLocationId: "", noName: false, date: card.date, precision: "day", amount: card.amount, vat: "", note: card.note, reason: "",
+              lines: [{ kindId: "", description: "", amount: "", vatApplicable: null, vatTyped: "", premisesId: "", accountId: "", coversMonth: "", maintenanceId: "", residentId: "", clinicVisitId: "", stockReceiptId: "" }],
+            }}
           />
-        </label>
-        {filesHere ? (
-          <BillDateField precision={precision} value={date} onChange={(p, v) => { setPrecision(p); setDate(v); }} />
-        ) : (
-          <label className="flex flex-col gap-1 text-sm font-medium text-muted">
-            {b.date}
-            <DateInput value={precision === "day" ? date : ""} onChange={(e) => { setPrecision("day"); setDate(e.target.value); }} className={`${inputClass} w-44`} />
-          </label>
-        )}
-        {filesHere && kind?.route !== "visit" && kind?.route !== "delivery" && kind?.route !== "job" && <VatField gross={amount} value={vat} onChange={setVat} />}
-        {showPlace && (
-          <label className="flex flex-col gap-1 text-sm font-medium text-muted">
-            {b.placeLabel}
-            <select
-              value={premisesId}
-              onChange={(e) => {
-                setPremisesId(e.target.value);
-                setAccountId("");
-              }}
-              className={`${inputClass} w-48`}
-            >
-              <option value="">{b.placeNone}</option>
-              {places.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-        {showAccount && (
-          <label className="flex flex-col gap-1 text-sm font-medium text-muted">
-            {b.accountLabel}
-            <select value={accountId} onChange={(e) => {
-                setAccountId(e.target.value);
-                if (e.target.value) setNoName(false);
-              }}
-              className={`${inputClass} w-56`}
-            >
-              <option value="">{b.accountNone}</option>
-              {accountChoices.map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.label}
-                </option>
-              ))}
-              {accountsOfOtherKinds.length > 0 && (
-                <optgroup label={b.accountOtherKinds}>
-                  {accountsOfOtherKinds.map((a) => (
-                    <option key={a.id} value={a.id}>
-                      {a.label}{setUpFor(a, kindName) && ` (${setUpFor(a, kindName)})`}
-                    </option>
-                  ))}
-                </optgroup>
-              )}
-            </select>
-          </label>
-        )}
-        {showAccount && filesHere && kind?.route !== "utility" && !accountId && (
-          <label className="flex min-h-11 items-center gap-2 text-sm font-medium text-muted">
-            <input type="checkbox" checked={noName} onChange={(e) => setNoName(e.target.checked)} />
-            {b.noNameOnReceipt}
-          </label>
-        )}
-        {kind?.offered && kind.route === "utility" && (
-          <label className="flex flex-col gap-1 text-sm font-medium text-muted">
-            {t.bills.utilities.covers}
-            <input type="month" value={coversMonth} onChange={(e) => setCoversMonth(e.target.value)} className={`${inputClass} w-44`} />
-          </label>
-        )}
-        <label className="flex min-w-0 flex-1 basis-48 flex-col gap-1 text-sm font-medium text-muted">
-          {b.note}
-          <input value={note} onChange={(e) => setNote(e.target.value)} className={`${inputClass} w-full`} />
-        </label>
-      </div>
-
-      )}
-
-      <div className="flex flex-col gap-2">
-        <p className="text-sm font-medium text-foreground">{b.forWhat}</p>
-        {kind?.offered && kind.canFileAlone && kind.route !== "utility" && (
-          <div>
-            <ActionButton
-              variant="primary"
-              icon={ACTION_ICONS.save}
-              disabled={pending}
-              onClick={() => fileChecked("general", false, () => generalWrite((id) => recordGeneralBill(card.id, { ...details, vat, noNameOnReceipt: noName && !accountId, date: filesHere ? date : details.date, datePrecision: chosenPrecision }, id)))}
-            >
-              {b.recordBill}
+          <div className="flex flex-wrap items-end gap-3 rounded border border-border p-3">
+            <label className="flex min-w-0 flex-1 basis-48 flex-col gap-1 text-sm font-medium text-muted">
+              {b.rejectReason}
+              <input name="reject-reason" value={reason} onChange={(e) => setReason(e.target.value)} className={`${inputClass} w-full`} />
+            </label>
+            <ActionButton variant="danger" icon={Ban} disabled={pending || !reason.trim()} onClick={() => run(() => rejectWrite((id) => rejectCard(card.id, reason, id)), b.rejected)}>
+              {b.reject}
             </ActionButton>
           </div>
-        )}
-        {kind?.offered && kind.canFileAlone && kind.route === "utility" && (
+        </>
+      ) : (
+        <>
+          <div className="flex flex-wrap items-end gap-3">
+            <label className="flex flex-col gap-1 text-sm font-medium text-muted">
+              {b.cost}
+              <input name="card-amount" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} className={`${inputClass} w-36`} />
+            </label>
+            <label className="flex min-w-0 flex-1 basis-48 flex-col gap-1 text-sm font-medium text-muted">
+              {b.note}
+              <input name="card-note" value={note} onChange={(e) => setNote(e.target.value)} className={`${inputClass} w-full`} />
+            </label>
+          </div>
           <div>
-            <ActionButton
-              variant="primary"
-              icon={ACTION_ICONS.save}
-              disabled={pending}
-              onClick={() => fileChecked("utility", false, () => utilityWrite((id) => fileCardAsUtilityBill(card.id, { ...details, vat, date: filesHere ? date : details.date, datePrecision: chosenPrecision, coversMonth }, id)))}
-            >
-              {t.bills.utilities.fileIt}
+            <ActionButton variant="primary" icon={ACTION_ICONS.save} disabled={pending} onClick={() => run(() => saveWrite((id) => saveCard(card.id, { amount, note }, id)), b.saved)}>
+              {b.save}
             </ActionButton>
           </div>
-        )}
-        {kind && !wanted ? null : nearest.length === 0 ? (
-          <p className="text-xs text-muted">{b.noLikely}</p>
-        ) : (
-          <>
-            <p className="text-xs text-muted">{b.likely}</p>
-            <ul className="flex flex-col gap-2">
-              {nearest.map((s) => (
-                <li key={`${s.kind}-${s.id}`}>
-                  <button
-                    type="button"
-                    disabled={pending}
-                    onClick={() =>
-                      run(() => {
-                        if (s.kind === "maintenance_job") return matchJobWrite((id) => matchBillToJob(card.id, s.id, details, id));
-                        const kind = s.kind;
-                        return matchWrite((id) => matchBill(card.id, kind, s.id, details, id));
-                      }, b.matchDone)
-                    }
-                    className="flex min-h-11 w-full flex-col items-start rounded border border-border px-3 py-2 text-left text-sm hover:bg-surface-hover disabled:opacity-50"
-                  >
-                    <span className="font-medium text-foreground">{s.title}</span>
-                    <span className="text-xs text-muted">
-                      {[formatDate(s.day, locale), s.detail].filter(Boolean).join(" · ")}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
-        {canDeliver && (
-          <Link
-            href={`/deliveries?fromBill=${card.id}${amount ? `&cost=${encodeURIComponent(amount)}` : ""}`}
-            className="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline"
-          >
-            {b.newDelivery}
-          </Link>
-        )}
-      </div>
-
-      <div className="flex flex-wrap items-center gap-3">
-        <ActionButton icon={ACTION_ICONS.save} disabled={pending} onClick={() => run(() => saveWrite((id) => saveCard(card.id, details, id)), b.saved)}>
-          {b.save}
-        </ActionButton>
-        <ActionButton
-          variant="danger"
-          icon={ACTION_ICONS.delete}
-          disabled={pending}
-          onClick={() => {
-            if (window.confirm(b.deleteConfirm)) run(() => deleteWrite((id) => deleteCard(card.id, id)), b.deleted);
-          }}
-        >
-          {b.deleteCard}
-        </ActionButton>
-      </div>
-      {lookalikes && kind && (
-        <LookalikeWarning
-          matches={lookalikes}
-         
-          pending={pending}
-          onNo={() => setLookalikes(null)}
-          onYes={() =>
-            kind.route === "utility"
-              ? fileChecked("utility", true, () => utilityWrite((id) => fileCardAsUtilityBill(card.id, { ...details, vat, date: filesHere ? date : details.date, datePrecision: chosenPrecision, coversMonth }, id)))
-              : fileChecked("general", true, () => generalWrite((id) => recordGeneralBill(card.id, { ...details, vat, noNameOnReceipt: noName && !accountId, date: filesHere ? date : details.date, datePrecision: chosenPrecision }, id)))
-          }
-        />
+        </>
       )}
       {message && (
         <p role="status" className={`text-sm ${message.ok ? "text-success" : "text-danger"}`}>

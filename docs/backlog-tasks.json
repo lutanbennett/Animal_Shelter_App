@@ -2203,13 +2203,15 @@
       "state": "buildable",
       "since": "2026-12-12",
       "text": "Step 3: record a bill for review, finalise or reject it",
-      "detail": "The inbox, the upload button, the waiting counts and the recording card. Until then the inbox still matches cards to deliveries, visits and maintenance jobs the old way."
+      "detail": "The inbox, the upload button, the waiting counts and the recording card. Until then the inbox still matches cards to deliveries, visits and maintenance jobs the old way.",
+      "done": "2026-12-13"
     },
     {
       "id": "t7",
       "state": "buildable",
       "since": "2026-12-12",
-      "text": "Steps 4 to 6: stock receiving, maintenance costs and vet costs read and write bill lines"
+      "text": "Steps 4 to 6: stock receiving, maintenance costs and vet costs read and write bill lines",
+      "detail": "Step 3 removed matching a waiting card to a delivery, visit or job, and Record a new delivery from this bill. Step 4 brings an invoice entered while receiving back as a card carrying delivery_id."
     },
     {
       "id": "t5",

@@ -57,8 +57,6 @@ export type DeliveryInput = {
   deliveryId?: string | null;
   /** The bill total as printed on it (optional, shown against the lines but never enforced). */
   amount?: string;
-  /** A card in the bills inbox the bill is recorded from: its kind, place and account are copied onto the new bill. */
-  cardId?: string | null;
 };
 
 export type BillTotals = {
@@ -220,17 +218,6 @@ export async function recordDelivery(input: DeliveryInput, requestId: string | n
       const at = receivedAtFor(input.date, countedAt, timing);
       if (!at.ok) return { ok: false, error: e[at.reason] };
 
-      // A card the bill is recorded from lends its kind, place and account. If this login cannot read the card, that is
-      // simply not copied; the bill is still recorded.
-      let fromCard: { kind_id: string | null; premises_id: string | null; account_id: string | null } | null = null;
-      if (input.cardId) {
-        const { data } = await supabase
-          .from("bills_inbox")
-          .select("kind_id, premises_id, account_id")
-          .eq("id", input.cardId)
-          .maybeSingle<{ kind_id: string | null; premises_id: string | null; account_id: string | null }>();
-        fromCard = data;
-      }
       const { data: header, error: headerError } = await supabase
         .from("stock_deliveries")
         .insert({
@@ -238,9 +225,6 @@ export async function recordDelivery(input: DeliveryInput, requestId: string | n
           supplier_id: input.supplierId || null,
           bill_date: input.date,
           amount: amount.value,
-          kind_id: fromCard?.kind_id ?? null,
-          premises_id: fromCard?.premises_id ?? null,
-          account_id: fromCard?.account_id ?? null,
         })
         .select("id")
         .single<{ id: string }>();
