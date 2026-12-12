@@ -229,7 +229,7 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
               {canCorrect && !x.voided_at && (
                 <BillActions options={options} bill={inputOf(x)} others={bills.filter((o) => o.id !== x.id && !o.voided_at).map((o) => ({ id: o.id, label: labelOf(o) }))} />
               )}
-              <BillPhotosSection kind="bill" ownerId={x.id} photos={photos.get(x.id) ?? []} canAdd />
+              <BillPhotosSection kind="bill" ownerId={x.id} photos={photos.get(x.id) ?? []} canAdd={can(perms, "bills.all")} />
             </li>
           ))}
         </ul>
