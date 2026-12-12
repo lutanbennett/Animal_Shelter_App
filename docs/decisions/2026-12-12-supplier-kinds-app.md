@@ -17,7 +17,7 @@
 ## Found, not fixed
 
 - `bill_kinds_select_perm` (0305) does not ask `suppliers.directory`, so a login holding only the Suppliers card reads no
-  kinds and is not shown the picker. Needs a migration; belongs with `#sdcrd`. Read from the policy, not driven.
+  kinds and is not shown the picker. Needs a migration; belongs with `#sdcrd`. Driven: a login holding only `suppliers` gets no picker.
 - `#sdcrd` still stands: `suppliers_update_perm` does not ask `suppliers.directory`. The new write does:
   `supplier_kinds` insert and delete ask it and nothing else.
 - Kind names are one-language data (`bill_kinds.label`), so they read in English on the Thai screens, as on the bill forms.
