@@ -2,10 +2,10 @@
  * Which picture a shelter's mail carries (#mlogo; docs/decisions/2026-12-08-shelter-logo-on-mail.md). Pure, no imports:
  * node tests read it; shelterMailLogoUrl() in shelter-settings.ts supplies the reads.
  *
- * The shelter's own logo, served by the photo route on the shelter's OWN host: a mail client fetches with no session, and
- * that route reads the shelter from the host. So the host must resolve to this shelter and its website must be open
- * (locked or off, the route sends a stranger to /login). Anything else is `fallbackUrl`, the product mark, never
- * another shelter's logo.
+ * The shelter's own logo, served by /api/shelter-logo on the shelter's OWN host: a mail client fetches with no session,
+ * and that route reads the shelter from the host. So the host must resolve to this shelter. Whether its website is open,
+ * locked or off makes no difference: the route is public either way (2026-12-10-shelter-logo-public-route.md). No logo,
+ * or no host of its own, is `fallbackUrl`, the product mark; never another shelter's logo.
  */
 export type MailLogoReads = {
   /** The shelter's recorded addresses, best first. */

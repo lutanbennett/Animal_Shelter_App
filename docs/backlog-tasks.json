@@ -344,46 +344,6 @@
       "blockedBy": "z04wr.t5"
     }
   ],
-  "mlogo": [
-    {
-      "id": "t1",
-      "state": "buildable",
-      "text": "Lanna's sign-in shows the CooperJaidee mark: find out whether the logo id is missing or the new route is failing",
-      "since": "2026-12-11",
-      "detail": "Reported by Lutan 2026-12-11. loginLogo() falls back to the product mark only when site_content.logo_drive_file_id is null or loadSiteContent throws, so this is one of those two and not a style choice. PR f30d11b08 changed that same line on 2026-12-10, from driveImageUrl(id) to /api/shelter-logo?v=<id>, which now goes through servePhoto, Drive, the Pi and the tunnel - so a route that is slow or refusing is the first suspect, and the second is a logo id that was never set on Lanna. Start with the cheap read: GET https://lannacareforanimals.org/api/shelter-logo signed out. An image proves the id is set and the route serves, which would mean loadSiteContent threw at render; a 404 sends you to the id or the route. Do NOT change the fallback to hide it: showing another organisation's mark is the symptom, and #lcalg exists because the one thing it must never do is show ANOTHER SHELTER's."
-    },
-    {
-      "id": "t2",
-      "done": "2026-12-08",
-      "text": "All four mail callers draw on the shared layout, shelter logo else product mark"
-    },
-    {
-      "id": "t3",
-      "done": "2026-12-10",
-      "text": "Serve a shelter's stored logo from a public route, used by chooseMailLogo() and…",
-      "detail": "Serve a shelter's stored logo from a public route, used by chooseMailLogo() and loginLogo(). Lutan's ruling: if a logo is stored it must be used — no website state, host probe or resolution step may deny it",
-      "since": "2026-12-09"
-    },
-    {
-      "id": "t4",
-      "text": "Correct the stale rule in mail-logo.ts's own doc comment",
-      "detail": "The comment still says the shelter's website must be open; the code no longer checks site.open. A comment-only change, but it is the exact fault that made this item: a record describing a rule that was overruled.",
-      "state": "buildable",
-      "since": "2026-12-10"
-    },
-    {
-      "id": "t5",
-      "text": "See it in a delivered production mail",
-      "done": "2026-12-10",
-      "detail": "READ AT LAST ON 2026-12-11, in the delivered 0.56.0 release mail, and IT SHOWED THE PRODUCT MARK, NOT LANNA'S LOGO. This tick records that a delivered mail was finally read, which is what it asked; it does NOT record the logo appearing. See the task below for what the reading found."
-    },
-    {
-      "id": "t6",
-      "text": "SUPERSEDED BY #rmaud: the shelter-logo-on-mail gap is the small half of the release email not knowing its audience, and is being built there",
-      "detail": "SUPERSEDED 2026-12-12, an hour after it was filed. Lutan read the delivered 0.56.0 mail, asked how it would work with multiple shelters and whether a product-level release should mail a shelter at all, and answered himself: 'Yes do a and b'. So the logo is one of five faults in one mail and splitting them would split one piece of work. The evidence that was here is now on #rmaud, which also carries the worktree. NOTHING IS LOST BY TICKING THIS ONE: chooseMailLogo() being correct, tested and uncalled is written down on #rmaud, as is the dead send-email route and the two missing Worker secrets. KEPT HERE because it is this item's business and not #rmaud's: shelter-logo-mail-route's pending line is ANSWERED but MUST NOT BE TICKED - the mail route was never exercised. release-mail-shared-layout IS closed: the delivered mail uses the shared layout, read in the HTML.",
-      "done": "2026-12-12"
-    }
-  ],
   "wsadd": [
     {
       "id": "t1",
@@ -1302,32 +1262,6 @@
       "by": "lutan",
       "text": "Rule on section C of docs/date-inputs-audit.md: optional-by-meaning dates (event end, prescription/diet end, microchip, shelter friend, appeal deadline, drive close, clinic report, delivery earlier date, maintenance due) and the linked-visit prefill",
       "since": "2026-12-12"
-    }
-  ],
-  "tnstl": [
-    {
-      "id": "t1",
-      "text": "Sample /api/version on all four hosts for an hour and record the spike rate",
-      "done": "2026-12-10"
-    },
-    {
-      "id": "t2",
-      "text": "Sample across a whole day before any config change",
-      "done": "2026-12-12",
-      "detail": "RAN 2026-12-10 20:44Z to 2026-12-11 18:26Z: 435 of 480 ticks, 1,740 requests, 22 of 24 local hours, ZERO failures. Ended early because the laptop restarted overnight, and release 0.56.0 restarted the three Pi app services at about 14:00Z, so it is two segments - but both effects are small next to what it settles. Data in .local/tnstl/day-2026-12-11.csv. Answer: no time-of-day effect, no recurrence, not a shared hop, not this PC."
-    },
-    {
-      "id": "t3",
-      "text": "Find why four sites on ONE Pi, through ONE tunnel, differ three-fold - cooperjaidee ~270ms against uat ~830ms, with production at ~640ms and a minimum of 83ms",
-      "detail": "THIS REPLACES THE RETIRED 'restart cloudflared, then http2' TASK, which aimed at a shared-hop cause the sample disproves. The spread is stable across both segments and every response is BYPASS on a route that reads nothing, so it is per-site request handling: four Next.js builds on one box, differing in what each does before answering. Worth knowing before optimising anything: production is 2.4x the product site on a route that does no work, and its own floor is 83ms, so the 640ms median is not a physical limit. Measure with the machine load beside every figure, and never while a stream is building (CLAUDE.md). ANSWERED 2026-12-12 BY THE BURST: the spread is the per-host cold Supabase lookup and it DISAPPEARS when warm (96/142/82/83ms against 564/278/666/901 cold). Not per-site request handling after all.",
-      "done": "2026-12-12"
-    },
-    {
-      "id": "t4",
-      "text": "Decide whether the Worker's 60-second shelter-lookup cache should be longer, knowing a longer TTL delays a newly added host going live",
-      "state": "buildable",
-      "since": "2026-12-12",
-      "detail": "The one real question the sample leaves. The cost is about 480ms on a miss, paid once per host per 60s per edge isolate. worker/shelter.mjs chose 60s on purpose - 'a host added to shelter_hosts is live within a minute everywhere with nothing to purge' - so this is a trade, not a bug. Weigh it against #lgcch, which is a far larger number on the same pages."
     }
   ],
   "phorg": [
