@@ -321,5 +321,6 @@
   "rmxrl": "Role lookup crosses shelters",
   "grwin": "Granting admin opens no window",
   "tpres": "Unfinished test plans merge silently",
-  "tersr": "Terser advisory never assessed"
+  "tersr": "Terser advisory never assessed",
+  "mpmnu": "Menu flag in my_permissions"
 }
