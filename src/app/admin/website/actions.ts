@@ -1,6 +1,7 @@
 "use server";
 
 import { driveRootFolderId } from "@/lib/shelter-settings";
+import { forgetLoginLogo } from "@/lib/login-identity";
 import { revalidatePath } from "next/cache";
 import {
   runWriteAction,
@@ -698,6 +699,7 @@ export async function uploadShelterLogo(formData: FormData): Promise<ActionResul
     const previousFileId = before.row.logo_drive_file_id;
     if (previousFileId) await trashInDrive(previousFileId);
 
+    await forgetLoginLogo();
     revalidateWebsitePages();
     return { ok: true, success: t.admin.website.logo.updated };
   });
@@ -721,6 +723,7 @@ export async function removeShelterLogo(requestId: string): Promise<ActionResult
     const previousFileId = before.row.logo_drive_file_id;
     if (previousFileId) await trashInDrive(previousFileId);
 
+    await forgetLoginLogo();
     revalidateWebsitePages();
     return { ok: true };
   });
