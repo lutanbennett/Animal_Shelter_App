@@ -55,9 +55,10 @@
   "intpl": [
     {
       "id": "t1",
-      "state": "event",
-      "text": "Wait for a second interpreter language to be genuinely wanted (#mulng)",
-      "since": "2026-12-09"
+      "state": "parked",
+      "text": "Parked: future-proofing, to be picked up once the main build is stable",
+      "since": "2026-12-13",
+      "detail": "PARKED BY LUTAN 2026-12-13, asked directly whether a second interpreter language was on the horizon: 'Just future proofing, it's low priority work we can do once main build is stable.' SO IT IS A DELIBERATE DEFERRAL, NOT A WAIT ON AN EVENT - this task used to read 'wait for a second interpreter language to be genuinely wanted', which made it look as though something had to HAPPEN before anyone could act. Nothing has to happen. He has decided when: after the main build settles. HIS OWN RULE SAYS THIS IS parked AND NOT lutan OR event, and the distinction matters because a list that mixes a deferral with a genuine blocker makes the real blockers impossible to pick out. NOTHING IS LOST BY WAITING, which is why the deferral is sound: the shelter half shipped on 2026-12-04 and an interpreter can be created TODAY in Settings -> Who does what as a role holding exactly one of the three existing translation cards - view_translations (read the queue, change nothing), propose_translations (suggest, cannot approve its own) or translations (approve). What is deferred is only the per-language half: the three cards are language-blind, so an interpreter sees the whole queue rather than their own language, which costs nothing while there is one language. WHEN IT IS PICKED UP it goes with #mulng - both want the same ground and 0490 already widened the key that used to block them."
     },
     {
       "id": "t2",
