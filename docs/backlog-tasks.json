@@ -1776,21 +1776,6 @@
       "since": "2026-12-12"
     }
   ],
-  "adter": [
-    {
-      "id": "t1",
-      "text": "Establish whether the terser sourcesContent flaw is reachable in this app, build-time only or not",
-      "state": "buildable",
-      "since": "2026-12-12"
-    },
-    {
-      "id": "t2",
-      "text": "Record the conclusion in docs/decisions/ and add the dated entry to docs/advisory-register.json so audit:register passes",
-      "state": "buildable",
-      "since": "2026-12-12",
-      "blockedBy": "adter.t1"
-    }
-  ],
   "lgcch": [
     {
       "id": "t1",
