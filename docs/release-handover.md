@@ -32,6 +32,10 @@ under the product's name; each shelter's admins get every other note under that 
 - **Ask him before the deploy whenever the recipient classes change.** He answered the thing no script
   here could: *"I am admin across all three"*, which turned the question into a prediction of three
   emails, written into the record **before** the send and matched in every particular, skip included.
+- **Claim the hold narrowly, and check it with one `git log`.** The record first said *"`main` did not move
+  once"* and that was false — a `backlog` merge landed at 15:06Z, seven minutes after the Worker version
+  was created. The deploy was never at risk; the true claim is *nothing moved between the cut's merge and
+  the end of the upload*.
 
 ## 2. A DISABLED RELAY IS NOT A DISABLED CODE PATH — USE TEST AS THE DRESS REHEARSAL
 
@@ -42,9 +46,8 @@ live send is untestable outside UAT and production, so its routing had unit test
 On test, `RELEASE_MAIL_ENV` is `""`, so the relay refuses every address — **but `deploy.mjs` builds and
 routes the mail first and prints what it built.** The test deploy therefore exercised the real path
 against the real dev database: **eight classes, 17 addresses, every one skipped, nothing sent.**
-
-**Reuse this on any mail change.** The environment where the mail is switched off is the safest place to
-watch the routing work, and it costs nothing extra — it is already in the deploy you were going to run.
+**Reuse this on any mail change**: the environment where the mail is off is the safest place to watch the
+routing work, and it is already in the deploy you were going to run.
 
 ## 3. THE DRY-RUN PREDICTION: RIGHT IN KIND, WRONG IN COUNT
 
@@ -64,18 +67,15 @@ statements naming `bills`/`bill_lines`, and missed files depending on earlier on
 ## 4. A `do $$ … $$` BLOCK EXECUTES AT APPLY. A `create function` BODY DOES NOT
 
 **This hole was in my first destructive reading and nearly cost the only real data-write finding.**
-Scanning for top-level writes misses a DO block, because its contents sit inside `$$`. `0526`'s only data
-writes live in a DO block.
-
-**So the destructive reading is two scans, not one:** top-level statements, **and** writes inside `do $$`.
-Everything inside a `create function` body is dormant until something calls it.
+Scanning for top-level writes misses a DO block, because its contents sit inside `$$` — and `0526`'s only
+data writes live in one. **So the destructive reading is two scans, not one:** top-level statements, **and**
+writes inside `do $$`. Everything inside a `create function` body is dormant until something calls it.
 
 ## 5. READ THE TABLE THE MIGRATION WRITES, AND CHECK THE ARITHMETIC AGAINST THE FILE
 
 `bill_kinds` went **+2 on production and +1 on UAT**, and `0526` inserts exactly one archived
 `unallocated` kind per shelter — production has two shelters, UAT has one. **A count that moves by the
-number of shelters is the migration doing what its own DO block says.** That is worth more than a figure
-that merely looks plausible.
+number of shelters is the migration doing what its own DO block says**, which beats a plausible figure.
 
 **`clinic-visit-costs` has a banner telling you to keep its output out of PRs and test plans** — it prints
 money and this repository is public. It was run on both databases and its figures are deliberately in
@@ -126,9 +126,9 @@ a harness is committed beside its migration, or plans quote what it proved inste
 
 ## 9. WHAT IS SETTLED, SO DO NOT CARRY IT FORWARD
 
-- **Both production zones purge with no hand step and exit 0 — seventh release running.**
-- **Streaks:** no `wrangler.jsonc` var changed (**12th**); attached hosts on production are **two** (**5th**);
-  `--secrets` not needed, **23 secrets** read from the Worker.
+- **Both production zones purge with no hand step and exit 0 — seventh release running. Streaks:** no
+  `wrangler.jsonc` var changed (**12th**); attached hosts on production are **two** (**5th**); `--secrets`
+  not needed, **23 secrets** read from the Worker.
 - **Three Server Actions keys, one per environment** (`cbd55beae8d8` / `ecc41837fc0b` / `cdeca9cbc4de`),
   unchanged. Compare **within** an environment only.
 - **All three databases now read 537 applied / 0 pending** — the first release in several where they agree.
