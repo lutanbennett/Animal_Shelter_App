@@ -21,7 +21,7 @@ export default async function ImportBillsPage() {
   const loadError = "error" in cat ? cat.error : null;
 
   // Only the kinds this login could add a row for, written as the file must write them.
-  const kinds = "error" in cat ? [] : cat.kinds.filter((k) => !k.archived).map((k) => ({ label: k.label, route: filedAs(tailoringOf(k, cat.kinds).route) })).filter((k) => mayRoute[k.route]);
+  const kinds = "error" in cat ? [] : cat.kinds.filter((k) => !k.archived).map((k) => ({ label: k.label, route: filedAs(tailoringOf(k).route) })).filter((k) => mayRoute[k.route]);
   const list = (items: string[]) => (items.length === 0 ? <p className="text-sm text-muted">{m.noneListed}</p> : <p className="text-sm text-foreground">{items.join(" · ")}</p>);
 
   return (
