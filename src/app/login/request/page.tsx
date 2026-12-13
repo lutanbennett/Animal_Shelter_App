@@ -12,11 +12,11 @@ import { LanguageSwitcher } from "../../LanguageSwitcher";
 import { OAuthButtons } from "../LoginForm";
 
 /**
- * "Request access" from the login page. There is no separate mechanism:
+ * "How to get access" from the login page. There is no separate mechanism:
  * Continue with Google (or Microsoft) with an account that has no role already creates
  * the auth.users row that shows under Access requests on Settings →
- * Security, and the callback refuses the session as always. This page
- * only says so — and sends people with neither account to the shelter,
+ * Security, and the callback refuses the session as always. Nobody is mailed,
+ * so this page says to contact the shelter — and sends people with neither account to the shelter,
  * since email logins are created by an administrator.
  */
 export default async function RequestAccessPage() {
@@ -44,7 +44,7 @@ export default async function RequestAccessPage() {
         <ol className="flex list-decimal flex-col gap-2 pl-5 text-sm text-foreground">
           <li>{r.step1}</li>
           <li>{r.step2}</li>
-          <li>{r.step3}</li>
+          <li>{r.step3(email)}</li>
         </ol>
         <OAuthButtons inAppBrowser={inAppBrowser} inAppBody={t.login.inApp.requestBody} google={offered.google} microsoft={offered.azure} />
         <p className="text-sm text-muted">
