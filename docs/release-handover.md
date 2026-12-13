@@ -32,6 +32,10 @@ under the product's name; each shelter's admins get every other note under that 
 - **Ask him before the deploy whenever the recipient classes change.** He answered the thing no script
   here could: *"I am admin across all three"*, which turned the question into a prediction of three
   emails, written into the record **before** the send and matched in every particular, skip included.
+- **Claim the hold narrowly, and check it with one `git log`.** The record first said *"`main` did not move
+  once"* and that was false — a `backlog` merge landed at 15:06Z, seven minutes after the Worker version
+  was created. The deploy was never at risk; the true claim is *nothing moved between the cut's merge and
+  the end of the upload*.
 
 ## 2. A DISABLED RELAY IS NOT A DISABLED CODE PATH — USE TEST AS THE DRESS REHEARSAL
 
@@ -42,9 +46,8 @@ live send is untestable outside UAT and production, so its routing had unit test
 On test, `RELEASE_MAIL_ENV` is `""`, so the relay refuses every address — **but `deploy.mjs` builds and
 routes the mail first and prints what it built.** The test deploy therefore exercised the real path
 against the real dev database: **eight classes, 17 addresses, every one skipped, nothing sent.**
-
-**Reuse this on any mail change.** The environment where the mail is switched off is the safest place to
-watch the routing work, and it costs nothing extra — it is already in the deploy you were going to run.
+**Reuse this on any mail change**: the environment where the mail is off is the safest place to watch the
+routing work, and it is already in the deploy you were going to run.
 
 ## 3. THE DRY-RUN PREDICTION: RIGHT IN KIND, WRONG IN COUNT
 
@@ -64,18 +67,15 @@ statements naming `bills`/`bill_lines`, and missed files depending on earlier on
 ## 4. A `do $$ … $$` BLOCK EXECUTES AT APPLY. A `create function` BODY DOES NOT
 
 **This hole was in my first destructive reading and nearly cost the only real data-write finding.**
-Scanning for top-level writes misses a DO block, because its contents sit inside `$$`. `0526`'s only data
-writes live in a DO block.
-
-**So the destructive reading is two scans, not one:** top-level statements, **and** writes inside `do $$`.
-Everything inside a `create function` body is dormant until something calls it.
+Scanning for top-level writes misses a DO block, because its contents sit inside `$$` — and `0526`'s only
+data writes live in one. **So the destructive reading is two scans, not one:** top-level statements, **and**
+writes inside `do $$`. Everything inside a `create function` body is dormant until something calls it.
 
 ## 5. READ THE TABLE THE MIGRATION WRITES, AND CHECK THE ARITHMETIC AGAINST THE FILE
 
 `bill_kinds` went **+2 on production and +1 on UAT**, and `0526` inserts exactly one archived
 `unallocated` kind per shelter — production has two shelters, UAT has one. **A count that moves by the
-number of shelters is the migration doing what its own DO block says.** That is worth more than a figure
-that merely looks plausible.
+number of shelters is the migration doing what its own DO block says**, which beats a plausible figure.
 
 **`clinic-visit-costs` has a banner telling you to keep its output out of PRs and test plans** — it prints
 money and this repository is public. It was run on both databases and its figures are deliberately in
@@ -111,13 +111,14 @@ a harness is committed beside its migration, or plans quote what it proved inste
 
 ## 8. SMALL THINGS WORTH ONE LINE EACH
 
-- **The shelter logo on mail is SCOPE, not a fault.** `chooseMailLogo()`'s only caller is the auth mail
-  route, dead on production for want of its two Worker secrets; `#rmaud` deliberately left the release
-  mail on the product mark. **`#mlogo` is still unproved and this release did not prove it** — three
-  shelter-addressed mails went out and none goes through that path. Extending the rule to release mail is
-  **a decision of Lutan's**, and a more natural one now the mail is per shelter.
-- **`audit:prod` reads 7 vulnerabilities (3 moderate, 4 high)**; `audit:register` exits 0 on the one
-  registered `glob` advisory (**11th release running**). **`terser` is still unassessed, second release.**
+- **The shelter logo on mail is SCOPE, not a fault — and the rule is LIVE, in four of the app's mail
+  paths** (auth, adopter invite, supplier email, status alerts, all through `shelterMailLogoUrl`).
+  **The release mail is the ONE mail that does not use it**, because `scripts/deploy.mjs` is a Node script
+  that cannot import `@/lib/shelter-settings`; `mail-logo.ts` is pure and takes a `reads` object so a
+  caller can supply its own. **`#mlogo` is still unproved: none of the three mails went through it.**
+  **Lutan has asked for it, so it is now a follow-up stream, not a question.**
+- **`audit:prod` reads 7 vulnerabilities (3 moderate, 4 high)**; `audit:register` exits 0 on the registered
+  `glob` advisory (**11th**). **`terser` still unassessed, second release.**
 - **A `CF HIT` returned on one host's post-purge re-check** (`lannacareforanimals.org`), absent at `0.56.0`,
   present at `0.55.1`/`0.55.2`. Bytes identical to the build, so it is the same asset.
 - **All three clones' stylesheets are the same size again** (100,097), second release running, though
@@ -126,12 +127,12 @@ a harness is committed beside its migration, or plans quote what it proved inste
 
 ## 9. WHAT IS SETTLED, SO DO NOT CARRY IT FORWARD
 
-- **Both production zones purge with no hand step and exit 0 — seventh release running.**
-- **Streaks:** no `wrangler.jsonc` var changed (**12th**); attached hosts on production are **two** (**5th**);
-  `--secrets` not needed, **23 secrets** read from the Worker.
+- **Both production zones purge with no hand step and exit 0 — seventh release running. Streaks:** no
+  `wrangler.jsonc` var changed (**12th**); attached hosts on production are **two** (**5th**); `--secrets`
+  not needed, **23 secrets** read from the Worker.
 - **Three Server Actions keys, one per environment** (`cbd55beae8d8` / `ecc41837fc0b` / `cdeca9cbc4de`),
-  unchanged. Compare **within** an environment only.
-- **All three databases now read 537 applied / 0 pending** — the first release in several where they agree.
+  unchanged; compare **within** an environment only. **All three databases now read 537 applied / 0
+  pending** — the first release in several where they agree.
 
 ## 10. THE CODE-IDENTITY CHECK WAS NOT EXERCISED, FOR THE FIFTH TIME
 
@@ -140,9 +141,8 @@ All six builds came from `aa8cc3ba5`. **No pair of SHAs to diff, so the property
 
 ## 11. THE OLDEST GAPS
 
-- **136 notes across fourteen releases have never been read on `/releases`** (111 before this one, plus 25).
-  A mailing release carries **its own notes only**, so the three mails covered 25 of 136.
-- **The four System status tiles from `0.51.0` are still unseen on production — THIRTEENTH release.**
+- **136 notes across fourteen releases have never been read on `/releases`** (111 before, plus 25). A mailing release carries **its own notes only**, so the three mails covered 25 of 136.
+- **The `0.51.0` System status tiles are still unseen on production — THIRTEENTH release.**
 - **The two auth-mail Worker secrets are still absent** (23 secrets, re-measured). They gate `#mlogo`'s
   proof as well as `auth-mail-hook` and `reset-link-real-flow`.
 - **No read-only check reads the `shelters` table, and none lists admins per shelter** — exactly what the
