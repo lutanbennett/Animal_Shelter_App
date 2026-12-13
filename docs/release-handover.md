@@ -141,8 +141,7 @@ All six builds came from `aa8cc3ba5`. **No pair of SHAs to diff, so the property
 
 ## 11. THE OLDEST GAPS
 
-- **136 notes across fourteen releases have never been read on `/releases`** (111 before this one, plus 25).
-  A mailing release carries **its own notes only**, so the three mails covered 25 of 136.
+- **136 notes across fourteen releases have never been read on `/releases`** (111 before, plus 25). A mailing release carries **its own notes only**, so the three mails covered 25 of 136.
 - **The `0.51.0` System status tiles are still unseen on production — THIRTEENTH release.**
 - **The two auth-mail Worker secrets are still absent** (23 secrets, re-measured). They gate `#mlogo`'s
   proof as well as `auth-mail-hook` and `reset-link-real-flow`.
