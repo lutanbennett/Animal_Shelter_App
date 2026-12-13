@@ -2428,6 +2428,13 @@
  ],
  "wblkd": [
   {
+   "id": "t2",
+   "state": "buildable",
+   "since": "2026-12-13",
+   "text": "An item whose first open task is blocked should show what it is REALLY waiting for, not the person at the end of the chain",
+   "detail": "THE PRIMARY FAULT, in his words: *\"So issue is it's showing as assigned to me\"*. `#nwsgn` carries his decision verbatim, says nobody asks him again, and is `blockedBy acreq.t3` - and still reads `lutan` on the page, because an item takes its state from its first open task. **It is advertising a person who cannot act.** **THE RULE THIS CHANGES IS A WRITTEN ONE, so change it deliberately or not at all:** `CLAUDE.md` says *\"the story's state is NOT typed anywhere: it is the state of its first open task\"*, from docs/decisions/2026-12-09-backlog-stories-and-tasks.md. **Do not quietly adjust the generator** - amend the rule, the decision file and `CLAUDE.md` in the same change, or the next session reads the old rule and 'fixes' it back. **THE SHAPE THAT FITS THE EXISTING DESIGN:** when the first open task is blocked and its blocker is still open, derive the item's state by **following the blocking chain** and taking the state at its end - what the item is genuinely waiting for. `#nwsgn` would then read `buildable`, which is true: the Add person by email build is what stands between it and the press. Guard the walk against a cycle and against a blocker that names nothing. **A CHEAPER ALTERNATIVE WORTH PRICING FIRST, because it may be enough:** take the state of the first open task that is NOT blocked, falling back to the blocked one when every open task is blocked. That is exactly the hand-fix applied to `#expac` an hour earlier - reorder so the buildable work leads - and it needs no chain walk. **It does not help `#nwsgn`**, whose only open task is the blocked one, so it solves the commoner case and not the one he reported. **EITHER WAY, SAY ON THE ROW THAT IT IS BLOCKED**, and by what. A chip that silently changes from `lutan` to `buildable` is accurate about the state and loses the fact that this ends with a press of his - and that press is real work that must not vanish from view. The page already holds `blockedBy`. **MEASURED 2026-12-13:** seven open items read as his; one (`#nwsgn`) is this fault. `#expac` was a second case the same evening, fixed by hand. Small today - but the hand-fix does not scale and the next one will be found by him again rather than by the tool."
+  },
+  {
    "id": "t1",
    "state": "buildable",
    "since": "2026-12-13",
