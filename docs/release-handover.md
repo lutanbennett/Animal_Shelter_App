@@ -111,13 +111,14 @@ a harness is committed beside its migration, or plans quote what it proved inste
 
 ## 8. SMALL THINGS WORTH ONE LINE EACH
 
-- **The shelter logo on mail is SCOPE, not a fault.** `chooseMailLogo()`'s only caller is the auth mail
-  route, dead on production for want of its two Worker secrets; `#rmaud` deliberately left the release
-  mail on the product mark. **`#mlogo` is still unproved and this release did not prove it** — three
-  shelter-addressed mails went out and none goes through that path. Extending the rule to release mail is
-  **a decision of Lutan's**, and a more natural one now the mail is per shelter.
-- **`audit:prod` reads 7 vulnerabilities (3 moderate, 4 high)**; `audit:register` exits 0 on the one
-  registered `glob` advisory (**11th release running**). **`terser` is still unassessed, second release.**
+- **The shelter logo on mail is SCOPE, not a fault — and the rule is LIVE, in four of the app's mail
+  paths** (auth, adopter invite, supplier email, status alerts, all through `shelterMailLogoUrl`).
+  **The release mail is the ONE mail that does not use it**, because `scripts/deploy.mjs` is a Node script
+  that cannot import `@/lib/shelter-settings`; `mail-logo.ts` is pure and takes a `reads` object so a
+  caller can supply its own. **`#mlogo` is still unproved: none of the three mails went through it.**
+  **Lutan has asked for it, so it is now a follow-up stream, not a question.**
+- **`audit:prod` reads 7 vulnerabilities (3 moderate, 4 high)**; `audit:register` exits 0 on the registered
+  `glob` advisory (**11th**). **`terser` still unassessed, second release.**
 - **A `CF HIT` returned on one host's post-purge re-check** (`lannacareforanimals.org`), absent at `0.56.0`,
   present at `0.55.1`/`0.55.2`. Bytes identical to the build, so it is the same asset.
 - **All three clones' stylesheets are the same size again** (100,097), second release running, though
