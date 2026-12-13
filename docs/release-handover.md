@@ -131,8 +131,8 @@ a harness is committed beside its migration, or plans quote what it proved inste
   `wrangler.jsonc` var changed (**12th**); attached hosts on production are **two** (**5th**); `--secrets`
   not needed, **23 secrets** read from the Worker.
 - **Three Server Actions keys, one per environment** (`cbd55beae8d8` / `ecc41837fc0b` / `cdeca9cbc4de`),
-  unchanged. Compare **within** an environment only.
-- **All three databases now read 537 applied / 0 pending** — the first release in several where they agree.
+  unchanged; compare **within** an environment only. **All three databases now read 537 applied / 0
+  pending** — the first release in several where they agree.
 
 ## 10. THE CODE-IDENTITY CHECK WAS NOT EXERCISED, FOR THE FIFTH TIME
 
@@ -143,7 +143,7 @@ All six builds came from `aa8cc3ba5`. **No pair of SHAs to diff, so the property
 
 - **136 notes across fourteen releases have never been read on `/releases`** (111 before this one, plus 25).
   A mailing release carries **its own notes only**, so the three mails covered 25 of 136.
-- **The four System status tiles from `0.51.0` are still unseen on production — THIRTEENTH release.**
+- **The `0.51.0` System status tiles are still unseen on production — THIRTEENTH release.**
 - **The two auth-mail Worker secrets are still absent** (23 secrets, re-measured). They gate `#mlogo`'s
   proof as well as `auth-mail-hook` and `reset-link-real-flow`.
 - **No read-only check reads the `shelters` table, and none lists admins per shelter** — exactly what the
