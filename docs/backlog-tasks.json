@@ -932,11 +932,11 @@
     },
     {
       "id": "t5",
-      "text": "Are the three existing project folders backfilled by reading the dates out of their own names?",
-      "state": "decision",
-      "by": "lutan",
+      "text": "Backfill the three existing project folders from the dates in their own names",
+      "state": "buildable",
       "since": "2026-12-13",
-      "detail": "SPLIT OUT OF t4 ON 2026-12-13 so it is not held up behind the nesting question, which he has parked to think about. The three live project folders already carry their dates in their names - 'Temple Puppies 10th Aug 2026', 'Doi Suthep Puppies October 2022' - which is the whole diagnosis of this item: people were not ignoring a convention, they were filling a gap, because project_folders has no date column at all. RECOMMENDATION: backfill them, because the dates are sitting there in plain sight and a one-off read is cheaper than leaving three rows that disagree with every row created afterwards. AGAINST IT, honestly: the names are free text written by different people, '10th Aug 2026' and 'October 2022' are not the same shape, and one of them gives only a month - so a backfill is a judgement call on three rows rather than a parse. THAT IS ALSO WHY IT IS CHEAP: three rows can be read by eye and typed, and nobody needs to write a parser."
+      "detail": "ANSWERED BY LUTAN 2026-12-13: 'Yes.' NOTHING LEFT TO DECIDE - this is build work now, waiting only on the date column existing (t1). The three live folders already carry their dates in their names ('Temple Puppies 10th Aug 2026', 'Doi Suthep Puppies October 2022'), which is this item's whole diagnosis: people were not ignoring a convention, they were filling a gap, because project_folders has no date column at all. DO IT BY EYE, NOT BY PARSER: three rows, free text written by different people, '10th Aug 2026' and 'October 2022' are different shapes and one gives only a month. A parser for three rows is more code than judgement. WHERE A NAME GIVES ONLY A MONTH, record what is known rather than inventing a day - and if that cannot be represented, say so rather than picking the 1st: #bdate already built the pattern for a date known only to the month, and #dtreq's rule is that required is about ASKING, not about precision. AND ONCE THE DATE IS A FIELD, THE NAME SHOULD STOP CARRYING IT: the Drive folder name is DERIVED as '<YYYY-MM-DD> <name>' (t2), so a backfilled folder whose typed name still ends in '10th Aug 2026' would read the date twice. Decide per folder whether to strip it from the name as part of the same pass - three folders, so it is a judgement, not a migration.",
+      "blockedBy": "pjdat.t1"
     }
   ],
   "bldat": [
