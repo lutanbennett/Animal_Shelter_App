@@ -32,6 +32,7 @@ export function LoginForm({
   microsoft = false,
   emailLink = false,
   emailLinkFailed = false,
+  refused = false,
 }: {
   error?: string;
   next?: string | null;
@@ -44,6 +45,8 @@ export function LoginForm({
   emailLink?: boolean;
   /** The page's error is a failed emailed sign-in link, so a link error in the fragment is that, not a password-reset link. */
   emailLinkFailed?: boolean;
+  /** The server named the refusal (#nwsgn). Supabase repeats it in the fragment, which must not be read as a spent reset link. */
+  refused?: boolean;
 }) {
   const [state, onSubmit, pending] = useKeptForm(login, undefined);
   const { t } = useI18n();
@@ -92,7 +95,7 @@ export function LoginForm({
         </div>
         {state?.error ? (
           <p className="text-sm text-danger">{state.error}</p>
-        ) : linkError && !emailLinkFailed ? (
+        ) : linkError && !emailLinkFailed && !refused ? (
           <div className="flex flex-col gap-2">
             <p className="text-sm text-danger">
               {linkError === "used" ? t.login.errors.emailLinkUsed : t.login.errors.emailLinkFailed}

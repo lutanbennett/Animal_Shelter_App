@@ -71,3 +71,10 @@ test("#gidty: a Google client id names its project, and an unknown one is report
   assert.equal(googleClientProject(null), "no client id set");
   assert.equal(googleClientProject("nonsense"), "unrecognised client id shape");
 });
+
+test("sign-ups: open, closed, and a missing field is not open (#nwsgn)", async () => {
+  const { newSignUpsAllowed } = await import("./lib/deployed-hosts.mjs");
+  assert.equal(newSignUpsAllowed({ disable_signup: false }), true);
+  assert.equal(newSignUpsAllowed({ disable_signup: true }), false);
+  assert.equal(newSignUpsAllowed({}), null);
+});

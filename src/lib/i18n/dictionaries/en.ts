@@ -1016,6 +1016,11 @@ const en = {
         "That sign-in link didn't work. Links work once, for one hour. Ask for a new one below.",
       /** A sign-in came back to a browser that did not start it, so the method is unknown (#lnkbr): names none, reveals nothing about the address. */
       signInFailedGeneric: "That sign-in didn’t complete. Please try again. If you were resetting your password, it has not changed: press “Forgot password?” and open the new link in the same browser.",
+      /** Supabase would not create an account for a new person: sign-ups are switched off (#nwsgn). */
+      signUpClosed: "This account hasn’t been used here before, and new accounts aren’t being accepted at the moment. Ask an administrator.",
+      /** Google or Microsoft said no, or the person pressed Cancel there. */
+      googleRefused: "Google didn’t let this sign-in through: it was cancelled or refused. Try again, or use another account.",
+      microsoftRefused: "Microsoft didn’t let this sign-in through: it was cancelled or refused. Try again, or use another account.",
       /** The session ended (long inactivity, or signed out elsewhere). */
       expired: "You were signed out because you haven’t used the app for a while. Sign in again and you’ll go back to where you were.",
       /** Arrived from the shelter chooser but the one-time handoff did not complete (#sgnwf); the reason is only ever logged. */
