@@ -22,6 +22,8 @@ export type BillCard = {
   rejectReason: string;
   /** The invoice of goods received: its items come in as the bill's lines. */
   fromDelivery: boolean;
+  /** The maintenance job the receipt was recorded on, "" if none. */
+  maintenanceId: string;
   lines: { kindId: string; description: string; amount: string; stockReceiptId: string }[];
   photos: { id: string; url: string; name: string; isPdf: boolean }[];
 };
@@ -232,6 +234,7 @@ function CardView({ card, options, onClose }: { card: BillCard; options: FormOpt
         </ActionButton>
       </div>
 
+      {card.maintenanceId && <p className="text-sm text-muted">{b.forJob(options?.jobs.find((j) => j.id === card.maintenanceId)?.label ?? "")}</p>}
       {card.fromDelivery && <p className="text-sm text-muted">{b.fromDeliveryGoods}</p>}
 
       <ul className="flex flex-col gap-2">
@@ -277,8 +280,8 @@ function CardView({ card, options, onClose }: { card: BillCard; options: FormOpt
             options={options}
             initial={{
               id: "", supplierId: card.supplierId, supplierLocationId: "", noName: false, date: card.date, precision: "day", amount: card.amount, vat: "", note: card.note, reason: "",
-              lines: (card.lines.length ? card.lines : [{ kindId: "", description: "", amount: "", stockReceiptId: "" }]).map((l) => ({
-                ...l, vatApplicable: null, vatTyped: "", premisesId: "", accountId: "", coversMonth: "", maintenanceId: "", residentId: "", clinicVisitId: "",
+              lines: (card.lines.length ? card.lines : [{ kindId: (card.maintenanceId && options.kinds.find((k) => k.key === "maintenance")?.id) || "", description: "", amount: "", stockReceiptId: "" }]).map((l) => ({
+                ...l, vatApplicable: null, vatTyped: "", premisesId: "", accountId: "", coversMonth: "", maintenanceId: card.maintenanceId, residentId: "", clinicVisitId: "",
               })),
             }}
           />

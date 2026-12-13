@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/get-t";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
-import { parseBahtAmount } from "@/lib/format";
+import { writeBill } from "@/lib/bills/save";
 import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
 import { runWriteAction, type ActionResult, type WriteMessages } from "@/lib/action-result";
@@ -20,7 +20,7 @@ const write = (t: Dictionary): WriteMessages => ({
 
 export type BillDetails = { amount: string; date: string; note: string };
 
-/** Management's only (maintenance.bills); the database asks the same question, this is the polite refusal. */
+/** Old job bills only (maintenance_bills): the activity their delete policy asks. */
 async function mayBill(): Promise<boolean> {
   const perms = await loadPermissions();
   return !!perms && can(perms, "maintenance.bills");
@@ -30,11 +30,13 @@ function revalidate(jobId: string) {
   revalidatePath(`/maintenance/${jobId}`);
   revalidatePath("/maintenance");
   revalidatePath("/bills");
+  revalidatePath("/bills/list");
+  revalidatePath("/management/expenses");
 }
 
 /**
- * Creates a bill on a job: the row first (the amount lives here), then the page uploads the photo
- * against its id. A bill needs an amount, because the job's actual cost is the sum of them.
+ * A bill entered on a job: one bill with one Maintenance line carrying the job, final at once. writeBill() asks
+ * bills.all, as save_bill() does. The page then uploads the photo against the bill's id.
  */
 export async function addJobBill(jobId: string, input: BillDetails, requestId: string | null): Promise<ActionResult<{ billId: string }>> {
   const { t } = await getT();
@@ -44,26 +46,22 @@ export async function addJobBill(jobId: string, input: BillDetails, requestId: s
     write(t),
     { id: requestId, action: "maintenance.addJobBill", db: await createClient() },
     async () => {
-    if (!(await mayBill())) return { ok: false, error: e.notAuthorized };
-    const amount = parseBahtAmount(input.amount);
-    if (!amount.ok || amount.value == null) return { ok: false, error: e.amountInvalid };
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(input.date) || Number.isNaN(Date.parse(input.date))) return { ok: false, error: e.dateRequired };
-
-    const supabase = await createClient();
-    const { data, error } = await supabase
-      .from("maintenance_bills")
-      .insert({
-        maintenance_id: jobId,
-        amount: amount.value,
-        bill_date: input.date,
-        note: input.note.trim() || null,
-      })
-      .select("id")
-      .single<{ id: string }>();
-    if (error || !data) return { ok: false, error: e.failed };
-    revalidate(jobId);
-    return { ok: true, billId: data.id };
-  });
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(input.date) || Number.isNaN(Date.parse(input.date))) return { ok: false, error: e.dateRequired };
+      const supabase = await createClient();
+      const { data: kind } = await supabase.from("bill_kinds").select("id").eq("key", "maintenance").maybeSingle<{ id: string }>();
+      if (!kind) return { ok: false, error: e.failed };
+      const result = await writeBill(
+        {
+          id: "", supplierId: "", supplierLocationId: "", noName: false, date: input.date, precision: "day", amount: input.amount, vat: "", note: input.note.trim(), reason: "",
+          lines: [{ kindId: kind.id, description: "", amount: "", vatApplicable: null, vatTyped: "", premisesId: "", accountId: "", coversMonth: "", maintenanceId: jobId, residentId: "", clinicVisitId: "", stockReceiptId: "" }],
+        },
+        t,
+      );
+      if (!result.ok) return result;
+      revalidate(jobId);
+      return { ok: true, billId: result.id };
+    },
+  );
 }
 
 /** Removes a bill and its photo rows; the files stay in Drive's Bills folder, as for an inbox card. */

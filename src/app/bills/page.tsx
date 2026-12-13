@@ -25,6 +25,7 @@ type Row = {
   rejected_at: string | null;
   reject_reason: string | null;
   delivery_id: string | null;
+  maintenance_id: string | null;
   /** Lines read for a person to confirm: today, the items of a delivery and the prices typed receiving them (0530). */
   prefill: { lines?: { stock_receipt_id?: string; kind_id?: string; description?: string | null; amount?: number | null }[] } | null;
 };
@@ -55,7 +56,7 @@ export default async function BillsPage() {
   });
   const reviews = can(perms, "bills.all");
 
-  const columns = "id, taken_by, created_at, bill_date, amount, note, supplier_id, rejected_at, reject_reason, delivery_id, prefill";
+  const columns = "id, taken_by, created_at, bill_date, amount, note, supplier_id, rejected_at, reject_reason, delivery_id, maintenance_id, prefill";
   const [waitingResult, rejectedResult, form] = await Promise.all([
     supabase.from("bills_inbox").select(columns).is("bill_id", null).is("rejected_at", null).order("created_at", { ascending: true }).returns<Row[]>(),
     supabase.from("bills_inbox").select(columns).not("rejected_at", "is", null).order("rejected_at", { ascending: false }).limit(REJECTED_SHOWN).returns<Row[]>(),
@@ -103,6 +104,7 @@ export default async function BillsPage() {
       supplierId: c.supplier_id ?? "",
       rejectReason: c.reject_reason ?? "",
       fromDelivery: c.delivery_id != null,
+      maintenanceId: c.maintenance_id ?? "",
       lines: (c.prefill?.lines ?? []).map((l) => ({
         kindId: l.kind_id ?? "",
         description: l.description ?? "",

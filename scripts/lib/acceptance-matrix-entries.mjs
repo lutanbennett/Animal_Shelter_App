@@ -1317,18 +1317,17 @@ export const ENTRIES = {
   "maintenance-bills": [
     {
       activity: "Add a bill to a maintenance job",
-      needs: "maintenance.bills",
+      needs: "bills.all",
       device: "phone",
       do: "Open a job, tap Add a bill, type the amount and a note such as paint, take a photo of the receipt, and tap Save bill. Add a second bill the same way.",
-      expect: "Both bills show in a list with a small picture each, and the job's Actual cost on the page is the total of the two.",
-      notes: { head_of_maintenance: "Sees no Bills section and no bill amounts on the job.", second_in_command: "Sees no Bills section and no bill amounts on the job." },
+      expect: "Both bills show in a list with a small picture each, and the job's Actual cost on the page is the total of the two. Both are also on All bills.",
     },
     {
-      activity: "Match a waiting bill to a maintenance job",
-      needs: "maintenance.bills",
+      activity: "Finalise a receipt recorded on a maintenance job",
+      needs: "bills.all",
       device: "phone",
-      do: "On Bills, type the amount on a card, then under Likely matches tap the maintenance job it was for.",
-      expect: "The card disappears, and the job now shows that bill and the new total.",
+      do: "With a receipt waiting from a job, open Bills, tap its picture and save it as a bill.",
+      expect: "The job is already named on the line. The card disappears, and the job now shows that bill and the new total.",
     },
   ],
   bills: [

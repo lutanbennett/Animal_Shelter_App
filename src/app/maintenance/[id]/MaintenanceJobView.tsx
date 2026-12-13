@@ -35,7 +35,7 @@ import {
   type MaintenanceStatus,
 } from "@/lib/maintenance/status";
 import { ZoneDot } from "@/components/ZoneName";
-import type { JobBill, JobCost } from "@/lib/maintenance/bills";
+import type { JobBill, JobCard, JobCost } from "@/lib/maintenance/bills";
 import { MaintenanceBills } from "./MaintenanceBills";
 import {
   deleteMaintenanceAttachment,
@@ -51,9 +51,13 @@ export function MaintenanceJobView({
   canMakeMeme = false,
   canMove,
   canDelete,
-  canBills,
+  canEnterBill,
+  canRecordBill,
+  canDeleteOldBill,
+  canCorrectBill,
   bills,
   cost,
+  billCards,
   canManageTranslations,
   translations,
 }: {
@@ -67,10 +71,17 @@ export function MaintenanceJobView({
   /** maintenance.progress: the status buttons. */
   canMove: boolean;
   canDelete: boolean;
-  /** maintenance.bills: Management and Admin. When false `bills` is empty and `cost` null: no amount was read. */
-  canBills: boolean;
+  /** bills.all: enters a final bill. Without it and without canDeleteOldBill, `bills` is empty and `cost` null. */
+  canEnterBill: boolean;
+  /** bills.record: photographs a receipt for review. */
+  canRecordBill: boolean;
+  /** maintenance.bills: the old job bills. */
+  canDeleteOldBill: boolean;
+  /** bills.correct. */
+  canCorrectBill: boolean;
   bills: JobBill[];
   cost: JobCost | null;
+  billCards: JobCard[];
   /** Admin/management: may write and approve the other-language text. */
   canManageTranslations: boolean;
   /** The job's title and description rows in `translations` (0057). */
@@ -287,7 +298,18 @@ export function MaintenanceJobView({
             disabled={isPending}
             onRemove={removeAttachment}
           />
-          {canBills && <MaintenanceBills jobId={job.id} bills={bills} cost={cost} canBills={canBills} />}
+          {(canEnterBill || canDeleteOldBill || canRecordBill) && (
+            <MaintenanceBills
+              jobId={job.id}
+              bills={bills}
+              cost={cost}
+              cards={billCards}
+              canEnterBill={canEnterBill}
+              canRecordBill={canRecordBill}
+              canDeleteOldBill={canDeleteOldBill}
+              canCorrectBill={canCorrectBill}
+            />
+          )}
         </div>
 
         <aside className="flex flex-col gap-4">
