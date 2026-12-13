@@ -926,8 +926,17 @@
       "id": "t4",
       "state": "decision",
       "by": "lutan",
-      "text": "Two parts left from the date rule: do NESTED project folders (parent_folder_id) take a date of their own, or only the top one? And are the three existing project folders backfilled by reading the dates out of their own names? Recommendation: top folder only, and backfill the three, since their names already carry the dates",
-      "since": "2026-12-10"
+      "text": "Do NESTED project folders take a date of their own, or only the top one?",
+      "since": "2026-12-10",
+      "detail": "PARKED BY LUTAN, 2026-12-13, on his own reading of the design: 'I'll need to think about this as the design allows for multiple levels.' So this is NOT a question anyone should re-ask him - he has it and is thinking about it. The recommendation put to him was TOP ONLY, on the grounds that someone creating a sub-folder is asked a date question they may have no answer to. WHAT HE IS WEIGHING, in his own words: project_folders carries parent_folder_id and the design allows more than two levels, so 'the top one' is not as obvious as it sounds - a rescue inside a programme inside a category each have a different claim to a date. WHAT WOULD HELP HIM DECIDE, and nobody has produced it: how deep the live tree actually goes and what the existing nested folders are called. Three project folders exist on production and their names already carry dates; nobody has read the nesting. That is a read, not a decision, and it would turn this from a design argument into a look at real folders. The other half of this task - backfilling the three existing folders - was split out to t5 so it is not held up behind this."
+    },
+    {
+      "id": "t5",
+      "text": "Are the three existing project folders backfilled by reading the dates out of their own names?",
+      "state": "decision",
+      "by": "lutan",
+      "since": "2026-12-13",
+      "detail": "SPLIT OUT OF t4 ON 2026-12-13 so it is not held up behind the nesting question, which he has parked to think about. The three live project folders already carry their dates in their names - 'Temple Puppies 10th Aug 2026', 'Doi Suthep Puppies October 2022' - which is the whole diagnosis of this item: people were not ignoring a convention, they were filling a gap, because project_folders has no date column at all. RECOMMENDATION: backfill them, because the dates are sitting there in plain sight and a one-off read is cheaper than leaving three rows that disagree with every row created afterwards. AGAINST IT, honestly: the names are free text written by different people, '10th Aug 2026' and 'October 2022' are not the same shape, and one of them gives only a month - so a backfill is a judgement call on three rows rather than a parse. THAT IS ALSO WHY IT IS CHEAP: three rows can be read by eye and typed, and nobody needs to write a parser."
     }
   ],
   "bldat": [
@@ -1267,10 +1276,16 @@
     },
     {
       "id": "t3",
-      "state": "decision",
-      "by": "lutan",
       "text": "Rule on section C of docs/date-inputs-audit.md: optional-by-meaning dates (event end, prescription/diet end, microchip, shelter friend, appeal deadline, drive close, clinic report, delivery earlier date, maintenance due) and the linked-visit prefill",
-      "since": "2026-12-12"
+      "done": "2026-12-13",
+      "detail": "RULED BY LUTAN, 2026-12-13, on all of section C. (1) MICROCHIP IMPLANTED ON: optional - 'it may not be known for a pre existing chip'. That fits what is already recorded about microchipping here: chips are not fitted routinely, they are recorded when an animal goes abroad, and the date comes off somebody else's paperwork. (2) SHELTER FRIEND SINCE: optional. (3) CLINIC REPORT DATE: he did not rule required-or-optional, he questioned the field itself - 'not sure it's even required at all as the clinic report can only be attached to a vet appointment that already carries the date' - AND THE CODE AGREES WITH HIM, measured the same day: ReportSection.tsx:43 seeds the field from defaultDate, page.tsx:222 passes visitDate(visit), and api/clinic-visits/[id]/report/route.ts:67 ALREADY falls back to visitDate(visit) when no date is sent. So in the normal case the field restates the visit's own date and the server would do the right thing without it. That became its own task rather than a ruling - see t4. NOT RULED SEPARATELY, TAKEN AS SETTLED because he did not dispute them when they were put to him with a recommendation: the search and report FILTERS (recent changes, assistant, donations From/To) and the FORECAST WINDOW stay optional - they narrow a list rather than record a fact; the OPEN-END dates stay optional (event end, prescription end, diet end, spending-rate end, access ends-on, trial day, baseline, sterilisation drive signups-close, appeal deadline, maintenance due, delivery earlier date) because an open end is a real answer and forcing one makes people invent it; and the LINKED-VISIT PREFILL stays, because a date taken from the visit is known rather than guessed - the version that WAS a breach, falling back to today when there is no visit, was fixed in t2. WORTH KNOWING FOR ANYONE RE-READING THE RULE: outside bills there is no 'unknown' marker for a date, so blank IS how a person says they do not know. #bdate built one for bills only, because the paper itself is sometimes illegible. That is why making these required would not get better data, it would get invented data. THE AUDIT'S LAST LOOSE END IS CLOSED BY MEASUREMENT, not by his ruling: the audit asked someone to confirm the three defaults-to-today fields are really resident photos, since the Upload Centre might take other kinds. UploadCentreSheet.tsx:307 shows that date field only when the type is resident_photo or shelter_photo, so nothing else gets a default. ONE HAIR TO SPLIT AND IT IS RECORDED RATHER THAN ASKED: his exception named RESIDENT photos and a SHELTER photo also defaults to today. Same reasoning exactly - a photo is nearly always uploaded the day it is taken - so it is treated as within the exception. Say so if that is wrong."
+    },
+    {
+      "id": "t4",
+      "text": "Take the date field off the clinic report upload - the visit already carries the date, and the server already falls back to it",
+      "state": "buildable",
+      "since": "2026-12-13",
+      "detail": "HIS POINT, 2026-12-13: 'not sure it's even required at all as the clinic report can only be attached to a vet appointment that already carries the date.' MEASURED THE SAME DAY AND HE IS RIGHT: ReportSection.tsx:43 seeds the field from defaultDate; page.tsx:222 passes visitDate(visit); and the route already does the right thing without it - api/clinic-visits/[id]/report/route.ts:67 reads 'askedDate && ISO_DATE.test(askedDate) ? askedDate : visitDate(visit)'. So the field exists only so someone can OVERRIDE the visit's date, and nothing on the screen says that is what it is for. WHAT THE DATE ACTUALLY DRIVES, so nobody removes it without seeing the consequences: it names the file ('<date> Doctor report - <resident>.pdf'), it picks the Drive folder through dateToYymm(reportDate), and it is written to the attachment row as p_date_taken. Under the tree the Drive walk agreed, a clinical file is filed under the day it happened - and for a report hanging off a visit, the visit IS the day. So removing the field makes the file name, the folder and the visit agree by construction instead of by hoping. MEASURE BEFORE REMOVING, and it is one query: does any existing report attachment carry a date_taken that differs from its visit's appointment_date? If some do, find out why before deciding - the honest possibilities are a report written up days later, or somebody correcting a visit date in the wrong place. IF A REPORT GENUINELY NEEDS A DIFFERENT DAY, the fix is to correct the VISIT, not the attachment, or the file lands in a folder that disagrees with the visit it belongs to. Counts only in anything printed: a report's date is medical, the repo is public."
     }
   ],
   "phorg": [
@@ -1588,9 +1603,8 @@
     },
     {
       "id": "t2",
-      "state": "buildable",
       "text": "Make the message true: say what actually happens, and stop promising that somebody was told",
-      "since": "2026-12-11",
+      "done": "2026-12-13",
       "detail": "t.login.errors.noRole. Today: 'an administrator has been told and will approve you - try signing in again later'. Nobody is told: there is no mail for an access request (decided 2026-09-28) and nothing is sent. The honest version says the account is not set up yet, says who to contact - the shelter's own contact email is already loaded on the request page (loadSiteContent, site.contact_email) - and does not promise a notification. Its sibling noRolePassword is already honest ('Ask an administrator to assign you a role'), which is the tone to match. Check th.ts says the same. AND THE WORDING IS ALREADY WRITTEN, on the Access requests tile of Settings -> System status: 'Who is asking is shown only on Security, after your authenticator app. Every admin also has a Review access requests task on My tasks until they are dealt with. No mail is sent.' That tile is honest and the login page is not, about the same mechanism. Say the same thing on both."
     },
     {
@@ -1602,9 +1616,8 @@
     },
     {
       "id": "t4",
-      "state": "buildable",
       "text": "Make 'Request access' either do something or stop looking as though it does",
-      "since": "2026-12-11",
+      "done": "2026-12-13",
       "detail": "src/app/login/request/page.tsx explains that signing in with Google IS the request and offers the same buttons. That is honest, but the link is called Request access and sits under a message telling you to wait, so the natural reading is that a step is still owed - Lutan read it that way within a minute of meeting it. Either rename the link to what the page is (it explains how to get in), or give the page a real action that records why they want access, which would also answer the question an admin has when a name appears in the list and means nothing to them."
     }
   ],

@@ -933,7 +933,7 @@ const en = {
     microsoftAccounts: "Outlook, Hotmail, Live or a work or school Microsoft 365 account",
     forgotPassword: "Forgot password?",
     backToHome: "Back to home page",
-    requestAccess: "Request access",
+    requestAccess: "How to get access",
     /** Shown instead of the Google button inside LINE, Messenger and other in-app browsers (Google refuses to sign in there). */
     inApp: {
       title: "Google sign-in isn’t available in this app’s browser",
@@ -942,11 +942,12 @@ const en = {
     },
     /** /login/request: how someone new asks for an account. */
     request: {
-      title: "Request access",
+      title: "How to get access",
       intro: "Only people the shelter has approved can sign in. To ask for access:",
       step1: "Tap Continue with Google or Continue with Microsoft below and choose the account you want to use.",
-      step2: "You will be told you don’t have access yet — that is expected. Your request has now been sent.",
-      step3: "An administrator will see it and approve you. Try signing in again later.",
+      step2: "You will be told the account isn’t set up yet — that is expected.",
+      step3: (email?: string) =>
+        `No mail is sent about this, so contact the shelter${email ? ` at ${email}` : ""} and ask an administrator to set you up. Then sign in again.`,
       noGoogle: "No Google or Microsoft account? Sign-in by email and password can’t be set up here — an administrator creates those. Contact the shelter and ask for one",
       contactEmail: "Email the shelter",
       backToLogin: "Back to sign in",
@@ -987,9 +988,9 @@ const en = {
       errors: { emailRequired: "Enter your email address." },
     },
     errors: {
-      /** Google: refused at the callback, which is also how a request is made. */
-      noRole:
-        "This account doesn’t have access yet. If you’re new, an administrator has been told and will approve you — try signing in again later.",
+      /** Google or Microsoft, refused at the callback. Nobody is mailed (#acreq), so it must not promise that anyone was told. */
+      noRole: (email?: string) =>
+        `This account isn’t set up here yet. No mail is sent about this, so contact the shelter${email ? ` at ${email}` : ""} and ask an administrator to set you up. Then sign in again.`,
       /** Email and password: no request exists (admins create these logins). */
       noRolePassword:
         "This account doesn’t have access. Ask an administrator to assign you a role, then try again.",

@@ -79,7 +79,7 @@ const manual: Manual = {
             "Forgotten your password? Tap Forgot password? under the Sign in button, enter your email, and follow the link in the message to choose a new one — it's valid for an hour. If you were given a temporary password and it's lost, ask an admin to issue another instead.",
             "To change your password at any time, open Change password (at the bottom of the menu, for a login that has a menu). You'll be asked for your current password first, and once it's changed every other phone or computer signed in as you is signed out — you stay signed in on this one. If you've forgotten the current one, sign out and use Forgot password? instead.",
             "The top of every screen shows who is signed in — your name and your role, such as \"Noi · Volunteer\". Tap it to see the email address of the account, change your name (under Change password), or sign out. If your account has no name yet, the email is shown instead; add one under Change password so people can tell you from someone with the same first name.",
-            "New here and don't have an account? Tap Request access under Continue with Google, then Continue with Google and choose the Google account you want to use. You'll be told you don't have access yet — that is the request being sent. An administrator sees it under Access requests and approves you; try signing in again later. Without a Google account, the same page gives the shelter's email: email and password logins are created by an administrator, not requested.",
+            "New here and don't have an account? Tap How to get access under Continue with Google, then Continue with Google and choose the Google account you want to use. You'll be told the account isn't set up yet, which is expected. No mail is sent, so contact the shelter and ask an administrator to set you up, then sign in again. Without a Google account, the same page gives the shelter's email: email and password logins are created by an administrator, not requested.",
           ],
           screenshot: {
             src: "/manual/login.png",
@@ -89,7 +89,7 @@ const manual: Manual = {
           callouts: [
             {
               kind: "note",
-              text: "If sign-in says your account doesn't have access, an admin needs to give you a role under Settings → Security first. With Google, a new account saying so has also just sent an access request; with an email and password it hasn't, because admins create those logins. An archived account is turned away the same way, with a password or with Google.",
+              text: "If sign-in says your account doesn't have access, an admin needs to give you a role under Settings → Security first. With Google, a new account saying so is then listed under Access requests; with an email and password it isn't, because admins create those logins. No mail is sent either way. An archived account is turned away the same way, with a password or with Google.",
             },
             {
               kind: "note",
@@ -2059,7 +2059,7 @@ const manual: Manual = {
             "Settings → Sign-in buttons decides which buttons your shelter's login page shows: Continue with Google, Continue with Microsoft, or both. It belongs to whoever holds the Sign-in buttons card.",
           steps: [
             "Open Settings and tap Sign-in buttons.",
-            "Tick the buttons your people use and tap Save. The login page and the Request access page change straight away.",
+            "Tick the buttons your people use and tap Save. The login page and the How to get access page change straight away.",
             "At least one button must stay ticked, and you cannot untick the one you signed in with yourself, so nobody is locked out of this screen.",
             "This only changes which buttons are shown. It does not stop anyone signing in another way, and what a person can do once signed in still comes from their cards.",
             "If Microsoft is not switched on for the whole system yet, its button does not show even when ticked.",

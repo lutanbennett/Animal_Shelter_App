@@ -7,6 +7,8 @@ import { safeNextPath } from "@/lib/auth/next-path";
 import { isInAppBrowser } from "@/lib/auth/in-app-browser";
 import { offeredSignInProviders } from "@/lib/auth/offered-providers";
 import { getT } from "@/lib/i18n/get-t";
+import { loadSiteContent } from "@/lib/site/content";
+import { createClient } from "@/lib/supabase/server";
 import { isShelterClosed } from "@/lib/public-site-request";
 import { LoginForm } from "./LoginForm";
 import { LanguageSwitcher } from "../LanguageSwitcher";
@@ -26,10 +28,13 @@ export default async function LoginPage({
   const closed = await isShelterClosed();
   const inAppBrowser = isInAppBrowser((await headers()).get("user-agent"));
   const offered = await offeredSignInProviders();
+  // Only the no-role message names someone to contact, so only it pays for the read.
+  const contactEmail =
+    error === "no_role" ? (await loadSiteContent(await createClient()))?.contact_email?.trim() : undefined;
   const errorMessage =
     error && ERROR_CODES.includes(error as ErrorCode)
       ? error === "no_role"
-        ? t.login.errors.noRole
+        ? t.login.errors.noRole(contactEmail)
         : error === "no_site"
           ? t.login.errors.siteNotSetUp
           : error === "no_platform"
