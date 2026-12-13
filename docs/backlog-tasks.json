@@ -1887,6 +1887,13 @@
       "since": "2026-12-12",
       "detail": "Lutan's answer of 2026-12-12 is already recorded and is NOT in question: inline the logo (CID or data: URI) rather than render the mail as an image. This task exists only for the one case that answer does not cover - the send mechanism itself having to change, which touches deliverability and Cloudflare's verified-destination limit. If task 1 says the binding carries an attachment, tick this without asking him.",
       "blockedBy": "rmaud.t7"
+    },
+    {
+      "id": "t9",
+      "text": "The runbook still says a major release mails ONE person, which 0.57.0 makes untrue",
+      "state": "buildable",
+      "since": "2026-12-13",
+      "detail": "RAISED BY THE RELEASE MANAGER DURING 0.57.0, 2026-12-13, and deliberately not edited mid-release - it named it in the record instead, which is the right call and leaves the edit to be done here. VERIFIED THE SAME DAY: docs/release-procedure.md:239 reads 'A major release currently mails ONE person. The shelter's own address is not on the production admin list, so \"mails every admin\" overstates the lever and makes the major-versus-minor choice a false one. Tell him plainly when the call comes up.' WHY IT IS NOW WRONG: t3 of this item shipped one email per RECIPIENT CLASS, and production carries two shelters, so the trial's admins became a class of their own. The release manager's prediction for 0.57.0, written into the record before the send and with Lutan's own answer that he is admin across all three classes, is THREE emails, all to him - product administrators with the single platform note, Lanna's admins with the other 24, the trial's admins with the same 24, and lannacareforanimals@gmail.com skipped on the Lanna one. WHY THE LINE MATTERS RATHER THAN BEING A STALE SENTENCE: its whole purpose is to stop the major-versus-minor choice being presented to Lutan as a bigger lever than it is. That choice is HIS and cannot be undone, so the runbook telling him the wrong size of consequence is a fault at the one moment it is read. With per-class routing the lever is genuinely bigger than it was, which is the opposite of what the line now says. WHAT TO WRITE INSTEAD: not a new fixed number - the count is one per recipient class and the classes change as shelters are added, which is exactly the trap the old line fell into. Say how it is derived, and point at the release record's own prediction-and-count step as the thing that proves it per release. READ THE 0.57.0 RECORD FIRST: it carries the prediction, the actual count, and whether they matched, which is the only measured statement anyone has."
     }
   ],
   "uatrf": [
