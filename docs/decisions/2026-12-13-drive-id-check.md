@@ -32,5 +32,5 @@ Not run from the worktree (no allow rule, ad-hoc production reads are refused). 
 node scripts/check-drive-ids.mjs --env production
 ```
 
-and records the result on `#drvid` (task t2). If `DRIVE_CREDENTIALS_KEY` or `BACKUP_GOOGLE_OAUTH_*` is not in
+and records the result on `#drvid` (task t3). If `DRIVE_CREDENTIALS_KEY` or `BACKUP_GOOGLE_OAUTH_*` is not in
 `.env.deploy.production`, those ids show as "could not ask".

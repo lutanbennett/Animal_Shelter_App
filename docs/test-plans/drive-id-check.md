@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Feature | A read-only check that asks Drive whether every stored Drive id still resolves |
-| Backlog item | `docs/backlog.md` → `#drvid` (t1; t2, the production run, stays open) |
+| Backlog item | `docs/backlog.md` → `#drvid` (t1; t3, the production run, stays open; t2 is the admin page) |
 | Branch / worktree | `claude/drive-id-check` @ `C:\Development\Animal_Shelter_drive-id-check` |
 | Dev server | not used: a script, no app surface |
 | PR | opened after this commit |
@@ -74,7 +74,7 @@ gates: typecheck=0 lint=0 test=0 build=0
 
 ## 7. Documentation
 
-- [ ] Backlog item ticked — n/a: stays open for the production run; t1 ticked and t2 added in `docs/backlog-tasks.json`
+- [ ] Backlog item ticked — n/a: stays open for the production run; t1 ticked and t3 added in `docs/backlog-tasks.json`
 - [x] Decision file `docs/decisions/2026-12-13-drive-id-check.md`
 - [x] `README.md` still accurate
 - [ ] **Release notes.** — n/a: an instrument, not a change to the app
@@ -86,7 +86,7 @@ gates: typecheck=0 lint=0 test=0 build=0
 - [ ] Tested build and deploy checks — n/a: a script run from the PC, nothing is deployed
 - [ ] Migration ordering — n/a: no migration
 - [ ] Rollback — n/a: reverting the PR removes the script; it writes nothing
-- [ ] Production run of the script — deferred: planner (`#drvid` t2)
+- [ ] Production run of the script — deferred: planner (`#drvid` t3)
 
 ## Defects found
 
