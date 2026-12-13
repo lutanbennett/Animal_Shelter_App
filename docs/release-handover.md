@@ -1,149 +1,150 @@
-# Release handover — after 0.56.0
+# Release handover — after 0.57.0
 
 This outranks nothing. `docs/release-procedure.md` is the runbook and
-`docs/releases/2026-12-11-0-56-0.md` is what actually happened; this is the delta since the `0.55.2`
+`docs/releases/2026-12-13-0-57-0.md` is what actually happened; this is the delta since the `0.56.0`
 edition, and where the record already says something this cites it.
 
-**`0.56.0` was a MAJOR release that MAILED**, on the instruction *"Let's do a major release, email to
-be sent, take note of test gaps"* — both halves of his one question in his first message. **37 PRs,
-ten notes, seven migrations, and his deploy took ONE press.** Two touches against a target of two.
+**`0.57.0` was a MAJOR release that MAILED**, on the instruction *"Let's do a major release, email to
+be sent and take note of gaps in test"* — both halves of his one question in his first message. **57
+PRs, 25 notes, fourteen migrations, and his deploy took ONE press.** Two touches against a target of two.
 
-## 1. READING THE DELIVERED MAIL CLOSED ONE GAP AND PRODUCED A FINDING NO CODE READING HAD
+## 1. THE MAIL NOW GOES ONCE PER RECIPIENT CLASS. "A MAJOR RELEASE MAILS ONE PERSON" IS DEAD
 
-Four editions carried *"nobody has seen the new mail"* forward, because a release mailing nobody cannot
-close it. **This one mailed, the mail was read in the inbox, and the two waiting plans got different
-answers.**
+`#rmaud` shipped in this release and **changed this release's own mail**. `scripts/deploy.mjs` builds one
+email per class through `routeReleaseMails`: product administrators get `platform: true` notes alone
+under the product's name; each shelter's admins get every other note under that shelter's own name.
 
-- **`release-mail-shared-layout` is CLOSED.** The shared layout is in the delivered HTML, and the
-  subject and sender are right: `[Production] LCA release 0.56.0: …` from *CooperJaidee Production*.
-  **Third consecutive release with a correct `[Production]` subject**, so that caveat stays retired.
-- **`shelter-logo-mail-route` is ANSWERED AND MUST NOT BE TICKED.** The mail wears `icon-192.png` —
-  `MAIL_LOGO_PATH`, the **fallback** — while Lanna has a working logo (`/login` serves
-  `/api/shelter-logo?v=1rqD…`, HTTP 200 image/png). **Cause, read from the code:**
-  `scripts/deploy.mjs:657` and `worker/trial-notice.mjs:111` both pass the product mark and never call
-  `shelterMailLogoUrl`/`chooseMailLogo`; the only caller that would is
-  `src/app/api/auth/send-email/route.ts`, **which is dead because its two Worker secrets are absent.**
-  So `src/lib/mail-logo.ts` is correct, tested and **unreached by every mail that gets sent.**
-- **It is NOT a regression and no note is false** — `0.55.2`'s note promised the logo on **sign-in
-  pages**, which is true. Filed with the Backlog session; not fixed here.
-- **The lesson for the next mailing release:** read the delivered message, not the code. The code was
-  right, the caller was the gap, and only the artefact showed it.
+**Three emails went out, all to Lutan, and he read all three:**
 
-## 2. SIX OF SEVEN MIGRATIONS REACHED PRODUCTION BEFORE THE RELEASE. EXPECT THIS SHAPE AGAIN
+| Class | Subject | Heading |
+|---|---|---|
+| product administrators | `[Production] CooperJaidee release 0.57.0` | CooperJaidee |
+| shelter `lanna` | `[Production] LCA release 0.57.0` | Lanna Care for Animals |
+| shelter `trial-1` | `[Production] T1 release 0.57.0` | Trial 1 |
 
-At the cut, production had `0516`–`0521` already applied (12:50 UTC, hours earlier) and only `0522`
-pending; UAT had all seven; dev had none. The cause is a stream's own pre-production gate
-(`suppliers-unique-name` is told to apply `0521` immediately after merge, so a bulk load cannot create
-duplicates) **plus the runner applying every pending file** — the documented *"one migration has turned
-out to be several"*, seen from the other end.
+- **`docs/release-procedure.md` still carries "A major release currently mails ONE person" as a standing
+  fact under *Two standing facts*. IT IS NOW FALSE.** Not edited mid-release; **reword it.** The true
+  statement is *one email per class that has both a note it may see and a person to send it to*.
+- **Count the classes before the deploy, not after.** `node scripts/list-shelters.mjs --env <env>` gives
+  the shelter count; the recipient list itself is only readable from the deploy's own output, because the
+  admins are read through the Auth admin API at send time. **No allow-listed read-only script lists
+  admins per shelter** — the two I tried were dev-only harnesses (record, *A mistake of mine*).
+- **Ask him before the deploy whenever the recipient classes change.** He answered the thing no script
+  here could: *"I am admin across all three"*, which turned the question into a prediction of three
+  emails, written into the record **before** the send and matched in every particular, skip included.
 
-- **The direction is safe** (schema ahead of code) and nothing was lost.
-- **What it costs is the before-picture.** `0520` writes the permission catalogue, so `role-cells` and
-  `role-cards` were the readings to take, and by the cut they could only be *after* readings. **Take
-  them on UAT instead**, which is still pre-apply at that point — that is what this release did.
-- **Read `--status` on all three databases at the pre-flight, not just production.** The three being in
-  different states now happens, and it changes which file your apply step is even about.
+## 2. A DISABLED RELAY IS NOT A DISABLED CODE PATH — USE TEST AS THE DRESS REHEARSAL
 
-## 3. THE DRY-RUN PREDICTION SPLIT WORKS. IT CAN STOP BEING RE-DERIVED
+**The best thing that happened this release was an accident.** `release-mail-audience`'s plan says the
+live send is untestable outside UAT and production, so its routing had unit tests and nothing else.
+**That is true of the SEND and false of the ROUTING.**
 
-`0.55.2`'s edition split the prediction in two: a later file naming an earlier pending file's identifier
-**in a top-level statement** → expect a dry-run failure; **inside a `plpgsql` body** → expect none.
-**This release was the first to apply it in advance, and it was exactly right.** `0520` names
-`voided_at` (a `0519` column) at six places, every one inside a `language plpgsql` body; **prediction:
-no failure on either database. Outcome: all seven `ok` on UAT, `0522` `ok` on production, the
-dependency retry never fired.**
+On test, `RELEASE_MAIL_ENV` is `""`, so the relay refuses every address — **but `deploy.mjs` builds and
+routes the mail first and prints what it built.** The test deploy therefore exercised the real path
+against the real dev database: **eight classes, 17 addresses, every one skipped, nothing sent.**
 
-**Keep the added question — *does each file parse?*** — and answer it from evidence: all seven were
-already applied somewhere, and a file that cannot parse cannot be applied.
+**Reuse this on any mail change.** The environment where the mail is switched off is the safest place to
+watch the routing work, and it costs nothing extra — it is already in the deploy you were going to run.
 
-## 4. THE CHECKSUM LEDGER IS LIVE, AND IT ALREADY ANSWERS
+## 3. THE DRY-RUN PREDICTION: RIGHT IN KIND, WRONG IN COUNT
 
-`0518` shipped in this release, so `--status` now reports *every applied file with a recorded checksum
-still matches* on all three databases. **519 rows on production and UAT carry no checksum** (applied
-before `0518`) and are reported as a count, not a mismatch; `--backfill-checksums` would record them
-once. **This is `#mdryr`'s durable half**: the `0512` shape — an edit to an already-applied file — would
-now show in a status read instead of stopping a release at the apply.
+`0526` creates `bills` and `bill_lines`, so later files fail a dry-run that rolls it back. **I predicted
+five failures and got nine on UAT and seven on production.** The scan looked only for top-level
+statements naming `bills`/`bill_lines`, and missed files depending on earlier ones through other objects.
 
-## 5. ONE PRESS, AND THE HOLD IS WHAT MADE IT SAFE
+- **The cross-check that settles it as an artefact is better than the count: `0526` FAILED on UAT and
+  PASSED on production**, same file, same content — the only difference being which earlier files were
+  already applied. **Use that shape rather than arguing from the message.**
+- **The runner's own dependency retry fired sixteen times across the two databases** and reported, per
+  file, *"NOT a fault in X: it runs cleanly after …"*, so both dry-runs exited **0**. `0.56.0`'s edition
+  recorded that retry never firing; it is now well exercised.
+- **Predict the KIND and expect the count to be wrong.** A release that rewrites a table family will have
+  more dependencies than a grep finds.
 
-`main` did not move once from the cut's merge to the end of verification. **The Backlog session was
-asked to hold its `backlog` → `main` merges before the command went over, and released afterwards.**
-It also had a 24-hour tunnel latency sample running, and was told unasked exactly which Pi services
-this release restarted and that cloudflared was never touched. **Tell a peer what you did to its
-measurement rather than leaving it to find a step in the data.**
+## 4. A `do $$ … $$` BLOCK EXECUTES AT APPLY. A `create function` BODY DOES NOT
 
-**He paused the release himself once, and it was the right pause.** The Backlog session had flagged
-that `0522` was merged but unapplied; he stopped the hand-over until it was read. It cost nothing —
-this release's own apply had already closed it — and it is recorded as his judgement working, not as a
-cost.
+**This hole was in my first destructive reading and nearly cost the only real data-write finding.**
+Scanning for top-level writes misses a DO block, because its contents sit inside `$$`. `0526`'s only data
+writes live in a DO block.
 
-## 6. TEST GAPS: ELEVEN PLANS, AND THAI IS NOW FOURTH RUNNING
+**So the destructive reading is two scans, not one:** top-level statements, **and** writes inside `do $$`.
+Everything inside a `create function` body is dormant until something calls it.
 
-Of 37 plans: **none `fail`** (31 `pass`, 6 `pass with accepted defects`), every unticked line reasoned,
-`check-test-plan.mjs --base d030dfa70` **exit 0 across the range**, **49 items awaiting a person**.
-Twelve end `pending:`; one is `0.55.2`'s own paperwork, so **eleven are this release's.** The record
-lists all eleven.
+## 5. READ THE TABLE THE MIGRATION WRITES, AND CHECK THE ARITHMETIC AGAINST THE FILE
 
-- **Thai, fourth release running, and the first one that MAILS it.** Three plans wait on a Thai speaker
-  and **four of the ten notes say so in their own text**, so the admin reading the email reads the
-  disclosure too. No release can close it.
-- **`delete-stale-suppliers` waits on Lutan by design** and is the one genuinely destructive thing in
-  the range: he reads the dry-run plan against his own instruction column before a row goes. Nothing
-  was deleted by this release.
-- **The Translations fix is proved at the database, not at the screen.** Pressing Save & approve on
-  production is his hands (Google-only sign-in). **Six of the open rows are Lanna's own and should
-  always have saved** — if one still refuses, `#trsav` reopens.
+`bill_kinds` went **+2 on production and +1 on UAT**, and `0526` inserts exactly one archived
+`unallocated` kind per shelter — production has two shelters, UAT has one. **A count that moves by the
+number of shelters is the migration doing what its own DO block says.** That is worth more than a figure
+that merely looks plausible.
 
-## 7. TWO THINGS THAT LOOK LIKE FINDINGS AND ARE NOT
+**`clinic-visit-costs` has a banner telling you to keep its output out of PRs and test plans** — it prints
+money and this repository is public. It was run on both databases and its figures are deliberately in
+neither the plan nor the record. **Read a check's banner before pasting its output.**
 
-- **`check-production.mjs translations-by-shelter` keeps exiting 1 after `0522`, with the same 26
-  rows.** It counts rows in the `translations` **table** — the population at risk — while `0522`
-  changes which rows the **view** lists. So it is a before-picture and **cannot verify the fix** from
-  either side. Do not read an unchanged 26 as a migration that did nothing.
-- **All three clones' stylesheets are 99,960 bytes this release.** `0.55.2`'s edition warned they are
-  *different* sizes because each environment bakes its own configuration — so a reader comparing records
-  would take equality for a mistake. The comparison that means anything is *identical to the build*
-  **within** a clone, which passed on all three.
+## 6. TEST GAPS: TWENTY PLANS WAITING, AND THAI IS NOW FIFTH RUNNING
+
+Of 50 plans: **none `fail`** (34 `pass`, 14 `pass with accepted defects`, two with an unfilled
+placeholder), every unticked line reasoned, `check-test-plan.mjs --base eb2d4c5bd` **exit 0 across the
+range**. 21 end `pending:`; one is `0.56.0`'s own paperwork, so **twenty are this release's** — the most
+of any release, which is what 57 PRs costs.
+
+- **Thai: 20 of the 25 notes disclose unchecked Thai in their own text.** Fifth release running and the
+  largest it has been. **No release can close it.**
+- **Two plans merged with the template's unfilled `Result:` placeholder.** `check-test-plan.mjs` passes an
+  unfilled plan as *still being written* — the 2026-11-05 decision working as designed — **and nothing
+  distinguishes that from a plan that stopped being written and merged.** Filed as `#tpres`.
+  **Do NOT "fix" it by making the checker fail an unfilled plan.**
+- **Nine plans on `main` carry the placeholder, but only two are new** — six are `#tpcpy`'s copied-plan
+  family, already closed at `0.52.1`, and one is the in-flight cut. **Publish the breakdown, never the bare
+  count**, or a stream re-discovers six plans whose story is written.
+
+## 7. THE HARNESS WARNING IS NARROWED BY SCOPE, NOT BY PATTERN
+
+`check-test-plan.mjs:317` matches `/\b\d{4}_[a-z0-9_]+\.sql\b/` — **any** migration-shaped name, not a
+harness shape. What holds it to three is `for (const file of changed)` at line 314: **only plans in the
+diff.** I had this wrong and the Backlog session corrected me.
+
+**The consequence is the opposite of reassuring:** plans naming deliberately fictional files
+(`0003_c.sql`, `0999_lint_probe.sql`, `9999_x.sql`) are quiet because nobody is editing them, **so the
+first PR to touch one gets a phantom warning.** `#tpres.t3`. **Fourth release running undecided**: either
+a harness is committed beside its migration, or plans quote what it proved instead of naming a file.
 
 ## 8. SMALL THINGS WORTH ONE LINE EACH
 
-- **`docs/deferred-notes-settled.json`'s `since` is a COMMIT, not a date, and nothing checks it.**
-  Setting it to today would silently stop every older plan being listed at future cuts. This release
-  nearly did it and caught it by reading the committed file.
-- **Three plans name harness `.sql` files that were never committed** (`bills-edit-schema`,
-  `suppliers-unique-name`, `record-0-55-2`) — a warning, not a failure. **Third release running.**
-- **A new MODERATE advisory, `terser` 5.0.0–5.51.2** (sourcemap `sourcesContent`), build-time through
-  `@node-minify/terser`. Not gated, **not assessed** — a release is not the place for it.
-- **Both comments citing `#trxsh` should read `#trsav`** (`scripts/lib/readonly-checks.mjs:811`,
-  `src/lib/i18n/dictionaries/en.ts:9888`). Cosmetic. Filed, not fixed.
+- **The shelter logo on mail is SCOPE, not a fault.** `chooseMailLogo()`'s only caller is the auth mail
+  route, dead on production for want of its two Worker secrets; `#rmaud` deliberately left the release
+  mail on the product mark. **`#mlogo` is still unproved and this release did not prove it** — three
+  shelter-addressed mails went out and none goes through that path. Extending the rule to release mail is
+  **a decision of Lutan's**, and a more natural one now the mail is per shelter.
+- **`audit:prod` reads 7 vulnerabilities (3 moderate, 4 high)**; `audit:register` exits 0 on the one
+  registered `glob` advisory (**11th release running**). **`terser` is still unassessed, second release.**
+- **A `CF HIT` returned on one host's post-purge re-check** (`lannacareforanimals.org`), absent at `0.56.0`,
+  present at `0.55.1`/`0.55.2`. Bytes identical to the build, so it is the same asset.
+- **All three clones' stylesheets are the same size again** (100,097), second release running, though
+  `0.55.2` warned they are normally *different*. What means anything is *identical to the build* **within**
+  a clone.
 
 ## 9. WHAT IS SETTLED, SO DO NOT CARRY IT FORWARD
 
-- **Both production zones purge with no hand step and exit 0 — sixth release running**, and **the
-  single-host `CF HIT` on the post-purge re-check did NOT recur** (all eight `CF MISS`).
-- **Streaks:** `audit:prod` exits 1 on the registered `glob` advisory while `audit:register` exits 0
-  (**10th**); no `wrangler.jsonc` var changed (**11th**); attached hosts on production are **two**
-  (**4th**); `--secrets` not needed, **23 secrets** read from the Worker.
-- **Three Server Actions keys, one per environment** (`cbd55beae8d8` / `ecc41837fc0b` /
-  `cdeca9cbc4de`), unchanged. Compare **within** an environment only.
-- **`checkout still the one cleared` is on the UAT and PRODUCTION logs and NOT on test's.** Its absence
-  on test is not a miss.
+- **Both production zones purge with no hand step and exit 0 — seventh release running.**
+- **Streaks:** no `wrangler.jsonc` var changed (**12th**); attached hosts on production are **two** (**5th**);
+  `--secrets` not needed, **23 secrets** read from the Worker.
+- **Three Server Actions keys, one per environment** (`cbd55beae8d8` / `ecc41837fc0b` / `cdeca9cbc4de`),
+  unchanged. Compare **within** an environment only.
+- **All three databases now read 537 applied / 0 pending** — the first release in several where they agree.
 
-## 10. THE CODE-IDENTITY CHECK WAS NOT EXERCISED, FOR THE FOURTH TIME
+## 10. THE CODE-IDENTITY CHECK WAS NOT EXERCISED, FOR THE FIFTH TIME
 
-All six builds came from `eb2d4c5bd`. **No pair of SHAs to diff, so the property is satisfied
-trivially.** `0.54.2` is still the last real pass. **Do not report any of these four as evidence the
-check works.**
+All six builds came from `aa8cc3ba5`. **No pair of SHAs to diff, so the property is satisfied trivially.**
+`0.54.2` is the last real pass. **Do not report these five as evidence the check works.**
 
 ## 11. THE OLDEST GAPS
 
-- **111 notes across thirteen releases have never been read on `/releases`** (101 before this one, plus
-  ten). **This release mailed — and `0.55.0` measured how little that narrows: the mail carries its own
-  notes only**, so ten of 111. Say it that way.
-- **The four System status tiles from `0.51.0` are still unseen on production — TWELFTH release.**
-- **The two auth-mail Worker secrets are still absent** (23 secrets, re-measured). They now have a
-  second consequence: they are also why no mail reaches the shelter-logo chooser (§1).
-- **There is still no read-only check that reads the `shelters` table**, and `0520` showed the
-  permission-catalogue equivalent has the same problem once a migration lands early (§2).
-- **`check-translations-unlisted.mjs`'s multi-column blind spot is untouched**; no `_th` column was
-  added in `0516`–`0522` (grepped).
+- **136 notes across fourteen releases have never been read on `/releases`** (111 before this one, plus 25).
+  A mailing release carries **its own notes only**, so the three mails covered 25 of 136.
+- **The four System status tiles from `0.51.0` are still unseen on production — THIRTEENTH release.**
+- **The two auth-mail Worker secrets are still absent** (23 secrets, re-measured). They gate `#mlogo`'s
+  proof as well as `auth-mail-hook` and `reset-link-real-flow`.
+- **No read-only check reads the `shelters` table, and none lists admins per shelter** — exactly what the
+  mail question needed this release (§1). **`check-translations-unlisted.mjs`'s multi-column blind spot is
+  untouched**; no `_th` column was added in `0523`–`0536` (grepped).
