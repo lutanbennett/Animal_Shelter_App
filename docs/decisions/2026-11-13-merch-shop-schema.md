@@ -42,6 +42,15 @@ because its page is not built; `shop-staff` deletes that record and writes the t
 delivery method; every other clause of 0335 is kept. The supplier insert and delete policies still ask only
 `contacts.*`.
 
+**CORRECTED 2026-12-13 (#sdcrd, `0537`).** Both sentences above were wrong about what 0369 did. It rewrote select and
+update from **0335's** text, not 0338's, so it also dropped `suppliers.directory` from both and put `contacts.directory`
+back: a login holding only the Suppliers card could then read and change no supplier. The insert policy did **not** ask
+`contacts.*`: it asked `suppliers.directory` (0338), and 0369 never touched it. There has been no delete policy since
+0338 (suppliers are archived, never deleted). `0537` restores `suppliers.directory` to select and update, takes
+`contacts.directory` off both, keeps `merch.manage` on select at read and takes it off update (no shop code writes
+`suppliers`, and the delivery method is saved by the supplier screen). See
+`docs/decisions/2026-12-13-suppliers-card-policies.md`.
+
 ## Deliberately not modelled
 
 - **A payment gateway or any provider field** (decided: manual for both).
