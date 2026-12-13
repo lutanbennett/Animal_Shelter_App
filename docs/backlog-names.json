@@ -314,5 +314,6 @@
   "bdsln": "One path for bills, with lines",
   "epemp": "Empty epics in the priority list",
   "regst": "Regional settings per shelter",
-  "tskid": "Stable ids for backlog tasks"
+  "tskid": "Stable ids for backlog tasks",
+  "lblsh": "Labels half leaks every shelter"
 }

@@ -1740,9 +1740,8 @@
     {
       "id": "t9",
       "text": "Press Save & approve on a listed translation on lannacareforanimals.org and confirm it saves and reads back",
-      "state": "lutan",
-      "since": "2026-12-11",
-      "detail": "HIS HANDS, and it cannot be delegated: production sign-in is Google-only, so no session can sign in as a production user to press it. Everything else is done - the code merged in PR 2303 and 0522 is applied to production by release 0.56.0 (verified: 523 applied, 0 pending against eb2d4c5bd). WHAT TO EXPECT: the page should stop listing the 26 trial-1 rows entirely, because 0522 filters the view the screen reads. Six open rows are Lanna own (1 site page, 2 shelter friends, 3 fundraising events) and those should save. IF A LANNA ROW STILL REFUSES, something else is in play and the item reopens - that is the whole reason this step is not being ticked on reasoning."
+      "detail": "DONE 2026-12-13. Lutan pressed Save & approve on lannacareforanimals.org and reported 'It saved'. PROVED FROM THE DATABASE rather than from the screen, by re-running check-production.mjs translations-by-shelter before and after: Lanna's open rows went from 6 to 2 - shelter_friends 2 to 1 and fundraising_events 3 to 0 - so FOUR rows closed, not one, and the writes reached the table. trial-1's 26 open rows are unchanged, which is correct: 0522 keeps them off the screen so they cannot be pressed. THE FAULT IS CLOSED. What keeps this item open is only the check itself (t10, t11).",
+      "done": "2026-12-13"
     },
     {
       "id": "t10",
@@ -2184,6 +2183,31 @@
       "blockedBy": "regst.t1",
       "text": "REPORT ON THE TIME ZONE BEFORE TOUCHING IT - 48 places, 30 files, 11 of them migrations",
       "detail": "DO NOT SWEEP THIS BLIND, and that is why this task is a report rather than a change. Asia/Bangkok is in shelter_today() (0073), recurring jobs (0095) and a visit-not-in-the-future check (0107), so what 'today' means for a shelter is decided in SQL. Read each of the 30 files and say, per occurrence, whether it is presentation (safe), a date boundary (changes which day a record belongs to) or a rule (changes whether a write is refused), then say what a migration would have to preserve and what would move. A shelter in another time zone is the point of the exercise; a shelter whose records silently change day is not. Only then is there something to build, and it may well be its own story."
+    }
+  ],
+  "lblsh": [
+    {
+      "id": "t1",
+      "text": "Size it: which registered label tables leak, and whether the proposal path lets one shelter WRITE another's label",
+      "state": "buildable",
+      "since": "2026-12-13",
+      "detail": "Read before building. label_translations() loops over translatable_labels, so the leak is every registered table, not just enclosures - list them from the live row set rather than from this item's prose. Then read propose_label() and approve/apply in 0509: it resolves a shelter with coalesce(<row's shelter_id>, current_shelter_id()), which is not the same as refusing a row that belongs to someone else. Report read and write separately: a read leak of vocabulary is embarrassing, a write would be a different severity."
+    },
+    {
+      "id": "t2",
+      "text": "Put the shelter filter inside label_translations(), the way 0522 did for the prose view",
+      "state": "buildable",
+      "since": "2026-12-13",
+      "blockedBy": "lblsh.t1",
+      "detail": "Keep security definer - the function needs it to read auth.users for a proposer's name - and add the tenant test to the dynamic query it builds, in shelter_scope_select's own words. Leave genuinely shelter-less platform rows alone, as 0522 did for platform_content. Do NOT re-own the function or the tables: docs/decisions/2026-12-11-translation-queue-was-every-shelters.md records why that was the wrong move for the prose half, and the same reasoning applies. A migration, so it is its own schema PR ahead of any screen work."
+    },
+    {
+      "id": "t3",
+      "text": "Prove it on production: the screen shows no Sample anything, and a database count agrees with what it lists",
+      "state": "buildable",
+      "since": "2026-12-13",
+      "blockedBy": "lblsh.t2",
+      "detail": "The prose half's proof is the model: a named read-only check in scripts/lib/readonly-checks.mjs printing counts only - no label text, no row ids - and Lutan pressing once on lannacareforanimals.org. Note that the fault is fixed by the MIGRATION alone, as 0522 was: the screen reads the function, so the Sample rows stop being listed as soon as the database has it, without waiting on a Worker deploy. Write the check to ask whether the function still returns a foreign shelter's label, NOT whether foreign labels exist - trsav.t11 records why the other way round makes a check that fails forever."
     }
   ]
 }
