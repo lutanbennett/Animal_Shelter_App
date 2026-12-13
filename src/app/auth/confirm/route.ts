@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { completeSignIn } from "@/lib/auth/complete-sign-in";
 import { createClient } from "@/lib/supabase/server";
+import { signInFailureLog } from "@/lib/auth/callback-refusal";
 import { getSiteOrigin } from "@/lib/site-origin";
 
 /**
@@ -22,6 +23,7 @@ export async function GET(request: NextRequest) {
   const supabase = await createClient();
   const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type });
   if (error) {
+    console.warn(signInFailureLog("confirm", "verify", { type, error_code: error.code, status: String(error.status ?? ""), description: error.message }));
     return NextResponse.redirect(`${origin}/login?error=email_link`);
   }
   return completeSignIn(request, supabase, origin, { recovery: type === "recovery" });
