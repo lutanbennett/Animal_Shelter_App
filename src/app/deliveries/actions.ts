@@ -10,6 +10,7 @@ import { loadPermissions } from "@/lib/permissions/load";
 import { resolveDeliveryLines, type DeliveryLineInput } from "@/lib/management/delivery-lines";
 import { resolveDescribedLine } from "@/lib/management/described-lines";
 import { parseBahtAmount } from "@/lib/format";
+import { moneyTotals, type BillTotals, type MoneyRow } from "@/lib/management/delivery-money";
 import { loadConversions } from "@/lib/units-server";
 import {
   receivedAtFor,
@@ -55,59 +56,37 @@ export type DeliveryInput = {
   note: string;
   /** The bill this item goes on; null starts a new one. */
   deliveryId?: string | null;
-  /** The bill total as printed on it (optional, shown against the lines but never enforced). */
+  /** The invoice total as printed on it (optional). */
   amount?: string;
+  /** A photo of the invoice was picked and will be uploaded after the save. */
+  hasPhoto?: boolean;
 };
 
-export type BillTotals = {
-  amount: number | null;
-  lines: number;
-  unpricedLines: number;
-  linesCost: number | null;
-  difference: number | null;
-};
+/** What became of the invoice typed with this item (receive_invoice, 0530). */
+export type InvoiceOutcome = { state: "none" | "waiting" | "billed" | "over" | "locked" | "failed"; cardId: string | null; billId: string | null };
 
-export type DeliveryResult = ActionResult<{ id?: string; deliveryId?: string; totals?: BillTotals | null }>;
+export type DeliveryResult = ActionResult<{ id?: string; deliveryId?: string; totals?: BillTotals | null; invoice?: InvoiceOutcome }>;
 
 function revalidateStockPages() {
   revalidatePath("/deliveries");
   revalidatePath("/bills");
+  revalidatePath("/bills/list");
+  revalidatePath("/management/expenses");
   revalidatePath("/management/stock-usage");
   revalidatePath("/management/medications");
   revalidatePath("/management/diets");
 }
 
-/** The bill's amount against its lines added up (stock_delivery_totals, 0308). Shown, never enforced. */
-async function loadBillTotals(
-  supabase: Awaited<ReturnType<typeof createClient>>,
-  deliveryId: string,
-): Promise<BillTotals | null> {
-  const { data } = await supabase
-    .from("stock_delivery_totals")
-    .select("amount, lines, unpriced_lines, lines_cost, difference")
-    .eq("delivery_id", deliveryId)
-    .maybeSingle<{
-      amount: number | string | null;
-      lines: number | string;
-      unpriced_lines: number | string;
-      lines_cost: number | string | null;
-      difference: number | string | null;
-    }>();
-  if (!data) return null;
-  const num = (v: number | string | null) => (v == null ? null : Number(v));
-  return {
-    amount: num(data.amount),
-    lines: Number(data.lines),
-    unpricedLines: Number(data.unpriced_lines),
-    linesCost: num(data.lines_cost),
-    difference: num(data.difference),
-  };
+async function loadBillTotals(supabase: Awaited<ReturnType<typeof createClient>>, deliveryId: string): Promise<BillTotals | null> {
+  const { data } = await supabase.rpc("delivery_money", { p_deliveries: [deliveryId] });
+  return moneyTotals((data ?? []) as MoneyRow[]);
 }
 
 /**
- * Records ONE item on a bill (0308). The first item of a bill creates the stock_deliveries header (the amount, the day,
- * the supplier, and the kind / place / account of a card it came from); every later item sends the header id and joins
- * it, so the bill's photos and amount belong to all of them. unit and recorded_by are stamped by the database from the
+ * Records ONE item of a delivery (0308). The first item creates the stock_deliveries header (the day and the supplier);
+ * every later item sends the header id and joins it. No money is written to either (0530): the total, the prices and the
+ * photo go to receive_invoice(), which makes the bill at once for a Bills card holder and a waiting card for anyone else.
+ * The stock counts whatever becomes of the invoice. unit and recorded_by are stamped by the database from the
  * item and the session, never sent from here; the header's day and supplier are copied onto every line by the same
  * stamp. A delivery does not touch stock_on_hand (a delivery is not a count), and a described line adds to no stock
  * figure at all.
@@ -116,7 +95,7 @@ async function loadBillTotals(
  * form shows this wording, not a production server-action error.
  */
 export async function recordDelivery(input: DeliveryInput, requestId: string | null): Promise<DeliveryResult> {
-  return wrapped<{ id?: string; deliveryId?: string; totals?: BillTotals | null }>("deliveries.recordDelivery", requestId, async (t) => {
+  return wrapped<{ id?: string; deliveryId?: string; totals?: BillTotals | null; invoice?: InvoiceOutcome }>("deliveries.recordDelivery", requestId, async (t) => {
     const e = t.deliveries.errors;
     const supabase = await createClient();
 
@@ -131,6 +110,7 @@ export async function recordDelivery(input: DeliveryInput, requestId: string | n
     // What goes in the row is worked out before anything is written, so a refusal leaves no half-made bill.
     let row: Record<string, unknown>;
     let countedAt: string[] = [];
+    let price: number | null = null;
     if (input.kind === "described") {
       const line = input.lines?.[0];
       const resolved = resolveDescribedLine({
@@ -149,7 +129,8 @@ export async function recordDelivery(input: DeliveryInput, requestId: string | n
             : e.quantityInvalid,
         };
       }
-      row = { item_kind: "described", description: resolved.description, unit: resolved.unit, quantity: resolved.quantity, cost: resolved.cost };
+      row = { item_kind: "described", description: resolved.description, unit: resolved.unit, quantity: resolved.quantity };
+      price = resolved.cost;
     } else {
       // The factor is stamped from the conversion as it is NOW and stored with the
       // row (entered, 0118); history never looks it up again.
@@ -190,29 +171,24 @@ export async function recordDelivery(input: DeliveryInput, requestId: string | n
         item_kind: input.kind === "medication" ? "medication" : "diet_type",
         [idColumn]: input.itemId,
         quantity: resolved.base,
-        entered: resolved.entered,
-        cost: resolved.cost,
+        // The sizes are kept, their prices are not: money lives on the bill line (0530).
+        entered: resolved.entered?.map((line) => ({ quantity: line.quantity, unit: line.unit, factor: line.factor })) ?? null,
       };
+      price = resolved.cost;
     }
 
     const note = input.note.trim();
     let deliveryId = input.deliveryId || null;
 
     if (deliveryId) {
-      // A later item joins the open bill: its day and supplier are the header's (the stamp copies them), so no day or
-      // timing is worked out here. If the amount was changed on the form, the header follows.
+      // A later item joins the open delivery: its day and supplier are the header's (the stamp copies them).
       const { data: header, error: headerError } = await supabase
         .from("stock_deliveries")
-        .select("id, amount")
+        .select("id")
         .eq("id", deliveryId)
-        .maybeSingle<{ id: string; amount: number | string | null }>();
+        .maybeSingle<{ id: string }>();
       if (headerError) return { ok: false, error: `${e.failed}: ${headerError.message}` };
       if (!header) return { ok: false, error: e.billGone };
-      const was = header.amount == null ? null : Number(header.amount);
-      if (amount.value !== was) {
-        const { error } = await supabase.from("stock_deliveries").update({ amount: amount.value }).eq("id", deliveryId);
-        if (error) return { ok: false, error: `${e.failed}: ${error.message}` };
-      }
     } else {
       const timing = input.timing === "before" || input.timing === "after" ? input.timing : null;
       const at = receivedAtFor(input.date, countedAt, timing);
@@ -220,12 +196,7 @@ export async function recordDelivery(input: DeliveryInput, requestId: string | n
 
       const { data: header, error: headerError } = await supabase
         .from("stock_deliveries")
-        .insert({
-          ...(at.value ? { received_at: at.value } : {}),
-          supplier_id: input.supplierId || null,
-          bill_date: input.date,
-          amount: amount.value,
-        })
+        .insert({ ...(at.value ? { received_at: at.value } : {}), supplier_id: input.supplierId || null })
         .select("id")
         .single<{ id: string }>();
       if (headerError || !header) return { ok: false, error: `${e.failed}: ${headerError?.message ?? ""}` };
@@ -239,9 +210,25 @@ export async function recordDelivery(input: DeliveryInput, requestId: string | n
       .single<{ id: string }>();
     if (error) return { ok: false, error: `${e.failed}: ${error.message}` };
 
+    // A delivery that was all given away, with no total typed, is a bill of nothing: 0 is free, blank is not priced.
+    const total = amount.value ?? (price === 0 && !input.deliveryId ? 0 : null);
+    const { data: made, error: invoiceError } = await supabase.rpc("receive_invoice", {
+      p_delivery: deliveryId,
+      p_amount: total,
+      p_note: note || null,
+      p_prices: price == null || !inserted ? {} : { [inserted.id]: price },
+      p_photo: input.hasPhoto === true,
+    });
+    // The stock is already recorded, so a refused invoice is said beside the success, never instead of it.
+    const outcome = made as { state: InvoiceOutcome["state"]; card?: string; bill?: string } | null;
+    const invoice: InvoiceOutcome = invoiceError
+      ? { state: "failed", cardId: null, billId: null }
+      : { state: outcome?.state ?? "none", cardId: outcome?.card ?? null, billId: outcome?.bill ?? null };
+    if (invoiceError) console.error("deliveries.receive_invoice", invoiceError.message);
+
     revalidateStockPages();
-    // The ids let the caller file the bill's photos on the header; without them the bill never attaches.
-    return { ok: true, id: inserted?.id, deliveryId, totals: await loadBillTotals(supabase, deliveryId) };
+    // The ids let the caller file the invoice's photos on the card or the bill.
+    return { ok: true, id: inserted?.id, deliveryId, totals: await loadBillTotals(supabase, deliveryId), invoice };
   });
 }
 

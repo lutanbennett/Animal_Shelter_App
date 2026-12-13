@@ -20,6 +20,9 @@ export type BillCard = {
   note: string;
   supplierId: string;
   rejectReason: string;
+  /** The invoice of goods received: its items come in as the bill's lines. */
+  fromDelivery: boolean;
+  lines: { kindId: string; description: string; amount: string; stockReceiptId: string }[];
   photos: { id: string; url: string; name: string; isPdf: boolean }[];
 };
 
@@ -229,6 +232,8 @@ function CardView({ card, options, onClose }: { card: BillCard; options: FormOpt
         </ActionButton>
       </div>
 
+      {card.fromDelivery && <p className="text-sm text-muted">{b.fromDeliveryGoods}</p>}
+
       <ul className="flex flex-col gap-2">
         {card.photos.map((p) => (
           <li key={p.id} className="overflow-hidden rounded border border-border bg-surface-hover">
@@ -272,7 +277,9 @@ function CardView({ card, options, onClose }: { card: BillCard; options: FormOpt
             options={options}
             initial={{
               id: "", supplierId: card.supplierId, supplierLocationId: "", noName: false, date: card.date, precision: "day", amount: card.amount, vat: "", note: card.note, reason: "",
-              lines: [{ kindId: "", description: "", amount: "", vatApplicable: null, vatTyped: "", premisesId: "", accountId: "", coversMonth: "", maintenanceId: "", residentId: "", clinicVisitId: "", stockReceiptId: "" }],
+              lines: (card.lines.length ? card.lines : [{ kindId: "", description: "", amount: "", stockReceiptId: "" }]).map((l) => ({
+                ...l, vatApplicable: null, vatTyped: "", premisesId: "", accountId: "", coversMonth: "", maintenanceId: "", residentId: "", clinicVisitId: "",
+              })),
             }}
           />
           <div className="flex flex-wrap items-end gap-3 rounded border border-border p-3">
