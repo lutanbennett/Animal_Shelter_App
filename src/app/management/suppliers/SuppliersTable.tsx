@@ -17,6 +17,7 @@ import { supplierHref, type Supplier } from "@/lib/suppliers/suppliers";
 import { updateSupplier } from "./actions";
 import { SupplierKindsPicker } from "@/components/SupplierKindsPicker";
 import type { SupplierKindOption } from "@/lib/suppliers/kinds";
+import { matchesKind, matchesSearch, relatedKinds, type SearchableBranch } from "@/lib/suppliers/filter";
 
 export type SupplierRow = Supplier & {
   /** Shelter Friend profile (0336): null when there is none, else whether it is published. */
@@ -25,6 +26,8 @@ export type SupplierRow = Supplier & {
   delivery_method: string;
   /** The kinds of bill it has declared (0523); empty means every kind. */
   kind_ids: string[];
+  /** Its live branches, searched with it. */
+  branches: SearchableBranch[];
 };
 
 /** The two boxes as they open for editing (a link at the front of the address opens already split, as for contacts). */
@@ -38,7 +41,7 @@ function placeFields(supplier: Supplier) {
 const inputClass =
   "w-full rounded border border-border bg-background px-2 py-1 text-sm text-foreground outline-none focus:border-primary";
 
-function SupplierRowItem({ supplier, canEdit, kinds }: { supplier: SupplierRow; canEdit: boolean; kinds: SupplierKindOption[] }) {
+function SupplierRowItem({ supplier, canEdit, kinds, hidden }: { supplier: SupplierRow; canEdit: boolean; kinds: SupplierKindOption[]; hidden: boolean }) {
   const { t, locale } = useI18n();
   const c = t.management.contacts;
   const a = t.contacts.archive;
@@ -92,7 +95,8 @@ function SupplierRowItem({ supplier, canEdit, kinds }: { supplier: SupplierRow; 
 
   return (
     <Fragment>
-      <tr className={`align-top hover:bg-surface-hover ${archived && !editing ? "bg-surface/60" : ""}`}>
+      {/* Hidden, not unmounted: a row being edited keeps what was typed while the filter changes. */}
+      <tr hidden={hidden} className={`align-top hover:bg-surface-hover ${archived && !editing ? "bg-surface/60" : ""}`}>
         <td className="px-4 py-2">
           {editing ? (
             <input value={name} onChange={(e) => setName(e.target.value)} className={`${inputClass} min-w-36`} />
@@ -228,7 +232,7 @@ function SupplierRowItem({ supplier, canEdit, kinds }: { supplier: SupplierRow; 
         </td>
       </tr>
       {message && (
-        <tr>
+        <tr hidden={hidden}>
           <td colSpan={5} className={`px-4 pb-2 text-xs ${message.type === "error" ? "text-danger" : "text-success"}`}>
             {message.text}
           </td>
@@ -241,8 +245,42 @@ function SupplierRowItem({ supplier, canEdit, kinds }: { supplier: SupplierRow; 
 export function SuppliersTable({ suppliers, canEdit = false, kinds = [] }: { suppliers: SupplierRow[]; canEdit?: boolean; kinds?: SupplierKindOption[] }) {
   const { t } = useI18n();
   const h = t.management.suppliers.table;
+  const f = t.management.suppliers.filter;
+  const [query, setQuery] = useState("");
+  const [kindId, setKindId] = useState("");
+  const related = kindId ? relatedKinds(kinds, kindId) : null;
+  const shown = new Set(suppliers.filter((s) => matchesKind(s, related) && matchesSearch(s, query)).map((s) => s.id));
+  const filtering = query.trim() !== "" || kindId !== "";
   return (
-    <div className="overflow-x-auto rounded border border-border">
+    <div className="flex flex-col gap-2">
+      {suppliers.length > 0 && (
+        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-end">
+          <label className="flex flex-col text-xs text-muted sm:w-80">
+            {f.search}
+            <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={f.placeholder} className={`${inputClass} min-h-11`} />
+          </label>
+          {kinds.length > 0 && (
+            <label className="flex flex-col text-xs text-muted">
+              {t.management.suppliers.kinds.label}
+              <select value={kindId} onChange={(e) => setKindId(e.target.value)} className={`${inputClass} min-h-11`}>
+                <option value="">{f.allKinds}</option>
+                {kinds.map((k) => (
+                  <option key={k.id} value={k.id}>
+                    {k.child ? `— ${k.label}` : k.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {filtering && (
+            <p role="status" className="text-xs text-muted sm:pb-3">
+              {f.showing(shown.size, suppliers.length)}
+            </p>
+          )}
+        </div>
+      )}
+      {kindId !== "" && <p className="text-xs text-muted">{f.anyKindNote}</p>}
+      <div className="overflow-x-auto rounded border border-border">
       <table className="w-full text-left text-sm">
         <thead className="bg-surface text-muted">
           <tr>
@@ -255,8 +293,15 @@ export function SuppliersTable({ suppliers, canEdit = false, kinds = [] }: { sup
         </thead>
         <tbody className="divide-y divide-border">
           {suppliers.map((supplier) => (
-            <SupplierRowItem key={supplier.id} supplier={supplier} canEdit={canEdit} kinds={kinds} />
+            <SupplierRowItem key={supplier.id} supplier={supplier} canEdit={canEdit} kinds={kinds} hidden={!shown.has(supplier.id)} />
           ))}
+          {suppliers.length > 0 && shown.size === 0 && (
+            <tr>
+              <td colSpan={5} className="px-4 py-6 text-center text-muted">
+                {f.noMatches}
+              </td>
+            </tr>
+          )}
           {suppliers.length === 0 && (
             <tr>
               <td colSpan={5} className="px-4 py-6 text-center text-muted">
@@ -266,6 +311,7 @@ export function SuppliersTable({ suppliers, canEdit = false, kinds = [] }: { sup
           )}
         </tbody>
       </table>
+      </div>
     </div>
   );
 }

@@ -802,3 +802,13 @@ Driven in the dev app pane at port 3005 on 2026-11-06, as three logins each hold
 | `project_folders` | `/projects` category: *New folder*, then *Create folder* | `projects.folders` edit (`page.tsx:27`) | drawn, folder created; Rename, Move, Delete folder also drawn; **no photo Add/Remove** (needs `projects.photos`, not held), correct |
 
 **Correction to the item:** `/photos/add` does not need `maintenance.photos`; it is opened by `photos.resident_add` or `photos.shelter_add` (`routes.ts:295`), which the `add_photos` card holds. **Not driven, by design:** `facility.enclosures` edit and `placement.death_withdraw` are Admin-only (Lutan, 2026-11-06), so no one-card login reaches their controls; they were read, not driven. **Not driven:** the absent state of *New folder* for a login holding projects read only, since no card carries read alone; read from `canWrite={can(perms, "projects.folders")}`.
+
+## Added 2026-12-13 by `claude/supplier-search` (the Suppliers list)
+
+Driven on dev with `dev-signin.mjs --cards`. Not fixed here (no migration in this stream).
+
+- **`suppliers` alone: the list is empty and New supplier is refused** with raw database text (`new row violates row-level
+  security policy`). Read from the live dev policies: `suppliers_select_perm` and `suppliers_update_perm` do not ask
+  `suppliers.directory` (0369 redefined them). Already filed as `#sdcrd`; this is the browser confirmation.
+- **`suppliers` (with or without `contacts`): the kinds-of-bill picker and the new kind filter are not drawn**, because
+  `bill_kinds_select_perm` (0305) does not ask `suppliers.directory`. Admin sees both. Same migration could cover it.
