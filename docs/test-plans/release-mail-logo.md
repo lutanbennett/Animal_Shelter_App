@@ -23,7 +23,16 @@
 ## 2. Automated gates
 
 - [x] `node scripts/worktree.mjs sync` — `origin/main` merged in cleanly (merge `3cd0ef2bf`)
-- [ ] `node scripts/gates.mjs` ends with every gate `0` — pending: the run is in progress
+- [x] `node scripts/gates.mjs` ends with every gate `0`. Run at `3cd0ef2bf`; the later merge of `main` (`390b51b3a`) brought backlog files only.
+
+```
+=== gates: typecheck exited 0 after 68s
+=== gates: lint exited 0 after 137s
+=== gates: test exited 0 after 95s
+=== gates: build exited 0 after 208s
+gates: typecheck=0 lint=0 test=0 build=0
+```
+
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
 
 ## 3. Schema and data — *skip if no migration*
@@ -76,7 +85,7 @@ Production, read signed out the same day: the logo on `/login` answered `200 ima
 
 - [x] The pages nearest the change still work — no page; `release-mail-routing.test.mjs` and `mail-layout.test.mjs` 19 of 19 pass, and `node scripts/deploy.mjs --env test --plan` loads and prints its plan
 - [ ] Any shared file touched checked from a second page — n/a: `release-mail-routing.ts` is used only by `deploy.mjs`
-- [ ] Nothing merged from `main` during `sync` was broken by this branch — pending: the gates run
+- [x] Nothing merged from `main` during `sync` was broken by this branch — gates all `0` after the first merge; the second brought backlog files only, and `check-backlog-tasks` passes
 
 ## 7. Documentation
 
@@ -138,4 +147,4 @@ Manual verification by: pending: a delivered release mail seen at the next major
 
 Result: pass
 
-Release manager acknowledgement: <name>  Date: <yyyy-mm-dd>
+Release manager acknowledgement: pending: not yet read
