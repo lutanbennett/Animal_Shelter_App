@@ -20,10 +20,23 @@ type ExpenseRow = {
   note: string | null;
   receipt_file_id: string | null;
   receipt_count: number;
+  bill_id: string;
+  supplier_id: string | null;
+  supplier_name: string | null;
 };
 
 type DayRow = ExpenseRow & { amountNum: number };
-type MonthOnlyRow = { bill_month: string; label: string };
+type MonthOnlyRow = {
+  bill_month: string;
+  kind_label: string | null;
+  parent_label: string | null;
+  total: number | string;
+  row_id: string;
+  bill_id: string;
+  supplier_id: string | null;
+  supplier_name: string | null;
+  note: string | null;
+};
 type Line = ExpenseLine<DayRow | MonthOnlyRow>;
 
 /** One level of the accordion: a native <details>, closed on every visit, with its own total on the closed line. */
@@ -58,8 +71,8 @@ export default async function ExpensesPage(props: PageProps<"/management/expense
 
   const thisYear = Number(todayIso().slice(0, 4));
   const year = expenseYear(searchParams.year);
-  const typeFirst = searchParams.by === "type";
-  const href = (y: number, byType: boolean) => `/management/expenses?year=${y}${byType ? "&by=type" : ""}`;
+  const view = searchParams.by === "type" ? "type" : searchParams.by === "supplier" ? "supplier" : "month";
+  const href = (y: number, by: "month" | "type" | "supplier") => `/management/expenses?year=${y}${by === "month" ? "" : `&by=${by}`}`;
 
   const supabase = await createClient();
   const [report, waiting, lessPrecise, monthOnly] = await Promise.all([
@@ -79,7 +92,7 @@ export default async function ExpensesPage(props: PageProps<"/management/expense
   // If 0515 is not applied the month-only bills are not counted, so the notice below keeps listing them as left out.
   const monthOnlyRows = monthOnly.error
     ? null
-    : ((monthOnly.data ?? []) as { bill_month: string; kind_label: string | null; parent_label: string | null; bills: number; total: number | string }[]).map((r) => ({
+    : ((monthOnly.data ?? []) as MonthOnlyRow[]).map((r) => ({
         ...r,
         key: r.bill_month.slice(0, 7),
         label: r.parent_label ? `${r.parent_label} › ${r.kind_label}` : (r.kind_label ?? ""),
@@ -90,43 +103,49 @@ export default async function ExpensesPage(props: PageProps<"/management/expense
   // A vet visit has no bill type (clinic_visits has no kind_id); every visit is the one type, Veterinary (Lutan, 2026-11-05).
   const typeLabel = (r: ExpenseRow) => r.source === "clinic_visit" ? c.veterinary : (r.parent_label ? `${r.parent_label} › ${r.kind_label}` : (r.kind_label ?? ""));
 
-  const monthOnlyBills = (monthOnlyRows ?? []).reduce((n, r) => n + Number(r.bills), 0);
+  const monthOnlyBills = new Set((monthOnlyRows ?? []).map((r) => r.bill_id)).size;
   const monthOnlySum = (monthOnlyRows ?? []).reduce((n, r) => n + r.totalNum, 0);
   const total = rows.reduce((sum, r) => sum + r.amountNum, 0) + monthOnlySum;
-  const byType = new Map<string, { sum: number; n: number }>();
-  for (const r of rows) {
-    const k = typeLabel(r);
-    const cur = byType.get(k) ?? { sum: 0, n: 0 };
-    byType.set(k, { sum: cur.sum + r.amountNum, n: cur.n + 1 });
-  }
-  for (const r of monthOnlyRows ?? []) {
-    const cur = byType.get(r.label) ?? { sum: 0, n: 0 };
-    byType.set(r.label, { sum: cur.sum + r.totalNum, n: cur.n + Number(r.bills) });
+  // Counted by bill, not by line: a bill with two lines of one type is one bill.
+  const byType = new Map<string, { sum: number; bills: Set<string> }>();
+  for (const r of [
+    ...rows.map((r) => ({ label: typeLabel(r), amount: r.amountNum, bill: r.bill_id })),
+    ...(monthOnlyRows ?? []).map((r) => ({ label: r.label, amount: r.totalNum, bill: r.bill_id })),
+  ]) {
+    const cur = byType.get(r.label) ?? { sum: 0, bills: new Set<string>() };
+    cur.sum += r.amount;
+    cur.bills.add(r.bill);
+    byType.set(r.label, cur);
   }
   const typeRows = [...byType.entries()].sort((a, b) => a[0].localeCompare(b[0]));
 
   // The top type groups; a child type splits it inside, so Fuel is never money beside Vehicle costs.
   const typeParts = (r: { parent_label: string | null; kind_label: string | null }) =>
     r.parent_label ? { type: r.parent_label, sub: r.kind_label ?? "" } : { type: r.kind_label ?? "", sub: null };
+  const supplierOf = (r: { supplier_id: string | null; supplier_name: string | null; bill_id: string }) => ({
+    supplierId: r.supplier_id,
+    supplier: r.supplier_name ?? c.noSupplier,
+    billId: r.bill_id,
+  });
   const lines: Line[] = [
     ...rows.map((r) => ({
       month: r.bill_date.slice(0, 7),
       ...(r.source === "clinic_visit" ? { type: c.veterinary, sub: null } : typeParts(r)),
+      ...supplierOf(r),
       amount: r.amountNum,
-      bills: 1,
       monthOnly: false,
       value: r,
     })),
     ...(monthOnlyRows ?? []).map((r) => ({
       month: r.key,
       ...typeParts(r),
+      ...supplierOf(r),
       amount: r.totalNum,
-      bills: Number(r.bills),
       monthOnly: true,
       value: r,
     })),
   ];
-  const groups = groupExpenses(lines, typeFirst ? ["type", "month"] : ["month", "type"]);
+  const groups = groupExpenses(lines, view === "supplier" ? ["type", "supplier", "month"] : view === "type" ? ["type", "month"] : ["month", "type"]);
   const monthLabel = (m: string) => formatMonth(`${m}-01`, locale, true);
 
   const receiptCell = (r: ExpenseRow) =>
@@ -177,10 +196,10 @@ export default async function ExpensesPage(props: PageProps<"/management/expense
             .map((l) => {
               const r = l.value as MonthOnlyRow;
               return (
-                <tr key={`mo-${r.bill_month}-${r.label}`} className="border-b border-border align-top italic">
+                <tr key={`mo-${r.row_id}`} className="border-b border-border align-top italic">
                   <td className="py-1 pr-3 whitespace-nowrap text-muted">{c.monthOnlyMark}</td>
                   <td className="py-1 pr-3 text-right whitespace-nowrap tabular-nums">{formatBaht(l.amount, locale)}</td>
-                  <td className="py-1 pr-3 text-muted">{c.bills(l.bills)}</td>
+                  <td className="py-1 pr-3">{r.note ?? ""}</td>
                   <td className="py-1 pr-3" />
                   <td className="py-1 pr-3" />
                   <td className="py-1" />
@@ -192,6 +211,18 @@ export default async function ExpensesPage(props: PageProps<"/management/expense
     </div>
   );
 
+  // The last level of every order: the lines on the type itself, then one fold per child type.
+  const days = (g: (typeof groups)[number]) => (
+    <>
+      {g.lines.length > 0 && dayTable(g.lines)}
+      {g.subs.map((sub) => (
+        <Fold key={sub.key} label={sub.key} total={formatBaht(sub.total, locale)} marked={sub.monthOnlyBills > 0}>
+          {dayTable(sub.lines)}
+        </Fold>
+      ))}
+    </>
+  );
+
   return (
     <main className="flex flex-1 flex-col gap-6 p-6">
       <div className="flex flex-col gap-1">
@@ -200,14 +231,14 @@ export default async function ExpensesPage(props: PageProps<"/management/expense
       </div>
 
       <nav className="flex items-center gap-3 text-sm" aria-label={c.year}>
-        <Link href={href(year - 1, typeFirst)} className="text-primary underline">
+        <Link href={href(year - 1, view)} className="text-primary underline">
           {c.previousYear}
         </Link>
         <span className="font-medium text-foreground">
           {c.year} {year}
         </span>
         {year < thisYear && (
-          <Link href={href(year + 1, typeFirst)} className="text-primary underline">
+          <Link href={href(year + 1, view)} className="text-primary underline">
             {c.nextYear}
           </Link>
         )}
@@ -259,7 +290,7 @@ export default async function ExpensesPage(props: PageProps<"/management/expense
                 {typeRows.map(([label, v]) => (
                   <tr key={label} className="border-b border-border">
                     <td className="py-1 pr-4">{label}</td>
-                    <td className="py-1 pr-4 text-muted">{c.bills(v.n)}</td>
+                    <td className="py-1 pr-4 text-muted">{c.bills(v.bills.size)}</td>
                     <td className="py-1 text-right tabular-nums">{formatBaht(v.sum, locale)}</td>
                   </tr>
                 ))}
@@ -270,31 +301,32 @@ export default async function ExpensesPage(props: PageProps<"/management/expense
           <section className="flex flex-col gap-2">
             <h2 className="text-lg font-semibold text-foreground">{c.everyBill}</h2>
             <nav className="flex flex-wrap gap-2 text-sm" aria-label={c.groupBy}>
-              {[false, true].map((byTypeFirst) => (
+              {(["month", "type", "supplier"] as const).map((by) => (
                 <Link
-                  key={String(byTypeFirst)}
-                  href={href(year, byTypeFirst)}
+                  key={by}
+                  href={href(year, by)}
                   scroll={false}
-                  aria-current={byTypeFirst === typeFirst ? "true" : undefined}
-                  className={`inline-flex min-h-11 items-center rounded border px-4 ${byTypeFirst === typeFirst ? "border-primary font-medium text-primary" : "border-border text-foreground hover:bg-surface-hover"}`}
+                  aria-current={by === view ? "true" : undefined}
+                  className={`inline-flex min-h-11 items-center rounded border px-4 ${by === view ? "border-primary font-medium text-primary" : "border-border text-foreground hover:bg-surface-hover"}`}
                 >
-                  {byTypeFirst ? c.typeFirst : c.monthFirst}
+                  {by === "month" ? c.monthFirst : by === "type" ? c.typeFirst : c.supplierFirst}
                 </Link>
               ))}
             </nav>
             {/* Keyed, so a change of year or order starts closed rather than keeping what was open. */}
-            <div key={`${year}-${typeFirst}`} className="flex flex-col border-t border-border">
+            <div key={`${year}-${view}`} className="flex flex-col border-t border-border">
               {groups.map((outer) => (
-                <Fold key={outer.key} label={typeFirst ? outer.key : monthLabel(outer.key)} total={formatBaht(outer.total, locale)} marked={outer.monthOnlyBills > 0}>
+                <Fold key={outer.key} label={view === "month" ? monthLabel(outer.key) : outer.key} total={formatBaht(outer.total, locale)} marked={outer.monthOnlyBills > 0}>
                   {outer.monthOnlyBills > 0 && <p className="py-1 text-sm text-muted">* {c.monthOnlyIncluded(outer.monthOnlyBills, formatBaht(outer.monthOnlySum, locale))}</p>}
                   {outer.children.map((inner) => (
-                    <Fold key={inner.key} label={typeFirst ? monthLabel(inner.key) : inner.key} total={formatBaht(inner.total, locale)} marked={inner.monthOnlyBills > 0}>
-                      {inner.lines.length > 0 && dayTable(inner.lines)}
-                      {inner.subs.map((sub) => (
-                        <Fold key={sub.key} label={sub.key} total={formatBaht(sub.total, locale)} marked={sub.monthOnlyBills > 0}>
-                          {dayTable(sub.lines)}
-                        </Fold>
-                      ))}
+                    <Fold key={inner.key} label={view === "type" ? monthLabel(inner.key) : inner.label} total={formatBaht(inner.total, locale)} marked={inner.monthOnlyBills > 0}>
+                      {view === "supplier"
+                        ? inner.children.map((month) => (
+                            <Fold key={month.key} label={monthLabel(month.key)} total={formatBaht(month.total, locale)} marked={month.monthOnlyBills > 0}>
+                              {days(month)}
+                            </Fold>
+                          ))
+                        : days(inner)}
                     </Fold>
                   ))}
                 </Fold>

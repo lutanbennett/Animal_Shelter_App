@@ -5708,6 +5708,8 @@ const en = {
       groupBy: "Group by",
       monthFirst: "Month, then type",
       typeFirst: "Type, then month",
+      supplierFirst: "Type, supplier, month",
+      noSupplier: "No supplier named",
       type: "Type",
       date: "Date on the bill",
       source: "Recorded as",

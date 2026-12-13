@@ -3,12 +3,16 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { groupExpenses } from "./expense-groups.ts";
 
-const line = (month, type, sub, amount, monthOnly = false, bills = 1) => ({ month, type, sub, amount, bills, monthOnly, value: null });
+let n = 0;
+const line = (month, type, sub, amount, monthOnly = false, billId = `b${n++}`, supplierId = null, supplier = "No supplier named") => ({ month, type, sub, amount, monthOnly, billId, supplierId, supplier, value: null });
 const lines = [
   line("2026-01", "Vehicle costs", null, 100),
   line("2026-01", "Vehicle costs", "Fuel", 40),
   line("2026-02", "Food", null, 10),
-  line("2026-02", "Food", null, 500, true, 3),
+  line("2026-02", "Food", null, 200, true, "m1"),
+  line("2026-02", "Food", null, 100, true, "m1"),
+  line("2026-02", "Food", null, 150, true, "m2"),
+  line("2026-02", "Food", null, 50, true, "m3"),
   line("2026-01", "Food", null, 5),
 ];
 
@@ -32,4 +36,13 @@ test("month-only bills are counted and marked on every level above them", () => 
   const [food] = groupExpenses(lines, ["type", "month"]);
   assert.deepEqual([food.monthOnlyBills, food.monthOnlySum], [3, 500]);
   assert.deepEqual([food.children[0].monthOnlyBills, food.children[1].monthOnlyBills], [3, 0]);
+});
+
+test("by supplier: grouped by key, ordered by name, no supplier last and never left out", () => {
+  const [food] = groupExpenses(
+    [line("2026-01", "Food", null, 1), line("2026-01", "Food", null, 2, false, "x", "id-z", "Zed"), line("2026-02", "Food", null, 4, false, "y", "id-a", "Ann"), line("2026-01", "Food", null, 8, false, "z", "id-z", "Zed")],
+    ["type", "supplier", "month"],
+  );
+  assert.deepEqual(food.children.map((s) => [s.label, s.total]), [["Ann", 4], ["Zed", 10], ["No supplier named", 1]]);
+  assert.equal(food.total, 15);
 });

@@ -7,11 +7,12 @@ import { allRows, billsCsv, csvResponse, type BillLine } from "@/lib/bills/expor
 import { expenseYear } from "@/lib/bills/expense-year";
 
 /**
- * GET: the year on Management → Expenses as a spreadsheet, one line per bill. Asks reports.expenses at read, as
+ * GET: the year on Management → Expenses as a spreadsheet, one row per bill line, with its supplier.
+ * The Bills column is 1 on a bill's first line and 0 on the rest, so summing it still counts bills. Asks reports.expenses at read, as
  * the page does, and the three report functions check it again in the database.
  *
- * Bills dated only to a month, a year or not at all come from expense_month_only and expense_less_precise, which
- * return totals, not bills (the bill tables are unreadable to this card): each is one line with a bill count.
+ * Bills dated only to a month come from expense_month_only, line by line. Those dated only to a year or not at all
+ * come from expense_less_precise, which returns totals (the bill tables are unreadable to this card).
  */
 export const dynamic = "force-dynamic";
 
@@ -25,7 +26,14 @@ type Row = {
   amount: number | string;
   covers_month: string | null;
   note: string | null;
+  bill_id: string;
+  supplier_name: string | null;
+  vat_amount: number | string | null;
 };
+
+type MonthRow = Pick<Row, "kind_label" | "parent_label" | "note" | "bill_id" | "supplier_name" | "vat_amount"> & { bill_month: string; total: number | string };
+
+const vatOf = (v: number | string | null) => (v === null ? null : Number(v));
 
 export async function GET(request: Request) {
   const { t } = await getT();
@@ -42,11 +50,13 @@ export async function GET(request: Request) {
   try {
     const [rows, monthOnly, less] = await Promise.all([
       allRows<Row>((from, to) => supabase.rpc("expense_report", { p_from: yearStart, p_to: yearEnd }).range(from, to)),
-      allRows<{ bill_month: string; kind_label: string | null; parent_label: string | null; bills: number; total: number | string }>((from, to) =>
+      allRows<MonthRow>((from, to) =>
         supabase.rpc("expense_month_only", { p_from: yearStart, p_to: yearEnd }).range(from, to),
       ),
       allRows<{ date_precision: string; bills: number; total: number | string }>((from, to) => supabase.rpc("expense_less_precise", { p_from: yearStart, p_to: yearEnd }).range(from, to)),
     ]);
+    const counted = new Set<string>();
+    const firstOfBill = (id: string) => (counted.has(id) ? 0 : (counted.add(id), 1));
     const lines: BillLine[] = [
       ...rows.map((r): BillLine => ({
         date: r.bill_date,
@@ -55,10 +65,12 @@ export async function GET(request: Request) {
         type: r.source === "clinic_visit" ? c.veterinary : (r.kind_label ?? ""),
         source: c.sources[r.source] ?? r.source,
         coversMonth: r.covers_month?.slice(0, 7) ?? "",
-        bills: 1,
+        bills: firstOfBill(r.bill_id),
         amount: Number(r.amount),
         notInTotal: null,
         note: r.note ?? "",
+        supplier: r.supplier_name ?? "",
+        vat: vatOf(r.vat_amount),
       })),
       ...monthOnly.map((r): BillLine => ({
         date: r.bill_month.slice(0, 7),
@@ -67,10 +79,12 @@ export async function GET(request: Request) {
         type: r.kind_label ?? "",
         source: "",
         coversMonth: "",
-        bills: Number(r.bills),
+        bills: firstOfBill(r.bill_id),
         amount: Number(r.total),
         notInTotal: null,
-        note: "",
+        note: r.note ?? "",
+        supplier: r.supplier_name ?? "",
+        vat: vatOf(r.vat_amount),
       })),
       // "month" rows are the ones listed just above, so only year-only and unreadable remain.
       ...less
@@ -88,7 +102,7 @@ export async function GET(request: Request) {
           note: r.date_precision === "year" ? "" : "Date cannot be read, so these belong to no year and appear in every year's file.",
         })),
     ];
-    return csvResponse(billsCsv(lines), `expenses-${year}.csv`);
+    return csvResponse(billsCsv(lines, { withSupplier: true }), `expenses-${year}.csv`);
   } catch (error) {
     return new Response(`${t.management.expenses.couldntLoad}: ${(error as Error).message}`, { status: 500 });
   }

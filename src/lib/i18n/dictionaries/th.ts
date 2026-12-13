@@ -5528,6 +5528,8 @@ const th: Dictionary = {
       groupBy: "จัดกลุ่มตาม",
       monthFirst: "เดือน แล้วประเภท",
       typeFirst: "ประเภท แล้วเดือน",
+      supplierFirst: "ประเภท ผู้ขาย เดือน",
+      noSupplier: "ไม่ระบุผู้ขาย",
       type: "ประเภท",
       date: "วันที่ในบิล",
       source: "บันทึกเป็น",

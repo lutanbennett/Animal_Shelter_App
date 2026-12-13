@@ -1953,17 +1953,14 @@
     {
       "id": "t4",
       "text": "Give an expense a supplier it can be grouped by - a real key to the suppliers table, not a free-text label and not a line in the note",
-      "state": "buildable",
-      "since": "2026-12-12",
-      "detail": "PREREQUISITE for the Type > Supplier > Month > day pivot, and the only part of this story that is not a page change. Today a bill reaches a supplier only through account_id -> bill_accounts.supplier (0305), which is free text with no key to the suppliers table (0335); an unmatched supplier is kept in the free-text note instead (bills-import-convert.mjs:334, 'Supplier: <text>'), and expense_report() (0317) returns no supplier column at all. Production holds zero bill_accounts rows, so grouping on what exists today would file every bill under 'no supplier'. Sequence it against the bills import (#blimp) rather than beside it: the import is what will actually put suppliers on hundreds of bills, and it already has the matched name in hand at the moment it writes each row."
+      "detail": "PREREQUISITE for the Type > Supplier > Month > day pivot, and the only part of this story that is not a page change. Today a bill reaches a supplier only through account_id -> bill_accounts.supplier (0305), which is free text with no key to the suppliers table (0335); an unmatched supplier is kept in the free-text note instead (bills-import-convert.mjs:334, 'Supplier: <text>'), and expense_report() (0317) returns no supplier column at all. Production holds zero bill_accounts rows, so grouping on what exists today would file every bill under 'no supplier'. Sequence it against the bills import (#blimp) rather than beside it: the import is what will actually put suppliers on hundreds of bills, and it already has the matched name in hand at the moment it writes each row.",
+      "done": "2026-12-13"
     },
     {
       "id": "t5",
       "text": "Add the fourth-level pivot: expense type > supplier > month > the days",
-      "state": "buildable",
-      "since": "2026-12-12",
-      "blockedBy": "expac.t4",
-      "detail": "Lutan, 2026-12-12: 'the other pivot would be Type > Supplier > Month > daily Details'. Four levels. Once a supplier is a real field this is the same regrouping as the other two and costs little; before that it is not buildable at all. Decide what a bill with no supplier does - a named group rather than a silent omission, because the shelter will have plenty of them for a long time."
+      "detail": "Lutan, 2026-12-12: 'the other pivot would be Type > Supplier > Month > daily Details'. Four levels. Once a supplier is a real field this is the same regrouping as the other two and costs little; before that it is not buildable at all. Decide what a bill with no supplier does - a named group rather than a silent omission, because the shelter will have plenty of them for a long time.",
+      "done": "2026-12-13"
     },
     {
       "id": "t6",
@@ -2114,7 +2111,7 @@
       "id": "t5",
       "state": "buildable",
       "since": "2026-12-12",
-      "text": "Move the readers over: the importer, the expense report and the pivots",
+      "text": "Move the readers over: the importer, the expense report and the pivots. 2026-12-13: the expense report and the pivots moved onto bill lines (0534, step 7); the importer remains (step 8).",
       "detail": "expense_report (0520) reads general_bills, utility_bills, stock_deliveries, maintenance_bills AND clinic_visits.cost; #expac's pivots and #xlexp's export read whatever it returns. Each has to keep answering the same figures while the shape moves underneath it, which is the part that makes this a programme rather than a migration. Retiring an old path is a later step and a later release, not this one."
     },
     {
