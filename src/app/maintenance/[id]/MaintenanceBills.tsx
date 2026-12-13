@@ -77,7 +77,7 @@ export function MaintenanceBills({ jobId, bills, cost, cards, access }: { jobId:
       for (const file of files) {
         const up = await uploadAttachmentFile(t, cardId ? `/api/bills/bill_inbox/${cardId}` : `/api/bills/new?job=${jobId}`, file, () => {});
         if (up.error) failed.push(`${file.name}: ${up.error}`);
-        else if (!cardId) cardId = (up as { cardId?: string }).cardId ?? "";
+        else if (!cardId) cardId = up.cardId ?? "";
       }
       if (cardId) {
         const id_ = cardId;

@@ -41,7 +41,7 @@ export function uploadAttachmentFile(
   uploadUrl: string,
   file: File,
   onProgress: (percent: number) => void,
-): Promise<{ error?: string; attachment?: UploadedAttachment }> {
+): Promise<{ error?: string; attachment?: UploadedAttachment; /** Set by /api/bills/new: the card it made. */ cardId?: string }> {
   return new Promise((resolve) => {
     const xhr = new XMLHttpRequest();
     xhr.open("POST", uploadUrl);
@@ -55,6 +55,7 @@ export function uploadAttachmentFile(
         try {
           const body = JSON.parse(xhr.responseText);
           resolve({
+            cardId: body.cardId,
             attachment: {
               attachmentId: body.attachmentId,
               fileName: body.fileName,
