@@ -34,10 +34,9 @@
   "mvdmp": [
     {
       "id": "t1",
-      "state": "buildable",
       "text": "Run the count with production credentials from the main checkout (a worktree…",
-      "detail": "Run the count with production credentials from the main checkout (a worktree has no .env.deploy.production): _count.mjs production GOOGLE_OAUTH and BACKUP_GOOGLE_OAUTH, plus node scripts/check-backup-reach.mjs --env production; add the figures to docs/decisions/2026-12-09-dump-copies-count.md",
-      "since": "2026-12-09"
+      "detail": "RUN 2026-12-13 from the main checkout, with production credentials, read-only (Drive list and about.get; nothing deleted, trashed or untrashed). The _count.mjs recipe from 2026-12-08-move-scripts-skip-dumps.md, written at the repo root, run twice, and DELETED afterwards. THE FIGURES. PLATFORM ACCOUNT (BACKUP_GOOGLE_OAUTH, cooperjaidee09): 15 live, 2 binned - and check-backup-reach.mjs --env production reports 15 production dumps in the configured Backups folder with no strays, newest 16 hours old. SO THE PLATFORM ACCOUNT IS EXACTLY THE CLEAN ANSWER the 2026-12-08 file defined: live is only what the configured folder holds. SOURCE ACCOUNT (GOOGLE_OAUTH): 32 live, 6 binned. THE CLEAN ANSWER FOR THIS ONE WAS live: 0, SO THERE ARE 32 COPIES NOBODY PRUNES. AND THE ACCOUNT MATTERS MORE THAN THE NUMBER: it is the shelter's OLD Google account, the one #bwmrt is retiring on or after 2027-01-10. So 32 encrypted production database dumps sit in an account that is on its way out, and #bwmrt's 'settle what is still in it first' now has a concrete answer. THIS ALSO RESOLVES THE QUESTION THE 2026-12-10 PARTIAL LEFT OPEN - which account the test credentials were acting as. That run saw 32 live and 10 binned and could only say 'a gmail account whose address starts with l'; this one sees the same 32 live from the production source credentials, with the bin down to 6 as a bin empties. Almost certainly the same account, and not proven - the two were not compared by id. NOT COVERED, AND STILL NOT A TOTAL: the Director's account, which is t2 and needs a person signed in to it. NOTHING WAS REMOVED; pruning is a separate decision and #bkprn's subject on the local side.",
+      "done": "2026-12-13"
     },
     {
       "id": "t2",
@@ -45,6 +44,13 @@
       "text": "Director's account has no token we hold",
       "detail": "Director's account has no token we hold: someone signed in to it searches Drive and its bin for lannacare-production-",
       "since": "2026-12-09"
+    },
+    {
+      "id": "t3",
+      "text": "Write the 2026-12-13 figures into docs/decisions/2026-12-09-dump-copies-count.md, which still says PARTIAL",
+      "state": "buildable",
+      "since": "2026-12-13",
+      "detail": "The count was run on 2026-12-13 and its figures are on t1, but the decision file still opens 'PARTIAL (test credentials only)' and says the production source account and the platform account were NOT counted. They have been. A reader who finds that file believes the question is open. SMALL AND DOC-ONLY, so it rides in any PR touching this area rather than earning one of its own - but it is a repo file, so it cannot be done on the backlog branch, which is why it is a task and not already done. WHAT TO WRITE: platform account 15 live / 2 binned with check-backup-reach confirming 15 in the configured folder and no strays; source account 32 live / 6 binned; the source account named as the shelter's old one (#bwmrt already names it in the open, so nothing new is disclosed); the Director's account still uncounted; and that the 2026-12-10 'account starting with l' lead is almost certainly the same account, not proven."
     }
   ],
   "intpl": [
@@ -1677,7 +1683,7 @@
       "state": "lutan",
       "text": "Then: does that account own the Lanna Care - Dev Cloud project, and what else is registered to it?",
       "since": "2026-12-11",
-      "detail": "console.cloud.google.com signed in as lannaanimalfoundationbwm@gmail.com. Lanna Care - Dev is where #gcln7's old sign-in client lives (1036347359893-udugtetbu312ee8301th8r0uo1jucupd, still registered, no environment pointing at it). Name anything else the account still owns - a Drive, a calendar, an app registration - before it is closed rather than after. **Proof:** a line on this item listing what the account holds, or that it holds nothing."
+      "detail": "console.cloud.google.com signed in as lannaanimalfoundationbwm@gmail.com. Lanna Care - Dev is where #gcln7's old sign-in client lives (1036347359893-udugtetbu312ee8301th8r0uo1jucupd, still registered, no environment pointing at it). Name anything else the account still owns - a Drive, a calendar, an app registration - before it is closed rather than after. **Proof:** a line on this item listing what the account holds, or that it holds nothing. ONE ANSWER IS ALREADY IN, MEASURED 2026-12-13 (#mvdmp.t1): the account holds 32 LIVE production database dumps, plus 6 in its bin - copies the Drive move scripts left behind, which nothing prunes. They are age-encrypted and the private key is on his hardware key alone, so this is storage and tidiness, not disclosure. Counted once on #mvdmp; do not re-count it here."
     },
     {
       "id": "t3",
