@@ -562,15 +562,24 @@
     },
     {
       "id": "t11",
-      "text": "Move the existing Drive folders to the new tree on production (Bills, Receipts, Labels, Memes) and merge duplicate procedure types at /admin/procedure-types - the code now writes the new paths, so the old folders go stale the moment this deploys",
+      "text": "Move the existing Drive folders to the new tree on production (Bills, Receipts, Labels, Memes) and merge duplicate procedure types at /admin/procedure-types - IT HAS DEPLOYED - the new paths shipped in 0.56.0 (commit 9e86d3764, 2026-12-11) and docs/releases/2026-12-11-0-56-0.md records 0.56.0 live on production, so the split is live NOW, not pending",
       "state": "lutan",
-      "since": "2026-12-11"
+      "since": "2026-12-11",
+      "detail": "MEASURED 2026-12-13: the folder-name module (src/lib/google/drive-folders.ts) carries Finances, Temp, Admin/Labels, the Website family and Projects/Events, and that change is an ancestor of the 0.56.0 cut, whose release record reports all eight hosts answering 0.56.0 from one SHA. SO ANYTHING UPLOADED SINCE 2026-12-11 IS GOING TO THE NEW FOLDERS WHILE THE HISTORY SITS IN THE OLD ONES - a bill, a receipt, a medication label or a meme filed in the last two days is already in the new tree. That is not a reason to rush the move, but it is the reason this task is no longer waiting on anything: nothing else has to ship first."
     },
     {
       "id": "t12",
       "text": "Build the resident branches the walk decided: Photos by year with MMDD in the name, Medical/<year>/<MMDD>, no maintenance status level (src/lib/maintenance/drive-sync.ts)",
       "state": "buildable",
       "since": "2026-12-11"
+    },
+    {
+      "id": "t13",
+      "text": "Rename the files that are ALREADY in Drive to the agreed names - nothing has been renamed, and no task covered them until now",
+      "state": "buildable",
+      "since": "2026-12-13",
+      "blockedBy": "drtre.t6",
+      "detail": "ASKED BY LUTAN, 2026-12-13: 'Have you already renamed all the existing file names into the new structure?' THE ANSWER IS NO, AND THE GAP WAS REAL - every task on this item was about names written from now on, and nothing covered the files that are already there. t6 names files AT UPLOAD; t12 builds the resident branches; t11 moves FOLDERS. None of the three renames a single existing file. MEASURED 2026-12-13, which is how the gap was found: every upload path writes the browser's own file name - src/lib/google/drive.ts:746 and :1031, src/lib/bills/upload.ts:107, src/app/api/photos/pending/route.ts:91 and src/app/api/photos/shelter/[id]/route.ts:111 all pass `name: file.name`. THE ONE EXCEPTION IN THE WHOLE CODEBASE is src/app/api/outreach/[id]/photos/route.ts:79, which already writes `${outing.outing_on} ${file.name}`. So the hash-looking names the item complains about (8ec49caa.Photo.075255.jpg) are still being created today, and the ones already in Drive are untouched. WHAT THIS TASK IS: a pass over the files already in the shelter's Drive, renaming them to the agreed shape - YYMMDD at the front (his decision of 2026-12-10, not to be re-opened) and the type in the name, so the folder stops being the only record of what a file is. DO IT AFTER t6, not before: t6 is where the naming rule is written in code, and a backfill that invents its own rule will disagree with what the app writes the next day. WHERE THE NAME CAN COME FROM, and it is better than it sounds: the attachment rows carry the file name and the owner, and the folders themselves carry the dates (which is exactly why the date folders could not simply be collapsed), so for most files the new name is derivable without reading the file. Say per area whether it is derivable or not, and leave alone anything it is not. THE SAME PRODUCTION WALL AS t11 APPLIES: the shelter's live Drive is not reachable from a stream, so whoever builds this produces a script that is dry-run first and run once against production, in the same shape as bills-refile-by-bill-date.mjs (--env production --apply). A rename keeps the file id and changes no parent, so nothing stored in the database breaks - but #drvid is the item that says nothing checks a stored Drive id still resolves, so prove that claim rather than assuming it."
     }
   ],
   "s0jgi": [
