@@ -11,7 +11,7 @@
 | PR | opened with this commit |
 | Tested by / date | Claude, 2026-12-13 |
 | Carries a migration? | yes, `0535_bill_kind_tree_behaviour.sql` |
-| Tested at SHA | 05f2d1b8f |
+| Tested at SHA | ad01b9051 |
 
 ## 1. Scope and risk
 
@@ -33,6 +33,7 @@
 gates: typecheck=0 lint=0 test=0 build=0
 ```
 
+- [x] After those gates CI found two refusals with no wording; fixed, then on this SHA: `tsc` clean, eslint on the three files 0 errors, `npm test` 1480 pass 0 fail, `check-sql-refusal-keys` ok. The build gate was not re-run locally (CI runs it)
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
 
 ## 3. Schema and data
@@ -69,7 +70,7 @@ gates: typecheck=0 lint=0 test=0 build=0
 
 - [ ] Nav entry correct — n/a: no nav change
 - [ ] Manual updated — n/a: no screen changes
-- [x] Translatable strings: the two error messages are in `en.ts` and `th.ts`
+- [x] Translatable strings: the error messages, including the two database refusals, are in `en.ts` and `th.ts`
 - [ ] Mobile viewport — n/a: no layout change
 - [ ] Browser console clean — n/a: no client behaviour added; the bill form change drops one unused argument
 - [ ] Network clean — n/a: no new requests
