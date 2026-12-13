@@ -3459,7 +3459,7 @@ const en = {
           "Lost or replaced your phone? Ask another admin to reset your 2-step verification from Security. If no admin can get in, the developer can reset it.",
         setupClosedTitle: "Set-up isn't open yet",
         setupClosed:
-          "To protect your login, an authenticator app can only be set up once another admin has allowed it: they open Settings → Security and press Allow set-up next to your name. Then come back here. If you are the only admin, the developer can open it.",
+          "No authenticator app has been set up for this login, and you can't add the first one on your own. An administrator at this shelter has to allow it: they open Settings → Security and press Allow set-up next to your name. Then come back here. If you are the only administrator, ask the developer to open it.",
         errors: {
           setupNotOpen:
             "Set-up isn't open for your login. Another admin can allow it from Security (Allow set-up), then try again.",
