@@ -315,5 +315,7 @@
   "epemp": "Empty epics in the priority list",
   "regst": "Regional settings per shelter",
   "tskid": "Stable ids for backlog tasks",
-  "lblsh": "Labels half leaks every shelter"
+  "lblsh": "Labels half leaks every shelter",
+  "upbtn": "Upload buttons live with no Drive",
+  "nodoc": "Records without their documents"
 }
