@@ -36,7 +36,8 @@
 //     "file":    { "id": "<drive id in the inbox>", "name": "<file name>" },
 //     "resident": "R-0062",
 //     "date":     "2026-09-29",               the collection date on the report
-//     "visit":    { "id": "<clinic_visits.id>" }
+//     "visit":    left out when no visit was recorded: none is made, the tests have none
+//              or { "id": "<clinic_visits.id>" }
 //              or { "create": { "clinic": "<clinics.id>", "at": "2026-09-29T09:17",
 //                               "reason": "Blood test" } }     at = shelter time
 //     "tests":   [ { "type": "CBC (Complete Blood Count)", "results": "…" }, … ],
@@ -49,7 +50,8 @@
 // two is the point. park's --read file is that same object.
 //
 // WHAT LOAD WRITES, in one transaction: the clinic visit if the plan creates
-// one (status completed), one blood_tests row per panel linked to that visit,
+// one (status completed), one blood_tests row per panel linked to the plan's
+// visit (to none if the plan has none),
 // and one attachments row per blood test, all pointing at the same file; and one
 // lab_report_reads row keeping what was read beside what was saved. Every row
 // takes the resident's shelter. created_by and the audit actor are the --as person.
@@ -84,7 +86,7 @@ import { loadEnv, parseEnvArg, projectRef as refOf } from "./lib/env.mjs";
 import { nearMatchReason, normaliseName } from "../src/lib/residents/near-names.ts";
 import { wrongDatabase } from "./lib/target-db.mjs";
 import { BLOOD_TESTS_FOLDER, RESIDENTS_FOLDER } from "../src/lib/google/drive-folders.ts";
-import { flattenFields, readProblems } from "./lib/lab-report-read.mjs";
+import { comparableRead, flattenFields, readProblems, visitChoice } from "./lib/lab-report-read.mjs";
 import { scriptShelterId } from "./lib/shelter-env.mjs";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -386,7 +388,8 @@ async function load() {
   if (!isRealDate(date ?? "")) problems.push(`date "${date}" is not a real YYYY-MM-DD date.`);
   else if (date > shelterToday()) problems.push(`date ${date} is in the future.`);
   if (!Array.isArray(tests) || !tests.length) problems.push("tests must list at least one panel.");
-  if (!visit || (!visit.id && !visit.create)) problems.push("visit must be { id } or { create }.");
+  const choice = visitChoice(visit);
+  if (!choice) problems.push("visit must be { id } or { create }, or left out when there is none.");
   if (problems.length) fail(problems.join(" "), 2);
 
   const actor = await actorId();
@@ -414,7 +417,11 @@ async function load() {
       and v.archived_at is null`);
   let visitSql;
   let visitSummary;
-  if (visit.id) {
+  if (choice === "none") {
+    visitSql = "select null::uuid as id";
+    // Allowed, but shown: a dry run that lists a visit here is one to stop and look at.
+    visitSummary = { none: true, visitsOnThoseDays: sameDays.map((v) => ({ id: v.id, clinic: v.clinic, day: v.day })) };
+  } else if (choice === "existing") {
     if (!UUID.test(visit.id)) fail(`visit.id ${visit.id} is not an id.`);
     const [v] = await query(`
       select v.id, v.resident_id, v.archived_at, c.name as clinic,
@@ -485,7 +492,7 @@ async function load() {
     tests: resolved.map((r) => ({ type: r.type.name, results: r.results })),
   };
   const keep = (attachId) =>
-    readInsert({ read, file: { id: file.id, name: meta.name }, actor, attachedId: attachId, residentId: resident.id, saved: savedFields, typeNames: allTypes.map((t) => t.name) });
+    readInsert({ read: comparableRead(read, choice), file: { id: file.id, name: meta.name }, actor, attachedId: attachId, residentId: resident.id, saved: savedFields, typeNames: allTypes.map((t) => t.name) });
 
   // The Management API answers with the last statement's rows, so the counts stay last.
   const write = (attachId, folderUpdate) => `

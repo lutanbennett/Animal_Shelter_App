@@ -1,6 +1,6 @@
 ---
 name: upload-blood-work
-description: Load lab reports (blood test PDFs and scans) from the Blood Work inbox on the BWM Google Drive into the app — read each report, match it to a resident, find or create the clinic visit on that day or the day before, add one blood test per panel with the file attached, then file the report as loaded or as no match. Asks the user to fill in anything it cannot tell. Use when the user says /upload-blood-work, "load the blood work", "process the lab results", or similar.
+description: Load lab reports (blood test PDFs and scans) from the Blood Work inbox on the BWM Google Drive into the app — read each report, match it to a resident, link the clinic visit on that day or the day before if one was recorded, add one blood test per panel with the file attached, then file the report as loaded or as no match. Asks the user to fill in anything it cannot tell. Use when the user says /upload-blood-work, "load the blood work", "process the lab results", or similar.
 ---
 
 # Upload blood work
@@ -114,10 +114,10 @@ none at all: ask the user (§4). Show what was found, but never pick for them.
 A resident shown as deceased cannot be loaded: say so.
 
 **Clinic visit.** One visit on the date or the day before: use it. More than
-one: ask which. None: plan a new visit at the clinic from the lab table, dated
-from the collection date and time, with status completed and reason "Blood
-test". If the lab is not in the table or the clinic is not in the database,
-ask (§4).
+one: ask which. None: the plan carries no visit. Do not plan one, and do not ask
+for a clinic or a time: many blood tests are taken at the shelter, and many
+appointments are never recorded. This holds even if the lessons file has a line
+about new visits.
 
 **Test types.** Every panel must map to a type in `bloodTestTypes`. If one
 does not, ask. If the user names a new type, run `create-type` (dry run, then
@@ -135,8 +135,6 @@ Give real options, never a blank:
 
 - **Which resident:** each candidate as `Name (R-code) — Thai name, status`.
   Add "None of these: leave it in No match".
-- **Clinic not found:** "Create clinic '<name from letterhead>'", an existing
-  clinic it might be, and "Leave it in No match".
 - **Panel unclear:** the likely types from the list, and "Leave it in No match".
 - **Several visits on the day:** each visit with its clinic and time.
 
@@ -159,9 +157,13 @@ Write one plan file per report into the scratchpad:
 }
 ```
 
-To create the visit instead, use:
-`"visit": { "create": { "clinic": "<clinic id>", "at": "2026-09-29T09:17", "reason": "Blood test" } }`.
-The `at` value is shelter time.
+No visit on those days: leave `visit` out. The tests are saved with no visit
+and the report is still attached, dated from the report.
+
+Only if the user, unasked, says to record the appointment too:
+`"visit": { "create": { "clinic": "<clinic id>", "at": "2026-09-29T09:17", "reason": "Blood test" } }`,
+`at` in shelter time. A clinic they name that is not listed:
+`create-clinic --name "<name>" --as <email>`, dry run, then `--apply`, before loading.
 
 **Results summary.** Write one short paragraph per panel, in English:
 
@@ -178,12 +180,9 @@ Then, for each report:
    email of the person running this session, the user's own account. Never
    write that email into the repo or the lessons file.
 2. **Live only:** before the first `--apply`, show the user one short table
-   with file, resident, date, visit (existing or new, clinic) and panels, and
+   with file, resident, date, visit (existing or none) and panels, and
    ask once for the whole batch. On test, go straight on.
 3. Run the same command with `--apply`.
-
-If the user created a clinic in §4, run `create-clinic --name "<name>" --as <email>`,
-read its dry run, then add `--apply`. Do this before loading the report.
 
 ## 6. File what could not be placed
 

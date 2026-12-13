@@ -19,6 +19,25 @@ export function flattenFields({ resident, date, clinic, tests } = {}, typeNames 
   return out;
 }
 
+/**
+ * What a plan's "visit" asks for: "none" (left out: the report has no recorded appointment), "existing" ({ id }),
+ * "create" ({ create }), or null for anything else, which is refused rather than taken as none.
+ */
+export function visitChoice(visit) {
+  if (visit === undefined || visit === null) return "none";
+  if (typeof visit !== "object") return null;
+  if (visit.id) return "existing";
+  if (visit.create) return "create";
+  return null;
+}
+
+/** With no visit no clinic is saved, so the one read off the letterhead has nothing to be compared with. */
+export function comparableRead(read, choice) {
+  if (choice !== "none") return read;
+  const { clinic: _clinic, ...fields } = read.fields;
+  return { ...read, fields };
+}
+
 /** Why a read cannot be kept, or [] when it can. */
 export function readProblems(read) {
   if (!read || typeof read !== "object") return ["read is required: { model, text, fields } (what was read, before any correction)."];
