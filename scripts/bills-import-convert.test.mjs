@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { writeFileSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { convert, convertDate, convertAmount, utilityKind, utilityMonth, propertyOf, readSupplierMap, composeAccount, reviewSheets, tallyLines, classifyLocation, vehicleKind } from "./bills-import-convert.mjs";
+import { convert, convertDate, convertAmount, utilityKind, utilityMonth, propertyOf, readPlaces, patternOf, NO_PLACES_FILE, readSupplierMap, composeAccount, reviewSheets, tallyLines, classifyLocation, vehicleKind } from "./bills-import-convert.mjs";
 import { branchLabel } from "../src/lib/suppliers/locations.ts";
 
 // Every value below is invented. The real file is financial data and stays in .local/.
@@ -43,24 +43,50 @@ test("the month covered is read from the words, Buddhist era included", () => {
   assert.equal(utilityMonth("water 15 units"), null);
 });
 
+// Made-up places: the real patterns live in the private --places file (#blimp t37), never in this public repository.
+const PROPS = [[/7\/10/, "7/10 Example Road"], [/7\/1\b/, "7/1 Example Road, Sometown"], [/farm/i, "The Farm"]];
+
 test("two properties on one street stay two", () => {
-  assert.notEqual(propertyOf("125/9 Moo 12, Pa Daet"), propertyOf("125/30 Moo 12, Pa Daet"));
-  assert.equal(propertyOf("PEA office, nowhere in particular"), null);
+  assert.notEqual(propertyOf("7/1 Example Road", PROPS), propertyOf("7/10 Example Road", PROPS));
+  assert.equal(propertyOf("PEA office, nowhere in particular", PROPS), null);
+  assert.equal(propertyOf("7/1 Example Road"), null); // no list, no match
+});
+
+test("the places file: read by header name, /source/flags patterns, first match wins, place name optional", () => {
+  const dir = mkdtempSync(join(tmpdir(), "places-"));
+  const f = join(dir, "places.csv");
+  writeFileSync(f, 'place name to use,address-derived property,pattern\n,"7/10 Example Road","/7\\/10/"\nFarm house,The Farm,/farm/i\n');
+  const { properties, places } = readPlaces(f);
+  assert.equal(propertyOf("THE FARM GATE", properties), "The Farm");
+  assert.equal(propertyOf("7/10 Example Road", properties), "7/10 Example Road");
+  assert.deepEqual([...places], [["The Farm", "Farm house"]]);
+  assert.deepEqual(readPlaces(undefined), { properties: [], places: new Map() });
+  const old = join(dir, "old.csv");
+  writeFileSync(old, "address-derived property,bills,place name to use\nThe Farm,3,\n");
+  assert.throws(() => readPlaces(old), /no "pattern" column/);
+  assert.equal(patternOf("abc").flags, "");
+  assert.equal(patternOf("/abc/i").flags, "i");
+});
+
+test("a utility bill with no places file is refused with the reason, never silently unplaced", () => {
+  const rows = [HEAD, ["09/08/2024", "", "Bills", "Electricity (Jul 2024)", "7/1 Example Road", "300.00"]];
+  assert.throws(() => convert(rows), (e) => e.message === NO_PLACES_FILE);
+  assert.equal(convert(rows, { only: "general" }).stat.emitted, 0); // a general-only run needs no places file
 });
 
 test("convert: TOTAL dropped, kinds mapped, utility needs a month, supplier text kept in the note until named", () => {
   const rows = [
     HEAD,
     ["03/02/2026", "03/02/2569", "Food supplies", "Rice", "Some Shop, Town", "1,200.00"],
-    ["09/08/2024", "", "Bills", "Electricity (Jul 2024)", "125/9 Moo 12, Pa Daet", "300.00"],
+    ["09/08/2024", "", "Bills", "Electricity (Jul 2024)", "7/1 Example Road, Sometown", "300.00"],
     ["", "", "TOTAL", "", "", "1,500.00"],
   ];
-  const r = convert(rows);
+  const r = convert(rows, { properties: PROPS });
   assert.equal(r.stat.emitted, 2);
   assert.equal(r.stat.dropped, 1);
   assert.deepEqual(r.out[1], ["general", "Food", "", "", "1200.00", "2026-02-03", "", "", "Rice · Supplier: Some Shop, Town"]);
-  assert.deepEqual(r.out[2], ["utility", "Electricity", "125/9 Moo 12, Pa Daet", "", "300.00", "2024-08-09", "2024-07", "", "Electricity (Jul 2024)"]);
-  const named = convert(rows, { suppliers: new Map([["Some Shop, Town", { name: "Some Shop", location: "" }]]) });
+  assert.deepEqual(r.out[2], ["utility", "Electricity", "7/1 Example Road, Sometown", "", "300.00", "2024-08-09", "2024-07", "", "Electricity (Jul 2024)"]);
+  const named = convert(rows, { properties: PROPS, suppliers: new Map([["Some Shop, Town", { name: "Some Shop", location: "" }]]) });
   assert.deepEqual(named.out[1].slice(3, 4).concat(named.out[1][8]), ["Some Shop", "Rice"]);
 });
 
@@ -129,16 +155,16 @@ test("--only: absent writes both, general and utility each write only their own,
     HEAD,
     ["03/02/2026", "", "Food supplies", "Rice", "Some Shop", "100.00"],
     ["03/02/2026", "", "Fuel", "Diesel", "Some Shop", "200.00"],
-    ["09/08/2024", "", "Bills", "Electricity (Jul 2024)", "125/9 Moo 12, Pa Daet", "300.00"],
+    ["09/08/2024", "", "Bills", "Electricity (Jul 2024)", "7/1 Example Road, Sometown", "300.00"],
     ["", "", "TOTAL", "", "", "600.00"],
   ];
-  const both = convert(rows);
+  const both = convert(rows, { properties: PROPS });
   assert.deepEqual([both.stat.general, both.stat.utility, both.stat.heldBack], [2, 1, 0]);
   const gen = convert(rows, { only: "general" });
   assert.deepEqual([gen.stat.general, gen.stat.utility, gen.stat.heldBack, gen.out.length - 1], [2, 0, 1, 2]);
   assert.ok(gen.out.slice(1).every((r) => r[0] === "general"));
   assert.equal(gen.placeCount.size, 0);
-  const util = convert(rows, { only: "utility" });
+  const util = convert(rows, { properties: PROPS, only: "utility" });
   assert.deepEqual([util.stat.general, util.stat.utility, util.stat.heldBack, util.out.length - 1], [0, 1, 2, 1]);
   assert.equal(util.out[1][0], "utility");
   assert.equal(util.supplierCount.size, 0);

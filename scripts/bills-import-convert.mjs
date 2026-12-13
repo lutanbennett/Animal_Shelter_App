@@ -22,8 +22,11 @@
  *   <out>.review.xlsx      two sheets to review before anything is created: Suppliers, and Supplier locations (with "written as")
  *   <out>.no-name.csv     one row per import row (row = the import file's own line number): no_name_on_receipt true/false, for load-bills.mjs
  *   <out>.vat.csv         the same, for the VAT the receipt STATES (vat_amount, blank when none); amount stays the gross
- *   <out>.places.csv       each own-property address found on a utility bill, with its count and the place name to use
- *                          (blank = the address itself); same round trip with --places
+ *   <out>.places.csv       each own property found on a utility bill, with its count (a report: names are set in the --places file)
+ *
+ * --places is the PRIVATE file of the shelter's own properties (#blimp t37): columns "pattern", "address-derived property" and,
+ * optionally, "place name to use" (readPlaces). No address is kept in this public script. Without it a run that includes utility
+ * bills stops with a message (NO_PLACES_FILE); --only general needs none. The file lives in the main checkout's gitignored .local/.
  *
  * THE DATA IS FINANCIAL AND THE REPO IS PUBLIC: nothing here prints a supplier, an amount or a description to the console.
  * docs/decisions/2026-12-11-bills-import-file-conversion.md records the mapping and why.
@@ -147,19 +150,54 @@ export function utilityMonth(description) {
   return null;
 }
 
-/** The shelter's own properties, found from the address text on a utility bill. Names are placeholders: the Director names them. */
-const PROPERTIES = [
-  [/125\/30/, "125/30 Moo 12, Pa Daet"],
-  [/125\/9\b/, "125/9 Moo 12, Pa Daet"],
-  [/\b40 (?:Moo|M\.) ?5|Nam Bo Luang/i, "40 Moo 5, Nam Bo Luang"],
-  [/Huai Kaeo/i, "Ban Huai Kaeo"],
-  [/Don Pao|dog farm|\bMoo 1,|\bM\.1 /i, "Don Pao, Mae Wang"],
-  [/Nong Ha/i, "Ban Nong Ha"],
-];
-export function propertyOf(location) {
-  for (const [re, name] of PROPERTIES) if (re.test(location)) return name;
+/**
+ * The shelter's own properties, found from the address text on a utility bill. NO REAL ADDRESS LIVES IN THIS PUBLIC SCRIPT (#blimp t37):
+ * the patterns come from the private --places file, read by readPlaces(). `properties` is [[RegExp, property name], ...], first match wins.
+ */
+export function propertyOf(location, properties = []) {
+  for (const [re, name] of properties) if (re.test(location)) return name;
   return null;
 }
+
+/** "/the farm/i" -> /the farm/i; a bare "the farm" -> /the farm/ (no flags). */
+export function patternOf(text) {
+  const m = /^\/(.*)\/([a-z]*)$/.exec(text.trim());
+  return m ? new RegExp(m[1], m[2]) : new RegExp(text.trim());
+}
+
+/**
+ * The private places file (gitignored, beside the shelter's own data), read BY HEADER NAME:
+ *   pattern                  a regular expression for the address text, as /source/flags or bare source
+ *   address-derived property the property's name (what the report and .places.csv count)
+ *   place name to use        optional: the premises name to write instead (blank = the property name)
+ * Rows are tried in file order. Returns { properties, places } for convert(). No path gives none; convert() then refuses a utility row.
+ */
+export function readPlaces(path) {
+  const properties = [];
+  const places = new Map();
+  if (!path) return { properties, places };
+  const [head, ...rest] = readCsv(path);
+  const names = head.map((h) => h.trim().toLowerCase());
+  const at = (n, need) => {
+    const i = names.indexOf(n);
+    if (i < 0 && need) throw new Error(`${path}: no "${n}" column (found: ${head.join(", ")}). The places file holds the address patterns: see readPlaces() in scripts/bills-import-convert.mjs`);
+    return i;
+  };
+  const [cPat, cProp, cUse] = [at("pattern", true), at("address-derived property", true), at("place name to use", false)];
+  for (const r of rest) {
+    const pat = r[cPat]?.trim();
+    const prop = r[cProp]?.trim();
+    if (!pat || !prop) continue;
+    properties.push([patternOf(pat), prop]);
+    const use = cUse >= 0 ? r[cUse]?.trim() : "";
+    if (use) places.set(prop, use);
+  }
+  if (!properties.length) throw new Error(`${path}: no filled rows (a pattern and a property on each)`);
+  return { properties, places };
+}
+
+/** Said when a utility bill meets an empty property list, rather than silently placing nothing. */
+export const NO_PLACES_FILE = "utility bills need the private --places file (pattern, address-derived property, place name to use): none was given, so no bill could be placed. Pass --places <file>, or --only general.";
 
 // ---- writing ---------------------------------------------------------------------------------------------------------
 
@@ -235,15 +273,7 @@ export function statedVat(description) {
   return m ? m[1].replace(/,/g, "") : null;
 }
 
-/** A map file: any number of columns, the first is the text found, the last is what to use. Blank = leave as is. */
-function readMap(path) {
-  const map = new Map();
-  if (!path) return map;
-  for (const r of readCsv(path).slice(1)) if (r[0] && r[r.length - 1]?.trim()) map.set(r[0], r[r.length - 1].trim());
-  return map;
-}
-
-export function convert(rows, { suppliers = new Map(), places = new Map(), only } = {}) {
+export function convert(rows, { suppliers = new Map(), places = new Map(), properties = [], only } = {}) {
   if (only !== undefined && only !== "general" && only !== "utility") throw new Error(`--only takes general or utility, not "${only}"`);
   const header = rows[0].map((h) => h.trim());
   const col = (name) => {
@@ -298,7 +328,8 @@ export function convert(rows, { suppliers = new Map(), places = new Map(), only 
         kind = UTILITIES;
         problem("utility bill whose type (electricity or water) cannot be read");
       }
-      const prop = propertyOf(location);
+      if (!properties.length) throw new Error(NO_PLACES_FILE);
+      const prop = propertyOf(location, properties);
       if (prop) {
         place = places.get(prop) ?? prop;
         placeCount.set(prop, (placeCount.get(prop) ?? 0) + 1);
@@ -472,7 +503,14 @@ if (process.argv[1]?.endsWith("bills-import-convert.mjs")) {
   } else {
   const [input, output] = files;
   const only = onlyArg;
-  const r = convert(readCsv(input), { suppliers: readSupplierMap(flag("--suppliers")), places: readMap(flag("--places")), only });
+  let r;
+  try {
+    r = convert(readCsv(input), { suppliers: readSupplierMap(flag("--suppliers")), ...readPlaces(flag("--places")), only });
+  } catch (e) {
+    console.error(String(e.message ?? e));
+    process.exitCode = 2;
+  }
+  if (r) {
   writeFileSync(output, toCsv(r.out));
   writeFileSync(output + ".no-name.csv", toCsv([["row", "no_name_on_receipt"], ...r.noNameFlags.map((f, i) => [String(i + 2), f ? "true" : "false"])]));
   writeFileSync(output + ".vat.csv", toCsv([["row", "vat_amount"], ...r.vats.map((v, i) => [String(i + 2), v])]));
@@ -497,5 +535,6 @@ if (process.argv[1]?.endsWith("bills-import-convert.mjs")) {
   ];
   writeFileSync(output + ".report.txt", lines.join("\n") + "\n");
   console.log(lines.join("\n"));
+  }
 }
 }
