@@ -11,7 +11,7 @@
 | PR | opened after this commit |
 | Tested by / date | Claude, 2026-12-13 |
 | Carries a migration? | no |
-| Tested at SHA | 355abbd69 |
+| Tested at SHA | c3c599c87 |
 
 ## 1. Scope and risk
 
@@ -23,7 +23,16 @@
 ## 2. Automated gates
 
 - [x] `node scripts/worktree.mjs sync` — `origin/main` merged in cleanly
-- [ ] `node scripts/gates.mjs` ends with every exit code `0` — pending: the run
+- [x] `node scripts/gates.mjs` ends with every exit code `0`
+
+```
+=== gates: typecheck exited 0 after 42s
+=== gates: lint exited 0 after 104s
+=== gates: test exited 0 after 92s
+=== gates: build exited 0 after 139s
+gates: typecheck=0 lint=0 test=0 build=0
+```
+
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
 
 ## 3. Schema and data
@@ -71,7 +80,7 @@
 
 - [x] Nearest pages: All bills loaded after the import
 - [ ] Shared files checked from a second page — n/a: `routes.ts` change is one entry, covered by the route tests
-- [x] Nothing merged from `main` during `sync` was broken by this branch (main brought backlog docs only)
+- [x] Nothing merged from `main` during `sync` was broken by this branch (main brought the access-request wording change; gates were re-run after it)
 
 ## 7. Documentation
 
