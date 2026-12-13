@@ -76,7 +76,7 @@ Production, read signed out the same day: the logo on `/login` answered `200 ima
 
 - [ ] Nav entry correct — n/a: no page
 - [ ] Manual updated — n/a: the manual does not describe the release email's picture
-- [ ] Translatable strings go through the translation path — n/a: no interface string; the release note is English only, as all are
+- [ ] Translatable strings go through the translation path — n/a: no interface string; no Thai wording is added: the release email is English only, and the release note says so
 - [ ] Mobile viewport — n/a: no page; the mail layout is unchanged
 - [ ] Browser console clean — n/a: no page
 - [ ] Network clean — n/a: no page
