@@ -6,13 +6,13 @@ import { decodeUtf8Csv, parseCsv } from "../csv-read.ts";
 import { toCsv } from "../csv.ts";
 
 const kinds = [
-  { id: "k-util", key: "utilities", label: "Utilities", parentId: null, sort: 1, archived: false },
-  { id: "k-elec", key: "electricity", label: "Electricity", parentId: "k-util", sort: 1, archived: false },
-  { id: "k-mat", key: "materials", label: "Materials", parentId: null, sort: 2, archived: false },
-  { id: "k-other", key: "other", label: "Other", parentId: null, sort: 3, archived: false },
-  { id: "k-food", key: "food", label: "Dog food", parentId: null, sort: 4, archived: false },
-  { id: "k-med", key: "medicine", label: "Medicine", parentId: null, sort: 4, archived: false },
-  { id: "k-old", key: "cleaning_products", label: "Old cleaning", parentId: null, sort: 5, archived: true },
+  { id: "k-util", key: "utilities", label: "Utilities", parentId: null, behaviour: "utility", sort: 1, archived: false },
+  { id: "k-elec", key: "electricity", label: "Electricity", parentId: "k-util", behaviour: "utility", sort: 1, archived: false },
+  { id: "k-mat", key: "materials", label: "Materials", parentId: null, behaviour: "general", sort: 2, archived: false },
+  { id: "k-other", key: "other", label: "Other", parentId: null, behaviour: "general", sort: 3, archived: false },
+  { id: "k-food", key: "food", label: "Dog food", parentId: null, behaviour: "delivery", sort: 4, archived: false },
+  { id: "k-med", key: "medicine", label: "Medicine", parentId: null, behaviour: "delivery", sort: 4, archived: false },
+  { id: "k-old", key: "cleaning_products", label: "Old cleaning", parentId: null, behaviour: "general", sort: 5, archived: true },
 ];
 const places = [
   { id: "p-main", name: "Main shelter" },

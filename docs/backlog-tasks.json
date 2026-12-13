@@ -1906,18 +1906,24 @@
   "kmove": [
     {
       "id": "t1",
-      "state": "buildable",
       "since": "2026-12-12",
       "text": "Schema: let the tree nest more than two deep, and store each kind's behaviour on the kind itself",
+      "done": "2026-12-13",
       "detail": "Two halves, both settled by Lutan 2026-12-12. DEPTH: addKind (src/app/bills/settings/actions.ts:167) refuses a parent that itself has a parent, so the tree is exactly two levels. He chose multi-level, because the first thing an accountant asks for is a third ('put Medical, Food and Cleaning under Operating costs'). Whatever depth is allowed, a cycle and a kind moved under its own descendant must both be refused, and the report's parent join has to cope with more than one level. BEHAVIOUR: today tailoringOf() in src/lib/bills/kinds.ts resolves a kind's form from its OWN key when the code knows it, and otherwise FROM THE NEAREST ANCESTOR IT KNOWS - so a shelter-created kind moved under medicine would silently start asking for a delivery form. His decision: the behaviour is chosen when the kind is created and travels with it wherever it is moved. Needs a back-fill of the eight known keys (vet_appointment visit, food delivery, medicine delivery, maintenance job, materials, cleaning_products, utilities, other general) so the current behaviour is written down rather than inferred."
     },
     {
       "id": "t2",
       "state": "buildable",
       "since": "2026-12-12",
-      "blockedBy": "kmove.t1",
       "text": "The move itself: set, change or clear a kind's parent from Bills -> Settings",
       "detail": "Nothing can re-parent an existing kind today: addKind takes a parent only at creation, renameKind changes the label alone, and nothing in src/ updates bill_kinds.parent_id. Gate it on whatever card the other kind actions already ask (allowed() in src/app/bills/settings/actions.ts) - this adds no new activity, so no new card. SAFE BY CONSTRUCTION, measured 2026-12-12: a bill records its kind_id and never its parent, so a move touches no bill and is instantly reversible; say so on the screen, because a shelter will hesitate otherwise. A kind's key is made once from its first label and never changes, so a move must not touch the key."
+    },
+    {
+      "id": "t4",
+      "state": "buildable",
+      "since": "2026-12-13",
+      "text": "Screens for a deeper tree: choose behaviour when adding a kind, and show every level",
+      "detail": "Do with t2: a move can make a third level. addKind already takes an optional behaviour and any parent. The list and Under picker in BillsSettings.tsx, loadSupplierKindOptions, kindsForSupplier, accountFits and the bills export's parentType column handle two levels only. docs/decisions/2026-12-13-kind-tree-depth-and-behaviour.md."
     },
     {
       "id": "t3",
