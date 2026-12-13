@@ -82,6 +82,7 @@ import { latestRelease, majorReleasesSince, unreleased } from "../src/lib/releas
 import { appEnvForSupabaseUrl } from "../src/lib/app-env.ts";
 import { routeReleaseMails } from "../src/lib/release-mail-routing.ts";
 import { MAIL_LOGO_PATH } from "../src/lib/mail-layout.ts";
+import { withShelterLogos } from "./lib/release-mail-logo.mjs";
 import { PRODUCT_NAMES, namesFromRow } from "../src/lib/shelter-names-default.ts";
 import { SITE_HOST_VARS } from "../src/lib/site-hosts.ts";
 import { bail, runMain } from "./lib/exit.mjs";
@@ -634,8 +635,8 @@ async function announce() {
   // roles.is_admin, never by the role's name (CLAUDE.md, "No code may fall back to a role BY NAME"). Emails come from the Auth admin
   // API, not the app_users view, which shows nothing without a signed-in role (0063).
   const auth = { headers: { apikey: key, authorization: `Bearer ${key}` } };
-  const rest = async (path) => {
-    const r = await fetch(`${env.NEXT_PUBLIC_SUPABASE_URL}/rest/v1/${path}`, auth);
+  const rest = async (path, init) => {
+    const r = await fetch(`${env.NEXT_PUBLIC_SUPABASE_URL}/rest/v1/${path}`, { ...init, ...auth });
     if (!r.ok) throw new Error(`${path.split("?")[0]} answered ${r.status}`);
     return r.json();
   };
@@ -668,7 +669,10 @@ async function announce() {
     return;
   }
 
-  const routed = routeReleaseMails(majors, SITE_ORIGINS[envName], PRODUCT_NAMES, productAdmins, shelters, `${SITE_ORIGINS[envName]}${MAIL_LOGO_PATH}`);
+  // Each shelter's mail carries its own logo, else the product mark; product administrators always get the mark (#mlogo).
+  const productMark = `${SITE_ORIGINS[envName]}${MAIL_LOGO_PATH}`;
+  const withLogos = await withShelterLogos(shelters.filter((s) => s.admins.length), rest, productMark, new URL(SITE_ORIGINS[envName]).host);
+  const routed = routeReleaseMails(majors, SITE_ORIGINS[envName], PRODUCT_NAMES, productAdmins, withLogos, productMark);
   if (!routed.length) {
     console.warn(`deploy: nobody to mail for ${versions}: no product-level note with a product administrator, and no shelter admin with a note they can see.`);
     return;

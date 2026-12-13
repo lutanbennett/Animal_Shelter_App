@@ -49,6 +49,16 @@ test("a release with no note a class may see is dropped from that class's email"
   assert.deepEqual(releasesForClass(two, "platform").map((r) => r.version), ["1.1.0"]);
 });
 
+test("each shelter's mail wears its own logo, a shelter without one the mark, and the product administrators always the mark", () => {
+  const mark = "https://x.test/icon-192.png";
+  const own = "https://a.test/api/shelter-logo?v=a";
+  const out = routeReleaseMails(rel(["s", { text: "p", platform: true }]), "https://x.test", PRODUCT_NAMES, ["p@x.test"], [{ ...A, logoUrl: own }, B], mark);
+  const html = (who) => out.find((m) => m.audience === who).mail.html;
+  assert.ok(html("a").includes(own) && !html("a").includes(mark));
+  assert.ok(html("b").includes(mark) && !html("b").includes(own));
+  assert.ok(html("platform").includes(mark) && !html("platform").includes(own));
+});
+
 test("recipients are de-duplicated within a class", () => {
   const out = route(rel(["x"]), [], [{ ...A, admins: ["a@x.test", "a@x.test"] }]);
   assert.deepEqual(out[0].to, ["a@x.test"]);

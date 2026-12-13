@@ -76,6 +76,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  "The release email now carries your shelter's own logo, where you have set one. The Thai wording has not been read by a Thai speaker.",
 ];
 
 /** Newest first. */
