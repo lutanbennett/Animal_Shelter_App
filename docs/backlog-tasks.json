@@ -40,10 +40,9 @@
     },
     {
       "id": "t2",
-      "state": "person",
       "text": "Director's account has no token we hold",
-      "detail": "Director's account has no token we hold: someone signed in to it searches Drive and its bin for lannacare-production- STILL WORTH DOING BUT LESS URGENT AFTER 2026-12-13: he ruled that the old shelter account's 32 dumps can go with that account, so the copies found there need no action. This task is different - the Director's account is NOT being retired, so a production dump sitting in it is a copy that persists, uncounted, in a live account nothing checks. That is the thing worth knowing, rather than a total.",
-      "since": "2026-12-09"
+      "detail": "CLOSED 2026-12-13 WITHOUT BEING DONE, AND ON PURPOSE - Lutan was asked whether to drop it and said close it with the reason. THE REASON: he had just ruled that he will not restore from that era at all ('I won't be restoring anything from that old lot'), so a production dump sitting in the Director's account is clutter rather than a safety net, and the only thing left to gain was tidiness. Against that, the task asks a person to sign in to someone else's account and search it, which is a real imposition for no outcome anybody wants. WHAT THIS DOES NOT SAY: it does not say the copies are not there, and it does not say nobody should ever look. If a storage question or a disclosure question ever makes the Director's account worth reading, this is the task to re-open and the method is in docs/decisions/2026-12-08-move-scripts-skip-dumps.md - someone signed in to it searches Drive, and the bin, for 'lannacare-production-'. THE REST OF THIS ITEM'S COUNT WAS DONE: t1 measured both accounts we hold tokens for on 2026-12-13. So the item's half (2) is answered as far as anyone intends to answer it. Director's account has no token we hold: someone signed in to it searches Drive and its bin for lannacare-production- STILL WORTH DOING BUT LESS URGENT AFTER 2026-12-13: he ruled that the old shelter account's 32 dumps can go with that account, so the copies found there need no action. This task is different - the Director's account is NOT being retired, so a production dump sitting in it is a copy that persists, uncounted, in a live account nothing checks. That is the thing worth knowing, rather than a total.",
+      "done": "2026-12-13"
     },
     {
       "id": "t3",
