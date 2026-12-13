@@ -20,6 +20,7 @@ import {
   SETUP_OPEN_UNTIL,
   hasTwoStep,
   isVerifiedTotp,
+  newLoginSetupWindow,
   setupWindowEnd,
   trustedTotpFactors,
 } from "@/lib/auth/two-step";
@@ -63,7 +64,7 @@ function revalidateSecurity() {
  * set-up does the same later.
  */
 async function openSetupForNewAdmin(userId: string, role: GivableRole) {
-  if (role.key !== "admin") return;
+  if (!role.isAdmin) return;
   // Only a login of the acting shelter (role.shelterId is the acting shelter's): never open set-up on another shelter's login.
   if (!(await userInActingShelter(userId))) return;
   const { error } = await createAdminClient().auth.admin.updateUserById(userId, {
@@ -132,7 +133,7 @@ export type CreateUserState =
   | ActionResult<{ success: string; temporaryPassword: string; email: string }>
   | undefined;
 
-type GivableRole = { id: string; key: string; name: string; nameTh: string | null; shelterId: string };
+type GivableRole = { id: string; key: string; name: string; nameTh: string | null; shelterId: string; isAdmin: boolean };
 
 /**
  * The role a picker named, if a login may be given it: a live row of `roles`. Read from the
@@ -145,7 +146,7 @@ async function givableRole(key: string | null): Promise<GivableRole | null> {
   if (!key || !shelterId) return null;
   const { data } = await createAdminClient()
     .from("roles")
-    .select("id, key, name, labels")
+    .select("id, key, name, labels, is_admin")
     .eq("shelter_id", shelterId)
     .eq("key", key)
     .maybeSingle();
@@ -156,6 +157,8 @@ async function givableRole(key: string | null): Promise<GivableRole | null> {
     name: data.name as string,
     nameTh: (data.labels as Record<string, Record<string, string>> | null)?.name?.th ?? null,
     shelterId,
+    // Admin is the flag, never the key: a shelter may name its Admin role anything (0277).
+    isAdmin: data.is_admin === true,
   };
 }
 
@@ -218,7 +221,7 @@ export async function createUser(
       ...(name ? { user_metadata: { full_name: name } } : {}),
       app_metadata: {
         [MUST_CHANGE_PASSWORD]: true,
-        ...(role.key === "admin" ? { [SETUP_OPEN_UNTIL]: setupWindowEnd() } : {}),
+        ...newLoginSetupWindow(role),
       },
     });
 
@@ -354,7 +357,7 @@ export async function addExtraRole(userId: string, roleKey: string, endsOn: stri
     if (!(await userInActingShelter(userId))) return refuse(t.admin.security.errors.userNotFound);
     const role = await givableRole(roleKey);
     if (!role) return refuse(t.admin.security.errors.invalidRole);
-    if (role.key === "admin" || role.key === "public_viewer") return refuse(t.admin.security.errors.extraRoleNotAdmin);
+    if (role.isAdmin || role.key === "public_viewer") return refuse(t.admin.security.errors.extraRoleNotAdmin);
     if (await isCurrentUser(userId)) return refuse(t.admin.security.errors.cantChangeOwnRole);
     const end = parseCoverEnd(endsOn);
     if (!end.ok) return refuse(t.admin.security.errors.coverEndInvalid);

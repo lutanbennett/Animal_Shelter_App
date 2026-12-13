@@ -1577,29 +1577,6 @@
       "detail": "src/lib/i18n/dictionaries/en.ts, the reconnectDrive action text, and its th.ts twin: 'An admin opens Settings, finds \"Photo storage (Google Drive)\" under \"Connect your Google account\", and presses \"Connect again\"'. #gconn moved both connect controls off the Settings front page onto /admin/google-connection behind a tile, so that instruction describes a screen that no longer exists. It is the one action in alerts.ts marked as the shelter's own to fix, and it is mailed at the moment Drive has broken, so a wrong instruction costs them the recovery. Check the Thai string says the same thing after the change."
     }
   ],
-  "2stnm": [
-    {
-      "id": "t1",
-      "state": "buildable",
-      "text": "Open the window on roles.is_admin instead of role.key, and let givableRole carry the flag",
-      "since": "2026-12-11",
-      "detail": "src/app/admin/security/actions.ts: givableRole() selects id, key, name, labels from roles - add is_admin, and change the two places that test role.key === 'admin' to test the flag. Read the whole file while in there: there is more than one role.key comparison and they do not all mean the same thing, which is why the registry's notAccess entry for this file does not settle this line. Nothing about who may press anything changes; this is the same decision asked of the column that owns it since 0277."
-    },
-    {
-      "id": "t2",
-      "state": "buildable",
-      "text": "Prove it with a shelter whose Admin role is NOT named admin",
-      "since": "2026-12-11",
-      "detail": "The reason this has never been caught is that every shelter is seeded with key = 'admin' (0415), so a test that uses a seeded shelter proves nothing. Make a role with is_admin true and some other key, create a login carrying it, and read back that app_metadata.two_step_setup_until was set. Drive it rather than reason about it: dev-signin.mjs plus scripts/lib/driven-session.mjs, as CLAUDE.md requires for anything that presses something."
-    },
-    {
-      "id": "t3",
-      "state": "buildable",
-      "text": "Say something when a login reaches the second step with no way to enrol",
-      "since": "2026-12-11",
-      "detail": "IN SCOPE WITH THE NAME FIX - LUTAN, 2026-12-13, asked whether to do this alongside t1/t2 or leave it: 'Do both.' So this ships in the same change, not as a follow-up. IT IS NOT A HYPOTHETICAL, WHICH IS WHY IT WAS PUT TO HIM: the set-up window is SETUP_WINDOW_MS, three days (src/lib/auth/two-step.ts:50), so any login whose window expires before they enrol reaches /admin/security/verify with no approved factor, no open window, and nothing on the page saying what they need or who can give it. That happens today, with no renamed role involved. WHAT THE SENTENCE HAS TO DO: name what is missing (an authenticator has never been enrolled for this login), say that someone else has to open the window because a login cannot enrol its own first factor, and say WHO - an administrator at this shelter. Do not name a role by its key (CLAUDE.md's no-named-role rule, and this item exists because of exactly that fault); say it in words the shelter's own naming cannot break. Check th.ts carries it too. The deeper fault is the silence, and it outlives the name bug: any login that reaches /admin/security/verify with no approved factor and no open window is stuck, and the page does not say so or tell them who can open it. That is true today for a login whose window expired - SETUP_WINDOW_MS is three days. One sentence naming what is needed and who can give it would turn a dead end into an instruction. Worth doing even if the rename case never happens."
-    }
-  ],
   "acreq": [
     {
       "id": "t1",
@@ -1664,7 +1641,7 @@
   "drvid": [
     {
       "id": "t1",
-      "state": "stream",
+      "done": "2026-12-13",
       "text": "Write the check: every stored Drive id, asked of Drive, with its table and column when it 404s",
       "since": "2026-12-11",
       "detail": "IN FLIGHT AS OF 2026-12-13 on branch claude/drive-id-check (worktree C:/Development/Animal_Shelter_drive-id-check, no PR open yet at the time of writing). Lutan pointed this out himself when the page extension was raised: 'Note the drive Id stream is running now, so this would need to be a new task.' Found missing on 2026-12-11, when Lutan deleted the platform folders from the shelter's tree and then purged the bin, so there is no undo. What was proved covers most of it - all 30 drive-id columns were read against Home screen icons on 2026-12-05 and none matched, and platform_content holds 0 ids in the shelter's tree - but the 1,544 ids that check-drive-leftovers.mjs reports as 'not a copy' are counts, not ids, and were never asked of Drive. NOTHING IN scripts/ ASKS THAT QUESTION: check-drive-leftovers.mjs asks whether an id is in a map; check-drive-token.mjs checks one root; backfill-file-sizes.mjs walks a tree to fill sizes. The check wanted is read-only and simple: select every non-empty *_drive_file_id and *_drive_folder_id on an environment, ask Drive for each with the shelter's own credentials (as drive-sharing.mjs does), and name every id that 404s with its table and column. It turns a deletion from a judged act into a measured one, and it is worth having BEFORE the next tree is moved or binned rather than after. Mind the request count - roughly 1,500 ids on production today - so batch it and cache repeats. CONFIRMED WANTED BY LUTAN 2026-12-13: 'Yes I want this built.' It was also put to him that building it BEFORE the Drive move (#drtre.t11) and the file-rename pass (#drtre.t13) would give a before-and-after, since both are supposed to keep file ids intact and t13 already says to prove that rather than assume it. THE SCRIPT IS NOW THE ENGINE FOR A SCREEN, NOT THE WHOLE ITEM - see t2, which is his own extension - so write it to be callable rather than only runnable: one function that returns the dangling ids with their table and column, and a thin command-line wrapper around it."
@@ -1674,8 +1651,14 @@
       "text": "A page an admin can open that lists detached Drive ids and offers ways to resolve them",
       "state": "buildable",
       "since": "2026-12-13",
-      "blockedBy": "drvid.t1",
       "detail": "IT SHOWS AND IT FIXES - ANSWERED BY LUTAN 2026-12-13, asked whether the page should only show the detached items or also let the admin act: 'Yes the admin should be given options to try to resolve the dead links by either recovery of files on drive from the bin, detaching the I'd from the record or ?..' and, on which of those the app actually does: 'The recovery from bin would be a manual go into drive bin and recover, but repointing and removing the link would be options.' SO THE PAGE OFFERS TWO ACTIONS AND ONE INSTRUCTION. (1) REPOINT: let the admin point the record at the right Drive file, for the case where the file still exists and the id is simply wrong - a tree moved without a remap, a file re-uploaded. How the admin names the right file is a design question nobody has answered: a Drive link pasted in, a picker, or a search of the shelter's own tree. Say which, and remember a Drive URL carries the id, so pasting a link may be the whole of it. (2) REMOVE THE LINK: detach the id from the record, for the case where the file is genuinely gone and the record should stop pretending. THIS IS DESTRUCTIVE IN ONE DIRECTION - the id is the only thread back to the file if it is ever restored - so capture the old id somewhere before clearing it rather than overwriting it with null and losing it. (3) RECOVER FROM THE BIN IS MANUAL AND THE PAGE SAYS SO: he was explicit that this means going into Drive's bin and restoring by hand. The page's job is to tell the admin that is an option and that Drive keeps a binned file for about thirty days, not to do it - and a restored file keeps its id, so the row simply stops being listed on the next check. HIS 'or ?..' IS AN INVITATION, NOT A GAP: he left the list open. Anyone building this should say what else is worth offering and put it to him, rather than treating two actions as the final answer. AND BOTH ACTIONS ARE WRITES, which changes what this needs: the card that opens the page must also apply the ability to perform them, and a button is drawn only where the login's cards allow that action - the control and the action ask the same activity, read from the same place. DO NOT ADD THIS TO THE RUNNING STREAM. Lutan, 2026-12-13: 'Note the drive Id stream is running now, so this would need to be a new task.' t1 is being built on claude/drive-id-check and its brief is fixed; widening a stream's scope mid-flight is how a job stops matching what it was sized and briefed for, and the stream-usage line on every PR records exactly that as 'rescoped'. SO THIS WAITS FOR THAT PR TO MERGE and is picked up as its own piece of work - which is what blockedBy drvid.t1 says. ONE THING WORTH ASKING THAT STREAM FOR WHILE IT IS STILL OPEN, as a request rather than a change of scope: that the check be written as a callable function returning the dangling ids with their table and column, with a thin command-line wrapper around it, so this page has an engine to call instead of re-implementing the query. If it has already landed as a script only, that is not a fault and this task adapts. HIS EXTENSION, 2026-12-13, offered unprompted when the script was put to him: 'I would go one step further to have a page that admin can access that shows them a list of items where the id's have detached so that any mistakes in deletions etc can be identified quickly.' THE REQUIREMENT IN HIS WORDS IS IDENTIFICATION AND SPEED - a mistake in Drive should surface as a list somebody reads, not as a broken image nobody reports, which is this item's whole diagnosis. WHAT A ROW HAS TO SAY, since 'a detached id' means nothing on its own: what the thing IS (a resident's photo, a bill's attachment, a project folder), WHERE it is in the app so the admin can open it, and WHEN it was last known good if that can be told. The script's own output is a table and a column, which is right for an operator and useless to an admin - the page's job is turning one into the other. THREE THINGS TO SETTLE BEFORE BUILDING, none of them decided here. (1) A CARD. Every page's access is applied by a card and there is no card for this today; CLAUDE.md is explicit that the answer is to create one, never to add a fallback. Decide whether it joins an existing card's screens or earns its own. (2) HOW OFTEN IT ASKS DRIVE. There are roughly 1,500 ids on production, so the page cannot ask Drive on every load. Either a recurring job stores the answer and the page reads it (the app already has recurring jobs), or the page reads a stored answer and offers a 'check now' press - say which, and say how stale the figure may be, because a page that shows yesterday's answer without saying so is worse than no page. (3) WHETHER IT ONLY SHOWS OR ALSO FIXES - put to him separately. AND READ #drtre BEFORE SIZING IT: the Drive move and the file-rename pass are both coming, both are supposed to keep file ids, and this page is the instrument that would show whether they did."
+    },
+    {
+      "id": "t3",
+      "state": "stream",
+      "text": "Run check-drive-ids.mjs on production and record the result here (planner; bare command)",
+      "since": "2026-12-13",
+      "detail": "node scripts/check-drive-ids.mjs --env production. See docs/decisions/2026-12-13-drive-id-check.md."
     }
   ],
   "bwmrt": [
@@ -2223,7 +2206,7 @@
       "state": "buildable",
       "since": "2026-12-13",
       "blockedBy": "upbtn.t1",
-      "detail": "DISABLED, NOT HIDDEN - his words, and the reason matters: a hidden control leaves someone hunting for a feature they were told exists. Measured 2026-12-13: 37 files under src/app and src/components carry an upload control or a file input, so the honest first step is to list them and say which are shelter uploads and which are the platform's own. A shared uploader component taking a prop that defaults to UNUSABLE would make a caller that forgets fail safe, which is the pattern the card gates already use. The sentence on a disabled control says photo storage is not set up and, for someone who can reach it, where to set it up; it does not repeat the Settings warning's instructions. HE REPEATED IT UNPROMPTED ON 2026-12-13 - 'Can we not make the buttons invisible, just disabled' - so this is not a preference to be traded away by anyone who finds hiding tidier."
+      "detail": "DISABLED, NOT HIDDEN - his words, and the reason matters: a hidden control leaves someone hunting for a feature they were told exists. Measured 2026-12-13: 37 files under src/app and src/components carry an upload control or a file input, so the honest first step is to list them and say which are shelter uploads and which are the platform's own. A shared uploader component taking a prop that defaults to UNUSABLE would make a caller that forgets fail safe, which is the pattern the card gates already use. The sentence on a disabled control says photo storage is not set up and, for someone who can reach it, where to set it up; it does not repeat the Settings warning's instructions. HE REPEATED IT UNPROMPTED ON 2026-12-13 - 'Can we not make the buttons invisible, just disabled' - so this is not a preference to be traded away by anyone who finds hiding tidier. AND IT IS NOT ONLY THE UPLOAD CONTROLS: he extended it the same day to the record forms themselves, wherever a record type requires its document - 'that should also be disabled' - which is tracked on #nodoc.t3, not here. Build this one so that extension is cheap: whatever answers 'is photo storage usable' should be as easy for a form to ask as for a button."
     },
     {
       "id": "t3",
@@ -2253,11 +2236,27 @@
     },
     {
       "id": "t3",
-      "text": "Check the answer against #upbtn so no shelter is locked out of recording something real",
+      "text": "Disable the record's own form too, wherever that record type requires a document",
       "state": "buildable",
       "since": "2026-12-13",
-      "blockedBy": "nodoc.t2",
-      "detail": "#upbtn disables every upload control while photo storage is not connected. If any record type ends up REQUIRING its document, that combination stops a shelter recording the thing at all - not a greyed-out button but a feature that cannot be used. Whoever closes this reads both items together and says plainly which record types a disconnected shelter can still create. If the answer is uncomfortable, that is a reason to revisit the rule, not to quietly weaken the disabling."
+      "detail": "HIS INSTRUCTION, 2026-12-13, given before the survey was run and it decides the shape: 'We also need to think about what data we allow into the system without attachments as that should also be disabled.' SO THE DISABLING CASCADES. #upbtn turns off the upload CONTROL when photo storage is unusable; this turns off the RECORD'S OWN FORM as well, wherever that record type cannot exist without its document. The reasoning is the same one he applied to the upload button: do not offer something that cannot succeed. A form that saves a record which is invalid the moment it is saved is worse than a form that is not offered. WHAT THIS MAKES OF nodoc.t2, AND IT IS WHY THAT DECISION IS NOW CONSEQUENTIAL RATHER THAN TIDY: marking a record type 'document required' no longer only governs a validation message - it decides that a shelter with no photo storage CANNOT RECORD THAT THING AT ALL. Put that consequence in front of him per type when the survey comes back, in those words, because a type that looks obviously evidence-backed in the abstract may be one a shelter must still be able to capture on a bad day. AND IT STRENGTHENS THE MIDDLE ANSWER: a record allowed to exist while MARKED as awaiting its evidence keeps working with no Drive at all, which neither 'required' nor 'optional' manages. WHAT TO SAY ON A DISABLED FORM: the same sentence #upbtn's controls carry - photo storage is not set up, and where to set it up for someone who can reach it - not a validation error about a missing file, which would blame the person for something the shelter has not done. #upbtn disables every upload control while photo storage is not connected. If any record type ends up REQUIRING its document, that combination stops a shelter recording the thing at all - not a greyed-out button but a feature that cannot be used. Whoever closes this reads both items together and says plainly which record types a disconnected shelter can still create. If the answer is uncomfortable, that is a reason to revisit the rule, not to quietly weaken the disabling.",
+      "blockedBy": "nodoc.t2"
+    }
+  ],
+  "rmxrl": [
+    {
+      "id": "t1",
+      "text": "Add the acting shelter to the retired-role fallback, keeping the case it exists for",
+      "state": "buildable",
+      "since": "2026-12-13",
+      "detail": "One .eq(\"shelter_id\", await actingShelterId()) on the line at actions.ts:399, and a refusal if there is no acting shelter rather than a query without one. DO NOT DELETE THE FALLBACK: it is what lets an admin take off a role that has been retired since it was given, which givableRole() will not return. READ THE WHOLE FILE WHILE IN THERE, as #2stnm's own task said: there is more than one role lookup and they do not all mean the same thing. A test with two shelters holding the same role key is the proof - without it the fault is invisible, because a single-shelter test passes either way."
+    },
+    {
+      "id": "t2",
+      "text": "Measure whether any role key is already shared across shelters on production",
+      "state": "buildable",
+      "since": "2026-12-13",
+      "detail": "This decides whether the fault is live today or waiting for the second shelter that reuses a key. A counts-only read: how many distinct role keys exist on production, and how many are held by more than one shelter. Shelter keys and counts only - no people, no role names beyond the keys themselves, which are already discussed in the open. If the answer is that keys ARE already shared, say so plainly on this item: it moves the fault from latent to live and changes how soon t1 is worth doing."
     }
   ]
 }

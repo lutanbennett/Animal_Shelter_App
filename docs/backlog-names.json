@@ -317,5 +317,6 @@
   "tskid": "Stable ids for backlog tasks",
   "lblsh": "Labels half leaks every shelter",
   "upbtn": "Upload buttons live with no Drive",
-  "nodoc": "Records without their documents"
+  "nodoc": "Records without their documents",
+  "rmxrl": "Role lookup crosses shelters"
 }

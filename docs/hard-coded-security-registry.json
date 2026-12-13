@@ -68,12 +68,11 @@
     {
       "file": "src/app/admin/security/actions.ts",
       "matches": [
-        "role.key !== \"admin\"",
-        "role.key === \"admin\"",
+        "role.key === \"public_viewer\"",
         ".from(\"roles\")"
       ],
       "kind": "admin-screen",
-      "reason": "Settings → Security is Admin-only and needs the authenticator app. These lines decide which logins a new admin may be set up for, that Admin and the public viewer cannot be an additional role (a database trigger says the same) (a doctor record can now be linked to any login: the doctor-role test was removed 2026-10-27). They guard identities on an Admin screen; none gives a card-only login anything."
+      "reason": "Settings → Security is Admin-only and needs the authenticator app. The roles reads look up the role a picker named (and, for Admin, its is_admin flag, which opens a new admin's authenticator set-up). The one key read refuses the public viewer as an additional role, as the database trigger does (0443); it has no flag of its own. None gives a card-only login anything."
     },
     {
       "file": "src/app/admin/security/UsersTable.tsx",
