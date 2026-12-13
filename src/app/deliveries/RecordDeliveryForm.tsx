@@ -12,7 +12,9 @@ import { packTotal, parseDeliveryQuantity, type DeliveryKind, type DeliveryTimin
 import { previewBase } from "@/lib/management/delivery-lines";
 import { MedicationLabelThumb } from "@/components/MedicationLabelThumb";
 import { useWriteCall } from "@/lib/use-write-form";
-import { recordDelivery, type BillTotals } from "./actions";
+import { recordDelivery } from "./actions";
+import type { BillTotals } from "@/lib/management/delivery-money";
+import { fileInvoicePhotos } from "./invoice-photos";
 import { BillTotalsLine } from "./BillTotalsLine";
 import { BillPhotoField } from "@/components/BillPhotoField";
 import { useDeferredUploads } from "@/components/DeferredUploads";
@@ -54,6 +56,7 @@ export function RecordDeliveryForm({
   countDays,
   suppliers,
   billCost,
+  reviews,
 }: {
   initialKind: DeliveryKind;
   /** The shelter's today, YYYY-MM-DD, from the server. */
@@ -64,6 +67,8 @@ export function RecordDeliveryForm({
   suppliers: { id: string; name: string }[];
   /** A card in the bills inbox this delivery is being recorded from; its photos move onto the delivery. */
   billCost?: string;
+  /** The login enters bills (bills.all), so an invoice typed here is a bill at once. */
+  reviews: boolean;
 }) {
   const formId = useId();
   const { t, locale } = useI18n();
@@ -130,6 +135,7 @@ export function RecordDeliveryForm({
         note,
         deliveryId,
         amount,
+        hasPhoto: bill.queued.length > 0,
       }, requestId));
       if (!result.ok) {
         setMessage({ ok: false, text: result.error });
@@ -137,11 +143,7 @@ export function RecordDeliveryForm({
       }
 
       // The bill: photos picked here are filed on it.
-      let billNote = "";
-      if (result.deliveryId && bill.queued.length > 0) {
-        const filed = await bill.upload(`/api/bills/stock_delivery/${result.deliveryId}`);
-        if (filed.failed) billNote = t.bills.photo.failed;
-      }
+      const billNote = await fileInvoicePhotos(t, result.invoice, bill);
       setDeliveryId(result.deliveryId ?? null);
       setTotals(result.totals ?? null);
       bill.reset();
@@ -446,7 +448,7 @@ export function RecordDeliveryForm({
             onChange={(e) => setAmount(e.target.value)}
             className={`${inputClass} w-44`}
           />
-          <span className="text-xs text-muted">{f.billTotalHint}</span>
+          <span className="max-w-xs text-xs text-muted">{reviews ? f.invoiceBilled : f.invoiceWaits}</span>
         </div>
 
         {countedThatDay && (

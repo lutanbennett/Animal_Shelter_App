@@ -24,7 +24,8 @@ import { canEditItemSettings } from "@/lib/permissions/item-settings";
 import { promotionOffers, type DescribedRow } from "@/lib/management/described-lines";
 import { BillTotalsLine } from "./BillTotalsLine";
 import { PromoteOffers } from "./PromoteOffers";
-import type { BillTotals } from "./actions";
+import { moneyTotals, type MoneyRow } from "@/lib/management/delivery-money";
+import { canUseBills } from "@/lib/bills/access";
 
 /**
  * /deliveries — record a delivery of one medication or food, and see (and
@@ -141,9 +142,13 @@ export default async function DeliveriesPage(props: PageProps<"/deliveries">) {
   const receipts = receiptsResult.data ?? [];
   // A line on a bill shares the bill's photos and total (the header, 0308); a line from before bills keeps its own photos.
   const deliveryIds = [...new Set(receipts.flatMap((r) => (r.delivery_id ? [r.delivery_id] : [])))];
-  const [billPhotos, headerPhotos, totalsResult, describedResult, recorders] = await Promise.all([
+  const [billPhotos, headerPhotos, moneyResult, oldResult, describedResult, recorders] = await Promise.all([
     loadBillPhotos(supabase, "stock_receipt", receipts.filter((r) => !r.delivery_id).map((r) => r.id)),
     loadBillPhotos(supabase, "stock_delivery", deliveryIds),
+    deliveryIds.length
+      ? supabase.rpc("delivery_money", { p_deliveries: deliveryIds })
+      : Promise.resolve({ data: [], error: null }),
+    // A delivery recorded before 0530 keeps its own total (stock_delivery_totals, dropped in #bdsln step 9).
     deliveryIds.length
       ? supabase
           .from("stock_delivery_totals")
@@ -164,11 +169,21 @@ export default async function DeliveriesPage(props: PageProps<"/deliveries">) {
   ]);
 
   const num = (v: number | string | null) => (v == null ? null : Number(v));
-  const totalsOf = new Map<string, BillTotals>(
-    (totalsResult.data ?? []).map((x) => [
-      x.delivery_id,
-      { amount: num(x.amount), lines: Number(x.lines), unpricedLines: Number(x.unpriced_lines), linesCost: num(x.lines_cost), difference: num(x.difference) },
-    ]),
+  const money = (moneyResult.data ?? []) as MoneyRow[];
+  const priceOf = new Map(money.flatMap((m) => (m.price == null ? [] : [[m.receipt_id, Number(m.price)] as const])));
+  const oldDeliveries = new Set(
+    (oldResult.data ?? []).filter((x) => x.amount != null || x.lines_cost != null).map((x) => x.delivery_id),
+  );
+  const totalsOf = new Map(
+    deliveryIds.map((id) => {
+      const old = (oldResult.data ?? []).find((x) => x.delivery_id === id);
+      return [
+        id,
+        old && oldDeliveries.has(id)
+          ? { amount: num(old.amount), lines: Number(old.lines), unpricedLines: Number(old.unpriced_lines), linesCost: num(old.lines_cost), difference: num(old.difference), state: null }
+          : moneyTotals(money.filter((m) => m.delivery_id === id)),
+      ] as const;
+    }),
   );
   const offers = promotionOffers(describedResult.data ?? []);
   // Adding to a list needs the Settings write for that list as well as the delivery activity the page already asks.
@@ -185,6 +200,7 @@ export default async function DeliveriesPage(props: PageProps<"/deliveries">) {
     countDays,
     suppliers: suppliers.filter((s) => s.archived_at == null).map(({ id, name }) => ({ id, name })),
     billCost,
+    reviews: can(perms, "bills.all"),
   };
 
   const loadError =
@@ -195,13 +211,15 @@ export default async function DeliveriesPage(props: PageProps<"/deliveries">) {
       <div>
         <h1 className="text-2xl font-semibold text-foreground">{d.title}</h1>
         <p className="hidden text-sm text-muted md:block">{d.subtitle}</p>
-        <Link
-          href="/bills"
-          className="mt-2 mr-4 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-primary hover:underline md:min-h-0"
-        >
-          <Receipt aria-hidden="true" className="h-4 w-4" />
-          {d.billsLink}
-        </Link>
+        {canUseBills(perms) && (
+          <Link
+            href="/bills"
+            className="mt-2 mr-4 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-primary hover:underline md:min-h-0"
+          >
+            <Receipt aria-hidden="true" className="h-4 w-4" />
+            {d.billsLink}
+          </Link>
+        )}
         {can(perms, "stock.usage") && (
           <Link
             href="/management/stock-usage"
@@ -254,6 +272,7 @@ export default async function DeliveriesPage(props: PageProps<"/deliveries">) {
               const recorder = r.recorded_by ? recorders.get(r.recorded_by) : undefined;
               // On a day the item was counted, the minute shown can be the
               // count's own, so say which side of it the delivery fell.
+              const price = priceOf.get(r.id) ?? (r.cost == null ? null : Number(r.cost));
               const side = isDescribed ? null : sideOfCount(r.received_at, countedAt.get(id) ?? []);
               return (
                 <li key={r.id} className="flex flex-wrap items-start justify-between gap-2 px-4 py-3 text-sm">
@@ -281,11 +300,7 @@ export default async function DeliveriesPage(props: PageProps<"/deliveries">) {
                         formatDateTime(r.received_at, locale),
                         isDescribed ? d.kinds.described : isMed ? d.kinds.medication : d.kinds.diet,
                         supplier ? d.recent.from(supplier) : null,
-                        r.cost == null
-                          ? null
-                          : Number(r.cost) === 0
-                            ? d.recent.donated
-                            : formatBahtPrice(Number(r.cost), locale),
+                        price == null ? null : price === 0 ? d.recent.donated : formatBahtPrice(price, locale),
                         recorder ? d.recent.by(appUserLabel(recorder)) : null,
                       ]
                         .filter(Boolean)
@@ -304,7 +319,7 @@ export default async function DeliveriesPage(props: PageProps<"/deliveries">) {
                     {firstOfBill && r.delivery_id && (
                       <div className="mt-1 flex flex-col gap-1 rounded border border-border bg-surface px-3 py-2">
                         <BillTotalsLine totals={totalsOf.get(r.delivery_id) ?? null} />
-                        <BillPhotosSection kind="stock_delivery" ownerId={r.delivery_id} photos={headerPhotos.get(r.delivery_id) ?? []} canAdd={can(perms, "stock.delivery")} />
+                        <BillPhotosSection kind="stock_delivery" ownerId={r.delivery_id} photos={headerPhotos.get(r.delivery_id) ?? []} canAdd={oldDeliveries.has(r.delivery_id) && can(perms, "stock.delivery")} />
                       </div>
                     )}
                   </div>
