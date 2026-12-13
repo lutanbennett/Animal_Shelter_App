@@ -16,7 +16,7 @@ test("a shelter's row still resolves to the shelter's own names", () => {
 
 test("shelterNames() answers PRODUCT_NAMES when no shelter is on the request, DEFAULT only with no request scope", () => {
   const src = readFileSync(new URL("./shelter-settings.ts", import.meta.url), "utf8");
-  const fn = src.slice(src.indexOf("export async function shelterNames()"), src.indexOf("export async function shelterNamesOf"));
+  const fn = src.slice(src.indexOf("export const shelterNames = cache("), src.indexOf("export async function shelterNamesOf"));
   assert.match(fn, /if \(!shelterId\) return PRODUCT_NAMES;/);
   assert.match(fn, /catch \{\s*return DEFAULT_SHELTER_NAMES;/);
 });

@@ -22,14 +22,16 @@ export async function AppHeader() {
 
   if (!user) return null;
 
-  const { t, locale } = await getT();
-  const names = await shelterNames();
-  const mark = await loginLogo(); // this shelter's own logo, else the product mark (#lcalg)
-  // The assistant opens from here so it is reachable from every screen,
-  // including the phone. The doctor role does not get it (0070).
-  const perms = await loadPermissions();
+  // This header is on every page, so its reads run together rather than one after another (#hdrsq).
+  const [{ t, locale }, names, mark, perms, menuSetting] = await Promise.all([
+    getT(),
+    shelterNames(),
+    loginLogo(), // this shelter's own logo, else the product mark (#lcalg)
+    loadPermissions(),
+    showMenuForLogin(),
+  ]);
   // Tiles-only roles have no menu to open; the header carries a Home button instead.
-  const showMenu = !entersApp(perms) || (await showMenuForLogin());
+  const showMenu = !entersApp(perms) || menuSetting;
 
   // Name · role, so two logins with the same first name (or one person's
   // three test accounts) still read differently. The role is its display
@@ -125,6 +127,7 @@ export async function AppHeader() {
           switcher left it on a row of its own. From sm up it is one row, in
           the order Assistant, language, account, Sign out. */}
       <div className="contents sm:flex sm:min-w-0 sm:flex-none sm:flex-nowrap sm:items-center sm:justify-end sm:gap-4">
+        {/* The assistant opens from here so it is reachable from every screen, including the phone. */}
         {can(perms, "assistant.ask") && (
           <div className="order-1 ml-auto sm:ml-0">
             <AssistantPanel />

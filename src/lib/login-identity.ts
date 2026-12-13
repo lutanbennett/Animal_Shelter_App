@@ -1,7 +1,20 @@
 import { actingShelterId } from "@/lib/supabase/acting-shelter";
 import { createClient } from "@/lib/supabase/server";
 import { driveImageUrl } from "@/lib/google/drive-client";
-import { loadSiteContent } from "@/lib/site/content";
+import { readSiteContent } from "@/lib/site/content";
+import { rememberedFor } from "@/lib/remembered";
+
+/**
+ * The logo's file id per shelter, kept for a minute: it is on every page (#hdrsq), changes about never, and is public
+ * (/api/shelter-logo serves it signed out). Never put anything that depends on who is asking in here.
+ */
+const logoFileIds = rememberedFor<string | null>(60_000);
+
+/** After a logo is saved or removed. This server instance only; any other catches up within the minute. */
+export async function forgetLoginLogo(): Promise<void> {
+  const id = await actingShelterId();
+  if (id) logoFileIds.forget(id);
+}
 
 /**
  * The mark beside the sign-in heading. A request for a shelter shows the shelter's logo; a request naming no shelter
@@ -18,8 +31,12 @@ export async function loginLogo(): Promise<{ src: string; unoptimized: boolean }
   if (!id) return product;
   // A shelter: its own logo (site_content.logo_drive_file_id), else the product mark — never another shelter's (#lcalg).
   try {
-    const content = await loadSiteContent(await createClient());
-    if (content?.logo_drive_file_id) return { src: `/api/shelter-logo?v=${encodeURIComponent(content.logo_drive_file_id)}`, unoptimized: false };
+    const fileId = await logoFileIds.get(id, async () => {
+      const read = await readSiteContent(await createClient());
+      // Only an answer is kept: a failed or empty read is asked again next time.
+      return read.state === "ok" ? { value: read.content.logo_drive_file_id } : null;
+    });
+    if (fileId) return { src: `/api/shelter-logo?v=${encodeURIComponent(fileId)}`, unoptimized: false };
   } catch {
     // unreadable: the product's own
   }

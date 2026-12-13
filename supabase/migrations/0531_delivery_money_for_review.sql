@@ -20,4 +20,11 @@ as $$
      and ((select has_permission('stock.delivery')) or (select has_permission('stock.purchasing')) or (select has_permission('bills.all')));
 $$;
 
+do $
+begin
+  if exists (select 1 from pg_roles where rolname = 'rls_definer') then
+    alter function public.delivery_money(uuid[]) owner to rls_definer;
+  end if;
+end $;
+
 notify pgrst, 'reload schema';
