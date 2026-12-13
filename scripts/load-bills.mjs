@@ -1,9 +1,10 @@
 // exit-ok: stop() exits only before any request is open
-// Load the converted spreadsheet as bills: category, supplier, amount, the date with its precision, the VAT the receipt states, and the
+// Load the converted spreadsheet as bills, one bill with one line each, written through save_bill(): category, supplier, amount, the date with its precision, the VAT the receipt states, and the
 // "no name on the receipt" flag (#blimp, #bedit). The row checks are Bills -> Import's own; this adds what its template has no column for.
 //   node scripts/load-bills.mjs <import.csv> --suppliers <map.csv> --added-by <user id> [--env uat|production] [--apply]
-// Without --apply it reads the database and prints what it WOULD write; nothing is written. With --apply it creates the bill accounts the
-// file names (the import has never been able to) and then the bills, each in one transaction.
+// Without --apply it reads the database and prints what it WOULD write; nothing is written. With --apply it creates the meter accounts the
+// utility readings hang off, then the bills, their lines and readings, in one transaction, as --added-by (who must hold bills.all).
+// A shop's bill names its supplier on the header, so no account is made for it.
 // Reads <import.csv>.no-name.csv and <import.csv>.vat.csv beside the file (the converter writes both) and REFUSES to run without them or
 // when their row counts do not match the file: a load without them would join "the receipt has no name" to "nobody has looked yet".
 // Suppliers and branches must already exist (scripts/load-suppliers.mjs). It refuses a shelter that already holds bills unless
@@ -14,8 +15,8 @@ import { loadEnv, parseEnvArg, projectRef as refOf } from "./lib/env.mjs";
 import { wrongDatabase } from "./lib/target-db.mjs";
 import { scriptShelterId } from "./lib/shelter-env.mjs";
 import { readPairs } from "./lib/supplier-load.mjs";
-import { readSidecar, planAccounts, billInserts } from "./lib/bills-load.mjs";
 (await import("node:module")).register("./test-support/resolve-hooks.mjs", import.meta.url);
+const { readSidecar, planAccounts, planMeterAccounts, billEntries, loadSql } = await import("./lib/bills-load.mjs");
 const { parseBillImport } = await import("../src/lib/bills/import.ts");
 const { parseCsv } = await import("../src/lib/csv-read.ts");
 const { decodeUtf8Csv } = await import("../src/lib/csv-read.ts");
@@ -78,60 +79,72 @@ const [kinds, places, suppliers, locations, accountsRaw, [{ n: existing }], user
   query(`select id, name, archived_at from premises where ${S}`),
   query(`select id, name from suppliers where ${S}`),
   query(`select id, supplier_id, name, branch_code, suburb from supplier_locations where ${S}`),
-  query(`select a.id, a.supplier, a.account_ref, a.premises_id, a.archived_at, l.name as l_name, l.branch_code as l_code, l.suburb as l_suburb, s.name as s_name from bill_accounts a left join supplier_locations l on l.id = a.supplier_location_id left join suppliers s on s.id = l.supplier_id where a.${S}`),
-  query(`select (select count(*) from general_bills where ${S}) + (select count(*) from utility_bills where ${S}) as n`),
+  query(`select a.id, a.supplier, a.account_ref, a.premises_id, a.supplier_location_id, l.supplier_id, a.archived_at, l.name as l_name, l.branch_code as l_code, l.suburb as l_suburb, s.name as s_name from bill_accounts a left join supplier_locations l on l.id = a.supplier_location_id left join suppliers s on s.id = l.supplier_id where a.${S}`),
+  query(`select count(*) as n from bills where ${S}`),
   query(`select id from auth.users where id = ${q(addedBy)}`),
 ]);
 if (users.length === 0) stop("--added-by is not a user in this database.");
 const existingAccounts = accountsRaw.filter((a) => !a.archived_at).map((a) => ({
   id: a.id,
+  supplier: a.supplier,
   premisesId: a.premises_id,
+  supplierId: a.supplier_id ?? suppliers.find((s) => s.name.trim().toLowerCase() === a.supplier.trim().toLowerCase())?.id ?? null,
+  supplierLocationId: a.supplier_id ? a.supplier_location_id : null,
   label: accountLabel(accountSupplierText(a.supplier, a.s_name ? { name: a.l_name, branch_code: a.l_code, suburb: a.l_suburb, supplier: { name: a.s_name } } : null), a.account_ref),
 }));
 const plan = planAccounts(pairs, wanted, { suppliers, locations, accounts: existingAccounts });
 
 // The catalogue the importer would see once the planned accounts exist (their ids are placeholders until --apply creates them).
-const planned = plan.create.map((c) => ({ id: "new:" + c.label, label: c.label, premisesId: null, aliases: [] }));
+const planned = plan.create.map((c) => ({ id: "new:" + c.label, label: c.label, premisesId: null, aliases: [], supplierId: c.supplierId, supplierLocationId: c.supplierLocationId }));
 const cat = {
   kinds: kinds.map((k) => ({ id: k.id, key: k.key, label: k.label, parentId: k.parent_id, sort: k.sort, archived: k.archived_at != null })),
   places: places.filter((p) => !p.archived_at).map((p) => ({ id: p.id, name: p.name })),
   accounts: [...existingAccounts.map((a) => ({ ...a, aliases: [] })), ...planned],
   photos: [],
   mayFile: () => true,
+  keepsUnallocatedKind: true,
 };
 const r = parseBillImport(bytes, cat);
 if (!r.ok) stop("FILE REFUSED: " + JSON.stringify(r.fault));
 const by = {};
 for (const x of r.rejects) by[x.code] = (by[x.code] ?? 0) + 1;
+const meterAccounts = planMeterAccounts(r.good, existingAccounts, randomUUID);
+const entries = billEntries(r.good, { noName, vat });
+const utility = r.good.filter((g) => g.route === "utility");
 const counts = {
   rows: r.total,
   wouldWrite: r.good.length,
+  totalBaht: r.good.reduce((n, g) => n + Math.round(g.amount * 100), 0) / 100,
   rejected: r.rejects.length,
   rejectsByReason: by,
-  accountsToCreate: plan.create.length,
+  unallocatedKeepingKind: r.good.filter((g) => g.remainder).length,
+  utilityRows: utility.length,
+  utilityWithBothFaces: utility.filter((g) => g.reading?.opening != null && g.reading?.closing != null).length,
+  utilityWithUnitsOnly: utility.filter((g) => g.reading && g.reading.closing == null).length,
+  utilityWithNoReading: utility.filter((g) => !g.reading).length,
+  readingsToWrite: entries.filter((e) => e.reading).length,
+  meterAccountsToCreate: meterAccounts.length,
   accountsWithoutAPairInTheMap: plan.missing.label.length,
   accountsWhoseSupplierIsNotLoaded: plan.missing.supplier.length,
   accountsWhoseBranchIsNotLoaded: plan.missing.location.length,
   withVat: r.good.filter((g) => vat.get(g.line)).length,
-  flaggedNoName: r.good.filter((g) => g.route === "general" && !g.accountId && noName.get(g.line) === "true").length,
+  flaggedNoName: entries.filter((e) => e.p_bill.no_name_on_receipt).length,
   billsAlreadyInThisShelter: Number(existing),
 };
 const blocked = plan.missing.label.length + plan.missing.supplier.length + plan.missing.location.length > 0;
 if (apply) {
-  if (blocked) stop("not applying: some accounts the file names cannot be created. " + JSON.stringify(counts));
+  if (blocked) stop("not applying: some suppliers the file names cannot be found. " + JSON.stringify(counts));
   if (Number(existing) > 0 && !allowExisting) stop(`not applying: this shelter already holds ${existing} bills, and a second run would add every one again (--allow-existing to override).`);
-  const ids = new Map();
-  if (plan.create.length) {
-    const made = plan.create.map((c) => ({ ...c, id: randomUUID() }));
-    await query([
-      "begin;", inShelter,
-      ...made.map((c) => `insert into bill_accounts (id, supplier, supplier_location_id) values (${q(c.id)}, ${q(c.supplier)}, ${c.supplierLocationId ? q(c.supplierLocationId) : "null"});`),
-      "commit;",
-    ].join("\n"));
-    for (const c of made) ids.set("new:" + c.label, c.id);
-  }
-  const inserts = billInserts(r.good, { noName, vat, accountIds: ids, addedBy });
-  await query(["begin;", inShelter, ...inserts, "commit;"].join("\n"));
+  await query([
+    "begin;", inShelter,
+    // save_bill() asks who is saving, and stamps them on the bill.
+    `select set_config('request.jwt.claims', json_build_object('sub', ${q(addedBy)}, 'role', 'authenticated')::text, true);`,
+    ...meterAccounts.map((c) => `insert into bill_accounts (id, supplier, premises_id) values (${q(c.id)}, ${q(c.supplier)}, ${q(c.premisesId)});`),
+    loadSql(entries),
+    "commit;",
+  ].join("\n"));
+  const [back] = await query(`select count(*)::int as bills, sum(amount) as baht, (select count(*)::int from bill_lines where ${S}) as lines, (select count(*)::int from meter_readings where ${S} and bill_line_id is not null) as readings from bills where ${S} and voided_at is null`);
+  counts.readBack = back;
 }
 console.log(JSON.stringify({ ok: true, mode: apply ? "applied" : "dry-run (nothing written)", env: envName ?? "test", ...counts }, null, 2));
 process.exit(0);

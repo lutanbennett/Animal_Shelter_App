@@ -36,6 +36,7 @@ const cat = {
   accounts: names("account").map((n) => ({ id: "a:" + n, label: n, premisesId: null })),
   photos: [],
   mayFile: () => true,
+  keepsUnallocatedKind: true,
 };
 const r = parseBillImport(bytes, cat);
 if (!r.ok) throw new Error("FILE REFUSED: " + JSON.stringify(r.fault));
@@ -48,6 +49,9 @@ for (const g of r.good) dates[g.dateColumns.date_precision] = (dates[g.dateColum
 console.log(`rows ${r.total}: accepted ${r.good.length}, rejected ${r.rejects.length}`);
 console.log("accepted by destination and kind:", JSON.stringify(kinds2, null, 1));
 console.log("accepted by date precision:", JSON.stringify(dates));
+const u = r.good.filter((g) => g.route === "utility");
+console.log(`left unallocated, keeping their kind: ${r.good.filter((g) => g.remainder).length}`);
+console.log(`utility ${u.length}: both faces ${u.filter((g) => g.reading?.opening != null && g.reading?.closing != null).length}, units only ${u.filter((g) => g.reading && g.reading.closing == null).length}, closing only ${u.filter((g) => g.reading && g.reading.closing != null && g.reading.opening == null).length}, none ${u.filter((g) => !g.reading).length}`);
 console.log("rejects by reason:", JSON.stringify(by));
 console.log(`file ${bytes.length} bytes (cap 512000), ${r.total} rows (cap 2000)`);
 console.log(`places the file names: ${cat.places.length}; accounts: ${cat.accounts.length}`);

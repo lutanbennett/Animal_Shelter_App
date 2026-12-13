@@ -4602,6 +4602,7 @@ const en = {
       seeBills: "See the bills",
       again: "Start again with another file",
       photoGone: "the photo is no longer in the Bills inbox",
+      readingsSkipped: (n: number) => (n === 1 ? "1 meter reading in a description was not saved: a reading needs a named account, one per account per day." : n + " meter readings in descriptions were not saved: a reading needs a named account, one per account per day."),
       fault: {
         notUtf8: "This file is not saved as UTF-8, so Thai names would come out wrong. Save it again as CSV UTF-8 and choose it again.",
         utf16: "This file is saved as Unicode text (UTF-16). Save it again as CSV UTF-8 and choose it again.",
@@ -4631,6 +4632,8 @@ const en = {
         accountUnknown: (d: string) => "There is no account called '" + d + "'.",
         accountMany: (d: string) => "Two accounts are called '" + d + "'. Rename one in Bills settings.",
         accountElsewhere: (d: string) => "The account '" + d + "' belongs to a different place.",
+        vetNeedsAnimal: (d: string) => "A '" + d + "' bill needs the animal treated, which the file cannot name. Enter it on the Bills screen.",
+        placeMissing: (d: string) => "A '" + d + "' bill needs its place.",
         amountMissing: () => "The amount is empty.",
         amountInvalid: (d: string) => "The amount '" + d + "' must be a plain number like 250 or 250.50, with no commas or symbols.",
         dateInvalid: (d: string) => "The date '" + d + "' must look like 2026-11-11 (or 2026-11 for a month only, 2026 for a year only, or the word unreadable).",

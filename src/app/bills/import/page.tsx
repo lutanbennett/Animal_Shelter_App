@@ -1,27 +1,22 @@
 import Link from "next/link";
 import { getT } from "@/lib/i18n/get-t";
-import { can } from "@/lib/permissions/can";
 import { requireAnyPermission } from "@/lib/permissions/require";
 import { loadImportCatalogue } from "@/lib/bills/import-load";
 import { filedAs, tailoringOf } from "@/lib/bills/kinds";
 import { ImportBills } from "./ImportBills";
 
 /**
- * /bills/import — add many utility and general bills from a strict templated CSV. Opens for anyone who may file at least one
- * of the two (bills.utilities or bills.general); each row is then checked for its own destination's card.
- * Opens on either of two activities, so it guards with requireAnyPermission naming both.
+ * /bills/import — add many utility and general bills from a strict templated CSV. Opens on bills.all, which save_bill asks.
  */
 export default async function ImportBillsPage() {
-  const { supabase, perms } = await requireAnyPermission(["bills.utilities", "bills.general"]);
-
-  const mayRoute = { utility: can(perms, "bills.utilities"), general: can(perms, "bills.general") };
+  const { supabase, perms } = await requireAnyPermission(["bills.all"]);
   const { t } = await getT();
   const m = t.bills.import;
   const cat = await loadImportCatalogue(supabase, perms);
   const loadError = "error" in cat ? cat.error : null;
 
   // Only the kinds this login could add a row for, written as the file must write them.
-  const kinds = "error" in cat ? [] : cat.kinds.filter((k) => !k.archived).map((k) => ({ label: k.label, route: filedAs(tailoringOf(k, cat.kinds).route) })).filter((k) => mayRoute[k.route]);
+  const kinds = "error" in cat ? [] : cat.kinds.filter((k) => !k.archived).map((k) => ({ label: k.label, route: filedAs(tailoringOf(k, cat.kinds).route) }));
   const list = (items: string[]) => (items.length === 0 ? <p className="text-sm text-muted">{m.noneListed}</p> : <p className="text-sm text-foreground">{items.join(" · ")}</p>);
 
   return (

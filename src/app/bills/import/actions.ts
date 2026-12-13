@@ -8,13 +8,14 @@ import { loadPermissions } from "@/lib/permissions/load";
 import { runWriteAction, type ActionResult } from "@/lib/action-result";
 import { can } from "@/lib/permissions/can";
 import { loadImportCatalogue } from "@/lib/bills/import-load";
+import { billArgs } from "@/lib/bills/import-bill";
 import { parseBillImport, type FileFault, type GoodRow, type ImportParsed, type Reject, type RejectCode } from "@/lib/bills/import";
 
 /** What the page shows for one rejected row: the file's line, its own cells and the reason in words. */
 export type RejectView = { line: number; reason: string; cells: string[] };
 export type GoodView = { line: number; route: string; kind: string; place: string; account: string; amount: number; date: string; month: string; photo: string };
 export type ImportPreview = { header: string[]; good: GoodView[]; rejects: RejectView[]; total: number };
-export type ImportDone = { added: number; header: string[]; rejects: RejectView[] };
+export type ImportDone = { added: number; readingsSkipped: number; header: string[]; rejects: RejectView[] };
 
 function reasonOf(t: Dictionary, r: Reject): string {
   const reasons = t.bills.import.reason as Record<RejectCode, (d: string) => string>;
@@ -39,8 +40,8 @@ const viewOf = (t: Dictionary) => (r: Reject): RejectView => ({ line: r.line, re
 type Checked = { error: string } | { error?: undefined; parsed: Extract<ImportParsed, { ok: true }>; supabase: Awaited<ReturnType<typeof createClient>> };
 async function checked(formData: FormData, t: Dictionary): Promise<Checked> {
   const perms = await loadPermissions();
-  // The two activities canImportBills() asks, named here as the table policies ask them; each ROW is then asked for its own destination.
-  if (!can(perms, "bills.utilities") && !can(perms, "bills.general")) return { error: t.bills.import.fault.notAllowed };
+  // The activity canImportBills() asks, and save_bill() itself.
+  if (!can(perms, "bills.all")) return { error: t.bills.import.fault.notAllowed };
   const file = formData.get("file");
   if (!(file instanceof File) || file.size === 0) return { error: t.bills.import.fault.noFile };
   const supabase = await createClient();
@@ -92,9 +93,8 @@ async function wrapped<R extends object>(requestId: string | null, body: (t: Dic
 
 /**
  * Step 2 of 2: writes the good rows, one bill at a time, as the person importing and under their own session, so a row the
- * database refuses is reported with the others rather than hiding behind a service role. A row's photo changes owner from the
- * Bills inbox to the new bill; the inbox card it came from is deleted only when no other photo is left on it. A bill whose
- * photo then fails to move is removed again, so a row is wholly added or wholly not.
+ * database refuses is reported with the others rather than hiding behind a service role. A row's photo moves to the new bill
+ * with its whole card, which is kept and stamped, so a row is wholly added or wholly not.
  */
 export async function importBills(formData: FormData, requestId: string | null): Promise<ActionResult<{ done: ImportDone }>> {
   return wrapped<{ done: ImportDone }>(requestId, async (t) => {
@@ -104,17 +104,20 @@ export async function importBills(formData: FormData, requestId: string | null):
 
     const failed: Reject[] = [...parsed.rejects];
     let added = 0;
+    let readingsSkipped = 0;
     for (const row of parsed.good) {
-      const why = await writeRow(supabase, row, t.bills.import.photoGone);
-      if (why) failed.push({ line: row.line, code: "writeFailed", detail: why, cells: cellsOf(parsed.header, row) });
-      else added++;
+      const wrote = await writeRow(supabase, row, t.bills.import.photoGone);
+      if (wrote.error !== undefined) failed.push({ line: row.line, code: "writeFailed", detail: wrote.error, cells: cellsOf(parsed.header, row) });
+      else {
+        added++;
+        if (wrote.readingSkipped) readingsSkipped++;
+      }
     }
     failed.sort((a, b) => a.line - b.line);
     revalidatePath("/bills");
-    revalidatePath("/bills/utilities");
-    revalidatePath("/bills/general");
+    revalidatePath("/bills/list");
     revalidatePath("/home");
-    return { ok: true, done: { added, header: parsed.header, rejects: failed.map(viewOf(t)) } };
+    return { ok: true, done: { added, readingsSkipped, header: parsed.header, rejects: failed.map(viewOf(t)) } };
   });
 }
 
@@ -129,43 +132,41 @@ function cellsOf(header: string[], row: GoodRow): string[] {
     date: row.date,
     covers_month: row.coversMonth ? row.coversMonth.slice(0, 7) : "",
     photo_filename: row.photoName,
+    description: row.description,
   };
   return header.map((h) => by[h] ?? "");
 }
 
 type Db = Awaited<ReturnType<typeof createClient>>;
 
-/** Writes one row; returns the reason it failed, or null. */
-async function writeRow(supabase: Db, row: GoodRow, photoGone: string): Promise<string | null> {
-  const table = row.route === "utility" ? "utility_bills" : "general_bills";
-  const common = { kind_id: row.kindId, premises_id: row.placeId, account_id: row.accountId, amount: row.amount, ...row.dateColumns, note: row.note };
-  const values: Record<string, string | number | null> = row.route === "utility" ? { ...common, covers_month: row.coversMonth } : common;
-  const { data: bill, error } = await supabase.from(table).insert(values).select("id").single<{ id: string }>();
-  if (error || !bill) return error?.message ?? "no row came back";
-  if (!row.photoId) return null;
-
-  const ownerType = row.route === "utility" ? "utility_bill" : "general_bill";
-  const { data: photo } = await supabase
-    .from("attachments")
-    .select("owner_id")
-    .eq("id", row.photoId)
-    .eq("owner_type", "bill_inbox")
-    .maybeSingle<{ owner_id: string }>();
-  const { error: moveError, count } = await supabase
-    .from("attachments")
-    .update({ owner_type: ownerType, owner_id: bill.id }, { count: "exact" })
-    .eq("id", row.photoId)
-    .eq("owner_type", "bill_inbox"); // never any other attachment, whatever the id
-  if (moveError || !photo || !count) {
-    await supabase.from(table).delete().eq("id", bill.id);
-    return moveError?.message ?? photoGone;
+/**
+ * Writes one row as one bill with one line, through save_bill(), the only writer. A row with a photo goes through
+ * finalise_bill_card(), as the review screen does: bill, photos and the card's stamp land together or not at all.
+ */
+async function writeRow(supabase: Db, row: GoodRow, photoGone: string): Promise<{ error: string } | { error?: undefined; readingSkipped: boolean }> {
+  const args = billArgs(row);
+  let cardId: string | null = null;
+  if (row.photoId) {
+    const { data: photo } = await supabase.from("attachments").select("owner_id").eq("id", row.photoId).eq("owner_type", "bill_inbox").maybeSingle<{ owner_id: string }>();
+    if (!photo) return { error: photoGone };
+    cardId = photo.owner_id;
   }
-  // The card the photo came from is empty now unless it held more pages.
-  const { count: left } = await supabase
-    .from("attachments")
-    .select("id", { count: "exact", head: true })
-    .eq("owner_type", "bill_inbox")
-    .eq("owner_id", photo.owner_id);
-  if (left === 0) await supabase.from("bills_inbox").delete().eq("id", photo.owner_id);
-  return null;
+  const { data: id, error } = cardId ? await supabase.rpc("finalise_bill_card", { p_card: cardId, ...args }) : await supabase.rpc("save_bill", args);
+  if (error || !id) return { error: error?.message ?? "no row came back" };
+
+  // The reading hangs off the account (the meter), so a row that names none has nowhere to put one. The bill stands either way.
+  if (!row.reading || !row.accountId || row.remainder) return { readingSkipped: !!row.reading };
+  const { data: line } = await supabase.from("bill_lines").select("id").eq("bill_id", id as string).eq("is_unallocated", false).maybeSingle<{ id: string }>();
+  const r = row.reading;
+  const { error: readingError } = await supabase.from("meter_readings").insert({
+    account_id: row.accountId,
+    bill_line_id: line?.id ?? null,
+    period_start: r.start,
+    period_end: r.end ?? row.dateColumns.bill_date ?? row.coversMonth,
+    opening_reading: r.opening,
+    closing_reading: r.closing,
+    units_used: r.units,
+    unit_rate: r.rate,
+  });
+  return { readingSkipped: !!readingError };
 }

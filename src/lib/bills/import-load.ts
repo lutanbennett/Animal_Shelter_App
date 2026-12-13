@@ -1,8 +1,8 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { Permissions } from "@/lib/permissions/can";
-import { mayFileRoute, type BillKind } from "@/lib/bills/kinds";
-import { accountLabel, type ImportCatalogue, type ImportRoute } from "@/lib/bills/import";
+import { can, type Permissions } from "@/lib/permissions/can";
+import { type BillKind } from "@/lib/bills/kinds";
+import { accountLabel, type ImportCatalogue } from "@/lib/bills/import";
 import { ACCOUNT_LOCATION_EMBED, accountSupplierText, type AccountLocationEmbed } from "@/lib/suppliers/locations";
 
 /** The inbox is read a page at a time: the database hands back at most 1000 rows per request. */
@@ -12,11 +12,10 @@ const MAX_PAGES = 10;
 /**
  * The shelter's own names and the photos waiting in the Bills inbox, read as the person importing, under their own session.
  * What their cards let them see is all they get (the catalogue policies, 0305; the attachments policy for bill_inbox, 0189), and
- * `mayFile` is the same question each destination's own action asks (mayFileRoute), so a row for a destination they hold no
- * card for fails with a reason rather than being written.
+ * `mayFile` is the question save_bill() asks (bills.all), so a login without it has its rows refused with a reason.
  */
 export async function loadImportCatalogue(supabase: SupabaseClient, perms: Permissions | null): Promise<ImportCatalogue | { error: string }> {
-  const [kindsR, placesR, accountsR] = await Promise.all([
+  const [kindsR, placesR, accountsR, suppliersR, supplierKindsR] = await Promise.all([
     supabase
       .from("bill_kinds")
       .select("id, key, label, parent_id, sort, archived_at")
@@ -24,10 +23,12 @@ export async function loadImportCatalogue(supabase: SupabaseClient, perms: Permi
     supabase.from("premises").select("id, name, archived_at").returns<{ id: string; name: string; archived_at: string | null }[]>(),
     supabase
       .from("bill_accounts")
-      .select(`id, supplier, account_ref, premises_id, archived_at, ${ACCOUNT_LOCATION_EMBED}`)
-      .returns<{ id: string; supplier: string; account_ref: string | null; premises_id: string | null; archived_at: string | null; supplier_location: AccountLocationEmbed }[]>(),
+      .select(`id, supplier, account_ref, premises_id, supplier_location_id, archived_at, ${ACCOUNT_LOCATION_EMBED}`)
+      .returns<{ id: string; supplier: string; account_ref: string | null; premises_id: string | null; supplier_location_id: string | null; archived_at: string | null; supplier_location: AccountLocationEmbed }[]>(),
+    supabase.from("suppliers").select("id, name").returns<{ id: string; name: string }[]>(),
+    supabase.from("supplier_kinds").select("supplier_id, kind_id").returns<{ supplier_id: string; kind_id: string }[]>(),
   ]);
-  const failed = kindsR.error ?? placesR.error ?? accountsR.error;
+  const failed = kindsR.error ?? placesR.error ?? accountsR.error ?? suppliersR.error ?? supplierKindsR.error;
   if (failed) return { error: failed.message };
 
   const photos: { id: string; fileName: string }[] = [];
@@ -55,9 +56,20 @@ export async function loadImportCatalogue(supabase: SupabaseClient, perms: Permi
       // A matched account is named by its branch, but a file written before the match still says what was typed then: the kept
       // text answers to the same account by id. An unmatched account has no alias and reads exactly as before.
       const kept = accountLabel(a.supplier, a.account_ref);
-      return { id: a.id, label, premisesId: a.premises_id, aliases: kept !== label ? [kept] : [] };
+      // A branch names its supplier; an account with none is matched to a supplier of exactly its name.
+      const supplierId = a.supplier_location?.supplier_id ?? (suppliersR.data ?? []).find((s) => s.name.trim().toLowerCase() === a.supplier.trim().toLowerCase())?.id ?? null;
+      const kindsOf = (supplierKindsR.data ?? []).filter((k) => k.supplier_id === supplierId);
+      return {
+        id: a.id,
+        label,
+        premisesId: a.premises_id,
+        aliases: kept !== label ? [kept] : [],
+        supplierId,
+        supplierLocationId: a.supplier_location?.supplier_id ? a.supplier_location_id : null,
+        onlyKindId: kindsOf.length === 1 ? kindsOf[0].kind_id : null,
+      };
     }),
     photos,
-    mayFile: (route: ImportRoute) => mayFileRoute(perms, route),
+    mayFile: () => can(perms, "bills.all"),
   };
 }

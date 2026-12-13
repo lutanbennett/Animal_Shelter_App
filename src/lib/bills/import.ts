@@ -2,6 +2,7 @@ import { parseCsv, decodeUtf8Csv } from "@/lib/csv-read";
 import { parseBahtAmount } from "@/lib/format";
 import { coversMonthDate } from "@/lib/bills/utility";
 import { importDate, type BillDateColumns } from "@/lib/bills/date-precision";
+import { parseReading, type ReadingText } from "@/lib/bills/meter-text";
 import { filedAs, tailoringOf, type BillKind, type KindRoute } from "@/lib/bills/kinds";
 
 /**
@@ -34,6 +35,11 @@ export type ImportAccount = {
   premisesId: string | null;
   /** Other names a file may use for this account: the free text kept beside a matched branch (bill_accounts.supplier), which a matched account's label no longer shows. */
   aliases?: readonly string[];
+  /** Who the account is with, for the bill's header. Null when it names no supplier the shelter has set up. */
+  supplierId?: string | null;
+  supplierLocationId?: string | null;
+  /** The one kind that supplier supplies, when exactly one: what save_bill calls its Unallocated line. */
+  onlyKindId?: string | null;
 };
 /** One uploaded photo still waiting in the Bills inbox (attachments with owner_type = bill_inbox). */
 export type ImportPhoto = { id: string; fileName: string };
@@ -45,6 +51,8 @@ export type ImportCatalogue = {
   photos: readonly ImportPhoto[];
   /** Whether this login may file a bill of this destination: the question the destination's own action asks. */
   mayFile: (route: ImportRoute) => boolean;
+  /** The loading script only: it keeps the kind on a row left unallocated, which a login's own save cannot. */
+  keepsUnallocatedKind?: boolean;
 };
 
 export function accountLabel(supplier: string, ref: string | null): string {
@@ -61,6 +69,12 @@ export type GoodRow = {
   placeName: string;
   accountId: string | null;
   accountName: string;
+  supplierId: string | null;
+  supplierLocationId: string | null;
+  /** The line would need an animal or a property nobody named, so it is saved as the Unallocated remainder. */
+  remainder: boolean;
+  /** A utility bill's meter reading, read out of its description. */
+  reading: ReadingText | null;
   amount: number;
   /** The date as the file wrote it, for the rejects file and the preview. */
   date: string;
@@ -89,6 +103,8 @@ export type RejectCode =
   | "accountUnknown"
   | "accountMany"
   | "accountElsewhere"
+  | "vetNeedsAnimal"
+  | "placeMissing"
   | "amountMissing"
   | "amountInvalid"
   | "dateInvalid"
@@ -187,13 +203,22 @@ export function checkBillRows(rows: string[][], cat: ImportCatalogue): ImportPar
       placeId = found[0].id;
     }
     let accountId: string | null = null;
+    let account: ImportAccount | null = null;
     if (accountName) {
       const found = cat.accounts.filter((a) => a.label === accountName || (a.aliases ?? []).includes(accountName));
       if (found.length === 0) return reject("accountUnknown", accountName);
       if (found.length > 1) return reject("accountMany", accountName);
       if (placeId && found[0].premisesId && found[0].premisesId !== placeId) return reject("accountElsewhere", accountName);
-      accountId = found[0].id;
+      account = found[0];
+      accountId = account.id;
     }
+
+    // save_bill refuses a treatment line with no animal and a utility line with no property. The template names no animal.
+    const needsAnimal = kind.key === "vet_appointment" && account?.onlyKindId !== kind.id;
+    const needsPlace = route === "utility" && !placeId && !account?.premisesId;
+    if (needsAnimal && !cat.keepsUnallocatedKind) return reject("vetNeedsAnimal", kindName);
+    if (needsPlace && !cat.keepsUnallocatedKind) return reject("placeMissing", kindName);
+    const remainder = kind.key === "vet_appointment" || needsPlace;
 
     const rawAmount = at(cells, "amount");
     if (!rawAmount) return reject("amountMissing");
@@ -227,7 +252,7 @@ export function checkBillRows(rows: string[][], cat: ImportCatalogue): ImportPar
     const description = at(cells, "description");
     const noteText = [description, imported.note].filter(Boolean).join(" · ") || null;
     if (photoId) photoUsed.set(photoId, line);
-    good.push({ line, route, kindId: kind.id, kindLabel: kind.label, placeId, placeName, accountId, accountName, amount: amount.value, date, dateColumns: imported.columns, note: noteText, coversMonth, photoId, photoName, description });
+    good.push({ line, route, kindId: kind.id, kindLabel: kind.label, placeId, placeName, accountId, accountName, supplierId: account?.supplierId ?? null, supplierLocationId: account?.supplierLocationId ?? null, remainder, reading: route === "utility" ? parseReading(description) : null, amount: amount.value, date, dateColumns: imported.columns, note: noteText, coversMonth, photoId, photoName, description });
   });
   return { ok: true, good, rejects, header, total: body.length };
 }

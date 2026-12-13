@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readSidecar, planAccounts, billInserts } from "./lib/bills-load.mjs";
+(await import("node:module")).register("./test-support/resolve-hooks.mjs", import.meta.url);
+const { readSidecar, planAccounts, planMeterAccounts, billEntries, loadSql } = await import("./lib/bills-load.mjs");
+const { parseReading } = await import("../src/lib/bills/meter-text.ts");
 
 // Every name and figure here is invented.
 test("a sidecar must match the file's row count, so files from two runs cannot be mixed", () => {
@@ -22,21 +24,44 @@ test("accounts: made from the map, linked to the branch by its code; one the map
   assert.deepEqual(p.missing, { label: ["Unmapped"], supplier: [], location: ["Acme — Hang Dong, South (00002)"] });
 });
 
-const row = (over) => ({ line: 2, route: "general", kindId: "k1", placeId: null, accountId: null, amount: 100, dateColumns: { bill_date: "2025-01-02", bill_period: null, date_precision: "day" }, note: "it's", coversMonth: null, ...over });
-const ctx = (over) => ({ noName: new Map([[2, "true"], [3, "true"]]), vat: new Map([[2, "7.00"]]), accountIds: new Map([["new:x", "a1"]]), addedBy: "u1", ...over });
+const row = (over) => ({ line: 2, route: "general", kindId: "k1", kindLabel: "Water", placeId: null, placeName: "", accountId: null, supplierId: null, supplierLocationId: null, remainder: false, reading: null, amount: 100, dateColumns: { bill_date: "2025-01-02", bill_period: null, date_precision: "day" }, note: "it's", coversMonth: null, ...over });
+const sidecars = { noName: new Map([[2, "true"], [3, "true"]]), vat: new Map([[2, "7.00"]]) };
 
-test("insert: VAT and the no-name flag are written, and the flag is never written beside an account", () => {
-  const [sql] = billInserts([row({}), row({ line: 3, accountId: "new:x" })], ctx());
-  assert.match(sql, /insert into general_bills .* no_name_on_receipt\) values/s);
-  const [first, second] = sql.split("\n").slice(1);
-  assert.match(first, /, 7, 'u1'::uuid, true\),?$/); // vat 7, flagged
-  assert.match(second, /null, 'u1'::uuid, false\);$/); // named: flag false, no vat
-  assert.match(second, /'a1'::uuid/); // the placeholder became the created account's id
-  assert.match(first, /'it''s'/); // quotes survive
+test("one bill with one line: VAT stated is typed on both, the no-name flag only where nobody is named", () => {
+  const [a, b] = billEntries([row({}), row({ line: 3, supplierId: "s1", accountId: "new:x" })], sidecars);
+  assert.equal(a.p_bill.vat_amount, 7);
+  assert.equal(a.p_bill.no_name_on_receipt, true);
+  assert.deepEqual(a.p_lines, [{ kind_id: "k1", amount: 100, premises_id: null, account_id: null, covers_month: null, vat_applicable: true, vat_amount: 7 }]);
+  assert.equal(b.p_bill.supplier_id, "s1");
+  assert.equal(b.p_bill.no_name_on_receipt, false);
+  assert.equal(b.p_lines[0].account_id, null); // the supplier is on the header, and the planned account is never made
+  assert.equal("vat_amount" in b.p_lines[0], false); // unstated: the kind's preset
 });
 
-test("insert: a utility row carries its month and goes to its own table", () => {
-  const sqls = billInserts([row({ route: "utility", coversMonth: "2025-01-01" })], ctx());
-  assert.equal(sqls.length, 1);
-  assert.match(sqls[0], /^insert into utility_bills .* covers_month\) values/s);
+test("a line nobody can fill is left to the remainder, with its kind to restore", () => {
+  const [e] = billEntries([row({ line: 4, remainder: true })], sidecars);
+  assert.deepEqual(e.p_lines, []);
+  assert.equal(e.retype.kind_id, "k1");
+  assert.match(loadSql([e]), /save_bill/);
+});
+
+test("meter accounts: two bills of one property and day are two meters, the larger reading first", () => {
+  const water = (line, closing) => row({ line, route: "utility", placeId: "p", placeName: "Main", reading: parseReading(`meter 1 to ${closing}`) });
+  const rows = [water(2, 50), water(3, 900)];
+  let n = 0;
+  const made = planMeterAccounts(rows, [], () => "a" + ++n);
+  assert.deepEqual(made.map((a) => a.supplier), ["Water — Main", "Water — Main 2"]);
+  assert.equal(rows[1].accountId, "a1");
+  assert.equal(billEntries(rows, sidecars)[1].reading.closing_reading, 900);
+});
+
+test("readings: faces, two dated reads, units only, and nothing guessed", () => {
+  assert.deepEqual(parseReading("Water meter 3884 to 3898 = 14 units"), { opening: 3884, closing: 3898, units: 14, rate: null, end: null, start: null });
+  assert.deepEqual(parseReading("Water - meter 0936 read 31/08/67, 0930 read 31/07/67, 6 units used @6.00 = 36"), { opening: 930, closing: 936, units: 6, rate: 6, end: "2024-08-31", start: "2024-07-31" });
+  assert.equal(parseReading("water: meter 3867 (read as written) on 30 ก.ย. 67, previous 3858 on 31 ส.ค. 67, units written as 6 = 36").opening, 3858);
+  assert.equal(parseReading("Water - meter 0996 unchanged, 0 units used").closing, 996);
+  assert.deepEqual(parseReading("Electricity, 52.00 units, 204.27"), { opening: null, closing: null, units: 52, rate: null, end: null, start: null });
+  assert.equal(parseReading("Water meter 1, 21 units").closing, null);
+  assert.equal(parseReading("two months, 12 units = 1, 14 units = 2"), null);
+  assert.equal(parseReading("Electricity reconnection fee"), null);
 });
