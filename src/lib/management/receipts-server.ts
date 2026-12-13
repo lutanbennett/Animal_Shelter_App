@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { PricedReceipt, ReceiptFigure } from "@/lib/management/purchasing";
 import type { ItemKind } from "@/lib/units";
+import type { MoneyRow } from "@/lib/management/delivery-money";
 
 type ReceiptQueryRow = {
   medication_id: string | null;
@@ -58,14 +59,15 @@ export async function loadPricedReceipts(
 ): Promise<{ data: PricedReceipt[]; error: string | null }> {
   const { data: rows, error } = await supabase
     .from("stock_receipts")
-    .select("medication_id, diet_type_id, quantity, cost, entered, received_at")
+    .select("id, delivery_id, medication_id, diet_type_id, quantity, cost, entered, received_at")
     .eq("item_kind", kind === "medication" ? "medication" : "diet_type")
-    .gt("cost", 0)
     .not("entered", "is", null)
     .order("received_at", { ascending: false })
     .limit(2000)
     .returns<
       {
+        id: string;
+        delivery_id: string | null;
         medication_id: string | null;
         diet_type_id: string | null;
         quantity: number | string;
@@ -75,11 +77,25 @@ export async function loadPricedReceipts(
       }[]
     >();
   if (error) return { data: [], error: error.message };
+  // Since 0530 the price is on the bill line. Only an entered bill counts: a card waiting for review prices nothing.
+  const billed = new Map<string, number>();
+  const unpriced = [...new Set((rows ?? []).flatMap((r) => (r.cost == null && r.delivery_id ? [r.delivery_id] : [])))];
+  for (let from = 0; unpriced.length > 0; from += PAGE) {
+    const { data: money, error: moneyError } = await supabase
+      .rpc("delivery_money", { p_deliveries: unpriced })
+      .order("receipt_id")
+      .range(from, from + PAGE - 1);
+    if (moneyError) return { data: [], error: moneyError.message };
+    const page = (money ?? []) as MoneyRow[];
+    for (const m of page) if (m.state === "billed" && m.price != null) billed.set(m.receipt_id, Number(m.price));
+    if (page.length < PAGE) break;
+  }
   return {
     data: (rows ?? []).flatMap((r) => {
       const itemId = r.medication_id ?? r.diet_type_id;
-      return itemId
-        ? [{ item_id: itemId, received_at: r.received_at, quantity: Number(r.quantity), cost: r.cost == null ? null : Number(r.cost), entered: r.entered }]
+      const cost = billed.get(r.id) ?? (r.cost == null ? null : Number(r.cost));
+      return itemId && cost != null && cost > 0
+        ? [{ item_id: itemId, received_at: r.received_at, quantity: Number(r.quantity), cost, entered: r.entered }]
         : [];
     }),
     error: null,

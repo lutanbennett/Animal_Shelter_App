@@ -10,6 +10,7 @@ import { appUserLabel, loadAppUsersById } from "@/lib/auth/app-users";
 import { formatDateTime, todayIso } from "@/lib/format";
 import { driveImageUrl } from "@/lib/google/drive-client";
 import { loadBillFormOptions } from "@/lib/bills/form-options";
+import type { MoneyRow } from "@/lib/management/delivery-money";
 import { ActionChips } from "@/components/ActionChips";
 import { BillsInbox, type BillCard } from "./BillsInbox";
 
@@ -23,6 +24,9 @@ type Row = {
   supplier_id: string | null;
   rejected_at: string | null;
   reject_reason: string | null;
+  delivery_id: string | null;
+  /** Lines read for a person to confirm: today, the items of a delivery and the prices typed receiving them (0530). */
+  prefill: { lines?: { stock_receipt_id?: string; kind_id?: string; description?: string | null; amount?: number | null }[] } | null;
 };
 
 /** How many rejected cards are listed, newest first. All of them are kept. */
@@ -51,7 +55,7 @@ export default async function BillsPage() {
   });
   const reviews = can(perms, "bills.all");
 
-  const columns = "id, taken_by, created_at, bill_date, amount, note, supplier_id, rejected_at, reject_reason";
+  const columns = "id, taken_by, created_at, bill_date, amount, note, supplier_id, rejected_at, reject_reason, delivery_id, prefill";
   const [waitingResult, rejectedResult, form] = await Promise.all([
     supabase.from("bills_inbox").select(columns).is("bill_id", null).is("rejected_at", null).order("created_at", { ascending: true }).returns<Row[]>(),
     supabase.from("bills_inbox").select(columns).not("rejected_at", "is", null).order("rejected_at", { ascending: false }).limit(REJECTED_SHOWN).returns<Row[]>(),
@@ -61,7 +65,9 @@ export default async function BillsPage() {
   const rejected = rejectedResult.data ?? [];
   const all = [...waiting, ...rejected];
 
-  const [photosResult, takers] = await Promise.all([
+  // A receipt deleted since it was received is dropped from its line, or the bill could not be saved.
+  const deliveryIds = [...new Set(waiting.flatMap((c) => (c.delivery_id ? [c.delivery_id] : [])))];
+  const [photosResult, takers, liveReceipts] = await Promise.all([
     all.length
       ? supabase
           .from("attachments")
@@ -72,7 +78,12 @@ export default async function BillsPage() {
           .returns<{ id: string; owner_id: string; drive_file_id: string; file_name: string | null }[]>()
       : Promise.resolve({ data: [], error: null }),
     loadAppUsersById(supabase, all.map((c) => c.taken_by)),
+    // delivery_money() rather than the table: a Bills card holder need not receive stock to read it (0531).
+    reviews && deliveryIds.length
+      ? supabase.rpc("delivery_money", { p_deliveries: deliveryIds })
+      : Promise.resolve({ data: [], error: null }),
   ]);
+  const live = new Set(((liveReceipts.data ?? []) as MoneyRow[]).map((r) => r.receipt_id));
 
   const photosByCard = new Map<string, BillCard["photos"]>();
   for (const p of photosResult.data ?? []) {
@@ -91,6 +102,13 @@ export default async function BillsPage() {
       note: c.note ?? "",
       supplierId: c.supplier_id ?? "",
       rejectReason: c.reject_reason ?? "",
+      fromDelivery: c.delivery_id != null,
+      lines: (c.prefill?.lines ?? []).map((l) => ({
+        kindId: l.kind_id ?? "",
+        description: l.description ?? "",
+        amount: l.amount == null ? "" : String(l.amount),
+        stockReceiptId: l.stock_receipt_id && live.has(l.stock_receipt_id) ? l.stock_receipt_id : "",
+      })),
       photos: photosByCard.get(c.id) ?? [],
     };
   };

@@ -40,7 +40,8 @@ export function mayFileBill(perms: Permissions | null, owner: BillOwnerType): bo
   if (owner === "utility_bill") return can(perms, "bills.utilities");
   if (owner === "general_bill") return can(perms, "bills.general");
   if (owner === "bill") return can(perms, "bills.all");
-  return canUseBills(perms);
+  // A waiting card: also the invoice of a delivery the login received (0530). Which card is the database's to decide.
+  return canUseBills(perms) || delivery;
 }
 
 /** Reads and checks the posted file; the response is set when it is refused. */

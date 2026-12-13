@@ -2114,7 +2114,7 @@
       "state": "buildable",
       "since": "2026-12-12",
       "text": "Steps 4 to 6: stock receiving, maintenance costs and vet costs read and write bill lines",
-      "detail": "Step 3 removed matching a waiting card to a delivery, visit or job, and Record a new delivery from this bill. Step 4 brings an invoice entered while receiving back as a card carrying delivery_id."
+      "detail": "Step 3 removed matching a waiting card to a delivery, visit or job, and Record a new delivery from this bill. STEP 4 DONE 2026-12-13 (0530, 0531): receiving writes no money, an invoice becomes a card carrying delivery_id or, for a Bills card holder, a bill; latest cost and purchasing prices read bill lines. Left: steps 5 (maintenance) and 6 (vet)."
     },
     {
       "id": "t5",
