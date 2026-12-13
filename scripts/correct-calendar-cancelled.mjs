@@ -20,7 +20,7 @@ import { existsSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { loadEnv, parseEnvArg, projectRef as refOf } from "./lib/env.mjs";
-import { appEnvForSupabaseUrl } from "../src/lib/app-env.ts";
+import { wrongDatabase } from "./lib/target-db.mjs";
 import { exitWith } from "./lib/exit.mjs";
 
 const { name: envName, rest: args } = parseEnvArg(process.argv.slice(2));
@@ -43,19 +43,13 @@ if (!ids.length || ids.some((i) => !UUID.test(i))) {
   process.exit(2);
 }
 
-const LIVE_REF = "dbkodyyxxhtygxcxmfcu";
 const live = envName === "production";
-if (envName === "uat") {
-  console.error("Refusing: there is no UAT database yet.");
-  process.exit(2);
-}
+const dbName = { test: "Test", uat: "UAT", production: "LIVE" }[envName];
 const env = loadEnv(envName);
 const url = env.NEXT_PUBLIC_SUPABASE_URL;
-const right = live
-  ? Boolean(url) && appEnvForSupabaseUrl(url) === "production" && refOf(env) === LIVE_REF
-  : Boolean(url) && appEnvForSupabaseUrl(url) === "dev";
-if (!right) {
-  console.error(`Refusing: NEXT_PUBLIC_SUPABASE_URL (${url ?? "not set"}) is not the ${live ? "live" : "test"} database.`);
+const wrong = wrongDatabase(envName, url);
+if (wrong) {
+  console.error(`Refusing: ${wrong}`);
   process.exit(2);
 }
 if (live && apply && value("--confirm") !== "RESTORE") {
@@ -108,7 +102,7 @@ const change = `update clinic_visits set status = 'scheduled', cancel_reason = n
   notes = nullif(btrim(replace(replace(coalesce(notes, ''), E'\n${NOTE}', ''), '${NOTE}', '')), '')
   where id in (${list}) and status = 'cancelled' and cancel_reason = '${NOTE}' and calendar_change_kind = 'cancelled' returning id, status`;
 
-console.log(`${live ? "LIVE" : "Test"} database: ${rows.length} visit(s) to restore:`);
+console.log(`${dbName} database: ${rows.length} visit(s) to restore:`);
 for (const r of rows) console.log(`  ${r.id}  dated ${r.appointment_date}  cancelled by the calendar at ${r.calendar_changed_at}`);
 
 if (!apply) {
@@ -118,7 +112,7 @@ if (!apply) {
 }
 
 const desktop = [join(homedir(), "OneDrive", "Desktop"), join(homedir(), "Desktop")].find(existsSync) ?? homedir();
-const receipt = join(desktop, `restored-calendar-visits-${live ? "live" : "test"}-${new Date().toISOString().slice(0, 10)}.json`);
+const receipt = join(desktop, `restored-calendar-visits-${dbName.toLowerCase()}-${new Date().toISOString().slice(0, 10)}.json`);
 if (existsSync(receipt)) {
   console.error(`${receipt} already exists; a receipt is never overwritten.`);
   return 2;

@@ -12,7 +12,7 @@ const as = (key, permissions) =>
     is_admin: false,
     permissions,
   });
-const cells = { "resident.record": 1, "medical.weight": 2, "medical.diet": 1, "photos.resident_add": 2, "maintenance.bills": 2 };
+const cells = { "resident.record": 1, "medical.weight": 2, "medical.diet": 1, "photos.resident_add": 2, "bills.record": 2 };
 const hrefs = (p, cards) => homeTilesFor(p, en, 0, cards).map((x) => x.href);
 // The one tile not from a card: the user manual's, the same on every home (manualTile(), #ce6ec, 2026-11-08). It grants nothing.
 

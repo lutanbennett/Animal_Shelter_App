@@ -1,4 +1,5 @@
 import { can, type Permissions } from "@/lib/permissions/can";
+import { canUseBills } from "@/lib/bills/access";
 import { photoCategoriesFor, type PhotoCategory } from "@/lib/google/drive-client";
 
 /**
@@ -18,12 +19,9 @@ export const DOCUMENT_TYPES = [
 ] as const;
 export type DocumentType = (typeof DOCUMENT_TYPES)[number];
 
-/** Types the sheet can complete today: all eight (blood work and a clinic report need a resident, so they are offered on a resident's screen). */
+/** Types the sheet offers. One receipt type (general_bill) since 0529: every receipt goes to the same queue for review (blood work and a clinic report need a resident, so they are offered on a resident's screen). */
 export const OFFERABLE_TYPES: readonly DocumentType[] = [
   "general_bill",
-  "utility_bill",
-  "maintenance_bill",
-  "stock_receipt",
   "blood_work",
   "clinic_visit_report",
   "resident_photo",
@@ -55,7 +53,7 @@ export function offeredTypes(perms: Permissions | null, onResident: boolean): Do
   return OFFERABLE_TYPES.filter((type) => {
     switch (type) {
       case "general_bill":
-        return can(perms, "bills.general");
+        return canUseBills(perms);
       case "utility_bill":
         return can(perms, "bills.utilities");
       case "maintenance_bill":

@@ -19,7 +19,6 @@ import { MedicationLabelThumb } from "@/components/MedicationLabelThumb";
 import { useWriteCall } from "@/lib/use-write-form";
 import { recordDelivery, type BillTotals } from "./actions";
 import { BillTotalsLine } from "./BillTotalsLine";
-import { attachCardToDelivery } from "@/app/bills/actions";
 import { BillPhotoField } from "@/components/BillPhotoField";
 import { useDeferredUploads } from "@/components/DeferredUploads";
 import type { DeliveryFormItem, FormKind } from "./RecordDeliveryForm";
@@ -53,7 +52,6 @@ export function DeliverySteps({
   items,
   countDays,
   suppliers,
-  fromBill,
   billCost,
 }: {
   initialKind: DeliveryKind;
@@ -62,14 +60,12 @@ export function DeliverySteps({
   countDays: Record<DeliveryKind, Record<string, string[]>>;
   suppliers: { id: string; name: string }[];
   /** A card in the bills inbox this delivery is being recorded from; its photos move onto the delivery. */
-  fromBill?: string | null;
   billCost?: string;
 }) {
   const { t, locale } = useI18n();
   const d = t.deliveries;
   const s = d.steps;
   const recordWrite = useWriteCall();
-  const attachWrite = useWriteCall();
 
   const [step, setStep] = useState<Step>("kind");
   const [kind, setKind] = useState<FormKind>(initialKind);
@@ -86,7 +82,6 @@ export function DeliverySteps({
   const [earlierDate, setEarlierDate] = useState("");
   const [timing, setTiming] = useState<DeliveryTiming | null>(null);
   const [supplierId, setSupplierId] = useState("");
-  const [cardId, setCardId] = useState(fromBill ?? null);
   const bill = useDeferredUploads();
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -175,21 +170,14 @@ export function DeliverySteps({
         note,
         deliveryId,
         amount,
-        cardId,
       }, requestId));
       if (!result.ok) {
         setError(result.error);
         return;
       }
 
-      // The bill: a card it was recorded from moves onto the bill (the header, so every item shares the photos), and
-      // photos picked here are filed on it.
+      // The bill: photos picked here are filed on it.
       let billNote = "";
-      if (result.deliveryId && cardId) {
-        const moved = await attachWrite((requestId) => attachCardToDelivery(cardId, result.deliveryId!, requestId));
-        if (!moved.ok) billNote = moved.error;
-        setCardId(null);
-      }
       if (result.deliveryId && bill.queued.length > 0) {
         const filed = await bill.upload(`/api/bills/stock_delivery/${result.deliveryId}`);
         if (filed.failed) billNote = t.bills.photo.failed;
@@ -213,7 +201,6 @@ export function DeliverySteps({
     setDeliveryId(null);
     setTotals(null);
     setAmount("");
-    setCardId(null);
     setSaved(null);
     go("kind");
   };

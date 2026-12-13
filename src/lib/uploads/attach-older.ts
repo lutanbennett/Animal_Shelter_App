@@ -8,7 +8,7 @@ import { loadPermissions } from "@/lib/permissions/load";
 import { refreshDeceasedArchiveIfNeeded } from "@/lib/archive/refresh-deceased-archive";
 import { ensureBillsFolder, ensureResidentPhotosFolder, ensureUploadsFolder, getDriveClient } from "@/lib/google/drive";
 import { dateToYymm, driveImageUrl, photoCategoriesFor, type PhotoCategory } from "@/lib/google/drive-client";
-import { mayFileBill, type BillOwnerType } from "@/lib/bills/upload";
+import { mayFileBill } from "@/lib/bills/upload";
 import { BILL_TYPES } from "@/lib/uploads/document-types";
 import { todayIso } from "@/lib/format";
 import { billAttachmentDate, billFolderPath, postedBillDate } from "@/lib/bills/date-precision";
@@ -49,8 +49,7 @@ export async function fileOlderType(
   }
 
   if (isBill) {
-    const owner = up.chosen_type as BillOwnerType;
-    if (!mayFileBill(perms, owner) || !mayFileBill(perms, "bill_inbox")) return refuse(t.photos.errors.notAuthorized, 403);
+    if (!mayFileBill(perms, "bill_inbox")) return refuse(t.photos.errors.notAuthorized, 403);
     const billDate = postedBillDate(input.billDate, input.datePrecision, todayIso());
     if (!billDate) return refuse(t.uploads.errors.dateTakenInvalid, 400);
     const { data: card, error: cardError } = await supabase.from("bills_inbox").insert({}).select("id").limit(1).returns<{ id: string }[]>();

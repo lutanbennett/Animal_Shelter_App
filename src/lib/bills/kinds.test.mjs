@@ -34,10 +34,10 @@ test("a login holding neither new bill card, nor any older one, is offered no ki
   assert.deepEqual(keys(null), []);
 });
 
-test("bills.sites alone does not open the inbox, and bills.general or bills.utilities do", () => {
+test("bills.sites alone does not open the inbox, and bills.record or bills.all do", () => {
   assert.equal(canUseBills(perms({ "bills.sites": 2 })), false);
-  assert.equal(canUseBills(perms({ "bills.general": 2 })), true);
-  assert.equal(canUseBills(perms({ "bills.utilities": 2 })), true);
+  assert.equal(canUseBills(perms({ "bills.record": 2 })), true);
+  assert.equal(canUseBills(perms({ "bills.all": 2 })), true);
 });
 
 test("Admin is offered every kind that is not archived", () => {

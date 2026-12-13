@@ -1332,27 +1332,11 @@ export const ENTRIES = {
     },
   ],
   bills: [
-    {
-      activity: "File a bill against a clinic visit",
-      needs: "bills.general",
-      device: "phone",
-      do: "Open Bills from Home, tap Add bills and take a photo. Tap the picture, type the cost, and under Likely matches tap a clinic visit.",
-      expect: "The card disappears, the waiting count goes down, and the clinic visit shows the bill photo and its cost.",
-    },
-    {
-      activity: "Add the day's bills at night, and match them",
-      needs: "bills.general",
-      device: "phone",
-      do: "Open Bills from Home, tap Add bills and choose several photos at once. On a card, type the cost and tap a likely delivery or clinic visit.",
-      expect: "Each photo is its own card and the waiting count goes up. After matching, the card disappears, the count goes down, and the delivery or visit shows the bill and its cost.",
-    },
-    {
-      activity: "Turn a bill into a new delivery",
-      needs: "bills.general",
-      device: "phone",
-      do: "On a card in Bills, type the cost and tap Record a new delivery from this bill, then record the delivery.",
-      expect: "Record a delivery opens with the cost filled in. When it is saved the bill is on that delivery and the card is gone.",
-    },
+    { activity: "Record a receipt for checking", needs: "bills.record", device: "phone", do: "Open Bills from Home, tap Add bills and take a photo. Tap the picture, type the amount and a short note, and tap Save details.", expect: "The photo waits on the Bills page with the amount and note. Nothing appears in the expense figures." },
+  ],
+  "bills-review": [
+    { activity: "Turn a recorded receipt into a bill", needs: "bills.all", device: "both", do: "Open Bills, tap a waiting picture, choose what it was for and tap Save as a bill.", expect: "The receipt leaves the list and the bill, with its photo, is on All bills." },
+    { activity: "Reject a recorded receipt", needs: "bills.all", device: "both", do: "Open Bills, tap a waiting picture, type why and tap Reject.", expect: "It leaves the list and is kept under Rejected with the reason." },
   ],
   "bills-import": [
     {
@@ -1373,7 +1357,7 @@ export const ENTRIES = {
       activity: "File a utility bill by the month it covers",
       needs: "bills.all",
       device: "phone",
-      do: "Open Bills from Home, tap a waiting bill, choose a utility type, pick the month it covers, and tap File as a utility bill.",
+      do: "Open Bills from Home, tap a waiting bill, choose a utility type, fill in the property and month, and tap Save as a bill.",
       expect: "The card disappears and the waiting count goes down. Utility bills by month shows the bill under that month.",
     },
   ],

@@ -6,6 +6,7 @@ import { checkFileSignature, formatNames } from "@/lib/uploads/file-signature";
 import { getT } from "@/lib/i18n/get-t";
 import { dbRefusal } from "@/lib/db-refusal";
 import { can, type Permissions } from "@/lib/permissions/can";
+import { canUseBills } from "@/lib/bills/access";
 import { loadPermissions } from "@/lib/permissions/load";
 import { getDriveClient, ensureBillsFolder, uploadImageToFolder } from "@/lib/google/drive";
 import { driveImageUrl } from "@/lib/google/drive-client";
@@ -15,7 +16,7 @@ import { billAttachmentDate, billFolderPath, postedBillDate, type BillDateColumn
 
 // general_bill is accepted since /bills/general shows a filed general bill with its pages and offers "add a page" (a second page can
 // arrive after the bill is filed). Before that a multi-page bill got all its pages while still a card in the Bills inbox (bill_inbox,
-// below) and recordGeneralBill moved them across. The database accepts the owner (0306, bill_owner_can) and bills.general reads it (0317).
+// below) and filing moved them across. The database accepts the owner (0306, bill_owner_can) and bills.general reads it (0317).
 export const BILL_OWNER_TYPES = ["stock_receipt", "stock_delivery", "clinic_visit", "bill_inbox", "maintenance_bill", "utility_bill", "general_bill", "bill"] as const;
 export type BillOwnerType = (typeof BILL_OWNER_TYPES)[number];
 
@@ -39,7 +40,7 @@ export function mayFileBill(perms: Permissions | null, owner: BillOwnerType): bo
   if (owner === "utility_bill") return can(perms, "bills.utilities");
   if (owner === "general_bill") return can(perms, "bills.general");
   if (owner === "bill") return can(perms, "bills.all");
-  return delivery || visits || can(perms, "maintenance.bills") || can(perms, "bills.utilities") || can(perms, "bills.general");
+  return canUseBills(perms);
 }
 
 /** Reads and checks the posted file; the response is set when it is refused. */

@@ -38,7 +38,7 @@ test("every tile a home draws has an icon", () => {
 });
 
 test("Bills, Residents, Assistant and My tasks are in the library when the role can open them, and Bills is not when it cannot", () => {
-  const withBills = as("management", { "resident.record": 1, "maintenance.bills": 2, "assistant.ask": 2, "assistant.record": 2, "recurring.do_own": 2 });
+  const withBills = as("management", { "resident.record": 1, "bills.record": 2, "assistant.ask": 2, "assistant.record": 2, "recurring.do_own": 2 });
   const got = paths(withBills);
   for (const p of ["/bills", "/residents", "/assistant", "/my"]) assert.ok(got.includes(p), p);
   assert.ok(!paths(as("second_in_command", { "resident.record": 1 })).includes("/bills"));
