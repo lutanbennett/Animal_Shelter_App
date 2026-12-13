@@ -1,8 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 (await import("node:module")).register("./test-support/resolve-hooks.mjs", import.meta.url);
-const { readSidecar, planAccounts, planMeterAccounts, billEntries, loadSql } = await import("./lib/bills-load.mjs");
+const { readSidecar, readLinesSidecar, planAccounts, planMeterAccounts, billEntries, loadSql } = await import("./lib/bills-load.mjs");
 const { parseReading } = await import("../src/lib/bills/meter-text.ts");
+const { spreadVat } = await import("../src/lib/bills/import-bill.ts");
 
 // Every name and figure here is invented.
 test("a sidecar must match the file's row count, so files from two runs cannot be mixed", () => {
@@ -64,4 +65,44 @@ test("readings: faces, two dated reads, units only, and nothing guessed", () => 
   assert.equal(parseReading("Water meter 1, 21 units").closing, null);
   assert.equal(parseReading("two months, 12 units = 1, 14 units = 2"), null);
   assert.equal(parseReading("Electricity reconnection fee"), null);
+});
+
+// ---- split lines (#blimp t27). Invented descriptions and figures. ----
+const twoLines = [{ description: "rope 2 @30 = 60", amount: 60 }, { description: "nails", amount: null }];
+
+test("the lines sidecar: read in order, refuses a row the file lacks, a position out of order and an amount that is not one", () => {
+  const ok = "row,position,description,amount\n2,1,rope,60.00\n2,2,nails,\n3,1,a,1\n";
+  const m = readLinesSidecar(ok, 2);
+  assert.deepEqual(m.get(2), [{ description: "rope", amount: 60 }, { description: "nails", amount: null }]);
+  assert.throws(() => readLinesSidecar("row,position,description,amount\n9,1,a,1\n", 2), /never mix files/);
+  assert.throws(() => readLinesSidecar("row,position,description,amount\n2,2,a,1\n", 2), /out of order/);
+  assert.throws(() => readLinesSidecar("row,position,description,amount\n2,1,a,ten\n", 2), /not an amount/);
+  assert.throws(() => readLinesSidecar("row,description\n", 2), /re-run the converter/);
+});
+
+test("a split bill: one line per item with the row's kind, no amount where none was given, and its remainder typed back", () => {
+  const [e] = billEntries([row({ supplierId: "s1" })], { noName: new Map(), vat: new Map(), lines: new Map([[2, twoLines]]) });
+  assert.deepEqual(e.p_lines.map((l) => [l.kind_id, l.description, l.amount]), [["k1", "rope 2 @30 = 60", 60], ["k1", "nails", null]]);
+  assert.equal(e.p_lines.some((l) => "vat_amount" in l), false); // no VAT stated: the kind's preset, as on one line
+  assert.deepEqual(e.restKind, { kind_id: "k1" });
+  assert.equal(e.p_bill.note, "it's"); // the note keeps the whole description, whatever the split did
+  assert.match(loadSql([e]), /was\.key = 'unallocated'/);
+});
+
+test("a split never rides on a remainder row, and lines over the bill are refused before anything is written", () => {
+  const [r] = billEntries([row({ remainder: true })], { noName: new Map(), vat: new Map(), lines: new Map([[2, twoLines]]) });
+  assert.deepEqual(r.p_lines, []);
+  assert.equal(r.restKind, undefined);
+  const over = new Map([[2, [{ description: "a", amount: 80 }, { description: "b", amount: 30 }]]]);
+  assert.throws(() => billEntries([row({})], { noName: new Map(), vat: new Map(), lines: over }), /more than the bill/);
+});
+
+test("stated VAT is spread over the priced lines and the remainder so they add up to it to the satang", () => {
+  const [e] = billEntries([row({})], { noName: new Map(), vat: new Map([[2, "7.00"]]), lines: new Map([[2, twoLines]]) });
+  assert.deepEqual(e.p_lines.map((l) => l.vat_amount ?? null), [4.2, null, 2.8]);
+  assert.equal(e.p_lines[2].is_unallocated, true);
+  // No remainder: the last priced line takes the rounding.
+  const s3 = spreadVat([{ description: "a", amount: 33.33 }, { description: "b", amount: 33.33 }, { description: "c", amount: 33.34 }], 100, 6.55);
+  assert.equal(Math.round(s3.each.reduce((n, v) => n + v * 100, 0)), 655);
+  assert.equal(s3.rest, 0);
 });

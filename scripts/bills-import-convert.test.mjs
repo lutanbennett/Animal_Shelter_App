@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { writeFileSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { convert, convertDate, convertAmount, utilityKind, utilityMonth, propertyOf, readSupplierMap, composeAccount, reviewSheets, tallyLines, classifyLocation, vehicleKind } from "./bills-import-convert.mjs";
+import { convert, convertDate, convertAmount, utilityKind, utilityMonth, propertyOf, readPlaces, patternOf, NO_PLACES_FILE, readSupplierMap, composeAccount, reviewSheets, tallyLines, classifyLocation, vehicleKind } from "./bills-import-convert.mjs";
 import { branchLabel } from "../src/lib/suppliers/locations.ts";
 
 // Every value below is invented. The real file is financial data and stays in .local/.
@@ -43,24 +43,50 @@ test("the month covered is read from the words, Buddhist era included", () => {
   assert.equal(utilityMonth("water 15 units"), null);
 });
 
+// Made-up places: the real patterns live in the private --places file (#blimp t37), never in this public repository.
+const PROPS = [[/7\/10/, "7/10 Example Road"], [/7\/1\b/, "7/1 Example Road, Sometown"], [/farm/i, "The Farm"]];
+
 test("two properties on one street stay two", () => {
-  assert.notEqual(propertyOf("125/9 Moo 12, Pa Daet"), propertyOf("125/30 Moo 12, Pa Daet"));
-  assert.equal(propertyOf("PEA office, nowhere in particular"), null);
+  assert.notEqual(propertyOf("7/1 Example Road", PROPS), propertyOf("7/10 Example Road", PROPS));
+  assert.equal(propertyOf("PEA office, nowhere in particular", PROPS), null);
+  assert.equal(propertyOf("7/1 Example Road"), null); // no list, no match
+});
+
+test("the places file: read by header name, /source/flags patterns, first match wins, place name optional", () => {
+  const dir = mkdtempSync(join(tmpdir(), "places-"));
+  const f = join(dir, "places.csv");
+  writeFileSync(f, 'place name to use,address-derived property,pattern\n,"7/10 Example Road","/7\\/10/"\nFarm house,The Farm,/farm/i\n');
+  const { properties, places } = readPlaces(f);
+  assert.equal(propertyOf("THE FARM GATE", properties), "The Farm");
+  assert.equal(propertyOf("7/10 Example Road", properties), "7/10 Example Road");
+  assert.deepEqual([...places], [["The Farm", "Farm house"]]);
+  assert.deepEqual(readPlaces(undefined), { properties: [], places: new Map() });
+  const old = join(dir, "old.csv");
+  writeFileSync(old, "address-derived property,bills,place name to use\nThe Farm,3,\n");
+  assert.throws(() => readPlaces(old), /no "pattern" column/);
+  assert.equal(patternOf("abc").flags, "");
+  assert.equal(patternOf("/abc/i").flags, "i");
+});
+
+test("a utility bill with no places file is refused with the reason, never silently unplaced", () => {
+  const rows = [HEAD, ["09/08/2024", "", "Bills", "Electricity (Jul 2024)", "7/1 Example Road", "300.00"]];
+  assert.throws(() => convert(rows), (e) => e.message === NO_PLACES_FILE);
+  assert.equal(convert(rows, { only: "general" }).stat.emitted, 0); // a general-only run needs no places file
 });
 
 test("convert: TOTAL dropped, kinds mapped, utility needs a month, supplier text kept in the note until named", () => {
   const rows = [
     HEAD,
     ["03/02/2026", "03/02/2569", "Food supplies", "Rice", "Some Shop, Town", "1,200.00"],
-    ["09/08/2024", "", "Bills", "Electricity (Jul 2024)", "125/9 Moo 12, Pa Daet", "300.00"],
+    ["09/08/2024", "", "Bills", "Electricity (Jul 2024)", "7/1 Example Road, Sometown", "300.00"],
     ["", "", "TOTAL", "", "", "1,500.00"],
   ];
-  const r = convert(rows);
+  const r = convert(rows, { properties: PROPS });
   assert.equal(r.stat.emitted, 2);
   assert.equal(r.stat.dropped, 1);
   assert.deepEqual(r.out[1], ["general", "Food", "", "", "1200.00", "2026-02-03", "", "", "Rice · Supplier: Some Shop, Town"]);
-  assert.deepEqual(r.out[2], ["utility", "Electricity", "125/9 Moo 12, Pa Daet", "", "300.00", "2024-08-09", "2024-07", "", "Electricity (Jul 2024)"]);
-  const named = convert(rows, { suppliers: new Map([["Some Shop, Town", { name: "Some Shop", location: "" }]]) });
+  assert.deepEqual(r.out[2], ["utility", "Electricity", "7/1 Example Road, Sometown", "", "300.00", "2024-08-09", "2024-07", "", "Electricity (Jul 2024)"]);
+  const named = convert(rows, { properties: PROPS, suppliers: new Map([["Some Shop, Town", { name: "Some Shop", location: "" }]]) });
   assert.deepEqual(named.out[1].slice(3, 4).concat(named.out[1][8]), ["Some Shop", "Rice"]);
 });
 
@@ -129,16 +155,16 @@ test("--only: absent writes both, general and utility each write only their own,
     HEAD,
     ["03/02/2026", "", "Food supplies", "Rice", "Some Shop", "100.00"],
     ["03/02/2026", "", "Fuel", "Diesel", "Some Shop", "200.00"],
-    ["09/08/2024", "", "Bills", "Electricity (Jul 2024)", "125/9 Moo 12, Pa Daet", "300.00"],
+    ["09/08/2024", "", "Bills", "Electricity (Jul 2024)", "7/1 Example Road, Sometown", "300.00"],
     ["", "", "TOTAL", "", "", "600.00"],
   ];
-  const both = convert(rows);
+  const both = convert(rows, { properties: PROPS });
   assert.deepEqual([both.stat.general, both.stat.utility, both.stat.heldBack], [2, 1, 0]);
   const gen = convert(rows, { only: "general" });
   assert.deepEqual([gen.stat.general, gen.stat.utility, gen.stat.heldBack, gen.out.length - 1], [2, 0, 1, 2]);
   assert.ok(gen.out.slice(1).every((r) => r[0] === "general"));
   assert.equal(gen.placeCount.size, 0);
-  const util = convert(rows, { only: "utility" });
+  const util = convert(rows, { properties: PROPS, only: "utility" });
   assert.deepEqual([util.stat.general, util.stat.utility, util.stat.heldBack, util.out.length - 1], [0, 1, 2, 1]);
   assert.equal(util.out[1][0], "utility");
   assert.equal(util.supplierCount.size, 0);
@@ -237,4 +263,64 @@ test("the supplier map's kind column must agree across every spelling of one sup
   const map = join(dir, "suppliers.csv");
   writeFileSync(map, "location,supplier name,supplier location,kind\r\nHospital A,Some Hospital,,Vet appointment\r\nHosp. A,Some Hospital,,\r\n");
   assert.throws(() => readSupplierMap(map), /different "kind"/);
+});
+
+// ---- the description splitter (#blimp t27). Every description here is invented. ----
+import { splitDescription, itemAmount, SPLIT_CATEGORIES } from "./lib/bills-split.mjs";
+const lines = (d, cat = "Food supplies", total = "1000.00") => splitDescription(d, cat, total)?.lines.map((l) => [l.description, l.amount]) ?? null;
+
+test("split by category: a list of items splits; utility, fuel and police-protection bills never do, commas or not", () => {
+  const list = "Kibble 2 @100 = 200; cat litter 150";
+  assert.deepEqual(lines(list), [["Kibble 2 @100 = 200", 200], ["cat litter 150", 150]]);
+  for (const cat of ["Meds & medical supplies", "Building & hardware", "General supplies", "Vehicle"]) assert.ok(lines(list, cat));
+  for (const cat of ["Bills", "Fuel", "Police protection", "Unclassified"]) assert.equal(lines(list, cat), null);
+  assert.equal(lines("Electricity (Jan 2025), meter 100 to 150, 50 units", "Bills"), null);
+  assert.equal(SPLIT_CATEGORIES.size, 5);
+});
+
+test("a line with no money figure gets no amount, never 0", () => {
+  assert.deepEqual(lines("rope, nails, glue"), [["rope", null], ["nails", null], ["glue", null]]);
+  assert.equal(itemAmount("bandage 10 @5"), null); // a quantity and a price each is not worked out
+  assert.equal(itemAmount("bandage 1 @5"), 5); // one of a thing is its price
+  assert.equal(itemAmount("Receipt No. 123456"), null);
+  assert.equal(itemAmount("pills x 7.00"), null);
+  assert.equal(itemAmount("vet fee 1,200.50"), 1200.5);
+  assert.equal(itemAmount("drip 20 bags @62 = 1,240"), 1240);
+});
+
+test("lines never add up to more than the bill: a receipt with a discount off the whole keeps its lines, unpriced", () => {
+  const r = splitDescription("Kibble 2 @100 = 200; treats 1 @50 = 50; less member 25", "Food supplies", "225.00");
+  assert.deepEqual(r.lines.map((l) => [l.description, l.amount]), [["Kibble 2 @100 = 200", null], ["treats 1 @50 = 50", null]]);
+  assert.equal(r.unpriced, true);
+  // Exactly the total, and short of it, both keep their figures (save_bill makes the Unallocated line for the shortfall).
+  assert.equal(splitDescription("a 10; b 20", "Food supplies", "30.00").unpriced, false);
+  assert.deepEqual(lines("a 10; b 20", "Food supplies", "50.00"), [["a", 10], ["b", 20]].map(([d, n]) => [d + " " + n, n]));
+});
+
+test("what is not an item stays out of the lines: totals, discounts, VAT, a label before the list, a date remark", () => {
+  assert.deepEqual(lines("Dog Rex: hospital fee 200; lab 300; subtotal 500; VAT 32.71"), [["hospital fee 200", 200], ["lab 300", 300]]);
+  assert.deepEqual(lines("Animal feed, cat litter - Brand A 2 @50 = 100, litter 3 @20 = 60"), [["Brand A 2 @50 = 100", 100], ["litter 3 @20 = 60", 60]]);
+  assert.deepEqual(lines("soap 20; mop 80. Date: written as illegible, torn, faded"), [["soap 20", 20], ["mop 80", 80]]);
+});
+
+test("one receipt with one total is one item, and separators inside a figure, a name or brackets do not split", () => {
+  // Two parts, one "=": the 200 is inside the 2,100, so splitting would count it twice.
+  assert.equal(lines("hospital 200, lab 1,900 = 2,100"), null);
+  assert.deepEqual(lines("No. 1 dog A hospital 200, lab 1,900 = 2,100; No. 2 dog B hospital 200, lab 1,900 = 2,100", "Meds & medical supplies", "4200.00"), [
+    ["No. 1 dog A hospital 200, lab 1,900 = 2,100", 2100],
+    ["No. 2 dog B hospital 200, lab 1,900 = 2,100", 2100],
+  ]);
+  assert.equal(lines("cat/dog food 1,240"), null);
+  assert.equal(lines("bandage (small, sterile) 40"), null);
+  assert.deepEqual(lines("tape 30 + gauze 45"), [["tape 30", 30], ["gauze 45", 45]]);
+  assert.deepEqual(lines("syringes 2 x 10.00 = 20.00 + thermometer 1 x 45.00, paid by card"), [["syringes 2 x 10.00 = 20.00", 20], ["thermometer 1 x 45.00", 45]]);
+});
+
+test("convert: the lines ride beside the file and the note keeps the whole description", () => {
+  const desc = "Kibble 2 @100 = 200; cat litter 150";
+  const r = convert([HEAD, ["03/02/2026", "", "Food supplies", desc, "", "400.00"], ["03/02/2026", "", "Fuel", "Diesel, full tank", "", "500.00"]]);
+  assert.equal(r.out[1][8], desc);
+  assert.deepEqual(r.billLines[0], [{ description: "Kibble 2 @100 = 200", amount: 200 }, { description: "cat litter 150", amount: 150 }]);
+  assert.deepEqual(r.billLines[1], []);
+  assert.deepEqual([r.stat.split.bills, r.stat.split.lines, r.stat.split.priced, r.stat.split.utility], [1, 2, 2, 0]);
 });

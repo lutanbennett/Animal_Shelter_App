@@ -22,8 +22,14 @@
  *   <out>.review.xlsx      two sheets to review before anything is created: Suppliers, and Supplier locations (with "written as")
  *   <out>.no-name.csv     one row per import row (row = the import file's own line number): no_name_on_receipt true/false, for load-bills.mjs
  *   <out>.vat.csv         the same, for the VAT the receipt STATES (vat_amount, blank when none); amount stays the gross
- *   <out>.places.csv       each own-property address found on a utility bill, with its count and the place name to use
- *                          (blank = the address itself); same round trip with --places
+ *   <out>.lines.csv       the bill's lines split out of its description (row, position, description, amount; blank amount = not
+ *                          priced), only for the categories that are lists of items (scripts/lib/bills-split.mjs, #blimp t27).
+ *                          A row with no lines here stays one line. The note keeps the whole description either way.
+ *   <out>.places.csv       each own property found on a utility bill, with its count (a report: names are set in the --places file)
+ *
+ * --places is the PRIVATE file of the shelter's own properties (#blimp t37): columns "pattern", "address-derived property" and,
+ * optionally, "place name to use" (readPlaces). No address is kept in this public script. Without it a run that includes utility
+ * bills stops with a message (NO_PLACES_FILE); --only general needs none. The file lives in the main checkout's gitignored .local/.
  *
  * THE DATA IS FINANCIAL AND THE REPO IS PUBLIC: nothing here prints a supplier, an amount or a description to the console.
  * docs/decisions/2026-12-11-bills-import-file-conversion.md records the mapping and why.
@@ -33,6 +39,7 @@ import ExcelJS from "exceljs";
 import { decodeUtf8Csv, parseCsv } from "../src/lib/csv-read.ts";
 import { branchLabel } from "../src/lib/suppliers/locations.ts";
 import { vatCheck } from "../src/lib/bills/vat.ts";
+import { splitDescription } from "./lib/bills-split.mjs";
 
 const IMPORT_COLUMNS = ["destination", "kind", "place", "account", "amount", "date", "covers_month", "photo_filename", "description"];
 
@@ -147,19 +154,54 @@ export function utilityMonth(description) {
   return null;
 }
 
-/** The shelter's own properties, found from the address text on a utility bill. Names are placeholders: the Director names them. */
-const PROPERTIES = [
-  [/125\/30/, "125/30 Moo 12, Pa Daet"],
-  [/125\/9\b/, "125/9 Moo 12, Pa Daet"],
-  [/\b40 (?:Moo|M\.) ?5|Nam Bo Luang/i, "40 Moo 5, Nam Bo Luang"],
-  [/Huai Kaeo/i, "Ban Huai Kaeo"],
-  [/Don Pao|dog farm|\bMoo 1,|\bM\.1 /i, "Don Pao, Mae Wang"],
-  [/Nong Ha/i, "Ban Nong Ha"],
-];
-export function propertyOf(location) {
-  for (const [re, name] of PROPERTIES) if (re.test(location)) return name;
+/**
+ * The shelter's own properties, found from the address text on a utility bill. NO REAL ADDRESS LIVES IN THIS PUBLIC SCRIPT (#blimp t37):
+ * the patterns come from the private --places file, read by readPlaces(). `properties` is [[RegExp, property name], ...], first match wins.
+ */
+export function propertyOf(location, properties = []) {
+  for (const [re, name] of properties) if (re.test(location)) return name;
   return null;
 }
+
+/** "/the farm/i" -> /the farm/i; a bare "the farm" -> /the farm/ (no flags). */
+export function patternOf(text) {
+  const m = /^\/(.*)\/([a-z]*)$/.exec(text.trim());
+  return m ? new RegExp(m[1], m[2]) : new RegExp(text.trim());
+}
+
+/**
+ * The private places file (gitignored, beside the shelter's own data), read BY HEADER NAME:
+ *   pattern                  a regular expression for the address text, as /source/flags or bare source
+ *   address-derived property the property's name (what the report and .places.csv count)
+ *   place name to use        optional: the premises name to write instead (blank = the property name)
+ * Rows are tried in file order. Returns { properties, places } for convert(). No path gives none; convert() then refuses a utility row.
+ */
+export function readPlaces(path) {
+  const properties = [];
+  const places = new Map();
+  if (!path) return { properties, places };
+  const [head, ...rest] = readCsv(path);
+  const names = head.map((h) => h.trim().toLowerCase());
+  const at = (n, need) => {
+    const i = names.indexOf(n);
+    if (i < 0 && need) throw new Error(`${path}: no "${n}" column (found: ${head.join(", ")}). The places file holds the address patterns: see readPlaces() in scripts/bills-import-convert.mjs`);
+    return i;
+  };
+  const [cPat, cProp, cUse] = [at("pattern", true), at("address-derived property", true), at("place name to use", false)];
+  for (const r of rest) {
+    const pat = r[cPat]?.trim();
+    const prop = r[cProp]?.trim();
+    if (!pat || !prop) continue;
+    properties.push([patternOf(pat), prop]);
+    const use = cUse >= 0 ? r[cUse]?.trim() : "";
+    if (use) places.set(prop, use);
+  }
+  if (!properties.length) throw new Error(`${path}: no filled rows (a pattern and a property on each)`);
+  return { properties, places };
+}
+
+/** Said when a utility bill meets an empty property list, rather than silently placing nothing. */
+export const NO_PLACES_FILE = "utility bills need the private --places file (pattern, address-derived property, place name to use): none was given, so no bill could be placed. Pass --places <file>, or --only general.";
 
 // ---- writing ---------------------------------------------------------------------------------------------------------
 
@@ -235,15 +277,7 @@ export function statedVat(description) {
   return m ? m[1].replace(/,/g, "") : null;
 }
 
-/** A map file: any number of columns, the first is the text found, the last is what to use. Blank = leave as is. */
-function readMap(path) {
-  const map = new Map();
-  if (!path) return map;
-  for (const r of readCsv(path).slice(1)) if (r[0] && r[r.length - 1]?.trim()) map.set(r[0], r[r.length - 1].trim());
-  return map;
-}
-
-export function convert(rows, { suppliers = new Map(), places = new Map(), only } = {}) {
+export function convert(rows, { suppliers = new Map(), places = new Map(), properties = [], only } = {}) {
   if (only !== undefined && only !== "general" && only !== "utility") throw new Error(`--only takes general or utility, not "${only}"`);
   const header = rows[0].map((h) => h.trim());
   const col = (name) => {
@@ -258,8 +292,10 @@ export function convert(rows, { suppliers = new Map(), places = new Map(), only 
   const noNameFlags = [];
   /** Parallel again: the VAT the receipt states for that row ("" = none), kept beside the file for the same reason. */
   const vats = [];
+  /** Parallel again: the lines split out of the description ([] = stays one line). The import file has no column for them. */
+  const billLines = [];
   const unplaced = [["line", "problem", "date", "category", "amount", "description", "location"]];
-  const stat = { named: 0, noName: 0, untagged: 0, read: 0, dropped: 0, emitted: 0, utility: 0, general: 0, byKind: {}, byDate: {}, covers: {}, problems: {}, unplacedProperty: 0, heldBack: 0, noSupplierName: 0, kindFromSupplier: 0, totalRows: 0, supplierKinds: {}, vat: { stated: 0, agrees: 0, differs: 0, impossible: 0 } };
+  const stat = { named: 0, noName: 0, untagged: 0, read: 0, dropped: 0, emitted: 0, utility: 0, general: 0, byKind: {}, byDate: {}, covers: {}, problems: {}, unplacedProperty: 0, heldBack: 0, noSupplierName: 0, kindFromSupplier: 0, totalRows: 0, supplierKinds: {}, vat: { stated: 0, agrees: 0, differs: 0, impossible: 0 }, split: { bills: 0, lines: 0, priced: 0, unpriced: 0, utility: 0, hist: {} } };
   const bump = (o, k) => (o[k] = (o[k] ?? 0) + 1);
   const supplierCount = new Map();
   const placeCount = new Map();
@@ -298,7 +334,8 @@ export function convert(rows, { suppliers = new Map(), places = new Map(), only 
         kind = UTILITIES;
         problem("utility bill whose type (electricity or water) cannot be read");
       }
-      const prop = propertyOf(location);
+      if (!properties.length) throw new Error(NO_PLACES_FILE);
+      const prop = propertyOf(location, properties);
       if (prop) {
         place = places.get(prop) ?? prop;
         placeCount.set(prop, (placeCount.get(prop) ?? 0) + 1);
@@ -343,6 +380,16 @@ export function convert(rows, { suppliers = new Map(), places = new Map(), only 
       stat.vat[expect !== null && Math.abs(expect - Number(said)) < 0.005 ? "agrees" : "differs"]++;
     }
     vats.push(said && Number(said) <= Number(amount) ? said : "");
+    const split = splitDescription(description, category, amount);
+    billLines.push(split?.lines ?? []);
+    if (split) {
+      stat.split.bills++;
+      stat.split.lines += split.lines.length;
+      stat.split.priced += split.lines.filter((l) => l.amount != null).length;
+      if (split.unpriced) stat.split.unpriced++;
+      if (destination === "utility") stat.split.utility++; // never, by construction: the guard in the report
+      bump(stat.split.hist, split.lines.length >= 6 ? "6+" : String(split.lines.length));
+    }
     bump(stat.byKind, `${destination}: ${kind}`);
     stat[destination]++;
     stat.emitted++;
@@ -351,7 +398,7 @@ export function convert(rows, { suppliers = new Map(), places = new Map(), only 
     const note = [description, kept && (destination === "utility" ? "Property: " : "Supplier: ") + kept].filter(Boolean).join(" · ");
     out.push([destination, kind, place, account, amount, date.text, covers, "", note]);
   });
-  return { out, noNameFlags, vats, unplaced, stat, supplierCount, placeCount, billsOf: supplierBills(supplierCount, suppliers) };
+  return { out, noNameFlags, vats, billLines, unplaced, stat, supplierCount, placeCount, billsOf: supplierBills(supplierCount, suppliers) };
 }
 
 // ---- what the Location column held -------------------------------------------------------------------------------------
@@ -472,9 +519,17 @@ if (process.argv[1]?.endsWith("bills-import-convert.mjs")) {
   } else {
   const [input, output] = files;
   const only = onlyArg;
-  const r = convert(readCsv(input), { suppliers: readSupplierMap(flag("--suppliers")), places: readMap(flag("--places")), only });
+  let r;
+  try {
+    r = convert(readCsv(input), { suppliers: readSupplierMap(flag("--suppliers")), ...readPlaces(flag("--places")), only });
+  } catch (e) {
+    console.error(String(e.message ?? e));
+    process.exitCode = 2;
+  }
+  if (r) {
   writeFileSync(output, toCsv(r.out));
   writeFileSync(output + ".no-name.csv", toCsv([["row", "no_name_on_receipt"], ...r.noNameFlags.map((f, i) => [String(i + 2), f ? "true" : "false"])]));
+  writeFileSync(output + ".lines.csv", toCsv([["row", "position", "description", "amount"], ...r.billLines.flatMap((ls, i) => ls.map((l, j) => [String(i + 2), String(j + 1), l.description, l.amount == null ? "" : l.amount.toFixed(2)]))]));
   writeFileSync(output + ".vat.csv", toCsv([["row", "vat_amount"], ...r.vats.map((v, i) => [String(i + 2), v])]));
   writeFileSync(output + ".unplaced.csv", toCsv(r.unplaced));
   writeFileSync(output + ".suppliers.csv", toCsv([["location", "bills", "supplier name", "supplier location", "branch code", "suburb"], ...[...r.supplierCount].sort((a, b) => b[1] - a[1]).map(([k, n]) => [k, String(n), "", "", "", ""])]));
@@ -492,10 +547,13 @@ if (process.argv[1]?.endsWith("bills-import-convert.mjs")) {
     `non-utility bills whose kind came from the supplier map's "kind" column: ${s.kindFromSupplier}`,
     `non-utility bills with a supplier text and no supplier name yet: ${s.noSupplierName} (${r.supplierCount.size} distinct texts)`,
     `VAT the receipts state: ${s.vat.stated} rows (${s.vat.agrees} agree with gross x 7/107 to the satang, ${s.vat.differs} differ and are written as stated; ${s.vat.impossible} state more than the bill and are left out)`,
+    `bills split into lines from their description: ${s.split.bills} (${s.split.lines} lines, ${s.split.priced} with an amount; ${s.split.unpriced} bills whose item figures came to more than the bill, so their lines carry none; utility bills split: ${s.split.utility})`,
+    "lines per split bill: " + JSON.stringify(s.split.hist),
     "problems: " + JSON.stringify(s.problems, null, 1),
     ...tallyLines(s, review, r.supplierCount),
   ];
   writeFileSync(output + ".report.txt", lines.join("\n") + "\n");
   console.log(lines.join("\n"));
+  }
 }
 }
