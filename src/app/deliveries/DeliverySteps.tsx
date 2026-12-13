@@ -17,7 +17,9 @@ import {
 } from "@/lib/management/stock-receipts";
 import { MedicationLabelThumb } from "@/components/MedicationLabelThumb";
 import { useWriteCall } from "@/lib/use-write-form";
-import { recordDelivery, type BillTotals } from "./actions";
+import { recordDelivery } from "./actions";
+import type { BillTotals } from "@/lib/management/delivery-money";
+import { fileInvoicePhotos } from "./invoice-photos";
 import { BillTotalsLine } from "./BillTotalsLine";
 import { BillPhotoField } from "@/components/BillPhotoField";
 import { useDeferredUploads } from "@/components/DeferredUploads";
@@ -53,6 +55,7 @@ export function DeliverySteps({
   countDays,
   suppliers,
   billCost,
+  reviews,
 }: {
   initialKind: DeliveryKind;
   today: string;
@@ -61,6 +64,8 @@ export function DeliverySteps({
   suppliers: { id: string; name: string }[];
   /** A card in the bills inbox this delivery is being recorded from; its photos move onto the delivery. */
   billCost?: string;
+  /** The login enters bills (bills.all), so an invoice typed here is a bill at once. */
+  reviews: boolean;
 }) {
   const { t, locale } = useI18n();
   const d = t.deliveries;
@@ -170,6 +175,7 @@ export function DeliverySteps({
         note,
         deliveryId,
         amount,
+        hasPhoto: bill.queued.length > 0,
       }, requestId));
       if (!result.ok) {
         setError(result.error);
@@ -177,11 +183,7 @@ export function DeliverySteps({
       }
 
       // The bill: photos picked here are filed on it.
-      let billNote = "";
-      if (result.deliveryId && bill.queued.length > 0) {
-        const filed = await bill.upload(`/api/bills/stock_delivery/${result.deliveryId}`);
-        if (filed.failed) billNote = t.bills.photo.failed;
-      }
+      const billNote = await fileInvoicePhotos(t, result.invoice, bill);
       setDeliveryId(result.deliveryId ?? null);
       setTotals(result.totals ?? null);
       bill.reset();
@@ -576,7 +578,7 @@ export function DeliverySteps({
               onChange={(e) => setAmount(e.target.value)}
               className={inputClass}
             />
-            <span className="text-xs font-normal">{d.form.billTotalHint}</span>
+            <span className="text-xs font-normal">{reviews ? d.form.invoiceBilled : d.form.invoiceWaits}</span>
           </label>
           <BillPhotoField uploads={bill} />
           <label className="flex flex-col gap-1 text-sm font-medium text-muted">

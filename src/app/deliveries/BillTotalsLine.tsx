@@ -2,12 +2,11 @@
 
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { formatBahtExact } from "@/lib/format";
-import type { BillTotals } from "./actions";
+import type { BillTotals } from "@/lib/management/delivery-money";
 
 /**
- * A bill's printed amount against its items added up (stock_delivery_totals, 0308). It informs and never refuses: a
- * bill that does not add up is saved all the same, because the shop's arithmetic, a discount or a delivery charge can be
- * the reason, and the person standing there knows which.
+ * A delivery's invoice against its items added up (delivery_money, 0530), and where that invoice is. It informs and
+ * never refuses: a shop's arithmetic, a discount or a delivery charge can be why it does not add up.
  */
 export function BillTotalsLine({ totals }: { totals: BillTotals | null }) {
   const { t, locale } = useI18n();
@@ -34,6 +33,7 @@ export function BillTotalsLine({ totals }: { totals: BillTotals | null }) {
   return (
     <p role="status" className="text-sm text-foreground">
       <span className="font-medium">{parts.join(" · ")}</span>
+      {totals.state && <span className="ml-2 text-muted">{totals.state === "billed" ? b.stateBilled : b.stateWaiting}</span>}
       {verdict && <span className={`ml-2 ${tone}`}>{verdict}</span>}
     </p>
   );
