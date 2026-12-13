@@ -63,6 +63,8 @@ const th: Dictionary = {
   },
   // Refusals a database function raises as a KEY (src/lib/db-refusal.ts). UNREVIEWED Thai, as the rest of the app.
   refusals: {
+    "bill.kind_cycle": () => "ประเภทไม่สามารถอยู่ใต้ตัวเองหรือใต้สิ่งที่อยู่ข้างในได้",
+    "bill.kind_parent_unknown": () => "เลือกประเภทที่ยังอยู่ในรายการเพื่อใส่ประเภทนี้ไว้ใต้",
     "bill.vat_on_exempt_line": () => "รายการที่ระบุว่าไม่มี VAT ใส่ยอด VAT ไม่ได้",
     "bill.vat_over_price": () => "VAT ของรายการมากกว่าราคาของรายการไม่ได้",
     "bill.vat_not_reconciled": () => "VAT ของรายการไม่ตรงกับ VAT ในใบเสร็จ กรุณาตรวจทีละรายการ",
@@ -4654,6 +4656,10 @@ const th: Dictionary = {
         label: "ชื่อประเภท",
         under: "อยู่ใต้",
         topLevel: "อยู่ลำพัง",
+        moveHint: "เปลี่ยนตำแหน่งของประเภทเพื่อจัดเข้ากลุ่มหรือนำออกจากกลุ่มได้ บิลจะไม่ถูกแก้ไขและย้ายกลับได้ บิลเก่าจะแสดงในรายงานตามกลุ่มใหม่",
+        behaviour: "บิลประเภทนี้ต้องกรอก",
+        behaviourSame: "เหมือนกลุ่มของมัน หรือแบบฟอร์มธรรมดา",
+        behaviours: { visit: "สัตว์และการพบสัตวแพทย์", delivery: "แบบฟอร์มธรรมดา สำหรับของที่ส่งมา", job: "งานซ่อมบำรุง", utility: "สถานที่และเดือนที่เรียกเก็บ", general: "แบบฟอร์มธรรมดา" },
         add: "เพิ่มประเภท",
         vat: "ภาษีมูลค่าเพิ่ม",
         vatChoose: "เลือก…",

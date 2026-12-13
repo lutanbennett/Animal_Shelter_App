@@ -6,10 +6,13 @@ import { ActionButton } from "@/components/ActionButton";
 import { ACTION_ICONS } from "@/components/hub-icons";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { useWriteCall } from "@/lib/use-write-form";
+import { descendantIds, treeOrder } from "@/lib/bills/kind-tree";
+import { KIND_ROUTES, type KindRoute } from "@/lib/bills/kinds";
 import { groupUnmatched, type MatchGroup } from "@/lib/suppliers/match-groups";
 import {
   addKind,
   addPremises,
+  moveKind,
   renameKind,
   setKindVatRule,
   matchAccountsToBranch,
@@ -349,7 +352,7 @@ function AccountForm({ row, premises, kinds, branches }: { row: AccountRow | nul
   const branchOptions = branches.filter((x) => !x.archived || x.id === supplierLocationId);
   // A retired place or kind is still shown on the account that has it, but is not offered to a new choice.
   const placeOptions = premises.filter((p) => !p.archived || p.id === premisesId);
-  const kindOptions = kinds.filter((k) => !k.archived || k.id === kindId);
+  const kindOptions = treeOrder(kinds).filter((k) => !k.archived || k.id === kindId);
   const body = (
     <>
       <div className="flex flex-wrap items-end gap-3">
@@ -398,7 +401,7 @@ function AccountForm({ row, premises, kinds, branches }: { row: AccountRow | nul
             <option value="">{s.accounts.anyKind}</option>
             {kindOptions.map((k) => (
               <option key={k.id} value={k.id}>
-                {k.parentId ? "– " : ""}
+                {"– ".repeat(k.depth)}
                 {k.label}
               </option>
             ))}
@@ -458,10 +461,8 @@ function KindsList({ rows }: { rows: KindRow[] }) {
   const [label, setLabel] = useState("");
   const [parentId, setParentId] = useState("");
   const [vatRule, setVatRule] = useState("");
-  const tops = rows.filter((k) => !k.parentId && !k.archived);
-  const ordered = rows
-    .filter((k) => !k.parentId)
-    .flatMap((k) => [k, ...rows.filter((c) => c.parentId === k.id)]);
+  const [behaviour, setBehaviour] = useState<KindRoute | "">("");
+  const ordered = treeOrder(rows);
   return (
     <section className="flex flex-col gap-3">
       <p className="max-w-3xl text-sm text-muted">{s.kinds.hint}</p>
@@ -470,11 +471,12 @@ function KindsList({ rows }: { rows: KindRow[] }) {
         onSubmit={(e) => {
           e.preventDefault();
           run(
-            () => addWrite((id) => addKind(label, parentId, vatRule, id)),
+            () => addWrite((id) => addKind(label, parentId, vatRule, id, behaviour || undefined)),
             () => {
               setLabel("");
               setParentId("");
               setVatRule("");
+              setBehaviour("");
             },
           );
         }}
@@ -487,9 +489,23 @@ function KindsList({ rows }: { rows: KindRow[] }) {
           {s.kinds.under}
           <select value={parentId} onChange={(e) => setParentId(e.target.value)} className={`${inputClass} w-56`}>
             <option value="">{s.kinds.topLevel}</option>
-            {tops.map((k) => (
-              <option key={k.id} value={k.id}>
-                {k.label}
+            {ordered
+              .filter((k) => !k.archived)
+              .map((k) => (
+                <option key={k.id} value={k.id}>
+                  {"– ".repeat(k.depth)}
+                  {k.label}
+                </option>
+              ))}
+          </select>
+        </label>
+        <label className="flex flex-col gap-1 text-sm font-medium text-muted">
+          {s.kinds.behaviour}
+          <select name="kind-behaviour" value={behaviour} onChange={(e) => setBehaviour(e.target.value as KindRoute | "")} className={`${inputClass} w-64`}>
+            <option value="">{s.kinds.behaviourSame}</option>
+            {KIND_ROUTES.map((v) => (
+              <option key={v} value={v}>
+                {s.kinds.behaviours[v]}
               </option>
             ))}
           </select>
@@ -510,16 +526,17 @@ function KindsList({ rows }: { rows: KindRow[] }) {
         </ActionButton>
       </form>
       <Message error={error} />
+      <p className="max-w-3xl text-sm text-muted">{s.kinds.moveHint}</p>
       <ul className="flex flex-col gap-2">
         {ordered.map((k) => (
-          <KindItem key={k.id} row={k} />
+          <KindItem key={k.id} row={k} depth={k.depth} all={ordered} />
         ))}
       </ul>
     </section>
   );
 }
 
-function KindItem({ row }: { row: KindRow }) {
+function KindItem({ row, depth, all }: { row: KindRow; depth: number; all: (KindRow & { depth: number })[] }) {
   const { t } = useI18n();
   const s = t.bills.settings;
   const { run, pending, error } = useRun();
@@ -527,12 +544,38 @@ function KindItem({ row }: { row: KindRow }) {
   const saveWrite = useWriteCall();
   const archiveWrite = useWriteCall();
   const [label, setLabel] = useState(row.label);
+  const moveWrite = useWriteCall();
+  // Never itself or anything under it: the database refuses those, and this keeps them off the list.
+  const below = descendantIds(all, row.id);
+  const groups = all.filter((k) => k.id !== row.id && !below.has(k.id) && (!k.archived || k.id === row.parentId));
   return (
-    <li className={`flex flex-col gap-2 rounded border border-border bg-surface p-3 ${row.parentId ? "ml-6" : ""} ${row.archived ? "opacity-60" : ""}`}>
+    <li style={{ marginLeft: `${depth * 1.5}rem` }} className={`flex flex-col gap-2 rounded border border-border bg-surface p-3 ${row.archived ? "opacity-60" : ""}`}>
       <div className="flex flex-wrap items-end gap-3">
         <label className="flex flex-col gap-1 text-sm font-medium text-muted">
           {s.kinds.label}
           <input value={label} onChange={(e) => setLabel(e.target.value)} className={`${inputClass} w-64`} />
+        </label>
+        <label className="flex flex-col gap-1 text-sm font-medium text-muted">
+          {s.kinds.under}
+          <select
+            name="kind-parent"
+            aria-label={`${s.kinds.under}: ${row.label}`}
+            value={row.parentId ?? ""}
+            disabled={pending}
+            onChange={(e) => {
+              const to = e.target.value;
+              run(() => moveWrite((id) => moveKind(row.id, to, id)));
+            }}
+            className={`${inputClass} w-56`}
+          >
+            <option value="">{s.kinds.topLevel}</option>
+            {groups.map((k) => (
+              <option key={k.id} value={k.id}>
+                {"– ".repeat(k.depth)}
+                {k.label}
+              </option>
+            ))}
+          </select>
         </label>
         <label className="flex flex-col gap-1 text-sm font-medium text-muted">
           {s.kinds.vat}

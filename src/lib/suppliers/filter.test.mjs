@@ -15,10 +15,10 @@ test("search reaches the supplier and every branch, all words", () => {
 });
 
 const options = [
-  { id: "util", label: "Utilities", child: false },
-  { id: "power", label: "Electricity", child: true },
-  { id: "water", label: "Water", child: true },
-  { id: "food", label: "Food", child: false },
+  { id: "util", label: "Utilities", depth: 0 },
+  { id: "power", label: "Electricity", depth: 1 },
+  { id: "water", label: "Water", depth: 1 },
+  { id: "food", label: "Food", depth: 0 },
 ];
 
 test("nothing declared matches every kind", () => {
@@ -31,4 +31,11 @@ test("a parent covers its children and a child counts for its parent", () => {
   assert.ok(!matchesKind({ kind_ids: ["power"] }, relatedKinds(options, "water")));
   assert.ok(!matchesKind({ kind_ids: ["food"] }, relatedKinds(options, "util")));
   assert.ok(matchesKind({ kind_ids: ["food"] }, null));
+});
+
+test("three levels: every group above and everything below", () => {
+  const deep = [{ id: "ops", label: "Ops", depth: 0 }, { id: "med", label: "Medical", depth: 1 }, { id: "drugs", label: "Drugs", depth: 2 }, { id: "food", label: "Food", depth: 1 }, { id: "x", label: "X", depth: 0 }];
+  assert.deepEqual([...relatedKinds(deep, "drugs")].sort(), ["drugs", "med", "ops"]);
+  assert.deepEqual([...relatedKinds(deep, "med")].sort(), ["drugs", "med", "ops"]);
+  assert.deepEqual([...relatedKinds(deep, "food")].sort(), ["food", "ops"]);
 });

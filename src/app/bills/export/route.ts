@@ -5,6 +5,7 @@ import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
 import { todayIso } from "@/lib/format";
 import { allRows, billsCsv, csvResponse, type BillLine } from "@/lib/bills/export";
+import { labelPath } from "@/lib/bills/kind-tree";
 
 /**
  * GET ?list=bills|utilities: the bills as a spreadsheet, one row per bill LINE, in the same shape as the Expenses file.
@@ -50,6 +51,7 @@ export async function GET(request: Request) {
       ),
     ]);
     const kind = new Map(kinds.map((k) => [k.id, k]));
+    const tree = kinds.map((k) => ({ id: k.id, label: k.label, parentId: k.parent_id }));
     const lines = rows.map((r): BillLine => {
       const k = kind.get(r.kind_id);
       const b = r.bills;
@@ -57,7 +59,7 @@ export async function GET(request: Request) {
       return {
         date: b.bill_date ?? (precision === "month" ? (b.bill_period?.slice(0, 7) ?? "") : precision === "year" ? (b.bill_period?.slice(0, 4) ?? "") : ""),
         datePrecision: precision,
-        parentType: (k?.parent_id && kind.get(k.parent_id)?.label) || "",
+        parentType: labelPath(tree, r.kind_id).slice(0, -1).join(" › "),
         type: k?.label ?? "",
         source: sources.general_bill,
         coversMonth: r.covers_month?.slice(0, 7) ?? "",

@@ -19,7 +19,7 @@ export function SupplierKindsPicker({ options, value, onChange }: { options: Sup
       </summary>
       <div className="mt-1 flex max-h-64 flex-col overflow-y-auto rounded border border-border bg-surface p-2">
         {options.map((o) => (
-          <label key={o.id} className={`flex min-h-11 items-center gap-2 text-foreground md:min-h-8 ${o.child ? "pl-5" : ""}`}>
+          <label key={o.id} className={`flex min-h-11 items-center gap-2 text-foreground md:min-h-8`} style={{ paddingLeft: `${o.depth * 1.25}rem` }}>
             <input
               type="checkbox"
               name="kindIds"

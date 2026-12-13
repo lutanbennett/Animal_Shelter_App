@@ -34,22 +34,19 @@ export function matchesSearch(supplier: SearchableSupplier, query: string): bool
   return words.every((word) => haystack.includes(word));
 }
 
-/** The chosen kind with what it belongs to (a child's parent) or what belongs to it (a parent's children). */
+/** The chosen kind with every group it sits in and everything under it. */
 export function relatedKinds(options: SupplierKindOption[], kindId: string): Set<string> {
   const related = new Set([kindId]);
   const at = options.findIndex((o) => o.id === kindId);
   if (at < 0) return related;
-  // Options are ordered parent first, then its children (loadSupplierKindOptions).
-  if (options[at].child) {
-    for (let i = at - 1; i >= 0; i--) {
-      if (!options[i].child) {
-        related.add(options[i].id);
-        break;
-      }
+  // Options are in tree order (loadSupplierKindOptions): the groups above are the nearest shallower ones before it.
+  for (let i = at - 1, depth = options[at].depth; i >= 0 && depth > 0; i--) {
+    if (options[i].depth < depth) {
+      related.add(options[i].id);
+      depth = options[i].depth;
     }
-  } else {
-    for (let i = at + 1; i < options.length && options[i].child; i++) related.add(options[i].id);
   }
+  for (let i = at + 1; i < options.length && options[i].depth > options[at].depth; i++) related.add(options[i].id);
   return related;
 }
 

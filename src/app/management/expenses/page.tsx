@@ -5,7 +5,8 @@ import { formatBaht, formatDate, formatMonth, todayIso } from "@/lib/format";
 import { driveImageUrl } from "@/lib/google/drive-client";
 import { requirePermission } from "@/lib/permissions/require";
 import { expenseYear } from "@/lib/bills/expense-year";
-import { groupExpenses, type ExpenseLine } from "@/lib/bills/expense-groups";
+import { groupExpenses, typeTotals, type ExpenseGroup, type ExpenseLine } from "@/lib/bills/expense-groups";
+import { labelPath } from "@/lib/bills/kind-tree";
 import { ChevronDown } from "lucide-react";
 
 type ExpenseRow = {
@@ -28,6 +29,7 @@ type ExpenseRow = {
 type DayRow = ExpenseRow & { amountNum: number };
 type MonthOnlyRow = {
   bill_month: string;
+  kind_id: string;
   kind_label: string | null;
   parent_label: string | null;
   total: number | string;
@@ -75,7 +77,7 @@ export default async function ExpensesPage(props: PageProps<"/management/expense
   const href = (y: number, by: "month" | "type" | "supplier") => `/management/expenses?year=${y}${by === "month" ? "" : `&by=${by}`}`;
 
   const supabase = await createClient();
-  const [report, waiting, lessPrecise, monthOnly] = await Promise.all([
+  const [report, waiting, lessPrecise, monthOnly, kindTree] = await Promise.all([
     supabase.rpc("expense_report", { p_from: `${year}-01-01`, p_to: `${year}-12-31` }),
     supabase.rpc("expense_waiting_count"),
     // Bills whose date is only a month, only a year or unreadable (0511) are not in expense_report, which filters on a day. This
@@ -84,8 +86,11 @@ export default async function ExpensesPage(props: PageProps<"/management/expense
     supabase.rpc("expense_less_precise", { p_from: `${year}-01-01`, p_to: `${year}-12-31` }),
     // Bills dated only to a month (0515) ARE counted, in their month, and marked so the page never implies a day it does not know.
     supabase.rpc("expense_month_only", { p_from: `${year}-01-01`, p_to: `${year}-12-31` }),
+    // The groups each bill type sits in (0536). If it fails the report says so: parent labels alone would subtotal wrongly.
+    supabase.rpc("expense_kinds"),
   ]);
-  const failed = report.error ?? waiting.error;
+  const failed = report.error ?? waiting.error ?? kindTree.error;
+  const kinds = ((kindTree.data ?? []) as { id: string; label: string; parent_id: string | null }[]).map((k) => ({ id: k.id, label: k.label, parentId: k.parent_id }));
   const rows = ((report.data ?? []) as ExpenseRow[]).map((r) => ({ ...r, amountNum: Number(r.amount) }));
   const waitingCount = typeof waiting.data === "number" ? waiting.data : 0;
   const lessPreciseRows = lessPrecise.error ? null : ((lessPrecise.data ?? []) as { date_precision: string; bills: number; total: number | string }[]);
@@ -95,33 +100,18 @@ export default async function ExpensesPage(props: PageProps<"/management/expense
     : ((monthOnly.data ?? []) as MonthOnlyRow[]).map((r) => ({
         ...r,
         key: r.bill_month.slice(0, 7),
-        label: r.parent_label ? `${r.parent_label} › ${r.kind_label}` : (r.kind_label ?? ""),
         totalNum: Number(r.total),
       }));
   const howLabel: Record<string, string> = { month: c.howMonth, year: c.howYear, none: c.howNone };
 
-  // A vet visit has no bill type (clinic_visits has no kind_id); every visit is the one type, Veterinary (Lutan, 2026-11-05).
-  const typeLabel = (r: ExpenseRow) => r.source === "clinic_visit" ? c.veterinary : (r.parent_label ? `${r.parent_label} › ${r.kind_label}` : (r.kind_label ?? ""));
-
   const monthOnlyBills = new Set((monthOnlyRows ?? []).map((r) => r.bill_id)).size;
   const monthOnlySum = (monthOnlyRows ?? []).reduce((n, r) => n + r.totalNum, 0);
   const total = rows.reduce((sum, r) => sum + r.amountNum, 0) + monthOnlySum;
-  // Counted by bill, not by line: a bill with two lines of one type is one bill.
-  const byType = new Map<string, { sum: number; bills: Set<string> }>();
-  for (const r of [
-    ...rows.map((r) => ({ label: typeLabel(r), amount: r.amountNum, bill: r.bill_id })),
-    ...(monthOnlyRows ?? []).map((r) => ({ label: r.label, amount: r.totalNum, bill: r.bill_id })),
-  ]) {
-    const cur = byType.get(r.label) ?? { sum: 0, bills: new Set<string>() };
-    cur.sum += r.amount;
-    cur.bills.add(r.bill);
-    byType.set(r.label, cur);
-  }
-  const typeRows = [...byType.entries()].sort((a, b) => a[0].localeCompare(b[0]));
-
-  // The top type groups; a child type splits it inside, so Fuel is never money beside Vehicle costs.
-  const typeParts = (r: { parent_label: string | null; kind_label: string | null }) =>
-    r.parent_label ? { type: r.parent_label, sub: r.kind_label ?? "" } : { type: r.kind_label ?? "", sub: null };
+  // The top group holds everything under it, level by level, so Fuel is never money beside Vehicle costs.
+  const typeParts = (r: { kind_id: string; kind_label: string | null }) => {
+    const [type = r.kind_label ?? "", ...sub] = labelPath(kinds, r.kind_id);
+    return { type, sub };
+  };
   const supplierOf = (r: { supplier_id: string | null; supplier_name: string | null; bill_id: string }) => ({
     supplierId: r.supplier_id,
     supplier: r.supplier_name ?? c.noSupplier,
@@ -130,7 +120,7 @@ export default async function ExpensesPage(props: PageProps<"/management/expense
   const lines: Line[] = [
     ...rows.map((r) => ({
       month: r.bill_date.slice(0, 7),
-      ...(r.source === "clinic_visit" ? { type: c.veterinary, sub: null } : typeParts(r)),
+      ...(r.source === "clinic_visit" ? { type: c.veterinary, sub: [] } : typeParts(r)),
       ...supplierOf(r),
       amount: r.amountNum,
       monthOnly: false,
@@ -145,6 +135,9 @@ export default async function ExpensesPage(props: PageProps<"/management/expense
       value: r,
     })),
   ];
+  // A vet visit has no bill type (clinic_visits has no kind_id); every visit is the one type, Veterinary (Lutan, 2026-11-05).
+  // Counted by bill, not by line: a bill with two lines of one type is one bill.
+  const typeRows = typeTotals(lines);
   const groups = groupExpenses(lines, view === "supplier" ? ["type", "supplier", "month"] : view === "type" ? ["type", "month"] : ["month", "type"]);
   const monthLabel = (m: string) => formatMonth(`${m}-01`, locale, true);
 
@@ -212,15 +205,16 @@ export default async function ExpensesPage(props: PageProps<"/management/expense
   );
 
   // The last level of every order: the lines on the type itself, then one fold per child type.
-  const days = (g: (typeof groups)[number]) => (
+  const days = (g: ExpenseGroup<DayRow | MonthOnlyRow>): React.ReactNode => (
     <>
       {g.lines.length > 0 && dayTable(g.lines)}
-      {g.subs.map((sub) => (
-        <Fold key={sub.key} label={sub.key} total={formatBaht(sub.total, locale)} marked={sub.monthOnlyBills > 0}>
-          {dayTable(sub.lines)}
-        </Fold>
-      ))}
+      {g.subs.map(subFold)}
     </>
+  );
+  const subFold = (sub: ExpenseGroup<DayRow | MonthOnlyRow>): React.ReactNode => (
+    <Fold key={sub.key} label={sub.key} total={formatBaht(sub.total, locale)} marked={sub.monthOnlyBills > 0}>
+      {days(sub)}
+    </Fold>
   );
 
   return (
@@ -287,11 +281,11 @@ export default async function ExpensesPage(props: PageProps<"/management/expense
                 </tr>
               </thead>
               <tbody>
-                {typeRows.map(([label, v]) => (
-                  <tr key={label} className="border-b border-border">
-                    <td className="py-1 pr-4">{label}</td>
-                    <td className="py-1 pr-4 text-muted">{c.bills(v.bills.size)}</td>
-                    <td className="py-1 text-right tabular-nums">{formatBaht(v.sum, locale)}</td>
+                {typeRows.map((r) => (
+                  <tr key={JSON.stringify(r.path)} className={`border-b border-border ${r.path.length === 1 ? "font-medium" : ""}`}>
+                    <td className="py-1 pr-4" style={{ paddingLeft: `${r.path.length - 1}rem` }}>{r.path[r.path.length - 1]}</td>
+                    <td className="py-1 pr-4 text-muted">{c.bills(r.bills)}</td>
+                    <td className="py-1 text-right tabular-nums">{formatBaht(r.total, locale)}</td>
                   </tr>
                 ))}
               </tbody>

@@ -83,6 +83,8 @@ const en = {
   // parameters arrive from the error's detail as strings. A key with no entry here falls back to
   // common.somethingWentWrong with a reference, never to the key itself. Later groups add their keys to this block.
   refusals: {
+    "bill.kind_cycle": () => "A kind cannot sit under itself or under anything inside it.",
+    "bill.kind_parent_unknown": () => "Choose a kind that is still in the list to put this one under.",
     "bill.vat_on_exempt_line": () => "A line marked as having no VAT cannot have a VAT figure.",
     "bill.vat_over_price": () => "A line's VAT cannot be more than its price.",
     "bill.vat_not_reconciled": () => "The VAT on the lines does not match the VAT printed on the receipt. Check each line.",
@@ -4819,6 +4821,10 @@ const en = {
         label: "Name of the kind",
         under: "Where it sits",
         topLevel: "On its own",
+        moveHint: "Change where a kind sits to group it or take it out of a group. No bill is changed and you can move it back. Past bills are reported under the new group.",
+        behaviour: "Bills of this kind ask for",
+        behaviourSame: "Same as its group, or the plain form",
+        behaviours: { visit: "An animal and its vet visit", delivery: "The plain form, for goods delivered", job: "A maintenance job", utility: "A property and the month covered", general: "The plain form" },
         add: "Add kind",
         vat: "VAT",
         vatChoose: "Choose…",

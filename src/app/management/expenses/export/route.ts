@@ -5,6 +5,7 @@ import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
 import { allRows, billsCsv, csvResponse, type BillLine } from "@/lib/bills/export";
 import { expenseYear } from "@/lib/bills/expense-year";
+import { labelPath } from "@/lib/bills/kind-tree";
 
 /**
  * GET: the year on Management → Expenses as a spreadsheet, one row per bill line, with its supplier.
@@ -21,6 +22,7 @@ const c = getDictionary("en").management.expenses;
 type Row = {
   source: string;
   bill_date: string;
+  kind_id: string;
   kind_label: string | null;
   parent_label: string | null;
   amount: number | string;
@@ -31,7 +33,7 @@ type Row = {
   vat_amount: number | string | null;
 };
 
-type MonthRow = Pick<Row, "kind_label" | "parent_label" | "note" | "bill_id" | "supplier_name" | "vat_amount"> & { bill_month: string; total: number | string };
+type MonthRow = Pick<Row, "kind_id" | "kind_label" | "parent_label" | "note" | "bill_id" | "supplier_name" | "vat_amount"> & { bill_month: string; total: number | string };
 
 const vatOf = (v: number | string | null) => (v === null ? null : Number(v));
 
@@ -48,20 +50,24 @@ export async function GET(request: Request) {
   const yearStart = `${year}-01-01`;
   const yearEnd = `${year}-12-31`;
   try {
-    const [rows, monthOnly, less] = await Promise.all([
+    const [rows, monthOnly, less, tree] = await Promise.all([
       allRows<Row>((from, to) => supabase.rpc("expense_report", { p_from: yearStart, p_to: yearEnd }).range(from, to)),
       allRows<MonthRow>((from, to) =>
         supabase.rpc("expense_month_only", { p_from: yearStart, p_to: yearEnd }).range(from, to),
       ),
       allRows<{ date_precision: string; bills: number; total: number | string }>((from, to) => supabase.rpc("expense_less_precise", { p_from: yearStart, p_to: yearEnd }).range(from, to)),
+      allRows<{ id: string; label: string; parent_id: string | null }>((from, to) => supabase.rpc("expense_kinds").range(from, to)),
     ]);
+    const kinds = tree.map((k) => ({ id: k.id, label: k.label, parentId: k.parent_id }));
+    // Every group above the type, top first.
+    const groupOf = (id: string) => labelPath(kinds, id).slice(0, -1).join(" › ");
     const counted = new Set<string>();
     const firstOfBill = (id: string) => (counted.has(id) ? 0 : (counted.add(id), 1));
     const lines: BillLine[] = [
       ...rows.map((r): BillLine => ({
         date: r.bill_date,
         datePrecision: "day",
-        parentType: r.parent_label ?? "",
+        parentType: groupOf(r.kind_id),
         type: r.source === "clinic_visit" ? c.veterinary : (r.kind_label ?? ""),
         source: c.sources[r.source] ?? r.source,
         coversMonth: r.covers_month?.slice(0, 7) ?? "",
@@ -75,7 +81,7 @@ export async function GET(request: Request) {
       ...monthOnly.map((r): BillLine => ({
         date: r.bill_month.slice(0, 7),
         datePrecision: "month",
-        parentType: r.parent_label ?? "",
+        parentType: groupOf(r.kind_id),
         type: r.kind_label ?? "",
         source: "",
         coversMonth: "",

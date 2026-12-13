@@ -1,7 +1,8 @@
 import type { createClient } from "@/lib/supabase/server";
+import { treeOrder } from "../bills/kind-tree.ts";
 
-/** One kind of bill as the supplier picker lists it; `child` is indented under the kind above it. */
-export type SupplierKindOption = { id: string; label: string; child: boolean };
+/** One kind of bill as the supplier picker lists it, indented `depth` steps under the groups above it. */
+export type SupplierKindOption = { id: string; label: string; depth: number };
 
 type KindRow = { id: string; label: string; parent_id: string | null; archived_at: string | null };
 type Client = Awaited<ReturnType<typeof createClient>>;
@@ -15,13 +16,7 @@ export async function loadSupplierKindOptions(supabase: Client, held: Set<string
   const { data, error } = await supabase.from("bill_kinds").select("id, label, parent_id, archived_at").order("sort").returns<KindRow[]>();
   if (error) throw new Error(`Could not load the kinds of bill: ${error.message}`);
   const rows = (data ?? []).filter((k) => !k.archived_at || held.has(k.id));
-  const ids = new Set(rows.map((k) => k.id));
-  return rows
-    .filter((k) => !k.parent_id || !ids.has(k.parent_id))
-    .flatMap((k) => [
-      { id: k.id, label: k.label, child: false },
-      ...rows.filter((c) => c.parent_id === k.id).map((c) => ({ id: c.id, label: c.label, child: true })),
-    ]);
+  return treeOrder(rows.map((k) => ({ id: k.id, label: k.label, parentId: k.parent_id }))).map((k) => ({ id: k.id, label: k.label, depth: k.depth }));
 }
 
 /**
