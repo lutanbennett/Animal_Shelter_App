@@ -22,7 +22,7 @@ export function releasesForClass(list: Release[], cls: MailClass): Release[] {
     .filter((rel) => rel.notes.length > 0);
 }
 
-export type MailShelter = { id: string; names: { displayName: string; shortName: string }; admins: string[] };
+export type MailShelter = { id: string; names: { displayName: string; shortName: string }; admins: string[]; logoUrl?: string };
 export type RoutedMail = { audience: "platform" | string; to: string[]; mail: ReleaseMail };
 
 export function routeReleaseMails(
@@ -31,6 +31,7 @@ export function routeReleaseMails(
   productNames: { displayName: string; shortName: string },
   productAdmins: string[],
   shelters: MailShelter[],
+  /** The product mark: the product administrators' picture, and any shelter's that brings none of its own. */
   logoUrl?: string,
 ): RoutedMail[] {
   const out: RoutedMail[] = [];
@@ -43,7 +44,7 @@ export function routeReleaseMails(
   if (shelterReleases.length) {
     for (const s of shelters) {
       const to = [...new Set(s.admins)];
-      if (to.length) out.push({ audience: s.id, to, mail: buildReleaseMail(shelterReleases, siteOrigin, s.names, logoUrl) });
+      if (to.length) out.push({ audience: s.id, to, mail: buildReleaseMail(shelterReleases, siteOrigin, s.names, s.logoUrl ?? logoUrl) });
     }
   }
   return out;
