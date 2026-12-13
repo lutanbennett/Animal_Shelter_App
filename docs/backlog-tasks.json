@@ -2290,5 +2290,31 @@
       "since": "2026-12-13",
       "detail": "CONFIRMED BY LUTAN 2026-12-13, with the shape put back to him - opens on grant, stays until used, no expiry: 'Yes that's what I want, these are not high security systems that have state secrets, there will be a handful of logins per shelter.' SO THE PROPORTIONALITY IS HIS, DELIBERATELY, AND THE RESIDUAL RISK ON THIS TASK WAS IN FRONT OF HIM WHEN HE TOOK IT. ONE THING A FUTURE SESSION MUST NOT DO WITH THAT QUOTE: use it to justify removing a protection that is NOT about state secrets. The app holds donors' names and contact details, staff email addresses, residents' medical records, and the shelter's own Google account - and Google sign-in is the only way into production, so a compromised admin is a compromised shelter, not an embarrassment. His point is that the CEREMONY should be proportionate to a handful of logins, not that the data is worthless. The rule he kept proves it: he dropped the expiry and the second person, and left the binding in place. HIS REQUIREMENT, 2026-12-13, and it is a product decision not a preference: 'I think this is over complicated. If I grant someone admin, they should get the page that gives them the QR code to setup their authentication and then that's it. No extra steps. No second person.' AND HIS REASON, which is the part to keep in mind on every screen like this: 'These shelters are running off only a handful of people they are not large organisations.' A rule that assumes a second administrator is standing by assumes an organisation these shelters do not have. WHAT HE ASKED FOR AND THE SECURITY RULE ARE COMPATIBLE, WHICH IS THE WHOLE POINT OF THIS TASK: grant -> they sign in -> QR page -> done, with nobody pressing anything, needs only two things. (1) The window OPENS ON GRANT, which is t1 of this item. (2) The window lasts UNTIL IT IS USED rather than until a date, which is this task - it was previously three options for him to choose between and his answer chooses the third by implication, because the other two both end in somebody being locked out and asking for help. WHAT MUST NOT BE DONE, and it is the obvious reading of 'no second person' that would be wrong: DO NOT REMOVE THE BINDING. The window is not ceremony. Measured on dev on 2026-10-01, before any of this was built: a password-only session enrolled and verified an authenticator DIRECTLY AGAINST GoTrue with the public anon key - our own server action never saw it. So with no window at all, anybody holding a stolen admin password enrols their own app, gets aal2, and owns Security, while the real admin is the one asked for a code they do not have. Keeping the window costs the user nothing once it opens on grant; removing it costs the shelter everything on the day a password leaks. THE RESIDUAL RISK OF 'UNTIL USED', STATED PLAINLY SO NOBODY DISCOVERS IT LATER: an admin who is granted the role and never enrols keeps an open window indefinitely, so a password stolen in that period can still be used to enrol. It is strictly better than no window, strictly worse than three days, and it closes the moment the real person enrols - which for an active admin is minutes. WORTH PAIRING IT WITH: Security already lists who has 2-step, so an admin with an open window and no app is visible to anyone who looks. Say in the recommendation whether that list makes the open window noticeable enough, or whether it needs a nudge on My tasks."
     }
+  ],
+  "tpres": [
+    {
+      "id": "t1",
+      "text": "Decide where the question gets asked at merge or release time, without touching the in-flight behaviour",
+      "state": "buildable",
+      "since": "2026-12-13",
+      "detail": "The 2026-11-05 decision must survive intact: a plan still being written reports as such and does not fail. So the new check belongs somewhere a plan is FINISHED, not somewhere it is in progress. Two candidates, both already exist: the merge itself, and docs/release-procedure.md's by-hand step confirming every PR in the release has a completed checklist - which did not catch these eight, so say why before adding a third mechanism. Read docs/decisions/2026-11-05-test-plan-pending-and-unfinished.md first and do not reintroduce continue-on-error."
+    },
+    {
+      "id": "t2",
+      "text": "Settle the eight already on main: finish them or mark them abandoned with a reason",
+      "state": "buildable",
+      "since": "2026-12-13",
+      "blockedBy": "tpres.t1",
+      "detail": "Measured 2026-12-13 by grep -rln 'Result: <pass' docs/test-plans/: nine files, of which cut-release-0-57-0.md is the in-flight release's own. The other eight are two planner handovers (792, 793), five test-shelter plans and an older release cut. NOBODY SHOULD INVENT A RESULT FOR WORK THEY DID NOT WATCH - a signature that does not correspond to someone having looked is worse than none, which this project has already ruled. So for most of these the honest edit is a line saying the plan was never completed and why, not a tick."
+    }
+  ],
+  "tersr": [
+    {
+      "id": "t1",
+      "text": "Assess it: does the flaw reach anything this app ships, and can the dependency move instead?",
+      "state": "buildable",
+      "since": "2026-12-13",
+      "detail": "Read the advisory, then establish reachability in THIS repo rather than in general - the glob assessment (docs/decisions/2026-10-28-glob-cli-advisory-not-reachable.md) is the model, and its finding was that the flaw lived in a binary nothing here runs. terser arrives through @node-minify/terser at build time. Check first whether the chain can simply move past 5.51.2, which ends the question without an entry at all. If it cannot, write the decision file and the register entry together - the register's own rule refuses an entry without one."
+    }
   ]
 }
