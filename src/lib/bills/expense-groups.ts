@@ -7,7 +7,7 @@
 export type ExpenseLine<T> = {
   month: string; // yyyy-mm
   type: string; // the top-level type's label
-  sub: string | null; // the child type's label, when the bill was filed on one
+  sub: string[]; // the labels below the top group, down to the type the bill was filed on; empty when it is the top one
   supplierId: string | null;
   supplier: string; // the supplier's name, or the page's words for none
   billId: string; // a bill with several lines counts as one bill
@@ -26,7 +26,7 @@ export type ExpenseGroup<T> = {
   monthOnlySum: number;
   children: ExpenseGroup<T>[]; // the next level down; empty on the last level
   lines: ExpenseLine<T>[]; // last level only: the lines filed on the type itself
-  subs: ExpenseGroup<T>[]; // last level only: one per child type
+  subs: ExpenseGroup<T>[]; // last level only: one per child group, each with its own lines and subs
 };
 
 function bucket<T>(lines: ExpenseLine<T>[], keyOf: (l: ExpenseLine<T>) => string) {
@@ -70,11 +70,41 @@ export function groupExpenses<T>(lines: ExpenseLine<T>[], levels: ExpenseLevel[]
       if (level === "supplier") g.label = list[0].supplier;
       if (rest.length > 0) g.children = groupExpenses(list, rest);
       else {
-        g.lines = list.filter((l) => l.sub === null);
-        g.subs = bucket(list.filter((l) => l.sub !== null), (l) => l.sub as string)
-          .sort(([a], [b]) => a.localeCompare(b))
-          .map(([sub, subLines]) => ({ ...group(sub, subLines), lines: subLines }));
+        g.lines = list.filter((l) => l.sub.length === 0);
+        g.subs = subGroups(list, 0);
       }
       return g;
     });
+}
+
+function subGroups<T>(lines: ExpenseLine<T>[], depth: number): ExpenseGroup<T>[] {
+  return bucket(lines.filter((l) => l.sub.length > depth), (l) => l.sub[depth])
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([key, list]) => ({ ...group(key, list), lines: list.filter((l) => l.sub.length === depth + 1), subs: subGroups(list, depth + 1) }));
+}
+
+export type TypeTotal = { path: string[]; total: number; bills: number };
+
+/** One subtotal per group and type, parent first: a group's figure includes everything under it. A bill counts once per row. */
+export function typeTotals<T>(lines: ExpenseLine<T>[]): TypeTotal[] {
+  const rows = new Map<string, { path: string[]; total: number; bills: Set<string> }>();
+  for (const l of lines) {
+    const full = [l.type, ...l.sub];
+    for (let n = 1; n <= full.length; n++) {
+      const path = full.slice(0, n);
+      const key = JSON.stringify(path);
+      const row = rows.get(key) ?? { path, total: 0, bills: new Set<string>() };
+      row.total += l.amount;
+      row.bills.add(l.billId);
+      rows.set(key, row);
+    }
+  }
+  const byPath = (a: string[], b: string[]) => {
+    for (let i = 0; i < Math.min(a.length, b.length); i++) {
+      const d = a[i].localeCompare(b[i]);
+      if (d !== 0) return d;
+    }
+    return a.length - b.length;
+  };
+  return [...rows.values()].sort((a, b) => byPath(a.path, b.path)).map((r) => ({ path: r.path, total: r.total, bills: r.bills.size }));
 }

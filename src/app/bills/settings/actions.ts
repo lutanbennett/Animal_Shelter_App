@@ -225,6 +225,23 @@ export async function setKindArchived(id: string, archived: boolean, requestId: 
   });
 }
 
+/**
+ * Moves a kind under another group, or out to the top ("" for none). Only parent_id changes: the key and behaviour stay, and no
+ * bill is touched. The database refuses a loop or another shelter's parent (bill_kinds_a_tree, 0535).
+ */
+export async function moveKind(id: string, parentId: string, requestId: string | null): Promise<ActionResult> {
+  return wrapped<object>("bills.moveKind", requestId, async (t) => {
+    if (!(await allowed())) return { ok: false, error: t.bills.errors.notAuthorized };
+    const supabase = await createClient();
+    const { error, count } = await supabase.from("bill_kinds").update({ parent_id: parentId || null }, { count: "exact" }).eq("id", id);
+    if (error) return error.message.startsWith("bill.") ? dbRefusal("bills.moveKind", error, t) : failed(t, error.message, error.code);
+    if (!count) return { ok: false, error: t.bills.settings.errors.gone };
+    revalidatePath("/bills/settings");
+    revalidatePath("/bills");
+    return { ok: true };
+  });
+}
+
 /** What VAT the lines of an existing kind start with. It presets the tick only (bill_kinds.vat_rule, 0526). */
 export async function setKindVatRule(id: string, vatRule: string, requestId: string | null): Promise<ActionResult> {
   return wrapped<object>("bills.setKindVatRule", requestId, async (t) => {

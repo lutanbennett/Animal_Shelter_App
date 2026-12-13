@@ -5,8 +5,9 @@
 
 export type KindedAccount = { id: string; kindId: string | null; supplierKindIds?: string[] };
 
-export function accountFits(a: KindedAccount, kindId: string, parentId: string | null | undefined): boolean {
-  const matches = (id: string) => id === kindId || id === parentId;
+/** `ancestors` are the groups the kind sits in (ancestorIds): an account set up for a group covers everything under it. */
+export function accountFits(a: KindedAccount, kindId: string, ancestors: readonly string[]): boolean {
+  const matches = (id: string) => id === kindId || ancestors.includes(id);
   // No kind chosen yet: there is nothing to narrow by, so only the account's own key counts, as before.
   if (!kindId) return !a.kindId;
   if (a.kindId && matches(a.kindId)) return true;
@@ -15,8 +16,8 @@ export function accountFits(a: KindedAccount, kindId: string, parentId: string |
 }
 
 /** `keep` is the account already chosen, which stays in the first list whatever it was set up for. */
-export function splitByKind<A extends KindedAccount>(accounts: A[], kindId: string, parentId: string | null | undefined, keep?: string) {
-  const fits = (a: A) => a.id === keep || accountFits(a, kindId, parentId);
+export function splitByKind<A extends KindedAccount>(accounts: A[], kindId: string, ancestors: readonly string[], keep?: string) {
+  const fits = (a: A) => a.id === keep || accountFits(a, kindId, ancestors);
   return { fitting: accounts.filter(fits), others: accounts.filter((a) => !fits(a)) };
 }
 

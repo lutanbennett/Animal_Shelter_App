@@ -76,6 +76,8 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "A type of bill can now be moved into a group or out of one in Bills settings, groups can be more than two deep, and you choose what a new type's bills ask for. No bill is changed by a move. The Thai wording has not been read by a Thai speaker.", cards: ["bills", "correct_bills"] },
+  { text: "Expenses now subtotals each group of bill types, with the types inside it listed underneath. The spreadsheet's group column names every level. The Thai wording has not been read by a Thai speaker.", cards: ["view_expenses"] },
   "If you are asked for a second sign-in step and have no authenticator app set up yet, the page now says so and that an administrator at your shelter has to allow it. The Thai wording has not been read by a Thai speaker.",
   { text: "Add many bills from a spreadsheet is back on the Bills page, and each row now becomes a bill on All bills. A meter reading written in a utility bill's description is saved with it when the row names an account. A vet bill without a named animal, or a utility bill without its place, is refused with the reason. The Thai wording has not been read by a Thai speaker.", cards: ["bills", "correct_bills"] },
   "When a sign-in is turned away because the account is not set up yet, the page now says no mail is sent and who to contact, instead of saying an administrator has been told. The Request access link is now called How to get access. The Thai wording has not been read by a Thai speaker.",

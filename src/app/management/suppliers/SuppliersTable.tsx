@@ -266,7 +266,7 @@ export function SuppliersTable({ suppliers, canEdit = false, kinds = [] }: { sup
                 <option value="">{f.allKinds}</option>
                 {kinds.map((k) => (
                   <option key={k.id} value={k.id}>
-                    {k.child ? `— ${k.label}` : k.label}
+                    {"— ".repeat(k.depth) + k.label}
                   </option>
                 ))}
               </select>
