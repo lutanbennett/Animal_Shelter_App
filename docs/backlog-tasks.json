@@ -562,9 +562,10 @@
     },
     {
       "id": "t11",
-      "text": "Move the existing Drive folders to the new tree on production (Bills, Receipts, Labels, Memes) and merge duplicate procedure types at /admin/procedure-types - the code now writes the new paths, so the old folders go stale the moment this deploys",
+      "text": "Move the existing Drive folders to the new tree on production (Bills, Receipts, Labels, Memes) and merge duplicate procedure types at /admin/procedure-types - IT HAS DEPLOYED - the new paths shipped in 0.56.0 (commit 9e86d3764, 2026-12-11) and docs/releases/2026-12-11-0-56-0.md records 0.56.0 live on production, so the split is live NOW, not pending",
       "state": "lutan",
-      "since": "2026-12-11"
+      "since": "2026-12-11",
+      "detail": "MEASURED 2026-12-13: the folder-name module (src/lib/google/drive-folders.ts) carries Finances, Temp, Admin/Labels, the Website family and Projects/Events, and that change is an ancestor of the 0.56.0 cut, whose release record reports all eight hosts answering 0.56.0 from one SHA. SO ANYTHING UPLOADED SINCE 2026-12-11 IS GOING TO THE NEW FOLDERS WHILE THE HISTORY SITS IN THE OLD ONES - a bill, a receipt, a medication label or a meme filed in the last two days is already in the new tree. That is not a reason to rush the move, but it is the reason this task is no longer waiting on anything: nothing else has to ship first."
     },
     {
       "id": "t12",
