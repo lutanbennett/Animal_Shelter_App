@@ -9,6 +9,10 @@
 // Survivors, by NAME, each with its reason in checkable terms (the shape check-thai-dictionary.mjs uses for its own
 // allow-lists). A name that no longer exists in the catalogue is reported STALE, so an entry cannot outlive its object.
 export const ALLOWED = {
+  "function:public.delivery_money": {
+    reason:
+      "NOT left on postgres: owned by rls_definer, set by 0530_bill_receiving.sql. 0531 replaces the body with create or replace, which keeps the owner, and was already applied to dev when this check asked, so it is not edited.",
+  },
   "view:private.translation_queue": {
     reason:
       "LEFT ON POSTGRES ON PURPOSE (0522, #trsav): it names the record a string belongs to — the resident, the website page, the maintenance job — by subquery, so that 0263's works_with_translations() gate can let a translations-only login see WHICH record a string belongs to without being able to read the record. Owned by rls_definer those subqueries would run under the caller's own card policies and record_label would be null for every resident row. The tenant filter it would otherwise have skipped is in its own body instead, in shelter_scope_select's own words: `where t.shelter_id = current_shelter_id() or (t.shelter_id is null and t.table_name = 'platform_content') or is_trusted_caller()`. Checkable by reading the last three lines of 0522, and by scripts/check-production.mjs translations-by-shelter, which counts the open rows belonging to another shelter and fails on any.",
