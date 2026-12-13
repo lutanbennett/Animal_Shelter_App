@@ -2162,10 +2162,18 @@
       "detail": "ONE TRIP, NOT TWO. Lutan, 2026-12-13, when the two by-hand jobs were put to him side by side: 'Yes fold them into one.' Nobody opens production twice to type neighbouring records, and two tasks read as two separate waits on the same person. THE ORIGINAL JOB (this task, 2026-12-13): after the release with step 6 is live, re-enter the few existing vet bills and visit costs as bills on production. `node scripts/list-old-vet-costs.mjs --env production` lists them; the steps are in docs/decisions/2026-12-13-bill-vet.md. FOLDED IN FROM blimp.t33, which he raised himself the same day - 'Yes I may manually go through and put these in along with the handful of inpatient records (hospital)' - and which covered the two kinds of record the bills upload deliberately will not create. (1) THE TAKE-HOME PRESCRIPTIONS: a drug dispensed at a clinic and brought back to the shelter. blimp.t32 establishes that the upload creates no stock receipt for these, by his decision that a clinic supplier is never a delivery - even though he confirmed a take-home prescription is the ORDINARY ending of a visit, and the app's own medication_forecast (0044:169) already counts those doses going out of stock. So the arrival is the thing only a person can put in. (2) THE INPATIENT STAYS: an animal admitted to a hospital rather than seen and sent home. THIS IS NOT A CLINIC VISIT AND NOT AN 11AM APPOINTMENT - the app's shape for a stay is a PAIR OF PLACEMENTS, SendToHospital and ReturnFromHospital (0001:120-128), plus the bill. He calls them 'a handful', so it is small. 'MAY' IS HIS WORD ON THAT HALF AND IS KEPT: an intention he stated, not a commitment to chase him on. WHEN: after the step 6 release is live AND after the production bills load (blimp.t29), because the bills must exist before anything attaches to them. WHAT SHOULD BE READY BEFORE HE STARTS, and it is cheap: list-old-vet-costs.mjs already names the vet bills, and blimp.t32's investigation can produce the affected prescription rows as a by-product of its match-rate measurement, so he works from two short lists rather than reading the spreadsheet himself. Ask him whether he wants them before he begins. ADDED 2026-12-13: the take-home candidate list (90 clinic rows, a ceiling) is in the main checkout's .local/bills-journey-PERSONAL-DATA/take-home-candidates-PRIVATE-FINANCIAL-DATA.csv."
     },
     {
-      "id": "t10",
+      "id": "t11",
       "state": "buildable",
       "since": "2026-12-13",
       "blockedBy": "bdsln.t9",
+      "text": "Step 9: count what is left in the old bill tables on production (read-only), then drop them, the old activities and the dead checks",
+      "detail": "Row 9 of the build order in docs/decisions/2026-12-12-one-bill-path-layout.md. It had no task: steps 1-8 were ticked on 2026-12-13, so without this the story would read as finished after Lutan's by-hand pass. Carries a migration. Wait for t9: the by-hand pass re-enters the old vet costs as bills, and the count must show nothing is left behind before anything is dropped. Production is at 0535 with everything applied (read 2026-12-13 after release 0.57.0)."
+    },
+    {
+      "id": "t10",
+      "state": "buildable",
+      "since": "2026-12-13",
+      "blockedBy": "bdsln.t11",
       "text": "A Correct bills holder cannot see the photos on an old job bill",
       "detail": "Reported by the bill-maintenance stream (planner handover, edition 794). Goes with step 9: once the old tables are dropped, check whether the photo read still asks something Correct bills does not grant, and fix it by card, never by role."
     }
