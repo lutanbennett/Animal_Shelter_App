@@ -11,7 +11,7 @@
 | PR | opened after this commit |
 | Tested by / date | Claude, 2026-12-13 |
 | Carries a migration? | no |
-| Tested at SHA | c3c599c87 |
+| Tested at SHA | 6e64717dc |
 
 ## 1. Scope and risk
 
@@ -26,10 +26,10 @@
 - [x] `node scripts/gates.mjs` ends with every exit code `0`
 
 ```
-=== gates: typecheck exited 0 after 42s
-=== gates: lint exited 0 after 104s
-=== gates: test exited 0 after 92s
-=== gates: build exited 0 after 139s
+=== gates: typecheck exited 0 after 61s
+=== gates: lint exited 0 after 109s
+=== gates: test exited 0 after 61s
+=== gates: build exited 0 after 128s
 gates: typecheck=0 lint=0 test=0 build=0
 ```
 
@@ -80,7 +80,7 @@ gates: typecheck=0 lint=0 test=0 build=0
 
 - [x] Nearest pages: All bills loaded after the import
 - [ ] Shared files checked from a second page — n/a: `routes.ts` change is one entry, covered by the route tests
-- [x] Nothing merged from `main` during `sync` was broken by this branch (main brought the access-request wording change; gates were re-run after it)
+- [x] Nothing merged from `main` during `sync` was broken by this branch (main brought the access-request wording and bill-kind behaviour (#kmove); gates were re-run after both)
 
 ## 7. Documentation
 
