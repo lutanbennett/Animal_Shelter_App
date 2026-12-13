@@ -926,8 +926,17 @@
       "id": "t4",
       "state": "decision",
       "by": "lutan",
-      "text": "Two parts left from the date rule: do NESTED project folders (parent_folder_id) take a date of their own, or only the top one? And are the three existing project folders backfilled by reading the dates out of their own names? Recommendation: top folder only, and backfill the three, since their names already carry the dates",
-      "since": "2026-12-10"
+      "text": "Do NESTED project folders take a date of their own, or only the top one?",
+      "since": "2026-12-10",
+      "detail": "PARKED BY LUTAN, 2026-12-13, on his own reading of the design: 'I'll need to think about this as the design allows for multiple levels.' So this is NOT a question anyone should re-ask him - he has it and is thinking about it. The recommendation put to him was TOP ONLY, on the grounds that someone creating a sub-folder is asked a date question they may have no answer to. WHAT HE IS WEIGHING, in his own words: project_folders carries parent_folder_id and the design allows more than two levels, so 'the top one' is not as obvious as it sounds - a rescue inside a programme inside a category each have a different claim to a date. WHAT WOULD HELP HIM DECIDE, and nobody has produced it: how deep the live tree actually goes and what the existing nested folders are called. Three project folders exist on production and their names already carry dates; nobody has read the nesting. That is a read, not a decision, and it would turn this from a design argument into a look at real folders. The other half of this task - backfilling the three existing folders - was split out to t5 so it is not held up behind this."
+    },
+    {
+      "id": "t5",
+      "text": "Are the three existing project folders backfilled by reading the dates out of their own names?",
+      "state": "decision",
+      "by": "lutan",
+      "since": "2026-12-13",
+      "detail": "SPLIT OUT OF t4 ON 2026-12-13 so it is not held up behind the nesting question, which he has parked to think about. The three live project folders already carry their dates in their names - 'Temple Puppies 10th Aug 2026', 'Doi Suthep Puppies October 2022' - which is the whole diagnosis of this item: people were not ignoring a convention, they were filling a gap, because project_folders has no date column at all. RECOMMENDATION: backfill them, because the dates are sitting there in plain sight and a one-off read is cheaper than leaving three rows that disagree with every row created afterwards. AGAINST IT, honestly: the names are free text written by different people, '10th Aug 2026' and 'October 2022' are not the same shape, and one of them gives only a month - so a backfill is a judgement call on three rows rather than a parse. THAT IS ALSO WHY IT IS CHEAP: three rows can be read by eye and typed, and nobody needs to write a parser."
     }
   ],
   "bldat": [
