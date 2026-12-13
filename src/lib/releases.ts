@@ -76,6 +76,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "Expenses can now be read by type, then supplier, then month, down to each day. Bills that name no supplier are grouped together. The spreadsheet download has one row for each line of a bill, with the supplier and VAT. The Thai wording has not been read by a Thai speaker.", cards: ["view_expenses"] },
   { text: "A clinic visit's cost is no longer typed on the visit. Enter the vet's bill on All bills with a Vet appointment line that names the animal and, if you like, the visit: the visit then shows that amount. Costs typed before stay as they were. The Thai wording has not been read by a Thai speaker.", cards: ["bills", "correct_bills", "book_clinic_visits", "medical_records", "view_medical"] },
   "If Google or Microsoft refuses a sign-in, or new accounts are not being accepted, the sign-in page now says so instead of only saying the sign-in did not finish. The Thai wording has not been read by a Thai speaker.",
   { text: "A bill added on a maintenance job is now an ordinary bill, so it also appears on All bills and can be corrected or voided there. With the Record a receipt card you can photograph a receipt on the job itself, and it keeps the job until someone with the Bills card checks it. Older job bills stay as they were and still count. The Thai wording has not been read by a Thai speaker.", cards: ["bills", "correct_bills", "record_bill"] },

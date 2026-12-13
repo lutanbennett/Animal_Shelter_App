@@ -19,16 +19,32 @@ export type BillLine = {
   amount: number | null;
   notInTotal: number | null;
   note: string;
+  /** Expenses only (#bdsln step 7): empty when the bill names no supplier. */
+  supplier?: string;
+  vat?: number | null;
 };
 
 const HEADER = ["Date", "Date known to", "Parent type", "Type", "Recorded as", "Covers month", "Bills", "Amount (THB)", "Amount not in the total (THB)", "Note"];
 
 const money = (n: number | null) => (n === null ? "" : n.toFixed(2));
 
-export function billsCsv(lines: BillLine[]): string {
+/** `withSupplier` adds the Supplier and VAT columns at the end, so the columns before them keep their places. */
+export function billsCsv(lines: BillLine[], { withSupplier = false } = {}): string {
   return toCsv([
-    HEADER,
-    ...lines.map((l) => [l.date, l.datePrecision, l.parentType, l.type, l.source, l.coversMonth, String(l.bills), money(l.amount), money(l.notInTotal), l.note]),
+    withSupplier ? [...HEADER, "Supplier", "VAT (THB)"] : HEADER,
+    ...lines.map((l) => [
+      l.date,
+      l.datePrecision,
+      l.parentType,
+      l.type,
+      l.source,
+      l.coversMonth,
+      String(l.bills),
+      money(l.amount),
+      money(l.notInTotal),
+      l.note,
+      ...(withSupplier ? [l.supplier ?? "", money(l.vat ?? null)] : []),
+    ]),
   ]);
 }
 
