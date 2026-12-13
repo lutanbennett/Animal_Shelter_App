@@ -2099,7 +2099,7 @@
   "sdcrd": [
     {
       "id": "t1",
-      "text": "Measure it on production as well as dev: what can a login holding only suppliers.directory actually read and edit",
+      "text": "Measure on production what a login holding only suppliers.directory can read and edit (dev measured 2026-12-13: docs/decisions/2026-12-13-suppliers-card-policies-measured.md, which proposes the t2 change)",
       "state": "buildable",
       "since": "2026-12-12"
     },
