@@ -34,11 +34,14 @@ export async function loginLogo(): Promise<{ src: string; unoptimized: boolean }
     const fileId = await logoFileIds.get(id, async () => {
       const read = await readSiteContent(await createClient());
       // Only an answer is kept: a failed or empty read is asked again next time.
+      // A failed read draws the product mark on a shelter's own page, so it is logged: it once went untraceable (#mlogo).
+      if (read.state === "failed") console.error(`login-logo: shelter ${id}: ${read.message}`);
       return read.state === "ok" ? { value: read.content.logo_drive_file_id } : null;
     });
     if (fileId) return { src: `/api/shelter-logo?v=${encodeURIComponent(fileId)}`, unoptimized: false };
-  } catch {
+  } catch (err) {
     // unreadable: the product's own
+    console.error(`login-logo: shelter ${id}: ${(err as Error)?.message ?? err}`);
   }
   return product;
 }
