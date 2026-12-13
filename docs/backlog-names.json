@@ -319,5 +319,7 @@
   "upbtn": "Upload buttons live with no Drive",
   "nodoc": "Records without their documents",
   "rmxrl": "Role lookup crosses shelters",
-  "grwin": "Granting admin opens no window"
+  "grwin": "Granting admin opens no window",
+  "tpres": "Unfinished test plans merge silently",
+  "tersr": "Terser advisory never assessed"
 }
