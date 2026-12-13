@@ -137,7 +137,11 @@ async function serve(request, env, ctx) {
 
 async function serveLogo(request, url, env, ctx) {
   const cache = caches.default;
-  const key = new Request(url.toString(), { method: "GET" });
+  // ?w= answers in WebP to a browser that accepts it (serve-photo.ts) and the Cache API takes no notice of Vary, so the
+  // format is part of the key: a crawler that reads no WebP must not be handed a browser's copy.
+  const keyUrl = new URL(url);
+  if (url.searchParams.has("w") && (request.headers.get("accept") ?? "").toLowerCase().includes("image/webp")) keyUrl.searchParams.set("__fmt", "webp");
+  const key = new Request(keyUrl.toString(), { method: "GET" });
   const hit = await cache.match(key);
   if (hit) return withHeaders(hit, { "x-lanna-cache": "HIT" });
   const response = await serve(request, env, ctx);

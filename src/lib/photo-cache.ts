@@ -1,12 +1,13 @@
 import "server-only";
 
 /**
- * The Pi's disk cache of sized public photos (docs/decisions/
+ * The Pi's disk cache of public photos (docs/decisions/
  * 2026-10-01-public-photo-sizing.md).
  *
- * `<PHOTO_CACHE_DIR>/<fileId>/<width>.jpg|png`, written by the photo route
- * after Drive has produced a rendition and only for a file
- * `is_public_drive_file` approved. It is an optimisation and nothing more:
+ * `<PHOTO_CACHE_DIR>/<fileId>/<width|orig>.jpg|png|webp`, written by the photo
+ * route after Drive has produced the bytes and only for a file
+ * `is_public_drive_file` approved. `orig` is the file as uploaded, asked for
+ * without `?w=` (#phorg). It is an optimisation and nothing more:
  *  - Off unless PHOTO_CACHE_DIR is set, which only the Pi's service unit
  *    does. The Worker (the fallback when the tunnel is down) and `next dev`
  *    have no such variable and no disk, so every function here is a no-op
@@ -50,15 +51,18 @@ async function loadFs() {
   return { fs, path };
 }
 
+export type CacheSize = number | "orig";
+
 export type CachedPhoto = { contentType: string; body: Buffer };
 
 /**
  * A WebP copy is only ever returned to a caller that said it can read one
  * (`webp: true`); everyone else is offered the JPEG/PNG copy and nothing else.
+ * The original is never negotiated: it is returned in whatever type it was uploaded.
  */
 export async function readCachedPhoto(
   fileId: string,
-  width: number,
+  width: CacheSize,
   webp = false,
 ): Promise<CachedPhoto | null> {
   const dir = cacheDir();
@@ -66,7 +70,7 @@ export async function readCachedPhoto(
   try {
     const { fs, path } = await loadFs();
     for (const ext of Object.keys(CONTENT_TYPES)) {
-      if ((ext === "webp") !== webp) continue;
+      if (width !== "orig" && (ext === "webp") !== webp) continue;
       try {
         const body = await fs.readFile(path.join(dir, fileId, `${width}.${ext}`));
         return { contentType: CONTENT_TYPES[ext], body };
@@ -82,7 +86,7 @@ export async function readCachedPhoto(
 
 export async function writeCachedPhoto(
   fileId: string,
-  width: number,
+  width: CacheSize,
   contentType: string,
   body: ArrayBuffer,
 ): Promise<void> {
