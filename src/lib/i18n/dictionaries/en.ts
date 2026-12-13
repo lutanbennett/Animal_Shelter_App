@@ -83,8 +83,6 @@ const en = {
   // parameters arrive from the error's detail as strings. A key with no entry here falls back to
   // common.somethingWentWrong with a reference, never to the key itself. Later groups add their keys to this block.
   refusals: {
-    "bill.kind_cycle": () => "A kind cannot sit under itself or under anything inside it.",
-    "bill.kind_parent_unknown": () => "Choose a kind that is still in the list to put this one under.",
     "bill.vat_on_exempt_line": () => "A line marked as having no VAT cannot have a VAT figure.",
     "bill.vat_over_price": () => "A line's VAT cannot be more than its price.",
     "bill.vat_not_reconciled": () => "The VAT on the lines does not match the VAT printed on the receipt. Check each line.",

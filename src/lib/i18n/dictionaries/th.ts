@@ -63,8 +63,6 @@ const th: Dictionary = {
   },
   // Refusals a database function raises as a KEY (src/lib/db-refusal.ts). UNREVIEWED Thai, as the rest of the app.
   refusals: {
-    "bill.kind_cycle": () => "ประเภทไม่สามารถอยู่ใต้ตัวเองหรือใต้สิ่งที่อยู่ข้างในได้",
-    "bill.kind_parent_unknown": () => "เลือกประเภทที่ยังอยู่ในรายการเพื่อใส่ประเภทนี้ไว้ใต้",
     "bill.vat_on_exempt_line": () => "รายการที่ระบุว่าไม่มี VAT ใส่ยอด VAT ไม่ได้",
     "bill.vat_over_price": () => "VAT ของรายการมากกว่าราคาของรายการไม่ได้",
     "bill.vat_not_reconciled": () => "VAT ของรายการไม่ตรงกับ VAT ในใบเสร็จ กรุณาตรวจทีละรายการ",
