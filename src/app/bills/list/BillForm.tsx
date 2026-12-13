@@ -95,7 +95,7 @@ export function BillForm({ options, initial, onDone, cardId }: { options: FormOp
           return;
         }
       }
-      const sent = lines.map((l) => (lineShape(kindOf(l.kindId), options.kinds) === "utility" ? l : { ...l, reading: undefined }));
+      const sent = lines.map((l) => (lineShape(kindOf(l.kindId)) === "utility" ? l : { ...l, reading: undefined }));
       if (left > 0) sent.push({ ...rest, reading: undefined });
       const result = await write((id) => saveBill({ ...bill, lines: sent }, id, cardId));
       if (!result.ok) {
@@ -169,7 +169,7 @@ export function BillForm({ options, initial, onDone, cardId }: { options: FormOp
 
       <ol className="flex flex-col gap-3">
         {lines.map((l, i) => {
-          const shape = lineShape(kindOf(l.kindId), options.kinds);
+          const shape = lineShape(kindOf(l.kindId));
           return (
             <li key={i} className="flex flex-col gap-3 rounded border border-border bg-background p-3">
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -180,7 +180,7 @@ export function BillForm({ options, initial, onDone, cardId }: { options: FormOp
                     value={l.kindId}
                     onChange={(e) => setLine(i, { kindId: e.target.value, vatApplicable: null, vatTyped: "", accountId: "", residentId: "", clinicVisitId: "", coversMonth: "",
                       // The job link survives a change between types that can carry one (Maintenance, Materials).
-                      maintenanceId: ["maintenance", "plain"].includes(lineShape(kindOf(e.target.value), options.kinds)) ? l.maintenanceId : "" })}
+                      maintenanceId: ["maintenance", "plain"].includes(lineShape(kindOf(e.target.value))) ? l.maintenanceId : "" })}
                     className={inputClass}
                   >
                     <option value="">{b.chooseType}</option>

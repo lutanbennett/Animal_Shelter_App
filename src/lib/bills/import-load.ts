@@ -19,8 +19,8 @@ export async function loadImportCatalogue(supabase: SupabaseClient, perms: Permi
   const [kindsR, placesR, accountsR] = await Promise.all([
     supabase
       .from("bill_kinds")
-      .select("id, key, label, parent_id, sort, archived_at")
-      .returns<{ id: string; key: string; label: string; parent_id: string | null; sort: number; archived_at: string | null }[]>(),
+      .select("id, key, label, parent_id, behaviour, sort, archived_at")
+      .returns<{ id: string; key: string; label: string; parent_id: string | null; behaviour: BillKind["behaviour"]; sort: number; archived_at: string | null }[]>(),
     supabase.from("premises").select("id, name, archived_at").returns<{ id: string; name: string; archived_at: string | null }[]>(),
     supabase
       .from("bill_accounts")
@@ -46,7 +46,7 @@ export async function loadImportCatalogue(supabase: SupabaseClient, perms: Permi
     if ((data?.length ?? 0) < PAGE) break;
   }
 
-  const kinds: BillKind[] = (kindsR.data ?? []).map((k) => ({ id: k.id, key: k.key, label: k.label, parentId: k.parent_id, sort: k.sort, archived: k.archived_at != null }));
+  const kinds: BillKind[] = (kindsR.data ?? []).map((k) => ({ id: k.id, key: k.key, label: k.label, parentId: k.parent_id, behaviour: k.behaviour, sort: k.sort, archived: k.archived_at != null }));
   return {
     kinds,
     places: (placesR.data ?? []).filter((p) => !p.archived_at).map((p) => ({ id: p.id, name: p.name })),

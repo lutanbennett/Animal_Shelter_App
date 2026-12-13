@@ -74,7 +74,7 @@ const wanted = [...new Set(rows.slice(1).map((r) => r[h.indexOf("account")]).fil
 
 // ---- the database as it is ----
 const [kinds, places, suppliers, locations, accountsRaw, [{ n: existing }], users] = await Promise.all([
-  query(`select id, key, label, parent_id, sort, archived_at from bill_kinds where ${S}`),
+  query(`select id, key, label, parent_id, behaviour, sort, archived_at from bill_kinds where ${S}`),
   query(`select id, name, archived_at from premises where ${S}`),
   query(`select id, name from suppliers where ${S}`),
   query(`select id, supplier_id, name, branch_code, suburb from supplier_locations where ${S}`),
@@ -93,7 +93,7 @@ const plan = planAccounts(pairs, wanted, { suppliers, locations, accounts: exist
 // The catalogue the importer would see once the planned accounts exist (their ids are placeholders until --apply creates them).
 const planned = plan.create.map((c) => ({ id: "new:" + c.label, label: c.label, premisesId: null, aliases: [] }));
 const cat = {
-  kinds: kinds.map((k) => ({ id: k.id, key: k.key, label: k.label, parentId: k.parent_id, sort: k.sort, archived: k.archived_at != null })),
+  kinds: kinds.map((k) => ({ id: k.id, key: k.key, label: k.label, parentId: k.parent_id, behaviour: k.behaviour, sort: k.sort, archived: k.archived_at != null })),
   places: places.filter((p) => !p.archived_at).map((p) => ({ id: p.id, name: p.name })),
   accounts: [...existingAccounts.map((a) => ({ ...a, aliases: [] })), ...planned],
   photos: [],

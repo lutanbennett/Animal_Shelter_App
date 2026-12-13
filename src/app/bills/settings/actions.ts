@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
-import { keyFromLabel } from "@/lib/bills/kinds";
+import { KIND_ROUTES, keyFromLabel, type KindRoute } from "@/lib/bills/kinds";
 import { runWriteAction, type ActionResult } from "@/lib/action-result";
 import { getT } from "@/lib/i18n/get-t";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
@@ -156,16 +156,20 @@ export async function setAccountArchived(id: string, archived: boolean, requestI
   });
 }
 
-/** A new kind: top level, or a child of a top-level kind (a utility type under Utilities). The key is made from the label. */
-export async function addKind(label: string, parentId: string, vatRule: string, requestId: string | null): Promise<ActionResult> {
+/**
+ * A new kind: top level, or under any other kind, to any depth (the database refuses a cycle, 0535). The key is made from the label.
+ * `behaviour` is what its bills ask for. Left out, the database takes the parent's, else general.
+ */
+export async function addKind(label: string, parentId: string, vatRule: string, requestId: string | null, behaviour?: KindRoute): Promise<ActionResult> {
   return wrapped<object>("bills.addKind", requestId, async (t) => {
     if (!(await allowed())) return { ok: false, error: t.bills.errors.notAuthorized };
     if (!label.trim()) return { ok: false, error: t.bills.settings.errors.nameNeeded };
     if (!["vat", "exempt", "medication", "none"].includes(vatRule)) return { ok: false, error: t.bills.settings.errors.vatNeeded };
+    if (behaviour && !KIND_ROUTES.includes(behaviour)) return { ok: false, error: t.bills.settings.errors.behaviourInvalid };
     const supabase = await createClient();
     if (parentId) {
-      const { data: parent } = await supabase.from("bill_kinds").select("parent_id").eq("id", parentId).maybeSingle<{ parent_id: string | null }>();
-      if (!parent || parent.parent_id) return { ok: false, error: t.bills.settings.errors.parentInvalid };
+      const { data: parent } = await supabase.from("bill_kinds").select("id").eq("id", parentId).maybeSingle<{ id: string }>();
+      if (!parent) return { ok: false, error: t.bills.settings.errors.parentInvalid };
     }
     const base = keyFromLabel(label);
     const { data: taken } = await supabase.from("bill_kinds").select("key").like("key", `${base}%`).returns<{ key: string }[]>();
@@ -181,7 +185,7 @@ export async function addKind(label: string, parentId: string, vatRule: string, 
       .returns<{ sort: number }[]>();
     // New kinds sort after the existing ones and before Other (900).
     const sort = Math.min(890, (last?.[0]?.sort ?? 0) + 10);
-    const { error } = await supabase.from("bill_kinds").insert({ key, label: label.trim(), parent_id: parentId || null, sort, vat_rule: vatRule });
+    const { error } = await supabase.from("bill_kinds").insert({ key, label: label.trim(), parent_id: parentId || null, sort, vat_rule: vatRule, ...(behaviour ? { behaviour } : {}) });
     if (error) return failed(t, error.message, error.code);
     revalidatePath("/bills/settings");
     revalidatePath("/bills");

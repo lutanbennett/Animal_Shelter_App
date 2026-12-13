@@ -1,16 +1,14 @@
-// What a bill LINE asks for, by its type (#bdsln step 2). Keyed by bill_kinds.key, a kind's own or its parent's, and a type the
-// table does not know takes the plain line. Pure and client-safe.
+// What a bill LINE asks for, by its type (#bdsln step 2), from the type's stored behaviour (bill_kinds.behaviour, 0535): a move
+// never changes it. Delivery and general take the plain line. Pure and client-safe.
+import type { KindRoute } from "./kinds";
 
-export type EntryKind = { id: string; key: string; label: string; parentId: string | null; vatRule: string; archived: boolean };
+export type EntryKind = { id: string; key: string; label: string; parentId: string | null; behaviour: KindRoute; vatRule: string; archived: boolean };
 export type LineShape = "utility" | "treatment" | "maintenance" | "plain";
 
-export function lineShape(kind: EntryKind | undefined, all: readonly EntryKind[]): LineShape {
-  if (!kind) return "plain";
-  const parent = all.find((k) => k.id === kind.parentId);
-  const is = (key: string) => kind.key === key || parent?.key === key;
-  if (is("utilities")) return "utility";
-  if (is("vet_appointment")) return "treatment";
-  if (is("maintenance")) return "maintenance";
+export function lineShape(kind: EntryKind | undefined): LineShape {
+  if (kind?.behaviour === "utility") return "utility";
+  if (kind?.behaviour === "visit") return "treatment";
+  if (kind?.behaviour === "job") return "maintenance";
   return "plain";
 }
 
