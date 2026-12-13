@@ -9,7 +9,8 @@ import { parsePermissions } from "../permissions/can.ts";
 const perms = (permissions, isAdmin = false) =>
   parsePermissions({ role: { key: "x", name: "x", name_th: null, kind: "custom", opens_app: true, home_path: null }, is_admin: isAdmin, permissions });
 
-const k = (key, parentId = null, id = key, archived = false) => ({ id, key, label: key, parentId, sort: 1, archived });
+const BEHAVIOUR = { vet_appointment: "visit", food: "delivery", medicine: "delivery", maintenance: "job", utilities: "utility", utility_water: "utility" };
+const k = (key, parentId = null, id = key, archived = false) => ({ id, key, label: key, parentId, behaviour: BEHAVIOUR[key] ?? "general", sort: 1, archived });
 const all = [
   k("vet_appointment"), k("food"), k("medicine"), k("maintenance"), k("materials"), k("cleaning_products"),
   k("utilities"), k("utility_water", "utilities"), k("other"), k("annual_fees"), k("archived_one", null, "a", true),
@@ -44,16 +45,27 @@ test("Admin is offered every kind that is not archived", () => {
   assert.equal(keys(perms({}, true)).length, all.length - 1);
 });
 
-test("Other and an unknown kind get the plain form; a child inherits its parent's", () => {
+test("Other and an unknown kind get the plain form; a utility type behaves as one", () => {
   const plain = { route: "general", premises: true, account: true };
-  assert.deepEqual(tailoringOf(all.find((x) => x.key === "other"), all), plain);
-  assert.deepEqual(tailoringOf(all.find((x) => x.key === "annual_fees"), all), plain);
-  assert.equal(tailoringOf(all.find((x) => x.key === "utility_water"), all).route, "utility");
-  assert.equal(tailoringOf(all.find((x) => x.key === "utility_water"), all).premises, true);
+  assert.deepEqual(tailoringOf(all.find((x) => x.key === "other")), plain);
+  assert.deepEqual(tailoringOf(all.find((x) => x.key === "annual_fees")), plain);
+  assert.equal(tailoringOf(all.find((x) => x.key === "utility_water")).route, "utility");
+  assert.equal(tailoringOf(all.find((x) => x.key === "utility_water")).premises, true);
 });
 
 test("a kind added in settings gets a valid key", () => {
   assert.match(keyFromLabel("Domain renewal"), /^[a-z][a-z0-9_]*$/);
   assert.match(keyFromLabel("2026 fees"), /^[a-z][a-z0-9_]*$/);
   assert.match(keyFromLabel("ค่าธรรมเนียม"), /^[a-z][a-z0-9_]*$/);
+});
+
+test("a kind's form is its stored behaviour, at any depth and wherever it is moved", () => {
+  const tree = [
+    { ...k("operating"), behaviour: "general" },
+    { ...k("food", "operating") },
+    { ...k("dry_food", "food"), behaviour: "delivery" },
+  ];
+  assert.deepEqual(tree.map((x) => tailoringOf(x).route), ["general", "delivery", "delivery"]);
+  // The same kind moved under medicine, or under Utilities, asks what it asked before.
+  for (const parent of ["medicine", "utilities", null]) assert.equal(tailoringOf({ ...k("annual_fees"), parentId: parent }).route, "general");
 });

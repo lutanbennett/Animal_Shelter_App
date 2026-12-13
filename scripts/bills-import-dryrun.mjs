@@ -22,7 +22,8 @@ const rows = parseCsv(decodeUtf8Csv(bytes).text).rows;
 const h = rows[0];
 const names = (c) => [...new Set(rows.slice(1).map((r) => r[h.indexOf(c)]).filter(Boolean))];
 
-const kind = (key, label, parentId = null) => ({ id: key, key, label, parentId, sort: 0, archived: false });
+const BEHAVIOUR = { vet_appointment: "visit", food: "delivery", medicine: "delivery", maintenance: "job", utilities: "utility" };
+const kind = (key, label, parentId = null) => ({ id: key, key, label, parentId, behaviour: BEHAVIOUR[parentId ?? key] ?? "general", sort: 0, archived: false });
 const kinds = [
   kind("vet_appointment", "Vet appointment"), kind("food", "Food"), kind("medicine", "Medicine"), kind("maintenance", "Maintenance"),
   kind("materials", "Materials and equipment"), kind("cleaning_products", "Cleaning products"), kind("utilities", "Utilities"),

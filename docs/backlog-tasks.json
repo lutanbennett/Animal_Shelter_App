@@ -928,15 +928,15 @@
       "by": "lutan",
       "text": "Do NESTED project folders take a date of their own, or only the top one?",
       "since": "2026-12-10",
-      "detail": "PARKED BY LUTAN, 2026-12-13, on his own reading of the design: 'I'll need to think about this as the design allows for multiple levels.' So this is NOT a question anyone should re-ask him - he has it and is thinking about it. The recommendation put to him was TOP ONLY, on the grounds that someone creating a sub-folder is asked a date question they may have no answer to. WHAT HE IS WEIGHING, in his own words: project_folders carries parent_folder_id and the design allows more than two levels, so 'the top one' is not as obvious as it sounds - a rescue inside a programme inside a category each have a different claim to a date. WHAT WOULD HELP HIM DECIDE, and nobody has produced it: how deep the live tree actually goes and what the existing nested folders are called. Three project folders exist on production and their names already carry dates; nobody has read the nesting. That is a read, not a decision, and it would turn this from a design argument into a look at real folders. The other half of this task - backfilling the three existing folders - was split out to t5 so it is not held up behind this."
+      "detail": "PARKED BY LUTAN, 2026-12-13, on his own reading of the design: 'I'll need to think about this as the design allows for multiple levels.' So this is NOT a question anyone should re-ask him - he has it and is thinking about it. The recommendation put to him was TOP ONLY, on the grounds that someone creating a sub-folder is asked a date question they may have no answer to. WHAT HE IS WEIGHING, in his own words: project_folders carries parent_folder_id and the design allows more than two levels, so 'the top one' is not as obvious as it sounds - a rescue inside a programme inside a category each have a different claim to a date. DO NOT OFFER TO MEASURE THE LIVE TREE - HE ANSWERED THAT ON 2026-12-13: 'At the moment the tree is flat but has the capability to go deep.' So a read would report 'flat' and settle nothing. THIS IS A QUESTION ABOUT THE CAPABILITY, NOT ABOUT TODAY'S DATA, which is exactly why it needs thinking about rather than measuring: the decision has to hold for a tree nobody has built yet, and the cost of getting it wrong is asking for a date in a place where nobody has one. An earlier version of this task suggested reading the nesting; that suggestion is withdrawn. The other half of this task - backfilling the three existing folders - was split out to t5 so it is not held up behind this."
     },
     {
       "id": "t5",
-      "text": "Are the three existing project folders backfilled by reading the dates out of their own names?",
-      "state": "decision",
-      "by": "lutan",
+      "text": "Backfill the three existing project folders from the dates in their own names",
+      "state": "buildable",
       "since": "2026-12-13",
-      "detail": "SPLIT OUT OF t4 ON 2026-12-13 so it is not held up behind the nesting question, which he has parked to think about. The three live project folders already carry their dates in their names - 'Temple Puppies 10th Aug 2026', 'Doi Suthep Puppies October 2022' - which is the whole diagnosis of this item: people were not ignoring a convention, they were filling a gap, because project_folders has no date column at all. RECOMMENDATION: backfill them, because the dates are sitting there in plain sight and a one-off read is cheaper than leaving three rows that disagree with every row created afterwards. AGAINST IT, honestly: the names are free text written by different people, '10th Aug 2026' and 'October 2022' are not the same shape, and one of them gives only a month - so a backfill is a judgement call on three rows rather than a parse. THAT IS ALSO WHY IT IS CHEAP: three rows can be read by eye and typed, and nobody needs to write a parser."
+      "detail": "ANSWERED BY LUTAN 2026-12-13: 'Yes.' NOTHING LEFT TO DECIDE - this is build work now, waiting only on the date column existing (t1). The three live folders already carry their dates in their names ('Temple Puppies 10th Aug 2026', 'Doi Suthep Puppies October 2022'), which is this item's whole diagnosis: people were not ignoring a convention, they were filling a gap, because project_folders has no date column at all. DO IT BY EYE, NOT BY PARSER: three rows, free text written by different people, '10th Aug 2026' and 'October 2022' are different shapes and one gives only a month. A parser for three rows is more code than judgement. WHERE A NAME GIVES ONLY A MONTH, record what is known rather than inventing a day - and if that cannot be represented, say so rather than picking the 1st: #bdate already built the pattern for a date known only to the month, and #dtreq's rule is that required is about ASKING, not about precision. AND ONCE THE DATE IS A FIELD, THE NAME SHOULD STOP CARRYING IT: the Drive folder name is DERIVED as '<YYYY-MM-DD> <name>' (t2), so a backfilled folder whose typed name still ends in '10th Aug 2026' would read the date twice. Decide per folder whether to strip it from the name as part of the same pass - three folders, so it is a judgement, not a migration.",
+      "blockedBy": "pjdat.t1"
     }
   ],
   "bldat": [
@@ -1193,7 +1193,7 @@
       "state": "event",
       "since": "2026-12-13",
       "text": "After the release carrying the new bill path reaches UAT: reload the 977 general bills there with load-bills.mjs, and check UAT's Expenses total is 2,178,428.24 THB",
-      "detail": "Not done by #bdsln step 8: UAT was on 0.56.0 with 0523-0534 pending, so it had no bills table, and loading would have put unreleased schema under the deployed app and removed the data awaiting review (t26). Steps: reset-uat-bills.mjs --env uat --added-by <the 2026-12-12 run's user> --on 2026-12-12 (dry run, then --apply), then load-bills.mjs <rehearsal2 file> --suppliers <map> --added-by <same user> --env uat (dry run, then --apply). supplier_kinds is worth filling for clinics first."
+      "detail": "Not done by #bdsln step 8: UAT was on 0.56.0 with 0523 onwards pending, so it had no bills table, and loading would have put unreleased schema under the deployed app and removed the data awaiting review (t26). Steps: reset-uat-bills.mjs --env uat --added-by <the 2026-12-12 run's user> --on 2026-12-12 (dry run, then --apply), then load-bills.mjs <rehearsal2 file> --suppliers <map> --added-by <same user> --env uat (dry run, then --apply). supplier_kinds is worth filling for clinics first."
     },
     {
       "id": "t36",
@@ -1939,18 +1939,24 @@
   "kmove": [
     {
       "id": "t1",
-      "state": "buildable",
       "since": "2026-12-12",
       "text": "Schema: let the tree nest more than two deep, and store each kind's behaviour on the kind itself",
+      "done": "2026-12-13",
       "detail": "Two halves, both settled by Lutan 2026-12-12. DEPTH: addKind (src/app/bills/settings/actions.ts:167) refuses a parent that itself has a parent, so the tree is exactly two levels. He chose multi-level, because the first thing an accountant asks for is a third ('put Medical, Food and Cleaning under Operating costs'). Whatever depth is allowed, a cycle and a kind moved under its own descendant must both be refused, and the report's parent join has to cope with more than one level. BEHAVIOUR: today tailoringOf() in src/lib/bills/kinds.ts resolves a kind's form from its OWN key when the code knows it, and otherwise FROM THE NEAREST ANCESTOR IT KNOWS - so a shelter-created kind moved under medicine would silently start asking for a delivery form. His decision: the behaviour is chosen when the kind is created and travels with it wherever it is moved. Needs a back-fill of the eight known keys (vet_appointment visit, food delivery, medicine delivery, maintenance job, materials, cleaning_products, utilities, other general) so the current behaviour is written down rather than inferred."
     },
     {
       "id": "t2",
       "state": "buildable",
       "since": "2026-12-12",
-      "blockedBy": "kmove.t1",
       "text": "The move itself: set, change or clear a kind's parent from Bills -> Settings",
       "detail": "Nothing can re-parent an existing kind today: addKind takes a parent only at creation, renameKind changes the label alone, and nothing in src/ updates bill_kinds.parent_id. Gate it on whatever card the other kind actions already ask (allowed() in src/app/bills/settings/actions.ts) - this adds no new activity, so no new card. SAFE BY CONSTRUCTION, measured 2026-12-12: a bill records its kind_id and never its parent, so a move touches no bill and is instantly reversible; say so on the screen, because a shelter will hesitate otherwise. A kind's key is made once from its first label and never changes, so a move must not touch the key."
+    },
+    {
+      "id": "t4",
+      "state": "buildable",
+      "since": "2026-12-13",
+      "text": "Screens for a deeper tree: choose behaviour when adding a kind, and show every level",
+      "detail": "Do with t2: a move can make a third level. addKind already takes an optional behaviour and any parent. The list and Under picker in BillsSettings.tsx, loadSupplierKindOptions, kindsForSupplier, accountFits and the bills export's parentType column handle two levels only. docs/decisions/2026-12-13-kind-tree-depth-and-behaviour.md."
     },
     {
       "id": "t3",

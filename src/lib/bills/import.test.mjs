@@ -6,13 +6,13 @@ import { decodeUtf8Csv, parseCsv } from "../csv-read.ts";
 import { toCsv } from "../csv.ts";
 
 const kinds = [
-  { id: "k-util", key: "utilities", label: "Utilities", parentId: null, sort: 1, archived: false },
-  { id: "k-elec", key: "electricity", label: "Electricity", parentId: "k-util", sort: 1, archived: false },
-  { id: "k-mat", key: "materials", label: "Materials", parentId: null, sort: 2, archived: false },
-  { id: "k-other", key: "other", label: "Other", parentId: null, sort: 3, archived: false },
-  { id: "k-food", key: "food", label: "Dog food", parentId: null, sort: 4, archived: false },
-  { id: "k-med", key: "medicine", label: "Medicine", parentId: null, sort: 4, archived: false },
-  { id: "k-old", key: "cleaning_products", label: "Old cleaning", parentId: null, sort: 5, archived: true },
+  { id: "k-util", key: "utilities", label: "Utilities", parentId: null, behaviour: "utility", sort: 1, archived: false },
+  { id: "k-elec", key: "electricity", label: "Electricity", parentId: "k-util", behaviour: "utility", sort: 1, archived: false },
+  { id: "k-mat", key: "materials", label: "Materials", parentId: null, behaviour: "general", sort: 2, archived: false },
+  { id: "k-other", key: "other", label: "Other", parentId: null, behaviour: "general", sort: 3, archived: false },
+  { id: "k-food", key: "food", label: "Dog food", parentId: null, behaviour: "delivery", sort: 4, archived: false },
+  { id: "k-med", key: "medicine", label: "Medicine", parentId: null, behaviour: "delivery", sort: 4, archived: false },
+  { id: "k-old", key: "cleaning_products", label: "Old cleaning", parentId: null, behaviour: "general", sort: 5, archived: true },
 ];
 const places = [
   { id: "p-main", name: "Main shelter" },
@@ -285,7 +285,7 @@ test("the byte cap still holds 2,000 rows with a description on each", () => {
 });
 
 test("a line save_bill would refuse is rejected with why, unless the loader keeps it unallocated", () => {
-  const vet = { id: "k-vet", key: "vet_appointment", label: "Vet appointment", parentId: null, sort: 9, archived: false };
+  const vet = { id: "k-vet", key: "vet_appointment", label: "Vet appointment", parentId: null, behaviour: "visit", sort: 9, archived: false };
   const withVet = (over) => ({ kinds: [...kinds, vet], ...over });
   const rows = ["general,Vet appointment,,,5,2026-01-02,,", "utility,Electricity,,,5,2026-01-02,2026-10,"];
   assert.deepEqual(codes(rows, withVet()), ["vetNeedsAnimal", "placeMissing"]);
