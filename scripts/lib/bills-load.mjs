@@ -1,7 +1,8 @@
-// The pure half of scripts/load-bills.mjs: the converter's import file and its two sidecars in, the rows to write out. No database here.
+// The pure half of scripts/load-bills.mjs: the converter's import file and its two sidecars in, the bills to write out. No database here.
 // The row checks are the importer's own (src/lib/bills/import.ts), so the loader refuses exactly what Bills -> Import would.
 import { parseCsv } from "./csv.mjs";
 import { branchLabel } from "../../src/lib/suppliers/locations.ts";
+import { billArgs } from "../../src/lib/bills/import-bill.ts";
 
 /** "<out>.no-name.csv" / "<out>.vat.csv": a row column and a value column. Returns Map<import-file line, value>. */
 export function readSidecar(text, column, expectRows) {
@@ -37,32 +38,78 @@ export function planAccounts(pairs, wanted, state) {
       if (!l) { missing.location.push(label); continue; }
       locationId = l.id;
     }
-    create.push({ label, supplier: p.name, supplierLocationId: locationId });
+    create.push({ label, supplier: p.name, supplierId, supplierLocationId: locationId });
   }
   return { create, missing };
 }
 
-const q = (v) => (v === null || v === undefined || v === "" ? "null" : `'${String(v).replace(/'/g, "''")}'`);
-const num = (v) => (v === null || v === undefined || v === "" ? "null" : String(Number(v)));
+/** The day a reading was taken: as written, else the bill's day, else the month it covers. */
+export const readingDay = (g) => g.reading.end ?? g.dateColumns.bill_date ?? g.coversMonth;
 
-/** One insert per route and chunk. noName/vat are the sidecars, keyed by the import file's line. Never true beside an account. */
-export function billInserts(good, { noName, vat, accountIds, addedBy }, chunk = 150) {
-  const out = [];
-  for (const route of ["general", "utility"]) {
-    const rows = good.filter((g) => g.route === route);
-    for (let i = 0; i < rows.length; i += chunk) {
-      const values = rows.slice(i, i + chunk).map((g) => {
-        const acct = g.accountId ? accountIds.get(g.accountId) ?? g.accountId : null;
-        const flag = route === "general" && noName.get(g.line) === "true" && !acct;
-        const cols = [g.kindId, g.placeId, acct, num(g.amount), g.dateColumns.bill_date, g.dateColumns.bill_period, g.dateColumns.date_precision, g.note, vat.get(g.line) || null, addedBy];
-        const sql = [q(cols[0]) + "::uuid", q(cols[1]) + "::uuid", q(cols[2]) + "::uuid", cols[3], q(cols[4]) + "::date", q(cols[5]) + "::date", q(cols[6]), q(cols[7]), num(cols[8]), q(cols[9]) + "::uuid"];
-        if (route === "utility") sql.push(q(g.coversMonth) + "::date");
-        else sql.push(flag ? "true" : "false");
-        return `(${sql.join(", ")})`;
-      });
-      const tail = route === "utility" ? "covers_month" : "no_name_on_receipt";
-      out.push(`insert into ${route}_bills (kind_id, premises_id, account_id, amount, bill_date, bill_period, date_precision, note, vat_amount, added_by, ${tail}) values\n${values.join(",\n")};`);
-    }
+/**
+ * Gives each utility row that has a reading and a place a meter account (#blimp t16): the file names none. One property can hold
+ * two meters of a kind, seen as two bills of one day, so the largest reading of a day takes the first account, the next the
+ * second. Provisional until the invoices give meter numbers. Sets row.accountId and returns the accounts to create.
+ */
+export function planMeterAccounts(good, existing, newId) {
+  const groups = new Map();
+  for (const g of good) {
+    if (!g.reading || g.accountId || g.remainder || !g.placeId) continue;
+    const key = [g.kindLabel, g.placeId, readingDay(g)].join("|");
+    groups.set(key, [...(groups.get(key) ?? []), g]);
   }
-  return out;
+  const size = (g) => g.reading.closing ?? g.reading.units ?? 0;
+  const made = new Map();
+  for (const rows of groups.values()) {
+    rows.sort((a, b) => size(b) - size(a) || a.line - b.line);
+    rows.forEach((g, i) => {
+      const supplier = `${g.kindLabel} — ${g.placeName}${i ? ` ${i + 1}` : ""}`;
+      const have = existing.find((a) => a.supplier === supplier && a.premisesId === g.placeId);
+      if (have) return void (g.accountId = have.id);
+      if (!made.has(supplier)) made.set(supplier, { id: newId(), supplier, premisesId: g.placeId });
+      g.accountId = made.get(supplier).id;
+    });
+  }
+  return [...made.values()];
+}
+
+/** One entry per bill for the loader's SQL: save_bill()'s two arguments, what to restore on an unallocated line, and the reading. */
+export function billEntries(good, { noName, vat }) {
+  return good.map((g) => {
+    const stated = vat.get(g.line) ? Number(vat.get(g.line)) : null;
+    const entry = billArgs(g, { vat: stated, noName: g.route === "general" && !g.accountId && noName.get(g.line) === "true" });
+    if (g.remainder) entry.retype = { kind_id: g.kindId, premises_id: g.placeId, covers_month: g.coversMonth, vat: stated };
+    else if (g.reading && g.accountId) {
+      const r = g.reading;
+      entry.reading = { account_id: g.accountId, period_start: r.start, period_end: readingDay(g), opening_reading: r.opening, closing_reading: r.closing, units_used: r.units, unit_rate: r.rate };
+    }
+    return entry;
+  });
+}
+
+/** The whole load as one statement, so it is all written or none of it. */
+export function loadSql(entries) {
+  const json = JSON.stringify(entries);
+  if (json.includes("$load$") || json.includes("$bills$")) throw new Error("a value in the file cannot be quoted for SQL");
+  return `do $load$
+declare x jsonb; v uuid; t jsonb; r jsonb;
+begin
+  for x in select * from jsonb_array_elements($bills$${json}$bills$::jsonb) loop
+    v := public.save_bill(x -> 'p_bill', x -> 'p_lines');
+    t := x -> 'retype';
+    if t is not null then
+      update public.bill_lines l set kind_id = k.id, premises_id = (t ->> 'premises_id')::uuid, covers_month = (t ->> 'covers_month')::date, description = null,
+        vat_applicable = (t ->> 'vat') is not null or k.vat_rule = 'vat',
+        vat_amount = coalesce((t ->> 'vat')::numeric, case when k.vat_rule = 'vat' then round(l.amount * 7 / 107, 2) end)
+        from public.bill_kinds k where k.id = (t ->> 'kind_id')::uuid and l.bill_id = v and l.is_unallocated;
+    end if;
+    r := x -> 'reading';
+    if r is not null then
+      insert into public.meter_readings (account_id, bill_line_id, period_start, period_end, opening_reading, closing_reading, units_used, unit_rate)
+      values ((r ->> 'account_id')::uuid, (select id from public.bill_lines where bill_id = v and not is_unallocated), (r ->> 'period_start')::date, (r ->> 'period_end')::date,
+              (r ->> 'opening_reading')::numeric, (r ->> 'closing_reading')::numeric, (r ->> 'units_used')::numeric, (r ->> 'unit_rate')::numeric)
+      on conflict (account_id, period_end) do nothing;
+    end if;
+  end loop;
+end $load$;`;
 }

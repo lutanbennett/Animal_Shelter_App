@@ -73,6 +73,7 @@ export function ImportBills() {
         <p className="text-sm font-medium text-foreground" role="status">
           {m.done(done.added)}
         </p>
+        {done.readingsSkipped > 0 && <p className="text-sm text-muted">{m.readingsSkipped(done.readingsSkipped)}</p>}
         {done.rejects.length > 0 && (
           <>
             <p className="text-sm text-danger">{m.doneRejects(done.rejects.length)}</p>

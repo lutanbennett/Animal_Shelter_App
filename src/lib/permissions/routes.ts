@@ -653,10 +653,9 @@ export const ROUTES: readonly RouteEntry[] = [
     menu: false,
   },
   {
-    // Add many bills from a spreadsheet: opens for whoever may file utility OR general bills, the same test as canImportBills.
+    // Add many bills from a spreadsheet: opens for whoever may save a bill, the same test as canImportBills.
     path: "/bills/import",
-    activity: "bills.utilities",
-    alsoActivity: "bills.general",
+    activity: "bills.all",
     icon: Receipt,
     label: (t) => t.nav.billsImport,
     device: "any",
