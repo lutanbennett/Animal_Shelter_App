@@ -1074,8 +1074,9 @@ runs the released code.
   `upload-blood-work.mjs` (the `/upload-blood-work` skill's writer: loads lab
   reports from the Blood Work inbox on Drive (its `stage` command copies them
   to the gitignored `.local/blood-work-inbox/`, which is all the session reads)
-  as a clinic visit plus one blood
-  test per panel with the report attached, and keeps what was read beside what
+  as one blood
+  test per panel with the report attached (linked to a clinic visit only if one
+  was recorded), and keeps what was read beside what
   was saved (`lab_report_reads`); dry run by default, `--apply` to
   write, test by default and `--env production` when the skill's lessons file
   says live; see `docs/decisions/2026-10-15-upload-blood-work-skill.md`),
