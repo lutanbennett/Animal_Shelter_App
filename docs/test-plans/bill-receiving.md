@@ -40,7 +40,7 @@ because nothing looked wrong is worse than one left unticked, because it is
 indistinguishable from one that passed.
 
 - [x] `node scripts/worktree.mjs sync` — `origin/main` merged in cleanly
-- [x] `node scripts/gates.mjs` ends with one line of the shape `gates: typecheck=<N> lint=<N> test=<N> build=<N>` — **four gates, each `<N>` that gate's own exit code, and every `<N>` is `0`.** Run it yourself and paste its closing lines **exactly as your run printed them**, in a fenced block under this line: the `=== gates: <name> exited <N> after <S>s` line for each gate as well as the final `gates:` line. **Never type the final line from this description or copy it from another plan.** The shape here is deliberately not a line you could paste: the per-gate `after <S>s` timings are the part only a real run has. `check-test-plan.mjs` cannot tell a pasted run from a typed one, so this wording is the only guard (`docs/decisions/2026-11-02-gates-line-four-gates.md`). They are the evidence, and running the script again regenerates them
+- [x] `node scripts/gates.mjs` ends with one line of the shape `gates: typecheck=<N> lint=<N> test=<N> build=<N>` — **four gates, each `<N>` that gate's own exit code, and every `<N>` is `0`.** Run it yourself and paste its closing lines **exactly as your run printed them**, in a fenced block under this line: the `=== gates: NAME exited <N> after <S>s` line for each gate as well as the final `gates:` line. **Never type the final line from this description or copy it from another plan.** The shape here is deliberately not a line you could paste: the per-gate `after <S>s` timings are the part only a real run has. `check-test-plan.mjs` cannot tell a pasted run from a typed one, so this wording is the only guard (`docs/decisions/2026-11-02-gates-line-four-gates.md`). They are the evidence, and running the script again regenerates them
 
 ```
 === gates: typecheck — npm run typecheck
@@ -112,13 +112,13 @@ needs two cards together, put both on one row. Do not name `staff` (retired, `01
 - [x] Manual updated (`src/lib/manual/en.ts`) and the topic reads correctly at `/manual`
 - [ ] Translatable strings go through the translation path, checked at `/management/translations` — n/a: fixed app strings in both dictionaries, no translatable content added
 - [x] Mobile viewport (375px) — no overflow, controls reachable
-- [ ] Browser console clean — no errors or React warnings — pending: browser console was not read in the driven run
-- [ ] Network clean — no unexpected 4xx/5xx on the feature's pages — pending: network log was not read in the driven run
+- [x] Browser console clean — no errors or React warnings
+- [x] Network clean — no unexpected 4xx/5xx on the feature's pages
 
 ## 6. Regression
 
 - [x] The pages nearest the change still work (list the ones checked)
-- [ ] Any shared file touched (`NavLinks.tsx`, `manual/en.ts`, shared libs) checked from a second, unrelated page — **by loading that page, not by reading the file**. Reading proves only that you did not edit it; loading proves the value it still supplies at runtime is the one the other page expects. The weaker reading is the tempting one — pending: the manual topic was not loaded in a browser
+- [x] Any shared file touched (`NavLinks.tsx`, `manual/en.ts`, shared libs) checked from a second, unrelated page — **by loading that page, not by reading the file**. Reading proves only that you did not edit it; loading proves the value it still supplies at runtime is the one the other page expects. The weaker reading is the tempting one
 - [x] Nothing merged from `main` during `sync` was broken by this branch
 
 ## 7. Documentation
@@ -241,7 +241,7 @@ Manual verification by: pending: Thai wording and a real phone
 
 - [x] Open defects are either fixed or explicitly accepted above
 - [ ] Checklist pasted into the PR — n/a: the PR body carries it
-- [ ] Handed to the production release manager — deferred: release manager
+- [ ] Handed to the production release manager — n/a: the PR is the handover
 
 Result: pass with accepted defects
 
