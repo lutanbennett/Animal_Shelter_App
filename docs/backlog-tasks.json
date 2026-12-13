@@ -84,10 +84,16 @@
     },
     {
       "id": "t2",
-      "state": "lutan",
       "text": "In an elevated PowerShell, pin the NordLynx metric above Ethernet 2 or give it resolvers",
-      "detail": "In an elevated PowerShell, pin the NordLynx metric above Ethernet 2 or give it resolvers — the fault state is live now",
-      "since": "2026-12-09"
+      "detail": "DONE 2026-12-13 BY LUTAN, in an elevated PowerShell on the development PC: Set-NetIPInterface -InterfaceAlias NordLynx -AddressFamily IPv4 -InterfaceMetric 50. VERIFIED FROM HERE THE SAME MINUTE, all four checks: NordLynx is metric 50 behind Ethernet 2 at 25, so the interfaces holding resolvers are preferred; NordLynx still has 0 DNS servers, which is correct for a Meshnet-only adapter and is not what was being fixed; api.cloudflare.com, registry.npmjs.org and api.github.com - the three hosts whose lookups failed in the recorded blackout - all resolve; and ssh lanna-pi-mesh still reaches the Pi (lanna-pi, up 12 days), which was the one thing this change could have broken. SECOND TIME THIS PIN HAS BEEN SET: the first was 2026-12-02 and it held EIGHT DAYS before reading 5 again on 2026-12-10. This one starts 2026-12-13, so how long it lasts is now a measurable thing rather than a guess - read the metric before assuming a new fault. AND IT IS STILL NOT A FIX: it is a setting the vendor's own app puts back, which is why this item does not close on it.",
+      "done": "2026-12-13"
+    },
+    {
+      "id": "t3",
+      "text": "Wait for a deploy that meets a blackout and lands on the retry, and record it in that release's record",
+      "state": "event",
+      "since": "2026-12-13",
+      "detail": "THE LAST OPEN HALF, AND IT IS AN EVENT NOBODY CAN SCHEDULE. The retry is built and proven: scripts/deploy.mjs retries a wrangler child only when the net trace recorded a getaddrinfo ENOTFOUND in it, waits 5, 10, 20 and 30 seconds (65 s of cover, widened 2026-11-28 after a 22.8 s episode defeated the original 2 x 5 s), re-uploads the same build, re-checks the Server Actions key on every attempt and prints DNS-RETRY lines. What is missing is a release record showing it FIRE AND LAND - on 0.50.0 it fired exactly as specified and then gave up, because the window was too short at the time. DO NOT PLAN THIS AS A STREAM: no stream can make an intermittent resolver failure happen on demand, and it was offered as one twice and pulled both times. WHAT TO DO WHEN IT HAPPENS: note the DNS-RETRY lines in the release record, and read the NordLynx metric before concluding anything - if it is back at 5, the pin has reverted (see t2) and that is the story, not a new fault. THE DURABLE FIX IS NOT HERE: it is #fr2vp, which removes the adapter instead of re-pinning it, and whose phase 4.3 already asks for this measurement to be re-run once NordLynx is gone. Do not duplicate that work onto this item."
     }
   ],
   "gbfki": [
