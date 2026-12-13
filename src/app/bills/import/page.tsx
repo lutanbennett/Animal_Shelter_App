@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getT } from "@/lib/i18n/get-t";
-import { requireAnyPermission } from "@/lib/permissions/require";
+import { requirePermission } from "@/lib/permissions/require";
 import { loadImportCatalogue } from "@/lib/bills/import-load";
 import { filedAs, tailoringOf } from "@/lib/bills/kinds";
 import { ImportBills } from "./ImportBills";
@@ -9,7 +9,7 @@ import { ImportBills } from "./ImportBills";
  * /bills/import — add many utility and general bills from a strict templated CSV. Opens on bills.all, which save_bill asks.
  */
 export default async function ImportBillsPage() {
-  const { supabase, perms } = await requireAnyPermission(["bills.all"]);
+  const { supabase, perms } = await requirePermission("bills.all");
   const { t } = await getT();
   const m = t.bills.import;
   const cat = await loadImportCatalogue(supabase, perms);
