@@ -2083,28 +2083,6 @@
    "detail": " THE BILL LINES THIS RESTS ON ARE #bdsln's (the one bill path, owned there since 2026-12-12)."
   }
  ],
- "sdcrd": [
-  {
-   "id": "t1",
-   "text": "Measure on production what a login holding only suppliers.directory can read and edit (dev measured 2026-12-13: docs/decisions/2026-12-13-suppliers-card-policies-measured.md, which proposes the t2 change)",
-   "state": "buildable",
-   "since": "2026-12-12"
-  },
-  {
-   "id": "t2",
-   "text": "A migration restoring suppliers.directory to both policies without taking away what 0369 and merch legitimately need",
-   "state": "buildable",
-   "since": "2026-12-12",
-   "blockedBy": "sdcrd.t1"
-  },
-  {
-   "id": "t3",
-   "state": "buildable",
-   "since": "2026-12-13",
-   "text": "Two more gaps for the suppliers card: bill_kinds' read policy does not ask suppliers.directory, and publish_shelter_friends alone cannot add a supplier business",
-   "detail": "Reported by the suppliers-card stream (planner handover, edition 794); bears on t2. Also: the 2026-11-13 merch decision file is wrong about the insert policy. Correct it in the same change. Not re-measured by the planner: read the policies in the latest migration that defines them before building."
-  }
- ],
  "cvopt": [
   {
    "id": "t1",
