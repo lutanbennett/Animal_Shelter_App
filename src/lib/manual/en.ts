@@ -2266,16 +2266,17 @@ const manual: Manual = {
         {
           id: "maintenance-bills",
           title: "Maintenance: adding a bill to a job",
-          activity: "maintenance.bills",
+          activity: "bills.all",
           path: "Operations → Maintenance → open a job → Bills",
           intro:
-            "A bill here is the receipt for paint, timber or a tradesman, kept against the job it was for. The job's actual cost is the total of its bills, so the cost builds itself as receipts come in. The section and the amounts show only where your cards include \"Add and see a maintenance job's bills and costs\"; without it the job reads as before, with no bills.",
+            "A bill here is the receipt for paint, timber or a tradesman, kept against the job it was for. The job's actual cost is the total of its bills, so the cost builds itself as receipts come in. A Bills card holder adds a bill here and it is final at once. With the card for recording a receipt you can photograph one on the job instead, and it counts once a Bills card holder has checked it. Without either, the job reads as before, with no bills.",
           steps: [
             "Open the job (from the board on a computer, or the list on a phone) and find Bills under the photos. Tap Add a bill.",
             "Type the amount, change the date if the bill is not from today, and add a note such as \"paint, Thai Watsadu\". Tap Take or choose a photo (on a phone this opens the camera), then Save bill. A long bill can have more pages: tap Add another page under the bill.",
             "Add one bill for each receipt. The total shows above the list and becomes the job's Actual cost on the right.",
-            "If someone typed an Actual cost by hand and the job has bills too, the page shows both and says the bills are used. Delete the bills, and the typed cost counts again.",
-            "A receipt photographed on the Bills page is saved as a bill by someone with the Bills card, who can name the maintenance job on a maintenance line.",
+            "If someone typed an Actual cost by hand and the job has bills too, the page shows both and says the bills are used. Void the bills on the bill list, and the typed cost counts again.",
+            "To change or void a bill, use the bill list (the Correct bills card). A bill shared between two jobs has one line for each, and each job counts only its own line.",
+            "Recording a receipt: tap Record a receipt, take the photo, type the amount and a short note, then Send for review. It waits on the Bills page with the job already named.",
           ],
           callouts: [
             {

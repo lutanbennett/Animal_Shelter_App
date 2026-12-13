@@ -177,7 +177,9 @@ export function BillForm({ options, initial, onDone, cardId }: { options: FormOp
                   <select
                     name="line-type"
                     value={l.kindId}
-                    onChange={(e) => setLine(i, { kindId: e.target.value, vatApplicable: null, vatTyped: "", accountId: "", residentId: "", clinicVisitId: "", maintenanceId: "", coversMonth: "" })}
+                    onChange={(e) => setLine(i, { kindId: e.target.value, vatApplicable: null, vatTyped: "", accountId: "", residentId: "", clinicVisitId: "", coversMonth: "",
+                      // The job link survives a change between types that can carry one (Maintenance, Materials).
+                      maintenanceId: ["maintenance", "plain"].includes(lineShape(kindOf(e.target.value), options.kinds)) ? l.maintenanceId : "" })}
                     className={inputClass}
                   >
                     <option value="">{b.chooseType}</option>
@@ -215,11 +217,13 @@ export function BillForm({ options, initial, onDone, cardId }: { options: FormOp
                     </select>
                   </label>
                 )}
-                {shape === "maintenance" && options.jobs.length > 0 && (
+                {((shape === "maintenance" && options.jobs.length > 0) || ((shape === "maintenance" || shape === "plain") && l.maintenanceId)) && (
                   <label className={labelClass}>
                     {b.job}
                     <select name="line-job" value={l.maintenanceId} onChange={(e) => setLine(i, { maintenanceId: e.target.value })} className={inputClass}>
                       <option value="">{b.noJob}</option>
+                      {/* A job older than the newest hundred is still the line's job. */}
+                      {l.maintenanceId && !options.jobs.some((j) => j.id === l.maintenanceId) && <option value={l.maintenanceId}>{b.job}</option>}
                       {options.jobs.map((j) => (
                         <option key={j.id} value={j.id}>{j.label}</option>
                       ))}

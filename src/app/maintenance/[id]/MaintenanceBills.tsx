@@ -11,36 +11,43 @@ import { useConfirm } from "@/components/ConfirmProvider";
 import { useWriteCall } from "@/lib/use-write-form";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { formatBahtExact, formatDate } from "@/lib/format";
-import type { JobBill, JobCost } from "@/lib/maintenance/bills";
+import type { JobBill, JobCard, JobCost } from "@/lib/maintenance/bills";
 import { addJobBill, deleteJobBill } from "../bills-actions";
+import Link from "next/link";
+import { saveCard } from "@/app/bills/actions";
+import { LookalikeWarning } from "@/app/bills/LookalikeWarning";
+import { findLookalikeBills, type Lookalike } from "@/app/bills/list/actions";
+import { billDateText } from "@/lib/bills/date-precision";
 import { DateInput } from "@/components/DateInput";
 
 const inputClass =
   "rounded border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/40";
 
-/**
- * A job's bills: Management's and Admin's only (maintenance.bills). The page does not render this,
- * and does not even read the bills, for anyone else.
- */
-export function MaintenanceBills({
-  jobId,
-  bills,
-  cost,
-  canBills,
-}: {
-  jobId: string;
-  bills: JobBill[];
-  cost: JobCost | null;
-  /** The activity the bill-photo route asks for a maintenance bill: maintenance.bills (mayFileBill). */
-  canBills: boolean;
-}) {
+export type BillAccess = {
+  /** bills.all or maintenance.bills: the amounts were read. */
+  see: boolean;
+  /** bills.all: enters a final bill, and adds pages to one. */
+  enter: boolean;
+  /** bills.record without bills.all: photographs a receipt for review. */
+  record: boolean;
+  /** maintenance.bills: the delete policy and photo route of the old job bills. */
+  deleteOld: boolean;
+  /** bills.all with bills.correct: changes or voids a bill on the bill list. */
+  correct: boolean;
+};
+
+/** A job's bills. Every control here asks the activity its action asks (BillAccess). */
+export function MaintenanceBills({ jobId, bills, cost, cards, access }: { jobId: string; bills: JobBill[]; cost: JobCost | null; cards: JobCard[]; access: BillAccess }) {
   const { t, locale } = useI18n();
   const addWrite = useWriteCall();
   const deleteWrite = useWriteCall();
+  const cardWrite = useWriteCall();
   const b = t.maintenance.bills;
   const router = useRouter();
   const confirm = useConfirm();
   const fileInput = useRef<HTMLInputElement>(null);
+  const [lookalikes, setLookalikes] = useState<Lookalike[] | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const [amount, setAmount] = useState("");
   const [date, setDate] = useState("");
@@ -49,12 +56,58 @@ export function MaintenanceBills({
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
-  const save = () =>
+  const reset = () => {
+    setAmount("");
+    setDate("");
+    setNote("");
+    setFiles([]);
+  };
+
+  // Each photo of one receipt goes onto one card: the first makes it, the rest are its further pages.
+  const record = () =>
     startTransition(async () => {
       setError(null);
+      setNotice(null);
+      if (files.length === 0) {
+        setError(b.errors.photoRequired);
+        return;
+      }
+      let cardId = "";
+      const failed: string[] = [];
+      for (const file of files) {
+        const up = await uploadAttachmentFile(t, cardId ? `/api/bills/bill_inbox/${cardId}` : `/api/bills/new?job=${jobId}`, file, () => {});
+        if (up.error) failed.push(`${file.name}: ${up.error}`);
+        else if (!cardId) cardId = (up as { cardId?: string }).cardId ?? "";
+      }
+      if (cardId) {
+        const id_ = cardId;
+        const result = await cardWrite((id) => saveCard(id_, { amount, note }, id));
+        if (!result.ok) failed.push(result.error);
+        reset();
+        if (failed.length === 0) {
+          setOpen(false);
+          setNotice(b.recorded);
+        }
+        router.refresh();
+      }
+      if (failed.length > 0) setError(failed.join("; "));
+    });
+
+  const save = (confirmed = false) =>
+    startTransition(async () => {
+      setError(null);
+      setNotice(null);
+      setLookalikes(null);
       if (!date) {
         setError(b.errors.dateRequired);
         return;
+      }
+      if (!confirmed) {
+        const found = await findLookalikeBills({ amount, date, precision: "day" });
+        if (found.length > 0) {
+          setLookalikes(found);
+          return;
+        }
       }
       const result = await addWrite((id) => addJobBill(jobId, { amount, date, note }, id));
       if (!result.ok) {
@@ -64,20 +117,17 @@ export function MaintenanceBills({
       // The bill exists now; a photo that fails can be added again from the bill itself.
       const failed: string[] = [];
       for (const file of files) {
-        const up = await uploadAttachmentFile(t, `/api/bills/maintenance_bill/${result.billId}`, file, () => {});
+        const up = await uploadAttachmentFile(t, `/api/bills/bill/${result.billId}`, file, () => {});
         if (up.error) failed.push(`${file.name}: ${up.error}`);
       }
-      setAmount("");
-      setDate("");
-      setNote("");
-      setFiles([]);
+      reset();
       if (failed.length > 0) setError(`${b.photoFailed} ${failed.join("; ")}`);
       else setOpen(false);
       router.refresh();
     });
 
   async function remove(bill: JobBill) {
-    if (!(await confirm({ body: b.deleteConfirm(formatBahtExact(bill.amount, locale)), confirmLabel: t.common.delete }))) return;
+    if (!(await confirm({ body: b.deleteConfirm(formatBahtExact(bill.amount ?? 0, locale)), confirmLabel: t.common.delete }))) return;
     startTransition(async () => {
       setError(null);
       const result = await deleteWrite((id) => deleteJobBill(jobId, bill.id, id));
@@ -91,13 +141,15 @@ export function MaintenanceBills({
       <div className="flex items-center justify-between gap-2">
         <div className="flex flex-col">
           <h2 className="text-lg font-semibold text-foreground">
-            {b.title} <span className="text-sm text-muted">({bills.length})</span>
+            {b.title} {access.see && <span className="text-sm text-muted">({bills.length})</span>}
           </h2>
-          <span className="text-xs text-muted">{b.hint}</span>
+          <span className="text-xs text-muted">{access.record ? b.recordHint : b.hint}</span>
         </div>
-        <ActionButton icon={open ? ACTION_ICONS.clear : ACTION_ICONS.uploadImage} onClick={() => setOpen((v) => !v)}>
-          {open ? t.common.close : b.add}
-        </ActionButton>
+        {(access.enter || access.record) && (
+          <ActionButton icon={open ? ACTION_ICONS.clear : ACTION_ICONS.uploadImage} onClick={() => setOpen((v) => !v)}>
+            {open ? t.common.close : access.enter ? b.add : b.record}
+          </ActionButton>
+        )}
       </div>
 
       {cost && <CostSummary cost={cost} />}
@@ -117,10 +169,12 @@ export function MaintenanceBills({
                 className={`${inputClass} w-36`}
               />
             </label>
-            <label className="flex flex-col gap-1 text-sm font-medium text-muted">
-              {b.date} <span className="text-danger">*</span>
-              <DateInput required value={date} onChange={(e) => setDate(e.target.value)} className={`${inputClass} w-44`} />
-            </label>
+            {access.enter && (
+              <label className="flex flex-col gap-1 text-sm font-medium text-muted">
+                {b.date} <span className="text-danger">*</span>
+                <DateInput required value={date} onChange={(e) => setDate(e.target.value)} className={`${inputClass} w-44`} />
+              </label>
+            )}
             <label className="flex min-w-0 flex-1 basis-48 flex-col gap-1 text-sm font-medium text-muted">
               {b.note}
               <input value={note} onChange={(e) => setNote(e.target.value)} placeholder={b.notePlaceholder} className={`${inputClass} w-full`} />
@@ -143,39 +197,64 @@ export function MaintenanceBills({
             />
           </div>
           <div>
-            <ActionButton variant="primary" icon={ACTION_ICONS.save} disabled={pending} onClick={save}>
-              {pending ? t.common.saving : b.save}
+            <ActionButton variant="primary" icon={ACTION_ICONS.save} disabled={pending} onClick={() => (access.enter ? save() : record())}>
+              {pending ? t.common.saving : access.enter ? b.save : b.recordSave}
             </ActionButton>
           </div>
+          {lookalikes && <LookalikeWarning matches={lookalikes} pending={pending} onNo={() => setLookalikes(null)} onYes={() => save(true)} />}
+        </div>
+      )}
+      {notice && <p role="status" className="text-sm text-success">{notice}</p>}
+      {cards.length > 0 && (
+        <div className="flex flex-col gap-1 rounded-lg border border-dashed border-border p-3 text-sm">
+          <p className="font-medium text-foreground">{b.waiting(cards.length)}</p>
+          {cards.map((c) => (
+            <span key={c.id} className="text-xs text-muted">
+              {[c.amount == null ? null : formatBahtExact(c.amount, locale), c.note].filter(Boolean).join(" · ")}
+            </span>
+          ))}
+          <Link href="/bills" className="inline-flex min-h-11 items-center font-medium text-primary hover:underline">
+            {t.bills.title}
+          </Link>
         </div>
       )}
       {error && <p role="alert" className="text-sm text-danger">{error}</p>}
 
-      {bills.length === 0 ? (
+      {!access.see ? null : bills.length === 0 ? (
         <p className="rounded border border-dashed border-border px-4 py-5 text-center text-sm text-muted">{b.none}</p>
       ) : (
         <ul className="flex flex-col gap-3">
-          {bills.map((bill) => (
-            <li key={bill.id} className="flex flex-col gap-2 rounded-lg border border-border bg-surface p-3">
-              <div className="flex items-start justify-between gap-2">
-                <div className="flex min-w-0 flex-col">
-                  <span className="text-base font-semibold text-foreground">{formatBahtExact(bill.amount, locale)}</span>
-                  <span className="text-xs text-muted">
-                    {formatDate(bill.date, locale)}
-                    {bill.note ? ` · ${bill.note}` : ""}
-                  </span>
+          {bills.map((bill) => {
+            const money = bill.amount == null ? t.bills.entry.notPriced : formatBahtExact(bill.amount, locale);
+            const dated = billDateText({ bill_date: bill.date, bill_period: bill.period, date_precision: bill.precision }, locale, t.bills.page.dateUnreadable);
+            return (
+              <li key={bill.id} className="flex flex-col gap-2 rounded-lg border border-border bg-surface p-3">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex min-w-0 flex-col">
+                    <span className="text-base font-semibold text-foreground">{money}</span>
+                    <span className="text-xs text-muted">
+                      {dated}
+                      {bill.note ? ` · ${bill.note}` : ""}
+                    </span>
+                  </div>
+                  {bill.source === "old" && access.deleteOld && (
+                    <RowActionButton icon={ACTION_ICONS.delete} label={t.common.delete} subject={money} disabled={pending} onClick={() => void remove(bill)} />
+                  )}
+                  {bill.source === "bill" && access.correct && (
+                    <Link href="/bills/list" className="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline">
+                      {b.changeOnList}
+                    </Link>
+                  )}
                 </div>
-                <RowActionButton
-                  icon={ACTION_ICONS.delete}
-                  label={t.common.delete}
-                  subject={formatBahtExact(bill.amount, locale)}
-                  disabled={pending}
-                  onClick={() => void remove(bill)}
+                <BillPhotosSection
+                  kind={bill.source === "old" ? "maintenance_bill" : "bill"}
+                  ownerId={bill.id}
+                  photos={bill.photos}
+                  canAdd={bill.source === "old" ? access.deleteOld : access.enter}
                 />
-              </div>
-              <BillPhotosSection kind="maintenance_bill" ownerId={bill.id} photos={bill.photos} canAdd={canBills} />
-            </li>
-          ))}
+              </li>
+            );
+          })}
         </ul>
       )}
     </section>

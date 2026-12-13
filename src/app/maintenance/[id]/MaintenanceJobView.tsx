@@ -35,8 +35,8 @@ import {
   type MaintenanceStatus,
 } from "@/lib/maintenance/status";
 import { ZoneDot } from "@/components/ZoneName";
-import type { JobBill, JobCost } from "@/lib/maintenance/bills";
-import { MaintenanceBills } from "./MaintenanceBills";
+import type { JobBill, JobCard, JobCost } from "@/lib/maintenance/bills";
+import { MaintenanceBills, type BillAccess } from "./MaintenanceBills";
 import {
   deleteMaintenanceAttachment,
   deleteMaintenanceJob,
@@ -51,9 +51,10 @@ export function MaintenanceJobView({
   canMakeMeme = false,
   canMove,
   canDelete,
-  canBills,
+  billAccess,
   bills,
   cost,
+  billCards,
   canManageTranslations,
   translations,
 }: {
@@ -67,10 +68,11 @@ export function MaintenanceJobView({
   /** maintenance.progress: the status buttons. */
   canMove: boolean;
   canDelete: boolean;
-  /** maintenance.bills: Management and Admin. When false `bills` is empty and `cost` null: no amount was read. */
-  canBills: boolean;
+  /** What the login may do with this job's bills. When `see` is false `bills` is empty and `cost` null: no amount was read. */
+  billAccess: BillAccess;
   bills: JobBill[];
   cost: JobCost | null;
+  billCards: JobCard[];
   /** Admin/management: may write and approve the other-language text. */
   canManageTranslations: boolean;
   /** The job's title and description rows in `translations` (0057). */
@@ -287,7 +289,7 @@ export function MaintenanceJobView({
             disabled={isPending}
             onRemove={removeAttachment}
           />
-          {canBills && <MaintenanceBills jobId={job.id} bills={bills} cost={cost} canBills={canBills} />}
+          {(billAccess.see || billAccess.record) && <MaintenanceBills jobId={job.id} bills={bills} cost={cost} cards={billCards} access={billAccess} />}
         </div>
 
         <aside className="flex flex-col gap-4">

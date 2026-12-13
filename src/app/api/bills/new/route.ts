@@ -16,7 +16,9 @@ async function handlePost(request: Request) {
   if ("response" in read) return read.response;
 
   const supabase = await createClient();
-  const { data, error } = await supabase.from("bills_inbox").insert({}).select("id").limit(1).returns<{ id: string }[]>();
+  // Recorded from a maintenance job: the card keeps the job, and review carries it onto the bill line.
+  const job = new URL(request.url).searchParams.get("job") ?? "";
+  const { data, error } = await supabase.from("bills_inbox").insert(/^[0-9a-f-]{36}$/i.test(job) ? { maintenance_id: job } : {}).select("id").limit(1).returns<{ id: string }[]>();
   const card = data?.[0];
   if (error || !card) {
     return NextResponse.json({ error: error?.message ?? (await getT()).t.uploads.errors.couldNotStartBill }, { status: 500 });

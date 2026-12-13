@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { can } from "@/lib/permissions/can";
 import { requirePermission } from "@/lib/permissions/require";
 import { loadMaintenanceJob } from "@/lib/maintenance/queries";
-import { loadJobBills } from "@/lib/maintenance/bills";
+import { loadJobBills, loadJobCards } from "@/lib/maintenance/bills";
 import { loadTranslations } from "@/lib/translations/queries";
 import { MaintenanceJobView } from "./MaintenanceJobView";
 
@@ -24,9 +24,16 @@ export default async function MaintenanceJobPage(props: PageProps<"/maintenance/
   ]);
   if (!job) notFound();
 
-  // Bills and their amounts are Management's (maintenance.bills): for anyone else nothing is read.
-  const canBills = can(perms, "maintenance.bills");
-  const { bills, cost } = canBills ? await loadJobBills(supabase, id) : { bills: [], cost: null };
+  // Amounts are read for a Bills card holder (bills.all) or maintenance.bills, the old job bills' activity.
+  const canEnter = can(perms, "bills.all");
+  const canDeleteOld = can(perms, "maintenance.bills");
+  const canSee = canEnter || canDeleteOld;
+  // Recording for review is for someone who may record but not enter.
+  const canRecord = !canEnter && can(perms, "bills.record");
+  const [{ bills, cost }, cards] = await Promise.all([
+    canSee ? loadJobBills(supabase, id) : { bills: [], cost: null },
+    canEnter || canRecord ? loadJobCards(supabase, id) : [],
+  ]);
 
   return (
     <MaintenanceJobView
@@ -37,9 +44,10 @@ export default async function MaintenanceJobPage(props: PageProps<"/maintenance/
       canMakeMeme={can(perms, "social.library")}
       canMove={can(perms, "maintenance.progress")}
       canDelete={can(perms, "maintenance.delete")}
-      canBills={canBills}
+      billAccess={{ see: canSee, enter: canEnter, record: canRecord, deleteOld: canDeleteOld, correct: canEnter && can(perms, "bills.correct") }}
       bills={bills}
       cost={cost}
+      billCards={cards}
       canManageTranslations={can(perms, "translations.manage")}
       translations={Array.from(translations.values())}
     />
