@@ -22,6 +22,9 @@
  *   <out>.review.xlsx      two sheets to review before anything is created: Suppliers, and Supplier locations (with "written as")
  *   <out>.no-name.csv     one row per import row (row = the import file's own line number): no_name_on_receipt true/false, for load-bills.mjs
  *   <out>.vat.csv         the same, for the VAT the receipt STATES (vat_amount, blank when none); amount stays the gross
+ *   <out>.lines.csv       the bill's lines split out of its description (row, position, description, amount; blank amount = not
+ *                          priced), only for the categories that are lists of items (scripts/lib/bills-split.mjs, #blimp t27).
+ *                          A row with no lines here stays one line. The note keeps the whole description either way.
  *   <out>.places.csv       each own property found on a utility bill, with its count (a report: names are set in the --places file)
  *
  * --places is the PRIVATE file of the shelter's own properties (#blimp t37): columns "pattern", "address-derived property" and,
@@ -36,6 +39,7 @@ import ExcelJS from "exceljs";
 import { decodeUtf8Csv, parseCsv } from "../src/lib/csv-read.ts";
 import { branchLabel } from "../src/lib/suppliers/locations.ts";
 import { vatCheck } from "../src/lib/bills/vat.ts";
+import { splitDescription } from "./lib/bills-split.mjs";
 
 const IMPORT_COLUMNS = ["destination", "kind", "place", "account", "amount", "date", "covers_month", "photo_filename", "description"];
 
@@ -288,8 +292,10 @@ export function convert(rows, { suppliers = new Map(), places = new Map(), prope
   const noNameFlags = [];
   /** Parallel again: the VAT the receipt states for that row ("" = none), kept beside the file for the same reason. */
   const vats = [];
+  /** Parallel again: the lines split out of the description ([] = stays one line). The import file has no column for them. */
+  const billLines = [];
   const unplaced = [["line", "problem", "date", "category", "amount", "description", "location"]];
-  const stat = { named: 0, noName: 0, untagged: 0, read: 0, dropped: 0, emitted: 0, utility: 0, general: 0, byKind: {}, byDate: {}, covers: {}, problems: {}, unplacedProperty: 0, heldBack: 0, noSupplierName: 0, kindFromSupplier: 0, totalRows: 0, supplierKinds: {}, vat: { stated: 0, agrees: 0, differs: 0, impossible: 0 } };
+  const stat = { named: 0, noName: 0, untagged: 0, read: 0, dropped: 0, emitted: 0, utility: 0, general: 0, byKind: {}, byDate: {}, covers: {}, problems: {}, unplacedProperty: 0, heldBack: 0, noSupplierName: 0, kindFromSupplier: 0, totalRows: 0, supplierKinds: {}, vat: { stated: 0, agrees: 0, differs: 0, impossible: 0 }, split: { bills: 0, lines: 0, priced: 0, unpriced: 0, utility: 0, hist: {} } };
   const bump = (o, k) => (o[k] = (o[k] ?? 0) + 1);
   const supplierCount = new Map();
   const placeCount = new Map();
@@ -374,6 +380,16 @@ export function convert(rows, { suppliers = new Map(), places = new Map(), prope
       stat.vat[expect !== null && Math.abs(expect - Number(said)) < 0.005 ? "agrees" : "differs"]++;
     }
     vats.push(said && Number(said) <= Number(amount) ? said : "");
+    const split = splitDescription(description, category, amount);
+    billLines.push(split?.lines ?? []);
+    if (split) {
+      stat.split.bills++;
+      stat.split.lines += split.lines.length;
+      stat.split.priced += split.lines.filter((l) => l.amount != null).length;
+      if (split.unpriced) stat.split.unpriced++;
+      if (destination === "utility") stat.split.utility++; // never, by construction: the guard in the report
+      bump(stat.split.hist, split.lines.length >= 6 ? "6+" : String(split.lines.length));
+    }
     bump(stat.byKind, `${destination}: ${kind}`);
     stat[destination]++;
     stat.emitted++;
@@ -382,7 +398,7 @@ export function convert(rows, { suppliers = new Map(), places = new Map(), prope
     const note = [description, kept && (destination === "utility" ? "Property: " : "Supplier: ") + kept].filter(Boolean).join(" · ");
     out.push([destination, kind, place, account, amount, date.text, covers, "", note]);
   });
-  return { out, noNameFlags, vats, unplaced, stat, supplierCount, placeCount, billsOf: supplierBills(supplierCount, suppliers) };
+  return { out, noNameFlags, vats, billLines, unplaced, stat, supplierCount, placeCount, billsOf: supplierBills(supplierCount, suppliers) };
 }
 
 // ---- what the Location column held -------------------------------------------------------------------------------------
@@ -513,6 +529,7 @@ if (process.argv[1]?.endsWith("bills-import-convert.mjs")) {
   if (r) {
   writeFileSync(output, toCsv(r.out));
   writeFileSync(output + ".no-name.csv", toCsv([["row", "no_name_on_receipt"], ...r.noNameFlags.map((f, i) => [String(i + 2), f ? "true" : "false"])]));
+  writeFileSync(output + ".lines.csv", toCsv([["row", "position", "description", "amount"], ...r.billLines.flatMap((ls, i) => ls.map((l, j) => [String(i + 2), String(j + 1), l.description, l.amount == null ? "" : l.amount.toFixed(2)]))]));
   writeFileSync(output + ".vat.csv", toCsv([["row", "vat_amount"], ...r.vats.map((v, i) => [String(i + 2), v])]));
   writeFileSync(output + ".unplaced.csv", toCsv(r.unplaced));
   writeFileSync(output + ".suppliers.csv", toCsv([["location", "bills", "supplier name", "supplier location", "branch code", "suburb"], ...[...r.supplierCount].sort((a, b) => b[1] - a[1]).map(([k, n]) => [k, String(n), "", "", "", ""])]));
@@ -530,6 +547,8 @@ if (process.argv[1]?.endsWith("bills-import-convert.mjs")) {
     `non-utility bills whose kind came from the supplier map's "kind" column: ${s.kindFromSupplier}`,
     `non-utility bills with a supplier text and no supplier name yet: ${s.noSupplierName} (${r.supplierCount.size} distinct texts)`,
     `VAT the receipts state: ${s.vat.stated} rows (${s.vat.agrees} agree with gross x 7/107 to the satang, ${s.vat.differs} differ and are written as stated; ${s.vat.impossible} state more than the bill and are left out)`,
+    `bills split into lines from their description: ${s.split.bills} (${s.split.lines} lines, ${s.split.priced} with an amount; ${s.split.unpriced} bills whose item figures came to more than the bill, so their lines carry none; utility bills split: ${s.split.utility})`,
+    "lines per split bill: " + JSON.stringify(s.split.hist),
     "problems: " + JSON.stringify(s.problems, null, 1),
     ...tallyLines(s, review, r.supplierCount),
   ];
