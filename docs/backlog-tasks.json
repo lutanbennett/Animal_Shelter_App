@@ -2313,6 +2313,14 @@
       "since": "2026-12-13",
       "blockedBy": "grwin.t1",
       "detail": "Even once the window opens itself, the admin doing the granting is told nothing about 2-step, and the person receiving it learns about it only when they reach Security. A line at grant time - that this role needs 2-step, that set-up is now open, and that it lasts three days - turns a surprise into an instruction. KEEP IT HONEST ABOUT THE THREE DAYS: that limit is what produces the dead end the #2stnm message now explains, and the person is far more likely to act on it at the moment the role is granted than after it has lapsed. Do not name a role by its key in that sentence."
+    },
+    {
+      "id": "t4",
+      "text": "Decide how long the set-up window should last, or whether it should expire at all",
+      "state": "decision",
+      "by": "lutan",
+      "since": "2026-12-13",
+      "detail": "PUT TO HIM ON 2026-12-13 AND NOT ANSWERED - he moved on to the grant-path question that became this item, so it is not unasked and he should not be badgered a third time in one sitting; raise it at plan time. THE NUMBER: SETUP_WINDOW_MS is three days (src/lib/auth/setup-window.ts:6). THE CASE FOR CHANGING IT: three days is short for a shelter whose admin signs in weekly, and when it lapses the person hits a dead end whose only exits are another admin pressing Allow set-up or, if they are the only admin, asking the developer - which the new message says in so many words. THE CASE AGAINST: the window is the whole security property. It exists because a stolen password could otherwise enrol its own authenticator - measured on dev in 2026-10-01, a password-only session enrolled directly against GoTrue with the public anon key - so a window that never expires is a standing invitation for exactly that, waiting for the day somebody's password leaks. THE OPTIONS WORTH PUTTING TO HIM: leave it at three days; lengthen it to a week or a month; or make it last until it is USED rather than until a date, which keeps a single admin from being locked out while still binding the first app to a deliberate act by someone else. The third is the one worth recommending and nobody has costed it."
     }
   ]
 }
