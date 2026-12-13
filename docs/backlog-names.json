@@ -322,5 +322,6 @@
   "grwin": "Granting admin opens no window",
   "tpres": "Unfinished test plans merge silently",
   "tersr": "Terser advisory never assessed",
-  "mpmnu": "Menu flag in my_permissions"
+  "mpmnu": "Menu flag in my_permissions",
+  "pigrw": "Pi mirror fills unwatched"
 }
