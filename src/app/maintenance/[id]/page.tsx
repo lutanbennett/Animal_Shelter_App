@@ -25,14 +25,12 @@ export default async function MaintenanceJobPage(props: PageProps<"/maintenance/
   if (!job) notFound();
 
   // Amounts are read for a Bills card holder (bills.all) or maintenance.bills, the old job bills' activity.
-  const canEnter = can(perms, "bills.all");
-  const canDeleteOld = can(perms, "maintenance.bills");
-  const canSee = canEnter || canDeleteOld;
-  // Recording for review is for someone who may record but not enter.
-  const canRecord = !canEnter && can(perms, "bills.record");
+  const canSeeBills = can(perms, "bills.all") || can(perms, "maintenance.bills");
+  // A card is recorded by someone who may record; a Bills card holder sees every one waiting.
+  const canSeeCards = can(perms, "bills.all") || can(perms, "bills.record");
   const [{ bills, cost }, cards] = await Promise.all([
-    canSee ? loadJobBills(supabase, id) : { bills: [], cost: null },
-    canEnter || canRecord ? loadJobCards(supabase, id) : [],
+    canSeeBills ? loadJobBills(supabase, id) : { bills: [], cost: null },
+    canSeeCards ? loadJobCards(supabase, id) : [],
   ]);
 
   return (
@@ -44,7 +42,10 @@ export default async function MaintenanceJobPage(props: PageProps<"/maintenance/
       canMakeMeme={can(perms, "social.library")}
       canMove={can(perms, "maintenance.progress")}
       canDelete={can(perms, "maintenance.delete")}
-      billAccess={{ see: canSee, enter: canEnter, record: canRecord, deleteOld: canDeleteOld, correct: canEnter && can(perms, "bills.correct") }}
+      canEnterBill={can(perms, "bills.all")}
+      canRecordBill={can(perms, "bills.record")}
+      canDeleteOldBill={can(perms, "maintenance.bills")}
+      canCorrectBill={can(perms, "bills.correct")}
       bills={bills}
       cost={cost}
       billCards={cards}

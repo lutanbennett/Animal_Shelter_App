@@ -23,21 +23,33 @@ import { DateInput } from "@/components/DateInput";
 const inputClass =
   "rounded border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/40";
 
-export type BillAccess = {
-  /** bills.all or maintenance.bills: the amounts were read. */
-  see: boolean;
+/** A job's bills. Each control is drawn by the activity its action asks. */
+export function MaintenanceBills({
+  jobId,
+  bills,
+  cost,
+  cards,
+  canEnterBill,
+  canRecordBill,
+  canDeleteOldBill,
+  canCorrectBill,
+}: {
+  jobId: string;
+  bills: JobBill[];
+  cost: JobCost | null;
+  cards: JobCard[];
   /** bills.all: enters a final bill, and adds pages to one. */
-  enter: boolean;
-  /** bills.record without bills.all: photographs a receipt for review. */
-  record: boolean;
+  canEnterBill: boolean;
+  /** bills.record: photographs a receipt for review. */
+  canRecordBill: boolean;
   /** maintenance.bills: the delete policy and photo route of the old job bills. */
-  deleteOld: boolean;
-  /** bills.all with bills.correct: changes or voids a bill on the bill list. */
-  correct: boolean;
-};
-
-/** A job's bills. Every control here asks the activity its action asks (BillAccess). */
-export function MaintenanceBills({ jobId, bills, cost, cards, access }: { jobId: string; bills: JobBill[]; cost: JobCost | null; cards: JobCard[]; access: BillAccess }) {
+  canDeleteOldBill: boolean;
+  /** bills.correct: with bills.all, changes or voids a bill on the bill list. */
+  canCorrectBill: boolean;
+}) {
+  const canSeeBills = canEnterBill || canDeleteOldBill;
+  // Someone who may enter a bill is not offered the slower way.
+  const recordsOnly = canRecordBill && !canEnterBill;
   const { t, locale } = useI18n();
   const addWrite = useWriteCall();
   const deleteWrite = useWriteCall();
@@ -141,13 +153,13 @@ export function MaintenanceBills({ jobId, bills, cost, cards, access }: { jobId:
       <div className="flex items-center justify-between gap-2">
         <div className="flex flex-col">
           <h2 className="text-lg font-semibold text-foreground">
-            {b.title} {access.see && <span className="text-sm text-muted">({bills.length})</span>}
+            {b.title} {canSeeBills && <span className="text-sm text-muted">({bills.length})</span>}
           </h2>
-          <span className="text-xs text-muted">{access.record ? b.recordHint : b.hint}</span>
+          <span className="text-xs text-muted">{recordsOnly ? b.recordHint : b.hint}</span>
         </div>
-        {(access.enter || access.record) && (
+        {(canEnterBill || recordsOnly) && (
           <ActionButton icon={open ? ACTION_ICONS.clear : ACTION_ICONS.uploadImage} onClick={() => setOpen((v) => !v)}>
-            {open ? t.common.close : access.enter ? b.add : b.record}
+            {open ? t.common.close : canEnterBill ? b.add : b.record}
           </ActionButton>
         )}
       </div>
@@ -169,7 +181,7 @@ export function MaintenanceBills({ jobId, bills, cost, cards, access }: { jobId:
                 className={`${inputClass} w-36`}
               />
             </label>
-            {access.enter && (
+            {canEnterBill && (
               <label className="flex flex-col gap-1 text-sm font-medium text-muted">
                 {b.date} <span className="text-danger">*</span>
                 <DateInput required value={date} onChange={(e) => setDate(e.target.value)} className={`${inputClass} w-44`} />
@@ -197,11 +209,18 @@ export function MaintenanceBills({ jobId, bills, cost, cards, access }: { jobId:
             />
           </div>
           <div>
-            <ActionButton variant="primary" icon={ACTION_ICONS.save} disabled={pending} onClick={() => (access.enter ? save() : record())}>
-              {pending ? t.common.saving : access.enter ? b.save : b.recordSave}
-            </ActionButton>
+            {canEnterBill && (
+              <ActionButton variant="primary" icon={ACTION_ICONS.save} disabled={pending} onClick={() => save()}>
+                {pending ? t.common.saving : b.save}
+              </ActionButton>
+            )}
+            {recordsOnly && (
+              <ActionButton variant="primary" icon={ACTION_ICONS.save} disabled={pending} onClick={record}>
+                {pending ? t.common.saving : b.recordSave}
+              </ActionButton>
+            )}
           </div>
-          {lookalikes && <LookalikeWarning matches={lookalikes} pending={pending} onNo={() => setLookalikes(null)} onYes={() => save(true)} />}
+          {canEnterBill && lookalikes && <LookalikeWarning matches={lookalikes} pending={pending} onNo={() => setLookalikes(null)} onYes={() => save(true)} />}
         </div>
       )}
       {notice && <p role="status" className="text-sm text-success">{notice}</p>}
@@ -220,7 +239,7 @@ export function MaintenanceBills({ jobId, bills, cost, cards, access }: { jobId:
       )}
       {error && <p role="alert" className="text-sm text-danger">{error}</p>}
 
-      {!access.see ? null : bills.length === 0 ? (
+      {!canSeeBills ? null : bills.length === 0 ? (
         <p className="rounded border border-dashed border-border px-4 py-5 text-center text-sm text-muted">{b.none}</p>
       ) : (
         <ul className="flex flex-col gap-3">
@@ -237,10 +256,10 @@ export function MaintenanceBills({ jobId, bills, cost, cards, access }: { jobId:
                       {bill.note ? ` · ${bill.note}` : ""}
                     </span>
                   </div>
-                  {bill.source === "old" && access.deleteOld && (
+                  {bill.source === "old" && canDeleteOldBill && (
                     <RowActionButton icon={ACTION_ICONS.delete} label={t.common.delete} subject={money} disabled={pending} onClick={() => void remove(bill)} />
                   )}
-                  {bill.source === "bill" && access.correct && (
+                  {bill.source === "bill" && canEnterBill && canCorrectBill && (
                     <Link href="/bills/list" className="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline">
                       {b.changeOnList}
                     </Link>
@@ -250,7 +269,7 @@ export function MaintenanceBills({ jobId, bills, cost, cards, access }: { jobId:
                   kind={bill.source === "old" ? "maintenance_bill" : "bill"}
                   ownerId={bill.id}
                   photos={bill.photos}
-                  canAdd={bill.source === "old" ? access.deleteOld : access.enter}
+                  canAdd={bill.source === "old" ? canDeleteOldBill : canEnterBill}
                 />
               </li>
             );
