@@ -12,7 +12,7 @@ import { LoginForm } from "./LoginForm";
 import { LanguageSwitcher } from "../LanguageSwitcher";
 
 /** ?error= codes set by src/app/auth/callback/route.ts and signInWithProvider(), and by the request proxy for an expired session. */
-const ERROR_CODES = ["no_role", "no_site", "no_platform", "google", "microsoft", "email_link", "signin", "expired", "handoff"] as const;
+const ERROR_CODES = ["no_role", "no_site", "no_platform", "google", "microsoft", "email_link", "signin", "expired", "handoff", "signup_closed", "google_refused", "microsoft_refused"] as const;
 type ErrorCode = (typeof ERROR_CODES)[number];
 
 export default async function LoginPage({
@@ -42,6 +42,12 @@ export default async function LoginPage({
           ? t.login.errors.microsoft
           : error === "email_link"
           ? t.login.errors.emailSignInLink
+          : error === "signup_closed"
+          ? t.login.errors.signUpClosed
+          : error === "google_refused"
+          ? t.login.errors.googleRefused
+          : error === "microsoft_refused"
+          ? t.login.errors.microsoftRefused
           : error === "signin"
           ? t.login.errors.signInFailedGeneric
           : t.login.errors.google
@@ -74,7 +80,7 @@ export default async function LoginPage({
             <p className="text-muted">{t.login.closed.body}</p>
           </div>
         )}
-        <LoginForm error={errorMessage} next={safeNextPath(next)} inAppBrowser={inAppBrowser} google={offered.google} microsoft={offered.azure} emailLink={offered.email} emailLinkFailed={error === "email_link"} />
+        <LoginForm error={errorMessage} next={safeNextPath(next)} inAppBrowser={inAppBrowser} google={offered.google} microsoft={offered.azure} emailLink={offered.email} emailLinkFailed={error === "email_link"} refused={error === "signup_closed" || error === "google_refused" || error === "microsoft_refused"} />
         <Link
           href="/"
           className="flex min-h-11 items-center justify-center gap-1.5 text-sm font-medium text-muted hover:text-foreground"

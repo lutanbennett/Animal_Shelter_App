@@ -76,6 +76,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  "If Google or Microsoft refuses a sign-in, or new accounts are not being accepted, the sign-in page now says so instead of only saying the sign-in did not finish. The Thai wording has not been read by a Thai speaker.",
   { text: "A bill added on a maintenance job is now an ordinary bill, so it also appears on All bills and can be corrected or voided there. With the Record a receipt card you can photograph a receipt on the job itself, and it keeps the job until someone with the Bills card checks it. Older job bills stay as they were and still count. The Thai wording has not been read by a Thai speaker.", cards: ["bills", "correct_bills", "record_bill"] },
   "The shelter's logo on the sign-in page and in emails loads sooner.",
   { text: "Receiving a delivery counts the stock at once, and the invoice is now optional. With the Bills card and a total typed, it is saved as a bill straight away. Otherwise it waits on the Bills page, with the items and prices filled in, for someone with that card to check, and it counts in no expense figure until then. The Thai wording has not been read by a Thai speaker.", cards: ["record_delivery", "bills", "correct_bills"] },

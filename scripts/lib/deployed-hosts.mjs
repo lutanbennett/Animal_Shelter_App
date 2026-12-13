@@ -85,3 +85,12 @@ export function googleClientProject(clientId) {
   if (!m) return "unrecognised client id shape";
   return GOOGLE_PROJECTS[m[1]] ?? `unrecognised project ${m[1]}`;
 }
+
+/**
+ * Whether the auth config lets an unknown identity create a login (#nwsgn): true, false, or null when the field is
+ * not there, which must not read as open. Off, every new Google account and emailed link is refused while every
+ * existing one still works, so no test with a known account can see it.
+ */
+export function newSignUpsAllowed(auth) {
+  return typeof auth?.disable_signup === "boolean" ? !auth.disable_signup : null;
+}
