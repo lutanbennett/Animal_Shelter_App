@@ -47,10 +47,11 @@ import { readMirroredFile, resizeMirrored } from "@/lib/mirror-read";
  * Sizes (docs/decisions/2026-10-01-public-photo-sizing.md): `?w=` takes one of
  * PHOTO_WIDTHS and serves Drive's own rendition of that size instead of the
  * phone-camera original. Each size is its own edge-cache entry. On the Pi
- * (PHOTO_CACHE_DIR set) a public photo's sizes are also kept on disk, read
- * only after the database has said the file is still public. With no
+ * (PHOTO_CACHE_DIR set) a public photo's sizes, and the original when it is
+ * asked for without `?w=` (the shelter logo, #phorg), are also kept on disk,
+ * read only after the database has said the file is still public. With no
  * rendition yet the original is served, briefly cached, and nothing is
- * written to disk. Without `?w=` nothing changes: the original, as before.
+ * written to disk.
  *
  * WebP: a sized request from a browser that sends `Accept: image/webp` is
  * served Drive's WebP rendition, roughly half the bytes. That is a different
@@ -167,8 +168,8 @@ export async function servePhoto(
 
   // The disk copy, if this Pi has one. Only after the checks above, so a
   // photo that has stopped being public is not served from disk.
-  if (width && isPublicFile) {
-    const onDisk = await readCachedPhoto(fileId, width, webp);
+  if (isPublicFile) {
+    const onDisk = await readCachedPhoto(fileId, width ?? "orig", webp);
     if (onDisk) {
       const response = new NextResponse(new Uint8Array(onDisk.body), {
         status: 200,
@@ -177,7 +178,7 @@ export async function servePhoto(
           "X-Content-Type-Options": "nosniff",
           "Content-Disposition": "inline",
           "Cache-Control": publicHeaders(CACHE_SECONDS),
-          Vary: "Accept",
+          ...(width ? { Vary: "Accept" } : {}),
         },
       });
       if (cache) await cache.put(cacheKey, response.clone());
@@ -223,7 +224,9 @@ export async function servePhoto(
       const { mimeType } = await drive.getFile(fileId, "mimeType");
       if (mimeType?.startsWith("video/")) return await notFound();
       ({ contentType, body } = await drive.downloadFile(fileId));
+      // An original standing in for a size not made yet is not stored: that size is looked for again soon.
       if (width) cacheSeconds = FALLBACK_CACHE_SECONDS;
+      else if (isPublicFile) await writeCachedPhoto(fileId, "orig", contentType, body);
     }
   } catch (err) {
     // Said in the log, not to the visitor. For the platform identity this is how a missing BACKUP_GOOGLE_OAUTH_* value shows up (#pdsit).

@@ -76,6 +76,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  "The shelter's logo on the sign-in page and in emails loads sooner.",
   { text: "Receiving a delivery counts the stock at once, and the invoice is now optional. With the Bills card and a total typed, it is saved as a bill straight away. Otherwise it waits on the Bills page, with the items and prices filled in, for someone with that card to check, and it counts in no expense figure until then. The Thai wording has not been read by a Thai speaker.", cards: ["record_delivery", "bills", "correct_bills"] },
   { text: "Pages in the app do a little less work before they appear. After you change the shelter's logo, the one at the top of the app's pages can take up to a minute to follow.", cards: ["website_photos", "website"] },
   { text: "Management → Suppliers has a search box, which also finds a supplier by any of its branches' names or suburbs, and a filter by kind of bill. The Thai wording has not been read by a Thai speaker.", cards: ["suppliers"] },
