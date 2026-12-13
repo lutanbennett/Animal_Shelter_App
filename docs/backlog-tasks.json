@@ -1743,6 +1743,20 @@
       "state": "lutan",
       "since": "2026-12-11",
       "detail": "HIS HANDS, and it cannot be delegated: production sign-in is Google-only, so no session can sign in as a production user to press it. Everything else is done - the code merged in PR 2303 and 0522 is applied to production by release 0.56.0 (verified: 523 applied, 0 pending against eb2d4c5bd). WHAT TO EXPECT: the page should stop listing the 26 trial-1 rows entirely, because 0522 filters the view the screen reads. Six open rows are Lanna own (1 site page, 2 shelter friends, 3 fundraising events) and those should save. IF A LANNA ROW STILL REFUSES, something else is in play and the item reopens - that is the whole reason this step is not being ticked on reasoning."
+    },
+    {
+      "id": "t10",
+      "text": "The translations-by-shelter check cites #trxsh, an item that does not exist - it means #trsav",
+      "state": "buildable",
+      "since": "2026-12-13",
+      "detail": "This item recorded it on 2026-12-11 as a loose end in the shipped code and nothing carried it as a task, so it was invisible to every plan. STILL THERE 2026-12-13: scripts/lib/readonly-checks.mjs:850, inside the translations-by-shelter check's asks: text. A reader who follows that reference finds nothing, which is worse than no reference at all. One word, and it rides along with the next change to that file rather than earning a PR of its own."
+    },
+    {
+      "id": "t11",
+      "text": "The same check now exits 1 on a state 0522 made harmless, so every production run reports a fixed fault as a failure",
+      "state": "buildable",
+      "since": "2026-12-13",
+      "detail": "FOUND BY RUNNING IT, 2026-12-13, from the main checkout. It still exits 1, with the same figures as 2026-12-11: 26 open rows belong to trial-1 (18 residents, 8 site_pages) against Lanna's own 6 open (1 site_pages, 2 shelter_friends, 3 fundraising_events). NOTHING IS WRONG - those rows are trial-1's own prose and they are perfectly entitled to exist and to be open. What has changed is that 0522 stopped the screen LISTING them, which is what made them harmful. THE CHECK ASKS THE PRE-0522 QUESTION: its exit condition is 'does any open row belong to another shelter', which was the right question while the view leaked and is now a permanent 1 for a benign state - it will fail on every production run for as long as trial-1 has an open translation, which is forever. A check that always fails is a check nobody reads, and this one shares a run with 28 others. WHAT IT SHOULD ASK INSTEAD: whether the view still leaks - that is, whether private.translation_queue returns a row whose shelter_id is not the host's - which is the thing 0522 fixed and the thing that could regress. The counts it prints are worth keeping either way; it is the exit code and the asks: wording that are out of date. Fold the #trxsh correction (the task before this one) into the same change."
     }
   ],
   "trxid": [
