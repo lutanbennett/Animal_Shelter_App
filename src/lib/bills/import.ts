@@ -169,7 +169,7 @@ export function checkBillRows(rows: string[][], cat: ImportCatalogue): ImportPar
     if (kinds.length === 0) return reject("kindUnknown", kindName);
     const kind = kinds.find((k) => !k.archived);
     if (!kind) return reject("kindArchived", kindName);
-    const form = tailoringOf(kind, cat.kinds);
+    const form = tailoringOf(kind);
     // A kind usually attached to a delivery, visit or job may still be filed on its own, as a general bill.
     if (filedAs(form.route) !== route) return reject("kindWrongDestination", kindName + "|" + filedAs(form.route));
     // Per-row rights: the activity of THIS row's destination, the one its own action and the database ask.
@@ -239,10 +239,10 @@ export function rejectsAsRows(header: string[], rejects: Reject[], reason: (r: R
 
 /** The template: the columns and two worked examples from the shelter's own names (or blanks when it has none yet). */
 export function templateRows(cat: Pick<ImportCatalogue, "kinds" | "places">): string[][] {
-  const util = cat.kinds.find((k) => !k.archived && tailoringOf(k, cat.kinds).route === "utility");
-  const gen = cat.kinds.find((k) => !k.archived && filedAs(tailoringOf(k, cat.kinds).route) === "general");
+  const util = cat.kinds.find((k) => !k.archived && tailoringOf(k).route === "utility");
+  const gen = cat.kinds.find((k) => !k.archived && filedAs(tailoringOf(k).route) === "general");
   const place = cat.places[0]?.name ?? "";
-  const placeFor = (k: BillKind | undefined) => (k && tailoringOf(k, cat.kinds).premises ? place : "");
+  const placeFor = (k: BillKind | undefined) => (k && tailoringOf(k).premises ? place : "");
   return [
     [...BILL_IMPORT_COLUMNS],
     ["utility", util?.label ?? "", placeFor(util), "", "4820.50", "2026-11-03", "2026-10", "IMG_0412.jpg", "Meter reading 4410"],

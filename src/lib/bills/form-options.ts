@@ -7,12 +7,13 @@ import { ACCOUNT_LOCATION_EMBED, accountSupplierText, type AccountLocationEmbed 
 import { formatDate } from "@/lib/format";
 import { localLabel } from "@/lib/translations/labels";
 import { can, type Permissions } from "@/lib/permissions/can";
+import type { KindRoute } from "@/lib/bills/kinds";
 import type { Locale } from "@/lib/i18n/locales";
 
 /** Everything the bill form picks from. Only for a page that has asked bills.all, whose reads these are. */
 export async function loadBillFormOptions(supabase: SupabaseClient, perms: Permissions | null, locale: Locale): Promise<{ options: FormOptions; error: string | null }> {
   const [kinds, suppliers, declaredResult, placesResult, accountsResult, residentsResult, jobsResult, visitRows] = await Promise.all([
-    supabase.from("bill_kinds").select("id, key, label, parent_id, vat_rule, archived_at").order("sort").returns<{ id: string; key: string; label: string; parent_id: string | null; vat_rule: string; archived_at: string | null }[]>(),
+    supabase.from("bill_kinds").select("id, key, label, parent_id, behaviour, vat_rule, archived_at").order("sort").returns<{ id: string; key: string; label: string; parent_id: string | null; behaviour: KindRoute; vat_rule: string; archived_at: string | null }[]>(),
     allRows<{ id: string; name: string }>((from, to) => supabase.from("suppliers").select("id, name").order("name").order("id").range(from, to)),
     supabase.from("supplier_kinds").select("supplier_id, kind_id").returns<{ supplier_id: string; kind_id: string }[]>(),
     supabase.from("premises").select("id, name").is("archived_at", null).order("name").returns<{ id: string; name: string }[]>(),
@@ -27,7 +28,7 @@ export async function loadBillFormOptions(supabase: SupabaseClient, perms: Permi
   const residents = (residentsResult.data ?? []) as { id: string; name: string; thai_name: string | null }[];
   return {
     options: {
-      kinds: (kinds.data ?? []).map((k) => ({ id: k.id, key: k.key, label: k.label, parentId: k.parent_id, vatRule: k.vat_rule, archived: k.archived_at != null })),
+      kinds: (kinds.data ?? []).map((k) => ({ id: k.id, key: k.key, label: k.label, parentId: k.parent_id, behaviour: k.behaviour, vatRule: k.vat_rule, archived: k.archived_at != null })),
       suppliers: suppliers.map((s) => ({ ...s, kindIds: declared.get(s.id) ?? [] })),
       places: placesResult.data ?? [],
       accounts: (accountsResult.data ?? []).map((a) => ({ id: a.id, premisesId: a.premises_id, label: [accountSupplierText(a.supplier, a.supplier_location), a.account_ref].filter(Boolean).join(" · ") })),
