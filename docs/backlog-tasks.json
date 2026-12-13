@@ -1621,12 +1621,11 @@
     },
     {
       "id": "t5",
-      "text": "Once Add person by email ships, decide again whether to close public sign-up",
-      "state": "decision",
-      "by": "lutan",
+      "text": "Turn public sign-up OFF - the last step after Add person by email ships, and change the check in the same breath",
+      "state": "lutan",
       "since": "2026-12-13",
       "blockedBy": "acreq.t3",
-      "detail": "THE SECOND HALF OF HIS 2026-12-13 DECISION (t4), and it is deliberately not answerable yet. While public sign-up is on, anyone with a Google account can create a login on production from any shelter's sign-in page. They hold no role and can reach nothing, but they land in the access-requests list, and this product has been burned by that before: access-requests.ts says in its own comment that once junk sign-ups outnumbered a page, real logins fell off Security and out of the access-request count with no sign anything was missing, which is why listAllUsers() pages at all. #acreq.t3 removes the need for the door by letting an admin attach a person by the email address they were given. WHEN IT SHIPS, ask him again - closing it then costs nothing, and leaving it open would be a choice rather than a necessity. UNTIL THEN THE DOOR STAYS OPEN ON PURPOSE and the access-requests list is worth a glance now and then. ONE THING TO SETTLE IN THE SAME BREATH: while the door is open the login page still tells a refused person 'an administrator has been told' and no mail is sent - that is #acreq.t2, and the honest wording already exists on the System status tile."
+      "detail": "NOT A DECISION ANY MORE - HE TOOK IT ON 2026-12-13, in the same breath as choosing option (c): 'Then we will turn off as a last step after C is built.' So nobody asks him again; this is a step waiting on a dependency, and it is HIS because it is a press in the Supabase dashboard (Authentication -> Sign In / Providers, 'Allow new users to sign up') that nothing in this repository can reach. WHY IT WAITS: while the door is open, anyone with a Google account can create a login on production from any shelter's sign-in page. They hold no role and reach nothing, but they land in the access-requests list, and access-requests.ts carries the scar in its own comment - once junk sign-ups outnumbered a page, real logins fell off Security and out of the access-request count with no sign anything was missing. #acreq.t3 removes the need for the door by letting an admin attach a person by the email address they were given, which is why closing it before that would strand a trial customer. AND THE ONE THING THAT MUST NOT BE MISSED WHEN HE PRESSES IT: scripts/check-deployed-hosts.mjs now FAILS production when sign-ups are off, and its failure message says in its own words that if it is closed on purpose the check must be changed with that decision. So turning it off without changing that check turns a deliberate state into a red check on every run - the same fault #trsav.t11 records for the translations check. Change both together, in one PR, and say in it that this closes #nwsgn."
     }
   ],
   "drvid": [
