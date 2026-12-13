@@ -11,7 +11,7 @@
 | PR | opened after this commit |
 | Tested by / date | Claude, 2026-12-13 |
 | Carries a migration? | yes, 0532 |
-| Tested at SHA | 0d757aee5 |
+| Tested at SHA | ae8309cbc |
 
 ## 1. Scope and risk
 
@@ -26,13 +26,11 @@
 - [x] `node scripts/gates.mjs` four gates all 0:
 
 ```
-gates: this branch is 8 commit(s) behind origin/main; scoping uses the merge-base, but run "node scripts/worktree.mjs sync" first if the answer surprises you
-=== gates: typecheck exited 2 after 9s
-=== gates: lint exited 1 after 74s
-=== gates: test exited 1 after 66s
-=== gates: build exited 1 after 83s
-gates: FAILED — typecheck, lint, test, build
-gates: typecheck=2 lint=1 test=1 build=1
+=== gates: typecheck exited 0 after 20s
+=== gates: lint exited 0 after 89s
+=== gates: test exited 0 after 66s
+=== gates: build exited 0 after 110s
+gates: typecheck=0 lint=0 test=0 build=0
 ```
 
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
