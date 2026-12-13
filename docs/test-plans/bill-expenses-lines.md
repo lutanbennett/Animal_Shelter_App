@@ -11,7 +11,7 @@
 | PR | opened after this commit |
 | Tested by / date | Claude, 2026-12-13 |
 | Carries a migration? | yes |
-| Tested at SHA | bef444bb1 |
+| Tested at SHA | b06e1c4d4 |
 
 ## 1. Scope and risk
 
@@ -23,7 +23,16 @@
 ## 2. Automated gates
 
 - [x] `node scripts/worktree.mjs sync` — `origin/main` merged in cleanly
-- [ ] `node scripts/gates.mjs` ends with four zero exit codes — pending: gates running
+- [x] `node scripts/gates.mjs` ends with four zero exit codes
+
+```
+=== gates: typecheck exited 0 after 29s
+=== gates: lint exited 0 after 118s
+=== gates: test exited 0 after 98s
+=== gates: build exited 0 after 80s
+gates: typecheck=0 lint=0 test=0 build=0
+```
+
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
 
 ## 3. Schema and data
