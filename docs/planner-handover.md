@@ -1,58 +1,46 @@
-# Planner handover — edition `793`, 2026-12-12
+# Planner handover — edition `794`, 2026-12-13
 
 > **Before quoting this, check its edition against origin/main:** `node scripts/check-handover-fresh.mjs`. A copy read before a pull is stale.
 
-**A DELTA against `792`, and a short one: it carries the ONE EXCEPTION to epic priority, which `792` was
-written before he added.** Read `792` for the epic change itself, the floor moving to 104–109k, the four
-rescoped overruns and what changed on production on 2026-12-12; `791` for the stream counter starting at 0.
-**None of it is repeated here.**
+**A delta against `793`.** The epic rule and the bring-forward exception are unchanged; read `793` and `792` for them.
 
 ---
 
-## THE ONE EXCEPTION: HE CAN BRING A STORY FORWARD, BY ASKING
+## Where things stand
 
-**`792` told you to take the batch from the top epic and work down it. That stands. This is the only way
-out of it.**
+- **The one bill path (`#bdsln`): steps 1 to 5 of 9 are merged.** Step 6 (vet costs, `bill-vet`) is set up. Steps 7, 8 and 9 follow one at a time: each but 8 changes the database.
+- **After step 9:** release to production, split the descriptions into lines (`blimp` t27), rehearse on UAT (t28), load the 977 (t29). Lutan's review of the bill shape (t26) comes before any production load. Lutan asked for no shortcuts to this order.
+- **Migrations `0525` to `0532` are on dev only.** Production needs them before the next deploy; `0532` immediately before it.
+- **Batch 3 is set up:** `bill-vet` (3005, database change), `terser-advisory` (3006), `signin-refusal` (3007). All sonnet-5-5 / low.
+- **He starts the sessions himself.** He did not say "run the day".
 
-**His words, 2026-12-12:** *"The only exception is if I ask the planner to bring forward a specific user
-story or bug. That may sit outside of the customer defined epic priority. But that is a specific request I
-will make at the plan day stage."*
+## Streams covered (merged, planned, since `791`/`793`)
 
-**Two parts, and both are easy to lose.**
+epic-progress, plan-day-by-epic, partner-friends (#2326-#2328); empty-epics, supplier-kinds-app, bill-lines-schema, bills-export (#2329-#2332); bills-tables (#2333, #2334); task-ids (#2335, #2337); expenses-accordion (#2336); bill-entry (#2338); uat-guard, supplier-search, bill-review (#2339-#2341); suppliers-card, bill-receiving, header-speed (#2342-#2344); logo-mail, logo-speed, bill-maintenance (#2345-#2347).
 
-**1. HIM ASKING, AT PLAN-DAY, IN WORDS — AND NOTHING ELSE.** Not a document. Not a standing instruction.
-Not your own reading of what looks urgent. **And never a story pulled up because a stream is already in
-those files** — that one is the most tempting and the least defensible, because it reads as efficiency
-while it quietly reorders his priorities for him.
+**Twenty streams, every usage figure read. None is owed.** The counter restarts at **0**.
 
-**It is a REQUEST, NOT A REORDERING.** The epic order on the page does not change. The batch simply carries
-that story, and the next batch goes back to the top epic as though nothing had happened.
+## Measured
 
-**2. IT GETS RECORDED — which story, and that he asked.** In `.plan-day.md`, and in the list you hand him.
+**Floor (`tokens − messages`): 104k to 108k** across these streams. Re-measure; do not carry forward.
 
-**Why the record matters more than it looks:** a bring-forward he asked for and a story the planner drifted
-upwards are *the same thing* in the file a week later. There is no other trace — the epic order is
-untouched by design, so nothing else can tell them apart. **You are the only one in a position to write
-that line, because you are the one he asks.** Without it, the first person to audit the plan finds a
-departure from the epic priority with no reason attached, which is precisely the drift the epic rule exists
-to stop.
+**Seventeen band readings** (left out: `bill-lines-schema` and the VAT pull request, rescoped; `supplier-search` and `bill-receiving`, compacted):
 
-**Where this is also written down, so you can check it rather than trust this page:** the head of
-`docs/backlog.md`, and `#plnep` task 2 — in that task's **detail**, not its text. `#plnep` is the story that
-rewrites `plan-day/SKILL.md` for all of this, and it is in the top epic beside `#epcpt`.
+| In band | Over |
+|---|---|
+| partner-friends 258 (170-290), empty-epics 156 (143-170), bills-export 220 (170-290), task-ids 189 (170-250), expenses 194 (170-290), header-speed 207 (170-290), logo-speed 204 (170-290) | epic-progress 177 (143-170), plan-day 200 (146-175), supplier-kinds 281 (170-200), bills-tables 303 (230-285), bill-entry 377 (260-330), uat-guard 223 (143-170), bill-review 394 (250-320), suppliers-card 206 (143-170), logo-mail 180 (146-175), bill-maintenance 351 (250-320) |
 
----
+**None came in under. Ten of seventeen ran over.** The quick-win row is the clearest miss: with a floor near 105k it leaves 40k to 65k for the work. **Proposed, not yet applied to `plan-day`:** quick win 175-225k, and bill-path steps 320-390k. Until it is, state the band from the table and say it has been running low.
 
-## TWO SMALL THINGS WORTH NOT RE-DERIVING
+## Findings to file (none is on the backlog yet)
 
-**A backlog task has a TEXT and a DETAIL, and the page renders both.** The text is the scannable one-line
-job; the detail is the reasoning. **The page shows the text twice** — once in the task list and again in
-bold at the head of the detail — so a long paragraph in the text breaks the list and appears twice over.
-**Put the reasoning in the detail.** It is not a quieter place; it is the right one. (Learned by putting a
-900-character paragraph in a task text on 2026-12-12 and having the backlog manager move it.)
+- **header-speed:** `my_permissions()` could return `roles.show_menu`, saving a round trip on every page. Needs a migration.
+- **suppliers-card:** `bill_kinds`' read policy does not ask `suppliers.directory`; `publish_shelter_friends` alone cannot add a new supplier business; the 2026-11-13 merch decision file is wrong about the insert policy. The first two bear on `sdcrd` t2.
+- **supplier-search:** dev test rows "Sfind Pet Mart" and "Sfind Hardware" were left behind.
+- **bill-maintenance:** a Correct bills holder cannot see photos on an old job bill (goes with step 9).
 
-**`#plnep` stands alone rather than as a task on `#epcpt`, and the reason generalises.** The planner filed
-it as a fourth task on the item about the backlog *page*, because it was the same change rippling. It is —
-but **cause and sequence are different things**: as task four of a page item it would have been picked up
-last, when it is the one that would mis-plan tomorrow while the percentage only makes a page nicer.
-**When a consequence is more urgent than the change that caused it, it is its own story.**
+## Owed by the planner
+
+- File the findings above on the `backlog` branch.
+- Clear the merged worktrees (`/clean-streams`); `.plan-day.md` is behind the facts here.
+- Republish the backlog page.
