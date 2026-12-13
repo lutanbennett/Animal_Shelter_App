@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { actingShelterId } from "@/lib/supabase/acting-shelter";
 import { chooseMailLogo } from "@/lib/mail-logo";
@@ -51,7 +52,7 @@ export async function actingShelterKey(): Promise<string | null> {
  * shelterNamesOf(shelterId) with the shelter the job is working on (#g5z6q,
  * docs/decisions/2026-11-30-cron-wording-names-its-own-shelter.md).
  */
-export async function shelterNames(): Promise<ShelterNames> {
+export const shelterNames = cache(async (): Promise<ShelterNames> => {
   let shelterId: string | null = null;
   try {
     shelterId = await actingShelterId();
@@ -61,7 +62,7 @@ export async function shelterNames(): Promise<ShelterNames> {
   // A request naming no shelter is the product's own (the platform host), never a customer's (#cjlgn).
   if (!shelterId) return PRODUCT_NAMES;
   return shelterNamesOf(shelterId);
-}
+});
 
 /**
  * The names a NAMED shelter goes by: the form for a cron job, or anything else that already knows which shelter it is

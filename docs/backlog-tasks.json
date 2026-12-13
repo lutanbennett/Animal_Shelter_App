@@ -1866,28 +1866,6 @@
       "detail": "Raised by the release manager and written into the #rmaud stream's brief as something NOT to design around until it is measured. It bears only on the MAIL case; the app's own pages, where Lutan sees the delay, are unaffected either way. #lgcch owns the caching fault and the #rmaud stream has been told not to fix it there, but to put any reading it gets into its PR body."
     }
   ],
-  "hdrsq": [
-    {
-      "id": "t1",
-      "text": "Measure how much of a signed-in page's time-to-first-byte is AppHeader, before changing anything",
-      "state": "buildable",
-      "since": "2026-12-12"
-    },
-    {
-      "id": "t2",
-      "text": "Run the independent awaits together with Promise.all, and re-measure to show the gain",
-      "state": "buildable",
-      "since": "2026-12-12",
-      "blockedBy": "hdrsq.t1"
-    },
-    {
-      "id": "t3",
-      "text": "Stop reading the database per page just to find the logo file id",
-      "state": "buildable",
-      "since": "2026-12-12",
-      "blockedBy": "hdrsq.t1"
-    }
-  ],
   "rmaud": [
     {
       "id": "t1",
