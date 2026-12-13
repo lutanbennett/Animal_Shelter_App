@@ -32,10 +32,9 @@ under the product's name; each shelter's admins get every other note under that 
 - **Ask him before the deploy whenever the recipient classes change.** He answered the thing no script
   here could: *"I am admin across all three"*, which turned the question into a prediction of three
   emails, written into the record **before** the send and matched in every particular, skip included.
-- **Claim the hold narrowly, and check it with one `git log`.** The record first said *"`main` did not move
-  once"* and that was false — a `backlog` merge landed at 15:06Z, seven minutes after the Worker version
-  was created. The deploy was never at risk; the true claim is *nothing moved between the cut's merge and
-  the end of the upload*.
+- **Claim the hold narrowly, checked with one `git log`.** The record first said *"`main` did not move
+  once"*; a `backlog` merge landed at 15:06Z, seven minutes after the Worker version. The deploy was never
+  at risk; the true claim is *nothing moved between the cut's merge and the end of the upload*.
 
 ## 2. A DISABLED RELAY IS NOT A DISABLED CODE PATH — USE TEST AS THE DRESS REHEARSAL
 
@@ -111,12 +110,13 @@ a harness is committed beside its migration, or plans quote what it proved inste
 
 ## 8. SMALL THINGS WORTH ONE LINE EACH
 
-- **The shelter logo on mail is SCOPE, not a fault — and the rule is LIVE, in four of the app's mail
-  paths** (auth, adopter invite, supplier email, status alerts, all through `shelterMailLogoUrl`).
-  **The release mail is the ONE mail that does not use it**, because `scripts/deploy.mjs` is a Node script
-  that cannot import `@/lib/shelter-settings`; `mail-logo.ts` is pure and takes a `reads` object so a
-  caller can supply its own. **`#mlogo` is still unproved: none of the three mails went through it.**
-  **Lutan has asked for it, so it is now a follow-up stream, not a question.**
+- **The shelter logo on mail: `#mlogo` is DONE, not open — I reported it open from its decision file's
+  *"Proved, and not"* section, which is older than the proof.** It was proved 2026-12-10 by a delivered
+  production **status-alert** mail carrying `/api/shelter-logo?v=…`. **Read the ITEM, not the decision
+  file.** The release mail was the one mail not using the rule, because `scripts/deploy.mjs` cannot import
+  `@/lib/shelter-settings`; **Lutan asked for it on reading his three emails and it merged the same day**
+  (PR #2366, `f3474a06d`). **Still unproved is `#rmaud.t10`: no RELEASE email has carried a shelter's logo
+  yet. The next mailing release is the first that can.**
 - **`audit:prod` reads 7 vulnerabilities (3 moderate, 4 high)**; `audit:register` exits 0 on the registered
   `glob` advisory (**11th**). **`terser` still unassessed, second release.**
 - **A `CF HIT` returned on one host's post-purge re-check** (`lannacareforanimals.org`), absent at `0.56.0`,
