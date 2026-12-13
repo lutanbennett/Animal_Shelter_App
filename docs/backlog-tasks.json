@@ -2254,7 +2254,7 @@
       "state": "buildable",
       "since": "2026-12-13",
       "blockedBy": "upbtn.t1",
-      "detail": "DISABLED, NOT HIDDEN - his words, and the reason matters: a hidden control leaves someone hunting for a feature they were told exists. Measured 2026-12-13: 37 files under src/app and src/components carry an upload control or a file input, so the honest first step is to list them and say which are shelter uploads and which are the platform's own. A shared uploader component taking a prop that defaults to UNUSABLE would make a caller that forgets fail safe, which is the pattern the card gates already use. The sentence on a disabled control says photo storage is not set up and, for someone who can reach it, where to set it up; it does not repeat the Settings warning's instructions."
+      "detail": "DISABLED, NOT HIDDEN - his words, and the reason matters: a hidden control leaves someone hunting for a feature they were told exists. Measured 2026-12-13: 37 files under src/app and src/components carry an upload control or a file input, so the honest first step is to list them and say which are shelter uploads and which are the platform's own. A shared uploader component taking a prop that defaults to UNUSABLE would make a caller that forgets fail safe, which is the pattern the card gates already use. The sentence on a disabled control says photo storage is not set up and, for someone who can reach it, where to set it up; it does not repeat the Settings warning's instructions. HE REPEATED IT UNPROMPTED ON 2026-12-13 - 'Can we not make the buttons invisible, just disabled' - so this is not a preference to be traded away by anyone who finds hiding tidier."
     },
     {
       "id": "t3",
@@ -2262,7 +2262,33 @@
       "state": "decision",
       "by": "lutan",
       "since": "2026-12-13",
-      "detail": "#drvwd distinguishes two states and both make an upload fail: never connected (a trial shelter that has not set it up) and connected-but-broken (a token that has stopped working). NEVER-CONNECTED IS CLEARLY IN SCOPE - it is what he was looking at when he asked. CONNECTED-BUT-BROKEN IS LESS OBVIOUS, and the argument cuts both ways. FOR disabling: the upload fails either way, so offering it wastes the person's time and their file. AGAINST: a broken token is often transient or is being fixed as they work, and a disabled button across the whole app turns a passing fault into an app that looks broken - where a failed upload with a clear message is recoverable by trying again. Worth putting to him with that framing rather than assuming symmetry."
+      "detail": "#drvwd distinguishes two states and both make an upload fail: never connected (a trial shelter that has not set it up) and connected-but-broken (a token that has stopped working). NEVER-CONNECTED IS CLEARLY IN SCOPE - it is what he was looking at when he asked. CONNECTED-BUT-BROKEN IS LESS OBVIOUS, and the argument cuts both ways. FOR disabling: the upload fails either way, so offering it wastes the person's time and their file. AGAINST: a broken token is often transient or is being fixed as they work, and a disabled button across the whole app turns a passing fault into an app that looks broken - where a failed upload with a clear message is recoverable by trying again. Worth putting to him with that framing rather than assuming symmetry. PUT TO HIM TWICE ON 2026-12-13 AND NOT ANSWERED EITHER TIME - he answered the surrounding points instead. SO IT IS NOT UNASKED: do not treat the silence as nobody having raised it, and do not badger him with it a third time in the same sitting. It is a fair question to put at plan time, with the framing above."
+    }
+  ],
+  "nodoc": [
+    {
+      "id": "t1",
+      "text": "Survey: for each record type that can carry a document, is one required today, and what happens when it is missing?",
+      "state": "buildable",
+      "since": "2026-12-13",
+      "detail": "Read before deciding anything. #upbtn measured 37 files carrying an upload control; this asks the other question of the same surfaces - can the RECORD be saved without the file. Report per record type: bills, blood tests, procedures, clinic reports, resident photos, adoption updates, maintenance jobs, foundation papers, merch and reels, website images. Say which refuse, which accept silently, and which accept and then look broken later. Counts and names of types only - no file names, no people."
+    },
+    {
+      "id": "t2",
+      "text": "Decide the rule per record type, including whether 'awaiting its document' is a state worth having",
+      "state": "decision",
+      "by": "lutan",
+      "since": "2026-12-13",
+      "blockedBy": "nodoc.t1",
+      "detail": "Put it to him as a short list - one line per record type, with a recommendation - not as an essay. THE THREE ANSWERS PER TYPE: the document is required; the record may exist without it; or the record may exist and is MARKED as awaiting its evidence. The third is the one worth arguing for, and #bdate is the precedent: a bill may carry a date known only to the month rather than being refused, because the paper itself is sometimes illegible. WORTH PUTTING IN FRONT OF HIM WHEN ASKED: his own 1,133 historic bills carry no photo on a single row, so a required-photo rule would have refused the entire import."
+    },
+    {
+      "id": "t3",
+      "text": "Check the answer against #upbtn so no shelter is locked out of recording something real",
+      "state": "buildable",
+      "since": "2026-12-13",
+      "blockedBy": "nodoc.t2",
+      "detail": "#upbtn disables every upload control while photo storage is not connected. If any record type ends up REQUIRING its document, that combination stops a shelter recording the thing at all - not a greyed-out button but a feature that cannot be used. Whoever closes this reads both items together and says plainly which record types a disconnected shelter can still create. If the answer is uncomfortable, that is a reason to revisit the rule, not to quietly weaken the disabling."
     }
   ]
 }
