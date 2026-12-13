@@ -1052,10 +1052,10 @@
     },
     {
       "id": "t16",
-      "state": "buildable",
       "since": "2026-12-11",
       "text": "Import the readings the spreadsheet DOES hold - 45 rows with both meter faces, 89 with a unit count",
-      "detail": "SPLIT OUT 2026-12-11 and buildable today, which is the useful half of his answer. The meter NUMBER waits on the invoices, but THE READINGS ARE ALREADY IN THE HISTORY: of the 156 utility rows, 45 carry both meter faces (an opening and a closing), 89 carry a unit count with no faces, and 22 carry neither. THAT IS EXACTLY THE SHAPE 0516 WAS WRITTEN FOR - meter_readings.opening, .closing and .units are each nullable, and the migration's own comment says so: 'opening/closing/units are each nullable because the shelter's history holds \"8 units used\" with no meter faces; a row must hold a closing reading or a unit count.' So the importer can populate meter_readings from the descriptions as it loads the utility bills, rather than leaving the table empty until somebody types readings off 156 photographs. THREE DESCRIPTION FORMS TO PARSE, all present in the file: 'meter X read <date>, Y read <date>, N units used @rate = total'; 'meter X to Y = N units'; and 'water: meter X on <date>, previous Y on <date>, N units'. A row that parses to neither a closing reading nor a unit count is left without a meter_readings row, which the schema permits - a bill with no reading simply has no row. The row hangs off the ACCOUNT, and the account's meter number stays null until the invoices arrive, so nothing here is blocked by the task above. MOVED TO #blimp 2026-12-11, answering his question of how these three items relate. THE DIVIDING LINE: #mtred owns the SCREEN where somebody types a reading from now on; pulling two years of readings out of the spreadsheet descriptions happens INSIDE THE IMPORT, as each utility bill is created, so it is the importer's job and it belongs beside the other 'parse their column into our column' tasks rather than in a feature of its own."
+      "detail": "SPLIT OUT 2026-12-11 and buildable today, which is the useful half of his answer. The meter NUMBER waits on the invoices, but THE READINGS ARE ALREADY IN THE HISTORY: of the 156 utility rows, 45 carry both meter faces (an opening and a closing), 89 carry a unit count with no faces, and 22 carry neither. THAT IS EXACTLY THE SHAPE 0516 WAS WRITTEN FOR - meter_readings.opening, .closing and .units are each nullable, and the migration's own comment says so: 'opening/closing/units are each nullable because the shelter's history holds \"8 units used\" with no meter faces; a row must hold a closing reading or a unit count.' So the importer can populate meter_readings from the descriptions as it loads the utility bills, rather than leaving the table empty until somebody types readings off 156 photographs. THREE DESCRIPTION FORMS TO PARSE, all present in the file: 'meter X read <date>, Y read <date>, N units used @rate = total'; 'meter X to Y = N units'; and 'water: meter X on <date>, previous Y on <date>, N units'. A row that parses to neither a closing reading nor a unit count is left without a meter_readings row, which the schema permits - a bill with no reading simply has no row. The row hangs off the ACCOUNT, and the account's meter number stays null until the invoices arrive, so nothing here is blocked by the task above. MOVED TO #blimp 2026-12-11, answering his question of how these three items relate. THE DIVIDING LINE: #mtred owns the SCREEN where somebody types a reading from now on; pulling two years of readings out of the spreadsheet descriptions happens INSIDE THE IMPORT, as each utility bill is created, so it is the importer's job and it belongs beside the other 'parse their column into our column' tasks rather than in a feature of its own.",
+      "done": "2026-12-13"
     },
     {
       "id": "t17",
@@ -1178,6 +1178,20 @@
       "state": "buildable",
       "since": "2026-12-13",
       "detail": "One animal per receipt matching one resident, date checked against death, not a deposit, no visit already there, 11:00, completed, cost from the bill line. No food or medicine deliveries. See docs/decisions/2026-12-13-upload-mapping.md. Needs each clinic supplier paired to a clinic (#orgcl)."
+    },
+    {
+      "id": "t35",
+      "state": "event",
+      "since": "2026-12-13",
+      "text": "After the release carrying the new bill path reaches UAT: reload the 977 general bills there with load-bills.mjs, and check UAT's Expenses total is 2,178,428.24 THB",
+      "detail": "Not done by #bdsln step 8: UAT was on 0.56.0 with 0523-0534 pending, so it had no bills table, and loading would have put unreleased schema under the deployed app and removed the data awaiting review (t26). Steps: reset-uat-bills.mjs --env uat --added-by <the 2026-12-12 run's user> --on 2026-12-12 (dry run, then --apply), then load-bills.mjs <rehearsal2 file> --suppliers <map> --added-by <same user> --env uat (dry run, then --apply). supplier_kinds is worth filling for clinics first."
+    },
+    {
+      "id": "t36",
+      "state": "person",
+      "since": "2026-12-13",
+      "text": "Meter accounts made by the load are provisional: give each its meter number from the invoices and check which readings belong to which meter",
+      "detail": "The file names no meter. The loader makes one account per property and utility, and a second when two bills of one day show two meters, the larger reading first."
     }
   ],
   "mtred": [
@@ -2109,10 +2123,10 @@
     },
     {
       "id": "t5",
-      "state": "buildable",
       "since": "2026-12-12",
       "text": "Move the readers over: the importer, the expense report and the pivots. 2026-12-13: the expense report and the pivots moved onto bill lines (0534, step 7); the importer remains (step 8).",
-      "detail": "expense_report (0520) reads general_bills, utility_bills, stock_deliveries, maintenance_bills AND clinic_visits.cost; #expac's pivots and #xlexp's export read whatever it returns. Each has to keep answering the same figures while the shape moves underneath it, which is the part that makes this a programme rather than a migration. Retiring an old path is a later step and a later release, not this one."
+      "detail": "expense_report (0520) reads general_bills, utility_bills, stock_deliveries, maintenance_bills AND clinic_visits.cost; #expac's pivots and #xlexp's export read whatever it returns. Each has to keep answering the same figures while the shape moves underneath it, which is the part that makes this a programme rather than a migration. Retiring an old path is a later step and a later release, not this one.",
+      "done": "2026-12-13"
     },
     {
       "id": "t8",

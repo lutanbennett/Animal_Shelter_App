@@ -217,7 +217,6 @@ export function checkBillRows(rows: string[][], cat: ImportCatalogue): ImportPar
     const needsAnimal = kind.key === "vet_appointment" && account?.onlyKindId !== kind.id;
     const needsPlace = route === "utility" && !placeId && !account?.premisesId;
     if (needsAnimal && !cat.keepsUnallocatedKind) return reject("vetNeedsAnimal", kindName);
-    if (needsPlace && !cat.keepsUnallocatedKind) return reject("placeMissing", kindName);
     const remainder = kind.key === "vet_appointment" || needsPlace;
 
     const rawAmount = at(cells, "amount");
@@ -237,6 +236,7 @@ export function checkBillRows(rows: string[][], cat: ImportCatalogue): ImportPar
       coversMonth = /^\d{4}-\d{2}$/.test(rawMonth) ? coversMonthDate(rawMonth) : null;
       if (!coversMonth) return reject("monthInvalid", rawMonth);
     } else if (rawMonth) return reject("monthNotUtility", rawMonth);
+    if (needsPlace && !cat.keepsUnallocatedKind) return reject("placeMissing", kindName);
 
     const photoName = at(cells, "photo_filename");
     let photoId: string | null = null;

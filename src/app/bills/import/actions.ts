@@ -151,7 +151,7 @@ async function writeRow(supabase: Db, row: GoodRow, photoGone: string): Promise<
     if (!photo) return { error: photoGone };
     cardId = photo.owner_id;
   }
-  const { data: id, error } = cardId ? await supabase.rpc("finalise_bill_card", { p_card: cardId, ...args }) : await supabase.rpc("save_bill", args);
+  const { data: id, error } = cardId ? await supabase.rpc("finalise_bill_card", { p_card: cardId, p_bill: args.p_bill, p_lines: args.p_lines }) : await supabase.rpc("save_bill", { p_bill: args.p_bill, p_lines: args.p_lines });
   if (error || !id) return { error: error?.message ?? "no row came back" };
 
   // The reading hangs off the account (the meter), so a row that names none has nowhere to put one. The bill stands either way.

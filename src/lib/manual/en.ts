@@ -1681,17 +1681,18 @@ const manual: Manual = {
         {
           id: "bills-import",
           title: "Bills: adding many at once from a spreadsheet",
-          activity: "bills.general",
+          activity: "bills.all",
           path: "Home → Bills → Add many bills from a spreadsheet",
           intro:
-            "For a stack of receipts typed up away from the app. This page is being rebuilt for the new All bills list and is not offered from the Bills page for now: bills added through it do not appear on that list yet.",
+            "For a stack of receipts typed up away from the app. Each row becomes one bill with one line, and appears on All bills.",
           steps: [
             "Open Add many bills from a spreadsheet and tap Download the template. It has the right columns and one example of each kind. Delete the examples.",
             "Fill one bill on each row and save the file as CSV UTF-8. Dates are written 2026-11-11. A utility bill also needs the month it covers, written 2026-11. Kind, place and account must be spelled exactly as they are listed at the bottom of the page.",
             "To join a row to a receipt photo already added in Bills, put the photo’s filename in the last column. Leave it empty for a bill with no photo. If no photo, or more than one photo, has that name, the row is not added and says why.",
             "Choose the file and tap Check the file. Nothing is saved yet: you see which rows will be added and which cannot be, with the reason for each.",
             "Tap the Add button to save the good rows. Rows that could not be added can be downloaded as a spreadsheet with a reason on each line; fix them and bring that file in again.",
-            "Each row is added only if your cards let you file that kind of bill. A row for a kind you may not file is refused with a reason, not added.",
+            "A vet treatment bill has to name the animal and a utility bill its place, so a row that cannot is refused with a reason: enter it on the Bills screen. (A supplier set up to supply only vet treatment is the exception: its row is added without an animal.)",
+            "A meter reading written in the description of a utility bill (for example meter 3884 to 3898, or 52 units) is saved as a reading when the row names an account.",
           ],
         },
       ],

@@ -168,7 +168,7 @@ test("the destination must match the kind, and only utility and general are file
 });
 
 test("a kind that has no place or account refuses one rather than dropping it silently", () => {
-  assert.deepEqual(codes(["utility,Electricity,,,5,2026-01-02,2026-10,"]), []);
+  assert.deepEqual(codes(["utility,Electricity,Main shelter,,5,2026-01-02,2026-10,"]), []);
   assert.deepEqual(codes(["general,Other,Main shelter,,5,2026-01-02,,"]), [], "the plain form takes a place (bill-category decision)");
 });
 
@@ -252,7 +252,7 @@ test("dates the receipt does not fully give are filed with their precision, neve
     "general,Other,,,8,2023,,",
     "general,Other,,,9,unreadable,,",
     "general,Other,,,10,24/11,,",
-    "utility,Electricity,,,11,not legible,2026-10,",
+    "utility,Electricity,Main shelter,,11,not legible,2026-10,",
   ]);
   assert.equal(r.rejects.length, 0, JSON.stringify(r.rejects));
   const cols = r.good.map((g) => [g.dateColumns.date_precision, g.dateColumns.bill_date, g.dateColumns.bill_period, g.note]);
@@ -282,4 +282,21 @@ test("a food or medicine bill files as a general bill with nothing attached, and
 test("the byte cap still holds 2,000 rows with a description on each", () => {
   const row = "general,Materials,Main shelter,,12900.00,2026-11-05,,IMG_0413.jpg,Meter reading 4410 paid at the counter";
   assert.ok(bytes([HEAD, ...Array(2000).fill(row)].join("\r\n")).length < 512_000);
+});
+
+test("a line save_bill would refuse is rejected with why, unless the loader keeps it unallocated", () => {
+  const vet = { id: "k-vet", key: "vet_appointment", label: "Vet appointment", parentId: null, sort: 9, archived: false };
+  const withVet = (over) => ({ kinds: [...kinds, vet], ...over });
+  const rows = ["general,Vet appointment,,,5,2026-01-02,,", "utility,Electricity,,,5,2026-01-02,2026-10,"];
+  assert.deepEqual(codes(rows, withVet()), ["vetNeedsAnimal", "placeMissing"]);
+  const loaded = only(rows, withVet({ keepsUnallocatedKind: true }));
+  assert.deepEqual(loaded.good.map((g) => g.remainder), [true, true]);
+  // A supplier that supplies only treatments names the Unallocated line's kind itself, so a login may add it.
+  const clinic = [{ id: "a-vet", label: "Clinic", premisesId: null, supplierId: "s", onlyKindId: "k-vet" }];
+  assert.equal(only(["general,Vet appointment,,Clinic,5,2026-01-02,,"], withVet({ accounts: clinic })).good[0].remainder, true);
+});
+
+test("a utility row's meter reading is read from its description", () => {
+  const g = only(["utility,Electricity,Main shelter,MEA 1234,5,2026-01-02,2026-01,,meter 10 to 15 = 5 units"]).good[0];
+  assert.deepEqual([g.reading.opening, g.reading.closing, g.reading.units], [10, 15, 5]);
 });
