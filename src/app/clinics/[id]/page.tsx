@@ -1,3 +1,4 @@
+import { withVisitCosts } from "@/lib/clinics/visit-cost";
 import { notFound } from "next/navigation";
 import { can } from "@/lib/permissions/can";
 import { requirePermission } from "@/lib/permissions/require";
@@ -89,7 +90,7 @@ export default async function ClinicPage(props: PageProps<"/clinics/[id]">) {
   return (
     <ClinicHub
       clinic={clinic}
-      visits={visitsResult.data ?? []}
+      visits={await withVisitCosts(supabase, visitsResult.data ?? [])}
       linked={{
         procedures: proceduresResult.data ?? [],
         bloodTests: bloodTestsResult.data ?? [],

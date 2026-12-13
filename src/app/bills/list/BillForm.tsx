@@ -24,6 +24,7 @@ export type FormOptions = {
   places: { id: string; name: string }[];
   accounts: { id: string; label: string; premisesId: string | null }[];
   residents: { id: string; name: string }[];
+  visits: { id: string; residentId: string; label: string }[];
   jobs: { id: string; label: string }[];
 };
 
@@ -213,6 +214,19 @@ export function BillForm({ options, initial, onDone, cardId }: { options: FormOp
                       <option value="">{t.bills.page.placeNone}</option>
                       {options.places.map((p) => (
                         <option key={p.id} value={p.id}>{p.name}</option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+                {shape === "treatment" && l.residentId && (
+                  <label className={labelClass}>
+                    {b.visit}
+                    <select name="line-visit" value={l.clinicVisitId} onChange={(e) => setLine(i, { clinicVisitId: e.target.value })} className={inputClass}>
+                      <option value="">{b.noVisit}</option>
+                      {/* A visit since cancelled or removed is still the line's visit. */}
+                      {l.clinicVisitId && !options.visits.some((v) => v.id === l.clinicVisitId) && <option value={l.clinicVisitId}>{b.visit}</option>}
+                      {options.visits.filter((v) => v.residentId === l.residentId).map((v) => (
+                        <option key={v.id} value={v.id}>{v.label}</option>
                       ))}
                     </select>
                   </label>

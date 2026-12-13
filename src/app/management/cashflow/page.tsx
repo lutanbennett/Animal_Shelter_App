@@ -1,3 +1,4 @@
+import { withVisitCosts } from "@/lib/clinics/visit-cost";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/get-t";
@@ -16,7 +17,7 @@ import { CashflowView } from "./CashflowView";
 import { requirePermission } from "@/lib/permissions/require";
 import { can } from "@/lib/permissions/can";
 
-type VisitRow = { appointment_date: string; cost: number | string | null };
+type VisitRow = { id: string; appointment_date: string; cost: number | string | null };
 
 /**
  * Management → Cashflow: every outgoing the database can see, in baht,
@@ -55,7 +56,7 @@ export default async function CashflowPage(props: PageProps<"/management/cashflo
     // of each range is fetched loosely and trimmed on shelter dates below.
     supabase
       .from("clinic_visits")
-      .select("appointment_date, cost")
+      .select("id, appointment_date, cost")
       .is("archived_at", null)
       .eq("status", "scheduled")
       .gte("appointment_date", `${addDaysIso(window.from, -1)}T00:00:00Z`)
@@ -63,7 +64,7 @@ export default async function CashflowPage(props: PageProps<"/management/cashflo
       .returns<VisitRow[]>(),
     supabase
       .from("clinic_visits")
-      .select("appointment_date, cost")
+      .select("id, appointment_date, cost")
       .is("archived_at", null)
       .eq("status", "completed")
       .gte("appointment_date", `${addDaysIso(today, -CLINIC_HISTORY_DAYS - 1)}T00:00:00Z`)
@@ -78,8 +79,8 @@ export default async function CashflowPage(props: PageProps<"/management/cashflo
 
   // Counted by the day, like every other category (fixedOutgoingRows).
   const fixedLines = fixed.data ?? [];
-  const toVisits = (data: VisitRow[] | null): ClinicVisit[] =>
-    (data ?? []).map((r) => ({
+  const toVisits = (data: VisitRow[]): ClinicVisit[] =>
+    data.map((r) => ({
       date: todayIso(new Date(r.appointment_date)),
       cost: r.cost == null ? null : Number(r.cost),
     }));
@@ -87,8 +88,8 @@ export default async function CashflowPage(props: PageProps<"/management/cashflo
     from: window.from,
     to: window.to,
     today,
-    booked: toVisits(clinicBooked.data),
-    history: toVisits(clinicHistory.data).filter(
+    booked: toVisits(await withVisitCosts(supabase, clinicBooked.data ?? [])),
+    history: toVisits(await withVisitCosts(supabase, clinicHistory.data ?? [])).filter(
       (v) => v.date > addDaysIso(today, -CLINIC_HISTORY_DAYS) && v.date <= today,
     ),
     estimate: clinicEstimate,

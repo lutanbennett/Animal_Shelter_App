@@ -1,3 +1,4 @@
+import { withVisitCosts } from "@/lib/clinics/visit-cost";
 import { NoteText } from "@/components/NoteText";
 import { loadTagsForNote } from "@/lib/note-tags/sync";
 import Link from "next/link";
@@ -55,7 +56,7 @@ export default async function ClinicVisitPage(props: PageProps<"/clinic-visits/[
     .limit(1)
     .returns<Visit[]>();
   if (error) throw new Error(error.message);
-  const visit = rows?.[0];
+  const [visit] = await withVisitCosts(supabase, rows ?? []);
   if (!visit || !visit.residents) notFound();
 
   const perms = await loadPermissions();

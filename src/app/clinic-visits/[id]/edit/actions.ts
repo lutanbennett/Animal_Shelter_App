@@ -67,14 +67,6 @@ export async function updateClinicVisit(
       const status = str(formData, "status") ?? "scheduled";
       if (!costNotesOnly && !STATUSES.includes(status as (typeof STATUSES)[number])) return { ok: false, error: e.invalidStatus };
 
-      const costRaw = str(formData, "cost");
-      let cost: number | null = null;
-      if (costRaw) {
-        cost = Number(costRaw.replace(/[,\s]/g, ""));
-        if (!Number.isFinite(cost) || cost < 0) return { ok: false, error: e.invalidCost };
-        cost = Math.round(cost * 100) / 100;
-      }
-
       const doctorName = str(formData, "doctorName");
 
       const { data, error } = await supabase
@@ -82,7 +74,7 @@ export async function updateClinicVisit(
         .update(
           costNotesOnly
             ? // A deceased resident's visit (0310): the database refuses any other column, so send no other.
-              { notes: str(formData, "notes"), cost }
+              { notes: str(formData, "notes") }
             : {
                 clinic_id: clinicId,
                 on_site: onSite,
@@ -92,7 +84,6 @@ export async function updateClinicVisit(
                 // str() trims and turns blank into null, as 0074's comment promises.
                 doctor_name: doctorName,
                 notes: str(formData, "notes"),
-                cost,
               },
         )
         .eq("id", visitId)
