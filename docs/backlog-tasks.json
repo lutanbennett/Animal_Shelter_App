@@ -888,26 +888,6 @@
       "since": "2026-12-11"
     }
   ],
-  "bwvis": [
-    {
-      "id": "t1",
-      "text": "Let the plan carry no visit: accept visit omitted, stop refusing it at line 392",
-      "state": "buildable",
-      "since": "2026-12-10"
-    },
-    {
-      "id": "t2",
-      "text": "Stop planning a new visit when none is found - the skill's own instruction changes with it",
-      "state": "buildable",
-      "since": "2026-12-10"
-    },
-    {
-      "id": "t3",
-      "text": "Prove it: load a report for a resident with no appointment that day and read the row back with clinic_visit_id null",
-      "state": "buildable",
-      "since": "2026-12-10"
-    }
-  ],
   "pjdat": [
     {
       "id": "t1",
