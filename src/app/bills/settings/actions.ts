@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
+import { dbRefusal } from "@/lib/db-refusal";
 import { KIND_ROUTES, keyFromLabel, type KindRoute } from "@/lib/bills/kinds";
 import { runWriteAction, type ActionResult } from "@/lib/action-result";
 import { getT } from "@/lib/i18n/get-t";
@@ -186,7 +187,7 @@ export async function addKind(label: string, parentId: string, vatRule: string, 
     // New kinds sort after the existing ones and before Other (900).
     const sort = Math.min(890, (last?.[0]?.sort ?? 0) + 10);
     const { error } = await supabase.from("bill_kinds").insert({ key, label: label.trim(), parent_id: parentId || null, sort, vat_rule: vatRule, ...(behaviour ? { behaviour } : {}) });
-    if (error) return failed(t, error.message, error.code);
+    if (error) return error.message.startsWith("bill.") ? dbRefusal("bills.addKind", error, t) : failed(t, error.message, error.code);
     revalidatePath("/bills/settings");
     revalidatePath("/bills");
     return { ok: true };
