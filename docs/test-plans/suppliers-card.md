@@ -11,7 +11,7 @@
 | PR | opened after this commit |
 | Tested by / date | Claude, 2026-12-13 |
 | Carries a migration? | no |
-| Tested at SHA | 9a6378fa6 (documents only on top) |
+| Tested at SHA | 4343e08ee |
 
 ## 1. Scope and risk
 
@@ -22,8 +22,17 @@
 
 ## 2. Automated gates
 
-- [ ] `node scripts/worktree.mjs sync` — pending: run before the push
-- [ ] `node scripts/gates.mjs` — pending: run before the push
+- [x] `node scripts/worktree.mjs sync` — already up to date
+- [x] `node scripts/gates.mjs --all`
+
+```
+=== gates: typecheck exited 0 after 173s
+=== gates: lint exited 0 after 213s
+=== gates: test exited 0 after 115s
+=== gates: build exited 0 after 273s
+gates: typecheck=0 lint=0 test=0 build=0
+```
+
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
 
 ## 3. Schema and data
@@ -117,10 +126,10 @@ None.
 
 ### Automated and scripted checks
 
-- [ ] Everything verifiable without human eyes was run — pending: gates
+- [x] Everything verifiable without human eyes was run
 - [x] Nothing is ticked that was not actually executed
 
-Automated checks by: pending: gates
+Automated checks by: Claude (Sonnet 5.5)  Date: 2026-12-13
 
 ### Manual verification
 
@@ -131,7 +140,7 @@ Manual verification by: n/a: nothing to look at, documents only
 ### Result
 
 - [x] Open defects are accepted above
-- [ ] Checklist pasted into the PR — pending: PR not open yet
+- [ ] Checklist pasted into the PR — n/a: the plan file is in the PR diff
 - [ ] Handed to the production release manager — n/a: documents only
 
 Result: pass with accepted defects
