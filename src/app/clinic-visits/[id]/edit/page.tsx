@@ -26,7 +26,7 @@ export default async function EditClinicVisitPage(props: PageProps<"/clinic-visi
 
   const { data: rows, error } = await supabase
     .from("clinic_visits")
-    .select("id, resident_id, clinic_id, on_site, appointment_date, status, reason, doctor_name, notes, cost")
+    .select("id, resident_id, clinic_id, on_site, appointment_date, status, reason, doctor_name, notes")
     .eq("id", id)
     .limit(1)
     .returns<ClinicVisitInitial[]>();
@@ -75,7 +75,7 @@ export default async function EditClinicVisitPage(props: PageProps<"/clinic-visi
   const displayName = resident.thai_name ? `${resident.name} (${resident.thai_name})` : resident.name;
   const tabHref = `/residents/${visit.resident_id}/clinic-visits`;
 
-  // 0310 opens a dead resident's visit to its cost and notes only, so the form is drawn with just those two.
+  // 0310 opens a dead resident's visit to its notes only (its cost is bill lines), so the form is drawn with just that.
   const deceased = stateResult.data?.[0]?.is_deceased === true;
 
   return (
@@ -107,7 +107,7 @@ export default async function EditClinicVisitPage(props: PageProps<"/clinic-visi
       <ClinicVisitEditForm
         canTagNotes={canTagNote(perms, ["medical.visits"])}
         noteTags={await loadTagsForNote(supabase, "clinic_visits", "notes", visit.id)}
-        visit={{ ...visit, cost: visit.cost == null ? null : Number(visit.cost) }}
+        visit={visit}
         clinics={clinics}
         doctorNamesByClinic={doctorNamesByClinic}
         canAddDoctor={can(perms, "clinics.doctors")}

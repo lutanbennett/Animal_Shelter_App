@@ -4697,6 +4697,8 @@ const en = {
       description: "Description",
       animal: "Animal treated",
       chooseAnimal: "Choose an animal",
+      visit: "Visit (optional)",
+      noVisit: "No particular visit",
       property: "Property",
       job: "Maintenance job (optional)",
       noJob: "No job",
@@ -6718,8 +6720,8 @@ const en = {
       prescriptions: "Prescriptions",
       weight: "Weight",
       actions: "What you can do",
-      deceasedNote: "This resident has died, so their record is closed. Whoever is allowed to can still add the bill, the cost and notes to this visit; nothing else on it can be changed.",
-      correctCostNotes: "Correct cost and notes",
+      deceasedNote: "This resident has died, so their record is closed. Whoever is allowed to can still add the bill photo and notes to this visit; nothing else on it can be changed.",
+      correctCostNotes: "Correct notes",
       reports: {
         title: "Doctor's report",
         hint: "Take a photo of the paper report (a few pages is fine), or choose a photo or PDF. It is kept private in the animal's Medical folder.",
@@ -6742,10 +6744,9 @@ const en = {
     notesPlaceholder: "Any additional detail for this visit",
     editPageTitle: "Edit Clinic Visit",
     editPageSubtitle:
-      "Mark the visit completed or cancelled, fix the date or clinic, and record what it cost once the invoice is in.",
+      "Mark the visit completed or cancelled, fix the date or clinic.",
     forResident: (name: string) => `For ${name}`,
     cost: "Cost (฿)",
-    costHint: "From the invoice — leave blank until you have it. The clinic hub totals these.",
     booking: "Booking...",
     bookButton: (count: number) =>
       count > 1 ? `Book visit for ${count} residents` : "Book clinic visit",
@@ -6756,7 +6757,6 @@ const en = {
       enterDateTime: "Enter an appointment date and time.",
       invalidDate: "Invalid appointment date.",
       invalidStatus: "Choose a valid status.",
-      invalidCost: "Cost must be a number of baht, zero or more.",
       notFound: "Clinic visit not found.",
       notAuthorized: "You don't have permission to change clinic visits.",
       prescriptionsBlockFuture:

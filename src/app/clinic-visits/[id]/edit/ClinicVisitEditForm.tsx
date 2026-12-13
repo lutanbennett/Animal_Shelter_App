@@ -24,7 +24,6 @@ export type ClinicVisitInitial = {
   reason: string | null;
   doctor_name: string | null;
   notes: string | null;
-  cost: number | null;
 };
 
 const inputClass =
@@ -41,7 +40,7 @@ function toLocalInput(iso: string): string {
  * Edits one visit after it's booked — the booking form is for several
  * residents at once and has no cancelled state, so this is its own
  * single-row form: mark the visit completed or cancelled, fix the date or
- * clinic, and record what it cost from the invoice.
+ * clinic. The cost is not typed here: it is the bill lines that name the visit.
  */
 export function ClinicVisitEditForm({
   visit,
@@ -64,7 +63,7 @@ export function ClinicVisitEditForm({
   canAddDoctor?: boolean;
   residentDisplayName: string;
   cancelHref: string;
-  /** A deceased resident: only cost and notes are drawn, because 0310 lets only those change. */
+  /** A deceased resident: only the notes are drawn, because 0310 lets nothing else here change. */
   costNotesOnly?: boolean;
 }) {
   const [state, onSubmit, pending] = useWriteForm(updateClinicVisit, undefined);
@@ -162,23 +161,6 @@ export function ClinicVisitEditForm({
           </>
         )}
 
-        <div className="flex flex-col gap-1">
-          <label htmlFor="cost" className="text-sm font-medium text-muted">
-            {v.cost}
-          </label>
-          <input
-            id="cost"
-            name="cost"
-            type="number"
-            inputMode="decimal"
-            min={0}
-            step="0.01"
-            defaultValue={visit.cost ?? ""}
-            placeholder="฿"
-            className={inputClass}
-          />
-          <p className="text-xs text-muted">{v.costHint}</p>
-        </div>
       </div>
 
       <div className="flex flex-col gap-1">

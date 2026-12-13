@@ -1,3 +1,4 @@
+import { withVisitCosts } from "@/lib/clinics/visit-cost";
 import Link from "next/link";
 import { formatBaht, formatDate, todayIso } from "@/lib/format";
 import { localLabel } from "@/lib/translations/labels";
@@ -108,7 +109,7 @@ export async function renderClinicVisitsSection(ctx: SectionContext): Promise<Re
   ).includes("hospital");
   const visitSubject = (row: { reason: string | null; appointment_date: string }) =>
     `${row.reason ?? t.residents.sections.vetVisitFallback} · ${formatDate(row.appointment_date, locale)}`;
-  const visits = data ?? [];
+  const visits = await withVisitCosts(supabase, data ?? []);
   const mainVisits = visits.filter((v) => v.status !== "cancelled");
   const cancelledVisits = visits.filter((v) => v.status === "cancelled");
   const renderRow = (row: (typeof visits)[number]) => (
