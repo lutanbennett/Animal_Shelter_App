@@ -323,5 +323,6 @@
   "tpres": "Unfinished test plans merge silently",
   "tersr": "Terser advisory never assessed",
   "mpmnu": "Menu flag in my_permissions",
-  "pigrw": "Pi mirror fills unwatched"
+  "pigrw": "Pi mirror fills unwatched",
+  "bkfmt": "Reformat conflicts every stream"
 }
