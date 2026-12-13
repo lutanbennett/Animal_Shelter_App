@@ -90,7 +90,7 @@ gates: typecheck=0 lint=0 test=0 build=0
 - [ ] Backlog item ticked. n/a: #bdsln is a programme with steps 7 to 9 open; task t7 is ticked and t9 added
 - [x] Decision file docs/decisions/2026-12-13-bill-vet.md.
 - [ ] README. n/a: nothing in it describes visit costs
-- [x] **Release notes.** Line added to unreleased.
+- [ ] **Release notes.** n/a: the note for this change went in with #2351; the follow-up only words a refusal no screen can reach
 - [x] Commit messages say why.
 - [x] Claims measured: dev counts from the list script, figures from the harness and driven run.
 
