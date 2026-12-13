@@ -1334,23 +1334,27 @@
     {
       "id": "t1",
       "text": "Cache the unsized original on disk for a public file",
-      "detail": "Give the original its own cache key so serve-photo.ts lines 170 and 220 no longer require a width. Fixes mail, /login and share cards together. Never by giving the logo a width: Drive's thumbnailer loses the alpha.",
-      "state": "buildable",
-      "since": "2026-12-10"
+      "detail": "docs/decisions/2026-12-13-unsized-original-on-disk.md. Proved on dev with PHOTO_CACHE_DIR set.",
+      "done": "2026-12-13"
     },
     {
       "id": "t2",
       "text": "Decide whether /api/shelter-logo may be edge-cached while a website is locked",
-      "detail": "A cache decision about a locked site, so write it down rather than slip it in. The route is public by the 2026-12-09 ruling and bound to one file id per shelter.",
-      "state": "buildable",
-      "since": "2026-12-10"
+      "detail": "Yes; already shipped by the 2026-12-12 Worker cache, recorded in the 2026-12-13 decision.",
+      "done": "2026-12-13"
     },
     {
       "id": "t3",
       "text": "Prove it: the same unsized URL under 200ms on the second ask, and a logo that renders at once in a desktop mail client",
-      "state": "buildable",
-      "blockedBy": "phorg.t1",
-      "since": "2026-12-10"
+      "state": "event",
+      "since": "2026-12-13",
+      "detail": "URL half proved on test for the logo (repeat 0.12-0.15 s, edge HIT). Left: after a production release, open a status-alert mail in a desktop client and see the logo render at once."
+    },
+    {
+      "id": "t4",
+      "text": "Give the test Pi's photo cache folder back to lutan: sudo chown -R lutan:lutan /home/lutan/photo-cache-test (it is owned by root, so test never writes its disk cache)",
+      "state": "lutan",
+      "since": "2026-12-13"
     }
   ],
   "bbase": [
@@ -1868,16 +1872,16 @@
     {
       "id": "t3",
       "text": "If it is still slow on a miss, cut the chain: stop the Google Drive fetch per request and collapse the three Supabase round trips",
-      "state": "buildable",
-      "since": "2026-12-12",
-      "detail": "Re-measured 2026-12-12 on test after the Worker cache (docs/decisions/2026-12-12-shelter-logo-kept-by-the-worker.md): warm 0.1 s HIT, a miss is still ~2.1 s. Only a first request per data centre per logo pays it. Worth doing only if that is felt."
+      "state": "event",
+      "since": "2026-12-13",
+      "detail": "The Drive fetch on a miss is gone on the Pi for a public logo (2026-12-13). The Supabase round trips are not collapsed. Measure a miss on production after the release; act only if it is felt."
     },
     {
       "id": "t4",
       "text": "Establish whether a mail client's image proxy (Gmail via googleusercontent) means the origin is hit once per image rather than once per recipient",
       "state": "buildable",
       "since": "2026-12-12",
-      "detail": "Raised by the release manager and written into the #rmaud stream's brief as something NOT to design around until it is measured. It bears only on the MAIL case; the app's own pages, where Lutan sees the delay, are unaffected either way. #lgcch owns the caching fault and the #rmaud stream has been told not to fix it there, but to put any reading it gets into its PR body."
+      "detail": "Raised by the release manager and written into the #rmaud stream's brief as something NOT to design around until it is measured. It bears only on the MAIL case; the app's own pages, where Lutan sees the delay, are unaffected either way. #lgcch owns the caching fault and the #rmaud stream has been told not to fix it there, but to put any reading it gets into its PR body. Not measured 2026-12-13: it needs a real mail sent and the origin's request log read."
     }
   ],
   "rmaud": [
