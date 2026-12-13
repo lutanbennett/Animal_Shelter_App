@@ -265,7 +265,7 @@ const PINNED = {
   "/maintenance/new": { guards: ['requirePermission("maintenance.jobs", "read")'], decides: ["maintenance.jobs", "maintenance.photos"] },
   "/maintenance/[id]/edit": { guards: ['requirePermission("maintenance.jobs", "read")'], decides: ["maintenance.jobs"] },
   // Detail pages: they open at the list's own level, and every control that writes asks can().
-  "/maintenance/[id]": { guards: ['requirePermission("maintenance.jobs", "read")'], decides: ["facility.enclosures:read", "maintenance.bills", "maintenance.delete", "maintenance.jobs", "maintenance.photos", "maintenance.progress", "social.library", "translations.manage"] },
+  "/maintenance/[id]": { guards: ['requirePermission("maintenance.jobs", "read")'], decides: ["bills.all", "bills.correct", "bills.record", "facility.enclosures:read", "maintenance.bills", "maintenance.delete", "maintenance.jobs", "maintenance.photos", "maintenance.progress", "social.library", "translations.manage"] },
   "/clinics/[id]": { guards: ['requirePermission("clinics.list", "read")'], decides: ["clinics.doctors", "clinics.list", "medical.visits", "medical.visits:read", "visit.book"] },
   "/contacts/[id]": { guards: ['requirePermission("contacts.browse")'], decides: ["contacts.directory", "friends.manage"] },
   // Kennel tag artwork (#qr3dp): the same links /enclosures already offers to copy, so reading enclosures is the whole gate.
