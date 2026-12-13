@@ -5,7 +5,7 @@
 // Without --apply it reads the database and prints what it WOULD write; nothing is written. With --apply it creates the meter accounts the
 // utility readings hang off, then the bills, their lines and readings, in one transaction, as --added-by (who must hold bills.all).
 // A shop's bill names its supplier on the header, so no account is made for it.
-// Reads <import.csv>.no-name.csv and <import.csv>.vat.csv beside the file (the converter writes both) and REFUSES to run without them or
+// Reads <import.csv>.no-name.csv, <import.csv>.vat.csv and <import.csv>.lines.csv (the description split into lines, #blimp t27) beside the file (the converter writes both) and REFUSES to run without them or
 // when their row counts do not match the file: a load without them would join "the receipt has no name" to "nobody has looked yet".
 // Suppliers and branches must already exist (scripts/load-suppliers.mjs). It refuses a shelter that already holds bills unless
 // --allow-existing, because a second run would add every bill again. Prints counts only: no supplier, amount or description.
@@ -16,7 +16,7 @@ import { wrongDatabase } from "./lib/target-db.mjs";
 import { scriptShelterId } from "./lib/shelter-env.mjs";
 import { readPairs } from "./lib/supplier-load.mjs";
 (await import("node:module")).register("./test-support/resolve-hooks.mjs", import.meta.url);
-const { readSidecar, planAccounts, planMeterAccounts, billEntries, loadSql } = await import("./lib/bills-load.mjs");
+const { readSidecar, readLinesSidecar, planAccounts, planMeterAccounts, billEntries, loadSql } = await import("./lib/bills-load.mjs");
 const { parseBillImport } = await import("../src/lib/bills/import.ts");
 const { parseCsv } = await import("../src/lib/csv-read.ts");
 const { decodeUtf8Csv } = await import("../src/lib/csv-read.ts");
@@ -61,10 +61,11 @@ const S = `shelter_id = ${q(shelter)}`;
 const bytes = readFileSync(file);
 const rows = parseCsv(decodeUtf8Csv(bytes).text).rows;
 const body = rows.length - 1;
-let noName, vat;
+let noName, vat, lines;
 try {
   noName = readSidecar(readFileSync(file + ".no-name.csv", "utf8"), "no_name_on_receipt", body);
   vat = readSidecar(readFileSync(file + ".vat.csv", "utf8"), "vat_amount", body);
+  lines = readLinesSidecar(readFileSync(file + ".lines.csv", "utf8"), body);
 } catch (e) {
   stop(String(e.message ?? e));
 }
@@ -109,7 +110,13 @@ if (!r.ok) stop("FILE REFUSED: " + JSON.stringify(r.fault));
 const by = {};
 for (const x of r.rejects) by[x.code] = (by[x.code] ?? 0) + 1;
 const meterAccounts = planMeterAccounts(r.good, existingAccounts, randomUUID);
-const entries = billEntries(r.good, { noName, vat });
+let entries;
+try {
+  entries = billEntries(r.good, { noName, vat, lines });
+} catch (e) {
+  stop(String(e.message ?? e));
+}
+const splitGood = r.good.filter((g) => lines.has(g.line));
 const utility = r.good.filter((g) => g.route === "utility");
 const counts = {
   rows: r.total,
@@ -128,6 +135,10 @@ const counts = {
   accountsWhoseSupplierIsNotLoaded: plan.missing.supplier.length,
   accountsWhoseBranchIsNotLoaded: plan.missing.location.length,
   withVat: r.good.filter((g) => vat.get(g.line)).length,
+  billsWithSplitLines: splitGood.filter((g) => !g.remainder).length,
+  splitLinesToWrite: splitGood.filter((g) => !g.remainder).reduce((n, g) => n + lines.get(g.line).length, 0),
+  splitLinesWithAmount: splitGood.filter((g) => !g.remainder).reduce((n, g) => n + lines.get(g.line).filter((l) => l.amount != null).length, 0),
+  splitKeptOneLineAsRemainderRow: splitGood.filter((g) => g.remainder).length,
   flaggedNoName: entries.filter((e) => e.p_bill.no_name_on_receipt).length,
   billsAlreadyInThisShelter: Number(existing),
 };

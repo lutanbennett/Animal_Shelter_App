@@ -48,12 +48,17 @@ function splitOutside(text, sep) {
 function splitList(piece, levels = [", ", " + ", " / "]) {
   const [sep, ...deeper] = levels;
   if (!sep) return [piece];
-  const parts = splitOutside(piece, sep);
-  if (parts.length < 2) return splitList(piece, deeper);
+  // A remark ("paid by card") is not a part: it neither blocks a split nor becomes a line.
+  const parts = splitOutside(piece, sep).filter((p) => !NOT_AN_ITEM.test(p));
+  if (parts.length < 2) return parts.length ? splitList(parts[0], deeper) : [];
   const eq = parts.filter((p) => /=/.test(p)).length;
-  if (eq !== 0 && eq !== parts.length) return [piece];
+  const own = parts.filter((p) => /=/.test(p) || ONE_OF.test(p)).length; // "1 x 45.00" is its own total too
+  if (eq !== 0 && own !== parts.length) return [piece];
   return parts.flatMap((p) => splitList(p, deeper));
 }
+
+/** "1 @38", "1 x 620.00", at the end: one of a thing at that price. */
+const ONE_OF = new RegExp(String.raw`(?:^|\s)1\s*[x×@]\s*(${NUM})$`, "i");
 
 /** The money figure an item's own words give it, or null. Never quantity x price worked out, except a quantity of exactly 1. */
 export function itemAmount(text) {
@@ -61,8 +66,7 @@ export function itemAmount(text) {
   // The figure after the last "=": "20 bags @62 = 1,240", "@550=6600", "= 2,100 (15:39)".
   const eqs = [...t.matchAll(new RegExp(String.raw`=\s*(${NUM})(?![\d,]*\s*(?:%|kg|g|ml|l)\b)`, "gi"))];
   if (eqs.length) return toNumber(eqs[eqs.length - 1][1]);
-  // "1 @38", "1 x 620.00", at the end: one of a thing at that price.
-  const one = new RegExp(String.raw`(?:^|\s)1\s*[x×@]\s*(${NUM})$`, "i").exec(t);
+  const one = ONE_OF.exec(t);
   if (one) return toNumber(one[1]);
   // A figure that ends the item, standing alone: "Vet fee 80", "lab 1,900", "line 1 400.00". Not a price each ("@ 70", "x 7.00"),
   // not a receipt or reference number ("No. 967376", "#12"), and not the only word (a bare number is not an item).

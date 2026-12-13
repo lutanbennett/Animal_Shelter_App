@@ -4,7 +4,31 @@
  */
 import type { GoodRow } from "@/lib/bills/import";
 
-export function billArgs(row: GoodRow, extra: { vat?: number | null; noName?: boolean } = {}) {
+/** A line split out of the description by the converter (#blimp t27): its words, and its figure or null (not priced). */
+export type SplitLine = { description: string; amount: number | null };
+
+const satang = (n: number) => Math.round(n * 100);
+
+/**
+ * The VAT a receipt states, spread over split lines so they add up to it to the satang (save_bill() reconciles them with it):
+ * each priced line takes its share of the bill, and what is left goes to the Unallocated remainder, or onto the last priced line
+ * when there is no remainder. Returns one figure per line (null for an unpriced line) and the remainder's.
+ */
+export function spreadVat(lines: SplitLine[], total: number, vat: number) {
+  const each = lines.map((l) => (l.amount == null ? null : satang((l.amount * vat) / total) / 100));
+  const given = each.reduce<number>((n, v) => n + satang(v ?? 0), 0);
+  const priced = lines.reduce((n, l) => n + satang(l.amount ?? 0), 0);
+  let rest = satang(vat) - given;
+  if (priced >= satang(total) || rest < 0) {
+    // No remainder to carry it (or rounding gave out a satang too many): the last priced line absorbs the difference.
+    const last = each.map((v, i) => (v == null ? -1 : i)).filter((i) => i >= 0).pop();
+    if (last !== undefined) each[last] = (satang(each[last]!) + rest) / 100;
+    rest = 0;
+  }
+  return { each, rest: rest / 100 };
+}
+
+export function billArgs(row: GoodRow, extra: { vat?: number | null; noName?: boolean; lines?: SplitLine[] } = {}) {
   const vat = extra.vat ?? null;
   // A figure the receipt states is typed onto the line; otherwise the kind's preset applies, as on the bill screen.
   const vatFields = vat == null ? {} : { vat_applicable: true, vat_amount: vat };
@@ -17,6 +41,25 @@ export function billArgs(row: GoodRow, extra: { vat?: number | null; noName?: bo
     vat_amount: vat,
     note: row.note,
   };
+  // Lines split out of the description: each keeps the row's kind and subject; a line with no figure carries no amount, and
+  // save_bill() makes the Unallocated line for whatever the priced lines leave (#bdsln). Never on a remainder row: its lines
+  // would need the animal or property nobody named.
+  const split = extra.lines?.length && !row.remainder ? extra.lines : null;
+  if (split) {
+    const spread = vat == null ? null : spreadVat(split, row.amount, vat);
+    const shortBy = satang(row.amount) - split.reduce((n, l) => n + satang(l.amount ?? 0), 0);
+    const lines: Record<string, unknown>[] = split.map((l, i) => ({
+      kind_id: row.kindId,
+      description: l.description,
+      amount: l.amount,
+      premises_id: row.placeId,
+      account_id: row.route === "utility" || !row.supplierId ? row.accountId : null,
+      covers_month: row.coversMonth,
+      ...(spread && spread.each[i] != null ? { vat_applicable: true, vat_amount: spread.each[i] } : {}),
+    }));
+    if (spread && shortBy > 0) lines.push({ is_unallocated: true, vat_applicable: true, vat_amount: spread.rest });
+    return { p_bill, p_lines: lines };
+  }
   // A line that would need an animal or a property nobody named is left to save_bill's own Unallocated remainder, which may name neither.
   const p_lines = row.remainder
     ? vat == null

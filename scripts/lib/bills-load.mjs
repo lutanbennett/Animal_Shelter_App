@@ -15,6 +15,31 @@ export function readSidecar(text, column, expectRows) {
   return map;
 }
 
+/**
+ * "<out>.lines.csv": row, position, description, amount (blank = not priced). Returns Map<import-file line, [{ description, amount }]>.
+ * Refuses a row outside the file, positions out of order, or an amount that is not a figure: a file from another run, never mixed.
+ */
+export function readLinesSidecar(text, rowsInFile) {
+  const [head, ...rows] = parseCsv(text);
+  const names = (head ?? []).map((h) => h.trim());
+  const want = ["row", "position", "description", "amount"];
+  if (want.some((w, i) => names[i] !== w)) throw new Error(`lines sidecar must have the columns ${want.join(", ")} (found: ${names.join(", ")}); re-run the converter`);
+  const map = new Map();
+  for (const r of rows) {
+    if (!r[0]?.trim()) continue;
+    const row = Number(r[0]);
+    const pos = Number(r[1]);
+    const amt = (r[3] ?? "").trim();
+    if (!Number.isInteger(row) || row < 2 || row > rowsInFile + 1) throw new Error(`lines sidecar names row ${r[0]}, which a file of ${rowsInFile} rows does not have; re-run the converter, never mix files from two runs`);
+    if (amt && !/^\d+(\.\d{1,2})?$/.test(amt)) throw new Error(`lines sidecar row ${row}: "${amt}" is not an amount`);
+    const list = map.get(row) ?? [];
+    if (pos !== list.length + 1) throw new Error(`lines sidecar row ${row}: position ${r[1]} out of order`);
+    list.push({ description: (r[2] ?? "").trim(), amount: amt ? Number(amt) : null });
+    map.set(row, list);
+  }
+  return map;
+}
+
 /** The label each filled pair composes, and what to create for it. pairs from readPairs(); state from the database. */
 export function planAccounts(pairs, wanted, state) {
   const idOf = new Map(state.suppliers.map((s) => [s.name.trim().toLowerCase(), s.id]));
@@ -73,12 +98,21 @@ export function planMeterAccounts(good, existing, newId) {
   return [...made.values()];
 }
 
-/** One entry per bill for the loader's SQL: save_bill()'s two arguments, what to restore on an unallocated line, and the reading. */
-export function billEntries(good, { noName, vat }) {
+/**
+ * One entry per bill for the loader's SQL: save_bill()'s two arguments, what to restore on an unallocated line, and the reading.
+ * lines (from readLinesSidecar) gives a bill its split lines; a remainder row keeps one line, and a split that adds up to more than
+ * the bill is refused here, before anything is written (save_bill would refuse the whole load on it).
+ */
+export function billEntries(good, { noName, vat, lines = new Map() }) {
   return good.map((g) => {
     const stated = vat.get(g.line) ? Number(vat.get(g.line)) : null;
-    const entry = billArgs(g, { vat: stated, noName: g.route === "general" && !g.accountId && noName.get(g.line) === "true" });
+    const split = g.remainder ? undefined : lines.get(g.line);
+    if (split && Math.round(split.reduce((n, l) => n + (l.amount ?? 0), 0) * 100) > Math.round(g.amount * 100)) throw new Error(`row ${g.line}: its lines add up to more than the bill; re-run the converter`);
+    const entry = billArgs(g, { vat: stated, noName: g.route === "general" && !g.accountId && noName.get(g.line) === "true", lines: split });
     if (g.remainder) entry.retype = { kind_id: g.kindId, premises_id: g.placeId, covers_month: g.coversMonth, vat: stated };
+    // A split bill's remainder is typed by save_bill: the supplier's one type, else Unallocated. Where it is Unallocated, the row's own
+    // category is put back, as on a remainder row: the file says what the whole receipt was for (decision 2026-12-13-bills-description-splitter).
+    else if (split?.length) entry.restKind = { kind_id: g.kindId };
     else if (g.reading && g.accountId) {
       const r = g.reading;
       entry.reading = { account_id: g.accountId, period_start: r.start, period_end: readingDay(g), opening_reading: r.opening, closing_reading: r.closing, units_used: r.units, unit_rate: r.rate };
@@ -102,6 +136,14 @@ begin
         vat_applicable = (t ->> 'vat') is not null or k.vat_rule = 'vat',
         vat_amount = coalesce((t ->> 'vat')::numeric, case when k.vat_rule = 'vat' then round(l.amount * 7 / 107, 2) end)
         from public.bill_kinds k where k.id = (t ->> 'kind_id')::uuid and l.bill_id = v and l.is_unallocated;
+    end if;
+    t := x -> 'restKind';
+    if t is not null then
+      update public.bill_lines l set kind_id = k.id,
+        vat_applicable = l.vat_is_typed or k.vat_rule = 'vat',
+        vat_amount = case when l.vat_is_typed then l.vat_amount when k.vat_rule = 'vat' then round(l.amount * 7 / 107, 2) end
+        from public.bill_kinds k, public.bill_kinds was
+       where k.id = (t ->> 'kind_id')::uuid and l.bill_id = v and l.is_unallocated and was.id = l.kind_id and was.key = 'unallocated';
     end if;
     r := x -> 'reading';
     if r is not null then
