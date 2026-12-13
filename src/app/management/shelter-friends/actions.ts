@@ -218,7 +218,8 @@ export async function addShelterFriend(input: {
   const { t } = await getT();
   const supabase = await createClient();
   return runWriteAction("shelterFriends.addShelterFriend", write(t), { id: requestId, action: "shelterFriends.addShelterFriend", db: supabase }, async () => {
-    if (!can(await loadPermissions(), "friends.manage")) return refuse(t.management.errors.managementAccessRequired);
+    const perms = await loadPermissions();
+    if (!can(perms, "friends.manage")) return refuse(t.management.errors.managementAccessRequired);
     const e = t.shelterFriends.errors;
 
     const checked = checkFriendFields(t, input.fields);
@@ -275,6 +276,9 @@ export async function addShelterFriend(input: {
       contactId = contact.id;
       name = contact.name;
     } else if (input.contact.type === "Supplier") {
+      // Making a supplier is the Suppliers card's act (suppliers_insert_perm asks suppliers.directory, 0338), not the Friends
+      // card's: the wizard offers this path only to a login that holds it, and this refuses it before the insert would.
+      if (!can(perms, "suppliers.directory", "edit")) return refuse(t.management.errors.managementAccessRequired);
       const c = input.contact;
       const created = await insertSupplier(supabase, t, {
         name: c.name,

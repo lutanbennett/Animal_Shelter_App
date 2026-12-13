@@ -149,7 +149,12 @@ type Result = {
  * behind it: every opt-in starts off, and the words beside them are the
  * point of the step — see docs/decisions, 2026-09-24 and 2026-10-02.
  */
-export function FriendWizard(props: { contacts: FriendCandidate[]; initialStep?: number; initialType?: string | null }) {
+export function FriendWizard(props: {
+  contacts: FriendCandidate[];
+  initialStep?: number;
+  initialType?: string | null;
+  canAddSupplier?: boolean;
+}) {
   // Client-only: the draft lives in sessionStorage, which the server render
   // cannot see, so the form is not drawn until it can read it (drawing it
   // first and swapping the answers in would flash an empty wizard).
@@ -165,10 +170,13 @@ function FriendWizardForm({
   contacts,
   initialStep = 0,
   initialType = null,
+  canAddSupplier = false,
 }: {
   contacts: FriendCandidate[];
   initialStep?: number;
   initialType?: string | null;
+  /** suppliers.directory at edit: whether a new business may be typed as a Supplier. Defaults to false, so a caller that forgets offers nothing. */
+  canAddSupplier?: boolean;
 }) {
   const { t, locale } = useI18n();
   const w = t.shelterFriends.wizard;
@@ -197,7 +205,11 @@ function FriendWizardForm({
     return initialStep;
   });
 
-  const [draft, setDraft] = useState<Draft>(saved?.draft ?? { ...EMPTY_DRAFT, newType: initialType ?? EMPTY_DRAFT.newType });
+  const [draft, setDraft] = useState<Draft>(() => {
+    const start = saved?.draft ?? { ...EMPTY_DRAFT, newType: initialType ?? EMPTY_DRAFT.newType };
+    // A draft saved under another login may name a type this one is not offered.
+    return start.newType === "Supplier" && !canAddSupplier ? { ...start, newType: EMPTY_DRAFT.newType } : start;
+  });
   // Which kind the existing list shows; null is both.
   const [kindFilter, setKindFilter] = useState(initialType);
   const [logo, setLogo] = useState<File | null>(null);
@@ -638,7 +650,7 @@ function FriendWizardForm({
                     onChange={(e) => set("newType", e.target.value)}
                     className={inputClass}
                   >
-                    {[...FRIEND_CONTACT_TYPES, "Supplier"].map((type) => (
+                    {[...FRIEND_CONTACT_TYPES, ...(canAddSupplier ? ["Supplier"] : [])].map((type) => (
                       <option key={type} value={type}>
                         {contactTypeLabel(t, type)}
                       </option>

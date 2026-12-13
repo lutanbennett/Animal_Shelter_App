@@ -7,6 +7,7 @@ import { parseStepParam } from "@/app/residents/new/steps";
 import { FriendWizard } from "./FriendWizard";
 import { FRIEND_STEPS } from "./steps";
 import { requirePermission } from "@/lib/permissions/require";
+import { can } from "@/lib/permissions/can";
 
 /**
  * Management → Shelter Friends → Add a Shelter Friend: the guided way to
@@ -17,7 +18,10 @@ import { requirePermission } from "@/lib/permissions/require";
 export default async function AddShelterFriendPage(
   props: PageProps<"/management/shelter-friends/new">,
 ) {
-  await requirePermission("friends.manage");
+  const { perms } = await requirePermission("friends.manage");
+  // A new business typed as a Supplier is made in the suppliers table, whose insert asks suppliers.directory (0338): offer
+  // that type only to a login that holds it, the activity addShelterFriend asks before it inserts.
+  const canAddSupplier = can(perms, "suppliers.directory", "edit");
   const { t } = await getT();
   const w = t.shelterFriends.wizard;
   const searchParams = await props.searchParams;
@@ -61,7 +65,7 @@ export default async function AddShelterFriendPage(
         </p>
       )}
 
-      <FriendWizard contacts={contacts} initialStep={initialStep} initialType={initialType} />
+      <FriendWizard contacts={contacts} initialStep={initialStep} initialType={initialType} canAddSupplier={canAddSupplier} />
     </main>
   );
 }
