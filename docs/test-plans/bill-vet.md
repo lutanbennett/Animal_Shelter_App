@@ -135,3 +135,8 @@ Manual verification by: pending: a Thai speaker to read the new wording  Date: 2
 - [x] Handed to the release manager.
 
 Result: pass
+
+## Follow-up: the two red checks left by #2351
+
+`translations-unlisted` (two-language baseline) and `script-integrity` (refusal key) were red when #2351 merged. Both fixed. Every step of the two
+jobs run locally exits 0, except `scripts/pi/check-self-update.mjs`, which fails on Windows with a missing temp file and is untouched here.

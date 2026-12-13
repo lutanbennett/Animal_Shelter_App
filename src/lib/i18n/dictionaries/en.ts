@@ -99,6 +99,7 @@ const en = {
     "bill.receive_old_delivery": () => "This delivery was recorded before bills, so its cost is already counted.",
     "bill.line_subject_unknown": () => "Something a line points at is no longer there. Choose it again.",
     "bill.visit_other_resident": () => "That visit belongs to a different animal.",
+    "clinic_visit.cost_is_billed": () => "A visit's cost is not typed any more. Enter it as a vet bill on the Bills page.",
     "bill.receipt_already_billed": () => "Those goods are already on another bill.",
     "bill.utility_needs_property": () => "A utility line needs a property.",
     "bill.treatment_needs_animal": () => "A vet treatment line needs an animal.",
