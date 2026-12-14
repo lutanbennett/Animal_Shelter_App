@@ -36,7 +36,10 @@
       "version_metadata": { "binding": "CF_VERSION_METADATA" },
       "routes": [
         { "pattern": "test.lannacare.org", "custom_domain": true },
-        { "pattern": "cooperjaidee-test.lannacare.org", "custom_domain": true }
+        { "pattern": "cooperjaidee-test.lannacare.org", "custom_domain": true },
+        // The tag host for this environment (#tgdom): tg.<PLATFORM_HOST>, as production's note below explains.
+        // Routed here too so a tag can be printed and scanned in rehearsal rather than first tried for real.
+        { "pattern": "tg.cooperjaidee-test.lannacare.org", "custom_domain": true }
       ],
       // No RELEASE_MAIL binding and RELEASE_MAIL_ENV empty: the dev database
       // never sends release mail (worker/release-mail.mjs).
@@ -101,7 +104,10 @@
       "version_metadata": { "binding": "CF_VERSION_METADATA" },
       "routes": [
         { "pattern": "uat.lannacare.org", "custom_domain": true },
-        { "pattern": "cooperjaidee-uat.lannacare.org", "custom_domain": true }
+        { "pattern": "cooperjaidee-uat.lannacare.org", "custom_domain": true },
+        // The tag host for this environment (#tgdom): tg.<PLATFORM_HOST>, as production's note below explains.
+        // Routed here too so a tag can be printed and scanned in rehearsal rather than first tried for real.
+        { "pattern": "tg.cooperjaidee-uat.lannacare.org", "custom_domain": true }
       ],
       "vars": {
         "NODE_ENV": "production",
@@ -146,7 +152,13 @@
         { "pattern": "lannacareforanimals.org", "custom_domain": true },
         { "pattern": "www.lannacareforanimals.org", "custom_domain": true },
         { "pattern": "cooperjaidee.org", "custom_domain": true },
-        { "pattern": "www.cooperjaidee.org", "custom_domain": true }
+        { "pattern": "www.cooperjaidee.org", "custom_domain": true },
+        // The tag host (#tgdom): tg.<PLATFORM_HOST>, built by worker/tag-host.mjs and served by it alone.
+        // A scanned QR code or tapped card lands here as /<shelter number>/e/<code>; every other path is a 404,
+        // so it cannot be used to browse a shelter's website, which may be locked or off. Printed on kennels for
+        // years, so it must be a host we can always re-point. custom_domain: the deploy makes the DNS record and
+        // the certificate, as it does for the two above. Without this route nothing answers and a printed tag is dead.
+        { "pattern": "tg.cooperjaidee.org", "custom_domain": true }
       ],
       // Release mail (worker/release-mail.mjs): since the cutover this is the
       // live site on lannacareforanimals.org, sending as "Production" from that

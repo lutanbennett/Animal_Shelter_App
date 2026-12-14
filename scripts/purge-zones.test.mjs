@@ -3,11 +3,11 @@ import assert from "node:assert/strict";
 import { PURGE_ZONES, purgeTargets, unmappedHosts } from "./lib/purge-zones.mjs";
 import { readWranglerConfig, routeHosts } from "./lib/wrangler.mjs";
 
-test("production purges both zones and names all four hosts", () => {
+test("production purges both zones and names all five hosts, the tag host among them", () => {
   const t = purgeTargets("production", { CLOUDFLARE_ZONE_ID_LANNACAREFORANIMALS: "a", CLOUDFLARE_ZONE_ID_COOPERJAIDEE: "b" });
   assert.deepEqual(t.map((z) => z.zone), ["a", "b"]);
   assert.deepEqual(t.flatMap((z) => z.hosts).sort(), [
-    "cooperjaidee.org", "lannacareforanimals.org", "www.cooperjaidee.org", "www.lannacareforanimals.org",
+    "cooperjaidee.org", "lannacareforanimals.org", "tg.cooperjaidee.org", "www.cooperjaidee.org", "www.lannacareforanimals.org",
   ]);
 });
 

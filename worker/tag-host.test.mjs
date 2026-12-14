@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { handleTagHost, clearTagHostCache } from "./tag-host.mjs";
+import { handleTagHost, clearTagHostCache, tagHostFor } from "./tag-host.mjs";
 
 const env = { PLATFORM_HOST: "cooperjaidee.org", SUPABASE_URL: "https://x.supabase.co", SUPABASE_SERVICE_ROLE_KEY: "k" };
 const ID = "11111111-2222-3333-4444-555555555555";
@@ -52,4 +52,22 @@ test("an unknown or archived number, and a failed lookup, are 404 and the failur
 test("built files pass through with no shelter", async () => {
   const req = new Request("https://tg.cooperjaidee.org/_next/static/chunk.js");
   assert.equal(await handleTagHost(req, env, ok), req);
+});
+
+// A tag is printed on a kennel and read by a scanner for years. The code can build the right host and the
+// Worker can serve it, and the scan still fails if nothing ROUTES that host - which is the gap that left the
+// UAT refresh cron firing into nothing on 2026-12-14. So hold the two together here rather than in a comment.
+test("every environment routes the tag host its own PLATFORM_HOST builds", async () => {
+  const { readWranglerConfig } = await import("../scripts/lib/wrangler.mjs");
+  const config = readWranglerConfig();
+  for (const [name, e] of Object.entries(config.env ?? {})) {
+    const host = tagHostFor(e.vars ?? {});
+    if (!host) continue; // an environment with no PLATFORM_HOST has no tag host to route
+    const patterns = (e.routes ?? []).map((r) => (typeof r === "string" ? r : r.pattern));
+    if (!patterns.length) continue; // an environment with no routes at all serves nothing
+    assert.ok(
+      patterns.includes(host),
+      `${name} builds tag links on ${host} and does not route it: a printed tag would be dead`,
+    );
+  }
 });

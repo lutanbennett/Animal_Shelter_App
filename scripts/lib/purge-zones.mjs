@@ -13,11 +13,12 @@
 export const PURGE_ZONES = {
   production: [
     { zoneVar: "CLOUDFLARE_ZONE_ID_LANNACAREFORANIMALS", hosts: ["lannacareforanimals.org", "www.lannacareforanimals.org"] },
-    { zoneVar: "CLOUDFLARE_ZONE_ID_COOPERJAIDEE", hosts: ["cooperjaidee.org", "www.cooperjaidee.org"] },
+    // tg.* is the tag host (#tgdom): bound to the Worker, so it must be covered here or `unmappedHosts` fails.
+    { zoneVar: "CLOUDFLARE_ZONE_ID_COOPERJAIDEE", hosts: ["cooperjaidee.org", "www.cooperjaidee.org", "tg.cooperjaidee.org"] },
   ],
   // Test and UAT are ONE zone (lannacare.org). The named environment's host is re-checked first.
-  uat: [{ zoneVar: "CLOUDFLARE_ZONE_ID", hosts: ["uat.lannacare.org", "test.lannacare.org", "cooperjaidee-uat.lannacare.org", "cooperjaidee-test.lannacare.org"] }],
-  test: [{ zoneVar: "CLOUDFLARE_ZONE_ID", hosts: ["test.lannacare.org", "uat.lannacare.org", "cooperjaidee-test.lannacare.org", "cooperjaidee-uat.lannacare.org"] }],
+  uat: [{ zoneVar: "CLOUDFLARE_ZONE_ID", hosts: ["uat.lannacare.org", "test.lannacare.org", "cooperjaidee-uat.lannacare.org", "cooperjaidee-test.lannacare.org", "tg.cooperjaidee-uat.lannacare.org", "tg.cooperjaidee-test.lannacare.org"] }],
+  test: [{ zoneVar: "CLOUDFLARE_ZONE_ID", hosts: ["test.lannacare.org", "uat.lannacare.org", "cooperjaidee-test.lannacare.org", "cooperjaidee-uat.lannacare.org", "tg.cooperjaidee-test.lannacare.org", "tg.cooperjaidee-uat.lannacare.org"] }],
 };
 
 /**
