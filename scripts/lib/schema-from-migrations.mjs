@@ -71,12 +71,46 @@ function addConstraint(t, def) {
   }
 }
 
+// The file as statements, in order, with the bodies of DO blocks unwrapped in place (DDL in a DO block runs; DDL in a function
+// body does not until called, so function bodies stay blanked), and each `foreach t in array array['a', ...] loop ...
+// execute format('alter table public.%I <action>', t)` loop written out as one plain alter per table (the tenancy migrations,
+// 0383-0403, added shelter_id that way). A statement is cut to its first create/alter/drop table, so `if not exists (...) then
+// alter table ...` inside a DO block is read as the alter.
+function statementsOf(sql) {
+  const kept = sqlCodeOnly(sql, { dollarBodies: "keep", strings: "keep" });
+  const blanked = sqlCodeOnly(sql, { dollarBodies: "keep" });
+  let out = "";
+  let i = 0;
+  const DOLLAR = /\$([A-Za-z_]\w*)?\$/g;
+  while (i < blanked.length) {
+    DOLLAR.lastIndex = i;
+    const open = DOLLAR.exec(blanked);
+    if (!open) { out += blanked.slice(i); break; }
+    const close = blanked.indexOf(open[0], open.index + open[0].length);
+    if (close < 0) { out += blanked.slice(i); break; }
+    const before = blanked.slice(i, open.index);
+    const isDo = /\bdo\s*$/i.test(before);
+    const bodyKept = kept.slice(open.index + open[0].length, close);
+    const body = blanked.slice(open.index + open[0].length, close);
+    out += before + (isDo ? ";" + body + loopsWrittenOut(bodyKept) + ";" : "");
+    i = close + open[0].length;
+  }
+  return out.split(";").map((raw) => raw.replace(/\s+/g, " ").trim().replace(/^.*?\b(?=(?:create (?:unlogged )?table|alter table|drop table)\b)/i, "")).filter(Boolean);
+}
+
+function loopsWrittenOut(body) {
+  const out = [];
+  for (const m of body.matchAll(/foreach\s+(\w+)\s+in\s+array\s+array\s*\[([^\]]*)\]\s*loop([\s\S]*?)end\s+loop/gi)) {
+    const names = [...m[2].matchAll(/'([a-z_][a-z0-9_]*)'/g)].map((x) => x[1]);
+    for (const e of m[3].matchAll(new RegExp(String.raw`execute\s+format\(\s*'alter table (?:public\.)?%I ((?:add|drop) column [^']*)'\s*,\s*${m[1]}\s*\)`, "gi")))
+      for (const n of names) out.push(`;alter table public.${n} ${e[1]}`);
+  }
+  return out.join("");
+}
+
 /** Apply one migration file's statements to the catalogue, in order. Mutates and returns it. */
 export function applyMigration(catalog, sql) {
-  const code = sqlCodeOnly(sql);
-  for (const raw of code.split(";")) {
-    const s = raw.replace(/\s+/g, " ").trim();
-    if (!s) continue;
+  for (const s of statementsOf(sql)) {
     let m;
     if ((m = s.match(new RegExp(String.raw`^create (?:unlogged )?table (?:if not exists )?${QNAME}\s*\((.*)\)`, "i")))) {
       const name = qualify(m[1]);
@@ -129,10 +163,55 @@ export function applyMigration(catalog, sql) {
   return catalog;
 }
 
+// DDL a migration ran through `execute format(...)` in a loop, which no text reader can follow. Written out by hand, keyed by the
+// migration's number, and applied right after that file. Only legacy files do this; a new migration writing DDL dynamically will
+// show up as a table the coverage test cannot find, which is the right failure.
+export const DYNAMIC_DDL = {
+  // 0063_maintenance_teams_archived_users.sql: the single assignee column, dropped inside a DO block once teams replaced it.
+  63: { dropColumns: [["maintenance", "assigned_user_id"]] },
+  // 0172_clinics_and_doctors.sql, section 2: the vet -> clinic renames.
+  172: {
+    tables: [["vets", "clinics"], ["vet_doctors", "doctors"], ["vet_doctor_clinics", "doctor_clinics"], ["vet_appointments", "clinic_visits"]],
+    columns: [
+      ["clinic_visits", "vet_id", "clinic_id"], ["doctor_clinics", "vet_id", "clinic_id"], ["bulk_appointments", "vet_id", "clinic_id"],
+      ["prescriptions", "vet_appointment_id", "clinic_visit_id"], ["procedures", "vet_appointment_id", "clinic_visit_id"],
+      ["blood_tests", "vet_appointment_id", "clinic_visit_id"], ["weight", "vet_appointment_id", "clinic_visit_id"],
+      ["site_content", "vet_visit_estimate", "clinic_visit_estimate"],
+    ],
+  },
+};
+
+function applyDynamic(catalog, d) {
+  for (const [from, to] of d.tables ?? []) {
+    const t = catalog.get(`public.${from}`);
+    if (!t || catalog.has(`public.${to}`)) continue;
+    catalog.delete(`public.${from}`);
+    catalog.set(`public.${to}`, t);
+    for (const other of catalog.values()) for (const fk of other.fks) if (fk.parent === `public.${from}`) fk.parent = `public.${to}`;
+  }
+  for (const [table, from, to] of d.columns ?? []) {
+    const t = catalog.get(`public.${table}`);
+    if (!t?.columns.has(from)) continue;
+    t.columns.set(to, t.columns.get(from));
+    t.columns.delete(from);
+    for (const fk of t.fks) fk.columns = fk.columns.map((c) => (c === from ? to : c));
+  }
+  for (const [table, col] of d.dropColumns ?? []) {
+    const t = catalog.get(`public.${table}`);
+    if (!t) continue;
+    t.columns.delete(col);
+    t.fks = t.fks.filter((fk) => !fk.columns.includes(col));
+  }
+}
+
 /** Every migration in order -> catalogue. `files` is [{ name, sql }], sorted by name here. */
 export function catalogFromMigrations(files) {
   const catalog = emptyCatalog();
-  for (const f of [...files].sort((a, b) => a.name.localeCompare(b.name))) applyMigration(catalog, f.sql);
+  for (const f of [...files].sort((a, b) => a.name.localeCompare(b.name))) {
+    applyMigration(catalog, f.sql);
+    const d = DYNAMIC_DDL[Number(f.name.slice(0, 4))];
+    if (d) applyDynamic(catalog, d);
+  }
   // Foreign keys that point at a table no longer present (dropped later) are dropped from the answer.
   for (const t of catalog.values()) t.fks = t.fks.filter((fk) => fk.parent.startsWith("auth.") || catalog.has(fk.parent));
   return catalog;
