@@ -2029,7 +2029,7 @@
    "state": "buildable",
    "since": "2026-12-14",
    "blockedBy": "uatrf.t7",
-   "detail": "LUTAN 2026-12-14: \"I think we should also build the PC script for speed if and when required.\" Same order, same scrub, same refusal on a missed scrub and same shelter_hosts remap as t7, because it calls the same module: two copies of the copy logic would drift, and the one that drifted is the one that mails a real contact. It reads production with the key already on this PC and writes UAT; it writes a run row to the same progress table, so the console shows a PC run too. Dry run first, counts per table only. Needs a bare exact-match allow rule in his user settings, like the other production scripts: give him the line when it is built."
+   "detail": "WHEN EACH IS USED, LUTAN 2026-12-14: the PC script when a test is re-run several times in a row (\"if we need to rerun the upload test multiple times we don't want to wait hours between retries\"); the console button for the routine refresh (\"on a normal sunday we could hit the button and it will just refresh in the background\"). LUTAN 2026-12-14: \"I think we should also build the PC script for speed if and when required.\" Same order, same scrub, same refusal on a missed scrub and same shelter_hosts remap as t7, because it calls the same module: two copies of the copy logic would drift, and the one that drifted is the one that mails a real contact. It reads production with the key already on this PC and writes UAT; it writes a run row to the same progress table, so the console shows a PC run too. Dry run first, counts per table only. Needs a bare exact-match allow rule in his user settings, like the other production scripts: give him the line when it is built."
   }
  ],
  "expac": [
