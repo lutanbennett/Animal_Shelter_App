@@ -467,3 +467,12 @@ test("tally: the category names our kind list spells differently are counted by 
   const text = tallyLines(r.stat, reviewSheets(r.billsOf), r.supplierCount, r.rec).join("\n");
   assert.match(text, /translated by us: "Vehicle" 2, "Police protection" 1 \(3 bills\)/);
 });
+
+test("tally: quarantined and no-name map entries carry no supplier name, so their texts are never counted as one shop respelt", () => {
+  const suppliers = mapOf(["Shop A", "Shop A", ""], ["Shop-A", "Shop A", ""]);
+  suppliers.set("Chiang Mai", { quarantine: true });
+  suppliers.set("Hang Dong", { quarantine: true });
+  const r = convert(rowsFor("Shop A", "Shop-A", "Chiang Mai", "Hang Dong", "Hang Dong"), { suppliers });
+  const text = tallyLines(r.stat, reviewSheets(r.billsOf), r.supplierCount, r.rec).join("\n");
+  assert.match(text, /written more than one way: 1 shops; 1 bills written other than the commonest way, of 2 bills at those shops/);
+});

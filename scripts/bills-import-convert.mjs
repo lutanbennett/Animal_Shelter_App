@@ -611,7 +611,8 @@ export function tallyLines(stat, review, supplierCount, rec) {
   const unwritten = (stat.covers["from the bill's own date (month not written on it)"] ?? 0) + (stat.covers.NONE ?? 0);
   const shapes = Object.entries(rec.undatedShape).sort((a, b) => b[1] - a[1]);
   const undated = shapes.reduce((n, [, c]) => n + c, 0);
-  const respelt = review.suppliers.filter((s) => s.respelt);
+  // A quarantined or no-name map entry has no supplier name: its texts are not one shop spelt many ways.
+  const respelt = review.suppliers.filter((s) => s.respelt && s.name);
   const translated = CATEGORIES_WE_TRANSLATE.map((c) => [c, stat.byCategory[c] ?? 0]);
   return [
     "",
