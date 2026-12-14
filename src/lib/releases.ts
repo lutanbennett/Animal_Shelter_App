@@ -76,6 +76,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  "Settings, Security: setting up 2-step verification no longer has a deadline. Once someone is made an administrator it stays open until they have set up their authenticator app, so nobody has to ask for it to be opened again. There is new wording in Thai.",
   { text: "Management, Expenses opens quickly again with a full year of bills, where it could stop with \"Couldn't load the expenses\". A vet bill whose invoice was filed on the vet appointment now shows that invoice as its receipt, on Expenses and on the bill itself, which says \"filed on the vet visit\". Nothing was moved or copied. The new wording is in Thai too.", cards: ["view_expenses", "bills", "correct_bills"] },
   "The release email now carries your shelter's own logo, where you have set one. There is no new Thai wording.",
   "The Suppliers card works on its own again: someone holding it can see the supplier list, add, edit and archive a supplier, open its branches and pick its kinds of bill. When adding a Shelter Friend, a brand-new supplier is offered only to someone who also holds the Suppliers card. There is no new Thai wording.",

@@ -18,7 +18,7 @@ import { isProductAdmin } from "@/lib/auth/product-admin";
 import {
   APPROVED_FACTOR,
   stepUpDestination,
-  SETUP_OPEN_UNTIL,
+  closeSetupMetadata,
   isSetupOpen,
   totpIssuer,
   trustedTotpFactors,
@@ -159,7 +159,7 @@ export async function confirmTwoStep(
       // Bound: this app is now the login's own, and the window closes.
       const admin = createAdminClient();
       const { error: bindError } = await admin.auth.admin.updateUserById(user.id, {
-        app_metadata: { [APPROVED_FACTOR]: factor.id, [SETUP_OPEN_UNTIL]: null },
+        app_metadata: { [APPROVED_FACTOR]: factor.id, ...closeSetupMetadata() },
       });
       if (bindError) {
         return unexpectedFailure("security.confirmTwoStep", bindError, t.common.somethingWentWrong);

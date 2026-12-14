@@ -2,7 +2,7 @@ import type { Factor, User } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { getAppEnv } from "@/lib/app-env";
 import { safeNextPath } from "@/lib/auth/next-path";
-import { SETUP_OPEN_UNTIL, SETUP_WINDOW_MS, appMetadataAfterGrant, grantSetupWindow, newLoginSetupWindow, setupWindowEnd } from "./setup-window";
+import { appMetadataAfterGrant, closeSetupMetadata, hasOpenSetup, newLoginSetupWindow, openSetupMetadata } from "./setup-window";
 
 /**
  * 2-step verification for Settings → Security (docs/decisions.md,
@@ -44,7 +44,7 @@ export function stepUpDestination(next: string | null | undefined, fallback: str
  * developer's script. Both live in app_metadata, which only the service
  * role can write.
  */
-export { SETUP_OPEN_UNTIL, SETUP_WINDOW_MS, appMetadataAfterGrant, grantSetupWindow, newLoginSetupWindow, setupWindowEnd };
+export { appMetadataAfterGrant, closeSetupMetadata, newLoginSetupWindow, openSetupMetadata };
 /** The one authenticator app Security accepts for this login. */
 export const APPROVED_FACTOR = "two_step_factor";
 /**
@@ -71,10 +71,9 @@ export function trustedTotpFactors(user: Meta): Factor[] {
   );
 }
 
-/** Whether set-up has been opened for this login and has not run out. */
-export function isSetupOpen(user: Pick<User, "app_metadata">, now = Date.now()) {
-  const until = user.app_metadata?.[SETUP_OPEN_UNTIL];
-  return typeof until === "string" && Date.parse(until) > now;
+/** Whether set-up has been opened for this login and not yet used. */
+export function isSetupOpen(user: Pick<User, "app_metadata">) {
+  return hasOpenSetup(user.app_metadata);
 }
 
 /** A login's 2-step state, from a user GoTrue has just returned. */

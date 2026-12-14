@@ -23,10 +23,10 @@
 //   node scripts/bootstrap-admin.mjs --env production --allow-2step-setup someone@gmail.com
 //
 // Opens a first authenticator set-up for a login with no app the site
-// trusts, for three days (src/lib/auth/two-step.ts). A password alone can't
+// trusts, open until they set one up (src/lib/auth/two-step.ts). A password alone can't
 // enrol an app any more — another admin presses Allow set-up on Security —
 // so this is the route when there is no other admin: the only admin, never
-// prompted, or whose window ran out. Also removes any app that is there but
+// prompted. Also removes any app that is there but
 // untrusted. Use --reset-2step instead for a login that already has one.
 import { randomBytes } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
@@ -40,10 +40,9 @@ const email = rest.find((a) => a.includes("@"));
 const resetTwoStep = rest.includes("--reset-2step");
 const allowSetup = rest.includes("--allow-2step-setup");
 // Mirrors src/lib/auth/two-step.ts (this script runs outside the app build).
-const SETUP_OPEN_UNTIL = "two_step_setup_until";
+const SETUP_OPEN = "two_step_setup_open";
 const APPROVED_FACTOR = "two_step_factor";
 const RULE_STARTS_AT = "2026-10-01T00:00:00Z";
-const setupWindowEnd = () => new Date(Date.now() + 3 * 86_400_000).toISOString();
 if (!email) {
   console.error("bootstrap-admin: give the admin's email address.");
   bail(2);
@@ -81,7 +80,7 @@ async function resetFactors() {
   }
   // The replacement needs an admin's say-so too; this is it.
   const { error: openError } = await admin.auth.admin.updateUserById(user.id, {
-    app_metadata: { [APPROVED_FACTOR]: null, [SETUP_OPEN_UNTIL]: setupWindowEnd() },
+    app_metadata: { [APPROVED_FACTOR]: null, [SETUP_OPEN]: true },
   });
   if (openError) throw openError;
   console.log(
@@ -114,11 +113,11 @@ async function allowSetup2() {
     if (deleteError) throw deleteError;
   }
   const { error: openError } = await admin.auth.admin.updateUserById(user.id, {
-    app_metadata: { [APPROVED_FACTOR]: null, [SETUP_OPEN_UNTIL]: setupWindowEnd() },
+    app_metadata: { [APPROVED_FACTOR]: null, [SETUP_OPEN]: true },
   });
   if (openError) throw openError;
   console.log(
-    `bootstrap-admin: authenticator set-up is open for ${email} on ${envName} (${projectRef(env)}) for three days. They open Security and set it up.`,
+    `bootstrap-admin: authenticator set-up is open for ${email} on ${envName} (${projectRef(env)}) until they set it up. They open Security and set it up.`,
   );
   return 0;
 }
@@ -140,7 +139,7 @@ async function bootstrap() {
     password: temporaryPassword,
     email_confirm: true,
     // The first admin's set-up is open: nobody else exists to open it.
-    app_metadata: { must_change_password: true, [SETUP_OPEN_UNTIL]: setupWindowEnd() },
+    app_metadata: { must_change_password: true, [SETUP_OPEN]: true },
   });
   if (error) throw error;
 
