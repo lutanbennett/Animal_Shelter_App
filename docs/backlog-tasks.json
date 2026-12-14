@@ -1170,7 +1170,8 @@
    "state": "buildable",
    "since": "2026-12-12",
    "text": "Run the splitter over the UAT load first, once the structure is released",
-   "detail": "HIS INSTRUCTION, 2026-12-12: 'Yes we can run it over the UAT load before we hit production after we do the structure and release it.' The 977 are ALREADY on UAT (this item's own task 24, done 2026-12-12), so there is a real body of bills to split without touching production. TWO THINGS THAT SET THE TIMING, read from scripts/deploy.mjs rather than assumed: UAT refuses unreleased release notes (its line 59), and UAT is deployed on every release (release-procedure step 6) - so the structure reaches UAT with the next release after it merges, which is what 'release it' means here, not a deploy of its own. A test or UAT deploy is Claude's to run (decided 2026-11-28), production is Lutan's. WHAT TO READ BACK, not just that it ran: how many bills got lines, how many lines each, how many lines carry an amount, and that the 156 utility bills got NONE. Then read a handful on the screen the way a person would. The figures to compare against are in the split task."
+   "detail": "HIS INSTRUCTION, 2026-12-12: 'Yes we can run it over the UAT load before we hit production after we do the structure and release it.' The 977 are ALREADY on UAT (this item's own task 24, done 2026-12-12), so there is a real body of bills to split without touching production. TWO THINGS THAT SET THE TIMING, read from scripts/deploy.mjs rather than assumed: UAT refuses unreleased release notes (its line 59), and UAT is deployed on every release (release-procedure step 6) - so the structure reaches UAT with the next release after it merges, which is what 'release it' means here, not a deploy of its own. A test or UAT deploy is Claude's to run (decided 2026-11-28), production is Lutan's. WHAT TO READ BACK, not just that it ran: how many bills got lines, how many lines each, how many lines carry an amount, and that the 156 utility bills got NONE. Then read a handful on the screen the way a person would. The figures to compare against are in the split task.",
+   "blockedBy": "blimp.t35"
   },
   {
    "id": "t29",
@@ -1212,7 +1213,8 @@
    "state": "buildable",
    "since": "2026-12-13",
    "text": "After the release carrying the new bill path reaches UAT: reload the 977 general bills there with load-bills.mjs, and check UAT's Expenses total is 2,178,428.24 THB",
-   "detail": "Not done by #bdsln step 8: UAT was on 0.56.0 with 0523 onwards pending, so it had no bills table, and loading would have put unreleased schema under the deployed app and removed the data awaiting review (t26). Steps: reset-uat-bills.mjs --env uat --added-by <the 2026-12-12 run's user> --on 2026-12-12 (dry run, then --apply), then load-bills.mjs <rehearsal2 file> --suppliers <map> --added-by <same user> --env uat (dry run, then --apply). supplier_kinds is worth filling for clinics first. THE EVENT HAS FIRED - MEASURED 2026-12-13, so this is buildable and no longer waiting. The reason recorded above (\"UAT was on 0.56.0 with 0523 onwards pending, so it had no bills table\") is now out of date: 0.57.0 shipped and was verified on UAT the same day, and `node scripts/apply-migrations.mjs --status --env uat` answers 537 applied, 0 pending, matching origin/main aa949aac3 exactly, with no file missing in either direction. So the whole new bill path (0526 one_bill_path through 0535 bill_kind_tree_behaviour) IS on UAT and the deployed app is the released one, which is precisely the condition this task was holding for. State changed from event to buildable on that reading. WHAT THIS TASK GIVES AND DOES NOT GIVE, worth saying because Lutan asked on 2026-12-13 how close the upload dry run is \"with all bill lines etc\": load-bills.mjs writes one bill with ONE line each through save_bill() and reads back the bills, lines and readings counts, so this reload proves the header-and-single-line path end to end on the real 977. It does NOT produce multi-line bills - splitting the Description column into several lines is t27, which is buildable and blocks nothing, and running that splitter over this UAT load is t28. Also note scripts/bills-import-dryrun.mjs is OFFLINE and builds its own catalogue, so it exercises parseBillImport's row checks only and reports no lines at all; it is not the instrument for a lines-level dry run. Lutan's own sequencing, 2026-12-13: \"that will be a tomorrow job\" - nothing was run."
+   "detail": "WAITS FOR THE FIRST UAT REFRESH (#uatrf), Lutan 2026-12-14: 'No point doing the UAT load until we refresh the base data in UAT from prod'. Not done by #bdsln step 8: UAT was on 0.56.0 with 0523 onwards pending, so it had no bills table, and loading would have put unreleased schema under the deployed app and removed the data awaiting review (t26). Steps: reset-uat-bills.mjs --env uat --added-by <the 2026-12-12 run's user> --on 2026-12-12 (dry run, then --apply), then load-bills.mjs <rehearsal2 file> --suppliers <map> --added-by <same user> --env uat (dry run, then --apply). supplier_kinds is worth filling for clinics first. THE EVENT HAS FIRED - MEASURED 2026-12-13, so this is buildable and no longer waiting. The reason recorded above (\"UAT was on 0.56.0 with 0523 onwards pending, so it had no bills table\") is now out of date: 0.57.0 shipped and was verified on UAT the same day, and `node scripts/apply-migrations.mjs --status --env uat` answers 537 applied, 0 pending, matching origin/main aa949aac3 exactly, with no file missing in either direction. So the whole new bill path (0526 one_bill_path through 0535 bill_kind_tree_behaviour) IS on UAT and the deployed app is the released one, which is precisely the condition this task was holding for. State changed from event to buildable on that reading. WHAT THIS TASK GIVES AND DOES NOT GIVE, worth saying because Lutan asked on 2026-12-13 how close the upload dry run is \"with all bill lines etc\": load-bills.mjs writes one bill with ONE line each through save_bill() and reads back the bills, lines and readings counts, so this reload proves the header-and-single-line path end to end on the real 977. It does NOT produce multi-line bills - splitting the Description column into several lines is t27, which is buildable and blocks nothing, and running that splitter over this UAT load is t28. Also note scripts/bills-import-dryrun.mjs is OFFLINE and builds its own catalogue, so it exercises parseBillImport's row checks only and reports no lines at all; it is not the instrument for a lines-level dry run. Lutan's own sequencing, 2026-12-13: \"that will be a tomorrow job\" - nothing was run.",
+   "blockedBy": "uatrf.t8"
   },
   {
    "id": "t36",
@@ -1237,13 +1239,29 @@
   },
   {
    "id": "t39",
+   "state": "buildable",
+   "since": "2026-12-13",
+   "text": "Mirror production's base data into UAT - kinds, premises and accounts, not only suppliers",
+   "detail": "ASKED FOR BY LUTAN 2026-12-13: *\"Can we clear the tables in the UAT of all bills and suppliers and types etc. then mirror the suppliers, the types and any other tables that need to be mirrored to enable the upload from production\"*, for two purposes: **(A) what are we missing from base data in production** and **(B) the bill upload process with the additional requirements around vet appointments, breaking bills down into line items by type**. **WHAT `scripts/reset-uat-bills.mjs` ALREADY DOES:** removes ONE loader run's bills, their meter readings and the accounts only that run used, and mirrors **suppliers and branches** from production (`--export` on production, then `--from`; `--replace` removes UAT's and recreates production's afresh). Scoped by who added the bills and on which day so a hand-typed bill survives; one transaction; counts only, never a name or amount. **WHAT IS MISSING AND IS THE HALF HE ASKED FOR:** the export READS production's **bill kinds** (line 46, as `parent > child` labels) **for comparison only - nothing creates them on UAT**, and nothing mirrors **premises** or the **bill_accounts** that are not tied to the run being removed. *\"Mirror the types\"* is not a flag that exists. **Build it into `reset-uat-bills.mjs`, not a second script**, so one command still leaves UAT in a known state and the existing refusals (delete nothing while anything points at it) keep covering it. Kinds carry the same hazard as suppliers - bills point at them - so match on key, keep ids, and refuse rather than cascade. **(A) IS ANSWERABLE READ-ONLY, WITHOUT CLEARING ANYTHING, AND SHOULD BE DONE FIRST - IT IS THE CHEAPER HALF.** The export already lists production's kinds; `bills-import-convert.mjs` lists every distinct place, account and supplier the real file names; `bills-import-dryrun.mjs` runs the importer's own checks offline. Comparing those three answers *what is missing from production's base data* with no write anywhere. **It has a head start:** #bbase.t37 and t38 hold the known gaps (six address groups as premises, the utility accounts) and #bbase.t39 found four supplier names production spells differently - fold findings there rather than opening new ones. **DO NOT BUILD THIS UNTIL #uatrf.t1 IS ANSWERED - ADDED 2026-12-13, THE SAME EVENING.** Lutan reconsidered the piecemeal approach within the hour: *\"It's almost worth building the database recovery process from production to UAT... The complexity here starts to become things like matching residents which means they need to be replicated as well.\"* **A working production-to-UAT refresh carries every table and makes this task obsolete**, so building it first means writing a three-table mirror and throwing it away. If he chooses the refresh, tick this as superseded rather than leaving it open; if the refresh is deferred again, this is the fallback and is still right. **(A) - what production's base data is missing - does not wait on either**: it is read-only and answerable today, as above. **RE-AIMED 2026-12-14: he answered #uatrf.t1 with (c), so the refresh is going ahead and this is superseded in intent - but NOT ticked yet, deliberately.** It now waits on `uatrf.t2`, the restore path itself, rather than on the decision. **Tick this as superseded the day t2 lands and a refresh has actually run**, not before: if the refresh stalls, this three-table mirror is still the fallback and is still correct. Ticking it on an intention would leave the bills rehearsal with no route at all.",
+   "blockedBy": "uatrf.t2"
+  },
+  {
+   "id": "t40",
+   "state": "buildable",
+   "blockedBy": "blimp.t39",
+   "since": "2026-12-13",
+   "text": "The full rehearsal on UAT from production's own catalogue, with the split lines - the vet-visit half waits for t33 and t34",
+   "detail": "HIS PURPOSE (B). **WHAT CAN BE TESTED THE MOMENT t39 LANDS, AND IT IS MORE THAN IT WAS THIS MORNING:** the description splitter SHIPPED on 2026-12-13 (t27, `docs/decisions/2026-12-13-bills-description-splitter.md`). The converter splits **509 bills** and the loader writes lines for **356**. So *breaking bills down into line items by type* is real and rehearsable now - that is t28, which this subsumes. **WHAT STILL CANNOT BE TESTED, so do not size this as proving the whole of (B):** vet appointments from receipts is **t34**, not built, and needs each clinic supplier paired to a clinic (**#orgcl**) and **t33** (which animals the ambiguous names are). And the **153 vet clinic bills deliberately keep one line each** until then (**t38**): a Vet appointment line must name an animal and the file does not, so the importer saves each as its Unallocated remainder and a split would be refused. **That is correct behaviour, not a failure of the rehearsal** - whoever reads the result must know it, or they will file a fault that is already answered. **SEQUENCE:** t39 (mirror the base data) -> this rehearsal, which ticks t28 and t35 rather than running them separately -> t33 and t34 -> re-run for the vet half -> t29 (production load). **Check the Expenses total reads back, as t35 asks.** **AND READ #expac.t7 FIRST:** Expenses on UAT currently times out on this very dataset, so the screen anyone would use to judge the result is not working. Fix it or judge the load from the database, and say which was done. **ONE STANDING CAUTION:** `--replace` recreates every supplier with new ids. Anything pointing at a UAT supplier - `shelter_friends` cascades on delete - is why the script refuses rather than cascades. Read its refusals rather than reaching for a flag that silences them."
+  },
+  {
+   "id": "t41",
    "text": "Apply the supplier description rule in the converter - as written it pulls 15 quarantined bills (237,924 THB), not 24 - and remove the named map row that matches no Location in the file",
    "state": "buildable",
    "since": "2026-12-14",
    "detail": "Found by claude/bills-no-date, 2026-12-14. No script reads supplier-description-rules (private, .local/). Measured on the real file: its one rule matches 15 quarantined general bills, 237,924 THB, at its location; the same description pattern matches 30 general bills anywhere. The filled map carries one named row, 24 bills by its own count, whose location text appears nowhere in the file, so it names nothing: that is why the map says 772 named and the converter 748. Until this is built the quarantine is 197, not 182. Options: (a) a --rules flag that reads the JSON and names a matching row before the map (recommended: the rule is already written down); (b) widen the rule to every location (30 bills) if Lutan says the pattern is that supplier wherever it is typed; (c) leave them quarantined and tag them in the queue."
   },
   {
-   "id": "t40",
+   "id": "t42",
    "text": "Date the 117 undated bills from their photographs in <out>.undated.csv, then re-run the converter with --dates before the production load",
    "state": "person",
    "since": "2026-12-14",
@@ -1963,44 +1981,68 @@
   {
    "id": "t1",
    "text": "Decide what a refresh carries: production identities in auth or UAT re-seeded with its own, and whether contact emails are scrubbed on the way in",
-   "state": "parked",
-   "since": "2026-12-12",
-   "detail": "PARKED BY LUTAN 2026-12-12, the same day it was filed: \"Not super urgent as we can replicate our steps in UAT to set it up (suppliers upload and a few bill types hand added).\" So the BILLS rehearsal does not wait on this - the supplier list is uploaded by script (#blimp) and the four missing bill kinds are hand-added by him. THE ITEM IS NOT WRONG AND MUST NOT BE QUIETLY DROPPED: UAT has had no refresh path since it went live on 2026-11-08, docs/decisions/2026-11-06-uat-own-database.md still carries a section headed 'Not done: the data half', and his own reason for having UAT is to test against relatively real data. Replicating the steps by hand works for one rehearsal and does nothing about the staleness. The one genuinely open question, and it shapes the tooling rather than following it. A test environment that can mail a real contact is the way this goes wrong. Record the answer, and record that he chose a second copy of real personal data knowingly."
+   "since": "2026-12-13",
+   "detail": "PARKED BY LUTAN 2026-12-12, the same day it was filed: \"Not super urgent as we can replicate our steps in UAT to set it up (suppliers upload and a few bill types hand added).\" So the BILLS rehearsal does not wait on this - the supplier list is uploaded by script (#blimp) and the four missing bill kinds are hand-added by him. THE ITEM IS NOT WRONG AND MUST NOT BE QUIETLY DROPPED: UAT has had no refresh path since it went live on 2026-11-08, docs/decisions/2026-11-06-uat-own-database.md still carries a section headed 'Not done: the data half', and his own reason for having UAT is to test against relatively real data. Replicating the steps by hand works for one rehearsal and does nothing about the staleness. The one genuinely open question, and it shapes the tooling rather than following it. A test environment that can mail a real contact is the way this goes wrong. Record the answer, and record that he chose a second copy of real personal data knowingly. **UN-PARKED 2026-12-13 BY LUTAN, AND BY HIS OWN ARGUMENT RATHER THAN A REMINDER:** *\"It's almost worth building the database recovery process from production to UAT, it's in the backlog and may be worth our focus now to allow multiple tests to be run\"*, and the reason, which is the part that matters: *\"The complexity here starts to become things like matching residents which means they need to be replicated as well.\"* **THAT FALSIFIES THE PARKING REASON, WHICH IS WHY THIS IS A REVERSAL AND NOT A NUDGE.** He parked it on 2026-12-12 because *\"we can replicate our steps in UAT to set it up (suppliers upload and a few bill types hand added)\"* - true for suppliers and four bill kinds, and **not true for residents**. The bill upload now has to match clinic receipts to residents (#blimp t33, t34), so a rehearsal needs production's residents, and nobody is hand-adding those. Hand replication was a workaround whose cost rose the moment the upload grew a second dimension. **AND IT CHANGES WHETHER OTHER WORK SHOULD BE BUILT AT ALL:** #blimp.t39 was filed the same evening to teach `reset-uat-bills.mjs` to mirror bill kinds, premises and accounts. **A working refresh makes that obsolete** - it would carry every table, not three more of them. **Decide this before anyone builds t39**, or the piecemeal mirror is written and thrown away. His phrase *\"to allow multiple tests to be run\"* is the deciding one: a refresh is the thing that makes a rehearsal repeatable, and repeatability is exactly what the bills work keeps needing. **THE DECISION ITSELF, NOW WRITTEN AS OPTIONS SO IT IS ANSWERABLE IN A WORD** (it had none before, which is part of why it parked). What a refresh carries into UAT: **(a) EVERYTHING, including `auth` as production holds it** - production's logins become UAT's, real email addresses and all. Most faithful, and the way this goes wrong: a test environment that can mail a real contact, and a second live copy of everyone's personal data. **(b) DATA ONLY, UAT KEEPS ITS OWN LOGINS** - restore `public` and `private`, re-seed UAT's own sign-ins. Residents, bills, suppliers and visits are production's, so matching and the upload are tested for real; who can sign in is UAT's own business. **Contact emails and phone numbers are still production's**, so the mailing risk remains. **(c) (b) PLUS SCRUB CONTACT DETAILS ON THE WAY IN** - rewrite contact emails and phones to unroutable values as part of the restore. **RECOMMENDED.** Nothing the bills or resident matching work needs reads an email address, so the data stays as real as the tests require, and no path exists from UAT to a real person's inbox. It also removes the standing worry rather than relying on nobody pressing send. **Whichever he picks, record that he chose a second copy of real personal data knowingly**, and note that (c) must scrub on the way IN, not after - a window where UAT holds live addresses is the same risk, briefly. **THE REST OF THIS ITEM IS UNAFFECTED AND ALREADY SCOPED:** t2 the restore path (new tooling - `restore-rehearsal.mjs` targets a throwaway local Postgres), t3 the `shelter_hosts` remap LAST or UAT resolves to no shelter, t4 the Drive ids, t5 the grants replay (`restore-grants.mjs` already takes `--env uat`), t6 the runbook. **ANSWERED BY LUTAN 2026-12-14: (c).** A refresh carries production's DATA with UAT keeping its own logins, and **contact details are scrubbed on the way in**. Nothing to re-ask; this task is closed and t2 carries the answer forward.",
+   "done": "2026-12-14"
   },
   {
    "id": "t2",
-   "text": "Build the restore path into the UAT Supabase project - nothing does this today; restore-rehearsal.mjs only targets a throwaway local Postgres",
+   "text": "Schema half: the refresh progress table (one row per run, one per table: state, rows copied, rows scrubbed, error), its row rules for the platform console, and nothing else",
    "state": "buildable",
-   "since": "2026-12-12",
-   "blockedBy": "uatrf.t1"
+   "since": "2026-12-14",
+   "detail": "DESIGN SETTLED 2026-12-14 (see the item head): a production console button starts a refresh and the 15-minute cron copies table by table into UAT. This task is the schema half, merged before the app half (CLAUDE.md, schema first). SUPERSEDED 2026-12-14, the restore-from-backup path this task described: **UNBLOCKED 2026-12-14: t1 IS ANSWERED AND THE ANSWER IS (c).** Build to this, and do not re-open it. **WHAT (c) MEANS CONCRETELY, so nobody has to interpret a letter:** restore `public` and `private` from the production dump; **do NOT restore `auth`** - UAT keeps the logins it has, so nobody signs in to UAT with a production identity; and **rewrite contact emails and phone numbers to unroutable values as part of the restore**. **SCRUB ON THE WAY IN, NOT AFTERWARDS.** A window in which UAT holds live addresses is the same risk, only briefer - and a second step is a step that can fail, be skipped, or be forgotten in a hurry. Do it inside the same transaction or the same pipeline that loads the data, and have the run REFUSE if the scrub did not touch the tables it expected. **WHY SCRUBBING COSTS THE TESTS NOTHING, which is the reasoning behind the choice:** nothing in the bills upload or the resident matching reads an email address or a phone number. The data stays as real as the tests require, and there is no path from UAT to a real person's inbox - the failure this was chosen to prevent. **STILL RECORD, in the decision file this work owes:** that he chose knowingly to hold a second copy of real personal data (residents, suppliers, bills and visits are production's own), and what (c) does and does not cover. **AND SAY WHICH TABLES THE SCRUB TOUCHES, by name**, so the next person can check it rather than trust it - contacts are the obvious half, but anywhere an address or number is stored (suppliers, shelter friends, adopters) counts, and a free-text note can hold one too. Where you decide NOT to scrub something, write down why."
   },
   {
    "id": "t3",
    "text": "Remap shelter_hosts to uat.lannacare.org as the LAST step of any refresh, or UAT resolves to no shelter and every list reads empty",
    "state": "buildable",
    "since": "2026-12-12",
-   "blockedBy": "uatrf.t2"
+   "blockedBy": "uatrf.t7",
+   "detail": "Part of the copy job's run (t7) from 2026-12-14, not a separate restore step. "
   },
   {
    "id": "t4",
    "text": "Settle what happens to Drive file ids, since restored rows name files in production's Drive and UAT has its own copy",
    "state": "buildable",
    "since": "2026-12-12",
-   "blockedBy": "uatrf.t2"
+   "blockedBy": "uatrf.t7"
   },
   {
    "id": "t5",
    "text": "Replay the grants with restore-grants.mjs --env uat and prove the result, since it already supports this and exists because grants do not survive a restore",
    "state": "buildable",
    "since": "2026-12-12",
-   "blockedBy": "uatrf.t2"
+   "blockedBy": "uatrf.t7",
+   "detail": "Part of the copy job's run (t7) from 2026-12-14, not a separate restore step. "
   },
   {
    "id": "t6",
-   "text": "Make it repeatable and write the runbook: one command that is his (the age key), everything else automatic, and say how often it should run",
+   "text": "Make it repeatable and write the runbook: the console press is the one step, say how often to press it",
    "state": "buildable",
    "since": "2026-12-12",
-   "blockedBy": "uatrf.t3"
+   "blockedBy": "uatrf.t8"
+  },
+  {
+   "id": "t7",
+   "text": "App half: the console button and progress screen, and the cron step that copies the next tables per tick into UAT in dependency order, scrubbing emails and phones before the write and refusing on a missed scrub",
+   "state": "buildable",
+   "since": "2026-12-14",
+   "blockedBy": "uatrf.t2"
+  },
+  {
+   "id": "t8",
+   "text": "Add the UAT write key as a production secret (name given in the instruction) and deploy production carrying the app half",
+   "state": "lutan",
+   "since": "2026-12-14",
+   "blockedBy": "uatrf.t7"
+  },
+  {
+   "id": "t9",
+   "text": "A PC script that runs the same refresh in one go, for when speed matters: the same copy module as the cron step, never a second copy of the logic",
+   "state": "buildable",
+   "since": "2026-12-14",
+   "blockedBy": "uatrf.t7",
+   "detail": "LUTAN 2026-12-14: \"I think we should also build the PC script for speed if and when required.\" Same order, same scrub, same refusal on a missed scrub and same shelter_hosts remap as t7, because it calls the same module: two copies of the copy logic would drift, and the one that drifted is the one that mails a real contact. It reads production with the key already on this PC and writes UAT; it writes a run row to the same progress table, so the console shows a PC run too. Dry run first, counts per table only. Needs a bare exact-match allow rule in his user settings, like the other production scripts: give him the line when it is built."
   }
  ],
  "expac": [
@@ -2453,6 +2495,15 @@
    "since": "2026-12-13",
    "text": "Split 'waiting on lutan' into yours now and yours when X lands, in the script and on the page",
    "detail": "scripts/backlog-waiting.mjs already resolves and prints each blockedBy, so this is grouping what it has: two sections with their own counts, the blocked one naming the blocker and its state. Treat a task as blocked ONLY while its blocker is still open - a blockedBy pointing at a ticked task means the work is ready and belongs under yours now, and getting that backwards would hide real work. The backlog page's lutan filter needs the same split. Measured on the day it was filed: 33 open tasks on him, 13 blocked, 20 actionable. Then quote the actionable count in /plan-day and in any brief that names what he owes, because the dilution comes back in prose otherwise. Worth doing for the other who-values too (director, person), which get the same treatment for free."
+  }
+ ],
+ "obvst": [
+  {
+   "id": "t1",
+   "state": "buildable",
+   "since": "2026-12-14",
+   "text": "Establish feasibility, read-only: can the blood work loader create an on-site visit with a doctor's name and no clinic?",
+   "detail": "FEASIBILITY ONLY - HE ASKED TO UNDERSTAND IT, NOT TO HAVE IT. Four questions, each answerable by reading or by one harmless call, and none needing schema. (1) Does the endpoint the loader posts to accept visit.create WITHOUT a clinic id, with on_site true and a doctor_name? Read the route, then try it against DEV with a throwaway resident - never UAT or production. (2) Can a doctor's name be read off a real report reliably? The Blood Work inbox has real scans; sample a handful and say what proportion name a vet at all, because if it is low the field is asked for, not extracted. (3) What stops a phantom visit? The current rule exists because many real appointments are never recorded - so say what distinguishes 'no visit recorded because it happened on site' from 'no visit recorded because nobody typed it', and whether the honest default is to create one only when the report itself shows it was drawn at the shelter. (4) Does creating it need a card the loader's user holds? Every write is card-governed; name the activity the create asks. THEN WRITE IT UP AS A RECOMMENDATION WITH OPTIONS, not as a build: he has seen enough half-specified features tonight. Note that the SKILL.md rule is written to resist drift ('this holds even if the lessons file has a line about new visits'), so if the answer is yes, the rule is changed deliberately in the same breath, with the reason recorded - not quietly relaxed."
   }
  ]
 }
