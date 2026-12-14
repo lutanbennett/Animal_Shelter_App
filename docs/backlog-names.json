@@ -331,5 +331,6 @@
   "vmail": "Vets email the invoice in",
   "stexp": "Staff pay, then claim it back",
   "upsgp": "Can the Pi shut down safely",
-  "rxcap": "Prescriptions out of the paperwork"
+  "rxcap": "Prescriptions out of the paperwork",
+  "upsfl": "Test loses races when busy"
 }
