@@ -57,7 +57,9 @@
 //
 // Besides requests, a cron trigger: `scheduled` below runs the status
 // alerts every 15 minutes (wrangler.jsonc, src/lib/status/alerts.ts) and then
-// the machine-drafted translations (worker/translations.mjs).
+// the machine-drafted translations (worker/translations.mjs). Production has a
+// second trigger, UAT_REFRESH_CRON, whose tick runs the UAT refresh and nothing
+// else (worker/uat-refresh.mjs).
 //
 // `x-lanna-served-by` (pi | worker) and `x-lanna-cache` (HIT | MISS | BYPASS)
 // on every response say which path a request took.
@@ -225,6 +227,15 @@ const worker = {
   // environment names its site in STATUS_ALERT_SITE: the links in the mail
   // point there, and an environment with no site has nothing to alert about.
   async scheduled(controller, env, ctx) {
+    // The UAT refresh's own trigger (#uatrf): this tick runs the copy and NOTHING else, so it has the invocation's whole
+    // subrequest budget and no other stage runs a second time (the once-a-day ones are gated on the first 15 minutes of an
+    // hour, which the :07 tick also falls in). No heartbeat and no writer-run row on purpose: the run's progress is its
+    // record, and a heartbeat from this trigger would keep "the alerts ran recently" green while the 15-minute one was dead.
+    if (controller.cron === UAT_REFRESH_CRON) {
+      const line = await runUatRefreshTick(env);
+      (/^uat-refresh: (failed|refused)/.test(line) ? console.error : console.log)(line);
+      return;
+    }
     // First, before any guard: proof the trigger fired (worker/heartbeat.mjs). Never throws.
     // Every stage shares ONE invocation and so one subrequest budget (50 on the free plan). It is metered so the
     // heartbeat says what each stage spent, and so the late stages stand aside, saying so, rather than leave the
