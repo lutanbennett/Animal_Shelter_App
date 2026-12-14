@@ -324,3 +324,111 @@ test("convert: the lines ride beside the file and the note keeps the whole descr
   assert.deepEqual(r.billLines[1], []);
   assert.deepEqual([r.stat.split.bills, r.stat.split.lines, r.stat.split.priced, r.stat.split.utility], [1, 2, 2, 0]);
 });
+
+// ---- the undated by-hand path and the reconciliation (#blimp t20, t31) ----------------------------------------------------------
+import { readDates, filledDate, reconciliationLines, DISPOSITIONS, CANNOT_BE_DATED, UNDATED_HEADER } from "./bills-import-convert.mjs";
+
+/** One general row per date text, all invented. Line numbers in the file are 2, 3, 4, ... */
+const dated = (...ds) => [HEAD, ...ds.map((d, i) => [d, "", "Food supplies", `Rice ${i}`, "Some shop", "100.00"])];
+const undatedSheet = (rows) => {
+  const dir = mkdtempSync(join(tmpdir(), "bills-dates-"));
+  const f = join(dir, "u.csv");
+  writeFileSync(f, ["line,date as written,date to use", ...rows.map((r) => r.join(","))].join("\n") + "\n");
+  return f;
+};
+
+test("undated: each of the five shapes goes to the sheet, a full day does not, and nothing is invented on the way out", () => {
+  const r = convert(dated("09/08/2024", "not legible", "08/2024", "2024", "", "24/11"));
+  assert.deepEqual(r.undated.map((u) => [u[0], u[2]]), [["3", "not legible"], ["4", "month only"], ["5", "year only"], ["6", "blank"], ["7", "day and month, no year"]]);
+  assert.deepEqual(r.undated[0].slice(0, 2), ["3", "not legible"]);
+  assert.equal(r.undated[0].length, UNDATED_HEADER.length);
+  assert.ok(r.undated.every((u) => u[8] === ""), "date to use starts blank");
+  // The import file keeps each at the precision written: the month stays a month (no invented 1st), unreadable stays unreadable.
+  assert.deepEqual(r.out.slice(1).map((o) => o[5]), ["2024-08-09", "not legible", "08/2024", "2024", "unreadable", "24/11"]);
+  assert.equal(r.rec.undated.open.bills, 5);
+  assert.deepEqual(r.rec.undatedShape, { none: 1, month: 1, year: 1, blank: 1, nodayyear: 1 });
+});
+
+test("undated: a filled sheet dates each shape, the marker keeps what was written, and the fill is carried into the next sheet", () => {
+  const rows = dated("not legible", "08/2024", "2024", "", "24/11", "not legible");
+  const f = undatedSheet([["2", "not legible", "03/02/2025"], ["3", "08/2024", "17/08/2024"], ["4", "2024", "11/2024"], ["5", "", "2025-01-09"], ["6", "24/11", "24/11/2024"], ["7", "not legible", CANNOT_BE_DATED]]);
+  const r = convert(rows, { dates: readDates(f) });
+  assert.deepEqual(r.out.slice(1).map((o) => o[5]), ["2025-02-03", "2024-08-17", "11/2024", "2025-01-09", "2024-11-24", "not legible"]);
+  assert.deepEqual(r.undated.map((u) => u[8]), ["03/02/2025", "17/08/2024", "11/2024", "2025-01-09", "24/11/2024", CANNOT_BE_DATED]);
+  assert.deepEqual([r.rec.undated.dated.bills, r.rec.undated.cannot.bills, r.rec.undated.open.bills], [5, 1, 0]);
+  assert.equal(r.stat.problems["date blank"], undefined, "a dated blank is no longer a problem");
+});
+
+test("undated: a utility bill with no month written takes its covers month from the person's date", () => {
+  const rows = [HEAD, ["not legible", "", "Bills", "Electricity, 50 units", "Prop A", "300.00"]];
+  const props = { properties: [[/Prop A/, "A"]] };
+  assert.equal(convert(rows, props).out[1][6], "");
+  const f = undatedSheet([["2", "not legible", "05/03/2025"]]);
+  assert.equal(convert(rows, { ...props, dates: readDates(f) }).out[1][6], "2025-03");
+});
+
+test("undated: a sheet from another file, a widening, a Buddhist year or a non-date is refused, never applied", () => {
+  const rows = dated("09/08/2024", "08/2024", "not legible");
+  const run = (sheet) => () => convert(rows, { dates: readDates(undatedSheet(sheet)) });
+  assert.throws(run([["2", "09/08/2024", "10/08/2024"]]), /has a full date in this file/);
+  assert.throws(run([["4", "something else", "01/01/2025"]]), /this file says "not legible"/);
+  assert.throws(run([["9", "not legible", "01/01/2025"]]), /not a row this file imports/);
+  assert.throws(run([["3", "08/2024", "2024"]]), /says less than/);
+  assert.throws(run([["4", "not legible", "03/02/2568"]]), /Buddhist-era year: write it as the Date column does \(2025/);
+  assert.throws(run([["4", "not legible", "soon"]]), /is not a day/);
+  assert.throws(run([["4", "not legible", "01/01/2031"]]), /outside 2020-2030/);
+  assert.throws(() => readDates(undatedSheet([["4", "not legible", "01/01/2025"], ["4", "not legible", "02/01/2025"]])), /appears twice/);
+});
+
+test("filledDate: day, month and year in both spellings; nothing else", () => {
+  assert.equal(filledDate("3/2/2025").text, "2025-02-03");
+  assert.equal(filledDate("2025-02-03").text, "2025-02-03");
+  assert.equal(filledDate("2/2025").how, "month");
+  assert.equal(filledDate("2025-02").text, "02/2025");
+  assert.equal(filledDate("2025").how, "year");
+  assert.ok(filledDate("31/02/2025").error);
+  assert.ok(filledDate("24/11").error);
+});
+
+test("the map's disposition column: quarantine and no-name both read as looked at; contradictions are refused", () => {
+  assert.deepEqual(DISPOSITIONS, ["quarantine", "no-name-on-the-receipt"]);
+  const dir = mkdtempSync(join(tmpdir(), "bills-disp-"));
+  const head = "location,bills,supplier name,supplier location,disposition\n";
+  const f = join(dir, "m.csv");
+  writeFileSync(f, head + "Q one,1,,,quarantine\nN one,1,,,No-Name-On-The-Receipt\nReal,1,Real Shop,,\nBlank,1,,,\n");
+  const m = readSupplierMap(f);
+  assert.deepEqual(m.get("Q one"), { quarantine: true });
+  assert.deepEqual(m.get("N one"), { noName: true });
+  assert.equal(m.get("Real").name, "Real Shop");
+  assert.equal(m.has("Blank"), false);
+  for (const [line, re] of [["X,1,,,lost", /must be blank/], ["X,1,A Shop,,quarantine", /a named row takes no disposition/], ["X,1,,Somewhere,quarantine", /quarantined but also has a supplier location/], ["X,1,,Somewhere,no-name-on-the-receipt", /also has a supplier location/]]) {
+    writeFileSync(f, head + line + "\n");
+    assert.throws(() => readSupplierMap(f), re);
+  }
+});
+
+test("reconciliation: every general bill lands in exactly one pile, money in satang, and a row needing a person on both sides counts once", () => {
+  const rows = [HEAD,
+    ["03/02/2025", "", "Food supplies", "a", "Named", "1,000.10"],
+    ["03/02/2025", "", "Food supplies", "b", "Faded", "20.20"],
+    ["03/02/2025", "", "Food supplies", "c", "Quarantined", "30.30"],
+    ["not legible", "", "Food supplies", "d", "Quarantined", "40.40"],
+    ["03/02/2025", "", "Food supplies", "e", "Nobody asked", "50.50"],
+    ["2024", "", "Food supplies", "f", "Named", "60.60"],
+    ["03/02/2025", "", "Bills", "Electricity (Feb 2025)", "Somewhere unknown", "70.70"],
+    ["03/02/2025", "", "Bills", "Water (Feb 2025)", "Prop A", "80.80"],
+  ];
+  const suppliers = new Map([["Named", { name: "Named", location: "" }], ["Faded", { noName: true }], ["Quarantined", { quarantine: true }]]);
+  const r = convert(rows, { suppliers, properties: [[/Prop A/, "A"]] });
+  const g = r.rec.general;
+  assert.deepEqual([g.named.bills, g.noName.bills, g.quarantined.bills, g.open.bills], [2, 1, 2, 1]);
+  assert.deepEqual([g.named.satang, g.quarantined.satang], [106070, 7070]);
+  assert.equal(r.rec.file.satang, 135360);
+  assert.equal(r.rec.utilityUnplaced.bills, 1);
+  assert.deepEqual([r.rec.supplierSide.bills, r.rec.needsPerson.bills, r.rec.bothSides.bills], [4, 5, 1]); // q, q-undated, open, utility; + the named undated
+  const text = reconciliationLines(r.rec).join("\n");
+  assert.match(text, /the file: 8 bills, 1,353\.60 THB/);
+  assert.match(text, /quarantine ceiling \(quarantined \+ still open\): 3 bills \(37\.5% of the file\), 121\.20 THB/);
+  assert.match(text, /NEEDING A PERSON, whole file .*: 5 bills/);
+  assert.doesNotMatch(text, /Named|Faded|Quarantined|Electricity/, "no supplier or description reaches the report");
+});
