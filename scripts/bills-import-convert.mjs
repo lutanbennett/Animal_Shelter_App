@@ -370,7 +370,7 @@ export function convert(rows, { suppliers = new Map(), places = new Map(), prope
   const rec = { file: pile(), general: { named: pile(), noName: pile(), quarantined: pile(), open: pile() }, utilityUnplaced: pile(), undated: { dated: pile(), cannot: pile(), open: pile() }, undatedShape: {}, needsPerson: pile(), supplierSide: pile(), bothSides: pile() };
   const add = (pl, cents) => ((pl.bills += 1), (pl.satang += cents));
   const seenDateLines = new Set();
-  const stat = { named: 0, noName: 0, untagged: 0, read: 0, dropped: 0, emitted: 0, utility: 0, general: 0, byKind: {}, byDate: {}, covers: {}, problems: {}, unplacedProperty: 0, heldBack: 0, noSupplierName: 0, kindFromSupplier: 0, totalRows: 0, supplierKinds: {}, vat: { stated: 0, agrees: 0, differs: 0, impossible: 0 }, split: { bills: 0, lines: 0, priced: 0, unpriced: 0, utility: 0, hist: {} } };
+  const stat = { byCategory: {}, named: 0, noName: 0, untagged: 0, read: 0, dropped: 0, emitted: 0, utility: 0, general: 0, byKind: {}, byDate: {}, covers: {}, problems: {}, unplacedProperty: 0, heldBack: 0, noSupplierName: 0, kindFromSupplier: 0, totalRows: 0, supplierKinds: {}, vat: { stated: 0, agrees: 0, differs: 0, impossible: 0 }, split: { bills: 0, lines: 0, priced: 0, unpriced: 0, utility: 0, hist: {} } };
   const bump = (o, k) => (o[k] = (o[k] ?? 0) + 1);
   const supplierCount = new Map();
   const placeCount = new Map();
@@ -487,6 +487,7 @@ export function convert(rows, { suppliers = new Map(), places = new Map(), prope
     bump(stat.byKind, `${destination}: ${kind}`);
     stat[destination]++;
     stat.emitted++;
+    bump(stat.byCategory, category);
     // Where the place or supplier could not be matched, its text is kept in the note rather than dropped: it cannot be recovered later.
     const kept = destination === "utility" ? (place ? "" : location) : account ? "" : location;
     const note = [description, kept && (destination === "utility" ? "Property: " : "Supplier: ") + kept].filter(Boolean).join(" · ");
@@ -551,23 +552,28 @@ export function reviewSheets(rows) {
   for (const r of rows) {
     // A receipt's branch code is the branch's identity: two codes under one name are two shops, whatever the location text says.
     const key = JSON.stringify([r.name, r.location, r.code ?? ""]);
-    const p = pairs.get(key) ?? { name: r.name, location: r.location, code: r.code ?? "", suburb: r.suburb ?? "", bills: 0, writtenAs: [] };
+    const p = pairs.get(key) ?? { name: r.name, location: r.location, code: r.code ?? "", suburb: r.suburb ?? "", bills: 0, writtenAs: [], commonest: 0 };
     p.bills += r.bills;
     p.writtenAs.push(r.text);
+    p.commonest = Math.max(p.commonest, r.bills);
     pairs.set(key, p);
   }
   const locations = [...pairs.values()].sort((a, b) => b.bills - a.bills || a.name.localeCompare(b.name) || a.location.localeCompare(b.location));
   const sup = new Map();
   for (const p of locations) {
-    const s = sup.get(p.name) ?? { name: p.name, bills: 0, spellings: 0, locations: 0 };
+    const s = sup.get(p.name) ?? { name: p.name, bills: 0, spellings: 0, locations: 0, respelt: false, offSpelling: 0 };
     s.bills += p.bills;
     s.spellings += p.writtenAs.length;
     s.locations += 1;
+    // One BRANCH written two ways is a respelling. Two branches written one way each is two places, not a mistake (#blimp t21).
+    if (p.writtenAs.length > 1) s.respelt = true;
+    // Bills written other than the branch's commonest way: the ones a person had to recognise as the same shop.
+    s.offSpelling += p.bills - p.commonest;
     sup.set(p.name, s);
   }
   return {
     suppliers: [...sup.values()].sort((a, b) => b.bills - a.bills || a.name.localeCompare(b.name)),
-    locations: locations.map((p) => ({ ...p, account: composeAccount(p), writtenAs: [...p.writtenAs].sort() })),
+    locations: locations.map(({ commonest, ...p }) => ({ ...p, account: composeAccount(p), writtenAs: [...p.writtenAs].sort() })),
   };
 }
 
@@ -588,30 +594,45 @@ async function writeReview(path, review) {
   await wb.xlsx.writeFile(path);
 }
 
-/** The corrections tally, counts only. Two groups, because a faded receipt is not somebody's mistake. */
-export function tallyLines(stat, review, supplierCount) {
+/**
+ * Their category names that our own kind list spells differently, so OUR routing has to translate them (decision
+ * 2026-12-11-bills-import-preview-and-image-join): "Vehicle" is a heading on the shelter's list that holds no bills, and the
+ * shelter's list capitalises "Police Protection". Not the categorisers' doing, so the tally counts them under "not your fault".
+ */
+export const CATEGORIES_WE_TRANSLATE = ["Vehicle", "Police protection"];
+
+/**
+ * The corrections tally, counts only. Two groups, because a faded receipt is not somebody's mistake.
+ * The undated line counts from rec.undatedShape, the same tally reconciliationLines() prints, so the two cannot disagree.
+ */
+export function tallyLines(stat, review, supplierCount, rec) {
   const texts = (kind) => [...supplierCount].filter(([t]) => classifyLocation(t) === kind);
   const bills = (kind) => texts(kind).reduce((n, [, c]) => n + c, 0);
   const unwritten = (stat.covers["from the bill's own date (month not written on it)"] ?? 0) + (stat.covers.NONE ?? 0);
-  const undated = (stat.byDate.none ?? 0) + (stat.byDate.blank ?? 0);
-  const multi = review.suppliers.filter((s) => s.spellings > 1);
+  const shapes = Object.entries(rec.undatedShape).sort((a, b) => b[1] - a[1]);
+  const undated = shapes.reduce((n, [, c]) => n + c, 0);
+  // A quarantined or no-name map entry has no supplier name: its texts are not one shop spelt many ways.
+  const respelt = review.suppliers.filter((s) => s.respelt && s.name);
+  const translated = CATEGORIES_WE_TRANSLATE.map((c) => [c, stat.byCategory[c] ?? 0]);
   return [
     "",
     "Tally of what had to be fixed (counts only)",
     "",
     "Could have been done differently:",
     review.suppliers.length
-      ? `  shops written more than one way: ${multi.length} shops, ${multi.reduce((n, s) => n + s.bills, 0)} bills (read from the filled supplier map)`
+      ? `  shops written more than one way: ${respelt.length} shops; ${respelt.reduce((n, s) => n + s.offSpelling, 0)} bills written other than the commonest way, of ${respelt.reduce((n, s) => n + s.bills, 0)} bills at those shops (read from the filled supplier map)`
       : "  shops written more than one way: not counted until the supplier map is filled and passed back with --suppliers",
     `  Location holds a place, not a shop: ${bills("place")} bills (${texts("place").length} texts)`,
     `  Location holds an address, not a shop: ${bills("address")} bills (${texts("address").length} texts)`,
-    `  rows with no date: ${undated} of ${stat.emitted}`,
+    `  rows with no full date: ${undated} of ${stat.emitted}`,
+    ...shapes.map(([k, n]) => `    ${DATE_SHAPES[k] ?? k}: ${n}`),
     `  utility bills with the month unwritten: ${unwritten} of ${stat.utility}`,
     `  TOTAL row left in the data: ${stat.totalRows}`,
     "",
-    "The receipt made it impossible:",
+    "The receipt made it impossible, or the fault is ours:",
     `  shop's name unreadable on the photograph: ${bills("unreadable")} bills`,
     `  utility address that cannot be placed: ${stat.unplacedProperty} bills`,
+    `  category names our kind list spells differently, translated by us: ${translated.map(([c, n]) => `"${c}" ${n}`).join(", ")} (${translated.reduce((n, [, c]) => n + c, 0)} bills)`,
   ];
 }
 
@@ -705,7 +726,7 @@ if (process.argv[1]?.endsWith("bills-import-convert.mjs")) {
     `bills split into lines from their description: ${s.split.bills} (${s.split.lines} lines, ${s.split.priced} with an amount; ${s.split.unpriced} bills whose item figures came to more than the bill, so their lines carry none; utility bills split: ${s.split.utility})`,
     "lines per split bill: " + JSON.stringify(s.split.hist),
     "problems: " + JSON.stringify(s.problems, null, 1),
-    ...tallyLines(s, review, r.supplierCount),
+    ...tallyLines(s, review, r.supplierCount, r.rec),
     ...reconciliationLines(r.rec),
   ];
   writeFileSync(output + ".report.txt", lines.join("\n") + "\n");
