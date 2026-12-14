@@ -331,5 +331,6 @@
   "sfilt": "Supplier filter returns everyone",
   "vmail": "Vets email the invoice in",
   "stexp": "Staff pay, then claim it back",
-  "upsgp": "Can the Pi shut down safely"
+  "upsgp": "Can the Pi shut down safely",
+  "rxcap": "Prescriptions out of the paperwork"
 }
