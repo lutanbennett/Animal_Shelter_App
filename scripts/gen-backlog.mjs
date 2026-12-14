@@ -134,11 +134,12 @@ function itemHtml(item, idPrefix) {
   const taskList = (() => {
     const ts = itemId && TASKS[itemId];
     if (!ts || !ts.length) return "";
-    let n = 0;
+    // EVERY task shows its OWN id, done ones included (Lutan, 2026-12-14): an id stays with its task
+    // forever, so a number read here can be quoted later. It used to be the position among open tasks,
+    // which moved whenever anything was ticked, and a done task showed no number at all.
     return `<ol class="tasks">` + ts.map((t) => {
-      if (t.done) return `<li class="t tdone"><span class="tick">✓</span><s>${inline(t.text)}</s> <em>done ${esc(t.done)}</em></li>`;
-      n++;
-      return `<li class="t"><span class="tn">${n}</span><span class="wstate w-${esc(t.state)}">${esc(stateLabel(t))}</span><span class="tt">${inline(t.text)}</span>` +
+      if (t.done) return `<li class="t tdone"><span class="tn">${esc(t.id)}</span><span class="tick">✓</span><s>${inline(t.text)}</s> <em>done ${esc(t.done)}</em></li>`;
+      return `<li class="t"><span class="tn">${esc(t.id)}</span><span class="wstate w-${esc(t.state)}">${esc(stateLabel(t))}</span><span class="tt">${inline(t.text)}</span>` +
         (t.blockedBy ? `<em class="blk">blocked by #${esc(refLabel(TASKS, t.blockedBy))}</em>` : "") + `</li>`;
     }).join("") + `</ol>`;
   })();
