@@ -2104,11 +2104,11 @@
   },
   {
    "id": "t5",
-   "text": "Reconcile the six visits that carry a cost against the bills; how a bill links to a visit waits on the one-path-for-bills question (the lines proposal is superseded)",
+   "text": "Reconcile the visits that still carry a typed cost against the bills: three left, not six",
    "state": "buildable",
    "since": "2026-12-12",
    "blockedBy": "orgcl.t4",
-   "detail": " THE BILL LINES THIS RESTS ON ARE #bdsln's (the one bill path, owned there since 2026-12-12)."
+   "detail": " THE BILL LINES THIS RESTS ON ARE #bdsln's (the one bill path, owned there since 2026-12-12). UPDATED 2026-12-14, because the number in this task's own title had stopped being true: THREE are left, not six. The three Novel visits of 15 October were re-entered as bills from their own invoices that day (#bdsln t13, docs/decisions/2026-12-14-vet-invoice-reentry.md), each bill line naming the visit, and their typed costs were cleared. list-old-vet-costs.mjs --env production now returns three: Chao Guay (2) on 23 October, for which NO INVOICE EXISTS so it is a minute of typing rather than a reading, and two trial-1 rows that are another shelter's and are not this shelter's to reconcile. So what is left of this task on Lanna is one visit."
   },
   {
    "id": "t6",
@@ -2117,6 +2117,14 @@
    "since": "2026-12-12",
    "blockedBy": "orgcl.t2",
    "detail": " THE BILL LINES THIS RESTS ON ARE #bdsln's (the one bill path, owned there since 2026-12-12)."
+  },
+  {
+   "id": "t7",
+   "state": "buildable",
+   "since": "2026-12-14",
+   "blockedBy": "orgcl.t3",
+   "text": "The medicine VAT rule should read the supplier's is_clinic flag, not infer a vet from the kinds ticked on it",
+   "detail": "LUTAN, 2026-12-14, on being shown the quirk: 'potentially a clearer fault fix is a flag on the supplier Is Vet.' HIS FLAG ALREADY EXISTS IN THE PLAN - it is is_clinic, which t3 adds to suppliers - so THE FIX IS TO READ THAT ONE, NOT TO ADD A SECOND. Two flags meaning the same thing is how they drift apart, and this item exists precisely because one organisation already lives in two places. THE QUIRK, measured 2026-12-14: the Medicine kind's VAT rule is 'VAT only from a supplier that also treats animals', and 'treats animals' is decided by looking for the vet_appointment kind in the supplier's OWN ticked list, with no walk up the tree - src/app/bills/list/BillForm.tsx:72 on the screen and save_bill()'s v_vet_supplier at 0527:106 in the database. The two agree with each other, so there is no disagreement fault; what they share is that a supplier with only the PARENT ticked is not recognised. CONSEQUENCE TODAY: ticking Medical Expenses alone offers every kind beneath it, at any depth (kindsForSupplier in src/lib/bills/entry.ts walks ancestors, so the TYPE LIST does follow the tree), but medicine lines for that supplier will not have the VAT tick preset. The workaround until the flag lands is to tick Medical Expenses AND Vet appointment on a vet. IT IS ARGUABLY NOT A FAULT: a supplier declaring only Medical Expenses might be a lab or an imaging centre rather than a vet, so asking for it explicitly is defensible - which is why the flag is the clearer answer than teaching the inference to walk the tree. NOTHING IS WRONG ON PRODUCTION: Novel charges no VAT at all, so the three bills written on 2026-12-14 are unaffected. It would matter for a vet that does charge VAT."
   }
  ],
  "cvopt": [
