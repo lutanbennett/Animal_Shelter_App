@@ -2363,24 +2363,22 @@
   {
    "id": "t1",
    "text": "Open the window from the three grant paths too, by calling the same function createUser uses",
-   "state": "buildable",
    "since": "2026-12-13",
-   "detail": "approveAccessRequest (293), updateUserRole (313) and addExtraRole (352) in src/app/admin/security/actions.ts. Each resolves a role already; pass it to newLoginSetupWindow(role) (src/lib/auth/setup-window.ts) and merge the result into app_metadata, exactly as createUser does at line 224. ONE CALL, NOT THREE CONDITIONS - the whole point of that helper is that 'does this role need a window' is answered in one place and asks roles.is_admin, never a key. MIND THE OVERWRITE: these actions update a user who may already have app_metadata, so merge rather than replace, and do not clear an approved factor - resetTwoStep is the only thing that should do that. AND DO NOT RE-OPEN A WINDOW FOR SOMEONE ALREADY ENROLLED: an admin who already has an authenticator needs nothing, and handing them a fresh window is a small hole for no gain."
+   "detail": "DONE 2026-12-14 (PR claude/grant-opens-window). STEP ZERO FOUND THE PREMISE HALF-WRONG: approveAccessRequest and updateUserRole already opened the window through openSetupForNewAdmin() since af98a1438 (2026-10-01), and attachExistingLogin since #2371; the item measured \"no reference to app_metadata\" because the write sits in that helper. addExtraRole CANNOT grant Admin at all (the picker hides it, the action refuses it, a trigger refuses it), so it has no window to open. What was genuinely missing, and is now fixed: the helper repeated the is_admin condition instead of asking the shared rule, and it opened a fresh window for a login that already had a trusted authenticator. It now asks appMetadataAfterGrant() (src/lib/auth/setup-window.ts, built on newLoginSetupWindow), merges into the existing app_metadata, and skips an enrolled login, read as trustedTotpFactors() exactly as Allow set-up reads it. docs/decisions/2026-12-14-grant-opens-window.md.",
+   "done": "2026-12-14"
   },
   {
    "id": "t2",
    "text": "Prove the three paths with a driven session, since a single-path test passes today",
-   "state": "buildable",
    "since": "2026-12-13",
-   "blockedBy": "grwin.t1",
-   "detail": "The reason this survived is that creating a login works, so anyone testing the happy path sees the window open and concludes it is fine. The proof has to take an EXISTING non-admin login and make it an Admin by each of the three routes, then read back that app_metadata carries two_step_setup_until. CLAUDE.md requires a driven browser for anything that presses something - dev-signin.mjs plus scripts/lib/driven-session.mjs - and the role change is a press. Make the Admin role on the test shelter something not named 'admin' while you are there: #2stnm's whole point was that the name must not matter, and this is a second chance to prove it."
+   "detail": "DONE 2026-12-14, driven on dev against test-shelter-2, whose Admin role is keyed dev_signin_admin_3006_sd69f66 (not admin): change main role, approve an access request, and Add person with an existing login each left two_step_setup_until set and every other app_metadata key in place; an aal2 login holding a trusted authenticator, made Admin the same way, got no window and kept its two_step_factor. Results in docs/test-plans/grant-opens-window.md.",
+   "done": "2026-12-14"
   },
   {
    "id": "t3",
    "text": "Say something at grant time about what the new administrator must do next",
    "state": "buildable",
    "since": "2026-12-13",
-   "blockedBy": "grwin.t1",
    "detail": "SCALED BACK BY HIS 2026-12-13 DECISION - 'No extra steps' - so this is NOT a new screen, a confirmation or an interstitial. Once t1 and t4 land, the person granted Admin signs in and meets the QR page; nothing should stand between them and it. What is left here is the smallest honest thing: the admin doing the granting is told, in a line on the screen they are already on, that this role uses 2-step and the new administrator will be asked to set it up on their next sign-in. No press, no extra page. If that line cannot be fitted without adding a step, leave it out and say so - his instruction outranks the nicety. Do not name a role by its key. Even once the window opens itself, the admin doing the granting is told nothing about 2-step, and the person receiving it learns about it only when they reach Security. A line at grant time - that this role needs 2-step, that set-up is now open, and that it lasts three days - turns a surprise into an instruction. KEEP IT HONEST ABOUT THE THREE DAYS: that limit is what produces the dead end the #2stnm message now explains, and the person is far more likely to act on it at the moment the role is granted than after it has lapsed. Do not name a role by its key in that sentence."
   },
   {
