@@ -29,5 +29,5 @@ appointment invoices upload."*
 - A login that can edit visits but holds no `bills.all` can no longer attach an invoice from the visit. It can still
   photograph one on the Bills page if it holds the record card.
 - The same login cannot see, on the visit, an invoice filed on a bill: the database gives bill files to `bills.all`
-  only. Changing that widens access and is filed as #bphfl t5.
+  only. Changing that widens access and is filed as #bphfl t7.
 - The upload API (`/api/bills/clinic_visit/<id>`) is unchanged; hiding the button is not a security change.
