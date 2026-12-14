@@ -218,3 +218,12 @@ test("a missed scrub fails the table and the run, and that table is never writte
   const failed = w.rpcs().filter((x) => x.p_state === "failed");
   assert.deepEqual(failed.map((x) => x.fn).sort(), ["record_uat_refresh_run", "record_uat_refresh_table"]);
 });
+
+test("the refresh trigger is on production only, and equals UAT_REFRESH_CRON; production names UAT as its target", async () => {
+  const { readWranglerConfig } = await import("../scripts/lib/wrangler.mjs");
+  const { UAT_REFRESH_CRON } = await import("./uat-refresh.mjs");
+  const config = readWranglerConfig();
+  assert.ok(config.env.production.triggers.crons.includes(UAT_REFRESH_CRON));
+  assert.equal(config.env.production.vars[UAT_REF_VAR], UAT_REF);
+  for (const [name, e] of Object.entries(config.env)) if (name !== "production") assert.ok(!(e.triggers?.crons ?? []).includes(UAT_REFRESH_CRON), `${name} has the refresh trigger`);
+});

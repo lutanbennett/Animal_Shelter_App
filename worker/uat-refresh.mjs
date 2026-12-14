@@ -25,6 +25,8 @@ import { COPY_TABLES, NOT_COPIED } from "./uat-refresh-plan.mjs";
 export const UAT_TOKEN_SECRET = "UAT_REFRESH_ACCESS_TOKEN";
 /** The Worker variable naming UAT's Supabase project ref (20 lower-case letters; not a secret). */
 export const UAT_REF_VAR = "UAT_REFRESH_PROJECT_REF";
+/** The production Worker's second cron trigger (wrangler.jsonc), offset from the every-15-minutes one so the two never run together. */
+export const UAT_REFRESH_CRON = "7,22,37,52 * * * *";
 /** Rows per production read. PostgREST caps a read at 1000; smaller keeps each tick's CPU and request bodies small. */
 export const PAGE_ROWS = 250;
 export const PHONE_PLACEHOLDER = "+66 000 000 000";
@@ -191,6 +193,7 @@ export function writeSql(entry, prepared, { clear }) {
   const swap = SWAP_TABLES.includes(entry.table);
   if (swap) {
     if (!clear) throw new Error(`${entry.table} is swapped whole and must be written in one page`);
+    sql.push("drop table if exists _uatrf_old;");
     if (entry.table === "shelters") sql.push("create temp table _uatrf_old on commit drop as select id, key from public.shelters;");
     if (entry.table === "roles") sql.push("create temp table _uatrf_old on commit drop as select id, key, is_admin from public.roles;");
   }

@@ -75,6 +75,7 @@ import { reportWriterRun, reportStage } from "./writer-runs.mjs";
 import { recordHeartbeat, finishHeartbeat } from "./heartbeat.mjs";
 import { runTrialNotice } from "./trial-notice.mjs";
 import { meterSubrequests, sweepGoesFirst, SUBREQUEST_LIMIT, SUBREQUEST_RESERVE } from "./subrequests.mjs";
+import { runUatRefreshTick, UAT_REFRESH_CRON } from "./uat-refresh.mjs";
 import { isEdgeCachedPage, thPathRest } from "../src/lib/public-paths.ts";
 import { localeFromAcceptLanguage } from "../src/lib/i18n/locales.ts";
 

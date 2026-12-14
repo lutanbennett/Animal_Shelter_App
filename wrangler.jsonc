@@ -187,11 +187,15 @@
         // to managers a day. Unset TRANSLATE_ENGINE = Workers AI.
         "SUPABASE_URL": "https://dbkodyyxxhtygxcxmfcu.supabase.co",
         "TRANSLATE_BATCH": "2",
-        "TRANSLATE_REVIEWED_DAILY": "20"
+        "TRANSLATE_REVIEWED_DAILY": "20",
+        // The UAT refresh (#uatrf t7, worker/uat-refresh.mjs): the project it writes. Not a secret. The write key itself is the
+        // secret UAT_REFRESH_ACCESS_TOKEN (Lutan's, #uatrf t8); until it is set the refresh trigger below does nothing at all.
+        "UAT_REFRESH_PROJECT_REF": "fsjagxmxjosauwmxwype"
       },
       "ai": { "binding": "AI" },
       "send_email": [{ "name": "RELEASE_MAIL" }, { "name": "STATUS_ALERT_MAIL" }],
-      "triggers": { "crons": ["*/15 * * * *"] }
+      // The second trigger runs only the UAT refresh copy step (UAT_REFRESH_CRON in worker/uat-refresh.mjs; a test keeps them equal).
+      "triggers": { "crons": ["*/15 * * * *", "7,22,37,52 * * * *"] }
     }
   }
 }
