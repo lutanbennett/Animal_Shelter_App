@@ -3222,7 +3222,6 @@ const th: Dictionary = {
           neverSignedIn: "ยังไม่เคยเข้าสู่ระบบ",
           resetTwoStep: "รีเซ็ตการยืนยัน 2 ขั้นตอน",
           allowTwoStep: "อนุญาตให้ตั้งค่าการยืนยัน 2 ขั้นตอน",
-          renewTwoStep: "ต่ออายุการตั้งค่าการยืนยัน 2 ขั้นตอน",
           twoStepOn: "ยืนยัน 2 ขั้นตอน: เปิด",
           twoStepOff: "ยืนยัน 2 ขั้นตอน: ปิด",
           left: (n: number) => `ออกจากศูนย์แล้ว (${n})`,
@@ -3273,8 +3272,7 @@ const th: Dictionary = {
         twoStepReset: "รีเซ็ตการยืนยัน 2 ขั้นตอนแล้ว",
         failedToResetTwoStep: "รีเซ็ตการยืนยัน 2 ขั้นตอนไม่สำเร็จ",
         allowTwoStepSetup: "อนุญาตให้ตั้งค่า",
-        renewTwoStepSetup: "ต่ออายุ",
-        twoStepSetupOpenUntil: (when: string) => `เปิดให้ตั้งค่าได้ถึง ${when}`,
+        twoStepSetupOpen: "เปิดให้ตั้งค่าแล้ว",
         twoStepSetupAllowed: "เปิดให้ตั้งค่าแล้ว เขาตั้งค่าแอปยืนยันตัวตนได้เมื่อเปิดหน้าความปลอดภัยครั้งถัดไป",
         failedToAllowTwoStep: "เปิดการตั้งค่า 2 ขั้นตอนไม่สำเร็จ",
       },
@@ -3352,6 +3350,7 @@ const th: Dictionary = {
           tooMany: "ลองหลายครั้งเกินไป รอสักครู่ แล้วกรอกรหัสที่แสดงอยู่ตอนนี้",
         },
       },
+      twoStepNext: "สิทธิ์นี้ใช้การยืนยัน 2 ขั้นตอน ระบบจะให้ตั้งค่าเมื่อเขาเปิดหน้าความปลอดภัยครั้งถัดไป",
       createdUser: (email: string, role: string) =>
         `สร้างผู้ใช้ ${email} เป็น ${role} แล้ว`,
       attachedExisting: (email: string, role: string) =>

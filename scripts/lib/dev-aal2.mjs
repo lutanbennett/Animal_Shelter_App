@@ -12,9 +12,10 @@ export const DEV_PROJECT_REF = "qxkmhwybjggxvsfxsxbd";
 /** The only logins the step-up may touch: the ones dev-signin makes. */
 export const DEV_LOGIN_PREFIX = "dev-signin-";
 export const DEV_LOGIN_DOMAIN = "@example.invalid";
-/** app_metadata keys the app reads (src/lib/auth/two-step.ts APPROVED_FACTOR, SETUP_OPEN_UNTIL). */
+/** app_metadata keys the app reads (src/lib/auth/two-step.ts APPROVED_FACTOR, SETUP_OPEN, SETUP_OPEN_UNTIL). */
 export const APPROVED_FACTOR = "two_step_factor";
 export const SETUP_OPEN_UNTIL = "two_step_setup_until";
+export const SETUP_OPEN = "two_step_setup_open";
 
 export function assertDevProject(ref) {
   if (ref !== DEV_PROJECT_REF) throw new Error(`refusing: ${ref} is not the dev project; the aal2 step-up is dev only`);
@@ -74,7 +75,7 @@ export async function stepUpToAal2({ service, ssr, user, projectRef }) {
   }
   if (verifyErr) throw verifyErr;
   // The app trusts a factor only if app_metadata names it (two-step.ts trustedTotpFactors); the service role writes that, as the app's own bind does.
-  const { error: bindErr } = await service.auth.admin.updateUserById(user.id, { app_metadata: { [APPROVED_FACTOR]: enrolled.id, [SETUP_OPEN_UNTIL]: null } });
+  const { error: bindErr } = await service.auth.admin.updateUserById(user.id, { app_metadata: { [APPROVED_FACTOR]: enrolled.id, [SETUP_OPEN_UNTIL]: null, [SETUP_OPEN]: null } });
   if (bindErr) throw bindErr;
   return enrolled.id;
 }

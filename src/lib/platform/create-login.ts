@@ -2,7 +2,7 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { generateTemporaryPassword } from "@/lib/auth/temp-password";
 import { MUST_CHANGE_PASSWORD } from "@/lib/auth/password-change";
-import { SETUP_OPEN_UNTIL, setupWindowEnd } from "@/lib/auth/two-step";
+import { openSetupMetadata } from "@/lib/auth/two-step";
 
 /*
  * The one service-role call behind "create a shelter's first Admin login" (#flogn, 0425). It must only be called AFTER
@@ -17,7 +17,7 @@ export async function createAuthLogin(email: string): Promise<CreatedLogin> {
     email,
     password: temporaryPassword,
     email_confirm: true,
-    app_metadata: { [MUST_CHANGE_PASSWORD]: true, [SETUP_OPEN_UNTIL]: setupWindowEnd() },
+    app_metadata: { [MUST_CHANGE_PASSWORD]: true, ...openSetupMetadata() },
   });
   if (error || !data.user) return { error: { code: error?.code } };
   return { id: data.user.id, temporaryPassword };
@@ -29,10 +29,10 @@ export async function deleteAuthLogin(id: string): Promise<void> {
 }
 
 /**
- * Opens a login's first authenticator set-up window (the same app_metadata createAuthLogin sets). Called only after
+ * Opens a login's first authenticator set-up (the same app_metadata createAuthLogin sets). Called only after
  * product_admin_access_add / _set_role (0438) accepted the login for the shelter's Admin role. It touches no table.
  */
 export async function openAuthSetup(userId: string): Promise<void> {
-  const { error } = await createAdminClient().auth.admin.updateUserById(userId, { app_metadata: { [SETUP_OPEN_UNTIL]: setupWindowEnd() } });
+  const { error } = await createAdminClient().auth.admin.updateUserById(userId, { app_metadata: openSetupMetadata() });
   if (error) console.error("[platform.openAuthSetup]", error);
 }

@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { accessRequestsAmong, listUsersOfShelter } from "@/lib/auth/access-requests";
 import { requireAdminUser } from "@/lib/auth/require-admin";
-import { TWO_STEP_PATH, SETUP_OPEN_UNTIL, hasTwoStep, isSetupOpen, trustedTotpFactors } from "@/lib/auth/two-step";
+import { TWO_STEP_PATH, hasTwoStep, isSetupOpen, trustedTotpFactors } from "@/lib/auth/two-step";
 import { userNameOf } from "@/lib/auth/user-name";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { actingShelterId } from "@/lib/supabase/acting-shelter";
@@ -146,7 +146,7 @@ export default async function SecurityPage() {
       lastSignInAt: u.last_sign_in_at ?? null,
       mustChangePassword: mustChangePassword(u),
       twoStep: twoStepByUserId.get(u.id) ?? false,
-      twoStepSetupUntil: isSetupOpen(u) ? (u.app_metadata[SETUP_OPEN_UNTIL] as string) : null,
+      twoStepSetupOpen: isSetupOpen(u),
     }))
     // People who have left (0063) sit under the current team.
     .sort(
