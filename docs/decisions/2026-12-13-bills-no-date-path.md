@@ -64,8 +64,8 @@ quarantine on general bills only, so they are not in the 197; they are utility b
 
 **The description rule** (`supplier-description-rules`, private) names a supplier from a bill's description at one location. **No
 script reads it.** As written it matches **15 quarantined bills, 237,924 THB, not 24 and 334,645**; the same description pattern
-matches 30 general bills across all locations. Until a script applies it, the quarantine is 197 rather than 182. Reported for the
-planner to file; not built here.
+matches 30 general bills across all locations. Until a script applies it, the quarantine is 197 rather than 182. Reported to the
+planner; added as `#blimp` t41 with options, not built here. Dating the 117 from their photographs is t42.
 
 ## What this does not do
 
