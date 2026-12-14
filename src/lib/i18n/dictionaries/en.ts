@@ -3242,7 +3242,7 @@ const en = {
         chooseRole: "Choose a role…",
         createButton: "Create user",
         tempPasswordNote:
-          "A temporary password is generated and shown once — pass it on. They'll be asked to choose their own the first time they sign in with it. Someone who will only ever use Google sign-in can ignore it.",
+          "A temporary password is generated and shown once — pass it on. They'll be asked to choose their own the first time they sign in with it. Someone who will only ever use Google sign-in can ignore it. If the address already has a login, no password is made: they are given access here and keep signing in as they do now.",
       },
       requests: {
         heading: "Access requests",
@@ -3426,7 +3426,7 @@ const en = {
           "This person has records in the system, so they can't be deleted. Archive them instead.",
         userNotFound: "This login no longer exists. Reload the page.",
         alreadyHasAccess: "This person has been given access since this page loaded, so nothing was removed. Reload the page.",
-        emailTaken: "There is already a login with that email.",
+        alreadyHere: "That person already has access here. Find them in the list below to change their role, or to restore them if they were archived.",
         emailInvalid: "That email address doesn't look right.",
         twoStepRequired:
           "This needs your authenticator app. Reload the page, enter the code from the app, then try again.",
@@ -3476,6 +3476,8 @@ const en = {
         },
       },
       createdUser: (email: string, role: string) => `Created ${email} as ${role}.`,
+      attachedExisting: (email: string, role: string) =>
+        `${email} already had a login, so they now have access here as ${role}. No new password: they sign in as they do now.`,
     },
     zones: {
       title: "Zones",
