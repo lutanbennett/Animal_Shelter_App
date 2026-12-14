@@ -2,7 +2,7 @@
 /**
  * Turn the shelter's hand-kept receipts spreadsheet into the file Bills -> Import accepts (#bcats, #blimp).
  *
- *   node scripts/bills-import-convert.mjs <their.csv> <out.csv> [--suppliers map.csv] [--places map.csv] [--only general|utility]
+ *   node scripts/bills-import-convert.mjs <their.csv> <out.csv> [--suppliers map.csv] [--places map.csv] [--dates undated.csv] [--only general|utility]
  *
  * --only writes one of the two uploads (shop and vet bills = general, utility bills = utility); absent = both, as before.
  * Rows of the other kind are left out of every output and counted as held back in the report (the 2026-12-11 two-upload split).
@@ -26,6 +26,14 @@
  *                          priced), only for the categories that are lists of items (scripts/lib/bills-split.mjs, #blimp t27).
  *                          A row with no lines here stays one line. The note keeps the whole description either way.
  *   <out>.places.csv       each own property found on a utility bill, with its count (a report: names are set in the --places file)
+ *   <out>.undated.csv      every row whose Date is not a full day (#blimp t20), with a blank "date to use" for a person to fill from the
+ *                          photograph: a day (dd/mm/yyyy), a month (mm/yyyy), a year, or `(cannot be dated)` once they have looked and cannot.
+ *                          Pass the filled file back with --dates and re-run; what was filled is carried into the next copy, so no work is lost.
+ *                          Rows nobody has dated still import, at the precision their Date holds (0511): never on an invented day.
+ *                          docs/decisions/2026-12-13-bills-no-date-path.md records the choice. Real data: stays in .local/.
+ *
+ * The supplier map may carry a "disposition" column: "quarantine" (looked at; a person will tag it in the queue) or
+ * "no-name-on-the-receipt" (looked at; the receipt has no name, the same as the (no name on receipt) marker). Blank = as before.
  *
  * --places is the PRIVATE file of the shelter's own properties (#blimp t37): columns "pattern", "address-derived property" and,
  * optionally, "place name to use" (readPlaces). No address is kept in this public script. Without it a run that includes utility
@@ -82,6 +90,55 @@ export function convertDate(raw) {
   if (/^not legible$/i.test(v)) return { text: "not legible", how: "none" };
   if (/^\d{1,2}\/\d{1,2}$/.test(v)) return { text: v, how: "nodayyear" };
   return { text: v, how: "unknown" };
+}
+
+/** What each date shape is called in the report and the undated sheet. Everything but "day" goes to the sheet. */
+export const DATE_SHAPES = { none: "not legible", month: "month only", year: "year only", blank: "blank", nodayyear: "day and month, no year", badday: "not a real day", unknown: "not a date" };
+/** How much each shape says: a person's date may narrow a row, never widen it. */
+const RANK = { day: 3, month: 2, year: 1 };
+/** Typed in "date to use" when a person has looked at the photograph and the date cannot be read: the row keeps what it has. */
+export const CANNOT_BE_DATED = "(cannot be dated)";
+
+/**
+ * A date a person typed in "date to use": dd/mm/yyyy or yyyy-mm-dd (a day), mm/yyyy or yyyy-mm (a month), yyyy (a year), Gregorian,
+ * 2020-2030 (the file's range). Returns convertDate's shape, or { error } saying what is wrong. Never guesses: a Buddhist-era year is refused.
+ */
+export function filledDate(raw) {
+  const v = raw.trim();
+  const iso = /^(\d{4})-(\d{1,2})(?:-(\d{1,2}))?$/.exec(v);
+  const text = iso ? (iso[3] ? `${iso[3]}/${iso[2]}/${iso[1]}` : `${iso[2]}/${iso[1]}`) : v;
+  const y = Number((/(\d{4})$/.exec(text) ?? [])[1]);
+  if (y > 2400) return { error: `"${v}" looks like a Buddhist-era year: write it as the Date column does (${y - 543}, not ${y})` };
+  const d = convertDate(text);
+  if (!RANK[d.how]) return { error: `"${v}" is not a day (dd/mm/yyyy), a month (mm/yyyy) or a year (yyyy)` };
+  if (y < 2020 || y > 2030) return { error: `"${v}" is outside 2020-2030, the years this file covers` };
+  return d;
+}
+
+/**
+ * The filled undated sheet, read BY HEADER NAME: "line", "date as written", "date to use". Returns Map<line, { written, use }>,
+ * filled rows only (a blank "date to use" is "not looked at yet"). convert() checks every entry against the file it is given.
+ */
+export function readDates(path) {
+  const map = new Map();
+  if (!path) return map;
+  const [head, ...rest] = readCsv(path);
+  const names = head.map((h) => h.trim().toLowerCase());
+  const at = (n) => {
+    const i = names.indexOf(n);
+    if (i < 0) throw new Error(`${path}: no "${n}" column (found: ${head.join(", ")}). Pass the <out>.undated.csv the converter wrote, filled in.`);
+    return i;
+  };
+  const [cLine, cWritten, cUse] = ["line", "date as written", "date to use"].map(at);
+  for (const r of rest) {
+    const use = r[cUse]?.trim() ?? "";
+    if (!use) continue;
+    const line = Number(r[cLine]);
+    if (!Number.isInteger(line) || line < 2) throw new Error(`${path}: "${r[cLine]}" is not a line number`);
+    if (map.has(line)) throw new Error(`${path}: line ${line} appears twice`);
+    map.set(line, { written: r[cWritten]?.trim() ?? "", use });
+  }
+  return map;
 }
 
 /** "1,040.00" -> "1040.00"; anything else not a plain amount comes back null. */
@@ -234,13 +291,19 @@ export function readSupplierMap(path) {
   const [cFound, cName, cLoc] = ["location", "supplier name", "supplier location"].map(idx);
   // Optional, so a map written before the branch columns existed still reads: the number printed on the receipt, and the district.
   const opt = (n) => head.map((h) => h.trim().toLowerCase()).indexOf(n);
-  const [cCode, cSub, cKind] = [opt("branch code"), opt("suburb"), opt("kind")];
+  const [cCode, cSub, cKind, cDisp] = [opt("branch code"), opt("suburb"), opt("kind"), opt("disposition")];
   /** supplier name (lower case) -> the kind on its first row: every spelling of one supplier must say the same. */
   const kindOf = new Map();
   for (const r of rest) {
     const name = r[cName]?.trim();
     const loc = r[cLoc]?.trim() ?? "";
-    if (name && isNoNameMarker(name)) {
+    const disposition = (cDisp >= 0 ? r[cDisp]?.trim().toLowerCase() : "") ?? "";
+    if (disposition && !DISPOSITIONS.includes(disposition)) throw new Error(`${path}: "${r[cFound]}" has disposition "${disposition}"; it must be blank, ${DISPOSITIONS.join(" or ")}`);
+    if (disposition && name && !isNoNameMarker(name)) throw new Error(`${path}: "${r[cFound]}" has a supplier name and disposition "${disposition}"; a named row takes no disposition`);
+    if (disposition === "quarantine") {
+      if (loc) throw new Error(`${path}: "${r[cFound]}" is quarantined but also has a supplier location`);
+      if (r[cFound]) map.set(r[cFound], { quarantine: true });
+    } else if ((name && isNoNameMarker(name)) || disposition === "no-name-on-the-receipt") {
       // The fourth disposition (a supplier AND the flag) is made impossible here: a marked row may not also carry a location.
       if (loc) throw new Error(`${path}: "${r[cFound]}" is marked ${NO_NAME_MARKER} but also has a supplier location`);
       if (r[cFound]) map.set(r[cFound], { noName: true });
@@ -263,6 +326,8 @@ export function readSupplierMap(path) {
  * because no real shop is called this. See docs/decisions/2026-12-11-bills-convert-dispositions.md.
  */
 export const NO_NAME_MARKER = "(no name on receipt)";
+/** The map's optional "disposition" column, as the filled map writes it (2026-12-11): both mean somebody looked. */
+export const DISPOSITIONS = ["quarantine", "no-name-on-the-receipt"];
 const isNoNameMarker = (v) => v.trim().toLowerCase() === NO_NAME_MARKER;
 /** The account string the importer matches. Branch code left out on purpose: see the decision file. */
 export const composeAccount = ({ name, location, code, suburb }) => (location ? branchLabel(name, location, code || null, suburb || null) : name);
@@ -277,7 +342,10 @@ export function statedVat(description) {
   return m ? m[1].replace(/,/g, "") : null;
 }
 
-export function convert(rows, { suppliers = new Map(), places = new Map(), properties = [], only } = {}) {
+/** Baht text -> whole satang, so totals add exactly. */
+const satang = (amount) => Math.round(Number(amount) * 100);
+
+export function convert(rows, { suppliers = new Map(), places = new Map(), properties = [], only, dates = new Map() } = {}) {
   if (only !== undefined && only !== "general" && only !== "utility") throw new Error(`--only takes general or utility, not "${only}"`);
   const header = rows[0].map((h) => h.trim());
   const col = (name) => {
@@ -295,6 +363,13 @@ export function convert(rows, { suppliers = new Map(), places = new Map(), prope
   /** Parallel again: the lines split out of the description ([] = stays one line). The import file has no column for them. */
   const billLines = [];
   const unplaced = [["line", "problem", "date", "category", "amount", "description", "location"]];
+  /** Every emitted row whose Date is not a full day, for the undated sheet (#blimp t20). */
+  const undated = [];
+  /** The reconciliation (#blimp t31): a count and a satang total per pile, from the rows themselves. */
+  const pile = () => ({ bills: 0, satang: 0 });
+  const rec = { file: pile(), general: { named: pile(), noName: pile(), quarantined: pile(), open: pile() }, utilityUnplaced: pile(), undated: { dated: pile(), cannot: pile(), open: pile() }, undatedShape: {}, needsPerson: pile(), supplierSide: pile(), bothSides: pile() };
+  const add = (pl, cents) => ((pl.bills += 1), (pl.satang += cents));
+  const seenDateLines = new Set();
   const stat = { named: 0, noName: 0, untagged: 0, read: 0, dropped: 0, emitted: 0, utility: 0, general: 0, byKind: {}, byDate: {}, covers: {}, problems: {}, unplacedProperty: 0, heldBack: 0, noSupplierName: 0, kindFromSupplier: 0, totalRows: 0, supplierKinds: {}, vat: { stated: 0, agrees: 0, differs: 0, impossible: 0 }, split: { bills: 0, lines: 0, priced: 0, unpriced: 0, utility: 0, hist: {} } };
   const bump = (o, k) => (o[k] = (o[k] ?? 0) + 1);
   const supplierCount = new Map();
@@ -313,7 +388,24 @@ export function convert(rows, { suppliers = new Map(), places = new Map(), prope
     };
     const amount = convertAmount(get(cAmt));
     if (!amount) return void problem("amount not a plain number"), void stat.dropped++;
-    const date = convertDate(get(cDate));
+    const written = convertDate(get(cDate));
+    // A person's date from the undated sheet replaces the written one, but only on the row it was written for.
+    const fill = dates.get(line);
+    let date = written;
+    let dateOutcome = written.how === "day" ? null : "open";
+    if (fill) {
+      seenDateLines.add(line);
+      if (written.how === "day") throw new Error(`--dates: line ${line} has a full date in this file; the undated sheet is from another file`);
+      if (fill.written !== get(cDate)) throw new Error(`--dates: line ${line} says the date was written "${fill.written}", this file says "${get(cDate)}"; the undated sheet is from another file`);
+      if (fill.use.toLowerCase() === CANNOT_BE_DATED) dateOutcome = "cannot";
+      else {
+        const d = filledDate(fill.use);
+        if (d.error) throw new Error(`--dates: line ${line}: ${d.error}`);
+        if ((RANK[d.how] ?? 0) < (RANK[written.how] ?? 0)) throw new Error(`--dates: line ${line}: "${fill.use}" says less than the "${get(cDate)}" already written`);
+        date = d;
+        dateOutcome = "dated";
+      }
+    }
     if (date.how === "blank" || date.how === "badday" || date.how === "unknown") problem("date " + date.how);
     bump(stat.byDate, date.how);
 
@@ -326,6 +418,7 @@ export function convert(rows, { suppliers = new Map(), places = new Map(), prope
     let account = "";
     let covers = "";
     let noName = false;
+    let quarantined = false;
 
     if (category === "Bills") {
       destination = "utility";
@@ -362,6 +455,7 @@ export function convert(rows, { suppliers = new Map(), places = new Map(), prope
         supplierCount.set(location, (supplierCount.get(location) ?? 0) + 1);
         const m = suppliers.get(location);
         if (m?.noName) noName = true;
+        else if (m?.quarantine) quarantined = true;
         else account = m ? composeAccount(m) : "";
         if (m?.kind) {
           kind = m.kind;
@@ -397,8 +491,23 @@ export function convert(rows, { suppliers = new Map(), places = new Map(), prope
     const kept = destination === "utility" ? (place ? "" : location) : account ? "" : location;
     const note = [description, kept && (destination === "utility" ? "Property: " : "Supplier: ") + kept].filter(Boolean).join(" · ");
     out.push([destination, kind, place, account, amount, date.text, covers, "", note]);
+
+    const cents = satang(amount);
+    add(rec.file, cents);
+    const supplierSide = destination === "general" ? !account && !noName : !place;
+    if (destination === "general") add(rec.general[account ? "named" : noName ? "noName" : quarantined ? "quarantined" : "open"], cents);
+    else if (!place) add(rec.utilityUnplaced, cents);
+    if (dateOutcome) {
+      add(rec.undated[dateOutcome], cents);
+      bump(rec.undatedShape, written.how);
+      undated.push([String(line), get(cDate), DATE_SHAPES[written.how] ?? written.how, destination, category, amount, description, location, fill?.use ?? ""]);
+    }
+    if (supplierSide) add(rec.supplierSide, cents);
+    if (supplierSide || dateOutcome === "open") add(rec.needsPerson, cents);
+    if (supplierSide && dateOutcome === "open") add(rec.bothSides, cents);
   });
-  return { out, noNameFlags, vats, billLines, unplaced, stat, supplierCount, placeCount, billsOf: supplierBills(supplierCount, suppliers) };
+  for (const line of dates.keys()) if (!seenDateLines.has(line)) throw new Error(`--dates: line ${line} is not a row this file imports; the undated sheet is from another file`);
+  return { out, noNameFlags, vats, billLines, unplaced, undated, rec, stat, supplierCount, placeCount, billsOf: supplierBills(supplierCount, suppliers) };
 }
 
 // ---- what the Location column held -------------------------------------------------------------------------------------
@@ -506,6 +615,51 @@ export function tallyLines(stat, review, supplierCount) {
   ];
 }
 
+/** The undated sheet's header: the first eight are the row as written, the last is the person's. */
+export const UNDATED_HEADER = ["line", "date as written", "shape", "destination", "category", "amount", "description", "location", "date to use"];
+
+const baht = (cents) => (cents / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const share = (part, whole) => (whole ? ((100 * part) / whole).toFixed(1) : "0.0") + "%";
+
+/**
+ * Which rows can go in unattended and which need a person (#blimp t31), counts and totals only: safe to quote.
+ * "Needs a person" = a general bill with no supplier and no no-name mark (quarantined or still open), a utility bill with no
+ * property, or a row with no full date nobody has looked at. A row on both sides is counted once in the total.
+ */
+export function reconciliationLines(rec) {
+  const g = rec.general;
+  const generalBills = g.named.bills + g.noName.bills + g.quarantined.bills + g.open.bills;
+  const f = rec.file;
+  const row = (label, pl) => `  ${label}: ${pl.bills} bills (${share(pl.bills, f.bills)} of the file), ${baht(pl.satang)} THB (${share(pl.satang, f.satang)} of the file)`;
+  const u = rec.undated;
+  const undatedAll = { bills: u.dated.bills + u.cannot.bills + u.open.bills, satang: u.dated.satang + u.cannot.satang + u.open.satang };
+  return [
+    "",
+    "Reconciliation: what goes in unattended and what needs a person (counts and totals only)",
+    "",
+    `the file: ${f.bills} bills, ${baht(f.satang)} THB`,
+    "",
+    `General bills: ${generalBills}`,
+    row("named (a supplier from the map)", g.named),
+    row("no name on the receipt (looked at; settled, out of the queue)", g.noName),
+    row("quarantined (looked at; a person tags it in the queue)", g.quarantined),
+    row("still open (no answer in the map yet)", g.open),
+    row("quarantine ceiling (quarantined + still open)", { bills: g.quarantined.bills + g.open.bills, satang: g.quarantined.satang + g.open.satang }),
+    "",
+    "Utility bills:",
+    row("whose property cannot be told from the address", rec.utilityUnplaced),
+    "",
+    `Rows with no full date: ${undatedAll.bills} bills, ${baht(undatedAll.satang)} THB; by shape ${JSON.stringify(Object.fromEntries(Object.entries(rec.undatedShape).map(([k, n]) => [DATE_SHAPES[k] ?? k, n])))}`,
+    row("dated by a person from the undated sheet", u.dated),
+    row("looked at, cannot be dated (imports at the precision written)", u.cannot),
+    row("not looked at yet (imports at the precision written)", u.open),
+    "",
+    row("needing a person for the supplier or property (quarantined + still open + utility unplaced)", rec.supplierSide),
+    row("NEEDING A PERSON, whole file (that, plus undated rows not looked at; a row on both counted once)", rec.needsPerson),
+    `  of which on both sides: ${rec.bothSides.bills} bills, ${baht(rec.bothSides.satang)} THB`,
+  ];
+}
+
 // ---- main ------------------------------------------------------------------------------------------------------------
 
 if (process.argv[1]?.endsWith("bills-import-convert.mjs")) {
@@ -514,14 +668,14 @@ if (process.argv[1]?.endsWith("bills-import-convert.mjs")) {
   const files = args.filter((a, i) => !a.startsWith("--") && !args[i - 1]?.startsWith("--"));
   const onlyArg = flag("--only");
   if (files.length !== 2 || (onlyArg !== undefined && onlyArg !== "general" && onlyArg !== "utility")) {
-    console.error("usage: node scripts/bills-import-convert.mjs <their.csv> <out.csv> [--suppliers map.csv] [--places map.csv] [--only general|utility]");
+    console.error("usage: node scripts/bills-import-convert.mjs <their.csv> <out.csv> [--suppliers map.csv] [--places map.csv] [--dates undated.csv] [--only general|utility]");
     process.exitCode = 2;
   } else {
   const [input, output] = files;
   const only = onlyArg;
   let r;
   try {
-    r = convert(readCsv(input), { suppliers: readSupplierMap(flag("--suppliers")), ...readPlaces(flag("--places")), only });
+    r = convert(readCsv(input), { suppliers: readSupplierMap(flag("--suppliers")), ...readPlaces(flag("--places")), only, dates: readDates(flag("--dates")) });
   } catch (e) {
     console.error(String(e.message ?? e));
     process.exitCode = 2;
@@ -532,6 +686,7 @@ if (process.argv[1]?.endsWith("bills-import-convert.mjs")) {
   writeFileSync(output + ".lines.csv", toCsv([["row", "position", "description", "amount"], ...r.billLines.flatMap((ls, i) => ls.map((l, j) => [String(i + 2), String(j + 1), l.description, l.amount == null ? "" : l.amount.toFixed(2)]))]));
   writeFileSync(output + ".vat.csv", toCsv([["row", "vat_amount"], ...r.vats.map((v, i) => [String(i + 2), v])]));
   writeFileSync(output + ".unplaced.csv", toCsv(r.unplaced));
+  writeFileSync(output + ".undated.csv", toCsv([UNDATED_HEADER, ...r.undated]));
   writeFileSync(output + ".suppliers.csv", toCsv([["location", "bills", "supplier name", "supplier location", "branch code", "suburb"], ...[...r.supplierCount].sort((a, b) => b[1] - a[1]).map(([k, n]) => [k, String(n), "", "", "", ""])]));
   writeFileSync(output + ".places.csv", toCsv([["address-derived property", "bills", "place name to use"], ...[...r.placeCount].sort((a, b) => b[1] - a[1]).map(([k, n]) => [k, String(n), ""])]));
   const review = reviewSheets(r.billsOf);
@@ -543,7 +698,7 @@ if (process.argv[1]?.endsWith("bills-import-convert.mjs")) {
     "dates: " + JSON.stringify(s.byDate),
     "utility months: " + JSON.stringify(s.covers),
     `utility bills with no property: ${s.unplacedProperty}`,
-    `general bills: ${s.named} named, ${s.noName} flagged no-name-on-receipt, ${s.untagged} untagged (no supplier, not looked at yet)`,
+    `general bills: ${s.named} named, ${s.noName} flagged no-name-on-receipt, ${s.untagged} untagged (no supplier; quarantined or not looked at yet, split below)`,
     `non-utility bills whose kind came from the supplier map's "kind" column: ${s.kindFromSupplier}`,
     `non-utility bills with a supplier text and no supplier name yet: ${s.noSupplierName} (${r.supplierCount.size} distinct texts)`,
     `VAT the receipts state: ${s.vat.stated} rows (${s.vat.agrees} agree with gross x 7/107 to the satang, ${s.vat.differs} differ and are written as stated; ${s.vat.impossible} state more than the bill and are left out)`,
@@ -551,6 +706,7 @@ if (process.argv[1]?.endsWith("bills-import-convert.mjs")) {
     "lines per split bill: " + JSON.stringify(s.split.hist),
     "problems: " + JSON.stringify(s.problems, null, 1),
     ...tallyLines(s, review, r.supplierCount),
+    ...reconciliationLines(r.rec),
   ];
   writeFileSync(output + ".report.txt", lines.join("\n") + "\n");
   console.log(lines.join("\n"));
