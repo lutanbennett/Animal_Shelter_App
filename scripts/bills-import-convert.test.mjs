@@ -113,7 +113,7 @@ test("one shop with two locations makes two distinct accounts; two spellings of 
   assert.equal(acct(r, 0), acct(r, 2));
   const review = reviewSheets(r.billsOf);
   assert.equal(review.suppliers.length, 1);
-  assert.deepEqual(review.suppliers[0], { name: "Petmart", bills: 3, spellings: 3, locations: 2 });
+  assert.deepEqual(review.suppliers[0], { name: "Petmart", bills: 3, spellings: 3, locations: 2, respelt: true, offSpelling: 1 });
   assert.equal(review.locations.length, 2);
   const ratch = review.locations.find((l) => l.location === "Ratchaphruek");
   assert.equal(ratch.account, "Petmart, Ratchaphruek");
@@ -143,7 +143,7 @@ test("tally: counts come from the data, in two groups", () => {
   assert.equal(classifyLocation("Chiang Mai"), "place");
   assert.equal(classifyLocation("12/3 Moo 5, Ban Kat"), "address");
   assert.equal(classifyLocation("Petmart (branch name faded)"), "shop");
-  const text = tallyLines(r.stat, reviewSheets(r.billsOf), r.supplierCount).join("\n");
+  const text = tallyLines(r.stat, reviewSheets(r.billsOf), r.supplierCount, r.rec).join("\n");
   assert.match(text, /holds a place, not a shop: 2 bills/);
   assert.match(text, /holds an address, not a shop: 1 bills/);
   assert.match(text, /unreadable on the photograph: 1 bills/);
@@ -438,4 +438,32 @@ test("reconciliation: every general bill lands in exactly one pile, money in sat
   assert.match(text, /quarantine ceiling \(quarantined \+ still open\): 3 bills \(37\.5% of the file\), 121\.20 THB/);
   assert.match(text, /NEEDING A PERSON, whole file .*: 5 bills/);
   assert.doesNotMatch(text, /Named|Faded|Quarantined|Electricity/, "no supplier or description reaches the report");
+});
+
+import { CATEGORIES_WE_TRANSLATE } from "./bills-import-convert.mjs";
+test("tally: the undated line counts every shape the reconciliation counts, split by shape, so the two agree (#blimp t21)", () => {
+  const dated = (d, cat = "Food supplies") => [d, "", cat, "Rice", "Real shop", "100.00"];
+  const rows = [HEAD, dated("03/02/2026"), dated("not legible"), dated("not legible"), dated("02/2026"), dated("2025"), dated("03/02"), dated(""), dated("31/02/2026"), dated("soon")];
+  const r = convert(rows);
+  const text = tallyLines(r.stat, reviewSheets(r.billsOf), r.supplierCount, r.rec).join("\n");
+  assert.match(text, /rows with no full date: 8 of 9/);
+  for (const [shape, n] of [["not legible", 2], ["month only", 1], ["year only", 1], ["day and month, no year", 1], ["blank", 1], ["not a real day", 1], ["not a date", 1]]) assert.match(text, new RegExp(`    ${shape}: ${n}\\n`));
+  assert.match(reconciliationLines(r.rec).join("\n"), /Rows with no full date: 8 bills/);
+});
+
+test("tally: a shop is respelt when one BRANCH is written two ways; two branches written one way each are not; off-spelling bills counted", () => {
+  // Shop A, one branch, three bills one way and one another; Shop B, two branches, each one way. All invented.
+  const r = convert(rowsFor("Shop A", "Shop A", "Shop A", "Shop-A", "Shop B North", "Shop B South"), {
+    suppliers: mapOf(["Shop A", "Shop A", ""], ["Shop-A", "Shop A", ""], ["Shop B North", "Shop B", "North"], ["Shop B South", "Shop B", "South"]),
+  });
+  const text = tallyLines(r.stat, reviewSheets(r.billsOf), r.supplierCount, r.rec).join("\n");
+  assert.match(text, /written more than one way: 1 shops; 1 bills written other than the commonest way, of 4 bills at those shops/);
+});
+
+test("tally: the category names our kind list spells differently are counted by name, as ours", () => {
+  assert.deepEqual(CATEGORIES_WE_TRANSLATE, ["Vehicle", "Police protection"]);
+  const row = (cat) => ["03/02/2026", "", cat, "Oil change", "Real shop", "100.00"];
+  const r = convert([HEAD, row("Vehicle"), row("Vehicle"), row("Police protection"), row("Fuel")]);
+  const text = tallyLines(r.stat, reviewSheets(r.billsOf), r.supplierCount, r.rec).join("\n");
+  assert.match(text, /translated by us: "Vehicle" 2, "Police protection" 1 \(3 bills\)/);
 });
