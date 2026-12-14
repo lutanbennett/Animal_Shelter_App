@@ -2655,5 +2655,14 @@
    "text": "Settle the shape: what is created, what is proposed for approval, and what happens when only one document arrives",
    "detail": "Options with a recommendation, answerable in single words. (1) NOTHING IS CREATED SILENTLY. A prescription is a medication record for a living animal; a wrong dose read off a photograph is the one failure in this whole backlog that could hurt something. Recommended: the reading PROPOSES, a person confirms, and the proposal shows the sentence it came from so the confirmation is a real check rather than a tick. (2) THE TWO DOCUMENTS ARRIVE SEPARATELY AND IN EITHER ORDER - the invoice at the counter, the report later, or the other way round. Same rule as #obvst t2: whichever arrives second attaches to what the first produced, and neither creates a duplicate. (3) mg/kg NEEDS A WEIGHT. Decide what happens when the animal has no recent weight: refuse, ask, or record the prescription in mg/kg as written and leave the tablet count to the person. Recommended: the last - it keeps the record faithful to the doctor's words. (4) STOCK. The invoice line is the arrival; the prescription is the consumption, which medication_forecast already counts. Do not create an arrival for a drug the invoice does not show (owner-supplied), and do not count a drug twice when a bill line and a stock receipt describe the same tablets - see #bdsln. (5) WHAT ABOUT A DRUG THE SHELTER ALREADY HAS? A take-home prescription and a shelf item may be the same medication row; say whether the arrival tops up the same stock."
   }
+ ],
+ "upsfl": [
+  {
+   "id": "t1",
+   "state": "buildable",
+   "since": "2026-12-14",
+   "text": "Wait on the event rather than on the clock, and sweep for other wall-clock budgets while in there",
+   "detail": "THE FIX IS NOT A BIGGER NUMBER. Raising 60 tries to 600 makes the flake rarer and keeps the shape that causes it: a wall-clock budget standing in for an event. Prefer waiting on the thing itself - the spawned process exiting, or a watcher on the file - so the test is slow only when the machine is, and never wrong. If a budget must stay, say in the test why that number, and make the failure message say 'waited N ms for the shutdown command' rather than a bare assert, so the next red is readable as a timeout and not as a fault. CHECK THE SECOND TIMING POINT TOO: the 50 ms wait after closing a server (:122) sits in the test that expects NO sentinel, where a slow spawn makes it pass for the wrong reason. A test that can pass spuriously is worth more attention than one that fails spuriously. WORTH A SWEEP WHILE IN THERE: how many other tests wait on a fixed number of milliseconds for something another process must do? That is the class, and this machine runs three streams at once. DO NOT DELETE THE TEST to make it green: it covers the one thing unit tests cannot - that a decision reaches a shutdown command - and #upsgp may need exactly that evidence."
+  }
  ]
 }
