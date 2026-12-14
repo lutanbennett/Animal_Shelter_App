@@ -6,6 +6,7 @@ import { formatBahtExact } from "@/lib/format";
 import { billDateText, dateInputValue, type DatePrecision } from "@/lib/bills/date-precision";
 import { driveImageUrl } from "@/lib/google/drive-client";
 import { loadBillFormOptions } from "@/lib/bills/form-options";
+import { loadBillPhotos } from "@/lib/bills/photos";
 import { BillPhotosSection, type BillPhoto } from "@/components/BillPhotosSection";
 import { BillForm } from "./BillForm";
 import { BillActions } from "./BillActions";
@@ -101,6 +102,30 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
     }
   }
 
+  // #bphfl t1: a bill with no pages of its own shows the invoice filed on the vet visit its lines name, read the way the
+  // visit page reads it (loadBillPhotos). Nothing is moved or copied; what the login may see of a visit's attachments is
+  // still the database's to decide. expense_report (0539) falls through the same way.
+  const visitPhotos = new Map<string, BillPhoto[]>();
+  const visitIdsOf = (x: Bill) => [...new Set(x.bill_lines.map((l) => l.clinic_visit_id).filter((v): v is string => !!v))];
+  const needVisit = bills.filter((x) => !photos.has(x.id) && visitIdsOf(x).length > 0);
+  if (needVisit.length > 0) {
+    try {
+      const byVisit = await loadBillPhotos(supabase, "clinic_visit", [...new Set(needVisit.flatMap(visitIdsOf))]);
+      for (const x of needVisit) {
+        const list = visitIdsOf(x).flatMap((v) => byVisit.get(v) ?? []);
+        if (list.length > 0) visitPhotos.set(x.id, list);
+      }
+    } catch (e) {
+      photoError = e instanceof Error ? e.message : String(e);
+    }
+  }
+  const pagesText = (x: Bill) =>
+    photos.has(x.id)
+      ? t.bills.general.pages(photos.get(x.id)!.length)
+      : visitPhotos.has(x.id)
+        ? t.bills.general.pagesOnVisit(visitPhotos.get(x.id)!.length)
+        : t.bills.general.noPages;
+
   const kindName = new Map(options.kinds.map((k) => [k.id, k.label]));
   const supplierName = new Map(suppliers.map((s) => [s.id, s.name]));
   const placeName = new Map(options.places.map((p) => [p.id, p.name]));
@@ -181,7 +206,7 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
                 <span className="font-medium text-foreground">{formatBahtExact(Number(x.amount), locale)}</span>
               </div>
               <span className="text-xs text-muted">
-                {[t.bills.general.billDated(billDateText(x, locale, t.bills.page.dateUnreadable)), x.note, photos.has(x.id) ? t.bills.general.pages(photos.get(x.id)!.length) : t.bills.general.noPages].filter(Boolean).join(" · ")}
+                {[t.bills.general.billDated(billDateText(x, locale, t.bills.page.dateUnreadable)), x.note, pagesText(x)].filter(Boolean).join(" · ")}
               </span>
               <ul className="flex flex-col gap-1 text-xs text-muted">
                 {[...x.bill_lines]
@@ -207,7 +232,7 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
               {canCorrect && !x.voided_at && (
                 <BillActions options={options} bill={inputOf(x)} others={bills.filter((o) => o.id !== x.id && !o.voided_at).map((o) => ({ id: o.id, label: labelOf(o) }))} />
               )}
-              <BillPhotosSection kind="bill" ownerId={x.id} photos={photos.get(x.id) ?? []} canAdd={can(perms, "bills.all")} />
+              <BillPhotosSection kind="bill" ownerId={x.id} photos={photos.get(x.id) ?? visitPhotos.get(x.id) ?? []} canAdd={can(perms, "bills.all")} />
             </li>
           ))}
         </ul>

@@ -4521,6 +4521,7 @@ const th: Dictionary = {
       billDated: (d: string) => "บิลลงวันที่ " + d,
       pages: (n: number) => n + " หน้า",
       noPages: "ยังไม่มีหน้า",
+      pagesOnVisit: (n: number) => n + " หน้า บันทึกไว้ที่การนัดสัตวแพทย์",
       noNameOnReceipt: "ใบเสร็จไม่มีชื่อผู้ขาย",
       queueFilter: "ยังไม่ระบุผู้ขาย",
       queueAll: "บิลทั้งหมด",
