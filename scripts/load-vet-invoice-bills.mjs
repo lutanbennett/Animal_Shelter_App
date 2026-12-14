@@ -26,7 +26,13 @@ function stop(message, code = 2) {
   console.log(JSON.stringify({ ok: false, error: message }, null, 2));
   process.exit(code);
 }
-if (!file || !flag("--added-by")) stop("usage: node scripts/load-vet-invoice-bills.mjs <invoices.json> --added-by <user id> [--env uat|production] [--apply]");
+// --clear-cost needs no invoice file: it removes a figure rather than writing one.
+const clearSpecs = argv.reduce((out, a, i) => (a === "--clear-cost" && argv[i + 1] ? [...out, argv[i + 1]] : out), []);
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+if ((!file && clearSpecs.length === 0) || !flag("--added-by")) {
+  stop("usage: node scripts/load-vet-invoice-bills.mjs <invoices.json> --added-by <user id|email> [--env uat|production] [--apply]" +
+       "\n   or: node scripts/load-vet-invoice-bills.mjs --clear-cost \"<animal>@<YYYY-MM-DD>\" --added-by <user id|email> [--env ...] [--apply]");
+}
 // --added-by takes a user id or the sign-in email, so nobody has to go hunting for a uuid in a dashboard.
 let addedBy = flag("--added-by");
 const addedByIsEmail = !/^[0-9a-f-]{36}$/i.test(addedBy);
@@ -58,6 +64,73 @@ if (addedByIsEmail) {
 }
 
 const satang = (n) => Math.round(Number(n) * 100);
+
+// ---- --clear-cost: remove a typed cost from a visit that has NO bill ----
+// The cost box was taken off the visit screen when bill lines became the money (#bdsln step 6), so no screen can do this.
+// Clearing is allowed by the database; only setting a visit cost to a NEW figure is refused.
+// IT REFUSES A VISIT THAT ALREADY HAS A LIVE PRICED BILL LINE: that figure has already stopped counting, and tidying it
+// away is --finish's job, which does it alongside the receipt. Here there is no bill, so THE FIGURE IS THE ONLY COPY IN
+// THE APP and clearing it loses it. The dry run prints it and the apply prints it again, so it reaches a record.
+if (clearSpecs.length > 0) {
+  if (file) stop("--clear-cost does not take an invoice file: it removes a figure rather than writing one.");
+  const out = [];
+  for (const spec of clearSpecs) {
+    const at = spec.lastIndexOf("@");
+    const animal = at > 0 ? spec.slice(0, at).trim() : "";
+    const day = at > 0 ? spec.slice(at + 1).trim() : "";
+    if (!animal || !ISO_DAY.test(day)) stop(`--clear-cost wants "<animal>@<YYYY-MM-DD>" (got ${JSON.stringify(spec)}).`);
+    const people = await query(`select id, name from residents where ${S} and lower(name) = ${q(animal.toLowerCase())};`);
+    if (people.length !== 1) {
+      out.push({ spec, problem: `${people.length} animals have that name` });
+      continue;
+    }
+    const visits = await query(
+      `select v.id, v.cost from clinic_visits v where v.${S} and v.resident_id = ${q(people[0].id)}
+         and (v.appointment_date at time zone 'Asia/Bangkok')::date = ${q(day)};`,
+    );
+    if (visits.length !== 1) {
+      out.push({ spec, problem: `${visits.length} visits on that day` });
+      continue;
+    }
+    const [billed] = await query(
+      `select count(*)::int as n from bill_lines l join bills bb on bb.id = l.bill_id
+         where l.clinic_visit_id = ${q(visits[0].id)} and l.amount is not null and bb.voided_at is null;`,
+    );
+    if (Number(billed?.n ?? 0) > 0) {
+      out.push({ spec, problem: "a live bill already names this visit, so use --finish: that figure has already stopped counting" });
+      continue;
+    }
+    out.push({ spec, animal: people[0].name, day, visitId: visits[0].id, costToLose: visits[0].cost });
+  }
+  const bad = out.filter((r) => r.problem);
+  const doable = out.filter((r) => !r.problem && r.costToLose != null);
+  const already = out.filter((r) => !r.problem && r.costToLose == null);
+  const report = {
+    step: "clear-cost",
+    wouldClear: doable.map((r) => `${r.animal} ${r.day}: ${r.costToLose}`),
+    alreadyClear: already.map((r) => `${r.animal} ${r.day}`),
+    problems: bad,
+  };
+  if (!apply) {
+    console.log(JSON.stringify({ ok: bad.length === 0, mode: "dry-run (nothing written)", ...report }, null, 2));
+    process.exit(bad.length ? 1 : 0);
+  }
+  if (bad.length) stop("not applying: " + JSON.stringify(bad));
+  if (doable.length === 0) stop("not applying: every visit named already has no typed cost.");
+  await query(
+    [
+      "begin;",
+      `select set_config('request.headers', json_build_object('x-shelter-id', ${q(shelter)})::text, true);`,
+      `select set_config('request.jwt.claims', json_build_object('sub', ${q(addedBy)}, 'role', 'authenticated')::text, true);`,
+      ...doable.map((r) => `update clinic_visits set cost = null where id = ${q(r.visitId)};`),
+      "commit;",
+    ].join("\n"),
+  );
+  const [back] = await query(`select count(*)::int as visitsStillCosted from clinic_visits where ${S} and cost is not null;`);
+  console.log(JSON.stringify({ ok: true, mode: "applied", ...report, cleared: report.wouldClear, readBack: back }, null, 2));
+  process.exit(0);
+}
+
 
 // ---- the file ----
 // { "supplier": "<name>", "bills": [ { "animal": "<resident name>", "date": "YYYY-MM-DD", "total": 2100,
