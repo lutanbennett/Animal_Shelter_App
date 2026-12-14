@@ -52,14 +52,17 @@ test("a story's state is its first OPEN task, and a done task is skipped", () =>
   assert.equal(derivedState([{ text: "a", done: "2026-12-09" }]), null);
 });
 
-test("a stable id keeps pointing at the same task when one above it is ticked", () => {
+test("a stable id keeps pointing at the same task, and its LABEL no longer moves either", () => {
+  // Until 2026-12-14 the label was the position among open tasks, so ticking t1 turned
+  // bbbbb.t2 into "bbbbb.1" and any number quoted earlier went stale. Lutan asked for the id
+  // to stay with its task forever, closed ones included, so the label is now the id itself.
   const ids = ["aaaaa", "bbbbb"];
   const b = [T({ id: "t1" }), T({ id: "t2" })];
   const a = [T({ blockedBy: "bbbbb.t2" })];
-  assert.equal(refLabel({ aaaaa: a, bbbbb: b }, "bbbbb.t2"), "bbbbb.2");
+  assert.equal(refLabel({ aaaaa: a, bbbbb: b }, "bbbbb.t2"), "bbbbb.t2");
   const ticked = [{ id: "t1", text: "x", done: "2026-12-09" }, b[1]];
   assert.equal(checkTasks({ aaaaa: a, bbbbb: ticked }, ids, "2026-12-09").length, 0);
-  assert.equal(refLabel({ aaaaa: a, bbbbb: ticked }, "bbbbb.t2"), "bbbbb.1");
+  assert.equal(refLabel({ aaaaa: a, bbbbb: ticked }, "bbbbb.t2"), "bbbbb.t2", "the label must not move when a task above is ticked");
 });
 
 test("stable ids: a done or missing target, a self-reference, a duplicate and a bad shape all fail", () => {

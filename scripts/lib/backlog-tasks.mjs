@@ -39,10 +39,13 @@ export function resolveRef(tasks, ref) {
   return { item, task: task || null, n: task ? open.indexOf(task) + 1 : null };
 }
 
-// The label for the page and the terminal: a stable id is shown as the position it has today.
+// The label for the page and the terminal: the STABLE id, never the position it holds today.
+// Lutan, 2026-12-14: "a task id should remain with the task forever, even when it's closed". It used to
+// show the position among open tasks, so ticking one task renumbered every task after it and a number
+// quoted in a message went stale the moment anything was ticked. The id in the file is now what is read.
 export function refLabel(tasks, ref) {
   const r = resolveRef(tasks, ref);
-  return r.n ? `${r.item}.${r.n}` : String(ref);
+  return r.task ? `${r.item}.${r.task.id}` : String(ref);
 }
 
 export const stateLabel = (s) => (s.state === "decision" ? `decision · ${s.by || "?"}` : s.state);
