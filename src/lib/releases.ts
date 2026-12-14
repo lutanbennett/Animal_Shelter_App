@@ -78,6 +78,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 export const unreleased: ReleaseNote[] = [
   "The release email now carries your shelter's own logo, where you have set one. There is no new Thai wording.",
   "The Suppliers card works on its own again: someone holding it can see the supplier list, add, edit and archive a supplier, open its branches and pick its kinds of bill. When adding a Shelter Friend, a brand-new supplier is offered only to someone who also holds the Suppliers card. There is no new Thai wording.",
+  "Settings, Security: Add person now works for someone who already has a login, for instance because they work at another shelter on CooperJaidee. They are given access here with the role you choose, keep signing in as they do now, and no new password is made. Someone already in your list is pointed to their row instead. The new wording is in Thai too.",
 ];
 
 /** Newest first. */
