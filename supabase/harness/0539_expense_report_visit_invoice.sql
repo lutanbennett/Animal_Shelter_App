@@ -24,7 +24,7 @@ begin
   select v.id, v.resident_id into v_visit, v_res from clinic_visits v where v.shelter_id = v_shelter
      and not exists (select 1 from attachments a where a.owner_type = 'clinic_visit' and a.owner_id = v.id) limit 1;
   if v_visit is null then raise exception 'no clinic visit without attachments to use'; end if;
-  select id into v_kind from bill_kinds where shelter_id = v_shelter and key = 'veterinary';
+  select id into v_kind from bill_kinds where shelter_id = v_shelter and key = 'vet_appointment';
   if v_kind is null then select id into v_kind from bill_kinds where shelter_id = v_shelter limit 1; end if;
 
   -- The visit's invoice, and a doctor's report beside it that must never stand in for a receipt.
