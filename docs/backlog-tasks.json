@@ -2226,6 +2226,13 @@
    "blockedBy": "bdsln.t11",
    "text": "A Correct bills holder cannot see the photos on an old job bill",
    "detail": "Reported by the bill-maintenance stream (planner handover, edition 794). Goes with step 9: once the old tables are dropped, check whether the photo read still asks something Correct bills does not grant, and fix it by card, never by role."
+  },
+  {
+   "id": "t12",
+   "state": "buildable",
+   "since": "2026-12-14",
+   "text": "Rename the two stale bills menu labels: Other bills IS the one bill screen, and Utility bills is a report off the new lines",
+   "detail": "LUTAN, 2026-12-14, from production: 'the menu still lists Other Bills and Utilities Bills'. HE IS RIGHT THAT THEY READ AS OLD PATHS, AND THE CORRECTION MATTERS MORE THAN THE FIX: neither IS one. src/lib/menu/subject-menu.ts:19 puts /bills/list and /bills/utilities in that accordion group; /bills/list is THE ONE BILL SCREEN (routes.ts:637, its own comment says so) and is where the vet costs were re-entered by hand, while /bills/utilities is the by-month utility report read from the new bill lines (routes.ts:629). SO DO NOT REMOVE EITHER ENTRY - deleting them deletes the live bills screen, and step 9 (t11) is precisely the change that could do it by accident. WHAT IS ACTUALLY STALE: the labels and their dictionary keys, nav.billsGeneral ('Other bills') and nav.billsUtilities ('Utility bills'), both named after tables t11 is about to drop. Rename the keys as well as the text, in English and Thai, or the next reader draws the same wrong conclusion. Worth a release note: an Admin sees the menu wording change. NOT BLOCKED BY t9 or t11 - it is a label change and can go now."
   }
  ],
  "regst": [
@@ -2492,6 +2499,13 @@
    "since": "2026-12-14",
    "text": "Make a bill with no attachment of its own fall through to its linked visit's invoice, on Expenses and on the bill itself",
    "detail": "The read to change is expense_report's attachment subqueries (0534:56 for the file, 0534:57 for the count): today both ask only the bill's own attachments, so a visit bill re-entered by hand reads as having no receipt. The fall-through is to the visit named by the bill's line (bill_lines.clinic_visit_id), reading owner_type='clinic_visit' with purpose='bill', which is what loadBillPhotos already does for the visit page - reuse it rather than writing a second read. CHECK THE ROW-COUNT COST BEFORE SHIPPING: that subquery already runs PER ROW and is the first suspect in #expac.t7's UAT timeout, so adding a second correlated lookup to it may make a known performance fault worse. Measure on UAT's real volume, not on dev's handful. THREE THINGS TO GET RIGHT: (1) do not move or copy the file - the visit page's own Bills section must keep working, and it is what a doctor opens; (2) a clinic_visit row's deliberate null and 0 (0534:55,57) exist because that row is not a bill and must not claim a receipt - decide whether it should now show the visit's invoice too, or stay as it is; (3) the fall-through must be card-governed by whatever the Expenses attachment read already asks, not widened. Prove it by re-entering a cost on dev, then reading the Expenses row back and opening the file from it."
+  },
+  {
+   "id": "t2",
+   "state": "buildable",
+   "since": "2026-12-14",
+   "text": "Add a bill from the vet appointment page opens the Bills entry with the visit prefilled, not the visit's invoice upload",
+   "detail": "LUTAN, 2026-12-14, while entering the old vet costs: 'the vet visit add a bill is still a legitimate path but needs to open the Bills not the vet appointment invoices upload.' SO THE PATH STAYS - he is not asking for it to be removed; he is asking where it leads. TODAY: src/app/clinic-visits/[id]/page.tsx:215 renders BillPhotosSection with canAdd={canCorrect}, which uploads a photo onto the VISIT (owner_type clinic_visit, purpose bill). Under one bill path that is the old shape: it records a document and no money. TARGET: the control opens the bill entry screen (/bills/list, 'Enter a bill') with this visit already chosen, so what is created is a real bill with a line naming the animal and the visit, and the invoice attaches to the bill. The visit picker already exists (bill_visit_picker(), 0533), so the prefill is a parameter, not new machinery. THIS TASK AND t1 DIVIDE THE PROBLEM CLEANLY AND NEITHER NEEDS A FILE MOVED: new invoices go on the bill (here), old ones fall through from the bill to the visit (t1). TWO THINGS TO DECIDE WHEN BUILDING: whether the visit's existing Bills section becomes read-only (it must keep DISPLAYING the historical invoices either way - that view is what a doctor opens and t1 depends on it), and which card the control asks now that it leads to a bill entry rather than an upload - it must ask what the bill entry's own action asks, read from the same place, per CLAUDE.md's button rule."
   }
  ]
 }
