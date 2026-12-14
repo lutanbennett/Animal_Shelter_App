@@ -28,6 +28,7 @@ import { MUST_CHANGE_PASSWORD } from "@/lib/auth/password-change";
 import { normaliseName, withName } from "@/lib/auth/user-name";
 import { generateTemporaryPassword } from "@/lib/auth/temp-password";
 import { forgetWaitingAccessRequests } from "@/lib/status/access-requests";
+import { listAllUsers } from "@/lib/auth/access-requests";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { actingShelterId } from "@/lib/supabase/acting-shelter";
 import { createClient } from "@/lib/supabase/server";
@@ -129,8 +130,9 @@ function isUserNotFound(error: AuthError) {
   return error.code === "user_not_found" || error.status === 404;
 }
 
+/** temporaryPassword is null when the address already had a login (#acreq t3): that person signs in as before. */
 export type CreateUserState =
-  | ActionResult<{ success: string; temporaryPassword: string; email: string }>
+  | ActionResult<{ success: string; temporaryPassword: string | null; email: string }>
   | undefined;
 
 type GivableRole = { id: string; key: string; name: string; nameTh: string | null; shelterId: string; isAdmin: boolean };
@@ -226,7 +228,7 @@ export async function createUser(
     });
 
     if (error) {
-      if (error.code === "email_exists") return refuse(e.emailTaken);
+      if (error.code === "email_exists") return attachExistingLogin(admin, email, role, t, locale);
       if (error.code === "email_address_invalid" || error.code === "validation_failed") {
         return refuse(e.emailInvalid);
       }
@@ -251,6 +253,53 @@ export async function createUser(
       email,
     };
   }, { storedAs: () => refuse(e.secretShownOnce) });
+}
+
+/**
+ * Add person, for an address that already has a login (#acreq t3, docs/decisions/2026-12-13-add-person-existing-login.md): give that
+ * login a main role in THIS shelter instead of refusing. A person may hold access at several shelters, each with its own role (0443).
+ * No confirmation step (Lutan, 2026-12-13), and nothing about any other shelter is read out: not a count, not a name. The login's
+ * password, name and authenticator are left as they are; it signs in as before. A login that already has a row HERE (live or
+ * archived) is refused, because it is already in this shelter's list, where its role is changed or it is restored. Only a new
+ * row is ever inserted, so 0423's keep-an-admin guard (which fires on update or delete) has nothing to protect here.
+ */
+async function attachExistingLogin(
+  admin: ReturnType<typeof createAdminClient>,
+  email: string,
+  role: GivableRole,
+  t: T,
+  locale: Awaited<ReturnType<typeof getT>>["locale"],
+): Promise<NonNullable<CreateUserState>> {
+  const e = t.admin.security.errors;
+  const all = await listAllUsers(admin);
+  if (all.error) return unexpectedFailure("security.createUser", all.error, t.common.somethingWentWrong);
+  const wanted = email.toLowerCase();
+  const login = all.users.find((u) => u.email?.toLowerCase() === wanted);
+  // GoTrue said the address exists; if the list disagrees, say so rather than guess.
+  if (!login) return unexpectedFailure("security.createUser", "email_exists but no login found by address", t.common.somethingWentWrong);
+
+  const { data: here, error: readError } = await admin
+    .from("user_roles")
+    .select("user_id")
+    .eq("user_id", login.id)
+    .eq("shelter_id", role.shelterId)
+    .limit(1);
+  if (readError) return unexpectedFailure("security.createUser", readError, t.common.somethingWentWrong);
+  if ((here ?? []).length > 0) return refuse(e.alreadyHere);
+
+  const { data: { user: grantor } } = await (await createClient()).auth.getUser();
+  const { error } = await admin
+    .from("user_roles")
+    .insert({ user_id: login.id, is_main: true, granted_by: grantor?.id ?? null, ...roleColumns(role) });
+  if (error) {
+    // Two presses at once: the other one added the row.
+    if (error.code === "23505") return refuse(e.alreadyHere);
+    return unexpectedFailure("security.createUser", error, t.common.somethingWentWrong);
+  }
+  // The same as approving a request for this login: an Admin role opens the first authenticator set-up.
+  await openSetupForNewAdmin(login.id, role);
+  revalidateSecurity();
+  return { ok: true, success: t.admin.security.attachedExisting(email, roleOptionLabel(t, locale, role)), temporaryPassword: null, email };
 }
 
 /**
@@ -395,8 +444,11 @@ export async function removeExtraRole(userId: string, roleKey: string, requestId
     if (!(await userInActingShelter(userId))) return refuse(t.admin.security.errors.userNotFound);
     const role = await givableRole(roleKey).then((r) => r ?? null);
     const admin = createAdminClient();
-    // A role retired since it was given can still be taken off, so look the id up without the live filter.
-    const { data: found } = await admin.from("roles").select("id").eq("key", roleKey).maybeSingle();
+    // A role retired since it was given can still be taken off, so look the id up without the live filter, but in THIS shelter only
+    // (#rmxrl): roles are per shelter, so two shelters may hold the same key. No acting shelter is a refusal, never an unscoped query.
+    const shelterId = await actingShelterId();
+    if (!shelterId) return refuse(t.admin.security.errors.invalidRole);
+    const { data: found } = await admin.from("roles").select("id").eq("shelter_id", shelterId).eq("key", roleKey).maybeSingle();
     const roleId = role?.id ?? (found?.id as string | undefined);
     if (!roleId) return refuse(t.admin.security.errors.invalidRole);
     const { data, error } = await admin
@@ -700,10 +752,13 @@ export async function dismissAccessRequest(userId: string, requestId: string | n
     if (await isCurrentUser(userId)) return refuse(e.cantDeleteOwnAccount);
 
     const admin = createAdminClient();
+    // Any role ANYWHERE means this is not an access request. limit(1): a login may now hold rows at several shelters, and
+    // maybeSingle() on two rows is an error, which would report "something went wrong" instead of the refusal below.
     const { data: role, error: roleError } = await admin
       .from("user_roles")
       .select("user_id")
       .eq("user_id", userId)
+      .limit(1)
       .maybeSingle();
     if (roleError) return unexpectedFailure("security.dismissAccessRequest", roleError, t.common.somethingWentWrong);
     if (role) return refuse(e.alreadyHasAccess);

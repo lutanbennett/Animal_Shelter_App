@@ -77,7 +77,8 @@ export function CreateUserForm({ roles }: { roles: RoleOption[] }) {
       {state?.ok && (
         <>
           <p className="w-full text-sm text-success">{state.success}</p>
-          <TemporaryPasswordNotice email={state.email} password={state.temporaryPassword} />
+          {/* null when the address already had a login (#acreq t3): no password was made. */}
+          {state.temporaryPassword && <TemporaryPasswordNotice email={state.email} password={state.temporaryPassword} />}
         </>
       )}
     </form>
