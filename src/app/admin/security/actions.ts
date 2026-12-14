@@ -18,6 +18,7 @@ import { hasAdminRole } from "@/lib/auth/require-admin";
 import {
   APPROVED_FACTOR,
   SETUP_OPEN_UNTIL,
+  appMetadataAfterGrant,
   hasTwoStep,
   isVerifiedTotp,
   newLoginSetupWindow,
@@ -63,14 +64,26 @@ function revalidateSecurity() {
  * enrol on their next visit to Security, and nobody holding only a password
  * can before then. Best effort — the role is already granted, and Allow
  * set-up does the same later.
+ *
+ * Whether the role opens a window is grantSetupWindow()'s answer (roles.is_admin, never a key), the same rule
+ * createUser uses. A login that already has a trusted authenticator gets none (#grwin, 2026-12-14). The window is
+ * merged into the login's existing app_metadata, so nothing else there moves and an approved factor is never
+ * cleared: resetTwoStep and Allow set-up are the only things that clear one.
  */
 async function openSetupForNewAdmin(userId: string, role: GivableRole) {
-  if (!role.isAdmin) return;
+  // Asked with enrolled=false first only to skip the reads for a role that opens nothing; the real answer is below.
+  if (appMetadataAfterGrant({}, role, false) === null) return;
   // Only a login of the acting shelter (role.shelterId is the acting shelter's): never open set-up on another shelter's login.
   if (!(await userInActingShelter(userId))) return;
-  const { error } = await createAdminClient().auth.admin.updateUserById(userId, {
-    app_metadata: { [SETUP_OPEN_UNTIL]: setupWindowEnd() },
-  });
+  const admin = createAdminClient();
+  const { data, error: readError } = await admin.auth.admin.getUserById(userId);
+  if (readError || !data.user) {
+    console.error("[security.openSetupForNewAdmin]", readError ?? "no login");
+    return;
+  }
+  const next = appMetadataAfterGrant(data.user.app_metadata, role, trustedTotpFactors(data.user).length > 0);
+  if (next === null) return;
+  const { error } = await admin.auth.admin.updateUserById(userId, { app_metadata: next });
   if (error) console.error("[security.openSetupForNewAdmin]", error);
 }
 

@@ -2,7 +2,7 @@ import type { Factor, User } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { getAppEnv } from "@/lib/app-env";
 import { safeNextPath } from "@/lib/auth/next-path";
-import { SETUP_OPEN_UNTIL, SETUP_WINDOW_MS, newLoginSetupWindow, setupWindowEnd } from "./setup-window";
+import { SETUP_OPEN_UNTIL, SETUP_WINDOW_MS, appMetadataAfterGrant, grantSetupWindow, newLoginSetupWindow, setupWindowEnd } from "./setup-window";
 
 /**
  * 2-step verification for Settings → Security (docs/decisions.md,
@@ -44,7 +44,7 @@ export function stepUpDestination(next: string | null | undefined, fallback: str
  * developer's script. Both live in app_metadata, which only the service
  * role can write.
  */
-export { SETUP_OPEN_UNTIL, SETUP_WINDOW_MS, newLoginSetupWindow, setupWindowEnd };
+export { SETUP_OPEN_UNTIL, SETUP_WINDOW_MS, appMetadataAfterGrant, grantSetupWindow, newLoginSetupWindow, setupWindowEnd };
 /** The one authenticator app Security accepts for this login. */
 export const APPROVED_FACTOR = "two_step_factor";
 /**
