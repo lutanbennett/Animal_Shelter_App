@@ -105,6 +105,7 @@ export const WRAPPED_WRITE_PATHS = [
   "/admin/procedure-types",
   "/platform",
   "/platform/content",
+  "/platform/uat-refresh",
   "/admin/recent-changes",
   "/admin/role-draft",
   "/admin/security",
