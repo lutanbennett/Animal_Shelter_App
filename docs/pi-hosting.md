@@ -447,10 +447,17 @@ and nobody can reach it because the network gear died. That much is proven.
 runs out is still unknown, and an impression of "plenty left" afterwards is weak evidence here, since
 this unit's `battery.charge` was shown on 2026-12-01 to read about 35 points optimistic under load.
 
-**Neither cut left a voltage curve**, because the watcher that writes one is still not installed (see
-the reading above). The 13 December cut was exactly the event the section below is waiting for, and
-it went unrecorded. **Until `ups-shutdown` is running, every cut is a missed measurement** — and the
-only backstop is NUT's own trigger, armed on the charge reading already known to be wrong.
+**Neither cut left a voltage curve, and that is a consequence of a decision rather than an oversight.**
+Lutan ruled on 2026-12-01 (`#upsdn`, closed) that the watcher stays **uninstalled**: the Pi is held to be
+protected by `nut-monitor`, and `ups-shutdown` would cut power after 90 minutes whatever the voltage.
+**Do not install it, and do not put that ruling to him again.** What follows is simply that no cut will
+ever leave a curve while that stands, so the floor below cannot be set from this pack.
+
+**One thing in that ruling is worth settling, and it is `#upsgp`, not a reopening of `#upsdn`.** The same
+closing note gives `nut-monitor` as the protection and then says NUT's own 10% trigger *"fires too late or
+never"*, because the charge reading it watches was measured ~35 points optimistic under load. Both cannot
+be true. **Neither real cut tested it**, since neither came near the floor. `#upsgp` asks what would
+actually fire, without waiting for a long outage.
 
 **A note on reported durations.** The 13 December cut was first reported as about four hours. The
 journal says 38 minutes, and the journal is what the machine experienced; the longer figure may well
@@ -469,7 +476,7 @@ sudo systemctl daemon-reload && sudo systemctl restart ups-shutdown
 `UPS_SHUTDOWN_VOLTS` (23.5), `UPS_WARN_VOLTS` (24.3), `UPS_SHUTDOWN_MINUTES` (90),
 `UPS_WARN_MINUTES` (60), `UPS_POLL_SECONDS` (20).
 
-**What is actually on the Pi (read 2026-12-01, re-read 2026-12-14, `#upsbk`).** This watcher is **STILL not installed**: the block below has not been run, so `systemctl status ups-shutdown` answers `not-found` and that reading is true. `ups-shutdown.service` is the name it will have once it is. Do not read `ups-monitor.service` instead: that is Debian’s old NUT name, shipped **masked** (a link to `/dev/null`, so it can never start), and it is not this watcher. What runs today is NUT itself: `nut-driver@ups`, `nut-server` and `nut-monitor` (also called `upsd` and `upsmon`). `docs/decisions/2026-12-01-ups-backstop-read.md` has the detail.
+**What is actually on the Pi (read 2026-12-01, re-read 2026-12-14, `#upsbk`).** This watcher is **not installed, and that is Lutan's decision of 2026-12-01 (`#upsdn`), not a job anyone is waiting to do**: the block below has deliberately not been run, so `systemctl status ups-shutdown` answers `not-found` and that reading is true. `ups-shutdown.service` is the name it will have once it is. Do not read `ups-monitor.service` instead: that is Debian’s old NUT name, shipped **masked** (a link to `/dev/null`, so it can never start), and it is not this watcher. What runs today is NUT itself: `nut-driver@ups`, `nut-server` and `nut-monitor` (also called `upsd` and `upsmon`). `docs/decisions/2026-12-01-ups-backstop-read.md` has the detail.
 
 ### One-time setup (Lutan, on the Pi)
 
