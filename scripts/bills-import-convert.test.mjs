@@ -476,3 +476,71 @@ test("tally: quarantined and no-name map entries carry no supplier name, so thei
   const text = tallyLines(r.stat, reviewSheets(r.billsOf), r.supplierCount, r.rec).join("\n");
   assert.match(text, /written more than one way: 1 shops; 1 bills written other than the commonest way, of 2 bills at those shops/);
 });
+
+import { readRules, deadMapRows, mapCheckLines, DISPOSITION_LABEL } from "./bills-import-convert.mjs";
+const rulesFile = (rules) => {
+  const f = join(mkdtempSync(join(tmpdir(), "bills-rules-")), "r.json");
+  writeFileSync(f, typeof rules === "string" ? rules : JSON.stringify(rules));
+  return f;
+};
+
+test("description rules: read from the private file, /source/flags patterns, location optional, anything unreadable refused (#blimp t41)", () => {
+  const [a, b] = readRules(rulesFile([{ when: { location: "Market", description: "/rice|grain/i" }, supplier: "Grain Co", bills: 4 }, { when: { description: "fish" }, supplier: "Fish Co" }]));
+  assert.deepEqual([a.location, a.supplier, a.listed, a.description.test("RICE sack")], ["Market", "Grain Co", 4, true]);
+  assert.deepEqual([b.location, b.listed, b.description.test("dried fish")], [null, null, true]);
+  assert.deepEqual(readRules(undefined), []);
+  for (const [rules, re] of [["{nope", /not JSON/], [{}, /JSON array/], [[{ when: { description: "x" }, supplier: "S", kind: "Food" }], /"kind"; a rule holds only/], [[{ when: { location: "L" }, supplier: "S" }], /needs a "description"/], [[{ when: { description: "x" } }], /needs a "supplier"/], [[{ when: { description: "x", location: " " }, supplier: "S" }], /when.location/], [[{ when: { description: "/(/" }, supplier: "S" }], /not a pattern/], [[{ when: { description: "x" }, supplier: "(No name on receipt)" }], /belongs in the map/]]) {
+    assert.throws(() => readRules(rulesFile(rules)), re);
+  }
+});
+
+test("description rules: asked before the map, at their location only; the report counts what they named and what the pattern matches anywhere", () => {
+  const row = (desc, loc, amt = "100.00", cat = "Food supplies") => ["03/02/2026", "", cat, desc, loc, amt];
+  const rows = [HEAD, row("rice 5kg", "Market"), row("Rice again", "Market", "50.50"), row("soap", "Market"), row("rice", "Elsewhere"), row("rice", "Named shop"), row("rice bill", "Market", "10.00", "Bills")];
+  const suppliers = new Map([["Market", { quarantine: true }], ["Named shop", { name: "Named shop", location: "" }]]);
+  const rules = readRules(rulesFile([{ when: { location: "Market", description: "/rice/i" }, supplier: "Grain Co", bills: 9 }]));
+  const r = convert(rows, { suppliers, rules, properties: [[/Market/, "Farm"]] });
+  assert.deepEqual(r.out.slice(1).map((o) => o[3]), ["Grain Co", "Grain Co", "", "", "Named shop", ""]);
+  assert.match(r.out[3][8], /Supplier: Market/, "an unmatched row at the rule's location keeps its text in the note");
+  const g = r.rec.general;
+  assert.deepEqual([g.named.bills, g.quarantined.bills, g.open.bills], [3, 1, 1]);
+  assert.deepEqual(r.ruleHits[0], { bills: 2, satang: 15050, anywhere: 4, anywhereSatang: 35050, listed: 9 });
+  const text = mapCheckLines(r.ruleHits, r.deadRows).join("\n");
+  assert.match(text, /rule 1: named 2 general bills, 150\.50 THB, at its location; the rules file says 9/);
+  assert.match(text, /matches 4 general bills, 350\.50 THB, at any location/);
+  assert.doesNotMatch(text, /Grain|Market|rice/i, "no supplier, location or description reaches the report");
+  // Left without a location, the same rule names every match: the scope is the file's to say, not the script's.
+  const anywhere = convert(rows, { suppliers, rules: readRules(rulesFile([{ when: { description: "/rice/i" }, supplier: "Grain Co" }])), properties: [[/Market/, "Farm"]] });
+  assert.equal(anywhere.ruleHits[0].bills, 4);
+  assert.match(mapCheckLines([], []).join("\n"), /description rules: none given/);
+});
+
+test("a named map row whose location is on no row of the file is reported with the map's own count; --only does not make a live row look dead", () => {
+  const dir = mkdtempSync(join(tmpdir(), "bills-dead-"));
+  const f = join(dir, "m.csv");
+  writeFileSync(f, "location,bills,supplier name,supplier location,disposition\nShop A,3,Shop A,,\nGone,24,Ghost Shop,,\nQ,2,,,quarantine\nPower Co,1,Power Co,,\n");
+  const suppliers = readSupplierMap(f);
+  assert.deepEqual([...suppliers.keys()], ["Shop A", "Gone", "Q", "Power Co"], "the listed counts ride beside the map, not in it");
+  const rows = [...rowsFor("Shop A"), ["03/02/2026", "", "Bills", "Electricity (Feb 2026)", "Power Co", "10.00"]];
+  const r = convert(rows, { suppliers, only: "general" });
+  assert.deepEqual(r.deadRows, [{ text: "Gone", listed: 24 }]);
+  assert.deepEqual(deadMapRows(new Map([["X", { name: "X" }]]), new Set(["X"])), []);
+  const text = mapCheckLines([], r.deadRows).join("\n");
+  assert.match(text, /WARNING: named map rows whose location is on no row of this file: 1 \(24 bills by the map's own count\)/);
+  assert.doesNotMatch(text, /Gone|Ghost/);
+});
+
+test("review sheet: quarantined and no-name entries are labelled by disposition, last, with no account, and every bill is still on the sheet (#blimp t43)", () => {
+  const suppliers = mapOf(["Shop A", "Shop A", ""], ["Shop B", "Shop B", "North"]);
+  for (const t of ["Q1", "Q2"]) suppliers.set(t, { quarantine: true });
+  suppliers.set("N1", { noName: true });
+  const r = convert(rowsFor("Shop A", "Shop B", "Q1", "Q1", "Q2", "Q2", "Q2", "N1"), { suppliers });
+  const review = reviewSheets(r.billsOf);
+  assert.deepEqual(review.suppliers.map((s) => [s.name, s.bills]), [["Shop A", 1], ["Shop B", 1], [DISPOSITION_LABEL.quarantine, 5], [DISPOSITION_LABEL.noName, 1]]);
+  assert.equal(review.suppliers.reduce((n, s) => n + s.bills, 0), 8, "the sheet accounts for every general bill the map answered");
+  assert.ok(review.suppliers.every((s) => s.name), "no nameless supplier row");
+  const q = review.locations.find((l) => l.name === DISPOSITION_LABEL.quarantine);
+  assert.deepEqual([q.account, q.writtenAs], ["", ["Q1", "Q2"]]);
+  const text = tallyLines(r.stat, review, r.supplierCount, r.rec).join("\n");
+  assert.match(text, /written more than one way: 0 shops/, "a disposition label is not a shop respelt");
+});

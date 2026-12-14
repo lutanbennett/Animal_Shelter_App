@@ -2,7 +2,7 @@
 /**
  * Turn the shelter's hand-kept receipts spreadsheet into the file Bills -> Import accepts (#bcats, #blimp).
  *
- *   node scripts/bills-import-convert.mjs <their.csv> <out.csv> [--suppliers map.csv] [--places map.csv] [--dates undated.csv] [--only general|utility]
+ *   node scripts/bills-import-convert.mjs <their.csv> <out.csv> [--suppliers map.csv] [--rules rules.json] [--places map.csv] [--dates undated.csv] [--only general|utility]
  *
  * --only writes one of the two uploads (shop and vet bills = general, utility bills = utility); absent = both, as before.
  * Rows of the other kind are left out of every output and counted as held back in the report (the 2026-12-11 two-upload split).
@@ -34,6 +34,12 @@
  *
  * The supplier map may carry a "disposition" column: "quarantine" (looked at; a person will tag it in the queue) or
  * "no-name-on-the-receipt" (looked at; the receipt has no name, the same as the (no name on receipt) marker). Blank = as before.
+ *
+ * --rules is the PRIVATE supplier description rules file (#blimp t41): a JSON array of { "when": { "location", "description" }, "supplier" }.
+ * A general bill whose Location is exactly "location" and whose Description matches "description" (a /source/flags pattern, as --places
+ * reads them) is named "supplier", BEFORE the map is asked. "location" left out = any location. An optional "bills" is the author's own
+ * count, reported beside what the rule actually matched; any other key is refused. Read by readRules(); no rule lives in this script.
+ * The report says, per rule, what it matched at its location and what its description matches anywhere, so the scope can be judged.
  *
  * --places is the PRIVATE file of the shelter's own properties (#blimp t37): columns "pattern", "address-derived property" and,
  * optionally, "place name to use" (readPlaces). No address is kept in this public script. Without it a run that includes utility
@@ -291,12 +297,15 @@ export function readSupplierMap(path) {
   const [cFound, cName, cLoc] = ["location", "supplier name", "supplier location"].map(idx);
   // Optional, so a map written before the branch columns existed still reads: the number printed on the receipt, and the district.
   const opt = (n) => head.map((h) => h.trim().toLowerCase()).indexOf(n);
-  const [cCode, cSub, cKind, cDisp] = [opt("branch code"), opt("suburb"), opt("kind"), opt("disposition")];
+  const [cCode, cSub, cKind, cDisp, cBills] = [opt("branch code"), opt("suburb"), opt("kind"), opt("disposition"), opt("bills")];
+  /** The map's own "bills" column, per location text: what the map was written against, for deadMapRows(). Beside the map, not in it. */
+  map.listed = new Map();
   /** supplier name (lower case) -> the kind on its first row: every spelling of one supplier must say the same. */
   const kindOf = new Map();
   for (const r of rest) {
     const name = r[cName]?.trim();
     const loc = r[cLoc]?.trim() ?? "";
+    if (r[cFound] && cBills >= 0 && /^\d+$/.test(r[cBills]?.trim() ?? "")) map.listed.set(r[cFound], Number(r[cBills].trim()));
     const disposition = (cDisp >= 0 ? r[cDisp]?.trim().toLowerCase() : "") ?? "";
     if (disposition && !DISPOSITIONS.includes(disposition)) throw new Error(`${path}: "${r[cFound]}" has disposition "${disposition}"; it must be blank, ${DISPOSITIONS.join(" or ")}`);
     if (disposition && name && !isNoNameMarker(name)) throw new Error(`${path}: "${r[cFound]}" has a supplier name and disposition "${disposition}"; a named row takes no disposition`);
@@ -332,6 +341,50 @@ const isNoNameMarker = (v) => v.trim().toLowerCase() === NO_NAME_MARKER;
 /** The account string the importer matches. Branch code left out on purpose: see the decision file. */
 export const composeAccount = ({ name, location, code, suburb }) => (location ? branchLabel(name, location, code || null, suburb || null) : name);
 
+const RULE_KEYS = ["when", "supplier", "bills"];
+/**
+ * The private supplier description rules (#blimp t41). Returns [{ location (null = any), description: RegExp, supplier, listed }].
+ * Refuses a rule it cannot read rather than skipping it: a rule silently ignored leaves its bills quarantined and nobody knows why.
+ */
+export function readRules(path) {
+  if (!path) return [];
+  let list;
+  try {
+    list = JSON.parse(readFileSync(path, "utf8").replace(/^\uFEFF/, ""));
+  } catch (e) {
+    throw new Error(`${path}: not JSON (${e.message})`);
+  }
+  if (!Array.isArray(list)) throw new Error(`${path}: must be a JSON array of rules`);
+  return list.map((rule, i) => {
+    const at = `${path}: rule ${i + 1}`;
+    if (!rule || typeof rule !== "object") throw new Error(`${at} is not an object`);
+    const extra = Object.keys(rule).filter((k) => !RULE_KEYS.includes(k));
+    if (extra.length) throw new Error(`${at} has ${extra.map((k) => `"${k}"`).join(", ")}; a rule holds only ${RULE_KEYS.join(", ")}`);
+    const { when, supplier, bills } = rule;
+    if (!when || typeof when.description !== "string" || !when.description.trim()) throw new Error(`${at}: "when" needs a "description" pattern`);
+    if (when.location !== undefined && (typeof when.location !== "string" || !when.location.trim())) throw new Error(`${at}: "when.location" must be the Location text, or left out for any location`);
+    if (typeof supplier !== "string" || !supplier.trim()) throw new Error(`${at}: needs a "supplier" name`);
+    if (isNoNameMarker(supplier)) throw new Error(`${at}: a rule names a supplier; ${NO_NAME_MARKER} belongs in the map`);
+    let description;
+    try {
+      description = patternOf(when.description);
+    } catch (e) {
+      throw new Error(`${at}: "when.description" is not a pattern (${e.message})`);
+    }
+    return { location: when.location?.trim() ?? null, description, supplier: supplier.trim(), listed: Number.isInteger(bills) ? bills : null };
+  });
+}
+
+/**
+ * Named map rows whose location text is on no row of the file, so they name nothing (#blimp t41): [{ text, listed }].
+ * Checked against every row read, the held-back kind included, so --only does not make a live row look dead.
+ */
+export function deadMapRows(suppliers, allLocations) {
+  const dead = [];
+  for (const [text, m] of suppliers) if (m.name && !allLocations.has(text.trim())) dead.push({ text, listed: suppliers.listed?.get(text) ?? null });
+  return dead;
+}
+
 /**
  * The VAT a receipt STATES in its description ("... + VAT 7% 74.77 = 1,144.00", "... + VAT 74.77"): the figure that follows the word,
  * with the rate skipped. A figure must carry its two decimals, so "+ VAT 7 = 1000.00" (a rate, no amount) and "VAT; paid by QR" read
@@ -345,7 +398,7 @@ export function statedVat(description) {
 /** Baht text -> whole satang, so totals add exactly. */
 const satang = (amount) => Math.round(Number(amount) * 100);
 
-export function convert(rows, { suppliers = new Map(), places = new Map(), properties = [], only, dates = new Map() } = {}) {
+export function convert(rows, { suppliers = new Map(), rules = [], places = new Map(), properties = [], only, dates = new Map() } = {}) {
   if (only !== undefined && only !== "general" && only !== "utility") throw new Error(`--only takes general or utility, not "${only}"`);
   const header = rows[0].map((h) => h.trim());
   const col = (name) => {
@@ -373,6 +426,11 @@ export function convert(rows, { suppliers = new Map(), places = new Map(), prope
   const stat = { byCategory: {}, named: 0, noName: 0, untagged: 0, read: 0, dropped: 0, emitted: 0, utility: 0, general: 0, byKind: {}, byDate: {}, covers: {}, problems: {}, unplacedProperty: 0, heldBack: 0, noSupplierName: 0, kindFromSupplier: 0, totalRows: 0, supplierKinds: {}, vat: { stated: 0, agrees: 0, differs: 0, impossible: 0 }, split: { bills: 0, lines: 0, priced: 0, unpriced: 0, utility: 0, hist: {} } };
   const bump = (o, k) => (o[k] = (o[k] ?? 0) + 1);
   const supplierCount = new Map();
+  /** Bills the MAP decided, per location text: supplierCount less the bills a description rule named first (#blimp t43). */
+  const mapCount = new Map();
+  /** Per rule: what it named (bills, satang), and what its description matches on any general row, for the report (#blimp t41). */
+  const ruleHits = rules.map((rule) => ({ bills: 0, satang: 0, anywhere: 0, anywhereSatang: 0, listed: rule.listed }));
+  const allLocations = new Set();
   const placeCount = new Map();
 
   rows.slice(1).forEach((r, i) => {
@@ -381,6 +439,7 @@ export function convert(rows, { suppliers = new Map(), places = new Map(), prope
     if (r.every((c) => !c.trim())) return void stat.dropped++;
     if (r.some((c) => c.trim().toUpperCase() === "TOTAL")) return void (stat.totalRows++, stat.dropped++);
     const get = (c) => (r[c] ?? "").trim();
+    if (get(cLoc)) allLocations.add(get(cLoc));
     if (only && (get(cCat) === "Bills" ? "utility" : "general") !== only) return void stat.heldBack++;
     const problem = (why) => {
       bump(stat.problems, why);
@@ -453,7 +512,20 @@ export function convert(rows, { suppliers = new Map(), places = new Map(), prope
       if (!kind) return void problem(`category "${category}" is not one of their nine`), void stat.dropped++;
       if (location) {
         supplierCount.set(location, (supplierCount.get(location) ?? 0) + 1);
-        const m = suppliers.get(location);
+        // A description rule is asked before the map: it names a supplier the location text alone cannot (#blimp t41).
+        const cents = amount ? satang(amount) : 0;
+        let ruled = -1;
+        rules.forEach((rule, k) => {
+          if (!rule.description.test(description)) return;
+          ruleHits[k].anywhere++;
+          ruleHits[k].anywhereSatang += cents;
+          if (ruled < 0 && (rule.location === null || rule.location === location)) ruled = k;
+        });
+        if (ruled >= 0) {
+          ruleHits[ruled].bills++;
+          ruleHits[ruled].satang += cents;
+        } else mapCount.set(location, (mapCount.get(location) ?? 0) + 1);
+        const m = ruled >= 0 ? { name: rules[ruled].supplier, location: "" } : suppliers.get(location);
         if (m?.noName) noName = true;
         else if (m?.quarantine) quarantined = true;
         else account = m ? composeAccount(m) : "";
@@ -508,7 +580,7 @@ export function convert(rows, { suppliers = new Map(), places = new Map(), prope
     if (supplierSide && dateOutcome === "open") add(rec.bothSides, cents);
   });
   for (const line of dates.keys()) if (!seenDateLines.has(line)) throw new Error(`--dates: line ${line} is not a row this file imports; the undated sheet is from another file`);
-  return { out, noNameFlags, vats, billLines, unplaced, undated, rec, stat, supplierCount, placeCount, billsOf: supplierBills(supplierCount, suppliers) };
+  return { out, noNameFlags, vats, billLines, unplaced, undated, rec, stat, supplierCount, placeCount, ruleHits, deadRows: deadMapRows(suppliers, allLocations), billsOf: supplierBills(mapCount, suppliers, rules, ruleHits) };
 }
 
 // ---- what the Location column held -------------------------------------------------------------------------------------
@@ -532,13 +604,25 @@ export function classifyLocation(text) {
   return "shop";
 }
 
-/** Bills per filled supplier-map entry, for the review sheets. */
-function supplierBills(supplierCount, suppliers) {
+/** What a review row is called when the map answered with a disposition, not a supplier (#blimp t43). */
+export const DISPOSITION_LABEL = { quarantine: "(quarantined)", noName: NO_NAME_MARKER };
+/**
+ * Bills per filled supplier-map entry, and per description rule, for the review sheets. A quarantined or no-name entry has no
+ * supplier name, so it is LABELLED by its disposition (#blimp t43): one row each, so the sheet still accounts for every bill, and
+ * never one nameless supplier holding both. A rule's bills are written as "<location> (description rule)".
+ */
+function supplierBills(mapCount, suppliers, rules = [], ruleHits = []) {
   const rows = [];
-  for (const [text, n] of supplierCount) {
+  for (const [text, n] of mapCount) {
     const m = suppliers.get(text);
-    if (m) rows.push({ text, bills: n, name: m.name, location: m.location, code: m.code ?? "", suburb: m.suburb ?? "" });
+    if (!m) continue;
+    const disposition = m.quarantine ? "quarantine" : m.noName ? "noName" : null;
+    if (disposition) rows.push({ text, bills: n, name: DISPOSITION_LABEL[disposition], location: "", code: "", suburb: "", disposition });
+    else rows.push({ text, bills: n, name: m.name, location: m.location, code: m.code ?? "", suburb: m.suburb ?? "" });
   }
+  rules.forEach((rule, k) => {
+    if (ruleHits[k]?.bills) rows.push({ text: `${rule.location ?? "any location"} (description rule)`, bills: ruleHits[k].bills, name: rule.supplier, location: "", code: "", suburb: "" });
+  });
   return rows;
 }
 
@@ -552,16 +636,18 @@ export function reviewSheets(rows) {
   for (const r of rows) {
     // A receipt's branch code is the branch's identity: two codes under one name are two shops, whatever the location text says.
     const key = JSON.stringify([r.name, r.location, r.code ?? ""]);
-    const p = pairs.get(key) ?? { name: r.name, location: r.location, code: r.code ?? "", suburb: r.suburb ?? "", bills: 0, writtenAs: [], commonest: 0 };
+    const p = pairs.get(key) ?? { name: r.name, location: r.location, code: r.code ?? "", suburb: r.suburb ?? "", ...(r.disposition ? { disposition: r.disposition } : {}), bills: 0, writtenAs: [], commonest: 0 };
     p.bills += r.bills;
     p.writtenAs.push(r.text);
     p.commonest = Math.max(p.commonest, r.bills);
     pairs.set(key, p);
   }
-  const locations = [...pairs.values()].sort((a, b) => b.bills - a.bills || a.name.localeCompare(b.name) || a.location.localeCompare(b.location));
+  // A disposition row is not a supplier: it sorts after every real one, so the suppliers to check come first.
+  const order = (a, b) => !!a.disposition - !!b.disposition || b.bills - a.bills || a.name.localeCompare(b.name);
+  const locations = [...pairs.values()].sort((a, b) => order(a, b) || a.location.localeCompare(b.location));
   const sup = new Map();
   for (const p of locations) {
-    const s = sup.get(p.name) ?? { name: p.name, bills: 0, spellings: 0, locations: 0, respelt: false, offSpelling: 0 };
+    const s = sup.get(p.name) ?? { name: p.name, ...(p.disposition ? { disposition: p.disposition } : {}), bills: 0, spellings: 0, locations: 0, respelt: false, offSpelling: 0 };
     s.bills += p.bills;
     s.spellings += p.writtenAs.length;
     s.locations += 1;
@@ -572,8 +658,8 @@ export function reviewSheets(rows) {
     sup.set(p.name, s);
   }
   return {
-    suppliers: [...sup.values()].sort((a, b) => b.bills - a.bills || a.name.localeCompare(b.name)),
-    locations: locations.map(({ commonest, ...p }) => ({ ...p, account: composeAccount(p), writtenAs: [...p.writtenAs].sort() })),
+    suppliers: [...sup.values()].sort(order),
+    locations: locations.map(({ commonest, ...p }) => ({ ...p, account: p.disposition ? "" : composeAccount(p), writtenAs: [...p.writtenAs].sort() })),
   };
 }
 
@@ -612,7 +698,7 @@ export function tallyLines(stat, review, supplierCount, rec) {
   const shapes = Object.entries(rec.undatedShape).sort((a, b) => b[1] - a[1]);
   const undated = shapes.reduce((n, [, c]) => n + c, 0);
   // A quarantined or no-name map entry has no supplier name: its texts are not one shop spelt many ways.
-  const respelt = review.suppliers.filter((s) => s.respelt && s.name);
+  const respelt = review.suppliers.filter((s) => s.respelt && s.name && !s.disposition);
   const translated = CATEGORIES_WE_TRANSLATE.map((c) => [c, stat.byCategory[c] ?? 0]);
   return [
     "",
@@ -634,6 +720,25 @@ export function tallyLines(stat, review, supplierCount, rec) {
     `  utility address that cannot be placed: ${stat.unplacedProperty} bills`,
     `  category names our kind list spells differently, translated by us: ${translated.map(([c, n]) => `"${c}" ${n}`).join(", ")} (${translated.reduce((n, [, c]) => n + c, 0)} bills)`,
   ];
+}
+
+/**
+ * What the description rules matched and which named map rows name nothing (#blimp t41). Counts and totals only: no supplier,
+ * location or description is printed, so this is safe to quote.
+ */
+export function mapCheckLines(ruleHits, deadRows) {
+  const lines = ["", "Supplier description rules and the map (counts only)", ""];
+  if (!ruleHits.length) lines.push("  description rules: none given (--rules)");
+  ruleHits.forEach((h, k) => {
+    lines.push(`  rule ${k + 1}: named ${h.bills} general bills, ${baht(h.satang)} THB, at its location${h.listed != null ? `; the rules file says ${h.listed}` : ""}`);
+    lines.push(`    its description pattern matches ${h.anywhere} general bills, ${baht(h.anywhereSatang)} THB, at any location`);
+  });
+  if (!deadRows.length) lines.push("  named map rows whose location is on no row of this file: none");
+  else {
+    const listed = deadRows.reduce((n, d) => n + (d.listed ?? 0), 0);
+    lines.push(`  WARNING: named map rows whose location is on no row of this file: ${deadRows.length} (${listed} bills by the map's own count). They name nothing; correct or delete them in the map.`);
+  }
+  return lines;
 }
 
 /** The undated sheet's header: the first eight are the row as written, the last is the person's. */
@@ -661,7 +766,7 @@ export function reconciliationLines(rec) {
     `the file: ${f.bills} bills, ${baht(f.satang)} THB`,
     "",
     `General bills: ${generalBills}`,
-    row("named (a supplier from the map)", g.named),
+    row("named (a supplier from the map or a description rule)", g.named),
     row("no name on the receipt (looked at; settled, out of the queue)", g.noName),
     row("quarantined (looked at; a person tags it in the queue)", g.quarantined),
     row("still open (no answer in the map yet)", g.open),
@@ -689,14 +794,15 @@ if (process.argv[1]?.endsWith("bills-import-convert.mjs")) {
   const files = args.filter((a, i) => !a.startsWith("--") && !args[i - 1]?.startsWith("--"));
   const onlyArg = flag("--only");
   if (files.length !== 2 || (onlyArg !== undefined && onlyArg !== "general" && onlyArg !== "utility")) {
-    console.error("usage: node scripts/bills-import-convert.mjs <their.csv> <out.csv> [--suppliers map.csv] [--places map.csv] [--dates undated.csv] [--only general|utility]");
+    console.error("usage: node scripts/bills-import-convert.mjs <their.csv> <out.csv> [--suppliers map.csv] [--rules rules.json] [--places map.csv] [--dates undated.csv] [--only general|utility]");
     process.exitCode = 2;
   } else {
   const [input, output] = files;
   const only = onlyArg;
   let r;
   try {
-    r = convert(readCsv(input), { suppliers: readSupplierMap(flag("--suppliers")), ...readPlaces(flag("--places")), only, dates: readDates(flag("--dates")) });
+    const rules = readRules(flag("--rules"));
+    r = convert(readCsv(input), { suppliers: readSupplierMap(flag("--suppliers")), rules, ...readPlaces(flag("--places")), only, dates: readDates(flag("--dates")) });
   } catch (e) {
     console.error(String(e.message ?? e));
     process.exitCode = 2;
@@ -719,7 +825,7 @@ if (process.argv[1]?.endsWith("bills-import-convert.mjs")) {
     "dates: " + JSON.stringify(s.byDate),
     "utility months: " + JSON.stringify(s.covers),
     `utility bills with no property: ${s.unplacedProperty}`,
-    `general bills: ${s.named} named, ${s.noName} flagged no-name-on-receipt, ${s.untagged} untagged (no supplier; quarantined or not looked at yet, split below)`,
+    `general bills: ${s.named} named (${r.ruleHits.reduce((n, h) => n + h.bills, 0)} of them by a description rule), ${s.noName} flagged no-name-on-receipt, ${s.untagged} untagged (no supplier; quarantined or not looked at yet, split below)`,
     `non-utility bills whose kind came from the supplier map's "kind" column: ${s.kindFromSupplier}`,
     `non-utility bills with a supplier text and no supplier name yet: ${s.noSupplierName} (${r.supplierCount.size} distinct texts)`,
     `VAT the receipts state: ${s.vat.stated} rows (${s.vat.agrees} agree with gross x 7/107 to the satang, ${s.vat.differs} differ and are written as stated; ${s.vat.impossible} state more than the bill and are left out)`,
@@ -728,6 +834,7 @@ if (process.argv[1]?.endsWith("bills-import-convert.mjs")) {
     "problems: " + JSON.stringify(s.problems, null, 1),
     ...tallyLines(s, review, r.supplierCount, r.rec),
     ...reconciliationLines(r.rec),
+    ...mapCheckLines(r.ruleHits, r.deadRows),
   ];
   writeFileSync(output + ".report.txt", lines.join("\n") + "\n");
   console.log(lines.join("\n"));
