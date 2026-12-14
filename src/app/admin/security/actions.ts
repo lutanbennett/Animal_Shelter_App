@@ -17,12 +17,11 @@ import { writeRequestIdFrom } from "@/lib/write-requests";
 import { hasAdminRole } from "@/lib/auth/require-admin";
 import {
   APPROVED_FACTOR,
-  SETUP_OPEN_UNTIL,
   appMetadataAfterGrant,
   hasTwoStep,
   isVerifiedTotp,
   newLoginSetupWindow,
-  setupWindowEnd,
+  openSetupMetadata,
   trustedTotpFactors,
 } from "@/lib/auth/two-step";
 import { MUST_CHANGE_PASSWORD } from "@/lib/auth/password-change";
@@ -70,21 +69,22 @@ function revalidateSecurity() {
  * merged into the login's existing app_metadata, so nothing else there moves and an approved factor is never
  * cleared: resetTwoStep and Allow set-up are the only things that clear one.
  */
-async function openSetupForNewAdmin(userId: string, role: GivableRole) {
+async function openSetupForNewAdmin(userId: string, role: GivableRole): Promise<boolean> {
   // Asked with enrolled=false first only to skip the reads for a role that opens nothing; the real answer is below.
-  if (appMetadataAfterGrant({}, role, false) === null) return;
+  if (appMetadataAfterGrant({}, role, false) === null) return false;
   // Only a login of the acting shelter (role.shelterId is the acting shelter's): never open set-up on another shelter's login.
-  if (!(await userInActingShelter(userId))) return;
+  if (!(await userInActingShelter(userId))) return false;
   const admin = createAdminClient();
   const { data, error: readError } = await admin.auth.admin.getUserById(userId);
   if (readError || !data.user) {
     console.error("[security.openSetupForNewAdmin]", readError ?? "no login");
-    return;
+    return false;
   }
   const next = appMetadataAfterGrant(data.user.app_metadata, role, trustedTotpFactors(data.user).length > 0);
-  if (next === null) return;
+  if (next === null) return false;
   const { error } = await admin.auth.admin.updateUserById(userId, { app_metadata: next });
   if (error) console.error("[security.openSetupForNewAdmin]", error);
+  return !error;
 }
 
 type T = Awaited<ReturnType<typeof getT>>["t"];
@@ -261,7 +261,7 @@ export async function createUser(
     revalidatePath("/admin/security");
     return {
       ok: true,
-      success: t.admin.security.createdUser(email, roleOptionLabel(t, locale, role)),
+      success: t.admin.security.createdUser(email, roleOptionLabel(t, locale, role)) + (role.isAdmin ? ` ${t.admin.security.twoStepNext}` : ""),
       temporaryPassword,
       email,
     };
@@ -310,9 +310,10 @@ async function attachExistingLogin(
     return unexpectedFailure("security.createUser", error, t.common.somethingWentWrong);
   }
   // The same as approving a request for this login: an Admin role opens the first authenticator set-up.
-  await openSetupForNewAdmin(login.id, role);
+  const opened = await openSetupForNewAdmin(login.id, role);
   revalidateSecurity();
-  return { ok: true, success: t.admin.security.attachedExisting(email, roleOptionLabel(t, locale, role)), temporaryPassword: null, email };
+  const success = t.admin.security.attachedExisting(email, roleOptionLabel(t, locale, role)) + (opened ? ` ${t.admin.security.twoStepNext}` : "");
+  return { ok: true, success, temporaryPassword: null, email };
 }
 
 /**
@@ -372,7 +373,7 @@ export async function approveAccessRequest(userId: string, roleKey: string, requ
   });
 }
 
-export async function updateUserRole(userId: string, roleKey: string, requestId: string | null): Promise<ActionResult> {
+export async function updateUserRole(userId: string, roleKey: string, requestId: string | null): Promise<ActionResult<{ twoStepOpened: boolean }>> {
   const { t } = await getT();
   return runWriteAction("security.updateUserRole", write(t), await claim("security.updateUserRole", requestId), async () => {
     const denied = await refuseUnlessAdmin(t);
@@ -387,9 +388,9 @@ export async function updateUserRole(userId: string, roleKey: string, requestId:
     if (error) {
       return unexpectedFailure("security.updateUserRole", error, t.common.somethingWentWrong);
     }
-    await openSetupForNewAdmin(userId, role);
+    const twoStepOpened = await openSetupForNewAdmin(userId, role);
     revalidateSecurity();
-    return { ok: true };
+    return { ok: true, twoStepOpened };
   });
 }
 
@@ -823,7 +824,7 @@ export async function resetTwoStep(userId: string, requestId: string | null): Pr
     }
     // The reset is the admin's say-so for the replacement: set-up opens.
     const { error: openError } = await admin.auth.admin.updateUserById(userId, {
-      app_metadata: { [APPROVED_FACTOR]: null, [SETUP_OPEN_UNTIL]: setupWindowEnd() },
+      app_metadata: { [APPROVED_FACTOR]: null, ...openSetupMetadata() },
     });
     if (openError) return unexpectedFailure("security.resetTwoStep", openError, t.common.somethingWentWrong);
     revalidateSecurity();
@@ -834,7 +835,7 @@ export async function resetTwoStep(userId: string, requestId: string | null): Pr
 /**
  * Opens a first authenticator set-up for a login that has none the app
  * trusts (src/lib/auth/two-step.ts): for the admin who was never prompted,
- * or whose set-up window ran out. Any app that is there but untrusted — a
+ * or whose set-up was never opened. Any app that is there but untrusted — a
  * half-finished set-up, or one enrolled around the app — is removed so the
  * person starts clean. A login that has a trusted app uses Reset instead.
  */
@@ -864,7 +865,7 @@ export async function allowTwoStepSetup(userId: string, requestId: string | null
       }
     }
     const { error: openError } = await admin.auth.admin.updateUserById(userId, {
-      app_metadata: { [APPROVED_FACTOR]: null, [SETUP_OPEN_UNTIL]: setupWindowEnd() },
+      app_metadata: { [APPROVED_FACTOR]: null, ...openSetupMetadata() },
     });
     if (openError) {
       return unexpectedFailure("security.allowTwoStepSetup", openError, t.common.somethingWentWrong);

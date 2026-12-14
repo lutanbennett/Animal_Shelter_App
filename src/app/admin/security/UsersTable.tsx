@@ -53,7 +53,7 @@ export type SecurityUser = {
   /** Has an authenticator app set up for Settings → Security. */
   twoStep: boolean;
   /** Until when their first set-up is open; null when it isn't. */
-  twoStepSetupUntil: string | null;
+  twoStepSetupOpen: boolean;
 };
 
 export type ClinicOption = { id: string; label: string };
@@ -140,7 +140,8 @@ function UserRow({
     run(
       () => send(`role:${user.id}:${nextRole}`, (id) => updateUserRole(user.id, nextRole, id)),
       t.admin.security.table.failedToUpdateRole,
-      () => setMessage({ type: "success", text: t.admin.security.table.roleUpdated }),
+      ({ twoStepOpened }) =>
+        setMessage({ type: "success", text: t.admin.security.table.roleUpdated + (twoStepOpened ? ` ${t.admin.security.twoStepNext}` : "") }),
       () => setRole(previous),
     );
   }
@@ -258,9 +259,7 @@ function UserRow({
         ? [
             {
               key: "allow2",
-              label: user.twoStepSetupUntil
-                ? l.renewTwoStep
-                : l.allowTwoStep,
+              label: l.allowTwoStep,
               icon: icon(ACTION_ICONS.allowTwoStep),
               onSelect: handleAllowTwoStepSetup,
             },
@@ -374,9 +373,9 @@ function UserRow({
             }
           >
             {user.twoStep ? l.twoStepOn : l.twoStepOff}
-            {!user.twoStep && user.twoStepSetupUntil && (
+            {!user.twoStep && user.twoStepSetupOpen && (
               <span className="ml-1 font-normal text-muted">
-                · {t.admin.security.table.twoStepSetupOpenUntil(formatDate(user.twoStepSetupUntil, locale))}
+                · {t.admin.security.table.twoStepSetupOpen}
               </span>
             )}
           </span>

@@ -97,6 +97,7 @@ function RequestRow({ request, roles }: { request: AccessRequest; roles: RoleOpt
           </ActionButton>
         </div>
       </div>
+      {roles.find((x) => x.key === role)?.isAdmin && <p className="text-xs text-muted">{t.admin.security.twoStepNext}</p>}
       {error && <p className="text-xs text-danger">{error}</p>}
     </li>
   );
