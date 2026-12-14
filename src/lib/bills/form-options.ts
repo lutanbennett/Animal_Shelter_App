@@ -5,6 +5,7 @@ import { kindsBySupplier } from "@/lib/bills/account-kinds";
 import { allRows } from "@/lib/bills/export";
 import { ACCOUNT_LOCATION_EMBED, accountSupplierText, type AccountLocationEmbed } from "@/lib/suppliers/locations";
 import { formatDate } from "@/lib/format";
+import { visitDate } from "@/lib/clinics/linkable";
 import { localLabel } from "@/lib/translations/labels";
 import { can, type Permissions } from "@/lib/permissions/can";
 import type { KindRoute } from "@/lib/bills/kinds";
@@ -36,6 +37,8 @@ export async function loadBillFormOptions(supabase: SupabaseClient, perms: Permi
       visits: visitRows.map((v) => ({
         id: v.id,
         residentId: v.resident_id,
+        date: visitDate(v),
+        clinicNames: [v.clinic_name, v.clinic_name_th].filter((n): n is string => !!n),
         label: [formatDate(v.appointment_date, locale), v.clinic_name && localLabel(locale, v.clinic_name, v.clinic_name_th)].filter(Boolean).join(" · "),
       })),
       jobs: (jobsResult.data ?? []).map((j) => ({ id: j.id, label: `${j.job_code} · ${j.title}` })),

@@ -3,10 +3,26 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { driveImageUrl } from "@/lib/google/drive-client";
 import type { BillPhoto } from "@/components/BillPhotosSection";
 
+/**
+ * The pages filed on the bills whose lines name a visit (#bphfl). Only a bills.all login reads any, which is the database's
+ * to decide. Voided bills are left out: the paper goes where the transaction goes.
+ */
+export async function loadVisitBillPhotos(supabase: SupabaseClient, visitId: string): Promise<BillPhoto[]> {
+  const { data, error } = await supabase
+    .from("bill_lines")
+    .select("bill_id, bills!inner(voided_at)")
+    .eq("clinic_visit_id", visitId)
+    .is("bills.voided_at", null)
+    .returns<{ bill_id: string }[]>();
+  if (error) throw new Error(`Could not load the visit's bills: ${error.message}`);
+  const ids = [...new Set((data ?? []).map((l) => l.bill_id))];
+  return [...(await loadBillPhotos(supabase, "bill", ids)).values()].flat();
+}
+
 /** Bill photos on delivery or visit records, grouped by record, in the order they were added. One query for a whole list. */
 export async function loadBillPhotos(
   supabase: SupabaseClient,
-  ownerType: "stock_receipt" | "stock_delivery" | "clinic_visit",
+  ownerType: "stock_receipt" | "stock_delivery" | "clinic_visit" | "bill",
   ownerIds: string[],
 ): Promise<Map<string, BillPhoto[]>> {
   const byOwner = new Map<string, BillPhoto[]>();
