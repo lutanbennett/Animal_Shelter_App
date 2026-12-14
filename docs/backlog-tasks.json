@@ -1987,26 +1987,24 @@
   },
   {
    "id": "t3",
-   "text": "Remap shelter_hosts to uat.lannacare.org as the LAST step of any refresh, or UAT resolves to no shelter and every list reads empty",
-   "state": "buildable",
+   "text": "Confirm on the first real refresh that uat.lannacare.org still answers for the copied shelter",
+   "state": "event",
    "since": "2026-12-12",
-   "blockedBy": "uatrf.t7",
-   "detail": "Part of the copy job's run (t7) from 2026-12-14, not a separate restore step. "
+   "detail": "BUILT INTO t7 2026-12-14, NOT AS A LAST STEP: shelter_hosts is not copied; UAT keeps its own host rows and the shelter swap re-points them from UAT's old shelter to the copied shelter with the same key, in the same transaction (worker/uat-refresh.mjs writeSql). Proven on dev in a rolled-back transaction with every shelter given a new id: 45 host rows re-pointed, 0 left naming a missing shelter. What is left is the reading on UAT itself after the first real run. SUPERSEDED 2026-12-14: \"remap shelter_hosts to uat.lannacare.org as the LAST step\".",
+   "blockedBy": "uatrf.t8"
   },
   {
    "id": "t4",
    "text": "Settle what happens to Drive file ids, since restored rows name files in production's Drive and UAT has its own copy",
    "state": "buildable",
    "since": "2026-12-12",
-   "blockedBy": "uatrf.t7"
+   "detail": "From t7 (2026-12-14): UAT keeps its OWN Drive and Calendar connections across a refresh (re-pointed to the copied shelter by key), so UAT still talks to its own Drive; but the copied rows (attachments, photos, bills) name PRODUCTION's Drive file ids, which UAT's Drive identity may not be able to open. That is the open question."
   },
   {
    "id": "t5",
    "text": "Replay the grants with restore-grants.mjs --env uat and prove the result, since it already supports this and exists because grants do not survive a restore",
-   "state": "buildable",
-   "since": "2026-12-12",
-   "blockedBy": "uatrf.t7",
-   "detail": "Part of the copy job's run (t7) from 2026-12-14, not a separate restore step. "
+   "detail": "Part of the copy job's run (t7) from 2026-12-14, not a separate restore step. CLOSED 2026-12-14 BY t7'S SHAPE: the refresh copies ROWS into UAT's existing tables (delete and insert), it never restores schema, so no grant is dropped and there is nothing to replay. restore-grants.mjs is for a pg_restore, which this is not.",
+   "done": "2026-12-14"
   },
   {
    "id": "t6",
@@ -2018,24 +2016,30 @@
   {
    "id": "t7",
    "text": "App half: the console button and progress screen, and the cron step that copies the next tables per tick into UAT in dependency order, scrubbing emails and phones before the write and refusing on a missed scrub",
-   "state": "buildable",
-   "since": "2026-12-14",
-   "detail": "SPECIFICATION: docs/decisions/2026-12-14-uat-refresh-schema.md (0538 merged with it). Progress through record_uat_refresh_run/record_uat_refresh_table (service role only); the table list, order and scrub columns a constant beside the copy module, shared with t9; a completeness check that every public table is in the copy list or the not-copied list; the scrub table list and the refusal rule are in the decision file; add one serviceRoleSites entry for the Worker file."
+   "detail": "SPECIFICATION: docs/decisions/2026-12-14-uat-refresh-schema.md (0538 merged with it). Progress through record_uat_refresh_run/record_uat_refresh_table (service role only); the table list, order and scrub columns a constant beside the copy module, shared with t9; a completeness check that every public table is in the copy list or the not-copied list; the scrub table list and the refusal rule are in the decision file; add one serviceRoleSites entry for the Worker file. DONE 2026-12-14 (claude/uat-refresh-app, docs/decisions/2026-12-14-uat-refresh-app.md): worker/uat-refresh.mjs (copy module) + worker/uat-refresh-plan.mjs (the constant: 129 tables copied in dependency order, 22 not copied), a production-only refresh trigger of its own, /platform/uat-refresh (Start, Stop, progress), the coverage test (scripts/check-uat-refresh-coverage.test.mjs). UAT is written as SQL under replica role through the Management API, because UAT's insert triggers would rewrite or refuse copied history through PostgREST.",
+   "done": "2026-12-14"
   },
   {
    "id": "t8",
-   "text": "Add the UAT write key as a production secret (name given in the instruction) and deploy production carrying the app half",
+   "text": "Add the UAT write key as the production Worker secret UAT_REFRESH_ACCESS_TOKEN and deploy production carrying the app half",
    "state": "lutan",
    "since": "2026-12-14",
-   "blockedBy": "uatrf.t7"
+   "detail": "FROM t7 2026-12-14, THE INSTRUCTION: in the Supabase account that holds UAT and nothing else (bennett1), create an access token NAMED \"UAT refresh from production\"; set it on the production Worker as the secret UAT_REFRESH_ACCESS_TOKEN; deploy production. The UAT project ref is already in production's wrangler vars (UAT_REFRESH_PROJECT_REF), and the refresh trigger (7,22,37,52 past the hour) ships with the deploy. Until the secret is set the trigger does nothing at all. A Supabase access token reaches the whole account it is made in, which is why it must be the account holding only UAT; it never reaches production."
   },
   {
    "id": "t9",
    "text": "A PC script that runs the same refresh in one go, for when speed matters: the same copy module as the cron step, never a second copy of the logic",
    "state": "buildable",
    "since": "2026-12-14",
-   "blockedBy": "uatrf.t7",
    "detail": "WHEN EACH IS USED, LUTAN 2026-12-14: the PC script when a test is re-run several times in a row (\"if we need to rerun the upload test multiple times we don't want to wait hours between retries\"); the console button for the routine refresh (\"on a normal sunday we could hit the button and it will just refresh in the background\"). LUTAN 2026-12-14: \"I think we should also build the PC script for speed if and when required.\" Same order, same scrub, same refusal on a missed scrub and same shelter_hosts remap as t7, because it calls the same module: two copies of the copy logic would drift, and the one that drifted is the one that mails a real contact. It reads production with the key already on this PC and writes UAT; it writes a run row to the same progress table, so the console shows a PC run too. Dry run first, counts per table only. Needs a bare exact-match allow rule in his user settings, like the other production scripts: give him the line when it is built."
+  },
+  {
+   "id": "t10",
+   "text": "Read the first real refresh: ticks taken, any table UAT refused, and that UAT's logins, roles, host and Drive connection survived",
+   "state": "event",
+   "since": "2026-12-14",
+   "blockedBy": "uatrf.t8",
+   "detail": "From t7 2026-12-14. Proven on dev only (unit tests, and the real SQL in a rolled-back transaction). Not provable before t8: a UAT insert can still refuse on a constraint dev's data never exercises (a unique index, a NOT NULL production leaves empty); the run then stops at that table with the database's own message on the console, which is the reading to take. Also record how long the run took against the \"an hour or more\" expectation (one tick copies about fifteen pages of 250 rows)."
   }
  ],
  "expac": [

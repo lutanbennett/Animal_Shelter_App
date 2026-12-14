@@ -67,6 +67,9 @@ export default async function PlatformPage() {
         <a href="/platform/content" className="mt-2 inline-block text-sm font-medium text-primary underline">
           {t.admin.productAdmin.content.link} →
         </a>
+        <a href="/platform/uat-refresh" className="mt-2 ml-4 inline-block text-sm font-medium text-primary underline">
+          {t.admin.productAdmin.uatRefresh.link} →
+        </a>
       </div>
       <ProductAdminPanel
         enquiries={(enquiries.data ?? []) as EnquiryRow[]}

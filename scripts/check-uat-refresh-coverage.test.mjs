@@ -1,0 +1,87 @@
+// The UAT refresh's table plan (worker/uat-refresh-plan.mjs) against the schema the migrations build (#uatrf t7).
+// docs/decisions/2026-12-14-uat-refresh-schema.md owed this: "every public base table is either in the copy list or in an
+// explicit not-copied list, and every column named in a scrub rule exists". Runs in `npm test` on every pull request with no
+// database, so a migration that adds a table nobody listed fails CI here, before a run on production refuses for the same reason.
+//
+// THE FIX WHEN THIS FAILS: add the new table to COPY_TABLES (after its parents, with its key, its login columns and, if it holds
+// an email, a phone or free text about a person, its scrub) or to NOT_COPIED with the reason, in the same pull request.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
+import { catalogFromMigrations } from "./lib/schema-from-migrations.mjs";
+import { COPY_TABLES, NOT_COPIED } from "../worker/uat-refresh-plan.mjs";
+import { coverageProblems } from "../worker/uat-refresh.mjs";
+
+const DIR = "supabase/migrations";
+const files = readdirSync(DIR).filter((n) => /^\d{4}_.+\.sql$/.test(n)).map((name) => ({ name, sql: readFileSync(`${DIR}/${name}`, "utf8") }));
+const raw = catalogFromMigrations(files);
+const bare = (q) => q.replace(/^(public|private)\./, "");
+const catalog = { tables: [...raw.keys()].map(bare), columns: new Map([...raw].map(([n, t]) => [bare(n), new Set(t.columns.keys())])) };
+// schema_migrations is made by scripts/apply-migrations.mjs, not by a migration file.
+catalog.tables.push("schema_migrations");
+catalog.columns.set("schema_migrations", new Set(["filename"]));
+const position = new Map(COPY_TABLES.map((e, i) => [e.table, i]));
+
+test("the reader found the schema (a parser that read nothing would pass every check below)", () => {
+  assert.ok(raw.size > 140, `only ${raw.size} tables read from the migrations`);
+  assert.ok(raw.get("public.contacts")?.columns.has("email"));
+  assert.ok(raw.has("public.clinic_visits"), "0172's dynamic rename was not applied");
+});
+
+test("every table is copied or not copied, and every key, login and scrub column exists", () => {
+  assert.deepEqual(coverageProblems(catalog), []);
+});
+
+test("no table is both copied and not copied, and none is listed twice", () => {
+  const names = COPY_TABLES.map((e) => e.table);
+  assert.equal(new Set(names).size, names.length);
+  for (const n of names) assert.ok(!(n in NOT_COPIED), `${n} is in both lists`);
+});
+
+test("the copy order puts every parent before its children", () => {
+  const late = [];
+  for (const [name, t] of raw) {
+    const i = position.get(bare(name));
+    if (i === undefined) continue;
+    for (const fk of t.fks) {
+      const p = position.get(bare(fk.parent));
+      if (p !== undefined && fk.parent !== name && p > i) late.push(`${bare(name)}.${fk.columns.join("+")} -> ${bare(fk.parent)}`);
+    }
+  }
+  assert.deepEqual(late, []);
+});
+
+test("every column of a copied table that names a production login has a rule", () => {
+  const missing = [];
+  for (const [name, t] of raw) {
+    const e = COPY_TABLES.find((x) => x.table === bare(name));
+    if (!e) continue;
+    for (const fk of t.fks) if (fk.parent.startsWith("auth.") && !e.logins?.[fk.columns[0]]) missing.push(`${e.table}.${fk.columns[0]}`);
+  }
+  assert.deepEqual(missing, []);
+});
+
+test("a login column that cannot be empty is never emptied", () => {
+  const wrong = [];
+  for (const e of COPY_TABLES) {
+    const t = raw.get(`public.${e.table}`);
+    for (const [col, rule] of Object.entries(e.logins ?? {})) if (rule === "null" && t?.columns.get(col)?.notNull) wrong.push(`${e.table}.${col}`);
+  }
+  assert.deepEqual(wrong, []);
+});
+
+test("UAT's own rows that point at a shelter are re-pointed in the shelter swap, so none is left naming a deleted shelter", () => {
+  const missing = [];
+  for (const [t, n] of Object.entries(NOT_COPIED)) {
+    for (const fk of raw.get(`public.${t}`)?.fks ?? []) if (fk.parent === "public.shelters" && !(n.repoint ?? []).includes(fk.columns[0])) missing.push(`${t}.${fk.columns[0]}`);
+  }
+  assert.deepEqual(missing, []);
+});
+
+test("no copied table points at a table that is not copied, except through a re-pointed swap", () => {
+  const dangling = [];
+  for (const e of COPY_TABLES) {
+    for (const fk of raw.get(`public.${e.table}`)?.fks ?? []) if (fk.parent.startsWith("public.") && bare(fk.parent) in NOT_COPIED) dangling.push(`${e.table}.${fk.columns[0]} -> ${bare(fk.parent)}`);
+  }
+  assert.deepEqual(dangling, []);
+});
