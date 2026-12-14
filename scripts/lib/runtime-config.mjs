@@ -79,6 +79,7 @@ export const RUNTIME_CONFIG = [
   { name: "LABEL_DRAFT_EMAIL", where: "worker", secret: true, scrub: false, required: false, purpose: "Address of the label drafter's machine login (worker/translations.mjs runLabelDrafts). A secret, not a wrangler.jsonc var: the repository is public and a var is committed in clear. Unset: the drafter does nothing and says so in one log line." },
   { name: "LABEL_DRAFT_PASSWORD", where: "worker", secret: true, scrub: true, required: false, purpose: "Password of that machine login, which holds only the Propose a Thai label card (0296). Unset: the label drafter does nothing." },
   { name: "SUPABASE_ANON_KEY", where: "worker", secret: true, scrub: false, required: false, purpose: "The project's public anon key as a Worker run-time value, for the label drafter's sign-in. NEXT_PUBLIC_SUPABASE_ANON_KEY is inlined into the build and is not a Worker binding, so it cannot serve. Public by design; a secret only so each environment's own value comes from its values file instead of being committed per environment." },
+  { name: "UAT_REFRESH_ACCESS_TOKEN", where: "worker", secret: true, scrub: true, required: false, neverOnPi: true, purpose: "Production only: the Supabase Management API token the Worker's UAT refresh writes with (worker/uat-refresh.mjs, #uatrf). It is a token for the account holding ONLY UAT, so production can write to UAT and nothing else; UAT never reaches production. Unset: the refresh trigger does nothing at all." },
   { name: "SUPABASE_ACCESS_TOKEN", where: "tools", secret: false, scrub: true, required: false, neverOnPi: true, purpose: "Management API token for migrations and deploys." },
   { name: "SUPABASE_DB_URL", where: "tools", secret: false, scrub: true, required: false, purpose: "Session-pooler connection string with the password, for scripts/backup.mjs and scripts/shelter-export.mjs; set on the Pi so neither needs the Management API token." },
   { name: "SUPABASE_DB_PASSWORD", where: "tools", secret: false, scrub: true, required: false, purpose: "Database password for scripts/backup.mjs." },
@@ -108,6 +109,15 @@ export const WORKER_WRANGLER_VARS = names((c) => onWorker(c) && c.source === "wr
 export const WORKER_ROUTED_VARS = RUNTIME_CONFIG.filter((c) => onWorker(c) && c.source === "wrangler" && c.routed === "required").map((c) => ({ name: c.name, distinct: !!c.distinct, needs: c.needs ?? c.purpose }));
 /** Names no env file on a Pi may hold. */
 export const PI_FORBIDDEN = names((c) => c.neverOnPi);
+/**
+ * Of those, the ones an environment's OWN deploy file must carry: dev-machine tools need
+ * them to reach that environment at all (scripts/lib/uat-ready.mjs checks UAT's file for
+ * each). A Worker secret that is also neverOnPi is NOT one of these - it belongs to the one
+ * environment that holds it, not to every environment's file. The two were one list until
+ * 2026-12-14, which was invisible while only SUPABASE_ACCESS_TOKEN was neverOnPi: adding
+ * UAT_REFRESH_ACCESS_TOKEN made the UAT check demand a production-only secret in UAT's file.
+ */
+export const TOOLS_NEVER_ON_PI = names((c) => c.neverOnPi && c.where === "tools");
 /** Names to strip out of status-tile error text. */
 export const SCRUB_NAMES = names((c) => c.scrub);
 

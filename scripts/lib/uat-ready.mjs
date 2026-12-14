@@ -1,7 +1,7 @@
 // The logic of scripts/check-uat-ready.mjs, kept free of file and process access so
 // scripts/check-uat-ready.test.mjs can feed it fixtures. It returns findings and
 // never a secret value: every comparison is done here and only its verdict leaves.
-import { PI_REQUIRED, PI_FORBIDDEN } from "./runtime-config.mjs";
+import { PI_REQUIRED, TOOLS_NEVER_ON_PI } from "./runtime-config.mjs";
 import { actionsKeyProblem } from "./actions-key.mjs";
 
 export const UAT_PROJECT_REF = "fsjagxmxjosauwmxwype";
@@ -79,7 +79,9 @@ export function uatReadiness({ uat, production, local, shell }) {
   if (!calSet.length && !calMissing.length) add("ok", "calendar switched off: both keys present and empty");
 
   // 5. The Supabase token: here, not on the Pi. Names come from the list, so a rename follows.
-  for (const n of PI_FORBIDDEN) {
+  // TOOLS_NEVER_ON_PI, not PI_FORBIDDEN: a Worker secret kept off the Pi belongs to its own
+  // environment and must NOT be demanded of UAT's file (2026-12-14, UAT_REFRESH_ACCESS_TOKEN).
+  for (const n of TOOLS_NEVER_ON_PI) {
     if (!set(uat[n])) add("fail", `${n} is absent from this copy of .env.deploy.uat, but UAT's project is in a second Supabase account and migrations cannot reach it without that account's token`);
     else add("warn", `${n} is present here, as it must be. The Pi's copy of .env.deploy.uat must NOT have it: setup-uat.sh refuses to run if it does`);
     if (set(shell[n])) add("warn", `${n} is exported in this shell and beats BOTH files: run UAT commands as "env -u ${n} node ..." and read the project ref the runner prints`);
