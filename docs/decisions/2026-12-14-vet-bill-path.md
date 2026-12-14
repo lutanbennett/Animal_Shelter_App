@@ -9,7 +9,7 @@ appointment invoices upload."*
   with a Vet appointment line naming the animal and the visit, dated the day of the visit (today if the visit is still to
   come). The invoice photo or PDF is chosen on the form and filed on the new bill after it saves.
 - **Supplier:** nothing links a clinic to a supplier, so it is filled in only when exactly one supplier has the clinic's
-  name (English or Thai). Otherwise the person picks it. On the dev visit used for the proof it stayed empty.
+  name. Otherwise the person picks it. On the dev visit used for the proof it stayed empty.
 - **The visit's own upload is gone from both pages; its photos stay viewable.** Nothing is moved or deleted, and the
   receipt fall-through still reads them.
 - The visit page also shows the pages of non-voided bills whose lines name the visit (the first step of t4), so a new

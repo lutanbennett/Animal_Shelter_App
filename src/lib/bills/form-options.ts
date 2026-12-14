@@ -38,7 +38,7 @@ export async function loadBillFormOptions(supabase: SupabaseClient, perms: Permi
         id: v.id,
         residentId: v.resident_id,
         date: visitDate(v),
-        clinicNames: [v.clinic_name, v.clinic_name_th].filter((n): n is string => !!n),
+        clinicName: v.clinic_name ?? "",
         label: [formatDate(v.appointment_date, locale), v.clinic_name && localLabel(locale, v.clinic_name, v.clinic_name_th)].filter(Boolean).join(" · "),
       })),
       jobs: (jobsResult.data ?? []).map((j) => ({ id: j.id, label: `${j.job_code} · ${j.title}` })),

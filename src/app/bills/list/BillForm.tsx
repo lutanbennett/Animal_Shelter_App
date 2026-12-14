@@ -26,7 +26,7 @@ export type FormOptions = {
   places: { id: string; name: string }[];
   accounts: { id: string; label: string; premisesId: string | null }[];
   residents: { id: string; name: string }[];
-  visits: { id: string; residentId: string; label: string; date: string; clinicNames: string[] }[];
+  visits: { id: string; residentId: string; label: string; date: string; clinicName: string }[];
   jobs: { id: string; label: string }[];
 };
 
@@ -53,7 +53,7 @@ function billForVisit(options: FormOptions, visitId: string): BillInput | null {
   const treatment = options.kinds.filter((k) => !k.archived && lineShape(k) === "treatment");
   const kind = treatment.find((k) => k.key === "vet_appointment") ?? treatment[0];
   const fold = (s: string) => s.trim().toLocaleLowerCase();
-  const named = options.suppliers.filter((s) => visit.clinicNames.some((n) => fold(n) === fold(s.name)));
+  const named = options.suppliers.filter((s) => fold(visit.clinicName) === fold(s.name));
   const today = todayIso();
   return {
     ...blankBill(),
