@@ -1256,8 +1256,8 @@
   {
    "id": "t41",
    "text": "Apply the supplier description rule in the converter - as written it pulls 15 quarantined bills (237,924 THB), not 24 - and remove the named map row that matches no Location in the file",
-   "state": "buildable",
    "since": "2026-12-14",
+   "done": "2026-12-14",
    "detail": "Found by claude/bills-no-date, 2026-12-14. No script reads supplier-description-rules (private, .local/). Measured on the real file: its one rule matches 15 quarantined general bills, 237,924 THB, at its location; the same description pattern matches 30 general bills anywhere. The filled map carries one named row, 24 bills by its own count, whose location text appears nowhere in the file, so it names nothing: that is why the map says 772 named and the converter 748. Until this is built the quarantine is 197, not 182. Options: (a) a --rules flag that reads the JSON and names a matching row before the map (recommended: the rule is already written down); (b) widen the rule to every location (30 bills) if Lutan says the pattern is that supplier wherever it is typed; (c) leave them quarantined and tag them in the queue."
   },
   {
@@ -1270,9 +1270,23 @@
   {
    "id": "t43",
    "text": "The review sheet folds every quarantined and no-name map entry into one supplier row with no name",
+   "since": "2026-12-14",
+   "done": "2026-12-14",
+   "detail": "Found by bills-fix-tally 2026-12-14: supplierBills() passes map entries with a disposition but no supplier name, so reviewSheets() groups them all under one nameless supplier (229 bills, many texts on the real file). The tally now skips it; the review.xlsx Suppliers sheet still shows the blank row. Leave them out of supplierBills, or label the row by disposition."
+  },
+  {
+   "id": "t44",
+   "text": "Say the description rule's scope in one word: at its location (15 bills, 237,924 THB; what the file says and what the converter now applies) or anywhere (30 bills, 353,024 THB)",
    "state": "buildable",
    "since": "2026-12-14",
-   "detail": "Found by bills-fix-tally 2026-12-14: supplierBills() passes map entries with a disposition but no supplier name, so reviewSheets() groups them all under one nameless supplier (229 bills, many texts on the real file). The tally now skips it; the review.xlsx Suppliers sheet still shows the blank row. Leave them out of supplierBills, or label the row by disposition."
+   "detail": "From bills-converter-rules, 2026-12-14. The converter reads --rules and applies the rule at its written location. Options: (a) location, as written - nothing to do (recommended: it is what the rule says); (b) anywhere - delete \"location\" from the rule's \"when\" in the private rules file, no code change; (c) also correct the file's own \"bills\" figure, which says 24 and matches 15. Whoever settles it edits only the private file in .local/."
+  },
+  {
+   "id": "t45",
+   "text": "Delete or correct the named map row whose location is on no row of the file (24 bills by the map's own count): the converter now warns about it in report.txt",
+   "state": "buildable",
+   "since": "2026-12-14",
+   "detail": "From bills-converter-rules, 2026-12-14. It names nothing, so the map's named total (772) and the converter's (now 763 with the rule's 15) disagree by it. Most likely the description rule's result written as a map row. Options: (a) delete the row from the private filled map (recommended: the rule now does that job); (b) correct its location text, if it was meant to match a real Location. Lutan's private file in .local/: a stream does it on his word."
   }
  ],
  "mtred": [
