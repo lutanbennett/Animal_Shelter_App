@@ -330,5 +330,6 @@
   "bphfl": "Expenses cannot reach the invoice",
   "sfilt": "Supplier filter returns everyone",
   "vmail": "Vets email the invoice in",
-  "stexp": "Staff pay, then claim it back"
+  "stexp": "Staff pay, then claim it back",
+  "upsgp": "Can the Pi shut down safely"
 }

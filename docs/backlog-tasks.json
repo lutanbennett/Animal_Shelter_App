@@ -2642,5 +2642,23 @@
    "text": "App half: record who paid on the bill, a what-am-I-owed view, and make a monthly remittance from it",
    "detail": "Card-governed like everything else: recording that a person paid is part of entering a bill, so it asks what the bill entry asks; settling a remittance is money leaving and deserves its own card rather than riding on Bills. Do NOT gate it behind a second person approving - see the item. Prove it by paying for something as the Director, seeing it listed as owed, settling it, and checking the expense figures moved by the cost of the thing bought and NOT by the remittance."
   }
+ ],
+ "upsgp": [
+  {
+   "id": "t1",
+   "state": "buildable",
+   "since": "2026-12-14",
+   "text": "Establish whether nut-monitor would actually shut the Pi down, without waiting for a long power cut",
+   "detail": "READ AND MEASURE, CHANGE NOTHING. Three questions, and none of them needs the mains to go off. (1) WHAT WOULD FIRE: nut-monitor shuts down on the LB (low battery) condition. Establish whether this unit raises LB from its own hardware, from battery.charge crossing battery.charge.low (10), or both - because the first is a flag off the UPS and the second is the reading measured 35 points optimistic under load on 2026-12-01. If LB is hardware-raised, Lutan's decision is sound and this item closes with that written down. (2) CAN IT BE PROVED WITHOUT A CUT: NUT can be asked to simulate - upsc reports ups.status, and a driver in dummy mode or upscli can drive the condition on a test instance. Find a way to see upsmon react that does not involve pulling the plug on production. (3) WHAT 2026-12-01 ACTUALLY MEASURED: docs/decisions/2026-12-01-ups-backstop-read.md and 2026-12-01-ups-shutdown-on-voltage.md hold the 95%-when-it-was-58% reading. Confirm whether that was battery.charge alone or whether LB was also late, because the item's two sentences only contradict each other if LB rides on charge. WRITE THE ANSWER AS A DECISION FILE. If the Pi is protected, say so plainly and this closes. If it is not, go to t2 with options."
+  },
+  {
+   "id": "t2",
+   "state": "decision",
+   "by": "lutan",
+   "since": "2026-12-14",
+   "blockedBy": "upsgp.t1",
+   "text": "If nothing reliably shuts it down, pick one: tune NUT, install the watcher with its clock backstop off, or accept the risk",
+   "detail": "ONLY IF t1 SHOWS THE PI IS NOT PROTECTED. Put it to him as three options in a sentence each, with the cost of each, and NOT as a reopening of #upsdn - he ruled on that and the ruling stands. (a) TUNE NUT: raise battery.charge.low so the existing trigger fires while there is still charge, or point it at something more honest. Cheapest, changes one setting, and it is still riding on a reading known to drift. (b) INSTALL THE WATCHER WITH THE MINUTES BACKSTOP DISABLED OR RAISED: it is built, tested (19 tests) and sitting unused on main, and it decides on battery.voltage, which was honest throughout the same hour that the charge reading was not. HIS OBJECTION WAS SPECIFICALLY THE 90-MINUTE CLOCK cutting power on a healthy battery - UPS_SHUTDOWN_MINUTES is an Environment= line, so that objection is a setting, not a property of the thing. SAY THAT PLAINLY, because it is the fact most likely to change his answer. (c) ACCEPT IT: a long cut takes the Pi down hard. Record what that risks - the boot drive and the local backup copies - and that the spare boot drive and the restore drill are the mitigation. HIS HANDS EITHER WAY: installing a unit on the Pi needs root, and passwordless sudo there covers only the lanna-care services. Whatever he picks, hand him a script to run rather than a one-liner to paste."
+  }
  ]
 }
