@@ -11,7 +11,7 @@
 | PR | opened from this commit |
 | Tested by / date | Claude, 2026-12-14 |
 | Carries a migration? | no |
-| Tested at SHA | 2ad1027e6 |
+| Tested at SHA | fcc23a965 |
 
 ## 1. Scope and risk
 
@@ -26,10 +26,10 @@
 - [x] `node scripts/gates.mjs`, output as printed:
 
 ```
-=== gates: typecheck exited 0 after 95s
-=== gates: lint exited 0 after 136s
-=== gates: test exited 0 after 82s
-=== gates: build exited 0 after 273s
+=== gates: typecheck exited 0 after 77s
+=== gates: lint exited 0 after 165s
+=== gates: test exited 0 after 125s
+=== gates: build exited 0 after 174s
 gates: typecheck=0 lint=0 test=0 build=0
 ```
 
@@ -126,7 +126,7 @@ Manual verification by: pending: a person adding a bill from a visit on a phone
 
 - [x] Open defects are accepted above
 - [x] Checklist pasted into the PR
-- [ ] Handed to the production release manager — deferred: release manager
+- [ ] Handed to the production release manager — pending: the release pre-deploy pass
 
 Result: pass with accepted defects
 
