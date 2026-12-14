@@ -208,6 +208,32 @@ refused each press.
   control you pass and leave ungated goes in your decision file as *found, not fixed*, with the file
   and the activity it should ask.
 
+## Document first: ask what the document could have filled in
+
+**Lutan's guiding vision, 2026-12-14** (`docs/decisions/2026-12-14-document-first.md`), given as
+*"a guiding vision to aspire to for all the work we are doing"* and explicitly **not** a backlog
+item: *"loading a document will automate the majority of the work in the system… a user can take a
+photo of a bill and the recognition does 90% of the work related to data - creating records,
+matching things etc."*
+
+**This is a direction, not a gate. No PR is blocked for not achieving it.** It changes what you
+consider in scope while you are already in the file.
+
+- **The question, asked of any feature that takes a document in:** *what else could this have
+  filled in, that the person is currently typing by hand?* His examples: a bill that creates the
+  vet visit (`#obvst`), a bill that creates a delivery that adds to inventory.
+- **The manual way always stays.** He said so in the same breath. Automating a path is never a
+  reason to remove its manual twin.
+- **90% is the target, and the last 10% is a QUESTION, not a silent guess.** Do what can be done,
+  show what was done, ask about what was ambiguous. Guessing to reach 100% is worse than asking.
+- **Duplicates are the risk this creates**, because one real event can arrive twice from two
+  documents, in either order. `#obvst.t2` states the rule: whichever document arrives second
+  attaches to the event the first one recorded.
+- **Where we are, measured 2026-12-14:** eleven API routes take a file upload and **none reads the
+  file's contents** - every document-first thing we have (the blood work loader, the bills
+  converter) lives in tooling outside the app. So the extraction is proven; the product surface is
+  not. Size work from that, not from "can we read a bill".
+
 ## Where am I?
 
 First thing in any session: `git rev-parse --show-toplevel` and
