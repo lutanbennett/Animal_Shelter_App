@@ -664,22 +664,6 @@
    "since": "2026-12-09"
   }
  ],
- "tgdom": [
-  {
-   "id": "t1",
-   "text": "Print tag and card links on the shelter's own cooperjaidee.org subdomain, and…",
-   "detail": "Print tag and card links on the shelter's own cooperjaidee.org subdomain, and serve /e/ and /r/ there directly instead of bouncing to its primary host",
-   "since": "2026-12-09",
-   "done": "2026-12-10"
-  },
-  {
-   "id": "t2",
-   "state": "lutan",
-   "text": "Add tg.cooperjaidee.org in Cloudflare and the Worker before any tag is printed",
-   "since": "2026-12-10",
-   "detail": "RE-MEASURED 2026-12-11: tg.cooperjaidee.org still does not resolve (curl 'Could not resolve host', nslookup 'Non-existent domain'). Genuinely outstanding, not stale."
-  }
- ],
  "qr3dp": [
   {
    "id": "t1",
@@ -2044,10 +2028,10 @@
   },
   {
    "id": "t12",
-   "text": "Deploy production so the Worker carries the refresh call, then press Refresh UAT again",
+   "text": "Press Refresh UAT again: the Worker now carries the refresh call",
    "state": "lutan",
    "since": "2026-12-14",
-   "detail": "The fix (t11) is Worker code and does nothing until deployed. unreleased is empty, so a deploy now ships newer code still tagged v0.57.1; the release manager decides whether it waits for a cut."
+   "detail": "The fix (t11) is Worker code and does nothing until deployed. unreleased is empty, so a deploy now ships newer code still tagged v0.57.1; the release manager decides whether it waits for a cut. THE DEPLOY HALF IS DONE, 2026-12-14, by release 0.57.2 (Worker version 8a4e1938, tag v0.57.2, at 84567ec8a; all eight hosts answer 0.57.2, no drift anywhere). The Worker now carries the call added by #2390, which is the fix for the cron firing into nothing. THE SECRET WAS ALREADY THERE AND THIS DEPLOY DID NOT TOUCH IT: 24 secrets before and after, and the deploy ran without --secrets, which remains unrunnable until the auth-mail pair is settled (see t8). SO ALL THAT IS LEFT IS THE PRESS, and it is genuinely his hands: open the production console, Refresh UAT from production, and press it. The trigger fires at 7, 22, 37 and 52 past the hour, so the first tables should move within fifteen minutes rather than sitting at 'Waiting · 0 of 129' as they did this morning. Lutan stopped the stuck run earlier, so the one-live-run rule will not refuse the press. Reading what the run does is t3 and t10."
   }
  ],
  "expac": [
