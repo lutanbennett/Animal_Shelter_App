@@ -17,10 +17,10 @@ import { writeBill, type BillInput } from "@/lib/bills/save";
 
 export type { BillInput, LineInput, ReadingInput } from "@/lib/bills/save";
 
-async function wrapped(action: string, requestId: string | null, body: (t: Dictionary) => Promise<ActionResult>): Promise<ActionResult> {
+async function wrapped<R extends object = object>(action: string, requestId: string | null, body: (t: Dictionary) => Promise<ActionResult<R>>): Promise<ActionResult<R>> {
   const { t } = await getT();
   const supabase = await createClient();
-  return runWriteAction<object>(
+  return runWriteAction<R>(
     action,
     { somethingWentWrong: t.common.somethingWentWrong, saveUnknown: t.common.saveUnknown, reloadToSave: t.common.reloadToSave },
     { id: requestId, action, db: supabase },
@@ -37,12 +37,12 @@ function revalidateBills() {
 }
 
 /** cardId: finalising a waiting card (/bills) instead of typing a bill from scratch. */
-export async function saveBill(input: BillInput, requestId: string | null, cardId?: string): Promise<ActionResult> {
-  return wrapped("bills.saveBill", requestId, async (t) => {
+export async function saveBill(input: BillInput, requestId: string | null, cardId?: string): Promise<ActionResult<{ id: string }>> {
+  return wrapped<{ id: string }>("bills.saveBill", requestId, async (t) => {
     const result = await writeBill(input, t, cardId);
     if (!result.ok) return result;
     revalidateBills();
-    return { ok: true };
+    return { ok: true, id: result.id };
   });
 }
 

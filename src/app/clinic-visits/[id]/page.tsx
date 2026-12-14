@@ -12,7 +12,7 @@ import { appointmentStatusLabel } from "@/lib/i18n/enum-labels";
 import { localLabel } from "@/lib/translations/labels";
 import { formatBaht, formatDateTime, formatDate, formatWeightKg, todayIso } from "@/lib/format";
 import { visitDate } from "@/lib/clinics/linkable";
-import { loadBillPhotos } from "@/lib/bills/photos";
+import { loadBillPhotos, loadVisitBillPhotos } from "@/lib/bills/photos";
 import { driveImageUrl } from "@/lib/google/drive-client";
 import { BillPhotosSection } from "@/components/BillPhotosSection";
 import { ActionLink } from "@/components/ActionLink";
@@ -103,7 +103,11 @@ export default async function ClinicVisitPage(props: PageProps<"/clinic-visits/[
   const name = r.thai_name ? `${r.name} (${r.thai_name})` : r.name;
   const clinicName = visit.clinics ? localLabel(locale, visit.clinics.name, visit.clinics.name_th) : null;
   const tabHref = `/residents/${rid}/clinic-visits`;
-  const billPhotos = billMap.get(id) ?? [];
+  // The activity saveBill asks, so the link and the save cannot disagree. A cancelled visit is not one a bill may name.
+  const canBill = can(perms, "bills.all");
+  // The visit's own pages, then those on the bills naming it. A file filed on both is shown once.
+  const ownPhotos = billMap.get(id) ?? [];
+  const billPhotos = [...ownPhotos, ...(canBill ? await loadVisitBillPhotos(supabase, id) : []).filter((p) => !ownPhotos.some((o) => o.url === p.url))];
   const reports: ReportPage[] = (reportRes.data ?? []).map((a) => ({
     id: a.id,
     driveFileId: a.drive_file_id,
@@ -213,7 +217,12 @@ export default async function ClinicVisitPage(props: PageProps<"/clinic-visits/[
       <section className="flex max-w-2xl flex-col gap-2">
         <h2 className="text-lg font-semibold text-foreground">{v.bills}</h2>
         {billPhotos.length === 0 && <p className="text-sm text-muted">{v.noBills}</p>}
-        <BillPhotosSection kind="clinic_visit" ownerId={id} photos={billPhotos} canAdd={canCorrect} />
+        <BillPhotosSection kind="clinic_visit" ownerId={id} photos={billPhotos} canAdd={false} />
+        {canBill && visit.status !== "cancelled" && (
+          <div>
+            <ActionLink href={`/bills/list?visit=${id}`} label={t.bills.entry.addForVisit} icon={ACTION_ICONS.add} iconOnlyOnMobile={false} />
+          </div>
+        )}
       </section>
 
       <section className="flex max-w-2xl flex-col gap-2">

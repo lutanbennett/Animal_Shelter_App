@@ -68,9 +68,9 @@ export default async function EditClinicVisitPage(props: PageProps<"/clinic-visi
     name: localLabel(locale, clinic.name, name_th),
   }));
 
-  // The invoice photo(s): record_attachment() asks medical.visits to file a bill (0190).
-  const showBills = can(perms, "medical.visits", "edit");
-  const billPhotos = showBills ? ((await loadBillPhotos(supabase, "clinic_visit", [visit.id])).get(visit.id) ?? []) : [];
+  // Old invoices filed on the visit stay viewable; a new one goes on a bill, entered under bills.all (#bphfl t2).
+  const billPhotos = (await loadBillPhotos(supabase, "clinic_visit", [visit.id])).get(visit.id) ?? [];
+  const canBill = can(perms, "bills.all") && visit.status !== "cancelled";
 
   const displayName = resident.thai_name ? `${resident.name} (${resident.thai_name})` : resident.name;
   const tabHref = `/residents/${visit.resident_id}/clinic-visits`;
@@ -116,11 +116,15 @@ export default async function EditClinicVisitPage(props: PageProps<"/clinic-visi
         costNotesOnly={deceased}
       />
 
-      {showBills && (
+      {(billPhotos.length > 0 || canBill) && (
         <section className="flex max-w-2xl flex-col gap-2">
           <h2 className="text-lg font-semibold text-foreground">{t.bills.photo.title}</h2>
-          <p className="text-xs text-muted">{t.bills.photo.hint}</p>
-          <BillPhotosSection kind="clinic_visit" ownerId={visit.id} photos={billPhotos} canAdd={showBills} />
+          <BillPhotosSection kind="clinic_visit" ownerId={visit.id} photos={billPhotos} canAdd={false} />
+          {canBill && (
+            <div>
+              <ActionLink href={`/bills/list?visit=${visit.id}`} label={t.bills.entry.addForVisit} icon={ACTION_ICONS.add} iconOnlyOnMobile={false} />
+            </div>
+          )}
         </section>
       )}
     </main>

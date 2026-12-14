@@ -2,9 +2,11 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { Ban, Plus, Trash2 } from "lucide-react";
 import { ActionButton } from "@/components/ActionButton";
 import { ACTION_ICONS } from "@/components/hub-icons";
+import { uploadAttachmentFile } from "@/components/AttachmentUploader";
 import { BillDateField } from "@/components/BillDateField";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { useWriteCall } from "@/lib/use-write-form";
@@ -24,7 +26,7 @@ export type FormOptions = {
   places: { id: string; name: string }[];
   accounts: { id: string; label: string; premisesId: string | null }[];
   residents: { id: string; name: string }[];
-  visits: { id: string; residentId: string; label: string }[];
+  visits: { id: string; residentId: string; label: string; date: string; clinicName: string }[];
   jobs: { id: string; label: string }[];
 };
 
@@ -40,6 +42,27 @@ const blankBill = (): BillInput => ({
   lines: [blankLine()],
 });
 
+/**
+ * "Add a bill" from a vet visit (#bphfl t2): one vet treatment line naming the animal and the visit, dated the day of the visit
+ * (today for one still to come). There is no link from a clinic to a supplier, so the supplier is chosen only where exactly
+ * one carries the clinic's name; otherwise the person picks. Null when the visit is not one a bill may name.
+ */
+function billForVisit(options: FormOptions, visitId: string): BillInput | null {
+  const visit = options.visits.find((v) => v.id === visitId);
+  if (!visit) return null;
+  const treatment = options.kinds.filter((k) => !k.archived && lineShape(k) === "treatment");
+  const kind = treatment.find((k) => k.key === "vet_appointment") ?? treatment[0];
+  const fold = (s: string) => s.trim().toLocaleLowerCase();
+  const named = options.suppliers.filter((s) => fold(visit.clinicName) === fold(s.name));
+  const today = todayIso();
+  return {
+    ...blankBill(),
+    supplierId: named.length === 1 ? named[0].id : "",
+    date: visit.date < today ? visit.date : today,
+    lines: [{ ...blankLine(kind?.id), residentId: visit.residentId, clinicVisitId: visit.id }],
+  };
+}
+
 const num = (v: string) => {
   const n = Number(v.trim().replace(/,/g, ""));
   return v.trim() && Number.isFinite(n) ? n : null;
@@ -50,15 +73,17 @@ const cents = (n: number) => Math.round(n * 100) / 100;
  * Enter a bill, or correct one (initial.id set). Drawn only on a page that asked bills.all, and for a correction only
  * with bills.correct: the two activities saveBill and save_bill() ask.
  */
-export function BillForm({ options, initial, onDone, cardId }: { options: FormOptions; initial?: BillInput; onDone?: () => void; /** A waiting card being finalised: the bill takes its photos. */ cardId?: string }) {
+export function BillForm({ options, initial, onDone, cardId, fromVisit }: { options: FormOptions; initial?: BillInput; onDone?: () => void; /** A waiting card being finalised: the bill takes its photos. */ cardId?: string; /** Entering the bill for this vet visit: the invoice is chosen here and filed on the new bill. */ fromVisit?: string }) {
   const { t, locale } = useI18n();
   const b = t.bills.entry;
   const u = t.bills.utilities;
   const router = useRouter();
   const write = useWriteCall();
-  const [bill, setBill] = useState<BillInput>(() => initial ?? blankBill());
+  const [bill, setBill] = useState<BillInput>(() => initial ?? (fromVisit ? billForVisit(options, fromVisit) : null) ?? blankBill());
   const [lookalikes, setLookalikes] = useState<Lookalike[] | null>(null);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  const [files, setFiles] = useState<File[]>([]);
+  const [savedForVisit, setSavedForVisit] = useState(false);
   const [pending, startTransition] = useTransition();
 
   const set = (patch: Partial<BillInput>) => setBill((v) => ({ ...v, ...patch }));
@@ -102,7 +127,15 @@ export function BillForm({ options, initial, onDone, cardId }: { options: FormOp
         setMessage({ ok: false, text: result.error });
         return;
       }
-      setMessage({ ok: true, text: t.bills.page.recorded });
+      // The bill is saved whatever happens to its pages, which the list below can take again.
+      let failed: string | null = null;
+      for (const file of files) {
+        const up = await uploadAttachmentFile(t, `/api/bills/bill/${result.id}`, file, () => {});
+        if (up.error) failed = up.error;
+      }
+      setFiles([]);
+      setSavedForVisit(!!fromVisit);
+      setMessage(failed ? { ok: false, text: `${t.bills.page.recorded} ${t.bills.photo.failed} ${failed}` } : { ok: true, text: t.bills.page.recorded });
       if (!bill.id && !cardId) setBill(blankBill());
       router.refresh();
       onDone?.();
@@ -333,6 +366,12 @@ export function BillForm({ options, initial, onDone, cardId }: { options: FormOp
           <input name="bill-reason" value={bill.reason} onChange={(e) => set({ reason: e.target.value })} className={inputClass} />
         </label>
       )}
+      {fromVisit && !savedForVisit && (
+        <label className={labelClass}>
+          {b.invoiceFile}
+          <input name="bill-files" type="file" accept="image/*,application/pdf" multiple onChange={(e) => setFiles(Array.from(e.target.files ?? []))} className={inputClass} />
+        </label>
+      )}
       <div className="flex flex-wrap gap-2">
         <ActionButton variant="primary" icon={ACTION_ICONS.save} disabled={pending || over || vatOff || total == null || (!!bill.id && !bill.reason.trim())} onClick={() => save()}>
           {bill.id ? t.bills.correct.saveChange : cardId ? b.finalise : b.save}
@@ -341,6 +380,11 @@ export function BillForm({ options, initial, onDone, cardId }: { options: FormOp
       </div>
       {lookalikes && <LookalikeWarning matches={lookalikes} pending={pending} onNo={() => setLookalikes(null)} onYes={() => save(true)} />}
       {message && <p role="status" className={`text-sm ${message.ok ? "text-success" : "text-danger"}`}>{message.text}</p>}
+      {savedForVisit && (
+        <Link href={`/clinic-visits/${fromVisit}`} className="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline">
+          {b.backToVisit}
+        </Link>
+      )}
     </section>
   );
 }

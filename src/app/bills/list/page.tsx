@@ -57,8 +57,9 @@ const text = (v: number | string | null | undefined) => (v == null ? "" : String
  * /bills/list — the one bill screen (#bdsln step 2): every type of bill is entered here with typed lines, and listed here.
  * The whole page asks bills.all, the activity the bills policies and save_bill() ask; Change and Void also ask bills.correct.
  */
-export default async function BillListPage({ searchParams }: { searchParams: Promise<{ queue?: string }> }) {
-  const queueOnly = (await searchParams).queue === "1";
+export default async function BillListPage({ searchParams }: { searchParams: Promise<{ queue?: string; visit?: string }> }) {
+  const query = await searchParams;
+  const queueOnly = query.queue === "1";
   const { supabase, perms } = await requirePermission("bills.all");
   const { t, locale } = await getT();
   const b = t.bills.entry;
@@ -79,6 +80,8 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
   const options = form.options;
   const suppliers = options.suppliers;
   const residents = options.residents;
+  // A visit a bill may not name (cancelled, another shelter's, a wrong address) leaves the ordinary empty form.
+  const fromVisit = options.visits.some((v) => v.id === query.visit) ? query.visit : undefined;
 
   const lineIds = bills.flatMap((x) => x.bill_lines.filter((l) => l.account_id).map((l) => l.id));
   const readingsResult = lineIds.length
@@ -182,7 +185,8 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
       <Link href="/bills" className="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline">
         {t.bills.general.backToBills}
       </Link>
-      <BillForm options={options} />
+      {/* Keyed so arriving from another visit starts the form afresh. */}
+      <BillForm key={fromVisit ?? "new"} options={options} fromVisit={fromVisit} />
       <div className="flex flex-wrap gap-2" role="group">
         <Link href="/bills/list" aria-current={!queueOnly} className={`inline-flex min-h-11 items-center rounded-full border px-3 text-sm ${!queueOnly ? "border-primary text-primary" : "border-border text-muted"}`}>
           {t.bills.general.queueAll}
