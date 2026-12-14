@@ -2560,7 +2560,7 @@
    "since": "2026-12-14",
    "blockedBy": "bphfl.t5",
    "text": "Match the Director's existing payment screenshots to the loaded bills, and measure how well it can be done",
-   "detail": "LUTAN, 2026-12-14: 'I also have a large number of these screenshots already that we can test against the 977 bills that we upload.' A SEPARATE JOB FROM t5 ON PURPOSE: t5 gives a slip somewhere to live; this one is a bulk match of slips he already holds against bills the upload has created, and it can only run once both exist. BLOCKED BY t5 for the destination, and in practice by the production bills load (#blimp t29) for the bills. START BY MEASURING, NOT BY BUILDING: take a sample and answer how many slips can be matched to exactly one bill, because that decides whether this is a bulk job or a person sitting with a list. A bank or PromptPay slip shows the amount, the date and time, and usually the recipient; a bill carries an amount, a date and a supplier. SO THE JOIN IS AMOUNT PLUS DATE, AND ITS WEAKNESS IS KNOWN IN ADVANCE: two bills of the same amount on one day are indistinguishable, and a transfer made the day after the bill is dated will not line up. Count both cases in the sample rather than discovering them during a load. THE RECIPIENT NAME IS THE TIE-BREAKER and it is on the slip - which makes this the same document-first shape as the vet invoices (docs/decisions/2026-12-14-vet-invoice-reentry.md): read the slip, do not join on the filename. WHATEVER IS AMBIGUOUS IS LEFT FOR A PERSON rather than guessed - a payment slip attached to the wrong bill is worse than one attached to none, because it reads as proof. THE FILES ARE FINANCIAL AND PERSONAL: ask him where they are, keep them in .local/ or on his Desktop, and print no amounts to a console, as the bills converter already requires."
+   "detail": "LUTAN, 2026-12-14: 'I also have a large number of these screenshots already that we can test against the 977 bills that we upload.' A SEPARATE JOB FROM t5 ON PURPOSE: t5 gives a slip somewhere to live; this one is a bulk match of slips he already holds against bills the upload has created, and it can only run once both exist. BLOCKED BY t5 for the destination, and in practice by the production bills load (#blimp t29) for the bills. START BY MEASURING, NOT BY BUILDING: take a sample and answer how many slips can be matched to exactly one bill, because that decides whether this is a bulk job or a person sitting with a list. A bank or PromptPay slip shows the amount, the date and time, and usually the recipient; a bill carries an amount, a date and a supplier. SO THE JOIN IS AMOUNT PLUS DATE, AND ITS WEAKNESS IS KNOWN IN ADVANCE: two bills of the same amount on one day are indistinguishable, and a transfer made the day after the bill is dated will not line up. Count both cases in the sample rather than discovering them during a load. THE RECIPIENT NAME IS THE TIE-BREAKER and it is on the slip - which makes this the same document-first shape as the vet invoices (docs/decisions/2026-12-14-vet-invoice-reentry.md): read the slip, do not join on the filename. WHATEVER IS AMBIGUOUS IS LEFT FOR A PERSON rather than guessed - a payment slip attached to the wrong bill is worse than one attached to none, because it reads as proof. THE FILES ARE FINANCIAL AND PERSONAL: ask him where they are, keep them in .local/ or on his Desktop, and print no amounts to a console, as the bills converter already requires. A SECOND USE LUTAN NAMED, 2026-12-14, and it may be worth more than the matching itself: 'we will also use this to identify gaps in the receipts work, where we see a payment slip with no corresponding receipt we can then try to find the details.' A PAYMENT WITH NO RECEIPT IS A MISSING RECEIPT WITH A DATE, AN AMOUNT AND A RECIPIENT ON IT - far better than reading down a list hoping to notice one. So the output of this job is two lists, not one: slips matched to bills, and slips matched to nothing, which is the work queue for chasing paperwork. Report the second list even when the matching rate is poor, because it is useful on its own."
   }
  ],
  "sfilt": [
@@ -2595,6 +2595,31 @@
    "blockedBy": "vmail.t2",
    "text": "Build it: the handler puts the attachments in the Bills inbox, for review, never creating a bill",
    "detail": "The handler takes the attachments off an incoming message and files them in the Bills inbox against the right shelter, with the sender and date recorded. IT CREATES NO BILL AND FINALISES NOTHING - that is the rule the item exists on. Reuse what the bulk loader already does (scripts/load-bills-inbox.mjs and the decision behind it) rather than writing a second path into the inbox; one door, as #updct has it. A document that cannot be filed - no shelter matched, a type we do not accept - must leave a trace somebody sees, not vanish: an unattributable message is the case most likely to be a real invoice sent slightly wrong. Prove it end to end by sending a real invoice from a real mail client, not by calling the handler directly, because the parts most likely to break are the ones a direct call skips."
+  }
+ ],
+ "stexp": [
+  {
+   "id": "t1",
+   "state": "buildable",
+   "since": "2026-12-14",
+   "text": "Settle the shape in a decision file, with options Lutan can answer in single words",
+   "detail": "Design first, nothing built. ANSWER THESE. (1) WHO PAID: a bill points at a person, and the question is which person - a contact, a login, or free text. Recommended: the contact record, since the Director is already one and a reimbursement is paid to a human being, not to a login. (2) WHAT STATE A BILL IS IN: paid by the shelter (today's only case), paid by a person and outstanding, paid by a person and settled. Recommended: who paid plus a settlement link, so the state is derived rather than typed - a typed state goes stale the moment the money moves. (3) WHAT A REMITTANCE IS: a record naming a person, a date, an amount and the bills it covers. IT IS NOT AN EXPENSE and must be excluded from expense_report by construction, not by remembering - the same discipline 0534 already applies when it drops a visit's old figure once a bill line names the visit. (4) PART PAYMENT: can a remittance settle some of what is owed, and can one bill be half settled? Recommended: a remittance covers whole bills only, because part-settling a bill makes every later total an argument, and the shelter can settle the rest next month. (5) WHAT SHE SEES: the useful screen is 'what am I owed' - the outstanding bills for a person and their total - and the monthly remittance is made from it. Ask whether anything else is needed before building more. ALSO ASK: does anyone other than the Director do this? If not, say so in the decision, because it changes what is worth building now."
+  },
+  {
+   "id": "t2",
+   "state": "buildable",
+   "since": "2026-12-14",
+   "blockedBy": "stexp.t1",
+   "text": "Schema half: who paid a bill, and the remittance that settles a set of them",
+   "detail": "Additive and on its own, as CLAUDE.md requires of schema. Carries a migration. The one rule the migration itself must enforce: a remittance is not an expense, so whatever expense_report reads must not see it. Check every reader of the bill tables before adding a column that one of them will sum by accident - the expense report, the pivots, the exports and the cashflow all read this area."
+  },
+  {
+   "id": "t3",
+   "state": "buildable",
+   "since": "2026-12-14",
+   "blockedBy": "stexp.t2",
+   "text": "App half: record who paid on the bill, a what-am-I-owed view, and make a monthly remittance from it",
+   "detail": "Card-governed like everything else: recording that a person paid is part of entering a bill, so it asks what the bill entry asks; settling a remittance is money leaving and deserves its own card rather than riding on Bills. Do NOT gate it behind a second person approving - see the item. Prove it by paying for something as the Director, seeing it listed as owed, settling it, and checking the expense figures moved by the cost of the thing bought and NOT by the remittance."
   }
  ]
 }
