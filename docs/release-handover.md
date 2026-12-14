@@ -22,8 +22,26 @@ cut plan therefore said in two places that the production command took `--secret
   **neither** of (23 secrets, read from the Worker on both sides of the deploy). That switches the
   `/api/auth/send-email` route on **as a side effect of a release nobody asked to do it.**
 
-So the plain command went over, the token is still absent — its documented safe state, in which the
-trigger does nothing — and **`#uatrf` t8 is NOT closed.** The two ways to finish it are on that task.
+So the plain command went over and the token stayed absent at the deploy — its documented safe state,
+in which the trigger does nothing.
+
+**CORRECTED 2026-12-14, ~an hour after this was written: `#uatrf` t8 IS DONE, and nothing about it is
+outstanding or his.** Lutan set it by hand himself — `wrangler secret put UAT_REFRESH_ACCESS_TOKEN
+--env production`, the value read out of `.env.deploy.production` rather than typed. **Measured here, not
+taken from the message that reported it:** the Worker now lists **24 secrets** with
+`UAT_REFRESH_ACCESS_TOKEN` among them, and the auth-mail pair **still absent**, which is the whole point
+— the hand-set secret carried the one name and nothing else. **The reasoning above stands and the
+conclusion about this release stands** (the release itself carried nothing); only "t8 is not closed" has
+expired. **Five tasks unblocked with it**, `#blimp` t35 and t39 and `#uatrf` t3, t6 and t10, so the first
+real refresh is imminent and its evidence goes on t3 and t10.
+
+**And the expected side effect, so nobody reads it as a fault: the Release tile on `/admin/status` is
+now AMBER.** `wrangler secret put` makes a new Worker version from the same code with **no tag** —
+`c98f4b4a`, source *Secret Change*, 100% at 09:47Z — so the tile says *"The Worker has no release tag"*
+until the next deploy through `deploy.mjs`. The app still answers `0.57.1` at `7de6401cc` on both
+endpoints; nothing was redeployed. This is `docs/decisions/2026-10-16-untagged-worker-stays-amber.md`
+working as designed, and **the check cannot tell it from a deploy that skipped the script** — so if you
+meet amber and nobody says they set a secret, ask who deployed.
 
 - **`--plan` costs seconds and reads the world.** A manifest entry tells you what was intended; the plan
   tells you what would happen. **Run it on every release where anything about secrets has changed.**
@@ -114,7 +132,8 @@ All six builds came from `7de6401cc`. **No pair of SHAs to diff, so the property
 ## 9. THE OLDEST GAPS
 
 - **The `0.51.0` System status tiles are still unseen on production — FOURTEENTH release.**
-- **The two auth-mail Worker secrets are still absent** — and §1 is now the reason that matters: they are
+- **The two auth-mail Worker secrets are still absent** (re-measured 2026-12-14 after the hand-set
+  token: 24 secrets, neither of the pair among them) — and §1 is now the reason that matters: they are
   *in* `.env.deploy.production`, so the next `--secrets` deploy pushes them whether or not anyone decided
   to. They gate `auth-mail-hook`, `reset-link-real-flow` and `#lnkbr`.
 - **142 notes across fifteen releases have never been read on `/releases`** (136 plus six).
