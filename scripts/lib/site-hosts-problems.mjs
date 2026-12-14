@@ -5,6 +5,7 @@
 import { isSiteHostname } from "../../src/lib/site-hosts.ts";
 import { routeHosts } from "./wrangler.mjs";
 import { WORKER_ROUTED_VARS } from "./runtime-config.mjs";
+import { tagHostFor } from "../../worker/tag-host.mjs";
 
 /** Reads `- hostname:` / `httpHostHeader:` pairs out of the cloudflared ingress list. */
 export function ingressRules(yml) {
@@ -72,8 +73,13 @@ export function hostProblems(config, ingressYml, routedVars = WORKER_ROUTED_VARS
   for (const [name, b] of Object.entries(envs)) {
     const routes = routeHosts(config, name);
     if (!routes.length) continue;
-    const bad = routes.filter((h) => !isSiteHostname(h, envHosts(b)));
-    say(bad.length === 0, `${name}: every route host is one of its own APP_HOST/PUBLIC_HOST${bad.length ? ` (not: ${bad.join(", ")})` : ""}`);
+    // The tag host (tg.<PLATFORM_HOST>, #tgdom) is a route ON PURPOSE and is NOT a site host: worker/tag-host.mjs
+    // serves it alone, answering a scan and 404ing everything else. It must NOT join siteHosts() - that function's
+    // own note says isSiteHostname() and the proxy must not treat every subdomain as a configured address - so it is
+    // allowed here, narrowly, and built from the SAME function the Worker uses so the two cannot drift.
+    const tagHost = tagHostFor(b.vars ?? {});
+    const bad = routes.filter((h) => !isSiteHostname(h, envHosts(b)) && h !== tagHost);
+    say(bad.length === 0, `${name}: every route host is one of its own APP_HOST/PUBLIC_HOST, or its tag host${bad.length ? ` (not: ${bad.join(", ")})` : ""}`);
     const missing = [b.vars?.APP_HOST, b.vars?.PUBLIC_HOST].filter((h) => h && !routes.includes(h));
     say(missing.length === 0, `${name}: its APP_HOST and PUBLIC_HOST are routed${missing.length ? ` (not routed: ${missing.join(", ")})` : ""}`);
   }
