@@ -25,13 +25,20 @@ export default async function UatRefreshPage() {
   if (!(await isProductAdmin())) notFound();
   const { t } = await getT();
   const [{ data: runs, error }, twoStep] = await Promise.all([supabase.rpc("product_admin_uat_refresh_runs", { p_limit: 10 }), hasTwoStep()]);
-  // A failed read must not look like "no refresh has been run".
-  if (error) throw new Error(error.message);
+  // A failed read must not look like "no refresh has been run". The database's own words go to the log, not the screen
+  // (0538 refuses in English; scripts/check-sql-refusal-keys.mjs holds a caller to not forwarding them).
+  if (error) {
+    console.error(`uat-refresh: reading the runs failed: ${error.code} ${error.message}`);
+    throw new Error("The UAT refresh record could not be read.");
+  }
   const list = (runs ?? []) as RefreshRun[];
   let tables: RefreshTable[] = [];
   if (list[0]) {
     const { data, error: tablesError } = await supabase.rpc("product_admin_uat_refresh_tables", { p_run: list[0].id });
-    if (tablesError) throw new Error(tablesError.message);
+    if (tablesError) {
+      console.error(`uat-refresh: reading the run's tables failed: ${tablesError.code} ${tablesError.message}`);
+      throw new Error("The UAT refresh record could not be read.");
+    }
     tables = (data ?? []) as RefreshTable[];
   }
   return (

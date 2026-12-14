@@ -102,7 +102,7 @@ test("the write is one transaction under replica role, clears on the first page 
   assert.match(first, /commit;$/);
   assert.ok(!first.includes("a@b.co"), "the real address never reaches the SQL");
   assert.ok(!writeSql(contacts, p, { clear: false }).includes("delete from"));
-  const shelters = writeSql(entryFor("shelters"), prepareRows(entryFor("shelters"), [{ id: ID, key: "lanna", account_holder_email: null, account_holder_phone: null, account_holder_whatsapp: null }]), { clear: true });
+  const shelters = writeSql(entryFor("shelters"), prepareRows(entryFor("shelters"), [{ id: ID, key: "shelter-a", account_holder_email: null, account_holder_phone: null, account_holder_whatsapp: null }]), { clear: true });
   assert.match(shelters, /create temp table _uatrf_old on commit drop as select id, key from public\.shelters;/);
   assert.match(shelters, /update public\."shelter_hosts" x set "shelter_id" = n\.id from _uatrf_old o join public\.shelters n on n\.key = o\.key/);
   assert.match(shelters, /update public\."shelter_drive_credentials"/);
@@ -171,7 +171,7 @@ test("with no run waiting the tick reads once and writes nothing", async () => {
 test("a whole run copies every table into UAT, scrubbed, and records it done", async () => {
   const rows = {
     contacts: [{ id: ID, email: "real@gmail.com", phone: "0812345678", whatsapp: null, line_id: null, notes: "x", archived_by: null }],
-    shelters: [{ id: "s-prod", key: "lanna", account_holder_email: "owner@gmail.com", account_holder_phone: null, account_holder_whatsapp: null }],
+    shelters: [{ id: "s-prod", key: "shelter-a", account_holder_email: "owner@gmail.com", account_holder_phone: null, account_holder_whatsapp: null }],
   };
   const w = fakeWorld({ rows });
   const line = await runUatRefreshTick(env, { budget: 1000, fetchImpl: w.fetchImpl, log: quiet });

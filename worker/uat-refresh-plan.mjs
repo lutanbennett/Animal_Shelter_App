@@ -173,7 +173,7 @@ export const NOT_COPIED = {
   shelter_drive_credentials: { why: "UAT's own Google Drive connection (encrypted with UAT's key); kept and re-pointed", repoint: ["shelter_id"] },
   shelter_export_requests: { why: "export request tokens (hashes)", repoint: ["subject_shelter_id"] },
   shelter_host_holds: { why: "UAT's own held host names" },
-  shelter_hosts: { why: "UAT's own host names (uat.lannacare.org); kept and re-pointed, so UAT answers for the copied shelter (#uatrf t3)", repoint: ["shelter_id"] },
+  shelter_hosts: { why: "UAT's own host names (UAT's own address); kept and re-pointed, so UAT answers for the copied shelter (#uatrf t3)", repoint: ["shelter_id"] },
   status_alert_runs: { why: "production's own health record" },
   status_alert_test_requests: { why: "production's own health record" },
   trial_export_log: { why: "the platform's own export log", repoint: ["subject_shelter_id"] },
