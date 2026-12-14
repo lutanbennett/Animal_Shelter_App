@@ -25,7 +25,13 @@
     "docs/test-plans/storage-flag.md": "Settled (release manager, 0.56.0 cut): same reading as files-storage-allocation — the production count is done (1020 sized files, counted 2026-12-10 13:17Z) and PR #2268 published the one note that covers both.",
     "docs/test-plans/ai-runbook-vision-model.md": "No note ever owed (release manager, 0.56.0 cut): documentation only, no step to close.",
     "docs/test-plans/drive-tree-build.md": "No note owed (release manager, 0.56.0 cut): Drive folder paths only, the old folders are untouched, and nobody in the shelter sees a path.",
-    "docs/test-plans/fix-0512-delimiter.md": "No note owed (release manager, 0.56.0 cut): a migration that could not parse never reached a database a user touches."
+    "docs/test-plans/fix-0512-delimiter.md": "No note owed (release manager, 0.56.0 cut): a migration that could not parse never reached a database a user touches.",
+    "docs/test-plans/bill-vet.md": "No note owed (release manager, 0.57.1 cut): the note for the change itself went out with #2351; this follow-up only words a refusal no screen can reach, so there is no step to close.",
+    "docs/test-plans/bills-tables.md": "No note owed (release manager, 0.57.1 cut): the VAT choice note shipped with #2333; this adds only refusal wording for a save no screen calls.",
+    "docs/test-plans/clinic-optional-on-visit-schema.md": "Settled at the 0.57.1 cut: its n/a said nothing was visible until the app PR. That shipped in 0.57.0, whose note reads \"A clinic visit no longer has to name a clinic\".",
+    "docs/test-plans/kind-move-schema.md": "Settled at the 0.57.1 cut: its n/a said nothing was visible until the move screen shipped. It shipped in 0.57.0, whose note reads \"A type of bill can now be moved into a group or out of one\".",
+    "docs/test-plans/logo-cache.md": "Settled at the 0.57.1 cut: its n/a waited on a production Worker deploy. 0.57.0 deployed production (Worker version 5daab1d2, 2026-12-13) and published the note \"The shelter logo on the sign-in page and in emails loads sooner\".",
+    "docs/test-plans/partner-friends-script.md": "No note owed (release manager, 0.57.1 cut): a one-off data script, already run on 2026-12-12; committing it changes nothing anyone can open."
   },
   "waiting": {
     "docs/test-plans/drive-to-platform.md": "#shqta's production backfill, as above",
