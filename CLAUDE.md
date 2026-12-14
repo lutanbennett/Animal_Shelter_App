@@ -234,6 +234,21 @@ consider in scope while you are already in the file.
   converter) lives in tooling outside the app. So the extraction is proven; the product surface is
   not. Size work from that, not from "can we read a bill".
 
+- **The recognition is NOT here yet, and that is not a reason to design around its absence.**
+  Lutan, 2026-12-14: *"we should always consider in our design how can we make the system capable
+  of achieving the vision assuming the system will end up with that capability."* It hangs off
+  `#z04wr` (run our own AI model) plus a hardware purchase. He is not asking you to build it
+  early - he is asking you not to build things that have to be torn out when it lands. Four
+  concrete forms, all **design instructions and not claims about today's code**: keep the
+  original document and not only the values read off it (a later model gets re-run over documents
+  we already hold); record whether a value was typed or extracted, so a re-run cannot quietly
+  overwrite a person's own edit; let the model fill **the same form a person uses** rather than
+  giving it a write path of its own (`#updct`'s one-door shape); and keep creation idempotent, as
+  `#obvst.t2` requires.
+- **The quiet trap: a screen that only makes sense with a human typing into it.** Nothing fails
+  and nothing is logged - the vision just becomes expensive to reach. Ask of any form you build
+  whether something other than a person could fill it.
+
 ## Where am I?
 
 First thing in any session: `git rev-parse --show-toplevel` and

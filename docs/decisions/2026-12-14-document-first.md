@@ -39,6 +39,45 @@ It is the question every stream asks of its own feature.
 - **It is a direction, not a gate.** No PR is blocked for not achieving it. It changes what
   a stream considers in scope when it is already in the file.
 
+## The recognition is not here yet, and designs made now must not foreclose it
+
+**Lutan, 2026-12-14, immediately after the first version of this file merged:**
+
+> *"I understand we still need to implement the document recognition work which hangs off the
+> self hosted AI work and purchase but we should always consider in our design how can we make
+> the system capable of achieving the vision assuming the system will end up with that
+> capability."*
+
+So the sequencing is explicit and nobody should pretend otherwise: the recognition itself hangs
+off `#z04wr` (run our own AI model) **plus a hardware purchase**, and until those land there is
+no model to read a bill. **What he is asking for is not that we build it early. It is that we
+stop building things that will have to be torn out when it arrives.**
+
+**Design as though the capability is coming, because he intends it to.** The points below are
+design instructions, not claims about what the code does today - none of them has been verified
+against the current codebase, so treat each as a thing to check when you are in that file, not
+as a description of it.
+
+- **Keep the original document, not only the values read off it.** A model that arrives later
+  will be re-run over documents we already hold, which is the cheapest possible way to get value
+  from it on day one. A path that discards the file, or never durably stores it, forecloses that
+  quietly and cannot be undone afterwards.
+- **Record where a value came from** - typed by a person, or extracted from a document. Without
+  it, a later extraction cannot be reviewed, corrected or re-run without the risk of overwriting
+  something a person typed deliberately, and no amount of care at that point recovers the
+  distinction.
+- **The model fills the SAME form a person uses.** It does not get a write path of its own.
+  `#updct` already has this shape - one upload door, the person says what the document is, and
+  the right form opens with the file already attached - so phase 2 removes a question rather
+  than adding a parallel route. Copy that pattern rather than inventing a second one.
+- **Creation must be idempotent, because a re-run must attach rather than duplicate.** This is
+  not hypothetical once a model exists: re-running over held documents is exactly the plan.
+  `#obvst.t2` states the rule - whichever document arrives second attaches to the event the
+  first one recorded.
+- **The trap, and it is a quiet one: a screen that only makes sense with a human typing into
+  it.** Nothing fails, nothing is logged, and the vision simply becomes expensive to reach. It
+  is worth asking of any form you build whether something other than a person could fill it.
+
 ## Where we actually are, measured 2026-12-14
 
 Worth knowing, because it locates the gap precisely and it is not where you would guess.
