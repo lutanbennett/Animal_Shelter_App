@@ -328,5 +328,6 @@
   "wblkd": "His list mixes blocked with doable",
   "obvst": "Blood report makes its own visit",
   "bphfl": "Expenses cannot reach the invoice",
-  "sfilt": "Supplier filter returns everyone"
+  "sfilt": "Supplier filter returns everyone",
+  "vmail": "Vets email the invoice in"
 }

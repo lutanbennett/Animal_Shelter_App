@@ -2556,5 +2556,30 @@
    "text": "Filter by a kind shows only suppliers set to it, and a No kind set option lists the unclassified ones",
    "detail": "Two changes in one screen, src/app/management/suppliers/SuppliersTable.tsx and src/lib/suppliers/filter.ts. (1) matchesKind() stops returning true for a supplier with no kinds WHEN A KIND IS CHOSEN. Keep the ancestor walk: relatedKinds() already makes a parent match everything under it, which is right and is what Lutan relies on after setting up the Medical Expenses tree. (2) Add a No kind set choice to the Kinds of bill dropdown that shows exactly the suppliers with none. Then delete the line under the dropdown that says suppliers with no kinds are listed under every kind - it will no longer be true, and a stale explanation is worse than none. CHANGE NOTHING ELSE THAT READS THE SAME RULE: kindsForSupplier() in src/lib/bills/entry.ts and account-kinds.ts answer a different question (what may this supplier be billed for) where unclassified must still mean anything, or a bill for a new supplier could not be entered. A later session WILL read those three call sites and want to make them agree; the decision file for this must say in terms that they are not meant to. WORTH DOING WHILE IN THERE: the count beside the dropdown (Showing 12 of 62) becomes genuinely useful once it is a real count, and No kind set gives the shelter a way to see how much classifying is left. Prove it on dev with a login holding the suppliers card, by picking a kind no supplier declares and seeing an empty list rather than every unclassified supplier."
   }
+ ],
+ "vmail": [
+  {
+   "id": "t1",
+   "state": "buildable",
+   "since": "2026-12-14",
+   "text": "Establish, read-only, whether Cloudflare can hand an incoming message to this app's Worker on the plan we are on",
+   "detail": "DO THIS BEFORE ANY DESIGN: the whole idea rests on it and it was NOT verified when the item was filed, only reasoned from the fact that lannacare.org already receives mail through Cloudflare's catch-all forwarding to Lutan's Gmail. Answer four things in writing: can an address be routed to a Worker rather than forwarded, on this plan and this account; what the message size and attachment limits are, because a vet invoice is a PDF and a photographed receipt can be several megabytes; whether the existing catch-all has to change, since it currently forwards EVERYTHING to Lutan and he must not lose that; and what it costs, if anything - zero paid dependencies is still the rule for the shelter's own running costs. If the answer is no, say so plainly and the item becomes a different shape (a mailbox the app polls), not a dead end."
+  },
+  {
+   "id": "t2",
+   "state": "buildable",
+   "since": "2026-12-14",
+   "blockedBy": "vmail.t1",
+   "text": "Settle the shape in a decision file: per-shelter address, unknown senders, spam, and what the handler stores",
+   "detail": "Questions to answer before building, each with options and a recommendation so Lutan can settle them in single words. PER-SHELTER ADDRESS: every shelter needs its own, since the app is multi-tenant and a message carries no shelter header - likely <shelter key>-bills@lannacare.org, read off the address the message was sent TO. UNKNOWN SENDER: a vet whose address nobody has recorded still has to go somewhere sensible; the inbox entry says who sent it and the person matching it chooses the supplier, exactly as they do for a photographed receipt. SPAM AND ABUSE: a public address will be found, and the one thing worse than a receipt nobody entered is a queue nobody can face opening - decide a limit, what is dropped silently and what a person is told about, and whether only attachments of known types are kept. WHAT IS STORED: the attachments, and enough of the message (sender, subject, date) for a person to tell what it was, with the body kept or discarded on purpose rather than by accident. NOTE THE PRIVACY POINT: a mailbox anyone can write to will receive things nobody meant to send to a shelter, so what is kept is a decision, not a default."
+  },
+  {
+   "id": "t3",
+   "state": "buildable",
+   "since": "2026-12-14",
+   "blockedBy": "vmail.t2",
+   "text": "Build it: the handler puts the attachments in the Bills inbox, for review, never creating a bill",
+   "detail": "The handler takes the attachments off an incoming message and files them in the Bills inbox against the right shelter, with the sender and date recorded. IT CREATES NO BILL AND FINALISES NOTHING - that is the rule the item exists on. Reuse what the bulk loader already does (scripts/load-bills-inbox.mjs and the decision behind it) rather than writing a second path into the inbox; one door, as #updct has it. A document that cannot be filed - no shelter matched, a type we do not accept - must leave a trace somebody sees, not vanish: an unattributable message is the case most likely to be a real invoice sent slightly wrong. Prove it end to end by sending a real invoice from a real mail client, not by calling the handler directly, because the parts most likely to break are the ones a direct call skips."
+  }
  ]
 }
