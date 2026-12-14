@@ -81,6 +81,15 @@ export const unreleased: ReleaseNote[] = [
 /** Newest first. */
 export const releases: Release[] = [
   {
+    version: "0.57.2",
+    date: "2026-12-14",
+    title: "Refresh UAT actually refreshes: the schedule now calls the step that copies the tables",
+    major: false,
+    notes: [
+      { text: "Refresh UAT on the product console now does what it says. Until now the schedule never called the step that copies the tables, so a refresh was started and then sat on Waiting with nothing happening. The note shown on a refresh that is still waiting has been rewritten to say what to check instead of naming one cause. The new Thai wording has not been read by a Thai speaker.", platform: true },
+    ],
+  },
+  {
     version: "0.57.1",
     date: "2026-12-14",
     title: "A bill from the vet visit, Expenses opening again, and Add person for someone who already has a login",
