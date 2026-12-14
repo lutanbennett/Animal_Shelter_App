@@ -388,6 +388,13 @@ test("filledDate: day, month and year in both spellings; nothing else", () => {
   assert.equal(filledDate("2025").how, "year");
   assert.ok(filledDate("31/02/2025").error);
   assert.ok(filledDate("24/11").error);
+  // Both edges of the range, both sides of each edge.
+  assert.ok(filledDate("31/12/2019").error);
+  assert.equal(filledDate("01/01/2020").how, "day");
+  assert.equal(filledDate("31/12/2030").how, "day");
+  assert.ok(filledDate("01/01/2031").error);
+  assert.ok(filledDate("2019").error);
+  assert.equal(filledDate("2030").how, "year");
 });
 
 test("the map's disposition column: quarantine and no-name both read as looked at; contradictions are refused", () => {
