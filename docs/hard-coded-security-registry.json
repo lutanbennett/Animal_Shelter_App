@@ -460,6 +460,11 @@
       "guard": "Worker only. One function call that upserts one row per job in scheduled_writer_runs (a platform table, no shelter data); the function is executable by service_role only. Grants no access to anyone."
     },
     {
+      "file": "worker/uat-refresh.mjs",
+      "for": "The UAT refresh copy step (#uatrf t7, docs/decisions/2026-12-14-uat-refresh-app.md): reads production's public tables through PostgREST to copy them, scrubbed, into UAT, and records its progress only through record_uat_refresh_run() and record_uat_refresh_table() (0538).",
+      "guard": "Worker only, on the production Worker's own refresh trigger; does nothing at all until UAT_REFRESH_ACCESS_TOKEN is set. Reads production (select only) and writes production only through the two 0538 recorders, which are executable by service_role only; writes nothing else in production. Its writes go to UAT, with UAT's key, never to production. Grants no access to anyone."
+    },
+    {
       "file": "worker/trial-notice.mjs",
       "for": "The trial soft-expiry notice (#sndpt): reads the shelters flagged is_trial, reads the product administrators' user ids (product_admins) and their emails through the Auth admin API, and records which end date it mailed about (shelters.trial_notice_sent_for, 0452).",
       "guard": "Worker cron only, no request reaches it. Reads; its one write is that date on a shelter that is still a trial. Deletes nothing and grants no access to anyone; is_trial decides nothing about what a login may do."
