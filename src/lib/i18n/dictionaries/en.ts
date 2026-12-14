@@ -4686,6 +4686,7 @@ const en = {
       billDated: (d: string) => "Billed " + d,
       pages: (n: number) => (n === 1 ? "1 page" : n + " pages"),
       noPages: "No pages yet",
+      pagesOnVisit: (n: number) => (n === 1 ? "1 page, filed on the vet visit" : n + " pages, filed on the vet visit"),
       noNameOnReceipt: "No name on receipt",
       queueFilter: "No supplier yet",
       queueAll: "All bills",
