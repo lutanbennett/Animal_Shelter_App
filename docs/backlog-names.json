@@ -329,5 +329,6 @@
   "obvst": "Blood report makes its own visit",
   "bphfl": "Expenses cannot reach the invoice",
   "sfilt": "Supplier filter returns everyone",
-  "vmail": "Vets email the invoice in"
+  "vmail": "Vets email the invoice in",
+  "stexp": "Staff pay, then claim it back"
 }
