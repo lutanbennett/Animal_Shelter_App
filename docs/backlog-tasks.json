@@ -1963,7 +1963,7 @@
   {
    "id": "t10",
    "text": "At the next major release that mails, check that each shelter's release email shows its own logo (product mark where it has none)",
-   "detail": "The deploy script now picks it (scripts/lib/release-mail-logo.mjs, 2026-12-13). Proved on dev by URL only; no delivered mail has gone through this path. The product administrators' email keeps the product mark.",
+   "detail": "The deploy script now picks it (scripts/lib/release-mail-logo.mjs, 2026-12-13). Proved on dev by URL only; no delivered mail has gone through this path. The product administrators' email keeps the product mark. 2026-12-14, AND IT IS THE CONFUSION THIS TASK EXISTS TO SURVIVE: release 0.57.1 PUBLISHED the note telling people the release email now carries their shelter's logo, and MAILED NOBODY (it was not a major release, and the deploy said so itself: 'no major release new to production (was 0.57.0), so no email'). So the note is live on /releases while the thing it describes has still never been seen in a delivered message. A published note is not evidence - only a delivered email is - and the next MAJOR release is the first that can close this.",
    "state": "event",
    "since": "2026-12-13"
   }
