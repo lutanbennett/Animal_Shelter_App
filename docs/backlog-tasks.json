@@ -2483,5 +2483,14 @@
    "text": "Split 'waiting on lutan' into yours now and yours when X lands, in the script and on the page",
    "detail": "scripts/backlog-waiting.mjs already resolves and prints each blockedBy, so this is grouping what it has: two sections with their own counts, the blocked one naming the blocker and its state. Treat a task as blocked ONLY while its blocker is still open - a blockedBy pointing at a ticked task means the work is ready and belongs under yours now, and getting that backwards would hide real work. The backlog page's lutan filter needs the same split. Measured on the day it was filed: 33 open tasks on him, 13 blocked, 20 actionable. Then quote the actionable count in /plan-day and in any brief that names what he owes, because the dilution comes back in prose otherwise. Worth doing for the other who-values too (director, person), which get the same treatment for free."
   }
+ ],
+ "obvst": [
+  {
+   "id": "t1",
+   "state": "buildable",
+   "since": "2026-12-14",
+   "text": "Establish feasibility, read-only: can the blood work loader create an on-site visit with a doctor's name and no clinic?",
+   "detail": "FEASIBILITY ONLY - HE ASKED TO UNDERSTAND IT, NOT TO HAVE IT. Four questions, each answerable by reading or by one harmless call, and none needing schema. (1) Does the endpoint the loader posts to accept visit.create WITHOUT a clinic id, with on_site true and a doctor_name? Read the route, then try it against DEV with a throwaway resident - never UAT or production. (2) Can a doctor's name be read off a real report reliably? The Blood Work inbox has real scans; sample a handful and say what proportion name a vet at all, because if it is low the field is asked for, not extracted. (3) What stops a phantom visit? The current rule exists because many real appointments are never recorded - so say what distinguishes 'no visit recorded because it happened on site' from 'no visit recorded because nobody typed it', and whether the honest default is to create one only when the report itself shows it was drawn at the shelter. (4) Does creating it need a card the loader's user holds? Every write is card-governed; name the activity the create asks. THEN WRITE IT UP AS A RECOMMENDATION WITH OPTIONS, not as a build: he has seen enough half-specified features tonight. Note that the SKILL.md rule is written to resist drift ('this holds even if the lessons file has a line about new visits'), so if the answer is yes, the rule is changed deliberately in the same breath, with the reason recorded - not quietly relaxed."
+  }
  ]
 }
