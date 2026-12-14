@@ -40,6 +40,7 @@ gates: typecheck=0 lint=0 test=0 build=0
 ```
 
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
+- [x] **A clean `gates.mjs` was NOT proof here, and that is worth recording.** The first push had all four gates green and CI still went red on `script-integrity`, which runs `check-site-hosts` among others. `node scripts/check-site-hosts.mjs` was then run directly and reports `ok` for all three environments
 
 ## 3. Schema and data
 
@@ -84,7 +85,7 @@ gates: typecheck=0 lint=0 test=0 build=0
 ## 6. Regression
 
 - [x] The pages nearest the change still work — the two test files that read `wrangler.jsonc` were run together and all twelve pass. The existing suite is what caught the purge gap in the first place
-- [x] Any shared file touched — `wrangler.jsonc` is read by the deploy, the purge, and several tests. Two of those tests failed on the first attempt and both were real: `purge-zones` because a routed host must be covered by a purge zone, and its exact-set assertion because production now answers on five hosts rather than four. Both fixed in the change rather than around it
+- [x] Any shared file touched — `wrangler.jsonc` is read by the deploy, the purge, and several tests. Three checks refused this change before it was right, and every one was real: `purge-zones`, because a routed host must be covered by a purge zone; that file's exact-set assertion, because production now answers on five hosts rather than four; and `check-site-hosts`, which only CI runs, because a route must be a host the environment knows. All three fixed in the change rather than around it
 - [x] Nothing merged from `main` during `sync` was broken by this branch — it adds routes and a test
 
 ## 7. Documentation
@@ -135,6 +136,7 @@ gates: typecheck=0 lint=0 test=0 build=0
 |---|---|---|---|
 | 1 | **important** | test and UAT build tag links on hosts they do not route, exactly as production did. Found by the new test on its first run, not by inspection | fixed here, on Lutan's decision to route all three |
 | 2 | **important** | A host bound to the Worker must be covered by a cache purge zone, or a release purges some of its hosts and silently leaves one stale. Adding the routes failed that existing check | fixed here: all three tag hosts added to the purge lists |
+| 3 | **important** | `check-site-hosts` refuses a route that is not one of the environment's own `APP_HOST`/`PUBLIC_HOST`/`PLATFORM_HOST`, so all three tag routes failed it. **Found by CI, not by the local gates**, which do not run that check | fixed here, narrowly: the route rule now also allows the environment's tag host, built with `tagHostFor` — the same function the Worker uses, so the check and the Worker cannot drift. **Not** fixed by adding it to `siteHosts()`, which that function's own note forbids: `isSiteHostname()` and the proxy must not treat every subdomain as a configured address, and the tag host is precisely not an ordinary shelter address |
 
 ## Left for manual verification
 
