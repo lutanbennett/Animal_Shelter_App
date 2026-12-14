@@ -2104,11 +2104,11 @@
   },
   {
    "id": "t5",
-   "text": "Reconcile the six visits that carry a cost against the bills; how a bill links to a visit waits on the one-path-for-bills question (the lines proposal is superseded)",
+   "text": "Reconcile the visits that still carry a typed cost against the bills: three left, not six",
    "state": "buildable",
    "since": "2026-12-12",
    "blockedBy": "orgcl.t4",
-   "detail": " THE BILL LINES THIS RESTS ON ARE #bdsln's (the one bill path, owned there since 2026-12-12)."
+   "detail": " THE BILL LINES THIS RESTS ON ARE #bdsln's (the one bill path, owned there since 2026-12-12). UPDATED 2026-12-14, because the number in this task's own title had stopped being true: THREE are left, not six. The three Novel visits of 15 October were re-entered as bills from their own invoices that day (#bdsln t13, docs/decisions/2026-12-14-vet-invoice-reentry.md), each bill line naming the visit, and their typed costs were cleared. list-old-vet-costs.mjs --env production now returns three: Chao Guay (2) on 23 October, for which NO INVOICE EXISTS so it is a minute of typing rather than a reading, and two trial-1 rows that are another shelter's and are not this shelter's to reconcile. So what is left of this task on Lanna is one visit."
   },
   {
    "id": "t6",
@@ -2117,6 +2117,14 @@
    "since": "2026-12-12",
    "blockedBy": "orgcl.t2",
    "detail": " THE BILL LINES THIS RESTS ON ARE #bdsln's (the one bill path, owned there since 2026-12-12)."
+  },
+  {
+   "id": "t7",
+   "state": "buildable",
+   "since": "2026-12-14",
+   "blockedBy": "orgcl.t3",
+   "text": "An Is vet field on the supplier, read by the medicine VAT rule instead of inferring it from the kinds ticked",
+   "detail": "DECIDED BY LUTAN, 2026-12-14, in two steps, and THE SECOND ONE STANDS: 'we just look at the is vet flag as a separate field.' SUPERSEDED, SAME DAY: this task was first filed saying the fix was to read is_clinic (t3's flag) and that a second flag was the thing to avoid. He heard that argument and chose a separate field, so BUILD THE SEPARATE FIELD. Do not re-open it. WHY IT IS REASONABLE AND NOT JUST A PREFERENCE: the two ask different questions. is_clinic means this is a PLACE animals are treated at - somewhere a visit is booked against. Is vet is about the supplier's NATURE for the VAT rule: do they treat animals, so medicine bought from them carries VAT. A visiting vet who comes to the shelter treats animals and is not a clinic you book a visit at. They coincide nearly always, and nearly is not always. THE ONE THING THAT KEEPS THEM FROM DRIFTING, and it is the whole of the original objection: WHEN A CLINIC IS SET UP, IS VET STARTS TICKED. Then the two agree by default and differ only where somebody deliberately made them differ, which is the point of having both. WHAT IT REPLACES, measured 2026-12-14: 'treats animals' is decided today by looking for the vet_appointment kind in the supplier's OWN ticked list, with no walk up the tree - src/app/bills/list/BillForm.tsx:72 on the screen and save_bill()'s v_vet_supplier at 0527:106 in the database. The two agree with each other, so there is no disagreement fault; what they share is that a supplier with only the PARENT kind ticked is not recognised as a vet. Both call sites read the new field instead, and they must keep agreeing - a screen that presets the tick differently from the database that stores it is the fault this quirk only narrowly avoided. UNTIL IT LANDS the workaround is to tick Medical Expenses AND Vet appointment on a vet, and that is prose for this task only: #bdsln t14's page wording must NOT describe it, because the workaround will outlive the words. NOTHING IS WRONG ON PRODUCTION: Novel charges no VAT at all, so the three bills written on 2026-12-14 are unaffected. It would matter for a vet that does charge VAT."
   }
  ],
  "cvopt": [
@@ -2243,10 +2251,16 @@
   },
   {
    "id": "t13",
+   "text": "The Medical Expenses kind tree, and the three vet bills re-entered from their invoices, split by line",
+   "detail": "DONE 2026-12-14. Lutan built the Medical Expenses tree by hand (he wanted to test moving a kind), keeping the names Vet appointment and Medicine, and voided the three bills he had entered. scripts/load-vet-invoice-bills.mjs then wrote the three from their own invoices: 12 lines, 9,370 baht, VAT zero, every line naming the animal and its visit; --finish cleared the three typed visit costs and pointed each invoice at its bill. Proved by reading production back, not by the script reporting itself: list-old-vet-costs.mjs fell from 6 rows to 3, and the 3 left are Chao Guay 23 October (no invoice exists) and two trial-1 rows that are not this shelter's. HIS DECISION ON THE HOSPITAL FEE, 2026-12-14: the invoice's flat 200 attendance charge folds into Vet appointment, because for a shelter Hospital fee means an animal booked in as an inpatient - so that kind stays empty until a real stay lands in it. Reasoning and the four findings worth keeping: docs/decisions/2026-12-14-vet-invoice-reentry.md.",
+   "done": "2026-12-14"
+  },
+  {
+   "id": "t14",
    "state": "buildable",
    "since": "2026-12-14",
-   "text": "The Medical Expenses kind tree, and the three vet bills re-entered from their invoices, split by line",
-   "detail": "LUTAN'S SPEC, 2026-12-14, decided one question at a time while re-entering the old vet costs by hand, and it REPLACES the by-hand half of t9 for these three. THE TREE, his words - 'what we need is a header type called Medical Expenses' - with six children: Hospital fee (new), Vet fee (his existing Vet appointment, moved under), Diagnostic imaging (new), Medical procedures (new, his), Medication (existing, moved under on his instruction 'move it under'), Lab work (new, his). ALL THIRTEEN LINES ACROSS THE THREE INVOICES FALL INTO THOSE SIX WITH NOTHING LEFT OVER, so no Unallocated line is needed. WHY NOW, his reason and it is correct: 'We have a clean system right now with no bills so it's the perfect time.' Measured 2026-12-14: general_bills is 0 and the 977 have not loaded, so moving Medication and Vet appointment under the header re-groups no historical spend. After the load it would. THE THREE BILLS, read off the invoices on the Pi mirror at lanna/Bills/2026/10 (B1, Tia and Chao Guay2 receiptDetail 15.10.69.pdf; Novel, 15 October): totals 2,100, 2,010 and 5,260, matching the typed visit costs exactly. EVERY INVOICE SHOWS VAT 7% = 0.00 - Novel is the CMU teaching centre and charges none - so the 137.38 entered on B1 by hand is wrong and must not be reproduced. The line split, by kind: B1 hospital 200, vet 80, procedures 100, medication 210, lab 1,510. Chao Guay 2 hospital 200, vet 100, imaging 1,200, medication 60, lab 450. Tia hospital 200, vet 160, imaging 700, medication 3,200, lab 1,000. ORDER: kinds first (a line cannot save against a kind that is not there), then void the three bills Lutan entered by hand (voiding is a Correct bills action by his own design decision), then re-create them with lines, each naming the animal and its visit. He asked for it scripted - 'I'd prefer to see how this would work in action' - so it is a script with a dry run that prints what it would write before anything is saved, and a NEW SCRIPT THAT WRITES TO PRODUCTION NEEDS A PERMISSION RULE NAMING IT, which only Lutan can add. ALSO MEASURED AND WORTH KEEPING: the recognition half needs no model - the invoices were read straight off the Pi mirror, Thai headings and all, and Tia's 3,200 of medication is Pexion 400mg x50 and Phenobarbitone 30mg x70, which is the take-home prescription half of t9 that the upload deliberately will not create. That is the document-first vision (docs/decisions/2026-12-14-document-first.md) proven on real paper."
+   "text": "Explain at the top of the bill kinds page that ticking a parent covers everything under it",
+   "detail": "LUTAN, 2026-12-14, choosing the cheapest of three options after a quirk came up while setting up the Medical Expenses tree: 'leave it as is, maybe just some explanation at the top of the page.' SO THE BEHAVIOUR DOES NOT CHANGE - this is wording, nothing else. WHAT TO SAY, in a line or two on the bills settings page where kinds are managed (src/app/bills/settings/BillsSettings.tsx, under the Kinds heading): ticking a group covers every kind beneath it, at any depth, INCLUDING ONES ADDED LATER, so a supplier set up today keeps working when the tree grows. Plain words; a shelter user reads this, not a developer. WHY NOT THE OTHER TWO OPTIONS, so nobody re-opens it: he was offered (a) ticking a parent fills in its children on screen and (b) a 'tick everything underneath' button, and both were explained as turning a STANDING RULE into a SNAPSHOT - the parent tick currently means 'and anything added later', while a filled-in set means 'these, as they were that day', which would need every supplier revisited each time a kind is added. He chose wording over either. WHAT IT IS CLEARING UP: kindsForSupplier (src/lib/bills/entry.ts) walks ancestors, so the type list already follows the tree; nothing on the page says so, so a person ticking a parent cannot tell whether the children are included. Do NOT use this wording to explain the separate vet/medicine VAT quirk (orgcl.t7): that one is going away when is_clinic lands, and wording that describes a temporary workaround outlives it."
   }
  ],
  "regst": [
@@ -2532,6 +2546,40 @@
    "since": "2026-12-14",
    "text": "The receipt belongs to the BILL: void the bill and the paper goes with it, and the replacement is entered fresh",
    "detail": "ANSWERED BY LUTAN THE SAME DAY HE RAISED IT, 2026-12-14, and the answer is better than any of the three options that were put to him, so THEY ARE SUPERSEDED - do not re-ask. HIS WORDS: 'if the bill must be voided then the whole transaction (including receipt) must be done fresh.' THE PRINCIPLE: a receipt is part of the transaction, so it goes where the transaction goes. Void the bill and its receipt goes with it; the replacement bill is entered fresh WITH its paper attached, because it is a new transaction and not a repair of the old one. ONE RECEIPT, ONE OWNER, NOTHING LEFT BEHIND - no orphan paper on a visit for a bill that no longer exists. WHAT IT MEANS FOR THE SHAPE: the visit does not own a bill receipt; it SHOWS the one the bill owns, because a bill line names that visit. That supersedes the two-pointer arrangement made on 2026-12-14 (one attachment row on the visit, one on the bill, both at one Drive file), which was the right interim step only because those three receipts predated bills and the money had nowhere else to live. THE END STATE IS ONE POINTER, ON THE BILL, and the visit's own bill-purpose copies should go when the visit reads the bill's instead. NOT URGENT AND NOTHING IS BROKEN: a voided bill already drops out of the expense figures, and no receipt can be deleted (t3), so nothing can vanish while this waits. WHAT TO BUILD, IN ORDER: make the visit page read the bill's receipt (this is t1's fall-through, in the direction his principle settles), then retire the visit's own bill-purpose attachment rows once nothing reads them, then make a void take its receipt with it. A DOCTOR'S VIEW IS THE THING TO PROTECT while doing it: the invoice must stay openable from the visit throughout, because that is what a doctor opens."
+  }
+ ],
+ "sfilt": [
+  {
+   "id": "t1",
+   "state": "buildable",
+   "since": "2026-12-14",
+   "text": "Filter by a kind shows only suppliers set to it, and a No kind set option lists the unclassified ones",
+   "detail": "Two changes in one screen, src/app/management/suppliers/SuppliersTable.tsx and src/lib/suppliers/filter.ts. (1) matchesKind() stops returning true for a supplier with no kinds WHEN A KIND IS CHOSEN. Keep the ancestor walk: relatedKinds() already makes a parent match everything under it, which is right and is what Lutan relies on after setting up the Medical Expenses tree. (2) Add a No kind set choice to the Kinds of bill dropdown that shows exactly the suppliers with none. Then delete the line under the dropdown that says suppliers with no kinds are listed under every kind - it will no longer be true, and a stale explanation is worse than none. CHANGE NOTHING ELSE THAT READS THE SAME RULE: kindsForSupplier() in src/lib/bills/entry.ts and account-kinds.ts answer a different question (what may this supplier be billed for) where unclassified must still mean anything, or a bill for a new supplier could not be entered. A later session WILL read those three call sites and want to make them agree; the decision file for this must say in terms that they are not meant to. WORTH DOING WHILE IN THERE: the count beside the dropdown (Showing 12 of 62) becomes genuinely useful once it is a real count, and No kind set gives the shelter a way to see how much classifying is left. Prove it on dev with a login holding the suppliers card, by picking a kind no supplier declares and seeing an empty list rather than every unclassified supplier."
+  }
+ ],
+ "vmail": [
+  {
+   "id": "t1",
+   "state": "buildable",
+   "since": "2026-12-14",
+   "text": "Establish, read-only, whether Cloudflare can hand an incoming message to this app's Worker on the plan we are on",
+   "detail": "DO THIS BEFORE ANY DESIGN: the whole idea rests on it and it was NOT verified when the item was filed, only reasoned from the fact that lannacare.org already receives mail through Cloudflare's catch-all forwarding to Lutan's Gmail. Answer four things in writing: can an address be routed to a Worker rather than forwarded, on this plan and this account; what the message size and attachment limits are, because a vet invoice is a PDF and a photographed receipt can be several megabytes; whether the existing catch-all has to change, since it currently forwards EVERYTHING to Lutan and he must not lose that; and what it costs, if anything - zero paid dependencies is still the rule for the shelter's own running costs. If the answer is no, say so plainly and the item becomes a different shape (a mailbox the app polls), not a dead end."
+  },
+  {
+   "id": "t2",
+   "state": "buildable",
+   "since": "2026-12-14",
+   "blockedBy": "vmail.t1",
+   "text": "Settle the shape: sender domains on the supplier as a fast lane, a held area for everything else, per-shelter address",
+   "detail": "LUTAN, 2026-12-14, answering the spam half himself: 'to limit the spam we could setup domain names that are accepted, so for Novel we may set @novelcmu.com for example and then the system only accepts the emails from those domains.' IT DOES TWO JOBS - keeps spam out AND identifies the sender, so an invoice from a recorded domain can be matched to its supplier with nobody choosing from a list. THE DOMAIN BELONGS ON THE SUPPLIER RECORD, beside the Is vet field he asked for the same day (orgcl.t7), which makes them one piece of work rather than two. TWO CATCHES, BOTH TO BE BUILT IN FROM THE START. (1) THE FROM ADDRESS CAN BE FORGED. Anyone can send a message claiming to be Novel. The check must be that the message GENUINELY came from that domain - the SPF/DKIM/DMARC result, which Cloudflare evaluates before handing a message on - not the claimed From header. Accepting the claim at face value makes 'we only accept Novel' a false assurance, which is worse than no list, and nobody finds out until something odd is in the books. Write down which result is required and what happens to a soft fail. (2) MANY SMALL CLINICS HAVE NO COMPANY DOMAIN. A vet in Chiang Mai is as likely to send from Gmail. A strict list loses those invoices SILENTLY, which is worse than spam because nobody knows to look. The first invoice from any new vet has the same problem by definition. SO THE SHAPE IS: THE DOMAIN LIST IS THE FAST LANE, NOT THE GATE. A message from a recorded domain goes into the Bills inbox already matched to that supplier. Everything else goes to a small HELD area a person glances at - real invoices waved through and the sender remembered for next time, spam binned in bulk. That keeps the item's own rule intact: nothing becomes a bill without a person. STILL TO SETTLE HERE: the per-shelter address (every shelter needs its own, read off the address the message was sent TO, since a message carries no shelter header); what is stored from a message (attachments, plus sender, subject and date so a person can tell what it was) and whether the body is kept, decided on purpose rather than by accident - a mailbox anyone can write to will receive things nobody meant to send a shelter; and a size limit, because a photographed receipt can be several megabytes."
+  },
+  {
+   "id": "t3",
+   "state": "buildable",
+   "since": "2026-12-14",
+   "blockedBy": "vmail.t2",
+   "text": "Build it: the handler puts the attachments in the Bills inbox, for review, never creating a bill",
+   "detail": "The handler takes the attachments off an incoming message and files them in the Bills inbox against the right shelter, with the sender and date recorded. IT CREATES NO BILL AND FINALISES NOTHING - that is the rule the item exists on. Reuse what the bulk loader already does (scripts/load-bills-inbox.mjs and the decision behind it) rather than writing a second path into the inbox; one door, as #updct has it. A document that cannot be filed - no shelter matched, a type we do not accept - must leave a trace somebody sees, not vanish: an unattributable message is the case most likely to be a real invoice sent slightly wrong. Prove it end to end by sending a real invoice from a real mail client, not by calling the handler directly, because the parts most likely to break are the ones a direct call skips."
   }
  ]
 }
