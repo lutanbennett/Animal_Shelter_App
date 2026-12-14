@@ -1052,7 +1052,7 @@ const en = {
         stopped: "Refresh stopped.",
         notLive: "That refresh had already finished.",
         alreadyRunning: "A refresh is already waiting or running.",
-        waitingNote: "Still waiting after half an hour? The UAT key is probably not set on production yet, so nothing is copying. Stop it here, and start it again once the key is set.",
+        waitingNote: "Still waiting after half an hour? Nothing has picked it up. Check that production's UAT refresh schedule is running and that the UAT key and project reference are set there. Stop it here before starting another.",
         none: "No refresh has been run yet.",
         latest: "Latest refresh",
         earlier: "Earlier refreshes",
