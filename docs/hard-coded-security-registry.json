@@ -1528,6 +1528,36 @@
         "reason": "PADMIN list (docs/decisions/2026-11-23-shelter-name-columns.md): gated by is_product_admin() and aal2, a list of people outside the card system, by Lutan's 2026-11-18 decision. Same body as 0424, now also writing shelters.name. It grants nobody anything. Recorded under outsideTheCardSystem.productAdmin, not debt."
       },
       {
+        "migration": "0538_uat_refresh_runs.sql",
+        "item": "policy public.uat_refresh_runs.definer_all",
+        "reason": "Policy for the rls_definer role only, the convention 0375 set for every RLS table (docs/decisions/2026-11-14-tenancy-reown.md), same shape as 0413. rls_definer is a NOLOGIN owner role for definer functions, not a login, so it grants no person anything; no card could apply to it. No login holds any grant on this table. docs/decisions/2026-12-14-uat-refresh-schema.md."
+      },
+      {
+        "migration": "0538_uat_refresh_runs.sql",
+        "item": "policy public.uat_refresh_tables.definer_all",
+        "reason": "As uat_refresh_runs.definer_all, for the per-table progress rows. No login holds any grant on this table. docs/decisions/2026-12-14-uat-refresh-schema.md."
+      },
+      {
+        "migration": "0538_uat_refresh_runs.sql",
+        "item": "function public.product_admin_start_uat_refresh definer",
+        "reason": "Gated by is_product_admin() and aal2; inserts one uat_refresh_runs row (the refresh of UAT from production, a platform job with no shelter). PADMIN list (docs/decisions/2026-11-18-product-admin-list-schema.md): outside the card system, Lutan's decision of 2026-11-18. It grants nobody anything. Recorded under outsideTheCardSystem.productAdmin, not debt. docs/decisions/2026-12-14-uat-refresh-schema.md."
+      },
+      {
+        "migration": "0538_uat_refresh_runs.sql",
+        "item": "function public.product_admin_cancel_uat_refresh definer",
+        "reason": "Gated by is_product_admin() and aal2; ends one queued or running uat_refresh_runs row as cancelled. PADMIN list (docs/decisions/2026-11-18-product-admin-list-schema.md): outside the card system, Lutan's decision of 2026-11-18. It grants nobody anything. Recorded under outsideTheCardSystem.productAdmin, not debt. docs/decisions/2026-12-14-uat-refresh-schema.md."
+      },
+      {
+        "migration": "0538_uat_refresh_runs.sql",
+        "item": "function public.product_admin_uat_refresh_runs definer",
+        "reason": "Gated by is_product_admin(); reads uat_refresh_runs and the per-run tallies of uat_refresh_tables (no shelter or personal data: table names and counts). PADMIN list (docs/decisions/2026-11-18-product-admin-list-schema.md): outside the card system, Lutan's decision of 2026-11-18. It grants nobody anything. Recorded under outsideTheCardSystem.productAdmin, not debt. docs/decisions/2026-12-14-uat-refresh-schema.md."
+      },
+      {
+        "migration": "0538_uat_refresh_runs.sql",
+        "item": "function public.product_admin_uat_refresh_tables definer",
+        "reason": "Gated by is_product_admin(); reads one run's uat_refresh_tables rows (table names, counts, errors). PADMIN list (docs/decisions/2026-11-18-product-admin-list-schema.md): outside the card system, Lutan's decision of 2026-11-18. It grants nobody anything. Recorded under outsideTheCardSystem.productAdmin, not debt. docs/decisions/2026-12-14-uat-refresh-schema.md."
+      },
+      {
         "migration": "0503_platform_costs.sql",
         "item": "policy public.platform_costs.platform_costs_public_view",
         "reason": "SELECT for rls_definer only, owner of public_platform_costs. Every row is the project's own published costs, public by intent; no shelter or personal data. Reading public content is not an ability to do something. docs/decisions/2026-12-08-spending-tally.md."
