@@ -17,14 +17,30 @@ export function readSidecar(text, column, expectRows) {
 }
 
 /**
- * "<out>.lines.csv": row, position, description, amount (blank = not priced). Returns Map<import-file line, [{ description, amount }]>.
- * Refuses a row outside the file, positions out of order, or an amount that is not a figure: a file from another run, never mixed.
+ * The columns a lines sidecar may carry AFTER its four fixed ones, each by NAME and in any order (#blimp t51). One spreadsheet feeds
+ * several loads (a kind per line, blood test types, delivery facts, a resident code), so the shape is: four fixed columns, then any of
+ * these, each optional, blank meaning absent. A new task adds ONE entry here and reads its field off the line; it never changes the
+ * reader's checks. A column not listed is refused by name, so a typo cannot be silently dropped.
+ * key = the column heading, value = the field it sets on each line.
+ */
+export const LINE_OPTIONAL_COLUMNS = { kind: "kind" };
+
+/**
+ * "<out>.lines.csv": row, position, description, amount (blank = not priced), then any LINE_OPTIONAL_COLUMNS.
+ * Returns Map<import-file line, [{ description, amount, ...the optional fields that were filled }]>.
+ * Refuses a row outside the file, positions out of order, an amount that is not a figure, and a column it does not know:
+ * a file from another run, never mixed.
  */
 export function readLinesSidecar(text, rowsInFile) {
   const [head, ...rows] = parseCsv(text);
   const names = (head ?? []).map((h) => h.trim());
   const want = ["row", "position", "description", "amount"];
-  if (want.some((w, i) => names[i] !== w)) throw new Error(`lines sidecar must have the columns ${want.join(", ")} (found: ${names.join(", ")}); re-run the converter`);
+  if (want.some((w, i) => names[i] !== w)) throw new Error(`lines sidecar must start with the columns ${want.join(", ")} (found: ${names.join(", ")}); re-run the converter`);
+  const extra = names.slice(want.length);
+  const unknown = extra.filter((n) => !(n in LINE_OPTIONAL_COLUMNS));
+  if (unknown.length) throw new Error(`lines sidecar has columns this loader does not know: ${unknown.map((n) => n || "(blank)").join(", ")} (it knows: ${Object.keys(LINE_OPTIONAL_COLUMNS).join(", ")})`);
+  const repeated = names.filter((n, i) => names.indexOf(n) !== i);
+  if (repeated.length) throw new Error(`lines sidecar repeats the column ${repeated.join(", ")}`);
   const map = new Map();
   for (const r of rows) {
     if (!r[0]?.trim()) continue;
@@ -35,10 +51,29 @@ export function readLinesSidecar(text, rowsInFile) {
     if (amt && !/^\d+(\.\d{1,2})?$/.test(amt)) throw new Error(`lines sidecar row ${row}: "${amt}" is not an amount`);
     const list = map.get(row) ?? [];
     if (pos !== list.length + 1) throw new Error(`lines sidecar row ${row}: position ${r[1]} out of order`);
-    list.push({ description: (r[2] ?? "").trim(), amount: amt ? Number(amt) : null });
+    const line = { description: (r[2] ?? "").trim(), amount: amt ? Number(amt) : null };
+    extra.forEach((n, i) => {
+      const v = (r[want.length + i] ?? "").trim();
+      if (v) line[LINE_OPTIONAL_COLUMNS[n]] = v;
+    });
+    list.push(line);
     map.set(row, list);
   }
   return map;
+}
+
+/**
+ * A split line's kind NAME to its id, against the shelter's cost types (the importer's own match: the exact label). Refuses a name that
+ * matches no live type, or more than one, and says which: it never invents one. Returns the lines with kindId set where a kind was given.
+ */
+export function resolveLineKinds(split, kinds, row) {
+  return split.map((l) => {
+    if (!l.kind) return l;
+    const live = kinds.filter((k) => k.label === l.kind && !k.archived);
+    if (live.length === 0) throw new Error(`row ${row}: a line names a cost type this shelter does not have, or has archived (the name is in the lines file at that row)`);
+    if (live.length > 1) throw new Error(`row ${row}: a line names a cost type that matches ${live.length} types`);
+    return { ...l, kindId: live[0].id };
+  });
 }
 
 /** The label each filled pair composes, and what to create for it. pairs from readPairs(); state from the database. */
@@ -104,10 +139,11 @@ export function planMeterAccounts(good, existing, newId) {
  * lines (from readLinesSidecar) gives a bill its split lines; a remainder row keeps one line, and a split that adds up to more than
  * the bill is refused here, before anything is written (save_bill would refuse the whole load on it).
  */
-export function billEntries(good, { noName, vat, lines = new Map() }) {
+export function billEntries(good, { noName, vat, lines = new Map(), kinds = [] }) {
   return good.map((g) => {
     const stated = vat.get(g.line) ? Number(vat.get(g.line)) : null;
-    const split = g.remainder ? undefined : lines.get(g.line);
+    const raw = g.remainder ? undefined : lines.get(g.line);
+    const split = raw && resolveLineKinds(raw, kinds, g.line);
     if (split && Math.round(split.reduce((n, l) => n + (l.amount ?? 0), 0) * 100) > Math.round(g.amount * 100)) throw new Error(`row ${g.line}: its lines add up to more than the bill; re-run the converter`);
     const entry = billArgs(g, { vat: stated, noName: g.route === "general" && !g.accountId && noName.get(g.line) === "true", lines: split });
     if (g.remainder) entry.retype = { kind_id: g.kindId, premises_id: g.placeId, covers_month: g.coversMonth, vat: stated };
