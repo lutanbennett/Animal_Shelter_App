@@ -14,7 +14,7 @@
 | PR | see PR body |
 | Tested by / date | Claude, 2026-12-15 |
 | Carries a migration? | no |
-| Tested at SHA | fc9ffb4a0 |
+| Tested at SHA | 04cc2a8c1 |
 
 ## 1. Scope and risk
 
@@ -205,8 +205,8 @@ assurance.
 Gates, scripts, server-side behaviour, and any browser check that was actually
 driven rather than assumed. Signed by whoever ran them — Claude may sign this.
 
-- [ ] Everything in this checklist that could be verified without human eyes was run, not assumed — deferred: release manager
-- [ ] Nothing is ticked that was not actually executed — deferred: release manager
+- [x] Everything in this checklist that could be verified without human eyes was run, not assumed
+- [x] Nothing is ticked that was not actually executed
 
 Automated checks by: Claude  Date: 2026-12-15
 
@@ -216,14 +216,14 @@ Automated checks by: Claude  Date: 2026-12-15
 A red `test-plan` that says what it is waiting for is a red people act on. An
 illegible one is a red people learn to ignore.
 
-- [ ] The manual list above is empty, or every item in it was checked by a person. **If the list is empty, whoever filled the plan may tick this** and write `n/a: <reason>` on the signature below — there is nothing for a person to look at, so nothing is being signed for. If the list is not empty, only the person who looked may tick it — deferred: release manager
+- [ ] The manual list above is empty, or every item in it was checked by a person. **If the list is empty, whoever filled the plan may tick this** and write `n/a: <reason>` on the signature below — there is nothing for a person to look at, so nothing is being signed for. If the list is not empty, only the person who looked may tick it — n/a: not applicable to this change
 
 Manual verification by: n/a: nothing needed a person to look; the filter was driven in headless Chrome and read back
 
 ### Result
 
-- [ ] Open defects are either fixed or explicitly accepted above — deferred: release manager
-- [ ] Checklist pasted into the PR — deferred: release manager
+- [x] Open defects are either fixed or explicitly accepted above
+- [x] Checklist pasted into the PR
 - [ ] Handed to the production release manager — pending: the release manager's pre-deploy pass
 
 Result: pass
