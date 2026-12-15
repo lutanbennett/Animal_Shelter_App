@@ -90,17 +90,23 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
   const reading = new Map((readingsResult.data ?? []).map((r) => [r.bill_line_id, r]));
 
   const photos = new Map<string, BillPhoto[]>();
+  const slips = new Map<string, BillPhoto[]>();
   let photoError: string | null = null;
   if (bills.length > 0) {
     const { data, error } = await supabase
       .from("attachments")
-      .select("id, owner_id, drive_file_id, file_name")
+      .select("id, owner_id, drive_file_id, file_name, purpose")
       .eq("owner_type", "bill")
       .in("owner_id", bills.map((x) => x.id))
       .order("uploaded_at", { ascending: true })
-      .returns<{ id: string; owner_id: string; drive_file_id: string; file_name: string | null }[]>();
+      .returns<{ id: string; owner_id: string; drive_file_id: string; file_name: string | null; purpose: string }[]>();
     if (error) photoError = error.message;
     for (const a of data ?? []) {
+      // A payment slip (0542) is proof the money left, not the tax receipt: it is listed apart and never counts as a page.
+      if (a.purpose === "payment_slip") {
+        slips.set(a.owner_id, [...(slips.get(a.owner_id) ?? []), { id: a.id, url: driveImageUrl(a.drive_file_id), name: a.file_name ?? "", isPdf: /\.pdf$/i.test(a.file_name ?? "") }]);
+        continue;
+      }
       photos.set(a.owner_id, [...(photos.get(a.owner_id) ?? []), { id: a.id, url: driveImageUrl(a.drive_file_id), name: a.file_name ?? "", isPdf: /\.pdf$/i.test(a.file_name ?? "") }]);
     }
   }
@@ -236,7 +242,7 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
               {canCorrect && !x.voided_at && (
                 <BillActions options={options} bill={inputOf(x)} others={bills.filter((o) => o.id !== x.id && !o.voided_at).map((o) => ({ id: o.id, label: labelOf(o) }))} />
               )}
-              <BillPhotosSection kind="bill" ownerId={x.id} photos={photos.get(x.id) ?? visitPhotos.get(x.id) ?? []} canAdd={can(perms, "bills.all")} />
+              <BillPhotosSection kind="bill" ownerId={x.id} photos={photos.get(x.id) ?? visitPhotos.get(x.id) ?? []} canAdd={can(perms, "bills.all")} slips={slips.get(x.id) ?? []} canAddSlip={can(perms, "bills.all")} />
             </li>
           ))}
         </ul>
