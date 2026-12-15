@@ -6385,7 +6385,7 @@ const en = {
         search: "Search",
         placeholder: "Name, place, phone, notes…",
         allKinds: "All kinds",
-        anyKindNote: "Suppliers with no kinds ticked are listed under every kind.",
+        noKindSet: "No kind set",
         showing: (shown: number, total: number) => `Showing ${shown} of ${total}`,
         noMatches: "No supplier matches.",
       },
