@@ -63,7 +63,7 @@ if (existsSync(file + ".lines.csv")) {
   const body = rows.length - 1;
   const lines = readLinesSidecar(readFileSync(file + ".lines.csv", "utf8"), body);
   const vat = existsSync(file + ".vat.csv") ? readSidecar(readFileSync(file + ".vat.csv", "utf8"), "vat_amount", body) : new Map();
-  const entries = billEntries(r.good, { noName: new Map(), vat, lines });
+  const entries = billEntries(r.good, { noName: new Map(), vat, lines, kinds });
   const split = r.good.map((g, i) => [g, entries[i]]).filter(([g]) => lines.has(g.line));
   const written = split.filter(([g]) => !g.remainder);
   const itemLines = (e) => e.p_lines.filter((l) => !l.is_unallocated);

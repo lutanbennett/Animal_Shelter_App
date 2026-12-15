@@ -112,7 +112,7 @@ for (const x of r.rejects) by[x.code] = (by[x.code] ?? 0) + 1;
 const meterAccounts = planMeterAccounts(r.good, existingAccounts, randomUUID);
 let entries;
 try {
-  entries = billEntries(r.good, { noName, vat, lines });
+  entries = billEntries(r.good, { noName, vat, lines, kinds: cat.kinds });
 } catch (e) {
   stop(String(e.message ?? e));
 }

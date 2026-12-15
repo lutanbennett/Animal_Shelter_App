@@ -5,7 +5,7 @@
 import type { GoodRow } from "@/lib/bills/import";
 
 /** A line split out of the description by the converter (#blimp t27): its words, and its figure or null (not priced). */
-export type SplitLine = { description: string; amount: number | null };
+export type SplitLine = { description: string; amount: number | null; kindId?: string };
 
 const satang = (n: number) => Math.round(n * 100);
 
@@ -49,7 +49,8 @@ export function billArgs(row: GoodRow, extra: { vat?: number | null; noName?: bo
     const spread = vat == null ? null : spreadVat(split, row.amount, vat);
     const shortBy = satang(row.amount) - split.reduce((n, l) => n + satang(l.amount ?? 0), 0);
     const lines: Record<string, unknown>[] = split.map((l, i) => ({
-      kind_id: row.kindId,
+      // The line's own cost type where the sheet gave one, the bill's where it did not (#blimp t51).
+      kind_id: l.kindId ?? row.kindId,
       description: l.description,
       amount: l.amount,
       premises_id: row.placeId,

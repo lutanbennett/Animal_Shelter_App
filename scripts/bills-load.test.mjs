@@ -89,6 +89,31 @@ test("a split bill: one line per item with the row's kind, no amount where none 
   assert.match(loadSql([e]), /was\.key = 'unallocated'/);
 });
 
+// ---- a kind per line (#blimp t51). Invented names. ----
+const catalogue = [{ id: "k1", label: "Vet", archived: false }, { id: "k2", label: "Medicine", archived: false }, { id: "k3", label: "Old", archived: true }];
+
+test("the lines sidecar takes optional columns by name, and refuses one it does not know, a repeat, or a blank heading", () => {
+  const withKind = "row,position,description,amount,kind\n2,1,rope,60.00,Medicine\n2,2,nails,,\n";
+  assert.deepEqual(readLinesSidecar(withKind, 2).get(2), [{ description: "rope", amount: 60, kind: "Medicine" }, { description: "nails", amount: null }]);
+  assert.throws(() => readLinesSidecar("row,position,description,amount,colour\n2,1,a,1,red\n", 2), /does not know: colour/);
+  assert.throws(() => readLinesSidecar("row,position,description,amount,kind,kind\n2,1,a,1,x,y\n", 2), /repeats the column kind/);
+  assert.throws(() => readLinesSidecar("row,position,description,amount,\n2,1,a,1,x\n", 2), /\(blank\)/);
+});
+
+test("a line's own kind is used, a blank one falls back to the bill's, and an unknown or archived name is refused", () => {
+  const lines = new Map([[2, [{ description: "a", amount: 60, kind: "Medicine" }, { description: "b", amount: 10 }]]]);
+  const [e] = billEntries([row({})], { noName: new Map(), vat: new Map(), lines, kinds: catalogue });
+  assert.deepEqual(e.p_lines.slice(0, 2).map((l) => l.kind_id), ["k2", "k1"]);
+  for (const bad of ["Medicin", "Old"]) {
+    const l = new Map([[2, [{ description: "a", amount: 1, kind: bad }]]]);
+    assert.throws(() => billEntries([row({})], { noName: new Map(), vat: new Map(), lines: l, kinds: catalogue }), /cost type this shelter does not have/);
+  }
+  const twice = new Map([[2, [{ description: "a", amount: 1, kind: "Vet" }]]]);
+  assert.throws(() => billEntries([row({})], { noName: new Map(), vat: new Map(), lines: twice, kinds: [...catalogue, { id: "k9", label: "Vet", archived: false }] }), /matches 2 types/);
+  // A file with no kind column behaves as before, whether or not a catalogue was passed.
+  assert.doesNotThrow(() => billEntries([row({})], { noName: new Map(), vat: new Map(), lines: new Map([[2, twoLines]]) }));
+});
+
 test("a split never rides on a remainder row, and lines over the bill are refused before anything is written", () => {
   const [r] = billEntries([row({ remainder: true })], { noName: new Map(), vat: new Map(), lines: new Map([[2, twoLines]]) });
   assert.deepEqual(r.p_lines, []);
