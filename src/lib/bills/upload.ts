@@ -100,6 +100,7 @@ export async function fileBillPhoto(
   file: File,
   mimeType: string,
   billDate: BillDateColumns = postedBillDate(null, null, todayIso())!,
+  purpose: "bill" | "payment_slip" = "bill",
 ): Promise<NextResponse> {
   const supabase = await createClient();
   const drive = getDriveClient();
@@ -112,6 +113,7 @@ export async function fileBillPhoto(
     p_drive_file_id: driveFileId,
     p_file_name: file.name,
     p_date_taken: billAttachmentDate(billDate),
+    p_purpose: purpose,
   });
   const row = (data as { attachment: { id: string } }[] | null)?.[0];
   if (error || !row) {

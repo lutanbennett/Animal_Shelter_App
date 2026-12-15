@@ -26,7 +26,11 @@ async function handlePost(request: Request, { params }: { params: Promise<{ kind
   if (refused) return refused;
   const read = await readBillFile(request);
   if ("response" in read) return read.response;
-  return fileBillPhoto(owner, id, read.file, read.mimeType, read.billDate);
+  // A payment slip (0542) is filed on a bill of the one-bill path only; the database refuses it anywhere else too.
+  const wanted = new URL(request.url).searchParams.get("purpose");
+  if (wanted !== null && wanted !== "payment_slip") return NextResponse.json({ error: "Not found." }, { status: 404 });
+  if (wanted === "payment_slip" && owner !== "bill") return NextResponse.json({ error: "Not found." }, { status: 404 });
+  return fileBillPhoto(owner, id, read.file, read.mimeType, read.billDate, wanted === "payment_slip" ? "payment_slip" : "bill");
 }
 
 export const POST = withDriveErrors(handlePost);

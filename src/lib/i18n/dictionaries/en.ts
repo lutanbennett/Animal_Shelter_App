@@ -4532,6 +4532,10 @@ const en = {
       hint: "Take a photo, or choose a photo or PDF. A long bill can have several pages, or be one PDF.",
       alt: "Photo or PDF of the bill",
       noneYet: "No bill photo or PDF yet.",
+      slipTitle: "Payment slip",
+      slipAlt: "Payment slip (bank or PromptPay screenshot)",
+      addSlip: "Add a payment slip",
+      slipHint: "A bank or PromptPay screenshot showing the money was paid. It does not replace the tax receipt.",
       failed: "The bill did not upload. Add it again from the Bills page or from the record.",
       title: "Bill",
     },
@@ -5764,6 +5768,7 @@ const en = {
       veterinary: "Veterinary",
       onVisitRecord: "invoice is on the visit record",
       moreReceipts: (n: number) => `+${n} more`,
+      paymentSlip: "payment slip filed",
       bills: (n: number) => (n === 1 ? "1 bill" : `${n} bills`),
       nothing: "No bills with a type were filed for this year.",
       sources: {

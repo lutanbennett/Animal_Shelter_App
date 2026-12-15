@@ -21,6 +21,7 @@ type ExpenseRow = {
   note: string | null;
   receipt_file_id: string | null;
   receipt_count: number;
+  payment_slip_count: number;
   bill_id: string;
   supplier_id: string | null;
   supplier_name: string | null;
@@ -152,7 +153,10 @@ export default async function ExpensesPage(props: PageProps<"/management/expense
         {r.receipt_count > 1 && <span className="text-xs text-muted">{c.moreReceipts(r.receipt_count - 1)}</span>}
       </span>
     ) : (
-      <span className="text-muted">{c.noReceipt}</span>
+      <span className="flex flex-col">
+        <span className="text-muted">{c.noReceipt}</span>
+        {r.payment_slip_count > 0 && <span className="text-xs text-muted">{c.paymentSlip}</span>}
+      </span>
     );
 
   // Newest day first; bills dated only to the month have no day and sit under them in italics.
