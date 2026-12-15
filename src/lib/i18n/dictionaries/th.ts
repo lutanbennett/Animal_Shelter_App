@@ -6198,7 +6198,7 @@ const th: Dictionary = {
         search: "ค้นหา",
         placeholder: "ชื่อ สถานที่ โทรศัพท์ หมายเหตุ…",
         allKinds: "ทุกประเภท",
-        anyKindNote: "ซัพพลายเออร์ที่ไม่ได้เลือกประเภทไว้ จะแสดงในทุกประเภท",
+        noKindSet: "ยังไม่ได้ตั้งประเภท",
         showing: (shown: number, total: number) => `แสดง ${shown} จาก ${total} ราย`,
         noMatches: "ไม่พบซัพพลายเออร์ที่ตรงกัน",
       },

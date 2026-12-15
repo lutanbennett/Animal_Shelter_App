@@ -17,7 +17,7 @@ import { supplierHref, type Supplier } from "@/lib/suppliers/suppliers";
 import { updateSupplier } from "./actions";
 import { SupplierKindsPicker } from "@/components/SupplierKindsPicker";
 import type { SupplierKindOption } from "@/lib/suppliers/kinds";
-import { matchesKind, matchesSearch, relatedKinds, type SearchableBranch } from "@/lib/suppliers/filter";
+import { NO_KIND, matchesKind, matchesSearch, relatedKinds, type SearchableBranch } from "@/lib/suppliers/filter";
 
 export type SupplierRow = Supplier & {
   /** Shelter Friend profile (0336): null when there is none, else whether it is published. */
@@ -248,7 +248,7 @@ export function SuppliersTable({ suppliers, canEdit = false, kinds = [] }: { sup
   const f = t.management.suppliers.filter;
   const [query, setQuery] = useState("");
   const [kindId, setKindId] = useState("");
-  const related = kindId ? relatedKinds(kinds, kindId) : null;
+  const related = kindId === NO_KIND ? NO_KIND : kindId ? relatedKinds(kinds, kindId) : null;
   const shown = new Set(suppliers.filter((s) => matchesKind(s, related) && matchesSearch(s, query)).map((s) => s.id));
   const filtering = query.trim() !== "" || kindId !== "";
   return (
@@ -264,6 +264,7 @@ export function SuppliersTable({ suppliers, canEdit = false, kinds = [] }: { sup
               {t.management.suppliers.kinds.label}
               <select value={kindId} onChange={(e) => setKindId(e.target.value)} className={`${inputClass} min-h-11`}>
                 <option value="">{f.allKinds}</option>
+                <option value={NO_KIND}>{f.noKindSet}</option>
                 {kinds.map((k) => (
                   <option key={k.id} value={k.id}>
                     {"— ".repeat(k.depth) + k.label}
@@ -279,7 +280,6 @@ export function SuppliersTable({ suppliers, canEdit = false, kinds = [] }: { sup
           )}
         </div>
       )}
-      {kindId !== "" && <p className="text-xs text-muted">{f.anyKindNote}</p>}
       <div className="overflow-x-auto rounded border border-border">
       <table className="w-full text-left text-sm">
         <thead className="bg-surface text-muted">

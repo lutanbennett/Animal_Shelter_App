@@ -50,8 +50,15 @@ export function relatedKinds(options: SupplierKindOption[], kindId: string): Set
   return related;
 }
 
-/** A supplier that has declared no kinds sells every kind (0523), so it matches whichever is chosen. */
-export function matchesKind(supplier: Pick<SearchableSupplier, "kind_ids">, related: Set<string> | null): boolean {
-  if (!related || supplier.kind_ids.length === 0) return true;
+/** The dropdown value for "No kind set": the suppliers that have declared no kinds. */
+export const NO_KIND = "__none__";
+
+/**
+ * A chosen kind shows only suppliers that declared it (or a related group/child). "No kind set" shows only the unclassified.
+ * (Billing is a different question: an unclassified supplier may still be billed for anything. See kindsForSupplier.)
+ */
+export function matchesKind(supplier: Pick<SearchableSupplier, "kind_ids">, related: Set<string> | typeof NO_KIND | null): boolean {
+  if (!related) return true;
+  if (related === NO_KIND) return supplier.kind_ids.length === 0;
   return supplier.kind_ids.some((id) => related.has(id));
 }
