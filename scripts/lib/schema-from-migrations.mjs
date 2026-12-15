@@ -45,9 +45,25 @@ function fkFrom(text) {
   return { parent: qualify(m[1]), onDelete: (text.match(ON_DELETE)?.[1] ?? "no action").toLowerCase() };
 }
 
-/** A fresh catalogue: Map table -> { columns: Map name -> { notNull }, fks: [{ columns, parent, onDelete }], pk: [cols] }. */
+/** Does a check expression name this column as a whole word? */
+export const mentions = (expr, col) => new RegExp(String.raw`(?<![\w.])${col}(?![\w])`, "i").test(expr);
+
+/** A fresh catalogue: Map table -> { columns: Map name -> { notNull }, fks: [{ columns, parent, onDelete }], pk: [cols], checks: [{ name, expr }] }. */
 export function emptyCatalog() {
   return new Map();
+}
+
+/** Every `check ( ... )` in a column or constraint definition, with the parentheses balanced. name is the `constraint <name>` before it, if any. */
+function checksIn(def) {
+  const out = [];
+  const re = new RegExp(String.raw`(?:\bconstraint\s+(${NAME})\s+)?\bcheck\s*\(`, "gi");
+  for (let m; (m = re.exec(def)); ) {
+    let depth = 1, i = re.lastIndex;
+    while (i < def.length && depth > 0) { if (def[i] === "(") depth++; else if (def[i] === ")") depth--; i++; }
+    out.push({ name: m[1] ? unq(m[1]) : null, expr: def.slice(re.lastIndex, i - 1).trim().toLowerCase() });
+    re.lastIndex = i;
+  }
+  return out;
 }
 
 function addColumn(t, def) {
@@ -59,9 +75,11 @@ function addColumn(t, def) {
   if (/\bprimary key\b/i.test(rest)) t.pk = [col];
   const fk = fkFrom(rest);
   if (fk) t.fks.push({ columns: [col], ...fk });
+  t.checks.push(...checksIn(rest));
 }
 
 function addConstraint(t, def) {
+  t.checks.push(...checksIn(def));
   const pk = def.match(/\bprimary key\s*\(([^)]*)\)/i);
   if (pk) t.pk = pk[1].split(",").map(unq);
   const fk = def.match(/\bforeign key\s*\(([^)]*)\)/i);
@@ -116,7 +134,7 @@ export function applyMigration(catalog, sql) {
       const name = qualify(m[1]);
       if (!/^(public|private)\./.test(name)) continue;
       if (catalog.has(name)) continue; // `if not exists` on a table that already exists does nothing
-      const t = { columns: new Map(), fks: [], pk: [] };
+      const t = { columns: new Map(), fks: [], pk: [], checks: [] };
       for (const part of topLevel(m[2])) {
         if (TABLE_CONSTRAINT.test(part)) addConstraint(t, part);
         else addColumn(t, part);
@@ -150,10 +168,12 @@ export function applyMigration(catalog, sql) {
           const col = unq(a[1]);
           t.columns.delete(col);
           t.fks = t.fks.filter((fk) => !fk.columns.includes(col));
+          t.checks = t.checks.filter((c) => !mentions(c.expr, col)); // Postgres drops a check that names a dropped column
         } else if ((a = action.match(new RegExp(String.raw`^alter (?:column )?(${NAME}) (set|drop) not null$`, "i")))) {
           const c = t.columns.get(unq(a[1]));
           if (c) c.notNull = a[2].toLowerCase() === "set";
         } else if ((a = action.match(new RegExp(String.raw`^drop constraint (?:if exists )?(${NAME})`, "i")))) {
+          t.checks = t.checks.filter((c) => c.name !== unq(a[1]));
           // A dropped foreign key is not tracked by constraint name; a later `add constraint ... foreign key` re-adds it. The order
           // check only needs to know a reference CAN exist, so keeping a stale one errs towards a stricter order, never a looser one.
         }

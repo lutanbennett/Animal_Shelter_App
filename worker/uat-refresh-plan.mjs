@@ -11,6 +11,8 @@
 //   logins   columns naming a production login (auth.users, which UAT does not have). "null": emptied; "stand-in": set to
 //            UAT's Admin login (the column cannot be empty); "drop-row": the login IS what the row records (an assignee),
 //            so the row is not carried at all.
+//   alsoEmpty columns emptied together with a login column because a CHECK constraint pairs them (reviewed_at with reviewed_by),
+//            so the row reads as "not yet done" rather than "done by nobody". Never a value invented to satisfy the constraint.
 //   scrub    email: rewritten to scrubbed+<table>-<row key>@example.invalid. phone: emptied, or "+66 000 000 000" where the
 //            column is in notNull. text: free text, email-shaped strings and runs of nine or more digits replaced with
 //            [scrubbed]. replace: the whole value replaced with [scrubbed] (a clinic's contact block, a tax number).
@@ -22,7 +24,7 @@
 //
 // Generated once from dev's catalogue on 2026-12-14 and curated by hand from then on.
 
-/** @typedef {{ table: string, key: string[], logins?: Record<string, "null"|"stand-in"|"drop-row">, scrub?: { email?: string[], phone?: string[], text?: string[], replace?: string[], notNull?: string[] } }} CopyTable */
+/** @typedef {{ table: string, key: string[], logins?: Record<string, "null"|"stand-in"|"drop-row">, alsoEmpty?: string[], scrub?: { email?: string[], phone?: string[], text?: string[], replace?: string[], notNull?: string[] } }} CopyTable */
 
 /** @type {CopyTable[]} */
 export const COPY_TABLES = [
@@ -76,7 +78,7 @@ export const COPY_TABLES = [
   { table: "map_rooms", key: ["id"] },
   { table: "medication", key: ["id"] },
   { table: "merch_exchange_rates", key: ["currency"], logins: { set_by: "null" } },
-  { table: "merch_orders", key: ["id"], logins: { updated_by: "null", paid_by: "null" }, scrub: { email: ["buyer_email"], phone: ["buyer_phone"], notNull: ["buyer_email"] } },
+  { table: "merch_orders", key: ["id"], logins: { updated_by: "null", paid_by: "stand-in" }, scrub: { email: ["buyer_email"], phone: ["buyer_phone"], notNull: ["buyer_email"] } },
   { table: "merch_products", key: ["id"], logins: { created_by: "null", updated_by: "null" } },
   { table: "merch_supplier_emails", key: ["id"], scrub: { text: ["body"], notNull: ["body"] } },
   { table: "merch_variants", key: ["id"] },
@@ -132,7 +134,7 @@ export const COPY_TABLES = [
   { table: "stock_receipts", key: ["id"], logins: { recorded_by: "null" } },
   { table: "utility_bills", key: ["id"], logins: { voided_by: "null", added_by: "stand-in" } },
   { table: "video_uploads", key: ["id"], logins: { started_by: "null" } },
-  { table: "adoption_update_submissions", key: ["id"], logins: { reviewed_by: "null" }, scrub: { email: ["sender_email"], text: ["note"] } },
+  { table: "adoption_update_submissions", key: ["id"], logins: { reviewed_by: "null" }, alsoEmpty: ["reviewed_at"], scrub: { email: ["sender_email"], text: ["note"] } },
   { table: "appeal_photos", key: ["id"], logins: { medical_ok_by: "null" } },
   { table: "bills_inbox", key: ["id"], logins: { rejected_by: "null", taken_by: "stand-in" } },
   { table: "clinic_visits", key: ["id"], logins: { created_by: "null", archived_by: "null" } },

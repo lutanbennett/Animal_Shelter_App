@@ -124,7 +124,7 @@ function fakeWorld({ run = { id: "run-1", state: "queued" }, recorded = [], rows
   const catalogRows = catalog ?? [...COPY_TABLES.map((e) => e.table), ...Object.keys(NOT_COPIED)].flatMap((t) => {
     const e = entryFor(t);
     const s = e?.scrub ?? {};
-    const cols = new Set(["id", "shelter_id", "role_id", "subject_shelter_id", ...(e?.key ?? []), ...Object.keys(e?.logins ?? {}), ...(s.email ?? []), ...(s.phone ?? []), ...(s.text ?? []), ...(s.replace ?? [])]);
+    const cols = new Set(["id", "shelter_id", "role_id", "subject_shelter_id", ...(e?.key ?? []), ...Object.keys(e?.logins ?? {}), ...(e?.alsoEmpty ?? []), ...(s.email ?? []), ...(s.phone ?? []), ...(s.text ?? []), ...(s.replace ?? [])]);
     return [...cols].map((c) => ({ t, c }));
   });
   const fetchImpl = async (url, init = {}) => {
@@ -201,7 +201,7 @@ test("the tick stops at its subrequest budget and records where it got to", asyn
 
 test("an unlisted table in UAT's schema fails the run before anything is written", async () => {
   const base = [...COPY_TABLES.map((e) => e.table), ...Object.keys(NOT_COPIED)];
-  const catalog = [...base.flatMap((t) => (entryFor(t) ? [...new Set([...entryFor(t).key, ...Object.keys(entryFor(t).logins ?? {}), ...Object.values(entryFor(t).scrub ?? {}).flat()])].map((c) => ({ t, c })) : [{ t, c: "id" }, { t, c: "shelter_id" }, { t, c: "role_id" }, { t, c: "subject_shelter_id" }])), { t: "brand_new_table", c: "id" }];
+  const catalog = [...base.flatMap((t) => (entryFor(t) ? [...new Set([...entryFor(t).key, ...Object.keys(entryFor(t).logins ?? {}), ...(entryFor(t).alsoEmpty ?? []), ...Object.values(entryFor(t).scrub ?? {}).flat()])].map((c) => ({ t, c })) : [{ t, c: "id" }, { t, c: "shelter_id" }, { t, c: "role_id" }, { t, c: "subject_shelter_id" }])), { t: "brand_new_table", c: "id" }];
   const w2 = fakeWorld({ catalog });
   const line = await runUatRefreshTick(env, { fetchImpl: w2.fetchImpl, log: quiet });
   assert.match(line, /failed, the table list does not match UAT's schema: brand_new_table/);
@@ -226,4 +226,15 @@ test("the refresh trigger is on production only, and equals UAT_REFRESH_CRON; pr
   assert.ok(config.env.production.triggers.crons.includes(UAT_REFRESH_CRON));
   assert.equal(config.env.production.vars[UAT_REF_VAR], UAT_REF);
   for (const [name, e] of Object.entries(config.env)) if (name !== "production") assert.ok(!(e.triggers?.crons ?? []).includes(UAT_REFRESH_CRON), `${name} has the refresh trigger`);
+});
+
+test("paired columns are emptied together, and a paid order keeps its paid_at with the stand-in as payer (#uatrf t13)", () => {
+  const sub = COPY_TABLES.find((e) => e.table === "adoption_update_submissions");
+  const r = prepareRows(sub, [{ id: 1, reviewed_by: "prod-user", reviewed_at: "2026-12-01", sender_email: null, note: null }]).rows[0];
+  assert.equal(r.reviewed_by, null);
+  assert.equal(r.reviewed_at, null);
+  const orders = COPY_TABLES.find((e) => e.table === "merch_orders");
+  const o = prepareRows(orders, [{ id: 1, payment_state: "paid", paid_by: "prod-user", paid_at: "2026-12-01", updated_by: "prod-user", buyer_email: null, buyer_phone: null }], { standIn: "uat-admin" }).rows[0];
+  assert.equal(o.paid_by, "uat-admin");
+  assert.equal(o.paid_at, "2026-12-01");
 });
