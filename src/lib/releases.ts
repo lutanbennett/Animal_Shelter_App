@@ -76,7 +76,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
-  { text: "A vet visit now shows the invoice pages filed on its bill to anyone who can open the visit, even without access to Bills. They see the pages only: no amounts, and no other bill." },
+  { text: "A vet visit now shows the invoice pages filed on its bill to anyone who can open the visit, even without access to Bills. They see the pages only: no amounts, and no other bill.", cards: ["view_medical"] },
   { text: "The two Bills pages in the menu now say what they are: \"Bills\" is the one screen for entering and listing every bill, and \"Utility costs by month\" is the monthly utility report. Settings, Bills, Kinds now says that ticking a group covers every kind beneath it, including kinds added later. Nothing behaves differently. The new Thai wording has not been read by a Thai speaker.", cards: ["bills"] },
 ];
 
