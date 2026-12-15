@@ -1,48 +1,42 @@
-# Planner handover — edition `795`, 2026-12-13
+# Planner handover — edition `796`, 2026-12-15
 
 > **Before quoting this, check its edition against origin/main:** `node scripts/check-handover-fresh.mjs`. A copy read before a pull is stale.
 
-**A delta against `794`.** The epic rule and the bring-forward exception are unchanged; read `793` and `792` for them.
+**A delta against `795`.** The epic rule and the bring-forward exception are unchanged; read `793` and `792` for them.
 
 ---
 
 ## Where things stand
 
-- **Release `0.57.0` is cut** (#2362, major, mails). Lutan did the release. **Production has every migration on `main`** (537 applied, 0 pending, read 2026-12-13 after the release), so the dev-only `0525`–`0532` warning in `794` is closed. The release handover still names `0.56.0`; the release manager writes its edition.
-- **The one bill path (`#bdsln`): steps 1 to 8 are merged.** What is left, in order:
-  - **t9 (Lutan's hands):** one by-hand pass on production. Re-enter the old vet costs, the take-home prescriptions and the few inpatient stays. It comes after the production bills load (`blimp.t29`).
-  - **t11, step 9:** count what is left in the old tables on production, then drop them (migration). **It had no task until this edition**, so the story would have read as finished.
-  - **t10:** photos on an old job bill, after t11.
-- **The bills upload (`#blimp`):** next comes the description splitter (t27), then the UAT rehearsal (t28), then the production load of the 977 (t29). Lutan's review of the bill shape (t26) comes before any production load. **t34 (vet visits from receipts) waits on `#orgcl` t2**, his clinic pairing choice.
-- **Closed today:** `#kmove` (move bill types between groups, any depth, expenses report subtotalled by group); `#2stnm` (the authenticator set-up window opens on `roles.is_admin`, and a stuck login is told who can open it). `#acreq` keeps t3 (Add person attaches an existing login).
-- **`#drvid` production run, done by the planner:** 1,603 stored Drive ids. 1,025 resolve, **578 gone, all in the `drive_file_sizes` cache**, 0 could not ask. Every id the app displays or opens resolves. The cache follow-up is `drvid.t4`.
-- **The plan's nine are done.** No worktree is set up. He started each batch himself and did not say "run the day".
+- **Releases `0.57.1` and `0.57.2` are cut and recorded** (#2387–#2389, #2393–#2394); the release handover names `0.57.2`. **Migrations `0538`–`0542` landed on `main` after them** (0542 if `payment-slip` merges): run `node scripts/apply-migrations.mjs --status --env production` before saying what production has. This edition did not read it.
+- **UAT refresh from production (`#uatrf`) is built and live on production**, brought forward by Lutan on 2026-12-14. Design: a production-console button, production holds the UAT write key, the 15-minute cron copies table by table, emails and phones scrubbed on the way in, refuses on a missed scrub (`docs/decisions/2026-12-14-uat-refresh-schema.md`). Schema `0538` (#2375), app (#2381); unplanned fixes wired the cron and the secret (#2386, #2390) and paired constraints (#2398, t13). **t8 (key + deploy) is done. Open:** t12, **his press** of Refresh UAT; t10/t3, read the first real run; t14, UAT's `SHELTER_ID` goes stale after a refresh; t4 Drive ids; t6 runbook; t9 PC script for fast retries (his use case: the PC script for repeated test reruns, the button for a routine Sunday refresh). **The UAT bills reload (`blimp.t35`) waits on the first good refresh.**
+- **Bills (`#bdsln`, `#bphfl`, `#blimp`, `#sfilt`):** today's streams renamed the stale menu labels and explained parent kinds (#2399); made the splitter's counts tie out and split mixed-total lists (#2396); guarded against receipt deletion (#2397); filtered suppliers by kind (#2402); let a visit-only login open the invoice pages of bills naming the visit, never the figures (#2401, **Lutan's answer 2026-12-15: "pages, not figures"**); and began stock deliveries from the upload (#2400). Yesterday: description splitter (#2368), undated rows (#2370), fix tally for the categorisers (#2374), converter rules (#2378), expense report fast plus visit-invoice fall-through (#2379, `0539`), vet "Add a bill" opens Bills (#2385).
+- **Security:** Add person attaches an existing login, and the retired-role lookup is scoped to the shelter (#2371: `#acreq` t3, `#rmxrl` t1). Granting Admin opens the 2-step window (#2376) and it now stays open until used, no date (#2384, `#grwin` t1–t4). Suppliers' policies moved off the contacts card (#2369, `0537`).
+- **Batch 3 is in flight, set up 2026-12-15:** `payment-slip` (`#bphfl` t5, migration `0542`), `email-to-app-check` (`#vmail` t1, read-only), `bloodwork-visit-check` (`#obvst` t1, read-only). **They count toward the next edition.** He opens each batch himself; he did not say "run the day".
 
-## Streams covered (merged, planned, since `794`)
+## Streams covered (merged, planned, since `795`)
 
-terser-advisory, signin-refusal, bill-vet (#2349–#2352); upload-mapping, bloodwork-no-visit, bill-expenses-lines (#2353–#2355); access-request-message, kind-move-schema, bill-import-lines (#2356–#2358); drive-id-check, admin-window-flag, kind-move-app (#2359–#2361).
+bills-splitter, suppliers-card-policies (#2368–#2369); bills-no-date, add-person-existing-login (#2370–#2371); uat-refresh-schema, grant-opens-window, bills-fix-tally (#2374–#2376); uat-refresh-app, expense-report-fix, bills-converter-rules (#2378, #2379, #2381); vet-bill-path, grant-window-until-used (#2384–#2385); bills-menu-labels, receipt-void-rules, bills-splitter-fixes (#2396, #2397, #2399); supplier-kind-filter, visit-invoice-view, upload-stock-deliveries (#2400–#2402).
 
-**Twelve streams, every usage figure read. None is owed.** The counter restarts at **0**.
+**Eighteen streams, every usage figure read. None is owed.** The counter restarts at **0**. Unplanned PRs in the same span (#2373, #2377, #2380, #2382–#2383, #2386, #2390–#2391, #2395, #2398, #2403) do not count.
 
 ## Measured
 
-**Floor (`tokens − messages`): 104.8k to 106.2k** across all twelve, as tight as it has ever been. Re-measure; do not carry forward.
+**Floor (`tokens − messages`): 105.1k to 110.6k** across seventeen (bills-no-date compacted, excluded). Higher at the top than `795`'s 104.8–106.2k; two readings (110.6, 109.7) carry it. Re-measure; do not carry forward.
 
-**Twelve band readings** (all sonnet-5-5 / low as briefed; none compacted or rescoped):
+**The first ten streams ran on Opus 5.5 / medium against bands written for Sonnet 5.5 / low. Band does not apply to any of them, in either direction**, and they are kept out of every revision. For the record only: 207k–396k, uat-refresh-app the largest.
+
+**Eight band readings at Sonnet 5.5 / low** (none compacted or rescoped):
 
 | In band | Over | Under |
 |---|---|---|
-| terser 161 (143-170), bill-vet 291 (250-320), access-request 176 (150-195), drive-id-check 219 (175-225), admin-window-flag 219 (175-225), kind-move-app 267 (220-290) | signin-refusal 187 (146-175), upload-mapping 278 (185-250), bloodwork-no-visit 220 (143-170), kind-move-schema 255 (160-185), bill-import-lines 359 (250-320) | bill-expenses-lines 229 (250-320) |
+| bills-menu-labels 155 (143-170), bills-splitter-fixes 166 (146-175), supplier-kind-filter 157 (150-185), upload-stock-deliveries 219 (200-260) | vet-bill-path 245 (160-200), grant-window-until-used 258 (165-205) | receipt-void-rules 166 (170-215), visit-invoice-view 191 (200-260) |
 
-**The proposal in `794` held where it was tried.** The two streams briefed on the proposed quick-win band of 175–225k both landed at 219. The two quick wins still briefed at the old 143–175k both ran over (187, 220). **Apply it to `plan-day`'s table:** quick win 175–225k. Bill-path steps were mixed: 291 and 359 against 250–320, but 229 under. **320–390k is still only a proposal.** A schema PR with a back-fill and a trigger (kind-move-schema, 255) needs the 230–285k row, not 160–185k.
-
-## Filed today (backlog branch)
-
-- **`#mpmnu`** (new): the header's menu-flag round trip. Measure it first: it is a stream's report, not re-measured.
-- **`sdcrd.t3`**: two suppliers-card gaps and the wrong merch decision file. **`bdsln.t10`/`t11`**: above. **`blimp.t37`**: the property addresses in `scripts/bills-import-convert.mjs`, options (a) move to the `--places` file, recommended; (b) leave. **`drvid.t4`**: the cache.
-- **Not filed, on purpose:** the leftover "Sfind" supplier rows on dev. Dev test data is disposable.
+**Both overruns were small surfaces with a driven proof**, banded on the "routing / cause handed over" rows plus ~30k. They read like the `795` quick-win finding (175–225k held; 143–175k ran over). **Proposal, not applied:** a change plus a driven browser proof bands at 200–260k, not 160–205k. **The permissions schema change (visit-invoice-view) came in under** its 200–260k row; one reading, no change.
 
 ## Owed by the planner
 
-- Republish the backlog page after this merges.
-- `Animal_Shelter_admin-window-flag` is still on disk, held by its own dev server on port 3009. Clear it with `/clean-streams` once that server is stopped. `Animal_Shelter_cut-release-0-57-0` belongs to the release manager.
+- **`#rmxrl` t2:** count shared role keys across shelters on production (allow-listed read).
+- **`#bdsln` t11:** the old-bill-table count on production before step 9's drop; a stream cannot read production.
+- **A guided session with Lutan** for the answers that are his: `#orgcl` t2 (clinic pairing, he wants to see the data), `#blimp` t44/t45 (the description rule's scope, the dead map row), `#00e3u` t2, `#stexp` t1.
+- Clear the finished worktrees (batches 1 and 2 of today, and yesterday's leftovers) once their sessions are closed; republish the backlog page after this merges.
