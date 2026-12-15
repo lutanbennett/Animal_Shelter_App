@@ -363,6 +363,12 @@
    "text": "Decide what serves the model in production, once the Worker/Meshnet claim is measured: accept that a self-hosted model answers only while the Pi is serving and degrades to the keyword assistant when the Worker is, or keep the machine a workbench and never self-host for production",
    "since": "2026-12-10",
    "blockedBy": "z04wr.t5"
+  },
+  {
+   "id": "t13",
+   "text": "Keep the description-to-ingredient list as a named asset for inline document reading (t32 named z04wr.t8 for it; that task never existed). The upload's alias,ingredient reader is its first form",
+   "state": "parked",
+   "since": "2026-12-15"
   }
  ],
  "wsadd": [
@@ -1291,10 +1297,17 @@
   },
   {
    "id": "t49",
-   "state": "buildable",
+   "done": "2026-12-15",
    "since": "2026-12-14",
    "text": "The upload creates no stock deliveries, and no task existed for it: the investigation closed without leaving the build",
    "detail": "LUTAN, READING THE UAT LOAD, 2026-12-14: 'no deliveries were added'. HE IS RIGHT, AND THE REASON IS A BOOKKEEPING FAULT OF OURS, not a build decision: t32 investigated whether the upload could set up the vet visit or the stock delivery each bill stands for, CONCLUDED, and was ticked on 2026-12-13 - but only the VET half was left as a task (t34). NOTHING WAS FILED FOR THE DELIVERIES, so the work simply stopped existing. That is the shape CLAUDE.md warns about under answering a decision on a backlog item: a concluded investigation that leaves no task reads as finished. WHAT t32 ALREADY SETTLED, so this does not start from nothing. Lutan's words: 'we just need to translate the descriptions in the upload to the ingredients - which will be needed later anyway for the image recognition.' So the deliverable is a DESCRIPTION-TO-INGREDIENT TRANSLATION, and it is explicitly not throwaway: the same table is what a model will need when it reads a receipt inline. ITS HOME AS AN ASSET IS z04wr.t8, which already collects the supplier aliases and the layout lessons for that reason. THIS TASK IS WHERE THE UPLOAD USES IT - do not build the list twice. ALSO FROM HIS INSTRUCTION OF 2026-12-13: the descriptions carry shapes like '3 x 20kg @ 450 baht', so a quantity and a unit are readable where the ingredient is known. WHAT TO DECIDE WHEN BUILDING, and it is the same question the vet half had: only create a delivery where the reading is UNAMBIGUOUS, and leave the rest as a plain bill line rather than guessing an ingredient. A wrong delivery is worse than none, because it moves stock levels that somebody later counts against the shelf. AND MIND THE DOUBLE COUNT, which #bdsln already names: the bill line IS the money, and a stock receipt must not become a second expense for the same tablets or sacks. SEQUENCE: this wants the split lines to be right first (t38 for the vet half, t48 for the uniform-total rule), because a delivery is read off a line, not off the whole bill."
+  },
+  {
+   "id": "t50",
+   "text": "Build the real ingredient map and run the delivery reading against a shelter that holds those ingredients; report delivered / ambiguous / no-ingredient by category before any load (the t49 reader is built, dev held none of the ingredients, so the real count is unmeasured)",
+   "state": "lutan",
+   "since": "2026-12-15",
+   "detail": "Needs his hands: create the ingredient list on the target shelter, and the private alias,ingredient map in .local/. Then a dry run: node scripts/load-bills.mjs <file> --suppliers <map> --added-by <id> --ingredients <map>. t49 loaded nothing into UAT or production."
   }
  ],
  "mtred": [

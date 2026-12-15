@@ -63,11 +63,11 @@ export function readDeliveryLine(description, amount, map, ingredients) {
   }
   const found = matchIngredient(m[1], map);
   if (!found.ok) return found.reason === "noIngredient" ? { status: "noIngredient" } : { status: "ambiguous", reason: found.reason };
-  const held = ingredients.get(found.ingredient.toLowerCase());
-  if (!held) return { status: "noIngredient" };
+  const held = ingredients.get(found.ingredient.toLowerCase()) ?? { id: null, unit: null, missing: true };
   const size = Number(m[2]);
   const [family, factor] = UNIT[m[3].toLowerCase()];
-  const target = UNIT[String(held.unit ?? "").trim().toLowerCase()];
+  // An ingredient the shelter does not hold yet is judged on the rest first, so the counts say what holding it would buy.
+  const target = held.missing ? [family, factor] : UNIT[String(held.unit ?? "").trim().toLowerCase()];
   if (!target || target[0] !== family) return { status: "ambiguous", reason: "unitMismatch" };
   const tail = m[4].replace(/x/gi, " ").trim();
   let count = 1;
@@ -83,6 +83,7 @@ export function readDeliveryLine(description, amount, map, ingredients) {
   const stated = [total, amount].filter((v) => v != null);
   if (stated.length === 0) return { status: "ambiguous", reason: "noFigureToCheck" };
   if (stated.some((v) => Math.abs(v - worked) > 1)) return { status: "ambiguous", reason: "figuresDisagree" };
+  if (held.missing) return { status: "noIngredient", wouldDeliverIfHeld: true };
   return {
     status: "delivered",
     ingredient: found.ingredient,
@@ -103,6 +104,7 @@ export function planDeliveries(good, entries, lines, map, ingredients) {
     byCategory[cat][key]++;
   };
   const ambiguousReasons = {};
+  let wouldIfHeld = 0;
   good.forEach((g, i) => {
     const cat = g.kindLabel ?? "unknown";
     const split = g.remainder ? null : lines.get(g.line);
@@ -124,11 +126,14 @@ export function planDeliveries(good, entries, lines, map, ingredients) {
       } else if (r.status === "ambiguous") {
         ambiguousReasons[r.reason] = (ambiguousReasons[r.reason] ?? 0) + 1;
         bump(cat, "ambiguous");
-      } else bump(cat, "noIngredient");
+      } else {
+        bump(cat, "noIngredient");
+        if (r.wouldDeliverIfHeld) wouldIfHeld++;
+      }
     });
     if (delivered.length) e.deliveries = delivered;
   });
-  return { byCategory, ambiguousReasons, billsWithDeliveries: entries.filter((e) => e.deliveries).length, deliveries: entries.reduce((n, e) => n + (e.deliveries?.length ?? 0), 0) };
+  return { byCategory, ambiguousReasons, wouldDeliverIfTheIngredientWereHeld: wouldIfHeld, billsWithDeliveries: entries.filter((e) => e.deliveries).length, deliveries: entries.reduce((n, e) => n + (e.deliveries?.length ?? 0), 0) };
 }
 
 /**

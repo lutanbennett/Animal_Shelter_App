@@ -153,7 +153,7 @@ const counts = {
   splitKeptOneLineAsRemainderRow: splitGood.filter((g) => g.remainder).length,
   flaggedNoName: entries.filter((e) => e.p_bill.no_name_on_receipt).length,
   billsAlreadyInThisShelter: Number(existing),
-  ...(deliveryPlan ? { stockDeliveries: deliveryPlan.deliveries, billsWithDeliveries: deliveryPlan.billsWithDeliveries, deliveryReadingByCategory: deliveryPlan.byCategory, deliveryAmbiguousBecause: deliveryPlan.ambiguousReasons } : {}),
+  ...(deliveryPlan ? { stockDeliveries: deliveryPlan.deliveries, billsWithDeliveries: deliveryPlan.billsWithDeliveries, deliveryReadingByCategory: deliveryPlan.byCategory, deliveryWouldReadIfTheIngredientWereHeld: deliveryPlan.wouldDeliverIfTheIngredientWereHeld, deliveryAmbiguousBecause: deliveryPlan.ambiguousReasons } : {}),
 };
 const blocked = plan.missing.label.length + plan.missing.supplier.length + plan.missing.location.length > 0;
 if (apply) {
