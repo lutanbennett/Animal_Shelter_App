@@ -2804,11 +2804,16 @@
   },
   {
    "id": "t7",
-   "text": "When a deposit is settled, does the money re-type in the month it was PAID or land in the month of the final invoice? A report choice, not a storage one",
+   "text": "ANSWERED: all costs land in the month of the invoice that states them",
+   "detail": "DECIDED BY LUTAN, 2026-12-15: 'All costs should move into the actual invoices month'. SO NOTHING IS RE-TYPED BACKWARDS. October shows Deposit 10,000 - money out, type not yet established. February shows procedures 3,000 + imaging 2,000 + medicine 1,500, the deposit coming off at -10,000, and the refund, netting -3,500. Total across both months 6,500, correct, and each month tells the truth about what happened in it. A CONSEQUENCE TO LEAVE ALONE, NAMED HERE SO NOBODY 'FIXES' IT: a month containing a large refund shows NEGATIVE expense. That is the arithmetic of his choice, not a fault - money genuinely came back that month. Do not add a rule to suppress it, spread it or clamp it at zero.",
+   "done": "2026-12-15"
+  },
+  {
+   "id": "t8",
+   "text": "Build it for ANY deposit, not for hospitals - building works, staged payments, utility and rental deposits are the same shape",
    "state": "buildable",
    "since": "2026-12-15",
-   "blockedBy": "bdpst.t3",
-   "detail": "THE ONLY QUESTION LEFT AFTER t6, AND IT NEEDS NO EARLY ANSWER - which is the point of recording it. Once the two bills are linked (t3), BOTH VIEWS ARE DERIVABLE FROM THE SAME DATA: re-type October's 10,000 as 3,000 procedures + 2,000 imaging + 1,500 medicine + 3,500 refunded, or leave October showing Deposit 10,000 and put the real types in February. So this is a decision about what a report shows, not about what is stored, and getting it wrong costs a query rather than a migration. Do NOT let a stream settle it by accident while building t3 or t4: whichever it picks, say so on the report rather than leaving the reader to work out which month they are looking at."
+   "detail": "LUTAN, 2026-12-15, in the same breath as the month decision: 'this can also happen with building works too'. A builder's 30 percent up front, a staged payment on an enclosure, a utility or rental deposit - the deposits found in his working sheet are probably exactly those - are all one shape: MONEY OUT NOW, COST ESTABLISHED LATER, SETTLED AGAINST A LATER INVOICE. IF THE FIRST VERSION IS WRITTEN AROUND ADMISSIONS IT GETS REBUILT the first time a builder asks for a deposit, and rebuilt again for the electricity account. CONCRETE CONSEQUENCES: the Deposit kind is a plain cost type, not a clinic one; the bill-to-bill link (t3) must work for a maintenance bill as well as a vet one, and bill_lines already carries maintenance_id (0526:198) beside resident_id and clinic_visit_id, so the settle action must re-type onto whichever subject the final invoice names; and the unsettled report (t4) lists deposits by SUPPLIER AND AGE, not by animal. A UTILITY DEPOSIT MAY NEVER SETTLE AT ALL until the account closes, which can be years - that is not an overdue item and the report must not nag about it, so it needs a way to say 'held, not overdue' that is set deliberately and not by a timer."
   }
  ]
 }
