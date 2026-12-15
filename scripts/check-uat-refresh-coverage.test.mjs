@@ -11,6 +11,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { catalogFromMigrations } from "./lib/schema-from-migrations.mjs";
 import { COPY_TABLES, NOT_COPIED } from "../worker/uat-refresh-plan.mjs";
 import { coverageProblems } from "../worker/uat-refresh.mjs";
+import { constraintProblems } from "./lib/uat-refresh-constraints.mjs";
 
 const DIR = "supabase/migrations";
 const files = readdirSync(DIR).filter((n) => /^\d{4}_.+\.sql$/.test(n)).map((name) => ({ name, sql: readFileSync(`${DIR}/${name}`, "utf8") }));
@@ -84,4 +85,33 @@ test("no copied table points at a table that is not copied, except through a re-
     for (const fk of raw.get(`public.${e.table}`)?.fks ?? []) if (fk.parent.startsWith("public.") && bare(fk.parent) in NOT_COPIED) dangling.push(`${e.table}.${fk.columns[0]} -> ${bare(fk.parent)}`);
   }
   assert.deepEqual(dangling, []);
+});
+
+// #uatrf t13: a CHECK constraint that names a column the copy empties. Read from the constraints themselves, not from NOT NULL.
+// Each acknowledgement says why the emptied row still passes; the test fails on one that stops being true to the schema.
+const SAFE_ARCHIVE = "archived_by is empty only inside `archived_at is not null or (...)`: a set archived_at satisfies the first branch, an unset one means the copied archived_by was null already";
+const ACKNOWLEDGED = {
+  "contacts.contacts_archive_fields_consistent": SAFE_ARCHIVE,
+  "immunization_records.immunization_records_archive_fields_consistent": SAFE_ARCHIVE,
+  "clinic_visits.vet_appointments_archive_fields_consistent": SAFE_ARCHIVE,
+  "prescriptions.prescriptions_archive_fields_consistent": SAFE_ARCHIVE,
+  "weight.weight_archive_fields_consistent": SAFE_ARCHIVE,
+  "bills.bills_void_has_reason": "the void branch needs voided_at and void_reason and does not require voided_by; the unvoided branch needs it null, which emptying keeps",
+};
+
+test("no CHECK constraint is broken by a column the copy empties", () => {
+  assert.deepEqual(constraintProblems(raw, COPY_TABLES, ACKNOWLEDGED), []);
+});
+
+test("the constraint check catches the two tables that broke, and passes them once fixed", () => {
+  const submissions = raw.get("public.adoption_update_submissions");
+  const orders = raw.get("public.merch_orders");
+  assert.ok(submissions.checks.length && orders.checks.length, "the reader found no CHECK constraints");
+  const broken = [
+    { table: "adoption_update_submissions", logins: { reviewed_by: "null" } },
+    { table: "merch_orders", logins: { paid_by: "null" } },
+  ];
+  assert.equal(constraintProblems(raw, broken, {}).length, 2);
+  const fixed = COPY_TABLES.filter((e) => e.table === "adoption_update_submissions" || e.table === "merch_orders");
+  assert.deepEqual(constraintProblems(raw, fixed, {}), []);
 });

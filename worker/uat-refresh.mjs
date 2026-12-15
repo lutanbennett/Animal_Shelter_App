@@ -83,6 +83,7 @@ export function prepareRows(entry, rows, { standIn } = {}) {
         row[col] = standIn;
       }
     }
+    for (const col of entry.alsoEmpty ?? []) if (col in row) row[col] = null;
     let changed = false;
     const set = (col, v) => {
       if (row[col] !== v) { row[col] = v; changed = true; }
@@ -138,7 +139,7 @@ export function coverageProblems(catalog) {
     const cols = catalog.columns.get(e.table);
     if (!cols) continue;
     const s = e.scrub ?? {};
-    const need = [...e.key, ...Object.keys(e.logins ?? {}), ...(s.email ?? []), ...(s.phone ?? []), ...(s.text ?? []), ...(s.replace ?? [])];
+    const need = [...e.key, ...Object.keys(e.logins ?? {}), ...(e.alsoEmpty ?? []), ...(s.email ?? []), ...(s.phone ?? []), ...(s.text ?? []), ...(s.replace ?? [])];
     for (const c of need) if (!cols.has(c)) problems.push(`${e.table}.${c}: named in worker/uat-refresh-plan.mjs but not a column`);
   }
   for (const [t, n] of Object.entries(NOT_COPIED)) {
