@@ -3,6 +3,7 @@
 import { parseCsv } from "./csv.mjs";
 import { branchLabel } from "../../src/lib/suppliers/locations.ts";
 import { billArgs } from "../../src/lib/bills/import-bill.ts";
+import { deliverySql } from "./bills-deliveries.mjs";
 
 /** "<out>.no-name.csv" / "<out>.vat.csv": a row column and a value column. Returns Map<import-file line, value>. */
 export function readSidecar(text, column, expectRows) {
@@ -126,7 +127,7 @@ export function loadSql(entries) {
   const json = JSON.stringify(entries);
   if (json.includes("$load$") || json.includes("$bills$")) throw new Error("a value in the file cannot be quoted for SQL");
   return `do $load$
-declare x jsonb; v uuid; t jsonb; r jsonb;
+declare x jsonb; v uuid; t jsonb; r jsonb; d uuid; rid uuid;
 begin
   for x in select * from jsonb_array_elements($bills$${json}$bills$::jsonb) loop
     v := public.save_bill(x -> 'p_bill', x -> 'p_lines');
@@ -145,6 +146,7 @@ begin
         from public.bill_kinds k, public.bill_kinds was
        where k.id = (t ->> 'kind_id')::uuid and l.bill_id = v and l.is_unallocated and was.id = l.kind_id and was.key = 'unallocated';
     end if;
+${deliverySql(entries)}
     r := x -> 'reading';
     if r is not null then
       insert into public.meter_readings (account_id, bill_line_id, period_start, period_end, opening_reading, closing_reading, units_used, unit_rate)
