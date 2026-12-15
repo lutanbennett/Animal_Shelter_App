@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { matchesKind, matchesSearch, relatedKinds } from "./filter.ts";
+import { NO_KIND, matchesKind, matchesSearch, relatedKinds } from "./filter.ts";
 
 const supplier = {
   name: "Pet Mart", phone: "081-000-0000", email: null, line_id: "petmart", messenger_id: null, whatsapp: null,
@@ -21,8 +21,10 @@ const options = [
   { id: "food", label: "Food", depth: 0 },
 ];
 
-test("nothing declared matches every kind", () => {
-  for (const o of options) assert.ok(matchesKind({ kind_ids: [] }, relatedKinds(options, o.id)));
+test("a supplier with no kinds matches no chosen kind, only No kind set", () => {
+  for (const o of options) assert.ok(!matchesKind({ kind_ids: [] }, relatedKinds(options, o.id)));
+  assert.ok(matchesKind({ kind_ids: [] }, NO_KIND));
+  assert.ok(!matchesKind({ kind_ids: ["water"] }, NO_KIND));
 });
 
 test("a parent covers its children and a child counts for its parent", () => {

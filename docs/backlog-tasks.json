@@ -2635,15 +2635,6 @@
    "detail": "FOUND by the t3 guard (scripts/receipts-never-deleted.test.mjs), 2026-12-15: deleteJobBill in src/app/maintenance/bills-actions.ts deletes a maintenance_bills row and its owner_type maintenance_bill attachments. The table predates 0526 and has no voided_at, and expense_report reads it unfiltered. Needs a migration (voided_at, voided_by, void_reason), expense_report to skip voided rows, the action to void, and the guard test entry removed."
   }
  ],
- "sfilt": [
-  {
-   "id": "t1",
-   "state": "buildable",
-   "since": "2026-12-14",
-   "text": "Filter by a kind shows only suppliers set to it, and a No kind set option lists the unclassified ones",
-   "detail": "Two changes in one screen, src/app/management/suppliers/SuppliersTable.tsx and src/lib/suppliers/filter.ts. (1) matchesKind() stops returning true for a supplier with no kinds WHEN A KIND IS CHOSEN. Keep the ancestor walk: relatedKinds() already makes a parent match everything under it, which is right and is what Lutan relies on after setting up the Medical Expenses tree. (2) Add a No kind set choice to the Kinds of bill dropdown that shows exactly the suppliers with none. Then delete the line under the dropdown that says suppliers with no kinds are listed under every kind - it will no longer be true, and a stale explanation is worse than none. CHANGE NOTHING ELSE THAT READS THE SAME RULE: kindsForSupplier() in src/lib/bills/entry.ts and account-kinds.ts answer a different question (what may this supplier be billed for) where unclassified must still mean anything, or a bill for a new supplier could not be entered. A later session WILL read those three call sites and want to make them agree; the decision file for this must say in terms that they are not meant to. WORTH DOING WHILE IN THERE: the count beside the dropdown (Showing 12 of 62) becomes genuinely useful once it is a real count, and No kind set gives the shelter a way to see how much classifying is left. Prove it on dev with a login holding the suppliers card, by picking a kind no supplier declares and seeing an empty list rather than every unclassified supplier."
-  }
- ],
  "vmail": [
   {
    "id": "t1",
