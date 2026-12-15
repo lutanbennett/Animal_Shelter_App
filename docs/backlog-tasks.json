@@ -2790,6 +2790,14 @@
    "since": "2026-12-15",
    "blockedBy": "bdpst.t3",
    "detail": "HIS WORDS: 'moving them from general deposit to procedures, imaging etc'. Without this report the money stays under Deposit for good and nobody can tell an invoice that is still coming from a deposit the hospital kept. Under shape (a) it is cheap: the Deposit type nets to zero once settled, so ANY NON-ZERO DEPOSIT BALANCE IS AN OPEN DEPOSIT, with the admission bill's date giving its age. Worth asking what should happen to a deposit that is never settled - it is a real loss and someone has to decide to write it off, which is a decision and therefore a card-governed action, not an automatic one."
+  },
+  {
+   "id": "t5",
+   "text": "Twelve bills in the load mention a deposit and NONE mentions a refund - decide what happens to them before the load, not during it",
+   "state": "buildable",
+   "since": "2026-12-15",
+   "blockedBy": "bdpst.t1",
+   "detail": "MEASURED IN LUTAN'S WORKING SHEET, 2026-12-15, read-only: the word deposit (English or Thai) appears on TWELVE bills - 380, 560, 588, 590, 620, 637, 645, 704, 755, 758, 764 and 1068, with 1068 also in the Undated tab. He had noticed TWO, so ten more need his eye. NOT ALL WILL BE HOSPITAL DEPOSITS: a utility or rental deposit reads identically and is the same shape of problem, only worse, because it is never settled until the account closes and so sits under Deposit for years - which is exactly the case t4's report has to survive. AND NOT ONE ROW ANYWHERE MENTIONS A REFUND: no refund, no Thai equivalent. So either the refunds were described some other way or these deposits were never squared off in the records he holds. THE CONSEQUENCE FOR THE LOAD: a deposit whose settling invoice is not in the data cannot be linked at load time, so those bills arrive as OPEN deposits - which is arguably the truth about them and may be the right answer rather than a problem. Decide that before the load runs; loading them as ordinary costs would put the money on the wrong types with nothing marking it, which is the one outcome that is silently wrong."
   }
  ]
 }
