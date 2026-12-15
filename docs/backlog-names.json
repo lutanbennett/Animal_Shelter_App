@@ -332,5 +332,7 @@
   "stexp": "Staff pay, then claim it back",
   "upsgp": "Can the Pi shut down safely",
   "rxcap": "Prescriptions out of the paperwork",
-  "upsfl": "Test loses races when busy"
+  "upsfl": "Test loses races when busy",
+  "bdisc": "Discounts on bills and suppliers",
+  "bdpst": "Hospital deposits and refunds"
 }
