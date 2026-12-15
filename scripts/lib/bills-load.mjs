@@ -155,3 +155,18 @@ begin
   end loop;
 end $load$;`;
 }
+
+/**
+ * How many bill_lines rows the load will write (#blimp t47). save_bill() adds one Unallocated line wherever the given lines add up to
+ * less than the bill, or none were given, so a bill's rows are its split lines PLUS that remainder: counting split lines alone is the
+ * 1,255-against-1,438 gap. Pure; the loader asserts this equals the rows read back after --apply.
+ */
+export function linesToWrite(good, entries) {
+  let n = 0;
+  entries.forEach((e, i) => {
+    const own = (e.p_lines ?? []).filter((l) => !l.is_unallocated);
+    const sum = own.reduce((s, l) => s + Math.round((Number(l.amount) || 0) * 100), 0);
+    n += own.length + (own.length === 0 || sum < Math.round(good[i].amount * 100) ? 1 : 0);
+  });
+  return n;
+}

@@ -16,7 +16,7 @@ import { wrongDatabase } from "./lib/target-db.mjs";
 import { scriptShelterId } from "./lib/shelter-env.mjs";
 import { readPairs } from "./lib/supplier-load.mjs";
 (await import("node:module")).register("./test-support/resolve-hooks.mjs", import.meta.url);
-const { readSidecar, readLinesSidecar, planAccounts, planMeterAccounts, billEntries, loadSql } = await import("./lib/bills-load.mjs");
+const { readSidecar, readLinesSidecar, planAccounts, planMeterAccounts, billEntries, linesToWrite, loadSql } = await import("./lib/bills-load.mjs");
 const { parseBillImport } = await import("../src/lib/bills/import.ts");
 const { parseCsv } = await import("../src/lib/csv-read.ts");
 const { decodeUtf8Csv } = await import("../src/lib/csv-read.ts");
@@ -138,6 +138,8 @@ const counts = {
   billsWithSplitLines: splitGood.filter((g) => !g.remainder).length,
   splitLinesToWrite: splitGood.filter((g) => !g.remainder).reduce((n, g) => n + lines.get(g.line).length, 0),
   splitLinesWithAmount: splitGood.filter((g) => !g.remainder).reduce((n, g) => n + lines.get(g.line).filter((l) => l.amount != null).length, 0),
+  // Every bill_lines row the load writes: split lines + the one line of each unsplit bill + each bill's Unallocated remainder (t47).
+  linesToWriteInAll: linesToWrite(r.good, entries),
   splitKeptOneLineAsRemainderRow: splitGood.filter((g) => g.remainder).length,
   flaggedNoName: entries.filter((e) => e.p_bill.no_name_on_receipt).length,
   billsAlreadyInThisShelter: Number(existing),
@@ -156,6 +158,7 @@ if (apply) {
   ].join("\n"));
   const [back] = await query(`select count(*)::int as bills, sum(amount) as baht, (select count(*)::int from bill_lines where ${S}) as lines, (select count(*)::int from meter_readings where ${S} and bill_line_id is not null) as readings from bills where ${S} and voided_at is null`);
   counts.readBack = back;
+  if (back.lines !== counts.linesToWriteInAll + 0 && Number(existing) === 0) stop(`lines reported (${counts.linesToWriteInAll}) do not equal rows written (${back.lines}).`);
 }
 console.log(JSON.stringify({ ok: true, mode: apply ? "applied" : "dry-run (nothing written)", env: envName ?? "test", ...counts }, null, 2));
 process.exit(0);

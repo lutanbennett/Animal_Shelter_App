@@ -106,3 +106,17 @@ test("stated VAT is spread over the priced lines and the remainder so they add u
   assert.equal(Math.round(s3.each.reduce((n, v) => n + v * 100, 0)), 655);
   assert.equal(s3.rest, 0);
 });
+
+test("linesToWrite counts the Unallocated remainder save_bill adds, so reported lines equal rows written (#blimp t47)", async () => {
+  const { linesToWrite } = await import("./lib/bills-load.mjs");
+  const none = { noName: new Map(), vat: new Map(), lines: new Map() };
+  // One plain bill: one row. Two lines adding to the bill: two rows. Two lines short of the bill: two rows + the remainder.
+  const full = new Map([[3, [{ description: "a", amount: 60 }, { description: "b", amount: 40 }]]]);
+  const short = new Map([[4, [{ description: "a", amount: 30 }, { description: "b", amount: null }]]]);
+  const good = [row({ line: 2 }), row({ line: 3 }), row({ line: 4 })];
+  const entries = billEntries(good, { ...none, lines: new Map([...full, ...short]) });
+  assert.equal(linesToWrite(good, entries), 1 + 2 + 3);
+  // With a stated VAT the remainder travels as an explicit line: still one, never two.
+  const [v] = billEntries([row({})], { noName: new Map(), vat: new Map([[2, "7.00"]]), lines: new Map([[2, twoLines]]) });
+  assert.equal(linesToWrite([row({})], [v]), 3);
+});
