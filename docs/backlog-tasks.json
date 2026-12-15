@@ -2739,10 +2739,10 @@
   },
   {
    "id": "t2",
-   "text": "A standing discount on the supplier, for reporting only - never to calculate a line",
+   "text": "DECIDE WHETHER THE SUPPLIER SETTING IS WORTH HAVING AT ALL - Lutan raised the doubt himself and the recommendation is to drop it",
    "state": "buildable",
    "since": "2026-12-15",
-   "detail": "'This supplier gives 10% off', so discounts can be reported against. MUST NOT calculate or pre-fill a line amount: what the receipt says is what happened, and a supplier that changed its rate last month would otherwise silently rewrite history. Decide first whether this is the same fact as shelter_friends.discount_note (0076, public-facing prose, supplier-subject since 0336) - two homes for one fact is how they drift apart."
+   "detail": "HIS OWN OBJECTION, 2026-12-15, within the hour of suggesting it: \"settings might be a bit coarse as it may be a special or it could be only for certain products etc so could get very complicated\" - said of putting it against a supplier. HE IS RIGHT, AND IT ARGUES FOR DROPPING THE SETTING RATHER THAN MODELLING IT. A rate on the supplier records what they CLAIM; the Discount line (t1) records what they actually GAVE. Once the line exists, the reporting he asked for - how much has this supplier discounted us - is a sum of those lines per supplier per period, which is accurate, costs nothing extra, and already handles every case that makes a setting coarse: a one-off special, a discount on medicine but not consultation, a rate that changed in March. None of those need modelling because each receipt states its own. THE OPTIONS, HIS ANSWER DECIDES: (a) DROP IT, build only the line, and report over the lines - recommended, nothing he asked for is lost and the complication disappears rather than being managed; (b) keep a plain note on the supplier (free text, no rate, no calculation), which is what shelter_friends.discount_note already is (0076, supplier-subject since 0336) - so this option is really \"reuse what exists\", not \"build something\"; (c) a structured expected rate, which is a DIFFERENT feature from reporting - a forward-looking CHECK that flags a bill which did not get the expected discount. (c) has real value but is worth far less than the line and should be its own item if he wants it, not smuggled in here. NOTHING IS BUILT ON THIS TASK UNTIL HE ANSWERS; t1 does not wait for it."
   },
   {
    "id": "t3",
