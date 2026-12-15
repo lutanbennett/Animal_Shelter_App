@@ -105,9 +105,9 @@ export default async function ClinicVisitPage(props: PageProps<"/clinic-visits/[
   const tabHref = `/residents/${rid}/clinic-visits`;
   // The activity saveBill asks, so the link and the save cannot disagree. A cancelled visit is not one a bill may name.
   const canBill = can(perms, "bills.all");
-  // The visit's own pages, then those on the bills naming it. A file filed on both is shown once.
+  // The visit's own pages, then those on the bills naming it. Opening the visit is the card it asks (0540 answers it in the database: pages, never figures). A file filed on both is shown once.
   const ownPhotos = billMap.get(id) ?? [];
-  const billPhotos = [...ownPhotos, ...(canBill ? await loadVisitBillPhotos(supabase, id) : []).filter((p) => !ownPhotos.some((o) => o.url === p.url))];
+  const billPhotos = [...ownPhotos, ...(await loadVisitBillPhotos(supabase, id)).filter((p) => !ownPhotos.some((o) => o.url === p.url))];
   const reports: ReportPage[] = (reportRes.data ?? []).map((a) => ({
     id: a.id,
     driveFileId: a.drive_file_id,
