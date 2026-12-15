@@ -466,6 +466,7 @@ function KindsList({ rows }: { rows: KindRow[] }) {
   return (
     <section className="flex flex-col gap-3">
       <p className="max-w-3xl text-sm text-muted">{s.kinds.hint}</p>
+      <p className="max-w-3xl text-sm text-muted">{s.kinds.coverHint}</p>
       <form
         className="flex flex-wrap items-end gap-3"
         onSubmit={(e) => {
