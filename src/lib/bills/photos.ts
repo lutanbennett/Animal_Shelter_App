@@ -8,14 +8,10 @@ import type { BillPhoto } from "@/components/BillPhotosSection";
  * to decide. Voided bills are left out: the paper goes where the transaction goes.
  */
 export async function loadVisitBillPhotos(supabase: SupabaseClient, visitId: string): Promise<BillPhoto[]> {
-  const { data, error } = await supabase
-    .from("bill_lines")
-    .select("bill_id, bills!inner(voided_at)")
-    .eq("clinic_visit_id", visitId)
-    .is("bills.voided_at", null)
-    .returns<{ bill_id: string }[]>();
+  // Which bills name the visit is answered by a function that returns ids and nothing else (0541): bill_lines is bills.all's.
+  const { data, error } = await supabase.rpc("visit_bill_ids", { p_visit: visitId });
   if (error) throw new Error(`Could not load the visit's bills: ${error.message}`);
-  const ids = [...new Set((data ?? []).map((l) => l.bill_id))];
+  const ids = [...new Set((data as string[] | null) ?? [])];
   return [...(await loadBillPhotos(supabase, "bill", ids)).values()].flat();
 }
 

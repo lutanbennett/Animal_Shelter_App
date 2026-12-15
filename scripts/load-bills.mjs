@@ -4,6 +4,9 @@
 //   node scripts/load-bills.mjs <import.csv> --suppliers <map.csv> --added-by <user id> [--env uat|production] [--apply]
 // Without --apply it reads the database and prints what it WOULD write; nothing is written. With --apply it creates the meter accounts the
 // utility readings hang off, then the bills, their lines and readings, in one transaction, as --added-by (who must hold bills.all).
+// --ingredients <alias,ingredient map.csv> (#blimp t49) also records a stock delivery for each split line the map reads unambiguously (ingredient,
+// quantity, and a figure that reproduces the line); the bill line stays the only money. Without it the load is exactly as before. The map holds
+// real description words: keep it in .local/, never commit it.
 // A shop's bill names its supplier on the header, so no account is made for it.
 // Reads <import.csv>.no-name.csv, <import.csv>.vat.csv and <import.csv>.lines.csv (the description split into lines, #blimp t27) beside the file (the converter writes both) and REFUSES to run without them or
 // when their row counts do not match the file: a load without them would join "the receipt has no name" to "nobody has looked yet".
@@ -16,6 +19,7 @@ import { wrongDatabase } from "./lib/target-db.mjs";
 import { scriptShelterId } from "./lib/shelter-env.mjs";
 import { readPairs } from "./lib/supplier-load.mjs";
 (await import("node:module")).register("./test-support/resolve-hooks.mjs", import.meta.url);
+const { readIngredientMap, planDeliveries } = await import("./lib/bills-deliveries.mjs");
 const { readSidecar, readLinesSidecar, planAccounts, planMeterAccounts, billEntries, linesToWrite, loadSql } = await import("./lib/bills-load.mjs");
 const { parseBillImport } = await import("../src/lib/bills/import.ts");
 const { parseCsv } = await import("../src/lib/csv-read.ts");
@@ -75,6 +79,7 @@ const h = rows[0];
 const wanted = [...new Set(rows.slice(1).map((r) => r[h.indexOf("account")]).filter(Boolean))];
 
 // ---- the database as it is ----
+const ingredientMap = flag("--ingredients") ? readIngredientMap(readFileSync(flag("--ingredients"), "utf8")) : null;
 const [kinds, places, suppliers, locations, accountsRaw, [{ n: existing }], users] = await Promise.all([
   query(`select id, key, label, parent_id, behaviour, sort, archived_at from bill_kinds where ${S}`),
   query(`select id, name, archived_at from premises where ${S}`),
@@ -116,6 +121,11 @@ try {
 } catch (e) {
   stop(String(e.message ?? e));
 }
+let deliveryPlan = null;
+if (ingredientMap) {
+  const held = await query(`select id, name, unit from diet_types where ${S}`);
+  deliveryPlan = planDeliveries(r.good, entries, lines, ingredientMap, new Map(held.map((d) => [d.name.trim().toLowerCase(), { id: d.id, unit: d.unit }])));
+}
 const splitGood = r.good.filter((g) => lines.has(g.line));
 const utility = r.good.filter((g) => g.route === "utility");
 const counts = {
@@ -143,6 +153,7 @@ const counts = {
   splitKeptOneLineAsRemainderRow: splitGood.filter((g) => g.remainder).length,
   flaggedNoName: entries.filter((e) => e.p_bill.no_name_on_receipt).length,
   billsAlreadyInThisShelter: Number(existing),
+  ...(deliveryPlan ? { stockDeliveries: deliveryPlan.deliveries, billsWithDeliveries: deliveryPlan.billsWithDeliveries, deliveryReadingByCategory: deliveryPlan.byCategory, deliveryWouldReadIfTheIngredientWereHeld: deliveryPlan.wouldDeliverIfTheIngredientWereHeld, deliveryAmbiguousBecause: deliveryPlan.ambiguousReasons } : {}),
 };
 const blocked = plan.missing.label.length + plan.missing.supplier.length + plan.missing.location.length > 0;
 if (apply) {
@@ -156,7 +167,7 @@ if (apply) {
     loadSql(entries),
     "commit;",
   ].join("\n"));
-  const [back] = await query(`select count(*)::int as bills, sum(amount) as baht, (select count(*)::int from bill_lines where ${S}) as lines, (select count(*)::int from meter_readings where ${S} and bill_line_id is not null) as readings from bills where ${S} and voided_at is null`);
+  const [back] = await query(`select count(*)::int as bills, sum(amount) as baht, (select count(*)::int from bill_lines where ${S}) as lines, (select count(*)::int from stock_receipts where ${S} and delivery_id is not null) as receipts, (select count(*)::int from meter_readings where ${S} and bill_line_id is not null) as readings from bills where ${S} and voided_at is null`);
   counts.readBack = back;
   if (back.lines !== counts.linesToWriteInAll + 0 && Number(existing) === 0) stop(`lines reported (${counts.linesToWriteInAll}) do not equal rows written (${back.lines}).`);
 }
