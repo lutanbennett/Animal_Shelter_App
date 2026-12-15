@@ -37,3 +37,11 @@ create policy attachments_select_perm on public.attachments for select to authen
     end
   );
 notify pgrst, 'reload schema';
+
+-- Owned like the other security definer functions (check-tenancy-migrations rule 2): postgres has BYPASSRLS on Supabase.
+do $$
+begin
+  if exists (select 1 from pg_roles where rolname = 'rls_definer') then
+    alter function public.bill_names_openable_visit(uuid) owner to rls_definer;
+  end if;
+end $$;
