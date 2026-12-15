@@ -280,7 +280,6 @@ export function SuppliersTable({ suppliers, canEdit = false, kinds = [] }: { sup
           )}
         </div>
       )}
-      {kindId !== "" && <p className="text-xs text-muted">{f.anyKindNote}</p>}
       <div className="overflow-x-auto rounded border border-border">
       <table className="w-full text-left text-sm">
         <thead className="bg-surface text-muted">
