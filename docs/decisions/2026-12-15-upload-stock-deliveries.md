@@ -4,7 +4,7 @@ Lutan, 2026-12-14, reading the UAT load: "no deliveries were added". t32 conclud
 
 ## Step zero
 Not built: no loader code made a delivery, and the description-to-ingredient list does not exist anywhere. `z04wr.t8`, which t32 named as its home,
-is not in `docs/backlog-tasks.json` (z04wr has t1 to t12 with no t8), so this stream made the list and files `z04wr.t8` below.
+is not in `docs/backlog-tasks.json` (z04wr has t1 to t12 with no t8), so this stream made the reader and filed z04wr.t13 (keep it as a named asset) and blimp.t52 (build the real map and measure).
 
 ## Where the translation lives
 A two-column file (`alias,ingredient`) read by `--ingredients`, reader and matcher in `scripts/lib/bills-deliveries.mjs`. **The real file is private:
