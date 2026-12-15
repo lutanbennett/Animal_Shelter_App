@@ -76,6 +76,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "The two Bills pages in the menu now say what they are: \"Bills\" is the one screen for entering and listing every bill, and \"Utility costs by month\" is the monthly utility report. Settings, Bills, Kinds now says that ticking a group covers every kind beneath it, including kinds added later. Nothing behaves differently. The new Thai wording has not been read by a Thai speaker.", cards: ["bills"] },
 ];
 
 /** Newest first. */
