@@ -2732,17 +2732,16 @@
  "bdisc": [
   {
    "id": "t1",
-   "text": "Let a Discount line be negative: a migration relaxing bill_lines.amount and bill_lines_vat_sane for lines whose kind is the discount kind, and a Discount kind that accepts only negative amounts",
+   "text": "Add the Discount cost type and let that field take negative values",
    "state": "buildable",
    "since": "2026-12-15",
-   "detail": "The two constraints are named in the item. Relax them FOR THE DISCOUNT KIND ONLY, not for every line - a negative line of any other kind is a typo and should still be refused. Schema lands first as its own PR, as always. Answer the VAT question in the item before writing it, since it decides whether the vat_amount branch is relaxed too."
+   "detail": "HIS SCOPE, 2026-12-15, in his words: 'just add the cost type and ability to add negative values to that field'. SO IT IS EXACTLY TWO THINGS: a Discount kind in bill_kinds, and bill_lines.amount able to go negative FOR THAT KIND ONLY - a negative line of any other kind is a typo and must still be refused (bill_lines.amount is 'check (amount >= 0)', 0526:190). Schema lands first as its own PR, as always. WHAT HE DID NOT ASK FOR AND MUST NOT BE BUILT HERE: a supplier setting (t2, dropped), any automatic calculation of a discount, and negative VAT (t4 - leave vat_amount null on a discount line, which is what bill_lines_vat_sane at 0526:204 already requires, since it demands vat_amount >= 0 and <= the amount; a negative line with a null VAT passes it untouched, so NO constraint change is needed for VAT and none should be made). The reconciliation consequence of that is real but is t4's to answer, not a reason to widen this task."
   },
   {
    "id": "t2",
-   "text": "DECIDE WHETHER THE SUPPLIER SETTING IS WORTH HAVING AT ALL - Lutan raised the doubt himself and the recommendation is to drop it",
-   "state": "buildable",
-   "since": "2026-12-15",
-   "detail": "HIS OWN OBJECTION, 2026-12-15, within the hour of suggesting it: \"settings might be a bit coarse as it may be a special or it could be only for certain products etc so could get very complicated\" - said of putting it against a supplier. HE IS RIGHT, AND IT ARGUES FOR DROPPING THE SETTING RATHER THAN MODELLING IT. A rate on the supplier records what they CLAIM; the Discount line (t1) records what they actually GAVE. Once the line exists, the reporting he asked for - how much has this supplier discounted us - is a sum of those lines per supplier per period, which is accurate, costs nothing extra, and already handles every case that makes a setting coarse: a one-off special, a discount on medicine but not consultation, a rate that changed in March. None of those need modelling because each receipt states its own. THE OPTIONS, HIS ANSWER DECIDES: (a) DROP IT, build only the line, and report over the lines - recommended, nothing he asked for is lost and the complication disappears rather than being managed; (b) keep a plain note on the supplier (free text, no rate, no calculation), which is what shelter_friends.discount_note already is (0076, supplier-subject since 0336) - so this option is really \"reuse what exists\", not \"build something\"; (c) a structured expected rate, which is a DIFFERENT feature from reporting - a forward-looking CHECK that flags a bill which did not get the expected discount. (c) has real value but is worth far less than the line and should be its own item if he wants it, not smuggled in here. NOTHING IS BUILT ON THIS TASK UNTIL HE ANSWERS; t1 does not wait for it."
+   "text": "DROPPED BY LUTAN - no discount setting on the supplier",
+   "detail": "DECIDED BY LUTAN, 2026-12-15: 'yes drop the supplier part'. He had suggested it and then raised the objection himself within the hour - 'settings might be a bit coarse as it may be a special or it could be only for certain products etc so could get very complicated'. NOTHING HE ASKED FOR IS LOST: the Discount line records what the supplier actually gave, so reporting by supplier is a sum over those lines, and every case that made a setting coarse - a one-off special, medicine but not consultation, a rate that changed in March - is stated by the receipt itself. DO NOT REVIVE IT as part of this item. A forward-looking check that flags a bill which did NOT get an expected discount is a different feature; if he ever wants it, it is its own item and must not be smuggled in here.",
+   "done": "2026-12-15"
   },
   {
    "id": "t3",
@@ -2751,6 +2750,46 @@
    "since": "2026-12-15",
    "blockedBy": "bdisc.t1",
    "detail": "96 of 1139 dated and 25 of 117 undated bills in Lutan's working sheet mention a discount. The loader's lines sidecar is fixed at four columns (blimp.t51), so a negative amount on a Discount kind needs the same sidecar change as the per-line kind and the VAT override. Until t1 lands, a discounted bill either loads short by the discount or does not load at all - establish which, and say so, rather than finding out on the real run."
+  },
+  {
+   "id": "t4",
+   "text": "Does a discount reduce the VAT? Line VAT will not reconcile with the printed header figure on a discounted bill until this is answered",
+   "state": "buildable",
+   "since": "2026-12-15",
+   "detail": "NOT ASKED FOR IN t1's SCOPE AND DELIBERATELY SEPARATED FROM IT, 2026-12-15. With a Discount line carrying no VAT, the sum of line VAT on a discounted bill will not match the VAT printed on the receipt, and save_bill reconciles those within 1 baht or 0.5 percent. So one bill in ten loses that check. THE OPTIONS, HIS ANSWER DECIDES: (a) the discount carries its own negative VAT share - correct for a Thai receipt that discounts before VAT, and it keeps the reconciliation working, but it needs bill_lines_vat_sane relaxed for the discount kind (0526:204 demands vat_amount >= 0 and <= amount, so a negative share fails twice over); (b) leave it as t1 builds it, VAT-free, and accept that the check is off for discounted bills - simpler and already true the moment t1 lands. RECOMMEND (a) eventually, because that reconciliation is what catches a mis-entered bill, but (b) is the correct starting state and nothing is broken by answering this later."
+  }
+ ],
+ "bdpst": [
+  {
+   "id": "t1",
+   "text": "Choose the shape: (a) two bills with a Deposit type netting to zero, or (b) a deposit is a prepayment and not a bill - recommend (a)",
+   "state": "buildable",
+   "since": "2026-12-15",
+   "detail": "Both shapes are written out in the item with the arithmetic worked through, so this needs one word from Lutan, not a design session. (a) keeps every document a bill, which is what document-first asks, needs one constraint relaxed and no new concept, and handles a final bill larger OR smaller than the deposit with the same arithmetic. (b) is what an accountant would say - a deposit is not an expense - but adds a prepayment concept and leaves the deposit receipt, a real document the shelter holds, with nowhere to live. NOTHING ELSE ON THIS ITEM SHOULD BE BUILT UNTIL THIS IS ANSWERED, because t2 and t3 differ completely between the two."
+  },
+  {
+   "id": "t2",
+   "text": "Let a bill total go negative, so a refund can be recorded",
+   "state": "buildable",
+   "since": "2026-12-15",
+   "blockedBy": "bdpst.t1",
+   "detail": "bills.amount is 'check (amount >= 0)' (0526:134). THIS IS NOT THE SAME CHANGE AS #bdisc: a discount nets within one bill and needs only a negative LINE, while a refund makes the whole bill negative. Decide whether a negative total is allowed generally or only on a bill that links to a deposit - the narrower rule is safer, since a negative total typed by accident is otherwise indistinguishable from a refund. Also check what a negative total does to the expense figures, the VAT reconciliation and every report that sums bills: a sum is fine, but an average, a maximum or a percentage may not be. Schema lands first as its own PR."
+  },
+  {
+   "id": "t3",
+   "text": "Link the final bill back to the deposit bill",
+   "state": "buildable",
+   "since": "2026-12-15",
+   "blockedBy": "bdpst.t1",
+   "detail": "bills.duplicate_of (0526:143) is the precedent for a bill-to-bill link and the only one. The link is what makes the pair auditable and what the unsettled-deposit report (t4) reads. Decide whether one deposit may be settled by more than one final bill (a long stay billed in parts) before choosing the column direction - a single column on the final bill cannot express one deposit settled across three invoices."
+  },
+  {
+   "id": "t4",
+   "text": "Report the deposits not yet settled - the thing he actually asked for",
+   "state": "buildable",
+   "since": "2026-12-15",
+   "blockedBy": "bdpst.t3",
+   "detail": "HIS WORDS: 'moving them from general deposit to procedures, imaging etc'. Without this report the money stays under Deposit for good and nobody can tell an invoice that is still coming from a deposit the hospital kept. Under shape (a) it is cheap: the Deposit type nets to zero once settled, so ANY NON-ZERO DEPOSIT BALANCE IS AN OPEN DEPOSIT, with the admission bill's date giving its age. Worth asking what should happen to a deposit that is never settled - it is a real loss and someone has to decide to write it off, which is a decision and therefore a card-governed action, not an automatic one."
   }
  ]
 }

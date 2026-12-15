@@ -333,5 +333,6 @@
   "upsgp": "Can the Pi shut down safely",
   "rxcap": "Prescriptions out of the paperwork",
   "upsfl": "Test loses races when busy",
-  "bdisc": "Discounts on bills and suppliers"
+  "bdisc": "Discounts on bills and suppliers",
+  "bdpst": "Hospital deposits and refunds"
 }
