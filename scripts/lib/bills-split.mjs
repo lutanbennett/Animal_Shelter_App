@@ -53,8 +53,27 @@ function splitList(piece, levels = [", ", " + ", " / "]) {
   if (parts.length < 2) return parts.length ? splitList(parts[0], deeper) : [];
   const eq = parts.filter((p) => /=/.test(p)).length;
   const own = parts.filter((p) => /=/.test(p) || ONE_OF.test(p)).length; // "1 x 45.00" is its own total too
-  if (eq !== 0 && own !== parts.length) return [piece];
+  if (eq !== 0 && own !== parts.length) {
+    // Mixed (#blimp t48): some parts carry their own total, the rest do not. The totalled parts are the items; the rest is left to the
+    // remainder save_bill makes. But a totalled part whose figure is its own pre-"=" figure plus the bare figures of the unpriced parts
+    // is a receipt total ("hospital 200, lab 1,900 = 2,100"): one line, or the 200 would count twice.
+    if (own < 2 || isReceiptTotal(parts)) return [piece];
+    return parts.filter((p) => /=/.test(p) || ONE_OF.test(p)).flatMap((p) => splitList(p, deeper));
+  }
   return parts.flatMap((p) => splitList(p, deeper));
+}
+
+/** True where a "=" figure equals the unpriced parts' trailing figures plus its own figure before the "=": a total, not an item. */
+function isReceiptTotal(parts) {
+  const tail = new RegExp(String.raw`(${NUM})$`);
+  const eqTail = new RegExp(String.raw`(${NUM})\s*=\s*(${NUM})$`);
+  const bare = parts.filter((p) => !/=/.test(p) && !ONE_OF.test(p)).map((p) => tail.exec(p.trim()));
+  if (bare.some((m) => !m)) return false;
+  const others = bare.reduce((n, m) => n + Math.round(toNumber(m[1]) * 100), 0);
+  return parts.filter((p) => /=/.test(p)).some((p) => {
+    const m = eqTail.exec(p.trim());
+    return m && Math.round(toNumber(m[1]) * 100) + others === Math.round(toNumber(m[2]) * 100);
+  });
 }
 
 /** "1 @38", "1 x 620.00", at the end: one of a thing at that price. */

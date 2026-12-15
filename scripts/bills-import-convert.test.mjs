@@ -544,3 +544,14 @@ test("review sheet: quarantined and no-name entries are labelled by disposition,
   const text = tallyLines(r.stat, review, r.supplierCount, r.rec).join("\n");
   assert.match(text, /written more than one way: 0 shops/, "a disposition label is not a shop respelt");
 });
+
+test("mixed totals (#blimp t48): totalled parts are items, the unpriced rest is left to the remainder; a receipt total still keeps one line", () => {
+  // The double-count case stays one line.
+  assert.equal(lines("hospital 200, lab 1,900 = 2,100", "Meds & medical supplies", "2100.00"), null);
+  // Some parts carry "= total", others are bare words: the totalled two are the items.
+  assert.deepEqual(lines("rice 5 bags @60 = 300, bleach, soap 2 @20 = 40, a gift", "Food supplies", "500.00"), [["rice 5 bags @60 = 300", 300], ["soap 2 @20 = 40", 40]]);
+  // Only one totalled part: not a list, stays one line.
+  assert.equal(lines("rice 5 @60 = 300, bleach, a gift", "Food supplies", "500.00"), null);
+  // Items that add to more than the bill still lose every amount.
+  assert.equal(splitDescription("rice = 300, soap = 400, bleach", "Food supplies", "500.00").unpriced, true);
+});
