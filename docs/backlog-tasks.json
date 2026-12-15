@@ -2768,8 +2768,7 @@
    "text": "Let a bill total go negative, so a refund can be recorded",
    "state": "buildable",
    "since": "2026-12-15",
-   "detail": "bills.amount is 'check (amount >= 0)' (0526:134). THIS IS NOT THE SAME CHANGE AS #bdisc: a discount nets within one bill and needs only a negative LINE, while a refund makes the whole bill negative. Decide whether a negative total is allowed generally or only on a bill that links to a deposit - the narrower rule is safer, since a negative total typed by accident is otherwise indistinguishable from a refund. Also check what a negative total does to the expense figures, the VAT reconciliation and every report that sums bills: a sum is fine, but an average, a maximum or a percentage may not be. Schema lands first as its own PR.",
-   "blockedBy": "bdpst.t6"
+   "detail": "bills.amount is 'check (amount >= 0)' (0526:134). THIS IS NOT THE SAME CHANGE AS #bdisc: a discount nets within one bill and needs only a negative LINE, while a refund makes the whole bill negative. Decide whether a negative total is allowed generally or only on a bill that links to a deposit - the narrower rule is safer, since a negative total typed by accident is otherwise indistinguishable from a refund. Also check what a negative total does to the expense figures, the VAT reconciliation and every report that sums bills: a sum is fine, but an average, a maximum or a percentage may not be. Schema lands first as its own PR. UNBLOCKED 2026-12-15: t6 is answered - an open deposit counts as money out when paid, so the settling bill does NOT absorb the deposit line and a refund really can make a bill total negative. The constraint change IS needed after all."
   },
   {
    "id": "t3",
@@ -2794,10 +2793,17 @@
   },
   {
    "id": "t6",
-   "text": "Does an OPEN deposit count as money spent before it is settled? Reuse the unreviewed-bill precedent rather than adding a concept",
+   "text": "ANSWERED: an open deposit DOES count as money out, under the Deposit type - there is no cash ledger for it to live in otherwise",
+   "detail": "LUTAN SETTLED IT, 2026-12-15: 'I'm unsure as it needs to have a way to be settled out and it is money out'. HE IS RIGHT AND THE EARLIER RECOMMENDATION HERE - that an open deposit should NOT count until applied, by analogy with an unreviewed bill - IS WITHDRAWN. MEASURED, which is what decided it: THERE IS NO BANK OR CASH LEDGER IN THE SYSTEM AT ALL - no bank_account, no cash_on_hand, no balance anywhere in the migrations, and the expense report sums bills (0539 and its predecessors). SO A BILL IS THE ONLY RECORD THAT MONEY LEFT. If an open deposit did not count when paid, 10,000 would leave the shelter and appear in NO figure anywhere, which is worse than a lumpy monthly picture. AND COUNTING IT IS ALREADY TRUTHFUL ON BOTH COUNTS: under the Deposit type the expense report reads 'Deposit 10,000' - money gone, purpose not yet established. The monthly total is right, because the money did leave in October. What is pending is not WHETHER it was spent but WHICH TYPE it belongs to, and re-typing it is exactly what settling means - his own words, 'moving them from general deposit to procedures, imaging etc'. A refund appearing in February is likewise just true: the money came back in February. CONSEQUENCE: no 'does not count' rule is needed or wanted. What gets built is the Deposit type, the link (t3), the settle action that re-types the money, and the unsettled report (t4).",
+   "done": "2026-12-15"
+  },
+  {
+   "id": "t7",
+   "text": "When a deposit is settled, does the money re-type in the month it was PAID or land in the month of the final invoice? A report choice, not a storage one",
    "state": "buildable",
    "since": "2026-12-15",
-   "detail": "RAISED 2026-12-15 on the back of his decision, and it is the timing half of what he called flushing it out. As the shape stands, a deposit hits the expense figures the day it is paid: 10,000 of spend in October and -3,500 in February. THE TOTAL IS RIGHT AND THE MONTHLY PICTURE IS NOT, and the monthly figure is the one anyone actually watches. THE PRECEDENT IS ALREADY IN HIS OWN DESIGN (bdsln, 2026-12-12): 'an unreviewed bill does not count in expense figures' - a bill that exists, is on file and does not count. An open deposit can work the same way: recorded, visible, attached to its receipt, NOT counted as expenditure until a final invoice applies it. Then the cost appears in the month the treatment happened, and a refund never shows as negative spend at all. RECOMMENDED, because it reuses a mechanism the system is already getting rather than adding one. THE OPTIONS: (a) an open deposit does not count until applied - recommended; (b) it counts when paid, and the refund shows as negative spend in a later month - simpler, no new behaviour, but every monthly figure containing a deposit is wrong in both directions. NOTE IT MAY CHANGE t2: under (a) the applied deposit and the real costs sit on the SAME final bill, so that bill's total need never go negative, and the refund is a separate movement. Answer this BEFORE building t2, or the constraint may be relaxed for nothing."
+   "blockedBy": "bdpst.t3",
+   "detail": "THE ONLY QUESTION LEFT AFTER t6, AND IT NEEDS NO EARLY ANSWER - which is the point of recording it. Once the two bills are linked (t3), BOTH VIEWS ARE DERIVABLE FROM THE SAME DATA: re-type October's 10,000 as 3,000 procedures + 2,000 imaging + 1,500 medicine + 3,500 refunded, or leave October showing Deposit 10,000 and put the real types in February. So this is a decision about what a report shows, not about what is stored, and getting it wrong costs a query rather than a migration. Do NOT let a stream settle it by accident while building t3 or t4: whichever it picks, say so on the report rather than leaving the reader to work out which month they are looking at."
   }
  ]
 }
