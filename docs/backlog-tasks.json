@@ -1703,6 +1703,27 @@
    "state": "buildable",
    "since": "2026-12-16",
    "blockedBy": "emhld.t3"
+  },
+  {
+   "id": "t6",
+   "text": "In-app uploads that end in triage (upload centre, bills inbox): enable when disconnected, hold, and say the file is waiting",
+   "state": "buildable",
+   "since": "2026-12-16",
+   "blockedBy": "emhld.t1"
+  },
+  {
+   "id": "t7",
+   "text": "Files attached to records: let a record show its file is waiting, hold it, and have the drain complete the record",
+   "state": "buildable",
+   "since": "2026-12-16",
+   "blockedBy": "emhld.t1"
+  },
+  {
+   "id": "t8",
+   "text": "Videos and reels: decide the size rule for holding them, or leave them greyed out",
+   "state": "buildable",
+   "since": "2026-12-16",
+   "blockedBy": "emhld.t1"
   }
  ],
  "drvwd": [
