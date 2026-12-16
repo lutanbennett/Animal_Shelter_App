@@ -3019,6 +3019,7 @@
    "id": "t2",
    "state": "buildable",
    "since": "2026-12-14",
+   "done": "2026-12-16",
    "text": "Schema half: who paid a bill, and the remittance that settles a set of them",
    "detail": "Additive and on its own, as CLAUDE.md requires of schema. Carries a migration. The one rule the migration itself must enforce: a remittance is not an expense, so whatever expense_report reads must not see it. Check every reader of the bill tables before adding a column that one of them will sum by accident - the expense report, the pivots, the exports and the cashflow all read this area. ALSO IN THIS HALF: a remittance must be able to hold its transfer slip (t1 point 6), which means its own attachment owner type and a purpose for a payment document. Design it WITH #bphfl t5, which adds a payment-slip purpose for bills: one set of document kinds, decided once, not two that nearly agree. SHAPE ANSWERED 2026-12-16 (docs/decisions/2026-12-16-staff-paid-bills-shape.md): the payee is a contact OR a staff sign-in, never both, and staff are never added to Contacts; whole bills only; a settled bill refuses change until the repayment is undone."
   },
@@ -3026,7 +3027,6 @@
    "id": "t3",
    "state": "buildable",
    "since": "2026-12-14",
-   "blockedBy": "stexp.t2",
    "text": "App half: record who paid on the bill, a what-am-I-owed view, and make a monthly remittance from it",
    "detail": "Card-governed like everything else: recording that a person paid is part of entering a bill, so it asks what the bill entry asks; settling a remittance is money leaving and deserves its own card rather than riding on Bills. Do NOT gate it behind a second person approving - see the item. Prove it by paying for something as the Director, seeing it listed as owed, settling it, and checking the expense figures moved by the cost of the thing bought and NOT by the remittance."
   }

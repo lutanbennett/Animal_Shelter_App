@@ -16,7 +16,7 @@ alter type public.attachment_owner_type add value if not exists 'bill_remittance
 -- ---------------------------------------------------------------------------
 select set_config('request.headers', json_build_object('x-shelter-id', (select id::text from shelters order by created_at, id limit 1))::text, true);
 insert into permission_activities (key, kind, area, sort)
-values ('bills.reimburse', 'yesno', 'maintenance', 106)
+values ('bills.reimburse', 'yesno', 'maintenance', 107)
 on conflict (key) do update set kind = excluded.kind, area = excluded.area, sort = excluded.sort;
 insert into card_grants (card, activity, level) values ('repay_people', 'bills.reimburse', 2)
 on conflict (card, activity) do update set level = excluded.level;

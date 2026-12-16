@@ -1226,6 +1226,51 @@
         "reason": "Policy for the rls_definer role only, the convention 0375 set for every RLS table (docs/decisions/2026-11-14-tenancy-reown.md). rls_definer is a NOLOGIN owner role for definer functions, not a login, so it grants no person anything; no card could apply to it."
       },
       {
+        "migration": "0553_who_paid_and_remittance.sql",
+        "item": "policy public.bill_remittances.shelter_scope_select",
+        "reason": "Restrictive tenant scope as 0392 sets it: it only narrows to the request's shelter and grants nothing; the permissive policy beside it asks has_permission()."
+      },
+            {
+        "migration": "0553_who_paid_and_remittance.sql",
+        "item": "policy public.bill_remittances.shelter_scope_update",
+        "reason": "Restrictive tenant scope as 0392 sets it: it only narrows to the request's shelter and grants nothing; the permissive policy beside it asks has_permission()."
+      },
+            {
+        "migration": "0553_who_paid_and_remittance.sql",
+        "item": "policy public.bill_remittances.shelter_scope_delete",
+        "reason": "Restrictive tenant scope as 0392 sets it: it only narrows to the request's shelter and grants nothing; the permissive policy beside it asks has_permission()."
+      },
+            {
+        "migration": "0553_who_paid_and_remittance.sql",
+        "item": "policy public.bill_remittances.definer_all",
+        "reason": "Policy for the rls_definer role only, the convention 0375 set for every RLS table. rls_definer is a NOLOGIN owner role for definer functions, not a login, so it grants no person anything."
+      },
+            {
+        "migration": "0553_who_paid_and_remittance.sql",
+        "item": "policy public.bill_remittance_bills.shelter_scope_select",
+        "reason": "Restrictive tenant scope as 0392 sets it: it only narrows to the request's shelter and grants nothing; the permissive policy beside it asks has_permission()."
+      },
+            {
+        "migration": "0553_who_paid_and_remittance.sql",
+        "item": "policy public.bill_remittance_bills.shelter_scope_update",
+        "reason": "Restrictive tenant scope as 0392 sets it: it only narrows to the request's shelter and grants nothing; the permissive policy beside it asks has_permission()."
+      },
+            {
+        "migration": "0553_who_paid_and_remittance.sql",
+        "item": "policy public.bill_remittance_bills.shelter_scope_delete",
+        "reason": "Restrictive tenant scope as 0392 sets it: it only narrows to the request's shelter and grants nothing; the permissive policy beside it asks has_permission()."
+      },
+            {
+        "migration": "0553_who_paid_and_remittance.sql",
+        "item": "policy public.bill_remittance_bills.definer_all",
+        "reason": "Policy for the rls_definer role only, the convention 0375 set for every RLS table. rls_definer is a NOLOGIN owner role for definer functions, not a login, so it grants no person anything."
+      },
+            {
+        "migration": "0553_who_paid_and_remittance.sql",
+        "item": "grant to anon",
+        "reason": "Not a grant: the restrictive tenant policies on bill_remittances and bill_remittance_bills name `to anon, authenticated` as 0392 did. anon holds no table rights on either and is given none."
+      },
+      {
         "migration": "0547_medical_triage_card.sql",
         "item": "policy public.medical_email_refusals.definer_all",
         "reason": "Policy for the rls_definer role only, the convention 0375 set for every RLS table (docs/decisions/2026-11-14-tenancy-reown.md). rls_definer is a NOLOGIN owner role for definer functions, not a login, so it grants no person anything; no card could apply to it."

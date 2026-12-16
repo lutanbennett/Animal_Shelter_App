@@ -72,6 +72,7 @@ export type NewCardKey =
   | "correct_bills"
   | "record_bill"
   | "medical_triage"
+  | "repay_people"
   | "browse_files"
   | "project_folders"
   | "suppliers"
@@ -522,6 +523,8 @@ const NEW_CARDS: Record<NewCardKey, NewCard> = {
   },
   // 0520 (#bedit): correct and void filed bills. It carries bills.all, which the bill pages and their photos ask.
   correct_bills: { includes: [], bundle: [{ activity: "bills.correct" }, { activity: "bills.all" }], opens: "/bills/list" },
+  // 0553 (#stexp): repay the people who paid bills themselves. Its functions list what is owed, so it needs no bill-entry card.
+  repay_people: { includes: [], bundle: [{ activity: "bills.reimburse" }], opens: "/bills/owed" },
   // 0312 (Lutan, 2026-11-04: an event is its own thing, with its own table): plan, publish and close a fundraising event and
   // its photos. It does NOT include run_appeals or add_photos and grants no approval: every event photo still waits in the
   // /photos/approve queue (photos.approve). opens /management/events (0314).
@@ -625,6 +628,7 @@ const NEW_CARD_LABEL: Record<NewCardKey, (t: Dictionary) => string> = {
   correct_bills: (t) => t.appHome.cards.correctBills,
   record_bill: (t) => t.appHome.cards.recordBill,
   medical_triage: (t) => t.appHome.cards.medicalTriage,
+  repay_people: (t) => t.appHome.cards.repayPeople,
   browse_files: (t) => t.appHome.cards.browseFiles,
 };
 

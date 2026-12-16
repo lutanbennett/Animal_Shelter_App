@@ -432,6 +432,7 @@ const en = {
       printSignage: "QR codes and playing cards",
       recordBill: "Record a receipt",
       medicalTriage: "Medical emails",
+      repayPeople: "Repay people",
       correctBills: "Correct and void bills",
       browseFiles: "Browse files",
       proposeWebsite: "Propose website changes",
@@ -2216,6 +2217,7 @@ const en = {
           view_health_schedule: "See which animals are due or overdue a blood test or a vaccination, and which are coming up, without changing anything. Never tested or never vaccinated counts as overdue.",
           print_signage: "Download the QR codes for the enclosures and print the residents' playing cards. Includes seeing every animal's record apart from the medical history, because that is what a playing card prints. Changes nothing.",
           record_bill: "Photograph a receipt and type the amount and a short note. Someone with the Bills card checks it and saves it as a bill. It cannot see or enter bills itself.",
+          repay_people: "Repay people: see what each person is owed for bills they paid with their own money, record the transfer that repays them with its slip, and undo it with a reason. A repayment is not an expense.",
           medical_triage: "Medical emails: sort what arrives at the medical address. Say what each document is and which resident it is about, and it is filed as a blood test, a procedure, a vet report, or a receipt for the Bills card holder to check. It also lets you add blood tests, procedures, clinic visits and receipts.",
           correct_bills: "Change a filed bill, with a reason, or void one entered twice or by mistake. A voided bill stays on the list, greyed out, and drops out of the expense figures. Includes seeing and adding to the general and utility bills.",
           browse_files: "Open one screen of the files held by the shelter, listed by the record each belongs to. It only opens the screen: which files show still depends on the other cards held.",
@@ -2410,6 +2412,7 @@ const en = {
         "facility.signage_print": "Printing QR codes and playing cards",
         "bills.record": "Recording a receipt for review",
         "medical.triage": "Sorting emailed medical documents",
+        "bills.reimburse": "Repaying people for bills they paid",
         "bills.correct": "Correcting and voiding bills",
         "files.browse": "Files page (browse files by record)",
         "recurring.manage": "Set up recurring jobs and hand dates over",
@@ -7068,6 +7071,9 @@ const en = {
         visit: "This visit can't be restored right now.",
       },
     },
+  },
+  repayPeople: {
+    notReady: "This screen is not built yet.",
   },
   medicalTriage: {
     title: "Medical emails",

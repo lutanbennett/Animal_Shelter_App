@@ -188,6 +188,10 @@ export const ALLOWED = {
       "reads auth.users (RLS on, no policy; postgres cannot add one), so a re-owned role reads 0 rows. Stays owned by postgres; " +
       "it must take the tenant filter by hand when the tenancy build lands (docs/decisions/2026-11-14-tenancy-reown.md).",
   },
+  "function:public.bill_payees": {
+    reason:
+      "reads auth.users (each staff email, to list a person who is also a contact once), which a re-owned role is refused (42501), so it stays owned by postgres, as login_display_name does. Filters by current_shelter_id() by hand; gated by has_permission() (docs/decisions/2026-12-16-staff-paid-schema.md).",
+  },
   "function:public.label_translations": {
     reason:
       "builds dynamic SQL and reaches auth.users, which a re-owned role is refused (42501, measured by " +

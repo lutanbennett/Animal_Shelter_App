@@ -1,3 +1,5 @@
 {
-  "cards": {}
+  "cards": {
+    "repay_people": { "date": "2026-12-16", "reason": "Its screen is a placeholder until #stexp t3, which writes the manual topic and deletes this record." }
+  }
 }

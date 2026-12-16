@@ -319,6 +319,15 @@ export const ROUTES: readonly RouteEntry[] = [
     menu: false,
   },
   {
+    // What people are owed for bills they paid (0553, #stexp). Card repay_people.
+    path: "/bills/owed",
+    activity: "bills.reimburse",
+    icon: Receipt,
+    label: (t) => t.appHome.cards.repayPeople,
+    device: "any",
+    menu: false,
+  },
+  {
     path: "/medical/weight",
     activity: "medical.weight",
     icon: Scale,
