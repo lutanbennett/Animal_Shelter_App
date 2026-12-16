@@ -1973,6 +1973,11 @@
         "reason": "0419's body with the VAT preset and the hidden unallocated kind added. It still refuses anyone but a product administrator at aal2 (outside the card system, 2026-11-18); no card applies to setting up a shelter."
       },
       {
+        "migration": "0543_bill_discount_and_deposit.sql",
+        "item": "function public.seed_shelter_defaults definer",
+        "reason": "0526's body with the Discount and Deposit kinds added. It still refuses anyone but a product administrator at aal2 (outside the card system, 2026-11-18); no card applies to setting up a shelter."
+      },
+      {
         "migration": "0526_one_bill_path.sql",
         "item": "grant to anon",
         "reason": "Not a grant: the restrictive tenant policies on bills and bill_lines name `to anon, authenticated` as 0392 did. anon holds no table rights on either and is given none."
