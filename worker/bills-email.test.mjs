@@ -4,7 +4,7 @@ import { handleBillsEmail, MAX_RAW_BYTES } from "./bills-email.mjs";
 
 const ID = "11111111-2222-3333-4444-555555555555";
 const env = { SUPABASE_URL: "https://x.supabase.co", SUPABASE_SERVICE_ROLE_KEY: "k", STATUS_ALERT_SITE: "https://app.example" };
-const msg = (over = {}) => ({ to: "bills.lanna@cooperjaidee.org", from: "vet@clinic.example", rawSize: 1000, raw: "x", rejected: null, setReject(r) { this.rejected = r; }, ...over });
+const msg = (over = {}) => ({ to: "bills.acme@cooperjaidee.org", from: "vet@clinic.example", rawSize: 1000, raw: "x", rejected: null, setReject(r) { this.rejected = r; }, ...over });
 const lookup = (rows, ok = true) => async () => ({ ok, json: async () => rows });
 
 test("files: sends shelter id and bearer, no rejection", async () => {

@@ -49,3 +49,12 @@ create policy bills_email_refusals_update on public.bills_email_refusals for upd
 -- already there and adds nothing (the #obvst.t2 rule: creation is idempotent).
 alter table public.bills_inbox add column if not exists email_message_id text check (email_message_id is null or length(email_message_id) <= 1000);
 create unique index if not exists bills_inbox_email_message_idx on public.bills_inbox (shelter_id, email_message_id) where email_message_id is not null;
+
+-- The policy for the rls_definer owner role every RLS table carries (0375).
+do $$
+begin
+  if exists (select 1 from pg_roles where rolname = 'rls_definer') then
+    drop policy if exists definer_all on public.bills_email_refusals;
+    create policy definer_all on public.bills_email_refusals for all to rls_definer using (true) with check (true);
+  end if;
+end $$;
