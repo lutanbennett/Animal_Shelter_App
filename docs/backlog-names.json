@@ -340,5 +340,6 @@
   "wrtst": "Tests for the write paths",
   "mgdft": "Stale build reds migrations",
   "ostry": "An origin has no story",
-  "upfab": "Upload button covers action buttons"
+  "upfab": "Upload button covers action buttons",
+  "trxpy": "Trial expiry red on test"
 }

@@ -3103,5 +3103,28 @@
    "blockedBy": "upfab.t1",
    "detail": "src/app/adopt/[id]/page.tsx, src/app/photos/approve/ApproveQueue.tsx, src/app/stocktake/StocktakeSheet.tsx and src/components/assistant/AssistantInput.tsx all have a sticky bottom-0 bar. The assistant's input is the interesting one: it is a text box, so the float covering it is harder to notice than a covered button and nobody has reported it."
   }
+ ],
+ "trxpy": [
+  {
+   "id": "t1",
+   "text": "Report 'mail is off here' as skipped rather than failed, which is what the status check already treats as healthy.",
+   "state": "buildable",
+   "since": "2026-12-16",
+   "detail": "worker/trial-notice.mjs is where it decides; label-drafts on the same database already reports skipped and is green, so copy that. Keep the distinction honest: a trial that could not be notified because the MAIL FAILED is still a real failure, and a trial that was not notified because this environment deliberately sends no mail is not. Do not fix it by removing trial-expiry from EXPECTED_WORKER_WRITERS - that hides it on production too."
+  },
+  {
+   "id": "t2",
+   "text": "Decide what a trial that has passed its end date on test should do at all, since nothing can be notified there.",
+   "state": "buildable",
+   "since": "2026-12-16",
+   "detail": "Four sample shelters (trial-1, trial-2, trial-3, trial-offbd) have been past their end date since 3 December. Either their end dates get rolled forward as part of whatever seeds them, or an expired trial on a mailless environment is simply a normal state that reports 'none to notify here'. The second is less work and does not rot. Worth answering in the same change as t1 so the detail line stops naming four shelters as a problem."
+  },
+  {
+   "id": "t3",
+   "text": "Ask why a fortnight of a standing red went unread, and whether anything should say so.",
+   "state": "buildable",
+   "since": "2026-12-16",
+   "detail": "fail_runs reached 1301 without anyone noticing. The alert mail groups by check, so cronJobs red once reads the same as cronJobs red 1,301 times, and there is no escalation for a check that has been red for days rather than minutes. Cheapest useful version: put fail_runs, or how long it has been red, in the mail's technical line. Related to #mgdft.t4, which asks the same family of question about the mail not carrying enough to act on."
+  }
  ]
 }
