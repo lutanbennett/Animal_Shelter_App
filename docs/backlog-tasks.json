@@ -1672,7 +1672,7 @@
  "emhld": [
   {
    "id": "t1",
-   "text": "Holding area: private bucket and held-file table, per shelter, with a size cap (schema PR first)",
+   "text": "Holding area: a folder on the Pi's encrypted disk and a held-file table, per shelter, with a size cap (schema PR first)",
    "state": "buildable",
    "since": "2026-12-16"
   },
