@@ -76,6 +76,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "A supplier can now record its email domains (Management, Suppliers, Edit). When a bill arrives by email signed by one of them, the Bills inbox fills in that supplier; emailed bills from anyone else are held in their own list to be checked first.", cards: ["bills", "suppliers"] },
   { text: "New Medical emails page and card (given to no one yet): documents sent to a medical address will wait there for a person to say what each is and which resident it is about, then file it. This is the manual first version, and nothing is read off the document. Email delivery is not switched on yet.", admin: true },
   { text: "Expenses has a new list, Deposits not yet settled: each deposit from any supplier that later bills have not fully taken off, with its age, what has been settled and what is left.", cards: ["view_expenses"] },
   { text: "An old maintenance job bill is now voided, not deleted: it stops counting on the job and in Expenses, and its photos stay with it. A vet visit shows the pages of the bills that name it, on its edit page too.", cards: ["bills"] },
