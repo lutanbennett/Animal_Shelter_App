@@ -48,7 +48,7 @@ export default async function BillsSettingsPage() {
   const accountBranch = new Map((accounts.data ?? []).filter((a) => a.supplier_location_id).map((a) => [a.id, a.supplier_location_id!]));
   const ids = [...accountBranch.keys()];
   const lines = readsBills && ids.length
-    ? await supabase.from("bill_lines").select("account_id, amount, bills!inner(voided_at)").in("account_id", ids).is("bills.voided_at", null).returns<{ account_id: string; amount: number | null }[]>()
+    ? await supabase.from("bill_lines").select("account_id, amount, bills!bill_lines_bill_fkey!inner(voided_at)").in("account_id", ids).is("bills.voided_at", null).returns<{ account_id: string; amount: number | null }[]>()
     : null;
   const spendByBranch = new Map<string, { count: number; total: number }>();
   for (const l of lines?.data ?? []) {

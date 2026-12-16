@@ -41,7 +41,7 @@ export async function GET(request: Request) {
       allRows<Row>((from, to) => {
         let q = supabase
           .from("bill_lines")
-          .select("id, kind_id, description, amount, covers_month, position, bills!inner(bill_date, bill_period, date_precision, note)")
+          .select("id, kind_id, description, amount, covers_month, position, bills!bill_lines_bill_fkey!inner(bill_date, bill_period, date_precision, note)")
           .is("bills.voided_at", null);
         if (asked === "utilities") q = q.not("covers_month", "is", null);
         return q.order("bill_id").order("position").order("id").range(from, to);
