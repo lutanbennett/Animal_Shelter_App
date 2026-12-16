@@ -17,6 +17,11 @@
 //       # stamp every row that has no checksum from the file's CURRENT SQL (origin/main's copy, else this
 //       # checkout's). Run once per environment after 0518. It trusts the files as they are now, so an edit
 //       # made before this run is blessed, not caught.
+//   node scripts/apply-migrations.mjs --rerecord-checksum 0544_x.sql
+//       # dev (test) only: overwrite the recorded checksum of ONE applied file with the checksum of its
+//       # current SQL (origin/main's copy, else this checkout's), printing old and new. It runs no SQL from
+//       # the file, so only use it after confirming the database already holds what the edit added. It
+//       # silences the EDITED AFTER APPLY warning for that file. Refuses production/uat and a file not applied.
 //   node scripts/apply-migrations.mjs --dry-run  # run pending files inside begin…rollback
 //   node scripts/apply-migrations.mjs --upto 0180_x.sql
 //       # apply pending files in order and stop AFTER that one; the rest are
@@ -68,7 +73,7 @@ import { spawnSync } from "node:child_process";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { ENVIRONMENTS, SITE_ORIGINS, loadEnv, parseEnvArg, projectRef as refOf } from "./lib/env.mjs";
-import { MIGRATION_NAME, MIGRATIONS_DIR, checksumReport, migrationChecksum, parseLsTree } from "./lib/migrations.mjs";
+import { MIGRATION_NAME, MIGRATIONS_DIR, checksumReport, migrationChecksum, parseLsTree, planRerecord } from "./lib/migrations.mjs";
 import { consumerReport, liveRelease } from "./lib/migration-consumers.mjs";
 // Shared with Settings → System status, so the page and --drift agree.
 import { migrationDrift, renumberedRows } from "../src/lib/migration-drift.ts";
@@ -124,6 +129,20 @@ if (forget && (statusOnly || drift || dryRun || allHistory || baseline || upto))
 }
 if (forget && envName !== "test") {
   console.error(`--forget is for the dev database only (--env test); refusing ${envName}. Nothing was sent to any database.`);
+  bail(2);
+}
+const rerecordIndex = args.indexOf("--rerecord-checksum");
+const rerecord = rerecordIndex >= 0 ? args[rerecordIndex + 1] : null;
+if (rerecordIndex >= 0 && (!rerecord || rerecord.startsWith("--"))) {
+  console.error("--rerecord-checksum needs a migration filename, e.g. --rerecord-checksum 0544_something.sql");
+  bail(2);
+}
+if (rerecord && (statusOnly || drift || dryRun || allHistory || baseline || upto || forget || args.includes("--is-applied") || args.includes("--backfill-checksums"))) {
+  console.error("--rerecord-checksum stands alone: give it no other mode flag.");
+  bail(2);
+}
+if (rerecord && envName !== "test") {
+  console.error(`--rerecord-checksum is for the dev database only (--env test); refusing ${envName}. Nothing was sent to any database.`);
   bail(2);
 }
 const isAppliedIndex = args.indexOf("--is-applied");
@@ -421,6 +440,31 @@ if (forget) {
   }
   await query(`delete from schema_migrations where filename = ${literal(forget)};`);
   console.log(`Deleted one schema_migrations row: ${forget} (no file of that name on origin/main ${mainSha}).`);
+  bail(0);
+}
+
+if (rerecord) {
+  // A failed fetch means origin/main's copy may be stale, and this would record it as the truth.
+  if (!fetched.ok) {
+    console.error("--rerecord-checksum: could not fetch origin/main, so which SQL to record is unknown. Nothing was changed.");
+    bail(2);
+  }
+  if (!hasChecksum) {
+    console.error("--rerecord-checksum: no checksum column here. Apply migration 0518 first. Nothing was changed.");
+    bail(2);
+  }
+  const plan = planRerecord(checksumRows, rerecord, currentSql(rerecord));
+  if (plan.refuse) {
+    console.error(`--rerecord-checksum ${rerecord}: ${plan.refuse}. Nothing was changed.`);
+    bail(2);
+  }
+  console.log(`${rerecord}\n  old: ${plan.old ?? "(none)"}\n  new: ${plan.new}`);
+  if (plan.old === plan.new) {
+    console.log("Already matches. Nothing was changed.");
+    bail(0);
+  }
+  await query(`update schema_migrations set checksum = ${literal(plan.new)} where filename = ${literal(rerecord)};`);
+  console.log(`Re-recorded one checksum from ${mainBlobs.has(rerecord) ? `origin/main ${mainSha}` : "this checkout"}. No SQL from the file was run.`);
   bail(0);
 }
 

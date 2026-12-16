@@ -123,3 +123,14 @@ export function checksumReport(rows, sqlOf) {
   }
   return { edited, unrecorded };
 }
+
+/**
+ * What --rerecord-checksum would do to ONE file. `rows` = [{ filename, checksum|null }] as applied,
+ * `sql` = the file's current SQL or null. Returns { refuse: why } or { old, new }.
+ */
+export function planRerecord(rows, name, sql) {
+  const row = rows.find((r) => r.filename === name);
+  if (!row) return { refuse: "it is not recorded as applied in this database" };
+  if (sql == null) return { refuse: "there is no file of that name on origin/main or in this checkout" };
+  return { old: row.checksum, new: migrationChecksum(sql) };
+}
