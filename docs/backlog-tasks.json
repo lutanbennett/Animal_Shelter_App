@@ -2753,8 +2753,8 @@
    "id": "t2",
    "state": "buildable",
    "since": "2026-12-14",
-   "text": "Settle the shape: what is created, what is proposed for approval, and what happens when only one document arrives",
-   "detail": "Options with a recommendation, answerable in single words. (1) NOTHING IS CREATED SILENTLY. A prescription is a medication record for a living animal; a wrong dose read off a photograph is the one failure in this whole backlog that could hurt something. Recommended: the reading PROPOSES, a person confirms, and the proposal shows the sentence it came from so the confirmation is a real check rather than a tick. (2) THE TWO DOCUMENTS ARRIVE SEPARATELY AND IN EITHER ORDER - the invoice at the counter, the report later, or the other way round. Same rule as #obvst t2: whichever arrives second attaches to what the first produced, and neither creates a duplicate. (3) mg/kg NEEDS A WEIGHT. Decide what happens when the animal has no recent weight: refuse, ask, or record the prescription in mg/kg as written and leave the tablet count to the person. Recommended: the last - it keeps the record faithful to the doctor's words. (4) STOCK. The invoice line is the arrival; the prescription is the consumption, which medication_forecast already counts. Do not create an arrival for a drug the invoice does not show (owner-supplied), and do not count a drug twice when a bill line and a stock receipt describe the same tablets - see #bdsln. (5) WHAT ABOUT A DRUG THE SHELTER ALREADY HAS? A take-home prescription and a shelf item may be the same medication row; say whether the arrival tops up the same stock. FIGURES FROM t1 (2026-12-16): recommendation (1) holds - every line that needed a person needed one for meaning (shorthand PB/pexion, ongoing vs new, mg/kg needing a weight, owner-supplied), not for legibility. A missing end date means an ongoing course, which is itself a decision to make. The same Rx can print twice in one report, so creation must be idempotent. Only typed text was measured; a photograph is t3."
+   "text": "Answer the seven one-word options for reading prescriptions from the paperwork (written: docs/decisions/2026-12-16-prescription-capture-shape.md)",
+   "detail": "Options written 2026-12-16. Recommended answer: 1 Propose, 2 Ask, 3 Ongoing, 4 Replace, 5 Nothing, 6 Same, 7 Pick. 1 does a reading create a prescription itself (Propose/Auto); 2 a mg/kg dose (Ask for tablets/Blank/Refuse); 3 no end date (Ongoing/Ask); 4 Adjust to a running course (Replace/Edit); 5 only one document arrives (Nothing/Remind); 6 take-home drug the shelter stocks (Same/Separate); 7 unmatched drug name (Pick/Create). Settled without a question: the invoice only makes a stock arrival and the report only a prescription, so either order works; a repeat is shown as already recorded."
   },
   {
    "id": "t3",
@@ -2762,6 +2762,27 @@
    "state": "person",
    "since": "2026-12-16",
    "detail": "t1 found no photographed report: Angsumalin's PNG is a 1x1 placeholder. A phone photograph is the expected normal case and a different reading problem from the typed referral PDF, and it is unmeasured. Needs a real one uploaded to a resident's Medical folder; then read it as t1 did (Rx present, drug/dose/frequency/duration, what a person would fix). Not a model run: do not load a local model while the PC is building."
+  },
+  {
+   "id": "t4",
+   "text": "Schema half: on prescriptions, keep the source attachment, the source sentence and the values as read",
+   "state": "buildable",
+   "since": "2026-12-16",
+   "blockedBy": "rxcap.t2"
+  },
+  {
+   "id": "t5",
+   "text": "App half, no model needed: add a prescription from the report on the clinic visit, with duplicate and running-course checks, and show add-new-medication only with stock.medications",
+   "state": "buildable",
+   "since": "2026-12-16",
+   "blockedBy": "rxcap.t4"
+  },
+  {
+   "id": "t6",
+   "text": "Have the reading fill that same form from the report",
+   "state": "buildable",
+   "since": "2026-12-16",
+   "blockedBy": "z04wr"
   }
  ],
  "upsfl": [
