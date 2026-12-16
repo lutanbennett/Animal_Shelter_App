@@ -127,7 +127,7 @@ export async function AppHeader() {
           language switch + account menu; at 44 px each, Sign out beside the
           switcher left it on a row of its own. From sm up it is one row, in
           the order Assistant, language, account, Sign out. */}
-      <div className="contents sm:flex sm:min-w-0 sm:flex-none sm:flex-nowrap sm:items-center sm:justify-end sm:gap-4">
+      <div className="contents sm:flex sm:min-w-0 sm:flex-initial sm:flex-nowrap sm:items-center sm:justify-end sm:gap-4">
         {/* The assistant opens from here so it is reachable from every screen, including the phone. */}
         {/* Add a file sits beside it: each draws itself only for a login whose cards allow it. */}
         <div className="order-1 ml-auto flex items-center gap-2 sm:ml-0">
@@ -144,7 +144,7 @@ export async function AppHeader() {
           // min-w-32: flex-1 has a zero basis, so with min-w-0 the menu never
           // wrapped; logins without the Assistant button (Doctor, Head of Medical)
           // got it squeezed to 15.9 px beside the logo. 8rem makes it wrap.
-          className="order-4 flex min-w-32 flex-1 justify-end sm:order-3 sm:min-w-0 sm:flex-none"
+          className="order-4 flex min-w-32 flex-1 justify-end sm:order-3 sm:min-w-0 sm:flex-initial"
         />
         <SignOutButton iconOnPhone />
       </div>
