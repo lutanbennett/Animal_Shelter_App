@@ -2755,8 +2755,8 @@
    "id": "t2",
    "state": "buildable",
    "since": "2026-12-14",
-   "text": "Answer the seven one-word options for reading prescriptions from the paperwork (written: docs/decisions/2026-12-16-prescription-capture-shape.md)",
-   "detail": "Options written 2026-12-16. Recommended answer: 1 Propose, 2 Ask, 3 Ongoing, 4 Replace, 5 Nothing, 6 Same, 7 Pick. 1 does a reading create a prescription itself (Propose/Auto); 2 a mg/kg dose (Ask for tablets/Blank/Refuse); 3 no end date (Ongoing/Ask); 4 Adjust to a running course (Replace/Edit); 5 only one document arrives (Nothing/Remind); 6 take-home drug the shelter stocks (Same/Separate); 7 unmatched drug name (Pick/Create). Settled without a question: the invoice only makes a stock arrival and the report only a prescription, so either order works; a repeat is shown as already recorded."
+   "text": "One answer left: with a recent weight, does the app work out the tablets or copy the written mg/kg dose? (the other six are answered)",
+   "detail": "Answered 2026-12-16 (docs/decisions/2026-12-16-prescription-capture-shape.md): 1 Propose; 2 weight within the last month is used, otherwise ask; 3 Ongoing; 4 stop the old prescription and start a new one; 5 an exception report, missing bill most important; 6 one shared stock, the take-home medicine is added to it; 7 Pick. OPEN: Calculate (needs a medicine strength field) or Copy."
   },
   {
    "id": "t3",
@@ -2785,6 +2785,13 @@
    "state": "buildable",
    "since": "2026-12-16",
    "blockedBy": "z04wr"
+  },
+  {
+   "id": "t7",
+   "text": "Exception report: prescriptions with no bill or stock arrival first, then bills with drugs and no prescription; owner-supplied drugs must be markable and excluded",
+   "state": "buildable",
+   "since": "2026-12-16",
+   "blockedBy": "rxcap.t4"
   }
  ],
  "upsfl": [
@@ -3012,6 +3019,29 @@
    "since": "2026-12-16",
    "blockedBy": "wrtst.t1",
    "detail": "THE TOOLING IS ALREADY IN THE REPO AND NEEDS NO INSTALL: playwright-core is in node_modules and scripts/lib/driven-session.mjs loads a signed-in session into headless Chrome (docs/decisions/2026-11-21-driving-a-browser-proof.md). A handful of driven paths catch the class of fault no unit test sees - the button that is drawn but whose action is refused, the form that saves nothing, the page that renders empty because the shelter header was not sent. KEEP IT TO THREE OR FOUR: a browser suite that grows becomes the slowest and flakiest thing in the build and then gets switched off, which is worse than never having had it. Prove each by saving, reloading and reading the value back, not by the page loading."
+  }
+ ],
+ "mgdft": [
+  {
+   "id": "t1",
+   "text": "Redeploy test from main so the check reads a build whose migration list matches the database, and confirm System status goes green.",
+   "state": "buildable",
+   "since": "2026-12-16",
+   "detail": "node scripts/deploy.mjs --plan --env test first, then without --plan. Test deploys are Claude's (2026-11-28). This clears the current red; it does not stop the next one."
+  },
+  {
+   "id": "t2",
+   "text": "Give the migration check a written first step, so the mail says what to do rather than that nobody has written one.",
+   "state": "buildable",
+   "since": "2026-12-16",
+   "detail": "The remedy has to split the two cases the check cannot tell apart: a database behind its build (apply the migration) and a build behind its database (deploy that environment). Say which environment the mail is about, and name the command for each case. The technical line should also say when the missing file exists under another number, which renumberedRows() in src/lib/migration-drift.ts already computes and the mail does not use."
+  },
+  {
+   "id": "t3",
+   "text": "Decide what keeps test's build in step with main, so a branch deploy does not leave a false red - and whether a deploy may be cut from a dirty working tree at all.",
+   "state": "buildable",
+   "since": "2026-12-16",
+   "detail": "Options, cheapest first: (a) the stream that deploys a branch to test redeploys it from main when its PR merges, written into the merge train; (b) a scheduled test deploy from main; (c) the check stays quiet on test for a build that is not a release. (a) costs nothing to build and relies on a person remembering; (b) costs a workflow and makes test's build meaningless to a stream mid-verification. Recommend (a), written into CLAUDE.md's merge train beside worktree.mjs done. A second, sharper question the 2026-12-16 measurement raised: the build on test was made while the migration file was still named 0549, a name no commit ever held, so that build cannot be reproduced from the repository. Whatever is chosen for the redeploy, a deploy to a shared environment should be cut from a commit."
   }
  ]
 }

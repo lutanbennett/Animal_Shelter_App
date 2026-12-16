@@ -337,5 +337,6 @@
   "mdocs": "Medical documents by email",
   "vdocl": "Load vet visit documents",
   "pistb": "Second Pi as cold standby",
-  "wrtst": "Tests for the write paths"
+  "wrtst": "Tests for the write paths",
+  "mgdft": "Stale build reds migrations"
 }
