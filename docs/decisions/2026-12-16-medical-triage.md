@@ -15,7 +15,7 @@
 - A blood test or procedure may be linked to a visit that day or the day before; never automatically.
 - No new procedure type can be added from the queue, and notes carry no resident tags.
 - The same report twice is recognised by the file's hash in the attachment caption, as the folder loader does.
-- No release note yet: nothing arrives in production until the steps below are done.
+- The release note is Admin-only and says delivery is not switched on; the shelter-facing note goes with the switch-on.
 
 ## Switching it on in production (Lutan)
 1. Release and deploy as usual (migration 0547, the app, the Pi and the production Worker `lanna-animal-care`). **Deploy before step 2**, or mail bounces.

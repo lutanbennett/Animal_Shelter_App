@@ -88,7 +88,7 @@ gates: typecheck=0 lint=0 test=0 build=0
 - [x] Backlog tasks ticked on this branch; the item stays open (`#mdocs` t2)
 - [x] Decision file `docs/decisions/2026-12-16-medical-triage.md`
 - [ ] `README.md` still accurate — n/a: it does not list the pages or mail addresses
-- [ ] **Release notes.** — n/a: no document can arrive in production until the Cloudflare routing rules and the deploy in the decision file are done
+- [x] **Release notes.** An Admin-only note says the page and card appear and that email delivery is not switched on yet; no note promises shelter users anything
 - [x] Commit messages say why
 - [x] Claims were measured
 
