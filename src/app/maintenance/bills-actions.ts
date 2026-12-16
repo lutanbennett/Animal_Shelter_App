@@ -64,31 +64,29 @@ export async function addJobBill(jobId: string, input: BillDetails, requestId: s
   );
 }
 
-/** Removes a bill and its photo rows; the files stay in Drive's Bills folder, as for an inbox card. */
-export async function deleteJobBill(jobId: string, billId: string, requestId: string | null): Promise<ActionResult> {
+/**
+ * Voids an old job bill (maintenance_bills). Nothing is deleted: the row and its photos stay, owned by the bill, and are no longer
+ * counted or shown (#bphfl t8, 0546). The same activity the old delete asked; the database function asks it again.
+ */
+export async function voidJobBill(jobId: string, billId: string, requestId: string | null): Promise<ActionResult> {
   const { t } = await getT();
   const e = t.maintenance.bills.errors;
   return runWriteAction(
-    "maintenance.deleteJobBill",
+    "maintenance.voidJobBill",
     write(t),
-    { id: requestId, action: "maintenance.deleteJobBill", db: await createClient() },
+    { id: requestId, action: "maintenance.voidJobBill", db: await createClient() },
     async () => {
-    if (!(await mayBill())) return { ok: false, error: e.notAuthorized };
-    const supabase = await createClient();
-    const { error: photoError } = await supabase
-      .from("attachments")
-      .delete()
-      .eq("owner_type", "maintenance_bill")
-      .eq("owner_id", billId);
-    if (photoError) return { ok: false, error: e.failed };
-    const { error, count } = await supabase
-      .from("maintenance_bills")
-      .delete({ count: "exact" })
-      .eq("id", billId)
-      .eq("maintenance_id", jobId);
-    if (error) return { ok: false, error: e.failed };
-    if (!count) return { ok: false, error: e.gone };
-    revalidate(jobId);
-    return { ok: true };
-  });
+      if (!(await mayBill())) return { ok: false, error: e.notAuthorized };
+      const supabase = await createClient();
+      const { data, error } = await supabase.rpc("void_maintenance_bill", {
+        p_job: jobId,
+        p_bill: billId,
+        p_reason: "Voided from the maintenance job",
+      });
+      if (error) return { ok: false, error: e.failed };
+      if (!data) return { ok: false, error: e.gone };
+      revalidate(jobId);
+      return { ok: true };
+    },
+  );
 }

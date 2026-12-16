@@ -14,7 +14,7 @@ import { MicrochipLine } from "@/components/MicrochipForm";
 import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
 import { BillPhotosSection } from "@/components/BillPhotosSection";
-import { loadBillPhotos } from "@/lib/bills/photos";
+import { loadBillPhotos, loadVisitBillPhotos } from "@/lib/bills/photos";
 import { ClinicVisitEditForm, type ClinicVisitInitial } from "./ClinicVisitEditForm";
 
 /** Reached from a row's Edit link on the resident's clinic visits tab. */
@@ -69,7 +69,9 @@ export default async function EditClinicVisitPage(props: PageProps<"/clinic-visi
   }));
 
   // Old invoices filed on the visit stay viewable; a new one goes on a bill, entered under bills.all (#bphfl t2).
-  const billPhotos = (await loadBillPhotos(supabase, "clinic_visit", [visit.id])).get(visit.id) ?? [];
+  // The bill owns its receipt (0545): the pages of the bills naming this visit first, then any copy still filed on the visit itself.
+  const ownPhotos = (await loadBillPhotos(supabase, "clinic_visit", [visit.id])).get(visit.id) ?? [];
+  const billPhotos = [...ownPhotos, ...(await loadVisitBillPhotos(supabase, visit.id)).filter((p) => !ownPhotos.some((o) => o.url === p.url))];
   const canBill = can(perms, "bills.all") && visit.status !== "cancelled";
 
   const displayName = resident.thai_name ? `${resident.name} (${resident.thai_name})` : resident.name;

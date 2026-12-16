@@ -61,6 +61,7 @@ export async function loadJobBills(supabase: SupabaseClient, jobId: string): Pro
       .from("maintenance_bills")
       .select("id, amount, bill_date, note")
       .eq("maintenance_id", jobId)
+      .is("voided_at", null)
       .order("bill_date", { ascending: true })
       .order("created_at", { ascending: true })
       .returns<{ id: string; amount: number | string; bill_date: string; note: string | null }[]>(),
