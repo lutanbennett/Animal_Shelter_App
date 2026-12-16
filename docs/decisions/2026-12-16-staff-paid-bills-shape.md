@@ -13,7 +13,7 @@ The bill is the cost, recorded when the thing was bought. The remittance only sa
 
 ## How this stays out of the totals
 
-A remittance is its **own table**, not a bill and not a bill line. `expense_report` (0542) reads bills, bill lines, the older bill tables, stock and visit costs, so a separate table is left out by construction, with nothing to remember.
+A remittance is its **own table**, not a bill and not a bill line. `expense_report` (0542, 0549) reads bills, bill lines, the older bill tables, stock and visit costs, so a separate table is left out by construction, with nothing to remember.
 
 ## 1. Who paid: what does the bill point at?
 
