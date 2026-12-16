@@ -2889,5 +2889,38 @@
    "state": "buildable",
    "since": "2026-12-16"
   }
+ ],
+ "pistb": [
+  {
+   "id": "t1",
+   "text": "Where does .env.deploy.production exist besides the dev PC and the home Pi? Answer this before buying anything - it is the real gap and it may not need a Pi",
+   "state": "buildable",
+   "since": "2026-12-16",
+   "detail": "MEASURED 2026-12-16: the file is on the dev PC and copied to the home Pi (docs/pi-hosting.md:42), both in the same house, and NO document covers losing the dev machine. WITHOUT IT NOBODY CAN DEPLOY, ROTATE A KEY OR REBUILD THE SITE. The backup encryption key already has proper custody (AES hardware USB plus Apple Keychain, settled 2026-10-02) - THIS FILE DOES NOT, and the two are not the same thing. IT MAY NEED NO HARDWARE AT ALL: a copy on the same hardware key beside the backup key would close it for nothing, and would still be needed even with a shelter Pi. ANSWER THIS FIRST, because if it is the real worry then a Pi is an expensive way to solve it. Then write what is missing into pi-hosting.md as a 'the dev machine is gone' section, since the runbook assumes the PC exists on every line."
+  },
+  {
+   "id": "t2",
+   "text": "Build it as a WARM STANDBY, not a tunnel replica - deploys reach it, the tunnel stays off until activated",
+   "state": "buildable",
+   "since": "2026-12-16",
+   "blockedBy": "pistb.t1",
+   "detail": "NOT A REPLICA: Cloudflare routes to whichever machine answers the tunnel, which would send real visitors to the shelter's connection and to a machine Lutan cannot reach physically. He asked for a standby and the distinction is the whole design. WHAT THE SOFTWARE NEEDS: the deploy must reach both machines (the one real piece of work - a standby six months behind is not a standby); both need ORIGIN_KEY or the one without it checks nothing (src/lib/origin-key.ts); the photo cache is per-Pi, so a freshly started standby serves photos slowly until it warms, which is a speed matter and not a correctness one; and a write arriving twice across origins is ALREADY safe, because the database refuses a repeated request id (0292), built for exactly this. ACTIVATION MUST WORK WITHOUT BEING AT THE SHELTER - the shelter Pi joins Meshnet as the home one has (ssh lanna-pi-mesh), because a fire is also when travel is hardest, and a plan needing someone on site fails in the situation it was built for."
+  },
+  {
+   "id": "t3",
+   "text": "Drill it once a year - a standby nobody has failed over to is a hope, not a standby",
+   "state": "buildable",
+   "since": "2026-12-16",
+   "blockedBy": "pistb.t2",
+   "detail": "The power-pull drill on the home Pi (#f1wp1, 2026-11-01) is the precedent and showed its worth - it is where the expected cloudflared start-failure after an abrupt cut was found. A standby is the easiest thing in the system to let rot, because nothing fails when it does. The drill is: activate the shelter Pi, confirm the site is served by it, confirm it is on the release main is on, put it back. RECORD THE MACHINE LOAD AND THE DATE, as every reading here must be dated to mean anything."
+  },
+  {
+   "id": "t4",
+   "text": "Decide where the shelter Pi physically sits and whether its disk is encrypted - a shelter is not a house",
+   "state": "director",
+   "since": "2026-12-16",
+   "blockedBy": "pistb.t2",
+   "detail": "A standby holds the production environment because it must to serve at all, so it is as sensitive as the home Pi while sitting in a building with people coming and going. The home Pi's security is partly 'it is in Lutan's house' and that does not transfer. Not a blocker and not a reason against buying it - a decision to take deliberately rather than discover: a locked cupboard, disk encryption, who can reach it. It is the Director's building, which is why it is hers."
+  }
  ]
 }

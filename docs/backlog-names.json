@@ -336,5 +336,6 @@
   "bdisc": "Discounts on bills and suppliers",
   "bdpst": "Hospital deposits and refunds",
   "mdocs": "Medical documents by email",
-  "vdocl": "Load vet visit documents"
+  "vdocl": "Load vet visit documents",
+  "pistb": "Second Pi as cold standby"
 }
