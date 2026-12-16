@@ -76,6 +76,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "An old maintenance job bill is now voided, not deleted: it stops counting on the job and in Expenses, and its photos stay with it. A vet visit shows the pages of the bills that name it, on its edit page too.", cards: ["bills"] },
 ];
 
 /** Newest first. */
