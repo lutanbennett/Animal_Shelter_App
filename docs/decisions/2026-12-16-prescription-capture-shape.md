@@ -9,7 +9,7 @@ Answer as, for example: `1 Propose, 2 Ask, 3 Ongoing, 4 Replace, 5 Nothing, 6 Sa
 ## Lutan's answers, 2026-12-16 (these supersede the recommendations below)
 
 1. **Propose.**
-2. His words: "If weight is current then write (weight recorded within last month) otherwise ask". Weight recorded within the last month: it is used and the person is not asked. Otherwise: ask. **Still open:** whether "write" means the app works out the tablets (needs a strength field on each medicine, which does not exist) or copies the written mg/kg dose.
+2. **Calculate and propose.** The app works out the dose from the **latest weight on file, however old**, shows that weight and its date, and the person adjusts before saving. His words: "Calculate the dosage and propose it is probably safest, we could even propose if there is any weight in the system rather than only recent and the user can adjust". **This supersedes his earlier "within the last month, otherwise ask"** and the "No tablet count is worked out by the app" line under question 2. It needs a **strength field on each medicine**, which does not exist. No weight, or no strength recorded: the app cannot calculate, so it asks.
 3. **Ongoing.**
 4. **Replace:** stop the old prescription and start a new one with the new dose.
 5. **An exception report** is to be available; **a missing bill matters most** (a prescription with no stock arrival). This replaces "Nothing".
