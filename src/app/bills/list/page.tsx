@@ -29,6 +29,7 @@ type Line = {
   maintenance_id: string | null;
   resident_id: string | null;
   clinic_visit_id: string | null;
+  deposit_bill_id: string | null;
 };
 type Bill = {
   id: string;
@@ -68,7 +69,7 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
   let billsQuery = supabase
     .from("bills")
     .select(
-      "id, supplier_id, supplier_location_id, no_name_on_receipt, bill_date, bill_period, date_precision, amount, vat_amount, note, voided_at, void_reason, duplicate_of, correction_reason, bill_lines(id, position, kind_id, description, amount, vat_applicable, vat_amount, vat_is_typed, is_unallocated, premises_id, account_id, covers_month, stock_receipt_id, maintenance_id, resident_id, clinic_visit_id)",
+      "id, supplier_id, supplier_location_id, no_name_on_receipt, bill_date, bill_period, date_precision, amount, vat_amount, note, voided_at, void_reason, duplicate_of, correction_reason, bill_lines(id, position, kind_id, description, amount, vat_applicable, vat_amount, vat_is_typed, is_unallocated, premises_id, account_id, covers_month, stock_receipt_id, maintenance_id, resident_id, clinic_visit_id, deposit_bill_id)",
     )
     .order("bill_date", { ascending: false, nullsFirst: false })
     .order("created_at", { ascending: false })
@@ -173,6 +174,7 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
           residentId: l.resident_id ?? "",
           clinicVisitId: l.clinic_visit_id ?? "",
           stockReceiptId: l.stock_receipt_id ?? "",
+          depositBillId: l.deposit_bill_id ?? "",
           reading: { opening: text(r?.opening_reading), closing: text(r?.closing_reading), units: text(r?.units_used), label: r?.unit_label ?? "", rate: text(r?.unit_rate) },
         };
       }),

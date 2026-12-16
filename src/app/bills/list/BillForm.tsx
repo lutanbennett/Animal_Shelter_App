@@ -28,13 +28,15 @@ export type FormOptions = {
   residents: { id: string; name: string }[];
   visits: { id: string; residentId: string; label: string; date: string; clinicName: string }[];
   jobs: { id: string; label: string }[];
+  /** Open deposits a Deposit line may settle (any supplier). */
+  deposits: { id: string; supplierId: string; date: string; balance: number }[];
 };
 
 const NO_READING = { opening: "", closing: "", units: "", label: "", rate: "" };
 
 const blankLine = (kindId = ""): LineInput => ({
   kindId, description: "", amount: "", vatApplicable: null, vatTyped: "", premisesId: "", accountId: "", coversMonth: "",
-  maintenanceId: "", residentId: "", clinicVisitId: "", stockReceiptId: "", reading: { ...NO_READING },
+  maintenanceId: "", residentId: "", clinicVisitId: "", stockReceiptId: "", depositBillId: "", reading: { ...NO_READING },
 });
 
 const blankBill = (): BillInput => ({
@@ -96,6 +98,8 @@ export function BillForm({ options, initial, onDone, cardId, fromVisit }: { opti
   const kindOf = (id: string) => options.kinds.find((k) => k.id === id);
   const vetSupplier = declared.some((id) => kindOf(id)?.key === "vet_appointment");
 
+  const isMinusKind = (id: string) => ["discount", "deposit"].includes(kindOf(id)?.key ?? "");
+  const settles = lines.some((l) => l.depositBillId);
   const total = num(bill.amount);
   const header = num(bill.vat);
   const price = (l: LineInput) => num(l.amount) ?? (lines.length === 1 && !l.amount.trim() ? (total ?? 0) : 0);
@@ -107,6 +111,9 @@ export function BillForm({ options, initial, onDone, cardId, fromVisit }: { opti
   const vatSum = cents(lineVats + (left > 0 ? lineVat(left, restApplies, num(rest.vatTyped)) : 0));
   const offer = total == null ? null : addVatOffer(lines.map((l) => ({ amount: price(l), applies: applies(l) })), total, header);
   const over = total != null && left < 0;
+  const refund = total != null && total < 0;
+  const minusWrong = lines.some((l) => l.amount.trim().startsWith("-") && !isMinusKind(l.kindId));
+  const refundWrong = refund && !settles;
   const vatOff = total != null && !over && !vatReconciles(vatSum, header);
 
   const save = (confirmed = false) =>
@@ -211,7 +218,7 @@ export function BillForm({ options, initial, onDone, cardId, fromVisit }: { opti
                   <select
                     name="line-type"
                     value={l.kindId}
-                    onChange={(e) => setLine(i, { kindId: e.target.value, vatApplicable: null, vatTyped: "", accountId: "", residentId: "", clinicVisitId: "", coversMonth: "",
+                    onChange={(e) => setLine(i, { kindId: e.target.value, depositBillId: "", vatApplicable: null, vatTyped: "", accountId: "", residentId: "", clinicVisitId: "", coversMonth: "",
                       // The job link survives a change between types that can carry one (Maintenance, Materials).
                       maintenanceId: ["maintenance", "plain"].includes(lineShape(kindOf(e.target.value))) ? l.maintenanceId : "" })}
                     className={inputClass}
@@ -230,6 +237,31 @@ export function BillForm({ options, initial, onDone, cardId, fromVisit }: { opti
                   {b.description}
                   <input name="line-description" value={l.description} onChange={(e) => setLine(i, { description: e.target.value })} className={inputClass} />
                 </label>
+                {kindOf(l.kindId)?.key === "deposit" && (
+                  <label className={labelClass}>
+                    {b.settles}
+                    <select
+                      name="line-settles"
+                      value={l.depositBillId ?? ""}
+                      onChange={(e) => {
+                        const d = options.deposits.find((x) => x.id === e.target.value);
+                        // The amount starts as minus the open balance; a person may still change it.
+                        setLine(i, { depositBillId: e.target.value, ...(d ? { amount: String(-d.balance) } : {}) });
+                      }}
+                      className={inputClass}
+                    >
+                      <option value="">{b.settlesNone}</option>
+                      {l.depositBillId && !options.deposits.some((d) => d.id === l.depositBillId) && <option value={l.depositBillId}>{b.settles}</option>}
+                      {options.deposits
+                        .filter((d) => d.id !== bill.id)
+                        .map((d) => (
+                          <option key={d.id} value={d.id}>
+                            {b.settlesOption(options.suppliers.find((s) => s.id === d.supplierId)?.name ?? b.noSupplier, d.date, formatBahtExact(d.balance, locale))}
+                          </option>
+                        ))}
+                    </select>
+                  </label>
+                )}
                 {shape === "treatment" ? (
                   <label className={labelClass}>
                     {b.animal}
@@ -351,6 +383,8 @@ export function BillForm({ options, initial, onDone, cardId, fromVisit }: { opti
         </ActionButton>
       </div>
 
+      {minusWrong && <p role="alert" className="text-sm text-danger">{b.minusOnly}</p>}
+      {refund && <p role="status" className={`text-sm ${refundWrong ? "text-danger" : "text-muted"}`}>{refundWrong ? b.refundNeedsDeposit : b.refund}</p>}
       {over && <p role="alert" className="text-sm text-danger">{b.over(formatBahtExact(-left, locale))}</p>}
       {header != null && !over && <p className={`text-sm ${vatOff ? "text-danger" : "text-muted"}`}>{b.vatSum(formatBahtExact(vatSum, locale), formatBahtExact(header, locale))}</p>}
       {vatOff && <p role="alert" className="text-sm text-danger">{b.vatReview}</p>}
@@ -373,7 +407,7 @@ export function BillForm({ options, initial, onDone, cardId, fromVisit }: { opti
         </label>
       )}
       <div className="flex flex-wrap gap-2">
-        <ActionButton variant="primary" icon={ACTION_ICONS.save} disabled={pending || over || vatOff || total == null || (!!bill.id && !bill.reason.trim())} onClick={() => save()}>
+        <ActionButton variant="primary" icon={ACTION_ICONS.save} disabled={pending || over || vatOff || minusWrong || refundWrong || total == null || (!!bill.id && !bill.reason.trim())} onClick={() => save()}>
           {bill.id ? t.bills.correct.saveChange : cardId ? b.finalise : b.save}
         </ActionButton>
         {onDone && <ActionButton icon={Ban} disabled={pending} onClick={onDone}>{t.bills.correct.cancel}</ActionButton>}

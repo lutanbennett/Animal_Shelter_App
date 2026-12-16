@@ -11,6 +11,31 @@ import { can, type Permissions } from "@/lib/permissions/can";
 import type { KindRoute } from "@/lib/bills/kinds";
 import type { Locale } from "@/lib/i18n/locales";
 
+/**
+ * This shelter's open deposits (#bdpst): a bill holding a positive Deposit line, whose Deposit lines plus every line naming it
+ * do not add to zero. Any supplier. Same reading as the open-deposit query in the 0543 decision file.
+ */
+async function loadOpenDeposits(supabase: SupabaseClient): Promise<{ id: string; supplierId: string; date: string; balance: number }[]> {
+  const { data: kind } = await supabase.from("bill_kinds").select("id").eq("key", "deposit").returns<{ id: string }[]>();
+  const kindIds = (kind ?? []).map((k) => k.id);
+  if (!kindIds.length) return [];
+  const lines = await allRows<{ bill_id: string; deposit_bill_id: string | null; amount: number | string | null }>((from, to) =>
+    supabase.from("bill_lines").select("id, bill_id, deposit_bill_id, amount").in("kind_id", kindIds).order("id").range(from, to),
+  );
+  const balance = new Map<string, number>();
+  const holders = new Set<string>();
+  for (const l of lines) {
+    const amount = Number(l.amount ?? 0);
+    balance.set(l.bill_id, (balance.get(l.bill_id) ?? 0) + amount);
+    if (l.deposit_bill_id) balance.set(l.deposit_bill_id, (balance.get(l.deposit_bill_id) ?? 0) + amount);
+    if (!l.deposit_bill_id && amount > 0) holders.add(l.bill_id);
+  }
+  const open = [...holders].filter((id) => Math.round((balance.get(id) ?? 0) * 100) !== 0);
+  if (!open.length) return [];
+  const { data: bills } = await supabase.from("bills").select("id, supplier_id, bill_date, bill_period").in("id", open).is("voided_at", null).returns<{ id: string; supplier_id: string | null; bill_date: string | null; bill_period: string | null }[]>();
+  return (bills ?? []).map((b) => ({ id: b.id, supplierId: b.supplier_id ?? "", date: b.bill_date ?? b.bill_period ?? "", balance: Math.round((balance.get(b.id) ?? 0) * 100) / 100 }));
+}
+
 /** Everything the bill form picks from. Only for a page that has asked bills.all, whose reads these are. */
 export async function loadBillFormOptions(supabase: SupabaseClient, perms: Permissions | null, locale: Locale): Promise<{ options: FormOptions; error: string | null }> {
   const [kinds, suppliers, declaredResult, placesResult, accountsResult, residentsResult, jobsResult, visitRows] = await Promise.all([
@@ -25,6 +50,7 @@ export async function loadBillFormOptions(supabase: SupabaseClient, perms: Permi
       : Promise.resolve({ data: [] as { id: string; job_code: string; title: string }[], error: null }),
     allRows<{ id: string; resident_id: string; appointment_date: string; clinic_name: string | null; clinic_name_th: string | null }>((from, to) => supabase.rpc("bill_visit_picker").range(from, to)),
   ]);
+  const deposits = await loadOpenDeposits(supabase);
   const declared = kindsBySupplier(declaredResult.data ?? []);
   const residents = (residentsResult.data ?? []) as { id: string; name: string; thai_name: string | null }[];
   return {
@@ -41,6 +67,7 @@ export async function loadBillFormOptions(supabase: SupabaseClient, perms: Permi
         clinicName: v.clinic_name ?? "",
         label: [formatDate(v.appointment_date, locale), v.clinic_name && localLabel(locale, v.clinic_name, v.clinic_name_th)].filter(Boolean).join(" · "),
       })),
+      deposits,
       jobs: (jobsResult.data ?? []).map((j) => ({ id: j.id, label: `${j.job_code} · ${j.title}` })),
     },
     error: kinds.error?.message ?? declaredResult.error?.message ?? placesResult.error?.message ?? accountsResult.error?.message ?? residentsResult.error?.message ?? jobsResult.error?.message ?? null,
