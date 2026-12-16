@@ -77,6 +77,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
   { text: "An old maintenance job bill is now voided, not deleted: it stops counting on the job and in Expenses, and its photos stay with it. A vet visit shows the pages of the bills that name it, on its edit page too.", cards: ["bills"] },
+  { text: "Bills now takes discounts and deposits. Discount and Deposit are ordinary types of bill line, and only those two may be typed with a minus (a discount is a minus line; the form refuses a minus on anything else). On a Deposit line, \"Settles deposit\" lists the deposits still open, for any supplier, and fills in the amount as minus what is left; a bill that totals less than zero is allowed only when a line settles a deposit, and is labelled a refund. A deposit bill whose Deposit line another bill has settled cannot have that line removed. The new Thai wording has not been read by a Thai speaker.", cards: ["bills"] },
 ];
 
 /** Newest first. */

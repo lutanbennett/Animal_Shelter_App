@@ -5,7 +5,7 @@
 import type { GoodRow } from "@/lib/bills/import";
 
 /** A line split out of the description by the converter (#blimp t27): its words, and its figure or null (not priced). */
-export type SplitLine = { description: string; amount: number | null; kindId?: string };
+export type SplitLine = { description: string; amount: number | null; kindId?: string; depositBill?: string };
 
 const satang = (n: number) => Math.round(n * 100);
 
@@ -15,7 +15,8 @@ const satang = (n: number) => Math.round(n * 100);
  * when there is no remainder. Returns one figure per line (null for an unpriced line) and the remainder's.
  */
 export function spreadVat(lines: SplitLine[], total: number, vat: number) {
-  const each = lines.map((l) => (l.amount == null ? null : satang((l.amount * vat) / total) / 100));
+  // A Discount or Deposit line (below zero) carries no VAT: negative VAT is #bdisc t4 and waits on an answer.
+  const each = lines.map((l) => (l.amount == null || l.amount < 0 ? null : satang((l.amount * vat) / total) / 100));
   const given = each.reduce<number>((n, v) => n + satang(v ?? 0), 0);
   const priced = lines.reduce((n, l) => n + satang(l.amount ?? 0), 0);
   let rest = satang(vat) - given;

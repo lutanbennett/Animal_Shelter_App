@@ -48,7 +48,7 @@ export default async function UtilitiesPage() {
       .returns<{ id: string; account_id: string; bill_line_id: string | null; period_end: string; units_used: number | string | null; closing_reading: number | string | null; opening_reading: number | string | null; unit_label: string | null }[]>(),
     supabase
       .from("bill_lines")
-      .select("id, kind_id, premises_id, account_id, covers_month, amount, description, bills!inner(bill_date, bill_period, date_precision, note)")
+      .select("id, kind_id, premises_id, account_id, covers_month, amount, description, bills!bill_lines_bill_fkey!inner(bill_date, bill_period, date_precision, note)")
       .not("covers_month", "is", null)
       .is("bills.voided_at", null)
       .order("covers_month", { ascending: false })

@@ -20,7 +20,8 @@ export function lineShape(kind: EntryKind | undefined): LineShape {
 export function kindsForSupplier(all: readonly EntryKind[], declared: readonly string[], keep?: string): EntryKind[] {
   const live = all.filter((k) => k.key !== "unallocated" && (!k.archived || k.id === keep));
   if (declared.length === 0) return live;
-  const fits = (k: EntryKind) => k.id === keep || [k.id, ...ancestorIds(all, k.id)].some((id) => declared.includes(id));
+  // Discount and Deposit belong to any bill, whatever the supplier declared (#bdisc, #bdpst t8).
+  const fits = (k: EntryKind) => k.id === keep || k.key === "discount" || k.key === "deposit" || [k.id, ...ancestorIds(all, k.id)].some((id) => declared.includes(id));
   const out = live.filter(fits);
   return out.length > 0 ? out : live;
 }
