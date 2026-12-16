@@ -3403,7 +3403,7 @@
    "state": "buildable",
    "since": "2026-12-16",
    "blockedBy": "ostry.t6",
-   "detail": "CORRECTED 2026-12-16 WITHIN THE HOUR, AFTER LUTAN SAID HE HAD PUBLISHED AND TESTED VIDEOS ON ADOPTION UPDATES. HE WAS RIGHT AND THIS TASK WAS WRONG. It first claimed no public video path exists anywhere. WHAT IS ACTUALLY TRUE, read from the files: public_adoption_updates (0343) joins attachments and allows video outright - its filter is `att.file_name ~* '\\.(jpe?g|png|webp|heic|heif|gif|mp4|mov|m4v|webm)$'` with NO media_kind = 'photo' condition - and is_public_drive_file lists that view, so the proxy serves those bytes to a signed-out visitor. src/components/PublicVideo.tsx is the player (no autoplay, preload='none', Drive thumbnail as poster, streamed from /api/videos/<id>), live on /adopt/stories/[id] and /adopt/journey/[id]. HOW THE MISTAKE HAPPENED, since it is worth not repeating: 0231's comment says 'A video's own public view is a later, deliberate step' - TRUE OF public_resident_photos, which it was narrowing, and read here as though it described the whole system. The later step was taken, in 0343, for adoption updates. A comment is a claim about the day it was written. SO THE WORK IS SMALL AND HAS A PATTERN TO COPY: a public view for origin media that allows video the way public_adoption_updates does, the same approved_at + per-item approval gate, PublicVideo for the player, and the view added to is_public_drive_file so the proxy serves it. The one thing with no precedent is bandwidth: adoption updates are a trickle, a rescue gallery is many videos on one page - preload='none' is why that is affordable, so keep it."
+   "detail": "CORRECTED 2026-12-16 WITHIN THE HOUR, AFTER LUTAN SAID HE HAD PUBLISHED AND TESTED VIDEOS ON ADOPTION UPDATES. HE WAS RIGHT AND THIS TASK WAS WRONG. It first claimed no public video path exists anywhere. WHAT IS ACTUALLY TRUE, read from the files: public_adoption_updates (0343) joins attachments and allows video outright - its filter is `att.file_name ~* '\\.(jpe?g|png|webp|heic|heif|gif|mp4|mov|m4v|webm)$'` with NO media_kind = 'photo' condition - and is_public_drive_file lists that view, so the proxy serves those bytes to a signed-out visitor. src/components/PublicVideo.tsx is the player (no autoplay, preload='none', Drive thumbnail as poster, streamed from /api/videos/<id>), live on /adopt/stories/[id] and /adopt/journey/[id]. HOW THE MISTAKE HAPPENED, since it is worth not repeating: 0231's comment says 'A video's own public view is a later, deliberate step' - TRUE OF public_resident_photos, which it was narrowing, and read here as though it described the whole system. The later step was taken, in 0343, for adoption updates. A comment is a claim about the day it was written. SO THE WORK IS SMALL AND HAS A PATTERN TO COPY: a public view for origin media that allows video the way public_adoption_updates does, the same approved_at + per-item approval gate, PublicVideo for the player, and the view added to is_public_drive_file so the proxy serves it. The one thing with no precedent is bandwidth: adoption updates are a trickle, a rescue gallery is many videos on one page - preload='none' is why that is affordable, so keep it. The reader for this media is #lifst, the one-page life story."
   }
  ],
  "upfab": [
@@ -3444,6 +3444,66 @@
    "state": "buildable",
    "since": "2026-12-16",
    "detail": "fail_runs reached 1301 without anyone noticing. The alert mail groups by check, so cronJobs red once reads the same as cronJobs red 1,301 times, and there is no escalation for a check that has been red for days rather than minutes. Cheapest useful version: put fail_runs, or how long it has been red, in the mail's technical line. Related to #mgdft.t4, which asks the same family of question about the mail not carrying enough to act on."
+  }
+ ],
+ "lifst": [
+  {
+   "id": "t1",
+   "text": "ANSWERED BY LUTAN 2026-12-16 when he described it: ONE page, carrying the whole story.",
+   "done": "2026-12-16",
+   "detail": "His words: \"all on one page ... origin story, updates at the shelter, fostering events, adoption event and updates after adoption\". Not a question any more; what follows is build guidance, not a choice. IT IS A REAL CHANGE, NOT A MERGE: /adopt/[id] is written to persuade a stranger to come and meet an animal (how to meet, Ask on LINE, book a visit) and /adopt/journey/[id] is written to be read after the ending is known. One page has to do both as the same animal moves between them, with the calls to action appearing and disappearing. The publication gates differ too and must not be merged carelessly: journey reads public_recent_adoptions (public, adopted, not deceased), the profile reads the available-now gate. The safe shape is one page with sections that draw only when there is something to draw, and one gate that asks 'may this animal be shown publicly at all' rather than 'is it adopted'."
+  },
+  {
+   "id": "t2",
+   "text": "List the chapters and say, for each, whether a public data path exists - several do not, and that is the real size of this.",
+   "state": "buildable",
+   "since": "2026-12-16",
+   "detail": "Measured 2026-12-16: post-adoption updates EXIST publicly (public_adoption_updates, video included). Bio, temperament and arrival date exist (public_resident_cards). The origin story and its media do NOT yet - that is #ostry, and this item is its reader. Updates while at the shelter have no public view. FOSTERING HAS NO PER-ANIMAL PUBLIC PRESENCE AT ALL: /foster is a site page about fostering, nothing per animal. The adoption is a status change, not an event with a date and a picture. Write the list before any layout: this item is mostly plumbing with a page on the end, and sizing it from the page would be wrong by a wide margin."
+  },
+  {
+   "id": "t3",
+   "text": "Build the media sub-page as ONE pattern used by both the story page and the ready-for-adoption page.",
+   "state": "buildable",
+   "since": "2026-12-16",
+   "detail": "His words: 'the origin photos / videos could be on a sub page that is accessed via link - same with the animals ready for adoption pages'. The reason it matters beyond tidiness: PublicVideo carries preload='none' precisely so a page of videos downloads none until one is played, and that protection disappears the moment a page is asked to draw a whole rescue gallery inline. The sub-page keeps the story page light and makes the gallery a deliberate visit. Keep the link off when there is nothing behind it, as #ostry.t3 settled for the story link."
+  },
+  {
+   "id": "t4",
+   "text": "ANSWERED BY LUTAN 2026-12-16: the public gate does not change. Only live, ready-for-adoption residents are public; everyone else is in the APP, to a card.",
+   "done": "2026-12-16",
+   "detail": "His words: \"inside the app we see the whole story, the current logic stands as only live 'ready for adoption' residents are exposed publicly. Internal and [deceased] residents are available in the app to those that have the card and give access to the whole history through that.\" CONFIRMED BY LUTAN THE SAME DAY: he typed 'red eased' and meant DECEASED. (The schema agrees there was nothing else it could be: the lifecycle states are Unassigned, Hospital, Fostered, Adopted and Deceased, with no 'Released' among them.) So the residents he means are the internal ones and the dead. WHAT THIS SETTLES: #lifst is TWO readers of one story, not one page with a public and a private half. The public page keeps today's gate exactly as it is and simply gains the chapters that are already publishable; the whole history, including animals who were never adopted and those who died, is an IN-APP view. Nothing here loosens a public view, which also means the Director's hardest question - what a stranger sees when an animal dies - does not arise: they see nothing, as now. THE APP SIDE IS CARD-GOVERNED (CLAUDE.md, no exceptions): seeing the whole history is an activity, so it is a card, and if no card in the catalogue carries it then a NEW ONE IS CREATED - never a fallback, never a role name, and the link or tab is drawn only when can(perms, <that activity>) is true, read from the same place the server check asks."
+  },
+  {
+   "id": "t5",
+   "text": "THE QR SCAN IS A THIRD PUBLIC SURFACE AND IS BROADER THAN THE RULE. Its CONTENT is settled (keep it simple, plus a public origin story); what is still open is whether it should answer for a resident marked not publicly visible.",
+   "state": "buildable",
+   "since": "2026-12-16",
+   "detail": "Raised by Lutan 2026-12-16: \"or is your question about someone who visits and scans a QR code\". MEASURED THE SAME DAY. src/app/r/[code]/page.tsx says it plainly in its own comment: a signed-in staff member is sent to the hub, and \"a visitor stays here and sees the resident's public card - photo, name, age, sex, temperament - for ANY resident, so a card never dead-ends on a sign-in page\" (decision of 2026-09-22). And the view behind it agrees: public_resident_cards (0391) is gated on `r.shelter_id = current_shelter_id()` AND NOTHING ELSE - no is_public_visible, no status filter; it RETURNS is_public_visible as a column rather than filtering on it. So 'only live ready-for-adoption residents are exposed publicly' describes /adopt, not /r. A visitor standing at a kennel can already see a card for a resident who is not listed for adoption. FIRST QUESTION, AND IT IS NOT RHETORICAL: is that still what we want? It was a deliberate choice for printed tags, and the argument for it is good - a tag on a fence that leads to a sign-in page is worse than useless. But it means is_public_visible = false does not hide a resident from a scan, which is not what that flag's name suggests. THEN THE DESIGN QUESTION: at the kennel the visitor is looking at the animal, so the useful page is this one, not an adoption listing - does it gain the story chapters #lifst is building, and if so which? The origin story is the obvious candidate and the most affecting thing to read while standing in front of her; the post-adoption chapters are meaningless there. Whatever is decided, keep /r/ short and keep it answering, which is the whole reason it exists. KEEP THE TAP SIMPLE - ANSWERED BY LUTAN 2026-12-16: \"let's make the qr tap simple, no multimedia that is not already in the system but if there is a publicly available origin story it goes in.\" SHARPENED BY HIM THE SAME DAY, and the distinction matters: \"by not already in the system I mean already configured to show. So the profile picture stays but no additional multimedia.\" THE RULE IS ABOUT THE PAGE, NOT ABOUT WHAT THE DATABASE HOLDS. The tap page keeps the ONE image it already draws - the profile photo, itself gated on approval = 'public_ok' and a non-medical folder - and gains NO further media of any kind. That explicitly includes the origin's photos and videos EVEN WHERE THEY ARE PUBLICLY APPROVED: approved for the public is not the same as shown here. So /r/<code> gains exactly one thing, the origin story as TEXT, and only when it is publicly available; no gallery, no video, no media sub-page, nothing new built for media there. #lifst.t3's sub-page pattern is for the story page and the adoption listing, not for this. WHAT 'PUBLICLY AVAILABLE' WILL MEAN DEPENDS ON #ostry.t6: if the internal/external split lands, the tap shows the EXTERNAL story only, and an origin carrying just an internal story shows nothing here - which is the safe default and the reason the split is worth having. Draw no heading when there is no story, as #ostry.t3 settled for the link. WHY THIS IS THE RIGHT CALL AND NOT JUST THE CHEAP ONE: the person tapping is standing in front of the animal, on a phone, probably on shelter wifi or Thai mobile data - they do not need video of a rescue they can see the result of, they need to know who she is. STILL OPEN HERE, and it is his: should the tap answer at all for a resident marked is_public_visible = false? Today it does, deliberately (decision 2026-09-22), and the measurement above shows the flag does not gate it."
+  }
+ ],
+ "tapvw": [
+  {
+   "id": "t1",
+   "text": "Confirm the finding against PRODUCTION's live view before anything is built: is the text_approval mask really gone there?",
+   "state": "buildable",
+   "since": "2026-12-16",
+   "detail": "The finding above is read from migration files, which is a claim about what should be live, not a reading of what is. Ask production for the view's definition (a read-only check in scripts/lib/readonly-checks.mjs is the right home, alongside the others), and count the residents with text_approval = 'private_only' so the size is a number rather than an adjective. If the mask IS present on production, the files and the database disagree and THAT is the finding instead - a bigger one. Do not fix anything before this answers."
+  },
+  {
+   "id": "t2",
+   "text": "Restore the mask in a new migration if t1 confirms it, and cover it so a later view rewrite cannot drop it again.",
+   "state": "buildable",
+   "since": "2026-12-16",
+   "blockedBy": "tapvw.t1",
+   "detail": "The mechanism of the loss is worth fixing as well as the symptom: 0391 restated an OLDER definition 'column for column' in good faith while scoping the view by shelter, and carried the regression into 0512. A view rewritten from an earlier copy will lose any guard added in between, silently, every time. Cheapest guard: a check that asks the live view whether a private_only resident's bio comes back, run with the other production checks, so the next restatement is caught on the day it ships rather than months later."
+  },
+  {
+   "id": "t3",
+   "text": "Then do the review he actually asked for: walk the tap page field by field and say which are fit for a stranger.",
+   "state": "buildable",
+   "since": "2026-12-16",
+   "blockedBy": "tapvw.t1",
+   "detail": "The view hands the page: resident_code, name, thai_name, species, breed, sex, size, colour, is_desexed, estimated_age_years, age_estimated_on, intake_date, bio, temperament_notes, the profile photo (already gated on approval = public_ok and a non-medical folder), is_public_visible and the current status. Ask of each one what a stranger standing at a kennel should see - intake_date and is_desexed are the kind of thing that is obviously fine until somebody thinks about it, and current_status tells a visitor the animal is dead. Drive the page signed OUT with the browser rather than reasoning from the view, because the page may show less than the view allows, and the gap between the two is itself worth recording."
   }
  ]
 }
