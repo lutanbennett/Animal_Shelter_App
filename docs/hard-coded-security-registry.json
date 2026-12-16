@@ -147,15 +147,6 @@
       "reason": "Lists roles for the Admin preview (management first), builds the Permissions the preview draws a role with, and reads a role's cards by its id."
     },
     {
-      "file": "src/lib/menu/show-menu.ts",
-      "matches": [
-        "show_menu",
-        ".from(\"roles\")"
-      ],
-      "kind": "menu",
-      "reason": "roles.show_menu decides whether a login sees the left-hand menu or tiles only. It does not close a page: every page still opens from its tile or its link. Set on Settings → Who does what. NOT access, but it changes what a card-only login SEES; listed so a card test is not surprised by it. Every role is true on dev today."
-    },
-    {
       "file": "src/lib/permissions/approvers.ts",
       "matches": [
         "c.roleKey === \"admin\""
@@ -167,10 +158,12 @@
       "file": "src/lib/permissions/can.ts",
       "matches": [
         "homePath",
-        "home_path"
+        "home_path",
+        "showMenu",
+        "show_menu"
       ],
       "kind": "layout",
-      "reason": "A role's landing path is read into Permissions. Nothing redirects on it (src/app/home/page.tsx says so); the sign-in lands on /home."
+      "reason": "A role's landing path is read into Permissions. Nothing redirects on it (src/app/home/page.tsx says so); the sign-in lands on /home. Also roles.show_menu, from the same my_permissions() answer: it decides whether the left-hand menu or tiles are drawn (src/lib/menu/show-menu.ts, #mpmnu). Layout only; every page still opens from its tile or link."
     }
   ],
   "serviceRoleSites": [
@@ -408,11 +401,6 @@
       "file": "src/lib/home/roles.ts",
       "for": "Reads a role's cards and cells by role key for the Admin preview and the board.",
       "guard": "Callers: Admin-only preview pages and the logins' own home."
-    },
-    {
-      "file": "src/lib/menu/show-menu.ts",
-      "for": "Reads roles.show_menu (roles is Admin-only under RLS).",
-      "guard": "Keys come from the login's own my_permissions()."
     },
     {
       "file": "src/lib/status/access-requests.ts",

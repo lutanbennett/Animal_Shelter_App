@@ -2519,15 +2519,6 @@
    "detail": "Read the advisory, then establish reachability in THIS repo rather than in general - the glob assessment (docs/decisions/2026-10-28-glob-cli-advisory-not-reachable.md) is the model, and its finding was that the flaw lived in a binary nothing here runs. terser arrives through @node-minify/terser at build time. Check first whether the chain can simply move past 5.51.2, which ends the question without an entry at all. If it cannot, write the decision file and the register entry together - the register's own rule refuses an entry without one."
   }
  ],
- "mpmnu": [
-  {
-   "id": "t1",
-   "state": "buildable",
-   "since": "2026-12-13",
-   "text": "Measure whether the header reads show_menu in its own round trip; if so, return it from my_permissions()",
-   "detail": "From the planner handover, edition 794 (header-speed stream). Not re-measured. Measure first; close the item if the round trip is not there."
-  }
- ],
  "pigrw": [
   {
    "id": "t1",

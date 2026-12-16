@@ -438,11 +438,6 @@
       "reason": "roles and role_groups read inside the acting shelter (.eq shelter_id from actingShelterId()); no shelter returns nothing."
     },
     {
-      "id": "src/lib/menu/show-menu.ts#(module level)",
-      "classification": "filtered",
-      "reason": "roles read for the acting shelter only (.eq shelter_id from actingShelterId()); no shelter keeps the menu."
-    },
-    {
       "id": "src/lib/merch/checkout.ts#loadRates",
       "classification": "filtered",
       "reason": "Rates read for the acting shelter only (.eq shelter_id from actingShelterId())."
