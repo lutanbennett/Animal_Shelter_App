@@ -12,7 +12,7 @@ import { useWriteCall } from "@/lib/use-write-form";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { formatBahtExact, formatDate } from "@/lib/format";
 import type { JobBill, JobCard, JobCost } from "@/lib/maintenance/bills";
-import { addJobBill, deleteJobBill } from "../bills-actions";
+import { addJobBill, voidJobBill } from "../bills-actions";
 import Link from "next/link";
 import { saveCard } from "@/app/bills/actions";
 import { LookalikeWarning } from "@/app/bills/LookalikeWarning";
@@ -139,10 +139,10 @@ export function MaintenanceBills({
     });
 
   async function remove(bill: JobBill) {
-    if (!(await confirm({ body: b.deleteConfirm(formatBahtExact(bill.amount ?? 0, locale)), confirmLabel: t.common.delete }))) return;
+    if (!(await confirm({ body: b.deleteConfirm(formatBahtExact(bill.amount ?? 0, locale)), confirmLabel: b.void }))) return;
     startTransition(async () => {
       setError(null);
-      const result = await deleteWrite((id) => deleteJobBill(jobId, bill.id, id));
+      const result = await deleteWrite((id) => voidJobBill(jobId, bill.id, id));
       if (!result.ok) setError(result.error);
       router.refresh();
     });
@@ -257,7 +257,7 @@ export function MaintenanceBills({
                     </span>
                   </div>
                   {bill.source === "old" && canDeleteOldBill && (
-                    <RowActionButton icon={ACTION_ICONS.delete} label={t.common.delete} subject={money} disabled={pending} onClick={() => void remove(bill)} />
+                    <RowActionButton icon={ACTION_ICONS.delete} label={b.void} subject={money} disabled={pending} onClick={() => void remove(bill)} />
                   )}
                   {bill.source === "bill" && canEnterBill && canCorrectBill && (
                     <Link href="/bills/list" className="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline">

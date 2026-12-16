@@ -9178,7 +9178,8 @@ const en = {
       waiting: (n: number) => (n === 1 ? "1 receipt waiting for review, not counted yet" : n + " receipts waiting for review, not counted yet"),
       changeOnList: "Change or void on the bill list",
       photoFailed: "The bill is saved, but a photo did not upload. Add it again from the bill.",
-      deleteConfirm: (amount: string) => "Delete the bill of " + amount + " and its photos?",
+      deleteConfirm: (amount: string) => "Void the bill of " + amount + "? It stops counting and its photos go with it. Nothing is deleted. Enter a fresh bill if it was wrong.",
+      void: "Void",
       errors: {
         notAuthorized: "You can't do that.",
         amountInvalid: "Enter the amount as a number, like 250 or 250.50.",

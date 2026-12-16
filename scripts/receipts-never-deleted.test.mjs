@@ -35,9 +35,6 @@ test("attachment deletes never touch a bill or visit receipt", () => {
   // Reviewed exceptions, each with its reason. A new one needs a reason and a person's say-so.
   const known = {
     "src/app/api/events/[id]/photos/route.ts": "rolls back the upload it just made for a fundraising event photo; not a receipt",
-    // FOUND 2026-12-15, NOT FIXED HERE: deleteJobBill removes a maintenance job's bill AND its photos. maintenance_bills has no
-    // voided_at (the table predates 0526), so voiding needs a migration and expense_report to learn it. For the planner to file.
-    "src/app/maintenance/bills-actions.ts": "KNOWN BREACH of #bphfl t3: legacy maintenance_bills are deleted with their photos",
   };
   const bad = [];
   for (const f of files) {
