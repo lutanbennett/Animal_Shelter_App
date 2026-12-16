@@ -3369,11 +3369,11 @@
   },
   {
    "id": "t3",
-   "text": "Show the origin and its story where someone would look: the resident hub, and the adoption page.",
+   "text": "Show the animal's own story in place, and LINK to the origin: the pack's story and its media live on the origin page only.",
    "state": "buildable",
    "since": "2026-12-16",
    "blockedBy": "ostry.t2",
-   "detail": "/residents/[id] does not mention the origin at all today. BOTH LAYERS SHOW (t1, 2026-12-16): the origin's story and the animal's own past_story_notes, so decide the order and make it obvious which is which - a reader must not take the pack's story for this animal's. An animal whose origin has no story, or that has no origin at all (a single rescue), shows only its own, with no empty heading. A story shown publicly goes through the same approval path as other public text, and needs its Thai translation like any other original (0056)."
+   "detail": "/residents/[id] does not mention the origin at all today. BOTH LAYERS SHOW (t1, 2026-12-16): the origin's story and the animal's own past_story_notes, so decide the order and make it obvious which is which - a reader must not take the pack's story for this animal's. An animal whose origin has no story, or that has no origin at all (a single rescue), shows only its own, with no empty heading. A story shown publicly goes through the same approval path as other public text, and needs its Thai translation like any other original (0056). DECIDED BY LUTAN 2026-12-16: \"For now keep it just on the origin but have a click through from the resident to see the origin story.\" So the rescue's story, photos and videos are NOT repeated on each animal - the resident shows its own past_story_notes as today, plus a link to its origin. This settles the question t4 left open (whether a rescue video appears on twenty adoption listings): it does not. 'For now' is his word and this is deliberately the smaller first step - the link can become an inline summary later, and nothing about storing it on the origin has to change if it does. Two things still to pin down while building: whether the PUBLIC adoption page carries the same link (recommended: yes, it is the part a stranger most wants, and it is one link rather than twenty copies), and what the link says when the origin has no story yet - best answer is that it is simply not drawn, not an empty page."
   },
   {
    "id": "t4",
