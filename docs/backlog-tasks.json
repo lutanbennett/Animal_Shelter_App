@@ -2764,8 +2764,8 @@
    "id": "t2",
    "state": "buildable",
    "since": "2026-12-14",
-   "text": "Answer the seven one-word options for reading prescriptions from the paperwork (written: docs/decisions/2026-12-16-prescription-capture-shape.md)",
-   "detail": "Options written 2026-12-16. Recommended answer: 1 Propose, 2 Ask, 3 Ongoing, 4 Replace, 5 Nothing, 6 Same, 7 Pick. 1 does a reading create a prescription itself (Propose/Auto); 2 a mg/kg dose (Ask for tablets/Blank/Refuse); 3 no end date (Ongoing/Ask); 4 Adjust to a running course (Replace/Edit); 5 only one document arrives (Nothing/Remind); 6 take-home drug the shelter stocks (Same/Separate); 7 unmatched drug name (Pick/Create). Settled without a question: the invoice only makes a stock arrival and the report only a prescription, so either order works; a repeat is shown as already recorded."
+   "text": "One answer left: with a recent weight, does the app work out the tablets or copy the written mg/kg dose? (the other six are answered)",
+   "detail": "Answered 2026-12-16 (docs/decisions/2026-12-16-prescription-capture-shape.md): 1 Propose; 2 weight within the last month is used, otherwise ask; 3 Ongoing; 4 stop the old prescription and start a new one; 5 an exception report, missing bill most important; 6 one shared stock, the take-home medicine is added to it; 7 Pick. OPEN: Calculate (needs a medicine strength field) or Copy."
   },
   {
    "id": "t3",
@@ -2794,6 +2794,13 @@
    "state": "buildable",
    "since": "2026-12-16",
    "blockedBy": "z04wr"
+  },
+  {
+   "id": "t7",
+   "text": "Exception report: prescriptions with no bill or stock arrival first, then bills with drugs and no prescription; owner-supplied drugs must be markable and excluded",
+   "state": "buildable",
+   "since": "2026-12-16",
+   "blockedBy": "rxcap.t4"
   }
  ],
  "upsfl": [
