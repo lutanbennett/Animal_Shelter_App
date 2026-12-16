@@ -26,7 +26,7 @@ export const SUBJECT_GROUPS: readonly SubjectGroup[] = [
       "/appointments", "/upcoming-visits", "/management/clinics", "/clinics", "/management/medications",
       "/management/diets", "/management/health-schedule", "/management/sterilisation-drives",
       "/management/animal-reports", "/operations/medication-list", "/operations/feeding-list",
-      "/medical/weight", "/medical/photos", "/medical/diets", "/photos/add",
+      "/medical/triage", "/medical/weight", "/medical/photos", "/medical/diets", "/photos/add",
     ],
   },
   {

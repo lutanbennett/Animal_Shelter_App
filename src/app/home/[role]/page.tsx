@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { loadPermissions } from "@/lib/permissions/load";
 import { listHomeRoles, loadRoleCards, loadRolePermissions } from "@/lib/home/roles";
 import { hasJobTiles, homeTilesFor } from "@/lib/home/tiles";
+import { countMedicalWaiting } from "@/lib/medical/triage-waiting";
 import { countBillsWaiting } from "@/lib/bills/waiting";
 import { countPhotosWaiting } from "@/lib/photos/approval";
 import { getT } from "@/lib/i18n/get-t";
@@ -48,6 +49,7 @@ export default async function RoleHomePage(props: PageProps<"/home/[role]">) {
   const name = labelOr(listed.labels, "name", locale, listed.name);
   const tiles = homeTilesFor(perms, t, await countBillsWaiting(supabase, perms), await loadRoleCards(roleKey, locale), {
     photosWaiting: await countPhotosWaiting(supabase, perms),
+    medicalWaiting: await countMedicalWaiting(supabase, perms),
   });
 
   return (

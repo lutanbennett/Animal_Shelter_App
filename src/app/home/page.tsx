@@ -6,6 +6,7 @@ import { loadPermissions } from "@/lib/permissions/load";
 import { loadCardsByRole } from "@/lib/home/roles";
 import { cardsWithoutTile, hasJobTiles, homeGroupsForRoles } from "@/lib/home/tiles";
 import { loadUrgentCounts } from "@/lib/my-tasks/urgent";
+import { countMedicalWaiting } from "@/lib/medical/triage-waiting";
 import { countBillsWaiting } from "@/lib/bills/waiting";
 import { countPhotosWaiting } from "@/lib/photos/approval";
 import { CARDS } from "@/lib/permissions/cards";
@@ -48,6 +49,7 @@ export default async function HomePage() {
     my: urgent.total,
     maintenance: urgent.maintenance,
     photosWaiting: await countPhotosWaiting(supabase, perms),
+    medicalWaiting: await countMedicalWaiting(supabase, perms),
   });
 
   const tiles = groups.flatMap((g) => g.tiles);

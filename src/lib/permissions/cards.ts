@@ -71,6 +71,7 @@ export type NewCardKey =
   | "print_signage"
   | "correct_bills"
   | "record_bill"
+  | "medical_triage"
   | "browse_files"
   | "project_folders"
   | "suppliers"
@@ -503,6 +504,20 @@ const NEW_CARDS: Record<NewCardKey, NewCard> = {
   bill_sites: { includes: [], bundle: [{ activity: "bills.sites" }], opens: "/bills/settings" },
   // 0529 (#bdsln step 3): photograph a receipt for a Bills card holder to check. It writes a waiting card, never a bill.
   record_bill: { includes: [], bundle: [{ activity: "bills.record" }], opens: "/bills" },
+  // 0547 (#mdocs): sort the medical@ queue and file each document down its usual path. It carries what that filing writes; a bill is only
+  // ever a receipt card for review (bills.record). Who holds it is the Director's decision (#mdocs t2).
+  medical_triage: {
+    includes: [],
+    bundle: [
+      { activity: "medical.triage" },
+      { activity: "medical.blood_tests", level: "edit" },
+      { activity: "medical.procedures", level: "edit" },
+      { activity: "medical.visits", level: "edit" },
+      { activity: "bills.record" },
+      { activity: "resident.record", level: "read" },
+    ],
+    opens: "/medical/triage",
+  },
   // 0520 (#bedit): correct and void filed bills. It carries bills.utilities and bills.general because the two bill pages and their rows are read under those.
   correct_bills: { includes: [], bundle: [{ activity: "bills.correct" }, { activity: "bills.utilities" }, { activity: "bills.general" }, { activity: "bills.all" }], opens: "/bills/list" },
   // 0312 (Lutan, 2026-11-04: an event is its own thing, with its own table): plan, publish and close a fundraising event and
@@ -607,6 +622,7 @@ const NEW_CARD_LABEL: Record<NewCardKey, (t: Dictionary) => string> = {
   print_signage: (t) => t.appHome.cards.printSignage,
   correct_bills: (t) => t.appHome.cards.correctBills,
   record_bill: (t) => t.appHome.cards.recordBill,
+  medical_triage: (t) => t.appHome.cards.medicalTriage,
   browse_files: (t) => t.appHome.cards.browseFiles,
 };
 

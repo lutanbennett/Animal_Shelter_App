@@ -13,7 +13,7 @@
  * rest, and Settings and Management landing pages with their areas.
  */
 
-import { Activity, CalendarClock, LogIn, Scissors, BadgeCheck, Camera, Film, Laugh, ClipboardCheck, HandHeart, PartyPopper, Coins, Globe, Grid3x3, HandCoins, ImagePlus, HeartHandshake, History, LayoutDashboard, Languages, Pill, Receipt, Scale, FileText, ShieldCheck, ShoppingBag, ShoppingCart, Truck, Utensils, type LucideIcon } from "lucide-react";
+import { Inbox, Activity, CalendarClock, LogIn, Scissors, BadgeCheck, Camera, Film, Laugh, ClipboardCheck, HandHeart, PartyPopper, Coins, Globe, Grid3x3, HandCoins, ImagePlus, HeartHandshake, History, LayoutDashboard, Languages, Pill, Receipt, Scale, FileText, ShieldCheck, ShoppingBag, ShoppingCart, Truck, Utensils, type LucideIcon } from "lucide-react";
 import { CONTACT_ICONS, ENCLOSURE_ICONS, NAV_ICONS, SECTION_ICONS, CLINIC_ICONS } from "@/components/hub-icons";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 import { can, type Permissions } from "./can";
@@ -306,6 +306,15 @@ export const ROUTES: readonly RouteEntry[] = [
     level: "read",
     icon: Utensils,
     label: (t) => t.nav.feedingList,
+    device: "any",
+    menu: false,
+  },
+  {
+    // The medical@ queue (0547, #mdocs). Card medical_triage.
+    path: "/medical/triage",
+    activity: "medical.triage",
+    icon: Inbox,
+    label: (t) => t.appHome.cards.medicalTriage,
     device: "any",
     menu: false,
   },

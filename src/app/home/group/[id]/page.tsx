@@ -7,6 +7,7 @@ import { loadPermissions } from "@/lib/permissions/load";
 import { loadGroup, loadRoleCards, loadRolePermissions } from "@/lib/home/roles";
 import { cardTilesFor, groupHref, withCounts } from "@/lib/home/tiles";
 import { loadUrgentCounts } from "@/lib/my-tasks/urgent";
+import { countMedicalWaiting } from "@/lib/medical/triage-waiting";
 import { countBillsWaiting } from "@/lib/bills/waiting";
 import { countPhotosWaiting } from "@/lib/photos/approval";
 import { getT } from "@/lib/i18n/get-t";
@@ -44,13 +45,14 @@ export default async function GroupPage(props: PageProps<"/home/group/[id]">) {
   if (!perms) notFound();
 
   const home = await loadRoleCards(roleKey, locale);
+  const medicalWaiting = await countMedicalWaiting(supabase, perms);
   const counts = mine.isAdmin
     ? { photosWaiting: await countPhotosWaiting(supabase, perms) }
     : { ...(await loadUrgentCounts(supabase, perms, user.id)), photosWaiting: await countPhotosWaiting(supabase, perms) };
   const drawn = withCounts(
     cardTilesFor(home.cards, perms, t, await countBillsWaiting(supabase, perms), home.groups),
     t,
-    "total" in counts ? { my: counts.total, maintenance: counts.maintenance, photosWaiting: counts.photosWaiting } : counts,
+    "total" in counts ? { my: counts.total, maintenance: counts.maintenance, photosWaiting: counts.photosWaiting, medicalWaiting } : { ...counts, medicalWaiting },
   );
   const tiles = drawn.find((x) => x.href === groupHref(id))?.inside ?? [];
   const back = mine.isAdmin ? `/home/${roleKey}` : "/home";

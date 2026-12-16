@@ -24,6 +24,8 @@ export type TileCounts = {
   billsWaiting?: number;
   /** Resident photos waiting for approval; only a login that may publish is given a number (countPhotosWaiting). */
   photosWaiting?: number;
+  /** Emailed medical documents not yet filed (#mdocs). */
+  medicalWaiting?: number;
 };
 
 export type HomeTile = {
@@ -219,7 +221,7 @@ export function withCounts(drawn: HomeTile[], t: Dictionary, counts?: TileCounts
   const tiles = counts.photosWaiting === undefined ? drawn : withApprovalTile(drawn, t, counts.photosWaiting);
   return tiles.map((tile) => {
     if (tile.inside) return { ...tile, inside: withCounts(tile.inside, t, { ...counts, photosWaiting: undefined }) };
-    const n = tile.href === "/my" ? counts.my : tile.href === "/maintenance" ? counts.maintenance : undefined;
+    const n = tile.href === "/my" ? counts.my : tile.href === "/maintenance" ? counts.maintenance : tile.href === "/medical/triage" ? counts.medicalWaiting : undefined;
     return n && n > 0 && !tile.badge ? { ...tile, badge: t.my.navBadge(n) } : tile;
   });
 }

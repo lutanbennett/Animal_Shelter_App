@@ -180,9 +180,14 @@
       "guard": "Refuses any call without the service-role key as a bearer token (timing-safe) before reading the body; every row it touches carries the shelter id the Worker sent. Grants nothing to a login."
     },
     {
+      "file": "src/app/api/medical/email/route.ts",
+      "for": "Medical documents by email (#mdocs): keeps the attachments of a message sent to medical@ as waiting rows in the medical queue, and records a refusal it cannot keep. Files nothing into a resident's record.",
+      "guard": "Refuses any call without the service-role key as a bearer token (timing-safe) before reading the body; every row it touches carries the shelter id the Worker sent. Grants nothing to a login."
+    },
+    {
       "file": "worker/bills-email.mjs",
-      "for": "Looks up shelters.key to turn the address bills.<key>@ into a shelter id, then calls the app's /api/bills/email route.",
-      "guard": "Only reads an id, only for a message Cloudflare Email Routing handed to this Worker, and only for an address of the bills.<key> shape. Writes nothing itself and grants nothing."
+      "for": "Looks up shelters.key to turn the address bills.<key>@ or medical.<key>@ (or a bare bills@ / medical@ domain, through shelter_hosts) into a shelter id, then calls the app's matching email route.",
+      "guard": "Only reads an id, only for a message Cloudflare Email Routing handed to this Worker, and only for a bills or medical address. Writes nothing itself and grants nothing."
     },
     {
       "file": "src/lib/onboarding/facts.ts",
@@ -1225,6 +1230,11 @@
       {
         "migration": "0544_bills_by_email.sql",
         "item": "policy public.bills_email_refusals.definer_all",
+        "reason": "Policy for the rls_definer role only, the convention 0375 set for every RLS table (docs/decisions/2026-11-14-tenancy-reown.md). rls_definer is a NOLOGIN owner role for definer functions, not a login, so it grants no person anything; no card could apply to it."
+      },
+      {
+        "migration": "0547_medical_triage_card.sql",
+        "item": "policy public.medical_email_refusals.definer_all",
         "reason": "Policy for the rls_definer role only, the convention 0375 set for every RLS table (docs/decisions/2026-11-14-tenancy-reown.md). rls_definer is a NOLOGIN owner role for definer functions, not a login, so it grants no person anything; no card could apply to it."
       },
       {
