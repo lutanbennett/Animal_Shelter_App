@@ -23,6 +23,8 @@ const en = {
     scrollForward: "Scroll forward",
     creating: "Creating...",
     uploading: "Uploading...",
+    photoStorageOff: "Photo storage is not connected, so files cannot be added.",
+    photoStorageConnect: "Connect photo storage",
     loading: "Loading…",
     add: "Add",
     addMore: "Add more",

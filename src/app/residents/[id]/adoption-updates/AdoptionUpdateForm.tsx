@@ -17,6 +17,7 @@ import { saveAdoptionUpdate } from "./actions";
 import { useWriteCall } from "@/lib/use-write-form";
 import { textareaClass } from "@/components/textareaClass";
 import { DateInput } from "@/components/DateInput";
+import { PhotoStorageNotice, usePhotoStorage } from "@/components/PhotoStorage";
 
 const inputClass =
   "rounded border border-border bg-surface px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/40";
@@ -88,6 +89,7 @@ export function AdoptionUpdateForm({
   canAttach?: boolean;
   initialNoteTags?: NoteTag[];
 }) {
+  const storage = usePhotoStorage();
   const { t } = useI18n();
   const a = t.adoptionUpdates;
   const router = useRouter();
@@ -340,7 +342,8 @@ export function AdoptionUpdateForm({
         <label htmlFor="photos" className="text-sm font-medium text-muted">
           {update ? a.form.addMorePhotos : a.form.photos}
         </label>
-        <input
+        <PhotoStorageNotice />
+        <input disabled={!storage.usable}
           id="photos"
           type="file"
           accept="image/*,video/*"

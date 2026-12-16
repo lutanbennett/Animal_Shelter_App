@@ -21,6 +21,7 @@ import {
   setDonationChannelShown,
   uploadDonationQr,
 } from "./actions";
+import { PhotoStorageNotice, usePhotoStorage } from "@/components/PhotoStorage";
 
 const inputClass =
   "rounded border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/40";
@@ -215,6 +216,7 @@ function ChannelForm({ way, row, canEdit }: { way: DonationWay; row: DonationCha
 }
 
 function QrPicture({ row, canEdit }: { row: DonationChannelRow; canEdit: boolean }) {
+  const storage = usePhotoStorage();
   const { t } = useI18n();
   const confirm = useConfirm();
   const d = t.admin.website.donate;
@@ -259,7 +261,7 @@ function QrPicture({ row, canEdit }: { row: DonationChannelRow; canEdit: boolean
         <p className="text-sm text-muted">{d.qrNone}</p>
       )}
       {canEdit && <div className="flex flex-wrap gap-3">
-        <ActionButton compact icon={ACTION_ICONS.uploadImage} disabled={pending} onClick={() => inputRef.current?.click()}>
+        <ActionButton compact icon={ACTION_ICONS.uploadImage} disabled={!storage.usable || pending} onClick={() => inputRef.current?.click()}>
           {row.qr_drive_file_id ? d.qrReplace : d.qrUpload}
         </ActionButton>
         {row.qr_drive_file_id && (
@@ -279,7 +281,8 @@ function QrPicture({ row, canEdit }: { row: DonationChannelRow; canEdit: boolean
             {d.qrRemove}
           </ActionButton>
         )}
-        <input
+        <PhotoStorageNotice />
+        <input disabled={!storage.usable}
           ref={inputRef}
           type="file"
           accept="image/*"

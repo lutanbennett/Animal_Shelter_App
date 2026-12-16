@@ -11,6 +11,7 @@ import { discardDocumentUpload, listVisitsForReport, recordDocumentUpload, regis
 import { BILL_TYPES, STAGED_TYPES, type DocumentType } from "@/lib/uploads/document-types";
 import { todayIso } from "@/lib/format";
 import { DateInput } from "@/components/DateInput";
+import { PhotoStorageNotice, usePhotoStorage } from "@/components/PhotoStorage";
 
 const RESIDENT_PATH = /^\/residents\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(\/|$)/i;
 
@@ -30,6 +31,7 @@ export function UploadCentreSheet({
   residentTypes?: DocumentType[];
   photoFolders?: string[];
 }) {
+  const storage = usePhotoStorage();
   const { t } = useI18n();
   const u = t.uploadCentre;
   const pathname = usePathname();
@@ -269,7 +271,8 @@ export function UploadCentreSheet({
               >
                 <label className="flex flex-col gap-1">
                   {u.chooseFile}
-                  <input ref={input} type="file" multiple accept="image/*,application/pdf" onChange={(e) => {
+                  <PhotoStorageNotice />
+                  <input disabled={!storage.usable} ref={input} type="file" multiple accept="image/*,application/pdf" onChange={(e) => {
                       const picked = Array.from(e.target.files ?? []);
                       setFiles(picked);
                       setStaged(null);

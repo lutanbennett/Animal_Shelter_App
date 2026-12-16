@@ -9,6 +9,7 @@ import { MAX_UPLOAD_BYTES } from "@/lib/uploads/limits";
 import { runUploadAction } from "@/lib/uploads/run-upload-action";
 import { MONTHLY_CATEGORIES, type PaperCategory } from "@/lib/foundation/papers";
 import { fileFoundationPaper, removeFoundationPaper } from "./actions";
+import { PhotoStorageNotice, usePhotoStorage } from "@/components/PhotoStorage";
 
 export type PaperRow = {
   id: string;
@@ -31,6 +32,7 @@ const labelClass = "text-sm font-medium text-muted";
  * An empty store says so plainly, with no hole where a paper would be.
  */
 export function PapersPanel({ rows, categories, canEdit = false }: { rows: PaperRow[]; categories: PaperCategory[]; canEdit?: boolean }) {
+  const storage = usePhotoStorage();
   const { t } = useI18n();
   const f = t.foundationPapers;
   const router = useRouter();
@@ -115,7 +117,8 @@ export function PapersPanel({ rows, categories, canEdit = false }: { rows: Paper
           </label>
           <label className="flex flex-col gap-1">
             <span className={labelClass}>{f.file}</span>
-            <input
+            <PhotoStorageNotice />
+            <input disabled={!storage.usable}
               type="file"
               accept="application/pdf,image/jpeg,image/png,image/webp,image/heic,image/heif"
               className={inputClass}

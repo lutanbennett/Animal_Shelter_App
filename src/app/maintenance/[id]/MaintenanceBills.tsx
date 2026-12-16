@@ -17,6 +17,7 @@ import { LookalikeWarning } from "@/app/bills/LookalikeWarning";
 import { findLookalikeBills, type Lookalike } from "@/app/bills/list/actions";
 import { billDateText } from "@/lib/bills/date-precision";
 import { DateInput } from "@/components/DateInput";
+import { PhotoStorageNotice, usePhotoStorage } from "@/components/PhotoStorage";
 
 const inputClass =
   "rounded border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/40";
@@ -42,6 +43,7 @@ export function MaintenanceBills({
   /** bills.correct: with bills.all, changes or voids a bill on the bill list. */
   canCorrectBill: boolean;
 }) {
+  const storage = usePhotoStorage();
   // Someone who may enter a bill is not offered the slower way.
   const recordsOnly = canRecordBill && !canEnterBill;
   const { t, locale } = useI18n();
@@ -175,10 +177,11 @@ export function MaintenanceBills({
             </label>
           </div>
           <div className="flex flex-wrap items-center gap-3">
-            <ActionButton compact icon={ACTION_ICONS.uploadImage} onClick={() => fileInput.current?.click()}>
+            <ActionButton disabled={!storage.usable} compact icon={ACTION_ICONS.uploadImage} onClick={() => fileInput.current?.click()}>
               {files.length > 0 ? b.photosChosen(files.length) : b.choosePhoto}
             </ActionButton>
-            <input
+            <PhotoStorageNotice />
+            <input disabled={!storage.usable}
               ref={fileInput}
               type="file"
               accept="image/*,application/pdf"

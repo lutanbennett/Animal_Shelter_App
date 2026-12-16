@@ -14,6 +14,7 @@ import { todayIso } from "@/lib/format";
 import { DateInput } from "@/components/DateInput";
 import { uploadResidentVideo } from "@/lib/uploads/resumable-video";
 import { MAX_VIDEO_BYTES, VIDEO_MIME_TYPES } from "@/lib/uploads/limits";
+import { PhotoStorageNotice, usePhotoStorage } from "@/components/PhotoStorage";
 
 type UploadStatus = "queued" | "uploading" | "done" | "error";
 
@@ -110,6 +111,7 @@ export function PhotoUploader({
    */
   categories?: readonly PhotoCategory[];
 }) {
+  const storage = usePhotoStorage();
   const router = useRouter();
   const { t } = useI18n();
   const [queue, setQueue] = useState<QueueItem[]>([]);
@@ -121,7 +123,7 @@ export function PhotoUploader({
   // a guessed default. With one valid folder there is nothing to guess.
   const [category, setCategory] = useState<PhotoCategory | "">(onlyFolder ?? "");
   const inputRef = useRef<HTMLInputElement>(null);
-  const canUpload = category !== "" && dateTaken !== "";
+  const canUpload = storage.usable && category !== "" && dateTaken !== "";
 
   const updateItem = useCallback((key: string, patch: Partial<QueueItem>) => {
     setQueue((prev) =>
@@ -296,7 +298,7 @@ export function PhotoUploader({
         }`}
       >
         <span className="text-sm font-medium text-foreground">
-          {canUpload
+          {canUpload || !storage.usable
             ? t.photos.videos.dropHere
             : t.photos.uploader.selectFolderFirst}
         </span>
@@ -304,6 +306,7 @@ export function PhotoUploader({
           {t.photos.uploader.multipleHint}
         </span>
         <span className="text-xs text-muted">{t.photos.videos.hint}</span>
+        <PhotoStorageNotice />
         <input
           ref={inputRef}
           type="file"

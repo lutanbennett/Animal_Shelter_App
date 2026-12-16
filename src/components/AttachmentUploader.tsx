@@ -7,6 +7,7 @@ import { ACTION_ICONS } from "@/components/hub-icons";
 import { RowActionButton } from "@/components/RowAction";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
+import { PhotoStorageNotice, usePhotoStorage } from "@/components/PhotoStorage";
 
 type UploadStatus = "queued" | "uploading" | "done" | "error";
 
@@ -104,6 +105,7 @@ export function AttachmentUploader({
   hint: string;
   onUploaded?: (attachment: UploadedAttachment) => void;
 }) {
+  const storage = usePhotoStorage();
   const { t } = useI18n();
   const [queue, setQueue] = useState<QueueItem[]>([]);
   const [dragActive, setDragActive] = useState(false);
@@ -177,15 +179,16 @@ export function AttachmentUploader({
         onClick={() => inputRef.current?.click()}
         onDragOver={(e) => {
           e.preventDefault();
-          setDragActive(true);
+          if (storage.usable) setDragActive(true);
         }}
         onDragLeave={() => setDragActive(false)}
         onDrop={(e) => {
           e.preventDefault();
           setDragActive(false);
-          addFiles(e.dataTransfer.files);
+          if (storage.usable) addFiles(e.dataTransfer.files);
         }}
-        className={`flex cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed p-8 text-center transition ${
+        aria-disabled={!storage.usable}
+        className={`${storage.usable ? "cursor-pointer" : "cursor-not-allowed opacity-60"} flex flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed p-8 text-center transition ${
           dragActive
             ? "border-primary bg-primary/10"
             : "border-border bg-surface hover:bg-surface-hover"
@@ -193,7 +196,8 @@ export function AttachmentUploader({
       >
         <span className="text-sm font-medium text-foreground">{dropHere}</span>
         <span className="text-xs text-muted">{hint}</span>
-        <input
+        <PhotoStorageNotice />
+        <input disabled={!storage.usable}
           ref={inputRef}
           type="file"
           accept="image/*,application/pdf"

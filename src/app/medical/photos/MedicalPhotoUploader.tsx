@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Camera, CheckCircle2, ImagePlus, Loader2, RotateCcw, XCircle } from "lucide-react";
 import { ActionButton } from "@/components/ActionButton";
 import { useI18n } from "@/lib/i18n/I18nProvider";
+import { PhotoStorageNotice, usePhotoStorage } from "@/components/PhotoStorage";
 
 type Status = "queued" | "uploading" | "done" | "error";
 
@@ -24,6 +25,7 @@ type Item = {
  * folder and two at once would make two. Posts to the sibling route (not the staff one).
  */
 export function MedicalPhotoUploader({ residentId }: { residentId: string }) {
+  const storage = usePhotoStorage();
   const { t } = useI18n();
   const p = t.medicalJobs.photos;
   const [items, setItems] = useState<Item[]>([]);
@@ -124,20 +126,21 @@ export function MedicalPhotoUploader({ residentId }: { residentId: string }) {
 
   const saved = items.filter((i) => i.status === "done").length;
   const button =
-    "flex min-h-24 flex-col items-center justify-center gap-1 rounded-lg border-2 border-foreground bg-surface px-2 text-foreground";
+    "flex min-h-24 flex-col items-center justify-center gap-1 rounded-lg border-2 border-foreground bg-surface px-2 text-foreground disabled:cursor-not-allowed disabled:opacity-50";
 
   return (
     <div className="flex flex-col gap-4">
       <div className="grid grid-cols-2 gap-3">
-        <button type="button" onClick={() => cameraRef.current?.click()} className={button}>
+        <button disabled={!storage.usable} type="button" onClick={() => cameraRef.current?.click()} className={button}>
           <Camera aria-hidden className="h-10 w-10" />
           <span className="text-center text-lg font-semibold leading-tight">{p.take}</span>
         </button>
-        <button type="button" onClick={() => galleryRef.current?.click()} className={button}>
+        <button disabled={!storage.usable} type="button" onClick={() => galleryRef.current?.click()} className={button}>
           <ImagePlus aria-hidden className="h-10 w-10" />
           <span className="text-center text-lg font-semibold leading-tight">{p.choose}</span>
         </button>
-        <input
+        <PhotoStorageNotice />
+        <input disabled={!storage.usable}
           ref={cameraRef}
           type="file"
           accept="image/*"
@@ -148,7 +151,7 @@ export function MedicalPhotoUploader({ residentId }: { residentId: string }) {
             e.target.value = "";
           }}
         />
-        <input
+        <input disabled={!storage.usable}
           ref={galleryRef}
           type="file"
           accept="image/*"

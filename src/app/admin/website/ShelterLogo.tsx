@@ -13,6 +13,7 @@ import { PendingPuppy } from "@/components/PuppyLoader";
 import { MAX_LOGO_BYTES } from "@/lib/uploads/limits";
 import { runUploadAction } from "@/lib/uploads/run-upload-action";
 import { removeShelterLogo, uploadShelterLogo } from "./actions";
+import { PhotoStorageNotice, usePhotoStorage } from "@/components/PhotoStorage";
 
 export function ShelterLogo({
   logoDriveFileId,
@@ -22,6 +23,7 @@ export function ShelterLogo({
   /** can(perms, "website.gallery"), the activity uploadShelterLogo / removeShelterLogo ask. Off unless the caller says so. */
   canChange?: boolean;
 }) {
+  const storage = usePhotoStorage();
   const { t } = useI18n();
   const confirm = useConfirm();
   const [isPending, startTransition] = useTransition();
@@ -95,7 +97,7 @@ export function ShelterLogo({
 
       {canChange && (
       <div className="flex items-center gap-3">
-        <ActionButton icon={ACTION_ICONS.uploadImage} disabled={isPending} onClick={() => inputRef.current?.click()}>
+        <ActionButton icon={ACTION_ICONS.uploadImage} disabled={!storage.usable || isPending} onClick={() => inputRef.current?.click()}>
           {isPending && <PendingPuppy />}
           {isPending ? t.common.uploading : logoDriveFileId ? t.admin.website.logo.replace : t.admin.website.logo.upload}
         </ActionButton>
@@ -104,7 +106,8 @@ export function ShelterLogo({
             {t.admin.website.logo.remove}
           </ActionButton>
         )}
-        <input
+        <PhotoStorageNotice />
+        <input disabled={!storage.usable}
           ref={inputRef}
           type="file"
           accept="image/*"

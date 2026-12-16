@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { driveImageUrl } from "@/lib/google/drive-client";
+import { PhotoStorageNotice, usePhotoStorage } from "@/components/PhotoStorage";
 
 type Words = { choose: string; uploading: string; current: string; idLabel: string; remove: string; failed: string };
 
@@ -22,6 +23,7 @@ export function MerchPhotoField({
   words: Words;
   inputClass: string;
 }) {
+  const storage = usePhotoStorage();
   const [id, setId] = useState(initialId);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -58,10 +60,11 @@ export function MerchPhotoField({
       {canUpload && (
         <label className="flex flex-col">
           {words.choose}
+          <PhotoStorageNotice />
           <input
             type="file"
             accept="image/*"
-            disabled={busy}
+            disabled={!storage.usable || busy}
             onChange={(e) => {
               void onFile(e.target.files?.[0]);
               e.target.value = "";

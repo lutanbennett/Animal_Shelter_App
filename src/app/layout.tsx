@@ -16,6 +16,9 @@ import { I18nProvider } from "@/lib/i18n/I18nProvider";
 import { HydrationMark } from "./HydrationMark";
 import { loadUnitList } from "@/lib/unit-list-server";
 import { EARLY_SUBMIT_GUARD } from "@/lib/early-submit-guard";
+import { PhotoStorageProvider } from "@/components/PhotoStorage";
+import { photoStorageUsable } from "@/lib/google/photo-storage";
+import { loadPermissions } from "@/lib/permissions/load";
 import { shelterNames } from "@/lib/shelter-settings";
 import "./globals.css";
 
@@ -99,6 +102,10 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   // the HTML so the first paint is already theirs (src/lib/theme/themes.ts).
   // Signed out — the login page, the public site — is always the default.
   const user = await getCurrentUser();
+  // Upload controls are drawn disabled where the shelter's storage is not connected (#upbtn). The link to connect it follows
+  // the connection page's own Admin check, so it is asked only when it could be shown.
+  const storageUsable = await photoStorageUsable();
+  const canConnectStorage = !storageUsable && !!user && (await loadPermissions())?.isAdmin === true;
   // The shelter's own colours for its public pages (#thmcl), shelter-scoped by the request. The CSS blocks sit before the
   // dev and UAT ones, so on a test page the environment's colours still win.
   const siteTheme = await loadSiteTheme();
@@ -117,6 +124,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <HydrationMark />
         <I18nProvider locale={locale} units={units} shelterNames={names}>
           <ConfirmProvider>
+          <PhotoStorageProvider usable={storageUsable} canConnect={canConnectStorage}>
           <OfflineBanner />
           <MobileNavProvider>
             <PublicPathGate>
@@ -138,6 +146,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               <UploadCentre />
             </PublicPathGate>
           </MobileNavProvider>
+          </PhotoStorageProvider>
           </ConfirmProvider>
         </I18nProvider>
       </body>

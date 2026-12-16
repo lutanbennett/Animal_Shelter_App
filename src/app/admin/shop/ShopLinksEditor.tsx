@@ -19,6 +19,7 @@ import {
   setShopLinkShown,
   uploadShopPhotoAction,
 } from "./actions";
+import { PhotoStorageNotice, usePhotoStorage } from "@/components/PhotoStorage";
 
 const inputClass =
   "rounded border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/40";
@@ -210,6 +211,7 @@ function EntryForm({ row, friends }: { row: ShopLinkRow | null; friends?: Friend
 }
 
 function PhotoPicture({ row }: { row: ShopLinkRow }) {
+  const storage = usePhotoStorage();
   const { t } = useI18n();
   const confirm = useConfirm();
   const m = t.shop.manage;
@@ -252,7 +254,7 @@ function PhotoPicture({ row }: { row: ShopLinkRow }) {
         />
       )}
       <div className="flex flex-wrap gap-3">
-        <ActionButton compact icon={ACTION_ICONS.uploadImage} disabled={pending} onClick={() => inputRef.current?.click()}>
+        <ActionButton compact icon={ACTION_ICONS.uploadImage} disabled={!storage.usable || pending} onClick={() => inputRef.current?.click()}>
           {m.photo}
         </ActionButton>
         {row.photo_drive_file_id && (
@@ -272,7 +274,8 @@ function PhotoPicture({ row }: { row: ShopLinkRow }) {
             {m.removePhoto}
           </ActionButton>
         )}
-        <input
+        <PhotoStorageNotice />
+        <input disabled={!storage.usable}
           ref={inputRef}
           type="file"
           accept="image/*"

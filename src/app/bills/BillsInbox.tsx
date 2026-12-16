@@ -10,6 +10,7 @@ import { useI18n } from "@/lib/i18n/I18nProvider";
 import { useWriteCall } from "@/lib/use-write-form";
 import { BillForm, type FormOptions } from "./list/BillForm";
 import { rejectCard, saveCard } from "./actions";
+import { PhotoStorageNotice, usePhotoStorage } from "@/components/PhotoStorage";
 
 export type BillCard = {
   id: string;
@@ -43,6 +44,7 @@ export function BillsInbox({
   /** The bill form's pickers, only for a login that reviews (bills.all). Null draws the recorder's card. */
   options: FormOptions | null;
 }) {
+  const storage = usePhotoStorage();
   const { t } = useI18n();
   const b = t.bills.page;
   const router = useRouter();
@@ -84,10 +86,11 @@ export function BillsInbox({
           {b.waiting(cards.length)}
         </p>
         <div>
-          <ActionButton variant="primary" icon={ACTION_ICONS.uploadImage} disabled={busy} onClick={() => inputRef.current?.click()}>
+          <ActionButton variant="primary" icon={ACTION_ICONS.uploadImage} disabled={!storage.usable || busy} onClick={() => inputRef.current?.click()}>
             {progress ? b.uploading(progress.done, progress.total) : b.addBills}
           </ActionButton>
-          <input
+          <PhotoStorageNotice />
+          <input disabled={!storage.usable}
             ref={inputRef}
             type="file"
             accept="image/*,application/pdf"
@@ -207,6 +210,7 @@ function Thumb({ photo, alt }: { photo: BillCard["photos"][number] | undefined; 
 }
 
 function CardView({ card, options, onClose }: { card: BillCard; options: FormOptions | null; onClose: () => void }) {
+  const storage = usePhotoStorage();
   const { t } = useI18n();
   const b = t.bills.page;
   const router = useRouter();
@@ -276,10 +280,11 @@ function CardView({ card, options, onClose }: { card: BillCard; options: FormOpt
         ))}
       </ul>
       <div>
-        <ActionButton compact icon={ACTION_ICONS.uploadImage} disabled={adding} onClick={() => pageInput.current?.click()}>
+        <ActionButton compact icon={ACTION_ICONS.uploadImage} disabled={!storage.usable || adding} onClick={() => pageInput.current?.click()}>
           {adding ? t.common.saving : b.addPage}
         </ActionButton>
-        <input
+        <PhotoStorageNotice />
+        <input disabled={!storage.usable}
           ref={pageInput}
           type="file"
           accept="image/*,application/pdf"

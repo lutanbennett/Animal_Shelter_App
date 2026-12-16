@@ -7,6 +7,7 @@ import { ActionButton } from "@/components/ActionButton";
 import { ACTION_ICONS } from "@/components/hub-icons";
 import { uploadAttachmentFile } from "@/components/AttachmentUploader";
 import { useI18n } from "@/lib/i18n/I18nProvider";
+import { PhotoStorageNotice, usePhotoStorage } from "@/components/PhotoStorage";
 
 export type BillPhoto = { id: string; url: string; name: string; isPdf: boolean };
 
@@ -31,6 +32,7 @@ export function BillPhotosSection({
   slips?: BillPhoto[];
   canAddSlip?: boolean;
 }) {
+  const storage = usePhotoStorage();
   const { t } = useI18n();
   const p = t.bills.photo;
   const router = useRouter();
@@ -73,10 +75,11 @@ export function BillPhotosSection({
       )}
       {canAdd && (
         <div className="flex flex-wrap items-center gap-3">
-          <ActionButton compact icon={ACTION_ICONS.uploadImage} disabled={busy} onClick={() => inputRef.current?.click()}>
+          <ActionButton compact icon={ACTION_ICONS.uploadImage} disabled={!storage.usable || busy} onClick={() => inputRef.current?.click()}>
             {busy ? t.common.saving : photos.length > 0 ? p.addAnother : p.add}
           </ActionButton>
-          <input
+          <PhotoStorageNotice />
+          <input disabled={!storage.usable}
             ref={inputRef}
             type="file"
             accept="image/*,application/pdf"
@@ -112,12 +115,12 @@ export function BillPhotosSection({
           {canAddSlip && (
             <>
               <div>
-                <ActionButton compact icon={ACTION_ICONS.uploadImage} disabled={busy} onClick={() => slipRef.current?.click()}>
+                <ActionButton compact icon={ACTION_ICONS.uploadImage} disabled={!storage.usable || busy} onClick={() => slipRef.current?.click()}>
                   {busy ? t.common.saving : p.addSlip}
                 </ActionButton>
               </div>
               <p className="text-xs text-muted">{p.slipHint}</p>
-              <input
+              <input disabled={!storage.usable}
                 ref={slipRef}
                 type="file"
                 accept="image/*,application/pdf"
