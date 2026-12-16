@@ -1669,6 +1669,77 @@
    "done": "2026-12-12"
   }
  ],
+ "emhld": [
+  {
+   "id": "t1",
+   "text": "Holding area: a Drive folder per shelter under the platform's own connection and a held-file table, per shelter, with a size cap (schema PR first)",
+   "state": "buildable",
+   "since": "2026-12-16"
+  },
+  {
+   "id": "t2",
+   "text": "Bills and medical email routes: when Drive is disconnected (not never connected), check and hold the file and accept the email",
+   "state": "buildable",
+   "since": "2026-12-16",
+   "blockedBy": "emhld.t1"
+  },
+  {
+   "id": "t3",
+   "text": "Drain on reconnect: move each held file into its triage inbox once, delete the held copy only after Drive has it",
+   "state": "buildable",
+   "since": "2026-12-16",
+   "blockedBy": "emhld.t1"
+  },
+  {
+   "id": "t4",
+   "text": "Show how many files are waiting, where an Admin sees the Drive warning, and say when the holding area is full",
+   "state": "buildable",
+   "since": "2026-12-16",
+   "blockedBy": "emhld.t1"
+  },
+  {
+   "id": "t5",
+   "text": "Drive it on dev: disconnect, email a bill and a medical document, reconnect, see each arrive once",
+   "state": "buildable",
+   "since": "2026-12-16",
+   "blockedBy": "emhld.t3"
+  },
+  {
+   "id": "t6",
+   "text": "In-app uploads that end in triage (upload centre, bills inbox): enable when disconnected, hold, and say the file is waiting",
+   "state": "buildable",
+   "since": "2026-12-16",
+   "blockedBy": "emhld.t1"
+  },
+  {
+   "id": "t7",
+   "text": "Files attached to records: let a record show its file is waiting, hold it, and have the drain complete the record",
+   "state": "buildable",
+   "since": "2026-12-16",
+   "blockedBy": "emhld.t1"
+  },
+  {
+   "id": "t8",
+   "text": "Videos and reels: decide the size rule for holding them, or leave them greyed out",
+   "state": "buildable",
+   "since": "2026-12-16",
+   "blockedBy": "emhld.t1"
+  },
+  {
+   "id": "t9",
+   "text": "Banner on signed-in pages while disconnected: files are being held, contact your administrator (en and th)",
+   "state": "buildable",
+   "since": "2026-12-16",
+   "blockedBy": "emhld.t1"
+  },
+  {
+   "id": "t10",
+   "text": "Stop it being relied on: 7-day limit, held files not viewable, undismissable count and days left, daily mail to Admins, small cap",
+   "state": "buildable",
+   "since": "2026-12-16",
+   "blockedBy": "emhld.t1"
+  }
+ ],
  "drvwd": [
   {
    "id": "t1",
@@ -3306,10 +3377,10 @@
   },
   {
    "id": "t4",
-   "text": "Decide whether an origin carries a photograph and a place, or stays text and a date.",
+   "text": "ANSWERED BY LUTAN 2026-12-16: an origin carries PHOTOS AND VIDEOS. Build it on attachments, which already holds both.",
    "state": "buildable",
    "since": "2026-12-16",
-   "detail": "A rescue story is usually told with the picture of the day it happened, and the photo is already in Drive against one of the animals. Keep it out of t2's first build unless he wants it: text first, pictures once the story is being written at all. Recorded here so it is not re-derived."
+   "detail": "His words: \"the shelters get a lot of videos and photos of them catching and transporting the dogs back to the shelter\" - media of the rescue itself, which today has nowhere to go except onto one arbitrary animal's gallery. THE MECHANISM ALREADY EXISTS AND MUST BE REUSED, NOT COPIED: attachments carries media_kind ('photo' | 'video') and duration_ms since 0229, with video bytes staged through video_uploads because Drive only hands back an id once the upload finishes. 0229's own comment says why a separate table was refused - every scope and approval policy keys on attachments, and a copy is where a medical video would leak. The same reasoning applies here. ONE REAL COST TO PLAN FOR: attachments.owner_type is the enum attachment_owner_type, so 'group_origin' is an ALTER TYPE ... ADD VALUE (11 precedents, 0020 to 0525, all 'if not exists'), and an added value cannot be USED in the same migration that adds it - that is two files, which makes this the only part of #ostry needing schema at all. Approval and the public gallery follow the same path as a resident's media; decide whether the rescue video appears on the adoption page of every animal from that batch, which is the point of putting it on the origin, or only on the origin itself."
   },
   {
    "id": "t5",
@@ -3317,7 +3388,7 @@
    "state": "buildable",
    "since": "2026-12-16",
    "blockedBy": "ostry.t2",
-   "detail": "Asked for by Lutan 2026-12-16: a batch arrives with its story, and after that intake the origin is never picked again, so the list only grows. THE PATTERN ALREADY EXISTS IN THIS CODEBASE and should be copied rather than invented: suppliers and contacts carry archived_at (contacts also archived_by and archive_reason), pickers filter it out (deliveries/page.tsx line 201, bills/email/route.ts line 69), and the archived row still opens on its own hub showing 'Archived on <date>' (ContactHub.tsx line 168). Same three parts here: a column on group_origins, .is('archived_at', null) on the intake picker only, and the origin still shown wherever a resident's origin is displayed. Two things to get right: archiving must never detach the residents already pointing at it, and an archived origin must still be visible on the origins screen behind a 'show archived' toggle, as contacts does (management/contacts/page.tsx line 33), or it cannot be brought back."
+   "detail": "Asked for by Lutan 2026-12-16: a batch arrives with its story, and after that intake the origin is never picked again, so the list only grows. THE PATTERN ALREADY EXISTS IN THIS CODEBASE and should be copied rather than invented: suppliers and contacts carry archived_at (contacts also archived_by and archive_reason), pickers filter it out (deliveries/page.tsx line 201, bills/email/route.ts line 69), and the archived row still opens on its own hub showing 'Archived on <date>' (ContactHub.tsx line 168). Same three parts here: a column on group_origins, .is('archived_at', null) on the intake picker only, and the origin still shown wherever a resident's origin is displayed. Two things to get right: archiving must never detach the residents already pointing at it, and an archived origin must still be visible on the origins screen behind a 'show archived' toggle, as contacts does (management/contacts/page.tsx line 33), or it cannot be brought back. Archiving must not hide the origin's photos and videos from the residents that carry them (t4)."
   }
  ],
  "upfab": [
