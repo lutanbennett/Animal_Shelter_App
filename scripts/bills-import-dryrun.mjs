@@ -32,9 +32,11 @@ const kinds = [
   kind("materials", "Materials and equipment"), kind("cleaning_products", "Cleaning products"), kind("utilities", "Utilities"),
   ...["Water", "Electricity", "Internet", "Phone", "Gas", "Waste"].map((l) => kind(l.toLowerCase(), l, "utilities")),
   // the four the shelter must add, each "on its own": no key the code knows, so the plain form and a general bill
-  kind("vehicle_costs", "Vehicle costs"), kind("fuel", "Fuel", "vehicle_costs"), kind("vehicle_repairs", "Vehicle Repairs", "vehicle_costs"), kind("vehicle_fees", "Vehicle Fees", "vehicle_costs"), kind("police_protection", "Police Protection"), kind("other", "Other"),
+  kind("vehicle_costs", "Vehicle costs"), kind("fuel", "Fuel", "vehicle_costs"), kind("vehicle_repairs", "Vehicle Repairs", "vehicle_costs"), kind("vehicle_fees", "Vehicle Fees", "vehicle_costs"), kind("police_protection", "Police Protection"), kind("other", "Other"), kind("discount", "Discount"), kind("deposit", "Deposit"),
 ];
+const sidecar = existsSync(file + ".lines.csv") ? readLinesSidecar(readFileSync(file + ".lines.csv", "utf8"), rows.length - 1) : new Map();
 const cat = {
+  settlesDeposit: (line) => !!sidecar.get(line)?.some((l) => l.depositBill),
   kinds,
   places: names("place").map((n) => ({ id: "p:" + n, name: n })),
   accounts: names("account").map((n) => ({ id: "a:" + n, label: n, premisesId: null })),

@@ -288,8 +288,18 @@ test("a line with no money figure gets no amount, never 0", () => {
   assert.equal(itemAmount("drip 20 bags @62 = 1,240"), 1240);
 });
 
-test("lines never add up to more than the bill: a receipt with a discount off the whole keeps its lines, unpriced", () => {
-  const r = splitDescription("Kibble 2 @100 = 200; treats 1 @50 = 50; less member 25", "Food supplies", "225.00");
+test("a discount off the whole is a minus Discount line, and the items keep their figures", () => {
+  const amounts = (text, total) => splitDescription(text, "Food supplies", total)?.lines.map((l) => [l.kind ?? "", l.amount]);
+  assert.deepEqual(amounts("Kibble 2 @100 = 200; treats 1 @50 = 50; less member 25", "225.00"), [["", 200], ["", 50], ["Discount", -25]]);
+  assert.deepEqual(amounts("Kibble 2 @100 = 200; treats 1 @50 = 50; gross 250 less promo 4-for-100", "210.00"), [["", 200], ["", 50], ["Discount", -40]]);
+  assert.deepEqual(amounts("Litter 2 @99 = 198 less 8", "190.00"), [["", 198], ["Discount", -8]]);
+  // The rounding the receipt names may go either way.
+  assert.deepEqual(amounts("Kibble 2 @100 = 200; treats 1 @50 = 50; less member 25, rounding +0.50", "225.50")?.at(-1), ["Discount", -24.5]);
+  assert.deepEqual(amounts("Kibble 2 @100 = 200; treats 1 @50 = 50; less member 25 and rounding 0.50", "224.50")?.at(-1), ["Discount", -25.5]);
+});
+
+test("lines never add up to more than the bill: an overrun the receipt's words do not confirm keeps its lines, unpriced", () => {
+  const r = splitDescription("Kibble 2 @100 = 200; treats 1 @50 = 50; less member 10", "Food supplies", "225.00");
   assert.deepEqual(r.lines.map((l) => [l.description, l.amount]), [["Kibble 2 @100 = 200", null], ["treats 1 @50 = 50", null]]);
   assert.equal(r.unpriced, true);
   // Exactly the total, and short of it, both keep their figures (save_bill makes the Unallocated line for the shortfall).
@@ -554,4 +564,9 @@ test("mixed totals (#blimp t48): totalled parts are items, the unpriced rest is 
   assert.equal(lines("rice 5 @60 = 300, bleach, a gift", "Food supplies", "500.00"), null);
   // Items that add to more than the bill still lose every amount.
   assert.equal(splitDescription("rice = 300, soap = 400, bleach", "Food supplies", "500.00").unpriced, true);
+});
+
+test("convert: the discount line reaches the sidecar rows with its kind", () => {
+  const r = convert([HEAD, ["03/02/2026", "", "Food supplies", "Kibble 2 @100 = 200; cat litter 150; less discount 20", "", "330.00"]]);
+  assert.deepEqual(r.billLines[0].at(-1), { description: "Discount", amount: -20, kind: "Discount" });
 });

@@ -2783,14 +2783,14 @@
    "text": "Does a discount reduce the VAT? Line VAT will not reconcile with the printed header figure on a discounted bill until this is answered",
    "state": "buildable",
    "since": "2026-12-15",
-   "detail": "NOT ASKED FOR IN t1's SCOPE AND DELIBERATELY SEPARATED FROM IT, 2026-12-15. With a Discount line carrying no VAT, the sum of line VAT on a discounted bill will not match the VAT printed on the receipt, and save_bill reconciles those within 1 baht or 0.5 percent. So one bill in ten loses that check. THE OPTIONS, HIS ANSWER DECIDES: (a) the discount carries its own negative VAT share - correct for a Thai receipt that discounts before VAT, and it keeps the reconciliation working, but it needs bill_lines_vat_sane relaxed for the discount kind (0526:204 demands vat_amount >= 0 and <= amount, so a negative share fails twice over); (b) leave it as t1 builds it, VAT-free, and accept that the check is off for discounted bills - simpler and already true the moment t1 lands. RECOMMEND (a) eventually, because that reconciliation is what catches a mis-entered bill, but (b) is the correct starting state and nothing is broken by answering this later."
+   "detail": "NOT ASKED FOR IN t1's SCOPE AND DELIBERATELY SEPARATED FROM IT, 2026-12-15. With a Discount line carrying no VAT, the sum of line VAT on a discounted bill will not match the VAT printed on the receipt, and save_bill reconciles those within 1 baht or 0.5 percent. So one bill in ten loses that check. THE OPTIONS, HIS ANSWER DECIDES: (a) the discount carries its own negative VAT share - correct for a Thai receipt that discounts before VAT, and it keeps the reconciliation working, but it needs bill_lines_vat_sane relaxed for the discount kind (0526:204 demands vat_amount >= 0 and <= amount, so a negative share fails twice over); (b) leave it as t1 builds it, VAT-free, and accept that the check is off for discounted bills - simpler and already true the moment t1 lands. RECOMMEND (a) eventually, because that reconciliation is what catches a mis-entered bill, but (b) is the correct starting state and nothing is broken by answering this later. MEASURED 2026-12-16 (bdisc t5, rolled back on dev): a discounted bill saved with the printed VAT and no typed line VAT is REFUSED bill.vat_not_reconciled (225 baht, 25 off, printed VAT 14.72), because each item's VAT is taken on its gross price; the loader saves it by spreading the printed VAT over the items. So (b) still blocks the bill form for a discounted bill with printed VAT unless the person types each line's VAT. With no printed VAT it saves and the line VAT overstates (16.35)."
   },
   {
    "id": "t5",
    "text": "Converter and Bills Import: carry a discount as a minus line, and take a negative bill total",
-   "state": "buildable",
    "since": "2026-12-16",
-   "detail": "Found by bills-money-app. The LOADER now takes a minus on a Discount or Deposit line (lines sidecar, with a deposit_bill column naming an earlier row or a bill id). Measured before: the sidecar refused any minus ('is not an amount') and the import file's own amount column refuses one too (amountInvalid), so a discounted bill could only load as its gross figure. Still open: (1) the converter that writes the sidecar must emit the discount as a negative line; (2) src/lib/bills/import.ts amount regex still refuses a negative bill total, so a refund bill cannot be loaded or imported; (3) VAT stays null on a discount line until t4 is answered."
+   "detail": "Found by bills-money-app. The LOADER now takes a minus on a Discount or Deposit line (lines sidecar, with a deposit_bill column naming an earlier row or a bill id). Measured before: the sidecar refused any minus ('is not an amount') and the import file's own amount column refuses one too (amountInvalid), so a discounted bill could only load as its gross figure. Still open: (1) the converter that writes the sidecar must emit the discount as a negative line; (2) src/lib/bills/import.ts amount regex still refuses a negative bill total, so a refund bill cannot be loaded or imported; (3) VAT stays null on a discount line until t4 is answered.",
+   "done": "2026-12-16"
   }
  ],
  "bdpst": [
@@ -2893,6 +2893,39 @@
    "text": "Run the production load from the main checkout once Lutan has saved the Director's files where it reads them",
    "state": "buildable",
    "since": "2026-12-16"
+  }
+ ],
+ "pistb": [
+  {
+   "id": "t1",
+   "text": "Where does .env.deploy.production exist besides the dev PC and the home Pi? Answer this before buying anything - it is the real gap and it may not need a Pi",
+   "state": "buildable",
+   "since": "2026-12-16",
+   "detail": "MEASURED 2026-12-16: the file is on the dev PC and copied to the home Pi (docs/pi-hosting.md:42), both in the same house, and NO document covers losing the dev machine. WITHOUT IT NOBODY CAN DEPLOY, ROTATE A KEY OR REBUILD THE SITE. The backup encryption key already has proper custody (AES hardware USB plus Apple Keychain, settled 2026-10-02) - THIS FILE DOES NOT, and the two are not the same thing. IT MAY NEED NO HARDWARE AT ALL: a copy on the same hardware key beside the backup key would close it for nothing, and would still be needed even with a shelter Pi. ANSWER THIS FIRST, because if it is the real worry then a Pi is an expensive way to solve it. Then write what is missing into pi-hosting.md as a 'the dev machine is gone' section, since the runbook assumes the PC exists on every line."
+  },
+  {
+   "id": "t2",
+   "text": "Build it as a BLANK SLATE with Meshnet only - the build is pushed at disaster time and wiped when the primary is back",
+   "state": "buildable",
+   "since": "2026-12-16",
+   "blockedBy": "pistb.t1",
+   "detail": "LUTAN'S DESIGN, 2026-12-16, AND IT SUPERSEDES THE WARM-STANDBY SHAPE RECORDED HERE FIRST: 'the pi sits as a blank slate with meshnet installed, if there is a disaster we push the build over meshnet to the pi and then repoint cloudflare, what this means is the pi has nothing on it unless it's live and reduces the risks of keys sitting on an idle machine in the middle of the shelter. Once the primary is back up we clear the shelter pi'. IT IS BETTER THAN THE WARM STANDBY ON THE THING THAT MATTERS MOST - no secrets at rest on a machine nobody supervises - and 'clear it afterwards' is right: the machine is only sensitive while it is live. It also removes the deploy-to-both change, which was the warm standby's one piece of software work, and removes the six-months-behind failure mode entirely. STILL NOT A TUNNEL REPLICA, for the same reason as before. THE DEPENDENCY HIS OWN SCENARIO DESTROYS, AND IT IS WHY t1 IS NOW LOAD-BEARING RATHER THAN MERELY WISE: pushing the build over Meshnet needs the dev PC, or at least .env.deploy.production, which exists only on that PC and the home Pi - both in the house the scenario sets on fire. With that file off-site the path is clean (new laptop, clone from GitHub, restore the file, push over Meshnet); without it a blank Pi is a brick. SO THE PI PURCHASE WAITS BEHIND t1, not the other way round. ONE REFINEMENT THAT KEEPS HIS SECURITY PROPERTY WHOLE: a truly blank Pi means installing the OS, Node and cloudflared, then cloning and building, likely a couple of hours and most of it building on a Pi. A PREPARED BUT EMPTY Pi - OS, Node, cloudflared, Meshnet joined, and NO keys, NO env file, NO application - has exactly the same property, since nothing on it is sensitive, and cuts recovery from hours to minutes. The thing being protected against is keys sitting in a shelter, not software sitting there. THE CLOUDFLARE SIDE IS SMALL: the site points at a tunnel hostname (pi.lannacare.org), so recovery is pointing that name at a new tunnel - one command, no Worker change, nothing to reconfigure in the app; creating the tunnel needs him signed in to Cloudflare, which prints a link he can open from anywhere."
+  },
+  {
+   "id": "t3",
+   "text": "Drill the whole provisioning path, then wipe it - under the blank-slate design the untested part is the rebuild, not the switchover",
+   "state": "buildable",
+   "since": "2026-12-16",
+   "blockedBy": "pistb.t2",
+   "detail": "The power-pull drill on the home Pi (#f1wp1, 2026-11-01) is the precedent and showed its worth - it is where the expected cloudflared start-failure after an abrupt cut was found. A standby is the easiest thing in the system to let rot, because nothing fails when it does. The drill is: activate the shelter Pi, confirm the site is served by it, confirm it is on the release main is on, put it back. RECORD THE MACHINE LOAD AND THE DATE, as every reading here must be dated to mean anything. MORE IMPORTANT UNDER THE BLANK-SLATE DESIGN, NOT LESS, 2026-12-16: with a warm standby the untested step was the switchover; with a blank slate the whole provisioning path is untested - OS, Node, cloudflared, clone, env file, build, tunnel, DNS. TIME IT, because the answer decides whether the prepared-but-empty refinement in t2 is worth it, and nobody knows today how long a from-scratch build takes on a Pi 5. THE DRILL LEAVES NO RESIDUE, which is the point of his design: run it, serve from it, confirm the release, then wipe it."
+  },
+  {
+   "id": "t4",
+   "text": "Where the shelter Pi physically sits - mostly answered by the blank-slate design, but not entirely",
+   "state": "director",
+   "since": "2026-12-16",
+   "blockedBy": "pistb.t2",
+   "detail": "A standby holds the production environment because it must to serve at all, so it is as sensitive as the home Pi while sitting in a building with people coming and going. The home Pi's security is partly 'it is in Lutan's house' and that does not transfer. Not a blocker and not a reason against buying it - a decision to take deliberately rather than discover: a locked cupboard, disk encryption, who can reach it. It is the Director's building, which is why it is hers. MOSTLY ANSWERED BY THE BLANK-SLATE DESIGN, 2026-12-16: an empty Pi holds nothing worth taking, so the disk-encryption and who-can-reach-it questions largely fall away. WHAT IS LEFT IS NARROWER AND STILL HERS: while it IS live it holds the full production environment, in her building, and that is exactly when nobody is thinking about physical access because they are dealing with a disaster. So the question becomes what happens to it DURING an activation and who confirms it was wiped afterwards - his 'once the primary is back up we clear the shelter pi' is the right instruction and needs someone named to do it, or it is the step that gets forgotten once the emergency passes."
   }
  ]
 }
