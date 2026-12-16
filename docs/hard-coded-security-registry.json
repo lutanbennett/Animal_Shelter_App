@@ -175,6 +175,16 @@
   ],
   "serviceRoleSites": [
     {
+      "file": "src/app/api/bills/email/route.ts",
+      "for": "Bills by email (#vmail): files the attachments of a message sent to bills.<shelter key>@ as cards in the Bills inbox, and records a refusal it cannot file. Creates no bill.",
+      "guard": "Refuses any call without the service-role key as a bearer token (timing-safe) before reading the body; every row it touches carries the shelter id the Worker sent. Grants nothing to a login."
+    },
+    {
+      "file": "worker/bills-email.mjs",
+      "for": "Looks up shelters.key to turn the address bills.<key>@ into a shelter id, then calls the app's /api/bills/email route.",
+      "guard": "Only reads an id, only for a message Cloudflare Email Routing handed to this Worker, and only for an address of the bills.<key> shape. Writes nothing itself and grants nothing."
+    },
+    {
       "file": "src/lib/onboarding/facts.ts",
       "for": "Setup page and Admin's home banner (#onbwz): whether each setup step has anything in it for the acting shelter, and the shared card catalogue's grants for the proposed roles.",
       "guard": "Called only after requireAnyPageIn(\"settings\") on /admin/setup, or for perms.isAdmin on /my. Every shelter read names actingShelterId(); only done/not done leaves it. Writes nothing and grants nothing."

@@ -63,3 +63,16 @@ export async function rejectCard(cardId: string, reason: string, requestId: stri
     return { ok: true };
   });
 }
+
+/** A refused email has been seen and dealt with: stamp it so it stops showing. Asks bills.all, the card that reads the list (0543). */
+export async function dismissEmailRefusal(id: string, requestId: string | null): Promise<ActionResult> {
+  return wrapped("bills.dismissEmailRefusal", requestId, async (t) => {
+    if (!can(await loadPermissions(), "bills.all")) return { ok: false, error: t.bills.errors.notAuthorized };
+    const supabase = await createClient();
+    const { error, count } = await supabase.from("bills_email_refusals").update({ dismissed_at: new Date().toISOString() }, { count: "exact" }).eq("id", id);
+    if (error) return { ok: false, error: `${t.bills.errors.failed}: ${error.message}` };
+    if (!count) return { ok: false, error: t.bills.errors.gone };
+    revalidatePath("/bills");
+    return { ok: true };
+  });
+}
