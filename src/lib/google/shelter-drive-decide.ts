@@ -124,3 +124,12 @@ export function liveReconnectAction(recordedFolderId: string | null | undefined,
   if (!recordedFolderId?.trim()) return "make";
   return tokenCanOpenIt ? "reuse" : "refuse";
 }
+
+/**
+ * Has this shelter NEVER connected photo storage (#upbtn)? The same two facts decideCredentials() reads, answered without a throw
+ * and without asking Google. A connection that exists but is broken (a revoked token, an unreadable or incomplete row) answers
+ * false: that is only known on use, and whether it should disable the controls too is #upbtn t3, not decided here.
+ */
+export function neverConnected(row: Pick<DriveCredentialRow, "staged"> | null, usesEnvironment: boolean | null | undefined): boolean {
+  return (!row || !!row.staged) && usesEnvironment !== true;
+}

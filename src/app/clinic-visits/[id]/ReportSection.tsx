@@ -14,6 +14,7 @@ import { driveImageUrl } from "@/lib/google/drive-client";
 import { removeVisitReport } from "./report-actions";
 import { WRITE_REQUEST_FIELD } from "@/lib/write-requests";
 import { useWriteCall } from "@/lib/use-write-form";
+import { PhotoStorageNotice, usePhotoStorage } from "@/components/PhotoStorage";
 
 export type ReportPage = { id: string; driveFileId: string; name: string; isPdf: boolean; caption: string | null };
 
@@ -32,6 +33,7 @@ export function ReportSection({
   defaultDate: string;
   canEdit: boolean;
 }) {
+  const storage = usePhotoStorage();
   const { t } = useI18n();
   const r = t.vetVisits.record.reports;
   const router = useRouter();
@@ -130,11 +132,12 @@ export function ReportSection({
             <input type="text" value={note} maxLength={500} onChange={(e) => setNote(e.target.value)} className="min-h-11 rounded border border-border bg-surface px-2" />
           </label>
           <div>
-            <ActionButton compact icon={ACTION_ICONS.uploadImage} disabled={busy} onClick={() => inputRef.current?.click()}>
+            <ActionButton compact icon={ACTION_ICONS.uploadImage} disabled={!storage.usable || busy} onClick={() => inputRef.current?.click()}>
               {busy ? t.common.saving : pages.length > 0 ? r.addAnother : r.add}
             </ActionButton>
           </div>
-          <input
+          <PhotoStorageNotice />
+          <input disabled={!storage.usable}
             ref={inputRef}
             type="file"
             accept="image/*,application/pdf"

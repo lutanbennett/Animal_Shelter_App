@@ -13,6 +13,7 @@ import { VIDEO_MIME_TYPES } from "@/lib/uploads/limits";
 import { uploadAdopterVideo } from "@/lib/uploads/resumable-video";
 import { uploadResidentPhoto } from "@/components/PhotoUploader";
 import { sendAdopterUpdate } from "./actions";
+import { PhotoStorageNotice, usePhotoStorage } from "@/components/PhotoStorage";
 
 type FileItem = {
   key: string;
@@ -28,6 +29,7 @@ const isVideo = (f: File) => VIDEO_MIME_TYPES.has(f.type);
 
 /** The one control on the page. It is drawn only for a resident adopter_residents() returned, the card-free scope its action asks again. */
 export function AdopterUpdateForm({ residentId }: { residentId: string }) {
+  const storage = usePhotoStorage();
   const { t } = useI18n();
   const a = t.adopterUpdate;
   const router = useRouter();
@@ -145,12 +147,13 @@ export function AdopterUpdateForm({ residentId }: { residentId: string }) {
       />
 
       <label className="text-sm font-medium text-foreground" htmlFor={`files-${residentId}`}>{a.media.label}</label>
+      <PhotoStorageNotice />
       <input
         id={`files-${residentId}`}
         type="file"
         accept="image/*,video/mp4,video/quicktime"
         multiple
-        disabled={busy}
+        disabled={!storage.usable || busy}
         onChange={(ev) => {
           addFiles(ev.target.files);
           ev.target.value = "";

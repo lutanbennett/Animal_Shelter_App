@@ -13,11 +13,13 @@ import { WRITE_REQUEST_FIELD } from "@/lib/write-requests";
 import { PendingPuppy } from "@/components/PuppyLoader";
 import { runUploadAction } from "@/lib/uploads/run-upload-action";
 import { deleteGalleryPhoto, moveGalleryPhoto, uploadGalleryPhoto } from "./actions";
+import { PhotoStorageNotice, usePhotoStorage } from "@/components/PhotoStorage";
 
 export type GalleryPhotoRow = { id: string; drive_file_id: string; alt: string };
 
 /** canEdit: whether this login holds website.gallery; without it the strip is shown, with no way to change it. */
 export function GalleryPhotos({ photos, canEdit }: { photos: GalleryPhotoRow[]; canEdit: boolean }) {
+  const storage = usePhotoStorage();
   const { t } = useI18n();
   const confirm = useConfirm();
   const [isPending, startTransition] = useTransition();
@@ -133,7 +135,8 @@ export function GalleryPhotos({ photos, canEdit }: { photos: GalleryPhotoRow[]; 
 
       {canEdit && (
         <div className="flex flex-col gap-3">
-          <input
+          <PhotoStorageNotice />
+          <input disabled={!storage.usable}
             ref={inputRef}
             type="file"
             accept="image/*"
@@ -146,7 +149,7 @@ export function GalleryPhotos({ photos, canEdit }: { photos: GalleryPhotoRow[]; 
           />
           {!chosen ? (
             <div>
-              <ActionButton icon={ACTION_ICONS.uploadImage} disabled={isPending} onClick={() => inputRef.current?.click()}>
+              <ActionButton icon={ACTION_ICONS.uploadImage} disabled={!storage.usable || isPending} onClick={() => inputRef.current?.click()}>
                 {t.admin.website.gallery.addPhoto}
               </ActionButton>
             </div>

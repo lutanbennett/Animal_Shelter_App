@@ -37,6 +37,7 @@ import type { ActionResult } from "@/lib/action-result";
 import { OptionalDateInput } from "@/components/OptionalDateInput";
 import { ActionButton } from "@/components/ActionButton";
 import { ACTION_ICONS } from "@/components/hub-icons";
+import { PhotoStorageNotice, usePhotoStorage } from "@/components/PhotoStorage";
 
 const inputClass =
   "w-full rounded border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary";
@@ -94,6 +95,7 @@ export function ShelterFriendCard({
   map: AddressMap | null;
   translations: Partial<Record<"blurb" | "help_kind" | "discount_note", TranslationRow>>;
 }) {
+  const storage = usePhotoStorage();
   const { t, locale } = useI18n();
   const confirm = useConfirm();
   const router = useRouter();
@@ -381,7 +383,7 @@ export function ShelterFriendCard({
               </div>
               <ActionButton
                 icon={ACTION_ICONS.uploadImage}
-                disabled={isPending}
+                disabled={!storage.usable || isPending}
                 onClick={() => logoInput.current?.click()}
               >
                 {isPending && <PendingPuppy />}
@@ -401,7 +403,8 @@ export function ShelterFriendCard({
                   {c.removeLogo}
                 </ActionButton>
               )}
-              <input
+              <PhotoStorageNotice />
+              <input disabled={!storage.usable}
                 ref={logoInput}
                 type="file"
                 accept="image/*"

@@ -1,6 +1,7 @@
+import { cache } from "react";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { actingShelterId } from "@/lib/supabase/acting-shelter";
-import { decideCredentials, fromEnv, type DriveCredentials, type DriveCredentialRow } from "./shelter-drive-decide";
+import { decideCredentials, fromEnv, neverConnected, type DriveCredentials, type DriveCredentialRow } from "./shelter-drive-decide";
 export { credentialsFromRow, decideCredentials, type DriveCredentials, type DriveCredentialRow } from "./shelter-drive-decide";
 
 /**
@@ -37,3 +38,20 @@ export async function resolveDriveCredentials(): Promise<DriveCredentials> {
   const { data: shelter } = await db.from("shelters").select("uses_environment_google").eq("id", shelterId).maybeSingle();
   return decideCredentials((row as DriveCredentialRow | null) ?? null, shelter?.uses_environment_google as boolean | undefined);
 }
+
+/**
+ * Is photo storage usable for the shelter being served (#upbtn)? Resolved once per request, for the upload controls; it only
+ * reports a precondition and grants nothing, and every upload still goes through resolveDriveCredentials(). False only when the
+ * shelter is KNOWN never to have connected: no shelter or a failed read answers true, so a passing fault does not grey out the app.
+ */
+export const photoStorageUsable = cache(async (): Promise<boolean> => {
+  const shelterId = await actingShelterId();
+  if (!shelterId) return true;
+  const db = createAdminClient({ shelterId });
+  const [row, shelter] = await Promise.all([
+    db.from("shelter_drive_credentials").select("staged").eq("shelter_id", shelterId).maybeSingle(),
+    db.from("shelters").select("uses_environment_google").eq("id", shelterId).maybeSingle(),
+  ]);
+  if (row.error || shelter.error) return true;
+  return !neverConnected(row.data as Pick<DriveCredentialRow, "staged"> | null, shelter.data?.uses_environment_google as boolean | undefined);
+});

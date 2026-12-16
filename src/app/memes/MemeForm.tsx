@@ -14,6 +14,7 @@ import { MAX_UPLOAD_BYTES } from "@/lib/uploads/limits";
 import { runUploadAction } from "@/lib/uploads/run-upload-action";
 import { checkMemeFields, MEME_CAPTION_MAX, MEME_TITLE_MAX, type MemeFields } from "@/lib/memes/form";
 import { createMeme, updateMeme } from "./actions";
+import { PhotoStorageNotice, usePhotoStorage } from "@/components/PhotoStorage";
 
 const inputClass =
   "min-h-11 w-full rounded border border-border bg-background px-3 py-2 text-base text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/40 sm:text-sm";
@@ -42,6 +43,7 @@ export function MemeForm({
   /** Why the list is empty: none on file, or this login's cards cannot see them. */
   residentsEmptyNote?: string;
 }) {
+  const storage = usePhotoStorage();
   const { t } = useI18n();
   // One per action (use-write-form.ts): a kept create id must never reach the update.
   const createWrite = useWriteCall();
@@ -123,7 +125,8 @@ export function MemeForm({
           {shownImage && (
             <img src={shownImage} alt="" className="max-h-80 w-full rounded border border-border object-contain bg-surface-hover" />
           )}
-          <input
+          <PhotoStorageNotice />
+          <input disabled={!storage.usable}
             ref={fileInput}
             type="file"
             name="file"
@@ -131,7 +134,7 @@ export function MemeForm({
             className="sr-only"
             onChange={(e) => pick(e.target.files?.[0] ?? null)}
           />
-          <ActionButton icon={ACTION_ICONS.uploadImage} onClick={() => fileInput.current?.click()} disabled={pending}>
+          <ActionButton icon={ACTION_ICONS.uploadImage} onClick={() => fileInput.current?.click()} disabled={!storage.usable || pending}>
             {file ? f.changeImage : f.chooseImage}
           </ActionButton>
           {file && <span className="text-sm text-foreground">{file.name}</span>}

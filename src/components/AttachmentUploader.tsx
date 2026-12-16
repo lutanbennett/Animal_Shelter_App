@@ -7,6 +7,7 @@ import { ACTION_ICONS } from "@/components/hub-icons";
 import { RowActionButton } from "@/components/RowAction";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
+import { PhotoStorageNotice, usePhotoStorage } from "@/components/PhotoStorage";
 
 type UploadStatus = "queued" | "uploading" | "done" | "error";
 
@@ -104,6 +105,7 @@ export function AttachmentUploader({
   hint: string;
   onUploaded?: (attachment: UploadedAttachment) => void;
 }) {
+  const storage = usePhotoStorage();
   const { t } = useI18n();
   const [queue, setQueue] = useState<QueueItem[]>([]);
   const [dragActive, setDragActive] = useState(false);
@@ -193,7 +195,8 @@ export function AttachmentUploader({
       >
         <span className="text-sm font-medium text-foreground">{dropHere}</span>
         <span className="text-xs text-muted">{hint}</span>
-        <input
+        <PhotoStorageNotice />
+        <input disabled={!storage.usable}
           ref={inputRef}
           type="file"
           accept="image/*,application/pdf"

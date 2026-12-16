@@ -15,6 +15,7 @@ import { addVatOffer, lineVat, vatReconciles } from "@/lib/bills/vat";
 import { kindsForSupplier, lineShape, vatPreset, type EntryKind } from "@/lib/bills/entry";
 import { LookalikeWarning } from "../LookalikeWarning";
 import { findLookalikeBills, saveBill, type BillInput, type LineInput, type Lookalike } from "./actions";
+import { PhotoStorageNotice, usePhotoStorage } from "@/components/PhotoStorage";
 
 const inputClass =
   "w-full rounded border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/40";
@@ -76,6 +77,7 @@ const cents = (n: number) => Math.round(n * 100) / 100;
  * with bills.correct: the two activities saveBill and save_bill() ask.
  */
 export function BillForm({ options, initial, onDone, cardId, fromVisit }: { options: FormOptions; initial?: BillInput; onDone?: () => void; /** A waiting card being finalised: the bill takes its photos. */ cardId?: string; /** Entering the bill for this vet visit: the invoice is chosen here and filed on the new bill. */ fromVisit?: string }) {
+  const storage = usePhotoStorage();
   const { t, locale } = useI18n();
   const b = t.bills.entry;
   const u = t.bills.utilities;
@@ -403,7 +405,8 @@ export function BillForm({ options, initial, onDone, cardId, fromVisit }: { opti
       {fromVisit && !savedForVisit && (
         <label className={labelClass}>
           {b.invoiceFile}
-          <input name="bill-files" type="file" accept="image/*,application/pdf" multiple onChange={(e) => setFiles(Array.from(e.target.files ?? []))} className={inputClass} />
+          <PhotoStorageNotice />
+          <input disabled={!storage.usable} name="bill-files" type="file" accept="image/*,application/pdf" multiple onChange={(e) => setFiles(Array.from(e.target.files ?? []))} className={inputClass} />
         </label>
       )}
       <div className="flex flex-wrap gap-2">

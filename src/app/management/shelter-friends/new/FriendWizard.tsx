@@ -23,6 +23,7 @@ import { runUploadAction } from "@/lib/uploads/run-upload-action";
 import { addShelterFriend, uploadFriendLogo, type WizardContact } from "../actions";
 import { ReviewSummary, WizardNav, WizardProgress, type ReviewGroup } from "@/app/residents/new/WizardChrome";
 import { FRIEND_REVIEW_STEP, FRIEND_STEPS } from "./steps";
+import { PhotoStorageNotice, usePhotoStorage } from "@/components/PhotoStorage";
 
 const inputClass =
   "w-full rounded border border-border bg-surface px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/40";
@@ -178,6 +179,7 @@ function FriendWizardForm({
   /** suppliers.directory at edit: whether a new business may be typed as a Supplier. Defaults to false, so a caller that forgets offers nothing. */
   canAddSupplier?: boolean;
 }) {
+  const storage = usePhotoStorage();
   const { t, locale } = useI18n();
   const w = t.shelterFriends.wizard;
   const card = t.shelterFriends.card;
@@ -787,7 +789,7 @@ function FriendWizardForm({
                   <span className="text-xs text-muted">{card.noLogo}</span>
                 )}
               </div>
-              <button type="button" onClick={() => logoInput.current?.click()} className={buttonClass}>
+              <button disabled={!storage.usable} type="button" onClick={() => logoInput.current?.click()} className={buttonClass}>
                 <ACTION_ICONS.uploadImage aria-hidden="true" className="h-4 w-4" />
                 {logo ? w.links.replaceLogo : w.links.chooseLogo}
               </button>
@@ -804,7 +806,8 @@ function FriendWizardForm({
                   {w.links.removeLogo}
                 </button>
               )}
-              <input
+              <PhotoStorageNotice />
+              <input disabled={!storage.usable}
                 ref={logoInput}
                 type="file"
                 accept="image/*"

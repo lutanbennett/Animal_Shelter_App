@@ -16,6 +16,7 @@ import { MAX_VIDEO_BYTES, VIDEO_MIME_TYPES } from "@/lib/uploads/limits";
 import { uploadReelVideo } from "@/lib/uploads/resumable-video";
 import { checkReelFields, REEL_DESCRIPTION_MAX } from "@/lib/reels/form";
 import { updateReel } from "./actions";
+import { PhotoStorageNotice, usePhotoStorage } from "@/components/PhotoStorage";
 
 const inputClass =
   "min-h-11 w-full rounded border border-border bg-background px-3 py-2 text-base text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/40 sm:text-sm";
@@ -56,6 +57,7 @@ export function ReelForm({
   today: string;
   canTag: boolean;
 }) {
+  const storage = usePhotoStorage();
   const { t } = useI18n();
   const f = t.reels.form;
   const router = useRouter();
@@ -186,7 +188,8 @@ export function ReelForm({
       {mode === "new" && (
         <div className="flex flex-col gap-2">
           <span className={labelClass}>{f.video}</span>
-          <input
+          <PhotoStorageNotice />
+          <input disabled={!storage.usable}
             ref={fileInput}
             type="file"
             name="file"
@@ -208,7 +211,7 @@ export function ReelForm({
             }}
           />
           <span className={hintClass}>{f.pickerHint}</span>
-          <ActionButton icon={Film} onClick={() => fileInput.current?.click()} disabled={pending}>
+          <ActionButton icon={Film} onClick={() => fileInput.current?.click()} disabled={!storage.usable || pending}>
             {items.length ? f.addMoreVideos : f.chooseVideo}
           </ActionButton>
           {items.length > 0 && (

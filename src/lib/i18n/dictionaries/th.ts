@@ -24,6 +24,8 @@ const th: Dictionary = {
     scrollForward: "เลื่อนไปข้างหน้า",
     creating: "กำลังสร้าง...",
     uploading: "กำลังอัปโหลด...",
+    photoStorageOff: "ยังไม่ได้ตั้งค่าที่เก็บรูปภาพ จึงยังเพิ่มไฟล์ไม่ได้",
+    photoStorageConnect: "ตั้งค่าที่เก็บรูปภาพ",
     loading: "กำลังโหลด…",
     add: "เพิ่ม",
     addMore: "เพิ่มเติม",

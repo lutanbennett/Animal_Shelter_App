@@ -13,6 +13,7 @@ import {
 } from "@/lib/website-updates/limits";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { WRITE_REQUEST_FIELD, newWriteRequestId } from "@/lib/write-requests";
+import { PhotoStorageNotice, usePhotoStorage } from "@/components/PhotoStorage";
 
 const input = "w-full rounded-lg border border-border bg-surface px-3 py-2 text-foreground";
 
@@ -34,6 +35,7 @@ export function WebsiteUpdateForm({
   /** Which page they pressed it on. A hint for whoever vets it, checked on the server and never a decision. */
   fromResidentId?: string;
 }) {
+  const storage = usePhotoStorage();
   // The dictionary is read here, not passed in: it carries functions, which a Server Component may not hand a Client one.
   const { t } = useI18n();
   const w = t.websiteUpdate;
@@ -139,7 +141,8 @@ export function WebsiteUpdateForm({
       <div className="flex flex-col gap-2">
         <label className="flex flex-col gap-1 text-sm text-foreground">
           {w.media.label}
-          <input
+          <PhotoStorageNotice />
+          <input disabled={!storage.usable}
             ref={picker}
             type="file"
             accept="image/jpeg,image/png,image/webp,image/heic,image/heif"

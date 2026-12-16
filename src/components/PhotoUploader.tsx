@@ -14,6 +14,7 @@ import { todayIso } from "@/lib/format";
 import { DateInput } from "@/components/DateInput";
 import { uploadResidentVideo } from "@/lib/uploads/resumable-video";
 import { MAX_VIDEO_BYTES, VIDEO_MIME_TYPES } from "@/lib/uploads/limits";
+import { PhotoStorageNotice, usePhotoStorage } from "@/components/PhotoStorage";
 
 type UploadStatus = "queued" | "uploading" | "done" | "error";
 
@@ -110,6 +111,7 @@ export function PhotoUploader({
    */
   categories?: readonly PhotoCategory[];
 }) {
+  const storage = usePhotoStorage();
   const router = useRouter();
   const { t } = useI18n();
   const [queue, setQueue] = useState<QueueItem[]>([]);
@@ -304,13 +306,14 @@ export function PhotoUploader({
           {t.photos.uploader.multipleHint}
         </span>
         <span className="text-xs text-muted">{t.photos.videos.hint}</span>
+        <PhotoStorageNotice />
         <input
           ref={inputRef}
           type="file"
           accept="image/*,video/mp4,video/quicktime"
           multiple
           hidden
-          disabled={!canUpload}
+          disabled={!storage.usable || !canUpload}
           onChange={(e) => {
             addFiles(e.target.files);
             e.target.value = "";

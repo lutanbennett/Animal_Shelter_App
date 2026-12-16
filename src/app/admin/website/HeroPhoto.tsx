@@ -12,6 +12,7 @@ import { WRITE_REQUEST_FIELD } from "@/lib/write-requests";
 import { PendingPuppy } from "@/components/PuppyLoader";
 import { runUploadAction } from "@/lib/uploads/run-upload-action";
 import { removeHeroPhoto, uploadHeroPhoto } from "./actions";
+import { PhotoStorageNotice, usePhotoStorage } from "@/components/PhotoStorage";
 
 export function HeroPhoto({
   heroDriveFileId,
@@ -21,6 +22,7 @@ export function HeroPhoto({
   /** can(perms, "website.gallery"), the activity uploadHeroPhoto / removeHeroPhoto ask. Off unless the caller says so. */
   canChange?: boolean;
 }) {
+  const storage = usePhotoStorage();
   const { t } = useI18n();
   const confirm = useConfirm();
   const [isPending, startTransition] = useTransition();
@@ -89,7 +91,7 @@ export function HeroPhoto({
 
       {canChange && (
       <div className="flex items-center gap-3">
-        <ActionButton icon={ACTION_ICONS.uploadImage} disabled={isPending} onClick={() => inputRef.current?.click()}>
+        <ActionButton icon={ACTION_ICONS.uploadImage} disabled={!storage.usable || isPending} onClick={() => inputRef.current?.click()}>
           {isPending && <PendingPuppy />}
           {isPending ? t.common.uploading : t.admin.website.hero.replace}
         </ActionButton>
@@ -98,7 +100,8 @@ export function HeroPhoto({
             {t.admin.website.hero.remove}
           </ActionButton>
         )}
-        <input
+        <PhotoStorageNotice />
+        <input disabled={!storage.usable}
           ref={inputRef}
           type="file"
           accept="image/*"

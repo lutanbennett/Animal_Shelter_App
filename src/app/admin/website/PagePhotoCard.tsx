@@ -13,6 +13,7 @@ import { PendingPuppy } from "@/components/PuppyLoader";
 import type { PagePhotoSlug } from "@/lib/site/pages";
 import { runUploadAction } from "@/lib/uploads/run-upload-action";
 import { removePagePhoto, savePagePhotoAlt, uploadPagePhoto } from "./actions";
+import { PhotoStorageNotice, usePhotoStorage } from "@/components/PhotoStorage";
 
 export type PagePhoto = { fileId: string | null; alt: string | null; altTh: string | null };
 
@@ -36,6 +37,7 @@ export function PagePhotoCard({
   photo: PagePhoto;
   canEdit?: boolean;
 }) {
+  const storage = usePhotoStorage();
   const { t } = useI18n();
   const p = t.admin.website.pagePhotos;
   const confirm = useConfirm();
@@ -109,7 +111,7 @@ export function PagePhotoCard({
 
       {canEdit && (
         <div className="flex flex-wrap items-center gap-3">
-          <ActionButton icon={ACTION_ICONS.uploadImage} disabled={isPending} onClick={() => inputRef.current?.click()}>
+          <ActionButton icon={ACTION_ICONS.uploadImage} disabled={!storage.usable || isPending} onClick={() => inputRef.current?.click()}>
             {isPending && <PendingPuppy />}
             {isPending ? t.common.uploading : p.replace}
           </ActionButton>
@@ -118,7 +120,8 @@ export function PagePhotoCard({
               {p.remove}
             </ActionButton>
           )}
-          <input
+          <PhotoStorageNotice />
+          <input disabled={!storage.usable}
             ref={inputRef}
             type="file"
             accept="image/*"

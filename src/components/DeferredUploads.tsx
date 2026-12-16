@@ -10,6 +10,7 @@ import { RowActionButton } from "@/components/RowAction";
 import { FileTypeIcon } from "@/components/FileTypeIcon";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { fileKind } from "@/lib/uploads/file-kind";
+import { PhotoStorageNotice, usePhotoStorage } from "@/components/PhotoStorage";
 
 export type PendingFile = {
   key: string;
@@ -130,6 +131,7 @@ export function FileDropZone({
   onFiles: (list: FileList | null) => void;
   inputRef?: RefObject<HTMLInputElement | null>;
 }) {
+  const storage = usePhotoStorage();
   const ownRef = useRef<HTMLInputElement>(null);
   const ref = inputRef ?? ownRef;
   const [dragActive, setDragActive] = useState(false);
@@ -156,7 +158,8 @@ export function FileDropZone({
       <Camera aria-hidden="true" className="h-6 w-6 text-muted" />
       <span className="text-sm font-medium text-foreground">{label}</span>
       <span className="text-xs text-muted">{hint}</span>
-      <input
+      <PhotoStorageNotice />
+      <input disabled={!storage.usable}
         ref={ref}
         type="file"
         accept="image/*,application/pdf"

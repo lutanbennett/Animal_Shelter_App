@@ -14,6 +14,7 @@ import type { EnclosureChoices } from "@/lib/photos/pending";
 import { EnclosureChooser, type PickedEnclosure } from "./EnclosureChooser";
 import { uploadPendingPhoto } from "./uploadPending";
 import type { PhotoCategory } from "@/lib/google/drive-client";
+import { PhotoStorageNotice, usePhotoStorage } from "@/components/PhotoStorage";
 
 type Status = "saving" | "saved" | "failed";
 
@@ -100,6 +101,7 @@ export function AddPhotosFlow({
   /** The login may file a photo with no resident and no place: the activity /api/photos/pending asks, read there. */
   mayStoreForLater: boolean;
 }) {
+  const storage = usePhotoStorage();
   const { t, locale } = useI18n();
   const a = t.addPhotos;
   const [photos, setPhotos] = useState<Photo[]>([]);
@@ -371,15 +373,16 @@ export function AddPhotosFlow({
   return (
     <div className="flex flex-col gap-4">
       <div className="grid grid-cols-2 gap-3">
-        <button type="button" onClick={() => cameraRef.current?.click()} className={button}>
+        <button disabled={!storage.usable} type="button" onClick={() => cameraRef.current?.click()} className={button}>
           <Camera aria-hidden className="h-10 w-10" />
           <span className="text-center text-lg font-semibold leading-tight">{a.take}</span>
         </button>
-        <button type="button" onClick={() => galleryRef.current?.click()} className={button}>
+        <button disabled={!storage.usable} type="button" onClick={() => galleryRef.current?.click()} className={button}>
           <ImagePlus aria-hidden className="h-10 w-10" />
           <span className="text-center text-lg font-semibold leading-tight">{a.choose}</span>
         </button>
-        <input
+        <PhotoStorageNotice />
+        <input disabled={!storage.usable}
           ref={cameraRef}
           type="file"
           accept="image/*"
@@ -390,7 +393,7 @@ export function AddPhotosFlow({
             e.target.value = "";
           }}
         />
-        <input
+        <input disabled={!storage.usable}
           ref={galleryRef}
           type="file"
           accept="image/*"

@@ -24,6 +24,7 @@ import {
   updateMedicationStockSettings,
   uploadMedicationLabel,
 } from "./actions";
+import { PhotoStorageNotice, usePhotoStorage } from "@/components/PhotoStorage";
 
 export type MedicationStockRow = {
   id: string;
@@ -83,6 +84,7 @@ function MedicationCard({
   forecastHeadings: string[];
   stocktaking: boolean;
 }) {
+  const storage = usePhotoStorage();
   const { t, locale } = useI18n();
   const confirm = useConfirm();
   const m = t.management.medications;
@@ -304,7 +306,7 @@ function MedicationCard({
             </ActionButton>
             <ActionButton
               icon={ACTION_ICONS.uploadImage}
-              disabled={isPending}
+              disabled={!storage.usable || isPending}
               onClick={() => labelInput.current?.click()}
             >
               {isPending ? t.common.uploading : medication.labelFileId ? m.label.replace : m.label.upload}
@@ -314,7 +316,8 @@ function MedicationCard({
                 {m.label.remove}
               </ActionButton>
             )}
-            <input
+            <PhotoStorageNotice />
+            <input disabled={!storage.usable}
               ref={labelInput}
               type="file"
               accept="image/*"
