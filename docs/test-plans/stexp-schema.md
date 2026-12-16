@@ -14,7 +14,7 @@
 | PR | this PR |
 | Tested by / date | Claude, 2026-12-16 |
 | Carries a migration? | yes (`0553`) |
-| Tested at SHA | `2c277eb19` |
+| Tested at SHA | `91128b9d7` |
 
 ## 1. Scope and risk
 
@@ -46,10 +46,10 @@ indistinguishable from one that passed.
 - [x] `node scripts/gates.mjs` — all four gates exit 0; closing lines as printed:
 
 ```
-=== gates: typecheck exited 0 after 16s
-=== gates: lint exited 0 after 140s
-=== gates: test exited 0 after 82s
-=== gates: build exited 0 after 66s
+=== gates: typecheck exited 0 after 42s
+=== gates: lint exited 0 after 82s
+=== gates: test exited 0 after 56s
+=== gates: build exited 0 after 102s
 gates: typecheck=0 lint=0 test=0 build=0
 ```
 
