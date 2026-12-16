@@ -2857,6 +2857,12 @@
    "detail": "The medical queue holds both medical records and vet bills, and nobody can know which a document is until they have looked at it, so the triager necessarily sees both. UNDER THE CARD RULE THAT MEANS A CARD CREATED DELIBERATELY FOR THIS ACTIVITY, never a role given extra reach and never a fallback. It decides who sees vet reports, which is hers rather than ours. 0220 already settled the half that is not in question: the triager hands a vet bill to the Bills inbox and does NOT finalise it, because a doctor never writes a bill."
   },
   {
+   "id": "t4",
+   "text": "Schema: the medical_inbox table (0545)",
+   "done": "2026-12-16",
+   "detail": "Table medical_inbox, migration 0545, branch claude/medical-triage-schema. It HOLDS: the original document (drive_file_id, name, type, size), the email headers and Message-ID (unique per shelter, one row per attachment as 0544), received_at with a waiting-oldest-first index, the triage answer (doc_type of vet_bill/blood_test/procedure_result/vet_report, resident_id, not_about_one_animal), values read off the document with field_origin saying typed or extracted, and where it was filed or set aside. resident_id is nullable and not_about_one_animal is a valid answer. It does NOT: file anything, expire anything, read a document, or let any card in. The only policy is Admin plus the service role, so t2 (the Director names the card) must be followed by a migration adding that card policy before any other login can read it. Its own table, never bills_inbox. Attachments to a clinic visit as a report still need the existing attachment path, nothing new."
+  },
+  {
    "id": "t3",
    "text": "Build the medical queue: resident and type chosen by a person, then filed down the path that already exists",
    "state": "buildable",
