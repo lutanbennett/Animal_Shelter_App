@@ -6,6 +6,18 @@ six Rx lines, drug / dose / frequency 6 of 6, duration 3 of 6, **no photographed
 
 Answer as, for example: `1 Propose, 2 Ask, 3 Ongoing, 4 Replace, 5 Nothing, 6 Same, 7 Pick`.
 
+## Lutan's answers, 2026-12-16 (these supersede the recommendations below)
+
+1. **Propose.**
+2. His words: "If weight is current then write (weight recorded within last month) otherwise ask". Weight recorded within the last month: it is used and the person is not asked. Otherwise: ask. **Still open:** whether "write" means the app works out the tablets (needs a strength field on each medicine, which does not exist) or copies the written mg/kg dose.
+3. **Ongoing.**
+4. **Replace:** stop the old prescription and start a new one with the new dose.
+5. **An exception report** is to be available; **a missing bill matters most** (a prescription with no stock arrival). This replaces "Nothing".
+6. **Same:** one shared medication row. The prescription reduces stock, so the take-home medicine must be added to stock.
+7. **Pick.**
+
+Found while recording 6, not yet put to him: an owner-supplied drug has no arrival, so it would reduce stock that never received it and would show as a missing bill. The build needs a way to mark it.
+
 ## What the answers have to fit (already built)
 
 - A prescription is a resident, a medication, a dose **in that medication's unit** (`dose_quantity`: tablets, ml...), a day
