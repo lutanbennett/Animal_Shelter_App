@@ -3469,10 +3469,9 @@
   },
   {
    "id": "t4",
-   "text": "Decide what a visitor may see of an animal who was never adopted, or who died.",
-   "state": "buildable",
-   "since": "2026-12-16",
-   "detail": "A page that tells the whole story has to end somewhere for every animal, not only the happy ones. Today the question is dodged by construction: journey only exists for the adopted, and both public views exclude Deceased. A single life-story page cannot dodge it - it either stops mid-sentence, disappears, or says something. This is the Director's call as much as a design one, and it should be asked before the page is built rather than discovered when the first long-term resident dies."
+   "text": "ANSWERED BY LUTAN 2026-12-16: the public gate does not change. Only live, ready-for-adoption residents are public; everyone else is in the APP, to a card.",
+   "done": "2026-12-16",
+   "detail": "His words: \"inside the app we see the whole story, the current logic stands as only live 'ready for adoption' residents are exposed publicly. Internal and [deceased] residents are available in the app to those that have the card and give access to the whole history through that.\" READING OF ONE WORD, said so it can be checked rather than assumed: he typed 'red eased', read as 'deceased'. The lifecycle states are Unassigned, Hospital, Fostered, Adopted and Deceased - there is NO 'Released' state in the schema - so deceased is the only one that fits, and the rule is the same either way. WHAT THIS SETTLES: #lifst is TWO readers of one story, not one page with a public and a private half. The public page keeps today's gate exactly as it is and simply gains the chapters that are already publishable; the whole history, including animals who were never adopted and those who died, is an IN-APP view. Nothing here loosens a public view, which also means the Director's hardest question - what a stranger sees when an animal dies - does not arise: they see nothing, as now. THE APP SIDE IS CARD-GOVERNED (CLAUDE.md, no exceptions): seeing the whole history is an activity, so it is a card, and if no card in the catalogue carries it then a NEW ONE IS CREATED - never a fallback, never a role name, and the link or tab is drawn only when can(perms, <that activity>) is true, read from the same place the server check asks."
   }
  ]
 }
