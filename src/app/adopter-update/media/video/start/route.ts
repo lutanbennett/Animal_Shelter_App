@@ -1,3 +1,4 @@
+import { uploadFileName } from "@/lib/google/drive-names";
 import { NextResponse } from "next/server";
 import { getT } from "@/lib/i18n/get-t";
 import { VIDEO_MIME_TYPES } from "@/lib/uploads/limits";
@@ -47,10 +48,13 @@ async function handlePost(request: Request) {
   const { residentFolderId, uploadFolderId, isNewResidentFolder } = await ensureResidentAdoptionUpdateFolder(drive, own.resident, own.subFolder);
   if (isNewResidentFolder) await admin.from("residents").update({ drive_folder_id: residentFolderId }).eq("id", own.residentId).eq("shelter_id", own.shelterId);
 
-  const uploadUrl = await drive.startResumableUpload({ name: fileName, mimeType, parentId: uploadFolderId, size, origin });
+  // sub_folder is the update's date as YYYYMMDD.
+  const day = `${own.subFolder.slice(0, 4)}-${own.subFolder.slice(4, 6)}-${own.subFolder.slice(6)}`;
+  const driveName = uploadFileName({ type: "Adoption video", originalName: fileName, date: day });
+  const uploadUrl = await drive.startResumableUpload({ name: driveName, mimeType, parentId: uploadFolderId, size, origin });
   const { data: row, error } = await admin
     .from("video_uploads")
-    .insert({ shelter_id: own.shelterId, resident_id: own.residentId, sub_folder: own.subFolder, file_name: fileName, mime_type: mimeType, size_bytes: size, started_by: own.userId })
+    .insert({ shelter_id: own.shelterId, resident_id: own.residentId, sub_folder: own.subFolder, file_name: driveName, mime_type: mimeType, size_bytes: size, started_by: own.userId })
     .select("id")
     .single();
   if (error || !row) return NextResponse.json({ error: t.uploads.errors.couldNotStartUpload }, { status: 500 });

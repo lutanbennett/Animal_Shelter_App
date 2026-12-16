@@ -29,6 +29,7 @@ import { join, extname } from "node:path";
 import { loadEnv, parseEnvArg, projectRef as refOf } from "./lib/env.mjs";
 import { wrongDatabase } from "./lib/target-db.mjs";
 import { scriptShelterId } from "./lib/shelter-env.mjs";
+import { uploadFileName } from "../src/lib/google/drive-names.ts";
 import { nearMatchReason, normaliseName } from "../src/lib/residents/near-names.ts";
 import { alreadyAttachedSql, decideVisit, reportPlanProblems, reportWriteSql, visitsOnDaySql, SHELTER_TZ } from "./lib/visit-report-file.mjs";
 
@@ -117,7 +118,7 @@ async function lookup() {
 
 async function putOnDrive(resident, date, fileName, path, hash) {
   if (!live) return `dev-local:${hash}`;
-  // Production Drive upload mirrors the app's report route (resident folder / Photos / Medical / yymm).
+  // Production Drive upload mirrors the app's report route (resident folder / Photos / Medical / yyyy).
   const { driveUpload } = await import("./lib/visit-docs-drive.mjs");
   return driveUpload({ env, resident, date, fileName, path, mime: MIME[extname(path).toLowerCase()] ?? "application/octet-stream" });
 }
@@ -155,7 +156,7 @@ async function load() {
     if (decision.action === "skip") { entry.result = `skipped: ${decision.reason}`; continue; }
     if (decision.action === "ask") { entry.result = "question"; entry.question = decision.question; continue; }
     if (decision.action === "create" && !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(decision.create.at ?? "")) { entry.result = "question"; entry.question = "visit.create.at must be YYYY-MM-DDTHH:MM, shelter time."; continue; }
-    const fileName = `${f.date} Doctor report - ${resident.name.replace(/[\/:*?"<>|]/g, "-")}${extname(f.file).toLowerCase()}`;
+    const fileName = uploadFileName({ type: "Doctor report", originalName: f.file, date: f.date });
     const driveId = apply ? await putOnDrive(resident, f.date, fileName, path, hash) : `dev-local:${hash}`;
     const sql = `select set_config('app.actor', ${q(actor)}, true); ${inShelter(resident.shelter_id)}
       ${reportWriteSql({ decision, resident, actor, date: f.date, source: "/load-visit-docs", fileName, driveFileId: driveId, hash, note: `Loaded from "${f.file}".` })}`;

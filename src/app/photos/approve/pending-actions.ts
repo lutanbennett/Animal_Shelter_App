@@ -1,10 +1,11 @@
 "use server";
 
+import { uploadFileName } from "@/lib/google/drive-names";
 import { revalidatePath } from "next/cache";
 import { runWriteAction, type ActionResult, type WriteMessages } from "@/lib/action-result";
 import { createClient } from "@/lib/supabase/server";
 import { ensureResidentPhotosFolder, getDriveClient } from "@/lib/google/drive";
-import { dateToYymm, PHOTO_CATEGORIES, type PhotoCategory } from "@/lib/google/drive-client";
+import { PHOTO_CATEGORIES, type PhotoCategory } from "@/lib/google/drive-client";
 import { getT } from "@/lib/i18n/get-t";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 import { loadPermissions } from "@/lib/permissions/load";
@@ -83,14 +84,15 @@ export async function assignPendingPhoto(
       if (!chosen.every((id) => byId.has(id))) return { ok: false, error: e.residentGone };
 
       const drive = getDriveClient();
-      const yymm = dateToYymm(bangkokDate(pending.taken_at));
+      const takenOn = bangkokDate(pending.taken_at);
+      const fileName = uploadFileName({ type: "Shelter photo", originalName: pending.file_name, date: takenOn });
       const folders: { residentId: string; uploadFolderId: string; residentFolderId: string; isNew: boolean }[] = [];
       const copies: string[] = [];
       const assignments: { resident_id: string; drive_file_id: string }[] = [];
       try {
         for (const id of chosen) {
           const resident = byId.get(id)!;
-          const f = await ensureResidentPhotosFolder(drive, resident, "Shelter", yymm);
+          const f = await ensureResidentPhotosFolder(drive, resident, "Shelter", takenOn);
           folders.push({ residentId: id, uploadFolderId: f.uploadFolderId, residentFolderId: f.residentFolderId, isNew: f.isNewResidentFolder });
         }
         for (const [index, f] of folders.entries()) {
@@ -98,7 +100,7 @@ export async function assignPendingPhoto(
             assignments.push({ resident_id: f.residentId, drive_file_id: pending.drive_file_id });
             continue;
           }
-          const copy = await drive.copyFile(pending.drive_file_id, f.uploadFolderId, pending.file_name ?? undefined);
+          const copy = await drive.copyFile(pending.drive_file_id, f.uploadFolderId, fileName);
           if (!copy.id) throw new Error("Drive made no copy.");
           copies.push(copy.id);
           assignments.push({ resident_id: f.residentId, drive_file_id: copy.id });
@@ -136,6 +138,7 @@ export async function assignPendingPhoto(
         const file = await drive.getFile(pending.drive_file_id, "id, parents");
         await drive.moveFile({
           fileId: pending.drive_file_id,
+          name: fileName,
           addParents: folders[0].uploadFolderId,
           removeParents: (file.parents ?? []).join(","),
         });
@@ -226,11 +229,11 @@ export async function reassignWaitingPhoto(
     const [{ data: rows }, { data: residentRows }] = await Promise.all([
       supabase
         .from("attachments")
-        .select("id, owner_id, drive_file_id, sub_folder, date_taken")
+        .select("id, owner_id, drive_file_id, file_name, sub_folder, date_taken")
         .eq("id", attachmentId)
         .eq("owner_type", "resident")
         .is("approved_at", null)
-        .returns<{ id: string; owner_id: string; drive_file_id: string; sub_folder: string | null; date_taken: string | null }[]>(),
+        .returns<{ id: string; owner_id: string; drive_file_id: string; file_name: string | null; sub_folder: string | null; date_taken: string | null }[]>(),
       supabase
         .from("residents")
         .select("id, name, resident_code, drive_folder_id")
@@ -246,6 +249,8 @@ export async function reassignWaitingPhoto(
       ? (photo.sub_folder as PhotoCategory)
       : "Shelter";
 
+    const takenOn = photo.date_taken ?? bangkokDate(new Date().toISOString());
+    const fileName = uploadFileName({ type: `${folder} photo`, originalName: photo.file_name, date: takenOn });
     const drive = getDriveClient();
     let target: Awaited<ReturnType<typeof ensureResidentPhotosFolder>>;
     try {
@@ -253,7 +258,7 @@ export async function reassignWaitingPhoto(
         drive,
         resident,
         folder,
-        dateToYymm(photo.date_taken ?? bangkokDate(new Date().toISOString())),
+        takenOn,
       );
     } catch {
       return { ok: false, error: t.photoApproval.pending.errors.driveFailed };
@@ -273,9 +278,12 @@ export async function reassignWaitingPhoto(
       const file = await drive.getFile(photo.drive_file_id, "id, parents");
       await drive.moveFile({
         fileId: photo.drive_file_id,
+        name: fileName,
         addParents: target.uploadFolderId,
         removeParents: (file.parents ?? []).join(","),
       });
+      // Record the name it now has; the deceased archive builds its path from it.
+      await supabase.from("attachments").update({ file_name: fileName }).eq("id", attachmentId);
     } catch {
       driveWarning = t.photoApproval.pending.errors.leftInOldFolder;
     }

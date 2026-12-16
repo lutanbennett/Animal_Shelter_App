@@ -1,5 +1,6 @@
 "use server";
 
+import { uploadFileName } from "@/lib/google/drive-names";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { can } from "@/lib/permissions/can";
@@ -171,12 +172,13 @@ export async function attachWebsiteUpdate(
         }
         for (const file of files ?? []) {
           const stagingId = await ensureWebsiteUpdatesFolder(drive, file.uploaded_at.slice(0, 7));
-          await drive.moveFile({ fileId: file.drive_file_id, addParents: target.uploadFolderId, removeParents: stagingId });
+          const fileName = uploadFileName({ type: "Adoption photo", originalName: file.file_name, date: receivedOn });
+          await drive.moveFile({ fileId: file.drive_file_id, addParents: target.uploadFolderId, removeParents: stagingId, name: fileName });
           const { data: rec, error: recordError } = await supabase.rpc("record_attachment", {
             p_owner_type: "resident",
             p_owner_id: resident.id,
             p_drive_file_id: file.drive_file_id,
-            p_file_name: file.file_name,
+            p_file_name: fileName,
             p_sub_folder: subFolder,
             p_date_taken: receivedOn,
             p_adoption_update_id: update.id,

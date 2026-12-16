@@ -16,6 +16,11 @@ export function isPrecision(v: unknown): v is DatePrecision {
 import { formatDate, formatMonth } from "@/lib/format";
 import type { Locale } from "@/lib/i18n/locales";
 
+/** The date a bill's file name carries (google/drive-names.ts): as precise as the bill's own, never more. */
+export function billNameDate(c: BillDateColumns): { date: string | null; precision: "day" | "month" | "year" | "unknown" } {
+  return { date: c.bill_date ?? c.bill_period, precision: c.date_precision === "none" ? "unknown" : c.date_precision };
+}
+
 /** "2026-11-03" as a real calendar day, or null. */
 function realDay(raw: string): string | null {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw);

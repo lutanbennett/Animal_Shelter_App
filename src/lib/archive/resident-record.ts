@@ -3,7 +3,8 @@ import { formatQuantity } from "@/lib/diets/options";
 import { ENGLISH_WORDS, SCHEDULE_COLUMNS, describeRxSchedule, type RxSchedule } from "@/lib/prescriptions/schedule";
 import { lineAmount, loadDietOptions } from "@/lib/diets/recipes";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { dateToYymm, dateToYyyymmdd } from "@/lib/google/drive-client";
+import { isNamedToTheDay } from "@/lib/google/drive-names";
+import { dateToYymm, dateToYyyymmdd, medicalSubFolder } from "@/lib/google/drive-client";
 import {
   RESIDENT_PHOTO_SELECT,
   type PhotoProvenance,
@@ -169,7 +170,9 @@ function photoRelativePath(
   fileName: string | null,
 ): string | null {
   if (!category || !dateTaken || !fileName) return null;
-  return `Photos/${category}/${dateToYymm(dateTaken)}/${fileName}`;
+  // A file named on upload is in its year's folder; an older one is still in its month's (#drtre).
+  const folder = isNamedToTheDay(fileName) ? dateTaken.slice(0, 4) : dateToYymm(dateTaken);
+  return `Photos/${category}/${folder}/${fileName}`;
 }
 
 /**
@@ -203,7 +206,8 @@ function procedureRelativePath(
   fileName: string | null,
 ): string | null {
   if (!subFolder || !fileName) return null;
-  return `Procedures/${subFolder}/${fileName}`;
+  // Newer files record their whole path ("Medical/<year>/<MMDD>"); older ones the folder under Procedures/.
+  return subFolder.startsWith("Medical/") ? `${subFolder}/${fileName}` : `Procedures/${subFolder}/${fileName}`;
 }
 
 /** Residents/<Name> (<ID>)/Blood Tests/<YYYYMMDD>/<file>. */
@@ -212,6 +216,7 @@ function bloodTestRelativePath(
   fileName: string | null,
 ): string | null {
   if (!fileName) return null;
+  if (isNamedToTheDay(fileName)) return `${medicalSubFolder(testDate)}/${fileName}`;
   return `Blood Tests/${dateToYyyymmdd(testDate)}/${fileName}`;
 }
 

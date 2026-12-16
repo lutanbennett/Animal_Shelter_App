@@ -1,3 +1,4 @@
+import { uploadFileName } from "@/lib/google/drive-names";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { MAX_UPLOAD_BYTES } from "@/lib/uploads/limits";
@@ -7,7 +8,7 @@ import { dbRefusal } from "@/lib/db-refusal";
 import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
 import { ensureResidentPhotosFolder, getDriveClient, uploadImageToFolder } from "@/lib/google/drive";
-import { dateToYymm, driveImageUrl, photoCategoriesFor } from "@/lib/google/drive-client";
+import { driveImageUrl, photoCategoriesFor } from "@/lib/google/drive-client";
 import { withDriveErrors } from "@/lib/google/drive-errors";
 import { refuseCrossSite } from "@/lib/auth/same-origin";
 import { todayIso } from "@/lib/format";
@@ -88,7 +89,7 @@ async function handlePost(request: Request, { params }: { params: Promise<{ id: 
     drive,
     resident,
     CATEGORY,
-    dateToYymm(dateTaken),
+    dateTaken,
   );
   if (isNewResidentFolder) {
     const { error } = await supabase.rpc("set_resident_drive_folder", {
@@ -98,8 +99,9 @@ async function handlePost(request: Request, { params }: { params: Promise<{ id: 
     if (error) return NextResponse.json({ error: dbRefusal("medical.photos.driveFolder", error, t).error }, { status: 500 });
   }
 
+  const fileName = uploadFileName({ type: "Medical photo", originalName: file.name, date: dateTaken });
   const driveFileId = await uploadImageToFolder(drive, uploadFolderId, {
-    name: file.name,
+    name: fileName,
     mimeType,
     content: file,
   });
@@ -108,7 +110,7 @@ async function handlePost(request: Request, { params }: { params: Promise<{ id: 
     p_owner_type: "resident",
     p_owner_id: id,
     p_drive_file_id: driveFileId,
-    p_file_name: file.name,
+    p_file_name: fileName,
     p_sub_folder: CATEGORY,
     p_date_taken: dateTaken,
     p_adoption_update_id: null,
@@ -122,7 +124,7 @@ async function handlePost(request: Request, { params }: { params: Promise<{ id: 
   return NextResponse.json({
     attachmentId: row.attachment.id,
     driveFileId,
-    fileName: file.name,
+    fileName,
     isProfile: row.is_profile,
     thumbnailUrl: driveImageUrl(driveFileId),
   });

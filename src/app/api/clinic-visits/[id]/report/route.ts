@@ -1,3 +1,4 @@
+import { uploadFileName } from "@/lib/google/drive-names";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/get-t";
@@ -5,7 +6,7 @@ import { dbRefusal } from "@/lib/db-refusal";
 import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
 import { ensureResidentPhotosFolder, getDriveClient, uploadImageToFolder } from "@/lib/google/drive";
-import { dateToYymm, driveImageUrl } from "@/lib/google/drive-client";
+import { driveImageUrl } from "@/lib/google/drive-client";
 import { withDriveErrors } from "@/lib/google/drive-errors";
 import { refuseCrossSite } from "@/lib/auth/same-origin";
 import { readBillFile } from "@/lib/bills/upload";
@@ -67,23 +68,14 @@ async function handlePost(request: Request, { params }: { params: Promise<{ id: 
   const reportDate = askedDate && ISO_DATE.test(askedDate) ? askedDate : visitDate(visit);
   const note = (url.searchParams.get("note") ?? "").trim().slice(0, 500);
 
-  // "2026-10-20 Doctor report - Blackie.pdf", with "(2)" etc. for further pages of the same report.
-  const { count } = await supabase
-    .from("attachments")
-    .select("id", { count: "exact", head: true })
-    .eq("owner_type", "clinic_visit")
-    .eq("owner_id", id)
-    .eq("purpose", "report");
-  const ext = /\.[A-Za-z0-9]{1,5}$/.exec(file.name)?.[0].toLowerCase() ?? (mimeType === "application/pdf" ? ".pdf" : ".jpg");
-  const page = (count ?? 0) > 0 ? ` (${(count ?? 0) + 1})` : "";
-  const fileName = `${reportDate} Doctor report - ${resident.name.replace(/[\/:*?"<>|]/g, "-")}${page}${ext}`;
+  const fileName = uploadFileName({ type: "Doctor report", originalName: file.name, date: reportDate });
 
   const drive = getDriveClient();
   const { residentFolderId, uploadFolderId, isNewResidentFolder } = await ensureResidentPhotosFolder(
     drive,
     resident,
     "Medical",
-    dateToYymm(reportDate),
+    reportDate,
   );
   if (isNewResidentFolder) {
     await supabase.from("residents").update({ drive_folder_id: residentFolderId }).eq("id", resident.id);

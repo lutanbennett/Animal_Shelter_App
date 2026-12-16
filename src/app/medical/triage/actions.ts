@@ -5,6 +5,7 @@
 // forms write with the file attached by record_attachment(), and a vet report is the clinic visit plus a purpose='report'
 // attachment, decided by scripts/lib/visit-report-file.mjs, the same module the folder loader uses.
 
+import { uploadFileName } from "@/lib/google/drive-names";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/get-t";
@@ -16,13 +17,11 @@ import { dbRefusal } from "@/lib/db-refusal";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 import {
   ensureBillsFolder,
-  ensureResidentBloodTestFolder,
+  ensureResidentMedicalFolder,
   ensureResidentPhotosFolder,
-  ensureResidentProcedureFolder,
   getDriveClient,
-  procedureFolderName,
 } from "@/lib/google/drive";
-import { dateToYymm, dateToYyyymmdd } from "@/lib/google/drive-client";
+import { medicalSubFolder } from "@/lib/google/drive-client";
 import { billAttachmentDate, billFolderPath, postedBillDate } from "@/lib/bills/date-precision";
 import { todayIso } from "@/lib/format";
 import { decideVisit, hashMarker, SHELTER_OFFSET } from "../../../../scripts/lib/visit-report-file.mjs";
@@ -221,12 +220,15 @@ async function fileInto(
   const fileName = item.file_name ?? "document";
   const failed = (key: string, error: Parameters<typeof dbRefusal>[1] | null): Made => ({ error: error ? dbRefusal(key, error, t).error : s.errors.failed });
 
-  const attach = async (ownerType: string, ownerId: string, date: string, extra: Record<string, string> = {}): Promise<Made> => {
+  // Filed now, so named now: the recorded name and the Drive name are the same one.
+  let filedName = fileName;
+  const attach = async (ownerType: string, ownerId: string, date: string, label: string, extra: Record<string, string> = {}): Promise<Made> => {
+    filedName = uploadFileName({ type: label, originalName: fileName, date });
     const { data, error } = await supabase.rpc("record_attachment", {
       p_owner_type: ownerType,
       p_owner_id: ownerId,
       p_drive_file_id: item.drive_file_id,
-      p_file_name: fileName,
+      p_file_name: filedName,
       p_date_taken: date,
       ...extra,
     });
@@ -240,7 +242,7 @@ async function fileInto(
       const drive = getDriveClient();
       const to = await folder();
       const from = (await drive.getFile(item.drive_file_id, "parents")) as { parents?: string[] };
-      await drive.moveFile({ fileId: item.drive_file_id, addParents: to, removeParents: from.parents?.join(",") });
+      await drive.moveFile({ fileId: item.drive_file_id, addParents: to, removeParents: from.parents?.join(","), name: filedName });
     } catch (err) {
       console.warn(`medical-triage: file not moved: ${(err as Error).message}`);
     }
@@ -266,7 +268,7 @@ async function fileInto(
     if (error?.code === "23505") return { error: s.errors.alreadyInBills };
     if (error || !data) return failed("medical.triage.bill", error);
     const date = postedBillDate(null, null, todayIso())!;
-    const added = await attach("bill_inbox", data.id, billAttachmentDate(date) ?? todayIso());
+    const added = await attach("bill_inbox", data.id, billAttachmentDate(date) ?? todayIso(), "Bill");
     if ("error" in added) {
       await supabase.from("bills_inbox").delete().eq("id", data.id);
       return added;
@@ -293,14 +295,11 @@ async function fileInto(
       .select("id")
       .single();
     if (error || !data) return failed("medical.triage.record", error);
-    const added = await attach(blood ? "blood_test" : "procedure", data.id, input.date);
+    const { data: types } = await supabase.from(blood ? "blood_test_types" : "procedure_types").select("name").eq("id", input.typeId).returns<{ name: string }[]>();
+    const typeName = types?.[0]?.name ?? (blood ? "Blood test" : "Procedure");
+    const added = await attach(blood ? "blood_test" : "procedure", data.id, input.date, typeName, blood ? {} : { p_sub_folder: medicalSubFolder(input.date) });
     if ("error" in added) return added;
-    await move(async () => {
-      const drive = getDriveClient();
-      if (blood) return keepFolder(await ensureResidentBloodTestFolder(drive, resident, dateToYyyymmdd(input.date)));
-      const { data: types } = await supabase.from("procedure_types").select("name").eq("id", input.typeId).returns<{ name: string }[]>();
-      return keepFolder(await ensureResidentProcedureFolder(drive, resident, procedureFolderName(types?.[0]?.name ?? "Procedure", dateToYyyymmdd(input.date))));
-    });
+    await move(async () => keepFolder(await ensureResidentMedicalFolder(getDriveClient(), resident, input.date)));
     return { id: data.id };
   }
 
@@ -343,10 +342,10 @@ async function fileInto(
     if (error || !data) return failed("medical.triage.visit", error);
     target = data.id;
   }
-  const added = await attach("clinic_visit", target!, input.date, { p_sub_folder: "Medical", p_purpose: "report" });
+  const added = await attach("clinic_visit", target!, input.date, "Doctor report", { p_sub_folder: "Medical", p_purpose: "report" });
   if ("error" in added) return added;
   const note = input.notes.trim().slice(0, 500);
   await supabase.from("attachments").update({ caption: `${note ? `${note} ` : ""}${marker}` }).eq("id", added.id);
-  await move(async () => keepFolder(await ensureResidentPhotosFolder(getDriveClient(), resident, "Medical", dateToYymm(input.date))));
+  await move(async () => keepFolder(await ensureResidentPhotosFolder(getDriveClient(), resident, "Medical", input.date)));
   return { id: added.id };
 }

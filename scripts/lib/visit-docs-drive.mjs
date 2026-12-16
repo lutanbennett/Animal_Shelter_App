@@ -1,4 +1,4 @@
-// Production only: puts one visit document in the resident's own Drive folder, Photos/Medical/<yymm>, where the app's report
+// Production only: puts one visit document in the resident's own Drive folder, Photos/Medical/<yyyy>, where the app's report
 // route (src/app/api/clinic-visits/[id]/report/route.ts) puts it. Returns the Drive file id. The BWM account's OAuth client.
 import { readFileSync } from "node:fs";
 import { RESIDENTS_FOLDER, RESIDENT_PHOTOS_FOLDER } from "../../src/lib/google/drive-folders.ts";
@@ -34,7 +34,7 @@ export async function driveUpload({ env, resident, date, fileName, path, mime })
     rf = await folder(env, root, `${resident.name.trim().replace(/\//g, "-")} (${resident.resident_code})`);
     throw new Error(`${resident.name} has no Drive folder recorded; created ${rf} but not recorded. Stop and ask: the app's own upload records it.`);
   }
-  const target = await folder(env, await folder(env, await folder(env, rf, RESIDENT_PHOTOS_FOLDER), "Medical"), date.slice(2, 4) + date.slice(5, 7));
+  const target = await folder(env, await folder(env, await folder(env, rf, RESIDENT_PHOTOS_FOLDER), "Medical"), date.slice(0, 4));
   const boundary = "vdocl" + Date.now();
   const meta = JSON.stringify({ name: fileName, parents: [target] });
   const body = Buffer.concat([

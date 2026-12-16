@@ -1,11 +1,12 @@
+import { uploadFileName } from "@/lib/google/drive-names";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/get-t";
 import { dbRefusal } from "@/lib/db-refusal";
 import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
-import { ensureResidentBloodTestFolder, ensureResidentPhotosFolder, ensureUploadsFolder, getDriveClient } from "@/lib/google/drive";
-import { dateToYymm, dateToYyyymmdd, driveImageUrl } from "@/lib/google/drive-client";
+import { ensureResidentMedicalFolder, ensureResidentPhotosFolder, ensureUploadsFolder, getDriveClient } from "@/lib/google/drive";
+import { driveImageUrl } from "@/lib/google/drive-client";
 import { withDriveErrors } from "@/lib/google/drive-errors";
 import { refuseCrossSite } from "@/lib/auth/same-origin";
 import { visitDate } from "@/lib/clinics/linkable";
@@ -96,19 +97,21 @@ async function handlePost(request: Request, { params }: { params: Promise<{ id: 
 
   const drive = getDriveClient();
   const target = isBlood
-    ? await ensureResidentBloodTestFolder(drive, resident, dateToYyyymmdd(date))
-    : await ensureResidentPhotosFolder(drive, resident, "Medical", dateToYymm(date));
+    ? await ensureResidentMedicalFolder(drive, resident, date)
+    : await ensureResidentPhotosFolder(drive, resident, "Medical", date);
   if (target.isNewResidentFolder) {
     await supabase.from("residents").update({ drive_folder_id: target.residentFolderId }).eq("id", resident.id);
   }
   const stagingId = await ensureUploadsFolder(drive, up.uploaded_at.slice(0, 7));
-  await drive.moveFile({ fileId: up.drive_file_id, addParents: target.uploadFolderId, removeParents: stagingId });
+  // Filed now, so named now: the staged copy kept the name it arrived with.
+  const fileName = uploadFileName({ type: isBlood ? "Blood test" : "Doctor report", originalName: up.file_name, date });
+  await drive.moveFile({ fileId: up.drive_file_id, addParents: target.uploadFolderId, removeParents: stagingId, name: fileName });
 
   const { data: rec, error } = await supabase.rpc("record_attachment", {
     p_owner_type: isBlood ? "blood_test" : "clinic_visit",
     p_owner_id: ownerId,
     p_drive_file_id: up.drive_file_id,
-    p_file_name: up.file_name,
+    p_file_name: fileName,
     ...(isVisit ? { p_sub_folder: "Medical", p_purpose: "report" } : {}),
     p_date_taken: date,
   });

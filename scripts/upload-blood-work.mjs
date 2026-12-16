@@ -85,7 +85,8 @@
 import { loadEnv, parseEnvArg, projectRef as refOf } from "./lib/env.mjs";
 import { nearMatchReason, normaliseName } from "../src/lib/residents/near-names.ts";
 import { wrongDatabase } from "./lib/target-db.mjs";
-import { BLOOD_TESTS_FOLDER, RESIDENTS_FOLDER } from "../src/lib/google/drive-folders.ts";
+import { MEDICAL_FOLDER, RESIDENTS_FOLDER } from "../src/lib/google/drive-folders.ts";
+import { uploadFileName } from "../src/lib/google/drive-names.ts";
 import { comparableRead, flattenFields, readProblems, visitChoice } from "./lib/lab-report-read.mjs";
 import { scriptShelterId } from "./lib/shelter-env.mjs";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -245,7 +246,7 @@ async function findOrCreateFolder(parentId, name) {
   return created.id;
 }
 
-/** Residents/<Name> (<code>)/Blood Tests/<YYYYMMDD>/, as ensureResidentBloodTestFolder builds it. */
+/** Residents/<Name> (<code>)/Medical/<yyyy>/<MMDD>/, as ensureResidentMedicalFolder builds it. */
 async function bloodTestFolder(resident, isoDate) {
   let residentFolderId = resident.drive_folder_id;
   const isNew = !residentFolderId;
@@ -254,8 +255,9 @@ async function bloodTestFolder(resident, isoDate) {
     const residentsRoot = await findOrCreateFolder(env.GOOGLE_DRIVE_ROOT_FOLDER_ID, RESIDENTS_FOLDER);
     residentFolderId = await findOrCreateFolder(residentsRoot, `${resident.name.trim().replace(/\//g, "-")} (${resident.resident_code})`);
   }
-  const bloodTests = await findOrCreateFolder(residentFolderId, BLOOD_TESTS_FOLDER);
-  const folderId = await findOrCreateFolder(bloodTests, isoDate.replace(/-/g, ""));
+  const medical = await findOrCreateFolder(residentFolderId, MEDICAL_FOLDER);
+  const year = await findOrCreateFolder(medical, isoDate.slice(0, 4));
+  const folderId = await findOrCreateFolder(year, isoDate.slice(5, 7) + isoDate.slice(8, 10));
   return { folderId, residentFolderId, isNew };
 }
 
@@ -491,6 +493,8 @@ async function load() {
     clinic: visitSummary.clinic,
     tests: resolved.map((r) => ({ type: r.type.name, results: r.results })),
   };
+  // The name the copy gets, and the one recorded (drive-names.ts). Off production the original is attached where it is, unrenamed.
+  const fileName = live ? uploadFileName({ type: resolved.map((r) => r.type.name).join(", "), originalName: meta.name, date }) : meta.name;
   const keep = (attachId) =>
     readInsert({ read: comparableRead(read, choice), file: { id: file.id, name: meta.name }, actor, attachedId: attachId, residentId: resident.id, saved: savedFields, typeNames: allTypes.map((t) => t.name) });
 
@@ -509,7 +513,7 @@ async function load() {
     ),
     a as (
       insert into attachments (owner_type, owner_id, drive_file_id, file_name, date_taken, uploaded_by)
-      select 'blood_test', t.id, ${q(attachId)}, ${q(meta.name)}, ${q(date)}::date, ${q(actor)} from t
+      select 'blood_test', t.id, ${q(attachId)}, ${q(fileName)}, ${q(date)}::date, ${q(actor)} from t
       returning id
     )
     select (select clinic_visit_id from t limit 1) as visit_id,
@@ -540,7 +544,7 @@ async function load() {
   const copy = await drive(`/files/${encodeURIComponent(file.id)}/copy?fields=id`, {
     method: "POST",
     headers: { "Content-Type": "application/json; charset=UTF-8" },
-    body: JSON.stringify({ name: meta.name, parents: [folder.folderId] }),
+    body: JSON.stringify({ name: fileName, parents: [folder.folderId] }),
   });
   const folderUpdate = folder.isNew
     ? `update residents set drive_folder_id = ${q(folder.residentFolderId)} where id = ${q(resident.id)} and drive_folder_id is null;`
@@ -558,7 +562,7 @@ async function load() {
   }
   await moveFile(file.id, FOLDERS.inbox, FOLDERS.loaded);
   unstage(file.id);
-  done({ wrote: summary, ...rows, drive: { copiedTo: `Residents/${resident.name} (${resident.resident_code})/Blood Tests/${date.replace(/-/g, "")}`, copyId: copy.id, originalMovedTo: "Loaded into system" } });
+  done({ wrote: summary, ...rows, drive: { copiedTo: `Residents/${resident.name} (${resident.resident_code})/Medical/${date.slice(0, 4)}/${date.slice(5, 7)}${date.slice(8, 10)}`, copyId: copy.id, originalMovedTo: "Loaded into system" } });
 }
 
 /** The shelter a parked report belongs to: no resident says, so configuration does, and it refuses rather than picks. */

@@ -1,3 +1,5 @@
+import { todayIso } from "@/lib/format";
+import { uploadFileName } from "@/lib/google/drive-names";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { MAX_UPLOAD_BYTES } from "@/lib/uploads/limits";
@@ -110,7 +112,6 @@ async function handlePost(
   const { folderId, isNew } = await syncMaintenanceJobFolder(drive, {
     job_code: job.job_code,
     title: job.title,
-    status: job.status,
     zone_name: job.zones?.name ?? "—",
     enclosure_name: job.enclosures?.name ?? null,
     drive_folder_id: job.drive_folder_id,
@@ -126,8 +127,9 @@ async function handlePost(
       .eq("id", jobId);
   }
 
+  const fileName = uploadFileName({ type: "Maintenance", originalName: file.name, date: todayIso() });
   const driveFileId = await uploadImageToFolder(drive, folderId, {
-    name: file.name,
+    name: fileName,
     mimeType,
     content: file,
   });
@@ -142,7 +144,7 @@ async function handlePost(
       owner_type: "maintenance",
       owner_id: jobId,
       drive_file_id: driveFileId,
-      file_name: file.name,
+      file_name: fileName,
       phase,
       uploaded_by: user?.id ?? null,
     })
@@ -169,7 +171,7 @@ async function handlePost(
   return NextResponse.json({
     attachmentId: row.id,
     driveFileId,
-    fileName: file.name,
+    fileName,
     mimeType,
     fileUrl: driveImageUrl(driveFileId),
     phase,

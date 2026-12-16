@@ -1,3 +1,4 @@
+import { uploadFileName } from "@/lib/google/drive-names";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -7,7 +8,7 @@ import { getT } from "@/lib/i18n/get-t";
 import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
 import { ensureResidentAdoptionUpdateFolder, ensureResidentPhotosFolder, getDriveClient } from "@/lib/google/drive";
-import { dateToYymm, dateToYyyymmdd, photoCategoriesFor, type PhotoCategory } from "@/lib/google/drive-client";
+import { dateToYyyymmdd, photoCategoriesFor, type PhotoCategory } from "@/lib/google/drive-client";
 import { withDriveErrors } from "@/lib/google/drive-errors";
 import { refuseCrossSite } from "@/lib/auth/same-origin";
 
@@ -112,13 +113,18 @@ async function handlePost(
   const drive = getDriveClient();
   const { residentFolderId, uploadFolderId, isNewResidentFolder } = updateReceivedOn
     ? await ensureResidentAdoptionUpdateFolder(drive, residentRow, subFolder)
-    : await ensureResidentPhotosFolder(drive, residentRow, subFolder, dateToYymm(dateTaken));
+    : await ensureResidentPhotosFolder(drive, residentRow, subFolder, dateTaken);
   if (isNewResidentFolder) {
     await supabase.from("residents").update({ drive_folder_id: residentFolderId }).eq("id", id);
   }
 
+  const driveName = uploadFileName({
+    type: updateReceivedOn ? "Adoption video" : `${category} video`,
+    originalName: fileName,
+    date: updateReceivedOn ?? dateTaken,
+  });
   const uploadUrl = await drive.startResumableUpload({
-    name: fileName,
+    name: driveName,
     mimeType,
     parentId: uploadFolderId,
     size,
@@ -134,7 +140,7 @@ async function handlePost(
       shelter_id: shelterId,
       resident_id: id,
       sub_folder: subFolder,
-      file_name: fileName,
+      file_name: driveName,
       mime_type: mimeType,
       size_bytes: size,
       started_by: userData.user?.id ?? null,

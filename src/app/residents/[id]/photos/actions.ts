@@ -1,5 +1,6 @@
 "use server";
 
+import { uploadFileName } from "@/lib/google/drive-names";
 import { revalidatePath } from "next/cache";
 import { dbRefusal } from "@/lib/db-refusal";
 import { runWriteAction, type ActionResult } from "@/lib/action-result";
@@ -8,7 +9,6 @@ import { ensureResidentPhotosFolder, getDriveClient } from "@/lib/google/drive";
 import { driveErrorMessage } from "@/lib/google/drive-errors";
 import {
   PHOTO_CATEGORIES,
-  dateToYymm,
   photoCategoriesFor,
   type PhotoCategory,
 } from "@/lib/google/drive-client";
@@ -141,12 +141,12 @@ export async function movePhotoToFolder(
     const [{ data: attachmentRows }, { data: residentRows }] = await Promise.all([
       supabase
         .from("attachments")
-        .select("id, drive_file_id, sub_folder, date_taken")
+        .select("id, drive_file_id, file_name, sub_folder, date_taken")
         .eq("id", attachmentId)
         .eq("owner_type", "resident")
         .eq("owner_id", residentId)
         .returns<
-          { id: string; drive_file_id: string; sub_folder: string | null; date_taken: string | null }[]
+          { id: string; drive_file_id: string; file_name: string | null; sub_folder: string | null; date_taken: string | null }[]
         >(),
       supabase
         .from("residents")
@@ -190,6 +190,7 @@ export async function movePhotoToFolder(
     const drive = getDriveClient();
     const dateTaken = attachment.date_taken ?? todayIso();
 
+    const fileName = uploadFileName({ type: `${targetCategory} photo`, originalName: attachment.file_name, date: dateTaken });
     let uploadFolderId: string;
     let residentFolderId: string;
     let isNewResidentFolder: boolean;
@@ -198,12 +199,13 @@ export async function movePhotoToFolder(
         drive,
         resident,
         targetCategory,
-        dateToYymm(dateTaken),
+        dateTaken,
       ));
 
       const file = await drive.getFile(attachment.drive_file_id, "id, parents");
       await drive.moveFile({
         fileId: attachment.drive_file_id,
+        name: fileName,
         addParents: uploadFolderId,
         removeParents: (file.parents ?? []).join(","),
       });
@@ -223,7 +225,7 @@ export async function movePhotoToFolder(
     // save error.
     const { error: updateError } = await supabase
       .from("attachments")
-      .update({ sub_folder: targetCategory })
+      .update({ sub_folder: targetCategory, file_name: fileName })
       .eq("id", attachmentId);
 
     if (updateError) {

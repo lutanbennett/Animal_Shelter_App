@@ -1,9 +1,10 @@
+import { uploadFileName } from "@/lib/google/drive-names";
 import { createHash, timingSafeEqual } from "node:crypto";
 import PostalMime from "postal-mime";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { actingShelterId } from "@/lib/supabase/acting-shelter";
 import { getDriveClient, ensureBillsFolder, uploadImageToFolder } from "@/lib/google/drive";
-import { billAttachmentDate, billFolderPath, postedBillDate } from "@/lib/bills/date-precision";
+import { billAttachmentDate, billNameDate, billFolderPath, postedBillDate } from "@/lib/bills/date-precision";
 import { checkFileSignature } from "@/lib/uploads/file-signature";
 import { MAX_UPLOAD_BYTES } from "@/lib/uploads/limits";
 import { todayIso } from "@/lib/format";
@@ -106,12 +107,13 @@ export async function POST(request: Request) {
     try {
       const drive = getDriveClient();
       const folderId = await ensureBillsFolder(drive, billFolderPath(billDate));
-      const driveFileId = await uploadImageToFolder(drive, folderId, { name, mimeType, content: file });
+      const fileName = uploadFileName({ type: "Bill", originalName: name, ...billNameDate(billDate) });
+      const driveFileId = await uploadImageToFolder(drive, folderId, { name: fileName, mimeType, content: file });
       const { error } = await db.from("attachments").insert({
         owner_type: "bill_inbox",
         owner_id: card.id,
         drive_file_id: driveFileId,
-        file_name: name,
+        file_name: fileName,
         date_taken: billAttachmentDate(billDate),
         uploaded_by: null,
       });

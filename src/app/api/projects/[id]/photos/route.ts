@@ -1,3 +1,5 @@
+import { todayIso } from "@/lib/format";
+import { uploadFileName } from "@/lib/google/drive-names";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { MAX_UPLOAD_BYTES } from "@/lib/uploads/limits";
@@ -87,8 +89,9 @@ async function handlePost(
   const drive = getDriveClient();
   const driveFolderId = await ensureProjectDriveFolder(supabase, drive, folderId);
 
+  const fileName = uploadFileName({ type: "Project", originalName: file.name, date: todayIso() });
   const driveFileId = await uploadImageToFolder(drive, driveFolderId, {
-    name: file.name,
+    name: fileName,
     mimeType,
     content: file,
   });
@@ -103,7 +106,7 @@ async function handlePost(
       owner_type: "project",
       owner_id: folderId,
       drive_file_id: driveFileId,
-      file_name: file.name,
+      file_name: fileName,
       uploaded_by: user?.id ?? null,
     })
     .select("id")
@@ -128,7 +131,7 @@ async function handlePost(
   return NextResponse.json({
     attachmentId: row.id,
     driveFileId,
-    fileName: file.name,
+    fileName,
     mimeType,
     fileUrl: driveImageUrl(driveFileId),
   });

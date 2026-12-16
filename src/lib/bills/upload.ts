@@ -1,3 +1,4 @@
+import { uploadFileName } from "@/lib/google/drive-names";
 import "server-only";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
@@ -12,7 +13,7 @@ import { getDriveClient, ensureBillsFolder, uploadImageToFolder } from "@/lib/go
 import { driveImageUrl } from "@/lib/google/drive-client";
 import { refuseCrossSite } from "@/lib/auth/same-origin";
 import { todayIso } from "@/lib/format";
-import { billAttachmentDate, billFolderPath, postedBillDate, type BillDateColumns } from "@/lib/bills/date-precision";
+import { billAttachmentDate, billNameDate, billFolderPath, postedBillDate, type BillDateColumns } from "@/lib/bills/date-precision";
 
 // bill is a filed bill, which takes further pages; bill_inbox is a card waiting for review.
 export const BILL_OWNER_TYPES = ["stock_receipt", "stock_delivery", "clinic_visit", "bill_inbox", "bill"] as const;
@@ -100,13 +101,14 @@ export async function fileBillPhoto(
   const supabase = await createClient();
   const drive = getDriveClient();
   const folderId = await ensureBillsFolder(drive, billFolderPath(billDate));
-  const driveFileId = await uploadImageToFolder(drive, folderId, { name: file.name, mimeType, content: file });
+  const fileName = uploadFileName({ type: purpose === "payment_slip" ? "Payment slip" : "Bill", originalName: file.name, ...billNameDate(billDate) });
+  const driveFileId = await uploadImageToFolder(drive, folderId, { name: fileName, mimeType, content: file });
 
   const { data, error } = await supabase.rpc("record_attachment", {
     p_owner_type: owner,
     p_owner_id: ownerId,
     p_drive_file_id: driveFileId,
-    p_file_name: file.name,
+    p_file_name: fileName,
     p_date_taken: billAttachmentDate(billDate),
     p_purpose: purpose,
   });
@@ -125,7 +127,7 @@ export async function fileBillPhoto(
   return NextResponse.json({
     attachmentId: row.attachment.id,
     driveFileId,
-    fileName: file.name,
+    fileName,
     mimeType,
     fileUrl: driveImageUrl(driveFileId),
   });

@@ -1,3 +1,5 @@
+import { todayIso } from "@/lib/format";
+import { uploadFileName } from "@/lib/google/drive-names";
 import { NextResponse } from "next/server";
 import { headers } from "next/headers";
 import { getT } from "@/lib/i18n/get-t";
@@ -96,11 +98,12 @@ async function handlePost(request: Request) {
   // Its own dated staging folder: nothing publishes it, and an abusive batch is one folder a person can empty.
   const drive = getDriveClient();
   const folderId = await ensureWebsiteUpdatesFolder(drive, submission.created_at.slice(0, 7));
-  const driveFileId = await uploadImageToFolder(drive, folderId, { name: file.name, mimeType, content: file });
+  const fileName = uploadFileName({ type: "Website update photo", originalName: file.name, date: todayIso() });
+  const driveFileId = await uploadImageToFolder(drive, folderId, { name: fileName, mimeType, content: file });
 
   const { data: recorded, error } = await admin
     .from("adoption_update_submission_files")
-    .insert({ shelter_id: shelterId, submission_id: submissionId, drive_file_id: driveFileId, file_name: file.name, mime_type: mimeType })
+    .insert({ shelter_id: shelterId, submission_id: submissionId, drive_file_id: driveFileId, file_name: fileName, mime_type: mimeType })
     .select("id")
     .single<{ id: string }>();
   if (error || !recorded) {

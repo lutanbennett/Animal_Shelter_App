@@ -1,3 +1,5 @@
+import { todayIso } from "@/lib/format";
+import { uploadFileName } from "@/lib/google/drive-names";
 import { driveRootFolderId } from "@/lib/shelter-settings";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
@@ -87,8 +89,9 @@ async function handlePost(request: Request) {
   const holdingId = await findOrCreateFolderPath(drive, rootId, UNSORTED_PHOTOS_PATH);
   // Slashes cannot appear in a Drive path segment, the same rule as a resident's folder name.
   const enclosureFolderId = await findOrCreateFolder(drive, holdingId, folderName.trim().replace(/\//g, "-"));
+  const fileName = uploadFileName({ type: "Shelter photo", originalName: file.name, date: todayIso() });
   const driveFileId = await uploadImageToFolder(drive, enclosureFolderId, {
-    name: file.name,
+    name: fileName,
     mimeType,
     content: file,
   });
@@ -97,7 +100,7 @@ async function handlePost(request: Request) {
   const { error: insertError } = await supabase.from("pending_photos").insert({
     enclosure_id: enclosureId,
     drive_file_id: driveFileId,
-    file_name: file.name,
+    file_name: fileName,
     uploaded_by: user.user?.id,
   });
   if (insertError) {
@@ -109,7 +112,7 @@ async function handlePost(request: Request) {
     return NextResponse.json({ error: t.addPhotos.errors.notSaved }, { status: 500 });
   }
 
-  return NextResponse.json({ driveFileId, fileName: file.name });
+  return NextResponse.json({ driveFileId, fileName });
 }
 
 // A Drive failure answers in a sentence rather than a bare 500 (drive-errors.ts).
