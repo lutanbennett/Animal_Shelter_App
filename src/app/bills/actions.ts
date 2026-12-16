@@ -64,7 +64,7 @@ export async function rejectCard(cardId: string, reason: string, requestId: stri
   });
 }
 
-/** A refused email has been seen and dealt with: stamp it so it stops showing. Asks bills.all, the card that reads the list (0543). */
+/** A refused email has been seen and dealt with: stamp it so it stops showing. Asks bills.all, the card that reads the list (0544). */
 export async function dismissEmailRefusal(id: string, requestId: string | null): Promise<ActionResult> {
   return wrapped("bills.dismissEmailRefusal", requestId, async (t) => {
     if (!can(await loadPermissions(), "bills.all")) return { ok: false, error: t.bills.errors.notAuthorized };
