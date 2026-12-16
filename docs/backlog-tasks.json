@@ -2646,9 +2646,9 @@
   },
   {
    "id": "t11",
-   "state": "buildable",
    "since": "2026-12-16",
-   "text": "Decide what 'the printed bill' is: the app has no bill printout. (a) Nothing more: the bill card already shows the slip and prints with it (recommended); (b) build a one-bill print page with the receipt and slip"
+   "text": "Decide what 'the printed bill' is: Lutan, 2026-12-16, 'card is enough'. The bill card is it; no print page is to be built",
+   "done": "2026-12-16"
   }
  ],
  "vmail": [

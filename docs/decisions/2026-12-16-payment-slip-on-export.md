@@ -6,7 +6,7 @@
 - **0549** adds `payment_slip_count` to `expense_month_only()`. Without it a month-only bill with a slip would have read `no`.
 - **The bills lists' own download (`/bills/export`) is unchanged.** It was not asked for.
 - **There is no bill printout in the app.** "The printed bill" named a view that does not exist. The bill card on `/bills/list` already shows the
-  slip (t5) and stays visible under print media (checked). Nothing new was built; #bphfl t11 holds the question.
+  slip (t5) and stays visible under print media (checked). Nothing new was built. Lutan, 2026-12-16: "card is enough" (#bphfl t11, closed).
 - **Controls:** none added. The existing download link sits on a page that asks `reports.expenses` at read, the same as the route.
 - **Filing the existing screenshots (t6, t10) waits** on the production bills load (`#blimp` t29) and on where the files are.
 
