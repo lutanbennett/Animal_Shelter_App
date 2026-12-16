@@ -7074,6 +7074,7 @@ const en = {
     refusalsHint: "Nothing from these was kept. Ask the sender to send it again.",
     gone: "Someone has already dealt with this one.",
     count: (n: number, oldestDays: number) => `${n} waiting. The oldest has waited ${oldestDays} ${oldestDays === 1 ? "day" : "days"}.`,
+    waiting: (n: number) => `${n} waiting`,
     age: (days: number) => (days === 0 ? "today" : `${days} ${days === 1 ? "day" : "days"} waiting`),
     errors: {
       chooseType: "Say what the document is.",

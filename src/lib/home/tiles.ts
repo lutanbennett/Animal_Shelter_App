@@ -222,7 +222,9 @@ export function withCounts(drawn: HomeTile[], t: Dictionary, counts?: TileCounts
   return tiles.map((tile) => {
     if (tile.inside) return { ...tile, inside: withCounts(tile.inside, t, { ...counts, photosWaiting: undefined }) };
     const n = tile.href === "/my" ? counts.my : tile.href === "/maintenance" ? counts.maintenance : tile.href === "/medical/triage" ? counts.medicalWaiting : undefined;
-    return n && n > 0 && !tile.badge ? { ...tile, badge: t.my.navBadge(n) } : tile;
+    if (!n || n <= 0 || tile.badge) return tile;
+    // The medical queue is a waiting count, not due work.
+    return { ...tile, badge: tile.href === "/medical/triage" ? t.medicalTriage.waiting(n) : t.my.navBadge(n) };
   });
 }
 

@@ -6868,6 +6868,7 @@ const th: Dictionary = {
     refusalsHint: "ไม่ได้เก็บสิ่งใดจากอีเมลเหล่านี้ กรุณาขอให้ผู้ส่งส่งใหม่",
     gone: "มีคนจัดการรายการนี้แล้ว",
     count: (n: number, oldestDays: number) => `รออยู่ ${n} รายการ เก่าสุดรอมา ${oldestDays} วัน`,
+    waiting: (n: number) => `รออยู่ ${n} รายการ`,
     age: (days: number) => (days === 0 ? "วันนี้" : `รอ ${days} วัน`),
     errors: {
       chooseType: "ระบุว่าเป็นเอกสารอะไร",

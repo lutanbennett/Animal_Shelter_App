@@ -20,7 +20,9 @@ insert into card_grants (card, activity, level) values
   ('medical_triage', 'medical.procedures', 2),
   ('medical_triage', 'medical.visits', 2),
   ('medical_triage', 'bills.record', 2),
-  ('medical_triage', 'resident.record', 1)
+  ('medical_triage', 'resident.record', 1),
+  ('medical_triage', 'clinics.list', 1),
+  ('medical_triage', 'visit.book', 2)
 on conflict (card, activity) do update set level = excluded.level;
 
 insert into card_features (card, feature_id)

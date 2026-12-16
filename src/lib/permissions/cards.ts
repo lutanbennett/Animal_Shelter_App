@@ -515,6 +515,8 @@ const NEW_CARDS: Record<NewCardKey, NewCard> = {
       { activity: "medical.visits", level: "edit" },
       { activity: "bills.record" },
       { activity: "resident.record", level: "read" },
+      { activity: "clinics.list", level: "read" },
+      { activity: "visit.book" },
     ],
     opens: "/medical/triage",
   },

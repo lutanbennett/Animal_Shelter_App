@@ -7,7 +7,7 @@ import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 import { fileMedicalDocument, setAsideMedical, visitsForTriage, type TriageInput, type VisitOption } from "../actions";
 
 type Option = { id: string; label: string };
-type Words = Omit<Dictionary["medicalTriage"], "count" | "age">;
+type Words = Omit<Dictionary["medicalTriage"], "count" | "age" | "waiting">;
 
 const field = "w-full rounded border border-border bg-background px-2 py-2 text-base";
 

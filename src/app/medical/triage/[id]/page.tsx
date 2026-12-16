@@ -14,7 +14,7 @@ export default async function TriageItemPage({ params }: { params: Promise<{ id:
   const { t, locale } = await getT();
   const s = t.medicalTriage;
   // Functions cannot cross to the client: the form gets the words only.
-  const words = Object.fromEntries(Object.entries(s).filter(([, v]) => typeof v !== "function")) as Omit<typeof s, "count" | "age">;
+  const words = Object.fromEntries(Object.entries(s).filter(([, v]) => typeof v !== "function")) as Omit<typeof s, "count" | "age" | "waiting">;
   const supabase = await createClient();
   const [item, residents, states, bloodTypes, procedureTypes, clinics] = await Promise.all([
     supabase
