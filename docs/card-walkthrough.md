@@ -495,12 +495,9 @@ Result: pending
 
 0. Sign in with `--cards bills`. The home screen shows the **Bills** tile (or the tile of a card that includes it).
 1. Open `/bills`: it loads.
-2. **TODO:** Add and see a maintenance job's bills and costs. Do it on a disposable record named `walk-bills`. Question: where should this write show afterwards (which page, which row)?
-3. **TODO:** See the list of jobs, to attach a bill to one (not the job board). Do it on a disposable record named `walk-bills`. Question: where should this write show afterwards (which page, which row)?
-4. **TODO:** Add and see utility bills. Do it on a disposable record named `walk-bills`. Question: where should this write show afterwards (which page, which row)?
-5. **TODO:** Add and see general bills. Do it on a disposable record named `walk-bills`. Question: where should this write show afterwards (which page, which row)?
-6. **TODO:** See and enter every kind of bill. Do it on a disposable record named `walk-bills`. Question: where should this write show afterwards (which page, which row)?
-7. **Refused:** open `/operations/medication-list` (the page of **Administer Medication**, which this login does not hold). Expect a refusal or redirect, not the page.
+2. **TODO:** See the list of jobs, to attach a bill to one (not the job board). Do it on a disposable record named `walk-bills`. Question: where should this write show afterwards (which page, which row)?
+3. **TODO:** See and enter every kind of bill. Do it on a disposable record named `walk-bills`. Question: where should this write show afterwards (which page, which row)?
+4. **Refused:** open `/operations/medication-list` (the page of **Administer Medication**, which this login does not hold). Expect a refusal or redirect, not the page.
 
 Result: pending
 
@@ -902,11 +899,9 @@ Result: pending
 
 0. Sign in with `--cards correct_bills`. The home screen shows the **Correct and void bills** tile (or the tile of a card that includes it).
 1. Open `/bills/list`: it loads.
-2. **Do:** Correcting and voiding bills. Use a disposable record named `walk-correct_bills`. **Read-back:** on /bills/general (or /bills/utilities) press Change on a bill, save with a reason, and the bill shows the new figure with "Changed: <reason>" under it; press Void on another and it greys out with "Voided: <reason>" and stops counting in /management/expenses.
-3. **TODO:** Add and see utility bills. Do it on a disposable record named `walk-correct_bills`. Question: where should this write show afterwards (which page, which row)?
-4. **TODO:** Add and see general bills. Do it on a disposable record named `walk-correct_bills`. Question: where should this write show afterwards (which page, which row)?
-5. **TODO:** See and enter every kind of bill. Do it on a disposable record named `walk-correct_bills`. Question: where should this write show afterwards (which page, which row)?
-6. **Refused:** open `/operations/medication-list` (the page of **Administer Medication**, which this login does not hold). Expect a refusal or redirect, not the page.
+2. **Do:** Correcting and voiding bills. Use a disposable record named `walk-correct_bills`. **Read-back:** on /bills/list press Change on a bill, save with a reason, and the bill shows the new figure with "Changed: <reason>" under it; press Void on another and it greys out with "Voided: <reason>" and stops counting in /management/expenses.
+3. **TODO:** See and enter every kind of bill. Do it on a disposable record named `walk-correct_bills`. Question: where should this write show afterwards (which page, which row)?
+4. **Refused:** open `/operations/medication-list` (the page of **Administer Medication**, which this login does not hold). Expect a refusal or redirect, not the page.
 
 Result: pending
 

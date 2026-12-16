@@ -4,15 +4,13 @@ import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ActionButton } from "@/components/ActionButton";
 import { ACTION_ICONS } from "@/components/hub-icons";
-import { RowActionButton } from "@/components/RowAction";
 import { BillPhotosSection } from "@/components/BillPhotosSection";
 import { uploadAttachmentFile } from "@/components/AttachmentUploader";
-import { useConfirm } from "@/components/ConfirmProvider";
 import { useWriteCall } from "@/lib/use-write-form";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { formatBahtExact, formatDate } from "@/lib/format";
 import type { JobBill, JobCard, JobCost } from "@/lib/maintenance/bills";
-import { addJobBill, voidJobBill } from "../bills-actions";
+import { addJobBill } from "../bills-actions";
 import Link from "next/link";
 import { saveCard } from "@/app/bills/actions";
 import { LookalikeWarning } from "@/app/bills/LookalikeWarning";
@@ -31,7 +29,6 @@ export function MaintenanceBills({
   cards,
   canEnterBill,
   canRecordBill,
-  canDeleteOldBill,
   canCorrectBill,
 }: {
   jobId: string;
@@ -42,21 +39,16 @@ export function MaintenanceBills({
   canEnterBill: boolean;
   /** bills.record: photographs a receipt for review. */
   canRecordBill: boolean;
-  /** maintenance.bills: the delete policy and photo route of the old job bills. */
-  canDeleteOldBill: boolean;
   /** bills.correct: with bills.all, changes or voids a bill on the bill list. */
   canCorrectBill: boolean;
 }) {
-  const canSeeBills = canEnterBill || canDeleteOldBill;
   // Someone who may enter a bill is not offered the slower way.
   const recordsOnly = canRecordBill && !canEnterBill;
   const { t, locale } = useI18n();
   const addWrite = useWriteCall();
-  const deleteWrite = useWriteCall();
   const cardWrite = useWriteCall();
   const b = t.maintenance.bills;
   const router = useRouter();
-  const confirm = useConfirm();
   const fileInput = useRef<HTMLInputElement>(null);
   const [lookalikes, setLookalikes] = useState<Lookalike[] | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -138,22 +130,12 @@ export function MaintenanceBills({
       router.refresh();
     });
 
-  async function remove(bill: JobBill) {
-    if (!(await confirm({ body: b.deleteConfirm(formatBahtExact(bill.amount ?? 0, locale)), confirmLabel: b.void }))) return;
-    startTransition(async () => {
-      setError(null);
-      const result = await deleteWrite((id) => voidJobBill(jobId, bill.id, id));
-      if (!result.ok) setError(result.error);
-      router.refresh();
-    });
-  }
-
   return (
     <section className="flex flex-col gap-3" aria-label={b.title}>
       <div className="flex items-center justify-between gap-2">
         <div className="flex flex-col">
           <h2 className="text-lg font-semibold text-foreground">
-            {b.title} {canSeeBills && <span className="text-sm text-muted">({bills.length})</span>}
+            {b.title} {canEnterBill && <span className="text-sm text-muted">({bills.length})</span>}
           </h2>
           <span className="text-xs text-muted">{recordsOnly ? b.recordHint : b.hint}</span>
         </div>
@@ -239,7 +221,7 @@ export function MaintenanceBills({
       )}
       {error && <p role="alert" className="text-sm text-danger">{error}</p>}
 
-      {!canSeeBills ? null : bills.length === 0 ? (
+      {!canEnterBill ? null : bills.length === 0 ? (
         <p className="rounded border border-dashed border-border px-4 py-5 text-center text-sm text-muted">{b.none}</p>
       ) : (
         <ul className="flex flex-col gap-3">
@@ -256,20 +238,17 @@ export function MaintenanceBills({
                       {bill.note ? ` · ${bill.note}` : ""}
                     </span>
                   </div>
-                  {bill.source === "old" && canDeleteOldBill && (
-                    <RowActionButton icon={ACTION_ICONS.delete} label={b.void} subject={money} disabled={pending} onClick={() => void remove(bill)} />
-                  )}
-                  {bill.source === "bill" && canEnterBill && canCorrectBill && (
+                  {canCorrectBill && (
                     <Link href="/bills/list" className="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline">
                       {b.changeOnList}
                     </Link>
                   )}
                 </div>
                 <BillPhotosSection
-                  kind={bill.source === "old" ? "maintenance_bill" : "bill"}
+                  kind="bill"
                   ownerId={bill.id}
                   photos={bill.photos}
-                  canAdd={bill.source === "old" ? canDeleteOldBill : canEnterBill}
+                  canAdd={canEnterBill}
                 />
               </li>
             );

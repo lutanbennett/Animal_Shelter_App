@@ -5,9 +5,9 @@
 //
 //   F2  per role: who reads site_content / site_pages / site_content_photos (website.content or reports.cashflow
 //       holders only); anon still reads the public_site_* views
-//   F4  nine tables carry the audit trigger; an update on each table that has rows writes one audit row with a
+//   F4  eight tables carry the audit trigger; an update on each table that has rows writes one audit row with a
 //       row_id; app.actor names the actor when auth.uid() is null; a garbage app.actor is ignored, not raised
-//   W1  maintenance_bills.bill_date defaults to shelter_today(); the round-status views still answer
+//   W1  the round-status views still answer
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -42,7 +42,7 @@ begin
   reset role;
 
   -- F4: trigger present and writes a row, per table
-  for t in select unnest(array['placement_history','user_roles','maintenance','maintenance_bills','bills_inbox','stock_receipts','blood_tests','procedures','resident_diets']) loop
+  for t in select unnest(array['placement_history','user_roles','maintenance','bills_inbox','stock_receipts','blood_tests','procedures','resident_diets']) loop
     if not exists (select 1 from pg_trigger where tgname = 'audit_' || t and not tgisinternal) then
       raise exception 'FAIL F4 no audit trigger on %', t;
     end if;
@@ -52,7 +52,6 @@ begin
     if t = 'user_roles' then update user_roles set created_at = created_at + interval '1 second' where user_id = (select user_id from user_roles limit 1);
     elsif t = 'placement_history' then update placement_history set notes = coalesce(notes,'') || '.' where id = (select id from placement_history limit 1);
     elsif t = 'maintenance' then update maintenance set title = title || '.' where id = (select id from maintenance limit 1);
-    elsif t = 'maintenance_bills' then update maintenance_bills set amount = amount + 1 where id = (select id from maintenance_bills limit 1);
     elsif t = 'bills_inbox' then update bills_inbox set created_at = created_at + interval '1 second' where id = (select id from bills_inbox limit 1);
     elsif t = 'stock_receipts' then update stock_receipts set cost = coalesce(cost,0) + 1 where id = (select id from stock_receipts limit 1);
     elsif t = 'blood_tests' then update blood_tests set date = date + 1 where id = (select id from blood_tests limit 1);
@@ -76,11 +75,8 @@ begin
   ev := ev || ' | app.actor named, garbage ignored';
 
   -- W1
-  if (select pg_get_expr(adbin, adrelid) from pg_attrdef where adrelid = 'maintenance_bills'::regclass
-        and adnum = (select attnum from pg_attribute where attrelid = 'maintenance_bills'::regclass and attname = 'bill_date')) not like '%shelter_today%'
-  then raise exception 'FAIL W1 bill_date default'; end if;
   perform count(*) from resident_diet_round_status;
-  ev := ev || ' | W1 default shelter_today(), views answer';
+  ev := ev || ' | W1 views answer';
 
   raise exception 'HARNESS-OK %', ev;
 end

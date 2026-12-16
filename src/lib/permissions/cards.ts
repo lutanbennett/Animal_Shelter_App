@@ -296,7 +296,7 @@ const NEW_CARDS: Record<NewCardKey, NewCard> = {
     opens: "/management/donations",
   },
   // Card review 2 (0268), narrowed by 0355 (#n9z65): the holder can list jobs to attach a bill to one (maintenance.job_picker), not open the board.
-  bills: { includes: [], bundle: [{ activity: "maintenance.bills" }, { activity: "maintenance.job_picker" }, { activity: "bills.utilities" }, { activity: "bills.general" }, { activity: "bills.all" }], opens: "/bills" },
+  bills: { includes: [], bundle: [{ activity: "maintenance.job_picker" }, { activity: "bills.all" }], opens: "/bills" },
   // 0323 (2026-11-06, Lutan): the write side of Projects had no card, so New folder, Rename, Move and Delete were drawn for Admin only and
   // nobody had chosen that. This card is exactly projects.folders at edit and nothing else: not projects.photos (add/remove/caption) and not
   // projects.publish (putting a folder on the public website), which stay their own activities. Edit implies read, so the page opens.
@@ -520,8 +520,8 @@ const NEW_CARDS: Record<NewCardKey, NewCard> = {
     ],
     opens: "/medical/triage",
   },
-  // 0520 (#bedit): correct and void filed bills. It carries bills.utilities and bills.general because the two bill pages and their rows are read under those.
-  correct_bills: { includes: [], bundle: [{ activity: "bills.correct" }, { activity: "bills.utilities" }, { activity: "bills.general" }, { activity: "bills.all" }], opens: "/bills/list" },
+  // 0520 (#bedit): correct and void filed bills. It carries bills.all, which the bill pages and their photos ask.
+  correct_bills: { includes: [], bundle: [{ activity: "bills.correct" }, { activity: "bills.all" }], opens: "/bills/list" },
   // 0312 (Lutan, 2026-11-04: an event is its own thing, with its own table): plan, publish and close a fundraising event and
   // its photos. It does NOT include run_appeals or add_photos and grants no approval: every event photo still waits in the
   // /photos/approve queue (photos.approve). opens /management/events (0314).

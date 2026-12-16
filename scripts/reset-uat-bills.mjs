@@ -1,5 +1,5 @@
-// Put UAT back to where a bills load can be rehearsed again: remove ONE loader run's bills (and the old general_bills an earlier run
-// left), their meter readings and the accounts only they used,
+// Put UAT back to where a bills load can be rehearsed again: remove ONE loader run's bills (bills,
+// their meter readings and the accounts only they used),
 // and make UAT's suppliers and branches mirror production's (#blimp).
 //   1. export (SELECTs only):  node scripts/reset-uat-bills.mjs --export <file.json> --env production
 //   2. dry run (the default):  node scripts/reset-uat-bills.mjs --env uat --added-by <uuid> --on <yyyy-mm-dd> [--from <file.json>]
@@ -56,31 +56,24 @@ async function main() {
   const on = flag("--on");
   if (!/^[0-9a-f-]{36}$/i.test(by ?? "") || !/^\d{4}-\d{2}-\d{2}$/.test(on ?? "")) throw new Error("--added-by <uuid> and --on <yyyy-mm-dd> are required.");
   const run = `${S} and added_by = ${q(by)} and created_at::date = ${q(on)}`;
-  const oldRun = `select id from general_bills where ${run}`;
   const newRun = `select id from bills where ${run}`;
   const newLines = `select id from bill_lines where bill_id in (${newRun})`;
   const accounts = `select a.id from bill_accounts a where a.${S}
-    and (exists (select 1 from general_bills b where b.account_id = a.id and b.id in (${oldRun}))
-      or exists (select 1 from bill_lines l where l.account_id = a.id and l.id in (${newLines})))
-    and not exists (select 1 from general_bills b where b.account_id = a.id and b.id not in (${oldRun}))
+    and exists (select 1 from bill_lines l where l.account_id = a.id and l.id in (${newLines}))
     and not exists (select 1 from bill_lines l where l.account_id = a.id and l.id not in (${newLines}))
-    and not exists (select 1 from utility_bills b where b.account_id = a.id)
-    and not exists (select 1 from maintenance_bills b where b.account_id = a.id)
     and not exists (select 1 from bills_inbox b where b.account_id = a.id)
     and not exists (select 1 from stock_deliveries b where b.account_id = a.id)
     and not exists (select 1 from meter_readings b where b.account_id = a.id and (b.bill_line_id is null or b.bill_line_id not in (${newLines})))`;
-  const [n] = await query(`select (select count(*) from general_bills where ${run})::int as old, (select count(*) from general_bills where ${S})::int as all_old, (select count(*) from bills where ${run})::int as bills, (select count(*) from bills where ${S})::int as all_bills, (select count(*) from (${accounts}) x)::int as accounts, (select count(*) from bill_accounts where ${S})::int as all_accounts`);
-  console.log(`old general bills: ${n.old} of ${n.all_old} are this run and would be deleted`);
+  const [n] = await query(`select (select count(*) from bills where ${run})::int as bills, (select count(*) from bills where ${S})::int as all_bills, (select count(*) from (${accounts}) x)::int as accounts, (select count(*) from bill_accounts where ${S})::int as all_accounts`);
   console.log(`bills: ${n.bills} of ${n.all_bills} are this run and would be deleted, with their lines and readings`);
   console.log(`bill accounts: ${n.accounts} of ${n.all_accounts} are used only by them and would be deleted`);
   const accountIds = (await query(accounts)).map((r) => r.id);
 
   const statements = [];
-  if (accountIds.length || n.bills || n.old) {
+  if (accountIds.length || n.bills) {
     // The accounts' ids are read first: once the bills are gone, nothing says which accounts were theirs.
     statements.push(`delete from meter_readings where bill_line_id in (${newLines});`);
     statements.push(`delete from bills where ${run};`);
-    statements.push(`delete from general_bills where ${run};`);
     if (accountIds.length) statements.push(`delete from bill_accounts where ${S} and id in (${accountIds.map(q).join(", ")});`);
   }
 

@@ -138,7 +138,7 @@ export const PROBES = [
   { activity: "contacts.browse", level: "edit", sql: `select 1 from contacts where id = $CONTACT` },
   { activity: "suppliers.directory", level: "edit", sql: `insert into suppliers (name) values ('Probe supplier')` },
   // Read on suppliers.directory names a supplier; the stock, bills, maintenance-bills and Shelter Friends activities read the same rows (a delivery, a bill or a Friend names one).
-  { activity: "suppliers.directory", level: "read", sharedWith: ["stock.delivery", "stock.purchasing", "bills.general", "bills.utilities", "maintenance.bills", "friends.manage", "friends.view", "contacts.directory"], sql: `select 1 from suppliers limit 1` },
+  { activity: "suppliers.directory", level: "read", sharedWith: ["stock.delivery", "stock.purchasing", "bills.all", "friends.manage", "friends.view", "contacts.directory"], sql: `select 1 from suppliers limit 1` },
   { activity: "contacts.add", level: "edit", sql: `insert into contacts (name, type) values ('Probe contact', 'Vendor')` },
   { activity: "friends.manage", level: "edit", sql: `update shelter_friends set published = published where id = $FRIEND` },
   { activity: "friends.view", level: "read", sql: `select 1 from shelter_friends where id = $FRIEND`, known: [{ id: "C10", roles: ["doctor"] }] },
@@ -214,7 +214,6 @@ export const NO_DB_PROBE = {
   "placement.death_withdraw": undefined, // probed above; kept out of this list on purpose
   "projects.publish": undefined,
   "stock.purchasing": "a page over medication_forecast / diet_forecast, which read what stock.medications and stock.diets probes already cover",
-  "maintenance.bills": "maintenance_bills and the job-cost view are not probed here: the parity fixtures build no job, bill or attachment (the check that did, check-bills-roles.mjs, was retired 2026-10-28 with the role matrix it asserted)",
   "appeal.medical_photo": "the guard on appeal_photos (0216) is exercised by scripts/check-appeal-medical-photos.mjs; the paper gives no non-Admin role a cell, which check-permission-tables.mjs H compares",
   "photos.shelter_add": "the one folder rule in the attachments insert policy (0217) is exercised by scripts/check-photo-approval.mjs; the cell itself is compared by check-permission-tables.mjs H",
   "social.library": "a page over memes and social shares, exercised by scripts/check-social-shares-schema.mjs; the cell is compared by check-permission-tables.mjs H",

@@ -55,9 +55,9 @@ export function offeredTypes(perms: Permissions | null, onResident: boolean): Do
       case "general_bill":
         return canUseBills(perms);
       case "utility_bill":
-        return can(perms, "bills.utilities");
+        return can(perms, "bills.all");
       case "maintenance_bill":
-        return can(perms, "maintenance.bills");
+        return can(perms, "bills.all");
       case "stock_receipt":
         return can(perms, "stock.delivery");
       case "blood_work":

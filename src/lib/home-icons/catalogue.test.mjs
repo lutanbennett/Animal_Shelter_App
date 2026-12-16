@@ -28,7 +28,7 @@ test("every card's page has an icon for a role whose cells cover that card", () 
 });
 
 test("every tile a home draws has an icon", () => {
-  const cells = { "resident.record": 1, "maintenance.bills": 2, "recurring.do_own": 2, "assistant.ask": 2, "assistant.record": 2 };
+  const cells = { "resident.record": 1, "bills.all": 2, "recurring.do_own": 2, "assistant.ask": 2, "assistant.record": 2 };
   const keys = ["management", "volunteer", "second_in_command"];
   for (const k of keys) {
     const perms = as(k, cells);

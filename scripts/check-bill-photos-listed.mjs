@@ -52,7 +52,7 @@ for (const { f, body } of chains) {
 }
 
 const places = [
-  ["a maintenance job's bills", "src/lib/maintenance/bills.ts", "maintenance_bill"],
+  ["a maintenance job's bills", "src/lib/maintenance/bills.ts", "bill"],
   ["deliveries and clinic visits (BillPhotosSection)", "src/lib/bills/photos.ts", "stock_receipt"],
   ["the Bills inbox cards", "src/app/bills/page.tsx", "bill_inbox"],
 ];
@@ -66,7 +66,7 @@ for (const [label, file, owner] of places) {
   else pass(`${label}: ordered by uploaded_at and error read`);
 }
 
-for (const t of ["maintenance_bill", "stock_receipt", "clinic_visit", "bill_inbox"]) {
+for (const t of ["bill", "stock_receipt", "clinic_visit", "bill_inbox"]) {
   try {
     await sql(`select id, owner_id, drive_file_id, file_name from attachments where owner_type = '${t}' order by uploaded_at asc limit 1`);
     pass(`photo query runs on dev for ${t}`);

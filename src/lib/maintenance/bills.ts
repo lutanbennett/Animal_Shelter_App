@@ -5,9 +5,7 @@ import type { BillPhoto } from "@/components/BillPhotosSection";
 
 export type JobBill = {
   id: string;
-  /** "old" is a maintenance_bills row from before the one bill path; "bill" is a bill with a line on this job. */
-  source: "old" | "bill";
-  /** This job's share: for a bill, the lines naming the job, not the bill's whole total. Null when none is priced. */
+  /** This job's share: the lines naming the job, not the bill's whole total. Null when none is priced. */
   amount: number | null;
   date: string | null;
   period: string | null;
@@ -16,7 +14,7 @@ export type JobBill = {
   photos: BillPhoto[];
 };
 
-/** What maintenance_job_cost (0532) says: old job bills plus bill lines once there are any, else the typed number. */
+/** What maintenance_job_cost (0532) says: the bill lines naming the job once there are any, else the typed number. */
 export type JobCost = {
   billCount: number;
   billsTotal: number;
@@ -52,19 +50,11 @@ type BillRow = {
 };
 
 /**
- * A job's bills and its cost. Called only for a login holding bills.all or maintenance.bills: for anyone else
+ * A job's bills and its cost. Called only for a login holding bills.all: for anyone else
  * no amount is read (the database would return none either).
  */
 export async function loadJobBills(supabase: SupabaseClient, jobId: string): Promise<{ bills: JobBill[]; cost: JobCost | null }> {
-  const [oldResult, billsResult, costResult] = await Promise.all([
-    supabase
-      .from("maintenance_bills")
-      .select("id, amount, bill_date, note")
-      .eq("maintenance_id", jobId)
-      .is("voided_at", null)
-      .order("bill_date", { ascending: true })
-      .order("created_at", { ascending: true })
-      .returns<{ id: string; amount: number | string; bill_date: string; note: string | null }[]>(),
+  const [billsResult, costResult] = await Promise.all([
     supabase
       .from("bills")
       .select("id, bill_date, bill_period, date_precision, note, bill_lines!bill_lines_bill_fkey!inner(amount)")
@@ -79,24 +69,21 @@ export async function loadJobBills(supabase: SupabaseClient, jobId: string): Pro
       .eq("maintenance_id", jobId)
       .maybeSingle<{ bill_count: number; bills_total: number | string; typed_actual_cost: number | string | null; actual_cost: number | string | null; from_bills: boolean }>(),
   ]);
-  const failed = oldResult.error ?? billsResult.error ?? costResult.error;
+  const failed = billsResult.error ?? costResult.error;
   if (failed) throw new Error(`Could not load the job's bills: ${failed.message}`);
 
   const num = (v: number | string | null) => (v == null ? null : Number(v));
-  const bills: JobBill[] = [
-    ...(oldResult.data ?? []).map((r) => ({ id: r.id, source: "old" as const, amount: Number(r.amount), date: r.bill_date, period: null, precision: null, note: r.note, photos: [] as BillPhoto[] })),
-    ...(billsResult.data ?? []).map((b) => {
+  const bills: JobBill[] = (billsResult.data ?? []).map((b) => {
       const priced = b.bill_lines.filter((l) => l.amount != null);
       const amount = priced.length ? priced.reduce((a, l) => a + Math.round(Number(l.amount) * 100), 0) / 100 : null;
-      return { id: b.id, source: "bill" as const, amount, date: b.bill_date, period: b.bill_period, precision: b.date_precision, note: b.note, photos: [] as BillPhoto[] };
-    }),
-  ];
+      return { id: b.id, amount, date: b.bill_date, period: b.bill_period, precision: b.date_precision, note: b.note, photos: [] as BillPhoto[] };
+    });
 
   if (bills.length > 0) {
     const { data, error } = await supabase
       .from("attachments")
       .select("id, owner_id, drive_file_id, file_name")
-      .in("owner_type", ["maintenance_bill", "bill"])
+      .eq("owner_type", "bill")
       .in("owner_id", bills.map((b) => b.id))
       .order("uploaded_at", { ascending: true })
       .returns<{ id: string; owner_id: string; drive_file_id: string; file_name: string | null }[]>();

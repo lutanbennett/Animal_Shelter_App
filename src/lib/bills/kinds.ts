@@ -10,8 +10,7 @@ export type BillKind = { id: string; key: string; label: string; parentId: strin
 
 /**
  * The record a kind of bill is usually ATTACHED to, which decides what the Bills screen suggests matching it with and which card is
- * asked when it is attached there. It is an affordance, never a requirement: "utility" is the one route with a table of its own
- * (it needs the month covered), and every other kind may also be filed on its own as a general bill (see filedAs).
+ * asked when it is attached there. It is an affordance, never a requirement: "utility" also needs the month covered.
  */
 export const KIND_ROUTES = ["visit", "delivery", "job", "utility", "general"] as const;
 export type KindRoute = (typeof KIND_ROUTES)[number];
@@ -26,7 +25,7 @@ export function tailoringOf(kind: BillKind): KindTailoring {
   return { route: kind.behaviour, premises: true, account: true };
 }
 
-/** Where a bill of this route is filed WITHOUT attaching it to anything: utility bills have their own table, every other route is a general bill. */
+/** Which of the two the CSV import and its template call a bill of this route: a utility bill (it names the month covered) or a general one. */
 export function filedAs(route: KindRoute): "utility" | "general" {
   return route === "utility" ? "utility" : "general";
 }
@@ -39,26 +38,18 @@ export function mayFileRoute(perms: Permissions | null | undefined, route: KindR
     case "delivery":
       return can(perms, "stock.delivery");
     case "job":
-      return can(perms, "maintenance.bills");
     case "utility":
-      return can(perms, "bills.utilities");
     case "general":
-      return can(perms, "bills.general");
+      return can(perms, "bills.all");
   }
 }
 
-/** Whether this login may file a bill of this kind on its own (no delivery, visit or job): the activity of the table it lands in. */
-export function mayFileAlone(perms: Permissions | null | undefined, kind: BillKind): boolean {
-  return mayFileRoute(perms, filedAs(tailoringOf(kind).route));
-}
-
 /**
- * The kinds this login may choose, derived from its cards like photoCategoriesFor(): a kind is offered when the login holds the
- * activity of the table it is filed in on its own (bills.general or bills.utilities), or of the record it attaches to
- * (stock.delivery, medical.visits, maintenance.bills). Archived kinds are not offered.
+ * The kinds this login may choose, derived from its cards like photoCategoriesFor(): a kind is offered when the login holds bills.all,
+ * or the activity of the record it attaches to (stock.delivery, medical.visits). Archived kinds are not offered.
  */
 export function kindsFor(perms: Permissions | null | undefined, all: readonly BillKind[]): BillKind[] {
-  return all.filter((k) => !k.archived && (mayFileAlone(perms, k) || mayFileRoute(perms, tailoringOf(k).route)));
+  return all.filter((k) => !k.archived && (can(perms, "bills.all") || mayFileRoute(perms, tailoringOf(k).route)));
 }
 
 /** A kind's key is made once, from its first label, and never changes: the form it asks for is code keyed by it. */

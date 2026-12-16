@@ -14,10 +14,8 @@ import { refuseCrossSite } from "@/lib/auth/same-origin";
 import { todayIso } from "@/lib/format";
 import { billAttachmentDate, billFolderPath, postedBillDate, type BillDateColumns } from "@/lib/bills/date-precision";
 
-// general_bill is accepted since /bills/general shows a filed general bill with its pages and offers "add a page" (a second page can
-// arrive after the bill is filed). Before that a multi-page bill got all its pages while still a card in the Bills inbox (bill_inbox,
-// below) and filing moved them across. The database accepts the owner (0306, bill_owner_can) and bills.general reads it (0317).
-export const BILL_OWNER_TYPES = ["stock_receipt", "stock_delivery", "clinic_visit", "bill_inbox", "maintenance_bill", "utility_bill", "general_bill", "bill"] as const;
+// bill is a filed bill, which takes further pages; bill_inbox is a card waiting for review.
+export const BILL_OWNER_TYPES = ["stock_receipt", "stock_delivery", "clinic_visit", "bill_inbox", "bill"] as const;
 export type BillOwnerType = (typeof BILL_OWNER_TYPES)[number];
 
 const ALLOWED_MIME_TYPES = new Set([
@@ -36,9 +34,6 @@ export function mayFileBill(perms: Permissions | null, owner: BillOwnerType): bo
   const visits = can(perms, "medical.visits", "edit");
   if (owner === "stock_receipt" || owner === "stock_delivery") return delivery;
   if (owner === "clinic_visit") return visits;
-  if (owner === "maintenance_bill") return can(perms, "maintenance.bills");
-  if (owner === "utility_bill") return can(perms, "bills.utilities");
-  if (owner === "general_bill") return can(perms, "bills.general");
   if (owner === "bill") return can(perms, "bills.all");
   // A waiting card: also the invoice of a delivery the login received (0530). Which card is the database's to decide.
   return canUseBills(perms) || delivery;

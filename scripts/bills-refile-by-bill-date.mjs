@@ -27,8 +27,8 @@ const SHELTER = arg("--shelter", "lanna");
 const API = "https://www.googleapis.com/drive/v3";
 const FOLDER = "application/vnd.google-apps.folder";
 const lit = (v) => `'${String(v).replace(/'/g, "''")}'`;
-// owner_type -> table. Only the first two carry date precision (0511); the others hold a day.
-const OWNERS = { utility_bill: ["utility_bills", true], general_bill: ["general_bills", true], maintenance_bill: ["maintenance_bills", false], bill_inbox: ["bills_inbox", false] };
+// owner_type -> table, and whether it carries date precision (0511). The old bill tables went in 0551.
+const OWNERS = { bill_inbox: ["bills_inbox", false] };
 
 async function main() {
   const env = loadEnv(envName);

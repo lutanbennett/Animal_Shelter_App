@@ -53,7 +53,6 @@ export function MaintenanceJobView({
   canDelete,
   canEnterBill,
   canRecordBill,
-  canDeleteOldBill,
   canCorrectBill,
   bills,
   cost,
@@ -71,12 +70,10 @@ export function MaintenanceJobView({
   /** maintenance.progress: the status buttons. */
   canMove: boolean;
   canDelete: boolean;
-  /** bills.all: enters a final bill. Without it and without canDeleteOldBill, `bills` is empty and `cost` null. */
+  /** bills.all: enters a final bill. Without it, `bills` is empty and `cost` null. */
   canEnterBill: boolean;
   /** bills.record: photographs a receipt for review. */
   canRecordBill: boolean;
-  /** maintenance.bills: the old job bills. */
-  canDeleteOldBill: boolean;
   /** bills.correct. */
   canCorrectBill: boolean;
   bills: JobBill[];
@@ -298,7 +295,7 @@ export function MaintenanceJobView({
             disabled={isPending}
             onRemove={removeAttachment}
           />
-          {(canEnterBill || canDeleteOldBill || canRecordBill) && (
+          {(canEnterBill || canRecordBill) && (
             <MaintenanceBills
               jobId={job.id}
               bills={bills}
@@ -306,7 +303,6 @@ export function MaintenanceJobView({
               cards={billCards}
               canEnterBill={canEnterBill}
               canRecordBill={canRecordBill}
-              canDeleteOldBill={canDeleteOldBill}
               canCorrectBill={canCorrectBill}
             />
           )}
