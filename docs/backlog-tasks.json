@@ -1669,6 +1669,42 @@
    "done": "2026-12-12"
   }
  ],
+ "emhld": [
+  {
+   "id": "t1",
+   "text": "Holding area: private bucket and held-file table, per shelter, with a size cap (schema PR first)",
+   "state": "buildable",
+   "since": "2026-12-16"
+  },
+  {
+   "id": "t2",
+   "text": "Bills and medical email routes: when Drive is disconnected (not never connected), check and hold the file and accept the email",
+   "state": "buildable",
+   "since": "2026-12-16",
+   "blockedBy": "emhld.t1"
+  },
+  {
+   "id": "t3",
+   "text": "Drain on reconnect: move each held file into its triage inbox once, delete the held copy only after Drive has it",
+   "state": "buildable",
+   "since": "2026-12-16",
+   "blockedBy": "emhld.t1"
+  },
+  {
+   "id": "t4",
+   "text": "Show how many files are waiting, where an Admin sees the Drive warning, and say when the holding area is full",
+   "state": "buildable",
+   "since": "2026-12-16",
+   "blockedBy": "emhld.t1"
+  },
+  {
+   "id": "t5",
+   "text": "Drive it on dev: disconnect, email a bill and a medical document, reconnect, see each arrive once",
+   "state": "buildable",
+   "since": "2026-12-16",
+   "blockedBy": "emhld.t3"
+  }
+ ],
  "drvwd": [
   {
    "id": "t1",
