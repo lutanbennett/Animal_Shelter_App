@@ -30,6 +30,8 @@ export type Permissions = {
   roles: readonly string[];
   /** Admin's column is a rule, not data (§6): true answers yes to every known activity. */
   isAdmin: boolean;
+  /** Whether any role held has the left-hand menu on (roles.show_menu). Layout only, never access. Absent means yes. */
+  showMenu?: boolean;
   /** No entry means None. Only keys the catalogue knows are ever put here. */
   cells: Readonly<Partial<Record<ActivityKey, 1 | 2>>>;
 };
@@ -99,6 +101,7 @@ export function parsePermissions(raw: unknown): Permissions | null {
     },
     roles: Array.isArray(r.roles) && r.roles.every((k) => typeof k === "string") && r.roles.length > 0 ? (r.roles as string[]) : [role.key],
     isAdmin: r.is_admin === true,
+    showMenu: r.show_menu !== false,
     cells,
   };
 }
