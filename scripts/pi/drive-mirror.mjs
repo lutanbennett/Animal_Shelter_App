@@ -31,6 +31,7 @@ import { pipeline } from "node:stream/promises";
 import { Readable } from "node:stream";
 import { plan, isWorthRetrying } from "./drive-export.mjs";
 import { planIdentities } from "./drive-mirror-shelters.mjs";
+import { measureDisk } from "./drive-mirror-disk.mjs";
 import { exitWith } from "../lib/exit.mjs";
 import { decryptSecret } from "../../src/lib/google/drive-credentials-crypto.ts";
 
@@ -400,6 +401,8 @@ async function mirror() {
     (notCovered.length
       ? `not copied: ${notCovered.join("; ")}`
       : JSON.stringify(total));
+  // Size and room left (#pigrw), measured on every run, failed ones too. A run that measures nothing keeps the history.
+  const disk = measureDisk(DEST, prevStatus.disk) ?? prevStatus.disk ?? null;
   // Top-level fields keep their meaning for src/lib/status/pi-jobs.ts: lastSuccess is the last run that copied EVERY
   // connected shelter, so one dead shelter ages the tile to red rather than hiding behind the others' success.
   fs.writeFileSync(
@@ -413,6 +416,7 @@ async function mirror() {
       detail,
       counts: total,
       shelters,
+      disk,
     }) + "\n",
   );
   for (const [b, s] of Object.entries(shelters))

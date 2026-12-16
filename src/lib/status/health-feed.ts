@@ -81,6 +81,9 @@ export function buildHealthFeed({ report, databaseHealth, environment, now }: Fe
       // How many shelter folders the mirror holds. Today it copies one shelter
       // (#mrmlt); this is the number to compare once a second shelter is connected.
       driveMirrorShelterFolders: Array.isArray(mirror.shelterFolders) ? mirror.shelterFolders.length : null,
+      // #pigrw: how full the mirror's disk is, and the days of room left at the measured growth; null when unknown.
+      driveMirrorDiskPercentUsed: finite((mirror.disk as { percentUsed?: unknown } | null | undefined)?.percentUsed),
+      driveMirrorDiskDaysLeft: finite((mirror.disk as { daysLeft?: unknown } | null | undefined)?.daysLeft),
       spareCloneLastSuccessAgeHours: finite(clone.ageHours),
       // Days until the soonest-dated Cloudflare token the app holds lapses (src/lib/status/credentials.ts);
       // null when none carries a date. A number only: never a token's name or value.
