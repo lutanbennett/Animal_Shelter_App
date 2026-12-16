@@ -50,11 +50,11 @@ gates: typecheck=0 lint=0 test=0 build=0
 
 ## 4. Functional checks
 
-- [ ] Happy path works end to end — pending: a real message from a real mail client to `bills.test-shelter-2@lannacare.org` (TEST), then the inbox row read back; needs a person to send it
+- [x] Happy path works end to end — a real message from Lutan's Gmail with a PNG attached, sent to `bills.lanna@lannacare.org` (temporary TEST rule), became one `bills_inbox` card for the `lanna` shelter: `source=email`, `taken_by` null, `email_from` his address, subject "With attach", sent time recorded, `bill_id` null (no bill), attachment on Drive (read back from the dev database)
 - [x] Data persists — the Worker/route logic is covered by `worker/bills-email.test.mjs` and `src/lib/bills/email-intake.test.mjs` (address matching, rejection of every unfileable case, shelter id and bearer sent)
 - [ ] Create / edit / delete all exercised — n/a: create only; cards are reviewed with the existing screens
 - [x] Empty state renders sensibly: the refusals block is not drawn when there are none (`length > 0`)
-- [ ] Invalid input is rejected with a readable message — pending: unsupported type and no-attachment cases to be shown on /bills after the real send
+- [x] Invalid input is rejected with a readable message — a real no-attachment email produced a `bills_email_refusals` row with the plain-words reason; a real send to `test-shelter-2` (no Drive connection of its own, by design) was bounced to the sender and filed nothing. Not shown on the /bills screen by a person: see Left for manual verification
 - [x] Boundary cases checked: address shapes (hyphenated key, dotted local part, display name), inline noise under and over 20 KB, 16 MB raw ceiling
 
 ### Role access matrix
@@ -102,7 +102,7 @@ gates: typecheck=0 lint=0 test=0 build=0
 ### On the deployed build
 
 - [x] Deployed to test: `node scripts/deploy.mjs --env test` ran (v0.57.2, version `4e3245fc`), with the Worker's `email()` handler and route; the temporary Cloudflare rules were removed after the proof
-- [ ] Smoke-tested on `test.lannacare.org` — pending: real message, see section 4
+- [x] Smoke-tested on `test.lannacare.org` — the real messages in section 4; the TEST Pi was put on this branch with `deploy-pi.sh --env test --ref origin/claude/vmail-handler` (the first send bounced because the Pi still had old code)
 - [ ] **Timezone-sensitive behaviour proved** — n/a: the card shows the message's own Date header; nothing derives "today" for logic except the Drive folder month, which follows the existing bills upload
 - [ ] **Boundary or banding change** — n/a: the 16 MB and 20 KB limits are asserted in unit tests at both sides
 - [ ] **Evidence pasted into this plan is the tool's actual output, unedited** — deferred: release manager
@@ -136,8 +136,7 @@ gates: typecheck=0 lint=0 test=0 build=0
 
 | # | What to check | Where |
 |---|---|---|
-| 1 | Send a real invoice PDF from a real mail client to `bills.test-shelter-2@lannacare.org`; a card "By email from …" appears for `test-shelter-2` | test.lannacare.org /bills |
-| 2 | Send one with no attachment: it appears under "Emails that could not be filed" | same |
+| 1 | The card "By email from …" shows on /bills for the lanna shelter, and the "Emails that could not be filed" list shows the no-attachment message with a working Dismiss | test.lannacare.org /bills, signed in with `bills.all` |
 
 ## Sign-off
 
@@ -150,9 +149,9 @@ Automated checks by: Claude  Date: 2026-12-16
 
 ### Manual verification
 
-- [ ] The manual list above is empty, or every item in it was checked by a person — pending: the real send in rows 1 and 2
+- [ ] The manual list above is empty, or every item in it was checked by a person — pending: someone looks at /bills on TEST
 
-Manual verification by: pending: Lutan sends the two test emails
+Manual verification by: pending: a person looking at /bills on TEST
 
 ### Result
 
