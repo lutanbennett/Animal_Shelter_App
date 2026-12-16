@@ -3403,7 +3403,7 @@
    "state": "buildable",
    "since": "2026-12-16",
    "blockedBy": "ostry.t6",
-   "detail": "CORRECTED 2026-12-16 WITHIN THE HOUR, AFTER LUTAN SAID HE HAD PUBLISHED AND TESTED VIDEOS ON ADOPTION UPDATES. HE WAS RIGHT AND THIS TASK WAS WRONG. It first claimed no public video path exists anywhere. WHAT IS ACTUALLY TRUE, read from the files: public_adoption_updates (0343) joins attachments and allows video outright - its filter is `att.file_name ~* '\\.(jpe?g|png|webp|heic|heif|gif|mp4|mov|m4v|webm)$'` with NO media_kind = 'photo' condition - and is_public_drive_file lists that view, so the proxy serves those bytes to a signed-out visitor. src/components/PublicVideo.tsx is the player (no autoplay, preload='none', Drive thumbnail as poster, streamed from /api/videos/<id>), live on /adopt/stories/[id] and /adopt/journey/[id]. HOW THE MISTAKE HAPPENED, since it is worth not repeating: 0231's comment says 'A video's own public view is a later, deliberate step' - TRUE OF public_resident_photos, which it was narrowing, and read here as though it described the whole system. The later step was taken, in 0343, for adoption updates. A comment is a claim about the day it was written. SO THE WORK IS SMALL AND HAS A PATTERN TO COPY: a public view for origin media that allows video the way public_adoption_updates does, the same approved_at + per-item approval gate, PublicVideo for the player, and the view added to is_public_drive_file so the proxy serves it. The one thing with no precedent is bandwidth: adoption updates are a trickle, a rescue gallery is many videos on one page - preload='none' is why that is affordable, so keep it."
+   "detail": "CORRECTED 2026-12-16 WITHIN THE HOUR, AFTER LUTAN SAID HE HAD PUBLISHED AND TESTED VIDEOS ON ADOPTION UPDATES. HE WAS RIGHT AND THIS TASK WAS WRONG. It first claimed no public video path exists anywhere. WHAT IS ACTUALLY TRUE, read from the files: public_adoption_updates (0343) joins attachments and allows video outright - its filter is `att.file_name ~* '\\.(jpe?g|png|webp|heic|heif|gif|mp4|mov|m4v|webm)$'` with NO media_kind = 'photo' condition - and is_public_drive_file lists that view, so the proxy serves those bytes to a signed-out visitor. src/components/PublicVideo.tsx is the player (no autoplay, preload='none', Drive thumbnail as poster, streamed from /api/videos/<id>), live on /adopt/stories/[id] and /adopt/journey/[id]. HOW THE MISTAKE HAPPENED, since it is worth not repeating: 0231's comment says 'A video's own public view is a later, deliberate step' - TRUE OF public_resident_photos, which it was narrowing, and read here as though it described the whole system. The later step was taken, in 0343, for adoption updates. A comment is a claim about the day it was written. SO THE WORK IS SMALL AND HAS A PATTERN TO COPY: a public view for origin media that allows video the way public_adoption_updates does, the same approved_at + per-item approval gate, PublicVideo for the player, and the view added to is_public_drive_file so the proxy serves it. The one thing with no precedent is bandwidth: adoption updates are a trickle, a rescue gallery is many videos on one page - preload='none' is why that is affordable, so keep it. The reader for this media is #lifst, the one-page life story."
   }
  ],
  "upfab": [
@@ -3444,6 +3444,39 @@
    "state": "buildable",
    "since": "2026-12-16",
    "detail": "fail_runs reached 1301 without anyone noticing. The alert mail groups by check, so cronJobs red once reads the same as cronJobs red 1,301 times, and there is no escalation for a check that has been red for days rather than minutes. Cheapest useful version: put fail_runs, or how long it has been red, in the mail's technical line. Related to #mgdft.t4, which asks the same family of question about the mail not carrying enough to act on."
+  }
+ ],
+ "lifst": [
+  {
+   "id": "t1",
+   "text": "Settle the page shape first: ONE page that grows as the animal's life goes on, or the two pages we have with the story split across them.",
+   "state": "buildable",
+   "since": "2026-12-16",
+   "detail": "ONE PAGE is what he described and is recommended, but it is a real change, not a merge: /adopt/[id] is written to persuade a stranger to come and meet an animal (how to meet, Ask on LINE, book a visit) and /adopt/journey/[id] is written to be read after the ending is known. One page has to do both as the same animal moves between them, with the calls to action appearing and disappearing. The publication gates differ too and must not be merged carelessly: journey reads public_recent_adoptions (public, adopted, not deceased), the profile reads the available-now gate. The safe shape is one page with sections that draw only when there is something to draw, and one gate that asks 'may this animal be shown publicly at all' rather than 'is it adopted'."
+  },
+  {
+   "id": "t2",
+   "text": "List the chapters and say, for each, whether a public data path exists - several do not, and that is the real size of this.",
+   "state": "buildable",
+   "since": "2026-12-16",
+   "detail": "Measured 2026-12-16: post-adoption updates EXIST publicly (public_adoption_updates, video included). Bio, temperament and arrival date exist (public_resident_cards). The origin story and its media do NOT yet - that is #ostry, and this item is its reader. Updates while at the shelter have no public view. FOSTERING HAS NO PER-ANIMAL PUBLIC PRESENCE AT ALL: /foster is a site page about fostering, nothing per animal. The adoption is a status change, not an event with a date and a picture. Write the list before any layout: this item is mostly plumbing with a page on the end, and sizing it from the page would be wrong by a wide margin.",
+   "blockedBy": "lifst.t1"
+  },
+  {
+   "id": "t3",
+   "text": "Build the media sub-page as ONE pattern used by both the story page and the ready-for-adoption page.",
+   "state": "buildable",
+   "since": "2026-12-16",
+   "detail": "His words: 'the origin photos / videos could be on a sub page that is accessed via link - same with the animals ready for adoption pages'. The reason it matters beyond tidiness: PublicVideo carries preload='none' precisely so a page of videos downloads none until one is played, and that protection disappears the moment a page is asked to draw a whole rescue gallery inline. The sub-page keeps the story page light and makes the gallery a deliberate visit. Keep the link off when there is nothing behind it, as #ostry.t3 settled for the story link.",
+   "blockedBy": "lifst.t1"
+  },
+  {
+   "id": "t4",
+   "text": "Decide what a visitor may see of an animal who was never adopted, or who died.",
+   "state": "buildable",
+   "since": "2026-12-16",
+   "detail": "A page that tells the whole story has to end somewhere for every animal, not only the happy ones. Today the question is dodged by construction: journey only exists for the adopted, and both public views exclude Deceased. A single life-story page cannot dodge it - it either stops mid-sentence, disappears, or says something. This is the Director's call as much as a design one, and it should be asked before the page is built rather than discovered when the first long-term resident dies.",
+   "blockedBy": "lifst.t1"
   }
  ]
 }
