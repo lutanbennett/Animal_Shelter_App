@@ -126,7 +126,7 @@ export function MedicalPhotoUploader({ residentId }: { residentId: string }) {
 
   const saved = items.filter((i) => i.status === "done").length;
   const button =
-    "flex min-h-24 flex-col items-center justify-center gap-1 rounded-lg border-2 border-foreground bg-surface px-2 text-foreground";
+    "flex min-h-24 flex-col items-center justify-center gap-1 rounded-lg border-2 border-foreground bg-surface px-2 text-foreground disabled:cursor-not-allowed disabled:opacity-50";
 
   return (
     <div className="flex flex-col gap-4">

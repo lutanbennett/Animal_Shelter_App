@@ -123,7 +123,7 @@ export function PhotoUploader({
   // a guessed default. With one valid folder there is nothing to guess.
   const [category, setCategory] = useState<PhotoCategory | "">(onlyFolder ?? "");
   const inputRef = useRef<HTMLInputElement>(null);
-  const canUpload = category !== "" && dateTaken !== "";
+  const canUpload = storage.usable && category !== "" && dateTaken !== "";
 
   const updateItem = useCallback((key: string, patch: Partial<QueueItem>) => {
     setQueue((prev) =>
@@ -298,7 +298,7 @@ export function PhotoUploader({
         }`}
       >
         <span className="text-sm font-medium text-foreground">
-          {canUpload
+          {canUpload || !storage.usable
             ? t.photos.videos.dropHere
             : t.photos.uploader.selectFolderFirst}
         </span>
@@ -313,7 +313,7 @@ export function PhotoUploader({
           accept="image/*,video/mp4,video/quicktime"
           multiple
           hidden
-          disabled={!storage.usable || !canUpload}
+          disabled={!canUpload}
           onChange={(e) => {
             addFiles(e.target.files);
             e.target.value = "";

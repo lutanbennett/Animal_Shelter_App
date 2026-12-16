@@ -179,15 +179,16 @@ export function AttachmentUploader({
         onClick={() => inputRef.current?.click()}
         onDragOver={(e) => {
           e.preventDefault();
-          setDragActive(true);
+          if (storage.usable) setDragActive(true);
         }}
         onDragLeave={() => setDragActive(false)}
         onDrop={(e) => {
           e.preventDefault();
           setDragActive(false);
-          addFiles(e.dataTransfer.files);
+          if (storage.usable) addFiles(e.dataTransfer.files);
         }}
-        className={`flex cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed p-8 text-center transition ${
+        aria-disabled={!storage.usable}
+        className={`${storage.usable ? "cursor-pointer" : "cursor-not-allowed opacity-60"} flex flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed p-8 text-center transition ${
           dragActive
             ? "border-primary bg-primary/10"
             : "border-border bg-surface hover:bg-surface-hover"
