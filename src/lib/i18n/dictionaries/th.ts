@@ -4399,6 +4399,8 @@ const th: Dictionary = {
       addBills: "เพิ่มบิล",
       addedBy: (who: string, when: string) => "เพิ่มโดย " + who + " " + when,
       addedByEmail: (from: string, subject: string, when: string) => "ทางอีเมลจาก " + from + (subject ? " (" + subject + ")" : "") + " " + when,
+      heldHeading: "พักไว้: ไม่รู้จักผู้ส่ง",
+      heldHint: "อีเมลจากผู้ส่งที่ยังไม่ได้บันทึกไว้กับผู้ขายรายใด ตรวจเอกสารก่อนบันทึก ครั้งต่อไปให้เพิ่มโดเมนอีเมลของผู้ขายที่ การจัดการ › ผู้ขาย",
       emailRefusalsTitle: "อีเมลที่เก็บเข้าระบบไม่ได้",
       emailRefusalsHint: "มีคนส่งอีเมลมาที่ที่อยู่รับบิลของศูนย์ แต่ไม่มีอะไรเข้ากล่องบิลได้ ขอให้ส่งใหม่ แล้วกดปิดรายการนี้",
       emailRefusalLine: (from: string, when: string, why: string) => (from || "ใครบางคน") + " " + when + ": " + why,
@@ -6224,6 +6226,13 @@ const th: Dictionary = {
       newSubtitle: "เพิ่มธุรกิจที่ศูนย์ซื้อของจาก ยกเลิกเพื่อกลับไปที่รายการ",
       added: (name: string) => `เพิ่มแล้ว: ${name}`,
       couldntLoad: "โหลดซัพพลายเออร์ไม่ได้",
+      emailDomains: {
+        label: "โดเมนอีเมล",
+        placeholder: "vetclinic.co.th",
+        hint: "ส่วนหลัง @ ในอีเมลของผู้ขาย บิลที่ส่งมาและลงนามด้วยโดเมนนี้จะเลือกผู้ขายให้เอง ไม่รับ gmail, hotmail หรืออีเมลฟรีอื่น",
+        bad: (v: string) => `"${v}" ไม่ใช่โดเมนอีเมล`,
+        public: (v: string) => `${v} เป็นอีเมลฟรีที่ใครก็ใช้ได้ จึงใช้ระบุผู้ขายไม่ได้`,
+      },
       createdSupplier: (name: string) => `สร้างซัพพลายเออร์ "${name}" แล้ว`,
       kinds: {
         label: "ประเภทบิล",

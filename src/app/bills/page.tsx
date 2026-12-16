@@ -27,6 +27,7 @@ type Row = {
   amount: number | string | null;
   note: string | null;
   supplier_id: string | null;
+  email_sender_check: string | null;
   rejected_at: string | null;
   reject_reason: string | null;
   delivery_id: string | null;
@@ -61,7 +62,7 @@ export default async function BillsPage() {
   });
   const reviews = can(perms, "bills.all");
 
-  const columns = "id, taken_by, source, email_from, email_subject, email_received_at, created_at, bill_date, amount, note, supplier_id, rejected_at, reject_reason, delivery_id, maintenance_id, prefill";
+  const columns = "id, taken_by, source, email_from, email_subject, email_received_at, created_at, bill_date, amount, note, supplier_id, rejected_at, reject_reason, delivery_id, maintenance_id, prefill, email_sender_check";
   const [waitingResult, rejectedResult, form, refusalsResult] = await Promise.all([
     supabase.from("bills_inbox").select(columns).is("bill_id", null).is("rejected_at", null).order("created_at", { ascending: true }).returns<Row[]>(),
     supabase.from("bills_inbox").select(columns).not("rejected_at", "is", null).order("rejected_at", { ascending: false }).limit(REJECTED_SHOWN).returns<Row[]>(),
@@ -114,6 +115,7 @@ export default async function BillsPage() {
       date: c.bill_date ?? todayIso(new Date(c.created_at).getTime()),
       note: c.note ?? "",
       supplierId: c.supplier_id ?? "",
+      sender: c.email_sender_check,
       rejectReason: c.reject_reason ?? "",
       fromDelivery: c.delivery_id != null,
       maintenanceId: c.maintenance_id ?? "",

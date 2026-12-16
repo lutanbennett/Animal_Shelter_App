@@ -24,6 +24,8 @@ export type SupplierRow = Supplier & {
   friend_published: boolean | null;
   /** How merchandise orders reach this supplier (0369): a value with room to grow, today only daily_email. */
   delivery_method: string;
+  /** Domains it emails from (0550): a signed bill from one arrives matched. */
+  email_domains: string[];
   /** The kinds of bill it has declared (0523); empty means every kind. */
   kind_ids: string[];
   /** Its live branches, searched with it. */
@@ -58,6 +60,7 @@ function SupplierRowItem({ supplier, canEdit, kinds, hidden }: { supplier: Suppl
   const [mapUrl, setMapUrl] = useState(() => placeFields(supplier).mapUrl);
   const [notes, setNotes] = useState(supplier.notes ?? "");
   const [deliveryMethod, setDeliveryMethod] = useState(supplier.delivery_method);
+  const [emailDomains, setEmailDomains] = useState(supplier.email_domains.join(", "));
   const [kindIds, setKindIds] = useState(supplier.kind_ids);
   const [editing, setEditing] = useState(false);
   const [message, setMessage] = useState<{ type: "error" | "success"; text: string } | null>(null);
@@ -75,6 +78,7 @@ function SupplierRowItem({ supplier, canEdit, kinds, hidden }: { supplier: Suppl
     setMapUrl(place.mapUrl);
     setNotes(supplier.notes ?? "");
     setDeliveryMethod(supplier.delivery_method);
+    setEmailDomains(supplier.email_domains.join(", "));
     setKindIds(supplier.kind_ids);
   }
 
@@ -82,7 +86,7 @@ function SupplierRowItem({ supplier, canEdit, kinds, hidden }: { supplier: Suppl
     setMessage(null);
     startTransition(async () => {
       const result = await updateCall((requestId) =>
-        updateSupplier(supplier.id, { name, phone, email, lineId, messengerId, whatsapp, address, mapUrl, notes, deliveryMethod, kindIds: kinds.length > 0 ? kindIds : undefined }, requestId),
+        updateSupplier(supplier.id, { name, phone, email, lineId, messengerId, whatsapp, address, mapUrl, notes, deliveryMethod, emailDomains, kindIds: kinds.length > 0 ? kindIds : undefined }, requestId),
       );
       if (!result.ok) {
         setMessage({ type: "error", text: result.error });
@@ -179,6 +183,11 @@ function SupplierRowItem({ supplier, canEdit, kinds, hidden }: { supplier: Suppl
                   ))}
                 </select>
               </label>
+              <label className="flex flex-col text-xs text-muted">
+                {t.management.suppliers.emailDomains.label}
+                <input value={emailDomains} onChange={(e) => setEmailDomains(e.target.value)} placeholder={t.management.suppliers.emailDomains.placeholder} autoCapitalize="none" className={inputClass} />
+                <span className="max-w-xs">{t.management.suppliers.emailDomains.hint}</span>
+              </label>
               {kinds.length > 0 && (
                 <div className="flex flex-col text-xs text-muted">
                   {t.management.suppliers.kinds.label}
@@ -189,6 +198,11 @@ function SupplierRowItem({ supplier, canEdit, kinds, hidden }: { supplier: Suppl
           ) : (
             <div className="flex flex-col gap-1">
               <span className="line-clamp-2 max-w-xs whitespace-pre-line text-muted">{supplier.notes ?? t.common.dash}</span>
+              {supplier.email_domains.length > 0 && (
+                <span className="max-w-xs text-xs text-muted">
+                  {t.management.suppliers.emailDomains.label}: {supplier.email_domains.join(", ")}
+                </span>
+              )}
               {kinds.some((k) => supplier.kind_ids.includes(k.id)) && (
                 <span className="max-w-xs text-xs text-muted">
                   {t.management.suppliers.kinds.label}: {kinds.filter((k) => supplier.kind_ids.includes(k.id)).map((k) => k.label).join(", ")}

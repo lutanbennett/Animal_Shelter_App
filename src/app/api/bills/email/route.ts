@@ -8,11 +8,13 @@ import { checkFileSignature } from "@/lib/uploads/file-signature";
 import { MAX_UPLOAD_BYTES } from "@/lib/uploads/limits";
 import { todayIso } from "@/lib/format";
 import { isInlineNoise, refusalReason } from "@/lib/bills/email-intake";
+import { authenticatedDomains, checkSender, trustedAuthResults } from "@/lib/bills/sender-check";
 
 /**
  * POST /api/bills/email: an emailed invoice, handed over by the Worker's email() handler (worker/index.mjs, #vmail t3).
  * The body is the raw message. The Worker has already matched bills.<shelter key>@ to a shelter and sent it as x-shelter-id.
  * Each acceptable attachment becomes ONE card in the Bills inbox, source "email", sender and date recorded. IT CREATES NO BILL.
+ * A card whose SIGNED domain is one a supplier records arrives with that supplier filled in (#vmail t4); the rest are held apart.
  * A message that files nothing leaves a row in bills_email_refusals, shown on the Bills page to holders of bills.all.
  * Bearer-authenticated with the service-role key (the staged-sweep shape); the proxy lets this path through signed out.
  */
@@ -61,6 +63,15 @@ export async function POST(request: Request) {
   let filed = 0;
   let already = 0;
   let n = 0;
+
+  // The sender, from what the receiving server verified, never from From.
+  const authResults = trustedAuthResults(parsed.headers ?? []);
+  const { data: suppliers, error: suppliersError } = await db.from("suppliers").select("id, email_domains").eq("shelter_id", shelterId).is("archived_at", null).not("email_domains", "eq", "{}");
+  if (suppliersError) {
+    console.error(`bills-email: suppliers not read: ${suppliersError.message}`);
+    return Response.json({ error: "suppliers_not_read" }, { status: 500, headers: NO_STORE });
+  }
+  const sender = checkSender(authenticatedDomains(authResults), suppliers ?? []);
   const billDate = postedBillDate(null, null, todayIso())!;
 
   for (const a of attachments) {
@@ -85,7 +96,7 @@ export async function POST(request: Request) {
     }
     const { data: card, error: cardError } = await db
       .from("bills_inbox")
-      .insert({ shelter_id: shelterId, source: "email", email_from: from, email_subject: subject, email_received_at: received, email_message_id: key })
+      .insert({ shelter_id: shelterId, source: "email", email_from: from, email_subject: subject, email_received_at: received, email_message_id: key, supplier_id: sender.supplierId, email_sender_check: sender.check, email_auth_results: clip(authResults, 2000) })
       .select("id")
       .single();
     if (cardError || !card) {

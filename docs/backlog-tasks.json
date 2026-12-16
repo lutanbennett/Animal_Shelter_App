@@ -2669,10 +2669,9 @@
   },
   {
    "id": "t4",
-   "state": "buildable",
-   "since": "2026-12-16",
    "text": "Accepted sender domains as the fast lane: read SPF/DKIM/DMARC from the raw message and match a recorded supplier domain",
-   "detail": "t3 files every attachment by email as a card and records the claimed sender only. Still to build, as t2 described: a domain on the supplier record, the genuine-sender check (never the From header), the card arriving already matched, and a held area for the rest. Also: someone must create the Cloudflare routing rule for each shelter's bills.<key>@cooperjaidee.org (and each forward from a shelter's own domain), see docs/decisions/2026-12-15-bills-by-email.md."
+   "detail": "t3 files every attachment by email as a card and records the claimed sender only. Still to build, as t2 described: a domain on the supplier record, the genuine-sender check (never the From header), the card arriving already matched, and a held area for the rest. Also: someone must create the Cloudflare routing rule for each shelter's bills.<key>@cooperjaidee.org (and each forward from a shelter's own domain), see docs/decisions/2026-12-15-bills-by-email.md.",
+   "done": "2026-12-16"
   },
   {
    "id": "t5",
@@ -2682,7 +2681,7 @@
   },
   {
    "id": "t6",
-   "text": "Re-record dev's checksum for 0544 - bookkeeping, NO policy is missing on any database",
+   "text": "Re-record dev's checksum for 0544 - bookkeeping, NO policy is missing on any database (needs a runner option: there is none today)",
    "state": "buildable",
    "since": "2026-12-16",
    "detail": "NO POLICY IS MISSING ANYWHERE - READ THIS BEFORE GOING LOOKING FOR ONE. 'node scripts/apply-migrations.mjs --status' reports 'EDITED AFTER APPLY: 0544_bills_by_email.sql' on DEV ONLY, because the file was applied, renumbered from 0543 and re-applied, so the recorded checksum is from the first apply. THE SCHEMA IS CORRECT ON ALL THREE. Measured by the release manager session 2026-12-16 during the 0.57.3 deploys, recorded as THEIR measurement and not re-taken here: --status on production and UAT both read 'every applied file with a recorded checksum still matches'; both were applied from 8f035c467, and 235dd0fce (the commit that added the policy) is an ancestor of it, so both got the edited file; and the policy itself was read read-only from pg_policy on each - definer_all to rls_definer exists on public.bills_email_refusals in dev, UAT and production, beside the two authenticated policies. Independently, check-tenancy-catalogue --strict --tenant-role rls_definer reads 0 tables missing definer_all on production and on test. SO THE FIX IS TO RE-RECORD THE CHECKSUM, nothing more, and it goes in one pass with t7's stale 0543_bills_by_email row - the two are halves of the same tidy-up. HISTORY WORTH KEEPING, BECAUSE THE FIRST VERSION OF THIS TASK SAID DEV MIGHT LACK THE POLICY: that was the right caveat to raise from --status alone, and the answer is that the re-apply did happen. CLAUDE.md's rule that an applied file is never edited still stands and was still broken here - two CI checks were red and the fix went into the existing file instead of a new one - but the cost this time was a stale checksum row, not a schema difference."
@@ -2690,9 +2689,14 @@
   {
    "id": "t7",
    "text": "Clear TWO orphan rows from dev - 0543_bills_by_email.sql and 0545_bills_email_refusals_definer_all.sql - and NOT the third",
-   "state": "buildable",
+   "detail": "DEV HOLDS THREE ROWS WITH NO FILE ON MAIN AND ONLY TWO ARE ORPHANS. Measured 2026-12-16 with 'node scripts/apply-migrations.mjs --drift dev', after the release manager session found the second one. FORGET THESE TWO: (1) 0543_bills_by_email.sql, the pre-rename row - 0543 on main is bill_discount_and_deposit and 030945b62 is the rename, so the name match is safe; (2) 0545_bills_email_refusals_definer_all.sql, which HAS NEVER EXISTED IN GIT ON ANY BRANCH - confirmed here by 'git log --all -- supabase/migrations/0545_bills_email_refusals_definer_all.sql' returning nothing. NEVER FORGET 0545_medical_inbox.sql, THE THIRD ROW: it is NOT an orphan. It is on the live branch claude/medical-triage-schema (b5050d24a), applied to dev and not yet merged, which is the NORMAL state of any in-flight migration. Forgetting it would un-record a migration that IS applied, and the next apply would try to run it again. ANY SWEEP OF THIS KIND MUST CHECK EACH ROW AGAINST THE LIVE BRANCHES, NOT ONLY AGAINST MAIN. HOW THE POLICY REALLY REACHED DEV, and it is not what the test plan says: it arrived as an UNCOMMITTED migration 0545_bills_email_refusals_definer_all.sql, which was then folded into 0544 (235dd0fce) and the file discarded - so the plan's 'applied as 0543, renamed, re-applied as 0544, a no-op the second time' describes the renumber but not this. The release manager corrected their own earlier explanation on this point. THE LESSON, THEIR WORDS AND WORTH THE LINE: '--status cannot tell edited after apply from applied from a file nobody committed. --drift <env> names the orphan rows and distinguishes them.' Nothing about the schema changed: the policy is present on dev, UAT and production, and both deployed databases match main with checksums intact.",
+   "done": "2026-12-16"
+  },
+  {
+   "id": "t8",
+   "state": "lutan",
    "since": "2026-12-16",
-   "detail": "DEV HOLDS THREE ROWS WITH NO FILE ON MAIN AND ONLY TWO ARE ORPHANS. Measured 2026-12-16 with 'node scripts/apply-migrations.mjs --drift dev', after the release manager session found the second one. FORGET THESE TWO: (1) 0543_bills_by_email.sql, the pre-rename row - 0543 on main is bill_discount_and_deposit and 030945b62 is the rename, so the name match is safe; (2) 0545_bills_email_refusals_definer_all.sql, which HAS NEVER EXISTED IN GIT ON ANY BRANCH - confirmed here by 'git log --all -- supabase/migrations/0545_bills_email_refusals_definer_all.sql' returning nothing. NEVER FORGET 0545_medical_inbox.sql, THE THIRD ROW: it is NOT an orphan. It is on the live branch claude/medical-triage-schema (b5050d24a), applied to dev and not yet merged, which is the NORMAL state of any in-flight migration. Forgetting it would un-record a migration that IS applied, and the next apply would try to run it again. ANY SWEEP OF THIS KIND MUST CHECK EACH ROW AGAINST THE LIVE BRANCHES, NOT ONLY AGAINST MAIN. HOW THE POLICY REALLY REACHED DEV, and it is not what the test plan says: it arrived as an UNCOMMITTED migration 0545_bills_email_refusals_definer_all.sql, which was then folded into 0544 (235dd0fce) and the file discarded - so the plan's 'applied as 0543, renamed, re-applied as 0544, a no-op the second time' describes the renumber but not this. The release manager corrected their own earlier explanation on this point. THE LESSON, THEIR WORDS AND WORTH THE LINE: '--status cannot tell edited after apply from applied from a file nobody committed. --drift <env> names the orphan rows and distinguishes them.' Nothing about the schema changed: the policy is present on dev, UAT and production, and both deployed databases match main with checksums intact."
+   "text": "At production switch-on, point the Cloudflare rules for bills@ and medical@ at the production Worker, not TEST"
   }
  ],
  "stexp": [

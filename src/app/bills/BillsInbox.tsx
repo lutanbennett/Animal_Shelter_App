@@ -19,6 +19,8 @@ export type BillCard = {
   date: string;
   note: string;
   supplierId: string;
+  /** An emailed card's sender check (0550): "matched", "not_listed", "unverified", or null. */
+  sender: string | null;
   rejectReason: string;
   /** The invoice of goods received: its items come in as the bill's lines. */
   fromDelivery: boolean;
@@ -113,25 +115,14 @@ export function BillsInbox({
       {cards.length === 0 ? (
         <p className="rounded border border-border bg-surface p-4 text-sm text-muted">{b.none}</p>
       ) : (
-        <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">
-          {cards.map((card) => (
-            <li key={card.id}>
-              <button
-                type="button"
-                onClick={() => setOpenId(card.id)}
-                aria-label={b.openBill(card.addedBy)}
-                className="relative block w-full overflow-hidden rounded border border-border bg-surface-hover text-left focus:outline-none focus:ring-2 focus:ring-primary/40"
-              >
-                <Thumb photo={card.photos[0]} alt={t.bills.photo.alt} />
-                {card.photos.length > 1 && (
-                  <span className="absolute right-1 top-1 rounded-full bg-foreground/80 px-2 py-0.5 text-xs font-medium text-background">
-                    {card.photos.length}
-                  </span>
-                )}
-              </button>
-            </li>
-          ))}
-        </ul>
+        <CardGrid cards={cards.filter((c) => !isHeld(c))} onOpen={setOpenId} />
+      )}
+      {cards.some(isHeld) && (
+        <section className="flex flex-col gap-2">
+          <h2 className="text-sm font-medium text-foreground">{b.heldHeading}</h2>
+          <p className="text-xs text-muted">{b.heldHint}</p>
+          <CardGrid cards={cards.filter(isHeld)} onOpen={setOpenId} />
+        </section>
       )}
       {openCard && (
         <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/60 p-2 sm:p-6" onClick={() => setOpenId(null)}>
@@ -168,6 +159,36 @@ export function BillsInbox({
         </details>
       )}
     </div>
+  );
+}
+
+/** Emailed, and not from a domain a supplier records: shown apart until a person looks. */
+const isHeld = (c: BillCard) => c.sender === "not_listed" || c.sender === "unverified";
+
+function CardGrid({ cards, onOpen }: { cards: BillCard[]; onOpen: (id: string) => void }) {
+  const { t } = useI18n();
+  const b = t.bills.page;
+  if (cards.length === 0) return null;
+  return (
+    <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">
+      {cards.map((card) => (
+        <li key={card.id}>
+          <button
+            type="button"
+            onClick={() => onOpen(card.id)}
+            aria-label={b.openBill(card.addedBy)}
+            className="relative block w-full overflow-hidden rounded border border-border bg-surface-hover text-left focus:outline-none focus:ring-2 focus:ring-primary/40"
+          >
+            <Thumb photo={card.photos[0]} alt={t.bills.photo.alt} />
+            {card.photos.length > 1 && (
+              <span className="absolute right-1 top-1 rounded-full bg-foreground/80 px-2 py-0.5 text-xs font-medium text-background">
+                {card.photos.length}
+              </span>
+            )}
+          </button>
+        </li>
+      ))}
+    </ul>
   );
 }
 
