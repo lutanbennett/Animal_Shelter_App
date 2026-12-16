@@ -85,6 +85,18 @@ const en = {
   // parameters arrive from the error's detail as strings. A key with no entry here falls back to
   // common.somethingWentWrong with a reference, never to the key itself. Later groups add their keys to this block.
   refusals: {
+    "attachment.remittance_not_found": () => "That repayment was not found, or it has been undone.",
+    "bill.repaid": () => "This bill has been repaid. Undo the repayment first.",
+    "bill.payer_unknown": () => "That person was not found.",
+    "bill.payees_not_allowed": () => "You are not allowed to see who can have paid a bill.",
+    "remittance.not_allowed": () => "You are not allowed to repay people.",
+    "remittance.payee_needed": () => "Choose who is being repaid.",
+    "remittance.bills_needed": () => "Tick at least one bill.",
+    "remittance.bill_not_owed_to_payee": () => "One of those bills is not owed to this person. Reload the page.",
+    "remittance.bill_already_repaid": () => "One of those bills has already been repaid. Reload the page.",
+    "remittance.nothing_owed": () => "Those bills add up to less than nothing, so there is nothing to repay.",
+    "remittance.total_changed": () => "The total has changed. Reload the page and check it.",
+    "remittance.reason_needed": () => "Say why the repayment is being undone.",
     "bill.vat_on_exempt_line": () => "A line marked as having no VAT cannot have a VAT figure.",
     "bill.vat_over_price": () => "A line's VAT cannot be more than its price.",
     "bill.vat_not_reconciled": () => "The VAT on the lines does not match the VAT printed on the receipt. Check each line.",
@@ -2725,6 +2737,7 @@ const en = {
         bills_inbox: "Bill in the inbox",
         bills: "Bill",
         bill_lines: "Bill line",
+        bill_remittances: "Repayment",
         stock_receipts: "Stock receipt",
         stock_deliveries: "Stock delivery",
         appeals: "Appeal",
