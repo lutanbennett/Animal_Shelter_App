@@ -2,6 +2,12 @@
 
 `#stexp` t1. **Design only; nothing is built.** Answer each question with the letter. The recommendations are A on 1 to 5 and B on 6.
 
+## Answered so far (2026-12-16)
+
+- **1, who paid: one list of Contacts and staff sign-ins together.** Lutan: *"a foster carer can be reimbursed for a medical emergency and a staff member can be reimbursed when they pay for some building material"*, then *"yes, one list of both"*. The bill still points at a contact. Picking a staff sign-in that has no contact yet creates one and remembers the link; no existing link between sign-ins and contacts was found in the migrations, so the schema half adds it. This replaces options A, B and C below.
+- **6, who pays: several people (B).** Follows from the two examples above.
+- **2 to 5: not yet answered.**
+
 ## Settled, not a question
 
 Lutan, 2026-12-14: *"monthly remittance to a staff member is not an expense, it's a reconciliation of costs."*
