@@ -2648,18 +2648,20 @@
   },
   {
    "id": "t2",
-   "state": "buildable",
-   "since": "2026-12-14",
    "text": "Answer WORKER or POLL for the shape, then settle sender domains, held area and per-shelter address",
-   "detail": "t1 ANSWERED 2026-12-15 (docs/decisions/2026-12-15-email-to-app-check.md): Cloudflare CAN hand a message to our Worker, free, 25 MiB cap, and the catch-all to Lutan stays untouched because a specific address rule matches first. ONE-WORD CHOICE: WORKER (recommended: the Worker only checks recipient and size and passes the raw message to the app, which parses it; proved on TEST with a real 10 MB PDF) or POLL (a rule forwards to a mailbox the app reads on a schedule; no CPU limit but an extra credential). If WORKER fails on CPU the fallback is POLL, never a paid plan. NOT YET MEASURED: whether streaming a multi-MB body fits the Free plan's 10 ms CPU. THEN SETTLE, as before: LUTAN, 2026-12-14, answering the spam half himself: 'to limit the spam we could setup domain names that are accepted, so for Novel we may set @novelcmu.com for example and then the system only accepts the emails from those domains.' IT DOES TWO JOBS - keeps spam out AND identifies the sender, so an invoice from a recorded domain can be matched to its supplier with nobody choosing from a list. THE DOMAIN BELONGS ON THE SUPPLIER RECORD, beside the Is vet field he asked for the same day (orgcl.t7), which makes them one piece of work rather than two. TWO CATCHES, BOTH TO BE BUILT IN FROM THE START. (1) THE FROM ADDRESS CAN BE FORGED. Anyone can send a message claiming to be Novel. The check must be that the message GENUINELY came from that domain - the SPF/DKIM/DMARC result, which Cloudflare evaluates before handing a message on - not the claimed From header. Accepting the claim at face value makes 'we only accept Novel' a false assurance, which is worse than no list, and nobody finds out until something odd is in the books. Write down which result is required and what happens to a soft fail. (2) MANY SMALL CLINICS HAVE NO COMPANY DOMAIN. A vet in Chiang Mai is as likely to send from Gmail. A strict list loses those invoices SILENTLY, which is worse than spam because nobody knows to look. The first invoice from any new vet has the same problem by definition. SO THE SHAPE IS: THE DOMAIN LIST IS THE FAST LANE, NOT THE GATE. A message from a recorded domain goes into the Bills inbox already matched to that supplier. Everything else goes to a small HELD area a person glances at - real invoices waved through and the sender remembered for next time, spam binned in bulk. That keeps the item's own rule intact: nothing becomes a bill without a person. STILL TO SETTLE HERE: the per-shelter address (every shelter needs its own, read off the address the message was sent TO, since a message carries no shelter header); what is stored from a message (attachments, plus sender, subject and date so a person can tell what it was) and whether the body is kept, decided on purpose rather than by accident - a mailbox anyone can write to will receive things nobody meant to send a shelter; and a size limit, because a photographed receipt can be several megabytes."
+   "done": "2026-12-15"
   },
   {
    "id": "t3",
-   "state": "buildable",
-   "since": "2026-12-14",
-   "blockedBy": "vmail.t2",
    "text": "Build it: the handler puts the attachments in the Bills inbox, for review, never creating a bill",
-   "detail": "The handler takes the attachments off an incoming message and files them in the Bills inbox against the right shelter, with the sender and date recorded. IT CREATES NO BILL AND FINALISES NOTHING - that is the rule the item exists on. Reuse what the bulk loader already does (scripts/load-bills-inbox.mjs and the decision behind it) rather than writing a second path into the inbox; one door, as #updct has it. A document that cannot be filed - no shelter matched, a type we do not accept - must leave a trace somebody sees, not vanish: an unattributable message is the case most likely to be a real invoice sent slightly wrong. Prove it end to end by sending a real invoice from a real mail client, not by calling the handler directly, because the parts most likely to break are the ones a direct call skips."
+   "done": "2026-12-16"
+  },
+  {
+   "id": "t4",
+   "state": "buildable",
+   "since": "2026-12-16",
+   "text": "Accepted sender domains as the fast lane: read SPF/DKIM/DMARC from the raw message and match a recorded supplier domain",
+   "detail": "t3 files every attachment by email as a card and records the claimed sender only. Still to build, as t2 described: a domain on the supplier record, the genuine-sender check (never the From header), the card arriving already matched, and a held area for the rest. Also: someone must create the Cloudflare routing rule for each shelter's bills.<key>@cooperjaidee.org (and each forward from a shelter's own domain), see docs/decisions/2026-12-15-bills-by-email.md."
   }
  ],
  "stexp": [
