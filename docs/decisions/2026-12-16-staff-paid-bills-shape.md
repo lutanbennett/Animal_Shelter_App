@@ -8,7 +8,8 @@
 - **6, who pays: several people (B).** Follows from the two examples above.
 - **2, bill state: A, worked out, never typed.**
 - **5, the screen:** Lutan: *"A, when transferring money to someone the payer would load up the transfer receipt, select the payee and then tick the related bills that are being reimbursed"*. So the repayment is made in that order: transfer slip, payee, bills. The slip first is also document-first: a later reader could fill the date, amount and payee from it. No monthly statement was asked for.
-- **3 and 4: not yet answered.**
+- **3, part payment: A, whole bills only.** Lutan: *"A, whole bills only"*.
+- **4: not yet answered.**
 
 ## Settled, not a question
 
