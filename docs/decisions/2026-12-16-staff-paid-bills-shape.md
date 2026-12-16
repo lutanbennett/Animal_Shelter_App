@@ -1,6 +1,17 @@
-# Staff pay a bill and claim it back: the shape, and six one-word questions
+# Staff pay a bill and claim it back: the shape, and six answers
 
-`#stexp` t1. **Design only; nothing is built.** Answer each question with the letter. The recommendations are A on 1 to 5 and B on 6.
+`#stexp` t1. **Design only; nothing is built.** All six are answered.
+
+## Answered so far (2026-12-16)
+
+- **1, who paid: one list of Contacts and staff sign-ins together.** Lutan: *"a foster carer can be reimbursed for a medical emergency and a staff member can be reimbursed when they pay for some building material"*, then *"yes, one list of both"*. **Staff are picked from sign-ins and are never added to Contacts.** Lutan: *"I don't want staff to be displayed on the contacts list"*, then *"yes, pick staff from sign-ins, never add them to Contacts"*. So a bill records **either a contact or a sign-in**, never both, and no contact is ever created. Someone who is both, matched by email address, is listed once, as staff. This replaces options A, B and C below.
+- **6, who pays: several people (B).** Follows from the two examples above.
+- **2, bill state: A, worked out, never typed.**
+- **5, the screen:** Lutan: *"A, when transferring money to someone the payer would load up the transfer receipt, select the payee and then tick the related bills that are being reimbursed"*. So the repayment is made in that order: transfer slip, payee, bills. The slip first is also document-first: a later reader could fill the date, amount and payee from it. No monthly statement was asked for.
+- **3, part payment: A, whole bills only.** Lutan: *"A, whole bills only"*.
+- **4, a settled bill: A.** Lutan: *"A, refuse until the repayment is undone"*.
+
+**Nothing left to decide; buildable now.** The options below are kept as what was offered.
 
 ## Settled, not a question
 
@@ -70,6 +81,6 @@ The new card carries whatever it needs to do its job (reading the bills it lists
 
 ## What the schema half (`#stexp` t2) must hold
 
-- `bills.paid_by_contact_id` (nullable, same shelter).
+- `bills.paid_by_contact_id` and `bills.paid_by_user_id` (both nullable, same shelter, at most one set); the remittance names its person the same way.
 - A remittance table: person, date, amount, note, undone stamp and reason; each bill carries at most one live remittance.
 - A new attachment owner type for the remittance, using the existing `payment_slip` purpose (0542 allows it on `bill` only, so the constraint and `record_attachment()` are widened). One purpose for both, not two that nearly agree.
