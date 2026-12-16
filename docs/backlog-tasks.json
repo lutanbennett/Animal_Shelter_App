@@ -3041,5 +3041,38 @@
    "since": "2026-12-16",
    "detail": "Options, cheapest first: (a) the stream that deploys a branch to test redeploys it from main when its PR merges, written into the merge train; (b) a scheduled test deploy from main; (c) the check stays quiet on test for a build that is not a release. (a) costs nothing to build and relies on a person remembering; (b) costs a workflow and makes test's build meaningless to a stream mid-verification. Recommend (a), written into CLAUDE.md's merge train beside worktree.mjs done. A second, sharper question the 2026-12-16 measurement raised: the build on test was made while the migration file was still named 0549, a name no commit ever held, so that build cannot be reproduced from the repository. Whatever is chosen for the redeploy, a deploy to a shared environment should be cut from a commit. The documented branch-on-test path is deploy-pi.sh --env test --ref origin/claude/<feature> (pi-hosting.md 168), which is a supported thing to do and has no documented way back: whatever is chosen, it has to name who returns the Pi's test clone to main, and when."
   }
+ ],
+ "ostry": [
+  {
+   "id": "t1",
+   "text": "Answer in one word where the story lives, so the rest can be built: ORIGIN (shared by the batch) or RESIDENT (copied onto each animal).",
+   "state": "buildable",
+   "since": "2026-12-16",
+   "detail": "ORIGIN is recommended: the column already exists (group_origins.notes, unused), one story serves every animal from that rescue, and correcting it corrects it everywhere. RESIDENT needs no schema at all - past_story_notes is already there and already public - but the same paragraph is retyped per animal and drifts. They are not exclusive: the batch story can sit on the origin and each animal keep its own. If he says ORIGIN, nothing here needs a migration beyond possibly widening notes."
+  },
+  {
+   "id": "t2",
+   "text": "Give origins a screen: list them, open one, edit its name, date and story. There is none today, in any form.",
+   "state": "buildable",
+   "since": "2026-12-16",
+   "blockedBy": "ostry.t1",
+   "detail": "group_origins is a per-shelter lookup list (0403), so the natural home is beside the other lookup lists rather than a new top-level section. It needs a card for editing it; nothing in the catalogue grants it today, and no fallback may be added (CLAUDE.md, hard-coded security). Mind the one-way door: an origin can be created from intake by anyone registering an animal, so a misspelt origin is already unfixable - this screen fixes that too."
+  },
+  {
+   "id": "t3",
+   "text": "Show the origin and its story where someone would look: the resident hub, and the adoption page.",
+   "state": "buildable",
+   "since": "2026-12-16",
+   "blockedBy": "ostry.t2",
+   "detail": "/residents/[id] does not mention the origin at all today. On the adopt page the batch story sits beside the animal's own past_story_notes, so decide whether both show and in which order. A story shown publicly goes through the same approval path as other public text, and needs its Thai translation like any other original (0056)."
+  },
+  {
+   "id": "t4",
+   "text": "Decide whether an origin carries a photograph and a place, or stays text and a date.",
+   "state": "buildable",
+   "since": "2026-12-16",
+   "blockedBy": "ostry.t1",
+   "detail": "A rescue story is usually told with the picture of the day it happened, and the photo is already in Drive against one of the animals. Keep it out of t2's first build unless he wants it: text first, pictures once the story is being written at all. Recorded here so it is not re-derived."
+  }
  ]
 }

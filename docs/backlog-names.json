@@ -338,5 +338,6 @@
   "vdocl": "Load vet visit documents",
   "pistb": "Second Pi as cold standby",
   "wrtst": "Tests for the write paths",
-  "mgdft": "Stale build reds migrations"
+  "mgdft": "Stale build reds migrations",
+  "ostry": "An origin has no story"
 }
