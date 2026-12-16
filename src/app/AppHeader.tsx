@@ -9,6 +9,7 @@ import { can, entersApp } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
 import { AssistantPanel } from "@/components/assistant/AssistantPanel";
 import { SignOutButton } from "./login/SignOutButton";
+import { UploadCentre } from "./UploadCentre";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { MobileNavToggle } from "./MobileNavToggle";
 import { showMenuForLogin } from "@/lib/menu/show-menu";
@@ -128,11 +129,11 @@ export async function AppHeader() {
           the order Assistant, language, account, Sign out. */}
       <div className="contents sm:flex sm:min-w-0 sm:flex-none sm:flex-nowrap sm:items-center sm:justify-end sm:gap-4">
         {/* The assistant opens from here so it is reachable from every screen, including the phone. */}
-        {can(perms, "assistant.ask") && (
-          <div className="order-1 ml-auto sm:ml-0">
-            <AssistantPanel />
-          </div>
-        )}
+        {/* Add a file sits beside it: each draws itself only for a login whose cards allow it. */}
+        <div className="order-1 ml-auto flex items-center gap-2 sm:ml-0">
+          <UploadCentre />
+          {can(perms, "assistant.ask") && <AssistantPanel />}
+        </div>
         <div className="order-3 sm:order-2">
           <LanguageSwitcher />
         </div>

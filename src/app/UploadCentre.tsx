@@ -4,7 +4,7 @@ import { mayUploadAnything, offeredTypes, residentPhotoFolders } from "@/lib/upl
 import { UploadCentreSheet } from "./UploadCentreSheet";
 
 /**
- * The upload centre's one door: a floating "Add a file" control mounted once in the root layout. Not drawn at all for a login
+ * The upload centre's one door: an "Add a file" button mounted once in the app header (it was a floating control, which covered the sticky footer buttons, #upfab). Not drawn at all for a login
  * whose cards let it file nothing. It has no card of its own: each type it offers is the activity that type's own route asks.
  */
 export async function UploadCentre() {

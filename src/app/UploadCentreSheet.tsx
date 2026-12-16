@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -18,7 +19,7 @@ const RESIDENT_PATH = /^\/residents\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-
 type Outcome = { file: File; ok: boolean; error?: string; uploadId: string; message: string; href: string | null };
 
 /**
- * The sheet behind the floating control. The person picks the file, says what it is (the type is a value in state, never implied
+ * The header's "Add a file" button and the sheet behind it. The person picks the file, says what it is (the type is a value in state, never implied
  * by a button), and the type's own existing route saves it and its record; this then notes the upload in document_uploads with
  * chosen_type. Every prop defaults to offering nothing.
  */
@@ -213,12 +214,15 @@ export function UploadCentreSheet({
         type="button"
         onClick={() => setOpen(true)}
         aria-label={u.open}
-        className="fixed bottom-20 right-3 z-40 flex h-12 items-center gap-2 rounded-full bg-primary px-4 text-sm font-medium text-primary-foreground shadow-lg md:bottom-6 md:right-6 print:hidden"
+        title={u.open}
+        data-action="HeaderButton"
+        className="flex min-h-11 min-w-11 items-center justify-center gap-2 whitespace-nowrap rounded bg-primary px-2 text-sm font-medium text-primary-foreground md:min-h-9 md:min-w-9 print:hidden"
       >
-        <FilePlus2 className="h-5 w-5" aria-hidden />
-        <span className="hidden sm:inline">{u.open}</span>
+        <FilePlus2 className="h-4 w-4" aria-hidden />
+        <span className="hidden lg:inline">{u.open}</span>
       </button>
-      {open && (
+      {/* In document.body: the header is a sticky z-30 stacking context that would trap the sheet. */}
+      {open && createPortal(
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center print:hidden" role="dialog" aria-modal="true" aria-label={u.title}>
           <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-t-lg bg-background p-4 shadow-xl sm:rounded-lg">
             <div className="mb-3 flex items-center justify-between">
@@ -320,7 +324,8 @@ export function UploadCentreSheet({
               </form>
             )}
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </>
   );
