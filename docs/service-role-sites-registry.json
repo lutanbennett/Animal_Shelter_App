@@ -21,6 +21,7 @@
     }
   },
   "sites": [
+{"id":"src/app/api/bills/email/route.ts#POST","classification":"filtered","reason":"Every read and write is scoped to the shelter id in the Worker's x-shelter-id header (actingShelterId()); no shelter, no work. Bearer-keyed; creates inbox cards and refusal rows only, never a bill."},
 {"id":"src/lib/onboarding/facts.ts#loadProposalGrants","classification":"cross-shelter","reason":"Reads card_grants, the shared card catalogue, which has no shelter. Writes nothing."},
 {"id":"src/lib/onboarding/facts.ts#anyRoleHoldsACard","classification":"filtered","reason":"Counts role_cards filtered by actingShelterId(); answers false with no shelter. Writes nothing."},
 {"id":"src/lib/onboarding/facts.ts#loadSetupFacts","classification":"filtered","reason":"Every read is filtered by actingShelterId() (the shelters read by its id); only done or not done is returned. Writes nothing."},
@@ -607,6 +608,16 @@
     }
   ],
   "workerSites": [
+    {
+      "id": "worker/bills-email.mjs#shelterIdForKey",
+      "classification": "cross-shelter",
+      "reason": "Reads one shelters row by its key, to turn the address bills.<key>@ into the shelter id the app is told. Reads an id and nothing else; writes nothing."
+    },
+    {
+      "id": "worker/bills-email.mjs#handleBillsEmail",
+      "classification": "cross-shelter",
+      "reason": "Bearer-token call to the app's own /api/bills/email route (recorded under sites) with the one shelter the address names. The Worker itself writes nothing."
+    },
     {
       "id": "worker/translations.mjs#runLabelDrafts",
       "classification": "cross-shelter",

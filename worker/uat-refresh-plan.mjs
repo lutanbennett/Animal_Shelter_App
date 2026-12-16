@@ -136,7 +136,7 @@ export const COPY_TABLES = [
   { table: "video_uploads", key: ["id"], logins: { started_by: "null" } },
   { table: "adoption_update_submissions", key: ["id"], logins: { reviewed_by: "null" }, alsoEmpty: ["reviewed_at"], scrub: { email: ["sender_email"], text: ["note"] } },
   { table: "appeal_photos", key: ["id"], logins: { medical_ok_by: "null" } },
-  { table: "bills_inbox", key: ["id"], logins: { rejected_by: "null", taken_by: "stand-in" } },
+  { table: "bills_inbox", key: ["id"], logins: { rejected_by: "null", taken_by: "stand-in" }, scrub: { email: ["email_from"], text: ["email_subject"] } },
   { table: "clinic_visits", key: ["id"], logins: { created_by: "null", archived_by: "null" } },
   { table: "donation_lines", key: ["id"] },
   { table: "donation_receipts", key: ["id"], logins: { issued_by: "null", voided_by: "null", sent_by: "null" } },
@@ -163,6 +163,7 @@ export const COPY_TABLES = [
 export const NOT_COPIED = {
   assistant_actions: { why: "a production login's own assistant history, keyed by that login", repoint: ["shelter_id"] },
   audit_log: { why: "every audited row's before and after, emails and phones included: copying it would carry everything the scrub removed", repoint: ["shelter_id"] },
+  bills_email_refusals: { why: "production's own record of emails that could not be filed: sender addresses and subjects of outsiders, which UAT has no use for", repoint: ["shelter_id"] },
   calendar_sync_state: { why: "UAT's own calendar sync tokens; kept and re-pointed", repoint: ["shelter_id"] },
   front_door_handoffs: { why: "short-lived sign-in hand-off tokens (hashes), per login", repoint: ["shelter_id"] },
   product_admin_login_grants: { why: "production's product-administrator grants, by login" },

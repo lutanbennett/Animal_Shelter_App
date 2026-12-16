@@ -12,11 +12,16 @@ import { driveImageUrl } from "@/lib/google/drive-client";
 import { loadBillFormOptions } from "@/lib/bills/form-options";
 import type { MoneyRow } from "@/lib/management/delivery-money";
 import { ActionChips } from "@/components/ActionChips";
+import { EmailRefusals } from "./EmailRefusals";
 import { BillsInbox, type BillCard } from "./BillsInbox";
 
 type Row = {
   id: string;
-  taken_by: string;
+  taken_by: string | null;
+  source: string;
+  email_from: string | null;
+  email_subject: string | null;
+  email_received_at: string | null;
   created_at: string;
   bill_date: string | null;
   amount: number | string | null;
@@ -56,11 +61,15 @@ export default async function BillsPage() {
   });
   const reviews = can(perms, "bills.all");
 
-  const columns = "id, taken_by, created_at, bill_date, amount, note, supplier_id, rejected_at, reject_reason, delivery_id, maintenance_id, prefill";
-  const [waitingResult, rejectedResult, form] = await Promise.all([
+  const columns = "id, taken_by, source, email_from, email_subject, email_received_at, created_at, bill_date, amount, note, supplier_id, rejected_at, reject_reason, delivery_id, maintenance_id, prefill";
+  const [waitingResult, rejectedResult, form, refusalsResult] = await Promise.all([
     supabase.from("bills_inbox").select(columns).is("bill_id", null).is("rejected_at", null).order("created_at", { ascending: true }).returns<Row[]>(),
     supabase.from("bills_inbox").select(columns).not("rejected_at", "is", null).order("rejected_at", { ascending: false }).limit(REJECTED_SHOWN).returns<Row[]>(),
     reviews ? loadBillFormOptions(supabase, perms, locale) : Promise.resolve(null),
+    // Mail to this shelter's bills address that could not be filed. The database shows it to bills.all holders only.
+    reviews
+      ? supabase.from("bills_email_refusals").select("id, received_at, email_from, reason").is("dismissed_at", null).order("received_at", { ascending: false }).limit(20).returns<{ id: string; received_at: string; email_from: string | null; reason: string }[]>()
+      : Promise.resolve({ data: [] as { id: string; received_at: string; email_from: string | null; reason: string }[] }),
   ]);
   const waiting = waitingResult.data ?? [];
   const rejected = rejectedResult.data ?? [];
@@ -78,7 +87,7 @@ export default async function BillsPage() {
           .order("uploaded_at", { ascending: true })
           .returns<{ id: string; owner_id: string; drive_file_id: string; file_name: string | null }[]>()
       : Promise.resolve({ data: [], error: null }),
-    loadAppUsersById(supabase, all.map((c) => c.taken_by)),
+    loadAppUsersById(supabase, all.flatMap((c) => (c.taken_by ? [c.taken_by] : []))),
     // delivery_money() rather than the table: a Bills card holder need not receive stock to read it (0531).
     reviews && deliveryIds.length
       ? supabase.rpc("delivery_money", { p_deliveries: deliveryIds })
@@ -94,10 +103,13 @@ export default async function BillsPage() {
   }
 
   const toCard = (c: Row): BillCard => {
-    const taker = takers.get(c.taken_by);
+    const taker = c.taken_by ? takers.get(c.taken_by) : undefined;
     return {
       id: c.id,
-      addedBy: b.addedBy(taker ? appUserLabel(taker) : "—", formatDateTime(c.created_at, locale)),
+      addedBy:
+        c.source === "email"
+          ? b.addedByEmail(c.email_from ?? "—", c.email_subject ?? "", formatDateTime(c.email_received_at ?? c.created_at, locale))
+          : b.addedBy(taker ? appUserLabel(taker) : "—", formatDateTime(c.created_at, locale)),
       amount: c.amount == null ? "" : String(c.amount),
       date: c.bill_date ?? todayIso(new Date(c.created_at).getTime()),
       note: c.note ?? "",
@@ -125,6 +137,14 @@ export default async function BillsPage() {
       </div>
       {loadError && <p className="text-sm text-danger">{loadError}</p>}
       <ActionChips chips={chips} />
+      {reviews && (refusalsResult.data ?? []).length > 0 && (
+        <EmailRefusals
+          title={b.emailRefusalsTitle}
+          hint={b.emailRefusalsHint}
+          dismissLabel={b.dismiss}
+          items={(refusalsResult.data ?? []).map((r) => ({ id: r.id, text: b.emailRefusalLine(r.email_from ?? "", formatDateTime(r.received_at, locale), r.reason) }))}
+        />
+      )}
       <BillsInbox cards={waiting.map(toCard)} rejected={rejected.map(toCard)} options={form?.options ?? null} />
     </main>
   );

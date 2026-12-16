@@ -1,0 +1,135 @@
+import { createHash, timingSafeEqual } from "node:crypto";
+import PostalMime from "postal-mime";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { actingShelterId } from "@/lib/supabase/acting-shelter";
+import { getDriveClient, ensureBillsFolder, uploadImageToFolder } from "@/lib/google/drive";
+import { billAttachmentDate, billFolderPath, postedBillDate } from "@/lib/bills/date-precision";
+import { checkFileSignature } from "@/lib/uploads/file-signature";
+import { MAX_UPLOAD_BYTES } from "@/lib/uploads/limits";
+import { todayIso } from "@/lib/format";
+import { isInlineNoise, refusalReason } from "@/lib/bills/email-intake";
+
+/**
+ * POST /api/bills/email: an emailed invoice, handed over by the Worker's email() handler (worker/index.mjs, #vmail t3).
+ * The body is the raw message. The Worker has already matched bills.<shelter key>@ to a shelter and sent it as x-shelter-id.
+ * Each acceptable attachment becomes ONE card in the Bills inbox, source "email", sender and date recorded. IT CREATES NO BILL.
+ * A message that files nothing leaves a row in bills_email_refusals, shown on the Bills page to holders of bills.all.
+ * Bearer-authenticated with the service-role key (the staged-sweep shape); the proxy lets this path through signed out.
+ */
+export const dynamic = "force-dynamic";
+
+const ACCEPTED = new Set(["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif", "application/pdf"]); // = ALLOWED_MIME_TYPES in bills/upload.ts
+const digest = (s: string) => createHash("sha256").update(s).digest();
+const NO_STORE = { "cache-control": "no-store" };
+
+function authorised(request: Request): boolean {
+  const header = request.headers.get("authorization") ?? "";
+  const token = header.startsWith("Bearer ") ? header.slice(7) : "";
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!token || !key) return false;
+  return timingSafeEqual(digest(token), digest(key));
+}
+
+const clip = (s: string | null | undefined, n: number) => (s ? s.slice(0, n) : null);
+
+export async function POST(request: Request) {
+  if (!authorised(request)) return Response.json({ error: "Not authorised." }, { status: 401, headers: NO_STORE });
+  const shelterId = await actingShelterId();
+  if (!shelterId) return Response.json({ error: "No shelter." }, { status: 400, headers: NO_STORE });
+
+  const rawBytes = new Uint8Array(await request.arrayBuffer());
+  const envFrom = clip(request.headers.get("x-email-from"), 320);
+  const envTo = clip(request.headers.get("x-email-to"), 320);
+  const db = createAdminClient({ shelterId });
+
+  let parsed;
+  try {
+    parsed = await PostalMime.parse(rawBytes);
+  } catch (err) {
+    await db.from("bills_email_refusals").insert({ shelter_id: shelterId, email_from: envFrom, email_to: envTo, size_bytes: rawBytes.length, reason: "The email could not be read, so nothing was filed. Ask the sender to attach the invoice and send it again." });
+    console.error(`bills-email: unreadable message: ${(err as Error).message}`);
+    return Response.json({ ok: false, filed: 0, refused: 1 }, { headers: NO_STORE });
+  }
+
+  const from = clip(parsed.from?.address ?? envFrom, 320);
+  const subject = clip(parsed.subject, 500);
+  const received = parsed.date && !Number.isNaN(Date.parse(parsed.date)) ? new Date(parsed.date).toISOString() : new Date().toISOString();
+  const messageId = clip(parsed.messageId, 900) ?? `sha256:${createHash("sha256").update(rawBytes).digest("hex")}`;
+
+  const attachments = (parsed.attachments ?? []).filter((a) => !isInlineNoise({ disposition: a.disposition, mimeType: a.mimeType, size: byteLength(a.content) }));
+  const refused: string[] = [];
+  let filed = 0;
+  let already = 0;
+  let n = 0;
+  const billDate = postedBillDate(null, null, todayIso())!;
+
+  for (const a of attachments) {
+    n += 1;
+    const name = (a.filename || `invoice-${n}`).replace(/[\\/]/g, "_").slice(0, 200);
+    const bytes = toBytes(a.content);
+    if (bytes.length > MAX_UPLOAD_BYTES) {
+      refused.push(`${name} is larger than ${Math.round(MAX_UPLOAD_BYTES / 1048576)} MB.`);
+      continue;
+    }
+    const file = new File([bytes as BlobPart], name, { type: a.mimeType });
+    const mimeType = await checkFileSignature(file, ACCEPTED);
+    if (!mimeType) {
+      refused.push(`${name} is not a PDF or a photo the Bills inbox accepts.`);
+      continue;
+    }
+    const key = `${messageId}#${n}`;
+    const { data: existing } = await db.from("bills_inbox").select("id").eq("shelter_id", shelterId).eq("email_message_id", key).limit(1);
+    if (existing?.length) {
+      already += 1;
+      continue;
+    }
+    const { data: card, error: cardError } = await db
+      .from("bills_inbox")
+      .insert({ shelter_id: shelterId, source: "email", email_from: from, email_subject: subject, email_received_at: received, email_message_id: key })
+      .select("id")
+      .single();
+    if (cardError || !card) {
+      console.error(`bills-email: card not made: ${cardError?.message}`);
+      return Response.json({ error: "card_not_made" }, { status: 500, headers: NO_STORE });
+    }
+    try {
+      const drive = getDriveClient();
+      const folderId = await ensureBillsFolder(drive, billFolderPath(billDate));
+      const driveFileId = await uploadImageToFolder(drive, folderId, { name, mimeType, content: file });
+      const { error } = await db.from("attachments").insert({
+        owner_type: "bill_inbox",
+        owner_id: card.id,
+        drive_file_id: driveFileId,
+        file_name: name,
+        date_taken: billAttachmentDate(billDate),
+        uploaded_by: null,
+      });
+      if (error) {
+        try {
+          await drive.deleteFile(driveFileId);
+        } catch {
+          // best effort
+        }
+        throw new Error(error.message);
+      }
+      filed += 1;
+    } catch (err) {
+      await db.from("bills_inbox").delete().eq("id", card.id);
+      console.error(`bills-email: filing failed: ${(err as Error).message}`);
+      return Response.json({ error: "filing_failed" }, { status: 500, headers: NO_STORE });
+    }
+  }
+
+  const reason = refusalReason(filed + already, refused, attachments.length);
+  if (reason || refused.length) {
+    await db.from("bills_email_refusals").insert({ shelter_id: shelterId, email_from: from, email_to: envTo, email_subject: subject, size_bytes: rawBytes.length, reason: (reason ?? refused.join(" ")).slice(0, 1000) });
+  }
+  return Response.json({ ok: true, filed, already, refused: refused.length }, { headers: NO_STORE });
+}
+
+function toBytes(c: ArrayBuffer | Uint8Array | string): Uint8Array {
+  return typeof c === "string" ? new TextEncoder().encode(c) : c instanceof Uint8Array ? c : new Uint8Array(c);
+}
+function byteLength(c: ArrayBuffer | Uint8Array | string): number {
+  return typeof c === "string" ? c.length : c.byteLength;
+}

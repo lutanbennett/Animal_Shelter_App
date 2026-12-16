@@ -65,6 +65,7 @@
 // on every response say which path a request took.
 
 import openNext from "../.open-next/worker.js";
+import { handleBillsEmail } from "./bills-email.mjs";
 import { handleReleaseRequest } from "./release-mail.mjs";
 import { originOrLocal } from "./origin.mjs";
 import { withShelter } from "./shelter.mjs";
@@ -218,6 +219,11 @@ const worker = {
   // leaves with the security headers (worker/security-headers.mjs).
   async fetch(request, env, ctx) {
     return withSecurityHeaders(await route(request, env, ctx));
+  },
+
+  // Mail for bills.<shelter key>@ (#vmail): Cloudflare Email Routing rules name this Worker. worker/bills-email.mjs.
+  async email(message, env, ctx) {
+    await handleBillsEmail(message, env, (request) => serve(request, env, ctx));
   },
 
   // The status alert run (src/lib/status/alerts.ts), on the cron in

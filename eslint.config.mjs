@@ -58,6 +58,7 @@ const eslintConfig = defineConfig([
       "src/lib/animal-reports/photo-store.ts",
       "src/lib/animal-reports/photo-retention.ts",
       "src/lib/uploads/staged-sweep.ts",
+      "src/app/api/bills/email/route.ts",
       "src/lib/status/access-requests.ts",
       "src/lib/clinics/calendar-sync.ts",
       "src/lib/clinics/calendar-poll.ts",
