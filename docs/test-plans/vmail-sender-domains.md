@@ -14,7 +14,7 @@
 | PR | #2424 |
 | Tested by / date | Claude, 2026-12-16 |
 | Carries a migration? | yes: 0550 |
-| Tested at SHA | b41535285 (TEST proof at 1241a3258) |
+| Tested at SHA | b41535285 (TEST proof at 1241a3258, same feature code; migration then numbered 0549) |
 
 ## 1. Scope and risk
 
@@ -43,7 +43,11 @@ indistinguishable from one that passed.
 - [x] `node scripts/gates.mjs`, all four exit 0:
 
 ```
-__GATES__
+=== gates: typecheck exited 0 after 43s
+=== gates: lint exited 0 after 87s
+=== gates: test exited 0 after 55s
+=== gates: build exited 0 after 84s
+gates: typecheck=0 lint=0 test=0 build=0
 ```
 - [ ] CI green on the PR (runs the same four gates, among its other checks). This one cannot b — n/a: not yet — the PR head changes with this commit
 
