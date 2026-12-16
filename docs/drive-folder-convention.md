@@ -10,7 +10,10 @@ Written 2026-12-08 (`#drtre`). The fixed names live in `src/lib/google/drive-fol
 week the code was changed to match (`#drtre`). The top level is five folders plus one:
 
 ```
-Residents/<Name> (<code>)/…          set and agreed; not touched by this pass
+Residents/<Name> (<code>)/
+  Photos/<category>/<year>           the day is in the file name
+  Medical/<year>/<MMDD>              blood tests and procedures together, by the day they happened
+  Adoption updates/<yyyymmdd>
 Projects/<category>/…                the seeded categories keep their names (below)
   Events/<year>/<date title>         an event is a project: a start and a finish
   Community Outreach/<yyyy-mm>       outreach visits
@@ -38,8 +41,18 @@ Temp/                                Uploads/<yyyy-mm> and Unsorted/: they empty
 `Community Projects`, `Community Outreach`, `Visitors and Volunteers`, `Social Media`, `Puppies`, `Sterilisations`, `Donations`,
 `Fundraising Campaigns`, `Events`, `Rescues`, `Miscellaneous` (0034). The naming rules below do not apply to them.
 
-**Decided but NOT built by this change:** photos by year with `MMDD` in the file name; `Medical/<year>/<MMDD>/` for blood tests
-and procedures together; no maintenance status level; files named `YYMMDD - <type>` on upload; the Drive move of what already exists.
+**Built 2026-12-17:** the resident branches above, no status level for maintenance jobs, and file names on upload (below).
+**Still not built:** the Drive move and rename of what already exists.
+
+## File names
+
+Every file the app stores is named `YYMMDD - <type> - <original name>` (`src/lib/google/drive-names.ts`, the one rule; a script
+can import it). A bill known only to the month is `YYMM`, to the year `YY`, and an unreadable date is `Undated`. A file waiting in
+`Temp/Uploads`, in the medical email queue or in Foundation papers keeps its own name until it is filed. Not named this way: website images, Merch,
+Shelter Friends, medication labels, memes, Foundation papers and the platform's own files.
+
+An older photo or blood test is still in its `YYMM` or `Blood Tests/` folder. The deceased archive tells the two apart by the name, so
+the pass over existing files must **rename and move together**.
 
 ## Naming
 
@@ -100,8 +113,8 @@ Below the top level:
 | A resident's own `<Name> (<code>)` | stored id (`residents.drive_folder_id`), then name | **Yes** once the id is stored; not before |
 | A project folder or category | stored id (`project_folders.drive_folder_id`), then name | **Yes** once stored, but rename in the app, which renames Drive |
 | A maintenance job folder | stored id; the app renames and moves it | The app owns it |
-| `Shelter Projects`, `Enclosure Maintenance`, zone, enclosure, status | by name, every sync | **No** |
-| `Deceased`, `Photos`, `Blood Tests`, `Procedures`, `Adoption updates`, category and date folders | by name | **No** |
+| `Shelter Projects`, `Enclosure Maintenance`, zone, enclosure | by name, every sync | **No** |
+| `Deceased`, `Photos`, `Medical`, `Blood Tests`, `Procedures`, `Adoption updates`, category and date folders | by name | **No** |
 | `Donations`, `Shelter Friends`, `No place given`, `Zone-wide` | by name | **No** |
 | `Admin/Bulk Uploads`, `Icons and app images`, `PDF Templates` | never looked up | **Yes** |
 
