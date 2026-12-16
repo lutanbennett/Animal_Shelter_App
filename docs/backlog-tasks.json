@@ -2753,10 +2753,9 @@
   },
   {
    "id": "t2",
-   "state": "buildable",
-   "since": "2026-12-14",
-   "text": "One answer left: with a recent weight, does the app work out the tablets or copy the written mg/kg dose? (the other six are answered)",
-   "detail": "Answered 2026-12-16 (docs/decisions/2026-12-16-prescription-capture-shape.md): 1 Propose; 2 weight within the last month is used, otherwise ask; 3 Ongoing; 4 stop the old prescription and start a new one; 5 an exception report, missing bill most important; 6 one shared stock, the take-home medicine is added to it; 7 Pick. OPEN: Calculate (needs a medicine strength field) or Copy."
+   "text": "Answer the seven one-word options for reading prescriptions from the paperwork (written: docs/decisions/2026-12-16-prescription-capture-shape.md)",
+   "detail": "All seven answered 2026-12-16; nothing left to decide. See the decision file. 2 is: calculate from the latest weight on file, propose, person adjusts.",
+   "done": "2026-12-16"
   },
   {
    "id": "t3",
@@ -2767,14 +2766,13 @@
   },
   {
    "id": "t4",
-   "text": "Schema half: on prescriptions, keep the source attachment, the source sentence and the values as read",
+   "text": "Schema half: on prescriptions, keep the source attachment, the source sentence, the values as read and an owner-supplied mark; on medication, a strength",
    "state": "buildable",
-   "since": "2026-12-16",
-   "blockedBy": "rxcap.t2"
+   "since": "2026-12-16"
   },
   {
    "id": "t5",
-   "text": "App half, no model needed: add a prescription from the report on the clinic visit, with duplicate and running-course checks, and show add-new-medication only with stock.medications",
+   "text": "App half, no model needed: add a prescription from the report on the clinic visit, with duplicate and running-course checks, and show add-new-medication only with stock.medications; calculate the mg/kg dose from the latest weight and strength, showing the weight and its date",
    "state": "buildable",
    "since": "2026-12-16",
    "blockedBy": "rxcap.t4"

@@ -11,10 +11,10 @@
 | Backlog item | `docs/backlog.md` → #rxcap t2 |
 | Branch / worktree | `claude/rxcap-shape` @ `C:\Development\Animal_Shelter_rxcap-shape` |
 | Dev server | not started: nothing renders |
-| PR | #2432 |
+| PR | #2432, and the follow-up recording the last answer |
 | Tested by / date | Claude, 2026-12-16 |
 | Carries a migration? | no |
-| Tested at SHA | e703b1cd0 |
+| Tested at SHA | 701399bf0 |
 
 ## 1. Scope and risk
 
