@@ -20,7 +20,7 @@ async function loadOpenDeposits(supabase: SupabaseClient): Promise<{ id: string;
   const kindIds = (kind ?? []).map((k) => k.id);
   if (!kindIds.length) return [];
   const lines = await allRows<{ bill_id: string; deposit_bill_id: string | null; amount: number | string | null }>((from, to) =>
-    supabase.from("bill_lines").select("id, bill_id, deposit_bill_id, amount").in("kind_id", kindIds).order("id").range(from, to),
+    supabase.from("bill_lines").select("id, bill_id, deposit_bill_id, amount, bills!bill_lines_bill_fkey!inner(voided_at)").is("bills.voided_at", null).in("kind_id", kindIds).order("id").range(from, to),
   );
   const balance = new Map<string, number>();
   const holders = new Set<string>();
