@@ -3090,6 +3090,11 @@ const en = {
             `Last run: ${v.new} new, ${v.changed} changed, ${v.failed} could not be copied.`,
           shelters: (v: { list: string | number }) =>
             `Shelter folders in the mirror: ${v.list}. The run's result covers the mirror as a whole, not each shelter.`,
+          disk: (v: { percent: string | number }) => `Its disk is ${v.percent}% used.`,
+          diskFilling: (v: { percent: string | number }) => `The disk is filling up: ${v.percent}% used.`,
+          diskFull: (v: { percent: string | number }) => `The disk is FULL or nearly so: ${v.percent}% used.`,
+          diskSizes: (v: { held: string | number; free: string | number }) => `The mirror holds ${v.held} GB; ${v.free} GB is free.`,
+          diskDaysLeft: (v: { days: string | number }) => `About ${v.days} days of room left at the current rate.`,
           lastAttempt: (v: { time: string | number; result: string | number }) => `Last attempt ${v.time}: "${v.result}".`,
           never: "The mirror has never completed a run.",
           missing: "No status file: the encrypted disk may not be unlocked and mounted, or the mirror has never run. Nothing is being copied.",

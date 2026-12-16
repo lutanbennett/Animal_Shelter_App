@@ -2522,8 +2522,7 @@
  "pigrw": [
   {
    "id": "t1",
-   "state": "buildable",
-   "since": "2026-12-13",
+   "done": "2026-12-16",
    "text": "Record the mirror's size and the disk's free space, and let the status tile judge on it instead of only on the age of the last run",
    "detail": "THE WHOLE OF THIS ITEM THAT IS WORTH DOING NOW, and it is small. drive-mirror.mjs already walks every file, so it can total the bytes it holds and ask the filesystem for free space in the same run; add both to <dest>/_mirror/status.json, which today carries only lastAttempt, lastSuccess, result, detail, counts, shelters. Then give the Settings tile a second judgement beside the age one in src/lib/status/health.ts (amber 30 h, red 50 h today): a percentage-used threshold, so the tile can say FULL rather than STALE. Measured 2026-12-13 on production: 1.4 GB of 1.8 TB, 1% used, 1,756 files, ~36 MB/day over the 39 days since 2026-11-04. Pick thresholds against a RATE, not a fixed gigabyte figure, because the rate is what can change (see the item: video, more shelters connecting, regeneration churn). ONE CAVEAT ON THE READING: du on a mounted encrypted volume is the plaintext size, which is what matters here; do not report the partition's 1.8 TB as if it were all available to one shelter once several are connected. This also gives the figure that any later policy decision needs, which is why t2 waits on it rather than being guessed at now."
   },
@@ -2531,7 +2530,6 @@
    "id": "t2",
    "state": "buildable",
    "since": "2026-12-13",
-   "blockedBy": "pigrw.t1",
    "text": "Once the rate is actually visible, write the options for what (if anything) ever comes off the Pi, for Lutan to pick",
    "detail": "NOT NEEDED YET AND DELIBERATELY NOT PUT TO HIM TODAY: at 1% used and ~13 GB a year there is nothing to decide, and a policy chosen without a rate in front of it is a guess. Once t1 reports size and growth, write this up as two or three concrete options with a recommendation, short enough to answer in a word. The candidates worth sizing, cheapest and safest first: (a) nothing comes off, and the tile simply warns - which may well be the right answer for a decade; (b) prune only what the Pi is demonstrably duplicating for no reason - the superseded home-screen icons (1,120 in gone.log) and the database dumps Drive itself has already pruned (32 files, 51 MB, and the dumps also exist as local copies elsewhere, so the Pi's are a third copy); (c) a bigger disk, which is hardware and so is his hands either way. WHAT MUST NOT BE AN OPTION WITHOUT HIM SAYING SO EXPLICITLY: deleting a file because Drive no longer has it. That is the mirror's entire purpose and #drvid.t5's recovery path reads exactly those copies. Say in the write-up which option touches that and which does not, because it is the one line in this decision that is not reversible. MEASURED 2026-12-13, AND IT IS THE STRONGEST ARGUMENT AGAINST OPTION (b) BEING WIDENED: the mirror's state index holds 1,052 ids still live in Drive against 2,308 marked gone, and all 2,308 gone ids still resolve to a file on disk. So MOST of what the mirror holds is already files Drive no longer has - 1,159 unique paths, about 1.35 GB of the 1.4 GB on the disk. A prune aimed at \"what Drive no longer has\" would therefore delete nearly the entire mirror, and with it everything #drvid.t5's recovery path reads. Any space saving large enough to matter is, by arithmetic, the recovery store itself."
   }
