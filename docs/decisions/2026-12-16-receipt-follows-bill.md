@@ -1,4 +1,4 @@
-# A receipt follows its bill: old job bills void, and the visit stops keeping its own copy (#bphfl t8, t4; migration 0545)
+# A receipt follows its bill: old job bills void, and the visit stops keeping its own copy (#bphfl t8, t4; migration 0546)
 
 Lutan, 2026-12-14: *"if the bill must be voided then the whole transaction (including receipt) must be done fresh."* Nothing is ever deleted (t3).
 

@@ -12,7 +12,7 @@ export async function loadVisitBillPhotos(supabase: SupabaseClient, visitId: str
   const { data, error } = await supabase.rpc("visit_bill_ids", { p_visit: visitId });
   if (error) throw new Error(`Could not load the visit's bills: ${error.message}`);
   const ids = [...new Set((data as string[] | null) ?? [])];
-  // Two bills for one visit each carry their own pointer at the one invoice (0545), so a page is shown once however many bills hold it.
+  // Two bills for one visit each carry their own pointer at the one invoice (0546), so a page is shown once however many bills hold it.
   const seen = new Set<string>();
   return [...(await loadBillPhotos(supabase, "bill", ids)).values()].flat().filter((p) => !seen.has(p.url) && !!seen.add(p.url));
 }

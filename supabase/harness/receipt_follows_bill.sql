@@ -1,4 +1,4 @@
--- #bphfl t4 + t8 (0545). begin ... rollback; the message it raises is the result.
+-- #bphfl t4 + t8 (0546). begin ... rollback; the message it raises is the result.
 begin;
 do $$
 declare

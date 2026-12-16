@@ -66,7 +66,7 @@ export async function addJobBill(jobId: string, input: BillDetails, requestId: s
 
 /**
  * Voids an old job bill (maintenance_bills). Nothing is deleted: the row and its photos stay, owned by the bill, and are no longer
- * counted or shown (#bphfl t8, 0545). The same activity the old delete asked; the database function asks it again.
+ * counted or shown (#bphfl t8, 0546). The same activity the old delete asked; the database function asks it again.
  */
 export async function voidJobBill(jobId: string, billId: string, requestId: string | null): Promise<ActionResult> {
   const { t } = await getT();

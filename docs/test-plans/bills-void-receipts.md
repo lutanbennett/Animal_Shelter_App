@@ -13,7 +13,7 @@
 | Dev server | `http://localhost:3006` |
 | PR | opened after this plan |
 | Tested by / date | Claude, 2026-12-16 |
-| Carries a migration? | yes, 0545 |
+| Carries a migration? | yes, 0546 |
 | Tested at SHA | __SHA__ |
 
 ## 1. Scope and risk
@@ -55,7 +55,7 @@ Per `CLAUDE.md`, schema lands as its own PR before the feature.
 - [x] Existing rows still read correctly after the change (checked against real dev data)
 - [x] **Constraints and defaults exercised against real rows** in a `begin; … rollback;` harness — the `do $$ … $$` block CLAUDE.md describes under "Database migrations", whose `raise exception` assertions surface as errors. Say what was asserted, not merely that it ran: typically that checks reject invalid values, that `null` means "not set" rather than zero, that values round-trip at full precision, and that nothing was silently back-filled. This is usually the most valuable single thing done to a migration, and it signs under **Automated checks** — it is scripted and repeatable, not a person looking at a screen
 - [ ] Down-migration written, or the reason one is not needed is stated — n/a: additive columns and a retired purpose value; nothing to roll back, the old rows are untouched
-- [ ] Production apply plan stated for the release manager (which file, which project, when) — n/a: the release manager applies 0545 to production before the deploy, as for every migration
+- [ ] Production apply plan stated for the release manager (which file, which project, when) — n/a: the release manager applies 0546 to production before the deploy, as for every migration
 
 ## 4. Functional checks
 
