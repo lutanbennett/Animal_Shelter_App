@@ -14,7 +14,7 @@
 | PR | this PR |
 | Tested by / date | Claude, 2026-12-16 |
 | Carries a migration? | yes (`0553`) |
-| Tested at SHA | `SHA` |
+| Tested at SHA | `2c277eb19` |
 
 ## 1. Scope and risk
 
@@ -44,6 +44,15 @@ indistinguishable from one that passed.
 
 - [x] `node scripts/worktree.mjs sync` — `origin/main` merged in cleanly
 - [x] `node scripts/gates.mjs` ends with one line of the shape `gates: typecheck=<N> lint=<N> test=<N> build=<N>` — **four gates, each `<N>` that gate's own exit code, and every `<N>` is `0`.** Run it yourself and paste its closing lines **exactly as your run printed them**, in a fenced block under this line: the `=== gates: <name> exited <N> after <S>s` line for each gate as well as the final `gates:` line. **Never type the final line from this description or copy it from another plan.** The shape here is deliberately not a line you could paste: the per-gate `after <S>s` timings are the part only a real run has. `check-test-plan.mjs` cannot tell a pasted run from a typed one, so this wording is the only guard (`docs/decisions/2026-11-02-gates-line-four-gates.md`). They are the evidence, and running the script again regenerates them
+
+```
+=== gates: typecheck exited 0 after 16s
+=== gates: lint exited 0 after 140s
+=== gates: test exited 0 after 82s
+=== gates: build exited 0 after 66s
+gates: typecheck=0 lint=0 test=0 build=0
+```
+
 - [ ] CI green on the PR (runs the same four gates, among its other checks) — n/a: not yet — the PR does not exist at this commit
 
 ## 3. Schema and data — *skip if no migration*
