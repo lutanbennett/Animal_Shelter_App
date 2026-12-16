@@ -217,6 +217,7 @@ for (const r of ROUTES) {
 // person (the decision file lists every one).
 const FULL = "requireFullResident()";
 const PINNED = {
+  "/medical/triage/[id]": { guards: ['requirePermission("medical.triage")'], decides: [] },
   // Add and edit pages under a registered list. Every one writes, so every one is at Edit.
   // The residents list: the doorway asks the activity its own read and Download ask (#rshel). No card with resident.record at read goes to /no-access.
   "/residents": { guards: ['requirePermission("resident.record", "read")'], decides: ["resident.register", "resident.record:read", "visit.book", "medical.immunizations", "resident.record"] },

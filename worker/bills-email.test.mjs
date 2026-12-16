@@ -17,11 +17,26 @@ test("files: sends shelter id and bearer, no rejection", async () => {
 });
 test("wrong address, unknown shelter, too big, app down: all rejected, never silent", async () => {
   const serve = async () => new Response("no", { status: 500 });
-  for (const [m, rows] of [[msg({ to: "bills@cooperjaidee.org" }), [{ id: ID }]], [msg(), []], [msg({ rawSize: MAX_RAW_BYTES + 1 }), [{ id: ID }]], [msg(), [{ id: ID }]]]) {
+  for (const [m, rows] of [[msg({ to: "sales@cooperjaidee.org" }), [{ id: ID }]], [msg({ to: "bills@cooperjaidee.org" }), [{ shelter_id: null }]], [msg(), []], [msg({ rawSize: MAX_RAW_BYTES + 1 }), [{ id: ID }]], [msg(), [{ id: ID }]]]) {
     await handleBillsEmail(m, env, serve, lookup(rows));
     assert.ok(m.rejected, "rejected");
   }
   const m = msg();
   await handleBillsEmail(m, env, async () => { throw new Error("down"); }, lookup([{ id: ID }]));
   assert.ok(m.rejected);
+});
+
+test("medical@ and bare addresses go to the right queue and shelter", async () => {
+  for (const [to, path, rows, table] of [
+    ["medical.acme@cooperjaidee.org", "/api/medical/email", [{ id: ID }], "shelters"],
+    ["medical@acme.example", "/api/medical/email", [{ shelter_id: ID }], "shelter_hosts"],
+    ["bills@acme.example", "/api/bills/email", [{ shelter_id: ID }], "shelter_hosts"],
+  ]) {
+    const m = msg({ to });
+    let seen, asked;
+    await handleBillsEmail(m, env, async (req) => { seen = req; return new Response("{}", { status: 200 }); }, async (url) => { asked = url; return { ok: true, json: async () => rows }; });
+    assert.equal(m.rejected, null);
+    assert.equal(new URL(seen.url).pathname, path);
+    assert.ok(asked.includes("/rest/v1/" + table + "?"));
+  }
 });

@@ -6,6 +6,17 @@ export function shelterKeyFromAddress(to: string | null | undefined): string | n
   return m ? m[1].toLowerCase() : null;
 }
 
+export type IntakeAddress = { kind: "bills" | "medical"; key: string | null; host: string };
+
+/**
+ * Which queue a message is for and how to find its shelter: `bills.<key>@any` / `medical.<key>@any` by the shelter's key, and a bare
+ * `bills@host` / `medical@host` (a shelter's own domain, #vmail t5) by the domain, looked up in shelter_hosts. Null: not an intake address.
+ */
+export function intakeAddress(to: string | null | undefined): IntakeAddress | null {
+  const m = /^(bills|medical)(?:\.([a-z0-9]+(?:-[a-z0-9]+)*))?@([a-z0-9.-]+)$/i.exec((to ?? "").trim().replace(/^.*<|>$/g, ""));
+  return m ? { kind: m[1].toLowerCase() as IntakeAddress["kind"], key: m[2]?.toLowerCase() ?? null, host: m[3].toLowerCase().replace(/\.$/, "") } : null;
+}
+
 /** A small inline picture is a signature logo or tracking pixel, not an invoice. It is skipped without a trace. */
 export const INLINE_NOISE_BYTES = 20 * 1024;
 

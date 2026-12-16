@@ -165,6 +165,7 @@ export const NOT_COPIED = {
   audit_log: { why: "every audited row's before and after, emails and phones included: copying it would carry everything the scrub removed", repoint: ["shelter_id"] },
   bills_email_refusals: { why: "production's own record of emails that could not be filed: sender addresses and subjects of outsiders, which UAT has no use for", repoint: ["shelter_id"] },
   medical_inbox: { why: "production's own queue of emailed medical documents: sender addresses and files of outsiders about real animals, which UAT has no use for", repoint: ["shelter_id"] },
+  medical_email_refusals: { why: "production's own record of medical emails that could not be kept: sender addresses and subjects of outsiders", repoint: ["shelter_id"] },
   calendar_sync_state: { why: "UAT's own calendar sync tokens; kept and re-pointed", repoint: ["shelter_id"] },
   front_door_handoffs: { why: "short-lived sign-in hand-off tokens (hashes), per login", repoint: ["shelter_id"] },
   product_admin_login_grants: { why: "production's product-administrator grants, by login" },

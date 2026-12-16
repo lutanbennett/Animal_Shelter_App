@@ -11,7 +11,7 @@ Make the login (dev project only; it never prints the password; `--remove` delet
 node scripts/dev-signin.mjs --cards <card key> --port <your port>
 ```
 
-75 cards. A step marked **TODO** is a named gap, not a step: the catalogue does not say what the job is, so the person running that group answers the question first.
+76 cards. A step marked **TODO** is a named gap, not a step: the catalogue does not say what the job is, so the person running that group answers the question first.
 
 ## Administer Medication (`administer_medication`)
 
@@ -875,6 +875,24 @@ Result: pending
 1. Open `/bills`: it loads.
 2. **TODO:** Recording a receipt for review. Do it on a disposable record named `walk-record_bill`. Question: where should this write show afterwards (which page, which row)?
 3. **Refused:** open `/operations/medication-list` (the page of **Administer Medication**, which this login does not hold). Expect a refusal or redirect, not the page.
+
+Result: pending
+
+## Medical emails (`medical_triage`)
+
+- Opens: `/medical/triage`
+
+0. Sign in with `--cards medical_triage`. The home screen shows the **Medical emails** tile (or the tile of a card that includes it).
+1. Open `/medical/triage`: it loads.
+2. **TODO:** Sorting emailed medical documents. Do it on a disposable record named `walk-medical_triage`. Question: where should this write show afterwards (which page, which row)?
+3. **Do:** Blood tests and their reports. Use a disposable record named `walk-medical_triage`. **Read-back:** the resident's Blood Tests page (/residents/<id>/blood-tests) lists it with the type, date and results note, and "No files attached yet" until a scan is added (answered 2026-10-23).
+4. **Do:** Procedures and their files. Use a disposable record named `walk-medical_triage`. **Read-back:** the resident's Procedures page (/residents/<id>/procedures) lists it with the type, where it was done, the date and the note; files are attached from the same row (answered 2026-10-23).
+5. **TODO:** Vet visits and how they went. Do it on a disposable record named `walk-medical_triage`. Question: where should this write show afterwards (which page, which row)?
+6. **TODO:** Recording a receipt for review. Do it on a disposable record named `walk-medical_triage`. Question: where should this write show afterwards (which page, which row)?
+7. **See:** A resident's details, housing and history (read only). Confirm it is visible, and that no add, edit or save control is offered for it.
+8. **See:** The list of clinics (read only). Confirm it is visible, and that no add, edit or save control is offered for it.
+9. **Do:** Book a vet visit. Use a disposable record named `walk-medical_triage`. **Read-back:** the visit shows on that resident's page and in the shelter's list of visits (/upcoming-visits).
+10. **Refused:** open `/operations/medication-list` (the page of **Administer Medication**, which this login does not hold). Expect a refusal or redirect, not the page.
 
 Result: pending
 

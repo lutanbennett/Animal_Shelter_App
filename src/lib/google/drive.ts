@@ -1198,6 +1198,16 @@ export async function ensureUploadsFolder(drive: DriveClient, yyyyMm: string): P
   return findOrCreateFolder(drive, uploadsId, yyyyMm);
 }
 
+/** `Medical inbox/<yyyy-mm>`: where an emailed medical document waits until a person files it (#mdocs). Its own folder, never Bills. */
+export async function ensureMedicalInboxFolder(drive: DriveClient, yyyyMm: string): Promise<string> {
+  const rootId = await driveRootFolderId();
+  if (!rootId) {
+    throw new Error("GOOGLE_DRIVE_ROOT_FOLDER_ID is not configured.");
+  }
+  const parentId = await findOrCreateFolderPath(drive, rootId, ["Medical inbox"]);
+  return findOrCreateFolder(drive, parentId, yyyyMm);
+}
+
 // ---------------------------------------------------------------------------
 // Anonymous website updates (#adupd, 0482)
 // ---------------------------------------------------------------------------

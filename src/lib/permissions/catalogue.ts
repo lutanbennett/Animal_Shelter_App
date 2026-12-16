@@ -124,6 +124,8 @@ export const ACTIVITIES = [
   { key: "bills.all", kind: "yesno", area: "maintenance", sort: 104, requires: [], probes: [] },
   // 0529 (#bdsln step 3): record a receipt for review. It writes bills_inbox only.
   { key: "bills.record", kind: "yesno", area: "maintenance", sort: 105, requires: [], probes: [] },
+  // 0547 (#mdocs): sort the emailed medical documents. Card medical_triage.
+  { key: "medical.triage", kind: "yesno", area: "medical", sort: 106, requires: [], probes: [] },
   // 0520 (#bedit): change or void a filed bill. The update policies on utility_bills and general_bills ask it besides their own activity.
   { key: "bills.correct", kind: "yesno", area: "maintenance", sort: 99, requires: [], probes: [] },
   // 0312: run a fundraising event (its own table, apart from appeals and projects). Sort 79, after 78, for the reason above.

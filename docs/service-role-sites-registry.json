@@ -21,6 +21,7 @@
     }
   },
   "sites": [
+{"id":"src/app/api/medical/email/route.ts#POST","classification":"filtered","reason":"Every read and write is scoped to the shelter id in the Worker's x-shelter-id header (actingShelterId()); no shelter, no work. Bearer-keyed; creates waiting medical_inbox rows and refusal rows only."},
 {"id":"src/app/api/bills/email/route.ts#POST","classification":"filtered","reason":"Every read and write is scoped to the shelter id in the Worker's x-shelter-id header (actingShelterId()); no shelter, no work. Bearer-keyed; creates inbox cards and refusal rows only, never a bill."},
 {"id":"src/lib/onboarding/facts.ts#loadProposalGrants","classification":"cross-shelter","reason":"Reads card_grants, the shared card catalogue, which has no shelter. Writes nothing."},
 {"id":"src/lib/onboarding/facts.ts#anyRoleHoldsACard","classification":"filtered","reason":"Counts role_cards filtered by actingShelterId(); answers false with no shelter. Writes nothing."},
@@ -612,6 +613,11 @@
       "id": "worker/bills-email.mjs#shelterIdForKey",
       "classification": "cross-shelter",
       "reason": "Reads one shelters row by its key, to turn the address bills.<key>@ into the shelter id the app is told. Reads an id and nothing else; writes nothing."
+    },
+    {
+      "id": "worker/bills-email.mjs#shelterIdForHost",
+      "classification": "cross-shelter",
+      "reason": "Reads one shelter_hosts row by the exact domain of a bare bills@ / medical@ address, to learn which shelter the mail is for. Writes nothing."
     },
     {
       "id": "worker/bills-email.mjs#handleBillsEmail",

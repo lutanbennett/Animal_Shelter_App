@@ -5,8 +5,8 @@ import { JOBS, bundleOfJobs } from "./jobs.ts";
 import { ACTIVITIES } from "./catalogue.ts";
 import { ROUTES } from "./routes.ts";
 
-test("the agreed set is seventy-five cards, the eight jobs among them", () => {
-  assert.equal(CARD_KEYS.length, 75);
+test("the agreed set is seventy-six cards, the eight jobs among them", () => {
+  assert.equal(CARD_KEYS.length, 76);
   for (const k of Object.keys(JOBS)) assert.ok(CARDS[k], k);
 });
 

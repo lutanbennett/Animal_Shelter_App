@@ -1045,6 +1045,21 @@ const manual: Manual = {
           },
         },
         {
+          id: "medical-emails",
+          title: "Sorting emailed medical documents",
+          activity: "medical.triage",
+          path: "Home → Medical emails",
+          intro:
+            "Vet bills, blood tests, procedure results and vet reports can be emailed to the shelter's medical address. They wait here until a person says what each one is. Nothing is read off the document for you yet: you type it.",
+          steps: [
+            "Open Medical emails. The oldest is first, with how long it has waited. Tap one and use Open the document to read it.",
+            "Choose what it is and which resident it is about. A vet bill that covers several animals can be marked Not about one animal.",
+            "A vet bill goes to the Bills inbox, where someone with the Bills card adds the price and saves it. No bill is made from this page.",
+            "A blood test or procedure result needs its date and type, and can be linked to a clinic visit. A vet report goes on the visit for that date, or on a new visit with its clinic and time.",
+            "Tap File it. Use Set aside for junk or a copy. Emails that could not be filed are listed at the bottom: ask the sender to send them again.",
+          ],
+        },
+        {
           id: "blood-tests",
           title: "Logging a blood test",
           activity: "medical.blood_tests",
