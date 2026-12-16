@@ -2883,15 +2883,13 @@
   {
    "id": "t1",
    "text": "Build the visit-document loader and prove it on dev",
-   "state": "stream",
-   "since": "2026-12-16"
+   "done": "2026-12-16"
   },
   {
    "id": "t2",
    "text": "Run the production load from the main checkout once Lutan has saved the Director's files where it reads them",
    "state": "buildable",
-   "since": "2026-12-16",
-   "blockedBy": "vdocl.t1"
+   "since": "2026-12-16"
   }
  ]
 }
