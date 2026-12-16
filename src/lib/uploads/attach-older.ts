@@ -1,3 +1,4 @@
+import { uploadFileName } from "@/lib/google/drive-names";
 import "server-only";
 import { NextResponse } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -7,11 +8,11 @@ import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
 import { refreshDeceasedArchiveIfNeeded } from "@/lib/archive/refresh-deceased-archive";
 import { ensureBillsFolder, ensureResidentPhotosFolder, ensureUploadsFolder, getDriveClient } from "@/lib/google/drive";
-import { dateToYymm, driveImageUrl, photoCategoriesFor, type PhotoCategory } from "@/lib/google/drive-client";
+import { driveImageUrl, photoCategoriesFor, type PhotoCategory } from "@/lib/google/drive-client";
 import { mayFileBill } from "@/lib/bills/upload";
 import { BILL_TYPES } from "@/lib/uploads/document-types";
 import { todayIso } from "@/lib/format";
-import { billAttachmentDate, billFolderPath, postedBillDate } from "@/lib/bills/date-precision";
+import { billAttachmentDate, billNameDate, billFolderPath, postedBillDate } from "@/lib/bills/date-precision";
 
 type Up = { id: string; chosen_type: string; drive_file_id: string; file_name: string; mime_type: string; uploaded_at: string };
 type Input = { ownerId: string; category: unknown; dateTaken: unknown; billDate?: unknown; datePrecision?: unknown };
@@ -56,12 +57,13 @@ export async function fileOlderType(
     const cardId = card?.[0]?.id;
     if (cardError || !cardId) return refuse(cardError?.message ?? t.uploads.errors.couldNotStartBill, 500);
     const folderId = await ensureBillsFolder(drive, billFolderPath(billDate));
-    await drive.moveFile({ fileId: up.drive_file_id, addParents: folderId, removeParents: stagingId });
+    const billName = uploadFileName({ type: "Bill", originalName: up.file_name, ...billNameDate(billDate) });
+    await drive.moveFile({ fileId: up.drive_file_id, addParents: folderId, removeParents: stagingId, name: billName });
     const { data, error } = await supabase.rpc("record_attachment", {
       p_owner_type: "bill_inbox",
       p_owner_id: cardId,
       p_drive_file_id: up.drive_file_id,
-      p_file_name: up.file_name,
+      p_file_name: billName,
       p_date_taken: billAttachmentDate(billDate),
     });
     const row = (data as { attachment: { id: string } }[] | null)?.[0];
@@ -124,7 +126,7 @@ export async function fileOlderType(
     isDeceased = st?.[0]?.is_deceased ?? false; // photos stay open after death, as on the old route
   }
 
-  const target = await ensureResidentPhotosFolder(drive, resident, category, dateToYymm(dateTaken));
+  const target = await ensureResidentPhotosFolder(drive, resident, category, dateTaken);
   if (target.isNewResidentFolder) {
     if (isShelter) {
       const { error } = await supabase.rpc("set_shelter_photo_folder", { p_resident_id: residentId, p_folder_id: target.residentFolderId });
@@ -133,12 +135,13 @@ export async function fileOlderType(
       await supabase.from("residents").update({ drive_folder_id: target.residentFolderId }).eq("id", residentId);
     }
   }
-  await drive.moveFile({ fileId: up.drive_file_id, addParents: target.uploadFolderId, removeParents: stagingId });
+  const photoName = uploadFileName({ type: `${category} photo`, originalName: up.file_name, date: dateTaken });
+  await drive.moveFile({ fileId: up.drive_file_id, addParents: target.uploadFolderId, removeParents: stagingId, name: photoName });
   const { data, error } = await supabase.rpc("record_attachment", {
     p_owner_type: "resident",
     p_owner_id: residentId,
     p_drive_file_id: up.drive_file_id,
-    p_file_name: up.file_name,
+    p_file_name: photoName,
     p_sub_folder: category,
     p_date_taken: dateTaken,
     p_adoption_update_id: null,

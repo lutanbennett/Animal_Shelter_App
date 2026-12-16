@@ -1,3 +1,5 @@
+import { todayIso } from "@/lib/format";
+import { uploadFileName } from "@/lib/google/drive-names";
 import { driveRootFolderId } from "@/lib/shelter-settings";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
@@ -60,7 +62,8 @@ async function handlePost(request: Request) {
 
   const drive = getDriveClient();
   const folderId = await findOrCreateFolderPath(drive, rootId, REELS_PATH);
-  const uploadUrl = await drive.startResumableUpload({ name: fileName, mimeType, parentId: folderId, size, origin });
+  const driveName = uploadFileName({ type: "Reel", originalName: fileName, date: todayIso() });
+  const uploadUrl = await drive.startResumableUpload({ name: driveName, mimeType, parentId: folderId, size, origin });
 
   const shelterId = await actingShelterId();
   if (!shelterId) return NextResponse.json({ error: t.reels.errors.notAllowed }, { status: 403 });
@@ -72,7 +75,7 @@ async function handlePost(request: Request) {
       owner_kind: "reel",
       resident_id: null,
       sub_folder: REELS_SUB_FOLDER,
-      file_name: fileName,
+      file_name: driveName,
       mime_type: mimeType,
       size_bytes: size,
       started_by: userData.user?.id ?? null,

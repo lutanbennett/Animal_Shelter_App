@@ -1,3 +1,4 @@
+import { uploadFileName } from "@/lib/google/drive-names";
 import { driveRootFolderId } from "@/lib/shelter-settings";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
@@ -75,15 +76,16 @@ async function handlePost(request: Request, { params }: { params: Promise<{ id: 
   const drive = getDriveClient();
   const outreachId = await findOrCreateFolderPath(drive, rootId, OUTREACH_PATH);
   const monthId = await findOrCreateFolder(drive, outreachId, outing.outing_on.slice(0, 7));
+  const fileName = uploadFileName({ type: "Outreach photo", originalName: file.name, date: outing.outing_on });
   const driveFileId = await uploadImageToFolder(drive, monthId, {
-    name: `${outing.outing_on} ${file.name}`,
+    name: fileName,
     mimeType,
     content: file,
   });
 
   const { data: inserted, error } = await supabase
     .from("community_outing_photos")
-    .insert({ outing_id: outingId, drive_file_id: driveFileId, file_name: file.name })
+    .insert({ outing_id: outingId, drive_file_id: driveFileId, file_name: fileName })
     .select("id")
     .limit(1)
     .returns<{ id: string }[]>();
@@ -98,7 +100,7 @@ async function handlePost(request: Request, { params }: { params: Promise<{ id: 
     return NextResponse.json({ error: error?.message ?? (await getT()).t.uploads.errors.couldNotRecordPhoto }, { status: 500 });
   }
 
-  return NextResponse.json({ photoId: row.id, driveFileId, fileName: file.name, mimeType, fileUrl: driveImageUrl(driveFileId) });
+  return NextResponse.json({ photoId: row.id, driveFileId, fileName, mimeType, fileUrl: driveImageUrl(driveFileId) });
 }
 
 export const POST = withDriveErrors(handlePost);

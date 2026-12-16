@@ -1098,7 +1098,7 @@ const manual: Manual = {
       title: "Photos",
       icon: Camera,
       intro:
-        "Photos live in the shelter's Google Drive, in a folder per resident — the app shows them and uploads into the right place. Adding photos needs \"Add a photo to a resident\", or \"Add a resident's photo to the Shelter folder only\" for the Shelter folder alone. If an upload says photo storage is not connected, nothing is wrong with the photo: the app has lost its link to Drive, so tell an admin.",
+        "Photos live in the shelter's Google Drive, in a folder per resident — the app shows them and uploads into the right place. In Drive a file is named by date and kind (261216 - Shelter photo - IMG_0042.jpg), with the name it arrived with at the end. Adding photos needs \"Add a photo to a resident\", or \"Add a resident's photo to the Shelter folder only\" for the Shelter folder alone. If an upload says photo storage is not connected, nothing is wrong with the photo: the app has lost its link to Drive, so tell an admin.",
       topics: [
         {
           id: "resident-photos",

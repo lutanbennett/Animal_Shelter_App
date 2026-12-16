@@ -4,6 +4,7 @@
  * must stay server-only.
  */
 
+import { MEDICAL_FOLDER } from "./drive-folders";
 import { can, type Permissions } from "@/lib/permissions/can";
 
 /**
@@ -99,4 +100,9 @@ export function dateToYyyymmdd(isoDate: string): string {
 /** Where a resident's video plays from: the ranged stream route (src/app/api/videos/[fileId]/route.ts). */
 export function videoUrl(fileId: string): string {
   return `/api/videos/${fileId}`;
+}
+
+/** "2026-12-16" -> "Medical/2026/1216", a resident's clinical folder for that day; also what a procedure file records as its sub_folder. */
+export function medicalSubFolder(isoDate: string): string {
+  return `${MEDICAL_FOLDER}/${isoDate.slice(0, 4)}/${isoDate.slice(5, 7)}${isoDate.slice(8, 10)}`;
 }

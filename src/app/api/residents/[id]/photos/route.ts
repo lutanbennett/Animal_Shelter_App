@@ -1,3 +1,4 @@
+import { uploadFileName } from "@/lib/google/drive-names";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { MAX_UPLOAD_BYTES } from "@/lib/uploads/limits";
@@ -14,7 +15,6 @@ import {
   uploadImageToFolder,
 } from "@/lib/google/drive";
 import {
-  dateToYymm,
   dateToYyyymmdd,
   driveImageUrl,
   photoCategoriesFor,
@@ -185,7 +185,7 @@ async function handlePost(
     : (category as PhotoCategory);
   const { residentFolderId, uploadFolderId, isNewResidentFolder } = updateRow
     ? await ensureResidentAdoptionUpdateFolder(drive, residentRow, subFolder)
-    : await ensureResidentPhotosFolder(drive, residentRow, subFolder, dateToYymm(dateTaken));
+    : await ensureResidentPhotosFolder(drive, residentRow, subFolder, dateTaken);
 
   if (isNewResidentFolder) {
     await supabase
@@ -194,8 +194,13 @@ async function handlePost(
       .eq("id", id);
   }
 
+  const fileName = uploadFileName({
+    type: updateRow ? "Adoption photo" : `${category} photo`,
+    originalName: file.name,
+    date: updateRow ? updateRow.received_on : dateTaken,
+  });
   const driveFileId = await uploadImageToFolder(drive, uploadFolderId, {
-    name: file.name,
+    name: fileName,
     mimeType,
     content: file,
   });
@@ -206,7 +211,7 @@ async function handlePost(
       p_owner_type: "resident",
       p_owner_id: id,
       p_drive_file_id: driveFileId,
-      p_file_name: file.name,
+      p_file_name: fileName,
       p_sub_folder: subFolder,
       p_date_taken: dateTaken,
       p_adoption_update_id: updateRow?.id ?? null,
@@ -232,7 +237,7 @@ async function handlePost(
   return NextResponse.json({
     attachmentId: row.attachment.id,
     driveFileId,
-    fileName: file.name,
+    fileName,
     isProfile: row.is_profile,
     archiveWarning: archiveRefresh?.error
       ? t.residents.deceased.banner.archiveNotRefreshed

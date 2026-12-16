@@ -1,3 +1,4 @@
+import { uploadFileName } from "@/lib/google/drive-names";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { MAX_UPLOAD_BYTES } from "@/lib/uploads/limits";
@@ -7,11 +8,11 @@ import { dbRefusal } from "@/lib/db-refusal";
 import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
 import {
-  ensureResidentBloodTestFolder,
+  ensureResidentMedicalFolder,
   getDriveClient,
   uploadImageToFolder,
 } from "@/lib/google/drive";
-import { dateToYyyymmdd, driveImageUrl } from "@/lib/google/drive-client";
+import { driveImageUrl } from "@/lib/google/drive-client";
 import { withDriveErrors } from "@/lib/google/drive-errors";
 import { refuseCrossSite } from "@/lib/auth/same-origin";
 
@@ -80,13 +81,14 @@ async function handlePost(
   // volunteers may write "attachments/photos, any owner type").
   const { data: bloodTest, error: bloodTestError } = await supabase
     .from("blood_tests")
-    .select("id, date, residents(id, name, resident_code, drive_folder_id)")
+    .select("id, date, blood_test_types(name), residents(id, name, resident_code, drive_folder_id)")
     .eq("id", bloodTestId)
     .limit(1)
     .returns<
       {
         id: string;
         date: string;
+        blood_test_types: { name: string } | null;
         residents: {
           id: string;
           name: string;
@@ -119,9 +121,8 @@ async function handlePost(
     );
   }
   const drive = getDriveClient();
-  const yyyymmdd = dateToYyyymmdd(bloodTestRow.date);
   const { residentFolderId, uploadFolderId, isNewResidentFolder } =
-    await ensureResidentBloodTestFolder(drive, residentRow, yyyymmdd);
+    await ensureResidentMedicalFolder(drive, residentRow, bloodTestRow.date);
 
   if (isNewResidentFolder) {
     await supabase
@@ -130,8 +131,9 @@ async function handlePost(
       .eq("id", residentRow.id);
   }
 
+  const fileName = uploadFileName({ type: bloodTestRow.blood_test_types?.name ?? "Blood test", originalName: file.name, date: bloodTestRow.date });
   const driveFileId = await uploadImageToFolder(drive, uploadFolderId, {
-    name: file.name,
+    name: fileName,
     mimeType,
     content: file,
   });
@@ -142,7 +144,7 @@ async function handlePost(
       p_owner_type: "blood_test",
       p_owner_id: bloodTestId,
       p_drive_file_id: driveFileId,
-      p_file_name: file.name,
+      p_file_name: fileName,
       p_date_taken: bloodTestRow.date,
     },
   );
@@ -157,7 +159,7 @@ async function handlePost(
   return NextResponse.json({
     attachmentId: row.attachment.id,
     driveFileId,
-    fileName: file.name,
+    fileName,
     mimeType,
     fileUrl: driveImageUrl(driveFileId),
   });

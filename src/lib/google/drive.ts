@@ -31,7 +31,8 @@ import { forgetFileSize, recordFileSize } from "@/lib/storage/file-sizes";
 import { DriveCredentialsError } from "./drive-credentials-crypto";
 import { resolveDriveCredentials } from "./shelter-drive-credentials";
 import { fromPlatform } from "./shelter-drive-decide";
-import { ADOPTION_UPDATES_FOLDER, BILLS_PATH, BLOOD_TESTS_FOLDER, DECEASED_ARCHIVE_FOLDER, EVENTS_PATH, MAINTENANCE_PATH, PROCEDURES_FOLDER, PROJECTS_FOLDER, RESIDENTS_FOLDER, RESIDENT_PHOTOS_FOLDER, UPLOADS_PATH, WEBSITE_UPDATES_PATH, ZONE_WIDE_FOLDER } from "@/lib/google/drive-folders";
+import { medicalSubFolder } from "./drive-client";
+import { ADOPTION_UPDATES_FOLDER, BILLS_PATH, DECEASED_ARCHIVE_FOLDER, EVENTS_PATH, MAINTENANCE_PATH, PROJECTS_FOLDER, RESIDENTS_FOLDER, RESIDENT_PHOTOS_FOLDER, UPLOADS_PATH, WEBSITE_UPDATES_PATH, ZONE_WIDE_FOLDER } from "@/lib/google/drive-folders";
 
 /** Whose Google account a Drive call acts as: the shelter being served (default), or the platform (#pdsit). */
 export type DriveIdentity = "acting" | "platform";
@@ -633,42 +634,34 @@ async function ensureResidentFolder(
 }
 
 /**
- * Ensures Residents/<Name> (<ID>)/Photos/<Category>/<YYMM>/ exists for a
- * resident (the Category/YYMM subfolders are looked up each call — cheap,
- * and there are far fewer of them than uploads).
+ * Ensures Residents/<Name> (<ID>)/Photos/<Category>/<yyyy>/ exists for a
+ * resident. One folder per year: the month and day are in the file's name
+ * (drive-names.ts). `isoDate` is the day the photo was taken.
  */
 export async function ensureResidentPhotosFolder(
   drive: DriveClient,
   resident: { name: string; resident_code: string; drive_folder_id: string | null },
   category: string,
-  yymm: string,
+  isoDate: string,
 ): Promise<{ residentFolderId: string; uploadFolderId: string; isNewResidentFolder: boolean }> {
   const { residentFolderId, isNewResidentFolder } = await ensureResidentFolder(drive, resident);
-
-  const photosFolderId = await findOrCreateFolder(drive, residentFolderId, RESIDENT_PHOTOS_FOLDER);
-  const categoryFolderId = await findOrCreateFolder(drive, photosFolderId, category);
-  const uploadFolderId = await findOrCreateFolder(drive, categoryFolderId, yymm);
-
+  const uploadFolderId = await findOrCreateFolderPath(drive, residentFolderId, [RESIDENT_PHOTOS_FOLDER, category, isoDate.slice(0, 4)]);
   return { residentFolderId, uploadFolderId, isNewResidentFolder };
 }
 
 /**
- * Ensures Residents/<Name> (<ID>)/Blood Tests/<YYYYMMDD>/ exists for a
- * resident — one folder per test date (not per month, unlike Photos),
- * matching the legacy Drive convention documented in the requirements doc
- * (Section 5.1) so a multi-page lab report uploaded in one batch lands
- * together.
+ * Ensures Residents/<Name> (<ID>)/Medical/<yyyy>/<MMDD>/ exists: what was
+ * done to the animal that day, blood tests and procedures together
+ * (walked with Lutan, 2026-12-10). The day is always known; a clinic visit
+ * often is not.
  */
-export async function ensureResidentBloodTestFolder(
+export async function ensureResidentMedicalFolder(
   drive: DriveClient,
   resident: { name: string; resident_code: string; drive_folder_id: string | null },
-  yyyymmdd: string,
+  isoDate: string,
 ): Promise<{ residentFolderId: string; uploadFolderId: string; isNewResidentFolder: boolean }> {
   const { residentFolderId, isNewResidentFolder } = await ensureResidentFolder(drive, resident);
-
-  const bloodTestsFolderId = await findOrCreateFolder(drive, residentFolderId, BLOOD_TESTS_FOLDER);
-  const uploadFolderId = await findOrCreateFolder(drive, bloodTestsFolderId, yyyymmdd);
-
+  const uploadFolderId = await findOrCreateFolderPath(drive, residentFolderId, medicalSubFolder(isoDate).split("/"));
   return { residentFolderId, uploadFolderId, isNewResidentFolder };
 }
 
@@ -687,34 +680,6 @@ export async function ensureResidentAdoptionUpdateFolder(
 
   const updatesFolderId = await findOrCreateFolder(drive, residentFolderId, ADOPTION_UPDATES_FOLDER);
   const uploadFolderId = await findOrCreateFolder(drive, updatesFolderId, yyyymmdd);
-
-  return { residentFolderId, uploadFolderId, isNewResidentFolder };
-}
-
-/**
- * "<Type> <YYYYMMDD>" — the per-procedure folder name under Procedures/
- * (requirements doc, Section 5.1). Slashes can't appear in a Drive path
- * segment, so a type like "Spay / neuter" becomes "Spay - neuter".
- */
-export function procedureFolderName(typeName: string, yyyymmdd: string): string {
-  return `${typeName.trim().replace(/\//g, "-")} ${yyyymmdd}`;
-}
-
-/**
- * Ensures Residents/<Name> (<ID>)/Procedures/<Type> <YYYYMMDD>/ exists for
- * a resident — one folder per procedure, so an X-ray's images and the
- * discharge notes from the same day sit together, and two procedures on
- * the same date don't mix.
- */
-export async function ensureResidentProcedureFolder(
-  drive: DriveClient,
-  resident: { name: string; resident_code: string; drive_folder_id: string | null },
-  folderName: string,
-): Promise<{ residentFolderId: string; uploadFolderId: string; isNewResidentFolder: boolean }> {
-  const { residentFolderId, isNewResidentFolder } = await ensureResidentFolder(drive, resident);
-
-  const proceduresFolderId = await findOrCreateFolder(drive, residentFolderId, PROCEDURES_FOLDER);
-  const uploadFolderId = await findOrCreateFolder(drive, proceduresFolderId, folderName);
 
   return { residentFolderId, uploadFolderId, isNewResidentFolder };
 }
@@ -781,10 +746,10 @@ export async function confirmUploaded(
 /**
  * Where maintenance files live:
  *
- *   Projects/Shelter Projects/Enclosure Maintenance/<Zone>/<Enclosure>/<Status>/<M-0001 Title>/<file>
+ *   Projects/Shelter Projects/Enclosure Maintenance/<Zone>/<Enclosure>/<M-0001 Title>/<file>
  *
  * The layout was set by the user so that staff can browse jobs in Drive by
- * where they are and what state they're in. A zone-wide job (no enclosure)
+ * where they are. There is no status level (#drtre t12). A zone-wide job (no enclosure)
  * sits under a fixed "Zone-wide" segment in place of the enclosure name so
  * every job folder is the same depth.
  */
@@ -802,7 +767,6 @@ export function maintenanceJobFolderName(job: { job_code: string; title: string 
 export type MaintenanceFolderJob = {
   job_code: string;
   title: string;
-  status: string;
   zone_name: string;
   enclosure_name: string | null;
   drive_folder_id: string | null;
@@ -810,11 +774,11 @@ export type MaintenanceFolderJob = {
 
 /**
  * Makes sure the job's folder exists and sits under the right
- * .../<Zone>/<Enclosure>/<Status>/ for the job as it is *now*, moving (and
- * renaming) it if it doesn't. Called on every upload and every status
- * change, so a move that failed mid-way — Drive 5xx after the database was
+ * .../<Zone>/<Enclosure>/ for the job as it is *now*, moving (and
+ * renaming) it if it doesn't. Called on every upload and every
+ * change to the job, so a move that failed mid-way — Drive 5xx after the database was
  * updated — is put right by whichever comes next: the folder's current
- * parents are read from Drive rather than assumed from the old status.
+ * parents are read from Drive rather than assumed from the old values.
  *
  * Returns `isNew` when a folder was created, so the caller can cache its ID
  * on the row the way residents.drive_folder_id is.
@@ -833,11 +797,10 @@ export async function syncMaintenanceJobFolder(
     ...MAINTENANCE_PATH,
     driveSegment(job.zone_name),
     job.enclosure_name ? driveSegment(job.enclosure_name) : ZONE_WIDE_FOLDER,
-    job.status,
   ]) {
     parentId = await findOrCreateFolder(drive, parentId, segment);
   }
-  const statusFolderId = parentId;
+  const placeFolderId = parentId;
   const name = maintenanceJobFolderName(job);
 
   if (job.drive_folder_id) {
@@ -851,13 +814,13 @@ export async function syncMaintenanceJobFolder(
 
     if (existing) {
       const parents = existing.parents ?? [];
-      const inPlace = parents.includes(statusFolderId);
+      const inPlace = parents.includes(placeFolderId);
       if (inPlace) {
         if (existing.name !== name) await drive.renameFile(existing.id, name);
       } else {
         await drive.moveFile({
           fileId: existing.id,
-          addParents: statusFolderId,
+          addParents: placeFolderId,
           removeParents: parents.join(","),
           name: existing.name === name ? undefined : name,
         });
@@ -866,7 +829,7 @@ export async function syncMaintenanceJobFolder(
     }
   }
 
-  const folderId = await findOrCreateFolder(drive, statusFolderId, name);
+  const folderId = await findOrCreateFolder(drive, placeFolderId, name);
   return { folderId, isNew: true };
 }
 

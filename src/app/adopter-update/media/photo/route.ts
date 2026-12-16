@@ -1,3 +1,4 @@
+import { uploadFileName } from "@/lib/google/drive-names";
 import { NextResponse } from "next/server";
 import { getT } from "@/lib/i18n/get-t";
 import { checkFileSignature, formatNames } from "@/lib/uploads/file-signature";
@@ -37,8 +38,10 @@ async function handlePost(request: Request) {
   if (isNewResidentFolder) {
     await createAdminClient().from("residents").update({ drive_folder_id: residentFolderId }).eq("id", own.residentId).eq("shelter_id", own.shelterId);
   }
-  const driveFileId = await uploadImageToFolder(drive, uploadFolderId, { name: file.name, mimeType, content: file });
-  const recorded = await recordAdopterFile(own, { driveFileId, fileName: file.name, kind: "photo" });
+  const day = `${own.subFolder.slice(0, 4)}-${own.subFolder.slice(4, 6)}-${own.subFolder.slice(6)}`;
+  const fileName = uploadFileName({ type: "Adoption photo", originalName: file.name, date: day });
+  const driveFileId = await uploadImageToFolder(drive, uploadFolderId, { name: fileName, mimeType, content: file });
+  const recorded = await recordAdopterFile(own, { driveFileId, fileName, kind: "photo" });
   if ("error" in recorded) return NextResponse.json({ error: t.common.somethingWentWrong("adopter-update") }, { status: 500 });
   return NextResponse.json({ attachmentId: recorded.id });
 }

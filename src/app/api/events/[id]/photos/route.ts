@@ -1,3 +1,4 @@
+import { uploadFileName } from "@/lib/google/drive-names";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { MAX_UPLOAD_BYTES } from "@/lib/uploads/limits";
@@ -66,7 +67,8 @@ async function handlePost(request: Request, { params }: { params: Promise<{ id: 
 
   const drive = getDriveClient();
   const driveFolderId = await ensureEventFolder(drive, event);
-  const driveFileId = await uploadImageToFolder(drive, driveFolderId, { name: file.name, mimeType, content: file });
+  const fileName = uploadFileName({ type: "Event photo", originalName: file.name, date: event.event_date });
+  const driveFileId = await uploadImageToFolder(drive, driveFolderId, { name: fileName, mimeType, content: file });
 
   // The row is what makes the file reachable, so any failure after the upload removes the orphan from Drive.
   const orphan = async () => {
@@ -81,7 +83,7 @@ async function handlePost(request: Request, { params }: { params: Promise<{ id: 
     p_owner_type: "event",
     p_owner_id: eventId,
     p_drive_file_id: driveFileId,
-    p_file_name: file.name,
+    p_file_name: fileName,
   });
   const attachmentId = (recorded as { attachment: { id: string } }[] | null)?.[0]?.attachment.id;
   if (recordError || !attachmentId) {
@@ -111,7 +113,7 @@ async function handlePost(request: Request, { params }: { params: Promise<{ id: 
   return NextResponse.json({
     attachmentId,
     driveFileId,
-    fileName: file.name,
+    fileName,
     mimeType,
     fileUrl: driveImageUrl(driveFileId),
   });

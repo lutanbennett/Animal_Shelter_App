@@ -1,3 +1,4 @@
+import { uploadFileName } from "@/lib/google/drive-names";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { MAX_UPLOAD_BYTES } from "@/lib/uploads/limits";
@@ -7,7 +8,7 @@ import { dbRefusal, REFUSAL_KEY } from "@/lib/db-refusal";
 import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
 import { ensureResidentPhotosFolder, getDriveClient, uploadImageToFolder } from "@/lib/google/drive";
-import { dateToYymm, driveImageUrl, photoCategoriesFor } from "@/lib/google/drive-client";
+import { driveImageUrl, photoCategoriesFor } from "@/lib/google/drive-client";
 import { withDriveErrors } from "@/lib/google/drive-errors";
 import { refuseCrossSite } from "@/lib/auth/same-origin";
 import { todayIso } from "@/lib/format";
@@ -97,7 +98,7 @@ async function handlePost(request: Request, { params }: { params: Promise<{ id: 
     drive,
     { name: resident.name, resident_code: resident.resident_code, drive_folder_id: folderRows[0].drive_folder_id },
     CATEGORY,
-    dateToYymm(dateTaken),
+    dateTaken,
   );
   if (isNewResidentFolder) {
     // Only when there is none: the function writes where drive_folder_id is null, so it can never repoint a resident.
@@ -107,8 +108,9 @@ async function handlePost(request: Request, { params }: { params: Promise<{ id: 
     }
   }
 
+  const fileName = uploadFileName({ type: "Shelter photo", originalName: file.name, date: dateTaken });
   const driveFileId = await uploadImageToFolder(drive, uploadFolderId, {
-    name: file.name,
+    name: fileName,
     mimeType,
     content: file,
   });
@@ -117,7 +119,7 @@ async function handlePost(request: Request, { params }: { params: Promise<{ id: 
     p_owner_type: "resident",
     p_owner_id: id,
     p_drive_file_id: driveFileId,
-    p_file_name: file.name,
+    p_file_name: fileName,
     p_sub_folder: CATEGORY,
     p_date_taken: dateTaken,
     p_adoption_update_id: null,
@@ -131,7 +133,7 @@ async function handlePost(request: Request, { params }: { params: Promise<{ id: 
   return NextResponse.json({
     attachmentId: row.attachment.id,
     driveFileId,
-    fileName: file.name,
+    fileName,
     isProfile: row.is_profile,
     thumbnailUrl: driveImageUrl(driveFileId),
   });

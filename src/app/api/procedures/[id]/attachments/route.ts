@@ -1,3 +1,4 @@
+import { uploadFileName } from "@/lib/google/drive-names";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { MAX_UPLOAD_BYTES } from "@/lib/uploads/limits";
@@ -7,12 +8,11 @@ import { dbRefusal } from "@/lib/db-refusal";
 import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
 import {
-  ensureResidentProcedureFolder,
+  ensureResidentMedicalFolder,
   getDriveClient,
-  procedureFolderName,
   uploadImageToFolder,
 } from "@/lib/google/drive";
-import { dateToYyyymmdd, driveImageUrl } from "@/lib/google/drive-client";
+import { driveImageUrl, medicalSubFolder } from "@/lib/google/drive-client";
 import { withDriveErrors } from "@/lib/google/drive-errors";
 import { refuseCrossSite } from "@/lib/auth/same-origin";
 
@@ -29,7 +29,7 @@ const ALLOWED_MIME_TYPES = new Set([
  * Attaches one file (an X-ray, an ultrasound still, a discharge sheet) to
  * a procedure. Same shape as the blood-test attachment route: role gate,
  * type/size checks, deceased check before Drive is touched, upload into
- * Residents/<Name> (<ID>)/Procedures/<Type> <YYYYMMDD>/, then
+ * Residents/<Name> (<ID>)/Medical/<yyyy>/<MMDD>/, then
  * record_attachment() with owner_type 'procedure'.
  */
 async function handlePost(
@@ -130,12 +130,8 @@ async function handlePost(
   }
 
   const drive = getDriveClient();
-  const folderName = procedureFolderName(
-    procedureRow.procedure_types?.name ?? "Procedure",
-    dateToYyyymmdd(procedureRow.date),
-  );
   const { residentFolderId, uploadFolderId, isNewResidentFolder } =
-    await ensureResidentProcedureFolder(drive, residentRow, folderName);
+    await ensureResidentMedicalFolder(drive, residentRow, procedureRow.date);
 
   if (isNewResidentFolder) {
     await supabase
@@ -144,8 +140,9 @@ async function handlePost(
       .eq("id", residentRow.id);
   }
 
+  const fileName = uploadFileName({ type: procedureRow.procedure_types?.name ?? "Procedure", originalName: file.name, date: procedureRow.date });
   const driveFileId = await uploadImageToFolder(drive, uploadFolderId, {
-    name: file.name,
+    name: fileName,
     mimeType,
     content: file,
   });
@@ -158,8 +155,8 @@ async function handlePost(
       p_owner_type: "procedure",
       p_owner_id: procedureId,
       p_drive_file_id: driveFileId,
-      p_file_name: file.name,
-      p_sub_folder: folderName,
+      p_file_name: fileName,
+      p_sub_folder: medicalSubFolder(procedureRow.date),
       p_date_taken: procedureRow.date,
     },
   );
@@ -174,7 +171,7 @@ async function handlePost(
   return NextResponse.json({
     attachmentId: row.attachment.id,
     driveFileId,
-    fileName: file.name,
+    fileName,
     mimeType,
     fileUrl: driveImageUrl(driveFileId),
   });

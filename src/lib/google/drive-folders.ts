@@ -49,6 +49,9 @@ export const MEDICATION_LABELS_PATH = [ADMIN_FOLDER, "Labels"] as const;
 /** Staff browse this by hand in Drive. */
 export const DECEASED_ARCHIVE_FOLDER = "Deceased";
 export const RESIDENT_PHOTOS_FOLDER = "Photos";
+/** <resident>/Medical/<yyyy>/<MMDD>/: blood tests and procedures together, keyed on the day (#drtre t12). */
+export const MEDICAL_FOLDER = "Medical";
+// The two older branches: nothing writes to them now; the deceased archive still points older files at them.
 export const BLOOD_TESTS_FOLDER = "Blood Tests";
 export const PROCEDURES_FOLDER = "Procedures";
 export const ADOPTION_UPDATES_FOLDER = "Adoption updates";
