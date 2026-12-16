@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { FOLDER_MOVES, isAlreadyNamed, planMoves } from "./lib/drive-move-existing.mjs";
+import { FOLDER_MOVES, describeAttachment, isAlreadyNamed, planMoves } from "./lib/drive-move-existing.mjs";
 
 /** "a/b/file.jpg" paths -> the node map planMoves() takes. A path ending "/" is an empty folder. The id is the path. */
 function tree(...paths) {
@@ -108,4 +108,15 @@ test("a folder a row points at is never binned", () => {
 test("an already named file is recognised", () => {
   assert.ok(isAlreadyNamed("261004 - x.jpg") && isAlreadyNamed("Undated - Bill.pdf"));
   assert.ok(!isAlreadyNamed("IMG_2026.jpg"));
+});
+
+test("the default purpose does not make a file a bill", () => {
+  const type = (a) => describeAttachment({ purpose: "bill", ...a }, "2026-01-02").type;
+  assert.equal(type({ owner_type: "resident", sub_folder: "Shelter", date_taken: "2026-01-01" }), "Shelter photo");
+  assert.equal(type({ owner_type: "blood_test", bt_type: "CBC" }), "CBC");
+  assert.equal(type({ owner_type: "procedure", p_type: "X-ray" }), "X-ray");
+  assert.equal(type({ owner_type: "bill" }), "Bill");
+  assert.equal(type({ owner_type: "clinic_visit" }), "Bill");
+  assert.equal(type({ owner_type: "clinic_visit", purpose: "report" }), "Doctor report");
+  assert.equal(type({ owner_type: "bill", purpose: "payment_slip" }), "Payment slip");
 });

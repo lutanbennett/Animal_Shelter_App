@@ -232,3 +232,34 @@ export function planMoves({ nodes: input, rootId, records, referenced }) {
   }
   return { ops, notes, skipped, deceased: [...deceasedTouched].map(pathOf) };
 }
+
+export const noDate = (date) => (date ? null : "the record has no date");
+
+/**
+ * What one attachments row (joined to its owner's date and type) says a file is. The types are the ones the upload routes pass.
+ * `purpose` is "bill" by DEFAULT on every row, so it says "bill" only for a clinic visit (where "report" is the other value).
+ */
+export function describeAttachment(a, uploaded) {
+  const video = a.media_kind === "video";
+  if (a.purpose === "payment_slip" || a.purpose === "retired_bill" || /bill|stock_/.test(a.owner_type) || (a.owner_type === "clinic_visit" && a.purpose !== "report")) {
+    const precision = a.owner_type === "bill" && a.b_precision ? (a.b_precision === "none" ? "unknown" : a.b_precision) : "day";
+    const date = (a.owner_type === "bill" ? (a.b_date ?? a.b_period) : a.owner_type === "bill_inbox" ? a.bi_date : null) ?? a.date_taken;
+    return { type: a.purpose === "payment_slip" ? "Payment slip" : "Bill", date, precision, skip: precision === "unknown" ? null : noDate(date) };
+  }
+  if (a.owner_type === "resident") {
+    const adoption = /^(\d{4})(\d{2})(\d{2})$/.exec(a.sub_folder ?? "");
+    if (adoption) return { type: video ? "Adoption video" : "Adoption photo", date: `${adoption[1]}-${adoption[2]}-${adoption[3]}` };
+    if (!a.sub_folder) return { type: "", date: null, skip: "the record has no photo folder" };
+    return { type: `${a.sub_folder} ${video ? "video" : "photo"}`, date: a.date_taken, dest: { kind: "photos" }, skip: noDate(a.date_taken) };
+  }
+  if (a.owner_type === "blood_test") return { type: a.bt_type ?? "Blood test", date: a.bt_date, dest: { kind: "medical" }, skip: noDate(a.bt_date), blood: true };
+  if (a.owner_type === "procedure") return { type: a.p_type ?? "Procedure", date: a.p_date, dest: { kind: "medical" }, skip: noDate(a.p_date) };
+  if (a.owner_type === "clinic_visit") {
+    const date = a.date_taken ?? a.cv_date?.slice(0, 10);
+    return { type: "Doctor report", date, dest: { kind: "photos" }, skip: noDate(date) };
+  }
+  if (a.owner_type === "maintenance") return { type: "Maintenance", date: uploaded };
+  if (a.owner_type === "project") return { type: "Project", date: uploaded };
+  if (a.owner_type === "event") return { type: "Event photo", date: a.event_date, skip: noDate(a.event_date) };
+  return { type: "", date: null, skip: `no naming rule for a ${a.owner_type} file` };
+}

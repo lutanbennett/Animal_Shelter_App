@@ -13,7 +13,7 @@
 import { loadEnv, parseEnvArg, projectRef } from "./lib/env.mjs";
 import { wrongDatabase } from "./lib/target-db.mjs";
 import { exitWith } from "./lib/exit.mjs";
-import { planMoves } from "./lib/drive-move-existing.mjs";
+import { describeAttachment, noDate, planMoves } from "./lib/drive-move-existing.mjs";
 
 const { name: envName, rest: args } = parseEnvArg(process.argv.slice(2));
 const value = (n) => { const i = args.indexOf(n); return i > -1 ? args[i + 1] : undefined; };
@@ -126,34 +126,8 @@ async function readRecords(shelterId) {
     // One lab report holding several panels: the loader names it after all of them.
     if (about.blood && known.blood && !known.type.split(", ").includes(about.type)) known.type = `${known.type}, ${about.type}`;
   };
-  const noDate = (date) => (date ? null : "the record has no date");
-
   for (const a of attachments) {
-    const video = a.media_kind === "video";
-    const uploaded = bangkokDay(a.uploaded_at);
-    let about;
-    if (a.purpose === "payment_slip" || a.purpose === "bill" || a.purpose === "retired_bill" || /bill|stock_/.test(a.owner_type)) {
-      const type = a.purpose === "payment_slip" ? "Payment slip" : "Bill";
-      const precision = a.owner_type === "bill" && a.b_precision ? (a.b_precision === "none" ? "unknown" : a.b_precision) : "day";
-      const date = (a.owner_type === "bill" ? (a.b_date ?? a.b_period) : a.owner_type === "bill_inbox" ? a.bi_date : null) ?? a.date_taken;
-      about = { type, date, precision, skip: precision === "unknown" ? null : noDate(date) };
-    } else if (a.owner_type === "resident") {
-      const adoption = /^(\d{4})(\d{2})(\d{2})$/.exec(a.sub_folder ?? "");
-      if (adoption) about = { type: video ? "Adoption video" : "Adoption photo", date: `${adoption[1]}-${adoption[2]}-${adoption[3]}` };
-      else if (!a.sub_folder) about = { type: "", date: null, skip: "the record has no photo folder" };
-      else about = { type: `${a.sub_folder} ${video ? "video" : "photo"}`, date: a.date_taken, dest: { kind: "photos" }, skip: noDate(a.date_taken) };
-    } else if (a.owner_type === "blood_test") {
-      about = { type: a.bt_type ?? "Blood test", date: a.bt_date, dest: { kind: "medical" }, skip: noDate(a.bt_date), blood: true };
-    } else if (a.owner_type === "procedure") {
-      about = { type: a.p_type ?? "Procedure", date: a.p_date, dest: { kind: "medical" }, skip: noDate(a.p_date) };
-    } else if (a.owner_type === "clinic_visit") {
-      const date = a.date_taken ?? a.cv_date?.slice(0, 10);
-      about = { type: "Doctor report", date, dest: { kind: "photos" }, skip: noDate(date) };
-    } else if (a.owner_type === "maintenance") about = { type: "Maintenance", date: uploaded };
-    else if (a.owner_type === "project") about = { type: "Project", date: uploaded };
-    else if (a.owner_type === "event") about = { type: "Event photo", date: a.event_date, skip: noDate(a.event_date) };
-    else about = { type: "", date: null, skip: `no naming rule for a ${a.owner_type} file` };
-    add(a.drive_file_id, { table: "attachments", id: a.id, fileName: a.file_name, subFolder: a.sub_folder, trackSubFolder: a.owner_type === "procedure" }, about);
+    add(a.drive_file_id, { table: "attachments", id: a.id, fileName: a.file_name, subFolder: a.sub_folder, trackSubFolder: a.owner_type === "procedure" }, describeAttachment(a, bangkokDay(a.uploaded_at)));
   }
 
   const others = [
