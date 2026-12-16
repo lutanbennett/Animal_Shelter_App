@@ -145,3 +145,36 @@ test("linesToWrite counts the Unallocated remainder save_bill adds, so reported 
   const [v] = billEntries([row({})], { noName: new Map(), vat: new Map([[2, "7.00"]]), lines: new Map([[2, twoLines]]) });
   assert.equal(linesToWrite([row({})], [v]), 3);
 });
+
+// ---- discount and deposit lines (#bdisc t3, #bdpst t8; schema 0543). Invented names. ----
+const dk = [{ id: "k1", key: "vet", label: "Vet", archived: false }, { id: "kd", key: "discount", label: "Discount", archived: false }, { id: "kp", key: "deposit", label: "Deposit", archived: false }];
+
+test("the lines sidecar takes a minus, and the loader allows it on a Discount or Deposit line only", () => {
+  const side = "row,position,description,amount,kind,deposit_bill\n2,1,treatment,1000,Vet,\n2,2,loyalty,-100,Discount,\n";
+  const m = readLinesSidecar(side, 2);
+  assert.equal(m.get(2)[1].amount, -100);
+  const [e] = billEntries([row({ supplierId: "s1", amount: 900 })], { noName: new Map(), vat: new Map(), lines: m, kinds: dk });
+  assert.deepEqual(e.p_lines.map((l) => [l.kind_id, l.amount]), [["k1", 1000], ["kd", -100]]);
+  const bad = readLinesSidecar("row,position,description,amount,kind\n2,1,x,-5,Vet\n2,2,y,10,Vet\n", 2);
+  assert.throws(() => billEntries([row({ amount: 100 })], { noName: new Map(), vat: new Map(), lines: bad, kinds: dk }), /only a Discount or Deposit line may be/);
+  const none = readLinesSidecar("row,position,description,amount\n2,1,x,-5\n", 2);
+  assert.throws(() => billEntries([row({ amount: 100 })], { noName: new Map(), vat: new Map(), lines: none, kinds: dk }), /no cost type/);
+});
+
+test("a deposit-applied line names its deposit bill: an earlier row of the file, or a bill id; anything else is refused", () => {
+  const good = [row({ line: 2, supplierId: "s1", amount: 3000 }), row({ line: 3, supplierId: "s1", amount: 700 })];
+  const lines = new Map([
+    [2, [{ description: "deposit", amount: 3000, kind: "Deposit" }]],
+    [3, [{ description: "stay", amount: 1000, kind: "Vet" }, { description: "deposit applied", amount: -300, kind: "Deposit", depositBill: "2" }]],
+  ]);
+  const es = billEntries(good, { noName: new Map(), vat: new Map(), lines, kinds: dk });
+  assert.equal(es[1].p_lines[1].deposit_row, 2);
+  assert.match(loadSql(es), /deposit_row/);
+  const later = new Map([[2, [{ description: "d", amount: -1, kind: "Deposit", depositBill: "3" }]]]);
+  assert.throws(() => billEntries(good, { noName: new Map(), vat: new Map(), lines: later, kinds: dk }), /not an earlier row/);
+  const id = "11111111-2222-3333-4444-555555555555";
+  const byId = new Map([[3, [{ description: "d", amount: -50, kind: "Deposit", depositBill: id }]]]);
+  assert.equal(billEntries(good, { noName: new Map(), vat: new Map(), lines: byId, kinds: dk })[1].p_lines[0].deposit_bill_id, id);
+  const wrongKind = new Map([[3, [{ description: "d", amount: 5, kind: "Vet", depositBill: "2" }]]]);
+  assert.throws(() => billEntries(good, { noName: new Map(), vat: new Map(), lines: wrongKind, kinds: dk }), /only a Deposit line may/);
+});

@@ -28,6 +28,8 @@ export type LineInput = {
   residentId: string;
   clinicVisitId: string;
   stockReceiptId: string;
+  /** On a Deposit line: the deposit bill it settles ("" = none). */
+  depositBillId?: string;
   reading?: ReadingInput;
 };
 export type BillInput = {
@@ -44,6 +46,14 @@ export type BillInput = {
   lines: LineInput[];
 };
 
+/** As number(), but a minus is allowed (a Discount or Deposit line, or a refund total). */
+const signed = (raw: string): number | null | "bad" => {
+  const v = raw.trim().replace(/,/g, "");
+  if (v === "") return null;
+  const n = Number(v);
+  return Number.isFinite(n) && Math.abs(n) <= 99_999_999.99 ? Math.round(n * 100) / 100 : "bad";
+};
+
 const number = (raw: string): number | null | "bad" => {
   const v = raw.trim().replace(/,/g, "");
   if (v === "") return null;
@@ -56,16 +66,27 @@ export async function writeBill(input: BillInput, t: Dictionary, cardId?: string
   const e = t.bills.errors;
   const perms = await loadPermissions();
   if (!can(perms, "bills.all") || (input.id && !can(perms, "bills.correct"))) return { ok: false, error: e.notAuthorized };
-  const amount = parseBahtAmount(input.amount);
-  if (!amount.ok) return { ok: false, error: e.costInvalid };
-  if (amount.value == null) return { ok: false, error: e.amountNeeded };
+  const total = signed(input.amount);
+  if (total === "bad") return { ok: false, error: e.costInvalid };
+  if (total == null) return { ok: false, error: e.amountNeeded };
+  const amount = { value: total };
   const vat = parseBahtAmount(input.vat);
   if (!vat.ok) return { ok: false, error: e.costInvalid };
-  if (vat.value != null && vat.value > amount.value) return { ok: false, error: e.vatTooBig };
+  if (vat.value != null && vat.value > Math.max(amount.value, 0)) return { ok: false, error: e.vatTooBig };
   const dateCols = formDateColumns(input.precision, input.date, todayIso());
   if (!dateCols) return { ok: false, error: e.dateInvalid };
   if (input.id && !input.reason.trim()) return { ok: false, error: t.bills.correct.reasonNeeded };
 
+  const supabase = await createClient();
+  // Which of the lines are Discount or Deposit: only those may carry a minus.
+  const kindIds = [...new Set(input.lines.map((l) => l.kindId).filter(Boolean))];
+  const keyOf = new Map<string, string>();
+  if (kindIds.length) {
+    const { data: ks, error: kErr } = await supabase.from("bill_kinds").select("id, key").in("id", kindIds).returns<{ id: string; key: string }[]>();
+    if (kErr) return { ok: false, error: `${e.failed}: ${kErr.message}` };
+    for (const k of ks ?? []) keyOf.set(k.id, k.key);
+  }
+  const mayBeMinus = (kindId: string) => ["discount", "deposit"].includes(keyOf.get(kindId) ?? "");
   const entered = input.lines.filter((l) => !l.unallocated);
   const lines: Record<string, unknown>[] = [];
   const readings: ({ cols: Record<string, unknown>; accountId: string } | null)[] = [];
@@ -81,8 +102,10 @@ export async function writeBill(input: BillInput, t: Dictionary, cardId?: string
       continue;
     }
     if (!l.kindId) return { ok: false, error: e.kindNeeded };
-    let price = number(l.amount);
+    let price = mayBeMinus(l.kindId) ? signed(l.amount) : number(l.amount);
     if (price === "bad") return { ok: false, error: e.costInvalid };
+    if (!mayBeMinus(l.kindId) && l.amount.trim().startsWith("-")) return { ok: false, error: t.bills.entry.minusOnly };
+    if (l.depositBillId && keyOf.get(l.kindId) !== "deposit") return { ok: false, error: e.costInvalid };
     // An ordinary one-line bill: the line with no price of its own is the whole bill.
     if (price == null && entered.length === 1) price = amount.value;
     const covers = l.coversMonth ? coversMonthDate(l.coversMonth) : null;
@@ -111,11 +134,21 @@ export async function writeBill(input: BillInput, t: Dictionary, cardId?: string
       resident_id: l.residentId,
       clinic_visit_id: l.clinicVisitId,
       stock_receipt_id: l.stockReceiptId,
+      ...(l.depositBillId ? { deposit_bill_id: l.depositBillId } : {}),
       ...vatFields,
     });
   }
 
-  const supabase = await createClient();
+  const settles = lines.some((l) => l.deposit_bill_id);
+  if (amount.value < 0 && !settles) return { ok: false, error: t.bills.entry.refundNeedsDeposit };
+  // Correcting a deposit bill must not remove its Deposit line once another bill's line settles it (the schema does not block it).
+  if (input.id) {
+    const keeps = lines.some((l) => keyOf.get(String(l.kind_id)) === "deposit" && Number(l.amount) > 0);
+    if (!keeps) {
+      const { count } = await supabase.from("bill_lines").select("id", { count: "exact", head: true }).eq("deposit_bill_id", input.id);
+      if (count) return { ok: false, error: t.bills.entry.depositSettled };
+    }
+  }
   // Correcting replaces the lines, so the readings that hung off the old ones are noted first and re-written or removed.
   const oldReadings: string[] = [];
   if (input.id) {

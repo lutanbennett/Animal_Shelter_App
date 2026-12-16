@@ -23,7 +23,10 @@ export function readSidecar(text, column, expectRows) {
  * reader's checks. A column not listed is refused by name, so a typo cannot be silently dropped.
  * key = the column heading, value = the field it sets on each line.
  */
-export const LINE_OPTIONAL_COLUMNS = { kind: "kind" };
+export const LINE_OPTIONAL_COLUMNS = { kind: "kind", deposit_bill: "depositBill" };
+
+/** The two kinds a line may carry a minus on (0543). Any other kind with a minus is refused here, before anything is written. */
+const MINUS_KEYS = ["discount", "deposit"];
 
 /**
  * "<out>.lines.csv": row, position, description, amount (blank = not priced), then any LINE_OPTIONAL_COLUMNS.
@@ -48,7 +51,7 @@ export function readLinesSidecar(text, rowsInFile) {
     const pos = Number(r[1]);
     const amt = (r[3] ?? "").trim();
     if (!Number.isInteger(row) || row < 2 || row > rowsInFile + 1) throw new Error(`lines sidecar names row ${r[0]}, which a file of ${rowsInFile} rows does not have; re-run the converter, never mix files from two runs`);
-    if (amt && !/^\d+(\.\d{1,2})?$/.test(amt)) throw new Error(`lines sidecar row ${row}: "${amt}" is not an amount`);
+    if (amt && !/^-?\d+(\.\d{1,2})?$/.test(amt)) throw new Error(`lines sidecar row ${row}: "${amt}" is not an amount`);
     const list = map.get(row) ?? [];
     if (pos !== list.length + 1) throw new Error(`lines sidecar row ${row}: position ${r[1]} out of order`);
     const line = { description: (r[2] ?? "").trim(), amount: amt ? Number(amt) : null };
@@ -68,10 +71,17 @@ export function readLinesSidecar(text, rowsInFile) {
  */
 export function resolveLineKinds(split, kinds, row) {
   return split.map((l) => {
-    if (!l.kind) return l;
+    if (!l.kind) {
+      if (l.amount != null && l.amount < 0) throw new Error(`row ${row}: a line has a minus but no cost type; only a Discount or Deposit line may be below zero`);
+      if (l.depositBill) throw new Error(`row ${row}: a line names a deposit bill but is not a Deposit line`);
+      return l;
+    }
     const live = kinds.filter((k) => k.label === l.kind && !k.archived);
     if (live.length === 0) throw new Error(`row ${row}: a line names a cost type this shelter does not have, or has archived (the name is in the lines file at that row)`);
     if (live.length > 1) throw new Error(`row ${row}: a line names a cost type that matches ${live.length} types`);
+    const key = live[0].key;
+    if (l.amount != null && l.amount < 0 && !MINUS_KEYS.includes(key)) throw new Error(`row ${row}: a "${l.kind}" line is below zero; only a Discount or Deposit line may be`);
+    if (l.depositBill && key !== "deposit") throw new Error(`row ${row}: a "${l.kind}" line names a deposit bill; only a Deposit line may`);
     return { ...l, kindId: live[0].id };
   });
 }
@@ -140,12 +150,28 @@ export function planMeterAccounts(good, existing, newId) {
  * the bill is refused here, before anything is written (save_bill would refuse the whole load on it).
  */
 export function billEntries(good, { noName, vat, lines = new Map(), kinds = [] }) {
+  const rowsInLoad = new Set(good.map((g) => g.line));
   return good.map((g) => {
     const stated = vat.get(g.line) ? Number(vat.get(g.line)) : null;
     const raw = g.remainder ? undefined : lines.get(g.line);
     const split = raw && resolveLineKinds(raw, kinds, g.line);
     if (split && Math.round(split.reduce((n, l) => n + (l.amount ?? 0), 0) * 100) > Math.round(g.amount * 100)) throw new Error(`row ${g.line}: its lines add up to more than the bill; re-run the converter`);
     const entry = billArgs(g, { vat: stated, noName: g.route === "general" && !g.accountId && noName.get(g.line) === "true", lines: split });
+    // A deposit-applied line names its deposit bill: a row of this same file that comes EARLIER (it is saved first), or the id of a bill
+    // already in the database. The row is turned into the saved bill's id by the load's SQL.
+    if (split) {
+      entry.p_lines.forEach((pl, i) => {
+        const ref = split[i]?.depositBill;
+        if (!ref) return;
+        if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(ref)) pl.deposit_bill_id = ref;
+        else {
+          const r = Number(ref);
+          if (!Number.isInteger(r) || !rowsInLoad.has(r) || r >= g.line) throw new Error(`row ${g.line}: deposit_bill "${ref}" is not an earlier row of this file, nor a bill id`);
+          pl.deposit_row = r;
+        }
+      });
+    }
+    entry.row = g.line;
     if (g.remainder) entry.retype = { kind_id: g.kindId, premises_id: g.placeId, covers_month: g.coversMonth, vat: stated };
     // A split bill's remainder is typed by save_bill: the supplier's one type, else Unallocated. Where it is Unallocated, the row's own
     // category is put back, as on a remainder row: the file says what the whole receipt was for (decision 2026-12-13-bills-description-splitter).
@@ -163,10 +189,14 @@ export function loadSql(entries) {
   const json = JSON.stringify(entries);
   if (json.includes("$load$") || json.includes("$bills$")) throw new Error("a value in the file cannot be quoted for SQL");
   return `do $load$
-declare x jsonb; v uuid; t jsonb; r jsonb; d uuid; rid uuid;
+declare x jsonb; v uuid; t jsonb; r jsonb; d uuid; rid uuid; ids jsonb := '{}'::jsonb; lns jsonb;
 begin
   for x in select * from jsonb_array_elements($bills$${json}$bills$::jsonb) loop
-    v := public.save_bill(x -> 'p_bill', x -> 'p_lines');
+    -- A Deposit line that names an earlier row of this file takes that row's saved bill as its deposit.
+    select coalesce(jsonb_agg(case when l ? 'deposit_row' then (l - 'deposit_row') || jsonb_build_object('deposit_bill_id', ids ->> (l ->> 'deposit_row')) else l end), '[]'::jsonb)
+      into lns from jsonb_array_elements(x -> 'p_lines') l;
+    v := public.save_bill(x -> 'p_bill', lns);
+    if x ? 'row' then ids := ids || jsonb_build_object((x ->> 'row'), v::text); end if;
     t := x -> 'retype';
     if t is not null then
       update public.bill_lines l set kind_id = k.id, premises_id = (t ->> 'premises_id')::uuid, covers_month = (t ->> 'covers_month')::date, description = null,
