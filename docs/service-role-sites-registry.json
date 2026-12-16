@@ -573,6 +573,11 @@
       "reason": "Reads the acting shelter's own shelter_drive_credentials row, .eq(shelter_id, actingShelterId()), and its shelters.key by id; no login holds a grant on either table."
     },
     {
+      "id": "src/lib/google/shelter-drive-credentials.ts#hasNeverConnected",
+      "classification": "filtered",
+      "reason": "Reads staged from the acting shelter's own shelter_drive_credentials row, .eq(shelter_id, actingShelterId()), and its shelters.uses_environment_google by id; no secret is selected and only one boolean is returned (#upbtn upload controls)."
+    },
+    {
       "id": "src/lib/google/shelter-connection-dates.ts#getConnectedAt",
       "classification": "filtered",
       "reason": "Reads created_at and updated_at of the acting shelter's own shelter_drive_credentials / shelter_calendar_credentials row, .eq(shelter_id, actingShelterId()); no secret is selected and no login holds a grant on either table. Reads nothing unless the Admin-only status function returned a row."
