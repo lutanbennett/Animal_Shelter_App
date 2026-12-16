@@ -3365,7 +3365,7 @@
    "text": "Give origins a screen: list them, open one, edit its name, date and story. There is none today, in any form.",
    "state": "buildable",
    "since": "2026-12-16",
-   "detail": "group_origins is a per-shelter lookup list (0403), so the natural home is beside the other lookup lists rather than a new top-level section. It needs a card for editing it; nothing in the catalogue grants it today, and no fallback may be added (CLAUDE.md, hard-coded security). Mind the one-way door: an origin can be created from intake by anyone registering an animal, so a misspelt origin is already unfixable - this screen fixes that too."
+   "detail": "group_origins is a per-shelter lookup list (0403), so the natural home is beside the other lookup lists rather than a new top-level section. It needs a card for editing it; nothing in the catalogue grants it today, and no fallback may be added (CLAUDE.md, hard-coded security). Mind the one-way door: an origin can be created from intake by anyone registering an animal, so a misspelt origin is already unfixable - this screen fixes that too. TWO STORIES ARE PROBABLE (t6, Lutan 2026-12-16): build the screen so an internal and an external story can both exist on an origin, even if only one ships first. That is a layout and a field, not an architecture - but a screen built around a single story is rework the day the second is confirmed."
   },
   {
    "id": "t3",
@@ -3392,10 +3392,10 @@
   },
   {
    "id": "t6",
-   "text": "AN INTERNAL AND AN EXTERNAL ORIGIN STORY? Lutan is thinking about it, 2026-12-16; nothing else in this item waits on it.",
+   "text": "TWO STORIES, INTERNAL AND EXTERNAL - Lutan's answer 2026-12-16 was \"probably we need an internal and external origin story\". Still to confirm, and the adoption-page link is the part he is thinking about.",
    "state": "parked",
    "since": "2026-12-16",
-   "detail": "His words, deferring the public-adoption-page question rather than answering it: \"I'll think about the adoption page, we may want both an internal versus an external facing origin story.\" WHY IT IS A REAL QUESTION AND NOT GOLD-PLATING: a rescue story is the one piece of writing here most likely to be unpublishable as written - a cruelty or hoarding case, a named person, an address, a prosecution still running, or simply a video of a frightened dog being caught that reads very differently to a stranger than to the people who were there. One field cannot be both the honest internal record and the public telling, and editing the honest one down to publish it loses the record. If he says yes, it is a second text column and a second gallery selection on the same origin, not a second origin, and the public views read only the external one. If he says no, the single story is written for the public and the internal detail stays where such things already go. DELIBERATELY NOT FIRST IN THIS LIST: the item's state is its first open task, and t2, t3, t4 and t5 are all buildable without this answer - the only thing it blocks is whether the adoption page carries the link (t3)."
+   "detail": "CORRECTED 2026-12-16, same day, within the hour: this was first recorded as though he had deferred the whole question. He had not - his words were \"probably we need an internal and external origin story\", a leaning towards YES, and what he is thinking about is the narrower thing he actually named: whether the PUBLIC adoption page carries the link. WHY TWO IS PROBABLY RIGHT: a rescue story is the piece of writing here most likely to be unpublishable as written - a cruelty or hoarding case, a named person, an address, a prosecution still running, or footage of a frightened dog being caught, which reads very differently to a stranger than to the people who were there. One field cannot be both the honest record and the public telling, and editing the honest one down to publish it destroys the record. SHAPE IF CONFIRMED: a second text field and a second gallery selection on the SAME origin, not a second origin; the public views read only the external one; an origin with an internal story and no external one is published nowhere, which is the safe default and must not be a draft shown by accident. BUILD FOR IT NOW EVEN THOUGH IT IS NOT CONFIRMED (t2): a screen built for one story and widened later is rework, and this is a 'probably'."
   }
  ],
  "upfab": [
