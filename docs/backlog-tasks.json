@@ -2827,5 +2827,31 @@
    "since": "2026-12-15",
    "detail": "LUTAN, 2026-12-15, in the same breath as the month decision: 'this can also happen with building works too'. A builder's 30 percent up front, a staged payment on an enclosure, a utility or rental deposit - the deposits found in his working sheet are probably exactly those - are all one shape: MONEY OUT NOW, COST ESTABLISHED LATER, SETTLED AGAINST A LATER INVOICE. IF THE FIRST VERSION IS WRITTEN AROUND ADMISSIONS IT GETS REBUILT the first time a builder asks for a deposit, and rebuilt again for the electricity account. CONCRETE CONSEQUENCES: the Deposit kind is a plain cost type, not a clinic one; the bill-to-bill link (t3) must work for a maintenance bill as well as a vet one, and bill_lines already carries maintenance_id (0526:198) beside resident_id and clinic_visit_id, so the settle action must re-type onto whichever subject the final invoice names; and the unsettled report (t4) lists deposits by SUPPLIER AND AGE, not by animal. A UTILITY DEPOSIT MAY NEVER SETTLE AT ALL until the account closes, which can be years - that is not an overdue item and the report must not nag about it, so it needs a way to say 'held, not overdue' that is set deliberately and not by a timer."
   }
+ ],
+ "mdocs": [
+  {
+   "id": "t1",
+   "text": "Waiting on the recognition, as Lutan has told the Director - do not start it as a manual queue without asking him first",
+   "state": "parked",
+   "since": "2026-12-16",
+   "blockedBy": "z04wr",
+   "detail": "HIS POSITION, 2026-12-16: 'yes I have explained that this cannot be achieved yet until we have the recognition working'. THE EXPECTATION IS SET WITH THE DIRECTOR, so a stream must not quietly build a manual triage queue and present it as this item - that would contradict what she has been told. THE TECHNICAL CLAIM BEHIND THE WAIT IS NARROWER THAN THE WAIT ITSELF, and both halves are recorded so nobody re-derives either: the DESTINATIONS all exist today, so a person picking the animal and the type would work with no model at all; what needs #z04wr is reading the VALUES off the document. It was put to Lutan once, with the four-doctor-reports-in-the-whole-Drive figure, and he has not changed it. DO NOT PUT IT TO HIM AGAIN unless he raises it."
+  },
+  {
+   "id": "t2",
+   "text": "The medical triage card is the Director's decision, because it decides who in the shelter sees vet reports",
+   "state": "director",
+   "since": "2026-12-16",
+   "blockedBy": "mdocs.t1",
+   "detail": "The medical queue holds both medical records and vet bills, and nobody can know which a document is until they have looked at it, so the triager necessarily sees both. UNDER THE CARD RULE THAT MEANS A CARD CREATED DELIBERATELY FOR THIS ACTIVITY, never a role given extra reach and never a fallback. It decides who sees vet reports, which is hers rather than ours. 0220 already settled the half that is not in question: the triager hands a vet bill to the Bills inbox and does NOT finalise it, because a doctor never writes a bill."
+  },
+  {
+   "id": "t3",
+   "text": "Build the medical queue: resident and type chosen by a person, then filed down the path that already exists",
+   "state": "buildable",
+   "since": "2026-12-16",
+   "blockedBy": "mdocs.t1",
+   "detail": "ONE DOOR, as #updct has it: the queue must file through the SAME paths a person uses - the Bills inbox card for a vet bill, blood_tests for a blood test, procedures for a result, the clinic visit attachment with purpose='report' for a report - never a write path of its own. The address routes like #vmail t5's: medical@ resolves the shelter through shelter_hosts (0382:48), the same lookup, so no migration. KEEP THE DOCUMENT, NOT ONLY THE VALUES READ OFF IT, and record whether each value was typed or extracted, so a later re-run of a better model cannot overwrite a person's own edit - the document-first rules in CLAUDE.md. Idempotent on Message-ID, as t3 of #vmail already is, and attaching to an event another document created rather than making a second one (#obvst t2)."
+  }
  ]
 }
