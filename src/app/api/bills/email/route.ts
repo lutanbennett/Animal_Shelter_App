@@ -90,7 +90,7 @@ export async function POST(request: Request) {
       .single();
     if (cardError || !card) {
       console.error(`bills-email: card not made: ${cardError?.message}`);
-      return Response.json({ error: "Could not file." }, { status: 500, headers: NO_STORE });
+      return Response.json({ error: "card_not_made" }, { status: 500, headers: NO_STORE });
     }
     try {
       const drive = getDriveClient();
@@ -116,7 +116,7 @@ export async function POST(request: Request) {
     } catch (err) {
       await db.from("bills_inbox").delete().eq("id", card.id);
       console.error(`bills-email: filing failed: ${(err as Error).message}`);
-      return Response.json({ error: "Could not file." }, { status: 500, headers: NO_STORE });
+      return Response.json({ error: "filing_failed" }, { status: 500, headers: NO_STORE });
     }
   }
 
