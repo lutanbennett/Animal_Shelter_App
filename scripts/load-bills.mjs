@@ -109,6 +109,7 @@ const cat = {
   photos: [],
   mayFile: () => true,
   keepsUnallocatedKind: true,
+  settlesDeposit: (line) => !!lines.get(line)?.some((l) => l.depositBill),
 };
 const r = parseBillImport(bytes, cat);
 if (!r.ok) stop("FILE REFUSED: " + JSON.stringify(r.fault));

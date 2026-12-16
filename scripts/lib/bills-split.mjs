@@ -94,6 +94,39 @@ export function itemAmount(text) {
   return null;
 }
 
+/** The word the converter writes in the lines sidecar's "kind" column: the Discount cost type's label (0543). */
+export const DISCOUNT_KIND = "Discount";
+const DISCOUNT_WORD = /\b(?:less|minus|discounts?)\b|ส่วนลด/gi;
+const cents = (n) => Math.round(n * 100);
+
+/** The money figures written after each discount word, up to the next one, a ";", an "=" or a sentence end. A rate (5%) and "4-for-100" are not money. */
+function statedDiscounts(text) {
+  const at = [...text.matchAll(DISCOUNT_WORD)];
+  const out = [];
+  at.forEach((m, i) => {
+    const seg = text.slice(m.index + m[0].length, at[i + 1]?.index).split(/;|=|\.\s/)[0];
+    for (const n of seg.matchAll(new RegExp(String.raw`(?<![\d.,@])(${NUM})(?![\d%]|[.,]\d|\s*%|-for-)`, "g"))) out.push(cents(toNumber(n[1])));
+  });
+  return out;
+}
+
+/**
+ * The discount taken off the whole bill, as a positive figure, or null. Never computed on faith: the items must come to more than the
+ * bill, the text must speak of a discount, and the receipt's own words must confirm the difference, either as the discount figure (or
+ * figures adding to it, give or take the rounding the receipt names) or as a gross or subtotal equal to what the items add to.
+ */
+export function wholeBillDiscount(text, sum, total) {
+  const diff = cents(sum) - cents(Number(total));
+  if (diff <= 0 || !new RegExp(DISCOUNT_WORD.source, "i").test(text)) return null;
+  const stated = statedDiscounts(text);
+  const gross = [...text.matchAll(new RegExp(String.raw`\b(?:gross|sub-?total|total)\b[^\d;]{0,12}(${NUM})`, "gi"))].map((m) => cents(toNumber(m[1])));
+  const all = stated.reduce((a, b) => a + b, 0);
+  // "less 107.50 and 48, rounding +0.50": the rounding is one of the figures read, and it may count either way or not at all.
+  const rounding = [...text.matchAll(new RegExp(String.raw`rounding\s*[+-]?\s*(${NUM})|(${NUM})\s+rounding`, "gi"))].map((m) => cents(toNumber(m[1] ?? m[2])));
+  const confirmed = stated.includes(diff) || all === diff || rounding.some((x) => all - x === diff || all - 2 * x === diff) || gross.includes(cents(sum));
+  return confirmed ? diff / 100 : null;
+}
+
 /**
  * The lines a description gives, or null when it should stay one line (not a split category, or fewer than two items).
  * Returns { lines: [{ description, amount }], unpriced: bool } where unpriced = the items' figures added up to more than the bill
@@ -116,9 +149,13 @@ export function splitDescription(description, category, total) {
   // Semicolons separate whole items; a piece then splits further only by the "=" rule in splitList.
   const pieces = splitOutside(text, ";").flatMap((p) => splitList(p));
   const items = pieces.filter((p) => !NOT_AN_ITEM.test(p) && /\p{L}/u.test(p));
-  if (items.length < 2) return null;
+  if (!items.length) return null;
   const lines = items.map((d) => ({ description: d, amount: itemAmount(d) }));
   const priced = lines.reduce((n, l) => n + (l.amount ?? 0), 0);
+  // A discount off the whole is its own minus line, so the items keep their figures (#bdisc t5). A line's VAT stays unset (t4).
+  const off = lines.every((l) => l.amount != null) ? wholeBillDiscount(description ?? "", priced, total) : null;
+  if (off !== null) return { lines: [...lines, { description: DISCOUNT_KIND, amount: -off, kind: DISCOUNT_KIND }], unpriced: false };
+  if (items.length < 2) return null;
   // Satang, so 0.1 + 0.2 never reads as over.
   const over = Math.round(priced * 100) > Math.round(Number(total) * 100);
   if (over) for (const l of lines) l.amount = null;

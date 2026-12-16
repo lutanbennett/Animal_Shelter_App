@@ -16,7 +16,9 @@ const satang = (n: number) => Math.round(n * 100);
  */
 export function spreadVat(lines: SplitLine[], total: number, vat: number) {
   // A Discount or Deposit line (below zero) carries no VAT: negative VAT is #bdisc t4 and waits on an answer.
-  const each = lines.map((l) => (l.amount == null || l.amount < 0 ? null : satang((l.amount * vat) / total) / 100));
+  // With a minus line the other lines add up to more than the total, so the shares are of that larger figure and still add to the VAT.
+  const base = total - lines.reduce((n, l) => n + Math.min(l.amount ?? 0, 0), 0);
+  const each = lines.map((l) => (l.amount == null || l.amount < 0 ? null : satang((l.amount * vat) / base) / 100));
   const given = each.reduce<number>((n, v) => n + satang(v ?? 0), 0);
   const priced = lines.reduce((n, l) => n + satang(l.amount ?? 0), 0);
   let rest = satang(vat) - given;

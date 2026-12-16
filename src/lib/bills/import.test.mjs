@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { parseBillImport, strictDate, templateRows, BILL_IMPORT_COLUMNS } from "./import.ts";
 import { decodeUtf8Csv, parseCsv } from "../csv-read.ts";
 import { toCsv } from "../csv.ts";
+import { spreadVat } from "./import-bill.ts";
 
 const kinds = [
   { id: "k-util", key: "utilities", label: "Utilities", parentId: null, behaviour: "utility", sort: 1, archived: false },
@@ -299,4 +300,20 @@ test("a line save_bill would refuse is rejected with why, unless the loader keep
 test("a utility row's meter reading is read from its description", () => {
   const g = only(["utility,Electricity,Main shelter,MEA 1234,5,2026-01-02,2026-01,,meter 10 to 15 = 5 units"]).good[0];
   assert.deepEqual([g.reading.opening, g.reading.closing, g.reading.units], [10, 15, 5]);
+});
+
+test("a total below zero is taken only for a row that settles a deposit", () => {
+  const row = "general,Materials,,,-150.00,2026-11-05,,";
+  assert.deepEqual(codes([row]), ["amountInvalid"]);
+  assert.deepEqual(codes([row], { settlesDeposit: (line) => line !== 2 }), ["amountInvalid"]);
+  assert.equal(only([row], { settlesDeposit: (line) => line === 2 }).good[0].amount, -150);
+  assert.deepEqual(codes(["general,Materials,,,--1,2026-11-05,,"], { settlesDeposit: () => true }), ["amountInvalid"]);
+});
+
+test("a discounted bill's stated VAT is spread over the items and still adds up, with none on the minus line", () => {
+  const lines = [{ description: "a", amount: 990 }, { description: "b", amount: 10 }, { description: "Discount", amount: -100 }];
+  const { each } = spreadVat(lines, 900, 58.88);
+  assert.equal(each[2], null);
+  assert.ok(each[0] >= 0 && each[1] >= 0);
+  assert.equal(Math.round((each[0] + each[1]) * 100), 5888);
 });

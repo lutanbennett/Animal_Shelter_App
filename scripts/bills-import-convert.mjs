@@ -810,7 +810,7 @@ if (process.argv[1]?.endsWith("bills-import-convert.mjs")) {
   if (r) {
   writeFileSync(output, toCsv(r.out));
   writeFileSync(output + ".no-name.csv", toCsv([["row", "no_name_on_receipt"], ...r.noNameFlags.map((f, i) => [String(i + 2), f ? "true" : "false"])]));
-  writeFileSync(output + ".lines.csv", toCsv([["row", "position", "description", "amount"], ...r.billLines.flatMap((ls, i) => ls.map((l, j) => [String(i + 2), String(j + 1), l.description, l.amount == null ? "" : l.amount.toFixed(2)]))]));
+  writeFileSync(output + ".lines.csv", toCsv([["row", "position", "description", "amount", "kind"], ...r.billLines.flatMap((ls, i) => ls.map((l, j) => [String(i + 2), String(j + 1), l.description, l.amount == null ? "" : l.amount.toFixed(2), l.kind ?? ""]))]));
   writeFileSync(output + ".vat.csv", toCsv([["row", "vat_amount"], ...r.vats.map((v, i) => [String(i + 2), v])]));
   writeFileSync(output + ".unplaced.csv", toCsv(r.unplaced));
   writeFileSync(output + ".undated.csv", toCsv([UNDATED_HEADER, ...r.undated]));
