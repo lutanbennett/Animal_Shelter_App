@@ -4564,6 +4564,8 @@ const en = {
       addBills: "Add bills",
       addedBy: (who: string, when: string) => "Added by " + who + ", " + when,
       addedByEmail: (from: string, subject: string, when: string) => "By email from " + from + (subject ? " (" + subject + ")" : "") + ", " + when,
+      heldHeading: "Held: sender not recognised",
+      heldHint: "Emailed by someone no supplier is recorded as sending from. Check the document before filing it. To skip this next time, add the supplier's email domain under Management, Suppliers.",
       emailRefusalsTitle: "Emails that could not be filed",
       emailRefusalsHint: "Someone emailed this shelter's bills address, but nothing could be put in the inbox. Ask them to send it again, then dismiss the line.",
       emailRefusalLine: (from: string, when: string, why: string) => (from || "Someone") + ", " + when + ": " + why,
@@ -6411,6 +6413,13 @@ const en = {
       newSubtitle: "Add a business the shelter buys from. Cancel returns to the list.",
       added: (name: string) => `Added: ${name}`,
       couldntLoad: "Couldn't load suppliers",
+      emailDomains: {
+        label: "Email domains",
+        placeholder: "vetclinic.co.th",
+        hint: "The part after @ in their address. A bill emailed and signed by this domain arrives with the supplier already filled in. Not gmail, hotmail or other free providers.",
+        bad: (v: string) => `"${v}" is not an email domain.`,
+        public: (v: string) => `${v} is a free mail provider that anyone can use, so it cannot identify a supplier.`,
+      },
       createdSupplier: (name: string) => `Created supplier "${name}".`,
       kinds: {
         label: "Kinds of bill",

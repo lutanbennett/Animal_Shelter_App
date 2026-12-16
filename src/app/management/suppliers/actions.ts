@@ -11,6 +11,7 @@ import { mapLinkLeadsSomewhere } from "@/lib/contacts/map-preview";
 import { insertSupplier } from "@/lib/suppliers/create";
 import { setSupplierKinds } from "@/lib/suppliers/kinds";
 import { duplicateSupplierNameMessage } from "@/lib/suppliers/duplicate-name";
+import { parseSupplierDomains } from "@/lib/bills/sender-check";
 import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
 
@@ -42,6 +43,8 @@ export type SupplierFields = {
   notes: string | null;
   /** Optional: only the management screen sends it. Checked by the database against the known methods (0369). */
   deliveryMethod?: string;
+  /** Domains the supplier emails from, as typed (0549). Left out, they are not touched. */
+  emailDomains?: string;
   /** The kinds of bill the supplier issues (0523). Left out, they are not touched. */
   kindIds?: string[];
 };
@@ -116,6 +119,9 @@ export async function updateSupplier(id: string, fields: SupplierFields, request
       }
     }
 
+    const domains = fields.emailDomains === undefined ? null : parseSupplierDomains(fields.emailDomains);
+    if (domains && !domains.ok) return refuse(t.management.suppliers.emailDomains[domains.reason](domains.value));
+
     const { data, error } = await supabase
       .from("suppliers")
       .update({
@@ -128,6 +134,7 @@ export async function updateSupplier(id: string, fields: SupplierFields, request
         address: place.address,
         map_url: place.map_url,
         notes: optional(fields.notes),
+        ...(domains ? { email_domains: domains.domains } : {}),
         ...(fields.deliveryMethod ? { delivery_method: fields.deliveryMethod } : {}),
       })
       .eq("id", id)
