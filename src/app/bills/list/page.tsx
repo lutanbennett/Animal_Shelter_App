@@ -212,7 +212,7 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
       ) : (
         <ul className="flex flex-col gap-3">
           {bills.map((x) => (
-            <li key={x.id} className={`flex flex-col gap-2 rounded-lg border border-border bg-surface p-3 text-sm ${x.voided_at ? "opacity-60" : ""}`}>
+            <li key={x.id} id={`bill-${x.id}`} className={`flex flex-col gap-2 rounded-lg border border-border bg-surface p-3 text-sm ${x.voided_at ? "opacity-60" : ""}`}>
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <span className="font-medium text-foreground">{nameOf(x)}</span>
                 <span className="font-medium text-foreground">{formatBahtExact(Number(x.amount), locale)}</span>
