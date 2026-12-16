@@ -2669,6 +2669,20 @@
    "state": "buildable",
    "since": "2026-12-16",
    "detail": "DECIDED, 2026-12-16. Lutan first chose the domain - 'for bill emails, the customer wants to use @lannacareforanimals.org' - then proposed forwarding it to bills.lanna@cooperjaidee.org so one domain is wired to the system, and THEN settled the address itself: 'no the director wants bills@lannacareforanimals.org'. HER CALL, HER SHELTER'S DOMAIN. SO THE BARE FORM IS THE REQUIREMENT, not a nicety, and the key form alone does not meet it. TWO EARLIER ANSWERS IN THIS TASK ARE WITHDRAWN: (1) that the forward was needed - lannacareforanimals.org HAS Email Routing enabled, read live 2026-12-15 (docs/decisions/2026-12-15-email-to-app-check.md), with its catch-all off (drop), so the address can go STRAIGHT to the Worker and no forward is required FOR LANNA; his forwarding shape is still the right answer for a shelter whose domain is NOT on Cloudflare, where routing to our Worker is impossible, and that is where it should be recorded. (2) that whether routing was enabled was unestablished - it was established the previous day and the answer was in the repo; that was a measure-the-system failure, not an open question. THE CHANGE, AND IT NEEDS NO MIGRATION: shelter_hosts already maps lannacareforanimals.org to the lanna shelter (0382:48), inserted for the website host routing, so the row exists. shelterKeyFromAddress (src/lib/bills/email-intake.ts:5) requires bills.<key>@; give it a sibling that, when the local part is exactly 'bills' with no key, resolves the DOMAIN through shelter_hosts instead - the Worker already does one service-role lookup by key (shelterIdForKey, worker/bills-email.mjs:15) and this is the same shape of lookup by host, so the 10 ms CPU budget is unaffected. KEEP bills.<key>@ WORKING: purely additive, nothing t3 built is undone. IT ALSO MAKES ONE THING MORE CORRECT: cooperjaidee.org is deliberately mapped to NO shelter in that table (0382:51), so bills@cooperjaidee.org - which a confused sender may well try - bounces properly instead of being ambiguous. ORDER OF WORK: the code and the production Worker deploy come BEFORE the Cloudflare rule, or every invoice sent to the address bounces in the meantime."
+  },
+  {
+   "id": "t6",
+   "text": "Re-record dev's checksum for 0544 - bookkeeping, NO policy is missing on any database",
+   "state": "buildable",
+   "since": "2026-12-16",
+   "detail": "NO POLICY IS MISSING ANYWHERE - READ THIS BEFORE GOING LOOKING FOR ONE. 'node scripts/apply-migrations.mjs --status' reports 'EDITED AFTER APPLY: 0544_bills_by_email.sql' on DEV ONLY, because the file was applied, renumbered from 0543 and re-applied, so the recorded checksum is from the first apply. THE SCHEMA IS CORRECT ON ALL THREE. Measured by the release manager session 2026-12-16 during the 0.57.3 deploys, recorded as THEIR measurement and not re-taken here: --status on production and UAT both read 'every applied file with a recorded checksum still matches'; both were applied from 8f035c467, and 235dd0fce (the commit that added the policy) is an ancestor of it, so both got the edited file; and the policy itself was read read-only from pg_policy on each - definer_all to rls_definer exists on public.bills_email_refusals in dev, UAT and production, beside the two authenticated policies. Independently, check-tenancy-catalogue --strict --tenant-role rls_definer reads 0 tables missing definer_all on production and on test. SO THE FIX IS TO RE-RECORD THE CHECKSUM, nothing more, and it goes in one pass with t7's stale 0543_bills_by_email row - the two are halves of the same tidy-up. HISTORY WORTH KEEPING, BECAUSE THE FIRST VERSION OF THIS TASK SAID DEV MIGHT LACK THE POLICY: that was the right caveat to raise from --status alone, and the answer is that the re-apply did happen. CLAUDE.md's rule that an applied file is never edited still stands and was still broken here - two CI checks were red and the fix went into the existing file instead of a new one - but the cost this time was a stale checksum row, not a schema difference."
+  },
+  {
+   "id": "t7",
+   "text": "Clear the stale 0543_bills_by_email.sql row from dev's schema_migrations",
+   "state": "buildable",
+   "since": "2026-12-16",
+   "detail": "MEASURED 2026-12-16: dev holds an applied row for 0543_bills_by_email.sql, a name no file has - the migration was applied under that number and then renumbered to 0544 when bills-money-schema took 0543 on main. The plan admits it ('stays on dev as drift until someone removes it; it does no harm'). apply-migrations.mjs prints the exact command and the caution with it: confirm 0543_bills_by_email.sql is not the name of a DIFFERENT migration first (it is not - 0543 on main is bill_discount_and_deposit, and git log on the file shows the rename in 030945b62), then 'node scripts/apply-migrations.mjs --forget 0543_bills_by_email.sql'. Harmless today; it is worth clearing because the next person reading --status sees two unexplained lines and has to re-derive this. DO IT IN THE SAME PASS AS THE CHECKSUM FIX ABOVE, not as a separate errand."
   }
  ],
  "stexp": [
@@ -2764,7 +2778,7 @@
    "text": "Make sure the bills load can carry a discount, since one bill in ten has one",
    "state": "buildable",
    "since": "2026-12-15",
-   "detail": "96 of 1139 dated and 25 of 117 undated bills in Lutan's working sheet mention a discount. The loader's lines sidecar is fixed at four columns (blimp.t51), so a negative amount on a Discount kind needs the same sidecar change as the per-line kind and the VAT override. Until t1 lands, a discounted bill either loads short by the discount or does not load at all - establish which, and say so, rather than finding out on the real run. UPDATE 0543: the schema is in. The sidecar needs a negative amount on a discount kind, the deposit kind, and a deposit_bill_id column for a deposit-applied line."
+   "detail": "96 of 1139 dated and 25 of 117 undated bills in Lutan's working sheet mention a discount. The loader's lines sidecar is fixed at four columns (blimp.t51), so a negative amount on a Discount kind needs the same sidecar change as the per-line kind and the VAT override. Until t1 lands, a discounted bill either loads short by the discount or does not load at all - establish which, and say so, rather than finding out on the real run. UPDATE 0543: the schema is in. The sidecar needs a negative amount on a discount kind, the deposit kind, and a deposit_bill_id column for a deposit-applied line. 0543 IS APPLIED TO BOTH DATABASES - reported by the release manager session, 2026-12-16, during the 0.57.3 deploys, and recorded as THEIR measurement and not re-taken here: it applied cleanly to each and bill_kinds went 42 -> 46 on both, which is two kinds per shelter across two shelters, exactly what its DO block says. The APP half is still in flight, so the Discount and Deposit types exist in the data before they are usable on a screen; docs/decisions/2026-12-15-bill-discount-and-deposit-schema.md is the specification of what that half must do."
   },
   {
    "id": "t4",
@@ -2800,7 +2814,7 @@
    "text": "Report the deposits not yet settled - the thing he actually asked for",
    "state": "buildable",
    "since": "2026-12-15",
-   "detail": "HIS WORDS: 'moving them from general deposit to procedures, imaging etc'. Without this report the money stays under Deposit for good and nobody can tell an invoice that is still coming from a deposit the hospital kept. Under shape (a) it is cheap: the Deposit type nets to zero once settled, so ANY NON-ZERO DEPOSIT BALANCE IS AN OPEN DEPOSIT, with the admission bill's date giving its age. Worth asking what should happen to a deposit that is never settled - it is a real loss and someone has to decide to write it off, which is a decision and therefore a card-governed action, not an automatic one."
+   "detail": "HIS WORDS: 'moving them from general deposit to procedures, imaging etc'. Without this report the money stays under Deposit for good and nobody can tell an invoice that is still coming from a deposit the hospital kept. Under shape (a) it is cheap: the Deposit type nets to zero once settled, so ANY NON-ZERO DEPOSIT BALANCE IS AN OPEN DEPOSIT, with the admission bill's date giving its age. Worth asking what should happen to a deposit that is never settled - it is a real loss and someone has to decide to write it off, which is a decision and therefore a card-governed action, not an automatic one. 0543 IS APPLIED TO BOTH DATABASES - reported by the release manager session, 2026-12-16, during the 0.57.3 deploys, and recorded as THEIR measurement and not re-taken here: it applied cleanly to each and bill_kinds went 42 -> 46 on both, which is two kinds per shelter across two shelters, exactly what its DO block says. The APP half is still in flight, so the Discount and Deposit types exist in the data before they are usable on a screen; docs/decisions/2026-12-15-bill-discount-and-deposit-schema.md is the specification of what that half must do."
   },
   {
    "id": "t5",
@@ -2843,11 +2857,32 @@
    "detail": "The medical queue holds both medical records and vet bills, and nobody can know which a document is until they have looked at it, so the triager necessarily sees both. UNDER THE CARD RULE THAT MEANS A CARD CREATED DELIBERATELY FOR THIS ACTIVITY, never a role given extra reach and never a fallback. It decides who sees vet reports, which is hers rather than ours. 0220 already settled the half that is not in question: the triager hands a vet bill to the Bills inbox and does NOT finalise it, because a doctor never writes a bill."
   },
   {
+   "id": "t4",
+   "text": "Schema: the medical_inbox table (0545)",
+   "done": "2026-12-16",
+   "detail": "Table medical_inbox, migration 0545, branch claude/medical-triage-schema. It HOLDS: the original document (drive_file_id, name, type, size), the email headers and Message-ID (unique per shelter, one row per attachment as 0544), received_at with a waiting-oldest-first index, the triage answer (doc_type of vet_bill/blood_test/procedure_result/vet_report, resident_id, not_about_one_animal), values read off the document with field_origin saying typed or extracted, and where it was filed or set aside. resident_id is nullable and not_about_one_animal is a valid answer. It does NOT: file anything, expire anything, read a document, or let any card in. The only policy is Admin plus the service role, so t2 (the Director names the card) must be followed by a migration adding that card policy before any other login can read it. Its own table, never bills_inbox. Attachments to a clinic visit as a report still need the existing attachment path, nothing new."
+  },
+  {
    "id": "t3",
    "text": "Build the medical queue: resident and type chosen by a person, then filed down the path that already exists",
    "state": "buildable",
    "since": "2026-12-16",
    "detail": "ONE DOOR, as #updct has it: the queue must file through the SAME paths a person uses - the Bills inbox card for a vet bill, blood_tests for a blood test, procedures for a result, the clinic visit attachment with purpose='report' for a report - never a write path of its own. The address routes like #vmail t5's: medical@ resolves the shelter through shelter_hosts (0382:48), the same lookup, so no migration. KEEP THE DOCUMENT, NOT ONLY THE VALUES READ OFF IT, and record whether each value was typed or extracted, so a later re-run of a better model cannot overwrite a person's own edit - the document-first rules in CLAUDE.md. Idempotent on Message-ID, as t3 of #vmail already is, and attaching to an event another document created rather than making a second one (#obvst t2). SCOPE CONFIRMED 2026-12-16: the page lets a person DIRECT the document (which resident, which type) AND COMPLETE THE INFORMATION, in his words - so it is not a router, it is the form. BUILD IT AS THE PERMANENT SURFACE, not as a stop-gap: it is where an unrecognised document lands for good, and where the model will pre-fill. THREE BEHAVIOURS ARE NOT OPTIONAL, each a way this fails quietly: NEVER GUESS the animal (a blood test on the wrong dog is worse than one not filed - an unfiled document is absent, a misfiled one is misleading); NEVER EXPIRE OR CLEAN UP a card (the queue is the safety net, and a document that ages out is lost with nobody knowing which); and 'NOT ABOUT ONE ANIMAL' MUST BE A VALID ANSWER, not a missing one, or the queue jams on the bulk vaccine invoice and the clinic's monthly account, which legitimately have no resident. AND THE REAL RISK IS NONE OF THOSE - IT IS A QUEUE NOBODY LOOKS AT: the Drive holds four doctor reports in total because filing them was always optional, so the page must show its age, oldest first, with a count where someone sees it, or it is a tidier place for documents to be ignored. WORKTREE IS SET UP AND WAITING, 2026-12-16 - DO NOT CREATE A SECOND ONE. C:\\Development\\Animal_Shelter_medical-triage-schema, branch claude/medical-triage-schema, port 3002, brief in .brief.md. IT IS THE SCHEMA ONLY, one migration (0545 is free; 0543 and 0544 are on main and no stream holds a number), because the queue needs its own table and CLAUDE.md puts a migration in its own PR ahead of the feature. THE FEATURE STREAM - the triage page itself - follows from the updated main and is not created yet. Lutan will open the schema session himself once the 0.57.3 release (PR #2411) is done; it is not abandoned. NOTE THE TABLE MUST NOT BE AN EXTENSION OF bills_inbox: 0544 made that table email-aware and reusing it is the obvious wrong move, since a vet report is not a bill and the card separation depends on the two queues being separate."
+  }
+ ],
+ "vdocl": [
+  {
+   "id": "t1",
+   "text": "Build the visit-document loader and prove it on dev",
+   "state": "stream",
+   "since": "2026-12-16"
+  },
+  {
+   "id": "t2",
+   "text": "Run the production load from the main checkout once Lutan has saved the Director's files where it reads them",
+   "state": "buildable",
+   "since": "2026-12-16",
+   "blockedBy": "vdocl.t1"
   }
  ]
 }
