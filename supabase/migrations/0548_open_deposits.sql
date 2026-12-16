@@ -3,7 +3,6 @@
 -- do not add to zero (0543). Voided bills count on neither side. A definer function for the reason expense_report is one:
 -- the bill tables are readable only to bills.all, and View expenses (reports.expenses) must see this too.
 --
--- DRAFT: not in supabase/migrations yet, because medical-triage holds 0547. Move here as the next free number once it merges.
 
 create or replace function public.open_deposits()
   returns table (
