@@ -3449,34 +3449,30 @@
  "lifst": [
   {
    "id": "t1",
-   "text": "Settle the page shape first: ONE page that grows as the animal's life goes on, or the two pages we have with the story split across them.",
-   "state": "buildable",
-   "since": "2026-12-16",
-   "detail": "ONE PAGE is what he described and is recommended, but it is a real change, not a merge: /adopt/[id] is written to persuade a stranger to come and meet an animal (how to meet, Ask on LINE, book a visit) and /adopt/journey/[id] is written to be read after the ending is known. One page has to do both as the same animal moves between them, with the calls to action appearing and disappearing. The publication gates differ too and must not be merged carelessly: journey reads public_recent_adoptions (public, adopted, not deceased), the profile reads the available-now gate. The safe shape is one page with sections that draw only when there is something to draw, and one gate that asks 'may this animal be shown publicly at all' rather than 'is it adopted'."
+   "text": "ANSWERED BY LUTAN 2026-12-16 when he described it: ONE page, carrying the whole story.",
+   "done": "2026-12-16",
+   "detail": "His words: \"all on one page ... origin story, updates at the shelter, fostering events, adoption event and updates after adoption\". Not a question any more; what follows is build guidance, not a choice. IT IS A REAL CHANGE, NOT A MERGE: /adopt/[id] is written to persuade a stranger to come and meet an animal (how to meet, Ask on LINE, book a visit) and /adopt/journey/[id] is written to be read after the ending is known. One page has to do both as the same animal moves between them, with the calls to action appearing and disappearing. The publication gates differ too and must not be merged carelessly: journey reads public_recent_adoptions (public, adopted, not deceased), the profile reads the available-now gate. The safe shape is one page with sections that draw only when there is something to draw, and one gate that asks 'may this animal be shown publicly at all' rather than 'is it adopted'."
   },
   {
    "id": "t2",
    "text": "List the chapters and say, for each, whether a public data path exists - several do not, and that is the real size of this.",
    "state": "buildable",
    "since": "2026-12-16",
-   "detail": "Measured 2026-12-16: post-adoption updates EXIST publicly (public_adoption_updates, video included). Bio, temperament and arrival date exist (public_resident_cards). The origin story and its media do NOT yet - that is #ostry, and this item is its reader. Updates while at the shelter have no public view. FOSTERING HAS NO PER-ANIMAL PUBLIC PRESENCE AT ALL: /foster is a site page about fostering, nothing per animal. The adoption is a status change, not an event with a date and a picture. Write the list before any layout: this item is mostly plumbing with a page on the end, and sizing it from the page would be wrong by a wide margin.",
-   "blockedBy": "lifst.t1"
+   "detail": "Measured 2026-12-16: post-adoption updates EXIST publicly (public_adoption_updates, video included). Bio, temperament and arrival date exist (public_resident_cards). The origin story and its media do NOT yet - that is #ostry, and this item is its reader. Updates while at the shelter have no public view. FOSTERING HAS NO PER-ANIMAL PUBLIC PRESENCE AT ALL: /foster is a site page about fostering, nothing per animal. The adoption is a status change, not an event with a date and a picture. Write the list before any layout: this item is mostly plumbing with a page on the end, and sizing it from the page would be wrong by a wide margin."
   },
   {
    "id": "t3",
    "text": "Build the media sub-page as ONE pattern used by both the story page and the ready-for-adoption page.",
    "state": "buildable",
    "since": "2026-12-16",
-   "detail": "His words: 'the origin photos / videos could be on a sub page that is accessed via link - same with the animals ready for adoption pages'. The reason it matters beyond tidiness: PublicVideo carries preload='none' precisely so a page of videos downloads none until one is played, and that protection disappears the moment a page is asked to draw a whole rescue gallery inline. The sub-page keeps the story page light and makes the gallery a deliberate visit. Keep the link off when there is nothing behind it, as #ostry.t3 settled for the story link.",
-   "blockedBy": "lifst.t1"
+   "detail": "His words: 'the origin photos / videos could be on a sub page that is accessed via link - same with the animals ready for adoption pages'. The reason it matters beyond tidiness: PublicVideo carries preload='none' precisely so a page of videos downloads none until one is played, and that protection disappears the moment a page is asked to draw a whole rescue gallery inline. The sub-page keeps the story page light and makes the gallery a deliberate visit. Keep the link off when there is nothing behind it, as #ostry.t3 settled for the story link."
   },
   {
    "id": "t4",
    "text": "Decide what a visitor may see of an animal who was never adopted, or who died.",
    "state": "buildable",
    "since": "2026-12-16",
-   "detail": "A page that tells the whole story has to end somewhere for every animal, not only the happy ones. Today the question is dodged by construction: journey only exists for the adopted, and both public views exclude Deceased. A single life-story page cannot dodge it - it either stops mid-sentence, disappears, or says something. This is the Director's call as much as a design one, and it should be asked before the page is built rather than discovered when the first long-term resident dies.",
-   "blockedBy": "lifst.t1"
+   "detail": "A page that tells the whole story has to end somewhere for every animal, not only the happy ones. Today the question is dodged by construction: journey only exists for the adopted, and both public views exclude Deceased. A single life-story page cannot dodge it - it either stops mid-sentence, disappears, or says something. This is the Director's call as much as a design one, and it should be asked before the page is built rather than discovered when the first long-term resident dies."
   }
  ]
 }
