@@ -111,7 +111,7 @@ needs two cards together, put both on one row. Do not name `staff` (retired, `01
 - [ ] Backlog item ticked in `docs/backlog.md` **on this branch** (follow-ups go on the `backlog` branch instead) — pending: unfinished, waits for the migration slot
 - [ ] Non-obvious design choices added as a new file in `docs/decisions/` (`<date>-<slug>.md`) — pending: unfinished, waits for the migration slot
 - [ ] `README.md` still accurate — pending: unfinished, waits for the migration slot
-- [x] **Release notes.** One line added to `unreleased`, tagged `view_expenses`
+- [ ] **Release notes.** — n/a: nothing links to the page until the migration lands; the note goes in the PR that adds it
 - [ ] Commit messages say why, not just what — pending: unfinished, waits for the migration slot
 - [ ] **Claims in commit messages and `docs/decisions.md` were measured, not reasoned.** No gate reads prose: `typecheck`, `lint`, `build` and this checklist all pass with a confidently wrong explanation in the commit that ships the fix, and the wrong explanation is what the next person inherits. Worth real attention on timezone, concurrency and floating-point work, where intuition is unusually unreliable and a plausible story is easy to tell — pending: unfinished, waits for the migration slot
 

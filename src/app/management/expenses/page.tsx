@@ -242,10 +242,6 @@ export default async function ExpensesPage(props: PageProps<"/management/expense
         )}
       </nav>
 
-      <Link href="/management/expenses/deposits" className="inline-flex min-h-11 items-center self-start text-sm text-primary underline">
-        {c.openDeposits}
-      </Link>
-
       {/* A file download from a route handler: a plain link, not client routing. */}
       <a href={`/management/expenses/export?year=${year}`} className="inline-flex min-h-11 items-center self-start rounded border border-border px-4 text-sm text-foreground hover:bg-surface-hover">
         {c.download}
