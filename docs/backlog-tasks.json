@@ -1672,7 +1672,7 @@
  "emhld": [
   {
    "id": "t1",
-   "text": "Holding area: a folder on the Pi's disk and a held-file table, per shelter, with a size cap (schema PR first)",
+   "text": "Holding area: a Drive folder per shelter under the platform's own connection and a held-file table, per shelter, with a size cap (schema PR first)",
    "state": "buildable",
    "since": "2026-12-16"
   },
