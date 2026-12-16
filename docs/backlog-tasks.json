@@ -2633,9 +2633,22 @@
   },
   {
    "id": "t9",
-   "state": "buildable",
    "since": "2026-12-15",
-   "text": "Show a bill's payment slip on the Expenses export and the printed bill, and file the Director's existing payment screenshots as slips (t6)"
+   "text": "Show on the Expenses export whether a bill has a payment slip (the filing half moved to t10, a bill printout to t11)",
+   "done": "2026-12-16"
+  },
+  {
+   "id": "t10",
+   "state": "buildable",
+   "since": "2026-12-16",
+   "text": "File the Director's existing payment screenshots as slips on the loaded bills, using what t6 matches (needs Lutan to say where the screenshots are)",
+   "blockedBy": "blimp.t29"
+  },
+  {
+   "id": "t11",
+   "state": "buildable",
+   "since": "2026-12-16",
+   "text": "Decide what 'the printed bill' is: the app has no bill printout. (a) Nothing more: the bill card already shows the slip and prints with it (recommended); (b) build a one-bill print page with the receipt and slip"
   }
  ],
  "vmail": [
