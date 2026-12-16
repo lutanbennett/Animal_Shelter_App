@@ -3389,6 +3389,13 @@
    "since": "2026-12-16",
    "blockedBy": "ostry.t2",
    "detail": "Asked for by Lutan 2026-12-16: a batch arrives with its story, and after that intake the origin is never picked again, so the list only grows. THE PATTERN ALREADY EXISTS IN THIS CODEBASE and should be copied rather than invented: suppliers and contacts carry archived_at (contacts also archived_by and archive_reason), pickers filter it out (deliveries/page.tsx line 201, bills/email/route.ts line 69), and the archived row still opens on its own hub showing 'Archived on <date>' (ContactHub.tsx line 168). Same three parts here: a column on group_origins, .is('archived_at', null) on the intake picker only, and the origin still shown wherever a resident's origin is displayed. Two things to get right: archiving must never detach the residents already pointing at it, and an archived origin must still be visible on the origins screen behind a 'show archived' toggle, as contacts does (management/contacts/page.tsx line 33), or it cannot be brought back. Archiving must not hide the origin's photos and videos from the residents that carry them (t4)."
+  },
+  {
+   "id": "t6",
+   "text": "AN INTERNAL AND AN EXTERNAL ORIGIN STORY? Lutan is thinking about it, 2026-12-16; nothing else in this item waits on it.",
+   "state": "parked",
+   "since": "2026-12-16",
+   "detail": "His words, deferring the public-adoption-page question rather than answering it: \"I'll think about the adoption page, we may want both an internal versus an external facing origin story.\" WHY IT IS A REAL QUESTION AND NOT GOLD-PLATING: a rescue story is the one piece of writing here most likely to be unpublishable as written - a cruelty or hoarding case, a named person, an address, a prosecution still running, or simply a video of a frightened dog being caught that reads very differently to a stranger than to the people who were there. One field cannot be both the honest internal record and the public telling, and editing the honest one down to publish it loses the record. If he says yes, it is a second text column and a second gallery selection on the same origin, not a second origin, and the public views read only the external one. If he says no, the single story is written for the public and the internal detail stays where such things already go. DELIBERATELY NOT FIRST IN THIS LIST: the item's state is its first open task, and t2, t3, t4 and t5 are all buildable without this answer - the only thing it blocks is whether the adoption page carries the link (t3)."
   }
  ],
  "upfab": [
