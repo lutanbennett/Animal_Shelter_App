@@ -4,7 +4,7 @@
 
 ## Answered so far (2026-12-16)
 
-- **1, who paid: one list of Contacts and staff sign-ins together.** Lutan: *"a foster carer can be reimbursed for a medical emergency and a staff member can be reimbursed when they pay for some building material"*, then *"yes, one list of both"*. The bill still points at a contact. Picking a staff sign-in that has no contact yet creates one and remembers the link; no existing link between sign-ins and contacts was found in the migrations, so the schema half adds it. This replaces options A, B and C below.
+- **1, who paid: one list of Contacts and staff sign-ins together.** Lutan: *"a foster carer can be reimbursed for a medical emergency and a staff member can be reimbursed when they pay for some building material"*, then *"yes, one list of both"*. **Staff are picked from sign-ins and are never added to Contacts.** Lutan: *"I don't want staff to be displayed on the contacts list"*, then *"yes, pick staff from sign-ins, never add them to Contacts"*. So a bill records **either a contact or a sign-in**, never both, and no contact is ever created. Someone who is both, matched by email address, is listed once, as staff. This replaces options A, B and C below.
 - **6, who pays: several people (B).** Follows from the two examples above.
 - **2 to 5: not yet answered.**
 
@@ -76,6 +76,6 @@ The new card carries whatever it needs to do its job (reading the bills it lists
 
 ## What the schema half (`#stexp` t2) must hold
 
-- `bills.paid_by_contact_id` (nullable, same shelter).
+- `bills.paid_by_contact_id` and `bills.paid_by_user_id` (both nullable, same shelter, at most one set); the remittance names its person the same way.
 - A remittance table: person, date, amount, note, undone stamp and reason; each bill carries at most one live remittance.
 - A new attachment owner type for the remittance, using the existing `payment_slip` purpose (0542 allows it on `bill` only, so the constraint and `record_attachment()` are widened). One purpose for both, not two that nearly agree.
