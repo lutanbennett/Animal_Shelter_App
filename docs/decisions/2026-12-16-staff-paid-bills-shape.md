@@ -6,7 +6,9 @@
 
 - **1, who paid: one list of Contacts and staff sign-ins together.** Lutan: *"a foster carer can be reimbursed for a medical emergency and a staff member can be reimbursed when they pay for some building material"*, then *"yes, one list of both"*. **Staff are picked from sign-ins and are never added to Contacts.** Lutan: *"I don't want staff to be displayed on the contacts list"*, then *"yes, pick staff from sign-ins, never add them to Contacts"*. So a bill records **either a contact or a sign-in**, never both, and no contact is ever created. Someone who is both, matched by email address, is listed once, as staff. This replaces options A, B and C below.
 - **6, who pays: several people (B).** Follows from the two examples above.
-- **2 to 5: not yet answered.**
+- **2, bill state: A, worked out, never typed.**
+- **5, the screen:** Lutan: *"A, when transferring money to someone the payer would load up the transfer receipt, select the payee and then tick the related bills that are being reimbursed"*. So the repayment is made in that order: transfer slip, payee, bills. The slip first is also document-first: a later reader could fill the date, amount and payee from it. No monthly statement was asked for.
+- **3 and 4: not yet answered.**
 
 ## Settled, not a question
 
