@@ -1218,6 +1218,11 @@
         "reason": "Same cron-only retention job as 0385 (execute revoked from public, anon and authenticated), redefined only so each retention_runs row is stamped with the shelter it ran for, taken from the shelters table, now that shelter_id is NOT NULL. It decides no one access."
       },
       {
+        "migration": "0545_medical_inbox.sql",
+        "item": "policy public.medical_inbox.definer_all",
+        "reason": "Policy for the rls_definer role only, the convention 0375 set for every RLS table (docs/decisions/2026-11-14-tenancy-reown.md). rls_definer is a NOLOGIN owner role for definer functions, not a login, so it grants no person anything; no card could apply to it."
+      },
+      {
         "migration": "0544_bills_by_email.sql",
         "item": "policy public.bills_email_refusals.definer_all",
         "reason": "Policy for the rls_definer role only, the convention 0375 set for every RLS table (docs/decisions/2026-11-14-tenancy-reown.md). rls_definer is a NOLOGIN owner role for definer functions, not a login, so it grants no person anything; no card could apply to it."
