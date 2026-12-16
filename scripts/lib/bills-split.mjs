@@ -113,14 +113,17 @@ function statedDiscounts(text) {
 /**
  * The discount taken off the whole bill, as a positive figure, or null. Never computed on faith: the items must come to more than the
  * bill, the text must speak of a discount, and the receipt's own words must confirm the difference, either as the discount figure (or
- * figures adding to it) or as a gross or subtotal equal to what the items add to.
+ * figures adding to it, give or take the rounding the receipt names) or as a gross or subtotal equal to what the items add to.
  */
 export function wholeBillDiscount(text, sum, total) {
   const diff = cents(sum) - cents(Number(total));
   if (diff <= 0 || !new RegExp(DISCOUNT_WORD.source, "i").test(text)) return null;
   const stated = statedDiscounts(text);
   const gross = [...text.matchAll(new RegExp(String.raw`\b(?:gross|sub-?total|total)\b[^\d;]{0,12}(${NUM})`, "gi"))].map((m) => cents(toNumber(m[1])));
-  const confirmed = stated.includes(diff) || stated.reduce((a, b) => a + b, 0) === diff || gross.includes(cents(sum));
+  const all = stated.reduce((a, b) => a + b, 0);
+  // "less 107.50 and 48, rounding +0.50": the rounding is one of the figures read, and it may count either way or not at all.
+  const rounding = [...text.matchAll(new RegExp(String.raw`rounding\s*[+-]?\s*(${NUM})|(${NUM})\s+rounding`, "gi"))].map((m) => cents(toNumber(m[1] ?? m[2])));
+  const confirmed = stated.includes(diff) || all === diff || rounding.some((x) => all - x === diff || all - 2 * x === diff) || gross.includes(cents(sum));
   return confirmed ? diff / 100 : null;
 }
 

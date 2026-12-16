@@ -293,6 +293,9 @@ test("a discount off the whole is a minus Discount line, and the items keep thei
   assert.deepEqual(amounts("Kibble 2 @100 = 200; treats 1 @50 = 50; less member 25", "225.00"), [["", 200], ["", 50], ["Discount", -25]]);
   assert.deepEqual(amounts("Kibble 2 @100 = 200; treats 1 @50 = 50; gross 250 less promo 4-for-100", "210.00"), [["", 200], ["", 50], ["Discount", -40]]);
   assert.deepEqual(amounts("Litter 2 @99 = 198 less 8", "190.00"), [["", 198], ["Discount", -8]]);
+  // The rounding the receipt names may go either way.
+  assert.deepEqual(amounts("Kibble 2 @100 = 200; treats 1 @50 = 50; less member 25, rounding +0.50", "225.50")?.at(-1), ["Discount", -24.5]);
+  assert.deepEqual(amounts("Kibble 2 @100 = 200; treats 1 @50 = 50; less member 25 and rounding 0.50", "224.50")?.at(-1), ["Discount", -25.5]);
 });
 
 test("lines never add up to more than the bill: an overrun the receipt's words do not confirm keeps its lines, unpriced", () => {
