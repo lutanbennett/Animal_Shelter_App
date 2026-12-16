@@ -2740,9 +2740,9 @@
   {
    "id": "t1",
    "text": "Add the Discount cost type and let that field take negative values",
-   "state": "buildable",
    "since": "2026-12-15",
-   "detail": "HIS SCOPE, 2026-12-15, in his words: 'just add the cost type and ability to add negative values to that field'. SO IT IS EXACTLY TWO THINGS: a Discount kind in bill_kinds, and bill_lines.amount able to go negative FOR THAT KIND ONLY - a negative line of any other kind is a typo and must still be refused (bill_lines.amount is 'check (amount >= 0)', 0526:190). Schema lands first as its own PR, as always. WHAT HE DID NOT ASK FOR AND MUST NOT BE BUILT HERE: a supplier setting (t2, dropped), any automatic calculation of a discount, and negative VAT (t4 - leave vat_amount null on a discount line, which is what bill_lines_vat_sane at 0526:204 already requires, since it demands vat_amount >= 0 and <= the amount; a negative line with a null VAT passes it untouched, so NO constraint change is needed for VAT and none should be made). The reconciliation consequence of that is real but is t4's to answer, not a reason to widen this task."
+   "detail": "HIS SCOPE, 2026-12-15, in his words: 'just add the cost type and ability to add negative values to that field'. SO IT IS EXACTLY TWO THINGS: a Discount kind in bill_kinds, and bill_lines.amount able to go negative FOR THAT KIND ONLY - a negative line of any other kind is a typo and must still be refused (bill_lines.amount is 'check (amount >= 0)', 0526:190). Schema lands first as its own PR, as always. WHAT HE DID NOT ASK FOR AND MUST NOT BE BUILT HERE: a supplier setting (t2, dropped), any automatic calculation of a discount, and negative VAT (t4 - leave vat_amount null on a discount line, which is what bill_lines_vat_sane at 0526:204 already requires, since it demands vat_amount >= 0 and <= the amount; a negative line with a null VAT passes it untouched, so NO constraint change is needed for VAT and none should be made). The reconciliation consequence of that is real but is t4's to answer, not a reason to widen this task. SCHEMA HALF DONE 0543: Discount kind, negative lines for Discount and Deposit only. The negative-VAT question stays t4.",
+   "done": "2026-12-15"
   },
   {
    "id": "t2",
@@ -2755,8 +2755,7 @@
    "text": "Make sure the bills load can carry a discount, since one bill in ten has one",
    "state": "buildable",
    "since": "2026-12-15",
-   "blockedBy": "bdisc.t1",
-   "detail": "96 of 1139 dated and 25 of 117 undated bills in Lutan's working sheet mention a discount. The loader's lines sidecar is fixed at four columns (blimp.t51), so a negative amount on a Discount kind needs the same sidecar change as the per-line kind and the VAT override. Until t1 lands, a discounted bill either loads short by the discount or does not load at all - establish which, and say so, rather than finding out on the real run."
+   "detail": "96 of 1139 dated and 25 of 117 undated bills in Lutan's working sheet mention a discount. The loader's lines sidecar is fixed at four columns (blimp.t51), so a negative amount on a Discount kind needs the same sidecar change as the per-line kind and the VAT override. Until t1 lands, a discounted bill either loads short by the discount or does not load at all - establish which, and say so, rather than finding out on the real run. UPDATE 0543: the schema is in. The sidecar needs a negative amount on a discount kind, the deposit kind, and a deposit_bill_id column for a deposit-applied line."
   },
   {
    "id": "t4",
@@ -2776,23 +2775,22 @@
   {
    "id": "t2",
    "text": "Let a bill total go negative, so a refund can be recorded",
-   "state": "buildable",
    "since": "2026-12-15",
-   "detail": "bills.amount is 'check (amount >= 0)' (0526:134). THIS IS NOT THE SAME CHANGE AS #bdisc: a discount nets within one bill and needs only a negative LINE, while a refund makes the whole bill negative. Decide whether a negative total is allowed generally or only on a bill that links to a deposit - the narrower rule is safer, since a negative total typed by accident is otherwise indistinguishable from a refund. Also check what a negative total does to the expense figures, the VAT reconciliation and every report that sums bills: a sum is fine, but an average, a maximum or a percentage may not be. Schema lands first as its own PR. UNBLOCKED 2026-12-15: t6 is answered - an open deposit counts as money out when paid, so the settling bill does NOT absorb the deposit line and a refund really can make a bill total negative. The constraint change IS needed after all."
+   "detail": "bills.amount is 'check (amount >= 0)' (0526:134). THIS IS NOT THE SAME CHANGE AS #bdisc: a discount nets within one bill and needs only a negative LINE, while a refund makes the whole bill negative. Decide whether a negative total is allowed generally or only on a bill that links to a deposit - the narrower rule is safer, since a negative total typed by accident is otherwise indistinguishable from a refund. Also check what a negative total does to the expense figures, the VAT reconciliation and every report that sums bills: a sum is fine, but an average, a maximum or a percentage may not be. Schema lands first as its own PR. UNBLOCKED 2026-12-15: t6 is answered - an open deposit counts as money out when paid, so the settling bill does NOT absorb the deposit line and a refund really can make a bill total negative. The constraint change IS needed after all. DONE 0543: a negative total only when a line settles a deposit.",
+   "done": "2026-12-15"
   },
   {
    "id": "t3",
    "text": "Link the final bill back to the deposit bill",
-   "state": "buildable",
    "since": "2026-12-15",
-   "detail": "bills.duplicate_of (0526:143) is the precedent for a bill-to-bill link and the only one. The link is what makes the pair auditable and what the unsettled-deposit report (t4) reads. Decide whether one deposit may be settled by more than one final bill (a long stay billed in parts) before choosing the column direction - a single column on the final bill cannot express one deposit settled across three invoices."
+   "detail": "bills.duplicate_of (0526:143) is the precedent for a bill-to-bill link and the only one. The link is what makes the pair auditable and what the unsettled-deposit report (t4) reads. Decide whether one deposit may be settled by more than one final bill (a long stay billed in parts) before choosing the column direction - a single column on the final bill cannot express one deposit settled across three invoices. DONE 0543: the link is bill_lines.deposit_bill_id on the Deposit line, so one deposit can be settled across many final bills and one bill can settle several deposits. See docs/decisions/2026-12-15-bill-discount-and-deposit-schema.md.",
+   "done": "2026-12-15"
   },
   {
    "id": "t4",
    "text": "Report the deposits not yet settled - the thing he actually asked for",
    "state": "buildable",
    "since": "2026-12-15",
-   "blockedBy": "bdpst.t3",
    "detail": "HIS WORDS: 'moving them from general deposit to procedures, imaging etc'. Without this report the money stays under Deposit for good and nobody can tell an invoice that is still coming from a deposit the hospital kept. Under shape (a) it is cheap: the Deposit type nets to zero once settled, so ANY NON-ZERO DEPOSIT BALANCE IS AN OPEN DEPOSIT, with the admission bill's date giving its age. Worth asking what should happen to a deposit that is never settled - it is a real loss and someone has to decide to write it off, which is a decision and therefore a card-governed action, not an automatic one."
   },
   {
