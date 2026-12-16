@@ -3022,10 +3022,10 @@
  "mgdft": [
   {
    "id": "t1",
-   "text": "Redeploy test from main so the check reads a build whose migration list matches the database, and confirm System status goes green.",
+   "text": "Redeploy the PI's test clone from main - not the Worker - so the check reads a build whose migration list matches the database.",
    "state": "buildable",
    "since": "2026-12-16",
-   "detail": "node scripts/deploy.mjs --plan --env test first, then without --plan. Test deploys are Claude's (2026-11-28). This clears the current red; it does not stop the next one."
+   "detail": "The Worker was deployed from main on 2026-12-16 and the check stayed red: test is served by the Pi (x-lanna-served-by: pi), running sha 1241a325. The Pi step is `cd ~/Animal_Shelter_App_test && ./scripts/pi/deploy-pi.sh --env test` over ssh (docs/pi-hosting.md 151-168). Test deploys are Claude's (2026-11-28). This clears the current red; it does not stop the next one."
   },
   {
    "id": "t2",
@@ -3039,7 +3039,7 @@
    "text": "Decide what keeps test's build in step with main, so a branch deploy does not leave a false red - and whether a deploy may be cut from a dirty working tree at all.",
    "state": "buildable",
    "since": "2026-12-16",
-   "detail": "Options, cheapest first: (a) the stream that deploys a branch to test redeploys it from main when its PR merges, written into the merge train; (b) a scheduled test deploy from main; (c) the check stays quiet on test for a build that is not a release. (a) costs nothing to build and relies on a person remembering; (b) costs a workflow and makes test's build meaningless to a stream mid-verification. Recommend (a), written into CLAUDE.md's merge train beside worktree.mjs done. A second, sharper question the 2026-12-16 measurement raised: the build on test was made while the migration file was still named 0549, a name no commit ever held, so that build cannot be reproduced from the repository. Whatever is chosen for the redeploy, a deploy to a shared environment should be cut from a commit."
+   "detail": "Options, cheapest first: (a) the stream that deploys a branch to test redeploys it from main when its PR merges, written into the merge train; (b) a scheduled test deploy from main; (c) the check stays quiet on test for a build that is not a release. (a) costs nothing to build and relies on a person remembering; (b) costs a workflow and makes test's build meaningless to a stream mid-verification. Recommend (a), written into CLAUDE.md's merge train beside worktree.mjs done. A second, sharper question the 2026-12-16 measurement raised: the build on test was made while the migration file was still named 0549, a name no commit ever held, so that build cannot be reproduced from the repository. Whatever is chosen for the redeploy, a deploy to a shared environment should be cut from a commit. The documented branch-on-test path is deploy-pi.sh --env test --ref origin/claude/<feature> (pi-hosting.md 168), which is a supported thing to do and has no documented way back: whatever is chosen, it has to name who returns the Pi's test clone to main, and when."
   }
  ]
 }
