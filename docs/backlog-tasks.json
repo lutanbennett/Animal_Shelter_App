@@ -2455,19 +2455,281 @@
   },
   {
    "id": "t2",
-   "text": "Decide the rule per record type: options written in docs/decisions/2026-12-16-records-without-documents.md, answer \"agreed\" or name the lines to change",
+   "text": "Superseded: not decided as one blanket rule; Lutan asked to decide each function one by one (the tasks that follow)",
+   "since": "2026-12-13",
+   "detail": "Put it to him as a short list - one line per record type, with a recommendation - not as an essay. THE THREE ANSWERS PER TYPE: the document is required; the record may exist without it; or the record may exist and is MARKED as awaiting its evidence. The third is the one worth arguing for, and #bdate is the precedent: a bill may carry a date known only to the month rather than being refused, because the paper itself is sometimes illegible. WORTH PUTTING IN FRONT OF HIM WHEN ASKED: his own 1,133 historic bills carry no photo on a single row, so a required-photo rule would have refused the entire import.",
+   "done": "2026-12-16"
+  },
+  {
+   "id": "t4",
+   "text": "Bill typed by hand: decide its document rule. Recommended: marked",
    "state": "decision",
    "by": "lutan",
-   "since": "2026-12-13",
-   "detail": "Put it to him as a short list - one line per record type, with a recommendation - not as an essay. THE THREE ANSWERS PER TYPE: the document is required; the record may exist without it; or the record may exist and is MARKED as awaiting its evidence. The third is the one worth arguing for, and #bdate is the precedent: a bill may carry a date known only to the month rather than being refused, because the paper itself is sometimes illegible. WORTH PUTTING IN FRONT OF HIM WHEN ASKED: his own 1,133 historic bills carry no photo on a single row, so a required-photo rule would have refused the entire import."
+   "since": "2026-12-16",
+   "detail": "Today: saves with no photo; a failed upload is reported once. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting."
+  },
+  {
+   "id": "t5",
+   "text": "Bill started from a photo or email (waiting card): decide its document rule. Recommended: keep required",
+   "state": "decision",
+   "by": "lutan",
+   "since": "2026-12-16",
+   "detail": "Today: refuses without a file. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting."
+  },
+  {
+   "id": "t6",
+   "text": "Bill card made from a delivery invoice amount: decide its document rule. Recommended: marked",
+   "state": "decision",
+   "by": "lutan",
+   "since": "2026-12-16",
+   "detail": "Today: saves with no file and draws a blank page icon. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting."
+  },
+  {
+   "id": "t7",
+   "text": "Maintenance receipt: decide its document rule. Recommended: marked, both ways the same",
+   "state": "decision",
+   "by": "lutan",
+   "since": "2026-12-16",
+   "detail": "Today: \"add receipt photo\" requires a photo on screen, \"type the amount\" saves the same receipt without one. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting."
+  },
+  {
+   "id": "t8",
+   "text": "Payment slip on a bill: decide its document rule. Recommended: optional (cash has none)",
+   "state": "decision",
+   "by": "lutan",
+   "since": "2026-12-16",
+   "detail": "Today: optional. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting."
+  },
+  {
+   "id": "t9",
+   "text": "Stock delivery invoice photo: decide its document rule. Recommended: optional (the bill carries the evidence)",
+   "state": "decision",
+   "by": "lutan",
+   "since": "2026-12-16",
+   "detail": "Today: optional. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting."
+  },
+  {
+   "id": "t10",
+   "text": "Blood test report: decide its document rule. Recommended: marked",
+   "state": "decision",
+   "by": "lutan",
+   "since": "2026-12-16",
+   "detail": "Today: saves with no file; on a closed record none can be added at entry. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting."
+  },
+  {
+   "id": "t11",
+   "text": "Procedure files: decide its document rule. Recommended: optional",
+   "state": "decision",
+   "by": "lutan",
+   "since": "2026-12-16",
+   "detail": "Today: saves with no file. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting."
+  },
+  {
+   "id": "t12",
+   "text": "Clinic visit report and bill: decide its document rule. Recommended: marked once the visit has happened",
+   "state": "decision",
+   "by": "lutan",
+   "since": "2026-12-16",
+   "detail": "Today: saves with no file. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting."
+  },
+  {
+   "id": "t13",
+   "text": "Maintenance job photos (before and after): decide its document rule. Recommended: optional",
+   "state": "decision",
+   "by": "lutan",
+   "since": "2026-12-16",
+   "detail": "Today: saves with no photo. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting."
+  },
+  {
+   "id": "t14",
+   "text": "Emailed medical documents inbox: decide its document rule. Recommended: keep required",
+   "state": "decision",
+   "by": "lutan",
+   "since": "2026-12-16",
+   "detail": "Today: an email with no attachment is refused. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting."
+  },
+  {
+   "id": "t15",
+   "text": "Upload centre: decide its document rule. Recommended: keep required",
+   "state": "decision",
+   "by": "lutan",
+   "since": "2026-12-16",
+   "detail": "Today: a file is what it takes in. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting."
+  },
+  {
+   "id": "t16",
+   "text": "Resident photos and videos (the profile photo too): decide its document rule. Recommended: marked for a missing profile photo",
+   "state": "decision",
+   "by": "lutan",
+   "since": "2026-12-16",
+   "detail": "Today: the photo is the record; a resident with no profile photo shows \"no photo\", on public adopt pages as well. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting."
+  },
+  {
+   "id": "t17",
+   "text": "Medication label photo: decide its document rule. Recommended: optional",
+   "state": "decision",
+   "by": "lutan",
+   "since": "2026-12-16",
+   "detail": "Today: optional. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting."
+  },
+  {
+   "id": "t18",
+   "text": "Diet label photo: decide its document rule. Recommended: optional",
+   "state": "decision",
+   "by": "lutan",
+   "since": "2026-12-16",
+   "detail": "Today: optional. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting."
+  },
+  {
+   "id": "t19",
+   "text": "Adoption update, staff entry: decide its document rule. Recommended: optional",
+   "state": "decision",
+   "by": "lutan",
+   "since": "2026-12-16",
+   "detail": "Today: words and photos both optional; a public share needs words. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting."
+  },
+  {
+   "id": "t20",
+   "text": "Adoption update from the website or an adopter account: decide its document rule. Recommended: optional",
+   "state": "decision",
+   "by": "lutan",
+   "since": "2026-12-16",
+   "detail": "Today: anonymous form requires words; a signed-in adopter may send a photo alone. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting."
+  },
+  {
+   "id": "t21",
+   "text": "Community animal report photo: decide its document rule. Recommended: optional",
+   "state": "decision",
+   "by": "lutan",
+   "since": "2026-12-16",
+   "detail": "Today: optional; a chosen photo that cannot be stored refuses the report. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting."
+  },
+  {
+   "id": "t22",
+   "text": "Outing photos: decide its document rule. Recommended: optional",
+   "state": "decision",
+   "by": "lutan",
+   "since": "2026-12-16",
+   "detail": "Today: saves with none. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting."
+  },
+  {
+   "id": "t23",
+   "text": "Appeal photos: decide its document rule. Recommended: optional",
+   "state": "decision",
+   "by": "lutan",
+   "since": "2026-12-16",
+   "detail": "Today: saves with none. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting."
+  },
+  {
+   "id": "t24",
+   "text": "Event photos: decide its document rule. Recommended: optional",
+   "state": "decision",
+   "by": "lutan",
+   "since": "2026-12-16",
+   "detail": "Today: saves with none; public card shows a placeholder. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting."
+  },
+  {
+   "id": "t25",
+   "text": "Project photos: decide its document rule. Recommended: optional",
+   "state": "decision",
+   "by": "lutan",
+   "since": "2026-12-16",
+   "detail": "Today: saves with none; public card shows a placeholder. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting."
+  },
+  {
+   "id": "t26",
+   "text": "Merch product photo: decide its document rule. Recommended: optional",
+   "state": "decision",
+   "by": "lutan",
+   "since": "2026-12-16",
+   "detail": "Today: saves with none; shop draws no picture. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting."
+  },
+  {
+   "id": "t27",
+   "text": "Shop link photo: decide its document rule. Recommended: optional",
+   "state": "decision",
+   "by": "lutan",
+   "since": "2026-12-16",
+   "detail": "Today: saves with none. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting."
+  },
+  {
+   "id": "t28",
+   "text": "Shelter friend logo: decide its document rule. Recommended: optional",
+   "state": "decision",
+   "by": "lutan",
+   "since": "2026-12-16",
+   "detail": "Today: saves with none. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting."
+  },
+  {
+   "id": "t29",
+   "text": "Donation PromptPay QR image: decide its document rule. Recommended: optional",
+   "state": "decision",
+   "by": "lutan",
+   "since": "2026-12-16",
+   "detail": "Today: the donation way shows with no QR. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting."
+  },
+  {
+   "id": "t30",
+   "text": "Donation receipt (generated by the system): decide its document rule. Recommended: keep as is",
+   "state": "decision",
+   "by": "lutan",
+   "since": "2026-12-16",
+   "detail": "Today: already marked \"not on Drive\" until a retry files it. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting."
+  },
+  {
+   "id": "t31",
+   "text": "Foundation papers: decide its document rule. Recommended: keep required",
+   "state": "decision",
+   "by": "lutan",
+   "since": "2026-12-16",
+   "detail": "Today: refuses without a file. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting."
+  },
+  {
+   "id": "t32",
+   "text": "Website hero, logo, gallery and page photos: decide its document rule. Recommended: keep required",
+   "state": "decision",
+   "by": "lutan",
+   "since": "2026-12-16",
+   "detail": "Today: the image is the record. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting."
+  },
+  {
+   "id": "t33",
+   "text": "Reels: decide its document rule. Recommended: keep required",
+   "state": "decision",
+   "by": "lutan",
+   "since": "2026-12-16",
+   "detail": "Today: refuses without a clip. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting."
+  },
+  {
+   "id": "t34",
+   "text": "Memes: decide its document rule. Recommended: keep required",
+   "state": "decision",
+   "by": "lutan",
+   "since": "2026-12-16",
+   "detail": "Today: refuses without an image. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting."
+  },
+  {
+   "id": "t35",
+   "text": "Facility map plan: decide its document rule. Recommended: keep required",
+   "state": "decision",
+   "by": "lutan",
+   "since": "2026-12-16",
+   "detail": "Today: refuses without an image. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting."
+  },
+  {
+   "id": "t36",
+   "text": "Product content photo (product admin): decide its document rule. Recommended: optional",
+   "state": "decision",
+   "by": "lutan",
+   "since": "2026-12-16",
+   "detail": "Today: the column allows none. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting."
   },
   {
    "id": "t3",
    "text": "Disable the record's own form too, wherever that record type requires a document",
-   "state": "buildable",
+   "state": "event",
    "since": "2026-12-13",
-   "detail": "HIS INSTRUCTION, 2026-12-13, given before the survey was run and it decides the shape: 'We also need to think about what data we allow into the system without attachments as that should also be disabled.' SO THE DISABLING CASCADES. #upbtn turns off the upload CONTROL when photo storage is unusable; this turns off the RECORD'S OWN FORM as well, wherever that record type cannot exist without its document. The reasoning is the same one he applied to the upload button: do not offer something that cannot succeed. A form that saves a record which is invalid the moment it is saved is worse than a form that is not offered. WHAT THIS MAKES OF nodoc.t2, AND IT IS WHY THAT DECISION IS NOW CONSEQUENTIAL RATHER THAN TIDY: marking a record type 'document required' no longer only governs a validation message - it decides that a shelter with no photo storage CANNOT RECORD THAT THING AT ALL. Put that consequence in front of him per type when the survey comes back, in those words, because a type that looks obviously evidence-backed in the abstract may be one a shelter must still be able to capture on a bad day. AND IT STRENGTHENS THE MIDDLE ANSWER: a record allowed to exist while MARKED as awaiting its evidence keeps working with no Drive at all, which neither 'required' nor 'optional' manages. WHAT TO SAY ON A DISABLED FORM: the same sentence #upbtn's controls carry - photo storage is not set up, and where to set it up for someone who can reach it - not a validation error about a missing file, which would blame the person for something the shelter has not done. #upbtn disables every upload control while photo storage is not connected. If any record type ends up REQUIRING its document, that combination stops a shelter recording the thing at all - not a greyed-out button but a feature that cannot be used. Whoever closes this reads both items together and says plainly which record types a disconnected shelter can still create. If the answer is uncomfortable, that is a reason to revisit the rule, not to quietly weaken the disabling.",
-   "blockedBy": "nodoc.t2"
+   "detail": "WAITS ON: any per-function task above being answered \"required\" for a record that can exist without its file. HIS INSTRUCTION, 2026-12-13, given before the survey was run and it decides the shape: 'We also need to think about what data we allow into the system without attachments as that should also be disabled.' SO THE DISABLING CASCADES. #upbtn turns off the upload CONTROL when photo storage is unusable; this turns off the RECORD'S OWN FORM as well, wherever that record type cannot exist without its document. The reasoning is the same one he applied to the upload button: do not offer something that cannot succeed. A form that saves a record which is invalid the moment it is saved is worse than a form that is not offered. WHAT THIS MAKES OF nodoc.t2, AND IT IS WHY THAT DECISION IS NOW CONSEQUENTIAL RATHER THAN TIDY: marking a record type 'document required' no longer only governs a validation message - it decides that a shelter with no photo storage CANNOT RECORD THAT THING AT ALL. Put that consequence in front of him per type when the survey comes back, in those words, because a type that looks obviously evidence-backed in the abstract may be one a shelter must still be able to capture on a bad day. AND IT STRENGTHENS THE MIDDLE ANSWER: a record allowed to exist while MARKED as awaiting its evidence keeps working with no Drive at all, which neither 'required' nor 'optional' manages. WHAT TO SAY ON A DISABLED FORM: the same sentence #upbtn's controls carry - photo storage is not set up, and where to set it up for someone who can reach it - not a validation error about a missing file, which would blame the person for something the shelter has not done. #upbtn disables every upload control while photo storage is not connected. If any record type ends up REQUIRING its document, that combination stops a shelter recording the thing at all - not a greyed-out button but a feature that cannot be used. Whoever closes this reads both items together and says plainly which record types a disconnected shelter can still create. If the answer is uncomfortable, that is a reason to revisit the rule, not to quietly weaken the disabling."
   }
  ],
  "rmxrl": [
