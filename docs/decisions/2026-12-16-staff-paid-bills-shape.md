@@ -1,6 +1,6 @@
 # Staff pay a bill and claim it back: the shape, and six one-word questions
 
-`#stexp` t1. **Design only; nothing is built.** Answer each question with the letter. "All A" takes every recommendation.
+`#stexp` t1. **Design only; nothing is built.** Answer each question with the letter. The recommendations are A on 1 to 5 and B on 6.
 
 ## Settled, not a question
 
