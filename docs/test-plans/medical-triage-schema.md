@@ -8,7 +8,7 @@
 | Backlog item | `#mdocs` t3 (a done schema task t-added on the backlog branch; the queue itself stays open) |
 | Branch / worktree | `claude/medical-triage-schema` @ `C:\Development\Animal_Shelter_medical-triage-schema` |
 | Dev server | not started — no UI surface in this PR |
-| PR | pending |
+| PR | see branch |
 | Tested by / date | Claude / 2026-12-16 |
 | Carries a migration? | yes — `0545_medical_inbox.sql` |
 | Tested at SHA | pending: recorded at merge |
@@ -23,7 +23,7 @@
 ## 2. Automated gates
 
 - [x] `node scripts/worktree.mjs sync` — done before the PR
-- [ ] `node scripts/gates.mjs` ends `typecheck=0 lint=0 test=0 build=0` — pending: running
+- [x] `node scripts/gates.mjs` ends `gates: typecheck=0 lint=0 test=0 build=0` (second run, after adding medical_inbox to the UAT not-copied list)
 
 ```
 === gates: build exited 0 after 176s
