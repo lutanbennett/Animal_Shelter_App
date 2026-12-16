@@ -76,6 +76,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+    "When photo storage (Google Drive) is not connected, or has stopped working, the buttons that add photos and files are now greyed out and say why, instead of failing after you have chosen a file.",
   { text: "A supplier can now record its email domains (Management, Suppliers, Edit). When a bill arrives by email signed by one of them, the Bills inbox fills in that supplier; emailed bills from anyone else are held in their own list to be checked first.", cards: ["bills", "suppliers"] },
   { text: "The Expenses download has a new last column, Payment slip, saying yes or no for each bill (blank for a vet visit cost, which is not a bill).", cards: ["view_expenses"] },
   { text: "New Medical emails page and card (given to no one yet): documents sent to a medical address will wait there for a person to say what each is and which resident it is about, then file it. This is the manual first version, and nothing is read off the document. Email delivery is not switched on yet.", admin: true },

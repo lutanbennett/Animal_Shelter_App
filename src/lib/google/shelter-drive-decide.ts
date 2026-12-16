@@ -1,4 +1,4 @@
-import { DriveCredentialsError, decryptSecret } from "./drive-credentials-crypto";
+import { DriveCredentialsError, decryptSecret } from "./drive-credentials-crypto.ts";
 
 /**
  * The pure half of the per-shelter Drive rules: no I/O and no Next imports, so tests can load it.
@@ -127,8 +127,7 @@ export function liveReconnectAction(recordedFolderId: string | null | undefined,
 
 /**
  * Has this shelter NEVER connected photo storage (#upbtn)? The same two facts decideCredentials() reads, answered without a throw
- * and without asking Google. A connection that exists but is broken (a revoked token, an unreadable or incomplete row) answers
- * false: that is only known on use, and whether it should disable the controls too is #upbtn t3, not decided here.
+ * and without asking Google. A connection that exists but has stopped working is a separate question, asked of Google in photo-storage.ts.
  */
 export function neverConnected(row: Pick<DriveCredentialRow, "staged"> | null, usesEnvironment: boolean | null | undefined): boolean {
   return (!row || !!row.staged) && usesEnvironment !== true;

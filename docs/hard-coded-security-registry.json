@@ -493,6 +493,11 @@
       "guard": "Reads only the row whose shelter_id is actingShelterId(); secrets are ciphertext in the table and decrypted with DRIVE_CREDENTIALS_KEY, a Worker secret; returns them to server code only and exposes nothing to a caller. A shelter with no row other than the fallback shelter is refused. Grants no access to anyone."
     },
     {
+      "file": "src/lib/google/photo-storage.ts",
+      "for": "Asks whether the shelter being served has photo storage connected (#upbtn), so upload controls can be drawn disabled with the reason.",
+      "guard": "Reads only shelter_drive_credentials.staged and shelters.uses_environment_google for actingShelterId(), no secret column, and returns one boolean. Grants no access to anyone: every upload is still checked by its own action and resolveDriveCredentials()."
+    },
+    {
       "file": "src/lib/google/shelter-calendar-credentials.ts",
       "for": "Reads the given shelter's own Google Calendar credentials (shelter_calendar_credentials, 0409; no login holds a grant on it) and decrypts them, to choose which calendar its clinic visits are written to.",
       "guard": "Called with the visit's own shelter id and reads only that shelter's row; secrets are ciphertext decrypted with DRIVE_CREDENTIALS_KEY, a Worker secret; returns them to server code only. A shelter with no row other than the fallback shelter is refused, never routed to another shelter's calendar. Grants no access to anyone."

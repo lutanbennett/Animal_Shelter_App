@@ -17,7 +17,7 @@ import { HydrationMark } from "./HydrationMark";
 import { loadUnitList } from "@/lib/unit-list-server";
 import { EARLY_SUBMIT_GUARD } from "@/lib/early-submit-guard";
 import { PhotoStorageProvider } from "@/components/PhotoStorage";
-import { photoStorageUsable } from "@/lib/google/shelter-drive-credentials";
+import { photoStorageUsable } from "@/lib/google/photo-storage";
 import { loadPermissions } from "@/lib/permissions/load";
 import { shelterNames } from "@/lib/shelter-settings";
 import "./globals.css";
@@ -102,7 +102,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   // the HTML so the first paint is already theirs (src/lib/theme/themes.ts).
   // Signed out — the login page, the public site — is always the default.
   const user = await getCurrentUser();
-  // Upload controls are drawn disabled where the shelter never connected storage (#upbtn). The link to connect it follows
+  // Upload controls are drawn disabled where the shelter's storage is not connected (#upbtn). The link to connect it follows
   // the connection page's own Admin check, so it is asked only when it could be shown.
   const storageUsable = await photoStorageUsable();
   const canConnectStorage = !storageUsable && !!user && (await loadPermissions())?.isAdmin === true;
