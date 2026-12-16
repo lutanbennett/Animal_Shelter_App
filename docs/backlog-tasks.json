@@ -3040,10 +3040,10 @@
   },
   {
    "id": "t3",
-   "text": "Decide what keeps test's build in step with main, so a branch deploy does not leave a false red behind it.",
+   "text": "Decide what keeps test's build in step with main, so a branch deploy does not leave a false red - and whether a deploy may be cut from a dirty working tree at all.",
    "state": "buildable",
    "since": "2026-12-16",
-   "detail": "Options, cheapest first: (a) the stream that deploys a branch to test redeploys it from main when its PR merges, written into the merge train; (b) a scheduled test deploy from main; (c) the check stays quiet on test for a build that is not a release. (a) costs nothing to build and relies on a person remembering; (b) costs a workflow and makes test's build meaningless to a stream mid-verification. Recommend (a), written into CLAUDE.md's merge train beside worktree.mjs done."
+   "detail": "Options, cheapest first: (a) the stream that deploys a branch to test redeploys it from main when its PR merges, written into the merge train; (b) a scheduled test deploy from main; (c) the check stays quiet on test for a build that is not a release. (a) costs nothing to build and relies on a person remembering; (b) costs a workflow and makes test's build meaningless to a stream mid-verification. Recommend (a), written into CLAUDE.md's merge train beside worktree.mjs done. A second, sharper question the 2026-12-16 measurement raised: the build on test was made while the migration file was still named 0549, a name no commit ever held, so that build cannot be reproduced from the repository. Whatever is chosen for the redeploy, a deploy to a shared environment should be cut from a commit."
   }
  ]
 }
