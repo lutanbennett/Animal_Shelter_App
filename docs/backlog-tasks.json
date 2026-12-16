@@ -3406,23 +3406,6 @@
    "detail": "CORRECTED 2026-12-16 WITHIN THE HOUR, AFTER LUTAN SAID HE HAD PUBLISHED AND TESTED VIDEOS ON ADOPTION UPDATES. HE WAS RIGHT AND THIS TASK WAS WRONG. It first claimed no public video path exists anywhere. WHAT IS ACTUALLY TRUE, read from the files: public_adoption_updates (0343) joins attachments and allows video outright - its filter is `att.file_name ~* '\\.(jpe?g|png|webp|heic|heif|gif|mp4|mov|m4v|webm)$'` with NO media_kind = 'photo' condition - and is_public_drive_file lists that view, so the proxy serves those bytes to a signed-out visitor. src/components/PublicVideo.tsx is the player (no autoplay, preload='none', Drive thumbnail as poster, streamed from /api/videos/<id>), live on /adopt/stories/[id] and /adopt/journey/[id]. HOW THE MISTAKE HAPPENED, since it is worth not repeating: 0231's comment says 'A video's own public view is a later, deliberate step' - TRUE OF public_resident_photos, which it was narrowing, and read here as though it described the whole system. The later step was taken, in 0343, for adoption updates. A comment is a claim about the day it was written. SO THE WORK IS SMALL AND HAS A PATTERN TO COPY: a public view for origin media that allows video the way public_adoption_updates does, the same approved_at + per-item approval gate, PublicVideo for the player, and the view added to is_public_drive_file so the proxy serves it. The one thing with no precedent is bandwidth: adoption updates are a trickle, a rescue gallery is many videos on one page - preload='none' is why that is affordable, so keep it. The reader for this media is #lifst, the one-page life story."
   }
  ],
- "upfab": [
-  {
-   "id": "t1",
-   "text": "Move the upload button off the bottom-right corner - Lutan's own suggestion is the header or the navigation.",
-   "state": "buildable",
-   "since": "2026-12-16",
-   "detail": "HEADER is recommended and is what he suggested: the layout already reserves its height (--app-header-h: 4.25rem), it is on every page exactly as the float is, and no sticky footer can ever reach it. The alternative - keep it floating and lift it above whatever sticky bar is on screen - needs every page to tell it how tall that bar is, which is the kind of thing that works until somebody adds the sixth bar. One thing to keep: the float is reachable by thumb on a phone and a header button is not, so check the phone layout rather than assuming the desktop fix carries."
-  },
-  {
-   "id": "t2",
-   "text": "Check the other four sticky footers after the move, not just intake.",
-   "state": "buildable",
-   "since": "2026-12-16",
-   "blockedBy": "upfab.t1",
-   "detail": "src/app/adopt/[id]/page.tsx, src/app/photos/approve/ApproveQueue.tsx, src/app/stocktake/StocktakeSheet.tsx and src/components/assistant/AssistantInput.tsx all have a sticky bottom-0 bar. The assistant's input is the interesting one: it is a text box, so the float covering it is harder to notice than a covered button and nobody has reported it."
-  }
- ],
  "trxpy": [
   {
    "id": "t1",

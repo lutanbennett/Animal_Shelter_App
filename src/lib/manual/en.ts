@@ -182,7 +182,7 @@ const manual: Manual = {
           everyone: true,
           title: "Add a file: one button for bills and photos",
           intro:
-            "If your cards let you file a bill or a photo, a round Add a file button floats at the bottom right of every screen. You do not need to know which screen to start from. If your cards let you file nothing, the button is not there.",
+            "If your cards let you file a bill or a photo, an Add a file button sits at the top of every screen, beside the Assistant button (on a narrow screen it shows as a page with a plus sign). On a phone, scroll back to the top to reach it. You do not need to know which screen to start from. If your cards let you file nothing, the button is not there.",
           steps: [
             "Tap Add a file, choose the file (on a phone this can open the camera), and answer What is it? The list only shows what your cards let you file.",
             "A bill or receipt: it goes to the Bills page to wait for someone with the Bills card to check it, and the sheet gives you a link to it.",
@@ -1624,7 +1624,7 @@ const manual: Manual = {
           intro:
             "Photograph the paper from a shop, a clinic, a tradesman or a utility company, type what it cost and a few words, and someone with the Bills card checks it and saves it as a bill. (Donation receipts are something else: the shelter's own receipts to donors.)",
           steps: [
-            "Open Bills and tap Add bills. Take or choose one photo or many at once; each becomes a small picture on the page. You can also use Add a file at the bottom of any screen.",
+            "Open Bills and tap Add bills. Take or choose one photo or many at once; each becomes a small picture on the page. You can also use Add a file at the top of any screen.",
             "Tap a picture, type the amount and a short note, and tap Save details. Add another page for a long receipt.",
             "You see only your own receipts. One disappears once it is saved as a bill. A rejected one is listed under Rejected, with the reason.",
           ],

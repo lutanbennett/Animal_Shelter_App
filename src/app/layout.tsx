@@ -11,7 +11,6 @@ import { THEME_METADATA_KEY, parseTheme, themeAttribute } from "@/lib/theme/them
 import { loadSiteTheme } from "@/lib/site/load-theme";
 import { ConfirmProvider } from "@/components/ConfirmProvider";
 import { OfflineBanner } from "@/components/OfflineBanner";
-import { UploadCentre } from "./UploadCentre";
 import { I18nProvider } from "@/lib/i18n/I18nProvider";
 import { HydrationMark } from "./HydrationMark";
 import { loadUnitList } from "@/lib/unit-list-server";
@@ -142,9 +141,6 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               </PublicPathGate>
               {children}
             </div>
-            <PublicPathGate>
-              <UploadCentre />
-            </PublicPathGate>
           </MobileNavProvider>
           </PhotoStorageProvider>
           </ConfirmProvider>
