@@ -2817,9 +2817,8 @@
   {
    "id": "t4",
    "text": "Report the deposits not yet settled - the thing he actually asked for",
-   "state": "buildable",
-   "since": "2026-12-15",
-   "detail": "HIS WORDS: 'moving them from general deposit to procedures, imaging etc'. Without this report the money stays under Deposit for good and nobody can tell an invoice that is still coming from a deposit the hospital kept. Under shape (a) it is cheap: the Deposit type nets to zero once settled, so ANY NON-ZERO DEPOSIT BALANCE IS AN OPEN DEPOSIT, with the admission bill's date giving its age. Worth asking what should happen to a deposit that is never settled - it is a real loss and someone has to decide to write it off, which is a decision and therefore a card-governed action, not an automatic one. 0543 IS APPLIED TO BOTH DATABASES - reported by the release manager session, 2026-12-16, during the 0.57.3 deploys, and recorded as THEIR measurement and not re-taken here: it applied cleanly to each and bill_kinds went 42 -> 46 on both, which is two kinds per shelter across two shelters, exactly what its DO block says. The APP half is still in flight, so the Discount and Deposit types exist in the data before they are usable on a screen; docs/decisions/2026-12-15-bill-discount-and-deposit-schema.md is the specification of what that half must do."
+   "detail": "HIS WORDS: 'moving them from general deposit to procedures, imaging etc'. Without this report the money stays under Deposit for good and nobody can tell an invoice that is still coming from a deposit the hospital kept. Under shape (a) it is cheap: the Deposit type nets to zero once settled, so ANY NON-ZERO DEPOSIT BALANCE IS AN OPEN DEPOSIT, with the admission bill's date giving its age. Worth asking what should happen to a deposit that is never settled - it is a real loss and someone has to decide to write it off, which is a decision and therefore a card-governed action, not an automatic one. 0543 IS APPLIED TO BOTH DATABASES - reported by the release manager session, 2026-12-16, during the 0.57.3 deploys, and recorded as THEIR measurement and not re-taken here: it applied cleanly to each and bill_kinds went 42 -> 46 on both, which is two kinds per shelter across two shelters, exactly what its DO block says. The APP half is still in flight, so the Discount and Deposit types exist in the data before they are usable on a screen; docs/decisions/2026-12-15-bill-discount-and-deposit-schema.md is the specification of what that half must do.",
+   "done": "2026-12-16"
   },
   {
    "id": "t5",
@@ -2846,6 +2845,13 @@
    "since": "2026-12-15",
    "detail": "LUTAN, 2026-12-15, in the same breath as the month decision: 'this can also happen with building works too'. A builder's 30 percent up front, a staged payment on an enclosure, a utility or rental deposit - the deposits found in his working sheet are probably exactly those - are all one shape: MONEY OUT NOW, COST ESTABLISHED LATER, SETTLED AGAINST A LATER INVOICE. IF THE FIRST VERSION IS WRITTEN AROUND ADMISSIONS IT GETS REBUILT the first time a builder asks for a deposit, and rebuilt again for the electricity account. CONCRETE CONSEQUENCES: the Deposit kind is a plain cost type, not a clinic one; the bill-to-bill link (t3) must work for a maintenance bill as well as a vet one, and bill_lines already carries maintenance_id (0526:198) beside resident_id and clinic_visit_id, so the settle action must re-type onto whichever subject the final invoice names; and the unsettled report (t4) lists deposits by SUPPLIER AND AGE, not by animal. A UTILITY DEPOSIT MAY NEVER SETTLE AT ALL until the account closes, which can be years - that is not an overdue item and the report must not nag about it, so it needs a way to say 'held, not overdue' that is set deliberately and not by a timer.",
    "done": "2026-12-16"
+  },
+  {
+   "id": "t9",
+   "text": "Choose what a deposit that never settles becomes",
+   "state": "buildable",
+   "since": "2026-12-16",
+   "detail": "The report shows age only and writes nothing off. A (recommended): a card-governed 'Close deposit' action moving the balance to a real type, dated the day of the decision, with a reason. B: A plus a 'held, not overdue' mark for utility and rental deposits. C: nothing; they stay listed."
   }
  ],
  "mdocs": [
