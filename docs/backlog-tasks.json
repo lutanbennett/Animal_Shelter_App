@@ -3480,5 +3480,30 @@
    "since": "2026-12-16",
    "detail": "Raised by Lutan 2026-12-16: \"or is your question about someone who visits and scans a QR code\". MEASURED THE SAME DAY. src/app/r/[code]/page.tsx says it plainly in its own comment: a signed-in staff member is sent to the hub, and \"a visitor stays here and sees the resident's public card - photo, name, age, sex, temperament - for ANY resident, so a card never dead-ends on a sign-in page\" (decision of 2026-09-22). And the view behind it agrees: public_resident_cards (0391) is gated on `r.shelter_id = current_shelter_id()` AND NOTHING ELSE - no is_public_visible, no status filter; it RETURNS is_public_visible as a column rather than filtering on it. So 'only live ready-for-adoption residents are exposed publicly' describes /adopt, not /r. A visitor standing at a kennel can already see a card for a resident who is not listed for adoption. FIRST QUESTION, AND IT IS NOT RHETORICAL: is that still what we want? It was a deliberate choice for printed tags, and the argument for it is good - a tag on a fence that leads to a sign-in page is worse than useless. But it means is_public_visible = false does not hide a resident from a scan, which is not what that flag's name suggests. THEN THE DESIGN QUESTION: at the kennel the visitor is looking at the animal, so the useful page is this one, not an adoption listing - does it gain the story chapters #lifst is building, and if so which? The origin story is the obvious candidate and the most affecting thing to read while standing in front of her; the post-adoption chapters are meaningless there. Whatever is decided, keep /r/ short and keep it answering, which is the whole reason it exists."
   }
+ ],
+ "tapvw": [
+  {
+   "id": "t1",
+   "text": "Confirm the finding against PRODUCTION's live view before anything is built: is the text_approval mask really gone there?",
+   "state": "buildable",
+   "since": "2026-12-16",
+   "detail": "The finding above is read from migration files, which is a claim about what should be live, not a reading of what is. Ask production for the view's definition (a read-only check in scripts/lib/readonly-checks.mjs is the right home, alongside the others), and count the residents with text_approval = 'private_only' so the size is a number rather than an adjective. If the mask IS present on production, the files and the database disagree and THAT is the finding instead - a bigger one. Do not fix anything before this answers."
+  },
+  {
+   "id": "t2",
+   "text": "Restore the mask in a new migration if t1 confirms it, and cover it so a later view rewrite cannot drop it again.",
+   "state": "buildable",
+   "since": "2026-12-16",
+   "blockedBy": "tapvw.t1",
+   "detail": "The mechanism of the loss is worth fixing as well as the symptom: 0391 restated an OLDER definition 'column for column' in good faith while scoping the view by shelter, and carried the regression into 0512. A view rewritten from an earlier copy will lose any guard added in between, silently, every time. Cheapest guard: a check that asks the live view whether a private_only resident's bio comes back, run with the other production checks, so the next restatement is caught on the day it ships rather than months later."
+  },
+  {
+   "id": "t3",
+   "text": "Then do the review he actually asked for: walk the tap page field by field and say which are fit for a stranger.",
+   "state": "buildable",
+   "since": "2026-12-16",
+   "blockedBy": "tapvw.t1",
+   "detail": "The view hands the page: resident_code, name, thai_name, species, breed, sex, size, colour, is_desexed, estimated_age_years, age_estimated_on, intake_date, bio, temperament_notes, the profile photo (already gated on approval = public_ok and a non-medical folder), is_public_visible and the current status. Ask of each one what a stranger standing at a kennel should see - intake_date and is_desexed are the kind of thing that is obviously fine until somebody thinks about it, and current_status tells a visitor the animal is dead. Drive the page signed OUT with the browser rather than reasoning from the view, because the page may show less than the view allows, and the gap between the two is itself worth recording."
+  }
  ]
 }
