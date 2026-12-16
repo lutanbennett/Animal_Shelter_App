@@ -22,16 +22,18 @@ export type BillLine = {
   /** Expenses only (#bdsln step 7): empty when the bill names no supplier. */
   supplier?: string;
   vat?: number | null;
+  /** Expenses only (#bphfl t9): whether the bill has a payment slip. Null or absent where it cannot say (a vet visit, a totals row). */
+  paymentSlip?: boolean | null;
 };
 
 const HEADER = ["Date", "Date known to", "Parent type", "Type", "Recorded as", "Covers month", "Bills", "Amount (THB)", "Amount not in the total (THB)", "Note"];
 
 const money = (n: number | null) => (n === null ? "" : n.toFixed(2));
 
-/** `withSupplier` adds the Supplier and VAT columns at the end, so the columns before them keep their places. */
-export function billsCsv(lines: BillLine[], { withSupplier = false } = {}): string {
+/** `withSupplier` and `withSlip` add columns at the end, so the columns before them keep their places. */
+export function billsCsv(lines: BillLine[], { withSupplier = false, withSlip = false } = {}): string {
   return toCsv([
-    withSupplier ? [...HEADER, "Supplier", "VAT (THB)"] : HEADER,
+    [...HEADER, ...(withSupplier ? ["Supplier", "VAT (THB)"] : []), ...(withSlip ? ["Payment slip"] : [])],
     ...lines.map((l) => [
       l.date,
       l.datePrecision,
@@ -44,6 +46,7 @@ export function billsCsv(lines: BillLine[], { withSupplier = false } = {}): stri
       money(l.notInTotal),
       l.note,
       ...(withSupplier ? [l.supplier ?? "", money(l.vat ?? null)] : []),
+      ...(withSlip ? [l.paymentSlip == null ? "" : l.paymentSlip ? "yes" : "no"] : []),
     ]),
   ]);
 }

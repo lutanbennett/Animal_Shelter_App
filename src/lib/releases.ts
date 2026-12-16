@@ -76,6 +76,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "The Expenses download has a new last column, Payment slip, saying yes or no for each bill (blank for a vet visit cost, which is not a bill).", cards: ["view_expenses"] },
   { text: "New Medical emails page and card (given to no one yet): documents sent to a medical address will wait there for a person to say what each is and which resident it is about, then file it. This is the manual first version, and nothing is read off the document. Email delivery is not switched on yet.", admin: true },
   { text: "Expenses has a new list, Deposits not yet settled: each deposit from any supplier that later bills have not fully taken off, with its age, what has been settled and what is left.", cards: ["view_expenses"] },
   { text: "An old maintenance job bill is now voided, not deleted: it stops counting on the job and in Expenses, and its photos stay with it. A vet visit shows the pages of the bills that name it, on its edit page too.", cards: ["bills"] },
