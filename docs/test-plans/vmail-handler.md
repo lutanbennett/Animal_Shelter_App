@@ -101,7 +101,7 @@ gates: typecheck=0 lint=0 test=0 build=0
 
 ### On the deployed build
 
-- [x] Deployed to test: `node scripts/deploy.mjs --env test` ran (v0.57.2, version `4e3245fc`), with the Worker's `email()` handler and route; the Cloudflare rule `bills.test-shelter-2@lannacare.org` → `lanna-animal-care-test` exists
+- [x] Deployed to test: `node scripts/deploy.mjs --env test` ran (v0.57.2, version `4e3245fc`), with the Worker's `email()` handler and route; the temporary Cloudflare rules were removed after the proof
 - [ ] Smoke-tested on `test.lannacare.org` — pending: real message, see section 4
 - [ ] **Timezone-sensitive behaviour proved** — n/a: the card shows the message's own Date header; nothing derives "today" for logic except the Drive folder month, which follows the existing bills upload
 - [ ] **Boundary or banding change** — n/a: the 16 MB and 20 KB limits are asserted in unit tests at both sides
