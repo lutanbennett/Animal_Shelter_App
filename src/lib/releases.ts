@@ -76,14 +76,22 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
-  { text: "A bill can now carry a payment slip (a bank or PromptPay screenshot) as well as its tax receipt. On the Bills page, press Add a payment slip under the bill. Slips are listed apart from the receipt, never count as a receipt, and Expenses says Payment slip filed on a bill that has a slip but no receipt.", cards: ["bills"] },
-  { text: "Settings, Suppliers: choosing a kind of bill now lists only the suppliers set to that kind (or a group it sits in or under). A new \"No kind set\" choice lists the suppliers with no kind yet, and the note saying they appear under every kind is gone. What a supplier may be billed for is unchanged. The new Thai wording has not been read by a Thai speaker.", cards: ["suppliers"] },
-  { text: "A vet visit now shows the invoice pages filed on its bill to anyone who can open the visit, even without access to Bills. They see the pages only: no amounts, and no other bill.", cards: ["view_medical"] },
-  { text: "The two Bills pages in the menu now say what they are: \"Bills\" is the one screen for entering and listing every bill, and \"Utility costs by month\" is the monthly utility report. Settings, Bills, Kinds now says that ticking a group covers every kind beneath it, including kinds added later. Nothing behaves differently. The new Thai wording has not been read by a Thai speaker.", cards: ["bills"] },
 ];
 
 /** Newest first. */
 export const releases: Release[] = [
+  {
+    version: "0.57.3",
+    date: "2026-12-16",
+    title: "A payment slip on a bill, suppliers filtered by kind, and a vet visit that shows its invoice pages",
+    major: false,
+    notes: [
+      { text: "A bill can now carry a payment slip (a bank or PromptPay screenshot) as well as its tax receipt. On the Bills page, press Add a payment slip under the bill. Slips are listed apart from the receipt, never count as a receipt, and Expenses says Payment slip filed on a bill that has a slip but no receipt.", cards: ["bills"] },
+      { text: "Settings, Suppliers: choosing a kind of bill now lists only the suppliers set to that kind (or a group it sits in or under). A new \"No kind set\" choice lists the suppliers with no kind yet, and the note saying they appear under every kind is gone. What a supplier may be billed for is unchanged. The new Thai wording has not been read by a Thai speaker.", cards: ["suppliers"] },
+      { text: "A vet visit now shows the invoice pages filed on its bill to anyone who can open the visit, even without access to Bills. They see the pages only: no amounts, and no other bill.", cards: ["view_medical"] },
+      { text: "The two Bills pages in the menu now say what they are: \"Bills\" is the one screen for entering and listing every bill, and \"Utility costs by month\" is the monthly utility report. Settings, Bills, Kinds now says that ticking a group covers every kind beneath it, including kinds added later. Nothing behaves differently. The new Thai wording has not been read by a Thai speaker.", cards: ["bills"] },
+    ],
+  },
   {
     version: "0.57.2",
     date: "2026-12-14",
