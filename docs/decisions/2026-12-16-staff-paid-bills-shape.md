@@ -1,6 +1,6 @@
-# Staff pay a bill and claim it back: the shape, and six one-word questions
+# Staff pay a bill and claim it back: the shape, and six answers
 
-`#stexp` t1. **Design only; nothing is built.** Answer each question with the letter. The recommendations are A on 1 to 5 and B on 6.
+`#stexp` t1. **Design only; nothing is built.** All six are answered.
 
 ## Answered so far (2026-12-16)
 
@@ -9,7 +9,9 @@
 - **2, bill state: A, worked out, never typed.**
 - **5, the screen:** Lutan: *"A, when transferring money to someone the payer would load up the transfer receipt, select the payee and then tick the related bills that are being reimbursed"*. So the repayment is made in that order: transfer slip, payee, bills. The slip first is also document-first: a later reader could fill the date, amount and payee from it. No monthly statement was asked for.
 - **3, part payment: A, whole bills only.** Lutan: *"A, whole bills only"*.
-- **4: not yet answered.**
+- **4, a settled bill: A.** Lutan: *"A, refuse until the repayment is undone"*.
+
+**Nothing left to decide; buildable now.** The options below are kept as what was offered.
 
 ## Settled, not a question
 
