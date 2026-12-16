@@ -117,16 +117,14 @@ export const ACTIVITIES = [
   { key: "translations.propose", kind: "yesno", area: "management", sort: 74, requires: [], probes: [] },
   // 0302: correct a resident's intake date, moving the dates the intake stamped with it. Sort 75, after 74, for the reason above.
   { key: "resident.correct_intake_date", kind: "yesno", area: "residents", sort: 75, requires: [], probes: [] },
-  { key: "bills.utilities", kind: "yesno", area: "maintenance", sort: 76, requires: [], probes: [] },
-  { key: "bills.general", kind: "yesno", area: "maintenance", sort: 77, requires: [], probes: [] },
   { key: "bills.sites", kind: "yesno", area: "maintenance", sort: 78, requires: [], probes: [] },
-  // 0526 (#bdsln): the one Bills activity, for bills and bill_lines and save_bill(). The older bill activities retire in the programme's step 9.
+  // 0526 (#bdsln): the one Bills activity, for bills and bill_lines and save_bill(). It replaced the three older bill activities (0551).
   { key: "bills.all", kind: "yesno", area: "maintenance", sort: 104, requires: [], probes: [] },
   // 0529 (#bdsln step 3): record a receipt for review. It writes bills_inbox only.
   { key: "bills.record", kind: "yesno", area: "maintenance", sort: 105, requires: [], probes: [] },
   // 0547 (#mdocs): sort the emailed medical documents. Card medical_triage.
   { key: "medical.triage", kind: "yesno", area: "medical", sort: 106, requires: [], probes: [] },
-  // 0520 (#bedit): change or void a filed bill. The update policies on utility_bills and general_bills ask it besides their own activity.
+  // 0520 (#bedit): change or void a filed bill. The update policy on bills asks it besides bills.all.
   { key: "bills.correct", kind: "yesno", area: "maintenance", sort: 99, requires: [], probes: [] },
   // 0312: run a fundraising event (its own table, apart from appeals and projects). Sort 79, after 78, for the reason above.
   { key: "events.run", kind: "yesno", area: "management", sort: 79, requires: [], probes: [] },
@@ -163,7 +161,6 @@ export const ACTIVITIES = [
   { key: "community.outings", kind: "level", area: "projects", sort: 59, requires: [], probes: [] },
   { key: "donation.receipt", kind: "yesno", area: "management", sort: 60, requires: [], probes: [] },
   { key: "maintenance.delete", kind: "yesno", area: "maintenance", sort: 61, requires: [], probes: [] },
-  { key: "maintenance.bills", kind: "yesno", area: "maintenance", sort: 62, requires: [], probes: [] },
   { key: "appeal.run", kind: "yesno", area: "management", sort: 63, requires: [], probes: [] },
   { key: "appeal.medical_photo", kind: "yesno", area: "management", sort: 64, requires: [], probes: [] },
   { key: "photos.shelter_add", kind: "yesno", area: "photos", sort: 65, requires: [], probes: [] },

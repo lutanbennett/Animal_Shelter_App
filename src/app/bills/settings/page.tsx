@@ -58,7 +58,7 @@ export default async function BillsSettingsPage() {
     spendByBranch.set(loc, { count: cur.count + 1, total: cur.total + Number(l.amount ?? 0) });
   }
   const suburbSpend: SuburbSpend[] = branchRows.filter((b) => b.suburb).map((b) => ({ id: b.id, suburb: b.suburb!, label: b.label, count: spendByBranch.get(b.id)?.count ?? 0, total: spendByBranch.get(b.id)?.total ?? 0 }));
-  const spendSources = { utilities: readsBills, general: readsBills };
+  const spendSources = readsBills;
 
   const premisesRows: PremisesRow[] = (premises.data ?? []).map((p) => ({ id: p.id, name: p.name, note: p.note ?? "", archived: p.archived_at != null }));
   const kindRows: KindRow[] = (kinds.data ?? []).map((k) => ({ id: k.id, key: k.key, label: k.label, parentId: k.parent_id, sort: k.sort, vatRule: k.vat_rule, archived: k.archived_at != null }));

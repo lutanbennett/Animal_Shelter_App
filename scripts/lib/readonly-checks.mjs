@@ -580,12 +580,12 @@ export const CHECKS = {
                   'total', coalesce(sum(v.cost), 0)) as x
                 from clinics c left join clinic_visits v on v.clinic_id = c.id
                group by c.id, c.name) y),
-        'vetBills', (select count(*) from general_bills b join bill_kinds k on k.id = b.kind_id where k.key = 'vet_appointment'))`,
+        'vetBills', (select count(distinct l.bill_id) from bill_lines l join bill_kinds k on k.id = l.kind_id where k.key = 'vet_appointment' and l.clinic_visit_id is null))`,
     render: (r) => [
       `${r.visits} clinic visit(s); ${r.withCost} carry a cost, totalling ${Number(r.total).toLocaleString()} THB${r.first ? ` (${r.first} to ${r.last})` : ""}`,
       ...r.byClinic.map((c) => `  ${c.name}: ${c.visits} visit(s), ${c.withCost} with a cost, ${Number(c.total).toLocaleString()} THB`),
       r.withCost
-        ? `${r.vetBills} general bill(s) of kind vet_appointment exist separately. NOTHING links the two sets: an invoice can be in both.`
+        ? `${r.vetBills} bill(s) have a vet_appointment line naming no visit: an invoice can be both there and typed on a visit.`
         : "No visit carries a cost, so there is only one set of books today.",
     ],
   },

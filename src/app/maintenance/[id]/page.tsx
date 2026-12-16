@@ -24,8 +24,8 @@ export default async function MaintenanceJobPage(props: PageProps<"/maintenance/
   ]);
   if (!job) notFound();
 
-  // Amounts are read for a Bills card holder (bills.all) or maintenance.bills, the old job bills' activity.
-  const canSeeBills = can(perms, "bills.all") || can(perms, "maintenance.bills");
+  // Amounts are read for a Bills card holder (bills.all).
+  const canSeeBills = can(perms, "bills.all");
   // A card is recorded by someone who may record; a Bills card holder sees every one waiting.
   const canSeeCards = can(perms, "bills.all") || can(perms, "bills.record");
   const [{ bills, cost }, cards] = await Promise.all([
@@ -44,7 +44,6 @@ export default async function MaintenanceJobPage(props: PageProps<"/maintenance/
       canDelete={can(perms, "maintenance.delete")}
       canEnterBill={can(perms, "bills.all")}
       canRecordBill={can(perms, "bills.record")}
-      canDeleteOldBill={can(perms, "maintenance.bills")}
       canCorrectBill={can(perms, "bills.correct")}
       bills={bills}
       cost={cost}

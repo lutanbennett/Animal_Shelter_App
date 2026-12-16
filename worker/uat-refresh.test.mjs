@@ -64,7 +64,7 @@ test("REFUSES rows that did not pass through the scrub, at the check and at the 
 });
 
 test("login rules: a column that cannot be empty takes UAT's Admin, and refuses when UAT has none; an assignee table carries nothing", () => {
-  const bills = entryFor("general_bills");
+  const bills = entryFor("meter_readings");
   assert.equal(prepareRows(bills, [{ id: 1, added_by: "prod-user", voided_by: "prod-user" }], { standIn: "uat-admin" }).rows[0].added_by, "uat-admin");
   assert.throws(() => prepareRows(bills, [{ id: 1, added_by: "prod-user" }], { standIn: null }), /no Admin login to stand in/);
   assert.equal(prepareRows(entryFor("maintenance_assignees"), [{ maintenance_id: 1, user_id: "prod-user" }]).rows.length, 0);

@@ -17,19 +17,15 @@ const all = [
 ];
 const keys = (p) => kindsFor(p, all).map((x) => x.key);
 
-test("a login holding only bills.general is offered every kind that files as a general bill, food and medicine included", () => {
-  assert.deepEqual(keys(perms({ "bills.general": 2 })), ["vet_appointment", "food", "medicine", "maintenance", "materials", "cleaning_products", "other", "annual_fees"]);
+test("a login holding bills.all is offered every kind that is not archived, utility types included", () => {
+  assert.equal(keys(perms({ "bills.all": 2 })).length, all.length - 1);
 });
 
 test("a login holding only stock.delivery is still offered the kinds attached to a delivery", () => {
   assert.deepEqual(keys(perms({ "stock.delivery": 2 })), ["food", "medicine"]);
 });
 
-test("a login holding only bills.utilities is offered Utilities and its types, nothing else", () => {
-  assert.deepEqual(keys(perms({ "bills.utilities": 2 })), ["utilities", "utility_water"]);
-});
-
-test("a login holding neither new bill card, nor any older one, is offered no kind at all", () => {
+test("a login holding no bill or attaching activity is offered no kind at all", () => {
   assert.deepEqual(keys(perms({ "bills.sites": 2 })), []);
   assert.deepEqual(keys(perms({})), []);
   assert.deepEqual(keys(null), []);

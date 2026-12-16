@@ -60,7 +60,7 @@ for (const d of DEEP) if (!proved(d.file, d.needle)) stale.push(`deep ${d.page}:
 const OUTSIDE = [
   { path: "/residents", open: (p) => can(p, "resident.record", "read") },
   { path: "/my", open: (p) => can(p, "recurring.do_own") },
-  { path: "/bills", open: (p) => can(p, "maintenance.bills") },
+  { path: "/bills", open: (p) => can(p, "bills.all") },
   { path: "/assistant", open: (p) => can(p, "assistant.ask") },
   { path: "/manual", open: (p) => can(p, "resident.record", "read") },
   { path: "/releases", open: (p) => can(p, "resident.record", "read") },
