@@ -953,6 +953,11 @@
     "note": "The check reads migration files from this number on; everything before it was inventoried from the LIVE database on 2026-10-25 (see the decision file). A new policy that does not call has_permission() or is_admin(), a new security definer function that does not call has_permission(), is_admin() or role_can(), a read of a retired role column, or a grant to anon/public must be declared here with a reason, or become a card.",
     "declared": [
       {
+        "migration": "0552_menu_flag_in_my_permissions.sql",
+        "item": "function public.my_permissions definer",
+        "reason": "Re-declared only to add show_menu (menu or tiles, layout only) to the answer about the caller's own roles (#mpmnu). Cells, is_admin and who may call it are unchanged; it grants nothing. docs/decisions/2026-12-16-menu-flag-round-trip.md"
+      },
+      {
         "migration": "0512_views_expose_labels.sql",
         "item": "function public.my_permissions definer",
         "reason": "0512 only appends a labels column to views anon already read, and my_permissions() returns role.labels beside role.name_th; nothing newly granted or decided, and the deciding half of my_permissions() is unchanged. There is no card for a visitor reading the public website. docs/decisions/2026-12-10-views-expose-labels.md"
