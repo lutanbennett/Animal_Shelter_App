@@ -3022,10 +3022,9 @@
  "mgdft": [
   {
    "id": "t1",
-   "text": "Redeploy the PI's test clone from main: the Worker is already done, so this is what the Settings page still needs.",
-   "state": "buildable",
-   "since": "2026-12-16",
-   "detail": "The Worker was deployed from main on 2026-12-16 at 12:50 UTC and the alert mail went green on the next tick - the mail runs in the Worker (worker/index.mjs 229). The PAGE is served by the Pi (x-lanna-served-by: pi, sha 1241a325) and is still red. The Pi step is `cd ~/Animal_Shelter_App_test && ./scripts/pi/deploy-pi.sh --env test` over ssh (docs/pi-hosting.md 151-168). Test deploys are Claude's (2026-11-28)."
+   "text": "DONE 2026-12-16: the Pi's test clone deployed from main, and the page agrees with the mail again.",
+   "done": "2026-12-16",
+   "detail": "deploy-pi.sh --env test run over Meshnet at 13:17 UTC: built into .next.new, swapped, lanna-care-test restarted, its own probe reported 'serving 0.57.3 as expected' and the asset check passed. Read back: test.lannacare.org and cooperjaidee-test.lannacare.org both answer sha b6b9d9371 (was 1241a325), and the migrations check on the Pi-served page is ok at 13:20 UTC. The clone had been reporting branch 'main' while reset to 1241a3258, which is why nothing looked wrong on it."
   },
   {
    "id": "t2",
