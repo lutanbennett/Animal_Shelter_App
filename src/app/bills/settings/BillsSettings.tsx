@@ -55,7 +55,7 @@ function useRun() {
 
 type Tab = "premises" | "accounts" | "match" | "suburb" | "kinds";
 
-export function BillsSettings({ premises, accounts, kinds, branches, suburbSpend, spendSources }: { premises: PremisesRow[]; accounts: AccountRow[]; kinds: KindRow[]; branches: BranchOption[]; suburbSpend: SuburbSpend[]; spendSources: { utilities: boolean; general: boolean } }) {
+export function BillsSettings({ premises, accounts, kinds, branches, suburbSpend, spendSources }: { premises: PremisesRow[]; accounts: AccountRow[]; kinds: KindRow[]; branches: BranchOption[]; suburbSpend: SuburbSpend[]; spendSources: boolean }) {
   const { t } = useI18n();
   const s = t.bills.settings;
   const [tab, setTab] = useState<Tab>("premises");
@@ -92,7 +92,7 @@ export function BillsSettings({ premises, accounts, kinds, branches, suburbSpend
 }
 
 /** What we buy in one suburb: pick a suburb, see its branches with the bills filed on them (count and total). */
-function BySuburb({ rows, sources }: { rows: SuburbSpend[]; sources: { utilities: boolean; general: boolean } }) {
+function BySuburb({ rows, sources }: { rows: SuburbSpend[]; sources: boolean }) {
   const { t } = useI18n();
   const s = t.bills.settings.suburb;
   const suburbs = [...new Set(rows.map((r) => r.suburb))].sort((a, b) => a.localeCompare(b));
@@ -119,7 +119,7 @@ function BySuburb({ rows, sources }: { rows: SuburbSpend[]; sources: { utilities
           </select>
         </label>
       )}
-      {!sources.utilities && !sources.general && <p className="text-sm text-muted">{s.noAccess}</p>}
+      {!sources && <p className="text-sm text-muted">{s.noAccess}</p>}
       {pick && (
         <div className="overflow-x-auto rounded border border-border">
           <table className="w-full text-left text-sm">

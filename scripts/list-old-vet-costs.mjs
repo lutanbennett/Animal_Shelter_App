@@ -1,6 +1,6 @@
 // exit-ok: its only process.exit is a top-level usage check before the fetch
 // READ ONLY. Lists the vet money still held the old way, to be re-entered by hand as bills (#bdsln step 6):
-// clinic visits with a typed cost and no standing bill line, and vet-type rows in general_bills.
+// clinic visits with a typed cost and no standing bill line.
 // Usage: node scripts/list-old-vet-costs.mjs --env test|uat|production
 import { loadEnv, projectRef } from "./lib/env.mjs";
 import { wrongDatabase } from "./lib/target-db.mjs";
@@ -33,12 +33,5 @@ const visits = await rows(`
      and not exists (select 1 from bill_lines l join bills b on b.id = l.bill_id
                       where l.clinic_visit_id = v.id and l.amount is not null and b.voided_at is null)
    order by 1, 3, 2`);
-const bills = await rows(`
-  select s.key as shelter, g.bill_date::text as day, g.amount, g.note
-    from general_bills g join bill_kinds k on k.id = g.kind_id join shelters s on s.id = g.shelter_id
-   where k.key = 'vet_appointment' and g.voided_at is null
-   order by 1, 2`);
 console.log(`Visits with a typed cost and no bill line: ${visits.length}`);
 if (visits.length) console.table(visits);
-console.log(`Old vet bills (general_bills): ${bills.length}`);
-if (bills.length) console.table(bills);

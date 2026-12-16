@@ -20,12 +20,6 @@ const write = (t: Dictionary): WriteMessages => ({
 
 export type BillDetails = { amount: string; date: string; note: string };
 
-/** Old job bills only (maintenance_bills): the activity their delete policy asks. */
-async function mayBill(): Promise<boolean> {
-  const perms = await loadPermissions();
-  return !!perms && can(perms, "maintenance.bills");
-}
-
 function revalidate(jobId: string) {
   revalidatePath(`/maintenance/${jobId}`);
   revalidatePath("/maintenance");
@@ -46,6 +40,8 @@ export async function addJobBill(jobId: string, input: BillDetails, requestId: s
     write(t),
     { id: requestId, action: "maintenance.addJobBill", db: await createClient() },
     async () => {
+      const perms = await loadPermissions();
+      if (!perms || !can(perms, "bills.all")) return { ok: false, error: e.notAuthorized };
       if (!/^\d{4}-\d{2}-\d{2}$/.test(input.date) || Number.isNaN(Date.parse(input.date))) return { ok: false, error: e.dateRequired };
       const supabase = await createClient();
       const { data: kind } = await supabase.from("bill_kinds").select("id").eq("key", "maintenance").maybeSingle<{ id: string }>();
@@ -60,33 +56,6 @@ export async function addJobBill(jobId: string, input: BillDetails, requestId: s
       if (!result.ok) return result;
       revalidate(jobId);
       return { ok: true, billId: result.id };
-    },
-  );
-}
-
-/**
- * Voids an old job bill (maintenance_bills). Nothing is deleted: the row and its photos stay, owned by the bill, and are no longer
- * counted or shown (#bphfl t8, 0546). The same activity the old delete asked; the database function asks it again.
- */
-export async function voidJobBill(jobId: string, billId: string, requestId: string | null): Promise<ActionResult> {
-  const { t } = await getT();
-  const e = t.maintenance.bills.errors;
-  return runWriteAction(
-    "maintenance.voidJobBill",
-    write(t),
-    { id: requestId, action: "maintenance.voidJobBill", db: await createClient() },
-    async () => {
-      if (!(await mayBill())) return { ok: false, error: e.notAuthorized };
-      const supabase = await createClient();
-      const { data, error } = await supabase.rpc("void_maintenance_bill", {
-        p_job: jobId,
-        p_bill: billId,
-        p_reason: "Voided from the maintenance job",
-      });
-      if (error) return { ok: false, error: e.failed };
-      if (!data) return { ok: false, error: e.gone };
-      revalidate(jobId);
-      return { ok: true };
     },
   );
 }

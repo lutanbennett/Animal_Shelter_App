@@ -2310,18 +2310,17 @@
   },
   {
    "id": "t11",
-   "state": "buildable",
    "since": "2026-12-13",
    "text": "Step 9: count what is left in the old bill tables on production (read-only), then drop them, the old activities and the dead checks",
-   "detail": "Row 9 of the build order in docs/decisions/2026-12-12-one-bill-path-layout.md. It had no task: steps 1-8 were ticked on 2026-12-13, so without this the story would read as finished after Lutan's by-hand pass. Carries a migration. Wait for t9: the by-hand pass re-enters the old vet costs as bills, and the count must show nothing is left behind before anything is dropped. Production is at 0535 with everything applied (read 2026-12-13 after release 0.57.0)."
+   "detail": "Row 9 of the build order in docs/decisions/2026-12-12-one-bill-path-layout.md. It had no task: steps 1-8 were ticked on 2026-12-13, so without this the story would read as finished after Lutan's by-hand pass. Carries a migration. Wait for t9: the by-hand pass re-enters the old vet costs as bills, and the count must show nothing is left behind before anything is dropped. Production is at 0535 with everything applied (read 2026-12-13 after release 0.57.0).",
+   "done": "2026-12-16"
   },
   {
    "id": "t10",
-   "state": "buildable",
    "since": "2026-12-13",
-   "blockedBy": "bdsln.t11",
    "text": "A Correct bills holder cannot see the photos on an old job bill",
-   "detail": "Reported by the bill-maintenance stream (planner handover, edition 794). Goes with step 9: once the old tables are dropped, check whether the photo read still asks something Correct bills does not grant, and fix it by card, never by role."
+   "detail": "Reported by the bill-maintenance stream (planner handover, edition 794). Goes with step 9: once the old tables are dropped, check whether the photo read still asks something Correct bills does not grant, and fix it by card, never by role.",
+   "done": "2026-12-16"
   },
   {
    "id": "t12",
@@ -2349,6 +2348,18 @@
    "since": "2026-12-14",
    "text": "The handful of inpatient hospital stays, if Lutan wants them: a pair of placements plus the bill",
    "detail": "SPLIT OUT OF t9 ON 2026-12-14 so it stops blocking step 9, which never depended on it. 'MAY' IS HIS WORD AND IS KEPT: 2026-12-13, 'Yes I may manually go through and put these in along with the handful of inpatient records (hospital)' - an intention he stated, not a commitment, and nobody should chase him on it. WHAT IT IS: an animal admitted to a hospital rather than seen and sent home. THIS IS NOT A CLINIC VISIT AND NOT AN 11AM APPOINTMENT - the app's shape for a stay is a PAIR OF PLACEMENTS, SendToHospital and ReturnFromHospital (0001:120-128), plus the bill. He calls them 'a handful', so it is small. IT IS GENUINELY HIS HANDS, unlike the rest of the old t9: there is no document to read them off and no script to write them, so this is typing on production. WORTH KNOWING BEFORE STARTING: the bills upload will not create these either (#blimp), so nothing else will fill the gap. If he decides against it, tick this with that recorded rather than leaving it open."
+  },
+  {
+   "id": "t16",
+   "state": "buildable",
+   "since": "2026-12-16",
+   "text": "Planner: run node scripts/count-old-bill-rows.mjs on production and UAT before the release that applies 0551; it must say 0"
+  },
+  {
+   "id": "t17",
+   "state": "buildable",
+   "since": "2026-12-16",
+   "text": "Retire the old money columns still read by the expense report (delivery amount, receipt cost, visit cost), after counting what they hold on production"
   }
  ],
  "regst": [
@@ -2744,8 +2755,8 @@
    "id": "t2",
    "state": "buildable",
    "since": "2026-12-14",
-   "text": "Settle the shape: what is created, what is proposed for approval, and what happens when only one document arrives",
-   "detail": "Options with a recommendation, answerable in single words. (1) NOTHING IS CREATED SILENTLY. A prescription is a medication record for a living animal; a wrong dose read off a photograph is the one failure in this whole backlog that could hurt something. Recommended: the reading PROPOSES, a person confirms, and the proposal shows the sentence it came from so the confirmation is a real check rather than a tick. (2) THE TWO DOCUMENTS ARRIVE SEPARATELY AND IN EITHER ORDER - the invoice at the counter, the report later, or the other way round. Same rule as #obvst t2: whichever arrives second attaches to what the first produced, and neither creates a duplicate. (3) mg/kg NEEDS A WEIGHT. Decide what happens when the animal has no recent weight: refuse, ask, or record the prescription in mg/kg as written and leave the tablet count to the person. Recommended: the last - it keeps the record faithful to the doctor's words. (4) STOCK. The invoice line is the arrival; the prescription is the consumption, which medication_forecast already counts. Do not create an arrival for a drug the invoice does not show (owner-supplied), and do not count a drug twice when a bill line and a stock receipt describe the same tablets - see #bdsln. (5) WHAT ABOUT A DRUG THE SHELTER ALREADY HAS? A take-home prescription and a shelf item may be the same medication row; say whether the arrival tops up the same stock. FIGURES FROM t1 (2026-12-16): recommendation (1) holds - every line that needed a person needed one for meaning (shorthand PB/pexion, ongoing vs new, mg/kg needing a weight, owner-supplied), not for legibility. A missing end date means an ongoing course, which is itself a decision to make. The same Rx can print twice in one report, so creation must be idempotent. Only typed text was measured; a photograph is t3."
+   "text": "Answer the seven one-word options for reading prescriptions from the paperwork (written: docs/decisions/2026-12-16-prescription-capture-shape.md)",
+   "detail": "Options written 2026-12-16. Recommended answer: 1 Propose, 2 Ask, 3 Ongoing, 4 Replace, 5 Nothing, 6 Same, 7 Pick. 1 does a reading create a prescription itself (Propose/Auto); 2 a mg/kg dose (Ask for tablets/Blank/Refuse); 3 no end date (Ongoing/Ask); 4 Adjust to a running course (Replace/Edit); 5 only one document arrives (Nothing/Remind); 6 take-home drug the shelter stocks (Same/Separate); 7 unmatched drug name (Pick/Create). Settled without a question: the invoice only makes a stock arrival and the report only a prescription, so either order works; a repeat is shown as already recorded."
   },
   {
    "id": "t3",
@@ -2753,6 +2764,27 @@
    "state": "person",
    "since": "2026-12-16",
    "detail": "t1 found no photographed report: Angsumalin's PNG is a 1x1 placeholder. A phone photograph is the expected normal case and a different reading problem from the typed referral PDF, and it is unmeasured. Needs a real one uploaded to a resident's Medical folder; then read it as t1 did (Rx present, drug/dose/frequency/duration, what a person would fix). Not a model run: do not load a local model while the PC is building."
+  },
+  {
+   "id": "t4",
+   "text": "Schema half: on prescriptions, keep the source attachment, the source sentence and the values as read",
+   "state": "buildable",
+   "since": "2026-12-16",
+   "blockedBy": "rxcap.t2"
+  },
+  {
+   "id": "t5",
+   "text": "App half, no model needed: add a prescription from the report on the clinic visit, with duplicate and running-course checks, and show add-new-medication only with stock.medications",
+   "state": "buildable",
+   "since": "2026-12-16",
+   "blockedBy": "rxcap.t4"
+  },
+  {
+   "id": "t6",
+   "text": "Have the reading fill that same form from the report",
+   "state": "buildable",
+   "since": "2026-12-16",
+   "blockedBy": "z04wr"
   }
  ],
  "upsfl": [

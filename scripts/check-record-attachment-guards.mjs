@@ -13,15 +13,13 @@ if (ref !== "qxkmhwybjggxvsfxsxbd") throw new Error(`refusing: ${ref} is not the
 const sql = `
 begin;
 create temp table who (who text primary key, uid uuid);
-insert into who values ('pics', gen_random_uuid()), ('util', gen_random_uuid()), ('gen', gen_random_uuid()), ('none', gen_random_uuid());
+insert into who values ('pics', gen_random_uuid()), ('none', gen_random_uuid());
 insert into auth.users (id, instance_id, aud, role, email, raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
 select uid, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
        'harness-0306-' || who || '@example.invalid', '{}'::jsonb, '{}'::jsonb, now(), now() from who;
-insert into roles (key, name, kind) values ('h0306_pics', 'h', 'custom'), ('h0306_util', 'h', 'custom'), ('h0306_gen', 'h', 'custom'), ('h0306_none', 'h', 'custom');
+insert into roles (key, name, kind) values ('h0306_pics', 'h', 'custom'), ('h0306_none', 'h', 'custom');
 insert into role_permissions (role_id, activity, level)
   select r.id, a, 2 from roles r, (values ('photos.resident_add'), ('photos.resident_manage'), ('photos.resident_publish'), ('resident.record')) v(a) where r.key = 'h0306_pics';
-insert into role_permissions (role_id, activity, level) select id, 'bills.utilities', 2 from roles where key = 'h0306_util';
-insert into role_permissions (role_id, activity, level) select id, 'bills.general', 2 from roles where key = 'h0306_gen';
 insert into role_permissions (role_id, activity, level) select id, 'maintenance.photos', 2 from roles where key = 'h0306_none';
 insert into user_roles (user_id, role_id)
   select w.uid, r.id from who w join roles r on r.key = 'h0306_' || w.who;
@@ -76,36 +74,16 @@ begin
   reset role;
   v_report := v_report || ' | B5 unknown kind refused';
 
-  -- C bill owner types: accepted with the card's activity, refused without it
-  perform set_config('request.jwt.claims', json_build_object('sub', (select uid from who where who = 'util'), 'role', 'authenticated')::text, true);
-  set local role authenticated;
-  perform record_attachment(p_owner_type => 'utility_bill', p_owner_id => gen_random_uuid(), p_drive_file_id => 'h0306-u1', p_file_name => 'b.jpg');
-  begin
-    perform record_attachment(p_owner_type => 'general_bill', p_owner_id => gen_random_uuid(), p_drive_file_id => 'h0306-g0', p_file_name => 'b.jpg');
-    reset role; raise exception 'C2 utilities login added a general bill';
-  exception when sqlstate 'P0001' then if sqlerrm not like 'Not authorized%' then raise; end if;
-  end;
-  reset role;
-  perform set_config('request.jwt.claims', json_build_object('sub', (select uid from who where who = 'gen'), 'role', 'authenticated')::text, true);
-  set local role authenticated;
-  perform record_attachment(p_owner_type => 'general_bill', p_owner_id => gen_random_uuid(), p_drive_file_id => 'h0306-g1', p_file_name => 'b.jpg');
-  begin
-    perform record_attachment(p_owner_type => 'utility_bill', p_owner_id => gen_random_uuid(), p_drive_file_id => 'h0306-u0', p_file_name => 'b.jpg');
-    reset role; raise exception 'C4 general login added a utility bill';
-  exception when sqlstate 'P0001' then if sqlerrm not like 'Not authorized%' then raise; end if;
-  end;
-  reset role;
+  -- C bill owner type: refused without bills.all
   perform set_config('request.jwt.claims', json_build_object('sub', (select uid from who where who = 'none'), 'role', 'authenticated')::text, true);
   set local role authenticated;
-  foreach v_prof in array array['utility_bill', 'general_bill'] loop
-    begin
-      perform record_attachment(p_owner_type => v_prof::attachment_owner_type, p_owner_id => gen_random_uuid(), p_drive_file_id => 'h0306-n', p_file_name => 'b.jpg');
-      reset role; raise exception 'C5 login with neither card added a %', v_prof;
-    exception when sqlstate 'P0001' then if sqlerrm not like 'Not authorized%' then raise; end if;
-    end;
-  end loop;
+  begin
+    perform record_attachment(p_owner_type => 'bill', p_owner_id => gen_random_uuid(), p_drive_file_id => 'h0306-n', p_file_name => 'b.jpg');
+    reset role; raise exception 'C login without bills.all added a bill page';
+  exception when sqlstate 'P0001' then if sqlerrm = 'C login without bills.all added a bill page' then raise; end if;
+  end;
   reset role;
-  v_report := v_report || ' | C utility_bill accepted only with bills.utilities, general_bill only with bills.general, neither card refused both';
+  v_report := v_report || ' | C a bill page is refused without bills.all';
 
 
   -- D (0313) the other two routes to the profile picture. Rows are filed as the owner, then the login acts on them.

@@ -331,15 +331,17 @@ begin
     insert into foundation_documents (category, title, note, drive_file_id, file_name, content_type)
     values ('minutes', 'ZZ fixture paper', 'A fixture, not a real paper.', 'zz-fixture-paper', 'ZZ fixture paper.pdf', 'application/pdf');
   end if;
-  select id into v_bill from general_bills where note = 'ZZ fixture general bill' limit 1;
+  select id into v_bill from bills where note = 'ZZ fixture general bill' limit 1;
   if v_bill is null then
-    insert into general_bills (kind_id, bill_date, amount, note, added_by)
-    values ((select id from bill_kinds where archived_at is null order by key limit 1), current_date - 1, 321, 'ZZ fixture general bill', v_taker)
+    insert into bills (bill_date, amount, note, added_by)
+    values (current_date - 1, 321, 'ZZ fixture general bill', v_taker)
     returning id into v_bill;
+    insert into bill_lines (bill_id, kind_id, amount)
+    values (v_bill, (select id from bill_kinds where archived_at is null and behaviour = 'general' order by key limit 1), 321);
   end if;
-  if not exists (select 1 from attachments where owner_type = 'general_bill' and owner_id = v_bill) then
+  if not exists (select 1 from attachments where owner_type = 'bill' and owner_id = v_bill) then
     insert into attachments (owner_type, owner_id, sub_folder, drive_file_id, file_name, uploaded_by, media_kind)
-    values ('general_bill', v_bill, 'Bills', 'zz-fixture-receipt', 'ZZ fixture receipt.jpg', v_taker, 'photo');
+    values ('bill', v_bill, 'Bills', 'zz-fixture-receipt', 'ZZ fixture receipt.jpg', v_taker, 'photo');
   end if;
 
   -- ---------------------------------------------------------------------
@@ -418,8 +420,8 @@ begin
   delete from bills_inbox where note like 'ZZ fixture bill %';
   delete from maintenance where title = 'ZZ fixture bill job';
   delete from foundation_documents where title = 'ZZ fixture paper';
-  delete from attachments where owner_type = 'general_bill' and owner_id in (select id from general_bills where note = 'ZZ fixture general bill');
-  delete from general_bills where note = 'ZZ fixture general bill';
+  delete from attachments where owner_type = 'bill' and owner_id in (select id from bills where note = 'ZZ fixture general bill');
+  delete from bills where note = 'ZZ fixture general bill';
   delete from contacts where name = 'ZZ fixture friend';
   delete from recurring_job_occurrence_assignees where job_id in (select id from recurring_jobs where title = 'ZZ fixture daily job');
   delete from recurring_job_occurrences where job_id in (select id from recurring_jobs where title = 'ZZ fixture daily job');

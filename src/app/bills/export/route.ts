@@ -61,7 +61,7 @@ export async function GET(request: Request) {
         datePrecision: precision,
         parentType: labelPath(tree, r.kind_id).slice(0, -1).join(" › "),
         type: k?.label ?? "",
-        source: sources.general_bill,
+        source: sources.bill,
         coversMonth: r.covers_month?.slice(0, 7) ?? "",
         // One per bill, so a pivot's sum of this column counts bills, not lines.
         bills: r.position === 1 ? 1 : 0,
