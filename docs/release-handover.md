@@ -1,123 +1,110 @@
-# Release handover — after 0.57.2
+# Release handover — after 0.57.3
 
 This outranks nothing. `docs/release-procedure.md` is the runbook and
-`docs/releases/2026-12-14-0-57-2.md` is what actually happened; this is the delta since the `0.57.1`
+`docs/releases/2026-12-16-0-57-3.md` is what actually happened; this is the delta since the `0.57.2`
 edition, and where the record already says something this cites it.
 
-**`0.57.2` was a MINOR release that MAILED NOBODY**, on *"Do a minor release, no email take not of gaps
-in test"* and then *"Recut from scratch, I want this all clean"*. **The second release of the same day.
-4 PRs, ONE note, NO migration anywhere, and it cost him ONE touch.**
+**`0.57.3` was a MINOR release that MAILED NOBODY**, on *"Let's do a minor release, no email and note
+gaps in test"*. **17 PRs, four notes, five migrations, and it cost him ONE touch.**
 
-## 1. AN EMPTY `unreleased` IS NOT PROOF THAT NOTHING SHIPPED — THIS CUT WROTE ITS OWN NOTE
+## 1. AN APPLIED MIGRATION WAS EDITED, AND A MIGRATION THAT NEVER EXISTED WAS APPLIED TO DEV
 
-`unreleased` was `[]` and a note was owed anyway. **Three independent things said so and they agreed**,
-which is the pattern to copy rather than deciding it from one reading:
+**The finding of this release. Every database ended up sound; the process did not, and it took three
+measurements to tell those apart.** Full sequence in the record; what a release manager needs:
 
-1. **The PR's own plan** answered `n/a: Worker code not yet deployed…` — **and this release was that
-   deploy**, so the reason died with it (the release-note truth rule's own shape).
-2. **`check-test-plan.mjs` prompted for it unasked**, naming the two dictionaries and `worker/index.mjs`.
-3. **The wording on a product-administrator screen really changed**, read in the commit's diff.
+- **`--status` on dev says `EDITED AFTER APPLY` for `0544_bills_by_email.sql`.** The edit (`235dd0fce`)
+  added the `definer_all` policy on a new table. **Production and UAT got the edited file** — both read
+  *every checksum still matches*, and the edit is an ancestor of the release SHA.
+- **The policy is present on all three**, read from `pg_policy` directly, and the strict tenancy lint
+  agrees on production and test. **So "dev is missing a policy" is wrong** — and so was the next
+  explanation, that `0544` had simply been re-applied.
+- **`--drift test` is what settled it.** Dev holds **two** `schema_migrations` rows with no file on
+  `main`: the pre-rename `0543_bills_by_email.sql` **and `0545_bills_email_refusals_definer_all.sql`,
+  which has never existed in git on any branch.** The policy reached dev as an uncommitted migration,
+  which was then folded into `0544` and discarded.
 
-**One note closed TWO plans**, `uat-refresh-cron-wire` and `uat-refresh-app`, the second because its
-*"until the UAT key is set and production is deployed"* had both halves close here — Lutan set the key by
-hand that morning (24 secrets, against 23 at `0.57.1`) and this was the deploy.
+**What to take from it, because the shape will recur:** `--status` alone cannot distinguish *edited*,
+*re-applied* and *applied from a file that was never committed*. **`--drift <env>` names the orphan
+rows and is the check that tells them apart.** Run it on **all three** environments and read dev's
+answer rather than skimming for *No drift* — this release's first pass grepped only for that string and
+nearly recorded dev as clean.
 
-- **A cut that adds a note needs `--verify --base <built base>`**: `origin/main`'s `releases.ts` plus
-  exactly that note. Without it two assertions fail on a count that is correct.
-- **Write the note for what a reader can now DO, not for what has been proved.** The refresh has still
-  never run; `#uatrf` t3/t10 is that evidence and t12's press is his.
-- **A release can be entirely `platform: true`** — this one is the first. `/releases` then shows a shelter
-  user nothing, which is correct.
+## 2. THE CODE-IDENTITY CHECK WAS EXERCISED FOR REAL, FIRST TIME IN SEVEN RELEASES
 
-## 2. A PRODUCTION PURGE EXITS 1 WHEN THE RELEASE ADDS A HOST TO A PRODUCTION ROUTE
+`main` advanced from the release SHA `8f035c467` to `76e5da880` while the deploys ran — the Backlog
+session's last merge, landing moments before its hold. **All three Worker deploys built from `76e5da880`
+and all three Pi builds were pinned with `--ref 8f035c467`.**
 
-**The clean finding of this release, predicted before the press and confirmed twice.** #2391 added
-`tg.<PLATFORM_HOST>` to the routes and to the purge's host list. `purge-cache.mjs --env production`
-**purged both zones successfully and still exited 1**, on one line:
+- **The allow-listed diff between the two is EMPTY**; the only file differing at all is
+  `docs/backlog-tasks.json`. **So the served code is identical and nothing was done**, which is the whole
+  point — the trap is rebuilding a Pi to chase a SHA.
+- **`/api/version` reports the PI's commit, not the Worker's**: all eight hosts answered `0.57.3` at
+  `8f035c467` while the Worker bundles came from `76e5da880`. Do not read that as a contradiction.
+- **Pin every Pi build with `--ref <release sha>` and the diff stays this small.** `0.54.2` was the last
+  real exercise before this one; six releases in between were satisfied trivially.
 
-```
-purge-cache: could not re-check tg.cooperjaidee.org after the purge: fetch failed
-```
+## 3. ASK THE BACKLOG SESSION TO HOLD — THIRD RELEASE, AND IT STILL EARNS ITS KEEP
 
-**Because his deploy is deliberately last, the host does not exist when the purge runs.** On test and UAT
-the same hosts were fine — those Workers are deployed first. **After his deploy the same command exits 0**
-and reports *no stylesheet found … (gated page?)*, right for a host whose `/` is a 404.
+`main` was `76e5da880` from before the first Worker build to the end of his upload. **The hold is also
+what made §2 small**: one backlog commit slipped in before it took effect, and nothing after.
 
-- **Tell him before he presses**, so a red exit does not read as a failure of his deploy.
-- **Re-run the purge after the production deploy** on any release that adds a production host.
-- **Both production zones otherwise purge with no hand step, ninth release running.**
+## 4. A PREDICTION WRITTEN BEFORE THE RUN IS WORTH MORE THAN A FIGURE READ AFTER IT
 
-## 3. A RE-CUT COSTS TIME, NOT CORRECTNESS — AND SAY SO BEFORE RE-CUTTING
+`0543` seeds two cost types per shelter. **Predicted in the cut plan: `bill_kinds` 42 → 46 on each
+database. Measured after: exactly that**, two kinds × two shelters, against a `bill-tables-counts`
+before-picture taken on both. **Take the before-picture of the table the migration writes**, as the
+runbook says, and the arithmetic is checkable instead of plausible.
 
-He asked to pause and re-cut because he understood a backlog item had landed after the first cut. **It had
-not: it was two merges BELOW the tip both cuts came from**, measured with
-`git merge-base --is-ancestor 044077582 e8a593f5e` and again inside the discarded worktree. He was told
-that, chose to re-cut anyway, and that is his call recorded rather than a misunderstanding left standing.
+**Also worth copying: read the DIRECTION of every constraint change.** Five migrations, two touching
+CHECKs, and **both only widen or loosen** (a new `purpose` value; `taken_by` losing `not null`), so no
+existing row could fail. That one reading is what made a five-migration release safe to apply without a
+rehearsal.
 
-- **Measure the premise and state it in one line, then do what he asks.** Twenty-five minutes of install,
-  gates and checks bought a history with one cut in it.
-- **Disclose a `--force`.** Removing the discarded worktree needed `worktree.mjs done --force`, because its
-  branch carried the discarded cut commit. The PR was closed first, with a comment saying why.
-- **Nothing carried over**: new worktree, own `npm ci`, whole pre-flight re-run, gates and all 17
-  assertions re-run.
+## 5. TEST GAPS, AND ONE CORRECTION OF MINE
 
-## 4. THE CLONES' STYLESHEETS DIFFER AGAIN, AND THAT IS THE NORMAL STATE
+`check-test-plan.mjs --base 84567ec8a` **exit 0**, 17 plans, **117 pre-production gates deferred** — the
+largest yet, which is what seventeen PRs costs.
 
-Production built `2n1apzvkfhugl.css` (100,139 bytes); test and UAT built `2ozl4nl8hr9rs.css` (100,097) —
-different name *and* size from one commit. **All three read *identical to the build* for their own clone,
-which is the only comparison that means anything.** `0.55.2` says the clones are normally different; the
-three releases where they matched were the anomaly. **Do not chase this as a fault.**
-
-## 5. TEST GAPS: ONE THAT MATTERS, AND IT IS WAITING ON A PRESS
-
-`check-test-plan.mjs --base 7de6401cc` **exit 0**, four plans changed, five items awaiting a person.
-
-- **`#uatrf` t3, t10 and t12 — the first real UAT refresh.** The Worker now carries the call and the
-  secret is present, so a press should work; **nothing has ever run**, so there is no evidence yet.
-- **An end-to-end test failed once under load** (`scripts/pi/ups-shutdown.e2e.test.mjs`, `'' !== 'ordered'`)
-  in the discarded cut, and has passed **three consecutive suites** plus a solo run since. **A test that
-  fails under load is indistinguishable from a real one** — worth an item, not a release decision.
-- **Thai: the one note discloses unchecked Thai.** Seventh release.
-- **`#rmaud` t10 cannot be closed by a release that sends nothing** — two releases have now published or
-  carried logo work and neither mailed.
-- **`tag-host-route`'s `n/a` stays honest and was not ticked**: the hosts answer, but no tag has been
-  printed on them.
+- **I reported a test plan as naming the wrong migration and I was wrong.** `vmail-handler.md` line 13
+  reads `0544` correctly; the `0543` strings below it each say *"before the rename"*. **I grepped the
+  name and did not read the line.** The Backlog session checked rather than taking my word, which is the
+  behaviour to keep. **Before filing a plan as wrong, read the row that states what it carries.**
+- **`semver` 7.8.5 (`GHSA-rfgr-cjwv-66j6`, ReDoS in range parsing) is NEW in the production tree**, via
+  `next → sharp` — **not** via this release's new dependency, which was checked with `npm ls` rather
+  than assumed. **`audit:prod` reads 8 (4 moderate, 4 high)**, up from 7; `terser` unassessed for the
+  **fifth** release.
+- **This release adds a production dependency**: `postal-mime@^4.2.1`, 819 packages.
+- **`0544` ships a Worker route for incoming mail that nothing routes to yet** (`#vmail` t5 is the
+  Cloudflare forward, his hands). Exists and unreachable is the safe state.
+- **Thai: two of four notes disclose unchecked Thai.** Eighth release.
 
 ## 6. SMALL THINGS WORTH ONE LINE EACH
 
-- **`tg.` is live on all three environments** as a custom domain, created by the deploys themselves, and
-  answers 404 at `/` where production's did not resolve that morning. `#tgdom` moved without anyone's hands.
-- **No `wrangler.jsonc` var changed** (#2391 changes **routes**, not vars), so nothing went live at a Pi build.
-- **No `DNS-RETRY` in any of the four deploy logs.** `strip-baked-env` removed **23** on all four.
-- **`sync-home-icons.mjs --env production`** — 624 images, 600 unchanged, **24 updated**, 0 created.
-- **The Release tile goes green again with this deploy**, after the hand-set secret's untagged version
-  (`c98f4b4a`, source *Secret Change*) left it amber — see `0.57.1`'s handover §1.
+- **The `tg.cooperjaidee.org` purge re-check now succeeds**, where `0.57.2` could not reach it before his
+  deploy created the host. Both production zones purge with no hand step, **tenth release**.
+- **The clones' stylesheets differ from the SAME pinned commit** — production and UAT `100,097`, test
+  `100,151` — which settles that it is the clones' baked configuration and not the commit. *Identical to
+  the build* **within** a clone is the only comparison that means anything.
+- **`sync-home-icons.mjs --env production`**: 624 images, 576 unchanged, 40 updated, **8 created**.
+- **He typed "merge" on the cut PR.** Merge-on-green did not need it; it was already green on its own
+  head commit. Not a cost, but do not read it as a gate returning.
 
 ## 7. WHAT IS SETTLED, SO DO NOT CARRY IT FORWARD
 
-- **Three Server Actions keys, one per environment** (`cbd55beae8d8` / `ecc41837fc0b` / `cdeca9cbc4de`),
-  unchanged; compare **within** an environment only.
-- **All three databases read 540 applied / 0 pending** and nothing was applied — **the first release in
-  some time with no migration at all**, so no dry-run, no before-picture, no ordering hazard.
-- **`--secrets` is still NOT used on production**, and `0.57.1`'s handover §1 is still the reason: it exits
-  2 without `--allow-dev-fallthrough` and would push the two auth-mail secrets production deliberately
-  lacks. **24 secrets before and after this deploy.**
-- **Asking the Backlog session to hold its merges works, second release running**, and is what makes the
-  *`main` did not move* claim checkable. Tell it when it may resume.
-- **`audit:prod` unchanged at 7 vulnerabilities (3 moderate, 4 high)**; `audit:register` exits 0 on the
-  registered `glob` advisory (**13th**).
+- **Three Server Actions keys, one per environment** (`cbd55beae8d8` / `ecc41837fc0b` / `cdeca9cbc4de`);
+  compare **within** an environment only. `strip-baked-env` removed **23** on all four builds.
+- **Production and UAT both read 545 applied / 0 pending with matching checksums**, fourth release in
+  which the two deployed databases agree.
+- **`--secrets` is still NOT used on production** (`0.57.1` §1 is still the reason). **24 secrets**
+  before and after.
+- **The six deferred notes answered at `0.57.1` stay answered**; ten remain `waiting` and none is a
+  release's to close. `docs/deferred-notes-settled.json`'s `since` is a **commit** — do not advance it.
 
-## 8. THE CODE-IDENTITY CHECK WAS NOT EXERCISED, FOR THE SEVENTH TIME
+## 8. THE OLDEST GAPS
 
-All six builds came from `84567ec8a`. **No pair of SHAs to diff, so the property is satisfied trivially.**
-`0.54.2` is the last real pass. **Do not report these seven as evidence the check works.**
-
-## 9. THE OLDEST GAPS
-
-- **The `0.51.0` System status tiles are still unseen on production — FIFTEENTH release.**
-- **The two auth-mail Worker secrets are still absent**, and they are *in* `.env.deploy.production`, so a
-  future `--secrets` deploy pushes them whether or not anyone decided to. They gate `auth-mail-hook`,
-  `reset-link-real-flow` and `#lnkbr`.
-- **143 notes across sixteen releases have never been read on `/releases`.**
-- **`terser`, fourth release unassessed**, and **`docs/release-procedure.md` still carries *"A major release
-  currently mails ONE person"***, false since `#rmaud`, **third release named and not fixed**.
+- **The `0.51.0` System status tiles are still unseen on production — SIXTEENTH release.**
+- **The two auth-mail Worker secrets are still absent**, and are *in* `.env.deploy.production`, so a
+  future `--secrets` deploy pushes them whether or not anyone decided to.
+- **147 notes across seventeen releases have never been read on `/releases`.**
+- **`docs/release-procedure.md` still carries *"A major release currently mails ONE person"***, false
+  since `#rmaud`, **fourth release named and not fixed**.
