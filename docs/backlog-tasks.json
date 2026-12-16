@@ -579,13 +579,13 @@
   },
   {
    "id": "t8",
-   "text": "Remove the platform files from the shelter's tree - but first check the 48 icons against the live catalogue and whether IMG_0020.jpeg is referenced",
+   "text": "Remove the platform files from the shelter's tree: script merged (scripts/remove-platform-copies.mjs); production run owed by the planner",
    "state": "buildable",
    "since": "2026-12-10"
   },
   {
    "id": "t9",
-   "text": "Correct the Buddhist-era dates on R-0003, R-0005, R-0006, R-0008 - the 6907 and 6811 folders are the symptom",
+   "text": "Correct the Buddhist-era dates on R-0003, R-0005, R-0006, R-0008: script merged (scripts/fix-buddhist-dates.mjs); production run owed by the planner",
    "state": "buildable",
    "since": "2026-12-10"
   },
