@@ -1,8 +1,7 @@
 import { cache } from "react";
-import { createAdminClient } from "@/lib/supabase/admin";
 import { actingShelterId } from "@/lib/supabase/acting-shelter";
 import { checkDriveConnection } from "./drive";
-import { neverConnected, type DriveCredentialRow } from "./shelter-drive-decide";
+import { hasNeverConnected } from "./shelter-drive-credentials";
 
 /**
  * Is photo storage usable for the shelter being served (#upbtn)? For the upload controls only: it reports a precondition and
@@ -33,12 +32,7 @@ async function connectionStillThere(shelterId: string): Promise<boolean> {
 export const photoStorageUsable = cache(async (): Promise<boolean> => {
   const shelterId = await actingShelterId();
   if (!shelterId) return true;
-  const db = createAdminClient({ shelterId });
-  const [row, shelter] = await Promise.all([
-    db.from("shelter_drive_credentials").select("staged").eq("shelter_id", shelterId).maybeSingle(),
-    db.from("shelters").select("uses_environment_google").eq("id", shelterId).maybeSingle(),
-  ]);
-  if (row.error || shelter.error) return true;
-  if (neverConnected(row.data as Pick<DriveCredentialRow, "staged"> | null, shelter.data?.uses_environment_google as boolean | undefined)) return false;
-  return connectionStillThere(shelterId);
+  const never = await hasNeverConnected(shelterId);
+  if (never === null) return true;
+  return never ? false : connectionStillThere(shelterId);
 });
