@@ -1724,6 +1724,13 @@
    "state": "buildable",
    "since": "2026-12-16",
    "blockedBy": "emhld.t1"
+  },
+  {
+   "id": "t9",
+   "text": "Banner on signed-in pages while disconnected: files are being held, contact your administrator (en and th)",
+   "state": "buildable",
+   "since": "2026-12-16",
+   "blockedBy": "emhld.t1"
   }
  ],
  "drvwd": [
