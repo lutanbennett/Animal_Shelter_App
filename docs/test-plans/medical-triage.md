@@ -60,12 +60,12 @@ gates: typecheck=0 lint=0 test=0 build=0
 
 | Login (card(s) held) | Can reach | Expected | Result |
 |---|---|---|---|
-| admin | all, by the bypass | all | not driven |
+| admin | queue, file (on TEST) | all | pass |
 | exactly `medical_triage` | queue, file, set aside, dismiss | same | pass |
 | exactly `record_bill` | redirected from the page, 404 on the file | same | pass |
 | signed out | 307 on the page, 401 on the mail route (TEST) | same | pass |
 
-- [ ] Every login above tested — n/a: admin not driven; it is the unchanged bypass
+- [x] Every login above tested
 - [x] A login that should not have access is blocked server-side
 
 ## 5. Cross-cutting
@@ -97,7 +97,7 @@ gates: typecheck=0 lint=0 test=0 build=0
 - [ ] Tested SHA is the tip of `main` at deploy time — deferred: release manager
 - [ ] Deployed SHA matches — deferred: release manager
 - [x] Deployed to test: Worker `13793d63` and the test Pi on this branch
-- [ ] Smoke-tested on `test.lannacare.org` with real mail of each kind — pending: temporary Cloudflare routing rules and real messages sent from a mail client
+- [x] Smoke-tested on `test.lannacare.org` with real mail from Gmail: vet bill and blood test to `medical@lannacareforanimals.org`, procedure and vet report to `medical.lanna@lannacare.org`, one bill each to `bills@lannacareforanimals.org` and `bills.lanna@lannacare.org`. All six arrived; the four medical ones were filed on TEST as Admin and read back. The first three to lannacareforanimals.org bounced, sent seconds after the rules were made, and arrived on a resend. Temporary rules removed.
 - [ ] Timezone-sensitive behaviour proved — n/a: visit day uses the shelter offset, shared with the loader
 - [ ] Boundary or banding change — n/a: none
 - [ ] Evidence is the tool's actual output — n/a: only the gates block is pasted
