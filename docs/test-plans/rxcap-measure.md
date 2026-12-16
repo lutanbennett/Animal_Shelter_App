@@ -11,7 +11,7 @@
 | PR | see PR |
 | Tested by / date | Claude / 2026-12-16 |
 | Carries a migration? | no |
-| Tested at SHA | SHAHERE |
+| Tested at SHA | c47afcdba |
 
 ## 1. Scope and risk
 
@@ -23,7 +23,15 @@
 ## 2. Automated gates
 
 - [ ] `node scripts/worktree.mjs sync` — n/a: not run at this commit; the branch is docs only and `main` is merged by the finishing sequence
-- [x] `node scripts/gates.mjs` ends with one line of the shape `gates: typecheck=<N> lint=<N> test=<N> build=<N>` — GATESPLACEHOLDER
+- [x] `node scripts/gates.mjs` ends with one line of the shape `gates: typecheck=<N> lint=<N> test=<N> build=<N>` — docs-only diff, every gate skipped by the script itself; its output as printed:
+
+```
+=== gates: typecheck SKIPPED — only documents changed (CI's check job skips a docs-only diff too) (--all forces it)
+=== gates: lint SKIPPED — only documents changed (CI's check job skips a docs-only diff too) (--all forces it)
+=== gates: test SKIPPED — only documents changed (CI's check job skips a docs-only diff too) (--all forces it)
+=== gates: build SKIPPED — only documents changed (CI's check job skips a docs-only diff too) (--all forces it)
+gates: typecheck=skipped lint=skipped test=skipped build=skipped
+```
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
 
 ## 3. Schema and data — *skip if no migration*
