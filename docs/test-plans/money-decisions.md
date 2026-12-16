@@ -11,7 +11,7 @@
 | Backlog item | `docs/backlog.md` → `#stexp` t1, `#bdpst` t9 |
 | Branch / worktree | `claude/money-decisions` @ `C:\Development\Animal_Shelter_money-decisions` |
 | Dev server | not started: documents only |
-| PR | opened after this commit |
+| PR | #2426, then a follow-up recording Lutan's two deposit answers (documents only) |
 | Tested by / date | Claude, 2026-12-16 |
 | Carries a migration? | no |
 | Tested at SHA | 44c415f8b |

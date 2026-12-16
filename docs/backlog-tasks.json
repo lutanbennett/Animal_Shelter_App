@@ -2864,7 +2864,14 @@
    "text": "Choose what a deposit that never settles becomes: options written in docs/decisions/2026-12-16-unsettled-deposit.md (A/B/C, then which card A/B); recommended A, A",
    "state": "buildable",
    "since": "2026-12-16",
-   "detail": "The report shows age only and writes nothing off. A (recommended): a card-governed 'Close deposit' action moving the balance to a real type, dated the day of the decision, with a reason. B: A plus a 'held, not overdue' mark for utility and rental deposits. C: nothing; they stay listed."
+   "detail": "The report shows age only and writes nothing off. A (recommended): a card-governed 'Close deposit' action moving the balance to a real type, dated the day of the decision, with a reason. B: A plus a 'held, not overdue' mark for utility and rental deposits. C: nothing; they stay listed.",
+   "done": "2026-12-16"
+  },
+  {
+   "id": "t10",
+   "text": "Build the Close deposit action on its own card 'Close deposits' (activity bills.deposit_close), as docs/decisions/2026-12-16-unsettled-deposit.md sets out: the function and card first (migration), then the button on the deposits report",
+   "state": "buildable",
+   "since": "2026-12-16"
   }
  ],
  "mdocs": [

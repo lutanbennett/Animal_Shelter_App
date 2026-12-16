@@ -1,6 +1,8 @@
 # A deposit that never settles: what it becomes
 
-`#bdpst` t9. **Design only; nothing is built.** Answer each question with the letter.
+`#bdpst` t9. **Design only; nothing is built. Both questions are answered; nothing is left to decide.**
+
+**Answered by Lutan, 2026-12-16:** 1 = **A** (*"A: Close button"*); 2 = **A** (*"A, its own card"*). So: a "Close deposit" action, asked for by a new activity `bills.deposit_close`, carried by a new card "Close deposits". The options below are kept as what was offered; B and C are not to be built.
 
 ## Where it stands
 
