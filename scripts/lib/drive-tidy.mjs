@@ -1,9 +1,11 @@
 // The rules behind scripts/remove-platform-copies.mjs and scripts/fix-buddhist-dates.mjs (#drtre t8, t9), kept free of network and
 // database so they can be tested against fixtures.
 
-/** The shelter's top-level folders that hold platform files (docs/platform-files-registry.json). */
-export const ICONS_FOLDER = "Home screen icons";
-export const PRODUCT_FOLDER = "Product site";
+// The shelter's top-level folders that hold platform files (docs/platform-files-registry.json).
+import { HOME_ICONS_FOLDER, PRODUCT_SITE_FOLDER } from "../../src/lib/google/drive-folders.ts";
+
+export const ICONS_FOLDER = HOME_ICONS_FOLDER;
+export const PRODUCT_FOLDER = PRODUCT_SITE_FOLDER;
 
 /**
  * Decide what happens to each file in the shelter's copy of the platform folders.
