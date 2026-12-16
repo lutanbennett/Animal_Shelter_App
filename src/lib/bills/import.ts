@@ -53,6 +53,8 @@ export type ImportCatalogue = {
   mayFile: (route: ImportRoute) => boolean;
   /** The loading script only: it keeps the kind on a row left unallocated, which a login's own save cannot. */
   keepsUnallocatedKind?: boolean;
+  /** Whether the file's line carries a Deposit line naming the deposit it settles: the only bill that may total below zero (0543). The CSV page cannot say so, so it never does. */
+  settlesDeposit?: (line: number) => boolean;
 };
 
 export function accountLabel(supplier: string, ref: string | null): string {
@@ -221,8 +223,12 @@ export function checkBillRows(rows: string[][], cat: ImportCatalogue): ImportPar
 
     const rawAmount = at(cells, "amount");
     if (!rawAmount) return reject("amountMissing");
-    const amount = /^\d+(\.\d{1,2})?$/.test(rawAmount) ? parseBahtAmount(rawAmount) : { ok: false as const };
+    // A minus is a refund, which only a bill settling a deposit may be, and only with its lines (never a remainder row).
+    const minus = rawAmount.startsWith("-") && !remainder && !!cat.settlesDeposit?.(line);
+    const digits = minus ? rawAmount.slice(1) : rawAmount;
+    const amount = /^\d+(\.\d{1,2})?$/.test(digits) ? parseBahtAmount(digits) : { ok: false as const };
     if (!amount.ok || amount.value == null) return reject("amountInvalid", rawAmount);
+    const total = minus ? -amount.value : amount.value;
 
     const date = at(cells, "date");
     const imported = importDate(date);
@@ -252,7 +258,7 @@ export function checkBillRows(rows: string[][], cat: ImportCatalogue): ImportPar
     const description = at(cells, "description");
     const noteText = [description, imported.note].filter(Boolean).join(" · ") || null;
     if (photoId) photoUsed.set(photoId, line);
-    good.push({ line, route, kindId: kind.id, kindLabel: kind.label, placeId, placeName, accountId, accountName, supplierId: account?.supplierId ?? null, supplierLocationId: account?.supplierLocationId ?? null, remainder, reading: route === "utility" ? parseReading(description) : null, amount: amount.value, date, dateColumns: imported.columns, note: noteText, coversMonth, photoId, photoName, description });
+    good.push({ line, route, kindId: kind.id, kindLabel: kind.label, placeId, placeName, accountId, accountName, supplierId: account?.supplierId ?? null, supplierLocationId: account?.supplierLocationId ?? null, remainder, reading: route === "utility" ? parseReading(description) : null, amount: total, date, dateColumns: imported.columns, note: noteText, coversMonth, photoId, photoName, description });
   });
   return { ok: true, good, rejects, header, total: body.length };
 }
