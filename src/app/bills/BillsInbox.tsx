@@ -19,7 +19,7 @@ export type BillCard = {
   date: string;
   note: string;
   supplierId: string;
-  /** An emailed card's sender check (0549): "matched", "not_listed", "unverified", or null. */
+  /** An emailed card's sender check (0550): "matched", "not_listed", "unverified", or null. */
   sender: string | null;
   rejectReason: string;
   /** The invoice of goods received: its items come in as the bill's lines. */

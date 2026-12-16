@@ -24,7 +24,7 @@ export type SupplierRow = Supplier & {
   friend_published: boolean | null;
   /** How merchandise orders reach this supplier (0369): a value with room to grow, today only daily_email. */
   delivery_method: string;
-  /** Domains it emails from (0549): a signed bill from one arrives matched. */
+  /** Domains it emails from (0550): a signed bill from one arrives matched. */
   email_domains: string[];
   /** The kinds of bill it has declared (0523); empty means every kind. */
   kind_ids: string[];

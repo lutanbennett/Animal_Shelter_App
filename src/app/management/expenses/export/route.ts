@@ -9,7 +9,7 @@ import { labelPath } from "@/lib/bills/kind-tree";
 
 /**
  * GET: the year on Management → Expenses as a spreadsheet, one row per bill line, with its supplier.
- * The Bills column is 1 on a bill's first line and 0 on the rest, so summing it still counts bills. Asks reports.expenses at read, as
+ * Payment slip says whether the bill has one filed (the file itself is opened on the bill). The Bills column is 1 on a bill's first line and 0 on the rest, so summing it still counts bills. Asks reports.expenses at read, as
  * the page does, and the three report functions check it again in the database.
  *
  * Bills dated only to a month come from expense_month_only, line by line. Those dated only to a year or not at all
@@ -31,9 +31,10 @@ type Row = {
   bill_id: string;
   supplier_name: string | null;
   vat_amount: number | string | null;
+  payment_slip_count: number;
 };
 
-type MonthRow = Pick<Row, "kind_id" | "kind_label" | "parent_label" | "note" | "bill_id" | "supplier_name" | "vat_amount"> & { bill_month: string; total: number | string };
+type MonthRow = Pick<Row, "kind_id" | "kind_label" | "parent_label" | "note" | "bill_id" | "supplier_name" | "vat_amount" | "payment_slip_count"> & { bill_month: string; total: number | string };
 
 const vatOf = (v: number | string | null) => (v === null ? null : Number(v));
 
@@ -77,6 +78,8 @@ export async function GET(request: Request) {
         note: r.note ?? "",
         supplier: r.supplier_name ?? "",
         vat: vatOf(r.vat_amount),
+        // A vet visit's typed cost is not a bill, so it can hold no slip: blank, not "no".
+        paymentSlip: r.source === "clinic_visit" ? null : r.payment_slip_count > 0,
       })),
       ...monthOnly.map((r): BillLine => ({
         date: r.bill_month.slice(0, 7),
@@ -91,6 +94,7 @@ export async function GET(request: Request) {
         note: r.note ?? "",
         supplier: r.supplier_name ?? "",
         vat: vatOf(r.vat_amount),
+        paymentSlip: r.payment_slip_count > 0,
       })),
       // "month" rows are the ones listed just above, so only year-only and unreadable remain.
       ...less
@@ -108,7 +112,7 @@ export async function GET(request: Request) {
           note: r.date_precision === "year" ? "" : "Date cannot be read, so these belong to no year and appear in every year's file.",
         })),
     ];
-    return csvResponse(billsCsv(lines, { withSupplier: true }), `expenses-${year}.csv`);
+    return csvResponse(billsCsv(lines, { withSupplier: true, withSlip: true }), `expenses-${year}.csv`);
   } catch (error) {
     return new Response(`${t.management.expenses.couldntLoad}: ${(error as Error).message}`, { status: 500 });
   }

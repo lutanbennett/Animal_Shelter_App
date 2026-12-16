@@ -43,7 +43,7 @@ export type SupplierFields = {
   notes: string | null;
   /** Optional: only the management screen sends it. Checked by the database against the known methods (0369). */
   deliveryMethod?: string;
-  /** Domains the supplier emails from, as typed (0549). Left out, they are not touched. */
+  /** Domains the supplier emails from, as typed (0550). Left out, they are not touched. */
   emailDomains?: string;
   /** The kinds of bill the supplier issues (0523). Left out, they are not touched. */
   kindIds?: string[];

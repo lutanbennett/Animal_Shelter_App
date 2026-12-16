@@ -125,6 +125,7 @@ const RULE_2_ALLOWED = {
  * so this list cannot drift away from the dictionary.
  */
 const ALLOWED = {
+  "management.suppliers.emailDomains.placeholder": "An example web domain, written in Latin letters in either language",
   // Where the contributions go (#cstrn): English on purpose until a person approves the Thai at Management -> Translations; the page reads approved Thai only and falls back to English (docs/decisions/2026-12-06-where-the-money-goes.md).
   "admin.productAdmin.about.spendingLink": "English until the Thai is approved in the translations queue; the page never shows a draft",
   "admin.productAdmin.spending.colSpent": "English until the Thai is approved in the translations queue; the page never shows a draft",

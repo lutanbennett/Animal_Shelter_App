@@ -2633,9 +2633,22 @@
   },
   {
    "id": "t9",
-   "state": "buildable",
    "since": "2026-12-15",
-   "text": "Show a bill's payment slip on the Expenses export and the printed bill, and file the Director's existing payment screenshots as slips (t6)"
+   "text": "Show on the Expenses export whether a bill has a payment slip (the filing half moved to t10, a bill printout to t11)",
+   "done": "2026-12-16"
+  },
+  {
+   "id": "t10",
+   "state": "buildable",
+   "since": "2026-12-16",
+   "text": "File the Director's existing payment screenshots as slips on the loaded bills, using what t6 matches (needs Lutan to say where the screenshots are)",
+   "blockedBy": "blimp.t29"
+  },
+  {
+   "id": "t11",
+   "since": "2026-12-16",
+   "text": "Decide what 'the printed bill' is: Lutan, 2026-12-16, 'card is enough'. The bill card is it; no print page is to be built",
+   "done": "2026-12-16"
   }
  ],
  "vmail": [
@@ -2656,10 +2669,9 @@
   },
   {
    "id": "t4",
-   "state": "buildable",
-   "since": "2026-12-16",
    "text": "Accepted sender domains as the fast lane: read SPF/DKIM/DMARC from the raw message and match a recorded supplier domain",
-   "detail": "t3 files every attachment by email as a card and records the claimed sender only. Still to build, as t2 described: a domain on the supplier record, the genuine-sender check (never the From header), the card arriving already matched, and a held area for the rest. Also: someone must create the Cloudflare routing rule for each shelter's bills.<key>@cooperjaidee.org (and each forward from a shelter's own domain), see docs/decisions/2026-12-15-bills-by-email.md."
+   "detail": "t3 files every attachment by email as a card and records the claimed sender only. Still to build, as t2 described: a domain on the supplier record, the genuine-sender check (never the From header), the card arriving already matched, and a held area for the rest. Also: someone must create the Cloudflare routing rule for each shelter's bills.<key>@cooperjaidee.org (and each forward from a shelter's own domain), see docs/decisions/2026-12-15-bills-by-email.md.",
+   "done": "2026-12-16"
   },
   {
    "id": "t5",
@@ -2669,7 +2681,7 @@
   },
   {
    "id": "t6",
-   "text": "Re-record dev's checksum for 0544 - bookkeeping, NO policy is missing on any database",
+   "text": "Re-record dev's checksum for 0544 - bookkeeping, NO policy is missing on any database (needs a runner option: there is none today)",
    "state": "buildable",
    "since": "2026-12-16",
    "detail": "NO POLICY IS MISSING ANYWHERE - READ THIS BEFORE GOING LOOKING FOR ONE. 'node scripts/apply-migrations.mjs --status' reports 'EDITED AFTER APPLY: 0544_bills_by_email.sql' on DEV ONLY, because the file was applied, renumbered from 0543 and re-applied, so the recorded checksum is from the first apply. THE SCHEMA IS CORRECT ON ALL THREE. Measured by the release manager session 2026-12-16 during the 0.57.3 deploys, recorded as THEIR measurement and not re-taken here: --status on production and UAT both read 'every applied file with a recorded checksum still matches'; both were applied from 8f035c467, and 235dd0fce (the commit that added the policy) is an ancestor of it, so both got the edited file; and the policy itself was read read-only from pg_policy on each - definer_all to rls_definer exists on public.bills_email_refusals in dev, UAT and production, beside the two authenticated policies. Independently, check-tenancy-catalogue --strict --tenant-role rls_definer reads 0 tables missing definer_all on production and on test. SO THE FIX IS TO RE-RECORD THE CHECKSUM, nothing more, and it goes in one pass with t7's stale 0543_bills_by_email row - the two are halves of the same tidy-up. HISTORY WORTH KEEPING, BECAUSE THE FIRST VERSION OF THIS TASK SAID DEV MIGHT LACK THE POLICY: that was the right caveat to raise from --status alone, and the answer is that the re-apply did happen. CLAUDE.md's rule that an applied file is never edited still stands and was still broken here - two CI checks were red and the fix went into the existing file instead of a new one - but the cost this time was a stale checksum row, not a schema difference."
@@ -2677,9 +2689,14 @@
   {
    "id": "t7",
    "text": "Clear TWO orphan rows from dev - 0543_bills_by_email.sql and 0545_bills_email_refusals_definer_all.sql - and NOT the third",
-   "state": "buildable",
+   "detail": "DEV HOLDS THREE ROWS WITH NO FILE ON MAIN AND ONLY TWO ARE ORPHANS. Measured 2026-12-16 with 'node scripts/apply-migrations.mjs --drift dev', after the release manager session found the second one. FORGET THESE TWO: (1) 0543_bills_by_email.sql, the pre-rename row - 0543 on main is bill_discount_and_deposit and 030945b62 is the rename, so the name match is safe; (2) 0545_bills_email_refusals_definer_all.sql, which HAS NEVER EXISTED IN GIT ON ANY BRANCH - confirmed here by 'git log --all -- supabase/migrations/0545_bills_email_refusals_definer_all.sql' returning nothing. NEVER FORGET 0545_medical_inbox.sql, THE THIRD ROW: it is NOT an orphan. It is on the live branch claude/medical-triage-schema (b5050d24a), applied to dev and not yet merged, which is the NORMAL state of any in-flight migration. Forgetting it would un-record a migration that IS applied, and the next apply would try to run it again. ANY SWEEP OF THIS KIND MUST CHECK EACH ROW AGAINST THE LIVE BRANCHES, NOT ONLY AGAINST MAIN. HOW THE POLICY REALLY REACHED DEV, and it is not what the test plan says: it arrived as an UNCOMMITTED migration 0545_bills_email_refusals_definer_all.sql, which was then folded into 0544 (235dd0fce) and the file discarded - so the plan's 'applied as 0543, renamed, re-applied as 0544, a no-op the second time' describes the renumber but not this. The release manager corrected their own earlier explanation on this point. THE LESSON, THEIR WORDS AND WORTH THE LINE: '--status cannot tell edited after apply from applied from a file nobody committed. --drift <env> names the orphan rows and distinguishes them.' Nothing about the schema changed: the policy is present on dev, UAT and production, and both deployed databases match main with checksums intact.",
+   "done": "2026-12-16"
+  },
+  {
+   "id": "t8",
+   "state": "lutan",
    "since": "2026-12-16",
-   "detail": "DEV HOLDS THREE ROWS WITH NO FILE ON MAIN AND ONLY TWO ARE ORPHANS. Measured 2026-12-16 with 'node scripts/apply-migrations.mjs --drift dev', after the release manager session found the second one. FORGET THESE TWO: (1) 0543_bills_by_email.sql, the pre-rename row - 0543 on main is bill_discount_and_deposit and 030945b62 is the rename, so the name match is safe; (2) 0545_bills_email_refusals_definer_all.sql, which HAS NEVER EXISTED IN GIT ON ANY BRANCH - confirmed here by 'git log --all -- supabase/migrations/0545_bills_email_refusals_definer_all.sql' returning nothing. NEVER FORGET 0545_medical_inbox.sql, THE THIRD ROW: it is NOT an orphan. It is on the live branch claude/medical-triage-schema (b5050d24a), applied to dev and not yet merged, which is the NORMAL state of any in-flight migration. Forgetting it would un-record a migration that IS applied, and the next apply would try to run it again. ANY SWEEP OF THIS KIND MUST CHECK EACH ROW AGAINST THE LIVE BRANCHES, NOT ONLY AGAINST MAIN. HOW THE POLICY REALLY REACHED DEV, and it is not what the test plan says: it arrived as an UNCOMMITTED migration 0545_bills_email_refusals_definer_all.sql, which was then folded into 0544 (235dd0fce) and the file discarded - so the plan's 'applied as 0543, renamed, re-applied as 0544, a no-op the second time' describes the renumber but not this. The release manager corrected their own earlier explanation on this point. THE LESSON, THEIR WORDS AND WORTH THE LINE: '--status cannot tell edited after apply from applied from a file nobody committed. --drift <env> names the orphan rows and distinguishes them.' Nothing about the schema changed: the policy is present on dev, UAT and production, and both deployed databases match main with checksums intact."
+   "text": "At production switch-on, point the Cloudflare rules for bills@ and medical@ at the production Worker, not TEST"
   }
  ],
  "stexp": [
@@ -2687,16 +2704,16 @@
    "id": "t1",
    "state": "buildable",
    "since": "2026-12-14",
-   "text": "Settle the shape in a decision file, with options Lutan can answer in single words",
-   "detail": "CONFIRMED BY LUTAN THE SAME DAY IT WAS FILED, 2026-12-14, IN HIS OWN WORDS, so (3) below is HIS DECISION and not a recommendation: 'monthly remittance to a staff member is not an expense, it's a reconciliation of costs.' THAT PHRASE IS THE DESIGN - it says what the record is FOR. It reconciles money already recorded as spent with money handed back to the person who fronted it; nothing is bought at that moment. The dog food is the cost, recorded when it was bought. The remittance says she has now been made whole for these twelve bills. IF IT EVER APPEARS AS A COST ITSELF, every total above it is wrong in a way that looks entirely plausible - the shelter would read as spending roughly twice what it does. Do not put it to him again. Design first, nothing built. ANSWER THESE. (1) WHO PAID: a bill points at a person, and the question is which person - a contact, a login, or free text. Recommended: the contact record, since the Director is already one and a reimbursement is paid to a human being, not to a login. (2) WHAT STATE A BILL IS IN: paid by the shelter (today's only case), paid by a person and outstanding, paid by a person and settled. Recommended: who paid plus a settlement link, so the state is derived rather than typed - a typed state goes stale the moment the money moves. (3) WHAT A REMITTANCE IS: a record naming a person, a date, an amount and the bills it covers. IT IS NOT AN EXPENSE and must be excluded from expense_report by construction, not by remembering - the same discipline 0534 already applies when it drops a visit's old figure once a bill line names the visit. (4) PART PAYMENT: can a remittance settle some of what is owed, and can one bill be half settled? Recommended: a remittance covers whole bills only, because part-settling a bill makes every later total an argument, and the shelter can settle the rest next month. (5) WHAT SHE SEES: the useful screen is 'what am I owed' - the outstanding bills for a person and their total - and the monthly remittance is made from it. Ask whether anything else is needed before building more. ALSO ASK: does anyone other than the Director do this? If not, say so in the decision, because it changes what is worth building now. (6) THE REMITTANCE CARRIES A DOCUMENT, AND LUTAN NAMED WHICH, 2026-12-14: 'the one piece of evidence I would keep for a reimbursement is the transfer slip.' HE IS RIGHT AND IT CHANGES THE SHAPE: the remittance is not only a link to the bills it covers, it holds the slip proving the shelter's money went out to that person, on a date, for an amount. Everything else about a reimbursement is derived - which bills, what they were for - but that slip is the only primary record of the shelter paying a person back. KEEP THE DISTINCTION, because it is the sort that blurs: THE SLIP PROVES SHE WAS PAID, NOT WHAT THE MONEY WAS SPENT ON. The bills carry that. So it is the one piece of evidence for the REIMBURSEMENT, not a reason to stop chasing receipts for the purchases - the same split as the tax receipt and the payment screenshot in #bphfl t5. WHAT IT NEEDS: somewhere for a remittance to hold a document, which the schema half must provide. A remittance is NOT a bill, so it needs its own attachment owner type rather than being filed as one - record_attachment() accepts a fixed set and refuses anything else (0526:597), so this is a deliberate addition in the same breath as #bphfl t5's payment purpose, and the two should be designed together rather than twice."
+   "text": "Settle the shape in a decision file: all six questions answered in docs/decisions/2026-12-16-staff-paid-bills-shape.md",
+   "detail": "CONFIRMED BY LUTAN THE SAME DAY IT WAS FILED, 2026-12-14, IN HIS OWN WORDS, so (3) below is HIS DECISION and not a recommendation: 'monthly remittance to a staff member is not an expense, it's a reconciliation of costs.' THAT PHRASE IS THE DESIGN - it says what the record is FOR. It reconciles money already recorded as spent with money handed back to the person who fronted it; nothing is bought at that moment. The dog food is the cost, recorded when it was bought. The remittance says she has now been made whole for these twelve bills. IF IT EVER APPEARS AS A COST ITSELF, every total above it is wrong in a way that looks entirely plausible - the shelter would read as spending roughly twice what it does. Do not put it to him again. Design first, nothing built. ANSWER THESE. (1) WHO PAID: a bill points at a person, and the question is which person - a contact, a login, or free text. Recommended: the contact record, since the Director is already one and a reimbursement is paid to a human being, not to a login. (2) WHAT STATE A BILL IS IN: paid by the shelter (today's only case), paid by a person and outstanding, paid by a person and settled. Recommended: who paid plus a settlement link, so the state is derived rather than typed - a typed state goes stale the moment the money moves. (3) WHAT A REMITTANCE IS: a record naming a person, a date, an amount and the bills it covers. IT IS NOT AN EXPENSE and must be excluded from expense_report by construction, not by remembering - the same discipline 0534 already applies when it drops a visit's old figure once a bill line names the visit. (4) PART PAYMENT: can a remittance settle some of what is owed, and can one bill be half settled? Recommended: a remittance covers whole bills only, because part-settling a bill makes every later total an argument, and the shelter can settle the rest next month. (5) WHAT SHE SEES: the useful screen is 'what am I owed' - the outstanding bills for a person and their total - and the monthly remittance is made from it. Ask whether anything else is needed before building more. ALSO ASK: does anyone other than the Director do this? If not, say so in the decision, because it changes what is worth building now. (6) THE REMITTANCE CARRIES A DOCUMENT, AND LUTAN NAMED WHICH, 2026-12-14: 'the one piece of evidence I would keep for a reimbursement is the transfer slip.' HE IS RIGHT AND IT CHANGES THE SHAPE: the remittance is not only a link to the bills it covers, it holds the slip proving the shelter's money went out to that person, on a date, for an amount. Everything else about a reimbursement is derived - which bills, what they were for - but that slip is the only primary record of the shelter paying a person back. KEEP THE DISTINCTION, because it is the sort that blurs: THE SLIP PROVES SHE WAS PAID, NOT WHAT THE MONEY WAS SPENT ON. The bills carry that. So it is the one piece of evidence for the REIMBURSEMENT, not a reason to stop chasing receipts for the purchases - the same split as the tax receipt and the payment screenshot in #bphfl t5. WHAT IT NEEDS: somewhere for a remittance to hold a document, which the schema half must provide. A remittance is NOT a bill, so it needs its own attachment owner type rather than being filed as one - record_attachment() accepts a fixed set and refuses anything else (0526:597), so this is a deliberate addition in the same breath as #bphfl t5's payment purpose, and the two should be designed together rather than twice.",
+   "done": "2026-12-16"
   },
   {
    "id": "t2",
    "state": "buildable",
    "since": "2026-12-14",
-   "blockedBy": "stexp.t1",
    "text": "Schema half: who paid a bill, and the remittance that settles a set of them",
-   "detail": "Additive and on its own, as CLAUDE.md requires of schema. Carries a migration. The one rule the migration itself must enforce: a remittance is not an expense, so whatever expense_report reads must not see it. Check every reader of the bill tables before adding a column that one of them will sum by accident - the expense report, the pivots, the exports and the cashflow all read this area. ALSO IN THIS HALF: a remittance must be able to hold its transfer slip (t1 point 6), which means its own attachment owner type and a purpose for a payment document. Design it WITH #bphfl t5, which adds a payment-slip purpose for bills: one set of document kinds, decided once, not two that nearly agree."
+   "detail": "Additive and on its own, as CLAUDE.md requires of schema. Carries a migration. The one rule the migration itself must enforce: a remittance is not an expense, so whatever expense_report reads must not see it. Check every reader of the bill tables before adding a column that one of them will sum by accident - the expense report, the pivots, the exports and the cashflow all read this area. ALSO IN THIS HALF: a remittance must be able to hold its transfer slip (t1 point 6), which means its own attachment owner type and a purpose for a payment document. Design it WITH #bphfl t5, which adds a payment-slip purpose for bills: one set of document kinds, decided once, not two that nearly agree. SHAPE ANSWERED 2026-12-16 (docs/decisions/2026-12-16-staff-paid-bills-shape.md): the payee is a contact OR a staff sign-in, never both, and staff are never added to Contacts; whole bills only; a settled bill refuses change until the repayment is undone."
   },
   {
    "id": "t3",
@@ -2848,10 +2865,17 @@
   },
   {
    "id": "t9",
-   "text": "Choose what a deposit that never settles becomes",
+   "text": "Choose what a deposit that never settles becomes: options written in docs/decisions/2026-12-16-unsettled-deposit.md (A/B/C, then which card A/B); recommended A, A",
    "state": "buildable",
    "since": "2026-12-16",
-   "detail": "The report shows age only and writes nothing off. A (recommended): a card-governed 'Close deposit' action moving the balance to a real type, dated the day of the decision, with a reason. B: A plus a 'held, not overdue' mark for utility and rental deposits. C: nothing; they stay listed."
+   "detail": "The report shows age only and writes nothing off. A (recommended): a card-governed 'Close deposit' action moving the balance to a real type, dated the day of the decision, with a reason. B: A plus a 'held, not overdue' mark for utility and rental deposits. C: nothing; they stay listed.",
+   "done": "2026-12-16"
+  },
+  {
+   "id": "t10",
+   "text": "Build the Close deposit action on its own card 'Close deposits' (activity bills.deposit_close), as docs/decisions/2026-12-16-unsettled-deposit.md sets out: the function and card first (migration), then the button on the deposits report",
+   "state": "buildable",
+   "since": "2026-12-16"
   }
  ],
  "mdocs": [
