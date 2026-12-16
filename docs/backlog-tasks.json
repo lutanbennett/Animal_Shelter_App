@@ -1731,6 +1731,13 @@
    "state": "buildable",
    "since": "2026-12-16",
    "blockedBy": "emhld.t1"
+  },
+  {
+   "id": "t10",
+   "text": "Stop it being relied on: 7-day limit, held files not viewable, undismissable count and days left, daily mail to Admins, small cap",
+   "state": "buildable",
+   "since": "2026-12-16",
+   "blockedBy": "emhld.t1"
   }
  ],
  "drvwd": [
