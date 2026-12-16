@@ -74,6 +74,7 @@ export const AUDITED_TABLES = [
   "bills_inbox",
   "bills",
   "bill_lines",
+  "bill_remittances",
   "stock_receipts",
   "stock_deliveries",
   // Appeals and fundraising events (0210, 0312), desexing drives (0233).
@@ -153,6 +154,7 @@ const NAME_FROM_IMAGE: Record<AuditedTable, NameColumns> = {
   bills_inbox: { cols: ["bill_date"] },
   bills: { cols: ["bill_date"] },
   bill_lines: { cols: ["description"] },
+  bill_remittances: { cols: ["note"] },
   stock_receipts: { cols: [] },
   stock_deliveries: { cols: ["bill_date"] },
   appeals: { cols: ["title"] },

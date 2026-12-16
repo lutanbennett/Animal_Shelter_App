@@ -97,6 +97,7 @@ const ACKNOWLEDGED = {
   "prescriptions.prescriptions_archive_fields_consistent": SAFE_ARCHIVE,
   "weight.weight_archive_fields_consistent": SAFE_ARCHIVE,
   "bills.bills_void_has_reason": "the void branch needs voided_at and void_reason and does not require voided_by; the unvoided branch needs it null, which emptying keeps",
+  "bill_remittances.bill_remittances_undo_has_reason": "the undone branch needs undone_at and undo_reason and does not require undone_by; the standing branch needs it null, which emptying keeps",
 };
 
 test("no CHECK constraint is broken by a column the copy empties", () => {

@@ -11,7 +11,7 @@ Make the login (dev project only; it never prints the password; `--remove` delet
 node scripts/dev-signin.mjs --cards <card key> --port <your port>
 ```
 
-76 cards. A step marked **TODO** is a named gap, not a step: the catalogue does not say what the job is, so the person running that group answers the question first.
+77 cards. A step marked **TODO** is a named gap, not a step: the catalogue does not say what the job is, so the person running that group answers the question first.
 
 ## Administer Medication (`administer_medication`)
 
@@ -902,6 +902,17 @@ Result: pending
 2. **Do:** Correcting and voiding bills. Use a disposable record named `walk-correct_bills`. **Read-back:** on /bills/list press Change on a bill, save with a reason, and the bill shows the new figure with "Changed: <reason>" under it; press Void on another and it greys out with "Voided: <reason>" and stops counting in /management/expenses.
 3. **TODO:** See and enter every kind of bill. Do it on a disposable record named `walk-correct_bills`. Question: where should this write show afterwards (which page, which row)?
 4. **Refused:** open `/operations/medication-list` (the page of **Administer Medication**, which this login does not hold). Expect a refusal or redirect, not the page.
+
+Result: pending
+
+## Repay people (`repay_people`)
+
+- Opens: `/bills/owed`
+
+0. Sign in with `--cards repay_people`. The home screen shows the **Repay people** tile (or the tile of a card that includes it).
+1. Open `/bills/owed`: it loads.
+2. **TODO:** Repaying people for bills they paid. Do it on a disposable record named `walk-repay_people`. Question: where should this write show afterwards (which page, which row)?
+3. **Refused:** open `/operations/medication-list` (the page of **Administer Medication**, which this login does not hold). Expect a refusal or redirect, not the page.
 
 Result: pending
 
