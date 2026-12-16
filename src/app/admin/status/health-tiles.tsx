@@ -12,6 +12,7 @@ import { getHealthReport, type CredentialFacts, type PiJobFacts, type UpsFacts }
 import { type CheckResult, type CheckState, runCheck } from "@/lib/status/run";
 import { CHECK_SCOPE } from "@/lib/status/scope";
 import type { HealthCheckKey } from "@/lib/status/health";
+import { MIRROR_WARN_AFTER_HOURS } from "@/lib/status/pi-jobs";
 
 export type Audience = "shelter" | "platform";
 const forPlatform = (audience: Audience, key: HealthCheckKey) => audience === "platform" && CHECK_SCOPE[key].scope !== "shelter";
@@ -95,6 +96,8 @@ function UpsReading({ t, facts }: { t: T; facts: UpsFacts | undefined }) {
  * success leads, because a job that has stopped altogether cannot change it;
  * the last attempt is shown under it whenever it did not say "ok".
  */
+const gb = (bytes: number) => (bytes / 1e9).toFixed(1);
+
 function PiJobReading({ t, locale, which, result }: { t: T; locale: Locale; which: "driveMirror" | "spareClone"; result: CheckResult<PiJobFacts> }) {
   const x = t.admin.status.tiles[which];
   const f = result.facts;
@@ -103,11 +106,13 @@ function PiJobReading({ t, locale, which, result }: { t: T; locale: Locale; whic
   const hours = f.ageHours;
   const age = hours === null ? null : hours >= 48 ? t.admin.status.tiles.daysAgo({ days: Math.floor(hours / 24) }) : hours < 1 ? t.admin.status.tiles.lessThanHour : t.admin.status.tiles.hoursAgo({ hours: Math.round(hours) });
   const mirror = which === "driveMirror" ? t.admin.status.tiles.driveMirror : null;
+  // #pigrw: a full disk turns the tile amber or red on a fresh copy, so the copy's own words go by its age then.
+  const fresh = mirror && f.disk && f.disk.state !== "ok" ? hours !== null && hours <= MIRROR_WARN_AFTER_HOURS : result.state === "ok";
   return (
     <>
       <p>
         {f.lastSuccess && age
-          ? (result.state === "ok" ? x.ok : x.stale)({ time: formatDateTime(f.lastSuccess, locale), age })
+          ? (fresh ? x.ok : x.stale)({ time: formatDateTime(f.lastSuccess, locale), age })
           : x.never}
       </p>
       {f.lastAttempt && f.result !== "ok" && (
@@ -115,6 +120,13 @@ function PiJobReading({ t, locale, which, result }: { t: T; locale: Locale; whic
       )}
       {mirror && f.counts && (
         <p className="text-muted">{mirror.counts({ new: f.counts.new ?? 0, changed: f.counts.changed ?? 0, failed: f.counts.failed ?? 0 })}</p>
+      )}
+      {mirror && f.disk && (
+        <p className={f.disk.state === "ok" ? "text-muted" : "font-medium"}>
+          {(f.disk.state === "fail" ? mirror.diskFull : f.disk.state === "warn" ? mirror.diskFilling : mirror.disk)({ percent: f.disk.percentUsed })}
+          {f.disk.mirrorBytes !== null && f.disk.freeBytes !== null && ` ${mirror.diskSizes({ held: gb(f.disk.mirrorBytes), free: gb(f.disk.freeBytes) })}`}
+          {f.disk.daysLeft !== null && f.disk.state !== "ok" && ` ${mirror.diskDaysLeft({ days: f.disk.daysLeft })}`}
+        </p>
       )}
       {mirror && f.shelterFolders && f.shelterFolders.length > 0 && (
         <p className="text-muted">{mirror.shelters({ list: f.shelterFolders.join(", ") })}</p>

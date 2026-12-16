@@ -820,7 +820,7 @@ production's was not measured, but the partition is over 1.7 TB.
 ### Is it working?
 
 `node scripts/pi/drive-mirror.mjs --dest /mnt/lanna-mirror --status` prints
-`{"lastAttempt","lastSuccess","result","detail","counts"}` (the file is `_mirror/status.json`).
+`{"lastAttempt","lastSuccess","result","detail","counts","shelters","disk"}` (the file is `_mirror/status.json`; `disk` is the mirror's size, the disk's used and free bytes and a sample a day, #pigrw).
 `systemctl list-timers drive-mirror.timer`. If the drive is locked or unplugged the unit fails
 and the status stays at the last good time.
 

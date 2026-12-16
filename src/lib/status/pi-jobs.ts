@@ -43,6 +43,68 @@ export const BACKUP_STATUS_NAME = "backups/status.json";
 export const CLONE_WARN_AFTER_HOURS = 8 * 24;
 export const CLONE_FAIL_AFTER_HOURS = 15 * 24;
 
+/**
+ * THE MIRROR ONLY (#pigrw): how full its disk is, judged beside the age. Against the RATE first (days of room left at
+ * the growth actually measured), because video, more shelters and re-encoding change the rate and a fixed size would
+ * not notice; a percentage is the backstop when there is no history yet, or the disk fills from something else.
+ */
+export const DISK_WARN_DAYS_LEFT = 180;
+export const DISK_FAIL_DAYS_LEFT = 30;
+export const DISK_WARN_PERCENT = 80;
+export const DISK_FAIL_PERCENT = 95;
+/** A rate measured over less than this is noise (one night's bulk upload), so none is claimed. */
+export const DISK_MIN_RATE_DAYS = 7;
+
+export type MirrorDisk = {
+  state: "ok" | "warn" | "fail";
+  /** Null when only the Pi's feed was asked. */
+  mirrorBytes: number | null;
+  freeBytes: number | null;
+  percentUsed: number;
+  /** Days until the disk is full at the measured growth; null with under a week of history, or no growth. */
+  daysLeft: number | null;
+};
+
+export function diskState(percentUsed: number, daysLeft: number | null): MirrorDisk["state"] {
+  if (percentUsed >= DISK_FAIL_PERCENT || (daysLeft !== null && daysLeft < DISK_FAIL_DAYS_LEFT)) return "fail";
+  if (percentUsed >= DISK_WARN_PERCENT || (daysLeft !== null && daysLeft < DISK_WARN_DAYS_LEFT)) return "warn";
+  return "ok";
+}
+
+/** status.json's `disk`; null when absent (a Pi still on the old script) or unusable. */
+export function parseDisk(v: unknown): MirrorDisk | null {
+  if (!v || typeof v !== "object") return null;
+  const d = v as Record<string, unknown>;
+  const num = (n: unknown): number | null => (typeof n === "number" && Number.isFinite(n) && n >= 0 ? n : null);
+  const used = num(d.usedBytes);
+  const free = num(d.freeBytes);
+  if (used === null || free === null || used + free === 0) return null;
+  const percentUsed = Math.round((used / (used + free)) * 1000) / 10;
+  const samples = (Array.isArray(d.samples) ? d.samples : [])
+    .map((s) => ({ t: Date.parse((s as { at?: string })?.at ?? ""), bytes: num((s as { bytes?: unknown })?.bytes) }))
+    .filter((s): s is { t: number; bytes: number } => Number.isFinite(s.t) && s.bytes !== null)
+    .sort((a, b) => a.t - b.t);
+  let daysLeft: number | null = null;
+  if (samples.length > 1) {
+    const [first, last] = [samples[0], samples[samples.length - 1]];
+    const spanDays = (last.t - first.t) / (24 * HOUR);
+    const perDay = (last.bytes - first.bytes) / spanDays;
+    if (spanDays >= DISK_MIN_RATE_DAYS && perDay > 0) daysLeft = Math.floor(free / perDay);
+  }
+  return { state: diskState(percentUsed, daysLeft), mirrorBytes: num(d.mirrorBytes), freeBytes: free, percentUsed, daysLeft };
+}
+
+const diskWords = (d: MirrorDisk) =>
+  `The mirror's disk is ${d.state === "fail" ? "FULL or nearly so" : "filling up"}: ${d.percentUsed}% used${d.daysLeft === null ? "" : `, about ${d.daysLeft} days of room left at the current rate`}.`;
+
+/** The worse of the age judgement and the disk's, with both reasons. */
+function withDisk(j: PiJobJudgement): PiJobJudgement {
+  const d = j.facts.disk;
+  if (!d || d.state === "ok") return j;
+  const state = j.state === "fail" || d.state === "fail" ? "fail" : "warn";
+  return { ...j, state, error: [diskWords(d), j.error].filter(Boolean).join(" ") };
+}
+
 export type PiJobSpec = {
   /** What the words call it. */
   name: string;
@@ -109,6 +171,8 @@ export type PiJobFacts = {
   shelters: Record<string, MirrorShelter> | null;
   /** THE BACKUP ONLY: the newest dump the job confirmed in Drive, when, and how many it keeps. Null otherwise. */
   backup: BackupReport | null;
+  /** THE MIRROR ONLY: how full its disk is (#pigrw). Null or absent for the other jobs, and for an older status file. */
+  disk?: MirrorDisk | null;
 };
 
 export type BackupReport = { env: string | null; newest: string | null; newestAt: string | null; count: number | null };
@@ -146,6 +210,15 @@ export function judgePiJob(
   now: Date,
   shelterFolders: string[] | null = null,
 ): PiJobJudgement {
+  return withDisk(judgeAge(spec, text, now, shelterFolders));
+}
+
+function judgeAge(
+  spec: PiJobSpec,
+  text: string,
+  now: Date,
+  shelterFolders: string[] | null = null,
+): PiJobJudgement {
   let raw: Record<string, unknown>;
   try {
     const parsed = JSON.parse(text);
@@ -170,6 +243,7 @@ export function judgePiJob(
   // A success "in the future" is a clock fault, not freshness: count it as now.
   const ageHours = successAt === null ? null : Math.max(0, Math.round(((now.getTime() - successAt) / HOUR) * 10) / 10);
   const facts: PiJobFacts = { unreadable: null, lastAttempt, lastSuccess, result, ageHours, counts, shelterFolders, shelters: parseShelters(spec, raw.shelters, now), backup: spec === BACKUP_SPEC ? { env: str(raw.env), newest: str(raw.newest), newestAt: str(raw.newestAt), count: typeof raw.count === "number" ? raw.count : null } : null };
+  if (spec === MIRROR_SPEC) facts.disk = parseDisk(raw.disk);
   const detail = str(raw.detail);
   const lastWords = result && result !== "ok" ? ` Its last run said "${result}"${detail ? `: ${detail}` : ""}.` : "";
 
@@ -302,10 +376,18 @@ export async function askPiAboutJob(
       }
     }
     const facts: PiJobFacts = { ...EMPTY, unreadable: null, lastSuccess, ageHours, result: null, shelters };
+    // #pigrw: a Pi on the older release sends neither number, and nothing is claimed about its disk.
+    const percent = body.numbers?.driveMirrorDiskPercentUsed;
+    if (which === "driveMirror" && typeof percent === "number" && Number.isFinite(percent)) {
+      const left = body.numbers?.driveMirrorDiskDaysLeft;
+      const daysLeft = typeof left === "number" && Number.isFinite(left) ? left : null;
+      facts.disk = { state: diskState(percent, daysLeft), mirrorBytes: null, freeBytes: null, percentUsed: percent, daysLeft };
+    }
     if (state === "ok" || state === "off") return { state, facts };
+    const full = facts.disk && facts.disk.state !== "ok" ? `${diskWords(facts.disk)} ` : "";
     return {
       state,
-      error: `The Pi reports the ${spec.name} as ${state === "fail" ? "failing" : "needing attention"}${ageHours === null ? ": it has never completed a run" : `: last succeeded ${days(ageHours)} ago`}. Settings → System status, drawn by the Pi, has the detail.`,
+      error: `${full}The Pi reports the ${spec.name} as ${state === "fail" ? "failing" : "needing attention"}${ageHours === null ? ": it has never completed a run" : `: last succeeded ${days(ageHours)} ago`}. Settings → System status, drawn by the Pi, has the detail.`,
       facts,
     };
   } catch (err) {

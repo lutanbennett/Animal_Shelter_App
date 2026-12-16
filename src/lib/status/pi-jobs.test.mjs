@@ -225,3 +225,65 @@ test("backup: readPiJob reads a real file written by the writer", async () => {
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+// #pigrw: the disk, judged beside the age.
+import { askPiAboutJob, parseDisk } from "./pi-jobs.ts";
+
+const GB = 1e9;
+const disk = (usedGb, freeGb, perDayGb = 0, spanDays = 10) => ({
+  mirrorBytes: usedGb * GB,
+  usedBytes: usedGb * GB,
+  freeBytes: freeGb * GB,
+  samples: [
+    { at: "2026-11-19T04:00:00Z", bytes: (usedGb - perDayGb * spanDays) * GB },
+    { at: new Date(Date.parse("2026-11-19T04:00:00Z") + spanDays * 86_400_000).toISOString(), bytes: usedGb * GB },
+  ],
+});
+const withDiskFile = (d) => file({ lastAttempt: MIRROR_OK, lastSuccess: MIRROR_OK, result: "ok", disk: d });
+const judged = (d) => judgePiJob(MIRROR_SPEC, withDiskFile(d), after(MIRROR_OK, 1));
+
+test("an OLD status file, with no disk, reads exactly as before", () => {
+  const j = judgePiJob(MIRROR_SPEC, REAL_MIRROR, after(MIRROR_OK, 1));
+  assert.equal(j.state, "ok");
+  assert.equal(j.facts.disk, null);
+});
+
+test("production's shape, 1.4 GB of 1.8 TB at 36 MB a day, is green", () => {
+  const j = judged(disk(1.4, 1798, 0.036));
+  assert.equal(j.state, "ok");
+  assert.ok(j.facts.disk.daysLeft > 40_000);
+});
+
+test("the RATE turns it amber then red while the disk is still mostly empty", () => {
+  assert.equal(judged(disk(500, 1000, 5)).state, "ok"); // 200 days
+  const amber = judged(disk(500, 1000, 10)); // 100 days
+  assert.equal(amber.state, "warn");
+  assert.match(amber.error, /filling up: 33.3% used, about 100 days/);
+  const red = judged(disk(500, 1000, 50)); // 20 days
+  assert.equal(red.state, "fail");
+  assert.match(red.error, /FULL/);
+});
+
+test("percentage is the backstop with no usable rate", () => {
+  assert.equal(judged(disk(79, 21)).state, "ok");
+  assert.equal(judged(disk(80, 20)).state, "warn");
+  assert.equal(judged(disk(95, 5)).state, "fail");
+  // under a week of history claims no rate
+  assert.equal(parseDisk(disk(500, 1000, 50, 3)).daysLeft, null);
+  assert.equal(parseDisk({ usedBytes: "x" }), null);
+});
+
+test("a filling disk never hides a stale mirror, and both are said", () => {
+  const j = judgePiJob(MIRROR_SPEC, withDiskFile(disk(80, 20)), after(MIRROR_OK, 72));
+  assert.equal(j.state, "fail");
+  assert.match(j.error, /filling up.*last succeeded 3 days ago/);
+});
+
+test("off the Pi: the feed's two numbers rebuild FULL; an older Pi sends none", async () => {
+  const ask = (numbers) =>
+    askPiAboutJob("driveMirror", "h", "k", "t", async () => new Response(JSON.stringify({ checks: { driveMirror: { state: "fail" } }, numbers })));
+  const full = await ask({ driveMirrorLastSuccessAgeHours: 1, driveMirrorDiskPercentUsed: 97, driveMirrorDiskDaysLeft: null });
+  assert.match(full.error, /FULL or nearly so: 97% used/);
+  const old = await ask({ driveMirrorLastSuccessAgeHours: 1 });
+  assert.equal(old.facts.disk, undefined);
+});
