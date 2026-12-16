@@ -2,7 +2,7 @@
 
 Written 2026-12-08 (`#drtre`). The fixed names live in `src/lib/google/drive-folders.ts`;
 `node scripts/check-drive-folder-names.mjs --list` prints each one and every line that uses it.
-**Nothing in Drive has been renamed or moved.**
+**Nothing in production's Drive has been renamed or moved yet.**
 
 ## Shape: the agreed tree
 
@@ -42,7 +42,8 @@ Temp/                                Uploads/<yyyy-mm> and Unsorted/: they empty
 `Fundraising Campaigns`, `Events`, `Rescues`, `Miscellaneous` (0034). The naming rules below do not apply to them.
 
 **Built 2026-12-17:** the resident branches above, no status level for maintenance jobs, and file names on upload (below).
-**Still not built:** the Drive move and rename of what already exists.
+**Existing files:** `scripts/drive-move-existing.mjs` moves the old folders into this tree and renames what has a database record
+(dry run by default). It has been run on dev; production is owed (#drtre t11, t13).
 
 ## File names
 
