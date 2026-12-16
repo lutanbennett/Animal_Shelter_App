@@ -3022,5 +3022,28 @@
    "blockedBy": "wrtst.t1",
    "detail": "THE TOOLING IS ALREADY IN THE REPO AND NEEDS NO INSTALL: playwright-core is in node_modules and scripts/lib/driven-session.mjs loads a signed-in session into headless Chrome (docs/decisions/2026-11-21-driving-a-browser-proof.md). A handful of driven paths catch the class of fault no unit test sees - the button that is drawn but whose action is refused, the form that saves nothing, the page that renders empty because the shelter header was not sent. KEEP IT TO THREE OR FOUR: a browser suite that grows becomes the slowest and flakiest thing in the build and then gets switched off, which is worse than never having had it. Prove each by saving, reloading and reading the value back, not by the page loading."
   }
+ ],
+ "mgdft": [
+  {
+   "id": "t1",
+   "text": "Redeploy test from main so the check reads a build whose migration list matches the database, and confirm System status goes green.",
+   "state": "buildable",
+   "since": "2026-12-16",
+   "detail": "node scripts/deploy.mjs --plan --env test first, then without --plan. Test deploys are Claude's (2026-11-28). This clears the current red; it does not stop the next one."
+  },
+  {
+   "id": "t2",
+   "text": "Give the migration check a written first step, so the mail says what to do rather than that nobody has written one.",
+   "state": "buildable",
+   "since": "2026-12-16",
+   "detail": "The remedy has to split the two cases the check cannot tell apart: a database behind its build (apply the migration) and a build behind its database (deploy that environment). Say which environment the mail is about, and name the command for each case. The technical line should also say when the missing file exists under another number, which renumberedRows() in src/lib/migration-drift.ts already computes and the mail does not use."
+  },
+  {
+   "id": "t3",
+   "text": "Decide what keeps test's build in step with main, so a branch deploy does not leave a false red behind it.",
+   "state": "buildable",
+   "since": "2026-12-16",
+   "detail": "Options, cheapest first: (a) the stream that deploys a branch to test redeploys it from main when its PR merges, written into the merge train; (b) a scheduled test deploy from main; (c) the check stays quiet on test for a build that is not a release. (a) costs nothing to build and relies on a person remembering; (b) costs a workflow and makes test's build meaningless to a stream mid-verification. Recommend (a), written into CLAUDE.md's merge train beside worktree.mjs done."
+  }
  ]
 }
