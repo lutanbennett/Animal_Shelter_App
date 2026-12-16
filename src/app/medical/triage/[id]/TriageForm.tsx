@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { DateInput } from "@/components/DateInput";
 import { useWriteCall } from "@/lib/use-write-form";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 import { fileMedicalDocument, setAsideMedical, visitsForTriage, type TriageInput, type VisitOption } from "../actions";
@@ -87,7 +88,7 @@ export function TriageForm({ id, s, residents, bloodTypes, procedureTypes, clini
         {type && !bill && (
           <label className="flex flex-col gap-1 text-sm font-medium">
             {s.date}
-            <input name="date" type="date" required className={field} value={v.date} onChange={(e) => set({ date: e.target.value, visit: "" })} />
+            <DateInput name="date" required className={field} value={v.date} onChange={(e) => set({ date: e.target.value, visit: "" })} />
           </label>
         )}
         {test && (

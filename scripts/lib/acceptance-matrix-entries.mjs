@@ -1043,6 +1043,22 @@ export const ENTRIES = {
       expect: "An archived contact drops out of the pickers; a restored one returns.",
     },
   ],
+  "medical-emails": [
+    {
+      activity: "File an emailed medical document",
+      needs: "medical.triage",
+      device: "both",
+      do: "Email a PDF to the medical address, open Medical emails, choose what it is and which resident, and press File it.",
+      expect: "It leaves the list and appears as that resident's blood test, procedure or visit report, or in the Bills inbox for a vet bill.",
+    },
+    {
+      activity: "Set aside a medical email that should not be filed",
+      needs: "medical.triage",
+      device: "both",
+      do: "Open a waiting document, open Set aside, give a reason and press Set aside.",
+      expect: "It leaves the list and nothing is added to any resident.",
+    },
+  ],
   "animal-reports": [
     {
       activity: "Read the animal reports from the public",

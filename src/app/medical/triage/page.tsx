@@ -1,8 +1,6 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { loadPermissions } from "@/lib/permissions/load";
-import { can } from "@/lib/permissions/can";
+import { requirePermission } from "@/lib/permissions/require";
 import { getT } from "@/lib/i18n/get-t";
 import { formatDate } from "@/lib/format";
 import { RefusalList } from "./RefusalList";
@@ -11,8 +9,7 @@ export const dynamic = "force-dynamic";
 
 /** The medical@ queue, oldest first (#mdocs). Read and written under medical.triage; the policies ask the same. */
 export default async function MedicalTriagePage() {
-  const perms = await loadPermissions();
-  if (!can(perms, "medical.triage")) redirect("/");
+  await requirePermission("medical.triage");
   const { t, locale } = await getT();
   const s = t.medicalTriage;
   const supabase = await createClient();

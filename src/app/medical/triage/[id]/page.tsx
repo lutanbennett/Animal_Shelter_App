@@ -1,7 +1,6 @@
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { loadPermissions } from "@/lib/permissions/load";
-import { can } from "@/lib/permissions/can";
+import { requirePermission } from "@/lib/permissions/require";
 import { getT } from "@/lib/i18n/get-t";
 import { labelOr, type Labels } from "@/lib/i18n/labels";
 import { TriageForm } from "./TriageForm";
@@ -10,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 export default async function TriageItemPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  if (!can(await loadPermissions(), "medical.triage")) redirect("/");
+  await requirePermission("medical.triage");
   const { t, locale } = await getT();
   const s = t.medicalTriage;
   // Functions cannot cross to the client: the form gets the words only.

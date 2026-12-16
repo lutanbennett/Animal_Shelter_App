@@ -615,6 +615,11 @@
       "reason": "Reads one shelters row by its key, to turn the address bills.<key>@ into the shelter id the app is told. Reads an id and nothing else; writes nothing."
     },
     {
+      "id": "worker/bills-email.mjs#shelterIdForHost",
+      "classification": "cross-shelter",
+      "reason": "Reads one shelter_hosts row by the exact domain of a bare bills@ / medical@ address, to learn which shelter the mail is for. Writes nothing."
+    },
+    {
       "id": "worker/bills-email.mjs#handleBillsEmail",
       "classification": "cross-shelter",
       "reason": "Bearer-token call to the app's own /api/bills/email route (recorded under sites) with the one shelter the address names. The Worker itself writes nothing."
