@@ -258,6 +258,7 @@ const PINNED = {
   "/suppliers/[id]": { guards: ['requirePermission("suppliers.directory", "read")'], decides: ["suppliers.directory", "friends.manage"] },
   "/management/shelter-friends/[id]": { guards: ['requirePermission("friends.manage")'], decides: ["friends.manage"] },
   "/management/shelter-friends/new": { guards: ['requirePermission("friends.manage")'], decides: ["suppliers.directory"] },
+  "/management/expenses/deposits": { guards: ['requirePermission("reports.expenses", "read")'], decides: ["bills.all"] },
   "/management/cashflow/fixed-outgoings": { guards: ['requirePermission("reports.cashflow", "edit")'], decides: [] },
   "/management/clinics/[id]/doctors": { guards: ['requirePermission("clinics.doctors")'], decides: ["clinics.list", "clinics.list:read"] },
   // Maintenance opens its add and edit pages at Read on purpose and shows a reader "read only"
