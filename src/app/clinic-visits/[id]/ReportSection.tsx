@@ -3,6 +3,7 @@
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { FileText } from "lucide-react";
+import Link from "next/link";
 import { ActionButton } from "@/components/ActionButton";
 import { ACTION_ICONS } from "@/components/hub-icons";
 import { uploadAttachmentFile } from "@/components/AttachmentUploader";
@@ -27,11 +28,14 @@ export function ReportSection({
   pages,
   defaultDate,
   canEdit,
+  prescribeHref,
 }: {
   visitId: string;
   pages: ReportPage[];
   defaultDate: string;
   canEdit: boolean;
+  /** Set only for a login that may add a prescription to a living resident; the page id is appended. */
+  prescribeHref?: string;
 }) {
   const storage = usePhotoStorage();
   const { t } = useI18n();
@@ -108,6 +112,11 @@ export function ReportSection({
                 </button>
               )}
               {p.caption && <span className="text-xs text-muted">{p.caption}</span>}
+              {prescribeHref && (
+                <Link href={`${prescribeHref}${p.id}`} className="inline-flex min-h-11 items-center text-xs font-medium text-primary hover:underline md:min-h-0">
+                  {r.addPrescription}
+                </Link>
+              )}
               {canEdit && (
                 <button
                   type="button"

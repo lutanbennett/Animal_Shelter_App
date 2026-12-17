@@ -25,6 +25,9 @@ import type { MedicationOption, ClinicVisitOption, RoundOption } from "@/lib/pre
 import { OptionalDateInput } from "@/components/OptionalDateInput";
 import { visitDate } from "@/lib/clinics/linkable";
 import { DateInput } from "@/components/DateInput";
+import { overlappingCourses, type Course } from "@/lib/prescriptions/courses";
+import { proposeDose, STRENGTH_UNITS, type StrengthUnit } from "@/lib/prescriptions/dose";
+import { StrengthFields } from "@/components/StrengthFields";
 
 export type { MedicationOption, ClinicVisitOption };
 
@@ -46,7 +49,11 @@ export type PrescriptionInitial = {
   round_ids?: string[];
   /** The amount given in each ticked round (prescription_rounds.dose_quantity), by round id. */
   round_doses?: Record<string, number | null>;
+  owner_supplied?: boolean | null;
 };
+
+/** The latest weight on file, however old. `hidden` = this login cannot read weights. */
+export type LatestWeight = { kg: number; date: string } | "hidden" | null;
 
 const inputClass =
   "rounded border border-border bg-surface px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/40";
@@ -78,6 +85,10 @@ export function PrescriptionForm({
   cancelHref,
   canTagNotes = false,
   noteTags = [],
+  canAddMedication = false,
+  latestWeight = null,
+  courses = [],
+  source = null,
 }: {
   mode?: "create" | "edit";
   residentId: string;
@@ -91,6 +102,13 @@ export function PrescriptionForm({
   /** canTagNote(perms, ["medical.prescriptions"]): the save asks medical.prescriptions. Default false. */
   canTagNotes?: boolean;
   noteTags?: NoteTag[];
+  /** can(perms, "stock.medications"): the medication insert asks it (0291). */
+  canAddMedication?: boolean;
+  latestWeight?: LatestWeight;
+  /** This resident's prescriptions, for the running-course check (create only). */
+  courses?: Course[];
+  /** The visit report this is being taken from (create only). */
+  source?: { id: string; href: string; name: string } | null;
 }) {
   const [state, onSubmit, pending] = useWriteForm(
     mode === "create" ? createPrescription : updatePrescription,
@@ -107,8 +125,11 @@ export function PrescriptionForm({
   // inputs is mounted is what gets submitted.
   const [medicationId, setMedicationId] = useState(initial?.medication_id ?? "");
   const [isAddingMedication, setIsAddingMedication] = useState(
-    medications.length === 0,
+    canAddMedication && medications.length === 0,
   );
+  const [dose, setDose] = useState(initial?.dose_quantity == null ? "" : String(initial.dose_quantity));
+  const [perKg, setPerKg] = useState("");
+  const [perKgUnit, setPerKgUnit] = useState<StrengthUnit>("mg");
   const [newMedicationUnit, setNewMedicationUnit] = useState<string>("tablet");
   // Which days (0283); the ticks below are the times on those days, one dose each.
   const [ticked, setTicked] = useState<Set<string>>(
@@ -177,6 +198,27 @@ export function PrescriptionForm({
   const schedule: RxSchedule | null = "schedule" in parsedDays ? parsedDays.schedule : null;
   const verdict = tickVerdict(schedule, ticked.size);
 
+  const weight = latestWeight && latestWeight !== "hidden" ? latestWeight : null;
+  const strength =
+    !isAddingMedication && selectedMedication?.strength_value != null
+      ? { value: Number(selectedMedication.strength_value), unit: selectedMedication.strength_unit }
+      : null;
+  function propose(typed: string, unit: StrengthUnit, medicationStrength = strength) {
+    const proposed = proposeDose({
+      perKg: Number(typed),
+      perKgUnit: unit,
+      weightKg: weight?.kg ?? null,
+      strengthValue: medicationStrength?.value ?? null,
+      strengthUnit: medicationStrength?.unit ?? null,
+    });
+    if (proposed != null) setDose(String(proposed));
+  }
+  const unitsMismatch = strength != null && (perKgUnit === "IU") !== (strength.unit === "IU");
+  const overlap =
+    mode === "create" && !isAddingMedication && medicationId && startDate
+      ? overlappingCourses(courses, medicationId, startDate, endDate || null)
+      : null;
+
   function handleClinicVisitChange(id: string) {
     if (startTouched || mode === "edit" || !id) return;
     const match = clinicVisits.find((a) => a.id === id);
@@ -193,6 +235,15 @@ export function PrescriptionForm({
       <p className="text-sm text-muted">
         {t.prescriptions.forResident(residentDisplayName)}
       </p>
+      {source && (
+        <p className="text-sm text-muted">
+          <input type="hidden" name="sourceAttachmentId" value={source.id} />
+          {t.prescriptions.source.from}{" "}
+          <a href={source.href} target="_blank" rel="noreferrer" className="text-primary hover:underline">
+            {source.name}
+          </a>
+        </p>
+      )}
 
       <div className="flex flex-col gap-1">
         <label htmlFor="medicationId" className="text-sm font-medium text-muted">
@@ -236,6 +287,7 @@ export function PrescriptionForm({
                 {t.prescriptions.newMedicationUnitHint}
               </p>
             </div>
+            <StrengthFields valueName="newStrengthValue" unitName="newStrengthUnit" className={inputClass} />
           </div>
         ) : (
           <select
@@ -249,6 +301,10 @@ export function PrescriptionForm({
                 setMedicationId("");
               } else {
                 setMedicationId(e.target.value);
+                const next = medications.find((m) => m.id === e.target.value);
+                if (perKg && next?.strength_value != null) {
+                  propose(perKg, perKgUnit, { value: Number(next.strength_value), unit: next.strength_unit });
+                }
               }
             }}
             className={inputClass}
@@ -259,8 +315,77 @@ export function PrescriptionForm({
                 {medicationOptionLabel(t, m)}
               </option>
             ))}
-            <option value="__new__">{t.prescriptions.addNewMedication}</option>
+            {canAddMedication && <option value="__new__">{t.prescriptions.addNewMedication}</option>}
           </select>
+        )}
+      </div>
+
+      {overlap?.blocked && (
+        <p role="alert" className="text-sm text-danger">
+          {overlap.blocked.start_date === startDate
+            ? t.prescriptions.courses.alreadyRecorded
+            : t.prescriptions.courses.startsLater}
+        </p>
+      )}
+      {overlap && !overlap.blocked && overlap.replaceable.length > 0 && (
+        <div role="alert" className="flex flex-col gap-2 rounded border border-primary bg-primary/10 p-3 text-sm text-foreground">
+          <p className="font-medium">{t.prescriptions.courses.running}</p>
+          {overlap.replaceable.map((c) => (
+            <label key={c.id} className="flex min-h-11 items-center gap-2 md:min-h-0">
+              <input type="checkbox" name="replaceId" value={c.id} required className="h-5 w-5 shrink-0" />
+              {t.prescriptions.courses.replace(formatDate(c.start_date, locale), c.dose_quantity)}
+            </label>
+          ))}
+        </div>
+      )}
+
+      <div className="flex flex-col gap-2 rounded border border-border p-3">
+        <label htmlFor="perKg" className="text-sm font-medium text-muted">
+          {t.prescriptions.perKg.label}
+        </label>
+        <div className="flex items-center gap-2">
+          <input
+            id="perKg"
+            type="number"
+            inputMode="decimal"
+            min="0"
+            step="any"
+            value={perKg}
+            onChange={(e) => {
+              setPerKg(e.target.value);
+              propose(e.target.value, perKgUnit);
+            }}
+            className={`${inputClass} w-32`}
+          />
+          <select
+            aria-label={t.prescriptions.strength.unit}
+            value={perKgUnit}
+            onChange={(e) => {
+              setPerKgUnit(e.target.value as StrengthUnit);
+              propose(perKg, e.target.value as StrengthUnit);
+            }}
+            className={inputClass}
+          >
+            {STRENGTH_UNITS.map((u) => (
+              <option key={u} value={u}>{u}/kg</option>
+            ))}
+          </select>
+        </div>
+        <p className="text-xs text-muted">
+          {weight
+            ? t.prescriptions.perKg.weight(weight.kg, formatDate(weight.date, locale))
+            : latestWeight === "hidden"
+              ? t.prescriptions.perKg.weightHidden
+              : t.prescriptions.perKg.noWeight}
+        </p>
+        {(medicationId || isAddingMedication) && (
+          <p className="text-xs text-muted">
+            {!strength
+              ? t.prescriptions.perKg.noStrength
+              : unitsMismatch
+                ? t.prescriptions.perKg.unitMismatch
+                : t.prescriptions.perKg.strength(strength.value, strength.unit ?? "", doseUnit ? doseUnitLabel(t, doseUnit) : "")}
+          </p>
         )}
       </div>
 
@@ -278,7 +403,8 @@ export function PrescriptionForm({
               min="0"
               step="any"
               placeholder="1"
-              defaultValue={initial?.dose_quantity ?? ""}
+              value={dose}
+              onChange={(e) => setDose(e.target.value)}
               className={`${inputClass} w-full`}
             />
             {doseUnit && (
@@ -431,6 +557,14 @@ export function PrescriptionForm({
           selfId={residentId}
         />
       </div>
+
+      <label className="flex min-h-11 items-start gap-2 text-sm text-foreground md:min-h-0">
+        <input type="checkbox" name="ownerSupplied" defaultChecked={initial?.owner_supplied === true} className="mt-0.5 h-5 w-5 shrink-0" />
+        <span className="flex flex-col">
+          {t.prescriptions.ownerSupplied}
+          <span className="text-xs text-muted">{t.prescriptions.ownerSuppliedHint}</span>
+        </span>
+      </label>
 
       {state?.error && <p className="text-sm text-danger">{state.error}</p>}
 

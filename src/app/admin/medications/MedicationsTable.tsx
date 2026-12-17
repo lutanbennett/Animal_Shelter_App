@@ -1,6 +1,7 @@
 "use client";
 
 import { ActionButton } from "@/components/ActionButton";
+import { StrengthFields } from "@/components/StrengthFields";
 import { useConfirm } from "@/components/ConfirmProvider";
 import { Fragment, useState, useTransition } from "react";
 import { useI18n } from "@/lib/i18n/I18nProvider";
@@ -17,6 +18,8 @@ export type MedicationDefinitionRow = {
   name: string;
   labels: { name?: { th?: string } } | null;
   dose_unit: string;
+  strength_value: number | null;
+  strength_unit: string | null;
   /** Every prescription ever written for it — any at all blocks delete. */
   prescription_count: number;
 };
@@ -41,6 +44,8 @@ function MedicationRowItem({
   const [name, setName] = useState(medication.name);
   const [nameTh, setNameTh] = useState(medication.labels?.name?.th ?? "");
   const [doseUnit, setDoseUnit] = useState(medication.dose_unit);
+  const [strengthValue, setStrengthValue] = useState(medication.strength_value == null ? "" : String(medication.strength_value));
+  const [strengthUnit, setStrengthUnit] = useState(medication.strength_unit ?? "mg");
   const [mode, setMode] = useState<"view" | "edit" | "merge">("view");
   const [mergeInto, setMergeInto] = useState("");
   const [message, setMessage] = useState<{ type: "error" | "success"; text: string } | null>(null);
@@ -54,6 +59,8 @@ function MedicationRowItem({
     setName(medication.name);
     setNameTh(medication.labels?.name?.th ?? "");
     setDoseUnit(medication.dose_unit);
+    setStrengthValue(medication.strength_value == null ? "" : String(medication.strength_value));
+    setStrengthUnit(medication.strength_unit ?? "mg");
     setMergeInto("");
     setMode("view");
   }
@@ -74,7 +81,7 @@ function MedicationRowItem({
     }
     setMessage(null);
     startTransition(async () => {
-      const result = await writeSave((requestId) => updateMedicationDefinition(medication.id, requestId, { name, nameTh, doseUnit }));
+      const result = await writeSave((requestId) => updateMedicationDefinition(medication.id, requestId, { name, nameTh, doseUnit, strengthValue, strengthUnit }));
       if (!result.ok) {
         setMessage({ type: "error", text: result.error });
         return;
@@ -144,16 +151,30 @@ function MedicationRowItem({
         </td>
         <td className="px-4 py-2">
           {editing ? (
-            <UnitSelect
-              list="medicines"
-              current={medication.dose_unit}
-              value={doseUnit}
-              onChange={(e) => setDoseUnit(e.target.value)}
-              aria-label={m.table.unit}
-              className={`${inputClass} min-w-32`}
-            />
+            <div className="flex flex-col gap-1">
+              <UnitSelect
+                list="medicines"
+                current={medication.dose_unit}
+                value={doseUnit}
+                onChange={(e) => setDoseUnit(e.target.value)}
+                aria-label={m.table.unit}
+                className={`${inputClass} min-w-32`}
+              />
+              <StrengthFields
+                value={strengthValue}
+                unit={strengthUnit}
+                onValue={setStrengthValue}
+                onUnit={setStrengthUnit}
+                className={inputClass}
+              />
+            </div>
           ) : (
-            <span className="text-muted">{doseUnitLabel(t, medication.dose_unit)}</span>
+            <div className="flex flex-col text-muted">
+              <span>{doseUnitLabel(t, medication.dose_unit)}</span>
+              {medication.strength_value != null && (
+                <span className="text-xs">{medication.strength_value} {medication.strength_unit}</span>
+              )}
+            </div>
           )}
         </td>
         <td className="px-4 py-2 text-muted">{m.table.prescriptionCount(medication.prescription_count)}</td>
