@@ -21,6 +21,8 @@
     }
   },
   "sites": [
+    {"id":"src/lib/drive-links/run.ts#runDriveLinkCheck","classification":"cross-shelter","reason":"Cron job: reads every open shelter's id and when it was last checked, to pick whose turn it is. Run only by the bearer-keyed route."},
+    {"id":"src/lib/drive-links/run.ts#runDriveLinkCheck#2","classification":"filtered","reason":"Everything after the pick is for that one shelter: drive_ids_stored(p_shelter), its credentials row by shelter_id, record_drive_link_check(p_shelter)."},
 {"id":"src/app/api/medical/email/route.ts#POST","classification":"filtered","reason":"Every read and write is scoped to the shelter id in the Worker's x-shelter-id header (actingShelterId()); no shelter, no work. Bearer-keyed; creates waiting medical_inbox rows and refusal rows only."},
 {"id":"src/app/api/bills/email/route.ts#POST","classification":"filtered","reason":"Every read and write is scoped to the shelter id in the Worker's x-shelter-id header (actingShelterId()); no shelter, no work. Bearer-keyed; creates inbox cards and refusal rows only, never a bill."},
 {"id":"src/lib/onboarding/facts.ts#loadProposalGrants","classification":"cross-shelter","reason":"Reads card_grants, the shared card catalogue, which has no shelter. Writes nothing."},
@@ -609,6 +611,11 @@
     }
   ],
   "workerSites": [
+    {
+      "id": "worker/index.mjs#runDriveLinks",
+      "classification": "cross-shelter",
+      "reason": "Bearer-token call to the app's own /api/drive-links/check route (recorded under sites); the dead Drive link check. The Worker itself writes nothing."
+    },
     {
       "id": "worker/bills-email.mjs#shelterIdForKey",
       "classification": "cross-shelter",
