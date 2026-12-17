@@ -2239,7 +2239,9 @@ const manual: Manual = {
           path: "Management → Drive links, or Home → Drive links",
           intro: "Once a night the app asks Google Drive whether every file it points at is still there, and lists what it could not find. The same number and the date it was checked are on the Drive space tile on Settings → System status.",
           steps: [
-            "Missing files the app opens are photos, bills and records whose file is gone. They cannot be cleared here: look in the Drive bin and find out who removed the file.",
+            "Missing files the app opens are photos, bills and records whose file is gone. Look in the Drive bin and find out who removed the file. Restoring from the bin is done by hand in Google Drive, which keeps binned files for about 30 days.",
+            "Repoint: if the right file exists, paste its Drive link. A file in the bin, or a Google Doc or Sheet, is refused. Remove the link: takes a photo or document off its record; what was there is kept. Both buttons show only if your card lets you edit Drive links.",
+            "Where the shelter's Pi still has a copy of a removed file, the row says where. A person restores it by hand on the Pi, then Repoint it: a restored copy gets a new Drive id. The Pi copies once a night, so a file added and deleted the same day is not there.",
             "Old storage entries only count towards the storage figure. Press Clear and confirm to remove them; no file is deleted. The button shows only if your card lets you clear.",
             "If the page says some links could not be checked, the shelter's Google account could not be asked (for example it needs reconnecting). Those are not counted as missing.",
           ],
