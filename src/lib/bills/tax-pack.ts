@@ -78,7 +78,11 @@ export async function loadTaxPack(supabase: SupabaseClient, period: TaxPeriod): 
     donationReceipts(supabase, period),
     supabase.rpc("expense_waiting_count"),
   ]);
-  if (waiting.error) throw new Error(waiting.error.message);
+  if (waiting.error) {
+    // The database refusal is a diagnostic, so it goes to the log and not onto the page.
+    console.error("[tax-pack] waiting count failed:", waiting.error);
+    throw new Error("waiting count");
+  }
   const files = await billReceipts(supabase, [...new Set(lines.flatMap((l) => (l.billId ? [l.billId] : [])))]);
   return {
     lines: lines.map((l) => {
