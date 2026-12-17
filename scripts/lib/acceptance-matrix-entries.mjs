@@ -1414,6 +1414,15 @@ export const ENTRIES = {
       expect: "Expenses show by type and by month, the waiting-bills note is at the top, the receipt opens, and nothing on the page can be changed.",
     },
   ],
+  "tax-pack": [
+    {
+      activity: "Read the tax pack",
+      needs: "reports.finance:read",
+      device: "both",
+      do: "Open Tax pack from the Management page, pick a range of months, open one receipt and one donation receipt, and tap both CSV downloads.",
+      expect: "Expenses show by type with receipt links, donation receipts for the same months are listed, the waiting-bills note is at the top, and nothing can be changed.",
+    },
+  ],
   "health-schedule": [
     {
       activity: "See which animals are due a blood test or vaccination",

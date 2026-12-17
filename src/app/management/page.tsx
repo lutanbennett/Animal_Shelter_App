@@ -172,6 +172,13 @@ export default async function ManagementPage() {
       group: groups.money,
     },
     {
+      href: "/management/tax-pack",
+      label: t.nav.taxPack,
+      description: t.management.landing.tiles.taxPack,
+      icon: Coins,
+      group: groups.money,
+    },
+    {
       href: "/management/health-schedule",
       label: t.nav.healthSchedule,
       description: t.management.landing.tiles.healthSchedule,

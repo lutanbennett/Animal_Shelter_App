@@ -11,8 +11,8 @@ import { loadReceipt, receiptPdf } from "@/lib/donations/receipts-server";
  * so a re-print is the page the donor received. A voided receipt comes stamped
  * VOID. ?download=1 asks the browser to save rather than show it.
  *
- * Checks donation.receipt itself rather than trusting proxy.ts; RLS on
- * donation_receipts asks the same cell, so a refused caller reads no row.
+ * Checks donation.receipt or reports.finance itself rather than trusting proxy.ts; RLS on
+ * donation_receipts asks the same two, so a refused caller reads no row.
  */
 export const dynamic = "force-dynamic";
 
@@ -23,7 +23,9 @@ export async function GET(request: NextRequest, ctx: RouteContext<"/management/d
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return new NextResponse((await getT()).t.uploads.errors.signInReceipts, { status: 401 });
-  if (!can(await loadPermissions(), "donation.receipt")) return new NextResponse("Not allowed.", { status: 403 });
+  const perms = await loadPermissions();
+  // The accountant's tax pack reads issued receipts (reports.finance, 0557); it never issues one.
+  if (!can(perms, "donation.receipt") && !can(perms, "reports.finance", "read")) return new NextResponse("Not allowed.", { status: 403 });
 
   const row = await loadReceipt(supabase, id).catch(() => null);
   if (!row) return new NextResponse((await getT()).t.uploads.errors.noSuchReceipt, { status: 404 });

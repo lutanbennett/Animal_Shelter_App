@@ -72,6 +72,7 @@ export type NewCardKey =
   | "correct_bills"
   | "close_deposits"
   | "drive_links"
+  | "tax_pack"
   | "record_bill"
   | "medical_triage"
   | "repay_people"
@@ -549,6 +550,13 @@ const NEW_CARDS: Record<NewCardKey, NewCard> = {
   // the shelter's expenses by type and month with a link to each receipt, for an outside accountant. Read only: reports.expenses is a
   // level activity because the bill activities are yes/no and could not be held without the right to write. Given to no role.
   view_expenses: { includes: [], bundle: [{ activity: "reports.expenses", level: "read" }], opens: "/management/expenses" },
+  // 0557 (#00e3u, Lutan 2026-12-17): the accountant's tax pack. Read only. reports.expenses is what the expense functions and the
+  // bill photos ask; reports.finance opens the pack and the issued donation receipts. Given to no role.
+  tax_pack: {
+    includes: [],
+    bundle: [{ activity: "reports.finance", level: "read" }, { activity: "reports.expenses", level: "read" }],
+    opens: "/management/tax-pack",
+  },
   // 2026-12-06 (#bvsch): the upcoming blood-test and vaccination schedule. The read that opens the page, plus exactly the reads its two views
   // depend on (resident.record, medical.blood_tests, medical.immunizations) and nothing wider: it does not include view_medical.
   view_health_schedule: {
@@ -634,6 +642,7 @@ const NEW_CARD_LABEL: Record<NewCardKey, (t: Dictionary) => string> = {
   correct_bills: (t) => t.appHome.cards.correctBills,
   close_deposits: (t) => t.appHome.cards.closeDeposits,
   drive_links: (t) => t.appHome.cards.driveLinks,
+  tax_pack: (t) => t.appHome.cards.taxPack,
   record_bill: (t) => t.appHome.cards.recordBill,
   medical_triage: (t) => t.appHome.cards.medicalTriage,
   repay_people: (t) => t.appHome.cards.repayPeople,
