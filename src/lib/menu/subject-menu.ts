@@ -45,7 +45,7 @@ export const SUBJECT_GROUPS: readonly SubjectGroup[] = [
     key: "running",
     paths: [
       "/management/dashboard", "/management/recurring-jobs", "/management/stock-usage", "/management/translations",
-      "/management/files", "/management/foundation-papers", "/management/foundation-papers/board-ids",
+      "/management/files", "/management/drive-links", "/management/foundation-papers", "/management/foundation-papers/board-ids",
       "/management/events",
     ],
   },

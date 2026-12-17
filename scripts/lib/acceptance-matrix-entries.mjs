@@ -1423,6 +1423,12 @@ export const ENTRIES = {
       expect: "Overdue is listed first, animals that arrived in the last 14 days are under New arrivals, upcoming doses follow, and nothing on the page can be changed.",
     },
   ],
+  "drive-links": [
+
+    { activity: "files.dead_links", device: "both", do: "Open Drive links from the home screen.", expect: "The page opens and says no check has run yet, or lists what the last check could not find." },
+
+  ],
+
   files: [
     {
       activity: "Browse the shelter's files",

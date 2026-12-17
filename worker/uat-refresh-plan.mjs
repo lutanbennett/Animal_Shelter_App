@@ -182,6 +182,8 @@ export const NOT_COPIED = {
   status_alert_test_requests: { why: "production's own health record" },
   trial_export_log: { why: "the platform's own export log", repoint: ["subject_shelter_id"] },
   uat_refresh_runs: { why: "this refresh's own record" },
+  drive_link_checks: { why: "UAT's own check results; kept and re-pointed (0556 carries the dead ids with it)", repoint: ["shelter_id"] },
+  drive_dead_links: { why: "that check's dead ids, replaced by each run" },
   uat_refresh_tables: { why: "this refresh's own record" },
   user_roles: { why: "which UAT login holds which role: UAT keeps its own logins, so it keeps their roles, re-pointed to the copied shelter and roles", repoint: ["shelter_id"], roles: "role_id" },
   write_requests: { why: "a log of writes, one row per production login's press", repoint: ["shelter_id"] },

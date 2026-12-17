@@ -11,7 +11,7 @@ Make the login (dev project only; it never prints the password; `--remove` delet
 node scripts/dev-signin.mjs --cards <card key> --port <your port>
 ```
 
-78 cards. A step marked **TODO** is a named gap, not a step: the catalogue does not say what the job is, so the person running that group answers the question first.
+79 cards. A step marked **TODO** is a named gap, not a step: the catalogue does not say what the job is, so the person running that group answers the question first.
 
 ## Administer Medication (`administer_medication`)
 
@@ -914,6 +914,17 @@ Result: pending
 2. **Do:** Closing deposits that will not settle. Use a disposable record named `walk-close_deposits`. **Read-back:** on /management/expenses/deposits press Close deposit, choose a type, type a reason and confirm: the row leaves the list, and /management/expenses shows the amount under that type, marked Closing entry, with the same total.
 3. **See:** Expense report (by type and month, with receipts) (read only). Confirm it is visible, and that no add, edit or save control is offered for it.
 4. **Refused:** open `/operations/medication-list` (the page of **Administer Medication**, which this login does not hold). Expect a refusal or redirect, not the page.
+
+Result: pending
+
+## Drive links (`drive_links`)
+
+- Opens: `/management/drive-links`
+
+0. Sign in with `--cards drive_links`. The home screen shows the **Drive links** tile (or the tile of a card that includes it).
+1. Open `/management/drive-links`: it loads.
+2. **TODO:** Missing files in Google Drive. Do it on a disposable record named `walk-drive_links`. Question: where should this write show afterwards (which page, which row)?
+3. **Refused:** open `/operations/medication-list` (the page of **Administer Medication**, which this login does not hold). Expect a refusal or redirect, not the page.
 
 Result: pending
 

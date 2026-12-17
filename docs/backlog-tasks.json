@@ -3349,15 +3349,14 @@
   {
    "id": "t1",
    "text": "Schema PR: a table for the nightly result (per shelter: when checked, dead ids with table and column, kind ledger or app link) and a clear RPC for size-ledger rows only, guarded by has_permission(); find where recurring jobs run and say so",
-   "state": "buildable",
+   "done": "2026-12-17",
    "since": "2026-12-17"
   },
   {
    "id": "t2",
    "text": "App stream: the nightly check of every stored Drive id (reusing scripts/lib/drive-id-check.mjs), the count and date on the Drive storage tile, the list, and the Clear button for ledger rows only, each gated by a card",
    "state": "buildable",
-   "since": "2026-12-17",
-   "blockedBy": "dlnkc.t1"
+   "since": "2026-12-17"
   },
   {
    "id": "t3",

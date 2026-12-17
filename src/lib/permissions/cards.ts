@@ -71,6 +71,7 @@ export type NewCardKey =
   | "print_signage"
   | "correct_bills"
   | "close_deposits"
+  | "drive_links"
   | "record_bill"
   | "medical_triage"
   | "repay_people"
@@ -526,6 +527,8 @@ const NEW_CARDS: Record<NewCardKey, NewCard> = {
   correct_bills: { includes: [], bundle: [{ activity: "bills.correct" }, { activity: "bills.all" }], opens: "/bills/list" },
   // 0554 (#bdpst): close a deposit that will never settle. reports.expenses is what the deposits report asks, so the card reads it.
   close_deposits: { includes: [], bundle: [{ activity: "bills.deposit_close" }, { activity: "reports.expenses", level: "read" }], opens: "/management/expenses" },
+  // 0555 (#dlnkc): what the nightly check found dead in Drive (Read), and clearing the dead size-ledger rows (Edit).
+  drive_links: { includes: [], bundle: [{ activity: "files.dead_links", level: "edit" }], opens: "/management/drive-links" },
   // 0553 (#stexp): repay the people who paid bills themselves. Its functions list what is owed, so it needs no bill-entry card.
   repay_people: { includes: [], bundle: [{ activity: "bills.reimburse" }], opens: "/bills/owed" },
   // 0312 (Lutan, 2026-11-04: an event is its own thing, with its own table): plan, publish and close a fundraising event and
@@ -630,6 +633,7 @@ const NEW_CARD_LABEL: Record<NewCardKey, (t: Dictionary) => string> = {
   print_signage: (t) => t.appHome.cards.printSignage,
   correct_bills: (t) => t.appHome.cards.correctBills,
   close_deposits: (t) => t.appHome.cards.closeDeposits,
+  drive_links: (t) => t.appHome.cards.driveLinks,
   record_bill: (t) => t.appHome.cards.recordBill,
   medical_triage: (t) => t.appHome.cards.medicalTriage,
   repay_people: (t) => t.appHome.cards.repayPeople,

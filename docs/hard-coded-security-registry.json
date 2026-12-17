@@ -1986,6 +1986,26 @@
         "reason": "PADMIN list (docs/decisions/2026-12-07-shelter-subdomain-day-one.md): gated by is_product_admin() and aal2, outside the card system by Lutan's 2026-11-18 decision. Redefined for the shelter's platform address; it grants nobody anything."
       },
       {
+        "migration": "0555_dead_drive_links.sql",
+        "item": "policy public.drive_link_checks.shelter_scope_select",
+        "reason": "Restrictive shelter scoping only: it narrows what the card policy allows to the serving shelter and grants nothing."
+      },
+      {
+        "migration": "0555_dead_drive_links.sql",
+        "item": "policy public.drive_link_checks.definer_all",
+        "reason": "For the rls_definer role that owns security definer functions, not a login; clear_dead_drive_sizes() asks the card itself."
+      },
+      {
+        "migration": "0555_dead_drive_links.sql",
+        "item": "policy public.drive_dead_links.shelter_scope_select",
+        "reason": "Restrictive shelter scoping only: it narrows what the card policy allows to the serving shelter and grants nothing."
+      },
+      {
+        "migration": "0555_dead_drive_links.sql",
+        "item": "policy public.drive_dead_links.definer_all",
+        "reason": "For the rls_definer role that owns security definer functions, not a login; clear_dead_drive_sizes() asks the card itself."
+      },
+      {
         "migration": "0526_one_bill_path.sql",
         "item": "policy public.bills.shelter_scope_select",
         "reason": "The 0392 tenant scope on a new table (restrictive, shelter_id = current_shelter_id()). Tenancy, not access: it grants no activity, the permissive policies ask has_permission(bills.all)."

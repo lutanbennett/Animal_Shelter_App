@@ -2229,6 +2229,18 @@ const manual: Manual = {
           ],
         },
         {
+          id: "drive-links",
+          title: "Drive links: files missing from Google Drive",
+          activity: "files.dead_links",
+          activityLevel: "read",
+          path: "Management → Drive links, or Home → Drive links",
+          intro: "What the nightly check of the shelter's files in Google Drive could not find. The check does not run yet, so the page says so.",
+          steps: [
+            "Missing files the app opens are photos, bills and records whose file is gone. They cannot be cleared here: look in the Drive bin and find out who removed the file.",
+            "Old storage entries only count towards the storage figure.",
+          ],
+        },
+        {
           id: "purchasing",
           title: "Purchasing: what to buy",
           activity: "stock.purchasing",

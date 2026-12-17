@@ -493,6 +493,16 @@ export const ROUTES: readonly RouteEntry[] = [
     menu: false,
   },
   {
+    // What the nightly check found dead in Drive (0555, #dlnkc). Card drive_links.
+    path: "/management/drive-links",
+    activity: "files.dead_links",
+    level: "read",
+    icon: FileText,
+    label: (t) => t.appHome.cards.driveLinks,
+    device: "any",
+    menu: false,
+  },
+  {
     path: "/management/expenses",
     activity: "reports.expenses",
     // Read opens the page (0317); the page has no control that writes.
