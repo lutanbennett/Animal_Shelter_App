@@ -90,6 +90,7 @@ export const unreleased: ReleaseNote[] = [
   { text: "A vet visit shows the pages of the bills that name it, on its edit page too.", cards: ["bills"] },
   { text: "Bills now takes discounts and deposits. Discount and Deposit are ordinary types of bill line, and only those two may be typed with a minus (a discount is a minus line; the form refuses a minus on anything else). On a Deposit line, \"Settles deposit\" lists the deposits still open, for any supplier, and fills in the amount as minus what is left; a bill that totals less than zero is allowed only when a line settles a deposit, and is labelled a refund. A deposit bill whose Deposit line another bill has settled cannot have that line removed. The new Thai wording has not been read by a Thai speaker.", cards: ["bills"] },
   { text: "The old separate utility, general and maintenance bill records are gone: every bill is now on the one bill list. Who does what no longer lists the three old bill permissions; the Bills and Correct bills cards work as before, and Correct bills can now see every job bill's photos.", admin: true },
+  { text: "The app now checks every night that the photos and documents it points at are still in Google Drive. The Drive links page lists any that are missing, and old storage entries for deleted files can be cleared there. It needs the Drive links card, given to no one yet.", cards: ["drive_links"] },
 ];
 
 /** Newest first. */

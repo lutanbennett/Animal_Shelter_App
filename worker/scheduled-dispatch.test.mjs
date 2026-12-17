@@ -3,6 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import worker from "./index.mjs";
+import openNext from "../scripts/test-support/open-next-stub.mjs";
 import { UAT_REF_VAR, UAT_REFRESH_CRON, UAT_TOKEN_SECRET } from "./uat-refresh.mjs";
 
 const env = {
@@ -28,6 +29,32 @@ test("the refresh cron reaches the refresh tick, and runs nothing else", async (
   const urls = await requestsFor(t, UAT_REFRESH_CRON);
   assert.equal(urls.length, 1, urls.join("\n"));
   assert.match(urls[0], /\/rest\/v1\/uat_refresh_runs\?/);
+});
+
+/** One 15-minute tick; returns the app routes the Worker posted to. The status alerts stage spends what the test says. */
+async function routesFor(t, alertsSpend) {
+  const routes = [];
+  t.mock.method(globalThis, "fetch", async () => new Response("[]", { status: 200 }));
+  for (const m of ["log", "warn", "error"]) t.mock.method(console, m, () => {});
+  t.mock.method(openNext, "fetch", async (request) => {
+    const { pathname } = new URL(request.url);
+    routes.push(pathname);
+    if (pathname === "/api/status/alerts") for (let i = 0; i < alertsSpend; i++) await globalThis.fetch("https://spent.test");
+    return new Response(JSON.stringify({ checked: null }), { status: 200 });
+  });
+  await worker.scheduled({ cron: "*/15 * * * *", scheduledTime: Date.UTC(2026, 11, 14, 3, 0) }, { ...env, STATUS_ALERT_SITE: "https://example.test" }, { waitUntil() {} });
+  return routes;
+}
+
+test("the 15-minute cron calls the dead Drive link route once", async (t) => {
+  const routes = await routesFor(t, 0);
+  assert.equal(routes.filter((r) => r === "/api/drive-links/check").length, 1, routes.join("\n"));
+});
+
+test("the dead Drive link stage stands aside when the budget is nearly spent", async (t) => {
+  const routes = await routesFor(t, 42);
+  assert.ok(routes.includes("/api/status/alerts"));
+  assert.ok(!routes.includes("/api/drive-links/check"), routes.join("\n"));
 });
 
 test("the 15-minute cron does not touch the refresh", async (t) => {

@@ -2234,10 +2234,11 @@ const manual: Manual = {
           activity: "files.dead_links",
           activityLevel: "read",
           path: "Management → Drive links, or Home → Drive links",
-          intro: "What the nightly check of the shelter's files in Google Drive could not find. The check does not run yet, so the page says so.",
+          intro: "Once a night the app asks Google Drive whether every file it points at is still there, and lists what it could not find. The same number and the date it was checked are on the Drive space tile on Settings → System status.",
           steps: [
             "Missing files the app opens are photos, bills and records whose file is gone. They cannot be cleared here: look in the Drive bin and find out who removed the file.",
-            "Old storage entries only count towards the storage figure.",
+            "Old storage entries only count towards the storage figure. Press Clear and confirm to remove them; no file is deleted. The button shows only if your card lets you clear.",
+            "If the page says some links could not be checked, the shelter's Google account could not be asked (for example it needs reconnecting). Those are not counted as missing.",
           ],
         },
         {

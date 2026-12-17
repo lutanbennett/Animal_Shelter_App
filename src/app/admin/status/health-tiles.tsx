@@ -255,6 +255,25 @@ const GB = 1024 ** 3;
 const formatSize = (bytes: number) => (bytes >= GB ? formatGb(bytes) : bytes >= 1024 ** 2 ? `${Math.round(bytes / 1024 ** 2)} MB` : `${Math.ceil(bytes / 1024)} KB`);
 const formatGb = (bytes: number) => `${(bytes / GB).toLocaleString("en", { maximumFractionDigits: bytes >= 100 * GB ? 0 : 1 })} GB`;
 
+/** What the last nightly check found dead in Drive (#dlnkc, 0555), on whichever Drive space tile is drawn. */
+async function DeadLinks({ t, locale }: { t: T; locale: Locale }) {
+  const x = t.admin.status.tiles.driveSpace;
+  const supabase = await createClient();
+  const [check, dead] = await Promise.all([
+    supabase.from("drive_link_checks").select("checked_at").maybeSingle(),
+    supabase.from("drive_dead_links").select("id", { count: "exact", head: true }),
+  ]);
+  if (check.error || dead.error) return <p className="text-xs text-danger">{x.deadUnread}</p>;
+  return (
+    <p>
+      {check.data ? x.dead({ count: dead.count ?? 0, date: formatDateTime(check.data.checked_at, locale) }) : x.deadNotChecked}{" "}
+      <Link href="/management/drive-links" className="font-medium text-primary hover:underline">
+        {x.deadOpen}
+      </Link>
+    </p>
+  );
+}
+
 type StorageUsage = { on_platform: boolean; allocation_bytes: number; used_bytes: number; added_30d_bytes: number; counted_at: string | null };
 
 /**
@@ -292,6 +311,7 @@ async function AllocationTile({ t, locale, usage }: { t: T; locale: Locale; usag
       )}
       <p className="text-xs text-muted">{usage.counted_at ? x.counted({ date: formatDate(usage.counted_at.slice(0, 10), locale) }) : x.notCounted}</p>
       <p className="text-xs text-muted">{x.drift}</p>
+      <DeadLinks t={t} locale={locale} />
     </Tile>
   );
 }
@@ -324,6 +344,7 @@ async function DriveSpaceTile({ t, locale }: { t: T; locale: Locale }) {
             ? x.ok({ used: formatGb(f.usage), limit: formatGb(f.limit), percent: f.percent })
             : x.unlimited({ used: formatGb(f.usage) })}
       </p>
+      <DeadLinks t={t} locale={locale} />
     </Tile>
   );
 }
