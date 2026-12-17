@@ -12,7 +12,7 @@ import { loadSessionRole, signedInLandingPath } from "@/lib/auth/app-access";
 import { getPublicSiteState } from "@/lib/public-site-request";
 import { CHOOSER_PATH, isChooserPath } from "@/lib/auth/chooser-path";
 import { frontDoorLanding, onFrontDoor } from "@/lib/auth/front-door";
-import { safeNextPath } from "@/lib/auth/next-path";
+import { ACCESS_REQUESTED_PATH, safeNextPath } from "@/lib/auth/next-path";
 import { EMAIL_LINK_COOKIE_VALUE, PROVIDER_COOKIE, PROVIDER_ERROR_CODE, oauthOptions, signInProvider } from "@/lib/auth/sign-in-providers";
 import { offeredSignInProviders } from "@/lib/auth/offered-providers";
 import { mayReceiveSignInLink } from "@/lib/auth/sign-in-link";
@@ -63,10 +63,14 @@ export async function login(
   // The shelter chooser (#apxld) is the one place a login with no role here may go: it holds roles at shelters, not at this host.
   if (!role && isChooserPath(safeNextPath(formData.get("next") as string)) && !(await actingShelterId())) redirect(CHOOSER_PATH);
   if (!role) {
+    // A login with no role at this shelter is an access request, or holds a role at another shelter: either way it is
+    // told what is true and stays signed in (#rqoth.t5). It used to be signed out again with a refusal it could do
+    // nothing about, so the person never saw that they had asked for anything.
+    if (await actingShelterId()) redirect(ACCESS_REQUESTED_PATH);
     await supabase.auth.signOut();
     const { t } = await getT();
     // No shelter on the request means this host is not registered in shelter_hosts: the site is not set up, and the account is fine (#hostx).
-    return { error: (await actingShelterId()) ? t.login.errors.noRolePassword : t.login.errors.siteNotSetUp, email };
+    return { error: t.login.errors.siteNotSetUp, email };
   }
 
   // Back to the page that sent them to sign in, if any (the form carries

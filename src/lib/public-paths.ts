@@ -174,5 +174,5 @@ export function otherLanguageHref(pathname: string, next: string): string | null
  */
 export function isChromelessPath(pathname: string): boolean {
   if (pathname === "/th" || pathname.startsWith("/th/")) return true;
-  return isPublicPage(pathname) || pathname === "/adopter-update" || pathname === "/demo" || pathname === "/platform" || pathname === "/admin/security/verify" || pathname.startsWith("/platform/");
+  return isPublicPage(pathname) || pathname === "/adopter-update" || pathname === "/access-requested" || pathname === "/demo" || pathname === "/platform" || pathname === "/admin/security/verify" || pathname.startsWith("/platform/");
 }

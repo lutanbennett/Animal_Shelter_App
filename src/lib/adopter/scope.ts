@@ -5,7 +5,8 @@ import { actingShelterId } from "@/lib/supabase/acting-shelter";
 
 /**
  * The adopter login (#l5gxn app half): a signed-in person with NO staff card whose VERIFIED sign-in email matches a live
- * contacts row. Nothing here grants anything by role: the question "may this person send news about this resident" is
+ * contacts row THAT CARERS FOR AT LEAST ONE RESIDENT. A bare contacts match is not an adopter (#rqoth.t5, below).
+ * Nothing here grants anything by role: the question "may this person send news about this resident" is
  * adopter_may_submit() (0357), asked through the service-role client because an adopter login has no table access to
  * placement_history or contacts (docs/decisions/2026-11-11-adoption-updates-schema.md) and is never given any.
  *
@@ -19,6 +20,18 @@ export const ADOPTER_PATH = "/adopter-update";
 export type AdopterResident = { residentId: string; contactId: string; name: string; code: string | null; fostered: boolean };
 
 export type AdopterScope = { email: string; residents: AdopterResident[] };
+
+/**
+ * An email as a LITERAL ilike pattern. `_` and `%` are SQL wildcards and PostgREST rewrites `*` to `%`, so an address
+ * carrying one of those matched OTHER PEOPLE'S contact rows — and the scope then carried THEIR residents, which is a
+ * write path and not merely a landing page. The old code wrote `.replace(/[%_]/g, "$&")`, which in JavaScript replaces
+ * each character with ITSELF and so escaped nothing: measured on dev 2026-12-17, where the pattern `a_b@x.invalid`
+ * matched a contact `aXb@x.invalid` and `wildtest-%@x.invalid` matched every address with that prefix. A backslash
+ * escape was measured the same way and is literal for all three (docs/decisions/2026-12-17-signin-landing.md).
+ */
+export function likeLiteral(email: string): string {
+  return email.replace(/[\\%_*]/g, (c) => `\\${c}`);
+}
 
 /** The signed-in user's verified email, or null: signed out, or an email the provider has not confirmed. */
 export async function verifiedEmail(supabase: SupabaseClient): Promise<string | null> {
@@ -38,7 +51,7 @@ export async function loadAdopterScope(supabase: SupabaseClient): Promise<Adopte
     .from("contacts")
     .select("id")
     .eq("shelter_id", shelterId)
-    .ilike("email", email.replace(/[\%_]/g, "\$&"))
+    .ilike("email", likeLiteral(email))
     .is("archived_at", null)
     .returns<{ id: string }[]>();
   if (error) throw new Error(error.message);
@@ -51,7 +64,11 @@ export async function loadAdopterScope(supabase: SupabaseClient): Promise<Adopte
       residents.push({ residentId: rid, contactId: c.id, name: "", code: null, fostered: false });
     }
   }
-  if (residents.length === 0) return contacts?.length ? { email, residents } : null;
+  // NO residents means NO adopter scope (#rqoth.t5). This used to answer `{ email, residents: [] }` whenever ANY contact
+  // matched, and every staff member, vet, vendor and donor is a contact — so a brand-new volunteer or a visiting vet
+  // waiting for access was sent to "Send us news" by the first branch of all three landing paths, instead of to
+  // anything about access. An adopter is someone adopter_residents() answers for, not someone with an address on file.
+  if (residents.length === 0) return null;
   const { data: rows, error: nameError } = await admin
     .from("residents")
     .select("id, name, resident_code")
