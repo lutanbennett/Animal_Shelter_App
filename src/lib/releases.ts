@@ -76,6 +76,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "The Translations page now opens on what needs review: the counts and filter come first, and the Product site lines below them leave out approved ones until you ask for them.", cards: ["translations", "view_translations", "propose_translations", "approve_product_translations"] },
   { text: "A new project folder now asks for its date, and its Google Drive folder is named with the date first. Changing the date renames the Drive folder.", cards: ["project_folders"] },
   { text: "New Tax pack page for the accountant (given to no one yet): pick a range of months and see expenses by type with every receipt, the donation receipts issued in the same months, and a spreadsheet of each. It changes nothing. It needs the new Tax pack card.", cards: ["tax_pack"] },
   { text: "A deposit that will never come back can now be closed. On Expenses, Deposits not yet settled, press Close deposit, choose what the money was for and give a reason; the expense total does not change. It needs the new Close deposits card, given to no one yet.", cards: ["close_deposits", "view_expenses"] },

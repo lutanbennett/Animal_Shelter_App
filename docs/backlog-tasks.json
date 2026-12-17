@@ -1825,20 +1825,6 @@
    "blockedBy": "bwmrt.t2"
   }
  ],
- "trord": [
-  {
-   "id": "t1",
-   "text": "Render TranslationQueue above ProductSiteTranslations, so the counts and the ?show= filter are the first thing on the page",
-   "state": "buildable",
-   "since": "2026-12-11"
-  },
-  {
-   "id": "t2",
-   "text": "Give the product-site section a status filter so approved rows are not listed by default, and prove it by driving the page",
-   "state": "buildable",
-   "since": "2026-12-11"
-  }
- ],
  "trsav": [
   {
    "id": "t1",
