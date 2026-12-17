@@ -82,6 +82,9 @@ export async function credentialsFromRow(row: DriveCredentialRow): Promise<Drive
   };
 }
 
+/** No connection has ever been made, as opposed to one that stopped working (#drvwd): the screen says Connect, not Reconnect. */
+export class DriveNeverConnectedError extends DriveCredentialsError {}
+
 /**
  * The decision, with no I/O so it can be tested: given what the database holds for the shelter being served, which
  * credentials apply, or a refusal. `row` is that shelter's credentials row (null if none), `usesEnvironment` its shelters.uses_environment_google.
@@ -90,7 +93,7 @@ export async function decideCredentials(row: DriveCredentialRow | null, usesEnvi
   // A staged row is a consent waiting for its files to be moved: it is NOT the shelter's account yet (#rqv5c), so it is read as no row.
   if (row && !row.staged) return credentialsFromRow(row);
   if (usesEnvironment === true) return fromEnv();
-  throw new DriveCredentialsError("This shelter has not connected a Google Drive account yet.");
+  throw new DriveNeverConnectedError("This shelter has not connected a Google Drive account yet.");
 }
 
 

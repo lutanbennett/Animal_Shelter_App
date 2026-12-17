@@ -973,10 +973,10 @@
   },
   {
    "id": "t5",
-   "state": "person",
    "since": "2026-12-11",
-   "text": "Whether the image Drive actually follows YYMMDD-Supplier Name-bill number - nobody has been able to look",
-   "detail": "CORRECTED 2026-12-11, AND THE CORRECTION MATTERS. Lutan said 'The image Drive: YYMMDD-Supplier Name-bill number' and this was ticked as though he had looked and reported. HE HAD NOT: 'no that's how I want them stored' - it is the convention he WANTS, not a reading of the folder. And he cannot read it: he has said twice today that he does not have Drive access and is chasing it, so asking him to look again an hour later was re-asking a question he had already answered. WHAT IS TRUE EITHER WAY, because the convention alone makes the join designable: the DATE matches either date column, both fully populated with the same day, and the converter can tell Gregorian from Thai BE by the value (24-26 against 67-69); the SUPPLIER matches the map's 270 spellings or the 63 names; the BILL NUMBER is the tiebreak and is needed, because 117 date-and-location pairs occur more than once; and for the 118 rows with no full date the filename supplies one the spreadsheet lost. WHAT IS NOT TRUE UNTIL SOMEBODY LOOKS: that the files on the Drive actually carry it. Two years of photographs named before the convention existed may not. THIS WAITS ON DRIVE ACCESS, which is #bbase's own person task - NOT on Lutan, who has asked for it."
+   "text": "FOLDED INTO #blimp.t18, which owns the photo Drive and the join that needs it: Whether the image Drive actually follows YYMMDD-Supplier Name-bill number - nobody has been able to look",
+   "detail": "CORRECTED 2026-12-11, AND THE CORRECTION MATTERS. Lutan said 'The image Drive: YYMMDD-Supplier Name-bill number' and this was ticked as though he had looked and reported. HE HAD NOT: 'no that's how I want them stored' - it is the convention he WANTS, not a reading of the folder. And he cannot read it: he has said twice today that he does not have Drive access and is chasing it, so asking him to look again an hour later was re-asking a question he had already answered. WHAT IS TRUE EITHER WAY, because the convention alone makes the join designable: the DATE matches either date column, both fully populated with the same day, and the converter can tell Gregorian from Thai BE by the value (24-26 against 67-69); the SUPPLIER matches the map's 270 spellings or the 63 names; the BILL NUMBER is the tiebreak and is needed, because 117 date-and-location pairs occur more than once; and for the 118 rows with no full date the filename supplies one the spreadsheet lost. WHAT IS NOT TRUE UNTIL SOMEBODY LOOKS: that the files on the Drive actually carry it. Two years of photographs named before the convention existed may not. THIS WAITS ON DRIVE ACCESS, which is #bbase's own person task - NOT on Lutan, who has asked for it.",
+   "done": "2026-12-17"
   },
   {
    "id": "t6",
@@ -1086,7 +1086,7 @@
    "text": "Get access to the Drive of bill photographs: photo_filename is empty on all 1,133 rows and only 26 name an image anywhere, so how they are matched depends entirely on how that Drive is arranged",
    "state": "person",
    "since": "2026-12-11",
-   "detail": "MOVED HERE FROM #bbase 2026-12-11. It sat on the base-data item, where it was the first open task and so made that whole item read as blocked, while the work that actually needs the photographs is on THIS item - joining each image to its row by date, supplier and bill number. Lutan said 2026-12-11 'I'll ask again for access to the drive', so it is with whoever grants it rather than with him. The agreed filename format is YYMMDD-Supplier Name-bill number, which is his SPECIFICATION for how they are to be stored, not an observation of how they are stored today - nobody has seen the Drive. Do not plan the join around it until the Drive has been looked at."
+   "detail": "MOVED HERE FROM #bbase 2026-12-11. It sat on the base-data item, where it was the first open task and so made that whole item read as blocked, while the work that actually needs the photographs is on THIS item - joining each image to its row by date, supplier and bill number. Lutan said 2026-12-11 'I'll ask again for access to the drive', so it is with whoever grants it rather than with him. The agreed filename format is YYMMDD-Supplier Name-bill number, which is his SPECIFICATION for how they are to be stored, not an observation of how they are stored today - nobody has seen the Drive. Do not plan the join around it until the Drive has been looked at. #bldat.t5 ASKED THE SAME QUESTION AND WAS FOLDED IN HERE ON 2026-12-17 - whether the files on that Drive actually follow YYMMDD-Supplier Name-bill number. They are one wait: nobody can answer it until somebody can see the Drive, and the answer is needed by t19's join, which is on this item. The reasoning about what stays designable either way - the date matching both date columns, Gregorian told from Thai BE by value, the supplier matching the map's spellings, the bill number as the tiebreak for the 117 repeated date-and-location pairs - is on that ticked task and is still worth reading before building the join."
   },
   {
    "id": "t19",
@@ -1202,10 +1202,10 @@
   },
   {
    "id": "t36",
-   "state": "person",
    "since": "2026-12-13",
-   "text": "Meter accounts made by the load are provisional: give each its meter number from the invoices and check which readings belong to which meter",
-   "detail": "The file names no meter. The loader makes one account per property and utility, and a second when two bills of one day show two meters, the larger reading first."
+   "text": "FOLDED INTO #mtred.t5, which owns meters: Meter accounts made by the load are provisional: give each its meter number from the invoices and check which readings belong to which meter",
+   "detail": "The file names no meter. The loader makes one account per property and utility, and a second when two bills of one day show two meters, the larger reading first.",
+   "done": "2026-12-17"
   },
   {
    "id": "t37",
@@ -1350,8 +1350,8 @@
    "id": "t5",
    "state": "event",
    "since": "2026-12-11",
-   "text": "The meter numbers come off the invoice photographs - his answer, so this waits on the invoices, not on the shelter",
-   "detail": "ANSWERED BY HIM 2026-12-11: 'we will extract these from the actual invoices when we get them.' So it is NOT a question for the shelter and it is not his hands either - it waits on the bill photographs arriving, which is the Drive access on #bldat and then the import on #blimp. HE IS RIGHT, AND A CHECK RUN THE SAME DAY NEARLY CONCLUDED THE OPPOSITE, SO THE EVIDENCE IS WORTH KEEPING. The spreadsheet descriptions are full of the word 'meter' followed by a number - 62 of the 156 utility rows - and that looks at first like the meter numbers already being in the data. THEY ARE READINGS, NOT NUMBERS, and the arithmetic proves it: 'Water - meter 3858 read 31/08/67, 3850 read 30/07/67, 8 units used' is 3858 minus 3850 equals the 8 units it states, and 'meter 0936 read 31/08/67, 0936 read 31/07/67, 0 units used' is the same meter face twice with the zero units it states. So 'meter 0936' means the meter READS 0936. THE METER NUMBER IS ON THE INVOICE AND NOWHERE ELSE, exactly as this task said and exactly as he answered."
+   "text": "The meter numbers come off the invoice photographs: when they arrive, give each provisional meter account its number and check which readings belong to which meter",
+   "detail": "ANSWERED BY HIM 2026-12-11: 'we will extract these from the actual invoices when we get them.' So it is NOT a question for the shelter and it is not his hands either - it waits on the bill photographs arriving, which is the Drive access on #bldat and then the import on #blimp. HE IS RIGHT, AND A CHECK RUN THE SAME DAY NEARLY CONCLUDED THE OPPOSITE, SO THE EVIDENCE IS WORTH KEEPING. The spreadsheet descriptions are full of the word 'meter' followed by a number - 62 of the 156 utility rows - and that looks at first like the meter numbers already being in the data. THEY ARE READINGS, NOT NUMBERS, and the arithmetic proves it: 'Water - meter 3858 read 31/08/67, 3850 read 30/07/67, 8 units used' is 3858 minus 3850 equals the 8 units it states, and 'meter 0936 read 31/08/67, 0936 read 31/07/67, 0 units used' is the same meter face twice with the zero units it states. So 'meter 0936' means the meter READS 0936. THE METER NUMBER IS ON THE INVOICE AND NOWHERE ELSE, exactly as this task said and exactly as he answered. #blimp.t36 HELD THE SAME FACT AND WAS FOLDED IN HERE ON 2026-12-17, which is the second time this exact duplication has had to be undone - #bbase's 'account references' and this item's 'meter numbers' were one fact in two places before it. THE WORK IT CARRIED, now part of this task: the load makes one meter account per property and utility, and a second when two bills of one day show two meters (the larger reading first), so every account the load creates is PROVISIONAL until somebody puts the real meter number on it and says which readings belong to which meter. This item owns meters; #blimp owns the import."
   }
  ],
  "shcon": [
@@ -1737,29 +1737,6 @@
    "blockedBy": "emhld.t1"
   }
  ],
- "drvwd": [
-  {
-   "id": "t1",
-   "state": "buildable",
-   "text": "Rewrite the two shelter-facing strings without jargon, and move the thrown one into the dictionaries",
-   "since": "2026-12-11",
-   "detail": "The headline is t.admin.landing.drive.notConnected and its sibling .failed; both must stop saying 'token' and must differ, because never-connected wants Connect and stopped-working wants Reconnect. The sub-line is harder and is the real fix: it comes from result.detail, which for a shelter that never connected is the message of a DriveCredentialsError thrown in src/lib/google/shelter-drive-decide.ts - a hard-coded English literal that th.ts cannot carry. Give that case its own dictionary string and let the thrown message stay in the logs where it belongs. Google's own text, the other source of result.detail, is a separate question: it is genuinely useful to whoever debugs a broken connection and genuinely meaningless to a shelter manager, so decide whether it stays and under what heading."
-  },
-  {
-   "id": "t2",
-   "state": "buildable",
-   "text": "Add the link to Settings -> Google connection, drawn only where it can be pressed",
-   "since": "2026-12-11",
-   "detail": "The page is src/app/admin/google-connection/page.tsx, Admin-only by requireAdminUser, and /admin/google/start asks perms.isAdmin. So the link follows the same rule the control does and must not be drawn for a login that would be refused at the other end - the button rule of CLAUDE.md, read from the page's own guard rather than guessed. One placement note: DriveStatus renders both on the Settings landing and on the google-connection page itself, where a link to the page you are already on is noise; pass it in rather than hard-coding it inside the component."
-  },
-  {
-   "id": "t3",
-   "state": "buildable",
-   "text": "Correct the alert mail's reconnectDrive instruction, which names a page the control left",
-   "since": "2026-12-11",
-   "detail": "src/lib/i18n/dictionaries/en.ts, the reconnectDrive action text, and its th.ts twin: 'An admin opens Settings, finds \"Photo storage (Google Drive)\" under \"Connect your Google account\", and presses \"Connect again\"'. #gconn moved both connect controls off the Settings front page onto /admin/google-connection behind a tile, so that instruction describes a screen that no longer exists. It is the one action in alerts.ts marked as the shelter's own to fix, and it is mailed at the moment Drive has broken, so a wrong instruction costs them the recovery. Check the Thai string says the same thing after the change."
-  }
- ],
  "nwsgn": [
   {
    "id": "t1",
@@ -1803,10 +1780,10 @@
   },
   {
    "id": "t2",
-   "text": "A page an admin can open that lists detached Drive ids and offers ways to resolve them",
-   "state": "buildable",
+   "text": "FOLDED INTO #dlnkc.t3 - the same page, filed twice: A page an admin can open that lists detached Drive ids and offers ways to resolve them",
    "since": "2026-12-13",
-   "detail": "IT SHOWS AND IT FIXES - ANSWERED BY LUTAN 2026-12-13, asked whether the page should only show the detached items or also let the admin act: 'Yes the admin should be given options to try to resolve the dead links by either recovery of files on drive from the bin, detaching the I'd from the record or ?..' and, on which of those the app actually does: 'The recovery from bin would be a manual go into drive bin and recover, but repointing and removing the link would be options.' SO THE PAGE OFFERS TWO ACTIONS AND ONE INSTRUCTION. (1) REPOINT: let the admin point the record at the right Drive file, for the case where the file still exists and the id is simply wrong - a tree moved without a remap, a file re-uploaded. How the admin names the right file is a design question nobody has answered: a Drive link pasted in, a picker, or a search of the shelter's own tree. Say which, and remember a Drive URL carries the id, so pasting a link may be the whole of it. (2) REMOVE THE LINK: detach the id from the record, for the case where the file is genuinely gone and the record should stop pretending. THIS IS DESTRUCTIVE IN ONE DIRECTION - the id is the only thread back to the file if it is ever restored - so capture the old id somewhere before clearing it rather than overwriting it with null and losing it. (3) RECOVER FROM THE BIN IS MANUAL AND THE PAGE SAYS SO: he was explicit that this means going into Drive's bin and restoring by hand. The page's job is to tell the admin that is an option and that Drive keeps a binned file for about thirty days, not to do it - and a restored file keeps its id, so the row simply stops being listed on the next check. HIS 'or ?..' IS AN INVITATION, NOT A GAP: he left the list open. Anyone building this should say what else is worth offering and put it to him, rather than treating two actions as the final answer. AND BOTH ACTIONS ARE WRITES, which changes what this needs: the card that opens the page must also apply the ability to perform them, and a button is drawn only where the login's cards allow that action - the control and the action ask the same activity, read from the same place. DO NOT ADD THIS TO THE RUNNING STREAM. Lutan, 2026-12-13: 'Note the drive Id stream is running now, so this would need to be a new task.' t1 is being built on claude/drive-id-check and its brief is fixed; widening a stream's scope mid-flight is how a job stops matching what it was sized and briefed for, and the stream-usage line on every PR records exactly that as 'rescoped'. SO THIS WAITS FOR THAT PR TO MERGE and is picked up as its own piece of work - which is what blockedBy drvid.t1 says. ONE THING WORTH ASKING THAT STREAM FOR WHILE IT IS STILL OPEN, as a request rather than a change of scope: that the check be written as a callable function returning the dangling ids with their table and column, with a thin command-line wrapper around it, so this page has an engine to call instead of re-implementing the query. If it has already landed as a script only, that is not a fault and this task adapts. HIS EXTENSION, 2026-12-13, offered unprompted when the script was put to him: 'I would go one step further to have a page that admin can access that shows them a list of items where the id's have detached so that any mistakes in deletions etc can be identified quickly.' THE REQUIREMENT IN HIS WORDS IS IDENTIFICATION AND SPEED - a mistake in Drive should surface as a list somebody reads, not as a broken image nobody reports, which is this item's whole diagnosis. WHAT A ROW HAS TO SAY, since 'a detached id' means nothing on its own: what the thing IS (a resident's photo, a bill's attachment, a project folder), WHERE it is in the app so the admin can open it, and WHEN it was last known good if that can be told. The script's own output is a table and a column, which is right for an operator and useless to an admin - the page's job is turning one into the other. THREE THINGS TO SETTLE BEFORE BUILDING, none of them decided here. (1) A CARD. Every page's access is applied by a card and there is no card for this today; CLAUDE.md is explicit that the answer is to create one, never to add a fallback. Decide whether it joins an existing card's screens or earns its own. (2) HOW OFTEN IT ASKS DRIVE. There are roughly 1,500 ids on production, so the page cannot ask Drive on every load. Either a recurring job stores the answer and the page reads it (the app already has recurring jobs), or the page reads a stored answer and offers a 'check now' press - say which, and say how stale the figure may be, because a page that shows yesterday's answer without saying so is worse than no page. (3) WHETHER IT ONLY SHOWS OR ALSO FIXES - put to him separately. AND READ #drtre BEFORE SIZING IT: the Drive move and the file-rename pass are both coming, both are supposed to keep file ids, and this page is the instrument that would show whether they did."
+   "detail": "IT SHOWS AND IT FIXES - ANSWERED BY LUTAN 2026-12-13, asked whether the page should only show the detached items or also let the admin act: 'Yes the admin should be given options to try to resolve the dead links by either recovery of files on drive from the bin, detaching the I'd from the record or ?..' and, on which of those the app actually does: 'The recovery from bin would be a manual go into drive bin and recover, but repointing and removing the link would be options.' SO THE PAGE OFFERS TWO ACTIONS AND ONE INSTRUCTION. (1) REPOINT: let the admin point the record at the right Drive file, for the case where the file still exists and the id is simply wrong - a tree moved without a remap, a file re-uploaded. How the admin names the right file is a design question nobody has answered: a Drive link pasted in, a picker, or a search of the shelter's own tree. Say which, and remember a Drive URL carries the id, so pasting a link may be the whole of it. (2) REMOVE THE LINK: detach the id from the record, for the case where the file is genuinely gone and the record should stop pretending. THIS IS DESTRUCTIVE IN ONE DIRECTION - the id is the only thread back to the file if it is ever restored - so capture the old id somewhere before clearing it rather than overwriting it with null and losing it. (3) RECOVER FROM THE BIN IS MANUAL AND THE PAGE SAYS SO: he was explicit that this means going into Drive's bin and restoring by hand. The page's job is to tell the admin that is an option and that Drive keeps a binned file for about thirty days, not to do it - and a restored file keeps its id, so the row simply stops being listed on the next check. HIS 'or ?..' IS AN INVITATION, NOT A GAP: he left the list open. Anyone building this should say what else is worth offering and put it to him, rather than treating two actions as the final answer. AND BOTH ACTIONS ARE WRITES, which changes what this needs: the card that opens the page must also apply the ability to perform them, and a button is drawn only where the login's cards allow that action - the control and the action ask the same activity, read from the same place. DO NOT ADD THIS TO THE RUNNING STREAM. Lutan, 2026-12-13: 'Note the drive Id stream is running now, so this would need to be a new task.' t1 is being built on claude/drive-id-check and its brief is fixed; widening a stream's scope mid-flight is how a job stops matching what it was sized and briefed for, and the stream-usage line on every PR records exactly that as 'rescoped'. SO THIS WAITS FOR THAT PR TO MERGE and is picked up as its own piece of work - which is what blockedBy drvid.t1 says. ONE THING WORTH ASKING THAT STREAM FOR WHILE IT IS STILL OPEN, as a request rather than a change of scope: that the check be written as a callable function returning the dangling ids with their table and column, with a thin command-line wrapper around it, so this page has an engine to call instead of re-implementing the query. If it has already landed as a script only, that is not a fault and this task adapts. HIS EXTENSION, 2026-12-13, offered unprompted when the script was put to him: 'I would go one step further to have a page that admin can access that shows them a list of items where the id's have detached so that any mistakes in deletions etc can be identified quickly.' THE REQUIREMENT IN HIS WORDS IS IDENTIFICATION AND SPEED - a mistake in Drive should surface as a list somebody reads, not as a broken image nobody reports, which is this item's whole diagnosis. WHAT A ROW HAS TO SAY, since 'a detached id' means nothing on its own: what the thing IS (a resident's photo, a bill's attachment, a project folder), WHERE it is in the app so the admin can open it, and WHEN it was last known good if that can be told. The script's own output is a table and a column, which is right for an operator and useless to an admin - the page's job is turning one into the other. THREE THINGS TO SETTLE BEFORE BUILDING, none of them decided here. (1) A CARD. Every page's access is applied by a card and there is no card for this today; CLAUDE.md is explicit that the answer is to create one, never to add a fallback. Decide whether it joins an existing card's screens or earns its own. (2) HOW OFTEN IT ASKS DRIVE. There are roughly 1,500 ids on production, so the page cannot ask Drive on every load. Either a recurring job stores the answer and the page reads it (the app already has recurring jobs), or the page reads a stored answer and offers a 'check now' press - say which, and say how stale the figure may be, because a page that shows yesterday's answer without saying so is worse than no page. (3) WHETHER IT ONLY SHOWS OR ALSO FIXES - put to him separately. AND READ #drtre BEFORE SIZING IT: the Drive move and the file-rename pass are both coming, both are supposed to keep file ids, and this page is the instrument that would show whether they did.",
+   "done": "2026-12-17"
   },
   {
    "id": "t3",
@@ -1817,10 +1794,10 @@
   },
   {
    "id": "t4",
-   "state": "buildable",
    "since": "2026-12-13",
-   "text": "drive_file_sizes holds 578 ids that 404 on production, so the check exits 1 for a cache and not for anything a person sees",
-   "detail": "From the t3 run. Why they are gone is NOT established. A likely reading is sizes cached for files in a tree that was later moved or deleted (#icnlf), but nobody has checked. Options: (a) prune drive_file_sizes rows whose id 404s, and have the check report the cache table separately so a gone cache entry does not fail it (recommended); (b) leave the cache and have the check skip drive_file_sizes. Either way, find what writes drive_file_sizes (backfill-file-sizes.mjs?) and say whether it would recreate the rows."
+   "text": "FOLDED INTO #dlnkc.t4, which carries the Clear button this needs: drive_file_sizes holds 578 ids that 404 on production, so the check exits 1 for a cache and not for anything a person sees",
+   "detail": "From the t3 run. Why they are gone is NOT established. A likely reading is sizes cached for files in a tree that was later moved or deleted (#icnlf), but nobody has checked. Options: (a) prune drive_file_sizes rows whose id 404s, and have the check report the cache table separately so a gone cache entry does not fail it (recommended); (b) leave the cache and have the check skip drive_file_sizes. Either way, find what writes drive_file_sizes (backfill-file-sizes.mjs?) and say whether it would recreate the rows.",
+   "done": "2026-12-17"
   },
   {
    "id": "t5",
@@ -1828,7 +1805,7 @@
    "since": "2026-12-13",
    "text": "The Pi's Drive mirror keeps a file deleted from Drive, so it is a recovery path the detached-ids page should offer - and gone.log should be surfaced",
    "detail": "RAISED BY LUTAN 2026-12-13, asking what happens to the Pi's copy when somebody deletes the Drive original: \"would that give us a recoverable path from the cache version?\" and, on where it belongs: \"add this to the backlog item where we were designing the broken Drive ID links as it's a potential recovery path\". THE ANSWER IS YES, AND IT IS BETTER THAN THE BIN. The mirror is pull-only by rule (scripts/pi/drive-mirror.mjs header: every Drive call a GET, no delete, rename, move, copy or create, \"the mirror's value is surviving a mistake in Drive\"). A file that vanishes from Drive is KEPT on the encrypted USB and logged once to <dest>/_mirror/gone.log as date, Drive id, shelter, old path. Unlike Drive's bin, which empties itself after about thirty days, the Pi copy does not expire. Restoring by hand is already written up in docs/pi-hosting.md, \"Restoring a folder to Drive by hand\". MEASURED ON THE PRODUCTION PI 2026-12-13, not reasoned from the code: drive-mirror.timer active, last run 04:01 that morning, result ok, 1.8 TB encrypted partition mounted at /mnt/lanna-mirror. gone.log held 2,308 lines. Most is routine churn and NOT loss - 1,120 are regenerated home-screen icons and 64 are old backup dumps the prune removes on purpose - but roughly 1,100 are real content the Pi still holds: 367 under Projects/Rescues, 163 under Residents/Deceased, 105 on one resident. So this is a live recovery store with real content in it today, not a theoretical one. THREE THINGS THAT LIMIT IT, AND THE FIRST IS A FAULT IN ITS OWN RIGHT. (1) THE APP STOPS SERVING THE PI COPY THE MOMENT IT NOTICES THE DELETION: src/lib/mirror-read.ts refuses any index entry carrying `gone` and falls through to Drive, which no longer has the file. After the next nightly run the document fails to open while the bytes sit on a drive in the same room, nobody is told, and nothing in the app ever shows gone.log. That is the same diagnosis as this item's - a mistake in Drive surfacing as a broken image nobody reports - so it belongs on the same page. (2) SAME-DAY DELETIONS ARE NOT COVERED AT ALL: one run a night at 04:00 Bangkok, so a file uploaded and deleted the same day was never copied. Say so on the page rather than implying every deletion is recoverable. (3) A RESTORED FILE GETS A NEW DRIVE ID (docs/pi-hosting.md step 4), so the record's link stays broken until it is repointed - which is exactly t2's repoint action, and is why the two tasks are one piece of work rather than two. WHAT TO BUILD, both halves on t2's page. (a) RECOVERY OPTION: where a detached id appears in gone.log, say so on the row and tell the admin the Pi still has it, with the path, so the choice is informed - today the page would offer only the bin and 'remove the link' for a file that is sitting on the USB. (b) SURFACE gone.log so a deletion is NOTICED rather than discovered. HOW THE APP READS IT IS THE OPEN DESIGN QUESTION AND NOBODY HAS ANSWERED IT: the Pi has the file, mirror-read.ts is deliberately read-only and index-only, and the Cloudflare Worker has no disk at all, so a page served from the Worker cannot see gone.log. Decide whether a recurring job copies the gone entries into the database (which the page can then read anywhere), or the page reads the Pi directly and degrades when it is on the Worker. Say which, and whether the restore itself stays a hand job on the Pi (recommended, and what docs/pi-hosting.md already describes) or becomes a press - a press would mean the app writing to Drive on the mirror's behalf, and the pull-only rule above is deliberate, so do not quietly cross it. DO NOT WIDEN THE RUNNING STREAM FOR THIS, same reasoning as t2: claude/drive-id-check is briefed on t1. WHEN THE BIN IS STILL THE ONLY ROUTE - FOUR CASES, established from scripts/pi/drive-export.mjs and the timer, after Lutan put it back as \"not having to go to the recycle bin unless it was a same day delete\". That is right for virtually everything in the tree, and the page must not overstate it. (1) SAME-DAY DELETE: one run a night at 04:00 Bangkok, so a file that arrived and went between runs was never copied. (2) EDITED AND THEN DELETED THE SAME DAY: the mirror re-copies a changed file by id plus modifiedTime, so the Pi holds the LAST MIRRORED version - up to 24 hours stale. The file is recoverable; the day's edit is not. (3) GOOGLE DOCS, SHEETS, SLIDES AND DRAWINGS ARE ON THE PI AS A PDF, NOT AS THEMSELVES: plan() exports the four Docs-editors types to PDF. A restore gives a readable PDF, not an editable document, so the bin is still worth trying first for those. (4) GOOGLE FORMS, SITES, MAPS AND JAMBOARDS ARE NEVER COPIED: Drive has no file behind them to export, so plan() returns \"unexportable\" and the mirror skips them deliberately (they are still counted as seen, so they are never logged as gone either - which means they will not even appear in gone.log). Shortcuts are skipped too, harmlessly: the file they point at is copied by its own path. EVERYTHING ELSE - every uploaded photo, scan, PDF and document, which is nearly the whole shelter tree - is on the Pi byte for byte. SO THE ROW'S WORDING MATTERS: it should say whether the Pi has this file, not that the Pi has files in general, and gone.log plus the mirror index can answer that per id rather than by a rule of thumb. CASES 3 AND 4 CANNOT REACH THIS PAGE - MEASURED 2026-12-13, after Lutan said \"the app doesn't really manage google sheets or forms so I think we are safe\" and suggested warning on a row that only a PDF is recoverable. He is right, and the reason is stronger than not managing them: THE APP CANNOT HOLD AN ID FOR ONE. The only Google-native mimeType anywhere in src/ is ...google-apps.folder (five call sites: drive.ts, shelter-google-connect.ts, staged-sweep.ts, health.ts, residents/[id]/archive-files/page.tsx). Nothing creates, opens or stores a Doc, Sheet, Slide, Drawing, Form, Site or Map, and there is NO paste-a-Drive-link attach path anywhere, so every one of the ~1,600 ids the app stores is for a file the app itself uploaded - a photo, a scan, a PDF. All of those are mirrored byte for byte. AND THE LIVE TREE AGREES: the production mirror run of 2026-12-13 reported skipped: 0 on both lanna and _platform, so there is not one un-exportable native (Form, Site, Map, Jamboard) anywhere in the mirrored tree. SO DO NOT BUILD THE WARNING ON THE LISTING: a row for a Sheet is a state the page cannot get into, and a warning that can never fire is noise that implies the opposite. A human may well keep Sheets in the shelter's Drive by hand, but the app holds no id for them, so they would never be listed as detached in the first place - they are also, for the same reason, exactly the files whose only mirrored copy is a PDF and whose loss nothing would report. WHERE HIS WARNING DOES BELONG, AND IT IS A REAL DOOR: THE REPOINT ACTION IN t2. Letting an admin paste a Drive link is the one way a native file's id could ever enter the app's columns. So repoint should refuse, or at least warn on, a pasted id whose mimeType is a Google native - Drive returns mimeType on the same GET that resolves the id, so it costs nothing to check - and the message is his: the only version the mirror can recover is a PDF, or try Drive's bin. The same caveat belongs in any wording that tells a shelter its Drive is backed up (docs/pi-hosting.md, and whatever the page says about the Pi copy), because that is where overstating it would actually mislead somebody. PROVEN AGAINST A REAL PURGE, 2026-12-13, at Lutan's own suggestion - \"I would be interested to see if those product level files that we deleted from Lannacare are still on the Pi mirror\". THEY ALL ARE. Of the 562 ids gone.log recorded on 2026-12-11 (280 Home screen icons/With name, 280 Icon only, 2 Product site photos), 562 resolve to a real non-empty file on the mirror - 13.3 MB - and three spot-checked icons carry a valid PNG header. ACROSS THE WHOLE LOG: 2,308 gone entries, 2,308 still on disk; the only one that reads as empty is lanna/empty.txt, which is a deliberately zero-byte file and not a loss. THE 5 AND 6 DECEMBER DELETIONS SURVIVE TOO and they are the big ones (1,017 and 455 entries, including 31 MB resident videos). SO THE RECOVERY PATH IS NOT THEORETICAL: it has been tested against the one deletion that had no undo in Drive, and it held 100%.",
-   "blockedBy": "drvid.t2"
+   "blockedBy": "dlnkc.t2"
   }
  ],
  "bwmrt": [
@@ -1925,10 +1902,10 @@
   },
   {
    "id": "t10",
-   "text": "The translations-by-shelter check cites #trxsh, an item that does not exist - it means #trsav",
-   "state": "buildable",
+   "text": "Folded into #trxid.t1, which is an item about exactly this: The translations-by-shelter check cites #trxsh, an item that does not exist - it means #trsav",
    "since": "2026-12-13",
-   "detail": "This item recorded it on 2026-12-11 as a loose end in the shipped code and nothing carried it as a task, so it was invisible to every plan. STILL THERE 2026-12-13: scripts/lib/readonly-checks.mjs:850, inside the translations-by-shelter check's asks: text. A reader who follows that reference finds nothing, which is worse than no reference at all. One word, and it rides along with the next change to that file rather than earning a PR of its own."
+   "detail": "This item recorded it on 2026-12-11 as a loose end in the shipped code and nothing carried it as a task, so it was invisible to every plan. STILL THERE 2026-12-13: scripts/lib/readonly-checks.mjs:850, inside the translations-by-shelter check's asks: text. A reader who follows that reference finds nothing, which is worse than no reference at all. One word, and it rides along with the next change to that file rather than earning a PR of its own.",
+   "done": "2026-12-17"
   },
   {
    "id": "t11",
@@ -1941,9 +1918,10 @@
  "trxid": [
   {
    "id": "t1",
-   "text": "Change #trxsh to #trsav in readonly-checks.mjs:811 and en.ts:9888, and grep for any other occurrence",
+   "text": "Change #trxsh to #trsav where it is still cited, and grep for any other occurrence",
    "state": "buildable",
-   "since": "2026-12-12"
+   "since": "2026-12-12",
+   "detail": "BOTH LINE NUMBERS IN THE OLD WORDING WERE STALE, re-measured 2026-12-17 during a groom: it is `scripts/lib/readonly-checks.mjs:850` (inside the translations-by-shelter check's `asks:` text) and `src/lib/i18n/dictionaries/en.ts:10158` (a code comment above the four save-came-back-empty messages), not 811 and 9888. The line numbers are why the task now says 'where it is still cited' rather than naming them - they move with every edit to those files, and a wrong line number sends the next reader hunting. #trsav.t10 carried the same correction as a loose end and was folded in here the same day; THIS item owns it."
   }
  ],
  "tpsql": [
@@ -2505,267 +2483,242 @@
   },
   {
    "id": "t4",
-   "text": "Bill typed by hand: decide its document rule. Recommended: marked",
-   "state": "decision",
-   "by": "lutan",
+   "text": "Agenda item for t37's session: Bill typed by hand: decide its document rule. Recommended: marked",
    "since": "2026-12-16",
-   "detail": "Today: saves with no photo; a failed upload is reported once. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting."
+   "detail": "Today: saves with no photo; a failed upload is reported once. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting.",
+   "done": "2026-12-17"
   },
   {
    "id": "t5",
-   "text": "Bill started from a photo or email (waiting card): decide its document rule. Recommended: keep required",
-   "state": "decision",
-   "by": "lutan",
+   "text": "Agenda item for t37's session: Bill started from a photo or email (waiting card): decide its document rule. Recommended: keep required",
    "since": "2026-12-16",
-   "detail": "Today: refuses without a file. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting."
+   "detail": "Today: refuses without a file. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting.",
+   "done": "2026-12-17"
   },
   {
    "id": "t6",
-   "text": "Bill card made from a delivery invoice amount: decide its document rule. Recommended: marked",
-   "state": "decision",
-   "by": "lutan",
+   "text": "Agenda item for t37's session: Bill card made from a delivery invoice amount: decide its document rule. Recommended: marked",
    "since": "2026-12-16",
-   "detail": "Today: saves with no file and draws a blank page icon. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting."
+   "detail": "Today: saves with no file and draws a blank page icon. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting.",
+   "done": "2026-12-17"
   },
   {
    "id": "t7",
-   "text": "Maintenance receipt: decide its document rule. Recommended: marked, both ways the same",
-   "state": "decision",
-   "by": "lutan",
+   "text": "Agenda item for t37's session: Maintenance receipt: decide its document rule. Recommended: marked, both ways the same",
    "since": "2026-12-16",
-   "detail": "Today: \"add receipt photo\" requires a photo on screen, \"type the amount\" saves the same receipt without one. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting."
+   "detail": "Today: \"add receipt photo\" requires a photo on screen, \"type the amount\" saves the same receipt without one. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting.",
+   "done": "2026-12-17"
   },
   {
    "id": "t8",
-   "text": "Payment slip on a bill: decide its document rule. Recommended: optional (cash has none)",
-   "state": "decision",
-   "by": "lutan",
+   "text": "Agenda item for t37's session: Payment slip on a bill: decide its document rule. Recommended: optional (cash has none)",
    "since": "2026-12-16",
-   "detail": "Today: optional. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting."
+   "detail": "Today: optional. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting.",
+   "done": "2026-12-17"
   },
   {
    "id": "t9",
-   "text": "Stock delivery invoice photo: decide its document rule. Recommended: optional (the bill carries the evidence)",
-   "state": "decision",
-   "by": "lutan",
+   "text": "Agenda item for t37's session: Stock delivery invoice photo: decide its document rule. Recommended: optional (the bill carries the evidence)",
    "since": "2026-12-16",
-   "detail": "Today: optional. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting."
+   "detail": "Today: optional. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting.",
+   "done": "2026-12-17"
   },
   {
    "id": "t10",
-   "text": "Blood test report: decide its document rule. Recommended: marked",
-   "state": "decision",
-   "by": "lutan",
+   "text": "Agenda item for t37's session: Blood test report: decide its document rule. Recommended: marked",
    "since": "2026-12-16",
-   "detail": "Today: saves with no file; on a closed record none can be added at entry. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting."
+   "detail": "Today: saves with no file; on a closed record none can be added at entry. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting.",
+   "done": "2026-12-17"
   },
   {
    "id": "t11",
-   "text": "Procedure files: decide its document rule. Recommended: optional",
-   "state": "decision",
-   "by": "lutan",
+   "text": "Agenda item for t37's session: Procedure files: decide its document rule. Recommended: optional",
    "since": "2026-12-16",
-   "detail": "Today: saves with no file. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting."
+   "detail": "Today: saves with no file. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting.",
+   "done": "2026-12-17"
   },
   {
    "id": "t12",
-   "text": "Clinic visit report and bill: decide its document rule. Recommended: marked once the visit has happened",
-   "state": "decision",
-   "by": "lutan",
+   "text": "Agenda item for t37's session: Clinic visit report and bill: decide its document rule. Recommended: marked once the visit has happened",
    "since": "2026-12-16",
-   "detail": "Today: saves with no file. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting."
+   "detail": "Today: saves with no file. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting.",
+   "done": "2026-12-17"
   },
   {
    "id": "t13",
-   "text": "Maintenance job photos (before and after): decide its document rule. Recommended: optional",
-   "state": "decision",
-   "by": "lutan",
+   "text": "Agenda item for t37's session: Maintenance job photos (before and after): decide its document rule. Recommended: optional",
    "since": "2026-12-16",
-   "detail": "Today: saves with no photo. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting."
+   "detail": "Today: saves with no photo. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting.",
+   "done": "2026-12-17"
   },
   {
    "id": "t14",
-   "text": "Emailed medical documents inbox: decide its document rule. Recommended: keep required",
-   "state": "decision",
-   "by": "lutan",
+   "text": "Agenda item for t37's session: Emailed medical documents inbox: decide its document rule. Recommended: keep required",
    "since": "2026-12-16",
-   "detail": "Today: an email with no attachment is refused. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting."
+   "detail": "Today: an email with no attachment is refused. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting.",
+   "done": "2026-12-17"
   },
   {
    "id": "t15",
-   "text": "Upload centre: decide its document rule. Recommended: keep required",
-   "state": "decision",
-   "by": "lutan",
+   "text": "Agenda item for t37's session: Upload centre: decide its document rule. Recommended: keep required",
    "since": "2026-12-16",
-   "detail": "Today: a file is what it takes in. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting."
+   "detail": "Today: a file is what it takes in. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting.",
+   "done": "2026-12-17"
   },
   {
    "id": "t16",
-   "text": "Resident photos and videos (the profile photo too): decide its document rule. Recommended: marked for a missing profile photo",
-   "state": "decision",
-   "by": "lutan",
+   "text": "Agenda item for t37's session: Resident photos and videos (the profile photo too): decide its document rule. Recommended: marked for a missing profile photo",
    "since": "2026-12-16",
-   "detail": "Today: the photo is the record; a resident with no profile photo shows \"no photo\", on public adopt pages as well. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting."
+   "detail": "Today: the photo is the record; a resident with no profile photo shows \"no photo\", on public adopt pages as well. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting.",
+   "done": "2026-12-17"
   },
   {
    "id": "t17",
-   "text": "Medication label photo: decide its document rule. Recommended: optional",
-   "state": "decision",
-   "by": "lutan",
+   "text": "Agenda item for t37's session: Medication label photo: decide its document rule. Recommended: optional",
    "since": "2026-12-16",
-   "detail": "Today: optional. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting."
+   "detail": "Today: optional. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting.",
+   "done": "2026-12-17"
   },
   {
    "id": "t18",
-   "text": "Diet label photo: decide its document rule. Recommended: optional",
-   "state": "decision",
-   "by": "lutan",
+   "text": "Agenda item for t37's session: Diet label photo: decide its document rule. Recommended: optional",
    "since": "2026-12-16",
-   "detail": "Today: optional. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting."
+   "detail": "Today: optional. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting.",
+   "done": "2026-12-17"
   },
   {
    "id": "t19",
-   "text": "Adoption update, staff entry: decide its document rule. Recommended: optional",
-   "state": "decision",
-   "by": "lutan",
+   "text": "Agenda item for t37's session: Adoption update, staff entry: decide its document rule. Recommended: optional",
    "since": "2026-12-16",
-   "detail": "Today: words and photos both optional; a public share needs words. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting."
+   "detail": "Today: words and photos both optional; a public share needs words. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting.",
+   "done": "2026-12-17"
   },
   {
    "id": "t20",
-   "text": "Adoption update from the website or an adopter account: decide its document rule. Recommended: optional",
-   "state": "decision",
-   "by": "lutan",
+   "text": "Agenda item for t37's session: Adoption update from the website or an adopter account: decide its document rule. Recommended: optional",
    "since": "2026-12-16",
-   "detail": "Today: anonymous form requires words; a signed-in adopter may send a photo alone. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting."
+   "detail": "Today: anonymous form requires words; a signed-in adopter may send a photo alone. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting.",
+   "done": "2026-12-17"
   },
   {
    "id": "t21",
-   "text": "Community animal report photo: decide its document rule. Recommended: optional",
-   "state": "decision",
-   "by": "lutan",
+   "text": "Agenda item for t37's session: Community animal report photo: decide its document rule. Recommended: optional",
    "since": "2026-12-16",
-   "detail": "Today: optional; a chosen photo that cannot be stored refuses the report. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting."
+   "detail": "Today: optional; a chosen photo that cannot be stored refuses the report. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting.",
+   "done": "2026-12-17"
   },
   {
    "id": "t22",
-   "text": "Outing photos: decide its document rule. Recommended: optional",
-   "state": "decision",
-   "by": "lutan",
+   "text": "Agenda item for t37's session: Outing photos: decide its document rule. Recommended: optional",
    "since": "2026-12-16",
-   "detail": "Today: saves with none. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting."
+   "detail": "Today: saves with none. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting.",
+   "done": "2026-12-17"
   },
   {
    "id": "t23",
-   "text": "Appeal photos: decide its document rule. Recommended: optional",
-   "state": "decision",
-   "by": "lutan",
+   "text": "Agenda item for t37's session: Appeal photos: decide its document rule. Recommended: optional",
    "since": "2026-12-16",
-   "detail": "Today: saves with none. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting."
+   "detail": "Today: saves with none. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting.",
+   "done": "2026-12-17"
   },
   {
    "id": "t24",
-   "text": "Event photos: decide its document rule. Recommended: optional",
-   "state": "decision",
-   "by": "lutan",
+   "text": "Agenda item for t37's session: Event photos: decide its document rule. Recommended: optional",
    "since": "2026-12-16",
-   "detail": "Today: saves with none; public card shows a placeholder. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting."
+   "detail": "Today: saves with none; public card shows a placeholder. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting.",
+   "done": "2026-12-17"
   },
   {
    "id": "t25",
-   "text": "Project photos: decide its document rule. Recommended: optional",
-   "state": "decision",
-   "by": "lutan",
+   "text": "Agenda item for t37's session: Project photos: decide its document rule. Recommended: optional",
    "since": "2026-12-16",
-   "detail": "Today: saves with none; public card shows a placeholder. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting."
+   "detail": "Today: saves with none; public card shows a placeholder. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting.",
+   "done": "2026-12-17"
   },
   {
    "id": "t26",
-   "text": "Merch product photo: decide its document rule. Recommended: optional",
-   "state": "decision",
-   "by": "lutan",
+   "text": "Agenda item for t37's session: Merch product photo: decide its document rule. Recommended: optional",
    "since": "2026-12-16",
-   "detail": "Today: saves with none; shop draws no picture. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting."
+   "detail": "Today: saves with none; shop draws no picture. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting.",
+   "done": "2026-12-17"
   },
   {
    "id": "t27",
-   "text": "Shop link photo: decide its document rule. Recommended: optional",
-   "state": "decision",
-   "by": "lutan",
+   "text": "Agenda item for t37's session: Shop link photo: decide its document rule. Recommended: optional",
    "since": "2026-12-16",
-   "detail": "Today: saves with none. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting."
+   "detail": "Today: saves with none. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting.",
+   "done": "2026-12-17"
   },
   {
    "id": "t28",
-   "text": "Shelter friend logo: decide its document rule. Recommended: optional",
-   "state": "decision",
-   "by": "lutan",
+   "text": "Agenda item for t37's session: Shelter friend logo: decide its document rule. Recommended: optional",
    "since": "2026-12-16",
-   "detail": "Today: saves with none. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting."
+   "detail": "Today: saves with none. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting.",
+   "done": "2026-12-17"
   },
   {
    "id": "t29",
-   "text": "Donation PromptPay QR image: decide its document rule. Recommended: optional",
-   "state": "decision",
-   "by": "lutan",
+   "text": "Agenda item for t37's session: Donation PromptPay QR image: decide its document rule. Recommended: optional",
    "since": "2026-12-16",
-   "detail": "Today: the donation way shows with no QR. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting."
+   "detail": "Today: the donation way shows with no QR. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting.",
+   "done": "2026-12-17"
   },
   {
    "id": "t30",
-   "text": "Donation receipt (generated by the system): decide its document rule. Recommended: keep as is",
-   "state": "decision",
-   "by": "lutan",
+   "text": "Agenda item for t37's session: Donation receipt (generated by the system): decide its document rule. Recommended: keep as is",
    "since": "2026-12-16",
-   "detail": "Today: already marked \"not on Drive\" until a retry files it. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting."
+   "detail": "Today: already marked \"not on Drive\" until a retry files it. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting.",
+   "done": "2026-12-17"
   },
   {
    "id": "t31",
-   "text": "Foundation papers: decide its document rule. Recommended: keep required",
-   "state": "decision",
-   "by": "lutan",
+   "text": "Agenda item for t37's session: Foundation papers: decide its document rule. Recommended: keep required",
    "since": "2026-12-16",
-   "detail": "Today: refuses without a file. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting."
+   "detail": "Today: refuses without a file. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting.",
+   "done": "2026-12-17"
   },
   {
    "id": "t32",
-   "text": "Website hero, logo, gallery and page photos: decide its document rule. Recommended: keep required",
-   "state": "decision",
-   "by": "lutan",
+   "text": "Agenda item for t37's session: Website hero, logo, gallery and page photos: decide its document rule. Recommended: keep required",
    "since": "2026-12-16",
-   "detail": "Today: the image is the record. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting."
+   "detail": "Today: the image is the record. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting.",
+   "done": "2026-12-17"
   },
   {
    "id": "t33",
-   "text": "Reels: decide its document rule. Recommended: keep required",
-   "state": "decision",
-   "by": "lutan",
+   "text": "Agenda item for t37's session: Reels: decide its document rule. Recommended: keep required",
    "since": "2026-12-16",
-   "detail": "Today: refuses without a clip. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting."
+   "detail": "Today: refuses without a clip. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting.",
+   "done": "2026-12-17"
   },
   {
    "id": "t34",
-   "text": "Memes: decide its document rule. Recommended: keep required",
-   "state": "decision",
-   "by": "lutan",
+   "text": "Agenda item for t37's session: Memes: decide its document rule. Recommended: keep required",
    "since": "2026-12-16",
-   "detail": "Today: refuses without an image. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting."
+   "detail": "Today: refuses without an image. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting.",
+   "done": "2026-12-17"
   },
   {
    "id": "t35",
-   "text": "Facility map plan: decide its document rule. Recommended: keep required",
-   "state": "decision",
-   "by": "lutan",
+   "text": "Agenda item for t37's session: Facility map plan: decide its document rule. Recommended: keep required",
    "since": "2026-12-16",
-   "detail": "Today: refuses without an image. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting."
+   "detail": "Today: refuses without an image. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting.",
+   "done": "2026-12-17"
   },
   {
    "id": "t36",
-   "text": "Product content photo (product admin): decide its document rule. Recommended: optional",
+   "text": "Agenda item for t37's session: Product content photo (product admin): decide its document rule. Recommended: optional",
+   "since": "2026-12-16",
+   "detail": "Today: the column allows none. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting.",
+   "done": "2026-12-17"
+  },
+  {
+   "id": "t37",
+   "text": "ONE guided session with Lutan: rule on all 33 document rules, one at a time, in the order of the ticked agenda items below",
    "state": "decision",
    "by": "lutan",
-   "since": "2026-12-16",
-   "detail": "Today: the column allows none. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting."
+   "since": "2026-12-17",
+   "detail": "FOLDED ON 2026-12-17 DURING A GROOM, AND THE FOLD IS THE POINT. The survey came back as 33 separate `decision by:lutan` tasks, one per record type, each asking a one-word question with a recommendation already written. Nothing was wrong with any one of them; what was wrong was 33 of them. They made this one item 33 of the 68 things his own list said he owed, so the genuine blockers - the deploys, the presses, the transfers nothing can proceed without - could not be picked out of it. Nobody makes 33 separate trips to the same filing cabinet, and that is the same fault #bbase's five paper-file questions had before they became ONE session with the Director. THE AGENDA IS THE 33 TICKED TASKS BELOW, IN ORDER, each still carrying its record type and its recommendation, so nothing is lost and the session has a script to read from. They are ticked as folded, NOT as decided: not one of the 33 has been answered. WHAT THE SESSION IS: his answers, one at a time, in his own words - required, optional, or the middle answer (the record saves and is MARKED as awaiting its evidence), which the survey found is the one that keeps a shelter working on a bad day. AND SAY THE CONSEQUENCE OUT LOUD PER TYPE, because t3 makes it sharper than it looks: marking a type 'document required' decides that a shelter with no photo storage CANNOT RECORD THAT THING AT ALL. Put that in those words for any type where the recommendation is 'keep required'."
   },
   {
    "id": "t3",
@@ -3000,7 +2953,8 @@
    "id": "t8",
    "state": "lutan",
    "since": "2026-12-16",
-   "text": "At production switch-on, point the Cloudflare rules for bills@ and medical@ at the production Worker, not TEST"
+   "text": "At production switch-on, point the Cloudflare rules for bills@ and medical@ at the production Worker, not TEST",
+   "detail": "#mdocs.t5 ASKED FOR THE SAME PRESS AND WAS FOLDED IN HERE ON 2026-12-17: medical@ and bills@ are switched on by ONE deploy and two Cloudflare rules, so it is one task and it lives on this item, which built the mail path both addresses use. THE ORDER MATTERS: deploy FIRST, then the rules, or mail bounces - the steps are in docs/decisions/2026-12-16-medical-triage.md. MEASURED 2026-12-16: both rules currently point at the TEST Worker, so every invoice and medical document emailed to the shelter's own addresses lands in test until this is done."
   }
  ],
  "upsgp": [
@@ -3211,10 +3165,10 @@
   },
   {
    "id": "t5",
-   "text": "Switch medical@ and bills@lannacareforanimals.org on in production: deploy, then two Cloudflare routing rules",
-   "state": "lutan",
+   "text": "FOLDED INTO #vmail.t8 - one deploy and two rules switch both addresses on: Switch medical@ and bills@lannacareforanimals.org on in production: deploy, then two Cloudflare routing rules",
    "since": "2026-12-16",
-   "detail": "Steps in docs/decisions/2026-12-16-medical-triage.md. Deploy before the rules, or mail bounces."
+   "detail": "Steps in docs/decisions/2026-12-16-medical-triage.md. Deploy before the rules, or mail bounces.",
+   "done": "2026-12-17"
   }
  ],
  "vdocl": [
@@ -3430,10 +3384,10 @@
   },
   {
    "id": "t5",
-   "text": "THE QR SCAN IS A THIRD PUBLIC SURFACE AND IS BROADER THAN THE RULE. Its CONTENT is settled (keep it simple, plus a public origin story); what is still open is whether it should answer for a resident marked not publicly visible.",
-   "state": "buildable",
+   "text": "The CONTENT rule is settled and recorded below; the one OPEN question moved to #tapvw.t4 on 2026-12-17: THE QR SCAN IS A THIRD PUBLIC SURFACE AND IS BROADER THAN THE RULE. Its CONTENT is settled (keep it simple, plus a public origin story); what is still open is whether it should answer for a resident marked not publicly visible.",
    "since": "2026-12-16",
-   "detail": "Raised by Lutan 2026-12-16: \"or is your question about someone who visits and scans a QR code\". MEASURED THE SAME DAY. src/app/r/[code]/page.tsx says it plainly in its own comment: a signed-in staff member is sent to the hub, and \"a visitor stays here and sees the resident's public card - photo, name, age, sex, temperament - for ANY resident, so a card never dead-ends on a sign-in page\" (decision of 2026-09-22). And the view behind it agrees: public_resident_cards (0391) is gated on `r.shelter_id = current_shelter_id()` AND NOTHING ELSE - no is_public_visible, no status filter; it RETURNS is_public_visible as a column rather than filtering on it. So 'only live ready-for-adoption residents are exposed publicly' describes /adopt, not /r. A visitor standing at a kennel can already see a card for a resident who is not listed for adoption. FIRST QUESTION, AND IT IS NOT RHETORICAL: is that still what we want? It was a deliberate choice for printed tags, and the argument for it is good - a tag on a fence that leads to a sign-in page is worse than useless. But it means is_public_visible = false does not hide a resident from a scan, which is not what that flag's name suggests. THEN THE DESIGN QUESTION: at the kennel the visitor is looking at the animal, so the useful page is this one, not an adoption listing - does it gain the story chapters #lifst is building, and if so which? The origin story is the obvious candidate and the most affecting thing to read while standing in front of her; the post-adoption chapters are meaningless there. Whatever is decided, keep /r/ short and keep it answering, which is the whole reason it exists. KEEP THE TAP SIMPLE - ANSWERED BY LUTAN 2026-12-16: \"let's make the qr tap simple, no multimedia that is not already in the system but if there is a publicly available origin story it goes in.\" SHARPENED BY HIM THE SAME DAY, and the distinction matters: \"by not already in the system I mean already configured to show. So the profile picture stays but no additional multimedia.\" THE RULE IS ABOUT THE PAGE, NOT ABOUT WHAT THE DATABASE HOLDS. The tap page keeps the ONE image it already draws - the profile photo, itself gated on approval = 'public_ok' and a non-medical folder - and gains NO further media of any kind. That explicitly includes the origin's photos and videos EVEN WHERE THEY ARE PUBLICLY APPROVED: approved for the public is not the same as shown here. So /r/<code> gains exactly one thing, the origin story as TEXT, and only when it is publicly available; no gallery, no video, no media sub-page, nothing new built for media there. #lifst.t3's sub-page pattern is for the story page and the adoption listing, not for this. WHAT 'PUBLICLY AVAILABLE' WILL MEAN DEPENDS ON #ostry.t6: if the internal/external split lands, the tap shows the EXTERNAL story only, and an origin carrying just an internal story shows nothing here - which is the safe default and the reason the split is worth having. Draw no heading when there is no story, as #ostry.t3 settled for the link. WHY THIS IS THE RIGHT CALL AND NOT JUST THE CHEAP ONE: the person tapping is standing in front of the animal, on a phone, probably on shelter wifi or Thai mobile data - they do not need video of a rescue they can see the result of, they need to know who she is. STILL OPEN HERE, and it is his: should the tap answer at all for a resident marked is_public_visible = false? Today it does, deliberately (decision 2026-09-22), and the measurement above shows the flag does not gate it."
+   "detail": "Raised by Lutan 2026-12-16: \"or is your question about someone who visits and scans a QR code\". MEASURED THE SAME DAY. src/app/r/[code]/page.tsx says it plainly in its own comment: a signed-in staff member is sent to the hub, and \"a visitor stays here and sees the resident's public card - photo, name, age, sex, temperament - for ANY resident, so a card never dead-ends on a sign-in page\" (decision of 2026-09-22). And the view behind it agrees: public_resident_cards (0391) is gated on `r.shelter_id = current_shelter_id()` AND NOTHING ELSE - no is_public_visible, no status filter; it RETURNS is_public_visible as a column rather than filtering on it. So 'only live ready-for-adoption residents are exposed publicly' describes /adopt, not /r. A visitor standing at a kennel can already see a card for a resident who is not listed for adoption. FIRST QUESTION, AND IT IS NOT RHETORICAL: is that still what we want? It was a deliberate choice for printed tags, and the argument for it is good - a tag on a fence that leads to a sign-in page is worse than useless. But it means is_public_visible = false does not hide a resident from a scan, which is not what that flag's name suggests. THEN THE DESIGN QUESTION: at the kennel the visitor is looking at the animal, so the useful page is this one, not an adoption listing - does it gain the story chapters #lifst is building, and if so which? The origin story is the obvious candidate and the most affecting thing to read while standing in front of her; the post-adoption chapters are meaningless there. Whatever is decided, keep /r/ short and keep it answering, which is the whole reason it exists. KEEP THE TAP SIMPLE - ANSWERED BY LUTAN 2026-12-16: \"let's make the qr tap simple, no multimedia that is not already in the system but if there is a publicly available origin story it goes in.\" SHARPENED BY HIM THE SAME DAY, and the distinction matters: \"by not already in the system I mean already configured to show. So the profile picture stays but no additional multimedia.\" THE RULE IS ABOUT THE PAGE, NOT ABOUT WHAT THE DATABASE HOLDS. The tap page keeps the ONE image it already draws - the profile photo, itself gated on approval = 'public_ok' and a non-medical folder - and gains NO further media of any kind. That explicitly includes the origin's photos and videos EVEN WHERE THEY ARE PUBLICLY APPROVED: approved for the public is not the same as shown here. So /r/<code> gains exactly one thing, the origin story as TEXT, and only when it is publicly available; no gallery, no video, no media sub-page, nothing new built for media there. #lifst.t3's sub-page pattern is for the story page and the adoption listing, not for this. WHAT 'PUBLICLY AVAILABLE' WILL MEAN DEPENDS ON #ostry.t6: if the internal/external split lands, the tap shows the EXTERNAL story only, and an origin carrying just an internal story shows nothing here - which is the safe default and the reason the split is worth having. Draw no heading when there is no story, as #ostry.t3 settled for the link. WHY THIS IS THE RIGHT CALL AND NOT JUST THE CHEAP ONE: the person tapping is standing in front of the animal, on a phone, probably on shelter wifi or Thai mobile data - they do not need video of a rescue they can see the result of, they need to know who she is. STILL OPEN HERE, and it is his: should the tap answer at all for a resident marked is_public_visible = false? Today it does, deliberately (decision 2026-09-22), and the measurement above shows the flag does not gate it.",
+   "done": "2026-12-17"
   }
  ],
  "tapvw": [
@@ -3459,6 +3413,13 @@
    "since": "2026-12-16",
    "blockedBy": "tapvw.t1",
    "detail": "The view hands the page: resident_code, name, thai_name, species, breed, sex, size, colour, is_desexed, estimated_age_years, age_estimated_on, intake_date, bio, temperament_notes, the profile photo (already gated on approval = public_ok and a non-medical folder), is_public_visible and the current status. Ask of each one what a stranger standing at a kennel should see - intake_date and is_desexed are the kind of thing that is obviously fine until somebody thinks about it, and current_status tells a visitor the animal is dead. Drive the page signed OUT with the browser rather than reasoning from the view, because the page may show less than the view allows, and the gap between the two is itself worth recording."
+  },
+  {
+   "id": "t4",
+   "text": "Should the tap page answer at all for a resident who is not publicly visible? Today it does, deliberately, and the flag does not gate it",
+   "state": "buildable",
+   "since": "2026-12-17",
+   "detail": "MOVED HERE FROM #lifst.t5 ON 2026-12-17 DURING A GROOM, because it is a question about THIS page. #lifst is the public story page; this item is the review of what a stranger sees when they tap a card, and the question is whether that page should answer for a resident marked is_public_visible = false at all. MEASURED 2026-12-16: it does - /r/<code> is reached by its code and the public-visibility flag does not gate it, which was a deliberate decision of 2026-09-22 (a tag on a collar should still say who the animal is). IT IS AN ANSWER, NOT HIS HANDS, so it is buildable with the options written in rather than sitting on his list. (a) LEAVE IT, and let the field-by-field review of t3 decide what such a page may say - a found animal's tag working is the whole point of the tag. (b) ANSWER WITH LESS for a non-public resident: the name, the shelter and how to contact it, and nothing else. (c) STOP ANSWERING, which breaks the tag for exactly the animals most likely to be lost. RECOMMENDED: (a), settled by t3's review, because the flag governs whether an animal is ADVERTISED, not whether a stranger holding its collar may find out who it belongs to. ASKED ONCE ALREADY and not re-asked: it was put to him on 2026-12-16 and his reply answered the neighbouring question about the tap page's content instead. The content rule he DID settle - the profile photo stays, no further media of any kind even where publicly approved, and a publicly available origin story as text - is recorded on the ticked #lifst.t5 and is not in question here."
   }
  ],
  "dlnkc": [
@@ -3474,6 +3435,30 @@
    "state": "buildable",
    "since": "2026-12-17",
    "blockedBy": "dlnkc.t1"
+  },
+  {
+   "id": "t3",
+   "text": "The two resolve actions Lutan asked for on that page: repoint a record at the right Drive file, and remove the link - plus the instruction that recovering from Drive's bin is manual",
+   "state": "buildable",
+   "blockedBy": "dlnkc.t2",
+   "since": "2026-12-17",
+   "detail": "FOLDED IN FROM #drvid.t2 ON 2026-12-17: the two items had filed the SAME admin page five days apart - #drvid.t2 as 'a page that lists detached Drive ids and offers ways to resolve them' (2026-12-13), this item as the nightly check, the tile count, the list and the Clear button (2026-12-17). One page, one build. READ THE TICKED #drvid.t2 BEFORE BUILDING THIS: its detail carries Lutan's own words on what the page must offer, and they are not repeated here on purpose - copying four thousand characters into a second place is how two items come to disagree. In short, and only as a map of what is there: REPOINT (the file exists and the id is simply wrong, so let the admin name the right file - how is an open design question), REMOVE THE LINK (destructive in one direction, so keep the old id rather than overwriting it with null), and RECOVER FROM THE BIN IS MANUAL and the page only says so, with Drive's roughly thirty days. Both actions are WRITES, so each control is drawn only where the login's cards allow that action, asking the same activity the action asks."
+  },
+  {
+   "id": "t4",
+   "text": "The 578 drive_file_sizes ids that 404 on production: say what writes them, whether the writer recreates them, and let the check report a stale cache separately from a dead app link",
+   "state": "buildable",
+   "since": "2026-12-17",
+   "detail": "FOLDED IN FROM #drvid.t4 ON 2026-12-17, where it was filed as a finding rather than as work, and it belongs here because this item is the one building the Clear button for size-ledger rows. From the #drvid.t3 production run: 578 of the ids in drive_file_sizes 404, so check-drive-ids.mjs exits 1 for a cache table and not for anything a person can see. Why they are gone is NOT established; the likely reading is sizes cached for files in a tree later moved or deleted, and nobody has checked. Options as filed: (a) prune the rows whose id 404s and have the check report the cache separately (recommended), or (b) leave the cache and have the check skip the table. Either way find what writes it (backfill-file-sizes.mjs?) and say whether it would simply recreate the rows - a Clear button that refills itself overnight is worse than none."
+  }
+ ],
+ "bwpos": [
+  {
+   "id": "t1",
+   "text": "Print the task's own id in backlog-waiting.mjs instead of its position, and grep for any other reader that numbers by position",
+   "state": "buildable",
+   "since": "2026-12-17",
+   "detail": "One line: `scripts/backlog-waiting.mjs:28` sets `n: i + 1` over the OPEN tasks, so `n` is a position. `n: t.id` is the whole change. THEN SWEEP: `gen-backlog.mjs` and the backlog terminal were corrected when #tskid shipped, so this one reader is the residue - but prove that rather than assume it, by grepping every reader of docs/backlog-tasks.json for an index used as a label. AND CHECK --stories AND THE UNGROUPED LISTING in the same file, which build their lines the same way. Measured 2026-12-17: #nodoc.30 was really t33, #acctm.2 was t3, #qr3dp.2 was t5."
   }
  ]
 }

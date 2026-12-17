@@ -30,7 +30,7 @@ import { purgeCachedPhoto } from "@/lib/photo-cache";
 import { forgetFileSize, recordFileSize } from "@/lib/storage/file-sizes";
 import { DriveCredentialsError } from "./drive-credentials-crypto";
 import { resolveDriveCredentials } from "./shelter-drive-credentials";
-import { fromPlatform } from "./shelter-drive-decide";
+import { fromPlatform, DriveNeverConnectedError } from "./shelter-drive-decide";
 import { medicalSubFolder } from "./drive-client";
 import { ADOPTION_UPDATES_FOLDER, BILLS_PATH, DECEASED_ARCHIVE_FOLDER, EVENTS_PATH, MAINTENANCE_PATH, PROJECTS_FOLDER, RESIDENTS_FOLDER, RESIDENT_PHOTOS_FOLDER, UPLOADS_PATH, WEBSITE_UPDATES_PATH, ZONE_WIDE_FOLDER } from "@/lib/google/drive-folders";
 
@@ -67,9 +67,12 @@ export class DriveApiError extends Error {
  * Shelter Friend card showed on 2026-09-25.
  */
 export class DriveNotConnectedError extends DriveApiError {
-  constructor(message: string, status: number) {
+  /** True when no account was ever connected (#drvwd), false when a connection exists and does not work. */
+  readonly neverConnected: boolean;
+  constructor(message: string, status: number, neverConnected = false) {
     super(message, status);
     this.name = "DriveNotConnectedError";
+    this.neverConnected = neverConnected;
   }
 }
 
@@ -127,7 +130,7 @@ async function credentialsOrNotConnected(identity: DriveIdentity = "acting") {
   try {
     return identity === "platform" ? fromPlatform() : await resolveDriveCredentials();
   } catch (err) {
-    if (err instanceof DriveCredentialsError) throw new DriveNotConnectedError(err.message, 500);
+    if (err instanceof DriveCredentialsError) throw new DriveNotConnectedError(err.message, 500, err instanceof DriveNeverConnectedError);
     throw err;
   }
 }
@@ -520,7 +523,7 @@ export function getPlatformDriveClient(): DriveClient {
 
 export type DriveConnectionCheck =
   | { ok: true }
-  | { ok: false; notConnected: boolean; detail: string };
+  | { ok: false; notConnected: boolean; neverConnected?: boolean; detail: string };
 
 /**
  * Can the app act as the shelter's Drive account right now? For the
@@ -546,6 +549,7 @@ export async function checkDriveConnection(): Promise<DriveConnectionCheck> {
     return {
       ok: false,
       notConnected: err instanceof DriveNotConnectedError,
+      neverConnected: err instanceof DriveNotConnectedError && err.neverConnected,
       detail: err instanceof Error ? err.message : String(err),
     };
   }
