@@ -3431,5 +3431,28 @@
    "blockedBy": "rqoth.t2",
    "detail": "Both ends are already there to copy: Settings, Security lists requests (src/app/admin/security/AccessRequests.tsx) and #acreq's Add person by email attaches an existing login to a role at this shelter, which is the same final step this needs. Approving must give a role at THAT shelter only and leave the person's existing roles untouched. Card-governed like everything else - no role names, no hard-coded rule. Prove it on dev by signing in as a login that holds a role at one shelter at a second shelter's host."
   }
+ ],
+ "lkany": [
+  {
+   "id": "t1",
+   "text": "Gate the locked site on app access, not on having a session - proxy.ts line 74",
+   "state": "buildable",
+   "since": "2026-12-17",
+   "detail": "The condition is `if (!user && !isPublicPath)`. It needs to be: a request for a non-public path is refused unless the signed-in login actually enters the app, so a role-less or adopter login is treated exactly as a stranger. loadSessionRole() is already imported in that file and already answers entersApp, so the pieces are there. Watch two things the current shape gets right and must keep: a resident card or enclosure QR scanned on the locked site still resumes after sign-in (the comment at line 71 says so), and the platform host has its own switch (#cjseo). No role names, no special case for the adopter login."
+  },
+  {
+   "id": "t2",
+   "text": "Say what 'staff may preview' means in cards, so the gate has something to ask",
+   "state": "buildable",
+   "since": "2026-12-17",
+   "detail": "public-site.ts says locked means strangers out, staff may preview, and nobody has ever defined staff there in card terms. The cheapest defensible answer is any login that enters the app, which is what t1 assumes; the stricter one is a card of its own for previewing the unlaunched site. Write the choice down in docs/decisions/ with the reason, because the next person to read the gate will ask the same question. If a card is wanted it must be created, not implied - no card, no fallback."
+  },
+  {
+   "id": "t3",
+   "text": "Check whether anything else gates on a session rather than on cards",
+   "state": "buildable",
+   "since": "2026-12-17",
+   "detail": "The fault is a shape, not a line: somewhere a check asked are you signed in when it meant may you do this. Sweep the proxy and the public paths for other uses of the bare user object, and record what was found even if the answer is nothing else. One place to start is the adopter redirect at line 92 of the same file, which is the branch that put Lutan on the page he then shortened."
+  }
  ]
 }
