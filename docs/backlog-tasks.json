@@ -2391,9 +2391,16 @@
   },
   {
    "id": "t17",
-   "state": "buildable",
    "since": "2026-12-16",
-   "text": "Retire the old money columns still read by the expense report (delivery amount, receipt cost, visit cost), after counting what they hold on production"
+   "text": "Retire the old money columns still read by the expense report (delivery amount, receipt cost, visit cost), after counting what they hold on production",
+   "done": "2026-12-17"
+  },
+  {
+   "id": "t18",
+   "state": "buildable",
+   "since": "2026-12-17",
+   "text": "Drop stock_deliveries.amount, stock_receipts.cost and clinic_visits.cost once nothing reads them",
+   "detail": "expense_report stopped reading them (#bdsln t17). Still reading them: the cashflow and dashboard pages, the clinic visit, clinic and resident visit screens (clinic_visits.cost), the deliveries page and the stock receipts loader (stock_receipts.cost). Move or remove those first. The Expenses page's clinic_visit, stock_delivery and stock_receipt branches are dead code to remove with it. Count first: scripts/count-old-money-columns.mjs."
   }
  ],
  "regst": [

@@ -76,6 +76,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "Expenses now adds up bills only. A cost typed straight onto a vet visit, a delivery or a stock receipt, with no bill, is no longer counted: enter it as a bill.", cards: ["view_expenses"] },
   { text: "A deposit that will never come back can now be closed. On Expenses, Deposits not yet settled, press Close deposit, choose what the money was for and give a reason; the expense total does not change. It needs the new Close deposits card, given to no one yet.", cards: ["close_deposits", "view_expenses"] },
   { text: "A bill can now say who paid for it, when a person used their own money. Choose them under Who paid when entering the bill.", cards: ["bills", "correct_bills"] },
   { text: "New Repay people page (given to no one yet): what each person is owed for bills they paid, recording the transfer that repays them with its slip, and undoing it. A repayment is not counted as an expense.", cards: ["repay_people"] },
