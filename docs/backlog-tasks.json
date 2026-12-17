@@ -2392,7 +2392,7 @@
    "state": "buildable",
    "since": "2026-12-16",
    "text": "Retire the old money columns still read by the expense report (delivery amount, receipt cost, visit cost), after counting what they hold on production",
-   "detail": " BACKED OUT 2026-12-17 with the rest of batch 10 (Lutan: batch 10 broke the one-migration rule). Its 0557 was reverted from dev. ITS WORK IS KEPT on branch claude/bdsln-retire-cols (ee32dd772): scripts/count-old-money-columns.mjs, the bills-only expense_report and the trial sample bills. Lutan, 2026-12-17: the trial sample must stay WHOLE, \"no point having half a record\", so its sample visits get sample bills. Production count 2026-12-17: lanna 0; trial-1 2 sample visits. Re-plan alone in a batch."
+   "detail": " BACKED OUT 2026-12-17 with the rest of batch 10 (Lutan: batch 10 broke the one-migration rule). Its 0557 was reverted from dev. ITS WORK WAS THROWN AWAY at Lutan's instruction (branch deleted); start again from scratch. Lutan, 2026-12-17: the trial sample must stay WHOLE, \"no point having half a record\", so its sample visits get sample bills. Production count 2026-12-17: lanna 0; trial-1 2 sample visits. Re-plan alone in a batch."
   }
  ],
  "regst": [
@@ -2987,7 +2987,7 @@
    "text": "Schema half: on prescriptions, keep the source attachment, the source sentence, the values as read and an owner-supplied mark; on medication, a strength",
    "state": "buildable",
    "since": "2026-12-16",
-   "detail": " STOPPED 2026-12-17 BEFORE ANY MIGRATION WAS APPLIED, because Lutan rules ONE migration-carrying stream per batch and this batch already had one. ITS DESIGN WORK IS KEPT on branch claude/rxcap-schema (commits 394a8c4fb draft migration + harness, 4701baaf3 schema choices and the t5 handover): the next rxcap stream starts by reading those, not from scratch. Plan it in a batch where it is the only migration."
+   "detail": " STOPPED 2026-12-17 BEFORE ANY MIGRATION WAS APPLIED, because Lutan rules ONE migration-carrying stream per batch and this batch already had one. ITS WORK WAS THROWN AWAY at Lutan's instruction (branch deleted); start again from scratch."
   },
   {
    "id": "t5",
