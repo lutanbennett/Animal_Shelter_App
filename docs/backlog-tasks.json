@@ -593,9 +593,8 @@
   },
   {
    "id": "t11",
-   "text": "Move the existing Drive folders to the new tree on production: script merged (scripts/drive-move-existing.mjs); production run owed by the planner",
-   "state": "buildable",
-   "since": "2026-12-17"
+   "text": "Moved the old Drive folders to the new tree on production (Bills, Donations receipts, Labels, Memes, Events into Projects): drive-move-existing.mjs applied 2026-12-17; a second dry run finds nothing left",
+   "done": "2026-12-17"
   },
   {
    "id": "t12",
@@ -604,9 +603,8 @@
   },
   {
    "id": "t13",
-   "text": "Rename the files already in Drive to the agreed names: script merged (scripts/drive-move-existing.mjs); production run owed by the planner",
-   "state": "buildable",
-   "since": "2026-12-17"
+   "text": "Renamed 382 existing files on production to the agreed names (2026-12-17); 64 with no type or date on record kept their names. check-drive-ids: every app file link resolves, but 578 drive_file_sizes cache entries do not (moves keep ids, so not caused by the move; to be filed)",
+   "done": "2026-12-17"
   },
   {
    "id": "t14",
