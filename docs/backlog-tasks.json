@@ -901,9 +901,10 @@
   },
   {
    "id": "t4",
-   "text": "After 0518 reaches UAT and production with a release, run apply-migrations --backfill-checksums once on each so their old rows are checked too (the release manager adds it to the release steps)",
-   "state": "event",
-   "since": "2026-12-11"
+   "text": "Run apply-migrations --backfill-checksums once on UAT and once on production, so the 519 rows applied before 0518 are checked too",
+   "state": "buildable",
+   "since": "2026-12-17",
+   "detail": "THE WAIT IS OVER, MEASURED 2026-12-17: 0518 is applied on BOTH (545 applied on uat and on production), and both --status runs end by printing the backfill command themselves - 519 applied rows on each have no checksum and so cannot be checked. It writes to schema_migrations on production, so it is a stream's run and not the backlog manager's."
   }
  ],
  "pjdat": [
@@ -1074,21 +1075,6 @@
    "done": "2026-12-12"
   },
   {
-   "id": "t18",
-   "text": "Get access to the Drive of bill photographs: photo_filename is empty on all 1,133 rows and only 26 name an image anywhere, so how they are matched depends entirely on how that Drive is arranged",
-   "state": "person",
-   "since": "2026-12-11",
-   "detail": "MOVED HERE FROM #bbase 2026-12-11. It sat on the base-data item, where it was the first open task and so made that whole item read as blocked, while the work that actually needs the photographs is on THIS item - joining each image to its row by date, supplier and bill number. Lutan said 2026-12-11 'I'll ask again for access to the drive', so it is with whoever grants it rather than with him. The agreed filename format is YYMMDD-Supplier Name-bill number, which is his SPECIFICATION for how they are to be stored, not an observation of how they are stored today - nobody has seen the Drive. Do not plan the join around it until the Drive has been looked at. #bldat.t5 ASKED THE SAME QUESTION AND WAS FOLDED IN HERE ON 2026-12-17 - whether the files on that Drive actually follow YYMMDD-Supplier Name-bill number. They are one wait: nobody can answer it until somebody can see the Drive, and the answer is needed by t19's join, which is on this item. The reasoning about what stays designable either way - the date matching both date columns, Gregorian told from Thai BE by value, the supplier matching the map's spellings, the bill number as the tiebreak for the 117 repeated date-and-location pairs - is on that ticked task and is still worth reading before building the join."
-  },
-  {
-   "id": "t19",
-   "text": "Join each image to its row by DATE, SUPPLIER AND BILL NUMBER - not by amount; the filename carries no amount",
-   "state": "buildable",
-   "since": "2026-12-10",
-   "blockedBy": "blimp.t18",
-   "detail": " CORRECTED 2026-12-11: this read 'by date and amount', which predates #bldat settling the filename shape as YYMMDD-Supplier Name-bill number. THE AMOUNT IS NOT IN THE FILENAME AT ALL, so a join on it cannot work; the three parts that are there are the date, the supplier and the bill number, and the bill number is the part that matters because 117 date-and-supplier groups repeat. Also needs the Drive access #bbase is chasing - nobody has been able to look at the folder, so whether the files really follow that convention is still unknown (#bldat). THE SAME PROBLEM WAS ALSO FILED SEPARATELY AND IS FOLDED IN HERE, 2026-12-11: 'NOT ONE of the 1,133 rows carries a photo_filename, so the upload would create 1,133 bills with no photograph attached.' That was the statement of the problem and this is the work that answers it - two tasks for one job, which is what made these items read longer than they are."
-  },
-  {
    "id": "t20",
    "text": "A by-hand path for the 117 rows with no full date - the figure was 78 and the real file says 117",
    "since": "2026-12-10",
@@ -1126,12 +1112,6 @@
    "done": "2026-12-12"
   },
   {
-   "id": "t26",
-   "text": "Lutan reviews the shape of the bills before any production load - either on uat.lannacare.org (Bills) or from the spreadsheet of all 977 read out of UAT on 2026-12-12 (Desktop, UAT-bills-for-review-FINANCIAL-DATA.xlsx: one row per bill with type split into parent and leaf, plus a by-type sheet)",
-   "state": "lutan",
-   "since": "2026-12-12"
-  },
-  {
    "id": "t32",
    "text": "Investigate whether the upload can set up the vet visit or the stock delivery each bill stands for, by reading the quantities, prices and animal names already in its description",
    "since": "2026-12-13",
@@ -1150,6 +1130,13 @@
    "since": "2026-12-12",
    "text": "Run the splitter over the UAT load first, once the structure is released",
    "detail": "HIS INSTRUCTION, 2026-12-12: 'Yes we can run it over the UAT load before we hit production after we do the structure and release it.' The 977 are ALREADY on UAT (this item's own task 24, done 2026-12-12), so there is a real body of bills to split without touching production. TWO THINGS THAT SET THE TIMING, read from scripts/deploy.mjs rather than assumed: UAT refuses unreleased release notes (its line 59), and UAT is deployed on every release (release-procedure step 6) - so the structure reaches UAT with the next release after it merges, which is what 'release it' means here, not a deploy of its own. A test or UAT deploy is Claude's to run (decided 2026-11-28), production is Lutan's. WHAT TO READ BACK, not just that it ran: how many bills got lines, how many lines each, how many lines carry an amount, and that the 156 utility bills got NONE. Then read a handful on the screen the way a person would. The figures to compare against are in the split task. UNBLOCKED 2026-12-14: t35, the UAT load, is done. BUT READ BEFORE STARTING - the load itself appears to have written split lines already: the release manager reports 356 split bills and 1,438 line rows in the table, so the splitter ran as part of load-bills.mjs rather than as a separate pass. Establish what, if anything, is left of this task before doing work twice; it may be satisfied, and the thing it actually produced is the counter discrepancy now filed as t47."
+  },
+  {
+   "id": "t26",
+   "text": "Lutan reviews the shape of the bills before any production load - either on uat.lannacare.org (Bills) or from the spreadsheet of all 977 read out of UAT on 2026-12-12 (Desktop, UAT-bills-for-review-FINANCIAL-DATA.xlsx: one row per bill with type split into parent and leaf, plus a by-type sheet)",
+   "state": "lutan",
+   "since": "2026-12-12",
+   "detail": "MOVED 2026-12-17 to sit immediately before t29, the production load it gates - which is what it says it gates. It was second in the list, so clearing t18 would have left the item reading `lutan` instead."
   },
   {
    "id": "t29",
@@ -1234,6 +1221,21 @@
    "since": "2026-12-14",
    "done": "2026-12-14",
    "detail": "Found by claude/bills-no-date, 2026-12-14. No script reads supplier-description-rules (private, .local/). Measured on the real file: its one rule matches 15 quarantined general bills, 237,924 THB, at its location; the same description pattern matches 30 general bills anywhere. The filled map carries one named row, 24 bills by its own count, whose location text appears nowhere in the file, so it names nothing: that is why the map says 772 named and the converter 748. Until this is built the quarantine is 197, not 182. Options: (a) a --rules flag that reads the JSON and names a matching row before the map (recommended: the rule is already written down); (b) widen the rule to every location (30 bills) if Lutan says the pattern is that supplier wherever it is typed; (c) leave them quarantined and tag them in the queue."
+  },
+  {
+   "id": "t18",
+   "text": "Get access to the Drive of bill photographs: photo_filename is empty on all 1,133 rows and only 26 name an image anywhere, so how they are matched depends entirely on how that Drive is arranged",
+   "state": "person",
+   "since": "2026-12-11",
+   "detail": "MOVED HERE FROM #bbase 2026-12-11. It sat on the base-data item, where it was the first open task and so made that whole item read as blocked, while the work that actually needs the photographs is on THIS item - joining each image to its row by date, supplier and bill number. Lutan said 2026-12-11 'I'll ask again for access to the drive', so it is with whoever grants it rather than with him. The agreed filename format is YYMMDD-Supplier Name-bill number, which is his SPECIFICATION for how they are to be stored, not an observation of how they are stored today - nobody has seen the Drive. Do not plan the join around it until the Drive has been looked at. #bldat.t5 ASKED THE SAME QUESTION AND WAS FOLDED IN HERE ON 2026-12-17 - whether the files on that Drive actually follow YYMMDD-Supplier Name-bill number. They are one wait: nobody can answer it until somebody can see the Drive, and the answer is needed by t19's join, which is on this item. The reasoning about what stays designable either way - the date matching both date columns, Gregorian told from Thai BE by value, the supplier matching the map's spellings, the bill number as the tiebreak for the 117 repeated date-and-location pairs - is on that ticked task and is still worth reading before building the join. MOVED DOWN 2026-12-17 to sit with t42, the other task that cannot start until somebody can see that Drive. It was the item's first open task, so the whole importer read `person` while seven buildable tasks needed nothing from the photographs. t19 moved with it because it depends on it."
+  },
+  {
+   "id": "t19",
+   "text": "Join each image to its row by DATE, SUPPLIER AND BILL NUMBER - not by amount; the filename carries no amount",
+   "state": "buildable",
+   "since": "2026-12-10",
+   "blockedBy": "blimp.t18",
+   "detail": " CORRECTED 2026-12-11: this read 'by date and amount', which predates #bldat settling the filename shape as YYMMDD-Supplier Name-bill number. THE AMOUNT IS NOT IN THE FILENAME AT ALL, so a join on it cannot work; the three parts that are there are the date, the supplier and the bill number, and the bill number is the part that matters because 117 date-and-supplier groups repeat. Also needs the Drive access #bbase is chasing - nobody has been able to look at the folder, so whether the files really follow that convention is still unknown (#bldat). THE SAME PROBLEM WAS ALSO FILED SEPARATELY AND IS FOLDED IN HERE, 2026-12-11: 'NOT ONE of the 1,133 rows carries a photo_filename, so the upload would create 1,133 bills with no photograph attached.' That was the statement of the problem and this is the work that answers it - two tasks for one job, which is what made these items read longer than they are."
   },
   {
    "id": "t42",
@@ -1955,18 +1957,18 @@
    "done": "2026-12-12"
   },
   {
-   "id": "t3",
-   "text": "If it is still slow on a miss, cut the chain: stop the Google Drive fetch per request and collapse the three Supabase round trips",
-   "state": "event",
-   "since": "2026-12-13",
-   "detail": "The Drive fetch on a miss is gone on the Pi for a public logo (2026-12-13). The Supabase round trips are not collapsed. Measure a miss on production after the release; act only if it is felt."
-  },
-  {
    "id": "t4",
    "text": "Establish whether a mail client's image proxy (Gmail via googleusercontent) means the origin is hit once per image rather than once per recipient",
    "state": "buildable",
    "since": "2026-12-12",
    "detail": "Raised by the release manager and written into the #rmaud stream's brief as something NOT to design around until it is measured. It bears only on the MAIL case; the app's own pages, where Lutan sees the delay, are unaffected either way. #lgcch owns the caching fault and the #rmaud stream has been told not to fix it there, but to put any reading it gets into its PR body. Not measured 2026-12-13: it needs a real mail sent and the origin's request log read."
+  },
+  {
+   "id": "t3",
+   "text": "If it is still slow on a miss, cut the chain: stop the Google Drive fetch per request and collapse the three Supabase round trips",
+   "state": "event",
+   "since": "2026-12-13",
+   "detail": "The Drive fetch on a miss is gone on the Pi for a public logo (2026-12-13). The Supabase round trips are not collapsed. Measure a miss on production after the release; act only if it is felt. MOVED BELOW t4 ON 2026-12-17: it begins 'if it is still slow on a miss', so it is conditional on a measurement that has not been taken - and t4 is that measurement. A conditional task sitting first made the item read `event` with nothing actually being waited for."
   }
  ],
  "rmaud": [
@@ -2049,13 +2051,6 @@
    "done": "2026-12-14"
   },
   {
-   "id": "t3",
-   "text": "Confirm on the first real refresh that uat.lannacare.org still answers for the copied shelter",
-   "state": "event",
-   "since": "2026-12-12",
-   "detail": "BUILT INTO t7 2026-12-14, NOT AS A LAST STEP: shelter_hosts is not copied; UAT keeps its own host rows and the shelter swap re-points them from UAT's old shelter to the copied shelter with the same key, in the same transaction (worker/uat-refresh.mjs writeSql). Proven on dev in a rolled-back transaction with every shelter given a new id: 45 host rows re-pointed, 0 left naming a missing shelter. What is left is the reading on UAT itself after the first real run. SUPERSEDED 2026-12-14: \"remap shelter_hosts to uat.lannacare.org as the LAST step\"."
-  },
-  {
    "id": "t4",
    "text": "Settle what happens to Drive file ids, since restored rows name files in production's Drive and UAT has its own copy",
    "state": "buildable",
@@ -2092,6 +2087,13 @@
    "state": "buildable",
    "since": "2026-12-14",
    "detail": "WHEN EACH IS USED, LUTAN 2026-12-14: the PC script when a test is re-run several times in a row (\"if we need to rerun the upload test multiple times we don't want to wait hours between retries\"); the console button for the routine refresh (\"on a normal sunday we could hit the button and it will just refresh in the background\"). LUTAN 2026-12-14: \"I think we should also build the PC script for speed if and when required.\" Same order, same scrub, same refusal on a missed scrub and same shelter_hosts remap as t7, because it calls the same module: two copies of the copy logic would drift, and the one that drifted is the one that mails a real contact. It reads production with the key already on this PC and writes UAT; it writes a run row to the same progress table, so the console shows a PC run too. Dry run first, counts per table only. Needs a bare exact-match allow rule in his user settings, like the other production scripts: give him the line when it is built."
+  },
+  {
+   "id": "t3",
+   "text": "Confirm on the first real refresh that uat.lannacare.org still answers for the copied shelter",
+   "state": "event",
+   "since": "2026-12-12",
+   "detail": "BUILT INTO t7 2026-12-14, NOT AS A LAST STEP: shelter_hosts is not copied; UAT keeps its own host rows and the shelter swap re-points them from UAT's old shelter to the copied shelter with the same key, in the same transaction (worker/uat-refresh.mjs writeSql). Proven on dev in a rolled-back transaction with every shelter given a new id: 45 host rows re-pointed, 0 left naming a missing shelter. What is left is the reading on UAT itself after the first real run. SUPERSEDED 2026-12-14: \"remap shelter_hosts to uat.lannacare.org as the LAST step\". MOVED 2026-12-17 to sit with t10, the other task that can only be done once a real refresh has run. It was first, so the item read `event` while t4, t6, t9 and t14 were buildable now."
   },
   {
    "id": "t10",
@@ -2171,10 +2173,10 @@
   },
   {
    "id": "t9",
-   "text": "0539 reaches UAT with the next UAT deploy of a released main, so Expenses loads there on the real year",
-   "state": "event",
-   "since": "2026-12-14",
-   "detail": "expense_report was fixed in 0539 (#expac t7, docs/decisions/2026-12-14-expense-report-fix.md): 6,040 ms to 70 ms on UAT volume, measured in a rolled-back transaction on UAT. It was applied to dev only, by brief: UAT takes it with its next deploy, which is the release that carries this PR. Done when expense_report on UAT holds visit_invoice in its body and Management, Expenses loads there."
+   "text": "Check on UAT that expense_report holds visit_invoice and that Management, Expenses loads on the real year - 0539 is applied there",
+   "state": "buildable",
+   "since": "2026-12-17",
+   "detail": "expense_report was fixed in 0539 (#expac t7, docs/decisions/2026-12-14-expense-report-fix.md): 6,040 ms to 70 ms on UAT volume, measured in a rolled-back transaction on UAT. It was applied to dev only, by brief: UAT takes it with its next deploy, which is the release that carries this PR. Done when expense_report on UAT holds visit_invoice in its body and Management, Expenses loads there. THE WAIT IS OVER, MEASURED 2026-12-17: apply-migrations --status --env uat reports 545 applied, so 0539 is live on UAT and nothing is waiting for a deploy. What is left is the check this task always described, and it is a read: open Expenses on UAT against the 977-bill year. Confirming it also unblocks t6, his own look on a phone, which has had nowhere to run since 2026-12-13."
   },
   {
    "id": "t6",
@@ -2371,13 +2373,6 @@
    "done": "2026-12-15"
   },
   {
-   "id": "t15",
-   "state": "lutan",
-   "since": "2026-12-14",
-   "text": "The handful of inpatient hospital stays, if Lutan wants them: a pair of placements plus the bill",
-   "detail": "SPLIT OUT OF t9 ON 2026-12-14 so it stops blocking step 9, which never depended on it. 'MAY' IS HIS WORD AND IS KEPT: 2026-12-13, 'Yes I may manually go through and put these in along with the handful of inpatient records (hospital)' - an intention he stated, not a commitment, and nobody should chase him on it. WHAT IT IS: an animal admitted to a hospital rather than seen and sent home. THIS IS NOT A CLINIC VISIT AND NOT AN 11AM APPOINTMENT - the app's shape for a stay is a PAIR OF PLACEMENTS, SendToHospital and ReturnFromHospital (0001:120-128), plus the bill. He calls them 'a handful', so it is small. IT IS GENUINELY HIS HANDS, unlike the rest of the old t9: there is no document to read them off and no script to write them, so this is typing on production. WORTH KNOWING BEFORE STARTING: the bills upload will not create these either (#blimp), so nothing else will fill the gap. If he decides against it, tick this with that recorded rather than leaving it open."
-  },
-  {
    "id": "t16",
    "state": "buildable",
    "since": "2026-12-16",
@@ -2389,6 +2384,13 @@
    "since": "2026-12-16",
    "text": "Retire the old money columns still read by the expense report (delivery amount, receipt cost, visit cost), after counting what they hold on production",
    "detail": " BACKED OUT 2026-12-17 with the rest of batch 10 (Lutan: batch 10 broke the one-migration rule). Its 0557 was reverted from dev. ITS WORK WAS THROWN AWAY at Lutan's instruction (branch deleted); start again from scratch. Lutan, 2026-12-17: the trial sample must stay WHOLE, \"no point having half a record\", so its sample visits get sample bills. Production count 2026-12-17: lanna 0; trial-1 2 sample visits. Re-plan alone in a batch."
+  },
+  {
+   "id": "t15",
+   "state": "lutan",
+   "since": "2026-12-14",
+   "text": "The handful of inpatient hospital stays, if Lutan wants them: a pair of placements plus the bill",
+   "detail": "SPLIT OUT OF t9 ON 2026-12-14 so it stops blocking step 9, which never depended on it. 'MAY' IS HIS WORD AND IS KEPT: 2026-12-13, 'Yes I may manually go through and put these in along with the handful of inpatient records (hospital)' - an intention he stated, not a commitment, and nobody should chase him on it. WHAT IT IS: an animal admitted to a hospital rather than seen and sent home. THIS IS NOT A CLINIC VISIT AND NOT AN 11AM APPOINTMENT - the app's shape for a stay is a PAIR OF PLACEMENTS, SendToHospital and ReturnFromHospital (0001:120-128), plus the bill. He calls them 'a handful', so it is small. IT IS GENUINELY HIS HANDS, unlike the rest of the old t9: there is no document to read them off and no script to write them, so this is typing on production. WORTH KNOWING BEFORE STARTING: the bills upload will not create these either (#blimp), so nothing else will fill the gap. If he decides against it, tick this with that recorded rather than leaving it open. MOVED BELOW THE BUILDABLE WORK 2026-12-17: it sat first, so the top item of the backlog read `lutan` while t16 and t17 were buildable and need nothing from him. It is still genuinely his hands and still only a 'may'; nothing waits on it."
   }
  ],
  "regst": [
@@ -2972,13 +2974,6 @@
    "done": "2026-12-16"
   },
   {
-   "id": "t3",
-   "text": "Get one real PHOTOGRAPHED doctor's report onto the Drive, then measure it (the corpus has none)",
-   "state": "person",
-   "since": "2026-12-16",
-   "detail": "t1 found no photographed report: Angsumalin's PNG is a 1x1 placeholder. A phone photograph is the expected normal case and a different reading problem from the typed referral PDF, and it is unmeasured. Needs a real one uploaded to a resident's Medical folder; then read it as t1 did (Rx present, drug/dose/frequency/duration, what a person would fix). Not a model run: do not load a local model while the PC is building."
-  },
-  {
    "id": "t4",
    "text": "Schema half: on prescriptions, keep the source attachment, the source sentence, the values as read and an owner-supplied mark; on medication, a strength",
    "state": "buildable",
@@ -2991,6 +2986,13 @@
    "state": "buildable",
    "since": "2026-12-16",
    "blockedBy": "rxcap.t4"
+  },
+  {
+   "id": "t3",
+   "text": "Get one real PHOTOGRAPHED doctor's report onto the Drive, then measure it (the corpus has none)",
+   "state": "person",
+   "since": "2026-12-16",
+   "detail": "t1 found no photographed report: Angsumalin's PNG is a 1x1 placeholder. A phone photograph is the expected normal case and a different reading problem from the typed referral PDF, and it is unmeasured. Needs a real one uploaded to a resident's Medical folder; then read it as t1 did (Rx present, drug/dose/frequency/duration, what a person would fix). Not a model run: do not load a local model while the PC is building. MOVED 2026-12-17 to sit beside t6, the reading that needs it. It was first, so the item read `person` while t4 (the schema half) needs no photograph at all - and t4 is where the work restarts after 2026-12-17's branch was thrown away."
   },
   {
    "id": "t6",
