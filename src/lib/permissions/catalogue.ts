@@ -128,6 +128,8 @@ export const ACTIVITIES = [
   { key: "bills.reimburse", kind: "yesno", area: "maintenance", sort: 107, requires: [], probes: [] },
   // 0554 (#bdpst): close a deposit that will never settle. Card close_deposits.
   { key: "bills.deposit_close", kind: "yesno", area: "maintenance", sort: 108, requires: [], probes: [] },
+  // 0555 (#dlnkc): see the dead Drive links (Read) and clear the dead size-ledger rows (Edit). Card drive_links.
+  { key: "files.dead_links", kind: "level", area: "management", sort: 109, requires: [], probes: [] },
   // 0520 (#bedit): change or void a filed bill. The update policy on bills asks it besides bills.all.
   { key: "bills.correct", kind: "yesno", area: "maintenance", sort: 99, requires: [], probes: [] },
   // 0312: run a fundraising event (its own table, apart from appeals and projects). Sort 79, after 78, for the reason above.
