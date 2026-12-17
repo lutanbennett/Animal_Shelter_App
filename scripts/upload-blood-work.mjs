@@ -88,7 +88,7 @@ import { wrongDatabase } from "./lib/target-db.mjs";
 import { MEDICAL_FOLDER, RESIDENTS_FOLDER } from "../src/lib/google/drive-folders.ts";
 import { uploadFileName } from "../src/lib/google/drive-names.ts";
 import { comparableRead, flattenFields, readProblems, visitChoice } from "./lib/lab-report-read.mjs";
-import { scriptShelterId, useShelter } from "./lib/shelter-env.mjs";
+import { scriptShelterId, requireShelter } from "./lib/shelter-env.mjs";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -142,7 +142,7 @@ const url = env.NEXT_PUBLIC_SUPABASE_URL;
 const wrong = wrongDatabase(envName, url);
 if (wrong) stop(wrong, 2);
 if (!env.SUPABASE_ACCESS_TOKEN) stop("SUPABASE_ACCESS_TOKEN is required (it is what reaches the Management API).", 2);
-await useShelter(env, envName);
+await requireShelter(env, envName);
 const projectRef = refOf(env);
 
 async function query(statement) {

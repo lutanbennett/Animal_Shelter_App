@@ -9,7 +9,7 @@
 import { readFileSync } from "node:fs";
 import { loadEnv, parseEnvArg, projectRef as refOf } from "./lib/env.mjs";
 import { wrongDatabase } from "./lib/target-db.mjs";
-import { scriptShelterId, useShelter } from "./lib/shelter-env.mjs";
+import { scriptShelterId, requireShelter } from "./lib/shelter-env.mjs";
 import { readPairs, plan } from "./lib/supplier-load.mjs";
 
 const { name: envName, rest: argv } = parseEnvArg(process.argv.slice(2));
@@ -25,7 +25,7 @@ const url = env.NEXT_PUBLIC_SUPABASE_URL;
 const wrong = wrongDatabase(envName, url);
 if (wrong) stop(wrong);
 if (!env.SUPABASE_ACCESS_TOKEN) stop("SUPABASE_ACCESS_TOKEN is required.");
-await useShelter(env, envName);
+await requireShelter(env, envName);
 
 async function query(statement) {
   const res = await fetch(`https://api.supabase.com/v1/projects/${refOf(env)}/database/query`, {

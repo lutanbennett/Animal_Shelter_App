@@ -28,7 +28,7 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, extname } from "node:path";
 import { loadEnv, parseEnvArg, projectRef as refOf } from "./lib/env.mjs";
 import { wrongDatabase } from "./lib/target-db.mjs";
-import { scriptShelterId, useShelter } from "./lib/shelter-env.mjs";
+import { scriptShelterId, requireShelter } from "./lib/shelter-env.mjs";
 import { uploadFileName } from "../src/lib/google/drive-names.ts";
 import { nearMatchReason, normaliseName } from "../src/lib/residents/near-names.ts";
 import { alreadyAttachedSql, decideVisit, reportPlanProblems, reportWriteSql, visitsOnDaySql, SHELTER_TZ } from "./lib/visit-report-file.mjs";
@@ -60,7 +60,7 @@ async function connect() {
   const wrong = wrongDatabase(envName, env.NEXT_PUBLIC_SUPABASE_URL);
   if (wrong) fail(wrong, 2);
   if (!env.SUPABASE_ACCESS_TOKEN) fail("SUPABASE_ACCESS_TOKEN is required.", 2);
-  await useShelter(env, envName);
+  await requireShelter(env, envName);
   projectRef = refOf(env);
 }
 async function query(statement) {

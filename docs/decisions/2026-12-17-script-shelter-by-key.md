@@ -3,7 +3,7 @@
 A UAT refresh copies production's shelters with production's ids, so a `SHELTER_ID` written before it named nothing, and
 a shelter that does not exist reads as an empty one (1,133 of 1,133 bills rejected as `kindUnknown`).
 
-- One step, `useShelter(env, envName)` in `scripts/lib/shelter-env.mjs`, runs once after `loadEnv`. It reads the
+- One step, `requireShelter(env, envName)` in `scripts/lib/shelter-env.mjs`, runs once after `loadEnv`. It reads the
   `shelters` table (Management API, or REST with the service key in CI), and writes the resolved id back into `env`, so
   `scriptShelterId` / `scriptShelterHeaders` and their callers are unchanged.
 - The environment file may name the shelter by key: `SHELTER_KEY` for uat and production, `DEV_SHELTER_KEY` for test.

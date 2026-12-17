@@ -22,7 +22,7 @@
 
 import { loadEnv, parseEnvArg, projectRef as refOf } from "./lib/env.mjs";
 import { wrongDatabase } from "./lib/target-db.mjs";
-import { scriptShelterId, useShelter } from "./lib/shelter-env.mjs";
+import { scriptShelterId, requireShelter } from "./lib/shelter-env.mjs";
 
 const FOLDER_MIME = "application/vnd.google-apps.folder";
 const SHELTER_TZ = "Asia/Bangkok";
@@ -54,7 +54,7 @@ const url = env.NEXT_PUBLIC_SUPABASE_URL;
 const wrong = wrongDatabase(envName, url);
 if (wrong) stop(wrong, 2);
 if (!env.SUPABASE_ACCESS_TOKEN) stop("SUPABASE_ACCESS_TOKEN is required (it is what reaches the Management API).", 2);
-await useShelter(env, envName);
+await requireShelter(env, envName);
 const projectRef = refOf(env);
 
 async function query(statement) {

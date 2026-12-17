@@ -17,7 +17,7 @@ test("a leaking view from another branch still fails, and the failure names that
     execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "core.hooksPath=none", ...args], { cwd: dir, stdio: "ignore" });
   const server = createServer((req, res) => {
     const path = req.url.split("?")[0];
-    const body = path === "/rest/v1/" ? { paths: { "/public_zzz_costs": {} } } : path === "/rest/v1/public_zzz_costs" ? [{ id: 1 }] : null;
+    const body = path === "/rest/v1/shelters" ? [{ id: "00000000-0000-0000-0000-000000000001", key: "base" }] : path === "/rest/v1/" ? { paths: { "/public_zzz_costs": {} } } : path === "/rest/v1/public_zzz_costs" ? [{ id: 1 }] : null;
     res.writeHead(body ? 200 : 401, { "content-type": "application/json" });
     res.end(JSON.stringify(body ?? { message: "permission denied" }));
   });

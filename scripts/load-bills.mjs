@@ -16,7 +16,7 @@ import { readFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { loadEnv, parseEnvArg, projectRef as refOf } from "./lib/env.mjs";
 import { wrongDatabase } from "./lib/target-db.mjs";
-import { scriptShelterId, useShelter } from "./lib/shelter-env.mjs";
+import { scriptShelterId, requireShelter } from "./lib/shelter-env.mjs";
 import { readPairs } from "./lib/supplier-load.mjs";
 (await import("node:module")).register("./test-support/resolve-hooks.mjs", import.meta.url);
 const { readIngredientMap, planDeliveries } = await import("./lib/bills-deliveries.mjs");
@@ -42,7 +42,7 @@ const url = env.NEXT_PUBLIC_SUPABASE_URL;
 const wrong = wrongDatabase(envName, url);
 if (wrong) stop(wrong);
 if (!env.SUPABASE_ACCESS_TOKEN) stop("SUPABASE_ACCESS_TOKEN is required.");
-await useShelter(env, envName);
+await requireShelter(env, envName);
 const addedBy = flag("--added-by");
 if (!/^[0-9a-f-]{36}$/i.test(addedBy)) stop("--added-by must be a user id (uuid).");
 

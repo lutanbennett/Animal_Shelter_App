@@ -27,7 +27,7 @@ const names = (envName) => (envName === "test" ? { id: "DEV_SHELTER_ID", key: "D
 export async function listShelters(env, fetchImpl = fetch) {
   const url = env.NEXT_PUBLIC_SUPABASE_URL;
   const token = env.SUPABASE_ACCESS_TOKEN;
-  const res = token
+  const res = token && new URL(url).hostname.endsWith(".supabase.co")
     ? await fetchImpl(`https://api.supabase.com/v1/projects/${new URL(url).hostname.split(".")[0]}/database/query`, {
         method: "POST",
         headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
@@ -66,7 +66,7 @@ export async function resolveShelter(env, envName = "test", list = listShelters)
 }
 
 /** resolveShelter for a script's top level: says why on stderr and ends the run with exit 2. */
-export async function useShelter(env, envName = "test") {
+export async function requireShelter(env, envName = "test") {
   try {
     return await resolveShelter(env, envName);
   } catch (e) {
