@@ -1642,29 +1642,25 @@
   {
    "id": "t1",
    "text": "Holding area: a Drive folder per shelter under the platform's own connection and a held-file table, per shelter, with a size cap (schema PR first)",
-   "state": "buildable",
-   "since": "2026-12-16"
+   "done": "2026-12-17"
   },
   {
    "id": "t2",
    "text": "Bills and medical email routes: when Drive is disconnected (not never connected), check and hold the file and accept the email",
    "state": "buildable",
-   "since": "2026-12-16",
-   "blockedBy": "emhld.t1"
+   "since": "2026-12-16"
   },
   {
    "id": "t3",
    "text": "Drain on reconnect: move each held file into its triage inbox once, delete the held copy only after Drive has it",
    "state": "buildable",
-   "since": "2026-12-16",
-   "blockedBy": "emhld.t1"
+   "since": "2026-12-16"
   },
   {
    "id": "t4",
    "text": "Show how many files are waiting, where an Admin sees the Drive warning, and say when the holding area is full",
    "state": "buildable",
-   "since": "2026-12-16",
-   "blockedBy": "emhld.t1"
+   "since": "2026-12-16"
   },
   {
    "id": "t5",
@@ -1677,36 +1673,31 @@
    "id": "t6",
    "text": "In-app uploads that end in triage (upload centre, bills inbox): enable when disconnected, hold, and say the file is waiting",
    "state": "buildable",
-   "since": "2026-12-16",
-   "blockedBy": "emhld.t1"
+   "since": "2026-12-16"
   },
   {
    "id": "t7",
    "text": "Files attached to records: let a record show its file is waiting, hold it, and have the drain complete the record",
    "state": "buildable",
-   "since": "2026-12-16",
-   "blockedBy": "emhld.t1"
+   "since": "2026-12-16"
   },
   {
    "id": "t8",
    "text": "Videos and reels: decide the size rule for holding them, or leave them greyed out",
    "state": "buildable",
-   "since": "2026-12-16",
-   "blockedBy": "emhld.t1"
+   "since": "2026-12-16"
   },
   {
    "id": "t9",
    "text": "Banner on signed-in pages while disconnected: files are being held, contact your administrator (en and th)",
    "state": "buildable",
-   "since": "2026-12-16",
-   "blockedBy": "emhld.t1"
+   "since": "2026-12-16"
   },
   {
    "id": "t10",
    "text": "Stop it being relied on: 7-day limit, held files not viewable, undismissable count and days left, daily mail to Admins, small cap",
    "state": "buildable",
-   "since": "2026-12-16",
-   "blockedBy": "emhld.t1"
+   "since": "2026-12-16"
   }
  ],
  "nwsgn": [

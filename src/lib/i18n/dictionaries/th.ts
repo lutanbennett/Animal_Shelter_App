@@ -65,6 +65,9 @@ const th: Dictionary = {
   },
   // Refusals a database function raises as a KEY (src/lib/db-refusal.ts). UNREVIEWED Thai, as the rest of the app.
   refusals: {
+    "held_files.not_disconnected": () => "Google Drive เชื่อมต่ออยู่ จึงไม่ต้องพักไฟล์นี้ไว้",
+    "held_files.expired": () => "พื้นที่พักไฟล์ปิดแล้ว หลังจาก Google Drive ขาดการเชื่อมต่อครบ 7 วัน กรุณาติดต่อผู้ดูแลระบบ",
+    "held_files.full": () => "พื้นที่พักไฟล์เต็มแล้ว กรุณาติดต่อผู้ดูแลระบบ",
     "attachment.remittance_not_found": () => "ไม่พบการคืนเงินนี้ หรือถูกยกเลิกแล้ว",
     "bill.repaid": () => "บิลนี้คืนเงินแล้ว กรุณายกเลิกการคืนเงินก่อน",
     "bill.payer_unknown": () => "ไม่พบบุคคลนี้",

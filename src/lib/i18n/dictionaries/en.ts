@@ -85,6 +85,9 @@ const en = {
   // parameters arrive from the error's detail as strings. A key with no entry here falls back to
   // common.somethingWentWrong with a reference, never to the key itself. Later groups add their keys to this block.
   refusals: {
+    "held_files.not_disconnected": () => "Google Drive is connected, so this file does not need to be held.",
+    "held_files.expired": () => "The holding area closed 7 days after Google Drive was disconnected. Please contact your administrator.",
+    "held_files.full": () => "The holding area is full. Please contact your administrator.",
     "attachment.remittance_not_found": () => "That repayment was not found, or it has been undone.",
     "bill.repaid": () => "This bill has been repaid. Undo the repayment first.",
     "bill.payer_unknown": () => "That person was not found.",

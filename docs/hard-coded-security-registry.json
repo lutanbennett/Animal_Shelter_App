@@ -2011,6 +2011,16 @@
         "reason": "For the rls_definer role that owns security definer functions, not a login; clear_dead_drive_sizes() asks the card itself."
       },
       {
+        "migration": "0561_holding_area.sql",
+        "item": "policy public.drive_holding.definer_all",
+        "reason": "For the rls_definer role that owns security definer functions, not a login; held_files_summary() asks is_admin() itself."
+      },
+      {
+        "migration": "0561_holding_area.sql",
+        "item": "policy public.held_files.definer_all",
+        "reason": "For the rls_definer role that owns security definer functions, not a login; held_files_summary() asks is_admin() itself."
+      },
+      {
         "migration": "0555_dead_drive_links.sql",
         "item": "policy public.drive_dead_links.shelter_scope_select",
         "reason": "Restrictive shelter scoping only: it narrows what the card policy allows to the serving shelter and grants nothing."
