@@ -689,10 +689,10 @@
   },
   {
    "id": "t5",
-   "state": "lutan",
-   "text": "SAME PRESS AS #tgdom.1 - do it once, tick both. Add tg.cooperjaidee.org as a Worker route or custom domain in Cloudflare for production (MEASURED 2026-12-10: tg.cooperjaidee.org does not resolve, so this is genuinely outstanding)",
-   "detail": "Step 1 of the deploy order in docs/decisions/2026-12-10-tag-host-serves-tags.md: a *.cooperjaidee.org wildcard may already cover it. Then the Worker and app deploy (the production one is his), and only then print. Until the host answers, no printed tag can be scanned at all RE-MEASURED 2026-12-11: still does not resolve. Genuinely outstanding.",
-   "since": "2026-12-10"
+   "text": "DONE - PROVED ON PRODUCTION 2026-12-17: SAME PRESS AS #tgdom.1 - do it once, tick both. Add tg.cooperjaidee.org as a Worker route or custom domain in Cloudflare for production (MEASURED 2026-12-10: tg.cooperjaidee.org does not resolve, so this is genuinely outstanding)",
+   "detail": "Step 1 of the deploy order in docs/decisions/2026-12-10-tag-host-serves-tags.md: a *.cooperjaidee.org wildcard may already cover it. Then the Worker and app deploy (the production one is his), and only then print. Until the host answers, no printed tag can be scanned at all RE-MEASURED 2026-12-11: still does not resolve. Genuinely outstanding. PROVED 2026-12-17 against the live host: tg.cooperjaidee.org resolves to Cloudflare, answers with this app's own headers, and both real tag paths return 200 - https://tg.cooperjaidee.org/1/r/R-0042 and /1/e/E12. THE TASK ITSELF SAID 'SAME PRESS AS #tgdom.1 - do it once, tick both', and #tgdom was ticked DONE on 2026-12-14 (released 0.57.2, 'the three tag hosts answer'). Only this half was left open, so a press he had already made sat on his list for three days. t6, printing a plate and scanning it outdoors, is what is genuinely left here.",
+   "since": "2026-12-10",
+   "done": "2026-12-17"
   },
   {
    "id": "t6",
@@ -1426,9 +1426,10 @@
   },
   {
    "id": "t4",
-   "text": "Give the test Pi's photo cache folder back to lutan: sudo chown -R lutan:lutan /home/lutan/photo-cache-test (it is owned by root, so test never writes its disk cache)",
-   "state": "lutan",
-   "since": "2026-12-13"
+   "text": "ALREADY DONE, MEASURED 2026-12-17: Give the test Pi's photo cache folder back to lutan: sudo chown -R lutan:lutan /home/lutan/photo-cache-test (it is owned by root, so test never writes its disk cache)",
+   "since": "2026-12-13",
+   "detail": "READ ON THE PI 2026-12-17 (ssh lanna-pi-mesh, ls -ld): /home/lutan/photo-cache-test is drwxr-xr-x lutan lutan, holding 46 entries and last written 13 December. So it is not merely owned correctly - test IS writing its disk cache. Nothing was left for him to do, and the task had been pointed at him since 2026-12-13.",
+   "done": "2026-12-17"
   }
  ],
  "bbase": [
