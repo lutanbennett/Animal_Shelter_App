@@ -15,14 +15,14 @@
    "done": "2026-12-17"
   },
   {
-    "id": "t3",
-    "text": "The report and its levelled read activity, shipping together with the card that opens it",
-    "done": "2026-12-17"
+   "id": "t3",
+   "text": "The report and its levelled read activity, shipping together with the card that opens it",
+   "done": "2026-12-17"
   },
   {
-    "id": "t4",
-    "text": "The accountant's read of issued donation receipts as a period list",
-    "done": "2026-12-17"
+   "id": "t4",
+   "text": "The accountant's read of issued donation receipts as a period list",
+   "done": "2026-12-17"
   },
   {
    "id": "t5",
@@ -109,7 +109,7 @@
    "text": "Wait for a deploy that meets a blackout and lands on the retry, and record it in that release's record",
    "state": "event",
    "since": "2026-12-13",
-   "detail": "THE LAST OPEN HALF, AND IT IS AN EVENT NOBODY CAN SCHEDULE. The retry is built and proven: scripts/deploy.mjs retries a wrangler child only when the net trace recorded a getaddrinfo ENOTFOUND in it, waits 5, 10, 20 and 30 seconds (65 s of cover, widened 2026-11-28 after a 22.8 s episode defeated the original 2 x 5 s), re-uploads the same build, re-checks the Server Actions key on every attempt and prints DNS-RETRY lines. What is missing is a release record showing it FIRE AND LAND - on 0.50.0 it fired exactly as specified and then gave up, because the window was too short at the time. DO NOT PLAN THIS AS A STREAM: no stream can make an intermittent resolver failure happen on demand, and it was offered as one twice and pulled both times. WHAT TO DO WHEN IT HAPPENS: note the DNS-RETRY lines in the release record, and read the NordLynx metric before concluding anything - if it is back at 5, the pin has reverted (see t2) and that is the story, not a new fault. THE DURABLE FIX IS NOT HERE: it is #fr2vp, which removes the adapter instead of re-pinning it, and whose phase 4.3 already asks for this measurement to be re-run once NordLynx is gone. Do not duplicate that work onto this item."
+   "detail": "THE LAST OPEN HALF, AND IT IS AN EVENT NOBODY CAN SCHEDULE. The retry is built and proven: scripts/deploy.mjs retries a wrangler child only when the net trace recorded a getaddrinfo ENOTFOUND in it, waits 5, 10, 20 and 30 seconds (65 s of cover, widened 2026-11-28 after a 22.8 s episode defeated the original 2 x 5 s), re-uploads the same build, re-checks the Server Actions key on every attempt and prints DNS-RETRY lines. What is missing is a release record showing it FIRE AND LAND - on 0.50.0 it fired exactly as specified and then gave up, because the window was too short at the time. DO NOT PLAN THIS AS A STREAM: no stream can make an intermittent resolver failure happen on demand, and it was offered as one twice and pulled both times. WHAT TO DO WHEN IT HAPPENS: note the DNS-RETRY lines in the release record, and read the NordLynx metric before concluding anything - if it is back at 5, the pin has reverted (see t2) and that is the story, not a new fault. THE DURABLE FIX IS NOT HERE: it is #fr2vp, which removes the adapter instead of re-pinning it, and whose phase 4.3 already asks for this measurement to be re-run once NordLynx is gone. Do not duplicate that work onto this item. AND #fr2vp IS SHELVED AS OF 2026-12-17 (Lutan: not necessary right now, and probably too restrictive), so the durable fix named above is NOT coming: the re-pinned metric is the standing answer, and if it reverts often enough to cost real time that is the argument for re-raising #fr2vp, not for new work here."
   }
  ],
  "gbfki": [
@@ -838,17 +838,17 @@
  "fr2vp": [
   {
    "id": "t1",
-   "state": "lutan",
+   "state": "parked",
    "text": "Phase 0 on the router pages: does the FR205 offer a WireGuard server, and is the home connection behind CGNAT",
-   "detail": "Phase 0 of docs/fr205-remote-access-checklist.md, items 0.1 and 0.2: needs his hands on the FR205 and main router admin pages; stop and use Tailscale if either fails",
-   "since": "2026-12-10"
+   "detail": "Phase 0 of docs/fr205-remote-access-checklist.md, items 0.1 and 0.2: needs his hands on the FR205 and main router admin pages; stop and use Tailscale if either fails SHELVED BY LUTAN 2026-12-17: not necessary right now, and a VPN of our own would probably make access too restrictive. Meshnet stays as the remote path; raise this again only if Meshnet becomes a problem.",
+   "since": "2026-12-17"
   },
   {
    "id": "t2",
-   "state": "lutan",
+   "state": "parked",
    "text": "Establish whether the main router can forward UDP and whether the address changes (0.3, 0.4)",
-   "detail": "Checklist 0.3 and 0.4; the ISP router cannot be inspected, so its questions go to the ISP",
-   "since": "2026-12-10"
+   "detail": "Checklist 0.3 and 0.4; the ISP router cannot be inspected, so its questions go to the ISP SHELVED BY LUTAN 2026-12-17: not necessary right now, and a VPN of our own would probably make access too restrictive. Meshnet stays as the remote path; raise this again only if Meshnet becomes a problem.",
+   "since": "2026-12-17"
   },
   {
    "id": "t3",
