@@ -76,6 +76,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  "Somebody signing in who has not been given a role yet now gets a page telling them so, instead of being signed straight out again with a refusal. It says their sign-in is itself the request an administrator sees, and that no email is sent about it, so they should contact the shelter. If they already have access at another shelter it says that instead, because nobody at this shelter can see them yet.",
   { text: "A new event's cover picture can now be chosen while you add the event, instead of saving first and going back in.", cards: ["run_fundraising_events"] },
   { text: "Vet costs typed on a visit before bills have become bills, so they now show on Expenses as Vet appointment bills. The dashboard's monthly clinic spend now counts vet bills.", cards: ["view_expenses", "dashboard"] },
   { text: "The Translations page now opens on what needs review: the counts and filter come first, and the Product site lines below them leave out approved ones until you ask for them.", cards: ["translations", "view_translations", "propose_translations", "approve_product_translations"] },
