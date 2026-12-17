@@ -1,6 +1,6 @@
 import { requirePermission } from "@/lib/permissions/require";
 import { getT } from "@/lib/i18n/get-t";
-import { formatDateTime } from "@/lib/dates";
+import { formatDateTime } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
