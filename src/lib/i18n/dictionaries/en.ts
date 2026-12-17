@@ -316,6 +316,7 @@ const en = {
     taxPack: "Tax pack",
     healthSchedule: "Health schedule",
     files: "Files",
+    prescriptionExceptions: "Prescription exceptions",
     stockUsage: "Stock between counts",
     purchasing: "Purchasing",
     recurringJobs: "Recurring jobs",
@@ -5203,6 +5204,7 @@ const en = {
           "What the shelter is about to spend, in one place: food, medication, vaccinations, clinic visits and maintenance.",
         translations:
           "Public-facing text whose other-language version still has to be written or checked.",
+        prescriptionExceptions: "Prescriptions with no medicine arriving, and medicine on bills with no prescription.",
         stockUsage:
           "How each count moved between two stocktakes, beside what the prescriptions and diets planned.",
         purchasing:
@@ -5676,6 +5678,29 @@ const en = {
       portionTag: (factor: string) => `Portion ${factor}`,
       carryNote:
         "Amounts are exact sums, shown to up to three decimals. Without signal in the kennels, open this list at the office first and carry it round.",
+    },
+    prescriptionExceptions: {
+      title: "Prescription exceptions",
+      subtitle: "Prescriptions and medicine purchases that do not match up. A line here is something to check, not proof of a mistake.",
+      rule: (days: number, back: number) =>
+        `How they are matched: a prescription is covered when the same medicine was received as stock between ${days} days before it started and ${days} days after it ended (or after today, while it runs). Courses the owner supplies are left out. Running courses are listed, and finished ones that started in the last ${back} days. Bills from the last ${back} days are checked the other way round. A medicine entered twice under different names will not match.`,
+      course: (start: string, end: string | null) => (end ? `From ${start} to ${end}` : `From ${start}, still running`),
+      unknownMedicine: "Medicine not named",
+      unknownAnimal: "Animal not found",
+      baht: (n: number) => `${n.toLocaleString("en-GB")} baht`,
+      noStock: {
+        title: "Prescriptions with no bill or stock arrival",
+        empty: "Every prescription has its medicine arriving.",
+        noBill: "No stock arrival, and no bill for this animal in that time.",
+        animalBill: (dates: string) => `No stock arrival of this medicine. A bill for this animal (${dates}) does not say which medicine: check it.`,
+      },
+      noPrescription: {
+        title: "Medicine on bills with no prescription",
+        empty: "Every medicine on a bill has a prescription.",
+        noDate: "Bill has no date",
+        notNamed: "The bill line does not name a medicine from the list, so it cannot be matched.",
+        billsLink: "Open the bills",
+      },
     },
     stockUsage: {
       title: "Stock between counts",
