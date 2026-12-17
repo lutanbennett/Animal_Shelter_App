@@ -189,16 +189,20 @@ function writeStatus(config, body) {
   writeQuietly(config.statusFile, () => writeFileSync(config.statusFile, JSON.stringify(body, null, 1) + "\n"));
 }
 
-function orderShutdown(config, why) {
+function orderShutdown(config, why, run) {
   const [cmd, ...args] = config.shutdownArgv;
   console.error(`ups-shutdown: SHUTTING DOWN — ${why}. Running: ${config.shutdownArgv.join(" ")}`);
   // No shell: an argv array, so nothing in the environment is interpreted.
-  execFile(cmd, args, (err) => {
+  run(cmd, args, (err) => {
     if (err) console.error(`ups-shutdown: the shutdown command failed: ${err.message}`);
   });
 }
 
-export async function main(config = readConfig(process.env, process.argv.slice(2))) {
+/**
+ * `run` starts the shutdown command and is execFile everywhere but the e2e test, which wraps it so it
+ * can wait for the command to exit instead of guessing how long that takes (#upsfl).
+ */
+export async function main(config = readConfig(process.env, process.argv.slice(2)), { run = execFile } = {}) {
   const { limits } = config;
   console.log(
     `ups-shutdown: watching NUT unit "${config.nut.ups}" at ${config.nut.host}:${config.nut.port} every ${config.pollMs / 1000}s. ` +
@@ -253,7 +257,7 @@ export async function main(config = readConfig(process.env, process.argv.slice(2
       if (decision.action === "shutdown" && !state.ordered) {
         state.ordered = true;
         if (config.dryRun) console.error(`ups-shutdown: DRY RUN — would shut down now: ${decision.why}`);
-        else orderShutdown(config, decision.why);
+        else orderShutdown(config, decision.why, run);
       }
     } else {
       state.consecutiveFailures += 1;
@@ -286,7 +290,7 @@ export async function main(config = readConfig(process.env, process.argv.slice(2
       if (decision.action === "shutdown" && !state.ordered) {
         state.ordered = true;
         if (config.dryRun) console.error(`ups-shutdown: DRY RUN — would shut down now: ${decision.why}`);
-        else orderShutdown(config, decision.why);
+        else orderShutdown(config, decision.why, run);
       }
     }
 
