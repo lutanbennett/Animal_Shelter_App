@@ -17,7 +17,7 @@
 // real suppliers that also happen to be Friends, which 0336 allows on purpose, and they stay exactly as they are.
 import { loadEnv, projectRef } from "./lib/env.mjs";
 import { exitWith } from "./lib/exit.mjs";
-import { scriptShelterId } from "./lib/shelter-env.mjs";
+import { scriptShelterId, requireShelter } from "./lib/shelter-env.mjs";
 
 async function main() {
 const argv = process.argv.slice(2);
@@ -27,6 +27,7 @@ const envName = i >= 0 ? argv[i + 1] : "test";
 const q = (v) => (v === null || v === undefined ? "null" : `'${String(v).replace(/'/g, "''")}'`);
 
 const env = loadEnv(envName);
+await requireShelter(env, envName);
 const shelter = scriptShelterId(env, envName);
 if (!shelter) throw new Error(`no shelter id for ${envName} (SHELTER_ID / DEV_SHELTER_ID).`);
 
