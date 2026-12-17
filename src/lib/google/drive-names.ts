@@ -69,3 +69,11 @@ export function withoutCollision(name: string, taken: Iterable<string>): string 
   while (used.has(`${stem} (${n})${ext}`.toLowerCase())) n += 1;
   return `${stem} (${n})${ext}`;
 }
+
+/**
+ * A project space's Drive folder name (#pjdat): `YYYY-MM-DD name` when it has a date, the name alone when not
+ * (the twelve categories, and folders made before the date was asked). The slash rule is drive.ts's job.
+ */
+export function projectFolderDriveName(name: string, projectDate: string | null | undefined): string {
+  return projectDate ? `${projectDate} ${name.trim()}` : name;
+}

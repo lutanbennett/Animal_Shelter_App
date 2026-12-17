@@ -62,6 +62,14 @@ function revalidateFolder(folderId: string | null, parentId: string | null) {
   if (parentId) revalidatePath(`/projects/${parentId}`);
 }
 
+/** The submitted project date as YYYY-MM-DD, or null when missing or not a real day. */
+function readProjectDate(formData: FormData): string | null {
+  const value = str(formData, "projectDate");
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const day = new Date(value);
+  return !Number.isNaN(day.getTime()) && day.toISOString().startsWith(value) ? value : null;
+}
+
 /** The folder's stored labels, read first so saving the Thai name keeps every other language. */
 async function currentFolderLabels(supabase: Awaited<ReturnType<typeof createClient>>, folderId: string): Promise<Labels> {
   const { data } = await supabase.from("project_folders").select("labels").eq("id", folderId).maybeSingle<{ labels: Labels }>();
@@ -78,6 +86,8 @@ export async function createProjectFolder(
   return runWriteAction<ProjectOutcome>("projects.createProjectFolder", write(t), { id: requestId, action: "projects.createProjectFolder", db: supabase }, async () => {
     const name = str(formData, "name");
     if (!name) return refuse(t.projects.errors.nameRequired);
+    const projectDate = readProjectDate(formData);
+    if (!projectDate) return refuse(t.projects.errors.invalidDate);
 
     const {
       data: { user },
@@ -91,6 +101,7 @@ export async function createProjectFolder(
         top_level_category: "Miscellaneous",
         parent_folder_id: parentId,
         name,
+        project_date: projectDate,
         labels: withLabel(null, "name", "th", str(formData, "nameTh")),
         created_by: user?.id ?? null,
       })
@@ -146,14 +157,17 @@ export async function updateProjectFolderInfo(
   const { t } = await getT();
   const supabase = await createClient();
   return runWriteAction<ProjectOutcome>("projects.updateProjectFolderInfo", write(t), { id: requestId, action: "projects.updateProjectFolderInfo", db: supabase }, async () => {
-    const projectDate = str(formData, "projectDate");
-    if (!projectDate || Number.isNaN(new Date(projectDate).getTime())) {
-      return refuse(t.projects.errors.invalidDate);
-    }
+    const projectDate = readProjectDate(formData);
+    if (!projectDate) return refuse(t.projects.errors.invalidDate);
 
     // projects.publish owns the website switch (0182): without it the form leaves is_public as it is.
     const canPublish = can(await loadPermissions(), "projects.publish");
-    const current = await currentFolderLabels(supabase, folderId);
+    const { data: before } = await supabase
+      .from("project_folders")
+      .select("labels, project_date")
+      .eq("id", folderId)
+      .maybeSingle<{ labels: Labels; project_date: string | null }>();
+    const current = before?.labels ?? null;
     const { data, error } = await supabase
       .from("project_folders")
       .update({
@@ -171,8 +185,11 @@ export async function updateProjectFolderInfo(
     const row = data?.[0];
     if (!row) return refuse(t.projects.errors.notAuthorized);
 
+    // The Drive folder is named from the date, so a changed date renames it.
+    const driveWarning =
+      before?.project_date === projectDate ? null : await syncProjectFolderRename(supabase, t, folderId);
     revalidateFolder(folderId, row.parent_folder_id);
-    return { ok: true };
+    return { ok: true, driveWarning };
   });
 }
 

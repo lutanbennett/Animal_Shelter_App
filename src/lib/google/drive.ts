@@ -33,6 +33,7 @@ import { resolveDriveCredentials } from "./shelter-drive-credentials";
 import { fromPlatform, DriveNeverConnectedError } from "./shelter-drive-decide";
 import { medicalSubFolder } from "./drive-client";
 import { ADOPTION_UPDATES_FOLDER, BILLS_PATH, DECEASED_ARCHIVE_FOLDER, EVENTS_PATH, MAINTENANCE_PATH, PROJECTS_FOLDER, RESIDENTS_FOLDER, RESIDENT_PHOTOS_FOLDER, UPLOADS_PATH, WEBSITE_UPDATES_PATH, ZONE_WIDE_FOLDER } from "@/lib/google/drive-folders";
+import { projectFolderDriveName } from "@/lib/google/drive-names";
 
 /** Whose Google account a Drive call acts as: the shelter being served (default), or the platform (#pdsit). */
 export type DriveIdentity = "acting" | "platform";
@@ -1039,9 +1040,9 @@ export { driveImageUrl } from "./drive-client";
  * Projects/Shelter Projects/Enclosure Maintenance/ (syncMaintenanceJobFolder).
  */
 
-/** The Drive segment for a project folder — its name, made Drive-safe. */
-export function projectFolderSegment(name: string): string {
-  return driveSegment(name);
+/** The Drive segment for a project folder — its date and name, made Drive-safe. */
+export function projectFolderSegment(name: string, projectDate: string | null): string {
+  return driveSegment(projectFolderDriveName(name, projectDate));
 }
 
 /**
@@ -1052,6 +1053,7 @@ export function projectFolderSegment(name: string): string {
 export type ProjectFolderChain = {
   id: string;
   name: string;
+  project_date: string | null;
   drive_folder_id: string | null;
 }[];
 
@@ -1083,7 +1085,7 @@ export async function ensureProjectFolderPath(
       parentId = level.drive_folder_id;
       continue;
     }
-    parentId = await findOrCreateFolder(drive, parentId, projectFolderSegment(level.name));
+    parentId = await findOrCreateFolder(drive, parentId, projectFolderSegment(level.name, level.project_date));
     resolvedIds.set(level.id, parentId);
   }
 
@@ -1099,8 +1101,9 @@ export async function renameProjectDriveFolder(
   drive: DriveClient,
   driveFolderId: string,
   name: string,
+  projectDate: string | null,
 ): Promise<void> {
-  await drive.renameFile(driveFolderId, projectFolderSegment(name));
+  await drive.renameFile(driveFolderId, projectFolderSegment(name, projectDate));
 }
 
 /**

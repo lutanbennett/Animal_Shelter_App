@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isNamedToTheDay, uploadFileName, withoutCollision } from "./drive-names.ts";
+import { isNamedToTheDay, uploadFileName, withoutCollision, projectFolderDriveName } from "./drive-names.ts";
 
 const base = { type: "Blood test", originalName: "IMG_0042.JPG", date: "2026-12-16" };
 
@@ -33,4 +33,9 @@ test("which layout a name belongs to", () => {
 test("collisions", () => {
   assert.equal(withoutCollision("a.pdf", []), "a.pdf");
   assert.equal(withoutCollision("a.pdf", ["A.PDF", "a (2).pdf"]), "a (3).pdf");
+});
+
+test("a project folder is named from its date, or its name alone", () => {
+  assert.equal(projectFolderDriveName("Temple dogs", "2026-12-17"), "2026-12-17 Temple dogs");
+  assert.equal(projectFolderDriveName("Rescues", null), "Rescues");
 });
