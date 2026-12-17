@@ -10,6 +10,7 @@ import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 import { loadUnitList } from "@/lib/unit-list-server";
 import { usableUnit } from "@/lib/unit-list";
 import { loadPermissions } from "@/lib/permissions/load";
+import { parseStrength } from "@/lib/prescriptions/dose";
 import { canEditItemSettings } from "@/lib/permissions/item-settings";
 
 // Settings → Medications: the option-list half (name, dose unit, add, delete,
@@ -32,6 +33,9 @@ export type MedicationDefinition = {
   /** Optional (0166): a drug or brand name usually reads the same in Thai; empty shows the name as typed. */
   nameTh: string;
   doseUnit: string;
+  /** Active ingredient in one dose unit (0559): both or neither. */
+  strengthValue: string;
+  strengthUnit: string;
 };
 
 function optional(value: FormDataEntryValue | string | null | undefined) {
@@ -86,7 +90,9 @@ export async function createMedication(
     if (!name) return refuse(t.management.medications.errors.nameRequired);
     const doseUnit = await medicineUnit(optional(formData.get("doseUnit")));
     if (!doseUnit) return refuse(t.management.medications.errors.unitInvalid);
-    const { error } = await supabase.from("medication").insert({ name, labels: optional(formData.get("nameTh")) ? { name: { th: optional(formData.get("nameTh")) } } : {}, dose_unit: doseUnit });
+    const strength = parseStrength(optional(formData.get("strengthValue")), optional(formData.get("strengthUnit")));
+    if (strength === "invalid") return refuse(t.prescriptions.strength.invalid);
+    const { error } = await supabase.from("medication").insert({ ...strength, name, labels: optional(formData.get("nameTh")) ? { name: { th: optional(formData.get("nameTh")) } } : {}, dose_unit: doseUnit });
     if (error) return refuse(error.message);
 
     revalidateMedicationPages();
@@ -113,10 +119,12 @@ export async function updateMedicationDefinition(
     if (!name) return refuse(t.management.medications.errors.nameRequired);
     const doseUnit = await medicineUnit(optional(fields.doseUnit));
     if (!doseUnit) return refuse(t.management.medications.errors.unitInvalid);
+    const strength = parseStrength(fields.strengthValue, fields.strengthUnit);
+    if (strength === "invalid") return refuse(t.prescriptions.strength.invalid);
     // Merge the Thai key into labels so other languages' keys survive (0506's trigger copies it to _th).
     const { data: cur } = await supabase.from("medication").select("labels").eq("id", id).maybeSingle<{ labels: Record<string, Record<string, string>> | null }>();
     const { th: _oldTh, ...nameRest } = cur?.labels?.name ?? {};
-    const { error } = await supabase.from("medication").update({ name, labels: { ...cur?.labels, name: { ...nameRest, ...((optional(fields.nameTh)) ? { th: optional(fields.nameTh) } : {}) } }, dose_unit: doseUnit }).eq("id", id);
+    const { error } = await supabase.from("medication").update({ ...strength, name, labels: { ...cur?.labels, name: { ...nameRest, ...((optional(fields.nameTh)) ? { th: optional(fields.nameTh) } : {}) } }, dose_unit: doseUnit }).eq("id", id);
     if (error) return refuse(error.message);
     revalidateMedicationPages();
     return { ok: true };

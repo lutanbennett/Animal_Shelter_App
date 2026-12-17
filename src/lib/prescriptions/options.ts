@@ -3,7 +3,14 @@ import { loadLinkableVisits, type LinkableVisit } from "@/lib/clinics/linkable";
 import type { Locale } from "@/lib/i18n/locales";
 import { localLabel } from "@/lib/translations/labels";
 
-export type MedicationOption = { id: string; name: string; dose_unit: string };
+export type MedicationOption = {
+  id: string;
+  name: string;
+  dose_unit: string;
+  /** Active ingredient in one dose_unit (0559); null when not recorded. */
+  strength_value: number | null;
+  strength_unit: string | null;
+};
 export type ClinicVisitOption = LinkableVisit;
 /** One of the medication rounds (0137), in the order the form shows them. */
 export type RoundOption = { id: string; key: string; name: string };
@@ -29,7 +36,7 @@ export async function loadPrescriptionOptions(
   const [medications, linkable, roundRows] = await Promise.all([
     supabase
       .from("picker_medications")
-      .select("id, name, name_th, dose_unit")
+      .select("id, name, name_th, dose_unit, strength_value, strength_unit")
       .order("name")
       .returns<(MedicationOption & { name_th: string | null })[]>(),
     loadLinkableVisits(supabase, residentId, { notInFuture: true, keep: keepVisitId }),

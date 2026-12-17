@@ -30,9 +30,9 @@ export default async function MedicationSettingsPage() {
   const [medicationsResult, prescriptionsResult, conversions] = await Promise.all([
     supabase
       .from("medication")
-      .select("id, name, labels, dose_unit")
+      .select("id, name, labels, dose_unit, strength_value, strength_unit")
       .order("name")
-      .returns<{ id: string; name: string; labels: { name?: { th?: string } } | null; dose_unit: string }[]>(),
+      .returns<Omit<MedicationDefinitionRow, "prescription_count">[]>(),
     // One row per prescription is cheap at shelter scale and gives the
     // reference counts that gate the delete buttons.
     supabase.from("prescriptions").select("medication_id").returns<{ medication_id: string }[]>(),

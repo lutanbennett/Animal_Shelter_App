@@ -7,6 +7,9 @@ import { loadPermissions } from "@/lib/permissions/load";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 import { loadUnitList } from "@/lib/unit-list-server";
 import { usableUnit } from "@/lib/unit-list";
+import { parseStrength } from "@/lib/prescriptions/dose";
+import { dayBefore, overlappingCourses, type Course } from "@/lib/prescriptions/courses";
+import { loadReportSource } from "@/lib/prescriptions/source";
 import { MAX_DOSES_PER_DAY, parseScheduleForm, type RxSchedule } from "@/lib/prescriptions/schedule";
 
 /**
@@ -100,6 +103,9 @@ export type ParsedPrescription = {
   medicationId: string | null;
   newMedicationName: string | null;
   newMedicationUnit: string | null;
+  newStrength: { strength_value: number | null; strength_unit: string | null };
+  /** True when the owner supplies the drug (0559). */
+  ownerSupplied: boolean;
   schedule: RxSchedule;
   clinicVisitId: string | null;
   notes: string | null;
@@ -144,6 +150,9 @@ export async function parsePrescriptionFields(
     return { error: t.prescriptions.errors.newMedicationUnit };
   }
 
+  const newStrength = parseStrength(str(formData, "newStrengthValue"), str(formData, "newStrengthUnit"));
+  if (!medicationId && newStrength === "invalid") return { error: t.prescriptions.strength.invalid };
+
   // Which days (0283): every N days, every N weeks on chosen weekdays, every N months on chosen days of the
   // month, or as needed. The times on those days are the ticked rounds below.
   const strings = (key: string) => formData.getAll(key).filter((v): v is string => typeof v === "string");
@@ -186,6 +195,8 @@ export async function parsePrescriptionFields(
       medicationId,
       newMedicationName,
       newMedicationUnit,
+      newStrength: newStrength === "invalid" ? { strength_value: null, strength_unit: null } : newStrength,
+      ownerSupplied: str(formData, "ownerSupplied") === "on",
       schedule,
       clinicVisitId: str(formData, "clinicVisitId"),
       notes: str(formData, "notes"),
@@ -213,7 +224,7 @@ export async function ensureMedication(
     const newId = crypto.randomUUID();
     const { error } = await supabase
       .from("medication")
-      .insert({ id: newId, name: fields.newMedicationName, dose_unit: fields.newMedicationUnit });
+      .insert({ id: newId, name: fields.newMedicationName, dose_unit: fields.newMedicationUnit, ...fields.newStrength });
     if (error) return { error: error.message };
     medicationId = newId;
   }
@@ -244,8 +255,58 @@ export async function writePrescription(
   if ("error" in parsed) return parsed;
   const { fields } = parsed;
 
+  // The report it was taken from. The database does not check that it is this resident's (0559), so this does.
+  const sourceId = str(formData, "sourceAttachmentId");
+  if (sourceId && !(await loadReportSource(supabase, sourceId, residentId))) {
+    return { error: t.prescriptions.source.notThisResident };
+  }
+
+  // Never two silent running courses of one medicine: refuse unless every one is named to be replaced.
+  let replaced: Course[] = [];
+  if (fields.medicationId) {
+    const { data: courses, error: coursesError } = await supabase
+      .from("prescriptions")
+      .select("id, medication_id, start_date, end_date, dose_quantity")
+      .eq("resident_id", residentId)
+      .eq("medication_id", fields.medicationId)
+      .is("archived_at", null)
+      .returns<Course[]>();
+    if (coursesError) return { error: coursesError.message };
+    const found = overlappingCourses(courses ?? [], fields.medicationId, fields.startDate, fields.endDate);
+    if (found.blocked) {
+      return {
+        error:
+          found.blocked.start_date === fields.startDate
+            ? t.prescriptions.courses.alreadyRecorded
+            : t.prescriptions.courses.startsLater,
+      };
+    }
+    const agreed = new Set(formData.getAll("replaceId"));
+    if (found.replaceable.some((c) => !agreed.has(c.id))) return { error: t.prescriptions.courses.running };
+    replaced = found.replaceable;
+  }
+
   const refs = await ensureMedication(supabase, fields);
   if ("error" in refs) return refs;
+
+  // End the old courses first, so a failure can never leave two running; put them back if the new one fails.
+  const restore = async (done: Course[]) => {
+    for (const c of done) await supabase.from("prescriptions").update({ end_date: c.end_date }).eq("id", c.id);
+  };
+  const ended: Course[] = [];
+  for (const c of replaced) {
+    const { data, error } = await supabase
+      .from("prescriptions")
+      .update({ end_date: dayBefore(fields.startDate) })
+      .eq("id", c.id)
+      .select("id")
+      .returns<{ id: string }[]>();
+    if (error || !data?.length) {
+      await restore(ended);
+      return error ? writeError(t, error) : { error: t.prescriptions.errors.saveFailed };
+    }
+    ended.push(c);
+  }
 
   const prescriptionId = crypto.randomUUID();
   const { error } = await supabase.from("prescriptions").insert({
@@ -258,8 +319,13 @@ export async function writePrescription(
     start_date: fields.startDate,
     end_date: fields.endDate,
     notes: fields.notes,
+    owner_supplied: fields.ownerSupplied,
+    source_attachment_id: sourceId,
   });
-  if (error) return writeError(t, error);
+  if (error) {
+    await restore(ended);
+    return writeError(t, error);
+  }
   const roundsResult = await saveRounds(supabase, prescriptionId, fields.roundIds, fields.roundDoses);
   if (roundsResult) return roundsResult;
 

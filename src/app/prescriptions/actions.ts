@@ -111,6 +111,7 @@ export async function updatePrescription(
           start_date: fields.startDate,
           end_date: fields.endDate,
           notes: fields.notes,
+          owner_supplied: fields.ownerSupplied,
         })
         .eq("id", prescriptionId)
         .eq("resident_id", residentId)

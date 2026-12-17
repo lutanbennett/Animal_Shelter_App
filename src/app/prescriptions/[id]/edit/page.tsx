@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/get-t";
 import { loadPrescriptionOptions } from "@/lib/prescriptions/options";
 import { PrescriptionForm, type PrescriptionInitial } from "../../PrescriptionForm";
+import { can } from "@/lib/permissions/can";
 import { canTagNote } from "@/lib/note-tags/can";
 import { loadTagsForNote } from "@/lib/note-tags/sync";
 
@@ -26,7 +27,7 @@ export default async function EditPrescriptionPage(
   const { data: rows, error } = await supabase
     .from("prescriptions")
     .select(
-      "id, resident_id, medication_id, clinic_visit_id, dose_quantity, start_date, end_date, notes, schedule_unit, schedule_every, schedule_weekdays, schedule_month_days",
+      "id, resident_id, medication_id, clinic_visit_id, dose_quantity, start_date, end_date, notes, owner_supplied, schedule_unit, schedule_every, schedule_weekdays, schedule_month_days",
     )
     .eq("id", id)
     .limit(1)
@@ -80,6 +81,20 @@ export default async function EditPrescriptionPage(
     );
   }
 
+  const canReadWeight = can(perms, "medical.weight", "read");
+  const weighed = canReadWeight
+    ? (
+        await supabase
+          .from("weight")
+          .select("weight_kg, date")
+          .eq("resident_id", residentId)
+          .is("archived_at", null)
+          .order("date", { ascending: false })
+          .limit(1)
+          .returns<{ weight_kg: number; date: string }[]>()
+      ).data?.[0]
+    : undefined;
+
   const loadErrors = [
     [t.prescriptions.couldntLoadMedications, medications.error],
     [t.prescriptions.couldntLoadVetAppointments, clinicVisits.error],
@@ -109,6 +124,8 @@ export default async function EditPrescriptionPage(
 
       <PrescriptionForm
         mode="edit"
+        canAddMedication={can(perms, "stock.medications")}
+        latestWeight={canReadWeight ? (weighed ? { kg: Number(weighed.weight_kg), date: weighed.date } : null) : "hidden"}
         canTagNotes={canTagNote(perms, ["medical.prescriptions"])}
         noteTags={await loadTagsForNote(supabase, "prescriptions", "notes", prescription.id)}
         residentId={residentId}
