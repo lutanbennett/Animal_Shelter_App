@@ -1647,8 +1647,7 @@
   {
    "id": "t2",
    "text": "Bills and medical email routes: when Drive is disconnected (not never connected), check and hold the file and accept the email",
-   "state": "buildable",
-   "since": "2026-12-16"
+   "done": "2026-12-18"
   },
   {
    "id": "t3",
@@ -1698,6 +1697,18 @@
    "text": "Stop it being relied on: 7-day limit, held files not viewable, undismissable count and days left, daily mail to Admins, small cap",
    "state": "buildable",
    "since": "2026-12-16"
+  },
+  {
+   "id": "t11",
+   "text": "Held bills lose the sender check: held_files has nowhere for supplier, sender check, auth results or received date, so decide (with t3) whether to add columns (migration) or file them with no supplier",
+   "state": "buildable",
+   "since": "2026-12-18"
+  },
+  {
+   "id": "t12",
+   "text": "Test and UAT have no platform Drive settings in their deploy files, so holding cannot work there; add them or record that it is production and dev only",
+   "state": "buildable",
+   "since": "2026-12-18"
   }
  ],
  "nwsgn": [
