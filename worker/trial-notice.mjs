@@ -47,6 +47,10 @@ export async function runTrialNotice(env, { fetchImpl = fetch, now = new Date() 
     }
     const keys = due.map((t) => t.key).join(", ");
 
+    // Mailless on purpose (test): no label AND no binding. Half a mail setup, or a mistyped label, is a fault and still fails.
+    if (!env.RELEASE_MAIL_ENV && !env.RELEASE_MAIL) {
+      return `trial-expiry: skipped, none to notify here (this environment sends no mail); ${due.length} trial(s) past their end date`;
+    }
     const off = releaseMailOffReason(env);
     if (off) return `trial-expiry: failed, ${due.length} trial(s) past their end date NOT notified (${keys}): mail is off here, ${off}`;
 
