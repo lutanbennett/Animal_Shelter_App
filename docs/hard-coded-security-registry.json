@@ -378,6 +378,16 @@
       "guard": "A shared secret in the request, not a session."
     },
     {
+      "file": "src/app/api/drive-links/check/route.ts",
+      "for": "The dead Drive link check (#dlnkc), run by the Worker cron.",
+      "guard": "A shared secret in the request, not a session."
+    },
+    {
+      "file": "src/lib/drive-links/run.ts",
+      "for": "Reads one shelter's stored Drive ids and Google credentials and records which are dead; a cron has no login.",
+      "guard": "Called only from the secret-guarded route above."
+    },
+    {
       "file": "src/app/api/uploads/staged-sweep/route.ts",
       "for": "The daily staged-upload sweep (#stgor), run by the Worker cron.",
       "guard": "A shared secret in the request, not a session."

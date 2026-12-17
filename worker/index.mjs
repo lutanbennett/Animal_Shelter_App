@@ -324,6 +324,10 @@ const worker = {
         await writers(true);
         await sweep(false);
       }
+      // The dead Drive link check (#dlnkc): last, because it can cost twenty or more. The route picks at most one shelter
+      // that is due and stands aside if what is left cannot cover it; there are 96 ticks a day for one run a shelter.
+      await reportStage(env, "drive-links", meter.left < DRIVE_LINKS_MIN ? `drive-links: stood aside, ${short(DRIVE_LINKS_MIN)}` : await runDriveLinks(env, ctx), stages);
+      meter.stage("drive-links");
       stages.push(meter.summary());
       if (meter.used >= SUBREQUEST_LIMIT - SUBREQUEST_RESERVE) console.error(`scheduled: ${meter.summary()}`);
       await finishHeartbeat(env, beat, controller.cron, stages);
@@ -366,6 +370,31 @@ async function runCalendarSweep(env, ctx, first) {
   } catch (err) {
     console.error(`calendar-sweep: ${err?.message ?? err}`);
     return `calendar-sweep: failed, ${err?.message ?? err}`;
+  }
+}
+
+/** The shelter list, the credentials, the ids, a token, one batch and the write. */
+const DRIVE_LINKS_MIN = 6;
+
+async function runDriveLinks(env, ctx) {
+  if (!env.STATUS_ALERT_SITE) return "drive-links: skipped, not set: STATUS_ALERT_SITE";
+  try {
+    const request = new Request(`${env.STATUS_ALERT_SITE}/api/drive-links/check`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY ?? ""}` },
+    });
+    const response = await openNext.fetch(request, env, ctx);
+    const text = await response.text();
+    const log = response.ok ? console.log : console.error;
+    log(`drive-links: ${response.status} ${text}`);
+    if (!response.ok) return `drive-links: ${response.status}`;
+    const body = JSON.parse(text);
+    if (body.standAside) return `drive-links: stood aside, needs ${body.need} subrequests, ${body.left} left`;
+    if (!body.checked) return "drive-links: not due";
+    return `drive-links: ${response.status}, asked ${body.asked}, dead ${body.dead}, could not ask ${body.unasked}`;
+  } catch (err) {
+    console.error(`drive-links: ${err?.message ?? err}`);
+    return `drive-links: failed, ${err?.message ?? err}`;
   }
 }
 
