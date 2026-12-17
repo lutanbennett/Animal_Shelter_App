@@ -1802,6 +1802,29 @@
  ],
  "bwmrt": [
   {
+   "id": "t2",
+   "text": "ANSWERED 2026-12-17, READ FROM THE CONSOLE IN LUTAN'S OWN CHROME: Then: does that account own the Lanna Care - Dev Cloud project, and what else is registered to it?",
+   "since": "2026-12-11",
+   "detail": "console.cloud.google.com signed in as lannaanimalfoundationbwm@gmail.com. Lanna Care - Dev is where #gcln7's old sign-in client lives (1036347359893-udugtetbu312ee8301th8r0uo1jucupd, still registered, no environment pointing at it). Name anything else the account still owns - a Drive, a calendar, an app registration - before it is closed rather than after. **Proof:** a line on this item listing what the account holds, or that it holds nothing. ONE ANSWER IS ALREADY IN, MEASURED 2026-12-13 (#mvdmp.t1): the account holds 32 LIVE production database dumps, plus 6 in its bin - copies the Drive move scripts left behind, which nothing prunes. They are age-encrypted and the private key is on his hardware key alone, so this is storage and tidiness, not disclosure. Counted once on #mvdmp; do not re-count it here. WHAT THE ACCOUNT HOLDS, measured in console.cloud.google.com signed in as the account (authuser=2) on 2026-12-17. ONE Cloud project: Lanna Care - Dev (lanna-care-dev, project number 1036347359893), No organization. IAM holds exactly ONE principal - lannaanimalfoundationbwm@gmail.com, Owner (legacy) - so there is no second owner and nobody else can reach it. The project holds NO API keys and NO service accounts, and FOUR OAuth clients: Lanna Care sign-in (UAT Supabase) 2026-11-08, Lanna Care sign-in (production Supabase) 2026-10-09 (the -udugte client of #gcln7), LCA Application 2026-09-20, and Lanna Care Drive Access 2026-09-18 (Desktop, -dfbupbdp). Plus the 32 live database dumps and 6 in the bin already counted on #mvdmp.t1, which he has decided go with the account. AND THE FINDING THAT MATTERS, which is why this task existed: THREE of the four clients are dead, but the DRIVE one is live in every environment. Measured the same hour from the Supabase Management API: test, UAT and production ALL sign in through client 559913308840-topvkto4... - the CooperJaidee project - so no sign-in depends on this account and #gidty's move is confirmed from the live config, not from prose. BUT GOOGLE_OAUTH_CLIENT_ID is 1036347359893 in .env.local AND in .env.deploy.uat, and production has no line of its own so it INHERITS .env.local (check-google-identity.mjs says so in its own words: 'production/app: inherited from .env.local, Drive still on the dev account'). THAT CLIENT IS Lanna Care Drive Access, IN THIS PROJECT, OWNED BY THIS ACCOUNT. So closing the account as planned would put every Drive refresh token in the app - resident photos, attachments, bills - on a client whose only owner no longer exists. SEE t4: this must be settled before the account is closed, not after.",
+   "done": "2026-12-17"
+  },
+  {
+   "id": "t4",
+   "text": "Decide how the Drive client leaves this account: transfer the lanna-care-dev project, or mint a new Drive client in the CooperJaidee project",
+   "state": "decision",
+   "by": "lutan",
+   "since": "2026-12-17",
+   "detail": "FOUND 2026-12-17 BY THE INVENTORY ABOVE, AND IT IS THE ONE THING THAT COULD MAKE THE RETIREMENT COST SOMETHING. Drive access in dev/test, UAT and production all run on GOOGLE_OAUTH_CLIENT_ID 1036347359893-dfbupbdp, the Lanna Care Drive Access desktop client, which lives in a project whose only owner is the account being retired. TWO OPTIONS, and the first is recommended. (a) TRANSFER THE PROJECT: while still signed in as the old account, grant Owner on lanna-care-dev to the CooperJaidee account, then remove the old account. The client id and secret do not change, so EVERY EXISTING REFRESH TOKEN KEEPS WORKING and nothing is re-authorised - that is the whole argument for it. (b) MINT A NEW DRIVE CLIENT in the CooperJaidee project and re-authorise Drive in every environment: cleaner on paper, but it means new tokens everywhere, including production, and Drive is how photos and attachments are stored. The cost of getting it wrong is not a locked-out login - sign-in is safe, measured - it is uploads failing quietly. DO NOT CLOSE THE ACCOUNT UNTIL ONE OF THESE IS DONE."
+  },
+  {
+   "id": "t5",
+   "text": "Then do it, signed in as the old account, before it is closed - and prove Drive still works in each environment afterwards",
+   "state": "lutan",
+   "since": "2026-12-17",
+   "blockedBy": "bwmrt.t4",
+   "detail": "His hands either way: both options start signed in as lannaanimalfoundationbwm@gmail.com, which only he can do. PROOF, and it is not optional given what rides on it: after the change, run node scripts/check-google-identity.mjs and see every environment still refresh, then upload one photo on test. The three dead sign-in clients can be deleted at the same time if #gcln7 is decided that way."
+  },
+  {
    "id": "t1",
    "state": "event",
    "text": "Wait until 2027-01-10: thirty days after the PLATFORM copies were deleted and the bin purged",
@@ -1809,20 +1832,12 @@
    "detail": "His interval, given 2026-12-11: 'the retirement of bwm happens in 30 days'. The clock is there because that account was the only way back from the Drive move (#rqv5c, 1,015 files copied 2026-12-05) and the last of that safety went on 2026-12-11 when the platform copies were deleted and the bin purged. A quiet month is the evidence the move held. Nothing to do until then; if a broken image turns up on the public site, a shelter logo or a resident photo before then, that is the signal to look rather than wait. WORDING TIGHTENED 2026-12-13: this task said 'the Drive copies', which reads as though everything had been cleared. What was deleted on 2026-12-11 was the PLATFORM account's copies of the shelter tree (the 1,015 files from #rqv5c) and its bin. THE OLD ACCOUNT'S OWN CONTENTS WERE NEVER IN THAT SCOPE, and measuring it on 2026-12-13 (#mvdmp.t1) found 32 live production dumps still in it, 2026-10-25 to 2026-11-18, in two folders both named Backups. So the quiet month proves the MOVE held; it proves nothing about what the account still holds, and this task must not be read as though it did. DECIDED BY LUTAN 2026-12-13, AND IT CLEARS THE ONE THING THAT COULD HAVE HELD UP THE RETIREMENT: the 32 live dumps in this account (2026-10-25 to 2026-11-18, found by #mvdmp.t1) GO WITH IT. His words: 'They can go, we have the more recent backups already.' So nothing is copied out, nothing is pruned first, and the account is retired as planned. THE FACTS HE WEIGHED, because the warning they came with was real: those 32 are the only LIVE copy of a period #bktok recorded as surviving nowhere outside the bin, and no backup check reads this account, so their loss would go unremarked. He judged that acceptable against the current set - the platform account holds 15 live dumps in the configured folder, newest the day before, and the Pi's local set starts 11-24. A FUTURE SESSION MUST NOT TREAT THE #bktok WARNING AS A BLOCKER: it is answered here. AND HE WENT FURTHER THE SAME DAY, which settles it beyond this one account: 'I won't be restoring anything from that old lot.' SO THE 2026-10-25 TO 2026-11-18 DUMPS HAVE NO RESTORE VALUE TO HIM AT ALL - this is not a reluctant trade against newer backups, it is that the old set would never be used. A FUTURE SESSION SHOULD NOT PRESERVE, COPY OR RESURRECT THEM on the grounds that a period is uncovered: the gap is known and accepted. What still matters is the CURRENT set - the platform account's configured folder, which check-backup-reach.mjs reads and which was 15 dumps, newest a day old, on 2026-12-13 - and the restore drill against that, not against anything from before 11-24."
   },
   {
-   "id": "t2",
-   "state": "lutan",
-   "text": "Then: does that account own the Lanna Care - Dev Cloud project, and what else is registered to it?",
-   "since": "2026-12-11",
-   "detail": "console.cloud.google.com signed in as lannaanimalfoundationbwm@gmail.com. Lanna Care - Dev is where #gcln7's old sign-in client lives (1036347359893-udugtetbu312ee8301th8r0uo1jucupd, still registered, no environment pointing at it). Name anything else the account still owns - a Drive, a calendar, an app registration - before it is closed rather than after. **Proof:** a line on this item listing what the account holds, or that it holds nothing. ONE ANSWER IS ALREADY IN, MEASURED 2026-12-13 (#mvdmp.t1): the account holds 32 LIVE production database dumps, plus 6 in its bin - copies the Drive move scripts left behind, which nothing prunes. They are age-encrypted and the private key is on his hardware key alone, so this is storage and tidiness, not disclosure. Counted once on #mvdmp; do not re-count it here."
-  },
-  {
    "id": "t3",
    "state": "decision",
    "by": "lutan",
    "text": "Then decide #gcln7 for real: delete the old sign-in client or keep it and say why",
    "since": "2026-12-11",
-   "detail": "Retiring the account forces this, which is the point: #gcln7 is parked on purpose, and closing an account around a live OAuth client is not the same as deciding about it. The client has a valid secret, nobody monitors it, and no environment points at it - so deleting it is the clean end, and keeping it needs a reason written down. blockedBy the question above, because what the project holds decides whether this is a deletion or an account transfer.",
-   "blockedBy": "bwmrt.t2"
+   "detail": "Retiring the account forces this, which is the point: #gcln7 is parked on purpose, and closing an account around a live OAuth client is not the same as deciding about it. The client has a valid secret, nobody monitors it, and no environment points at it - so deleting it is the clean end, and keeping it needs a reason written down. blockedBy the question above, because what the project holds decides whether this is a deletion or an account transfer. UNBLOCKED 2026-12-17: t2 is answered - the project holds four OAuth clients and nothing else, so this is a deletion question, not an account transfer. Note that the three sign-in clients are provably dead (every environment signs in through the CooperJaidee project, measured 2026-12-17); the fourth, Lanna Care Drive Access, is LIVE and is handled by t4, not here."
   }
  ],
  "trord": [
