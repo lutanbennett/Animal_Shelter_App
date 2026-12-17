@@ -60,6 +60,8 @@ export const SAMPLE_CONTACTS = [
 ];
 
 // [resident ref, days from seeding (negative = past), reason, status, cost]
+// A visit with a cost also gets a sample bill with one vet appointment line naming it (trial_sample_visit_bill), because
+// the expense report reads bills only (#bdsln t17).
 export const SAMPLE_VISITS = [
   ["rocket", -55, "Leg injury: assessment and X-ray", "completed", 1800],
   ["tofu", -20, "Kidney check and blood test", "completed", 950],
