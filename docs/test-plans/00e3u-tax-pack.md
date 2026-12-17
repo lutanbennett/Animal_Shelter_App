@@ -85,7 +85,7 @@ it. Everything outside those comments is judged.
 | Dev server | `node scripts/worktree.mjs dev` → `http://localhost:3007` |
 | PR | opened after this commit |
 | Tested by / date | Claude, 2026-12-17 |
-| Carries a migration? | yes, `0557_tax_pack.sql` |
+| Carries a migration? | yes, `0557_tax_pack.sql` and `0558_reports_finance_readonly.sql` |
 | Tested at SHA | f116e9b27 |
 
 ## 1. Scope and risk
@@ -139,7 +139,7 @@ Per `CLAUDE.md`, schema lands as its own PR before the feature.
 - [x] Down-migration written, or the reason one is not needed is stated
 - [x] Production apply plan stated for the release manager (which file, which project, when)
 
-Harness supabase/harness/0557_tax_pack_harness.sql, run with request.jwt.claims set as authenticated: `HARNESS OK seen 3 of 3 updated 0` (the card reads the shelter's receipts, holds no donation.receipt and no write level, and updates no row). No constraints or defaults are added. Down-migration: none needed to stay safe; the undo steps are in the file header. Production: apply 0557 before the deploy.
+Harness supabase/harness/0557_tax_pack_harness.sql, run with request.jwt.claims set as authenticated: `HARNESS OK seen 3 of 3 updated 0` (the card reads the shelter's receipts, holds no donation.receipt and no write level, and updates no row). No constraints or defaults are added. Down-migration: none needed to stay safe; the undo steps are in the file header. Production: apply 0557 and 0558 before the deploy.
 
 ## 4. Functional checks
 
