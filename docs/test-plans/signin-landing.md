@@ -113,6 +113,24 @@ indistinguishable from one that passed.
 
 - [x] `node scripts/worktree.mjs sync` — `origin/main` merged in cleanly
 - [x] `node scripts/gates.mjs` ends with one line of the shape `gates: typecheck=<N> lint=<N> test=<N> build=<N>` — **four gates, each `<N>` that gate's own exit code, and every `<N>` is `0`.** Run it yourself and paste its closing lines **exactly as your run printed them**, in a fenced block under this line: the `=== gates: <name> exited <N> after <S>s` line for each gate as well as the final `gates:` line. **Never type the final line from this description or copy it from another plan.** The shape here is deliberately not a line you could paste: the per-gate `after <S>s` timings are the part only a real run has. `check-test-plan.mjs` cannot tell a pasted run from a typed one, so this wording is the only guard (`docs/decisions/2026-11-02-gates-line-four-gates.md`). They are the evidence, and running the script again regenerates them
+
+```
+=== gates: typecheck — npm run typecheck
+=== gates: typecheck exited 0 after 24s
+=== gates: lint — npm run lint
+=== gates: lint exited 0 after 267s
+=== gates: test — npm test
+=== gates: test exited 0 after 113s
+=== gates: build — npm run build
+=== gates: build exited 0 after 130s
+gates: typecheck=0 lint=0 test=0 build=0
+```
+
+The run before this one ended `gates: typecheck=0 lint=1 test=0 build=0`, and the
+lint failure was a real one worth recording: `check-permission-catalogue.mjs`
+section F refuses a page that is in no bucket, and `/access-requested` was in
+none. It is now EXEMPT with its reason.
+
 - [ ] n/a: not yet — the PR does not exist at this commit. CI green on the PR (runs the same four gates, among its other checks). **This one cannot be true in the commit that creates the PR**, so write it `n/a: not yet — the PR does not exist at this commit` and **leave it there.** Changed 2026-10-20: ticking it in a follow-up commit used to be the rule, and that commit **invalidated its own evidence** — a new HEAD means a new run, so every PR in this repository paid two full CI cycles to transcribe a result GitHub already records permanently against the commit. A tick here attests to nothing a reader can check better by looking at the PR. **What must still happen, and is a merge step rather than a checklist line: before merging, read the run for your current HEAD (`gh run view <id> --json status,conclusion,headSha`) and confirm its `headSha` matches.** Merging on an older run's strength merges a commit whose CI never finished. **Do not pre-tick this line either** — a green you have not seen is the exact failure this checklist exists to prevent
 
 ## 3. Schema and data — *skip if no migration*
@@ -167,6 +185,111 @@ deliberately not recorded here.
 
 - [x] Every login above tested
 - [x] A login that should not have access is blocked server-side (hitting the URL directly fails) — `GET /adopt` was asked directly with the session cookies and redirects not followed: `307 /login?next=%2Fadopt` for a signed-in login with no app access, `200` for staff
+
+### Evidence: the driven runs, as they printed
+
+All of it is headless Chrome through `scripts/lib/driven-session.mjs`, against
+`next dev` on port 3020 — the browser pane is not used, because it lies about a
+page loaded by its address. Every fixture (login, contact, resident, placement)
+is created by the script and deleted by it in a `finally`.
+
+**Fault 1, BEFORE the fix** — the reproduction that answers `#rqoth.t5`. An
+address in no `contacts` row, by both sign-in routes:
+
+```
+made login repro-unknown-1797523771756@example.invalid
+contacts matching: []
+user_roles: []
+ROUTE 1 (password) landed on: http://localhost:3020/login
+   body: … This account doesn’t have access. Ask an administrator to assign you a role, then try again. …
+ROUTE 2 (link callback) landed on: http://localhost:3020/login?error=no_role
+   body: … This account isn’t set up here yet. No mail is sent about this, so contact the shelter at … 
+```
+
+So the reported behaviour does NOT happen for a plain unknown address. The
+filter itself was then probed with one planted contact, which is where the
+over-match showed up:
+
+```
+probe "wildtest-a1797523861081b@example.invalid" -> 1 match(es) [ wildtest-a1797523861081b@example.invalid ]
+probe "wildtest-a_____________b@example.invalid" -> 1 match(es) [ wildtest-a1797523861081b@example.invalid ]
+probe "wildtest-%@example.invalid"                -> 1 match(es) [ wildtest-a1797523861081b@example.invalid ]
+probe "wildtest-a1797523861081*@example.invalid"  -> 1 match(es) [ wildtest-a1797523861081b@example.invalid ]
+```
+
+and driven end to end against the unfixed app, with the matched contact holding
+an open Adopt placement:
+
+```
+FAIL  an address of underscores must not match another person's contact
+      landed: /adopter-update  (expected /access-requested)
+      page:   Send us news … Sign out Vic…
+      sees the other person's resident: true
+```
+
+**Fault 1 and 2, AFTER the fix** — the same five cases:
+
+```
+PASS  unknown address, password sign-in            landed: /access-requested
+PASS  unknown address, emailed-link callback       landed: /access-requested
+PASS  a contact who carers for nobody              landed: /access-requested
+PASS  a real adopter                               landed: /adopter-update
+      shows its own resident: true
+PASS  an address of underscores must not match another person's contact
+      landed: /access-requested
+      sees the other person's resident: false
+cleaned up: 4 logins, 3 contacts, 2 residents, 2 placements
+ALL PASS
+```
+
+**Fault 3, BEFORE the fix** — the same adopter login that Lutan had, with
+`PUBLIC_SITE=locked`:
+
+```
+adopter login landed on: /adopter-update
+GET /adopt  -> 200 (no redirect)
+GET "/"     -> LCA Adopt Get involved Services Our work About & contact EN ไทย Sign out Donate LANNA CARE FOR ANIMALS FOUNDATION CHIANG MAI, THAI
+```
+
+**Fault 3, AFTER the fix** — same login, same server:
+
+```
+adopter login landed on: /adopter-update
+GET /adopt  -> 307 /login?next=%2Fadopt
+GET "/"     -> EN ไทย Lanna Care for Animals OUR SITE IS UNDER CONSTRUCTION We're busy putting it together, and it will be available soon. Do com
+```
+
+and the rest of the locked matrix, with redirects not followed:
+
+```
+PASS  signed out, /adopt                            307 /login?next=%2Fadopt
+      / for a stranger: … OUR SITE IS UNDER CONSTRUCTION …
+      (signed in as a role-less login; it landed on /access-requested)
+PASS  signed in with no app access, /adopt          307 /login?next=%2Fadopt
+      / for that login: … OUR SITE IS UNDER CONSTRUCTION …
+PASS  signed in with no app access does not get the website home
+PASS  staff, /adopt                                 200 (no redirect)
+      / for staff: LCA Adopt Get involved Services Our work About & contact … Open the app Donate LANNA CARE FOR ANIMALS FOUNDATION CH
+PASS  signed out, a scanned resident card /r/R-0001 307 /login?next=%2Fr%2FR-0001
+ALL PASS
+```
+
+card-shaped, which is how the matrix above was filled:
+
+```
+--cards view_residents --port 3020
+   GET /adopt -> 200 (no redirect)
+   GET /      -> the website home page
+admin --port 3020
+   GET /adopt -> 200 (no redirect)
+   GET /      -> the website home page
+```
+
+**The gates run above is the one that matters for the code.** `sync` was run
+again afterwards and merged four commits from `main`, all of them documentation
+(`docs/decisions/`, `docs/release-procedure.md`, another stream's test plan) —
+none of the five sign-in files this change touches was altered by it, confirmed
+with `git log --name-only` over that range.
 
 ## 5. Cross-cutting
 
