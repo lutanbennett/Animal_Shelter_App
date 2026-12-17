@@ -847,7 +847,7 @@ export const CHECKS = {
     ],
   },
   "translations-by-shelter": {
-    asks: "Which shelter owns each translations row, and how many of the rows Management → Translations was listing did NOT belong to the shelter the app resolves the host to? Before 0522 that view ran as the owner of `translations` and so skipped the per-shelter policy, and every row it listed that belonged to another shelter failed to save with 'That translation no longer exists' (#trxsh). Prints shelter keys, table names and COUNTS only — no source text, no translation, no row id, no person. Exits 1 if any open row belongs to a shelter other than the host's, which is exactly the set that could not be saved.",
+    asks: "Which shelter owns each translations row, and how many of the rows Management → Translations was listing did NOT belong to the shelter the app resolves the host to? Before 0522 that view ran as the owner of `translations` and so skipped the per-shelter policy, and every row it listed that belonged to another shelter failed to save with 'That translation no longer exists' (#trsav). Prints shelter keys, table names and COUNTS only — no source text, no translation, no row id, no person. Exits 1 if any open row belongs to a shelter other than the host's, which is exactly the set that could not be saved.",
     sql: `with host as (
           select h.shelter_id from shelter_hosts h where h.host in ('lannacareforanimals.org', 'www.lannacareforanimals.org') limit 1)
         select json_build_object(
