@@ -1,5 +1,6 @@
 "use client";
 
+import type { Payee } from "@/lib/bills/payer";
 import { useConfirm } from "@/components/ConfirmProvider";
 import { useState, useTransition } from "react";
 import Link from "next/link";
@@ -57,6 +58,7 @@ export function MaintenanceJobView({
   bills,
   cost,
   billCards,
+  payees,
   canManageTranslations,
   translations,
 }: {
@@ -79,6 +81,7 @@ export function MaintenanceJobView({
   bills: JobBill[];
   cost: JobCost | null;
   billCards: JobCard[];
+  payees: Payee[];
   /** Admin/management: may write and approve the other-language text. */
   canManageTranslations: boolean;
   /** The job's title and description rows in `translations` (0057). */
@@ -301,6 +304,7 @@ export function MaintenanceJobView({
               bills={bills}
               cost={cost}
               cards={billCards}
+              payees={payees}
               canEnterBill={canEnterBill}
               canRecordBill={canRecordBill}
               canCorrectBill={canCorrectBill}

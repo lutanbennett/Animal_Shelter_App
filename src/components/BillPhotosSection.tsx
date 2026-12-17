@@ -24,7 +24,7 @@ export function BillPhotosSection({
   slips = [],
   canAddSlip = false,
 }: {
-  kind: "stock_receipt" | "stock_delivery" | "clinic_visit" | "bill";
+  kind: "stock_receipt" | "stock_delivery" | "clinic_visit" | "bill" | "bill_remittance";
   ownerId: string;
   photos: BillPhoto[];
   canAdd: boolean;
