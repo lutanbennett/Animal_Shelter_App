@@ -26,7 +26,7 @@
 // old row with the actor and the time. That is the recovery route, and it needs an Admin to read it.
 import { loadEnv, parseEnvArg, projectRef as refOf } from "./lib/env.mjs";
 import { wrongDatabase } from "./lib/target-db.mjs";
-import { scriptShelterId } from "./lib/shelter-env.mjs";
+import { scriptShelterId, requireShelter } from "./lib/shelter-env.mjs";
 import { planFor, REFERENCES } from "./lib/stale-suppliers.mjs";
 
 const { name: envName, rest: argv } = parseEnvArg(process.argv.slice(2));
@@ -49,6 +49,7 @@ const url = env.NEXT_PUBLIC_SUPABASE_URL;
 const wrong = wrongDatabase(envName, url);
 if (wrong) stop(wrong);
 if (!env.SUPABASE_ACCESS_TOKEN) stop("SUPABASE_ACCESS_TOKEN is required.");
+await requireShelter(env, envName);
 const shelter = scriptShelterId(env, envName ?? "test");
 if (!shelter) stop(`No shelter id: set ${envName === "test" ? "DEV_SHELTER_ID" : "SHELTER_ID"}. Without it every read returns nothing.`);
 

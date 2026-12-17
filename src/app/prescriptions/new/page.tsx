@@ -7,6 +7,9 @@ import { getT } from "@/lib/i18n/get-t";
 import { loadPrescriptionOptions } from "@/lib/prescriptions/options";
 import { PrescriptionForm } from "../PrescriptionForm";
 import { canTagNote } from "@/lib/note-tags/can";
+import { loadReportSource } from "@/lib/prescriptions/source";
+import { driveImageUrl } from "@/lib/google/drive-client";
+import type { Course } from "@/lib/prescriptions/courses";
 
 /**
  * Reached from the resident's Prescriptions tab, the hub's prescriptions
@@ -22,6 +25,7 @@ export default async function NewPrescriptionPage(
 
   const residentId = searchParams.residentId;
   const clinicVisitId = searchParams.clinicVisitId;
+  const sourceAttachmentId = searchParams.sourceAttachmentId;
 
   if (typeof residentId !== "string" || !residentId) {
     return (
@@ -92,6 +96,28 @@ export default async function NewPrescriptionPage(
     );
   }
 
+  const canReadWeight = can(perms, "medical.weight", "read");
+  const [source, weightResult, courseResult] = await Promise.all([
+    typeof sourceAttachmentId === "string" ? loadReportSource(supabase, sourceAttachmentId, residentId) : null,
+    canReadWeight
+      ? supabase
+          .from("weight")
+          .select("weight_kg, date")
+          .eq("resident_id", residentId)
+          .is("archived_at", null)
+          .order("date", { ascending: false })
+          .limit(1)
+          .returns<{ weight_kg: number; date: string }[]>()
+      : null,
+    supabase
+      .from("prescriptions")
+      .select("id, medication_id, start_date, end_date, dose_quantity")
+      .eq("resident_id", residentId)
+      .is("archived_at", null)
+      .returns<Course[]>(),
+  ]);
+  const weighed = weightResult?.data?.[0];
+
   const loadErrors = [
     [t.prescriptions.couldntLoadMedications, medications.error],
     [t.prescriptions.couldntLoadVetAppointments, clinicVisits.error],
@@ -130,10 +156,12 @@ export default async function NewPrescriptionPage(
         clinicVisits={clinicVisits.data ?? []}
         rounds={rounds}
         preselectedClinicVisitId={
-          typeof clinicVisitId === "string" && clinicVisitId
-            ? clinicVisitId
-            : null
+          source?.visitId ?? (typeof clinicVisitId === "string" && clinicVisitId ? clinicVisitId : null)
         }
+        canAddMedication={can(perms, "stock.medications")}
+        latestWeight={canReadWeight ? (weighed ? { kg: Number(weighed.weight_kg), date: weighed.date } : null) : "hidden"}
+        courses={courseResult.data ?? []}
+        source={source ? { id: source.id, href: driveImageUrl(source.driveFileId), name: source.fileName ?? t.vetVisits.record.reports.title } : null}
         cancelHref={`/residents/${residentId}/prescriptions`}
       />
     </main>

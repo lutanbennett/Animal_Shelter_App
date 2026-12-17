@@ -228,7 +228,9 @@ export default async function ClinicVisitPage(props: PageProps<"/clinic-visits/[
       <section className="flex max-w-2xl flex-col gap-2">
         <h2 className="text-lg font-semibold text-foreground">{v.reports.title}</h2>
         {writable && <p className="text-xs text-muted">{v.reports.hint}</p>}
-        <ReportSection visitId={id} pages={reports} defaultDate={visitDate(visit)} canEdit={writable} />
+        <ReportSection visitId={id} pages={reports} defaultDate={visitDate(visit)} canEdit={writable}
+          prescribeHref={!isDeceased && started && canRx ? `/prescriptions/new?residentId=${rid}&sourceAttachmentId=` : undefined}
+        />
       </section>
 
       <section className="flex max-w-2xl flex-col gap-3">

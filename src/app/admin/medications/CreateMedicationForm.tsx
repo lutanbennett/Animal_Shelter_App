@@ -5,6 +5,7 @@ import { ACTION_ICONS } from "@/components/hub-icons";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { UnitSelect } from "@/components/UnitSelect";
 import { createMedication } from "./actions";
+import { StrengthFields } from "@/components/StrengthFields";
 
 /** Name and unit only: the price, reorder lead and safety stock are set on Management → Medication stock. */
 export function CreateMedicationForm() {
@@ -55,6 +56,11 @@ export function CreateMedicationForm() {
         />
         <span className="text-xs text-muted">{m.createForm.unitHint}</span>
       </div>
+      <StrengthFields
+        valueName="strengthValue"
+        unitName="strengthUnit"
+        className="rounded border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/40"
+      />
       <button
         type="submit"
         disabled={pending}

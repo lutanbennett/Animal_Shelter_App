@@ -30,7 +30,7 @@
 import { loadEnv, parseEnvArg } from "./lib/env.mjs";
 import { classifyUnlistedView, probableCause } from "./lib/public-view-owner.mjs";
 import { exitWith } from "./lib/exit.mjs";
-import { scriptShelterHeaders } from "./lib/shelter-env.mjs";
+import { scriptShelterHeaders, requireShelter } from "./lib/shelter-env.mjs";
 
 const { name: envName } = parseEnvArg(process.argv.slice(2));
 const env = loadEnv(envName);
@@ -43,6 +43,8 @@ if (!url || !key || !serviceKey) {
   );
   process.exit(2);
 }
+
+await requireShelter(env, envName);
 
 // The shelter header the Worker would send, from DEV_SHELTER_ID (CI: repository variable TEST_SHELTER_ID); scripts/lib/shelter-env.mjs.
 const shelterHeader = scriptShelterHeaders(env, envName);
