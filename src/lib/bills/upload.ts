@@ -16,7 +16,7 @@ import { todayIso } from "@/lib/format";
 import { billAttachmentDate, billNameDate, billFolderPath, postedBillDate, type BillDateColumns } from "@/lib/bills/date-precision";
 
 // bill is a filed bill, which takes further pages; bill_inbox is a card waiting for review.
-export const BILL_OWNER_TYPES = ["stock_receipt", "stock_delivery", "clinic_visit", "bill_inbox", "bill"] as const;
+export const BILL_OWNER_TYPES = ["stock_receipt", "stock_delivery", "clinic_visit", "bill_inbox", "bill", "bill_remittance"] as const;
 export type BillOwnerType = (typeof BILL_OWNER_TYPES)[number];
 
 const ALLOWED_MIME_TYPES = new Set([
@@ -36,6 +36,8 @@ export function mayFileBill(perms: Permissions | null, owner: BillOwnerType): bo
   if (owner === "stock_receipt" || owner === "stock_delivery") return delivery;
   if (owner === "clinic_visit") return visits;
   if (owner === "bill") return can(perms, "bills.all");
+  // A repayment's transfer slip (0553).
+  if (owner === "bill_remittance") return can(perms, "bills.reimburse");
   // A waiting card: also the invoice of a delivery the login received (0530). Which card is the database's to decide.
   return canUseBills(perms) || delivery;
 }

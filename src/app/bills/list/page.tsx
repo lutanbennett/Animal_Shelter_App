@@ -2,8 +2,9 @@ import Link from "next/link";
 import { requirePermission } from "@/lib/permissions/require";
 import { can } from "@/lib/permissions/can";
 import { getT } from "@/lib/i18n/get-t";
-import { formatBahtExact } from "@/lib/format";
+import { formatBahtExact, formatDate } from "@/lib/format";
 import { billDateText, dateInputValue, type DatePrecision } from "@/lib/bills/date-precision";
+import { payerKey, payerOfColumns } from "@/lib/bills/payer";
 import { driveImageUrl } from "@/lib/google/drive-client";
 import { loadBillFormOptions } from "@/lib/bills/form-options";
 import { loadBillPhotos } from "@/lib/bills/photos";
@@ -46,6 +47,8 @@ type Bill = {
   void_reason: string | null;
   duplicate_of: string | null;
   correction_reason: string | null;
+  paid_by_contact_id: string | null;
+  paid_by_user_id: string | null;
   bill_lines: Line[];
 };
 type Reading = { bill_line_id: string; opening_reading: number | null; closing_reading: number | null; units_used: number | null; unit_label: string | null; unit_rate: number | null };
@@ -69,7 +72,7 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
   let billsQuery = supabase
     .from("bills")
     .select(
-      "id, supplier_id, supplier_location_id, no_name_on_receipt, bill_date, bill_period, date_precision, amount, vat_amount, note, voided_at, void_reason, duplicate_of, correction_reason, bill_lines!bill_lines_bill_fkey(id, position, kind_id, description, amount, vat_applicable, vat_amount, vat_is_typed, is_unallocated, premises_id, account_id, covers_month, stock_receipt_id, maintenance_id, resident_id, clinic_visit_id, deposit_bill_id)",
+      "id, supplier_id, supplier_location_id, no_name_on_receipt, bill_date, bill_period, date_precision, amount, vat_amount, note, voided_at, void_reason, duplicate_of, correction_reason, paid_by_contact_id, paid_by_user_id, bill_lines!bill_lines_bill_fkey(id, position, kind_id, description, amount, vat_applicable, vat_amount, vat_is_typed, is_unallocated, premises_id, account_id, covers_month, stock_receipt_id, maintenance_id, resident_id, clinic_visit_id, deposit_bill_id)",
     )
     .order("bill_date", { ascending: false, nullsFirst: false })
     .order("created_at", { ascending: false })
@@ -136,6 +139,19 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
         ? t.bills.general.pagesOnVisit(visitPhotos.get(x.id)!.length)
         : t.bills.general.noPages;
 
+  // Which of these bills a standing remittance has repaid, and when (0553). Readable with bills.all.
+  const repaidResult = bills.length
+    ? await supabase.from("bill_remittance_bills").select("bill_id, bill_remittances!inner(paid_on)").eq("undone", false).in("bill_id", bills.map((x) => x.id)).returns<{ bill_id: string; bill_remittances: { paid_on: string } }[]>()
+    : { data: [] as { bill_id: string; bill_remittances: { paid_on: string } }[], error: null };
+  const repaidOn = new Map((repaidResult.data ?? []).map((r) => [r.bill_id, r.bill_remittances.paid_on]));
+  const payeeName = new Map(options.payees.map((p) => [payerKey(p.kind, p.id), p.name]));
+  const payerText = (x: Bill) => {
+    const name = payeeName.get(payerOfColumns(x.paid_by_contact_id, x.paid_by_user_id));
+    if (!name) return null;
+    const on = repaidOn.get(x.id);
+    return on ? t.repayPeople.paidByRepaid(name, formatDate(on, locale)) : t.repayPeople.paidByOwed(name);
+  };
+
   const kindName = new Map(options.kinds.map((k) => [k.id, k.label]));
   const supplierName = new Map(suppliers.map((s) => [s.id, s.name]));
   const placeName = new Map(options.places.map((p) => [p.id, p.name]));
@@ -155,6 +171,7 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
     vat: text(x.vat_amount),
     note: x.note ?? "",
     reason: "",
+    payer: payerOfColumns(x.paid_by_contact_id, x.paid_by_user_id),
     lines: [...x.bill_lines]
       .sort((p, q) => p.position - q.position)
       .map((l) => {
@@ -181,7 +198,7 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
   });
 
   const loadError =
-    billsResult.error?.message ?? form.error ?? readingsResult.error?.message ?? photoError;
+    billsResult.error?.message ?? form.error ?? readingsResult.error?.message ?? repaidResult.error?.message ?? photoError;
 
   return (
     <main className="flex min-w-0 flex-1 flex-col gap-6 p-4 sm:p-6">
@@ -218,7 +235,7 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
                 <span className="font-medium text-foreground">{formatBahtExact(Number(x.amount), locale)}</span>
               </div>
               <span className="text-xs text-muted">
-                {[t.bills.general.billDated(billDateText(x, locale, t.bills.page.dateUnreadable)), x.note, pagesText(x)].filter(Boolean).join(" · ")}
+                {[t.bills.general.billDated(billDateText(x, locale, t.bills.page.dateUnreadable)), x.note, payerText(x), pagesText(x)].filter(Boolean).join(" · ")}
               </span>
               <ul className="flex flex-col gap-1 text-xs text-muted">
                 {[...x.bill_lines]

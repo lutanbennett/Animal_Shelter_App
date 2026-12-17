@@ -1367,6 +1367,10 @@ export const ENTRIES = {
     { activity: "Enter a bill that covers more than one thing, with VAT", needs: "bills.all", device: "desktop", do: "Type the total and the receipt's VAT, add a second line, give each a price, and save.", expect: "Each line shows with its price. Lines over the total cannot be saved; a shortfall shows as Unallocated." },
     { activity: "Change or void a bill", needs: "bills.correct", device: "desktop", do: "On All bills tap Change on a bill, edit it, say why and save. Tap Void on another and say why.", expect: "The change shows with its reason. The voided bill stays listed, greyed out, and leaves the totals." },
   ],
+  "bills-repay": [
+    { activity: "See what each person is owed and record a repayment", needs: "bills.reimburse", device: "both", do: "Open Repay people. In a person's box choose the transfer slip, tick the bills the transfer covers and tap Record repayment.", expect: "Those bills leave what is owed and the repayment is listed underneath with its slip. Expense totals do not change." },
+    { activity: "Undo a repayment", needs: "bills.reimburse", device: "both", do: "Under Past repayments, type why and tap Undo repayment.", expect: "Its bills are owed again and the undone entry stays listed with the reason." },
+  ],
   "bills-utility": [
     {
       activity: "File a utility bill by the month it covers",

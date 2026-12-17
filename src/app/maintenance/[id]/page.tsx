@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { can } from "@/lib/permissions/can";
 import { requirePermission } from "@/lib/permissions/require";
 import { loadMaintenanceJob } from "@/lib/maintenance/queries";
+import { toPayees } from "@/lib/bills/payer";
 import { loadJobBills, loadJobCards } from "@/lib/maintenance/bills";
 import { loadTranslations } from "@/lib/translations/queries";
 import { MaintenanceJobView } from "./MaintenanceJobView";
@@ -28,6 +29,7 @@ export default async function MaintenanceJobPage(props: PageProps<"/maintenance/
   const canSeeBills = can(perms, "bills.all");
   // A card is recorded by someone who may record; a Bills card holder sees every one waiting.
   const canSeeCards = can(perms, "bills.all") || can(perms, "bills.record");
+  const payees = canSeeBills ? toPayees((await supabase.rpc("bill_payees")).data) : [];
   const [{ bills, cost }, cards] = await Promise.all([
     canSeeBills ? loadJobBills(supabase, id) : { bills: [], cost: null },
     canSeeCards ? loadJobCards(supabase, id) : [],
@@ -48,6 +50,7 @@ export default async function MaintenanceJobPage(props: PageProps<"/maintenance/
       bills={bills}
       cost={cost}
       billCards={cards}
+      payees={payees}
       canManageTranslations={can(perms, "translations.manage")}
       translations={Array.from(translations.values())}
     />

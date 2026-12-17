@@ -76,6 +76,8 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "A bill can now say who paid for it, when a person used their own money. Choose them under Who paid when entering the bill.", cards: ["bills", "correct_bills"] },
+  { text: "New Repay people page (given to no one yet): what each person is owed for bills they paid, recording the transfer that repays them with its slip, and undoing it. A repayment is not counted as an expense.", cards: ["repay_people"] },
   { text: "The Settings warning about photo storage is now in plain words, says whether Google Drive was never connected or has stopped working, and has a button to the page where it is connected. The alert email about it now names that page.", admin: true },
   "New files are now named in Google Drive by date and kind, for example 261216 - Blood test - scan.pdf, with the original name kept at the end. A resident's photos are filed by year, and blood tests and procedures together under Medical. Files already in Drive have not been moved or renamed.",
   "The Add a file button has moved from the bottom right corner to the top of the screen, so it no longer covers buttons such as Next and Register. On a phone, scroll to the top to reach it.",

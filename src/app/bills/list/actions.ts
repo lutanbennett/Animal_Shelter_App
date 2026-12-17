@@ -7,6 +7,7 @@ import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 import { parseBahtAmount, todayIso } from "@/lib/format";
 import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
+import { dbRefusal } from "@/lib/db-refusal";
 import { runWriteAction, type ActionResult } from "@/lib/action-result";
 import { formDateColumns, type DatePrecision } from "@/lib/bills/date-precision";
 import { supplierOfAccount } from "@/lib/bills/account-supplier";
@@ -66,7 +67,8 @@ export async function voidBill(billId: string, reason: string, duplicateOf: stri
       .update({ voided_at: new Date().toISOString(), voided_by: user?.id ?? null, void_reason: reason.trim(), duplicate_of: duplicateOf || null }, { count: "exact" })
       .eq("id", billId)
       .is("voided_at", null);
-    if (error) return { ok: false, error: `${e.failed}: ${error.message}` };
+    // A repaid bill refuses voiding by key (bill.repaid, 0553).
+    if (error) return { ok: false, error: dbRefusal("bills.voidBill", error, t).error };
     if (!count) return { ok: false, error: t.bills.correct.goneOrVoided };
     revalidateBills();
     return { ok: true };

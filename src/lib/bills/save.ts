@@ -6,6 +6,7 @@ import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
 import { dbRefusal } from "@/lib/db-refusal";
 import { formDateColumns, type DatePrecision } from "@/lib/bills/date-precision";
+import { payerColumns } from "@/lib/bills/payer";
 import { coversMonthDate } from "@/lib/bills/utility";
 
 // The one way the app writes a bill (#bdsln): validate, call save_bill(), then the meter readings. Used by the bill screen
@@ -44,6 +45,8 @@ export type BillInput = {
   note: string;
   reason: string;
   lines: LineInput[];
+  /** Who paid with their own money (lib/bills/payer.ts); "" = the shelter. Undefined leaves a filed bill's payer as it is. */
+  payer?: string;
 };
 
 /** As number(), but a minus is allowed (a Discount or Deposit line, or a refund total). */
@@ -168,6 +171,7 @@ export async function writeBill(input: BillInput, t: Dictionary, cardId?: string
       vat_amount: vat.value,
       note: input.note,
       correction_reason: input.reason,
+      ...(input.payer === undefined ? {} : payerColumns(input.payer)),
     },
     p_lines: lines,
   };

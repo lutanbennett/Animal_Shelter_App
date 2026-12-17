@@ -13,6 +13,8 @@ import { useWriteCall } from "@/lib/use-write-form";
 import { formatBahtExact, todayIso } from "@/lib/format";
 import { addVatOffer, lineVat, vatReconciles } from "@/lib/bills/vat";
 import { kindsForSupplier, lineShape, vatPreset, type EntryKind } from "@/lib/bills/entry";
+import { PayerSelect } from "@/components/PayerSelect";
+import type { Payee } from "@/lib/bills/payer";
 import { LookalikeWarning } from "../LookalikeWarning";
 import { findLookalikeBills, saveBill, type BillInput, type LineInput, type Lookalike } from "./actions";
 import { PhotoStorageNotice, usePhotoStorage } from "@/components/PhotoStorage";
@@ -29,6 +31,8 @@ export type FormOptions = {
   residents: { id: string; name: string }[];
   visits: { id: string; residentId: string; label: string; date: string; clinicName: string }[];
   jobs: { id: string; label: string }[];
+  /** Who can have paid with their own money (bill_payees()). */
+  payees: Payee[];
   /** Open deposits a Deposit line may settle (any supplier). */
   deposits: { id: string; supplierId: string; date: string; balance: number }[];
 };
@@ -200,6 +204,7 @@ export function BillForm({ options, initial, onDone, cardId, fromVisit }: { opti
           {t.bills.page.note}
           <input name="bill-note" value={bill.note} onChange={(e) => set({ note: e.target.value })} className={inputClass} />
         </label>
+        <PayerSelect payees={options.payees} value={bill.payer ?? ""} onChange={(payer) => set({ payer })} className={inputClass} />
       </div>
       <BillDateField precision={bill.precision} value={bill.date} onChange={(precision, date) => set({ precision, date })} />
       {!bill.supplierId && (
