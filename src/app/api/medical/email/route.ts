@@ -5,6 +5,8 @@ import { actingShelterId } from "@/lib/supabase/acting-shelter";
 import { ensureMedicalInboxFolder, getDriveClient, uploadImageToFolder } from "@/lib/google/drive";
 import { checkFileSignature } from "@/lib/uploads/file-signature";
 import { MAX_UPLOAD_BYTES } from "@/lib/uploads/limits";
+import { holdable, holdAttachment, isHeld, markConnected } from "@/lib/holding/email-holding";
+import { bounceReason, fileOrHold, type Refusal } from "@/lib/holding/hold-file";
 import { todayIso } from "@/lib/format";
 import { isInlineNoise } from "@/lib/bills/email-intake";
 
@@ -12,6 +14,8 @@ import { isInlineNoise } from "@/lib/bills/email-intake";
  * POST /api/medical/email: an emailed medical document, handed over by the Worker (worker/bills-email.mjs, #mdocs t3).
  * Each acceptable attachment becomes ONE row in medical_inbox with the original kept on Drive. IT FILES NOTHING: a person does that
  * on /medical/triage. A message that files nothing leaves a row in medical_email_refusals, shown on that page.
+ * While the shelter's Drive is DISCONNECTED (not never connected) the file is held in the platform's Drive and the email accepted
+ * (#emhld t2, src/lib/holding/); past the 7 days or the cap it answers 422 with the reason the Worker puts in the bounce.
  * Bearer-authenticated with the service-role key, like /api/bills/email; the proxy lets this path through signed out.
  */
 export const dynamic = "force-dynamic";
@@ -62,6 +66,8 @@ export async function POST(request: Request) {
   const refused: string[] = [];
   let filed = 0;
   let already = 0;
+  let held = 0;
+  let refusal: Refusal | null = null;
   let n = 0;
 
   for (const a of attachments) {
@@ -80,11 +86,12 @@ export async function POST(request: Request) {
     }
     const key = `${messageId}#${n}`;
     const { data: existing } = await db.from("medical_inbox").select("id").eq("shelter_id", shelterId).eq("email_message_id", key).limit(1);
-    if (existing?.length) {
+    if (existing?.length || (await isHeld(db, shelterId, "medical", key))) {
       already += 1;
       continue;
     }
-    try {
+    let duplicate = false;
+    const fileIt = async () => {
       const drive = getDriveClient();
       const folderId = await ensureMedicalInboxFolder(drive, todayIso().slice(0, 7));
       const driveFileId = await uploadImageToFolder(drive, folderId, { name, mimeType, content: file });
@@ -110,19 +117,34 @@ export async function POST(request: Request) {
         }
         // Two deliveries at once: the other one made the row.
         if (error.code === "23505") {
-          already += 1;
-          continue;
+          duplicate = true;
+          return;
         }
         throw new Error(error.message);
       }
-      filed += 1;
+    };
+    try {
+      const result = await fileOrHold(fileIt, holdable, () => holdAttachment(db, { inbox: "medical", shelterId, from, to: envTo, subject }, { messageKey: key, name, mimeType, content: file, size: bytes.length }));
+      if (result === "filed") {
+        if (duplicate) already += 1;
+        else filed += 1;
+        await markConnected(db, shelterId);
+      } else if (result === "held") held += 1;
+      else if (result === "already") already += 1;
+      else refusal = result;
     } catch (err) {
       console.error(`medical-email: filing failed: ${(err as Error).message}`);
       return Response.json({ error: "filing_failed" }, { status: 500, headers: NO_STORE });
     }
+    if (refusal) break;
   }
 
+  if (refusal) {
+    const bounce = bounceReason(refusal, "document", filed + held + already);
+    await refuse({ email_from: from, email_subject: subject, reason: bounce });
+    return Response.json({ error: "holding_refused", bounce }, { status: 422, headers: NO_STORE });
+  }
   if (attachments.length === 0) await refuse({ email_from: from, email_subject: subject, reason: "The email had no attachment, so there was nothing to file. Documents must be attached as a PDF or photo." });
   else if (refused.length) await refuse({ email_from: from, email_subject: subject, reason: refused.join(" ") });
-  return Response.json({ ok: true, filed, already, refused: refused.length }, { headers: NO_STORE });
+  return Response.json({ ok: true, filed, held, already, refused: refused.length }, { headers: NO_STORE });
 }

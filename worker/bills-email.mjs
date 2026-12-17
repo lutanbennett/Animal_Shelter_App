@@ -32,6 +32,17 @@ export async function shelterIdForHost(env, host, fetchImpl = fetch) {
   return typeof id === "string" && UUID.test(id) ? id : null;
 }
 
+/** The app's own reason for a 422 (its holding area is full, or out of days); "" for anything else. */
+function bounceFrom(status, text) {
+  if (status !== 422) return "";
+  try {
+    const { bounce } = JSON.parse(text);
+    return typeof bounce === "string" ? bounce.slice(0, 500) : "";
+  } catch {
+    return "";
+  }
+}
+
 /**
  * `serve(request)` is the Worker's own path to the app (the Pi, else a local render). The request carries x-shelter-id itself: the host
  * mapping (worker/shelter.mjs) that normally sets it is not in play for a message that did not arrive over HTTP.
@@ -46,6 +57,7 @@ export async function handleBillsEmail(message, env, serve, fetchImpl = fetch) {
   if (!shelterId) return message.setReject(`No shelter has this ${kind} address.`);
   if (!env.STATUS_ALERT_SITE) return message.setReject("Documents by email are not switched on here.");
   let status = 0;
+  let bounce = "";
   try {
     const response = await serve(
       new Request(`${env.STATUS_ALERT_SITE}/api/${kind}/email`, {
@@ -63,9 +75,12 @@ export async function handleBillsEmail(message, env, serve, fetchImpl = fetch) {
       }),
     );
     status = response.status;
-    console.log(`${kind}-email: ${key ?? host} ${status} ${(await response.text()).slice(0, 200)}`);
+    const text = await response.text();
+    console.log(`${kind}-email: ${key ?? host} ${status} ${text.slice(0, 200)}`);
+    bounce = bounceFrom(status, text);
   } catch (err) {
     console.error(`${kind}-email: ${key ?? host} not delivered: ${err?.message ?? err}`);
   }
-  if (status < 200 || status >= 300) message.setReject(`The ${what} could not be filed just now. Please send it again in a few minutes.`);
+  // 2xx covers held as well as filed (#emhld): the app has the file, so the sender is told nothing.
+  if (status < 200 || status >= 300) message.setReject(bounce || `The ${what} could not be filed just now. Please send it again in a few minutes.`);
 }

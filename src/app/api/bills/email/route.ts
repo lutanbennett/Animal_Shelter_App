@@ -7,6 +7,8 @@ import { getDriveClient, ensureBillsFolder, uploadImageToFolder } from "@/lib/go
 import { billAttachmentDate, billNameDate, billFolderPath, postedBillDate } from "@/lib/bills/date-precision";
 import { checkFileSignature } from "@/lib/uploads/file-signature";
 import { MAX_UPLOAD_BYTES } from "@/lib/uploads/limits";
+import { holdable, holdAttachment, isHeld, markConnected } from "@/lib/holding/email-holding";
+import { bounceReason, fileOrHold, type Refusal } from "@/lib/holding/hold-file";
 import { todayIso } from "@/lib/format";
 import { isInlineNoise, refusalReason } from "@/lib/bills/email-intake";
 import { authenticatedDomains, checkSender, trustedAuthResults } from "@/lib/bills/sender-check";
@@ -17,6 +19,8 @@ import { authenticatedDomains, checkSender, trustedAuthResults } from "@/lib/bil
  * Each acceptable attachment becomes ONE card in the Bills inbox, source "email", sender and date recorded. IT CREATES NO BILL.
  * A card whose SIGNED domain is one a supplier records arrives with that supplier filled in (#vmail t4); the rest are held apart.
  * A message that files nothing leaves a row in bills_email_refusals, shown on the Bills page to holders of bills.all.
+ * While the shelter's Drive is DISCONNECTED (not never connected) the file is held in the platform's Drive and the email accepted
+ * (#emhld t2, src/lib/holding/); past the 7 days or the cap it answers 422 with the reason the Worker puts in the bounce.
  * Bearer-authenticated with the service-role key (the staged-sweep shape); the proxy lets this path through signed out.
  */
 export const dynamic = "force-dynamic";
@@ -63,6 +67,8 @@ export async function POST(request: Request) {
   const refused: string[] = [];
   let filed = 0;
   let already = 0;
+  let held = 0;
+  let refusal: Refusal | null = null;
   let n = 0;
 
   // The sender, from what the receiving server verified, never from From.
@@ -91,53 +97,69 @@ export async function POST(request: Request) {
     }
     const key = `${messageId}#${n}`;
     const { data: existing } = await db.from("bills_inbox").select("id").eq("shelter_id", shelterId).eq("email_message_id", key).limit(1);
-    if (existing?.length) {
+    if (existing?.length || (await isHeld(db, shelterId, "bills", key))) {
       already += 1;
       continue;
     }
-    const { data: card, error: cardError } = await db
-      .from("bills_inbox")
-      .insert({ shelter_id: shelterId, source: "email", email_from: from, email_subject: subject, email_received_at: received, email_message_id: key, supplier_id: sender.supplierId, email_sender_check: sender.check, email_auth_results: clip(authResults, 2000) })
-      .select("id")
-      .single();
-    if (cardError || !card) {
-      console.error(`bills-email: card not made: ${cardError?.message}`);
-      return Response.json({ error: "card_not_made" }, { status: 500, headers: NO_STORE });
-    }
-    try {
-      const drive = getDriveClient();
-      const folderId = await ensureBillsFolder(drive, billFolderPath(billDate));
-      const fileName = uploadFileName({ type: "Bill", originalName: name, ...billNameDate(billDate) });
-      const driveFileId = await uploadImageToFolder(drive, folderId, { name: fileName, mimeType, content: file });
-      const { error } = await db.from("attachments").insert({
-        owner_type: "bill_inbox",
-        owner_id: card.id,
-        drive_file_id: driveFileId,
-        file_name: fileName,
-        date_taken: billAttachmentDate(billDate),
-        uploaded_by: null,
-      });
-      if (error) {
-        try {
-          await drive.deleteFile(driveFileId);
-        } catch {
-          // best effort
+    // A card is made first and removed again if the file does not reach the shelter's Drive.
+    const fileIt = async () => {
+      const { data: card, error: cardError } = await db
+        .from("bills_inbox")
+        .insert({ shelter_id: shelterId, source: "email", email_from: from, email_subject: subject, email_received_at: received, email_message_id: key, supplier_id: sender.supplierId, email_sender_check: sender.check, email_auth_results: clip(authResults, 2000) })
+        .select("id")
+        .single();
+      if (cardError || !card) throw new Error(`card not made: ${cardError?.message}`);
+      try {
+        const drive = getDriveClient();
+        const folderId = await ensureBillsFolder(drive, billFolderPath(billDate));
+        const fileName = uploadFileName({ type: "Bill", originalName: name, ...billNameDate(billDate) });
+        const driveFileId = await uploadImageToFolder(drive, folderId, { name: fileName, mimeType, content: file });
+        const { error } = await db.from("attachments").insert({
+          owner_type: "bill_inbox",
+          owner_id: card.id,
+          drive_file_id: driveFileId,
+          file_name: fileName,
+          date_taken: billAttachmentDate(billDate),
+          uploaded_by: null,
+        });
+        if (error) {
+          try {
+            await drive.deleteFile(driveFileId);
+          } catch {
+            // best effort
+          }
+          throw new Error(error.message);
         }
-        throw new Error(error.message);
+      } catch (err) {
+        await db.from("bills_inbox").delete().eq("id", card.id);
+        throw err;
       }
-      filed += 1;
+    };
+    try {
+      const result = await fileOrHold(fileIt, holdable, () => holdAttachment(db, { inbox: "bills", shelterId, from, to: envTo, subject }, { messageKey: key, name, mimeType, content: file, size: bytes.length }));
+      if (result === "filed") {
+        filed += 1;
+        await markConnected(db, shelterId);
+      } else if (result === "held") held += 1;
+      else if (result === "already") already += 1;
+      else refusal = result;
     } catch (err) {
-      await db.from("bills_inbox").delete().eq("id", card.id);
       console.error(`bills-email: filing failed: ${(err as Error).message}`);
       return Response.json({ error: "filing_failed" }, { status: 500, headers: NO_STORE });
     }
+    if (refusal) break;
   }
 
-  const reason = refusalReason(filed + already, refused, attachments.length);
+  if (refusal) {
+    const bounce = bounceReason(refusal, "invoice", filed + held + already);
+    await db.from("bills_email_refusals").insert({ shelter_id: shelterId, email_from: from, email_to: envTo, email_subject: subject, size_bytes: rawBytes.length, reason: bounce });
+    return Response.json({ error: "holding_refused", bounce }, { status: 422, headers: NO_STORE });
+  }
+  const reason = refusalReason(filed + held + already, refused, attachments.length);
   if (reason || refused.length) {
     await db.from("bills_email_refusals").insert({ shelter_id: shelterId, email_from: from, email_to: envTo, email_subject: subject, size_bytes: rawBytes.length, reason: (reason ?? refused.join(" ")).slice(0, 1000) });
   }
-  return Response.json({ ok: true, filed, already, refused: refused.length }, { headers: NO_STORE });
+  return Response.json({ ok: true, filed, held, already, refused: refused.length }, { headers: NO_STORE });
 }
 
 function toBytes(c: ArrayBuffer | Uint8Array | string): Uint8Array {
