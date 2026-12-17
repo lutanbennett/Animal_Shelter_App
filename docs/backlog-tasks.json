@@ -905,9 +905,10 @@
   },
   {
    "id": "t4",
-   "text": "After 0518 reaches UAT and production with a release, run apply-migrations --backfill-checksums once on each so their old rows are checked too (the release manager adds it to the release steps)",
-   "state": "event",
-   "since": "2026-12-11"
+   "text": "Run apply-migrations --backfill-checksums once on UAT and once on production, so the 519 rows applied before 0518 are checked too",
+   "state": "buildable",
+   "since": "2026-12-17",
+   "detail": "THE WAIT IS OVER, MEASURED 2026-12-17: 0518 is applied on BOTH (545 applied on uat and on production), and both --status runs end by printing the backfill command themselves - 519 applied rows on each have no checksum and so cannot be checked. It writes to schema_migrations on production, so it is a stream's run and not the backlog manager's."
   }
  ],
  "pjdat": [
@@ -2176,10 +2177,10 @@
   },
   {
    "id": "t9",
-   "text": "0539 reaches UAT with the next UAT deploy of a released main, so Expenses loads there on the real year",
-   "state": "event",
-   "since": "2026-12-14",
-   "detail": "expense_report was fixed in 0539 (#expac t7, docs/decisions/2026-12-14-expense-report-fix.md): 6,040 ms to 70 ms on UAT volume, measured in a rolled-back transaction on UAT. It was applied to dev only, by brief: UAT takes it with its next deploy, which is the release that carries this PR. Done when expense_report on UAT holds visit_invoice in its body and Management, Expenses loads there."
+   "text": "Check on UAT that expense_report holds visit_invoice and that Management, Expenses loads on the real year - 0539 is applied there",
+   "state": "buildable",
+   "since": "2026-12-17",
+   "detail": "expense_report was fixed in 0539 (#expac t7, docs/decisions/2026-12-14-expense-report-fix.md): 6,040 ms to 70 ms on UAT volume, measured in a rolled-back transaction on UAT. It was applied to dev only, by brief: UAT takes it with its next deploy, which is the release that carries this PR. Done when expense_report on UAT holds visit_invoice in its body and Management, Expenses loads there. THE WAIT IS OVER, MEASURED 2026-12-17: apply-migrations --status --env uat reports 545 applied, so 0539 is live on UAT and nothing is waiting for a deploy. What is left is the check this task always described, and it is a read: open Expenses on UAT against the 977-bill year. Confirming it also unblocks t6, his own look on a phone, which has had nowhere to run since 2026-12-13."
   },
   {
    "id": "t6",
