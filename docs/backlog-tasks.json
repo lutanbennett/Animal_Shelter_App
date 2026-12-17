@@ -9,26 +9,24 @@
   },
   {
    "id": "t2",
-   "state": "buildable",
    "since": "2026-12-12",
    "text": "Settle what the fuller report shows - a choice, not a wait",
-   "detail": "Nobody has ever said what 'fuller' means, and the Director was already asked in November and answered that nothing else tax-shaped was outstanding, so this is Lutan's call about what he wants to see. THREE OPTIONS, shortest first. (a) A TAX PACK: expenses by type for a chosen period with every receipt linked, beside the list of donation receipts issued in the same period - RECOMMENDED, because it is what an accountant asked for, it reuses the screen and the export that already exist, and it needs one new activity rather than a new model. (b) A PERIOD SUMMARY: money in (donations, and shop income once that is captured) set against expenses by type, which is the P&L shape an accountant would recognise but depends on income the app does not yet record. (c) Both, (a) first. Also decide here whether the card opens the bills and purchasing screens read-only or only the reports; the narrower start is safer and can be widened. SEE ALSO t5, ADDED 2026-12-13: Lutan's chart design for this report is a second question for the same sitting. Raise them together, and ask this one from its three options as written - do not widen it into the chart's open design, which he has said is not a single-line answer."
+   "detail": "ANSWERED BY LUTAN 2026-12-17: option (a), THE TAX PACK - expenses by type for a chosen period with every receipt linked, beside the donation receipts issued in the same period. The card opens the reports only, not the bills or purchasing screens; widen later if he asks. The period summary is not in scope.",
+   "done": "2026-12-17"
   },
   {
    "id": "t3",
-   "state": "buildable",
    "since": "2026-12-12",
-   "blockedBy": "00e3u.t2",
    "text": "The report and its levelled read activity, shipping together with the card that opens it",
-   "detail": "reports.finance does not exist (checked 2026-12-12 against the migrations and src/): create it as a LEVELLED activity read at 'read', beside reports.expenses and reports.cashflow. Do not add a read level to donation.receipt, bills.utilities, bills.general or bills.sites - they are yes/no and widening them widens the issue-and-edit screens. Read the LIVE database for stock.purchasing's level before relying on it: the migrations show both 'read' (0263:221) and bare (0284:167). The card ships in this same piece of work, never ahead of it, because a card that grants nothing draws a tile that leads nowhere. Honour the four data facts in the item - invoice date, fixed_outgoings is a forecast, untyped bills are absent so print the waiting count, and never double-count a headerless stock line."
+   "detail": "reports.finance does not exist (checked 2026-12-12 against the migrations and src/): create it as a LEVELLED activity read at 'read', beside reports.expenses and reports.cashflow. Do not add a read level to donation.receipt, bills.utilities, bills.general or bills.sites - they are yes/no and widening them widens the issue-and-edit screens. Read the LIVE database for stock.purchasing's level before relying on it: the migrations show both 'read' (0263:221) and bare (0284:167). The card ships in this same piece of work, never ahead of it, because a card that grants nothing draws a tile that leads nowhere. Honour the four data facts in the item - invoice date, fixed_outgoings is a forecast, untyped bills are absent so print the waiting count, and never double-count a headerless stock line.",
+   "done": "2026-12-17"
   },
   {
    "id": "t4",
-   "state": "buildable",
    "since": "2026-12-12",
-   "blockedBy": "00e3u.t2",
    "text": "The accountant's read of issued donation receipts as a period list",
-   "detail": "Today a receipt is one PDF at a time (src/app/management/donations/receipts/[id]/pdf/route.ts, asking the yes/no donation.receipt) and there is no way to get a period's receipts as a set. The read an accountant gets must be SEPARATE from the yes/no activity that issues one, or the card hands them the power to issue receipts. Coordinate with #99zuk, which owns donation receipts and the Thai e-Donation shape and has been in build since 2026-11-15: if it has already built a list, this task is to open it to the accountant's activity rather than to build a second one."
+   "detail": "Today a receipt is one PDF at a time (src/app/management/donations/receipts/[id]/pdf/route.ts, asking the yes/no donation.receipt) and there is no way to get a period's receipts as a set. The read an accountant gets must be SEPARATE from the yes/no activity that issues one, or the card hands them the power to issue receipts. Coordinate with #99zuk, which owns donation receipts and the Thai e-Donation shape and has been in build since 2026-11-15: if it has already built a list, this task is to open it to the accountant's activity rather than to build a second one.",
+   "done": "2026-12-17"
   },
   {
    "id": "t5",
