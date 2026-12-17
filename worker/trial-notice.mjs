@@ -9,7 +9,9 @@
 // each job reported "skipped" (which counts as healthy). Here:
 //   * nothing due           -> "200 none due; N trial(s) open, next ends <date>"  (ok: it says it looked and what it saw)
 //   * due and mailed        -> "200 notified ..."
-//   * due and NOT mailed    -> "failed, ..." naming the shelters and why (mail off, no recipient, send refused). A failed
+//   * due, mailless here    -> "skipped, none to notify here ..." ONLY where there is neither a RELEASE_MAIL_ENV label nor a
+//                              RELEASE_MAIL binding (test, on purpose; #trxpy). Nothing is recorded as sent.
+//   * due and NOT mailed    -> "failed, ..." naming the shelters and why (mail misconfigured, no recipient, send refused). A failed
 //                              run is recorded (0408), turns the System status "Scheduled jobs" tile red, and is retried
 //                              every tick until it sends.
 // It does not depend on STATUS_ALERT_SITE: it reads the database and sends through this Worker's own RELEASE_MAIL binding.
@@ -45,6 +47,10 @@ export async function runTrialNotice(env, { fetchImpl = fetch, now = new Date() 
     }
     const keys = due.map((t) => t.key).join(", ");
 
+    // Mailless on purpose (test): no label AND no binding. Half a mail setup, or a mistyped label, is a fault and still fails.
+    if (!env.RELEASE_MAIL_ENV && !env.RELEASE_MAIL) {
+      return `trial-expiry: skipped, none to notify here (this environment sends no mail); ${due.length} trial(s) past their end date`;
+    }
     const off = releaseMailOffReason(env);
     if (off) return `trial-expiry: failed, ${due.length} trial(s) past their end date NOT notified (${keys}): mail is off here, ${off}`;
 
