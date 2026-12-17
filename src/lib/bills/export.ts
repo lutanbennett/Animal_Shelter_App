@@ -30,10 +30,10 @@ const HEADER = ["Date", "Date known to", "Parent type", "Type", "Recorded as", "
 
 const money = (n: number | null) => (n === null ? "" : n.toFixed(2));
 
-/** `withSupplier` and `withSlip` add columns at the end, so the columns before them keep their places. */
-export function billsCsv(lines: BillLine[], { withSupplier = false, withSlip = false } = {}): string {
+/** `withSupplier`, `withSlip` and `links` (receipt links, the tax pack) add columns at the end, so the columns before them keep their places. */
+export function billsCsv(lines: BillLine[], { withSupplier = false, withSlip = false, links }: { withSupplier?: boolean; withSlip?: boolean; links?: (line: BillLine) => string } = {}): string {
   return toCsv([
-    [...HEADER, ...(withSupplier ? ["Supplier", "VAT (THB)"] : []), ...(withSlip ? ["Payment slip"] : [])],
+    [...HEADER, ...(withSupplier ? ["Supplier", "VAT (THB)"] : []), ...(withSlip ? ["Payment slip"] : []), ...(links ? ["Receipt links"] : [])],
     ...lines.map((l) => [
       l.date,
       l.datePrecision,
@@ -47,6 +47,7 @@ export function billsCsv(lines: BillLine[], { withSupplier = false, withSlip = f
       l.note,
       ...(withSupplier ? [l.supplier ?? "", money(l.vat ?? null)] : []),
       ...(withSlip ? [l.paymentSlip == null ? "" : l.paymentSlip ? "yes" : "no"] : []),
+      ...(links ? [links(l)] : []),
     ]),
   ]);
 }

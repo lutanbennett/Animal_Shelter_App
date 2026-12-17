@@ -503,6 +503,16 @@ export const ROUTES: readonly RouteEntry[] = [
     menu: false,
   },
   {
+    // The accountant's tax pack (0557, #00e3u). Card tax_pack. It has no control that writes.
+    path: "/management/tax-pack",
+    activity: "reports.finance",
+    level: "read",
+    icon: Coins,
+    label: (t) => t.nav.taxPack,
+    device: "any",
+    menu: false,
+  },
+  {
     path: "/management/expenses",
     activity: "reports.expenses",
     // Read opens the page (0317); the page has no control that writes.
