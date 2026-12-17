@@ -37,6 +37,7 @@ type Bill = {
   supplier_id: string | null;
   supplier_location_id: string | null;
   no_name_on_receipt: boolean;
+  is_closing_entry: boolean;
   bill_date: string | null;
   bill_period: string | null;
   date_precision: string;
@@ -72,7 +73,7 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
   let billsQuery = supabase
     .from("bills")
     .select(
-      "id, supplier_id, supplier_location_id, no_name_on_receipt, bill_date, bill_period, date_precision, amount, vat_amount, note, voided_at, void_reason, duplicate_of, correction_reason, paid_by_contact_id, paid_by_user_id, bill_lines!bill_lines_bill_fkey(id, position, kind_id, description, amount, vat_applicable, vat_amount, vat_is_typed, is_unallocated, premises_id, account_id, covers_month, stock_receipt_id, maintenance_id, resident_id, clinic_visit_id, deposit_bill_id)",
+      "id, supplier_id, supplier_location_id, no_name_on_receipt, bill_date, bill_period, date_precision, amount, vat_amount, note, voided_at, void_reason, duplicate_of, correction_reason, is_closing_entry, paid_by_contact_id, paid_by_user_id, bill_lines!bill_lines_bill_fkey(id, position, kind_id, description, amount, vat_applicable, vat_amount, vat_is_typed, is_unallocated, premises_id, account_id, covers_month, stock_receipt_id, maintenance_id, resident_id, clinic_visit_id, deposit_bill_id)",
     )
     .order("bill_date", { ascending: false, nullsFirst: false })
     .order("created_at", { ascending: false })
@@ -133,7 +134,9 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
     }
   }
   const pagesText = (x: Bill) =>
-    photos.has(x.id)
+    x.is_closing_entry
+      ? t.management.expenses.closingEntry
+      : photos.has(x.id)
       ? t.bills.general.pages(photos.get(x.id)!.length)
       : visitPhotos.has(x.id)
         ? t.bills.general.pagesOnVisit(visitPhotos.get(x.id)!.length)

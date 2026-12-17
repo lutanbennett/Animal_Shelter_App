@@ -6,6 +6,7 @@ import { formatBahtExact, formatDate, todayIso } from "@/lib/format";
 import { driveImageUrl } from "@/lib/google/drive-client";
 import { requirePermission } from "@/lib/permissions/require";
 import { can } from "@/lib/permissions/can";
+import { CloseDeposit } from "./CloseDeposit";
 
 type OpenDeposit = {
   bill_id: string;
@@ -20,7 +21,7 @@ type OpenDeposit = {
 };
 
 /**
- * /management/expenses/deposits — deposits not yet settled (#bdpst t4). Read only, opened by the same activity as Expenses.
+ * /management/expenses/deposits — deposits not yet settled (#bdpst t4). Its one control is Close deposit (t10). Opened by the same activity as Expenses.
  * open_deposits() asks reports.expenses itself. Links into Bills are drawn only for a login that can open Bills (bills.all).
  */
 export default async function OpenDepositsPage() {
@@ -32,6 +33,13 @@ export default async function OpenDepositsPage() {
   const rows = (data ?? []) as OpenDeposit[];
   const bills = can(perms, "bills.all");
   const today = Date.parse(todayIso());
+  // close_deposit() (0554) asks bills.deposit_close, so the control asks the same.
+  const canClose = can(perms, "bills.deposit_close");
+  const kindsResult = canClose ? await supabase.rpc("deposit_close_kinds") : null;
+  const kinds = ((kindsResult?.data ?? []) as { id: string; label: string; parent_label: string | null }[]).map((k) => ({
+    id: k.id,
+    label: k.parent_label ? `${k.parent_label}: ${k.label}` : k.label,
+  }));
   const age = (date: string | null) => (date ? c.days(Math.round((today - Date.parse(date)) / 86_400_000)) : "");
   const dateText = (date: string | null, period: string | null = null) => (date ? formatDate(date, locale) : (period ?? c.noDate));
   const billLink = (id: string, label: string) =>
@@ -50,6 +58,7 @@ export default async function OpenDepositsPage() {
         <h1 className="text-2xl font-semibold text-foreground">{c.title}</h1>
         <p className="text-sm text-muted">{c.subtitle}</p>
       </div>
+      {kindsResult?.error && <p className="text-sm text-danger">{kindsResult.error.message}</p>}
       {error ? (
         <p className="text-sm text-danger">
           {c.couldntLoad}: {error.message}
@@ -71,6 +80,7 @@ export default async function OpenDepositsPage() {
                   <th className="py-1 pr-3 text-right font-normal">{c.amount}</th>
                   <th className="py-1 pr-3 text-right font-normal">{c.settled}</th>
                   <th className="py-1 text-right font-normal">{c.balance}</th>
+                  {canClose && <th className="py-1 pl-3 font-normal" />}
                 </tr>
               </thead>
               <tbody>
@@ -100,6 +110,11 @@ export default async function OpenDepositsPage() {
                       </span>
                     </td>
                     <td className="py-1 text-right whitespace-nowrap tabular-nums font-medium">{formatBahtExact(Number(r.balance), locale)}</td>
+                    {canClose && (
+                      <td className="py-1 pl-3 text-right">
+                        {Number(r.balance) > 0 && <CloseDeposit billId={r.bill_id} balance={Number(r.balance)} kinds={kinds} />}
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>

@@ -142,8 +142,12 @@ export default async function ExpensesPage(props: PageProps<"/management/expense
   const groups = groupExpenses(lines, view === "supplier" ? ["type", "supplier", "month"] : view === "type" ? ["type", "month"] : ["month", "type"]);
   const monthLabel = (m: string) => formatMonth(`${m}-01`, locale, true);
 
+  // A closing entry (0554) has no receipt on purpose, so it says what it is instead of "no receipt".
+  const closing = new Set(((await supabase.rpc("closing_entry_ids")).data ?? []) as string[]);
   const receiptCell = (r: ExpenseRow) =>
-    r.source === "clinic_visit" ? (
+    closing.has(r.bill_id) ? (
+      <span className="text-muted">{c.closingEntry}</span>
+    ) : r.source === "clinic_visit" ? (
       <span className="text-muted">{c.onVisitRecord}</span>
     ) : r.receipt_file_id ? (
       <span className="flex items-center gap-2">

@@ -126,6 +126,8 @@ export const ACTIVITIES = [
   { key: "medical.triage", kind: "yesno", area: "medical", sort: 106, requires: [], probes: [] },
   // 0553 (#stexp): see what people are owed for bills they paid, and repay them. Card repay_people.
   { key: "bills.reimburse", kind: "yesno", area: "maintenance", sort: 107, requires: [], probes: [] },
+  // 0554 (#bdpst): close a deposit that will never settle. Card close_deposits.
+  { key: "bills.deposit_close", kind: "yesno", area: "maintenance", sort: 108, requires: [], probes: [] },
   // 0520 (#bedit): change or void a filed bill. The update policy on bills asks it besides bills.all.
   { key: "bills.correct", kind: "yesno", area: "maintenance", sort: 99, requires: [], probes: [] },
   // 0312: run a fundraising event (its own table, apart from appeals and projects). Sort 79, after 78, for the reason above.

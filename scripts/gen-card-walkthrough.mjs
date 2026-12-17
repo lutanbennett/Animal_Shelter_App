@@ -18,6 +18,7 @@ import { loadCards } from "./lib/load-cards.mjs";
 // Where a write shows up. Only activities whose read-back is certain from the app's own wording are listed;
 // the check fails if a key here is not in the catalogue.
 export const READBACK = {
+  "bills.deposit_close": "on /management/expenses/deposits press Close deposit, choose a type, type a reason and confirm: the row leaves the list, and /management/expenses shows the amount under that type, marked Closing entry, with the same total",
   "bills.correct": "on /bills/list press Change on a bill, save with a reason, and the bill shows the new figure with \"Changed: <reason>\" under it; press Void on another and it greys out with \"Voided: <reason>\" and stops counting in /management/expenses",
   "stock.count": "type a count, tap Save, then Review and save and Save 1 count; the same /stocktake page then reads \"Last count <n> ... counted today\" on that item. A stocktake has no free-text name, so the walk- label cannot be used. The stock figure and history on /management/medications is where it should also show, but a card-only login is refused there (answered 2026-10-23)",
   "stock.purchasing": "nothing is written: the page is a shopping list for 1 week, 2 weeks or 1 month, with Print and Download CSV, and the app does not place the order. Confirm it lists what is short and names the items never counted. It can take about a minute to appear on first load (answered 2026-10-23)",

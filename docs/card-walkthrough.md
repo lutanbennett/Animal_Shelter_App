@@ -11,7 +11,7 @@ Make the login (dev project only; it never prints the password; `--remove` delet
 node scripts/dev-signin.mjs --cards <card key> --port <your port>
 ```
 
-77 cards. A step marked **TODO** is a named gap, not a step: the catalogue does not say what the job is, so the person running that group answers the question first.
+78 cards. A step marked **TODO** is a named gap, not a step: the catalogue does not say what the job is, so the person running that group answers the question first.
 
 ## Administer Medication (`administer_medication`)
 
@@ -901,6 +901,18 @@ Result: pending
 1. Open `/bills/list`: it loads.
 2. **Do:** Correcting and voiding bills. Use a disposable record named `walk-correct_bills`. **Read-back:** on /bills/list press Change on a bill, save with a reason, and the bill shows the new figure with "Changed: <reason>" under it; press Void on another and it greys out with "Voided: <reason>" and stops counting in /management/expenses.
 3. **TODO:** See and enter every kind of bill. Do it on a disposable record named `walk-correct_bills`. Question: where should this write show afterwards (which page, which row)?
+4. **Refused:** open `/operations/medication-list` (the page of **Administer Medication**, which this login does not hold). Expect a refusal or redirect, not the page.
+
+Result: pending
+
+## Close deposits (`close_deposits`)
+
+- Opens: `/management/expenses`
+
+0. Sign in with `--cards close_deposits`. The home screen shows the **Close deposits** tile (or the tile of a card that includes it).
+1. Open `/management/expenses`: it loads.
+2. **Do:** Closing deposits that will not settle. Use a disposable record named `walk-close_deposits`. **Read-back:** on /management/expenses/deposits press Close deposit, choose a type, type a reason and confirm: the row leaves the list, and /management/expenses shows the amount under that type, marked Closing entry, with the same total.
+3. **See:** Expense report (by type and month, with receipts) (read only). Confirm it is visible, and that no add, edit or save control is offered for it.
 4. **Refused:** open `/operations/medication-list` (the page of **Administer Medication**, which this login does not hold). Expect a refusal or redirect, not the page.
 
 Result: pending
