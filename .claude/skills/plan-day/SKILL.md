@@ -34,7 +34,7 @@ everything after them, and is lettered so it cannot be confused with this file's
   the agreement and you do not ask twice. Otherwise step 6's single `AskUserQuestion` comes first, and
   (a) waits for it.
 - **(a)** `worktree.mjs new` for every stream in the batch.
-- **(b)** Every `.brief.md` written.
+- **(b)** Every `.brief.md` written. **If writing a brief shows a stream needs a migration the question did not say it needs** (a SQL function counts), **stop: do not queue it behind another and do not write "Lutan chose".** Swap it out or put it back to him. His approval covers only what the plan SAID (2026-12-17).
 - **(c)** `node scripts/worktree.mjs streams`, **the moment the last brief is written and before any
   other tool call.**
 - **(d)** **THE LIST — AND THEN END YOUR TURN. THE LIST IS A TURN BOUNDARY, NOT A PARAGRAPH
@@ -348,8 +348,8 @@ Per candidate:
    its brief; if its deliverable IS the measurement, move one. **Intersect the actual file lists before
    moving anything** — a shared directory is not a collision, a shared file is.
 3. **State a migration expectation; never present it as a reservation.** The number is settled at COMMIT time by
-   `check-migration-numbers.mjs`; CI failed two sibling migration PRs on 2026-11-25, so **never two in one batch** (the second waits, then syncs; see CLAUDE.md); a planner does not own the slot (sessions outside the plan take
-   numbers, and a `migration=none` stream took `0364` the same day). Prefer one migration-carrying stream per batch, and
+   `check-migration-numbers.mjs`; CI failed two sibling migration PRs on 2026-11-25, so **UNDER NO CIRCUMSTANCES more than one migration-carrying stream in a batch: no exceptions, no queueing, not even with his agreement to a plan that did not say so** (Lutan, 2026-12-17: *"ONLY ever have one migration per batch"*; `worktree.mjs streams` exits 1 and prints MORE THAN ONE MIGRATION when two briefs carry one); a planner does not own the slot (sessions outside the plan take
+   numbers, and a `migration=none` stream took `0364` the same day). Exactly one migration-carrying stream per batch, at most, and
    where an open question of his could need schema, write the brief as "expected none, may need one".
 4. **Schema-first items span adjacent batches** — schema in batch N, app in N+1, never together.
    **The exception is structural: a NEW CARD cannot be split**, because `check-cards-count` asserts an
