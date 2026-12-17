@@ -2429,6 +2429,22 @@ const manual: Manual = {
           ],
         },
         {
+          id: "tax-pack",
+          title: "The tax pack",
+          activity: "reports.finance",
+          activityLevel: "read",
+          path: "Management → Tax pack",
+          intro:
+            "For an outside accountant: the expenses of the months you choose, by type, with every receipt, beside the donation receipts issued in the same months. A login holding only the Tax pack card can read it, the Expense report and the receipts, and cannot change anything.",
+          steps: [
+            "Open Tax pack from the Tax pack tile. Choose From month and To month and press Show. It opens on this year up to this month.",
+            "Expenses are dated by the date printed on the bill. Each type opens to its bills, each with every receipt photo filed on it. A bill dated only to a month says so. Bills dated only to a year, or with an unreadable date, are named above the list and are in no total.",
+            "The note at the top says how many bills are still waiting to be filed. They are in no figure, so file them before sending the pack.",
+            "Donation receipts issued lists every receipt issued in those months; tap a number to open the receipt. A voided receipt is shown with its reason and is not added into the total.",
+            "The two Download buttons save the expenses and the donation receipts as spreadsheets (CSV), with a link for each receipt. The links open only for someone signed in with access.",
+          ],
+        },
+        {
           id: "translations",
           title: "Translating",
           activity: "translations.manage",

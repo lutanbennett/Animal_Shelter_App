@@ -29,6 +29,16 @@ export function assertSelectOnly(name, sql) {
   if (hit) throw new Error(`check "${name}": contains "${hit[0]}"`);
 }
 
+/** Per column of the live view definition (as pg_get_viewdef deparses it): masked by text_approval, served plain, or unrecognised. */
+export function textMaskState(def) {
+  const state = (guarded, plain) => (guarded.test(def) ? "masked" : plain.test(def) ? "NOT MASKED" : "UNRECOGNISED - read the definition");
+  return {
+    bio: state(/text_approval = 'public_ok'[^,]*?THEN (?:r\.)?bio\b/, /\br\.bio,/),
+    temperament_notes: state(/text_approval = 'public_ok'[^,]*?THEN (?:r\.)?temperament_notes\b/, /\br\.temperament_notes,/),
+    translations: state(/text_approval = 'public_ok'[^,]*?THEN private\.approved_translations\(/, /,\s*private\.approved_translations\([^)]*\) AS translations/),
+  };
+}
+
 export function cronVerdict(r) {
   const stale = (t) => !t || Date.now() - new Date(t).getTime() > 45 * 60 * 1000;
   if (!r.beat_last) return stale(r.alerts_last_cron) ? "no heartbeat yet (not deployed, or the trigger is not firing): not proven either way" : "healthy";
@@ -879,6 +889,41 @@ export const CHECKS = {
         : `${r.others_open} OPEN row(s) belong to a shelter other than this host's. Before 0522 the Translations screen listed every one of them and each failed to save.`,
     ],
     failed: (r) => r.others_open > 0,
+  },
+  // Added for #tapvw t1. 0343 masked the free text in public_resident_cards unless text_approval = 'public_ok'; 0391 restated
+  // 0342's definition (no mask) and 0512 carried it forward. This reads the LIVE definition rather than trusting the files.
+  "tapvw-text-mask": {
+    asks: "Does the live public_resident_cards view still hide bio, temperament_notes and their translations when a resident's text is private_only, and how many residents are private_only? Counts only, no names. Read-only.",
+    sql: `select json_build_object(
+        'definition', pg_get_viewdef('public.public_resident_cards'::regclass, true),
+        'residents', (select count(*) from residents),
+        'private_only', (select count(*) from residents where text_approval = 'private_only'),
+        'private_with_text', (select count(*) from residents where text_approval = 'private_only'
+            and (nullif(btrim(bio), '') is not null or nullif(btrim(temperament_notes), '') is not null)))`,
+    render: (r) => {
+      const m = textMaskState(r.definition);
+      return [
+        ...Object.entries(m).map(([col, state]) => `${col}: ${state}`),
+        `${r.private_only} of ${r.residents} resident(s) are private_only; ${r.private_with_text} of them have a bio or temperament note.`,
+      ];
+    },
+    failed: (r) => Object.values(textMaskState(r.definition)).some((v) => v !== "masked"),
+  },
+  // Added for #rmxrl t2. roles.key is unique per shelter (0387), so one key may be held by several shelters.
+  "role-keys-shared": {
+    asks: "How many distinct role keys exist, and how many are held by more than one shelter (retired roles included)? Role keys and counts only. Admin is decided by roles.is_admin, not by its key, so a shared Admin key is marked is_admin. A measurement, not a fault. Read-only.",
+    sql: `with k as (
+          select key, count(distinct shelter_id) as shelters, bool_or(is_admin) as is_admin from roles group by key)
+        select json_build_object(
+          'shelters', (select count(*) from shelters),
+          'distinct_keys', (select count(*) from k),
+          'shared', coalesce((select json_agg(json_build_object('key', key, 'shelters', shelters, 'is_admin', is_admin) order by key)
+                                from k where shelters > 1), '[]'::json))`,
+    render: (r) => [
+      `${r.distinct_keys} distinct role key(s) across ${r.shelters} shelter(s); ${r.shared.length} held by more than one shelter.`,
+      ...r.shared.map((x) => `   ${x.key}: ${x.shelters} shelters${x.is_admin ? " (is_admin)" : ""}`),
+    ],
+    failed: () => false,
   },
 };
 

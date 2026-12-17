@@ -15,18 +15,14 @@
    "done": "2026-12-17"
   },
   {
-   "id": "t3",
-   "state": "buildable",
-   "since": "2026-12-12",
-   "text": "The report and its levelled read activity, shipping together with the card that opens it",
-   "detail": "reports.finance does not exist (checked 2026-12-12 against the migrations and src/): create it as a LEVELLED activity read at 'read', beside reports.expenses and reports.cashflow. Do not add a read level to donation.receipt, bills.utilities, bills.general or bills.sites - they are yes/no and widening them widens the issue-and-edit screens. Read the LIVE database for stock.purchasing's level before relying on it: the migrations show both 'read' (0263:221) and bare (0284:167). The card ships in this same piece of work, never ahead of it, because a card that grants nothing draws a tile that leads nowhere. Honour the four data facts in the item - invoice date, fixed_outgoings is a forecast, untyped bills are absent so print the waiting count, and never double-count a headerless stock line. FIRST ATTEMPT ABANDONED 2026-12-17 at Lutan's instruction (PR #2452, closed; its 0557/0558 reverted from dev): CI failed for over an hour on reports.finance's kind - check-cards wanted kind level, the stream set readonly. Settle that kind before writing the migration. Plan it in a batch with NO other migration-carrying stream (Lutan, 2026-12-17)."
+    "id": "t3",
+    "text": "The report and its levelled read activity, shipping together with the card that opens it",
+    "done": "2026-12-17"
   },
   {
-   "id": "t4",
-   "state": "buildable",
-   "since": "2026-12-12",
-   "text": "The accountant's read of issued donation receipts as a period list",
-   "detail": "Today a receipt is one PDF at a time (src/app/management/donations/receipts/[id]/pdf/route.ts, asking the yes/no donation.receipt) and there is no way to get a period's receipts as a set. The read an accountant gets must be SEPARATE from the yes/no activity that issues one, or the card hands them the power to issue receipts. Coordinate with #99zuk, which owns donation receipts and the Thai e-Donation shape and has been in build since 2026-11-15: if it has already built a list, this task is to open it to the accountant's activity rather than to build a second one."
+    "id": "t4",
+    "text": "The accountant's read of issued donation receipts as a period list",
+    "done": "2026-12-17"
   },
   {
    "id": "t5",
@@ -689,10 +685,10 @@
   },
   {
    "id": "t5",
-   "state": "lutan",
-   "text": "SAME PRESS AS #tgdom.1 - do it once, tick both. Add tg.cooperjaidee.org as a Worker route or custom domain in Cloudflare for production (MEASURED 2026-12-10: tg.cooperjaidee.org does not resolve, so this is genuinely outstanding)",
-   "detail": "Step 1 of the deploy order in docs/decisions/2026-12-10-tag-host-serves-tags.md: a *.cooperjaidee.org wildcard may already cover it. Then the Worker and app deploy (the production one is his), and only then print. Until the host answers, no printed tag can be scanned at all RE-MEASURED 2026-12-11: still does not resolve. Genuinely outstanding.",
-   "since": "2026-12-10"
+   "text": "DONE - PROVED ON PRODUCTION 2026-12-17: SAME PRESS AS #tgdom.1 - do it once, tick both. Add tg.cooperjaidee.org as a Worker route or custom domain in Cloudflare for production (MEASURED 2026-12-10: tg.cooperjaidee.org does not resolve, so this is genuinely outstanding)",
+   "detail": "Step 1 of the deploy order in docs/decisions/2026-12-10-tag-host-serves-tags.md: a *.cooperjaidee.org wildcard may already cover it. Then the Worker and app deploy (the production one is his), and only then print. Until the host answers, no printed tag can be scanned at all RE-MEASURED 2026-12-11: still does not resolve. Genuinely outstanding. PROVED 2026-12-17 against the live host: tg.cooperjaidee.org resolves to Cloudflare, answers with this app's own headers, and both real tag paths return 200 - https://tg.cooperjaidee.org/1/r/R-0042 and /1/e/E12. THE TASK ITSELF SAID 'SAME PRESS AS #tgdom.1 - do it once, tick both', and #tgdom was ticked DONE on 2026-12-14 (released 0.57.2, 'the three tag hosts answer'). Only this half was left open, so a press he had already made sat on his list for three days. t6, printing a plate and scanning it outdoors, is what is genuinely left here.",
+   "since": "2026-12-10",
+   "done": "2026-12-17"
   },
   {
    "id": "t6",
@@ -1131,7 +1127,7 @@
    "state": "buildable",
    "since": "2026-12-12",
    "text": "Run the splitter over the UAT load first, once the structure is released",
-   "detail": "HIS INSTRUCTION, 2026-12-12: 'Yes we can run it over the UAT load before we hit production after we do the structure and release it.' The 977 are ALREADY on UAT (this item's own task 24, done 2026-12-12), so there is a real body of bills to split without touching production. TWO THINGS THAT SET THE TIMING, read from scripts/deploy.mjs rather than assumed: UAT refuses unreleased release notes (its line 59), and UAT is deployed on every release (release-procedure step 6) - so the structure reaches UAT with the next release after it merges, which is what 'release it' means here, not a deploy of its own. A test or UAT deploy is Claude's to run (decided 2026-11-28), production is Lutan's. WHAT TO READ BACK, not just that it ran: how many bills got lines, how many lines each, how many lines carry an amount, and that the 156 utility bills got NONE. Then read a handful on the screen the way a person would. The figures to compare against are in the split task. UNBLOCKED 2026-12-14: t35, the UAT load, is done. BUT READ BEFORE STARTING - the load itself appears to have written split lines already: the release manager reports 356 split bills and 1,438 line rows in the table, so the splitter ran as part of load-bills.mjs rather than as a separate pass. Establish what, if anything, is left of this task before doing work twice; it may be satisfied, and the thing it actually produced is the counter discrepancy now filed as t47."
+   "detail": "HIS INSTRUCTION, 2026-12-12: 'Yes we can run it over the UAT load before we hit production after we do the structure and release it.' The 977 are ALREADY on UAT (this item's own task 24, done 2026-12-12), so there is a real body of bills to split without touching production. TWO THINGS THAT SET THE TIMING, read from scripts/deploy.mjs rather than assumed: UAT refuses unreleased release notes (its line 59), and UAT is deployed on every release (release-procedure step 6) - so the structure reaches UAT with the next release after it merges, which is what 'release it' means here, not a deploy of its own. A test or UAT deploy is Claude's to run (decided 2026-11-28), production is Lutan's. WHAT TO READ BACK, not just that it ran: how many bills got lines, how many lines each, how many lines carry an amount, and that the 156 utility bills got NONE. Then read a handful on the screen the way a person would. The figures to compare against are in the split task. UNBLOCKED 2026-12-14: t35, the UAT load, is done. BUT READ BEFORE STARTING - the load itself appears to have written split lines already: the release manager reports 356 split bills and 1,438 line rows in the table, so the splitter ran as part of load-bills.mjs rather than as a separate pass. Establish what, if anything, is left of this task before doing work twice; it may be satisfied, and the thing it actually produced is the counter discrepancy now filed as t47. DO THIS BEFORE #uatrf.t12 IS PRESSED: the refresh copies production into UAT and would remove the 977-bill load this rehearsal runs against."
   },
   {
    "id": "t26",
@@ -1424,9 +1420,10 @@
   },
   {
    "id": "t4",
-   "text": "Give the test Pi's photo cache folder back to lutan: sudo chown -R lutan:lutan /home/lutan/photo-cache-test (it is owned by root, so test never writes its disk cache)",
-   "state": "lutan",
-   "since": "2026-12-13"
+   "text": "ALREADY DONE, MEASURED 2026-12-17: Give the test Pi's photo cache folder back to lutan: sudo chown -R lutan:lutan /home/lutan/photo-cache-test (it is owned by root, so test never writes its disk cache)",
+   "since": "2026-12-13",
+   "detail": "READ ON THE PI 2026-12-17 (ssh lanna-pi-mesh, ls -ld): /home/lutan/photo-cache-test is drwxr-xr-x lutan lutan, holding 46 entries and last written 13 December. So it is not merely owned correctly - test IS writing its disk cache. Nothing was left for him to do, and the task had been pointed at him since 2026-12-13.",
+   "done": "2026-12-17"
   }
  ],
  "bbase": [
@@ -2116,7 +2113,7 @@
    "text": "Press Refresh UAT again: the Worker now carries the refresh call",
    "state": "lutan",
    "since": "2026-12-14",
-   "detail": "The fix (t11) is Worker code and does nothing until deployed. unreleased is empty, so a deploy now ships newer code still tagged v0.57.1; the release manager decides whether it waits for a cut. THE DEPLOY HALF IS DONE, 2026-12-14, by release 0.57.2 (Worker version 8a4e1938, tag v0.57.2, at 84567ec8a; all eight hosts answer 0.57.2, no drift anywhere). The Worker now carries the call added by #2390, which is the fix for the cron firing into nothing. THE SECRET WAS ALREADY THERE AND THIS DEPLOY DID NOT TOUCH IT: 24 secrets before and after, and the deploy ran without --secrets, which remains unrunnable until the auth-mail pair is settled (see t8). SO ALL THAT IS LEFT IS THE PRESS, and it is genuinely his hands: open the production console, Refresh UAT from production, and press it. The trigger fires at 7, 22, 37 and 52 past the hour, so the first tables should move within fifteen minutes rather than sitting at 'Waiting · 0 of 129' as they did this morning. Lutan stopped the stuck run earlier, so the one-live-run rule will not refuse the press. Reading what the run does is t3 and t10."
+   "detail": "The fix (t11) is Worker code and does nothing until deployed. unreleased is empty, so a deploy now ships newer code still tagged v0.57.1; the release manager decides whether it waits for a cut. THE DEPLOY HALF IS DONE, 2026-12-14, by release 0.57.2 (Worker version 8a4e1938, tag v0.57.2, at 84567ec8a; all eight hosts answer 0.57.2, no drift anywhere). The Worker now carries the call added by #2390, which is the fix for the cron firing into nothing. THE SECRET WAS ALREADY THERE AND THIS DEPLOY DID NOT TOUCH IT: 24 secrets before and after, and the deploy ran without --secrets, which remains unrunnable until the auth-mail pair is settled (see t8). SO ALL THAT IS LEFT IS THE PRESS, and it is genuinely his hands: open the production console, Refresh UAT from production, and press it. The trigger fires at 7, 22, 37 and 52 past the hour, so the first tables should move within fifteen minutes rather than sitting at 'Waiting · 0 of 129' as they did this morning. Lutan stopped the stuck run earlier, so the one-live-run rule will not refuse the press. Reading what the run does is t3 and t10. ORDER TRAP FOUND 2026-12-17, BEFORE THE PRESS WAS PUT TO HIM: this button copies production's tables INTO UAT, and UAT is the only place holding the 977-bill rehearsal load. Production holds 4 bills for the whole year. So pressing it now DESTROYS the only real year of bills we have, which is what #expac.t9's Expenses check reads, what #expac.t6 (his own phone look) has been waiting for since 2026-12-13, and what #blimp.t28/t40's rehearsal runs against. DO THESE FIRST, THEN PRESS: expac.t9's check on UAT, and whatever of blimp's UAT rehearsal still needs that load. Nothing about the refresh itself is wrong - it is a sequencing cost nobody had written down."
   },
   {
    "id": "t13",
@@ -2178,7 +2175,7 @@
    "text": "Check on UAT that expense_report holds visit_invoice and that Management, Expenses loads on the real year - 0539 is applied there",
    "state": "buildable",
    "since": "2026-12-17",
-   "detail": "expense_report was fixed in 0539 (#expac t7, docs/decisions/2026-12-14-expense-report-fix.md): 6,040 ms to 70 ms on UAT volume, measured in a rolled-back transaction on UAT. It was applied to dev only, by brief: UAT takes it with its next deploy, which is the release that carries this PR. Done when expense_report on UAT holds visit_invoice in its body and Management, Expenses loads there. THE WAIT IS OVER, MEASURED 2026-12-17: apply-migrations --status --env uat reports 545 applied, so 0539 is live on UAT and nothing is waiting for a deploy. What is left is the check this task always described, and it is a read: open Expenses on UAT against the 977-bill year. Confirming it also unblocks t6, his own look on a phone, which has had nowhere to run since 2026-12-13."
+   "detail": "expense_report was fixed in 0539 (#expac t7, docs/decisions/2026-12-14-expense-report-fix.md): 6,040 ms to 70 ms on UAT volume, measured in a rolled-back transaction on UAT. It was applied to dev only, by brief: UAT takes it with its next deploy, which is the release that carries this PR. Done when expense_report on UAT holds visit_invoice in its body and Management, Expenses loads there. THE WAIT IS OVER, MEASURED 2026-12-17: apply-migrations --status --env uat reports 545 applied, so 0539 is live on UAT and nothing is waiting for a deploy. What is left is the check this task always described, and it is a read: open Expenses on UAT against the 977-bill year. Confirming it also unblocks t6, his own look on a phone, which has had nowhere to run since 2026-12-13. DO THIS BEFORE #uatrf.t12 IS PRESSED: that press copies production into UAT, and production holds 4 bills against UAT's 977, so the real year this check needs would be gone."
   },
   {
    "id": "t6",
@@ -2727,7 +2724,7 @@
    "text": "Measure whether any role key is already shared across shelters on production",
    "state": "buildable",
    "since": "2026-12-13",
-   "detail": "This decides whether the fault is live today or waiting for the second shelter that reuses a key. A counts-only read: how many distinct role keys exist on production, and how many are held by more than one shelter. Shelter keys and counts only - no people, no role names beyond the keys themselves, which are already discussed in the open. If the answer is that keys ARE already shared, say so plainly on this item: it moves the fault from latent to live and changes how soon t1 is worth doing."
+   "detail": "This decides whether the fault is live today or waiting for the second shelter that reuses a key. A counts-only read: how many distinct role keys exist on production, and how many are held by more than one shelter. Shelter keys and counts only - no people, no role names beyond the keys themselves, which are already discussed in the open. If the answer is that keys ARE already shared, say so plainly on this item: it moves the fault from latent to live and changes how soon t1 is worth doing. CHECK BUILT 2026-12-17: role-keys-shared in scripts/lib/readonly-checks.mjs (node scripts/check-production.mjs role-keys-shared); not yet run on production, so this task stays open."
   }
  ],
  "tpres": [
@@ -3316,7 +3313,7 @@
    "text": "Confirm the finding against PRODUCTION's live view before anything is built: is the text_approval mask really gone there?",
    "state": "buildable",
    "since": "2026-12-16",
-   "detail": "The finding above is read from migration files, which is a claim about what should be live, not a reading of what is. Ask production for the view's definition (a read-only check in scripts/lib/readonly-checks.mjs is the right home, alongside the others), and count the residents with text_approval = 'private_only' so the size is a number rather than an adjective. If the mask IS present on production, the files and the database disagree and THAT is the finding instead - a bigger one. Do not fix anything before this answers."
+   "detail": "The finding above is read from migration files, which is a claim about what should be live, not a reading of what is. Ask production for the view's definition (a read-only check in scripts/lib/readonly-checks.mjs is the right home, alongside the others), and count the residents with text_approval = 'private_only' so the size is a number rather than an adjective. If the mask IS present on production, the files and the database disagree and THAT is the finding instead - a bigger one. Do not fix anything before this answers. CHECK BUILT 2026-12-17: tapvw-text-mask in scripts/lib/readonly-checks.mjs (node scripts/check-production.mjs tapvw-text-mask); not yet run on production, so this task stays open."
   },
   {
    "id": "t2",
