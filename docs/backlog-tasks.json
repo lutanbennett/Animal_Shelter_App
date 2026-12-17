@@ -3007,8 +3007,8 @@
   {
    "id": "t8",
    "text": "Make the stock forecast leave out owner-supplied prescriptions (medication_forecast, a migration)",
-   "state": "buildable",
-   "since": "2026-12-17"
+   "detail": "Migration 0560; docs/decisions/2026-12-17-forecast-leaves-out-owner-supplied.md.",
+   "done": "2026-12-17"
   }
  ],
  "bdisc": [
