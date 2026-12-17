@@ -19,7 +19,7 @@
 ## 1. Scope and risk
 
 - [x] Change is described in one sentence, and it matches what the backlog item asked for — one migration adding the holding area's two tables and limits, plus an unused folder helper
-- [x] Files/areas touched listed (routes, `worker/`, `supabase/migrations/`, shared libs) — `supabase/migrations/0561_holding_area.sql`, its harness, `src/lib/google/holding-folder.ts` and test, the security registry, decision file, backlog tasks
+- [x] Files/areas touched listed (routes, `worker/`, `supabase/migrations/`, shared libs) — `supabase/migrations/0561_holding_area.sql`, its harness, `src/lib/google/holding-folder.ts` and test, the security registry, `worker/uat-refresh-plan.mjs` (both tables listed as not copied to UAT), decision file, backlog tasks
 - [x] Cards affected identified (the cards whose behaviour changes; who holds them today is labelled context only), plus whether admin and the signed-out public are affected — no card changes; no login has a grant; Admin gets one count function; signed-out public gets nothing
 - [x] Anything explicitly **out of scope** written down, so the release manager is not surprised — out of scope: email routes, `worker/`, drain, screens (t2-t10)
 
