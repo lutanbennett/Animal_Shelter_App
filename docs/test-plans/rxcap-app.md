@@ -18,7 +18,7 @@
 - [x] Change is described in one sentence, and it matches what the backlog item asked for
 - [x] Files/areas touched listed: clinic visit page and report section, prescription form, new and edit pages and write path, Settings → Medications, `src/lib/prescriptions/`, both dictionaries, manual, one permission pin
 - [x] Cards affected identified: cards giving `medical.prescriptions` edit get the button; `stock.medications` governs "Add new medication"
-- [x] Anything explicitly **out of scope** written down: the forecast still counts owner-supplied courses (t8); editing a course onto another's dates is not refused; Replace is not one database transaction
+- [x] Anything explicitly **out of scope** written down: the forecast side of owner-supplied is t8, a separate PR; editing a course onto another's dates is not refused; Replace is not one database transaction
 
 ## 2. Automated gates
 

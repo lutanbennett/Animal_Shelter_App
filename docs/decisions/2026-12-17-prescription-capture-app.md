@@ -14,5 +14,5 @@
 - **Add new medication** is drawn only with `stock.medications` (0291), on add and edit.
 
 ## Found, not fixed
-- `medication_forecast()` still counts owner-supplied courses (#rxcap t8).
+- The forecast leaving out owner-supplied courses is #rxcap t8 (migration 0560, its own stream).
 - The check for a running course is on create only: editing a course onto another one's dates is not refused.
