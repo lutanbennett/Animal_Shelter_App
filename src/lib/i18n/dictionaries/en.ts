@@ -10271,6 +10271,10 @@ const en = {
       title: "Product site",
       hint: "The words on the CooperJaidee product pages, which every shelter's public site shows. They are the same for every shelter. A machine draft is made when the English changes; the Thai goes live only when it is approved here.",
       readOnlyHint: "You can read these but not approve them.",
+      filterLabel: "Product site lines to show",
+      needsReview: (n: number) => `Not yet approved (${n})`,
+      everything: (n: number) => `All, including approved (${n})`,
+      nothingWaiting: "Every product site line is approved.",
       line: (page: string, key: string) => `${page} · ${key}`,
     },
     errors: {

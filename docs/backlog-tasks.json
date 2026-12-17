@@ -1825,20 +1825,6 @@
    "blockedBy": "bwmrt.t2"
   }
  ],
- "trord": [
-  {
-   "id": "t1",
-   "text": "Render TranslationQueue above ProductSiteTranslations, so the counts and the ?show= filter are the first thing on the page",
-   "state": "buildable",
-   "since": "2026-12-11"
-  },
-  {
-   "id": "t2",
-   "text": "Give the product-site section a status filter so approved rows are not listed by default, and prove it by driving the page",
-   "state": "buildable",
-   "since": "2026-12-11"
-  }
- ],
  "trsav": [
   {
    "id": "t1",
@@ -3006,15 +2992,6 @@
    "state": "buildable",
    "since": "2026-12-16",
    "blockedBy": "rxcap.t4"
-  }
- ],
- "upsfl": [
-  {
-   "id": "t1",
-   "state": "buildable",
-   "since": "2026-12-14",
-   "text": "Wait on the event rather than on the clock, and sweep for other wall-clock budgets while in there",
-   "detail": "THE FIX IS NOT A BIGGER NUMBER. Raising 60 tries to 600 makes the flake rarer and keeps the shape that causes it: a wall-clock budget standing in for an event. Prefer waiting on the thing itself - the spawned process exiting, or a watcher on the file - so the test is slow only when the machine is, and never wrong. If a budget must stay, say in the test why that number, and make the failure message say 'waited N ms for the shutdown command' rather than a bare assert, so the next red is readable as a timeout and not as a fault. CHECK THE SECOND TIMING POINT TOO: the 50 ms wait after closing a server (:122) sits in the test that expects NO sentinel, where a slow spawn makes it pass for the wrong reason. A test that can pass spuriously is worth more attention than one that fails spuriously. WORTH A SWEEP WHILE IN THERE: how many other tests wait on a fixed number of milliseconds for something another process must do? That is the class, and this machine runs three streams at once. DO NOT DELETE THE TEST to make it green: it covers the one thing unit tests cannot - that a decision reaches a shutdown command - and #upsgp may need exactly that evidence."
   }
  ],
  "bdisc": [

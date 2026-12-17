@@ -8,6 +8,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import net from "node:net";
+import { execFile } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
@@ -46,13 +47,48 @@ const configFor = (s, port, over = {}) => ({
   ...over,
 });
 
-const settle = async (check, tries = 60) => {
-  for (let i = 0; i < tries; i++) {
-    if (check()) return true;
-    await new Promise((r) => setTimeout(r, 25));
-  }
-  return check();
-};
+// Not a margin for the command to run in: the tests wait for it to EXIT, however long a loaded PC takes
+// to start Node. This only stops a command that never exits from hanging the suite, so it is far past
+// any start-up time, and its message says it is a timeout rather than a wrong decision (#upsfl).
+const HANG_GUARD_MS = 60_000;
+
+/**
+ * Runs the watcher and records every command it ordered. `ordered` is filled before main() returns, so
+ * "nothing was ordered" is exact and needs no waiting; `exited()` waits for the real process to finish.
+ */
+async function watch(config) {
+  const ordered = [];
+  const exits = [];
+  const code = await main(config, {
+    run: (cmd, args, done) => {
+      ordered.push([cmd, ...args]);
+      exits.push(
+        new Promise((resolve, reject) => {
+          execFile(cmd, args, (err) => {
+            done(err);
+            if (err) reject(err);
+            else resolve();
+          });
+        }),
+      );
+    },
+  });
+  const exited = async () => {
+    let timer;
+    const hung = new Promise((_, reject) => {
+      timer = setTimeout(
+        () => reject(new Error(`waited ${HANG_GUARD_MS} ms for the shutdown command to exit`)),
+        HANG_GUARD_MS,
+      );
+    });
+    try {
+      await Promise.race([Promise.all(exits), hung]);
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+  return { code, ordered, exited };
+}
 
 test("a sagging battery on a real socket orders the shutdown command", async () => {
   const server = await fakeNut({
@@ -64,8 +100,10 @@ test("a sagging battery on a real socket orders the shutdown command", async () 
   });
   const s = scratch();
   try {
-    assert.equal(await main(configFor(s, server.address().port)), 0);
-    assert.ok(await settle(() => existsSync(s.sentinel)), "the shutdown command should have run");
+    const run = await watch(configFor(s, server.address().port));
+    assert.equal(run.code, 0);
+    assert.equal(run.ordered.length, 1, "the shutdown command should have been ordered, once");
+    await run.exited();
     assert.equal(readFileSync(s.sentinel, "utf8"), "ordered");
 
     const status = JSON.parse(readFileSync(s.statusFile, "utf8"));
@@ -88,10 +126,9 @@ test("the same battery with --dry-run orders nothing", async () => {
   const server = await fakeNut({ "ups.status": "OB DISCHRG", "battery.voltage": "22.9", "battery.charge": "95" });
   const s = scratch();
   try {
-    await main(configFor(s, server.address().port, { dryRun: true }));
-    // Give it the same grace the real test gets, so this cannot pass by being fast.
-    await settle(() => existsSync(s.sentinel));
-    assert.equal(existsSync(s.sentinel), false, "--dry-run must never run the shutdown command");
+    const run = await watch(configFor(s, server.address().port, { dryRun: true }));
+    assert.deepEqual(run.ordered, [], "--dry-run must never run the shutdown command");
+    assert.equal(existsSync(s.sentinel), false);
     assert.equal(JSON.parse(readFileSync(s.statusFile, "utf8")).action, "shutdown", "but it still says what it would do");
   } finally {
     server.close();
@@ -102,8 +139,8 @@ test("a healthy battery on mains orders nothing and logs no sample", async () =>
   const server = await fakeNut({ "ups.status": "OL CHRG", "battery.voltage": "27.2", "battery.charge": "96" });
   const s = scratch();
   try {
-    await main(configFor(s, server.address().port));
-    await settle(() => existsSync(s.sentinel));
+    const run = await watch(configFor(s, server.address().port));
+    assert.deepEqual(run.ordered, []);
     assert.equal(existsSync(s.sentinel), false);
     assert.equal(existsSync(s.voltLog), false, "the discharge log only fills up while on battery");
     const status = JSON.parse(readFileSync(s.statusFile, "utf8"));
@@ -118,11 +155,11 @@ test("nothing listening is reported, not acted on", async () => {
   // The fault mode that must never shut the Pi down: NUT gone while the mains are fine.
   const free = await fakeNut({});
   const port = free.address().port;
-  free.close();
-  await new Promise((r) => setTimeout(r, 50));
+  // close() calls back once the server has stopped listening.
+  await new Promise((r) => free.close(r));
   const s = scratch();
-  await main(configFor(s, port));
-  await settle(() => existsSync(s.sentinel));
+  const run = await watch(configFor(s, port));
+  assert.deepEqual(run.ordered, [], "an unreadable UPS must not cause a shutdown");
   assert.equal(existsSync(s.sentinel), false, "an unreadable UPS must not cause a shutdown");
   const status = JSON.parse(readFileSync(s.statusFile, "utf8"));
   assert.equal(status.readable, false);
@@ -135,8 +172,10 @@ test("the UPS's own low-battery flag reaches the shutdown command", async () => 
   const server = await fakeNut({ "ups.status": "OB DISCHRG LB", "battery.voltage": "26.4", "battery.charge": "80" });
   const s = scratch();
   try {
-    await main(configFor(s, server.address().port));
-    assert.ok(await settle(() => existsSync(s.sentinel)), "LB should have shut it down");
+    const run = await watch(configFor(s, server.address().port));
+    assert.equal(run.ordered.length, 1, "LB should have shut it down");
+    await run.exited();
+    assert.equal(readFileSync(s.sentinel, "utf8"), "ordered");
     assert.match(JSON.parse(readFileSync(s.statusFile, "utf8")).why, /low-battery flag/);
   } finally {
     server.close();
@@ -154,8 +193,8 @@ test("a garbled answer is a read failure, not a reason to shut down", async () =
   await new Promise((r) => noisy.listen(0, "127.0.0.1", r));
   const s = scratch();
   try {
-    await main(configFor(s, noisy.address().port));
-    await settle(() => existsSync(s.sentinel));
+    const run = await watch(configFor(s, noisy.address().port));
+    assert.deepEqual(run.ordered, []);
     assert.equal(existsSync(s.sentinel), false);
     const status = JSON.parse(readFileSync(s.statusFile, "utf8"));
     assert.equal(status.readable, false);

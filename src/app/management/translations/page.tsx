@@ -60,8 +60,6 @@ export default async function TranslationsPage(props: PageProps<"/management/tra
         </p>
       )}
 
-      <ProductSiteTranslations rows={productRows} canApprove={can(perms, "translations.product")} />
-
       <TranslationQueue
         key={show}
         prose={prose}
@@ -72,6 +70,8 @@ export default async function TranslationsPage(props: PageProps<"/management/tra
         viewerId={user.id}
         reviewerNames={reviewerNames}
       />
+
+      <ProductSiteTranslations rows={productRows} canApprove={can(perms, "translations.product")} />
     </main>
   );
 }
