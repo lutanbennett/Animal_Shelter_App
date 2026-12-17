@@ -1901,7 +1901,7 @@ const manual: Manual = {
           activity: "events.run",
           path: "Management → Fundraising events",
           intro:
-            "A fundraising event is a public page on the website with its date, place, a few words and photos of the day. Plan it, publish it when it is ready, and add photos afterwards. Photos reach the website only after someone approves them.",
+            "A fundraising event is a public page on the website with its date, place, a few words and photos of the day. Plan it, choosing its cover picture as you add it if you have one, publish it when it is ready, and add more photos afterwards. Photos reach the website only after someone approves them.",
           steps: [
             "Open Management → Fundraising events and tap New event. Give it a title, a date (and an end date if it runs more than a day) and, if you like, a place and a short summary.",
             "To tie it to a campaign or a project folder, choose one in the pickers. The website links to it only when that campaign or project is itself public.",

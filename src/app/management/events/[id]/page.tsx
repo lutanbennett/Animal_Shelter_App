@@ -18,6 +18,8 @@ export default async function EventPage(props: PageProps<"/management/events/[id
   const { t } = await getT();
   const a = t.eventsAdmin;
   const { id } = await props.params;
+  // Set by the create form when the event saved but its artwork did not (or did not become the cover).
+  const { artwork } = await props.searchParams;
   if (!UUID.test(id)) notFound();
 
   const event = await loadStaffEvent(supabase, id);
@@ -46,6 +48,12 @@ export default async function EventPage(props: PageProps<"/management/events/[id
           {a.status[event.status]} · {event.published ? a.onSite.yes : a.onSite.no}
         </p>
       </div>
+
+      {(artwork === "failed" || artwork === "nocover") && (
+        <p role="alert" className="max-w-3xl rounded border border-danger bg-danger/10 px-3 py-2 text-sm text-danger">
+          {artwork === "failed" ? a.form.artworkFailed : a.form.artworkNoCover}
+        </p>
+      )}
 
       <EventPublish
         eventId={event.id}

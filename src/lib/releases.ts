@@ -76,6 +76,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "A new event's cover picture can now be chosen while you add the event, instead of saving first and going back in.", cards: ["run_fundraising_events"] },
   { text: "Vet costs typed on a visit before bills have become bills, so they now show on Expenses as Vet appointment bills. The dashboard's monthly clinic spend now counts vet bills.", cards: ["view_expenses", "dashboard"] },
   { text: "The Translations page now opens on what needs review: the counts and filter come first, and the Product site lines below them leave out approved ones until you ask for them.", cards: ["translations", "view_translations", "propose_translations", "approve_product_translations"] },
   { text: "A new project folder now asks for its date, and its Google Drive folder is named with the date first. Changing the date renames the Drive folder.", cards: ["project_folders"] },

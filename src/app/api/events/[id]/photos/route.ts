@@ -101,9 +101,11 @@ async function handlePost(request: Request, { params }: { params: Promise<{ id: 
     .order("position", { ascending: false })
     .limit(1)
     .returns<{ position: number }[]>();
-  const { error: joinError } = await supabase
+  const { data: joined, error: joinError } = await supabase
     .from("fundraising_event_photos")
-    .insert({ event_id: eventId, attachment_id: attachmentId, position: (last?.[0]?.position ?? -1) + 1 });
+    .insert({ event_id: eventId, attachment_id: attachmentId, position: (last?.[0]?.position ?? -1) + 1 })
+    .select("id")
+    .single<{ id: string }>();
   if (joinError) {
     await supabase.from("attachments").delete().eq("id", attachmentId);
     await orphan();
@@ -112,6 +114,7 @@ async function handlePost(request: Request, { params }: { params: Promise<{ id: 
 
   return NextResponse.json({
     attachmentId,
+    photoId: joined.id,
     driveFileId,
     fileName,
     mimeType,

@@ -11316,7 +11316,12 @@ const en = {
     form: {
       heading: "The event",
       newTitle: "Add a fundraising event",
-      newSubtitle: "Saving makes an event that is not on the website. You can add photos and publish it next.",
+      newSubtitle: "Saving makes an event that is not on the website. You can add more photos and publish it next.",
+      artworkHeading: "Artwork",
+      artwork: "Cover picture (optional)",
+      artworkHint: "Saved with the event as its cover. Like any photo, it shows on the website only once approved.",
+      artworkFailed: "The event is saved, but the artwork did not attach. Add it under the photos below.",
+      artworkNoCover: "The event is saved and the artwork was added, but it was not made the cover. Press Make cover on it below.",
       title: "Title",
       summary: "Short summary",
       summaryHint: "One or two lines for lists and links.",
