@@ -31,6 +31,11 @@ export type RouteEntry = {
   adminOnly?: true;
   /** A second yes/no activity that opens the page as well (either is enough); see requireAnyPermission. */
   alsoActivity?: ActivityKey;
+  /**
+   * Activities needed as well as `activity`, for a page whose reads cross areas: each group needs at
+   * least one of its activities, at Read. Admin passes through can().
+   */
+  requiresAlso?: readonly (readonly ActivityKey[])[];
   /** The level the page needs to open. Omit for a yes/no activity. */
   level?: Level;
   /**
@@ -475,6 +480,16 @@ export const ROUTES: readonly RouteEntry[] = [
     menu: false,
   },
   {
+    // Read only (#rxcap t7). Bills, deliveries, prescriptions and animals: without any one the report would be wrong.
+    path: "/management/prescription-exceptions",
+    activity: "bills.all",
+    requiresAlso: [["medical.prescriptions"], ["resident.record"], ["stock.delivery", "stock.purchasing"]],
+    icon: Pill,
+    label: (t) => t.nav.prescriptionExceptions,
+    device: "any",
+    menu: false,
+  },
+  {
     path: "/management/health-schedule",
     activity: "reports.health_schedule",
     level: "read",
@@ -775,6 +790,7 @@ export const ROUTES: readonly RouteEntry[] = [
 /** Whether `perms` opens this entry. */
 export function canOpen(perms: Permissions | null | undefined, route: RouteEntry): boolean {
   if (route.adminOnly || !route.activity) return !!perms?.isAdmin;
+  if (route.requiresAlso && !route.requiresAlso.every((any) => any.some((a) => can(perms, a as LevelKey, "read")))) return false;
   if (route.alsoActivity && can(perms, route.alsoActivity as LevelKey)) return true;
   return can(perms, route.activity as LevelKey, route.level);
 }

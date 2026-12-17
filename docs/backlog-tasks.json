@@ -3007,8 +3007,7 @@
   {
    "id": "t7",
    "text": "Exception report: prescriptions with no bill or stock arrival first, then bills with drugs and no prescription; owner-supplied drugs must be markable and excluded",
-   "state": "buildable",
-   "since": "2026-12-16"
+   "done": "2026-12-17"
   },
   {
    "id": "t8",

@@ -102,6 +102,13 @@ export default async function ManagementPage() {
       group: groups.care,
     },
     {
+      href: "/management/prescription-exceptions",
+      label: t.nav.prescriptionExceptions,
+      description: t.management.landing.tiles.prescriptionExceptions,
+      icon: SECTION_ICONS.prescriptions,
+      group: groups.care,
+    },
+    {
       href: "/management/diets",
       label: t.nav.dietStock,
       description: t.management.landing.tiles.diets,
