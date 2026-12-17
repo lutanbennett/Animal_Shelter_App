@@ -14,9 +14,13 @@ import { driveErrorMessage } from "@/lib/google/drive-errors";
 type ChainRow = {
   id: string;
   name: string;
+  project_date: string | null;
   parent_folder_id: string | null;
   drive_folder_id: string | null;
 };
+
+/** A category keeps its plain name in Drive whatever its row holds: it is shared by everything under it. */
+const datedFor = (row: ChainRow) => (row.parent_folder_id ? row.project_date : null);
 
 /** The folder and its ancestors, root (category) first. */
 async function loadChain(supabase: SupabaseClient, folderId: string): Promise<ProjectFolderChain> {
@@ -25,13 +29,13 @@ async function loadChain(supabase: SupabaseClient, folderId: string): Promise<Pr
   for (let depth = 0; cursor && depth < 32; depth += 1) {
     const result: { data: ChainRow[] | null } = await supabase
       .from("project_folders")
-      .select("id, name, parent_folder_id, drive_folder_id")
+      .select("id, name, project_date, parent_folder_id, drive_folder_id")
       .eq("id", cursor)
       .limit(1)
       .returns<ChainRow[]>();
     const row = result.data?.[0];
     if (!row) throw new Error("Project folder not found.");
-    chain.unshift({ id: row.id, name: row.name, drive_folder_id: row.drive_folder_id });
+    chain.unshift({ id: row.id, name: row.name, project_date: datedFor(row), drive_folder_id: row.drive_folder_id });
     cursor = row.parent_folder_id;
   }
   return chain;
@@ -84,7 +88,7 @@ export async function ensureProjectDriveFolder(
 }
 
 /**
- * After a rename: rename the Drive folder to match. Returns a warning
+ * After a rename or a change of date: rename the Drive folder to match. Returns a warning
  * rather than throwing — the row is already saved and is the source of
  * truth; Drive catches up on the next sync.
  */
@@ -95,7 +99,7 @@ export async function syncProjectFolderRename(
 ): Promise<string | null> {
   const { data } = await supabase
     .from("project_folders")
-    .select("id, name, parent_folder_id, drive_folder_id")
+    .select("id, name, project_date, parent_folder_id, drive_folder_id")
     .eq("id", folderId)
     .limit(1)
     .returns<ChainRow[]>();
@@ -103,7 +107,7 @@ export async function syncProjectFolderRename(
   if (!row?.drive_folder_id) return null;
 
   try {
-    await renameProjectDriveFolder(getDriveClient(), row.drive_folder_id, row.name);
+    await renameProjectDriveFolder(getDriveClient(), row.drive_folder_id, row.name, datedFor(row));
     return null;
   } catch (error) {
     return driveErrorMessage(error, t.common.driveFolderRenameFailed);
@@ -122,7 +126,7 @@ export async function syncProjectFolderMove(
 ): Promise<string | null> {
   const { data } = await supabase
     .from("project_folders")
-    .select("id, name, parent_folder_id, drive_folder_id")
+    .select("id, name, project_date, parent_folder_id, drive_folder_id")
     .eq("id", folderId)
     .limit(1)
     .returns<ChainRow[]>();

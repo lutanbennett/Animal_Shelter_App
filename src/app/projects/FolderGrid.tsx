@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Folder, FolderPlus, Globe, Image as ImageIcon, X } from "lucide-react";
 import { ActionButton } from "@/components/ActionButton";
+import { DateInput } from "@/components/DateInput";
 import { driveImageUrl } from "@/lib/google/drive-client";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { useWriteCall } from "@/lib/use-write-form";
@@ -162,6 +163,14 @@ export function NewFolderCard({ parentId }: { parentId: string }) {
         <input
           name="nameTh"
           maxLength={120}
+          className="rounded border border-border bg-background px-2 py-1.5 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/40"
+        />
+      </label>
+      <label className="flex flex-col gap-1 text-xs font-medium text-muted">
+        {t.projects.info.date}
+        <DateInput
+          name="projectDate"
+          required
           className="rounded border border-border bg-background px-2 py-1.5 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/40"
         />
       </label>

@@ -1509,7 +1509,7 @@ const manual: Manual = {
           activity: "projects.folders",
           path: "Operations → Projects → (a category or folder)",
           steps: [
-            "Tap New folder, give it a name (this is also its Drive folder name) and, optionally, a Thai name.",
+            "Tap New folder, give it a name, a date and, optionally, a Thai name. The Drive folder is named from the two, for example 2026-12-17 Temple sterilisation; changing the date later renames it.",
             "Use Rename, Move or Delete on a folder's page. Only an empty folder can be deleted; the twelve categories can't be changed.",
             "Under About this project tap Edit details to write the story, set the date and location, and type the Thai title. The Thai title is also under Rename and in the New folder form.",
             "Turn on Show on website to publish the folder's title, story and photos on the public Our work page. Turn it off — or use Management → Website — to take it down.",

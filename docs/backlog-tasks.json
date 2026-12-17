@@ -915,10 +915,8 @@
   },
   {
    "id": "t2",
-   "text": "Ask for it when a project space is created, and derive the Drive folder name as <YYYY-MM-DD> <name>",
-   "state": "buildable",
-   "since": "2026-12-10",
-   "detail": "t1 needed no migration: project_folders.project_date (date, nullable) has existed since 0034. SPEC, read 2026-12-17: (1) Create: form in src/app/projects/FolderGrid.tsx (name field, about line 145), action createProjectFolder in src/app/projects/actions.ts:71. Add a date field named projectDate, DateInput, required, BLANK (no default), and refuse a missing or bad value on the server as updateProjectFolderInfo does (actions.ts:149, t.projects.errors.invalidDate). The edit form already requires it (FolderView.tsx:287). (2) Drive name: '<YYYY-MM-DD> <name>' when project_date is set, the name alone when null (categories, older folders). ensureProjectFolderPath (src/lib/google/drive.ts:1069) builds from level.name, so the chain in src/lib/projects/drive-sync.ts needs project_date. (3) Changing the date on the edit form must rename the Drive folder too; today only renameProjectFolder syncs Drive. (4) No month-only dates: the column holds a full day and no precision companion was added. Whether nested folders are asked is t4, still his."
+   "done": "2026-12-17",
+   "text": "Ask for it when a project space is created, and derive the Drive folder name as <YYYY-MM-DD> <name>"
   },
   {
    "id": "t3",
