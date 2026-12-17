@@ -6,7 +6,9 @@ import { useI18n } from "@/lib/i18n/I18nProvider";
 import { useWriteCall } from "@/lib/use-write-form";
 import { DateInput } from "@/components/DateInput";
 import { EVENT_STATUSES, type EventFields } from "@/lib/events/form";
-import { createEvent, saveEvent } from "./actions";
+import { PhotoStorageNotice, usePhotoStorage } from "@/components/PhotoStorage";
+import { uploadAttachmentFile } from "@/components/AttachmentUploader";
+import { createEvent, saveEvent, setEventCover } from "./actions";
 
 const inputClass =
   "min-h-11 w-full rounded border border-border bg-background px-3 py-2 text-base text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/40 sm:text-sm";
@@ -27,6 +29,7 @@ export function EventForm({
   projects,
   canSeeAppeals,
   canSeeProjects,
+  canAddArtwork = false,
 }: {
   mode: "new" | "edit";
   eventId?: string;
@@ -37,6 +40,8 @@ export function EventForm({
   /** Whether this login may read campaigns / project folders. False means the list above is short because of access, not because there is nothing to choose. */
   canSeeAppeals: boolean;
   canSeeProjects: boolean;
+  /** New events only: whether this login may upload to an event's gallery (the upload route's own check). */
+  canAddArtwork?: boolean;
 }) {
   const { t } = useI18n();
   const f = t.eventsAdmin.form;
@@ -46,6 +51,9 @@ export function EventForm({
   // One per action: a request id kept from an unknown save must never reach another action.
   const saveEventCall = useWriteCall();
   const createEventCall = useWriteCall();
+  const coverCall = useWriteCall();
+  const storage = usePhotoStorage();
+  const [artwork, setArtwork] = useState<File | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
 
@@ -61,7 +69,9 @@ export function EventForm({
       if (mode === "new") {
         const result = await createEventCall((requestId) => createEvent(fields, requestId));
         if (!result.ok) return setError(result.error);
-        router.push(`/management/events/${result.id}`);
+        // The event is saved from here on: failed artwork is said on its page, never by losing the event.
+        const problem = artwork ? await attachArtwork(result.id, artwork) : null;
+        router.push(`/management/events/${result.id}${problem ? `?artwork=${problem}` : ""}`);
         return;
       }
       const result = await saveEventCall((requestId) => saveEvent(eventId!, fields, requestId));
@@ -69,6 +79,19 @@ export function EventForm({
       setSaved(true);
       router.refresh();
     });
+  }
+
+  /** Through the gallery's own upload route, then the gallery's own cover action. */
+  async function attachArtwork(id: string, file: File): Promise<"failed" | "nocover" | null> {
+    const uploaded = await uploadAttachmentFile(t, `/api/events/${id}/photos`, file, () => {});
+    const photoId = uploaded.photoId;
+    if (uploaded.error || !photoId) return "failed";
+    try {
+      const covered = await coverCall((requestId) => setEventCover(id, photoId, requestId));
+      return covered.ok ? null : "nocover";
+    } catch {
+      return "nocover";
+    }
   }
 
   return (
@@ -150,6 +173,23 @@ export function EventForm({
           <span className={hintClass}>{f.linksHint}</span>
         </div>
       </fieldset>
+
+      {mode === "new" && canAddArtwork && (
+        <fieldset className="flex flex-col gap-1 rounded border border-border bg-surface p-4">
+          <legend className="px-1 text-base font-semibold text-foreground">{f.artworkHeading}</legend>
+          <label htmlFor="ev-artwork" className={labelClass}>{f.artwork}</label>
+          <input
+            id="ev-artwork"
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/heic,image/heif,image/gif"
+            disabled={!storage.usable || pending}
+            onChange={(e) => setArtwork(e.target.files?.[0] ?? null)}
+            className={inputClass}
+          />
+          <span className={hintClass}>{f.artworkHint}</span>
+          <PhotoStorageNotice />
+        </fieldset>
+      )}
 
       <p className={hintClass}>{f.thaiNote}</p>
 

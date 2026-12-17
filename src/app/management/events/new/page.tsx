@@ -32,7 +32,7 @@ export default async function NewEventPage() {
         <h1 className="text-2xl font-semibold text-foreground">{a.form.newTitle}</h1>
         <p className="text-sm text-muted">{a.form.newSubtitle}</p>
       </div>
-      <EventForm mode="new" initial={initial} published={false} appeals={appeals} projects={projects} canSeeAppeals={can(perms, "appeal.run")} canSeeProjects={can(perms, "projects.folders", "read")} />
+      <EventForm mode="new" initial={initial} published={false} appeals={appeals} projects={projects} canSeeAppeals={can(perms, "appeal.run")} canSeeProjects={can(perms, "projects.folders", "read")} canAddArtwork={can(perms, "events.run")} />
     </main>
   );
 }
