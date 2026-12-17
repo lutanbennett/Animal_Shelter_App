@@ -1657,6 +1657,7 @@ const manual: Manual = {
             "For a bill that covers several things, tap Add a line and give each its price. A vet treatment line (Vet appointment) names the animal, and may name the visit it was for, which then shows that cost. A utility line names the property, and may carry the account, the month it covers and the meter reading. A maintenance line may name the job.",
             "A line left with no price is not priced; 0 means free. If the lines add up to less than the bill, the rest is saved as an Unallocated line. Lines adding up to more than the bill cannot be saved.",
             "Has VAT is ticked for you from the type and can be changed on any line. If the lines' VAT does not match the receipt's, check them one by one. If the prices were typed without VAT, the page offers to add it.",
+            "If someone paid with their own money, choose them under Who paid. They are then owed that amount until it is repaid. Leave it as The shelter for everything else.",
             "Before saving a bill that looks like one already entered (same supplier, total and date), the page asks whether it is a second one.",
           ],
           callouts: [
@@ -1665,6 +1666,21 @@ const manual: Manual = {
               text: "With the Correct bills card you can also Change a bill (which includes naming its supplier) or Void it. A voided bill stays on the list with its reason and drops out of the totals.",
             },
           ],
+        },
+        {
+          id: "bills-repay",
+          title: "Bills: repaying people who paid",
+          activity: "bills.reimburse",
+          path: "Home → Repay people",
+          intro:
+            "When someone pays for something with their own money, the bill says who paid. This page lists what each person is owed and records the transfer that repays them. A repayment is not an expense: the bill already counted.",
+          steps: [
+            "Each person owed has their own box with their unpaid bills and the total.",
+            "Make the bank transfer. In the person's box choose the transfer slip, tick the bills the transfer covers, check the date, and tap Record repayment. Whole bills only: what you leave unticked stays owed.",
+            "Past repayments are listed underneath, each with its bills and slip. You can add a slip there if it was missed.",
+            "Made a mistake? Type why and tap Undo repayment. Its bills are owed again, and the undone entry stays on the list.",
+          ],
+          callouts: [{ kind: "note", text: "While a bill is repaid, its total and who paid cannot be changed and it cannot be voided. Undo the repayment first." }],
         },
         {
           id: "bills-utility",

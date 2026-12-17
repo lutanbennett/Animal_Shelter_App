@@ -16,6 +16,8 @@ import { saveCard } from "@/app/bills/actions";
 import { LookalikeWarning } from "@/app/bills/LookalikeWarning";
 import { findLookalikeBills, type Lookalike } from "@/app/bills/list/actions";
 import { billDateText } from "@/lib/bills/date-precision";
+import { PayerSelect } from "@/components/PayerSelect";
+import type { Payee } from "@/lib/bills/payer";
 import { DateInput } from "@/components/DateInput";
 import { PhotoStorageNotice, usePhotoStorage } from "@/components/PhotoStorage";
 
@@ -31,6 +33,7 @@ export function MaintenanceBills({
   canEnterBill,
   canRecordBill,
   canCorrectBill,
+  payees = [],
 }: {
   jobId: string;
   bills: JobBill[];
@@ -42,6 +45,8 @@ export function MaintenanceBills({
   canRecordBill: boolean;
   /** bills.correct: with bills.all, changes or voids a bill on the bill list. */
   canCorrectBill: boolean;
+  /** For "who paid", offered with canEnterBill only. */
+  payees?: Payee[];
 }) {
   const storage = usePhotoStorage();
   // Someone who may enter a bill is not offered the slower way.
@@ -58,6 +63,7 @@ export function MaintenanceBills({
   const [amount, setAmount] = useState("");
   const [date, setDate] = useState("");
   const [note, setNote] = useState("");
+  const [payer, setPayer] = useState("");
   const [files, setFiles] = useState<File[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -66,6 +72,7 @@ export function MaintenanceBills({
     setAmount("");
     setDate("");
     setNote("");
+    setPayer("");
     setFiles([]);
   };
 
@@ -115,7 +122,7 @@ export function MaintenanceBills({
           return;
         }
       }
-      const result = await addWrite((id) => addJobBill(jobId, { amount, date, note }, id));
+      const result = await addWrite((id) => addJobBill(jobId, { amount, date, note, payer }, id));
       if (!result.ok) {
         setError(result.error);
         return;
@@ -175,6 +182,7 @@ export function MaintenanceBills({
               {b.note}
               <input value={note} onChange={(e) => setNote(e.target.value)} placeholder={b.notePlaceholder} className={`${inputClass} w-full`} />
             </label>
+            {canEnterBill && <PayerSelect payees={payees} value={payer} onChange={setPayer} className={inputClass} />}
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <ActionButton disabled={!storage.usable} compact icon={ACTION_ICONS.uploadImage} onClick={() => fileInput.current?.click()}>

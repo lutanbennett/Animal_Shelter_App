@@ -18,7 +18,8 @@ const write = (t: Dictionary): WriteMessages => ({
   reloadToSave: t.common.reloadToSave,
 });
 
-export type BillDetails = { amount: string; date: string; note: string };
+/** payer: who paid with their own money (lib/bills/payer.ts); "" = the shelter. */
+export type BillDetails = { amount: string; date: string; note: string; payer?: string };
 
 function revalidate(jobId: string) {
   revalidatePath(`/maintenance/${jobId}`);
@@ -48,7 +49,7 @@ export async function addJobBill(jobId: string, input: BillDetails, requestId: s
       if (!kind) return { ok: false, error: e.failed };
       const result = await writeBill(
         {
-          id: "", supplierId: "", supplierLocationId: "", noName: false, date: input.date, precision: "day", amount: input.amount, vat: "", note: input.note.trim(), reason: "",
+          id: "", supplierId: "", supplierLocationId: "", noName: false, date: input.date, precision: "day", amount: input.amount, vat: "", note: input.note.trim(), reason: "", payer: input.payer,
           lines: [{ kindId: kind.id, description: "", amount: "", vatApplicable: null, vatTyped: "", premisesId: "", accountId: "", coversMonth: "", maintenanceId: jobId, residentId: "", clinicVisitId: "", stockReceiptId: "" }],
         },
         t,

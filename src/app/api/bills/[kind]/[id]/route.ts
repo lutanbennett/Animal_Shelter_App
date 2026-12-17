@@ -29,7 +29,9 @@ async function handlePost(request: Request, { params }: { params: Promise<{ kind
   // A payment slip (0542) is filed on a bill of the one-bill path only; the database refuses it anywhere else too.
   const wanted = new URL(request.url).searchParams.get("purpose");
   if (wanted !== null && wanted !== "payment_slip") return NextResponse.json({ error: "Not found." }, { status: 404 });
-  if (wanted === "payment_slip" && owner !== "bill") return NextResponse.json({ error: "Not found." }, { status: 404 });
+  // A repayment (0553) holds its transfer slip and nothing else.
+  if (wanted === "payment_slip" && owner !== "bill" && owner !== "bill_remittance") return NextResponse.json({ error: "Not found." }, { status: 404 });
+  if (wanted !== "payment_slip" && owner === "bill_remittance") return NextResponse.json({ error: "Not found." }, { status: 404 });
   return fileBillPhoto(owner, id, read.file, read.mimeType, read.billDate, wanted === "payment_slip" ? "payment_slip" : "bill");
 }
 
