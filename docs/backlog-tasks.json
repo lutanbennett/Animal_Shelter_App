@@ -2985,7 +2985,8 @@
    "id": "t4",
    "text": "Schema half: on prescriptions, keep the source attachment, the source sentence, the values as read and an owner-supplied mark; on medication, a strength",
    "state": "buildable",
-   "since": "2026-12-16"
+   "since": "2026-12-16",
+   "detail": " STOPPED 2026-12-17 BEFORE ANY MIGRATION WAS APPLIED, because Lutan rules ONE migration-carrying stream per batch and this batch already had one. ITS DESIGN WORK IS KEPT on branch claude/rxcap-schema (commits 394a8c4fb draft migration + harness, 4701baaf3 schema choices and the t5 handover): the next rxcap stream starts by reading those, not from scratch. Plan it in a batch where it is the only migration."
   },
   {
    "id": "t5",
