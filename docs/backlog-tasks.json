@@ -3485,13 +3485,5 @@
    "blockedBy": "tapvw.t1",
    "detail": "The view hands the page: resident_code, name, thai_name, species, breed, sex, size, colour, is_desexed, estimated_age_years, age_estimated_on, intake_date, bio, temperament_notes, the profile photo (already gated on approval = public_ok and a non-medical folder), is_public_visible and the current status. Ask of each one what a stranger standing at a kennel should see - intake_date and is_desexed are the kind of thing that is obviously fine until somebody thinks about it, and current_status tells a visitor the animal is dead. Drive the page signed OUT with the browser rather than reasoning from the view, because the page may show less than the view allows, and the gap between the two is itself worth recording."
   }
- ],
- "dfszs": [
-  {
-   "id": "t1",
-   "text": "Find out where the 578 dead drive_file_sizes rows came from (files removed outside the app, a swallowed delete in file-sizes.ts, or the backfill recording ids already gone), then remove them with a dry-run-first script run on production by the planner",
-   "state": "buildable",
-   "since": "2026-12-17"
-  }
  ]
 }
