@@ -1757,10 +1757,17 @@
   },
   {
    "id": "t5",
-   "text": "Turn public sign-up OFF - the last step after Add person by email ships, and change the check in the same breath",
-   "state": "lutan",
+   "text": "DONE 2026-12-17 - HE PRESSED IT AND IT IS PROVED LIVE: Turn public sign-up OFF - the last step after Add person by email ships, and change the check in the same breath",
    "since": "2026-12-13",
-   "detail": "NOT A DECISION ANY MORE - HE TOOK IT ON 2026-12-13, in the same breath as choosing option (c): 'Then we will turn off as a last step after C is built.' So nobody asks him again; this is a step waiting on a dependency, and it is HIS because it is a press in the Supabase dashboard (Authentication -> Sign In / Providers, 'Allow new users to sign up') that nothing in this repository can reach. WHY IT WAITS: while the door is open, anyone with a Google account can create a login on production from any shelter's sign-in page. They hold no role and reach nothing, but they land in the access-requests list, and access-requests.ts carries the scar in its own comment - once junk sign-ups outnumbered a page, real logins fell off Security and out of the access-request count with no sign anything was missing. #acreq.t3 removes the need for the door by letting an admin attach a person by the email address they were given, which is why closing it before that would strand a trial customer. AND THE ONE THING THAT MUST NOT BE MISSED WHEN HE PRESSES IT: scripts/check-deployed-hosts.mjs now FAILS production when sign-ups are off, and its failure message says in its own words that if it is closed on purpose the check must be changed with that decision. So turning it off without changing that check turns a deliberate state into a red check on every run - the same fault #trsav.t11 records for the translations check. Change both together, in one PR, and say in it that this closes #nwsgn."
+   "detail": "NOT A DECISION ANY MORE - HE TOOK IT ON 2026-12-13, in the same breath as choosing option (c): 'Then we will turn off as a last step after C is built.' So nobody asks him again; this is a step waiting on a dependency, and it is HIS because it is a press in the Supabase dashboard (Authentication -> Sign In / Providers, 'Allow new users to sign up') that nothing in this repository can reach. WHY IT WAITS: while the door is open, anyone with a Google account can create a login on production from any shelter's sign-in page. They hold no role and reach nothing, but they land in the access-requests list, and access-requests.ts carries the scar in its own comment - once junk sign-ups outnumbered a page, real logins fell off Security and out of the access-request count with no sign anything was missing. #acreq.t3 removes the need for the door by letting an admin attach a person by the email address they were given, which is why closing it before that would strand a trial customer. AND THE ONE THING THAT MUST NOT BE MISSED WHEN HE PRESSES IT: scripts/check-deployed-hosts.mjs now FAILS production when sign-ups are off, and its failure message says in its own words that if it is closed on purpose the check must be changed with that decision. So turning it off without changing that check turns a deliberate state into a red check on every run - the same fault #trsav.t11 records for the translations check. Change both together, in one PR, and say in it that this closes #nwsgn. DONE 2026-12-17. Its dependency shipped on 2026-12-14 (#acreq, Add person by email), so the last step was his to take and he took it: Authentication, Sign In / Providers, 'Allow new users to sign up' switched off on the production project. PROVED FROM HERE, NOT FROM THE SCREEN: node scripts/check-deployed-hosts.mjs --env production now reports 'new sign-ups in production: OFF, so an account that has never signed in is refused'. ONE THING WORTH KNOWING FOR NEXT TIME, because it cost two readings: the switch alone does nothing - that card has its own Save button below the three switches, and until it is pressed the dashboard shows the new position while the API still reports the old one. Two reads 75 seconds apart both said 'allowed' with the switch visibly off; it flipped within 20 seconds of the Save.",
+   "done": "2026-12-17"
+  },
+  {
+   "id": "t6",
+   "text": "Make the check fail, not just report, if production ever allows new sign-ups again",
+   "state": "buildable",
+   "since": "2026-12-17",
+   "detail": "THE LAST LOOSE END OF THIS ITEM, AND IT IS SMALL. check-deployed-hosts.mjs line 89 PRINTS whether new sign-ups are allowed and nothing more - neither state fails, by design, because while the door was deliberately open a check that went red would have been noise. The door is now deliberately shut (t5), so the position has reversed: an accidental flip back to allowed is exactly what nobody would notice, and it is what t3 was created to catch. Make 'allowed' on PRODUCTION a failure with the reason named, leaving test and UAT reporting as they do, and say in the message that the decision it enforces is #nwsgn.t4/t5 so nobody un-does it by tidying. Do not touch the dashboard from code."
   }
  ],
  "drvid": [
@@ -3385,6 +3392,32 @@
    "since": "2026-12-17",
    "blockedBy": "fpnav.t1",
    "detail": "src/app/management/files/page.tsx: AREAS at the top of the file is the whole top level, and NO_GROUP = \"none\" is the stand-in for a bill having no owning record. Both go when the view carries the shape."
+  }
+ ],
+ "rqoth": [
+  {
+   "id": "t1",
+   "text": "Settle what a second-shelter request may reveal - that is Lutan's call, not a developer's",
+   "state": "decision",
+   "by": "lutan",
+   "since": "2026-12-17",
+   "detail": "A request raised at shelter B necessarily tells B's admin something about the person. THREE OPTIONS, shortest first. (a) The request shows the address only, and says nothing about where else they work - B's admin approves an address they were expecting. Least revealing, and it is what Add person by email already does in the other direction. (b) The request shows that the person already works at another shelter, without naming it - enough for B to know this is a known person, not a stranger. (c) It names the shelter. RECOMMEND (a): it leaks nothing, and the admin is approving someone who has just told them they are coming. The rest of the item is buildable whichever he picks; this only decides what the screen prints."
+  },
+  {
+   "id": "t2",
+   "text": "Establish the shape: a request is a property of the LOGIN today, and has to become one of the (login, shelter) pair",
+   "state": "buildable",
+   "since": "2026-12-17",
+   "blockedBy": "rqoth.t1",
+   "detail": "Read src/lib/auth/access-requests.ts before designing anything: an access request is derived, not stored - it is a login with no user_roles row, computed from the auth user list. There is no requests table, so there is nowhere to record 'this person asked shelter B'. Decide whether the request becomes a real row (per login and shelter, with a state) or stays derived with the shelter carried some other way, and write the decision down. The derived shape is also what makes the current behaviour invisible rather than refused: nothing says no, the person simply never appears."
+  },
+  {
+   "id": "t3",
+   "text": "Build it: raise the request at the second shelter's sign-in, show it on that shelter's Security list, approve to a role there only",
+   "state": "buildable",
+   "since": "2026-12-17",
+   "blockedBy": "rqoth.t2",
+   "detail": "Both ends are already there to copy: Settings, Security lists requests (src/app/admin/security/AccessRequests.tsx) and #acreq's Add person by email attaches an existing login to a role at this shelter, which is the same final step this needs. Approving must give a role at THAT shelter only and leave the person's existing roles untouched. Card-governed like everything else - no role names, no hard-coded rule. Prove it on dev by signing in as a login that holds a role at one shelter at a second shelter's host."
   }
  ]
 }
