@@ -40,3 +40,21 @@ test("medical@ and bare addresses go to the right queue and shelter", async () =
     assert.ok(asked.includes("/rest/v1/" + table + "?"));
   }
 });
+
+test("held counts as accepted: no rejection", async () => {
+  const m = msg();
+  await handleBillsEmail(m, env, async () => new Response(JSON.stringify({ ok: true, filed: 0, held: 1 }), { status: 200 }), lookup([{ id: ID }]));
+  assert.equal(m.rejected, null);
+});
+
+test("a refusal from the holding area bounces with the app's reason; other failures keep the old words", async () => {
+  const bounce = "The holding area is full.";
+  const m = msg();
+  await handleBillsEmail(m, env, async () => new Response(JSON.stringify({ bounce }), { status: 422 }), lookup([{ id: ID }]));
+  assert.equal(m.rejected, bounce);
+  for (const [status, body] of [[500, JSON.stringify({ bounce })], [422, "not json"]]) {
+    const other = msg();
+    await handleBillsEmail(other, env, async () => new Response(body, { status }), lookup([{ id: ID }]));
+    assert.match(other.rejected, /send it again in a few minutes/);
+  }
+});
