@@ -49,7 +49,7 @@ indistinguishable from one that passed.
 === gates: build exited 0 after 279s
 gates: typecheck=0 lint=0 test=0 build=0
 ```
-- [ ] CI green on the PR (runs the same four gates, among its other checks). **This one cannot be true in the commit that creates the PR**, so write it `n/a: not yet — the PR does not exist at this co — n/a: not yet, the PR does not exist at this commit
+- [ ] CI green on the PR — n/a: not yet, the PR does not exist at this commit
 
 ## 3. Schema and data — *skip if no migration*
 
