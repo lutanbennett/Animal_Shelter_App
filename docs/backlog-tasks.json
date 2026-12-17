@@ -3485,5 +3485,20 @@
    "blockedBy": "tapvw.t1",
    "detail": "The view hands the page: resident_code, name, thai_name, species, breed, sex, size, colour, is_desexed, estimated_age_years, age_estimated_on, intake_date, bio, temperament_notes, the profile photo (already gated on approval = public_ok and a non-medical folder), is_public_visible and the current status. Ask of each one what a stranger standing at a kennel should see - intake_date and is_desexed are the kind of thing that is obviously fine until somebody thinks about it, and current_status tells a visitor the animal is dead. Drive the page signed OUT with the browser rather than reasoning from the view, because the page may show less than the view allows, and the gap between the two is itself worth recording."
   }
+ ],
+ "dlnkc": [
+  {
+   "id": "t1",
+   "text": "Schema PR: a table for the nightly result (per shelter: when checked, dead ids with table and column, kind ledger or app link) and a clear RPC for size-ledger rows only, guarded by has_permission(); find where recurring jobs run and say so",
+   "state": "buildable",
+   "since": "2026-12-17"
+  },
+  {
+   "id": "t2",
+   "text": "App stream: the nightly check of every stored Drive id (reusing scripts/lib/drive-id-check.mjs), the count and date on the Drive storage tile, the list, and the Clear button for ledger rows only, each gated by a card",
+   "state": "buildable",
+   "since": "2026-12-17",
+   "blockedBy": "dlnkc.t1"
+  }
  ]
 }
