@@ -131,17 +131,17 @@
  "mzu7v": [
   {
    "id": "t1",
-   "state": "lutan",
-   "text": "Delete the broken flat `rest:` block from configuration.yaml on the Home…",
-   "detail": "Delete the broken flat `rest:` block from configuration.yaml on the Home Assistant Green",
-   "since": "2026-12-09"
+   "text": "ALREADY DONE - LUTAN'S OWN REPORT, 2026-12-17 (*\"I deleted that yaml at the time\"*): Delete the broken flat `rest:` block from configuration.yaml on the Home…",
+   "detail": "He deleted the broken flat `rest:` block when it was first raised, so this had been pointing at him for nothing. Not measured from here - the Home Assistant Green is his box and no script of ours reads it - but his own account is the record. Nothing turns on the exact date.",
+   "since": "2026-12-09",
+   "done": "2026-12-17"
   },
   {
    "id": "t2",
-   "state": "lutan",
+   "state": "purchasing",
    "text": "Walk through Uptime Kuma, Glances on the Pi, the dashboard and the…",
-   "detail": "Walk through Uptime Kuma, Glances on the Pi, the dashboard and the endpoint-token automation — an evening, not a coffee break",
-   "since": "2026-12-09"
+   "detail": "Walk through Uptime Kuma, Glances on the Pi, the dashboard and the endpoint-token automation — an evening, not a coffee break ON HOLD FROM 2026-12-17, BY LUTAN: *\"please put this one on hold as well as I'm going to have to buy a touchscreen for that.\"* So the walk-through is not waiting on an evening of his time, it is waiting on a purchase, and nobody should offer it or chase him for it until the screen is here. Nothing above is wrong and nothing is deleted. When the screen arrives this becomes an evening's work again, exactly as written.",
+   "since": "2026-12-17"
   }
  ],
  "y1dqu": [
