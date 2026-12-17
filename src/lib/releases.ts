@@ -76,6 +76,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "On the Drive links page a missing photo or document can now be pointed at the right file, or have its link removed (what was there is kept). Where the shelter's Pi still holds a copy of a removed file, the page says so.", cards: ["drive_links"] },
   { text: "If the shelter's Google Drive connection stops working, emailed bills and medical documents are now kept for up to 7 days instead of being bounced back to the sender. They are not shown in the inboxes yet; keeping them safe until the connection is fixed is the first step.", cards: ["bills", "medical_records"] },
   { text: "New Prescription exceptions page under Management: prescriptions with no medicine arriving, and medicine on bills with no prescription. Medicine the owner supplies is left out.", cards: ["bills"] },
   { text: "A prescription can now be added straight from the doctor's report on a clinic visit. The form proposes a dose from the latest weight, warns when the animal is already on that medicine and can replace the old course, and can be marked as supplied by the owner.", cards: ["medical_records", "record_vet_care"] },

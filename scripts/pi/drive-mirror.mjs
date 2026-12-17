@@ -7,7 +7,9 @@
 // RULE, NOT AN ACCIDENT: this script NEVER writes to Drive. Every Drive call below is a
 // GET (token refresh, list, download, export). No delete, rename, move, copy, create or
 // metadata touch. Do not "improve" it. The mirror's value is surviving a mistake in Drive.
-// The database is only READ too (two service-role GETs per run).
+// The database is READ (service-role GETs) and written in ONE table: drive_mirror_gone, the list of files gone from
+// Drive that this mirror still holds, which the Drive links page reads (#drvid, 0562). A failed upload is logged and
+// does not fail the copy.
 //
 // A file that disappears from Drive (or is trashed) is KEPT here and logged to
 // <dest>/_mirror/gone.log. An edited file is re-copied (by Drive id + modifiedTime).
@@ -32,6 +34,7 @@ import { Readable } from "node:stream";
 import { plan, isWorthRetrying } from "./drive-export.mjs";
 import { planIdentities } from "./drive-mirror-shelters.mjs";
 import { measureDisk } from "./drive-mirror-disk.mjs";
+import { goneRows, replaceGone } from "./drive-mirror-gone.mjs";
 import { exitWith } from "../lib/exit.mjs";
 import { decryptSecret } from "../../src/lib/google/drive-credentials-crypto.ts";
 
@@ -250,6 +253,29 @@ async function walk(id, rel) {
   }
 }
 
+async function reportGone() {
+  try {
+    const ids = new Map((await rest("shelters", "id,key")).map((s) => [s.key, s.id]));
+    const rows = goneRows(state, ids, started);
+    await replaceGone(rows, started, async (method, query, body) => {
+      const r = await fetch(`${env.NEXT_PUBLIC_SUPABASE_URL}/rest/v1/drive_mirror_gone${query}`, {
+        method,
+        headers: {
+          apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+          Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+          "Content-Type": "application/json",
+          Prefer: "resolution=merge-duplicates,return=minimal",
+        },
+        body: body ? JSON.stringify(body) : undefined,
+      });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    });
+    console.log(`drive-mirror: told the app about ${rows.length} file(s) gone from Drive and still here`);
+  } catch (e) {
+    console.error(`drive-mirror: could not send the gone list to the app: ${e.message}`);
+  }
+}
+
 // Read-only: the shelters, and their stored Drive connections.
 async function rest(table, select, filter = "") {
   const r = await fetch(
@@ -391,6 +417,8 @@ async function mirror() {
   }
   fs.writeFileSync(STATE + ".tmp", JSON.stringify(state));
   fs.renameSync(STATE + ".tmp", STATE);
+
+  await reportGone();
 
   const notCovered = Object.entries(shelters)
     .filter(([, s]) => s.result === "failed")

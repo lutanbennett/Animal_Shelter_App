@@ -855,7 +855,7 @@ Read the unit it prints (`WorkingDirectory=`, `User=`) before the next lines. Ch
 Stay calm: the mirror is a plain folder tree, and Drive is untouched by it.
 
 1. Unlock and mount (step 3 above). Find the folder under `/mnt/lanna-mirror/<shelter>/`,
-   for example `Residents/Deceased/<Name> (<ID>)/`. Files deleted from Drive are listed in `_mirror/gone.log` (with their old path).
+   for example `Residents/Deceased/<Name> (<ID>)/`. Files deleted from Drive are listed in `_mirror/gone.log` (with their old path). Each night the run also sends that list (from `state.json`) to the database (`drive_mirror_gone`, migration 0562), and Management → Drive links says, on a missing record, that the Pi still has the file and where. After restoring, use **Repoint** there with the new file's link: a restored copy gets a new Drive id. This reaches the Pi with the next Pi release, and the migration must be applied to that database first.
 2. Copy it to a computer (`scp -r lutan@lanna-pi.local:/mnt/lanna-mirror/lanna/<folder> .`).
 3. In the shelter's Drive, open the matching parent folder and drag the copied folder in
    (Drive: New, then Folder upload). Keep the **folder names exactly** as they were: the app finds
