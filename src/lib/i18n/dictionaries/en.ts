@@ -2494,8 +2494,13 @@ const en = {
       drive: {
         checking: "Checking photo storage…",
         ok: "Photo storage (Google Drive) is connected.",
-        notConnected:
-          "Photo storage (Google Drive) is not connected — every upload will fail until a new token is set.",
+        notConnected: "Photos cannot be saved yet.",
+        notConnectedBody: "This shelter has not connected a Google Drive account, so adding a photo or a file will not work.",
+        connectLink: "Connect Google Drive",
+        stopped: "Photos cannot be saved: the connection to Google Drive has stopped working.",
+        stoppedBody: "Adding a photo or a file will not work until Google Drive is connected again.",
+        reconnectLink: "Reconnect Google Drive",
+        technical: "Details for whoever looks after the system:",
         failed: "Google Drive did not answer the check. Uploads may still work; look again in a minute.",
       },
       calendarConnection: {
@@ -2954,7 +2959,7 @@ const en = {
           wait: (v: { minutes: number }) =>
             `Nothing for you to do yet. The next check runs in ${v.minutes} minutes, and you will get another message when it is working again. The people who run the system have been told.`,
           reconnectDrive:
-            "An admin opens Settings, finds \"Photo storage (Google Drive)\" under \"Connect your Google account\", and presses \"Connect again\". If it is still not working after that, tell the people who run the system.",
+            "An admin opens Settings, then \"Google connection\", and next to \"Photo storage (Google Drive)\" presses \"Connect again\". If it is still not working after that, tell the people who run the system.",
         },
         checks: {
           database: {
@@ -3006,8 +3011,8 @@ const en = {
         },
         drive: {
           title: "Photo storage (Google Drive)",
-          ok: "Connected: a fresh token was issued and the root folder can be read.",
-          notConnected: "Not connected — every upload fails until a new token is set.",
+          ok: "Connected: Google accepted the sign-in and the main folder can be opened.",
+          notConnected: "Not connected: photos and files cannot be saved until an admin connects Google Drive under Settings, Google connection.",
           failed: "Google Drive did not answer the check.",
         },
         driveSpace: {
