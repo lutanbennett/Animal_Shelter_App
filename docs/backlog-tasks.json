@@ -2981,8 +2981,7 @@
   {
    "id": "t5",
    "text": "App half, no model needed: add a prescription from the report on the clinic visit, with duplicate and running-course checks, and show add-new-medication only with stock.medications; calculate the mg/kg dose from the latest weight and strength, showing the weight and its date",
-   "state": "buildable",
-   "since": "2026-12-16"
+   "done": "2026-12-17"
   },
   {
    "id": "t3",
