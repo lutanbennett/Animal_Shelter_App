@@ -3396,6 +3396,13 @@
  ],
  "rqoth": [
   {
+   "id": "t5",
+   "text": "A role-less login whose email is in contacts is redirected to the adopter page, and one that is not is signed out - so from the person side a request never exists",
+   "state": "buildable",
+   "since": "2026-12-17",
+   "detail": "FOUND 2026-12-17 FROM LUTAN'S OWN SCREENSHOT: a new user signing in on lannacareforanimals.org landed on /adopter-update, Send us news, showing a resident. READ IN THE CODE, src/app/login/actions.ts line 54, and it is the FIRST thing tried after a password sign-in: if (!role?.entersApp && await loadAdopterScope(supabase)) redirect(ADOPTER_PATH). loadAdopterScope matches the VERIFIED EMAIL against live contacts rows, and returns a truthy scope even when the person carers for no resident ({email, residents: []} when any contact matched). STAFF AND VETS ARE CONTACTS TOO, so a brand-new volunteer or a visiting vet with no role yet is routed to the adopter page instead of anything about access. A person NOT in contacts is worse: the next branches sign them out with a refusal. EITHER WAY THE PERSON NEVER SEES THAT THEY HAVE ASKED FOR ANYTHING, which is what no requests are working means from their side. NOT A LEAK: the residents shown are only those adopter_residents() returns for their own contact, checked in the same read. WHAT TO BUILD: a role-less login that is not an adopter must land on a page that says an administrator has been asked, and the adopter redirect must require an actual adopter scope (residents, not merely a contacts match) so it cannot swallow a person waiting for access. Both are sign-in routing, no schema."
+  },
+  {
    "id": "t4",
    "text": "Prove a login holding roles at two shelters actually works at both, before building the request path",
    "state": "buildable",
