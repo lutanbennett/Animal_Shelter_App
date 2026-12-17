@@ -76,6 +76,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "A deposit that will never come back can now be closed. On Expenses, Deposits not yet settled, press Close deposit, choose what the money was for and give a reason; the expense total does not change. It needs the new Close deposits card, given to no one yet.", cards: ["close_deposits", "view_expenses"] },
   "New files are now named in Google Drive by date and kind, for example 261216 - Blood test - scan.pdf, with the original name kept at the end. A resident's photos are filed by year, and blood tests and procedures together under Medical. Files already in Drive have not been moved or renamed.",
   "The Add a file button has moved from the bottom right corner to the top of the screen, so it no longer covers buttons such as Next and Register. On a phone, scroll to the top to reach it.",
     "When photo storage (Google Drive) is not connected, or has stopped working, the buttons that add photos and files are now greyed out and say why, instead of failing after you have chosen a file.",
