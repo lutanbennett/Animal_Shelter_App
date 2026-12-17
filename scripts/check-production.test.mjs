@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { CHECKS, assertSelectOnly, buildQuery } from "./lib/readonly-checks.mjs";
+import { CHECKS, assertSelectOnly, buildQuery, textMaskState } from "./lib/readonly-checks.mjs";
 
 test("every production check is one SELECT and runs in a read-only transaction", () => {
   for (const name of Object.keys(CHECKS)) {
@@ -131,4 +131,14 @@ test("canary-planted-triggers fails only on a trigger on a planted table that re
   // The two escapes that were lost once in an edit (a bare m and M then match nothing): in the SQL text they must be a backslash then m / M.
   assert.ok(c.sql.includes(String.fromCharCode(92) + "mnotify" + String.fromCharCode(92) + "M"));
   assert.ok(c.sql.includes("net" + String.fromCharCode(92) + ".http"));
+});
+
+test("tapvw-text-mask tells a masked view from a plain one, with or without the table alias", () => {
+  const col = (p, c) => `CASE\n WHEN ${p}text_approval = 'public_ok'::text THEN ${p}${c}\n ELSE NULL::text\n END AS ${c},\n`;
+  const tr = "CASE\n WHEN r.text_approval = 'public_ok'::text THEN private.approved_translations('residents'::text, r.id)\n ELSE NULL::jsonb\n END AS translations,";
+  for (const p of ["r.", ""]) assert.deepEqual(Object.values(textMaskState(col(p, "bio") + col(p, "temperament_notes") + tr)), ["masked", "masked", "masked"]);
+  const plain = "r.bio,\n r.temperament_notes,\n private.approved_translations('residents'::text, r.id) AS translations,";
+  assert.deepEqual(Object.values(textMaskState(plain)), ["NOT MASKED", "NOT MASKED", "NOT MASKED"]);
+  assert.match(textMaskState("select 1").bio, /UNRECOGNISED/);
+  assert.equal(CHECKS["tapvw-text-mask"].failed({ definition: plain }), true);
 });

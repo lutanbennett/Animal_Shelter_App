@@ -2729,7 +2729,7 @@
    "text": "Measure whether any role key is already shared across shelters on production",
    "state": "buildable",
    "since": "2026-12-13",
-   "detail": "This decides whether the fault is live today or waiting for the second shelter that reuses a key. A counts-only read: how many distinct role keys exist on production, and how many are held by more than one shelter. Shelter keys and counts only - no people, no role names beyond the keys themselves, which are already discussed in the open. If the answer is that keys ARE already shared, say so plainly on this item: it moves the fault from latent to live and changes how soon t1 is worth doing."
+   "detail": "This decides whether the fault is live today or waiting for the second shelter that reuses a key. A counts-only read: how many distinct role keys exist on production, and how many are held by more than one shelter. Shelter keys and counts only - no people, no role names beyond the keys themselves, which are already discussed in the open. If the answer is that keys ARE already shared, say so plainly on this item: it moves the fault from latent to live and changes how soon t1 is worth doing. CHECK BUILT 2026-12-17: role-keys-shared in scripts/lib/readonly-checks.mjs (node scripts/check-production.mjs role-keys-shared); not yet run on production, so this task stays open."
   }
  ],
  "tpres": [
@@ -3318,7 +3318,7 @@
    "text": "Confirm the finding against PRODUCTION's live view before anything is built: is the text_approval mask really gone there?",
    "state": "buildable",
    "since": "2026-12-16",
-   "detail": "The finding above is read from migration files, which is a claim about what should be live, not a reading of what is. Ask production for the view's definition (a read-only check in scripts/lib/readonly-checks.mjs is the right home, alongside the others), and count the residents with text_approval = 'private_only' so the size is a number rather than an adjective. If the mask IS present on production, the files and the database disagree and THAT is the finding instead - a bigger one. Do not fix anything before this answers."
+   "detail": "The finding above is read from migration files, which is a claim about what should be live, not a reading of what is. Ask production for the view's definition (a read-only check in scripts/lib/readonly-checks.mjs is the right home, alongside the others), and count the residents with text_approval = 'private_only' so the size is a number rather than an adjective. If the mask IS present on production, the files and the database disagree and THAT is the finding instead - a bigger one. Do not fix anything before this answers. CHECK BUILT 2026-12-17: tapvw-text-mask in scripts/lib/readonly-checks.mjs (node scripts/check-production.mjs tapvw-text-mask); not yet run on production, so this task stays open."
   },
   {
    "id": "t2",
