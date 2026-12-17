@@ -3395,5 +3395,13 @@
    "blockedBy": "fpnav.t1",
    "detail": "src/app/management/files/page.tsx: AREAS at the top of the file is the whole top level, and NO_GROUP = \"none\" is the stand-in for a bill having no owning record. Both go when the view carries the shape."
   }
+ ],
+ "rsvfn": [
+  {
+   "id": "t1",
+   "text": "Teach worktree.mjs list to tell a finished stream from an unstarted one, and tighten clean-streams to its own --state all query",
+   "state": "buildable",
+   "since": "2026-12-17"
+  }
  ]
 }

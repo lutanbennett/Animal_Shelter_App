@@ -346,5 +346,6 @@
   "dfszs": "Storage gauge counts dead files",
   "dlnkc": "Dead Drive links on status",
   "bwpos": "Waiting list names tasks wrong",
-  "fpnav": "Files page folders ignore convention"
+  "fpnav": "Files page folders ignore convention",
+  "rsvfn": "Finished streams read as reserved"
 }
