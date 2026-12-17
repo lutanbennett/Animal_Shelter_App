@@ -296,7 +296,7 @@ export default async function DeliveriesPage(props: PageProps<"/deliveries">) {
                     {firstOfBill && r.delivery_id && (
                       <div className="mt-1 flex flex-col gap-1 rounded border border-border bg-surface px-3 py-2">
                         <BillTotalsLine totals={totalsOf.get(r.delivery_id) ?? null} />
-                        <BillPhotosSection kind="stock_delivery" ownerId={r.delivery_id} photos={headerPhotos.get(r.delivery_id) ?? []} canAdd={oldDeliveries.has(r.delivery_id) && can(perms, "stock.delivery")} />
+                        <BillPhotosSection kind="stock_delivery" ownerId={r.delivery_id} photos={headerPhotos.get(r.delivery_id) ?? []} canAdd={false} />
                       </div>
                     )}
                   </div>

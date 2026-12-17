@@ -18,6 +18,7 @@ import { requirePermission } from "@/lib/permissions/require";
 import { can } from "@/lib/permissions/can";
 
 type VisitRow = { id: string; appointment_date: string };
+type CostedVisit = VisitRow & { cost: number | null };
 
 /**
  * Management → Cashflow: every outgoing the database can see, in baht,
@@ -79,7 +80,7 @@ export default async function CashflowPage(props: PageProps<"/management/cashflo
 
   // Counted by the day, like every other category (fixedOutgoingRows).
   const fixedLines = fixed.data ?? [];
-  const toVisits = (data: VisitRow[]): ClinicVisit[] =>
+  const toVisits = (data: CostedVisit[]): ClinicVisit[] =>
     data.map((r) => ({
       date: todayIso(new Date(r.appointment_date)),
       cost: r.cost == null ? null : Number(r.cost),

@@ -123,7 +123,7 @@ export default async function ManagementDashboardPage(
       .gte("appointment_date", window.start.toISOString())
       .lt("appointment_date", window.end.toISOString())
       .neq("status", "cancelled")
-      .returns<AppointmentRow[]>(),
+      .returns<(AppointmentRow & { id: string })[]>(),
     supabase
       .from("clinic_visits")
       .select("resident_id, appointment_date, status")
