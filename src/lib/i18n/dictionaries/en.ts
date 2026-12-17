@@ -1021,9 +1021,6 @@ const en = {
       /** Google or Microsoft, refused at the callback. Nobody is mailed (#acreq), so it must not promise that anyone was told. */
       noRole: (email?: string) =>
         `This account isn’t set up here yet. No mail is sent about this, so contact the shelter${email ? ` at ${email}` : ""} and ask an administrator to set you up. Then sign in again.`,
-      /** Email and password: no request exists (admins create these logins). */
-      noRolePassword:
-        "This account doesn’t have access. Ask an administrator to assign you a role, then try again.",
       /** Sign-in refused because this address is not registered to any shelter (#hostx): nothing is wrong with the account. */
       siteNotSetUp:
         "This site isn’t set up yet, so nobody can sign in here. Your account is fine. Please tell the person who looks after the system.",
@@ -9131,6 +9128,26 @@ const en = {
     nothingTitle: "There is nothing for your login to open yet",
     nothingBody: "You are signed in, but your login has not been given access to any pages here. If you are new or trying out the system, it may still be being set up. Ask the person who invited you or who gives out access at your shelter, then sign in again. To leave, press Sign out.",
     goToMy: "Go to My tasks",
+  },
+
+  /**
+   * /access-requested (#rqoth.t5): where a signed-in login with no role here lands, instead of being signed out with a
+   * refusal it could do nothing about. Nobody is mailed about an access request (#acreq), so none of this may say that
+   * anyone was told — src/lib/i18n/no-role-wording.test.mjs holds that line for these strings too.
+   */
+  accessRequested: {
+    pageTitle: "You have asked for access",
+    body: (email?: string) =>
+      `You are signed in, and your account now shows on this shelter's list of people waiting for access. No mail is sent about it, so contact the shelter${email ? ` at ${email}` : ""} and ask an administrator to give you a role. Then sign in again.`,
+    /** The login's role at THIS shelter was archived (0063), so the person had access and no longer does. */
+    withdrawnTitle: "Your access here has ended",
+    withdrawnBody: (email?: string) =>
+      `You are signed in, but this account's access at this shelter has been ended, so there is nothing for it to open. No mail is sent about this, so contact the shelter${email ? ` at ${email}` : ""} if you think that is wrong.`,
+    /** The login holds a role at ANOTHER shelter, so it is not on this shelter's waiting list at all (#rqoth). */
+    elsewhereTitle: "This account has no access at this shelter",
+    elsewhereBody: (email?: string) =>
+      `You are signed in, and your account has access at another shelter — but not at this one, and it cannot ask for access here by itself yet. No mail is sent about this, so contact the shelter${email ? ` at ${email}` : ""} and ask an administrator to add you here. Then sign in again.`,
+    signedInAs: (email: string) => `Signed in as ${email}`,
   },
 
   shelterVisits: {

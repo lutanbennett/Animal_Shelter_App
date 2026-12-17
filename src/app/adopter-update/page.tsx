@@ -46,6 +46,8 @@ export default async function AdopterUpdatePage() {
         </div>
         <SignOutButton className="whitespace-nowrap rounded py-1 text-sm font-medium text-foreground hover:text-primary" />
       </header>
+      {/* A backstop since #rqoth.t5: loadAdopterScope now answers null rather than an empty list, so nobody should see
+          this. Kept because the page asks the scope again on every render and a placement can end between the two. */}
       {scope.residents.length === 0 && <p className="text-base text-foreground">{a.noAnimalsFor(scope.email)}</p>}
       {scope.residents.map((r) => {
         const own = (rows ?? []).filter((x) => x.resident_id === r.residentId);

@@ -8,10 +8,10 @@ import {
   signedInWithPassword,
 } from "@/lib/auth/password-change";
 import { loadSessionRole, signedInLandingPath } from "@/lib/auth/app-access";
-import { DEFAULT_SIGNED_IN_PATH, NO_ACCESS_PATH, safeNextPath } from "@/lib/auth/next-path";
+import { ACCESS_REQUESTED_PATH, DEFAULT_SIGNED_IN_PATH, NO_ACCESS_PATH, safeNextPath } from "@/lib/auth/next-path";
 import { CHOOSER_PATH } from "@/lib/auth/chooser-path";
 import { frontDoorKeeps } from "@/lib/auth/front-door-paths";
-import { isPublicPath as isPublicPathname, isWebsitePageWhenOff } from "@/lib/public-paths";
+import { isPublicPage, isPublicPath as isPublicPathname, isWebsitePageWhenOff } from "@/lib/public-paths";
 import { ADOPTER_PATH, loadAdopterScope } from "@/lib/adopter/scope";
 import { PUBLIC_SITE_HEADER, isPublicSiteLocked, isPublicSiteOff, isSearchClosed, publicSiteStateFor } from "@/lib/public-site";
 import { isPlatformHostname, requestHost } from "@/lib/site-hosts";
@@ -71,7 +71,21 @@ export async function updateSession(request: NextRequest) {
   // src/lib/auth/next-path.ts. (Enclosure QR codes, /e/…, and resident
   // cards, /r/…, are public pages and only come through here while the
   // public site is locked — then the scan resumes after sign-in.)
-  if (!user && !isPublicPath) {
+  //
+  // #lkany: "locked" means STRANGERS OUT, STAFF MAY PREVIEW (src/lib/public-site.ts) — and preview is app access, not
+  // merely a session. Until 2026-12-17 this gate asked only `!user`, so every signed-in account walked onto the
+  // unlaunched website, an adopter login included; that contradicts the one non-Admin exception in CLAUDE.md, which
+  // says that account "can reach nothing else at all". A signed-in login whose cards do not enter the app is therefore
+  // turned away from a WEBSITE PAGE exactly as a stranger is, with the same ?next=, so a scanned resident card or
+  // enclosure QR still resumes after a staff sign-in. Only website pages: the app's own paths are decided further down,
+  // where an adopter still reaches /adopter-update and a role-less login /access-requested. What a card means here is
+  // "any card that enters the app", decided in docs/decisions/2026-12-17-signin-landing.md; no role is ever named, and
+  // the question is asked only when it can change the answer, so an open site pays nothing for it.
+  const previewRefused =
+    !!user && locked && !isPublicPath && isPublicPage(request.nextUrl.pathname)
+      ? !(await loadSessionRole(supabase))?.entersApp
+      : false;
+  if ((!user || previewRefused) && !isPublicPath) {
     const url = request.nextUrl.clone();
     const next = `${request.nextUrl.pathname}${request.nextUrl.search}`;
     url.pathname = "/login";
@@ -80,7 +94,9 @@ export async function updateSession(request: NextRequest) {
     // A session that was there and no longer is (the 60-day inactivity
     // timeout, a revoked refresh token) is told so, and the redirect carries
     // the cleared cookies so /login does not retry the dead token.
-    if (hadSession) url.searchParams.set("error", "expired");
+    // Not for a login that is signed in and merely not a previewer (#lkany): its session is alive, so "expired" would
+    // be a lie, and /login sends it on to whatever its own account can reach.
+    if (hadSession && !user) url.searchParams.set("error", "expired");
     return noindex(withCookies(NextResponse.redirect(url), response), searchClosed);
   }
 
@@ -92,9 +108,13 @@ export async function updateSession(request: NextRequest) {
     if (!role?.entersApp && (await loadAdopterScope(supabase))) {
       return noindex(NextResponse.redirect(new URL(ADOPTER_PATH, request.nextUrl.origin)), searchClosed);
     }
-    // A session that opens nothing (archived since it signed in, or never
-    // given a role) is ended here, so /login offers a fresh sign-in.
+    // A session that opens nothing (archived since it signed in, or never given a role) is shown what is true and kept
+    // signed in (#rqoth.t5); Sign out on that page is its way back to a fresh sign-in. With no shelter on the request
+    // there is nobody to have asked, so the session is ended here as before and /login says the site is not set up.
     if (!role) {
+      if (SHELTER_HEADER in requestShelterHeaders(request.headers.get(SHELTER_HEADER))) {
+        return noindex(NextResponse.redirect(new URL(ACCESS_REQUESTED_PATH, request.nextUrl.origin)), searchClosed);
+      }
       await supabase.auth.signOut();
       return noindex(response, searchClosed);
     }
@@ -160,7 +180,10 @@ export async function updateSession(request: NextRequest) {
     request.nextUrl.pathname !== PASSWORD_CHANGE_PATH &&
     // The shelter chooser (#apxld): any signed-in login may reach it, with or without a role at THIS host (it lists the
     // shelters the login holds roles at). The page asks my_shelters() and answers not-found when there are none.
-    request.nextUrl.pathname !== CHOOSER_PATH
+    request.nextUrl.pathname !== CHOOSER_PATH &&
+    // The page a login with no role here is sent to (#rqoth.t5): it must be reachable BY that login, or the redirect
+    // to it loops. The page itself sends anything that does hold a role on to the app or the website.
+    request.nextUrl.pathname !== ACCESS_REQUESTED_PATH
   ) {
     const role = await loadSessionRole(supabase);
     // The platform front door (#fdsgn): no shelter here by design. A role-less login may use the console's pages, which ask
@@ -196,11 +219,14 @@ export async function updateSession(request: NextRequest) {
       url.search = "";
       if (role) {
         url.pathname = off ? NO_ACCESS_PATH : "/";
+      } else if (SHELTER_HEADER in requestShelterHeaders(request.headers.get(SHELTER_HEADER))) {
+        // No role at this shelter: the page that says so, still signed in (#rqoth.t5), not a sign-out and a refusal.
+        url.pathname = ACCESS_REQUESTED_PATH;
       } else {
         await supabase.auth.signOut();
         url.pathname = "/login";
         // No shelter on the request: the host is not registered, so say so rather than blame the account (#hostx).
-        url.searchParams.set("error", SHELTER_HEADER in requestShelterHeaders(request.headers.get(SHELTER_HEADER)) ? "no_role" : "no_site");
+        url.searchParams.set("error", "no_site");
       }
       return noindex(withCookies(NextResponse.redirect(url), response), searchClosed);
     }

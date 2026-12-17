@@ -7,6 +7,7 @@ import { NEXT_COOKIE, NEXT_COOKIE_PATH, resolveNext } from "@/lib/auth/next-cook
 import { CHOOSER_PATH, isChooserPath } from "@/lib/auth/chooser-path";
 import { frontDoorLanding, onFrontDoor } from "@/lib/auth/front-door";
 import { PASSWORD_CHANGE_PATH, RECOVERY_LANDING } from "@/lib/auth/password-change";
+import { ACCESS_REQUESTED_PATH } from "@/lib/auth/next-path";
 import { ADOPTER_PATH, loadAdopterScope } from "@/lib/adopter/scope";
 import { actingShelterId } from "@/lib/supabase/acting-shelter";
 
@@ -46,10 +47,17 @@ export async function completeSignIn(
     }
   }
   if (!role) {
+    // A login with no role at this shelter is shown what is true and kept signed in (#rqoth.t5): its sign-in IS the
+    // access request an administrator sees, or it holds a role at another shelter. It used to be signed out here with
+    // `?error=no_role`, so the person met a refusal and never learned that they had asked for anything.
+    if (await actingShelterId()) {
+      const done = NextResponse.redirect(`${origin}${ACCESS_REQUESTED_PATH}`);
+      done.cookies.delete({ name: NEXT_COOKIE, path: NEXT_COOKIE_PATH });
+      return done;
+    }
     await supabase.auth.signOut();
     // No shelter on the request: this host is not registered, so say the site is not set up, not that the account has no role (#hostx).
-    const reason = (await actingShelterId()) ? "no_role" : "no_site";
-    return NextResponse.redirect(`${origin}/login?error=${reason}`);
+    return NextResponse.redirect(`${origin}/login?error=no_site`);
   }
 
   // A public viewer lands on the home page (src/lib/auth/app-access.ts) —

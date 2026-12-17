@@ -46,3 +46,13 @@ export const DEFAULT_SIGNED_IN_PATH = "/home";
  * lands, since "/" is no longer somewhere to send it.
  */
 export const NO_ACCESS_PATH = "/no-access";
+
+/**
+ * Where a signed-in login with NO role at this shelter lands (#rqoth.t5). Until 2026-12-17 every landing path signed
+ * that login straight out again with `/login?error=no_role`, so the person saw a refusal and never learned that their
+ * sign-in is itself the access request an administrator sees on Settings → Security. They stay signed in here, and the
+ * page says which of the two things is true: they are on this shelter's waiting list, or they hold a role at another
+ * shelter and cannot yet ask for one here. Not a public path, and let through for a role-less login in the proxy the
+ * way the shelter chooser is, so nothing loops.
+ */
+export const ACCESS_REQUESTED_PATH = "/access-requested";

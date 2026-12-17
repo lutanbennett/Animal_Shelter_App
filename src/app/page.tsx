@@ -127,6 +127,12 @@ export async function generateMetadata(): Promise<Metadata> {
  * While the public site is locked (src/lib/public-site.ts) a signed-out
  * visitor gets the sign-in landing page here instead; signed-in staff
  * still see the home page, so they can test it.
+ *
+ * "Staff" is a login whose cards enter the app, never a session on its own
+ * (#lkany): this asked `!user` until 2026-12-17, which is how Lutan reached
+ * the locked home page from an adopter login by shortening the address. The
+ * proxy holds the same line for every other website page; "/" is on the
+ * locked path list, so it is decided here.
  */
 async function showsLockedLanding(
   supabase: Awaited<ReturnType<typeof createClient>>,
@@ -137,10 +143,7 @@ async function showsLockedLanding(
   // (offSiteDestination sends it on first); this keeps the share preview
   // empty for everyone.
   if (isPublicSiteOff(site)) return true;
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  return !user;
+  return !(await loadSessionRole(supabase))?.entersApp;
 }
 
 /**
