@@ -5,6 +5,7 @@
 //     TEST_SHELTER_ID (.github/workflows/ci.yml).
 //   uat / production: SHELTER_ID, from that environment's own file or the shell. The dev value never carries over,
 //     because loadEnv layers .env.local under every environment.
+// exit-ok: requireShelter exits after a fetch only once exitWith has closed the dispatcher and 200 ms have passed; exit 2 with no libuv assertion, measured 2026-12-17.
 import { exitWith } from "./exit.mjs";
 
 export const SHELTER_HEADER = "x-shelter-id";
