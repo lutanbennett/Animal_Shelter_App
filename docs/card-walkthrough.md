@@ -11,7 +11,7 @@ Make the login (dev project only; it never prints the password; `--remove` delet
 node scripts/dev-signin.mjs --cards <card key> --port <your port>
 ```
 
-79 cards. A step marked **TODO** is a named gap, not a step: the catalogue does not say what the job is, so the person running that group answers the question first.
+80 cards. A step marked **TODO** is a named gap, not a step: the catalogue does not say what the job is, so the person running that group answers the question first.
 
 ## Administer Medication (`administer_medication`)
 
@@ -982,6 +982,18 @@ Result: pending
 1. Open `/management/expenses`: it loads.
 2. **See:** Expense report (by type and month, with receipts) (read only). Confirm it is visible, and that no add, edit or save control is offered for it.
 3. **Refused:** open `/operations/medication-list` (the page of **Administer Medication**, which this login does not hold). Expect a refusal or redirect, not the page.
+
+Result: pending
+
+## Tax pack (`tax_pack`)
+
+- Opens: `/management/tax-pack`
+
+0. Sign in with `--cards tax_pack`. The home screen shows the **Tax pack** tile (or the tile of a card that includes it).
+1. Open `/management/tax-pack`: it loads.
+2. **See:** Tax pack (expenses and issued donation receipts) (read only). Confirm it is visible, and that no add, edit or save control is offered for it.
+3. **See:** Expense report (by type and month, with receipts) (read only). Confirm it is visible, and that no add, edit or save control is offered for it.
+4. **Refused:** open `/operations/medication-list` (the page of **Administer Medication**, which this login does not hold). Expect a refusal or redirect, not the page.
 
 Result: pending
 
