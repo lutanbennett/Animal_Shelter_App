@@ -12,7 +12,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { loadEnv, parseEnvArg, projectRef } from "./lib/env.mjs";
 import { wrongDatabase } from "./lib/target-db.mjs";
-import { scriptShelterId } from "./lib/shelter-env.mjs";
+import { scriptShelterId, resolveShelter } from "./lib/shelter-env.mjs";
 import { exitWith } from "./lib/exit.mjs";
 
 const { name: envName, rest: argv } = parseEnvArg(process.argv.slice(2));
@@ -31,6 +31,7 @@ async function main() {
   const out = flag("--export");
   if (!out && envName !== "uat") throw new Error("Only UAT can be reset. Use --env uat (or --export to read another).");
   if (out && apply) throw new Error("--export only reads; it takes no --apply.");
+  await resolveShelter(env, envName);
   const shelter = scriptShelterId(env, envName);
   if (!shelter) throw new Error("no shelter id for this environment (DEV_SHELTER_ID / SHELTER_ID).");
   const query = async (sql) => {

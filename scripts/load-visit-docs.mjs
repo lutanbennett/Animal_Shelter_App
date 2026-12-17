@@ -28,7 +28,7 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, extname } from "node:path";
 import { loadEnv, parseEnvArg, projectRef as refOf } from "./lib/env.mjs";
 import { wrongDatabase } from "./lib/target-db.mjs";
-import { scriptShelterId } from "./lib/shelter-env.mjs";
+import { scriptShelterId, useShelter } from "./lib/shelter-env.mjs";
 import { uploadFileName } from "../src/lib/google/drive-names.ts";
 import { nearMatchReason, normaliseName } from "../src/lib/residents/near-names.ts";
 import { alreadyAttachedSql, decideVisit, reportPlanProblems, reportWriteSql, visitsOnDaySql, SHELTER_TZ } from "./lib/visit-report-file.mjs";
@@ -55,11 +55,12 @@ const sha = (p) => createHash("sha256").update(readFileSync(p)).digest("hex");
 const MIME = { ".pdf": "application/pdf", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".heic": "image/heic" };
 
 let env, projectRef;
-function connect() {
+async function connect() {
   env = loadEnv(envName);
   const wrong = wrongDatabase(envName, env.NEXT_PUBLIC_SUPABASE_URL);
   if (wrong) fail(wrong, 2);
   if (!env.SUPABASE_ACCESS_TOKEN) fail("SUPABASE_ACCESS_TOKEN is required.", 2);
+  await useShelter(env, envName);
   projectRef = refOf(env);
 }
 async function query(statement) {
@@ -92,7 +93,7 @@ function scan() {
 }
 
 async function lookup() {
-  connect();
+  await connect();
   const names = values("--name");
   const codes = values("--code").map((c) => c.toUpperCase());
   const date = value("--date");
@@ -124,7 +125,7 @@ async function putOnDrive(resident, date, fileName, path, hash) {
 }
 
 async function load() {
-  connect();
+  await connect();
   const planPath = value("--plan");
   if (!planPath) fail("--plan is required.", 2);
   const plan = JSON.parse(readFileSync(planPath, "utf8"));
