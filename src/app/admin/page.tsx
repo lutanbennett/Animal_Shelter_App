@@ -191,7 +191,7 @@ export default async function AdminPage() {
 
       {perms?.isAdmin && (
         <Suspense fallback={<p className="text-sm text-muted">{t.admin.landing.drive.checking}</p>}>
-          <DriveStatus />
+          <DriveStatus connectHref="/admin/google-connection" />
         </Suspense>
       )}
 

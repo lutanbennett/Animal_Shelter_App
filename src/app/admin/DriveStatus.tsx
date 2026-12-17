@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ConnectionSince } from "./ConnectionSince";
 import { checkDriveConnection } from "@/lib/google/drive";
 import { getShelterDriveStatus } from "@/lib/google/shelter-drive-status";
@@ -7,12 +8,18 @@ import { getT } from "@/lib/i18n/get-t";
  * One line on Settings saying whether the app can reach the shelter's
  * Drive. On 2026-09-25 the refresh token expired and the first anyone knew
  * was a manager's logo upload failing on UAT; this puts the same check
- * where an admin looks, before a user hits it. The detail is Google's own
- * text, shown here because an admin is who fixes it.
+ * where an admin looks, before a user hits it. A shelter that never
+ * connected is told so in the reader's own language; for any other fault the
+ * technical text (Google's, in English) is kept under a heading saying who it
+ * is for (#drvwd).
+ *
+ * `connectHref` draws the link to where it is fixed. Only a caller whose
+ * reader may press the control there passes it (Admin); the page that holds
+ * the control passes nothing.
  *
  * Rendered inside <Suspense> so the tiles don't wait on Google.
  */
-export async function DriveStatus() {
+export async function DriveStatus({ connectHref }: { connectHref?: string } = {}) {
   const { t } = await getT();
   const d = t.admin.landing.drive;
   const [result, own] = await Promise.all([checkDriveConnection(), getShelterDriveStatus()]);
@@ -32,11 +39,21 @@ export async function DriveStatus() {
   return (
     <div className="flex flex-col gap-1 rounded border border-danger/40 bg-danger/5 px-3 py-2">
       <p className="text-sm font-medium text-danger">
-        {result.notConnected ? d.notConnected : d.failed}
+        {result.neverConnected ? d.notConnected : result.notConnected ? d.stopped : d.failed}
         {account}
       </p>
+      {result.notConnected ? <p className="text-sm text-foreground">{result.neverConnected ? d.notConnectedBody : d.stoppedBody}</p> : null}
+      {connectHref && result.notConnected ? (
+        <Link href={connectHref} className="self-start rounded border border-danger/40 px-3 py-1 text-sm font-medium text-danger hover:bg-danger/10">
+          {result.neverConnected ? d.connectLink : d.reconnectLink}
+        </Link>
+      ) : null}
       {own ? <ConnectionSince kind="drive" /> : null}
-      <p className="break-words text-xs text-muted">{result.detail}</p>
+      {result.neverConnected ? null : (
+        <p className="break-words text-xs text-muted">
+          {d.technical} <span lang="en">{result.detail}</span>
+        </p>
+      )}
     </div>
   );
 }

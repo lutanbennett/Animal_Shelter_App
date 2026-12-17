@@ -2476,7 +2476,7 @@ const manual: Manual = {
       title: "Settings",
       icon: Settings,
       intro:
-        "Admin-only setup: accounts, the public website, and the shelter's structure. The top of the Settings page says whether photo storage (Google Drive) is connected. If it is not, every upload fails until Drive is reconnected, and the small print under the warning gives Google's reason.",
+        "Admin-only setup: accounts, the public website, and the shelter's structure. The top of the Settings page says whether photo storage (Google Drive) is connected. If it is not, the warning says whether it was never connected or has stopped working, photos and files cannot be saved until it is fixed, and an Admin can press the button on the warning to go to Settings, Google connection. When a connection has stopped working, the small print under the warning holds technical details for whoever looks after the system.",
       topics: [
         {
           id: "security",
@@ -2807,7 +2807,7 @@ const manual: Manual = {
           callouts: [
             {
               kind: "tip",
-              text: "If photo storage is red, uploads are failing for everyone right now. The small print gives Google's reason; an expired token is the usual one.",
+              text: "If photo storage is red, uploads are failing for everyone right now. An Admin connects it again under Settings, Google connection. The small print holds technical details for whoever looks after the system.",
             },
             {
               kind: "note",
