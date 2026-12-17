@@ -186,6 +186,13 @@ export default async function ManagementPage() {
       group: groups.running,
     },
     {
+      href: "/management/drive-links",
+      label: t.appHome.cards.driveLinks,
+      description: t.driveLinks.intro,
+      icon: FileText,
+      group: groups.running,
+    },
+    {
       href: "/management/foundation-papers",
       label: t.foundationPapers.title,
       description: t.management.landing.tiles.foundationPapers,
