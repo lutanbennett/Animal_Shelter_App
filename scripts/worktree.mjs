@@ -636,6 +636,11 @@ function unheldBranches(trees) {
     });
 }
 
+/** The 'state' cell for a branch with nothing beyond main. */
+function aheadZeroState(pr) {
+  return pr?.state === "MERGED" ? `merged (PR #${pr.number}) - 'done' clears it` : "nothing beyond main";
+}
+
 /** The 'state' cell for a branch that is ahead of main: finished, or work that would be lost. */
 function proofState(branch, ahead) {
   if (!branch.startsWith(BRANCH_PREFIX) || ahead === "-" || ahead === "0") return "";
@@ -644,6 +649,68 @@ function proofState(branch, ahead) {
   if (p.kind === "squashed") return `squash-merged (PR #${p.pr}) - 'done' clears it`;
   if (p.kind === "extra") return `UNMERGED WORK: PR ${p.pr} merged but ${p.commits} commit(s) are not in main - do NOT done`;
   return "";
+}
+
+// ------------------------------------------------ finished, ran, or unopened
+
+/**
+ * Every recent PR, newest first, in one call for the whole listing; null when gh
+ * cannot answer. A stream merged with a merge commit is 0 commits ahead of main,
+ * exactly like one nobody has started, so git alone cannot tell them apart.
+ */
+function recentPrs() {
+  const r = process.env.WORKTREE_TEST_PRS
+    ? { status: 0, stdout: process.env.WORKTREE_TEST_PRS }
+    : spawnSync("gh", ["pr", "list", "--state", "all", "--limit", "300", "--json", "number,state,headRefName,headRefOid,mergedAt"], {
+        cwd: repo, encoding: "utf8", shell: false,
+      });
+  if (r.status !== 0) return null;
+  try { return JSON.parse(r.stdout || "[]"); } catch { return null; }
+}
+
+function briefTime(dir) {
+  try { return statSync(path.join(dir, ".brief.md")).mtimeMs; } catch { return null; }
+}
+
+/**
+ * This stream's PR. A slug can be reused, so the branch name is not enough: with a
+ * brief, the PR must be open or have merged after the brief was written; without
+ * one, its head must be the branch tip.
+ */
+function streamPr(prs, branch, dir) {
+  if (!prs) return null;
+  const since = briefTime(dir);
+  const tip = tryGit(["rev-parse", branch]);
+  const mine = prs.filter((p) => p.headRefName === branch &&
+    (p.state === "OPEN" || (since === null ? p.headRefOid === tip : Date.parse(p.mergedAt ?? "") > since)));
+  return mine.find((p) => p.state === "OPEN") ?? mine[0] ?? null;
+}
+
+/**
+ * Has a Claude session written to a transcript for this folder since its brief
+ * was written? Claude Code keeps them in ~/.claude/projects/<cwd, with every
+ * non-alphanumeric as '-'>/*.jsonl. Undocumented, and old ones are cleaned up,
+ * so "no" means "no sign of one", which reads as reserved: the cautious answer.
+ */
+function sessionRanSinceBrief(dir) {
+  const home = process.env.USERPROFILE ?? process.env.HOME;
+  const since = briefTime(dir);
+  if (!home || since === null) return false;
+  const logs = path.join(home, ".claude", "projects", dir.replace(/[^a-zA-Z0-9]/g, "-"));
+  try {
+    return readdirSync(logs).some((f) => f.endsWith(".jsonl") && statSync(path.join(logs, f)).mtimeMs > since);
+  } catch {
+    return false;
+  }
+}
+
+/** The 'held' cell for a feature folder nothing has open. */
+function idleLabel(dir, ahead, pr, prsKnown) {
+  if (briefTime(dir) === null) return "free";
+  if (pr?.state === "MERGED" && ahead === "0") return "finished";
+  if (!sessionRanSinceBrief(dir) && !pr && ahead === "0") return "reserved";
+  if (pr) return `ran (PR #${pr.number} ${pr.state.toLowerCase()})`;
+  return prsKnown ? "ran (no PR)" : "ran (PR unknown)";
 }
 
 // First line of .brief.md: <!-- stream: key=value key=value … -->. Returns null if absent.
@@ -725,6 +792,7 @@ function cmdList() {
   const fetched = tryGit(["fetch", "-q", "--prune", "origin"]) !== null;
   const trees = worktrees();
   const sessions = liveSessions();
+  const prs = recentPrs();
   const who = (dir) => sessionsIn(sessions, dir).map((s) => s.name).join(", ");
   const rows = trees.map((t) => {
     const row = { folder: path.basename(t.dir), branch: t.branch, port: t.main ? MAIN_PORT : readPort(t.dir) ?? "-" };
@@ -748,10 +816,10 @@ function cmdList() {
     let h = "-";
     if (t.branch.startsWith(BRANCH_PREFIX) && t.dir !== repo) {
       const v = held(t.dir);
-      // free = no session AND no brief. A folder with a .brief.md and nobody in
-      // it is a planned stream nobody has opened yet: reserved, not available
-      // (2026-11-22, #wtres). A signal only, never a lock.
-      h = v === null ? "?" : v ? "HELD" : existsSync(path.join(t.dir, ".brief.md")) ? "reserved" : "free";
+      // With nothing holding the folder, a .brief.md still marks it as spoken
+      // for (2026-11-22, #wtres), and idleLabel says whether its stream has
+      // finished, ran, or was never opened (#rsvfn). A signal, never a lock.
+      h = v === null ? "?" : v ? "HELD" : idleLabel(t.dir, ahead, streamPr(prs, t.branch, t.dir), prs !== null);
       // A named session wins below, so only a folder nobody named is worth the
       // process scan.
       if (v && !who(t.dir)) {
@@ -769,9 +837,10 @@ function cmdList() {
       behind,
       unpushed: up ?? "-",
       held: h,
-      state: ahead0 ? "nothing beyond main" : proofState(t.branch, ahead),
+      state: ahead0 ? aheadZeroState(streamPr(prs, t.branch, t.dir)) : proofState(t.branch, ahead),
     };
   });
+  if (!prs) console.log("could not ask GitHub about PRs — a finished stream cannot be told from an unfinished one below");
   if (!fetched) console.log("could not reach origin — ahead/behind/unpushed are as of the last fetch");
   console.table(rows);
   if (WINDOWS) {
@@ -779,9 +848,10 @@ function cmdList() {
     console.log("      HELD by a dev server = only a next dev server, which 'done --stop-servers' can end; no session is in there.");
     console.log("      HELD by <process> / bare HELD = something we cannot place (a terminal, editor, or a brief handle from");
     console.log("      git or an indexer that is gone on the next run): look before tearing it down.");
-    console.log("      reserved = a .brief.md is in the folder and nothing has it open: a stream was planned here and its session");
-    console.log("      has not opened yet. NOT available: do not check out another branch in it or reuse it.");
-    console.log("      free = no brief and nothing has it open right now: reusable (a session can still attach a moment later).");
+    console.log("      The rest have nothing open in them. finished = its PR merged after its .brief.md was written.");
+    console.log("      ran (...) = a session has worked there since the brief, and no merged PR accounts for it: look before clearing.");
+    console.log("      reserved = a brief, no commits, no PR and no sign a session ever opened it: NOT available, do not reuse it.");
+    console.log("      free = no brief: reusable (a session can still attach a moment later).");
   }
 
   // A folder that no longer carries its own name is how a husk happened: cleanup

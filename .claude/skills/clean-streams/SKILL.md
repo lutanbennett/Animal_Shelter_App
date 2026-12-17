@@ -108,7 +108,7 @@ git -C C:/Development/Animal_Shelter_App rev-list --count origin/main..claude/<b
   well as the signature of unsubmitted work. Find its PR **by exact head ref**:
 
   ```
-  gh pr list --head claude/<branch> --state all --json number,state,title,mergedAt
+  gh pr list --state all --head claude/<branch> --json number,state,title,mergedAt
   ```
 
   - **A PR whose `headRefName` is exactly this branch and is `MERGED`** → a squash leftover. **Then
@@ -184,27 +184,33 @@ has already forgotten (kind (c)) goes unseen.
 - **Any other `HELD`** (`HELD by node.exe (pid …)`, bare `HELD`) or `?`: a
   terminal, editor or process `list` cannot place. Never propose it. Name
   it, with what `list` printed, so the user can look.
-- **`reserved`:** a `.brief.md` is in the folder and no session is in it. A stream was planned here and
-  its session has not opened yet (`#wtres`). It also reads `nothing beyond main`, so it looks like a
-  leftover and is not one. Treat it as `free` only if `gh pr list --head claude/<slug> --state all`
-  shows a `MERGED` PR; with no PR, or an open one, never propose it, name it and say it is reserved.
-- **`nothing beyond main` and `free`:** a candidate. Check its PR:
+- **Ask GitHub yourself for every folder, with exactly this query, never an open-only list:**
 
   ```
-  gh pr list --head claude/<slug> --state all --json number,state,title
+  gh pr list --state all --head claude/<slug> --json number,state,title,mergedAt
   ```
+
+  A bare `gh pr list`, or `--state open`, leaves out merged PRs and makes a finished stream read as
+  "no PR" (2026-12-17, `#rsvfn`).
+- **What the `held` column says when nothing has the folder open** (a label is a pointer, the query
+  above is the proof):
+  - `finished`: its PR merged after its brief was written. A candidate, once the query agrees.
+  - `ran (...)`: a session worked there and no merged PR accounts for it. Never propose it on the
+    label; name it and say what the query found. A `MERGED` PR from the query still counts.
+  - `reserved`: a brief, no commits, no PR, no sign of a session: a planned stream not opened yet
+    (`#wtres`). Never propose it; report it as reserved. Old transcripts are cleaned up, so check the
+    brief's date before calling it new.
+  - `free`: no brief. Judge it by the branch and the query.
+- **`finished`, or `nothing beyond main` and `free`:** a candidate. Run the query above:
 
   - `MERGED` → safe leftover; propose it.
     **Before proposing it, check the merged PR carries a `stream-usage:` comment** (`gh pr view <n> --json comments`). If not, read that session's transcript first (`search_session_transcripts`, `list_events`), because clearing may destroy it (`docs/decisions/2026-11-17-usage-comment-check-before-clearing.md`).
   - `OPEN` → not finished, whatever `ahead` says; leave it and say so.
     If a slug was reused, the list holds several PRs; any `OPEN` one wins.
-  - `CLOSED` (not merged) or **no PR at all** → do not propose. With no
-    PR it may be a fresh stream that has not started yet — `/plan-day`
-    creates worktrees that sit at `main` until their session begins. Look
-    for `C:/Development/Animal_Shelter_<slug>/.brief.md`; if there is
-    one, report it as "fresh, not started (brief: <first heading>)". Flag
-    it either way and let the user decide.
-- **Commits beyond `main`, `free`:** read the `state` column. `list` has already
+  - `CLOSED` (not merged) or **no PR at all** → do not propose. Report it with its `held` label and the
+    first heading of `C:/Development/Animal_Shelter_<slug>/.brief.md`, and let the user decide. A
+    stream that found nothing to build ends with no PR on purpose.
+- **Commits beyond `main`, nothing holding it:** read the `state` column. `list` has already
   checked the branch's own commits against `main`:
   - `squash-merged (PR #n)` or `merged` → a leftover; propose it. `done` clears it
     without `--force`.
