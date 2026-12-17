@@ -89,7 +89,7 @@ export default async function PrescriptionExceptionsPage() {
       supabase
         .from("bill_lines")
         .select(
-          "id, bill_id, kind_id, description, amount, stock_receipt_id, resident_id, is_unallocated, bills!inner(bill_date, bill_period, suppliers(name))",
+          "id, bill_id, kind_id, description, amount, stock_receipt_id, resident_id, is_unallocated, bills!bill_lines_bill_fkey!inner(bill_date, bill_period, suppliers(name))",
         )
         .is("bills.voided_at", null)
         .order("id")
