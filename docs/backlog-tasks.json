@@ -2975,16 +2975,14 @@
   {
    "id": "t4",
    "text": "Schema half: on prescriptions, keep the source attachment, the source sentence, the values as read and an owner-supplied mark; on medication, a strength",
-   "state": "buildable",
-   "since": "2026-12-16",
-   "detail": " STOPPED 2026-12-17 BEFORE ANY MIGRATION WAS APPLIED, because Lutan rules ONE migration-carrying stream per batch and this batch already had one. ITS WORK WAS THROWN AWAY at Lutan's instruction (branch deleted); start again from scratch."
+   "detail": "Migration 0559; docs/decisions/2026-12-17-prescription-capture-schema.md.",
+   "done": "2026-12-17"
   },
   {
    "id": "t5",
    "text": "App half, no model needed: add a prescription from the report on the clinic visit, with duplicate and running-course checks, and show add-new-medication only with stock.medications; calculate the mg/kg dose from the latest weight and strength, showing the weight and its date",
    "state": "buildable",
-   "since": "2026-12-16",
-   "blockedBy": "rxcap.t4"
+   "since": "2026-12-16"
   },
   {
    "id": "t3",
@@ -3004,8 +3002,13 @@
    "id": "t7",
    "text": "Exception report: prescriptions with no bill or stock arrival first, then bills with drugs and no prescription; owner-supplied drugs must be markable and excluded",
    "state": "buildable",
-   "since": "2026-12-16",
-   "blockedBy": "rxcap.t4"
+   "since": "2026-12-16"
+  },
+  {
+   "id": "t8",
+   "text": "Make the stock forecast leave out owner-supplied prescriptions (medication_forecast, a migration)",
+   "state": "buildable",
+   "since": "2026-12-17"
   }
  ],
  "bdisc": [
