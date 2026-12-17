@@ -3221,14 +3221,14 @@
   {
    "id": "t1",
    "text": "Report 'mail is off here' as skipped rather than failed, which is what the status check already treats as healthy.",
-   "state": "buildable",
+   "done": "2026-12-18",
    "since": "2026-12-16",
    "detail": "worker/trial-notice.mjs is where it decides; label-drafts on the same database already reports skipped and is green, so copy that. Keep the distinction honest: a trial that could not be notified because the MAIL FAILED is still a real failure, and a trial that was not notified because this environment deliberately sends no mail is not. Do not fix it by removing trial-expiry from EXPECTED_WORKER_WRITERS - that hides it on production too."
   },
   {
    "id": "t2",
    "text": "Decide what a trial that has passed its end date on test should do at all, since nothing can be notified there.",
-   "state": "buildable",
+   "done": "2026-12-18",
    "since": "2026-12-16",
    "detail": "Four sample shelters (trial-1, trial-2, trial-3, trial-offbd) have been past their end date since 3 December. Either their end dates get rolled forward as part of whatever seeds them, or an expired trial on a mailless environment is simply a normal state that reports 'none to notify here'. The second is less work and does not rot. Worth answering in the same change as t1 so the detail line stops naming four shelters as a problem."
   },
@@ -3238,6 +3238,13 @@
    "state": "buildable",
    "since": "2026-12-16",
    "detail": "fail_runs reached 1301 without anyone noticing. The alert mail groups by check, so cronJobs red once reads the same as cronJobs red 1,301 times, and there is no escalation for a check that has been red for days rather than minutes. Cheapest useful version: put fail_runs, or how long it has been red, in the mail's technical line. Related to #mgdft.t4, which asks the same family of question about the mail not carrying enough to act on."
+  },
+  {
+   "id": "t4",
+   "text": "Deploy test from main and read the trial-expiry row there, so the old Worker stops writing failed over it.",
+   "state": "buildable",
+   "since": "2026-12-18",
+   "detail": "One manual run of the new code against the dev database recorded skipped on 2026-12-18; the deployed test Worker still has the old code and overwrites it on its next tick. node scripts/deploy.mjs --env test --plan first. Deploys to test are Claude's (2026-11-28)."
   }
  ],
  "lifst": [

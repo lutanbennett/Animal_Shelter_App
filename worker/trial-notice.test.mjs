@@ -53,7 +53,23 @@ test("already mailed for this end date: not sent again; an extended date re-arms
   assert.equal(sent.length, 1);
 });
 
-test("due but mail is off in this environment: FAILED, names the shelter, records nothing", async () => {
+test("due on an environment with no mail at all (test): SKIPPED, nothing sent or recorded", async () => {
+  const { calls, fetchImpl } = harness({ trials: [trial()] });
+  const env = { SUPABASE_URL: "https://db.example.test", SUPABASE_SERVICE_ROLE_KEY: "k", RELEASE_MAIL_ENV: "" };
+  const line = await runTrialNotice(env, { fetchImpl, now: NOW });
+  assert.equal(line, "trial-expiry: skipped, none to notify here (this environment sends no mail); 1 trial(s) past their end date");
+  assert.equal(summariseStage(line).outcome, "skipped");
+  assert.equal(calls.filter((c) => c.method === "PATCH").length, 0);
+});
+
+test("a labelled environment with no mail binding is broken, not mailless: FAILED", async () => {
+  const { fetchImpl } = harness({ trials: [trial()] });
+  const env = { ...mailEnv(async () => {}), RELEASE_MAIL: undefined };
+  const line = await runTrialNotice(env, { fetchImpl, now: NOW });
+  assert.equal(summariseStage(line).outcome, "failed");
+});
+
+test("due but mail is half set up (binding, no label): FAILED, names the shelter, records nothing", async () => {
   const { calls, fetchImpl } = harness({ trials: [trial()] });
   const env = { ...mailEnv(async () => {}), RELEASE_MAIL_ENV: "" };
   const line = await runTrialNotice(env, { fetchImpl, now: NOW });
