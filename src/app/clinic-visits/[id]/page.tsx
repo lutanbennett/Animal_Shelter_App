@@ -50,7 +50,7 @@ export default async function ClinicVisitPage(props: PageProps<"/clinic-visits/[
   const { data: rows, error } = await supabase
     .from("clinic_visits")
     .select(
-      "id, resident_id, clinic_id, on_site, appointment_date, status, reason, doctor_name, notes, cost, residents(name, thai_name, resident_code, profile_photo_drive_file_id), clinics(name, name_th)",
+      "id, resident_id, clinic_id, on_site, appointment_date, status, reason, doctor_name, notes, residents(name, thai_name, resident_code, profile_photo_drive_file_id), clinics(name, name_th)",
     )
     .eq("id", id)
     .limit(1)

@@ -58,7 +58,6 @@ type ReceiptRow = {
   unit: string | null;
   received_at: string;
   supplier_id: string | null;
-  cost: number | string | null;
   note: string | null;
   recorded_by: string | null;
   /** What was typed and the factor stamped then (0118); null = entered in the base unit. */
@@ -95,7 +94,7 @@ export default async function DeliveriesPage(props: PageProps<"/deliveries">) {
     supabase
       .from("stock_receipts")
       .select(
-        "id, item_kind, medication_id, diet_type_id, delivery_id, description, promoted_medication_id, promoted_diet_type_id, quantity, unit, received_at, supplier_id, cost, note, recorded_by, entered",
+        "id, item_kind, medication_id, diet_type_id, delivery_id, description, promoted_medication_id, promoted_diet_type_id, quantity, unit, received_at, supplier_id, note, recorded_by, entered",
       )
       .order("received_at", { ascending: false })
       .limit(RECENT)
@@ -142,19 +141,11 @@ export default async function DeliveriesPage(props: PageProps<"/deliveries">) {
   const receipts = receiptsResult.data ?? [];
   // A line on a bill shares the bill's photos and total (the header, 0308); a line from before bills keeps its own photos.
   const deliveryIds = [...new Set(receipts.flatMap((r) => (r.delivery_id ? [r.delivery_id] : [])))];
-  const [billPhotos, headerPhotos, moneyResult, oldResult, describedResult, recorders] = await Promise.all([
+  const [billPhotos, headerPhotos, moneyResult, describedResult, recorders] = await Promise.all([
     loadBillPhotos(supabase, "stock_receipt", receipts.filter((r) => !r.delivery_id).map((r) => r.id)),
     loadBillPhotos(supabase, "stock_delivery", deliveryIds),
     deliveryIds.length
       ? supabase.rpc("delivery_money", { p_deliveries: deliveryIds })
-      : Promise.resolve({ data: [], error: null }),
-    // A delivery recorded before 0530 keeps its own total (stock_delivery_totals, dropped in #bdsln step 9).
-    deliveryIds.length
-      ? supabase
-          .from("stock_delivery_totals")
-          .select("delivery_id, amount, lines, unpriced_lines, lines_cost, difference")
-          .in("delivery_id", deliveryIds)
-          .returns<{ delivery_id: string; amount: number | string | null; lines: number | string; unpriced_lines: number | string; lines_cost: number | string | null; difference: number | string | null }[]>()
       : Promise.resolve({ data: [], error: null }),
     // Every typed line, not only the recent ones: "typed more than once" is counted over all of them.
     supabase
@@ -168,23 +159,9 @@ export default async function DeliveriesPage(props: PageProps<"/deliveries">) {
     ),
   ]);
 
-  const num = (v: number | string | null) => (v == null ? null : Number(v));
   const money = (moneyResult.data ?? []) as MoneyRow[];
   const priceOf = new Map(money.flatMap((m) => (m.price == null ? [] : [[m.receipt_id, Number(m.price)] as const])));
-  const oldDeliveries = new Set(
-    (oldResult.data ?? []).filter((x) => x.amount != null || x.lines_cost != null).map((x) => x.delivery_id),
-  );
-  const totalsOf = new Map(
-    deliveryIds.map((id) => {
-      const old = (oldResult.data ?? []).find((x) => x.delivery_id === id);
-      return [
-        id,
-        old && oldDeliveries.has(id)
-          ? { amount: num(old.amount), lines: Number(old.lines), unpricedLines: Number(old.unpriced_lines), linesCost: num(old.lines_cost), difference: num(old.difference), state: null }
-          : moneyTotals(money.filter((m) => m.delivery_id === id)),
-      ] as const;
-    }),
-  );
+  const totalsOf = new Map(deliveryIds.map((id) => [id, moneyTotals(money.filter((m) => m.delivery_id === id))] as const));
   const offers = promotionOffers(describedResult.data ?? []);
   // Adding to a list needs the Settings write for that list as well as the delivery activity the page already asks.
   const mayPromote = { medication: canEditItemSettings(perms, "medication"), diet: can(perms, "diets.settings") };
@@ -272,7 +249,7 @@ export default async function DeliveriesPage(props: PageProps<"/deliveries">) {
               const recorder = r.recorded_by ? recorders.get(r.recorded_by) : undefined;
               // On a day the item was counted, the minute shown can be the
               // count's own, so say which side of it the delivery fell.
-              const price = priceOf.get(r.id) ?? (r.cost == null ? null : Number(r.cost));
+              const price = priceOf.get(r.id) ?? null;
               const side = isDescribed ? null : sideOfCount(r.received_at, countedAt.get(id) ?? []);
               return (
                 <li key={r.id} className="flex flex-wrap items-start justify-between gap-2 px-4 py-3 text-sm">

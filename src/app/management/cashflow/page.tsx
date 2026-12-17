@@ -17,7 +17,7 @@ import { CashflowView } from "./CashflowView";
 import { requirePermission } from "@/lib/permissions/require";
 import { can } from "@/lib/permissions/can";
 
-type VisitRow = { id: string; appointment_date: string; cost: number | string | null };
+type VisitRow = { id: string; appointment_date: string };
 
 /**
  * Management → Cashflow: every outgoing the database can see, in baht,
@@ -56,7 +56,7 @@ export default async function CashflowPage(props: PageProps<"/management/cashflo
     // of each range is fetched loosely and trimmed on shelter dates below.
     supabase
       .from("clinic_visits")
-      .select("id, appointment_date, cost")
+      .select("id, appointment_date")
       .is("archived_at", null)
       .eq("status", "scheduled")
       .gte("appointment_date", `${addDaysIso(window.from, -1)}T00:00:00Z`)
@@ -64,7 +64,7 @@ export default async function CashflowPage(props: PageProps<"/management/cashflo
       .returns<VisitRow[]>(),
     supabase
       .from("clinic_visits")
-      .select("id, appointment_date, cost")
+      .select("id, appointment_date")
       .is("archived_at", null)
       .eq("status", "completed")
       .gte("appointment_date", `${addDaysIso(today, -CLINIC_HISTORY_DAYS - 1)}T00:00:00Z`)

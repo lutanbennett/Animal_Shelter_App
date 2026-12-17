@@ -121,7 +121,7 @@ export default async function ExpensesPage(props: PageProps<"/management/expense
   const lines: Line[] = [
     ...rows.map((r) => ({
       month: r.bill_date.slice(0, 7),
-      ...(r.source === "clinic_visit" ? { type: c.veterinary, sub: [] } : typeParts(r)),
+      ...typeParts(r),
       ...supplierOf(r),
       amount: r.amountNum,
       monthOnly: false,
@@ -136,7 +136,6 @@ export default async function ExpensesPage(props: PageProps<"/management/expense
       value: r,
     })),
   ];
-  // A vet visit has no bill type (clinic_visits has no kind_id); every visit is the one type, Veterinary (Lutan, 2026-11-05).
   // Counted by bill, not by line: a bill with two lines of one type is one bill.
   const typeRows = typeTotals(lines);
   const groups = groupExpenses(lines, view === "supplier" ? ["type", "supplier", "month"] : view === "type" ? ["type", "month"] : ["month", "type"]);
@@ -147,8 +146,6 @@ export default async function ExpensesPage(props: PageProps<"/management/expense
   const receiptCell = (r: ExpenseRow) =>
     closing.has(r.bill_id) ? (
       <span className="text-muted">{c.closingEntry}</span>
-    ) : r.source === "clinic_visit" ? (
-      <span className="text-muted">{c.onVisitRecord}</span>
     ) : r.receipt_file_id ? (
       <span className="flex items-center gap-2">
         <a href={driveImageUrl(r.receipt_file_id)} target="_blank" rel="noreferrer" className="text-primary underline">

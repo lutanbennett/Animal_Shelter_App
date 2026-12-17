@@ -59,7 +59,7 @@ export async function loadPricedReceipts(
 ): Promise<{ data: PricedReceipt[]; error: string | null }> {
   const { data: rows, error } = await supabase
     .from("stock_receipts")
-    .select("id, delivery_id, medication_id, diet_type_id, quantity, cost, entered, received_at")
+    .select("id, delivery_id, medication_id, diet_type_id, quantity, entered, received_at")
     .eq("item_kind", kind === "medication" ? "medication" : "diet_type")
     .not("entered", "is", null)
     .order("received_at", { ascending: false })
@@ -71,15 +71,14 @@ export async function loadPricedReceipts(
         medication_id: string | null;
         diet_type_id: string | null;
         quantity: number | string;
-        cost: number | string | null;
         entered: PricedReceipt["entered"];
         received_at: string;
       }[]
     >();
   if (error) return { data: [], error: error.message };
-  // Since 0530 the price is on the bill line. Only an entered bill counts: a card waiting for review prices nothing.
+  // The price is on the bill line. Only an entered bill counts: a card waiting for review prices nothing.
   const billed = new Map<string, number>();
-  const unpriced = [...new Set((rows ?? []).flatMap((r) => (r.cost == null && r.delivery_id ? [r.delivery_id] : [])))];
+  const unpriced = [...new Set((rows ?? []).flatMap((r) => (r.delivery_id ? [r.delivery_id] : [])))];
   for (let from = 0; unpriced.length > 0; from += PAGE) {
     const { data: money, error: moneyError } = await supabase
       .rpc("delivery_money", { p_deliveries: unpriced })
@@ -93,7 +92,7 @@ export async function loadPricedReceipts(
   return {
     data: (rows ?? []).flatMap((r) => {
       const itemId = r.medication_id ?? r.diet_type_id;
-      const cost = billed.get(r.id) ?? (r.cost == null ? null : Number(r.cost));
+      const cost = billed.get(r.id) ?? null;
       return itemId && cost != null && cost > 0
         ? [{ item_id: itemId, received_at: r.received_at, quantity: Number(r.quantity), cost, entered: r.entered }]
         : [];
