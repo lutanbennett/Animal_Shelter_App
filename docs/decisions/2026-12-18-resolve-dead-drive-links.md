@@ -36,3 +36,12 @@ replaced icons and old backup dumps.
 ## What has to be deployed, and by whom
 The migration is applied to production before the app release; the script runs on the Pi from its checkout, so it arrives
 with the next Pi release (Lutan's). Until then the page says the Pi has sent no list.
+
+## The resident-photo guard
+`attachments_update_folder_guard` (restrictive, 0278) refused the repoint of a resident photo, even inside the definer
+function. 0562 rewrites it with one more branch: `current_user = 'rls_definer'` with the flag the repair function sets
+and `files.dead_links` edit. A direct login is never `rls_definer`. Consequence: a repointed photo keeps the old one's
+public approval, so whoever repoints it chooses what the public sees there.
+
+The harness proves both paths. 0562 was edited and re-applied to dev before merge (its `schema_migrations` row deleted
+and the runner re-run); no other database has seen it.

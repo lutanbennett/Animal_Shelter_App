@@ -7,7 +7,7 @@
 --   drive_mirror_gone: written by scripts/pi/drive-mirror.mjs (service role), read with files.dead_links at read.
 -- The RPCs act only on a dead link the last check listed (authenticated cannot write that table), never on a size-ledger
 -- row or a shelter's own root folder. Re-runnable.
--- TO UNDO: drop the three functions and the two tables.
+-- TO UNDO: drop the two functions and the two tables, and restore attachments_update_folder_guard from 0278.
 
 create table if not exists public.drive_removed_links (
   id uuid primary key default gen_random_uuid(),
@@ -92,12 +92,14 @@ begin
              || case when d.row_id is null then '' else format(' and id::text = %L', d.row_id) end;
   -- A dead link is a broken pointer, not an edit of a deceased resident's record.
   perform set_config('app.deceased_lock_bypass', 'on', true);
+  perform set_config('app.dead_link_repair', 'on', true);
   begin
     execute format('update public.%I set %I = %L where %s', d.table_name, d.column_name, v_new, v_where);
     get diagnostics v_n = row_count;
   exception when unique_violation then
     raise exception 'drive_links.in_use' using errcode = 'P0001';
   end;
+  perform set_config('app.dead_link_repair', '', true);
   perform set_config('app.deceased_lock_bypass', '', true);
   if v_n = 0 then
     raise exception 'drive_links.changed' using errcode = 'P0001';
@@ -156,5 +158,19 @@ begin
     alter function public.remove_dead_drive_link(uuid) owner to rls_definer;
   end if;
 end $$;
+
+-- The resident-photo guard (0278) is restrictive, so it also binds rls_definer. Let repoint_dead_drive_link() alone past
+-- it: it raises the flag, and only code running as rls_definer counts (a login cannot be that role).
+drop policy if exists attachments_update_folder_guard on public.attachments;
+create policy attachments_update_folder_guard on public.attachments as restrictive for update to authenticated
+  with check (
+    (current_user = 'rls_definer' and current_setting('app.dead_link_repair', true) = 'on'
+      and (select public.has_permission('files.dead_links', 'edit')))
+    or owner_type <> 'resident'::attachment_owner_type
+    or case
+      when lower(btrim(coalesce(sub_folder, ''), E' \t\r\n\f\x0B')) = 'medical' then (select public.has_permission('photos.medical_add'))
+      else (select public.can_publish_resident_photos()) or (select public.can_approve_photos())
+    end
+  );
 
 notify pgrst, 'reload schema';

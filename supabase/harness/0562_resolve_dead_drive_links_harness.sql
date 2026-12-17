@@ -51,8 +51,14 @@ begin
   begin perform repoint_dead_drive_link(d_prof, 'nope'); raise exception 'HARNESS FAIL: bad id accepted'; exception when others then
     if sqlerrm <> 'drive_links.bad_id' then raise; end if; end;
   perform repoint_dead_drive_link(d_prof, 'harness-newfile-123');
+  perform repoint_dead_drive_link(d_att, 'harness-attnew-123');
+  reset role;
+  insert into drive_dead_links (id, shelter_id, table_name, column_name, row_id, dead_drive_id, kind, answer)
+    values (d_att, v_shelter, 'attachments', 'drive_file_id', v_att::text, 'harness-attnew-123', 'app_link', '404');
+  update attachments set drive_file_id = 'harness-attnew-123' where id = v_att;
+  set local role authenticated;
   perform remove_dead_drive_link(d_att);
-  select count(*) into v_n from drive_removed_links where old_drive_id = 'harness-att-dead' and old_row ->> 'drive_file_id' = 'harness-att-dead';
+  select count(*) into v_n from drive_removed_links where old_drive_id = 'harness-attnew-123' and old_row ->> 'drive_file_id' = 'harness-attnew-123';
   if v_n <> 1 then raise exception 'HARNESS FAIL: the old row was not kept'; end if;
   select count(*) into v_n from drive_mirror_gone where gone_drive_id = 'harness-att-dead';
   if v_n <> 1 then raise exception 'HARNESS FAIL: the card cannot read the Pi list'; end if;

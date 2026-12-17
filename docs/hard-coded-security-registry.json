@@ -2031,6 +2031,26 @@
         "reason": "For the rls_definer role that owns security definer functions, not a login; clear_dead_drive_sizes() asks the card itself."
       },
       {
+        "migration": "0562_resolve_dead_drive_links.sql",
+        "item": "policy public.drive_removed_links.shelter_scope_select",
+        "reason": "Restrictive shelter scoping only: it narrows what the card policy allows to the serving shelter and grants nothing."
+      },
+      {
+        "migration": "0562_resolve_dead_drive_links.sql",
+        "item": "policy public.drive_removed_links.definer_all",
+        "reason": "For the rls_definer role that owns security definer functions, not a login; repoint_dead_drive_link() and remove_dead_drive_link() ask the card themselves."
+      },
+      {
+        "migration": "0562_resolve_dead_drive_links.sql",
+        "item": "policy public.drive_mirror_gone.shelter_scope_select",
+        "reason": "Restrictive shelter scoping only: it narrows what the card policy allows to the serving shelter and grants nothing."
+      },
+      {
+        "migration": "0562_resolve_dead_drive_links.sql",
+        "item": "policy public.drive_mirror_gone.definer_all",
+        "reason": "For the rls_definer role that owns security definer functions, not a login; repoint_dead_drive_link() and remove_dead_drive_link() ask the card themselves."
+      },
+      {
         "migration": "0526_one_bill_path.sql",
         "item": "policy public.bills.shelter_scope_select",
         "reason": "The 0392 tenant scope on a new table (restrictive, shelter_id = current_shelter_id()). Tenancy, not access: it grants no activity, the permissive policies ask has_permission(bills.all)."
