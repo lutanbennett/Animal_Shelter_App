@@ -1,6 +1,5 @@
 # Test plan: trxid-fix
 
-
 ---
 
 ## Header
@@ -40,6 +39,8 @@ because nothing looked wrong is worse than one left unticked, because it is
 indistinguishable from one that passed.
 
 - [x] `node scripts/worktree.mjs sync` — `origin/main` merged in cleanly — Already up to date
+
+- [x] `node scripts/gates.mjs` — all four gates exited 0 (typecheck, lint, test, build); output below
 
 ```
 === gates: typecheck exited 0 after 59s
@@ -217,7 +218,6 @@ driven rather than assumed. Signed by whoever ran them — Claude may sign this.
 Automated checks by: Claude  Date: 2026-12-17
 
 ### Manual verification
-
 
 A red `test-plan` that says what it is waiting for is a red people act on. An
 illegible one is a red people learn to ignore.
