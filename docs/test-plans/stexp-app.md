@@ -116,7 +116,7 @@ Automated checks by: Claude  Date: 2026-12-17
 
 - [ ] pending: the item above needs a person
 
-Manual verification by: <name>  Date: <yyyy-mm-dd>
+Manual verification by: pending: the Thai wording has not been read by a Thai speaker
 
 ### Result
 
