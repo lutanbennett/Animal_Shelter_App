@@ -21,7 +21,7 @@ export async function renderClinicVisitsSection(ctx: SectionContext): Promise<Re
   const [{ data }, { data: visitWeights }] = await Promise.all([
     supabase
       .from("clinic_visits")
-      .select("id, appointment_date, status, reason, doctor_name, on_site, notes, cost, calendar_synced_at, calendar_out_of_date_at, cancel_reason, clinics(name, name_th)")
+      .select("id, appointment_date, status, reason, doctor_name, on_site, notes, calendar_synced_at, calendar_out_of_date_at, cancel_reason, clinics(name, name_th)")
       .is("archived_at", null)
       .eq("resident_id", id)
       .order("appointment_date", { ascending: false })

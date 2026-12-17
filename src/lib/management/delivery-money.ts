@@ -1,6 +1,6 @@
 /**
  * What a delivery's money is, from delivery_money() (0530): the standing bill's lines, else the waiting card's typed prices.
- * A delivery recorded before 0530 has neither, and keeps its own amount and cost. Pure and client-safe.
+ * A delivery with neither has no money. Pure and client-safe.
  */
 export type MoneyRow = {
   delivery_id: string;

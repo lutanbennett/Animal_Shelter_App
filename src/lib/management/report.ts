@@ -41,7 +41,7 @@ export type AppointmentRow = {
   resident_id: string;
   appointment_date: string;
   status: "scheduled" | "completed" | "cancelled";
-  /** Baht from the invoice (0053); null until it arrives. Only the month's visits carry it. */
+  /** Baht from the bill lines naming the visit; null while there are none. Only the month's visits carry it. */
   cost?: number | string | null;
 };
 

@@ -43,7 +43,7 @@ export const MIN_COSTED_FOR_MEAN = 3;
 export type ClinicVisit = {
   /** Shelter calendar date, YYYY-MM-DD. */
   date: string;
-  /** clinic_visits.cost, or null while no invoice is recorded. */
+  /** What the bill lines naming the visit add up to, or null while there are none. */
   cost: number | null;
 };
 

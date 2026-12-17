@@ -15,6 +15,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
+import { withVisitCosts } from "@/lib/clinics/visit-cost";
 import { getT } from "@/lib/i18n/get-t";
 import { speciesLabel } from "@/lib/i18n/enum-labels";
 import { addDaysIso, addMonthsToKey, formatBaht, formatMonth, shelterMidnight, todayIso } from "@/lib/format";
@@ -117,12 +118,12 @@ export default async function ManagementDashboardPage(
       .returns<PlacementRow[]>(),
     supabase
       .from("clinic_visits")
-      .select("resident_id, appointment_date, status, cost")
+      .select("id, resident_id, appointment_date, status")
       .is("archived_at", null)
       .gte("appointment_date", window.start.toISOString())
       .lt("appointment_date", window.end.toISOString())
       .neq("status", "cancelled")
-      .returns<AppointmentRow[]>(),
+      .returns<(AppointmentRow & { id: string })[]>(),
     supabase
       .from("clinic_visits")
       .select("resident_id, appointment_date, status")
@@ -176,7 +177,7 @@ export default async function ManagementDashboardPage(
   // "Initial" vs "follow-up" needs to know whether each resident seen this
   // month had ever been seen before, so the earlier visits of just those
   // residents are fetched once the month's are known.
-  const monthVisits = monthVisitsResult.data ?? [];
+  const monthVisits = await withVisitCosts(supabase, monthVisitsResult.data ?? []);
   const seenIds = [...new Set(monthVisits.map((v) => v.resident_id))];
   const priorVisitsResult =
     seenIds.length > 0
