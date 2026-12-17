@@ -1915,15 +1915,6 @@
    "detail": "FOUND BY RUNNING IT, 2026-12-13, from the main checkout. It still exits 1, with the same figures as 2026-12-11: 26 open rows belong to trial-1 (18 residents, 8 site_pages) against Lanna's own 6 open (1 site_pages, 2 shelter_friends, 3 fundraising_events). NOTHING IS WRONG - those rows are trial-1's own prose and they are perfectly entitled to exist and to be open. What has changed is that 0522 stopped the screen LISTING them, which is what made them harmful. THE CHECK ASKS THE PRE-0522 QUESTION: its exit condition is 'does any open row belong to another shelter', which was the right question while the view leaked and is now a permanent 1 for a benign state - it will fail on every production run for as long as trial-1 has an open translation, which is forever. A check that always fails is a check nobody reads, and this one shares a run with 28 others. WHAT IT SHOULD ASK INSTEAD: whether the view still leaks - that is, whether private.translation_queue returns a row whose shelter_id is not the host's - which is the thing 0522 fixed and the thing that could regress. The counts it prints are worth keeping either way; it is the exit code and the asks: wording that are out of date. Fold the #trxsh correction (the task before this one) into the same change."
   }
  ],
- "trxid": [
-  {
-   "id": "t1",
-   "text": "Change #trxsh to #trsav where it is still cited, and grep for any other occurrence",
-   "state": "buildable",
-   "since": "2026-12-12",
-   "detail": "BOTH LINE NUMBERS IN THE OLD WORDING WERE STALE, re-measured 2026-12-17 during a groom: it is `scripts/lib/readonly-checks.mjs:850` (inside the translations-by-shelter check's `asks:` text) and `src/lib/i18n/dictionaries/en.ts:10158` (a code comment above the four save-came-back-empty messages), not 811 and 9888. The line numbers are why the task now says 'where it is still cited' rather than naming them - they move with every edit to those files, and a wrong line number sends the next reader hunting. #trsav.t10 carried the same correction as a loose end and was folded in here the same day; THIS item owns it."
-  }
- ],
  "tpsql": [
   {
    "id": "t1",
@@ -3390,6 +3381,23 @@
    "state": "buildable",
    "since": "2026-12-17",
    "detail": "One line: `scripts/backlog-waiting.mjs:28` sets `n: i + 1` over the OPEN tasks, so `n` is a position. `n: t.id` is the whole change. THEN SWEEP: `gen-backlog.mjs` and the backlog terminal were corrected when #tskid shipped, so this one reader is the residue - but prove that rather than assume it, by grepping every reader of docs/backlog-tasks.json for an index used as a label. AND CHECK --stories AND THE UNGROUPED LISTING in the same file, which build their lines the same way. Measured 2026-12-17: #nodoc.30 was really t33, #acctm.2 was t3, #qr3dp.2 was t5."
+  }
+ ],
+ "fpnav": [
+  {
+   "id": "t1",
+   "text": "Put the levels in the view: a parent area matching the agreed tree, and a year under Bills from the bill's own date",
+   "state": "buildable",
+   "since": "2026-12-17",
+   "detail": "file_index and file_index_groups (0494) emit owner_type and the owning record and nothing above or below them. Keep security_invoker: the levels are a grouping of rows the login can already see, never a new route to a row."
+  },
+  {
+   "id": "t2",
+   "text": "Draw whatever the view emits instead of the six-name AREAS list written into the page",
+   "state": "buildable",
+   "since": "2026-12-17",
+   "blockedBy": "fpnav.t1",
+   "detail": "src/app/management/files/page.tsx: AREAS at the top of the file is the whole top level, and NO_GROUP = \"none\" is the stand-in for a bill having no owning record. Both go when the view carries the shape."
   }
  ]
 }

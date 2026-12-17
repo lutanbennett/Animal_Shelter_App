@@ -345,5 +345,6 @@
   "tapvw": "Tapped card shows private text",
   "dfszs": "Storage gauge counts dead files",
   "dlnkc": "Dead Drive links on status",
-  "bwpos": "Waiting list names tasks wrong"
+  "bwpos": "Waiting list names tasks wrong",
+  "fpnav": "Files page folders ignore convention"
 }

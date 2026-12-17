@@ -10220,7 +10220,7 @@ const en = {
       linksDiffer: (added: string, removed: string) =>
         `The translation's links are not the same as the English's.${added ? ` It has links the English does not: ${added}.` : ""}${removed ? ` It is missing links the English has: ${removed}.` : ""} If the English was edited after this was written, the English is what changed. Remove or add the links so both match, keeping each address exactly as it is.`,
       /**
-       * The four ways a save can come back with nothing in hand, kept apart on purpose (#trxsh). They used to be
+       * The four ways a save can come back with nothing in hand, kept apart on purpose (#trsav). They used to be
        * one sentence, so a refused write, a row that had really gone, a row belonging to another shelter and a
        * write that SUCCEEDED but could not be read back all read as "no longer exists". A person cannot act on
        * that when the truth is "you were refused", and neither can the next session reading a bug report.
