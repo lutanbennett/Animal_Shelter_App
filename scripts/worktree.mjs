@@ -702,6 +702,7 @@ function cmdStreams() {
         model: m.model ?? "",
         effort: m.effort ?? "",
         band: m.band ?? "",
+        migration: m.migration ?? "",
         note: m.note ?? (m.slug && m.slug !== path.basename(t.dir).replace(/^Animal_Shelter_/, "") ? `brief slug=${m.slug} does not match this folder` : m.brief === "no" ? "no .brief.md" : m.port && String(m.port) !== String(readPort(t.dir)) ? "brief port differs from .port" : ""),
       };
     });
@@ -710,6 +711,14 @@ function cmdStreams() {
     return;
   }
   console.table(rows);
+  // ONE migration-carrying stream per batch, no exceptions (Lutan, 2026-12-17, after batch 10 queued three).
+  const carrying = rows.filter((r) => r.migration && r.migration !== "none");
+  if (carrying.length > 1) {
+    console.log(`\nMORE THAN ONE MIGRATION: ${carrying.map((r) => path.basename(r.folder).replace(/^Animal_Shelter_/, "")).join(", ")} each carry one.`);
+    console.log("The standing rule is ONE migration-carrying stream per batch. Do not hand this list back: take all but one out of the batch,");
+    console.log("or put it to Lutan as a question BEFORE setting the batch up. A stream left over from an earlier batch counts until it is cleared.");
+    process.exitCode = 1;
+  }
 }
 
 function cmdList() {
