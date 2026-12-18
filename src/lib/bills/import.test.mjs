@@ -310,10 +310,17 @@ test("a total below zero is taken only for a row that settles a deposit", () => 
   assert.deepEqual(codes(["general,Materials,,,--1,2026-11-05,,"], { settlesDeposit: () => true }), ["amountInvalid"]);
 });
 
-test("a discounted bill's stated VAT is spread over the items and still adds up, with none on the minus line", () => {
+test("a discounted bill's stated VAT is spread over the items and the discount, which takes a minus share, and still adds up", () => {
   const lines = [{ description: "a", amount: 990 }, { description: "b", amount: 10 }, { description: "Discount", amount: -100 }];
   const { each } = spreadVat(lines, 900, 58.88);
-  assert.equal(each[2], null);
-  assert.ok(each[0] >= 0 && each[1] >= 0);
-  assert.equal(Math.round((each[0] + each[1]) * 100), 5888);
+  assert.ok(each[2] < 0 && each[0] > 0 && each[1] > 0);
+  assert.equal(Math.round((each[0] + each[1] + each[2]) * 100), 5888);
+  // a share is the price's share of the VAT, as an item's is: the discount's is (100 / 900) of it
+  assert.equal(each[2], -6.54);
+});
+test("a Deposit-applied minus line carries no VAT: that sits on the deposit's own bill", () => {
+  const lines = [{ description: "a", amount: 1000 }, { description: "Deposit", amount: -200, depositBill: "x" }];
+  const { each } = spreadVat(lines, 800, 52.34);
+  assert.equal(each[1], null);
+  assert.equal(Math.round(each[0] * 100), 5234);
 });

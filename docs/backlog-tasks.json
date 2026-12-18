@@ -1668,7 +1668,7 @@
   {
    "id": "t5",
    "text": "Drive it on dev: disconnect, email a bill and a medical document, reconnect, see each arrive once",
-   "state": "buildable",
+   "done": "2026-12-18",
    "since": "2026-12-16"
   },
   {
@@ -1708,7 +1708,7 @@
   {
    "id": "t12",
    "text": "Test and UAT have no platform Drive settings in their deploy files, so holding cannot work there; add them or record that it is production and dev only",
-   "state": "buildable",
+   "done": "2026-12-18",
    "since": "2026-12-18"
   },
   {
@@ -2056,75 +2056,6 @@
    "since": "2026-12-13",
    "blockedBy": "expac.t9",
    "detail": "BLOCKED, NOT WAITING ON HIM - CORRECTED 2026-12-13 WHEN LUTAN POINTED IT OUT HIMSELF: *\"So next item for expac is still against me\"*. It was. **He cannot do this check, and that is not for want of trying: he did the looking tonight and there was nothing to see.** On production the page renders but the whole year is **4 bills and 9,680 THB**, so there is no real year in the accordion to judge. On UAT, which does hold a real year (the 977-bill rehearsal load), the page times out before it draws anything - t7. **So neither environment can currently show him what this task asks him to look at.** blockedBy t7 added, and t7 moved ahead of this task in the order, because an item's state is the state of its FIRST OPEN task and a blocked task of his sitting first made the whole item read as waiting on Lutan while the only actionable work on it was buildable underneath. **WHAT UNBLOCKS IT, and it is not the bills upload:** fixing t7 gives him UAT, which already has a real year of bills on it. He does not need to wait for the production load (#blimp.t29) to judge an accordion, a phone layout or the Thai text - UAT is the right place for this and is available the moment the query is fixed. **WHAT THIS STILL ASKS FOR WHEN IT COMES ROUND**, unchanged: Expenses opened on a phone, on a real year, in English and in Thai, looking at whether the accordion opens closed and is readable at that width. **It is genuinely his** - it needs his eyes on his own phone - so it stays tagged `lutan` rather than being softened into something a stream can sign off."
-  }
- ],
- "orgcl": [
-  {
-   "id": "t1",
-   "text": "Design first, nothing built: the migration plan, the row rules, the field mapping and the clinic-to-supplier pairing, as a decision file for Lutan to approve",
-   "since": "2026-12-12",
-   "done": "2026-12-12"
-  },
-  {
-   "id": "t2",
-   "text": "Settle the pairing (file on the Desktop): Novel same; CMCAH, Family Pet, Mae Wang, Siri unsure (recommended: CMCAH and Family Pet the same as the look-alike supplier, Mae Wang and Siri new) - SETTLED by Lutan 2026-12-18: all four are the same organisation as the look-alike supplier (names in the Desktop file, not the repo).",
-   "done": "2026-12-18"
-  },
-  {
-   "id": "t3",
-   "text": "Schema half: additive step (is_clinic, unique key, clinic details sub table), then the switch migration (mapping table, repoint clinic_visits, doctor_clinics, bulk_appointments, re-key translations, row rules), released with the app half; land #sdcrd first; add a check that every foreign key to suppliers carries the flag or is listed as supplier-side",
-   "since": "2026-12-12",
-   "done": "2026-12-18",
-   "detail": "THE ADDITIVE HALF LANDED 2026-12-18 (0563: is_clinic, the unique key, supplier_clinic_details, and the supplier-fk-flag check in check-production.mjs). What remains is the switch; its specification is the last section of docs/decisions/2026-12-12-one-organisation-clinic-flagged-design.md."
-  },
-  {
-   "id": "t4",
-   "text": "App half: /clinics and Suppliers screens over one table, the clinic pickers, remove-a-clinic RPC",
-   "since": "2026-12-12",
-   "done": "2026-12-18"
-  },
-  {
-   "id": "t5",
-   "text": "Reconcile the visits that still carry a typed cost against the bills: three left, not six",
-   "state": "buildable",
-   "since": "2026-12-12",
-   "detail": " THE BILL LINES THIS RESTS ON ARE #bdsln's (the one bill path, owned there since 2026-12-12). UPDATED 2026-12-14, because the number in this task's own title had stopped being true: THREE are left, not six. The three Novel visits of 15 October were re-entered as bills from their own invoices that day (#bdsln t13, docs/decisions/2026-12-14-vet-invoice-reentry.md), each bill line naming the visit, and their typed costs were cleared. list-old-vet-costs.mjs --env production now returns three: Chao Guay (2) on 23 October, for which NO INVOICE EXISTS so it is a minute of typing rather than a reading, and two trial-1 rows that are another shelter's and are not this shelter's to reconcile. So what is left of this task on Lanna is one visit. CLEARED ON LUTAN'S INSTRUCTION, 2026-12-14: 'wipe that remaining vet bill from the vet visit, we will pick it up in the upload and subsequent cleanup and that way it gets its paper.' THE FIGURE, WRITTEN DOWN HERE BECAUSE CLEARING IT REMOVES THE ONLY COPY IN THE APP: Chao Guay (2), visit of 2026-10-23, Novel, completed, typed cost 310.00 THB. NO INVOICE FOR IT EXISTS on the Pi Drive mirror at lanna/Bills/2026/10, which holds only the three receipts of 15 October - that is why it was not re-entered with the others. SO THIS IS A DELIBERATE GAP, NOT AN OVERSIGHT: the 310 is out of the expense figures until the 977-bill upload brings that bill in with its paper. IF THE UPLOAD DOES NOT CARRY IT, the figure above is what to put back, as a bill with a Vet appointment line naming Chao Guay (2) and that visit - not as a typed visit cost, which no screen can set any more. WHOEVER DOES THE POST-UPLOAD CLEANUP: check this visit specifically. It is the one case where a missing bill leaves no trace on the visit either."
-  },
-  {
-   "id": "t6",
-   "done": "2026-12-18",
-   "text": "A cost-per-animal report over a date range, built on the bill lines: VET COSTS ONLY (not medicine, which is bulk), and labelled as veterinary care rather than what the animal cost - for sponsors and long-term medical cases",
-   "state": "buildable",
-   "since": "2026-12-12",
-   "detail": " THE BILL LINES THIS RESTS ON ARE #bdsln's (the one bill path, owned there since 2026-12-12)."
-  },
-  {
-   "id": "t7",
-   "since": "2026-12-14",
-   "text": "An Is vet field on the supplier, read by the medicine VAT rule instead of inferring it from the kinds ticked",
-   "detail": "DECIDED BY LUTAN, 2026-12-14, in two steps, and THE SECOND ONE STANDS: 'we just look at the is vet flag as a separate field.' SUPERSEDED, SAME DAY: this task was first filed saying the fix was to read is_clinic (t3's flag) and that a second flag was the thing to avoid. He heard that argument and chose a separate field, so BUILD THE SEPARATE FIELD. Do not re-open it. WHY IT IS REASONABLE AND NOT JUST A PREFERENCE: the two ask different questions. is_clinic means this is a PLACE animals are treated at - somewhere a visit is booked against. Is vet is about the supplier's NATURE for the VAT rule: do they treat animals, so medicine bought from them carries VAT. A visiting vet who comes to the shelter treats animals and is not a clinic you book a visit at. They coincide nearly always, and nearly is not always. THE ONE THING THAT KEEPS THEM FROM DRIFTING, and it is the whole of the original objection: WHEN A CLINIC IS SET UP, IS VET STARTS TICKED. Then the two agree by default and differ only where somebody deliberately made them differ, which is the point of having both. WHAT IT REPLACES, measured 2026-12-14: 'treats animals' is decided today by looking for the vet_appointment kind in the supplier's OWN ticked list, with no walk up the tree - src/app/bills/list/BillForm.tsx:72 on the screen and save_bill()'s v_vet_supplier at 0527:106 in the database. The two agree with each other, so there is no disagreement fault; what they share is that a supplier with only the PARENT kind ticked is not recognised as a vet. Both call sites read the new field instead, and they must keep agreeing - a screen that presets the tick differently from the database that stores it is the fault this quirk only narrowly avoided. UNTIL IT LANDS the workaround is to tick Medical Expenses AND Vet appointment on a vet, and that is prose for this task only: #bdsln t14's page wording must NOT describe it, because the workaround will outlive the words. NOTHING IS WRONG ON PRODUCTION: Novel charges no VAT at all, so the three bills written on 2026-12-14 are unaffected. It would matter for a vet that does charge VAT.",
-   "done": "2026-12-18"
-  },
-  {
-   "id": "t8",
-   "text": "At release: fill .local/orgcl-pairing.<env>.json, run load-clinic-pairing.mjs before applying 0564, rehearse on UAT, release the app with it",
-   "done": "2026-12-18",
-   "detail": "DONE 2026-12-18 AT RELEASE 0.58.0, and MEASURED rather than read off the record: production reports 566 applied, 0 pending, so 0564 passed its own refusal-to-run guard - which is itself the proof that clinic_id_map was complete before it applied. The pairing answers were transcribed into .local/orgcl-pairing.<env>.json, load-clinic-pairing.mjs ran, UAT was rehearsed and the app shipped with it. WHAT IT COST, AND WHY t10 NOW EXISTS: the step stopped the release until the answers were transcribed, because docs/release-procedure.md names it nowhere and the release manager had to work it out."
-  },
-  {
-   "id": "t9",
-   "text": "A release later: drop private.clinics_pre_0564 and the read-only clinics view",
-   "state": "buildable",
-   "since": "2026-12-18",
-   "detail": "UNBLOCKED 2026-12-18: it was blockedBy orgcl.t8, and t8 shipped in 0.58.0, so \"a release later\" is now ANY release after 0.58.0 - this is available work rather than a wait. Do not do it in the same release that shipped the switch: the whole point of keeping private.clinics_pre_0564 and the read-only public.clinics view is that an older release still reading them keeps working while 0.58.0 settles."
-  },
-  {
-   "id": "t10",
-   "done": "2026-12-18",
-   "text": "The runbook does not name the pairing step that stopped release 0.58.0 - give it a line",
-   "state": "buildable",
-   "since": "2026-12-18",
-   "detail": "RAISED BY THE RELEASE MANAGER AFTER 0.58.0, 2026-12-18, and it is its finding rather than mine. t8 required a gitignored file (.local/orgcl-pairing.<env>.json) to be filled from answers held on the Desktop, and load-clinic-pairing.mjs to be run, BEFORE 0564 would apply at all - and docs/release-procedure.md names none of it, so the release stopped while somebody worked that out. THE GENERAL SHAPE IS THE PART WORTH WRITING, not clinics: a migration that refuses to run until a human-supplied file exists is a RELEASE STEP, and the runbook is where a release manager looks for release steps. 0564 is not the last of its kind - t9 drops private.clinics_pre_0564 a release later, and #emhld.t12 has environment settings in the same family. WHAT TO WRITE: a line saying a migration carrying a prerequisite of this kind must be named before the release is cut, with 0564 as the worked example. A REPO FILE, so it cannot be done on the backlog branch: it rides in any PR touching the runbook rather than earning one of its own."
   }
  ],
  "cvopt": [
@@ -2891,42 +2822,6 @@
    "text": "Make the stock forecast leave out owner-supplied prescriptions (medication_forecast, a migration)",
    "detail": "Migration 0560; docs/decisions/2026-12-17-forecast-leaves-out-owner-supplied.md.",
    "done": "2026-12-17"
-  }
- ],
- "bdisc": [
-  {
-   "id": "t1",
-   "text": "Add the Discount cost type and let that field take negative values",
-   "since": "2026-12-15",
-   "detail": "HIS SCOPE, 2026-12-15, in his words: 'just add the cost type and ability to add negative values to that field'. SO IT IS EXACTLY TWO THINGS: a Discount kind in bill_kinds, and bill_lines.amount able to go negative FOR THAT KIND ONLY - a negative line of any other kind is a typo and must still be refused (bill_lines.amount is 'check (amount >= 0)', 0526:190). Schema lands first as its own PR, as always. WHAT HE DID NOT ASK FOR AND MUST NOT BE BUILT HERE: a supplier setting (t2, dropped), any automatic calculation of a discount, and negative VAT (t4 - leave vat_amount null on a discount line, which is what bill_lines_vat_sane at 0526:204 already requires, since it demands vat_amount >= 0 and <= the amount; a negative line with a null VAT passes it untouched, so NO constraint change is needed for VAT and none should be made). The reconciliation consequence of that is real but is t4's to answer, not a reason to widen this task. SCHEMA HALF DONE 0543: Discount kind, negative lines for Discount and Deposit only. The negative-VAT question stays t4.",
-   "done": "2026-12-15"
-  },
-  {
-   "id": "t2",
-   "text": "DROPPED BY LUTAN - no discount setting on the supplier",
-   "detail": "DECIDED BY LUTAN, 2026-12-15: 'yes drop the supplier part'. He had suggested it and then raised the objection himself within the hour - 'settings might be a bit coarse as it may be a special or it could be only for certain products etc so could get very complicated'. NOTHING HE ASKED FOR IS LOST: the Discount line records what the supplier actually gave, so reporting by supplier is a sum over those lines, and every case that made a setting coarse - a one-off special, medicine but not consultation, a rate that changed in March - is stated by the receipt itself. DO NOT REVIVE IT as part of this item. A forward-looking check that flags a bill which did NOT get an expected discount is a different feature; if he ever wants it, it is its own item and must not be smuggled in here.",
-   "done": "2026-12-15"
-  },
-  {
-   "id": "t3",
-   "text": "Make sure the bills load can carry a discount, since one bill in ten has one",
-   "since": "2026-12-15",
-   "detail": "96 of 1139 dated and 25 of 117 undated bills in Lutan's working sheet mention a discount. The loader's lines sidecar is fixed at four columns (blimp.t51), so a negative amount on a Discount kind needs the same sidecar change as the per-line kind and the VAT override. Until t1 lands, a discounted bill either loads short by the discount or does not load at all - establish which, and say so, rather than finding out on the real run. UPDATE 0543: the schema is in. The sidecar needs a negative amount on a discount kind, the deposit kind, and a deposit_bill_id column for a deposit-applied line. 0543 IS APPLIED TO BOTH DATABASES - reported by the release manager session, 2026-12-16, during the 0.57.3 deploys, and recorded as THEIR measurement and not re-taken here: it applied cleanly to each and bill_kinds went 42 -> 46 on both, which is two kinds per shelter across two shelters, exactly what its DO block says. The APP half is still in flight, so the Discount and Deposit types exist in the data before they are usable on a screen; docs/decisions/2026-12-15-bill-discount-and-deposit-schema.md is the specification of what that half must do.",
-   "done": "2026-12-16"
-  },
-  {
-   "id": "t4",
-   "text": "Does a discount reduce the VAT? Line VAT will not reconcile with the printed header figure on a discounted bill until this is answered",
-   "state": "buildable",
-   "since": "2026-12-15",
-   "detail": "NOT ASKED FOR IN t1's SCOPE AND DELIBERATELY SEPARATED FROM IT, 2026-12-15. With a Discount line carrying no VAT, the sum of line VAT on a discounted bill will not match the VAT printed on the receipt, and save_bill reconciles those within 1 baht or 0.5 percent. So one bill in ten loses that check. THE OPTIONS, HIS ANSWER DECIDES: (a) the discount carries its own negative VAT share - correct for a Thai receipt that discounts before VAT, and it keeps the reconciliation working, but it needs bill_lines_vat_sane relaxed for the discount kind (0526:204 demands vat_amount >= 0 and <= amount, so a negative share fails twice over); (b) leave it as t1 builds it, VAT-free, and accept that the check is off for discounted bills - simpler and already true the moment t1 lands. RECOMMEND (a) eventually, because that reconciliation is what catches a mis-entered bill, but (b) is the correct starting state and nothing is broken by answering this later. MEASURED 2026-12-16 (bdisc t5, rolled back on dev): a discounted bill saved with the printed VAT and no typed line VAT is REFUSED bill.vat_not_reconciled (225 baht, 25 off, printed VAT 14.72), because each item's VAT is taken on its gross price; the loader saves it by spreading the printed VAT over the items. So (b) still blocks the bill form for a discounted bill with printed VAT unless the person types each line's VAT. With no printed VAT it saves and the line VAT overstates (16.35)."
-  },
-  {
-   "id": "t5",
-   "text": "Converter and Bills Import: carry a discount as a minus line, and take a negative bill total",
-   "since": "2026-12-16",
-   "detail": "Found by bills-money-app. The LOADER now takes a minus on a Discount or Deposit line (lines sidecar, with a deposit_bill column naming an earlier row or a bill id). Measured before: the sidecar refused any minus ('is not an amount') and the import file's own amount column refuses one too (amountInvalid), so a discounted bill could only load as its gross figure. Still open: (1) the converter that writes the sidecar must emit the discount as a negative line; (2) src/lib/bills/import.ts amount regex still refuses a negative bill total, so a refund bill cannot be loaded or imported; (3) VAT stays null on a discount line until t4 is answered.",
-   "done": "2026-12-16"
   }
  ],
  "mdocs": [

@@ -109,7 +109,10 @@ export function BillForm({ options, initial, onDone, cardId, fromVisit }: { opti
   const total = num(bill.amount);
   const header = num(bill.vat);
   const price = (l: LineInput) => num(l.amount) ?? (lines.length === 1 && !l.amount.trim() ? (total ?? 0) : 0);
-  const applies = (l: LineInput) => l.vatApplicable ?? vatPreset(kindOf(l.kindId), vetSupplier);
+  // A Discount takes the VAT its bill's items carry (#bdisc t4): a minus share, worked out like an item's, so nobody types it.
+  const isDiscount = (id: string) => kindOf(id)?.key === "discount";
+  const itemCarriesVat = lines.some((l) => !isMinusKind(l.kindId) && (l.vatApplicable ?? vatPreset(kindOf(l.kindId), vetSupplier)));
+  const applies = (l: LineInput) => l.vatApplicable ?? (isDiscount(l.kindId) ? itemCarriesVat : vatPreset(kindOf(l.kindId), vetSupplier));
   const sum = cents(lines.reduce((a, l) => a + price(l), 0));
   const left = total == null ? 0 : cents(total - sum);
   const restApplies = rest.vatApplicable ?? vatPreset(kindOf(declared.length === 1 ? declared[0] : ""), vetSupplier);
@@ -133,7 +136,10 @@ export function BillForm({ options, initial, onDone, cardId, fromVisit }: { opti
           return;
         }
       }
-      const sent = lines.map((l) => (lineShape(kindOf(l.kindId)) === "utility" ? l : { ...l, reading: undefined }));
+      const sent = lines.map((l) => {
+        const one = isDiscount(l.kindId) && l.vatApplicable == null ? { ...l, vatApplicable: applies(l) } : l;
+        return lineShape(kindOf(l.kindId)) === "utility" ? one : { ...one, reading: undefined };
+      });
       if (left > 0) sent.push({ ...rest, reading: undefined });
       const result = await write((id) => saveBill({ ...bill, lines: sent }, id, cardId));
       if (!result.ok) {
