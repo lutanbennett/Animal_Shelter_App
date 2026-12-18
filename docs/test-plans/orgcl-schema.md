@@ -178,6 +178,7 @@ correct when written. **UAT is deployed on every release since 2026-11-08**
 | # | Severity | What | Status (fixed / accepted / deferred to backlog) |
 |---|---|---|---|
 | 1 | medium | first gates run: `name_th` unlisted and the new table missing from the UAT refresh plan (test=1) | fixed, rerun passes |
+| 2 | low | CI two-languages ratchet: new `name_th` column not recorded | fixed: re-recorded (the approved design asks for it) |
 
 ## Left for manual verification
 
