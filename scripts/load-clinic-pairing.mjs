@@ -36,6 +36,12 @@ await runMain(async () => {
   };
   const lit = (v) => (v == null || v === "" ? "null" : `'${String(v).replace(/'/g, "''")}'`);
 
+  // Once 0564 has run, `clinics` is a view and there is nothing left to pair.
+  const [kind] = await run(`select relkind from pg_class where oid = to_regclass('public.clinics')`);
+  if (kind?.relkind !== "r") {
+    console.log("Nothing to load: this database has already been switched (0564).");
+    return exitWith(0);
+  }
   const clinics = await run(`select id, name, shelter_id from public.clinics`);
   const suppliers = await run(`select id, name, shelter_id from public.suppliers`);
   const find = (rows, key, what) => {
