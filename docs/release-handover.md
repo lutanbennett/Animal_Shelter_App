@@ -1,110 +1,128 @@
-# Release handover — after 0.57.3
+# Release handover — after 0.58.0
 
 This outranks nothing. `docs/release-procedure.md` is the runbook and
-`docs/releases/2026-12-16-0-57-3.md` is what actually happened; this is the delta since the `0.57.2`
+`docs/releases/2026-12-18-0-58-0.md` is what actually happened; this is the delta since the `0.57.3`
 edition, and where the record already says something this cites it.
 
-**`0.57.3` was a MINOR release that MAILED NOBODY**, on *"Let's do a minor release, no email and note
-gaps in test"*. **17 PRs, four notes, five migrations, and it cost him ONE touch.**
+**`0.58.0` was a MAJOR release that MAILED**, on *"Let's do a major release, email to be sent. Note any
+gaps in test"*. **71 PRs, 28 notes, 21 migrations — the largest release yet by every measure — and it
+cost him ONE touch.**
 
-## 1. AN APPLIED MIGRATION WAS EDITED, AND A MIGRATION THAT NEVER EXISTED WAS APPLIED TO DEV
+## 1. THE TOUCH COUNT WAS RIGHT AND THE EXPERIENCE WAS NOT. READ THIS FIRST
 
-**The finding of this release. Every database ended up sound; the process did not, and it took three
-measurements to tell those apart.** Full sequence in the record; what a release manager needs:
+**The one genuine fault of this release.** Lutan, part-way through: *"Is it progressing? You haven't
+given any progress updates in an hour"*, and then: *"during a release you should provide me a status at
+least every 15 minutes of where the release is up to. I waited 2 hours not knowing if this was
+progressing with no updates from you."*
 
-- **`--status` on dev says `EDITED AFTER APPLY` for `0544_bills_by_email.sql`.** The edit (`235dd0fce`)
-  added the `definer_all` policy on a new table. **Production and UAT got the edited file** — both read
-  *every checksum still matches*, and the edit is an ancestor of the release SHA.
-- **The policy is present on all three**, read from `pg_policy` directly, and the strict tenancy lint
-  agrees on production and test. **So "dev is missing a policy" is wrong** — and so was the next
-  explanation, that `0544` had simply been re-applied.
-- **`--drift test` is what settled it.** Dev holds **two** `schema_migrations` rows with no file on
-  `main`: the pre-rename `0543_bills_by_email.sql` **and `0545_bills_email_refusals_definer_all.sql`,
-  which has never existed in git on any branch.** The policy reached dev as an uncommitted migration,
-  which was then folded into `0544` and discarded.
+**By the time he asked the first time, the release had been finished and waiting on his one step for
+about an hour.** The deploy command sat at the end of a long message he had already read, as a closing
+question, so nothing told him the state had changed.
 
-**What to take from it, because the shape will recur:** `--status` alone cannot distinguish *edited*,
-*re-applied* and *applied from a file that was never committed*. **`--drift <env>` names the orphan
-rows and is the check that tells them apart.** Run it on **all three** environments and read dev's
-answer rather than skimming for *No drift* — this release's first pass grepped only for that string and
-nearly recorded dev as clean.
+- **Now a section of its own in the runbook**, *"Tell him where it is up to, at least every 15 minutes"*,
+  placed **above** the paperwork budget and distinguished from it: that one is about how long a release
+  takes, this one about whether he can see it.
+- **A closing question is not a status update.** Neither is a touch count of one. **A release can hit
+  every target in this runbook and still cost him two hours of silence**, which is what this one did.
+- **Send a line before every long step and again when it lands**, and **above all while waiting on him**:
+  re-state the deploy command at the moment he should run it rather than assuming the handover stands.
 
-## 2. THE CODE-IDENTITY CHECK WAS EXERCISED FOR REAL, FIRST TIME IN SEVEN RELEASES
+## 2. A RELEASE STEP THAT IS NOT IN THE RUNBOOK STOPPED THE RELEASE
 
-`main` advanced from the release SHA `8f035c467` to `76e5da880` while the deploys ran — the Backlog
-session's last merge, landing moments before its hold. **All three Worker deploys built from `76e5da880`
-and all three Pi builds were pinned with `--ref 8f035c467`.**
+`0564_clinics_switch_to_suppliers.sql` refused on **both** databases: `clinic_id_map has no entry for 5
+clinic(s): run scripts/load-clinic-pairing.mjs first`. This is `#orgcl` t8, a backlog task tagged
+`stream`, and **nothing in `docs/release-procedure.md` names it.**
 
-- **The allow-listed diff between the two is EMPTY**; the only file differing at all is
-  `docs/backlog-tasks.json`. **So the served code is identical and nothing was done**, which is the whole
-  point — the trap is rebuilding a Pi to chase a SHA.
-- **`/api/version` reports the PI's commit, not the Worker's**: all eight hosts answered `0.57.3` at
-  `8f035c467` while the Worker bundles came from `76e5da880`. Do not read that as a contradiction.
-- **Pin every Pi build with `--ref <release sha>` and the diff stays this small.** `0.54.2` was the last
-  real exercise before this one; six releases in between were satisfied trivially.
+- **The pairing was already settled** — `#orgcl` t2, by Lutan on 2026-12-18, written into the Desktop file
+  *Clinic to supplier pairing - to review - REAL NAMES.md*. So the block was **transcribing a decision into
+  the file the loader reads**, not making one.
+- **The clinic names include their acronyms** — `… (CMCAH)`, `… (FPHC)` — and the `(2 doctors)` notes beside
+  the others do not. **The loader's own refusal established that, one name at a time.** Both dry-runs then
+  read `5 clinic(s): 5 paired with a supplier, 0 new`.
+- **The Desktop file says six clinics; production has five.** *LCA Onsite blood work* is marked NOT AN
+  ORGANISATION there and is no longer a clinic row. **Its 22 old visits are still an open question in that
+  file**, and `clinic-visit-doctors` now shows *Mae Wang Veterinary: 22 visits* — **not established as the
+  same 22, and the record says so.**
+- **For the next release manager: before the apply, grep the backlog tasks for `At release:`.** This one was
+  findable in `docs/backlog-tasks.json` and nowhere a runbook reader would look.
 
-## 3. ASK THE BACKLOG SESSION TO HOLD — THIRD RELEASE, AND IT STILL EARNS ITS KEEP
+## 3. A ONE-WAY MIGRATION'S GUARD COULD NOT BE READ UNTIL ANOTHER FILE WAS APPLIED
 
-`main` was `76e5da880` from before the first Worker build to the end of his upload. **The hold is also
-what made §2 small**: one backlog commit slipped in before it took effect, and nothing after.
+**The trap, and it inverts the usual reading.** `count-old-bill-rows.mjs --env production` — the guard on
+`0551`, which drops three tables — **failed outright** with `column "voided_at" does not exist`, because
+**`0546` is the file that adds it.**
 
-## 4. A PREDICTION WRITTEN BEFORE THE RUN IS WORTH MORE THAN A FIGURE READ AFTER IT
+- **The order that works: apply `--upto 0550`, then count, then apply the rest.** Both databases were done
+  that way, and both read *"All three old bill tables are empty. Live old rows with no counterpart: 0"*.
+- **A release manager who runs the count first, reads the error as a broken script and carries on has
+  skipped the only guard on a one-way drop.** `0558` is the same shape: no down-migration for its values,
+  and its own guard refuses on stock money. Neither refused.
+- **Five dry-run FAILUREs on production and six on UAT were dependency artefacts**, each carrying the
+  script's own *"NOT a fault in …: it runs cleanly after …"*. **`0564` was the only one that still failed
+  with every earlier file applied** — which is exactly how the script separates the real blocker from the
+  noise. Read that sentence rather than counting FAILEDs.
 
-`0543` seeds two cost types per shelter. **Predicted in the cut plan: `bill_kinds` 42 → 46 on each
-database. Measured after: exactly that**, two kinds × two shelters, against a `bill-tables-counts`
-before-picture taken on both. **Take the before-picture of the table the migration writes**, as the
-runbook says, and the arithmetic is checkable instead of plausible.
+## 4. CHECK A GAP BEFORE RE-COPYING IT — THE OLDEST ONE ON MY OWN LIST WAS ALREADY FIXED
 
-**Also worth copying: read the DIRECTION of every constraint change.** Five migrations, two touching
-CHECKs, and **both only widen or loosen** (a new `purpose` value; `taken_by` losing `not null`), so no
-existing row could fail. That one reading is what made a five-migration release safe to apply without a
-rehearsal.
+The `0.57.3` handover's last bullet says `docs/release-procedure.md` *"still carries 'A major release
+currently mails ONE person', false since #rmaud, fourth release named and not fixed"*. **It does not.**
+`git log -S` puts the removal at `4e2992f87`, 2026-12-17, `#rmaud` t9 — **inside this release's own range.**
 
-## 5. TEST GAPS, AND ONE CORRECTION OF MINE
+**So the oldest item on the list was closed by a stream in this release and would have been re-copied a
+fifth time.** The procedure now says the mail is *"one email per recipient class that has BOTH a note it may
+see AND a person to send it to"*, which is right, and is what this release's prediction was built on.
 
-`check-test-plan.mjs --base 84567ec8a` **exit 0**, 17 plans, **117 pre-production gates deferred** — the
-largest yet, which is what seventeen PRs costs.
+## 5. MAIL: THE COUNT FOLLOWS FROM THE TAGS, SO READ THE TAGS
 
-- **I reported a test plan as naming the wrong migration and I was wrong.** `vmail-handler.md` line 13
-  reads `0544` correctly; the `0543` strings below it each say *"before the rename"*. **I grepped the
-  name and did not read the line.** The Backlog session checked rather than taking my word, which is the
-  behaviour to keep. **Before filing a plan as wrong, read the row that states what it carries.**
-- **`semver` 7.8.5 (`GHSA-rfgr-cjwv-66j6`, ReDoS in range parsing) is NEW in the production tree**, via
-  `next → sharp` — **not** via this release's new dependency, which was checked with `npm ls` rather
-  than assumed. **`audit:prod` reads 8 (4 moderate, 4 high)**, up from 7; `terser` unassessed for the
-  **fifth** release.
-- **This release adds a production dependency**: `postal-mime@^4.2.1`, 819 packages.
-- **`0544` ships a Worker route for incoming mail that nothing routes to yet** (`#vmail` t5 is the
-  Cloudflare forward, his hands). Exists and unreachable is the safe state.
-- **Thai: two of four notes disclose unchecked Thai.** Eighth release.
+**Predicted before the deploy: TWO emails, not three.** Production holds two shelters (`lanna`, `trial-1`)
+and **none of the 28 notes is `platform: true`**, so the product-administrator class has no note it may see
+and gets nothing. `0.57.0` predicted three and delivered three; the only difference is that missing
+product-level note.
 
-## 6. SMALL THINGS WORTH ONE LINE EACH
+- **One note was OWED and the cut wrote it** (`pigrw-mirror-size`), and **the `admin` versus `platform`
+  reading was the part that mattered**: the tile is `src/app/admin/status/`, the shelter Admin's page, so
+  `admin: true`. Tagged `platform` it would have **invented a third email** to announce a tile product
+  administrators do not use. The plan's phrase *"the platform console's"* was about cards.
+- **First release mail carrying the product mark INLINE** (`#rmaud`, #2482). Whether it displays in a mail
+  client is `#rmaud` t10 and nobody has looked at one.
+- **Seventeen deferred-note answers are now in `docs/deferred-notes-settled.json`**, so the next cut does not
+  re-derive them; `since` was not advanced. `Carried from earlier releases, unanswered: none`.
 
-- **The `tg.cooperjaidee.org` purge re-check now succeeds**, where `0.57.2` could not reach it before his
-  deploy created the host. Both production zones purge with no hand step, **tenth release**.
-- **The clones' stylesheets differ from the SAME pinned commit** — production and UAT `100,097`, test
-  `100,151` — which settles that it is the clones' baked configuration and not the commit. *Identical to
-  the build* **within** a clone is the only comparison that means anything.
-- **`sync-home-icons.mjs --env production`**: 624 images, 576 unchanged, 40 updated, **8 created**.
-- **He typed "merge" on the cut PR.** Merge-on-green did not need it; it was already green on its own
-  head commit. Not a cost, but do not read it as a gate returning.
+## 6. TEST GAPS, AND A CORRECTION OF MY OWN
+
+`check-test-plan.mjs --base 8f035c467` **exit 0**. Both counts are the largest yet: **410 pre-production
+gates deferred** (117 last time) and **74 items awaiting a person**.
+
+- **I put a guessed figure in a PR body and had to correct it.** I wrote *"eight of the 28 notes … record
+  Thai no Thai speaker has read"*. Measured: **one note** admits it, **eleven plans** disclose it. **So ten of
+  the eleven changes with unread Thai ship under a note that does not say so** — sharper than the guess, and
+  the kind of number to count before writing. Ninth release for the Thai gap.
+- **NEW: `supplier-fk-flag` goes red on production.** `held_files.supplier_id` (`0565`) neither carries
+  `clinic_flag` nor is on the supplier-side list. **Not a hole — a missing list entry `#emhld` left.** Named,
+  not fixed; a release writes no commits. For the planner.
+- **Eight harness-file warnings**, seventh release (`#tpres` t3). `audit:prod` **8 (4 moderate, 4 high)**,
+  unchanged; `audit:register` exit 0, fifteenth release. `terser` unassessed for the sixth release.
 
 ## 7. WHAT IS SETTLED, SO DO NOT CARRY IT FORWARD
 
-- **Three Server Actions keys, one per environment** (`cbd55beae8d8` / `ecc41837fc0b` / `cdeca9cbc4de`);
-  compare **within** an environment only. `strip-baked-env` removed **23** on all four builds.
-- **Production and UAT both read 545 applied / 0 pending with matching checksums**, fourth release in
-  which the two deployed databases agree.
-- **`--secrets` is still NOT used on production** (`0.57.1` §1 is still the reason). **24 secrets**
-  before and after.
-- **The six deferred notes answered at `0.57.1` stay answered**; ten remain `waiting` and none is a
-  release's to close. `docs/deferred-notes-settled.json`'s `since` is a **commit** — do not advance it.
+- **No drift on production, UAT *or* dev** — and dev's two orphan `schema_migrations` rows from `0.57.3` are
+  **gone** (`#vmail` t6/t7). First release in several where all three agree with `main`.
+- **Three Server Actions keys, one per environment** (`cbd55beae8d8` / test / UAT); compare **within** an
+  environment only. `strip-baked-env` removed **23** on every build. Next.js **16.4.6** on all, matching
+  `package.json`.
+- **The clones' stylesheets differ from the same pinned commit** (100,231 / 100,252 / 100,211) and each read
+  *identical to the build* for its own clone. Third release; settled, not a finding.
+- **`main` did not move**, Backlog held, **fourth release running** — so the code-identity check was satisfied
+  trivially, which is the cheap outcome and not evidence of anything.
+- **Both production zones purged with no hand step, eleventh release.**
 
 ## 8. THE OLDEST GAPS
 
-- **The `0.51.0` System status tiles are still unseen on production — SIXTEENTH release.**
-- **The two auth-mail Worker secrets are still absent**, and are *in* `.env.deploy.production`, so a
-  future `--secrets` deploy pushes them whether or not anyone decided to.
-- **147 notes across seventeen releases have never been read on `/releases`.**
-- **`docs/release-procedure.md` still carries *"A major release currently mails ONE person"***, false
-  since `#rmaud`, **fourth release named and not fixed**.
+- **The `0.51.0` System status tiles are still unseen on production — SEVENTEENTH release**, and this release
+  adds a tile to that same page.
+- **The two auth-mail Worker secrets are still absent**, and are *in* `.env.deploy.production` — which is also
+  why **step 2 of "the two Cloudflare values reach the Worker AND the Pi" is still not done**, so production's
+  *Attach now* button still answers "no Cloudflare key" on the Pi.
+- **175 notes across eighteen releases have never been read on `/releases`.**
+- **Nothing behind sign-in was checked in this release** — not the one bill list, not Close deposit, not Repay
+  people, not the Tax pack, not the prescription form, not the clinic list under its new supplier names.
