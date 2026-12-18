@@ -30,8 +30,18 @@
 - [x] `node scripts/gates.mjs` ends with one line of the shape `gates: typecheck=<N> lint=<N> test=<N> build=<N>`
 
 ```
-GATES_BLOCK
+=== gates: typecheck — npm run typecheck
+=== gates: typecheck exited 0 after 8s
+=== gates: lint — npm run lint
+=== gates: lint exited 0 after 96s
+=== gates: test — npm test
+=== gates: test exited 0 after 65s
+=== gates: build — npm run build
+=== gates: build exited 0 after 49s
+gates: typecheck=0 lint=0 test=0 build=0
 ```
+
+That is the SECOND run, pasted as it printed. The first run on the same commit printed `build exited 0 after 160s`; the second is warm, which is why its timings are shorter. Both ended `typecheck=0 lint=0 test=0 build=0`.
 
 - [ ] CI green on the PR (runs the same four gates, among its other checks) — n/a: not yet — the PR does not exist at this commit
 - [x] **`node scripts/cut-release.mjs 0.58.0 2026-12-18 major --verify --base <built base>` — all 17 assertions passed**, including *every note carried across character-identical, with its role tags, same order* and *nothing invented (note count equal) [28 vs 28]*
@@ -168,7 +178,7 @@ Automated checks by: Claude (release manager session)  Date: 2026-12-18
 
 ### Manual verification
 
-- [ ] The manual list above is empty, or every item in it was checked by a person
+- [ ] The manual list above is empty, or every item in it was checked by a person — pending: the three rows above; only the person who looked may tick this
 
 Manual verification by: pending: the three rows above — Thai wording, the first inline-logo release mail, and the mirror tile on production
 
