@@ -362,32 +362,35 @@
   },
   {
    "id": "t4",
-   "state": "buildable",
    "text": "Read the Drive API Terms and Drive Program Policies (linked from the GWS policy page) and the policy page's Drive-scope \"backup to Drive\" line in context; then say who runs each script marked not established in docs/decisions/2026-12-11-gws-api-policies-read.md",
-   "since": "2026-12-11"
+   "done": "2026-12-18"
   },
   {
    "id": "t5",
    "state": "decision",
    "by": "lutan",
-   "text": "Decide whether the Pi mirror may keep a closed shelter's Drive copy, once the policies are read",
-   "blockedBy": "wsadd.t4",
+   "text": "Decide whether the Pi mirror may keep a closed shelter's Drive copy, once the policies are read. Answer in one word: \"delete\" (recommended: remove a closed shelter's mirror folder 30 days after it closes, once its export is collected; APIs ToS 8(b) requires deleting cached content on termination), \"keep\" (as now, accepting that risk) or \"request\" (delete only when the shelter asks). The Drive documents approve local backup of users' files and say nothing on retention",
    "since": "2026-12-10"
   },
   {
    "id": "t6",
    "state": "decision",
    "by": "lutan",
-   "text": "Decide whether the three rules and the drive-ai-boundary check stand as measured",
-   "blockedBy": "wsadd.t4",
+   "text": "Decide whether the three rules and the drive-ai-boundary check stand as measured. Answer in one word: \"keep\" (recommended: they cost nothing, and the Drive API Terms and Program Policies say nothing about AI either way), \"relax\" (match the measured text, so a model may read stored files) or \"extend\" (also stop sessions running the scripts that reach Drive)",
    "since": "2026-12-10"
   },
   {
    "id": "t7",
    "state": "buildable",
    "text": "Build the Pi arrival step, before any model is switched on",
-   "blockedBy": "wsadd.t4",
    "since": "2026-12-10"
+  },
+  {
+   "id": "t8",
+   "state": "decision",
+   "by": "lutan",
+   "text": "Drive API Terms (8 July 2022) bar backing up app content to Drive without Google's written consent, and scripts/backup.mjs does that nightly. Answer in one word: \"move\" (recommended: send the off-site dump somewhere other than Drive, free tier to be checked first, keeping the Pi's local copy), \"ask\" (request Google's written consent, keeping it as is meanwhile) or \"leave\" (accept the risk)",
+   "since": "2026-12-18"
   }
  ],
  "mulng": [
