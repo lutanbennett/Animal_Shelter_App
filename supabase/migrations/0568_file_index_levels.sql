@@ -6,6 +6,8 @@
 -- Still security_invoker and still behind files.browse: the levels group rows the login can already see, never a way to one it cannot.
 -- Drop and recreate, as 0494 did (columns are added mid-list). Nothing is given to any role. Re-runnable.
 
+drop view if exists public.file_index_areas;
+drop view if exists public.file_index_groups;
 drop view if exists public.file_index;
 
 create view public.file_index
