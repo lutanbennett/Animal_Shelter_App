@@ -11,7 +11,7 @@
 // Changes no setting. Different from scripts/check-site-hosts.mjs, which asserts a host is pinned into the BUILD, not that it has a ROW.
 import { loadEnv, parseEnvArg, projectRef } from "./lib/env.mjs";
 import { readWranglerConfig, routeHosts } from "./lib/wrangler.mjs";
-import { addressesAnsweredOn, missingHosts, missingCallbacks, googleClientProject, newSignUpsAllowed } from "./lib/deployed-hosts.mjs";
+import { addressesAnsweredOn, missingHosts, missingCallbacks, googleClientProject, newSignUpsAllowed, signUpsFailure } from "./lib/deployed-hosts.mjs";
 import { runMain } from "./lib/exit.mjs";
 
 await runMain(async () => {
@@ -84,7 +84,7 @@ await runMain(async () => {
   // #gidty: which Google project signs people in here. Information only, never a failure; the secret is never read out.
   const gid = typeof auth.external_google_client_id === "string" ? auth.external_google_client_id : "";
   console.log(`Google sign-in in ${name}: ${auth.external_google_enabled ? "enabled" : "DISABLED"}, client ${gid || "(none)"} (${googleClientProject(gid)})`);
-  // #nwsgn: reported everywhere, a failure on production only.
+  // #nwsgn: reported everywhere; on production, "allowed" (or unreadable) fails, per t4/t5.
   const signUps = newSignUpsAllowed(auth);
   console.log(`new sign-ups in ${name}: ${signUps === null ? "UNKNOWN (no disable_signup field)" : signUps ? "allowed" : "OFF, so an account that has never signed in is refused"}`);
   console.log("  not covered: Google's consent screen (Testing or In production), auth hooks, or whether a sign-in actually completes.");
@@ -94,8 +94,9 @@ await runMain(async () => {
     return 1;
   }
   console.log(`ok: every deployed address has an /auth/callback entry in ${name}.`);
-  if (name === "production" && signUps !== true) {
-    console.error("FAIL: production does not admit a new identity, or the setting could not be read (Supabase: Authentication, Sign In / Providers, 'Allow new users to sign up'). If it is closed on purpose, change this check with that decision. This check changes nothing.");
+  const signUpFault = signUpsFailure(name, signUps);
+  if (signUpFault) {
+    console.error(`FAIL: ${signUpFault}`);
     return 1;
   }
   return 0;

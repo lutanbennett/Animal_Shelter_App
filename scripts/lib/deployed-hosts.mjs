@@ -94,3 +94,14 @@ export function googleClientProject(clientId) {
 export function newSignUpsAllowed(auth) {
   return typeof auth?.disable_signup === "boolean" ? !auth.disable_signup : null;
 }
+
+/**
+ * The failure for an environment's sign-up setting, or null (#nwsgn). Production only: public sign-up is shut there on
+ * purpose (#nwsgn t4, t5: Add person by email replaced it), so "allowed" is the fault, and so is a setting that cannot
+ * be read. Do not turn this round to "tidy" it without a new decision. Test and UAT are reported, never failed.
+ */
+export function signUpsFailure(name, signUps) {
+  if (name !== "production" || signUps === false) return null;
+  const found = signUps === true ? "production ALLOWS new sign-ups" : "production's sign-up setting could not be read";
+  return `${found}. It is meant to be OFF: that is the decision in #nwsgn t4/t5, taken once Add person by email shipped. In Supabase: Authentication, Sign In / Providers, switch 'Allow new users to sign up' off and press that card's Save. If it is open on purpose, change this check with that decision. This check changes nothing.`;
+}
