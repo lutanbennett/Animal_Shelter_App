@@ -3257,9 +3257,7 @@
   {
    "id": "t3",
    "text": "Build it: raise the request at the second shelter's sign-in, show it on that shelter's Security list, approve to a role there only",
-   "state": "buildable",
-   "since": "2026-12-17",
-   "detail": "Both ends are already there to copy: Settings, Security lists requests (src/app/admin/security/AccessRequests.tsx) and #acreq's Add person by email attaches an existing login to a role at this shelter, which is the same final step this needs. Approving must give a role at THAT shelter only and leave the person's existing roles untouched. Card-governed like everything else - no role names, no hard-coded rule. Prove it on dev by signing in as a login that holds a role at one shelter at a second shelter's host."
+   "done": "2026-12-18"
   },
   {
    "id": "t7",
