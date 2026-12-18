@@ -147,7 +147,7 @@ async function loadExtras(supabase: Supabase, ids: string[], scope: ExportScope)
           "visits",
           await supabase
             .from("clinic_visits")
-            .select("resident_id, appointment_date, clinics(name)")
+            .select("resident_id, appointment_date, clinics:suppliers(name)")
             .in("resident_id", chunk)
             .is("archived_at", null)
             .eq("status", "scheduled")

@@ -343,7 +343,7 @@ async function answerDue(
     // past or inside the window (src/lib/management/report.ts).
     supabase
       .from("clinic_visits")
-      .select("id, resident_id, appointment_date, reason, clinics(name)")
+      .select("id, resident_id, appointment_date, reason, clinics:suppliers(name)")
       .is("archived_at", null)
       .eq("status", "scheduled")
       .lt("appointment_date", end.toISOString())
@@ -509,7 +509,7 @@ async function answerSummary(
     sections.visits
       ? supabase
           .from("clinic_visits")
-          .select("id, appointment_date, status, reason, clinics(name)")
+          .select("id, appointment_date, status, reason, clinics:suppliers(name)")
           .is("archived_at", null)
           .eq("resident_id", residentId)
           .order("appointment_date", { ascending: false })

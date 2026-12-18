@@ -61,7 +61,7 @@ export function cronVerdict(r) {
 // translatable_labels gains a pair; the check's uncovered list names any registered pair missing from here.
 const TRANSLATION_ARMS = [
   ["blood_test_types", "name", "name", "name_th"],
-  ["clinics", "name", "name", "name_th"],
+  ["supplier_clinic_details", "name", "name", "name_th"],
   ["diet_types", "name", "name", "name_th"],
   ["diets", "name", "name", "name_th"],
   ["enclosures", "name", "name", "name_th"],

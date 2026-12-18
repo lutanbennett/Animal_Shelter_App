@@ -106,7 +106,7 @@ type Row = {
 };
 
 const COLUMNS =
-  "id, shelter_id, resident_id, appointment_date, reason, status, archived_at, calendar_event_id, calendar_synced_at, calendar_out_of_date_at, residents(name), clinics(name)";
+  "id, shelter_id, resident_id, appointment_date, reason, status, archived_at, calendar_event_id, calendar_synced_at, calendar_out_of_date_at, residents(name), clinics:suppliers(name)";
 
 export type SyncOutcome = "created" | "updated" | "deleted" | "unchanged" | "failed" | "off";
 

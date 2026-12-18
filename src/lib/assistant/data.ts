@@ -136,8 +136,10 @@ export async function loadAssistantContext(
       .order("name")
       .returns<ListRow[]>(),
     supabase
-      .from("clinics")
+      .from("suppliers")
       .select("id, name")
+      .eq("is_clinic", true)
+      .is("archived_at", null)
       .order("name")
       .returns<AssistantClinic[]>(),
     loadEnclosureOptions(supabase),

@@ -71,7 +71,7 @@ const localTime = (iso: string) => new Intl.DateTimeFormat("en-GB", { timeZone: 
 async function visitsBetween(supabase: Db, residentId: string, from: string, to: string) {
   const { data } = await supabase
     .from("clinic_visits")
-    .select("id, appointment_date, reason, clinics(name)")
+    .select("id, appointment_date, reason, clinics:suppliers(name)")
     .eq("resident_id", residentId)
     .is("archived_at", null)
     .gte("appointment_date", `${from}T00:00:00${SHELTER_OFFSET}`)

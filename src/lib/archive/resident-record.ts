@@ -400,7 +400,7 @@ export async function loadResidentArchiveRecord(
       .returns<ImmunizationRow[]>(),
     supabase
       .from("clinic_visits")
-      .select("id, appointment_date, status, reason, doctor_name, notes, clinics(name)")
+      .select("id, appointment_date, status, reason, doctor_name, notes, clinics:suppliers(name)")
       .is("archived_at", null)
       .eq("resident_id", residentId)
       .order("appointment_date", { ascending: false })

@@ -1,3 +1,4 @@
+import { CLINIC_COLUMNS, toClinic, type ClinicOrgRow } from "@/lib/clinics/organisations";
 import { canTagNote } from "@/lib/note-tags/can";
 import { loadTagsForNote } from "@/lib/note-tags/sync";
 import { requirePermission } from "@/lib/permissions/require";
@@ -34,7 +35,13 @@ export default async function EditClinicVisitPage(props: PageProps<"/clinic-visi
   const visit = rows?.[0];
   if (!visit) notFound();
 
-  const clinicsQuery = supabase.from("clinics").select("id, name, name_th").order("name");
+  // An archived organisation is off every picker, except as the clinic this visit already has.
+  const clinicsQuery = supabase
+    .from("suppliers")
+    .select(CLINIC_COLUMNS)
+    .eq("is_clinic", true)
+    .or(visit.clinic_id ? `archived_at.is.null,id.eq.${visit.clinic_id}` : "archived_at.is.null")
+    .order("name");
 
   const [residentResult, stateResult, clinicsResult, doctorNamesByClinic, perms] = await Promise.all([
     supabase
@@ -57,15 +64,15 @@ export default async function EditClinicVisitPage(props: PageProps<"/clinic-visi
       .eq("resident_id", visit.resident_id)
       .limit(1)
       .returns<{ is_deceased: boolean }[]>(),
-    clinicsQuery.returns<(ClinicOption & { name_th: string | null })[]>(),
+    clinicsQuery.returns<ClinicOrgRow[]>(),
     loadDoctorNamesByClinic(supabase),
     loadPermissions(),
   ]);
   const resident = residentResult.data?.[0];
   if (!resident) notFound();
-  const clinics: ClinicOption[] = (clinicsResult.data ?? []).map(({ name_th, ...clinic }) => ({
-    ...clinic,
-    name: localLabel(locale, clinic.name, name_th),
+  const clinics: ClinicOption[] = (clinicsResult.data ?? []).map(toClinic).map(({ id, name, name_th }) => ({
+    id,
+    name: localLabel(locale, name, name_th),
   }));
 
   // Old invoices filed on the visit stay viewable; a new one goes on a bill, entered under bills.all (#bphfl t2).

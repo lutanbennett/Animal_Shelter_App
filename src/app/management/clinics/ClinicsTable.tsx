@@ -1,10 +1,11 @@
 "use client";
 
+import { contactLine } from "@/lib/clinics/organisations";
 import { ActionButton } from "@/components/ActionButton";
 import { useConfirm } from "@/components/ConfirmProvider";
 import { Fragment, useState, useTransition } from "react";
 import Link from "next/link";
-import { deleteClinic, updateClinic } from "./actions";
+import { removeClinic, updateClinic } from "./actions";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { useWriteCall } from "@/lib/use-write-form";
 import { ACTION_ICONS } from "@/components/hub-icons";
@@ -15,8 +16,11 @@ export type ClinicRow = {
   id: string;
   name: string;
   labels: Labels;
-  contact_info: string | null;
+  phone: string | null;
+  address: string | null;
+  map_url: string | null;
   notes: string | null;
+  archived_at: string | null;
   /** Logged visits, all statuses — a clinic with any can't be deleted. */
   visit_count: number;
   /** Doctors on the clinic's list (doctors), active or not. */
@@ -35,10 +39,12 @@ function ClinicRowItem({ clinic, canManageDoctors = false }: { clinic: ClinicRow
   const confirm = useConfirm();
   const [name, setName] = useState(clinic.name);
   // One per action: a request id kept from an unknown save must never reach another action.
-  const deleteClinicCall = useWriteCall();
+  const removeClinicCall = useWriteCall();
   const updateClinicCall = useWriteCall();
   const [nameTh, setNameTh] = useState(labelIn(clinic.labels, "name", "th") ?? "");
-  const [contactInfo, setContactInfo] = useState(clinic.contact_info ?? "");
+  const [phone, setPhone] = useState(clinic.phone ?? "");
+  const [address, setAddress] = useState(clinic.address ?? "");
+  const [mapUrl, setMapUrl] = useState(clinic.map_url ?? "");
   const [notes, setNotes] = useState(clinic.notes ?? "");
   const [editing, setEditing] = useState(false);
   const [message, setMessage] = useState<
@@ -49,14 +55,16 @@ function ClinicRowItem({ clinic, canManageDoctors = false }: { clinic: ClinicRow
   function reset() {
     setName(clinic.name);
     setNameTh(labelIn(clinic.labels, "name", "th") ?? "");
-    setContactInfo(clinic.contact_info ?? "");
+    setPhone(clinic.phone ?? "");
+    setAddress(clinic.address ?? "");
+    setMapUrl(clinic.map_url ?? "");
     setNotes(clinic.notes ?? "");
   }
 
   function handleSave() {
     setMessage(null);
     startTransition(async () => {
-      const result = await updateClinicCall((requestId) => updateClinic(clinic.id, { name, nameTh, contactInfo, notes }, requestId));
+      const result = await updateClinicCall((requestId) => updateClinic(clinic.id, { name, nameTh, phone, address, mapUrl, notes }, requestId));
       if (!result.ok) {
         setMessage({ type: "error", text: result.error });
         return;
@@ -66,11 +74,11 @@ function ClinicRowItem({ clinic, canManageDoctors = false }: { clinic: ClinicRow
     });
   }
 
-  async function handleDelete() {
-    if (!await confirm({ body: t.management.vets.deleteConfirm(clinic.name), confirmLabel: t.common.delete })) return;
+  async function handleRemove() {
+    if (!await confirm({ body: t.management.vets.removeConfirm(clinic.name), confirmLabel: t.management.vets.remove })) return;
     setMessage(null);
     startTransition(async () => {
-      const result = await deleteClinicCall((requestId) => deleteClinic(clinic.id, requestId));
+      const result = await removeClinicCall((requestId) => removeClinic(clinic.id, requestId));
       if (!result.ok) setMessage({ type: "error", text: result.error });
     });
   }
@@ -104,6 +112,7 @@ function ClinicRowItem({ clinic, canManageDoctors = false }: { clinic: ClinicRow
               >
                 {clinic.name}
               </Link>
+              {clinic.archived_at && <span className="text-xs text-muted">{t.management.vets.archived}</span>}
               {labelIn(clinic.labels, "name", "th") && (
                 <span lang="th" className="text-sm text-foreground">
                   {labelIn(clinic.labels, "name", "th")}
@@ -114,16 +123,14 @@ function ClinicRowItem({ clinic, canManageDoctors = false }: { clinic: ClinicRow
         </td>
         <td className="px-4 py-2">
           {editing ? (
-            <textarea
-              value={contactInfo}
-              onChange={(e) => setContactInfo(e.target.value)}
-              placeholder={t.management.vets.createForm.contactPlaceholder}
-              rows={2}
-              className={`${inputClass} min-w-56`}
-            />
+            <div className="flex min-w-56 flex-col gap-1">
+              <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} aria-label={t.management.contacts.createForm.phone} placeholder={t.management.contacts.createForm.phone} className={inputClass} />
+              <input value={address} onChange={(e) => setAddress(e.target.value)} aria-label={t.management.contacts.createForm.address} placeholder={t.management.contacts.createForm.address} className={inputClass} />
+              <input inputMode="url" value={mapUrl} onChange={(e) => setMapUrl(e.target.value)} aria-label={t.management.contacts.createForm.mapUrl} placeholder={t.management.contacts.createForm.mapUrl} className={inputClass} />
+            </div>
           ) : (
-            <span className="whitespace-pre-line text-muted">
-              {clinic.contact_info ?? t.common.dash}
+            <span className="whitespace-pre-line break-all text-muted">
+              {contactLine(clinic) ?? t.common.dash}
             </span>
           )}
         </td>
@@ -185,13 +192,15 @@ function ClinicRowItem({ clinic, canManageDoctors = false }: { clinic: ClinicRow
               />
             )}
             <RowActionButton
-              disabled={isPending || clinic.visit_count > 0}
-              onClick={handleDelete}
-              label={t.common.delete}
+              disabled={isPending || clinic.visit_count > 0 || clinic.doctor_count > 0}
+              onClick={handleRemove}
+              label={t.management.vets.remove}
               hint={
                 clinic.visit_count > 0
                   ? t.management.vets.errors.hasVisits(clinic.visit_count)
-                  : undefined
+                  : clinic.doctor_count > 0
+                    ? t.management.vets.errors.hasDoctors(clinic.doctor_count)
+                    : undefined
               }
               subject={clinic.name}
               icon={ACTION_ICONS.delete}

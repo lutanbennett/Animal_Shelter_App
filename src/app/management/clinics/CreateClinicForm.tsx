@@ -39,18 +39,22 @@ export function CreateClinicForm() {
         />
       </div>
       <div className="flex flex-col gap-1">
-        <label htmlFor="contactInfo" className="text-sm font-medium text-muted">
-          {t.management.vets.createForm.contact}
+        <label htmlFor="phone" className="text-sm font-medium text-muted">
+          {t.management.contacts.createForm.phone}
         </label>
-        <input
-          id="contactInfo"
-          name="contactInfo"
-          placeholder={t.management.vets.createForm.contactPlaceholder}
-          className="w-64 rounded border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/40"
-        />
-        <span className="text-xs text-muted">
-          {t.management.vets.createForm.contactHint}
-        </span>
+        <input id="phone" name="phone" type="tel" className="w-40 rounded border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/40" />
+      </div>
+      <div className="flex flex-col gap-1">
+        <label htmlFor="address" className="text-sm font-medium text-muted">
+          {t.management.contacts.createForm.address}
+        </label>
+        <input id="address" name="address" className="w-64 rounded border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/40" />
+      </div>
+      <div className="flex flex-col gap-1">
+        <label htmlFor="mapUrl" className="text-sm font-medium text-muted">
+          {t.management.contacts.createForm.mapUrl}
+        </label>
+        <input id="mapUrl" name="mapUrl" inputMode="url" className="w-64 rounded border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/40" />
       </div>
       <div className="flex flex-col gap-1">
         <label htmlFor="notes" className="text-sm font-medium text-muted">

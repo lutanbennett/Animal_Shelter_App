@@ -1,9 +1,10 @@
+import { CLINIC_COLUMNS, contactLine, toClinic, type ClinicOrgRow } from "@/lib/clinics/organisations";
 import { ActionLink } from "@/components/ActionLink";
 import { ACTION_ICONS } from "@/components/hub-icons";
 import { can } from "@/lib/permissions/can";
 import { requirePermission } from "@/lib/permissions/require";
 import { getT } from "@/lib/i18n/get-t";
-import { labelOr, type Labels } from "@/lib/i18n/labels";
+import { labelOr } from "@/lib/i18n/labels";
 import {
   lastVisit,
   scheduleSummary,
@@ -11,13 +12,6 @@ import {
   type ClinicVisit,
 } from "@/lib/clinics/stats";
 import { ClinicGrid, type ClinicSummary } from "./ClinicGrid";
-
-type ClinicRow = {
-  id: string;
-  name: string;
-  labels: Labels;
-  contact_info: string | null;
-};
 
 type VisitRow = ClinicVisit & { clinic_id: string };
 
@@ -28,11 +22,7 @@ export default async function ClinicsPage() {
   // Every visit is loaded once and bucketed per clinic here — the same rows
   // the hub reads, so the numbers on the cards match the numbers inside.
   const [clinicsResult, visitsResult] = await Promise.all([
-    supabase
-      .from("clinics")
-      .select("id, name, labels, contact_info")
-      .order("name")
-      .returns<ClinicRow[]>(),
+    supabase.from("suppliers").select(CLINIC_COLUMNS).eq("is_clinic", true).order("name").returns<ClinicOrgRow[]>(),
     supabase
       .from("clinic_visits")
       .select("id, clinic_id, resident_id, appointment_date, status, reason")
@@ -49,12 +39,14 @@ export default async function ClinicsPage() {
     byClinic.set(row.clinic_id, list);
   }
 
-  const clinics: ClinicSummary[] = (clinicsResult.data ?? []).map((clinic) => {
+  const clinics: ClinicSummary[] = (clinicsResult.data ?? []).map(toClinic).map((clinic) => {
     const visits = byClinic.get(clinic.id) ?? [];
     const happened = visitsInPeriod(visits, null, now);
     const schedule = scheduleSummary(visits, now);
     return {
-      ...clinic,
+      id: clinic.id,
+      labels: clinic.labels,
+      contact_info: contactLine(clinic),
       name: labelOr(clinic.labels, "name", locale, clinic.name),
       visitCount: happened.length,
       residentCount: new Set(happened.map((v) => v.resident_id)).size,

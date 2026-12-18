@@ -1,3 +1,4 @@
+import { CLINIC_COLUMNS, toClinic, type ClinicOrgRow } from "@/lib/clinics/organisations";
 import { can } from "@/lib/permissions/can";
 import { canTagNote } from "@/lib/note-tags/can";
 import { requirePermission } from "@/lib/permissions/require";
@@ -33,7 +34,7 @@ export default async function NewClinicVisitPage(
 
   const supabase = await createClient();
 
-  const clinicsQuery = supabase.from("clinics").select("id, name, labels").order("name");
+  const clinicsQuery = supabase.from("suppliers").select(CLINIC_COLUMNS).eq("is_clinic", true).is("archived_at", null).order("name");
 
   const [residentsResult, clinicsResult, doctorNamesByClinic] = await Promise.all([
     supabase
@@ -54,8 +55,8 @@ export default async function NewClinicVisitPage(
     }),
   );
 
-  const clinics: ClinicOption[] = ((clinicsResult.data ?? []) as (ClinicOption & { labels: Labels })[]).map(
-    ({ labels, ...clinic }) => ({ ...clinic, name: labelOr(labels, "name", locale, clinic.name) }),
+  const clinics: ClinicOption[] = ((clinicsResult.data ?? []) as unknown as ClinicOrgRow[]).map(toClinic).map(
+    ({ id, name, labels }) => ({ id, name: labelOr(labels, "name", locale, name) }),
   );
 
   return (

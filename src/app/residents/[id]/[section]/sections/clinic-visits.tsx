@@ -1,3 +1,4 @@
+import { CLINIC_EMBED, clinicNameTh, type EmbeddedClinic } from "@/lib/clinics/organisations";
 import { withVisitCosts } from "@/lib/clinics/visit-cost";
 import Link from "next/link";
 import { formatBaht, formatDate, todayIso } from "@/lib/format";
@@ -21,7 +22,7 @@ export async function renderClinicVisitsSection(ctx: SectionContext): Promise<Re
   const [{ data }, { data: visitWeights }] = await Promise.all([
     supabase
       .from("clinic_visits")
-      .select("id, appointment_date, status, reason, doctor_name, on_site, notes, calendar_synced_at, calendar_out_of_date_at, cancel_reason, clinics(name, name_th)")
+      .select(`id, appointment_date, status, reason, doctor_name, on_site, notes, calendar_synced_at, calendar_out_of_date_at, cancel_reason, ${CLINIC_EMBED}`)
       .is("archived_at", null)
       .eq("resident_id", id)
       .order("appointment_date", { ascending: false })
@@ -38,7 +39,7 @@ export async function renderClinicVisitsSection(ctx: SectionContext): Promise<Re
           calendar_synced_at: string | null;
           calendar_out_of_date_at: string | null;
           cancel_reason: string | null;
-          clinics: { name: string; name_th: string | null } | null;
+          clinics: EmbeddedClinic;
         }[]
       >(),
     supabase
@@ -72,7 +73,7 @@ export async function renderClinicVisitsSection(ctx: SectionContext): Promise<Re
   const { data: archivedVisits } = showArchived
     ? await supabase
         .from("clinic_visits")
-        .select("id, appointment_date, status, reason, doctor_name, on_site, archive_reason, clinics(name, name_th)")
+        .select(`id, appointment_date, status, reason, doctor_name, on_site, archive_reason, ${CLINIC_EMBED}`)
         .not("archived_at", "is", null)
         .eq("resident_id", id)
         .order("appointment_date", { ascending: false })
@@ -85,7 +86,7 @@ export async function renderClinicVisitsSection(ctx: SectionContext): Promise<Re
             doctor_name: string | null;
             on_site: boolean;
             archive_reason: string | null;
-            clinics: { name: string; name_th: string | null } | null;
+            clinics: EmbeddedClinic;
           }[]
         >()
     : { data: [] };
@@ -126,9 +127,9 @@ export async function renderClinicVisitsSection(ctx: SectionContext): Promise<Re
           {reportPages.has(row.id) && (
             <span className="text-xs text-muted">{t.vetVisits.record.reports.onVisit(reportPages.get(row.id)!)}</span>
           )}
-          {((row.clinics && localLabel(locale, row.clinics.name, row.clinics.name_th)) || row.on_site || row.doctor_name) && (
+          {((row.clinics && localLabel(locale, row.clinics.name, clinicNameTh(row.clinics))) || row.on_site || row.doctor_name) && (
             <span className="text-xs text-muted">
-              {[(row.clinics && localLabel(locale, row.clinics.name, row.clinics.name_th)), row.on_site && t.vetVisits.onSite, row.doctor_name].filter(Boolean).join(" · ")}
+              {[(row.clinics && localLabel(locale, row.clinics.name, clinicNameTh(row.clinics))), row.on_site && t.vetVisits.onSite, row.doctor_name].filter(Boolean).join(" · ")}
             </span>
           )}
         </div>
@@ -252,9 +253,9 @@ export async function renderClinicVisitsSection(ctx: SectionContext): Promise<Re
             <span className="font-medium">
               {row.reason ?? t.residents.sections.vetVisitFallback}
             </span>
-            {((row.clinics && localLabel(locale, row.clinics.name, row.clinics.name_th)) || row.on_site || row.doctor_name) && (
+            {((row.clinics && localLabel(locale, row.clinics.name, clinicNameTh(row.clinics))) || row.on_site || row.doctor_name) && (
               <span className="text-xs text-muted">
-                {[(row.clinics && localLabel(locale, row.clinics.name, row.clinics.name_th)), row.on_site && t.vetVisits.onSite, row.doctor_name].filter(Boolean).join(" · ")}
+                {[(row.clinics && localLabel(locale, row.clinics.name, clinicNameTh(row.clinics))), row.on_site && t.vetVisits.onSite, row.doctor_name].filter(Boolean).join(" · ")}
               </span>
             )}
           </div>

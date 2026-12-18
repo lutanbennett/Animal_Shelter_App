@@ -1,3 +1,4 @@
+import { CLINIC_EMBED, clinicNameTh, type EmbeddedClinic } from "@/lib/clinics/organisations";
 import { requireFullResident } from "@/lib/residents/who-and-where";
 import { canTagNote } from "@/lib/note-tags/can";
 import Link from "next/link";
@@ -17,7 +18,7 @@ type ClinicVisit = {
   id: string;
   appointment_date: string;
   reason: string | null;
-  clinics: { name: string; name_th: string | null } | null;
+  clinics: EmbeddedClinic;
 };
 
 export default async function SendToHospitalPage(
@@ -74,7 +75,7 @@ export default async function SendToHospitalPage(
       clinicVisitId
         ? supabase
             .from("clinic_visits")
-            .select("id, appointment_date, reason, clinics(name, name_th)")
+            .select(`id, appointment_date, reason, ${CLINIC_EMBED}`)
             .is("archived_at", null)
             .eq("id", clinicVisitId)
             .eq("resident_id", id)
@@ -105,7 +106,7 @@ export default async function SendToHospitalPage(
     ? t.residents.hospital.visitNote(
         formatDate(visit.appointment_date, locale),
         visit.reason,
-        visit.clinics ? localLabel(locale, visit.clinics.name, visit.clinics.name_th) : null,
+        visit.clinics ? localLabel(locale, visit.clinics.name, clinicNameTh(visit.clinics)) : null,
       )
     : "";
 
