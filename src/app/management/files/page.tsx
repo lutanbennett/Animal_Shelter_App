@@ -25,15 +25,16 @@ import { OWNER_TYPES, applyFlatFilter, parseFlatFilter } from "@/lib/files/flat-
  * The search form is a plain GET, so the filters live in the address and a filtered view can be linked and reloaded.
  */
 
-const AREAS = ["residents", "projects", "maintenance", "events", "bills", "outreach"] as const;
-type Area = (typeof AREAS)[number];
+/** The top levels are whatever file_index_areas emits (0568, #fpnav): the page holds no list of areas. Only the words for them are here. */
+type Area = string;
+type AreaRow = { parent_area: string; area: string; file_count: number };
 
 const GROUPS_PER_PAGE = 50;
 const FILES_PER_PAGE = 48;
 /** Stands in the URL for files whose owning record has no group (bills). */
 const NO_GROUP = "none";
 
-type Group = { group_id: string | null; group_name: string | null; file_count: number };
+type Group = { group_id: string | null; group_name: string | null; year: string | null; file_count: number };
 type FileRow = {
   id: string;
   owner_type: string;
@@ -75,7 +76,15 @@ export default async function FilesPage(props: PageProps<"/management/files">) {
   const { t } = await getT();
   const p = t.management.files;
   const params = await props.searchParams;
-  const area = AREAS.find((a) => a === one(params.area));
+  // The levels the login can see. A parent or area in the address that is not among them is ignored, never trusted.
+  const areaRes = await supabase.from("file_index_areas").select("parent_area, area, file_count").returns<AreaRow[]>();
+  const areaRows = areaRes.data ?? [];
+  const area = areaRows.find((r) => r.area === one(params.area))?.area;
+  const parent = areaRows.find((r) => r.area === area)?.parent_area ?? areaRows.find((r) => r.parent_area === one(params.parent))?.parent_area;
+  const areaWord = (a: string) => (p.areas as Record<string, string>)[a] ?? a;
+  const parentWord = (a: string) => (p.parents as Record<string, string>)[a] ?? a;
+  const rawYear = one(params.year);
+  const year = rawYear && /^(\d{4}|Undated)$/.test(rawYear) ? rawYear : undefined;
   const rawGroup = one(params.group);
   const group = rawGroup && (rawGroup === NO_GROUP || UUID.test(rawGroup)) ? rawGroup : undefined;
   const page = Math.max(1, Math.floor(Number(one(params.page))) || 1);
@@ -89,17 +98,19 @@ export default async function FilesPage(props: PageProps<"/management/files">) {
     return `/management/files?${q}`;
   };
 
-  const href = (a?: Area, g?: string, n = 1) => {
+  const href = (a?: Area, g?: string, n = 1, y?: string, par?: string) => {
     const q = new URLSearchParams();
+    if (par && !a) q.set("parent", par);
     if (a) q.set("area", a);
     if (g) q.set("group", g);
+    if (y) q.set("year", y);
     if (n > 1) q.set("page", String(n));
     const s = q.toString();
     return s ? `/management/files?${s}` : "/management/files";
   };
 
-  // Bills have no owning name, so they go straight to the file list.
-  const openGroup = area === "bills" ? NO_GROUP : group;
+  // A folder is open once a year or a group is chosen.
+  const openGroup = year ?? group;
 
   async function fileList(files: (FileRow & { group_name: string | null })[]) {
     // Names come from app_users under its own row rules; where a login may not read it, the uploader shows as a dash.
@@ -186,14 +197,20 @@ ${details}`} className={TILE}>
       </>
     );
   } else if (!area) {
-    const counts = await Promise.all(
-      AREAS.map((a) => supabase.from("file_index").select("id", { count: "exact", head: true }).eq("area", a)),
-    );
-    failed = counts.some((c) => c.error);
-    const shown = AREAS.map((a, i) => ({ a, n: counts[i].count ?? 0 })).filter((x) => x.n > 0);
-    nothing = !shown.length;
-    body = shown.length ? (
-      <FolderGrid folders={shown.map(({ a, n }) => ({ key: a, href: href(a), name: p.areas[a], detail: p.fileCount(n) }))} />
+    failed = !!areaRes.error;
+    const shown = areaRows.filter((r) => r.file_count > 0 && (!parent || r.parent_area === parent));
+    // Top level: the parents. Inside a parent: its areas.
+    const folders = parent
+      ? shown.map((r) => ({ key: r.area, href: href(r.area), name: areaWord(r.area), detail: p.fileCount(r.file_count) }))
+      : [...new Set(shown.map((r) => r.parent_area))].map((par) => ({
+          key: par,
+          href: href(undefined, undefined, 1, undefined, par),
+          name: parentWord(par),
+          detail: p.fileCount(shown.filter((r) => r.parent_area === par).reduce((n, r) => n + r.file_count, 0)),
+        }));
+    nothing = !folders.length;
+    body = folders.length ? (
+      <FolderGrid folders={folders} />
     ) : (
       <p className="text-muted">{p.empty}</p>
     );
@@ -201,8 +218,9 @@ ${details}`} className={TILE}>
     const from = (page - 1) * GROUPS_PER_PAGE;
     const res = await supabase
       .from("file_index_groups")
-      .select("group_id, group_name, file_count", { count: "exact" })
+      .select("group_id, group_name, year, file_count", { count: "exact" })
       .eq("area", area)
+      .order("year", { ascending: false, nullsFirst: false })
       .order("group_name", { nullsFirst: false })
       .order("group_id")
       .range(from, from + GROUPS_PER_PAGE - 1)
@@ -213,9 +231,10 @@ ${details}`} className={TILE}>
     body = res.data?.length ? (
       <FolderGrid
         folders={res.data.map((g) => ({
-          key: g.group_id ?? NO_GROUP,
-          href: href(area, g.group_id ?? NO_GROUP),
-          name: g.group_name ?? p.unnamed,
+          key: g.year ?? g.group_id ?? NO_GROUP,
+          // A year folder (bills) opens by year; any other by its owning record.
+          href: g.year ? href(area, undefined, 1, g.year) : href(area, g.group_id ?? NO_GROUP),
+          name: g.year ? (g.year === "Undated" ? p.undated : g.year) : (g.group_name ?? p.unnamed),
           detail: p.fileCount(g.file_count),
         }))}
       />
@@ -231,7 +250,8 @@ ${details}`} className={TILE}>
         count: "exact",
       })
       .eq("area", area);
-    if (area !== "bills") query = openGroup === NO_GROUP ? query.is("group_id", null) : query.eq("group_id", openGroup);
+    if (year) query = query.eq("year", year);
+    else query = openGroup === NO_GROUP ? query.is("group_id", null) : query.eq("group_id", openGroup);
     const res = await query
       .order("uploaded_at", { ascending: false })
       .order("id")
@@ -240,7 +260,7 @@ ${details}`} className={TILE}>
     failed = !!res.error;
     total = res.count ?? 0;
     const files = res.data ?? [];
-    if (area !== "bills") groupName = files[0]?.group_name ?? p.unnamed;
+    groupName = year ? (year === "Undated" ? p.undated : year) : (files[0]?.group_name ?? p.unnamed);
 
     nothing = !files.length;
 
@@ -250,16 +270,19 @@ ${details}`} className={TILE}>
   const pages = Math.ceil(total / perPage);
   const path: { name: string; href: string }[] = [{ name: p.title, href: href() }];
   if (flat) path.push({ name: p.allFiles, href: "/management/files?view=all" });
-  else if (area) path.push({ name: p.areas[area], href: href(area) });
-  if (!flat && area && groupName && group) path.push({ name: groupName, href: href(area, group) });
-  const parent = path.at(-2);
+  else {
+    if (parent) path.push({ name: parentWord(parent), href: href(undefined, undefined, 1, undefined, parent) });
+    if (area) path.push({ name: areaWord(area), href: href(area) });
+  }
+  if (!flat && area && groupName && (group || year)) path.push({ name: groupName, href: year ? href(area, undefined, 1, year) : href(area, group) });
+  const up = path.at(-2);
 
   return (
     <main className="mx-auto w-full max-w-5xl space-y-4 p-4">
       <h1 className="text-2xl font-semibold">{p.title}</h1>
       <div className="flex items-center gap-2">
-        {parent ? (
-          <Link href={parent.href} aria-label={p.up} title={p.up} className="rounded border border-border p-2 hover:bg-surface-hover">
+        {up ? (
+          <Link href={up.href} aria-label={p.up} title={p.up} className="rounded border border-border p-2 hover:bg-surface-hover">
             <ArrowUp className="h-4 w-4" />
           </Link>
         ) : (
@@ -332,9 +355,9 @@ ${details}`} className={TILE}>
       </details>
       {pages > 1 && (
         <nav className="flex items-center justify-between text-sm">
-          {page > 1 ? <Link href={flat ? flatHref(page - 1) : href(area, group, page - 1)} className="underline">{p.previous}</Link> : <span />}
+          {page > 1 ? <Link href={flat ? flatHref(page - 1) : href(area, group, page - 1, year, parent)} className="underline">{p.previous}</Link> : <span />}
           <span className="text-muted">{p.pageOf(page, pages)}</span>
-          {page < pages ? <Link href={flat ? flatHref(page + 1) : href(area, group, page + 1)} className="underline">{p.next}</Link> : <span />}
+          {page < pages ? <Link href={flat ? flatHref(page + 1) : href(area, group, page + 1, year, parent)} className="underline">{p.next}</Link> : <span />}
         </nav>
       )}
     </main>
