@@ -5,14 +5,14 @@ import { platformFolderId } from "@/lib/google/shelter-drive-decide";
 import { holdFile, refusalFromMessage, type HeldItem, type HoldResult } from "./hold-file";
 
 /**
- * Holding an emailed attachment (#emhld t2, docs/decisions/2026-12-17-holding-area-schema.md). `db` is the route's service-role client;
+ * Holding an emailed attachment or an in-app upload (#emhld t2 and t6, docs/decisions/2026-12-17-holding-area-schema.md). `db` is the route's service-role client;
  * the copy is written with the PLATFORM's Google account only.
  */
 
 /** Disconnected, not never connected. */
 export const holdable = (err: unknown) => err instanceof DriveNotConnectedError && !err.neverConnected;
 
-type Email = { inbox: "bills" | "medical"; shelterId: string; from: string | null; to: string | null; subject: string | null };
+type Email = { inbox: "bills" | "medical"; shelterId: string; from: string | null; to: string | null; subject: string | null; uploadedBy?: string };
 
 /** Already held (waiting or since filed), so a redelivery is not filed a second time. */
 export async function isHeld(db: SupabaseClient, shelterId: string, inbox: Email["inbox"], messageKey: string): Promise<boolean> {
@@ -59,6 +59,7 @@ export async function holdAttachment(db: SupabaseClient, email: Email, item: Hel
       const { error } = await db.from("held_files").insert({
         shelter_id: shelterId,
         inbox,
+        uploaded_by: email.uploadedBy ?? null,
         email_from: email.from,
         email_to: email.to,
         email_subject: email.subject,

@@ -1674,8 +1674,7 @@
   {
    "id": "t6",
    "text": "In-app uploads that end in triage (upload centre, bills inbox): enable when disconnected, hold, and say the file is waiting",
-   "state": "buildable",
-   "since": "2026-12-16"
+   "done": "2026-12-18"
   },
   {
    "id": "t7",
@@ -1710,6 +1709,12 @@
   {
    "id": "t12",
    "text": "Test and UAT have no platform Drive settings in their deploy files, so holding cannot work there; add them or record that it is production and dev only",
+   "state": "buildable",
+   "since": "2026-12-18"
+  },
+  {
+   "id": "t13",
+   "text": "A receipt photographed on a maintenance job is still greyed out while disconnected: it lands in the Bills inbox, but a held file has nowhere to keep the job (needs a column, with t11)",
    "state": "buildable",
    "since": "2026-12-18"
   }

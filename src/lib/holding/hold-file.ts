@@ -8,7 +8,8 @@ export const HOLD_DAYS = 7;
 
 export type Refusal = "expired" | "full";
 
-export type HeldItem = { messageKey: string; name: string; mimeType: string; content: Blob; size: number };
+/** messageKey is an email's '<Message-ID>#<n>'; null for an upload in the app, which has nothing to redeliver. */
+export type HeldItem = { messageKey: string | null; name: string; mimeType: string; content: Blob; size: number };
 
 export type HoldDeps = {
   alreadyHeld: (messageKey: string) => Promise<boolean>;
@@ -23,7 +24,7 @@ export type HoldDeps = {
 export type HoldResult = "held" | "already" | Refusal;
 
 export async function holdFile(item: HeldItem, deps: HoldDeps, now: Date = new Date()): Promise<HoldResult> {
-  if (await deps.alreadyHeld(item.messageKey)) return "already";
+  if (item.messageKey !== null && (await deps.alreadyHeld(item.messageKey))) return "already";
   const { disconnectedSince, capBytes, waitingBytes } = await deps.state();
   if (now.getTime() >= Date.parse(disconnectedSince) + HOLD_DAYS * 86_400_000) return "expired";
   if (waitingBytes + item.size > capBytes) return "full";

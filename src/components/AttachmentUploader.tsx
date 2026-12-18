@@ -42,7 +42,7 @@ export function uploadAttachmentFile(
   uploadUrl: string,
   file: File,
   onProgress: (percent: number) => void,
-): Promise<{ error?: string; attachment?: UploadedAttachment; /** Set by /api/bills/new: the card it made. */ cardId?: string; /** Set by the event gallery route: the gallery row. */ photoId?: string }> {
+): Promise<{ error?: string; attachment?: UploadedAttachment; /** Set by /api/bills/new: the card it made. */ cardId?: string; /** Set by the event gallery route: the gallery row. */ photoId?: string; /** /api/bills/new kept the file for later: Drive is disconnected (#emhld). */ held?: boolean }> {
   return new Promise((resolve) => {
     const xhr = new XMLHttpRequest();
     xhr.open("POST", uploadUrl);
@@ -55,6 +55,7 @@ export function uploadAttachmentFile(
       if (xhr.status >= 200 && xhr.status < 300) {
         try {
           const body = JSON.parse(xhr.responseText);
+          if (body.held) return resolve({ held: true });
           resolve({
             cardId: body.cardId,
             photoId: body.photoId,

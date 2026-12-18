@@ -50,6 +50,8 @@ export function BillsInbox({
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
+  const [held, setHeld] = useState(0);
+  const canAdd = storage.usable || storage.holding;
   const [failed, setFailed] = useState<{ name: string; error: string }[]>([]);
   const busy = progress != null;
   const [openId, setOpenId] = useState<string | null>(null);
@@ -68,14 +70,18 @@ export function BillsInbox({
     const files = Array.from(list ?? []).filter((f) => f.type.startsWith("image/") || f.type === "application/pdf");
     if (files.length === 0) return;
     setFailed([]);
+    setHeld(0);
+    let kept = 0;
     const errors: { name: string; error: string }[] = [];
     for (const [i, file] of files.entries()) {
       setProgress({ done: i, total: files.length });
       const result = await uploadAttachmentFile(t, "/api/bills/new", file, () => {});
       if (result.error) errors.push({ name: file.name, error: result.error });
+      else if (result.held) kept += 1;
     }
     setProgress(null);
     setFailed(errors);
+    setHeld(kept);
     router.refresh();
   };
 
@@ -86,11 +92,11 @@ export function BillsInbox({
           {b.waiting(cards.length)}
         </p>
         <div>
-          <ActionButton variant="primary" icon={ACTION_ICONS.uploadImage} disabled={!storage.usable || busy} onClick={() => inputRef.current?.click()}>
+          <ActionButton variant="primary" icon={ACTION_ICONS.uploadImage} disabled={!canAdd || busy} onClick={() => inputRef.current?.click()}>
             {progress ? b.uploading(progress.done, progress.total) : b.addBills}
           </ActionButton>
-          <PhotoStorageNotice />
-          <input disabled={!storage.usable}
+          <PhotoStorageNotice holds />
+          <input disabled={!canAdd}
             ref={inputRef}
             type="file"
             accept="image/*,application/pdf"
@@ -103,6 +109,11 @@ export function BillsInbox({
           />
         </div>
         <p className="text-xs text-muted">{b.addHint}</p>
+        {held > 0 && (
+          <p role="status" className="text-sm text-foreground">
+            {t.common.filesHeld(held)}
+          </p>
+        )}
         {failed.length > 0 && (
           <div role="alert" className="text-sm text-danger">
             <p>{b.failedSome}</p>

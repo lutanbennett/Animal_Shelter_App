@@ -168,6 +168,11 @@
   ],
   "serviceRoleSites": [
     {
+      "file": "src/lib/holding/app-holding.ts",
+      "for": "Keeps a bill uploaded in the app while the shelter's Drive is disconnected (#emhld t6): held_files and drive_holding, which no login holds a grant on (0561).",
+      "guard": "Called only by /api/bills/new, after refuseUnlessAllowed() and after the login's own bills_inbox insert succeeded under RLS; every row carries actingShelterId() and the current user's id. Grants nothing to a login."
+    },
+    {
       "file": "src/app/api/bills/email/route.ts",
       "for": "Bills by email (#vmail): files the attachments of a message sent to bills.<shelter key>@ as cards in the Bills inbox, and records a refusal it cannot file. Creates no bill.",
       "guard": "Refuses any call without the service-role key as a bearer token (timing-safe) before reading the body; every row it touches carries the shelter id the Worker sent. Grants nothing to a login."
