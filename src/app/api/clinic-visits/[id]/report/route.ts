@@ -11,6 +11,7 @@ import { withDriveErrors } from "@/lib/google/drive-errors";
 import { refuseCrossSite } from "@/lib/auth/same-origin";
 import { readBillFile } from "@/lib/bills/upload";
 import { visitDate } from "@/lib/clinics/linkable";
+import { holdableUpload, holdRecordUpload, markUploadConnected } from "@/lib/holding/app-holding";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -71,12 +72,17 @@ async function handlePost(request: Request, { params }: { params: Promise<{ id: 
   const fileName = uploadFileName({ type: "Doctor report", originalName: file.name, date: reportDate });
 
   const drive = getDriveClient();
-  const { residentFolderId, uploadFolderId, isNewResidentFolder } = await ensureResidentPhotosFolder(
-    drive,
-    resident,
-    "Medical",
-    reportDate,
-  );
+  let folders: Awaited<ReturnType<typeof ensureResidentPhotosFolder>>;
+  try {
+    folders = await ensureResidentPhotosFolder(drive, resident, "Medical", reportDate);
+  } catch (err) {
+    // The shelter's Drive is DISCONNECTED (not never connected): keep the page and let the drain complete the report (#emhld t7).
+    if (!holdableUpload(err)) throw err;
+    const held = await holdRecordUpload(file, mimeType, { type: "clinic_visit", id, date: reportDate, note: note || null });
+    if (held === "held" || held === "already") return NextResponse.json({ held: true }, { status: 202 });
+    return NextResponse.json({ error: t.refusals[held === "full" ? "held_files.full" : "held_files.expired"]() }, { status: 503 });
+  }
+  const { residentFolderId, uploadFolderId, isNewResidentFolder } = folders;
   if (isNewResidentFolder) {
     await supabase.from("residents").update({ drive_folder_id: residentFolderId }).eq("id", resident.id);
   }
@@ -102,6 +108,7 @@ async function handlePost(request: Request, { params }: { params: Promise<{ id: 
     const words = error ? dbRefusal("clinicVisits.report.record", error, t).error : t.uploads.errors.couldNotRecordFile;
     return NextResponse.json({ error: words }, { status: 500 });
   }
+  await markUploadConnected();
   if (note) await supabase.from("attachments").update({ caption: note }).eq("id", row.attachment.id);
 
   return NextResponse.json({

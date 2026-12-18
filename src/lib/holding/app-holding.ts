@@ -2,7 +2,7 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { actingShelterId } from "@/lib/supabase/acting-shelter";
 import { getCurrentUser } from "@/lib/auth/current-user";
-import { holdable, holdAttachment, markConnected } from "./email-holding";
+import { holdable, holdAttachment, markConnected, type HeldRecord } from "./email-holding";
 import { platformHoldingConfigured } from "./configured";
 import type { HoldResult } from "./hold-file";
 
@@ -15,12 +15,21 @@ import type { HoldResult } from "./hold-file";
 /** A failure this can take over: a connection that exists and does not work, where the platform has somewhere to put the file. */
 export const holdableUpload = (err: unknown) => holdable(err) && platformHoldingConfigured();
 
-export async function holdBillUpload(file: File, mimeType: string): Promise<HoldResult> {
+export async function holdBillUpload(file: File, mimeType: string, maintenanceId?: string): Promise<HoldResult> {
   const shelterId = await actingShelterId();
   const user = await getCurrentUser();
   if (!shelterId || !user) throw new Error("holding: no shelter or login");
   const db = createAdminClient({ shelterId });
-  return holdAttachment(db, { inbox: "bills", shelterId, from: null, to: null, subject: null, uploadedBy: user.id }, { messageKey: null, name: file.name, mimeType, content: file, size: file.size });
+  return holdAttachment(db, { inbox: "bills", shelterId, from: null, to: null, subject: null, uploadedBy: user.id, maintenanceId }, { messageKey: null, name: file.name, mimeType, content: file, size: file.size });
+}
+
+/** A page of a record's file (#emhld t7): the caller has already asked the record's own card and found the record as the login. */
+export async function holdRecordUpload(file: File, mimeType: string, record: HeldRecord): Promise<HoldResult> {
+  const shelterId = await actingShelterId();
+  const user = await getCurrentUser();
+  if (!shelterId || !user) throw new Error("holding: no shelter or login");
+  const db = createAdminClient({ shelterId });
+  return holdAttachment(db, { inbox: "record", shelterId, from: null, to: null, subject: null, uploadedBy: user.id, record }, { messageKey: null, name: file.name, mimeType, content: file, size: file.size });
 }
 
 /** The shelter's Drive took an uploaded file, so any disconnection is over. Best effort: the file is already filed. */

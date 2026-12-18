@@ -15,7 +15,12 @@ export const holdable = (err: unknown) => err instanceof DriveNotConnectedError 
 
 /** What arrival established about a bill's sender (#emhld t11); the drain puts it on the card as the live path would have. */
 export type HeldBill = { supplierId: string | null; senderCheck: string | null; authResults: string | null; receivedAt: string | null };
-type Email = { inbox: "bills" | "medical"; shelterId: string; from: string | null; to: string | null; subject: string | null; uploadedBy?: string; bill?: HeldBill };
+/** What a held in-app file completes (#emhld t7, t13): a record page, or a maintenance job's receipt (bills only). */
+export type HeldRecord = { type: "clinic_visit"; id: string; date: string | null; note: string | null };
+type Email = {
+  inbox: "bills" | "medical" | "record"; shelterId: string; from: string | null; to: string | null; subject: string | null; uploadedBy?: string; bill?: HeldBill;
+  maintenanceId?: string; record?: HeldRecord;
+};
 
 /** Already held (waiting or since filed), so a redelivery is not filed a second time. */
 export async function isHeld(db: SupabaseClient, shelterId: string, inbox: Email["inbox"], messageKey: string): Promise<boolean> {
@@ -77,6 +82,11 @@ export async function holdAttachment(db: SupabaseClient, email: Email, item: Hel
         email_sender_check: email.bill?.senderCheck ?? null,
         email_auth_results: email.bill?.authResults ?? null,
         email_received_at: email.bill?.receivedAt ?? null,
+        maintenance_id: email.maintenanceId ?? null,
+        record_owner_type: email.record?.type ?? null,
+        record_owner_id: email.record?.id ?? null,
+        record_date: email.record?.date ?? null,
+        record_note: email.record?.note ?? null,
         file_name: file.name,
         mime_type: file.mimeType,
         size_bytes: file.size,
