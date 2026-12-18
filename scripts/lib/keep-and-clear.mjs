@@ -17,7 +17,7 @@ export const KEEP_TABLES = new Set([
   "medication", "diet_types", "diet_ingredients", "diets", "blood_test_types",
   "immunization_types", "procedure_types", "bill_kinds", "frequency", "units",
   "item_unit_conversions", "donation_channels", "group_origins", "rounds",
-  "clinics", "doctors", "doctor_clinics",
+  "doctors", "doctor_clinics",
   // translations
   "translatable_fields", "translatable_labels", "translations", "label_sources",
   // website structure. site_content, its photos and shop_links are content and GO: site_content
