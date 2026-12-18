@@ -130,6 +130,17 @@ export default async function SecurityPage() {
     }))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
+  // Logins that also hold a role at another shelter (#rqoth t7): the actions refuse delete / password / two-step for them.
+  const sharedIds = new Set<string>();
+  if (shelterId && authUsers.length > 0) {
+    const { data: others } = await admin
+      .from("user_roles")
+      .select("user_id")
+      .in("user_id", authUsers.map((u) => u.id))
+      .neq("shelter_id", shelterId);
+    for (const r of others ?? []) sharedIds.add(r.user_id as string);
+  }
+
   const users: SecurityUser[] = authUsers
     .filter((u) => roleByUserId.has(u.id))
     .map((u) => ({
@@ -145,6 +156,7 @@ export default async function SecurityPage() {
       createdAt: u.created_at,
       lastSignInAt: u.last_sign_in_at ?? null,
       mustChangePassword: mustChangePassword(u),
+      sharedWithOtherShelter: sharedIds.has(u.id),
       twoStep: twoStepByUserId.get(u.id) ?? false,
       twoStepSetupOpen: isSetupOpen(u),
     }))

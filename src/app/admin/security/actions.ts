@@ -130,6 +130,19 @@ async function userInActingShelter(userId: string): Promise<boolean> {
   return rows.length === 0 || rows.some((r) => r.shelter_id === shelterId);
 }
 
+/**
+ * Whether this login also holds a role at ANY other shelter (#rqoth t7). Delete, a new password and a two-step reset act on the
+ * sign-in itself, which every shelter shares, so one shelter's admin must not use them on it. It may still remove the role
+ * it gave. Not keyed on a role name: any row at a shelter other than the acting one counts. An unreadable answer counts as shared.
+ */
+async function loginSharedWithOtherShelter(userId: string): Promise<boolean> {
+  const shelterId = await actingShelterId();
+  if (!shelterId) return true;
+  const { data, error } = await createAdminClient().from("user_roles").select("shelter_id").eq("user_id", userId).neq("shelter_id", shelterId).limit(1);
+  if (error) return true;
+  return (data ?? []).length > 0;
+}
+
 async function isCurrentUser(userId: string) {
   const supabase = await createClient();
   const {
@@ -639,6 +652,7 @@ export async function issueTemporaryPassword(
     const denied = await refuseUnlessAdmin(t);
     if (denied) return denied;
     if (!(await userInActingShelter(userId))) return refuse(t.admin.security.errors.userNotFound);
+    if (await loginSharedWithOtherShelter(userId)) return refuse(e.sharedLogin);
     if (await isCurrentUser(userId)) return refuse(e.cantResetOwnPassword);
 
     const temporaryPassword = generateTemporaryPassword();
@@ -730,6 +744,7 @@ export async function deleteUser(userId: string, requestId: string | null): Prom
     const denied = await refuseUnlessAdmin(t);
     if (denied) return denied;
     if (!(await userInActingShelter(userId))) return refuse(t.admin.security.errors.userNotFound);
+    if (await loginSharedWithOtherShelter(userId)) return refuse(e.sharedLogin);
     if (await isCurrentUser(userId)) return refuse(e.cantDeleteOwnAccount);
 
     const admin = createAdminClient();
@@ -803,6 +818,7 @@ export async function resetTwoStep(userId: string, requestId: string | null): Pr
     const denied = await refuseUnlessAdmin(t);
     if (denied) return denied;
     if (!(await userInActingShelter(userId))) return refuse(t.admin.security.errors.userNotFound);
+    if (await loginSharedWithOtherShelter(userId)) return refuse(e.sharedLogin);
 
     const admin = createAdminClient();
     const { data, error } = await admin.auth.admin.mfa.listFactors({ userId });
@@ -846,6 +862,7 @@ export async function allowTwoStepSetup(userId: string, requestId: string | null
     const denied = await refuseUnlessAdmin(t);
     if (denied) return denied;
     if (!(await userInActingShelter(userId))) return refuse(t.admin.security.errors.userNotFound);
+    if (await loginSharedWithOtherShelter(userId)) return refuse(e.sharedLogin);
 
     const admin = createAdminClient();
     const { data, error } = await admin.auth.admin.getUserById(userId);
