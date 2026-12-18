@@ -4,118 +4,83 @@
 
 | | |
 |---|---|
-| Feature | Correct the `0.58.0` record and handover: the broken release-mail logo IS a `cid:`, so the investigation starts at the relay rather than at `inlineLogo` |
-| Backlog item | `docs/backlog.md` → `#rmaud` t11 (filed on the `backlog` branch; this PR records the measurement, the task carries the work) |
-| Branch / worktree | `claude/record-0-58-0-correction` @ `C:\Development\Animal_Shelter_cut-release-0-58-0` (the release's own worktree, reused — paperwork rule 2) |
+| Feature | Correct the `0.58.0` record and handover: the broken release-mail logo is a `cid:`, **both** pictures failed, so the relay or Cloudflare's binding drops the inline part and the size theory is closed |
+| Backlog item | `docs/backlog.md` → `#rmaud`, task t11 |
+| Branch / worktree | `claude/record-0-58-0-correction` @ `C:\Development\Animal_Shelter_cut-release-0-58-0` |
 | Dev server | not started — documents only |
-| PR | opened from this branch |
+| PR | #2488 |
 | Tested by / date | Claude (release manager session) / 2026-12-18 |
 | Carries a migration? | no |
-| Tested at SHA | `438202ab3` + this branch's commit |
+| Tested at SHA | `438202ab3` + this branch's commits |
 
 ## 1. Scope and risk
 
-- [x] Change is described in one sentence, and it matches what the backlog item asked for — two documents gain one measurement each: the record's open question 2 is answered, and the handover's is answered in the same terms
-- [x] Files/areas touched listed — `docs/releases/2026-12-18-0-58-0.md`, `docs/release-handover.md`, this plan. No code, no migration
-- [x] Cards affected identified — none; documents change no access and no card
-- [x] Anything explicitly **out of scope** written down — (a) **fixing the logo**, which is `#rmaud` t11 and not a release's to write; (b) **question 1**, whether the trial shelter's mail displayed, which only a person looking at that email can answer and is left open on purpose
+- [x] Change is described in one sentence, and it matches what the backlog item asked for — two documents corrected, `docs/releases/2026-12-18-0-58-0.md` and `docs/release-handover.md`
+- [x] Files/areas touched listed — those two and this plan. No code, no migration
+- [x] Cards affected identified — none; documents change no access and no screen
+- [x] Anything explicitly **out of scope** written down — **fixing the logo**, which is `#rmaud` t11 and a code change; and `#rmaud` t11's own wording, which lives on the `backlog` branch and was corrected there
 
-**Why a correction PR rather than an edit to the next handover:** the runbook says a record that corrects itself is worth more than one that reads as though nothing moved, and the record currently states as unknown something that is now measured.
+**TWO SESSIONS WERE WRITING THE SAME FINDING, AND THIS PR IS PARTLY THE RESULT.** PR #2486 (the record) merged, #2487 was opened on the same branch, and this correction branch was cut from the shared worktree while another session held it. **Three commits across three branches describe one defect.** Recorded here rather than tidied away, because the symptom — a task whose title and body disagreed — is a direct consequence.
 
 ## 2. Automated gates
 
-- [x] `node scripts/worktree.mjs sync` — the branch was cut from `origin/main` at `438202ab3`; nothing to merge in
-- [ ] `node scripts/gates.mjs` — n/a: documents only, and `check-docs-only.mjs` gates the heavy CI jobs on exactly that
-- [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
+- [x] `node scripts/worktree.mjs sync` — n/a as a merge; the branch sits on `438202ab3`, the current `origin/main`, with two commits on top
+- [ ] `node scripts/gates.mjs` — n/a: documents only; `check-docs-only.mjs` gates the heavy jobs off a markdown-only diff
+- [ ] CI green on the PR — n/a: not yet — read before merging
 - [x] `node scripts/check-release-handover.mjs` — *"Current: the handover names 0.58.0"*
-- [x] `node scripts/check-test-plan.mjs --base origin/main` — **run, and it is why this plan exists.** The first push had no plan and `test-plan` went red saying *"no completed test plan in this PR"*. There is no exemption for a docs-only change; the red was correct and this is the fix
+- [x] `node scripts/check-test-plan.mjs --base origin/main` — run locally; it was **exit 1** until this plan existed, which is the check working
 
 ## 3. Schema and data — *skip if no migration*
 
-- [ ] Migration number is one above the highest on `main` — n/a: no migration
-- [ ] `--status` reviewed — n/a: no migration, and this PR reads no database
-- [ ] `--dry-run` reviewed — n/a: no migration
-- [ ] Applied to **dev** — n/a: no migration
-- [ ] File is re-runnable — n/a: no migration
-- [ ] Existing rows still read correctly — n/a: this PR reads no database
-- [ ] **Constraints and defaults exercised against real rows** — n/a: no migration
-- [ ] Down-migration written, or the reason one is not needed — n/a: no migration
-- [ ] Production apply plan stated — n/a: no migration
+- [ ] Every line in this section — n/a: no migration in this PR
 
 ## 4. Functional checks
 
-- [x] Happy path works end to end — **the claim this PR adds was produced by running the real code, not by reading it.** `inlineLogo` from `scripts/lib/release-mail-inline.mjs` was called against the two live URLs; it returned `inline` arrays for both and rewrote both tags to `cid:logo@release-mail`
-- [ ] Data persists — n/a: markdown
-- [ ] Create / edit / delete — n/a: no CRUD surface
-- [ ] Empty state renders sensibly — n/a: no screen
-- [ ] Invalid input is rejected — n/a: no input
-- [x] Boundary cases checked — **both sides of the only difference between the two mails were exercised**, not just the failing one: the 19,322-byte shelter logo (~25 KB base64) and the 5,417-byte product mark (~7 KB). Both inlined, which is what rules out the silent fallback for **either**
+- [x] Happy path works end to end — every claim added here is either Lutan's own words or a reading quoted from a command's output in this session
+- [x] Boundary cases checked — the handover was **168 lines** after the first edit, over paperwork rule 4's limit of 150, and was consolidated to **145**
+- [ ] Data persists / create-edit-delete / empty state / invalid input — n/a: documents have no runtime behaviour
 
 ### Role access matrix
 
-| Login (card(s) held) | Can reach | Expected | Result |
-|---|---|---|---|
-| admin | nothing in this PR | documents are not served | n/a: no screen, route or card |
-| exactly `bills` | nothing in this PR | as above | n/a: as above |
-| signed out | nothing in this PR | as above | n/a: as above |
-
-- [ ] Every login above tested — n/a: this PR adds no route, screen or gate
+- [ ] Every login above tested — n/a: no access rule, page or gate changes
 - [ ] A login that should not have access is blocked server-side — n/a: as above
 
 ## 5. Cross-cutting
 
-- [ ] Nav entry correct — n/a: no nav change
-- [ ] Manual updated — n/a: release documents, not the shelter's manual
-- [ ] Translatable strings — n/a: no user-facing string
-- [ ] Mobile viewport (375px) — n/a: no screen
-- [ ] Browser console clean — n/a: no screen
-- [ ] Network clean — n/a: no screen
+- [ ] Nav, manual, translations, mobile viewport, console, network — n/a: no UI surface
 
 ## 6. Regression
 
-- [x] The pages nearest the change still work — n/a by shape, and checked anyway: no code is touched, so nothing the app serves can move
-- [x] Any shared file touched checked from a second, unrelated page — `docs/release-handover.md` is read by people. **It had been rewritten since I last read it**, so it was re-read before editing rather than patched from memory, and the new text is appended to its existing reasoning instead of replacing it
+- [x] The pages nearest the change still work — n/a by shape; `check-release-handover.mjs` confirms record and handover still name the same release
+- [x] Any shared file touched checked from a second, unrelated page — the withdrawn claims were checked in **all three** homes they reached: the record, the handover and `#rmaud` t11 on the `backlog` branch
 - [x] Nothing merged from `main` during `sync` was broken by this branch — nothing was merged
 
 ## 7. Documentation
 
-- [x] Backlog item ticked **on this branch** — n/a by shape: a correction closes no item. `#rmaud` t11 was rewritten on the `backlog` branch in the same round, where follow-ups belong
-- [x] Non-obvious design choices added as a new file in `docs/decisions/` — n/a: no design choice; this is a measurement correcting a record
+- [x] Backlog item ticked in `docs/backlog.md` **on this branch** — n/a: `#rmaud` t11 stays open and was updated on the `backlog` branch, where follow-ups belong
+- [x] Non-obvious design choices added as a new file in `docs/decisions/` — n/a: the record is the durable home for a release finding
 - [x] `README.md` still accurate — untouched
-- [ ] **Release notes.** — n/a: a correction to a release record is invisible to every shelter user, Admin and product administrator
+- [ ] **Release notes.** — n/a: documents only. Nobody using the app sees a release record or a handover
 - [x] Commit messages say why, not just what
-- [x] **Claims in commit messages and decision files were measured, not reasoned.** **This PR exists because an earlier claim of mine was not.** I had written that the trial shelter's logo displayed and reasoned a size hypothesis from it; Lutan never said that, and the record already withdrew it. The claim added here is the output of a run, and the thing it still cannot answer is left written as unanswered
+- [x] **Claims in commit messages and decision files were measured, not reasoned** — the whole point of this PR; see **Defects**
 
 ## 8. Pre-production gate
 
-- [x] Tested SHA recorded in the header, and it is the tip of `main` at deploy time — `438202ab3`; this PR deploys nothing
-- [x] Deployed SHA matches the tested SHA — n/a: by shape, and recorded for the release itself (`88131d491` on all four builds)
-- [ ] Deployed to test — n/a: for this PR, documents are not deployed
-- [ ] Smoke-tested on `test.lannacare.org` — n/a: for this PR, as above
-- [ ] **Timezone-sensitive behaviour proved** — n/a: no logic in this PR
-- [ ] **Both edges of a band and both sides of a boundary** — n/a: no band or boundary. The two inline sizes are two data points and this PR says in terms that **two points are not a limit**
-- [x] **Evidence pasted into this plan is the tool's actual output, unedited** — the sizes and the rewritten `src` come from the run
-- [ ] Public pages re-checked after a cache purge — n/a: for this PR; done for the release and recorded
-- [ ] `deploy: production → Supabase project <ref>` line read — n/a: for this PR; read for the release
-- [ ] `strip-baked-env` seen in the deploy output — n/a: for this PR; 23 removed on all four builds, recorded
-- [ ] Any new secret/env var exists in production — n/a: this PR adds none
-- [ ] **A migration and code that reads it in the same PR** — n/a: no migration
-- [ ] `--env production --dry-run` clean — n/a: for this PR; run for the release
-- [ ] A production backup is fresh — n/a: for this PR; no schema change
-- [ ] Apply plan stated — n/a: no migration
-- [ ] Rollback position stated — n/a: for this PR, reverting a document reverts a document
+- [ ] Every line in this section — n/a: this PR deploys nothing and describes a release already deployed and verified
 
 ## Defects found
 
-| # | Severity | What | Status (fixed / accepted / deferred to backlog) |
+| # | Severity | What | Status |
 |---|---|---|---|
-| 1 | low | The first push of this PR carried no test plan and `test-plan` went red. There is no exemption for a docs-only change | **fixed** — this plan |
+| 1 | medium | **`#rmaud` t11's title said the logo breaks *"when the inline part is the larger one"* while its own body already recorded that BOTH mails failed.** Two sessions edited the task minutes apart; the title kept a theory the body had ruled out | **fixed** on the `backlog` branch, with the withdrawal stated in the task rather than edited out |
+| 2 | medium | **A claim of mine that the trial shelter's mail DISPLAYED**, and the **size hypothesis** built on it, both written as measurements from a report that covered only the Lanna mail | **fixed** — withdrawn in the record, the handover and t11. Lutan's *"it is both … that are broken"* disproves both |
+| 3 | low | **The handover exceeded its 150-line ceiling** (168) after the correction | **fixed** — consolidated to 145 |
 
 ## Left for manual verification
 
 | # | What to check | Where |
 |---|---|---|
-| 1 | **Did the TRIAL shelter's release email show its logo?** Both mails were inlined identically, so a binding that ignores `contentId` predicts **both** are broken. If the trial's displayed, size is doing the work; if it did not, the fault is common and simpler. **This is the one reading that decides it** | Lutan's inbox, the second `0.58.0` email; feeds `#rmaud` t11 |
+| 1 | **Whether a picture is attached at the bottom of either `0.58.0` email.** It is the last cheap reading: an attachment present confirms the part was sent and dropped from the `multipart/related` relationship rather than never built | Lutan's inbox |
 
 ## Sign-off
 
@@ -130,14 +95,14 @@ Automated checks by: Claude (release manager session)  Date: 2026-12-18
 
 - [ ] The manual list above is empty, or every item in it was checked by a person — pending: the one row above; only the person who looked may tick this
 
-Manual verification by: pending: whether the trial shelter's release email showed its logo
+Manual verification by: pending: whether a picture is attached to either `0.58.0` email
 
 ### Result
 
 - [x] Open defects are either fixed or explicitly accepted above
 - [x] Checklist pasted into the PR
-- [ ] Handed to the production release manager — n/a: this session is the production release manager, and the release is already deployed
+- [ ] Handed to the production release manager — n/a: this session is the production release manager
 
-Result: pass
+Result: pass with accepted defects
 
 Release manager acknowledgement: Claude (release manager session)  Date: 2026-12-18
