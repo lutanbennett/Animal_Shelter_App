@@ -67,6 +67,17 @@ export function releaseMailOffReason(env) {
         : null;
 }
 
+const MAX_INLINE_BASE64 = 700_000; // about 512 KB of image
+
+function isInlineImage(i) {
+  return (
+    !!i &&
+    [i.contentId, i.filename, i.type, i.content].every((v) => typeof v === "string" && v) &&
+    /^image\//.test(i.type) &&
+    i.content.length <= MAX_INLINE_BASE64
+  );
+}
+
 async function relay(request, env) {
   if (!(await authorised(request, env))) return json({ error: "Not authorised." }, 401);
 
@@ -76,12 +87,26 @@ async function relay(request, env) {
   } catch {
     return json({ error: "Body must be JSON." }, 400);
   }
-  const { subject, text, html, to } = body ?? {};
+  const { subject, text, html, to, inline } = body ?? {};
   const recipients = Array.isArray(to) ? [...new Set(to.filter((a) => typeof a === "string" && a.includes("@")))] : [];
   if (typeof subject !== "string" || typeof text !== "string" || typeof html !== "string" || !recipients.length) {
     return json({ error: "Need subject, text, html and a non-empty `to`." }, 400);
   }
   if (recipients.length > MAX_RECIPIENTS) return json({ error: `At most ${MAX_RECIPIENTS} recipients.` }, 400);
+
+  // Optional inline images (#rmaud t7): [{contentId, filename, type, content(base64)}]. Cloudflare's send() takes them as
+  // attachments with disposition "inline" and a contentId (docs: email-service/api/send-emails/workers-api, read 2026-12-18).
+  const inlineImages = Array.isArray(inline) ? inline : [];
+  if (!inlineImages.every(isInlineImage) || inlineImages.length > 3) {
+    return json({ error: "inline must be at most 3 images, each with contentId, filename, type image/* and base64 content." }, 400);
+  }
+  const attachments = inlineImages.map((i) => ({
+    content: i.content,
+    filename: i.filename,
+    type: i.type,
+    disposition: "inline",
+    contentId: i.contentId,
+  }));
 
   const label = env.RELEASE_MAIL_ENV;
   const off = releaseMailOffReason(env);
@@ -101,6 +126,7 @@ async function relay(request, env) {
         subject: `[${label}] ${subject}`,
         text,
         html,
+        ...(attachments.length ? { attachments } : {}),
       });
       sent.push(address);
     } catch (err) {
