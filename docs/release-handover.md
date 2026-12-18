@@ -83,35 +83,32 @@ product-level note.
   reading was the part that mattered**: the tile is `src/app/admin/status/`, the shelter Admin's page, so
   `admin: true`. Tagged `platform` it would have **invented a third email** to announce a tile product
   administrators do not use. The plan's phrase *"the platform console's"* was about cards.
-- **THE INLINE LOGO SHIPPED AND IT IS BROKEN — `#rmaud` t10 is ANSWERED, negatively.** Lutan: *"lannacare for
-  animals email had a missing icon"*, and then the mechanism: *"I think a stream tried to add it as an attachment
-  to the email rather than a link"*. **The code agrees with him.**
-  - **What the code does:** `inlineLogo` rewrites the `<img src="https://…">` to `cid:logo@release-mail` and hands
-    the bytes to the relay, which passes Cloudflare `attachments: [{ content, filename, type, disposition: "inline",
-    contentId }]`. **Whether those last two fields become a `multipart/related` part with a matching `Content-ID`
-    header is Cloudflare's decision, not ours.** If the binding ignores them, the `cid:` resolves to nothing — a
-    missing icon, with the picture at the bottom as a file. That is his description exactly.
-  - **NOTHING EVER TESTED THE DELIVERED MESSAGE, and the plan said so.** `worker/release-mail.test.mjs` mocks
-    `send()` and asserts only that **we pass the fields**; `#rmaud`'s plan records *"A real delivery — pending: no
-    live send was made (docs settled the field names); the next mailing release shows whether the image displays"*.
-    **This release was that test and it failed.** A field name read from documentation is not a delivered image.
-  - **Measured, so do not re-measure:** Lanna's logo route answers `200 image/png`, 19,322 bytes, in 0.49–1.02 s —
-    **not** a timeout against `inlineLogo`'s 10 s, and not the wrong content type. The product mark is 5,417 bytes,
-    also `200 image/png`. `mail-layout.ts` emits `width="40"` for both, which is what the inliner's pattern needs,
-    **so neither mail can have been skipped for want of a match** and both should have been treated identically.
-  - **`inlineLogo` never throws, by design**, so a silent fallback to the URL is invisible in the deploy log.
-    **Nothing in the output tells an inlined mail from one that went out with a remote URL.** That is what let this
-    ship unnoticed, and it is worth a line of logging more than it is worth a guess.
-  - **NOT ESTABLISHED, and not to be written as if it were.** (1) **Whether the trial shelter's mail displayed its
-    logo** — Lutan reported only Lanna's, and an earlier draft of this handover asserted the trial's worked and
-    reasoned from it. **He never said that.** Since both mails go through the same inliner, the relay being at fault
-    predicts **both** are broken. (2) Whether the broken image's `src` is a `cid:` or the remote `https://` URL.
-    **Those are different bugs** — the first in the relay or the binding, the second in `inlineLogo` — and the
-    delivered message is the only place either answer lives.
-  - **It is a REGRESSION in the thing it set out to improve.** `#rmaud` inlined the logo so a recipient's client
-    would not fetch from our origin (`#lgcch`); the result is no image at all. **No missing-icon report is recorded
-    for `0.57.0`**, which carried the product mark as a plain URL — that is the absence of a complaint, not proof it
-    displayed, and it is the comparison to make first.
+- **EVERY RELEASE EMAIL'S LOGO IS NOW BROKEN — `#rmaud` t10 ANSWERED, negatively, and it is the biggest thing to
+  carry forward.** Lutan, in three messages: *"lannacare for animals email had a missing icon"*; *"I think a stream
+  tried to add it as an attachment to the email rather than a link"*; and the one that settles the scope, *"it is
+  both the product mark and shelter logo that are broken"*.
+  - **Not shelter-specific and not size.** Lanna's 19,322-byte logo and the trial's 5,417-byte product mark both
+    failed, and the two paths differ only in which URL `inlineLogo` fetched — so the fault is in the mechanism they
+    share. **A REGRESSION:** `#rmaud` t7/t8 inlined the logo so clients would not fetch from our origin (`#lgcch`),
+    and the result is no picture at all.
+  - **Where it is, from the code:** the relay passes Cloudflare `attachments` with `disposition: "inline"` and a
+    `contentId`, and **Cloudflare** decides whether those become a `multipart/related` part with a matching
+    `Content-ID`. If the binding ignores them the `cid:` resolves to nothing. **Both-broken is what that predicts.**
+  - **THE LESSON, and it is a general one: a field name read from documentation is not a delivered image.**
+    `release-mail.test.mjs` mocks `send()` and asserts only that **we pass the fields**, and `rmaud-attach.md`
+    recorded *"A real delivery — pending: no live send was made (docs settled the field names)"*. **This release was
+    that test and it failed.** `inlineLogo` never throws by design, so nothing in the deploy output tells an inlined
+    mail from one sent with a remote URL — one log line would have caught it.
+  - **TWO CLAIMS OF MINE WITHDRAWN, both written as measurements:** that the trial shelter's mail **displayed**, and
+    the **~4× size** hypothesis resting on it. He had reported only the Lanna email; the rest was my inference. Kept
+    as a withdrawal in the record and in t11 so nobody inherits a dead hypothesis as a finding.
+  - **Measured, do not re-measure:** Lanna's route `200 image/png` 19,322 bytes in 0.49–1.02 s (not a timeout against
+    `inlineLogo`'s 10 s); `/icon-192.png` `200 image/png` 5,417 bytes; `width="40"` on both, so neither was skipped
+    for want of a pattern match. **Open:** whether the broken `src` is a `cid:` or the remote URL — **read the
+    received message's source**, it answers that without touching code.
+  - **A fix cannot be proven by waiting for a release** (mail goes only on a major), so exercise it another way and
+    say which in the plan. **Two ways out:** make the inline part arrive, or **go back to a link** — a working linked
+    logo beats a broken inline one.
 - **Seventeen deferred-note answers are now in `docs/deferred-notes-settled.json`**, so the next cut does not
   re-derive them; `since` was not advanced. `Carried from earlier releases, unanswered: none`.
 
