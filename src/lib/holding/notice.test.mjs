@@ -15,7 +15,7 @@ test("full means the cap is used", () => {
 });
 test("the mail carries counts and days, nothing else", () => {
   const f = holdingFacts({ waiting: 1, waiting_bytes: 10, disconnected_since: "2026-12-18T00:00:00Z", cap_bytes: 10 }, NOW);
-  const b = dailyMailBody("Lanna", f, "https://x/admin");
+  const b = dailyMailBody("The Shelter", f, "https://x/admin");
   assert.match(b, /1 file is waiting/);
   assert.match(b, /5 days left/);
   assert.match(b, /full/);
