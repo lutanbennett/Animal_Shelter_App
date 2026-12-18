@@ -14,7 +14,7 @@
 | PR | see PR |
 | Tested by / date | Claude, 2026-12-18 |
 | Carries a migration? | no |
-| Tested at SHA | SHA |
+| Tested at SHA | 26fbf94f1 |
 
 ## 1. Scope and risk
 
@@ -56,15 +56,15 @@ gates: typecheck=0 lint=0 test=0 build=0
 
 Per `CLAUDE.md`, schema lands as its own PR before the feature.
 
-- [x] Migration number is one above the highest on `main`, and no other in-flight branch carries one
-- [x] `node scripts/apply-migrations.mjs --status` reviewed before applying
-- [x] `node scripts/apply-migrations.mjs --dry-run` reviewed
-- [x] Applied to **dev** (`qxkmhwybjggxvsfxsxbd`) and recorded in `schema_migrations`
-- [x] File is re-runnable (`if not exists` / `or replace` / `drop … if exists`)
-- [x] Existing rows still read correctly after the change (checked against real dev data)
-- [x] **Constraints and defaults exercised against real rows** in a `begin; … rollback;` harness
-- [x] Down-migration written, or the reason one is not needed is stated
-- [ ] Production apply plan stated for the release manager (which file, which project, when) — pending: release manager applies 0572 to production before the deploy (additive, project dbkodyyxxhtygxcxmfcu)
+- [ ] Migration number is one above the highest on `main`, and no other in-flight branch carries one — n/a: no migration
+- [ ] `node scripts/apply-migrations.mjs --status` reviewed before applying — n/a: no migration
+- [ ] `node scripts/apply-migrations.mjs --dry-run` reviewed — n/a: no migration
+- [ ] Applied to **dev** (`qxkmhwybjggxvsfxsxbd`) and recorded in `schema_migrations` — n/a: no migration
+- [ ] File is re-runnable (`if not exists` / `or replace` / `drop … if exists`) — n/a: no migration
+- [ ] Existing rows still read correctly after the change (checked against real dev data) — n/a: no migration
+- [ ] **Constraints and defaults exercised against real rows** in a `begin; … rollback;` harness — n/a: no migration
+- [ ] Down-migration written, or the reason one is not needed is stated — n/a: no migration
+- [ ] Production apply plan stated for the release manager — n/a: no migration
 
 ## 4. Functional checks
 
@@ -117,10 +117,10 @@ needs two cards together, put both on one row. Do not name `staff` (retired, `01
 
 ## 7. Documentation
 
-- [ ] Backlog item ticked in `docs/backlog.md` — n/a: #emhld stays open (t8, t16 remain); t7 and t13 are ticked in docs/backlog-tasks.json
+- [ ] Backlog item ticked in `docs/backlog.md` — n/a: #emhld stays open; t16 ticked and t17-t21 added in docs/backlog-tasks.json
 - [x] Non-obvious design choices added as a new file in `docs/decisions/` (`<date>-<slug>.md`)
 - [x] `README.md` still accurate
-- [x] **Release notes.**
+- [ ] **Release notes.** — n/a: no code changed, nobody would notice
 - [x] Commit messages say why, not just what
 - [x] **Claims in commit messages and `docs/decisions.md` were measured, not reasoned.** No gate reads prose: `typecheck`, `lint`, `build` and this checklist all pass with a confidently wrong explanation in the commit that ships the fix, and the wrong explanation is what the next person inherits. Worth real attention on timezone, concurrency and floating-point work, where intuition is unusually unreliable and a plausible story is easy to tell
 
@@ -241,6 +241,5 @@ Result: pass
 
 Release manager acknowledgement: pending: release manager at deploy
 
-## Evidence (dev, 2026-12-18)
-The 0572 harness under supabase/harness: `HARNESS OK held record and job` (record file needs an owner; a bill cannot carry one; unknown record type refused; a job on a medical file refused; Admin's count is per shelter, anon refused, no login reads `held_files`).
-Drive proof: dev server started with a bad `GOOGLE_OAUTH_REFRESH_TOKEN`; a report page POSTed to `/api/clinic-visits/<visit>/report` and a receipt to `/api/bills/new?job=<job>` both answered 202 `held:true`; the visit page read "1 page is waiting for Google Drive to be connected" with Add report enabled. Server restarted with the real token; the next report and receipt answered 200 and the drain filed all held rows: `held_files` rows filed with `held_copy_deleted_at` set and `last_error` null; an `attachments` row (clinic_visit, purpose report, caption `proof`, Medical) under the held id; two `bills_inbox` rows (source app) carrying the maintenance job. Test data left on dev.
+## Evidence
+Docs and task-file change only. Measured by reading: `held_files_record_owner_known` in 0572 line 19 allows only `clinic_visit`; `MAX_VIDEO_BYTES` is 500 MB in `src/lib/uploads/limits.ts`. A driven disconnected-upload proof is n/a: nothing new was built.
