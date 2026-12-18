@@ -902,16 +902,19 @@ export const CHECKS = {
         'definition', pg_get_viewdef('public.public_resident_cards'::regclass, true),
         'residents', (select count(*) from residents),
         'private_only', (select count(*) from residents where text_approval = 'private_only'),
+        'leaking', (select count(*) from public.public_resident_cards c join residents r2 on r2.id = c.id
+            where coalesce(r2.text_approval, '') <> 'public_ok' and (c.bio is not null or c.temperament_notes is not null or c.translations is not null)),
         'private_with_text', (select count(*) from residents where text_approval = 'private_only'
             and (nullif(btrim(bio), '') is not null or nullif(btrim(temperament_notes), '') is not null)))`,
     render: (r) => {
       const m = textMaskState(r.definition);
       return [
         ...Object.entries(m).map(([col, state]) => `${col}: ${state}`),
+        `${r.leaking} row(s) the view returns carry text its resident has not approved (asked of the rows, not the definition).`,
         `${r.private_only} of ${r.residents} resident(s) are private_only; ${r.private_with_text} of them have a bio or temperament note.`,
       ];
     },
-    failed: (r) => Object.values(textMaskState(r.definition)).some((v) => v !== "masked"),
+    failed: (r) => r.leaking > 0 || Object.values(textMaskState(r.definition)).some((v) => v !== "masked"),
   },
   // Added for #rmxrl t2. roles.key is unique per shelter (0387), so one key may be held by several shelters.
   "role-keys-shared": {
