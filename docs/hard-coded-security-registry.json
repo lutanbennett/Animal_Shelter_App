@@ -996,6 +996,11 @@
         "reason": "0512 only appends a labels column to views anon already read, and my_permissions() returns role.labels beside role.name_th; nothing newly granted or decided, and the deciding half of my_permissions() is unchanged. There is no card for a visitor reading the public website. docs/decisions/2026-12-10-views-expose-labels.md"
       },
       {
+          "migration": "0571_public_resident_cards_text_mask.sql",
+          "item": "grant to anon",
+          "reason": "0571 restates the public_resident_cards grant to anon that 0512 already holds; it narrows what the view returns (private text masked) and widens nothing. There is no card for a visitor reading the public card. docs/decisions/2026-12-18-tapvw-mask-and-tap-page-review.md"
+      },
+      {
         "migration": "0512_views_expose_labels.sql",
         "item": "grant to anon",
         "reason": "0512 only appends a labels column to views anon already read, and my_permissions() returns role.labels beside role.name_th; nothing newly granted or decided, and the deciding half of my_permissions() is unchanged. There is no card for a visitor reading the public website. docs/decisions/2026-12-10-views-expose-labels.md"
