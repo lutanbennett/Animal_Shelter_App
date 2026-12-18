@@ -295,7 +295,7 @@ was settled on 2026-12-18: all four unsure clinics are the same organisation as 
 4. **Translations and labels:** re-key rows stored by table name and row id (`translations`, `translation_queue`,
    `label_sources`, `translatable_fields`/`translatable_labels`) from `clinics` to the sub table, whose row is named by
    `supplier_clinic_details.id` or `supplier_id` (decide from how `0506` and `0293` key them). Move the `aa_labels_sync`
-   and `clinics_label_sources` triggers. The name lists: `0506_labels_jsonb.sql:65`, `0389_...:22`,
+   and `clinics_label_sources` triggers. Remove the `supplier_clinic_details.name_th` line from `DELIBERATE` (`scripts/check-translations-unlisted.mjs`), and drop `clinics` from `worker/uat-refresh-plan.mjs` when the table goes. The name lists: `0506_labels_jsonb.sql:65`, `0389_...:22`,
    `0485_trial_sample_wipe_press.sql:44` (`trial_wipe_kept_tables`).
 5. **Functions** reading `clinics`/`doctor_clinics`/`bulk_appointments` (dev `pg_proc`, 2026-12-18):
    `bill_visit_picker`, `clinic_visits_link_doctor` (`0389:192`), `doctors_sync_link_keys`, `merge_doctors`
