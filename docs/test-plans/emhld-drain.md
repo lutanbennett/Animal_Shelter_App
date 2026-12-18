@@ -108,7 +108,7 @@ No login reads `held_files`; the drain uses the service role. Nothing about any 
 - [ ] Smoke-tested on `test.lannacare.org` — deferred: release manager
 - [ ] **Timezone-sensitive behaviour proved** — n/a: no date logic beyond a year-month folder name from the received date
 - [ ] **For a boundary or banding change, the assertions cover both edges** — n/a: no boundary
-- [ ] **Evidence pasted into this plan is the tool's actual output, unedited** — the gates line is as printed
+- [ ] **Evidence pasted into this plan is the tool's actual output, unedited** — n/a: the gates line is the one thing pasted, copied as printed
 - [ ] Public pages re-checked after a cache purge — n/a: no public page touched
 
 ### Deploy safety
