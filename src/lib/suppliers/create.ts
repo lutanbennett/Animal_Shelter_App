@@ -26,6 +26,8 @@ export type NewSupplier = {
   address?: string | null;
   mapUrl?: string | null;
   notes?: string | null;
+  /** Treats animals (0566); only a login that may edit suppliers sends it. */
+  isVet?: boolean;
 };
 
 export async function insertSupplier(
@@ -53,6 +55,7 @@ export async function insertSupplier(
       address: place.address,
       map_url: place.map_url,
       notes: optional(fields.notes),
+      ...(fields.isVet ? { is_vet: true } : {}),
     })
     .select("id")
     .returns<{ id: string }[]>();
