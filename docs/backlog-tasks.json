@@ -1863,16 +1863,15 @@
   {
    "id": "t7",
    "text": "Establish whether the live send binding carries an inline attachment at all - until that is known there is nothing for anyone to decide",
-   "state": "buildable",
    "since": "2026-12-12",
+   "done": "2026-12-18",
    "detail": "env.RELEASE_MAIL.send({from,to,subject,text,html}) in worker/release-mail.mjs takes five fields and nothing in this repo shows the live binding accepting an attachment; only miniflare's local simulator models inline attachments, and the field names are unverified. That is a measurement, not an opinion, and it decides the whole question: if an inline logo can be sent, the answer Lutan already gave stands and it is simply built. Nothing sends unless RELEASE_MAIL_ENV is exactly UAT or Production, so say how it was measured."
   },
   {
    "id": "t8",
    "text": "ONLY IF the binding cannot carry one: decide whether changing how release mail is sent is worth a shelter's own logo",
-   "state": "decision",
-   "by": "lutan",
    "since": "2026-12-12",
+   "done": "2026-12-18",
    "detail": "Lutan's answer of 2026-12-12 is already recorded and is NOT in question: inline the logo (CID or data: URI) rather than render the mail as an image. This task exists only for the one case that answer does not cover - the send mechanism itself having to change, which touches deliverability and Cloudflare's verified-destination limit. If task 1 says the binding carries an attachment, tick this without asking him.",
    "blockedBy": "rmaud.t7"
   },
