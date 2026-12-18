@@ -5,7 +5,7 @@
 -- IT REFUSES TO RUN while any clinics row has no entry in clinic_id_map. Load it first:
 --   node scripts/load-clinic-pairing.mjs [--env uat|production]   (reads the gitignored .local/orgcl-pairing.<env>.json)
 -- No organisation name is in this file. MERGES AND RELEASES WITH ITS APP HALF: the old app's clinic writes stop working.
--- The old table is kept (not dropped) as private.clinics_pre_0564; `public.clinics` becomes a read-only view over
+-- The old rows are kept (dropped a release later) as private.clinics_pre_0564; `public.clinics` becomes a read-only view over
 -- suppliers, so an old release's reads and embeds still work. Re-runnable: the copy runs only while clinics is a table.
 
 create table if not exists public.clinic_id_map (
@@ -139,9 +139,15 @@ begin
   drop trigger if exists aa_labels_sync on public.clinics;
   drop trigger if exists clinics_label_sources on public.clinics;
   create schema if not exists private;
-  alter table public.clinics rename to clinics_pre_0564;
-  alter table public.clinics_pre_0564 set schema private;
+  -- The old rows are kept, with no key to anything: a UAT refresh swaps shelters and must not be held by this copy.
+  create table if not exists private.clinics_pre_0564 (
+    id uuid primary key, name text not null, contact_info text, created_at timestamptz not null, notes text,
+    name_th text, shelter_id uuid not null, labels jsonb not null);
+  insert into private.clinics_pre_0564 (id, name, contact_info, created_at, notes, name_th, shelter_id, labels)
+    select id, name, contact_info, created_at, notes, name_th, shelter_id, labels from public.clinics
+    on conflict (id) do nothing;
   revoke all on private.clinics_pre_0564 from public, anon, authenticated;
+  drop table public.clinics;
 end $$;
 
 alter table public.clinic_visits drop constraint if exists clinic_visits_clinic_fk;
