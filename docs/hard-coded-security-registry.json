@@ -183,6 +183,16 @@
       "guard": "Called only from POST /api/holding/daily-notice, bearer-authenticated with the service-role key. Mails only each shelter's own admins, through the status-alert sender; reads sizes and counts, never a sender, subject or file name. Grants no access to anyone."
     },
     {
+      "file": "src/lib/holding/drain-sweep.ts",
+      "for": "The timed drain of held files (#emhld t14): lists shelters with held rows and drains the one named on the request; held_files has no login grant (0561).",
+      "guard": "Called only from POST /api/holding/waiting and /api/holding/drain, bearer-authenticated with the service-role key. Files a shelter own waiting files into its own Drive and inbox; grants no access to anyone."
+    },
+    {
+      "file": "src/lib/holding/sweep-auth.ts",
+      "for": "The bearer check of the timed drain routes (#emhld t14): compares the request token with the service-role key.",
+      "guard": "It is the guard: constant-time comparison, no session, grants nothing."
+    },
+    {
       "file": "src/lib/holding/app-holding.ts",
       "for": "Keeps a bill uploaded in the app while the shelter's Drive is disconnected (#emhld t6): held_files and drive_holding, which no login holds a grant on (0561).",
       "guard": "Called only by /api/bills/new, after refuseUnlessAllowed() and after the login's own bills_inbox insert succeeded under RLS; every row carries actingShelterId() and the current user's id. Grants nothing to a login."
@@ -1265,42 +1275,42 @@
         "item": "policy public.bill_remittances.shelter_scope_select",
         "reason": "Restrictive tenant scope as 0392 sets it: it only narrows to the request's shelter and grants nothing; the permissive policy beside it asks has_permission()."
       },
-            {
+      {
         "migration": "0553_who_paid_and_remittance.sql",
         "item": "policy public.bill_remittances.shelter_scope_update",
         "reason": "Restrictive tenant scope as 0392 sets it: it only narrows to the request's shelter and grants nothing; the permissive policy beside it asks has_permission()."
       },
-            {
+      {
         "migration": "0553_who_paid_and_remittance.sql",
         "item": "policy public.bill_remittances.shelter_scope_delete",
         "reason": "Restrictive tenant scope as 0392 sets it: it only narrows to the request's shelter and grants nothing; the permissive policy beside it asks has_permission()."
       },
-            {
+      {
         "migration": "0553_who_paid_and_remittance.sql",
         "item": "policy public.bill_remittances.definer_all",
         "reason": "Policy for the rls_definer role only, the convention 0375 set for every RLS table. rls_definer is a NOLOGIN owner role for definer functions, not a login, so it grants no person anything."
       },
-            {
+      {
         "migration": "0553_who_paid_and_remittance.sql",
         "item": "policy public.bill_remittance_bills.shelter_scope_select",
         "reason": "Restrictive tenant scope as 0392 sets it: it only narrows to the request's shelter and grants nothing; the permissive policy beside it asks has_permission()."
       },
-            {
+      {
         "migration": "0553_who_paid_and_remittance.sql",
         "item": "policy public.bill_remittance_bills.shelter_scope_update",
         "reason": "Restrictive tenant scope as 0392 sets it: it only narrows to the request's shelter and grants nothing; the permissive policy beside it asks has_permission()."
       },
-            {
+      {
         "migration": "0553_who_paid_and_remittance.sql",
         "item": "policy public.bill_remittance_bills.shelter_scope_delete",
         "reason": "Restrictive tenant scope as 0392 sets it: it only narrows to the request's shelter and grants nothing; the permissive policy beside it asks has_permission()."
       },
-            {
+      {
         "migration": "0553_who_paid_and_remittance.sql",
         "item": "policy public.bill_remittance_bills.definer_all",
         "reason": "Policy for the rls_definer role only, the convention 0375 set for every RLS table. rls_definer is a NOLOGIN owner role for definer functions, not a login, so it grants no person anything."
       },
-            {
+      {
         "migration": "0553_who_paid_and_remittance.sql",
         "item": "grant to anon",
         "reason": "Not a grant: the restrictive tenant policies on bill_remittances and bill_remittance_bills name `to anon, authenticated` as 0392 did. anon holds no table rights on either and is given none."
