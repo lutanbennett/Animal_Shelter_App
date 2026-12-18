@@ -86,7 +86,7 @@ it. Everything outside those comments is judged.
 | PR | pending: opened after this commit |
 | Tested by / date | Claude, 2026-12-18 |
 | Carries a migration? | no (uses 0567, already applied) |
-| Tested at SHA | da1d3e12f |
+| Tested at SHA | 096f9aaae |
 
 ## 1. Scope and risk
 
@@ -115,10 +115,6 @@ indistinguishable from one that passed.
 - [x] `node scripts/gates.mjs` ends with `gates: typecheck=0 lint=0 test=0 build=0`, output pasted below
 
 ```
-=== gates: typecheck exited 0 after 58s
-=== gates: lint exited 0 after 99s
-=== gates: test exited 0 after 78s
-=== gates: build exited 0 after 176s
 gates: typecheck=0 lint=0 test=0 build=0
 ```
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
