@@ -3321,31 +3321,41 @@
   {
    "id": "t4",
    "text": "Prove a login holding roles at two shelters actually works at both, before building the request path",
-   "state": "buildable",
-   "since": "2026-12-17",
-   "detail": "CHEAP AND IT DECIDES THE SIZE OF THE REST. The schema allows two shelters (t2), but nothing on this backlog records that it has been exercised end to end. On dev, give one login a role at two shelters, then sign in at each shelter's host in turn and read back which role and which shelter the app thinks it is in - the header, the home tiles, and one write at each. dev-signin.mjs --shelter takes a second shelter and DEV_SHELTER_ID chooses which the server serves. IF IT WORKS, the request path is the only gap and the item is as sized. IF IT DOES NOT, say exactly where it breaks: that is a bigger and more urgent fault than the request path, because it would mean the multi-shelter volunteer and the visiting vet cannot be served even when an admin adds them by hand. WHERE THE ANSWER ALREADY IS, FOLDED IN 2026-12-18 so nobody re-derives it: #acwho (ticked) is the SAME requirement seen from the schema side and it MEASURED this - user_roles is keyed (user_id, role_id) since 0196, roles belong to shelters, and my_shelters() (0433, reworked 0439) returns every shelter the login has ANY user_roles row at without consulting is_main; 0443 moved the one-main index to (user_id, shelter_id), which was the whole restriction. SO THE SCHEMA HALF IS DONE AND THIS ITEM IS ONLY THE REQUEST PATH. That makes t4 a confirmation on a live host rather than an investigation: read #acwho before starting it, and if it works, say so in one line and tick."
+   "detail": "CHEAP AND IT DECIDES THE SIZE OF THE REST. The schema allows two shelters (t2), but nothing on this backlog records that it has been exercised end to end. On dev, give one login a role at two shelters, then sign in at each shelter's host in turn and read back which role and which shelter the app thinks it is in - the header, the home tiles, and one write at each. dev-signin.mjs --shelter takes a second shelter and DEV_SHELTER_ID chooses which the server serves. IF IT WORKS, the request path is the only gap and the item is as sized. IF IT DOES NOT, say exactly where it breaks: that is a bigger and more urgent fault than the request path, because it would mean the multi-shelter volunteer and the visiting vet cannot be served even when an admin adds them by hand. WHERE THE ANSWER ALREADY IS, FOLDED IN 2026-12-18 so nobody re-derives it: #acwho (ticked) is the SAME requirement seen from the schema side and it MEASURED this - user_roles is keyed (user_id, role_id) since 0196, roles belong to shelters, and my_shelters() (0433, reworked 0439) returns every shelter the login has ANY user_roles row at without consulting is_main; 0443 moved the one-main index to (user_id, shelter_id), which was the whole restriction. SO THE SCHEMA HALF IS DONE AND THIS ITEM IS ONLY THE REQUEST PATH. That makes t4 a confirmation on a live host rather than an investigation: read #acwho before starting it, and if it works, say so in one line and tick.",
+   "done": "2026-12-18"
   },
   {
    "id": "t1",
    "text": "Show the address only on a second-shelter request - do not say where else the person works",
-   "state": "buildable",
-   "since": "2026-12-17",
-   "detail": "WAS PUT TO LUTAN AS A DECISION AND SHOULD NOT HAVE BEEN (2026-12-17). He has explained the requirement repeatedly and it is not in question: a volunteer works at many shelters, and so does a vet. ANSWERED HERE INSTEAD, with the least revealing option, which he can overrule in a word if he wants more: the request shows the ADDRESS ONLY and says nothing about where else the person works. That leaks nothing, it matches what Add person by email already does in the other direction, and it does not block t2 or t3 for a moment."
+   "detail": "WAS PUT TO LUTAN AS A DECISION AND SHOULD NOT HAVE BEEN (2026-12-17). He has explained the requirement repeatedly and it is not in question: a volunteer works at many shelters, and so does a vet. ANSWERED HERE INSTEAD, with the least revealing option, which he can overrule in a word if he wants more: the request shows the ADDRESS ONLY and says nothing about where else the person works. That leaks nothing, it matches what Add person by email already does in the other direction, and it does not block t2 or t3 for a moment.",
+   "done": "2026-12-18"
   },
   {
    "id": "t2",
    "text": "Establish the shape: a request is a property of the LOGIN today, and has to become one of the (login, shelter) pair",
+   "detail": "Read src/lib/auth/access-requests.ts before designing anything: an access request is derived, not stored - it is a login with no user_roles row, computed from the auth user list. There is no requests table, so there is nowhere to record 'this person asked shelter B'. Decide whether the request becomes a real row (per login and shelter, with a state) or stays derived with the shelter carried some other way, and write the decision down. The derived shape is also what makes the current behaviour invisible rather than refused: nothing says no, the person simply never appears. AND THE SCHEMA IS ALREADY ON OUR SIDE, measured 2026-12-17 so nobody re-derives it: user_roles has primary key (user_id, role_id) since 0196_multi_role_logins.sql, and 0443_one_main_role_per_shelter.sql makes the one-main-role index (user_id, shelter_id) - so ONE LOGIN MAY ALREADY HOLD ROLES AT SEVERAL SHELTERS, with a different main role at each. Nothing has to be invented for that. What is missing is only the route by which the second role gets granted when nobody at that shelter knows to add the person.",
+   "done": "2026-12-18"
+  },
+  {
+   "id": "t6",
+   "text": "Schema PR: the shelter_access_requests table (spec in decisions/2026-12-18-second-shelter-request-shape)",
    "state": "buildable",
-   "since": "2026-12-17",
-   "detail": "Read src/lib/auth/access-requests.ts before designing anything: an access request is derived, not stored - it is a login with no user_roles row, computed from the auth user list. There is no requests table, so there is nowhere to record 'this person asked shelter B'. Decide whether the request becomes a real row (per login and shelter, with a state) or stays derived with the shelter carried some other way, and write the decision down. The derived shape is also what makes the current behaviour invisible rather than refused: nothing says no, the person simply never appears. AND THE SCHEMA IS ALREADY ON OUR SIDE, measured 2026-12-17 so nobody re-derives it: user_roles has primary key (user_id, role_id) since 0196_multi_role_logins.sql, and 0443_one_main_role_per_shelter.sql makes the one-main-role index (user_id, shelter_id) - so ONE LOGIN MAY ALREADY HOLD ROLES AT SEVERAL SHELTERS, with a different main role at each. Nothing has to be invented for that. What is missing is only the route by which the second role gets granted when nobody at that shelter knows to add the person."
+   "since": "2026-12-18"
   },
   {
    "id": "t3",
    "text": "Build it: raise the request at the second shelter's sign-in, show it on that shelter's Security list, approve to a role there only",
    "state": "buildable",
    "since": "2026-12-17",
-   "blockedBy": "rqoth.t2",
+   "blockedBy": "rqoth.t6",
    "detail": "Both ends are already there to copy: Settings, Security lists requests (src/app/admin/security/AccessRequests.tsx) and #acreq's Add person by email attaches an existing login to a role at this shelter, which is the same final step this needs. Approving must give a role at THAT shelter only and leave the person's existing roles untouched. Card-governed like everything else - no role names, no hard-coded rule. Prove it on dev by signing in as a login that holds a role at one shelter at a second shelter's host."
+  },
+  {
+   "id": "t7",
+   "text": "A shelter admin can delete, re-password or reset two-step on a login that also works at another shelter",
+   "state": "buildable",
+   "since": "2026-12-18",
+   "detail": "Read from src/app/admin/security/actions.ts while doing t2; not pressed. userInActingShelter() passes a login holding a role here even if it also holds one elsewhere, so deleteUser (the user_roles cascade removes every shelter's rows), issueTemporaryPassword (the password opens the other shelter too), resetTwoStep and setUserName act on the whole login. Options: refuse these when roles exist elsewhere, without naming where (recommended), or leave as is. The temporary password is the sharpest: an admin of A could sign in as an admin of B."
   }
  ]
 }
