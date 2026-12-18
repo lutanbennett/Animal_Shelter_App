@@ -345,7 +345,7 @@
   },
   {
    "id": "t14",
-   "text": "When the Mac mini is bought: a STAGING AREA on it for documents as they are loaded in - a new document lands on the Mac mini, the model reads it there, then it is moved into the shelter's Google Drive and removed from the Mac mini. NOT a full working copy: the Mac mini has 256 GB (Lutan, 2026-12-18), so only documents in flight are held. Drive stays the only lasting copy. For speed (the document sits next to the model), not compliance (the Drive-and-AI rules were relaxed 2026-12-18, #wsadd t6). Re-running a newer model over documents already filed reads them from Drive.",
+   "text": "When the Mac mini is bought: a STAGING AREA on it for documents as they are loaded in - a new document lands on the Mac mini, the model reads it there, then it is moved into the shelter's Google Drive and removed from the Mac mini. NOT a full working copy: the Mac mini has 256 GB (Lutan, 2026-12-18), so only documents in flight are held. Drive stays the only lasting copy. For speed (the document sits next to the model), not compliance (the Drive-and-AI rules were relaxed 2026-12-18, #wsadd t6). A ONE-OFF BULK RE-READ IS ALLOWED (Lutan, 2026-12-18): transfer a batch of filed documents from Drive to the Mac mini, read them, then remove them, in batches that fit the disk. What is never allowed is holding every document as a standing clone.",
    "state": "purchasing",
    "since": "2026-12-18"
   }
