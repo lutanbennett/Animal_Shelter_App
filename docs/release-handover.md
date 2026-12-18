@@ -108,6 +108,18 @@ product-level note.
     predicts **both** are broken. (2) Whether the broken image's `src` is a `cid:` or the remote `https://` URL.
     **Those are different bugs** — the first in the relay or the binding, the second in `inlineLogo` — and the
     delivered message is the only place either answer lives.
+  - **(2) IS NOW ANSWERED, after this handover was first written: IT IS A `cid:`.** `inlineLogo` was run against
+    the two real URLs with **no mail sent**. It inlined **both** and rewrote **both** tags to `cid:logo@release-mail`
+    — Lanna's as an `image/png` part of **~25 KB base64**, the product mark's as **~7 KB**. **So the silent-fallback
+    half is ruled out: `deploy.mjs` posted a `cid:` and an attachment and did its job, and the part is lost
+    DOWNSTREAM.** That lands exactly on the bullet above: the relay passes `disposition: "inline"` and `contentId`,
+    and whether Cloudflare turns them into a `multipart/related` part with a matching `Content-ID` is its decision.
+    **Start at the relay and the binding, not at `inlineLogo`.** Reproduction needs no release: post the same body
+    with a ~25 KB inline part and with a ~7 KB one.
+  - **(1) IS STILL OPEN AND IT IS ONE GLANCE.** Both mails were inlined identically, so a binding that ignores
+    `contentId` predicts **both** are broken. **If the trial shelter's displayed, something distinguishes the two
+    paths and size is the candidate; if it did not, the fault is common, simpler, and nothing to do with size.**
+    Nobody has looked. No amount of reading the code decides it.
   - **It is a REGRESSION in the thing it set out to improve.** `#rmaud` inlined the logo so a recipient's client
     would not fetch from our origin (`#lgcch`); the result is no image at all. **No missing-icon report is recorded
     for `0.57.0`**, which carried the product mark as a plain URL — that is the absence of a complaint, not proof it
