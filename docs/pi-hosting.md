@@ -867,6 +867,78 @@ Stay calm: the mirror is a plain folder tree, and Drive is untouched by it.
    (or the resident's records re-linked); that is a repair job, not a copy job. Tell the developer which resident.
 5. The next nightly run copies the restored files under the new IDs and leaves the old copies in place.
 
+## The dev machine is gone
+
+**Not a decision yet.** This section records what the runbook assumes and what losing the
+dev PC would cost (`#pistb` t1, measured 2026-12-18). The options at the end are waiting for
+Lutan's answer; nothing here changes custody until he gives it.
+
+### Where `.env.deploy.production` exists (names compared, values never read)
+
+- **Dev PC, main checkout** — established by `ls` and by reading key *names* only: 40 names,
+  6,741 bytes, last written 2026-12-18.
+- **Home Pi, `~/Animal_Shelter_App/`** — established over `ssh lanna-pi-mesh` with `ls -l` and
+  key *names* only: mode 600, 29 names, 4,331 bytes, written **2026-12-08**. **It is a stale,
+  partial copy**: 15 names exist only on the PC (among them `CLOUDFLARE_API_TOKEN`,
+  `CLOUDFLARE_PURGE_TOKEN`, both extra zone ids, `SHELTER_ID`, the four `BACKUP_R2_*` names,
+  `LABEL_DRAFT_*`), and 4 older names exist only on the Pi (`SUPABASE_DB_URL`,
+  `GOOGLE_OAUTH_CLIENT_ID/SECRET/REFRESH_TOKEN`). So **the Pi cannot stand in for the PC today**:
+  it cannot deploy the Worker or purge the cache.
+- **The Pi's spare boot drive** carries a clone of the Pi's copy (see "Spare boot drive"), so it
+  is the same stale file, in the same house.
+- **Anywhere else: not established.** No document names another copy, and no other worktree
+  holds one (`C:\Development\*` was checked). If Lutan keeps one in a password manager or on
+  the hardware USB, nothing in the repo says so.
+
+**So the file exists in one building (two machines, one house).** The backup key has custody
+(settled 2026-10-02); this file has none.
+
+### What losing the dev PC costs
+
+What keeps working: the live site, the Pi, nightly backups and the Worker's own secrets,
+because those live in Cloudflare and Supabase, not on the PC.
+
+What stops, each a step the runbooks assume the PC performs:
+
+1. **Worker deploy** (`deploy.mjs --env production`, `release-procedure.md`) — needs
+   `CLOUDFLARE_API_TOKEN`/`CLOUDFLARE_ACCOUNT_ID`; the Pi's copy has no API token.
+2. **Pushing or rotating secrets** (`deploy.mjs --secrets`) — reads every runtime value from
+   the file; the Pi's copy lacks several.
+3. **Applying migrations to production** — needs `SUPABASE_DB_PASSWORD`/the management token,
+   and the Supabase token is deliberately kept off the Pi.
+4. **Cache purge after a release** — `CLOUDFLARE_PURGE_TOKEN` and both extra zone ids are PC-only.
+5. **"Pi side (once)" and spare-drive step 6** — both say *copy the file from the dev machine*,
+   and the spare-drive recovery says not to copy it from the Pi.
+6. **Pi deploys** (`deploy-pi.sh`, `write-env.mjs`) and every `.env.deploy.uat`/test copy —
+   also taken from the PC.
+7. **Recreating Google sign-in or Drive connections** — the client secrets sit in this file.
+8. **The repo itself** — git is on GitHub, so code survives; worktrees do not.
+
+### Which keys a rebuild actually needs
+
+- **To deploy and purge:** `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`,
+  `CLOUDFLARE_PURGE_TOKEN`, the zone ids.
+- **To push the Worker's secrets:** `SUPABASE_SERVICE_ROLE_KEY`, `ORIGIN_KEY`,
+  `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY`, `DRIVE_CREDENTIALS_KEY`, `GOOGLE_SIGNIN_CLIENT_ID/SECRET`
+  (plus the COOPERJAIDEE one), `GOOGLE_CONNECT_CLIENT_ID/SECRET`, `SEND_EMAIL_HOOK_SECRET`,
+  `RESEND_API_KEY`. Several of these cannot be re-read from Cloudflare once set.
+- **To migrate:** `SUPABASE_DB_PASSWORD`.
+- **To keep backups running:** the `BACKUP_*` names. (The backup decryption key is separate and
+  already has custody.)
+- Everything else in the file is recreatable from a dashboard.
+
+### Options (waiting on Lutan; one word answers)
+
+- **(a) A copy on the hardware USB beside the backup key.** Zero cost, off-site if the USB
+  lives off-site, one more thing to keep current.
+- **(b) The password manager** (as a secure note). Zero cost, and reachable from anywhere.
+- **(c) A second Pi at the shelter** (`#pistb`). Costs hardware, and still needs (a) or (b) to
+  be useful, because its copy would go stale the same way.
+
+**Recommendation: (b), then (a) as a second copy.** Either way, refresh the copy whenever
+a key is added (`deploy.mjs` could warn when the file's names change; not built). A second
+Pi does not close this gap by itself.
+
 ## Second Pi (later)
 
 There is **no second connector today**. This section is for if one is ever added.

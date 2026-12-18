@@ -2873,16 +2873,20 @@
   {
    "id": "t1",
    "text": "Where does .env.deploy.production exist besides the dev PC and the home Pi? Answer this before buying anything - it is the real gap and it may not need a Pi",
+   "detail": "MEASURED 2026-12-16: the file is on the dev PC and copied to the home Pi (docs/pi-hosting.md:42), both in the same house, and NO document covers losing the dev machine. WITHOUT IT NOBODY CAN DEPLOY, ROTATE A KEY OR REBUILD THE SITE. The backup encryption key already has proper custody (AES hardware USB plus Apple Keychain, settled 2026-10-02) - THIS FILE DOES NOT, and the two are not the same thing. IT MAY NEED NO HARDWARE AT ALL: a copy on the same hardware key beside the backup key would close it for nothing, and would still be needed even with a shelter Pi. ANSWER THIS FIRST, because if it is the real worry then a Pi is an expensive way to solve it. Then write what is missing into pi-hosting.md as a 'the dev machine is gone' section, since the runbook assumes the PC exists on every line.",
+   "done": "2026-12-18"
+  },
+  {
+   "id": "t5",
+   "text": "Where should the deploy secrets file be kept off-site? One word: (a) copy on the hardware USB beside the backup key, (b) password manager secure note, (c) second Pi only. Recommended: b, then a as a second copy. Measured 2026-12-18: the Pi copy is stale (29 of 40 names, 8 Dec), so the Pi is no substitute. See pi-hosting.md, The dev machine is gone.",
    "state": "buildable",
-   "since": "2026-12-16",
-   "detail": "MEASURED 2026-12-16: the file is on the dev PC and copied to the home Pi (docs/pi-hosting.md:42), both in the same house, and NO document covers losing the dev machine. WITHOUT IT NOBODY CAN DEPLOY, ROTATE A KEY OR REBUILD THE SITE. The backup encryption key already has proper custody (AES hardware USB plus Apple Keychain, settled 2026-10-02) - THIS FILE DOES NOT, and the two are not the same thing. IT MAY NEED NO HARDWARE AT ALL: a copy on the same hardware key beside the backup key would close it for nothing, and would still be needed even with a shelter Pi. ANSWER THIS FIRST, because if it is the real worry then a Pi is an expensive way to solve it. Then write what is missing into pi-hosting.md as a 'the dev machine is gone' section, since the runbook assumes the PC exists on every line."
+   "since": "2026-12-18"
   },
   {
    "id": "t2",
    "text": "Build it as a BLANK SLATE with Meshnet only - the build is pushed at disaster time and wiped when the primary is back",
    "state": "buildable",
    "since": "2026-12-16",
-   "blockedBy": "pistb.t1",
    "detail": "LUTAN'S DESIGN, 2026-12-16, AND IT SUPERSEDES THE WARM-STANDBY SHAPE RECORDED HERE FIRST: 'the pi sits as a blank slate with meshnet installed, if there is a disaster we push the build over meshnet to the pi and then repoint cloudflare, what this means is the pi has nothing on it unless it's live and reduces the risks of keys sitting on an idle machine in the middle of the shelter. Once the primary is back up we clear the shelter pi'. IT IS BETTER THAN THE WARM STANDBY ON THE THING THAT MATTERS MOST - no secrets at rest on a machine nobody supervises - and 'clear it afterwards' is right: the machine is only sensitive while it is live. It also removes the deploy-to-both change, which was the warm standby's one piece of software work, and removes the six-months-behind failure mode entirely. STILL NOT A TUNNEL REPLICA, for the same reason as before. THE DEPENDENCY HIS OWN SCENARIO DESTROYS, AND IT IS WHY t1 IS NOW LOAD-BEARING RATHER THAN MERELY WISE: pushing the build over Meshnet needs the dev PC, or at least .env.deploy.production, which exists only on that PC and the home Pi - both in the house the scenario sets on fire. With that file off-site the path is clean (new laptop, clone from GitHub, restore the file, push over Meshnet); without it a blank Pi is a brick. SO THE PI PURCHASE WAITS BEHIND t1, not the other way round. ONE REFINEMENT THAT KEEPS HIS SECURITY PROPERTY WHOLE: a truly blank Pi means installing the OS, Node and cloudflared, then cloning and building, likely a couple of hours and most of it building on a Pi. A PREPARED BUT EMPTY Pi - OS, Node, cloudflared, Meshnet joined, and NO keys, NO env file, NO application - has exactly the same property, since nothing on it is sensitive, and cuts recovery from hours to minutes. The thing being protected against is keys sitting in a shelter, not software sitting there. THE CLOUDFLARE SIDE IS SMALL: the site points at a tunnel hostname (pi.lannacare.org), so recovery is pointing that name at a new tunnel - one command, no Worker change, nothing to reconfigure in the app; creating the tunnel needs him signed in to Cloudflare, which prints a link he can open from anywhere."
   },
   {
