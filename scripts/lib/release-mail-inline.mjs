@@ -14,7 +14,7 @@ export async function inlineLogo(mail, fetchImpl = fetch) {
     if (!res.ok || !EXT[type]) return mail;
     const bytes = new Uint8Array(await res.arrayBuffer());
     if (!bytes.length || bytes.length > MAX_BYTES) return mail;
-    const contentId = "logo@release-mail";
+    const contentId = "logo1";
     return {
       ...mail,
       html: mail.html.replace(LOGO_IMG, `$1cid:${contentId}$3`),

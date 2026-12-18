@@ -11,8 +11,8 @@ const png = (type = "image/png", ok = true) => async (u) => {
 test("a fetched logo becomes a cid image", async () => {
   const out = await inlineLogo(mail, png());
   assert.equal(png.url, "https://x.test/logo.png?a=1&b=2");
-  assert.match(out.html, /src="cid:logo@release-mail" width="40"/);
-  assert.deepEqual(out.inline, [{ contentId: "logo@release-mail", filename: "logo.png", type: "image/png", content: "AQID" }]);
+  assert.match(out.html, /src="cid:logo1" width="40"/);
+  assert.deepEqual(out.inline, [{ contentId: "logo1", filename: "logo.png", type: "image/png", content: "AQID" }]);
 });
 
 test("any failure leaves the mail untouched", async () => {
