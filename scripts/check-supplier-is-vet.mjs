@@ -3,6 +3,7 @@
 //   node scripts/check-supplier-is-vet.mjs        (repo root; dev only)
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { exitWith } from "./lib/exit.mjs";
 const root = process.cwd();
 const { loadEnv, projectRef } = await import(pathToFileURL(join(root, "scripts/lib/env.mjs")).href);
 const env = loadEnv("test");
@@ -21,6 +22,6 @@ const res = await fetch(`https://api.supabase.com/v1/projects/${ref}/database/qu
 const rows = await res.json();
 console.log(JSON.stringify(rows));
 const r = rows[0];
-if (!r) { console.log("FAIL: no answer"); process.exit(1); }
+if (!r) { console.log("FAIL: no answer"); await exitWith(1); }
 console.log(r.differs === 0 ? `ok - ${r.marked} of ${r.suppliers} suppliers marked is_vet; none differs from the old inference` : `FAIL - ${r.differs} suppliers differ`);
-process.exit(r.differs === 0 ? 0 : 1);
+await exitWith(r.differs === 0 ? 0 : 1);
