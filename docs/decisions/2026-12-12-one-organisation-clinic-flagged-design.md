@@ -268,3 +268,71 @@ This stands apart from any design.
 It stays `suppliers`. Settled with Lutan on 2026-12-12 and **not to be re-opened**: it was a preference, not a
 problem. The screens keep their own words, Suppliers and Clinics being two views of one list, and nothing in
 the design depends on the name.
+
+## Specification for the switch (written 2026-12-18, after the additive step, `0563`)
+
+**What `0563` landed:** `suppliers.is_clinic` (false everywhere), `suppliers_id_shelter_clinic_key (id, shelter_id,
+is_clinic)`, `supplier_clinic_details` (own policies, per-shelter scoping, audit trigger), and the read-only check
+`supplier-fk-flag` (`node scripts/check-production.mjs supplier-fk-flag [--env test]`; not run by CI). Harness:
+`supabase/harness/organisation_clinic_flag.sql`. Nothing reads any of it.
+
+The next stream is **one migration plus the app half, merged and released together**, rehearsed on UAT. `#orgcl` t2 (the pairing)
+was settled on 2026-12-18: all four unsure clinics are the same organisation as their look-alike supplier. Line numbers were read on 2026-12-18; re-grep before relying on them.
+
+### The migration, in this order
+
+1. **Mapping table** `(clinic_id, org_id null = new row, same id)`, loaded by script from the gitignored pairing file.
+   No organisation name in any committed file. Refuse to run while any `clinics` row has no entry.
+2. **Copy** as section 2's table: unmatched clinics become `suppliers` rows with the same id and `is_clinic`; matched
+   ones set `is_clinic` on the supplier; `name_th`, `labels`, `notes` go to `supplier_clinic_details`. `contact_info` is
+   split by hand on the mapping file.
+3. **Repoint**, each with `clinic_flag boolean not null generated always as (true) stored` and
+   `foreign key (clinic_id, shelter_id, clinic_flag) references suppliers (id, shelter_id, is_clinic)`, dropping
+   `clinic_visits_clinic_id_fkey`, `bulk_appointments_clinic_id_fkey`, `doctor_clinics_clinic_id_fkey`:
+   `clinic_visits`, `doctor_clinics`, `bulk_appointments`. For a matched clinic: add the new `doctor_clinics` rows
+   first, move visits and bulk appointments (`clinic_visits_doctor_fk` points at `doctor_clinics (clinic_id,
+   doctor_id)`), then delete the old links. `clinic_visits_clinic_or_on_site` stays; a null `clinic_id` skips the key.
+4. **Translations and labels:** re-key rows stored by table name and row id (`translations`, `translation_queue`,
+   `label_sources`, `translatable_fields`/`translatable_labels`) from `clinics` to the sub table, whose row is named by
+   `supplier_clinic_details.id` or `supplier_id` (decide from how `0506` and `0293` key them). Move the `aa_labels_sync`
+   and `clinics_label_sources` triggers. Remove the `supplier_clinic_details.name_th` line from `DELIBERATE` (`scripts/check-translations-unlisted.mjs`), and drop `clinics` from `worker/uat-refresh-plan.mjs` when the table goes. The name lists: `0506_labels_jsonb.sql:65`, `0389_...:22`,
+   `0485_trial_sample_wipe_press.sql:44` (`trial_wipe_kept_tables`).
+5. **Functions** reading `clinics`/`doctor_clinics`/`bulk_appointments` (dev `pg_proc`, 2026-12-18):
+   `bill_visit_picker`, `clinic_visits_link_doctor` (`0389:192`), `doctors_sync_link_keys`, `merge_doctors`
+   (`0178:620`), `schedule_bulk_appointments` (`0524:35`), `weigh_first_visits` (`0207:73`). Also check
+   `current_clinic_resident_ids` (`0172:273`, doctor-login scoping: it fails silently) and `clinic_visits_calendar_dirty`
+   (`0207:35`). No view named `clinics` at dev today.
+6. **Read-only `clinics` compatibility view** as `0172` did.
+7. **Rows:** replace the `suppliers` select, insert and update policies with section 3's (`is_clinic and
+   has_permission('clinics.list')`), starting from the **live** definitions (`0551` for select, `0537` for update), not
+   section 3's older list. Add section 3's **column guard trigger** (`archived_*`, `delivery_method`, `is_clinic`
+   refused to a caller holding neither `suppliers.directory` nor `merch.manage`). Add the remove-a-clinic RPC (asks
+   `clinics.list`, only sets `is_clinic = false`).
+8. Keep `supplier-fk-flag` green: the three children now pass by carrying `clinic_flag`.
+9. **`#orgcl` t7** ("Is vet", a separate field, ticked by default when a clinic is set up) is its own field, not `is_clinic`.
+
+### The app half
+
+Read and write `suppliers` filtered to `is_clinic` (details embedded from `supplier_clinic_details`); archived
+organisations drop out of every clinic picker.
+
+- `from("clinics")`: `src/app/clinics/page.tsx:32`, `src/app/clinics/[id]/page.tsx:34`,
+  `src/app/management/clinics/page.tsx:16`, `src/app/management/clinics/actions.ts:54,77,81,114` (insert, label read,
+  update, delete becomes the RPC), `src/app/management/clinics/[id]/doctors/page.tsx:39`,
+  `src/app/clinic-visits/new/page.tsx:36`, `src/app/clinic-visits/[id]/edit/page.tsx:37`,
+  `src/app/medical/triage/[id]/page.tsx:28`, `src/app/admin/security/page.tsx:39`, `src/lib/assistant/data.ts:139`,
+  `src/lib/clinics/calendar-import.ts:50,99`.
+- Embeds `clinics(...)` (they follow the foreign key, so they break at the repoint):
+  `src/app/admin/security/page.tsx:44`, `src/app/assistant/lookups.ts:346,512`, `src/app/clinic-visits/[id]/page.tsx:53`,
+  `src/app/management/clinics/[id]/doctors/page.tsx:49`, `src/app/medical/triage/actions.ts:74`,
+  `src/app/residents/[id]/hospital/page.tsx:77`, `src/app/residents/[id]/[section]/sections/clinic-visits.tsx:24,75`,
+  `src/lib/archive/resident-record.ts:403`, `src/lib/clinics/calendar-poll.ts:69`,
+  `src/lib/clinics/calendar-sync.ts:109`, `src/lib/clinics/shelter-visits.ts:39`, `src/lib/residents/export.ts:150`,
+  `src/lib/status/calendar-changes.ts:17`.
+- `doctor_clinics` queries (table unchanged, but check ids): `src/app/management/clinics/[id]/doctors/actions.ts`,
+  `src/app/clinics/[id]/page.tsx:71`, `src/app/admin/security/actions.ts:591`, `src/lib/clinics/doctors.ts:20`.
+- Translation surfaces: `src/lib/translations/labels.ts:99`.
+- Audit listing: `supplier_clinic_details` moves from `AUDIT_TABLES_NOT_LISTED` to the listed tables with en/th labels
+  (`src/lib/audit/recent-changes.ts`).
+- Scripts: `scripts/upload-blood-work.mjs:358,372,417,432,448,626,629`, `scripts/lib/visit-report-file.mjs` and the
+  `check-doctor*`/`check-clinics*` scripts.
