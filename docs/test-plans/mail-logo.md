@@ -8,7 +8,7 @@
 | Backlog item | `docs/backlog.md` → #rmaud t11 (t12 added), #lgcch t4 (not measured) |
 | Branch / worktree | `claude/mail-logo` @ `C:\Development\Animal_Shelter_mail-logo` |
 | Carries a migration? | no |
-| Tested at SHA | SHA_HERE |
+| Tested at SHA | 98d4cca6e |
 
 ## 1. Scope and risk
 
@@ -23,7 +23,7 @@
 - [x] `node scripts/gates.mjs` ends with the line below, as printed
 
 ```
-GATES_HERE
+gates: typecheck=0 lint=0 test=0 build=0
 ```
 
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
