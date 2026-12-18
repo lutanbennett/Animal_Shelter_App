@@ -17,7 +17,7 @@ export const SUBJECT_GROUPS: readonly SubjectGroup[] = [
     paths: [
       "/management/donations", "/management/campaigns", "/management/cashflow", "/management/expenses",
       "/management/tax-pack",
-      "/management/purchasing", "/bills/list", "/bills/owed", "/bills/utilities", "/bills/import", "/bills/settings",
+      "/management/purchasing", "/bills/list", "/bills/owed", "/bills/utilities", "/bills/vet-costs", "/bills/import", "/bills/settings",
       "/management/merch-shop", "/admin/shop",
     ],
   },
