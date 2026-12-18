@@ -59,10 +59,7 @@ create policy supplier_payees_select_perm on public.supplier_payees for select t
     (select has_permission('suppliers.directory', 'read'))
     or (select has_permission('stock.delivery'))
     or (select has_permission('stock.purchasing'))
-    or (select has_permission('bills.general'))
-    or (select has_permission('bills.utilities'))
-    or (select has_permission('maintenance.bills'))
-    or (select has_permission('bills.sites'))
+    or (select has_permission('bills.all'))
     or (select has_permission('friends.manage'))
     or (select has_permission('friends.view'))
   );
