@@ -2038,16 +2038,14 @@
   },
   {
    "id": "t2",
-   "text": "Settle the pairing (file on the Desktop): Novel same; CMCAH, Family Pet, Mae Wang, Siri unsure (recommended: CMCAH and Family Pet the same as the look-alike supplier, Mae Wang and Siri new)",
-   "state": "buildable",
-   "since": "2026-12-12"
+   "text": "Settle the pairing (file on the Desktop): Novel same; CMCAH, Family Pet, Mae Wang, Siri unsure (recommended: CMCAH and Family Pet the same as the look-alike supplier, Mae Wang and Siri new) - SETTLED by Lutan 2026-12-18: all four are the same organisation as the look-alike supplier (names in the Desktop file, not the repo).",
+   "done": "2026-12-18"
   },
   {
    "id": "t3",
    "text": "Schema half: additive step (is_clinic, unique key, clinic details sub table), then the switch migration (mapping table, repoint clinic_visits, doctor_clinics, bulk_appointments, re-key translations, row rules), released with the app half; land #sdcrd first; add a check that every foreign key to suppliers carries the flag or is listed as supplier-side",
    "state": "buildable",
-   "since": "2026-12-12",
-   "blockedBy": "orgcl.t2"
+   "since": "2026-12-12"
   },
   {
    "id": "t4",
@@ -2069,7 +2067,6 @@
    "text": "A cost-per-animal report over a date range, built on the bill lines: VET COSTS ONLY (not medicine, which is bulk), and labelled as veterinary care rather than what the animal cost - for sponsors and long-term medical cases",
    "state": "buildable",
    "since": "2026-12-12",
-   "blockedBy": "orgcl.t2",
    "detail": " THE BILL LINES THIS RESTS ON ARE #bdsln's (the one bill path, owned there since 2026-12-12)."
   },
   {
