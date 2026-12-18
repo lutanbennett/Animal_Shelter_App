@@ -76,6 +76,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "Bills has a new page, Veterinary care per animal: pick two dates and see what was billed for each animal's vet visits, with a CSV download. It counts vet care only, not medicine, and is not the full cost of an animal.", cards: ["bills"] },
 ];
 
 /** Newest first. */
