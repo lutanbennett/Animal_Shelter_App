@@ -5,7 +5,7 @@
 --        The drain files it into the resident's Drive folder and makes the report attachment, as the live route does.
 --   t13: a receipt photographed on a maintenance job: maintenance_id, so the Bills inbox card the drain makes carries the job.
 -- A record page can SHOW that files are waiting for it through record_files_waiting(): a number only, for a login whose card may read that record
--- (bill_owner_can(), the check record_attachment() asks); held_files itself still has no grant for any login.
+-- (has_permission('medical.visits', 'read'), what bill_owner_can('clinic_visit', false) asks for the visit's own pages); held_files itself still has no grant for any login.
 -- Re-runnable. TO UNDO, in a new file: drop the function and the six columns.
 
 alter table public.held_files add column if not exists maintenance_id uuid references public.maintenance (id) on delete set null;
@@ -33,7 +33,7 @@ create index if not exists held_files_record_idx on public.held_files (shelter_i
 create or replace function public.record_files_waiting(p_owner_type text, p_owner_id uuid)
   returns int language sql stable security definer set search_path = public
 as $$
-  select case when p_owner_type = 'clinic_visit' and coalesce((select bill_owner_can('clinic_visit'::attachment_owner_type, false)), false)
+  select case when p_owner_type = 'clinic_visit' and coalesce((select has_permission('medical.visits', 'read')), false)
     then (select count(*)::int from held_files f
            where f.shelter_id = current_shelter_id() and f.record_owner_type = p_owner_type and f.record_owner_id = p_owner_id and f.filed_at is null)
     else 0 end;

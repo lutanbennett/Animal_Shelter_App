@@ -19,7 +19,7 @@ their own, `t16`), a bill form's photo (the bill row exists and its photo could 
 - `held_files.record_owner_type` / `record_owner_id` / `record_date` / `record_note`: which record a held page completes. A check ties
   `inbox = 'record'` to having an owner and nothing else may have one. Only `clinic_visit` is known; the next record type adds to the check.
 - `held_files.maintenance_id`: a receipt's job, bills only. The drain's `bills_inbox` insert carries it, as `/api/bills/new?job=` does live.
-- `record_files_waiting(type, id)` returns a number for the record page. It asks `bill_owner_can('clinic_visit', false)`, the read check the
+- `record_files_waiting(type, id)` returns a number for the record page. It asks `has_permission('medical.visits', 'read')` directly (the hard-coded-security check wants a definer function to call it itself; it is what `bill_owner_can` resolves to), the read check the
   record's own attachments ask (`medical.visits`), and counts only the served shelter's rows. Admin passes through `has_permission()` as everywhere.
   Held rows still have no grant for any login; the number is all the page gets.
 
