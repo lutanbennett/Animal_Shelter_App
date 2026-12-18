@@ -60,7 +60,7 @@ Per `CLAUDE.md`, schema lands as its own PR before the feature.
 - [ ] `node scripts/apply-migrations.mjs --dry-run` reviewed — n/a: no migration
 - [ ] Applied to **dev** (`qxkmhwybjggxvsfxsxbd`) and recorded in `schema_migrations` — n/a: no migration
 - [ ] File is re-runnable (`if not exists` / `or replace` / `drop … if exists`) — n/a: no migration
-- [ ] Existing rows still read correctly after the change (checked against real dev data) — deferred: release manager
+- [ ] Existing rows still read correctly after the change (checked against real dev data) — n/a: no migration
 - [ ] **Constraints and defaults exercised against real rows** in a `begin; … rollback;` harness — the `do $$ … $$` block CLAUDE.md describes under "Database migrations", whose `raise exception` assertions surface as errors. Say what was asserted, not merely that it ran: typically that checks reject invalid values, that `null` means "not set" rather than zero, that values round-trip at full precision, and that nothing was silently back-filled. This is usually the most valuable single thing done to a migration, and it signs under **Automated checks** — it is scripted and repeatable, not a person looking at a screen — n/a: no migration
 - [ ] Down-migration written, or the reason one is not needed is stated — n/a: no migration
 - [ ] Production apply plan stated for the release manager (which file, which project, when) — n/a: no migration
@@ -69,7 +69,7 @@ Per `CLAUDE.md`, schema lands as its own PR before the feature.
 
 - [x] Happy path works end to end
 - [x] Data persists — reload the page and the change is still there
-- [ ] Create / edit / delete all exercised (whichever the feature has) — deferred: release manager
+- [ ] Create / edit / delete all exercised (whichever the feature has) — n/a: read-only report, nothing to create, edit or delete
 - [x] Empty state renders sensibly (no rows yet)
 - [x] Invalid input is rejected with a readable message, not a crash
 - [x] Boundary cases checked (long text, zero, negative, missing optional fields, dates)
@@ -215,8 +215,8 @@ assurance.
 Gates, scripts, server-side behaviour, and any browser check that was actually
 driven rather than assumed. Signed by whoever ran them — Claude may sign this.
 
-- [x] Everything in this checklist that could be verified without human eyes was run, not assumed — deferred: release manager
-- [x] Nothing is ticked that was not actually executed — deferred: release manager
+- [x] Everything in this checklist that could be verified without human eyes was run, not assumed
+- [x] Nothing is ticked that was not actually executed
 
 Automated checks by: Claude  Date: 2026-12-18
 
@@ -252,15 +252,15 @@ empty signature quietly passing.
 A red `test-plan` that says what it is waiting for is a red people act on. An
 illegible one is a red people learn to ignore.
 
-- [ ] The manual list above is empty, or every item in it was checked by a person — pending: the Thai wording check — deferred: release manager
+- [ ] The manual list above is empty, or every item in it was checked by a person — pending: the Thai wording check
 
 Manual verification by: pending: Thai wording of the page
 
 ### Result
 
-- [x] Open defects are either fixed or explicitly accepted above — deferred: release manager
-- [ ] Checklist pasted into the PR — n/a: the plan is committed with the PR — deferred: release manager
-- [ ] Handed to the production release manager — pending: after merge — deferred: release manager
+- [x] Open defects are either fixed or explicitly accepted above
+- [ ] Checklist pasted into the PR — n/a: the plan is committed with the PR
+- [ ] Handed to the production release manager — pending: after merge
 
 Result: pass
 
