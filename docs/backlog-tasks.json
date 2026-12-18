@@ -1691,7 +1691,7 @@
   },
   {
    "id": "t8",
-   "text": "Videos and reels: decide the size rule for holding them, or leave them greyed out",
+   "text": "Videos and reels: leave greyed, or hold up to a size? Options: (1) leave greyed, recommended (a video is up to 500 MB and the platform Drive would carry it); (2) hold up to 50 MB; (3) hold up to the full 500 MB. Answer 1, 2 or 3",
    "state": "buildable",
    "since": "2026-12-16"
   },
@@ -1738,9 +1738,43 @@
   },
   {
    "id": "t16",
-   "text": "Other record uploads stay greyed out while disconnected: resident photos and videos (approval, profile and Medical-folder rules), blood test, procedure and maintenance photos. Decide which to hold; videos are t8",
+   "text": "Other record uploads stay greyed out while disconnected: SIZED 2026-12-18, none is schema-free (held_files_record_owner_known allows only clinic_visit); see docs/decisions/2026-12-18-holding-more-uploads.md",
+   "since": "2026-12-18",
+   "done": "2026-12-18"
+  },
+  {
+   "id": "t17",
+   "text": "Schema PR: widen held_files_record_owner_known to the record types below and add a drain branch per type (blood_test, procedure, maintenance_job, resident_photo). One migration; needs the batch's migration slot",
    "state": "buildable",
    "since": "2026-12-18"
+  },
+  {
+   "id": "t18",
+   "text": "Hold blood test files while disconnected (needs the schema task: new owner type blood_test)",
+   "state": "buildable",
+   "since": "2026-12-18",
+   "blockedBy": "emhld.t17"
+  },
+  {
+   "id": "t19",
+   "text": "Hold procedure files while disconnected (needs the schema task: owner type procedure)",
+   "state": "buildable",
+   "since": "2026-12-18",
+   "blockedBy": "emhld.t17"
+  },
+  {
+   "id": "t20",
+   "text": "Hold maintenance job photos while disconnected (needs the schema task: owner type maintenance_job)",
+   "state": "buildable",
+   "since": "2026-12-18",
+   "blockedBy": "emhld.t17"
+  },
+  {
+   "id": "t21",
+   "text": "Hold resident photos, profile photo and Medical-folder photos while disconnected (needs the schema task; the drain must apply the approval rule and keep a held photo out of every public view until filed and approved)",
+   "state": "buildable",
+   "since": "2026-12-18",
+   "blockedBy": "emhld.t17"
   }
  ],
  "bwmrt": [
