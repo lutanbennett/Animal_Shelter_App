@@ -1691,9 +1691,9 @@
   },
   {
    "id": "t8",
-   "text": "Videos and reels: leave greyed, or hold up to a size? Options: (1) leave greyed, recommended (a video is up to 500 MB and the platform Drive would carry it); (2) hold up to 50 MB; (3) hold up to the full 500 MB. Answer 1, 2 or 3",
-   "state": "buildable",
-   "since": "2026-12-16"
+   "text": "Videos and reels: Lutan chose 2026-12-18 to leave them greyed out while disconnected (option 1). Nothing to build",
+   "since": "2026-12-16",
+   "done": "2026-12-18"
   },
   {
    "id": "t9",
