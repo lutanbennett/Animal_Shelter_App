@@ -547,6 +547,7 @@ for (const k of known) console.log(`KNOWN ${k}`);
 const GUARD = /\b(?:can|requirePermission|requireAdminUser|assertAdminRole|hasAdminRole|canEditItemSettings|refuseUnlessAdmin)\(/;
 const ADMIN_CHECK = /\b(?:requireAdminUser|assertAdminRole|hasAdminRole|refuseUnlessAdmin)\(/;
 const NO_ACTIVITY = {
+  "access-requested/actions.ts": "ask to join a second shelter (#rqoth t3): the asker holds no role here by definition, so there is no card to ask; it takes the user from auth.getUser(), refuses unless the login holds a role at another shelter and none here, and inserts one pending row that an administrator must approve on Settings > Security (refuseUnlessAdmin)",
   "admin/setup/import/actions.ts": "the setup spreadsheet uploads (#bulku): every action first asks canImportSheet(perms, sheet) (src/lib/onboarding/import/access.ts), which is can() on the activity that sheet's own table policy asks (facility.enclosures, resident.register, contacts.add, placement.move or placement.rehome); session client only, so RLS asks the same again",
   "upload-centre-actions.ts": "the upload centre (#updct): it has no card of its own. recordDocumentUpload asks offeredTypes() (src/lib/uploads/document-types.ts), which asks, per document type, the activity that type's own route asks (bills.general, bills.utilities, maintenance.bills, stock.delivery, photos.resident_add, photos.shelter_add), and document_uploads' own policies (0480) ask the same per type; discard is the same policy",
   "platform/access-actions.ts": "a shelter's access as a backup to its own Admin (#shsec): PADMIN is a list of people outside the card system, so there is no activity to ask; each action re-checks is_product_admin() and aal2, and the 0438 functions (product_admin_access_add replaced by 0443, same two checks) raise for anyone else. It only hands out roles the shelter already has and touches no card",
@@ -588,7 +589,7 @@ const NO_ACTIVITY = {
   eq("G every NO_ACTIVITY entry gives a reason", Object.entries(NO_ACTIVITY).filter(([, w]) => w.length < 30).map(([p]) => p), []);
   eq(
     "G a service-role writer carries its own admin check",
-    serverFiles.filter((f) => /createAdminClient\(/.test(read(f)) && !ADMIN_CHECK.test(read(f)) && rel(f) !== "account/password/actions.ts" && rel(f) !== "adopter-update/actions.ts" && rel(f) !== "platform/enquire/actions.ts" && rel(f) !== "adopt/update/actions.ts").map(rel),
+    serverFiles.filter((f) => /createAdminClient\(/.test(read(f)) && !ADMIN_CHECK.test(read(f)) && rel(f) !== "account/password/actions.ts" && rel(f) !== "access-requested/actions.ts" && rel(f) !== "adopter-update/actions.ts" && rel(f) !== "platform/enquire/actions.ts" && rel(f) !== "adopt/update/actions.ts").map(rel),
     [],
   );
   console.log(`G ${serverFiles.length} server-action files: ${serverFiles.length - Object.keys(NO_ACTIVITY).length} name a guard, ${Object.keys(NO_ACTIVITY).length} listed with a reason`);
