@@ -10,10 +10,10 @@ Drain of the holding area (#emhld t3) and the sender fields a held bill keeps (t
 | Backlog item | `docs/backlog.md` → #emhld, tasks t3 and t11 |
 | Branch / worktree | `claude/emhld-drain` @ `C:\Development\Animal_Shelter_emhld-drain` |
 | Dev server | not driven — `n/a: dev has no platform Drive settings` (see section 4) |
-| PR | PRNUM |
+| PR | see the PR for this branch |
 | Tested by / date | Claude, 2026-12-18 |
 | Carries a migration? | yes, 0565 |
-| Tested at SHA | SHA |
+| Tested at SHA | ef0f5747e |
 
 ## 1. Scope and risk
 
@@ -28,7 +28,7 @@ Drain of the holding area (#emhld t3) and the sender fields a held bill keeps (t
 - [x] `node scripts/gates.mjs` ends with all four codes 0. Its closing line, as printed:
 
   ```
-  GATES_LINE
+  gates: typecheck=0 lint=0 test=0 build=0
   ```
 
 - [ ] CI green on the PR (runs the same three) — n/a: not yet — the PR does not exist at this commit
