@@ -27,6 +27,8 @@ const th: Dictionary = {
     photoStorageOff: "ยังไม่ได้เชื่อมต่อที่เก็บรูปภาพ จึงเพิ่มไฟล์ไม่ได้",
     photoStorageConnect: "เชื่อมต่อที่เก็บรูปภาพ",
     photoStorageHolding: "Google Drive ไม่ได้เชื่อมต่อ บิลที่เพิ่มตอนนี้จะถูกพักไว้จนกว่าจะเชื่อมต่อได้ และยังไม่เข้ากล่องบิล",
+    holdingBanner: "Google Drive ไม่ได้เชื่อมต่อ ไฟล์ที่ส่งเข้ามากำลังถูกพักไว้ ไม่ได้หายไป โปรดติดต่อผู้ดูแลระบบเพื่อเชื่อมต่อใหม่",
+    holdingBannerCount: (n: number, days: number) => `Google Drive ไม่ได้เชื่อมต่อ พักไฟล์ไว้ ${n} ไฟล์ และพื้นที่พักไฟล์จะปิดในอีก ${days} วัน โปรดเชื่อมต่อ Google Drive ใหม่`,
     filesHeld: (n: number) => `พักไฟล์ไว้ ${n} ไฟล์ รอเชื่อมต่อ Google Drive อีกครั้ง ยังไม่อยู่ในกล่องบิล`,
     loading: "กำลังโหลด…",
     add: "เพิ่ม",
@@ -2385,6 +2387,9 @@ const th: Dictionary = {
         reconnectLink: "เชื่อมต่อ Google Drive ใหม่",
         technical: "รายละเอียดสำหรับผู้ดูแลระบบ:",
         failed: "Google Drive ไม่ตอบการตรวจสอบ การอัปโหลดอาจยังใช้ได้ ลองดูอีกครั้งในอีกสักครู่",
+        heldWaiting: (n: number, days: number) => `พักไฟล์ไว้ ${n} ไฟล์ รอ Google Drive พื้นที่พักไฟล์จะปิดในอีก ${days} วัน`,
+        heldFull: "พื้นที่พักไฟล์เต็มแล้ว ไฟล์ใหม่จะถูกปฏิเสธจนกว่าจะเชื่อมต่อ Google Drive ใหม่",
+        heldClosed: "พื้นที่พักไฟล์ปิดแล้ว จะเก็บไฟล์เพิ่มไม่ได้จนกว่าจะเชื่อมต่อ Google Drive ใหม่",
       },
       calendarConnection: {
         ok: "เชื่อมต่อปฏิทินนัดสัตวแพทย์แล้ว",

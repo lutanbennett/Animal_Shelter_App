@@ -168,6 +168,11 @@
   ],
   "serviceRoleSites": [
     {
+      "file": "src/lib/holding/daily-notice.ts",
+      "for": "The daily mail to a shelter's Admins while its Drive is disconnected (#emhld t10): reads drive_holding and held_files (no login holds a grant on either, 0561) for counts only.",
+      "guard": "Called only from POST /api/holding/daily-notice, bearer-authenticated with the service-role key. Mails only each shelter's own admins, through the status-alert sender; reads sizes and counts, never a sender, subject or file name. Grants no access to anyone."
+    },
+    {
       "file": "src/lib/holding/app-holding.ts",
       "for": "Keeps a bill uploaded in the app while the shelter's Drive is disconnected (#emhld t6): held_files and drive_holding, which no login holds a grant on (0561).",
       "guard": "Called only by /api/bills/new, after refuseUnlessAllowed() and after the login's own bills_inbox insert succeeded under RLS; every row carries actingShelterId() and the current user's id. Grants nothing to a login."
@@ -316,6 +321,11 @@
       "file": "src/app/api/calendar/sweep/route.ts",
       "for": "Calendar sweep run by the Worker's cron.",
       "guard": "A shared secret in the request, not a session."
+    },
+    {
+      "file": "src/app/api/holding/daily-notice/route.ts",
+      "for": "The daily mail to Admins while Drive is disconnected, run by the Worker's cron.",
+      "guard": "A bearer check against the service-role key, not a session; the proxy lets only this POST through signed out."
     },
     {
       "file": "src/app/api/merch/supplier-emails/route.ts",
