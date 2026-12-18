@@ -3,11 +3,16 @@ import { getT } from "@/lib/i18n/get-t";
 import { createClient } from "@/lib/supabase/server";
 import { withDriveErrors } from "@/lib/google/drive-errors";
 import { fileBillPhoto, readBillFile, refuseUnlessAllowed } from "@/lib/bills/upload";
+import { holdableUpload, holdBillUpload, markUploadConnected } from "@/lib/holding/app-holding";
 
 /**
  * One photo becomes one new card in the bills inbox: the Bills page's
  * "Add bills" posts each picked photo here in turn. A card whose photo fails
  * is removed again, so a failed upload leaves no empty card.
+ *
+ * While the shelter's Drive is DISCONNECTED (not never connected) the file is held instead and the answer is { held: true }
+ * (#emhld t6): there is no card until it is filed. A receipt recorded from a maintenance job is not held, because a held file
+ * has nowhere to keep the job.
  */
 async function handlePost(request: Request) {
   const refused = await refuseUnlessAllowed(request, "bill_inbox");
@@ -29,12 +34,17 @@ async function handlePost(request: Request) {
     response = await fileBillPhoto("bill_inbox", card.id, read.file, read.mimeType, read.billDate);
   } catch (err) {
     await supabase.from("bills_inbox").delete().eq("id", card.id);
-    throw err;
+    if (job || !holdableUpload(err)) throw err;
+    const result = await holdBillUpload(read.file, read.mimeType);
+    if (result === "held") return NextResponse.json({ held: true }, { status: 202 });
+    const { t } = await getT();
+    return NextResponse.json({ error: t.refusals[result === "full" ? "held_files.full" : "held_files.expired"]() }, { status: 503 });
   }
   if (!response.ok) {
     await supabase.from("bills_inbox").delete().eq("id", card.id);
     return response;
   }
+  await markUploadConnected();
   const body = await response.json();
   return NextResponse.json({ ...body, cardId: card.id });
 }

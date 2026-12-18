@@ -72,3 +72,9 @@ test("refusals are read from the trigger and worded plainly", () => {
   assert.match(bounceReason("full", "invoice", 0), /holding area is full/);
   assert.match(bounceReason("expired", "document", 2), /more than 7 days.*2 other attachments were kept/);
 });
+
+test("an upload in the app has no message key: held without asking whether it arrived before", async () => {
+  const { calls, deps } = fake({ alreadyHeld: failing("asked") });
+  assert.equal(await holdFile({ ...item, messageKey: null }, deps, NOW), "held");
+  assert.equal(calls.inserted, 1);
+});

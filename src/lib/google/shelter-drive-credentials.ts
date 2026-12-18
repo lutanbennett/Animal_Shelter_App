@@ -38,6 +38,12 @@ export async function resolveDriveCredentials(): Promise<DriveCredentials> {
   return decideCredentials((row as DriveCredentialRow | null) ?? null, shelter?.uses_environment_google as boolean | undefined);
 }
 
+/** For the upload controls (#emhld t6): when the disconnection was first seen, null if not yet. Undefined when the read failed. */
+export async function disconnectedSince(shelterId: string): Promise<string | null | undefined> {
+  const { data, error } = await createAdminClient({ shelterId }).from("drive_holding").select("disconnected_since").eq("shelter_id", shelterId).maybeSingle();
+  return error ? undefined : ((data?.disconnected_since as string | null | undefined) ?? null);
+}
+
 /** For #upbtn's upload controls: has this shelter never connected storage? No secret column is read. Null when the read failed. */
 export async function hasNeverConnected(shelterId: string): Promise<boolean | null> {
   const db = createAdminClient({ shelterId });

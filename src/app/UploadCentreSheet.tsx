@@ -16,7 +16,7 @@ import { PhotoStorageNotice, usePhotoStorage } from "@/components/PhotoStorage";
 
 const RESIDENT_PATH = /^\/residents\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(\/|$)/i;
 
-type Outcome = { file: File; ok: boolean; error?: string; uploadId: string; message: string; href: string | null };
+type Outcome = { file: File; ok: boolean; held?: boolean; error?: string; uploadId: string; message: string; href: string | null };
 
 /**
  * The header's "Add a file" button and the sheet behind it. The person picks the file, says what it is (the type is a value in state, never implied
@@ -37,7 +37,11 @@ export function UploadCentreSheet({
   const u = t.uploadCentre;
   const pathname = usePathname();
   const residentId = RESIDENT_PATH.exec(pathname)?.[1] ?? null;
-  const types = residentId ? residentTypes : neutralTypes;
+  const offered = residentId ? residentTypes : neutralTypes;
+  // Drive disconnected (#emhld t6): only a file bound for the Bills inbox can be taken and held; the rest need Drive now.
+  const holding = !storage.usable && storage.holding && offered.some((k) => BILL_TYPES.includes(k));
+  const types = holding ? offered.filter((k) => BILL_TYPES.includes(k)) : offered;
+  const canAdd = storage.usable || holding;
   const [open, setOpen] = useState(false);
   const [files, setFiles] = useState<File[]>([]);
   const [type, setType] = useState<DocumentType | "">("");
@@ -101,6 +105,8 @@ export function UploadCentreSheet({
       body.set("file", f);
       const res = await fetch("/api/uploads/stage", { method: "POST", body });
       const json = (await res.json().catch(() => ({}))) as { error?: string; driveFileId?: string; fileName?: string; mimeType?: string };
+      // Drive went away since this page loaded: the bill's own route holds it, or says why not.
+      if (res.status === 503 && isBill) return submitDirect(chosen, f);
       if (!res.ok || !json.driveFileId) return fail(f, json.error ?? u.errors.generic);
       s = { driveFileId: json.driveFileId, fileName: json.fileName ?? f.name, mimeType: json.mimeType ?? f.type };
     }
@@ -138,7 +144,8 @@ export function UploadCentreSheet({
       url = chosen === "shelter_photo" ? `/api/photos/shelter/${residentId}` : `/api/residents/${residentId}/photos`;
     }
     const res = await fetch(url, { method: "POST", body });
-    const json = (await res.json().catch(() => ({}))) as { error?: string; cardId?: string; attachmentId?: string; driveFileId?: string; mimeType?: string };
+    const json = (await res.json().catch(() => ({}))) as { error?: string; cardId?: string; attachmentId?: string; driveFileId?: string; mimeType?: string; held?: boolean };
+    if (res.ok && json.held) return { file: f, ok: true, held: true, uploadId: "", message: t.common.filesHeld(1), href: null };
     if (!res.ok || !json.driveFileId) return fail(f, json.error ?? u.errors.generic);
     const isBill = BILL_TYPES.includes(chosen);
     const recordId = isBill ? json.cardId : json.attachmentId;
@@ -177,7 +184,7 @@ export function UploadCentreSheet({
     try {
       for (const f of files) {
         try {
-          results.push(STAGED_TYPES.includes(type) ? await submitStaged(type, f, files.length === 1 ? staged : null) : await submitDirect(type, f));
+          results.push(STAGED_TYPES.includes(type) && !holding ? await submitStaged(type, f, files.length === 1 ? staged : null) : await submitDirect(type, f));
         } catch {
           results.push(fail(f, u.errors.generic));
         }
@@ -236,8 +243,12 @@ export function UploadCentreSheet({
                 const landed = outcomes.filter((o) => o.ok);
                 const failed = outcomes.filter((o) => !o.ok);
                 const isBill = doneType !== "" && BILL_TYPES.includes(doneType);
+                const kept = landed.filter((o) => o.held).length;
+                const allHeld = kept > 0 && kept === outcomes.length;
                 const summary =
-                  failed.length > 0
+                  allHeld
+                    ? t.common.filesHeld(kept)
+                    : failed.length > 0
                     ? landed.length === 0 ? u.nothingAdded : u.partial(landed.length, outcomes.length)
                     : landed.length === 1
                       ? isBill ? u.doneBill : doneType === "clinic_visit_report" ? u.doneReport : u.donePhoto
@@ -254,7 +265,7 @@ export function UploadCentreSheet({
                     {landed.map((o, i) => (
                       <div key={i} className="flex flex-col gap-1">
                         {landed.length > 1 && <span>{o.file.name}</span>}
-                        {o.message && <span className={o.uploadId ? "" : "text-muted-foreground"}>{o.message}</span>}
+                        {o.message && !allHeld && <span className={o.uploadId ? "" : "text-muted-foreground"}>{o.message}</span>}
                         {o.uploadId && <button type="button" onClick={() => void wrongType(o)} className="self-start text-muted-foreground underline">{u.wrongType}</button>}
                       </div>
                     ))}
@@ -275,13 +286,13 @@ export function UploadCentreSheet({
               >
                 <label className="flex flex-col gap-1">
                   {u.chooseFile}
-                  <PhotoStorageNotice />
-                  <input disabled={!storage.usable} ref={input} type="file" multiple accept="image/*,application/pdf" onChange={(e) => {
+                  <PhotoStorageNotice holds={holding} />
+                  <input disabled={!canAdd} ref={input} type="file" multiple accept="image/*,application/pdf" onChange={(e) => {
                       const picked = Array.from(e.target.files ?? []);
                       setFiles(picked);
                       setStaged(null);
                       // One file is stored early, as before; several are stored one by one when Add file is pressed.
-                      if (picked.length === 1) void stage(picked[0]);
+                      if (picked.length === 1 && !holding) void stage(picked[0]);
                     }} />
                   <span className="text-xs text-muted-foreground">{files.length > 0 ? u.filesChosen(files.length) : u.multipleHint}</span>
                 </label>
