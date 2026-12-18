@@ -3355,6 +3355,9 @@ const en = {
         deny: "Deny",
         denyConfirm: (email: string) =>
           `Deny ${email}? Their sign-in is deleted for good and can't be undone. They can sign in with Google again to ask afresh.`,
+        joinAsked: "Asked to join this shelter",
+        denyJoinConfirm: (email: string) =>
+          `Dismiss ${email}\u2019s request to join? Their sign-in is kept, because it works at another shelter.`,
       },
       tempPassword: {
         heading: (email: string) => `Temporary password for ${email}`,
@@ -9265,7 +9268,12 @@ const en = {
     /** The login holds a role at ANOTHER shelter, so it is not on this shelter's waiting list at all (#rqoth). */
     elsewhereTitle: "This account has no access at this shelter",
     elsewhereBody: (email?: string) =>
-      `You are signed in, and your account has access at another shelter — but not at this one, and it cannot ask for access here by itself yet. No mail is sent about this, so contact the shelter${email ? ` at ${email}` : ""} and ask an administrator to add you here. Then sign in again.`,
+      `You are signed in, and your account has access at another shelter — but not at this one. You can ask this shelter’s administrators to add you, and nothing at your other shelter changes. No mail is sent about this, so you may also contact the shelter${email ? ` at ${email}` : ""} and ask an administrator to add you here. Then sign in again.`,
+    cannotAsk: "This account cannot ask for access here.",
+    askedTitle: "You have asked to join",
+    askedBody: "Your request is on this shelter’s Security list. No mail is sent about it, so contact the shelter and ask an administrator to approve it. Then sign in again.",
+    askButton: "Ask to join this shelter",
+    asking: "Asking...",
     signedInAs: (email: string) => `Signed in as ${email}`,
   },
 

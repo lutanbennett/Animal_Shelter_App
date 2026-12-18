@@ -168,6 +168,16 @@
   ],
   "serviceRoleSites": [
     {
+      "file": "src/lib/auth/join-requests.ts",
+      "for": "Second-shelter join requests (#rqoth t3): reads shelter_access_requests (0567), which no client role holds a grant on, for the acting shelter and for the signed-in login own row.",
+      "guard": "Listing is called only from the Security page, after requireAdminUser() and the authenticator step, and names the acting shelter. The own-row read takes the signed-in user id from auth.getUser(). Grants nothing."
+    },
+    {
+      "file": "src/app/access-requested/actions.ts",
+      "for": "Ask to join (#rqoth t3): inserts the signed-in login own (user, acting shelter) row in shelter_access_requests.",
+      "guard": "The user id comes from auth.getUser(), never the browser; refused unless the login holds a role at another shelter and none here (my_shelters()). Inserts one pending row and grants nothing: an administrator must still approve."
+    },
+    {
       "file": "src/lib/holding/daily-notice.ts",
       "for": "The daily mail to a shelter's Admins while its Drive is disconnected (#emhld t10): reads drive_holding and held_files (no login holds a grant on either, 0561) for counts only.",
       "guard": "Called only from POST /api/holding/daily-notice, bearer-authenticated with the service-role key. Mails only each shelter's own admins, through the status-alert sender; reads sizes and counts, never a sender, subject or file name. Grants no access to anyone."

@@ -21,32 +21,96 @@
     }
   },
   "sites": [
-    {"id":"src/lib/drive-links/run.ts#runDriveLinkCheck","classification":"cross-shelter","reason":"Cron job: reads every open shelter's id and when it was last checked, to pick whose turn it is. Run only by the bearer-keyed route."},
-    {"id":"src/lib/drive-links/run.ts#runDriveLinkCheck#2","classification":"filtered","reason":"Everything after the pick is for that one shelter: drive_ids_stored(p_shelter), its credentials row by shelter_id, record_drive_link_check(p_shelter)."},
-{"id":"src/app/api/medical/email/route.ts#POST","classification":"filtered","reason":"Every read and write is scoped to the shelter id in the Worker's x-shelter-id header (actingShelterId()); no shelter, no work. Bearer-keyed; creates waiting medical_inbox rows and refusal rows only."},
-{"id":"src/lib/google/shelter-drive-credentials.ts#disconnectedSince","classification":"filtered","reason":"Reads one drive_holding row by shelter_id (the caller passes actingShelterId()); returns a time only. Writes nothing."},
-{"id":"src/lib/holding/app-holding.ts#holdBillUpload","classification":"filtered","reason":"Every read and write is scoped to actingShelterId(); no shelter or login, no work. Called only after /api/bills/new's card check and the login's own inbox insert."},
-{"id":"src/lib/holding/app-holding.ts#markUploadConnected","classification":"filtered","reason":"Calls mark_drive_connected for actingShelterId() only; does nothing without one."},
-{"id":"src/app/api/bills/email/route.ts#POST","classification":"filtered","reason":"Every read and write is scoped to the shelter id in the Worker's x-shelter-id header (actingShelterId()); no shelter, no work. Bearer-keyed; creates inbox cards and refusal rows only, never a bill."},
-{"id":"src/lib/onboarding/facts.ts#loadProposalGrants","classification":"cross-shelter","reason":"Reads card_grants, the shared card catalogue, which has no shelter. Writes nothing."},
-{"id":"src/lib/onboarding/facts.ts#anyRoleHoldsACard","classification":"filtered","reason":"Counts role_cards filtered by actingShelterId(); answers false with no shelter. Writes nothing."},
-{"id":"src/lib/onboarding/facts.ts#loadSetupFacts","classification":"filtered","reason":"Every read is filtered by actingShelterId() (the shelters read by its id); only done or not done is returned. Writes nothing."},
-{"id":"src/lib/tags/shelter-addresses.ts#servingAddresses","classification":"filtered","reason":"Reads one shelter row and that shelter's hosts, both filtered by one shelter id (actingShelterId(), or in the proxy the id the Worker set for the host); platform_shelter_domain() answers a public hostname. Writes nothing."},
-{"id":"src/lib/storage/file-sizes.ts#recordFileSize","classification":"filtered","reason":"Writes one drive_file_sizes row whose shelter_id is actingShelterId(), never a caller argument; does nothing without one."},
-{"id":"src/lib/storage/file-sizes.ts#forgetFileSize","classification":"cross-shelter","reason":"Deletes the one row for a Drive file id (globally unique, the primary key) that DriveClient has just trashed or deleted; also runs from cron sweeps with no shelter in context. Reads nothing."},
-{"id":"src/lib/shelter-export-store.ts#linkFiles","classification":"cross-shelter","reason":"The visitor has no login or shelter: the database function answers only the one export request whose token hash matches, so the shelter is the request row's, never the address."},
-{"id":"src/lib/shelter-export-store.ts#claimLinkFile","classification":"cross-shelter","reason":"As linkFiles; the function hands out one listed file of that one request, once."},
-{"id":"src/lib/shelter-export-store.ts#signExportFile","classification":"cross-shelter","reason":"Signs only a path a database function returned (the link claim, or product_admin_shelter_export_file for a product administrator at aal2); no path comes from a visitor."},
-{
-  "id": "src/app/adopt/update/actions.ts#sendWebsiteUpdate",
-  "classification": "filtered",
-  "reason": "Every read and write is pinned to actingShelterId() (#adupd): the submission row is inserted with that shelter_id, the contact the sender's email is matched against is read with .eq(\"shelter_id\", …), and the resident id the page passed is checked against the same shelter before it is stored as a hint. No acting shelter means nothing is written and the visitor is told so."
-},
-{
-  "id": "src/app/adopt/update/photo/route.ts#handlePost",
-  "classification": "filtered",
-  "reason": "Pinned to actingShelterId() (#adupd): the submission the photo is being added to is read with .eq(\"shelter_id\", …) as well as by id, and the file row is inserted with that shelter_id. No acting shelter means the photo is refused. It can reach no other shelter's submission even given its id."
-},
+    {
+      "id": "src/lib/drive-links/run.ts#runDriveLinkCheck",
+      "classification": "cross-shelter",
+      "reason": "Cron job: reads every open shelter's id and when it was last checked, to pick whose turn it is. Run only by the bearer-keyed route."
+    },
+    {
+      "id": "src/lib/drive-links/run.ts#runDriveLinkCheck#2",
+      "classification": "filtered",
+      "reason": "Everything after the pick is for that one shelter: drive_ids_stored(p_shelter), its credentials row by shelter_id, record_drive_link_check(p_shelter)."
+    },
+    {
+      "id": "src/app/api/medical/email/route.ts#POST",
+      "classification": "filtered",
+      "reason": "Every read and write is scoped to the shelter id in the Worker's x-shelter-id header (actingShelterId()); no shelter, no work. Bearer-keyed; creates waiting medical_inbox rows and refusal rows only."
+    },
+    {
+      "id": "src/lib/google/shelter-drive-credentials.ts#disconnectedSince",
+      "classification": "filtered",
+      "reason": "Reads one drive_holding row by shelter_id (the caller passes actingShelterId()); returns a time only. Writes nothing."
+    },
+    {
+      "id": "src/lib/holding/app-holding.ts#holdBillUpload",
+      "classification": "filtered",
+      "reason": "Every read and write is scoped to actingShelterId(); no shelter or login, no work. Called only after /api/bills/new's card check and the login's own inbox insert."
+    },
+    {
+      "id": "src/lib/holding/app-holding.ts#markUploadConnected",
+      "classification": "filtered",
+      "reason": "Calls mark_drive_connected for actingShelterId() only; does nothing without one."
+    },
+    {
+      "id": "src/app/api/bills/email/route.ts#POST",
+      "classification": "filtered",
+      "reason": "Every read and write is scoped to the shelter id in the Worker's x-shelter-id header (actingShelterId()); no shelter, no work. Bearer-keyed; creates inbox cards and refusal rows only, never a bill."
+    },
+    {
+      "id": "src/lib/onboarding/facts.ts#loadProposalGrants",
+      "classification": "cross-shelter",
+      "reason": "Reads card_grants, the shared card catalogue, which has no shelter. Writes nothing."
+    },
+    {
+      "id": "src/lib/onboarding/facts.ts#anyRoleHoldsACard",
+      "classification": "filtered",
+      "reason": "Counts role_cards filtered by actingShelterId(); answers false with no shelter. Writes nothing."
+    },
+    {
+      "id": "src/lib/onboarding/facts.ts#loadSetupFacts",
+      "classification": "filtered",
+      "reason": "Every read is filtered by actingShelterId() (the shelters read by its id); only done or not done is returned. Writes nothing."
+    },
+    {
+      "id": "src/lib/tags/shelter-addresses.ts#servingAddresses",
+      "classification": "filtered",
+      "reason": "Reads one shelter row and that shelter's hosts, both filtered by one shelter id (actingShelterId(), or in the proxy the id the Worker set for the host); platform_shelter_domain() answers a public hostname. Writes nothing."
+    },
+    {
+      "id": "src/lib/storage/file-sizes.ts#recordFileSize",
+      "classification": "filtered",
+      "reason": "Writes one drive_file_sizes row whose shelter_id is actingShelterId(), never a caller argument; does nothing without one."
+    },
+    {
+      "id": "src/lib/storage/file-sizes.ts#forgetFileSize",
+      "classification": "cross-shelter",
+      "reason": "Deletes the one row for a Drive file id (globally unique, the primary key) that DriveClient has just trashed or deleted; also runs from cron sweeps with no shelter in context. Reads nothing."
+    },
+    {
+      "id": "src/lib/shelter-export-store.ts#linkFiles",
+      "classification": "cross-shelter",
+      "reason": "The visitor has no login or shelter: the database function answers only the one export request whose token hash matches, so the shelter is the request row's, never the address."
+    },
+    {
+      "id": "src/lib/shelter-export-store.ts#claimLinkFile",
+      "classification": "cross-shelter",
+      "reason": "As linkFiles; the function hands out one listed file of that one request, once."
+    },
+    {
+      "id": "src/lib/shelter-export-store.ts#signExportFile",
+      "classification": "cross-shelter",
+      "reason": "Signs only a path a database function returned (the link claim, or product_admin_shelter_export_file for a product administrator at aal2); no path comes from a visitor."
+    },
+    {
+      "id": "src/app/adopt/update/actions.ts#sendWebsiteUpdate",
+      "classification": "filtered",
+      "reason": "Every read and write is pinned to actingShelterId() (#adupd): the submission row is inserted with that shelter_id, the contact the sender's email is matched against is read with .eq(\"shelter_id\", …), and the resident id the page passed is checked against the same shelter before it is stored as a hint. No acting shelter means nothing is written and the visitor is told so."
+    },
+    {
+      "id": "src/app/adopt/update/photo/route.ts#handlePost",
+      "classification": "filtered",
+      "reason": "Pinned to actingShelterId() (#adupd): the submission the photo is being added to is read with .eq(\"shelter_id\", …) as well as by id, and the file row is inserted with that shelter_id. No acting shelter means the photo is refused. It can reach no other shelter's submission even given its id."
+    },
     {
       "id": "src/app/platform/enquire/actions.ts#submitEnquiry",
       "classification": "cross-shelter",
@@ -621,6 +685,31 @@
       "id": "src/lib/google/shelter-drive-tokens.ts#checkShelterDriveTokens",
       "classification": "cross-shelter",
       "reason": "By design the 15-minute alert run checks EVERY shelter's own Google token; it reads and updates only status columns of each row by its own shelter_id, mails only that shelter's admins, and returns no secret."
+    },
+    {
+      "id": "src/app/access-requested/actions.ts#askToJoinShelter",
+      "classification": "filtered",
+      "reason": "Writes one pending row for the signed-in login (auth.getUser()) and the acting shelter, only when the login holds a role at another shelter and none here; grants nothing."
+    },
+    {
+      "id": "src/app/admin/security/actions.ts#approveJoinRequest",
+      "classification": "filtered",
+      "reason": "Reads and writes only rows of shelter_access_requests (0567) for the acting shelter (actingShelterId()), after refuseUnlessAdmin; the role comes from givableRole (shelter-scoped); the login is never deleted."
+    },
+    {
+      "id": "src/app/admin/security/actions.ts#dismissJoinRequest",
+      "classification": "filtered",
+      "reason": "Reads and writes only rows of shelter_access_requests (0567) for the acting shelter (actingShelterId()), after refuseUnlessAdmin; the role comes from givableRole (shelter-scoped); the login is never deleted."
+    },
+    {
+      "id": "src/lib/auth/join-requests.ts#listJoinRequests",
+      "classification": "filtered",
+      "reason": "Filters shelter_access_requests by the acting shelter id and returns nothing without one; called only from the Security page after requireAdminUser and the authenticator step."
+    },
+    {
+      "id": "src/lib/auth/join-requests.ts#ownJoinRequestState",
+      "classification": "filtered",
+      "reason": "Reads only the signed-in login own row for the acting shelter."
     }
   ],
   "workerSites": [

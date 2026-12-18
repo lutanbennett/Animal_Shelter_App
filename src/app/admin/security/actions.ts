@@ -891,3 +891,67 @@ export async function allowTwoStepSetup(userId: string, requestId: string | null
     return { ok: true };
   });
 }
+
+/**
+ * Approve a login's request to join THIS shelter (#rqoth t3). Asks what approving any access request asks (refuseUnlessAdmin,
+ * the same as approveAccessRequest above). The request must be pending at the acting shelter; the role is inserted by
+ * attachExistingLogin (a main role HERE only; nothing at the login's other shelter is read or touched), then the request is
+ * deleted. The row is read and deleted with the service role: shelter_access_requests has no client grant (0567).
+ */
+export async function approveJoinRequest(userId: string, roleKey: string, requestId: string | null): Promise<ActionResult> {
+  const { t, locale } = await getT();
+  return runWriteAction("security.approveJoinRequest", write(t), await claim("security.approveJoinRequest", requestId), async () => {
+    const denied = await refuseUnlessAdmin(t);
+    if (denied) return denied;
+    const shelterId = await actingShelterId();
+    if (!shelterId) return refuse(t.admin.security.errors.userNotFound);
+    const role = await givableRole(roleKey);
+    if (!role) return refuse(t.admin.security.errors.invalidRole);
+
+    const admin = createAdminClient();
+    const { data: req, error: readError } = await admin
+      .from("shelter_access_requests")
+      .select("user_id")
+      .eq("user_id", userId)
+      .eq("shelter_id", shelterId)
+      .is("declined_at", null)
+      .maybeSingle();
+    if (readError) return unexpectedFailure("security.approveJoinRequest", readError, t.common.somethingWentWrong);
+    if (!req) return refuse(t.admin.security.errors.userNotFound);
+    const { data: got, error: userError } = await admin.auth.admin.getUserById(userId);
+    if (userError || !got.user?.email) return refuse(t.admin.security.errors.userNotFound);
+
+    const done = await attachExistingLogin(admin, got.user.email, role, t, locale);
+    if (!done?.ok) return (done && "error" in done ? refuse(done.error) : unexpectedFailure("security.approveJoinRequest", "no result", t.common.somethingWentWrong));
+    const { error } = await admin.from("shelter_access_requests").delete().eq("user_id", userId).eq("shelter_id", shelterId);
+    if (error) console.error("[security.approveJoinRequest] request row not removed", error);
+    revalidateSecurity();
+    return { ok: true };
+  });
+}
+
+/**
+ * Dismiss a join request: marks it declined (who and when). It never calls deleteUser: this is a login that works at
+ * another shelter, and its account is not this shelter's to remove.
+ */
+export async function dismissJoinRequest(userId: string, requestId: string | null): Promise<ActionResult> {
+  const { t } = await getT();
+  return runWriteAction("security.dismissJoinRequest", write(t), await claim("security.dismissJoinRequest", requestId), async () => {
+    const denied = await refuseUnlessAdmin(t);
+    if (denied) return denied;
+    const shelterId = await actingShelterId();
+    if (!shelterId) return refuse(t.admin.security.errors.userNotFound);
+    const { data: { user: me } } = await (await createClient()).auth.getUser();
+    const { data, error } = await createAdminClient()
+      .from("shelter_access_requests")
+      .update({ declined_at: new Date().toISOString(), declined_by: me?.id ?? null })
+      .eq("user_id", userId)
+      .eq("shelter_id", shelterId)
+      .is("declined_at", null)
+      .select("user_id");
+    if (error) return unexpectedFailure("security.dismissJoinRequest", error, t.common.somethingWentWrong);
+    if (!data || data.length === 0) return refuse(t.admin.security.errors.userNotFound);
+    revalidateSecurity();
+    return { ok: true };
+  });
+}

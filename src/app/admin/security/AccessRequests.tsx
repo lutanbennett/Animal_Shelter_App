@@ -4,7 +4,7 @@ import { useConfirm } from "@/components/ConfirmProvider";
 import { ACTION_ICONS } from "@/components/hub-icons";
 import { ActionButton } from "@/components/ActionButton";
 import { useState, useTransition } from "react";
-import { approveAccessRequest, dismissAccessRequest } from "./actions";
+import { approveAccessRequest, dismissAccessRequest, approveJoinRequest, dismissJoinRequest } from "./actions";
 import type { ActionResult } from "@/lib/action-result";
 import { formatDateTime } from "@/lib/format";
 import { useI18n } from "@/lib/i18n/I18nProvider";
@@ -20,6 +20,8 @@ export type AccessRequest = {
   provider: string;
   createdAt: string;
   lastSignInAt: string | null;
+  /** A login that works at ANOTHER shelter and asked to join this one (#rqoth): approving adds a role here only; denying never deletes the login. */
+  join?: boolean;
 };
 
 function RequestRow({ request, roles }: { request: AccessRequest; roles: RoleOption[] }) {
@@ -36,12 +38,12 @@ function RequestRow({ request, roles }: { request: AccessRequest; roles: RoleOpt
       setError(r.chooseRole);
       return;
     }
-    run(() => send(`approve:${request.id}:${role}`, (id) => approveAccessRequest(request.id, role, id)), t.admin.security.table.failedToUpdateRole);
+    run(() => send(`approve:${request.id}:${role}`, (id) => (request.join ? approveJoinRequest : approveAccessRequest)(request.id, role, id)), t.admin.security.table.failedToUpdateRole);
   }
 
   async function deny() {
-    if (!await confirm({ body: r.denyConfirm(request.email) })) return;
-    run(() => send(`dismiss:${request.id}`, (id) => dismissAccessRequest(request.id, id)), t.admin.security.table.failedToDeleteUser);
+    if (!await confirm({ body: request.join ? r.denyJoinConfirm(request.email) : r.denyConfirm(request.email) })) return;
+    run(() => send(`dismiss:${request.id}`, (id) => (request.join ? dismissJoinRequest : dismissAccessRequest)(request.id, id)), t.admin.security.table.failedToDeleteUser);
   }
 
   /**
@@ -68,7 +70,7 @@ function RequestRow({ request, roles }: { request: AccessRequest; roles: RoleOpt
           <span className="font-medium text-foreground">{request.name ?? request.email}</span>
           {request.name && <span className="text-sm text-muted">{request.email}</span>}
           <span className="text-xs text-muted">
-            {request.provider === "google" ? r.viaGoogle : request.provider === "azure" ? r.viaMicrosoft : r.viaEmail}
+            {request.join ? r.joinAsked : request.provider === "google" ? r.viaGoogle : request.provider === "azure" ? r.viaMicrosoft : r.viaEmail}
             {" · "}
             {r.firstSeen(formatDateTime(request.createdAt, locale))}
             {request.lastSignInAt && ` · ${r.lastAttempt(formatDateTime(request.lastSignInAt, locale))}`}

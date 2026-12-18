@@ -11,6 +11,8 @@ import { createClient } from "@/lib/supabase/server";
 import { actingShelterId } from "@/lib/supabase/acting-shelter";
 import { LanguageSwitcher } from "../LanguageSwitcher";
 import { SignOutButton } from "../login/SignOutButton";
+import { AskToJoin } from "./AskToJoin";
+import { ownJoinRequestState } from "@/lib/auth/join-requests";
 
 export const metadata: Metadata = { robots: { index: false } };
 
@@ -55,10 +57,13 @@ export default async function AccessRequestedPage() {
   const elsewhere = !here && shelters.length > 0;
   const shelterEmail = content?.contact_email?.trim() || undefined;
   const a = t.accessRequested;
+  const asked = elsewhere ? await ownJoinRequestState(user.id, shelterId) : "none";
   const { title, body } = here
     ? { title: a.withdrawnTitle, body: a.withdrawnBody(shelterEmail) }
     : elsewhere
-      ? { title: a.elsewhereTitle, body: a.elsewhereBody(shelterEmail) }
+      ? asked === "pending"
+        ? { title: a.askedTitle, body: a.askedBody }
+        : { title: a.elsewhereTitle, body: a.elsewhereBody(shelterEmail) }
       : { title: a.pageTitle, body: a.body(shelterEmail) };
 
   return (
@@ -75,6 +80,7 @@ export default async function AccessRequestedPage() {
           <p className="text-center text-sm text-muted">{body}</p>
           {user.email && <p className="text-center text-sm text-muted">{a.signedInAs(user.email)}</p>}
         </div>
+        {elsewhere && asked === "none" && <AskToJoin label={a.askButton} sending={a.asking} />}
         {shelterEmail && (
           <p className="text-center text-sm">
             <a href={`mailto:${shelterEmail}`} className="font-medium text-primary hover:underline">
