@@ -29,6 +29,14 @@ export function assertSelectOnly(name, sql) {
   if (hit) throw new Error(`check "${name}": contains "${hit[0]}"`);
 }
 
+/** Tables whose pointer at an organisation is money, stock or a supplier's own detail, not a clinical record (#orgcl). A new table that names an
+ * organisation for clinical work carries clinic_flag instead of being added here. */
+export const SUPPLIER_SIDE_TABLES = [
+  "bills", "bills_inbox", "merch_order_parts", "merch_products", "merch_supplier_emails", "shelter_friends",
+  "stock_deliveries", "stock_receipts", "supplier_clinic_details", "supplier_kinds", "supplier_locations",
+];
+export const unlistedSupplierKeys = (rows) => rows.filter((x) => !x.flagged && !SUPPLIER_SIDE_TABLES.includes(x.tbl.replace(/^public\./, "")));
+
 /** Per column of the live view definition (as pg_get_viewdef deparses it): masked by text_approval, served plain, or unrecognised. */
 export function textMaskState(def) {
   const state = (guarded, plain) => (guarded.test(def) ? "masked" : plain.test(def) ? "NOT MASKED" : "UNRECOGNISED - read the definition");
@@ -816,6 +824,21 @@ export const CHECKS = {
         : `${r.outstanding} OUTSTANDING (${r.no_archive_time} with no archive time):`,
       ...r.rows.map((x) => `   ${x.code} died ${x.died ?? "unknown"}; archived ${x.archived_at ?? "NOT SET"}; summary ${x.summary ? "yes" : "NO"}; index ${x.index ? "yes" : "NO"}; placements ${x.placements}`),
     ],
+  },
+  "supplier-fk-flag": {
+    asks: "Does every foreign key to suppliers either carry clinic_flag (a clinical record, so the organisation cannot be un-ticked while it exists) or belong to a table listed as supplier-side? (#orgcl, 0563)",
+    sql: `select json_build_object('rows', coalesce(json_agg(x order by x.tbl, x.con), '[]'::json)) from (
+        select c.conrelid::regclass::text as tbl, c.conname as con,
+               exists (select 1 from pg_attribute a where a.attrelid = c.conrelid and a.attnum = any (c.conkey) and a.attname = 'clinic_flag') as flagged
+          from pg_constraint c
+         where c.contype = 'f' and c.confrelid = 'public.suppliers'::regclass) x`,
+    render: (r) => {
+      const bad = unlistedSupplierKeys(r.rows);
+      return bad.length
+        ? [`${bad.length} foreign key(s) to suppliers neither carry clinic_flag nor are on the supplier-side list:`, ...bad.map((x) => `   ${x.tbl} (${x.con})`)]
+        : [`All ${r.rows.length} foreign keys to suppliers carry clinic_flag or are supplier-side.`];
+    },
+    failed: (r) => unlistedSupplierKeys(r.rows).length > 0,
   },
   "bill-tables-counts": {
     asks: "How many rows does the database hold in premises, bill_kinds, bill_accounts, suppliers and supplier_locations? Counts only, REPORT-ONLY: it asserts no figure (nobody has measured production yet, and a guessed number would go red on its first run) and says nothing about access. Wanted before the bill upload pushes rows at production (#bbase task 7).",
