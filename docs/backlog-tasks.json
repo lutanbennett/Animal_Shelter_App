@@ -1691,9 +1691,9 @@
   },
   {
    "id": "t8",
-   "text": "Videos and reels: decide the size rule for holding them, or leave them greyed out",
-   "state": "buildable",
-   "since": "2026-12-16"
+   "text": "Videos and reels: Lutan chose 2026-12-18 to leave them greyed out while disconnected (option 1). Nothing to build",
+   "since": "2026-12-16",
+   "done": "2026-12-18"
   },
   {
    "id": "t9",
@@ -1738,9 +1738,43 @@
   },
   {
    "id": "t16",
-   "text": "Other record uploads stay greyed out while disconnected: resident photos and videos (approval, profile and Medical-folder rules), blood test, procedure and maintenance photos. Decide which to hold; videos are t8",
+   "text": "Other record uploads stay greyed out while disconnected: SIZED 2026-12-18, none is schema-free (held_files_record_owner_known allows only clinic_visit); see docs/decisions/2026-12-18-holding-more-uploads.md",
+   "since": "2026-12-18",
+   "done": "2026-12-18"
+  },
+  {
+   "id": "t17",
+   "text": "Schema PR: widen held_files_record_owner_known to the record types below and add a drain branch per type (blood_test, procedure, maintenance_job, resident_photo). One migration; needs the batch's migration slot",
    "state": "buildable",
    "since": "2026-12-18"
+  },
+  {
+   "id": "t18",
+   "text": "Hold blood test files while disconnected (needs the schema task: new owner type blood_test)",
+   "state": "buildable",
+   "since": "2026-12-18",
+   "blockedBy": "emhld.t17"
+  },
+  {
+   "id": "t19",
+   "text": "Hold procedure files while disconnected (needs the schema task: owner type procedure)",
+   "state": "buildable",
+   "since": "2026-12-18",
+   "blockedBy": "emhld.t17"
+  },
+  {
+   "id": "t20",
+   "text": "Hold maintenance job photos while disconnected (needs the schema task: owner type maintenance_job)",
+   "state": "buildable",
+   "since": "2026-12-18",
+   "blockedBy": "emhld.t17"
+  },
+  {
+   "id": "t21",
+   "text": "Hold resident photos, profile photo and Medical-folder photos while disconnected (needs the schema task; the drain must apply the approval rule and keep a held photo out of every public view until filed and approved)",
+   "state": "buildable",
+   "since": "2026-12-18",
+   "blockedBy": "emhld.t17"
   }
  ],
  "bwmrt": [
@@ -2181,17 +2215,16 @@
   {
    "id": "t1",
    "text": "Size it: which registered label tables leak, and whether the proposal path lets one shelter WRITE another's label",
-   "state": "buildable",
    "since": "2026-12-13",
-   "detail": "Read before building. label_translations() loops over translatable_labels, so the leak is every registered table, not just enclosures - list them from the live row set rather than from this item's prose. Then read propose_label() and approve/apply in 0509: it resolves a shelter with coalesce(<row's shelter_id>, current_shelter_id()), which is not the same as refusing a row that belongs to someone else. Report read and write separately: a read leak of vocabulary is embarrassing, a write would be a different severity."
+   "done": "2026-12-18",
+   "detail": "SIZED 2026-12-18 on dev (harness supabase/harness/lblsh_labels_harness.sql; check label-translations-by-shelter). READS LEAK: label_translations() is owned by postgres (BYPASSRLS), so no tenant policy runs. Asked as a card-holding login of lanna it returned 1264 rows; foreign rows came from 5 of 24 registered tables (frequency 129, residents 108, enclosures 21, roles 19, zones 8); 1 table (features) has no shelter column. WRITES DO NOT LEAK: propose_label_th/approve_label_th/set_label_th are owned by rls_definer, so RLS binds; propose on a shelter-B row returned false and wrote nothing. Separate finding: set_label_th and approve_label_th are refused for an OWN row too (rls_definer has no execute on private.labels_with), see the decision file."
   },
   {
    "id": "t2",
    "text": "Put the shelter filter inside label_translations(), the way 0522 did for the prose view",
    "state": "buildable",
    "since": "2026-12-13",
-   "blockedBy": "lblsh.t1",
-   "detail": "Keep security definer - the function needs it to read auth.users for a proposer's name - and add the tenant test to the dynamic query it builds, in shelter_scope_select's own words. Leave genuinely shelter-less platform rows alone, as 0522 did for platform_content. Do NOT re-own the function or the tables: docs/decisions/2026-12-11-translation-queue-was-every-shelters.md records why that was the wrong move for the prose half, and the same reasoning applies. A migration, so it is its own schema PR ahead of any screen work."
+   "detail": "SPEC (from t1): add to the dynamic query in label_translations(): `and (x.shelter_id is null or x.shelter_id = public.current_shelter_id() or public.is_trusted_caller())`, applied to every registered table that has a shelter_id column (use information_schema, features has none and stays unfiltered). Also join label_sources and label_drafts on shelter as well as row_id if their shelter_id column exists (site_content ids repeat across shelters). Shelter-less rows stay visible, as 0522 did for platform_content. Keep security definer and the postgres owner (do not re-own: docs/decisions/2026-12-11-translation-queue-was-every-shelters.md); add the object to tenancy-catalogue ALLOWED if the check asks. label_translations_for(text) (0512) is NOT the leaking one: it is owned by rls_definer and fails outright for any caller (permission denied for table users, measured on dev), and no src file calls it; leave it, or fix its owner when a screen needs it. Also decide the labels_with execute grant (decision file 2026-12-18-label-translations-leak-sized.md). A migration, its own schema PR."
   },
   {
    "id": "t3",
@@ -2199,7 +2232,7 @@
    "state": "buildable",
    "since": "2026-12-13",
    "blockedBy": "lblsh.t2",
-   "detail": "The prose half's proof is the model: a named read-only check in scripts/lib/readonly-checks.mjs printing counts only - no label text, no row ids - and Lutan pressing once on lannacareforanimals.org. Note that the fault is fixed by the MIGRATION alone, as 0522 was: the screen reads the function, so the Sample rows stop being listed as soon as the database has it, without waiting on a Worker deploy. Write the check to ask whether the function still returns a foreign shelter's label, NOT whether foreign labels exist - trsav.t11 records why the other way round makes a check that fails forever."
+   "detail": "The prose half's proof is the model: a named read-only check in scripts/lib/readonly-checks.mjs printing counts only - no label text, no row ids - and Lutan pressing once on lannacareforanimals.org. Note that the fault is fixed by the MIGRATION alone, as 0522 was: the screen reads the function, so the Sample rows stop being listed as soon as the database has it, without waiting on a Worker deploy. Write the check to ask whether the function still returns a foreign shelter's label, NOT whether foreign labels exist - trsav.t11 records why the other way round makes a check that fails forever. The check EXISTS since t1: node scripts/check-production.mjs label-translations-by-shelter [--env test]; it reports the fault today. What remains is the migration (t2) and the production press."
   }
  ],
  "nodoc": [
@@ -2654,8 +2687,8 @@
   {
    "id": "t13",
    "since": "2026-12-18",
-   "text": "Record the names money is paid to, so a slip's payee can reach the shop the bill names - and let the list build itself from confirmations",
-   "detail": "FOUND BY THE FIRST PASS, 2026-12-18, and it is the one thing that stops t6's vendor rung working at all. A slip's payee is the LEGAL COMPANY; a bill's supplier is the SHOP. The slip read 'CP AXTRA PUBLIC CO., LTD.', which is Makro, and the bills call it 'Makro - Mae Hia (00044)' across 49 bills. Not one word in common, so no string comparison will ever join them, and they are genuinely the same supplier. LUTAN ASKED WHETHER THE SUPPLIER TABLE SHOULD CARRY THE TRADING NAME, 2026-12-18. IT ALREADY DOES: suppliers.name (0335) IS the trading name. WHAT IS MISSING IS THE NAME THE MONEY IS PAID TO. A SINGLE COLUMN IS NOT ENOUGH, for three reasons each seen in the same five slips: (1) ONE SUPPLIER IS PAID UNDER SEVERAL NAMES - a branch, a second bank, PromptPay against transfer, and sometimes a PERSON rather than a company (a 500.00 payment for grass cutting went to an individual's own account), so one column means choosing one name and losing the rest; (2) ONE COMPANY COVERS SEVERAL SHOPS - CP Axtra owns both Makro and Lotus's, so the name cannot point at one supplier row, though that is harmless because it narrows to a few candidates and amount plus date picks one; (3) A GATEWAY POINTS AT NO SUPPLIER AT ALL - 2c2p processes for many merchants, so if it is ever recorded as Big C's bank name then EVERY 2c2p payment matches Big C and reads as proof. A payee name must therefore be able to say 'this is a processor, read the note instead', which a trading-name column cannot express. SO THE SHAPE: a small table of names money is paid to, each either pointing at a supplier or marked as a processor. CARRIES A MIGRATION, so it lands as its own schema PR per CLAUDE.md, and only one migration-carrying stream is ever planned in a batch. THE PART WORTH GETTING RIGHT AND IT COSTS NOTHING EXTRA: do not ask the Director to fill the list in. BUILD IT FROM THE CONFIRMATIONS - when a person confirms a slip against a bill, record that payee string against that supplier, so the second Makro slip matches by itself. Seventy suppliers is a short list and it fills itself within a few weeks of ordinary use instead of becoming another spreadsheet exercise. That is also the document-first shape (docs/decisions/2026-12-14-document-first.md): the system learns the mapping from what a person confirms rather than needing it typed up front, and it records whether a mapping was typed or learned so a later re-run cannot overwrite a person's own edit.",
+   "text": "One list of the names a supplier is known by, so a payee name, a misspelling and a clinic's own name all resolve to the same shop - the database holds no such list today",
+   "detail": "FOUND BY THE FIRST PASS, 2026-12-18, and it is the one thing that stops t6's vendor rung working at all. A slip's payee is the LEGAL COMPANY; a bill's supplier is the SHOP. The slip read 'CP AXTRA PUBLIC CO., LTD.', which is Makro, and the bills call it 'Makro - Mae Hia (00044)' across 49 bills. Not one word in common, so no string comparison will ever join them, and they are genuinely the same supplier. LUTAN ASKED WHETHER THE SUPPLIER TABLE SHOULD CARRY THE TRADING NAME, 2026-12-18. IT ALREADY DOES: suppliers.name (0335) IS the trading name. WHAT IS MISSING IS THE NAME THE MONEY IS PAID TO. A SINGLE COLUMN IS NOT ENOUGH, for three reasons each seen in the same five slips: (1) ONE SUPPLIER IS PAID UNDER SEVERAL NAMES - a branch, a second bank, PromptPay against transfer, and sometimes a PERSON rather than a company (a 500.00 payment for grass cutting went to an individual's own account), so one column means choosing one name and losing the rest; (2) ONE COMPANY COVERS SEVERAL SHOPS - CP Axtra owns both Makro and Lotus's, so the name cannot point at one supplier row, though that is harmless because it narrows to a few candidates and amount plus date picks one; (3) A GATEWAY POINTS AT NO SUPPLIER AT ALL - 2c2p processes for many merchants, so if it is ever recorded as Big C's bank name then EVERY 2c2p payment matches Big C and reads as proof. A payee name must therefore be able to say 'this is a processor, read the note instead', which a trading-name column cannot express. SO THE SHAPE: a small table of names money is paid to, each either pointing at a supplier or marked as a processor. CARRIES A MIGRATION, so it lands as its own schema PR per CLAUDE.md, and only one migration-carrying stream is ever planned in a batch. THE PART WORTH GETTING RIGHT AND IT COSTS NOTHING EXTRA: do not ask the Director to fill the list in. BUILD IT FROM THE CONFIRMATIONS - when a person confirms a slip against a bill, record that payee string against that supplier, so the second Makro slip matches by itself. Seventy suppliers is a short list and it fills itself within a few weeks of ordinary use instead of becoming another spreadsheet exercise. That is also the document-first shape (docs/decisions/2026-12-14-document-first.md): the system learns the mapping from what a person confirms rather than needing it typed up front, and it records whether a mapping was typed or learned so a later re-run cannot overwrite a person's own edit. WIDENED 2026-12-18, LUTAN ASKING WHETHER THE SAME MAPPING TABLE SHOULD SERVE 'other tables like supplier name where they come in different formats / spelling (refer upload table where we have had to translate a number of values into a vendor name)'. HE IS RIGHT, AND THE ANSWER IS THAT THE DATABASE HOLDS NO NAME MAPPING AT ALL. Every translation we have ever made lives in an import CSV under .local/ - the converter's supplier map (readSupplierMap in scripts/bills-import-convert.mjs: 'location text as written' -> supplier name + location, about seventy rows the Director and the streams worked out by hand) - and it is thrown away after the load, so the next file starts from nothing. grep -rn alias supabase/migrations/ finds no alias table and no alias column; residents.other_names (0003) is free text, which cannot resolve an incoming string. THE SAME FAULT HAS NOW BEEN PAID FOR THREE TIMES, in three different shapes, which is why it should be one list and not three fixes: (1) #bbase t39 - FOUR supplier names in the import map did not exist on production and would have REJECTED their rows, differing only by a space: Namping against 'Nam Ping', PetMart against 'Pet Mart'; the import matches by exact string equality (#bbase's own title) so a space is a rejection. (2) #orgcl, measured on production 2026-12-12 - of SIX clinics only ONE matches its supplier's spelling exactly, the rest differing by Centre/Center, Clinic/Hospital and two that drop a word; an automatic match would have paired one in six. (3) this task's own case - the payee is the legal company (CP AXTRA PUBLIC CO., LTD.) and the bill names the shop (Makro - Mae Hia (00044)), with not one word in common. THE SHAPE RECOMMENDED, and the recommendation includes what NOT to build: ONE table of the names a supplier is known by - the text, the supplier it means (NULLABLE), what kind of name it is (legal, trading, branch label, as-written-on-an-import, payment processor) and who confirmed it when. NOT a generic alias table serving any record in the system: the matching rules differ by subject, and a generic one invites a resident's name and a supplier's name to be resolved by the same rule. The NULLABLE supplier is the row that earns the table: a processor like 2c2p points at NO supplier on purpose, and without it every 2c2p payment would match whichever shop was first recorded under its name and read as proof. WHAT IT BUYS BEYOND THIS TASK, and each is work somebody has already done by hand: the next import ASKS the list instead of rejecting the row (#bbase); the clinic-to-supplier join stops being a string comparison (#orgcl); and the seventy translations in the converter map stop being disposable - they are the list's first rows, loaded in, not retyped. IT FILLS ITSELF: every match a person confirms writes a row, which is the document-first rule in CLAUDE.md ('record whether a value was typed or extracted') applied to names. CARRIES A MIGRATION, so its own schema PR, and only one migration-carrying stream per batch.",
    "done": "2026-12-18"
   },
   {
