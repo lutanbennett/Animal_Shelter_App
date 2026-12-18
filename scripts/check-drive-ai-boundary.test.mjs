@@ -44,20 +44,24 @@ test("a skill that reads a local copy passes", () => {
   assert.equal(result.status, 0, result.stderr);
 });
 
+const allowed = {
+  "a skill reading through the Drive connector": [".claude/skills/load/SKILL.md", "Read each file with the Drive connector's `read_file_content`.\n"],
+  "a skill reading the Pi mirror": [".claude/skills/load/SKILL.md", "Open the copy under lanna-mirror.\n"],
+  "a model call reading the mirror": ["scripts/read-bills.mjs", 'const dir = process.env.MIRROR_DEST;\nawait fetch("http://localhost:11434/api/chat");\n'],
+  "a suggest function taking a Drive id": ["src/lib/uploads/s.ts", "export function suggestType(driveFileId: string) {}\n"],
+};
+for (const [name, [file, text]] of Object.entries(allowed)) {
+  test(`passes: ${name}`, () => {
+    const result = run({ [file]: text });
+    assert.equal(result.status, 0, result.stderr);
+  });
+}
+
 const violations = {
-  "a skill reading a report through the Drive connector": [
-    ".claude/skills/load/SKILL.md",
-    "Read each file with the Drive connector's `read_file_content`.\n",
-  ],
-  "a skill naming a connector tool by its full name": [
-    ".claude/skills/load/references/more.md",
-    "Call mcp__0a1b__download_file_content on it.\n",
-  ],
   "a skill fetching from the Drive REST API": [
     ".claude/skills/load/SKILL.md",
     "curl https://www.googleapis.com/drive/v3/files/ID\n",
   ],
-  "a skill reading the Pi mirror": [".claude/skills/load/SKILL.md", "Open the copy under lanna-mirror.\n"],
   "the assistant importing Drive": ["src/lib/assistant/files.ts", 'import { getDriveClient } from "@/lib/google/drive";\n'],
   "the assistant reaching Drive through a helper": [
     "src/lib/assistant/files.ts",
@@ -66,10 +70,6 @@ const violations = {
   "extraction downloading from Drive": [
     "scripts/extract-invoices.mjs",
     "await fetch(`https://www.googleapis.com/drive/v3/files/${id}?alt=media`);\n",
-  ],
-  "a model call reading the mirror": [
-    "scripts/read-bills.mjs",
-    'const dir = process.env.MIRROR_DEST;\nawait fetch("http://localhost:11434/api/chat");\n',
   ],
 };
 

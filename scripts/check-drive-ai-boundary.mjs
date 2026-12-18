@@ -1,16 +1,15 @@
-// The assistant never fetches, lists or opens Drive files, and nothing that calls a model or extracts from a file
-// reads from Drive or from the Pi's mirror of it (#wsadd, docs/decisions/2026-12-08-drive-ai-terms-rules.md).
+// RELAXED 2026-12-18 (docs/decisions/2026-12-18-drive-ai-rules-relaxed.md): a model MAY read a shelter's own stored files, from its own
+// Drive through a Google MCP (the Drive connector) or from the Pi mirror. What stays guarded is Addendum item 1: a tool that is or is driven by
+// an AI model must reach Workspace through a Google MCP, so our own code that calls a model, extracts, or is the assistant must not call the Drive API.
 //
 // ROOTS: the assistant's folders, any file that calls a model, and any file with "extract" in its path. Each root's
-// imports are followed; reaching a Drive or mirror reader, by import or by literal URL/path, fails.
+// imports are followed; reaching a Drive API reader, by import or by literal Drive URL, fails. The mirror is no longer guarded.
 // ONE EXCEPTION, by edge and not by module: the assistant's death write runs the same deceased archive as the page
 // does, after a person confirms. Nothing from it reaches the model. Do not add another without a decision file.
 //
-// SKILLS: a skill is instructions to an AI session, so no file under .claude/skills/ may name a Drive connector tool,
-// a Drive REST URL or the mirror. There is no comment stripping there: say what not to do without the tool's name.
+// SKILLS: a skill may use the Drive connector (a Google MCP) and the mirror, but may not name a Drive REST URL (item 1).
 //
 //   node scripts/check-drive-ai-boundary.mjs
-
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join, posix } from "node:path";
@@ -18,16 +17,9 @@ import { join, posix } from "node:path";
 const ASSISTANT = /^src\/(app|lib|components)\/assistant\//;
 const EXTRACTION = /extract/i;
 const MODEL_CALL = /chat\/completions|\/api\/(chat|generate)\b|:11434\b|(from\s*|import\s*\(\s*)["'][^"']*\/llm(-openai)?(\.ts)?["']/;
-const READERS = /^(src\/lib\/google\/drive\.ts|src\/lib\/photos\/serve-photo\.ts|src\/lib\/mirror-read\.ts|scripts\/pi\/drive-[a-z-]+\.mjs)$/;
-const LITERALS = /googleapis\.com\/(upload\/)?drive|alt=media|MIRROR_DEST|lanna-mirror/;
-const CONNECTOR_TOOLS =
-  /(?<![a-z0-9])(read_file_content|download_file_content|search_files|list_recent_files|list_file_revisions|get_file_metadata|get_file_permissions|list_shared_drives|get_shared_drive_metadata|copy_file|create_file|update_file|trash_file|share_file)(?![a-z0-9_])/;
+const READERS = /^(src\/lib\/google\/drive\.ts|src\/lib\/photos\/serve-photo\.ts|scripts\/pi\/drive-[a-z-]+\.mjs)$/;
+const LITERALS = /googleapis\.com\/(upload\/)?drive|alt=media/;
 const ALLOWED_EDGES = new Set(["src/app/assistant/actions.ts -> src/lib/archive/archive-deceased-resident.ts"]);
-// ORDER (2026-12-09): a function that suggests or extracts must take the arrival copy, never a Drive file id; and no file may
-// name both the Pi arrival folder and the mirror, so no reader can reach both. By hand: what a caller passes in.
-const DRIVE_ID_INTO_MODEL = /\b(suggest|extract|classify|guess)\w*\s*\(\s*_?\w*(driveFileId|drive_file_id|fileId)\b/i;
-const ARRIVAL = /ARRIVAL_DIR|lanna-arrival/;
-const MIRROR = /MIRROR_DEST|lanna-mirror/;
 const SELF = "scripts/check-drive-ai-boundary.mjs";
 
 const root = execFileSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim();
@@ -75,7 +67,7 @@ for (const start of roots) {
   while (queue.length) {
     const chain = queue.shift();
     const file = chain.at(-1);
-    const found = READERS.test(file) ? "a Drive or mirror reader" : code(file).match(LITERALS)?.[0];
+    const found = READERS.test(file) ? "a Drive API reader" : code(file).match(LITERALS)?.[0];
     if (found) {
       bad.push(`${chain.join(" -> ")}  [${found}]`);
       break;
@@ -86,12 +78,6 @@ for (const start of roots) {
       queue.push([...chain, next]);
     }
   }
-}
-
-for (const f of files) {
-  const c = code(f);
-  if (DRIVE_ID_INTO_MODEL.test(c)) bad.push(`${f}  [a suggest/extract function takes a Drive file id: it must take the arrival copy]`);
-  if (ARRIVAL.test(c) && MIRROR.test(c)) bad.push(`${f}  [names both the Pi arrival folder and the Drive mirror]`);
 }
 
 const skills = execFileSync("git", ["ls-files", "-z", ".claude/skills"], { cwd: root, encoding: "utf8" })
@@ -105,18 +91,18 @@ for (const file of skills) {
     if (error.code !== "ENOENT") throw error;
     continue;
   }
-  const found = text.match(CONNECTOR_TOOLS)?.[0] ?? text.match(LITERALS)?.[0];
-  if (found) bad.push(`${file}  [a skill sends a session to Drive or the mirror: ${found}]`);
+  const found = text.match(LITERALS)?.[0];
+  if (found) bad.push(`${file}  [a skill calls the Drive REST API, not a Google MCP: ${found}]`);
 }
 
 if (!roots.some((f) => ASSISTANT.test(f))) bad.push("no assistant files found: if the assistant moved, move ASSISTANT in this check with it");
 
 if (bad.length) {
-  console.error(`FAIL  ${bad.length} path(s) let the assistant, a model call, extraction or a skill reach Drive or the Pi mirror:`);
+  console.error(`FAIL  ${bad.length} path(s) let the assistant, a model call, extraction or a skill call the Drive API:`);
   for (const b of bad) console.error(`  ${b}`);
-  console.error("Extract from the locally staged bytes, before the original goes to Drive.");
-  console.error("Why: docs/decisions/2026-12-08-drive-ai-terms-rules.md");
+  console.error("Reach Drive through a Google MCP (the Drive connector), or read the shelter's own copy.");
+  console.error("Why: docs/decisions/2026-12-18-drive-ai-rules-relaxed.md");
   process.exitCode = 1;
 } else {
-  console.log(`drive-ai-boundary: ${roots.length} assistant, model-calling and extraction files and ${skills.length} skill file(s), none reaches Drive or the mirror`);
+  console.log(`drive-ai-boundary: ${roots.length} assistant, model-calling and extraction files and ${skills.length} skill file(s), none calls the Drive API`);
 }
