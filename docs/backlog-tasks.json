@@ -1932,8 +1932,7 @@
   {
    "id": "t6",
    "text": "Make it repeatable and write the runbook: the console press is the one step, say how often to press it. ALSO MAKE A FAILED RUN RESUMABLE (Lutan agreed 2026-12-15): a failed run is finished, so Start copies all 129 tables again; add a continue-failed-run press that reuses the run recorded done tables. Needs the copy to be safe to repeat per table first",
-   "state": "buildable",
-   "since": "2026-12-12"
+   "done": "2026-12-18"
   },
   {
    "id": "t7",
