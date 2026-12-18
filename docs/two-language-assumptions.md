@@ -8,7 +8,7 @@ Recommendation: `docs/decisions/2026-12-08-two-language-assumptions.md`.
 | kind | lines |
 |---|---|
 | pair (schema columns, not lines) | 42 |
-| code | 1341 |
+| code | 1344 |
 | incidental | 213 |
 | form | 62 |
 
@@ -16,7 +16,7 @@ Recommendation: `docs/decisions/2026-12-08-two-language-assumptions.md`.
 
 | kind: shape | lines |
 |---|---|
-| code: reads or writes a Thai field | 1086 |
+| code: reads or writes a Thai field | 1089 |
 | code: two-language type, list or literal | 133 |
 | incidental: test | 133 |
 | code: binary choice | 122 |
@@ -289,6 +289,7 @@ Recommendation: `docs/decisions/2026-12-08-two-language-assumptions.md`.
 - `src/lib/archive/resident-index-html.ts` (3): reads or writes a Thai field; lines 248, 249, 329
 - `src/lib/archive/resident-summary-pdf.tsx` (3): reads or writes a Thai field; lines 311, 312, 370
 - `src/lib/assistant/text.ts` (3): reads or writes a Thai field; lines 71, 108, 112
+- `src/lib/bills/vet-costs.ts` (3): reads or writes a Thai field; lines 65, 67, 85
 - `src/lib/clinics/calendar-import.ts` (3): reads or writes a Thai field; lines 51, 58, 68
 - `src/lib/diets/recipes.ts` (3): reads or writes a Thai field; lines 81, 82, 101
 - `src/lib/enclosures/names.ts` (3): reads or writes a Thai field, binary choice; lines 17, 19, 20

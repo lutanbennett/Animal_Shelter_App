@@ -688,6 +688,15 @@ export const ROUTES: readonly RouteEntry[] = [
     menu: false,
   },
   {
+    // Veterinary care billed per animal over a date range (#orgcl t6). Read only; the bill_lines read asks bills.all.
+    path: "/bills/vet-costs",
+    activity: "bills.all",
+    icon: Receipt,
+    label: (t) => t.nav.billsVetCosts,
+    device: "any",
+    menu: false,
+  },
+  {
     // The one bill screen (#bdsln): enter and list every bill, on the Bills activity.
     path: "/bills/list",
     activity: "bills.all",

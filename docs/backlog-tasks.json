@@ -2087,6 +2087,7 @@
   },
   {
    "id": "t6",
+   "done": "2026-12-18",
    "text": "A cost-per-animal report over a date range, built on the bill lines: VET COSTS ONLY (not medicine, which is bulk), and labelled as veterinary care rather than what the animal cost - for sponsors and long-term medical cases",
    "state": "buildable",
    "since": "2026-12-12",
@@ -2114,6 +2115,7 @@
   },
   {
    "id": "t10",
+   "done": "2026-12-18",
    "text": "The runbook does not name the pairing step that stopped release 0.58.0 - give it a line",
    "state": "buildable",
    "since": "2026-12-18",
