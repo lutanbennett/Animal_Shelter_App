@@ -2711,8 +2711,8 @@
   {
    "id": "t15",
    "state": "buildable",
-   "since": "2026-12-18",
-   "text": "Where a person confirms a slip against a bill, insert the slip payee string into supplier_payees (source learned, bill supplier), insert only and never update a typed row; none exists today, so it follows the confirm step of t14. CARD QUESTION 2026-12-18 (docs/decisions/2026-12-18-payment-slip-queue.md): confirm asks bills.all but supplier_payees is written by suppliers.directory only; three options there, recommended: offer the remember step only to a holder of suppliers.directory"
+   "since": "2026-12-19",
+   "text": "Where a person confirms a slip against a bill, offer a 'remember this name' step ONLY to a holder of suppliers.directory; on their yes, insert the slip payee into supplier_payees (source learned, bill supplier), insert only, never update a typed row. CARD QUESTION ANSWERED by Lutan 2026-12-19: 'I'll go with your recommendation' (offer it only to suppliers.directory holders; a confirmer without that card attaches the slip and is not offered the step). Nothing left to decide; buildable now."
   },
   {
    "id": "t14",
