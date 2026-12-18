@@ -345,7 +345,7 @@
   },
   {
    "id": "t14",
-   "text": "When the Mac mini is bought: a STAGING AREA on it for documents as they are loaded in - a new document lands on the Mac mini, the model reads it there, then it is moved into the shelter's Google Drive and removed from the Mac mini. NOT a full working copy: the Mac mini has 256 GB (Lutan, 2026-12-18), so only documents in flight are held. Drive stays the only lasting copy. For speed (the document sits next to the model), not compliance (the Drive-and-AI rules were relaxed 2026-12-18, #wsadd t6). A ONE-OFF BULK RE-READ IS ALLOWED (Lutan, 2026-12-18): transfer a batch of filed documents from Drive to the Mac mini, read them, then remove them, in batches that fit the disk. What is never allowed is holding every document as a standing clone.",
+   "text": "When the Mac mini is bought: a STAGING AREA on it for documents as they are loaded in - a new document lands on the Mac mini, the model reads it there, then it is moved into the shelter's Google Drive and removed from the Mac mini. NOT a full working copy: the Mac mini has 256 GB (Lutan, 2026-12-18), so only documents in flight are held. Drive stays the only lasting copy. For speed (the document sits next to the model), not compliance (the Drive-and-AI rules were relaxed 2026-12-18, #wsadd t6). A ONE-OFF BULK RE-READ IS ALLOWED (Lutan, 2026-12-18): transfer a batch of filed documents from Drive to the Mac mini, read them, then remove them, in batches that fit the disk. What is never allowed is holding every document as a standing clone. FOR A LARGE READ, LUTAN WOULD POINT THE MODEL AT THE PI'S MIRROR OF THE DRIVE (2026-12-18), which already holds every shelter's tree; the Mac mini batch transfer is for when that is not used.",
    "state": "purchasing",
    "since": "2026-12-18"
   }
@@ -405,7 +405,7 @@
   },
   {
    "id": "t10",
-   "text": "Relax the three Drive-and-AI rules and the drive-ai-boundary check to match t6's answer: a model may read a shelter's stored files from that shelter's own Drive. Keep anything the Google texts do require (the access path for AI-driven calls, item 1; the closed-shelter retention of t5).",
+   "text": "Relax the three Drive-and-AI rules and the drive-ai-boundary check to match t6's answer: a model may read a shelter's stored files from that shelter's own Drive. Keep anything the Google texts do require (the access path for AI-driven calls, item 1; the closed-shelter retention of t5). LUTAN, 2026-12-18: for reading many documents he would point the model at the Pi's mirror, so the mirror ban must not be kept by default; keep it only if the Google texts require it (the mirror's data came through the Drive API), and say which clause.",
    "state": "buildable",
    "since": "2026-12-18"
   }
