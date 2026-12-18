@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useConfirm } from "@/components/ConfirmProvider";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { useWriteCall } from "@/lib/use-write-form";
-import { cancelUatRefresh, startUatRefresh } from "./actions";
+import { cancelUatRefresh, continueUatRefresh, startUatRefresh } from "./actions";
 
 export type RefreshRun = {
   id: string;
@@ -52,6 +52,7 @@ export function UatRefreshPanel({ runs, tables, totalTables, canWrite, isProduct
   const [pending, startTransition] = useTransition();
   const startCall = useWriteCall();
   const cancelCall = useWriteCall();
+  const continueCall = useWriteCall();
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [latest, ...earlier] = runs;
   const live = latest && (latest.state === "queued" || latest.state === "running") ? latest : null;
@@ -60,6 +61,14 @@ export function UatRefreshPanel({ runs, tables, totalTables, canWrite, isProduct
     if (!(await confirm({ body: u.startConfirm }))) return;
     startTransition(async () => {
       const result = await startCall((id) => startUatRefresh(id));
+      setMsg(result.ok ? { ok: true, text: u.started } : { ok: false, text: result.error ?? t.common.somethingWentWrong });
+      router.refresh();
+    });
+  }
+  async function resume() {
+    if (!(await confirm({ body: u.continueConfirm }))) return;
+    startTransition(async () => {
+      const result = await continueCall((id) => continueUatRefresh(id));
       setMsg(result.ok ? { ok: true, text: u.started } : { ok: false, text: result.error ?? t.common.somethingWentWrong });
       router.refresh();
     });
@@ -89,6 +98,11 @@ export function UatRefreshPanel({ runs, tables, totalTables, canWrite, isProduct
           {!live && (
             <button type="button" className={primary} disabled={pending} onClick={start}>
               {u.start}
+            </button>
+          )}
+          {!live && latest?.state === "failed" && (
+            <button type="button" className={primary} disabled={pending} onClick={resume} data-action="continue-refresh">
+              {u.continue}
             </button>
           )}
           {live && (
