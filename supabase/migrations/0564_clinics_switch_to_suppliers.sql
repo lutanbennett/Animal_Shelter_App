@@ -19,6 +19,14 @@ alter table public.clinic_id_map enable row level security;
 revoke all on public.clinic_id_map from public, anon, authenticated;
 grant select, insert, update, delete on public.clinic_id_map to service_role;
 
+-- The convention every RLS table follows (0375): the rls_definer role only, no login.
+do $$ begin
+  if exists (select 1 from pg_roles where rolname = 'rls_definer') then
+    drop policy if exists definer_all on public.clinic_id_map;
+    create policy definer_all on public.clinic_id_map for all to rls_definer using (true) with check (true);
+  end if;
+end $$;
+
 -- supplier_clinic_details.name: a copy of suppliers.name, so the label registry (which reads `name` and `labels` from
 -- the registered table) can register the sub table where name_th and labels live. Kept by the triggers below.
 alter table public.supplier_clinic_details add column if not exists name text;

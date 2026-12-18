@@ -206,6 +206,9 @@ const th: Dictionary = {
     "merge.blood_test_type_not_allowed": () => "สิทธิ์ของคุณไม่รวมการลบประเภทการตรวจเลือดที่ซ้ำกัน",
     // UNREVIEWED Thai (not yet read by a human, #y1dqu): the fourteen group 9 refusals (0365).
     "merge.doctors_not_allowed": () => "สิทธิ์ของคุณไม่รวมการรวมข้อมูลสัตวแพทย์",
+    "suppliers.column_not_allowed": () => "สิทธิ์ของคุณไม่รวมการแก้ไขข้อมูลส่วนนั้นของผู้จำหน่าย",
+    "clinics.remove_not_allowed": () => "สิทธิ์ของคุณไม่รวมการนำคลินิกออก",
+    "clinics.not_found": () => "ไม่พบคลินิกนี้แล้ว กรุณาโหลดหน้าใหม่",
     "merge.doctors_not_found": () => "ไม่พบสัตวแพทย์รายนี้ โปรดโหลดหน้าใหม่แล้วลองอีกครั้ง",
     "merge.doctors_both_have_logins": () => "สัตวแพทย์ทั้งสองรายมีบัญชีเข้าสู่ระบบ จึงรวมข้อมูลกันไม่ได้",
     "merge.doctors_login_admin_only": () => "เฉพาะผู้ดูแลระบบเท่านั้นที่รวมข้อมูลสัตวแพทย์ที่มีบัญชีเข้าสู่ระบบได้",

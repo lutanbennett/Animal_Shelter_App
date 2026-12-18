@@ -222,6 +222,9 @@ const en = {
     "merge.blood_test_type_not_allowed": () => "Your access does not include removing a duplicate blood test type.",
     // #3nuwy group 9: merge_doctors (0365). Its two "not allowed" raises share one key.
     "merge.doctors_not_allowed": () => "Your access does not include merging doctors.",
+    "suppliers.column_not_allowed": () => "Your access does not include changing that detail of a supplier.",
+    "clinics.remove_not_allowed": () => "Your access does not include removing clinics.",
+    "clinics.not_found": () => "That clinic is not there any more. Reload the page.",
     "merge.doctors_not_found": () => "That doctor was not found. Reload the page and try again.",
     "merge.doctors_both_have_logins": () => "Both of these doctors have a login, so they cannot be merged.",
     "merge.doctors_login_admin_only": () => "Only an administrator can merge a doctor who has a login.",
