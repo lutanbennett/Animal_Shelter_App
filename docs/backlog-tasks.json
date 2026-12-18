@@ -3016,23 +3016,23 @@
    "text": "Confirm the finding against PRODUCTION's live view before anything is built: is the text_approval mask really gone there?",
    "state": "buildable",
    "since": "2026-12-16",
-   "detail": "The finding above is read from migration files, which is a claim about what should be live, not a reading of what is. Ask production for the view's definition (a read-only check in scripts/lib/readonly-checks.mjs is the right home, alongside the others), and count the residents with text_approval = 'private_only' so the size is a number rather than an adjective. If the mask IS present on production, the files and the database disagree and THAT is the finding instead - a bigger one. Do not fix anything before this answers. CHECK BUILT 2026-12-17: tapvw-text-mask in scripts/lib/readonly-checks.mjs (node scripts/check-production.mjs tapvw-text-mask); not yet run on production, so this task stays open."
+   "detail": "The finding above is read from migration files, which is a claim about what should be live, not a reading of what is. Ask production for the view's definition (a read-only check in scripts/lib/readonly-checks.mjs is the right home, alongside the others), and count the residents with text_approval = 'private_only' so the size is a number rather than an adjective. If the mask IS present on production, the files and the database disagree and THAT is the finding instead - a bigger one. Do not fix anything before this answers. CHECK BUILT 2026-12-17: tapvw-text-mask in scripts/lib/readonly-checks.mjs (node scripts/check-production.mjs tapvw-text-mask); not yet run on production, so this task stays open.",
+   "done": "2026-12-18"
   },
   {
    "id": "t2",
    "text": "Restore the mask in a new migration if t1 confirms it, and cover it so a later view rewrite cannot drop it again.",
    "state": "buildable",
    "since": "2026-12-16",
-   "blockedBy": "tapvw.t1",
-   "detail": "The mechanism of the loss is worth fixing as well as the symptom: 0391 restated an OLDER definition 'column for column' in good faith while scoping the view by shelter, and carried the regression into 0512. A view rewritten from an earlier copy will lose any guard added in between, silently, every time. Cheapest guard: a check that asks the live view whether a private_only resident's bio comes back, run with the other production checks, so the next restatement is caught on the day it ships rather than months later."
+   "detail": "The mechanism of the loss is worth fixing as well as the symptom: 0391 restated an OLDER definition 'column for column' in good faith while scoping the view by shelter, and carried the regression into 0512. A view rewritten from an earlier copy will lose any guard added in between, silently, every time. Cheapest guard: a check that asks the live view whether a private_only resident's bio comes back, run with the other production checks, so the next restatement is caught on the day it ships rather than months later.",
+   "done": "2026-12-18"
   },
   {
    "id": "t3",
    "text": "Then do the review he actually asked for: walk the tap page field by field and say which are fit for a stranger.",
    "state": "buildable",
    "since": "2026-12-16",
-   "blockedBy": "tapvw.t1",
-   "detail": "The view hands the page: resident_code, name, thai_name, species, breed, sex, size, colour, is_desexed, estimated_age_years, age_estimated_on, intake_date, bio, temperament_notes, the profile photo (already gated on approval = public_ok and a non-medical folder), is_public_visible and the current status. Ask of each one what a stranger standing at a kennel should see - intake_date and is_desexed are the kind of thing that is obviously fine until somebody thinks about it, and current_status tells a visitor the animal is dead. Drive the page signed OUT with the browser rather than reasoning from the view, because the page may show less than the view allows, and the gap between the two is itself worth recording."
+   "detail": "The view hands the page: resident_code, name, thai_name, species, breed, sex, size, colour, is_desexed, estimated_age_years, age_estimated_on, intake_date, bio, temperament_notes, the profile photo (already gated on approval = public_ok and a non-medical folder), is_public_visible and the current status. Ask of each one what a stranger standing at a kennel should see - intake_date and is_desexed are the kind of thing that is obviously fine until somebody thinks about it, and current_status tells a visitor the animal is dead. Drive the page signed OUT with the browser rather than reasoning from the view, because the page may show less than the view allows, and the gap between the two is itself worth recording. REVIEWED 2026-12-18 on the code (not driven): see docs/decisions/2026-12-18-tapvw-mask-and-tap-page-review.md; nothing plainly wrong beyond the mask; four field questions with recommendations remain."
   },
   {
    "id": "t4",
