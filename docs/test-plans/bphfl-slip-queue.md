@@ -9,7 +9,7 @@
 | PR | this PR |
 | Tested by / date | Claude / 2026-12-18 |
 | Carries a migration? | no (0574 and 0575 shipped in #2514) |
-| Tested at SHA | f46ea42f0 |
+| Tested at SHA | 5c9f80af9 |
 
 ## 1. Scope and risk
 
@@ -38,7 +38,7 @@ indistinguishable from one that passed.
 - [x] `node scripts/gates.mjs` closing lines, from my run:
 
 ```
-gates: typecheck=GT lint=GL test=GE build=GB
+gates: typecheck=0 lint=0 test=0 build=0
 ```
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
 
