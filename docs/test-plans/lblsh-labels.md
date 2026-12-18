@@ -12,12 +12,12 @@ it. Everything outside those comments is judged.
 |---|---|
 | Feature | lblsh-labels: size the label leak |
 | Backlog item | `docs/backlog.md` → #lblsh t1 |
-| Branch / worktree | `claude/<feature>` @ `C:\Development\Animal_Shelter_<feature>` |
-| Dev server | `node scripts/worktree.mjs dev` → `http://localhost:<.port>` |
-| PR | |
+| Branch / worktree | `claude/lblsh-labels` @ `C:\Development\Animal_Shelter_lblsh-labels` |
+| Dev server | n/a: no UI, port 3007 not needed |
+| PR | opened with this commit |
 | Tested by / date | Claude, 2026-12-18 |
 | Carries a migration? | no |
-| Tested at SHA | |
+| Tested at SHA | 387342c48 |
 
 ## 1. Scope and risk
 
@@ -45,7 +45,14 @@ indistinguishable from one that passed.
 - [x] `node scripts/worktree.mjs sync` — origin/main merged in cleanly
 - [x] `node scripts/gates.mjs` ends with one line of the shape gates: all four exit 0; output pasted below
 
-GATES_BLOCK
+```
+=== gates: typecheck exited 0 after 99s
+=== gates: lint exited 0 after 176s
+=== gates: test exited 0 after 96s
+=== gates: build exited 0 after 243s
+gates: typecheck=0 lint=0 test=0 build=0
+```
+(Run before the final sync, which merged only docs and test plans from other streams.)
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
 
 ## 3. Schema and data — *skip if no migration*
