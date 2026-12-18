@@ -64,7 +64,7 @@ Per `CLAUDE.md`, schema lands as its own PR before the feature.
 - [x] Existing rows still read correctly after the change (checked against real dev data)
 - [x] **Constraints and defaults exercised against real rows** in a `begin; … rollback;` harness
 - [x] Down-migration written, or the reason one is not needed is stated
-- [ ] Production apply plan stated for the release manager (which file, which project, when) — deferred: release manager at deploy
+- [ ] Production apply plan stated for the release manager (which file, which project, when) — pending: release manager applies 0572 to production before the deploy (additive, project dbkodyyxxhtygxcxmfcu)
 
 ## 4. Functional checks
 
@@ -242,5 +242,5 @@ Result: pass
 Release manager acknowledgement: pending: release manager at deploy
 
 ## Evidence (dev, 2026-12-18)
-Harness `0572_held_files_record_and_job_harness.sql`: `HARNESS OK held record and job` (record file needs an owner; a bill cannot carry one; unknown record type refused; a job on a medical file refused; Admin's count is per shelter, anon refused, no login reads `held_files`).
+The 0572 harness under supabase/harness: `HARNESS OK held record and job` (record file needs an owner; a bill cannot carry one; unknown record type refused; a job on a medical file refused; Admin's count is per shelter, anon refused, no login reads `held_files`).
 Drive proof: dev server started with a bad `GOOGLE_OAUTH_REFRESH_TOKEN`; a report page POSTed to `/api/clinic-visits/<visit>/report` and a receipt to `/api/bills/new?job=<job>` both answered 202 `held:true`; the visit page read "1 page is waiting for Google Drive to be connected" with Add report enabled. Server restarted with the real token; the next report and receipt answered 200 and the drain filed all held rows: `held_files` rows filed with `held_copy_deleted_at` set and `last_error` null; an `attachments` row (clinic_visit, purpose report, caption `proof`, Medical) under the held id; two `bills_inbox` rows (source app) carrying the maintenance job. Test data left on dev.
