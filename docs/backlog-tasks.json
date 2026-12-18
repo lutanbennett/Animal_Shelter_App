@@ -451,10 +451,10 @@
   },
   {
    "id": "t2",
-   "state": "buildable",
    "text": "Write a reader script",
-   "detail": "Write a reader script: no command can re-check who owns a Supabase or Google project, which is why this was mis-briefed",
-   "since": "2026-12-09"
+   "since": "2026-12-09",
+   "done": "2026-12-18",
+   "detail": "Write a reader script: no command can re-check who owns a Supabase or Google project, which is why this was mis-briefed"
   },
   {
    "id": "t3",
@@ -468,6 +468,13 @@
    "state": "lutan",
    "text": "Move the three Supabase projects and the Pi's Cloudflare tunnel",
    "since": "2026-12-09"
+  },
+  {
+   "id": "t5",
+   "state": "lutan",
+   "text": "Resend and Google Cloud ownership cannot be read by script: look at the two dashboards when moving them",
+   "detail": "See docs/decisions/2026-12-18-account-owner-reader.md. Run node scripts/check-account-owners.mjs from the main checkout to re-check the rest.",
+   "since": "2026-12-18"
   }
  ],
  "rnmcp": [
