@@ -588,6 +588,15 @@ root as `lannacare-<env>-<timestamp>.dump.age`, keeping the newest twelve per
 environment (older ones go to the Drive trash, which empties itself after
 30 days).
 
+**Cloudflare R2 is replacing Drive** (Google's Drive API terms bar backing up to it;
+docs/decisions/2026-12-18-backups-to-r2.md). With the four `BACKUP_R2_*` settings in the environment
+file, each run also uploads to the R2 bucket, checks the size and applies the same retention. Both
+copies run until a dump fetched from R2 has been restored. Setup, once: in the Cloudflare dashboard
+create the bucket, add a bucket lock rule of 13 days, and make an API token with Object Read & Write
+limited to that bucket. **To restore from R2:**
+`node scripts/fetch-backup.mjs --env production --out <folder outside the repo>`, then
+`node scripts/restore-rehearsal.mjs <that file> --identity <private key file>`.
+
 **Encryption is not optional and uses a public key** (security assessment
 DB-1, 2026-09-30). The machine that runs the backup holds only the
 administrator's *public* key (`BACKUP_AGE_RECIPIENT=age1…` in
@@ -668,7 +677,6 @@ Pi's cron job (daily at 03:00 Thailand time since 2026-10-12; it was Sundays bef
 (`docs/pi-hosting.md`):
 
 ```bash
-# Until the backup's own token is set on the Pi, add --shared-drive-token after --env production.
 0 3 * * * cd $HOME/Animal_Shelter_App && node scripts/backup.mjs --env production --keep-days 14 --local-copy $HOME/backups/lannacare >> $HOME/backups/backup.log 2>&1
 ```
 

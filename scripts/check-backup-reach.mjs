@@ -15,8 +15,10 @@
 import { existsSync } from "node:fs";
 import { google } from "googleapis";
 import { resolveBackupFolder } from "./lib/backup-folder.mjs";
+import { dumpTime } from "./lib/backup-prune.mjs";
 import { ENVIRONMENTS, envFile, loadEnv } from "./lib/env.mjs";
 import { exitWith } from "./lib/exit.mjs";
+import { r2Config, r2List } from "./lib/r2.mjs";
 
 const STALE_HOURS = 48; // nightly job; one missed night is not an alarm
 const FOLDER = "application/vnd.google-apps.folder";
@@ -29,7 +31,10 @@ if (wanted.some((e) => !ENVIRONMENTS.includes(e))) {
   await exitWith(2);
 } else {
   let failed = false;
-  for (const name of wanted) failed = (await checkEnv(name)) || failed;
+  for (const name of wanted) {
+    failed = (await checkEnv(name)) || failed;
+    failed = (await checkR2(name)) || failed;
+  }
   await exitWith(failed ? 1 : 0);
 }
 
@@ -118,6 +123,25 @@ async function checkEnv(name) {
     }
     if (!status) return notChecked(`could not reach Google: ${e.message}`);
     console.log(`FAIL  Google answered ${status}: ${e.message}`);
+    return true;
+  }
+}
+
+/** The same question of the Cloudflare R2 bucket (list only). */
+async function checkR2(name) {
+  const notChecked = (why) => (console.log(`NOT CHECKED  R2: ${why}`), false);
+  if (name !== "test" && !existsSync(envFile(name))) return notChecked(`${envFile(name)} is not in this checkout.`);
+  try {
+    const config = r2Config(loadEnv(name));
+    if (!config) return notChecked("no BACKUP_R2_* settings here.");
+    const names = (await r2List(config, `lannacare-${name}-`)).map((o) => o.key).filter((k) => dumpTime(k)).sort().reverse();
+    const hours = names.length ? Math.round((Date.now() - dumpTime(names[0])) / 3_600_000) : null;
+    const bad = hours === null || hours > STALE_HOURS;
+    const verdict = !bad ? "PASS" : name === "production" ? "FAIL" : "NOTE";
+    console.log(`${verdict}  R2 bucket ${config.bucket}: ` + (names.length ? `${names.length} ${name} dump(s); newest ${names[0]} (${hours} h ago).` : `no ${name} dump.`));
+    return verdict === "FAIL";
+  } catch (e) {
+    console.log(`FAIL  R2: ${e.message}`);
     return true;
   }
 }

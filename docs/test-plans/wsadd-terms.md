@@ -4,33 +4,30 @@
 
 | | |
 |---|---|
-| Feature | Drive API terms read and script ownership recorded (#wsadd task t4) |
+| Feature | Database dumps also go to Cloudflare R2 (#wsadd task t8, first step) |
 | Backlog item | `docs/backlog.md` → #wsadd |
 | Branch / worktree | `claude/wsadd-terms` @ `C:\Development\Animal_Shelter_wsadd-terms` |
-| Dev server | n/a, documents only |
+| Dev server | n/a, scripts only |
 | PR | this one |
 | Tested by / date | Claude, 2026-12-18 |
 | Carries a migration? | no |
-| Tested at SHA | 531941b71 |
+| Tested at SHA | this commit |
 
 ## 1. Scope and risk
 
-- [x] Change is described in one sentence, and it matches what the backlog item asked for: the Drive documents are read, each undetermined script is assigned, and options are written into tasks t5, t6 and a new t8
-- [x] Files/areas touched listed: one decision file, `docs/backlog-tasks.json`, this plan
-- [ ] Cards affected identified — n/a: documents only, no card behaviour changes
-- [x] Anything explicitly out of scope written down: no code, no rule or check change, none of Lutan's decisions taken
+- [x] Change is described in one sentence: `backup.mjs` also uploads the encrypted dump to R2 when `BACKUP_R2_*` is set; Drive is unchanged
+- [x] Files/areas touched listed: backup scripts, `scripts/lib/r2.mjs`, `fetch-backup.mjs`, runtime-config, `setup.sh`, README, pi-hosting, one decision file, tasks
+- [ ] Cards affected identified — n/a: scripts only, no card behaviour changes
+- [x] Out of scope written down: removing the Drive upload and the status tile's off-Pi look (task t9)
 
 ## 2. Automated gates
 
 - [x] `node scripts/worktree.mjs sync` — already up to date with `origin/main`
-- [x] `node scripts/gates.mjs` ran; every gate skipped itself as documents only:
+- [x] `node scripts/gates.mjs` ran:
 
 ```
-=== gates: typecheck SKIPPED — only documents changed (CI's check job skips a docs-only diff too) (--all forces it)
-=== gates: lint SKIPPED — only documents changed (CI's check job skips a docs-only diff too) (--all forces it)
-=== gates: test SKIPPED — only documents changed (CI's check job skips a docs-only diff too) (--all forces it)
-=== gates: build SKIPPED — only documents changed (CI's check job skips a docs-only diff too) (--all forces it)
-gates: typecheck=skipped lint=skipped test=skipped build=skipped
+=== gates: build exited 0 after 310s
+gates: typecheck=0 lint=0 test=0 build=0
 ```
 
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
@@ -41,10 +38,10 @@ gates: typecheck=skipped lint=skipped test=skipped build=skipped
 
 ## 4. Functional checks
 
-- [ ] Happy path, persistence, create/edit/delete, empty state, invalid input, boundaries — n/a: documents only
+- [ ] Upload, prune and fetch against a real bucket — pending: Lutan creates the bucket and token
 - [ ] Role access matrix — n/a: no page or permission changes
-- [x] `node scripts/check-backlog-tasks.mjs` passes with the ticked and added tasks
-- [x] Every "who runs it" row cites a file, header or the Pi's cron and timers, read today
+- [x] `node scripts/check-backlog-tasks.mjs`, `check-runtime-config.mjs`, `check-backup-encryption.mjs`, `check-backup-folder.mjs` pass
+- [x] `scripts/backup-r2.test.mjs`: the request signing matches AWS's published example; half-filled settings are refused
 
 ## 5. Cross-cutting
 
@@ -52,26 +49,26 @@ gates: typecheck=skipped lint=skipped test=skipped build=skipped
 
 ## 6. Regression
 
-- [ ] Nearby pages and shared files — n/a: no code touched
+- [ ] A real run with no `BACKUP_R2_*` set still uploads to Drive — pending: next nightly run on the Pi after it is updated
 
 ## 7. Documentation
 
-- [ ] Backlog item ticked — n/a: the story stays open (t5 to t8); only its task t4 is ticked, in backlog-tasks.json
-- [x] Non-obvious choices recorded under a dated heading in `docs/decisions/2026-12-11-gws-api-policies-read.md`
-- [x] `README.md` still accurate
-- [ ] **Release notes.** — n/a: documents only, nothing a user or Admin would see
+- [ ] Backlog item ticked — n/a: the story stays open
+- [x] Non-obvious choices recorded in `docs/decisions/2026-12-18-backups-to-r2.md`
+- [x] `README.md` updated
+- [ ] **Release notes.** — n/a: a shelter user sees nothing change
 - [x] Commit messages say why
-- [x] Claims were measured: the Pi's cron and timers were read; the Google pages were read through a fetch agent's summary, and the decision file says so
+- [x] Claims were measured: dump sizes and the cron line read off the Pi; provider terms read through fetch agents
 
 ## 8. Pre-production gate
 
-- [ ] Deploy, smoke test, migration ordering, rollback — n/a: documents only, nothing deploys
+- [ ] Deploy, smoke test — pending: the Pi gets the script with its next update
 
 ## Defects found
 
 | # | Severity | What | Status |
 |---|---|---|---|
-| | | | |
+| 1 | Fetch a dump from R2 and restore it with the private key | this PC |
 
 ## Left for manual verification
 
@@ -90,9 +87,9 @@ Automated checks by: Claude  Date: 2026-12-18
 
 ### Manual verification
 
-- [ ] The manual list above is empty — n/a: nothing for a person to look at
+- [ ] The manual list above is empty — pending: the restore from R2
 
-Manual verification by: n/a: documents only, nothing to look at
+Manual verification by: pending: restore from R2 once the bucket exists
 
 ### Result
 

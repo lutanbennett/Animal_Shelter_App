@@ -1,5 +1,7 @@
-// Back up one environment's Supabase database into the shelter's Google
-// Drive. Free-tier Supabase projects have no backups of their own (README
+// Back up one environment's Supabase database into Google Drive and, when the
+// BACKUP_R2_* settings are filled in, a Cloudflare R2 bucket. R2 is replacing
+// Drive (docs/decisions/2026-12-18-backups-to-r2.md): both run until a dump
+// from R2 has been restored. Free-tier Supabase projects have no backups of their own (README
 // "Backups"), so this is production's only safety net.
 //
 // EVERY backup is encrypted with age public-key encryption before it is
@@ -56,6 +58,10 @@
 //      beyond the newest --keep (default 12), to the Drive trash, which empties itself after 30 days.
 //      Plaintext .dump files from before encryption are neither counted nor
 //      removed; they are named so they can be deleted by hand.
+//      Then, if BACKUP_R2_* is set: the same file goes to the R2 bucket, its
+//      size is checked, and dumps there are removed by the same retention. A
+//      delete the bucket lock refuses is named and tried again next run.
+//      scripts/fetch-backup.mjs brings one back.
 //   4. With --local-copy only: removes local copies beyond the newest --keep
 //      from that folder, after the upload is confirmed, printing each one.
 //      The folder is created 0700 and each dump 0600 (no effect on Windows),
@@ -88,6 +94,7 @@ import { envFile, loadEnv, parseEnvArg, projectRef as refOf } from "./lib/env.mj
 import { bail, ExitRequest, runMain } from "./lib/exit.mjs";
 import { insideRepoMessage } from "./lib/outside-repo.mjs";
 import { backupStatusPath, writeBackupStatus } from "./lib/backup-status.mjs";
+import { r2Config, r2Delete, r2List, r2Put, r2Size } from "./lib/r2.mjs";
 import { localDumpReport } from "./lib/local-dump-report.mjs";
 
 // Set once the arguments are read; fail() writes a "failed" status there (#bkloc).
@@ -140,6 +147,14 @@ try {
 // Same rule for the Drive identity: decide it before the dump, so a missing token
 // fails now rather than after the only copy of the data has been made.
 const driveCreds = localDir ? undefined : resolveDriveCredentials();
+
+// And for R2: a half-filled set of settings is refused now, not skipped.
+let r2 = null;
+try {
+  r2 = localDir ? null : r2Config(env);
+} catch (e) {
+  fail(e.message);
+}
 
 console.log(`Environment: ${envName}  (Supabase project ${projectRef})`);
 
@@ -203,8 +218,6 @@ if (Number(uploaded.data.size) !== size) {
   fail(`Drive reports ${uploaded.data.size} bytes for ${dumpName}, local file is ${size}. Not pruning.`);
 }
 console.log(`Uploaded to Drive as ${uploaded.data.name} (link not logged).`);
-cleanupTemp();
-
 // --- 3. Prune --------------------------------------------------------------
 
 const prefix = `lannacare-${envName}-`;
@@ -225,9 +238,33 @@ for (const name of drivePlan.remove) {
 }
 if (drivePlan.remove.length === 0) console.log(`No Drive backups ${retention}; nothing removed.`);
 console.log(`Backups kept for ${envName}: ${drivePlan.keep.length} (newest ${dumps[0]?.name}).`);
+warnPlaintext("Drive's Backups folder", inDrive.map((f) => f.name));
+
+// --- 3b. Cloudflare R2 ------------------------------------------------------
+// A throw or a fail here marks the whole run failed, though Drive has its copy.
+
+if (r2) {
+  await r2Put(r2, dumpName, encrypted);
+  const stored = await r2Size(r2, dumpName);
+  if (stored !== size) fail(`R2 reports ${stored} bytes for ${dumpName}, local file is ${size}. Not pruning.`);
+  console.log(`Uploaded to R2 bucket ${r2.bucket} as ${dumpName}.`);
+  const names = (await r2List(r2, prefix)).map((o) => o.key);
+  const r2Plan = planPrune(names, { uploadConfirmed: true, keep, keepDays, now: new Date() });
+  for (const name of r2Plan.remove) {
+    try {
+      await r2Delete(r2, name);
+      console.log(`Removed old R2 backup ${name} (${retention})`);
+    } catch (e) {
+      console.warn(`Could not remove ${name} from R2 yet (${e.message}); the next run tries again.`);
+    }
+  }
+  console.log(`R2 backups for ${envName}: ${r2Plan.keep.length} kept.`);
+} else {
+  console.log("BACKUP_R2_* is not set; Drive is the only off-site copy.");
+}
+cleanupTemp();
 writeBackupStatus(statusPath, { result: "ok", env: envName, newest: dumpName, count: drivePlan.keep.length, startedAt });
 if (statusPath) console.log(`Status written to ${statusPath}.`);
-warnPlaintext("Drive's Backups folder", inDrive.map((f) => f.name));
 
 // --- 4. Prune the local copies (--local-copy) -------------------------------
 // Only reached once the upload is confirmed above, so a failed run never
