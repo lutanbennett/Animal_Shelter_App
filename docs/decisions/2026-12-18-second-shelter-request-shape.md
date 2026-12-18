@@ -58,3 +58,21 @@ App:
 6. Card-governed as the Security page is today; no role names. Release note and manual topic.
 
 Proof: `--shelter` sign-in as above, press the button at shelter B, approve on B's Security page, read both roles back.
+
+## Specification for the app half (t3), from the schema PR (#rqoth t6, migration 0567, applied to dev)
+
+**Table `public.shelter_access_requests`**: `user_id` (auth.users, cascade), `shelter_id` (shelters), `requested_at`, `declined_at`,
+`declined_by`; primary key `(user_id, shelter_id)`; a partial index on `shelter_id` where `declined_at is null`. Pending = `declined_at is null`.
+
+**Access: service role only.** No grant and no policy gives `anon` or `authenticated` anything. There is no policy; a later grant must bring a `has_permission()` one
+So there are **no database functions and no card is asked in SQL**: every read and
+write is from a server action using the service-role client, which must be recorded in `docs/hard-coded-security-registry.json`.
+
+**Which card each step asks (in the server action, `can(perms, …)`):**
+- Ask to join (button on `/access-requested`): no card, by nature; the user is the signed-in login from `auth.getUser()`, the shelter is `actingShelterId()`.
+- List pending, approve, dismiss (set `declined_at`, `declined_by`), and the waiting count: **the same activity the Security page's existing access-request list/approve/dismiss asks today**; read it from `src/app/admin/security` actions rather than guessing.
+- Approve inserts the main role via `attachExistingLogin`, then deletes the row. Dismiss never calls `deleteUser`.
+
+**Open choices, narrowest taken:** (1) the spec said service-role only, so the harness proves no client role can read or write, not that a card-holder reads it directly; if t3 wants a direct card-governed read, it needs a grant and a `has_permission(<security activity>)` select policy (options: keep service-role only (taken); add select for the card; add select for the card plus an own-row select for the asker). (2) Row removal on approve (spec) vs keeping an `approved_at` column: deleted, as specced.
+
+Harness: `supabase/harness/0567_shelter_access_requests_harness.sql`.
