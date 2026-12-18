@@ -68,13 +68,13 @@ gates: typecheck=0 lint=0 test=0 build=0
 
 | # | Severity | What | Status |
 |---|---|---|---|
-| 1 | Fetch a dump from R2 and restore it with the private key | this PC |
+| | | | |
 
 ## Left for manual verification
 
 | # | What to check | Where |
 |---|---|---|
-| | | |
+| 1 | Fetch a dump from R2 and restore it with the private key | this PC |
 
 ## Sign-off
 
