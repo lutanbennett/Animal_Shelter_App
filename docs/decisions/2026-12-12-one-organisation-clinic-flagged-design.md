@@ -276,8 +276,8 @@ is_clinic)`, `supplier_clinic_details` (own policies, per-shelter scoping, audit
 `supplier-fk-flag` (`node scripts/check-production.mjs supplier-fk-flag [--env test]`; not run by CI). Harness:
 `supabase/harness/organisation_clinic_flag.sql`. Nothing reads any of it.
 
-The next stream is **one migration plus the app half, merged and released together**, rehearsed on UAT. It is blocked
-on `#orgcl` t2 (the pairing). Line numbers were read on 2026-12-18; re-grep before relying on them.
+The next stream is **one migration plus the app half, merged and released together**, rehearsed on UAT. `#orgcl` t2 (the pairing)
+was settled on 2026-12-18: all four unsure clinics are the same organisation as their look-alike supplier. Line numbers were read on 2026-12-18; re-grep before relying on them.
 
 ### The migration, in this order
 
