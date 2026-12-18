@@ -14,7 +14,7 @@
 | PR | opened after this commit |
 | Tested by / date | Claude, 2026-12-18 |
 | Carries a migration? | yes |
-| Tested at SHA | 14beba328 |
+| Tested at SHA | 28ec2b2ad |
 
 ## 1. Scope and risk
 
@@ -39,11 +39,15 @@ wait for `worktree.mjs new` to exit before trusting the tree. A gate ticked
 because nothing looked wrong is worse than one left unticked, because it is
 indistinguishable from one that passed.
 
-- [x] `node scripts/worktree.mjs sync` — one conflict in `docs/backlog-tasks.json` (t2 settled on main), resolved in 14beba328
+- [x] `node scripts/worktree.mjs sync` — one conflict in `docs/backlog-tasks.json` (t2 settled on main), resolved in 14beba328; synced again at 28ec2b2ad with no conflict
 - [x] `node scripts/gates.mjs` — output below
 
 ```
-__GATES__
+=== gates: typecheck exited 0 after 11s
+=== gates: lint exited 0 after 98s
+=== gates: test exited 0 after 68s
+=== gates: build exited 0 after 69s
+gates: typecheck=0 lint=0 test=0 build=0
 ```
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
 
@@ -108,7 +112,7 @@ needs two cards together, put both on one row. Do not name `staff` (retired, `01
 
 - [x] The pages nearest — /suppliers, /management/suppliers, a supplier page
 - [x] Any shared file — recent-changes.ts only adds an exempt entry; covered by `npm test`
-- [x] Nothing merged from `main` — main added one backlog commit
+- [x] Nothing merged from `main` — main added a backlog commit and the rqoth-prove PR; gates rerun on the merged head, all pass
 
 ## 7. Documentation
 
@@ -173,7 +177,7 @@ correct when written. **UAT is deployed on every release since 2026-11-08**
 
 | # | Severity | What | Status (fixed / accepted / deferred to backlog) |
 |---|---|---|---|
-| — | — | none | — |
+| 1 | medium | first gates run: `name_th` unlisted and the new table missing from the UAT refresh plan (test=1) | fixed, rerun passes |
 
 ## Left for manual verification
 
@@ -225,7 +229,7 @@ Manual verification by: n/a: no screen or visible behaviour changed
 
 ### Result
 
-- [x] Open defects — none
+- [x] Open defects — one found and fixed
 - [x] Checklist pasted — in the PR
 - [ ] Handed to the production release manager — pending: the release that carries it
 
