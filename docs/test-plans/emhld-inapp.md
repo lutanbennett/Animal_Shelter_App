@@ -11,19 +11,27 @@
 | PR | opened after this commit |
 | Tested by / date | Claude, 2026-12-18 |
 | Carries a migration? | no |
-| Tested at SHA | 3cdf0d5fb |
+| Tested at SHA | 662f7d064 |
 
 ## 1. Scope and risk
 
 - [x] Change is described in one sentence, and it matches what the backlog item asked for
-- [x] Files/areas touched listed: `/api/bills/new`, `src/app/bills/BillsInbox.tsx`, `src/app/UploadCentreSheet.tsx`, `src/components/PhotoStorage.tsx`, `src/lib/holding/`, `src/lib/google/photo-storage.ts`, layout, dictionaries
+- [x] Files/areas touched listed: `/api/bills/new`, `src/app/bills/BillsInbox.tsx`, `src/app/UploadCentreSheet.tsx`, `src/components/PhotoStorage.tsx`, `src/lib/holding/`, `src/lib/google/photo-storage.ts`, layout, dictionaries, the lint allow-list and the two service-role registries
 - [x] Cards affected identified: the record a bill and Bills cards gain holding while disconnected; no access rule changes
 - [x] Out of scope written down: the drain (t3), counts and banner (t4, t9), uploads attached to records (t7), maintenance-job receipts (t13)
 
 ## 2. Automated gates
 
 - [x] `node scripts/worktree.mjs sync` — `origin/main` merged in cleanly
-- [ ] `node scripts/gates.mjs` ends with every exit code `0` — pending: gates running
+- [x] `node scripts/gates.mjs` ends with every exit code `0`
+
+```
+=== gates: typecheck exited 0 after 12s
+=== gates: lint exited 0 after 225s
+=== gates: test exited 0 after 132s
+=== gates: build exited 0 after 72s
+gates: typecheck=0 lint=0 test=0 build=0
+```
 
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
 
