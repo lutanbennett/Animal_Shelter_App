@@ -132,6 +132,7 @@ const en = {
     "bill.deposit_link_kind": () => "Only a Deposit line can say which deposit it settles.",
     "bill.deposit_unknown": () => "That deposit was not found. It must be another bill that holds a Deposit.",
     "bill.card_done": () => "That receipt has already been dealt with. Reload the page.",
+    "bill.slip_never_a_bill": () => "A payment slip cannot make a bill. Attach it to a bill that already exists, or type the bill yourself.",
     "bill.line_subject_unknown": () => "Something a line points at is no longer there. Choose it again.",
     "bill.visit_other_resident": () => "That visit belongs to a different animal.",
     "bill.receipt_already_billed": () => "Those goods are already on another bill.",
