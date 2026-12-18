@@ -853,6 +853,31 @@ export const CHECKS = {
       "Report only: no figure is asserted.",
     ],
   },
+  "label-translations-by-shelter": {
+    asks: "Does label_translations(), the function Management → Translations reads its label rows from, still return a label whose row belongs to a shelter other than the one asking? It is asked as a signed-in login holding a translations card of the host shelter (lannacareforanimals.org, or the shelter keyed lanna). The function is owned by postgres, so no per-shelter policy runs inside it (#lblsh t1). NOT whether foreign labels exist: another shelter's own rows are normal and do not fail. Table names and COUNTS only — no label text, row id or person. Exits 1 if the function returns a foreign row, or there is no host shelter or card-holding login to ask as.",
+    asHostRequest: "select coalesce((select h.shelter_id from shelter_hosts h where h.host in ('lannacareforanimals.org', 'www.lannacareforanimals.org') limit 1), (select s.id from shelters s where s.key = 'lanna'))",
+    asHostAdmin: true,
+    sql: `select json_build_object(
+          'host_shelter', (select s.key from shelters s where s.id = public.current_shelter_id()),
+          'trusted', public.is_trusted_caller(),
+          'returned', (select count(*) from public.label_translations()),
+          'tables_without_shelter_column', (select count(distinct t.table_name) from translatable_labels t where not exists (select 1 from information_schema.columns c where c.table_schema = 'public' and c.table_name = t.table_name and c.column_name = 'shelter_id')),
+          'foreign_by_table', coalesce((select json_agg(json_build_object('table', z.table_name, 'foreign', z.n) order by z.n desc, z.table_name) from (
+              select t.table_name,
+                     (xpath('/row/c/text()', query_to_xml(format('select count(*) as c from public.label_translations() l where l.table_name = %L and not exists (select 1 from public.%I x where x.id::text = l.row_id and (x.shelter_id is null or x.shelter_id = public.current_shelter_id()))', t.table_name, t.table_name), false, true, '')))[1]::text::int as n
+                from (select distinct t2.table_name from translatable_labels t2
+                       where exists (select 1 from information_schema.columns c where c.table_schema = 'public' and c.table_name = t2.table_name and c.column_name = 'shelter_id')) t) z
+             where z.n > 0), '[]'::json))`,
+    render: (r) => [
+      !r.host_shelter || r.trusted
+        ? "NOT ANSWERED: the function could not be asked as a signed-in login of a shelter (no host shelter, or the request reads as trusted)."
+        : `Asked as a signed-in login holding a translations card of shelter "${r.host_shelter}".`,
+      (r.returned === 0 ? "NOT ANSWERED: it returned nothing, so no card-holding login was found to ask as. " : "") + `The function returned ${r.returned} label row(s); ${r.tables_without_shelter_column} registered table(s) have no shelter column and cannot be judged.`,
+      ...r.foreign_by_table.map((x) => `   LEAK ${x.table}: ${x.foreign} row(s) belonging to another shelter`),
+      r.foreign_by_table.length === 0 ? "None of the rows returned belongs to another shelter." : "LEAK: the function returns other shelters' labels.",
+    ],
+    failed: (r) => !r.host_shelter || r.trusted || r.returned === 0 || r.foreign_by_table.length > 0,
+  },
   "translations-by-shelter": {
     asks: "Does private.translation_queue, the view Management → Translations lists from, still return a row belonging to a shelter other than the one asking? The view is asked as a signed-in request of the host's shelter (lannacareforanimals.org, or the shelter keyed lanna where that host is not mapped). Before 0522 it ran as the owner of translations, skipped the per-shelter policy, and every foreign row it listed failed to save (#trsav). Also prints which shelter owns each translations row: another shelter's own open rows are normal and do not fail. Shelter keys, table names and COUNTS only — no source text, translation, row id or person. Exits 1 if the view returns a foreign row, or there is no shelter to ask as.",
     // The view filters on the request's claims and header. A Management API query carries neither, which is_trusted_caller()
@@ -941,8 +966,12 @@ export function buildQuery(name) {
   assertSelectOnly(name, check.sql);
   // asHostRequest: a SELECT returning a shelter id; the check's SQL then runs as that shelter's signed-in request (#trsav t11).
   if (check.asHostRequest) assertSelectOnly(name, check.asHostRequest);
+  // asHostAdmin: the claims also carry a login of that shelter holding a translations card, for a function that gates on one (#lblsh t3).
+  const claims = check.asHostAdmin
+    ? `json_build_object('role', 'authenticated', 'sub', (select ur.user_id from user_roles ur join role_permissions rp on rp.role_id = ur.role_id where rp.activity in ('translations.manage', 'translations.view') and ur.shelter_id = (${check.asHostRequest}) limit 1))::text`
+    : `'{"role":"authenticated"}'`;
   const request = check.asHostRequest
-    ? `perform set_config('request.headers', json_build_object('x-shelter-id', (${check.asHostRequest}))::text, true); perform set_config('request.jwt.claims', '{"role":"authenticated"}', true); `
+    ? `perform set_config('request.headers', json_build_object('x-shelter-id', (${check.asHostRequest}))::text, true); perform set_config('request.jwt.claims', ${claims}, true); `
     : "";
   return `begin read only;\ndo $o$ begin ${request}raise exception 'CHECK-RESULT %', ((${check.sql})::jsonb); end $o$;\nrollback;`;
 }
