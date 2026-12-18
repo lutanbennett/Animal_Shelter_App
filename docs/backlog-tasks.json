@@ -405,9 +405,9 @@
   },
   {
    "id": "t10",
-   "text": "Relax the three Drive-and-AI rules and the drive-ai-boundary check to match t6's answer: a model may read a shelter's stored files from that shelter's own Drive. Keep anything the Google texts do require (the access path for AI-driven calls, item 1; the closed-shelter retention of t5). LUTAN, 2026-12-18: for reading many documents he would point the model at the Pi's mirror, so the mirror ban must not be kept by default; keep it only if the Google texts require it (the mirror's data came through the Drive API), and say which clause.",
-   "state": "buildable",
-   "since": "2026-12-18"
+   "text": "Relax the three Drive-and-AI rules and the drive-ai-boundary check to match t6's answer: a model may read a shelter's stored files from that shelter's own Drive. Keep anything the Google texts do require (the access path for AI-driven calls, item 1; the closed-shelter retention of t5). LUTAN, 2026-12-18: for reading many documents he would point the model at the Pi's mirror, so the mirror ban must not be kept by default; keep it only if the Google texts require it (the mirror's data came through the Drive API), and say which clause. DONE by #2515 (docs/decisions/2026-12-18-drive-ai-rules-relaxed.md).",
+   "since": "2026-12-18",
+   "done": "2026-12-18"
   }
  ],
  "mulng": [
