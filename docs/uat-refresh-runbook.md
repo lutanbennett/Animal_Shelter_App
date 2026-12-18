@@ -20,3 +20,15 @@ Before a UAT test round that needs realistic data, and no more often than weekly
 
 ## UAT's Drive files
 Production's Drive ids are blanked as they are copied in (#2484), so UAT never points at production's Drive. **UAT's own Drive files may be emptied only after a refresh containing that change has completed** (check the latest run is Done and was started after #2484 merged). Emptying earlier could delete files production's records still reference.
+
+## The PC script (#uatrf t9): when speed matters
+For re-running a test several times in a row, without waiting hours between cron ticks. It calls the same copy module as the cron (`worker/uat-refresh.mjs`), so the order, scrub, refusal on a missed scrub, `shelter_hosts` remap and Drive-id blanking are identical. Run it from the **main checkout** (the `.env.deploy.*` files live there):
+1. `node scripts/uat-refresh.mjs --dry-run` first: counts per table (production rows, then UAT's rows now), writes nothing. Warnings it prints are what a real run would refuse on (UAT's schema older than production's: deploy UAT first).
+2. `node scripts/uat-refresh.mjs --apply` copies everything in one go and records a run (source `script`) in the same progress table, so the console shows it. It refuses while the console or cron has a live run.
+3. There is no way to name a target: the script reads UAT's project from `.env.deploy.uat` and refuses if that is production's.
+
+Allow rules for your user settings (exact match, so run them bare, no `cd` and no pipes):
+```
+Bash(node scripts/uat-refresh.mjs --dry-run)
+Bash(node scripts/uat-refresh.mjs --apply)
+```

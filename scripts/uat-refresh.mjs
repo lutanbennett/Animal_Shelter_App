@@ -12,8 +12,7 @@ import { COPY_TABLES } from "../worker/uat-refresh-plan.mjs";
 import { CATALOG_SQL, catalogFromRows, coverageProblems, runUatRefreshTick } from "../worker/uat-refresh.mjs";
 
 const args = parseArgs(process.argv.slice(2));
-if (args.problems.length) { console.error(args.problems.join("\n")); await exitWith(2); process.exit; }
-const target = resolveTarget(loadEnv("production"), loadEnv("uat"));
+const target = args.problems.length ? { ok: false, problems: args.problems } : resolveTarget(loadEnv("production"), loadEnv("uat"));
 if (!target.ok) { console.error(`REFUSED:\n- ${target.problems.join("\n- ")}`); await exitWith(2); }
 else {
   const env = target.workerEnv;
@@ -35,12 +34,13 @@ else {
   try {
     console.log(`Target: UAT project ${target.uatRef} (source: production). ${COPY_TABLES.length} tables in the plan.`);
     const problems = coverageProblems(catalogFromRows(await uatSql(CATALOG_SQL)));
-    if (problems.length) { console.error(`REFUSED: the table list does not match UAT's schema: ${problems.slice(0, 5).join("; ")}`); code = 1; }
+    if (problems.length && args.apply) { console.error(`REFUSED: the table list does not match UAT's schema: ${problems.slice(0, 5).join("; ")}`); code = 1; }
     else if (args.dryRun) {
+      for (const p of problems) console.log(`WARNING (a real run would refuse): ${p}`);
       console.log("DRY RUN, nothing written. table: production rows -> UAT rows now");
       for (const e of COPY_TABLES) {
         const n = await prodCount(e.table);
-        const u = (await uatSql(`select count(*)::int as n from public.${e.table}`))[0].n;
+        const u = await uatSql(`select count(*)::int as n from public.${e.table}`).then((r) => r[0].n, () => "absent");
         console.log(`  ${e.table}: ${n} -> ${u}${e.scrub ? "  (scrubbed)" : ""}`);
       }
     } else {
