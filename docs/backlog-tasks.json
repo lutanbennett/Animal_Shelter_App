@@ -1711,46 +1711,6 @@
    "since": "2026-12-18"
   }
  ],
- "nwsgn": [
-  {
-   "id": "t1",
-   "text": "One click: is 'Allow new users to sign up' on in the production Supabase project?",
-   "done": "2026-12-11",
-   "detail": "It was OFF. He found it and turned it on the same day. Every reading fits with nothing left over: both sign-in routes had to create an auth.users row for an unknown identity and both were refused at that step, on every host, while existing accounts signed in normally. Retest after a minute - Supabase's auth config is eventually consistent on write."
-  },
-  {
-   "id": "t2",
-   "text": "Make the refusal say which refusal it was, instead of 'Google sign-in didn't complete'",
-   "done": "2026-12-13",
-   "detail": "src/app/auth/callback/route.ts collapses three different failures into one message: no code at all, Google returning an error in the query, and exchangeCodeForSession failing. They have different causes and different fixes, and the one Lutan hit - Google refusing an unlisted account - reads identically to a dropped connection, which is why it looked like something to retry. Google's own reason arrives in searchParams as error and error_description and is thrown away unread. Keep the user-facing sentence plain, but record the reason where someone can find it, and distinguish at least 'Google refused this account' from 'the sign-in did not finish'. Nothing here is a permission change."
-  },
-  {
-   "id": "t3",
-   "text": "A check that would have caught it: assert production admits an unknown identity",
-   "done": "2026-12-13",
-   "detail": "The reason this survived is that every account used to test already exists, so no test ever exercised the new-identity path. check-deployed-hosts.mjs already reads the production auth config through the Management API and prints the callback allow-list and whether Google is enabled; the same read can report whether new sign-ups are allowed, which is one more field off a response already being fetched. The Google consent screen's publishing status is not in that API and would need its own read if it can be read at all - say so plainly rather than leaving a check that only covers half the question. Now that the cross-host test has settled that this is project-wide, this check is the thing that stops it coming back silently: one more field printed from a document check-deployed-hosts.mjs already fetches."
-  },
-  {
-   "id": "t4",
-   "text": "Public sign-up is back on, and it was very likely off on purpose - decide whether to leave it",
-   "detail": "ANSWERED BY LUTAN 2026-12-13, option (c) of three put to him: LEAVE PUBLIC SIGN-UP ON, BUILD THE ADD-BY-EMAIL PATH (#acreq.t3) FIRST, AND REVISIT CLOSING THE DOOR ONCE IT EXISTS. The other two were (a) leave it on indefinitely and watch the access-requests list, and (b) close it now - rejected because the middle ground is not built, so closing it today would stop a trial customer signing themselves in with nothing to replace it. NOTHING IS LEFT TO DECIDE HERE: the revisit is t5, and it cannot be taken until #acreq.t3 ships. VERIFIED LIVE 2026-12-13 from the main checkout: check-deployed-hosts.mjs --env production reports 'new sign-ups in production: allowed', so the state matches the decision. AND THE SETTING CANNOT QUIETLY REVERT: t3 shipped a check that FAILS production if sign-ups are ever off, and its own failure message says that if it is closed on purpose the check must be changed with that decision.",
-   "done": "2026-12-13"
-  },
-  {
-   "id": "t5",
-   "text": "DONE 2026-12-17 - HE PRESSED IT AND IT IS PROVED LIVE: Turn public sign-up OFF - the last step after Add person by email ships, and change the check in the same breath",
-   "since": "2026-12-13",
-   "detail": "NOT A DECISION ANY MORE - HE TOOK IT ON 2026-12-13, in the same breath as choosing option (c): 'Then we will turn off as a last step after C is built.' So nobody asks him again; this is a step waiting on a dependency, and it is HIS because it is a press in the Supabase dashboard (Authentication -> Sign In / Providers, 'Allow new users to sign up') that nothing in this repository can reach. WHY IT WAITS: while the door is open, anyone with a Google account can create a login on production from any shelter's sign-in page. They hold no role and reach nothing, but they land in the access-requests list, and access-requests.ts carries the scar in its own comment - once junk sign-ups outnumbered a page, real logins fell off Security and out of the access-request count with no sign anything was missing. #acreq.t3 removes the need for the door by letting an admin attach a person by the email address they were given, which is why closing it before that would strand a trial customer. AND THE ONE THING THAT MUST NOT BE MISSED WHEN HE PRESSES IT: scripts/check-deployed-hosts.mjs now FAILS production when sign-ups are off, and its failure message says in its own words that if it is closed on purpose the check must be changed with that decision. So turning it off without changing that check turns a deliberate state into a red check on every run - the same fault #trsav.t11 records for the translations check. Change both together, in one PR, and say in it that this closes #nwsgn. DONE 2026-12-17. Its dependency shipped on 2026-12-14 (#acreq, Add person by email), so the last step was his to take and he took it: Authentication, Sign In / Providers, 'Allow new users to sign up' switched off on the production project. PROVED FROM HERE, NOT FROM THE SCREEN: node scripts/check-deployed-hosts.mjs --env production now reports 'new sign-ups in production: OFF, so an account that has never signed in is refused'. ONE THING WORTH KNOWING FOR NEXT TIME, because it cost two readings: the switch alone does nothing - that card has its own Save button below the three switches, and until it is pressed the dashboard shows the new position while the API still reports the old one. Two reads 75 seconds apart both said 'allowed' with the switch visibly off; it flipped within 20 seconds of the Save. THE COST SHOWED UP WITHIN THE HOUR, AND IT IS THE ONE HE WAS TOLD ABOUT: trying a brand-new person on trial-1, Lutan got the message this item built - *This account has not been used here before, and new accounts are not being accepted at the moment. Ask an administrator.* THAT IS THE DESIGNED BEHAVIOUR, NOT A FAULT, and the replacement route is Settings, Security, where createUser (src/app/admin/security/actions.ts line 213) makes the login with a generated temporary password through the SERVICE ROLE, which the public sign-up switch does not govern; an address that already has a login falls through to attachExistingLogin instead. NOT RE-MEASURED ON PRODUCTION since the switch, because proving it means creating a real login there. WHAT IS NOT COVERED BY THAT ROUTE: a person already in the system asking to join a second shelter (#rqoth), and a trial customer signing themselves up with no admin at all - if that second one is wanted, it is a per-shelter invite link and a new item, NOT a reason to re-open the door everywhere.",
-   "done": "2026-12-17"
-  },
-  {
-   "id": "t6",
-   "text": "Make the check fail, not just report, if production ever allows new sign-ups again",
-   "state": "buildable",
-   "since": "2026-12-17",
-   "detail": "THE LAST LOOSE END OF THIS ITEM, AND IT IS SMALL. check-deployed-hosts.mjs line 89 PRINTS whether new sign-ups are allowed and nothing more - neither state fails, by design, because while the door was deliberately open a check that went red would have been noise. The door is now deliberately shut (t5), so the position has reversed: an accidental flip back to allowed is exactly what nobody would notice, and it is what t3 was created to catch. Make 'allowed' on PRODUCTION a failure with the reason named, leaving test and UAT reporting as they do, and say in the message that the decision it enforces is #nwsgn.t4/t5 so nobody un-does it by tidying. Do not touch the dashboard from code."
-  }
- ],
  "bwmrt": [
   {
    "id": "t2",
@@ -1788,74 +1748,6 @@
    "text": "Then decide #gcln7 for real: delete the old sign-in client or keep it and say why",
    "since": "2026-12-11",
    "detail": "Retiring the account forces this, which is the point: #gcln7 is parked on purpose, and closing an account around a live OAuth client is not the same as deciding about it. The client has a valid secret, nobody monitors it, and no environment points at it - so deleting it is the clean end, and keeping it needs a reason written down. blockedBy the question above, because what the project holds decides whether this is a deletion or an account transfer. UNBLOCKED 2026-12-17: t2 is answered - the project holds four OAuth clients and nothing else, so this is a deletion question, not an account transfer. Note that the three sign-in clients are provably dead (every environment signs in through the CooperJaidee project, measured 2026-12-17); the fourth, Lanna Care Drive Access, is LIVE and is handled by t4, not here."
-  }
- ],
- "trsav": [
-  {
-   "id": "t1",
-   "text": "Establish which site Lutan saw it on",
-   "done": "2026-12-11",
-   "detail": "Production, lannacareforanimals.org, signed in as Admin."
-  },
-  {
-   "id": "t2",
-   "text": "On production, read what current_shelter_id() returns and whether any translations row carries a null or other shelter_id — ANSWERED on dev 2026-12-11: NEITHER was the fault. Both were right. private.translation_queue is postgres-owned, so the policy never ran for anything the screen listed",
-   "done": "2026-12-11"
-  },
-  {
-   "id": "t3",
-   "text": "Reproduce it with a driven signed-in session and find which of the eight conditions fires",
-   "done": "2026-12-11",
-   "detail": "The pre-read in approveTranslation(). Driven with playwright-core on dev; the queue view returned rows the table did not."
-  },
-  {
-   "id": "t4",
-   "text": "Give translation_queue the same scoping as the table it reads, so a row can never list through the view and refuse on the table",
-   "done": "2026-12-11",
-   "detail": "0522. The filter went in private.translation_queue, which is the view that was bypassing; the public wrapper was already bound."
-  },
-  {
-   "id": "t5",
-   "text": "Fix the cause",
-   "done": "2026-12-11"
-  },
-  {
-   "id": "t6",
-   "text": "Split notFound into separate messages so a refusal, a missing row and a failed RPC each report themselves",
-   "done": "2026-12-11",
-   "detail": "Four strings now: notFound, saveRefused, savedCantShow, platformGone."
-  },
-  {
-   "id": "t7",
-   "text": "Run check-production.mjs translations-by-shelter from the main checkout",
-   "done": "2026-12-11",
-   "detail": "RUN 2026-12-11 from the main checkout. It CONFIRMS the diagnosis on production: lannacareforanimals.org resolves to shelter 'lanna', and of 472 translations rows, 26 OPEN rows belong to trial-1 - 18 residents and 8 site_pages. Those are exactly the rows the screen listed and could not save. Also clean: 332 platform rows with no shelter (correct) and ZERO rows with no shelter that are not platform. ONE NUANCE WORTH KEEPING, because it qualifies his 'every single one does it': 26 of the 32 open rows are trial-1's, but SIX are Lanna's own (1 site_pages, 2 shelter_friends, 3 fundraising_events) and those should always have saved. At 81% foreign, pressing only failing ones is very likely, but it is not literally every row - so if a Lanna row still refuses after 0522 is applied, something else is in play. NOTE THE CHECK WILL KEEP EXITING 1 while trial-1 holds open rows: it counts table rows, which 0522 does not move, so it is a standing condition and not a before/after test."
-  },
-  {
-   "id": "t8",
-   "text": "APPLY 0522 TO PRODUCTION - it is merged but NOT applied, so the fault is still live for Lutan on lannacareforanimals.org",
-   "detail": "APPLIED BY RELEASE 0.56.0, not by this session. The release manager cut #2304 (eb2d4c5bd) and applied the migrations to all three databases. VERIFIED from the main checkout 2026-12-11: apply-migrations.mjs --status --env production now reports 523 applied, 0 PENDING, against origin/main eb2d4c5bd, and every recorded checksum still matches. WORTH KNOWING: the fault is fixed by the MIGRATION ALONE and does not wait on the production Worker deploy. The screen reads private.translation_queue, which 0522 now filters by shelter, so the foreign rows stop being listed as soon as the database has it. The Worker deploy carries the code half - the four distinct messages that replaced the one notFound string - which improves what a future failure SAYS but is not what makes saving work.",
-   "done": "2026-12-11"
-  },
-  {
-   "id": "t9",
-   "text": "Press Save & approve on a listed translation on lannacareforanimals.org and confirm it saves and reads back",
-   "detail": "DONE 2026-12-13. Lutan pressed Save & approve on lannacareforanimals.org and reported 'It saved'. PROVED FROM THE DATABASE rather than from the screen, by re-running check-production.mjs translations-by-shelter before and after: Lanna's open rows went from 6 to 2 - shelter_friends 2 to 1 and fundraising_events 3 to 0 - so FOUR rows closed, not one, and the writes reached the table. trial-1's 26 open rows are unchanged, which is correct: 0522 keeps them off the screen so they cannot be pressed. THE FAULT IS CLOSED. What keeps this item open is only the check itself (t10, t11).",
-   "done": "2026-12-13"
-  },
-  {
-   "id": "t10",
-   "text": "Folded into #trxid.t1, which is an item about exactly this: The translations-by-shelter check cites #trxsh, an item that does not exist - it means #trsav",
-   "since": "2026-12-13",
-   "detail": "This item recorded it on 2026-12-11 as a loose end in the shipped code and nothing carried it as a task, so it was invisible to every plan. STILL THERE 2026-12-13: scripts/lib/readonly-checks.mjs:850, inside the translations-by-shelter check's asks: text. A reader who follows that reference finds nothing, which is worse than no reference at all. One word, and it rides along with the next change to that file rather than earning a PR of its own.",
-   "done": "2026-12-17"
-  },
-  {
-   "id": "t11",
-   "text": "The same check now exits 1 on a state 0522 made harmless, so every production run reports a fixed fault as a failure",
-   "state": "buildable",
-   "since": "2026-12-13",
-   "detail": "FOUND BY RUNNING IT, 2026-12-13, from the main checkout. It still exits 1, with the same figures as 2026-12-11: 26 open rows belong to trial-1 (18 residents, 8 site_pages) against Lanna's own 6 open (1 site_pages, 2 shelter_friends, 3 fundraising_events). NOTHING IS WRONG - those rows are trial-1's own prose and they are perfectly entitled to exist and to be open. What has changed is that 0522 stopped the screen LISTING them, which is what made them harmful. THE CHECK ASKS THE PRE-0522 QUESTION: its exit condition is 'does any open row belong to another shelter', which was the right question while the view leaked and is now a permanent 1 for a benign state - it will fail on every production run for as long as trial-1 has an open translation, which is forever. A check that always fails is a check nobody reads, and this one shares a run with 28 others. WHAT IT SHOULD ASK INSTEAD: whether the view still leaks - that is, whether private.translation_queue returns a row whose shelter_id is not the host's - which is the thing 0522 fixed and the thing that could regress. The counts it prints are worth keeping either way; it is the exit code and the asks: wording that are out of date. Fold the #trxsh correction (the task before this one) into the same change."
   }
  ],
  "tpsql": [
