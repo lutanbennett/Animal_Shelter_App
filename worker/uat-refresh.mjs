@@ -31,6 +31,8 @@ export const UAT_REFRESH_CRON = "7,22,37,52 * * * *";
 export const PAGE_ROWS = 250;
 export const PHONE_PLACEHOLDER = "+66 000 000 000";
 export const TEXT_PLACEHOLDER = "[scrubbed]";
+/** What a Drive id column that cannot be empty holds in UAT: an id that matches no file, so the picture is missing, not wrong. */
+export const DRIVE_PLACEHOLDER = "uat-file-not-copied";
 /** The tables swapped whole in one write, so UAT's own rows can be re-pointed from the old row to the new one by key. */
 export const SWAP_TABLES = ["shelters", "roles"];
 
@@ -84,6 +86,7 @@ export function prepareRows(entry, rows, { standIn } = {}) {
       }
     }
     for (const col of entry.alsoEmpty ?? []) if (col in row) row[col] = null;
+    for (const col of entry.driveIds ?? []) if (row[col] != null) row[col] = (entry.driveNotNull ?? []).includes(col) ? DRIVE_PLACEHOLDER : null;
     let changed = false;
     const set = (col, v) => {
       if (row[col] !== v) { row[col] = v; changed = true; }
@@ -105,6 +108,12 @@ export function prepareRows(entry, rows, { standIn } = {}) {
  */
 export function scrubRefusal(entry, prepared) {
   if (prepared?.[PREPARED] !== entry.table) return `${entry.table}: the batch did not pass through the scrub`;
+  for (const row of prepared.rows) {
+    for (const col of entry.driveIds ?? []) {
+      if (!(col in row)) return `${entry.table}.${col} is a Drive id column and production's rows do not have it: the plan is out of date`;
+      if (row[col] != null && row[col] !== DRIVE_PLACEHOLDER) return `${entry.table}.${col} still names a production Drive file after the blanking (row ${rowKey(entry, row)})`;
+    }
+  }
   const s = entry.scrub;
   if (!s) return null;
   const all = [...(s.email ?? []), ...(s.phone ?? []), ...(s.text ?? []), ...(s.replace ?? [])];
@@ -139,7 +148,7 @@ export function coverageProblems(catalog) {
     const cols = catalog.columns.get(e.table);
     if (!cols) continue;
     const s = e.scrub ?? {};
-    const need = [...e.key, ...Object.keys(e.logins ?? {}), ...(e.alsoEmpty ?? []), ...(s.email ?? []), ...(s.phone ?? []), ...(s.text ?? []), ...(s.replace ?? [])];
+    const need = [...e.key, ...(e.driveIds ?? []), ...Object.keys(e.logins ?? {}), ...(e.alsoEmpty ?? []), ...(s.email ?? []), ...(s.phone ?? []), ...(s.text ?? []), ...(s.replace ?? [])];
     for (const c of need) if (!cols.has(c)) problems.push(`${e.table}.${c}: named in worker/uat-refresh-plan.mjs but not a column`);
   }
   for (const [t, n] of Object.entries(NOT_COPIED)) {
