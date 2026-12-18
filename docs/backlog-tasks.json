@@ -218,7 +218,7 @@
   {
    "id": "t1",
    "state": "event",
-   "text": "Wait for #z04wr to settle what serves the model in production; nothing runs one today",
+   "text": "Wait for #z04wr to settle what serves the model in production; nothing runs one today LUTAN, 2026-12-18, THE ORDER OF THINGS: THE DATABASE IS THE PRIMARY SEARCH. Once a document has been read, what was read from it is stored in the database, so a search answers from the database and returns the matching documents alongside the results (linked, not re-read). Searching document contents themselves is the uncommon case, for what was never extracted. FOR THAT UNCOMMON CASE: searching and asking over documents runs on the Pi's mirror of the Drive, not on Drive itself. The mirror is refreshed nightly, so it can be up to a day behind. LUTAN'S PREFERRED WAY ROUND THAT, same day: search the files added to Google Drive SINCE THE MIRROR'S LAST RUN directly on Drive, search everything else on the Pi, and combine the two result lists, with no document listed twice. The cut-off is the mirror's last completed run, not midnight. If the Drive half cannot run, show the Pi results and say they may miss today's files.",
    "blockedBy": "z04wr.t12",
    "since": "2026-12-10"
   },
@@ -342,6 +342,12 @@
    "text": "Keep the description-to-ingredient list as a named asset for inline document reading (t32 named z04wr.t8 for it; that task never existed). The upload's alias,ingredient reader is its first form",
    "state": "parked",
    "since": "2026-12-15"
+  },
+  {
+   "id": "t14",
+   "text": "When the Mac mini is bought: a STAGING AREA on it for documents as they are loaded in - a new document lands on the Mac mini, the model reads it there, then it is moved into the shelter's Google Drive and removed from the Mac mini. NOT a full working copy: the Mac mini has 256 GB (Lutan, 2026-12-18), so only documents in flight are held. Drive stays the only lasting copy. For speed (the document sits next to the model), not compliance (the Drive-and-AI rules were relaxed 2026-12-18, #wsadd t6). A ONE-OFF BULK RE-READ IS ALLOWED (Lutan, 2026-12-18): transfer a batch of filed documents from Drive to the Mac mini, read them, then remove them, in batches that fit the disk. What is never allowed is holding every document as a standing clone. FOR A LARGE READ, LUTAN WOULD POINT THE MODEL AT THE PI'S MIRROR OF THE DRIVE (2026-12-18), which already holds every shelter's tree; the Mac mini batch transfer is for when that is not used.",
+   "state": "purchasing",
+   "since": "2026-12-18"
   }
  ],
  "wsadd": [
@@ -374,16 +380,15 @@
   },
   {
    "id": "t6",
-   "state": "decision",
-   "by": "lutan",
-   "text": "Decide whether the three rules and the drive-ai-boundary check stand as measured. Answer in one word: \"keep\" (recommended: they cost nothing, and the Drive API Terms and Program Policies say nothing about AI either way), \"relax\" (match the measured text, so a model may read stored files) or \"extend\" (also stop sessions running the scripts that reach Drive)",
-   "since": "2026-12-10"
+   "text": "Decide whether the three rules and the drive-ai-boundary check stand as measured. Answer in one word: \"keep\" (recommended: they cost nothing, and the Drive API Terms and Program Policies say nothing about AI either way), \"relax\" (match the measured text, so a model may read stored files) or \"extend\" (also stop sessions running the scripts that reach Drive) ANSWERED BY LUTAN 2026-12-18: RELAX. In his words, on re-reading of the Google policy: AI may read documents directly from the drive; the holding area is the shelter's own Drive.",
+   "since": "2026-12-10",
+   "done": "2026-12-18"
   },
   {
    "id": "t7",
-   "state": "buildable",
-   "text": "Build the Pi arrival step, before any model is switched on",
-   "since": "2026-12-10"
+   "text": "Build the Pi arrival step, before any model is switched on DROPPED 2026-12-18: not needed once t6 was answered relax; the shelter's own Drive is where documents land.",
+   "since": "2026-12-10",
+   "done": "2026-12-18"
   },
   {
    "id": "t8",
@@ -397,6 +402,12 @@
    "text": "Once a dump from R2 has restored: remove the Drive upload, and move the status tile's off-Pi look and check-backup-folder.mjs with it",
    "since": "2026-12-18",
    "blockedBy": "wsadd.t8"
+  },
+  {
+   "id": "t10",
+   "text": "Relax the three Drive-and-AI rules and the drive-ai-boundary check to match t6's answer: a model may read a shelter's stored files from that shelter's own Drive. Keep anything the Google texts do require (the access path for AI-driven calls, item 1; the closed-shelter retention of t5). LUTAN, 2026-12-18: for reading many documents he would point the model at the Pi's mirror, so the mirror ban must not be kept by default; keep it only if the Google texts require it (the mirror's data came through the Drive API), and say which clause. DONE by #2515 (docs/decisions/2026-12-18-drive-ai-rules-relaxed.md).",
+   "since": "2026-12-18",
+   "done": "2026-12-18"
   }
  ],
  "mulng": [
@@ -2233,6 +2244,12 @@
    "since": "2026-12-13",
    "blockedBy": "lblsh.t2",
    "detail": "The prose half's proof is the model: a named read-only check in scripts/lib/readonly-checks.mjs printing counts only - no label text, no row ids - and Lutan pressing once on lannacareforanimals.org. Note that the fault is fixed by the MIGRATION alone, as 0522 was: the screen reads the function, so the Sample rows stop being listed as soon as the database has it, without waiting on a Worker deploy. Write the check to ask whether the function still returns a foreign shelter's label, NOT whether foreign labels exist - trsav.t11 records why the other way round makes a check that fails forever. The check EXISTS since t1: node scripts/check-production.mjs label-translations-by-shelter [--env test]; it reports the fault today. What remains is the migration (t2) and the production press."
+  },
+  {
+   "id": "t4",
+   "text": "Fix it: saving and approving a Thai label is refused for EVERY caller on production, own shelter included. Measured by the planner 2026-12-18 with label-writers-can-run --env production: set_label_th and approve_label_th are owned by rls_definer, which cannot execute private.labels_with. A grant (a migration), so it needs a batch's migration slot. Re-run the check after: it should pass.",
+   "state": "buildable",
+   "since": "2026-12-18"
   }
  ],
  "nodoc": [
@@ -2902,6 +2919,12 @@
    "since": "2026-12-16",
    "blockedBy": "pistb.t2",
    "detail": "A standby holds the production environment because it must to serve at all, so it is as sensitive as the home Pi while sitting in a building with people coming and going. The home Pi's security is partly 'it is in Lutan's house' and that does not transfer. Not a blocker and not a reason against buying it - a decision to take deliberately rather than discover: a locked cupboard, disk encryption, who can reach it. It is the Director's building, which is why it is hers. MOSTLY ANSWERED BY THE BLANK-SLATE DESIGN, 2026-12-16: an empty Pi holds nothing worth taking, so the disk-encryption and who-can-reach-it questions largely fall away. WHAT IS LEFT IS NARROWER AND STILL HERS: while it IS live it holds the full production environment, in her building, and that is exactly when nobody is thinking about physical access because they are dealing with a disaster. So the question becomes what happens to it DURING an activation and who confirms it was wiped afterwards - his 'once the primary is back up we clear the shelter pi' is the right instruction and needs someone named to do it, or it is the step that gets forgotten once the emergency passes."
+  },
+  {
+   "id": "t6",
+   "text": "The Pi's copy of .env.deploy.production is stale and partial (29 of 40 key names, written 2026-12-08; it lacks CLOUDFLARE_API_TOKEN, CLOUDFLARE_PURGE_TOKEN and the BACKUP_R2_* names), and the Pi's spare boot drive clones that stale copy. Found by pistb-env-copy (#2513), filed by the planner. Whatever custody t5 chooses, this copy must be kept current or removed.",
+   "state": "buildable",
+   "since": "2026-12-18"
   }
  ],
  "wrtst": [
