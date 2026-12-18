@@ -342,6 +342,12 @@
    "text": "Keep the description-to-ingredient list as a named asset for inline document reading (t32 named z04wr.t8 for it; that task never existed). The upload's alias,ingredient reader is its first form",
    "state": "parked",
    "since": "2026-12-15"
+  },
+  {
+   "id": "t14",
+   "text": "When the Mac mini is bought: give it a local working copy of each shelter's documents for the model to read, for speed. Drive stays the original; the copy is disposable and rebuildable, like the Pi mirror. Not a compliance step (the Drive-and-AI rules were relaxed 2026-12-18, #wsadd t6). Main gain is re-running a newer model over every document already held; little gain for one document at a time.",
+   "state": "purchasing",
+   "since": "2026-12-18"
   }
  ],
  "wsadd": [
