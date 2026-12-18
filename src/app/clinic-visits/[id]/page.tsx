@@ -1,3 +1,4 @@
+import { CLINIC_EMBED, clinicNameTh, type EmbeddedClinic } from "@/lib/clinics/organisations";
 import { withVisitCosts } from "@/lib/clinics/visit-cost";
 import { NoteText } from "@/components/NoteText";
 import { loadTagsForNote } from "@/lib/note-tags/sync";
@@ -31,7 +32,7 @@ type Visit = {
   notes: string | null;
   cost: number | null;
   residents: { name: string; thai_name: string | null; resident_code: string; profile_photo_drive_file_id: string | null } | null;
-  clinics: { name: string; name_th: string | null } | null;
+  clinics: EmbeddedClinic;
 };
 
 /**
@@ -50,7 +51,7 @@ export default async function ClinicVisitPage(props: PageProps<"/clinic-visits/[
   const { data: rows, error } = await supabase
     .from("clinic_visits")
     .select(
-      "id, resident_id, clinic_id, on_site, appointment_date, status, reason, doctor_name, notes, residents(name, thai_name, resident_code, profile_photo_drive_file_id), clinics(name, name_th)",
+      `id, resident_id, clinic_id, on_site, appointment_date, status, reason, doctor_name, notes, residents(name, thai_name, resident_code, profile_photo_drive_file_id), ${CLINIC_EMBED}`,
     )
     .eq("id", id)
     .limit(1)
@@ -101,7 +102,7 @@ export default async function ClinicVisitPage(props: PageProps<"/clinic-visits/[
   const isDeceased = stateRes.data?.[0]?.is_deceased === true;
   const r = visit.residents;
   const name = r.thai_name ? `${r.name} (${r.thai_name})` : r.name;
-  const clinicName = visit.clinics ? localLabel(locale, visit.clinics.name, visit.clinics.name_th) : null;
+  const clinicName = visit.clinics ? localLabel(locale, visit.clinics.name, clinicNameTh(visit.clinics)) : null;
   const tabHref = `/residents/${rid}/clinic-visits`;
   // The activity saveBill asks, so the link and the save cannot disagree. A cancelled visit is not one a bill may name.
   const canBill = can(perms, "bills.all");

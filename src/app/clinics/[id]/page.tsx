@@ -1,3 +1,4 @@
+import { CLINIC_COLUMNS, contactLine, toClinic, type ClinicOrgRow } from "@/lib/clinics/organisations";
 import { withVisitCosts } from "@/lib/clinics/visit-cost";
 import { notFound } from "next/navigation";
 import { can } from "@/lib/permissions/can";
@@ -30,12 +31,7 @@ export default async function ClinicPage(props: PageProps<"/clinics/[id]">) {
     doctorsResult,
   ] =
     await Promise.all([
-      supabase
-        .from("clinics")
-        .select("id, name, name_th, contact_info, notes")
-        .eq("id", id)
-        .limit(1)
-        .returns<(Clinic & { name_th: string | null })[]>(),
+      supabase.from("suppliers").select(CLINIC_COLUMNS).eq("is_clinic", true).eq("id", id).limit(1).returns<ClinicOrgRow[]>(),
       supabase
         .from("clinic_visits")
         .select(
@@ -82,9 +78,10 @@ export default async function ClinicPage(props: PageProps<"/clinics/[id]">) {
 
   // A query error must not look like a missing clinic — surface it, not a 404.
   if (clinicResult.error) throw new Error(clinicResult.error.message);
-  const row = clinicResult.data?.[0];
-  if (!row) notFound();
-  const clinic: Clinic = { ...row, name: localLabel(await getLocale(), row.name, row.name_th) };
+  const found = clinicResult.data?.[0];
+  if (!found) notFound();
+  const row = toClinic(found);
+  const clinic: Clinic = { id: row.id, name: localLabel(await getLocale(), row.name, row.name_th), contact_info: contactLine(row), notes: row.notes };
   if (visitsResult.error) throw new Error(visitsResult.error.message);
 
   return (

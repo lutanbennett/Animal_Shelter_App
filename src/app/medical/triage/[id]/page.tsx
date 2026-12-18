@@ -1,3 +1,4 @@
+import { CLINIC_COLUMNS, toClinic, type ClinicOrgRow } from "@/lib/clinics/organisations";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requirePermission } from "@/lib/permissions/require";
@@ -25,7 +26,7 @@ export default async function TriageItemPage({ params }: { params: Promise<{ id:
     supabase.from("resident_current_state").select("resident_id").eq("is_deceased", true).returns<{ resident_id: string }[]>(),
     supabase.from("blood_test_types").select("id, name, labels").order("name").returns<{ id: string; name: string; labels: Labels }[]>(),
     supabase.from("procedure_types").select("id, name, labels").order("name").returns<{ id: string; name: string; labels: Labels }[]>(),
-    supabase.from("clinics").select("id, name, labels").order("name").returns<{ id: string; name: string; labels: Labels }[]>(),
+    supabase.from("suppliers").select(CLINIC_COLUMNS).eq("is_clinic", true).is("archived_at", null).order("name").returns<ClinicOrgRow[]>(),
   ]);
   const row = item.data?.[0];
   if (!row || row.filed_at || row.set_aside_at) notFound();
@@ -49,7 +50,7 @@ export default async function TriageItemPage({ params }: { params: Promise<{ id:
         residents={(residents.data ?? []).filter((r) => !dead.has(r.id)).map((r) => ({ id: r.id, label: `${r.name} (${r.resident_code})` }))}
         bloodTypes={named(bloodTypes.data)}
         procedureTypes={named(procedureTypes.data)}
-        clinics={named(clinics.data)}
+        clinics={named(clinics.data?.map(toClinic) ?? null)}
       />
     </main>
   );

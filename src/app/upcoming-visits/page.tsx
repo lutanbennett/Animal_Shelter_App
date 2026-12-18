@@ -1,3 +1,4 @@
+import { clinicLabels } from "@/lib/clinics/organisations";
 import { ActionLink } from "@/components/ActionLink";
 import { CLINIC_ICONS } from "@/components/hub-icons";
 import { can } from "@/lib/permissions/can";
@@ -40,7 +41,7 @@ export default async function VetVisitsPage() {
     const r = visit.residents;
     const day = visitDate(visit);
     const residentName = r ? (r.thai_name ? `${r.name} (${r.thai_name})` : r.name) : v.unknownResident;
-    const clinicName = visit.clinics ? labelOr(visit.clinics.labels, "name", locale, visit.clinics.name) : visit.on_site ? t.vetVisits.onSite : "—";
+    const clinicName = visit.clinics ? labelOr(clinicLabels(visit.clinics), "name", locale, visit.clinics.name) : visit.on_site ? t.vetVisits.onSite : "—";
     return {
       id: visit.id,
       residentId: visit.resident_id,

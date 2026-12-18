@@ -1,3 +1,4 @@
+import { CLINIC_COLUMNS, toClinic, type ClinicOrgRow } from "@/lib/clinics/organisations";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/get-t";
@@ -12,11 +13,7 @@ export default async function ClinicsAdminPage() {
 
   const supabase = await createClient();
   const [clinicsResult, visitsResult, doctorsResult] = await Promise.all([
-    supabase
-      .from("clinics")
-      .select("id, name, labels, contact_info, notes")
-      .order("name")
-      .returns<Omit<ClinicRow, "visit_count" | "doctor_count">[]>(),
+    supabase.from("suppliers").select(CLINIC_COLUMNS).eq("is_clinic", true).order("name").returns<ClinicOrgRow[]>(),
     // One row per visit is cheap at shelter scale and avoids a view just
     // for the count that gates the delete button.
     supabase
@@ -36,7 +33,7 @@ export default async function ClinicsAdminPage() {
   for (const row of doctorsResult.data ?? []) {
     doctorCounts.set(row.clinic_id, (doctorCounts.get(row.clinic_id) ?? 0) + 1);
   }
-  const clinics: ClinicRow[] = (clinicsResult.data ?? []).map((clinic) => ({
+  const clinics: ClinicRow[] = (clinicsResult.data ?? []).map(toClinic).map((clinic) => ({
     ...clinic,
     visit_count: counts.get(clinic.id) ?? 0,
     doctor_count: doctorCounts.get(clinic.id) ?? 0,

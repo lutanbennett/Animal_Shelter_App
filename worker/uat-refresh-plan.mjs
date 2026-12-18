@@ -53,7 +53,6 @@ export const COPY_TABLES = [
   { table: "blood_test_types", key: ["id"] },
   { table: "card_features", key: ["id"] },
   { table: "card_grants", key: ["id"] },
-  { table: "clinics", key: ["id"], scrub: { replace: ["contact_info"] } },
   { table: "community_places", key: ["id"], logins: { created_by: "null" } },
   { table: "contacts", key: ["id"], logins: { archived_by: "null" }, scrub: { email: ["email"], text: ["notes"], phone: ["phone", "whatsapp", "line_id"] } },
   { table: "desexing_drives", key: ["id"], logins: { text_approval_by: "null", updated_by: "null", created_by: "null" } },
@@ -161,6 +160,8 @@ export const COPY_TABLES = [
 
 /** @type {Record<string, { why: string, repoint?: string[], roles?: string }>} */
 export const NOT_COPIED = {
+  clinic_id_map: { why: "each database has its own clinic-to-supplier pairing, loaded before 0564 (#orgcl); UAT keeps its own" },
+  clinics_pre_0564: { why: "the kept copy of the old clinics table (0564, private schema), dropped a release later; the rows are already copied as suppliers" },
   assistant_actions: { why: "a production login's own assistant history, keyed by that login", repoint: ["shelter_id"] },
   audit_log: { why: "every audited row's before and after, emails and phones included: copying it would carry everything the scrub removed", repoint: ["shelter_id"] },
   bills_email_refusals: { why: "production's own record of emails that could not be filed: sender addresses and subjects of outsiders, which UAT has no use for", repoint: ["shelter_id"] },

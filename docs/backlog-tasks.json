@@ -2060,6 +2060,7 @@
    "text": "Schema half: additive step (is_clinic, unique key, clinic details sub table), then the switch migration (mapping table, repoint clinic_visits, doctor_clinics, bulk_appointments, re-key translations, row rules), released with the app half; land #sdcrd first; add a check that every foreign key to suppliers carries the flag or is listed as supplier-side",
    "state": "buildable",
    "since": "2026-12-12",
+   "done": "2026-12-18",
    "detail": "THE ADDITIVE HALF LANDED 2026-12-18 (0563: is_clinic, the unique key, supplier_clinic_details, and the supplier-fk-flag check in check-production.mjs). What remains is the switch; its specification is the last section of docs/decisions/2026-12-12-one-organisation-clinic-flagged-design.md."
   },
   {
@@ -2067,14 +2068,13 @@
    "text": "App half: /clinics and Suppliers screens over one table, the clinic pickers, remove-a-clinic RPC",
    "state": "buildable",
    "since": "2026-12-12",
-   "blockedBy": "orgcl.t3"
+   "done": "2026-12-18"
   },
   {
    "id": "t5",
    "text": "Reconcile the visits that still carry a typed cost against the bills: three left, not six",
    "state": "buildable",
    "since": "2026-12-12",
-   "blockedBy": "orgcl.t4",
    "detail": " THE BILL LINES THIS RESTS ON ARE #bdsln's (the one bill path, owned there since 2026-12-12). UPDATED 2026-12-14, because the number in this task's own title had stopped being true: THREE are left, not six. The three Novel visits of 15 October were re-entered as bills from their own invoices that day (#bdsln t13, docs/decisions/2026-12-14-vet-invoice-reentry.md), each bill line naming the visit, and their typed costs were cleared. list-old-vet-costs.mjs --env production now returns three: Chao Guay (2) on 23 October, for which NO INVOICE EXISTS so it is a minute of typing rather than a reading, and two trial-1 rows that are another shelter's and are not this shelter's to reconcile. So what is left of this task on Lanna is one visit. CLEARED ON LUTAN'S INSTRUCTION, 2026-12-14: 'wipe that remaining vet bill from the vet visit, we will pick it up in the upload and subsequent cleanup and that way it gets its paper.' THE FIGURE, WRITTEN DOWN HERE BECAUSE CLEARING IT REMOVES THE ONLY COPY IN THE APP: Chao Guay (2), visit of 2026-10-23, Novel, completed, typed cost 310.00 THB. NO INVOICE FOR IT EXISTS on the Pi Drive mirror at lanna/Bills/2026/10, which holds only the three receipts of 15 October - that is why it was not re-entered with the others. SO THIS IS A DELIBERATE GAP, NOT AN OVERSIGHT: the 310 is out of the expense figures until the 977-bill upload brings that bill in with its paper. IF THE UPLOAD DOES NOT CARRY IT, the figure above is what to put back, as a bill with a Vet appointment line naming Chao Guay (2) and that visit - not as a typed visit cost, which no screen can set any more. WHOEVER DOES THE POST-UPLOAD CLEANUP: check this visit specifically. It is the one case where a missing bill leaves no trace on the visit either."
   },
   {
@@ -2088,9 +2088,21 @@
    "id": "t7",
    "state": "buildable",
    "since": "2026-12-14",
-   "blockedBy": "orgcl.t3",
    "text": "An Is vet field on the supplier, read by the medicine VAT rule instead of inferring it from the kinds ticked",
    "detail": "DECIDED BY LUTAN, 2026-12-14, in two steps, and THE SECOND ONE STANDS: 'we just look at the is vet flag as a separate field.' SUPERSEDED, SAME DAY: this task was first filed saying the fix was to read is_clinic (t3's flag) and that a second flag was the thing to avoid. He heard that argument and chose a separate field, so BUILD THE SEPARATE FIELD. Do not re-open it. WHY IT IS REASONABLE AND NOT JUST A PREFERENCE: the two ask different questions. is_clinic means this is a PLACE animals are treated at - somewhere a visit is booked against. Is vet is about the supplier's NATURE for the VAT rule: do they treat animals, so medicine bought from them carries VAT. A visiting vet who comes to the shelter treats animals and is not a clinic you book a visit at. They coincide nearly always, and nearly is not always. THE ONE THING THAT KEEPS THEM FROM DRIFTING, and it is the whole of the original objection: WHEN A CLINIC IS SET UP, IS VET STARTS TICKED. Then the two agree by default and differ only where somebody deliberately made them differ, which is the point of having both. WHAT IT REPLACES, measured 2026-12-14: 'treats animals' is decided today by looking for the vet_appointment kind in the supplier's OWN ticked list, with no walk up the tree - src/app/bills/list/BillForm.tsx:72 on the screen and save_bill()'s v_vet_supplier at 0527:106 in the database. The two agree with each other, so there is no disagreement fault; what they share is that a supplier with only the PARENT kind ticked is not recognised as a vet. Both call sites read the new field instead, and they must keep agreeing - a screen that presets the tick differently from the database that stores it is the fault this quirk only narrowly avoided. UNTIL IT LANDS the workaround is to tick Medical Expenses AND Vet appointment on a vet, and that is prose for this task only: #bdsln t14's page wording must NOT describe it, because the workaround will outlive the words. NOTHING IS WRONG ON PRODUCTION: Novel charges no VAT at all, so the three bills written on 2026-12-14 are unaffected. It would matter for a vet that does charge VAT."
+  },
+  {
+   "id": "t8",
+   "text": "At release: fill .local/orgcl-pairing.<env>.json, run load-clinic-pairing.mjs before applying 0564, rehearse on UAT, release the app with it",
+   "state": "stream",
+   "since": "2026-12-18"
+  },
+  {
+   "id": "t9",
+   "text": "A release later: drop private.clinics_pre_0564 and the read-only clinics view",
+   "state": "buildable",
+   "since": "2026-12-18",
+   "blockedBy": "orgcl.t8"
   }
  ],
  "cvopt": [

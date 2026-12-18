@@ -96,7 +96,7 @@ const LABEL_SCREENS: Record<string, (rowId: string) => string[]> = {
   immunization_types: () => ["/admin/immunization-types"],
   procedure_types: () => ["/admin/procedure-types"],
   blood_test_types: () => ["/admin/blood-test-types"],
-  clinics: () => ["/management/clinics", "/clinics"],
+  supplier_clinic_details: () => ["/management/clinics", "/clinics"],
   fixed_outgoings: () => ["/management/cashflow/fixed-outgoings", "/management/cashflow"],
   roles: () => ["/admin/security"],
   // The five tables 0293 registered. A feature's own page under Who does what

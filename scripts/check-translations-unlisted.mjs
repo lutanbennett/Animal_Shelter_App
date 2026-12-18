@@ -18,7 +18,6 @@ import { join } from "node:path";
 
 /** `table.column` -> why this Thai column is deliberately not a registered label. Add here only with a reason. */
 export const DELIBERATE = {
-  "supplier_clinic_details.name_th": "nothing writes it until the clinics switch (#orgcl), which re-keys clinics.name_th's registration to it and removes this line",
   "rounds.name_th": "a fixed seeded vocabulary whose Thai ships with it (0166 says so in its own comment)",
   "label_drafts.text_th": "a proposed translation, not a label: it is the draft that Translations itself holds (0293)",
 };

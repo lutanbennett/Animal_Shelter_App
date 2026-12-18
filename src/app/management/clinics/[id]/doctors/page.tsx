@@ -1,3 +1,4 @@
+import { clinicNameTh, type EmbeddedClinic } from "@/lib/clinics/organisations";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -36,17 +37,18 @@ export default async function ClinicDoctorsPage(
   const supabase = await createClient();
   const [clinicResult, doctorsResult, visitsResult] = await Promise.all([
     supabase
-      .from("clinics")
-      .select("id, name, name_th")
+      .from("suppliers")
+      .select("id, name, supplier_clinic_details(name_th)")
+      .eq("is_clinic", true)
       .eq("id", id)
       .limit(1)
-      .returns<{ id: string; name: string; name_th: string | null }[]>(),
+      .returns<{ id: string; name: string; supplier_clinic_details: unknown }[]>(),
     // Every doctor with every clinic they work at: this clinic's roster is
     // the ones linked here, the rest are who "same person as…" and "also
     // works here" can pick from.
     supabase
       .from("doctors")
-      .select("id, name, user_id, doctor_clinics(clinic_id, active, clinics(name))")
+      .select("id, name, user_id, doctor_clinics(clinic_id, active, clinics:suppliers(name))")
       .returns<PersonRow[]>(),
     supabase
       .from("clinic_visits")
@@ -58,7 +60,8 @@ export default async function ClinicDoctorsPage(
   ]);
 
   if (clinicResult.error) throw new Error(clinicResult.error.message);
-  const clinic = clinicResult.data?.[0];
+  const found = clinicResult.data?.[0];
+  const clinic = found && { ...found, name_th: clinicNameTh(found as EmbeddedClinic) };
   if (!clinic) notFound();
 
   const stats = new Map<string, { count: number; last: string }>();

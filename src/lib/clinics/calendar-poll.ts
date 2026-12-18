@@ -66,7 +66,7 @@ export type PollResult = {
 };
 
 const VISIT_COLUMNS =
-  "id, appointment_date, status, notes, calendar_etag, calendar_synced_at, calendar_out_of_date_at, residents(name), clinics(name)";
+  "id, appointment_date, status, notes, calendar_etag, calendar_synced_at, calendar_out_of_date_at, residents(name), clinics:suppliers(name)";
 
 const bangkokDay = (iso: string) => new Date(new Date(iso).getTime() + 7 * 3600_000).toISOString().slice(0, 10);
 
