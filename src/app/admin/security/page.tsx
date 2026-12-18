@@ -11,6 +11,7 @@ import { AccessRequests, type AccessRequest } from "./AccessRequests";
 import { UsersTable, type ExtraRole, type SecurityUser } from "./UsersTable";
 import { CoversEnding, type EndingCover } from "./CoversEnding";
 import { todayIso, addDaysIso } from "@/lib/format";
+import { listJoinRequests } from "@/lib/auth/join-requests";
 import { loadRoleOptions } from "./role-options";
 
 /** How far ahead a cover that is about to end is listed. */
@@ -129,6 +130,12 @@ export default async function SecurityPage() {
       lastSignInAt: u.last_sign_in_at ?? null,
     }))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+
+  // Logins of another shelter that asked to join this one (#rqoth t3): same list, approve adds a role here only.
+  for (const j of await listJoinRequests(shelterId)) {
+    requests.push({ id: j.userId, email: j.email, name: j.name, provider: j.provider, createdAt: j.requestedAt, lastSignInAt: null, join: true });
+  }
+  requests.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
   const users: SecurityUser[] = authUsers
     .filter((u) => roleByUserId.has(u.id))
