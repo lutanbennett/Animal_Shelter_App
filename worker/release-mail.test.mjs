@@ -43,7 +43,7 @@ test("inline images reach send() as inline attachments with a contentId", async 
   const calls = [];
   const res = await relayWith({ ...base, inline: [img] }, async (m) => void calls.push(m));
   assert.equal(res.status, 200);
-  assert.deepEqual(calls[0].attachments, [{ content: "AQID", filename: "logo.png", type: "image/png", disposition: "inline", contentId: "logo@x" }]);
+  assert.deepEqual(calls[0].attachments, [{ content: new Uint8Array([1, 2, 3]), filename: "logo.png", type: "image/png", disposition: "inline", contentId: "logo@x" }]);
 });
 
 test("no inline means no attachments field; a bad inline is refused", async () => {

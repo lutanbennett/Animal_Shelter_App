@@ -74,7 +74,8 @@ function isInlineImage(i) {
     !!i &&
     [i.contentId, i.filename, i.type, i.content].every((v) => typeof v === "string" && v) &&
     /^image\//.test(i.type) &&
-    i.content.length <= MAX_INLINE_BASE64
+    i.content.length <= MAX_INLINE_BASE64 &&
+    /^[A-Za-z0-9+/]+={0,2}$/.test(i.content)
   );
 }
 
@@ -100,8 +101,11 @@ async function relay(request, env) {
   if (!inlineImages.every(isInlineImage) || inlineImages.length > 3) {
     return json({ error: "inline must be at most 3 images, each with contentId, filename, type image/* and base64 content." }, 400);
   }
+  // The binding is handed raw BYTES, never the base64 string: measured 2026-12-18 (#rmaud t11), a base64-string
+  // attachment reaches Gmail as a part that does not show inline, and the same image as a Uint8Array does.
+  const bytesOf = (b64) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
   const attachments = inlineImages.map((i) => ({
-    content: i.content,
+    content: bytesOf(i.content),
     filename: i.filename,
     type: i.type,
     disposition: "inline",
