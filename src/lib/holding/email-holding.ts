@@ -12,7 +12,9 @@ import { holdFile, refusalFromMessage, type HeldItem, type HoldResult } from "./
 /** Disconnected, not never connected. */
 export const holdable = (err: unknown) => err instanceof DriveNotConnectedError && !err.neverConnected;
 
-type Email = { inbox: "bills" | "medical"; shelterId: string; from: string | null; to: string | null; subject: string | null; uploadedBy?: string };
+/** What arrival established about a bill's sender (#emhld t11); the drain puts it on the card as the live path would have. */
+export type HeldBill = { supplierId: string | null; senderCheck: string | null; authResults: string | null; receivedAt: string | null };
+type Email = { inbox: "bills" | "medical"; shelterId: string; from: string | null; to: string | null; subject: string | null; uploadedBy?: string; bill?: HeldBill };
 
 /** Already held (waiting or since filed), so a redelivery is not filed a second time. */
 export async function isHeld(db: SupabaseClient, shelterId: string, inbox: Email["inbox"], messageKey: string): Promise<boolean> {
@@ -64,6 +66,10 @@ export async function holdAttachment(db: SupabaseClient, email: Email, item: Hel
         email_to: email.to,
         email_subject: email.subject,
         email_message_id: file.messageKey,
+        supplier_id: email.bill?.supplierId ?? null,
+        email_sender_check: email.bill?.senderCheck ?? null,
+        email_auth_results: email.bill?.authResults ?? null,
+        email_received_at: email.bill?.receivedAt ?? null,
         file_name: file.name,
         mime_type: file.mimeType,
         size_bytes: file.size,

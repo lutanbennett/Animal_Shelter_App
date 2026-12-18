@@ -136,7 +136,7 @@ export async function POST(request: Request) {
       }
     };
     try {
-      const result = await fileOrHold(fileIt, holdable, () => holdAttachment(db, { inbox: "bills", shelterId, from, to: envTo, subject }, { messageKey: key, name, mimeType, content: file, size: bytes.length }));
+      const result = await fileOrHold(fileIt, holdable, () => holdAttachment(db, { inbox: "bills", shelterId, from, to: envTo, subject, bill: { supplierId: sender.supplierId, senderCheck: sender.check, authResults: clip(authResults, 2000), receivedAt: received } }, { messageKey: key, name, mimeType, content: file, size: bytes.length }));
       if (result === "filed") {
         filed += 1;
         await markConnected(db, shelterId);
