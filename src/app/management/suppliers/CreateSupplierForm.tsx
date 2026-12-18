@@ -50,6 +50,14 @@ export function CreateSupplierForm({ listHref, kinds }: { listHref: string; kind
       {field("address", f.address, "w-72", { placeholder: f.addressPlaceholder, hint: f.addressHint })}
       {field("mapUrl", f.mapUrl, "w-72", { inputMode: "url", placeholder: f.mapUrlPlaceholder, hint: f.mapUrlHint })}
       {field("notes", f.notes, "w-72", { placeholder: s.notesPlaceholder })}
+      <label className="flex max-w-xs items-start gap-2 text-xs text-muted">
+        <input type="checkbox" name="isVet" className="mt-0.5" />
+        <span>
+          {t.management.suppliers.isVet.label}
+          <br />
+          {t.management.suppliers.isVet.hint}
+        </span>
+      </label>
       {kinds.length > 0 && (
         <div className="flex flex-col gap-1">
           <span className="text-sm font-medium text-muted">{t.management.suppliers.kinds.label}</span>

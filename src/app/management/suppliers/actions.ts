@@ -47,6 +47,8 @@ export type SupplierFields = {
   emailDomains?: string;
   /** The kinds of bill the supplier issues (0523). Left out, they are not touched. */
   kindIds?: string[];
+  /** Treats animals (0566), read by the medicine VAT rule. Left out, it is not touched. */
+  isVet?: boolean;
 };
 
 function optional(value: FormDataEntryValue | string | null | undefined) {
@@ -84,6 +86,7 @@ export async function createSupplier(_state: SupplierFormState, formData: FormDa
       address: text("address"),
       mapUrl: text("mapUrl"),
       notes: text("notes"),
+      isVet: formData.get("isVet") === "on",
     });
     if (!created.ok) return refuse(created.error);
     // The supplier is saved by now, so a failure here is told as such: refusing would invite a retry that hits its own name.
@@ -135,6 +138,7 @@ export async function updateSupplier(id: string, fields: SupplierFields, request
         map_url: place.map_url,
         notes: optional(fields.notes),
         ...(domains ? { email_domains: domains.domains } : {}),
+        ...(fields.isVet === undefined ? {} : { is_vet: fields.isVet }),
         ...(fields.deliveryMethod ? { delivery_method: fields.deliveryMethod } : {}),
       })
       .eq("id", id)

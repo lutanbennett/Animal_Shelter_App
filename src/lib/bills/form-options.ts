@@ -41,7 +41,7 @@ async function loadOpenDeposits(supabase: SupabaseClient): Promise<{ id: string;
 export async function loadBillFormOptions(supabase: SupabaseClient, perms: Permissions | null, locale: Locale): Promise<{ options: FormOptions; error: string | null }> {
   const [kinds, suppliers, declaredResult, placesResult, accountsResult, residentsResult, jobsResult, visitRows, payeesResult] = await Promise.all([
     supabase.from("bill_kinds").select("id, key, label, parent_id, behaviour, vat_rule, archived_at").order("sort").returns<{ id: string; key: string; label: string; parent_id: string | null; behaviour: KindRoute; vat_rule: string; archived_at: string | null }[]>(),
-    allRows<{ id: string; name: string }>((from, to) => supabase.from("suppliers").select("id, name").order("name").order("id").range(from, to)),
+    allRows<{ id: string; name: string; is_vet: boolean }>((from, to) => supabase.from("suppliers").select("id, name, is_vet").order("name").order("id").range(from, to)),
     supabase.from("supplier_kinds").select("supplier_id, kind_id").returns<{ supplier_id: string; kind_id: string }[]>(),
     supabase.from("premises").select("id, name").is("archived_at", null).order("name").returns<{ id: string; name: string }[]>(),
     supabase.from("bill_accounts").select(`id, supplier, account_ref, premises_id, ${ACCOUNT_LOCATION_EMBED}`).order("supplier").returns<{ id: string; supplier: string; account_ref: string | null; premises_id: string | null; supplier_location: AccountLocationEmbed }[]>(),
@@ -58,7 +58,7 @@ export async function loadBillFormOptions(supabase: SupabaseClient, perms: Permi
   return {
     options: {
       kinds: (kinds.data ?? []).map((k) => ({ id: k.id, key: k.key, label: k.label, parentId: k.parent_id, behaviour: k.behaviour, vatRule: k.vat_rule, archived: k.archived_at != null })),
-      suppliers: suppliers.map((s) => ({ ...s, kindIds: declared.get(s.id) ?? [] })),
+      suppliers: suppliers.map((s) => ({ id: s.id, name: s.name, isVet: s.is_vet, kindIds: declared.get(s.id) ?? [] })),
       places: placesResult.data ?? [],
       accounts: (accountsResult.data ?? []).map((a) => ({ id: a.id, premisesId: a.premises_id, label: [accountSupplierText(a.supplier, a.supplier_location), a.account_ref].filter(Boolean).join(" · ") })),
       residents: residents.map((r) => ({ id: r.id, name: localLabel(locale, r.name, r.thai_name) })),

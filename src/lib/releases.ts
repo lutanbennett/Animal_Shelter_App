@@ -76,6 +76,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "A supplier now has an Is a vet box. Medicine bought from a supplier with it ticked carries VAT, and a new clinic starts with it ticked. Suppliers already marked as a vet by their kind of bill are ticked for you, so no existing bill changes.", cards: ["suppliers"] },
 ];
 
 /** Newest first. */
