@@ -2912,7 +2912,7 @@
    "detail": "A standby holds the production environment because it must to serve at all, so it is as sensitive as the home Pi while sitting in a building with people coming and going. The home Pi's security is partly 'it is in Lutan's house' and that does not transfer. Not a blocker and not a reason against buying it - a decision to take deliberately rather than discover: a locked cupboard, disk encryption, who can reach it. It is the Director's building, which is why it is hers. MOSTLY ANSWERED BY THE BLANK-SLATE DESIGN, 2026-12-16: an empty Pi holds nothing worth taking, so the disk-encryption and who-can-reach-it questions largely fall away. WHAT IS LEFT IS NARROWER AND STILL HERS: while it IS live it holds the full production environment, in her building, and that is exactly when nobody is thinking about physical access because they are dealing with a disaster. So the question becomes what happens to it DURING an activation and who confirms it was wiped afterwards - his 'once the primary is back up we clear the shelter pi' is the right instruction and needs someone named to do it, or it is the step that gets forgotten once the emergency passes."
   },
   {
-   "id": "t5",
+   "id": "t6",
    "text": "The Pi's copy of .env.deploy.production is stale and partial (29 of 40 key names, written 2026-12-08; it lacks CLOUDFLARE_API_TOKEN, CLOUDFLARE_PURGE_TOKEN and the BACKUP_R2_* names), and the Pi's spare boot drive clones that stale copy. Found by pistb-env-copy (#2513), filed by the planner. Whatever custody t5 chooses, this copy must be kept current or removed.",
    "state": "buildable",
    "since": "2026-12-18"
