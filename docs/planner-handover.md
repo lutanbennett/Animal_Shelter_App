@@ -1,52 +1,53 @@
-# Planner handover — edition `798`, 2026-12-17
+# Planner handover — edition `799`, 2026-12-18
 
 > **Before quoting this, check its edition against origin/main:** `node scripts/check-handover-fresh.mjs`. A copy read before a pull is stale.
 
-**A delta against `797`.** The epic rule and the bring-forward exception are unchanged; read `793` and `792` for them.
+**A delta against `798`.** The epic rule, the bring-forward exception and the one-migration-per-batch rule are unchanged; read `798`, `793` and `792` for them.
 
 ---
 
 ## Where things stand
 
-- **The 2026-12-17 plan ended with batch 10 BACKED OUT ENTIRELY.** Batches 7–9 merged; batch 10 (`00e3u-tax-pack`, `bdsln-retire-cols`, `rxcap-schema`) was set up by the planner with **three migration-carrying streams queued behind each other**, against the standing rule. Lutan stopped it: *"back out all streams and we will start again with a new correct plan"*. All three worktrees, branches and PRs (#2452, #2454) are gone; their work was **thrown away** at his instruction, and their dev migrations (`0557`/`0558` tax pack, `0557` bills-only) were **reverted from dev** by the planner. `apply-migrations.mjs --status` reads clean against `main` (highest `0556`).
-- **THE RULE, NOW ENFORCED (#2453):** *"Under no circumstances are you to plan more than one migration in a batch."* `CLAUDE.md` and the plan-day skill say so without exception or queueing; **`worktree.mjs streams` now shows a `migration` column and exits 1 with MORE THAN ONE MIGRATION** when two briefs carry one. A migration found while writing a brief takes that stream OUT and goes back to him.
-- **And its companion, from the same fault:** his yes covers **only what the plan SAID**. The batch-10 briefs said *"Lutan chose that knowingly"*; he did not (*"nothing in the plan stated that this was happening so I unknowingly approved the plan"*). Never write his name on a constraint found after he answered.
-- **Back to epic order from the top** (his instruction): the next plan starts at **Bills and expenses: the structure**. Batches 7–9 had drifted into Drive (6th epic). Ready there, unvetted: `#bphfl`, `#bldat`, `#00e3u` (t3/t4, now ready), `#bdsln` t17, `#orgcl`; Clinic `#rxcap` t4; Security `#tapvw`, `#rmxrl`, `#mvdmp`. **`#00e3u`, `#bdsln` t17 and `#rxcap` t4 each carry a migration: one per batch.**
-- **Lutan's answers given today, already on the items:** `#00e3u` t2 = **the tax pack** (card opens reports only). `#bdisc` t4 = **leave it** (discount carries no VAT). `#bdsln` t17: trial sample visits are sample data seeded by `0468`; **keep them whole** (*"no point having half a record"*): sample visits get sample bills. `#orgcl` t2: he wants **addresses and details side by side** per clinic and look-alike supplier before deciding (planner owes that).
-- **`#00e3u`'s first build failed CI for over an hour** on `reports.finance`'s kind (`check-cards` wanted `level`, the stream set `readonly`). Settle that before re-briefing.
+- **Plans run on 2026-12-17/18 since `798`: five, all one batch of three at a time, sessions started by the planner on Lutan's "please start the streams".** Every batch carried at most one migration (`0557`–`0571`). `worktree.mjs streams` prints MORE THAN ONE MIGRATION whenever a merged-but-uncleared worktree still has `migration=yes` in its brief: that is a leftover, not a fault; read the `branch` column before believing it.
+- **The current plan (top-down by epic, agreed 2026-12-18 "Yes, all nine"):** batch 1 `orgcl-bdisc` #2499, `mail-logo` #2500, `emhld-drive` #2498 — merged; batch 2 `tapvw-mask` #2502, `emhld-timer` #2503, `upsgp-nut` #2501 — merged; **batch 3 IN FLIGHT** at the time of writing: `emhld-records` (migration, expected `0572`), `acctm-reader`, `uatrf-pcscript`. Lutan first answered "can we look from top down in the priorities" to a plan that had skipped higher epics: **present the plan as an epic-by-epic walk, naming why each higher story cannot run**, then the batches.
+- **Held by Lutan:** `#blimp` (*"I am separating this out for you"*). He will supply a file of bills parsed and corrected, with vet appointments and deliveries linked by bill id. Everything waiting on the bills load (`#bphfl` t6, `#bldat`, `#9b0vq`, `#expac` t9, `#obvst`) waits on that file.
+- **Answers given 2026-12-18:** `#orgcl` clinic pairing *"yes these matches are good"*; `#bdisc` t4 **(a)**, a discount carries its own negative VAT share (built in #2499).
+- **Merges are no longer refused:** every stream since `798` merged its own PR on green.
 
-## Merges are refused server-side since the afternoon of 2026-12-17
+## Streams covered (merged, planned, since `798`)
 
-Every stream's `gh pr merge` was refused by auto mode (*Merge Without Review*, then *Destructive or Unwanted Actions*), and clean-ups too. **Not the command shape** (the same `cd …; gh pr merge` merged all morning) and **not settings** (`gh pr merge *` was already allowed; Claude Code 2.1.345 throughout). Lutan reported it: **ref `4af3f7ac-979e-4c5e-871b-0ae38b30bbcd`**. Check whether a plain merge passes unprompted before calling it resolved. #2450 (comment and merge as two plain commands) is harmless but is not the fix.
+sec-prod-checks (#2456), 00e3u-tax-pack (#2457), pjdat-date-field (#2458), trord-translations (#2459), upsfl-test-races (#2460), bdsln-retire-cols (#2461), rsvfn-list (#2462), rxcap-schema (#2463), evart-artwork (#2464), rxcap-forecast (#2465), uatrf-shelter-id (#2466), rxcap-app (#2467), docs-fixes (#2468), rxcap-exceptions (#2469), emhld-schema (#2471), trxpy-skipped (#2472), emhld-email (#2473), drive-links (#2474), rqoth-prove (#2475), check-fixes (#2476), orgcl-schema (#2477), wsadd-terms (#2478/#2480), emhld-inapp (#2479), orgcl-switch (#2481), rmaud-attach (#2482), emhld-drain (#2483), uatrf-runbook (#2484), lgcch-proxy (#2489), orgcl-isvet (#2490), orgcl-vetcost (#2491), rqoth-schema (#2492), emhld-banner (#2493), fpnav-levels (#2494), uatrf-resume (#2495), rqoth-guard (#2496), rqoth-request (#2497), emhld-drive (#2498), orgcl-bdisc (#2499), mail-logo (#2500), upsgp-nut (#2501), tapvw-mask (#2502), emhld-timer (#2503).
 
-## Streams covered (merged, planned, since `797`)
+**Forty-two streams, far past nine: this edition is badly overdue**, because several plans ran in one chat without stopping to write it. **The counter restarts at 0**; batch 3's three count toward the next edition. Not counted: #2470 `signin-landing` (unplanned, `effort=medium`, no band), #2485/#2486/#2488 (release 0.58.0), #2455 (handover). Whether every one of #2456–#2474 was planned is read from their briefed `band=`; all carry one.
 
-money-decisions (#2428/#2429), rxcap-shape (#2430/#2432/#2434), bdsln-drop-old (#2431), mpmnu-menu-flag (#2433 schema + #2435), nodoc-survey (#2436), pigrw-mirror-size (#2437), upbtn-no-drive (#2438), vmail-checksum (#2439), upfab-button (#2440), stexp-schema (#2441), drtre-tidy (#2442), drtre-new-files (#2443), drtre-move-existing (#2444), drvwd-wording (#2445), bdpst-close-deposit (#2446), stexp-app (#2447), trxid-fix (#2448), dlnkc-schema (#2449), dlnkc-app (#2451). **pjdat-schema** ran and merged nothing: the column already existed since `0034` (the brief copied the item's wrong diagnosis without a grep).
+## Measured (all `sonnet-5-5/low`, read 2026-12-18 from the `stream-usage:` comments)
 
-**Nineteen streams, well past nine: this edition is overdue.** The counter restarts at **0**. Not counted: #2450, #2453 (planner tooling), the three backed-out streams.
+**Floor (`tokens − messages`): 104.1k to 112.9k** across 39 read; most sit at 109–111k. Down at the bottom on `798`'s 107.8k, flat at the top.
 
-## Measured
+**Out of the readings:** uatrf-runbook (`rescoped=yes`, `finished=blocked`: built option (b) before Lutan answered), fpnav-levels and mail-logo (`rescoped=yes`), signin-landing (no band).
 
-**Floor (`tokens − messages`): 107.8k to 110.5k** across seventeen read. Up on `797`'s 106.8–115.1k at the bottom.
+**18 in band, 18 over, 3 under.** Two rows overran almost every time and should move:
 
-**Out of the readings:** money-decisions and the extra rxcap-shape/mpmnu PRs (no usage comment), upbtn-no-drive (`rescoped=yes`), bdpst-close-deposit (`finished=blocked`: the merge refusal).
+| Row | Overran | Readings |
+|---|---|---|
+| Quick win, 143–170k | 5 of 6 | rsvfn 198, check-fixes 198, docs-fixes 177, trxpy 177, uatrf-shelter-id 217 (146–175); only lgcch-proxy 153 inside |
+| Schema PR with code, 160–185k | 6 of 6 | orgcl-schema 249, emhld-schema 236, orgcl-isvet 208, rxcap-schema 199, rxcap-forecast 185 (edge), orgcl-bdisc 214 (160–200) |
 
-| In band | Over |
-|---|---|
-| trxid-fix 154 (143-170), dlnkc-schema 264 (230-285), drtre-move-existing 287 (250-320) | stexp-schema 299 (140-165), bdsln-drop-old 322 (190-260), drtre-tidy 259 (160-220), drtre-new-files 340 (220-300), stexp-app 303 (200-270), dlnkc-app 290 (200-260), pigrw 218 (150-200), mpmnu 215 (143-200), upfab 203 (146-190), drvwd 203 (150-195), nodoc 200 (145-190), rxcap-shape 192 (145-190), vmail-checksum 180 (145-175) |
-
-**Thirteen of sixteen over, most by 10–40k.** That is a pattern, not noise: the bands are running low against a ~109k floor. **Proposal, not applied:** raise the ordinary rows by ~20k and re-read next day. stexp-schema (+134k over a "nothing left to discover" schema band) was a NEW CARD, which the table does not price: a card stream bands as permissions schema (230–285k) at least.
+**Proposal, not yet applied to the skill:** quick win **170–200k**, schema with code **190–250k**. The floor did not move enough to explain it; these rows were priced from older readings. Under: emhld-drain 211 (230–290), uatrf-resume 181 (200–270), rqoth-schema 176 (230–285) — all schema halves handed a specification, which is the discount the skill already names.
 
 ## Found, not yet filed by the planner
 
-- System status Drive tile shows raw English error text; a shelter on the environment's Google settings cannot repair a dead token from the Google connection page.
-- dev-signin's temporary Admin password was reset on test-shelter-2; a waiting photo was publicly readable on dev (public-views CI red); `check-home-cards.mjs` fails on `propose_website` on `main`.
-- A repaid bill dated to a year only shows as January; a repayment slip has no label on the Files page; two placeholder slip records on dev (`bphfl-proof-slip`, `-slip2`) return 502; `dmyToIso()` still accepts a Buddhist-era year (#2442).
-- Filed today: `#rsvfn` (finished streams read as `reserved`; the clean-streams session ran `gh pr list --state open`, not the skill's `--state all`).
+- `#rqoth`: the waiting count (System status, My tasks) does not include join requests (spec item 5); no manual topic for asking to join; the throwaway `test-shelter-2` admin on dev cannot be removed (rows reference it). Dismiss and the third-shelter case were not driven.
+- `#emhld`: test and UAT Workers were not checked for the four platform Drive keys (`wrangler secret list`); test and UAT would file into production's platform folder.
+- `#mail-logo` (#2500): the Send Email binding shows an inline image only when given raw bytes, not a base64 string — cause unknown; release mail now links its logo. No production release mail has shown it yet. `#lgcch` t4 not measured (needs two Gmail addresses).
+- `#upsgp` (#2501): the Pi is **not** shown to be protected; t2 is three options for Lutan; `scripts/pi/ups-prove-upsmon.sh` is unrun; `upsmon.conf` is root-only and unread.
+- `#tapvw` t3/t4 wait on one-letter answers (recommendation: keep every field; (a) keep answering for non-public residents).
+- `#uatrf`: `shelters.drive_root_folder_id` on UAT still carries production's id (#2484).
 
 ## Owed by the planner
 
-- **Production migrations owed before the next deploy:** `0551`–`0556` (run `--status --env production` first; `0551` needs `count-old-bill-rows.mjs` to read 0 on production and UAT).
-- `#orgcl` t2 side-by-side for Lutan; `#drtre` t3 (point the settings at the live root).
-- Clear `visit-docs-loader` once its session closes; republish the backlog page after this merges; file the findings above.
-- `.plan-day.md` is stale; the next plan writes it fresh.
+- **Production migrations owed before the next deploy: `0566`–`0571`** (read `--status --env production` 2026-12-18: 6 pending), plus `0572` once batch 3 merges. **`0570` must precede the app**: the bill form now sends a negative discount VAT the old constraint refuses.
+- Checked 2026-12-18 and done: `tapvw-text-mask` on production (NOT MASKED, 0 of 312 private_only, so nothing leaked); `role-keys-shared` (only `admin`, decided by `is_admin`); `count-old-bill-rows` (tables already dropped on production and UAT, so `#bdsln` t16 is moot — tick it).
+- Re-run `tapvw-text-mask` after `0571` reaches production: it should read MASKED.
+- Clear the merged worktrees (batches 1–2 of this plan and earlier; `visit-docs-loader` is HELD), file the findings above, republish the backlog page, rewrite `.plan-day.md` (stale since the 17th).
+- Propose the two band changes above to the skill in its own PR.
