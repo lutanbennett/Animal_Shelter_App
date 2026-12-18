@@ -47,6 +47,11 @@
       "reason": "Every read and write is scoped to actingShelterId(); no shelter or login, no work. Called only after /api/bills/new's card check and the login's own inbox insert."
     },
     {
+      "id": "src/lib/holding/app-holding.ts#holdRecordUpload",
+      "classification": "filtered",
+      "reason": "Every read and write is scoped to actingShelterId(); no shelter or login, no work. Called only after the report route's card check (medical.visits edit) and the login's own read of the visit."
+    },
+    {
       "id": "src/lib/holding/app-holding.ts#markUploadConnected",
       "classification": "filtered",
       "reason": "Calls mark_drive_connected for actingShelterId() only; does nothing without one."
