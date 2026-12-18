@@ -76,6 +76,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "Clinics and suppliers are now one list, so a business you both buy from and take animals to is entered once. A clinic's contact details are now its phone, address and map link, shared with its supplier record. Removing a clinic keeps it in Suppliers.", cards: ["contacts", "view_contacts", "view_medical", "suppliers"] },
   { text: "On the Drive links page a missing photo or document can now be pointed at the right file, or have its link removed (what was there is kept). Where the shelter's Pi still holds a copy of a removed file, the page says so.", cards: ["drive_links"] },
   { text: "If the shelter's Google Drive connection stops working, emailed bills and medical documents are now kept for up to 7 days instead of being bounced back to the sender. They are not shown in the inboxes yet; keeping them safe until the connection is fixed is the first step.", cards: ["bills", "medical_records"] },
   { text: "New Prescription exceptions page under Management: prescriptions with no medicine arriving, and medicine on bills with no prescription. Medicine the owner supplies is left out.", cards: ["bills"] },

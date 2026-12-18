@@ -20,6 +20,7 @@ import type { SupplierKindOption } from "@/lib/suppliers/kinds";
 import { NO_KIND, matchesKind, matchesSearch, relatedKinds, type SearchableBranch } from "@/lib/suppliers/filter";
 
 export type SupplierRow = Supplier & {
+  is_clinic: boolean;
   /** Shelter Friend profile (0336): null when there is none, else whether it is published. */
   friend_published: boolean | null;
   /** How merchandise orders reach this supplier (0369): a value with room to grow, today only daily_email. */
@@ -43,7 +44,7 @@ function placeFields(supplier: Supplier) {
 const inputClass =
   "w-full rounded border border-border bg-background px-2 py-1 text-sm text-foreground outline-none focus:border-primary";
 
-function SupplierRowItem({ supplier, canEdit, kinds, hidden }: { supplier: SupplierRow; canEdit: boolean; kinds: SupplierKindOption[]; hidden: boolean }) {
+function SupplierRowItem({ supplier, canEdit, kinds, hidden, canOpenClinics }: { supplier: SupplierRow; canEdit: boolean; kinds: SupplierKindOption[]; hidden: boolean; canOpenClinics: boolean }) {
   const { t, locale } = useI18n();
   const c = t.management.contacts;
   const a = t.contacts.archive;
@@ -109,6 +110,14 @@ function SupplierRowItem({ supplier, canEdit, kinds, hidden }: { supplier: Suppl
               <Link href={supplierHref(supplier.id)} className={`font-medium hover:underline ${archived ? "text-muted" : "text-foreground"}`}>
                 {supplier.name}
               </Link>
+              {supplier.is_clinic &&
+                (canOpenClinics ? (
+                  <Link href={`/clinics/${supplier.id}`} className="text-xs text-primary hover:underline">
+                    {t.management.vets.createForm.clinic}
+                  </Link>
+                ) : (
+                  <span className="text-xs text-muted">{t.management.vets.createForm.clinic}</span>
+                ))}
               {supplier.friend_published !== null && (
                 <FriendBadge
                   label={t.shelterFriends.badge}
@@ -256,7 +265,7 @@ function SupplierRowItem({ supplier, canEdit, kinds, hidden }: { supplier: Suppl
   );
 }
 
-export function SuppliersTable({ suppliers, canEdit = false, kinds = [] }: { suppliers: SupplierRow[]; canEdit?: boolean; kinds?: SupplierKindOption[] }) {
+export function SuppliersTable({ suppliers, canEdit = false, kinds = [], canOpenClinics = false }: { suppliers: SupplierRow[]; canEdit?: boolean; kinds?: SupplierKindOption[]; canOpenClinics?: boolean }) {
   const { t } = useI18n();
   const h = t.management.suppliers.table;
   const f = t.management.suppliers.filter;
@@ -307,7 +316,7 @@ export function SuppliersTable({ suppliers, canEdit = false, kinds = [] }: { sup
         </thead>
         <tbody className="divide-y divide-border">
           {suppliers.map((supplier) => (
-            <SupplierRowItem key={supplier.id} supplier={supplier} canEdit={canEdit} kinds={kinds} hidden={!shown.has(supplier.id)} />
+            <SupplierRowItem canOpenClinics={canOpenClinics} key={supplier.id} supplier={supplier} canEdit={canEdit} kinds={kinds} hidden={!shown.has(supplier.id)} />
           ))}
           {suppliers.length > 0 && shown.size === 0 && (
             <tr>

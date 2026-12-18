@@ -1983,8 +1983,8 @@ const manual: Manual = {
           activity: "clinics.list",
           path: "Management → Clinics",
           steps: [
-            "Add a clinic with the name staff will pick when booking, and if you like free-text contact details and notes — specialities, opening hours, an emergency line — which show on its hub. Only the name is needed: a mobile doctor is added as a clinic with no address.",
-            "A clinic with logged visits can't be deleted — the visits are part of the residents' medical records.",
+            "Add a clinic with the name staff will pick when booking, and if you like a phone number, address, map link and notes — specialities, opening hours, an emergency line — which show on its hub. A clinic is also a supplier: it appears once in Suppliers, with the same name and contact details, and a supplier who manages Suppliers can add an existing one as a clinic by entering its name here. Only the name is needed: a mobile doctor is added as a clinic with no address.",
+            "Remove clinic takes it off the clinics list and keeps it in Suppliers. A clinic with logged visits or listed doctors can't be removed — the visits are part of the residents' medical records.",
           ],
           screenshot: {
             src: "/manual/management-vets.png",

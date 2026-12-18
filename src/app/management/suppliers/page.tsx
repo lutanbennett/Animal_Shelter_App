@@ -22,11 +22,11 @@ export default async function SuppliersAdminPage(props: PageProps<"/management/s
   const searchParams = await props.searchParams;
   const showArchived = searchParams.archived === "1";
 
-  let suppliersQuery = supabase.from("suppliers").select(`${SUPPLIER_COLUMNS}, delivery_method, email_domains`).order("name");
+  let suppliersQuery = supabase.from("suppliers").select(`${SUPPLIER_COLUMNS}, delivery_method, email_domains, is_clinic`).order("name");
   if (!showArchived) suppliersQuery = suppliersQuery.is("archived_at", null);
 
   const [suppliersResult, archivedResult, friendsResult, declaredResult, branchesResult] = await Promise.all([
-    suppliersQuery.returns<(Supplier & { delivery_method: string; email_domains: string[] })[]>(),
+    suppliersQuery.returns<(Supplier & { delivery_method: string; email_domains: string[]; is_clinic: boolean })[]>(),
     // Counted in both modes: hidden, it is what the toggle would reveal.
     supabase.from("suppliers").select("id", { count: "exact", head: true }).not("archived_at", "is", null),
     // Friends reads need friends.manage or friends.view (0155); a login with neither simply sees no badge.
@@ -52,6 +52,7 @@ export default async function SuppliersAdminPage(props: PageProps<"/management/s
     friend_published: friends.get(supplier.id) ?? null,
   }));
   const canEdit = can(perms, "suppliers.directory", "edit");
+  const canOpenClinics = can(perms, "clinics.list", "read");
 
   return (
     <main className="flex min-w-0 flex-1 flex-col gap-6 p-4 sm:p-6">
@@ -96,7 +97,7 @@ export default async function SuppliersAdminPage(props: PageProps<"/management/s
             </Link>
           </p>
         )}
-        <SuppliersTable suppliers={suppliers} canEdit={canEdit} kinds={kinds} />
+        <SuppliersTable canOpenClinics={canOpenClinics} suppliers={suppliers} canEdit={canEdit} kinds={kinds} />
       </div>
     </main>
   );
