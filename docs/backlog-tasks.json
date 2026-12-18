@@ -1668,7 +1668,7 @@
   {
    "id": "t5",
    "text": "Drive it on dev: disconnect, email a bill and a medical document, reconnect, see each arrive once",
-   "state": "buildable",
+   "done": "2026-12-18",
    "since": "2026-12-16"
   },
   {
@@ -1708,7 +1708,7 @@
   {
    "id": "t12",
    "text": "Test and UAT have no platform Drive settings in their deploy files, so holding cannot work there; add them or record that it is production and dev only",
-   "state": "buildable",
+   "done": "2026-12-18",
    "since": "2026-12-18"
   },
   {
