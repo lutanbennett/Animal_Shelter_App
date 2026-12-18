@@ -142,6 +142,11 @@
       "reason": "Actor names come from listUsersOfShelter(acting shelter): logins holding a role in the shelter, plus role-less access requests; another shelter's logins are never listed. It also looks up, by uuid, only actors already on this shelter's audit page who are not its own logins, to see whether they are product administrators (#a4k2p)."
     },
     {
+      "id": "src/app/admin/security/actions.ts#loginSharedWithOtherShelter",
+      "classification": "cross-shelter",
+      "reason": "Reads only whether the login has a user_roles row at a shelter OTHER than the acting one (.neq shelter_id), and returns a yes or no: no other shelter's id, name or role leaves the function. It exists to refuse a delete, password or two-step action on a shared login (#rqoth t7)."
+    },
+    {
       "id": "src/app/admin/security/actions.ts#openSetupForNewAdmin",
       "classification": "filtered",
       "reason": "Refuses unless userInActingShelter(userId): the login holds a role in the acting shelter or none anywhere."
@@ -229,7 +234,7 @@
     {
       "id": "src/app/admin/security/page.tsx#SecurityPage",
       "classification": "filtered",
-      "reason": "Users via listUsersOfShelter; user_roles, clinics, doctors and the role options each carry .eq shelter_id from actingShelterId(); no shelter reads nothing."
+      "reason": "Users via listUsersOfShelter; user_roles, clinics, doctors and the role options each carry .eq shelter_id from actingShelterId(); no shelter reads nothing. One more read asks only which listed logins also hold a role at ANOTHER shelter (user_id only, to hide the delete / password / two-step items, #rqoth t7)."
     },
     {
       "id": "src/app/admin/security/verify/actions.ts#startTwoStepSetup",

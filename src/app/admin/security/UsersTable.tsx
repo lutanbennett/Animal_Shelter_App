@@ -50,6 +50,8 @@ export type SecurityUser = {
   lastSignInAt: string | null;
   /** On a temporary password — must choose their own at the next password sign-in. */
   mustChangePassword: boolean;
+  /** The login also holds a role at another shelter (#rqoth t7): password, two-step and delete are refused by the actions, so not drawn. */
+  sharedWithOtherShelter: boolean;
   /** Has an authenticator app set up for Settings → Security. */
   twoStep: boolean;
   /** Until when their first set-up is open; null when it isn't. */
@@ -236,7 +238,7 @@ function UserRow({
     ...(!archived
       ? [{ key: "doctor", label: l.linkDoctor, icon: icon(ACTION_ICONS.link), onSelect: () => setModal("doctor") }]
       : []),
-    ...(!isSelf && !archived
+    ...(!isSelf && !archived && !user.sharedWithOtherShelter
       ? [
           {
             key: "password",
@@ -246,7 +248,9 @@ function UserRow({
           },
         ]
       : []),
-    ...(user.twoStep
+    ...(user.sharedWithOtherShelter
+      ? []
+      : user.twoStep
       ? [
           {
             key: "reset2",
@@ -270,13 +274,17 @@ function UserRow({
           archived
             ? { key: "restore", label: t.admin.security.table.restore, icon: icon(ACTION_ICONS.restore), onSelect: handleRestore }
             : { key: "archive", label: t.admin.security.table.archive, icon: icon(ACTION_ICONS.archive), onSelect: handleArchive },
-          {
-            key: "delete",
-            label: t.common.delete,
-            icon: icon(ACTION_ICONS.delete),
-            onSelect: handleDelete,
-            tone: "danger" as const,
-          },
+          ...(user.sharedWithOtherShelter
+            ? []
+            : [
+                {
+                  key: "delete",
+                  label: t.common.delete,
+                  icon: icon(ACTION_ICONS.delete),
+                  onSelect: handleDelete,
+                  tone: "danger" as const,
+                },
+              ]),
         ]
       : []),
   ];

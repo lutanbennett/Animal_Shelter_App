@@ -76,6 +76,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  "A person who works at more than one shelter can no longer have their password changed, their two-step reset or their login deleted by one shelter's admin. Those options are not shown for them, and an admin can still remove their role at their own shelter.",
   "A person who works at one shelter can now ask to join another from the sign-in page there. The request shows on that shelter\u2019s Settings \u2192 Security list, where an administrator approves it with a role (that shelter only) or dismisses it. Nothing changes at the person\u2019s other shelter.",
   "Product admin: when a UAT refresh fails, a Continue button picks it up from the tables already copied instead of starting all over.",
   "While Google Drive is disconnected, a red banner now says that files sent in are being held, not lost, and to contact your administrator. Admins also see how many files are waiting and how many days are left before the holding area closes, on the Drive status line, and get a daily email until Drive is reconnected.",

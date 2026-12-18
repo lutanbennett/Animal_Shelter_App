@@ -3513,6 +3513,7 @@ const en = {
         pickAClinic: "Choose at least one clinic they work at.",
         doctorNameTaken: (name: string) =>
           `A doctor called "${name}" is already listed at one of those clinics. Link that doctor instead, or use another spelling.`,
+        sharedLogin: "This login also works at another shelter, so its password, two-step and account can't be changed from here. You can remove its role here instead.",
         cantDeleteOwnAccount: "You can't delete your own account.",
         cantArchiveOwnAccount: "You can't archive your own account.",
         cantResetOwnPassword: "Change your own password from the Change password page instead.",
