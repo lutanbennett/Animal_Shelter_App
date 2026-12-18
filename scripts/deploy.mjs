@@ -681,7 +681,8 @@ async function announce() {
     const res = await fetch(`${SITE_ORIGINS[envName]}/api/releases/mail`, {
       method: "POST",
       headers: { "content-type": "application/json", authorization: `Bearer ${key}` },
-      body: JSON.stringify({ ...(await inlineLogo(mail)), to }),
+      // The logo stays a linked image: an inline (cid:) one shows as an attachment, which Lutan does not want (#rmaud t11).
+      body: JSON.stringify({ ...mail, to }),
     });
     const result = await res.json().catch(() => ({}));
     if (!res.ok) {
