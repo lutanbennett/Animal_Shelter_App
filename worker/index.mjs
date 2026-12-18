@@ -264,6 +264,7 @@ const worker = {
       // #emhld t10: while a shelter's Drive is disconnected, its Admins are mailed the count and days left, once a day on the same 02:00 UTC tick.
       await reportStage(env, "holding-daily-notice", await runHoldingDailyNotice(env, ctx, controller), stages);
       // #emhld t14: file held documents for any shelter whose Drive works again, on every tick (a cheap list when nothing waits).
+      // writer-outside-db: no-archived-skip — files a shelter's own waiting documents into its own Drive; a closed shelter's held files are still its own and leave the platform's Drive once filed
       await reportStage(env, "holding-drain", await runHoldingDrain(env, ctx), stages);
       // The report-an-animal photo bucket clean-up (#6rkux): once a day, on the 20:00 UTC tick (03:00 in Thailand).
       // writer-outside-db: no-archived-skip — a retention purge still purges a closed shelter's expired photos (docs/decisions/2026-11-21-closed-shelter-jobs.md)
