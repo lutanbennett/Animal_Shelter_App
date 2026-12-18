@@ -74,6 +74,7 @@ const eslintConfig = defineConfig([
       "src/lib/google/shelter-drive-credentials.ts",
       "src/lib/google/shelter-calendar-credentials.ts",
       "src/lib/google/shelter-drive-tokens.ts",
+      "src/lib/holding/daily-notice.ts",
       "src/lib/google/shelter-google-connect.ts",
       "src/lib/google/shelter-connection-dates.ts",
       "src/lib/auth/shelter-sign-in-providers.ts",
