@@ -218,7 +218,7 @@
   {
    "id": "t1",
    "state": "event",
-   "text": "Wait for #z04wr to settle what serves the model in production; nothing runs one today",
+   "text": "Wait for #z04wr to settle what serves the model in production; nothing runs one today LUTAN, 2026-12-18: searching and asking over documents runs on the Pi's mirror of the Drive, not on Drive itself. The mirror is refreshed nightly, so it can be up to a day behind: the screen must say so, and a document loaded today may not be found until tomorrow.",
    "blockedBy": "z04wr.t12",
    "since": "2026-12-10"
   },
