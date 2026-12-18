@@ -61,3 +61,12 @@ revoke all on function public.mark_bill_card_slip(uuid, boolean, text) from publ
 revoke all on function public.attach_slip_to_bill(uuid, uuid) from public, anon;
 grant execute on function public.mark_bill_card_slip(uuid, boolean, text) to authenticated, service_role;
 grant execute on function public.attach_slip_to_bill(uuid, uuid) to authenticated, service_role;
+
+-- Run as rls_definer like every bills function (0529); the tenancy check wants the owner in this same file (0575 applied the same to dev, re-runnable).
+do $$
+begin
+  if exists (select 1 from pg_roles where rolname = 'rls_definer') then
+    alter function public.mark_bill_card_slip(uuid, boolean, text) owner to rls_definer;
+    alter function public.attach_slip_to_bill(uuid, uuid) owner to rls_definer;
+  end if;
+end $$;
