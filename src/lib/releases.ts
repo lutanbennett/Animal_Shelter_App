@@ -76,6 +76,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  "Product admin: when a UAT refresh fails, a Continue button picks it up from the tables already copied instead of starting all over.",
   "While Google Drive is disconnected, a red banner now says that files sent in are being held, not lost, and to contact your administrator. Admins also see how many files are waiting and how many days are left before the holding area closes, on the Drive status line, and get a daily email until Drive is reconnected.",
   { text: "Files now opens on the same folders as the shelter's Drive: Residents, Projects and Finances, with each area inside them, and Bills split by year (a bill with no known day shows under Undated).", cards: ["browse_files"] },
   { text: "Bills has a new page, Veterinary care per animal: pick two dates and see what was billed for each animal's vet visits, with a CSV download. It counts vet care only, not medicine, and is not the full cost of an animal.", cards: ["bills"] },

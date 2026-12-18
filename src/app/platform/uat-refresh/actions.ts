@@ -42,6 +42,21 @@ export async function startUatRefresh(requestId: string | null): Promise<ActionR
   });
 }
 
+export async function continueUatRefresh(requestId: string | null): Promise<ActionResult> {
+  const { t } = await getT();
+  const supabase = await createClient();
+  return runWriteAction("uatRefresh.continue", write(t), { id: requestId, action: "uatRefresh.continue", db: supabase }, async () => {
+    const no = await gate(t);
+    if (no) return { ok: false, error: no };
+    const { error } = await supabase.rpc("product_admin_continue_uat_refresh");
+    if (error?.code === "23505") return { ok: false, error: t.admin.productAdmin.uatRefresh.alreadyRunning };
+    if (error?.code === "22023") return { ok: false, error: t.admin.productAdmin.uatRefresh.nothingToContinue };
+    if (error) return databaseFailure("uatRefresh.continue", error, t.common);
+    revalidatePath("/platform/uat-refresh");
+    return { ok: true };
+  });
+}
+
 export async function cancelUatRefresh(runId: string, requestId: string | null): Promise<ActionResult> {
   const { t } = await getT();
   const supabase = await createClient();
