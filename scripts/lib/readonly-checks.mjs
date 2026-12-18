@@ -878,6 +878,12 @@ export const CHECKS = {
     ],
     failed: (r) => !r.host_shelter || r.trusted || r.returned === 0 || r.foreign_by_table.length > 0,
   },
+  "label-writers-can-run": {
+    asks: "Can the functions that save a Thai label (set_label_th, approve_label_th) run at all? They are owned by rls_definer and call private.labels_with(); if rls_definer has no execute on it, Save & approve for labels is refused for every caller, own shelter included (#lblsh t1). Function names and true/false only.",
+    sql: `select json_build_object('owner_of_set', (select pg_get_userbyid(p.proowner) from pg_proc p where p.proname = 'set_label_th' limit 1), 'owner_of_approve', (select pg_get_userbyid(p.proowner) from pg_proc p where p.proname = 'approve_label_th' limit 1), 'labels_with_exists', exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'private' and p.proname = 'labels_with'), 'owner_can_execute', (select bool_and(has_function_privilege(pg_get_userbyid(sp.proowner), lw.oid, 'execute')) from pg_proc sp, pg_proc lw join pg_namespace n on n.oid = lw.pronamespace where sp.proname = 'set_label_th' and n.nspname = 'private' and lw.proname = 'labels_with'))`,
+    render: (r) => [`set_label_th owner: ${r.owner_of_set}; approve_label_th owner: ${r.owner_of_approve}; private.labels_with exists: ${r.labels_with_exists}.`, r.owner_can_execute ? "The owner can execute labels_with: label saves can run." : "FAULT: the owner of set_label_th cannot execute private.labels_with, so label saves are refused."],
+    failed: (r) => !r.owner_can_execute,
+  },
   "translations-by-shelter": {
     asks: "Does private.translation_queue, the view Management → Translations lists from, still return a row belonging to a shelter other than the one asking? The view is asked as a signed-in request of the host's shelter (lannacareforanimals.org, or the shelter keyed lanna where that host is not mapped). Before 0522 it ran as the owner of translations, skipped the per-shelter policy, and every foreign row it listed failed to save (#trsav). Also prints which shelter owns each translations row: another shelter's own open rows are normal and do not fail. Shelter keys, table names and COUNTS only — no source text, translation, row id or person. Exits 1 if the view returns a foreign row, or there is no shelter to ask as.",
     // The view filters on the request's claims and header. A Management API query carries neither, which is_trusted_caller()
