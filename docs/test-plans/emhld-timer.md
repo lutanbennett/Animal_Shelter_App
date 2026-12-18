@@ -9,7 +9,7 @@
 |---|---|
 | Feature | emhld-timer: drain held files on a timer |
 | Backlog item | `docs/backlog.md` → #emhld t14 |
-| Branch / worktree | `claude/<feature>` @ `C:\Development\Animal_Shelter_<feature>` |
+| Branch / worktree | `claude/emhld-timer` @ `C:\Development\Animal_Shelter_emhld-timer` |
 | Dev server | `node scripts/worktree.mjs dev` → `http://localhost:<.port>` |
 | PR | see PR |
 | Tested by / date | Claude, 2026-12-18 |
@@ -239,4 +239,4 @@ Manual verification by: n/a: nothing for a person to look at
 
 Result: pass
 
-Release manager acknowledgement: <name>  Date: <yyyy-mm-dd>
+Release manager acknowledgement: pending: release manager at deploy
