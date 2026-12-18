@@ -9,7 +9,7 @@ import { uploadAttachmentFile } from "@/components/AttachmentUploader";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { useWriteCall } from "@/lib/use-write-form";
 import { BillForm, type FormOptions } from "./list/BillForm";
-import { rejectCard, saveCard } from "./actions";
+import { attachSlip, markSlip, rejectCard, saveCard } from "./actions";
 import { PhotoStorageNotice, usePhotoStorage } from "@/components/PhotoStorage";
 
 export type BillCard = {
@@ -27,6 +27,9 @@ export type BillCard = {
   fromDelivery: boolean;
   /** The maintenance job the receipt was recorded on, "" if none. */
   maintenanceId: string;
+  /** A payment slip waiting for a bill (0574), and the payee typed when it was marked. */
+  isSlip: boolean;
+  slipPayee: string;
   lines: { kindId: string; description: string; amount: string; stockReceiptId: string }[];
   photos: { id: string; url: string; name: string; isPdf: boolean }[];
 };
@@ -38,11 +41,16 @@ export function BillsInbox({
   cards,
   rejected,
   options,
+  slipBills,
+  canAttach,
 }: {
   cards: BillCard[];
   rejected: BillCard[];
   /** The bill form's pickers, only for a login that reviews (bills.all). Null draws the recorder's card. */
   options: FormOptions | null;
+  /** The bills a slip can be attached to (newest first), and whether this login may confirm one (bills.all). */
+  slipBills: { id: string; label: string }[];
+  canAttach: boolean;
 }) {
   const storage = usePhotoStorage();
   const { t } = useI18n();
@@ -129,13 +137,30 @@ export function BillsInbox({
       {cards.length === 0 ? (
         <p className="rounded border border-border bg-surface p-4 text-sm text-muted">{b.none}</p>
       ) : (
-        <CardGrid cards={cards.filter((c) => !isHeld(c))} onOpen={setOpenId} />
+        <CardGrid cards={cards.filter((c) => !isHeld(c) && !c.isSlip)} onOpen={setOpenId} />
       )}
-      {cards.some(isHeld) && (
+      {cards.some((c) => c.isSlip) && (
+        <section className="flex flex-col gap-2">
+          <h2 className="text-sm font-medium text-foreground">{b.slipsHeading(cards.filter((c) => c.isSlip).length)}</h2>
+          <p className="text-xs text-muted">{b.slipsHint}</p>
+          <ul className="flex flex-col gap-2">
+            {cards.filter((c) => c.isSlip).map((c) => (
+              <li key={c.id}>
+                <button type="button" onClick={() => setOpenId(c.id)} className="flex min-h-11 w-full flex-wrap items-center gap-x-3 rounded border border-border bg-surface px-3 py-2 text-left text-sm text-foreground hover:bg-surface-hover">
+                  <span>{c.date}</span>
+                  <span>{c.amount ? c.amount : b.slipNoAmount}</span>
+                  <span className="text-muted">{c.slipPayee || b.slipNoPayee}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {cards.some((c) => isHeld(c) && !c.isSlip) && (
         <section className="flex flex-col gap-2">
           <h2 className="text-sm font-medium text-foreground">{b.heldHeading}</h2>
           <p className="text-xs text-muted">{b.heldHint}</p>
-          <CardGrid cards={cards.filter(isHeld)} onOpen={setOpenId} />
+          <CardGrid cards={cards.filter((c) => isHeld(c) && !c.isSlip)} onOpen={setOpenId} />
         </section>
       )}
       {openCard && (
@@ -147,7 +172,7 @@ export function BillsInbox({
             className="w-full max-w-2xl rounded-lg border border-border bg-surface p-4"
             onClick={(e) => e.stopPropagation()}
           >
-            <CardView key={openCard.id} card={openCard} options={options} onClose={() => setOpenId(null)} />
+            <CardView key={openCard.id} card={openCard} options={options} slipBills={slipBills} canAttach={canAttach} onClose={() => setOpenId(null)} />
           </div>
         </div>
       )}
@@ -220,7 +245,7 @@ function Thumb({ photo, alt }: { photo: BillCard["photos"][number] | undefined; 
   return <img src={photo.url} alt={alt} loading="lazy" className="aspect-[3/4] w-full object-cover" />;
 }
 
-function CardView({ card, options, onClose }: { card: BillCard; options: FormOptions | null; onClose: () => void }) {
+function CardView({ card, options, slipBills, canAttach, onClose }: { card: BillCard; options: FormOptions | null; slipBills: { id: string; label: string }[]; canAttach: boolean; onClose: () => void }) {
   const storage = usePhotoStorage();
   const { t } = useI18n();
   const b = t.bills.page;
@@ -235,6 +260,10 @@ function CardView({ card, options, onClose }: { card: BillCard; options: FormOpt
   // One useWriteCall per action (use-write-form.ts): an id kept from an unknown Save must never reach Reject.
   const saveWrite = useWriteCall();
   const rejectWrite = useWriteCall();
+  const slipWrite = useWriteCall();
+  const attachWrite = useWriteCall();
+  const [payee, setPayee] = useState(card.slipPayee);
+  const [billId, setBillId] = useState("");
 
   const run = (work: () => Promise<{ ok: true } | { ok: false; error: string }>, done: string) =>
     startTransition(async () => {
@@ -309,7 +338,45 @@ function CardView({ card, options, onClose }: { card: BillCard; options: FormOpt
       </div>
 
 
-      {options ? (
+      {card.isSlip ? (
+        <div className="flex flex-col gap-3 rounded border border-border p-3">
+          <p className="text-sm text-foreground">{b.slipExplain}</p>
+          {card.slipPayee && <p className="text-sm text-muted">{b.slipPayeeIs(card.slipPayee)}</p>}
+          {canAttach && (
+            <div className="flex flex-wrap items-end gap-3">
+              <label className="flex min-w-0 flex-1 basis-60 flex-col gap-1 text-sm font-medium text-muted">
+                {b.slipPickBill}
+                <select name="slip-bill" value={billId} onChange={(e) => setBillId(e.target.value)} className={`${inputClass} w-full`}>
+                  <option value="">{b.slipPickPlaceholder}</option>
+                  {slipBills.map((x) => (
+                    <option key={x.id} value={x.id}>{x.label}</option>
+                  ))}
+                </select>
+              </label>
+              <ActionButton variant="primary" icon={ACTION_ICONS.save} disabled={pending || !billId} onClick={() => run(() => attachWrite((id) => attachSlip(card.id, billId, id)), b.slipAttached)}>
+                {b.slipAttach}
+              </ActionButton>
+            </div>
+          )}
+          <div>
+            <ActionButton compact icon={ACTION_ICONS.back} disabled={pending} onClick={() => run(() => slipWrite((id) => markSlip(card.id, false, "", id)), b.slipUnmarked)}>
+              {b.slipUnmark}
+            </ActionButton>
+          </div>
+        </div>
+      ) : (
+        <div className="flex flex-wrap items-end gap-3 rounded border border-border p-3">
+          <label className="flex min-w-0 flex-1 basis-48 flex-col gap-1 text-sm font-medium text-muted">
+            {b.slipPayeeLabel}
+            <input name="slip-payee" value={payee} onChange={(e) => setPayee(e.target.value)} className={`${inputClass} w-full`} />
+          </label>
+          <ActionButton compact icon={ACTION_ICONS.save} disabled={pending} onClick={() => run(() => slipWrite((id) => markSlip(card.id, true, payee, id)), b.slipMarked)}>
+            {b.slipMark}
+          </ActionButton>
+        </div>
+      )}
+
+      {card.isSlip ? null : options ? (
         <>
           {/* What the recorder typed starts the form. Saving it makes the bill, moves the photos and closes the card. */}
           <BillForm

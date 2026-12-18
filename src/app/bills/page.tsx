@@ -32,6 +32,8 @@ type Row = {
   reject_reason: string | null;
   delivery_id: string | null;
   maintenance_id: string | null;
+  is_slip: boolean;
+  slip_payee: string | null;
   /** Lines read for a person to confirm: today, the items of a delivery and the prices typed receiving them (0530). */
   prefill: { lines?: { stock_receipt_id?: string; kind_id?: string; description?: string | null; amount?: number | null }[] } | null;
 };
@@ -62,8 +64,8 @@ export default async function BillsPage() {
   });
   const reviews = can(perms, "bills.all");
 
-  const columns = "id, taken_by, source, email_from, email_subject, email_received_at, created_at, bill_date, amount, note, supplier_id, rejected_at, reject_reason, delivery_id, maintenance_id, prefill, email_sender_check";
-  const [waitingResult, rejectedResult, form, refusalsResult] = await Promise.all([
+  const columns = "id, taken_by, source, email_from, email_subject, email_received_at, created_at, bill_date, amount, note, supplier_id, rejected_at, reject_reason, delivery_id, maintenance_id, prefill, email_sender_check, is_slip, slip_payee";
+  const [waitingResult, rejectedResult, form, refusalsResult, billsResult] = await Promise.all([
     supabase.from("bills_inbox").select(columns).is("bill_id", null).is("rejected_at", null).order("created_at", { ascending: true }).returns<Row[]>(),
     supabase.from("bills_inbox").select(columns).not("rejected_at", "is", null).order("rejected_at", { ascending: false }).limit(REJECTED_SHOWN).returns<Row[]>(),
     reviews ? loadBillFormOptions(supabase, perms, locale) : Promise.resolve(null),
@@ -71,7 +73,18 @@ export default async function BillsPage() {
     reviews
       ? supabase.from("bills_email_refusals").select("id, received_at, email_from, reason").is("dismissed_at", null).order("received_at", { ascending: false }).limit(20).returns<{ id: string; received_at: string; email_from: string | null; reason: string }[]>()
       : Promise.resolve({ data: [] as { id: string; received_at: string; email_from: string | null; reason: string }[] }),
+    // The bills a slip may be attached to: the newest not voided. Only a Bills card holder confirms, so only they read them.
+    reviews
+      ? supabase.from("bills").select("id, bill_date, amount, supplier_id").is("voided_at", null).order("bill_date", { ascending: false, nullsFirst: false }).limit(150).returns<{ id: string; bill_date: string | null; amount: number | string; supplier_id: string | null }[]>()
+      : Promise.resolve({ data: [] as { id: string; bill_date: string | null; amount: number | string; supplier_id: string | null }[] }),
   ]);
+  const supplierIds = [...new Set((billsResult.data ?? []).flatMap((x) => (x.supplier_id ? [x.supplier_id] : [])))];
+  const supplierNames = new Map<string, string>();
+  if (supplierIds.length) {
+    const { data: sup } = await supabase.from("suppliers").select("id, name").in("id", supplierIds).returns<{ id: string; name: string }[]>();
+    for (const s of sup ?? []) supplierNames.set(s.id, s.name);
+  }
+  const slipBills = (billsResult.data ?? []).map((x) => ({ id: x.id, label: [x.bill_date ?? "", x.supplier_id ? (supplierNames.get(x.supplier_id) ?? "") : "", String(x.amount)].filter(Boolean).join(" · ") }));
   const waiting = waitingResult.data ?? [];
   const rejected = rejectedResult.data ?? [];
   const all = [...waiting, ...rejected];
@@ -119,6 +132,8 @@ export default async function BillsPage() {
       rejectReason: c.reject_reason ?? "",
       fromDelivery: c.delivery_id != null,
       maintenanceId: c.maintenance_id ?? "",
+      isSlip: c.is_slip,
+      slipPayee: c.slip_payee ?? "",
       lines: (c.prefill?.lines ?? []).map((l) => ({
         kindId: l.kind_id ?? "",
         description: l.description ?? "",
@@ -147,7 +162,7 @@ export default async function BillsPage() {
           items={(refusalsResult.data ?? []).map((r) => ({ id: r.id, text: b.emailRefusalLine(r.email_from ?? "", formatDateTime(r.received_at, locale), r.reason) }))}
         />
       )}
-      <BillsInbox cards={waiting.map(toCard)} rejected={rejected.map(toCard)} options={form?.options ?? null} />
+      <BillsInbox cards={waiting.map(toCard)} rejected={rejected.map(toCard)} options={form?.options ?? null} slipBills={slipBills} canAttach={reviews} />
     </main>
   );
 }
