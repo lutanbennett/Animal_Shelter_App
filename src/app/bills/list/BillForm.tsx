@@ -25,7 +25,7 @@ const labelClass = "flex min-w-0 flex-col gap-1 text-sm font-medium text-muted";
 
 export type FormOptions = {
   kinds: EntryKind[];
-  suppliers: { id: string; name: string; kindIds: string[] }[];
+  suppliers: { id: string; name: string; kindIds: string[]; /** Treats animals (suppliers.is_vet, 0566): medicine bought here carries VAT. */ isVet: boolean }[];
   places: { id: string; name: string }[];
   accounts: { id: string; label: string; premisesId: string | null }[];
   residents: { id: string; name: string }[];
@@ -102,7 +102,7 @@ export function BillForm({ options, initial, onDone, cardId, fromVisit }: { opti
 
   const declared = options.suppliers.find((s) => s.id === bill.supplierId)?.kindIds ?? [];
   const kindOf = (id: string) => options.kinds.find((k) => k.id === id);
-  const vetSupplier = declared.some((id) => kindOf(id)?.key === "vet_appointment");
+  const vetSupplier = options.suppliers.find((s) => s.id === bill.supplierId)?.isVet ?? false;
 
   const isMinusKind = (id: string) => ["discount", "deposit"].includes(kindOf(id)?.key ?? "");
   const settles = lines.some((l) => l.depositBillId);

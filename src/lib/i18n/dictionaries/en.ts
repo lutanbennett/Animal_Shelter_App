@@ -6549,6 +6549,7 @@ const en = {
         hint: "Tick what this supplier sells, to list it first on those bills. Tick nothing to list it on every bill.",
         notSaved: "The supplier was saved, but its kinds of bill were not. Edit it and try again.",
       },
+      isVet: { label: "Is a vet", hint: "Treats animals. Medicine bought from this supplier carries VAT." },
       createForm: {
         namePlaceholder: "e.g. Chiang Mai Pet Supplies",
         notesPlaceholder: "What they supply, opening hours, account number…",

@@ -84,7 +84,7 @@ export async function createClinic(
     let wasSupplier = false;
     const inserted = await supabase
       .from("suppliers")
-      .insert({ name, is_clinic: true, phone, address: place.address, map_url: place.map_url })
+      .insert({ name, is_clinic: true, is_vet: true, phone, address: place.address, map_url: place.map_url })
       .select("id")
       .returns<{ id: string }[]>();
     if (inserted.error) {

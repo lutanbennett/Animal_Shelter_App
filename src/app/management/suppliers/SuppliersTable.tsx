@@ -21,6 +21,8 @@ import { NO_KIND, matchesKind, matchesSearch, relatedKinds, type SearchableBranc
 
 export type SupplierRow = Supplier & {
   is_clinic: boolean;
+  /** Treats animals (0566): the medicine VAT rule reads it. */
+  is_vet: boolean;
   /** Shelter Friend profile (0336): null when there is none, else whether it is published. */
   friend_published: boolean | null;
   /** How merchandise orders reach this supplier (0369): a value with room to grow, today only daily_email. */
@@ -63,6 +65,7 @@ function SupplierRowItem({ supplier, canEdit, kinds, hidden, canOpenClinics }: {
   const [deliveryMethod, setDeliveryMethod] = useState(supplier.delivery_method);
   const [emailDomains, setEmailDomains] = useState(supplier.email_domains.join(", "));
   const [kindIds, setKindIds] = useState(supplier.kind_ids);
+  const [isVet, setIsVet] = useState(supplier.is_vet);
   const [editing, setEditing] = useState(false);
   const [message, setMessage] = useState<{ type: "error" | "success"; text: string } | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -81,13 +84,14 @@ function SupplierRowItem({ supplier, canEdit, kinds, hidden, canOpenClinics }: {
     setDeliveryMethod(supplier.delivery_method);
     setEmailDomains(supplier.email_domains.join(", "));
     setKindIds(supplier.kind_ids);
+    setIsVet(supplier.is_vet);
   }
 
   function handleSave() {
     setMessage(null);
     startTransition(async () => {
       const result = await updateCall((requestId) =>
-        updateSupplier(supplier.id, { name, phone, email, lineId, messengerId, whatsapp, address, mapUrl, notes, deliveryMethod, emailDomains, kindIds: kinds.length > 0 ? kindIds : undefined }, requestId),
+        updateSupplier(supplier.id, { name, phone, email, lineId, messengerId, whatsapp, address, mapUrl, notes, deliveryMethod, emailDomains, isVet: canEdit ? isVet : undefined, kindIds: kinds.length > 0 ? kindIds : undefined }, requestId),
       );
       if (!result.ok) {
         setMessage({ type: "error", text: result.error });
@@ -197,6 +201,16 @@ function SupplierRowItem({ supplier, canEdit, kinds, hidden, canOpenClinics }: {
                 <input value={emailDomains} onChange={(e) => setEmailDomains(e.target.value)} placeholder={t.management.suppliers.emailDomains.placeholder} autoCapitalize="none" className={inputClass} />
                 <span className="max-w-xs">{t.management.suppliers.emailDomains.hint}</span>
               </label>
+              {canEdit && (
+                <label className="flex max-w-xs items-start gap-2 text-xs text-muted">
+                  <input type="checkbox" checked={isVet} onChange={(e) => setIsVet(e.target.checked)} className="mt-0.5" />
+                  <span>
+                    {t.management.suppliers.isVet.label}
+                    <br />
+                    {t.management.suppliers.isVet.hint}
+                  </span>
+                </label>
+              )}
               {kinds.length > 0 && (
                 <div className="flex flex-col text-xs text-muted">
                   {t.management.suppliers.kinds.label}
