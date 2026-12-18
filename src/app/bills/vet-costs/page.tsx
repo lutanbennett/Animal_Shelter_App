@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BackLink } from "@/components/BackLink";
+import { DateInput } from "@/components/DateInput";
 import { requirePermission } from "@/lib/permissions/require";
 import { getT } from "@/lib/i18n/get-t";
 import { formatBahtExact, formatDate, todayIso } from "@/lib/format";
@@ -27,11 +28,11 @@ export default async function VetCostsPage(props: PageProps<"/bills/vet-costs">)
       <form method="get" className="flex flex-wrap items-end gap-3">
         <label className="flex flex-col gap-1 text-sm">
           {c.from}
-          <input type="date" name="from" defaultValue={from} className="min-h-11 rounded border border-border bg-background px-2" />
+          <DateInput name="from" defaultValue={from} />
         </label>
         <label className="flex flex-col gap-1 text-sm">
           {c.to}
-          <input type="date" name="to" defaultValue={to} className="min-h-11 rounded border border-border bg-background px-2" />
+          <DateInput name="to" defaultValue={to} />
         </label>
         <button type="submit" className="min-h-11 rounded bg-primary px-4 text-sm font-medium text-primary-foreground">
           {c.show}
