@@ -151,11 +151,9 @@ export async function listVisitsForReport(residentId: string): Promise<VisitChoi
 }
 
 /**
- * THE SEAM for a model (phase 2, not built; production has no model). It takes an ARRIVAL id, never a Drive file id: a model may read
- * only bytes that have not been in Google (docs/decisions/2026-12-09-drive-ai-staging-order.md), so the file it reads must be the
- * Pi arrival copy, held before any Drive write. /api/uploads/stage stores in Drive before the person picks, so it CANNOT feed this
- * seam as built; do not switch a model on until the arrival step in that decision file exists. check-drive-ai-boundary fails a
- * suggest/extract function that takes a Drive file id. Today it returns null, so the sheet always asks.
+ * THE SEAM for a model (not built; production has no model). RELAXED 2026-12-18 (docs/decisions/2026-12-18-drive-ai-rules-relaxed.md): a model may
+ * read the shelter's own stored file, so the seam may take the staged upload's id and the file may already be in Drive. What still binds is
+ * Addendum item 1: the read must go through a Google MCP, not our own Drive REST code (check-drive-ai-boundary). Today it returns null, so the sheet always asks.
  */
 export async function suggestDocumentType(_arrivalId: string): Promise<{ type: string; confidence: number; by: string } | null> {
   return null;

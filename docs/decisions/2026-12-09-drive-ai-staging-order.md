@@ -1,5 +1,7 @@
 # Drive AI terms: the staging order, where arrival lives, and invoices already in Drive (#wsadd parts 0, 3, 4)
 
+> **SUPERSEDED 2026-12-18:** The staging order, arrival folder and the ban on models reading Drive copies are dropped; only the Drive REST guard stays. See `2026-12-18-drive-ai-rules-relaxed.md`. The text below is kept as history.
+
 Follows `2026-12-08-drive-ai-terms-rules.md`. **Everything below rests on a deliberately conservative reading of the
 rules we wrote, not on Google's words: the Addendum has still not been read.** Nothing enforces before 2027-02-01.
 

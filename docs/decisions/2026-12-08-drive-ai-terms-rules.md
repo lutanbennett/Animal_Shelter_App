@@ -1,5 +1,7 @@
 # Google Workspace AI terms: the rules we carry now (#wsadd)
 
+> **SUPERSEDED 2026-12-18:** Rules 1-2 and the "never from the Pi mirror" line are relaxed; the check now guards only the Drive REST API (item 1). See `2026-12-18-drive-ai-rules-relaxed.md`. The text below is kept as history.
+
 Google's notice (2026-12-07) says the Workspace AI Tools Addendum applies from 2027-02-01. Cost is probably none: the
 Drive access here is low-volume server code. The point is keeping AI away from Drive-sourced bytes.
 
