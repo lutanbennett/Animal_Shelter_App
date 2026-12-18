@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { DriveNotConnectedError, getPlatformDriveClient, uploadImageToFolder } from "@/lib/google/drive";
 import { ensureHoldingFolder } from "@/lib/google/holding-folder";
 import { platformFolderId } from "@/lib/google/shelter-drive-decide";
+import { drainHeldFiles } from "./drain-held";
 import { holdFile, refusalFromMessage, type HeldItem, type HoldResult } from "./hold-file";
 
 /**
@@ -12,7 +13,9 @@ import { holdFile, refusalFromMessage, type HeldItem, type HoldResult } from "./
 /** Disconnected, not never connected. */
 export const holdable = (err: unknown) => err instanceof DriveNotConnectedError && !err.neverConnected;
 
-type Email = { inbox: "bills" | "medical"; shelterId: string; from: string | null; to: string | null; subject: string | null; uploadedBy?: string };
+/** What arrival established about a bill's sender (#emhld t11); the drain puts it on the card as the live path would have. */
+export type HeldBill = { supplierId: string | null; senderCheck: string | null; authResults: string | null; receivedAt: string | null };
+type Email = { inbox: "bills" | "medical"; shelterId: string; from: string | null; to: string | null; subject: string | null; uploadedBy?: string; bill?: HeldBill };
 
 /** Already held (waiting or since filed), so a redelivery is not filed a second time. */
 export async function isHeld(db: SupabaseClient, shelterId: string, inbox: Email["inbox"], messageKey: string): Promise<boolean> {
@@ -24,6 +27,12 @@ export async function isHeld(db: SupabaseClient, shelterId: string, inbox: Email
 export async function markConnected(db: SupabaseClient, shelterId: string): Promise<void> {
   const { error } = await db.rpc("mark_drive_connected", { p_shelter: shelterId });
   if (error) console.error(`holding: not marked connected: ${error.message}`);
+  // A working connection is the moment to file what waited (#emhld t3). A few at a time; the rest go on the next filing or reconnect.
+  try {
+    await drainHeldFiles(db, shelterId);
+  } catch (err) {
+    console.error(`holding: drain stopped: ${(err as Error).message}`);
+  }
 }
 
 export async function holdAttachment(db: SupabaseClient, email: Email, item: HeldItem): Promise<HoldResult> {
@@ -64,6 +73,10 @@ export async function holdAttachment(db: SupabaseClient, email: Email, item: Hel
         email_to: email.to,
         email_subject: email.subject,
         email_message_id: file.messageKey,
+        supplier_id: email.bill?.supplierId ?? null,
+        email_sender_check: email.bill?.senderCheck ?? null,
+        email_auth_results: email.bill?.authResults ?? null,
+        email_received_at: email.bill?.receivedAt ?? null,
         file_name: file.name,
         mime_type: file.mimeType,
         size_bytes: file.size,
