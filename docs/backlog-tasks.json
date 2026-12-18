@@ -1661,8 +1661,7 @@
   {
    "id": "t3",
    "text": "Drain on reconnect: move each held file into its triage inbox once, delete the held copy only after Drive has it",
-   "state": "buildable",
-   "since": "2026-12-16"
+   "done": "2026-12-18"
   },
   {
    "id": "t4",
@@ -1674,8 +1673,7 @@
    "id": "t5",
    "text": "Drive it on dev: disconnect, email a bill and a medical document, reconnect, see each arrive once",
    "state": "buildable",
-   "since": "2026-12-16",
-   "blockedBy": "emhld.t3"
+   "since": "2026-12-16"
   },
   {
    "id": "t6",
@@ -1709,8 +1707,7 @@
   {
    "id": "t11",
    "text": "Held bills lose the sender check: held_files has nowhere for supplier, sender check, auth results or received date, so decide (with t3) whether to add columns (migration) or file them with no supplier",
-   "state": "buildable",
-   "since": "2026-12-18"
+   "done": "2026-12-18"
   },
   {
    "id": "t12",
@@ -1721,6 +1718,12 @@
   {
    "id": "t13",
    "text": "A receipt photographed on a maintenance job is still greyed out while disconnected: it lands in the Bills inbox, but a held file has nowhere to keep the job (needs a column, with t11)",
+   "state": "buildable",
+   "since": "2026-12-18"
+  },
+  {
+   "id": "t14",
+   "text": "Drain also on a timer: a shelter that reconnects by environment credentials, or files nothing after reconnecting, waits for its next filing; add a cron pass over shelters with waiting rows (needs a per-shelter Drive identity off a request)",
    "state": "buildable",
    "since": "2026-12-18"
   }
@@ -1863,16 +1866,15 @@
   {
    "id": "t7",
    "text": "Establish whether the live send binding carries an inline attachment at all - until that is known there is nothing for anyone to decide",
-   "state": "buildable",
    "since": "2026-12-12",
+   "done": "2026-12-18",
    "detail": "env.RELEASE_MAIL.send({from,to,subject,text,html}) in worker/release-mail.mjs takes five fields and nothing in this repo shows the live binding accepting an attachment; only miniflare's local simulator models inline attachments, and the field names are unverified. That is a measurement, not an opinion, and it decides the whole question: if an inline logo can be sent, the answer Lutan already gave stands and it is simply built. Nothing sends unless RELEASE_MAIL_ENV is exactly UAT or Production, so say how it was measured."
   },
   {
    "id": "t8",
    "text": "ONLY IF the binding cannot carry one: decide whether changing how release mail is sent is worth a shelter's own logo",
-   "state": "decision",
-   "by": "lutan",
    "since": "2026-12-12",
+   "done": "2026-12-18",
    "detail": "Lutan's answer of 2026-12-12 is already recorded and is NOT in question: inline the logo (CID or data: URI) rather than render the mail as an image. This task exists only for the one case that answer does not cover - the send mechanism itself having to change, which touches deliverability and Cloudflare's verified-destination limit. If task 1 says the binding carries an attachment, tick this without asking him.",
    "blockedBy": "rmaud.t7"
   },
