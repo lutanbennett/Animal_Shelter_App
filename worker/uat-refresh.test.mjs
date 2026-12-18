@@ -124,7 +124,7 @@ function fakeWorld({ run = { id: "run-1", state: "queued" }, recorded = [], rows
   const catalogRows = catalog ?? [...COPY_TABLES.map((e) => e.table), ...Object.keys(NOT_COPIED)].flatMap((t) => {
     const e = entryFor(t);
     const s = e?.scrub ?? {};
-    const cols = new Set(["id", "shelter_id", "role_id", "subject_shelter_id", ...(e?.key ?? []), ...Object.keys(e?.logins ?? {}), ...(e?.alsoEmpty ?? []), ...(s.email ?? []), ...(s.phone ?? []), ...(s.text ?? []), ...(s.replace ?? [])]);
+    const cols = new Set(["id", "shelter_id", "role_id", "subject_shelter_id", ...(e?.key ?? []), ...Object.keys(e?.logins ?? {}), ...(e?.alsoEmpty ?? []), ...(e?.driveIds ?? []), ...(s.email ?? []), ...(s.phone ?? []), ...(s.text ?? []), ...(s.replace ?? [])]);
     return [...cols].map((c) => ({ t, c }));
   });
   const fetchImpl = async (url, init = {}) => {
@@ -201,7 +201,7 @@ test("the tick stops at its subrequest budget and records where it got to", asyn
 
 test("an unlisted table in UAT's schema fails the run before anything is written", async () => {
   const base = [...COPY_TABLES.map((e) => e.table), ...Object.keys(NOT_COPIED)];
-  const catalog = [...base.flatMap((t) => (entryFor(t) ? [...new Set([...entryFor(t).key, ...Object.keys(entryFor(t).logins ?? {}), ...(entryFor(t).alsoEmpty ?? []), ...Object.values(entryFor(t).scrub ?? {}).flat()])].map((c) => ({ t, c })) : [{ t, c: "id" }, { t, c: "shelter_id" }, { t, c: "role_id" }, { t, c: "subject_shelter_id" }])), { t: "brand_new_table", c: "id" }];
+  const catalog = [...base.flatMap((t) => (entryFor(t) ? [...new Set([...entryFor(t).key, ...Object.keys(entryFor(t).logins ?? {}), ...(entryFor(t).alsoEmpty ?? []), ...(entryFor(t).driveIds ?? []), ...Object.values(entryFor(t).scrub ?? {}).flat()])].map((c) => ({ t, c })) : [{ t, c: "id" }, { t, c: "shelter_id" }, { t, c: "role_id" }, { t, c: "subject_shelter_id" }])), { t: "brand_new_table", c: "id" }];
   const w2 = fakeWorld({ catalog });
   const line = await runUatRefreshTick(env, { fetchImpl: w2.fetchImpl, log: quiet });
   assert.match(line, /failed, the table list does not match UAT's schema: brand_new_table/);
@@ -237,4 +237,20 @@ test("paired columns are emptied together, and a paid order keeps its paid_at wi
   const o = prepareRows(orders, [{ id: 1, payment_state: "paid", paid_by: "prod-user", paid_at: "2026-12-01", updated_by: "prod-user", buyer_email: null, buyer_phone: null }], { standIn: "uat-admin" }).rows[0];
   assert.equal(o.paid_by, "uat-admin");
   assert.equal(o.paid_at, "2026-12-01");
+});
+
+test("Drive ids are blanked on the way in: null where allowed, a placeholder where not, and the refusal catches one that slipped through (#uatrf t4, option b)", async () => {
+  const { COPY_TABLES } = await import("./uat-refresh-plan.mjs");
+  const { DRIVE_PLACEHOLDER } = await import("./uat-refresh.mjs");
+  const residents = COPY_TABLES.find((e) => e.table === "residents");
+  const attachments = COPY_TABLES.find((e) => e.table === "attachments");
+  const a = prepareRows(residents, [{ id: ID, profile_photo_drive_file_id: "1AbC", drive_folder_id: null, deceased_summary_drive_file_id: "x", deceased_index_drive_file_id: "y" }]);
+  assert.equal(a.rows[0].profile_photo_drive_file_id, null);
+  assert.equal(a.rows[0].deceased_summary_drive_file_id, null);
+  assert.equal(scrubRefusal(residents, a), null);
+  const b = prepareRows(attachments, [{ id: ID, drive_file_id: "1RealProdFile" }]);
+  assert.equal(b.rows[0].drive_file_id, DRIVE_PLACEHOLDER);
+  assert.equal(scrubRefusal(attachments, b), null);
+  b.rows[0].drive_file_id = "1RealProdFile";
+  assert.match(scrubRefusal(attachments, b), /still names a production Drive file/);
 });

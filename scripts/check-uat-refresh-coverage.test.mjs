@@ -116,3 +116,21 @@ test("the constraint check catches the two tables that broke, and passes them on
   const fixed = COPY_TABLES.filter((e) => e.table === "adoption_update_submissions" || e.table === "merch_orders");
   assert.deepEqual(constraintProblems(raw, fixed, {}), []);
 });
+
+test("every column holding a Drive file or folder id on a copied table is blanked, and the not-null ones say so (#uatrf t4)", () => {
+  // Left alone on purpose, each with its reason: shelters.drive_root_folder_id (the shelter swap would blank UAT's own root folder),
+  // drive_file_sizes.drive_file_id (a key: blanking it collides rows), lab_report_reads.attached_drive_file_id is listed.
+  const exempt = new Set(["shelters.drive_root_folder_id", "drive_file_sizes.drive_file_id", "desexing_drive_signups.drive_id", "desexing_drives.drive_date",
+    "donation_receipts.drive_saved_at", "project_photos.project_folder_id", "project_folders.parent_folder_id", "fundraising_events.project_folder_id"]);
+  const problems = [];
+  for (const e of COPY_TABLES) {
+    const cols = raw.get(`public.${e.table}`)?.columns;
+    if (!cols) continue;
+    for (const [c, info] of cols) {
+      if (!/drive.*(file|folder)?_?id|^drive_file_id$|file_drive_id|folder_id/i.test(c) || exempt.has(`${e.table}.${c}`) || /_at$|_date$/.test(c)) continue;
+      if (!(e.driveIds ?? []).includes(c)) problems.push(`${e.table}.${c} holds a Drive id and is not in driveIds`);
+      else if (info.notNull !== (e.driveNotNull ?? []).includes(c)) problems.push(`${e.table}.${c}: driveNotNull disagrees with the column (notNull=${info.notNull})`);
+    }
+  }
+  assert.deepEqual(problems, []);
+});
