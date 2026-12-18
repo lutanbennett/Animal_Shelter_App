@@ -27,6 +27,12 @@ export async function isHeld(db: SupabaseClient, shelterId: string, inbox: Email
 export async function markConnected(db: SupabaseClient, shelterId: string): Promise<void> {
   const { error } = await db.rpc("mark_drive_connected", { p_shelter: shelterId });
   if (error) console.error(`holding: not marked connected: ${error.message}`);
+  // A working connection is the moment to file what waited (#emhld t3). A few at a time; the rest go on the next filing or reconnect.
+  try {
+    await drainHeldFiles(db, shelterId);
+  } catch (err) {
+    console.error(`holding: drain stopped: ${(err as Error).message}`);
+  }
 }
 
 export async function holdAttachment(db: SupabaseClient, email: Email, item: HeldItem): Promise<HoldResult> {

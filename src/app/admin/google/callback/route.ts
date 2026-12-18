@@ -1,9 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { loadPermissions } from "@/lib/permissions/load";
 import { getSiteOrigin } from "@/lib/site-origin";
-import { markConnected } from "@/lib/holding/email-holding";
-import { createAdminClient } from "@/lib/supabase/admin";
-import { actingShelterId } from "@/lib/supabase/acting-shelter";
+import { markUploadConnected } from "@/lib/holding/app-holding";
 import { completeConnect } from "@/lib/google/shelter-google-connect";
 import { CONNECT_COOKIE, readStateCookie } from "@/lib/google/shelter-google-connect-decide";
 
@@ -28,8 +26,7 @@ export async function GET(request: NextRequest) {
   const out = await completeConnect(kind, code, origin);
   // Reconnected Drive: end the disconnection and file whatever was held (#emhld t3). Never blocks the redirect.
   if (out.ok && !out.staged && kind === "drive") {
-    const shelterId = await actingShelterId();
-    if (shelterId) await markConnected(createAdminClient({ shelterId }), shelterId).catch(() => {});
+    await markUploadConnected();
   }
   return done(`${kind}-${out.ok ? (out.staged ? "staged" : "ok") : out.reason}`);
 }
