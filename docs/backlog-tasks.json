@@ -3264,8 +3264,7 @@
   {
    "id": "t7",
    "text": "A shelter admin can delete, re-password or reset two-step on a login that also works at another shelter",
-   "state": "buildable",
-   "since": "2026-12-18",
+   "done": "2026-12-18",
    "detail": "Read from src/app/admin/security/actions.ts while doing t2; not pressed. userInActingShelter() passes a login holding a role here even if it also holds one elsewhere, so deleteUser (the user_roles cascade removes every shelter's rows), issueTemporaryPassword (the password opens the other shelter too), resetTwoStep and setUserName act on the whole login. Options: refuse these when roles exist elsewhere, without naming where (recommended), or leave as is. The temporary password is the sharpest: an admin of A could sign in as an admin of B."
   }
  ]
