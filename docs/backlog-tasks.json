@@ -1679,8 +1679,8 @@
   {
    "id": "t7",
    "text": "Files attached to records: let a record show its file is waiting, hold it, and have the drain complete the record",
-   "state": "buildable",
-   "since": "2026-12-16"
+   "since": "2026-12-16",
+   "done": "2026-12-18"
   },
   {
    "id": "t8",
@@ -1714,8 +1714,8 @@
   {
    "id": "t13",
    "text": "A receipt photographed on a maintenance job is still greyed out while disconnected: it lands in the Bills inbox, but a held file has nowhere to keep the job (needs a column, with t11)",
-   "state": "buildable",
-   "since": "2026-12-18"
+   "since": "2026-12-18",
+   "done": "2026-12-18"
   },
   {
    "id": "t14",
@@ -1728,6 +1728,12 @@
    "done": "2026-12-18",
    "since": "2026-12-18",
    "detail": "FOUND AT THE 0.58.0 RELEASE by the post-apply read-only checks on production. check-production.mjs supplier-fk-flag reports: '1 foreign key(s) to suppliers neither carry clinic_flag nor are on the supplier-side list: held_files (held_files_supplier_id_fkey)'. The key is the one 0565_held_files_bill_sender.sql adds for t11's sender check. NOT A SECURITY HOLE and not a wrong key: held_files is a bills-side table, so it belongs on that list; what is missing is the list entry, which 0565 did not add. The check (#orgcl, 0563) exists so that every foreign key to suppliers is accounted for one way or the other, and an unaccounted one makes the check red for everybody until it is settled. Named and not fixed at the release because a release writes no commits."
+  },
+  {
+   "id": "t16",
+   "text": "Other record uploads stay greyed out while disconnected: resident photos and videos (approval, profile and Medical-folder rules), blood test, procedure and maintenance photos. Decide which to hold; videos are t8",
+   "state": "buildable",
+   "since": "2026-12-18"
   }
  ],
  "bwmrt": [

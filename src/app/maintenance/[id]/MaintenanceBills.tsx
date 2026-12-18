@@ -86,11 +86,21 @@ export function MaintenanceBills({
         return;
       }
       let cardId = "";
+      let heldCount = 0;
       const failed: string[] = [];
       for (const file of files) {
         const up = await uploadAttachmentFile(t, cardId ? `/api/bills/bill_inbox/${cardId}` : `/api/bills/new?job=${jobId}`, file, () => {});
         if (up.error) failed.push(`${file.name}: ${up.error}`);
+        else if (up.held) heldCount += 1;
         else if (!cardId) cardId = up.cardId ?? "";
+      }
+      if (heldCount > 0 && !cardId) {
+        reset();
+        if (failed.length === 0) {
+          setOpen(false);
+          setNotice(b.held(heldCount));
+        }
+        router.refresh();
       }
       if (cardId) {
         const id_ = cardId;
@@ -185,11 +195,11 @@ export function MaintenanceBills({
             {canEnterBill && <PayerSelect payees={payees} value={payer} onChange={setPayer} className={inputClass} />}
           </div>
           <div className="flex flex-wrap items-center gap-3">
-            <ActionButton disabled={!storage.usable} compact icon={ACTION_ICONS.uploadImage} onClick={() => fileInput.current?.click()}>
+            <ActionButton disabled={!(storage.usable || (recordsOnly && storage.holding))} compact icon={ACTION_ICONS.uploadImage} onClick={() => fileInput.current?.click()}>
               {files.length > 0 ? b.photosChosen(files.length) : b.choosePhoto}
             </ActionButton>
-            <PhotoStorageNotice />
-            <input disabled={!storage.usable}
+            <PhotoStorageNotice holds={recordsOnly} />
+            <input disabled={!(storage.usable || (recordsOnly && storage.holding))}
               ref={fileInput}
               type="file"
               accept="image/*,application/pdf"

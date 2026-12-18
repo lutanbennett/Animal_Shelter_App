@@ -76,6 +76,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  "While Google Drive is disconnected, you can now add a page to a doctor\u2019s report on a clinic visit, and a receipt photographed on a maintenance job. The file is held, not lost: the visit says how many pages are waiting, and when Drive is connected again the page appears on the visit and the receipt reaches the Bills inbox with its job. (The amount and note typed for a held receipt are not kept; add them when it arrives.)",
   { text: "On a bill with a Discount line, the discount now takes its own share of the VAT, as a minus, worked out for you like any other line. A discounted bill with the receipt's VAT typed in now saves without you entering each line's VAT.", cards: ["bills"] },
   "A person who works at more than one shelter can no longer have their password changed, their two-step reset or their login deleted by one shelter's admin. Those options are not shown for them, and an admin can still remove their role at their own shelter.",
   "A person who works at one shelter can now ask to join another from the sign-in page there. The request shows on that shelter\u2019s Settings \u2192 Security list, where an administrator approves it with a role (that shelter only) or dismisses it. Nothing changes at the person\u2019s other shelter.",

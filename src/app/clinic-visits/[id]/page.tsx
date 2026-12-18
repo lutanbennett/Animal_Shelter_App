@@ -116,6 +116,9 @@ export default async function ClinicVisitPage(props: PageProps<"/clinic-visits/[
     isPdf: /\.pdf$/i.test(a.file_name ?? ""),
     caption: a.caption,
   }));
+  // Pages held while Drive is disconnected (#emhld t7): a number from a function that asks this visit's own card, never the held rows.
+  const { data: waitingData } = await supabase.rpc("record_files_waiting", { p_owner_type: "clinic_visit", p_owner_id: id });
+  const waitingReports = typeof waitingData === "number" ? waitingData : 0;
   const blood = bloodRes.data ?? [];
   const procs = procRes.data ?? [];
   const rxs = rxRes.data ?? [];
@@ -229,7 +232,7 @@ export default async function ClinicVisitPage(props: PageProps<"/clinic-visits/[
       <section className="flex max-w-2xl flex-col gap-2">
         <h2 className="text-lg font-semibold text-foreground">{v.reports.title}</h2>
         {writable && <p className="text-xs text-muted">{v.reports.hint}</p>}
-        <ReportSection visitId={id} pages={reports} defaultDate={visitDate(visit)} canEdit={writable}
+        <ReportSection visitId={id} pages={reports} defaultDate={visitDate(visit)} canEdit={writable} waiting={waitingReports}
           prescribeHref={!isDeceased && started && canRx ? `/prescriptions/new?residentId=${rid}&sourceAttachmentId=` : undefined}
         />
       </section>

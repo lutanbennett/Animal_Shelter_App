@@ -22,13 +22,13 @@ export const usePhotoStorage = () => useContext(PhotoStorageContext);
  * The sentence beside an upload control. Nothing when storage is usable. `holds` is for the controls whose file ends in a triage
  * inbox (#emhld t6): those stay enabled while `holding`, and say the file will wait. Every other control stays disabled.
  */
-export function PhotoStorageNotice({ holds = false }: { holds?: boolean }) {
+export function PhotoStorageNotice({ holds = false, record = false }: { holds?: boolean; /** The held file completes a record, not a bill (#emhld t7). */ record?: boolean }) {
   const { usable, holding, canConnect } = usePhotoStorage();
   const { t } = useI18n();
   if (usable) return null;
   return (
     <p data-photo-storage-off className="text-sm text-muted">
-      {holds && holding ? t.common.photoStorageHolding : t.common.photoStorageOff}
+      {holds && holding ? (record ? t.common.photoStorageHoldingRecord : t.common.photoStorageHolding) : t.common.photoStorageOff}
       {canConnect && (
         <>
           {" "}

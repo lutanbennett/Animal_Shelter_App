@@ -11,8 +11,8 @@ import { holdableUpload, holdBillUpload, markUploadConnected } from "@/lib/holdi
  * is removed again, so a failed upload leaves no empty card.
  *
  * While the shelter's Drive is DISCONNECTED (not never connected) the file is held instead and the answer is { held: true }
- * (#emhld t6): there is no card until it is filed. A receipt recorded from a maintenance job is not held, because a held file
- * has nowhere to keep the job.
+ * (#emhld t6): there is no card until it is filed. A receipt recorded from a maintenance job is held WITH its job (t13): the drain gives its card the job; the held row
+ * keeps it in maintenance_id (0572).
  */
 async function handlePost(request: Request) {
   const refused = await refuseUnlessAllowed(request, "bill_inbox");
@@ -23,7 +23,8 @@ async function handlePost(request: Request) {
   const supabase = await createClient();
   // Recorded from a maintenance job: the card keeps the job, and review carries it onto the bill line.
   const job = new URL(request.url).searchParams.get("job") ?? "";
-  const { data, error } = await supabase.from("bills_inbox").insert(/^[0-9a-f-]{36}$/i.test(job) ? { maintenance_id: job } : {}).select("id").limit(1).returns<{ id: string }[]>();
+  const jobId = /^[0-9a-f-]{36}$/i.test(job) ? job : undefined;
+  const { data, error } = await supabase.from("bills_inbox").insert(jobId ? { maintenance_id: jobId } : {}).select("id").limit(1).returns<{ id: string }[]>();
   const card = data?.[0];
   if (error || !card) {
     return NextResponse.json({ error: error?.message ?? (await getT()).t.uploads.errors.couldNotStartBill }, { status: 500 });
@@ -34,8 +35,8 @@ async function handlePost(request: Request) {
     response = await fileBillPhoto("bill_inbox", card.id, read.file, read.mimeType, read.billDate);
   } catch (err) {
     await supabase.from("bills_inbox").delete().eq("id", card.id);
-    if (job || !holdableUpload(err)) throw err;
-    const result = await holdBillUpload(read.file, read.mimeType);
+    if (!holdableUpload(err)) throw err;
+    const result = await holdBillUpload(read.file, read.mimeType, jobId);
     if (result === "held") return NextResponse.json({ held: true }, { status: 202 });
     const { t } = await getT();
     return NextResponse.json({ error: t.refusals[result === "full" ? "held_files.full" : "held_files.expired"]() }, { status: 503 });

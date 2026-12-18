@@ -29,6 +29,7 @@ export function ReportSection({
   defaultDate,
   canEdit,
   prescribeHref,
+  waiting = 0,
 }: {
   visitId: string;
   pages: ReportPage[];
@@ -36,6 +37,8 @@ export function ReportSection({
   canEdit: boolean;
   /** Set only for a login that may add a prescription to a living resident; the page id is appended. */
   prescribeHref?: string;
+  /** Pages held for this visit while Drive is disconnected; the drain adds them (#emhld t7). */
+  waiting?: number;
 }) {
   const storage = usePhotoStorage();
   const { t } = useI18n();
@@ -46,6 +49,8 @@ export function ReportSection({
   const removeReport = useWriteCall();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [held, setHeld] = useState(0);
+  const canAdd = storage.usable || storage.holding;
   const [date, setDate] = useState(defaultDate);
   const [note, setNote] = useState("");
   const [viewing, setViewing] = useState<number | null>(null);
@@ -58,12 +63,16 @@ export function ReportSection({
     if (files.length === 0) return;
     setBusy(true);
     setError(null);
+    setHeld(0);
+    let kept = 0;
     const q = new URLSearchParams({ date });
     if (note.trim()) q.set("note", note.trim());
     for (const file of files) {
       const result = await uploadAttachmentFile(t, `/api/clinic-visits/${visitId}/report?${q}`, file, () => {});
       if (result.error) setError(result.error);
+      else if (result.held) kept += 1;
     }
+    setHeld(kept);
     setBusy(false);
     setNote("");
     router.refresh();
@@ -141,12 +150,12 @@ export function ReportSection({
             <input type="text" value={note} maxLength={500} onChange={(e) => setNote(e.target.value)} className="min-h-11 rounded border border-border bg-surface px-2" />
           </label>
           <div>
-            <ActionButton compact icon={ACTION_ICONS.uploadImage} disabled={!storage.usable || busy} onClick={() => inputRef.current?.click()}>
+            <ActionButton compact icon={ACTION_ICONS.uploadImage} disabled={!canAdd || busy} onClick={() => inputRef.current?.click()}>
               {busy ? t.common.saving : pages.length > 0 ? r.addAnother : r.add}
             </ActionButton>
           </div>
-          <PhotoStorageNotice />
-          <input disabled={!storage.usable}
+          <PhotoStorageNotice holds record />
+          <input disabled={!canAdd}
             ref={inputRef}
             type="file"
             accept="image/*,application/pdf"
@@ -158,6 +167,11 @@ export function ReportSection({
             }}
           />
         </div>
+      )}
+      {(waiting > 0 || held > 0) && (
+        <p role="status" className="text-sm text-muted">
+          {held > 0 ? r.heldNow(held) : r.waiting(waiting)}
+        </p>
       )}
       {error && <p role="alert" className="text-sm text-danger">{error}</p>}
       {viewing !== null && viewing >= 0 && (

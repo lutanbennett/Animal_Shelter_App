@@ -22,8 +22,6 @@ export type DrainDeps = {
 export type DrainOutcome = "filed" | "cleaned" | "left" | "failed";
 
 export async function drainOne(row: HeldRow, deps: DrainDeps): Promise<DrainOutcome> {
-  // A record upload has no inbox to go to yet (#emhld t6 onward): it keeps waiting, untouched.
-  if (row.inbox === "record") return "left";
   if (row.held_copy_deleted_at) return "left";
   let outcome: DrainOutcome = "cleaned";
   try {

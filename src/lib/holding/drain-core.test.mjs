@@ -35,10 +35,9 @@ test("filed but copy not deleted: the next run only deletes, files nothing again
   assert.deepEqual(log, ["delete", "markDeleted"]);
 });
 
-test("a finished row and a record upload are left alone", async () => {
+test("a finished row is left alone", async () => {
   const { log, deps } = fake();
-  assert.equal(await drainOne(row({ filed_at: "x", held_copy_deleted_at: "y" }), deps), "left");
-  assert.equal(await drainOne(row({ inbox: "record" }), deps), "left");
+  assert.equal(await drainOne(row({ filed_at: "x", held_copy_deleted_at: "y" }), deps), "left");
   assert.deepEqual(log, []);
 });
 
@@ -46,4 +45,10 @@ test("a failed delete leaves the row filed, so a retry cleans without refiling",
   const { log, deps } = fake({ deleteHeldCopy: async () => { throw new Error("nope"); } });
   assert.equal(await drainOne(row(), deps), "failed");
   assert.deepEqual(log, ["download", "file", "markFiled", "error:nope"]);
+});
+
+test("a record page drains like any other: filed, marked, then the held copy goes", async () => {
+  const { log, deps } = fake();
+  assert.equal(await drainOne(row({ inbox: "record" }), deps), "filed");
+  assert.deepEqual(log, ["download", "file", "markFiled", "delete", "markDeleted"]);
 });

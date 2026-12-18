@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { DriveApiError, getDriveClient, getPlatformDriveClient, ensureBillsFolder, ensureMedicalInboxFolder, uploadImageToFolder } from "@/lib/google/drive";
+import { DriveApiError, getDriveClient, getPlatformDriveClient, ensureBillsFolder, ensureMedicalInboxFolder, ensureResidentPhotosFolder, uploadImageToFolder } from "@/lib/google/drive";
 import { uploadFileName } from "@/lib/google/drive-names";
 import { billAttachmentDate, billFolderPath, billNameDate, postedBillDate } from "@/lib/bills/date-precision";
 import { drainOne, type DrainOutcome, type HeldRow } from "./drain-core";
@@ -13,8 +13,43 @@ import { drainOne, type DrainOutcome, type HeldRow } from "./drain-core";
 type Row = HeldRow & {
   shelter_id: string; received_at: string; email_from: string | null; email_to: string | null; email_subject: string | null; email_message_id: string | null;
   uploaded_by: string | null; file_name: string | null; mime_type: string | null; size_bytes: number;
+  maintenance_id: string | null; record_owner_type: string | null; record_owner_id: string | null; record_date: string | null; record_note: string | null;
   supplier_id: string | null; email_sender_check: string | null; email_auth_results: string | null; email_received_at: string | null;
 };
+
+/**
+ * A held page of a clinic visit's doctor's report (#emhld t7): filed where the live route files it (the resident's Medical photos folder) and
+ * recorded as the report attachment, under the held row's own id so a retry meets it. The route asked the visit's card when it was taken; the
+ * drain has no login, so it checks only that the visit is still this shelter's.
+ */
+async function fileRecordPage(db: SupabaseClient, drive: ReturnType<typeof getDriveClient>, row: Row, mimeType: string, name: string, content: Blob) {
+  if (row.record_owner_type !== "clinic_visit" || !row.record_owner_id) throw new Error("held record has no owner");
+  const { data: have } = await db.from("attachments").select("id").eq("id", row.id).limit(1);
+  if (have?.length) return;
+  const { data: visits, error: ve } = await db
+    .from("clinic_visits")
+    .select("id, appointment_date, residents(id, name, resident_code, drive_folder_id)")
+    .eq("id", row.record_owner_id)
+    .eq("shelter_id", row.shelter_id)
+    .limit(1)
+    .returns<{ id: string; appointment_date: string; residents: { id: string; name: string; resident_code: string; drive_folder_id: string | null } | null }[]>();
+  if (ve) throw new Error(ve.message);
+  const resident = visits?.[0]?.residents;
+  if (!visits?.[0] || !resident) throw new Error("the clinic visit this file was for is gone");
+  const date = row.record_date ?? row.received_at.slice(0, 10);
+  const { residentFolderId, uploadFolderId, isNewResidentFolder } = await ensureResidentPhotosFolder(drive, resident, "Medical", date);
+  if (isNewResidentFolder) await db.from("residents").update({ drive_folder_id: residentFolderId }).eq("id", resident.id);
+  const fileName = uploadFileName({ type: "Doctor report", originalName: name, date });
+  const driveFileId = await uploadImageToFolder(drive, uploadFolderId, { name: fileName, mimeType, content });
+  const { error: ae } = await db.from("attachments").insert({
+    id: row.id, owner_type: "clinic_visit", owner_id: row.record_owner_id, drive_file_id: driveFileId, file_name: fileName, sub_folder: "Medical",
+    date_taken: date, purpose: "report", caption: row.record_note, uploaded_by: row.uploaded_by,
+  });
+  if (ae) {
+    await drive.deleteFile(driveFileId).catch(() => {});
+    if (ae.code !== "23505") throw new Error(ae.message);
+  }
+}
 
 const isGone = (err: unknown) => err instanceof DriveApiError && err.status === 404;
 
@@ -24,7 +59,7 @@ export async function drainHeldFiles(db: SupabaseClient, shelterId: string, limi
     .from("held_files")
     .select("*")
     .eq("shelter_id", shelterId)
-    .in("inbox", ["bills", "medical"])
+    .in("inbox", ["bills", "medical", "record"])
     .is("held_copy_deleted_at", null)
     .order("received_at")
     .limit(limit);
@@ -57,6 +92,7 @@ export async function drainHeldFiles(db: SupabaseClient, shelterId: string, limi
             email_received_at: row.email_received_at,
             email_message_id: row.email_message_id,
             supplier_id: row.supplier_id,
+            maintenance_id: row.maintenance_id,
             email_sender_check: row.email_sender_check,
             email_auth_results: row.email_auth_results,
           });
@@ -73,6 +109,7 @@ export async function drainHeldFiles(db: SupabaseClient, shelterId: string, limi
           }
           return;
         }
+        if (row.inbox === "record") return fileRecordPage(db, shelterDrive, row, mimeType, name, content);
         const { data: have } = await db.from("medical_inbox").select("id").eq("id", row.id).limit(1);
         if (have?.length) return;
         const folderId = await ensureMedicalInboxFolder(shelterDrive, row.received_at.slice(0, 7));
