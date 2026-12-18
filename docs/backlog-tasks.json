@@ -1720,8 +1720,7 @@
   {
    "id": "t14",
    "text": "Drain also on a timer: a shelter that reconnects by environment credentials, or files nothing after reconnecting, waits for its next filing; add a cron pass over shelters with waiting rows (needs a per-shelter Drive identity off a request)",
-   "state": "buildable",
-   "since": "2026-12-18"
+   "done": "2026-12-18"
   },
   {
    "id": "t15",

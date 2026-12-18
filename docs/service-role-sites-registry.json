@@ -527,6 +527,16 @@
       "reason": "Order read only inside the acting shelter (.eq shelter_id from actingShelterId())."
     },
     {
+      "id": "src/lib/holding/drain-sweep.ts#shelterIdsWithWaiting",
+      "classification": "cross-shelter",
+      "reason": "Lists the shelters that have held files waiting, for the bearer-keyed Worker tick; reads shelter ids only."
+    },
+    {
+      "id": "src/lib/holding/drain-sweep.ts#drainThisShelter",
+      "classification": "cross-shelter",
+      "reason": "Drains the one shelter named on the bearer-keyed request (x-shelter-id); every read and write carries that shelter id."
+    },
+    {
       "id": "src/lib/holding/daily-notice.ts#runHoldingDailyNotice",
       "classification": "cross-shelter",
       "reason": "Daily cron that mails each disconnected shelter's own admins its waiting count and days left, run by the bearer-keyed route; every read is per drive_holding row and mails go only to that shelter's admins."
@@ -767,6 +777,11 @@
       "id": "worker/index.mjs#runCalendarSweep",
       "classification": "cross-shelter",
       "reason": "Passes the service-role key as a bearer token to the app's own /api/calendar/sweep route, which verifies it and does the work through createAdminClient (recorded under sites as src/app/api/calendar/sweep/route.ts). The Worker itself writes nothing."
+    },
+    {
+      "id": "worker/index.mjs#runHoldingDrain",
+      "classification": "cross-shelter",
+      "reason": "Bearer-token calls to the app own /api/holding/waiting and /api/holding/drain routes (recorded under sites), one per shelter with x-shelter-id; the Worker itself writes nothing."
     },
     {
       "id": "worker/index.mjs#runHoldingDailyNotice",

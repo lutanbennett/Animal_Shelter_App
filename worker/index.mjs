@@ -263,6 +263,9 @@ const worker = {
       meter.stage("merch");
       // #emhld t10: while a shelter's Drive is disconnected, its Admins are mailed the count and days left, once a day on the same 02:00 UTC tick.
       await reportStage(env, "holding-daily-notice", await runHoldingDailyNotice(env, ctx, controller), stages);
+      // #emhld t14: file held documents for any shelter whose Drive works again, on every tick (a cheap list when nothing waits).
+      // writer-outside-db: no-archived-skip — files a shelter's own waiting documents into its own Drive; a closed shelter's held files are still its own and leave the platform's Drive once filed
+      await reportStage(env, "holding-drain", await runHoldingDrain(env, ctx), stages);
       // The report-an-animal photo bucket clean-up (#6rkux): once a day, on the 20:00 UTC tick (03:00 in Thailand).
       // writer-outside-db: no-archived-skip — a retention purge still purges a closed shelter's expired photos (docs/decisions/2026-11-21-closed-shelter-jobs.md)
       await reportStage(env, "report-photo-retention", await runReportPhotoRetention(env, ctx, controller), stages);
@@ -436,6 +439,28 @@ async function runHoldingDailyNotice(env, ctx, controller) {
   } catch (err) {
     console.error(`holding-daily-notice: ${err?.message ?? err}`);
     return `holding-daily-notice: failed, ${err?.message ?? err}`;
+  }
+}
+
+async function runHoldingDrain(env, ctx) {
+  if (!env.STATUS_ALERT_SITE) return "holding-drain: skipped, not set: STATUS_ALERT_SITE";
+  const auth = { authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY ?? ""}` };
+  try {
+    const list = await openNext.fetch(new Request(`${env.STATUS_ALERT_SITE}/api/holding/waiting`, { method: "POST", headers: auth }), env, ctx);
+    if (!list.ok) return `holding-drain: waiting list ${list.status}`;
+    const { shelters = [] } = await list.json();
+    if (!shelters.length) return "holding-drain: nothing waiting";
+    const notes = [];
+    // Each shelter in turn, on a request that carries its id, so the Drive client acts as that shelter (as the email intake does).
+    for (const id of shelters.slice(0, 20)) {
+      const res = await openNext.fetch(new Request(`${env.STATUS_ALERT_SITE}/api/holding/drain`, { method: "POST", headers: { ...auth, "x-shelter-id": id } }), env, ctx);
+      notes.push(`${id.slice(0, 8)}=${res.status} ${(await res.text()).slice(0, 160)}`);
+    }
+    console.log(`holding-drain: ${notes.join(" | ")}`);
+    return `holding-drain: ${shelters.length} shelter(s)`;
+  } catch (err) {
+    console.error(`holding-drain: ${err?.message ?? err}`);
+    return `holding-drain: failed, ${err?.message ?? err}`;
   }
 }
 
