@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { DriveNotConnectedError, getPlatformDriveClient, uploadImageToFolder } from "@/lib/google/drive";
 import { ensureHoldingFolder } from "@/lib/google/holding-folder";
 import { platformFolderId } from "@/lib/google/shelter-drive-decide";
+import { drainHeldFiles } from "./drain-held";
 import { holdFile, refusalFromMessage, type HeldItem, type HoldResult } from "./hold-file";
 
 /**
