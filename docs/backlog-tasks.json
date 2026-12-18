@@ -1304,25 +1304,21 @@
  "mtred": [
   {
    "id": "t1",
-   "state": "buildable",
    "text": "Decide and record the shape: columns on bills, or a meter_readings table of its own (its own table if a property is ever read between bills)",
    "done": "2026-12-10"
   },
   {
    "id": "t2",
-   "state": "buildable",
    "text": "Schema half: somewhere to hold an opening reading, a closing reading, a unit count and the period, tied to the bill and its bill_account",
    "done": "2026-12-10"
   },
   {
    "id": "t3",
-   "state": "buildable",
    "text": "App half: the fields on the utility bill form, and the figures surviving a round trip",
    "done": "2026-12-11"
   },
   {
    "id": "t4",
-   "state": "buildable",
    "text": "One report: consumption per property over time",
    "done": "2026-12-11"
   },
@@ -1882,8 +1878,7 @@
    "text": "ONLY IF the binding cannot carry one: decide whether changing how release mail is sent is worth a shelter's own logo",
    "since": "2026-12-12",
    "done": "2026-12-18",
-   "detail": "Lutan's answer of 2026-12-12 is already recorded and is NOT in question: inline the logo (CID or data: URI) rather than render the mail as an image. This task exists only for the one case that answer does not cover - the send mechanism itself having to change, which touches deliverability and Cloudflare's verified-destination limit. If task 1 says the binding carries an attachment, tick this without asking him.",
-   "blockedBy": "rmaud.t7"
+   "detail": "Lutan's answer of 2026-12-12 is already recorded and is NOT in question: inline the logo (CID or data: URI) rather than render the mail as an image. This task exists only for the one case that answer does not cover - the send mechanism itself having to change, which touches deliverability and Cloudflare's verified-destination limit. If task 1 says the binding carries an attachment, tick this without asking him."
   },
   {
    "id": "t9",
@@ -2062,7 +2057,6 @@
   {
    "id": "t1",
    "text": "Design first, nothing built: the migration plan, the row rules, the field mapping and the clinic-to-supplier pairing, as a decision file for Lutan to approve",
-   "state": "buildable",
    "since": "2026-12-12",
    "done": "2026-12-12"
   },
@@ -2074,7 +2068,6 @@
   {
    "id": "t3",
    "text": "Schema half: additive step (is_clinic, unique key, clinic details sub table), then the switch migration (mapping table, repoint clinic_visits, doctor_clinics, bulk_appointments, re-key translations, row rules), released with the app half; land #sdcrd first; add a check that every foreign key to suppliers carries the flag or is listed as supplier-side",
-   "state": "buildable",
    "since": "2026-12-12",
    "done": "2026-12-18",
    "detail": "THE ADDITIVE HALF LANDED 2026-12-18 (0563: is_clinic, the unique key, supplier_clinic_details, and the supplier-fk-flag check in check-production.mjs). What remains is the switch; its specification is the last section of docs/decisions/2026-12-12-one-organisation-clinic-flagged-design.md."
@@ -2082,7 +2075,6 @@
   {
    "id": "t4",
    "text": "App half: /clinics and Suppliers screens over one table, the clinic pickers, remove-a-clinic RPC",
-   "state": "buildable",
    "since": "2026-12-12",
    "done": "2026-12-18"
   },
@@ -2110,15 +2102,22 @@
   {
    "id": "t8",
    "text": "At release: fill .local/orgcl-pairing.<env>.json, run load-clinic-pairing.mjs before applying 0564, rehearse on UAT, release the app with it",
-   "state": "stream",
-   "since": "2026-12-18"
+   "done": "2026-12-18",
+   "detail": "DONE 2026-12-18 AT RELEASE 0.58.0, and MEASURED rather than read off the record: production reports 566 applied, 0 pending, so 0564 passed its own refusal-to-run guard - which is itself the proof that clinic_id_map was complete before it applied. The pairing answers were transcribed into .local/orgcl-pairing.<env>.json, load-clinic-pairing.mjs ran, UAT was rehearsed and the app shipped with it. WHAT IT COST, AND WHY t10 NOW EXISTS: the step stopped the release until the answers were transcribed, because docs/release-procedure.md names it nowhere and the release manager had to work it out."
   },
   {
    "id": "t9",
    "text": "A release later: drop private.clinics_pre_0564 and the read-only clinics view",
    "state": "buildable",
    "since": "2026-12-18",
-   "blockedBy": "orgcl.t8"
+   "detail": "UNBLOCKED 2026-12-18: it was blockedBy orgcl.t8, and t8 shipped in 0.58.0, so \"a release later\" is now ANY release after 0.58.0 - this is available work rather than a wait. Do not do it in the same release that shipped the switch: the whole point of keeping private.clinics_pre_0564 and the read-only public.clinics view is that an older release still reading them keeps working while 0.58.0 settles."
+  },
+  {
+   "id": "t10",
+   "text": "The runbook does not name the pairing step that stopped release 0.58.0 - give it a line",
+   "state": "buildable",
+   "since": "2026-12-18",
+   "detail": "RAISED BY THE RELEASE MANAGER AFTER 0.58.0, 2026-12-18, and it is its finding rather than mine. t8 required a gitignored file (.local/orgcl-pairing.<env>.json) to be filled from answers held on the Desktop, and load-clinic-pairing.mjs to be run, BEFORE 0564 would apply at all - and docs/release-procedure.md names none of it, so the release stopped while somebody worked that out. THE GENERAL SHAPE IS THE PART WORTH WRITING, not clinics: a migration that refuses to run until a human-supplied file exists is a RELEASE STEP, and the runbook is where a release manager looks for release steps. 0564 is not the last of its kind - t9 drops private.clinics_pre_0564 a release later, and #emhld.t12 has environment settings in the same family. WHAT TO WRITE: a line saying a migration carrying a prerequisite of this kind must be named before the release is cut, with 0564 as the worked example. A REPO FILE, so it cannot be done on the backlog branch: it rides in any PR touching the runbook rather than earning one of its own."
   }
  ],
  "cvopt": [
@@ -2157,7 +2156,6 @@
  "bdsln": [
   {
    "id": "t1",
-   "state": "buildable",
    "since": "2026-12-12",
    "text": "Write the table layout and build order against the code, from the design Lutan decided on 2026-12-12",
    "detail": "The behaviour is decided and written on the item; do not re-ask it. Still to work out from the code: whether general_bills is widened into the one header or a new table replaces the four, a real supplier key on the header (which also answers #expac's supplier task), how a line points at stock receipts, meter readings, maintenance jobs, residents and visits, how the recorded-then-reviewed state extends what bills_inbox does today, which cards in the catalogue are replaced by the one Bills card, how the total rule is enforced, and the cut-over order. Old paths need not keep working.",
@@ -2171,7 +2169,6 @@
   },
   {
    "id": "t3",
-   "state": "buildable",
    "since": "2026-12-12",
    "text": "Schema: the one bill header and its lines, replacing the old bill tables",
    "detail": "No bills are loaded until this is built and the old paths need not keep working (Lutan, 2026-12-12), so this is a cut-over rather than an additive layer. The few existing vet bills are moved across and checked by hand. blimp's split task waits on this.",
@@ -2179,7 +2176,6 @@
   },
   {
    "id": "t4",
-   "state": "buildable",
    "since": "2026-12-12",
    "text": "The entry screen: allocate a bill across animals with a price on each line",
    "detail": "His requirement, 2026-12-12: 'when entering a bill you may need to allocate it to more than one animal and provide prices against each line.' The lines are visible, a line can be added, edited or deleted, the note stays on the page beside them, and the running total against the bill's gross is shown as the person types. Gate every control on the activity its own action asks, as the buttons-follow-cards rule requires. A line a person has edited by hand must survive a splitter being re-run over the same bill.",
@@ -2187,7 +2183,6 @@
   },
   {
    "id": "t6",
-   "state": "buildable",
    "since": "2026-12-12",
    "text": "Step 3: record a bill for review, finalise or reject it",
    "detail": "The inbox, the upload button, the waiting counts and the recording card. Until then the inbox still matches cards to deliveries, visits and maintenance jobs the old way.",
@@ -2908,7 +2903,6 @@
   {
    "id": "t3",
    "text": "Make sure the bills load can carry a discount, since one bill in ten has one",
-   "state": "buildable",
    "since": "2026-12-15",
    "detail": "96 of 1139 dated and 25 of 117 undated bills in Lutan's working sheet mention a discount. The loader's lines sidecar is fixed at four columns (blimp.t51), so a negative amount on a Discount kind needs the same sidecar change as the per-line kind and the VAT override. Until t1 lands, a discounted bill either loads short by the discount or does not load at all - establish which, and say so, rather than finding out on the real run. UPDATE 0543: the schema is in. The sidecar needs a negative amount on a discount kind, the deposit kind, and a deposit_bill_id column for a deposit-applied line. 0543 IS APPLIED TO BOTH DATABASES - reported by the release manager session, 2026-12-16, during the 0.57.3 deploys, and recorded as THEIR measurement and not re-taken here: it applied cleanly to each and bill_kinds went 42 -> 46 on both, which is two kinds per shelter across two shelters, exactly what its DO block says. The APP half is still in flight, so the Discount and Deposit types exist in the data before they are usable on a screen; docs/decisions/2026-12-15-bill-discount-and-deposit-schema.md is the specification of what that half must do.",
    "done": "2026-12-16"
