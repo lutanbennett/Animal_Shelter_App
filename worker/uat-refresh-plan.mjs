@@ -165,7 +165,6 @@ export const COPY_TABLES = [
 /** @type {Record<string, { why: string, repoint?: string[], roles?: string }>} */
 export const NOT_COPIED = {
   clinic_id_map: { why: "each database has its own clinic-to-supplier pairing, loaded before 0564 (#orgcl); UAT keeps its own" },
-  clinics_pre_0564: { why: "the kept copy of the old clinics table (0564, private schema), dropped a release later; the rows are already copied as suppliers" },
   assistant_actions: { why: "a production login's own assistant history, keyed by that login", repoint: ["shelter_id"] },
   audit_log: { why: "every audited row's before and after, emails and phones included: copying it would carry everything the scrub removed", repoint: ["shelter_id"] },
   bills_email_refusals: { why: "production's own record of emails that could not be filed: sender addresses and subjects of outsiders, which UAT has no use for", repoint: ["shelter_id"] },

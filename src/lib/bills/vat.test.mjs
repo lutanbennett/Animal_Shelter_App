@@ -22,3 +22,8 @@ test("lines already gross, or simply short, are not offered anything", () => {
   assert.equal(addVatOffer([{ amount: 157, applies: true }], 157, 10.27), null);
   assert.equal(addVatOffer([{ amount: 20, applies: true }], 157, 7), null);
 });
+test("a discount's VAT share is a minus, 7/107 of its price, and the bill reconciles with the printed VAT", () => {
+  assert.equal(lineVat(-535, true, null), -35);
+  assert.equal(vatReconciles(lineVat(1070, true, null) + lineVat(-535, true, null), 35), true);
+  assert.equal(vatReconciles(lineVat(1070, true, null), 35), false);
+});

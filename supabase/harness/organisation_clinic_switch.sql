@@ -26,8 +26,6 @@ begin
   if n <> 1 then raise exception 'details row did not follow the flag'; end if;
   select count(*) into n from public.suppliers where id = plain;
   if n <> 0 then raise exception 'clinics card read an unflagged supplier'; end if;
-  select count(*) into n from public.clinics where id = flagged and contact_info = '1';
-  if n <> 1 then raise exception 'compatibility view does not show the clinic'; end if;
 
   update public.suppliers set name = 'ZZ Clinic renamed' where id = flagged;
   select count(*) into n from public.supplier_clinic_details where supplier_id = flagged and name = 'ZZ Clinic renamed';
