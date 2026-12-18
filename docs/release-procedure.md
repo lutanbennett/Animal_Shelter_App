@@ -160,6 +160,36 @@ one, and its `Version(s)` must match the deploy log's `Current Version ID`.
 
 ---
 
+## Tell him where it is up to, at least every 15 minutes
+
+**Lutan, 2026-12-18, during `0.58.0`:** *"during a release you should provide me a status at
+least every 15 minutes of where the release is up to. I waited 2 hours not knowing if this was
+progressing with no updates from you."* He had already asked once in the same release — *"Is it
+progressing? You haven't given any progress updates in an hour"* — and **the honest answer was
+that the release had been finished and waiting on his one step for about an hour.**
+
+**Why it matters more than it sounds: from his side a working session and a dead one look
+identical.** The gates run here, the builds run on this PC and on the Pi, the deploys print to
+Claude's terminal and not to his. He has no progress to watch. So silence is indistinguishable
+from a crashed session, and he cannot tell whether to wait or to intervene.
+
+- **A line every 15 minutes, through the whole release.** Two sentences: what is running, what
+  has finished, what is next. Not a report — the record is for that.
+- **Send one before starting any long step and again when it lands.** A ten-minute Worker build
+  or a four-minute `npm ci` is not an excuse for a ten-minute gap; it is the reason for the line.
+- **A closing question is NOT a status update.** It sits at the end of a long message he has
+  already read, and nothing in it tells him anything moved afterwards.
+- **Above all while waiting on HIM.** If the release is stopped on the production Worker deploy,
+  say so again rather than assuming the earlier handover still stands, and re-state the command
+  at the moment he should run it (`CLAUDE.md`, *Never show commands early*).
+- **Say plainly when it is finished.** The worst case on `0.58.0` was an hour of silence over
+  work that was already done.
+
+**This is not the paperwork budget below.** That one is about how long the release takes; this
+one is about whether he can see it. A release can hit its time target and still cost him two
+hours of not knowing — which is what happened.
+
+---
 ## A release cuts what the build gave it
 
 **Lutan, 2026-11-01, after `0.41.1` took about an hour and a half against a ~40-minute target:**
