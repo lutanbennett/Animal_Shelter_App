@@ -2,21 +2,21 @@
 
 | | |
 |---|---|
-| Feature | Schema: a payment slip waits in the Bills inbox (0574) |
+| Feature | Bills inbox: mark a photo as a payment slip, attach it to a bill (app half of t14) |
 | Backlog item | `docs/backlog.md` → #bphfl task t14 (schema half) (docs/backlog-tasks.json) |
 | Branch / worktree | `claude/bphfl-slip-queue` @ `C:\Development\Animal_Shelter_bphfl-slip-queue` |
 | Dev server | `node scripts/worktree.mjs dev` → `http://localhost:3009` |
 | PR | this PR |
 | Tested by / date | Claude / 2026-12-18 |
-| Carries a migration? | yes, 0574 |
-| Tested at SHA | f46ea42f0 |
+| Carries a migration? | no (0574 and 0575 shipped in #2514) |
+| Tested at SHA | 5c9f80af9 |
 
 ## 1. Scope and risk
 
-- [x] Change is described in one sentence, and it matches what the backlog item asked for — adds bills_inbox.is_slip and slip_payee, mark_bill_card_slip(), attach_slip_to_bill() and a trigger so a slip never becomes a bill; nothing in src/ reads them yet
-- [x] Files/areas touched listed (routes, `worker/`, `supabase/migrations/`, shared libs) — supabase/migrations/0574, its harness, two error words in en.ts and th.ts, backlog task t15 note, decision file
-- [x] Cards affected identified (the cards whose behaviour changes; who holds them today is labelled context only), plus whether admin and the signed-out public are affected — bills.record (mark own card), bills.all (mark, attach); no new card; admin outside; anon has no execute grant (harness proves it)
-- [x] Anything explicitly **out of scope** written down, so the release manager is not surprised — the screen (app PR) and t15 (card question recorded in the decision file)
+- [x] Change is described in one sentence, and it matches what the backlog item asked for — in the Bills inbox a person marks an item as a payment slip; slips list apart as the missing-receipt chase list; a Bills card holder attaches one to an existing bill, where it becomes the bill's payment_slip attachment; nothing in the screen can make a bill from a slip
+- [x] Files/areas touched listed (routes, `worker/`, `supabase/migrations/`, shared libs) — src/app/bills/{page.tsx,actions.ts,BillsInbox.tsx}, both dictionaries, releases.ts, manual en.ts, backlog tasks (t14 ticked), decision file
+- [x] Cards affected identified (the cards whose behaviour changes; who holds them today is labelled context only), plus whether admin and the signed-out public are affected — bills.record (mark own card; same check as mark_bill_card_slip), bills.all (mark, attach; same check as attach_slip_to_bill); no new card; admin outside
+- [x] Anything explicitly **out of scope** written down, so the release manager is not surprised — t15 (learned payee) stays open on a card question in the decision file; email arrival of slips is t12
 
 ## 2. Automated gates
 
@@ -46,24 +46,24 @@ gates: typecheck=0 lint=0 test=0 build=0
 
 Per `CLAUDE.md`, schema lands as its own PR before the feature.
 
-- [x] Migration number is one above the highest on `main`, and no other in-flight branch carries one
-- [x] `node scripts/apply-migrations.mjs --status` reviewed before applying
-- [x] `node scripts/apply-migrations.mjs --dry-run` reviewed
-- [x] Applied to **dev** (`qxkmhwybjggxvsfxsxbd`) and recorded in `schema_migrations`
-- [x] File is re-runnable (`if not exists` / `or replace` / `drop … if exists`)
-- [x] Existing rows still read correctly — two new defaulted columns on bills_inbox; existing cards read as is_slip false
-- [x] **Constraints and defaults exercised against real rows** — supabase/harness/0574_bills_inbox_slip_harness.sql ran on dev: payee trimmed; recorder cannot attach; finalise_bill_card on a slip refused (bill.slip_never_a_bill) and no bill made; attach moves the file onto the bill as payment_slip; attach twice and attach an unmarked card refused; anon cannot execute either function
-- [x] Down-migration written, or the reason one is not needed is stated
-- [x] Production apply plan: file 0574, project dbkodyyxxhtygxcxmfcu, any time (additive columns and functions, nothing reads them until the app PR)
+- [ ] Migration number is one above the highest on `main`, and no other in-flight branch carries one — n/a: no migration in this PR (0574 and 0575 shipped in #2514)
+- [ ] `node scripts/apply-migrations.mjs --status` reviewed before applying — n/a: no migration in this PR (0574 and 0575 shipped in #2514)
+- [ ] `node scripts/apply-migrations.mjs --dry-run` reviewed — n/a: no migration in this PR (0574 and 0575 shipped in #2514)
+- [ ] Applied to **dev** (`qxkmhwybjggxvsfxsxbd`) and recorded in `schema_migrations` — n/a: no migration in this PR (0574 and 0575 shipped in #2514)
+- [ ] File is re-runnable (`if not exists` / `or replace` / `drop … if exists`) — n/a: no migration in this PR (0574 and 0575 shipped in #2514)
+- [ ] Existing rows still read correctly — n/a: no migration in this PR (0574 and 0575 shipped in #2514)
+- [ ] **Constraints and defaults exercised** — n/a: no migration in this PR (0574 and 0575 shipped in #2514)
+- [ ] Down-migration written, or the reason one is not needed is stated — n/a: no migration in this PR (0574 and 0575 shipped in #2514)
+- [x] Production apply plan: 0574 and 0575 (merged in #2514) must be applied to production (dbkodyyxxhtygxcxmfcu) BEFORE this code is deployed, because the Bills page selects is_slip and slip_payee
 
 ## 4. Functional checks
 
-- [ ] Happy path works end to end — n/a: schema only, no UI, no app code, no deploy at this PR
-- [ ] Data persists — n/a: schema only, no UI, no app code, no deploy at this PR
-- [ ] Create / edit / delete all exercised (whichever the feature has) — n/a: schema only, no UI, no app code, no deploy at this PR
-- [ ] Empty state renders sensibly (no rows yet) — n/a: schema only, no UI, no app code, no deploy at this PR
-- [ ] Invalid input is rejected with a readable message, not a crash — n/a: schema only, no UI, no app code, no deploy at this PR
-- [ ] Boundary cases checked (long text, zero, negative, missing optional fields, dates) — n/a: schema only, no UI, no app code, no deploy at this PR
+- [x] Happy path works end to end — driven on dev as admin: opened a card, typed a payee, pressed Mark as a payment slip, picked a bill, pressed Attach to bill
+- [x] Data persists — read back by SQL: attachment owner_type bill, purpose payment_slip; the card is stamped with the bill_id and left the queue; no new bill was created
+- [x] Create / edit / delete all exercised (whichever the feature has) — mark, attach and (by the 0574 harness) refused double-attach; Not a slip puts it back (not pressed in the browser: pending a person)
+- [x] Empty state renders sensibly (no rows yet) — no slips means no slips section (code path; the proof run had other cards)
+- [x] Invalid input is rejected with a readable message, not a crash — attach with no bill chosen is disabled in the UI and refused in the action; server refusals are worded by dbRefusal (bill.slip_never_a_bill added in en and th)
+- [ ] Boundary cases checked (long text, zero, negative, missing optional fields, dates) — n/a: no free text beyond the payee, which the database limits to 200 characters and trims
 
 ### Role access matrix
 
@@ -82,35 +82,35 @@ needs two cards together, put both on one row. Do not name `staff` (retired, `01
 
 | Login (card(s) held) | Can reach | Expected | Result |
 |---|---|---|---|
-| admin | | | |
-| exactly `<card key>` | | | |
-| exactly `<card key>` | | | |
-| signed out | | | |
+| admin | /bills | marks, attaches; sees the slips list | proved by the driven run |
+| exactly `bills.record` | /bills | can mark an own card; no bill picker, no Attach (canAttach is false; attach_slip_to_bill refuses, harness) | proved by harness (server side); UI not driven |
+| exactly `bills.all` | /bills | marks and attaches | same code path as admin; not driven separately |
+| signed out | /bills | redirect to /login (page code unchanged) | not driven |
 
-- [ ] Every login above tested — n/a: schema only, no UI, no app code, no deploy at this PR
-- [ ] A login that should not have access is blocked server-side (hitting the URL directly fails) — n/a: schema only, no UI, no app code, no deploy at this PR
+- [ ] Every login above tested — pending: the bills.record login was proved by the 0574 harness (server side), not driven in a browser
+- [x] A login that should not have access is blocked server-side — the attach action asks bills.all and the RPC asks has_permission(bills.all) (0574 harness: a recorder attaching is refused)
 
 ## 5. Cross-cutting
 
-- [ ] Nav entry correct (`src/app/NavLinks.tsx`) — n/a: schema only, no UI, no app code, no deploy at this PR
-- [ ] Manual updated (`src/lib/manual/en.ts`) and the topic reads correctly at `/manual` — n/a: schema only, no UI, no app code, no deploy at this PR
-- [ ] Translatable strings go through the translation path, checked at `/management/translations` — n/a: schema only, no UI, no app code, no deploy at this PR
-- [ ] Mobile viewport (375px) — n/a: schema only, no UI, no app code, no deploy at this PR
-- [ ] Browser console clean — n/a: schema only, no UI, no app code, no deploy at this PR
-- [ ] Network clean — n/a: schema only, no UI, no app code, no deploy at this PR
+- [ ] Nav entry correct (`src/app/NavLinks.tsx`) — n/a: no new page or nav entry
+- [x] Manual updated (`src/lib/manual/en.ts`) and the topic reads correctly at `/manual` — Bills: checking recorded receipts gained a step on payment slips
+- [x] Translatable strings go through the translation path, checked at `/management/translations` — all slip words are in en.ts and th.ts under bills.page; bill.slip_never_a_bill in both error tables
+- [ ] Mobile viewport (375px) — pending: not looked at on a 375px screen
+- [ ] Browser console clean — n/a: headless run, console not captured
+- [ ] Network clean — n/a: headless run, network not captured
 
 ## 6. Regression
 
-- [ ] The pages nearest the change still work (list the ones checked) — n/a: schema only, no UI, no app code, no deploy at this PR
-- [ ] Any shared file touched (`NavLinks.tsx`, `manual/en.ts`, shared libs) checked from a second, unrelated page — n/a: schema only, no UI, no app code, no deploy at this PR
-- [ ] Nothing merged from `main` during `sync` was broken by this branch — n/a: schema only, no UI, no app code, no deploy at this PR
+- [x] The pages nearest the change still work (list the ones checked) — /bills itself loaded for the driven run with 38 waiting cards, held and normal grids unchanged
+- [ ] Any shared file touched (`NavLinks.tsx`, `manual/en.ts`, shared libs) checked from a second, unrelated page — n/a: no shared nav or manual structure file changed beyond one manual step
+- [x] Nothing merged from `main` during `sync` was broken by this branch — synced origin/main before the work and gates ran after
 
 ## 7. Documentation
 
-- [x] Backlog item ticked in `docs/backlog.md` **on this branch** (follow-ups go on the `backlog` branch instead)
+- [x] Backlog task t14 ticked in docs/backlog-tasks.json on this branch; t15 left open (card question)
 - [x] Non-obvious design choices added as a new file in `docs/decisions/` (`<date>-<slug>.md`)
-- [ ] `README.md` still accurate — n/a: schema only, no UI, no app code, no deploy at this PR
-- [ ] **Release notes.** Would a shelter user or Admin notice? — n/a: nothing visible changes in this PR; the screen and its release note are the app PR
+- [ ] `README.md` still accurate — n/a: README does not describe the Bills inbox
+- [x] **Release notes.** Would a shelter user or Admin notice? — yes: a line added to unreleased in src/lib/releases.ts
 - [x] Commit messages say why, not just what
 - [x] **Claims in commit messages and `docs/decisions.md` were measured, not reasoned.** No gate reads prose: `typecheck`, `lint`, `build` and this checklist all pass with a confidently wrong explanation in the commit that ships the fix, and the wrong explanation is what the next person inherits. Worth real attention on timezone, concurrency and floating-point work, where intuition is unusually unreliable and a plausible story is easy to tell
 
@@ -192,7 +192,7 @@ section 8's.
 
 | # | What to check | Where |
 |---|---|---|
-| | | |
+| 1 | Mark a real slip photo, attach it to its bill, open the bill and see it under payment slip; press Not a slip on another | /bills on a phone |
 
 ## Sign-off
 
@@ -217,15 +217,15 @@ Automated checks by: Claude  Date: 2026-12-18
 A red `test-plan` that says what it is waiting for is a red people act on. An
 illegible one is a red people learn to ignore.
 
-- [ ] The manual list above is empty, or every item in it was checked by a person. If the list is empty, whoever fil — n/a: schema only, no UI, no app code, no deploy at this PR
+- [ ] The manual list above is empty, or every item in it was checked by a person. If the list is empty, whoever fil — pending: a person looks at the slip list on a phone and presses Not a slip
 
-Manual verification by: n/a: schema only, nothing for a person to look at
+Manual verification by: pending: a person has not yet looked at Bills with a real slip
 
 ### Result
 
 - [x] Open defects are either fixed or explicitly accepted above
 - [x] Checklist pasted into the PR
-- [ ] Handed to the production release manager — n/a: schema only, no UI, no app code, no deploy at this PR
+- [ ] Handed to the production release manager — pending: release pass; 0574 and 0575 must be applied to production before this deploys
 
 Result: pass
 

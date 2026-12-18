@@ -52,6 +52,32 @@ export async function saveCard(cardId: string, input: { amount: string; note: st
   });
 }
 
+/** Mark a waiting card as a payment slip (or back). Asks what the RPC asks: a Bills card (bills.all) or the recorder card (bills.record). */
+export async function markSlip(cardId: string, isSlip: boolean, payee: string, requestId: string | null): Promise<ActionResult> {
+  return wrapped("bills.markSlip", requestId, async (t) => {
+    if (!canUseBills(await loadPermissions())) return { ok: false, error: t.bills.errors.notAuthorized };
+    const supabase = await createClient();
+    const { error } = await supabase.rpc("mark_bill_card_slip", { p_card: cardId, p_is_slip: isSlip, p_payee: payee.trim() || null });
+    if (error) return { ok: false, error: dbRefusal("bills.markSlip", error, t).error };
+    revalidateBills();
+    return { ok: true };
+  });
+}
+
+/** A person confirms a waiting slip against a bill that already exists. A slip never makes a bill. Asks bills.all, as attach_slip_to_bill does (0574). */
+export async function attachSlip(cardId: string, billId: string, requestId: string | null): Promise<ActionResult> {
+  return wrapped("bills.attachSlip", requestId, async (t) => {
+    if (!can(await loadPermissions(), "bills.all")) return { ok: false, error: t.bills.errors.notAuthorized };
+    if (!billId) return { ok: false, error: t.bills.page.slipPickBill };
+    const supabase = await createClient();
+    const { error } = await supabase.rpc("attach_slip_to_bill", { p_card: cardId, p_bill: billId });
+    if (error) return { ok: false, error: dbRefusal("bills.attachSlip", error, t).error };
+    revalidateBills();
+    revalidatePath("/bills/list");
+    return { ok: true };
+  });
+}
+
 /** The reviewer refuses a card, with a reason. It stays on file with its photos. */
 export async function rejectCard(cardId: string, reason: string, requestId: string | null): Promise<ActionResult> {
   return wrapped("bills.rejectCard", requestId, async (t) => {
