@@ -2156,7 +2156,7 @@
    "state": "buildable",
    "since": "2026-12-12",
    "blockedBy": "orgcl.t2",
-        "detail": "THE ADDITIVE HALF LANDED 2026-12-18 (0563: is_clinic, the unique key, supplier_clinic_details, and the supplier-fk-flag check in check-production.mjs). What remains is the switch; its specification is the last section of docs/decisions/2026-12-12-one-organisation-clinic-flagged-design.md."
+   "detail": "THE ADDITIVE HALF LANDED 2026-12-18 (0563: is_clinic, the unique key, supplier_clinic_details, and the supplier-fk-flag check in check-production.mjs). What remains is the switch; its specification is the last section of docs/decisions/2026-12-12-one-organisation-clinic-flagged-design.md."
   },
   {
    "id": "t4",
