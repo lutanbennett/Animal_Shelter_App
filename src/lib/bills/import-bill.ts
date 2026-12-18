@@ -15,10 +15,12 @@ const satang = (n: number) => Math.round(n * 100);
  * when there is no remainder. Returns one figure per line (null for an unpriced line) and the remainder's.
  */
 export function spreadVat(lines: SplitLine[], total: number, vat: number) {
-  // A Discount or Deposit line (below zero) carries no VAT: negative VAT is #bdisc t4 and waits on an answer.
-  // With a minus line the other lines add up to more than the total, so the shares are of that larger figure and still add to the VAT.
-  const base = total - lines.reduce((n, l) => n + Math.min(l.amount ?? 0, 0), 0);
-  const each = lines.map((l) => (l.amount == null || l.amount < 0 ? null : satang((l.amount * vat) / base) / 100));
+  // A Discount line carries its own minus share of the VAT (#bdisc t4, Lutan 2026-12-18), worked out as an item's is: its price times the
+  // receipt's VAT over the sum of the lines that carry VAT. A Deposit-applied line (it names its deposit bill) carries none: that VAT sits on
+  // the deposit's own bill. The base is the bill less the deposit lines, so the shares still add up to the VAT.
+  const carries = (l: SplitLine) => l.amount != null && !(l.amount < 0 && l.depositBill);
+  const base = total - lines.reduce((n, l) => n + (l.amount != null && l.amount < 0 && l.depositBill ? l.amount : 0), 0);
+  const each = lines.map((l) => (!carries(l) || base <= 0 ? null : satang((l.amount! * vat) / base) / 100));
   const given = each.reduce<number>((n, v) => n + satang(v ?? 0), 0);
   const priced = lines.reduce((n, l) => n + satang(l.amount ?? 0), 0);
   let rest = satang(vat) - given;

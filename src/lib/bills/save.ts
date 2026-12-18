@@ -94,7 +94,8 @@ export async function writeBill(input: BillInput, t: Dictionary, cardId?: string
   const lines: Record<string, unknown>[] = [];
   const readings: ({ cols: Record<string, unknown>; accountId: string } | null)[] = [];
   for (const l of input.lines) {
-    const typed = number(l.vatTyped);
+    // A Discount carries its own VAT share, which is a minus (#bdisc t4); every other line's is not.
+    const typed = l.kindId && mayBeMinus(l.kindId) ? signed(l.vatTyped) : number(l.vatTyped);
     if (typed === "bad") return { ok: false, error: e.costInvalid };
     const vatFields = {
       ...(l.vatApplicable == null ? {} : { vat_applicable: l.vatApplicable }),
