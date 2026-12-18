@@ -387,9 +387,8 @@
   },
   {
    "id": "t8",
-   "state": "decision",
-   "by": "lutan",
-   "text": "Drive API Terms (8 July 2022) bar backing up app content to Drive without Google's written consent, and scripts/backup.mjs does that nightly. Answer in one word: \"move\" (recommended: send the off-site dump somewhere other than Drive, free tier to be checked first, keeping the Pi's local copy), \"ask\" (request Google's written consent, keeping it as is meanwhile) or \"leave\" (accept the risk)",
+   "state": "buildable",
+   "text": "Move the nightly off-site database dump off Google Drive (Lutan, 2026-12-18: \"move\"; the Drive API Terms bar backing up app content to Drive without written consent). Build: choose a non-Drive destination (check the free allowance first; zero paid dependencies), upload scripts/backup.mjs output there still age-encrypted, keep the Pi local copy, move the health tile and check-backup-reach to the new place, then stop the Drive upload. Any account or token to create is Lutan to press",
    "since": "2026-12-18"
   }
  ],
