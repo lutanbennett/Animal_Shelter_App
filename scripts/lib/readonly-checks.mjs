@@ -32,7 +32,7 @@ export function assertSelectOnly(name, sql) {
 /** Tables whose pointer at an organisation is money, stock or a supplier's own detail, not a clinical record (#orgcl). A new table that names an
  * organisation for clinical work carries clinic_flag instead of being added here. */
 export const SUPPLIER_SIDE_TABLES = [
-  "bills", "bills_inbox", "merch_order_parts", "merch_products", "merch_supplier_emails", "shelter_friends",
+  "bills", "bills_inbox", "held_files", "merch_order_parts", "merch_products", "merch_supplier_emails", "shelter_friends",
   "stock_deliveries", "stock_receipts", "supplier_clinic_details", "supplier_kinds", "supplier_locations",
 ];
 export const unlistedSupplierKeys = (rows) => rows.filter((x) => !x.flagged && !SUPPLIER_SIDE_TABLES.includes(x.tbl.replace(/^public\./, "")));
