@@ -83,6 +83,10 @@ export const RUNTIME_CONFIG = [
   { name: "SUPABASE_ACCESS_TOKEN", where: "tools", secret: false, scrub: true, required: false, neverOnPi: true, purpose: "Management API token for migrations and deploys." },
   { name: "SUPABASE_DB_URL", where: "tools", secret: false, scrub: true, required: false, purpose: "Session-pooler connection string with the password, for scripts/backup.mjs and scripts/shelter-export.mjs; set on the Pi so neither needs the Management API token." },
   { name: "SUPABASE_DB_PASSWORD", where: "tools", secret: false, scrub: true, required: false, purpose: "Database password for scripts/backup.mjs." },
+  { name: "BACKUP_R2_ENDPOINT", where: "tools", secret: false, scrub: false, required: false, purpose: "Cloudflare R2's S3 address (https://<account id>.r2.cloudflarestorage.com) for scripts/backup.mjs. Set all four BACKUP_R2_* or none." },
+  { name: "BACKUP_R2_BUCKET", where: "tools", secret: false, scrub: false, required: false, purpose: "The R2 bucket the encrypted dumps go to." },
+  { name: "BACKUP_R2_ACCESS_KEY_ID", where: "tools", secret: true, scrub: true, required: false, purpose: "Id of the R2 token limited to that bucket." },
+  { name: "BACKUP_R2_SECRET_ACCESS_KEY", where: "tools", secret: true, scrub: true, required: false, purpose: "Secret of that R2 token." },
   { name: "BACKUP_AGE_RECIPIENT", where: "tools", secret: false, scrub: false, required: false, purpose: "The administrator's age public key; backup.mjs refuses to run without it." },
 ];
 

@@ -61,6 +61,8 @@ const eslintConfig = defineConfig([
       // #dlnkc: called only from the bearer-guarded cron route /api/drive-links/check.
       "src/lib/drive-links/run.ts",
       "src/app/api/bills/email/route.ts",
+      // #emhld t6: called only by /api/bills/new, after its card check and the login's own inbox insert.
+      "src/lib/holding/app-holding.ts",
       "src/app/api/medical/email/route.ts",
       "src/lib/status/access-requests.ts",
       "src/lib/clinics/calendar-sync.ts",

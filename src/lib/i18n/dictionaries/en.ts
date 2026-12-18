@@ -25,6 +25,8 @@ const en = {
     uploading: "Uploading...",
     photoStorageOff: "Photo storage is not connected, so files cannot be added.",
     photoStorageConnect: "Connect photo storage",
+    photoStorageHolding: "Google Drive is not connected. A bill added now is held until it is: it will not be in the Bills inbox yet.",
+    filesHeld: (n: number) => (n === 1 ? "1 file is held, waiting for Google Drive to be reconnected. It is not in the Bills inbox yet." : `${n} files are held, waiting for Google Drive to be reconnected. They are not in the Bills inbox yet.`),
     loading: "Loading…",
     add: "Add",
     addMore: "Add more",

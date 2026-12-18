@@ -9,23 +9,26 @@ import { useI18n } from "@/lib/i18n/I18nProvider";
  * DISABLED, not hidden, and say why. The default is UNUSABLE, so a tree that forgot the provider fails safe. It is a precondition
  * of the whole shelter and grants nothing: the card checks on each control are unchanged and sit in front of this.
  */
-const PhotoStorageContext = createContext({ usable: false, canConnect: false });
+const PhotoStorageContext = createContext({ usable: false, holding: false, canConnect: false });
 
-export function PhotoStorageProvider({ usable, canConnect, children }: { usable: boolean; canConnect: boolean; children: React.ReactNode }) {
-  const value = useMemo(() => ({ usable, canConnect }), [usable, canConnect]);
+export function PhotoStorageProvider({ usable, holding, canConnect, children }: { usable: boolean; holding: boolean; canConnect: boolean; children: React.ReactNode }) {
+  const value = useMemo(() => ({ usable, holding, canConnect }), [usable, holding, canConnect]);
   return <PhotoStorageContext.Provider value={value}>{children}</PhotoStorageContext.Provider>;
 }
 
 export const usePhotoStorage = () => useContext(PhotoStorageContext);
 
-/** The sentence beside a disabled upload control. Nothing when storage is usable. */
-export function PhotoStorageNotice() {
-  const { usable, canConnect } = usePhotoStorage();
+/**
+ * The sentence beside an upload control. Nothing when storage is usable. `holds` is for the controls whose file ends in a triage
+ * inbox (#emhld t6): those stay enabled while `holding`, and say the file will wait. Every other control stays disabled.
+ */
+export function PhotoStorageNotice({ holds = false }: { holds?: boolean }) {
+  const { usable, holding, canConnect } = usePhotoStorage();
   const { t } = useI18n();
   if (usable) return null;
   return (
     <p data-photo-storage-off className="text-sm text-muted">
-      {t.common.photoStorageOff}
+      {holds && holding ? t.common.photoStorageHolding : t.common.photoStorageOff}
       {canConnect && (
         <>
           {" "}

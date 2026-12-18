@@ -530,6 +530,9 @@ the SSD, printing each one it removes. It never removes the newest five, and rem
 nothing at all on a run whose upload was not confirmed. `scripts/pi/setup.sh` (step 7)
 installs the cron line. Needs `postgresql-client-17` (above) and `.env.deploy.production` with the public key and `SUPABASE_DB_URL` (no token; see below).
 
+When `BACKUP_R2_*` is in the Pi's `.env.deploy.production`, the same run also copies the dump to
+Cloudflare R2 (README "Backups").
+
 Holding a production dump on an internet-reachable render box means the old "no data
 on the Pi" rule no longer holds, so:
 

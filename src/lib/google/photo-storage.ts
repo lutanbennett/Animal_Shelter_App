@@ -1,7 +1,9 @@
 import { cache } from "react";
 import { actingShelterId } from "@/lib/supabase/acting-shelter";
 import { checkDriveConnection } from "./drive";
-import { hasNeverConnected } from "./shelter-drive-credentials";
+import { disconnectedSince, hasNeverConnected } from "./shelter-drive-credentials";
+import { platformHoldingConfigured } from "@/lib/holding/configured";
+import { HOLD_DAYS } from "@/lib/holding/hold-file";
 
 /**
  * Is photo storage usable for the shelter being served (#upbtn)? For the upload controls only: it reports a precondition and
@@ -29,10 +31,20 @@ async function connectionStillThere(shelterId: string): Promise<boolean> {
   return usable;
 }
 
-export const photoStorageUsable = cache(async (): Promise<boolean> => {
+/**
+ * usable: uploads go to the shelter's Drive. holding: it is DISCONNECTED and a file bound for a triage inbox can still be taken and
+ * held (#emhld t6): platform settings present and the 7 days not over. A full holding area is refused at upload, not here.
+ */
+export const photoStorage = cache(async (): Promise<{ usable: boolean; holding: boolean }> => {
+  const fine = { usable: true, holding: false };
+  const off = { usable: false, holding: false };
   const shelterId = await actingShelterId();
-  if (!shelterId) return true;
+  if (!shelterId) return fine;
   const never = await hasNeverConnected(shelterId);
-  if (never === null) return true;
-  return never ? false : connectionStillThere(shelterId);
+  if (never === null) return fine;
+  if (never) return off;
+  if (await connectionStillThere(shelterId)) return fine;
+  if (!platformHoldingConfigured()) return off;
+  const since = await disconnectedSince(shelterId);
+  return { usable: false, holding: since !== undefined && (since === null || Date.now() < Date.parse(since) + HOLD_DAYS * 86_400_000) };
 });
