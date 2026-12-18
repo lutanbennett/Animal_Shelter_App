@@ -1662,7 +1662,7 @@
   {
    "id": "t4",
    "text": "Show how many files are waiting, where an Admin sees the Drive warning, and say when the holding area is full",
-   "state": "buildable",
+   "done": "2026-12-18",
    "since": "2026-12-16"
   },
   {
@@ -1691,13 +1691,13 @@
   {
    "id": "t9",
    "text": "Banner on signed-in pages while disconnected: files are being held, contact your administrator (en and th)",
-   "state": "buildable",
+   "done": "2026-12-18",
    "since": "2026-12-16"
   },
   {
    "id": "t10",
    "text": "Stop it being relied on: 7-day limit, held files not viewable, undismissable count and days left, daily mail to Admins, small cap",
-   "state": "buildable",
+   "done": "2026-12-18",
    "since": "2026-12-16"
   },
   {
@@ -1726,7 +1726,7 @@
   {
    "id": "t15",
    "text": "Put held_files on the supplier-side list the supplier-fk-flag check reads, so it stops reporting the key 0565 added as unaccounted for",
-   "state": "buildable",
+   "done": "2026-12-18",
    "since": "2026-12-18",
    "detail": "FOUND AT THE 0.58.0 RELEASE by the post-apply read-only checks on production. check-production.mjs supplier-fk-flag reports: '1 foreign key(s) to suppliers neither carry clinic_flag nor are on the supplier-side list: held_files (held_files_supplier_id_fkey)'. The key is the one 0565_held_files_bill_sender.sql adds for t11's sender check. NOT A SECURITY HOLE and not a wrong key: held_files is a bills-side table, so it belongs on that list; what is missing is the list entry, which 0565 did not add. The check (#orgcl, 0563) exists so that every foreign key to suppliers is accounted for one way or the other, and an unaccounted one makes the check red for everybody until it is settled. Named and not fixed at the release because a release writes no commits."
   }

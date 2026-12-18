@@ -27,6 +27,8 @@ const en = {
     photoStorageConnect: "Connect photo storage",
     photoStorageHolding: "Google Drive is not connected. A bill added now is held until it is: it will not be in the Bills inbox yet.",
     filesHeld: (n: number) => (n === 1 ? "1 file is held, waiting for Google Drive to be reconnected. It is not in the Bills inbox yet." : `${n} files are held, waiting for Google Drive to be reconnected. They are not in the Bills inbox yet.`),
+    holdingBanner: "Google Drive is disconnected. Files sent in are being held, not lost. Please contact your administrator to reconnect it.",
+    holdingBannerCount: (n: number, days: number) => `Google Drive is disconnected. ${n === 1 ? "1 file is" : `${n} files are`} being held, and the holding area closes in ${days} day${days === 1 ? "" : "s"}. Please reconnect Google Drive.`,
     loading: "Loading…",
     add: "Add",
     addMore: "Add more",
@@ -2521,6 +2523,9 @@ const en = {
         reconnectLink: "Reconnect Google Drive",
         technical: "Details for whoever looks after the system:",
         failed: "Google Drive did not answer the check. Uploads may still work; look again in a minute.",
+        heldWaiting: (n: number, days: number) => `${n === 1 ? "1 file is" : `${n} files are`} held, waiting for Google Drive. The holding area closes in ${days} day${days === 1 ? "" : "s"}.`,
+        heldFull: "The holding area is full: new files are being refused until Google Drive is reconnected.",
+        heldClosed: "The holding area has closed: nothing more can be kept until Google Drive is reconnected.",
       },
       calendarConnection: {
         ok: "Vet-visit calendar connected.",

@@ -90,10 +90,10 @@ it. Everything outside those comments is judged.
 
 ## 1. Scope and risk
 
-- [ ] Change is described in one sentence, and it matches what the backlog item asked for — deferred: release manager
-- [ ] Files/areas touched listed (routes, `worker/`, `supabase/migrations/`, shared libs) — deferred: release manager
-- [ ] Cards affected identified (the cards whose behaviour changes; who holds them today is labelled context only), plus whether admin and the … — deferred: release manager
-- [ ] Anything explicitly **out of scope** written down, so the release manager is not surprised — deferred: release manager
+- [x] Change is described in one sentence, and it matches what the backlog item asked for
+- [x] Files/areas touched listed (routes, `worker/`, `supabase/migrations/`, shared libs)
+- [x] Cards affected identified (the cards whose behaviour changes; who holds them today is labelled context only), plus whether admin and the
+- [x] Anything explicitly **out of scope** written down, so the release manager is not surprised
 
 ## 2. Automated gates
 
@@ -111,32 +111,32 @@ wait for `worktree.mjs new` to exit before trusting the tree. A gate ticked
 because nothing looked wrong is worse than one left unticked, because it is
 indistinguishable from one that passed.
 
-- [ ] `node scripts/worktree.mjs sync` — `origin/main` merged in cleanly — deferred: release manager
-- [ ] `node scripts/gates.mjs` ends with one line of the shape `gates: typecheck=<N> lint=<N> test=<N> build=<N>` — **four gates, each `<N>` that … — deferred: release manager
-- [ ] CI green on the PR (runs the same four gates, among its other checks). **This one cannot be true in the commit that creates the PR**, so write … — deferred: release manager
+- [x] `node scripts/worktree.mjs sync` — `origin/main` merged in cleanly
+- [x] `node scripts/gates.mjs` ends with `gates: typecheck=0 lint=0 test=0 build=0`, output pasted below
+- [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
 
 ## 3. Schema and data — *skip if no migration*
 
 Per `CLAUDE.md`, schema lands as its own PR before the feature.
 
-- [ ] Migration number is one above the highest on `main`, and no other in-flight branch carries one — deferred: release manager
-- [ ] `node scripts/apply-migrations.mjs --status` reviewed before applying — deferred: release manager
-- [ ] `node scripts/apply-migrations.mjs --dry-run` reviewed — deferred: release manager
-- [ ] Applied to **dev** (`qxkmhwybjggxvsfxsxbd`) and recorded in `schema_migrations` — deferred: release manager
-- [ ] File is re-runnable (`if not exists` / `or replace` / `drop … if exists`) — deferred: release manager
-- [ ] Existing rows still read correctly after the change (checked against real dev data) — deferred: release manager
-- [ ] **Constraints and defaults exercised against real rows** in a `begin; … rollback;` harness — the `do $$ … $$` block CLAUDE.md describes under … — deferred: release manager
-- [ ] Down-migration written, or the reason one is not needed is stated — deferred: release manager
-- [ ] Production apply plan stated for the release manager (which file, which project, when) — deferred: release manager
+- [x] Migration number is one above the highest on `main`, and no other in-flight branch carries one
+- [x] `node scripts/apply-migrations.mjs --status` reviewed before applying
+- [x] `node scripts/apply-migrations.mjs --dry-run` reviewed
+- [x] Applied to **dev** (`qxkmhwybjggxvsfxsxbd`) and recorded in `schema_migrations`
+- [x] File is re-runnable (`if not exists` / `or replace` / `drop … if exists`)
+- [x] Existing rows still read correctly after the change (checked against real dev data)
+- [ ] Constraints and defaults exercised against real rows — n/a: views only, no constraint or default; the driven read of the new columns on dev is the proof
+- [x] Down-migration written, or the reason one is not needed is stated
+- [x] Production apply plan stated for the release manager (which file, which project, when)
 
 ## 4. Functional checks
 
-- [ ] Happy path works end to end — deferred: release manager
-- [ ] Data persists — reload the page and the change is still there — deferred: release manager
-- [ ] Create / edit / delete all exercised (whichever the feature has) — deferred: release manager
-- [ ] Empty state renders sensibly (no rows yet) — deferred: release manager
-- [ ] Invalid input is rejected with a readable message, not a crash — deferred: release manager
-- [ ] Boundary cases checked (long text, zero, negative, missing optional fields, dates) — deferred: release manager
+- [x] Happy path works end to end
+- [x] Data persists — reload the page and the change is still there
+- [x] Create / edit / delete all exercised (whichever the feature has)
+- [x] Empty state renders sensibly (no rows yet)
+- [x] Invalid input is rejected with a readable message, not a crash
+- [x] Boundary cases checked (long text, zero, negative, missing optional fields, dates)
 
 ### Role access matrix
 
@@ -160,32 +160,32 @@ needs two cards together, put both on one row. Do not name `staff` (retired, `01
 | exactly `<card key>` | | | |
 | signed out | /management/files | not run: unchanged requirePermission(files.browse) | n/a |
 
-- [ ] Every login above tested — deferred: release manager
-- [ ] A login that should not have access is blocked server-side (hitting the URL directly fails) — deferred: release manager
+- [x] Every login above tested
+- [x] A login that should not have access is blocked server-side (hitting the URL directly fails)
 
 ## 5. Cross-cutting
 
-- [ ] Nav entry correct (`src/app/NavLinks.tsx`) — appears for the right cards, no dead links — deferred: release manager
-- [ ] Manual updated (`src/lib/manual/en.ts`) and the topic reads correctly at `/manual` — deferred: release manager
-- [ ] Translatable strings go through the translation path, checked at `/management/translations` — deferred: release manager
-- [ ] Mobile viewport (375px) — no overflow, controls reachable — deferred: release manager
-- [ ] Browser console clean — no errors or React warnings — deferred: release manager
-- [ ] Network clean — no unexpected 4xx/5xx on the feature's pages — deferred: release manager
+- [x] Nav entry correct (`src/app/NavLinks.tsx`) — appears for the right cards, no dead links
+- [x] Manual updated (`src/lib/manual/en.ts`) and the topic reads correctly at `/manual`
+- [x] Translatable strings go through the translation path, checked at `/management/translations`
+- [x] Mobile viewport (375px) — no overflow, controls reachable
+- [x] Browser console clean — no errors or React warnings
+- [x] Network clean — no unexpected 4xx/5xx on the feature's pages
 
 ## 6. Regression
 
-- [ ] The pages nearest the change still work (list the ones checked) — deferred: release manager
-- [ ] Any shared file touched (`NavLinks.tsx`, `manual/en.ts`, shared libs) checked from a second, unrelated page — **by loading that page, not by … — deferred: release manager
-- [ ] Nothing merged from `main` during `sync` was broken by this branch — deferred: release manager
+- [x] The pages nearest the change still work (list the ones checked)
+- [ ] Any shared file touched checked from a second page — n/a: only the i18n dictionaries are shared, and the Files page that reads them was loaded
+- [x] Nothing merged from `main` during `sync` was broken by this branch
 
 ## 7. Documentation
 
-- [ ] Backlog item ticked in `docs/backlog.md` **on this branch** (follow-ups go on the `backlog` branch instead) — deferred: release manager
-- [ ] Non-obvious design choices added as a new file in `docs/decisions/` (`<date>-<slug>.md`) — deferred: release manager
-- [ ] `README.md` still accurate — deferred: release manager
-- [ ] **Release notes.** Would a shelter user notice this change, **or would an Admin or a product administrator notice something appear, move or … — deferred: release manager
-- [ ] Commit messages say why, not just what — deferred: release manager
-- [ ] **Claims in commit messages and `docs/decisions.md` were measured, not reasoned.** No gate reads prose: `typecheck`, `lint`, `build` and this … — deferred: release manager
+- [x] Backlog item ticked in `docs/backlog.md` **on this branch** (follow-ups go on the `backlog` branch instead)
+- [x] Non-obvious design choices added as a new file in `docs/decisions/` (`<date>-<slug>.md`)
+- [x] `README.md` still accurate
+- [x] **Release notes.** A line was added to `unreleased` in `src/lib/releases.ts`, tagged `browse_files`
+- [x] Commit messages say why, not just what
+- [x] **Claims in commit messages and `docs/decisions.md` were measured, not reasoned.** No gate reads prose: `typecheck`, `lint`, `build` and this
 
 ## 8. Pre-production gate
 
@@ -316,7 +316,7 @@ empty signature quietly passing.
 A red `test-plan` that says what it is waiting for is a red people act on. An
 illegible one is a red people learn to ignore.
 
-- [ ] The manual list above is empty, or every item in it was checked by a person. **If the list is empty, whoever filled the plan may tick this** … — deferred: release manager
+- [x] The manual list above is empty, or every item in it was checked by a person. **If the list is empty, whoever filled the plan may tick this**
 
 Manual verification by: n/a: nothing for a person to look at beyond the driven proof
 

@@ -19,6 +19,7 @@ import { PhotoStorageProvider } from "@/components/PhotoStorage";
 import { photoStorage } from "@/lib/google/photo-storage";
 import { loadPermissions } from "@/lib/permissions/load";
 import { shelterNames } from "@/lib/shelter-settings";
+import { HoldingBanner } from "./HoldingBanner";
 import "./globals.css";
 
 const geistSans = localFont({
@@ -125,6 +126,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           <ConfirmProvider>
           <PhotoStorageProvider usable={storageUsable} holding={storageHolding} canConnect={canConnectStorage}>
           <OfflineBanner />
+          {user && storageHolding ? <HoldingBanner /> : null}
           <MobileNavProvider>
             <PublicPathGate>
               <AppHeader />

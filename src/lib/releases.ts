@@ -76,6 +76,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  "While Google Drive is disconnected, a red banner now says that files sent in are being held, not lost, and to contact your administrator. Admins also see how many files are waiting and how many days are left before the holding area closes, on the Drive status line, and get a daily email until Drive is reconnected.",
   { text: "Files now opens on the same folders as the shelter's Drive: Residents, Projects and Finances, with each area inside them, and Bills split by year (a bill with no known day shows under Undated).", cards: ["browse_files"] },
   { text: "Bills has a new page, Veterinary care per animal: pick two dates and see what was billed for each animal's vet visits, with a CSV download. It counts vet care only, not medicine, and is not the full cost of an animal.", cards: ["bills"] },
   { text: "A supplier now has an Is a vet box. Medicine bought from a supplier with it ticked carries VAT, and a new clinic starts with it ticked. Suppliers already marked as a vet by their kind of bill are ticked for you, so no existing bill changes.", cards: ["suppliers"] },

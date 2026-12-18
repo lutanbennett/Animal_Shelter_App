@@ -261,6 +261,8 @@ const worker = {
       // The merchandise shop's supplier email: once a day, on the first tick after 09:00 in Thailand (02:00 UTC).
       await reportStage(env, "merch-supplier-emails", await runMerchSupplierEmails(env, ctx, controller), stages);
       meter.stage("merch");
+      // #emhld t10: while a shelter's Drive is disconnected, its Admins are mailed the count and days left, once a day on the same 02:00 UTC tick.
+      await reportStage(env, "holding-daily-notice", await runHoldingDailyNotice(env, ctx, controller), stages);
       // The report-an-animal photo bucket clean-up (#6rkux): once a day, on the 20:00 UTC tick (03:00 in Thailand).
       // writer-outside-db: no-archived-skip — a retention purge still purges a closed shelter's expired photos (docs/decisions/2026-11-21-closed-shelter-jobs.md)
       await reportStage(env, "report-photo-retention", await runReportPhotoRetention(env, ctx, controller), stages);
@@ -415,6 +417,25 @@ async function runMerchSupplierEmails(env, ctx, controller) {
   } catch (err) {
     console.error(`merch-supplier-emails: ${err?.message ?? err}`);
     return `merch-supplier-emails: failed, ${err?.message ?? err}`;
+  }
+}
+
+async function runHoldingDailyNotice(env, ctx, controller) {
+  const at = new Date(controller.scheduledTime ?? Date.now());
+  if (at.getUTCHours() !== 2 || at.getUTCMinutes() >= 15) return "holding-daily-notice: not due";
+  if (!env.STATUS_ALERT_SITE) return "holding-daily-notice: skipped, not set: STATUS_ALERT_SITE";
+  try {
+    const request = new Request(`${env.STATUS_ALERT_SITE}/api/holding/daily-notice`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY ?? ""}` },
+    });
+    const response = await openNext.fetch(request, env, ctx);
+    const log = response.ok ? console.log : console.error;
+    log(`holding-daily-notice: ${response.status} ${await response.text()}`);
+    return `holding-daily-notice: ${response.status}`;
+  } catch (err) {
+    console.error(`holding-daily-notice: ${err?.message ?? err}`);
+    return `holding-daily-notice: failed, ${err?.message ?? err}`;
   }
 }
 

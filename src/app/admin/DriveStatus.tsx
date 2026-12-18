@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ConnectionSince } from "./ConnectionSince";
 import { checkDriveConnection } from "@/lib/google/drive";
 import { getShelterDriveStatus } from "@/lib/google/shelter-drive-status";
+import { getHeldSummary } from "@/lib/holding/summary";
 import { getT } from "@/lib/i18n/get-t";
 
 /**
@@ -22,7 +23,7 @@ import { getT } from "@/lib/i18n/get-t";
 export async function DriveStatus({ connectHref }: { connectHref?: string } = {}) {
   const { t } = await getT();
   const d = t.admin.landing.drive;
-  const [result, own] = await Promise.all([checkDriveConnection(), getShelterDriveStatus()]);
+  const [result, own, held] = await Promise.all([checkDriveConnection(), getShelterDriveStatus(), getHeldSummary().catch(() => null)]);
 
   const account = own?.driveAccountEmail ? <span className="text-muted"> ({own.driveAccountEmail})</span> : null;
   if (result.ok) {
@@ -49,6 +50,11 @@ export async function DriveStatus({ connectHref }: { connectHref?: string } = {}
         </Link>
       ) : null}
       {own ? <ConnectionSince kind="drive" /> : null}
+      {held && (held.waiting > 0 || held.full) ? (
+        <p className="text-sm font-medium text-foreground">
+          {held.expired ? d.heldClosed : held.full ? d.heldFull : held.daysLeft !== null ? d.heldWaiting(held.waiting, held.daysLeft) : null}
+        </p>
+      ) : null}
       {result.neverConnected ? null : (
         <p className="break-words text-xs text-muted">
           {d.technical} <span lang="en">{result.detail}</span>
