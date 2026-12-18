@@ -5490,6 +5490,8 @@ const en = {
     files: {
       title: "Files",
       areas: { residents: "Residents", projects: "Projects", maintenance: "Maintenance", events: "Events", bills: "Bills", outreach: "Outreach" },
+      parents: { residents: "Residents", projects: "Projects", finances: "Finances" },
+      undated: "Undated",
       types: { resident: "Resident", project: "Project", maintenance: "Maintenance", blood_test: "Blood test", procedure: "Procedure", clinic_visit: "Clinic visit", stock_receipt: "Stock receipt", bill_inbox: "Bill to sort", maintenance_bill: "Maintenance bill", utility_bill: "Utility bill", general_bill: "General bill", stock_delivery: "Delivery", event: "Event", community_outing: "Outreach visit" },
       fileCount: (n: number) => `${n} ${n === 1 ? "file" : "files"}`,
       taken: (d: string) => `Taken ${d}`,

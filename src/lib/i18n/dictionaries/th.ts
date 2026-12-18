@@ -5321,6 +5321,8 @@ const th: Dictionary = {
     files: {
       title: "ไฟล์",
       areas: { residents: "สัตว์ในความดูแล", projects: "โครงการ", maintenance: "งานซ่อมบำรุง", events: "กิจกรรม", bills: "บิล", outreach: "ลงพื้นที่" },
+      parents: { residents: "สัตว์ในความดูแล", projects: "โครงการ", finances: "การเงิน" },
+      undated: "ไม่ระบุวันที่",
       types: { resident: "สัตว์", project: "โครงการ", maintenance: "ซ่อมบำรุง", blood_test: "ตรวจเลือด", procedure: "หัตถการ", clinic_visit: "การพบสัตวแพทย์", stock_receipt: "ใบรับสินค้า", bill_inbox: "บิลรอจัดประเภท", maintenance_bill: "บิลซ่อมบำรุง", utility_bill: "บิลสาธารณูปโภค", general_bill: "บิลทั่วไป", stock_delivery: "การส่งของ", event: "กิจกรรม", community_outing: "ลงพื้นที่" },
       fileCount: (n: number) => `${n} ไฟล์`,
       taken: (d: string) => `ถ่ายเมื่อ ${d}`,
