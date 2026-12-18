@@ -831,12 +831,18 @@ export const CHECKS = {
     ],
   },
   "translations-by-shelter": {
-    asks: "Which shelter owns each translations row, and how many of the rows Management → Translations was listing did NOT belong to the shelter the app resolves the host to? Before 0522 that view ran as the owner of `translations` and so skipped the per-shelter policy, and every row it listed that belonged to another shelter failed to save with 'That translation no longer exists' (#trsav). Prints shelter keys, table names and COUNTS only — no source text, no translation, no row id, no person. Exits 1 if any open row belongs to a shelter other than the host's, which is exactly the set that could not be saved.",
-    sql: `with host as (
-          select h.shelter_id from shelter_hosts h where h.host in ('lannacareforanimals.org', 'www.lannacareforanimals.org') limit 1)
+    asks: "Does private.translation_queue, the view Management → Translations lists from, still return a row belonging to a shelter other than the one asking? The view is asked as a signed-in request of the host's shelter (lannacareforanimals.org, or the shelter keyed lanna where that host is not mapped). Before 0522 it ran as the owner of translations, skipped the per-shelter policy, and every foreign row it listed failed to save (#trsav). Also prints which shelter owns each translations row: another shelter's own open rows are normal and do not fail. Shelter keys, table names and COUNTS only — no source text, translation, row id or person. Exits 1 if the view returns a foreign row, or there is no shelter to ask as.",
+    // The view filters on the request's claims and header. A Management API query carries neither, which is_trusted_caller()
+    // reads as trusted and lets every row through, so both are set (transaction-local) before the SELECT.
+    asHostRequest: "select coalesce((select h.shelter_id from shelter_hosts h where h.host in ('lannacareforanimals.org', 'www.lannacareforanimals.org') limit 1), (select s.id from shelters s where s.key = 'lanna'))",
+    sql: `with host as (select public.current_shelter_id() as shelter_id)
         select json_build_object(
           'host_shelter', (select s.key from shelters s where s.id = (select shelter_id from host)),
-          'host_mapped', (select count(*) from host where shelter_id is not null),
+          'trusted', public.is_trusted_caller(),
+          'view_rows', (select count(*) from private.translation_queue),
+          'view_foreign', (select count(*) from private.translation_queue q join translations t on t.id = q.id
+                            where t.shelter_id is distinct from (select shelter_id from host)
+                              and not (t.shelter_id is null and t.table_name = 'platform_content')),
           'total', (select count(*) from translations),
           'platform', (select count(*) from translations where shelter_id is null and table_name = 'platform_content'),
           'no_shelter_not_platform', (select count(*) from translations where shelter_id is null and table_name <> 'platform_content'),
@@ -853,16 +859,17 @@ export const CHECKS = {
                 left join shelters s on s.id = t.shelter_id
                group by 1, 2) x), '[]'::json))`,
     render: (r) => [
-      r.host_mapped === 0
-        ? "lannacareforanimals.org is NOT in shelter_hosts: the app sends no shelter header for it, so nothing would be readable at all. Read this check again once the host is mapped."
-        : `lannacareforanimals.org resolves to shelter "${r.host_shelter}".`,
+      !r.host_shelter || r.trusted
+        ? "NOT ANSWERED: the view could not be asked as a shelter's signed-in request (no host shelter, or the request reads as trusted)."
+        : `Asked as a signed-in request of shelter "${r.host_shelter}".`,
       `${r.total} translations row(s) in all: ${r.platform} platform (no shelter, correct), ${r.no_shelter_not_platform} with no shelter and not platform (should be 0).`,
       ...r.by_shelter.map((x) => `   ${x.shelter}${x.is_host_shelter ? " (this host)" : ""} · ${x.table_name}: ${x.rows} row(s), ${x.open_rows} still open`),
-      r.others_open === 0
-        ? "No open row belongs to another shelter: nothing the screen listed was unsavable for this reason."
-        : `${r.others_open} OPEN row(s) belong to a shelter other than this host's. Before 0522 the Translations screen listed every one of them and each failed to save.`,
+      `${r.others_open} open row(s) belong to another shelter (their own, not a fault).`,
+      r.view_foreign === 0
+        ? `The view returned ${r.view_rows} row(s), none of them another shelter's.`
+        : `LEAK: the view returned ${r.view_rows} row(s), ${r.view_foreign} of them another shelter's. Each would fail to save.`,
     ],
-    failed: (r) => r.others_open > 0,
+    failed: (r) => !r.host_shelter || r.trusted || r.view_foreign > 0,
   },
   // Added for #tapvw t1. 0343 masked the free text in public_resident_cards unless text_approval = 'public_ok'; 0391 restated
   // 0342's definition (no mask) and 0512 carried it forward. This reads the LIVE definition rather than trusting the files.
@@ -906,7 +913,12 @@ export function buildQuery(name) {
   const check = Object.hasOwn(CHECKS, name) ? CHECKS[name] : undefined;
   if (!check) throw new Error(`no such check: ${name}`);
   assertSelectOnly(name, check.sql);
-  return `begin read only;\ndo $o$ begin raise exception 'CHECK-RESULT %', ((${check.sql})::jsonb); end $o$;\nrollback;`;
+  // asHostRequest: a SELECT returning a shelter id; the check's SQL then runs as that shelter's signed-in request (#trsav t11).
+  if (check.asHostRequest) assertSelectOnly(name, check.asHostRequest);
+  const request = check.asHostRequest
+    ? `perform set_config('request.headers', json_build_object('x-shelter-id', (${check.asHostRequest}))::text, true); perform set_config('request.jwt.claims', '{"role":"authenticated"}', true); `
+    : "";
+  return `begin read only;\ndo $o$ begin ${request}raise exception 'CHECK-RESULT %', ((${check.sql})::jsonb); end $o$;\nrollback;`;
 }
 
 /** Run one named check; returns the parsed result. The only place a query leaves this machine. */
