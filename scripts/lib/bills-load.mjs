@@ -4,6 +4,7 @@ import { parseCsv } from "./csv.mjs";
 import { branchLabel } from "../../src/lib/suppliers/locations.ts";
 import { billArgs } from "../../src/lib/bills/import-bill.ts";
 import { deliverySql } from "./bills-deliveries.mjs";
+import { visitSql } from "./bills-visits.mjs";
 
 /** "<out>.no-name.csv" / "<out>.vat.csv": a row column and a value column. Returns Map<import-file line, value>. */
 export function readSidecar(text, column, expectRows) {
@@ -23,7 +24,7 @@ export function readSidecar(text, column, expectRows) {
  * reader's checks. A column not listed is refused by name, so a typo cannot be silently dropped.
  * key = the column heading, value = the field it sets on each line.
  */
-export const LINE_OPTIONAL_COLUMNS = { kind: "kind", deposit_bill: "depositBill" };
+export const LINE_OPTIONAL_COLUMNS = { kind: "kind", deposit_bill: "depositBill", resident_code: "resident_code" };
 
 /** The two kinds a line may carry a minus on (0543). Any other kind with a minus is refused here, before anything is written. */
 const MINUS_KEYS = ["discount", "deposit"];
@@ -185,11 +186,11 @@ export function billEntries(good, { noName, vat, lines = new Map(), kinds = [] }
 }
 
 /** The whole load as one statement, so it is all written or none of it. */
-export function loadSql(entries) {
+export function loadSql(entries, addedBy) {
   const json = JSON.stringify(entries);
   if (json.includes("$load$") || json.includes("$bills$")) throw new Error("a value in the file cannot be quoted for SQL");
   return `do $load$
-declare x jsonb; v uuid; t jsonb; r jsonb; d uuid; rid uuid; ids jsonb := '{}'::jsonb; lns jsonb;
+declare x jsonb; v uuid; t jsonb; r jsonb; d uuid; rid uuid; ids jsonb := '{}'::jsonb; lns jsonb; vis uuid;
 begin
   for x in select * from jsonb_array_elements($bills$${json}$bills$::jsonb) loop
     -- A Deposit line that names an earlier row of this file takes that row's saved bill as its deposit.
@@ -213,6 +214,7 @@ begin
        where k.id = (t ->> 'kind_id')::uuid and l.bill_id = v and l.is_unallocated and was.id = l.kind_id and was.key = 'unallocated';
     end if;
 ${deliverySql(entries)}
+${visitSql(entries, addedBy)}
     r := x -> 'reading';
     if r is not null then
       insert into public.meter_readings (account_id, bill_line_id, period_start, period_end, opening_reading, closing_reading, units_used, unit_rate)

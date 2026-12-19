@@ -1,0 +1,130 @@
+// The upload's vet visits (#blimp t34): a clinic receipt that names ONE animal, matching ONE resident, becomes a completed visit at 11:00
+// on the receipt's day, and the bill line names the animal and the visit. Pure; no database. docs/decisions/2026-12-19-upload-vet-visits.md
+// records the rules and why. Opt-in (--visits on the loader): without it the load is exactly as before.
+//
+// A VISIT ON THE WRONG ANIMAL IS A FALSE MEDICAL RECORD; A MISSING ONE IS ONLY A GAP. So every doubt means no visit, and the bill still loads
+// (with no animal where the animal is in doubt). The visit carries no cost: the bill line is the money.
+
+const WORD = (name) => new RegExp(String.raw`(?<![\p{L}\p{N}])${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\p{L}\p{N}])`, "iu");
+
+/**
+ * The animal a receipt's text names. residents: [{ id, name, code }]. A name counts as a whole word; a name inside a longer matching name
+ * ("Lucky" inside "Lucky Boy") is the longer one's. Returns
+ *   { status: "one", resident }   exactly one name, held by exactly one resident
+ *   { status: "none" }            no resident's name is in the text
+ *   { status: "several" }         the one name fits two or more residents
+ *   { status: "manyAnimals" }     two or more different names: a receipt for several animals needs splitting first
+ */
+export function matchResident(text, residents) {
+  const t = String(text ?? "");
+  const byName = new Map();
+  for (const r of residents) {
+    const n = (r.name ?? "").trim();
+    if (n && WORD(n).test(t)) byName.set(n.toLowerCase(), [...(byName.get(n.toLowerCase()) ?? []), r]);
+  }
+  const names = [...byName.keys()];
+  const kept = names.filter((n) => !names.some((o) => o !== n && o.includes(n)));
+  if (kept.length === 0) return { status: "none" };
+  if (kept.length > 1) return { status: "manyAnimals" };
+  const hits = byName.get(kept[0]);
+  return hits.length === 1 ? { status: "one", resident: hits[0] } : { status: "several" };
+}
+
+/** A resident code on the sidecar's lines wins over a name. Returns { code } | { conflict: true } | {} (none given). */
+export function codeOnRow(rowLines) {
+  const codes = [...new Set((rowLines ?? []).map((l) => l.resident_code).filter(Boolean))];
+  if (codes.length > 1) return { conflict: true };
+  return codes.length ? { code: codes[0] } : {};
+}
+
+const bangkokDay = (iso) => new Date(new Date(iso).getTime() + 7 * 3600e3).toISOString().slice(0, 10);
+
+/**
+ * Decides, for every Vet appointment row of the load, whether it makes a visit. Pure.
+ *   good, entries      the loader's parsed rows and bill entries (same order)
+ *   lines              Map<row, sidecar lines>
+ *   kindKeys           Map<kind id, key>
+ *   residents          [{ id, name, code, diedOn }]  diedOn = the day the open Deceased placement began, or null
+ *   clinics            Set<supplier id> where suppliers.is_clinic
+ *   visits             [{ resident_id, clinic_id, day }] live visits already there
+ *   today              "YYYY-MM-DD"
+ * Sets entry.visit = { resident_id, clinic_id, day, mode: "create" | "attach" } on each entry that gets one, and returns
+ * { creates, attaches, considered, notBecause: { reason: count }, codeFailures: [row numbers] }. A resident code that matches nobody is
+ * returned in codeFailures (the loader stops and names the row number only, never a name).
+ */
+export function planVisits({ good, entries, lines, kindKeys, residents, clinics, visits, today }) {
+  const byCode = new Map(residents.filter((r) => r.code).map((r) => [r.code.trim().toLowerCase(), r]));
+  const live = visits.map((v) => ({ ...v }));
+  const out = { creates: 0, attaches: 0, considered: 0, notBecause: {}, codeFailures: [] };
+  const no = (why) => { out.notBecause[why] = (out.notBecause[why] ?? 0) + 1; };
+  good.forEach((g, i) => {
+    const e = entries[i];
+    if (!g.remainder || kindKeys.get(g.kindId) !== "vet_appointment") return;
+    out.considered++;
+    const rowLines = lines.get(g.line) ?? [];
+    if (rowLines.some((l) => l.depositBill || String(l.kind ?? "").toLowerCase() === "deposit")) return no("deposit");
+    const given = codeOnRow(rowLines);
+    let resident = null;
+    if (given.conflict) return no("moreThanOneAnimal");
+    if (given.code) {
+      resident = byCode.get(given.code.trim().toLowerCase());
+      if (!resident) { out.codeFailures.push(g.line); return; }
+    }
+    const p = e.p_bill;
+    if (!p.supplier_id || !clinics.has(p.supplier_id)) return no("supplierNotAClinic");
+    if (p.date_precision !== "day" || !p.bill_date) return no("dateNotADay");
+    if (p.bill_date > today) return no("dateInTheFuture");
+    if (!resident) {
+      const m = matchResident([g.description, g.note, ...rowLines.map((l) => l.description)].filter(Boolean).join(" "), residents);
+      if (m.status === "none") return no("noAnimalNamed");
+      if (m.status === "several") return no("nameFitsSeveralResidents");
+      if (m.status === "manyAnimals") return no("moreThanOneAnimal");
+      resident = m.resident;
+    }
+    if (resident.diedOn) {
+      if (p.bill_date > resident.diedOn) return no("afterDeath");
+      return no("residentDeceasedRecordLocked"); // the database refuses a new visit on a deceased record
+    }
+    const there = live.filter((v) => v.resident_id === resident.id && v.day === p.bill_date);
+    if (there.length > 1) return no("severalVisitsThatDay");
+    if (there.length === 1) {
+      if (there[0].clinic_id && there[0].clinic_id !== p.supplier_id) return no("visitThatDayAtAnotherClinic");
+      e.visit = { resident_id: resident.id, clinic_id: p.supplier_id, day: p.bill_date, mode: "attach" };
+      out.attaches++;
+      return;
+    }
+    live.push({ resident_id: resident.id, clinic_id: p.supplier_id, day: p.bill_date });
+    e.visit = { resident_id: resident.id, clinic_id: p.supplier_id, day: p.bill_date, mode: "create" };
+    out.creates++;
+  });
+  return out;
+}
+
+/** Rows to {resident_id, clinic_id, day} from the database's visits (appointment_date is a timestamptz). */
+export const visitDays = (rows) => rows.map((v) => ({ resident_id: v.resident_id, clinic_id: v.clinic_id, day: bangkokDay(v.appointment_date) }));
+
+/**
+ * The SQL run inside loadSql's loop right after save_bill() made the bill `v` (and the remainder row was retyped): make the visit, or find
+ * the one already there, and point the bill's one line at the animal and the visit. Empty text when no entry carries one, so a load without
+ * --visits is byte-for-byte what it was. Needs `vis uuid` declared in loadSql.
+ */
+export function visitSql(entries, addedBy) {
+  if (!entries.some((e) => e.visit)) return "";
+  return `
+    t := x -> 'visit';
+    if t is not null then
+      if t ->> 'mode' = 'create' then
+        insert into public.clinic_visits (resident_id, clinic_id, appointment_date, reason, status, created_by)
+        values ((t ->> 'resident_id')::uuid, (t ->> 'clinic_id')::uuid, ((t ->> 'day') || ' 11:00 Asia/Bangkok')::timestamptz, 'From the clinic receipt (bills upload)', 'completed', '${addedBy}'::uuid)
+        returning id into vis;
+      else
+        select cv.id into vis from public.clinic_visits cv
+         where cv.resident_id = (t ->> 'resident_id')::uuid and cv.archived_at is null and cv.status <> 'cancelled'
+           and (cv.appointment_date at time zone 'Asia/Bangkok')::date = (t ->> 'day')::date
+         order by cv.appointment_date limit 1;
+      end if;
+      if vis is not null then
+        update public.bill_lines set resident_id = (t ->> 'resident_id')::uuid, clinic_visit_id = vis where bill_id = v and is_unallocated;
+      end if;
+    end if;`;
+}
