@@ -192,3 +192,18 @@ test("a vet row planned for splitting writes its lines with the animal on each, 
   const [plain] = billEntries([g], { ...sidecars, vat: new Map(), lines, kinds });
   assert.deepEqual(plain.p_lines, []);
 });
+
+test("invoice number: the row's or its lines sheet's, one per bill; disagreement refuses that row; repeats are counted", async () => {
+  const { invoiceFor, invoiceRepeats } = await import("./lib/bills-load.mjs");
+  const side = { noName: new Map(), vat: new Map() };
+  const e = billEntries([row({ line: 2, invoiceNumber: "A-1" }), row({ line: 3 }), row({ line: 4, supplierId: "s1", invoiceNumber: "X9" }), row({ line: 5, supplierId: "s1", invoiceNumber: "x9" })], side);
+  assert.equal(e[0].p_bill.invoice_number, "A-1");
+  assert.equal("invoice_number" in e[1].p_bill, false); // none: the key is absent, so nothing is cleared
+  assert.deepEqual(invoiceRepeats(e), { rows: 2, groups: 1 });
+  assert.equal(invoiceFor(row({ line: 6 }), [{ invoice_number: "Q1" }, { description: "x" }]), "Q1");
+  assert.throws(() => invoiceFor(row({ line: 7 }), [{ invoice_number: "Q1" }, { invoice_number: "Q2" }]), /row 7/);
+  assert.throws(() => invoiceFor(row({ line: 8, invoiceNumber: "Z" }), [{ invoice_number: "Q" }]), /row 8/);
+  const lines = readLinesSidecar("row,position,description,amount,invoice_number\n2,1,a,40,R1\n2,2,b,60,R1\n", 2);
+  assert.equal(lines.get(2)[1].invoice_number, "R1");
+  assert.equal(billEntries([row({ line: 2 })], { ...side, lines }).at(0).p_bill.invoice_number, "R1");
+});

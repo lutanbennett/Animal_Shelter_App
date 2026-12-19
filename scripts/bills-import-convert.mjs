@@ -54,8 +54,9 @@ import { decodeUtf8Csv, parseCsv } from "../src/lib/csv-read.ts";
 import { branchLabel } from "../src/lib/suppliers/locations.ts";
 import { vatCheck } from "../src/lib/bills/vat.ts";
 import { splitDescription } from "./lib/bills-split.mjs";
+import { invoiceNumber } from "./lib/bills-invoice.mjs";
 
-const IMPORT_COLUMNS = ["destination", "kind", "place", "account", "amount", "date", "covers_month", "photo_filename", "description"];
+const IMPORT_COLUMNS = ["destination", "kind", "place", "account", "amount", "date", "covers_month", "photo_filename", "description", "invoice_number"];
 
 /** Their category -> the kind's LABEL in Bills -> Settings. Exact labels: the importer matches names exactly. */
 export const KIND_FOR_CATEGORY = {
@@ -423,7 +424,7 @@ export function convert(rows, { suppliers = new Map(), rules = [], places = new 
   const rec = { file: pile(), general: { named: pile(), noName: pile(), quarantined: pile(), open: pile() }, utilityUnplaced: pile(), undated: { dated: pile(), cannot: pile(), open: pile() }, undatedShape: {}, needsPerson: pile(), supplierSide: pile(), bothSides: pile() };
   const add = (pl, cents) => ((pl.bills += 1), (pl.satang += cents));
   const seenDateLines = new Set();
-  const stat = { byCategory: {}, named: 0, noName: 0, untagged: 0, read: 0, dropped: 0, emitted: 0, utility: 0, general: 0, byKind: {}, byDate: {}, covers: {}, problems: {}, unplacedProperty: 0, heldBack: 0, noSupplierName: 0, kindFromSupplier: 0, totalRows: 0, supplierKinds: {}, vat: { stated: 0, agrees: 0, differs: 0, impossible: 0 }, split: { bills: 0, lines: 0, priced: 0, unpriced: 0, utility: 0, hist: {} } };
+  const stat = { byCategory: {}, named: 0, noName: 0, untagged: 0, read: 0, dropped: 0, emitted: 0, utility: 0, general: 0, byKind: {}, byDate: {}, covers: {}, problems: {}, unplacedProperty: 0, heldBack: 0, noSupplierName: 0, kindFromSupplier: 0, totalRows: 0, supplierKinds: {}, vat: { stated: 0, agrees: 0, differs: 0, impossible: 0 }, invoice: { read: 0, ambiguous: 0, none: 0 }, split: { bills: 0, lines: 0, priced: 0, unpriced: 0, utility: 0, hist: {} } };
   const bump = (o, k) => (o[k] = (o[k] ?? 0) + 1);
   const supplierCount = new Map();
   /** Bills the MAP decided, per location text: supplierCount less the bills a description rule named first (#blimp t43). */
@@ -563,7 +564,9 @@ export function convert(rows, { suppliers = new Map(), rules = [], places = new 
     // Where the place or supplier could not be matched, its text is kept in the note rather than dropped: it cannot be recovered later.
     const kept = destination === "utility" ? (place ? "" : location) : account ? "" : location;
     const note = [description, kept && (destination === "utility" ? "Property: " : "Supplier: ") + kept].filter(Boolean).join(" · ");
-    out.push([destination, kind, place, account, amount, date.text, covers, "", note]);
+    const inv = invoiceNumber(description);
+    stat.invoice[inv.status]++;
+    out.push([destination, kind, place, account, amount, date.text, covers, "", note, inv.number]);
 
     const cents = satang(amount);
     add(rec.file, cents);
@@ -830,6 +833,7 @@ if (process.argv[1]?.endsWith("bills-import-convert.mjs")) {
     `non-utility bills with a supplier text and no supplier name yet: ${s.noSupplierName} (${r.supplierCount.size} distinct texts)`,
     `VAT the receipts state: ${s.vat.stated} rows (${s.vat.agrees} agree with gross x 7/107 to the satang, ${s.vat.differs} differ and are written as stated; ${s.vat.impossible} state more than the bill and are left out)`,
     `bills split into lines from their description: ${s.split.bills} (${s.split.lines} lines, ${s.split.priced} with an amount; ${s.split.unpriced} bills whose item figures came to more than the bill, so their lines carry none; utility bills split: ${s.split.utility})`,
+    `invoice numbers read out of descriptions: ${s.invoice.read} bills; ${s.invoice.ambiguous} ambiguous (two different numbers, left blank); ${s.invoice.none} with none stated (counts only)`,
     "lines per split bill: " + JSON.stringify(s.split.hist),
     "problems: " + JSON.stringify(s.problems, null, 1),
     ...tallyLines(s, review, r.supplierCount, r.rec),

@@ -221,7 +221,7 @@ test("what the app writes, the reader reads back (the template round trip)", () 
   const rows = templateRows({ kinds, places });
   const back = parseCsv(toCsv(rows));
   assert.deepEqual(back.rows, rows);
-  assert.deepEqual(rows[0], [...BILL_IMPORT_COLUMNS]);
+  assert.deepEqual(rows[0], [...BILL_IMPORT_COLUMNS, "invoice_number"]);
 });
 
 test("decode: a BOM is stripped and the text is untouched", () => {
@@ -323,4 +323,15 @@ test("a Deposit-applied minus line carries no VAT: that sits on the deposit's ow
   const { each } = spreadVat(lines, 800, 52.34);
   assert.equal(each[1], null);
   assert.equal(Math.round(each[0] * 100), 5234);
+});
+
+test("invoice number: optional column read, trimmed, blank means none; a file without the column loads as before", () => {
+  const withCol = (rows) => parseBillImport(bytes([HEAD + ",invoice_number", ...rows].join("\r\n") + "\r\n"), cat());
+  const r = withCol([GEN + ",,  INV-0042 ", GEN.replace("IMG_0413", "IMG_0412") + ",,"]);
+  assert.ok(r.ok);
+  assert.equal(r.rejects.length, 0);
+  assert.deepEqual(r.good.map((g) => g.invoiceNumber), ["INV-0042", null]);
+  assert.equal(only([GEN]).good[0].invoiceNumber, null); // the old nine-column file
+  const dup = withCol([GEN + ",,A1", "general,Materials,Main shelter,,5.00,2026-11-05,,," + ",A1"]);
+  assert.equal(dup.good.length, 2); // a repeat is never refused
 });
