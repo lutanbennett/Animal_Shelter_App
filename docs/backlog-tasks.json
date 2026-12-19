@@ -2358,9 +2358,9 @@
   {
    "id": "t39",
    "text": "Stop throwing away a record when its photo fails to store - the bill card and the community animal report",
-   "state": "buildable",
    "since": "2026-12-19",
-   "detail": "THE SAME FAULT IN TWO PLACES, FOUND DURING THE SESSION ITSELF, and he ruled on both: (1) src/app/api/bills/new/route.ts creates the inbox card, then files the photo, and DELETES THE CARD AGAIN if the photo fails (lines 37 and 45) - so the bill vanishes and the person starts over. HIS RULING: keep the card and mark it, saying its photo did not store, so nothing is silently lost. (2) reportAnAnimal() (services/report-animal/actions.ts:30-38) REFUSES THE WHOLE REPORT if a chosen photo cannot be stored - somebody reporting an injured dog loses the report over a failed upload. HIS RULING: the report is never lost; the photo is optional and its failure is reported, not fatal. NOT THE SAME AS A DISCONNECTED DRIVE, which #emhld t6 already handles by holding the file; this is a plain upload failure with storage working."
+   "detail": "THE SAME FAULT IN TWO PLACES, FOUND DURING THE SESSION ITSELF, and he ruled on both: (1) src/app/api/bills/new/route.ts creates the inbox card, then files the photo, and DELETES THE CARD AGAIN if the photo fails (lines 37 and 45) - so the bill vanishes and the person starts over. HIS RULING: keep the card and mark it, saying its photo did not store, so nothing is silently lost. (2) reportAnAnimal() (services/report-animal/actions.ts:30-38) REFUSES THE WHOLE REPORT if a chosen photo cannot be stored - somebody reporting an injured dog loses the report over a failed upload. HIS RULING: the report is never lost; the photo is optional and its failure is reported, not fatal. NOT THE SAME AS A DISCONNECTED DRIVE, which #emhld t6 already handles by holding the file; this is a plain upload failure with storage working.",
+   "done": "2026-12-19"
   },
   {
    "id": "t40",
@@ -2372,9 +2372,9 @@
   {
    "id": "t41",
    "text": "Make the two maintenance receipt routes agree: both save without a photo, both mark it",
-   "state": "buildable",
    "since": "2026-12-19",
-   "detail": "Today 'add receipt photo' insists on a photo while 'type the amount' saves the same receipt without one (maintenance/[id]/MaintenanceBills.tsx:100, save_bill()). HIS RULING: marked, and BOTH ROUTES THE SAME. The important half is the agreement - the same receipt should not have two different rules depending on which button was pressed."
+   "detail": "Today 'add receipt photo' insists on a photo while 'type the amount' saves the same receipt without one (maintenance/[id]/MaintenanceBills.tsx:100, save_bill()). HIS RULING: marked, and BOTH ROUTES THE SAME. The important half is the agreement - the same receipt should not have two different rules depending on which button was pressed.",
+   "done": "2026-12-19"
   },
   {
    "id": "t42",
