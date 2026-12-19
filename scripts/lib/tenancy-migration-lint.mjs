@@ -8,6 +8,9 @@
 //   rule 1  a view: security_invoker, or `alter view … owner to rls_definer` in the same file
 //   rule 2  a security definer function the API can execute: `alter function … owner to rls_definer` in the same file
 //   rule 3  a public table that has RLS enabled: `create policy definer_all on …` in the same file
+//   rule 4  a public table with no shelter_id column (in its create, or added in the same file) and no entry in
+//           docs/tenancy-shared-tables-registry.json (#shrec). Cannot see: create table … (like x) / as select, a column added by a
+//           LATER file, a table made in a DO block or by dynamic SQL, or a registry entry whose reason is untrue (the nightly reads grants).
 // or an ALLOWED entry by name (the same map, scripts/lib/tenancy-catalogue.mjs), so the reason lives in one place.
 //
 // Rule 1 also judges a view an earlier file already created (#vwown; docs/decisions/2026-12-08-dev-view-owner.md): `create or replace
@@ -44,7 +47,7 @@ export function createdObjects(sql) {
     else if ((m = s.match(new RegExp(String.raw`^create (?:or replace )?(?:materialized )?view (?:if not exists )?${IDENT}`, "i"))))
       out.push({ kind: "view", key: keyOf("view", m[1]), rule: 1, plain: !/^create (?:or replace )?materialized /i.test(s), invoker: /security_invoker\s*=\s*(true|on)/i.test(s) });
     else if ((m = s.match(new RegExp(String.raw`^create table (?:if not exists )?${IDENT}`, "i"))))
-      out.push({ kind: "table", key: keyOf("table", m[1]), rule: 3 });
+      out.push({ kind: "table", key: keyOf("table", m[1]), rule: 3, inline: /\bshelter_id\b/i.test(s) });
   }
   return out;
 }
@@ -81,7 +84,11 @@ function facts(sql) {
     const g = granted.get(k) ?? new Set();
     return !API.every((w) => r.has(w)) || g.size > 0;
   };
-  return { owned, rls, definerAll, apiReachable };
+  // A column added later in the same file counts as scoped (rule 4).
+  const shelterCol = new Set();
+  for (const m of code.matchAll(new RegExp(String.raw`alter table (?:if exists )?(?:only )?${IDENT} [^;]*?add column (?:if not exists )?"?shelter_id"?\b`, "gi")))
+    shelterCol.add(keyOf("table", m[1]));
+  return { owned, rls, definerAll, apiReachable, shelterCol };
 }
 
 /**
@@ -90,13 +97,16 @@ function facts(sql) {
  *             nightly. A plain view is judged all the same (see the header), unless judgeReplacedViews is false.
  *   allowed:  the ALLOWED map from tenancy-catalogue.mjs.
  */
-export function lintMigration(sql, { existing = new Set(), allowed = {}, judgeReplacedViews = true } = {}) {
+export function lintMigration(sql, { existing = new Set(), allowed = {}, judgeReplacedViews = true, shared = null } = {}) {
   const f = facts(sql);
   const findings = [];
   const allowedHit = [];
   for (const o of createdObjects(sql)) {
     const replaced = existing.has(o.key);
     if (replaced && !(judgeReplacedViews && o.plain)) continue;
+    // Rule 4 (#shrec): a public table with no shelter_id column and no entry in docs/tenancy-shared-tables-registry.json.
+    if (shared && o.kind === "table" && o.key.startsWith("table:public.") && !o.inline && !f.shelterCol.has(o.key) && !shared.has(o.key.slice(13)))
+      findings.push({ rule: 4, object: o.key, replaced: false });
     let ok;
     if (o.kind === "view") ok = o.invoker || f.owned.has(o.key);
     else if (o.kind === "function") ok = !o.secdef || !f.apiReachable(o.key) || f.owned.has(o.key);

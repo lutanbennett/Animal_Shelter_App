@@ -3116,16 +3116,19 @@
   {
    "id": "t1",
    "text": "For each of clinic_id_map, uat_refresh_runs and uat_refresh_tables, establish who can read it, then record it in docs/tenancy-shared-tables-registry.json with the reason, or give it a shelter_id",
-   "state": "buildable",
-   "since": "2026-12-19",
-   "detail": "Run node scripts/check-tenancy-shared-tables.mjs after. Giving a table a shelter_id is a migration; a registry entry is not. Do not record a table as shared before reading its grants and policies."
+   "done": "2026-12-19"
   },
   {
    "id": "t2",
    "text": "Make a PR that adds a table with no shelter_id fail in CI unless it is in the registry, so this is caught before the nightly run",
-   "state": "buildable",
+   "done": "2026-12-19"
+  },
+  {
+   "id": "t3",
+   "text": "Confirm the first nightly run after the merge is green on dev and production",
+   "state": "event",
    "since": "2026-12-19",
-   "detail": "The tenancy-migrations CI job reads migration files already: establish first why it passed these three."
+   "detail": "Dev read clean on 2026-12-19; production was not readable from the stream (no .env.deploy.production). Tick when the run is green on both."
   }
  ]
 }
