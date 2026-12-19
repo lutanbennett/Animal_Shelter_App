@@ -76,7 +76,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
-  { text: "A payment slip emailed to the Bills address with the word slip (or สลิป) in the subject now arrives already marked as a slip. It still waits for a person to attach it to a bill, and Not a slip undoes a wrong guess." },
+  { text: "A payment slip emailed to the Bills address with the word slip (or สลิป) in the subject now arrives already marked as a slip. It still waits for a person to attach it to a bill, and Not a slip undoes a wrong guess.", cards: ["bills"] },
   { text: "On Bills, a photo can now be marked as a payment slip. A slip waits in its own list until you attach it to a bill that already exists, and a slip never makes a bill. Slips that match nothing stay listed, so you can see which receipts are still to chase.", cards: ["bills"] },
   "While Google Drive is disconnected, you can now add a page to a doctor\u2019s report on a clinic visit, and a receipt photographed on a maintenance job. The file is held, not lost: the visit says how many pages are waiting, and when Drive is connected again the page appears on the visit and the receipt reaches the Bills inbox with its job. (The amount and note typed for a held receipt are not kept; add them when it arrives.)",
   { text: "On a bill with a Discount line, the discount now takes its own share of the VAT, as a minus, worked out for you like any other line. A discounted bill with the receipt's VAT typed in now saves without you entering each line's VAT.", cards: ["bills"] },
