@@ -1,3 +1,4 @@
+import { looksLikeSlip } from "@/lib/bills/email-intake";
 import { createHash } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { DriveApiError, getDriveClient, getPlatformDriveClient, ensureBillsFolder, ensureMedicalInboxFolder, ensureResidentPhotosFolder, uploadImageToFolder } from "@/lib/google/drive";
@@ -95,6 +96,7 @@ export async function drainHeldFiles(db: SupabaseClient, shelterId: string, limi
             maintenance_id: row.maintenance_id,
             email_sender_check: row.email_sender_check,
             email_auth_results: row.email_auth_results,
+            is_slip: row.email_message_id ? looksLikeSlip(row.email_subject, row.supplier_id != null) : false,
           });
           if (e && e.code !== "23505") throw new Error(e.message);
           const { data: have } = await db.from("attachments").select("id").eq("owner_type", "bill_inbox").eq("owner_id", row.id).limit(1);

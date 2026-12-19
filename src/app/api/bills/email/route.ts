@@ -10,7 +10,7 @@ import { MAX_UPLOAD_BYTES } from "@/lib/uploads/limits";
 import { holdable, holdAttachment, isHeld, markConnected } from "@/lib/holding/email-holding";
 import { bounceReason, fileOrHold, type Refusal } from "@/lib/holding/hold-file";
 import { todayIso } from "@/lib/format";
-import { isInlineNoise, refusalReason } from "@/lib/bills/email-intake";
+import { isInlineNoise, looksLikeSlip, refusalReason } from "@/lib/bills/email-intake";
 import { authenticatedDomains, checkSender, trustedAuthResults } from "@/lib/bills/sender-check";
 
 /**
@@ -105,7 +105,7 @@ export async function POST(request: Request) {
     const fileIt = async () => {
       const { data: card, error: cardError } = await db
         .from("bills_inbox")
-        .insert({ shelter_id: shelterId, source: "email", email_from: from, email_subject: subject, email_received_at: received, email_message_id: key, supplier_id: sender.supplierId, email_sender_check: sender.check, email_auth_results: clip(authResults, 2000) })
+        .insert({ shelter_id: shelterId, source: "email", email_from: from, email_subject: subject, email_received_at: received, email_message_id: key, supplier_id: sender.supplierId, email_sender_check: sender.check, email_auth_results: clip(authResults, 2000), is_slip: looksLikeSlip(subject, sender.supplierId != null) })
         .select("id")
         .single();
       if (cardError || !card) throw new Error(`card not made: ${cardError?.message}`);

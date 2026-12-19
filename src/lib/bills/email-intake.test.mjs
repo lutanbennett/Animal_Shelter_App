@@ -20,3 +20,14 @@ test("refusal reason", () => {
   assert.match(refusalReason(0, [], 0), /no attachment/);
   assert.equal(refusalReason(0, ["a.", "b."], 2), "a. b.");
 });
+import { looksLikeSlip } from "./email-intake.ts";
+test("slip by subject", () => {
+  assert.ok(looksLikeSlip("Payment slip for vet", false));
+  assert.ok(looksLikeSlip("SLIP", false));
+  assert.ok(looksLikeSlip("สลิปโอนเงิน", false));
+  assert.ok(!looksLikeSlip("Packing slip 123", false));
+  assert.ok(!looksLikeSlip("Invoice 44", false));
+  assert.ok(!looksLikeSlip("slip", true));
+  assert.ok(!looksLikeSlip("Slippers invoice", false));
+  assert.ok(!looksLikeSlip(null, false));
+});

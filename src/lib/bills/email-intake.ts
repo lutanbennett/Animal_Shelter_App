@@ -32,3 +32,15 @@ export function refusalReason(filed: number, refused: string[], attachments: num
   if (attachments === 0) return "The email had no attachment, so there was nothing to file. Invoices must be attached as a PDF or photo.";
   return refused.join(" ");
 }
+
+/**
+ * #bphfl t12. An emailed payment slip is recognised by a word in the SUBJECT, because nothing in the app reads a file's contents yet.
+ * Matches "slip", "payment slip", "สลิป" as a whole word. NOT "packing slip" / "pay slip" / "delivery slip" / "credit slip" (those are paperwork about goods or wages),
+ * and NOT a message from a recorded supplier's domain (a supplier sends invoices). A wrong guess is undone by the card's "not a slip" toggle. The card still waits for a person to attach it.
+ */
+export function looksLikeSlip(subject: string | null | undefined, fromRecordedSupplier: boolean): boolean {
+  if (fromRecordedSupplier) return false;
+  const s = (subject ?? "").normalize("NFC").toLowerCase();
+  if (/\b(packing|pay|delivery|credit|pick|deposit)[\s-]+slips?\b/.test(s)) return false;
+  return /(^|[^a-z0-9])slips?($|[^a-z0-9])/.test(s) || s.includes("สลิป");
+}
