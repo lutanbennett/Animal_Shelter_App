@@ -9,7 +9,7 @@
 | PR | this PR |
 | Tested by / date | Claude / 2026-12-19 |
 | Carries a migration? | no |
-| Tested at SHA | 13c5e888a |
+| Tested at SHA | 5d7bab6f9 |
 
 ## 1. Scope and risk
 
