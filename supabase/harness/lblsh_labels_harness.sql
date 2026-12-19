@@ -55,8 +55,8 @@ begin
     begin ok := set_label_th(tbl, foreign_id, col, 'harness-direct'); rep := rep || lbl || ' set returned ' || ok || E'\n';
     exception when others then rep := rep || lbl || ' set refused: ' || sqlerrm || E'\n'; end;
     reset role;
-    execute format('select labels -> %L ->> ''th'' from %I where id::text = %L', col, tbl, foreign_id) into v_after;
-    rep := rep || lbl || ' row now carries harness text=' || coalesce(v_after like 'harness-%', false) || E'\n';
+    execute format('select labels -> %L ->> ''th'' from %I where id::text = %L and shelter_id = %L order by 1 nulls last limit 1', col, tbl, foreign_id, case when pass=1 then b else a end) into v_after;
+    rep := rep || lbl || ' row now carries harness text=' || coalesce(v_after like 'harness-%', false) || ' (th=' || coalesce(v_after,'null') || ', tbl=' || tbl || ', col=' || col || ')' || E'\n';
   end loop;
   reset role;
   raise exception E'HARNESS RESULT\n%', rep;
