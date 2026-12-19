@@ -351,5 +351,6 @@
   "pgiph": "No artifact opens on the iPhone",
   "stbig": "Stories carry a megabyte of prose",
   "shrec": "Nightly tenancy check has gone red",
-  "pubfm": "Public forms fail to save"
+  "pubfm": "Public forms fail to save",
+  "invno": "Invoice number on a bill"
 }
