@@ -29,6 +29,8 @@ export type BloodTestRow = {
   blood_test_types: { name: string } | null;
   clinic_visits: { appointment_date: string; reason: string | null } | null;
   attachments: BloodTestAttachmentRow[];
+  /** Files held for this record while Drive is disconnected (#emhld), from record_files_waiting(). */
+  filesWaiting?: number;
 };
 
 /**
@@ -217,6 +219,9 @@ export function BloodTestList({
           ) : (
             <p className="text-xs text-muted">{t.bloodTests.noFiles}</p>
           )}
+          {(test.filesWaiting ?? 0) > 0 && (
+            <p role="status" className="text-xs text-muted">{t.common.filesWaitingOnRecord(test.filesWaiting ?? 0)}</p>
+          )}
 
           {!readOnly && canManage &&
             (attaching ? (
@@ -226,6 +231,8 @@ export function BloodTestList({
                   dropHere={t.bloodTests.uploader.dropHere}
                   hint={t.bloodTests.uploader.hint}
                   onUploaded={() => router.refresh()}
+                  onHeld={() => router.refresh()}
+                  holds
                 />
                 <div className="self-start">
                   <ActionButton icon={X} compact onClick={() => setAttachingTo(null)}>

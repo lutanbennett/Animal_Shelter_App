@@ -41,6 +41,16 @@ export async function renderProceduresSection(ctx: SectionContext): Promise<Reac
           >()
       : { data: [] };
 
+  // Files held while Drive is disconnected (#emhld): a count from a function that asks each record's own card, never the held rows.
+  const waitingCounts = new Map<string, number>(
+    await Promise.all(
+      procedureIds.map(async (rid) => {
+        const { data } = await supabase.rpc("record_files_waiting", { p_owner_type: "procedure", p_owner_id: rid });
+        return [rid, typeof data === "number" ? data : 0] as [string, number];
+      }),
+    ),
+  );
+
   const procedures: ProcedureRow[] = (procedureRows ?? []).map((row) => ({
     id: row.id,
     date: row.date,
@@ -48,6 +58,7 @@ export async function renderProceduresSection(ctx: SectionContext): Promise<Reac
     noteTags: ctx.noteTags("procedures", "notes", row.id),
     procedure_types: row.procedure_types && { name: localLabel(locale, row.procedure_types.name, row.procedure_types.name_th) },
     clinic_visits: row.clinic_visits,
+    filesWaiting: waitingCounts.get(row.id) ?? 0,
     attachments: (procedureFiles ?? [])
       .filter((a) => a.owner_id === row.id)
       .map((a) => ({ id: a.id, drive_file_id: a.drive_file_id, file_name: a.file_name })),

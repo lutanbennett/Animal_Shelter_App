@@ -33,6 +33,8 @@ export type ProcedureRow = {
   procedure_types: { name: string } | null;
   clinic_visits: { appointment_date: string; reason: string | null } | null;
   attachments: ProcedureAttachmentRow[];
+  /** Files held for this record while Drive is disconnected (#emhld), from record_files_waiting(). */
+  filesWaiting?: number;
 };
 
 /**
@@ -168,6 +170,9 @@ export function ProcedureList({
             ) : (
               <p className="text-xs text-muted">{t.procedures.noFiles}</p>
             )}
+            {(procedure.filesWaiting ?? 0) > 0 && (
+              <p role="status" className="text-xs text-muted">{t.common.filesWaitingOnRecord(procedure.filesWaiting ?? 0)}</p>
+            )}
 
             {!readOnly && canManage &&
               (attaching ? (
@@ -177,6 +182,8 @@ export function ProcedureList({
                     dropHere={t.procedures.uploader.dropHere}
                     hint={t.procedures.uploader.hint}
                     onUploaded={() => router.refresh()}
+                    onHeld={() => router.refresh()}
+                    holds
                   />
                   <div className="self-start">
                     <ActionButton icon={X} compact onClick={() => setAttachingTo(null)}>

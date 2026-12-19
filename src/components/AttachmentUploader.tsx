@@ -9,7 +9,7 @@ import { useI18n } from "@/lib/i18n/I18nProvider";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 import { PhotoStorageNotice, usePhotoStorage } from "@/components/PhotoStorage";
 
-type UploadStatus = "queued" | "uploading" | "done" | "error";
+type UploadStatus = "queued" | "uploading" | "done" | "held" | "error";
 
 type QueueItem = {
   key: string;
@@ -102,14 +102,21 @@ export function AttachmentUploader({
   dropHere,
   hint,
   onUploaded,
+  onHeld,
+  holds = false,
 }: {
   /** POST target that accepts a multipart `file` and returns the attachment. */
   uploadUrl: string;
   dropHere: string;
   hint: string;
   onUploaded?: (attachment: UploadedAttachment) => void;
+  /** The route holds the file while the shelter's Drive is disconnected (#emhld t18), so the control stays usable then. Defaults to false: a control whose route cannot hold stays greyed. */
+  holds?: boolean;
+  /** Called when a file was held rather than filed, so the page can show the waiting count. */
+  onHeld?: () => void;
 }) {
-  const storage = usePhotoStorage();
+  const storage0 = usePhotoStorage();
+  const storage = { ...storage0, usable: storage0.usable || (holds && storage0.holding) };
   const { t } = useI18n();
   const [queue, setQueue] = useState<QueueItem[]>([]);
   const [dragActive, setDragActive] = useState(false);
@@ -135,6 +142,9 @@ export function AttachmentUploader({
           );
           if (result.error) {
             updateItem(item.key, { status: "error", error: result.error });
+          } else if (result.held) {
+            updateItem(item.key, { status: "held", progress: 100 });
+            onHeld?.();
           } else {
             updateItem(item.key, { status: "done", progress: 100 });
             if (result.attachment) onUploaded?.(result.attachment);
@@ -146,7 +156,7 @@ export function AttachmentUploader({
         Array.from({ length: Math.min(CONCURRENCY, items.length) }, worker),
       );
     },
-    [uploadUrl, onUploaded, t, updateItem],
+    [uploadUrl, onUploaded, onHeld, t, updateItem],
   );
 
   const addFiles = useCallback(
@@ -200,7 +210,7 @@ export function AttachmentUploader({
       >
         <span className="text-sm font-medium text-foreground">{dropHere}</span>
         <span className="text-xs text-muted">{hint}</span>
-        <PhotoStorageNotice />
+        <PhotoStorageNotice holds={holds} file />
         <input disabled={!storage.usable}
           ref={inputRef}
           type="file"
@@ -237,6 +247,8 @@ export function AttachmentUploader({
                     onClick={() => dismiss(item.key)}
                   />
                 </>
+              ) : item.status === "held" ? (
+                <span className="text-xs font-medium text-muted">{t.common.fileHeldNow}</span>
               ) : item.status === "done" ? (
                 <span className="text-xs font-medium text-success">
                   {t.photos.uploader.done}

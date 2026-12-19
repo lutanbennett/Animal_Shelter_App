@@ -38,12 +38,23 @@ export async function renderBloodTestsSection(ctx: SectionContext): Promise<Reac
           >()
       : { data: [] };
 
+  // Files held while Drive is disconnected (#emhld): a count from a function that asks each record's own card, never the held rows.
+  const waitingCounts = new Map<string, number>(
+    await Promise.all(
+      testIds.map(async (rid) => {
+        const { data } = await supabase.rpc("record_files_waiting", { p_owner_type: "blood_test", p_owner_id: rid });
+        return [rid, typeof data === "number" ? data : 0] as [string, number];
+      }),
+    ),
+  );
+
   const bloodTests: BloodTestRow[] = (tests ?? []).map((row) => ({
     id: row.id,
     date: row.date,
     results: row.results,
     blood_test_types: row.blood_test_types && { name: localLabel(locale, row.blood_test_types.name, row.blood_test_types.name_th) },
     clinic_visits: row.clinic_visits,
+    filesWaiting: waitingCounts.get(row.id) ?? 0,
     attachments: (attachmentRows ?? [])
       .filter((a) => a.owner_id === row.id)
       .map((a) => ({ id: a.id, drive_file_id: a.drive_file_id, file_name: a.file_name })),
