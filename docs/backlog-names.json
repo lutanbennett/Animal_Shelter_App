@@ -349,5 +349,6 @@
   "dtval": "Impossible dates pass the check",
   "tstbd": "Test runs two different builds",
   "jnreq": "Join requests nobody is told about",
-  "pgiph": "Backlog page on iPhone"
+  "pgiph": "Backlog page on iPhone",
+  "stbig": "Stories carry a megabyte of prose"
 }

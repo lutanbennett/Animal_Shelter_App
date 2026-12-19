@@ -3214,20 +3214,29 @@
    "state": "buildable",
    "since": "2026-12-19",
    "detail": "THE APP'S REAL WORDS: \"This browser isn't supported - Couldn't open this artifact\", Try again button, the artifact's title bar drawn above it. The viewer found the artifact and refused to start the page: a capability check, not a reaction to the content. DONE ALREADY 2026-12-19: republished on runtime contract 0.2.111, up from the 0.2.96 it was pinned to, which the server reports as preferred (seq 1013, version 1797651950-91ce); revert is one republish with the old value. START BY ASKING HIM WHETHER IT OPENS NOW. If it does, this item is the contract and the rest is a note. If it does not, the next cheap probes are a small artifact (does the app open ANY artifact, or is this app version refusing all of them) and the iOS version against what the viewer requires. RULED OUT: the file is valid and renders on a desktop engine, carries no iframe, srcdoc, data: URI or remote load, and is on none of the documented unopenable formats."
-  },
+  }
+ ],
+ "stbig": [
   {
-   "id": "t2",
-   "text": "The open stories are a megabyte between them - groom the heaviest down to something a person reads",
-   "state": "buildable",
-   "since": "2026-12-19",
-   "detail": "NOT THE CAUSE OF THE iPHONE FAULT - the app's message names the browser, and our page never starts - but found while measuring it, and worth its own pass. THE PAGE IS NOT AT FAULT: it renders ONLY the open stories, as Lutan said it should, verified by sampling finished ids (absent) against open ids (present). The weight is the stories: 79 of them, 574,599 chars of item prose plus 436,480 chars of task JSON, 1,011,079 chars of source rendering to 972,671 of HTML and 10,515 DOM nodes - an average of 12,800 chars per open item. The worst: bbase 105,688, blimp 85,029, z04wr 63,801, uatrf 38,698, nodoc 38,457, bphfl 35,132. This is Lutan's own anti-bloat rule at ten times the scale (\"There was only one action on that backlog item when I checked it, why are there now more\"). GROOMING WORK, BACKLOG MANAGER, NOT A STREAM: fold the notes on the heaviest items into one, cut superseded passages in place rather than appending, and move long measurement write-ups into docs/decisions/ with the item pointing at them. Do NOT fix it by hiding text in the generator: that leaves the items unreadable and only makes the page lighter. t3 takes this weight off the PAGE; this task is about the ITEMS, which stay just as hard to read wherever else they are read - by Lutan in the file, by a stream picking one up, and by whoever grooms next."
-  },
-  {
-   "id": "t3",
+   "id": "t1",
    "text": "Take the item prose and the task notes off the page - name, state, title and task lines only",
    "state": "stream",
    "since": "2026-12-19",
-   "detail": "ASKED FOR BY LUTAN 2026-12-19: \"Ok can we remove the prose from the page ?\" Offered the choice of keeping it reachable on a tap or losing it from the page, HE CHOSE GONE ENTIRELY, with the cost stated in the option he picked (\"To read why an item exists you come to me or read the file\"). A DELIBERATE LOSS, CHOSEN WITH THE ALTERNATIVE IN FRONT OF HIM - do not re-add it behind a tap because it seems a shame. Stream claude/page-prose, folder C:\\Development\\Animal_Shelter_page-prose, port 3005, brief written 2026-12-19. One file: scripts/gen-backlog.mjs, line 161, which wraps the item body and every open task's detail in a Details block; both come out, with whatever they alone used. MUST SURVIVE: the short name, the state and blocked chips, the FULL TITLE (today it only lives inside that Details block, so it needs a new home on the page), every open task's id, state and text, the filter buttons and the progress chip. NOT TO BE TOUCHED: which items appear - the page renders only open stories and that is correct. Proved by the usual three greps plus the file size before and after, and by reading one story on the rendered page to check it still reads as a story."
+   "detail": "ASKED FOR BY LUTAN 2026-12-19: \"Ok can we remove the prose from the page ?\" Offered the choice of keeping it reachable on a tap or losing it from the page, HE CHOSE GONE ENTIRELY, with the cost stated in the option he picked (\"To read why an item exists you come to me or read the file\"). A DELIBERATE LOSS, CHOSEN WITH THE ALTERNATIVE IN FRONT OF HIM - do not re-add it behind a tap because it seems a shame. He also confirmed the point of it: \"To confirm it still sits in the backlog, just not on the page\" - docs/backlog.md keeps every word. Stream claude/page-prose, folder C:\\Development\\Animal_Shelter_page-prose, port 3005, brief written 2026-12-19. One file: scripts/gen-backlog.mjs, line 161, which wraps the item body and every open task's detail in a Details block; both come out, with whatever they alone used. MUST SURVIVE: the short name, the state and blocked chips, the FULL TITLE (today it only lives inside that Details block, so it needs a new home on the page), every open task's id, state and text, the filter buttons and the progress chip. NOT TO BE TOUCHED: which items appear - the page renders only open stories and that is correct. Proved by the usual three greps plus the file size before and after, and by reading one story on the rendered page to check it still reads as a story. THIS WILL NOT FIX #pgiph and is not expected to."
+  },
+  {
+   "id": "t2",
+   "text": "Fold the accumulated narrative on the small stories - prose piled on items with one or two open tasks",
+   "state": "buildable",
+   "since": "2026-12-19",
+   "detail": "THE LARGER HALF OF THE WEIGHT, AND THE HALF LUTAN DID NOT GUESS. Worst first: bbase 65,384 chars with 3 open tasks of 39; mzu7v 27,245 with 1 of 2; qr3dp 22,162 with 2 of 6; drtre 21,074 with 2 of 14; dnsgp 19,544 with 1 of 3; fbrow 18,991 with 1 of 1; updct 18,758 with 2 of 2; pcost 14,614 with 2 of 2. These are not big stories, they are small stories under years of dated notes. THE FIX IS LUTAN'S OWN ANTI-BLOAT RULE (\"There was only one action on that backlog item when I checked it, why are there now more\"): fold the dated notes into ONE, cut superseded passages in place rather than appending a further one, and move long measurement write-ups into docs/decisions/ with the item pointing at them. DO NOT SPLIT THESE - several items each still dragging the same narrative is worse than one. Keep what a reader needs to act: what the outcome is, what was measured, what was ruled out. GROOMING WORK, BACKLOG MANAGER, NOT A STREAM."
+  },
+  {
+   "id": "t3",
+   "text": "Split the three stories that are too big to be stories - blimp, z04wr, nodoc",
+   "state": "buildable",
+   "since": "2026-12-19",
+   "detail": "RAISED BY LUTAN 2026-12-19: \"possibly should be split\". MEASURED, AND HE IS RIGHT ABOUT THESE THREE AND ONLY THESE THREE. Against a median of 2 open tasks per story: blimp 16 open of 52 (an epic wearing a story's clothes), z04wr 9 of 13, nodoc 9 of 45. No other open story has more than 8 open tasks. z04wr needs t2's treatment as well, being the one item big both ways. BEFORE SPLITTING ANY OF THEM, apply the groom checks, because some of those open tasks will not survive contact: a concluded investigation gets ticked rather than carried into a new story, and several tasks that are really one visit stay one task. SPLIT ON SUBJECT, NOT ON COUNT - the test is whether each new story has an outcome someone could describe in a sentence, not whether the tasks divide evenly. Every task KEEPS ITS ID when it moves, ids are never reused, and every blockedBy crossing a new boundary must be re-aimed at the object it meant, not at the number it used to sit on. GROOMING WORK, BACKLOG MANAGER, NOT A STREAM."
   }
  ]
 }
