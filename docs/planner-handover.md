@@ -1,53 +1,50 @@
-# Planner handover — edition `799`, 2026-12-18
+# Planner handover — edition `800`, 2026-12-19
 
 > **Before quoting this, check its edition against origin/main:** `node scripts/check-handover-fresh.mjs`. A copy read before a pull is stale.
 
-**A delta against `798`.** The epic rule, the bring-forward exception and the one-migration-per-batch rule are unchanged; read `798`, `793` and `792` for them.
+**A delta against `799`.** The epic rule, the bring-forward exception and the one-migration-per-batch rule are unchanged; read `799`, `798`, `793` and `792` for them.
 
 ---
 
 ## Where things stand
 
-- **Plans run on 2026-12-17/18 since `798`: five, all one batch of three at a time, sessions started by the planner on Lutan's "please start the streams".** Every batch carried at most one migration (`0557`–`0571`). `worktree.mjs streams` prints MORE THAN ONE MIGRATION whenever a merged-but-uncleared worktree still has `migration=yes` in its brief: that is a leftover, not a fault; read the `branch` column before believing it.
-- **The current plan (top-down by epic, agreed 2026-12-18 "Yes, all nine"):** batch 1 `orgcl-bdisc` #2499, `mail-logo` #2500, `emhld-drive` #2498 — merged; batch 2 `tapvw-mask` #2502, `emhld-timer` #2503, `upsgp-nut` #2501 — merged; **batch 3 IN FLIGHT** at the time of writing: `emhld-records` (migration, expected `0572`), `acctm-reader`, `uatrf-pcscript`. Lutan first answered "can we look from top down in the priorities" to a plan that had skipped higher epics: **present the plan as an epic-by-epic walk, naming why each higher story cannot run**, then the batches.
-- **Held by Lutan:** `#blimp` (*"I am separating this out for you"*). He will supply a file of bills parsed and corrected, with vet appointments and deliveries linked by bill id. Everything waiting on the bills load (`#bphfl` t6, `#bldat`, `#9b0vq`, `#expac` t9, `#obvst`) waits on that file.
-- **Answers given 2026-12-18:** `#orgcl` clinic pairing *"yes these matches are good"*; `#bdisc` t4 **(a)**, a discount carries its own negative VAT share (built in #2499).
-- **Merges are no longer refused:** every stream since `798` merged its own PR on green.
+- **Plan in hand: 2026-12-19, a process and system day.** Brought forward by Lutan (*"can we do a day of process and system work, I note they are at the bottom of the priorities but they are growing"*), a one-day exception and not a re-ordering. Agreed *"Yes, all eight"*. Batches 1 and 2 merged; **batch 3 IN FLIGHT at the time of writing**: `wrtst-db-ci` (port 3001) and `terser-advisory` (3002), no migration. Nothing after it is planned: the next `/plan-day` goes back to the top epic.
+- **Mode: he starts each batch.** He says "please start the streams" and the planner starts them with the dials set. A start was refused once while he was on Remote Control and worked when he asked again; no cause is established.
+- **The one-migration rule bit on 2026-12-18 evening** and held: `0573`, `0574`+`0575`, `0576`, one stream each.
+- **Deferred by Lutan:** `#regst` (*"fix the label saving first, regional settings can wait"*).
+- **Answers given 2026-12-18/19, all on their items:** `#wsadd` t6 *relax*; `#emhld` t8 videos stay greyed; `#bphfl` t15, offer "remember this name" only to a `suppliers.directory` holder; `#pistb` t5, USB stick and iOS password manager (t7 is his hands).
+- **He wants a question to stand on its own:** plain English, with its context, one at a time, no bare ids.
 
-## Streams covered (merged, planned, since `798`)
+## Streams covered (merged, planned, since `799`): seventeen
 
-sec-prod-checks (#2456), 00e3u-tax-pack (#2457), pjdat-date-field (#2458), trord-translations (#2459), upsfl-test-races (#2460), bdsln-retire-cols (#2461), rsvfn-list (#2462), rxcap-schema (#2463), evart-artwork (#2464), rxcap-forecast (#2465), uatrf-shelter-id (#2466), rxcap-app (#2467), docs-fixes (#2468), rxcap-exceptions (#2469), emhld-schema (#2471), trxpy-skipped (#2472), emhld-email (#2473), drive-links (#2474), rqoth-prove (#2475), check-fixes (#2476), orgcl-schema (#2477), wsadd-terms (#2478/#2480), emhld-inapp (#2479), orgcl-switch (#2481), rmaud-attach (#2482), emhld-drain (#2483), uatrf-runbook (#2484), lgcch-proxy (#2489), orgcl-isvet (#2490), orgcl-vetcost (#2491), rqoth-schema (#2492), emhld-banner (#2493), fpnav-levels (#2494), uatrf-resume (#2495), rqoth-guard (#2496), rqoth-request (#2497), emhld-drive (#2498), orgcl-bdisc (#2499), mail-logo (#2500), upsgp-nut (#2501), tapvw-mask (#2502), emhld-timer (#2503).
+acctm-reader (#2504), uatrf-pcscript (#2506), emhld-records (#2507); emhld-uploads (#2508/#2509), lblsh-labels (#2510), bphfl-payees (#2511), pistb-env-copy (#2513), bphfl-slip-queue (#2514/#2516), wsadd-relax-rules (#2515), lblsh-label-save (#2517), bphfl-slip-email (#2518); backlog-blocked (#2519), test-plan-rules (#2520), clinic-upload-date (#2521), test-alerts (#2522/#2525), wrtst-lib-tests (#2523), bkfmt-guard (#2524).
 
-**Forty-two streams, far past nine: this edition is badly overdue**, because several plans ran in one chat without stopping to write it. **The counter restarts at 0**; batch 3's three count toward the next edition. Not counted: #2470 `signin-landing` (unplanned, `effort=medium`, no band), #2485/#2486/#2488 (release 0.58.0), #2455 (handover). Whether every one of #2456–#2474 was planned is read from their briefed `band=`; all carry one.
+Not counted: lblsh-writers-check (#2512, a follow-up by the lblsh-labels session, `rescoped=yes`), #2505 (handover). **The counter restarts at 0; today's batch 3 counts toward the next edition.** `.plan-day.md` had said 8 of 9 because it left out the first three above.
 
-## Measured (all `sonnet-5-5/low`, read 2026-12-18 from the `stream-usage:` comments)
+## Measured (all `sonnet-5-5/low`, from the `stream-usage:` comments)
 
-**Floor (`tokens − messages`): 104.1k to 112.9k** across 39 read; most sit at 109–111k. Down at the bottom on `798`'s 107.8k, flat at the top.
+**Floor (`tokens − messages`): 110.0k to 111.4k** across 16 read, tight against `799`'s 104.1–112.9k.
 
-**Out of the readings:** uatrf-runbook (`rescoped=yes`, `finished=blocked`: built option (b) before Lutan answered), fpnav-levels and mail-logo (`rescoped=yes`), signin-landing (no band).
+**13 of 15 in band.** Over: lblsh-labels 195 (145–190). Under: uatrf-pcscript 172 (180–250). **Unmeasured:** emhld-uploads and bphfl-payees wrote `unmeasured`, not `toolfailed`, so why is not known. Out of the readings: lblsh-writers-check (`rescoped=yes`, no band).
 
-**18 in band, 18 over, 3 under.** Two rows overran almost every time and should move:
+**The `799` proposal was half right.** Schema with code held up (emhld-records 265, bphfl-slip-queue 245) and is now **190–265k** in the skill. Quick win at 170–200k did not: five readings since ran 158–174k. It is now **150–200k**, which covers both sets. The scale table's floor row was also from November and is now current.
 
-| Row | Overran | Readings |
-|---|---|---|
-| Quick win, 143–170k | 5 of 6 | rsvfn 198, check-fixes 198, docs-fixes 177, trxpy 177, uatrf-shelter-id 217 (146–175); only lgcch-proxy 153 inside |
-| Schema PR with code, 160–185k | 6 of 6 | orgcl-schema 249, emhld-schema 236, orgcl-isvet 208, rxcap-schema 199, rxcap-forecast 185 (edge), orgcl-bdisc 214 (160–200) |
+## Done this time, so do not redo
 
-**Proposal, not yet applied to the skill:** quick win **170–200k**, schema with code **190–250k**. The floor did not move enough to explain it; these rows were priced from older readings. Under: emhld-drain 211 (230–290), uatrf-resume 181 (200–270), rqoth-schema 176 (230–285) — all schema halves handed a specification, which is the discount the skill already names.
+- Findings left in PR bodies and in `799` are filed: new items `#dtval`, `#tstbd`, `#jnreq`; tasks `#bphfl` t17, `#lblsh` t6, `#pistb` t8, `#uatrf` t15; `#bdsln` t16 ticked as moot; `#wsadd`'s stale mirror wording marked superseded.
+- Backlog page rebuilt from `c328bb5f0`.
+- **`backlog-names.json` keeps about 270 names of finished items.** That is how it is kept, not a fault; the check reads open items only.
 
-## Found, not yet filed by the planner
+## Found, deliberately not filed
 
-- `#rqoth`: the waiting count (System status, My tasks) does not include join requests (spec item 5); no manual topic for asking to join; the throwaway `test-shelter-2` admin on dev cannot be removed (rows reference it). Dismiss and the third-shelter case were not driven.
-- `#emhld`: test and UAT Workers were not checked for the four platform Drive keys (`wrangler secret list`); test and UAT would file into production's platform folder.
-- `#mail-logo` (#2500): the Send Email binding shows an inline image only when given raw bytes, not a base64 string — cause unknown; release mail now links its logo. No production release mail has shown it yet. `#lgcch` t4 not measured (needs two Gmail addresses).
-- `#upsgp` (#2501): the Pi is **not** shown to be protected; t2 is three options for Lutan; `scripts/pi/ups-prove-upsmon.sh` is unrun; `upsmon.conf` is root-only and unread.
-- `#tapvw` t3/t4 wait on one-letter answers (recommendation: keep every field; (a) keep answering for non-public residents).
-- `#uatrf`: `shelters.drive_root_folder_id` on UAT still carries production's id (#2484).
+- `bphfl-payees`: dev still holds the first draft of `0573`'s read policy (harmless extra OR terms naming keys that no longer exist); production gets the corrected file.
+- `wrtst-lib-tests`: clinic visit and bill void were not driven, only unit tested; `#wrtst` t4 (browser paths) is the place for them.
+- `backlog-blocked`: the page's `lutan` filter still shows blocked rows.
+- `mail-logo` (`799`): the inline image needing raw bytes has no known cause; release mail links its logo instead, so nothing waits on it.
 
 ## Owed by the planner
 
-- **Production migrations owed before the next deploy: `0566`–`0571`** (read `--status --env production` 2026-12-18: 6 pending), plus `0572` once batch 3 merges. **`0570` must precede the app**: the bill form now sends a negative discount VAT the old constraint refuses.
-- Checked 2026-12-18 and done: `tapvw-text-mask` on production (NOT MASKED, 0 of 312 private_only, so nothing leaked); `role-keys-shared` (only `admin`, decided by `is_admin`); `count-old-bill-rows` (tables already dropped on production and UAT, so `#bdsln` t16 is moot — tick it).
-- Re-run `tapvw-text-mask` after `0571` reaches production: it should read MASKED.
-- Clear the merged worktrees (batches 1–2 of this plan and earlier; `visit-docs-loader` is HELD), file the findings above, republish the backlog page, rewrite `.plan-day.md` (stale since the 17th).
-- Propose the two band changes above to the skill in its own PR.
+- **Production migrations before the next deploy: `0566`–`0576`, eleven pending** (read `--status --env production` 2026-12-19). `0570` must precede the app. Afterwards run `label-writers-can-run` and `tapvw-text-mask` with `--env production`: the second should read MASKED.
+- **`#mdryr` t4** with them: `apply-migrations.mjs --backfill-checksums`, on UAT and production. Production reports 519 rows without one.
+- When batch 3 merges: read its two usage comments, clear its folders, file its findings, rebuild the page.
+- Finished worktrees whose sessions are still open cannot be cleared until those sessions close: `test-alerts`, `wrtst-lib-tests`, `bkfmt-guard`, and `visit-docs-loader` (#2414).

@@ -450,9 +450,9 @@ never a figure.
 
 | scale | band |
 |---|---|
-| Floor, before any work | **~87.2–91.6k, measured 2026-11-21 (seven planned streams, one complete day)** — exact repeats recur across days, briefs, dials, schema and app work: record the range and the repeats, **offer no cause**; re-measure, never carry forward |
+| Floor, before any work | **~110.0–111.4k, measured 2026-12-19 (sixteen streams; 104.1–112.9k the day before; ~87.2–91.6k on 2026-11-21)** — exact repeats recur across days, briefs, dials, schema and app work: record the range and the repeats, **offer no cause**; re-measure, never carry forward |
 | **Ordinary well-briefed stream — the default** | **146–175k** |
-| Quick win (1–3 files, answer already on the item) | 143–170k (bottom raised 2026-11-18, see reference.md) |
+| Quick win (1–3 files, answer already on the item) | 150–200k (2026-12-19: 5 of 6 overran 143–170k in handover 799, the next five ran 158–174k) |
 | Routing into surfaces that already exist | 120–165k |
 | Schema PR, single file | 140–155k |
 | Schema PR, nothing left to discover (`src/` forbidden, columns handed over) | 143–165k (raised 2026-11-18, see reference.md) |
@@ -460,7 +460,7 @@ never a figure.
 | **An AUDIT or REPORT over a wide but shallow surface** | **145–190k** — the length of the list does not move this |
 | Wording that must be SEEN ON SCREEN in two languages and chased through other documents | 150–195k |
 | Replacing an existing screen | 155–200k |
-| Schema PR with code: a view/function rewrite plus a named handful of readers | 160–185k |
+| Schema PR with code: a view/function rewrite plus a named handful of readers | 190–265k (2026-12-19: 6 of 6 overran 160–185k, then 245k and 265k) |
 | Medium (5–15 files, browser checks, both dictionaries) | 170–290k |
 | Reads very widely and edits many call sites | 185–250k |
 | **Creates one new surface people submit data through** | **200–270k** |

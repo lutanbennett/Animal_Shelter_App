@@ -72,6 +72,8 @@ Each one is paid for by a real fault, named so nobody argues with it.
 
 1. The five checkers, from the backlog worktree:
    `check-backlog-ids`, `-titles`, `-waiting`, `-tasks`, `-sections` — all five, every time.
+   A script that edits `docs/backlog-tasks.json` writes `JSON.stringify(t, null, 1) + "\n"` (one space);
+   `check-backlog-reformat` in the pre-commit hook refuses any other layout (`#bkfmt`).
 2. One commit per subject, **naming every item id it touches** (the commit-msg hook refuses
    a commit that changes an item its message does not name).
 3. The sync, both directions, and **prove it**: `git rev-list --count origin/main..origin/backlog`
