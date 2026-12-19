@@ -358,5 +358,6 @@
   "rsslo": "Residents page is slow",
   "hldrs": "Uploads still greyed when disconnected",
   "invfu": "Invoice number loose ends",
-  "fmspl": "Split create forms from lists"
+  "fmspl": "Split create forms from lists",
+  "slgap": "Bills from unmatched payment slips"
 }
