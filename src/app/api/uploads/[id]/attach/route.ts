@@ -87,13 +87,16 @@ async function handlePost(request: Request, { params }: { params: Promise<{ id: 
     date = visitDate(data[0]);
   }
 
-  const { data: state } = await supabase
-    .from("resident_current_state")
-    .select("is_deceased")
-    .eq("resident_id", resident.id)
-    .limit(1)
-    .returns<{ is_deceased: boolean }[]>();
-  if (state?.[0]?.is_deceased) return NextResponse.json({ error: t.uploads.errors.residentDied }, { status: 409 });
+  // A late blood test report goes on a closed record (0577, #nodoc t40); the rest of the closed record stays locked.
+  if (!isBlood) {
+    const { data: state } = await supabase
+      .from("resident_current_state")
+      .select("is_deceased")
+      .eq("resident_id", resident.id)
+      .limit(1)
+      .returns<{ is_deceased: boolean }[]>();
+    if (state?.[0]?.is_deceased) return NextResponse.json({ error: t.uploads.errors.residentDied }, { status: 409 });
+  }
 
   const drive = getDriveClient();
   const target = isBlood

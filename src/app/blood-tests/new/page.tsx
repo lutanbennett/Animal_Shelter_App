@@ -59,7 +59,7 @@ export default async function NewBloodTestPage(
     if (up?.[0]) stagedUpload = { id: up[0].id, fileName: up[0].file_name };
   }
 
-  const [residentResult, clinicVisitsResult, stateResult, typesResult] = await Promise.all([
+  const [residentResult, clinicVisitsResult, typesResult] = await Promise.all([
     supabase
       .from("residents")
       .select("id, name, thai_name")
@@ -73,12 +73,6 @@ export default async function NewBloodTestPage(
       .eq("resident_id", residentId)
       .order("appointment_date", { ascending: false })
       .returns<ClinicVisitOption[]>(),
-    supabase
-      .from("resident_current_state")
-      .select("is_deceased")
-      .eq("resident_id", residentId)
-      .limit(1)
-      .returns<{ is_deceased: boolean }[]>(),
     supabase
       .from("blood_test_types")
       .select("id, name, labels")
@@ -101,9 +95,6 @@ export default async function NewBloodTestPage(
   const displayName = resident.thai_name
     ? `${resident.name} (${resident.thai_name})`
     : resident.name;
-
-  // A dead resident can still be given a blood test whose result arrived late: 0320 permits that one INSERT (and nothing else).
-  const closedRecord = stateResult.data?.[0]?.is_deceased ?? false;
 
   const clinicVisits = clinicVisitsResult.data ?? [];
 
@@ -136,8 +127,7 @@ export default async function NewBloodTestPage(
       <BloodTestForm
         residentId={residentId}
         residentDisplayName={displayName}
-        closedRecord={closedRecord}
-        stagedUpload={closedRecord ? null : stagedUpload}
+        stagedUpload={stagedUpload}
         bloodTestTypes={(typesResult.data ?? []).map(({ labels, ...type }) => ({
           ...type,
           name: labelOr(labels, "name", locale, type.name),

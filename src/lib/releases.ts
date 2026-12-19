@@ -76,6 +76,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "A lab report for a blood test can now be attached at any time, including for a resident who has died, when you add the result and afterwards. Before, a report that arrived a week late had nowhere to go.", cards: ["medical_records"] },
   "A request to join a shelter, from someone who works at another one, now counts with the other access requests on System status and as the Review access requests task on My tasks, so it no longer waits unseen. Only how many and since when are shown; who is asking stays on Security. The manual has a new topic on asking to join.",
   { text: "When you attach a payment slip to a bill, a person who can edit Suppliers is now offered to remember the slip\u2019s payee name for that bill\u2019s supplier, so the name is known next time. An emailed slip arrives with no payee, so a box to type it appears on the slip. Attaching never depends on remembering the name.", cards: ["bills", "suppliers"] },
   "Adding a doctor\u2019s report to a clinic visit no longer asks for a report date. The report is filed under the date of the visit itself.",
