@@ -5,7 +5,7 @@
 // trigger skips it, or the primary key refuses it) and is answered as done, so it takes no second place.
 // docs/decisions/2026-11-01-desexing-anon-id.md.
 
-import { createClient as createSupabaseClient } from "@supabase/supabase-js";
+import { createPublicFormClient } from "@/lib/supabase/public-client";
 import { databaseFailure, runAction, type ActionRefusal, type ActionResult } from "@/lib/action-result";
 import { getT } from "@/lib/i18n/get-t";
 import { hiddenPagesOf, isPageHidden } from "@/lib/public-pages";
@@ -30,11 +30,8 @@ export async function signUpForDrive(fields: SignupFields, requestId: string): P
     const checked = checkSignup(fields);
     if (!checked.ok) return refuse(t.desexing.errors[checked.problem]);
 
-    const anon = createSupabaseClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-      { auth: { autoRefreshToken: false, persistSession: false } },
-    );
+    const anon = await createPublicFormClient();
+    if (!anon) return refuse(t.common.somethingWentWrong("desexing.signup"));
     // While Desexing drives is hidden (the page, or its Services section) the page shows Not found;
     // the form's action is reachable on its own, so it refuses too. A failed read is not "shown".
     const site = await loadSiteContent(anon);
