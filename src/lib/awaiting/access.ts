@@ -1,17 +1,14 @@
 import { can, type Permissions } from "@/lib/permissions/can";
+import { canOpen, routeFor } from "@/lib/permissions/routes";
 
 /**
- * The cards that READ each marked record type (#nodoc t45). The view `records_awaiting_document` is security_invoker, so
- * the database already shows a login only the rows its cards read; this decides who is offered the page, and which
- * button a row gets. Never a role.
+ * Whether this login is offered the page: the route registry entry for /awaiting-documents, the same list the page guard reads
+ * (requireRoute), so the two cannot disagree (#nodoc t47). The view `records_awaiting_document` is security_invoker, so the
+ * database shows a login only the rows its cards read. Never a role.
  */
 export function canOpenAwaiting(perms: Permissions | null | undefined): boolean {
-  return (
-    can(perms, "bills.all") ||
-    can(perms, "medical.blood_tests", "read") ||
-    can(perms, "medical.visits", "read") ||
-    can(perms, "resident.record", "read")
-  );
+  const route = routeFor("/awaiting-documents");
+  return !!route && canOpen(perms, route);
 }
 
 export const AWAITING_TYPES = ["bill_typed", "bill_delivery", "bill_maintenance", "blood_test", "clinic_visit", "resident_photo"] as const;

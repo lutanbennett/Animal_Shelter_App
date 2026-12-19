@@ -32,6 +32,11 @@ export type RouteEntry = {
   /** A second yes/no activity that opens the page as well (either is enough); see requireAnyPermission. */
   alsoActivity?: ActivityKey;
   /**
+   * Any number of further activities that open the page as well, each at its own level (either is enough). The page guards
+   * with requireRoute(path), which reads this entry, so the guard and the entry cannot disagree.
+   */
+  anyOf?: readonly { activity: ActivityKey; level?: Level }[];
+  /**
    * Activities needed as well as `activity`, for a page whose reads cross areas: each group needs at
    * least one of its activities, at Read. Admin passes through can().
    */
@@ -697,6 +702,22 @@ export const ROUTES: readonly RouteEntry[] = [
     menu: false,
   },
   {
+    // The list of records saved without their file (#nodoc t45, t47). Opens for a login whose cards read any of the six marked
+    // types; the page guards with requireRoute, so this list is the one list. Under Operations: it is daily follow-up work.
+    path: "/awaiting-documents",
+    activity: "bills.all",
+    anyOf: [
+      { activity: "medical.blood_tests", level: "read" },
+      { activity: "medical.visits", level: "read" },
+      { activity: "resident.record", level: "read" },
+    ],
+    icon: FileText,
+    label: (t) => t.awaitingDocs.title,
+    device: "any",
+    menu: false,
+    section: "operations",
+  },
+  {
     // The one bill screen (#bdsln): enter and list every bill, on the Bills activity.
     path: "/bills/list",
     activity: "bills.all",
@@ -801,6 +822,7 @@ export function canOpen(perms: Permissions | null | undefined, route: RouteEntry
   if (route.adminOnly || !route.activity) return !!perms?.isAdmin;
   if (route.requiresAlso && !route.requiresAlso.every((any) => any.some((a) => can(perms, a as LevelKey, "read")))) return false;
   if (route.alsoActivity && can(perms, route.alsoActivity as LevelKey)) return true;
+  if (route.anyOf?.some((o) => can(perms, o.activity as LevelKey, o.level))) return true;
   return can(perms, route.activity as LevelKey, route.level);
 }
 

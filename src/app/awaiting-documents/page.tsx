@@ -1,12 +1,9 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
-import { refuseFor } from "@/lib/auth/require-role";
-import { loadPermissions } from "@/lib/permissions/load";
+import { requireRoute } from "@/lib/permissions/require";
 import { getT } from "@/lib/i18n/get-t";
 import { formatBahtExact, formatDate } from "@/lib/format";
 import { AwaitingFilters } from "@/components/AwaitingFilters";
-import { AWAITING_TYPES, PAGE_SIZE, addLinkFor, canOpenAwaiting, likeTerm, readFilter, type AwaitingRow } from "@/lib/awaiting/access";
+import { AWAITING_TYPES, PAGE_SIZE, addLinkFor, likeTerm, readFilter, type AwaitingRow } from "@/lib/awaiting/access";
 
 export const dynamic = "force-dynamic";
 
@@ -17,11 +14,7 @@ export const dynamic = "force-dynamic";
  * A row the login can read but not act on is drawn with no button.
  */
 export default async function AwaitingDocumentsPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
-  const perms = await loadPermissions();
-  if (!perms || !canOpenAwaiting(perms)) refuseFor(perms);
+  const { supabase, perms } = await requireRoute("/awaiting-documents");
 
   const { t, locale } = await getT();
   const a = t.awaitingDocs;

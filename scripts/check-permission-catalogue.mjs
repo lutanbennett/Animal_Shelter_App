@@ -182,6 +182,11 @@ for (const r of ROUTES) {
   const text = readFileSync(page, "utf8");
   // No registry level means Edit, which a page may now state outright (2026-11-06) instead of taking the default.
   const level = r.level ? `,\\s*"${r.level}"` : `(?:,\\s*"edit")?`;
+  if (r.anyOf) {
+    // Several activities open the page: it must guard with requireRoute(path), which reads this very entry.
+    eq(`E ${r.path} guards with requireRoute("${r.path}")`, text.includes(`requireRoute("${r.path}")`), true);
+    continue;
+  }
   if (r.alsoActivity) {
     // Two activities open the page: it must guard with requireAnyPermission naming both.
     const named = /requireAnyPermission\(\s*\[([^\]]*)\]/.exec(text)?.[1] ?? "";
@@ -383,8 +388,6 @@ const PINNED = {
   // save and the photo) and translations.manage (the panels), each its own action's activity.
   "/admin/website/pages/[slug]": { guards: ['requirePermission("website.content", "read")'], decides: ["website.content", "translations.manage", "website.propose", "website.content:read"] },
   "/bills": { guards: ["if (!canUseBills(perms)) refuseFor(perms)"], decides: ["bills.all", "suppliers.directory"] },
-  // #nodoc t45: the one list of records awaiting their document. Opens for a login whose cards read at least one of the six marked types (canOpenAwaiting); the view is security_invoker, so each row is its own card's.
-  "/awaiting-documents": { guards: ["if (!perms || !canOpenAwaiting(perms)) refuseFor(perms)"], decides: [] },
 };
 
 // EXEMPT: no permission guard, and the reason none is needed. `public: true` is also checked
