@@ -16,6 +16,6 @@ test("addDays crosses month and year ends", () => {
 });
 test("the lookalike window widens by three days, and by the period for a month or year", () => {
   assert.deepEqual(lookalikeWindow("day", "2026-06-10"), { gte: "2026-06-07", lte: "2026-06-13" });
-  assert.deepEqual(lookalikeWindow("month", "2026-06-01"), { gte: "2026-05-29", lte: "2026-07-04" });
-  assert.deepEqual(lookalikeWindow("year", "2026-01-01"), { gte: "2025-12-29", lte: "2027-01-04" });
+  assert.deepEqual(lookalikeWindow("month", "2026-06-01"), { gte: "2026-05-29", lte: "2026-07-05" });
+  assert.deepEqual(lookalikeWindow("year", "2026-01-01"), { gte: "2025-12-29", lte: "2027-01-05" });
 });

@@ -2910,9 +2910,9 @@
   {
    "id": "t2",
    "text": "Pull the judgement out of the server actions that handle money and medical records, into src/lib where the test pattern already is",
-   "state": "buildable",
    "since": "2026-12-16",
-   "detail": "THE RISKY PART OF A SERVER ACTION IS RARELY THE DATABASE CALL - it is the decision around it: which permission it asks, what it computes, how it reconciles. Moved into src/lib that is testable with EXACTLY the pattern the 22 src/lib test files already use, so no new tooling and no mocking of Supabase (a mocked database gives tests that pass while the real thing breaks). DO NOT ATTEMPT ALL 106 ACTION FILES: pick the ones handling money and medical records, which is where a silent wrong write costs the most - bills, clinic visits, blood tests, residents. Name the files chosen and why, so the next pass knows what was deliberately left."
+   "detail": "THE RISKY PART OF A SERVER ACTION IS RARELY THE DATABASE CALL - it is the decision around it: which permission it asks, what it computes, how it reconciles. Moved into src/lib that is testable with EXACTLY the pattern the 22 src/lib test files already use, so no new tooling and no mocking of Supabase (a mocked database gives tests that pass while the real thing breaks). DO NOT ATTEMPT ALL 106 ACTION FILES: pick the ones handling money and medical records, which is where a silent wrong write costs the most - bills, clinic visits, blood tests, residents. Name the files chosen and why, so the next pass knows what was deliberately left.",
+   "done": "2026-12-19"
   },
   {
    "id": "t3",
