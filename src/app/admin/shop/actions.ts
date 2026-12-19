@@ -95,6 +95,19 @@ export async function saveShopLink(_state: ShopSaved | undefined, formData: Form
       return { ok: true, success: t.common.saved };
     }
 
+    // A shop with no picture does not sell (Lutan, 2026-12-19): a NEW shop needs its photo, sent with the form and stored
+    // before the row is written. A Friend's picture is its logo, so a Friend is never asked for one.
+    let photoId: string | null = null;
+    if (!isFriend) {
+      const file = formData.get("file");
+      if (!(file instanceof File) || file.size === 0) return refuse(m.errors.photoRequired);
+      try {
+        photoId = await uploadShopPhoto(file, t);
+      } catch (err) {
+        return refuse(await driveErrorMessage(err, t.admin.website.errors.uploadFailed));
+      }
+    }
+
     const { data: last, error: readError } = await supabase
       .from("shop_links")
       .select("sort_order")
@@ -108,8 +121,11 @@ export async function saveShopLink(_state: ShopSaved | undefined, formData: Form
       const { error } = await supabase.from("shop_links").insert({ ...row, friend_id: friendId, sort_order });
       if (error) return refuse(error.code === "23505" ? m.errors.friendTaken : error.message);
     } else {
-      const { error } = await supabase.from("shop_links").insert({ ...row, title, sort_order });
-      if (error) return refuse(error.message);
+      const { error } = await supabase.from("shop_links").insert({ ...row, title, sort_order, photo_drive_file_id: photoId });
+      if (error) {
+        if (photoId) await trashShopPhoto(photoId);
+        return refuse(error.message);
+      }
     }
     revalidateShop();
     return { ok: true, success: m.addedNamed(isFriend ? m.friendPick : title) };
@@ -122,6 +138,11 @@ export async function setShopLinkShown(id: string, shown: boolean, requestId: st
   const supabase = await createClient();
   return runWriteAction("shop.setShown", write(t), { id: requestId, action: "shop.setShown", db: supabase }, async () => {
     if (!(await allowed())) return refuse(t.shop.manage.noPermission);
+    if (shown) {
+      // Turning an entry ON needs its photo; a Friend's picture is its logo, so a Friend is exempt. Hiding never needs one.
+      const { data: cur } = await supabase.from("shop_links").select("friend_id, photo_drive_file_id").eq("id", id).limit(1).returns<{ friend_id: string | null; photo_drive_file_id: string | null }[]>();
+      if (cur?.length && !cur[0].friend_id && !cur[0].photo_drive_file_id) return refuse(t.shop.manage.errors.photoRequired);
+    }
     const { data, error } = await supabase
       .from("shop_links")
       .update({ shown })
@@ -222,10 +243,12 @@ export async function removeShopPhoto(id: string, requestId: string): Promise<Ac
     if (!(await allowed())) return refuse(t.shop.manage.noPermission);
     const { data: current } = await supabase
       .from("shop_links")
-      .select("photo_drive_file_id")
+      .select("photo_drive_file_id, shown")
       .eq("id", id)
       .limit(1)
-      .returns<{ photo_drive_file_id: string | null }[]>();
+      .returns<{ photo_drive_file_id: string | null; shown: boolean }[]>();
+    // The last photo cannot come off an entry that is on the page.
+    if (current?.[0]?.shown) return refuse(t.shop.manage.errors.lastPhoto);
     const { error } = await supabase.from("shop_links").update({ photo_drive_file_id: null }).eq("id", id);
     if (error) return refuse(error.message);
     const photo = current?.[0]?.photo_drive_file_id;

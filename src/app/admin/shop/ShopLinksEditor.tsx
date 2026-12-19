@@ -161,9 +161,14 @@ function EntryForm({ row, friends }: { row: ShopLinkRow | null; friends?: Friend
   // useWriteForm, not useKeptForm: this save is wrapped (Pi failover (D)).
   const [state, onSubmit, pending] = useWriteForm(saveShopLink, undefined);
   const isFriend = !!friends || !!row?.friend_id;
+  const storage = usePhotoStorage();
+  // A NEW shop needs a photo, so with no photo storage its form cannot be completed: disable it and say why (#nodoc t3).
+  const needsStorage = !row && !isFriend;
 
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-3">
+      <fieldset disabled={needsStorage && !storage.usable} className="flex flex-col gap-3">
+      {needsStorage && <PhotoStorageNotice />}
       {row && <input type="hidden" name="id" value={row.id} />}
       {friends && (
         <label className="flex max-w-sm flex-col gap-1 text-sm font-medium text-muted">
@@ -199,6 +204,13 @@ function EntryForm({ row, friends }: { row: ShopLinkRow | null; friends?: Friend
         {m.price}
         <input name="price_hint" defaultValue={row?.price_hint ?? ""} className={inputClass} />
       </label>
+      {needsStorage && (
+        <label className="flex flex-col gap-1 text-sm font-medium text-muted">
+          {m.photoNewLabel}
+          <input name="file" type="file" accept="image/*" required className="text-sm text-foreground" />
+        </label>
+      )}
+      {row && !isFriend && !row.photo_drive_file_id && <p className="text-sm text-muted">{m.photoMissingNote}</p>}
       <div className="flex flex-wrap items-center gap-3">
         <ActionButton type="submit" variant="primary" icon={row ? ACTION_ICONS.save : ACTION_ICONS.add} disabled={pending}>
           {row ? m.save : m.add}
@@ -206,6 +218,7 @@ function EntryForm({ row, friends }: { row: ShopLinkRow | null; friends?: Friend
         {state && !state.ok && <p className="text-sm text-danger">{state.error}</p>}
         {state && state.ok && <p className="text-sm text-success">{state.success}</p>}
       </div>
+      </fieldset>
     </form>
   );
 }
