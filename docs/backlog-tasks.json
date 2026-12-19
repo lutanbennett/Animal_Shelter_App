@@ -3028,8 +3028,7 @@
   },
   {
    "id": "t4",
-   "state": "buildable",
-   "since": "2026-12-19",
+   "done": "2026-12-19",
    "text": "Drop the leftover clinic_id_map table, with its loader load-clinic-pairing.mjs, its UAT refresh plan entry and its registry record",
    "detail": "Found by PR #2532: a one-off mapping table that holds contact details. Needs its own migration; confirm nothing still reads it first."
   },
