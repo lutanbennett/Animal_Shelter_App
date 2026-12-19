@@ -549,6 +549,8 @@ documents in this repository — this one included, until 2026-10-23 — describ
 as "typecheck, lint, build", which is three of four and invites a release manager
 to paste a closing line they did not actually read. Read all four numbers.
 
+**Before the cut, ask whether any plan in the range stopped being written** (#tpres, 2026-12-19): `node scripts/check-test-plan.mjs --base <previous cut> --finished --except docs/test-plans/cut-release-<version>.md`. CI never passes `--finished`, so a plan in progress still passes there; this asks the same question once the work is over, and exits 1 on a plan still holding the template's `Result:` placeholder or an unsigned line. Fix it, or write a line saying why it was never completed. Do not make CI fail on it.
+
 **Validate the cut plan with `node scripts/check-test-plan.mjs --base origin/main`,
 the way CI runs it, and know the two things it catches every time:**
 

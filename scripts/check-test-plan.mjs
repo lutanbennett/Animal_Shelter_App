@@ -314,8 +314,16 @@ const missingMigrations = [];
 for (const file of changed) {
   const text = readFileSync(file, "utf8");
   const lines = text.split(/\r?\n/);
-  for (const m of new Set(text.match(/\b\d{4}_[a-z0-9_]+\.sql\b/g) ?? [])) {
-    if (!existsSync("supabase/migrations/" + m)) missingMigrations.push(`${file} names ${m}, which is not in supabase/migrations/`);
+  // A name is exempt when its own line says the file is deliberately not in the repo (a fictional
+  // fixture a test describes, or a harness whose output is pasted instead), so the warning can go
+  // quiet once the plan is right (#tpsql; docs/decisions/2026-12-19-test-plan-finished-and-sql-names.md).
+  const sqlNames = new Set();
+  for (const l of lines) {
+    if (/not committed|never committed|fictional|illustrative|made-up/i.test(l)) continue;
+    for (const m of l.match(/\b\d{4}_[a-z0-9_]+\.sql\b/g) ?? []) sqlNames.add(m);
+  }
+  for (const m of sqlNames) {
+    if (!existsSync("supabase/migrations/" + m) && !existsSync("supabase/harness/" + m)) missingMigrations.push(`${file} names ${m}, which is in neither supabase/migrations/ nor supabase/harness/`);
   }
 
   if (RELEASE_MARKERS.some((m) => m.test(text))) {
@@ -643,6 +651,21 @@ const unfinishedNote = unfinished.length
   ? "\nStill being written (not a defect — the plan is filled in as the work proceeds):\n" +
     unfinished.map((u) => `  ${u}`).join("\n")
   : "";
+
+// --finished (#tpres, 2026-12-19) is asked at RELEASE time of plans that must be done, not in flight.
+// CI never passes it, so a plan still being written keeps passing. A plan still holding the
+// template's placeholder or an unsigned line is reported as stopped and exits 1. `--except <file>`
+// (repeatable) skips the cut's own plan, which is legitimately unfinished until the cut merges.
+if (args.includes("--finished")) {
+  const skip = args.flatMap((x, i) => (x === "--except" ? [args[i + 1]] : []));
+  const stopped = unfinished.filter((u) => !skip.some((f) => u.startsWith(f)));
+  if (stopped.length) {
+    console.error(`check-test-plan --finished: ${stopped.length} line(s) in plans that were never completed:`);
+    for (const u of stopped) console.error(`  ${u}`);
+    console.error("Finish the plan, or write a line saying why it never was (docs/decisions/2026-12-19-test-plan-finished-and-sql-names.md).");
+    process.exit(1);
+  }
+}
 
 if (problems.length) {
   console.error(

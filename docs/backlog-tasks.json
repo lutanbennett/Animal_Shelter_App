@@ -1802,42 +1802,6 @@
    "detail": "Retiring the account forces this, which is the point: #gcln7 is parked on purpose, and closing an account around a live OAuth client is not the same as deciding about it. The client has a valid secret, nobody monitors it, and no environment points at it - so deleting it is the clean end, and keeping it needs a reason written down. blockedBy the question above, because what the project holds decides whether this is a deletion or an account transfer. UNBLOCKED 2026-12-17: t2 is answered - the project holds four OAuth clients and nothing else, so this is a deletion question, not an account transfer. Note that the three sign-in clients are provably dead (every environment signs in through the CooperJaidee project, measured 2026-12-17); the fourth, Lanna Care Drive Access, is LIVE and is handled by t4, not here."
   }
  ],
- "tpsql": [
-  {
-   "id": "t1",
-   "text": "Decide the rule: commit the harness .sql beside the plan, or paste its output and stop citing a file",
-   "state": "buildable",
-   "since": "2026-12-12"
-  },
-  {
-   "id": "t2",
-   "text": "Apply it to the three named plans - bills-edit-schema, suppliers-unique-name, record-0-55-2",
-   "state": "buildable",
-   "since": "2026-12-12",
-   "blockedBy": "tpsql.t1"
-  },
-  {
-   "id": "t3",
-   "text": "Make the release warning able to go quiet once a plan is right, so it stops being noise",
-   "state": "buildable",
-   "since": "2026-12-12",
-   "blockedBy": "tpsql.t1"
-  }
- ],
- "dnsin": [
-  {
-   "id": "t1",
-   "text": "Rename since to since_commit, or add a check that refuses anything that is not a hex sha - and say in the file what the field is for",
-   "state": "buildable",
-   "since": "2026-12-12"
-  },
-  {
-   "id": "t2",
-   "text": "Grep every reader of deferred-notes-settled.json and confirm none of them compares that field as a date",
-   "state": "buildable",
-   "since": "2026-12-12"
-  }
- ],
  "lgcch": [
   {
    "id": "t1",
@@ -2565,30 +2529,6 @@
    "detail": "This decides whether the fault is live today or waiting for the second shelter that reuses a key. A counts-only read: how many distinct role keys exist on production, and how many are held by more than one shelter. Shelter keys and counts only - no people, no role names beyond the keys themselves, which are already discussed in the open. If the answer is that keys ARE already shared, say so plainly on this item: it moves the fault from latent to live and changes how soon t1 is worth doing. CHECK BUILT 2026-12-17: role-keys-shared in scripts/lib/readonly-checks.mjs (node scripts/check-production.mjs role-keys-shared); not yet run on production, so this task stays open."
   }
  ],
- "tpres": [
-  {
-   "id": "t1",
-   "text": "Decide where the question gets asked at merge or release time, without touching the in-flight behaviour",
-   "state": "buildable",
-   "since": "2026-12-13",
-   "detail": "The 2026-11-05 decision must survive intact: a plan still being written reports as such and does not fail. So the new check belongs somewhere a plan is FINISHED, not somewhere it is in progress. Two candidates, both already exist: the merge itself, and docs/release-procedure.md's by-hand step confirming every PR in the release has a completed checklist - which did not catch these eight, so say why before adding a third mechanism. Read docs/decisions/2026-11-05-test-plan-pending-and-unfinished.md first and do not reintroduce continue-on-error."
-  },
-  {
-   "id": "t2",
-   "text": "Settle the TWO planner handovers; the other six are #tpcpy's and already closed",
-   "state": "buildable",
-   "since": "2026-12-13",
-   "blockedBy": "tpres.t1",
-   "detail": "CORRECTED 2026-12-13 BEFORE ANYONE ACTED ON IT: of the eight merged plans holding the placeholder, SIX are the copied-plan family #tpcpy already found and closed (remove-test-shelters, test-shelters-audit-order, -fk-order, -roles-guard, -triggers-first, trial-key-typo). Leave those alone - re-opening them would be the phantom chase this backlog has had before. THE TWO THAT ARE THIS ITEM'S: planner-handover-792 and planner-handover-793. NOBODY SHOULD INVENT A RESULT FOR WORK THEY DID NOT WATCH - a signature that does not correspond to someone having looked is worse than none, which this project has already ruled - so the honest edit is almost certainly a line saying the plan was never completed and why, not a tick. A handover's plan is also the least consequential kind, which is worth saying plainly in whatever is written: it is bookkeeping about a document, not a test of shipped behaviour."
-  },
-  {
-   "id": "t3",
-   "text": "Define what counts before chasing 'a plan names a .sql file that was never committed'",
-   "state": "buildable",
-   "since": "2026-12-13",
-   "detail": "ANSWERED BY THE RELEASE MANAGER 2026-12-13, which is what this task asked for. THE THREE PLANS, from `check-test-plan.mjs --base eb2d4c5bd`: docs/test-plans/bill-receiving.md names 0530_bill_receiving_harness.sql; bill-review.md names 0529_bill_review_harness.sql; supplier-kinds-schema.md names 0523_supplier_kinds_harness.sql. VERIFIED HERE: none of the three is in supabase/migrations/. AND THE INSTRUMENT IS THE CHECKER, NOT A GREP - but not for the reason it was given, and the difference matters. It said the checker matches a harness-shaped name; it does not. scripts/check-test-plan.mjs:316 matches ANY migration-shaped name, /\\b\\d{4}_[a-z0-9_]+\\.sql\\b/, so 0003_c.sql, 0078_bad_sample.sql, 0999_lint_probe.sql and 9999_x.sql all match the PATTERN. WHAT NARROWS IT TO THREE IS THE SCOPE: `for (const file of changed)` - only plans in the diff it is given. So the fictional-probe plans are quiet today because they are not being changed, NOT because they could never warn. A future PR touching one of them will warn, and that will be a phantom. Say so when this is settled. IT IS ADVISORY BY DESIGN (#tpcpy, 2026-12-02): it warns, never fails, and leaves an unfinished plan untouched. THE RELEASE MANAGER'S OWN VIEW ON THE UNDERLYING QUESTION, recorded as a view and not a decision: it leans to the plan quoting what the harness proved rather than committing the harness, because committing a begin-rollback file means committing something nothing runs again while the valuable part is the assertion it carried. REPORTED BY THE RELEASE MANAGER 2026-12-13 as three plans naming harness .sql files that were never committed, fourth release running with the warning. NOT FILED AS A FAULT, BECAUSE A NAIVE TEST MASSIVELY OVERCOUNTS IT: scanning docs/test-plans/ for any .sql name absent from the repo returns about THIRTY plans, and most are plainly fine - they name deliberately fictional files to describe a test (0003_c.sql and 0003_d.sql in a numbering-collision plan, 9999_x.sql in a drift check, 0078_bad_sample.sql, 0999_lint_probe.sql). A session that 'fixed' those thirty would be chasing phantoms, which is the fault this backlog has had before. SO THE FIRST JOB IS A DEFINITION, not a count: a plan is only at fault when it claims a harness WAS RUN and names a file that should therefore exist in the repo. Ask the release manager which three it meant - it has the warning in front of it and the distinction in mind - rather than re-deriving it from a grep. THEN decide the real question underneath, which is worth more than the three: a harness is written to prove a migration against real rows and is then deleted, so a plan citing one cites something that by design does not survive. Either the harness is committed beside the migration, or the plan stops naming a file and quotes what it proved. Pick one and say so, because the warning has now run for four releases and nobody has. A SECOND LESSON FROM THE SAME DAY, AND IT IS THE SAME FAULT IN A DIFFERENT TOOL - WORTH READING BEFORE ANY COUNT ON THIS ITEM IS QUOTED. The 0.57.0 release manager made two false claims in its record, both from ONE grep that searched `.` with `--include` filters and returned NOTHING; a scoped re-run of the same question returned seven hits, and the live answer was the opposite of what was written (a function it called dead with one caller is in fact used by four of the app's mail paths). ITS OWN CONCLUSION, in its words: *a grep returning ZERO is a result to re-run from another angle before it becomes a finding.* THAT IS EXACTLY THIS TASK'S FINDING GENERALISED: here it was `check-test-plan.mjs` bare against `--base` disagreeing, there it was a filtered grep against a scoped one. A zero, an empty list and a clean run are the three answers that look like good news and are most often a tool pointed at the wrong place. Re-run before filing, and say which invocation produced the number."
-  }
- ],
  "tersr": [
   {
    "id": "t1",
@@ -2979,16 +2919,15 @@
   {
    "id": "t1",
    "text": "Every fault leaves a test: one line in section 6 of the test plan template - the cheapest change here and the highest leverage",
-   "state": "buildable",
    "since": "2026-12-16",
-   "detail": "THE WHOLE CHANGE IS A LINE IN docs/test-plan-template.md section 6, which today asks only for manual page checks. WHY IT IS CHEAP AT THE RIGHT MOMENT AND EXPENSIVE AT ANY OTHER: when a fault is fixed it has just been understood and reproduced, so writing the test costs minutes; written later it means re-deriving the whole thing from a commit message. WORD IT SO IT CANNOT BE SATISFIED BY A MANUAL CHECK, and allow an honest 'n/a: <why no test could have caught this>' - a deploy step, a Cloudflare setting, a one-off data correction - because forcing a tick invites a worthless test, which is worse than none. check-test-plan.mjs would need to accept the new line in the same shapes it already accepts (a tick, n/a with a reason, pending with a reason). START HERE: it changes what happens from now on without anyone going back over 190,000 lines."
+   "detail": "THE WHOLE CHANGE IS A LINE IN docs/test-plan-template.md section 6, which today asks only for manual page checks. WHY IT IS CHEAP AT THE RIGHT MOMENT AND EXPENSIVE AT ANY OTHER: when a fault is fixed it has just been understood and reproduced, so writing the test costs minutes; written later it means re-deriving the whole thing from a commit message. WORD IT SO IT CANNOT BE SATISFIED BY A MANUAL CHECK, and allow an honest 'n/a: <why no test could have caught this>' - a deploy step, a Cloudflare setting, a one-off data correction - because forcing a tick invites a worthless test, which is worse than none. check-test-plan.mjs would need to accept the new line in the same shapes it already accepts (a tick, n/a with a reason, pending with a reason). START HERE: it changes what happens from now on without anyone going back over 190,000 lines.",
+   "done": "2026-12-19"
   },
   {
    "id": "t2",
    "text": "Pull the judgement out of the server actions that handle money and medical records, into src/lib where the test pattern already is",
    "state": "buildable",
    "since": "2026-12-16",
-   "blockedBy": "wrtst.t1",
    "detail": "THE RISKY PART OF A SERVER ACTION IS RARELY THE DATABASE CALL - it is the decision around it: which permission it asks, what it computes, how it reconciles. Moved into src/lib that is testable with EXACTLY the pattern the 22 src/lib test files already use, so no new tooling and no mocking of Supabase (a mocked database gives tests that pass while the real thing breaks). DO NOT ATTEMPT ALL 106 ACTION FILES: pick the ones handling money and medical records, which is where a silent wrong write costs the most - bills, clinic visits, blood tests, residents. Name the files chosen and why, so the next pass knows what was deliberately left."
   },
   {
@@ -2996,7 +2935,6 @@
    "text": "Run the database harnesses on every build, not once at apply time - the money logic lives in save_bill now",
    "state": "buildable",
    "since": "2026-12-16",
-   "blockedBy": "wrtst.t1",
    "detail": "THE MECHANISM ALREADY EXISTS AND IS WASTED: migrations carry begin/rollback harnesses with raise exception assertions (CLAUDE.md describes them, 0543 has one), but they run ONCE when the migration is applied and never again, so a later change that breaks a money rule is caught by nothing. The money logic is in save_bill and its relatives (0527, 0543) - the negative-line rule, the deposit settle, the VAT reconciliation - and none of it is exercised by the test gate. Decide whether they run against dev in the gates or only in CI, and note that they need a database, so this is the one of the four that is not free to run. A harness claiming anything about shelter scoping must set request.jwt.claims with role=anon or say in its own comment that it proves nothing about anon."
   },
   {
@@ -3004,7 +2942,6 @@
    "text": "Drive three or four critical paths in a real browser on every build - sign in, save a resident, save a bill",
    "state": "buildable",
    "since": "2026-12-16",
-   "blockedBy": "wrtst.t1",
    "detail": "THE TOOLING IS ALREADY IN THE REPO AND NEEDS NO INSTALL: playwright-core is in node_modules and scripts/lib/driven-session.mjs loads a signed-in session into headless Chrome (docs/decisions/2026-11-21-driving-a-browser-proof.md). A handful of driven paths catch the class of fault no unit test sees - the button that is drawn but whose action is refused, the form that saves nothing, the page that renders empty because the shelter header was not sent. KEEP IT TO THREE OR FOUR: a browser suite that grows becomes the slowest and flakiest thing in the build and then gets switched off, which is worse than never having had it. Prove each by saving, reloading and reading the value back, not by the page loading."
   }
  ],

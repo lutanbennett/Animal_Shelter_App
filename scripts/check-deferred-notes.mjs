@@ -11,8 +11,8 @@
 // "Cut release 0.49.1", so the grep skipped it (docs/decisions/2026-11-26-instrument-accuracy.md).
 // It cannot know whether a step has closed, so it only shows. cut-release.mjs is what refuses.
 //
-// It ALSO re-reads "may owe" plans from before that range, back to the fixed `since` in
-// docs/deferred-notes-settled.json, until each plan's line is ticked or that file answers it (#dfnrg;
+// It ALSO re-reads "may owe" plans from before that range, back to the fixed commit `since_commit` in
+// docs/deferred-notes-settled.json (its since_commit), until each plan's line is ticked or that file answers it (#dfnrg;
 // docs/decisions/2026-12-08-deferred-note-reach.md).
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -42,11 +42,12 @@ export function scanRange(since, head = "HEAD") {
   const files = changed(since, head);
   // The ledger is read from the working tree: the cutter answers it before committing.
   const ledger = JSON.parse(readFileSync(join(repo, LEDGER), "utf8"));
+  if (!/^[0-9a-f]{7,40}$/i.test(String(ledger.since_commit ?? ""))) throw new Error(`${LEDGER}: since_commit must be a hex commit sha, got ${JSON.stringify(ledger.since_commit)}`);
   const inRange = new Set(files);
   const answered = new Set(Object.keys(ledger.settled ?? {}));
   const present = new Set(git("ls-tree", "-r", "--name-only", head, "--", "docs/test-plans").split("\n"));
   // A plan touched in this range is listed above, not twice.
-  const older = changed(ledger.since, since).filter((f) => present.has(f) && !inRange.has(f) && !answered.has(f));
+  const older = changed(ledger.since_commit, since).filter((f) => present.has(f) && !inRange.has(f) && !answered.has(f));
   const earlier = scanPlans(read(older, head)).candidates;
   return { files: files.length, ...scanPlans(read(files, head)), ...splitCarried(earlier, ledger) };
 }

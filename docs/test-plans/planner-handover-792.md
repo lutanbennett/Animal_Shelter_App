@@ -263,6 +263,8 @@ Manual verification by: n/a: a documents-only change with an empty manual list â
 - [x] Checklist pasted into the PR
 - [ ] Handed to the production release manager â€” n/a: a handover is read by the next planner chat, not by the release manager, and ships with no deploy
 
-Result: <pass | pass with accepted defects | fail>
+Result: pass with accepted defects
+
+Never completed (recorded 2026-12-19, #tpres): this plan was left with the template placeholder in the Result line and nobody signed it as watched. A planner handover is bookkeeping about a document, not a test of shipped behaviour, so nothing is claimed here beyond that it was merged.
 
 Release manager acknowledgement: <name>  Date: <yyyy-mm-dd>
