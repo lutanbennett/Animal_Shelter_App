@@ -7,6 +7,8 @@
 // --ingredients <alias,ingredient map.csv> (#blimp t49) also records a stock delivery for each split line the map reads unambiguously (ingredient,
 // quantity, and a figure that reproduces the line); the bill line stays the only money. Without it the load is exactly as before. The map holds
 // real description words: keep it in .local/, never commit it.
+// --visits (#blimp t34) also makes ONE completed 11:00 visit for a clinic receipt that names one animal matching one resident (or carries a resident_code
+// in the lines file, which wins), and points the bill line at it; see scripts/lib/bills-visits.mjs. Without it the load is exactly as before.
 // A shop's bill names its supplier on the header, so no account is made for it.
 // Reads <import.csv>.no-name.csv, <import.csv>.vat.csv and <import.csv>.lines.csv (the description split into lines, #blimp t27) beside the file (the converter writes both) and REFUSES to run without them or
 // when their row counts do not match the file: a load without them would join "the receipt has no name" to "nobody has looked yet".
@@ -19,6 +21,7 @@ import { wrongDatabase } from "./lib/target-db.mjs";
 import { scriptShelterId, requireShelter } from "./lib/shelter-env.mjs";
 import { readPairs } from "./lib/supplier-load.mjs";
 (await import("node:module")).register("./test-support/resolve-hooks.mjs", import.meta.url);
+const { planVisits, visitDays } = await import("./lib/bills-visits.mjs");
 const { readIngredientMap, planDeliveries } = await import("./lib/bills-deliveries.mjs");
 const { readSidecar, readLinesSidecar, planAccounts, planMeterAccounts, billEntries, linesToWrite, loadSql } = await import("./lib/bills-load.mjs");
 const { parseBillImport } = await import("../src/lib/bills/import.ts");
@@ -128,6 +131,25 @@ if (ingredientMap) {
   const held = await query(`select id, name, unit from diet_types where ${S}`);
   deliveryPlan = planDeliveries(r.good, entries, lines, ingredientMap, new Map(held.map((d) => [d.name.trim().toLowerCase(), { id: d.id, unit: d.unit }])));
 }
+let visitPlan = null;
+if (argv.includes("--visits")) {
+  const [res, died, clin, vis] = await Promise.all([
+    query(`select id, name, resident_code from residents where ${S}`),
+    query(`select ph.resident_id, (ph.start_date at time zone 'Asia/Bangkok')::date::text as died from placement_history ph join enclosures e on e.id = ph.enclosure_id join zones z on z.id = e.zone_id where ph.${S} and ph.end_date is null and z.name = 'Lifecycle' and e.name = 'Deceased'`),
+    query(`select id from suppliers where ${S} and is_clinic`),
+    query(`select resident_id, clinic_id, appointment_date from clinic_visits where ${S} and archived_at is null and status <> 'cancelled'`),
+  ]);
+  const diedOn = new Map(died.map((d) => [d.resident_id, d.died]));
+  visitPlan = planVisits({
+    good: r.good, entries, lines,
+    kindKeys: new Map(kinds.map((k) => [k.id, k.key])),
+    residents: res.map((x) => ({ id: x.id, name: x.name, code: x.resident_code, diedOn: diedOn.get(x.id) ?? null })),
+    clinics: new Set(clin.map((c) => c.id)),
+    visits: visitDays(vis),
+    today: new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10),
+  });
+  if (visitPlan.codeFailures.length) stop("a resident code in the lines file matches no resident, at row(s): " + visitPlan.codeFailures.join(", "));
+}
 const splitGood = r.good.filter((g) => lines.has(g.line));
 const utility = r.good.filter((g) => g.route === "utility");
 const counts = {
@@ -155,6 +177,7 @@ const counts = {
   splitKeptOneLineAsRemainderRow: splitGood.filter((g) => g.remainder).length,
   flaggedNoName: entries.filter((e) => e.p_bill.no_name_on_receipt).length,
   billsAlreadyInThisShelter: Number(existing),
+  ...(visitPlan ? { visitsToCreate: visitPlan.creates, visitsToAttachTo: visitPlan.attaches, vetRowsConsidered: visitPlan.considered, noVisitBecause: visitPlan.notBecause } : {}),
   ...(deliveryPlan ? { stockDeliveries: deliveryPlan.deliveries, billsWithDeliveries: deliveryPlan.billsWithDeliveries, deliveryReadingByCategory: deliveryPlan.byCategory, deliveryWouldReadIfTheIngredientWereHeld: deliveryPlan.wouldDeliverIfTheIngredientWereHeld, deliveryAmbiguousBecause: deliveryPlan.ambiguousReasons } : {}),
 };
 const blocked = plan.missing.label.length + plan.missing.supplier.length + plan.missing.location.length > 0;
@@ -166,7 +189,7 @@ if (apply) {
     // save_bill() asks who is saving, and stamps them on the bill.
     `select set_config('request.jwt.claims', json_build_object('sub', ${q(addedBy)}, 'role', 'authenticated')::text, true);`,
     ...meterAccounts.map((c) => `insert into bill_accounts (id, supplier, premises_id) values (${q(c.id)}, ${q(c.supplier)}, ${q(c.premisesId)});`),
-    loadSql(entries),
+    loadSql(entries, addedBy),
     "commit;",
   ].join("\n"));
   const [back] = await query(`select count(*)::int as bills, sum(amount) as baht, (select count(*)::int from bill_lines where ${S}) as lines, (select count(*)::int from stock_receipts where ${S} and delivery_id is not null) as receipts, (select count(*)::int from meter_readings where ${S} and bill_line_id is not null) as readings from bills where ${S} and voided_at is null`);
