@@ -3006,9 +3006,8 @@
   {
    "id": "t4",
    "text": "Deploy test from main and read the trial-expiry row there, so the old Worker stops writing failed over it.",
-   "state": "buildable",
-   "since": "2026-12-18",
-   "detail": "One manual run of the new code against the dev database recorded skipped on 2026-12-18; the deployed test Worker still has the old code and overwrites it on its next tick. node scripts/deploy.mjs --env test --plan first. Deploys to test are Claude's (2026-11-28)."
+   "detail": "One manual run of the new code against the dev database recorded skipped on 2026-12-18; the deployed test Worker still has the old code and overwrites it on its next tick. node scripts/deploy.mjs --env test --plan first. Deploys to test are Claude's (2026-11-28). DONE 2026-12-19: test Worker deployed from origin/main 7c88194ec (version 3a8e7356); trial-expiry row read back at 02:45 UTC after the deploy: skipped, fail_runs 0. The status answer build id was not read through the feed (needs STATUS_READ_TOKEN, and test.lannacare.org is served by the Pi clone, still at 88131d491, which is separate from this Worker).",
+   "done": "2026-12-19"
   },
   {
    "id": "t5",
