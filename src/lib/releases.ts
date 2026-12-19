@@ -77,6 +77,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
   "A request to join a shelter, from someone who works at another one, now counts with the other access requests on System status and as the Review access requests task on My tasks, so it no longer waits unseen. Only how many and since when are shown; who is asking stays on Security. The manual has a new topic on asking to join.",
+  { text: "When you attach a payment slip to a bill, a person who can edit Suppliers is now offered to remember the slip\u2019s payee name for that bill\u2019s supplier, so the name is known next time. An emailed slip arrives with no payee, so a box to type it appears on the slip. Attaching never depends on remembering the name.", cards: ["bills", "suppliers"] },
   "Adding a doctor\u2019s report to a clinic visit no longer asks for a report date. The report is filed under the date of the visit itself.",
   { text: "A payment slip emailed to the Bills address with the word slip (or สลิป) in the subject now arrives already marked as a slip. It still waits for a person to attach it to a bill, and Not a slip undoes a wrong guess.", cards: ["bills"] },
   { text: "On Bills, a photo can now be marked as a payment slip. A slip waits in its own list until you attach it to a bill that already exists, and a slip never makes a bill. Slips that match nothing stay listed, so you can see which receipts are still to chase.", cards: ["bills"] },
