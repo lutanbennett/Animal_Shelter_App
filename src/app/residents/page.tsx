@@ -15,14 +15,14 @@ import { DECEASED } from "@/lib/residents/status";
 import { exportFilename } from "@/lib/residents/export";
 import {
   applyFilters,
-  inListOrder,
-  listQuery,
+  listPage,
   listSource,
   resolveListView,
   STATUS_CHIPS,
   type StatusChip,
 } from "@/lib/residents/list-view";
 import { nextSort, sortParams, SORT_KEYS, type ListSort, type SortKey } from "@/lib/residents/sort";
+import { PAGE_SIZE, pageCount, pageRange, parsePage } from "@/lib/residents/paging";
 import { PlaceZoneChips } from "@/components/PlaceZoneChips";
 import { ResidentsTable, type ResidentRow } from "./ResidentsTable";
 import { ActionLink } from "@/components/ActionLink";
@@ -77,6 +77,7 @@ export default async function ResidentsPage(props: PageProps<"/residents">) {
   }
   const canRegister = chipQuery ? can(await loadPermissions(), "resident.register") : false;
 
+  const page = parsePage(searchParams.page);
   const view = await resolveListView(supabase, searchParams);
   const { sort, zones, physicalZones, enclosures, enclosuresIn, zoneIds, unallocated, enclosureId, showAll, noChip, status, chippedIds, filters } = view;
 
@@ -141,6 +142,13 @@ export default async function ResidentsPage(props: PageProps<"/residents">) {
     ]),
   ) as Record<SortKey, string>;
 
+  /** This list at another page: every filter and the sort kept. */
+  function pageHref(n: number) {
+    const base = buildHref(sort, { zones: zoneIds, q, enclosure: enclosureId, all: showAll, noChip, status, unallocated });
+    if (n <= 1) return base;
+    return base + (base.includes("?") ? "&" : "?") + `page=${n}`;
+  }
+
   const { table: listTable, idColumn } = listSource();
 
   // Counted in both modes: hidden, it is what the toggle would reveal; shown,
@@ -162,7 +170,7 @@ export default async function ResidentsPage(props: PageProps<"/residents">) {
 
   const [tagOrigin, residentsResult, deceased, statusMatches] = await Promise.all([
     getTagOrigin(),
-    listQuery(supabase, view).returns<ResidentRow[]>(),
+    listPage<ResidentRow>(supabase, view, page),
     applyFilters(deceasedCountQuery, filters),
     Promise.all(
       hiddenStatuses.map(async (s) => {
@@ -178,15 +186,18 @@ export default async function ResidentsPage(props: PageProps<"/residents">) {
     ),
   ]);
 
-  const { error } = residentsResult;
-  const residents: ResidentRow[] = inListOrder(view, residentsResult.data ?? []);
+  const { error, rows: residents, total } = residentsResult;
+  const pages = pageCount(total);
+  // A page past the end (a stale link, a filter that narrowed the list) goes to the last page, not an empty list.
+  if (!error && page > pages) redirect(pageHref(pages));
   // The download asks the server for this same list: the page's own query string, nothing re-derived.
   const exportParams = new URLSearchParams();
   for (const [key, value] of Object.entries(searchParams)) {
-    if (typeof value === "string") exportParams.set(key, value);
+    if (typeof value === "string" && key !== "page") exportParams.set(key, value);
   }
   const exportHref = `/residents/export${exportParams.size ? `?${exportParams}` : ""}`;
-  const shown = residents?.length ?? 0;
+  const shown = total;
+  const range = pageRange(page, total);
   const deceasedCount = deceased.count ?? 0;
   // Where a deceased name match is shown from: this list with the toggle on.
   const deceasedMatchesHref = toggleHref(true);
@@ -207,6 +218,7 @@ export default async function ResidentsPage(props: PageProps<"/residents">) {
         {!error && (
           <p className="text-sm text-muted">
             {t.residents.list.count(shown)}
+            {total > PAGE_SIZE && <> · {t.residents.list.pageRange(range.from, range.to, total)}</>}
             {deceasedCount > 0 && (
               <>
                 {" · "}
@@ -415,6 +427,26 @@ export default async function ResidentsPage(props: PageProps<"/residents">) {
         }}
         exportFilename={exportFilename({ ...filters, showAll, noChip }, 0)}
       />
+
+      {pages > 1 && (
+        <nav aria-label={t.residents.list.pagesLabel} className="flex flex-wrap items-center justify-between gap-3 text-sm">
+          {page > 1 ? (
+            <Link href={pageHref(page - 1)} className={toggleChip(false)}>
+              {t.residents.list.previousPage}
+            </Link>
+          ) : (
+            <span />
+          )}
+          <span className="text-muted">{t.residents.list.pageOf(page, pages)}</span>
+          {page < pages ? (
+            <Link href={pageHref(page + 1)} className={toggleChip(false)}>
+              {t.residents.list.nextPage}
+            </Link>
+          ) : (
+            <span />
+          )}
+        </nav>
+      )}
     </main>
   );
 }
