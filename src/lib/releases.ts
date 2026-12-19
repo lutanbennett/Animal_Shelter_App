@@ -76,6 +76,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "The Excel download on All bills and Utility bills now has an Invoice number column at the end, repeated on every line of a bill. A number such as 00123 is written exactly as saved; Excel may show it as 123 when you open the file, so format the column as text first if the leading zeros matter.", cards: ["bills"] },
   "The Residents list now shows 50 residents at a time, with Previous and Next at the bottom and a count of the whole list at the top, so it opens quickly however many animals there are. Sorting by Zone, Enclosure or Location puts the whole list in order, not just the page you are on, and the spreadsheet download still contains every resident that matches. Ticks are cleared when you change page.",
 ];
 

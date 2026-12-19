@@ -3153,22 +3153,6 @@
    "detail": "Not a one-line change: the shared upload hook (DeferredUploads) serves many forms whose routes cannot hold. Nothing is lost today: save the record, then add the file from its tab, which does hold."
   }
  ],
- "invfu": [
-  {
-   "id": "t1",
-   "state": "buildable",
-   "since": "2026-12-19",
-   "text": "Drive the untested half of the invoice number: edit a bill without touching it, clear it, finish an inbox bill with one, and look at a phone width",
-   "detail": "Owed by PR #2547. The database harness (0579) proves an edit that omits the number leaves it alone; nobody has proved the form does that."
-  },
-  {
-   "id": "t2",
-   "state": "buildable",
-   "since": "2026-12-19",
-   "text": "Put the invoice number in the bills Excel export",
-   "detail": "Found by PR #2547: the export leaves it out."
-  }
- ],
  "fmspl": [
   {
    "id": "t1",

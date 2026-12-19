@@ -24,16 +24,18 @@ export type BillLine = {
   vat?: number | null;
   /** Expenses only (#bphfl t9): whether the bill has a payment slip. Null or absent where it cannot say (a vet visit, a totals row). */
   paymentSlip?: boolean | null;
+  /** The number printed on the supplier’s paper (#invfu t2). Empty or absent when the bill has none. */
+  invoiceNumber?: string | null;
 };
 
 const HEADER = ["Date", "Date known to", "Parent type", "Type", "Recorded as", "Covers month", "Bills", "Amount (THB)", "Amount not in the total (THB)", "Note"];
 
 const money = (n: number | null) => (n === null ? "" : n.toFixed(2));
 
-/** `withSupplier`, `withSlip` and `links` (receipt links, the tax pack) add columns at the end, so the columns before them keep their places. */
-export function billsCsv(lines: BillLine[], { withSupplier = false, withSlip = false, links }: { withSupplier?: boolean; withSlip?: boolean; links?: (line: BillLine) => string } = {}): string {
+/** `withSupplier`, `withSlip`, `links` and `withInvoice` (receipt links, the tax pack) add columns at the end, so the columns before them keep their places. */
+export function billsCsv(lines: BillLine[], { withSupplier = false, withSlip = false, withInvoice = false, links }: { withSupplier?: boolean; withSlip?: boolean; withInvoice?: boolean; links?: (line: BillLine) => string } = {}): string {
   return toCsv([
-    [...HEADER, ...(withSupplier ? ["Supplier", "VAT (THB)"] : []), ...(withSlip ? ["Payment slip"] : []), ...(links ? ["Receipt links"] : [])],
+    [...HEADER, ...(withSupplier ? ["Supplier", "VAT (THB)"] : []), ...(withSlip ? ["Payment slip"] : []), ...(links ? ["Receipt links"] : []), ...(withInvoice ? ["Invoice number"] : [])],
     ...lines.map((l) => [
       l.date,
       l.datePrecision,
@@ -48,6 +50,8 @@ export function billsCsv(lines: BillLine[], { withSupplier = false, withSlip = f
       ...(withSupplier ? [l.supplier ?? "", money(l.vat ?? null)] : []),
       ...(withSlip ? [l.paymentSlip == null ? "" : l.paymentSlip ? "yes" : "no"] : []),
       ...(links ? [links(l)] : []),
+      // Exactly as stored: 00123 stays 00123 in the file (a spreadsheet may drop the zeros on opening).
+      ...(withInvoice ? [l.invoiceNumber ?? ""] : []),
     ]),
   ]);
 }
