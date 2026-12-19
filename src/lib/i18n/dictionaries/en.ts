@@ -10175,12 +10175,13 @@ const en = {
       photoTooLarge: (name: string, mb: number) => `${name} is too big. Photos can be up to ${mb} MB.`,
       tooManyFiles: (max: number) => `You can send up to ${max} photos at once. Please remove one first.`,
       remove: "Remove",
+      nothingArrived: "Your photo did not reach the shelter and you wrote no words, so nothing was sent. Please try again.",
       sendingFiles: "Sending photos…",
       filesFailed: (n: number) =>
         `Your news is with the shelter, but ${n} photo(s) did not go. You can send them in another message.`,
     },
     fixAbout: "Please say which animal this is about.",
-    fixNote: "Please write your news before sending.",
+    fixNote: "Please write your news or add a photo before sending.",
     fixName: "That name is too long.",
     fixEmail: "That does not look like an email address.",
     errors: {
