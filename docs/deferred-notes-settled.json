@@ -1,6 +1,6 @@
 {
-  "about": "Answers for deferred release notes from earlier releases (#dfnrg). settled: nothing is owed. waiting: a step is still open. Anything not here, from 'since' on, is listed at every cut.",
-  "since": "acc5fd5e46559f85f5105f36a2325405b0d13aac",
+  "about": "since_commit is a COMMIT SHA (a git ref, never a date): plans added or changed after that commit are re-read at every cut, so reading it as a date silently hides older plans (#dnsin). check-deferred-notes.mjs refuses anything that is not a hex sha. Answers for deferred release notes from earlier releases (#dfnrg). settled: nothing is owed. waiting: a step is still open. Anything not here, from the commit 'since_commit' on, is listed at every cut.",
+  "since_commit": "acc5fd5e46559f85f5105f36a2325405b0d13aac",
   "settled": {
     "docs/test-plans/trial-host-actions.md": "Stale (release manager, 2026-12-07): a host-matching rule only, no page or wording changed; 0.54.0 already told Admin about the trial console presses.",
     "docs/test-plans/shelter-export-job.md": "Told by the note for shelter-leave-export (#dfnrg).",

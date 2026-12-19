@@ -132,7 +132,7 @@ test("a plan naming a missing migration warns and still exits 0, even unfinished
   const named = COMPLETE.replace("## 1. Scope", "Migration: `0999_no_such_file.sql`\n\n## 1. Scope");
   const done = check(named);
   assert.equal(done.code, 0, done.text);
-  assert.match(done.text, /names 0999_no_such_file\.sql, which is not in supabase\/migrations/);
+  assert.match(done.text, /names 0999_no_such_file\.sql, which is in neither supabase\/migrations/);
   const half = check(named.replace(/^Result: pass$/m, "").replace("Someone", "<name>"));
   assert.equal(half.code, 0, half.text);
   assert.match(half.text, /still being written/i);
