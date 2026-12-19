@@ -155,8 +155,8 @@ Manual verification by: n/a: no UI surface, the change is a database column
 ### Result
 
 - [x] Open defects are either fixed or explicitly accepted above
-- [ ] Checklist pasted into the PR — pending: pasted when the PR is opened
-- [ ] Handed to the production release manager — deferred: release manager
+- [x] Checklist pasted into the PR
+- [ ] Handed to the production release manager — pending: release manager reads it before deploy
 
 Result: pass
 
