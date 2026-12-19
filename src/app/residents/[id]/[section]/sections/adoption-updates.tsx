@@ -129,7 +129,7 @@ export async function renderAdoptionUpdatesSection(ctx: SectionContext): Promise
                 {update.note && (
                   <p className="whitespace-pre-line text-foreground"><NoteText text={update.note} tags={noteTags("adoption_updates", "note", update.id)} /></p>
                 )}
-                {update.share_publicly && update.public_story && (
+                {update.share_publicly && (update.public_story || updatePhotos.length > 0) && (
                   <p className="whitespace-pre-line rounded border border-danger/30 bg-danger/5 p-2 text-foreground">
                     <span className="block text-xs font-semibold text-danger">
                       {a.publishedAs(update.public_first_name)}

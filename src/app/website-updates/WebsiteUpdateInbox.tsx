@@ -163,7 +163,11 @@ function SubmissionCard({
         </p>
       )}
 
-      <p className="whitespace-pre-wrap text-sm text-foreground">{submission.note}</p>
+      {submission.note.trim() ? (
+        <p className="whitespace-pre-wrap text-sm text-foreground">{submission.note}</p>
+      ) : (
+        <p className="text-sm italic text-muted">{submission.files.length > 0 ? w.noWordsPhotosOnly : w.noWordsNoPhotos}</p>
+      )}
 
       <ul className="flex flex-col gap-1 text-xs text-muted">
         <li>{w.fromLine(submission.senderName?.trim() || w.noName)}</li>
