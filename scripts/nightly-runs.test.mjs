@@ -15,11 +15,23 @@ test("stale over 48h", () => assert.equal(judge("x", [r("success", "2026-12-15")
 test("no gh is UNKNOWN, never green", () => assert.equal(judge("x", null, now).status, "UNKNOWN"));
 test("empty is UNKNOWN", () => assert.equal(judge("x", [], now).status, "UNKNOWN"));
 
-import { plan } from "./nightly-watch.mjs";
+import { act, plan } from "./nightly-watch.mjs";
 test("watch: red opens, then comments, green closes", () => {
   assert.equal(plan("failure", null).do, "create");
   assert.equal(plan("failure", 5).do, "comment");
   assert.equal(plan("success", 5).do, "close");
   assert.equal(plan("success", null).do, "nothing");
   assert.equal(plan("cancelled", 5).do, "nothing");
+});
+test("watch: each decision makes exactly its own gh calls, and green with no issue makes none", () => {
+  const calls = (conclusion, open) => {
+    const made = [];
+    act(plan(conclusion, open), { name: "X", url: "u", open }, (...a) => made.push(a.slice(0, 3).join(" ")));
+    return made;
+  };
+  assert.deepEqual(calls("success", null), []);
+  assert.deepEqual(calls("cancelled", 5), []);
+  assert.deepEqual(calls("failure", null), ["issue create --title"]);
+  assert.deepEqual(calls("failure", 5), ["issue comment 5"]);
+  assert.deepEqual(calls("success", 5), ["issue comment 5", "issue close 5"]);
 });
