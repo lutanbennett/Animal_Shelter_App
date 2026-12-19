@@ -389,6 +389,19 @@ const manual: Manual = {
           ],
         },
         {
+          id: "asking-to-join-a-shelter",
+          title: "Asking to join another shelter",
+          path: "Sign-in page → Ask to join this shelter",
+          intro:
+            "If you already have a login at one shelter and also work at another, you do not need a second account. Open the other shelter’s sign-in page, sign in as you always do, and when it says you have no access there, press Ask to join this shelter. Nothing changes at your first shelter, and you can ask again later if an admin dismisses the request.",
+          steps: [
+            "Open the sign-in page of the shelter you want to join and sign in.",
+            "When it says you do not have access yet, press Ask to join this shelter. The page then says your request is waiting.",
+            "An admin at that shelter sees it on Settings → System status and as the Review access requests task on My tasks, counted with anyone else waiting. The count says how many and since when, never who. Who is asking (name, email and how they sign in) is shown only on Settings → Security, after the admin’s authenticator app.",
+            "On Security the admin presses Approve and picks a role for that shelter only, or Dismiss. Dismissing never touches your login or your other shelter.",
+          ],
+        },
+        {
           id: "my-recurring-jobs",
           title: "Doing your recurring jobs",
           activity: "recurring.do_own",

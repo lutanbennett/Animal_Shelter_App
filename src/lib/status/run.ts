@@ -106,6 +106,11 @@ export function forgetCached(key: string): void {
   cache.delete(key);
 }
 
+/** Every key starting with this: its answer changed for all of them (a per-shelter key). */
+export function forgetCachedPrefix(prefix: string): void {
+  for (const k of cache.keys()) if (k.startsWith(prefix)) cache.delete(k);
+}
+
 /** "Check now": the next read of every key runs fresh. */
 export function clearStatusCache(): void {
   cache.clear();

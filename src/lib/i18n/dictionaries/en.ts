@@ -9385,7 +9385,7 @@ const en = {
     },
     accessRequests: {
       title: "Review access requests",
-      about: (n: number) => `${n} waiting for a role — every admin sees this until they are dealt with`,
+      about: (n: number) => `${n} waiting for access — every admin sees this until they are dealt with`,
     },
     recurring: {
       done: "Done",

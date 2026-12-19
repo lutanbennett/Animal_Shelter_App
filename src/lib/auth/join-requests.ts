@@ -37,6 +37,19 @@ export async function listJoinRequests(shelterId: string | null): Promise<JoinRe
   return out;
 }
 
+/** How many are waiting at this shelter and since when. Never who: that stays behind the step-up on Security. */
+export async function countJoinRequests(shelterId: string | null): Promise<{ count: number; oldestSince: string | null; error?: string }> {
+  if (!shelterId) return { count: 0, oldestSince: null };
+  const { data, error } = await createAdminClient()
+    .from("shelter_access_requests")
+    .select("requested_at")
+    .eq("shelter_id", shelterId)
+    .is("declined_at", null);
+  if (error) return { count: 0, oldestSince: null, error: error.message };
+  const oldestSince = (data ?? []).map((r) => r.requested_at as string).sort()[0] ?? null;
+  return { count: (data ?? []).length, oldestSince };
+}
+
 /** The state of this login's own request here: none, pending, or declined. */
 export async function ownJoinRequestState(userId: string, shelterId: string | null): Promise<"none" | "pending" | "declined"> {
   if (!shelterId) return "none";
