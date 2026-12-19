@@ -10,6 +10,8 @@
 // --vet-lines (#blimp t38, needs --visits): a Vet appointment row whose animal is settled by that same rule loads its split lines, each naming the animal; any other keeps its one line.
 // --visits (#blimp t34) also makes ONE completed 11:00 visit for a clinic receipt that names one animal matching one resident (or carries a resident_code
 // in the lines file, which wins), and points the bill line at it; see scripts/lib/bills-visits.mjs. Without it the load is exactly as before.
+// --blood-tests (#blimp t50, needs --visits): a line marked in the lines file's `lab` column (yes, or a blood test type's exact name) makes ONE blood test per bill, per
+// animal, per day, linked to the bill's visit and costing nothing; a test already there for that animal that day (a report got first) is used instead. Counts only.
 // A shop's bill names its supplier on the header, so no account is made for it.
 // Reads <import.csv>.no-name.csv, <import.csv>.vat.csv and <import.csv>.lines.csv (the description split into lines, #blimp t27) beside the file (the converter writes both) and REFUSES to run without them or
 // when their row counts do not match the file: a load without them would join "the receipt has no name" to "nobody has looked yet".
@@ -23,6 +25,7 @@ import { scriptShelterId, requireShelter } from "./lib/shelter-env.mjs";
 import { readPairs } from "./lib/supplier-load.mjs";
 (await import("node:module")).register("./test-support/resolve-hooks.mjs", import.meta.url);
 const { planVisits, visitDays } = await import("./lib/bills-visits.mjs");
+const { planBloodTests } = await import("./lib/bills-bloodtests.mjs");
 const { readIngredientMap, planDeliveries } = await import("./lib/bills-deliveries.mjs");
 const { readSidecar, readLinesSidecar, planAccounts, planMeterAccounts, billEntries, linesToWrite, loadSql } = await import("./lib/bills-load.mjs");
 const { parseBillImport } = await import("../src/lib/bills/import.ts");
@@ -132,7 +135,10 @@ if (ingredientMap) {
   const held = await query(`select id, name, unit from diet_types where ${S}`);
   deliveryPlan = planDeliveries(r.good, entries, lines, ingredientMap, new Map(held.map((d) => [d.name.trim().toLowerCase(), { id: d.id, unit: d.unit }])));
 }
+const bloodTestsFlag = argv.includes("--blood-tests");
+if (bloodTestsFlag && !argv.includes("--visits")) stop("--blood-tests needs --visits: a bill-made blood test is linked to the visit the bill makes.");
 let visitPlan = null;
+let bloodPlan = null;
 if (argv.includes("--visits")) {
   const [res, died, clin, vis, bt] = await Promise.all([
     query(`select id, name, resident_code from residents where ${S}`),
@@ -151,6 +157,14 @@ if (argv.includes("--visits")) {
     bloodTests: bt,
     today: new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10),
   });
+  if (bloodTestsFlag) {
+    const [types, allTests] = await Promise.all([
+      query(`select id, name from blood_test_types where ${S}`),
+      query(`select resident_id, date::text as date from blood_tests where ${S}`),
+    ]);
+    bloodPlan = planBloodTests({ good: r.good, entries, lines, types, tests: allTests });
+    if (bloodPlan.typeFailures.length) stop("the lab column names no blood test type (use yes, or a type's exact name) at row(s): " + bloodPlan.typeFailures.join(", "));
+  }
   if (visitPlan.codeFailures.length) stop("a resident code in the lines file matches no resident, at row(s): " + visitPlan.codeFailures.join(", "));
 }
 const splitGood = r.good.filter((g) => lines.has(g.line));
@@ -181,6 +195,7 @@ const counts = {
   flaggedNoName: entries.filter((e) => e.p_bill.no_name_on_receipt).length,
   billsAlreadyInThisShelter: Number(existing),
   ...(visitPlan ? { visitsToCreate: visitPlan.creates, visitsToAttachTo: visitPlan.attaches, bloodTestsWithNoVisitToLink: visitPlan.testsToLink, bloodTestsNearButLeftAlone: visitPlan.testsNear, vetRowsConsidered: visitPlan.considered, noVisitBecause: visitPlan.notBecause, ...(vetLines ? { vetBillsGivenLines: visitPlan.splitBills, vetLinesWritten: visitPlan.splitLines, vetBillsWithLinesKeptAtOneLine: Object.values(visitPlan.splitStays).reduce((n, c) => n + c, 0), vetKeptAtOneLineBecause: visitPlan.splitStays } : {}) } : {}),
+  ...(bloodPlan ? { billsWithLabLines: bloodPlan.billsMarked, bloodTestsToCreate: bloodPlan.creates, bloodTestsMatchedToAnExistingOne: bloodPlan.matched, bloodTestsNearButLeftAlone_lab: bloodPlan.near, labLinesLeftAloneBecause: bloodPlan.leftAlone } : {}),
   ...(deliveryPlan ? { stockDeliveries: deliveryPlan.deliveries, billsWithDeliveries: deliveryPlan.billsWithDeliveries, deliveryReadingByCategory: deliveryPlan.byCategory, deliveryWouldReadIfTheIngredientWereHeld: deliveryPlan.wouldDeliverIfTheIngredientWereHeld, deliveryAmbiguousBecause: deliveryPlan.ambiguousReasons } : {}),
 };
 const blocked = plan.missing.label.length + plan.missing.supplier.length + plan.missing.location.length > 0;
