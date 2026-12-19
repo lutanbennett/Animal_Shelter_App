@@ -24,7 +24,7 @@ export type JobCost = {
 };
 
 /** A receipt recorded on this job and not yet reviewed. Counted in no cost. */
-export type JobCard = { id: string; amount: number | null; note: string | null };
+export type JobCard = { id: string; amount: number | null; note: string | null; /** Derived: no file on the card, so its photo did not store (or was never added). #nodoc t39 */ noPhoto: boolean };
 
 /** The job's waiting cards: a recorder sees their own, a Bills card holder all of them (bills_inbox policy). */
 export async function loadJobCards(supabase: SupabaseClient, jobId: string): Promise<JobCard[]> {
@@ -37,7 +37,13 @@ export async function loadJobCards(supabase: SupabaseClient, jobId: string): Pro
     .order("created_at", { ascending: true })
     .returns<{ id: string; amount: number | string | null; note: string | null }[]>();
   if (error) throw new Error(`Could not load waiting bills: ${error.message}`);
-  return (data ?? []).map((c) => ({ id: c.id, amount: c.amount == null ? null : Number(c.amount), note: c.note }));
+  const ids = (data ?? []).map((c) => c.id);
+  const withFile = new Set<string>();
+  if (ids.length > 0) {
+    const { data: files } = await supabase.from("attachments").select("owner_id").eq("owner_type", "bill_inbox").in("owner_id", ids).returns<{ owner_id: string }[]>();
+    for (const f of files ?? []) withFile.add(f.owner_id);
+  }
+  return (data ?? []).map((c) => ({ id: c.id, amount: c.amount == null ? null : Number(c.amount), note: c.note, noPhoto: !withFile.has(c.id) }));
 }
 
 type BillRow = {

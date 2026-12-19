@@ -57,6 +57,26 @@ export async function saveCard(cardId: string, input: { amount: string; note: st
   });
 }
 
+/**
+ * A receipt recorded from a maintenance job with no photo (#nodoc t41, Lutan 2026-12-19: both routes the same). It is a waiting card with
+ * no file, which reads as "photo did not store" until a page is added. Asks what saveCard asks (canUseBills); the insert is the one the
+ * photo route makes, so the database decides the same way.
+ */
+export async function recordPhotolessCard(jobId: string, input: { amount: string; note: string }, requestId: string | null): Promise<ActionResult> {
+  return wrapped("bills.recordPhotolessCard", requestId, async (t) => {
+    const e = t.bills.errors;
+    if (!canUseBills(await loadPermissions())) return { ok: false, error: e.notAuthorized };
+    if (!/^[0-9a-f-]{36}$/i.test(jobId)) return { ok: false, error: e.gone };
+    const amount = input.amount.trim() ? parseBahtAmount(input.amount) : ({ ok: true, value: null } as const);
+    if (!amount.ok) return { ok: false, error: e.costInvalid };
+    const supabase = await createClient();
+    const { error } = await supabase.from("bills_inbox").insert({ maintenance_id: jobId, amount: amount.value, note: input.note.trim() || null });
+    if (error) return { ok: false, error: `${e.failed}: ${error.message}` };
+    revalidateBills();
+    return { ok: true };
+  });
+}
+
 /** Mark a waiting card as a payment slip (or back). Asks what the RPC asks: a Bills card (bills.all) or the recorder card (bills.record). */
 export async function markSlip(cardId: string, isSlip: boolean, payee: string, requestId: string | null): Promise<ActionResult> {
   return wrapped("bills.markSlip", requestId, async (t) => {
