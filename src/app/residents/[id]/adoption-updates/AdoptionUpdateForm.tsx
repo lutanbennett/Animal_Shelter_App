@@ -177,7 +177,7 @@ export function AdoptionUpdateForm({
       setError(a.errors.channelRequired);
       return;
     }
-    if (sharePublicly && !publicStory.trim()) {
+    if (sharePublicly && !publicStory.trim() && photos.length === 0 && !update) {
       setError(a.errors.storyRequired);
       return;
     }
@@ -196,6 +196,7 @@ export function AdoptionUpdateForm({
             sharePublicly,
             publicStory: publicStory || null,
             publicFirstName: publicFirstName || null,
+            withPictures: photos.length > 0,
           },
           id,
         ),

@@ -30,6 +30,8 @@ export type AdoptionUpdateInput = {
   publicStory: string | null;
   /** One word, typed by hand. */
   publicFirstName: string | null;
+  /** The form is sending at least one picture with this save. The files follow on their own requests, so it is told. */
+  withPictures?: boolean;
 };
 
 function revalidateResident(residentId: string) {
@@ -83,7 +85,20 @@ export async function saveAdoptionUpdate(
     if (publicFirstName && (/\s/.test(publicFirstName) || publicFirstName.length > 40)) {
       return { ok: false, error: e.firstNameOneWord };
     }
-    if (input.sharePublicly && !publicStory) return { ok: false, error: e.storyRequired };
+    // Words, a picture, or both (Lutan, 2026-12-19). A picture still needs its own approval before anything is public.
+    if (input.sharePublicly && !publicStory) {
+      let hasPicture = input.withPictures === true;
+      if (!hasPicture && updateId) {
+        const { count, error: picError } = await supabase
+          .from("attachments")
+          .select("id", { count: "exact", head: true })
+          .eq("adoption_update_id", updateId)
+          .eq("owner_id", residentId);
+        if (picError) throw picError;
+        hasPicture = (count ?? 0) > 0;
+      }
+      if (!hasPicture) return { ok: false, error: e.storyRequired };
+    }
 
     const row = {
       received_on: input.receivedOn,
