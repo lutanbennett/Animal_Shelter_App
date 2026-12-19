@@ -3210,18 +3210,17 @@
  "pgiph": [
   {
    "id": "t1",
-   "text": "Find out what the iOS app is actually refusing - reproduce it, do not reason about it",
+   "text": "Read whether the runtime-contract bump fixed it, and if not, find what the iOS viewer is missing",
    "state": "buildable",
    "since": "2026-12-19",
-   "detail": "The page is valid and renders on a desktop engine, so the refusal is the app's. Get the real signal before touching the generator: try the artifact on the phone at a few known weights (an older, smaller version of this same page is the cheapest probe, since nothing else about it differs), and try a small artifact to show the app opens artifacts at all. If the message tracks weight, the cause is weight and t2 is the fix; if a tiny page fails too, the fault is the account, the app version or the link, and the generator is innocent. MEASURED 2026-12-19: 972,671 chars, 10,515 nodes, 157 details, scripts 367 chars, styles 9 KB - so ~950 KB is item prose."
+   "detail": "THE APP'S REAL WORDS: \"This browser isn't supported - Couldn't open this artifact\", Try again button, the artifact's title bar drawn above it. The viewer found the artifact and refused to start the page: a capability check, not a reaction to the content. DONE ALREADY 2026-12-19: republished on runtime contract 0.2.111, up from the 0.2.96 it was pinned to, which the server reports as preferred (seq 1013, version 1797651950-91ce); revert is one republish with the old value. START BY ASKING HIM WHETHER IT OPENS NOW. If it does, this item is the contract and the rest is a note. If it does not, the next cheap probes are a small artifact (does the app open ANY artifact, or is this app version refusing all of them) and the iOS version against what the viewer requires. RULED OUT: the file is valid and renders on a desktop engine, carries no iframe, srcdoc, data: URI or remote load, and is on none of the documented unopenable formats."
   },
   {
    "id": "t2",
-   "text": "Stop shipping all 1,511 finished items in the page - put the data in a file the page fetches",
+   "text": "The open stories are a megabyte between them - groom the heaviest down to something a person reads",
    "state": "buildable",
    "since": "2026-12-19",
-   "blockedBy": "pgiph.t1",
-   "detail": "The documented shape for a page carrying a dataset this size: keep index.html small and publish the items beside it as JSON (one record per line), fetched on load. publish_files already sends several files, so the artifact can hold both. This is worth doing on its own merits - the weight is the finished items, which is the part nobody reads - but it is blocked behind t1 because if the phone is refusing for some other reason, a smaller page fixes nothing. Whatever ships must keep the three things the page is proved by on every sync round: the filter control, the state chips, and one named row per open item."
+   "detail": "NOT THE CAUSE OF THE iPHONE FAULT - the app's message names the browser, and our page never starts - but found while measuring it, and worth its own pass. THE PAGE IS NOT AT FAULT: it renders ONLY the open stories, as Lutan said it should, verified by sampling finished ids (absent) against open ids (present). The weight is the stories: 79 of them, 574,599 chars of item prose plus 436,480 chars of task JSON, 1,011,079 chars of source rendering to 972,671 of HTML and 10,515 DOM nodes - an average of 12,800 chars per open item. The worst: bbase 105,688, blimp 85,029, z04wr 63,801, uatrf 38,698, nodoc 38,457, bphfl 35,132. This is Lutan's own anti-bloat rule at ten times the scale (\"There was only one action on that backlog item when I checked it, why are there now more\"). GROOMING WORK, BACKLOG MANAGER, NOT A STREAM: fold the notes on the heaviest items into one, cut superseded passages in place rather than appending, and move long measurement write-ups into docs/decisions/ with the item pointing at them. Do NOT fix it by hiding text in the generator: that leaves the items unreadable and only makes the page lighter."
   }
  ]
 }
