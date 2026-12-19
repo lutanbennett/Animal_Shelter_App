@@ -1689,12 +1689,12 @@ const manual: Manual = {
         {
           id: "bills-awaiting",
           title: "Records waiting for their document",
-          activity: "bills.all",
-          path: "Bills → Awaiting a document",
+          opensRoute: "/awaiting-documents",
+          path: "Operations → Awaiting a document",
           intro:
             "A bill, a blood test, a clinic visit that has passed, or a resident with no profile photo can be saved before its file exists. This page lists all of them in one place, oldest first, so you can chase the missing files.",
           steps: [
-            "Open Bills and tap Awaiting a document. You only see the kinds of record your own access lets you read.",
+            "Open Operations from the menu and tap Awaiting a document. It is there for anyone whose access reads bills, blood tests, clinic visits or residents, and you only see the kinds of record your own access lets you read. If you have Bills, the Awaiting a document button beside the All bills filters opens the same list.",
             "Choose a type, a date range, or type a supplier, an animal's name or an amount in Search, then tap Filter. The address keeps your filter, so you can share the link.",
             "Tap Add the file on a row to open that record. The button only appears where you may add the file.",
             "Once the file is added the record leaves the list by itself. A file held while Google Drive is disconnected is not counted as missing.",

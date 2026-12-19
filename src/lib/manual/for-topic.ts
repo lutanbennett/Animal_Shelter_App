@@ -1,7 +1,7 @@
 import { bundleOfCards, CARD_KEYS, type CardKey } from "@/lib/permissions/cards";
 import { can, type Permissions } from "@/lib/permissions/can";
 import type { ActivityKey, LevelKey } from "@/lib/permissions/catalogue";
-import { opensAnyIn } from "@/lib/permissions/routes";
+import { canOpen, opensAnyIn, routeFor } from "@/lib/permissions/routes";
 import type { ManualTopic } from "./types";
 
 /**
@@ -29,6 +29,10 @@ export function cardsOfTopic(topic: ManualTopic): TopicCards {
   if (topic.opensSection) {
     const section = topic.opensSection;
     return { kind: "cards", cards: CARD_KEYS.filter((k) => opensAnyIn(permsOfCards([k]), section)) };
+  }
+  if (topic.opensRoute) {
+    const route = routeFor(topic.opensRoute);
+    return { kind: "cards", cards: route ? CARD_KEYS.filter((k) => canOpen(permsOfCards([k]), route)) : [] };
   }
   if (topic.activity) {
     const need = topic.activityLevel === "read" ? "read" : "edit";

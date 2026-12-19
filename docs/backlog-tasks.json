@@ -2337,7 +2337,8 @@
    "state": "buildable",
    "since": "2026-12-19",
    "text": "Give the missing-documents list a way in for someone who holds no bills card",
-   "detail": "PR #2551 built /awaiting-documents and its page opens for anyone who can read one of the six types, but the only link to it sits beside the All bills filters. A login holding a medical card alone can open the page and has no way to find it. The route registry names at most two activities and this page needs four, which is why it has no menu entry. Also left by that stream: Thai wording, the manual topic and the browser console were not looked at."
+   "detail": "PR #2551 built /awaiting-documents and its page opens for anyone who can read one of the six types, but the only link to it sits beside the All bills filters. A login holding a medical card alone can open the page and has no way to find it. The route registry names at most two activities and this page needs four, which is why it has no menu entry. Also left by that stream: Thai wording, the manual topic and the browser console were not looked at.",
+   "done": "2026-12-20"
   },
   {
    "id": "t48",
