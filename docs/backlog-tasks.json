@@ -2543,15 +2543,6 @@
    "detail": "This decides whether the fault is live today or waiting for the second shelter that reuses a key. A counts-only read: how many distinct role keys exist on production, and how many are held by more than one shelter. Shelter keys and counts only - no people, no role names beyond the keys themselves, which are already discussed in the open. If the answer is that keys ARE already shared, say so plainly on this item: it moves the fault from latent to live and changes how soon t1 is worth doing. CHECK BUILT 2026-12-17: role-keys-shared in scripts/lib/readonly-checks.mjs (node scripts/check-production.mjs role-keys-shared); not yet run on production, so this task stays open."
   }
  ],
- "tersr": [
-  {
-   "id": "t1",
-   "text": "Assess it: does the flaw reach anything this app ships, and can the dependency move instead?",
-   "state": "buildable",
-   "since": "2026-12-13",
-   "detail": "Read the advisory, then establish reachability in THIS repo rather than in general - the glob assessment (docs/decisions/2026-10-28-glob-cli-advisory-not-reachable.md) is the model, and its finding was that the flaw lived in a binary nothing here runs. terser arrives through @node-minify/terser at build time. Check first whether the chain can simply move past 5.51.2, which ends the question without an entry at all. If it cannot, write the decision file and the register entry together - the register's own rule refuses an entry without one."
-  }
- ],
  "pigrw": [
   {
    "id": "t1",
@@ -2949,10 +2940,11 @@
   },
   {
    "id": "t5",
-   "text": "Add the repository secret TEST_SUPABASE_ACCESS_TOKEN (a Supabase access token that can reach the test project) so the sql-harnesses CI job runs instead of warning",
-   "state": "lutan",
+   "text": "Choose which token the database harness job uses. Answer in one word: \"reuse\" (recommended: the job uses SUPABASE_CANARY_TOKEN, which exists, is limited to the dev project and can write) or \"nightly\" (the harnesses move beside the nightly canary and leave the build)",
+   "state": "decision",
    "since": "2026-12-19",
-   "detail": "Settings > Secrets and variables > Actions. The job skips with a warning until it exists. TEST_SUPABASE_URL already exists."
+   "detail": "CORRECTED 2026-12-19: this asked Lutan to create TEST_SUPABASE_ACCESS_TOKEN, but no new token is needed. The catch, and why it is a choice: docs/decisions/2026-11-16-tenancy-canary-diff.md kept that token out of PR checks because it can write and the repository is public. Against that, the build already carries TEST_SUPABASE_SERVICE_ROLE_KEY, which can also write dev, and GitHub gives no secrets to a PR from a fork. SUPABASE_ACCESS_TOKEN will probably not do: it is read-only and the harnesses write before they roll back. Until this is settled the job passes having checked nothing.",
+   "by": "lutan"
   },
   {
    "id": "t6",
@@ -3251,6 +3243,22 @@
    "state": "buildable",
    "since": "2026-12-19",
    "detail": "RAISED BY LUTAN 2026-12-19: \"possibly should be split\". MEASURED, AND HE IS RIGHT ABOUT THESE THREE AND ONLY THESE THREE. Against a median of 2 open tasks per story: blimp 16 open of 52 (an epic wearing a story's clothes), z04wr 9 of 13, nodoc 9 of 45. No other open story has more than 8 open tasks. z04wr needs t2's treatment as well, being the one item big both ways. BEFORE SPLITTING ANY OF THEM, apply the groom checks, because some of those open tasks will not survive contact: a concluded investigation gets ticked rather than carried into a new story, and several tasks that are really one visit stay one task. SPLIT ON SUBJECT, NOT ON COUNT - the test is whether each new story has an outcome someone could describe in a sentence, not whether the tasks divide evenly. Every task KEEPS ITS ID when it moves, ids are never reused, and every blockedBy crossing a new boundary must be re-aimed at the object it meant, not at the number it used to sit on. GROOMING WORK, BACKLOG MANAGER, NOT A STREAM."
+  }
+ ],
+ "shrec": [
+  {
+   "id": "t1",
+   "text": "For each of clinic_id_map, uat_refresh_runs and uat_refresh_tables, establish who can read it, then record it in docs/tenancy-shared-tables-registry.json with the reason, or give it a shelter_id",
+   "state": "buildable",
+   "since": "2026-12-19",
+   "detail": "Run node scripts/check-tenancy-shared-tables.mjs after. Giving a table a shelter_id is a migration; a registry entry is not. Do not record a table as shared before reading its grants and policies."
+  },
+  {
+   "id": "t2",
+   "text": "Make a PR that adds a table with no shelter_id fail in CI unless it is in the registry, so this is caught before the nightly run",
+   "state": "buildable",
+   "since": "2026-12-19",
+   "detail": "The tenancy-migrations CI job reads migration files already: establish first why it passed these three."
   }
  ]
 }

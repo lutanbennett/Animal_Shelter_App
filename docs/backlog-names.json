@@ -350,5 +350,6 @@
   "tstbd": "Test runs two different builds",
   "jnreq": "Join requests nobody is told about",
   "pgiph": "Backlog page on iPhone",
-  "stbig": "Stories carry a megabyte of prose"
+  "stbig": "Stories carry a megabyte of prose",
+  "shrec": "Nightly tenancy check has gone red"
 }
