@@ -2248,8 +2248,14 @@
   {
    "id": "t4",
    "text": "Fix it: saving and approving a Thai label is refused for EVERY caller on production, own shelter included. Measured by the planner 2026-12-18 with label-writers-can-run --env production: set_label_th and approve_label_th are owned by rls_definer, which cannot execute private.labels_with. A grant (a migration), so it needs a batch's migration slot. Re-run the check after: it should pass.",
-   "state": "buildable",
-   "since": "2026-12-18"
+   "since": "2026-12-18",
+   "done": "2026-12-19"
+  },
+  {
+   "id": "t5",
+   "text": "Apply 0576 to production and re-run label-writers-can-run --env production",
+   "state": "stream",
+   "since": "2026-12-19"
   }
  ],
  "nodoc": [
