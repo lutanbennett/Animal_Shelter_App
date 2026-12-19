@@ -2354,6 +2354,20 @@
    "text": "Say whether the ~1,000 imported bills with no photograph are marked as awaiting a document, before stamping anything",
    "detail": "**ANSWERED BY LUTAN THE SAME DAY IT WAS ASKED, 2026-12-19: option (a), stamp the imports as history, so they are never marked.** **NOTHING LEFT TO DECIDE. The build is `#blimp` t56**, not here, because the stamp has to be in place before the load runs and it is the import that has to apply it - a task sitting on `#nodoc` is not read by the stream doing the import. The question itself was lifted out of t38's tail earlier the same day, which is the only reason it survived t38 being ticked. **The options it carried, for the record:** (a) stamp the imports as history - chosen; (b) mark them all and live with a list of about a thousand; (c) mark only those after a date he picks. **The reason the recommendation was (a):** the Awaiting a document page shipped in 0.59.0 and the import has not run yet, so marking every imported bill would swamp the page on day one and stop it doing its real job - spotting the record whose document genuinely is coming.",
    "done": "2026-12-19"
+  },
+  {
+   "id": "t50",
+   "state": "buildable",
+   "since": "2026-12-20",
+   "text": "Follow each add-file button on the missing-documents list to its page and show that the page opens",
+   "detail": "Left by PR #2566, 2026-12-20: the dev logins it drove had no rows with a button. Seed one row per record type and press each as a login holding exactly the card that shows the button (addLinkFor in src/lib/awaiting/access.ts)."
+  },
+  {
+   "id": "t51",
+   "state": "buildable",
+   "since": "2026-12-20",
+   "text": "Widen the Search box beside the date filters on the missing-documents list at phone width",
+   "detail": "Seen by PR #2566 at 390 px; it comes from #2551."
   }
  ],
  "pigrw": [
@@ -3136,6 +3150,13 @@
    "id": "t4",
    "text": "Prove the export still returns every matching resident after pagination, with no filters set - an automated test, not a look at the file. It shares listQuery with the page, so this is the thing most likely to break quietly",
    "done": "2026-12-19"
+  },
+  {
+   "id": "t5",
+   "state": "buildable",
+   "since": "2026-12-20",
+   "text": "Settle whether ticking a resident in the list works at phone width, and fix it if it does not",
+   "detail": "PR #2559's follow-up look at 390 px, 2026-12-19: the test's tick never registered, so the ticks-cleared notice was not seen there. NOT ESTABLISHED whether that is the test or a real fault. Settle before the next release: ticking is how residents are chosen for export."
   }
  ],
  "hldrs": [
@@ -3242,6 +3263,31 @@
    "since": "2026-12-19",
    "text": "The slips from before 2025-11-30, which exist but are harder to find",
    "detail": "**PARKED WITH HIS WORDS, 2026-12-19:** *\"older ones do exist but may be harder to find. We should work off this initially.\"* Roughly 466 dated bills from 2024-01 to 2025-11 have no slip in either folder - bills in every one of those months and zero slips. **NOT a gap to chase and NOT evidence that anything is wrong:** by his other ruling the same day, a bill with no slip is fine. Unpark only if he produces the older slips."
+  }
+ ],
+ "invex": [
+  {
+   "id": "t1",
+   "state": "buildable",
+   "since": "2026-12-20",
+   "text": "Return the invoice number from the expense report, tax pack and their SQL functions, and show it in both files",
+   "detail": "Found by PR #2560, 2026-12-19: the three SQL functions behind the Expenses file and the tax pack do not return bills.invoice_number (0579), so this needs a migration. The All bills export already has it. Name the three functions from that PR before writing the migration."
+  }
+ ],
+ "chkst": [
+  {
+   "id": "t1",
+   "state": "buildable",
+   "since": "2026-12-20",
+   "text": "Make check-adoption-publish-roundtrip.mjs and check-adoption-media-approval.mjs send a shelter for the test resident they insert",
+   "detail": "Found by PR #2563, 2026-12-20: both fail while inserting a test resident with no shelter, before reaching anything they check. scriptShelterHeaders is the existing helper."
+  },
+  {
+   "id": "t2",
+   "state": "buildable",
+   "since": "2026-12-20",
+   "text": "Settle why check-home-cards.mjs fails on the propose_website card, and fix the card's tile or the check",
+   "detail": "Found by PR #2566, 2026-12-20, and run again on main the same day by the planner: 1 failed. Read which of the two is wrong before changing either."
   }
  ]
 }

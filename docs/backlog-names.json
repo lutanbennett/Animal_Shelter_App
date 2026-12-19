@@ -359,5 +359,7 @@
   "hldrs": "Uploads still greyed when disconnected",
   "invfu": "Invoice number loose ends",
   "fmspl": "Split create forms from lists",
-  "slgap": "Bills from unmatched payment slips"
+  "slgap": "Bills from unmatched payment slips",
+  "invex": "Invoice number in expense files",
+  "chkst": "Three check scripts failing on main"
 }
