@@ -1920,6 +1920,13 @@
    "since": "2026-12-14",
    "text": "A refresh gives UAT production's shelter ids, so .env.deploy.uat's SHELTER_ID is stale and every uat script aims at the wrong shelter",
    "detail": "LUTAN, 2026-12-14, having diagnosed it himself while the bills rehearsal would not work: 'the refresh changed UAT's shelter ids to production's, and the loader is still pointed at UAT's old one. It is not the cost types on the suppliers - I tested that specifically.' HE IS RIGHT, AND IT IS PROVABLE FROM THE FAILURE HE ALREADY HAS. MEASURED 2026-12-14: .env.deploy.uat's SHELTER_ID ends 705c5c and .env.deploy.production's ends 5c65f4 - different. The row the refresh failed on carries d72f9b22-44b3-4b09-a6bf-db6d525c65f4, which is PRODUCTION's shelter id being written into UAT. So the copy brings production's shelters in WITH PRODUCTION'S IDS, and every script run with --env uat still aims at UAT's original shelter: scriptShelterId reads SHELTER_ID from that environment's own file (scripts/lib/shelter-env.mjs:12). The bills loader is one of them, and rows it writes against a shelter the copied data does not use are invisible. THIS IS A GAP IN THE PLAN, NOT A BUG IN THE COPY. Adopting production's ids looks deliberate - t3 (remap shelter_hosts as the LAST step, or UAT resolves to no shelter) only makes sense if shelter rows arrive carrying production's ids. What nobody wrote down is the consequence: THE CONFIGURED ID HAS TO BE UPDATED AFTER EVERY REFRESH. CHECK BEFORE FIXING, because it changes the shape of the answer: does the copy DELETE UAT's own shelter row or leave it orphaned? A test already asserts that UAT's own rows pointing at a shelter are re-pointed in the shelter swap 'so none is left naming a deleted shelter', which suggests deleted - and if so, the old SHELTER_ID names nothing at all. THREE WAYS TO SETTLE IT, and the third is the one to argue for: (a) a runbook line telling whoever refreshes to update SHELTER_ID by hand afterwards - cheapest, and it will be forgotten exactly once before it costs a day; (b) the refresh writes the new id somewhere a script can read, so nothing is typed; (c) ask whether UAT should adopt production's ids at all, rather than the copy re-pointing them to UAT's own - that is the question t3 and this task both hang off, and answering it once removes both. WHERE IT LANDS EITHER WAY: t6 is the runbook, so whatever is decided gets a line there. ALSO WORTH KNOWING: this is the second thing the first real refresh taught us that the plan had not foreseen, after t4's Drive file ids. The pattern is that the copy's SIDE EFFECTS on UAT's own identity were designed less carefully than the copy itself. MEASURED IN FULL BY THE RELEASE MANAGER, 2026-12-14, while loading the bills - this task was already filed from Lutan's own diagnosis an hour earlier, and these are the figures it lacked. After the refresh UAT's lanna is d72f9b22... - production's own id - while .env.deploy.uat still named UAT's PRE-REFRESH shelter, 5d080c89..., WHICH NO LONGER EXISTS. THE EFFECT IS NOT A WARNING, IT IS AN EMPTY DATABASE: load-bills.mjs rejected 1,133 of 1,133 rows as kindUnknown and matched NONE of the 62 suppliers, because it was asking for a shelter that is not there. One dry run with the id overridden turned that into 988 writable and 0 unmatched suppliers, so the cause is settled rather than inferred. He corrected the file, keeping a backup beside it, and loaded. HIS SUGGESTED PERMANENT SHAPE, and it is better than the runbook line: RESOLVE THE SHELTER BY KEY RATHER THAN BY ID, so a refresh cannot strand it. scripts/lib/shelter-env.mjs is where the id is read. That is option (c) above arriving at the same place from the other direction, and it closes this without anyone having to remember a step. THE OPEN QUESTION IS ANSWERED, 2026-12-14, read read-only from UAT by the release manager rather than reasoned: THE COPY DELETES UAT'S OWN SHELTER ROW. public.shelters on UAT holds exactly two rows - lanna d72f9b22-44b3-4b09-a6bf-db6d525c65f4 created 2026-11-16, and trial-1 155d7c24-a3b3-48b9-aa1a-be94d9a0b809 created 2026-12-02. 5d080c89..., UAT's own shelter, IS NOT THERE AT ALL. The created_at values are production's, so the rows were copied wholesale rather than re-keyed in place. AND THE FAILURE MODE IS SILENT, WHICH IS THE PART TO WRITE DOWN: a shelter that does not exist reads as a shelter with no data. The configured id named nothing, so `bill_kinds where shelter_id = ...` returned zero rows, and all 1,133 bills were rejected as kindUnknown - a message about cost types, for a fault about identity. Lutan tested the cost types and correctly ruled them out before diagnosing it. NOTHING WARNS: the refresh itself reported success, and only a script that then asked for data noticed. Whatever shape is built, it should make an unknown shelter id SAY SO rather than read as empty."
+  },
+  {
+   "id": "t15",
+   "text": "Clear the two things a dry run says the next refresh would refuse on: clinics_pre_0564 is not in the plan, and shelter_access_requests is missing from UAT",
+   "state": "buildable",
+   "since": "2026-12-19",
+   "detail": "Found by the dry run in #2506 on 2026-12-18. The second may clear itself when UAT takes the next release (the table is 0567). The first needs a line in worker/uat-refresh-plan.mjs. Re-run node scripts/uat-refresh.mjs --dry-run from the main checkout to prove both."
   }
  ],
  "expac": [
@@ -2109,9 +2116,9 @@
   },
   {
    "id": "t16",
-   "state": "buildable",
    "since": "2026-12-16",
-   "text": "Planner: run node scripts/count-old-bill-rows.mjs on production and UAT before the release that applies 0551; it must say 0"
+   "text": "Planner: run node scripts/count-old-bill-rows.mjs on production and UAT before the release that applies 0551; it must say 0. MOOT: the planner read both databases 2026-12-18 and the old bill tables are already dropped on each.",
+   "done": "2026-12-19"
   },
   {
    "id": "t17",
@@ -2195,6 +2202,13 @@
    "text": "Apply 0576 to production and re-run label-writers-can-run --env production",
    "state": "stream",
    "since": "2026-12-19"
+  },
+  {
+   "id": "t6",
+   "text": "Drop label_translations_for (0512), which nothing in src calls and which fails for every caller",
+   "state": "buildable",
+   "since": "2026-12-19",
+   "detail": "Found by #2510. Re-check for callers first. Needs a migration; could ride in the t2 migration."
   }
  ],
  "nodoc": [
@@ -2676,6 +2690,13 @@
    "state": "buildable",
    "since": "2026-12-19",
    "blockedBy": "bphfl.t6"
+  },
+  {
+   "id": "t17",
+   "text": "Drive an emailed payment slip on dev: send one in with \"slip\" in the subject, and read it back in the Bills inbox marked as a slip",
+   "state": "buildable",
+   "since": "2026-12-19",
+   "detail": "Built in #2518 and covered by a unit test only; the stream did not post a real email to the route. No screen change is expected."
   }
  ],
  "vmail": [
@@ -2888,6 +2909,13 @@
    "text": "Copy the current .env.deploy.production from the PC into two places: (1) the hardware USB beside the backup key, (2) a secure note in the iOS password manager, named 'CooperJaidee production deploy settings'. His hands: the file holds live secrets and no session reads or copies its values. Then note the date here so a later copy can be told stale from current; re-copy whenever a production key changes (t6 is the same problem on the Pi).",
    "state": "lutan",
    "since": "2026-12-19"
+  },
+  {
+   "id": "t8",
+   "text": "Settle whether the home Pi needs its stale copy of the production settings file, and refresh or trim it",
+   "state": "buildable",
+   "since": "2026-12-19",
+   "detail": "Found by #2513, key NAMES only: the PC holds 40, the Pi 29 (written 2026-12-08), and the spare boot drive clones the Pi. First establish which of the missing names the Pi uses at all; a key it never uses should not be there. Never print a value. Any copying is Lutan's hands."
   }
  ],
  "wrtst": [
@@ -3136,6 +3164,47 @@
    "state": "parked",
    "since": "2026-12-19",
    "detail": "DEFERRED BY LUTAN 2026-12-19, AND HE GAVE IT A SHAPE IN THE SAME BREATH: 'I will defer the decision on whether to implement an alert, we could have an optional threshold setting per shelter which when turned in would email at a shelter defined threshold.' PARKED, NOT HIS: nothing here needs his hands, and he has not been asked a question he owes an answer to - he has chosen not to decide yet. IT SITS LAST IN THIS ITEM'S TASKS ON PURPOSE, because an item takes the state of its FIRST open task and a parked task at the top would hide t2, t3 and t4. THE SHAPE, AS HE PUT IT, AND WHY IT ANSWERS THE USUAL OBJECTION TO ALERTS: OPTIONAL, OFF BY DEFAULT, PER SHELTER, and the threshold is set BY THE SHELTER rather than by us. So nobody receives mail they did not ask for, and the figure that triggers it is one the shelter chose and can therefore act on - which is the difference between this and an alert people filter, the fault he has met himself on CI's own red checks. IT IS ALSO CONSISTENT WITH WHAT HE SETTLED FIRST: the shelter is the reader who can act (t1, t4), so the shelter sets the threshold. WHAT EXISTS ALREADY, so the deferred decision is about whether rather than how: the alerts mechanism beside the status tiles (src/lib/status/alerts.ts, alert-tile.tsx), run from the Worker cron on the platform host, and the mail path the release notices already use. A THRESHOLD SETTING IS A SHELTER SETTING, and shelter settings have a home (site_content / the shelter console), so this needs no new kind of thing. DO NOT UNPARK IT BY INFERENCE. A surge seen on the graph is not a request for an alert; he has twice settled that seeing is the mechanism and the conversation happens off the system. It unparks when he says so."
+  }
+ ],
+ "dtval": [
+  {
+   "id": "t1",
+   "text": "Make isIsoDate refuse a date that is not on the calendar, and turn the KNOWN GAP test round",
+   "state": "buildable",
+   "since": "2026-12-19",
+   "detail": "Read every caller first: one may use it only to tell a date from free text. src/lib/management/forecast-window.ts has its own copy using Date.parse, which may roll 31 February over rather than refuse it: test it, and use one function."
+  }
+ ],
+ "tstbd": [
+  {
+   "id": "t1",
+   "text": "Bring the Pi's test clone up to main with deploy-pi.sh --env test, and read /api/version back",
+   "state": "buildable",
+   "since": "2026-12-19",
+   "detail": "Test only, never production."
+  },
+  {
+   "id": "t2",
+   "text": "Let deploy.mjs --env test accept a detached HEAD that equals origin/main",
+   "state": "buildable",
+   "since": "2026-12-19",
+   "detail": "The guard and its test: scripts/lib/test-deploy-guard.test.mjs. Keep refusing a dirty tree."
+  }
+ ],
+ "jnreq": [
+  {
+   "id": "t1",
+   "text": "Count waiting join requests on System status and My tasks, for the card that can answer them",
+   "state": "buildable",
+   "since": "2026-12-19",
+   "detail": "shelter_access_requests (0567) has no grant for any client role: reads go through src/lib/auth/join-requests.ts. Ask the same activity the answer action asks."
+  },
+  {
+   "id": "t2",
+   "text": "Write the manual topic for asking to join, and drive dismiss and a third-shelter request",
+   "state": "buildable",
+   "since": "2026-12-19",
+   "detail": "Manual is English only: src/lib/manual/en.ts. Keep bennett3 without a role at trial-1."
   }
  ]
 }
