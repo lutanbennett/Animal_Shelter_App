@@ -11,6 +11,7 @@ import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
 import { getSiteOrigin } from "@/lib/site-origin";
 import { bookingReturnPath } from "@/lib/clinics/booking-return";
+import { checkNewVisit } from "@/lib/clinics/visit-form";
 import { syncPendingVisits } from "@/lib/clinics/calendar-sync";
 
 // PI FAILOVER (D): the one write here goes through runWriteAction(); the redirect is taken AFTER it returns, so a
@@ -49,20 +50,9 @@ export async function bookClinicVisit(
       const doctorName =
         typeof doctorRaw === "string" && doctorRaw.trim() ? doctorRaw.trim() : null;
 
-      if (residentIds.length === 0) {
-        return { ok: false, error: t.vetVisits.errors.selectResident };
-      }
-      if (!clinicId && !onSite) {
-        return { ok: false, error: t.vetVisits.errors.clinicOrOnSite };
-      }
-      if (typeof appointmentDateLocal !== "string" || !appointmentDateLocal) {
-        return { ok: false, error: t.vetVisits.errors.enterDateTime };
-      }
-
-      const appointmentDate = new Date(appointmentDateLocal);
-      if (Number.isNaN(appointmentDate.getTime())) {
-        return { ok: false, error: t.vetVisits.errors.invalidDate };
-      }
+      const checked = checkNewVisit({ residentIds, clinicId, onSite, appointmentDateLocal });
+      if (!checked.ok) return { ok: false, error: t.vetVisits.errors[checked.key] };
+      const appointmentDate = checked.appointmentDate;
 
       const { data: made, error } = await supabase.rpc("schedule_bulk_appointments", {
         p_resident_ids: residentIds,

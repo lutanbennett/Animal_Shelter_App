@@ -10,19 +10,15 @@ import { getT } from "@/lib/i18n/get-t";
 import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
 import { getSiteOrigin } from "@/lib/site-origin";
+import { checkEditVisit, trimOrNull } from "@/lib/clinics/visit-form";
 import { syncVisitToCalendar } from "@/lib/clinics/calendar-sync";
 
 // PI FAILOVER (D): the one write here goes through runWriteAction(); the redirect is taken AFTER it returns, so a
 // replay of a saved request redirects too instead of leaving an open claim (the wrapper rethrows a redirect).
 export type ClinicVisitEditState = { ok: false; error: string } | undefined;
 
-const STATUSES = ["scheduled", "completed", "cancelled"] as const;
-
 function str(formData: FormData, key: string): string | null {
-  const value = formData.get(key);
-  if (typeof value !== "string") return null;
-  const trimmed = value.trim();
-  return trimmed.length > 0 ? trimmed : null;
+  return trimOrNull(formData.get(key));
 }
 
 /**
@@ -50,22 +46,22 @@ export async function updateClinicVisit(
     async () => {
       if (!can(await loadPermissions(), "medical.visits")) return { ok: false, error: e.notAuthorized };
 
-      const visitId = str(formData, "visitId");
-      const residentId = str(formData, "residentId");
-      if (!visitId || !residentId) return { ok: false, error: e.notFound };
-
+      const rawVisitId = str(formData, "visitId");
+      const rawResidentId = str(formData, "residentId");
       const costNotesOnly = str(formData, "costNotesOnly") === "1";
-      const clinicId = costNotesOnly ? null : str(formData, "clinicId");
       const onSite = str(formData, "onSite") === "1";
-      if (!costNotesOnly && !clinicId && !onSite) return { ok: false, error: e.clinicOrOnSite };
-
-      const appointmentDateLocal = str(formData, "appointmentDate");
-      if (!costNotesOnly && !appointmentDateLocal) return { ok: false, error: e.enterDateTime };
-      const appointmentDate = new Date(appointmentDateLocal ?? "");
-      if (!costNotesOnly && Number.isNaN(appointmentDate.getTime())) return { ok: false, error: e.invalidDate };
-
-      const status = str(formData, "status") ?? "scheduled";
-      if (!costNotesOnly && !STATUSES.includes(status as (typeof STATUSES)[number])) return { ok: false, error: e.invalidStatus };
+      const checked = checkEditVisit({
+        visitId: rawVisitId,
+        residentId: rawResidentId,
+        costNotesOnly,
+        clinicId: str(formData, "clinicId"),
+        onSite,
+        appointmentDateLocal: str(formData, "appointmentDate"),
+        status: str(formData, "status"),
+      });
+      if (!checked.ok) return { ok: false, error: e[checked.key] };
+      const { clinicId, status, visitId, residentId } = checked;
+      const appointmentDate = checked.appointmentDate ?? new Date(NaN);
 
       const doctorName = str(formData, "doctorName");
 

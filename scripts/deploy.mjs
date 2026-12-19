@@ -73,6 +73,7 @@ import { releaseProblems, schemaVerdict } from "./lib/release-guards.mjs";
 import { strayEnvFiles } from "./lib/env-leak.mjs";
 import { readWranglerConfig, routeHosts } from "./lib/wrangler.mjs";
 import { domainsToReassert, readFlaggedHosts } from "./lib/attached-hosts.mjs";
+import { ALLOW_BRANCH_FLAG, testDeployProblems } from "./lib/test-deploy-guard.mjs";
 import { takeTreeLock, treeProblems } from "./lib/tree-lock.mjs";
 import { checkoutChangedProblems, pathsMovedBetween } from "./lib/checkout-guard.mjs";
 import { ACTIONS_KEY_VAR, actionsKeyProblem, builtKeyProblem, keyFingerprint } from "./lib/actions-key.mjs";
@@ -376,6 +377,16 @@ if (GUARDED) {
     bail(2);
   }
   approvedHead = git("rev-parse HEAD");
+}
+
+// Test is not GUARDED (a missing migration there is fine) but it may not be cut from a branch or a dirty tree
+// unless asked for with --allow-branch: #mgdft t3, scripts/lib/test-deploy-guard.mjs.
+if (envName === "test") {
+  const problems = testDeployProblems({ branch: git("rev-parse --abbrev-ref HEAD"), dirty: git("status --porcelain"), allowBranch: rest.includes(ALLOW_BRANCH_FLAG) });
+  if (problems.length) {
+    console.error(`deploy: test deploys only from a clean main (its mail rules are live):\n  - ` + problems.join("\n  - ") + `\n  A branch on purpose: add ${ALLOW_BRANCH_FLAG}, and redeploy main when it merges.`);
+    bail(2);
+  }
 }
 
 // The database must hold every migration this commit carries. 0.10.1 put a
