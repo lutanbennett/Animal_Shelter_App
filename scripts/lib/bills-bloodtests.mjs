@@ -67,3 +67,41 @@ export function planBloodTests({ good, entries, lines, types, tests }) {
   });
   return out;
 }
+
+/**
+ * The report side (upload-blood-work.mjs), the other order: which of a report's panels are ALREADY a bill-made test, so the report attaches
+ * to it instead of adding a second. candidates = this animal's tests dated the report's day or the day before that hold no file and whose
+ * results are empty or only the bill's "Ordered (from the bill)" note: [{ id, blood_test_type_id }]. panels = resolved types [{ id }].
+ * Returns { matched: Map<type id, test id>, unmatchedCandidates: n } - a candidate of another type is counted, not guessed at.
+ */
+export function matchBillTests(candidates, panels) {
+  const matched = new Map();
+  for (const p of panels) {
+    const hits = candidates.filter((c) => c.blood_test_type_id === p.id && ![...matched.values()].includes(c.id));
+    if (hits.length === 1) matched.set(p.id, hits[0].id);
+  }
+  const used = new Set(matched.values());
+  return { matched, unmatchedCandidates: candidates.filter((c) => !used.has(c.id)).length };
+}
+
+/**
+ * The three CTEs of the report's write (new tests, bill-made tests it attaches to, and both together as `t`). Needs a CTE `v` (the visit id) before
+ * it. Shared by upload-blood-work.mjs and the proof that drives both orders, so the proof runs the real text.
+ *   newRows / updRows  [{ type: { id }, results }]   matched  Map<type id, test id>   q  the SQL quoter
+ */
+export function reportTestsSql({ residentId, date, actor, newRows, updRows, matched, q }) {
+  const none = "select null::uuid as id, null::uuid as clinic_visit_id where false";
+  return `t_new as (
+      ${newRows.length ? `insert into blood_tests (resident_id, clinic_visit_id, blood_test_type_id, date, results, created_by)
+      select ${q(residentId)}, v.id, x.type_id::uuid, ${q(date)}::date, x.results, ${q(actor)}
+      from v, (values ${newRows.map((r) => `(${q(r.type.id)}, ${q(r.results)})`).join(", ")}) as x(type_id, results)
+      returning id, clinic_visit_id` : none}
+    ),
+    t_upd as (
+      ${updRows.length ? `update blood_tests b set results = coalesce(x.results, b.results), clinic_visit_id = coalesce(b.clinic_visit_id, v.id)
+      from v, (values ${updRows.map((r) => `(${q(matched.get(r.type.id))}, ${q(r.results)})`).join(", ")}) as x(test_id, results)
+      where b.id = x.test_id::uuid
+      returning b.id, b.clinic_visit_id` : none}
+    ),
+    t as (select * from t_new union all select * from t_upd)`;
+}
