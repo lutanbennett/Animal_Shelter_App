@@ -1724,36 +1724,31 @@
   {
    "id": "t17",
    "text": "Schema PR: widen held_files_record_owner_known to the record types below and add a drain branch per type (blood_test, procedure, maintenance_job, resident_photo). One migration; needs the batch's migration slot",
-   "state": "buildable",
-   "since": "2026-12-18"
+   "done": "2026-12-19"
   },
   {
    "id": "t18",
    "text": "Hold blood test files while disconnected (needs the schema task: new owner type blood_test)",
    "state": "buildable",
-   "since": "2026-12-18",
-   "blockedBy": "emhld.t17"
+   "since": "2026-12-18"
   },
   {
    "id": "t19",
    "text": "Hold procedure files while disconnected (needs the schema task: owner type procedure)",
    "state": "buildable",
-   "since": "2026-12-18",
-   "blockedBy": "emhld.t17"
+   "since": "2026-12-18"
   },
   {
    "id": "t20",
    "text": "Hold maintenance job photos while disconnected (needs the schema task: owner type maintenance_job)",
    "state": "buildable",
-   "since": "2026-12-18",
-   "blockedBy": "emhld.t17"
+   "since": "2026-12-18"
   },
   {
    "id": "t21",
    "text": "Hold resident photos, profile photo and Medical-folder photos while disconnected (needs the schema task; the drain must apply the approval rule and keep a held photo out of every public view until filed and approved)",
    "state": "buildable",
-   "since": "2026-12-18",
-   "blockedBy": "emhld.t17"
+   "since": "2026-12-18"
   }
  ],
  "bwmrt": [
