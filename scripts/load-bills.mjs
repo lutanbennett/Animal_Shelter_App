@@ -27,7 +27,7 @@ import { readPairs } from "./lib/supplier-load.mjs";
 const { planVisits, visitDays } = await import("./lib/bills-visits.mjs");
 const { planBloodTests } = await import("./lib/bills-bloodtests.mjs");
 const { readIngredientMap, planDeliveries } = await import("./lib/bills-deliveries.mjs");
-const { readSidecar, readLinesSidecar, planAccounts, planMeterAccounts, billEntries, linesToWrite, loadSql } = await import("./lib/bills-load.mjs");
+const { readSidecar, readLinesSidecar, planAccounts, planMeterAccounts, billEntries, invoiceRepeats, linesToWrite, loadSql } = await import("./lib/bills-load.mjs");
 const { parseBillImport } = await import("../src/lib/bills/import.ts");
 const { parseCsv } = await import("../src/lib/csv-read.ts");
 const { decodeUtf8Csv } = await import("../src/lib/csv-read.ts");
@@ -192,6 +192,9 @@ const counts = {
   // Every bill_lines row the load writes: split lines + the one line of each unsplit bill + each bill's Unallocated remainder (t47).
   linesToWriteInAll: linesToWrite(r.good, entries),
   splitKeptOneLineAsRemainderRow: splitGood.filter((g) => g.remainder).length,
+  billsWithAnInvoiceNumber: entries.filter((e) => e.p_bill.invoice_number).length,
+  billsRepeatingASuppliersNumber: invoiceRepeats(entries).rows,
+  invoiceNumbersRepeatedBySameSupplier: invoiceRepeats(entries).groups,
   flaggedNoName: entries.filter((e) => e.p_bill.no_name_on_receipt).length,
   billsAlreadyInThisShelter: Number(existing),
   ...(visitPlan ? { visitsToCreate: visitPlan.creates, visitsToAttachTo: visitPlan.attaches, bloodTestsWithNoVisitToLink: visitPlan.testsToLink, bloodTestsNearButLeftAlone: visitPlan.testsNear, vetRowsConsidered: visitPlan.considered, noVisitBecause: visitPlan.notBecause, ...(vetLines ? { vetBillsGivenLines: visitPlan.splitBills, vetLinesWritten: visitPlan.splitLines, vetBillsWithLinesKeptAtOneLine: Object.values(visitPlan.splitStays).reduce((n, c) => n + c, 0), vetKeptAtOneLineBecause: visitPlan.splitStays } : {}) } : {}),

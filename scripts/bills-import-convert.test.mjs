@@ -84,8 +84,8 @@ test("convert: TOTAL dropped, kinds mapped, utility needs a month, supplier text
   const r = convert(rows, { properties: PROPS });
   assert.equal(r.stat.emitted, 2);
   assert.equal(r.stat.dropped, 1);
-  assert.deepEqual(r.out[1], ["general", "Food", "", "", "1200.00", "2026-02-03", "", "", "Rice · Supplier: Some Shop, Town"]);
-  assert.deepEqual(r.out[2], ["utility", "Electricity", "7/1 Example Road, Sometown", "", "300.00", "2024-08-09", "2024-07", "", "Electricity (Jul 2024)"]);
+  assert.deepEqual(r.out[1], ["general", "Food", "", "", "1200.00", "2026-02-03", "", "", "Rice · Supplier: Some Shop, Town", ""]);
+  assert.deepEqual(r.out[2], ["utility", "Electricity", "7/1 Example Road, Sometown", "", "300.00", "2024-08-09", "2024-07", "", "Electricity (Jul 2024)", ""]);
   const named = convert(rows, { properties: PROPS, suppliers: new Map([["Some Shop, Town", { name: "Some Shop", location: "" }]]) });
   assert.deepEqual(named.out[1].slice(3, 4).concat(named.out[1][8]), ["Some Shop", "Rice"]);
 });

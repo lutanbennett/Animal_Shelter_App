@@ -3217,8 +3217,7 @@
   {
    "id": "t4",
    "text": "The importer reads the number: a column in the import file and in the line-items sheet, so the old receipts arrive with theirs",
-   "state": "buildable",
-   "since": "2026-12-19",
+   "done": "2026-12-19",
    "detail": "The converter's own descriptions already say 'Receipt No. …', so the numbers are in the corpus and need no new reading. The loader's lines sidecar takes optional columns by name (LINE_OPTIONAL_COLUMNS in scripts/lib/bills-load.mjs) but the number belongs to the BILL, not the line, so it rides on the import row rather than the sidecar - except on the thirteen two-invoice rows (#blimp.t54), where each of the two appended rows carries its own. WORTH DOING BEFORE #blimp.t29 loads the 977 into production. Not recorded as a blocker on t29, because loading now and backfilling later is a real choice and it is Lutan's."
   }
  ]

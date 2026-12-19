@@ -13,7 +13,9 @@ import { filedAs, tailoringOf, type BillKind, type KindRoute } from "@/lib/bills
 
 /** The template's columns, in the order the downloaded file has them. The file may reorder them, but not add, drop or rename. */
 export const BILL_IMPORT_COLUMNS = ["destination", "kind", "place", "account", "amount", "date", "covers_month", "photo_filename", "description"] as const;
-type Column = (typeof BILL_IMPORT_COLUMNS)[number];
+/** Columns a file MAY carry and need not: an older file without one loads exactly as before (the invoice number, 2026-12-19: a handwritten receipt often has none). */
+export const BILL_IMPORT_OPTIONAL_COLUMNS = ["invoice_number"] as const;
+type Column = (typeof BILL_IMPORT_COLUMNS)[number] | (typeof BILL_IMPORT_OPTIONAL_COLUMNS)[number];
 
 /**
  * Caps, raised 2026-12-10 for the ~1,133-bill backfill (#blimp). The row cap bounds ONE server action: importBills writes row by
@@ -87,6 +89,8 @@ export type GoodRow = {
   coversMonth: string | null;
   photoId: string | null;
   photoName: string;
+  /** The number printed on the supplier's document, exactly as the file wrote it, or null. Optional: never a reason to refuse a row. */
+  invoiceNumber: string | null;
   /** The description column as typed, kept for the rejects file. */
   description: string;
 };
@@ -151,7 +155,8 @@ export function checkBillRows(rows: string[][], cat: ImportCatalogue): ImportPar
   const header = rows[0].map((h) => h.trim());
   const wanted: readonly string[] = BILL_IMPORT_COLUMNS;
   const missing = wanted.filter((c) => !header.includes(c));
-  const extra = header.filter((h) => !wanted.includes(h));
+  const optional: readonly string[] = BILL_IMPORT_OPTIONAL_COLUMNS;
+  const extra = header.filter((h) => !wanted.includes(h) && !optional.includes(h));
   const dupes = header.filter((h, i) => header.indexOf(h) !== i);
   if (missing.length || extra.length || dupes.length) {
     const bits = [
@@ -164,7 +169,10 @@ export function checkBillRows(rows: string[][], cat: ImportCatalogue): ImportPar
   const body = rows.slice(1);
   if (body.length > BILL_IMPORT_MAX_ROWS) return { ok: false, fault: { code: "tooManyRows", detail: String(BILL_IMPORT_MAX_ROWS) } };
 
-  const at = (cells: string[], c: Column) => (cells[header.indexOf(c)] ?? "").trim();
+  const at = (cells: string[], c: Column) => {
+    const i = header.indexOf(c);
+    return i < 0 ? "" : (cells[i] ?? "").trim();
+  };
   const byName = <T,>(items: readonly T[], name: (t: T) => string, want: string) => items.filter((i) => name(i) === want);
   const photoUsed = new Map<string, number>(); // photo id -> the file line that claimed it
 
@@ -258,7 +266,7 @@ export function checkBillRows(rows: string[][], cat: ImportCatalogue): ImportPar
     const description = at(cells, "description");
     const noteText = [description, imported.note].filter(Boolean).join(" · ") || null;
     if (photoId) photoUsed.set(photoId, line);
-    good.push({ line, route, kindId: kind.id, kindLabel: kind.label, placeId, placeName, accountId, accountName, supplierId: account?.supplierId ?? null, supplierLocationId: account?.supplierLocationId ?? null, remainder, reading: route === "utility" ? parseReading(description) : null, amount: total, date, dateColumns: imported.columns, note: noteText, coversMonth, photoId, photoName, description });
+    good.push({ line, route, kindId: kind.id, kindLabel: kind.label, placeId, placeName, accountId, accountName, supplierId: account?.supplierId ?? null, supplierLocationId: account?.supplierLocationId ?? null, remainder, reading: route === "utility" ? parseReading(description) : null, amount: total, date, dateColumns: imported.columns, note: noteText, coversMonth, photoId, photoName, invoiceNumber: at(cells, "invoice_number") || null, description });
   });
   return { ok: true, good, rejects, header, total: body.length };
 }
@@ -275,8 +283,8 @@ export function templateRows(cat: Pick<ImportCatalogue, "kinds" | "places">): st
   const place = cat.places[0]?.name ?? "";
   const placeFor = (k: BillKind | undefined) => (k && tailoringOf(k).premises ? place : "");
   return [
-    [...BILL_IMPORT_COLUMNS],
-    ["utility", util?.label ?? "", placeFor(util), "", "4820.50", "2026-11-03", "2026-10", "IMG_0412.jpg", "Meter reading 4410"],
-    ["general", gen?.label ?? "", placeFor(gen), "", "640.00", "2026-11-06", "", "", "Bag of rice"],
+    [...BILL_IMPORT_COLUMNS, ...BILL_IMPORT_OPTIONAL_COLUMNS],
+    ["utility", util?.label ?? "", placeFor(util), "", "4820.50", "2026-11-03", "2026-10", "IMG_0412.jpg", "Meter reading 4410", "INV-10482"],
+    ["general", gen?.label ?? "", placeFor(gen), "", "640.00", "2026-11-06", "", "", "Bag of rice", ""],
   ];
 }
