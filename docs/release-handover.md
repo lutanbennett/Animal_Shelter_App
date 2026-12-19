@@ -108,9 +108,11 @@ settled fact quietly stopped being true.
 - **Both production zones purged with no hand step, twelfth release**, and the test/UAT zone with them.
 - **Server Actions keys: one per environment** — production `cbd55beae8d8` (unchanged from `0.58.0`), UAT
   `cdeca9cbc4de`. Compare **within** an environment only.
-- **`main` did not move**, fifth release running, so the code-identity check was satisfied trivially — the
-  cheap outcome, not evidence of anything. **He filed a backlog item during the release**; it lands on `main`
-  at the planner's next sync and never touched this one.
+- **`main` held at `aa093bff6` through every deploy**, fifth release running, so the code-identity check was
+  satisfied trivially — the cheap outcome, not evidence of anything. **It then moved during the paperwork:**
+  he filed a backlog item mid-release and `e3a348b3f` (#slgap) reached `main` at 21:50 against the production
+  deploy log’s last write at 21:46. Documents only, so nothing deployed changed — but **branch the record PR
+  after re-reading `origin/main`**, which is why this one did not collide.
 - **Next.js 16.4.6** on every build, matching `package.json`. **23 stripped** on each Worker build read.
 
 ## 8. THE OLDEST GAPS
