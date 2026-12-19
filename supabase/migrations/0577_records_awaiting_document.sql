@@ -56,6 +56,26 @@ begin
 end;
 $$;
 
+-- held_files is read by no login (0561). The view needs one yes/no from it, so a function answers, and only for a login that holds a card
+-- reading one of the record types that can have a held file. It returns a boolean for a record the caller already read, nothing more.
+create or replace function public.record_file_is_held(p_owner_type text, p_owner_id uuid, p_maintenance_id uuid)
+  returns boolean language sql stable security definer set search_path = public
+as $$
+  select (has_permission('bills.all', 'read') or has_permission('medical.visits', 'read') or has_permission('maintenance.bills', 'read'))
+     and exists (select 1 from held_files h
+                  where h.filed_at is null and h.shelter_id = current_shelter_id()
+                    and ((p_owner_type is not null and h.record_owner_type = p_owner_type and h.record_owner_id = p_owner_id)
+                      or (p_maintenance_id is not null and h.maintenance_id = p_maintenance_id)));
+$$;
+revoke all on function public.record_file_is_held(text, uuid, uuid) from public, anon;
+grant execute on function public.record_file_is_held(text, uuid, uuid) to authenticated, service_role;
+do $$
+begin
+  if exists (select 1 from pg_roles where rolname = 'rls_definer') then
+    alter function public.record_file_is_held(text, uuid, uuid) owner to rls_definer;
+  end if;
+end $$;
+
 drop view if exists public.records_awaiting_document_counts;
 drop view if exists public.records_awaiting_document;
 
@@ -94,9 +114,7 @@ where b.voided_at is null
                   where bl.bill_id = b.id)
   -- a file held while Drive is disconnected, for the visit or the job the bill names
   and not exists (select 1 from public.bill_lines bl
-                  join public.held_files h on h.filed_at is null
-                    and ((h.record_owner_type = 'clinic_visit' and h.record_owner_id = bl.clinic_visit_id) or h.maintenance_id = bl.maintenance_id)
-                  where bl.bill_id = b.id)
+                  where bl.bill_id = b.id and public.record_file_is_held(case when bl.clinic_visit_id is not null then 'clinic_visit' end, bl.clinic_visit_id, bl.maintenance_id))
 union all
 -- 4. blood tests
 select bt.shelter_id, 'blood_test', bt.id, bt.date, null::numeric, bt.resident_id, r.name,
@@ -120,8 +138,7 @@ where (cv.appointment_date at time zone 'Asia/Bangkok')::date < (select d from t
                   join public.attachments a on a.owner_type = 'bill' and a.owner_id = bl.bill_id and a.purpose = 'bill'
                   join public.bills bb on bb.id = bl.bill_id and bb.voided_at is null
                   where bl.clinic_visit_id = cv.id)
-  and not exists (select 1 from public.held_files h
-                  where h.filed_at is null and h.record_owner_type = 'clinic_visit' and h.record_owner_id = cv.id)
+  and not public.record_file_is_held('clinic_visit', cv.id, null)
 union all
 -- 6. residents with no profile photo (the living, not those adopted)
 select r.shelter_id, 'resident_photo', r.id, r.intake_date, null::numeric, r.id, r.name,
