@@ -923,6 +923,13 @@
    "state": "buildable",
    "since": "2026-12-17",
    "detail": "THE WAIT IS OVER, MEASURED 2026-12-17: 0518 is applied on BOTH (545 applied on uat and on production), and both --status runs end by printing the backfill command themselves - 519 applied rows on each have no checksum and so cannot be checked. It writes to schema_migrations on production, so it is a stream's run and not the backlog manager's."
+  },
+  {
+   "id": "t5",
+   "state": "buildable",
+   "since": "2026-12-19",
+   "text": "Compare dev with four files edited after they were applied - 0567, 0571, 0573, 0574 - then re-record their checksums",
+   "detail": "Read 2026-12-19 with --status on dev: all four differ from the checksum taken when applied. UAT and production have not applied any of them, so they will get the committed files. The risk is dev: it may hold an earlier draft (0573's is known to, harmlessly), so a proof made on dev may not prove the file that ships. Read each live object, bring dev into line if it differs, and only then use --rerecord-checksum. Do it before the next production release."
   }
  ],
  "pjdat": [
@@ -2317,6 +2324,20 @@
    "since": "2026-12-19",
    "text": "Say whether old imported bills with no photo belong on the awaiting-document list: (a) leave them off as history, RECOMMENDED, or (b) list them all",
    "detail": "Raised by PR #2535 (docs/decisions/2026-12-19-awaiting-document-marker.md). The old bills are loaded without photos, so roughly 1,000 would be marked on day one and bury the live ones. (a) stamps an imported bill as history and the view skips it, which needs a small migration; settle before t45's list is built."
+  },
+  {
+   "id": "t47",
+   "state": "buildable",
+   "since": "2026-12-19",
+   "text": "Give the missing-documents list a way in for someone who holds no bills card",
+   "detail": "PR #2551 built /awaiting-documents and its page opens for anyone who can read one of the six types, but the only link to it sits beside the All bills filters. A login holding a medical card alone can open the page and has no way to find it. The route registry names at most two activities and this page needs four, which is why it has no menu entry. Also left by that stream: Thai wording, the manual topic and the browser console were not looked at."
+  },
+  {
+   "id": "t48",
+   "state": "buildable",
+   "since": "2026-12-19",
+   "text": "Count shop products and links with no photo on production, with the read-only query in docs/decisions/2026-12-19-merch-and-shop-photos-required.md",
+   "detail": "The new rule leaves old rows alone (the planner's recommendation, told to Lutan), so this says how many still ask for a photo. Dev had 4 products, 2 without one. The same PR did not drive a real photo upload on a new shop link, or a phone width."
   }
  ],
  "pigrw": [
@@ -3155,6 +3176,38 @@
    "text": "Prove the export still returns every matching resident after pagination, with no filters set - an automated test, not a look at the file. It shares listQuery with the page, so this is the thing most likely to break quietly",
    "since": "2026-12-19",
    "blockedBy": "rsslo.t2"
+  }
+ ],
+ "hldrs": [
+  {
+   "id": "t1",
+   "state": "buildable",
+   "since": "2026-12-19",
+   "text": "Hold a photo added through the four doors that still grey out: the medical photo route, the shelter photo route, Add photos, and the Upload Centre",
+   "detail": "Named by PR #2549: /api/medical/residents/[id]/photos, /api/photos/shelter/[id], photos/add and UploadCentreSheet. The shape to reuse is in docs/decisions/2026-12-19-holding-photos.md."
+  },
+  {
+   "id": "t2",
+   "state": "buildable",
+   "since": "2026-12-19",
+   "text": "Let the New blood test, New procedure and New job forms take a file while Drive is disconnected",
+   "detail": "Not a one-line change: the shared upload hook (DeferredUploads) serves many forms whose routes cannot hold. Nothing is lost today: save the record, then add the file from its tab, which does hold."
+  }
+ ],
+ "invfu": [
+  {
+   "id": "t1",
+   "state": "buildable",
+   "since": "2026-12-19",
+   "text": "Drive the untested half of the invoice number: edit a bill without touching it, clear it, finish an inbox bill with one, and look at a phone width",
+   "detail": "Owed by PR #2547. The database harness (0579) proves an edit that omits the number leaves it alone; nobody has proved the form does that."
+  },
+  {
+   "id": "t2",
+   "state": "buildable",
+   "since": "2026-12-19",
+   "text": "Put the invoice number in the bills Excel export",
+   "detail": "Found by PR #2547: the export leaves it out."
   }
  ]
 }

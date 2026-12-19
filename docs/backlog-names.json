@@ -355,5 +355,7 @@
   "invno": "Invoice number on a bill",
   "ofbnr": "Offline banner flashes on load",
   "dnfil": "Donations missing from Files",
-  "rsslo": "Residents page is slow"
+  "rsslo": "Residents page is slow",
+  "hldrs": "Uploads still greyed when disconnected",
+  "invfu": "Invoice number loose ends"
 }
