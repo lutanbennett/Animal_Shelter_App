@@ -427,7 +427,8 @@
    "id": "t13",
    "state": "buildable",
    "text": "Confirm the bucket's 13-day lock exists - it was asked for in the original t8 and has NEVER been measured. Read it first; if it is not there, setting it is Lutan's hands in the Cloudflare dashboard and this becomes his",
-   "since": "2026-12-19"
+   "since": "2026-12-19",
+   "detail": "LUTAN, 2026-12-20: \"The retention is set at 14 days.\" RECORDED AS HIS ACCOUNT, AND IT LEAVES ONE THING OPEN, because the R2 side has TWO settings and the decision file (docs/decisions/2026-12-18-backups-to-r2.md) deliberately gave them DIFFERENT numbers: a 14-day RETENTION (how long a dump is kept - the Pi's own prune, which the log shows working: \"older than 14 days (never the newest 5)\") and a 13-day LOCK (how long a dump cannot be deleted), chosen \"one short of the 14-day retention, because a 14-day lock ends seconds after the run that wants to delete\". So 14 days is the right answer for retention and the WRONG number for a lock: a 14-day lock would collide with the 14-day prune and dumps would pile up in the bucket. NOT MEASURABLE FROM HERE, measured 2026-12-20: the Cloudflare API returns HTTP 403 for both /r2/buckets/cooperjaidee-backup/lock and /lifecycle with the CLOUDFLARE_API_TOKEN we hold (a deploy token with no R2 read scope), so reading it back is a look in the dashboard or a new token. WHAT TO ASK HIM, and nothing more: whether the 14 days means \"delete after 14 days\" or \"cannot be deleted for 14 days\"."
   }
  ],
  "mulng": [
