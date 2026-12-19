@@ -50,6 +50,7 @@ export function MaintenanceJobView({
   canPhotos = false,
   canEnclosure = false,
   canMakeMeme = false,
+  filesWaiting = 0,
   canMove,
   canDelete,
   canEnterBill,
@@ -69,6 +70,8 @@ export function MaintenanceJobView({
   /** facility.enclosures at read: what /enclosures/[id] asks. False draws the name as text. */
   canEnclosure?: boolean;
   canMakeMeme?: boolean;
+  /** Photos held while Drive is disconnected, from record_files_waiting() (asks maintenance.photos at read) (#emhld t20). */
+  filesWaiting?: number;
   /** maintenance.progress: the status buttons. */
   canMove: boolean;
   canDelete: boolean;
@@ -268,6 +271,9 @@ export function MaintenanceJobView({
 
       <div className="grid gap-6 md:grid-cols-[2fr_1fr]">
         <div className="flex flex-col gap-6">
+          {filesWaiting > 0 && (
+            <p role="status" className="text-sm text-muted">{t.common.filesWaitingOnRecord(filesWaiting)}</p>
+          )}
           <PhotoSection
             job={job}
             phase="before"
@@ -432,6 +438,8 @@ function PhotoSection({
           dropHere={dropHere}
           hint={t.maintenance.form.dropHint}
           onUploaded={() => router.refresh()}
+          holds
+          onHeld={() => router.refresh()}
         />
       )}
 

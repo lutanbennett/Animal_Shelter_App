@@ -1,0 +1,18 @@
+# Holding a maintenance job photo and a resident photo (#emhld t20, t21)
+
+2026-12-19. Step zero: only the clinic visit, blood test and procedure routes called `holdRecordUpload`; the job and resident photo routes went straight to Drive, so a disconnected shelter got a refusal. The gap was there, so this was built. 0578 already admits both types: no migration.
+
+## What changed
+- `src/app/api/maintenance/[id]/attachments/route.ts`: the job-folder step is wrapped; a disconnected (not never-connected) shelter with a platform holding area gets the file held with its before/after phase (`maintenance_job`), answer 202 `{held:true, phase}`, or 503 in words when full or expired. `maintenance.photos` is still asked first. `markUploadConnected()` after a working upload.
+- `src/app/api/residents/[id]/photos/route.ts`: the same for the Photos category folder (`resident_photo`, with folder, date taken and the profile wish). `photos.resident_add`, the category rules and the single-folder (Medical) rule are asked exactly as before, before Drive. **An adopter's illustrating photo (its own Adoption updates folder) is not held**: it rethrows as before, because its update row lives with a person at the website.
+- **The profile wish** is always sent as true, as `record_attachment()` does live (the first photo becomes the profile one). The drain sets it only if the resident still has none and never from the Medical folder (t17).
+- **Leak:** the drain's insert is unapproved for owner type resident (0346) except a Medical-folder file, so a held photo reaches no public view until filed AND approved. The page's own count reads `record_files_waiting()`, which asks `photos.resident_medical` for the Medical folder and `resident.record` for the rest per held row.
+- **UI:** `PhotoUploader` is usable while disconnected, says the photo is held, marks it done with "Held until Google Drive is connected again", and **refuses a video** while disconnected (videos go to Drive in chunks, not through this route; they cannot be held). `AttachmentUploader holds` on the job's photo sections. The job page and the resident's Photos tab show "N files are waiting" from `record_files_waiting()`. Strings `videoNeedsDrive` in en and th.
+
+## The archive refresh (deliverable 6) — settled: not run from the drain
+The live route refreshes a deceased resident's archive PDF after a photo. The drain does not, on purpose: the refresh needs a language dictionary (`getT()` reads the request's locale) and the drain runs on the Worker tick with no request, so it could only write the archive in a guessed language. The same function's own comment says a stale archive is overwritten on the next edit or Retry, and the resident page already offers Retry. A photo held for a resident who has since died therefore waits in the archive until the next refresh. Not built; a later change could give the drain the shelter's default language.
+
+## Left, and said plainly
+- **The New blood test and New procedure forms** (`DeferredUploads`) still grey out while disconnected. It is not one prop: `FileDropZone` and the shared `upload()` hook are used by many forms whose routes cannot hold, and "held" would need handling in each. Nothing is lost; the record saves and the file is added from its tab (which holds).
+- **The new-job form** (`MaintenanceForm`) pushes through the same job route but still greys out for the same reason.
+- **Other doors to a resident photo** that do not use this route: `/api/medical/residents/[id]/photos` and `/api/photos/shelter/[id]`, `src/app/photos/add`, `UploadCentreSheet`. They stay greyed while disconnected and are not changed.

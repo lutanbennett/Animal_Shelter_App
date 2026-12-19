@@ -26,6 +26,7 @@ const th: Dictionary = {
     uploading: "กำลังอัปโหลด...",
     photoStorageOff: "ยังไม่ได้เชื่อมต่อที่เก็บรูปภาพ จึงเพิ่มไฟล์ไม่ได้",
     photoStorageConnect: "เชื่อมต่อที่เก็บรูปภาพ",
+    videoNeedsDrive: "ไม่สามารถพักวิดีโอไว้ได้ กรุณาเพิ่มหลังเชื่อมต่อ Google Drive อีกครั้ง",
     photoStorageHoldingFile: "Google Drive ไม่ได้เชื่อมต่อ ไฟล์ที่เพิ่มตอนนี้จะถูกพักไว้จนกว่าจะเชื่อมต่อได้ และยังไม่แสดงในบันทึกนี้",
     fileHeldNow: "พักไว้จนกว่าจะเชื่อมต่อ Google Drive อีกครั้ง",
     filesWaitingOnRecord: (n: number) => `มี ${n} ไฟล์รอการเชื่อมต่อ Google Drive และจะแสดงที่นี่เมื่อเชื่อมต่อแล้ว`,

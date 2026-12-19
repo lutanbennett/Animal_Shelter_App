@@ -31,6 +31,8 @@ export async function renderPhotosSection(ctx: SectionContext): Promise<React.Re
   const canMarkPosted = can(perms, "photos.resident_manage");
   // The upload route asks photos.resident_add for every folder this uploader offers (api/residents/[id]/photos/route.ts:98),
   // then the folder itself (photoCategoriesFor). A login holding a folder but not this activity would only be refused.
+  // Photos held while Drive is disconnected: the function asks photos.resident_medical for the Medical folder and resident.record for the rest, per held row (#emhld t21).
+  const filesWaiting = ((await supabase.rpc("record_files_waiting", { p_owner_type: "resident_photo", p_owner_id: id })).data as number | null) ?? 0;
   const uploadFolders = can(perms, "photos.resident_add") ? photoCategoriesFor(perms) : [];
   return (
     <div className="flex flex-col gap-6">
@@ -45,6 +47,9 @@ export async function renderPhotosSection(ctx: SectionContext): Promise<React.Re
       {/* Photos stay open after death (0052); the archive is refreshed
           by the upload route and the photo actions. */}
       {/* No drop zone for a card that cannot add photos: it would only refuse (Card review 1, 2026-10-26). */}
+      {filesWaiting > 0 && (
+        <p role="status" className="text-sm text-muted">{t.common.filesWaitingOnRecord(filesWaiting)}</p>
+      )}
       {uploadFolders.length > 0 && (
         <PhotoUploader residentId={id} categories={uploadFolders} canSeeMedical={canReadMedical} />
       )}

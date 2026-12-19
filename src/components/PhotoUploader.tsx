@@ -52,7 +52,7 @@ export function uploadResidentPhoto(
   onProgress: (percent: number) => void,
   /** The Head of Medical files through her own route (/api/medical/...), a Shelter-only login through /api/photos/shelter; everyone else through the default. */
   route: "staff" | "medical" | "shelter" | "adopter" = "staff",
-): Promise<{ error?: string; archiveWarning?: string }> {
+): Promise<{ error?: string; archiveWarning?: string; held?: boolean }> {
   return new Promise((resolve) => {
     const xhr = new XMLHttpRequest();
     xhr.open(
@@ -73,7 +73,8 @@ export function uploadResidentPhoto(
     xhr.onload = () => {
       if (xhr.status >= 200 && xhr.status < 300) {
         try {
-          resolve({ archiveWarning: JSON.parse(xhr.responseText).archiveWarning });
+          const body = JSON.parse(xhr.responseText);
+          resolve({ archiveWarning: body.archiveWarning, held: body.held === true });
         } catch {
           resolve({});
         }
@@ -111,7 +112,9 @@ export function PhotoUploader({
    */
   categories?: readonly PhotoCategory[];
 }) {
-  const storage = usePhotoStorage();
+  const storage0 = usePhotoStorage();
+  // Disconnected (not never connected): a photo is held by the route; a video is not (it goes to Drive in chunks), so it is refused below (#emhld t21).
+  const storage = { ...storage0, usable: storage0.usable || storage0.holding };
   const router = useRouter();
   const { t } = useI18n();
   const [queue, setQueue] = useState<QueueItem[]>([]);
@@ -164,7 +167,7 @@ export function PhotoUploader({
             updateItem(item.key, {
               status: "done",
               progress: 100,
-              warning: (result as { archiveWarning?: string }).archiveWarning,
+              warning: (result as { held?: boolean }).held ? t.common.fileHeldNow : (result as { archiveWarning?: string }).archiveWarning,
             });
             refreshNeeded = true;
           }
@@ -187,7 +190,9 @@ export function PhotoUploader({
       const items: QueueItem[] = files.map((file) => {
         const isVideo = file.type.startsWith("video/");
         // Refused here, before any bytes move, with the same sentences the route would answer.
-        const refusal = !isVideo
+        const refusal = isVideo && !storage0.usable
+          ? t.common.videoNeedsDrive
+          : !isVideo
           ? undefined
           : !VIDEO_MIME_TYPES.has(file.type)
             ? t.photos.videos.errors.wrongType(file.name)
@@ -208,7 +213,7 @@ export function PhotoUploader({
       setQueue((prev) => [...prev, ...items]);
       runQueue(items.filter((item) => item.status === "queued"));
     },
-    [runQueue, dateTaken, category, canUpload, t],
+    [runQueue, dateTaken, category, canUpload, t, storage0.usable],
   );
 
   function retry(item: QueueItem) {
@@ -306,7 +311,7 @@ export function PhotoUploader({
           {t.photos.uploader.multipleHint}
         </span>
         <span className="text-xs text-muted">{t.photos.videos.hint}</span>
-        <PhotoStorageNotice />
+        <PhotoStorageNotice holds file />
         <input
           ref={inputRef}
           type="file"

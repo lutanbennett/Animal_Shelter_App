@@ -25,6 +25,7 @@ const en = {
     uploading: "Uploading...",
     photoStorageOff: "Photo storage is not connected, so files cannot be added.",
     photoStorageConnect: "Connect photo storage",
+    videoNeedsDrive: "A video cannot be held. Add it once Google Drive is connected again.",
     photoStorageHoldingFile: "Google Drive is not connected. A file added now is held until it is: it will not appear on this record yet.",
     fileHeldNow: "Held until Google Drive is connected again",
     filesWaitingOnRecord: (n: number) => (n === 1 ? "1 file is waiting for Google Drive to be connected, and will appear here when it is." : n + " files are waiting for Google Drive to be connected, and will appear here when it is."),

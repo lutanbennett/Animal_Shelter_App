@@ -1663,134 +1663,6 @@
    "done": "2026-12-12"
   }
  ],
- "emhld": [
-  {
-   "id": "t1",
-   "text": "Holding area: a Drive folder per shelter under the platform's own connection and a held-file table, per shelter, with a size cap (schema PR first)",
-   "done": "2026-12-17"
-  },
-  {
-   "id": "t2",
-   "text": "Bills and medical email routes: when Drive is disconnected (not never connected), check and hold the file and accept the email",
-   "done": "2026-12-18"
-  },
-  {
-   "id": "t3",
-   "text": "Drain on reconnect: move each held file into its triage inbox once, delete the held copy only after Drive has it",
-   "done": "2026-12-18"
-  },
-  {
-   "id": "t4",
-   "text": "Show how many files are waiting, where an Admin sees the Drive warning, and say when the holding area is full",
-   "done": "2026-12-18",
-   "since": "2026-12-16"
-  },
-  {
-   "id": "t5",
-   "text": "Drive it on dev: disconnect, email a bill and a medical document, reconnect, see each arrive once",
-   "done": "2026-12-18",
-   "since": "2026-12-16"
-  },
-  {
-   "id": "t6",
-   "text": "In-app uploads that end in triage (upload centre, bills inbox): enable when disconnected, hold, and say the file is waiting",
-   "done": "2026-12-18"
-  },
-  {
-   "id": "t7",
-   "text": "Files attached to records: let a record show its file is waiting, hold it, and have the drain complete the record",
-   "since": "2026-12-16",
-   "done": "2026-12-18"
-  },
-  {
-   "id": "t8",
-   "text": "Videos and reels: Lutan chose 2026-12-18 to leave them greyed out while disconnected (option 1). Nothing to build",
-   "since": "2026-12-16",
-   "done": "2026-12-18"
-  },
-  {
-   "id": "t9",
-   "text": "Banner on signed-in pages while disconnected: files are being held, contact your administrator (en and th)",
-   "done": "2026-12-18",
-   "since": "2026-12-16"
-  },
-  {
-   "id": "t10",
-   "text": "Stop it being relied on: 7-day limit, held files not viewable, undismissable count and days left, daily mail to Admins, small cap",
-   "done": "2026-12-18",
-   "since": "2026-12-16"
-  },
-  {
-   "id": "t11",
-   "text": "Held bills lose the sender check: held_files has nowhere for supplier, sender check, auth results or received date, so decide (with t3) whether to add columns (migration) or file them with no supplier",
-   "done": "2026-12-18"
-  },
-  {
-   "id": "t12",
-   "text": "Test and UAT have no platform Drive settings in their deploy files, so holding cannot work there; add them or record that it is production and dev only",
-   "done": "2026-12-18",
-   "since": "2026-12-18"
-  },
-  {
-   "id": "t13",
-   "text": "A receipt photographed on a maintenance job is still greyed out while disconnected: it lands in the Bills inbox, but a held file has nowhere to keep the job (needs a column, with t11)",
-   "since": "2026-12-18",
-   "done": "2026-12-18"
-  },
-  {
-   "id": "t14",
-   "text": "Drain also on a timer: a shelter that reconnects by environment credentials, or files nothing after reconnecting, waits for its next filing; add a cron pass over shelters with waiting rows (needs a per-shelter Drive identity off a request)",
-   "done": "2026-12-18"
-  },
-  {
-   "id": "t15",
-   "text": "Put held_files on the supplier-side list the supplier-fk-flag check reads, so it stops reporting the key 0565 added as unaccounted for",
-   "done": "2026-12-18",
-   "since": "2026-12-18",
-   "detail": "FOUND AT THE 0.58.0 RELEASE by the post-apply read-only checks on production. check-production.mjs supplier-fk-flag reports: '1 foreign key(s) to suppliers neither carry clinic_flag nor are on the supplier-side list: held_files (held_files_supplier_id_fkey)'. The key is the one 0565_held_files_bill_sender.sql adds for t11's sender check. NOT A SECURITY HOLE and not a wrong key: held_files is a bills-side table, so it belongs on that list; what is missing is the list entry, which 0565 did not add. The check (#orgcl, 0563) exists so that every foreign key to suppliers is accounted for one way or the other, and an unaccounted one makes the check red for everybody until it is settled. Named and not fixed at the release because a release writes no commits."
-  },
-  {
-   "id": "t16",
-   "text": "Other record uploads stay greyed out while disconnected: SIZED 2026-12-18, none is schema-free (held_files_record_owner_known allows only clinic_visit); see docs/decisions/2026-12-18-holding-more-uploads.md",
-   "since": "2026-12-18",
-   "done": "2026-12-18"
-  },
-  {
-   "id": "t17",
-   "text": "Schema PR: widen held_files_record_owner_known to the record types below and add a drain branch per type (blood_test, procedure, maintenance_job, resident_photo). One migration; needs the batch's migration slot",
-   "done": "2026-12-19"
-  },
-  {
-   "id": "t18",
-   "text": "Hold blood test files while disconnected (needs the schema task: new owner type blood_test)",
-   "done": "2026-12-19"
-  },
-  {
-   "id": "t19",
-   "text": "Hold procedure files while disconnected (needs the schema task: owner type procedure)",
-   "done": "2026-12-19"
-  },
-  {
-   "id": "t20",
-   "text": "Hold maintenance job photos while disconnected (needs the schema task: owner type maintenance_job)",
-   "state": "buildable",
-   "since": "2026-12-18"
-  },
-  {
-   "id": "t21",
-   "text": "Hold resident photos, profile photo and Medical-folder photos while disconnected (needs the schema task; the drain must apply the approval rule and keep a held photo out of every public view until filed and approved)",
-   "state": "buildable",
-   "since": "2026-12-18",
-   "detail": " FOUND 2026-12-19 (PR #2537): the drain does not run the deceased-archive refresh that a live resident photo upload runs. Settle it here."
-  },
-  {
-   "id": "t22",
-   "state": "buildable",
-   "since": "2026-12-19",
-   "text": "Drive a held file of each new type through Google Drive on dev, end to end",
-   "detail": "PR #2537 proved the database half by harness only; the drain's four new branches have no unit test and no Drive run. Do it once t18 to t21 can create held files. BLOOD TEST AND PROCEDURE DONE 2026-12-19 by the t18/t19 stream: driven through Drive on dev, held then drained and attached once each. Maintenance job photo and resident photo remain."
-  }
- ],
  "bwmrt": [
   {
    "id": "t2",
@@ -3252,6 +3124,37 @@
    "text": "Build it, and make the \"not listed\" panel name anything still left out rather than leaving it silent",
    "since": "2026-12-19",
    "blockedBy": "dnfil.t2"
+  }
+ ],
+ "rsslo": [
+  {
+   "id": "t1",
+   "state": "buildable",
+   "text": "Measure before changing anything: how many rows the list returns on production, how long the server spends, and how long the client spends. Start at the SERVER - Lutan reports it slow on the iPad and the PC as well, so this is not a phone problem",
+   "since": "2026-12-19",
+   "detail": "The machine-load rule applies (CLAUDE.md, 'Measuring the public site'): never take a timing while a stream is building, and record the load beside every figure. A timing without its machine load is not a reading."
+  },
+  {
+   "id": "t2",
+   "state": "buildable",
+   "text": "Fix what the measurement blames. LUTAN'S PREFERRED SHAPE, 2026-12-19: \"Maybe paginate at 50\" - take that as the starting design, not as a guess to be talked out of",
+   "since": "2026-12-19",
+   "blockedBy": "rsslo.t1",
+   "detail": "HIS SUGGESTION, AND THE ONE THING THAT HAS TO MOVE WITH IT. Paginating the query at 50 is almost certainly right and is the obvious fix for candidate (1). BUT THREE SORTS WOULD SILENTLY BREAK: Zone, Enclosure and Location are ranked in JavaScript by sortByPlace in inListOrder AFTER the rows arrive, so a query that returns only 50 rows would sort those 50 among themselves and call it the list. The page would look fine and be wrong, which is the worst kind. SO PAGINATION AND THOSE SORTS ARE ONE PIECE OF WORK: either the ranking moves into the database so the order is decided before the 50 are chosen, or those three sorts fetch the ids they need first. Do not ship the limit on its own. ALSO CHECK, since they both assume the whole list is in hand: the status-chip counts in page.tsx (one exact count per hidden chip) and the /residents/export download, which is meant to return the same list the page shows. TWO THINGS LUTAN ADDED 2026-12-19. (a) \"As a first step\" - paginating at 50 is the FIRST step and he does not expect it to be the whole fix, so finish the measurement rather than stopping when the page feels better. (b) STILL TO SETTLE WITH HIM BEFORE BUILDING, and it decides how big this is: with pagination, must Zone, Enclosure and Location sort the WHOLE list (correct ordering across every page, more work), or is sorting only the page in view good enough? He was asked and answered \"As a first step\", which is not an answer to this question - ASK IT AGAIN when the stream starts, in one line, rather than guessing. THE EXPORT MUST STILL RETURN EVERY MATCHING RESIDENT, AND LUTAN IS RIGHT THAT IT IS AT RISK - VERIFIED IN CODE 2026-12-19. His words: \"if I have all filters off the export should give me all residents not just the page\". src/app/residents/export/route.ts calls THE SAME listQuery the page calls (line 41), so a .range or .limit added inside listQuery would cap the download at 50 WITH NO ERROR AND NO WARNING - a file that looks complete and is not, which is far worse than a slow page. SO: the page's limit goes on the PAGE'S call, never inside listQuery, or listQuery takes an explicit page argument that the export passes as 'all'. A test must cover it: export with no filters returns every resident the login may see."
+  },
+  {
+   "id": "t3",
+   "state": "lutan",
+   "text": "Open Residents on the iPhone after the fix and say whether it now feels like the other nav entries - the phone is the slowest device, so it is the honest final check",
+   "since": "2026-12-19",
+   "blockedBy": "rsslo.t2"
+  },
+  {
+   "id": "t4",
+   "state": "buildable",
+   "text": "Prove the export still returns every matching resident after pagination, with no filters set - an automated test, not a look at the file. It shares listQuery with the page, so this is the thing most likely to break quietly",
+   "since": "2026-12-19",
+   "blockedBy": "rsslo.t2"
   }
  ]
 }
