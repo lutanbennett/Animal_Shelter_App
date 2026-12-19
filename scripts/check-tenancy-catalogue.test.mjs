@@ -106,3 +106,17 @@ test("migration gate: replacing an existing view must restate its owner or secur
   assert.equal(lintMigration(replace, { existing, judgeReplacedViews: false }).findings.length, 0);
   assert.equal(lintMigration("create materialized view if not exists v as select 1;", { existing }).findings.length, 0);
 });
+
+test("rule 4 (#shrec): a public table needs a shelter_id column or a registry entry", () => {
+  const shared = new Set(["platform_x"]);
+  const r4 = (sql) => lintMigration(sql, { shared }).findings.filter((x) => x.rule === 4).map((x) => x.object);
+  assert.deepEqual(r4("create table public.t (id int);"), ["table:public.t"]);
+  assert.deepEqual(r4("create table if not exists t (id int);"), ["table:public.t"]);
+  assert.deepEqual(r4("create table public.t (id int, shelter_id uuid not null);"), []);
+  assert.deepEqual(r4("create table public.platform_x (id int);"), []);
+  assert.deepEqual(r4("create table private.t (id int);"), []);
+  assert.deepEqual(r4("create table public.t (id int); alter table public.t add column if not exists shelter_id uuid;"), []);
+  // a table an earlier file made is not judged again; and with no registry given the rule is off
+  assert.deepEqual(lintMigration("create table if not exists public.t (id int);", { shared, existing: new Set(["table:public.t"]) }).findings, []);
+  assert.deepEqual(lintMigration("create table public.t (id int);").findings, []);
+});

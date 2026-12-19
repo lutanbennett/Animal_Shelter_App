@@ -23,6 +23,8 @@ import { lintMigration, definedKeys } from "./lib/tenancy-migration-lint.mjs";
 const TAG = "tenancy migrations";
 // Files before this were applied under the old rule and an applied file is never edited, so an old --base must not fail on them.
 const REPLACED_VIEWS_FROM = 504;
+// Rule 4 (#shrec) is judged from 0392, where per-shelter policies began; older tables got their shelter_id from a later file, which text cannot join.
+const SHARED_FROM = 392;
 const args = process.argv.slice(2);
 const bi = args.indexOf("--base");
 const base = bi >= 0 ? args[bi + 1] : "origin/main";
@@ -52,11 +54,13 @@ for (const n of all) {
   for (const k of definedKeys(readFileSync(`${MIGRATIONS_DIR}/${n}`, "utf8"))) existing.add(k);
 }
 
+const shared = new Set(Object.keys(JSON.parse(readFileSync("docs/tenancy-shared-tables-registry.json", "utf8")).tables));
 const bad = [];
 for (const n of fresh) {
   const { findings, allowedHit } = lintMigration(readFileSync(`${MIGRATIONS_DIR}/${n}`, "utf8"), {
     existing,
     allowed: ALLOWED,
+    shared: Number(n.slice(0, 4)) >= SHARED_FROM ? shared : null,
     judgeReplacedViews: Number(n.slice(0, 4)) >= REPLACED_VIEWS_FROM,
   });
   for (const a of allowedHit) console.log(`${TAG}: allowed  ${n}: ${a.object}`);
@@ -69,6 +73,7 @@ if (!bad.length) {
 const HOW = {
   1: "alter view <name> owner to rls_definer;  (or create it with security_invoker = true)",
   2: "alter function <name>(<args>) owner to rls_definer;  (or revoke execute from public, anon, authenticated)",
+  4: "give the table a shelter_id column, or record it in docs/tenancy-shared-tables-registry.json (tables + exportTreatment) with its reason after reading its grants and policies",
   3: "create policy definer_all on <table> for all to rls_definer using (true) with check (true);",
 };
 console.error(
