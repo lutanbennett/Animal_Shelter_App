@@ -3216,10 +3216,18 @@
  "pgiph": [
   {
    "id": "t1",
-   "text": "Read whether the runtime-contract bump fixed it, and if not, find what the iOS viewer is missing",
-   "state": "buildable",
+   "text": "Update the Claude app and iOS on the iPhone, then say whether an artifact opens",
+   "state": "lutan",
    "since": "2026-12-19",
-   "detail": "THE APP'S REAL WORDS: \"This browser isn't supported - Couldn't open this artifact\", Try again button, the artifact's title bar drawn above it. The viewer found the artifact and refused to start the page: a capability check, not a reaction to the content. DONE ALREADY 2026-12-19: republished on runtime contract 0.2.111, up from the 0.2.96 it was pinned to, which the server reports as preferred (seq 1013, version 1797651950-91ce); revert is one republish with the old value. START BY ASKING HIM WHETHER IT OPENS NOW. If it does, this item is the contract and the rest is a note. If it does not, the next cheap probes are a small artifact (does the app open ANY artifact, or is this app version refusing all of them) and the iOS version against what the viewer requires. RULED OUT: the file is valid and renders on a desktop engine, carries no iframe, srcdoc, data: URI or remote load, and is on none of the documented unopenable formats."
+   "detail": "HIS HANDS, AND NOBODY ELSE'S - it is a press on his own phone and nothing in this repository touches it. \"This browser isn't supported\" is the app saying the web view it has been given lacks something it needs, which is what an out-of-date app or OS looks like from the inside. If both are already current, there is nothing further to try here and it is a report to Anthropic, not a change to anything of ours. THE PROBE IS ALREADY DONE AND DOES NOT NEED REPEATING: he tried other artifacts on 2026-12-19 and every one failed with the same message, which is what proves the backlog page innocent. DO NOT ask him to try a smaller page, and do not propose any further change to scripts/gen-backlog.mjs on account of this item."
+  },
+  {
+   "id": "t2",
+   "text": "Decide whether this stays on the backlog at all, being outside the system",
+   "state": "decision",
+   "by": "lutan",
+   "since": "2026-12-19",
+   "detail": "His own test from #chpap: \"if it's outside the system then I don't think we should be tracking it here\" - nobody can do this in the app, and the app cannot see whether it was done. Both halves hold, so by that rule it does not belong here. THE ONE REASON IT WAS KEPT: the backlog page is how he reads the backlog, so while this lasts he cannot read it on his phone at all, which is an operational cost to him even though it is not our defect. A one-word answer closes this either way. If it goes, tick the item and say in the tick that it was closed as outside the system, not as fixed - otherwise a later reader will think an artifact opened."
   }
  ],
  "stbig": [
