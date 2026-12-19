@@ -413,17 +413,15 @@
   },
   {
    "id": "t11",
-   "state": "event",
-   "text": "Confirm tonight's nightly dump actually lands in R2 (the first run with the keys on the Pi): the Pi's backup log must no longer say \"BACKUP_R2_* is not set\", and check-backup-reach.mjs must report a dump dated 2026-12-19T2000Z or later",
-   "since": "2026-12-19",
-   "detail": "The nightly job runs at 03:00 Thailand time, so the first run that can use the keys is 2026-12-19T2000Z. Until then the only dump in the bucket is the 2026-12-18T0147Z upload made by hand from the PC, which proves the token and NOT the job."
+   "text": "Confirm tonight's nightly dump actually lands in R2 (the first run with the keys on the Pi) - CONFIRMED 2026-12-20, BOTH CONDITIONS MEASURED: the Pi's log for the 2026-12-19T2000Z run says \"Uploaded to R2 bucket cooperjaidee-backup as lannacare-production-2026-12-19T2000Z.dump.age. R2 backups for production: 2 kept.\" and no longer says \"BACKUP_R2_* is not set\" (the 2026-12-18 run did); check-backup-reach.mjs --env production answers PASS on all three lines, naming that dump in the bucket. So the JOB uploads, not just the token.",
+   "detail": "The nightly job runs at 03:00 Thailand time, so the first run that can use the keys is 2026-12-19T2000Z. Until then the only dump in the bucket is the 2026-12-18T0147Z upload made by hand from the PC, which proves the token and NOT the job.",
+   "done": "2026-12-20"
   },
   {
    "id": "t12",
    "state": "buildable",
    "text": "Restore one dump FETCHED FROM R2 (scripts/fetch-backup.mjs), which is the proof the off-site copy is usable and the thing t9 waits on",
-   "since": "2026-12-19",
-   "blockedBy": "wsadd.t11"
+   "since": "2026-12-19"
   },
   {
    "id": "t13",
