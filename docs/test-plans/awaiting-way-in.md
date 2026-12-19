@@ -137,7 +137,7 @@ Automated checks by: Claude  Date: 2026-12-20
 
 ### Manual verification
 
-- [ ] The manual list above is empty, or every item in it was checked by a person — deferred: release manager at deploy
+- [ ] The manual list above is empty, or every item in it was checked by a person — pending: a person reads the Thai wording
 
 Manual verification by: pending: a person reads the Thai wording
 
