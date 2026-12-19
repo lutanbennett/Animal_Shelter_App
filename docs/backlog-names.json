@@ -345,5 +345,8 @@
   "rsvfn": "Finished streams read as reserved",
   "lkany": "Locked site opens to any login",
   "rvhub": "One review hub for everything waiting",
-  "dhlth": "Shelter data health report card"
+  "dhlth": "Shelter data health report card",
+  "dtval": "Impossible dates pass the check",
+  "tstbd": "Test runs two different builds",
+  "jnreq": "Join requests nobody is told about"
 }
