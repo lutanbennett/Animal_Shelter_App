@@ -1,0 +1,13 @@
+# A way in to the missing-documents list (#nodoc t47)
+
+**Problem.** `/awaiting-documents` opens for a login whose cards read any of four things (bills, blood tests, clinic visits, the resident record), but the registry names at most two activities per entry, so it had no entry and no menu way in. The page guard (`canOpenAwaiting`) and any entry would have been two lists.
+
+**Shape chosen.** A registry entry gains `anyOf: [{ activity, level }]` beside `activity`/`alsoActivity`. `canOpen` reads it. The page guards with a new `requireRoute(path)`, which asks `canOpen` on the same entry, and `canOpenAwaiting` is now `canOpen` on that entry. One list, so page and entry cannot disagree. `check-permission-catalogue.mjs` lost its special case for this page (section F) and gained one rule in section E: an entry with `anyOf` must be guarded by `requireRoute("<its path>")`. The manual topic uses a matching `opensRoute`, so it is shown to exactly whoever may open the page.
+
+**Where it sits.** Under Operations (`section: "operations"`), as a tile in the "Today" group: it is daily follow-up work, not management reporting. No card, grant or migration changed; nobody gains access to anything.
+
+**The menu rule.** The Operations menu entry was drawn only when a login opened two or more Operations pages, because a single page is its own home tile. No card carries a home tile for this page, so for a login whose only Operations page is this one (the Bills card, Correct bills) there would have been no way in. New `noHomeTile` flag on the entry and `offersSection()` draw the entry in that case. `scripts/check-menu-coverage.mjs` does not model the menu, so it still lists the page under "needs two cards"; it is reached by menu click, proved by driving it.
+
+**Cards whose Operations menu / landing changes** (from menu-coverage before and after, openable counts rose by one page): print_signage, view_residents, residents, view_medical, medical_records, book_clinic_visits, withdraw_death, dashboard, approve_photos, run_appeals, record_vet_care, record_microchip, adoption_news, correct_intake_date, medical_triage, view_health_schedule (each already opened Operations), and **bills and correct_bills, which gain Operations itself** (two openable pages each). Dashboard's Operations entry also now has a second page.
+
+**Not done / for people.** Thai strings to be read by a person: the page title "รอเอกสาร", its intro, the type labels, and the new tile description on Operations. `check-home-cards` has one failure (`propose_website`), unrelated to this change. At 390 px the Search box beside the date filters is narrow (pre-existing layout).
