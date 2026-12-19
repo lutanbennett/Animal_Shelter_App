@@ -15,6 +15,7 @@ import {
 import { driveImageUrl, medicalSubFolder } from "@/lib/google/drive-client";
 import { withDriveErrors } from "@/lib/google/drive-errors";
 import { refuseCrossSite } from "@/lib/auth/same-origin";
+import { holdableUpload, holdRecordUpload, markUploadConnected } from "@/lib/holding/app-holding";
 
 const ALLOWED_MIME_TYPES = new Set([
   "image/jpeg",
@@ -130,8 +131,18 @@ async function handlePost(
   }
 
   const drive = getDriveClient();
-  const { residentFolderId, uploadFolderId, isNewResidentFolder } =
-    await ensureResidentMedicalFolder(drive, residentRow, procedureRow.date);
+  let folders: Awaited<ReturnType<typeof ensureResidentMedicalFolder>>;
+  try {
+    folders = await ensureResidentMedicalFolder(drive, residentRow, procedureRow.date);
+  } catch (err) {
+    // The shelter's Drive is DISCONNECTED (not never connected): keep the record and hold the file; the drain attaches it (#emhld t18, t19).
+    if (!holdableUpload(err)) throw err;
+    const { t } = await getT();
+    const held = await holdRecordUpload(file, mimeType, { type: "procedure", id: procedureId, date: procedureRow.date, note: null });
+    if (held === "held" || held === "already") return NextResponse.json({ held: true }, { status: 202 });
+    return NextResponse.json({ error: t.refusals[held === "full" ? "held_files.full" : "held_files.expired"]() }, { status: 503 });
+  }
+  const { residentFolderId, uploadFolderId, isNewResidentFolder } = folders;
 
   if (isNewResidentFolder) {
     await supabase
@@ -167,6 +178,7 @@ async function handlePost(
   }
 
   const row = (recordResult as { attachment: { id: string } }[])[0];
+  await markUploadConnected();
 
   return NextResponse.json({
     attachmentId: row.attachment.id,

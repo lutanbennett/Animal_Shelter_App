@@ -1771,14 +1771,12 @@
   {
    "id": "t18",
    "text": "Hold blood test files while disconnected (needs the schema task: new owner type blood_test)",
-   "state": "buildable",
-   "since": "2026-12-18"
+   "done": "2026-12-19"
   },
   {
    "id": "t19",
    "text": "Hold procedure files while disconnected (needs the schema task: owner type procedure)",
-   "state": "buildable",
-   "since": "2026-12-18"
+   "done": "2026-12-19"
   },
   {
    "id": "t20",
@@ -1798,7 +1796,7 @@
    "state": "buildable",
    "since": "2026-12-19",
    "text": "Drive a held file of each new type through Google Drive on dev, end to end",
-   "detail": "PR #2537 proved the database half by harness only; the drain's four new branches have no unit test and no Drive run. Do it once t18 to t21 can create held files."
+   "detail": "PR #2537 proved the database half by harness only; the drain's four new branches have no unit test and no Drive run. Do it once t18 to t21 can create held files. BLOOD TEST AND PROCEDURE DONE 2026-12-19 by the t18/t19 stream: driven through Drive on dev, held then drained and attached once each. Maintenance job photo and resident photo remain."
   }
  ],
  "bwmrt": [
