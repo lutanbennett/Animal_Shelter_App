@@ -98,6 +98,20 @@ check_backlog_tasks() {
   return 0
 }
 
+# A commit that rewrites most of a backlog data file, or re-indents backlog-tasks.json, is refused (#bkfmt):
+# a 2-space re-indent made a 6,239-line diff twice in two days. Override is explicit:
+# BACKLOG_BULK_REWRITE="<reason>" git commit. Fails open like the others.
+check_backlog_reformat() {
+  git diff --cached --quiet -- docs/backlog.md docs/backlog-names.json docs/backlog-tasks.json && return 0
+  command -v node >/dev/null 2>&1 || return 0
+  [ -f scripts/check-backlog-reformat.mjs ] || return 0
+  node scripts/check-backlog-reformat.mjs --staged
+  rc=$?
+  [ "$rc" -eq 3 ] && return 1
+  [ "$rc" -ne 0 ] && echo "pre-commit: backlog reformat check crashed (exit $rc) — commit allowed; CI checks the PR." >&2
+  return 0
+}
+
 # The backlog branch only ever touches the three backlog data files (CLAUDE.md, "The
 # backlog branch"): docs/backlog.md, docs/backlog-names.json, which holds one
 # short name per open item, and docs/backlog-tasks.json, which holds each item's tasks. The daily `git merge backlog && git push` reaches main
@@ -127,4 +141,5 @@ check_backlog_ids || exit 1
 check_backlog_titles || exit 1
 check_backlog_waiting || exit 1
 check_backlog_tasks || exit 1
+check_backlog_reformat || exit 1
 exit 0
