@@ -126,6 +126,21 @@ jobs:
           node-version: 22
       - run: node scripts/check-backlog-tasks.mjs
 
+  # A PR must not rewrite most of a backlog data file or re-indent backlog-tasks.json (#bkfmt). Blocking.
+  # Override, visible in the PR title: [bulk-backlog].
+  backlog-reformat:
+    if: github.event_name == 'pull_request' && !contains(github.event.pull_request.title, '[bulk-backlog]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - run: node scripts/check-backlog-reformat.mjs --base origin/${{ github.base_ref }}
+
   # A new supabase/migrations/ file must be numbered one past the highest on
   # main, with no number used twice (CLAUDE.md, "Database migrations"). The
   # same script is .githooks/pre-commit; here it runs on the PR's merge commit
