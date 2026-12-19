@@ -666,7 +666,7 @@
    "id": "t2",
    "state": "buildable",
    "text": "Take the one cheap measurement nobody has",
-   "detail": "Take the one cheap measurement nobody has: a start on a plain user turn with remoteControlState read as 'on' immediately before",
+   "detail": "Take the one cheap measurement nobody has: a start on a plain user turn with remoteControlState read as 'on' immediately before RECURRED 2026-12-20 (an eighth attempt, the same app-continued-turn refusal): still not taken, and it is now the only route to a cause.",
    "since": "2026-12-09"
   }
  ],
