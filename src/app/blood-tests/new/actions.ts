@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/get-t";
 import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
-import { isFutureDate, isIsoDate } from "@/lib/placements/dates";
+import { checkBloodTest } from "@/lib/medical/blood-test-form";
 
 // PI FAILOVER (D): the one write on this page goes through runWriteAction()
 // (docs/decisions/2026-11-01-write-paths-tail-a.md). A second write added here goes through it too.
@@ -35,33 +35,19 @@ export async function createBloodTest(
   const date = formData.get("date");
   const results = formData.get("results");
 
-  if (typeof residentId !== "string" || !residentId) {
-    return { ok: false, error: t.bloodTests.errors.missingResident };
-  }
-  if (typeof bloodTestTypeId !== "string" || !bloodTestTypeId) {
-    return { ok: false, error: t.bloodTests.errors.selectType };
-  }
-  if (typeof date !== "string" || !date) {
-    return { ok: false, error: t.bloodTests.errors.enterDate };
-  }
-
-  if (!isIsoDate(date) || Number.isNaN(new Date(date).getTime())) {
-    return { ok: false, error: t.bloodTests.errors.invalidDate };
-  }
-  if (isFutureDate(date, new Date())) {
-    return { ok: false, error: t.bloodTests.errors.dateInFuture };
-  }
+  const checked = checkBloodTest({ residentId, bloodTestTypeId, date }, new Date());
+  if (!checked.ok) return { ok: false, error: t.bloodTests.errors[checked.key] };
 
   const { data, error } = await supabase
     .from("blood_tests")
     .insert({
-      resident_id: residentId,
-      blood_test_type_id: bloodTestTypeId,
+      resident_id: checked.residentId,
+      blood_test_type_id: checked.bloodTestTypeId,
       clinic_visit_id:
         typeof clinicVisitId === "string" && clinicVisitId
           ? clinicVisitId
           : null,
-      date,
+      date: checked.date,
       results: typeof results === "string" && results ? results : null,
     })
     .select("id, date")

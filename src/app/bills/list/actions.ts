@@ -11,6 +11,7 @@ import { dbRefusal } from "@/lib/db-refusal";
 import { runWriteAction, type ActionResult } from "@/lib/action-result";
 import { formDateColumns, type DatePrecision } from "@/lib/bills/date-precision";
 import { supplierOfAccount } from "@/lib/bills/account-supplier";
+import { checkVoid, lookalikeWindow } from "@/lib/bills/void-check";
 import { writeBill, type BillInput } from "@/lib/bills/save";
 
 // Every write on the one bill screen (#bdsln step 2). A bill is saved by save_bill() alone, which asks bills.all, and
@@ -52,8 +53,8 @@ export async function voidBill(billId: string, reason: string, duplicateOf: stri
     const e = t.bills.errors;
     const perms = await loadPermissions();
     if (!can(perms, "bills.all") || !can(perms, "bills.correct")) return { ok: false, error: e.notAuthorized };
-    if (!reason.trim()) return { ok: false, error: t.bills.correct.reasonNeeded };
-    if (duplicateOf === billId) return { ok: false, error: t.bills.correct.notItself };
+    const voidCheck = checkVoid(billId, reason, duplicateOf);
+    if (!voidCheck.ok) return { ok: false, error: t.bills.correct[voidCheck.key] };
     const supabase = await createClient();
     if (duplicateOf) {
       const { data: kept } = await supabase.from("bills").select("id").eq("id", duplicateOf).is("voided_at", null).maybeSingle<{ id: string }>();
@@ -64,7 +65,7 @@ export async function voidBill(billId: string, reason: string, duplicateOf: stri
     } = await supabase.auth.getUser();
     const { error, count } = await supabase
       .from("bills")
-      .update({ voided_at: new Date().toISOString(), voided_by: user?.id ?? null, void_reason: reason.trim(), duplicate_of: duplicateOf || null }, { count: "exact" })
+      .update({ voided_at: new Date().toISOString(), voided_by: user?.id ?? null, void_reason: voidCheck.reason, duplicate_of: voidCheck.duplicateOf }, { count: "exact" })
       .eq("id", billId)
       .is("voided_at", null);
     // A repaid bill refuses voiding by key (bill.repaid, 0553).
@@ -76,8 +77,6 @@ export async function voidBill(billId: string, reason: string, duplicateOf: stri
 }
 
 export type Lookalike = { id: string; date: string; amount: number; note: string };
-
-const addDays = (iso: string, n: number) => new Date(Date.parse(`${iso}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
 
 /**
  * Bills already recorded that look like the one being entered: same supplier (or none named), same total, same day, widening to
@@ -97,8 +96,8 @@ export async function findLookalikeBills(input: { supplierId?: string; accountId
     q = q.eq("bill_date", cols.bill_date);
   } else {
     const from = cols.bill_period ?? todayIso();
-    const to = cols.date_precision === "month" ? addDays(from, 31) : cols.date_precision === "year" ? addDays(from, 366) : from;
-    q = q.or(`and(bill_date.gte.${addDays(from, -3)},bill_date.lte.${addDays(to, 3)}),date_precision.eq.none`);
+    const w = lookalikeWindow(cols.date_precision, from);
+    q = q.or(`and(bill_date.gte.${w.gte},bill_date.lte.${w.lte}),date_precision.eq.none`);
   }
   const { data } = await q.limit(5).returns<{ id: string; bill_date: string | null; bill_period: string | null; amount: number | string; note: string | null }[]>();
   return (data ?? []).map((b) => ({ id: b.id, date: b.bill_date ?? b.bill_period ?? "", amount: Number(b.amount), note: b.note ?? "" }));
