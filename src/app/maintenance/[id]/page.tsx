@@ -29,6 +29,8 @@ export default async function MaintenanceJobPage(props: PageProps<"/maintenance/
   const canSeeBills = can(perms, "bills.all");
   // A card is recorded by someone who may record; a Bills card holder sees every one waiting.
   const canSeeCards = can(perms, "bills.all") || can(perms, "bills.record");
+  // Photos held while Drive is disconnected: the function asks the card itself and counts nothing for a login without it (#emhld t20).
+  const filesWaiting = can(perms, "maintenance.photos") ? ((await supabase.rpc("record_files_waiting", { p_owner_type: "maintenance_job", p_owner_id: id })).data as number | null) ?? 0 : 0;
   const payees = canSeeBills ? toPayees((await supabase.rpc("bill_payees")).data) : [];
   const [{ bills, cost }, cards] = await Promise.all([
     canSeeBills ? loadJobBills(supabase, id) : { bills: [], cost: null },
@@ -40,6 +42,7 @@ export default async function MaintenanceJobPage(props: PageProps<"/maintenance/
       job={job}
       canWrite={can(perms, "maintenance.jobs")}
       canPhotos={can(perms, "maintenance.photos")}
+      filesWaiting={filesWaiting}
       canEnclosure={can(perms, "facility.enclosures", "read")}
       canMakeMeme={can(perms, "social.library")}
       canMove={can(perms, "maintenance.progress")}
