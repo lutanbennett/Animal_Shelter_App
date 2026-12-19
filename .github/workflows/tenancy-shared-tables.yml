@@ -16,8 +16,8 @@
 # The production address is not a secret and is already committed in wrangler.jsonc's production env.
 #
 # Scheduled, not per PR, and allowed to FAIL: a scheduled run has no PR to stand on, so a failure cannot turn any PR red.
-# WHERE A FAILURE GOES: GitHub emails whoever last edited the cron line below, and shows a red run in the Actions tab.
-# That is the whole mechanism; nothing else alerts anybody. Whoever edits the cron line owns that email.
+# WHERE A FAILURE GOES: GitHub emails whoever last edited the cron line below, shows a red run in the Actions tab, AND nightly-watch.yml
+# opens one standing issue that stays open until a run passes. Whoever edits the cron line still owns the email.
 #
 # Separate from tenancy-catalogue.yml because the two fail for unrelated reasons and one job would hide which went red.
 # 07:31 UTC chosen to collide with neither tenancy-catalogue.yml (05:43) nor advisories.yml (06:17).

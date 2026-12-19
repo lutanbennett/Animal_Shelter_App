@@ -3159,10 +3159,16 @@
   },
   {
    "id": "t5",
-   "state": "buildable",
-   "since": "2026-12-19",
    "text": "Tell someone when the nightly shelter-separation check goes red",
-   "detail": "Found by PR #2532: nothing tells anyone today. First establish which alert path already exists and reuse it."
+   "detail": "Found by PR #2532: nothing tells anyone today. First establish which alert path already exists and reuse it.",
+   "done": "2026-12-19"
+  },
+  {
+   "id": "t6",
+   "state": "event",
+   "since": "2026-12-19",
+   "text": "Confirm nightly-watch.yml fires after the first nightly run on main: a red advisories.yml should open a standing issue",
+   "detail": "workflow_run only fires from the default branch, so this was proved locally with gh but not yet on GitHub. The issue then closes itself on a green run."
   }
  ],
  "pubfm": [
