@@ -61,7 +61,7 @@ $$;
 create or replace function public.record_file_is_held(p_owner_type text, p_owner_id uuid, p_maintenance_id uuid)
   returns boolean language sql stable security definer set search_path = public
 as $$
-  select (has_permission('bills.all', 'read') or has_permission('medical.visits', 'read') or has_permission('maintenance.bills', 'read'))
+  select (has_permission('bills.all', 'read') or has_permission('medical.visits', 'read'))
      and exists (select 1 from held_files h
                   where h.filed_at is null and h.shelter_id = current_shelter_id()
                     and ((p_owner_type is not null and h.record_owner_type = p_owner_type and h.record_owner_id = p_owner_id)
