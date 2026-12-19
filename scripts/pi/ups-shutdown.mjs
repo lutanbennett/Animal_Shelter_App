@@ -24,7 +24,13 @@
 //   voltage  - catches a battery that is weaker, older or started part-charged, and is the only
 //              signal that still means anything once the pack is genuinely sagging.
 //   elapsed  - catches a NUT that has stopped answering mid-cut, when there is no voltage to read
-//              but the clock is still true. The measured hold-up on 2026-12-01 was about two hours.
+//              but the clock is still true.
+//              THE 90-MINUTE DEFAULT BELOW IS NOT A MEASURED SAFE MARGIN. It was derived from an
+//              "about two hours" hold-up that came off the charge gauge this file refuses to trust.
+//              The on-paper figure from the confirmed two-battery pack is 2.5-3 hours, and nobody
+//              has ever run this battery down. Corrected 2026-12-19; see the correction at the top
+//              of docs/decisions/2026-12-01-ups-shutdown-on-voltage.md. The default is left alone
+//              because the trigger question is parked by Lutan, not because 90 is justified.
 // The UPS's own LB (low battery) flag is honoured too: it is a flag the unit raises, not a number
 // the estimator computes, and src/lib/status/ups.ts already treats it as the serious signal.
 //

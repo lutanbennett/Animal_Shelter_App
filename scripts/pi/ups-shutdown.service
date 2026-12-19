@@ -23,8 +23,13 @@ WorkingDirectory=__REPO__
 # not a measured figure — the decision file says so plainly and the CSV log is how to improve it.
 Environment=UPS_SHUTDOWN_VOLTS=23.5
 Environment=UPS_WARN_VOLTS=24.3
-# Minutes on battery, whatever the voltage says. The measured hold-up on 2026-12-01 was about
-# two hours, so 90 leaves roughly half an hour for a battery that is older or started part-charged.
+# Minutes on battery, whatever the voltage says.
+# WARNING: 90 IS NOT A MEASURED SAFE MARGIN. It was derived from an "about two hours" hold-up read
+# off the charge gauge, which this watcher refuses to trust for anything else. The on-paper figure
+# from the confirmed two-battery pack is 2.5-3 hours, and no cut has ever run the battery down, so
+# on battery this timer may power off a HEALTHY Pi. That is why the watcher was not installed.
+# Corrected 2026-12-19: docs/decisions/2026-12-01-ups-shutdown-on-voltage.md. Left at 90 because the
+# trigger question is parked, not because it is justified; raise it or set it off before installing.
 Environment=UPS_SHUTDOWN_MINUTES=90
 Environment=UPS_WARN_MINUTES=60
 Environment=UPS_POLL_SECONDS=20
