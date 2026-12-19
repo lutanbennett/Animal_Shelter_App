@@ -3206,5 +3206,22 @@
    "since": "2026-12-19",
    "detail": "Manual is English only: src/lib/manual/en.ts. Keep bennett3 without a role at trial-1."
   }
+ ],
+ "pgiph": [
+  {
+   "id": "t1",
+   "text": "Find out what the iOS app is actually refusing - reproduce it, do not reason about it",
+   "state": "buildable",
+   "since": "2026-12-19",
+   "detail": "The page is valid and renders on a desktop engine, so the refusal is the app's. Get the real signal before touching the generator: try the artifact on the phone at a few known weights (an older, smaller version of this same page is the cheapest probe, since nothing else about it differs), and try a small artifact to show the app opens artifacts at all. If the message tracks weight, the cause is weight and t2 is the fix; if a tiny page fails too, the fault is the account, the app version or the link, and the generator is innocent. MEASURED 2026-12-19: 972,671 chars, 10,515 nodes, 157 details, scripts 367 chars, styles 9 KB - so ~950 KB is item prose."
+  },
+  {
+   "id": "t2",
+   "text": "Stop shipping all 1,511 finished items in the page - put the data in a file the page fetches",
+   "state": "buildable",
+   "since": "2026-12-19",
+   "blockedBy": "pgiph.t1",
+   "detail": "The documented shape for a page carrying a dataset this size: keep index.html small and publish the items beside it as JSON (one record per line), fetched on load. publish_files already sends several files, so the artifact can hold both. This is worth doing on its own merits - the weight is the finished items, which is the part nobody reads - but it is blocked behind t1 because if the phone is refusing for some other reason, a smaller page fixes nothing. Whatever ships must keep the three things the page is proved by on every sync round: the filter control, the state chips, and one named row per open item."
+  }
  ]
 }
