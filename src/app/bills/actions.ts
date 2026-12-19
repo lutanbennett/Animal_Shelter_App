@@ -26,6 +26,11 @@ async function wrapped(action: string, requestId: string | null, body: (t: Dicti
   );
 }
 
+/** A success that also carries a plain-words note (the attach worked; here is what happened to the optional second step). */
+function withNotice(notice: string): ActionResult {
+  return { ok: true, notice } as ActionResult;
+}
+
 function revalidateBills() {
   revalidatePath("/bills");
   revalidatePath("/home");
@@ -65,16 +70,37 @@ export async function markSlip(cardId: string, isSlip: boolean, payee: string, r
 }
 
 /** A person confirms a waiting slip against a bill that already exists. A slip never makes a bill. Asks bills.all, as attach_slip_to_bill does (0574). */
-export async function attachSlip(cardId: string, billId: string, requestId: string | null): Promise<ActionResult> {
+export async function attachSlip(cardId: string, billId: string, remember: boolean, requestId: string | null): Promise<ActionResult> {
   return wrapped("bills.attachSlip", requestId, async (t) => {
-    if (!can(await loadPermissions(), "bills.all")) return { ok: false, error: t.bills.errors.notAuthorized };
+    const perms = await loadPermissions();
+    if (!can(perms, "bills.all")) return { ok: false, error: t.bills.errors.notAuthorized };
     if (!billId) return { ok: false, error: t.bills.page.slipPickBill };
     const supabase = await createClient();
+    // Read what remembering needs BEFORE the attach, which moves the card out of the waiting list.
+    let payee = "";
+    let supplierId: string | null = null;
+    if (remember) {
+      const [card, bill] = await Promise.all([
+        supabase.from("bills_inbox").select("slip_payee").eq("id", cardId).maybeSingle<{ slip_payee: string | null }>(),
+        supabase.from("bills").select("supplier_id").eq("id", billId).maybeSingle<{ supplier_id: string | null }>(),
+      ]);
+      payee = (card.data?.slip_payee ?? "").trim();
+      supplierId = bill.data?.supplier_id ?? null;
+    }
     const { error } = await supabase.rpc("attach_slip_to_bill", { p_card: cardId, p_bill: billId });
     if (error) return { ok: false, error: dbRefusal("bills.attachSlip", error, t).error };
     revalidateBills();
     revalidatePath("/bills/list");
-    return { ok: true };
+    if (!remember || !payee || !supplierId) return { ok: true };
+    // Remembering is a second step that never undoes the attach. It asks what the insert policy asks (suppliers.directory,
+    // 0573), and it only ever inserts: a row a person typed is never touched, and a name already held is left as it is.
+    const b = t.bills.page;
+    if (!can(perms, "suppliers.directory", "edit")) return withNotice(b.slipRememberNotAllowed);
+    const { error: rememberError } = await supabase.from("supplier_payees").insert({ name: payee, supplier_id: supplierId, is_processor: false, source: "learned" });
+    if (!rememberError) return withNotice(b.slipRemembered);
+    if (rememberError.code === "23505") return withNotice(b.slipRemembered); // already held for this supplier
+    if (rememberError.message?.includes("payee_name_is_processor_and_supplier")) return withNotice(b.slipRememberProcessor);
+    return withNotice(b.slipRememberFailed);
   });
 }
 

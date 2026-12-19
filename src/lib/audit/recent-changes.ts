@@ -28,6 +28,8 @@ export const AUDITED_TABLES = [
   "contacts",
   // Suppliers (0335): businesses the shelter buys from; Contacts holds only people.
   "suppliers",
+  // Names money is paid to (0573); the Bills inbox inserts one when a slip is confirmed and the person says remember it.
+  "supplier_payees",
   // A clinic's Thai name and notes (0564).
   "supplier_clinic_details",
   "supplier_kinds",
@@ -107,7 +109,6 @@ export type AuditedTable = (typeof AUDITED_TABLES)[number];
  */
 export const AUDIT_TABLES_NOT_LISTED: Record<string, string> = {
   supplier_locations: "0510 schema half, no screen writes it yet and the app half (#slocn) lists it with en/th labels when it adds the branches screen",
-  supplier_payees: "0573 schema half, no screen writes it yet; the app half lists it with en/th labels when a screen edits or learns payees",
   meter_readings: "0516; written by the utility bill form since #mtred (app half), but its audit listing with en/th labels is still to add",
 };
 
@@ -121,6 +122,7 @@ const NAME_FROM_IMAGE: Record<AuditedTable, NameColumns> = {
   residents: { cols: ["name"] },
   contacts: { cols: ["name"] },
   suppliers: { cols: ["name"] },
+  supplier_payees: { cols: ["name"] },
   supplier_clinic_details: { cols: ["name"] },
   supplier_kinds: { cols: [] },
   prescriptions: { cols: [] },

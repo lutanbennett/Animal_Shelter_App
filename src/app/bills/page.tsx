@@ -84,7 +84,12 @@ export default async function BillsPage() {
     const { data: sup } = await supabase.from("suppliers").select("id, name").in("id", supplierIds).returns<{ id: string; name: string }[]>();
     for (const s of sup ?? []) supplierNames.set(s.id, s.name);
   }
-  const slipBills = (billsResult.data ?? []).map((x) => ({ id: x.id, label: [x.bill_date ?? "", x.supplier_id ? (supplierNames.get(x.supplier_id) ?? "") : "", String(x.amount)].filter(Boolean).join(" · ") }));
+  const slipBills = (billsResult.data ?? []).map((x) => ({ id: x.id, supplierId: x.supplier_id ?? "", supplierName: x.supplier_id ? (supplierNames.get(x.supplier_id) ?? "") : "", label: [x.bill_date ?? "", x.supplier_id ? (supplierNames.get(x.supplier_id) ?? "") : "", String(x.amount)].filter(Boolean).join(" · ") }));
+  // Names already held per supplier, so the remember offer is drawn only for a name not yet held. Read by bills.all (0573 select policy).
+  const heldPayees = reviews && supplierIds.length
+    ? ((await supabase.from("supplier_payees").select("name, supplier_id").in("supplier_id", supplierIds).returns<{ name: string; supplier_id: string }[]>()).data ?? []).map((p) => p.supplier_id + "|" + p.name.trim().toLowerCase())
+    : [];
+  const canRemember = can(perms, "suppliers.directory", "edit");
   const waiting = waitingResult.data ?? [];
   const rejected = rejectedResult.data ?? [];
   const all = [...waiting, ...rejected];
@@ -162,7 +167,7 @@ export default async function BillsPage() {
           items={(refusalsResult.data ?? []).map((r) => ({ id: r.id, text: b.emailRefusalLine(r.email_from ?? "", formatDateTime(r.received_at, locale), r.reason) }))}
         />
       )}
-      <BillsInbox cards={waiting.map(toCard)} rejected={rejected.map(toCard)} options={form?.options ?? null} slipBills={slipBills} canAttach={reviews} />
+      <BillsInbox cards={waiting.map(toCard)} rejected={rejected.map(toCard)} options={form?.options ?? null} slipBills={slipBills} canAttach={reviews} canRemember={canRemember} heldPayees={heldPayees} />
     </main>
   );
 }
