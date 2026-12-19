@@ -1,0 +1,13 @@
+# A red nightly check opens one standing GitHub issue (#shrec.t5)
+
+**Why five red nights went unacted on (2026-12-15 to 18).** The only alert was GitHub's email to whoever last edited each cron line. From git, every one of the four cron lines (`tenancy-shared-tables.yml` 2026-11-17, `tenancy-catalogue.yml` 2026-11-15, `tenancy-canary.yml` 2026-11-16, `advisories.yml` 2026-10-02) was last added by the same author, Lutan Bennett. So an email path existed; the planner's brief was right that "nothing alerts anyone" was too strong. **Not knowable from here:** whether those emails were delivered, filtered or read; GitHub's notification settings are not readable. What is certain: the email is one message per failed run with no memory, the planner's daily preflight read nothing about the runs, and `advisories.yml` is red on purpose (red since 2026-12-09), which trains the eye to ignore red nightlies.
+
+**What was built.**
+1. `scripts/check-planner-preflight.mjs` now prints the latest scheduled run of each of the four workflows (`scripts/lib/nightly-runs.mjs`): GREEN, RED since a date, STALE (no run for over 48 hours) or UNKNOWN when `gh` is missing or refuses. It never says fine when it could not tell, and never turns the preflight red (advisories fails on purpose).
+2. `.github/workflows/nightly-watch.yml`, a separate workflow triggered by `workflow_run` on the four. `scripts/nightly-watch.mjs` opens ONE issue per workflow when it ends red, comments on it while red, and closes it when a run passes. It uses the preinstalled `gh`: no new action, secret, account or cost. Only that job holds `issues: write`. The issue holds the workflow name and a run link only, because the repository is public.
+
+**Not touched:** no cron line, no check's logic, nothing in `advisories.yml`. Only the header comment of `tenancy-shared-tables.yml` ("nothing else alerts anybody") was corrected.
+
+**Expect:** `advisories.yml` will open its own standing issue, since it fails on purpose while production dependencies carry a known advisory. That is the signal working, not noise to suppress; do not edit `advisories.yml` to quiet it.
+
+**Proof, and what ran where.** Locally with real `gh` against this repository: a failure opened issue 2540, a second failure commented, a success commented and closed it, a further success did nothing; the test issue was then deleted. `plan()` and the run judgement are unit-tested (`scripts/nightly-runs.test.mjs`). **Not yet run on GitHub:** `workflow_run` workflows only fire from the default branch, so the first real trigger is the first nightly run after merge. Task `shrec.t6` records that check.

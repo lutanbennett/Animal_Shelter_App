@@ -4,6 +4,7 @@
 //   env: WORKFLOW_NAME, RUN_URL, CONCLUSION, GH_TOKEN, GITHUB_REPOSITORY;  --dry-run prints the decision and calls nothing.
 import { execFileSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
+import { exitWith } from "./lib/exit.mjs";
 
 export const titleFor = (name) => `Nightly check red: ${name}`;
 
@@ -18,14 +19,14 @@ export function plan(conclusion, openIssue) {
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   const { WORKFLOW_NAME: name, RUN_URL: url, CONCLUSION: conclusion } = process.env;
   const dry = process.argv.includes("--dry-run");
-  if (!name || !conclusion) { console.error("WORKFLOW_NAME and CONCLUSION are required"); process.exit(2); }
+  if (!name || !conclusion) { console.error("WORKFLOW_NAME and CONCLUSION are required"); await exitWith(2); }
   const gh = (...a) => execFileSync("gh", a, { encoding: "utf8" });
   const title = titleFor(name);
   const found = JSON.parse(gh("issue", "list", "--state", "open", "--limit", "100", "--json", "number,title"));
   const open = found.find((i) => i.title === title)?.number ?? null;
   const p = plan(conclusion, open);
   console.log(`${name}: ${conclusion}, open issue ${open ?? "none"} -> ${p.do}`);
-  if (dry || p.do === "nothing") process.exit(0);
+  if (dry || p.do === "nothing") await exitWith(0);
   if (p.do === "create") {
     gh("issue", "create", "--title", title, "--body",
       `The scheduled workflow **${name}** failed. Latest run: ${url}\n\nThis issue stays open while the check is red, gets a comment on each red run, and closes itself when a run passes. Opened by nightly-watch.yml; it carries no check output because the repository is public.`);
@@ -35,4 +36,5 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
     gh("issue", "comment", String(open), "--body", `Green again: ${url}`);
     gh("issue", "close", String(open));
   }
+  await exitWith(0);
 }
