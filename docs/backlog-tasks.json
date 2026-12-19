@@ -3198,7 +3198,7 @@
    "state": "buildable",
    "since": "2026-12-19",
    "text": "Read the vendor, amount and date off the 1,125 slips into the importer's own spreadsheet shape",
-   "detail": "The columns exist and must not be reinvented: destination, kind, place, account, amount, date, covers_month, photo_filename, description, invoice_number (`scripts/bills-import-convert.mjs:59`). Lutan's four fields map straight onto them - the vendor is `account`. Dates come free from the file names, so the reading is vendor and amount only. **THIS IS THE DOCUMENT-FIRST EXTRACTION JOB and the only expensive part of the story:** see `#z04wr` and `CLAUDE.md`'s *Document first*. **Two OCR hazards already seen on a five-slip sample:** a thousands separator read as a decimal point (`1.772.50` for 1,772.50, twice in five), and Thai script in the payee and note fields. Keep the original image, and record whether each value was read or typed, so a better model can be re-run later without overwriting a person's own correction."
+   "detail": "The columns exist and must not be reinvented: destination, kind, place, account, amount, date, covers_month, photo_filename, description, invoice_number (`scripts/bills-import-convert.mjs:59`). Lutan's four fields map straight onto them - the vendor is `account`. Dates come free from the file names, so the reading is vendor and amount only. **THIS IS THE DOCUMENT-FIRST EXTRACTION JOB and the only expensive part of the story:** see `#z04wr` and `CLAUDE.md`'s *Document first*. **Two OCR hazards already seen on a five-slip sample:** a thousands separator read as a decimal point (`1.772.50` for 1,772.50, twice in five), and Thai script in the payee and note fields. Keep the original image, and record whether each value was read or typed, so a better model can be re-run later without overwriting a person's own correction. **2026-12-20: the one-slip path (t4) is built and does not need this task; only the BULK run of making bills from many slips still waits on this reading.**"
   },
   {
    "id": "t2",
@@ -3216,11 +3216,10 @@
   },
   {
    "id": "t4",
-   "state": "buildable",
    "since": "2026-12-19",
-   "blockedBy": "slgap.t1",
    "text": "A deliberate person-driven path that creates a bill from an unmatched slip, WITHOUT loosening the trigger that forbids it",
-   "detail": "**LUTAN CONFIRMED BOTH RULINGS STAND TOGETHER, 2026-12-19, asked directly:** a slip still never becomes a bill on its own, but a person may deliberately create one from a slip that matches nothing (*\"Yes that is correct\"*). **The first half is ENFORCED IN THE DATABASE:** 0574 (*\"payments are subordinate to bills\"*, his words 2026-12-18) refuses `bill_id` on a slip card unless `attach_slip_to_bill()` set it, so `finalise_bill_card()` on a slip fails and rolls back. **So this needs its own function. Do NOT relax that trigger to let the load through, and do not read his new direction as superseding the old ruling** - he was asked and said it does not."
+   "detail": "**LUTAN CONFIRMED BOTH RULINGS STAND TOGETHER, 2026-12-19, asked directly:** a slip still never becomes a bill on its own, but a person may deliberately create one from a slip that matches nothing (*\"Yes that is correct\"*). **The first half is ENFORCED IN THE DATABASE:** 0574 (*\"payments are subordinate to bills\"*, his words 2026-12-18) refuses `bill_id` on a slip card unless `attach_slip_to_bill()` set it, so `finalise_bill_card()` on a slip fails and rolls back. **So this needs its own function. Do NOT relax that trigger to let the load through, and do not read his new direction as superseding the old ruling** - he was asked and said it does not.",
+   "done": "2026-12-20"
   },
   {
    "id": "t5",
