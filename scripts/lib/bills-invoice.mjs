@@ -4,7 +4,7 @@
 // answer is "ambiguous", the row gets none, and the description is untouched either way.
 
 // The label, then optional punctuation. A Thai label may put the number after "เลขที่" with no space.
-const LABEL = String.raw`(?:(?:tax\s+)?(?:receipt|invoice|inv|bill)\s*(?:no\.?|number|num\.?|#)|ใบเสร็จ(?:รับเงิน)?\s*เลขที่|ใบกำกับภาษี\s*เลขที่|เลขที่\s*ใบเสร็จ|เลขที่\s*ใบกำกับภาษี)`;
+const LABEL = String.raw`(?:(?:tax\s+)?(?:receipt|invoice|inv|bill)\.?\s*(?:no\.?|number|num\.?|#)|ใบเสร็จ(?:รับเงิน)?\s*เลขที่|ใบกำกับภาษี\s*เลขที่|เลขที่\s*ใบเสร็จ|เลขที่\s*ใบกำกับภาษี)`;
 const TOKEN = String.raw`([A-Za-z0-9][A-Za-z0-9\-/]{1,29})`;
 const RE = new RegExp(String.raw`(?<![A-Za-z0-9])${LABEL}\s*[:.#]?\s*${TOKEN}(?![A-Za-z0-9\-/])(\.\d)?`, "giu");
 
@@ -32,18 +32,4 @@ export function invoiceNumber(description) {
   if (found.size === 1) return { number: [...found][0], status: "read" };
   if (found.size > 1) return { number: "", status: "ambiguous" };
   return { number: "", status: "none" };
-}
-
-/** Rows that repeat a number for one supplier: how many rows, in how many groups. A repeat is counted, never refused. */
-export function countRepeats(rows) {
-  const seen = new Map();
-  for (const r of rows) {
-    if (!r.invoiceNumber || !r.supplierId) continue;
-    const k = r.supplierId + "\u0000" + r.invoiceNumber.trim().toLowerCase();
-    seen.set(k, (seen.get(k) ?? 0) + 1);
-  }
-  let rowsRepeating = 0;
-  let groups = 0;
-  for (const n of seen.values()) if (n > 1) { rowsRepeating += n; groups++; }
-  return { rowsRepeating, groups };
 }
