@@ -11,7 +11,7 @@
 | PR | pending: number known once opened |
 | Tested by / date | Claude / 2026-12-19 |
 | Carries a migration? | no (0579 already on dev) |
-| Tested at SHA | SHA_HERE |
+| Tested at SHA | 46a9d8346 |
 
 ## 1. Scope and risk
 
@@ -26,7 +26,15 @@
 - [x] `node scripts/gates.mjs` ends with one line, every `<N>` `0`:
 
 ```
-GATES_HERE
+=== gates: typecheck — npm run typecheck
+=== gates: typecheck exited 0 after 117s
+=== gates: lint — npm run lint
+=== gates: lint exited 0 after 121s
+=== gates: test — npm test
+=== gates: test exited 0 after 68s
+=== gates: build — npm run build
+=== gates: build exited 0 after 155s
+gates: typecheck=0 lint=0 test=0 build=0
 ```
 
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit

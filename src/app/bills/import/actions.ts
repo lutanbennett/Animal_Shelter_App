@@ -132,6 +132,7 @@ function cellsOf(header: string[], row: GoodRow): string[] {
     date: row.date,
     covers_month: row.coversMonth ? row.coversMonth.slice(0, 7) : "",
     photo_filename: row.photoName,
+    invoice_number: row.invoiceNumber ?? "",
     description: row.description,
   };
   return header.map((h) => by[h] ?? "");
