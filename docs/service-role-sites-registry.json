@@ -722,6 +722,11 @@
       "reason": "Filters shelter_access_requests by the acting shelter id and returns nothing without one; called only from the Security page after requireAdminUser and the authenticator step."
     },
     {
+      "id": "src/lib/auth/join-requests.ts#countJoinRequests",
+      "classification": "filtered",
+      "reason": "Counts shelter_access_requests rows for the shelter id it is given (the acting shelter, from the status cache key), nothing without one; returns a count and the oldest time, never who."
+    },
+    {
       "id": "src/lib/auth/join-requests.ts#ownJoinRequestState",
       "classification": "filtered",
       "reason": "Reads only the signed-in login own row for the acting shelter."
