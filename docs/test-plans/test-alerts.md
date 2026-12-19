@@ -1,24 +1,24 @@
-# Feature test plan — wsadd-relax-rules
+# Feature test plan — test-alerts
 
 ## Header
 
 | | |
 |---|---|
-| Feature | Relax the Drive-and-AI rules and the drive-ai-boundary check (#wsadd t6 answered, t10) |
-| Backlog item | `docs/backlog.md` → #wsadd (t10, not on main yet; planner files) |
-| Branch / worktree | `claude/wsadd-relax-rules` @ `C:\Development\Animal_Shelter_wsadd-relax-rules` |
+| Feature | Status answer names its build; migration alert has a first step; test deploys only from clean main (#mgdft t2-t4, #trxpy t3) |
+| Backlog item | `docs/backlog.md` → #mgdft (ticked), #trxpy (t3 done, t4 after the test deploy) |
+| Branch / worktree | `claude/test-alerts` @ `C:\Development\Animal_Shelter_test-alerts` |
 | Dev server | `node scripts/worktree.mjs dev` → `http://localhost:<.port>` |
 | PR | see PR |
-| Tested by / date | Claude / 2026-12-18 |
+| Tested by / date | Claude / 2026-12-19 |
 | Carries a migration? | no |
-| Tested at SHA | `1e9e3d070` |
+| Tested at SHA | `7b5f07e0f` |
 
 ## 1. Scope and risk
 
-- [x] Change is described in one sentence, and it matches what the backlog item asked for — the check no longer fails a model reading a shelter's own Drive or mirror; Drive-REST guard kept (item 1)
-- [x] Files/areas touched listed (routes, `worker/`, `supabase/migrations/`, shared libs) — scripts/check-drive-ai-boundary.mjs and .test.mjs, src/app/upload-centre-actions.ts (comment), three decision files
-- [x] Cards affected identified (the cards whose behaviour changes; who holds them today is labelled context only), plus whether admin and the signed-out public are affected — none: no card, page or access rule changes
-- [x] Anything explicitly **out of scope** written down, so the release manager is not surprised — t5 retention, cross-shelter reads (not statically checkable), an MCP route for in-app model reads
+- [x] Change is described in one sentence, and it matches what the backlog item asked for — the health feed and alert mail name their build, the migrations alert has a written first step, and deploy.mjs refuses test from a branch or dirty tree
+- [x] Files/areas touched listed — src/lib/status/{alerts,health-feed}.ts, src/app/api/status/health/route.ts, scripts/deploy.mjs, scripts/lib/test-deploy-guard.mjs (+test), scripts/check-status-health.mjs, decision file, backlog tasks
+- [x] Cards affected identified — none: no card grants or denies anything here; the feed is token-guarded as before; Admin and signed-out unaffected
+- [x] Anything explicitly **out of scope** written down — fail_runs in the mail (#trxpy t5), a Settings page footer, deploy-pi.sh --ref
 
 ## 2. Automated gates
 
@@ -41,13 +41,13 @@ indistinguishable from one that passed.
 
 ```
 === gates: typecheck — npm run typecheck
-=== gates: typecheck exited 0 after 70s
+=== gates: typecheck exited 0 after 35s
 === gates: lint — npm run lint
-=== gates: lint exited 0 after 104s
+=== gates: lint exited 0 after 148s
 === gates: test — npm test
-=== gates: test exited 0 after 81s
+=== gates: test exited 0 after 79s
 === gates: build — npm run build
-=== gates: build exited 0 after 196s
+=== gates: build exited 0 after 225s
 gates: typecheck=0 lint=0 test=0 build=0
 ```
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
@@ -56,24 +56,24 @@ gates: typecheck=0 lint=0 test=0 build=0
 
 Per `CLAUDE.md`, schema lands as its own PR before the feature.
 
-- [ ] Migration number is one above the highest on `main`, and no other in-flight branch carries one — n/a: no UI surface, a CI check script and a comment only
-- [ ] `node scripts/apply-migrations.mjs --status` reviewed before applying — n/a: no UI surface, a CI check script and a comment only
-- [ ] `node scripts/apply-migrations.mjs --dry-run` reviewed — n/a: no UI surface, a CI check script and a comment only
-- [ ] Applied to **dev** (`qxkmhwybjggxvsfxsxbd`) and recorded in `schema_migrations` — n/a: no UI surface, a CI check script and a comment only
-- [ ] File is re-runnable (`if not exists` / `or replace` / `drop … if exists`) — n/a: no UI surface, a CI check script and a comment only
-- [ ] Existing rows still read correctly after the change (checked against real dev data) — n/a: no UI surface, a CI check script and a comment only
-- [ ] **Constraints and defaults exercised against real rows** in a `begin; … rollback;` harness — the `do $$ … $$` block CLAUDE.md describes under "Database migrations", whose `raise exception` assertions surface as errors. Say what was asserted, not merely that it ran: typically that checks reject invalid values, that `null` means "not set" rather than zero, that values round-trip at full precision, and that nothing was silently back-filled. This is usually the most valuable single thing done to a migration, and it signs under **Automated checks** — it is scripted and repeatable, not a person looking at a screen — n/a: no UI surface, a CI check script and a comment only
-- [ ] Down-migration written, or the reason one is not needed is stated — n/a: no UI surface, a CI check script and a comment only
-- [ ] Production apply plan stated for the release manager (which file, which project, when) — n/a: no UI surface, a CI check script and a comment only
+- [ ] Migration number is one above the highest on `main`, and no other in-flight branch carries one — n/a: no UI surface: a status JSON field, a mail footer and advice text, and a deploy-script guard, proved by scripts and unit tests
+- [ ] `node scripts/apply-migrations.mjs --status` reviewed before applying — n/a: no UI surface: a status JSON field, a mail footer and advice text, and a deploy-script guard, proved by scripts and unit tests
+- [ ] `node scripts/apply-migrations.mjs --dry-run` reviewed — n/a: no UI surface: a status JSON field, a mail footer and advice text, and a deploy-script guard, proved by scripts and unit tests
+- [ ] Applied to **dev** (`qxkmhwybjggxvsfxsxbd`) and recorded in `schema_migrations` — n/a: no UI surface: a status JSON field, a mail footer and advice text, and a deploy-script guard, proved by scripts and unit tests
+- [ ] File is re-runnable (`if not exists` / `or replace` / `drop … if exists`) — n/a: no UI surface: a status JSON field, a mail footer and advice text, and a deploy-script guard, proved by scripts and unit tests
+- [ ] Existing rows still read correctly after the change (checked against real dev data) — n/a: no UI surface: a status JSON field, a mail footer and advice text, and a deploy-script guard, proved by scripts and unit tests
+- [ ] **Constraints and defaults exercised against real rows** in a `begin; … rollback;` harness — the `do $$ … $$` block CLAUDE.md describes under "Database migrations", whose `raise exception` assertions surface as errors. Say what was asserted, not merely that it ran: typically that checks reject invalid values, that `null` means "not set" rather than zero, that values round-trip at full precision, and that nothing was silently back-filled. This is usually the most valuable single thing done to a migration, and it signs under **Automated checks** — it is scripted and repeatable, not a person looking at a screen — n/a: no UI surface: a status JSON field, a mail footer and advice text, and a deploy-script guard, proved by scripts and unit tests
+- [ ] Down-migration written, or the reason one is not needed is stated — n/a: no UI surface: a status JSON field, a mail footer and advice text, and a deploy-script guard, proved by scripts and unit tests
+- [ ] Production apply plan stated for the release manager (which file, which project, when) — n/a: no UI surface: a status JSON field, a mail footer and advice text, and a deploy-script guard, proved by scripts and unit tests
 
 ## 4. Functional checks
 
-- [ ] Happy path works end to end — n/a: no UI surface, a CI check script and a comment only
-- [ ] Data persists — reload the page and the change is still there — n/a: no UI surface, a CI check script and a comment only
-- [ ] Create / edit / delete all exercised (whichever the feature has) — n/a: no UI surface, a CI check script and a comment only
-- [ ] Empty state renders sensibly (no rows yet) — n/a: no UI surface, a CI check script and a comment only
-- [ ] Invalid input is rejected with a readable message, not a crash — n/a: no UI surface, a CI check script and a comment only
-- [ ] Boundary cases checked (long text, zero, negative, missing optional fields, dates) — n/a: no UI surface, a CI check script and a comment only
+- [ ] Happy path works end to end — n/a: no UI surface: a status JSON field, a mail footer and advice text, and a deploy-script guard, proved by scripts and unit tests
+- [ ] Data persists — reload the page and the change is still there — n/a: no UI surface: a status JSON field, a mail footer and advice text, and a deploy-script guard, proved by scripts and unit tests
+- [ ] Create / edit / delete all exercised (whichever the feature has) — n/a: no UI surface: a status JSON field, a mail footer and advice text, and a deploy-script guard, proved by scripts and unit tests
+- [ ] Empty state renders sensibly (no rows yet) — n/a: no UI surface: a status JSON field, a mail footer and advice text, and a deploy-script guard, proved by scripts and unit tests
+- [ ] Invalid input is rejected with a readable message, not a crash — n/a: no UI surface: a status JSON field, a mail footer and advice text, and a deploy-script guard, proved by scripts and unit tests
+- [ ] Boundary cases checked (long text, zero, negative, missing optional fields, dates) — n/a: no UI surface: a status JSON field, a mail footer and advice text, and a deploy-script guard, proved by scripts and unit tests
 
 ### Role access matrix
 
@@ -97,32 +97,32 @@ needs two cards together, put both on one row. Do not name `staff` (retired, `01
 | exactly `<card key>` | | | |
 | signed out | n/a | n/a: no page | n/a |
 
-- [ ] Every login above tested — n/a: no UI surface, a CI check script and a comment only
-- [ ] A login that should not have access is blocked server-side (hitting the URL directly fails) — n/a: no UI surface, a CI check script and a comment only
+- [ ] Every login above tested — n/a: no UI surface: a status JSON field, a mail footer and advice text, and a deploy-script guard, proved by scripts and unit tests
+- [ ] A login that should not have access is blocked server-side (hitting the URL directly fails) — n/a: no UI surface: a status JSON field, a mail footer and advice text, and a deploy-script guard, proved by scripts and unit tests
 
 ## 5. Cross-cutting
 
-- [ ] Nav entry correct (`src/app/NavLinks.tsx`) — appears for the right cards, no dead links — n/a: no UI surface, a CI check script and a comment only
-- [ ] Manual updated (`src/lib/manual/en.ts`) and the topic reads correctly at `/manual` — n/a: no UI surface, a CI check script and a comment only
-- [ ] Translatable strings go through the translation path, checked at `/management/translations` — n/a: no UI surface, a CI check script and a comment only
-- [ ] Mobile viewport (375px) — no overflow, controls reachable — n/a: no UI surface, a CI check script and a comment only
-- [ ] Browser console clean — no errors or React warnings — n/a: no UI surface, a CI check script and a comment only
-- [ ] Network clean — no unexpected 4xx/5xx on the feature's pages — n/a: no UI surface, a CI check script and a comment only
+- [ ] Nav entry correct (`src/app/NavLinks.tsx`) — appears for the right cards, no dead links — n/a: no UI surface: a status JSON field, a mail footer and advice text, and a deploy-script guard, proved by scripts and unit tests
+- [ ] Manual updated (`src/lib/manual/en.ts`) and the topic reads correctly at `/manual` — n/a: no UI surface: a status JSON field, a mail footer and advice text, and a deploy-script guard, proved by scripts and unit tests
+- [ ] Translatable strings go through the translation path, checked at `/management/translations` — n/a: no UI surface: a status JSON field, a mail footer and advice text, and a deploy-script guard, proved by scripts and unit tests
+- [ ] Mobile viewport (375px) — no overflow, controls reachable — n/a: no UI surface: a status JSON field, a mail footer and advice text, and a deploy-script guard, proved by scripts and unit tests
+- [ ] Browser console clean — no errors or React warnings — n/a: no UI surface: a status JSON field, a mail footer and advice text, and a deploy-script guard, proved by scripts and unit tests
+- [ ] Network clean — no unexpected 4xx/5xx on the feature's pages — n/a: no UI surface: a status JSON field, a mail footer and advice text, and a deploy-script guard, proved by scripts and unit tests
 
 ## 6. Regression
 
-- [ ] The pages nearest the change still work (list the ones checked) — n/a: no UI surface, a CI check script and a comment only
-- [ ] Any shared file touched (`NavLinks.tsx`, `manual/en.ts`, shared libs) checked from a second, unrelated page — **by loading that page, not by reading the file**. Reading proves only that you did not edit it; loading proves the value it still supplies at runtime is the one the other page expects. The weaker reading is the tempting one — n/a: no UI surface, a CI check script and a comment only
-- [ ] Nothing merged from `main` during `sync` was broken by this branch — n/a: no UI surface, a CI check script and a comment only
+- [ ] The pages nearest the change still work (list the ones checked) — n/a: no UI surface: a status JSON field, a mail footer and advice text, and a deploy-script guard, proved by scripts and unit tests
+- [ ] Any shared file touched (`NavLinks.tsx`, `manual/en.ts`, shared libs) checked from a second, unrelated page — **by loading that page, not by reading the file**. Reading proves only that you did not edit it; loading proves the value it still supplies at runtime is the one the other page expects. The weaker reading is the tempting one — n/a: no UI surface: a status JSON field, a mail footer and advice text, and a deploy-script guard, proved by scripts and unit tests
+- [ ] Nothing merged from `main` during `sync` was broken by this branch — n/a: no UI surface: a status JSON field, a mail footer and advice text, and a deploy-script guard, proved by scripts and unit tests
 
 ## 7. Documentation
 
-- [ ] Backlog item ticked in `docs/backlog.md` **on this branch** (follow-ups go on the `backlog` branch instead) — n/a: t10 is not in docs/backlog-tasks.json on main (it lives on the backlog branch); the planner ticks it
-- [x] Non-obvious design choices added as a new file in `docs/decisions/` (`<date>-<slug>.md`) — docs/decisions/2026-12-18-drive-ai-rules-relaxed.md
-- [ ] `README.md` still accurate — n/a: no UI surface, a CI check script and a comment only
-- [ ] **Release notes.** n/a: no shelter user or Admin would notice; no model is switched on
+- [x] Backlog item ticked in `docs/backlog.md` **on this branch** — #mgdft ticked, its tasks and name removed; #trxpy t3 ticked, t5 added
+- [x] Non-obvious design choices added as a new file in `docs/decisions/` (`<date>-<slug>.md`) — docs/decisions/2026-12-19-test-alerts-build-and-first-step.md
+- [ ] `README.md` still accurate — n/a: no UI surface: a status JSON field, a mail footer and advice text, and a deploy-script guard, proved by scripts and unit tests
+- [ ] **Release notes.** n/a: only product administrators see the mail footer and the token-guarded feed gains one field; no shelter user or Admin screen changes
 - [x] Commit messages say why, not just what
-- [ ] **Claims in commit messages and `docs/decisions.md` were measured, not reasoned.** No gate reads prose: `typecheck`, `lint`, `build` and this checklist all pass with a confidently wrong explanation in the commit that ships the fix, and the wrong explanation is what the next person inherits. Worth real attention on timezone, concurrency and floating-point work, where intuition is unusually unreliable and a plausible story is easy to tell — n/a: no UI surface, a CI check script and a comment only
+- [ ] **Claims in commit messages and `docs/decisions.md` were measured, not reasoned.** No gate reads prose: `typecheck`, `lint`, `build` and this checklist all pass with a confidently wrong explanation in the commit that ships the fix, and the wrong explanation is what the next person inherits. Worth real attention on timezone, concurrency and floating-point work, where intuition is unusually unreliable and a plausible story is easy to tell — n/a: no UI surface: a status JSON field, a mail footer and advice text, and a deploy-script guard, proved by scripts and unit tests
 
 ## 8. Pre-production gate
 
@@ -143,36 +143,36 @@ correct when written. **UAT is deployed on every release since 2026-11-08**
 
 ### Tested build
 
-- [ ] Tested SHA recorded in the header, and it is the tip of `main` at deploy time — n/a: no UI, schema or deploy-time behaviour changes
-- [ ] Deployed SHA matches the tested SHA — `deploy.mjs` prints both the target project and the short SHA; read that line, do not assume it — n/a: no UI, schema or deploy-time behaviour changes
+- [ ] Tested SHA recorded in the header, and it is the tip of `main` at deploy time — n/a: no schema; test is deployed from merged main after this PR, readback goes in the follow-up
+- [ ] Deployed SHA matches the tested SHA — `deploy.mjs` prints both the target project and the short SHA; read that line, do not assume it — n/a: no schema; test is deployed from merged main after this PR, readback goes in the follow-up
 
 ### On the deployed build
 
-- [ ] Deployed to test: `npm run deploy:test` — n/a: no UI, schema or deploy-time behaviour changes
-- [ ] Smoke-tested on `test.lannacare.org` — the happy path works on the deployed Workers build, not just `next dev` — n/a: no UI, schema or deploy-time behaviour changes
-- [ ] **Timezone-sensitive behaviour proved, not observed at a convenient hour.** Workers run in UTC wherever they are, so anything deriving "today" is wrong for part of every day in Thailand. That is two separate claims and they need different checks: — n/a: no UI, schema or deploy-time behaviour changes
+- [ ] Deployed to test: `npm run deploy:test` — n/a: no schema; test is deployed from merged main after this PR, readback goes in the follow-up
+- [ ] Smoke-tested on `test.lannacare.org` — the happy path works on the deployed Workers build, not just `next dev` — n/a: no schema; test is deployed from merged main after this PR, readback goes in the follow-up
+- [ ] **Timezone-sensitive behaviour proved, not observed at a convenient hour.** Workers run in UTC wherever they are, so anything deriving "today" is wrong for part of every day in Thailand. That is two separate claims and they need different checks: — n/a: no schema; test is deployed from merged main after this PR, readback goes in the follow-up
   - *Does the logic handle the boundary?* Where the code lets an instant be injected, assert it rather than waiting for the clock: run the **real exported** function against fixed instants — both sides of 17:00Z, the 00:00 and 06:59 Thai ends of the broken window, month-end, year-end, a leap day — and then the same suite under `TZ=UTC`, which is the Workers case. Deterministic, and it does not depend on what hour you happened to be testing. Prefer this where it is available, and never re-type the logic into the test; a copy proves only that the copy works
   - *Does the deployed build behave as the source does?* A different claim, and only `test.lannacare.org` answers it — during 00:00–07:00 Thai, when the two dates differ. If you cannot be there at that hour, put it in **Left for manual verification** rather than ticking it
-- [ ] **For a boundary or banding change, the assertions cover both edges of the band and both sides of the boundary — not only the case the bug report named.** A bug report names the case that was *noticed*, which is rarely the case that *discriminates*, so a test written faithfully from the report can pass while the fault survives. This is not hypothetical: `dueState()` was reported as "a job due today reads as not yet overdue", but due-today behaves identically under both clocks and does not move at all; the cases that moved were due-yesterday and the far end of the due-soon band. Applies to any threshold, rounding rule, retry window, pagination limit or permission cutoff, not only to dates — n/a: no UI, schema or deploy-time behaviour changes
-- [ ] **Evidence pasted into this plan is the tool's actual output, unedited.** A hand-maintained table of results is prose about a measurement rather than the measurement, and it drifts from the run without anyone noticing — which is precisely what the evidence was there to prevent. Regenerate it; do not tidy it — n/a: no UI, schema or deploy-time behaviour changes
-- [ ] Public pages (`/`, `/adopt`, `/our-work`, `/donate`) re-checked after a cache purge or a 10-minute wait — anonymous GETs are edge-cached per data centre, so a stale page can look like a defect that isn't one, or hide one that is — n/a: no UI, schema or deploy-time behaviour changes
+- [ ] **For a boundary or banding change, the assertions cover both edges of the band and both sides of the boundary — not only the case the bug report named.** A bug report names the case that was *noticed*, which is rarely the case that *discriminates*, so a test written faithfully from the report can pass while the fault survives. This is not hypothetical: `dueState()` was reported as "a job due today reads as not yet overdue", but due-today behaves identically under both clocks and does not move at all; the cases that moved were due-yesterday and the far end of the due-soon band. Applies to any threshold, rounding rule, retry window, pagination limit or permission cutoff, not only to dates — n/a: no schema; test is deployed from merged main after this PR, readback goes in the follow-up
+- [ ] **Evidence pasted into this plan is the tool's actual output, unedited.** A hand-maintained table of results is prose about a measurement rather than the measurement, and it drifts from the run without anyone noticing — which is precisely what the evidence was there to prevent. Regenerate it; do not tidy it — n/a: no schema; test is deployed from merged main after this PR, readback goes in the follow-up
+- [ ] Public pages (`/`, `/adopt`, `/our-work`, `/donate`) re-checked after a cache purge or a 10-minute wait — anonymous GETs are edge-cached per data centre, so a stale page can look like a defect that isn't one, or hide one that is — n/a: no schema; test is deployed from merged main after this PR, readback goes in the follow-up
 
 ### Deploy safety
 
-- [ ] `deploy: production → Supabase project <ref>` line read and the ref **matches production**. `scripts/lib/env.mjs` resolves shell over `.env.deploy.production` over `.env.local`, so a stray exported `NEXT_PUBLIC_SUPABASE_URL` silently builds production against dev and nothing errors — n/a: no UI, schema or deploy-time behaviour changes
-- [ ] `strip-baked-env: removed N env var(s) from the Worker bundle` seen in the deploy output — without it the bundle still carries a snapshot of `.env.local`, shipping dev credentials as silent fallbacks — n/a: no UI, schema or deploy-time behaviour changes
-- [ ] Any new secret/env var exists in the production Cloudflare environment — n/a: no UI, schema or deploy-time behaviour changes
+- [ ] `deploy: production → Supabase project <ref>` line read and the ref **matches production**. `scripts/lib/env.mjs` resolves shell over `.env.deploy.production` over `.env.local`, so a stray exported `NEXT_PUBLIC_SUPABASE_URL` silently builds production against dev and nothing errors — n/a: no schema; test is deployed from merged main after this PR, readback goes in the follow-up
+- [ ] `strip-baked-env: removed N env var(s) from the Worker bundle` seen in the deploy output — without it the bundle still carries a snapshot of `.env.local`, shipping dev credentials as silent fallbacks — n/a: no schema; test is deployed from merged main after this PR, readback goes in the follow-up
+- [ ] Any new secret/env var exists in the production Cloudflare environment — n/a: no schema; test is deployed from merged main after this PR, readback goes in the follow-up
 
 ### Migration ordering — *skip if no migration*
 
-- [ ] **Does this PR contain both a migration and code that reads it?** If yes, the production apply must happen *before* the deploy, and that ordering is written into the apply plan below. (PR #53 shipped both together; `main` briefly carried code selecting columns production did not have.) — n/a: no UI, schema or deploy-time behaviour changes
-- [ ] `node scripts/apply-migrations.mjs --env production --dry-run` run and clean — it executes the real DDL inside `begin…rollback` against production's actual schema, which has drifted from dev — n/a: no UI, schema or deploy-time behaviour changes
-- [ ] For a **destructive or rewriting** migration only: a production backup exists and is fresh. (Additive nullable columns do not need this gate. The README restore recipe **has** been exercised three times — `#q2vp7` locally, `#xa1jk` into a real Supabase project with a sign-in on 2026-10-19, `#rg7pv` into UAT's own project on 2026-11-09 — so what this line asks for is a fresh backup, not confidence in an unproven recipe. `docs/decisions/2026-11-09-restore-risk-settled.md`.) — n/a: no UI, schema or deploy-time behaviour changes
-- [ ] Apply plan stated: which file, which project, and whether it runs before or after the deploy — n/a: no UI, schema or deploy-time behaviour changes
+- [ ] **Does this PR contain both a migration and code that reads it?** If yes, the production apply must happen *before* the deploy, and that ordering is written into the apply plan below. (PR #53 shipped both together; `main` briefly carried code selecting columns production did not have.) — n/a: no schema; test is deployed from merged main after this PR, readback goes in the follow-up
+- [ ] `node scripts/apply-migrations.mjs --env production --dry-run` run and clean — it executes the real DDL inside `begin…rollback` against production's actual schema, which has drifted from dev — n/a: no schema; test is deployed from merged main after this PR, readback goes in the follow-up
+- [ ] For a **destructive or rewriting** migration only: a production backup exists and is fresh. (Additive nullable columns do not need this gate. The README restore recipe **has** been exercised three times — `#q2vp7` locally, `#xa1jk` into a real Supabase project with a sign-in on 2026-10-19, `#rg7pv` into UAT's own project on 2026-11-09 — so what this line asks for is a fresh backup, not confidence in an unproven recipe. `docs/decisions/2026-11-09-restore-risk-settled.md`.) — n/a: no schema; test is deployed from merged main after this PR, readback goes in the follow-up
+- [ ] Apply plan stated: which file, which project, and whether it runs before or after the deploy — n/a: no schema; test is deployed from merged main after this PR, readback goes in the follow-up
 
 ### Rollback
 
-- [ ] Rollback position stated, **including what it does not cover**. Production is served by the Pi, so the rollback is `./scripts/pi/deploy-pi.sh --ref <sha>` there (a rebuild); `npx wrangler rollback --env production` reverts only the Worker fallback. Neither reverts migrations. Purely additive schema is safe to leave; anything else needs its own down-migration before "rollback available" is a true statement — n/a: no UI, schema or deploy-time behaviour changes
+- [ ] Rollback position stated, **including what it does not cover**. Production is served by the Pi, so the rollback is `./scripts/pi/deploy-pi.sh --ref <sha>` there (a rebuild); `npx wrangler rollback --env production` reverts only the Worker fallback. Neither reverts migrations. Purely additive schema is safe to leave; anything else needs its own down-migration before "rollback available" is a true statement — n/a: no schema; test is deployed from merged main after this PR, readback goes in the follow-up
 
 ## Defects found
 
@@ -219,7 +219,7 @@ driven rather than assumed. Signed by whoever ran them — Claude may sign this.
 - [x] Everything in this checklist that could be verified without human eyes was run, not assumed
 - [x] Nothing is ticked that was not actually executed
 
-Automated checks by: Claude  Date: 2026-12-18
+Automated checks by: Claude  Date: 2026-12-19
 
 ### Manual verification
 
