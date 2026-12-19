@@ -16,7 +16,10 @@ export const holdable = (err: unknown) => err instanceof DriveNotConnectedError 
 /** What arrival established about a bill's sender (#emhld t11); the drain puts it on the card as the live path would have. */
 export type HeldBill = { supplierId: string | null; senderCheck: string | null; authResults: string | null; receivedAt: string | null };
 /** What a held in-app file completes (#emhld t7, t13): a record page, or a maintenance job's receipt (bills only). */
-export type HeldRecord = { type: "clinic_visit"; id: string; date: string | null; note: string | null };
+export type HeldRecord =
+  | { type: "clinic_visit" | "blood_test" | "procedure"; id: string; date: string | null; note: string | null }
+  | { type: "maintenance_job"; id: string; date: string | null; note: string | null; phase: "before" | "after" }
+  | { type: "resident_photo"; id: string; date: string; note: string | null; folder: string; profile: boolean };
 type Email = {
   inbox: "bills" | "medical" | "record"; shelterId: string; from: string | null; to: string | null; subject: string | null; uploadedBy?: string; bill?: HeldBill;
   maintenanceId?: string; record?: HeldRecord;
@@ -87,6 +90,9 @@ export async function holdAttachment(db: SupabaseClient, email: Email, item: Hel
         record_owner_id: email.record?.id ?? null,
         record_date: email.record?.date ?? null,
         record_note: email.record?.note ?? null,
+        record_folder: email.record?.type === "resident_photo" ? email.record.folder : null,
+        record_phase: email.record?.type === "maintenance_job" ? email.record.phase : null,
+        record_profile: email.record?.type === "resident_photo" ? email.record.profile : false,
         file_name: file.name,
         mime_type: file.mimeType,
         size_bytes: file.size,

@@ -1,7 +1,8 @@
 import { looksLikeSlip } from "@/lib/bills/email-intake";
 import { createHash } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { DriveApiError, getDriveClient, getPlatformDriveClient, ensureBillsFolder, ensureMedicalInboxFolder, ensureResidentPhotosFolder, uploadImageToFolder } from "@/lib/google/drive";
+import { DriveApiError, getDriveClient, getPlatformDriveClient, ensureBillsFolder, ensureMedicalInboxFolder, ensureResidentPhotosFolder, ensureResidentMedicalFolder, syncMaintenanceJobFolder, uploadImageToFolder } from "@/lib/google/drive";
+import { medicalSubFolder } from "@/lib/google/drive-client";
 import { uploadFileName } from "@/lib/google/drive-names";
 import { billAttachmentDate, billFolderPath, billNameDate, postedBillDate } from "@/lib/bills/date-precision";
 import { drainOne, type DrainOutcome, type HeldRow } from "./drain-core";
@@ -14,6 +15,7 @@ import { drainOne, type DrainOutcome, type HeldRow } from "./drain-core";
 type Row = HeldRow & {
   shelter_id: string; received_at: string; email_from: string | null; email_to: string | null; email_subject: string | null; email_message_id: string | null;
   uploaded_by: string | null; file_name: string | null; mime_type: string | null; size_bytes: number;
+  record_folder: string | null; record_phase: string | null; record_profile: boolean;
   maintenance_id: string | null; record_owner_type: string | null; record_owner_id: string | null; record_date: string | null; record_note: string | null;
   supplier_id: string | null; email_sender_check: string | null; email_auth_results: string | null; email_received_at: string | null;
 };
@@ -24,7 +26,11 @@ type Row = HeldRow & {
  * drain has no login, so it checks only that the visit is still this shelter's.
  */
 async function fileRecordPage(db: SupabaseClient, drive: ReturnType<typeof getDriveClient>, row: Row, mimeType: string, name: string, content: Blob) {
-  if (row.record_owner_type !== "clinic_visit" || !row.record_owner_id) throw new Error("held record has no owner");
+  if (!row.record_owner_id) throw new Error("held record has no owner");
+  if (row.record_owner_type === "blood_test" || row.record_owner_type === "procedure") return fileMedicalRecordPage(db, drive, row, mimeType, name, content);
+  if (row.record_owner_type === "maintenance_job") return fileJobPhoto(db, drive, row, mimeType, name, content);
+  if (row.record_owner_type === "resident_photo") return fileResidentPhoto(db, drive, row, mimeType, name, content);
+  if (row.record_owner_type !== "clinic_visit") throw new Error("held record has an owner type this drain does not know");
   const { data: have } = await db.from("attachments").select("id").eq("id", row.id).limit(1);
   if (have?.length) return;
   const { data: visits, error: ve } = await db
@@ -49,6 +55,105 @@ async function fileRecordPage(db: SupabaseClient, drive: ReturnType<typeof getDr
   if (ae) {
     await drive.deleteFile(driveFileId).catch(() => {});
     if (ae.code !== "23505") throw new Error(ae.message);
+  }
+}
+
+/** Records the attachment under the held row's own id; a retry meets 23505 and the Drive copy just made is removed. */
+async function recordAttachment(db: SupabaseClient, drive: ReturnType<typeof getDriveClient>, driveFileId: string, values: Record<string, unknown>) {
+  const { error } = await db.from("attachments").insert({ ...values, drive_file_id: driveFileId });
+  if (error) {
+    await drive.deleteFile(driveFileId).catch(() => {});
+    if (error.code !== "23505") throw new Error(error.message);
+  }
+}
+
+/**
+ * A held blood test report or procedure file (#emhld t17): the Medical folder, as the live routes file it. A blood test may be filed for a deceased
+ * resident (0577); a procedure may not (the deceased lock, 0026), so it keeps waiting with that reason.
+ */
+async function fileMedicalRecordPage(db: SupabaseClient, drive: ReturnType<typeof getDriveClient>, row: Row, mimeType: string, name: string, content: Blob) {
+  const isBlood = row.record_owner_type === "blood_test";
+  const { data: have } = await db.from("attachments").select("id").eq("id", row.id).limit(1);
+  if (have?.length) return;
+  type Rec = { id: string; date: string; residents: { id: string; name: string; resident_code: string; drive_folder_id: string | null } | null };
+  const resCols = "residents(id, name, resident_code, drive_folder_id)";
+  const q = isBlood
+    ? db.from("blood_tests").select(`id, date, blood_test_types(name), ${resCols}`)
+    : db.from("procedures").select(`id, date, procedure_types(name), ${resCols}`);
+  const { data: recs, error } = await q.eq("id", row.record_owner_id!).eq("shelter_id", row.shelter_id).limit(1).returns<(Rec & Record<string, unknown>)[]>();
+  if (error) throw new Error(error.message);
+  const rec = recs?.[0];
+  if (!rec || !rec.residents) throw new Error(`the ${isBlood ? "blood test" : "procedure"} this file was for is gone`);
+  const typeRel = rec[isBlood ? "blood_test_types" : "procedure_types"] as { name: string } | null | undefined;
+  const typeName = typeRel?.name ?? (isBlood ? "Blood test" : "Procedure");
+  if (!isBlood) {
+    const { data: st } = await db.from("resident_current_state").select("is_deceased").eq("resident_id", rec.residents.id).limit(1).returns<{ is_deceased: boolean }[]>();
+    if (st?.[0]?.is_deceased) throw new Error("the resident has died, so a procedure takes no new file");
+  }
+  const { residentFolderId, uploadFolderId, isNewResidentFolder } = await ensureResidentMedicalFolder(drive, rec.residents, rec.date);
+  if (isNewResidentFolder) await db.from("residents").update({ drive_folder_id: residentFolderId }).eq("id", rec.residents.id);
+  const fileName = uploadFileName({ type: typeName, originalName: name, date: rec.date });
+  const driveFileId = await uploadImageToFolder(drive, uploadFolderId, { name: fileName, mimeType, content });
+  await recordAttachment(db, drive, driveFileId, {
+    id: row.id, owner_type: row.record_owner_type, owner_id: rec.id, file_name: fileName, date_taken: rec.date, uploaded_by: row.uploaded_by,
+    ...(isBlood ? {} : { sub_folder: medicalSubFolder(rec.date) }),
+  });
+}
+
+/** A held photo of a maintenance job (#emhld t17): the job's own Drive folder, and the phase it was taken for. */
+async function fileJobPhoto(db: SupabaseClient, drive: ReturnType<typeof getDriveClient>, row: Row, mimeType: string, name: string, content: Blob) {
+  const { data: have } = await db.from("attachments").select("id").eq("id", row.id).limit(1);
+  if (have?.length) return;
+  const { data: jobs, error } = await db
+    .from("maintenance")
+    .select("id, job_code, title, drive_folder_id, zones(name), enclosures(name)")
+    .eq("id", row.record_owner_id!)
+    .eq("shelter_id", row.shelter_id)
+    .limit(1)
+    .returns<{ id: string; job_code: string; title: string; drive_folder_id: string | null; zones: { name: string } | null; enclosures: { name: string } | null }[]>();
+  if (error) throw new Error(error.message);
+  const job = jobs?.[0];
+  if (!job) throw new Error("the maintenance job this file was for is gone");
+  const { folderId, isNew } = await syncMaintenanceJobFolder(drive, {
+    job_code: job.job_code, title: job.title, zone_name: job.zones?.name ?? "—", enclosure_name: job.enclosures?.name ?? null, drive_folder_id: job.drive_folder_id,
+  });
+  if (isNew) await db.from("maintenance").update({ drive_folder_id: folderId }).eq("id", job.id);
+  const fileName = uploadFileName({ type: "Maintenance", originalName: name, date: row.record_date ?? row.received_at.slice(0, 10) });
+  const driveFileId = await uploadImageToFolder(drive, folderId, { name: fileName, mimeType, content });
+  await recordAttachment(db, drive, driveFileId, {
+    id: row.id, owner_type: "maintenance", owner_id: job.id, file_name: fileName, phase: row.record_phase === "after" ? "after" : "before", uploaded_by: row.uploaded_by,
+  });
+}
+
+/**
+ * A held resident photo (#emhld t17). THE ONE THAT CAN LEAK, and it does not: the row is inserted by the service role, which 0346 stamps UNAPPROVED
+ * for owner type resident (only a Medical-folder file is approved on save, which is the live upload's own rule), so the photo waits in the approval
+ * queue and reaches no public view until a person approves it. The profile photo is set only if the resident still has none, as record_attachment() does.
+ */
+async function fileResidentPhoto(db: SupabaseClient, drive: ReturnType<typeof getDriveClient>, row: Row, mimeType: string, name: string, content: Blob) {
+  const { data: have } = await db.from("attachments").select("id").eq("id", row.id).limit(1);
+  if (have?.length) return;
+  const { data: res, error } = await db
+    .from("residents")
+    .select("id, name, resident_code, drive_folder_id")
+    .eq("id", row.record_owner_id!)
+    .eq("shelter_id", row.shelter_id)
+    .limit(1)
+    .returns<{ id: string; name: string; resident_code: string; drive_folder_id: string | null }[]>();
+  if (error) throw new Error(error.message);
+  const resident = res?.[0];
+  if (!resident) throw new Error("the resident this photo was for is gone");
+  const folder = row.record_folder ?? "";
+  const date = row.record_date ?? row.received_at.slice(0, 10);
+  const { residentFolderId, uploadFolderId, isNewResidentFolder } = await ensureResidentPhotosFolder(drive, resident, folder, date);
+  if (isNewResidentFolder) await db.from("residents").update({ drive_folder_id: residentFolderId }).eq("id", resident.id);
+  const fileName = uploadFileName({ type: `${folder} photo`, originalName: name, date });
+  const driveFileId = await uploadImageToFolder(drive, uploadFolderId, { name: fileName, mimeType, content });
+  await recordAttachment(db, drive, driveFileId, {
+    id: row.id, owner_type: "resident", owner_id: resident.id, file_name: fileName, sub_folder: folder, date_taken: date, caption: row.record_note, uploaded_by: row.uploaded_by,
+  });
+  if (row.record_profile && folder.toLowerCase() !== "medical") {
+    await db.from("residents").update({ profile_photo_drive_file_id: driveFileId }).eq("id", resident.id).is("profile_photo_drive_file_id", null);
   }
 }
 
