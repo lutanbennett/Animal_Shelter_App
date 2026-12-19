@@ -3196,15 +3196,15 @@
    "text": "Schema: add the invoice number to public.bills, nullable, with an index for looking a bill up by it",
    "state": "buildable",
    "since": "2026-12-19",
-   "detail": "Its own schema PR, and the only migration in its batch. THE ONE DESIGN CALL, with a recommendation rather than a question for Lutan: do NOT put a unique constraint on (supplier, invoice number). It is tempting, because a supplier's own number should be unique and that would catch duplicates for free - but the historical receipts have blanks, repeats and typists' errors in them, and a constraint would make the 977-bill load fail on the first one and refuse a shelter's honest re-entry later. Index it, and WARN where a number already exists for that supplier, which gives the duplicate-catch without the refusal. bills.duplicate_of already exists for recording the outcome."
+   "detail": "Its own schema PR, and the only migration in its batch. THE ONE DESIGN CALL, with a recommendation rather than a question for Lutan: do NOT put a unique constraint on (supplier, invoice number). It is tempting, because a supplier's own number should be unique and that would catch duplicates for free - but the historical receipts have blanks, repeats and typists' errors in them, and a constraint would make the 977-bill load fail on the first one and refuse a shelter's honest re-entry later. Index it, and WARN where a number already exists for that supplier, which gives the duplicate-catch without the refusal. bills.duplicate_of already exists for recording the outcome. OPTIONAL, AND LUTAN SAID WHY, 2026-12-19: 'It should be an optional field to allow for hand written receipts.' That is not a nicety at this shelter - a large part of the corpus IS handwritten, and a handwritten receipt often carries no printed number at all. SO: nullable in the database, never a required form field, never a condition on saving, and no check, trigger or validation anywhere that refuses a bill for want of one. A FUTURE STREAM MUST NOT TIGHTEN THIS - if search or reconciliation would be easier with the field always filled, that is a reason to make it easy to fill, never a reason to demand it."
   },
   {
    "id": "t2",
-   "text": "Capture it wherever a bill is entered: the bill form, the inbox review screen, and the slip path",
+   "text": "Capture it wherever a bill is entered - the bill form, the inbox review screen, and the slip path - as an OPTIONAL field",
    "state": "buildable",
    "since": "2026-12-19",
    "blockedBy": "invno.t1",
-   "detail": "Optional everywhere - a receipt that carries no number is ordinary, and no bill may become unsaveable for want of one. The document-first rule applies here more than almost anywhere: the number is printed on the photographed bill, so this field is prime extraction material - keep the typed and the read-off cases distinguishable, as the vision section of CLAUDE.md asks, so a later model re-run cannot overwrite what a person typed."
+   "detail": "Optional everywhere - a receipt that carries no number is ordinary, and no bill may become unsaveable for want of one. The document-first rule applies here more than almost anywhere: the number is printed on the photographed bill, so this field is prime extraction material - keep the typed and the read-off cases distinguishable, as the vision section of CLAUDE.md asks, so a later model re-run cannot overwrite what a person typed. See t1 for Lutan's own reason for keeping it optional: the handwritten receipts."
   },
   {
    "id": "t3",
