@@ -4,7 +4,14 @@
  *
  * The page is a view of the file: open items by section, completed ones
  * folded away under the same headings, each item a <details> holding its
- * whole prompt. Run it, then republish the HTML to the artifact's URL.
+ * title and its tasks. Run it, then republish the HTML to the artifact's URL.
+ *
+ * It deliberately does NOT render the item's prose or the tasks' notes.
+ * Lutan, 2026-12-19, asked for them off the page and was offered the choice of
+ * keeping them reachable on a tap; he chose gone entirely, knowing the cost
+ * ("to read why an item exists you come to me or read the file"). Every word
+ * stays in docs/backlog.md and docs/backlog-tasks.json, which are the record;
+ * this page is only a view. Do not put them back because it seems a shame.
  */
 import { execSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -101,17 +108,10 @@ function itemHtml(item, idPrefix) {
   const tag = (() => { const m0 = item.head.match(/<!--#([a-z0-9]+)-->/); const d = m0 && TASKS[m0[1]] ? derivedState(TASKS[m0[1]]) : null; return d ? { state: d.state, by: d.by } : null; })();
   const m = stripTag(item.head).match(ITEM_RE);
   if (!m) return "";
-  const [, tick, itemId, title, rest] = m;
+  const [, tick, itemId, title] = m;
   const done = tick === "x";
-  let body = rest.trim() ? `<p>${inline(rest.trim())}</p>` : "";
-  // Numbered continuation lines are a list; anything else is a paragraph.
-  let ol = [];
-  const flushOl = () => { if (ol.length) body += `<ol>${ol.join("")}</ol>`; ol = []; };
-  for (const l of item.sub) {
-    if (/^\s*\d+\.\s/.test(l)) ol.push(`<li>${inline(l.replace(/^\s*\d+\.\s*/, ""))}</li>`);
-    else { flushOl(); body += `<p>${inline(l.trim())}</p>`; }
-  }
-  flushOl();
+  // The item's prose, and its continuation lines, are read off the line and then
+  // dropped: see the note at the top of this file. They stay in docs/backlog.md.
   // The anchor is the item's OWN id where it has one, so it survives a retitle
   // and a move between sections. An item added before anyone ran the id script
   // falls back to the old title slug, which still works and still collides —
@@ -144,7 +144,6 @@ function itemHtml(item, idPrefix) {
         (t.blockedBy ? `<em class="blk">blocked by #${esc(refLabel(TASKS, t.blockedBy))}</em>` : "") + `</li>`;
     }).join("") + `</ol>`;
   })();
-  const detailList = (() => { const ds = ((itemId && TASKS[itemId]) || []).filter((t) => !t.done && t.detail); return ds.length ? `<ul class="tdetail">` + ds.map((t) => `<li><b>${inline(t.text)}</b> ${inline(t.detail)}</li>`).join("") + `</ul>` : ""; })();
   const anchor = itemId ? `i-${itemId}` : uniqueId(idPrefix + "-" + slug(title));
   return (
     `<li class="item${done ? " done" : ""}" id="${anchor}"${stateKey ? ` data-wstate="${esc(stateKey)}"` : ""}${blocked ? ` data-blocked="1"` : ""}>\n` +
@@ -158,7 +157,10 @@ function itemHtml(item, idPrefix) {
     (stable ? `<span class="ttl"><b class="nm">${esc(stable)}</b></span>` : `<span class="ttl">${inline(title)}</span>`) +
     badge + progress +
     `<span class="chev" aria-hidden="true"></span></summary>\n` +
-    `    <div class="body">${taskList ? taskList + `<details class="more"><summary>Details</summary>${detailList}${stable ? `<p class="tlead">${inline(title)}</p>` : ""}${body}</details>` : (stable ? `<p class="tlead">${inline(title)}</p>` : "") + body}</div>\n` +
+    // The full title goes HERE, not behind a second fold: the summary shows only the
+    // short name, so without this an item's title would have left the page with the prose.
+    // An item with no short name already has its title in the summary, so it is not repeated.
+    `    <div class="body">${stable ? `<p class="tlead">${inline(title)}</p>` : ""}${taskList}</div>\n` +
     `  </details>\n</li>`
   );
 }
@@ -319,7 +321,7 @@ const html =
   `\n<p class="foot">Rendered from <code>docs/backlog.md</code> at <code>${sha}</code>. ` +
   `This page shows open items only; the ${doneCount} finished ones stay in the file, ` +
   `<a href="https://github.com/lutanbennett/Animal_Shelter_App/blob/main/docs/backlog.md" target="_blank" rel="noreferrer">readable on GitHub</a>. ` +
-  `Tap an item to read its full prompt.</p>\n</div>\n\n</body></html>`;
+  `Tap an item for its title and its tasks; the prose behind each one stays in the file.</p>\n</div>\n\n</body></html>`;
 
 writeFileSync(OUT, html);
 console.log(`${OUT}: ${openCount} open, ${doneCount} done, ${pct}% of ${total} — main @ ${sha}`);
