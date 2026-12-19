@@ -76,6 +76,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  "The public Report an animal form and the Sterilisation sign-up form now tell the database which shelter they are for. On the test copy, a report (with and without a photo) and a sign-up were each saved and read back under the right shelter, and a full drive still refused a second sign-up. Whether any were lost on the live site is still being checked.",
   "A bill photo that fails to upload no longer makes the bill disappear: the card stays in the waiting list marked as having no photo, and you can add the photo again or type the bill in. A receipt recorded on a maintenance job can now be sent for review without a photo, like a typed bill. A report of an animal found is no longer lost if its photo cannot be saved: the report is sent and you are told the photo did not attach.",
   { text: "A lab report for a blood test can now be attached at any time, including for a resident who has died, when you add the result and afterwards. Before, a report that arrived a week late had nowhere to go.", cards: ["medical_records"] },
   "A request to join a shelter, from someone who works at another one, now counts with the other access requests on System status and as the Review access requests task on My tasks, so it no longer waits unseen. Only how many and since when are shown; who is asking stays on Security. The manual has a new topic on asking to join.",
