@@ -44,6 +44,7 @@ type Bill = {
   amount: number | string;
   vat_amount: number | string | null;
   note: string | null;
+  invoice_number: string | null;
   voided_at: string | null;
   void_reason: string | null;
   duplicate_of: string | null;
@@ -62,7 +63,7 @@ const text = (v: number | string | null | undefined) => (v == null ? "" : String
  * /bills/list — the one bill screen (#bdsln step 2): every type of bill is entered here with typed lines, and listed here.
  * The whole page asks bills.all, the activity the bills policies and save_bill() ask; Change and Void also ask bills.correct.
  */
-export default async function BillListPage({ searchParams }: { searchParams: Promise<{ queue?: string; visit?: string }> }) {
+export default async function BillListPage({ searchParams }: { searchParams: Promise<{ queue?: string; visit?: string; q?: string }> }) {
   const query = await searchParams;
   const queueOnly = query.queue === "1";
   const { supabase, perms } = await requirePermission("bills.all");
@@ -73,11 +74,14 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
   let billsQuery = supabase
     .from("bills")
     .select(
-      "id, supplier_id, supplier_location_id, no_name_on_receipt, bill_date, bill_period, date_precision, amount, vat_amount, note, voided_at, void_reason, duplicate_of, correction_reason, is_closing_entry, paid_by_contact_id, paid_by_user_id, bill_lines!bill_lines_bill_fkey(id, position, kind_id, description, amount, vat_applicable, vat_amount, vat_is_typed, is_unallocated, premises_id, account_id, covers_month, stock_receipt_id, maintenance_id, resident_id, clinic_visit_id, deposit_bill_id)",
+      "id, supplier_id, supplier_location_id, no_name_on_receipt, bill_date, bill_period, date_precision, amount, vat_amount, note, invoice_number, voided_at, void_reason, duplicate_of, correction_reason, is_closing_entry, paid_by_contact_id, paid_by_user_id, bill_lines!bill_lines_bill_fkey(id, position, kind_id, description, amount, vat_applicable, vat_amount, vat_is_typed, is_unallocated, premises_id, account_id, covers_month, stock_receipt_id, maintenance_id, resident_id, clinic_visit_id, deposit_bill_id)",
     )
     .order("bill_date", { ascending: false, nullsFirst: false })
     .order("created_at", { ascending: false })
     .limit(SHOWN);
+  // Find a bill by the number on the supplier's own paper: partial, either case, spaces trimmed. bills is already limited to what this login may read.
+  const search = (query.q ?? "").trim().slice(0, 60);
+  if (search) billsQuery = billsQuery.ilike("invoice_number", `%${search.replace(/[\\%_]/g, (c) => "\\" + c)}%`);
   if (queueOnly) billsQuery = billsQuery.is("supplier_id", null).eq("no_name_on_receipt", false).is("voided_at", null);
 
   const [billsResult, form] = await Promise.all([billsQuery.returns<Bill[]>(), loadBillFormOptions(supabase, perms, locale)]);
@@ -173,6 +177,7 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
     amount: String(x.amount),
     vat: text(x.vat_amount),
     note: x.note ?? "",
+    invoiceNumber: x.invoice_number ?? "",
     reason: "",
     payer: payerOfColumns(x.paid_by_contact_id, x.paid_by_user_id),
     lines: [...x.bill_lines]
@@ -215,6 +220,14 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
       </Link>
       {/* Keyed so arriving from another visit starts the form afresh. */}
       <BillForm key={fromVisit ?? "new"} options={options} fromVisit={fromVisit} />
+      <form method="get" action="/bills/list" role="search" className="flex flex-wrap items-end gap-2">
+        <label className="flex min-w-0 flex-1 basis-56 flex-col gap-1 text-sm font-medium text-muted">
+          {b.findByInvoice}
+          <input name="q" defaultValue={search} placeholder={b.invoiceNumberHint} className="w-full rounded border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/40" />
+        </label>
+        <button type="submit" className="inline-flex min-h-11 items-center rounded border border-border px-4 text-sm text-foreground hover:bg-surface-hover">{b.findButton}</button>
+        {search && <Link href="/bills/list" className="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline">{b.findClear}</Link>}
+      </form>
       <div className="flex flex-wrap gap-2" role="group">
         <Link href="/bills/list" aria-current={!queueOnly} className={`inline-flex min-h-11 items-center rounded-full border px-3 text-sm ${!queueOnly ? "border-primary text-primary" : "border-border text-muted"}`}>
           {t.bills.general.queueAll}
@@ -228,7 +241,7 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
         </a>
       </div>
       {bills.length === 0 ? (
-        <p className="text-sm text-muted">{queueOnly ? t.bills.general.queueNone : b.none}</p>
+        <p className="text-sm text-muted">{search ? b.findNone : queueOnly ? t.bills.general.queueNone : b.none}</p>
       ) : (
         <ul className="flex flex-col gap-3">
           {bills.map((x) => (
@@ -238,7 +251,7 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
                 <span className="font-medium text-foreground">{formatBahtExact(Number(x.amount), locale)}</span>
               </div>
               <span className="text-xs text-muted">
-                {[t.bills.general.billDated(billDateText(x, locale, t.bills.page.dateUnreadable)), x.note, payerText(x), pagesText(x)].filter(Boolean).join(" · ")}
+                {[x.invoice_number ? b.invoiceNumberShown(x.invoice_number) : null, t.bills.general.billDated(billDateText(x, locale, t.bills.page.dateUnreadable)), x.note, payerText(x), pagesText(x)].filter(Boolean).join(" · ")}
               </span>
               <ul className="flex flex-col gap-1 text-xs text-muted">
                 {[...x.bill_lines]

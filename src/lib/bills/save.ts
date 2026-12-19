@@ -47,6 +47,8 @@ export type BillInput = {
   lines: LineInput[];
   /** Who paid with their own money (lib/bills/payer.ts); "" = the shelter. Undefined leaves a filed bill's payer as it is. */
   payer?: string;
+  /** The number printed on the document (0579). Undefined = a door that does not show it: the key is omitted, so a number is never wiped. "" clears it. */
+  invoiceNumber?: string;
 };
 
 /** As number(), but a minus is allowed (a Discount or Deposit line, or a refund total). */
@@ -171,6 +173,7 @@ export async function writeBill(input: BillInput, t: Dictionary, cardId?: string
       amount: amount.value,
       vat_amount: vat.value,
       note: input.note,
+      ...(input.invoiceNumber === undefined ? {} : { invoice_number: input.invoiceNumber.trim() }),
       correction_reason: input.reason,
       ...(input.payer === undefined ? {} : payerColumns(input.payer)),
     },
