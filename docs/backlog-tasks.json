@@ -3034,10 +3034,10 @@
   },
   {
    "id": "t6",
-   "state": "event",
    "since": "2026-12-19",
    "text": "Confirm nightly-watch.yml fires after the first nightly run on main: a red advisories.yml should open a standing issue",
-   "detail": "workflow_run only fires from the default branch, so this was proved locally with gh but not yet on GitHub. The issue then closes itself on a green run."
+   "detail": "workflow_run only fires from the default branch, so this was proved locally with gh but not yet on GitHub. The issue then closes itself on a green run. CONFIRMED 2026-12-19: the red advisories run opened standing issue #2554 on GitHub. Its first two runs, both green nights, had crashed; fixed in PR #2553.",
+   "done": "2026-12-19"
   }
  ],
  "pubfm": [
