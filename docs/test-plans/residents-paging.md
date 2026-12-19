@@ -76,7 +76,7 @@
 - [x] Backlog tasks ticked: #rsslo t2 and t4 (t1 left open for the production reading)
 - [x] Decision file docs/decisions/2026-12-19-residents-paging.md
 - [ ] README.md — n/a: README does not describe the list
-- [x] Release notes: a line was added to unreleased
+- [x] **Release notes.** Would a shelter user notice this change: yes, a line was added to unreleased in src/lib/releases.ts
 - [x] Commit messages say why
 - [x] Claims measured: 21 unique rows and an export of 21 came from the driven run
 
