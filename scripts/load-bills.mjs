@@ -132,7 +132,7 @@ if (ingredientMap) {
   deliveryPlan = planDeliveries(r.good, entries, lines, ingredientMap, new Map(held.map((d) => [d.name.trim().toLowerCase(), { id: d.id, unit: d.unit }])));
 }
 let visitPlan = null;
-if (flag("--visits") !== undefined || argv.includes("--visits")) {
+if (argv.includes("--visits")) {
   const [res, died, clin, vis] = await Promise.all([
     query(`select id, name, resident_code from residents where ${S}`),
     query(`select ph.resident_id, (ph.start_date at time zone 'Asia/Bangkok')::date::text as died from placement_history ph join enclosures e on e.id = ph.enclosure_id join zones z on z.id = e.zone_id where ph.${S} and ph.end_date is null and z.name = 'Lifecycle' and e.name = 'Deceased'`),

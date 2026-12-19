@@ -1166,16 +1166,12 @@
   {
    "id": "t33",
    "text": "Settle which animals the unmatched and ambiguous bill names are, before visits are loaded",
-   "state": "buildable",
-   "since": "2026-12-13",
-   "detail": "From docs/decisions/2026-12-13-upload-mapping.md: 8 of 52 names fit two or more residents and 17 match nobody. Options: (a) load only unique matches and leave the rest as bills with no animal (recommended, needs nothing); (b) prepare a short sheet of the 25 names for Lutan or the Director to answer before the load."
+   "done": "2026-12-19"
   },
   {
    "id": "t34",
    "text": "Have the upload create vet visits for unambiguous clinic receipts only (step 8)",
-   "state": "buildable",
-   "since": "2026-12-13",
-   "detail": "One animal per receipt matching one resident, date checked against death, not a deposit, no visit already there, 11:00, completed, cost from the bill line. No food or medicine deliveries. See docs/decisions/2026-12-13-upload-mapping.md. Needs each clinic supplier paired to a clinic (#orgcl)."
+   "done": "2026-12-19"
   },
   {
    "id": "t35",
@@ -1201,8 +1197,7 @@
    "state": "buildable",
    "since": "2026-12-13",
    "text": "Give the 153 vet clinic bills their split lines: the converter splits them, but the loader keeps each as one line",
-   "detail": "FOUND BY bills-splitter 2026-12-13 (docs/decisions/2026-12-13-bills-description-splitter.md). The converter splits 509 bills; the loader writes lines for 356. The other 153 are clinic receipts the supplier map types Vet appointment, and a Vet appointment line must name an animal (bill.treatment_needs_animal), which the file does not, so the importer already saves each as its Unallocated remainder with the kind put back, and a split would be refused. OPTIONS, one word each: (a) WAIT - give them lines once the animal is settled (t33) and visits exist (t34), each line a vet line naming its animal; (b) UNALLOCATED NOW - write the item lines typed Unallocated, which #bdsln's rule allows for 'a vet with treatments and medication', moving those item amounts out of Vet appointment in the expense figures until someone types them; (c) NEVER - the note keeps the full text. RECOMMENDED (a): it writes each figure once, correctly, and nothing in the expense figures moves twice.",
-   "blockedBy": "blimp.t33"
+   "detail": "FOUND BY bills-splitter 2026-12-13 (docs/decisions/2026-12-13-bills-description-splitter.md). The converter splits 509 bills; the loader writes lines for 356. The other 153 are clinic receipts the supplier map types Vet appointment, and a Vet appointment line must name an animal (bill.treatment_needs_animal), which the file does not, so the importer already saves each as its Unallocated remainder with the kind put back, and a split would be refused. OPTIONS, one word each: (a) WAIT - give them lines once the animal is settled (t33) and visits exist (t34), each line a vet line naming its animal; (b) UNALLOCATED NOW - write the item lines typed Unallocated, which #bdsln's rule allows for 'a vet with treatments and medication', moving those item amounts out of Vet appointment in the expense figures until someone types them; (c) NEVER - the note keeps the full text. RECOMMENDED (a): it writes each figure once, correctly, and nothing in the expense figures moves twice."
   },
   {
    "id": "t39",
@@ -2570,7 +2565,6 @@
    "id": "t2",
    "state": "buildable",
    "since": "2026-12-14",
-   "blockedBy": "blimp.t34",
    "text": "One visit per real event, WHICHEVER ARRIVES FIRST: bill then blood work, or blood work then bill",
    "detail": "HIS REQUIREMENT, 2026-12-14, AND HE CONFIRMED THE SAME DAY THAT IT IS SYMMETRIC: 'this could happen in either direction (blood work first then the bill or bill first then blood work)'. SO NEITHER SIDE IS THE SENIOR ONE. Whichever document reaches the app second attaches to the event the first one recorded; a design that only guards the order he happened to describe first is half a design. His words were: 'a bill is loaded that creates an appointment then two days later we get the bloodwork file, that file would need to attach itself to the visit already created not create a new one.' HALF OF IT IS ALREADY BUILT, IN BOTH DIRECTIONS, AND THAT IS THE STARTING POINT: the blood work loader's rule is 'one visit on the date or the day before: use it', so it prefers an existing visit over a new one, and #blimp.t34's bill-side rule already says 'no visit already there'. So neither side creates blindly. WHAT IS NOT ESTABLISHED IS WHETHER THE TWO WINDOWS MEET, and three ways they may not. (1) THE DATES ARE DIFFERENT DATES. A bill-created visit is stamped 11:00 on the BILL date, which is the invoice date; the blood work matches on the DRAW date off the report. A vet who invoices a few days later puts its visit outside the loader's two-day window, and a second visit is created for the same event - exactly what he is describing. Measure it before choosing a window: on the real receipts, how far apart are invoice date and draw date? (2) THE REVERSE ORDER. Blood work first creates an on-site visit with no clinic; the bill arrives later and t34 sees a visit already there - does it then skip, attaching its cost to a visit that names no clinic, or does it create its own? Either may be right, but it must be decided, not discovered. (3) DO NOT COLLAPSE TWO REAL VISITS. An on-site draw and a clinic appointment in the same week are two events, and a window wide enough to catch (1) is wide enough to merge them. Likely answer: match on the resident plus the draw date, widen only by evidence from (1), and where it is ambiguous ask rather than guess - the loader already asks when more than one visit fits the day. BLOCKED BY #blimp.t34 ONLY IN SEQUENCE: nothing creates a visit from a bill today (checked 2026-12-14 - the bills loader writes bills, lines and meter readings, and nothing else), so until t34 ships there is no duplicate to make and nothing to test against. T1 FOUND (2026-12-15, docs/decisions/2026-12-15-bloodwork-visit-check.md): a blood-work-created visit would carry no clinic and on_site true, so the reverse order (blood work first, then the bill) must decide whether the bill attaches to a clinic-less visit; the loader today cannot create one at all (it demands a clinic), so no duplicate is possible until its create is widened."
   }
