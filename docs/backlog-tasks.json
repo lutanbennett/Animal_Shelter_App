@@ -3155,17 +3155,15 @@
  "pubfm": [
   {
    "id": "t1",
-   "state": "buildable",
-   "since": "2026-12-19",
    "text": "Send the acting shelter from both public forms, and refuse plainly when there is none",
-   "detail": "src/app/services/report-animal/actions.ts and src/app/services/sterilisation/actions.ts each build their own signed-out client with no x-shelter-id header. Use requestShelterHeaders / actingShelterId (src/lib/supabase/shelter-header.ts, acting-shelter.ts). Keep the signed-out role: it is deliberate. In the sterilisation form the same client also reads the site content before saving, so check that read too."
+   "detail": "src/app/services/report-animal/actions.ts and src/app/services/sterilisation/actions.ts each build their own signed-out client with no x-shelter-id header. Use requestShelterHeaders / actingShelterId (src/lib/supabase/shelter-header.ts, acting-shelter.ts). Keep the signed-out role: it is deliberate. In the sterilisation form the same client also reads the site content before saving, so check that read too.",
+   "done": "2026-12-19"
   },
   {
    "id": "t2",
-   "state": "buildable",
-   "since": "2026-12-19",
    "text": "Prove both forms on dev by submitting each and reading the row back, then add a check that fails when a public form sends no shelter",
-   "detail": "scripts/check-public-views.mjs tests the animal_reports insert but sends the header itself, so it passes while the app's own form fails. The guard must look at the app's client, not the script's."
+   "detail": "scripts/check-public-views.mjs tests the animal_reports insert but sends the header itself, so it passes while the app's own form fails. The guard must look at the app's client, not the script's.",
+   "done": "2026-12-19"
   },
   {
    "id": "t3",
