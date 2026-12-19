@@ -2665,9 +2665,8 @@
   },
   {
    "id": "t15",
-   "state": "buildable",
-   "since": "2026-12-19",
-   "text": "Where a person confirms a slip against a bill, offer a 'remember this name' step ONLY to a holder of suppliers.directory; on their yes, insert the slip payee into supplier_payees (source learned, bill supplier), insert only, never update a typed row. CARD QUESTION ANSWERED by Lutan 2026-12-19: 'I'll go with your recommendation' (offer it only to suppliers.directory holders; a confirmer without that card attaches the slip and is not offered the step). Nothing left to decide; buildable now."
+   "text": "Where a person confirms a slip against a bill, offer a 'remember this name' step ONLY to a holder of suppliers.directory; on their yes, insert the slip payee into supplier_payees (source learned, bill supplier), insert only, never update a typed row. CARD QUESTION ANSWERED by Lutan 2026-12-19: 'I'll go with your recommendation' (offer it only to suppliers.directory holders; a confirmer without that card attaches the slip and is not offered the step). Nothing left to decide; buildable now.",
+   "done": "2026-12-19"
   },
   {
    "id": "t14",
@@ -2685,9 +2684,8 @@
   {
    "id": "t17",
    "text": "Drive an emailed payment slip on dev: send one in with \"slip\" in the subject, and read it back in the Bills inbox marked as a slip",
-   "state": "buildable",
-   "since": "2026-12-19",
-   "detail": "Built in #2518 and covered by a unit test only; the stream did not post a real email to the route. No screen change is expected."
+   "detail": "Built in #2518 and covered by a unit test only; the stream did not post a real email to the route. No screen change is expected.",
+   "done": "2026-12-19"
   }
  ],
  "vmail": [

@@ -353,7 +353,20 @@ function CardView({ card, options, slipBills, canAttach, canRemember, heldPayees
       {card.isSlip ? (
         <div className="flex flex-col gap-3 rounded border border-border p-3">
           <p className="text-sm text-foreground">{b.slipExplain}</p>
-          {card.slipPayee && <p className="text-sm text-muted">{b.slipPayeeIs(card.slipPayee)}</p>}
+          {card.slipPayee ? (
+            <p className="text-sm text-muted">{b.slipPayeeIs(card.slipPayee)}</p>
+          ) : (
+            // An emailed slip arrives with no payee (the email route records none): a person types it here, and the remember offer reads it.
+            <div className="flex flex-wrap items-end gap-3">
+              <label className="flex min-w-0 flex-1 basis-48 flex-col gap-1 text-sm font-medium text-muted">
+                {b.slipPayeeLabel}
+                <input name="slip-payee" value={payee} onChange={(e) => setPayee(e.target.value)} className={`${inputClass} w-full`} />
+              </label>
+              <ActionButton compact icon={ACTION_ICONS.save} disabled={pending || !payee.trim()} onClick={() => run(() => slipWrite((id) => markSlip(card.id, true, payee, id)), b.slipMarked)}>
+                {b.slipMark}
+              </ActionButton>
+            </div>
+          )}
           {canAttach && (
             <div className="flex flex-wrap items-end gap-3">
               <label className="flex min-w-0 flex-1 basis-60 flex-col gap-1 text-sm font-medium text-muted">
