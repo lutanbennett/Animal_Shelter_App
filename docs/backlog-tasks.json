@@ -2300,9 +2300,9 @@
   {
    "id": "t42",
    "text": "An adoption update needs words or a picture, not nothing - and a picture alone may be shared publicly",
-   "state": "buildable",
    "since": "2026-12-19",
-   "detail": "HIS OWN WORDING, 2026-12-19, and it is a THIRD shape the survey had not offered: 'It should be either, an update could just be a video or photo with no words or it could be just words or could be both.' So: AT LEAST ONE OF words or a photo/video, and an empty update is refused. TWO THINGS FOLLOW, both answered: (1) today a public share requires WORDS, and that comes out - a picture-only update may be shared, with staff approval before publishing unchanged; (2) the website form and the signed-in adopter path stop disagreeing - today the anonymous form insists on words (lib/website-updates/form.ts:51-53) while a signed-in adopter may send a photo alone, and the same rule applies to both, so an adopter sending one photo from their phone is accepted either way."
+   "detail": "HIS OWN WORDING, 2026-12-19, and it is a THIRD shape the survey had not offered: 'It should be either, an update could just be a video or photo with no words or it could be just words or could be both.' So: AT LEAST ONE OF words or a photo/video, and an empty update is refused. TWO THINGS FOLLOW, both answered: (1) today a public share requires WORDS, and that comes out - a picture-only update may be shared, with staff approval before publishing unchanged; (2) the website form and the signed-in adopter path stop disagreeing - today the anonymous form insists on words (lib/website-updates/form.ts:51-53) while a signed-in adopter may send a photo alone, and the same rule applies to both, so an adopter sending one photo from their phone is accepted either way.",
+   "done": "2026-12-20"
   },
   {
    "id": "t43",
