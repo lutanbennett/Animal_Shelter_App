@@ -84,7 +84,7 @@ export default async function BillsPage() {
     const { data: sup } = await supabase.from("suppliers").select("id, name").in("id", supplierIds).returns<{ id: string; name: string }[]>();
     for (const s of sup ?? []) supplierNames.set(s.id, s.name);
   }
-  const slipBills = (billsResult.data ?? []).map((x) => ({ id: x.id, supplierId: x.supplier_id ?? "", supplierName: x.supplier_id ? (supplierNames.get(x.supplier_id) ?? "") : "", label: [x.bill_date ?? "", x.supplier_id ? (supplierNames.get(x.supplier_id) ?? "") : "", String(x.amount)].filter(Boolean).join(" · ") }));
+  const slipBills = (billsResult.data ?? []).map((x) => ({ id: x.id, supplierId: x.supplier_id ?? "", supplierName: x.supplier_id ? (supplierNames.get(x.supplier_id) ?? "") : "", date: x.bill_date ?? "", amount: Number(x.amount), label: [x.bill_date ?? "", x.supplier_id ? (supplierNames.get(x.supplier_id) ?? "") : "", String(x.amount)].filter(Boolean).join(" · ") }));
   // Names already held per supplier, so the remember offer is drawn only for a name not yet held. Read by bills.all (0573 select policy).
   const heldPayees = reviews && supplierIds.length
     ? ((await supabase.from("supplier_payees").select("name, supplier_id").in("supplier_id", supplierIds).returns<{ name: string; supplier_id: string }[]>()).data ?? []).map((p) => p.supplier_id + "|" + p.name.trim().toLowerCase())

@@ -413,23 +413,22 @@
   },
   {
    "id": "t11",
-   "state": "event",
-   "text": "Confirm tonight's nightly dump actually lands in R2 (the first run with the keys on the Pi): the Pi's backup log must no longer say \"BACKUP_R2_* is not set\", and check-backup-reach.mjs must report a dump dated 2026-12-19T2000Z or later",
-   "since": "2026-12-19",
-   "detail": "The nightly job runs at 03:00 Thailand time, so the first run that can use the keys is 2026-12-19T2000Z. Until then the only dump in the bucket is the 2026-12-18T0147Z upload made by hand from the PC, which proves the token and NOT the job."
+   "text": "Confirm tonight's nightly dump actually lands in R2 (the first run with the keys on the Pi) - CONFIRMED 2026-12-20, BOTH CONDITIONS MEASURED: the Pi's log for the 2026-12-19T2000Z run says \"Uploaded to R2 bucket cooperjaidee-backup as lannacare-production-2026-12-19T2000Z.dump.age. R2 backups for production: 2 kept.\" and no longer says \"BACKUP_R2_* is not set\" (the 2026-12-18 run did); check-backup-reach.mjs --env production answers PASS on all three lines, naming that dump in the bucket. So the JOB uploads, not just the token.",
+   "detail": "The nightly job runs at 03:00 Thailand time, so the first run that can use the keys is 2026-12-19T2000Z. Until then the only dump in the bucket is the 2026-12-18T0147Z upload made by hand from the PC, which proves the token and NOT the job.",
+   "done": "2026-12-20"
   },
   {
    "id": "t12",
    "state": "buildable",
    "text": "Restore one dump FETCHED FROM R2 (scripts/fetch-backup.mjs), which is the proof the off-site copy is usable and the thing t9 waits on",
-   "since": "2026-12-19",
-   "blockedBy": "wsadd.t11"
+   "since": "2026-12-19"
   },
   {
    "id": "t13",
    "state": "buildable",
    "text": "Confirm the bucket's 13-day lock exists - it was asked for in the original t8 and has NEVER been measured. Read it first; if it is not there, setting it is Lutan's hands in the Cloudflare dashboard and this becomes his",
-   "since": "2026-12-19"
+   "since": "2026-12-19",
+   "detail": "LUTAN, 2026-12-20: \"The retention is set at 14 days.\" RECORDED AS HIS ACCOUNT, AND IT LEAVES ONE THING OPEN, because the R2 side has TWO settings and the decision file (docs/decisions/2026-12-18-backups-to-r2.md) deliberately gave them DIFFERENT numbers: a 14-day RETENTION (how long a dump is kept - the Pi's own prune, which the log shows working: \"older than 14 days (never the newest 5)\") and a 13-day LOCK (how long a dump cannot be deleted), chosen \"one short of the 14-day retention, because a 14-day lock ends seconds after the run that wants to delete\". So 14 days is the right answer for retention and the WRONG number for a lock: a 14-day lock would collide with the 14-day prune and dumps would pile up in the bucket. NOT MEASURABLE FROM HERE, measured 2026-12-20: the Cloudflare API returns HTTP 403 for both /r2/buckets/cooperjaidee-backup/lock and /lifecycle with the CLOUDFLARE_API_TOKEN we hold (a deploy token with no R2 read scope), so reading it back is a look in the dashboard or a new token. WHAT TO ASK HIM, and nothing more: whether the 14 days means \"delete after 14 days\" or \"cannot be deleted for 14 days\"."
   }
  ],
  "mulng": [
@@ -3142,10 +3141,8 @@
  "hldrs": [
   {
    "id": "t1",
-   "state": "buildable",
-   "since": "2026-12-19",
    "text": "Hold a photo added through the four doors that still grey out: the medical photo route, the shelter photo route, Add photos, and the Upload Centre",
-   "detail": "Named by PR #2549: /api/medical/residents/[id]/photos, /api/photos/shelter/[id], photos/add and UploadCentreSheet. The shape to reuse is in docs/decisions/2026-12-19-holding-photos.md."
+   "done": "2026-12-20"
   },
   {
    "id": "t2",
@@ -3153,6 +3150,13 @@
    "since": "2026-12-19",
    "text": "Let the New blood test, New procedure and New job forms take a file while Drive is disconnected",
    "detail": "Not a one-line change: the shared upload hook (DeferredUploads) serves many forms whose routes cannot hold. Nothing is lost today: save the record, then add the file from its tab, which does hold."
+  },
+  {
+   "id": "t3",
+   "state": "buildable",
+   "since": "2026-12-20",
+   "text": "Hold a photo that has no resident (a place, or saved for later) while Drive is disconnected",
+   "detail": "Add photos and /api/photos/pending stay greyed for these with a sentence saying why. No holding type covers a photo with no resident, so holding them needs a migration to admit a new owner type; it is not in this batch."
   }
  ],
  "fmspl": [
@@ -3195,7 +3199,7 @@
    "state": "buildable",
    "since": "2026-12-19",
    "text": "Read the vendor, amount and date off the 1,125 slips into the importer's own spreadsheet shape",
-   "detail": "The columns exist and must not be reinvented: destination, kind, place, account, amount, date, covers_month, photo_filename, description, invoice_number (`scripts/bills-import-convert.mjs:59`). Lutan's four fields map straight onto them - the vendor is `account`. Dates come free from the file names, so the reading is vendor and amount only. **THIS IS THE DOCUMENT-FIRST EXTRACTION JOB and the only expensive part of the story:** see `#z04wr` and `CLAUDE.md`'s *Document first*. **Two OCR hazards already seen on a five-slip sample:** a thousands separator read as a decimal point (`1.772.50` for 1,772.50, twice in five), and Thai script in the payee and note fields. Keep the original image, and record whether each value was read or typed, so a better model can be re-run later without overwriting a person's own correction."
+   "detail": "The columns exist and must not be reinvented: destination, kind, place, account, amount, date, covers_month, photo_filename, description, invoice_number (`scripts/bills-import-convert.mjs:59`). Lutan's four fields map straight onto them - the vendor is `account`. Dates come free from the file names, so the reading is vendor and amount only. **THIS IS THE DOCUMENT-FIRST EXTRACTION JOB and the only expensive part of the story:** see `#z04wr` and `CLAUDE.md`'s *Document first*. **Two OCR hazards already seen on a five-slip sample:** a thousands separator read as a decimal point (`1.772.50` for 1,772.50, twice in five), and Thai script in the payee and note fields. Keep the original image, and record whether each value was read or typed, so a better model can be re-run later without overwriting a person's own correction. **2026-12-20: the one-slip path (t4) is built and does not need this task; only the BULK run of making bills from many slips still waits on this reading.**"
   },
   {
    "id": "t2",
@@ -3213,11 +3217,10 @@
   },
   {
    "id": "t4",
-   "state": "buildable",
    "since": "2026-12-19",
-   "blockedBy": "slgap.t1",
    "text": "A deliberate person-driven path that creates a bill from an unmatched slip, WITHOUT loosening the trigger that forbids it",
-   "detail": "**LUTAN CONFIRMED BOTH RULINGS STAND TOGETHER, 2026-12-19, asked directly:** a slip still never becomes a bill on its own, but a person may deliberately create one from a slip that matches nothing (*\"Yes that is correct\"*). **The first half is ENFORCED IN THE DATABASE:** 0574 (*\"payments are subordinate to bills\"*, his words 2026-12-18) refuses `bill_id` on a slip card unless `attach_slip_to_bill()` set it, so `finalise_bill_card()` on a slip fails and rolls back. **So this needs its own function. Do NOT relax that trigger to let the load through, and do not read his new direction as superseding the old ruling** - he was asked and said it does not."
+   "detail": "**LUTAN CONFIRMED BOTH RULINGS STAND TOGETHER, 2026-12-19, asked directly:** a slip still never becomes a bill on its own, but a person may deliberately create one from a slip that matches nothing (*\"Yes that is correct\"*). **The first half is ENFORCED IN THE DATABASE:** 0574 (*\"payments are subordinate to bills\"*, his words 2026-12-18) refuses `bill_id` on a slip card unless `attach_slip_to_bill()` set it, so `finalise_bill_card()` on a slip fails and rolls back. **So this needs its own function. Do NOT relax that trigger to let the load through, and do not read his new direction as superseding the old ruling** - he was asked and said it does not.",
+   "done": "2026-12-20"
   },
   {
    "id": "t5",

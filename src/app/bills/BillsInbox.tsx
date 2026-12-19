@@ -252,7 +252,10 @@ function Thumb({ photo, alt }: { photo: BillCard["photos"][number] | undefined; 
   return <img src={photo.url} alt={alt} loading="lazy" className="aspect-[3/4] w-full object-cover" />;
 }
 
-type SlipBill = { id: string; label: string; supplierId: string; supplierName: string };
+type SlipBill = { id: string; label: string; supplierId: string; supplierName: string; date: string; amount: number };
+
+/** Bills within this many days of the slip, and of the same amount, are offered as a likely duplicate before a new bill is made. */
+const DUPLICATE_DAYS = 7;
 
 function CardView({ card, options, slipBills, canAttach, canRemember, heldPayees, onClose }: { card: BillCard; options: FormOptions | null; slipBills: SlipBill[]; canAttach: boolean; canRemember: boolean; heldPayees: string[]; onClose: () => void }) {
   const storage = usePhotoStorage();
@@ -274,9 +277,17 @@ function CardView({ card, options, slipBills, canAttach, canRemember, heldPayees
   const [payee, setPayee] = useState(card.slipPayee);
   const [billId, setBillId] = useState("");
   const [remember, setRemember] = useState(false);
+  const [making, setMaking] = useState<"no" | "asked" | "form">("no");
   // Offered only when the slip has a typed payee, the chosen bill has a supplier, the name is not already held for it, and this login may write it.
   const chosen = slipBills.find((x) => x.id === billId);
   const offerRemember = canRemember && !!card.slipPayee.trim() && !!chosen?.supplierId && !heldPayees.includes(chosen.supplierId + "|" + card.slipPayee.trim().toLowerCase());
+
+  // Same amount as the slip, dated within a week of it. A slip with no amount has nothing to compare, so no bill is offered as a duplicate.
+  const slipAmount = Number(card.amount.replace(/,/g, ""));
+  const dayMs = 86400000;
+  const duplicates = Number.isFinite(slipAmount) && card.amount.trim() !== ""
+    ? slipBills.filter((x) => Math.abs(x.amount - slipAmount) < 0.005 && (!card.date || !x.date || Math.abs(Date.parse(x.date) - Date.parse(card.date)) <= DUPLICATE_DAYS * dayMs))
+    : [];
 
   const run = (work: () => Promise<{ ok: true } | { ok: false; error: string }>, done: string) =>
     startTransition(async () => {
@@ -390,6 +401,54 @@ function CardView({ card, options, slipBills, canAttach, canRemember, heldPayees
               <ActionButton variant="primary" icon={ACTION_ICONS.save} disabled={pending || !billId} onClick={() => run(() => attachWrite((id) => attachSlip(card.id, billId, offerRemember && remember, id)), b.slipAttached)}>
                 {b.slipAttach}
               </ActionButton>
+            </div>
+          )}
+          {canAttach && options && (
+            <div className="flex flex-col gap-2 rounded border border-border p-3">
+              {making === "no" ? (
+                <>
+                  <p className="text-sm text-muted">{b.slipNewBillHint}</p>
+                  <div>
+                    <ActionButton compact icon={ACTION_ICONS.add} disabled={pending} onClick={() => setMaking(duplicates.length ? "asked" : "form")}>
+                      {b.slipNewBill}
+                    </ActionButton>
+                  </div>
+                </>
+              ) : making === "asked" ? (
+                <div role="status" className="flex flex-col gap-2">
+                  <p className="text-sm font-medium text-foreground">{b.slipDuplicateWarning(duplicates.length)}</p>
+                  <ul className="flex flex-col gap-1 text-sm">
+                    {duplicates.map((x) => (
+                      <li key={x.id} className="flex flex-wrap items-center gap-2">
+                        <span>{x.label}</span>
+                        <ActionButton compact icon={ACTION_ICONS.save} disabled={pending} onClick={() => run(() => attachWrite((id) => attachSlip(card.id, x.id, false, id)), b.slipAttached)}>
+                          {b.slipAttachToThis}
+                        </ActionButton>
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="flex gap-2">
+                    <ActionButton compact icon={ACTION_ICONS.add} onClick={() => setMaking("form")}>{b.slipNewBillAnyway}</ActionButton>
+                    <ActionButton compact icon={ACTION_ICONS.back} onClick={() => setMaking("no")}>{b.close}</ActionButton>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <p className="text-sm text-muted">{b.slipNewBillNever}</p>
+                  <BillForm
+                    cardId={card.id}
+                    fromSlip
+                    options={options}
+                    initial={{
+                      id: "", supplierId: card.supplierId, supplierLocationId: "", noName: false, date: card.date, precision: "day", amount: card.amount, vat: "", note: card.note, reason: "",
+                      lines: [{ kindId: "", description: "", amount: "", stockReceiptId: "", vatApplicable: null, vatTyped: "", premisesId: "", accountId: "", coversMonth: "", maintenanceId: "", residentId: "", clinicVisitId: "" }],
+                    }}
+                  />
+                  <div>
+                    <ActionButton compact icon={ACTION_ICONS.back} onClick={() => setMaking("no")}>{b.close}</ActionButton>
+                  </div>
+                </>
+              )}
             </div>
           )}
           <div>

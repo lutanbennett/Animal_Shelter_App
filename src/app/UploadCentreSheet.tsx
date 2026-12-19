@@ -38,9 +38,10 @@ export function UploadCentreSheet({
   const pathname = usePathname();
   const residentId = RESIDENT_PATH.exec(pathname)?.[1] ?? null;
   const offered = residentId ? residentTypes : neutralTypes;
-  // Drive disconnected (#emhld t6): only a file bound for the Bills inbox can be taken and held; the rest need Drive now.
-  const holding = !storage.usable && storage.holding && offered.some((k) => BILL_TYPES.includes(k));
-  const types = holding ? offered.filter((k) => BILL_TYPES.includes(k)) : offered;
+  // Drive disconnected (#emhld t6, #hldrs t1): only a file bound for the Bills inbox, or a photo of a resident (their own photo route holds it), can be taken and held; the rest need Drive now.
+  const holdable = (k: DocumentType) => BILL_TYPES.includes(k) || ((k === "resident_photo" || k === "shelter_photo") && residentId !== null);
+  const holding = !storage.usable && storage.holding && offered.some(holdable);
+  const types = holding ? offered.filter(holdable) : offered;
   const canAdd = storage.usable || holding;
   const [open, setOpen] = useState(false);
   const [files, setFiles] = useState<File[]>([]);
@@ -286,7 +287,7 @@ export function UploadCentreSheet({
               >
                 <label className="flex flex-col gap-1">
                   {u.chooseFile}
-                  <PhotoStorageNotice holds={holding} />
+                  <PhotoStorageNotice holds={holding} file={holding && types.some((k) => !BILL_TYPES.includes(k))} />
                   <input disabled={!canAdd} ref={input} type="file" multiple accept="image/*,application/pdf" onChange={(e) => {
                       const picked = Array.from(e.target.files ?? []);
                       setFiles(picked);
