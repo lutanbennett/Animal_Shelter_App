@@ -141,4 +141,5 @@ check_backlog_ids || exit 1
 check_backlog_titles || exit 1
 check_backlog_waiting || exit 1
 check_backlog_tasks || exit 1
+check_backlog_reformat || exit 1
 exit 0
