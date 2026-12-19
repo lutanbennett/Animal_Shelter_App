@@ -10,7 +10,7 @@
 | Backlog item | `docs/backlog.md` → `#upsgp` t3 |
 | Branch / worktree | `claude/ups-runtime` @ `C:\Development\Animal_Shelter_ups-runtime` |
 | Dev server | not used — no app surface changes |
-| PR | #PLACEHOLDER |
+| PR | #2534 |
 | Tested by / date | Claude, 2026-12-19 |
 | Carries a migration? | no |
 | Tested at SHA | `7ac8e2ecc` |
