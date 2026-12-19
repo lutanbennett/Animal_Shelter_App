@@ -140,8 +140,8 @@ export const visitDays = (rows) => rows.map((v) => ({ resident_id: v.resident_id
 export function visitSql(entries, addedBy) {
   if (!entries.some((e) => e.visit)) return "";
   return `
-    t := x -> 'visit';
-    if t is not null then
+    for t in select * from jsonb_array_elements(coalesce(jsonb_build_array(x -> 'visit'), '[]'::jsonb) || coalesce(x -> 'moreVisits', '[]'::jsonb)) loop
+      continue when t is null or t = 'null'::jsonb;
       if t ->> 'mode' = 'create' then
         insert into public.clinic_visits (resident_id, clinic_id, appointment_date, reason, status, created_by)
         values ((t ->> 'resident_id')::uuid, (t ->> 'clinic_id')::uuid, ((t ->> 'day') || ' 11:00 Asia/Bangkok')::timestamptz, 'From the clinic receipt (bills upload)', 'completed', '${addedBy}'::uuid)
@@ -153,7 +153,14 @@ export function visitSql(entries, addedBy) {
          order by cv.appointment_date limit 1;
       end if;
       if vis is not null then
-        update public.bill_lines set resident_id = (t ->> 'resident_id')::uuid, clinic_visit_id = vis where bill_id = v and is_unallocated;
+        -- A bill that was not split has its one line here. A split bill's lines already name their animal (save_bill needs that), and its remainder,
+        -- when the whole bill is one animal's, is that animal's too (the entry says so with restToAnimal).
+        if t ->> 'split' = 'true' then
+          update public.bill_lines set resident_id = (t ->> 'resident_id')::uuid, clinic_visit_id = vis
+           where bill_id = v and (resident_id = (t ->> 'resident_id')::uuid or (is_unallocated and resident_id is null and x ? 'restToAnimal'));
+        else
+          update public.bill_lines set resident_id = (t ->> 'resident_id')::uuid, clinic_visit_id = vis where bill_id = v and is_unallocated;
+        end if;
       end if;
-    end if;`;
+    end loop;`;
 }

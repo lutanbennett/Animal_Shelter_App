@@ -185,8 +185,8 @@ test("a vet row planned for splitting writes its lines with the animal on each, 
   const kinds = [{ id: "kd", key: "discount", label: "Discount", archived: false }];
   const g = row({ line: 2, remainder: true, amount: 100, kindId: "kv" });
   const [e] = billEntries([g], { ...sidecars, vat: new Map(), lines, kinds, vetSplit: new Map([[2, { lineResidents: ["r1", null], rest: true }]]) });
-  assert.deepEqual(e.p_lines.map((l) => l.resident_id ?? null), ["r1", null, null]);
-  assert.equal(e.p_lines.length, 3); // two own lines + the save_bill remainder is not in p_lines unless VAT: counted by linesToWrite
+  assert.deepEqual(e.p_lines.map((l) => l.resident_id ?? null), ["r1", null]);
+  assert.equal(e.p_lines.length, 2); // save_bill adds the remainder itself
   assert.equal(linesToWrite([g], [e]), 3);
   assert.equal(e.restKind.kind_id, "kv");
   const [plain] = billEntries([g], { ...sidecars, vat: new Map(), lines, kinds });
