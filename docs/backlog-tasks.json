@@ -247,9 +247,10 @@
   {
    "id": "t2",
    "state": "event",
-   "text": "Phase 2 also needs a vision model, which #z04wr's runbook still does not name",
+   "text": "Phase 2 also needs a vision model",
    "blockedBy": "z04wr.t6",
-   "since": "2026-12-10"
+   "since": "2026-12-10",
+   "detail": "CORRECTED 2026-12-20: the task used to read \"which #z04wr's runbook still does not name\". The runbook NAMES FOUR vision candidates (V1-V4, docs/self-hosted-model-runbook.md from line 65), added by #z04wr t3, which is ticked. What is still open is which one is CHOSEN, and that is #z04wr t7 (score real documents) - so this waits on t7's result, not on the runbook."
   }
  ],
  "stgor": [
@@ -335,7 +336,8 @@
    "by": "lutan",
    "text": "Decide what serves the model in production, once the Worker/Meshnet claim is measured: accept that a self-hosted model answers only while the Pi is serving and degrades to the keyword assistant when the Worker is, or keep the machine a workbench and never self-host for production",
    "since": "2026-12-10",
-   "blockedBy": "z04wr.t5"
+   "blockedBy": "z04wr.t9",
+   "detail": "BLOCKER RE-AIMED 2026-12-20: it pointed at t5 (the date-only measurement), which this decision does not use. Its own text says it waits on the Worker/Meshnet claim, and that is t9."
   },
   {
    "id": "t13",
