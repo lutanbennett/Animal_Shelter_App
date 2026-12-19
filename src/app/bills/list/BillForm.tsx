@@ -16,7 +16,7 @@ import { kindsForSupplier, lineShape, vatPreset, type EntryKind } from "@/lib/bi
 import { PayerSelect } from "@/components/PayerSelect";
 import type { Payee } from "@/lib/bills/payer";
 import { LookalikeWarning } from "../LookalikeWarning";
-import { findLookalikeBills, saveBill, type BillInput, type LineInput, type Lookalike } from "./actions";
+import { findLookalikeBills, findRepeatInvoice, saveBill, type BillInput, type LineInput, type Lookalike } from "./actions";
 import { PhotoStorageNotice, usePhotoStorage } from "@/components/PhotoStorage";
 
 const inputClass =
@@ -45,7 +45,7 @@ const blankLine = (kindId = ""): LineInput => ({
 });
 
 const blankBill = (): BillInput => ({
-  id: "", supplierId: "", supplierLocationId: "", noName: false, date: todayIso(), precision: "day", amount: "", vat: "", note: "", reason: "",
+  id: "", supplierId: "", supplierLocationId: "", noName: false, date: todayIso(), precision: "day", amount: "", vat: "", note: "", reason: "", invoiceNumber: "",
   lines: [blankLine()],
 });
 
@@ -87,8 +87,9 @@ export function BillForm({ options, initial, onDone, cardId, fromVisit }: { opti
   const u = t.bills.utilities;
   const router = useRouter();
   const write = useWriteCall();
-  const [bill, setBill] = useState<BillInput>(() => initial ?? (fromVisit ? billForVisit(options, fromVisit) : null) ?? blankBill());
+  const [bill, setBill] = useState<BillInput>(() => (initial ? { ...initial, invoiceNumber: initial.invoiceNumber ?? "" } : null) ?? (fromVisit ? billForVisit(options, fromVisit) : null) ?? blankBill());
   const [lookalikes, setLookalikes] = useState<Lookalike[] | null>(null);
+  const [repeatOf, setRepeatOf] = useState("");
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [files, setFiles] = useState<File[]>([]);
   const [savedForVisit, setSavedForVisit] = useState(false);
@@ -129,6 +130,15 @@ export function BillForm({ options, initial, onDone, cardId, fromVisit }: { opti
     startTransition(async () => {
       setMessage(null);
       setLookalikes(null);
+      setRepeatOf("");
+      if (!confirmed && bill.invoiceNumber?.trim()) {
+        const same = await findRepeatInvoice({ supplierId: bill.supplierId, invoiceNumber: bill.invoiceNumber, billId: bill.id || undefined });
+        if (same.length > 0) {
+          setRepeatOf(bill.invoiceNumber.trim());
+          setLookalikes(same.map((r) => ({ id: r.id, date: r.date, amount: r.amount, note: "" })));
+          return;
+        }
+      }
       if (!confirmed && !bill.id) {
         const found = await findLookalikeBills({ supplierId: bill.supplierId, amount: bill.amount, date: bill.date, precision: bill.precision });
         if (found.length > 0) {
@@ -205,6 +215,10 @@ export function BillForm({ options, initial, onDone, cardId, fromVisit }: { opti
         <label className={labelClass}>
           {t.bills.page.vat}
           <input name="bill-vat" inputMode="decimal" value={bill.vat} onChange={(e) => set({ vat: e.target.value })} className={inputClass} />
+        </label>
+        <label className={labelClass}>
+          {b.invoiceNumber}
+          <input name="bill-invoice-number" value={bill.invoiceNumber ?? ""} onChange={(e) => set({ invoiceNumber: e.target.value })} placeholder={b.invoiceNumberHint} className={inputClass} />
         </label>
         <label className={labelClass}>
           {t.bills.page.note}
@@ -426,7 +440,7 @@ export function BillForm({ options, initial, onDone, cardId, fromVisit }: { opti
         </ActionButton>
         {onDone && <ActionButton icon={Ban} disabled={pending} onClick={onDone}>{t.bills.correct.cancel}</ActionButton>}
       </div>
-      {lookalikes && <LookalikeWarning matches={lookalikes} pending={pending} onNo={() => setLookalikes(null)} onYes={() => save(true)} />}
+      {lookalikes && <LookalikeWarning repeatOfInvoice={repeatOf || undefined} matches={lookalikes} pending={pending} onNo={() => setLookalikes(null)} onYes={() => save(true)} />}
       {message && <p role="status" className={`text-sm ${message.ok ? "text-success" : "text-danger"}`}>{message.text}</p>}
       {savedForVisit && (
         <Link href={`/clinic-visits/${fromVisit}`} className="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline">

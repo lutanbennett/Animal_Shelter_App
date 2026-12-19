@@ -1676,6 +1676,7 @@ const manual: Manual = {
             "Has VAT is ticked for you from the type and can be changed on any line. If the lines' VAT does not match the receipt's, check them one by one. If the prices were typed without VAT, the page offers to add it.",
             "If someone paid with their own money, choose them under Who paid. They are then owed that amount until it is repaid. Leave it as The shelter for everything else.",
             "Before saving a bill that looks like one already entered (same supplier, total and date), the page asks whether it is a second one.",
+            "If the paper has an invoice number, type it in Invoice number; a handwritten receipt with none is saved as it is. If the same supplier already has a bill with that number, the page says so and asks whether to save anyway. To find a bill from a supplier's statement, type the number (or part of it) in Find a bill by its invoice number and tap Find. The number shows on each bill in the list.",
           ],
           callouts: [
             {

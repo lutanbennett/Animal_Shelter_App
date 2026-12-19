@@ -76,6 +76,22 @@ export async function voidBill(billId: string, reason: string, duplicateOf: stri
   });
 }
 
+export type RepeatInvoice = { id: string; date: string; amount: number };
+
+/**
+ * Bills of the same supplier that already carry this invoice number (0579 decision: an ordinary query, never a block). Not the bill
+ * being edited, never a voided one. No supplier or no number: nothing to compare, so nothing is said.
+ */
+export async function findRepeatInvoice(input: { supplierId: string; invoiceNumber: string; billId?: string }): Promise<RepeatInvoice[]> {
+  const number = input.invoiceNumber.trim();
+  if (!number || !input.supplierId || !can(await loadPermissions(), "bills.all")) return [];
+  const supabase = await createClient();
+  let q = supabase.from("bills").select("id, bill_date, bill_period, amount").eq("supplier_id", input.supplierId).eq("invoice_number", number).is("voided_at", null);
+  if (input.billId) q = q.neq("id", input.billId);
+  const { data } = await q.limit(5).returns<{ id: string; bill_date: string | null; bill_period: string | null; amount: number | string }[]>();
+  return (data ?? []).map((b) => ({ id: b.id, date: b.bill_date ?? b.bill_period ?? "", amount: Number(b.amount) }));
+}
+
 export type Lookalike = { id: string; date: string; amount: number; note: string };
 
 /**

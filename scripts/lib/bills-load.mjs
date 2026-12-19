@@ -24,7 +24,7 @@ export function readSidecar(text, column, expectRows) {
  * reader's checks. A column not listed is refused by name, so a typo cannot be silently dropped.
  * key = the column heading, value = the field it sets on each line.
  */
-export const LINE_OPTIONAL_COLUMNS = { kind: "kind", deposit_bill: "depositBill", resident_code: "resident_code", lab: "lab" };
+export const LINE_OPTIONAL_COLUMNS = { kind: "kind", deposit_bill: "depositBill", resident_code: "resident_code", lab: "lab", invoice_number: "invoice_number" };
 
 /** The two kinds a line may carry a minus on (0543). Any other kind with a minus is refused here, before anything is written. */
 const MINUS_KEYS = ["discount", "deposit"];
@@ -146,6 +146,31 @@ export function planMeterAccounts(good, existing, newId) {
 }
 
 /**
+ * The bill's invoice number: the import row's, or the one its lines sheet carries (it belongs to the BILL, so every line that names
+ * one must name the same). Two lines that disagree, or a sheet that disagrees with the row, refuse that row by number: nothing picks one.
+ */
+export function invoiceFor(row, sheetLines) {
+  const said = new Set((sheetLines ?? []).map((l) => l.invoice_number).filter(Boolean));
+  if (row.invoiceNumber) said.add(row.invoiceNumber);
+  if (said.size > 1) throw new Error(`row ${row.line}: its lines or its row name more than one invoice number; a bill has one, so fix that row in the file`);
+  return said.size ? [...said][0] : null;
+}
+
+/** How many rows repeat an invoice number already used by the same supplier in this file (counted, never refused). */
+export function invoiceRepeats(entries) {
+  const seen = new Map();
+  for (const e of entries) {
+    const n = e.p_bill.invoice_number;
+    if (!n || !e.p_bill.supplier_id) continue;
+    const k = e.p_bill.supplier_id + "\u0000" + n.trim().toLowerCase();
+    seen.set(k, (seen.get(k) ?? 0) + 1);
+  }
+  let rows = 0, groups = 0;
+  for (const c of seen.values()) if (c > 1) { rows += c; groups++; }
+  return { rows, groups };
+}
+
+/**
  * One entry per bill for the loader's SQL: save_bill()'s two arguments, what to restore on an unallocated line, and the reading.
  * lines (from readLinesSidecar) gives a bill its split lines; a remainder row keeps one line, and a split that adds up to more than
  * the bill is refused here, before anything is written (save_bill would refuse the whole load on it).
@@ -159,6 +184,7 @@ export function billEntries(good, { noName, vat, lines = new Map(), kinds = [], 
     const stated = vat.get(g.line) ? Number(vat.get(g.line)) : null;
     const raw = g.remainder ? undefined : lines.get(g.line);
     const split = raw && resolveLineKinds(raw, kinds, g.line);
+    const invoice = invoiceFor(g, lines.get(g.line));
     if (split && Math.round(split.reduce((n, l) => n + (l.amount ?? 0), 0) * 100) > Math.round(g.amount * 100)) throw new Error(`row ${g.line}: its lines add up to more than the bill; re-run the converter`);
     const entry = billArgs(g, { vat: stated, noName: g.route === "general" && !g.accountId && noName.get(g.line) === "true", lines: split });
     // A deposit-applied line names its deposit bill: a row of this same file that comes EARLIER (it is saved first), or the id of a bill
@@ -176,6 +202,7 @@ export function billEntries(good, { noName, vat, lines = new Map(), kinds = [], 
       });
     }
     if (plan) entry.p_lines.forEach((pl, i) => { if (plan.lineResidents[i]) pl.resident_id = plan.lineResidents[i]; });
+    if (invoice) entry.p_bill.invoice_number = invoice;
     entry.row = g.line;
     if (g.remainder) entry.retype = { kind_id: g.kindId, premises_id: g.placeId, covers_month: g.coversMonth, vat: stated };
     // A split bill's remainder is typed by save_bill: the supplier's one type, else Unallocated. Where it is Unallocated, the row's own

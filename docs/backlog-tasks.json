@@ -391,22 +391,43 @@
   },
   {
    "id": "t8",
-   "state": "lutan",
-   "text": "Move the off-site dump to Cloudflare R2 (Lutan chose it 2026-12-18; the upload is built and runs beside Drive). Create the R2 bucket, its 13-day lock and a token limited to it, put the four BACKUP_R2_* values on the Pi, then restore one dump fetched from R2",
-   "since": "2026-12-18"
+   "text": "Move the off-site dump to Cloudflare R2 (Lutan chose it 2026-12-18). Bucket, token and the four BACKUP_R2_* values on the Pi - DONE 2026-12-19",
+   "since": "2026-12-18",
+   "detail": "WHAT WAS PROVEN, 2026-12-19. The bucket and token are real: check-backup-reach.mjs --env production answers \"R2 bucket cooperjaidee-backup: 1 production dump\". Lutan put the four BACKUP_R2_* values in the MAIN CHECKOUT's .env.deploy.production on 2026-12-18; the Pi keeps its OWN copy of that file and did not have them, which is why the 2026-12-18T2000Z run logged \"BACKUP_R2_* is not set; Drive is the only off-site copy.\" The four lines were copied to /home/lutan/Animal_Shelter_App/.env.deploy.production on 2026-12-19 (previous file kept as .bak-2026-12-19-before-r2), the four lines now hash identically on both machines, and the reach check RUN ON THE PI passes against the bucket. THE TRAP, FOR WHOEVER READS THIS NEXT: there are two copies of .env.deploy.production, one here and one on the Pi, and only the Pi's drives the nightly job - reading the PC's file proves nothing about the backup.",
+   "done": "2026-12-19"
   },
   {
    "id": "t9",
    "state": "buildable",
    "text": "Once a dump from R2 has restored: remove the Drive upload, and move the status tile's off-Pi look and check-backup-folder.mjs with it",
    "since": "2026-12-18",
-   "blockedBy": "wsadd.t8"
+   "blockedBy": "wsadd.t12"
   },
   {
    "id": "t10",
    "text": "Relax the three Drive-and-AI rules and the drive-ai-boundary check to match t6's answer: a model may read a shelter's stored files from that shelter's own Drive. Keep anything the Google texts do require (the access path for AI-driven calls, item 1; the closed-shelter retention of t5). LUTAN, 2026-12-18: for reading many documents he would point the model at the Pi's mirror, so the mirror ban must not be kept by default; keep it only if the Google texts require it (the mirror's data came through the Drive API), and say which clause. DONE by #2515 (docs/decisions/2026-12-18-drive-ai-rules-relaxed.md).",
    "since": "2026-12-18",
    "done": "2026-12-18"
+  },
+  {
+   "id": "t11",
+   "state": "event",
+   "text": "Confirm tonight's nightly dump actually lands in R2 (the first run with the keys on the Pi): the Pi's backup log must no longer say \"BACKUP_R2_* is not set\", and check-backup-reach.mjs must report a dump dated 2026-12-19T2000Z or later",
+   "since": "2026-12-19",
+   "detail": "The nightly job runs at 03:00 Thailand time, so the first run that can use the keys is 2026-12-19T2000Z. Until then the only dump in the bucket is the 2026-12-18T0147Z upload made by hand from the PC, which proves the token and NOT the job."
+  },
+  {
+   "id": "t12",
+   "state": "buildable",
+   "text": "Restore one dump FETCHED FROM R2 (scripts/fetch-backup.mjs), which is the proof the off-site copy is usable and the thing t9 waits on",
+   "since": "2026-12-19",
+   "blockedBy": "wsadd.t11"
+  },
+  {
+   "id": "t13",
+   "state": "buildable",
+   "text": "Confirm the bucket's 13-day lock exists - it was asked for in the original t8 and has NEVER been measured. Read it first; if it is not there, setting it is Lutan's hands in the Cloudflare dashboard and this becomes his",
+   "since": "2026-12-19"
   }
  ],
  "mulng": [
@@ -3188,35 +3209,6 @@
    "since": "2026-12-19",
    "text": "Establish on production whether reports or sign-ups were lost, from counts by date only",
    "detail": "Counts only, no names or contact details. NOT YET TESTED ON PRODUCTION: the conclusion is from the code and from a failed insert on dev. A refused submission stores no row, so logs may be the only trace."
-  }
- ],
- "invno": [
-  {
-   "id": "t1",
-   "text": "Schema: add the invoice number to public.bills, nullable, with an index for looking a bill up by it",
-   "done": "2026-12-19",
-   "detail": "Its own schema PR, and the only migration in its batch. THE ONE DESIGN CALL, with a recommendation rather than a question for Lutan: do NOT put a unique constraint on (supplier, invoice number). It is tempting, because a supplier's own number should be unique and that would catch duplicates for free - but the historical receipts have blanks, repeats and typists' errors in them, and a constraint would make the 977-bill load fail on the first one and refuse a shelter's honest re-entry later. Index it, and WARN where a number already exists for that supplier, which gives the duplicate-catch without the refusal. bills.duplicate_of already exists for recording the outcome. OPTIONAL, AND LUTAN SAID WHY, 2026-12-19: 'It should be an optional field to allow for hand written receipts.' That is not a nicety at this shelter - a large part of the corpus IS handwritten, and a handwritten receipt often carries no printed number at all. SO: nullable in the database, never a required form field, never a condition on saving, and no check, trigger or validation anywhere that refuses a bill for want of one. A FUTURE STREAM MUST NOT TIGHTEN THIS - if search or reconciliation would be easier with the field always filled, that is a reason to make it easy to fill, never a reason to demand it."
-  },
-  {
-   "id": "t2",
-   "text": "Capture it wherever a bill is entered - the bill form, the inbox review screen, and the slip path - as an OPTIONAL field",
-   "state": "buildable",
-   "since": "2026-12-19",
-   "detail": "Optional everywhere - a receipt that carries no number is ordinary, and no bill may become unsaveable for want of one. The document-first rule applies here more than almost anywhere: the number is printed on the photographed bill, so this field is prime extraction material - keep the typed and the read-off cases distinguishable, as the vision section of CLAUDE.md asks, so a later model re-run cannot overwrite what a person typed. See t1 for Lutan's own reason for keeping it optional: the handwritten receipts."
-  },
-  {
-   "id": "t3",
-   "text": "Show it on the bill and let someone FIND a bill by it - the card, the list, and search",
-   "state": "buildable",
-   "since": "2026-12-19",
-   "detail": "This is the half that answers what Lutan actually asked for. Storing the number ties nothing back to anybody's records on its own: the use is someone holding a supplier's statement and looking the bill up by the reference on it. So search by invoice number is part of the item, not a follow-up."
-  },
-  {
-   "id": "t4",
-   "text": "The importer reads the number: a column in the import file and in the line-items sheet, so the old receipts arrive with theirs",
-   "state": "buildable",
-   "since": "2026-12-19",
-   "detail": "The converter's own descriptions already say 'Receipt No. …', so the numbers are in the corpus and need no new reading. The loader's lines sidecar takes optional columns by name (LINE_OPTIONAL_COLUMNS in scripts/lib/bills-load.mjs) but the number belongs to the BILL, not the line, so it rides on the import row rather than the sidecar - except on the thirteen two-invoice rows (#blimp.t54), where each of the two appended rows carries its own. WORTH DOING BEFORE #blimp.t29 loads the 977 into production. Not recorded as a blocker on t29, because loading now and backfilling later is a real choice and it is Lutan's."
   }
  ]
 }

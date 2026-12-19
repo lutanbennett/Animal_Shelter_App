@@ -11,13 +11,13 @@ import type { Lookalike } from "./list/actions";
  * "This looks like a bill you already have." It asks and never refuses: the person answers yes (a real second bill) or goes back.
  * The existing bill is fixed on its own list (Void, with "it repeats this one"), so this links there rather than offering a second way.
  */
-export function LookalikeWarning({ matches, pending, onYes, onNo }: { matches: Lookalike[]; pending: boolean; onYes: () => void; onNo: () => void }) {
+export function LookalikeWarning({ matches, pending, onYes, onNo, repeatOfInvoice }: { matches: Lookalike[]; pending: boolean; onYes: () => void; onNo: () => void; /** The matches share this invoice number (same supplier) rather than looking alike. */ repeatOfInvoice?: string }) {
   const { t, locale } = useI18n();
   const b = t.bills.page;
   return (
     <div role="alert" className="flex flex-col gap-2 rounded border border-warning bg-surface-hover p-3 text-sm">
-      <p className="font-semibold text-foreground">{b.lookalikeHead}</p>
-      <p className="text-muted">{b.lookalikeBody}</p>
+      <p className="font-semibold text-foreground">{repeatOfInvoice ? b.repeatInvoiceHead(repeatOfInvoice) : b.lookalikeHead}</p>
+      <p className="text-muted">{repeatOfInvoice ? b.repeatInvoiceBody : b.lookalikeBody}</p>
       <ul className="list-disc pl-5 text-foreground">
         {matches.map((m) => (
           <li key={m.id}>
