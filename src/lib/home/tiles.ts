@@ -294,7 +294,8 @@ function homeTilesBase(perms: Permissions, t: Dictionary, billsWaiting?: number,
   const home = asRoleCards(cards);
   if (home && home.cards.length > 0) return cardTilesFor(home.cards, perms, t, billsWaiting, home.groups);
 
-  let routes = routesFor(perms).filter((r) => r.device !== "desk");
+  // noHomeTile: reached from its section (Operations), never a tile of its own here.
+  let routes = routesFor(perms).filter((r) => r.device !== "desk" && !r.noHomeTile);
   // Settings pages are Admin's night home (/admin), not a role's tasks; a role that holds only
   // those still gets a home rather than an empty one.
   const outsideSettings = routes.filter((r) => !r.path.startsWith("/admin/"));
