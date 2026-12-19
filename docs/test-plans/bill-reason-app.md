@@ -11,7 +11,7 @@
 | PR | pending: number known once opened |
 | Tested by / date | Claude / 2026-12-20 |
 | Carries a migration? | no (0580 merged in #2558) |
-| Tested at SHA | `TESTSHA` |
+| Tested at SHA | `25e11b1f9` |
 
 ## 1. Scope and risk
 
@@ -108,7 +108,7 @@
 - [ ] Both a migration and code that reads it? — n/a: 0580 is in #2558; apply it to production before this is deployed
 - [ ] Production dry-run — deferred: release manager
 - [ ] Backup for destructive migration — n/a: none
-- [ ] Apply plan stated — 0580 must be on production with or before this release
+- [x] Apply plan stated — 0580 must be on production with or before this release
 
 ### Rollback
 
@@ -137,7 +137,7 @@ Automated checks by: Claude  Date: 2026-12-20
 
 ### Manual verification
 
-- [ ] The manual list above is empty, or every item in it was checked by a person
+- [ ] The manual list above is empty, or every item in it was checked by a person — pending: Lutan, the loader dry run
 
 Manual verification by: pending: Lutan to look at the screens and the loader dry run
 
