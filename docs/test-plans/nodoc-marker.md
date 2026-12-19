@@ -10,10 +10,10 @@
 | Backlog item | `docs/backlog.md` → #nodoc (t38 database half, t40) |
 | Branch / worktree | `claude/<feature>` @ `C:\Development\Animal_Shelter_<feature>` |
 | Dev server | `node scripts/worktree.mjs dev` → `http://localhost:<.port>` |
-| PR | PR_PLACEHOLDER |
+| PR | this PR |
 | Tested by / date | Claude 2026-12-19 |
 | Carries a migration? | yes, 0577 |
-| Tested at SHA | SHA_PLACEHOLDER |
+| Tested at SHA | f34ecbc56 |
 
 ## 1. Scope and risk
 
