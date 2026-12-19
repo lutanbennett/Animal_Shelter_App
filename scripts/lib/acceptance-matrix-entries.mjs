@@ -1383,6 +1383,10 @@ export const ENTRIES = {
     { activity: "Enter a bill that covers more than one thing, with VAT", needs: "bills.all", device: "desktop", do: "Type the total and the receipt's VAT, add a second line, give each a price, and save.", expect: "Each line shows with its price. Lines over the total cannot be saved; a shortfall shows as Unallocated." },
     { activity: "Change or void a bill", needs: "bills.correct", device: "desktop", do: "On All bills tap Change on a bill, edit it, say why and save. Tap Void on another and say why.", expect: "The change shows with its reason. The voided bill stays listed, greyed out, and leaves the totals." },
   ],
+  "bills-awaiting": [
+    { activity: "See every record waiting for its document", needs: "bills.all", device: "both", do: "Open All bills and tap Awaiting a document. Pick a type or dates, or type a supplier, an animal or an amount in Search, and tap Filter.", expect: "The list shows only matching records, oldest first, and the address keeps the filter." },
+    { activity: "Add a missing file from the list", needs: "bills.correct", device: "both", do: "Tap Add the file on a row and add the file on the record that opens.", expect: "The record leaves the list by itself once the file is there." },
+  ],
   "bills-repay": [
     { activity: "See what each person is owed and record a repayment", needs: "bills.reimburse", device: "both", do: "Open Repay people. In a person's box choose the transfer slip, tick the bills the transfer covers and tap Record repayment.", expect: "Those bills leave what is owed and the repayment is listed underneath with its slip. Expense totals do not change." },
     { activity: "Undo a repayment", needs: "bills.reimburse", device: "both", do: "Under Past repayments, type why and tap Undo repayment.", expect: "Its bills are owed again and the undone entry stays listed with the reason." },

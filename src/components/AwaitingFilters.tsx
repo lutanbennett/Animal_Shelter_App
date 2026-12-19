@@ -1,3 +1,4 @@
+import { DateInput } from "@/components/DateInput";
 /**
  * Type, date range and search for a list of records awaiting a document. A plain GET form, so the filter lives in the address
  * and a filtered list can be shared. Built to be reused by the review hub (#rvhub): it knows nothing about the page it sits on.
@@ -21,11 +22,11 @@ export function AwaitingFilters({ action, values, labels }: { action: string; va
       </label>
       <label className="flex flex-col gap-1 text-xs text-muted">
         {labels.from}
-        <input type="date" name="from" defaultValue={values.from} className={field} />
+        <DateInput name="from" defaultValue={values.from} className={field} />
       </label>
       <label className="flex flex-col gap-1 text-xs text-muted">
         {labels.to}
-        <input type="date" name="to" defaultValue={values.to} className={field} />
+        <DateInput name="to" defaultValue={values.to} className={field} />
       </label>
       <label className="flex min-w-0 flex-1 flex-col gap-1 text-xs text-muted">
         {labels.search}
