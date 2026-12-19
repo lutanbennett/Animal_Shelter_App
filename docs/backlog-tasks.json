@@ -2490,55 +2490,6 @@
    "done": "2026-12-19"
   }
  ],
- "vmail": [
-  {
-   "id": "t1",
-   "text": "Establish, read-only, whether Cloudflare can hand an incoming message to this app's Worker on the plan we are on",
-   "done": "2026-12-15"
-  },
-  {
-   "id": "t2",
-   "text": "Answer WORKER or POLL for the shape, then settle sender domains, held area and per-shelter address",
-   "done": "2026-12-15"
-  },
-  {
-   "id": "t3",
-   "text": "Build it: the handler puts the attachments in the Bills inbox, for review, never creating a bill",
-   "done": "2026-12-16"
-  },
-  {
-   "id": "t4",
-   "text": "Accepted sender domains as the fast lane: read SPF/DKIM/DMARC from the raw message and match a recorded supplier domain",
-   "detail": "t3 files every attachment by email as a card and records the claimed sender only. Still to build, as t2 described: a domain on the supplier record, the genuine-sender check (never the From header), the card arriving already matched, and a held area for the rest. Also: someone must create the Cloudflare routing rule for each shelter's bills.<key>@cooperjaidee.org (and each forward from a shelter's own domain), see docs/decisions/2026-12-15-bills-by-email.md.",
-   "done": "2026-12-16"
-  },
-  {
-   "id": "t5",
-   "text": "THE DIRECTOR WANTS bills@lannacareforanimals.org - resolve a bare bills@ by the shelter domain, no migration needed",
-   "detail": "DECIDED, 2026-12-16. Lutan first chose the domain - 'for bill emails, the customer wants to use @lannacareforanimals.org' - then proposed forwarding it to bills.lanna@cooperjaidee.org so one domain is wired to the system, and THEN settled the address itself: 'no the director wants bills@lannacareforanimals.org'. HER CALL, HER SHELTER'S DOMAIN. SO THE BARE FORM IS THE REQUIREMENT, not a nicety, and the key form alone does not meet it. TWO EARLIER ANSWERS IN THIS TASK ARE WITHDRAWN: (1) that the forward was needed - lannacareforanimals.org HAS Email Routing enabled, read live 2026-12-15 (docs/decisions/2026-12-15-email-to-app-check.md), with its catch-all off (drop), so the address can go STRAIGHT to the Worker and no forward is required FOR LANNA; his forwarding shape is still the right answer for a shelter whose domain is NOT on Cloudflare, where routing to our Worker is impossible, and that is where it should be recorded. (2) that whether routing was enabled was unestablished - it was established the previous day and the answer was in the repo; that was a measure-the-system failure, not an open question. THE CHANGE, AND IT NEEDS NO MIGRATION: shelter_hosts already maps lannacareforanimals.org to the lanna shelter (0382:48), inserted for the website host routing, so the row exists. shelterKeyFromAddress (src/lib/bills/email-intake.ts:5) requires bills.<key>@; give it a sibling that, when the local part is exactly 'bills' with no key, resolves the DOMAIN through shelter_hosts instead - the Worker already does one service-role lookup by key (shelterIdForKey, worker/bills-email.mjs:15) and this is the same shape of lookup by host, so the 10 ms CPU budget is unaffected. KEEP bills.<key>@ WORKING: purely additive, nothing t3 built is undone. IT ALSO MAKES ONE THING MORE CORRECT: cooperjaidee.org is deliberately mapped to NO shelter in that table (0382:51), so bills@cooperjaidee.org - which a confused sender may well try - bounces properly instead of being ambiguous. ORDER OF WORK: the code and the production Worker deploy come BEFORE the Cloudflare rule, or every invoice sent to the address bounces in the meantime.",
-   "done": "2026-12-16"
-  },
-  {
-   "id": "t6",
-   "text": "Re-record dev's checksum for 0544 - bookkeeping, NO policy is missing on any database (needs a runner option: there is none today)",
-   "done": "2026-12-16",
-   "since": "2026-12-16",
-   "detail": "NO POLICY IS MISSING ANYWHERE - READ THIS BEFORE GOING LOOKING FOR ONE. 'node scripts/apply-migrations.mjs --status' reports 'EDITED AFTER APPLY: 0544_bills_by_email.sql' on DEV ONLY, because the file was applied, renumbered from 0543 and re-applied, so the recorded checksum is from the first apply. THE SCHEMA IS CORRECT ON ALL THREE. Measured by the release manager session 2026-12-16 during the 0.57.3 deploys, recorded as THEIR measurement and not re-taken here: --status on production and UAT both read 'every applied file with a recorded checksum still matches'; both were applied from 8f035c467, and 235dd0fce (the commit that added the policy) is an ancestor of it, so both got the edited file; and the policy itself was read read-only from pg_policy on each - definer_all to rls_definer exists on public.bills_email_refusals in dev, UAT and production, beside the two authenticated policies. Independently, check-tenancy-catalogue --strict --tenant-role rls_definer reads 0 tables missing definer_all on production and on test. SO THE FIX IS TO RE-RECORD THE CHECKSUM, nothing more, and it goes in one pass with t7's stale 0543_bills_by_email row - the two are halves of the same tidy-up. HISTORY WORTH KEEPING, BECAUSE THE FIRST VERSION OF THIS TASK SAID DEV MIGHT LACK THE POLICY: that was the right caveat to raise from --status alone, and the answer is that the re-apply did happen. CLAUDE.md's rule that an applied file is never edited still stands and was still broken here - two CI checks were red and the fix went into the existing file instead of a new one - but the cost this time was a stale checksum row, not a schema difference."
-  },
-  {
-   "id": "t7",
-   "text": "Clear TWO orphan rows from dev - 0543_bills_by_email.sql and 0545_bills_email_refusals_definer_all.sql - and NOT the third",
-   "detail": "DEV HOLDS THREE ROWS WITH NO FILE ON MAIN AND ONLY TWO ARE ORPHANS. Measured 2026-12-16 with 'node scripts/apply-migrations.mjs --drift dev', after the release manager session found the second one. FORGET THESE TWO: (1) 0543_bills_by_email.sql, the pre-rename row - 0543 on main is bill_discount_and_deposit and 030945b62 is the rename, so the name match is safe; (2) 0545_bills_email_refusals_definer_all.sql, which HAS NEVER EXISTED IN GIT ON ANY BRANCH - confirmed here by 'git log --all -- supabase/migrations/0545_bills_email_refusals_definer_all.sql' returning nothing. NEVER FORGET 0545_medical_inbox.sql, THE THIRD ROW: it is NOT an orphan. It is on the live branch claude/medical-triage-schema (b5050d24a), applied to dev and not yet merged, which is the NORMAL state of any in-flight migration. Forgetting it would un-record a migration that IS applied, and the next apply would try to run it again. ANY SWEEP OF THIS KIND MUST CHECK EACH ROW AGAINST THE LIVE BRANCHES, NOT ONLY AGAINST MAIN. HOW THE POLICY REALLY REACHED DEV, and it is not what the test plan says: it arrived as an UNCOMMITTED migration 0545_bills_email_refusals_definer_all.sql, which was then folded into 0544 (235dd0fce) and the file discarded - so the plan's 'applied as 0543, renamed, re-applied as 0544, a no-op the second time' describes the renumber but not this. The release manager corrected their own earlier explanation on this point. THE LESSON, THEIR WORDS AND WORTH THE LINE: '--status cannot tell edited after apply from applied from a file nobody committed. --drift <env> names the orphan rows and distinguishes them.' Nothing about the schema changed: the policy is present on dev, UAT and production, and both deployed databases match main with checksums intact.",
-   "done": "2026-12-16"
-  },
-  {
-   "id": "t8",
-   "state": "lutan",
-   "since": "2026-12-16",
-   "text": "At production switch-on, point the Cloudflare rules for bills@ and medical@ at the production Worker, not TEST",
-   "detail": "#mdocs.t5 ASKED FOR THE SAME PRESS AND WAS FOLDED IN HERE ON 2026-12-17: medical@ and bills@ are switched on by ONE deploy and two Cloudflare rules, so it is one task and it lives on this item, which built the mail path both addresses use. THE ORDER MATTERS: deploy FIRST, then the rules, or mail bounces - the steps are in docs/decisions/2026-12-16-medical-triage.md. MEASURED 2026-12-16: both rules currently point at the TEST Worker, so every invoice and medical document emailed to the shelter's own addresses lands in test until this is done."
-  }
- ],
  "upsgp": [
   {
    "id": "t1",
