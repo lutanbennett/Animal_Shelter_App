@@ -388,6 +388,22 @@ export const ENTRIES = {
       expect: "A Review access requests task shows how many are waiting, and it disappears by itself once nobody is waiting.",
     },
   ],
+  "asking-to-join-a-shelter": [
+    {
+      activity: "Ask to join another shelter",
+      device: "both",
+      naRest: true,
+      do: "Signed in at one shelter, open the sign-in page of another shelter you work at and press Ask to join this shelter.",
+      expect: "The page says your request is waiting, and nothing changes at your first shelter.",
+    },
+    {
+      activity: "See a request to join counted",
+      device: "both",
+      naRest: true,
+      do: "As an admin of the shelter that was asked, open System status and My tasks.",
+      expect: "The waiting count includes the request, with how long the oldest has waited and never who; on Security, Deny removes the request without touching the person’s login.",
+    },
+  ],
   "home-covering-another-role": [
     {
       activity: "Switch between my job and the role I am covering",

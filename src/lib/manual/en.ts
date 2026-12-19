@@ -398,7 +398,7 @@ const manual: Manual = {
             "Open the sign-in page of the shelter you want to join and sign in.",
             "When it says you do not have access yet, press Ask to join this shelter. The page then says your request is waiting.",
             "An admin at that shelter sees it on Settings → System status and as the Review access requests task on My tasks, counted with anyone else waiting. The count says how many and since when, never who. Who is asking (name, email and how they sign in) is shown only on Settings → Security, after the admin’s authenticator app.",
-            "On Security the admin presses Approve and picks a role for that shelter only, or Dismiss. Dismissing never touches your login or your other shelter.",
+            "On Security the admin presses Approve and picks a role for that shelter only, or Deny. Denying a request to join never touches your login or your other shelter.",
           ],
         },
         {

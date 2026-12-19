@@ -3197,22 +3197,6 @@
    "detail": "The guard and its test: scripts/lib/test-deploy-guard.test.mjs. Keep refusing a dirty tree."
   }
  ],
- "jnreq": [
-  {
-   "id": "t1",
-   "text": "Count waiting join requests on System status and My tasks, for the card that can answer them",
-   "state": "buildable",
-   "since": "2026-12-19",
-   "detail": "shelter_access_requests (0567) has no grant for any client role: reads go through src/lib/auth/join-requests.ts. Ask the same activity the answer action asks."
-  },
-  {
-   "id": "t2",
-   "text": "Write the manual topic for asking to join, and drive dismiss and a third-shelter request",
-   "state": "buildable",
-   "since": "2026-12-19",
-   "detail": "Manual is English only: src/lib/manual/en.ts. Keep bennett3 without a role at trial-1."
-  }
- ],
  "pgiph": [
   {
    "id": "t1",
