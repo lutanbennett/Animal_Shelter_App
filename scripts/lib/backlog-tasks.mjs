@@ -91,3 +91,12 @@ export function checkTasks(tasks, openIds, today) {
   }
   return problems;
 }
+
+// Blocked is DERIVED, never a tenth state (#wblkd): a task is blocked while what it names is not done.
+export function isBlocked(tasks, t) {
+  if (!t || t.done || t.blockedBy === undefined) return false;
+  const r = resolveRef(tasks, t.blockedBy);
+  if (r.task) return !r.task.done;
+  if (r.task === null) return false;
+  return openTasks(tasks[r.item] || []).length > 0;
+}

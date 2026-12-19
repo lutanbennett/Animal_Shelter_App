@@ -74,3 +74,13 @@ test("stable ids: a done or missing target, a self-reference, a duplicate and a 
   assert.match(bad({ aaaaa: [T({ id: "t1" }), T({ id: "t1" })], bbbbb: [T()] }), /used twice/);
   assert.match(bad({ aaaaa: [T({ id: "1" })], bbbbb: [T()] }), /is not t<number>/);
 });
+
+// #wblkd: blocked is derived from blockedBy, never a state.
+import { isBlocked } from "./lib/backlog-tasks.mjs";
+test("isBlocked: true while the named task is open, false once it is done", () => {
+  const tasks = { aaaaa: [T({ id: "t1" }), T({ id: "t2", blockedBy: "aaaaa.t1" })] };
+  assert.equal(isBlocked(tasks, tasks.aaaaa[1]), true);
+  assert.equal(isBlocked(tasks, tasks.aaaaa[0]), false);
+  tasks.aaaaa[0] = { id: "t1", text: "Do it", done: "2026-01-02" };
+  assert.equal(isBlocked(tasks, tasks.aaaaa[1]), false);
+});

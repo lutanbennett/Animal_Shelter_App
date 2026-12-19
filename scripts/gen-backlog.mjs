@@ -16,7 +16,7 @@ const md = readFileSync(`${REPO}/docs/backlog.md`, "utf8");
 // Waiting state and stable names (#bkwai). The tag is machine-readable and is STRIPPED from the
 // rendered body: this page escapes HTML, so a left-in comment would print as clutter.
 import { stripTag } from "./lib/backlog-waiting.mjs";
-import { parseTasks, openTasks, derivedState, stateLabel, refLabel } from "./lib/backlog-tasks.mjs";
+import { parseTasks, openTasks, derivedState, stateLabel, refLabel, isBlocked } from "./lib/backlog-tasks.mjs";
 let NAMES = {};
 try { NAMES = JSON.parse(readFileSync(`${REPO}/docs/backlog-names.json`, "utf8")); } catch { /* page still renders without names */ }
 // Stories and tasks (2026-12-09): an item's state is the state of its first open task, never typed.
@@ -119,7 +119,8 @@ function itemHtml(item, idPrefix) {
   if (!itemId) noId++;
   const stable = itemId && NAMES[itemId];
   const stateKey = tag ? tag.state : "";
-  const badge = tag ? `<span class="wstate w-${esc(tag.state)}">${esc(stateLabel(tag))}</span>` : "";
+  const blocked = !!(itemId && isBlocked(TASKS, openTasks(TASKS[itemId] || [])[0]));
+  const badge = (tag ? `<span class="wstate w-${esc(tag.state)}">${esc(stateLabel(tag))}</span>` : "") + (blocked ? `<span class="wstate w-blocked" title="waiting on another task">blocked</span>` : "");
   // Progress: done tasks over all tasks, kept done tasks included so the denominator never shrinks.
   // No tasks (or a ticked item) shows nothing, never 0/0 or NaN%. All tasks done on a story that is
   // still open is flagged, so it cannot read as finished.
@@ -146,7 +147,7 @@ function itemHtml(item, idPrefix) {
   const detailList = (() => { const ds = ((itemId && TASKS[itemId]) || []).filter((t) => !t.done && t.detail); return ds.length ? `<ul class="tdetail">` + ds.map((t) => `<li><b>${inline(t.text)}</b> ${inline(t.detail)}</li>`).join("") + `</ul>` : ""; })();
   const anchor = itemId ? `i-${itemId}` : uniqueId(idPrefix + "-" + slug(title));
   return (
-    `<li class="item${done ? " done" : ""}" id="${anchor}"${stateKey ? ` data-wstate="${esc(stateKey)}"` : ""}>\n` +
+    `<li class="item${done ? " done" : ""}" id="${anchor}"${stateKey ? ` data-wstate="${esc(stateKey)}"` : ""}${blocked ? ` data-blocked="1"` : ""}>\n` +
     `  <details>\n` +
     `    <summary><span class="box" aria-hidden="true"></span>` +
     // The permanent id, on the row rather than only in the anchor: it is how
@@ -297,9 +298,9 @@ const epicList =
 const STATES = ["buildable", "stream", "lutan", "director", "decision", "purchasing", "person", "event", "parked"];
 const filterBar =
   `<div class="wfilter"><button data-f="" class="on">All</button>` +
-  STATES.map((s) => `<button data-f="${s}">${s}</button>`).join("") +
+  STATES.map((s) => `<button data-f="${s}">${s}</button>`).join("") + `<button data-f="blocked">blocked</button>` +
   `</div>
-<script>document.querySelectorAll(".wfilter button").forEach(function(b){b.onclick=function(){document.querySelectorAll(".wfilter button").forEach(function(x){x.classList.toggle("on",x===b)});document.querySelectorAll("li.item[data-wstate]").forEach(function(li){li.hidden=!!b.dataset.f&&li.dataset.wstate!==b.dataset.f})}})</script>
+<script>document.querySelectorAll(".wfilter button").forEach(function(b){b.onclick=function(){document.querySelectorAll(".wfilter button").forEach(function(x){x.classList.toggle("on",x===b)});document.querySelectorAll("li.item[data-wstate]").forEach(function(li){li.hidden=!!b.dataset.f&&(b.dataset.f==="blocked"?li.dataset.blocked!=="1":li.dataset.wstate!==b.dataset.f)})}})</script>
 `;
 
 const html =
