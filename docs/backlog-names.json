@@ -277,7 +277,6 @@
   "mtred": "Capture utility meter readings",
   "bkind": "Bill category without delivery",
   "shcon": "Constraints shelters cannot meet",
-  "dtreq": "Dates required, blank by default",
   "tnstl": "Shelter lookup cache TTL",
   "phorg": "Original-size photos never cached",
   "bbase": "Base data before the bills upload",

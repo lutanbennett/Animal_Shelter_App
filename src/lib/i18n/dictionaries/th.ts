@@ -6779,7 +6779,6 @@ const th: Dictionary = {
         add: "เพิ่มรายงาน",
         addAnother: "เพิ่มอีกหน้า",
         none: "ยังไม่มีรายงาน",
-        dateLabel: "วันที่ของรายงาน",
         noteLabel: "หมายเหตุสั้น ๆ (ไม่บังคับ)",
         alt: "รายงานของหมอ",
         remove: "ลบ",
