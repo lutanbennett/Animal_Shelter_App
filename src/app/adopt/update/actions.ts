@@ -68,7 +68,7 @@ export async function sendWebsiteUpdate(_prev: WebsiteUpdateState, form: FormDat
     note: form.get("note"),
     senderName: form.get("senderName"),
     senderEmail: form.get("senderEmail"),
-  });
+  }, { withPhotos: String(form.get("withPhotos") ?? "") === "1" });
   if (!checked.ok) return { ok: false, problem: checked.problem };
   const r = checked.row;
 
@@ -132,7 +132,7 @@ export async function sendWebsiteUpdate(_prev: WebsiteUpdateState, form: FormDat
       id: requestId,
       shelter_id: shelterId,
       about: r.about,
-      note: r.note,
+      note: r.note || null,
       sender_name: r.senderName || null,
       sender_email: r.senderEmail || null,
       from_resident_id: fromResidentId,

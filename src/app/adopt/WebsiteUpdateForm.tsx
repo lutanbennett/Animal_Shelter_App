@@ -44,6 +44,8 @@ export function WebsiteUpdateForm({
   const [fileProblem, setFileProblem] = useState<string | null>(null);
   const [sendingFiles, setSendingFiles] = useState(false);
   const [filesFailed, setFilesFailed] = useState<number | null>(null);
+  // A send with a picture and no words that lost every picture left an empty row: say it did not go.
+  const [wordsSent, setWordsSent] = useState(true);
   const picker = useRef<HTMLInputElement>(null);
   const sentFor = useRef<string | null>(null);
   // One id for this attempt, and it becomes the submission's own id (0297's shape). Kept across a retry on purpose: a
@@ -54,6 +56,7 @@ export function WebsiteUpdateForm({
   // The words are in, so a send with nothing to upload is already finished. Derived rather than stored: setting it in
   // the effect below would be a synchronous setState inside an effect, which cascades a second render for nothing.
   const sentId = state?.ok ? state.submissionId : null;
+  const noWords = useRef(false);
   const nothingToUpload = !!state?.ok && (!sentId || files.length === 0);
   const done = nothingToUpload || filesFailed !== null;
 
@@ -82,6 +85,7 @@ export function WebsiteUpdateForm({
       if (cancelled) return;
       setSendingFiles(false);
       setFilesFailed(failed);
+      if (noWords.current && failed === files.length) setWordsSent(false);
     })();
     return () => {
       cancelled = true;
@@ -109,8 +113,8 @@ export function WebsiteUpdateForm({
   if (done) {
     return (
       <div role="status" className="flex flex-col gap-2 rounded-[20px] border border-border bg-surface p-6">
-        <p className="font-medium text-foreground">{filesFailed ? w.media.filesFailed(filesFailed) : w.sent}</p>
-        <p className="text-sm text-muted">{w.sentNext}</p>
+        <p className="font-medium text-foreground">{!wordsSent ? w.media.nothingArrived : filesFailed ? w.media.filesFailed(filesFailed) : w.sent}</p>
+        {wordsSent && <p className="text-sm text-muted">{w.sentNext}</p>}
       </div>
     );
   }
@@ -124,7 +128,13 @@ export function WebsiteUpdateForm({
   const busy = pending || sendingFiles;
 
   return (
-    <form action={action} className="flex flex-col gap-4">
+    <form
+      action={action}
+      onSubmit={(ev) => {
+        noWords.current = String(new FormData(ev.currentTarget).get("note") ?? "").trim() === "";
+      }}
+      className="flex flex-col gap-4"
+    >
       {fix && <p role="alert" className="text-sm text-red-600">{fix}</p>}
       {tooMany && <p role="alert" className="text-sm text-red-600">{w.errors.tooMany}</p>}
       {failed && <p role="alert" className="text-sm text-red-600">{w.errors.couldNotSend}</p>}
@@ -135,7 +145,7 @@ export function WebsiteUpdateForm({
       </label>
       <label className="flex flex-col gap-1 text-sm text-foreground">
         {w.noteLabel}
-        <textarea name="note" required rows={5} maxLength={WEBSITE_UPDATE_NOTE_MAX_CHARS} placeholder={w.notePlaceholder} className={input} />
+        <textarea name="note" rows={5} maxLength={WEBSITE_UPDATE_NOTE_MAX_CHARS} placeholder={w.notePlaceholder} className={input} />
       </label>
 
       <div className="flex flex-col gap-2">
@@ -184,6 +194,7 @@ export function WebsiteUpdateForm({
       <p className="text-xs text-muted">{w.emailHint}</p>
 
       <input type="hidden" name={WRITE_REQUEST_FIELD} value={requestId} />
+      {files.length > 0 && <input type="hidden" name="withPhotos" value="1" />}
       {fromResidentId && <input type="hidden" name="fromResidentId" value={fromResidentId} />}
       {/* Honeypot: hidden from people and the keyboard; a bot that fills it is silently ignored. */}
       <div aria-hidden="true" style={{ position: "absolute", left: "-10000px" }}>

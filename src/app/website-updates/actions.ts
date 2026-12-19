@@ -73,7 +73,6 @@ export async function attachWebsiteUpdate(
         return { ok: false, error: t.adoptionUpdates.errors.firstNameOneWord };
       }
       const publishing = input.sharePublicly;
-      if (publishing && !publicStory) return { ok: false, error: e.storyRequired };
       // Naming a public state at all needs text.approve: the database refuses it otherwise (0346), and the page does
       // not draw the tick box without it. Asked here too so a stale page cannot get past the control.
       if (publishing && !can(perms, "text.approve")) return { ok: false, error: e.notAuthorized };
@@ -118,6 +117,8 @@ export async function attachWebsiteUpdate(
         .eq("submission_id", submissionId)
         .is("attachment_id", null);
       if (photoCountError) throw photoCountError;
+      // Words, a picture, or both (Lutan, 2026-12-19): sharing needs the story or at least one picture to show.
+      if (publishing && !publicStory && (photoCount ?? 0) === 0) return { ok: false, error: e.storyRequired };
       if ((photoCount ?? 0) > 0 && !can(perms, "photos.resident_publish")) {
         return { ok: false, error: e.cannotFilePhotos };
       }

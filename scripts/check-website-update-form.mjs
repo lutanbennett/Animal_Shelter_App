@@ -378,6 +378,65 @@ const staff = await signedInPage({
   await staff.browser.close();
 }
 
+// ------------------------------- 5b. a picture with no words (#nodoc t42): either, or both, never nothing
+console.log("\n4b. a picture and no words, then neither");
+{
+  const PO_EMAIL = `photoonly-${stamp}@example.invalid`;
+  const neither = await sendAsVisitor({ about: "Fixture adupd", note: "", email: "", withPhoto: false });
+  const [nStored] = await sql(`select count(*) as n from adoption_update_submissions where shelter_id = ${q(SHELTER)} and created_at > now() - interval '2 minutes' and note is null and about = 'Fixture adupd' and sender_email is null`);
+  ok("neither words nor a picture is refused, and nothing is stored", Number(nStored.n) === 0, `said: ${neither.said || "(form stayed open)"}`);
+  const po = await sendAsVisitor({ about: "Fixture adupd", note: "", email: PO_EMAIL, withPhoto: true });
+  ok("a picture alone is accepted and the visitor is thanked", /with the shelter/i.test(po.said), po.said.slice(0, 100));
+  const [row] = await sql(
+    `select s.id, s.note, s.state,
+            (select count(*) from adoption_update_submission_files f where f.submission_id = s.id) as files
+       from adoption_update_submissions s where s.shelter_id = ${q(SHELTER)} and s.sender_email = ${q(PO_EMAIL)}`,
+  );
+  ok("it is stored with no words and one picture", row && row.note === null && Number(row.files) === 1, JSON.stringify(row));
+  const [pub0] = await sql(`select count(*) as n from public_adoption_updates where resident_id = ${q(rid)} and id in (select adoption_update_id from adoption_update_submissions where id = ${q(row?.id ?? "00000000-0000-0000-0000-000000000000")})`);
+  ok("nothing about it is public while it waits", Number(pub0.n) === 0);
+
+  const st = await signedInPage({
+    args: ["--cards", "adoption_news,approve_text,approve_photos,publish_resident_photos", "--port", PORT],
+    base,
+    viewport: { width: 1280, height: 1000 },
+  });
+  const page = st.page;
+  await page.goto(`${base}/website-updates`, { waitUntil: "networkidle", timeout: 120000 });
+  await page.waitForTimeout(3000);
+  const card = page.locator("li", { hasText: PO_EMAIL }).first();
+  const cardText = (await card.innerText()).replace(/\s+/g, " ");
+  ok("staff see a plain note, not a blank message", /sent as a picture alone/i.test(cardText), cardText.slice(0, 140));
+  await card.screenshot({ path: process.env.SHOTS ? `${process.env.SHOTS}/inbox-photo-only.png` : undefined }).catch(() => {});
+  await card.locator("select").selectOption({ label: "Fixture adupd (R-ADUPD)" });
+  await card.getByRole("checkbox").check();
+  await page.waitForTimeout(600);
+  await card.getByLabel(/First name to show/i).fill("Pic");
+  const btn = card.getByRole("button", { name: /^Attach to this animal$/i });
+  ok("sharing a picture-only update is offered with no story typed", !(await btn.isDisabled()));
+  await btn.click();
+  let after = null;
+  for (let waited = 0; waited < 150000; waited += 3000) {
+    await page.waitForTimeout(3000);
+    [after] = await sql(`select state, adoption_update_id from adoption_update_submissions where id = ${q(row.id)}`);
+    if (after?.state !== "quarantined" && after?.state !== "new") break;
+    if ((await card.locator("[role=alert]").count().catch(() => 0)) > 0) break;
+  }
+  ok("it was attached", after?.state === "attached", `state=${after?.state}`);
+  const [pub1] = await sql(`select count(*) as n from public_adoption_updates where id = ${q(after?.adoption_update_id ?? "00000000-0000-0000-0000-000000000000")}`);
+  ok("it is now in the public view, as a picture with no words", Number(pub1.n) >= 1, `rows=${pub1.n}`);
+  const visitor = await browser.newContext({ viewport: { width: 390, height: 900 } });
+  await visitor.addCookies([{ name: "locale", value: "en", url: base }]);
+  const vp = await visitor.newPage();
+  await vp.goto(`${base}/adopt/stories/${rid}`, { waitUntil: "networkidle", timeout: 120000 });
+  await vp.waitForTimeout(3000);
+  const txt = (await vp.locator("body").innerText()).replace(/\s+/g, " ");
+  ok("a signed-out visitor sees the story page with no empty quotation", !/[“"]\s*[”"]/.test(txt) && txt.includes("Fixture adupd"), txt.slice(0, 120));
+  if (process.env.SHOTS) await vp.screenshot({ path: `${process.env.SHOTS}/story-photo-only-390.png`, fullPage: true });
+  await visitor.close();
+  await st.browser.close();
+}
+
 // -------------------------------------------- 9. the throttle, on purpose
 console.log("\n5. one visitor sending over and over");
 const flooder = `198.51.100.${(stamp % 200) + 1}`;
