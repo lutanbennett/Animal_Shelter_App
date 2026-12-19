@@ -3130,17 +3130,16 @@
   },
   {
    "id": "t3",
-   "state": "lutan",
-   "text": "Open the Lanna Care Backlog link in SAFARI on the iPhone, not in the Claude app, and say what happens - this is the one probe left that tells the two causes apart",
+   "text": "Open the Lanna Care Backlog link in SAFARI on the iPhone - DONE 2026-12-19: SAME MESSAGE, so it is the phone's browser engine, not the Claude app",
    "since": "2026-12-19",
-   "detail": "WHY IT IS WORTH A MINUTE: \"This browser isn't supported\" is a capability check on the web view, and there are two places that check can live. If the page DRAWS in Safari, the device's WebKit is fine and the refusal is the Claude app's own artifact viewer - which is a report to Anthropic and also gives him a way to read the backlog on his phone meanwhile. If Safari shows the SAME message, the refusal is about what iOS 18.7's WebKit can do, and no app build will fix it on that handset. He will need to be signed in to claude.ai in Safari. NOT the same as the probe the item forbids: that was trying a smaller page, which is ruled out."
+   "detail": "ANSWERED 2026-12-19. Lutan opened the artifact link in Safari, outside the Claude app, and got \"This browser isn't supported\" - word for word what the app shows. THAT SETTLES IT, because Safari and the Claude app share one browser engine on iOS: the refusal is the artifact VIEWER's capability check failing against what iOS 18.7's WebKit offers, and it is the same check wherever it runs. SO: no Claude app build can fix this on that handset, and neither can anything in this repository. THE INCONSISTENCY THAT MAKES IT WORTH REPORTING: the app's own stated minimum is iOS 18.0 (App Store listing and the install article), yet artifacts refuse to open on iOS 18.7 - so the artifact viewer demands more than the app it ships inside. That is the report, and it is a clean one. WHAT IS NOW RULED OUT, ALL MEASURED: the page (every artifact fails), the runtime contract (0.2.96 and 0.2.111 both), the page's size (972,671 characters down to 191,975, no change), the app build (deleted and reinstalled, so newest), the iOS version (18.7.12 is the terminal version for that handset and is above the stated minimum), and now the app itself (Safari fails identically).",
+   "done": "2026-12-19"
   },
   {
    "id": "t4",
    "state": "lutan",
-   "text": "Report it to Anthropic, once t3 says which of the two it is - a stream can draft the text, but only he can send it from the app",
-   "since": "2026-12-19",
-   "blockedBy": "pgiph.t3"
+   "text": "Report it to Anthropic: the app supports iOS 18.0 but its artifact viewer refuses on iOS 18.7 with \"This browser isn't supported\", in Safari as well as in the app. A stream can draft the text; only he can send it",
+   "since": "2026-12-19"
   }
  ],
  "stbig": [
