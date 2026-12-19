@@ -8540,6 +8540,11 @@ const en = {
        * "212 residents · 38 deceased hidden".
        */
       count: (n: number) => (n === 1 ? "1 resident" : `${n} residents`),
+      pageRange: (from: number, to: number, total: number) => `showing ${from}–${to} of ${total}`,
+      pagesLabel: "Pages",
+      previousPage: "← Previous 50",
+      nextPage: "Next 50 →",
+      pageOf: (page: number, pages: number) => `Page ${page} of ${pages}`,
       deceasedHidden: (n: number) =>
         n === 1 ? "1 deceased hidden" : `${n} deceased hidden`,
       deceasedIncluded: (n: number) =>
@@ -8595,8 +8600,8 @@ const en = {
       /** A change of filters hid ticked residents; they were unticked so nothing acts on them unseen. */
       selectionDropped: (n: number) =>
         n === 1
-          ? "1 ticked resident is no longer in the list, so they were unticked."
-          : `${n} ticked residents are no longer in the list, so they were unticked.`,
+          ? "1 ticked resident is not on this page any more, so they were unticked."
+          : `${n} ticked residents are not on this page any more, so they were unticked.`,
       download: "Download spreadsheet",
       downloadCount: (n: number) => `Download spreadsheet (${n})`,
       downloadSaved: (filename: string) =>

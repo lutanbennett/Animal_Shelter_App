@@ -8311,6 +8311,11 @@ const th: Dictionary = {
       filter: "กรอง",
       clear: "ล้าง",
       count: (n: number) => `${n} ตัว`,
+      pageRange: (from: number, to: number, total: number) => `แสดง ${from}–${to} จาก ${total}`,
+      pagesLabel: "หน้า",
+      previousPage: "← 50 ตัวก่อนหน้า",
+      nextPage: "50 ตัวถัดไป →",
+      pageOf: (page: number, pages: number) => `หน้า ${page} จาก ${pages}`,
       deceasedHidden: (n: number) => `ซ่อนที่เสียชีวิตแล้ว ${n} ตัว`,
       deceasedIncluded: (n: number) => `รวมที่เสียชีวิตแล้ว ${n} ตัว`,
       deceasedMatches: (n: number) =>
@@ -8343,7 +8348,7 @@ const th: Dictionary = {
       selectPrompt: "เลือกสัตว์เพื่อดำเนินการกับหลายตัวพร้อมกัน",
       selectAllLeftOut: (n: number) => `ไม่ได้เลือกตัวที่มีผู้รับเลี้ยงแล้วหรือเสียชีวิตแล้ว ${n} ตัว`,
       selectionDropped: (n: number) =>
-        `สัตว์ที่เลือกไว้ ${n} ตัวไม่อยู่ในรายการแล้ว จึงยกเลิกการเลือก`,
+        `สัตว์ที่เลือกไว้ ${n} ตัวไม่อยู่ในหน้านี้แล้ว จึงยกเลิกการเลือก`,
       download: "ดาวน์โหลดสเปรดชีต",
       downloadCount: (n: number) => `ดาวน์โหลดสเปรดชีต (${n})`,
       downloadSaved: (filename: string) =>
