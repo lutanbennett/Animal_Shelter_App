@@ -91,6 +91,7 @@ import { comparableRead, flattenFields, readProblems, visitChoice } from "./lib/
 import { scriptShelterId, requireShelter } from "./lib/shelter-env.mjs";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { ORDERED_PREFIX, matchBillTests, reportTestsSql } from "./lib/bills-bloodtests.mjs";
 import { fileURLToPath } from "node:url";
 
 // The skill's three Drive folders on the BWM account (2026-10-15).
@@ -470,10 +471,20 @@ async function load() {
     if (resolved.some((r) => r.type.id === type.id)) fail(`"${type.name}" is listed twice in the plan.`);
     resolved.push({ type, results: t.results ? String(t.results) : null });
   }
+  // #blimp t50, the other order: a test the BILL already made for this animal (no file, no results of its own) is THE test; the report attaches to it.
+  const candidates = await query(`
+    select b.id, b.blood_test_type_id from blood_tests b
+    where b.resident_id = ${q(resident.id)} and b.date between ${q(from)} and ${q(date)}
+      and (b.results is null or b.results like '${ORDERED_PREFIX}%')
+      and not exists (select 1 from attachments a where a.owner_type = 'blood_test' and a.owner_id = b.id)`);
+  const { matched, unmatchedCandidates } = matchBillTests(candidates, resolved.map((r) => r.type));
   const already = await query(`
     select t.name from blood_tests b join blood_test_types t on t.id = b.blood_test_type_id
     where b.resident_id = ${q(resident.id)} and b.date = ${q(date)}
-      and b.blood_test_type_id in (${resolved.map((r) => q(r.type.id)).join(", ")})`);
+      and b.blood_test_type_id in (${resolved.map((r) => q(r.type.id)).join(", ")})
+      ${matched.size ? `and b.id not in (${[...matched.values()].map((id) => q(id)).join(", ")})` : ""}`);
+  const newRows = resolved.filter((r) => !matched.has(r.type.id));
+  const updRows = resolved.filter((r) => matched.has(r.type.id));
   if (already.length) {
     fail(`${resident.name} already has ${already.map((a) => a.name).join(" and ")} on ${date}. Has this report been loaded before? Ask the user.`);
   }
@@ -488,6 +499,7 @@ async function load() {
     date,
     visit: visitSummary,
     tests: resolved.map((r) => r.type.name),
+    ...(matched.size || unmatchedCandidates ? { billMadeTestsUsed: matched.size, billMadeTestsOfAnotherTypeLeftAlone: unmatchedCandidates } : {}),
     file: file.name,
   };
 
@@ -510,12 +522,7 @@ async function load() {
     ${folderUpdate}
     ${keep(attachId)}
     with v as (${visitSql}),
-    t as (
-      insert into blood_tests (resident_id, clinic_visit_id, blood_test_type_id, date, results, created_by)
-      select ${q(resident.id)}, v.id, x.type_id::uuid, ${q(date)}::date, x.results, ${q(actor)}
-      from v, (values ${resolved.map((r) => `(${q(r.type.id)}, ${q(r.results)})`).join(", ")}) as x(type_id, results)
-      returning id, clinic_visit_id
-    ),
+    ${reportTestsSql({ residentId: resident.id, date, actor, newRows, updRows, matched, q })},
     a as (
       insert into attachments (owner_type, owner_id, drive_file_id, file_name, date_taken, uploaded_by)
       select 'blood_test', t.id, ${q(attachId)}, ${q(fileName)}, ${q(date)}::date, ${q(actor)} from t

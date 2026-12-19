@@ -155,6 +155,12 @@ export function visitSql(entries, addedBy) {
            and (cv.appointment_date at time zone 'Asia/Bangkok')::date = (t ->> 'day')::date
          order by cv.appointment_date limit 1;
       end if;
+      if vis is not null and t ? 'labTest' then
+        -- #blimp t50: the one blood test this bill stands for (the plan found none already there). No cost: the bill line is the money.
+        insert into public.blood_tests (resident_id, clinic_visit_id, blood_test_type_id, date, results, created_by)
+        values ((t ->> 'resident_id')::uuid, vis, (t -> 'labTest' ->> 'type_id')::uuid, (t ->> 'day')::date,
+                case when coalesce(t -> 'labTest' ->> 'description', '') = '' then null else 'Ordered (from the bill): ' || (t -> 'labTest' ->> 'description') end, '${addedBy}'::uuid);
+      end if;
       if vis is not null then
         -- #obvst.t2, blood work FIRST: this animal's blood tests that name no visit, on this day or the day before, join it. Others are left alone.
         update public.blood_tests set clinic_visit_id = vis
