@@ -41,7 +41,7 @@ Not counted: public-forms-shelter (#2539), a single fix he approved outside the 
 - **Both public forms were refusing every visitor** (`#pubfm`). Fixed on `main`, **not on production until the next release**. Whether entries were lost is t3: its query is written and has not been run.
 - **Old bills mostly carry no invoice number:** 37 of 1,133 got one. Do not promise finding old bills that way.
 - **The lab column:** the upload's lines file takes `lab` = `yes` (CBC) or a blood test type's exact name. Lutan was told; whether his sheet has any marks is not known.
-- **`nightly-watch.yml` has not yet fired on GitHub.** `advisories.yml` will open a standing issue of its own, because it fails on purpose.
+- **`nightly-watch.yml` crashed on its first two runs on GitHub**, both green nights, so they read as false failures. Fixed by the planner on `claude/nightly-watch-fix`: check that PR merged. A red run opening its issue is still unproved there; `advisories.yml` fails on purpose, so its next run shows it, and its standing issue is expected.
 - `src/lib/releases.ts` conflicts in nearly every batch: each stream adds a line. Keep both sides.
 
 ## Owed by the planner
