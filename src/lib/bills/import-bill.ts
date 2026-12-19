@@ -45,6 +45,8 @@ export function billArgs(row: GoodRow, extra: { vat?: number | null; noName?: bo
     amount: row.amount,
     vat_amount: vat,
     note: row.note,
+    // Only when the row has one: an absent key leaves a bill's number alone, and a bill never needs one (decision 2026-12-19-invoice-number-schema).
+    ...(row.invoiceNumber ? { invoice_number: row.invoiceNumber } : {}),
   };
   // Lines split out of the description: each keeps the row's kind and subject; a line with no figure carries no amount, and
   // save_bill() makes the Unallocated line for whatever the priced lines leave (#bdsln). Never on a remainder row: its lines
