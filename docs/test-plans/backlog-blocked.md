@@ -13,7 +13,7 @@
 | PR | opened after this commit |
 | Tested by / date | Claude, 2026-12-19 |
 | Carries a migration? | no |
-| Tested at SHA | 618b80f5d |
+| Tested at SHA | 179e4ab6a |
 
 ## 1. Scope and risk
 
