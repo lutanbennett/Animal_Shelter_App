@@ -134,7 +134,7 @@ if (ingredientMap) {
 }
 let visitPlan = null;
 if (argv.includes("--visits")) {
-  const [res, died, clin, vis] = await Promise.all([
+  const [res, died, clin, vis, bt] = await Promise.all([
     query(`select id, name, resident_code from residents where ${S}`),
     query(`select ph.resident_id, (ph.start_date at time zone 'Asia/Bangkok')::date::text as died from placement_history ph join enclosures e on e.id = ph.enclosure_id join zones z on z.id = e.zone_id where ph.${S} and ph.end_date is null and z.name = 'Lifecycle' and e.name = 'Deceased'`),
     query(`select id from suppliers where ${S} and is_clinic`),
@@ -178,7 +178,7 @@ const counts = {
   splitKeptOneLineAsRemainderRow: splitGood.filter((g) => g.remainder).length,
   flaggedNoName: entries.filter((e) => e.p_bill.no_name_on_receipt).length,
   billsAlreadyInThisShelter: Number(existing),
-  ...(visitPlan ? { visitsToCreate: visitPlan.creates, visitsToAttachTo: visitPlan.attaches, vetRowsConsidered: visitPlan.considered, noVisitBecause: visitPlan.notBecause, ...(vetLines ? { vetBillsGivenLines: visitPlan.splitBills, vetLinesWritten: visitPlan.splitLines, vetBillsWithLinesKeptAtOneLine: Object.values(visitPlan.splitStays).reduce((n, c) => n + c, 0), vetKeptAtOneLineBecause: visitPlan.splitStays } : {}) } : {}),
+  ...(visitPlan ? { visitsToCreate: visitPlan.creates, visitsToAttachTo: visitPlan.attaches, bloodTestsWithNoVisitToLink: visitPlan.testsToLink, bloodTestsNearButLeftAlone: visitPlan.testsNear, vetRowsConsidered: visitPlan.considered, noVisitBecause: visitPlan.notBecause, ...(vetLines ? { vetBillsGivenLines: visitPlan.splitBills, vetLinesWritten: visitPlan.splitLines, vetBillsWithLinesKeptAtOneLine: Object.values(visitPlan.splitStays).reduce((n, c) => n + c, 0), vetKeptAtOneLineBecause: visitPlan.splitStays } : {}) } : {}),
   ...(deliveryPlan ? { stockDeliveries: deliveryPlan.deliveries, billsWithDeliveries: deliveryPlan.billsWithDeliveries, deliveryReadingByCategory: deliveryPlan.byCategory, deliveryWouldReadIfTheIngredientWereHeld: deliveryPlan.wouldDeliverIfTheIngredientWereHeld, deliveryAmbiguousBecause: deliveryPlan.ambiguousReasons } : {}),
 };
 const blocked = plan.missing.label.length + plan.missing.supplier.length + plan.missing.location.length > 0;

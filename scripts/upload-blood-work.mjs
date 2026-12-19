@@ -364,7 +364,11 @@ async function lookup() {
       from blood_tests b join blood_test_types t on t.id = b.blood_test_type_id
       where b.resident_id in (${ids}) and b.date between ${q(from)} and ${q(date)}`);
     for (const c of candidates) {
-      c.visitsOnDayOrDayBefore = visits.filter((v) => v.resident_id === c.id).map(({ resident_id: _r, ...v }) => v);
+      const mine = visits.filter((v) => v.resident_id === c.id);
+      c.visitsOnDayOrDayBefore = mine.filter((v) => v.at.slice(0, 10) >= from).map(({ resident_id: _r, ...v }) => v);
+      // The shared rule (scripts/lib/visit-match.mjs, #obvst.t2): a visit 2-7 days off is ASKED about, never attached on a guess.
+      const m = matchVisit({ visits: mine.map((v) => ({ id: v.id, clinic_id: null, day: v.at.slice(0, 10) })), day: date, daysBack: 1 });
+      c.visitRule = m.status === "ask" ? { status: "ask", why: m.why, visitIds: m.visits.map((v) => v.id) } : { status: m.status, visitId: m.visit?.id };
       c.bloodTestsOnDayOrDayBefore = tests.filter((t) => t.resident_id === c.id).map(({ resident_id: _r, ...t }) => t);
     }
   }

@@ -117,3 +117,8 @@ function runSplit(rows, o) {
   const out = planVisits({ good, entries, lines: o.lines, kindKeys, residents, clinics: new Set(["s-clinic"]), visits: [], today: "2026-12-19", splitLines: true });
   return { out, entries };
 }
+
+test("blood work first: a bill's visit counts the visit-less blood tests it will link, and the ones 2-7 days off it leaves", () => {
+  const sql = visitSql([{ visit: { mode: "create", resident_id: "r-mo", clinic_id: "c", day: "2026-03-05" } }], "u");
+  assert.match(sql, /update public\.blood_tests set clinic_visit_id = vis/);
+});
