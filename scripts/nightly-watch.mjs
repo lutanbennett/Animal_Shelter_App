@@ -16,25 +16,28 @@ export function plan(conclusion, openIssue) {
   return { do: "nothing" };
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
-  const { WORKFLOW_NAME: name, RUN_URL: url, CONCLUSION: conclusion } = process.env;
-  const dry = process.argv.includes("--dry-run");
-  if (!name || !conclusion) { console.error("WORKFLOW_NAME and CONCLUSION are required"); await exitWith(2); }
-  const gh = (...a) => execFileSync("gh", a, { encoding: "utf8" });
-  const title = titleFor(name);
-  const found = JSON.parse(gh("issue", "list", "--state", "open", "--limit", "100", "--json", "number,title"));
-  const open = found.find((i) => i.title === title)?.number ?? null;
-  const p = plan(conclusion, open);
-  console.log(`${name}: ${conclusion}, open issue ${open ?? "none"} -> ${p.do}`);
-  if (dry || p.do === "nothing") await exitWith(0);
+// Does what plan() decided, through the `gh` it is handed. "nothing" calls nothing: every branch is named, with no early exit to
+// fall past (exitWith() sets the code and returns, it does not stop the script; that ran `gh issue comment null` on green nights).
+export function act(p, { name, url, open }, gh) {
   if (p.do === "create") {
-    gh("issue", "create", "--title", title, "--body",
+    gh("issue", "create", "--title", titleFor(name), "--body",
       `The scheduled workflow **${name}** failed. Latest run: ${url}\n\nThis issue stays open while the check is red, gets a comment on each red run, and closes itself when a run passes. Opened by nightly-watch.yml; it carries no check output because the repository is public.`);
   } else if (p.do === "comment") {
     gh("issue", "comment", String(open), "--body", `Still red: ${url}`);
-  } else {
+  } else if (p.do === "close") {
     gh("issue", "comment", String(open), "--body", `Green again: ${url}`);
     gh("issue", "close", String(open));
   }
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+  const { WORKFLOW_NAME: name, RUN_URL: url, CONCLUSION: conclusion } = process.env;
+  if (!name || !url || !conclusion) throw new Error("WORKFLOW_NAME, RUN_URL and CONCLUSION are required");
+  const gh = (...a) => execFileSync("gh", a, { encoding: "utf8" });
+  const found = JSON.parse(gh("issue", "list", "--state", "open", "--limit", "100", "--json", "number,title"));
+  const open = found.find((i) => i.title === titleFor(name))?.number ?? null;
+  const p = plan(conclusion, open);
+  console.log(`${name}: ${conclusion}, open issue ${open ?? "none"} -> ${p.do}`);
+  if (!process.argv.includes("--dry-run")) act(p, { name, url, open }, gh);
   await exitWith(0);
 }
