@@ -316,7 +316,6 @@
   "lblsh": "Labels half leaks every shelter",
   "upbtn": "Upload buttons live with no Drive",
   "nodoc": "Records without their documents",
-  "rmxrl": "Role lookup crosses shelters",
   "tpres": "Unfinished test plans merge silently",
   "tersr": "Terser advisory never assessed",
   "pigrw": "Pi mirror fills unwatched",
@@ -351,5 +350,6 @@
   "jnreq": "Join requests nobody is told about",
   "pgiph": "No artifact opens on the iPhone",
   "stbig": "Stories carry a megabyte of prose",
-  "shrec": "Nightly tenancy check has gone red"
+  "shrec": "Nightly tenancy check has gone red",
+  "pubfm": "Public forms fail to save"
 }

@@ -1310,6 +1310,13 @@
    "state": "lutan",
    "since": "2026-12-15",
    "detail": "Needs his hands: create the ingredient list on the target shelter, and the private alias,ingredient map in .local/. Then a dry run: node scripts/load-bills.mjs <file> --suppliers <map> --added-by <id> --ingredients <map>. t49 loaded nothing into UAT or production."
+  },
+  {
+   "id": "t53",
+   "state": "buildable",
+   "since": "2026-12-19",
+   "text": "Say whether the bills load may make a vet visit dated BEFORE a death for an animal that has since died: (a) yes, only when the visit date is on or before the death, RECOMMENDED, or (b) no, leave those bills with no visit",
+   "detail": "Found by PR #2529. The deceased lock refuses any new visit for a deceased resident even when the visit was earlier; about 9 matched residents on the 2026-12-13 count. Settle before the production load."
   }
  ],
  "mtred": [
@@ -1748,7 +1755,15 @@
    "id": "t21",
    "text": "Hold resident photos, profile photo and Medical-folder photos while disconnected (needs the schema task; the drain must apply the approval rule and keep a held photo out of every public view until filed and approved)",
    "state": "buildable",
-   "since": "2026-12-18"
+   "since": "2026-12-18",
+   "detail": " FOUND 2026-12-19 (PR #2537): the drain does not run the deceased-archive refresh that a live resident photo upload runs. Settle it here."
+  },
+  {
+   "id": "t22",
+   "state": "buildable",
+   "since": "2026-12-19",
+   "text": "Drive a held file of each new type through Google Drive on dev, end to end",
+   "detail": "PR #2537 proved the database half by harness only; the drain's four new branches have no unit test and no Drive run. Do it once t18 to t21 can create held files."
   }
  ],
  "bwmrt": [
@@ -2398,21 +2413,13 @@
    "state": "buildable",
    "since": "2026-12-19",
    "detail": "ASKED AND ANSWERED 2026-12-19, when question 1 was re-asked at his request and the REPORTING half of the agenda - never put to him during the session - came out with it. He chose 'a list to work through' over a flag alone or a count, and then chose that ONE list covers ALL SIX marked types - bills, maintenance receipts, blood tests, clinic visits past their date, and residents with no profile photo - rather than the bills alone. HIS REASONING, as the option put it and he took it: one place to look, and one thing to build rather than six. OLDEST FIRST, because the point is chasing. IT HAS A SECOND CUSTOMER ALREADY, which is why it should not be built as a bills-only screen and then widened: #bphfl t6 was asked to produce a chasing queue of bills with no receipt from the payment-slip matching, and that is this list with one filter applied. ONE THING TO GET RIGHT IN t38 BECAUSE OF THIS, and it is a design constraint rather than a preference: the marker must be readable in ONE query across types. If each record type grows its own ad-hoc flag column, this list becomes a six-way union that nobody will keep in step as a seventh type is marked. NOT A COUNT ON THE HOME PAGE: he was offered that and did not take it. Do not add one unasked - a number nobody can act on is the thing he has objected to elsewhere. FILTERABLE AND SEARCHABLE, ADDED BY LUTAN 2026-12-19 in the same breath: 'Also the list needs to be filterable and searchable.' THAT IS WHAT MAKES IT USABLE RATHER THAN JUST TRUE, because one list of everything in the shelter awaiting a document is long by construction - a person chasing receipts does not want blood tests in the way. SO: filter by record type at least, and by date, and a search that finds a row by what the person actually remembers about it - a supplier, an animal's name, an amount. THE PATTERN IS ALREADY IN THE SYSTEM: the bills list has filters (#bbase gave it a no-supplier filter), and the backlog page he reads has exactly this shape - state chips to filter and a search box - so neither needs inventing. IT IS ONE ROW OF #rvhub, FILED THE SAME DAY: he asked whether all of this should be a REVIEW HUB, and this missing-document list is one of the eleven queues that hub gathers. NOT BLOCKED BY IT - the list is wanted either way - but build it so the hub can read a count off it without a second query, and put the filters and the search where the hub can reuse them rather than inventing its own."
-  }
- ],
- "rmxrl": [
-  {
-   "id": "t1",
-   "text": "Add the acting shelter to the retired-role fallback, keeping the case it exists for",
-   "detail": "DONE 2026-12-14 (claude/add-person-existing-login): the fallback carries the acting shelter and refuses with none; kept. One .eq(\"shelter_id\", await actingShelterId()) on the line at actions.ts:399, and a refusal if there is no acting shelter rather than a query without one. DO NOT DELETE THE FALLBACK: it is what lets an admin take off a role that has been retired since it was given, which givableRole() will not return. READ THE WHOLE FILE WHILE IN THERE, as #2stnm's own task said: there is more than one role lookup and they do not all mean the same thing. A test with two shelters holding the same role key is the proof - without it the fault is invisible, because a single-shelter test passes either way.",
-   "done": "2026-12-14"
   },
   {
-   "id": "t2",
-   "text": "Measure whether any role key is already shared across shelters on production",
+   "id": "t46",
    "state": "buildable",
-   "since": "2026-12-13",
-   "detail": "This decides whether the fault is live today or waiting for the second shelter that reuses a key. A counts-only read: how many distinct role keys exist on production, and how many are held by more than one shelter. Shelter keys and counts only - no people, no role names beyond the keys themselves, which are already discussed in the open. If the answer is that keys ARE already shared, say so plainly on this item: it moves the fault from latent to live and changes how soon t1 is worth doing. CHECK BUILT 2026-12-17: role-keys-shared in scripts/lib/readonly-checks.mjs (node scripts/check-production.mjs role-keys-shared); not yet run on production, so this task stays open."
+   "since": "2026-12-19",
+   "text": "Say whether old imported bills with no photo belong on the awaiting-document list: (a) leave them off as history, RECOMMENDED, or (b) list them all",
+   "detail": "Raised by PR #2535 (docs/decisions/2026-12-19-awaiting-document-marker.md). The old bills are loaded without photos, so roughly 1,000 would be marked on day one and bury the live ones. (a) stamps an imported bill as history and the view skips it, which needs a small migration; settle before t45's list is built."
   }
  ],
  "pigrw": [
@@ -2443,11 +2450,11 @@
    "state": "buildable",
    "since": "2026-12-14",
    "text": "One visit per real event, WHICHEVER ARRIVES FIRST: bill then blood work, or blood work then bill",
-   "detail": "HIS REQUIREMENT, 2026-12-14, AND HE CONFIRMED THE SAME DAY THAT IT IS SYMMETRIC: 'this could happen in either direction (blood work first then the bill or bill first then blood work)'. SO NEITHER SIDE IS THE SENIOR ONE. Whichever document reaches the app second attaches to the event the first one recorded; a design that only guards the order he happened to describe first is half a design. His words were: 'a bill is loaded that creates an appointment then two days later we get the bloodwork file, that file would need to attach itself to the visit already created not create a new one.' HALF OF IT IS ALREADY BUILT, IN BOTH DIRECTIONS, AND THAT IS THE STARTING POINT: the blood work loader's rule is 'one visit on the date or the day before: use it', so it prefers an existing visit over a new one, and #blimp.t34's bill-side rule already says 'no visit already there'. So neither side creates blindly. WHAT IS NOT ESTABLISHED IS WHETHER THE TWO WINDOWS MEET, and three ways they may not. (1) THE DATES ARE DIFFERENT DATES. A bill-created visit is stamped 11:00 on the BILL date, which is the invoice date; the blood work matches on the DRAW date off the report. A vet who invoices a few days later puts its visit outside the loader's two-day window, and a second visit is created for the same event - exactly what he is describing. Measure it before choosing a window: on the real receipts, how far apart are invoice date and draw date? (2) THE REVERSE ORDER. Blood work first creates an on-site visit with no clinic; the bill arrives later and t34 sees a visit already there - does it then skip, attaching its cost to a visit that names no clinic, or does it create its own? Either may be right, but it must be decided, not discovered. (3) DO NOT COLLAPSE TWO REAL VISITS. An on-site draw and a clinic appointment in the same week are two events, and a window wide enough to catch (1) is wide enough to merge them. Likely answer: match on the resident plus the draw date, widen only by evidence from (1), and where it is ambiguous ask rather than guess - the loader already asks when more than one visit fits the day. BLOCKED BY #blimp.t34 ONLY IN SEQUENCE: nothing creates a visit from a bill today (checked 2026-12-14 - the bills loader writes bills, lines and meter readings, and nothing else), so until t34 ships there is no duplicate to make and nothing to test against. T1 FOUND (2026-12-15, docs/decisions/2026-12-15-bloodwork-visit-check.md): a blood-work-created visit would carry no clinic and on_site true, so the reverse order (blood work first, then the bill) must decide whether the bill attaches to a clinic-less visit; the loader today cannot create one at all (it demands a clinic), so no duplicate is possible until its create is widened."
+   "detail": "HIS REQUIREMENT, 2026-12-14, AND HE CONFIRMED THE SAME DAY THAT IT IS SYMMETRIC: 'this could happen in either direction (blood work first then the bill or bill first then blood work)'. SO NEITHER SIDE IS THE SENIOR ONE. Whichever document reaches the app second attaches to the event the first one recorded; a design that only guards the order he happened to describe first is half a design. His words were: 'a bill is loaded that creates an appointment then two days later we get the bloodwork file, that file would need to attach itself to the visit already created not create a new one.' HALF OF IT IS ALREADY BUILT, IN BOTH DIRECTIONS, AND THAT IS THE STARTING POINT: the blood work loader's rule is 'one visit on the date or the day before: use it', so it prefers an existing visit over a new one, and #blimp.t34's bill-side rule already says 'no visit already there'. So neither side creates blindly. WHAT IS NOT ESTABLISHED IS WHETHER THE TWO WINDOWS MEET, and three ways they may not. (1) THE DATES ARE DIFFERENT DATES. A bill-created visit is stamped 11:00 on the BILL date, which is the invoice date; the blood work matches on the DRAW date off the report. A vet who invoices a few days later puts its visit outside the loader's two-day window, and a second visit is created for the same event - exactly what he is describing. Measure it before choosing a window: on the real receipts, how far apart are invoice date and draw date? (2) THE REVERSE ORDER. Blood work first creates an on-site visit with no clinic; the bill arrives later and t34 sees a visit already there - does it then skip, attaching its cost to a visit that names no clinic, or does it create its own? Either may be right, but it must be decided, not discovered. (3) DO NOT COLLAPSE TWO REAL VISITS. An on-site draw and a clinic appointment in the same week are two events, and a window wide enough to catch (1) is wide enough to merge them. Likely answer: match on the resident plus the draw date, widen only by evidence from (1), and where it is ambiguous ask rather than guess - the loader already asks when more than one visit fits the day. BLOCKED BY #blimp.t34 ONLY IN SEQUENCE: nothing creates a visit from a bill today (checked 2026-12-14 - the bills loader writes bills, lines and meter readings, and nothing else), so until t34 ships there is no duplicate to make and nothing to test against. T1 FOUND (2026-12-15, docs/decisions/2026-12-15-bloodwork-visit-check.md): a blood-work-created visit would carry no clinic and on_site true, so the reverse order (blood work first, then the bill) must decide whether the bill attaches to a clinic-less visit; the loader today cannot create one at all (it demands a clinic), so no duplicate is possible until its create is widened. BUILT 2026-12-19 (PR #2536): one shared rule in scripts/lib/visit-match.mjs used by both loaders; a bill now links that animal's visit-less blood tests. LEFT: prove both orders on dev in a rolled-back transaction (only unit tests cover the new SQL), and t3's measurement."
   },
   {
    "id": "t3",
-   "state": "director",
+   "state": "buildable",
    "since": "2026-12-19",
    "text": "Run the read-only window query from docs/decisions/2026-12-19-one-visit-either-order.md on production, then widen or keep the windows",
    "detail": "Built 2026-12-19: shared rule, bill links visit-less blood tests. Still open on t2: the invoice-vs-draw gap on real receipts, and the rolled-back dev proof of both orders."
@@ -3129,6 +3136,43 @@
    "state": "event",
    "since": "2026-12-19",
    "detail": "Dev read clean on 2026-12-19; production was not readable from the stream (no .env.deploy.production). Tick when the run is green on both."
+  },
+  {
+   "id": "t4",
+   "state": "buildable",
+   "since": "2026-12-19",
+   "text": "Drop the leftover clinic_id_map table, with its loader load-clinic-pairing.mjs, its UAT refresh plan entry and its registry record",
+   "detail": "Found by PR #2532: a one-off mapping table that holds contact details. Needs its own migration; confirm nothing still reads it first."
+  },
+  {
+   "id": "t5",
+   "state": "buildable",
+   "since": "2026-12-19",
+   "text": "Tell someone when the nightly shelter-separation check goes red",
+   "detail": "Found by PR #2532: nothing tells anyone today. First establish which alert path already exists and reuse it."
+  }
+ ],
+ "pubfm": [
+  {
+   "id": "t1",
+   "state": "buildable",
+   "since": "2026-12-19",
+   "text": "Send the acting shelter from both public forms, and refuse plainly when there is none",
+   "detail": "src/app/services/report-animal/actions.ts and src/app/services/sterilisation/actions.ts each build their own signed-out client with no x-shelter-id header. Use requestShelterHeaders / actingShelterId (src/lib/supabase/shelter-header.ts, acting-shelter.ts). Keep the signed-out role: it is deliberate. In the sterilisation form the same client also reads the site content before saving, so check that read too."
+  },
+  {
+   "id": "t2",
+   "state": "buildable",
+   "since": "2026-12-19",
+   "text": "Prove both forms on dev by submitting each and reading the row back, then add a check that fails when a public form sends no shelter",
+   "detail": "scripts/check-public-views.mjs tests the animal_reports insert but sends the header itself, so it passes while the app's own form fails. The guard must look at the app's client, not the script's."
+  },
+  {
+   "id": "t3",
+   "state": "buildable",
+   "since": "2026-12-19",
+   "text": "Establish on production whether reports or sign-ups were lost, from counts by date only",
+   "detail": "Counts only, no names or contact details. NOT YET TESTED ON PRODUCTION: the conclusion is from the code and from a failed insert on dev. A refused submission stores no row, so logs may be the only trace."
   }
  ]
 }
