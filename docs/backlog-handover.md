@@ -1,142 +1,127 @@
-# Backlog manager handover — edition `7`, 2026-12-11
+# Backlog manager handover — edition `8`, 2026-12-19
 
-**This is a DELTA against `6`.** It repeats nothing from its predecessors: read editions `1`–`6` in git
+**This is a DELTA against `7`.** It repeats nothing from its predecessors: read editions `1`–`7` in git
 history (`git log -p -- docs/backlog-handover.md`) for the grooming, filing, positioning and building
-rules, for edition `5`'s lesson on overclaiming and `6`'s on not measuring at all. They all still stand.
+rules, for `5`'s lesson on overclaiming, `6`'s on not measuring at all and `7`'s on an item being a
+reference rather than a notebook. They all still stand.
 
 **It outranks nothing.** One chat reads it, one round replaces it, and a wrong line is corrected by its
 successor rather than by a reviewer.
 **Nothing here outranks `CLAUDE.md`, `docs/backlog.md` or `.claude/skills/plan-day/SKILL.md`.**
-**Read first:** `CLAUDE.md` → this → `docs/backlog.md`. **The next edition is `8`.**
+**Read first:** `CLAUDE.md` → this → `docs/backlog.md`. **The next edition is `9`.**
 
 > **Never carried forward: anything read from the repo** — item counts, line numbers, which items are
-> open, who holds what, what is in `Next up`. **Re-read every time, never diffed.** Item ids below are
-> pointers to read, never claims about their state.
+> open, who holds what. **Re-read every time, never diffed.** Item ids below are pointers to read, never
+> claims about their state.
 
-**Edition `6` said the fault was writing from an item's own prose instead of measuring. This round
-committed that fault again, twice in one conversation, and added a worse one: editing items while Lutan
-was reading them.** He ended the round saying he was having to double-check every piece of work, and
-asked whether the role should be taken offline. **That is the context this edition exists in, and
-nothing below is worth reading as technique if the first two sections are not taken seriously.**
+**Edition `7` was written after a round in which Lutan said he was double-checking every piece of work.
+This round was the opposite in tone, and the difference is worth naming: nearly everything in it was
+work he asked for directly, in his own words, and the one thing done unasked — a decision file — was
+asked for first.** Edition `7`'s narrower remit holds and should not be loosened.
 
 ---
 
-## HIS WORDS, 2026-12-11
+## THE BIGGEST LESSON: A `waiting:lutan` TASK IS OFTEN NOT A WAIT
 
-> *"I'm having to double check every piece of work we do. This is completely unacceptable."*
+`#vmail` t8 — repoint two Cloudflare Email Routing rules from the test Worker to production — had sat
+as his since **2026-12-16**. On 2026-12-19 he asked about the item, was told what was left, said *"Yes
+walk me through it"*, and it was **done and proven within minutes**: he emailed a PDF to `bills@` and it
+appeared in the production Bills inbox. The item closed the same hour, its own Proof line met word for
+word.
 
-> *"Did you look or just assume…"* — *"are you checking system status when claiming what drives are
-> connected to"* — *"Ask it like you should have before making wild claims."*
+**Nothing was blocking it except nobody having walked him through it.** The task was correctly tagged
+his hands — it is a dashboard change on his account — but *his hands* and *waiting* are not the same
+thing.
 
-> *"You are the backlog manager why am I telling you this"* — about work that was tracked nowhere and
-> that he had to point out.
+**So, when a `lutan` task comes up in conversation:** do not report it as a wait. Read the system, work
+out the exact screens and the exact names, offer to walk him through it, and give the steps in order
+with a test at the end that would catch a silent failure. `CLAUDE.md`'s rule against showing commands
+early is about *premature* instructions, not about this: at the moment he says yes, give him everything.
 
-**Earlier the same day, on an item he had nearly finished:** *"There was only one action on that backlog
-item when I checked it, why are there now more"*, then *"What two dead drive strings?"*, then *"And what
-cloud project question, that's new too"*, then *"What are you doing?"*
+Two details that made it work and are worth copying: **the steps named the current wrong value** (*"it
+should currently say `lanna-animal-care-test`"*), so he could confirm the diagnosis before changing
+anything; and **the last step was a test with a stated failure mode** (*"if you get a bounce, change both
+rules back and tell me"*), so a wrong inference could not quietly lose a vet's invoice.
 
-**Read that sequence as one symptom, not four questions.** Each answer was defensible alone. The effect
-of all of them was that he could not trust what he was reading between one glance and the next.
+## MEASURE THE RIGHT MACHINE — "I CHECKED" IS NOT "I CHECKED THE ONE THAT MATTERS"
 
-## THE FAULT THAT COST THE MOST: A CONFIG FILE INSTEAD OF THE SYSTEM
+He said he had put the R2 backup keys in `.env.deploy.production` *"yesterday"*. The Pi's copy of that
+file had none, so he was told the work was outstanding. **He was right and the reading was right — of
+the wrong machine.** There are two copies of that file: one in the main checkout, one on the Pi, and
+**only the Pi's drives the nightly job**.
 
-The question was which Google Drive production's shelter is on. It was answered from
-`GOOGLE_DRIVE_ROOT_FOLDER_ID` in `.env.deploy.production`, matched to a folder, and stated as fact.
-**It was the wrong Drive, and the repository held three separate things that said so.**
+The generalisation, because this will recur: *"measure the system, not the paperwork"* is not finished
+when you have measured *a* system. **Name the host in the sentence.** The useful habit that came out of
+it was to prefer the system's own report over any file: the Pi's backup log said
+`BACKUP_R2_* is not set` in its own words, which settles it for that machine in a way no file inspection
+can.
 
-| What was there to read | What it says |
+When he contradicts a measurement, **the first move is to ask what he measured, not to re-assert.**
+
+## RECORD HIS CORRECTIONS IN PLACE, AND STRIKE WHAT THEY DISPROVE
+
+He corrected three things mid-round, each within a minute of the first report:
+
+| First told | Corrected to |
 |---|---|
-| `node scripts/drive-sharing.mjs --env production --shelter <key>` | prints the account and root in its first two lines, and **warns unprompted** that the environment root is not the shelter's |
-| that script's own usage text | calls the env reading *"the old reading: the .env account (may be an abandoned copy)"* |
-| the same env file | does not set `GOOGLE_OAUTH_CLIENT_ID/SECRET/REFRESH_TOKEN`, which `fromEnv()` requires — **so the environment path cannot run on production at all** |
+| *"navigation to residents does not respond"* | *"It actually worked but was very slow"* |
+| the residents page is fine on iPad and PC | *"even on iPad and pc the page is slow to load"* |
+| (of the `.2` bills) one bill covering two animals | two invoices on one line, *"our agreed path forward"* |
 
-**Since `0404` a shelter's Drive credentials are a row in `shelter_drive_credentials`
-(`drive_account_email`), with `shelters.uses_environment_google` (`0467`) for a shelter with none.** In
-the app the same answer is on **Settings → Google connection**. Production's `lanna` shelter is
-`cooperjaidee09@gmail.com`; the `lannaanimalfoundationbwm` tree is the abandoned copy.
+**Each correction moved where a stream would look.** The second is the clearest: the first reading had
+been written into `#rsslo` as *"a share of this is render time on a slower device"*, which would have
+sent somebody chasing the phone instead of the query.
 
-**The rule, which is edition `6`'s with the hole closed:** a value in an env file is a **claim about
-configuration**, and this product has moved several such settings into the database. Before writing which
-account, host, folder or project anything uses, **run the tool that asks**. If there is none, say you
-could not establish it — do not fall back to the file.
+**So: do not quietly edit the wrong passage out.** Replace it with the correction *and say the old
+reading was wrong*, in the item, naming the dead end it would have caused. A stream that meets only the
+corrected text cannot tell whether the device angle was considered and dismissed or never thought of.
 
-### A `not found` from a connector means "not visible to this account"
+And write the original symptom down beside the correction: `#rsslo` says in capitals that *"the nav
+does not respond"* is the symptom and **nobody is to hunt a dead link**. A page slow enough that a tap
+seems to do nothing is a normal way for this to present on a phone.
 
-A Claude session's **Drive connector is its own Google account** — in December 2026
-`lannaanimalfoundationbwm@gmail.com`, read-only (`owner = 'me'` returns its files; everything reports
-`canEdit: false`). It **cannot see** the shelter's real tree. A `Requested entity was not found` from it
-is evidence about permission, **never about existence**. This round turned one into a capitalised
-conclusion about another account's Drive, in an item.
+## WHEN HE RAISES A CONSEQUENCE, GO AND CHECK IT, THE SAME MINUTE
 
-## THE SECOND FAULT: AN ITEM IS NOT A NOTEBOOK
+On the residents pagination he asked: *"if I have all filters off the export should give me all residents
+not just the page"*. Thirty seconds in the code confirmed it: `src/app/residents/export/route.ts` calls
+**the same `listQuery`** the page calls, so a limit added there would cap the download **with no error
+and no warning**.
 
-One item (`#icnlf`) went from **1,116 characters to 16,420 in a single session** across **eleven appended
-notes**, while its open tasks went from two to four — on an item whose one action Lutan was in the middle
-of completing. He noticed and asked why.
+That is now a hard constraint on the task, with a test demanded rather than an inspection. **He is good
+at spotting the silent failure**, and the pattern is consistent: of the three places that assume the
+whole list is in hand, he went straight to the one where being wrong is invisible and permanent.
 
-`CLAUDE.md` already forbids this (*"One item, one consolidated block. Do not append a sixth dated
-note"*). What this round adds is **why it is worse than untidy**:
+## A DECISION THAT CLOSES AN ITEM NEEDS A HOME THAT IS READ
 
-- **An item is what a person reads at a glance to decide what to do.** Every append changes what that
-  glance returns. Three in one conversation make it useless as a reference.
-- **Retitling a task is indistinguishable from inventing one.** A Cloud-project question that had sat in
-  a task's `detail` since 2026-12-09 was promoted to that task's title; he read it as new work —
-  correctly, because from his side it was new text. Demoted back, he then could not find it at all.
-- **Filing a child does not license growing the parent.** A finding that is not the item's own work is a
-  **new item** or **a clause**, never a new action on an item that is closing.
+He ruled that the file browser is *"purely navigation and read only"*, which closed `#fbrow`. The rule
+was written into the closed item **and**, with his agreement, into `docs/decisions/` — because **nobody
+reads a closed backlog item**, and the risk here is not somebody deciding to add drag and drop. It is
+somebody getting it **by default** from a component library, in a one-line change that looks like
+polish.
 
-**The test before any edit: would Lutan, glancing at this item, see what he saw an hour ago plus exactly
-one change he asked for?** If not, put it in your reply and let him decide.
+**The test for whether a closing decision needs a decision file:** does it constrain work that has not
+started yet? Then the closed item is the wrong home.
 
-## FILING IS THE JOB. ASKING HIM TO FIND AN ITEM IS NOT.
+## WHEN HE CALLS SOMETHING OFF, PARK IT WITH HIS WORDS AND STOP
 
-Having been rightly corrected for creating work, this round over-corrected and asked Lutan whether a
-genuinely untracked, dated, known piece of work should be filed. **He answered: *"You are the backlog
-manager why am I telling you this"*.** The distinction he has drawn consistently:
+`#pgiph` (no artifact opens on his iPhone) was diagnosed to the end this round — supported iOS version,
+same refusal in Safari and Chrome, and `github.com` rendering perfectly on the same phone, which proves
+the viewer's check is over-strict rather than the browser incapable. Then: *"Let's not keep pushing this
+one, my pc and my iPad both work, it's just a nuisance and not worth extra effort."*
 
-- **Do not** invent actions on an item that is closing, or turn a passing observation into a task.
-- **Do** file the real outstanding thing that nothing tracks — that is the whole function.
-
-**If you can state the work, the owner and roughly when, file it.** If you are inventing work to justify
-a note, do not.
-
-## THE PARENT GOES STALE WHILE YOU FILE THE CHILDREN
-
-Four items were filed out of one hour's testing (`#nwsgn`, `#acreq`, `#drvwd`, `#2stnm`) and the item
-that caused the testing (`#sndpt`) was left reading as though nothing had happened. He had to ask.
-
-`CLAUDE.md`'s *"tick what else your work closed"* is usually read as "search for other items you
-finished". **Read it the other way too: when you file children, the parent is the first thing to
-re-read.**
-
-## WHAT WENT RIGHT, BECAUSE IT NARROWS WHERE THE RISK IS
-
-**Everything he asked for directly held up.** The bills work in particular: every one of the 977 general
-bills given a disposition (`#bbase`), 63 suppliers, the converter decisions, the two-upload split, the
-director's address sheet. The Drive question, once the system was actually asked. Every structural check
-passes on every commit.
-
-**Everything done unasked is what cost him.** That is a usable boundary, and the narrower remit offered
-at the end of the round — tick, file and update only what he asks, in his words; anything noticed goes in
-the reply rather than the item — removes the entire category.
-
-## THE CHECKS CANNOT SAVE YOU HERE
-
-`check-backlog-sections|ids|titles|waiting|tasks` passed on **every one of the 116 backlog commits this
-round**, including the ones carrying wrong claims. **They verify structure, never truth.**
-`check-stale-titles.mjs` is a heuristic and always exits 0. **There is no instrument between you and
-Lutan.** Act accordingly.
+The task was set `parked` **with that sentence in it** and an explicit list of what must not be tried
+again. **Do not re-raise it, and do not re-run any of the probes** — the evidence is gathered and
+written down, so sending it to Anthropic later is a five-minute job rather than a fresh investigation.
 
 ## SMALL THINGS THAT COST TIME THIS ROUND
 
-- **Writing backlog prose through `node -e` inside double quotes eats backticks.** Bash runs them as
-  commands and substitutes empty strings: account names, error codes and a table name silently vanished
-  from a committed item. **Write a `.mjs` file in the scratchpad and run that**, and assert the terms
-  survived before committing.
-- **A ticked story must leave `docs/backlog-tasks.json`.** The checker says so by name
-  (*"tick-and-remove: a finished story leaves this file"*).
-- **`blockedBy` numbers shift under you.** Tasks are numbered among the **open** ones, so closing a task
-  on another item renumbers its siblings and breaks a reference written an hour earlier.
-- **Read a refusal before taking the flag it offers.** `BACKLOG_RENAME_ALLOW=1` exists so that a rename is
-  a decision rather than drift; this round's use was legitimate, but the habit of reading first is the
-  point.
+- **The artifact can be updated by another session while you work.** A publish was refused with a 409
+  naming a live version nobody here had made. **Always `get_artifact` first, and on a conflict re-read
+  the live version before replacing it** rather than retrying with your old base.
+- **Do not post the `stream-usage` PR comment from this session.** It is for sizing feature streams; a
+  backlog manager's cumulative figure would tell the planner something false about what a stream costs.
+- **The commit-msg hook wants the id written with its hash.** `fbrow` was refused; `#fbrow` passed.
+- **A docs-only PR skips all four gates by design**, and `gates.mjs` says so in its output. Paste that
+  output into the test plan and write the gates line `n/a` with the reason — do not tick it.
+- **`git show <rev>:<path>` still lies about dotted paths in this shell**, as `CLAUDE.md` says. Nothing
+  new, but it was met again.
