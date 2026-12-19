@@ -4,7 +4,7 @@
 // The browser's request id is the report row's own id (the desexing sign-up's pattern, 0297): a replay hits the primary key
 // (23505) and is answered as done, so it takes no second row.
 
-import { createClient as createSupabaseClient } from "@supabase/supabase-js";
+import { createPublicFormClient } from "@/lib/supabase/public-client";
 import { databaseFailure, runAction, type ActionRefusal, type ActionResult } from "@/lib/action-result";
 import { getT } from "@/lib/i18n/get-t";
 import { cleanPhoto } from "@/lib/animal-reports/photo";
@@ -27,6 +27,10 @@ export async function reportAnAnimal(fields: ReportFields, requestId: string, ph
     const checked = checkReport(fields);
     if (!checked.ok) return refuse(t.animalReport.errors[checked.problem]);
 
+    // No shelter, no report: refused before anything is stored, so a refusal leaves no orphan photo. Never a default shelter.
+    const anon = await createPublicFormClient();
+    if (!anon) return refuse(t.common.somethingWentWrong("animalReport.submit"));
+
     // The optional photo: checked, cleaned of metadata and stored BEFORE the row, so a row never points at nothing.
     // One file per report, named by the report's own id.
     // #nodoc t39: a photo that cannot be cleaned or stored NEVER costs the report (Lutan, 2026-12-19). The report is saved without it and
@@ -41,11 +45,6 @@ export async function reportAnAnimal(fields: ReportFields, requestId: string, ph
       else photo_path = `${requestId}.jpg`;
     }
 
-    const anon = createSupabaseClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-      { auth: { autoRefreshToken: false, persistSession: false } },
-    );
     const { error } = await anon.from("animal_reports").insert({ id: requestId, ...checked.report, photo_path });
     // 23505: the same request id arrived twice at once and the first wrote the row. That is done, not an error.
     if (error && error.code !== "23505") return databaseFailure("animalReport.submit", error, t.common);
