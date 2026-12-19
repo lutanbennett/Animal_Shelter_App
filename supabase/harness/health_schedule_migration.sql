@@ -1,3 +1,4 @@
+-- NOTE (#wrtst t3): mentions shelter scoping but sets no request.jwt.claims with role=anon, so it proves nothing about anon (CLAUDE.md, Database migrations).
 -- Harness for the draft health-schedule migration (supabase/harness/health_schedule_migration.sql.draft). Sends no JWT claims, so proves the calculation and the rows only, not shelter scoping.
 begin;
 -- consumer: src/lib/permissions/catalogue.ts, src/lib/permissions/cards.ts, src/lib/permissions/routes.ts

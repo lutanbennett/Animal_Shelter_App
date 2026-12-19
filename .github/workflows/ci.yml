@@ -539,3 +539,25 @@ jobs:
             exit 0
           fi
           node scripts/check-public-views.mjs
+
+  # Every SQL harness in supabase/harness/ against the test database, each in its own
+  # begin...rollback (scripts/run-harnesses.mjs; the money logic in save_bill lives here).
+  # Needs the repository secret TEST_SUPABASE_ACCESS_TOKEN (a Supabase access token that can
+  # reach the test project) plus TEST_SUPABASE_URL; without them the job warns and passes
+  # having checked nothing, saying so, as public-views does. Known-stale harnesses are named
+  # with a reason in supabase/harness/STALE.json.
+  sql-harnesses:
+    needs: changes
+    if: needs.changes.outputs.docs-only != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.TEST_SUPABASE_URL }}
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.TEST_SUPABASE_ACCESS_TOKEN }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - name: Run the SQL harnesses
+        run: node scripts/run-harnesses.mjs

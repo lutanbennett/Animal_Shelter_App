@@ -1,3 +1,4 @@
+-- NOTE (#wrtst t3): mentions shelter scoping but sets no request.jwt.claims with role=anon, so it proves nothing about anon (CLAUDE.md, Database migrations).
 -- #h3ro9 (0432): a definer setter writes the request's shelter only. Rolls back.
 -- Run: node scripts/run-harness.mjs supabase/harness/hero_photo_scope.sql   (passes by raising 'HARNESS OK hero scope')
 begin;

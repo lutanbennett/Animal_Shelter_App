@@ -2936,9 +2936,9 @@
   {
    "id": "t3",
    "text": "Run the database harnesses on every build, not once at apply time - the money logic lives in save_bill now",
-   "state": "buildable",
    "since": "2026-12-16",
-   "detail": "THE MECHANISM ALREADY EXISTS AND IS WASTED: migrations carry begin/rollback harnesses with raise exception assertions (CLAUDE.md describes them, 0543 has one), but they run ONCE when the migration is applied and never again, so a later change that breaks a money rule is caught by nothing. The money logic is in save_bill and its relatives (0527, 0543) - the negative-line rule, the deposit settle, the VAT reconciliation - and none of it is exercised by the test gate. Decide whether they run against dev in the gates or only in CI, and note that they need a database, so this is the one of the four that is not free to run. A harness claiming anything about shelter scoping must set request.jwt.claims with role=anon or say in its own comment that it proves nothing about anon."
+   "detail": "THE MECHANISM ALREADY EXISTS AND IS WASTED: migrations carry begin/rollback harnesses with raise exception assertions (CLAUDE.md describes them, 0543 has one), but they run ONCE when the migration is applied and never again, so a later change that breaks a money rule is caught by nothing. The money logic is in save_bill and its relatives (0527, 0543) - the negative-line rule, the deposit settle, the VAT reconciliation - and none of it is exercised by the test gate. Decide whether they run against dev in the gates or only in CI, and note that they need a database, so this is the one of the four that is not free to run. A harness claiming anything about shelter scoping must set request.jwt.claims with role=anon or say in its own comment that it proves nothing about anon.",
+   "done": "2026-12-19"
   },
   {
    "id": "t4",
@@ -2946,6 +2946,20 @@
    "state": "buildable",
    "since": "2026-12-16",
    "detail": "THE TOOLING IS ALREADY IN THE REPO AND NEEDS NO INSTALL: playwright-core is in node_modules and scripts/lib/driven-session.mjs loads a signed-in session into headless Chrome (docs/decisions/2026-11-21-driving-a-browser-proof.md). A handful of driven paths catch the class of fault no unit test sees - the button that is drawn but whose action is refused, the form that saves nothing, the page that renders empty because the shelter header was not sent. KEEP IT TO THREE OR FOUR: a browser suite that grows becomes the slowest and flakiest thing in the build and then gets switched off, which is worse than never having had it. Prove each by saving, reloading and reading the value back, not by the page loading."
+  },
+  {
+   "id": "t5",
+   "text": "Add the repository secret TEST_SUPABASE_ACCESS_TOKEN (a Supabase access token that can reach the test project) so the sql-harnesses CI job runs instead of warning",
+   "state": "lutan",
+   "since": "2026-12-19",
+   "detail": "Settings > Secrets and variables > Actions. The job skips with a warning until it exists. TEST_SUPABASE_URL already exists."
+  },
+  {
+   "id": "t6",
+   "text": "Diagnose the 14 harnesses in supabase/harness/STALE.json marked UNDIAGNOSED (some touch money: 0520, 0523, 0526) and restate or retire each; the other 33 listed are stale or report-only",
+   "state": "buildable",
+   "since": "2026-12-19",
+   "detail": "Each is stale or a real fault; not told apart in #wrtst t3. Remove an entry from STALE.json when its harness passes."
   }
  ],
  "ostry": [
