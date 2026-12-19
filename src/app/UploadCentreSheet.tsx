@@ -287,7 +287,7 @@ export function UploadCentreSheet({
               >
                 <label className="flex flex-col gap-1">
                   {u.chooseFile}
-                  <PhotoStorageNotice holds={holding} file={holding && !types.some((k) => BILL_TYPES.includes(k))} />
+                  <PhotoStorageNotice holds={holding} file={holding && types.some((k) => !BILL_TYPES.includes(k))} />
                   <input disabled={!canAdd} ref={input} type="file" multiple accept="image/*,application/pdf" onChange={(e) => {
                       const picked = Array.from(e.target.files ?? []);
                       setFiles(picked);

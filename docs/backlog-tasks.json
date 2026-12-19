@@ -3139,10 +3139,8 @@
  "hldrs": [
   {
    "id": "t1",
-   "state": "buildable",
-   "since": "2026-12-19",
    "text": "Hold a photo added through the four doors that still grey out: the medical photo route, the shelter photo route, Add photos, and the Upload Centre",
-   "detail": "Named by PR #2549: /api/medical/residents/[id]/photos, /api/photos/shelter/[id], photos/add and UploadCentreSheet. The shape to reuse is in docs/decisions/2026-12-19-holding-photos.md."
+   "done": "2026-12-20"
   },
   {
    "id": "t2",
@@ -3150,6 +3148,13 @@
    "since": "2026-12-19",
    "text": "Let the New blood test, New procedure and New job forms take a file while Drive is disconnected",
    "detail": "Not a one-line change: the shared upload hook (DeferredUploads) serves many forms whose routes cannot hold. Nothing is lost today: save the record, then add the file from its tab, which does hold."
+  },
+  {
+   "id": "t3",
+   "state": "buildable",
+   "since": "2026-12-20",
+   "text": "Hold a photo that has no resident (a place, or saved for later) while Drive is disconnected",
+   "detail": "Add photos and /api/photos/pending stay greyed for these with a sentence saying why. No holding type covers a photo with no resident, so holding them needs a migration to admit a new owner type; it is not in this batch."
   }
  ],
  "fmspl": [
