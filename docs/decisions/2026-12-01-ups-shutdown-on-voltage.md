@@ -2,6 +2,47 @@
 
 **2026-12-01. Backlog `#upsdn`.** `scripts/pi/ups-shutdown.mjs`, `scripts/pi/ups-shutdown.service`.
 
+## CORRECTION, 2026-12-19: the hold-up figure below was wrong, and it alarmed the person who bought the UPS
+
+**This file's `UPS_SHUTDOWN_MINUTES` row said the hold-up was "about two hours", measured.** It was
+quoted back to Lutan on 2026-12-19 and read — reasonably — as a statement that his UPS runs for
+ninety minutes and then gives up. **It is not.** The 90 is a software timer in a watcher that
+**is not installed on the Pi**; it would power the machine off after 90 minutes on battery *however
+full the battery was*, which is exactly why Lutan declined to install it on 2026-12-01.
+
+### What the runtime actually is
+
+Three figures exist and they do not agree. **No one of them is to be quoted on its own.**
+
+| Figure | Where it comes from | What it rests on |
+|---|---|---|
+| **2.5–3 hours** | The unit's own readings: `battery.voltage.nominal: 24` and 27.4 V on float mean **two 12 V batteries in series**, the ~216 Wh class — not the single-battery version some 1500 VA units ship. At the ~40 W the sizing assumed. | **The firmest of the three**, because the battery count is *read*, not guessed. |
+| **~2.4 hours** | The 1 December cut: 100 to about 58 in one hour. | The charge gauge, which this very file shows to be untrustworthy. |
+| **~20 hours** | Lutan's own earlier run: 2 hours of continuous load for 10% consumed. | The same untrustworthy gauge. |
+
+The first two agree with each other; the third is the outlier by about eight times, and the capacity
+arithmetic does not support it. **So the correction is NOT "two hours is wrong, it is many hours"** —
+`#gvnrr` says that, and it rests on the outlier alone.
+
+**What is actually proven:** two real cuts, 59 minutes (1 Dec) and 38 minutes (13 Dec), **both ended
+by the mains returning**, so neither came near the limit. Voltage went 25.4 V at transfer to 25.0 V
+after 59 minutes, against a flat point near 21.0 V. **Nobody has ever run this battery down.**
+
+**The one measurement that would settle it has never been taken:** the real protected draw in watts.
+The 40 W above is the sizing assumption, not a reading.
+
+### What is NOT changed here, and why
+
+- **`UPS_SHUTDOWN_MINUTES` stays at 90.** It was derived from the figure above and it would power off
+  a healthy Pi — but **the whole trigger question is parked by Lutan, 2026-12-19** (*"Yes park the
+  trigger question, it's not urgent"*), and the watcher is not installed, so changing a default here
+  would pre-empt a decision that is his and is deliberately open. The number is flagged, not moved.
+- **Nothing about the voltage-over-charge design changes.** The reasoning below stands; only the
+  hold-up figure and what was built on it are corrected.
+
+**Nothing here says the UPS was the wrong purchase.** It is the two-battery class that was
+specified, confirmed from its own readings.
+
 ## The measurement that forced this
 
 Lutan pulled the mains on 2026-12-01 at 12:33 and put it back at 13:32, with the Pi, the network
@@ -62,7 +103,7 @@ mechanisms with different triggers is the right shape for something that gets on
 
 | Setting | Default | Where it came from |
 |---|---|---|
-| `UPS_SHUTDOWN_MINUTES` | 90 | **Measured.** Hold-up was about two hours (42% of the pack per hour at this load), so 90 minutes leaves roughly half an hour for a battery that is older or started part-charged |
+| `UPS_SHUTDOWN_MINUTES` | 90 | **WRONG AS ORIGINALLY WRITTEN — see the correction at the top of this file.** It said: *"Measured. Hold-up was about two hours (42% of the pack per hour at this load), so 90 minutes leaves roughly half an hour."* The two hours came off the charge gauge this file shows to be untrustworthy, and the on-paper figure from the confirmed two-battery pack is 2.5–3 hours. **The 90 is unchanged because the trigger question is parked**, not because it is justified |
 | `UPS_WARN_MINUTES` | 60 | The hour that was actually driven on 2026-12-01, which the Pi survived with room to spare |
 | `UPS_SHUTDOWN_VOLTS` | 23.5 | **NOT MEASURED. A conservative default from the chemistry, not from this battery.** Sealed lead-acid is flat at 1.75 V/cell, so 21.0 V across twelve cells; 23.5 keeps clear of that while sitting well below the 25.0 V seen after an hour, so a short cut cannot trigger it |
 | `UPS_WARN_VOLTS` | 24.3 | Between the two, so the log says something before it acts |
@@ -126,4 +167,5 @@ Also recorded from the same session, unfixed: `/etc/nut/upsmon.conf` line 8 was 
   left alone here on purpose: changing what the tile calls amber is a separate change with its own
   release note, and this one is about not losing the machine.
 - `docs/decisions/2026-11-29-ups-alert-mail.md` — the mail that goes out when the tile turns.
-- `#gvnrr` — the battery itself, and the open question of whether two hours is enough.
+- `#gvnrr` — the battery itself. **Closed by Lutan on 2026-12-02** (*"the current state is fine and no extra battery capacity is wanted"*). Its claim that the hold-up is **many hours** rests on the ~20-hour outlier above and should not be quoted either.
+- `#upsgp` — whether the Pi shuts down safely at all. **Its trigger question is parked by Lutan, 2026-12-19.**

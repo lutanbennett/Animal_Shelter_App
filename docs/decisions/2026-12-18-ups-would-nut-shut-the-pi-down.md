@@ -21,4 +21,6 @@
 
 ## Verdict
 
-**The Pi is not shown to be protected.** Nothing in the journal or the readings proves LB is honest, and the mechanism ties it to the reading known to be about 35 points optimistic. `#upsgp` stays open; **t1 is ticked, and t2 is unblocked and rewritten as his three options.** `#upsdn`'s ruling is not reopened.
+**The Pi is not shown to be protected.** Nothing in the journal or the readings proves LB is honest, and the mechanism ties it to a reading shown to be untrustworthy.
+
+> **CORRECTION, 2026-12-19.** This paragraph said the reading was *"about 35 points optimistic"*. **Do not read that as a correctable offset** — it is not a steady error you can cancel by moving a threshold, and `2026-12-01-ups-shutdown-on-voltage.md` rejects exactly that fix: *"raising a threshold rescales a number that is wrong by an unknown, load-dependent amount. It would look like a fix and would not be one."* On 2026-12-19 that phrasing was used to recommend setting `battery.charge.low` near 50, which contradicted this repository's own decision. What the 1 December log shows is a number that **tracks load, not the pack**: 95 while on battery, 40 twenty seconds later with the mains back, then 40–49–52–55–58 over four minutes. The "58" is only the same estimator settling unloaded. See that file's correction at its top for the runtime figures. `#upsgp` stays open; **t1 is ticked, and t2 is unblocked and rewritten as his three options.** `#upsdn`'s ruling is not reopened.
