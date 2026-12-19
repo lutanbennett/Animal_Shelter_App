@@ -8,7 +8,6 @@ import { ActionButton } from "@/components/ActionButton";
 import { ACTION_ICONS } from "@/components/hub-icons";
 import { uploadAttachmentFile } from "@/components/AttachmentUploader";
 import { useConfirm } from "@/components/ConfirmProvider";
-import { DateInput } from "@/components/DateInput";
 import { PhotoViewer } from "@/components/PhotoViewer";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { driveImageUrl } from "@/lib/google/drive-client";
@@ -26,14 +25,12 @@ export type ReportPage = { id: string; driveFileId: string; name: string; isPdf:
 export function ReportSection({
   visitId,
   pages,
-  defaultDate,
   canEdit,
   prescribeHref,
   waiting = 0,
 }: {
   visitId: string;
   pages: ReportPage[];
-  defaultDate: string;
   canEdit: boolean;
   /** Set only for a login that may add a prescription to a living resident; the page id is appended. */
   prescribeHref?: string;
@@ -51,7 +48,6 @@ export function ReportSection({
   const [error, setError] = useState<string | null>(null);
   const [held, setHeld] = useState(0);
   const canAdd = storage.usable || storage.holding;
-  const [date, setDate] = useState(defaultDate);
   const [note, setNote] = useState("");
   const [viewing, setViewing] = useState<number | null>(null);
   const [, startTransition] = useTransition();
@@ -65,7 +61,7 @@ export function ReportSection({
     setError(null);
     setHeld(0);
     let kept = 0;
-    const q = new URLSearchParams({ date });
+    const q = new URLSearchParams();
     if (note.trim()) q.set("note", note.trim());
     for (const file of files) {
       const result = await uploadAttachmentFile(t, `/api/clinic-visits/${visitId}/report?${q}`, file, () => {});
@@ -141,10 +137,6 @@ export function ReportSection({
       )}
       {canEdit && (
         <div className="flex max-w-md flex-col gap-2">
-          <label className="flex flex-col gap-1 text-sm">
-            <span className="text-muted">{r.dateLabel}</span>
-            <DateInput value={date} onChange={(e) => setDate(e.target.value)} className="min-h-11 rounded border border-border bg-surface px-2" />
-          </label>
           <label className="flex flex-col gap-1 text-sm">
             <span className="text-muted">{r.noteLabel}</span>
             <input type="text" value={note} maxLength={500} onChange={(e) => setNote(e.target.value)} className="min-h-11 rounded border border-border bg-surface px-2" />

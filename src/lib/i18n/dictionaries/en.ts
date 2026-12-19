@@ -6985,7 +6985,6 @@ const en = {
         add: "Add report",
         addAnother: "Add another page",
         none: "No report yet.",
-        dateLabel: "Report date",
         noteLabel: "Short note (optional)",
         alt: "Doctor's report",
         remove: "Remove",
