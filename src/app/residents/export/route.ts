@@ -2,7 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/get-t";
 import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
-import { inListOrder, listQuery, resolveListView } from "@/lib/residents/list-view";
+import { listAllRows, resolveListView } from "@/lib/residents/list-view";
 import {
   buildResidentsCsv,
   exportFilename,
@@ -38,12 +38,13 @@ export async function GET(request: Request) {
   const view = await resolveListView(supabase, params);
   const ticked = parseTickedIds(params.ids);
 
-  const { data, error } = await listQuery(supabase, view, ticked).returns<ResidentRow[]>();
-  if (error) {
-    return new Response(`Could not build the file: ${error.message}`, { status: 500 });
+  // EVERY matching resident, never one page: the page's limit lives on the page's own call (see list-view.ts), not in the shared query.
+  let rows: ExportRow[];
+  try {
+    rows = await listAllRows<ResidentRow>(supabase, view, ticked);
+  } catch (e) {
+    return new Response(`Could not build the file: ${e instanceof Error ? e.message : String(e)}`, { status: 500 });
   }
-
-  const rows: ExportRow[] = inListOrder(view, data ?? []);
 
   const csv = await buildResidentsCsv(supabase, rows, exportScope(perms));
   const filename = exportFilename({ ...view.filters, showAll: view.showAll, noChip: view.noChip }, ticked.length);

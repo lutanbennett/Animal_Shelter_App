@@ -76,6 +76,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  "The Residents list now shows 50 residents at a time, with Previous and Next at the bottom and a count of the whole list at the top, so it opens quickly however many animals there are. Sorting by Zone, Enclosure or Location puts the whole list in order, not just the page you are on, and the spreadsheet download still contains every resident that matches. Ticks are cleared when you change page.",
 ];
 
 /** Newest first. */

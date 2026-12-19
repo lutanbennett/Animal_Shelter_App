@@ -6,6 +6,7 @@ import { byShelterOrder, enclosuresInShelterOrder } from "@/lib/enclosures/order
 import { OFFSITE, parseZoneIds, readZonePick, zoneIdsOf } from "@/lib/enclosures/place";
 import { DECEASED, NOT_DECEASED, UNASSIGNED } from "@/lib/residents/status";
 import { DB_ORDER, parseSort, sortByPlace } from "@/lib/residents/sort";
+import { PAGE_SIZE, readAllRows } from "@/lib/residents/paging";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
@@ -216,27 +217,6 @@ export function listSource() {
 }
 
 /**
- * The residents the list shows for a view: the list's source, by name, deceased left out unless
- * Show all is on, every filter applied; `ids`, when given, narrows that to the ticked rows. The
- * caller adds `.returns<…>()`.
- */
-export function listQuery(supabase: Supabase, view: ListView, ids: string[] = []) {
-  const source = listSource();
-  let query = supabase
-    .from(source.table as "resident_list_view")
-    .select(source.columns)
-    .order(DB_ORDER[view.sort.key] ?? "name", { ascending: view.sort.dir === "asc" });
-  // Ties, and the columns the database cannot rank, fall back to name.
-  if (view.sort.key !== "name") query = query.order("name");
-  // The Deceased chip asks for the dead; stripping them here would leave it showing nothing.
-  if (!view.showAll && view.filters.status !== DECEASED) {
-    query = query.or(NOT_DECEASED);
-  }
-  const filtered = applyFilters(query, view.filters);
-  return ids.length ? filtered.in(source.idColumn, ids) : filtered;
-}
-
-/**
  * The rows `listQuery` returned, put in the order the URL asks for. A no-op for the columns the
  * database already ordered; Zone, Enclosure and Location are ranked here. The page and the download both
  * call it, which is what keeps the file in the order on screen.
@@ -258,3 +238,74 @@ export function residentsListHref(raw: string | string[] | undefined): string {
   if (!qs || qs.length > 500 || /[\u0000-\u001f\s#]/.test(qs)) return "/residents";
   return `/residents?${qs}`;
 }
+
+/**
+ * The residents the list shows for a view: the list's source, by name, deceased left out unless
+ * Show all is on, every filter applied; `ids`, when given, narrows that to the ticked rows. The
+ * caller adds `.returns<…>()`. It NEVER carries a limit or range: the download shares it and must
+ * get every resident. The page puts its own range on its own call (listPage); the download pages round the
+ * API's row ceiling (listAllRows).
+ */
+export function listQuery(supabase: Supabase, view: ListView, ids: string[] = [], columns: string = listSource().columns, count = false) {
+  const source = listSource();
+  let query = supabase
+    .from(source.table as "resident_list_view")
+    .select(columns, count ? { count: "exact" } : undefined)
+    .order(DB_ORDER[view.sort.key] ?? "name", { ascending: view.sort.dir === "asc" });
+  // Ties, and the columns the database cannot rank, fall back to name.
+  if (view.sort.key !== "name") query = query.order("name");
+  // A unique last key, so a resident cannot repeat or vanish across two pages (or two requests).
+  query = query.order(source.idColumn);
+  // The Deceased chip asks for the dead; stripping them here would leave it showing nothing.
+  if (!view.showAll && view.filters.status !== DECEASED) {
+    query = query.or(NOT_DECEASED);
+  }
+  const filtered = applyFilters(query, view.filters);
+  return ids.length ? filtered.in(source.idColumn, ids) : filtered;
+}
+
+/** Every resident the view matches, in list order, however many there are: the download's read. */
+export async function listAllRows<T extends PlaceRow>(supabase: Supabase, view: ListView, ids: string[] = []): Promise<T[]> {
+  const rows = await readAllRows<T>((from, to) => listQuery(supabase, view, ids).range(from, to));
+  return inListOrder(view, rows);
+}
+
+type PlaceRow = { name: string; enclosure_id: string | null; zone_id: string | null; zone_name: string | null; current_status: string | null };
+const PLACE_COLUMNS = "resident_id, name, enclosure_id, zone_id, zone_name, current_status";
+
+/**
+ * One page of the list, in list order, and how many residents the whole list holds. A sort the database does is
+ * ranged in the query. Zone, Enclosure and Location are ranked here, so every matching resident's id and place is
+ * read first, ranked, cut to the page, and only those rows are then read in full: the order is decided over the whole list.
+ */
+export async function listPage<T extends PlaceRow & { resident_id: string }>(
+  supabase: Supabase,
+  view: ListView,
+  page: number,
+): Promise<{ rows: T[]; total: number; error: { message: string } | null }> {
+  const from = (page - 1) * PAGE_SIZE;
+  const to = from + PAGE_SIZE - 1;
+  if (DB_ORDER[view.sort.key]) {
+    const res = await listQuery(supabase, view, [], listSource().columns, true).range(from, to).returns<T[]>();
+    if (res.error && res.error.code === "PGRST103") {
+      // A page past the end: the count still tells the caller where the list ends.
+      const head = await listQuery(supabase, view, [], listSource().columns, true).range(0, 0).returns<T[]>();
+      return { rows: [], total: head.count ?? 0, error: head.error };
+    }
+    return { rows: res.data ?? [], total: res.count ?? 0, error: res.error };
+  }
+  try {
+    const slim = await readAllRows<T>((a, b) => listQuery(supabase, view, [], PLACE_COLUMNS).range(a, b));
+    const ranked = sortByPlace(slim, view.sort, view.ranks);
+    const ids = ranked.slice(from, to + 1).map((row) => row.resident_id);
+    if (!ids.length) return { rows: [], total: ranked.length, error: null };
+    const full = await listQuery(supabase, view, ids).returns<T[]>();
+    if (full.error) return { rows: [], total: ranked.length, error: full.error };
+    const byId = new Map((full.data ?? []).map((row) => [row.resident_id, row]));
+    return { rows: ids.flatMap((id) => byId.get(id) ?? []), total: ranked.length, error: null };
+  } catch (e) {
+    return { rows: [], total: 0, error: { message: e instanceof Error ? e.message : String(e) } };
+  }
+}
+
+
