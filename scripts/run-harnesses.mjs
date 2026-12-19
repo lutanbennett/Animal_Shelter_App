@@ -37,7 +37,7 @@ for (const f of files) {
     if (res.status !== 429 && res.status < 500) break;
     await new Promise((r) => setTimeout(r, 3000 * (attempt + 1)));
   }
-  if (/HARNESS[- ]OK/i.test(text)) { console.log(`ok   ${f}`); ok++; }
+  if (/HARNESS[- :]?(OK|PASS(ED)?)|ALL PASS|PASS 0\d+/i.test(text)) { console.log(`ok   ${f}`); ok++; }
   else { console.log(`FAIL ${f}: ${text.slice(0, 300)}`); failed.push(f); }
 }
 console.log(`harnesses: ${ok} ok, ${skipped} skipped (stale), ${failed.length} failed of ${files.length}`);

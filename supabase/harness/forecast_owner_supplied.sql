@@ -1,3 +1,4 @@
+-- NOTE (#wrtst t3): mentions shelter scoping but sets no request.jwt.claims with role=anon, so it proves nothing about anon (CLAUDE.md, Database migrations).
 -- #rxcap t8 (0560): an owner-supplied course is left out of both forecasts; an ordinary one (null or false) is counted.
 -- Run: node scripts/run-harness.mjs supabase/harness/forecast_owner_supplied.sql
 --      (passes by raising 'HARNESS OK forecast owner supplied'). Runs as a trusted caller, so it proves the

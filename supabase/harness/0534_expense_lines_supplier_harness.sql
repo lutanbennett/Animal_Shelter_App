@@ -1,3 +1,4 @@
+-- NOTE (#wrtst t3): mentions shelter scoping but sets no request.jwt.claims with role=anon, so it proves nothing about anon (CLAUDE.md, Database migrations).
 -- #bdsln step 7 (0534): one row per bill line with its supplier, month-only lines included, scoped by card. Rolls back.
 -- Run: node scripts/run-harness.mjs supabase/harness/0534_expense_lines_supplier_harness.sql   (passes by raising 'HARNESS OK bdsln7')
 begin;

@@ -1,3 +1,4 @@
+-- NOTE (#wrtst t3): mentions shelter scoping but sets no request.jwt.claims with role=anon, so it proves nothing about anon (CLAUDE.md, Database migrations).
 -- Harness for 0489 blood_test_next_due and a reading of the two unread immunisation views.
 -- Sends no JWT claims, so is_trusted_caller() is true: this proves the CALCULATION only, nothing about
 -- anon or shelter scoping. Ends in rollback; success is the exception message.

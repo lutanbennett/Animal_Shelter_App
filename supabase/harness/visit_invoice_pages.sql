@@ -1,3 +1,4 @@
+-- NOTE (#wrtst t3): mentions shelter scoping but sets no request.jwt.claims with role=anon, so it proves nothing about anon (CLAUDE.md, Database migrations).
 -- #bphfl t7 (0540): a login holding only medical.visits reads the invoice pages of a bill naming a visit, and nothing else.
 -- Run: node scripts/run-harness.mjs supabase/harness/visit_invoice_pages.sql   (passes by raising 'HARNESS OK visit invoice pages')
 -- request.jwt.claims is set with role=authenticated on every probe, so is_trusted_caller() is false and the shelter scope applies.
