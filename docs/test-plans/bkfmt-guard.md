@@ -11,7 +11,7 @@
 | PR | see PR |
 | Tested by / date | Claude, 2026-12-19 |
 | Carries a migration? | no |
-| Tested at SHA | SHAHERE |
+| Tested at SHA | 20ab37dbf |
 
 ## 1. Scope and risk
 
@@ -26,7 +26,11 @@
 - [x] `node scripts/gates.mjs`
 
 ```
-GATESHERE
+=== gates: typecheck exited 0 after 10s
+=== gates: lint exited 0 after 90s
+=== gates: test exited 0 after 70s
+=== gates: build exited 0 after 155s
+gates: typecheck=0 lint=0 test=0 build=0
 ```
 
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
