@@ -391,23 +391,43 @@
   },
   {
    "id": "t8",
-   "state": "lutan",
-   "text": "Move the off-site dump to Cloudflare R2 (Lutan chose it 2026-12-18; the upload is built and runs beside Drive). Create the R2 bucket, its 13-day lock and a token limited to it, put the four BACKUP_R2_* values on the Pi, then restore one dump fetched from R2",
+   "text": "Move the off-site dump to Cloudflare R2 (Lutan chose it 2026-12-18). Bucket, token and the four BACKUP_R2_* values on the Pi - DONE 2026-12-19",
    "since": "2026-12-18",
-   "detail": "MEASURED 2026-12-19, and it is PART DONE. The Cloudflare side is real: check-backup-reach.mjs --env production answers \"R2 bucket cooperjaidee-backup: 1 production dump\", so the bucket, the token and the upload path all work, and the four BACKUP_R2_* values are in the MAIN CHECKOUT's .env.deploy.production (Lutan added them 2026-12-18). WHAT IS LEFT, AND WHY IT IS NOT DONE: the nightly job runs ON THE PI, which keeps its OWN copy of .env.deploy.production - that copy holds none of the four, and the Pi's backup log for the 2026-12-18T2000Z run says in terms \"BACKUP_R2_* is not set; Drive is the only off-site copy.\" The one dump in the bucket is a 2026-12-18T0147Z upload from the PC, not a nightly one. SO: (a) copy the four lines into /home/lutan/Animal_Shelter_App/.env.deploy.production on the Pi, (b) let one nightly run land in R2, (c) restore a dump fetched from R2. Do not read the PC's env file and call this done - the two files are separate and only the Pi's drives the nightly job. The 13-day lock was not measured."
+   "detail": "WHAT WAS PROVEN, 2026-12-19. The bucket and token are real: check-backup-reach.mjs --env production answers \"R2 bucket cooperjaidee-backup: 1 production dump\". Lutan put the four BACKUP_R2_* values in the MAIN CHECKOUT's .env.deploy.production on 2026-12-18; the Pi keeps its OWN copy of that file and did not have them, which is why the 2026-12-18T2000Z run logged \"BACKUP_R2_* is not set; Drive is the only off-site copy.\" The four lines were copied to /home/lutan/Animal_Shelter_App/.env.deploy.production on 2026-12-19 (previous file kept as .bak-2026-12-19-before-r2), the four lines now hash identically on both machines, and the reach check RUN ON THE PI passes against the bucket. THE TRAP, FOR WHOEVER READS THIS NEXT: there are two copies of .env.deploy.production, one here and one on the Pi, and only the Pi's drives the nightly job - reading the PC's file proves nothing about the backup.",
+   "done": "2026-12-19"
   },
   {
    "id": "t9",
    "state": "buildable",
    "text": "Once a dump from R2 has restored: remove the Drive upload, and move the status tile's off-Pi look and check-backup-folder.mjs with it",
    "since": "2026-12-18",
-   "blockedBy": "wsadd.t8"
+   "blockedBy": "wsadd.t12"
   },
   {
    "id": "t10",
    "text": "Relax the three Drive-and-AI rules and the drive-ai-boundary check to match t6's answer: a model may read a shelter's stored files from that shelter's own Drive. Keep anything the Google texts do require (the access path for AI-driven calls, item 1; the closed-shelter retention of t5). LUTAN, 2026-12-18: for reading many documents he would point the model at the Pi's mirror, so the mirror ban must not be kept by default; keep it only if the Google texts require it (the mirror's data came through the Drive API), and say which clause. DONE by #2515 (docs/decisions/2026-12-18-drive-ai-rules-relaxed.md).",
    "since": "2026-12-18",
    "done": "2026-12-18"
+  },
+  {
+   "id": "t11",
+   "state": "event",
+   "text": "Confirm tonight's nightly dump actually lands in R2 (the first run with the keys on the Pi): the Pi's backup log must no longer say \"BACKUP_R2_* is not set\", and check-backup-reach.mjs must report a dump dated 2026-12-19T2000Z or later",
+   "since": "2026-12-19",
+   "detail": "The nightly job runs at 03:00 Thailand time, so the first run that can use the keys is 2026-12-19T2000Z. Until then the only dump in the bucket is the 2026-12-18T0147Z upload made by hand from the PC, which proves the token and NOT the job."
+  },
+  {
+   "id": "t12",
+   "state": "buildable",
+   "text": "Restore one dump FETCHED FROM R2 (scripts/fetch-backup.mjs), which is the proof the off-site copy is usable and the thing t9 waits on",
+   "since": "2026-12-19",
+   "blockedBy": "wsadd.t11"
+  },
+  {
+   "id": "t13",
+   "state": "buildable",
+   "text": "Confirm the bucket's 13-day lock exists - it was asked for in the original t8 and has NEVER been measured. Read it first; if it is not there, setting it is Lutan's hands in the Cloudflare dashboard and this becomes his",
+   "since": "2026-12-19"
   }
  ],
  "mulng": [
