@@ -452,7 +452,7 @@ never a figure.
 |---|---|
 | Floor, before any work | **~110.0–111.4k, measured 2026-12-19 (sixteen streams; 104.1–112.9k the day before; ~87.2–91.6k on 2026-11-21)** — exact repeats recur across days, briefs, dials, schema and app work: record the range and the repeats, **offer no cause**; re-measure, never carry forward |
 | **Ordinary well-briefed stream — the default** | **146–175k** |
-| Quick win (1–3 files, answer already on the item) | 150–200k (2026-12-19: 5 of 6 overran 143–170k in handover 799, the next five ran 158–174k) |
+| Quick win (1–3 files, answer already on the item) | 180–230k (2026-12-19: raised from 150–200k; five readings ran 187–230k, four of them over) |
 | Routing into surfaces that already exist | 120–165k |
 | Schema PR, single file | 140–155k |
 | Schema PR, nothing left to discover (`src/` forbidden, columns handed over) | 143–165k (raised 2026-11-18, see reference.md) |
