@@ -22,7 +22,7 @@ type Row = {
   amount: number | string | null;
   covers_month: string | null;
   position: number;
-  bills: { bill_date: string | null; bill_period: string | null; date_precision: string; note: string | null };
+  bills: { invoice_number: string | null; bill_date: string | null; bill_period: string | null; date_precision: string; note: string | null };
 };
 
 export async function GET(request: Request) {
@@ -41,7 +41,7 @@ export async function GET(request: Request) {
       allRows<Row>((from, to) => {
         let q = supabase
           .from("bill_lines")
-          .select("id, kind_id, description, amount, covers_month, position, bills!bill_lines_bill_fkey!inner(bill_date, bill_period, date_precision, note)")
+          .select("id, kind_id, description, amount, covers_month, position, bills!bill_lines_bill_fkey!inner(invoice_number, bill_date, bill_period, date_precision, note)")
           .is("bills.voided_at", null);
         if (asked === "utilities") q = q.not("covers_month", "is", null);
         return q.order("bill_id").order("position").order("id").range(from, to);
@@ -68,9 +68,10 @@ export async function GET(request: Request) {
         amount: r.amount == null ? null : Number(r.amount),
         notInTotal: null,
         note: r.description ?? b.note ?? "",
+        invoiceNumber: b.invoice_number,
       };
     });
-    return csvResponse(billsCsv(lines), `${asked}-${todayIso()}.csv`);
+    return csvResponse(billsCsv(lines, { withInvoice: true }), `${asked}-${todayIso()}.csv`);
   } catch (error) {
     return new Response(`Could not build the file: ${(error as Error).message}`, { status: 500 });
   }
