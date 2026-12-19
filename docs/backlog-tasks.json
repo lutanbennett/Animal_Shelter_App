@@ -373,10 +373,9 @@
   },
   {
    "id": "t5",
-   "state": "decision",
-   "by": "lutan",
-   "text": "Decide whether the Pi mirror may keep a closed shelter's Drive copy, once the policies are read. Answer in one word: \"delete\" (recommended: remove a closed shelter's mirror folder 30 days after it closes, once its export is collected; APIs ToS 8(b) requires deleting cached content on termination), \"keep\" (as now, accepting that risk) or \"request\" (delete only when the shelter asks). The Drive documents approve local backup of users' files and say nothing on retention",
-   "since": "2026-12-10"
+   "text": "May the Pi mirror keep a closed shelter's Drive copy - ANSWERED 2026-12-19: keep 30 days, then delete",
+   "done": "2026-12-19",
+   "detail": "LUTAN, 2026-12-19: \"keep for 30 days\", which is the recommended option: a closed shelter's mirror folder is removed 30 days after it closes, once its export has been collected. Not \"keep\" and not \"on request\". WHY: Google APIs ToS 8(b) requires cached content to be deleted on termination; the Drive documents approve local backup of users' files and say nothing about retention, so the 30 days is our own grace period for collecting the export, not something the terms grant. BUILD NOTE: the clock starts when the shelter CLOSES, not when the export is collected, and the export being uncollected is not a reason to keep the folder past 30 days - otherwise \"30 days\" becomes indefinite the first time nobody collects."
   },
   {
    "id": "t6",
@@ -2637,7 +2636,7 @@
    "by": "lutan",
    "since": "2026-12-18",
    "text": "Pick one: tune NUT, install the watcher with its minute backstop off, or accept the risk (t1: the Pi is not shown to be protected)",
-   "detail": "t1 FOUND (docs/decisions/2026-12-18-ups-would-nut-shut-the-pi-down.md): LB is a flag from the UPS itself, set from the same charge/runtime estimate that read 95 at about 58; neither real cut (59 and 38 min) ever raised LB, so its lateness is unmeasured. NOT A REOPENING OF #upsdn. Three options: (a) TUNE NUT: raise battery.charge.low so LB fires while charge is claimed high; one setting, but still rides on a reading known to drift. (b) INSTALL THE WATCHER with UPS_SHUTDOWN_MINUTES raised or off: built and tested (19 tests), decides on battery.voltage which stayed honest; his objection was the 90-minute clock cutting a healthy battery, and that is an Environment= line, a setting not a property. (c) ACCEPT IT: a long cut takes the Pi down hard, risking the boot drive and local backup copies; the spare boot drive and the restore drill are the mitigation. HIS HANDS EITHER WAY: installing needs root; hand him a script. OPTIONAL FIRST: scripts/pi/ups-prove-upsmon.sh shows upsmon acting on LB with no cut (no root, unrun)."
+   "detail": "t1 FOUND (docs/decisions/2026-12-18-ups-would-nut-shut-the-pi-down.md): LB is a flag from the UPS itself, set from the same charge/runtime estimate that read 95 at about 58; neither real cut (59 and 38 min) ever raised LB, so its lateness is unmeasured. NOT A REOPENING OF #upsdn. Three options: (a) TUNE NUT: raise battery.charge.low so LB fires while charge is claimed high; one setting, but still rides on a reading known to drift. (b) INSTALL THE WATCHER with UPS_SHUTDOWN_MINUTES raised or off: built and tested (19 tests), decides on battery.voltage which stayed honest; his objection was the 90-minute clock cutting a healthy battery, and that is an Environment= line, a setting not a property. (c) ACCEPT IT: a long cut takes the Pi down hard, risking the boot drive and local backup copies; the spare boot drive and the restore drill are the mitigation. HIS HANDS EITHER WAY: installing needs root; hand him a script. OPTIONAL FIRST: scripts/pi/ups-prove-upsmon.sh shows upsmon acting on LB with no cut (no root, unrun). || HIS ANSWER, 2026-12-19: \"based on remaining battery trigger should be 15% remaining in battery charge\" - which is option (a), TUNE NUT, with a figure: battery.charge.low raised from its present 10 to 15. PUT BACK TO HIM THE SAME DAY, UNANSWERED AS YET, BECAUSE THE MEASUREMENT SAYS 15 WILL NOT DO WHAT HE INTENDS: the charge reading is the thing shown to be wrong. On 1 Dec it read 95 when the pack was about 58, roughly 37 points optimistic (2026-12-01-ups-shutdown-on-voltage.md), and LB is raised off that same estimate (2026-12-18-ups-would-nut-shut-the-pi-down.md). If that offset holds at the low end, a reported 15 is a pack that is already flat. HIS INTENT IS SOUND AND IS NOT IN QUESTION - trigger on how much battery is really left - so what was put to him is how to express 15% REAL: either battery.charge.low near 50, which fires at about 15 real but still rides a reading known to drift, or the watcher deciding on battery.voltage, which stayed honest through both cuts, set at the voltage for about 15% remaining. DO NOT APPLY 15 TO THE UPS IN THE MEANTIME."
   }
  ],
  "rxcap": [
@@ -2824,11 +2823,9 @@
   },
   {
    "id": "t5",
-   "text": "Choose which token the database harness job uses. Answer in one word: \"reuse\" (recommended: the job uses SUPABASE_CANARY_TOKEN, which exists, is limited to the dev project and can write) or \"nightly\" (the harnesses move beside the nightly canary and leave the build)",
-   "state": "decision",
-   "since": "2026-12-19",
-   "detail": "CORRECTED 2026-12-19: this asked Lutan to create TEST_SUPABASE_ACCESS_TOKEN, but no new token is needed. The catch, and why it is a choice: docs/decisions/2026-11-16-tenancy-canary-diff.md kept that token out of PR checks because it can write and the repository is public. Against that, the build already carries TEST_SUPABASE_SERVICE_ROLE_KEY, which can also write dev, and GitHub gives no secrets to a PR from a fork. SUPABASE_ACCESS_TOKEN will probably not do: it is read-only and the harnesses write before they roll back. Until this is settled the job passes having checked nothing.",
-   "by": "lutan"
+   "text": "Which token the database harness job uses - ANSWERED 2026-12-19: reuse",
+   "detail": "LUTAN, 2026-12-19: \"reuse token\". The job uses SUPABASE_CANARY_TOKEN, which already exists, is limited to the dev project and can write. NO NEW TOKEN IS TO BE CREATED and he is not to be asked for one. WHAT THIS ACCEPTS, SO NOBODY REOPENS IT AS A FINDING: docs/decisions/2026-11-16-tenancy-canary-diff.md kept that token out of PR checks because it can write and this repository is public. He has weighed that against the build already carrying TEST_SUPABASE_SERVICE_ROLE_KEY, which can also write dev, and GitHub giving no secrets to a fork's PR. WHY IT MATTERED: until this was settled the harness job passed having checked nothing, which is worse than a red one. Whoever builds it records the choice and its reasoning in a decision file.",
+   "done": "2026-12-19"
   },
   {
    "id": "t6",
@@ -2987,10 +2984,9 @@
   },
   {
    "id": "t4",
-   "text": "Should the tap page answer at all for a resident who is not publicly visible? Today it does, deliberately, and the flag does not gate it",
-   "state": "buildable",
-   "since": "2026-12-17",
-   "detail": "MOVED HERE FROM #lifst.t5 ON 2026-12-17 DURING A GROOM, because it is a question about THIS page. #lifst is the public story page; this item is the review of what a stranger sees when they tap a card, and the question is whether that page should answer for a resident marked is_public_visible = false at all. MEASURED 2026-12-16: it does - /r/<code> is reached by its code and the public-visibility flag does not gate it, which was a deliberate decision of 2026-09-22 (a tag on a collar should still say who the animal is). IT IS AN ANSWER, NOT HIS HANDS, so it is buildable with the options written in rather than sitting on his list. (a) LEAVE IT, and let the field-by-field review of t3 decide what such a page may say - a found animal's tag working is the whole point of the tag. (b) ANSWER WITH LESS for a non-public resident: the name, the shelter and how to contact it, and nothing else. (c) STOP ANSWERING, which breaks the tag for exactly the animals most likely to be lost. RECOMMENDED: (a), settled by t3's review, because the flag governs whether an animal is ADVERTISED, not whether a stranger holding its collar may find out who it belongs to. ASKED ONCE ALREADY and not re-asked: it was put to him on 2026-12-16 and his reply answered the neighbouring question about the tap page's content instead. The content rule he DID settle - the profile photo stays, no further media of any kind even where publicly approved, and a publicly available origin story as text - is recorded on the ticked #lifst.t5 and is not in question here."
+   "text": "Should a tapped tag answer for a resident not publicly visible - ANSWERED 2026-12-19: yes, leave it",
+   "detail": "LUTAN, 2026-12-19: \"yes all residents are reachable from a tap\". So the page is LEFT AS IT IS and is_public_visible does not gate /r/<code>. This CONFIRMS the deliberate decision of 2026-09-22 - a tag on a collar should still say who the animal is - rather than overturning it, and it is now his answer as well as that decision's, so nobody is to raise it again as an oversight or a leak. THE REACH IS STILL BY CODE: a tap page answers to whoever holds the code on the collar, which is the point of it; the public-visibility flag continues to govern the public LISTINGS, which is a different surface. If a future stream finds the flag gating this page, that is a regression against this answer.",
+   "done": "2026-12-19"
   }
  ],
  "rvhub": [
