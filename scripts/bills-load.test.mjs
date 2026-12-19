@@ -207,3 +207,9 @@ test("invoice number: the row's or its lines sheet's, one per bill; disagreement
   assert.equal(lines.get(2)[1].invoice_number, "R1");
   assert.equal(billEntries([row({ line: 2 })], { ...side, lines }).at(0).p_bill.invoice_number, "R1");
 });
+test("history stamp (#blimp t56): a row with no photo is stamped history; a row that arrives with its photo is not", () => {
+  const side = { noName: new Map(), vat: new Map() };
+  const [bare, withPhoto] = billEntries([row({ line: 2 }), row({ line: 3, photoId: "ph-1" })], side);
+  assert.equal(bare.p_bill.no_invoice_reason, "history");
+  assert.equal("no_invoice_reason" in withPhoto.p_bill, false);
+});
