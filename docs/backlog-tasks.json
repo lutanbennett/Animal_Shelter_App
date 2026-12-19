@@ -1317,6 +1317,21 @@
    "since": "2026-12-19",
    "text": "Say whether the bills load may make a vet visit dated BEFORE a death for an animal that has since died: (a) yes, only when the visit date is on or before the death, RECOMMENDED, or (b) no, leave those bills with no visit",
    "detail": "Found by PR #2529. The deceased lock refuses any new visit for a deceased resident even when the visit was earlier; about 9 matched residents on the 2026-12-13 count. Settle before the production load."
+  },
+  {
+   "id": "t54",
+   "text": "Split the thirteen two-invoice rows into a bill each - append every second invoice as its own import row carrying its own amount, and apply the .2 mapping where the sheet becomes the loader's lines file",
+   "state": "buildable",
+   "since": "2026-12-19",
+   "blockedBy": "blimp.t55",
+   "detail": "LUTAN DECIDED IT, 2026-12-19, asked directly and twice: 'They are definitely separate bills as I can see the separate invoice numbers in the description', and before that 'two invoices were recorded on the one line so it was the only way to split them, this was our agreed path forward'. He was right and an earlier reading here was wrong: the rows carry two RECEIPTS, not one receipt for two animals, and each row's own description says so. NOT TO BE RECONSIDERED - collapsing the pair into one bill was offered, with the measurement that a bill record holds no invoice-number field at all (billArgs in src/lib/bills/import-bill.ts sends supplier, location, the date columns, amount, vat and note, and nothing else), and he refused it because the two invoices are for different residents. WHAT STOPS IT TODAY: the sheet numbers the second invoice 824.2, and readLinesSidecar (scripts/lib/bills-load.mjs:54) refuses a row id that is not a whole number, and refuses one past the end of the import file - the id is a POSITION in that file, not a label, so his first suggestion of mapping 824.2 to a free number such as 2842 cannot work on its own: no such row exists and no bill would be created for the lines to hang on. The import file holds 1133 data rows, so ids run 2 to 1134 and the thirteen appended rows take 1135 to 1147. THE MAPPING IS STILL HIS IDEA AND STILL RIGHT, one layer down: apply it where the sheet becomes the loader's lines file, so the sheet keeps .2 and not one of the 51 cells is retyped. SPLIT THE AMOUNT TOO, and this is the part he was ready to accept and does not have to: each half's own total is already in the sheet as the sum of its own lines, and on eleven of the thirteen the two halves add to the row's total exactly. Give each row its own half. If instead the original keeps the combined figure, every original shows its full total with only half its lines against it and the rest pushed into Unallocated while the new bill records that money a second time - the eleven would overstate what the shelter spent, and the figure is in the .local file. The thirteen rows, their new ids, each half's total and the sheet rows for each are in .local/bills-two-invoice-rows-FINANCIAL-DATA.txt (and the wider read of the workbook in .local/bills-sheet-rows-to-fix-FINANCIAL-DATA.txt); they are kept out of here because this repository is public."
+  },
+  {
+   "id": "t55",
+   "text": "Settle the two two-invoice rows whose halves do not add up to the row total - bills 899 and 1054 - before the thirteen are split",
+   "state": "lutan",
+   "since": "2026-12-19",
+   "detail": "FOUND 2026-12-19 reading the workbook, and it blocks t54: on eleven of the thirteen two-invoice rows the two halves add to the row's total exactly, so each half's own amount is already known. On these two they do not, so nobody can say what either bill is worth. 899's own description mentions 'page 2 of' another receipt and states a total of its own, so it is likely three invoices and not two; 1054's halves fall a long way short. NEEDS HIS EYES BECAUSE HE IS THE ONE READING THESE RECEIPTS - he is working through the workbook himself and said he can see the invoice numbers in the description. What is wanted from him is small: for each of the two, how many invoices the row really holds and what each is worth. The amounts are not written here because the repository is public; the row totals and what the halves come to are in .local/bills-two-invoice-rows-FINANCIAL-DATA.txt. HE IS AT PASS TWO OF THREE through the sheet, so this may well settle itself on pass three - check it again before asking him."
   }
  ],
  "mtred": [
@@ -3171,6 +3186,39 @@
    "since": "2026-12-19",
    "text": "Establish on production whether reports or sign-ups were lost, from counts by date only",
    "detail": "Counts only, no names or contact details. NOT YET TESTED ON PRODUCTION: the conclusion is from the code and from a failed insert on dev. A refused submission stores no row, so logs may be the only trace."
+  }
+ ],
+ "invno": [
+  {
+   "id": "t1",
+   "text": "Schema: add the invoice number to public.bills, nullable, with an index for looking a bill up by it",
+   "state": "buildable",
+   "since": "2026-12-19",
+   "detail": "Its own schema PR, and the only migration in its batch. THE ONE DESIGN CALL, with a recommendation rather than a question for Lutan: do NOT put a unique constraint on (supplier, invoice number). It is tempting, because a supplier's own number should be unique and that would catch duplicates for free - but the historical receipts have blanks, repeats and typists' errors in them, and a constraint would make the 977-bill load fail on the first one and refuse a shelter's honest re-entry later. Index it, and WARN where a number already exists for that supplier, which gives the duplicate-catch without the refusal. bills.duplicate_of already exists for recording the outcome. OPTIONAL, AND LUTAN SAID WHY, 2026-12-19: 'It should be an optional field to allow for hand written receipts.' That is not a nicety at this shelter - a large part of the corpus IS handwritten, and a handwritten receipt often carries no printed number at all. SO: nullable in the database, never a required form field, never a condition on saving, and no check, trigger or validation anywhere that refuses a bill for want of one. A FUTURE STREAM MUST NOT TIGHTEN THIS - if search or reconciliation would be easier with the field always filled, that is a reason to make it easy to fill, never a reason to demand it."
+  },
+  {
+   "id": "t2",
+   "text": "Capture it wherever a bill is entered - the bill form, the inbox review screen, and the slip path - as an OPTIONAL field",
+   "state": "buildable",
+   "since": "2026-12-19",
+   "blockedBy": "invno.t1",
+   "detail": "Optional everywhere - a receipt that carries no number is ordinary, and no bill may become unsaveable for want of one. The document-first rule applies here more than almost anywhere: the number is printed on the photographed bill, so this field is prime extraction material - keep the typed and the read-off cases distinguishable, as the vision section of CLAUDE.md asks, so a later model re-run cannot overwrite what a person typed. See t1 for Lutan's own reason for keeping it optional: the handwritten receipts."
+  },
+  {
+   "id": "t3",
+   "text": "Show it on the bill and let someone FIND a bill by it - the card, the list, and search",
+   "state": "buildable",
+   "since": "2026-12-19",
+   "blockedBy": "invno.t1",
+   "detail": "This is the half that answers what Lutan actually asked for. Storing the number ties nothing back to anybody's records on its own: the use is someone holding a supplier's statement and looking the bill up by the reference on it. So search by invoice number is part of the item, not a follow-up."
+  },
+  {
+   "id": "t4",
+   "text": "The importer reads the number: a column in the import file and in the line-items sheet, so the old receipts arrive with theirs",
+   "state": "buildable",
+   "since": "2026-12-19",
+   "blockedBy": "invno.t1",
+   "detail": "The converter's own descriptions already say 'Receipt No. …', so the numbers are in the corpus and need no new reading. The loader's lines sidecar takes optional columns by name (LINE_OPTIONAL_COLUMNS in scripts/lib/bills-load.mjs) but the number belongs to the BILL, not the line, so it rides on the import row rather than the sidecar - except on the thirteen two-invoice rows (#blimp.t54), where each of the two appended rows carries its own. WORTH DOING BEFORE #blimp.t29 loads the 977 into production. Not recorded as a blocker on t29, because loading now and backfilling later is a real choice and it is Lutan's."
   }
  ]
 }
