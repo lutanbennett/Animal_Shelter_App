@@ -10213,6 +10213,8 @@ const en = {
       publishHint:
         "The words and photos below go on the animal’s public page. Leave it off to keep the news on the record only.",
       publicStoryLabel: "The words to show on the website",
+      noWordsPhotosOnly: "No words: this was sent as a picture alone.",
+      noWordsNoPhotos: "No words and no picture arrived. The photo probably did not upload, so there is nothing to attach.",
       publicFirstNameLabel: "First name to show (optional)",
       attach: "Attach to this animal",
       attaching: "Attaching…",
