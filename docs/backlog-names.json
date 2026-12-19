@@ -353,5 +353,6 @@
   "shrec": "Nightly tenancy check has gone red",
   "pubfm": "Public forms fail to save",
   "invno": "Invoice number on a bill",
-  "ofbnr": "Offline banner flashes on load"
+  "ofbnr": "Offline banner flashes on load",
+  "dnfil": "Donations missing from Files"
 }
