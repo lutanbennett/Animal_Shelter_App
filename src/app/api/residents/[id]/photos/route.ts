@@ -22,6 +22,7 @@ import {
 } from "@/lib/google/drive-client";
 import { withDriveErrors } from "@/lib/google/drive-errors";
 import { refuseCrossSite } from "@/lib/auth/same-origin";
+import { holdableUpload, holdRecordUpload, markUploadConnected } from "@/lib/holding/app-holding";
 
 const ALLOWED_MIME_TYPES = new Set([
   "image/jpeg",
@@ -183,9 +184,23 @@ async function handlePost(
   const subFolder = updateRow
     ? dateToYyyymmdd(updateRow.received_on)
     : (category as PhotoCategory);
-  const { residentFolderId, uploadFolderId, isNewResidentFolder } = updateRow
-    ? await ensureResidentAdoptionUpdateFolder(drive, residentRow, subFolder)
-    : await ensureResidentPhotosFolder(drive, residentRow, subFolder, dateTaken);
+  let folders: Awaited<ReturnType<typeof ensureResidentPhotosFolder>>;
+  try {
+    folders = updateRow
+      ? await ensureResidentAdoptionUpdateFolder(drive, residentRow, subFolder)
+      : await ensureResidentPhotosFolder(drive, residentRow, subFolder, dateTaken);
+  } catch (err) {
+    // The shelter's Drive is DISCONNECTED (not never connected): hold the file with its folder, date and profile wish; the drain files it
+    // UNAPPROVED (0346), so it reaches no public view. An adopter's photo (an update's own folder) is not held (#emhld t21).
+    if (updateRow || !holdableUpload(err)) throw err;
+    const { t } = await getT();
+    const held = await holdRecordUpload(file, mimeType, {
+      type: "resident_photo", id, date: dateTaken, note: null, folder: subFolder, profile: true, // as record_attachment() does live: the first photo becomes the profile one; the drain checks "still none" and skips Medical
+    });
+    if (held === "held" || held === "already") return NextResponse.json({ held: true }, { status: 202 });
+    return NextResponse.json({ error: t.refusals[held === "full" ? "held_files.full" : "held_files.expired"]() }, { status: 503 });
+  }
+  const { residentFolderId, uploadFolderId, isNewResidentFolder } = folders;
 
   if (isNewResidentFolder) {
     await supabase
@@ -226,6 +241,7 @@ async function handlePost(
   const row = (
     recordResult as { attachment: { id: string }; is_profile: boolean }[]
   )[0];
+  await markUploadConnected();
 
   // Uploads are sequential (DeferredUploads), so this runs once per file;
   // acceptable for the handful of photos added after a death.

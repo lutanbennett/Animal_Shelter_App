@@ -15,6 +15,7 @@ import {
 import { driveImageUrl } from "@/lib/google/drive-client";
 import { withDriveErrors } from "@/lib/google/drive-errors";
 import { refuseCrossSite } from "@/lib/auth/same-origin";
+import { holdableUpload, holdRecordUpload, markUploadConnected } from "@/lib/holding/app-holding";
 import type { MaintenancePhase } from "@/lib/maintenance/queries";
 
 const ALLOWED_MIME_TYPES = new Set([
@@ -109,13 +110,24 @@ async function handlePost(
   }
 
   const drive = getDriveClient();
-  const { folderId, isNew } = await syncMaintenanceJobFolder(drive, {
-    job_code: job.job_code,
-    title: job.title,
-    zone_name: job.zones?.name ?? "—",
-    enclosure_name: job.enclosures?.name ?? null,
-    drive_folder_id: job.drive_folder_id,
-  });
+  let folder: Awaited<ReturnType<typeof syncMaintenanceJobFolder>>;
+  try {
+    folder = await syncMaintenanceJobFolder(drive, {
+      job_code: job.job_code,
+      title: job.title,
+      zone_name: job.zones?.name ?? "—",
+      enclosure_name: job.enclosures?.name ?? null,
+      drive_folder_id: job.drive_folder_id,
+    });
+  } catch (err) {
+    // The shelter's Drive is DISCONNECTED (not never connected): keep the phase and hold the file; the drain attaches it (#emhld t20).
+    if (!holdableUpload(err)) throw err;
+    const { t } = await getT();
+    const held = await holdRecordUpload(file, mimeType, { type: "maintenance_job", id: jobId, date: todayIso(), note: null, phase });
+    if (held === "held" || held === "already") return NextResponse.json({ held: true, phase }, { status: 202 });
+    return NextResponse.json({ error: t.refusals[held === "full" ? "held_files.full" : "held_files.expired"]() }, { status: 503 });
+  }
+  const { folderId, isNew } = folder;
 
   if (isNew) {
     // Volunteers can't update `maintenance` (RLS), so a volunteer's first
@@ -167,6 +179,8 @@ async function handlePost(
       { status: 500 },
     );
   }
+
+  await markUploadConnected();
 
   return NextResponse.json({
     attachmentId: row.id,
