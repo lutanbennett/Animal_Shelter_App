@@ -1193,10 +1193,9 @@
   },
   {
    "id": "t38",
-   "state": "buildable",
-   "since": "2026-12-13",
    "text": "Give the 153 vet clinic bills their split lines: the converter splits them, but the loader keeps each as one line",
-   "detail": "FOUND BY bills-splitter 2026-12-13 (docs/decisions/2026-12-13-bills-description-splitter.md). The converter splits 509 bills; the loader writes lines for 356. The other 153 are clinic receipts the supplier map types Vet appointment, and a Vet appointment line must name an animal (bill.treatment_needs_animal), which the file does not, so the importer already saves each as its Unallocated remainder with the kind put back, and a split would be refused. OPTIONS, one word each: (a) WAIT - give them lines once the animal is settled (t33) and visits exist (t34), each line a vet line naming its animal; (b) UNALLOCATED NOW - write the item lines typed Unallocated, which #bdsln's rule allows for 'a vet with treatments and medication', moving those item amounts out of Vet appointment in the expense figures until someone types them; (c) NEVER - the note keeps the full text. RECOMMENDED (a): it writes each figure once, correctly, and nothing in the expense figures moves twice."
+   "detail": "FOUND BY bills-splitter 2026-12-13 (docs/decisions/2026-12-13-bills-description-splitter.md). The converter splits 509 bills; the loader writes lines for 356. The other 153 are clinic receipts the supplier map types Vet appointment, and a Vet appointment line must name an animal (bill.treatment_needs_animal), which the file does not, so the importer already saves each as its Unallocated remainder with the kind put back, and a split would be refused. OPTIONS, one word each: (a) WAIT - give them lines once the animal is settled (t33) and visits exist (t34), each line a vet line naming its animal; (b) UNALLOCATED NOW - write the item lines typed Unallocated, which #bdsln's rule allows for 'a vet with treatments and medication', moving those item amounts out of Vet appointment in the expense figures until someone types them; (c) NEVER - the note keeps the full text. RECOMMENDED (a): it writes each figure once, correctly, and nothing in the expense figures moves twice.",
+   "done": "2026-12-19"
   },
   {
    "id": "t39",
