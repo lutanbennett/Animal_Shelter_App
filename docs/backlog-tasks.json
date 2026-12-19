@@ -3258,7 +3258,7 @@
   {
    "id": "t1",
    "state": "buildable",
-   "text": "Measure before changing anything: how many rows the list returns on production, how long the server spends, and how long the phone spends rendering. Say which of the three candidates dominates",
+   "text": "Measure before changing anything: how many rows the list returns on production, how long the server spends, and how long the client spends. Start at the SERVER - Lutan reports it slow on the iPad and the PC as well, so this is not a phone problem",
    "since": "2026-12-19",
    "detail": "The machine-load rule applies (CLAUDE.md, 'Measuring the public site'): never take a timing while a stream is building, and record the load beside every figure. A timing without its machine load is not a reading."
   },
@@ -3268,12 +3268,12 @@
    "text": "Fix what the measurement blames. LUTAN'S PREFERRED SHAPE, 2026-12-19: \"Maybe paginate at 50\" - take that as the starting design, not as a guess to be talked out of",
    "since": "2026-12-19",
    "blockedBy": "rsslo.t1",
-   "detail": "HIS SUGGESTION, AND THE ONE THING THAT HAS TO MOVE WITH IT. Paginating the query at 50 is almost certainly right and is the obvious fix for candidate (1). BUT THREE SORTS WOULD SILENTLY BREAK: Zone, Enclosure and Location are ranked in JavaScript by sortByPlace in inListOrder AFTER the rows arrive, so a query that returns only 50 rows would sort those 50 among themselves and call it the list. The page would look fine and be wrong, which is the worst kind. SO PAGINATION AND THOSE SORTS ARE ONE PIECE OF WORK: either the ranking moves into the database so the order is decided before the 50 are chosen, or those three sorts fetch the ids they need first. Do not ship the limit on its own. ALSO CHECK, since they both assume the whole list is in hand: the status-chip counts in page.tsx (one exact count per hidden chip) and the /residents/export download, which is meant to return the same list the page shows."
+   "detail": "HIS SUGGESTION, AND THE ONE THING THAT HAS TO MOVE WITH IT. Paginating the query at 50 is almost certainly right and is the obvious fix for candidate (1). BUT THREE SORTS WOULD SILENTLY BREAK: Zone, Enclosure and Location are ranked in JavaScript by sortByPlace in inListOrder AFTER the rows arrive, so a query that returns only 50 rows would sort those 50 among themselves and call it the list. The page would look fine and be wrong, which is the worst kind. SO PAGINATION AND THOSE SORTS ARE ONE PIECE OF WORK: either the ranking moves into the database so the order is decided before the 50 are chosen, or those three sorts fetch the ids they need first. Do not ship the limit on its own. ALSO CHECK, since they both assume the whole list is in hand: the status-chip counts in page.tsx (one exact count per hidden chip) and the /residents/export download, which is meant to return the same list the page shows. TWO THINGS LUTAN ADDED 2026-12-19. (a) \"As a first step\" - paginating at 50 is the FIRST step and he does not expect it to be the whole fix, so finish the measurement rather than stopping when the page feels better. (b) STILL TO SETTLE WITH HIM BEFORE BUILDING, and it decides how big this is: with pagination, must Zone, Enclosure and Location sort the WHOLE list (correct ordering across every page, more work), or is sorting only the page in view good enough? He was asked and answered \"As a first step\", which is not an answer to this question - ASK IT AGAIN when the stream starts, in one line, rather than guessing."
   },
   {
    "id": "t3",
    "state": "lutan",
-   "text": "Open Residents on the iPhone after the fix and say whether it now feels like the other nav entries - only his own phone answers this",
+   "text": "Open Residents on the iPhone after the fix and say whether it now feels like the other nav entries - the phone is the slowest device, so it is the honest final check",
    "since": "2026-12-19",
    "blockedBy": "rsslo.t2"
   }
