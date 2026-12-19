@@ -1,0 +1,33 @@
+# Standing signal for the four nightly workflows (backlog #shrec, task t5; docs/decisions/2026-12-19-nightly-red-opens-an-issue.md).
+# Each one reports only by GitHub's email to whoever last edited its cron line, and five red nights (2026-12-15 to 18) went
+# unacted on. This watcher is a SEPARATE workflow so no existing cron line or advisories.yml is edited (an edit would move
+# GitHub's email). On a red finish it opens ONE issue per workflow, comments while red, and closes the issue when green.
+# Uses the preinstalled `gh`: no third-party action to pin, no new secret, account or cost. Only this job holds issues: write.
+# workflow_run takes effect from the default branch only. The issue holds the workflow name and a run link, nothing else.
+name: Nightly watch
+
+on:
+  workflow_run:
+    workflows: ["Tenancy shared tables", "Tenancy catalogue", "Tenancy canary", "Advisories"]
+    types: [completed]
+
+permissions:
+  contents: read
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - run: node scripts/nightly-watch.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WORKFLOW_NAME: ${{ github.event.workflow_run.name }}
+          RUN_URL: ${{ github.event.workflow_run.html_url }}
+          CONCLUSION: ${{ github.event.workflow_run.conclusion }}

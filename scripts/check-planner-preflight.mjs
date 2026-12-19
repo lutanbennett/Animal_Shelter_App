@@ -19,6 +19,7 @@
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { exitWith } from "./lib/exit.mjs";
+import { checkNightly } from "./lib/nightly-runs.mjs";
 import { checkHandoverFresh } from "./lib/handover-fresh.mjs";
 import { readGoogleIdentity, readRegistry, compare } from "./lib/google-identity.mjs";
 
@@ -119,6 +120,12 @@ try {
 // while 787 had merged. UNKNOWN counts too: not being able to tell is not fresh.
 const hf = checkHandoverFresh(root);
 say(hf.status === "CURRENT", "docs/planner-handover.md is the newest edition", `${hf.status}: ${hf.detail}`);
+
+// ------------------------------------------------------------ nightly scheduled checks (#shrec.t5)
+// A red night used to reach only a GitHub email. REPORT ONLY: advisories.yml fails on purpose, so this never turns the preflight red.
+for (const n of checkNightly()) {
+  console.log(`${n.status === "GREEN" ? "ok  " : "WARN"} nightly ${n.file}: ${n.status} - ${n.detail}`);
+}
 
 console.log("");
 if (failed) {
