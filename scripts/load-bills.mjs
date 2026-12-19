@@ -134,11 +134,12 @@ if (ingredientMap) {
 }
 let visitPlan = null;
 if (argv.includes("--visits")) {
-  const [res, died, clin, vis] = await Promise.all([
+  const [res, died, clin, vis, bt] = await Promise.all([
     query(`select id, name, resident_code from residents where ${S}`),
     query(`select ph.resident_id, (ph.start_date at time zone 'Asia/Bangkok')::date::text as died from placement_history ph join enclosures e on e.id = ph.enclosure_id join zones z on z.id = e.zone_id where ph.${S} and ph.end_date is null and z.name = 'Lifecycle' and e.name = 'Deceased'`),
     query(`select id from suppliers where ${S} and is_clinic`),
     query(`select resident_id, clinic_id, appointment_date from clinic_visits where ${S} and archived_at is null and status <> 'cancelled'`),
+    query(`select resident_id, date::text as date, clinic_visit_id from blood_tests where ${S} and clinic_visit_id is null`),
   ]);
   const diedOn = new Map(died.map((d) => [d.resident_id, d.died]));
   visitPlan = planVisits({
@@ -147,6 +148,7 @@ if (argv.includes("--visits")) {
     residents: res.map((x) => ({ id: x.id, name: x.name, code: x.resident_code, diedOn: diedOn.get(x.id) ?? null })),
     clinics: new Set(clin.map((c) => c.id)),
     visits: visitDays(vis),
+    bloodTests: bt,
     today: new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10),
   });
   if (visitPlan.codeFailures.length) stop("a resident code in the lines file matches no resident, at row(s): " + visitPlan.codeFailures.join(", "));
@@ -178,7 +180,7 @@ const counts = {
   splitKeptOneLineAsRemainderRow: splitGood.filter((g) => g.remainder).length,
   flaggedNoName: entries.filter((e) => e.p_bill.no_name_on_receipt).length,
   billsAlreadyInThisShelter: Number(existing),
-  ...(visitPlan ? { visitsToCreate: visitPlan.creates, visitsToAttachTo: visitPlan.attaches, vetRowsConsidered: visitPlan.considered, noVisitBecause: visitPlan.notBecause, ...(vetLines ? { vetBillsGivenLines: visitPlan.splitBills, vetLinesWritten: visitPlan.splitLines, vetBillsWithLinesKeptAtOneLine: Object.values(visitPlan.splitStays).reduce((n, c) => n + c, 0), vetKeptAtOneLineBecause: visitPlan.splitStays } : {}) } : {}),
+  ...(visitPlan ? { visitsToCreate: visitPlan.creates, visitsToAttachTo: visitPlan.attaches, bloodTestsWithNoVisitToLink: visitPlan.testsToLink, bloodTestsNearButLeftAlone: visitPlan.testsNear, vetRowsConsidered: visitPlan.considered, noVisitBecause: visitPlan.notBecause, ...(vetLines ? { vetBillsGivenLines: visitPlan.splitBills, vetLinesWritten: visitPlan.splitLines, vetBillsWithLinesKeptAtOneLine: Object.values(visitPlan.splitStays).reduce((n, c) => n + c, 0), vetKeptAtOneLineBecause: visitPlan.splitStays } : {}) } : {}),
   ...(deliveryPlan ? { stockDeliveries: deliveryPlan.deliveries, billsWithDeliveries: deliveryPlan.billsWithDeliveries, deliveryReadingByCategory: deliveryPlan.byCategory, deliveryWouldReadIfTheIngredientWereHeld: deliveryPlan.wouldDeliverIfTheIngredientWereHeld, deliveryAmbiguousBecause: deliveryPlan.ambiguousReasons } : {}),
 };
 const blocked = plan.missing.label.length + plan.missing.supplier.length + plan.missing.location.length > 0;

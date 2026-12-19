@@ -5,6 +5,8 @@
 // A VISIT ON THE WRONG ANIMAL IS A FALSE MEDICAL RECORD; A MISSING ONE IS ONLY A GAP. So every doubt means no visit, and the bill still loads
 // (with no animal where the animal is in doubt). The visit carries no cost: the bill line is the money.
 
+import { orphanTestsFor } from "./visit-match.mjs";
+
 const WORD = (name) => new RegExp(String.raw`(?<![\p{L}\p{N}])${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\p{L}\p{N}])`, "iu");
 
 /**
@@ -52,10 +54,10 @@ const bangkokDay = (iso) => new Date(new Date(iso).getTime() + 7 * 3600e3).toISO
  * { creates, attaches, considered, notBecause: { reason: count }, codeFailures: [row numbers] }. A resident code that matches nobody is
  * returned in codeFailures (the loader stops and names the row number only, never a name).
  */
-export function planVisits({ good, entries, lines, kindKeys, residents, clinics, visits, today, splitLines = false }) {
+export function planVisits({ good, entries, lines, kindKeys, residents, clinics, visits, today, splitLines = false, bloodTests = [] }) {
   const byCode = new Map(residents.filter((r) => r.code).map((r) => [r.code.trim().toLowerCase(), r]));
   const live = visits.map((v) => ({ ...v }));
-  const out = { creates: 0, attaches: 0, considered: 0, notBecause: {}, codeFailures: [], splitBills: 0, splitLines: 0, splitStays: {} };
+  const out = { creates: 0, attaches: 0, considered: 0, notBecause: {}, codeFailures: [], splitBills: 0, splitLines: 0, splitStays: {}, testsToLink: 0, testsNear: 0 };
   good.forEach((g, i) => {
     const e = entries[i];
     if (!g.remainder || kindKeys.get(g.kindId) !== "vet_appointment") return;
@@ -113,6 +115,7 @@ export function planVisits({ good, entries, lines, kindKeys, residents, clinics,
         creates++;
       }
     }
+    for (const m of made) { const o = orphanTestsFor({ tests: bloodTests, residentId: m.resident_id, visitDay: m.day }); out.testsToLink += o.link; out.testsNear += o.near; }
     live.splice(0, live.length, ...sim);
     out.creates += creates;
     out.attaches += attaches;
@@ -153,6 +156,10 @@ export function visitSql(entries, addedBy) {
          order by cv.appointment_date limit 1;
       end if;
       if vis is not null then
+        -- #obvst.t2, blood work FIRST: this animal's blood tests that name no visit, on this day or the day before, join it. Others are left alone.
+        update public.blood_tests set clinic_visit_id = vis
+         where resident_id = (t ->> 'resident_id')::uuid and clinic_visit_id is null
+           and date between ((t ->> 'day')::date - 1) and (t ->> 'day')::date;
         -- A bill that was not split has its one line here. A split bill's lines already name their animal (save_bill needs that), and its remainder,
         -- when the whole bill is one animal's, is that animal's too (the entry says so with restToAnimal).
         if t ->> 'split' = 'true' then

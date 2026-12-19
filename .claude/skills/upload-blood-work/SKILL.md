@@ -114,7 +114,7 @@ none at all: ask the user (§4). Show what was found, but never pick for them.
 A resident shown as deceased cannot be loaded: say so.
 
 **Clinic visit.** One visit on the date or the day before: use it. More than
-one: ask which. None: the plan carries no visit. Do not plan one, and do not ask
+one: ask which. None: the plan carries no visit. `lookup` also gives each candidate a `visitRule` (scripts/lib/visit-match.mjs, shared with the bills loader): a visit 2 to 7 days off the draw date is `ask`, never used on a guess, and a bill loaded later with `--visits` links this test to the visit it makes (#obvst.t2). Do not plan one, and do not ask
 for a clinic or a time: many blood tests are taken at the shelter, and many
 appointments are never recorded. This holds even if the lessons file has a line
 about new visits.
