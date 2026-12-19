@@ -52,50 +52,79 @@ const bangkokDay = (iso) => new Date(new Date(iso).getTime() + 7 * 3600e3).toISO
  * { creates, attaches, considered, notBecause: { reason: count }, codeFailures: [row numbers] }. A resident code that matches nobody is
  * returned in codeFailures (the loader stops and names the row number only, never a name).
  */
-export function planVisits({ good, entries, lines, kindKeys, residents, clinics, visits, today }) {
+export function planVisits({ good, entries, lines, kindKeys, residents, clinics, visits, today, splitLines = false }) {
   const byCode = new Map(residents.filter((r) => r.code).map((r) => [r.code.trim().toLowerCase(), r]));
   const live = visits.map((v) => ({ ...v }));
-  const out = { creates: 0, attaches: 0, considered: 0, notBecause: {}, codeFailures: [] };
-  const no = (why) => { out.notBecause[why] = (out.notBecause[why] ?? 0) + 1; };
+  const out = { creates: 0, attaches: 0, considered: 0, notBecause: {}, codeFailures: [], splitBills: 0, splitLines: 0, splitStays: {} };
   good.forEach((g, i) => {
     const e = entries[i];
     if (!g.remainder || kindKeys.get(g.kindId) !== "vet_appointment") return;
     out.considered++;
     const rowLines = lines.get(g.line) ?? [];
+    const isSplit = splitLines && rowLines.length > 0;
+    const no = (why) => {
+      out.notBecause[why] = (out.notBecause[why] ?? 0) + 1;
+      if (isSplit) out.splitStays[why] = (out.splitStays[why] ?? 0) + 1;
+    };
     if (rowLines.some((l) => l.depositBill || String(l.kind ?? "").toLowerCase() === "deposit")) return no("deposit");
-    const given = codeOnRow(rowLines);
+    const p = e.p_bill;
+    // The animal of each line (null = a minus line, which is not a treatment). One animal for the bill unless every treatment line carries its own code.
+    const isMinus = (l) => l.amount != null && l.amount < 0;
+    const codes = [...new Set(rowLines.map((l) => l.resident_code).filter(Boolean))];
+    let perLine = null;
     let resident = null;
-    if (given.conflict) return no("moreThanOneAnimal");
-    if (given.code) {
-      resident = byCode.get(given.code.trim().toLowerCase());
+    if (codes.length > 1) {
+      if (!isSplit) return no("moreThanOneAnimal");
+      if (rowLines.some((l) => !isMinus(l) && !l.resident_code)) return no("moreThanOneAnimal");
+      const sum = rowLines.reduce((n, l) => n + Math.round((l.amount ?? 0) * 100), 0);
+      if (sum !== Math.round(g.amount * 100)) return no("severalAnimalsWithARemainder");
+      perLine = rowLines.map((l) => (isMinus(l) ? null : byCode.get(l.resident_code.trim().toLowerCase()) ?? "missing"));
+      if (perLine.includes("missing")) { out.codeFailures.push(g.line); return; }
+    } else if (codes.length === 1) {
+      resident = byCode.get(codes[0].trim().toLowerCase());
       if (!resident) { out.codeFailures.push(g.line); return; }
     }
-    const p = e.p_bill;
     if (!p.supplier_id || !clinics.has(p.supplier_id)) return no("supplierNotAClinic");
     if (p.date_precision !== "day" || !p.bill_date) return no("dateNotADay");
     if (p.bill_date > today) return no("dateInTheFuture");
-    if (!resident) {
+    if (!perLine && !resident) {
       const m = matchResident([g.description, g.note, ...rowLines.map((l) => l.description)].filter(Boolean).join(" "), residents);
       if (m.status === "none") return no("noAnimalNamed");
       if (m.status === "several") return no("nameFitsSeveralResidents");
       if (m.status === "manyAnimals") return no("moreThanOneAnimal");
       resident = m.resident;
     }
-    if (resident.diedOn) {
-      if (p.bill_date > resident.diedOn) return no("afterDeath");
-      return no("residentDeceasedRecordLocked"); // the database refuses a new visit on a deceased record
+    const people = perLine ? [...new Map(perLine.filter(Boolean).map((r) => [r.id, r])).values()] : [resident];
+    // Decide on a copy of the visits so that a bill refused for one of its animals changes nothing for the next.
+    const sim = live.map((v) => ({ ...v }));
+    const made = [];
+    let creates = 0, attaches = 0;
+    for (const r of people) {
+      if (r.diedOn) return no(p.bill_date > r.diedOn ? "afterDeath" : "residentDeceasedRecordLocked"); // the database refuses a new visit on a deceased record
+      const there = sim.filter((v) => v.resident_id === r.id && v.day === p.bill_date);
+      if (there.length > 1) return no("severalVisitsThatDay");
+      if (there.length === 1) {
+        if (there[0].clinic_id && there[0].clinic_id !== p.supplier_id) return no("visitThatDayAtAnotherClinic");
+        made.push({ resident_id: r.id, clinic_id: p.supplier_id, day: p.bill_date, mode: "attach" });
+        attaches++;
+      } else {
+        sim.push({ resident_id: r.id, clinic_id: p.supplier_id, day: p.bill_date });
+        made.push({ resident_id: r.id, clinic_id: p.supplier_id, day: p.bill_date, mode: "create" });
+        creates++;
+      }
     }
-    const there = live.filter((v) => v.resident_id === resident.id && v.day === p.bill_date);
-    if (there.length > 1) return no("severalVisitsThatDay");
-    if (there.length === 1) {
-      if (there[0].clinic_id && there[0].clinic_id !== p.supplier_id) return no("visitThatDayAtAnotherClinic");
-      e.visit = { resident_id: resident.id, clinic_id: p.supplier_id, day: p.bill_date, mode: "attach" };
-      out.attaches++;
-      return;
+    live.splice(0, live.length, ...sim);
+    out.creates += creates;
+    out.attaches += attaches;
+    e.visit = made[0];
+    if (made.length > 1) e.moreVisits = made.slice(1);
+    if (isSplit) {
+      made.forEach((m) => { m.split = true; });
+      e.vetSplit = { lineResidents: perLine ? perLine.map((r) => r?.id ?? null) : rowLines.map((l) => (isMinus(l) ? null : resident.id)), rest: !perLine };
+      if (!perLine) e.restToAnimal = true;
+      out.splitBills++;
+      out.splitLines += rowLines.length;
     }
-    live.push({ resident_id: resident.id, clinic_id: p.supplier_id, day: p.bill_date });
-    e.visit = { resident_id: resident.id, clinic_id: p.supplier_id, day: p.bill_date, mode: "create" };
-    out.creates++;
   });
   return out;
 }

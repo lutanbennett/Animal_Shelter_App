@@ -178,3 +178,17 @@ test("a deposit-applied line names its deposit bill: an earlier row of the file,
   const wrongKind = new Map([[3, [{ description: "d", amount: 5, kind: "Vet", depositBill: "2" }]]]);
   assert.throws(() => billEntries(good, { noName: new Map(), vat: new Map(), lines: wrongKind, kinds: dk }), /only a Deposit line may/);
 });
+
+test("a vet row planned for splitting writes its lines with the animal on each, and the same rows as linesToWrite counts", async () => {
+  const { linesToWrite } = await import("./lib/bills-load.mjs");
+  const lines = new Map([[2, [{ description: "x", amount: 40 }, { description: "y", amount: -5, kind: "Discount" }]]]);
+  const kinds = [{ id: "kd", key: "discount", label: "Discount", archived: false }];
+  const g = row({ line: 2, remainder: true, amount: 100, kindId: "kv" });
+  const [e] = billEntries([g], { ...sidecars, vat: new Map(), lines, kinds, vetSplit: new Map([[2, { lineResidents: ["r1", null], rest: true }]]) });
+  assert.deepEqual(e.p_lines.map((l) => l.resident_id ?? null), ["r1", null, null]);
+  assert.equal(e.p_lines.length, 3); // two own lines + the save_bill remainder is not in p_lines unless VAT: counted by linesToWrite
+  assert.equal(linesToWrite([g], [e]), 3);
+  assert.equal(e.restKind.kind_id, "kv");
+  const [plain] = billEntries([g], { ...sidecars, vat: new Map(), lines, kinds });
+  assert.deepEqual(plain.p_lines, []);
+});

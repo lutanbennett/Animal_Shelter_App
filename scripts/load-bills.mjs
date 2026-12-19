@@ -7,6 +7,7 @@
 // --ingredients <alias,ingredient map.csv> (#blimp t49) also records a stock delivery for each split line the map reads unambiguously (ingredient,
 // quantity, and a figure that reproduces the line); the bill line stays the only money. Without it the load is exactly as before. The map holds
 // real description words: keep it in .local/, never commit it.
+// --vet-lines (#blimp t38, needs --visits): a Vet appointment row whose animal is settled by that same rule loads its split lines, each naming the animal; any other keeps its one line.
 // --visits (#blimp t34) also makes ONE completed 11:00 visit for a clinic receipt that names one animal matching one resident (or carries a resident_code
 // in the lines file, which wins), and points the bill line at it; see scripts/lib/bills-visits.mjs. Without it the load is exactly as before.
 // A shop's bill names its supplier on the header, so no account is made for it.
@@ -177,7 +178,7 @@ const counts = {
   splitKeptOneLineAsRemainderRow: splitGood.filter((g) => g.remainder).length,
   flaggedNoName: entries.filter((e) => e.p_bill.no_name_on_receipt).length,
   billsAlreadyInThisShelter: Number(existing),
-  ...(visitPlan ? { visitsToCreate: visitPlan.creates, visitsToAttachTo: visitPlan.attaches, vetRowsConsidered: visitPlan.considered, noVisitBecause: visitPlan.notBecause } : {}),
+  ...(visitPlan ? { visitsToCreate: visitPlan.creates, visitsToAttachTo: visitPlan.attaches, vetRowsConsidered: visitPlan.considered, noVisitBecause: visitPlan.notBecause, ...(vetLines ? { vetBillsGivenLines: visitPlan.splitBills, vetLinesWritten: visitPlan.splitLines, vetBillsWithLinesKeptAtOneLine: Object.values(visitPlan.splitStays).reduce((n, c) => n + c, 0), vetKeptAtOneLineBecause: visitPlan.splitStays } : {}) } : {}),
   ...(deliveryPlan ? { stockDeliveries: deliveryPlan.deliveries, billsWithDeliveries: deliveryPlan.billsWithDeliveries, deliveryReadingByCategory: deliveryPlan.byCategory, deliveryWouldReadIfTheIngredientWereHeld: deliveryPlan.wouldDeliverIfTheIngredientWereHeld, deliveryAmbiguousBecause: deliveryPlan.ambiguousReasons } : {}),
 };
 const blocked = plan.missing.label.length + plan.missing.supplier.length + plan.missing.location.length > 0;

@@ -83,3 +83,37 @@ test("sql is empty without a visit, and quotes none of the file's text", () => {
   assert.match(visitSql([{ visit: {} }], "00000000-0000-0000-0000-000000000000"), /11:00 Asia\/Bangkok/);
   assert.deepEqual(visitDays([{ resident_id: "r", clinic_id: null, appointment_date: "2026-05-01T04:00:00Z" }]), [{ resident_id: "r", clinic_id: null, day: "2026-05-01" }]);
 });
+
+// --vet-lines (#blimp t38)
+test("vet-lines: a settled animal's bill is split, each line naming it; a minus line names nobody", () => {
+  const lines = new Map([[2, [{ description: "a", amount: 40 }, { description: "b", amount: -5, kind: "Discount" }]]]);
+  const { entries, out } = runSplit([mk(2, "Momo")], { lines });
+  assert.deepEqual(entries[0].vetSplit.lineResidents, ["r-mo", null]);
+  assert.deepEqual([out.splitBills, out.splitLines, entries[0].restToAnimal], [1, 2, true]);
+});
+test("vet-lines: an unsettled animal stays at one line, counted by reason", () => {
+  const lines = new Map([[2, [{ description: "a", amount: 40 }]]]);
+  const { entries, out } = runSplit([mk(2, "nobody named")], { lines });
+  assert.equal(entries[0].vetSplit, undefined);
+  assert.deepEqual(out.splitStays, { noAnimalNamed: 1 });
+});
+test("vet-lines: a code on every treatment line sends each to its own animal, when the lines are the whole bill", () => {
+  const ok = new Map([[2, [{ description: "a", amount: 60, resident_code: "R-0001" }, { description: "b", amount: 40, resident_code: "R-0002" }]]]);
+  const { entries, out } = runSplit([mk(2, "x", { amount: 100 })], { lines: ok });
+  assert.deepEqual(entries[0].vetSplit.lineResidents, ["r-mo", "r-lu1"]);
+  assert.equal(entries[0].moreVisits.length, 1);
+  assert.equal(out.creates, 2);
+  const short = new Map([[2, [{ description: "a", amount: 30, resident_code: "R-0001" }, { description: "b", amount: 40, resident_code: "R-0002" }]]]);
+  assert.deepEqual(runSplit([mk(2, "x", { amount: 100 })], { lines: short }).out.splitStays, { severalAnimalsWithARemainder: 1 });
+  const partial = new Map([[2, [{ description: "a", amount: 60, resident_code: "R-0001" }, { description: "b", amount: 40 }, { description: "c", amount: 0, resident_code: "R-0002" }]]]);
+  assert.deepEqual(runSplit([mk(2, "x", { amount: 100 })], { lines: partial }).out.splitStays, { moreThanOneAnimal: 1 });
+});
+test("vet-lines: without the flag nothing is marked for splitting", () => {
+  const { entries } = run([mk(2, "Momo")], { lines: new Map([[2, [{ description: "a", amount: 40 }]]]) });
+  assert.equal(entries[0].vetSplit, undefined);
+});
+function runSplit(rows, o) {
+  const good = rows.map((r) => r.g), entries = rows.map((r) => r.e);
+  const out = planVisits({ good, entries, lines: o.lines, kindKeys, residents, clinics: new Set(["s-clinic"]), visits: [], today: "2026-12-19", splitLines: true });
+  return { out, entries };
+}
