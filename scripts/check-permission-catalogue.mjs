@@ -383,6 +383,8 @@ const PINNED = {
   // save and the photo) and translations.manage (the panels), each its own action's activity.
   "/admin/website/pages/[slug]": { guards: ['requirePermission("website.content", "read")'], decides: ["website.content", "translations.manage", "website.propose", "website.content:read"] },
   "/bills": { guards: ["if (!canUseBills(perms)) refuseFor(perms)"], decides: ["bills.all", "suppliers.directory"] },
+  // #nodoc t45: the one list of records awaiting their document. Opens for a login whose cards read at least one of the six marked types (canOpenAwaiting); the view is security_invoker, so each row is its own card's.
+  "/awaiting-documents": { guards: ["if (!perms || !canOpenAwaiting(perms)) refuseFor(perms)"], decides: [] },
 };
 
 // EXEMPT: no permission guard, and the reason none is needed. `public: true` is also checked
