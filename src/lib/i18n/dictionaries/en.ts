@@ -28,6 +28,7 @@ const en = {
     videoNeedsDrive: "A video cannot be held. Add it once Google Drive is connected again.",
     photoStorageHoldingFile: "Google Drive is not connected. A file added now is held until it is: it will not appear on this record yet.",
     fileHeldNow: "Held until Google Drive is connected again",
+    photoStorageHoldingPhoto: "Google Drive is not connected. A photo you give a resident now is held until it is: it will not appear on the resident yet. A photo with no resident cannot be held, so choosing a place or saving for later waits until Google Drive is connected again.",
     filesWaitingOnRecord: (n: number) => (n === 1 ? "1 file is waiting for Google Drive to be connected, and will appear here when it is." : n + " files are waiting for Google Drive to be connected, and will appear here when it is."),
     photoStorageHoldingRecord: "Google Drive is not connected. A page added now is held until it is: it will not appear on this record yet.",
     photoStorageHolding: "Google Drive is not connected. A bill added now is held until it is: it will not be in the Bills inbox yet.",

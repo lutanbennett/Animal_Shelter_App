@@ -12,6 +12,7 @@ import { driveImageUrl, photoCategoriesFor } from "@/lib/google/drive-client";
 import { withDriveErrors } from "@/lib/google/drive-errors";
 import { refuseCrossSite } from "@/lib/auth/same-origin";
 import { todayIso } from "@/lib/format";
+import { holdableUpload, holdRecordUpload, markUploadConnected } from "@/lib/holding/app-holding";
 
 /**
  * Add Shelter Photos, the upload route for a login that holds photos.shelter_add and nothing wider (a volunteer).
@@ -94,12 +95,24 @@ async function handlePost(request: Request, { params }: { params: Promise<{ id: 
 
   const dateTaken = todayIso();
   const drive = getDriveClient();
-  const { residentFolderId, uploadFolderId, isNewResidentFolder } = await ensureResidentPhotosFolder(
-    drive,
-    { name: resident.name, resident_code: resident.resident_code, drive_folder_id: folderRows[0].drive_folder_id },
-    CATEGORY,
-    dateTaken,
-  );
+  let folders: Awaited<ReturnType<typeof ensureResidentPhotosFolder>>;
+  try {
+    folders = await ensureResidentPhotosFolder(
+      drive,
+      { name: resident.name, resident_code: resident.resident_code, drive_folder_id: folderRows[0].drive_folder_id },
+      CATEGORY,
+      dateTaken,
+    );
+  } catch (err) {
+    // The shelter's Drive is DISCONNECTED (not never connected): hold the file; the drain files it UNAPPROVED where the live route would (0217/0346) (#hldrs t1).
+    if (!holdableUpload(err)) throw err;
+    const held = await holdRecordUpload(file, mimeType, {
+      type: "resident_photo", id, date: dateTaken, note: null, folder: CATEGORY, profile: true, // the drain sets it only if none yet and never from Medical
+    });
+    if (held === "held" || held === "already") return NextResponse.json({ held: true }, { status: 202 });
+    return NextResponse.json({ error: t.refusals[held === "full" ? "held_files.full" : "held_files.expired"]() }, { status: 503 });
+  }
+  const { residentFolderId, uploadFolderId, isNewResidentFolder } = folders;
   if (isNewResidentFolder) {
     // Only when there is none: the function writes where drive_folder_id is null, so it can never repoint a resident.
     const { error: setFolderError } = await supabase.rpc("set_shelter_photo_folder", { p_resident_id: id, p_folder_id: residentFolderId });
@@ -129,6 +142,7 @@ async function handlePost(request: Request, { params }: { params: Promise<{ id: 
     return NextResponse.json({ error: dbRefusal("photos.shelter.record", recordError, t).error }, { status: 500 });
   }
   const row = (recordResult as { attachment: { id: string }; is_profile: boolean }[])[0];
+  await markUploadConnected();
 
   return NextResponse.json({
     attachmentId: row.attachment.id,

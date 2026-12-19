@@ -19,7 +19,7 @@ import { PhotoStorageNotice, usePhotoStorage } from "@/components/PhotoStorage";
 type Status = "saving" | "saved" | "failed";
 
 /** One photo saved (or being saved) to one resident. A photo with two dogs has two of these. */
-type Tag = { residentId: string; name: string; status: Status; error?: string; enclosureId?: string; unsorted?: boolean };
+type Tag = { residentId: string; name: string; status: Status; error?: string; enclosureId?: string; unsorted?: boolean; held?: boolean };
 
 type Photo = { key: string; file: File; preview: string; tags: Tag[] };
 
@@ -101,7 +101,10 @@ export function AddPhotosFlow({
   /** The login may file a photo with no resident and no place: the activity /api/photos/pending asks, read there. */
   mayStoreForLater: boolean;
 }) {
-  const storage = usePhotoStorage();
+  const storage0 = usePhotoStorage();
+  // Disconnected (not never connected): a photo given to a resident is held by its route. A photo with no resident (a place, or saved for later) cannot be held.
+  const storage = { ...storage0, usable: storage0.usable || storage0.holding };
+  const placesOk = storage0.usable;
   const { t, locale } = useI18n();
   const a = t.addPhotos;
   const [photos, setPhotos] = useState<Photo[]>([]);
@@ -160,7 +163,7 @@ export function AddPhotosFlow({
         patchTag(
           job.photoKey,
           job.residentId,
-          result.error ? { status: "failed", error: result.error } : { status: "saved", error: undefined },
+          result.error ? { status: "failed", error: result.error } : { status: "saved", error: undefined, held: (result as { held?: boolean }).held === true },
         );
       }
     } finally {
@@ -367,7 +370,7 @@ export function AddPhotosFlow({
   const nearbyRows = shortcuts(nearby);
   const canTag = photos.length > 0 && (allToOne || pickedKey !== null);
   // The enclosure path files into Shelter only, so it is offered only while the folder is Shelter.
-  const offerEnclosure = enclosures !== null && folder === "Shelter";
+  const offerEnclosure = placesOk && enclosures !== null && folder === "Shelter";
   const enclosureMode = mode === "enclosure" && offerEnclosure;
 
   return (
@@ -381,7 +384,7 @@ export function AddPhotosFlow({
           <ImagePlus aria-hidden className="h-10 w-10" />
           <span className="text-center text-lg font-semibold leading-tight">{a.choose}</span>
         </button>
-        <PhotoStorageNotice />
+        {storage0.holding && !storage0.usable ? <p data-photo-storage-off className="col-span-2 text-sm text-muted">{t.common.photoStorageHoldingPhoto}</p> : <PhotoStorageNotice />}
         <input disabled={!storage.usable}
           ref={cameraRef}
           type="file"
@@ -466,11 +469,12 @@ export function AddPhotosFlow({
                   {p.tags.map((tag) => (
                     <span key={tag.residentId} className="flex flex-col gap-1">
                       <span className="flex items-center gap-1 break-words text-sm font-medium text-foreground">
-                        {tag.status === "saved" && <CheckCircle2 aria-label={tag.unsorted ? a.savedForLater : waits ? a.savedWaiting : a.saved} role="img" className="h-4 w-4 shrink-0 text-green-700" />}
+                        {tag.status === "saved" && <CheckCircle2 aria-label={tag.held ? t.common.fileHeldNow : tag.unsorted ? a.savedForLater : waits ? a.savedWaiting : a.saved} role="img" className="h-4 w-4 shrink-0 text-green-700" />}
                         {tag.status === "saving" && <Loader2 aria-label={a.saving} role="img" className="h-4 w-4 shrink-0 animate-spin" />}
                         {tag.status === "failed" && <XCircle aria-label={a.failed} role="img" className="h-4 w-4 shrink-0 text-red-700" />}
                         {tag.name}
                       </span>
+                      {tag.status === "saved" && tag.held && <span className="break-words text-xs text-muted">{t.common.fileHeldNow}</span>}
                       {tag.status === "failed" && (
                         <>
                           <span className="break-words text-xs text-red-800">{tag.error}</span>
@@ -511,7 +515,7 @@ export function AddPhotosFlow({
           </h2>
           <p className="text-sm text-muted">{a.another}</p>
 
-          {mayStoreForLater && untagged > 0 && (
+          {placesOk && mayStoreForLater && untagged > 0 && (
             <div className="flex flex-col gap-1 rounded-lg border-2 border-foreground bg-surface p-3">
               <ActionButton icon={Save} variant="primary" onClick={saveForLater}>
                 {a.saveLater}
