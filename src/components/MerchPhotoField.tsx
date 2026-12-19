@@ -4,7 +4,27 @@ import { useState } from "react";
 import { driveImageUrl } from "@/lib/google/drive-client";
 import { PhotoStorageNotice, usePhotoStorage } from "@/components/PhotoStorage";
 
-type Words = { choose: string; uploading: string; current: string; idLabel: string; remove: string; failed: string };
+type Words = { choose: string; uploading: string; current: string; idLabel: string; remove: string; failed: string; requiredNote: string; oldNote: string };
+
+/**
+ * Wraps the product form's fields. While photo storage is unusable a NEW product cannot be completed (it needs a photo), so
+ * the whole form is disabled and carries the same sentence the upload controls do, not a validation error (#nodoc t3).
+ * Editing a product that already exists is never disabled here: its photo is already stored.
+ */
+export function MerchFormGate({ isNew, children }: { isNew: boolean; children: React.ReactNode }) {
+  const storage = usePhotoStorage();
+  const off = isNew && !storage.usable;
+  return (
+    <fieldset disabled={off} className="contents">
+      {off && (
+        <div className="sm:col-span-2">
+          <PhotoStorageNotice />
+        </div>
+      )}
+      {children}
+    </fieldset>
+  );
+}
 
 /**
  * The photo control on the merchandise product form. Uploads through /api/merch/photos (a route, never the Server
@@ -14,11 +34,14 @@ type Words = { choose: string; uploading: string; current: string; idLabel: stri
  */
 export function MerchPhotoField({
   initialId,
+  mustHave,
   canUpload,
   words,
   inputClass,
 }: {
   initialId: string;
+  /** The save will be refused without a photo: a new product, or one on sale that has one. */
+  mustHave: boolean;
   canUpload: boolean;
   words: Words;
   inputClass: string;
@@ -77,8 +100,9 @@ export function MerchPhotoField({
       {error && <span role="alert" className="text-red-600">{error}</span>}
       <label className="flex flex-col">
         {words.idLabel}
-        <input name="photo" value={id} onChange={(e) => setId(e.target.value)} className={inputClass} />
+        <input name="photo" value={id} required={mustHave} onChange={(e) => setId(e.target.value)} className={inputClass} />
       </label>
+      {mustHave ? <span>{words.requiredNote}</span> : !id && <span>{words.oldNote}</span>}
     </div>
   );
 }

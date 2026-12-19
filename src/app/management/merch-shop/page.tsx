@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { MerchPhotoField } from "@/components/MerchPhotoField";
+import { MerchFormGate, MerchPhotoField } from "@/components/MerchPhotoField";
 import { getT } from "@/lib/i18n/get-t";
 import { can } from "@/lib/permissions/can";
 import { requirePermission } from "@/lib/permissions/require";
@@ -306,6 +306,7 @@ async function Catalogue({
         className="grid grid-cols-1 gap-2 sm:grid-cols-2"
       >
         {p && <input type="hidden" name="id" value={p.id} />}
+        <MerchFormGate isNew={!p}>
         <label className="flex flex-col text-xs text-muted">
           {m.name}
           <input
@@ -353,9 +354,10 @@ async function Catalogue({
         </label>
         <MerchPhotoField
           initialId={p?.photo_drive_file_id ?? ""}
+          mustHave={!p || (!!p.photo_drive_file_id && p.shown)}
           canUpload={canEdit}
           inputClass={inputClass}
-          words={{ choose: m.photoChoose, uploading: m.photoUploading, current: m.photoCurrent, idLabel: m.photoIdLabel, remove: m.photoRemove, failed: m.photoFailed }}
+          words={{ choose: m.photoChoose, uploading: m.photoUploading, current: m.photoCurrent, idLabel: m.photoIdLabel, remove: m.photoRemove, failed: m.photoFailed, requiredNote: m.photoRequiredNote, oldNote: m.photoOldNote }}
         />
         <label className="flex flex-col text-xs text-muted">
           {m.postageThailand}
@@ -386,6 +388,7 @@ async function Catalogue({
             {p ? m.save : m.addProduct}
           </button>
         </div>
+        </MerchFormGate>
       </form>
     );
 

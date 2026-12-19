@@ -63,6 +63,14 @@ export async function saveProduct(formData: FormData) {
     updated_by: g.user.id,
   };
   const id = str(formData, "id");
+  // A product with no picture does not sell (Lutan, 2026-12-19). A NEW product needs a photo; an old one that never had
+  // one may still be edited for price or stock (the planner's recommendation, not his answer); taking the last photo
+  // off a product that is on sale is refused. The form asks too, but this is the rule.
+  if (!row.photo_drive_file_id) {
+    if (!id) return done(CATALOGUE, "err", "photoRequired");
+    const { data: cur } = await g.supabase.from("merch_products").select("photo_drive_file_id, shown").eq("id", id).maybeSingle();
+    if (cur?.photo_drive_file_id && cur.shown) return done(CATALOGUE, "err", "photoRequired");
+  }
   const { error } = id
     ? await g.supabase.from("merch_products").update(row).eq("id", id)
     : await g.supabase.from("merch_products").insert({ ...row, created_by: g.user.id });
@@ -87,6 +95,11 @@ export async function setProductState(formData: FormData) {
             ? { archived_at: null }
             : null;
   if (!id || !patch) return done(CATALOGUE, "err", "invalid");
+  // Turning a product ON (show, or restore which may leave it shown) needs its photo. Hiding and archiving never do.
+  if (what === "show") {
+    const { data: cur } = await g.supabase.from("merch_products").select("photo_drive_file_id").eq("id", id).maybeSingle();
+    if (!cur?.photo_drive_file_id) return done(CATALOGUE, "err", "photoRequired");
+  }
   const { error } = await g.supabase.from("merch_products").update({ ...patch, updated_by: g.user.id }).eq("id", id);
   if (error) return done(CATALOGUE, "err", "failed");
   return done(CATALOGUE, "ok", "saved");
