@@ -20,6 +20,8 @@ export type FeedInput = {
   databaseHealth: { sizeBytes: number; connections: number } | null;
   environment: string;
   now: Date;
+  /** Which build answered (#mgdft t4): the git sha and the machine that drew it. */
+  build?: { sha?: string | null; servedBy?: string | null };
 };
 
 /** Supabase's free tier. Size is judged against this. */
@@ -36,7 +38,7 @@ export function databaseSizeState(percent: number | null): FeedState {
   return percent >= SIZE_WARN * 100 ? "warn" : "ok";
 }
 
-export function buildHealthFeed({ report, databaseHealth, environment, now }: FeedInput) {
+export function buildHealthFeed({ report, databaseHealth, environment, now, build }: FeedInput) {
   const checks: Record<string, { state: FeedState; checkedAt: string; durationMs: number }> = {};
   for (const [key, r] of Object.entries(report)) {
     checks[key] = { state: r.state, checkedAt: r.checkedAt, durationMs: Math.round(r.durationMs) };
@@ -59,6 +61,8 @@ export function buildHealthFeed({ report, databaseHealth, environment, now }: Fe
   return {
     generatedAt: now.toISOString(),
     environment,
+    // #mgdft t4: two honest answers that disagree are told apart by the build and machine that gave each.
+    build: { sha: typeof build?.sha === "string" && build.sha ? build.sha : null, servedBy: typeof build?.servedBy === "string" && build.servedBy ? build.servedBy : null },
     checks,
     numbers: {
       databaseResponseMs: finite(facts("database").latencyMs),

@@ -177,6 +177,8 @@ function actionText(words: MailWords, action: MailAction): string {
 
 /** What the PRODUCT ADMINISTRATOR can do about a red platform check, appended to its line in the mail. */
 const ADVICE: Partial<Record<HealthCheckKey, string>> = {
+  migrations:
+    "This environment's database and its build disagree, and the check cannot tell which is behind. Read the build named in the footer of this mail, then: (1) if the line above says files are NOT APPLIED, the database is behind its build, so run node scripts/apply-migrations.mjs --env <this environment> (use --status first); (2) if it says the database holds rows with no file, the build is probably behind (deploy this environment from main: node scripts/deploy.mjs --env <this environment> --plan first) or a migration was renumbered after it was applied (node scripts/apply-migrations.mjs --drift names the renamed file). Never deploy a branch to a shared environment: it leaves this red.",
   credentials:
     "A Cloudflare token the app uses has expired, been cancelled, or lapses within two weeks. The line above names which one (by its setting name, never its value). Make a replacement in the Cloudflare dashboard with the same permissions, put it in the environment's deploy file, and redeploy. The person who runs the deployment keeps the list of which token is which.",
   driveMirror:
@@ -416,7 +418,8 @@ export function buildMail(failed: MailLine[], recovered: MailLine[], audience: A
     if (lang === "th" && failed.some((l) => l.why)) blocks.push({ kind: "p", text: w.detailAbove, small: true });
   }
 
-  const tail = `${link.because} One mail when a check goes red, one when it recovers; nothing in between.`;
+  const build = `Sent by build ${(process.env.BUILD_SHA ?? "unknown").slice(0, 9)} on the ${renderedBy()}, for ${getAppEnv()}.`;
+  const tail = `${link.because} ${build} One mail when a check goes red, one when it recovers; nothing in between.`;
   return { subject: parts.join(" · "), title: "System status", blocks, button: { label: link.label, url: link.url }, footer: tail };
 }
 

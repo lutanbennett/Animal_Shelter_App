@@ -2929,35 +2929,6 @@
    "detail": "THE TOOLING IS ALREADY IN THE REPO AND NEEDS NO INSTALL: playwright-core is in node_modules and scripts/lib/driven-session.mjs loads a signed-in session into headless Chrome (docs/decisions/2026-11-21-driving-a-browser-proof.md). A handful of driven paths catch the class of fault no unit test sees - the button that is drawn but whose action is refused, the form that saves nothing, the page that renders empty because the shelter header was not sent. KEEP IT TO THREE OR FOUR: a browser suite that grows becomes the slowest and flakiest thing in the build and then gets switched off, which is worse than never having had it. Prove each by saving, reloading and reading the value back, not by the page loading."
   }
  ],
- "mgdft": [
-  {
-   "id": "t1",
-   "text": "DONE 2026-12-16: the Pi's test clone deployed from main, and the page agrees with the mail again.",
-   "done": "2026-12-16",
-   "detail": "deploy-pi.sh --env test run over Meshnet at 13:17 UTC: built into .next.new, swapped, lanna-care-test restarted, its own probe reported 'serving 0.57.3 as expected' and the asset check passed. Read back: test.lannacare.org and cooperjaidee-test.lannacare.org both answer sha b6b9d9371 (was 1241a325), and the migrations check on the Pi-served page is ok at 13:20 UTC. The clone had been reporting branch 'main' while reset to 1241a3258, which is why nothing looked wrong on it."
-  },
-  {
-   "id": "t2",
-   "text": "Give the migration check a written first step, so the mail says what to do rather than that nobody has written one.",
-   "state": "buildable",
-   "since": "2026-12-16",
-   "detail": "The remedy has to split the two cases the check cannot tell apart: a database behind its build (apply the migration) and a build behind its database (deploy that environment). Say which environment the mail is about, and name the command for each case. The technical line should also say when the missing file exists under another number, which renumberedRows() in src/lib/migration-drift.ts already computes and the mail does not use."
-  },
-  {
-   "id": "t3",
-   "text": "Decide what keeps test's build in step with main, so a branch deploy does not leave a false red - and whether a deploy may be cut from a dirty working tree at all.",
-   "state": "buildable",
-   "since": "2026-12-16",
-   "detail": "Options, cheapest first: (a) the stream that deploys a branch to test redeploys it from main when its PR merges, written into the merge train; (b) a scheduled test deploy from main; (c) the check stays quiet on test for a build that is not a release. (a) costs nothing to build and relies on a person remembering; (b) costs a workflow and makes test's build meaningless to a stream mid-verification. Recommend (a), written into CLAUDE.md's merge train beside worktree.mjs done. A second, sharper question the 2026-12-16 measurement raised: the build on test was made while the migration file was still named 0549, a name no commit ever held, so that build cannot be reproduced from the repository. Whatever is chosen for the redeploy, a deploy to a shared environment should be cut from a commit. The documented branch-on-test path is deploy-pi.sh --env test --ref origin/claude/<feature> (pi-hosting.md 168), which is a supported thing to do and has no documented way back: whatever is chosen, it has to name who returns the Pi's test clone to main, and when."
-  },
-  {
-   "id": "t4",
-   "text": "Make the status answer say which build produced it, so the mail and the page can be told apart when they disagree.",
-   "state": "buildable",
-   "since": "2026-12-16",
-   "detail": "Today neither carries a sha and neither names its origin, so two honest answers that contradict each other look like one of them being broken. The page already knows: the response that reaches a browser through the Pi carries x-lanna-served-by. Cheapest useful version: put the build sha, and pi-or-worker, in the alert mail's technical line and at the foot of the Settings page. This is worth doing even if t3 stops the drift, because the two origins can differ for any reason, not only a stale test deploy. WORSE THAN A DISAGREEMENT IN THE ABSTRACT, measured 2026-12-16: the recovery mail's own button, 'Platform console -> System health', points at STATUS_ALERT_SITE = https://cooperjaidee-test.lannacare.org, and that host answers x-lanna-served-by: pi with sha 1241a325. So pressing the button in a mail that says 'This is working again. Nothing for you to do.' lands on a page that says Database migrations is red. The mail arrived 20:00 ICT (13:00 UTC), on the first scheduled tick after the Worker was deployed at 12:50 UTC."
-  }
- ],
  "ostry": [
   {
    "id": "t1",
@@ -3029,9 +3000,8 @@
   {
    "id": "t3",
    "text": "Ask why a fortnight of a standing red went unread, and whether anything should say so.",
-   "state": "buildable",
-   "since": "2026-12-16",
-   "detail": "fail_runs reached 1301 without anyone noticing. The alert mail groups by check, so cronJobs red once reads the same as cronJobs red 1,301 times, and there is no escalation for a check that has been red for days rather than minutes. Cheapest useful version: put fail_runs, or how long it has been red, in the mail's technical line. Related to #mgdft.t4, which asks the same family of question about the mail not carrying enough to act on."
+   "detail": "fail_runs reached 1301 without anyone noticing. The alert mail groups by check, so cronJobs red once reads the same as cronJobs red 1,301 times, and there is no escalation for a check that has been red for days rather than minutes. Cheapest useful version: put fail_runs, or how long it has been red, in the mail's technical line. Related to #mgdft.t4, which asks the same family of question about the mail not carrying enough to act on.",
+   "done": "2026-12-19"
   },
   {
    "id": "t4",
@@ -3039,6 +3009,13 @@
    "state": "buildable",
    "since": "2026-12-18",
    "detail": "One manual run of the new code against the dev database recorded skipped on 2026-12-18; the deployed test Worker still has the old code and overwrites it on its next tick. node scripts/deploy.mjs --env test --plan first. Deploys to test are Claude's (2026-11-28)."
+  },
+  {
+   "id": "t5",
+   "text": "Put how long a check has been red (fail_runs) in the alert mail technical line.",
+   "state": "buildable",
+   "since": "2026-12-19",
+   "detail": "Answer to t3 (docs/decisions/2026-12-19-test-alerts-build-and-first-step.md): carry fail_runs from status_alert_checks into MailLine and print it in the technical row. Not a second alerting path."
   }
  ],
  "lifst": [

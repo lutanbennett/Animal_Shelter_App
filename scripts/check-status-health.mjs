@@ -50,6 +50,7 @@ const feed = buildHealthFeed({
   databaseHealth: { sizeBytes: 100 * 1_048_576, connections: 9 },
   environment: "production",
   now: new Date("2026-11-06T01:00:00Z"),
+  build: { sha: "9f8e7d6c5b", servedBy: "worker" },
 });
 const text = JSON.stringify(feed);
 check("payload carries no error text", !/schema_migrations|internal|abc123|error/i.test(text));
@@ -65,6 +66,7 @@ check("Pi jobs: state and age reach the feed, the shelter folders only as a coun
 check("size 20% ok", feed.checks.databaseSize.state === "ok");
 check("size thresholds", databaseSizeState(79) === "ok" && databaseSizeState(80) === "warn" && databaseSizeState(95) === "fail" && databaseSizeState(null) === "fail");
 const unknown = buildHealthFeed({ report: {}, databaseHealth: null, environment: "dev", now: new Date() });
+check("the answer names its build and machine (#mgdft t4)", feed.build.sha === "9f8e7d6c5b" && feed.build.servedBy === "worker" && unknown.build.sha === null);
 check("database numbers unknown, not invented", unknown.numbers.databaseSizeMb === null && unknown.numbers.upsBatteryChargePercent === null
   && unknown.numbers.upsOnBattery === null && unknown.numbers.upsRuntimeEstimateMinutes === null
   && unknown.numbers.driveMirrorLastSuccessAgeHours === null && unknown.numbers.driveMirrorShelterFolders === null && unknown.numbers.spareCloneLastSuccessAgeHours === null &&unknown.checks.databaseSize.state === "fail");

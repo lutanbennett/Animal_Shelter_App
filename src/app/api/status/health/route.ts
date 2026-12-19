@@ -1,4 +1,5 @@
 import { getAppEnv } from "@/lib/app-env";
+import { renderedBy } from "@/lib/status/runtime";
 import { getHealthReport, readDatabaseHealth } from "@/lib/status/health";
 import { buildHealthFeed, makeLimiter, tagMirrorShelters, tokenMatches } from "@/lib/status/health-feed";
 
@@ -34,7 +35,7 @@ export async function GET(request: Request) {
     const mirror = report.driveMirror.facts?.shelters;
     return Response.json(
       {
-        ...buildHealthFeed({ report, databaseHealth: db, environment: getAppEnv(), now: new Date() }),
+        ...buildHealthFeed({ report, databaseHealth: db, environment: getAppEnv(), now: new Date(), build: { sha: process.env.BUILD_SHA, servedBy: renderedBy() } }),
         // #stspl: each shelter's half of the mirror, by tag, never by name (health-feed.ts, shelterTag).
         driveMirrorShelters: await tagMirrorShelters(process.env.STATUS_READ_TOKEN ?? "", mirror),
       },
