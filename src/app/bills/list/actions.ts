@@ -39,9 +39,9 @@ function revalidateBills() {
 }
 
 /** cardId: finalising a waiting card (/bills) instead of typing a bill from scratch. */
-export async function saveBill(input: BillInput, requestId: string | null, cardId?: string): Promise<ActionResult<{ id: string }>> {
+export async function saveBill(input: BillInput, requestId: string | null, cardId?: string, fromSlip?: boolean): Promise<ActionResult<{ id: string }>> {
   return wrapped<{ id: string }>("bills.saveBill", requestId, async (t) => {
-    const result = await writeBill(input, t, cardId);
+    const result = await writeBill(input, t, cardId, fromSlip);
     if (!result.ok) return result;
     revalidateBills();
     return { ok: true, id: result.id };
