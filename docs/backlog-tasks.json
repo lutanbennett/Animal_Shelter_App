@@ -3139,7 +3139,8 @@
    "id": "t4",
    "state": "lutan",
    "text": "Report it to Anthropic: the app supports iOS 18.0 but its artifact viewer refuses on iOS 18.7 with \"This browser isn't supported\", in Safari as well as in the app. A stream can draft the text; only he can send it",
-   "since": "2026-12-19"
+   "since": "2026-12-19",
+   "detail": "THE EVIDENCE FOR THE REPORT, ALL MEASURED 2026-12-19. (1) The app's stated minimum is iOS 18.0 (App Store listing and the install article) and the phone is on 18.7.12, so it is a supported version. (2) The viewer refuses in SAFARI and in CHROME as well as in the app - one engine on iOS, so that is the viewer's own gate, not the app build. (3) AND THE PHONE'S BROWSER IS DEMONSTRABLY CAPABLE: github.com renders on it perfectly, a heavy modern site, screenshot 2026-12-19. So \"This browser isn't supported\" is an over-strict check - most likely on the browser's version string - and NOT a real incapability. That third point is the one that makes this worth sending: it turns \"artifacts don't work on my old phone\" into \"the viewer refuses a browser that can plainly run it\". (4) The refusal happens before any page runs: the artifact's title bar draws, the body never starts, and every artifact fails identically."
   }
  ],
  "stbig": [
