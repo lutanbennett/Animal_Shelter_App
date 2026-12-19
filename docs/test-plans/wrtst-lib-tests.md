@@ -9,8 +9,8 @@
 |---|---|
 | Feature | wrtst t2: judgement out of money and medical actions into tested src/lib |
 | Backlog item | `docs/backlog.md` → #wrtst |
-| Branch / worktree | `claude/<feature>` @ `C:\Development\Animal_Shelter_<feature>` |
-| Dev server | `node scripts/worktree.mjs dev` → `http://localhost:<.port>` |
+| Branch / worktree | `claude/wrtst-lib-tests` @ `C:\Development\Animal_Shelter_wrtst-lib-tests` |
+| Dev server | `node scripts/worktree.mjs dev` → `http://localhost:3007` |
 | PR | see PR |
 | Tested by / date | Claude, 2026-12-19 |
 | Carries a migration? | no |
@@ -214,8 +214,8 @@ assurance.
 Gates, scripts, server-side behaviour, and any browser check that was actually
 driven rather than assumed. Signed by whoever ran them — Claude may sign this.
 
-- [ ] Everything in this checklist that could be verifie — deferred: release manager
-- [ ] Nothing is ticked that was not actually executed — deferred: release manager
+- [x] Everything in this checklist that could be verified without human eyes was run, not assumed
+- [x] Nothing is ticked that was not actually executed
 
 Automated checks by: Claude  Date: 2026-12-19
 
@@ -225,15 +225,15 @@ Automated checks by: Claude  Date: 2026-12-19
 A red `test-plan` that says what it is waiting for is a red people act on. An
 illegible one is a red people learn to ignore.
 
-- [ ] The manual list above is empty, or every item in i — deferred: release manager
+- [ ] The manual list above is empty — n/a: nothing for a person to look at
 
 Manual verification by: n/a: nothing for a person to look at; behaviour unchanged
 
 ### Result
 
-- [ ] Open defects are either fixed or explicitly accept — deferred: release manager
-- [ ] Checklist pasted into the PR — deferred: release manager
-- [ ] Handed to the production release manager — pending: release manager pass — deferred: release manager
+- [x] Open defects are either fixed or explicitly accepted above
+- [ ] Checklist pasted into the PR — pending: pasted once the PR exists
+- [ ] Handed to the production release manager — pending: release manager pass
 
 Result: pass with accepted defects
 
