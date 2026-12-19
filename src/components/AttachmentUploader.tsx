@@ -42,7 +42,7 @@ export function uploadAttachmentFile(
   uploadUrl: string,
   file: File,
   onProgress: (percent: number) => void,
-): Promise<{ error?: string; attachment?: UploadedAttachment; /** Set by /api/bills/new: the card it made. */ cardId?: string; /** Set by the event gallery route: the gallery row. */ photoId?: string; /** /api/bills/new kept the file for later: Drive is disconnected (#emhld). */ held?: boolean }> {
+): Promise<{ error?: string; attachment?: UploadedAttachment; /** Set by /api/bills/new: the card it made. */ cardId?: string; /** Set by the event gallery route: the gallery row. */ photoId?: string; /** /api/bills/new kept the file for later: Drive is disconnected (#emhld). */ held?: boolean; /** /api/bills/new kept the card though its photo did not store (#nodoc t39). */ cardKept?: boolean }> {
   return new Promise((resolve) => {
     const xhr = new XMLHttpRequest();
     xhr.open("POST", uploadUrl);
@@ -73,7 +73,9 @@ export function uploadAttachmentFile(
       }
       try {
         const body = JSON.parse(xhr.responseText);
-        resolve({ error: body.error ?? t.photos.uploader.uploadFailed(xhr.status) });
+        const words = body.error ?? t.photos.uploader.uploadFailed(xhr.status);
+        if (body.cardKept) return resolve({ error: `${words} ${t.bills.page.cardKept}`, cardId: body.cardId, cardKept: true });
+        resolve({ error: words });
       } catch {
         resolve({ error: t.photos.uploader.uploadFailed(xhr.status) });
       }

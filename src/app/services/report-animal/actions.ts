@@ -20,7 +20,7 @@ const refuse = (error: string): ActionRefusal => ({ ok: false, error });
  * anon has no SELECT on reports and the page must never echo a person's details. This page cannot be hidden
  * (docs/decisions/2026-11-13-report-an-animal.md), so there is no hidden-page check here.
  */
-export async function reportAnAnimal(fields: ReportFields, requestId: string, photoForm?: FormData): Promise<ActionResult> {
+export async function reportAnAnimal(fields: ReportFields, requestId: string, photoForm?: FormData): Promise<ActionResult<{ photoNotice?: string }>> {
   const { t } = await getT();
   return runAction("animalReport.submit", t.common.somethingWentWrong, async () => {
     if (!UUID.test(requestId)) return refuse(t.common.somethingWentWrong("animalReport.submit"));
@@ -28,14 +28,17 @@ export async function reportAnAnimal(fields: ReportFields, requestId: string, ph
     if (!checked.ok) return refuse(t.animalReport.errors[checked.problem]);
 
     // The optional photo: checked, cleaned of metadata and stored BEFORE the row, so a row never points at nothing.
-    // One file per report, named by the report's own id. A failure here refuses the report rather than dropping the photo quietly.
+    // One file per report, named by the report's own id.
+    // #nodoc t39: a photo that cannot be cleaned or stored NEVER costs the report (Lutan, 2026-12-19). The report is saved without it and
+    // the person is told the photo did not attach. A photo that could not be cleaned of its metadata is dropped, never stored raw.
     let photo_path: string | null = null;
+    let photoNotice: string | undefined;
     const file = photoForm?.get("photo");
     if (file instanceof File && file.size > 0) {
       const cleaned = await cleanPhoto(new Uint8Array(await file.arrayBuffer()));
-      if (!cleaned.ok) return refuse(t.animalReport.errors[cleaned.problem]);
-      if (!(await storeReportPhoto(requestId, cleaned.jpeg))) return refuse(t.animalReport.errors.photoFailed);
-      photo_path = `${requestId}.jpg`;
+      if (!cleaned.ok) photoNotice = t.animalReport.errors[cleaned.problem];
+      else if (!(await storeReportPhoto(requestId, cleaned.jpeg))) photoNotice = t.animalReport.errors.photoFailed;
+      else photo_path = `${requestId}.jpg`;
     }
 
     const anon = createSupabaseClient(
@@ -46,6 +49,6 @@ export async function reportAnAnimal(fields: ReportFields, requestId: string, ph
     const { error } = await anon.from("animal_reports").insert({ id: requestId, ...checked.report, photo_path });
     // 23505: the same request id arrived twice at once and the first wrote the row. That is done, not an error.
     if (error && error.code !== "23505") return databaseFailure("animalReport.submit", error, t.common);
-    return { ok: true };
+    return photoNotice ? { ok: true, photoNotice } : { ok: true };
   });
 }

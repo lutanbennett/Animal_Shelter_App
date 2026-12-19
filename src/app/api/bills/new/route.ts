@@ -1,14 +1,15 @@
 import { NextResponse } from "next/server";
 import { getT } from "@/lib/i18n/get-t";
 import { createClient } from "@/lib/supabase/server";
-import { withDriveErrors } from "@/lib/google/drive-errors";
+import { driveErrorMessage, withDriveErrors } from "@/lib/google/drive-errors";
 import { fileBillPhoto, readBillFile, refuseUnlessAllowed } from "@/lib/bills/upload";
 import { holdableUpload, holdBillUpload, markUploadConnected } from "@/lib/holding/app-holding";
 
 /**
  * One photo becomes one new card in the bills inbox: the Bills page's
  * "Add bills" posts each picked photo here in turn. A card whose photo fails
- * is removed again, so a failed upload leaves no empty card.
+ * is KEPT (#nodoc t39, Lutan 2026-12-19): it stays waiting with no photo, which is how it reads as "photo did not store", and the
+ * answer says so ({ cardKept: true, cardId }). Only a HELD file leaves no card, so one photo never becomes two cards.
  *
  * While the shelter's Drive is DISCONNECTED (not never connected) the file is held instead and the answer is { held: true }
  * (#emhld t6): there is no card until it is filed. A receipt recorded from a maintenance job is held WITH its job (t13): the drain gives its card the job; the held row
@@ -34,16 +35,18 @@ async function handlePost(request: Request) {
   try {
     response = await fileBillPhoto("bill_inbox", card.id, read.file, read.mimeType, read.billDate);
   } catch (err) {
+    if (!holdableUpload(err)) {
+      return NextResponse.json({ error: await driveErrorMessage(err), cardId: card.id, cardKept: true }, { status: 502 });
+    }
     await supabase.from("bills_inbox").delete().eq("id", card.id);
-    if (!holdableUpload(err)) throw err;
     const result = await holdBillUpload(read.file, read.mimeType, jobId);
     if (result === "held") return NextResponse.json({ held: true }, { status: 202 });
     const { t } = await getT();
     return NextResponse.json({ error: t.refusals[result === "full" ? "held_files.full" : "held_files.expired"]() }, { status: 503 });
   }
   if (!response.ok) {
-    await supabase.from("bills_inbox").delete().eq("id", card.id);
-    return response;
+    const failure = await response.json().catch(() => ({}));
+    return NextResponse.json({ ...failure, cardId: card.id, cardKept: true }, { status: response.status });
   }
   await markUploadConnected();
   const body = await response.json();

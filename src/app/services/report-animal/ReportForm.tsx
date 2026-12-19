@@ -15,6 +15,7 @@ export function ReportForm() {
   const { t } = useI18n();
   const f = t.animalReport.form;
   const [done, setDone] = useState(false);
+  const [photoNotice, setPhotoNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const write = useWriteCall();
@@ -34,6 +35,7 @@ export function ReportForm() {
     return (
       <p role="status" className="rounded-xl border border-site-line bg-site-sand p-4 text-[17px] text-site-ink">
         {f.thanks}
+        {photoNotice && <span className="mt-2 block">{f.photoNotAttached(photoNotice)}</span>}
       </p>
     );
   }
@@ -48,6 +50,7 @@ export function ReportForm() {
         return reportAnAnimal(fields, requestId, body);
       });
       if (!result.ok) return setError(result.error);
+      setPhotoNotice(result.photoNotice ?? null);
       setDone(true);
     });
   }

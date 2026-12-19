@@ -12,7 +12,7 @@ import { formatBahtExact, formatDate } from "@/lib/format";
 import type { JobBill, JobCard, JobCost } from "@/lib/maintenance/bills";
 import { addJobBill } from "../bills-actions";
 import Link from "next/link";
-import { saveCard } from "@/app/bills/actions";
+import { recordPhotolessCard, saveCard } from "@/app/bills/actions";
 import { LookalikeWarning } from "@/app/bills/LookalikeWarning";
 import { findLookalikeBills, type Lookalike } from "@/app/bills/list/actions";
 import { billDateText } from "@/lib/bills/date-precision";
@@ -81,8 +81,21 @@ export function MaintenanceBills({
     startTransition(async () => {
       setError(null);
       setNotice(null);
+      // #nodoc t41: like the typed route, a receipt may be saved without its photo; it waits, marked, until the photo is added.
       if (files.length === 0) {
-        setError(b.errors.photoRequired);
+        if (!amount.trim() && !note.trim()) {
+          setError(b.errors.photoRequired);
+          return;
+        }
+        const bare = await cardWrite((id) => recordPhotolessCard(jobId, { amount, note }, id));
+        if (!bare.ok) {
+          setError(bare.error);
+          return;
+        }
+        reset();
+        setOpen(false);
+        setNotice(b.recordedNoPhoto);
+        router.refresh();
         return;
       }
       let cardId = "";
@@ -232,7 +245,7 @@ export function MaintenanceBills({
           <p className="font-medium text-foreground">{b.waiting(cards.length)}</p>
           {cards.map((c) => (
             <span key={c.id} className="text-xs text-muted">
-              {[c.amount == null ? null : formatBahtExact(c.amount, locale), c.note].filter(Boolean).join(" · ")}
+              {[c.amount == null ? null : formatBahtExact(c.amount, locale), c.note, c.noPhoto ? t.bills.page.photoDidNotStore : null].filter(Boolean).join(" · ")}
             </span>
           ))}
           <Link href="/bills" className="inline-flex min-h-11 items-center font-medium text-primary hover:underline">

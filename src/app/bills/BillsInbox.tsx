@@ -225,6 +225,7 @@ function CardGrid({ cards, onOpen }: { cards: BillCard[]; onOpen: (id: string) =
             className="relative block w-full overflow-hidden rounded border border-border bg-surface-hover text-left focus:outline-none focus:ring-2 focus:ring-primary/40"
           >
             <Thumb photo={card.photos[0]} alt={t.bills.photo.alt} />
+            {card.photos.length === 0 && <span className="block p-1 text-xs text-danger">{b.photoDidNotStore}</span>}
             {card.photos.length > 1 && (
               <span className="absolute right-1 top-1 rounded-full bg-foreground/80 px-2 py-0.5 text-xs font-medium text-background">
                 {card.photos.length}
@@ -313,6 +314,8 @@ function CardView({ card, options, slipBills, canAttach, canRemember, heldPayees
 
       {card.maintenanceId && <p className="text-sm text-muted">{b.forJob(options?.jobs.find((j) => j.id === card.maintenanceId)?.label ?? "")}</p>}
       {card.fromDelivery && <p className="text-sm text-muted">{b.fromDeliveryGoods}</p>}
+      {/* Derived, never stored: a waiting card with no file on it is one whose photo did not store (#nodoc t39). A held file has no card. */}
+      {card.photos.length === 0 && <p role="status" className="text-sm font-medium text-danger">{b.photoDidNotStore}</p>}
 
       <ul className="flex flex-col gap-2">
         {card.photos.map((p) => (
