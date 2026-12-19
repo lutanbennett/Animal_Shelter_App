@@ -61,7 +61,7 @@ gates: typecheck=0 lint=0 test=0 build=0
 
 - [ ] Migration number is one above the highest on `main` — n/a: no migration in this PR
 - [x] `node scripts/apply-migrations.mjs --status --env production` reviewed before applying — **566 applied, 14 pending** (`0566`–`0579`); *Applied here, no file on `origin/main`: 0*; every applied file with a recorded checksum still matches. 519 rows predate `0518` and carry no checksum, so they cannot be checked — unchanged for eighteen releases
-- [ ] `--dry-run` reviewed — pending: run as the first step of §8's apply, against production and UAT, before any build
+- [x] `--dry-run` reviewed — run on production and on UAT before any build. **Three files reported FAILED on each, the same three** (`0575`, `0577`, `0578`), every one carrying the script's own *"NOT a fault in …: it runs cleanly after …"*. **No file failed with every earlier file applied**, which is how a real blocker is told from an artefact. Both runs exit 0
 - [ ] Applied to **dev** and recorded in `schema_migrations` — n/a: no migration in this PR. Dev is ahead of production by these 14, every one applied by its own feature stream
 - [ ] File is re-runnable — n/a: no migration in this PR; each of the 14 declares itself re-runnable in its own header
 - [ ] Existing rows still read correctly after the change — n/a: this PR reads no database
@@ -78,7 +78,7 @@ gates: typecheck=0 lint=0 test=0 build=0
 The file also replaces the `bill_lines_vat_sane` constraint so a Discount line may carry a negative VAT share. That tightens nothing that existing rows violate — the new form is strictly wider for negative prices — and `save_bill()` is replaced in the same transaction.
 
 - [x] **The one-way drop's precondition read from the code, not reasoned** — recorded above
-- [ ] **`--dry-run` clean on production and UAT before the apply** — pending: §8. Expect dependency artefacts where a later file needs an earlier one; the runbook's rule is to read the script's own *"NOT a fault in …"* sentence rather than counting FAILEDs
+- [x] **`--dry-run` clean on production and UAT before the apply** — exit 0 on both; the three FAILEDs on each are dependency artefacts, read by their own *"NOT a fault in …"* sentence rather than counted. All fourteen then applied first time, and all three databases read `580 applied, 0 pending` with `No drift`
 - [x] **No file in this range must FOLLOW the Worker**, and none must precede it beyond the ordinary rule — `check-release-order.mjs` is run per environment in §8 and is the thing that refuses, not this paragraph
 
 ## 4. Functional checks
@@ -172,7 +172,7 @@ Analysed by card, as `CLAUDE.md` requires. **This PR changes no access**, so the
 | # | What to check | Where |
 |---|---|---|
 | 1 | **Thai wording across this release.** The streams' own plans record Thai that no Thai speaker has read — tenth release running. The exact count is measured in the release record rather than guessed here | a Thai speaker, on `test.lannacare.org` after the deploy |
-| 2 | **Whether the release email shows its pictures.** `0.58.0` proved every release mail's inline logo is dropped downstream (`#rmaud` t10/t11); the relay or Cloudflare's Send Email binding is the remaining suspect and **nothing has changed it since**, so this release is expected to mail with broken images again | Lutan's own inbox, after the production deploy |
+| 2 | ~~**Whether the release email shows its pictures.**~~ **CHECKED AND IT PASSES.** Lutan, after the production deploy: *"and the icons in the email are working"*. **My prediction that they would be broken was wrong and is withdrawn** — PR #2500 (`claude/mail-logo`, `f9f124d2b`) fixed it inside this release's own range and I failed to look for it. See the release record | **done** — Lutan's own inbox, 2026-12-19 |
 | 3 | **Settings → System status on production** — the `0.51.0` tiles have now gone **eighteen** releases unseen, and `0.58.0` added the Pi mirror tile to that same page | a person signed in as Admin on production |
 | 4 | **Nothing behind sign-in was checked in `0.58.0`** and this release ships the holding area across photos, medical files and clinic visits, payment slips, invoice numbers and the Awaiting a document page. None of it has been pressed on production by a person | a person signed in on production |
 
@@ -189,7 +189,7 @@ Automated checks by: Claude (release manager session)  Date: 2026-12-19
 
 - [ ] The manual list above is empty, or every item in it was checked by a person — pending: the four rows above; only the person who looked may tick this
 
-Manual verification by: pending: the four rows above — Thai wording, whether the release mail shows its pictures, the System status tiles, and anything behind sign-in on production
+Manual verification by: pending: rows 1, 3 and 4 — Thai wording, the System status tiles, and anything behind sign-in on production. **Row 2 is done**: Lutan read the release mail in his own inbox on 2026-12-19 and its pictures display. Only the person who looked may tick the rest
 
 ### Result
 
