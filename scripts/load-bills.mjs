@@ -193,6 +193,7 @@ const counts = {
   linesToWriteInAll: linesToWrite(r.good, entries),
   splitKeptOneLineAsRemainderRow: splitGood.filter((g) => g.remainder).length,
   billsWithAnInvoiceNumber: entries.filter((e) => e.p_bill.invoice_number).length,
+  billsToStampAsHistory: entries.filter((e) => e.p_bill.no_invoice_reason === "history").length,
   billsRepeatingASuppliersNumber: invoiceRepeats(entries).rows,
   invoiceNumbersRepeatedBySameSupplier: invoiceRepeats(entries).groups,
   flaggedNoName: entries.filter((e) => e.p_bill.no_name_on_receipt).length,

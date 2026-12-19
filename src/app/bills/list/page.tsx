@@ -11,6 +11,7 @@ import { loadBillPhotos } from "@/lib/bills/photos";
 import { BillPhotosSection, type BillPhoto } from "@/components/BillPhotosSection";
 import { BillForm } from "./BillForm";
 import { BillActions } from "./BillActions";
+import { DeclareNoInvoice, UndoNoInvoice } from "./NoInvoice";
 import type { BillInput } from "./actions";
 
 type Line = {
@@ -51,6 +52,10 @@ type Bill = {
   correction_reason: string | null;
   paid_by_contact_id: string | null;
   paid_by_user_id: string | null;
+  no_invoice_reason: string | null;
+  no_invoice_declared_by: string | null;
+  no_invoice_declared_at: string | null;
+  no_invoice_note: string | null;
   bill_lines: Line[];
 };
 type Reading = { bill_line_id: string; opening_reading: number | null; closing_reading: number | null; units_used: number | null; unit_label: string | null; unit_rate: number | null };
@@ -63,9 +68,11 @@ const text = (v: number | string | null | undefined) => (v == null ? "" : String
  * /bills/list — the one bill screen (#bdsln step 2): every type of bill is entered here with typed lines, and listed here.
  * The whole page asks bills.all, the activity the bills policies and save_bill() ask; Change and Void also ask bills.correct.
  */
-export default async function BillListPage({ searchParams }: { searchParams: Promise<{ queue?: string; visit?: string; q?: string }> }) {
+export default async function BillListPage({ searchParams }: { searchParams: Promise<{ queue?: string; visit?: string; q?: string; why?: string }> }) {
   const query = await searchParams;
   const queueOnly = query.queue === "1";
+  // Bills with a reason for having no invoice (migration 0580): "any", the imported ones, or the declared ones. Filtered in the query, so the 100-row limit applies to the matches.
+  const why = query.why === "any" || query.why === "history" || query.why === "declared" ? query.why : null;
   const { supabase, perms } = await requirePermission("bills.all");
   const { t, locale } = await getT();
   const b = t.bills.entry;
@@ -74,7 +81,7 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
   let billsQuery = supabase
     .from("bills")
     .select(
-      "id, supplier_id, supplier_location_id, no_name_on_receipt, bill_date, bill_period, date_precision, amount, vat_amount, note, invoice_number, voided_at, void_reason, duplicate_of, correction_reason, is_closing_entry, paid_by_contact_id, paid_by_user_id, bill_lines!bill_lines_bill_fkey(id, position, kind_id, description, amount, vat_applicable, vat_amount, vat_is_typed, is_unallocated, premises_id, account_id, covers_month, stock_receipt_id, maintenance_id, resident_id, clinic_visit_id, deposit_bill_id)",
+      "id, supplier_id, supplier_location_id, no_name_on_receipt, bill_date, bill_period, date_precision, amount, vat_amount, note, invoice_number, voided_at, void_reason, duplicate_of, correction_reason, is_closing_entry, paid_by_contact_id, paid_by_user_id, no_invoice_reason, no_invoice_declared_by, no_invoice_declared_at, no_invoice_note, bill_lines!bill_lines_bill_fkey(id, position, kind_id, description, amount, vat_applicable, vat_amount, vat_is_typed, is_unallocated, premises_id, account_id, covers_month, stock_receipt_id, maintenance_id, resident_id, clinic_visit_id, deposit_bill_id)",
     )
     .order("bill_date", { ascending: false, nullsFirst: false })
     .order("created_at", { ascending: false })
@@ -82,6 +89,9 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
   // Find a bill by the number on the supplier's own paper: partial, either case, spaces trimmed. bills is already limited to what this login may read.
   const search = (query.q ?? "").trim().slice(0, 60);
   if (search) billsQuery = billsQuery.ilike("invoice_number", `%${search.replace(/[\\%_]/g, (c) => "\\" + c)}%`);
+  if (why === "any") billsQuery = billsQuery.not("no_invoice_reason", "is", null);
+  if (why === "history") billsQuery = billsQuery.eq("no_invoice_reason", "history");
+  if (why === "declared") billsQuery = billsQuery.in("no_invoice_reason", ["lost", "damaged", "never_issued"]);
   if (queueOnly) billsQuery = billsQuery.is("supplier_id", null).eq("no_name_on_receipt", false).is("voided_at", null);
 
   const [billsResult, form] = await Promise.all([billsQuery.returns<Bill[]>(), loadBillFormOptions(supabase, perms, locale)]);
@@ -152,6 +162,13 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
     : { data: [] as { bill_id: string; bill_remittances: { paid_on: string } }[], error: null };
   const repaidOn = new Map((repaidResult.data ?? []).map((r) => [r.bill_id, r.bill_remittances.paid_on]));
   const payeeName = new Map(options.payees.map((p) => [payerKey(p.kind, p.id), p.name]));
+  // history reads as an imported bill; the others as somebody's declaration, with who and when.
+  const reasonText = (x: Bill) => {
+    if (x.no_invoice_reason === "history") return t.bills.correct.noInvoiceHistory;
+    const c = t.bills.correct;
+    const why = x.no_invoice_reason === "lost" ? c.reasonLost : x.no_invoice_reason === "damaged" ? c.reasonDamaged : c.reasonNeverIssued;
+    return c.noInvoiceDeclared(why, payeeName.get(payerKey("user", x.no_invoice_declared_by)) ?? "", x.no_invoice_declared_at ? formatDate(x.no_invoice_declared_at, locale) : "");
+  };
   const payerText = (x: Bill) => {
     const name = payeeName.get(payerOfColumns(x.paid_by_contact_id, x.paid_by_user_id));
     if (!name) return null;
@@ -229,12 +246,17 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
         {search && <Link href="/bills/list" className="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline">{b.findClear}</Link>}
       </form>
       <div className="flex flex-wrap gap-2" role="group">
-        <Link href="/bills/list" aria-current={!queueOnly} className={`inline-flex min-h-11 items-center rounded-full border px-3 text-sm ${!queueOnly ? "border-primary text-primary" : "border-border text-muted"}`}>
+        <Link href="/bills/list" aria-current={!queueOnly && !why} className={`inline-flex min-h-11 items-center rounded-full border px-3 text-sm ${!queueOnly && !why ? "border-primary text-primary" : "border-border text-muted"}`}>
           {t.bills.general.queueAll}
         </Link>
         <Link href="/bills/list?queue=1" aria-current={queueOnly} className={`inline-flex min-h-11 items-center rounded-full border px-3 text-sm ${queueOnly ? "border-primary text-primary" : "border-border text-muted"}`}>
           {t.bills.general.queueFilter}
         </Link>
+        {(["any", "history", "declared"] as const).map((w) => (
+          <Link key={w} href={`/bills/list?why=${w}`} aria-current={why === w} className={`inline-flex min-h-11 items-center rounded-full border px-3 text-sm ${why === w ? "border-primary text-primary" : "border-border text-muted"}`}>
+            {w === "any" ? t.bills.general.whyFilterAny : w === "history" ? t.bills.general.whyFilterHistory : t.bills.general.whyFilterDeclared}
+          </Link>
+        ))}
         <Link href="/awaiting-documents?type=bills" className="inline-flex min-h-11 items-center rounded border border-border px-4 text-sm text-foreground hover:bg-surface-hover">
           {t.awaitingDocs.title}
         </Link>
@@ -244,7 +266,7 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
         </a>
       </div>
       {bills.length === 0 ? (
-        <p className="text-sm text-muted">{search ? b.findNone : queueOnly ? t.bills.general.queueNone : b.none}</p>
+        <p className="text-sm text-muted">{search ? b.findNone : queueOnly ? t.bills.general.queueNone : why ? t.bills.general.whyNone : b.none}</p>
       ) : (
         <ul className="flex flex-col gap-3">
           {bills.map((x) => (
@@ -277,6 +299,14 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
                 </span>
               )}
               {!x.voided_at && x.correction_reason && <span className="text-xs text-muted">{t.bills.correct.correctedBecause(x.correction_reason)}</span>}
+              {x.no_invoice_reason && !x.voided_at && (
+                <div className="flex flex-col gap-1 text-xs text-muted">
+                  <span>{photos.has(x.id) ? t.bills.correct.noInvoiceNowHas : reasonText(x)}</span>
+                  {x.no_invoice_note && <span>{t.bills.correct.noInvoiceNoteShown(x.no_invoice_note)}</span>}
+                  {canCorrect && <UndoNoInvoice billId={x.id} />}
+                </div>
+              )}
+              {canCorrect && !x.voided_at && !x.no_invoice_reason && !photos.has(x.id) && (slips.get(x.id)?.length ?? 0) > 0 && <DeclareNoInvoice billId={x.id} />}
               {canCorrect && !x.voided_at && (
                 <BillActions options={options} bill={inputOf(x)} others={bills.filter((o) => o.id !== x.id && !o.voided_at).map((o) => ({ id: o.id, label: labelOf(o) }))} />
               )}

@@ -47,6 +47,9 @@ export function billArgs(row: GoodRow, extra: { vat?: number | null; noName?: bo
     note: row.note,
     // Only when the row has one: an absent key leaves a bill's number alone, and a bill never needs one (decision 2026-12-19-invoice-number-schema).
     ...(row.invoiceNumber ? { invoice_number: row.invoiceNumber } : {}),
+    // WHERE THE STAMP IS DECIDED (#blimp t56, migration 0580), for both importers: a row that arrives with its photo has its invoice, so it is
+    // not stamped; every other row is history (its invoice was never in our hands) and must never be chased on /awaiting-documents.
+    ...(row.photoId ? {} : { no_invoice_reason: "history" }),
   };
   // Lines split out of the description: each keeps the row's kind and subject; a line with no figure carries no amount, and
   // save_bill() makes the Unallocated line for whatever the priced lines leave (#bdsln). Never on a remainder row: its lines
