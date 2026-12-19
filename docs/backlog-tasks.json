@@ -2929,35 +2929,6 @@
    "detail": "THE TOOLING IS ALREADY IN THE REPO AND NEEDS NO INSTALL: playwright-core is in node_modules and scripts/lib/driven-session.mjs loads a signed-in session into headless Chrome (docs/decisions/2026-11-21-driving-a-browser-proof.md). A handful of driven paths catch the class of fault no unit test sees - the button that is drawn but whose action is refused, the form that saves nothing, the page that renders empty because the shelter header was not sent. KEEP IT TO THREE OR FOUR: a browser suite that grows becomes the slowest and flakiest thing in the build and then gets switched off, which is worse than never having had it. Prove each by saving, reloading and reading the value back, not by the page loading."
   }
  ],
- "mgdft": [
-  {
-   "id": "t1",
-   "text": "DONE 2026-12-16: the Pi's test clone deployed from main, and the page agrees with the mail again.",
-   "done": "2026-12-16",
-   "detail": "deploy-pi.sh --env test run over Meshnet at 13:17 UTC: built into .next.new, swapped, lanna-care-test restarted, its own probe reported 'serving 0.57.3 as expected' and the asset check passed. Read back: test.lannacare.org and cooperjaidee-test.lannacare.org both answer sha b6b9d9371 (was 1241a325), and the migrations check on the Pi-served page is ok at 13:20 UTC. The clone had been reporting branch 'main' while reset to 1241a3258, which is why nothing looked wrong on it."
-  },
-  {
-   "id": "t2",
-   "text": "Give the migration check a written first step, so the mail says what to do rather than that nobody has written one.",
-   "state": "buildable",
-   "since": "2026-12-16",
-   "detail": "The remedy has to split the two cases the check cannot tell apart: a database behind its build (apply the migration) and a build behind its database (deploy that environment). Say which environment the mail is about, and name the command for each case. The technical line should also say when the missing file exists under another number, which renumberedRows() in src/lib/migration-drift.ts already computes and the mail does not use."
-  },
-  {
-   "id": "t3",
-   "text": "Decide what keeps test's build in step with main, so a branch deploy does not leave a false red - and whether a deploy may be cut from a dirty working tree at all.",
-   "state": "buildable",
-   "since": "2026-12-16",
-   "detail": "Options, cheapest first: (a) the stream that deploys a branch to test redeploys it from main when its PR merges, written into the merge train; (b) a scheduled test deploy from main; (c) the check stays quiet on test for a build that is not a release. (a) costs nothing to build and relies on a person remembering; (b) costs a workflow and makes test's build meaningless to a stream mid-verification. Recommend (a), written into CLAUDE.md's merge train beside worktree.mjs done. A second, sharper question the 2026-12-16 measurement raised: the build on test was made while the migration file was still named 0549, a name no commit ever held, so that build cannot be reproduced from the repository. Whatever is chosen for the redeploy, a deploy to a shared environment should be cut from a commit. The documented branch-on-test path is deploy-pi.sh --env test --ref origin/claude/<feature> (pi-hosting.md 168), which is a supported thing to do and has no documented way back: whatever is chosen, it has to name who returns the Pi's test clone to main, and when."
-  },
-  {
-   "id": "t4",
-   "text": "Make the status answer say which build produced it, so the mail and the page can be told apart when they disagree.",
-   "state": "buildable",
-   "since": "2026-12-16",
-   "detail": "Today neither carries a sha and neither names its origin, so two honest answers that contradict each other look like one of them being broken. The page already knows: the response that reaches a browser through the Pi carries x-lanna-served-by. Cheapest useful version: put the build sha, and pi-or-worker, in the alert mail's technical line and at the foot of the Settings page. This is worth doing even if t3 stops the drift, because the two origins can differ for any reason, not only a stale test deploy. WORSE THAN A DISAGREEMENT IN THE ABSTRACT, measured 2026-12-16: the recovery mail's own button, 'Platform console -> System health', points at STATUS_ALERT_SITE = https://cooperjaidee-test.lannacare.org, and that host answers x-lanna-served-by: pi with sha 1241a325. So pressing the button in a mail that says 'This is working again. Nothing for you to do.' lands on a page that says Database migrations is red. The mail arrived 20:00 ICT (13:00 UTC), on the first scheduled tick after the Worker was deployed at 12:50 UTC."
-  }
- ],
  "ostry": [
   {
    "id": "t1",
@@ -3029,9 +3000,8 @@
   {
    "id": "t3",
    "text": "Ask why a fortnight of a standing red went unread, and whether anything should say so.",
-   "state": "buildable",
-   "since": "2026-12-16",
-   "detail": "fail_runs reached 1301 without anyone noticing. The alert mail groups by check, so cronJobs red once reads the same as cronJobs red 1,301 times, and there is no escalation for a check that has been red for days rather than minutes. Cheapest useful version: put fail_runs, or how long it has been red, in the mail's technical line. Related to #mgdft.t4, which asks the same family of question about the mail not carrying enough to act on."
+   "detail": "fail_runs reached 1301 without anyone noticing. The alert mail groups by check, so cronJobs red once reads the same as cronJobs red 1,301 times, and there is no escalation for a check that has been red for days rather than minutes. Cheapest useful version: put fail_runs, or how long it has been red, in the mail's technical line. Related to #mgdft.t4, which asks the same family of question about the mail not carrying enough to act on.",
+   "done": "2026-12-19"
   },
   {
    "id": "t4",
@@ -3039,6 +3009,13 @@
    "state": "buildable",
    "since": "2026-12-18",
    "detail": "One manual run of the new code against the dev database recorded skipped on 2026-12-18; the deployed test Worker still has the old code and overwrites it on its next tick. node scripts/deploy.mjs --env test --plan first. Deploys to test are Claude's (2026-11-28)."
+  },
+  {
+   "id": "t5",
+   "text": "Put how long a check has been red (fail_runs) in the alert mail technical line.",
+   "state": "buildable",
+   "since": "2026-12-19",
+   "detail": "Answer to t3 (docs/decisions/2026-12-19-test-alerts-build-and-first-step.md): carry fail_runs from status_alert_checks into MailLine and print it in the technical row. Not a second alerting path."
   }
  ],
  "lifst": [
@@ -3161,7 +3138,14 @@
    "state": "buildable",
    "since": "2026-12-19",
    "blockedBy": "dhlth.t2",
-   "detail": "HIS PURPOSE WAS 'a way of offering assistance', NOT WATCHING, and this is what keeps the console honest: nothing is visible to the platform that a shelter cannot see about itself. THE FIGURES ARE THE SAME ONES #rvhub ALREADY SHOWS - so this is mostly a matter of adding the trend, if t1 chooses the trend, beside the counts that hub already has. IT ALSO PAYS FOR ITSELF AT THE SHELTER: a manager seeing a queue growing is the person best placed to act, and they see it before we do. HIS INSTRUCTION, 2026-12-19: 'The same graph can appear in the system status page for a shelter.' THE PAGE EXISTS: /admin/status (src/app/admin/status/, with health-tiles.tsx already drawing tiles and countStalePending already counting one of these very queues), so this is one more tile and not a new screen. THE SAME GRAPH MEANS THE SAME COMPONENT, built once and used in both places - if the console and the status page compute the total differently, the shelter and the platform will disagree about the shelter, which is the worst possible outcome for a tool whose purpose is offering help. ONE THING WORTH KNOWING BEFORE BUILDING IT, NOT A BLOCKER AND NOT A QUESTION FOR HIM UNLESS HE RAISES IT: /admin/status opens for ADMIN ALONE, through the perms.isAdmin short-circuit and no card, by his own decision of 2026-11-17. So on that page the trend is visible to Admin and to nobody else - and the person a reviewer is told to go and talk to (#rvhub: 'they can go and talk to the manager') does not hold Admin. If the manager should see the trend, it needs a tile on #rvhub as well, which is card-governed; that is a small addition to make then rather than a reason to change the status page's gate now. HIS REASON FOR DAILY NAMES THIS TASK AS THE POINT OF THE WHOLE ITEM, 2026-12-19: \"it keeps the SHELTER informed if there are any surges\". So this is not a copy of the console for politeness; the shelter is the reader who can act, and the platform console is the second reader. BUILD THIS ONE FIRST IF THE TWO EVER COMPETE FOR A BATCH. AND ONE TEMPTATION TO REFUSE: /admin/status already has an alerts mechanism beside the tiles (alert-tile.tsx, src/lib/status/alerts.ts, which the Worker cron already runs), so turning a surge into an ALERT will look like a free win. HE HAS NOT ASKED FOR THAT, and he twice settled that seeing is the mechanism and the conversation happens off the system (#rvhub). Do not add a surge alert, a threshold or a notification without asking him."
+   "detail": "HIS PURPOSE WAS 'a way of offering assistance', NOT WATCHING, and this is what keeps the console honest: nothing is visible to the platform that a shelter cannot see about itself. THE FIGURES ARE THE SAME ONES #rvhub ALREADY SHOWS - so this is mostly a matter of adding the trend, if t1 chooses the trend, beside the counts that hub already has. IT ALSO PAYS FOR ITSELF AT THE SHELTER: a manager seeing a queue growing is the person best placed to act, and they see it before we do. HIS INSTRUCTION, 2026-12-19: 'The same graph can appear in the system status page for a shelter.' THE PAGE EXISTS: /admin/status (src/app/admin/status/, with health-tiles.tsx already drawing tiles and countStalePending already counting one of these very queues), so this is one more tile and not a new screen. THE SAME GRAPH MEANS THE SAME COMPONENT, built once and used in both places - if the console and the status page compute the total differently, the shelter and the platform will disagree about the shelter, which is the worst possible outcome for a tool whose purpose is offering help. ONE THING WORTH KNOWING BEFORE BUILDING IT, NOT A BLOCKER AND NOT A QUESTION FOR HIM UNLESS HE RAISES IT: /admin/status opens for ADMIN ALONE, through the perms.isAdmin short-circuit and no card, by his own decision of 2026-11-17. So on that page the trend is visible to Admin and to nobody else - and the person a reviewer is told to go and talk to (#rvhub: 'they can go and talk to the manager') does not hold Admin. If the manager should see the trend, it needs a tile on #rvhub as well, which is card-governed; that is a small addition to make then rather than a reason to change the status page's gate now. HIS REASON FOR DAILY NAMES THIS TASK AS THE POINT OF THE WHOLE ITEM, 2026-12-19: \"it keeps the SHELTER informed if there are any surges\". So this is not a copy of the console for politeness; the shelter is the reader who can act, and the platform console is the second reader. BUILD THIS ONE FIRST IF THE TWO EVER COMPETE FOR A BATCH. AND ONE TEMPTATION TO REFUSE: /admin/status already has an alerts mechanism beside the tiles (alert-tile.tsx, src/lib/status/alerts.ts, which the Worker cron already runs), so turning a surge into an ALERT will look like a free win. HE HAS NOT ASKED FOR THAT, and he twice settled that seeing is the mechanism and the conversation happens off the system (#rvhub). Do not add a surge alert, a threshold or a notification without asking him. THE ALERT IS NOW ITS OWN PARKED TASK, t5, WITH THE SHAPE HE GAVE IT - so the instruction above is no longer 'do not add without asking', it is 'the shape is recorded and the decision is deferred'. Build neither the alert nor the threshold setting as part of this task."
+  },
+  {
+   "id": "t5",
+   "text": "An OPTIONAL per-shelter threshold that emails when open reviews pass it - deferred, with its shape recorded",
+   "state": "parked",
+   "since": "2026-12-19",
+   "detail": "DEFERRED BY LUTAN 2026-12-19, AND HE GAVE IT A SHAPE IN THE SAME BREATH: 'I will defer the decision on whether to implement an alert, we could have an optional threshold setting per shelter which when turned in would email at a shelter defined threshold.' PARKED, NOT HIS: nothing here needs his hands, and he has not been asked a question he owes an answer to - he has chosen not to decide yet. IT SITS LAST IN THIS ITEM'S TASKS ON PURPOSE, because an item takes the state of its FIRST open task and a parked task at the top would hide t2, t3 and t4. THE SHAPE, AS HE PUT IT, AND WHY IT ANSWERS THE USUAL OBJECTION TO ALERTS: OPTIONAL, OFF BY DEFAULT, PER SHELTER, and the threshold is set BY THE SHELTER rather than by us. So nobody receives mail they did not ask for, and the figure that triggers it is one the shelter chose and can therefore act on - which is the difference between this and an alert people filter, the fault he has met himself on CI's own red checks. IT IS ALSO CONSISTENT WITH WHAT HE SETTLED FIRST: the shelter is the reader who can act (t1, t4), so the shelter sets the threshold. WHAT EXISTS ALREADY, so the deferred decision is about whether rather than how: the alerts mechanism beside the status tiles (src/lib/status/alerts.ts, alert-tile.tsx), run from the Worker cron on the platform host, and the mail path the release notices already use. A THRESHOLD SETTING IS A SHELTER SETTING, and shelter settings have a home (site_content / the shelter console), so this needs no new kind of thing. DO NOT UNPARK IT BY INFERENCE. A surge seen on the graph is not a request for an alert; he has twice settled that seeing is the mechanism and the conversation happens off the system. It unparks when he says so."
   }
  ]
 }
