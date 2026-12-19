@@ -150,9 +150,12 @@ export function planMeterAccounts(good, existing, newId) {
  * lines (from readLinesSidecar) gives a bill its split lines; a remainder row keeps one line, and a split that adds up to more than
  * the bill is refused here, before anything is written (save_bill would refuse the whole load on it).
  */
-export function billEntries(good, { noName, vat, lines = new Map(), kinds = [] }) {
+export function billEntries(good, { noName, vat, lines = new Map(), kinds = [], vetSplit = new Map() }) {
   const rowsInLoad = new Set(good.map((g) => g.line));
-  return good.map((g) => {
+  return good.map((row) => {
+    // A Vet appointment row whose animal is settled (--vet-lines, scripts/lib/bills-visits.mjs) is split like any bill: each line names its animal.
+    const plan = vetSplit.get(row.line);
+    const g = plan ? { ...row, remainder: false } : row;
     const stated = vat.get(g.line) ? Number(vat.get(g.line)) : null;
     const raw = g.remainder ? undefined : lines.get(g.line);
     const split = raw && resolveLineKinds(raw, kinds, g.line);
@@ -172,6 +175,7 @@ export function billEntries(good, { noName, vat, lines = new Map(), kinds = [] }
         }
       });
     }
+    if (plan) entry.p_lines.forEach((pl, i) => { if (plan.lineResidents[i]) pl.resident_id = plan.lineResidents[i]; });
     entry.row = g.line;
     if (g.remainder) entry.retype = { kind_id: g.kindId, premises_id: g.placeId, covers_month: g.coversMonth, vat: stated };
     // A split bill's remainder is typed by save_bill: the supplier's one type, else Unallocated. Where it is Unallocated, the row's own
