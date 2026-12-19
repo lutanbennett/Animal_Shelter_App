@@ -118,3 +118,34 @@ export async function findLookalikeBills(input: { supplierId?: string; accountId
   const { data } = await q.limit(5).returns<{ id: string; bill_date: string | null; bill_period: string | null; amount: number | string; note: string | null }[]>();
   return (data ?? []).map((b) => ({ id: b.id, date: b.bill_date ?? b.bill_period ?? "", amount: Number(b.amount), note: b.note ?? "" }));
 }
+
+const NO_INVOICE_REASONS = ["lost", "damaged", "never_issued"] as const;
+
+/** The invoice will never come, for a bill that has a payment slip (#slgap t5). declare_no_invoice() asks bills.correct and refuses a bill with no slip. */
+export async function declareNoInvoice(billId: string, reason: string, note: string, requestId: string | null): Promise<ActionResult> {
+  return wrapped("bills.declareNoInvoice", requestId, async (t) => {
+    const perms = await loadPermissions();
+    if (!can(perms, "bills.correct")) return { ok: false, error: t.bills.errors.notAuthorized };
+    if (!(NO_INVOICE_REASONS as readonly string[]).includes(reason)) return { ok: false, error: t.bills.correct.noInvoiceChoose };
+    const supabase = await createClient();
+    const { error } = await supabase.rpc("declare_no_invoice", { p_bill: billId, p_reason: reason, p_note: note.trim() || null });
+    if (error) return dbRefusal("bills.declareNoInvoice", error, t);
+    revalidateBills();
+    revalidatePath("/awaiting-documents");
+    return { ok: true };
+  });
+}
+
+/** Takes the reason off a bill, so the invoice is expected again (and it returns to /awaiting-documents if it still has none). */
+export async function undoNoInvoice(billId: string, requestId: string | null): Promise<ActionResult> {
+  return wrapped("bills.undoNoInvoice", requestId, async (t) => {
+    const perms = await loadPermissions();
+    if (!can(perms, "bills.correct")) return { ok: false, error: t.bills.errors.notAuthorized };
+    const supabase = await createClient();
+    const { error } = await supabase.rpc("undo_no_invoice", { p_bill: billId });
+    if (error) return dbRefusal("bills.undoNoInvoice", error, t);
+    revalidateBills();
+    revalidatePath("/awaiting-documents");
+    return { ok: true };
+  });
+}

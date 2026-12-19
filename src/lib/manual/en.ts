@@ -1698,6 +1698,7 @@ const manual: Manual = {
             "Choose a type, a date range, or type a supplier, an animal's name or an amount in Search, then tap Filter. The address keeps your filter, so you can share the link.",
             "Tap Add the file on a row to open that record. The button only appears where you may add the file.",
             "Once the file is added the record leaves the list by itself. A file held while Google Drive is disconnected is not counted as missing.",
+            "If a bill's invoice will never come and the bill has a payment slip, open All bills, tap The invoice will never come, choose Lost, Damaged beyond use or Never issued, and tap Declare it. The bill leaves this list. It is not hidden: the filters on All bills (No invoice by reason, Imported, Declared) still find it, and Take this off puts it back. Bills imported from old paperwork are marked as imported and are not chased.",
           ],
         },
         {
