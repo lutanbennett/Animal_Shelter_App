@@ -3253,5 +3253,28 @@
    "since": "2026-12-19",
    "blockedBy": "dnfil.t2"
   }
+ ],
+ "rsslo": [
+  {
+   "id": "t1",
+   "state": "buildable",
+   "text": "Measure before changing anything: how many rows the list returns on production, how long the server spends, and how long the phone spends rendering. Say which of the three candidates dominates",
+   "since": "2026-12-19",
+   "detail": "The machine-load rule applies (CLAUDE.md, 'Measuring the public site'): never take a timing while a stream is building, and record the load beside every figure. A timing without its machine load is not a reading."
+  },
+  {
+   "id": "t2",
+   "state": "buildable",
+   "text": "Fix what the measurement actually blames, and keep the three place-based sorts working - Zone, Enclosure and Location are ranked in JavaScript today, so paginating the query alone would break them",
+   "since": "2026-12-19",
+   "blockedBy": "rsslo.t1"
+  },
+  {
+   "id": "t3",
+   "state": "lutan",
+   "text": "Open Residents on the iPhone after the fix and say whether it now feels like the other nav entries - only his own phone answers this",
+   "since": "2026-12-19",
+   "blockedBy": "rsslo.t2"
+  }
  ]
 }
