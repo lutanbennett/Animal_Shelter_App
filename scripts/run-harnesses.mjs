@@ -24,6 +24,7 @@ const files = readdirSync(dir).filter((f) => f.endsWith(".sql") && (!only || f.i
 const url = `https://api.supabase.com/v1/projects/${projectRef(env)}/database/query`;
 let ok = 0, skipped = 0;
 const failed = [];
+let refused = false;
 for (const f of files) {
   if (stale[f]) { console.log(`SKIP ${f} - ${stale[f]}`); skipped++; continue; }
   let text = "";
@@ -37,8 +38,17 @@ for (const f of files) {
     if (res.status !== 429 && res.status < 500) break;
     await new Promise((r) => setTimeout(r, 3000 * (attempt + 1)));
   }
+  if (/Format is Authorization|"message":"(Unauthorized|JWT)/i.test(text) && ok === 0 && !failed.length) {
+    refused = true;
+    break;
+  }
   if (/HARNESS[- :]?(OK|PASS(ED)?)|ALL PASS|PASS 0\d+/i.test(text)) { console.log(`ok   ${f}`); ok++; }
   else { console.log(`FAIL ${f}: ${text.slice(0, 300)}`); failed.push(f); }
 }
+if (refused) {
+  console.log("::warning title=harnesses not run::the access token was refused by the Management API (check TEST_SUPABASE_ACCESS_TOKEN), so the database harnesses were not run.");
+  await exitWith(0);
+} else {
 console.log(`harnesses: ${ok} ok, ${skipped} skipped (stale), ${failed.length} failed of ${files.length}`);
 await exitWith(failed.length ? 1 : 0);
+}
