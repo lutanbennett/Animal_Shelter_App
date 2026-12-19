@@ -524,14 +524,6 @@
    "since": "2026-12-09"
   }
  ],
- "fbrow": [
-  {
-   "id": "t1",
-   "state": "parked",
-   "text": "Stage 3, the Drive gestures, is parked; stages 1 and 2 shipped",
-   "since": "2026-12-09"
-  }
- ],
  "el9zw": [
   {
    "id": "t1",
@@ -3130,17 +3122,17 @@
   },
   {
    "id": "t3",
-   "state": "lutan",
-   "text": "Open the Lanna Care Backlog link in SAFARI on the iPhone, not in the Claude app, and say what happens - this is the one probe left that tells the two causes apart",
+   "text": "Open the Lanna Care Backlog link in SAFARI on the iPhone - DONE 2026-12-19: SAME MESSAGE, so it is the phone's browser engine, not the Claude app",
    "since": "2026-12-19",
-   "detail": "WHY IT IS WORTH A MINUTE: \"This browser isn't supported\" is a capability check on the web view, and there are two places that check can live. If the page DRAWS in Safari, the device's WebKit is fine and the refusal is the Claude app's own artifact viewer - which is a report to Anthropic and also gives him a way to read the backlog on his phone meanwhile. If Safari shows the SAME message, the refusal is about what iOS 18.7's WebKit can do, and no app build will fix it on that handset. He will need to be signed in to claude.ai in Safari. NOT the same as the probe the item forbids: that was trying a smaller page, which is ruled out."
+   "detail": "ANSWERED 2026-12-19. Lutan opened the artifact link in Safari, outside the Claude app, and got \"This browser isn't supported\" - word for word what the app shows. THAT SETTLES IT, because Safari and the Claude app share one browser engine on iOS: the refusal is the artifact VIEWER's capability check failing against what iOS 18.7's WebKit offers, and it is the same check wherever it runs. SO: no Claude app build can fix this on that handset, and neither can anything in this repository. THE INCONSISTENCY THAT MAKES IT WORTH REPORTING: the app's own stated minimum is iOS 18.0 (App Store listing and the install article), yet artifacts refuse to open on iOS 18.7 - so the artifact viewer demands more than the app it ships inside. That is the report, and it is a clean one. WHAT IS NOW RULED OUT, ALL MEASURED: the page (every artifact fails), the runtime contract (0.2.96 and 0.2.111 both), the page's size (972,671 characters down to 191,975, no change), the app build (deleted and reinstalled, so newest), the iOS version (18.7.12 is the terminal version for that handset and is above the stated minimum), and now the app itself (Safari fails identically).",
+   "done": "2026-12-19"
   },
   {
    "id": "t4",
-   "state": "lutan",
-   "text": "Report it to Anthropic, once t3 says which of the two it is - a stream can draft the text, but only he can send it from the app",
+   "state": "parked",
+   "text": "PARKED BY LUTAN 2026-12-19 - report it to Anthropic if it ever becomes worth the effort. The evidence is gathered and written below, so sending it is a five-minute job whenever he wants it",
    "since": "2026-12-19",
-   "blockedBy": "pgiph.t3"
+   "detail": "PARKED, IN HIS OWN WORDS, 2026-12-19: \"Let's not keep pushing this one, my pc and my iPad both work, it's just a nuisance and not worth extra effort.\" SO NOBODY IS TO PUSH IT - no further probes, no doc or hosted-page experiment, no phone view of the backlog, and do not ask him to try anything else on that iPhone. He reads the backlog page on the PC and the iPad, where it works. THE DIAGNOSIS IS FINISHED AND NEEDS NO REPEATING: (1) the app's stated minimum is iOS 18.0 and the phone is on 18.7.12, a supported version; (2) the viewer refuses in Safari and Chrome as well as in the app - one engine on iOS, so it is the viewer's gate, not the app build; (3) github.com renders on that same phone perfectly, so the browser is demonstrably capable and the check is over-strict, most likely on the version string; (4) the refusal lands before any page runs, and every artifact fails identically. Also ruled out: the page, its size (972,671 characters to 191,975), the runtime contract (0.2.96 and 0.2.111) and a fresh reinstall of the app. THE EVIDENCE FOR THE REPORT, ALL MEASURED 2026-12-19. (1) The app's stated minimum is iOS 18.0 (App Store listing and the install article) and the phone is on 18.7.12, so it is a supported version. (2) The viewer refuses in SAFARI and in CHROME as well as in the app - one engine on iOS, so that is the viewer's own gate, not the app build. (3) AND THE PHONE'S BROWSER IS DEMONSTRABLY CAPABLE: github.com renders on it perfectly, a heavy modern site, screenshot 2026-12-19. So \"This browser isn't supported\" is an over-strict check - most likely on the browser's version string - and NOT a real incapability. That third point is the one that makes this worth sending: it turns \"artifacts don't work on my old phone\" into \"the viewer refuses a browser that can plainly run it\". (4) The refusal happens before any page runs: the artifact's title bar draws, the body never starts, and every artifact fails identically."
   }
  ],
  "stbig": [
@@ -3223,6 +3215,43 @@
    "since": "2026-12-19",
    "text": "Establish on production whether reports or sign-ups were lost, from counts by date only",
    "detail": "Counts only, no names or contact details. NOT YET TESTED ON PRODUCTION: the conclusion is from the code and from a failed insert on dev. A refused submission stores no row, so logs may be the only trace."
+  }
+ ],
+ "ofbnr": [
+  {
+   "id": "t1",
+   "state": "buildable",
+   "text": "Reproduce it in a fresh browser profile and establish WHAT actually raises the banner - record the value of navigator.onLine at first paint rather than assuming it",
+   "since": "2026-12-19"
+  },
+  {
+   "id": "t2",
+   "state": "buildable",
+   "text": "Stop the false positive without weakening the real one: a real network failure must still show the banner, and the fix must not simply delay it",
+   "since": "2026-12-19",
+   "blockedBy": "ofbnr.t1"
+  }
+ ],
+ "dnfil": [
+  {
+   "id": "t1",
+   "state": "buildable",
+   "text": "List every record that holds its own drive_file_id instead of an attachments row (scripts/lib/drive-map.mjs is the starting list), and say for each whether it should appear on the Files page",
+   "since": "2026-12-19"
+  },
+  {
+   "id": "t2",
+   "state": "buildable",
+   "text": "Decide and record how those files reach the index: widen file_index to read them, or give them attachments rows. Donation receipts are the case Lutan asked for",
+   "since": "2026-12-19",
+   "blockedBy": "dnfil.t1"
+  },
+  {
+   "id": "t3",
+   "state": "buildable",
+   "text": "Build it, and make the \"not listed\" panel name anything still left out rather than leaving it silent",
+   "since": "2026-12-19",
+   "blockedBy": "dnfil.t2"
   }
  ]
 }
