@@ -3220,5 +3220,30 @@
    "since": "2026-12-17",
    "detail": "One line: `scripts/backlog-waiting.mjs:28` sets `n: i + 1` over the OPEN tasks, so `n` is a position. `n: t.id` is the whole change. THEN SWEEP: `gen-backlog.mjs` and the backlog terminal were corrected when #tskid shipped, so this one reader is the residue - but prove that rather than assume it, by grepping every reader of docs/backlog-tasks.json for an index used as a label. AND CHECK --stories AND THE UNGROUPED LISTING in the same file, which build their lines the same way. Measured 2026-12-17: #nodoc.30 was really t33, #acctm.2 was t3, #qr3dp.2 was t5."
   }
+ ],
+ "rvhub": [
+  {
+   "id": "t1",
+   "text": "Settle the hub's shape before building: it reads the ten queues that exist, it does not own them",
+   "state": "buildable",
+   "since": "2026-12-19",
+   "detail": "READ THE TEN QUEUES FIRST, named on the item, and write down for each: the table it reads, the card that governs acting on it, how a row LEAVES the queue, and whether it has a screen today. Three do not. THE ONE DESIGN QUESTION THAT DECIDES THE REST: can a single query answer 'how many are waiting for this login' across all ten, or does the hub make ten calls? Ten calls is a slow home page and gets cached wrongly; one query needs the queues to agree on a shape, which is also what #nodoc t45 needs for the missing-document list. Settle that before any screen is drawn. NO MIGRATION IF IT CAN BE AVOIDED - a view over what exists is the cheap answer and the one to try first."
+  },
+  {
+   "id": "t2",
+   "text": "The hub itself: a count and a link per queue, each row drawn only if the login's cards allow that action",
+   "state": "buildable",
+   "since": "2026-12-19",
+   "blockedBy": "rvhub.t1",
+   "detail": "EVERY ROW ASKS THE SAME ACTIVITY ITS QUEUE'S OWN SCREEN ASKS, read from that screen's action file rather than guessed from the row's label - CLAUDE.md's rule, and the reason it exists is that a control drawn over access the card did not grant is refused on the press with no message. A LOGIN WITH NO CARDS SEES AN EMPTY HUB, not an error and not a list of things it cannot touch. Admin sees everything through the usual short-circuit. KEEP EVERY QUEUE'S OWN SCREEN WORKING: the hub links to them, and is never the only way in."
+  },
+  {
+   "id": "t3",
+   "text": "Fold in the three queues that have no screen at all - held files, no-supplier bills, receipts not on Drive",
+   "state": "buildable",
+   "since": "2026-12-19",
+   "blockedBy": "rvhub.t2",
+   "detail": "THE THREE THAT PAY FOR THE HUB, because today they are invisible unless somebody already knows: held_files (0561) has no screen, the no-supplier bills are a FILTER on the bills list, and a donation receipt not yet on Drive is a note on the donations page. Each needs a way to act, not only a count - a held file needs filing once Drive is back, a no-supplier bill needs its supplier, a receipt needs a retry. CHECK WHETHER #emhld ALREADY GIVES held_files ITS SCREEN before building one here; if it does, link to it rather than drawing a second."
+  }
  ]
 }
