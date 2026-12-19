@@ -235,6 +235,9 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
         <Link href="/bills/list?queue=1" aria-current={queueOnly} className={`inline-flex min-h-11 items-center rounded-full border px-3 text-sm ${queueOnly ? "border-primary text-primary" : "border-border text-muted"}`}>
           {t.bills.general.queueFilter}
         </Link>
+        <Link href="/awaiting-documents?type=bills" className="inline-flex min-h-11 items-center rounded border border-border px-4 text-sm text-foreground hover:bg-surface-hover">
+          {t.awaitingDocs.title}
+        </Link>
         {/* A file download from a route handler: a plain link, not client routing. */}
         <a href="/bills/export?list=bills" className="inline-flex min-h-11 items-center rounded border border-border px-4 text-sm text-foreground hover:bg-surface-hover">
           {t.management.expenses.download}
