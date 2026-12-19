@@ -63,10 +63,10 @@ check("UPS numbers, the runtime as the unit's estimate in minutes", feed.numbers
 check("Pi jobs: state and age reach the feed, the shelter folders only as a count", feed.checks.driveMirror.state === "fail" && feed.checks.spareClone.state === "ok"
   && feed.numbers.driveMirrorLastSuccessAgeHours === 432.4 && feed.numbers.driveMirrorShelterFolders === 1 && feed.numbers.spareCloneLastSuccessAgeHours === 25
   && !text.includes("secret-shelter-folder"));
-check("the answer names its build and machine (#mgdft t4)", feed.build.sha === "9f8e7d6c5b" && feed.build.servedBy === "worker" && unknown.build.sha === null);
 check("size 20% ok", feed.checks.databaseSize.state === "ok");
 check("size thresholds", databaseSizeState(79) === "ok" && databaseSizeState(80) === "warn" && databaseSizeState(95) === "fail" && databaseSizeState(null) === "fail");
 const unknown = buildHealthFeed({ report: {}, databaseHealth: null, environment: "dev", now: new Date() });
+check("the answer names its build and machine (#mgdft t4)", feed.build.sha === "9f8e7d6c5b" && feed.build.servedBy === "worker" && unknown.build.sha === null);
 check("database numbers unknown, not invented", unknown.numbers.databaseSizeMb === null && unknown.numbers.upsBatteryChargePercent === null
   && unknown.numbers.upsOnBattery === null && unknown.numbers.upsRuntimeEstimateMinutes === null
   && unknown.numbers.driveMirrorLastSuccessAgeHours === null && unknown.numbers.driveMirrorShelterFolders === null && unknown.numbers.spareCloneLastSuccessAgeHours === null &&unknown.checks.databaseSize.state === "fail");
