@@ -176,6 +176,7 @@ needs two cards together, put both on one row. Do not name `staff` (retired, `01
 
 - [ ] The pages nearest the change still work (list the ones checked)
 - [ ] Any shared file touched (`NavLinks.tsx`, `manual/en.ts`, shared libs) checked from a second, unrelated page — **by loading that page, not by reading the file**. Reading proves only that you did not edit it; loading proves the value it still supplies at runtime is the one the other page expects. The weaker reading is the tempting one
+- [ ] **Every fault leaves a test.** If this change fixes a fault, an automated test that fails without the fix is in this PR (a unit test in `src/lib`, a `scripts/*.test.mjs`, or a `begin … rollback` harness in `supabase/harness/`). A manual page check does not satisfy this line. If no test could have caught it (a deploy step, a Cloudflare setting, a one-off data correction), or the change fixes no fault, write `n/a: <why no test could have caught this>`. Name the test file here
 - [ ] Nothing merged from `main` during `sync` was broken by this branch
 
 ## 7. Documentation
