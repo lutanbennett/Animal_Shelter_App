@@ -5,7 +5,7 @@ import { refuseFor } from "@/lib/auth/require-role";
 import { can, type Permissions } from "./can";
 import { loadPermissions } from "./load";
 import type { Level, LevelKey, ReadOnlyKey, YesNoKey } from "./catalogue";
-import { opensAnyIn, type Section } from "./routes";
+import { canOpen, opensAnyIn, routeFor, type Section } from "./routes";
 
 /**
  * The page guard: one activity, one guard, no role name anywhere (§8).
@@ -51,6 +51,24 @@ export async function requireAnyPermission(activities: readonly YesNoKey[]): Pro
 
   const perms = await loadPermissions();
   if (!perms || !activities.some((a) => can(perms, a))) refuseFor(perms);
+
+  return { supabase, user, perms };
+}
+
+/**
+ * The guard for a page whose registry entry says who opens it: it asks canOpen on that entry, so the page and the entry
+ * are one list (alsoActivity, anyOf). check-permission-catalogue.mjs requires this call on an entry with anyOf.
+ */
+export async function requireRoute(path: string): Promise<Guarded> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+
+  const perms = await loadPermissions();
+  const route = routeFor(path);
+  if (!perms || !route || !canOpen(perms, route)) refuseFor(perms);
 
   return { supabase, user, perms };
 }

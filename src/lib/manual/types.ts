@@ -58,6 +58,11 @@ export type ManualTopic = {
    * makes opensAnyIn() true for that section: the same question the menu link and the home tile ask (for-topic.ts).
    */
   opensSection?: "operations" | "management" | "settings";
+  /**
+   * The topic is about one page the route registry opens for several activities (/awaiting-documents). Its cards are the ones
+   * whose bundle makes canOpen() true for that entry, so the topic is shown to exactly whoever may open the page.
+   */
+  opensRoute?: string;
   /** "read" when the topic is for whoever can look at the activity, not only change it (Enclosures, Maintenance board…). */
   activityLevel?: "read";
   /**
