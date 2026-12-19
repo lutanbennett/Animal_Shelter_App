@@ -3265,9 +3265,10 @@
   {
    "id": "t2",
    "state": "buildable",
-   "text": "Fix what the measurement actually blames, and keep the three place-based sorts working - Zone, Enclosure and Location are ranked in JavaScript today, so paginating the query alone would break them",
+   "text": "Fix what the measurement blames. LUTAN'S PREFERRED SHAPE, 2026-12-19: \"Maybe paginate at 50\" - take that as the starting design, not as a guess to be talked out of",
    "since": "2026-12-19",
-   "blockedBy": "rsslo.t1"
+   "blockedBy": "rsslo.t1",
+   "detail": "HIS SUGGESTION, AND THE ONE THING THAT HAS TO MOVE WITH IT. Paginating the query at 50 is almost certainly right and is the obvious fix for candidate (1). BUT THREE SORTS WOULD SILENTLY BREAK: Zone, Enclosure and Location are ranked in JavaScript by sortByPlace in inListOrder AFTER the rows arrive, so a query that returns only 50 rows would sort those 50 among themselves and call it the list. The page would look fine and be wrong, which is the worst kind. SO PAGINATION AND THOSE SORTS ARE ONE PIECE OF WORK: either the ranking moves into the database so the order is decided before the 50 are chosen, or those three sorts fetch the ids they need first. Do not ship the limit on its own. ALSO CHECK, since they both assume the whole list is in hand: the status-chip counts in page.tsx (one exact count per hidden chip) and the /residents/export download, which is meant to return the same list the page shows."
   },
   {
    "id": "t3",
