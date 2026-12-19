@@ -393,7 +393,8 @@
    "id": "t8",
    "state": "lutan",
    "text": "Move the off-site dump to Cloudflare R2 (Lutan chose it 2026-12-18; the upload is built and runs beside Drive). Create the R2 bucket, its 13-day lock and a token limited to it, put the four BACKUP_R2_* values on the Pi, then restore one dump fetched from R2",
-   "since": "2026-12-18"
+   "since": "2026-12-18",
+   "detail": "MEASURED 2026-12-19, and it is PART DONE. The Cloudflare side is real: check-backup-reach.mjs --env production answers \"R2 bucket cooperjaidee-backup: 1 production dump\", so the bucket, the token and the upload path all work, and the four BACKUP_R2_* values are in the MAIN CHECKOUT's .env.deploy.production (Lutan added them 2026-12-18). WHAT IS LEFT, AND WHY IT IS NOT DONE: the nightly job runs ON THE PI, which keeps its OWN copy of .env.deploy.production - that copy holds none of the four, and the Pi's backup log for the 2026-12-18T2000Z run says in terms \"BACKUP_R2_* is not set; Drive is the only off-site copy.\" The one dump in the bucket is a 2026-12-18T0147Z upload from the PC, not a nightly one. SO: (a) copy the four lines into /home/lutan/Animal_Shelter_App/.env.deploy.production on the Pi, (b) let one nightly run land in R2, (c) restore a dump fetched from R2. Do not read the PC's env file and call this done - the two files are separate and only the Pi's drives the nightly job. The 13-day lock was not measured."
   },
   {
    "id": "t9",
