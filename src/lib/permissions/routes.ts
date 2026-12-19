@@ -65,6 +65,11 @@ export type RouteEntry = {
    * for a page under /operations, /management or /admin that sits where its URL says.
    */
   section?: Section;
+  /**
+   * No card carries a home tile for this page, so the section's menu entry is its only way in even when it is the section's one
+   * page (see offersSection). /awaiting-documents (#nodoc t47).
+   */
+  noHomeTile?: true;
 };
 
 /** The three sections with a landing page of tiles (Lutan, 2026-10-08). */
@@ -716,6 +721,7 @@ export const ROUTES: readonly RouteEntry[] = [
     device: "any",
     menu: false,
     section: "operations",
+    noHomeTile: true,
   },
   {
     // The one bill screen (#bdsln): enter and list every bill, on the Bills activity.
@@ -848,6 +854,14 @@ export function opensAnyIn(perms: Permissions | null | undefined, section: Secti
 /** The entry for a path (exact), or undefined. */
 export function routeFor(path: string): RouteEntry | undefined {
   return ROUTES.find((r) => r.path === path);
+}
+
+/**
+ * Whether the menu draws the section's entry: two or more pages, or one that no home tile carries (noHomeTile), where the entry is
+ * the only way to it.
+ */
+export function offersSection(perms: Permissions | null | undefined, section: Section): boolean {
+  return pagesIn(perms, section) > 1 || ROUTES.some((r) => r.noHomeTile && sectionOf(r) === section && canOpen(perms, r));
 }
 
 /**
