@@ -357,5 +357,6 @@
   "dnfil": "Donations missing from Files",
   "rsslo": "Residents page is slow",
   "hldrs": "Uploads still greyed when disconnected",
-  "invfu": "Invoice number loose ends"
+  "invfu": "Invoice number loose ends",
+  "fmspl": "Split create forms from lists"
 }
