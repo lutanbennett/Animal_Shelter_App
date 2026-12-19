@@ -35,7 +35,7 @@ Manual verification by: n/a: nothing to look at
 Result: pass
 `;
 
-function check(body, { merged = false } = {}) {
+function check(body, { merged = false, extra = [] } = {}) {
   const dir = mkdtempSync(path.join(tmpdir(), "tps-"));
   try {
     const git = (...a) =>
@@ -49,7 +49,7 @@ function check(body, { merged = false } = {}) {
     git("commit", "-q", "-m", "base");
     writeFileSync(path.join(dir, "docs", "test-plans", "fixture.md"), body + (merged ? "\nedited after merge\n" : ""));
     git("add", "-A");
-    const r = spawnSync(process.execPath, [path.join(repo, "scripts", "check-test-plan.mjs"), "--base", "HEAD"], {
+    const r = spawnSync(process.execPath, [path.join(repo, "scripts", "check-test-plan.mjs"), "--base", "HEAD", ...extra], {
       cwd: dir,
       encoding: "utf8",
     });
@@ -138,4 +138,22 @@ test("a plan naming a missing migration warns and still exits 0, even unfinished
   assert.match(half.text, /still being written/i);
   assert.match(half.text, /names 0999_no_such_file/);
   assert.doesNotMatch(check(COMPLETE).text, /names \d{4}_/);
+});
+
+// #tpres: the same half-written plan that passes in CI is reported as stopped at release time.
+test("--finished refuses a plan still holding the placeholder; without it the plan passes", () => {
+  const body = COMPLETE.replace(/^Result: pass$/m, "Result: <pass | pass with accepted defects | fail>");
+  assert.equal(check(body).code, 0);
+  const r = check(body, { extra: ["--finished"] });
+  assert.equal(r.code, 1, r.text);
+  assert.match(r.text, /never completed/);
+  assert.equal(check(body, { extra: ["--finished", "--except", "docs/test-plans/fixture.md"] }).code, 0);
+});
+test("--finished passes a finished plan", () => assert.equal(check(COMPLETE, { extra: ["--finished"] }).code, 0));
+
+// #tpsql: a harness committed in supabase/harness/ is not missing; a line saying it is not committed is quiet.
+test("a .sql name in supabase/harness/ or marked not committed does not warn", () => {
+  const warn = (line) => check(COMPLETE.replace("## 8.", line + "\n\n## 8.")).text;
+  assert.match(warn("Harness 9999_nowhere_harness.sql proved it."), /neither supabase\/migrations/);
+  assert.doesNotMatch(warn("Harness 9999_nowhere_harness.sql (not committed) proved it."), /neither supabase/);
 });
