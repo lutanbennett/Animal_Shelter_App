@@ -2893,9 +2893,9 @@
   },
   {
    "id": "t5",
-   "text": "Where should the deploy secrets file be kept off-site? One word: (a) copy on the hardware USB beside the backup key, (b) password manager secure note, (c) second Pi only. Recommended: b, then a as a second copy. Measured 2026-12-18: the Pi copy is stale (29 of 40 names, 8 Dec), so the Pi is no substitute. See pi-hosting.md, The dev machine is gone.",
-   "state": "buildable",
-   "since": "2026-12-18"
+   "text": "ANSWERED by Lutan 2026-12-19: 'USB stick and password manager on iOS' - both (a) and (b): a copy on the hardware USB beside the backup key, and a secure note in his iOS password manager. The copying is t7.",
+   "since": "2026-12-18",
+   "done": "2026-12-19"
   },
   {
    "id": "t2",
@@ -2925,6 +2925,12 @@
    "text": "The Pi's copy of .env.deploy.production is stale and partial (29 of 40 key names, written 2026-12-08; it lacks CLOUDFLARE_API_TOKEN, CLOUDFLARE_PURGE_TOKEN and the BACKUP_R2_* names), and the Pi's spare boot drive clones that stale copy. Found by pistb-env-copy (#2513), filed by the planner. Whatever custody t5 chooses, this copy must be kept current or removed.",
    "state": "buildable",
    "since": "2026-12-18"
+  },
+  {
+   "id": "t7",
+   "text": "Copy the current .env.deploy.production from the PC into two places: (1) the hardware USB beside the backup key, (2) a secure note in the iOS password manager, named 'CooperJaidee production deploy settings'. His hands: the file holds live secrets and no session reads or copies its values. Then note the date here so a later copy can be told stale from current; re-copy whenever a production key changes (t6 is the same problem on the Pi).",
+   "state": "lutan",
+   "since": "2026-12-19"
   }
  ],
  "wrtst": [
