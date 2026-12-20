@@ -6,6 +6,7 @@ import { addDaysIso, formatBahtExact, formatDate, todayIso } from "@/lib/format"
 import { requirePermission } from "@/lib/permissions/require";
 import type { DonationMethod } from "@/lib/donations/donations";
 import { DateInput } from "@/components/DateInput";
+import { RetryReceiptButton } from "./RetryReceiptButton";
 
 type ListRow = {
   id: string;
@@ -37,6 +38,7 @@ export default async function DonationsPage(props: PageProps<"/management/donati
   const to = typeof sp.to === "string" && ISO.test(sp.to) ? sp.to : today;
 
   const supabase = await createClient();
+  if (sp.show === "notondrive") return NotOnDriveList({ supabase, t, locale });
   const { data, error } = await supabase
     .from("donations")
     .select("id, received_on, donor_name, method, donation_lines(amount), donation_receipts(id, number, voided_at, drive_file_id, sent_at, issued_at)")
@@ -135,6 +137,55 @@ export default async function DonationsPage(props: PageProps<"/management/donati
             ))}
           </ul>
         </>
+      )}
+    </main>
+  );
+}
+
+type NotOnDriveRow = { id: string; number: string; issued_at: string; donations: { id: string; received_on: string; donor_name: string } | null };
+
+/**
+ * ?show=notondrive: every live receipt Drive has not taken yet, across all dates, which is exactly what What is waiting counts (#rvhub t3):
+ * not voided and no Drive file. The page already asks donation.receipt and already shows the donor, so nothing new is shown to anyone.
+ */
+async function NotOnDriveList({ supabase, t, locale }: { supabase: Awaited<ReturnType<typeof createClient>>; t: Awaited<ReturnType<typeof getT>>["t"]; locale: Awaited<ReturnType<typeof getT>>["locale"] }) {
+  const d = t.donations;
+  const { data, error } = await supabase
+    .from("donation_receipts")
+    .select("id, number, issued_at, donations(id, received_on, donor_name)")
+    .is("voided_at", null)
+    .is("drive_file_id", null)
+    .order("issued_at", { ascending: true })
+    .returns<NotOnDriveRow[]>();
+  const rows = data ?? [];
+  return (
+    <main className="flex flex-1 flex-col gap-4 p-4 sm:p-6">
+      <div className="flex flex-col gap-1">
+        <BackLink href="/management/donations">{d.title}</BackLink>
+        <h1 className="text-2xl font-semibold text-foreground">{d.notOnDriveList.title}</h1>
+        <p className="text-sm text-muted">{d.notOnDriveList.intro}</p>
+      </div>
+      {error ? (
+        <p className="text-sm text-danger">{d.couldntLoad}: {error.message}</p>
+      ) : rows.length === 0 ? (
+        <p className="text-sm text-muted">{d.notOnDriveList.none}</p>
+      ) : (
+        <ul className="flex flex-col divide-y divide-border rounded border border-border">
+          {rows.map((r) => (
+            <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+              <div className="min-w-0">
+                <Link href={r.donations ? `/management/donations/${r.donations.id}` : "/management/donations"} className="font-medium text-foreground underline" lang="und">
+                  {r.donations?.donor_name ?? "—"}
+                </Link>
+                <p className="text-sm text-muted">
+                  <span className="font-mono">{r.number}</span>
+                  {r.donations ? ` · ${formatDate(r.donations.received_on, locale)}` : ""}
+                </p>
+              </div>
+              <RetryReceiptButton receiptId={r.id} label={d.driveRetry} failed={d.errors.driveStillDown} />
+            </li>
+          ))}
+        </ul>
       )}
     </main>
   );

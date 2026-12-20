@@ -717,6 +717,26 @@ export const ROUTES: readonly RouteEntry[] = [
     section: "operations",
   },
   {
+    // Documents uploaded and stored but not yet filed (#rvhub t5). document_uploads has no card of its own: its read policy asks the type's own
+    // activity (0551), so the page opens for a login holding any of them and the database shows only the types its cards read.
+    path: "/uploads/waiting",
+    activity: "bills.all",
+    anyOf: [
+      { activity: "bills.record" },
+      { activity: "stock.delivery" },
+      { activity: "medical.blood_tests" },
+      { activity: "medical.visits", level: "read" },
+      { activity: "photos.resident_add" },
+      { activity: "photos.shelter_add" },
+    ],
+    icon: FileText,
+    label: (t) => t.uploadsWaiting.title,
+    device: "any",
+    menu: false,
+    section: "operations",
+    noHomeTile: true,
+  },
+  {
     // The list of records saved without their file (#nodoc t45, t47). Opens for a login whose cards read any of the six marked
     // types; the page guards with requireRoute, so this list is the one list. Under Operations: it is daily follow-up work.
     path: "/awaiting-documents",
