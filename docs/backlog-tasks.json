@@ -2530,6 +2530,13 @@
    "text": "Drive an emailed payment slip on dev: send one in with \"slip\" in the subject, and read it back in the Bills inbox marked as a slip",
    "detail": "Built in #2518 and covered by a unit test only; the stream did not post a real email to the route. No screen change is expected.",
    "done": "2026-12-19"
+  },
+  {
+   "id": "t18",
+   "text": "When two payment slips compete for one bill, name the other slip beside the warning, not only the bills",
+   "state": "buildable",
+   "since": "2026-12-20",
+   "detail": "Left by PR #2573 (slip-match), recorded in its test plan as a low, accepted defect."
   }
  ],
  "upsgp": [
@@ -3117,28 +3124,6 @@
    "blockedBy": "ofbnr.t1"
   }
  ],
- "dnfil": [
-  {
-   "id": "t1",
-   "state": "buildable",
-   "text": "List every record that holds its own drive_file_id instead of an attachments row (scripts/lib/drive-map.mjs is the starting list), and say for each whether it should appear on the Files page",
-   "since": "2026-12-19"
-  },
-  {
-   "id": "t2",
-   "state": "buildable",
-   "text": "Decide and record how those files reach the index: widen file_index to read them, or give them attachments rows. Donation receipts are the case Lutan asked for",
-   "since": "2026-12-19",
-   "blockedBy": "dnfil.t1"
-  },
-  {
-   "id": "t3",
-   "state": "buildable",
-   "text": "Build it, and make the \"not listed\" panel name anything still left out rather than leaving it silent",
-   "since": "2026-12-19",
-   "blockedBy": "dnfil.t2"
-  }
- ],
  "rsslo": [
   {
    "id": "t1",
@@ -3273,6 +3258,13 @@
    "since": "2026-12-19",
    "text": "The slips from before 2025-11-30, which exist but are harder to find",
    "detail": "**PARKED WITH HIS WORDS, 2026-12-19:** *\"older ones do exist but may be harder to find. We should work off this initially.\"* Roughly 466 dated bills from 2024-01 to 2025-11 have no slip in either folder - bills in every one of those months and zero slips. **NOT a gap to chase and NOT evidence that anything is wrong:** by his other ruling the same day, a bill with no slip is fine. Unpark only if he produces the older slips."
+  },
+  {
+   "id": "t8",
+   "text": "Put every Kbank slip that matches no row in the receipts spreadsheet on a review spreadsheet for Lutan - vendor name, amount, date, description, one row each - and create NO bill from any of them. HIS RULE, 2026-12-20: the Kbank account is used for personal expenses too, so a match in the receipts spreadsheet is the only proof a Kbank payment was made on the shelter's behalf; he reads the remainder and says which become bills. NOTHING IS DISCARDED: an unmatched slip is listed, not dropped. THE DESCRIPTION HAS NO SOURCE ON THE SLIP ITSELF - the image carries a payee, an amount and a date and nothing else - so it comes from t2's per-supplier default where the payee resolves to a known supplier, and is otherwise LEFT BLANK for him to fill rather than guessed. This is a bulk-run instruction and NOT a code change to t4's shipped create-from-slip path: a person deliberately making one bill from one slip is still fine.",
+   "state": "buildable",
+   "since": "2026-12-20",
+   "blockedBy": "slgap.t1"
   }
  ],
  "chkst": [
