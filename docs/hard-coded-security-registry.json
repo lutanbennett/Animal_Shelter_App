@@ -1038,6 +1038,11 @@
         "reason": "Counts only, and grants nothing: it returns a queue key and a whole number per queue for the shelter it is handed, and no login can call it (revoked from public, anon and authenticated). Its one caller, public.waiting_counts(), is gated on has_permission('hub.waiting'), the activity of the review_hub card. docs/decisions/2026-12-20-review-hub-shape.md"
       },
       {
+        "migration": "0591_label_translations_by_shelter.sql",
+        "item": "function private.waiting_counts_for definer",
+        "reason": "Counts only, and grants nothing: it returns a queue key and a whole number per queue for the shelter it is handed, and no login can call it (revoked from public, anon and authenticated). Its one caller, public.waiting_counts(), is gated on has_permission('hub.waiting'), the activity of the review_hub card. docs/decisions/2026-12-20-review-hub-shape.md. Re-declared in 0591 only to scope its joins by shelter and count prose drafts as proposed (docs/decisions/2026-12-21-translation-counts.md)"
+      },
+      {
         "migration": "0552_menu_flag_in_my_permissions.sql",
         "item": "function public.my_permissions definer",
         "reason": "Re-declared only to add show_menu (menu or tiles, layout only) to the answer about the caller's own roles (#mpmnu). Cells, is_admin and who may call it are unchanged; it grants nothing. docs/decisions/2026-12-16-menu-flag-round-trip.md"
