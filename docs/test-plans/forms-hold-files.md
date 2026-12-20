@@ -285,8 +285,8 @@ assurance.
 Gates, scripts, server-side behaviour, and any browser check that was actually
 driven rather than assumed. Signed by whoever ran them — Claude may sign this.
 
-- [ ] Everything in this checklist that could be verified without human eyes was run, not assumed — deferred: release manager
-- [ ] Nothing is ticked that was not actually executed — deferred: release manager
+- [ ] Everything in this checklist that could be verified without human eyes was run, not assumed — pending: release manager at deploy
+- [ ] Nothing is ticked that was not actually executed — pending: release manager at deploy
 
 Automated checks by: Claude  Date: 2026-12-20
 
@@ -322,15 +322,15 @@ empty signature quietly passing.
 A red `test-plan` that says what it is waiting for is a red people act on. An
 illegible one is a red people learn to ignore.
 
-- [ ] The manual list above is empty, or every item in it was checked by a person. — deferred: release manager
+- [ ] The manual list above is empty, or every item in it was checked by a person. — pending: release manager at deploy
 
 Manual verification by: pending: a person drives the three forms with Drive disconnected
 
 ### Result
 
-- [ ] Open defects are either fixed or explicitly accepted above — deferred: release manager
-- [ ] Checklist pasted into the PR — deferred: release manager
-- [ ] Handed to the production release manager — deferred: release manager
+- [ ] Open defects are either fixed or explicitly accepted above — pending: release manager at deploy
+- [ ] Checklist pasted into the PR — pending: release manager at deploy
+- [ ] Handed to the production release manager — pending: release manager at deploy
 
 Result: pass
 
