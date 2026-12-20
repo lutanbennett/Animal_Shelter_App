@@ -927,8 +927,8 @@
    "id": "t5",
    "state": "buildable",
    "since": "2026-12-19",
-   "text": "Compare dev with four files edited after they were applied - 0567, 0571, 0573, 0574 - then re-record their checksums",
-   "detail": "Read 2026-12-19 with --status on dev: all four differ from the checksum taken when applied. UAT and production have not applied any of them, so they will get the committed files. The risk is dev: it may hold an earlier draft (0573's is known to, harmlessly), so a proof made on dev may not prove the file that ships. Read each live object, bring dev into line if it differs, and only then use --rerecord-checksum. Do it before the next production release."
+   "text": "Compare dev with the seven files edited after they were applied there - 0567, 0571, 0573, 0574, 0583, 0586, 0588 - then re-record their checksums",
+   "detail": "Read 2026-12-20 with --status on dev: all seven differ from the checksum taken when applied. Production and UAT report that every checksum they recorded still matches; they hold the committed 0567 to 0574, and have not applied 0583, 0586 or 0588 yet, so they will get the committed files. THE RISK IS DEV: it may hold an earlier draft, so a proof made on dev may not prove the file that ships. Read each live object, bring dev into line if it differs, and only then use --rerecord-checksum. Do 0583, 0586 and 0588 before the next production release. 0589 was also edited after it was applied; its stream re-recorded the checksum after putting the change on dev itself (PR 2591)."
   }
  ],
  "pjdat": [
@@ -1955,14 +1955,14 @@
    "state": "buildable",
    "since": "2026-12-12",
    "text": "Tax name and rate read the setting: the rate in one function, the word in ten files",
-   "detail": "The rate is cheap - vatCheck() in src/lib/bills/vat.ts is the only place the 7 and the 7/107 appear. The word is 24 mentions across 10 files: the en and th dictionaries, VatField.tsx, three bill action files, vat.ts and two donation-receipt assets. The dictionaries are the awkward part, because a label that today reads 'VAT' has to become the shelter's own word in both languages without turning every sentence into a template - say how in the decision file. NOTHING RECORDED CHANGES: the VAT on a bill is typed and stored and the rate is only a check beside the box (0519), so no past figure is restated and no migration of data is needed."
+   "detail": "The rate is cheap - vatCheck() in src/lib/bills/vat.ts is the only place the 7 and the 7/107 appear. The word is 24 mentions across 10 files: the en and th dictionaries, VatField.tsx, three bill action files, vat.ts and two donation-receipt assets. The dictionaries are the awkward part, because a label that today reads 'VAT' has to become the shelter's own word in both languages without turning every sentence into a template - say how in the decision file. NOTHING RECORDED CHANGES: the VAT on a bill is typed and stored and the rate is only a check beside the box (0519), so no past figure is restated and no migration of data is needed. FROM t1 (PR 2591): country and currency are checked for FORMAT only when saved, so the reader must cope with a well-formed code that does not exist."
   },
   {
    "id": "t3",
    "state": "buildable",
    "since": "2026-12-12",
    "text": "Currency reads the setting, and the 'only currency' comment goes",
-   "detail": "src/lib/format.ts passes currency: 'THB' in three places under a comment stating that baht is the shelter's only currency. Three call sites, one assumption, and the comment is the real deliverable: leaving it there after the setting exists is how the next person re-derives the limit. Decide what a shelter with no currency set falls back to, and make sure a figure already stored is never reinterpreted - an amount is a number, and only its presentation changes."
+   "detail": "src/lib/format.ts passes currency: 'THB' in three places under a comment stating that baht is the shelter's only currency. Three call sites, one assumption, and the comment is the real deliverable: leaving it there after the setting exists is how the next person re-derives the limit. Decide what a shelter with no currency set falls back to, and make sure a figure already stored is never reinterpreted - an amount is a number, and only its presentation changes. FROM t1 (PR 2591): the saved code is checked for FORMAT only, so formatting must cope with a well-formed currency that does not exist, never throw."
   },
   {
    "id": "t4",
