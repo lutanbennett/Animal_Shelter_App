@@ -174,7 +174,7 @@ export function askSingly(row) {
   return "";
 }
 
-const words = (k) => k.split(" ").filter((w) => w.length >= 4);
+const words = (k) => k.split(" ").filter((w) => w.length >= 5);
 
 /**
  * rows: reviewRows output (each has slip, kind). suggestions: [{payee, supplier}] (a person confirms; loaded nowhere).
@@ -209,7 +209,7 @@ export function payeeGroups(rows, suggestions = []) {
   const wordCount = new Map();
   for (const g of groups) for (const w of new Set(words(g.key))) wordCount.set(w, (wordCount.get(w) ?? 0) + 1);
   for (const g of groups) {
-    const mine = new Set(words(g.key).filter((w) => wordCount.get(w) <= 5));
+    const mine = new Set(words(g.key).filter((w) => wordCount.get(w) <= 3));
     g.mayBe = groups.filter((o) => o !== g && o.key && g.key && words(o.key).some((w) => mine.has(w))).slice(0, 3).map((o) => o.name);
     const sg = suggestions.find((s) => payeeKey(s.payee) === g.key);
     g.suggested = sg ? sg.supplier : "";
