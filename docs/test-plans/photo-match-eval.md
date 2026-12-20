@@ -14,7 +14,7 @@
 | PR | opened from this branch |
 | Tested by / date | Claude / 2026-12-21 |
 | Carries a migration? | no |
-| Tested at SHA | `SHA` |
+| Tested at SHA | `c3f27afe3` |
 
 ## 1. Scope and risk
 
