@@ -869,6 +869,10 @@
       "gates": "Whether the assistant model thinks before it picks a tool. Not who may use the assistant."
     },
     {
+      "name": "ASSISTANT_LLM_RETRY_SLOW_MS",
+      "gates": "Whether a slow assistant model step is asked once more. Not who may use the assistant."
+    },
+    {
       "name": "ASSISTANT_LLM_MAX_TOKENS",
       "gates": "How much the assistant model may write per step. Not who may use the assistant."
     },
