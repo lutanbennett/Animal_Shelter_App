@@ -2940,10 +2940,10 @@
   },
   {
    "id": "t3",
-   "text": "Give the queues with no screen somewhere to act: held files (Admin list), receipts not on Drive, uploads not yet filed; link the no-supplier bills filter",
+   "text": "Give the held files somewhere to act: an Admin list to see and unstick them (photos-no-resident builds it, with its database function)",
    "state": "buildable",
    "since": "2026-12-19",
-   "detail": "CORRECTED BY t1 (docs/decisions/2026-12-20-review-hub-shape.md). Translations are NOT here any more: their three parts are in t2, because the tile model needs them. THE SCREENLESS ONES, measured 2026-12-20: held_files has no list (an Admin banner, a daily Admin email and a per-record number only) and no person files a held file, because the drain timer does once Drive is back, so the screen is to SEE and UNSTICK, not to file; a donation receipt not on Drive is a note on one donation, with retryDriveFiling asked under donation.receipt; document_uploads staged and not recorded has no list at all, a fourth screenless queue the item did not know of (attaching asks medical.blood_tests or medical.visits at edit); the no-supplier bills are already a filter on /bills/list, so t2 links to it and nothing is built. SINCE THE ITEM WAS WRITTEN: the missing-documents list has its own menu entry (#2566) and payment slips are a section of Bills (#2565, #2573); neither is a screenless queue. Each new list shows rows only to a login whose cards read them, and its tile in t2 gains a link."
+   "detail": "SPLIT 2026-12-20 by #rvhub waiting-lists: receipts not on Drive (a list on Donations, ?show=notondrive), uploads not yet filed (/uploads/waiting) and the no-supplier bills link (/bills/list?queue=1) are DONE. What is left is the held files list only, which photos-no-resident owns this batch. See docs/decisions/2026-12-20-waiting-lists.md."
   },
   {
    "id": "t4",
@@ -2955,16 +2955,14 @@
   {
    "id": "t5",
    "text": "Give documents uploaded but not yet filed a list of their own: they have no screen",
-   "state": "buildable",
    "detail": "Found by PR #2576, 2026-12-20: a fourth queue with no screen, beside the ones in t3.",
-   "since": "2026-12-20"
+   "done": "2026-12-20"
   },
   {
    "id": "t6",
    "text": "Let each photo and website line on What is waiting open its own tab: the approval page tabs have no address, so all of them open the first",
-   "state": "buildable",
-   "since": "2026-12-20",
-   "detail": "Left by PR #2579."
+   "detail": "Left by PR #2579.",
+   "done": "2026-12-20"
   }
  ],
  "dhlth": [

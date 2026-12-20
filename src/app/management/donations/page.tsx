@@ -182,7 +182,7 @@ async function NotOnDriveList({ supabase, t, locale }: { supabase: Awaited<Retur
                   {r.donations ? ` · ${formatDate(r.donations.received_on, locale)}` : ""}
                 </p>
               </div>
-              <RetryReceiptButton receiptId={r.id} label={d.driveRetry} failed={d.errors.driveStillDown} />
+              <RetryReceiptButton receiptId={r.id} label={d.detail.driveRetry} failed={d.errors.driveStillDown} />
             </li>
           ))}
         </ul>

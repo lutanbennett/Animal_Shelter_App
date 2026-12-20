@@ -1700,6 +1700,21 @@ const manual: Manual = {
             "Each tile lists its queues with a number. A queue with nothing in it says Nothing waiting; it is never hidden.",
             "A queue with no padlock is a link: tap it to open that queue, and the number there is the same one. A padlock means your cards do not open that list. You still see the number, so you can tell the person who can clear it when a queue is growing.",
             "If a number cannot be counted the line shows a dash and says it could not count. That is never a zero: tap Try again.",
+            "Each photo line opens its own tab on the approval page (the address ends in ?tab=who and so on), so Refresh and Back keep the tab. Bills with no supplier opens All bills already filtered to those bills. Payment slips opens the slips on Bills. Receipts not yet saved to Drive opens a list on Donations with a Save to Drive now button on each. Uploaded documents not yet filed opens Documents not yet filed.",
+          ],
+        },
+        {
+          id: "uploads-waiting",
+          title: "Documents not yet filed",
+          opensRoute: "/uploads/waiting",
+          path: "What is waiting → Uploaded documents not yet filed",
+          intro:
+            "A file that was uploaded and stored but not yet put on a record waits here. You see the kinds of upload your own cards read, and if some are for someone else the page says how many you can see out of how many are waiting.",
+          steps: [
+            "Open What is waiting and tap Uploaded documents not yet filed. It opens for anyone whose cards read one of the kinds of upload.",
+            "Each row says what the document is, when it was uploaded and by whom. Tap File it to finish: a bill asks for its date, a photo for its folder and date, a clinic report for the visit, and a blood work report opens the blood test form with the file on it.",
+            "Tap Discard if it was a mistake. Nothing is deleted: the file stays in Drive and the row stays on record, it just leaves this list.",
+            "An empty list says nothing is waiting. A list that could not load says so and is never shown as empty.",
           ],
         },
         {
