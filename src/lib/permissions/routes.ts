@@ -844,6 +844,14 @@ export const ROUTES: readonly RouteEntry[] = [
     menu: false,
   },
   {
+    path: "/admin/held-files",
+    adminOnly: true,
+    icon: Activity,
+    label: (t) => t.nav.heldFiles,
+    device: "any",
+    menu: false,
+  },
+  {
     path: "/admin/google-connection",
     adminOnly: true,
     icon: Activity,

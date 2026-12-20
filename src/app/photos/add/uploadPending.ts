@@ -1,13 +1,16 @@
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 
 /** Files one photo against an enclosure (/api/photos/pending, 0218): same shape as uploadResidentPhoto's answer. */
-export function uploadPendingPhoto(t: Dictionary, enclosureId: string | null, file: File): Promise<{ error?: string }> {
+export function uploadPendingPhoto(t: Dictionary, enclosureId: string | null, file: File): Promise<{ error?: string; held?: boolean }> {
   return new Promise((resolve) => {
     const xhr = new XMLHttpRequest();
     xhr.open("POST", "/api/photos/pending");
     xhr.onload = () => {
       if (xhr.status >= 200 && xhr.status < 300) {
-        resolve({});
+        // 202 {held:true}: kept until Drive is connected again (0587); never reported as saved.
+        let held = false;
+        try { held = JSON.parse(xhr.responseText).held === true; } catch { /* a plain 200 */ }
+        resolve({ held });
         return;
       }
       try {

@@ -50,7 +50,7 @@ export const REVIEW_TILES: ReviewTileDef[] = [
     ],
   },
   { id: "billsNoSupplier", parts: [{ key: "bills.no_supplier", needs: [{ activity: "bills.all" }], href: "/bills/list?queue=1" }] },
-  { id: "filesHeld", parts: [{ key: "files.held", needs: [], href: "/admin", adminOnly: true }] },
+  { id: "filesHeld", parts: [{ key: "files.held", needs: [], href: "/admin/held-files", adminOnly: true }] },
   { id: "uploadsStaged", parts: [{ key: "uploads.staged", needs: [], href: "/uploads/waiting", routeRule: true }] },
   { id: "receipts", parts: [{ key: "receipts.not_on_drive", needs: [{ activity: "donation.receipt" }], href: "/management/donations?show=notondrive" }] },
   { id: "adoptionNews", parts: [{ key: "adoption.news", needs: [{ activity: "resident.adoption_news", level: "read" }], href: "/website-updates" }] },

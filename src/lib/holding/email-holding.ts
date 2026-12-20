@@ -19,7 +19,9 @@ export type HeldBill = { supplierId: string | null; senderCheck: string | null; 
 export type HeldRecord =
   | { type: "clinic_visit" | "blood_test" | "procedure" | "bill" | "bill_inbox"; id: string; date: string | null; note: string | null }
   | { type: "maintenance_job"; id: string; date: string | null; note: string | null; phase: "before" | "after" }
-  | { type: "resident_photo"; id: string; date: string; note: string | null; folder: string; profile: boolean };
+  | { type: "resident_photo"; id: string; date: string; note: string | null; folder: string; profile: boolean }
+  /** A photo with no resident (0587): id is its enclosure, or null for "saved for later"; date is the day it was taken. */
+  | { type: "pending_photo"; id: string | null; date: string; note: null };
 type Email = {
   inbox: "bills" | "medical" | "record"; shelterId: string; from: string | null; to: string | null; subject: string | null; uploadedBy?: string; bill?: HeldBill;
   maintenanceId?: string; record?: HeldRecord;

@@ -1370,6 +1370,13 @@
    "state": "lutan",
    "since": "2026-12-19",
    "detail": "FOUND 2026-12-19 reading the workbook, and it blocks t54: on eleven of the thirteen two-invoice rows the two halves add to the row's total exactly, so each half's own amount is already known. On these two they do not, so nobody can say what either bill is worth. 899's own description mentions 'page 2 of' another receipt and states a total of its own, so it is likely three invoices and not two; 1054's halves fall a long way short. NEEDS HIS EYES BECAUSE HE IS THE ONE READING THESE RECEIPTS - he is working through the workbook himself and said he can see the invoice numbers in the description. What is wanted from him is small: for each of the two, how many invoices the row really holds and what each is worth. The amounts are not written here because the repository is public; the row totals and what the halves come to are in .local/bills-two-invoice-rows-FINANCIAL-DATA.txt. HE IS AT PASS TWO OF THREE through the sheet, so this may well settle itself on pass three - check it again before asking him."
+  },
+  {
+   "id": "t57",
+   "text": "Fold each of the twelve deposit rows into the bill the deposit actually paid, before the production load - a deposit is a PAYMENT, not a cost of its own",
+   "state": "buildable",
+   "since": "2026-12-20",
+   "detail": "**ASKED FOR BY LUTAN, 2026-12-20, after he questioned one bill and found the shape himself:** *\"right now all the line items for this visit add up to 14K so it is overstating the payment amount but is stating the line item cost of the visit including the deposit\"*. **THE RULE HE SETTLED:** the line items are the COST of the visit; the deposit is a PAYMENT against that cost and bought nothing of its own, so it does not deserve a row. The visit is ONE row at its full cost, paid by TWO payments, and the system already holds that - a payment slip is an `attachments` row with `purpose = 'payment_slip'` (0542, 0546) and nothing limits a bill to one. **TWO PAIRS PROVEN BY ARITHMETIC, EACH TO THE BAHT:** a 10,000 deposit the day before a 1,395 discharge whose description states a grand total of 11,395; and a 1,500 deposit eight days before a 12,942 discharge stating 14,442. **WHAT MUST NOT HAPPEN IS HALF OF IT** - raising the discharge row to the full cost while leaving the deposit row in place overstates the cost by the deposit. The two edits are ONE edit. **DO NOT PAIR THEM BY AMOUNT:** pair on the animal and the case or admission number the descriptions carry (`CM-6497-08`, `AN 409/69`, `DE69040020`), then CHECK the arithmetic - a deposit that does not close the gap exactly has not been understood and goes to him, not into a guess. **SEVERAL CANNOT BE FOLDED AT ALL AND THE SPREADSHEET ALREADY SAYS SO:** rows reading *\"a deposit, not a final charge\"* and *\"NOT matched to an invoice\"* (four animals) have no known final bill, so they stay as their own row until one is found - that is the rule, not an exception to it. **ONE ROW HAS THE OPPOSITE FAULT AND IS FIXED THE OTHER WAY:** a cabinet recorded as a single 2,500 row describing *\"deposit 1,000, balance 1,500\"* was two payments with two slips, and a single row can never be matched to either, so it splits into two rows. **WHY IT IS BEFORE THE LOAD, LIKE t55:** of 1,133 rows only four state a grand total differing from their own amount and two are these deposits, so the whole job is small - but a row whose split lines sum to 14,442 while its amount says 12,942 is internally inconsistent, and `scripts/check-bills-sheet.mjs` exists to find exactly that. **NOT YET MEASURED:** whether `load-bills.mjs` reconciles the lines file against the row's amount or simply takes both - establish that before deciding how loudly this blocks t29."
   }
  ],
  "mtred": [
@@ -2391,6 +2398,13 @@
    "text": "Widen the Search box beside the date filters on the missing-documents list at phone width",
    "detail": "Seen by PR #2566 at 390 px; it comes from #2551.",
    "done": "2026-12-20"
+  },
+  {
+   "id": "t52",
+   "text": "Show the waiting count on a bill that already has a photo and also has a further page being held",
+   "state": "buildable",
+   "since": "2026-12-20",
+   "detail": "Left by PR #2580: the bill list asks only for bills with no photo."
   }
  ],
  "pigrw": [
@@ -2940,10 +2954,10 @@
   },
   {
    "id": "t3",
-   "text": "Give the held files somewhere to act: an Admin list to see and unstick them (photos-no-resident builds it, with its database function)",
-   "state": "buildable",
+   "text": "Give the queues with no screen somewhere to act: held files (Admin list), receipts not on Drive, uploads not yet filed; link the no-supplier bills filter",
    "since": "2026-12-19",
-   "detail": "SPLIT 2026-12-20 by #rvhub waiting-lists: receipts not on Drive (a list on Donations, ?show=notondrive), uploads not yet filed (/uploads/waiting) and the no-supplier bills link (/bills/list?queue=1) are DONE. What is left is the held files list only, which photos-no-resident owns this batch. See docs/decisions/2026-12-20-waiting-lists.md."
+   "detail": "DONE 2026-12-20: held files list by claude/photos-no-resident (/admin/held-files, 0587); receipts not on Drive (Donations ?show=notondrive), uploads not yet filed (/uploads/waiting) and the no-supplier link (/bills/list?queue=1) by claude/waiting-lists (docs/decisions/2026-12-20-waiting-lists.md).",
+   "done": "2026-12-20"
   },
   {
    "id": "t4",
@@ -3185,30 +3199,6 @@
    "done": "2026-12-20"
   }
  ],
- "hldrs": [
-  {
-   "id": "t1",
-   "text": "Hold a photo added through the four doors that still grey out: the medical photo route, the shelter photo route, Add photos, and the Upload Centre",
-   "done": "2026-12-20"
-  },
-  {
-   "id": "t2",
-   "text": "Let the New blood test, New procedure and New job forms take a file while Drive is disconnected",
-   "done": "2026-12-20"
-  },
-  {
-   "id": "t3",
-   "state": "buildable",
-   "since": "2026-12-20",
-   "text": "Hold a photo that has no resident (a place, or saved for later) while Drive is disconnected",
-   "detail": "Add photos and /api/photos/pending stay greyed for these with a sentence saying why. No holding type covers a photo with no resident, so holding them needs a migration to admit a new owner type; it is not in this batch."
-  },
-  {
-   "id": "t4",
-   "text": "Let the two delivery forms take the bill photo while Drive is disconnected: their route does NOT hold it yet, and it needs a migration",
-   "done": "2026-12-20"
-  }
- ],
  "fmspl": [
   {
    "id": "t1",
@@ -3263,7 +3253,7 @@
    "state": "buildable",
    "since": "2026-12-19",
    "text": "Run the slip exclusion over the bulk slips and decode Kbank's file-name codes (the exclusion is built as a warning beside Make a new bill, proved on invented English and Thai examples in slip-match.test.mjs)",
-   "detail": "From the 2026-12-18 sample, each seen for real: **staff salary** (*\"LCA Staff Salary Tan/Cham\"* - not a bill at all), **personal payments** (notes *\"me\"*, *\"me for Macy\"*), **lump reimbursements** (*\"Teresa reimburse LCA, 8 transactions\"* - a `bill_remittance`, 0553), **gateway payments** where the real shop is only in the note (`2c2p(Thailand)`, note *\"LCA- Big C weekly meat order\"*), and **payments to an individual** with no supplier record. **A BULK RUN THAT DOES NOT EXCLUDE THESE INVENTS SPENDING THAT NEVER HAPPENED**, and 29% of slips having no bill on their day says the population is large. Kbank's three-letter file-name codes (CPM 79, DPM 64, DQR 53, CQR 43, COR and DOR 37 each, BQR 36, twenty in all) are undecoded and may sort these cheaply before anything is read - worth ten minutes first."
+   "detail": "From the 2026-12-18 sample, each seen for real: **staff salary** (*\"LCA Staff Salary Tan/Cham\"* - not a bill at all), **personal payments** (notes *\"me\"*, *\"me for Macy\"*), **lump reimbursements** (*\"Teresa reimburse LCA, 8 transactions\"* - a `bill_remittance`, 0553), **gateway payments** where the real shop is only in the note (`2c2p(Thailand)`, note *\"LCA- Big C weekly meat order\"*), and **payments to an individual** with no supplier record. **A BULK RUN THAT DOES NOT EXCLUDE THESE INVENTS SPENDING THAT NEVER HAPPENED**, and 29% of slips having no bill on their day says the population is large. Kbank's three-letter file-name codes (CPM 79, DPM 64, DQR 53, CQR 43, COR and DOR 37 each, BQR 36, twenty in all) are undecoded and may sort these cheaply before anything is read - worth ten minutes first. **TWO CORRECTIONS FROM A REAL CROSS-REFERENCE, 2026-12-20** (one loaded bill against five slips of the same week, read through Drive's OCR). **(1) A MEMO OF 'me' DOES NOT MEAN PERSONAL, AND THE SHIPPED EXCLUSION TREATS IT AS IF IT DOES.** A fuel payment memo'd 'me' matches a loaded SHELTER bill exactly - same day, same merchant, same amount, and that bill is in the receipts spreadsheet as a fuel cost. A pet-shop payment the same week carries the same memo. **So 'me' reads as 'I paid for this myself', not 'this is not the shelter's'** - which is precisely `#stexp`'s staff-paid case (shipped 2026-12-17), not a reason to drop the row. **AS BUILT, THE EXCLUSION WOULD SILENTLY DISCARD GENUINE SHELTER SPENDING**, and that is the worst failure this work can have, because nothing is left to notice. Re-read the 'me' and 'me for Macy' samples in that light: one names somebody and the other does not, which may be the real distinction. **DO NOT DROP ON A MEMO: WARN, AND LET THE ROW REACH THE REVIEW SHEET** (t8), which is the destination for every unmatched slip anyway. **(2) MONEY COMES IN THROUGH THESE ACCOUNTS AS WELL AS GOING OUT** - a FIFTH population beyond the four recorded above. Two slips in one day move fundraising income between two accounts of the same holder, each memo'd with the item sold. An incoming transfer is not a bill and must be set aside like a salary transfer. **AND ONE WARNING ABOUT AMOUNT-PLUS-DATE, SEEN FOR REAL:** one of those income transfers carries the same figure as a lab charge itemised on a clinic bill of that week - a perfect amount match that is not the payment, and is not even spending. Only the payee and the memo separate them."
   },
   {
    "id": "t4",

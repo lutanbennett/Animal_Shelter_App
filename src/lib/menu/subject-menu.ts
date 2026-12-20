@@ -57,7 +57,7 @@ export const SUBJECT_GROUPS: readonly SubjectGroup[] = [
       "/admin/blood-test-types", "/admin/medications", "/admin/diets", "/admin/sign-in-buttons",
       "/admin/intake-date", "/admin/units", "/admin/setup/import/zones", "/admin/setup/import/enclosures",
       "/admin/setup/import/residents", "/admin/setup/import/contacts", "/admin/setup/import/placements",
-      "/admin/status", "/admin/google-connection",
+      "/admin/status", "/admin/held-files", "/admin/google-connection",
     ],
   },
 ];
