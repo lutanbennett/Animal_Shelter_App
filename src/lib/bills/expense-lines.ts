@@ -30,9 +30,10 @@ type Row = {
   supplier_name: string | null;
   vat_amount: number | string | null;
   payment_slip_count: number;
+  invoice_number?: string | null;
 };
 
-type MonthRow = Pick<Row, "kind_id" | "kind_label" | "parent_label" | "note" | "bill_id" | "supplier_name" | "vat_amount" | "payment_slip_count"> & { bill_month: string; total: number | string };
+type MonthRow = Pick<Row, "kind_id" | "kind_label" | "parent_label" | "note" | "bill_id" | "supplier_name" | "vat_amount" | "payment_slip_count" | "invoice_number"> & { bill_month: string; total: number | string };
 
 const vatOf = (v: number | string | null) => (v === null ? null : Number(v));
 
@@ -74,6 +75,7 @@ export async function expenseBillLines(
       supplier: r.supplier_name ?? "",
       vat: vatOf(r.vat_amount),
       paymentSlip: r.payment_slip_count > 0,
+      invoiceNumber: r.invoice_number ?? null,
     })),
     ...monthOnly.map((r): ExpenseBillLine => ({
       billId: r.bill_id,
@@ -90,6 +92,7 @@ export async function expenseBillLines(
       supplier: r.supplier_name ?? "",
       vat: vatOf(r.vat_amount),
       paymentSlip: r.payment_slip_count > 0,
+      invoiceNumber: r.invoice_number ?? null,
     })),
     // "month" rows are the ones listed just above, so only year-only and unreadable remain.
     ...less
