@@ -2546,9 +2546,7 @@
   {
    "id": "t18",
    "text": "When two payment slips compete for one bill, name the other slip beside the warning, not only the bills",
-   "state": "buildable",
-   "since": "2026-12-20",
-   "detail": "Left by PR #2573 (slip-match), recorded in its test plan as a low, accepted defect."
+   "done": "2026-12-20"
   }
  ],
  "upsgp": [
@@ -3209,9 +3207,7 @@
   {
    "id": "t4",
    "text": "Let the two delivery forms take the bill photo while Drive is disconnected: their route does NOT hold it yet, and it needs a migration",
-   "state": "buildable",
-   "detail": "CORRECTED 2026-12-20: PR #2575 reported that the route already holds, and that was the wrong route. The delivery forms file through fileInvoicePhotos (src/app/deliveries/invoice-photos.ts) to /api/bills/bill/<id> or /api/bills/bill_inbox/<id> (src/app/api/bills/[kind]/[id]/route.ts), which has no hold. /api/bills/new holds but would make a second card. held_files admits only clinic_visit, blood_test, procedure, maintenance_job and resident_photo (0578), so a held photo cannot name its bill or waiting card without a migration, and the drain needs a branch for each.",
-   "since": "2026-12-20"
+   "done": "2026-12-20"
   }
  ],
  "fmspl": [
