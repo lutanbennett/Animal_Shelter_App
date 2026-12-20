@@ -16,7 +16,7 @@ export async function shelterIdsWithWaiting(): Promise<string[]> {
   const { data, error } = await createAdminClient()
     .from("held_files")
     .select("shelter_id")
-    .in("inbox", ["bills", "medical"])
+    .in("inbox", ["bills", "medical", "record"])
     .is("held_copy_deleted_at", null)
     .limit(1000);
   if (error) throw new Error(`holding sweep: ${error.message}`);

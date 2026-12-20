@@ -134,6 +134,13 @@ export default async function AdminPage() {
       group: groups.system,
     },
     {
+      href: "/admin/held-files",
+      label: t.nav.heldFiles,
+      description: t.admin.landing.tiles.heldFiles,
+      icon: Activity,
+      group: groups.system,
+    },
+    {
       href: "/admin/google-connection",
       label: t.nav.googleConnection,
       description: t.admin.landing.tiles.googleConnection,
@@ -170,7 +177,7 @@ export default async function AdminPage() {
     },
   ];
   const tiles = allTiles.filter((tile) => {
-    if (tile.href === "/admin/security" || tile.href === "/admin/google-connection" || tile.href === "/admin/stocktaking" || tile.href === "/admin/assistant" || tile.href === "/admin/recent-changes") return perms.isAdmin;
+    if (tile.href === "/admin/security" || tile.href === "/admin/google-connection" || tile.href === "/admin/held-files" || tile.href === "/admin/stocktaking" || tile.href === "/admin/assistant" || tile.href === "/admin/recent-changes") return perms.isAdmin;
     if (tile.href === WHO_DOES_WHAT_PATH) return opensWhoDoesWhat(perms);
     const route = routeFor(tile.href);
     return !!route && canOpen(perms, route);
