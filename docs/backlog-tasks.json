@@ -3365,11 +3365,9 @@
  "encsn": [
   {
    "id": "t1",
-   "state": "decision",
-   "by": "lutan",
-   "text": "What identifies the enclosure on the plate once the bracket comes off, given nine short names would each be shared by two to four enclosures",
-   "since": "2026-12-20",
-   "detail": "THREE ANSWERS, any of which unblocks the rest; a recommendation is not a decision because this one is about what a volunteer reads on a fence. (A) PRINT THE SHORT CODE ON THE PLATE, small, under or beside the name. It already exists, it is already unique per shelter (enclosures_short_code_key, 0470), it is already what the tag's own address carries, and it costs one line of artwork. RECOMMENDED: it fixes the ambiguity permanently and for every future shelter, not just for the nine names we have today. (B) PRINT THE ZONE WITH THE NAME, e.g. \"Hallway - Enclosure 3\", which reads more naturally but is longer, so it walks back towards the width problem this item exists to solve. (C) REQUIRE THE SHORT NAME TO BE UNIQUE WITHIN THE SHELTER and let the shelter rename the duplicates - honest, but it puts the work on the Director for 9 enclosures now and on every shelter later. NOT ESTABLISHED, and worth knowing before he answers: whether the four \"Enclosure 3\" rows sit in four different ZONES. The tag data carries no zone, so this was not measured; if they are in different zones then (B) is enough on its own."
+   "text": "What identifies the enclosure on the plate once the bracket comes off - ANSWERED BY LUTAN 2026-12-20: nothing on the plate. The FRAME carries the zone colour and the insert stays black and white.",
+   "detail": "HIS WORDS, 2026-12-20: \"the frames will be printed with the zone colours so the insert is always black and white but the frame is either spray painted or printed in the zone Colour\", and then flatly: \"We don't need codes\". SO OPTION (A) IS REJECTED - no short code on the plate - and so is (B) and (C). THE ZONE IS CARRIED PHYSICALLY, BY THE COLOUR OF THE FRAME, which also keeps the insert cheap to print and reprint. THIS IS NOT A NEW IDEA IN THE SYSTEM, which is why it fits: 0162_zone_colour.sql added zones.colour on 2026-10-05 saying \"Zones are known on site by colour (Main Zone blue, House Zone sand, Cat Zone pink), and today the only place to say so is the name, so names carry '(Blue)'\". The frame plan carries that same convention onto the fence, and the colour is already in the database for every zone that has been given one.",
+   "done": "2026-12-20"
   },
   {
    "id": "t2",
@@ -3383,8 +3381,7 @@
    "state": "buildable",
    "text": "Write the migration: a description column (and its Thai twin), with the nine existing names split into it",
    "since": "2026-12-20",
-   "blockedBy": "encsn.t1",
-   "detail": "SCHEMA FIRST, AS ITS OWN SMALL PR, and only one migration-carrying stream in a batch. The table today has name, name_th (0058) and short_code (0470); a description needs its Thai twin for the same reason the name has one. THE SPLIT CAN BE DONE BY THE MIGRATION ITSELF rather than by hand: 9 of 65 names match either \"X (Y)\" or \"X - Y\", and those are exactly the nine that need it - E8/E41/E44/E47 (Hallway), E18 (Main Room), E29 (Hallway Small Dogs Only), E50 (Main Room Garden), E59 (Free Roaming, dash form) and E69 (Free Roaming). The other 56 take a null description and are untouched. WHAT TO CHECK BEFORE IT RUNS, from 0058's own header: enclosure names are Drive folder path components (Enclosure Maintenance/<Zone>/<Enclosure>/) and the Lifecycle zone's pseudo-enclosures are MATCHED BY NAME in resident_current_state and the placement functions. The Lifecycle rows carry no bracket so the split leaves them alone, but the nine renames move nine Drive folders, and that is a real consequence to handle rather than discover."
+   "detail": "SCHEMA FIRST, AS ITS OWN SMALL PR, and only one migration-carrying stream in a batch. The table today has name, name_th (0058) and short_code (0470); a description needs its Thai twin for the same reason the name has one. THE SPLIT CAN BE DONE BY THE MIGRATION ITSELF rather than by hand: 9 of 65 names match either \"X (Y)\" or \"X - Y\", and those are exactly the nine that need it - E8/E41/E44/E47 (Hallway), E18 (Main Room), E29 (Hallway Small Dogs Only), E50 (Main Room Garden), E59 (Free Roaming, dash form) and E69 (Free Roaming). The other 56 take a null description and are untouched. WHAT TO CHECK BEFORE IT RUNS, from 0058's own header: enclosure names are Drive folder path components (Enclosure Maintenance/<Zone>/<Enclosure>/) and the Lifecycle zone's pseudo-enclosures are MATCHED BY NAME in resident_current_state and the placement functions. The Lifecycle rows carry no bracket so the split leaves them alone, but the nine renames move nine Drive folders, and that is a real consequence to handle rather than discover. ONE CHECK THE FRAME-COLOUR ANSWER LEAVES OPEN, and it must be run BEFORE the migration, not after: the frame colour separates two enclosures only if they are in DIFFERENT zones. Nine short names are shared by two to four enclosures each, and whether any such pair sits in the SAME zone was never measured (the tag data carries no zone). If a pair does, those two frames would be the same colour with the same name on them, and that pair needs a name of its own - a thing to find in a query, not on a fence."
   },
   {
    "id": "t4",
@@ -3393,6 +3390,13 @@
    "since": "2026-12-20",
    "blockedBy": "encsn.t3",
    "detail": "The point of the split is that the tag gets the short name ONLY. Everywhere with room - the enclosure list, the admin Enclosures screen, a resident's location - can show \"Enclosure 3 - Hallway Small Dogs Only\", so nothing is lost to the people reading a screen. List the places that render an enclosure name before changing any of them, and say in the decision file which ones were given the description and which were deliberately left short."
+  },
+  {
+   "id": "t5",
+   "state": "buildable",
+   "text": "Put the zone and its colour in the tag download, so whoever makes or paints the frames knows which colour each one is",
+   "since": "2026-12-20",
+   "detail": "FALLS STRAIGHT OUT OF THE FRAME DECISION (t1): if the frame is sprayed or printed in the zone colour, then the person making 65 frames needs a colour per tag, and today the download does not carry one. The zip already holds tags.csv and a numbered typing list (scripts/kennel-tags.mjs, and the app's own TagPress.tsx), so this is two more columns - zone name and zones.colour as the '#rrggbb' that 0162 stores - not a new artefact. KEEP IT OFF THE PLATE: the insert stays black and white, which is the whole point of the decision. Worth grouping the list BY zone as well, since the frames will be made a colour at a time, not an enclosure at a time."
   }
  ]
 }
