@@ -377,7 +377,7 @@
   },
   {
    "id": "t19",
-   "text": "Interim: the assistant answers through Cloudflares free Workers AI, with thinking, until there is a machine of our own",
+   "text": "Interim: the assistant answers through Cloudflares free Workers AI, thinking OFF at first (Lutan, 2026-12-20), until there is a machine of our own",
    "done": "2026-12-20",
    "detail": "DONE 2026-12-20, claude/assistant-on-cloudflare. Proof: glm-4.7-flash through wrangler dev, real interpretSentence, 12 sentences (6 Thai): 11 right, 1-4 s a step, about 55 neurons a sentence. The miss was Panda had rabies today read as a death; thinking did not change it, so a death is now never drafted unless the sentence says so. Used-up day is Cloudflare error 3036 (HTTP 429). Own limit ASSISTANT_LLM_DAILY_NEURONS. Record: docs/decisions/2026-12-20-assistant-on-cloudflare.md"
   },
