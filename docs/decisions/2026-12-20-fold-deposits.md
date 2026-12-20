@@ -24,4 +24,4 @@ Read only, on a copy. Four bills' lines exceed their sheet total. With the folde
 The plan is a function of the import file alone, so a re-run plans the same folds and a newer workbook cannot lose them (test: *a re-run changes nothing*).
 
 ## Not done, on purpose
-Eight deposits wait for his answer (t58). Slip matching is by amount, so a folded bill's two slips match once slip matching accepts two payments on one bill: `slip-sheet-by-payee`'s ground, not this stream's.
+Eight deposits wait for his answer (t60). Slip matching is by amount, so a folded bill's two slips match once slip matching accepts two payments on one bill: `slip-sheet-by-payee`'s ground, not this stream's.
