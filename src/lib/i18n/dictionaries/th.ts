@@ -5406,10 +5406,10 @@ const th: Dictionary = {
     },
     files: {
       title: "ไฟล์",
-      areas: { residents: "สัตว์ในความดูแล", projects: "โครงการ", maintenance: "งานซ่อมบำรุง", events: "กิจกรรม", bills: "บิล", outreach: "ลงพื้นที่" },
+      areas: { residents: "สัตว์ในความดูแล", projects: "โครงการ", maintenance: "งานซ่อมบำรุง", events: "กิจกรรม", bills: "บิล", donations: "เงินบริจาค", outreach: "ลงพื้นที่" },
       parents: { residents: "สัตว์ในความดูแล", projects: "โครงการ", finances: "การเงิน" },
       undated: "ไม่ระบุวันที่",
-      types: { resident: "สัตว์", project: "โครงการ", maintenance: "ซ่อมบำรุง", blood_test: "ตรวจเลือด", procedure: "หัตถการ", clinic_visit: "การพบสัตวแพทย์", stock_receipt: "ใบรับสินค้า", bill_inbox: "บิลรอจัดประเภท", maintenance_bill: "บิลซ่อมบำรุง", utility_bill: "บิลสาธารณูปโภค", general_bill: "บิลทั่วไป", stock_delivery: "การส่งของ", event: "กิจกรรม", community_outing: "ลงพื้นที่" },
+      types: { resident: "สัตว์", project: "โครงการ", maintenance: "ซ่อมบำรุง", blood_test: "ตรวจเลือด", procedure: "หัตถการ", clinic_visit: "การพบสัตวแพทย์", stock_receipt: "ใบรับสินค้า", bill_inbox: "บิลรอจัดประเภท", maintenance_bill: "บิลซ่อมบำรุง", utility_bill: "บิลสาธารณูปโภค", general_bill: "บิลทั่วไป", stock_delivery: "การส่งของ", event: "กิจกรรม", community_outing: "ลงพื้นที่", donation_receipt: "ใบเสร็จรับเงินบริจาค", donation_receipt_void: "ใบเสร็จรับเงินบริจาค (ยกเลิก)" },
       fileCount: (n: number) => `${n} ไฟล์`,
       taken: (d: string) => `ถ่ายเมื่อ ${d}`,
       uploaded: (d: string, who: string) => `อัปโหลด ${d} โดย ${who}`,
@@ -5431,7 +5431,7 @@ const th: Dictionary = {
       adoptionUpdate: "ข่าวคราวหลังรับเลี้ยง",
       notListed: "หาไฟล์ที่ไม่อยู่ในหน้านี้อยู่หรือเปล่า",
       notListedItems: [
-        "ใบเสร็จรับเงินบริจาค: การจัดการ → เงินบริจาค",
+        "ใบเสร็จรับเงินบริจาคที่ยังไม่ได้บันทึกลง Drive: การจัดการ → เงินบริจาค (ที่บันทึกแล้วอยู่ในการเงิน → เงินบริจาค)",
         "เอกสารมูลนิธิ: การจัดการ → เอกสารมูลนิธิ",
         "มีมและรีล: หน้ามีมและหน้ารีล",
         "รูปสินค้าที่ระลึก: การจัดการ → ร้านขายสินค้า",

@@ -3124,28 +3124,6 @@
    "blockedBy": "ofbnr.t1"
   }
  ],
- "dnfil": [
-  {
-   "id": "t1",
-   "state": "buildable",
-   "text": "List every record that holds its own drive_file_id instead of an attachments row (scripts/lib/drive-map.mjs is the starting list), and say for each whether it should appear on the Files page",
-   "since": "2026-12-19"
-  },
-  {
-   "id": "t2",
-   "state": "buildable",
-   "text": "Decide and record how those files reach the index: widen file_index to read them, or give them attachments rows. Donation receipts are the case Lutan asked for",
-   "since": "2026-12-19",
-   "blockedBy": "dnfil.t1"
-  },
-  {
-   "id": "t3",
-   "state": "buildable",
-   "text": "Build it, and make the \"not listed\" panel name anything still left out rather than leaving it silent",
-   "since": "2026-12-19",
-   "blockedBy": "dnfil.t2"
-  }
- ],
  "rsslo": [
   {
    "id": "t1",

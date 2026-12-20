@@ -4,7 +4,7 @@
  */
 
 export const OWNER_TYPES = [
-  "resident", "blood_test", "procedure", "clinic_visit", "project", "maintenance", "event", "community_outing",
+  "resident", "blood_test", "procedure", "clinic_visit", "project", "maintenance", "event", "community_outing", "donation_receipt", "donation_receipt_void",
   "maintenance_bill", "utility_bill", "general_bill", "stock_delivery", "stock_receipt", "bill_inbox",
 ] as const;
 const CATEGORIES = ["Shelter", "Medical", "Foster", "Adoption"];
