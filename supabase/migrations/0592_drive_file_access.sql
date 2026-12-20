@@ -4,21 +4,21 @@
 --   'public'   is_public_drive_file says yes (the caller's own rights, as before)
 --   'internal' not public, and can_see_drive_file says yes for this caller
 --   'none'     neither. An error in either function is an error here, which the callers treat as "no", exactly as before.
--- Security invoker: nothing here widens anything. The case is lazy, so a public file never asks can_see_drive_file (an anonymous caller holds no
+-- Security invoker: nothing here widens anything. It is plpgsql, not sql, on purpose: a sql function has every function it calls permission-checked as it starts, so an anonymous caller (no grant on can_see_drive_file) would be refused even for a public file. Here a public file never asks can_see_drive_file (an anonymous caller holds no
 -- grant on it, and still gets 'public' for a public file and an error for the rest, as before). Re-runnable. No card, no role named.
 create or replace function drive_file_access(p_drive_file_id text)
 returns text
-language sql
+language plpgsql
 stable
 security invoker
 set search_path = public
 as $$
-  select case
-    when is_public_drive_file(p_drive_file_id) then 'public'
-    when can_see_drive_file(p_drive_file_id) then 'internal'
-    else 'none'
-  end;
+begin
+  if is_public_drive_file(p_drive_file_id) then return 'public'; end if;
+  if can_see_drive_file(p_drive_file_id) then return 'internal'; end if;
+  return 'none';
+end;
 $$;
-revoke execute on function drive_file_access(text) from public;
+revoke all on function drive_file_access(text) from public, anon;
 grant execute on function drive_file_access(text) to anon, authenticated, service_role;
 notify pgrst, 'reload schema';
