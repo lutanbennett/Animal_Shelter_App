@@ -263,6 +263,10 @@ const worker = {
       meter.stage("merch");
       // #emhld t10: while a shelter's Drive is disconnected, its Admins are mailed the count and days left, once a day on the same 02:00 UTC tick.
       await reportStage(env, "holding-daily-notice", await runHoldingDailyNotice(env, ctx, controller), stages);
+      // #dhlth t2: each shelter's total open reviews, stored once a day on the same 02:00 UTC tick. Closed and trial shelters are
+      // counted too (the history must not have a hole when a shelter is paused). Reads and writes the database only.
+      // writer-outside-db: no-archived-skip — database-only totals; a closed shelter's own queue sizes are still its own record
+      await reportStage(env, "health-snapshot", await runHealthSnapshot(env, ctx, controller), stages);
       // #emhld t14: file held documents for any shelter whose Drive works again, on every tick (a cheap list when nothing waits).
       // writer-outside-db: no-archived-skip — files a shelter's own waiting documents into its own Drive; a closed shelter's held files are still its own and leave the platform's Drive once filed
       await reportStage(env, "holding-drain", await runHoldingDrain(env, ctx), stages);
@@ -439,6 +443,25 @@ async function runHoldingDailyNotice(env, ctx, controller) {
   } catch (err) {
     console.error(`holding-daily-notice: ${err?.message ?? err}`);
     return `holding-daily-notice: failed, ${err?.message ?? err}`;
+  }
+}
+
+async function runHealthSnapshot(env, ctx, controller) {
+  const at = new Date(controller.scheduledTime ?? Date.now());
+  if (at.getUTCHours() !== 2 || at.getUTCMinutes() >= 15) return "health-snapshot: not due";
+  if (!env.STATUS_ALERT_SITE) return "health-snapshot: skipped, not set: STATUS_ALERT_SITE";
+  try {
+    const request = new Request(`${env.STATUS_ALERT_SITE}/api/health/snapshot`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY ?? ""}` },
+    });
+    const response = await openNext.fetch(request, env, ctx);
+    const log = response.ok ? console.log : console.error;
+    log(`health-snapshot: ${response.status} ${await response.text()}`);
+    return response.ok ? `health-snapshot: ${response.status}` : `health-snapshot: failed, ${response.status}`;
+  } catch (err) {
+    console.error(`health-snapshot: ${err?.message ?? err}`);
+    return `health-snapshot: failed, ${err?.message ?? err}`;
   }
 }
 

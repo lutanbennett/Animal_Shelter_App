@@ -9,6 +9,22 @@
 // Survivors, by NAME, each with its reason in checkable terms (the shape check-thai-dictionary.mjs uses for its own
 // allow-lists). A name that no longer exists in the catalogue is reported STALE, so an entry cannot outlive its object.
 export const ALLOWED = {
+  "table:public.shelter_waiting_daily": {
+    reason:
+      "No policy and no right for anon or authenticated, on purpose (0588, #dhlth): no login reads or writes it directly. Only service_role (record_waiting_totals) and the three definer functions that read it reach it, each gated on is_product_admin() or is_admin(). A definer_all policy would be the only policy on it and buys nothing.",
+  },
+  "function:public.product_admin_waiting_counts": {
+    reason:
+      "LEFT ON POSTGRES ON PURPOSE (0588, #dhlth): reads private.waiting_counts_for() (postgres-owned, granted to nobody) for every shelter, and answers only when is_product_admin() is true. Returns TABLE(shelter_id, queue, waiting): a key and a whole number, no row.",
+  },
+  "function:public.product_admin_waiting_history": {
+    reason:
+      "LEFT ON POSTGRES ON PURPOSE (0588, #dhlth): reads shelter_waiting_daily, which has RLS on and no policy for any login, across every shelter, only when is_product_admin() is true. Returns shelter, day and total.",
+  },
+  "function:public.waiting_history": {
+    reason:
+      "LEFT ON POSTGRES ON PURPOSE (0588, #dhlth): reads shelter_waiting_daily (RLS on, no policy for any login) for current_shelter_id() only, and only when is_admin() is true. Returns day and total.",
+  },
   "function:public.waiting_counts": {
     reason:
       "LEFT ON POSTGRES ON PURPOSE (0585, #rvhub): a count past RLS is the whole point of the review hub. It returns a queue key and a whole number and nothing else (TABLE(queue text, waiting integer)), for the caller's own shelter only (current_shelter_id()), and only when has_permission('hub.waiting') holds. docs/decisions/2026-12-20-review-hub-shape.md section 4.",
