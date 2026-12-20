@@ -130,3 +130,97 @@ export function suggestPayees(rows, bills) {
   }
   return [...pairs].map(([k, n]) => { const [payee, supplier] = k.split("\u0000"); return { payee, supplier, seen: n }; }).sort((a, b) => b.seen - a.seen || a.payee.localeCompare(b.payee));
 }
+
+// ---------------------------------------------------------------------------------------------------------------------------
+// By payee (#slgap t8, 2026-12-20): one answer per payee fills that payee's slips. Pure, tested on invented rows.
+// ---------------------------------------------------------------------------------------------------------------------------
+
+// Text a bank banner prints over a slip and that runs into the payee. Everything from the marker to the end is dropped, and only
+// for the markers named here: anything not named stays as read and is offered as "may be the same as", never joined.
+const BANNER = /(\breferen?ce\b|\brefernce\b|\bref\.? ?no\b|\bamount\s*:|\bfee\s*:|\(optional\)|\bnumber\b\s*:|การประชุมประจ[ำํ]า?ปี).*$/is;
+// A company suffix says nothing about who the payee is.
+const SUFFIX = /\b(co\.?\s*,?\s*ltd\.?|company limited|limited|public company limited|pcl)\b|บริษัท|จ[ำํ]า?กัด|\(มหาชน\)/gi;
+
+/** The key two spellings must share to be one payee. Case, spaces, punctuation, company suffixes and named banner text only. */
+export function payeeKey(raw) {
+  let s = String(raw ?? "").normalize("NFC").replace(/\u0e4d\u0e32/g, "\u0e33");
+  s = s.replace(BANNER, " ").replace(SUFFIX, " ");
+  s = s.toLowerCase().replace(/[^a-z0-9\u0e00-\u0e7f]+/g, " ").trim().replace(/\s+/g, " ");
+  return s;
+}
+
+const PERSON = /\b(mr|mrs|ms|miss)\.?\s|นาย|นาง|น\.ส\.|คุณ/i;
+const ME = /^\s*me\b/i;
+const KBANK_KIND = { QR: "paid by QR (mostly shops)", PM: "paid to a merchant or biller (mixed)", PP: "PromptPay (mostly people)", OR: "to another bank account (mostly people)", TF: "a transfer (mostly people)" };
+/** Kbank's transaction id: 12 digits, 3 letters; the last two letters are the kind (`docs/decisions/2026-12-20-slip-reader.md`). */
+export function kbankKind(slip) {
+  if (slip.bank !== "kbank") return "";
+  const m = /^\d{12}[A-Z]([A-Z]{2})/.exec(String(slip.txn ?? ""));
+  return m && KBANK_KIND[m[1]] ? KBANK_KIND[m[1]] : "";
+}
+const KIND_TEXT = { wages: "looks like wages", personal: "looks personal", lump: "looks like a lump repayment", gateway: "paid through a gateway" };
+
+/** Why this slip must be answered on its own, or "" when its payee's answer may fill it. */
+export function askSingly(row) {
+  const s = row.slip;
+  if (!payeeKey(s.payee)) return "no payee could be read";
+  if (!s.date) return "no date could be read";
+  if (!s.txn) return "no transaction id could be read";
+  if (!String(s.note ?? "").trim()) return "the note could not be read";
+  if (ME.test(s.note)) return "the note says me";
+  if (PERSON.test(s.note)) return "the note names a person";
+  const k = row.kind;
+  if (k) return KIND_TEXT[k];
+  return "";
+}
+
+const words = (k) => k.split(" ").filter((w) => w.length >= 4);
+
+/**
+ * rows: reviewRows output (each has slip, kind). suggestions: [{payee, supplier}] (a person confirms; loaded nowhere).
+ * Returns payee groups biggest first, and for each row the group number and whether it is asked singly.
+ */
+export function payeeGroups(rows, suggestions = []) {
+  const by = new Map();
+  for (const r of rows) {
+    const key = payeeKey(r.slip.payee);
+    const g = by.get(key) ?? { key, rows: [], spellings: new Map() };
+    g.rows.push(r); g.spellings.set(r.slip.payee, (g.spellings.get(r.slip.payee) ?? 0) + 1); by.set(key, g);
+  }
+  const groups = [...by.values()];
+  for (const g of groups) {
+    g.name = [...g.spellings].sort((a, b) => b[1] - a[1] || a[0].length - b[0].length)[0][0].replace(BANNER, "").trim() || "(no payee read)";
+    const hinted = g.rows.filter((r) => r.kind).length;
+    g.mixed = g.key !== "" && hinted > 0 && hinted < g.rows.length && hinted * 3 >= g.rows.length;
+    for (const r of g.rows) r.singly = askSingly(r) || (g.mixed ? "this payee's slips look like both kinds" : "");
+    const amounts = g.rows.map((r) => parseAmount(r.slip.amount)).filter((n) => n !== null);
+    g.total = amounts.reduce((a, b) => a + b, 0);
+    const dates = g.rows.map((r) => r.slip.date).filter(Boolean).sort();
+    g.first = dates[0] ?? ""; g.last = dates[dates.length - 1] ?? "";
+    g.examples = [...new Set(g.rows.map((r) => String(r.slip.note ?? "").trim()).filter(Boolean))].slice(0, 4).map((n) => (n.length > 70 ? n.slice(0, 67) + "..." : n));
+    const hints = new Map();
+    for (const r of g.rows) for (const h of [r.kind ? KIND_TEXT[r.kind] : "", kbankKind(r.slip)]) if (h) hints.set(h, (hints.get(h) ?? 0) + 1);
+    g.looks = [...hints].sort((a, b) => b[1] - a[1]).map(([h, n]) => `${h} (${n})`).join("; ");
+    g.singlyCount = g.rows.filter((r) => r.singly).length;
+    g.fills = g.rows.length - g.singlyCount;
+  }
+  groups.sort((a, b) => b.rows.length - a.rows.length || b.total - a.total || a.name.localeCompare(b.name));
+  // Shared words are only a hint: a word that many payees carry (a shop type) points at nothing.
+  const wordCount = new Map();
+  for (const g of groups) for (const w of new Set(words(g.key))) wordCount.set(w, (wordCount.get(w) ?? 0) + 1);
+  for (const g of groups) {
+    const mine = new Set(words(g.key).filter((w) => wordCount.get(w) <= 5));
+    g.mayBe = groups.filter((o) => o !== g && o.key && g.key && words(o.key).some((w) => mine.has(w))).slice(0, 3).map((o) => o.name);
+    const sg = suggestions.find((s) => payeeKey(s.payee) === g.key);
+    g.suggested = sg ? sg.supplier : "";
+  }
+  groups.forEach((g, i) => { g.no = i + 1; for (const r of g.rows) r.payeeNo = g.no; });
+  return groups;
+}
+
+/** The answer a slip ends with, and who gave it: his own answer on the slip always wins. Mirrors the workbook's formulas. */
+export function answerIn(row, group, payeeAnswer) {
+  if (row.answer) return { answer: row.answer, by: "by hand" };
+  if (!row.singly && payeeAnswer) return { answer: payeeAnswer, by: "by payee" };
+  return { answer: "", by: row.singly ? "ask this one on its own" : "not answered yet" };
+}
