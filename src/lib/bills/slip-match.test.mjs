@@ -49,8 +49,19 @@ test("two slips for one bill: the one that matches on supplier takes it, the oth
 });
 test("two slips competing for one bill, neither with a supplier, are both flagged", () => {
   const r = matchSlips([slip("a", "100", "2026-01-01"), slip("b", "100", "2026-01-01")], [bill("x", "2026-01-01", 100)], []);
-  assert.deepEqual(r.a, { kind: "flagged", rung: 2, billIds: ["x"] });
-  assert.deepEqual(r.b, { kind: "flagged", rung: 2, billIds: ["x"] });
+  assert.deepEqual(r.a, { kind: "flagged", rung: 2, billIds: ["x"], slipIds: ["b"] });
+  assert.deepEqual(r.b, { kind: "flagged", rung: 2, billIds: ["x"], slipIds: ["a"] });
+});
+test("three slips competing for one bill each name the other two; a slip on another day names none", () => {
+  const r = matchSlips([slip("a", "100", "2026-01-01"), slip("b", "100", "2026-01-01"), slip("c", "100", "2026-01-01"), slip("d", "100", "2026-01-02")], [bill("x", "2026-01-01", 100), bill("z", "2026-01-02", 100)], []);
+  assert.deepEqual(r.a.slipIds.sort(), ["b", "c"]);
+  assert.deepEqual(r.b.slipIds.sort(), ["a", "c"]);
+  assert.deepEqual(r.c.slipIds.sort(), ["a", "b"]);
+  assert.equal(r.d.kind, "matched");
+});
+test("one slip with two equal bills has no competing slip", () => {
+  const r = matchSlips([slip("a", "100", "2026-01-01")], [bill("x", "2026-01-01", 100), bill("y", "2026-01-01", 100)], []);
+  assert.deepEqual(r.a.slipIds, []);
 });
 test("one slip, two equal bills: flagged, never guessed", () => {
   const r = matchSlips([slip("a", "100", "2026-01-01")], [bill("x", "2026-01-01", 100), bill("y", "2026-01-01", 100)], []);

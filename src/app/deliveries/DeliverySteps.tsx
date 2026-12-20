@@ -580,7 +580,7 @@ export function DeliverySteps({
             />
             <span className="text-xs font-normal">{reviews ? d.form.invoiceBilled : d.form.invoiceWaits}</span>
           </label>
-          <BillPhotoField uploads={bill} />
+          <BillPhotoField uploads={bill} holds />
           <label className="flex flex-col gap-1 text-sm font-medium text-muted">
             {s.extras.note}
             <input

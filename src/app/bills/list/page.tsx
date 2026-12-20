@@ -153,6 +153,12 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
       photoError = e instanceof Error ? e.message : String(e);
     }
   }
+  // Photos kept while Drive is disconnected (0586): asked only for a bill with no photo yet, and for the first 40 of those.
+  const heldOn = new Map<string, number>();
+  await Promise.all(bills.filter((x) => !photos.has(x.id)).slice(0, 40).map(async (x) => {
+    const { data: n } = await supabase.rpc("record_files_waiting", { p_owner_type: "bill", p_owner_id: x.id });
+    if (typeof n === "number" && n > 0) heldOn.set(x.id, n);
+  }));
   const pagesText = (x: Bill) =>
     x.is_closing_entry
       ? t.management.expenses.closingEntry
@@ -316,6 +322,7 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
               {canCorrect && !x.voided_at && (
                 <BillActions options={options} bill={inputOf(x)} others={bills.filter((o) => o.id !== x.id && !o.voided_at).map((o) => ({ id: o.id, label: labelOf(o) }))} />
               )}
+              {heldOn.has(x.id) && <span role="status" className="text-xs text-muted">{t.bills.photo.heldWaiting(heldOn.get(x.id)!)}</span>}
               <BillPhotosSection kind="bill" ownerId={x.id} photos={photos.get(x.id) ?? visitPhotos.get(x.id) ?? []} canAdd={can(perms, "bills.all")} slips={slips.get(x.id) ?? []} canAddSlip={can(perms, "bills.all")} />
             </li>
           ))}

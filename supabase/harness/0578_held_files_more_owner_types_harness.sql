@@ -25,7 +25,7 @@ begin
     values (a, 'record', 1, 'zz-rp', 'resident_photo', v, 'Medical', current_date, false);
   insert into public.held_files (shelter_id, inbox, size_bytes, platform_file_id, record_owner_type, record_owner_id)
     values (b, 'record', 1, 'zz-other', 'blood_test', v);
-  foreach t in array array['maintenance', 'resident', 'bill'] loop
+  foreach t in array array['maintenance', 'resident', 'bill_remittance'] loop
     failed := false;
     begin insert into public.held_files (shelter_id, inbox, size_bytes, platform_file_id, record_owner_type, record_owner_id) values (a, 'record', 1, 'zz-bad-' || t, t, v);
     exception when check_violation then failed := true; end;

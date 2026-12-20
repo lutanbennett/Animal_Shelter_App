@@ -13,6 +13,7 @@ import { getDriveClient, ensureBillsFolder, uploadImageToFolder } from "@/lib/go
 import { driveImageUrl } from "@/lib/google/drive-client";
 import { refuseCrossSite } from "@/lib/auth/same-origin";
 import { todayIso } from "@/lib/format";
+import { holdableUpload, holdRecordUpload, markUploadConnected } from "@/lib/holding/app-holding";
 import { billAttachmentDate, billNameDate, billFolderPath, postedBillDate, type BillDateColumns } from "@/lib/bills/date-precision";
 
 // bill is a filed bill, which takes further pages; bill_inbox is a card waiting for review.
@@ -99,10 +100,19 @@ export async function fileBillPhoto(
   mimeType: string,
   billDate: BillDateColumns = postedBillDate(null, null, todayIso())!,
   purpose: "bill" | "payment_slip" = "bill",
+  /** Hold the file while Drive is disconnected (#hldrs t4): only a bill's or a waiting card's own photo, never a slip, a visit's bill or a repayment. */
+  holds = false,
 ): Promise<NextResponse> {
   const supabase = await createClient();
   const drive = getDriveClient();
-  const folderId = await ensureBillsFolder(drive, billFolderPath(billDate));
+  let folderId: string;
+  try {
+    folderId = await ensureBillsFolder(drive, billFolderPath(billDate));
+  } catch (err) {
+    // The shelter's Drive is DISCONNECTED (not never connected): keep the file for THIS bill or card; the drain files it there. Never a card of its own.
+    if (!holds || purpose !== "bill" || (owner !== "bill" && owner !== "bill_inbox") || !holdableUpload(err)) throw err;
+    return holdBillPhoto(supabase, owner, ownerId, file, mimeType, billDate);
+  }
   const fileName = uploadFileName({ type: purpose === "payment_slip" ? "Payment slip" : "Bill", originalName: file.name, ...billNameDate(billDate) });
   const driveFileId = await uploadImageToFolder(drive, folderId, { name: fileName, mimeType, content: file });
 
@@ -126,6 +136,7 @@ export async function fileBillPhoto(
     const words = error ? dbRefusal("bills.upload.record", error, t).error : t.uploads.errors.couldNotRecordFile;
     return NextResponse.json({ error: words }, { status: 500 });
   }
+  await markUploadConnected();
   return NextResponse.json({
     attachmentId: row.attachment.id,
     driveFileId,
@@ -133,4 +144,17 @@ export async function fileBillPhoto(
     mimeType,
     fileUrl: driveImageUrl(driveFileId),
   });
+}
+
+/** The bill or card must exist for this login (its own select policy decides) before anything is kept for it. */
+async function holdBillPhoto(supabase: Awaited<ReturnType<typeof createClient>>, owner: "bill" | "bill_inbox", ownerId: string, file: File, mimeType: string, billDate: BillDateColumns): Promise<NextResponse> {
+  const { t } = await getT();
+  // A bill is read as the login (bills.all). A card is asked through may_see_bill_card (0530): a delivery login cannot select its own card, only add to it.
+  const known = owner === "bill"
+    ? !!(await supabase.from("bills").select("id").eq("id", ownerId).limit(1)).data?.length
+    : (await supabase.rpc("may_see_bill_card", { p_card: ownerId })).data === true;
+  if (!known) return NextResponse.json({ error: t.uploads.errors.couldNotRecordFile }, { status: 404 });
+  const held = await holdRecordUpload(file, mimeType, { type: owner, id: ownerId, date: billDate.bill_date ?? todayIso(), note: null });
+  if (held === "held" || held === "already") return NextResponse.json({ held: true }, { status: 202 });
+  return NextResponse.json({ error: t.refusals[held === "full" ? "held_files.full" : "held_files.expired"]() }, { status: 503 });
 }
