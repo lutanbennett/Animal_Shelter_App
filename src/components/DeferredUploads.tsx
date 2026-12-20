@@ -300,8 +300,8 @@ export function UploadProgressPanel({
     <div className="flex max-w-2xl flex-col gap-4">
       <p className="rounded-lg border border-success/40 bg-success/10 p-4 text-sm font-medium text-success">
         {saved}{" "}
-        {uploading || failures.length === 0
-          ? uploadingLabel(uploadedCount + heldCount, files.length)
+        {uploading || (failures.length === 0 && heldCount === 0)
+          ? uploadingLabel(uploadedCount, files.length)
           : null}
       </p>
       {!uploading && heldCount > 0 && (
