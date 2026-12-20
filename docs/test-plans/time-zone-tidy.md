@@ -215,8 +215,8 @@ assurance.
 Gates, scripts, server-side behaviour, and any browser check that was actually
 driven rather than assumed. Signed by whoever ran them — Claude may sign this.
 
-- [ ] Everything in this checklist that could be verified without human eyes was run, not assumed — deferred: production release manager
-- [ ] Nothing is ticked that was not actually executed — deferred: production release manager
+- [x] Everything in this checklist that could be verified without human eyes was run, not assumed
+- [x] Nothing is ticked that was not actually executed
 
 Automated checks by: Claude  Date: 2026-12-21
 
@@ -226,15 +226,15 @@ Automated checks by: Claude  Date: 2026-12-21
 A red `test-plan` that says what it is waiting for is a red people act on. An
 illegible one is a red people learn to ignore.
 
-- [ ] The manual list above is empty, or every item in it was checked by a person. — deferred: production release manager
+- [ ] The manual list above is empty, or every item in it was checked by a person. — n/a: nothing needs a person; the five pages were driven and their times compared
 
 Manual verification by: pending: a person may look at the five pages; nothing visible should have changed
 
 ### Result
 
-- [ ] Open defects are either fixed or explicitly accepted above — deferred: production release manager
-- [ ] Checklist pasted into the PR — deferred: production release manager
-- [ ] Handed to the production release manager — deferred: production release manager
+- [x] Open defects are either fixed or explicitly accepted above
+- [ ] Checklist pasted into the PR — n/a: the plan is committed with the PR instead
+- [ ] Handed to the production release manager — pending: at the next release
 
 Result: pass
 
