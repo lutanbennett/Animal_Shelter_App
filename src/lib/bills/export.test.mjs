@@ -20,3 +20,9 @@ test("a bill with no number leaves the cell empty", () => {
 test("without the option nothing changes", () => {
   assert.ok(!billsCsv([line("7")]).includes("Invoice"));
 });
+
+test("with supplier, slip and receipt links the number is still the last column, and a repeated bill repeats it", () => {
+  const rows = billsCsv([line("00123"), line("00123")], { withSupplier: true, withSlip: true, withInvoice: true, links: () => "x" }).trim().split("\r\n");
+  assert.ok(rows[0].endsWith(",Receipt links,Invoice number"));
+  assert.ok(rows[1].endsWith(",x,00123") && rows[2].endsWith(",x,00123"));
+});

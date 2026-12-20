@@ -3277,15 +3277,6 @@
    "detail": "**PARKED WITH HIS WORDS, 2026-12-19:** *\"older ones do exist but may be harder to find. We should work off this initially.\"* Roughly 466 dated bills from 2024-01 to 2025-11 have no slip in either folder - bills in every one of those months and zero slips. **NOT a gap to chase and NOT evidence that anything is wrong:** by his other ruling the same day, a bill with no slip is fine. Unpark only if he produces the older slips."
   }
  ],
- "invex": [
-  {
-   "id": "t1",
-   "state": "buildable",
-   "since": "2026-12-20",
-   "text": "Return the invoice number from the expense report, tax pack and their SQL functions, and show it in both files",
-   "detail": "Found by PR #2560, 2026-12-19: the three SQL functions behind the Expenses file and the tax pack do not return bills.invoice_number (0579), so this needs a migration. The All bills export already has it. Name the three functions from that PR before writing the migration."
-  }
- ],
  "chkst": [
   {
    "id": "t1",
