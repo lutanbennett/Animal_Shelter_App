@@ -2368,17 +2368,17 @@
   },
   {
    "id": "t50",
-   "state": "buildable",
    "since": "2026-12-20",
    "text": "Follow each add-file button on the missing-documents list to its page and show that the page opens",
-   "detail": "Left by PR #2566, 2026-12-20: the dev logins it drove had no rows with a button. Seed one row per record type and press each as a login holding exactly the card that shows the button (addLinkFor in src/lib/awaiting/access.ts)."
+   "detail": "Left by PR #2566, 2026-12-20: the dev logins it drove had no rows with a button. Seed one row per record type and press each as a login holding exactly the card that shows the button (addLinkFor in src/lib/awaiting/access.ts).",
+   "done": "2026-12-20"
   },
   {
    "id": "t51",
-   "state": "buildable",
    "since": "2026-12-20",
    "text": "Widen the Search box beside the date filters on the missing-documents list at phone width",
-   "detail": "Seen by PR #2566 at 390 px; it comes from #2551."
+   "detail": "Seen by PR #2566 at 390 px; it comes from #2551.",
+   "done": "2026-12-20"
   }
  ],
  "pigrw": [
@@ -3164,10 +3164,10 @@
   },
   {
    "id": "t5",
-   "state": "buildable",
    "since": "2026-12-20",
    "text": "Settle whether ticking a resident in the list works at phone width, and fix it if it does not",
-   "detail": "PR #2559's follow-up look at 390 px, 2026-12-19: the test's tick never registered, so the ticks-cleared notice was not seen there. NOT ESTABLISHED whether that is the test or a real fault. Settle before the next release: ticking is how residents are chosen for export."
+   "detail": "PR #2559's follow-up look at 390 px, 2026-12-19: the test's tick never registered, so the ticks-cleared notice was not seen there. NOT ESTABLISHED whether that is the test or a real fault. Settle before the next release: ticking is how residents are chosen for export.",
+   "done": "2026-12-20"
   }
  ],
  "hldrs": [
