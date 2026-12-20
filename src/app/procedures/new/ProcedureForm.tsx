@@ -110,11 +110,12 @@ export function ProcedureForm({
   }
 
   async function uploadPending(procedureId: string, typeName: string, items?: PendingFile[]) {
-    const { failed } = await uploads.upload(
+    const { failed, held } = await uploads.upload(
       `/api/procedures/${procedureId}/attachments`,
       items,
     );
-    if (!failed) finish(typeName);
+    // Held files stay on the panel so the person reads that they are kept (#hldrs t2); the chip question still comes first.
+    if (!failed && (held + uploads.heldCount === 0 || (microchip && isMicrochipping(typeName)))) finish(typeName);
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -298,7 +299,7 @@ export function ProcedureForm({
       <div className="flex flex-col gap-2">
         <span className="text-sm font-medium text-muted">{t.procedures.files}</span>
         <p className="text-xs text-muted">{t.procedures.attachHint}</p>
-        <FileDropZone
+        <FileDropZone holds
           label={t.procedures.uploader.dropHere}
           hint={t.procedures.uploader.hint}
           onFiles={uploads.addFiles}

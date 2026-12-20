@@ -3164,10 +3164,8 @@
   },
   {
    "id": "t2",
-   "state": "buildable",
-   "since": "2026-12-19",
    "text": "Let the New blood test, New procedure and New job forms take a file while Drive is disconnected",
-   "detail": "Not a one-line change: the shared upload hook (DeferredUploads) serves many forms whose routes cannot hold. Nothing is lost today: save the record, then add the file from its tab, which does hold."
+   "done": "2026-12-20"
   },
   {
    "id": "t3",

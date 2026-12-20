@@ -9990,6 +9990,10 @@ const en = {
     },
     uploading: (done: number, total: number) => `Uploading files… ${done} of ${total}`,
     uploadsFailed: "Some files didn't upload. Retry them, or continue without them.",
+    /** A file kept while Google Drive is disconnected (#hldrs t2). */
+    heldBadge: "Kept",
+    heldSummary: (n: number) => n === 1 ? "1 file is kept and will be filed when Google Drive is connected again." : n + " files are kept and will be filed when Google Drive is connected again.",
+    heldContinue: "The record is saved. Your files are safe and will be filed on it when Google Drive is connected again.",
     /** The file's bytes are not any accepted format (src/lib/uploads/file-signature.ts). */
     notReadable: (name: string, formats: string) =>
       `"${name}" can't be opened as ${formats}: the file looks empty or damaged, or isn't the kind of file its name says. Nothing was uploaded.`,

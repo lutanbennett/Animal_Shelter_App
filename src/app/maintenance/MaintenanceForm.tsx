@@ -137,11 +137,11 @@ export function MaintenanceForm({
   const uploads = useDeferredUploads();
 
   async function uploadPending(jobId: string, items?: PendingFile[]) {
-    const { failed } = await uploads.upload(
+    const { failed, held } = await uploads.upload(
       `/api/maintenance/${jobId}/attachments?phase=before`,
       items,
     );
-    if (!failed) router.push(`/maintenance/${jobId}`);
+    if (!failed && held + uploads.heldCount === 0) router.push(`/maintenance/${jobId}`);
   }
 
   // Logging walks through steps (create mode); editing stays one form.
@@ -348,7 +348,7 @@ export function MaintenanceForm({
         <div className="flex flex-col gap-2">
           <span className="text-sm font-medium text-muted">{f.photos}</span>
           <p className="text-xs text-muted">{fm.photosHint}</p>
-          <FileDropZone label={fm.dropHere} hint={fm.dropHint} onFiles={uploads.addFiles} />
+          <FileDropZone holds label={fm.dropHere} hint={fm.dropHint} onFiles={uploads.addFiles} />
           <PendingFileList files={uploads.files} onRemove={uploads.removeFile} onRetry={null} />
         </div>
       )}

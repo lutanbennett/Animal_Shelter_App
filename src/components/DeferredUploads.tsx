@@ -18,7 +18,7 @@ export type PendingFile = {
   /** Object URL for an image thumbnail; null for PDFs. */
   previewUrl: string | null;
   progress: number;
-  status: "queued" | "uploading" | "done" | "error";
+  status: "queued" | "uploading" | "done" | "held" | "error";
   error?: string;
 };
 
@@ -75,9 +75,10 @@ export function useDeferredUploads() {
    * so the user can retry).
    */
   const upload = useCallback(
-    async (uploadUrl: string, items?: PendingFile[]): Promise<{ failed: boolean }> => {
+    async (uploadUrl: string, items?: PendingFile[]): Promise<{ failed: boolean; held: number }> => {
       const targets = items ?? files.filter((item) => item.status === "queued");
       let failed = false;
+      let held = 0;
       for (const item of targets) {
         patchFile(item.key, { status: "uploading", progress: 0, error: undefined });
         const result = await uploadAttachmentFile(t, uploadUrl, item.file, (progress) =>
@@ -86,11 +87,15 @@ export function useDeferredUploads() {
         if (result.error) {
           failed = true;
           patchFile(item.key, { status: "error", error: result.error });
+        } else if (result.held) {
+          // Kept for later, not filed: it must never read as saved (#hldrs t2).
+          held += 1;
+          patchFile(item.key, { status: "held", progress: 100 });
         } else {
           patchFile(item.key, { status: "done", progress: 100 });
         }
       }
-      return { failed };
+      return { failed, held };
     },
     [files, patchFile, t],
   );
@@ -113,6 +118,7 @@ export function useDeferredUploads() {
     uploading: files.some((item) => item.status === "uploading"),
     failures: files.filter((item) => item.status === "error"),
     uploadedCount: files.filter((item) => item.status === "done").length,
+    heldCount: files.filter((item) => item.status === "held").length,
   };
 }
 
@@ -125,13 +131,17 @@ export function FileDropZone({
   hint,
   onFiles,
   inputRef,
+  holds = false,
 }: {
+  /** The save route holds the file while Drive is disconnected (#hldrs t2). Defaults to false: a form whose route cannot hold stays greyed. */
+  holds?: boolean;
   label: string;
   hint: string;
   onFiles: (list: FileList | null) => void;
   inputRef?: RefObject<HTMLInputElement | null>;
 }) {
-  const storage = usePhotoStorage();
+  const storage0 = usePhotoStorage();
+  const storage = { ...storage0, usable: storage0.usable || (holds && storage0.holding) };
   const ownRef = useRef<HTMLInputElement>(null);
   const ref = inputRef ?? ownRef;
   const [dragActive, setDragActive] = useState(false);
@@ -159,7 +169,7 @@ export function FileDropZone({
       <Camera aria-hidden="true" className="h-6 w-6 text-muted" />
       <span className="text-sm font-medium text-foreground">{label}</span>
       <span className="text-xs text-muted">{hint}</span>
-      <PhotoStorageNotice />
+      <PhotoStorageNotice holds={holds} file />
       <input disabled={!storage.usable}
         ref={ref}
         type="file"
@@ -221,6 +231,11 @@ export function PendingFileList({
               {t.photos.uploader.done}
             </span>
           )}
+          {item.status === "held" && (
+            <span className="absolute bottom-1 left-1 rounded bg-surface px-1.5 text-xs font-medium text-muted">
+              {t.uploads.heldBadge}
+            </span>
+          )}
           {item.status === "error" && (
             <div className="absolute inset-x-0 bottom-0 flex flex-col gap-1 bg-black/70 p-1.5">
               <span className="line-clamp-2 text-xs text-danger">{item.error}</span>
@@ -277,7 +292,7 @@ export function UploadProgressPanel({
   };
 }) {
   const { t } = useI18n();
-  const { files, uploading, failures, uploadedCount } = uploads;
+  const { files, uploading, failures, uploadedCount, heldCount } = uploads;
   const uploadingLabel = labels?.uploading ?? t.uploads.uploading;
   const failedLabel = labels?.uploadsFailed ?? t.uploads.uploadsFailed;
 
@@ -285,8 +300,13 @@ export function UploadProgressPanel({
     <div className="flex max-w-2xl flex-col gap-4">
       <p className="rounded-lg border border-success/40 bg-success/10 p-4 text-sm font-medium text-success">
         {saved}{" "}
-        {uploading || failures.length === 0 ? uploadingLabel(uploadedCount, files.length) : null}
+        {uploading || failures.length === 0
+          ? uploadingLabel(uploadedCount + heldCount, files.length)
+          : null}
       </p>
+      {!uploading && heldCount > 0 && (
+        <p className="text-sm text-muted">{t.uploads.heldSummary(heldCount)} {t.uploads.heldContinue}</p>
+      )}
       {!uploading && failures.length > 0 && (
         <p className="text-sm text-danger">{failedLabel}</p>
       )}
@@ -295,7 +315,7 @@ export function UploadProgressPanel({
         onRemove={null}
         onRetry={!uploading ? onRetry : null}
       />
-      {!uploading && failures.length > 0 && (
+      {!uploading && (failures.length > 0 || heldCount > 0) && (
         <div>
           <Link
             href={continueHref}
