@@ -28,15 +28,14 @@ import {
 } from "./actions";
 
 
-/** Missing = nobody has written it yet (a draft is not written by a person). */
-const PROSE_MISSING: TranslationStatus[] = ["pending", "draft"];
+/** Missing = nobody has written it yet. A machine draft is a proposal a person can approve, so it counts as proposed (#rvhub t4). */
+const PROSE_MISSING: TranslationStatus[] = ["pending"];
 
 function proseShown(status: TranslationStatus, show: Show) {
   if (show === "all") return true;
   if (show === "stale") return status === "stale";
-  // Prose has its own draft state — "draft" means a machine wrote it and nobody
-  // has read it — and no label_drafts row, so Waiting never lists prose.
-  if (show === "proposed") return false;
+  // Prose "draft" = a machine wrote it and nobody has read it: it waits for approval, so it is proposed.
+  if (show === "proposed") return status === "draft";
   return PROSE_MISSING.includes(status);
 }
 
@@ -115,6 +114,7 @@ export function TranslationQueue({
       const g = entry(proseGroup(row.table_name));
       if (PROSE_MISSING.includes(row.status)) g.counts.missing++;
       if (row.status === "stale") g.counts.stale++;
+      if (row.status === "draft") g.counts.proposed++;
       if (proseShown(row.status, show)) g.prose.push(row);
     }
     for (const item of labels) {
