@@ -11,7 +11,7 @@ Make the login (dev project only; it never prints the password; `--remove` delet
 node scripts/dev-signin.mjs --cards <card key> --port <your port>
 ```
 
-80 cards. A step marked **TODO** is a named gap, not a step: the catalogue does not say what the job is, so the person running that group answers the question first.
+81 cards. A step marked **TODO** is a named gap, not a step: the catalogue does not say what the job is, so the person running that group answers the question first.
 
 ## Administer Medication (`administer_medication`)
 
@@ -871,6 +871,17 @@ Result: pending
 0. Sign in with `--cards record_bill`. The home screen shows the **Record a receipt** tile (or the tile of a card that includes it).
 1. Open `/bills`: it loads.
 2. **TODO:** Recording a receipt for review. Do it on a disposable record named `walk-record_bill`. Question: where should this write show afterwards (which page, which row)?
+3. **Refused:** open `/operations/medication-list` (the page of **Administer Medication**, which this login does not hold). Expect a refusal or redirect, not the page.
+
+Result: pending
+
+## What is waiting (`review_hub`)
+
+- Opens: `/review`
+
+0. Sign in with `--cards review_hub`. The home screen shows the **What is waiting** tile (or the tile of a card that includes it).
+1. Open `/review`: it loads.
+2. **TODO:** Seeing what is waiting in every queue. Do it on a disposable record named `walk-review_hub`. Question: where should this write show afterwards (which page, which row)?
 3. **Refused:** open `/operations/medication-list` (the page of **Administer Medication**, which this login does not hold). Expect a refusal or redirect, not the page.
 
 Result: pending

@@ -5291,6 +5291,7 @@ const en = {
         vetVisits: "Every vet visit coming up, with the resident and the clinic, by day or on a calendar.",
         vets: "Look up a clinic the shelter works with, and call them.",
         websiteUpdates: "News sent through the form on the public adoption pages, waiting to be read and attached to an animal.",
+        review: "How many things are waiting for a person in every queue, with a padlock where your cards do not open the list.",
         awaitingDocuments: "Records saved without their file, oldest first, with a button to add it where you may.",
         contacts: "Look up a carer, volunteer or partner, and call or message them.",
         medicationList:

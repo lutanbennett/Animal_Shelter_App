@@ -30,6 +30,7 @@ const TILES: { href: string; group: Group; description: (t: Dictionary) => strin
   { href: "/outreach", group: "out", description: (t) => t.operations.landing.tiles.outreach },
   { href: "/upcoming-visits", group: "today", description: (t) => t.operations.landing.tiles.vetVisits },
   { href: "/clinics", group: "today", description: (t) => t.operations.landing.tiles.vets },
+  { href: "/review", group: "today", description: (t) => t.operations.landing.tiles.review },
   { href: "/awaiting-documents", group: "today", description: (t) => t.operations.landing.tiles.awaitingDocuments },
   { href: "/website-updates", group: "other", description: (t) => t.operations.landing.tiles.websiteUpdates },
   { href: "/contacts", group: "other", description: (t) => t.operations.landing.tiles.contacts },
