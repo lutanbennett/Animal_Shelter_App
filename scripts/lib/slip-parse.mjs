@@ -13,7 +13,7 @@ const DATE_LINE = /(\d{1,2})\s+([A-Za-z]{3,9}\.?|[\u0E00-\u0E7F.]{3,12})\s+(\d{2
 const THAI_MONTH = /[\u0E00-\u0E7F]/;
 
 /** Kbank ids are 12 digits, 3 letters, 5 characters. OCR reads 0 as O and 1 as I or l; the digit positions are fixed, so repair those. */
-function fixKbankId(s) {
+export function fixKbankId(s) {
   const d = (c) => (/[Oo]/.test(c) ? "0" : /[Il]/.test(c) ? "1" : c);
   const head = [...s.slice(0, 12)].map(d).join("");
   const tail = [...s.slice(15)].map(d).join("");
