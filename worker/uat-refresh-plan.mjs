@@ -183,6 +183,7 @@ export const NOT_COPIED = {
   shelter_calendar_credentials: { why: "UAT's own Google Calendar connection; kept and re-pointed", repoint: ["shelter_id"] },
   shelter_drive_credentials: { why: "UAT's own Google Drive connection (encrypted with UAT's key); kept and re-pointed", repoint: ["shelter_id"] },
   shelter_export_requests: { why: "export request tokens (hashes)", repoint: ["subject_shelter_id"] },
+  shelter_waiting_daily: { why: "a daily log of one shelter's own queue sizes; UAT keeps its own, re-pointed (it has no timer)", repoint: ["shelter_id"] },
   shelter_host_holds: { why: "UAT's own held host names" },
   shelter_access_requests: { why: "a login asking UAT's shelter to let it in; UAT's own are kept and re-pointed, a production request is not copied", repoint: ["shelter_id"] },
   shelter_hosts: { why: "UAT's own host names (UAT's own address); kept and re-pointed, so UAT answers for the copied shelter (#uatrf t3)", repoint: ["shelter_id"] },
