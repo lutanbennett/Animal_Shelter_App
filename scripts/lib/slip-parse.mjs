@@ -1,1 +1,98 @@
-export function parseSlipText() { return { flags: ["parser not written"] }; }
+// Parses the plain text Google Drive reads off a payment slip image (two bank layouts) into fields.
+// Pure: text in, fields out. Leaves a field EMPTY rather than guess; every problem is named in `flags`.
+// Tested on INVENTED text only (scripts/lib/slip-parse.test.mjs): real slip text never goes in the repository.
+import { parseAmount } from "../../src/lib/bills/slip-match.ts";
+import { parsePrintedDate } from "./printed-date.mjs";
+
+const NOISE = /^(k\+|kbank|k bank|kasikornbank|bangkok bank|krungthai|scb|from|to|fee|amount|note|transfer completed|transaction successful|win|_+)$/i;
+const ACCOUNT = /^[\dxX*]{3}-[\dxX*]-[\dxX*]{4,6}-?[\dxX*]?$/;
+const AMOUNT_LINE = /^([\d][\d.,\s]*)\s*(THB|Baht|บาท)$/i;
+const CANONICAL = /^\d{1,3}(,\d{3})*\.\d{2}$|^\d+\.\d{2}$/;
+const DATE_LINE = /(\d{1,2})\s+([A-Za-z]{3,9}\.?|[\u0E00-\u0E7F.]{3,12})\s+(\d{2,4})[,\s]+(\d{1,2}):(\d{2})\s*(AM|PM)?/i;
+const THAI_MONTH = /[\u0E00-\u0E7F]/;
+
+export function parseSlipText(text, { fileDate = "", today = new Date().toISOString().slice(0, 10) } = {}) {
+  const out = { amount: "", amountRaw: "", amountFlag: "", date: "", printedDate: "", dateFlag: "", time: "", payee: "", note: "", reference: "", bankLayout: "", flags: [] };
+  const lines = String(text || "").split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+  const flag = (f) => out.flags.push(f);
+  if (!lines.length) { flag("no text read"); return out; }
+  const bangkok = lines.some((l) => /^bank reference no|^transaction reference/i.test(l));
+  const kbank = !bangkok && lines.some((l) => /^transaction id\s*:?/i.test(l) || /^k\+$/i.test(l));
+  out.bankLayout = bangkok ? "bangkok" : kbank ? "kbank" : "unknown";
+  if (!bangkok && !kbank) flag("layout not recognised");
+
+  // ---- amount ----
+  let raw = "";
+  if (bangkok) {
+    const i = lines.findIndex((l) => /^amount$/i.test(l));
+    const l = i >= 0 ? lines.slice(i + 1, i + 3).find((x) => AMOUNT_LINE.test(x)) : null;
+    if (l) raw = AMOUNT_LINE.exec(l)[1].replace(/\s/g, "");
+  } else {
+    const vals = lines.map((l) => AMOUNT_LINE.exec(l)).filter(Boolean).map((m) => m[1].replace(/\s/g, ""));
+    // the layout prints the amount, then the fee; with one value alone we cannot tell which it is
+    if (vals.length >= 2) raw = vals[0];
+    else if (vals.length === 1) { flag("amount: only one value, fee not seen"); raw = vals[0]; }
+  }
+  out.amountRaw = raw;
+  if (raw) {
+    const n = parseAmount(raw);
+    if (n !== null && n > 0) out.amount = n.toFixed(2);
+    else flag("amount: unreadable or zero");
+    if (!CANONICAL.test(raw)) { out.amountFlag = "odd separators"; flag("amount: odd separators (" + (raw.split(/[.,]/).length - 1) + ")"); }
+    if (n !== null && n >= 1_000_000) flag("amount: over a million");
+  } else flag("amount: not found");
+
+  // ---- date and time ----
+  const dl = lines.map((l) => DATE_LINE.exec(l)).find(Boolean);
+  if (dl) {
+    let [, d, mon, yr, hh, mm, ap] = dl;
+    let year = yr;
+    if (THAI_MONTH.test(mon) && yr.length === 2) year = "25" + yr;
+    try {
+      out.printedDate = parsePrintedDate(`${d} ${mon} ${year}`, { today }).iso;
+    } catch { flag("date: printed date refused"); }
+    let h = Number(hh); if (ap) { h = h % 12 + (/pm/i.test(ap) ? 12 : 0); }
+    out.time = `${String(h).padStart(2, "0")}:${mm}`;
+  } else flag("date: not found on the slip");
+  out.date = fileDate || out.printedDate;
+  if (fileDate && out.printedDate && fileDate !== out.printedDate) {
+    const diff = Math.abs((Date.parse(fileDate) - Date.parse(out.printedDate)) / 864e5);
+    out.dateFlag = `file name says ${fileDate}, slip says ${out.printedDate}`;
+    if (diff > 1) flag("date: file name and slip disagree by " + Math.round(diff) + " days");
+    else out.dateFlag = "";
+  }
+  if (!fileDate && !out.printedDate) flag("date: none");
+
+  // ---- reference ----
+  if (bangkok) {
+    const i = lines.findIndex((l) => /^transaction reference/i.test(l));
+    const l = i >= 0 ? lines.slice(i, i + 3).map((x) => x.replace(/^transaction reference\s*:?\s*/i, "")).find((x) => /^\d{12,}$/.test(x)) : null;
+    if (l) out.reference = l;
+  } else if (kbank) {
+    const l = lines.find((x) => /^\d{8,}[A-Za-z]{2,4}\d{3,}$/.test(x));
+    if (l) out.reference = l;
+  }
+  if (!out.reference) flag("reference: not found");
+
+  // ---- payee and note ----
+  if (bangkok) {
+    const accts = lines.map((l, i) => (ACCOUNT.test(l) ? i : -1)).filter((i) => i >= 0);
+    if (accts.length >= 2) out.payee = lines[accts[1] - 1];
+    const ni = lines.findIndex((l) => /^note$/i.test(l));
+    const ri = lines.findIndex((l) => /^bank reference no/i.test(l));
+    if (ni >= 0 && ri > ni) out.note = lines.slice(ni + 1, ri).join(" ");
+  } else if (kbank) {
+    const a = lines.findIndex((l) => ACCOUNT.test(l));
+    const end = lines.findIndex((l) => /^transaction id/i.test(l));
+    if (a >= 0 && end > a) {
+      out.payee = lines.slice(a + 1, end)
+        .filter((l) => /[A-Za-z\u0E00-\u0E7F]/.test(l) && !NOISE.test(l) && !ACCOUNT.test(l) && !/^note\s*:/i.test(l))
+        .join(" ");
+    }
+    const n = lines.find((l) => /^(note|memo)\s*:/i.test(l));
+    if (n) out.note = n.replace(/^(note|memo)\s*:\s*/i, "");
+  }
+  out.payee = out.payee.trim();
+  if (!out.payee) flag("payee: not found");
+  return out;
+}

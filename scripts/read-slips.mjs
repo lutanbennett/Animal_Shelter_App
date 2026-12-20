@@ -104,12 +104,12 @@ function population() {
 }
 const fileDate = (name) => {
   let m = /(\d{13})/.exec(name);
-  if (m) return new Date(Number(m[1])).toISOString().slice(0, 10);
+  if (m && Number(m[1]) > 1.68e12 && Number(m[1]) < 1.82e12) return new Date(Number(m[1])).toISOString().slice(0, 10);
   m = /^01(\d)(\d{3})(\d{2})(\d{2})(\d{2})([A-Za-z]{3})/.exec(name);
   if (m) { const d = new Date(Date.UTC(2020 + Number(m[1]), 0, 1)); d.setUTCDate(Number(m[2])); return d.toISOString().slice(0, 10); }
   return "";
 };
-const bankOf = (name) => (/(\d{13})/.test(name) ? "bangkok" : /^01\d{3}/.test(name) ? "kbank" : "other");
+const bankOf = (name) => (/^BBl-Screenshot-\d{13}/i.test(name) ? "bangkok" : /^01\d{3}/.test(name) ? "kbank" : "other");
 
 async function readOne(img, folderId) {
   const copy = await drive(`${API}/${img.id}/copy?${q({ supportsAllDrives: "true", ocrLanguage: "th", fields: "id" })}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: "tmp-" + img.md5.slice(0, 8), mimeType: "application/vnd.google-apps.document", parents: [folderId] }) });
