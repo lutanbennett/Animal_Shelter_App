@@ -2614,6 +2614,7 @@ const en = {
         intakeDate:
           "Fix a resident's intake date when it was typed wrongly. Their first place, starting diet, intake weight and age estimate move with it.",
         signInButtons: "Which sign-in buttons this shelter's login page shows: Google, Microsoft or both.",
+        heldFiles: "Files kept safe while Google Drive was disconnected, waiting to be filed, with a button to try filing them now.",
         googleConnection: "Which Google account holds your photos and vet-visit calendar. Set once; open this only if the connection has stopped working.",
         diets:
           "The food list staff pick from: names, units, the daily amount for each size, the standard diet, and the units each is bought and counted in.",
