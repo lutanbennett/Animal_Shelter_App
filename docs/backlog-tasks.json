@@ -311,9 +311,8 @@
   },
   {
    "id": "t9",
-   "state": "buildable",
-   "since": "2026-12-10",
-   "text": "MEASURE WHETHER A CLOUDFLARE WORKER CAN REACH A MACHINE ON THE MESHNET - Lutan, 2026-12-10, asked what should serve the model in production and chose to settle the unproven claim first. It has been REASONED since PR #1118 (*\"Worker cannot reach localhost/LAN (reasoned, not tested)\"*) and never tested, and this item's own text says *\"Establish it before building anything\"*. Everything downstream rests on it: #slow5 is parked behind this, and #fchat waits on it too. Near-certain by architecture is not measured. Report the method and the result; the production-serving decision comes back to him AFTER it"
+   "text": "MEASURE WHETHER A CLOUDFLARE WORKER CAN REACH A MACHINE ON THE MESHNET - Lutan, 2026-12-10, asked what should serve the model in production and chose to settle the unproven claim first. It has been REASONED since PR #1118 (*\"Worker cannot reach localhost/LAN (reasoned, not tested)\"*) and never tested, and this item's own text says *\"Establish it before building anything\"*. Everything downstream rests on it: #slow5 is parked behind this, and #fchat waits on it too. Near-certain by architecture is not measured. Report the method and the result; the production-serving decision comes back to him AFTER it",
+   "done": "2026-12-20"
   },
   {
    "id": "t10",
@@ -336,7 +335,6 @@
    "by": "lutan",
    "text": "Decide what serves the model in production, once the Worker/Meshnet claim is measured: accept that a self-hosted model answers only while the Pi is serving and degrades to the keyword assistant when the Worker is, or keep the machine a workbench and never self-host for production",
    "since": "2026-12-10",
-   "blockedBy": "z04wr.t9",
    "detail": "BLOCKER RE-AIMED 2026-12-20: it pointed at t5 (the date-only measurement), which this decision does not use. Its own text says it waits on the Worker/Meshnet claim, and that is t9."
   },
   {
