@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { actingShelterId } from "@/lib/supabase/acting-shelter";
 import { getT } from "@/lib/i18n/get-t";
+import { todayIso } from "@/lib/format";
 import { loadAdopterScope } from "@/lib/adopter/scope";
 import { ADOPTER_NOTE_MAX_CHARS, ADOPTER_DAILY_CAP } from "@/lib/adopter/limits";
 
@@ -49,8 +50,8 @@ export async function sendAdopterUpdate(residentId: string, words: string, withF
   if (countError) return { ok: false, error: t.common.somethingWentWrong("adopter-update") };
   if ((count ?? 0) >= ADOPTER_DAILY_CAP) return { ok: false, error: e.tooMany };
 
-  // Today in Thailand (UTC+7), the shelter date.
-  const receivedOn = new Date(Date.now() + 7 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  // Today at the shelter.
+  const receivedOn = todayIso();
   const { data: created, error } = await admin.from("adoption_updates").insert({
     shelter_id: shelterId,
     resident_id: residentId,

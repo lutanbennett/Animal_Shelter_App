@@ -23,14 +23,27 @@ const SHORT_MONTHS: Record<Locale, readonly string[]> = {
   th: ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."],
 };
 
-/** The pieces of a date in the runtime's time zone — the same zone toLocaleDateString() used. */
-function dateParts(value: string | number | Date, locale: Locale) {
-  const d = new Date(value);
+/**
+ * The pieces of a moment on the shelter's clock (SHELTER_TIME_ZONE), never the runtime's:
+ * a Cloudflare Worker runs in UTC, the Pi in whatever its system says, a phone in its owner's.
+ * A date-only value ("2026-09-20") is already a calendar day and is read as one, in any zone.
+ */
+function dateParts(value: string | number | Date, locale: Locale, zone: string = SHELTER_TIME_ZONE) {
+  let year: number;
+  let month: number;
+  let day: number;
+  let hour = 0;
+  let minute = 0;
+  if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    [year, month, day] = value.split("-").map(Number);
+  } else {
+    ({ year, month, day, hour, minute } = zoneParts(new Date(value).getTime(), zone));
+  }
   return {
-    day: d.getDate(),
-    month: SHORT_MONTHS[locale][d.getMonth()],
-    year: locale === "th" ? d.getFullYear() + 543 : d.getFullYear(),
-    time: `${d.getHours()}:${String(d.getMinutes()).padStart(2, "0")}`,
+    day,
+    month: SHORT_MONTHS[locale][month - 1],
+    year: locale === "th" ? year + 543 : year,
+    time: `${hour}:${String(minute).padStart(2, "0")}`,
   };
 }
 
@@ -65,70 +78,114 @@ export function formatDateTime(
  */
 export const SHELTER_TIME_ZONE = "Asia/Bangkok";
 
-// Assembled from parts rather than taking the formatted string whole:
-// en-CA is YYYY-MM-DD in every ICU we have met, but this file already
-// declines to trust locale output to be byte-identical across runtimes
-// (see SHORT_MONTHS), and unlike a label on screen this value is written
-// to date columns.
-const SHELTER_DATE_FORMAT = new Intl.DateTimeFormat("en-CA", {
-  timeZone: SHELTER_TIME_ZONE,
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-});
+// One formatter per zone, built once. The parts are read by name rather than taking a formatted
+// string whole: this file already declines to trust locale output to be byte-identical across
+// runtimes (see SHORT_MONTHS), and unlike a label on screen these values are written to date columns.
+const ZONE_FORMATS = new Map<string, Intl.DateTimeFormat>();
+function zoneFormat(zone: string): Intl.DateTimeFormat {
+  let f = ZONE_FORMATS.get(zone);
+  if (!f) {
+    f = new Intl.DateTimeFormat("en-GB", {
+      timeZone: zone,
+      hourCycle: "h23",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+    });
+    ZONE_FORMATS.set(zone, f);
+  }
+  return f;
+}
+
+/** The clock on the wall in `zone` at the instant `at` (ms since the epoch). */
+function zoneParts(at: number, zone: string) {
+  const parts = zoneFormat(zone).formatToParts(at);
+  const part = (type: Intl.DateTimeFormatPartTypes) =>
+    Number(parts.find((p) => p.type === type)?.value ?? 0);
+  return {
+    year: part("year"),
+    month: part("month"),
+    day: part("day"),
+    hour: part("hour"),
+    minute: part("minute"),
+    second: part("second"),
+  };
+}
+
+const pad2 = (n: number) => String(n).padStart(2, "0");
 
 /**
  * Today at the shelter, as YYYY-MM-DD. The default for every date input,
  * and the `max` for any date that cannot be in the future. Identical on the
  * server and in the browser, so it is also safe as a hydrated default.
  */
-export function todayIso(now: Date | number = Date.now()): string {
-  const parts = SHELTER_DATE_FORMAT.formatToParts(now);
-  const part = (type: Intl.DateTimeFormatPartTypes) =>
-    parts.find((p) => p.type === type)?.value ?? "";
-  return `${part("year")}-${part("month")}-${part("day")}`;
+export function todayIso(now: Date | number = Date.now(), zone: string = SHELTER_TIME_ZONE): string {
+  const p = zoneParts(new Date(now).getTime(), zone);
+  return `${String(p.year).padStart(4, "0")}-${pad2(p.month)}-${pad2(p.day)}`;
 }
 
-// The same zone with the time of day, to measure its offset from UTC.
-const SHELTER_INSTANT_FORMAT = new Intl.DateTimeFormat("en-GB", {
-  timeZone: SHELTER_TIME_ZONE,
-  hourCycle: "h23",
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-  hour: "2-digit",
-  minute: "2-digit",
-  second: "2-digit",
-});
+/** The shelter day a moment falls on (an ISO timestamp, a Date or ms). */
+export function shelterDayOf(value: string | number | Date, zone: string = SHELTER_TIME_ZONE): string {
+  return todayIso(new Date(value), zone);
+}
 
-/** How far the shelter's clock is ahead of UTC at `at`, in ms. */
-function shelterOffsetMs(at: number): number {
-  const parts = SHELTER_INSTANT_FORMAT.formatToParts(at);
-  const part = (type: Intl.DateTimeFormatPartTypes) =>
-    Number(parts.find((p) => p.type === type)?.value ?? 0);
-  const asUtc = Date.UTC(
-    part("year"),
-    part("month") - 1,
-    part("day"),
-    part("hour"),
-    part("minute"),
-    part("second"),
-  );
-  return asUtc - Math.floor(at / 1000) * 1000;
+/** The shelter's clock time at a moment, "HH:MM" (24-hour). */
+export function shelterClock(value: string | number | Date, zone: string = SHELTER_TIME_ZONE): string {
+  const p = zoneParts(new Date(value).getTime(), zone);
+  return `${pad2(p.hour)}:${pad2(p.minute)}`;
+}
+
+/** How far the zone's clock is ahead of UTC at `at`, in ms. */
+function zoneOffsetMs(at: number, zone: string): number {
+  const p = zoneParts(at, zone);
+  return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - Math.floor(at / 1000) * 1000;
 }
 
 /**
- * The instant a shelter calendar day begins: 00:00 in Chiang Mai, which is
- * 17:00 UTC the day before. The bound for comparing a timestamptz column
- * (placement_history.start_date, clinic_visits.appointment_date) against a
- * shelter date. Building it with `new Date(y, m, 1)` used the runtime's zone
- * instead, so on Cloudflare (UTC) anything recorded before 07:00 on the 1st
+ * The instant at which the clock in `zone` reads `day` at `hour`:`minute`. Right on a day the clocks
+ * change: the offset is measured at the answer, not at the question. (A wall time that does not
+ * exist, the hour skipped in spring, lands an hour later; one that happens twice, in autumn, gives
+ * one of its two occurrences.)
+ */
+export function zonedMoment(
+  day: string,
+  hour = 0,
+  minute = 0,
+  zone: string = SHELTER_TIME_ZONE,
+): Date {
+  const [y, m, d] = day.split("-").map(Number);
+  const wall = Date.UTC(y, m - 1, d, hour, minute);
+  const first = wall - zoneOffsetMs(wall, zone);
+  return new Date(wall - zoneOffsetMs(first, zone));
+}
+
+/**
+ * The instant a shelter calendar day begins (00:00 in Chiang Mai is 17:00 UTC the day before). The
+ * bound for comparing a timestamptz column (placement_history.start_date,
+ * clinic_visits.appointment_date) against a shelter date. Building it with `new Date(y, m, 1)` used
+ * the runtime's zone instead, so on Cloudflare (UTC) anything recorded before 07:00 on the 1st
  * fell into the previous month (Dashboard follow-ups (e)).
  */
-export function shelterMidnight(isoDate: string): Date {
-  const [y, m, d] = isoDate.split("-").map(Number);
-  const utc = Date.UTC(y, m - 1, d);
-  return new Date(utc - shelterOffsetMs(utc));
+export function shelterMidnight(isoDate: string, zone: string = SHELTER_TIME_ZONE): Date {
+  return zonedMoment(isoDate, 0, 0, zone);
+}
+
+/** `day` at midday on the shelter's clock: the moment a "day only" value is stored at. */
+export function shelterNoon(isoDate: string, zone: string = SHELTER_TIME_ZONE): Date {
+  return zonedMoment(isoDate, 12, 0, zone);
+}
+
+/** A moment as the shelter's wall time with its real offset: "2026-12-20T03:00:00+07:00". */
+export function shelterDateTimeWithOffset(instant: Date, zone: string = SHELTER_TIME_ZONE): string {
+  const at = instant.getTime();
+  const p = zoneParts(at, zone);
+  const off = Math.round(zoneOffsetMs(at, zone) / 60000);
+  const sign = off < 0 ? "-" : "+";
+  const abs = Math.abs(off);
+  return `${String(p.year).padStart(4, "0")}-${pad2(p.month)}-${pad2(p.day)}T${pad2(p.hour)}:${pad2(p.minute)}:${pad2(p.second)}${sign}${pad2(Math.floor(abs / 60))}:${pad2(abs % 60)}`;
 }
 
 /** The shelter month ("YYYY-MM") a timestamp or date falls in. */

@@ -1,6 +1,6 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { actingShelterId } from "@/lib/supabase/acting-shelter";
-import { todayIso } from "@/lib/format";
+import { shelterMidnight, todayIso } from "@/lib/format";
 import { wantsEvent } from "./calendar-change";
 import { getAppEnv } from "@/lib/app-env";
 import { buildCalendarEvent, calendarEventIdFor } from "./calendar-event";
@@ -280,7 +280,7 @@ async function writeRowError(db: ReturnType<typeof createAdminClient>, row: Pick
 export async function syncPendingVisits(origin: string | null, limit = SWEEP_BATCH, budget: SweepBudget = UNLIMITED): Promise<SweepResult> {
   const db = createAdminClient();
   try {
-    const todayStart = new Date(`${todayIso()}T00:00:00+07:00`).toISOString();
+    const todayStart = shelterMidnight(todayIso()).toISOString();
     const [stale, neverSent] = await Promise.all([
       db
         .from("clinic_visits")

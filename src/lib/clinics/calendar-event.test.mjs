@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildCalendarEvent, bangkokDateTime, calendarEventIdFor } from "./calendar-event.ts";
+import { buildCalendarEvent, shelterCalendarTime, calendarEventIdFor } from "./calendar-event.ts";
 
 const visit = (appointmentDate) => ({ id: "v1", residentId: "r1", residentName: "Blackie", clinicName: "Novel", appointmentDate });
 
@@ -18,7 +18,7 @@ test("Novel - Blackie, 9:30 to 10:30", () => {
 });
 
 test("a late visit rolls the end into the next day correctly", () => {
-  assert.equal(bangkokDateTime(new Date("2026-10-20T16:30:00Z")), "2026-10-20T23:30:00+07:00");
+  assert.equal(shelterCalendarTime(new Date("2026-10-20T16:30:00Z")), "2026-10-20T23:30:00+07:00");
   assert.equal(buildCalendarEvent(visit("2026-10-20T23:30:00+07:00"), null, "production").end.dateTime, "2026-10-21T00:30:00+07:00");
 });
 

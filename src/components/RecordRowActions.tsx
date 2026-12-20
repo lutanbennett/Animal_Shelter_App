@@ -5,7 +5,7 @@ import { useWriteCall } from "@/lib/use-write-form";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { ACTION_ICONS } from "@/components/hub-icons";
 import { useConfirm } from "@/components/ConfirmProvider";
-import { formatDate } from "@/lib/format";
+import { formatDate, todayIso } from "@/lib/format";
 import { RowActionButton, RowActionLink } from "@/components/RowAction";
 
 /**
@@ -39,7 +39,7 @@ export function RecordRowActions({
 
   async function handleEndToday() {
     if (!endToday) return;
-    const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Bangkok" });
+    const today = todayIso();
     const ok = await confirm({
       body: t.common.endRecordConfirm(subject ?? labels.endToday, formatDate(today, locale)),
       confirmLabel: labels.endToday,

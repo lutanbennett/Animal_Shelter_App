@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { SHELTER_TIME_ZONE } from "@/lib/format";
+import { SHELTER_TIME_ZONE, shelterMidnight } from "@/lib/format";
 import { toCsv } from "@/lib/csv";
 
 /**
@@ -83,8 +83,8 @@ export async function loadCouldNotHelp(
     .in("status", f.status === "all" ? [...COULD_NOT_HELP_STATUSES] : [f.status])
     .order("created_at", { ascending: false })
     .limit(limit);
-  if (f.from) q = q.gte("created_at", `${f.from}T00:00:00+07:00`);
-  if (f.to) q = q.lt("created_at", `${nextDay(f.to)}T00:00:00+07:00`);
+  if (f.from) q = q.gte("created_at", shelterMidnight(f.from).toISOString());
+  if (f.to) q = q.lt("created_at", shelterMidnight(nextDay(f.to)).toISOString());
   const { data, error } = await q.returns<CouldNotHelpRow[]>();
   return { rows: data ?? [], error: error?.message ?? null };
 }

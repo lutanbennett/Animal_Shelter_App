@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { addDaysIso } from "@/lib/format";
+import { addDaysIso, shelterMidnight } from "@/lib/format";
 
 /**
  * Reading audit_log for Settings → Recent changes (backlog DB-6, part 2).
@@ -375,9 +375,9 @@ export type AuditPage = {
   error: string | null;
 };
 
-/** The start of a shelter day as an instant: Thailand is UTC+7 all year. */
+/** The start of a shelter day as an instant. */
 function dayStart(date: string) {
-  return `${date}T00:00:00+07:00`;
+  return shelterMidnight(date).toISOString();
 }
 
 export async function loadPage(supabase: SupabaseClient, f: AuditFilters): Promise<AuditPage> {

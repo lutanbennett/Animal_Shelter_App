@@ -161,6 +161,31 @@ const offenders = [];
 })(decodeURIComponent(root));
 check("no date-only value is compared with Date.now()", offenders, []);
 
+// #regst t5: the shelter's zone is said in ONE place. A new "+07:00", "Asia/Bangkok" or seven-hour sum
+// in src fails the build. Allowed: format.ts (the helper's own line), region.ts (the stored default the
+// setting will replace), tests, and comments. Everything else asks a format.ts helper.
+const zoneOffenders = [];
+const ZONE_ALLOWED = new Set(["lib/format.ts", "lib/region.ts"]);
+const ZONE_PATTERN = /\+07:00|Asia\/Bangkok|\b7\s*\*\s*(60\s*\*\s*60|3600|3_600|3600_000)\b|\b25_?200_?000\b/;
+(function walk(dir) {
+  for (const name of readdirSync(dir)) {
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) walk(path);
+    else if (/\.(ts|tsx)$/.test(name) && !/\.test\./.test(name)) {
+      const rel = path.replace(/\\/g, "/").split("/src/")[1];
+      if (ZONE_ALLOWED.has(rel)) continue;
+      readFileSync(path, "utf8")
+        .split("\n")
+        .forEach((line, i) => {
+          const code = line.trim();
+          if (code.startsWith("//") || code.startsWith("*") || code.startsWith("/*")) return;
+          if (ZONE_PATTERN.test(line)) zoneOffenders.push(`${rel}:${i + 1}`);
+        });
+    }
+  }
+})(decodeURIComponent(root));
+check("no fixed Thai offset, Asia/Bangkok or seven-hour sum outside format.ts and region.ts", zoneOffenders, []);
+
 // process.exit is safe here: this script makes no network call, so the libuv crash in scripts/lib/exit.mjs cannot happen.
 if (failed) {
   console.error(`\n${failed} check(s) failed.`);
