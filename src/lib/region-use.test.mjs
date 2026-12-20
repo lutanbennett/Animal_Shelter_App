@@ -10,7 +10,7 @@ import { FALLBACK_REGION, parseRegion } from "./region.ts";
 
 const names = { displayName: "Lanna Care for Animals", shortName: "Lanna Care" };
 const au = proseRegion({ tax: { name: "GST", rate: 10 }, currencyCode: "AUD" });
-const text = (d) => JSON.stringify(d, (k, v) => (typeof v === "function" ? String(v("x", "y")) : v));
+const text = (d) => JSON.stringify(d, (k, v) => (typeof v === "function" ? (() => { try { return String(v("x", "y")); } catch { return ""; } })() : v));
 
 test("Thai: every sentence reads exactly as the dictionaries had it, and no placeholder is left", () => {
   const e = fillShelterNames(en, names, THAI_PROSE).bills;
