@@ -68,7 +68,8 @@ export type LlmResponse = {
   text: string;
   toolCalls: LlmToolCall[];
   stop: LlmStop;
-  usage: { inputTokens: number; outputTokens: number };
+  /** `neurons` is the service's own reported cost when it gives one, summed over a retried step; absent otherwise. */
+  usage: { inputTokens: number; outputTokens: number; neurons?: number };
   /** The model that actually answered, for the audit row. */
   model: string;
 };
@@ -123,6 +124,7 @@ export async function createLlm(): Promise<LlmAdapter> {
       timeoutMs: process.env.ASSISTANT_LLM_TIMEOUT_MS,
       reasoningEffort: process.env.ASSISTANT_LLM_REASONING,
       maxTokens: process.env.ASSISTANT_LLM_MAX_TOKENS,
+      retrySlowMs: process.env.ASSISTANT_LLM_RETRY_SLOW_MS,
     });
   }
   throw new LlmError("not_configured", `ASSISTANT_LLM_PROVIDER "${provider}" is not an implementation this build has.`);

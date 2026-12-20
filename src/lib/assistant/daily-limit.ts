@@ -26,6 +26,12 @@ export function dailyBudget(env: SpendEnv): number | null {
   return Number.isFinite(n) && n >= 0 ? n : null;
 }
 
+/** The service's own reported neurons when there are some, else the worked-out figure from tokens. */
+export function spendOf(u: { inputTokens?: number; outputTokens?: number; neurons?: number }, env: SpendEnv = process.env): number {
+  if (typeof u.neurons === "number" && Number.isFinite(u.neurons) && u.neurons > 0) return u.neurons;
+  return neuronsOf({ inputTokens: u.inputTokens ?? 0, outputTokens: u.outputTokens ?? 0 }, env);
+}
+
 export function neuronsOf(usage: { inputTokens: number; outputTokens: number }, env: SpendEnv): number {
   const inRate = num(env.ASSISTANT_LLM_NEURONS_IN_PER_M, 5500);
   const outRate = num(env.ASSISTANT_LLM_NEURONS_OUT_PER_M, 36400);

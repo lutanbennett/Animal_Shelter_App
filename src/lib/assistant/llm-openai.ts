@@ -20,6 +20,7 @@
  * ASSISTANT_LLM_TIMEOUT_MS overrides it. No retry: a retry of a slow call
  * doubles the wait, and the keyword parser answers meanwhile.
  */
+import { neuronsOf } from "./daily-limit";
 import {
   LlmError,
   clampMaxTokens,
@@ -32,6 +33,9 @@ import {
 
 export const DEFAULT_OPENAI_BASE_URL = "http://localhost:11434/v1";
 export const DEFAULT_OPENAI_TIMEOUT_MS = 180_000;
+/** On Cloudflare a step that has not answered in this long is asked once more (inside the 20 s step limit). */
+export const CLOUDFLARE_SLOW_RETRY_MS = 7_000;
+const isCloudflare = (baseUrl: string) => /^https:\/\/api\.cloudflare\.com\//.test(baseUrl);
 
 export type OpenAiAdapterOptions = {
   /** Up to and including "/v1". Defaults to Ollama's local address. */
@@ -45,6 +49,8 @@ export type OpenAiAdapterOptions = {
   reasoningEffort?: string | undefined;
   /** Output room per step; a thinking model needs more. Clamped by clampMaxTokens. */
   maxTokens?: number | string | undefined;
+  /** Ask once more when a step has not answered in this many ms (or the service says it is at capacity). 0 = never. Defaults on for Cloudflare only. */
+  retrySlowMs?: number | string | undefined;
   /** The transport. Tests pass a fake. */
   fetch?: typeof fetch;
 };
@@ -109,6 +115,7 @@ export function createOpenAiAdapter(opts: OpenAiAdapterOptions): LlmAdapter {
   if (!model) {
     throw new LlmError("not_configured", "ASSISTANT_LLM_MODEL is not set; name the model the local server has pulled.");
   }
+  const modelId: string = model;
   const baseUrl = (opts.baseUrl?.trim() || DEFAULT_OPENAI_BASE_URL).replace(/\/+$/, "");
   const asked = Number(opts.timeoutMs);
   const timeoutMs = Number.isFinite(asked) && asked >= 1000 ? Math.floor(asked) : DEFAULT_OPENAI_TIMEOUT_MS;
@@ -118,15 +125,21 @@ export function createOpenAiAdapter(opts: OpenAiAdapterOptions): LlmAdapter {
   const askedMax = Number(opts.maxTokens);
   const defaultMax = Number.isFinite(askedMax) && askedMax >= 1 ? askedMax : undefined;
 
-  return {
-    provider: "openai-compatible",
-    model,
-    async complete(request: LlmRequest): Promise<LlmResponse> {
+  const cloud = isCloudflare(baseUrl);
+  const askedRetry = Number(opts.retrySlowMs);
+  const retrySlowMs = opts.retrySlowMs === undefined || opts.retrySlowMs === "" ? (cloud ? CLOUDFLARE_SLOW_RETRY_MS : 0) : Number.isFinite(askedRetry) && askedRetry >= 0 ? askedRetry : 0;
+
+  async function run(request: LlmRequest, timeoutMs: number): Promise<LlmResponse> {
       const body = {
-        model,
+        model: modelId,
         max_tokens: clampMaxTokens(request.maxTokens ?? defaultMax),
         stream: false,
+        // Thinking. A reasoning model on an OpenAI-shaped server is told with reasoning_effort, which Cloudflare
+        // ignores for this model (measured 2026-12-21: reasoning text came back with "none"); there the switch is
+        // chat_template_kwargs.enable_thinking, sent to Cloudflare only so another server of this shape is never
+        // sent a field it may refuse.
         reasoning_effort: reasoningEffort,
+        ...(cloud ? { chat_template_kwargs: { enable_thinking: reasoningEffort !== "none" } } : {}),
         messages: toWire(request.system, request.messages),
         ...(request.tools?.length
           ? {
@@ -175,6 +188,10 @@ export function createOpenAiAdapter(opts: OpenAiAdapterOptions): LlmAdapter {
         if (res.status === 429 && /3036|allocation|neurons|daily/i.test(detail)) {
           throw new LlmError("allowance_used", "The model service says today's free allowance is used up.", 429);
         }
+        // Cloudflare 3040: "Capacity temporarily exceeded, please try again." Retried once by complete().
+        if (res.status === 429 && /capacity/i.test(detail)) {
+          throw new LlmError("rate_limited", `The model service is at capacity. ${detail}`.trim(), 429);
+        }
         if (res.status === 429) throw new LlmError("rate_limited", "The model server is busy.", 429);
         if (res.status === 404) {
           throw new LlmError("bad_request", `The model server does not know "${model}" (or this address). Has it been pulled? ${detail}`.trim(), 404);
@@ -185,7 +202,7 @@ export function createOpenAiAdapter(opts: OpenAiAdapterOptions): LlmAdapter {
       let json: {
         model?: string;
         choices?: { message?: { content?: unknown; tool_calls?: WireToolCall[] }; finish_reason?: unknown }[];
-        usage?: { prompt_tokens?: number; completion_tokens?: number };
+        usage?: { prompt_tokens?: number; completion_tokens?: number; neurons?: number };
       };
       try {
         json = await res.json();
@@ -206,9 +223,39 @@ export function createOpenAiAdapter(opts: OpenAiAdapterOptions): LlmAdapter {
         text,
         toolCalls,
         stop: stopOf(choice.finish_reason, toolCalls.length > 0),
-        usage: { inputTokens: json.usage?.prompt_tokens ?? 0, outputTokens: json.usage?.completion_tokens ?? 0 },
-        model: json.model || model,
+        usage: {
+          inputTokens: json.usage?.prompt_tokens ?? 0,
+          outputTokens: json.usage?.completion_tokens ?? 0,
+          ...(typeof json.usage?.neurons === "number" ? { neurons: json.usage.neurons } : {}),
+        },
+        model: json.model || modelId,
       };
+  }
+
+  return {
+    provider: "openai-compatible",
+    model,
+    async complete(request: LlmRequest): Promise<LlmResponse> {
+      if (!(retrySlowMs >= 1000) || retrySlowMs >= timeoutMs) return run(request, timeoutMs);
+      const t0 = Date.now();
+      try {
+        return await run(request, retrySlowMs);
+      } catch (e) {
+        const slow = e instanceof LlmError && e.kind === "timeout";
+        const busy = e instanceof LlmError && e.kind === "rate_limited" && /capacity/i.test(e.message);
+        if (!slow && !busy) throw e;
+        // One more try, inside the step limit. A slow first try may still have been charged: its input is counted.
+        const second = await run(request, Math.max(1000, timeoutMs - (Date.now() - t0)));
+        if (slow) {
+          const input = second.usage.inputTokens;
+          second.usage = {
+            inputTokens: second.usage.inputTokens + input,
+            outputTokens: second.usage.outputTokens,
+            neurons: (second.usage.neurons ?? neuronsOf(second.usage, {})) + neuronsOf({ inputTokens: input, outputTokens: 0 }, {}),
+          };
+        }
+        return second;
+      }
     },
   };
 }

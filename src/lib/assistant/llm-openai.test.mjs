@@ -145,3 +145,52 @@ test("thinking is a setting: none unless asked, and the token room follows the s
   assert.equal(sent.reasoning_effort, "none");
   assert.equal(sent.max_tokens, 4096);
 });
+
+const CF = "https://api.cloudflare.com/client/v4/accounts/abc/ai/v1";
+const okBody = (extra = {}) => ({ model: "cf", choices: [{ message: { content: "hi" }, finish_reason: "stop" }], usage: { prompt_tokens: 100, completion_tokens: 10, ...extra } });
+const capture = () => { let sent; const f = async (u, i) => { sent = JSON.parse(i.body); return new Response(JSON.stringify(okBody()), { status: 200 }); }; f.sent = () => sent; return f; };
+
+test("Cloudflare is told thinking off or on with enable_thinking; another server is never sent that field", async () => {
+  for (const [reasoning, want] of [[undefined, false], ["none", false], ["medium", true]]) {
+    const f = capture();
+    await make(f, { baseUrl: CF, reasoningEffort: reasoning }).complete(ask);
+    assert.deepEqual(f.sent().chat_template_kwargs, { enable_thinking: want });
+  }
+  const local = capture();
+  await make(local, { baseUrl: "http://localhost:11434/v1", reasoningEffort: "medium" }).complete(ask);
+  assert.equal("chat_template_kwargs" in local.sent(), false);
+  assert.equal(local.sent().reasoning_effort, "medium");
+});
+
+test("the service's own neurons are passed on when given, and absent when not", async () => {
+  const withN = async () => new Response(JSON.stringify(okBody({ neurons: 61.5 })), { status: 200 });
+  assert.equal((await make(withN, { baseUrl: CF }).complete(ask)).usage.neurons, 61.5);
+  assert.equal("neurons" in (await make(capture(), { baseUrl: CF }).complete(ask)).usage, false);
+});
+
+test("a slow step is asked once more on Cloudflare and both tries are counted; a local server is not retried", async () => {
+  let n = 0;
+  const slowThenOk = (u, init) => {
+    n += 1;
+    if (n === 1) return new Promise((_, rej) => init.signal.addEventListener("abort", () => rej(init.signal.reason)));
+    return Promise.resolve(new Response(JSON.stringify(okBody({ neurons: 10 })), { status: 200 }));
+  };
+  const r = await make(slowThenOk, { baseUrl: CF, retrySlowMs: 1000, timeoutMs: 5000 }).complete(ask);
+  assert.equal(n, 2);
+  assert.equal(r.usage.inputTokens, 200); // the slow try's prompt is counted too
+  assert.ok(r.usage.neurons > 10);
+  n = 0;
+  await rejectsKind(make(slowThenOk, { baseUrl: "http://localhost:11434/v1", timeoutMs: 1000 }).complete(ask), "timeout");
+  assert.equal(n, 1);
+});
+
+test("a capacity refusal (429, 3040) is asked once more; the used-up one is not", async () => {
+  let n = 0;
+  const busyThenOk = async () => { n += 1; return n === 1 ? new Response(JSON.stringify({ errors: [{ code: 3040, message: "Capacity temporarily exceeded, please try again." }] }), { status: 429 }) : new Response(JSON.stringify(okBody()), { status: 200 }); };
+  await make(busyThenOk, { baseUrl: CF }).complete(ask);
+  assert.equal(n, 2);
+  let m = 0;
+  const used = async () => { m += 1; return new Response(JSON.stringify({ errors: [{ code: 3036, message: "You have used up your daily free allocation of 10,000 neurons." }] }), { status: 429 }); };
+  await rejectsKind(make(used, { baseUrl: CF }).complete(ask), "allowance_used");
+  assert.equal(m, 1);
+});
