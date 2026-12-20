@@ -88,11 +88,11 @@ export function BloodTestForm({
   }
 
   async function uploadPending(bloodTestId: string, items?: PendingFile[]) {
-    const { failed } = await uploads.upload(
+    const { failed, held } = await uploads.upload(
       `/api/blood-tests/${bloodTestId}/attachments`,
       items,
     );
-    if (!failed) router.push(tabHref);
+    if (!failed && held + uploads.heldCount === 0) router.push(tabHref);
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -225,7 +225,7 @@ export function BloodTestForm({
         <span className="text-sm font-medium text-muted">{t.bloodTests.files}</span>
         {stagedUpload && <p className="text-sm font-medium">{t.uploadCentre.attachedFile(stagedUpload.fileName)}</p>}
         <p className="text-xs text-muted">{t.bloodTests.attachHint}</p>
-        <FileDropZone
+        <FileDropZone holds
           label={t.bloodTests.uploader.dropHere}
           hint={t.bloodTests.uploader.hint}
           onFiles={uploads.addFiles}
