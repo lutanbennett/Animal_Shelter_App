@@ -364,5 +364,6 @@
   "chkst": "Three check scripts failing on main",
   "lrnnm": "Learn names from confirmed corrections",
   "pcphf": "Playing cards list photoless residents",
-  "tgwrd": "Tag screen says kennel not enclosure"
+  "tgwrd": "Tag screen says kennel not enclosure",
+  "encsn": "Split enclosure name from description"
 }
