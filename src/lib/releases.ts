@@ -76,6 +76,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "On All bills, a bill that already has pages now also says when another page of it is being kept until Google Drive is reconnected, with how many. Before, only a bill with no pages said so, and only for the first forty. The line goes when the page is filed.", cards: ["bills"] },
   { text: "The Translations page now lists only your own shelter's words, and its counts match What is waiting exactly. A text a machine has drafted now counts as waiting for approval, not as missing.", cards: ["translations"] },
   { text: "System status now shows a small graph of how much is waiting in your shelter over the last month, with an arrow and a percentage: more waiting, less waiting or no change, and over how many days. It fills in one day at a time from this release, so for the first days it says there are not enough days yet. A day with no number is a gap in the line, never a zero. A rise is not a fault: it tells you where help may be needed. The graph has a link to What is waiting.", admin: true },
   { text: "The console now has a card for each shelter with the same graph of how much is waiting there over the last month, an arrow and a percentage. Open a card to see the numbers for each list. It fills in one day at a time from this release. There is nothing to press on the cards: they are for reading.", platform: true },

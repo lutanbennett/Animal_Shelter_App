@@ -2467,9 +2467,8 @@
   {
    "id": "t52",
    "text": "Show the waiting count on a bill that already has a photo and also has a further page being held",
-   "state": "buildable",
-   "since": "2026-12-20",
-   "detail": "Left by PR #2580: the bill list asks only for bills with no photo."
+   "detail": "Left by PR #2580: the bill list asks only for bills with no photo.",
+   "done": "2026-12-21"
   }
  ],
  "pigrw": [
