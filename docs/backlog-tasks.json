@@ -2391,6 +2391,13 @@
    "text": "Widen the Search box beside the date filters on the missing-documents list at phone width",
    "detail": "Seen by PR #2566 at 390 px; it comes from #2551.",
    "done": "2026-12-20"
+  },
+  {
+   "id": "t52",
+   "text": "Show the waiting count on a bill that already has a photo and also has a further page being held",
+   "state": "buildable",
+   "since": "2026-12-20",
+   "detail": "Left by PR #2580: the bill list asks only for bills with no photo."
   }
  ],
  "pigrw": [
