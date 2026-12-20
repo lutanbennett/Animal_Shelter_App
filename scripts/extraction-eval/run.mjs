@@ -12,6 +12,7 @@
 import { execFileSync } from "node:child_process";
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { cpus, freemem } from "node:os";
+import { request } from "node:http";
 import { join } from "node:path";
 import { ANALYTES, FIXTURES, KNOWN, NOTES, TODAY } from "./fixtures.mjs";
 import { score } from "./score.mjs";
@@ -93,25 +94,37 @@ async function read(model, input, mode, fixture) {
   const user = input === "image" ? { role: "user", content: "Read this document.", images: [readFileSync(file).toString("base64")] } : { role: "user", content: `The document:\n\n${readFileSync(file, "utf8")}` };
   // Streamed, so a reply that takes many minutes does not trip fetch's
   // five-minute wait for headers.
-  const res = await fetch("http://localhost:11434/api/chat", {
-    method: "POST",
-    body: JSON.stringify({ model, stream: true, think: false, format: SCHEMA[fixture.kind], options: { temperature: 0, seed: 1, num_ctx: 8192, num_predict: 600 }, messages: [{ role: "system", content: system }, user, ...noThink(model)] }),
-  });
-  if (!res.ok) throw new Error(`Ollama ${res.status}: ${await res.text()}`);
+  // node:http, not fetch: fetch gives up after five minutes without response headers, and a large photo
+  // can take longer than that to read before the first byte (measured 2026-12-21, real receipts).
+  const payload = JSON.stringify({ model, stream: true, think: false, format: SCHEMA[fixture.kind], options: { temperature: 0, seed: 1, num_ctx: 8192, num_predict: 600 }, messages: [{ role: "system", content: system }, user, ...noThink(model)] });
   let content = "";
   let last = {};
-  let buffer = "";
-  const decoder = new TextDecoder();
-  for await (const chunk of res.body) {
-    buffer += decoder.decode(chunk, { stream: true });
-    const parts = buffer.split("\n");
-    buffer = parts.pop();
-    for (const part of parts.filter(Boolean)) {
-      last = JSON.parse(part);
-      if (last.error) throw new Error(last.error);
-      content += last.message?.content ?? "";
-    }
-  }
+  await new Promise((resolve, reject) => {
+    const req = request({ host: "localhost", port: 11434, path: "/api/chat", method: "POST", headers: { "content-type": "application/json", "content-length": Buffer.byteLength(payload) } }, (res) => {
+      if (res.statusCode !== 200) {
+        let body = "";
+        res.on("data", (c) => (body += c));
+        res.on("end", () => reject(new Error(`Ollama ${res.statusCode}: ${body}`)));
+        return;
+      }
+      let buffer = "";
+      res.setEncoding("utf8");
+      res.on("data", (chunk) => {
+        buffer += chunk;
+        const parts = buffer.split("\n");
+        buffer = parts.pop();
+        for (const part of parts.filter(Boolean)) {
+          last = JSON.parse(part);
+          if (last.error) return reject(new Error(last.error));
+          content += last.message?.content ?? "";
+        }
+      });
+      res.on("end", resolve);
+      res.on("error", reject);
+    });
+    req.on("error", reject);
+    req.end(payload);
+  });
   return { content, stats: last };
 }
 
