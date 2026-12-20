@@ -33,8 +33,9 @@ grant select, insert, update on public.shelter_waiting_daily to service_role;
 -- No policy: no login reads or writes the table directly; the doors below are the only way in.
 
 -- The day's own total. A second run the same day REFRESHES that day's figure (the later reading is the truer one; a missed day is simply absent).
+drop function if exists public.record_waiting_totals();
 create or replace function public.record_waiting_totals()
-  returns table (shelter_id uuid, total integer, error text)
+  returns table (out_shelter uuid, out_total integer, out_error text)
   language plpgsql security definer set search_path = public
 as $$
 declare s record; t integer;
@@ -48,10 +49,10 @@ begin
       t := private.waiting_total(s.id);
       insert into shelter_waiting_daily as d (shelter_id, day, total)
         values (s.id, (now() at time zone shelter_time_zone())::date, t)
-        on conflict (shelter_id, day) do update set total = excluded.total;
-      shelter_id := s.id; total := t; error := null; return next;
+        on conflict on constraint shelter_waiting_daily_pkey do update set total = excluded.total;
+      out_shelter := s.id; out_total := t; out_error := null; return next;
     exception when others then
-      shelter_id := s.id; total := null; error := sqlerrm; return next;
+      out_shelter := s.id; out_total := null; out_error := sqlerrm; return next;
     end;
   end loop;
 end $$;
