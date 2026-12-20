@@ -3361,22 +3361,6 @@
    "detail": "HIS WORDS PUT IT IN THE FILTER, so this is SheetBuilder.tsx's `listed` (line 50), not the page's query: the built card already carries `photos`, so the test is `r.photos.length > 0` alongside the existing search. TWO THINGS TO GET RIGHT, neither of them asked about. (1) A resident that vanishes with no explanation reads as a fault - print one line under the list saying how many residents are not shown because they have no photo, so the gap is accounted for; without it the first report will be \"an animal is missing from the card sheet\". (2) The red `noPhoto` string (line 140, `src/lib/i18n/dictionaries/en.ts`) becomes unreachable the moment nothing photoless is listed - either keep it for a resident already picked when its photos change, or remove it in the same change; do not leave it dead. NOT A SERVER CHANGE AND NOT A PERMISSION CHANGE: the page still reads every resident, so nothing about what the login may see moves."
   }
  ],
- "tgwrd": [
-  {
-   "id": "t1",
-   "state": "buildable",
-   "text": "Rename the tag screen's heading to \"Enclosure tags\" in both languages, and settle the Thai word so one word is used throughout",
-   "since": "2026-12-20",
-   "detail": "ENGLISH IS ONE STRING: enclosures.tagsTitle (en.ts:9240), drawn on /enclosures and /enclosures/tags. THAI IS A WORD CHOICE, NOT A TRANSLATION JOB: pick between คอก (what the nav and the rest of the app already use) and กรง (what the tag strings use) and apply the winner to tagsTitle and tagsCount; คอก is the one to keep on weight of use, but a Thai reader should confirm it reads right on a tag, so route it through the weekly Thai read (#y1dqu) rather than deciding it in code. THE MANUAL GOES IN THE SAME CHANGE: src/lib/manual/en.ts has the topic title \"Printing kennel QR tags\" (1371), the breadcrumb \"Operations → Enclosures → Kennel tags\" (1374) and the instruction \"tap Kennel tags at the top\" (1376), and a breadcrumb that does not match the button is worse than either wording alone."
-  },
-  {
-   "id": "t2",
-   "state": "buildable",
-   "text": "Decide what happens to the manual topic id `kennel-tags` and the two download filenames, rather than renaming them by reflex",
-   "since": "2026-12-20",
-   "detail": "THREE NAMES ARE NOT LABELS AND EACH HAS A REASON TO STAY. (1) The manual topic id `kennel-tags` (manual/en.ts:1370) is what any link or anchor to that topic points at; renaming it breaks them for no reader-visible gain, so keep the id and change only its title. (2) The downloads are saved as kennel-tags-sheet.svg and kennel-tags.zip (TagPress.tsx:48, 56) - these DO reach the user, in their downloads folder and in whatever they send to the sign maker, so they are worth renaming with the heading. (3) The code module src/lib/tags/kennel-tag.ts and scripts/kennel-tags.mjs are internal and nobody outside the repo sees them: leave them, and do not let a wording item turn into a file rename across the tree."
-  }
- ],
  "encsn": [
   {
    "id": "t1",

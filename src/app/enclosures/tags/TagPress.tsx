@@ -45,7 +45,7 @@ export function TagPress({ enclosures, tagOrigin }: { enclosures: { name: string
       setTooLong(tags.filter((tag) => !outlineName(font, tag.name, { cx: 50, y: 18 }).fits).map((tag) => `${tag.code} ${tag.name}`));
       const sheet = sheetSvg(tags, { font });
       if (what === "sheet") {
-        save("kennel-tags-sheet.svg", sheet, "image/svg+xml");
+        save("enclosure-tags-sheet.svg", sheet, "image/svg+xml");
       } else {
         const files = [
           { name: "sheet.svg", text: sheet },
@@ -53,7 +53,7 @@ export function TagPress({ enclosures, tagOrigin }: { enclosures: { name: string
           { name: "typing-list.txt", text: typingList(tags, { origin, shelterName: shelterNames.displayName }) },
           ...tags.map((tag) => ({ name: `tags/${tagFileName(tag)}`, text: tagSvg(tag, undefined, font) })),
         ];
-        save("kennel-tags.zip", zipStore(files), "application/zip");
+        save("enclosure-tags.zip", zipStore(files), "application/zip");
       }
     } catch (error) {
       console.error(error);
