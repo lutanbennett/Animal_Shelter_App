@@ -4666,6 +4666,7 @@ const en = {
       slipWhy: { 1: "Same amount, same day, same supplier.", 2: "Same amount, same day. The supplier could not be checked.", 3: "Same supplier, same day, but the amount is different." } as Record<1 | 2 | 3, string>,
       slipDifference: (d: number) => (d > 0 ? "The slip is " + d.toFixed(2) + " more than the bill." : "The slip is " + Math.abs(d).toFixed(2) + " less than the bill.") + " Check it before you attach.",
       slipFlagged: "More than one bill, or another slip, fits this slip equally well, so none is suggested. Check these:",
+      slipCompeting: "Other slips waiting for the same bill (date · payee · amount):",
       slipHasSlip: "(already has a payment slip)",
       slipNoSuggestion: "No bill on the same day fits this slip. Choose one below, or leave it listed so the receipt can be chased.",
       slipNeeds: { amount: "Type the amount on this slip to get a suggestion.", date: "A suggestion needs the day of the payment. The day the photo was added is not used.", both: "Type the amount and the day of the payment on this slip to get a suggestion." } as Record<"amount" | "date" | "both", string>,

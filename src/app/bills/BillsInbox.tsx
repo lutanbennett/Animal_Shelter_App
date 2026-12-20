@@ -186,7 +186,7 @@ export function BillsInbox({
             className="w-full max-w-2xl rounded-lg border border-border bg-surface p-4"
             onClick={(e) => e.stopPropagation()}
           >
-            <CardView key={openCard.id} card={openCard} options={options} slipBills={slipBills} canAttach={canAttach} canRemember={canRemember} heldPayees={heldPayees} hint={slipHints[openCard.id]} onClose={() => setOpenId(null)} />
+            <CardView key={openCard.id} card={openCard} options={options} slipBills={slipBills} canAttach={canAttach} canRemember={canRemember} heldPayees={heldPayees} hint={slipHints[openCard.id]} waitingCards={cards} onClose={() => setOpenId(null)} />
           </div>
         </div>
       )}
@@ -265,7 +265,7 @@ type SlipBill = { id: string; label: string; supplierId: string; supplierName: s
 /** Bills within this many days of the slip, and of the same amount, are offered as a likely duplicate before a new bill is made. */
 const DUPLICATE_DAYS = 7;
 
-function Suggestion({ hint, slipBills, pending, onAttach }: { hint: SlipHint; slipBills: SlipBill[]; pending: boolean; onAttach: (billId: string) => void }) {
+function Suggestion({ hint, slipBills, waitingCards, pending, onAttach }: { hint: SlipHint; slipBills: SlipBill[]; waitingCards: BillCard[]; pending: boolean; onAttach: (billId: string) => void }) {
   const { t } = useI18n();
   const b = t.bills.page;
   const m = hint.match;
@@ -274,6 +274,8 @@ function Suggestion({ hint, slipBills, pending, onAttach }: { hint: SlipHint; sl
   if (m.kind === "needs") return <p role="status" className="text-sm text-muted">{b.slipNeeds[m.missing]}</p>;
   if (m.kind === "none") return <p role="status" className="text-sm text-muted">{b.slipNoSuggestion}</p>;
   if (m.kind === "flagged") {
+    // Only slips this login already sees: waitingCards is the list the page drew for it.
+    const otherSlips = m.slipIds.flatMap((id) => waitingCards.filter((c) => c.id === id));
     return (
       <div role="status" className="flex flex-col gap-1 rounded border border-border p-3 text-sm">
         <p className="font-medium text-foreground">{b.slipFlagged}</p>
@@ -282,6 +284,16 @@ function Suggestion({ hint, slipBills, pending, onAttach }: { hint: SlipHint; sl
             <li key={id} className="flex flex-wrap items-center gap-2"><span>{label(id) + held(id)}</span></li>
           ))}
         </ul>
+        {otherSlips.length > 0 && (
+          <>
+            <p className="font-medium text-foreground">{b.slipCompeting}</p>
+            <ul className="flex flex-col gap-1">
+              {otherSlips.map((c) => (
+                <li key={c.id}><span>{[c.date, c.slipPayee, c.amount].filter(Boolean).join(" · ")}</span></li>
+              ))}
+            </ul>
+          </>
+        )}
       </div>
     );
   }
@@ -298,7 +310,7 @@ function Suggestion({ hint, slipBills, pending, onAttach }: { hint: SlipHint; sl
   );
 }
 
-function CardView({ card, options, slipBills, canAttach, canRemember, heldPayees, hint, onClose }: { hint: SlipHint | undefined; card: BillCard; options: FormOptions | null; slipBills: SlipBill[]; canAttach: boolean; canRemember: boolean; heldPayees: string[]; onClose: () => void }) {
+function CardView({ card, options, slipBills, canAttach, canRemember, heldPayees, hint, waitingCards, onClose }: { hint: SlipHint | undefined; waitingCards: BillCard[]; card: BillCard; options: FormOptions | null; slipBills: SlipBill[]; canAttach: boolean; canRemember: boolean; heldPayees: string[]; onClose: () => void }) {
   const storage = usePhotoStorage();
   const { t } = useI18n();
   const b = t.bills.page;
@@ -422,7 +434,7 @@ function CardView({ card, options, slipBills, canAttach, canRemember, heldPayees
               </ActionButton>
             </div>
           )}
-          {canAttach && hint && <Suggestion hint={hint} slipBills={slipBills} pending={pending} onAttach={(id) => run(() => attachWrite((rid) => attachSlip(card.id, id, false, rid)), b.slipAttached)} />}
+          {canAttach && hint && <Suggestion hint={hint} slipBills={slipBills} waitingCards={waitingCards} pending={pending} onAttach={(id) => run(() => attachWrite((rid) => attachSlip(card.id, id, false, rid)), b.slipAttached)} />}
           {canAttach && (
             <div className="flex flex-wrap items-end gap-3">
               <label className="flex min-w-0 flex-1 basis-60 flex-col gap-1 text-sm font-medium text-muted">

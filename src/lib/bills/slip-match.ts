@@ -17,7 +17,7 @@ export type SlipMatch =
   | { kind: "needs"; missing: "amount" | "date" | "both" }
   | { kind: "none" }
   | { kind: "matched"; rung: 1 | 2 | 3; billId: string; difference: number | null }
-  | { kind: "flagged"; rung: 1 | 2 | 3; billIds: string[] };
+  | { kind: "flagged"; rung: 1 | 2 | 3; billIds: string[]; /** The OTHER waiting slips that want one of the same bills (#bphfl t18). */ slipIds: string[] };
 
 /** "1.772.50" is 1,772.50, "2,134.00" is 2134, "1,765.50" is 1765.5. Null when nothing readable is left. */
 export function parseAmount(text: string): number | null {
@@ -104,7 +104,10 @@ export function matchSlips(slips: SlipInput[], bills: BillInput[], payees: Payee
       open = open.filter((w) => !done.has(w.slip.id));
     }
     // What still competes is flagged and stays open for the weaker rungs only if it had no candidate here.
-    for (const [id, ids] of flagged) out[id] = { kind: "flagged", rung: n, billIds: ids };
+    for (const [id, ids] of flagged) {
+      const others = [...flagged].filter(([o, oids]) => o !== id && oids.some((b) => ids.includes(b))).map(([o]) => o);
+      out[id] = { kind: "flagged", rung: n, billIds: ids, slipIds: others };
+    }
     open = open.filter((w) => !flagged.has(w.slip.id));
   };
 
