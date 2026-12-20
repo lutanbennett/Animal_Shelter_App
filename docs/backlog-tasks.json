@@ -2483,6 +2483,13 @@
    "text": "Show the waiting count on a bill that already has a photo and also has a further page being held",
    "detail": "Left by PR #2580: the bill list asks only for bills with no photo.",
    "done": "2026-12-21"
+  },
+  {
+   "id": "t53",
+   "state": "buildable",
+   "since": "2026-12-21",
+   "text": "When Google answers slowly, the app thinks Drive is fine for a minute, so the line saying a page is being kept can be missing",
+   "detail": "Found by PR #2602: the storage check counts an answer slower than 3 seconds as working and remembers it for a minute. See docs/decisions/2026-12-21-held-pages-on-bills.md, which also lists receipts and vet visits as lists nobody has checked for the same gap."
   }
  ],
  "pigrw": [
@@ -2638,6 +2645,13 @@
    "id": "t18",
    "text": "When two payment slips compete for one bill, name the other slip beside the warning, not only the bills",
    "done": "2026-12-20"
+  },
+  {
+   "id": "t19",
+   "state": "buildable",
+   "since": "2026-12-21",
+   "text": "From the already-recorded warning on a slip, open the very bill or slip that holds the ID, not just its page",
+   "detail": "Found by PRs #2598 and #2603. The bills list takes ?bill=<id> but did not filter when tried: check that first. A repayment needs a place of its own on the owed page. Only where this login may open it."
   }
  ],
  "upsgp": [
