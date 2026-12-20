@@ -3336,5 +3336,14 @@
    "since": "2026-12-20",
    "blockedBy": "lrnnm.t2"
   }
+ ],
+ "pcphf": [
+  {
+   "id": "t1",
+   "state": "buildable",
+   "text": "Filter the picker to residents with at least one printable photo, and say how many are hidden rather than hiding them silently",
+   "since": "2026-12-20",
+   "detail": "HIS WORDS PUT IT IN THE FILTER, so this is SheetBuilder.tsx's `listed` (line 50), not the page's query: the built card already carries `photos`, so the test is `r.photos.length > 0` alongside the existing search. TWO THINGS TO GET RIGHT, neither of them asked about. (1) A resident that vanishes with no explanation reads as a fault - print one line under the list saying how many residents are not shown because they have no photo, so the gap is accounted for; without it the first report will be \"an animal is missing from the card sheet\". (2) The red `noPhoto` string (line 140, `src/lib/i18n/dictionaries/en.ts`) becomes unreachable the moment nothing photoless is listed - either keep it for a resident already picked when its photos change, or remove it in the same change; do not leave it dead. NOT A SERVER CHANGE AND NOT A PERMISSION CHANGE: the page still reads every resident, so nothing about what the login may see moves."
+  }
  ]
 }

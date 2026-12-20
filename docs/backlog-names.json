@@ -362,5 +362,6 @@
   "slgap": "Bills from unmatched payment slips",
   "invex": "Invoice number in expense files",
   "chkst": "Three check scripts failing on main",
-  "lrnnm": "Learn names from confirmed corrections"
+  "lrnnm": "Learn names from confirmed corrections",
+  "pcphf": "Playing cards list photoless residents"
 }
