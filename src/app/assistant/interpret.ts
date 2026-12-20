@@ -14,7 +14,7 @@ import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
 import { loadAssistantContext } from "@/lib/assistant/data";
 import { createLlm, LlmError } from "@/lib/assistant/llm";
-import { dailyBudget, neuronsOf, overBudget, recordSpend, spentHere, startOfUtcDay } from "@/lib/assistant/daily-limit";
+import { dailyBudget, spendOf, overBudget, recordSpend, spentHere, startOfUtcDay } from "@/lib/assistant/daily-limit";
 import { interpretSentence, stepTimeoutMs, type InterpretResult } from "@/lib/assistant/interpret";
 
 /**
@@ -106,7 +106,7 @@ export async function interpretRequest(input: {
         medications: context.medications,
       },
     });
-    if (result.trace) recordSpend(neuronsOf((result.trace.exchange as { usage: { inputTokens: number; outputTokens: number } }).usage, process.env), now);
+    if (result.trace) recordSpend(spendOf((result.trace.exchange as { usage: { inputTokens: number; outputTokens: number; neurons?: number } }).usage), now);
     return result;
   } catch (e) {
     console.error("assistant: the model turn failed —", e);
@@ -128,8 +128,8 @@ async function spentFromAudit(supabase: Awaited<ReturnType<typeof createClient>>
     .limit(2000);
   let total = 0;
   for (const row of data ?? []) {
-    const u = (row.exchange as { usage?: { inputTokens?: number; outputTokens?: number } } | null)?.usage;
-    if (u) total += neuronsOf({ inputTokens: u.inputTokens ?? 0, outputTokens: u.outputTokens ?? 0 }, process.env);
+    const u = (row.exchange as { usage?: { inputTokens?: number; outputTokens?: number; neurons?: number } } | null)?.usage;
+    if (u) total += spendOf(u);
   }
   return total;
 }

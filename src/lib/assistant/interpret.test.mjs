@@ -477,3 +477,26 @@ test("a death is never drafted from a sentence that does not say the animal died
   const good = await run(script([{ stop: "tool_calls", toolCalls: [death] }]), { request: "Panda died today" });
   assert.equal(good.ok, true);
 });
+
+test("a hospital draft needs a sentence that speaks of one; a vaccine name alone never admits an animal", async () => {
+  const { saysHospital } = await import("./interpret.ts");
+  assert.equal(saysHospital("Panda had rabies today"), false);
+  assert.equal(saysHospital("put Mochi in the hospital"), true);
+  assert.equal(saysHospital("โมจิเข้าโรงพยาบาลวันนี้"), true);
+  const hosp = { id: "h", name: "hospital", input: { residentId: "r1" } };
+  const bad = await run(script([{ stop: "tool_calls", toolCalls: [hosp] }]), { request: "Panda had rabies today" });
+  assert.equal(bad.reason, "no_draft");
+  // A sentence that names no vaccine is left to the model: a bite is a legitimate hospital draft.
+  const bite = await run(script([{ stop: "tool_calls", toolCalls: [hosp] }]), { request: "Panda was bitten by Billy" });
+  assert.equal(bite.ok, true);
+  const good = await run(script([{ stop: "tool_calls", toolCalls: [hosp] }]), { request: "put Panda in the hospital" });
+  assert.equal(good.ok, true);
+});
+
+test("the prompt says a vaccine name with had/got is a vaccination and moving to a named place is a move", async () => {
+  const llm = script([{ text: "no" }]);
+  await run(llm, { request: "Panda had rabies today" });
+  const sys = llm.calls[0].system;
+  assert.match(sys, /had, got or was given/);
+  assert.match(sys, /ย้ายแพนด้าไปห้องเงียบ/);
+});

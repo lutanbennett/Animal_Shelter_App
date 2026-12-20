@@ -143,7 +143,7 @@ export type AssistantExchange = {
    * here: each has its own row, and a sentence is kept in one place only.
    */
   history: number;
-  usage: { inputTokens: number; outputTokens: number };
+  usage: { inputTokens: number; outputTokens: number; neurons?: number };
   /** The messages after the system prompt, tool results and answers included. */
   messages: LlmMessage[];
 };
@@ -164,7 +164,7 @@ export type DetailsAsk = { action: Draft["kind"]; question: string; fields: AskF
  */
 export type InterpretResume = {
   messages: LlmMessage[];
-  usage: { inputTokens: number; outputTokens: number };
+  usage: { inputTokens: number; outputTokens: number; neurons?: number };
   model: string;
 };
 
@@ -206,6 +206,8 @@ function systemPrompt(today: string, weekday: string): string {
     "Never invent an id. If a name has no match or several matches, pass null for that field and the person will choose on the form. Never ask the person which resident they meant.",
     `If the action cannot be done without something the sentence did not say (a weight, a cause of death, foster or adopt), you may call ${REQUEST_DETAILS} on its own, naming the action and those fields. Never ask for an id. Never ask again for a field the person has already answered or skipped. For anything else not said, pass null: the person fills it in on the form.`,
     "When the person has answered, call the action tool with their answers.",
+    "A vaccine's or disease's name with had, got or was given (Thai: ได้รับ, ฉีด, วัคซีน) means a vaccination for that animal, for example \"Panda had rabies today\" or \"แพนด้าได้รับวัคซีนพิษสุนัขบ้า\". A vaccine or disease name alone is never a hospital stay and never a death.",
+    "Moving an animal to a named place (a room, kennel or enclosure) is a move: look the place up as an enclosure, for example \"move Panda to the quiet room\" or \"ย้ายแพนด้าไปห้องเงียบ\".",
     "If the sentence does not ask for any of the action tools, reply in one short sentence and call no tool.",
     "Call at most one action tool. Pass null for anything the sentence did not say.",
     "Earlier sentences from this conversation may be listed before the new one. Use them only to understand words like 'her' or 'the same one'. Act only on the new sentence.",
@@ -683,7 +685,7 @@ export function resumeConversation(
   const count = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? Math.floor(v) : 0);
   return {
     messages: [...messages.slice(0, -1), { role: "user", content: [...last.content, reply] }],
-    usage: { inputTokens: count(u.inputTokens), outputTokens: count(u.outputTokens) },
+    usage: { inputTokens: count(u.inputTokens), outputTokens: count(u.outputTokens), ...(typeof u.neurons === "number" && Number.isFinite(u.neurons) && u.neurons > 0 ? { neurons: u.neurons } : {}) },
     model: typeof model === "string" ? model.slice(0, 200) : "",
   };
 }
@@ -716,6 +718,18 @@ export function saysDeath(sentence: string): boolean {
   return /\b(died|dead|death|dies|passed away|passed on|put down|put to sleep|euthani[sz]ed?|deceased)\b|ตาย|เสียชีวิต|จากไป|ล่วงลับ|การุณยฆาต/i.test(sentence);
 }
 
+/** Whether a sentence actually speaks of a hospital stay (English or Thai). */
+export function saysHospital(sentence: string): boolean {
+  return /\b(hospital|admit|admitted|admission|clinic|ward|vet|inpatient|hospitali[sz]ed?)\b|โรงพยาบาล|คลินิก|รพ\.|เข้ารักษา|นอนโรงพยาบาล|แอดมิท/i.test(sentence);
+}
+
+/** Whether a sentence names a vaccine or disease (a known vaccine row, or a common word for one). */
+export function namesVaccine(sentence: string, rows: Pick<InterpretRows, "immunizationTypes">): boolean {
+  const lower = sentence.toLowerCase();
+  if (/vaccin|rabies|distemper|parvo|booster|วัคซีน|ฉีด|พิษสุนัขบ้า/i.test(sentence)) return true;
+  return rows.immunizationTypes.some((v) => [v.name, v.nameTh].some((n) => !!n && lower.includes(n.toLowerCase())));
+}
+
 export async function interpretSentence(input: {
   llm: LlmAdapter;
   rows: InterpretRows;
@@ -736,7 +750,7 @@ export async function interpretSentence(input: {
   const toolByName = new Map(tools.map((t) => [t.name, t]));
   const preface = historyPreface(input.history, rows);
   let messages: LlmMessage[] = [{ role: "user", content: [{ type: "text", text: input.request }] }];
-  let usage = { inputTokens: 0, outputTokens: 0 };
+  let usage: { inputTokens: number; outputTokens: number; neurons?: number } = { inputTokens: 0, outputTokens: 0 };
   let model = llm.model;
   if (input.resume) {
     const resumed = resumeConversation(input.resume.state, input.resume.answer, input.request, toolByName, rows);
@@ -799,6 +813,10 @@ export async function interpretSentence(input: {
     usage = {
       inputTokens: usage.inputTokens + response.usage.inputTokens,
       outputTokens: usage.outputTokens + response.usage.outputTokens,
+      // The service's own cost when it reports one; otherwise the caller works it out from tokens.
+      ...(usage.neurons !== undefined || response.usage.neurons !== undefined
+        ? { neurons: (usage.neurons ?? 0) + (response.usage.neurons ?? 0) }
+        : {}),
     };
 
     const assistantParts: LlmPart[] = [];
@@ -840,6 +858,10 @@ export async function interpretSentence(input: {
         break;
       }
       results.push({ type: "tool_result", callId: call.id, content: answer.content, ...(answer.isError ? { isError: true } : {}) });
+    }
+    if (draft && draft.kind === "hospital" && !input.resume && !saysHospital(input.request) && namesVaccine(input.request, rows)) {
+      // The same shape as the death check: a vaccine's name alone must not admit an animal to hospital.
+      return finish("no_draft");
     }
     if (draft && draft.kind === "death" && !input.resume && !saysDeath(input.request)) {
       // A model once read "Panda had rabies today" as a death. Recording a death is the one write that cannot be

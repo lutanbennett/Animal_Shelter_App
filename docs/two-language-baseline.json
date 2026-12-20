@@ -271,7 +271,7 @@
   "src/lib/assistant/data.ts": 19,
   "src/lib/assistant/immunization-strings.ts": 1,
   "src/lib/assistant/intents/immunization.ts": 2,
-  "src/lib/assistant/interpret.ts": 6,
+  "src/lib/assistant/interpret.ts": 7,
   "src/lib/assistant/text.ts": 3,
   "src/lib/assistant/types.ts": 6,
   "src/lib/auth/auth-mail.ts": 1,
