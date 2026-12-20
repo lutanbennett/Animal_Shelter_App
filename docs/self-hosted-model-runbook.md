@@ -69,8 +69,8 @@ table is research, not a measurement.
 
 | Order | Name to type | Download | What it is good for, and what it costs |
 |---|---|---|---|
-| V1 | `qwen3-vl:8b` | about 6 GB | The newest of the list. Its page says it reads text in 32 languages and copes with long documents. Needs a recent Ollama (0.12.7 or newer), so update Ollama first. |
-| V2 | `qwen2.5vl:7b` | about 6 GB | Its page names invoices, forms and tables as what it is built for. Older than V1 but a safe second opinion. Needs Ollama 0.7.0 or newer. |
+| V1 | `qwen3-vl:8b` | about 6 GB | The newest of the list. Its page says it reads text in 32 languages and copes with long documents. Needs a recent Ollama (0.12.7 or newer), so update Ollama first. **Run: 6 of 6 lab reports and 6 of 7 receipt dates right, no panel error; weak on supplier names and long invoice numbers; about 4 to 5 minutes a page on CPU.** |
+| V2 | `qwen2.5vl:7b` | about 6 GB | Its page names invoices, forms and tables as what it is built for. Older than V1 but a safe second opinion. Needs Ollama 0.7.0 or newer. **Run: lab numbers and dates all right, but listed a panel the report lacks on 3 of 6; best of the two on suppliers and invoices; about 4 minutes a page on CPU.** |
 | V3 | `gemma3:12b` | about 8 GB | Google's model, said to know over 140 languages. A different family, so it may fail in different places. A tighter fit on 16 GB of memory. |
 | V4 | `minicpm-v:8b` | about 5.5 GB | Its page calls its text reading strong. Older, and Thai is not on its list. A cheap extra check. |
 | small | `qwen3-vl:4b` | about 3.3 GB | Try this on the laptop only to see whether the idea works at all. Expect it to be less careful. |
