@@ -2943,7 +2943,7 @@
    "text": "Give the queues with no screen somewhere to act: held files (Admin list), receipts not on Drive, uploads not yet filed; link the no-supplier bills filter",
    "state": "buildable",
    "since": "2026-12-19",
-   "detail": "CORRECTED BY t1 (docs/decisions/2026-12-20-review-hub-shape.md). Translations are NOT here any more: their three parts are in t2, because the tile model needs them. THE SCREENLESS ONES, measured 2026-12-20: held_files has no list (an Admin banner, a daily Admin email and a per-record number only) and no person files a held file, because the drain timer does once Drive is back, so the screen is to SEE and UNSTICK, not to file; a donation receipt not on Drive is a note on one donation, with retryDriveFiling asked under donation.receipt; document_uploads staged and not recorded has no list at all, a fourth screenless queue the item did not know of (attaching asks medical.blood_tests or medical.visits at edit); the no-supplier bills are already a filter on /bills/list, so t2 links to it and nothing is built. SINCE THE ITEM WAS WRITTEN: the missing-documents list has its own menu entry (#2566) and payment slips are a section of Bills (#2565, #2573); neither is a screenless queue. Each new list shows rows only to a login whose cards read them, and its tile in t2 gains a link."
+   "detail": "HELD FILES LIST DONE 2026-12-20 (claude/photos-no-resident, 0587: /admin/held-files, the filesHeld tile opens it; Admin only, with Try again now) - what is left here is receipts not on Drive and uploads not yet filed. CORRECTED BY t1 (docs/decisions/2026-12-20-review-hub-shape.md). Translations are NOT here any more: their three parts are in t2, because the tile model needs them. THE SCREENLESS ONES, measured 2026-12-20: held_files has no list (an Admin banner, a daily Admin email and a per-record number only) and no person files a held file, because the drain timer does once Drive is back, so the screen is to SEE and UNSTICK, not to file; a donation receipt not on Drive is a note on one donation, with retryDriveFiling asked under donation.receipt; document_uploads staged and not recorded has no list at all, a fourth screenless queue the item did not know of (attaching asks medical.blood_tests or medical.visits at edit); the no-supplier bills are already a filter on /bills/list, so t2 links to it and nothing is built. SINCE THE ITEM WAS WRITTEN: the missing-documents list has its own menu entry (#2566) and payment slips are a section of Bills (#2565, #2573); neither is a screenless queue. Each new list shows rows only to a login whose cards read them, and its tile in t2 gains a link."
   },
   {
    "id": "t4",
@@ -3184,30 +3184,6 @@
    "since": "2026-12-20",
    "text": "Settle whether ticking a resident in the list works at phone width, and fix it if it does not",
    "detail": "PR #2559's follow-up look at 390 px, 2026-12-19: the test's tick never registered, so the ticks-cleared notice was not seen there. NOT ESTABLISHED whether that is the test or a real fault. Settle before the next release: ticking is how residents are chosen for export.",
-   "done": "2026-12-20"
-  }
- ],
- "hldrs": [
-  {
-   "id": "t1",
-   "text": "Hold a photo added through the four doors that still grey out: the medical photo route, the shelter photo route, Add photos, and the Upload Centre",
-   "done": "2026-12-20"
-  },
-  {
-   "id": "t2",
-   "text": "Let the New blood test, New procedure and New job forms take a file while Drive is disconnected",
-   "done": "2026-12-20"
-  },
-  {
-   "id": "t3",
-   "state": "buildable",
-   "since": "2026-12-20",
-   "text": "Hold a photo that has no resident (a place, or saved for later) while Drive is disconnected",
-   "detail": "Add photos and /api/photos/pending stay greyed for these with a sentence saying why. No holding type covers a photo with no resident, so holding them needs a migration to admit a new owner type; it is not in this batch."
-  },
-  {
-   "id": "t4",
-   "text": "Let the two delivery forms take the bill photo while Drive is disconnected: their route does NOT hold it yet, and it needs a migration",
    "done": "2026-12-20"
   }
  ],

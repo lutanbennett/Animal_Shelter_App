@@ -369,6 +369,7 @@ export function AddPhotosFlow({
   );
   const recentRows = shortcuts(recent);
   const nearbyRows = shortcuts(nearby);
+  const anyHeld = photos.some((p) => p.tags.some((x) => x.held));
   const canTag = photos.length > 0 && (allToOne || pickedKey !== null);
   // The enclosure path files into Shelter only, so it is offered only while the folder is Shelter.
   const offerEnclosure = placesOk && enclosures !== null && folder === "Shelter";
@@ -442,7 +443,7 @@ export function AddPhotosFlow({
       ) : (
         <>
           <p role="status" className="text-lg font-semibold text-foreground">
-            {untagged === 0 && !saving && !failed ? a.allDone : a.tagged(tagged, total)}
+            {untagged === 0 && !saving && !failed ? (anyHeld ? a.allDoneHeld : a.allDone) : a.tagged(tagged, total)}
           </p>
           <ul className="grid grid-cols-3 gap-2">
             {photos.map((p) => {
@@ -504,7 +505,7 @@ export function AddPhotosFlow({
 
           {untagged === 0 && !saving && !failed && (
             <div className="flex flex-col gap-2">
-              <p className="text-sm text-muted">{a.doneHelp}</p>
+              <p className="text-sm text-muted">{anyHeld ? a.doneHelpHeld : a.doneHelp}</p>
               <ActionButton icon={CheckCircle2} variant="primary" onClick={finish}>
                 {a.done}
               </ActionButton>

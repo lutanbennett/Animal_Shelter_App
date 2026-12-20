@@ -22,7 +22,7 @@ const write = (t: Dictionary): WriteMessages => ({
 export async function tryHeldFilesAgain(requestId: string): Promise<ActionResult<{ message?: string }>> {
   const { t } = await getT();
   const supabase = await createClient();
-  return runWriteAction("heldFiles.tryAgain", write(t), { id: requestId, action: "heldFiles.tryAgain", db: supabase }, async () => {
+  return runWriteAction<{ message?: string }>("heldFiles.tryAgain", write(t), { id: requestId, action: "heldFiles.tryAgain", db: supabase }, async () => {
     if (!(await hasAdminRole())) return { ok: false, error: t.admin.security.errors.adminAccessRequired };
     const pass = await drainThisShelter();
     revalidatePath("/admin/held-files");

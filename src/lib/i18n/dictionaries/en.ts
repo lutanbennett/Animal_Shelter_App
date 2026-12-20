@@ -8011,6 +8011,7 @@ const en = {
     savedWaiting: "Saved, waiting for approval",
     tagged: (done: number, total: number) => `${done} of ${total} tagged`,
     allDone: "All photos are tagged and saved.",
+    allDoneHeld: "All photos are tagged. Some are held, not saved yet, until Google Drive is connected again.",
     whoFor: "Who is in the photo you picked?",
     whoForAll: (n: number) => (n === 1 ? "Who is in this photo?" : `Who is in these ${n} photos? One tap files them all.`),
     allToOne: "All to the same resident",
@@ -8036,6 +8037,7 @@ const en = {
     laterName: "To be named later",
     done: "Done",
     doneHelp: "Everything is stored. Press Done to finish.",
+    doneHelpHeld: "Everything is tagged. Held photos are kept, not saved, until Google Drive is connected again. Press Done to finish.",
     storedHeld: (n: number, held: number) =>
       `Held, not saved yet: ${held === n ? (n === 1 ? "the photo is" : `all ${n} photos are`) : `${held} of ${n} photos are`} kept until Google Drive is connected again. ${held === 1 ? "It is" : "They are"} not on any resident or in Photos to approve until then.`,
     stored: (n: number, later: number) =>
