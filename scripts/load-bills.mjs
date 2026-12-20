@@ -8,6 +8,7 @@
 // quantity, and a figure that reproduces the line); the bill line stays the only money. Without it the load is exactly as before. The map holds
 // real description words: keep it in .local/, never commit it.
 // --vet-lines (#blimp t38, needs --visits): a Vet appointment row whose animal is settled by that same rule loads its split lines, each naming the animal; any other keeps its one line.
+// --fold-deposits (#blimp t57) folds each deposit row into the bill it paid (see the block below the load's checks). t29 must run with it.
 // --visits (#blimp t34) also makes ONE completed 11:00 visit for a clinic receipt that names one animal matching one resident (or carries a resident_code
 // in the lines file, which wins), and points the bill line at it; see scripts/lib/bills-visits.mjs. Without it the load is exactly as before.
 // --blood-tests (#blimp t50, needs --visits): a line marked in the lines file's `lab` column (yes, or a blood test type's exact name) makes ONE blood test per bill, per
@@ -28,6 +29,7 @@ const { planVisits, visitDays } = await import("./lib/bills-visits.mjs");
 const { planBloodTests } = await import("./lib/bills-bloodtests.mjs");
 const { readIngredientMap, planDeliveries } = await import("./lib/bills-deliveries.mjs");
 const { readSidecar, readLinesSidecar, planAccounts, planMeterAccounts, billEntries, invoiceRepeats, linesToWrite, loadSql } = await import("./lib/bills-load.mjs");
+const { planFolds, applyFolds, foldRowsFromCsv } = await import("./lib/bills-fold.mjs");
 const { parseBillImport } = await import("../src/lib/bills/import.ts");
 const { parseCsv } = await import("../src/lib/csv-read.ts");
 const { decodeUtf8Csv } = await import("../src/lib/csv-read.ts");
@@ -121,6 +123,16 @@ const cat = {
 };
 const r = parseBillImport(bytes, cat);
 if (!r.ok) stop("FILE REFUSED: " + JSON.stringify(r.fault));
+// --fold-deposits (#blimp t57): a deposit is a PAYMENT, not a cost. Each deposit row whose bill STATES a grand total of deposit + bill to the satang is
+// folded into that bill in one step; a "deposit X, balance Y" row becomes two bills; any deposit that does not close stays as it is. See scripts/lib/bills-fold.mjs.
+let foldCounts = {};
+if (argv.includes("--fold-deposits")) {
+  const plan = planFolds(foldRowsFromCsv(rows));
+  const done = applyFolds(r.good, plan);
+  r.good = done.good;
+  for (const l of done.linesToForget) lines.delete(l);
+  foldCounts = { depositsFoldedIntoTheirBill: done.droppedLines.length, rowsSplitIntoTwoPayments: done.newLines.length, depositsLeftAsTheirOwnRow: plan.openDeposits.length };
+}
 const by = {};
 for (const x of r.rejects) by[x.code] = (by[x.code] ?? 0) + 1;
 const meterAccounts = planMeterAccounts(r.good, existingAccounts, randomUUID);
@@ -173,6 +185,7 @@ const counts = {
   rows: r.total,
   wouldWrite: r.good.length,
   totalBaht: r.good.reduce((n, g) => n + Math.round(g.amount * 100), 0) / 100,
+  ...foldCounts,
   rejected: r.rejects.length,
   rejectsByReason: by,
   unallocatedKeepingKind: r.good.filter((g) => g.remainder).length,
