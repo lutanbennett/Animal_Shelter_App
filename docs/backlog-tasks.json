@@ -321,9 +321,9 @@
    "id": "t10",
    "state": "decision",
    "by": "lutan",
-   "text": "Decide whether to buy a model machine: the bigger model has now been tested and did not read better, so the only measured gain is speed",
+   "text": "Decide whether to buy a model machine, judged on ALL the jobs together: the assistant, translations, document reading and photo matching, not on documents alone",
    "since": "2026-12-10",
-   "detail": "RECOMMENDED: (a) do not buy yet, RECOMMENDED: the wrong answers are in supplier names and invoice numbers, which remembered names (#lrnnm) and a person checking address and hardware does not; or (b) buy for speed alone, if people will wait at a screen for a page to be read. Measured 2026-12-20, 21:32 to 22:21, no build beside it, same 13 documents and scorer, 82 fields: qwen3-vl:30b 66 right, 11 wrong and not caught, 5 wrong and caught; the two small models 68 right, 7 not caught each. It fixed nothing that mattered: suppliers 3 of 7 (small: 4 and 6), invoice numbers 3 of 7 (2 and 4), and it got 2 of 30 lab numbers wrong where both small models had all 30. Receipt dates and totals 7 of 7. 221 s a page on this CPU (187 a lab report, 250 a receipt), a little quicker than the small ones (260 and 240); it needs about 20 GB and left as little as 0.4 GB free. Thirteen documents and unconfirmed true answers (t16): enough to say no improvement was seen, not to rank the models. NOT KNOWN: how fast any particular machine would be (nothing was timed on a graphics card), or whether a larger model than 30b, which this PC cannot hold, would do better. Evidence for the small models: docs/decisions/2026-12-20-real-documents-scored.md."
+   "detail": "LUTAN, 2026-12-20: \"we need to combine this with the assistant requirements, this is only one of the ai tasks\", \"And the translations\". THE FOUR JOBS, from what is measured. (1) ASSISTANT: the job that needs speed, because a person waits. On this PC qwen3:8b took 32 to 46 s a step against a 20 s cap, 34 to 146 s a sentence (2026-12-08, #slow5); it chose the right action on all 5 that finished, and once read a vaccination as a death draft. It can only answer while the Pi serves the app, since the Cloudflare Worker cannot reach a home machine (t9), so t12 belongs to this decision, and it would end the \"workbench for now\" ruling of 2026-12-07. (2) TRANSLATIONS: already drafted free by a 70B model on Workers AI, which no machine priced so far could hold. A local engine exists in the code (TRANSLATE_ENGINE=ollama) but the timer runs on Cloudflare and could not reach the machine. Local Thai quality is NOT measured, and the managers have not marked the comparison (#u2bo6). (3) DOCUMENTS: runs overnight on any machine; a bigger model did not read better. (4) PHOTOS: light, parked (t6). SO THE ASSISTANT DECIDES IT. Documents and translations do not justify a purchase by themselves, and 8b-sized models are the ones that earned their place. STILL TO MEASURE, both free on this PC when quiet: t17, t18. NOT KNOWN: how fast any particular machine is. DOCUMENTS MEASUREMENT: Measured 2026-12-20, 21:32 to 22:21, no build beside it, same 13 documents and scorer, 82 fields: qwen3-vl:30b 66 right, 11 wrong and not caught, 5 wrong and caught; the two small models 68 right, 7 not caught each. It fixed nothing that mattered: suppliers 3 of 7 (small: 4 and 6), invoice numbers 3 of 7 (2 and 4), and it got 2 of 30 lab numbers wrong where both small models had all 30. Receipt dates and totals 7 of 7. 221 s a page on this CPU (187 a lab report, 250 a receipt), a little quicker than the small ones (260 and 240); it needs about 20 GB and left as little as 0.4 GB free. Thirteen documents and unconfirmed true answers (t16): enough to say no improvement was seen, not to rank the models. NOT KNOWN: how fast any particular machine would be (nothing was timed on a graphics card), or whether a larger model than 30b, which this PC cannot hold, would do better. Evidence for the small models: docs/decisions/2026-12-20-real-documents-scored.md."
   },
   {
    "id": "t11",
@@ -358,6 +358,20 @@
    "text": "Keep the description-to-ingredient list as a named asset for inline document reading (t32 named z04wr.t8 for it; that task never existed). The upload's alias,ingredient reader is its first form. FED BY #lrnnm (2026-12-20 design): its rows move into the per-shelter stock_item_names table, lrnnm.t6",
    "state": "parked",
    "since": "2026-12-15"
+  },
+  {
+   "id": "t17",
+   "state": "buildable",
+   "since": "2026-12-20",
+   "text": "Quiet PC: score the assistant on one fixed set of sentences in English and Thai, with the 8b model and one bigger model, for the right action and the right animal as well as the time",
+   "detail": "Feeds t10. The replay is scripts/assistant-eval-replay.mjs. Include the vaccination sentence that became a death draft (#slow5). Accuracy does not depend on the machine, so it can be settled before buying; the time here only says how much faster a machine must be."
+  },
+  {
+   "id": "t18",
+   "state": "buildable",
+   "since": "2026-12-20",
+   "text": "Quiet PC: translate the same texts with a local 8b model and put them beside the Workers AI drafts, so it is known whether translations could ever move to our own machine",
+   "detail": "Feeds t10. scripts/translation-bakeoff.mjs holds the texts and prompts. Real texts are private and stay out of the repo. Only a Thai reader can judge them, so do it as a third version beside #u2bo6s comparison, not as another round for the managers later."
   }
  ],
  "wsadd": [
