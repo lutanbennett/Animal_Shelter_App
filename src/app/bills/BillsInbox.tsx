@@ -9,6 +9,7 @@ import { uploadAttachmentFile } from "@/components/AttachmentUploader";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { useWriteCall } from "@/lib/use-write-form";
 import { BillForm, type FormOptions } from "./list/BillForm";
+import { SlipRefField } from "./SlipRefField";
 import { attachSlip, markSlip, rejectCard, saveCard } from "./actions";
 import type { SlipMatch } from "@/lib/bills/slip-match";
 import type { SlipKind } from "@/lib/bills/slip-kind";
@@ -331,6 +332,9 @@ function CardView({ card, options, slipBills, canAttach, canRemember, heldPayees
   const slipWrite = useWriteCall();
   const attachWrite = useWriteCall();
   const [payee, setPayee] = useState(card.slipPayee);
+  const [slipRef, setSlipRef] = useState("");
+  const [keepBoth, setKeepBoth] = useState(false);
+  const [refBlocked, setRefBlocked] = useState(false);
   const [billId, setBillId] = useState("");
   const [remember, setRemember] = useState(false);
   const [making, setMaking] = useState<"no" | "asked" | "form">("no");
@@ -432,7 +436,8 @@ function CardView({ card, options, slipBills, canAttach, canRemember, heldPayees
                 {b.slipPayeeLabel}
                 <input name="slip-payee" value={payee} onChange={(e) => setPayee(e.target.value)} className={`${inputClass} w-full`} />
               </label>
-              <ActionButton compact icon={ACTION_ICONS.save} disabled={pending || !payee.trim()} onClick={() => run(() => slipWrite((id) => markSlip(card.id, true, payee, id)), b.slipMarked)}>
+              <SlipRefField value={slipRef} onChange={setSlipRef} keepBoth={keepBoth} onKeepBoth={setKeepBoth} onBlocked={setRefBlocked} exceptOwner={card.id} />
+              <ActionButton compact icon={ACTION_ICONS.save} disabled={pending || refBlocked || !payee.trim()} onClick={() => run(() => slipWrite((id) => markSlip(card.id, true, payee, id, slipRef, keepBoth)), b.slipMarked)}>
                 {b.slipMark}
               </ActionButton>
             </div>
@@ -522,7 +527,8 @@ function CardView({ card, options, slipBills, canAttach, canRemember, heldPayees
             {b.slipPayeeLabel}
             <input name="slip-payee" value={payee} onChange={(e) => setPayee(e.target.value)} className={`${inputClass} w-full`} />
           </label>
-          <ActionButton compact icon={ACTION_ICONS.save} disabled={pending} onClick={() => run(() => slipWrite((id) => markSlip(card.id, true, payee, id)), b.slipMarked)}>
+          <SlipRefField value={slipRef} onChange={setSlipRef} keepBoth={keepBoth} onKeepBoth={setKeepBoth} onBlocked={setRefBlocked} exceptOwner={card.id} />
+          <ActionButton compact icon={ACTION_ICONS.save} disabled={pending || refBlocked} onClick={() => run(() => slipWrite((id) => markSlip(card.id, true, payee, id, slipRef, keepBoth)), b.slipMarked)}>
             {b.slipMark}
           </ActionButton>
         </div>
