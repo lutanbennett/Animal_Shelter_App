@@ -7,6 +7,8 @@ import { ActionButton } from "@/components/ActionButton";
 import { ACTION_ICONS } from "@/components/hub-icons";
 import { uploadAttachmentFile } from "@/components/AttachmentUploader";
 import { useI18n } from "@/lib/i18n/I18nProvider";
+import { SlipRefField } from "@/app/bills/SlipRefField";
+import { setSlipRef } from "@/app/bills/actions";
 import { PhotoStorageNotice, usePhotoStorage } from "@/components/PhotoStorage";
 
 export type BillPhoto = { id: string; url: string; name: string; isPdf: boolean };
@@ -39,6 +41,9 @@ export function BillPhotosSection({
   const inputRef = useRef<HTMLInputElement>(null);
   const slipRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
+  const [txnRef, setTxnRef] = useState("");
+  const [keepBoth, setKeepBoth] = useState(false);
+  const [blocked, setBlocked] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const add = async (list: FileList | null, purpose?: "payment_slip") => {
@@ -49,8 +54,14 @@ export function BillPhotosSection({
     for (const file of files) {
       const result = await uploadAttachmentFile(t, `/api/bills/${kind}/${ownerId}${purpose ? `?purpose=${purpose}` : ""}`, file, () => {});
       if (result.error) setError(result.error);
+      else if (purpose === "payment_slip" && txnRef.trim() && result.attachment?.attachmentId) {
+        // The slip stands whatever happens to its ID; a refusal is told, never undone.
+        const r = await setSlipRef(result.attachment.attachmentId, txnRef, keepBoth, null);
+        if (!r.ok) setError(r.error);
+      }
     }
     setBusy(false);
+    if (purpose === "payment_slip") { setTxnRef(""); setKeepBoth(false); }
     router.refresh();
   };
 
@@ -114,8 +125,9 @@ export function BillPhotosSection({
           )}
           {canAddSlip && (
             <>
+              <SlipRefField value={txnRef} onChange={setTxnRef} keepBoth={keepBoth} onKeepBoth={setKeepBoth} onBlocked={setBlocked} />
               <div>
-                <ActionButton compact icon={ACTION_ICONS.uploadImage} disabled={!storage.usable || busy} onClick={() => slipRef.current?.click()}>
+                <ActionButton compact icon={ACTION_ICONS.uploadImage} disabled={!storage.usable || busy || blocked} onClick={() => slipRef.current?.click()}>
                   {busy ? t.common.saving : p.addSlip}
                 </ActionButton>
               </div>

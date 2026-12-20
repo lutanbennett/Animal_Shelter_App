@@ -13,6 +13,8 @@ import { useI18n } from "@/lib/i18n/I18nProvider";
 import { useWriteCall } from "@/lib/use-write-form";
 import { formatBahtExact, formatDate, formatMonth, todayIso } from "@/lib/format";
 import { remitBills, undoRemittance } from "./actions";
+import { SlipRefField } from "../SlipRefField";
+import { setSlipRef } from "../actions";
 
 type BillFields = { bill_id: string; bill_date: string | null; bill_period: string | null; amount: number | string; supplier_name: string | null; note: string | null };
 export type OwedBill = BillFields & { payee_kind: "user" | "contact"; payee_id: string; payee_name: string | null };
@@ -56,6 +58,9 @@ function PersonOwed({ bills }: { bills: OwedBill[] }) {
   const [paidOn, setPaidOn] = useState(todayIso());
   const [note, setNote] = useState("");
   const [files, setFiles] = useState<File[]>([]);
+  const [txnRef, setTxnRef] = useState("");
+  const [keepBoth, setKeepBoth] = useState(false);
+  const [blocked, setBlocked] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, startTransition] = useTransition();
   const chosen = bills.filter((b) => ticked.includes(b.bill_id));
@@ -74,13 +79,21 @@ function PersonOwed({ bills }: { bills: OwedBill[] }) {
       }
       // The repayment stands whatever happens to the slip, which its entry below can take again.
       let failed: string | null = null;
+      let first = true;
       for (const file of files) {
         const up = await uploadAttachmentFile(t, `/api/bills/bill_remittance/${result.id}?purpose=payment_slip`, file, () => {});
         if (up.error) failed = up.error;
+        else if (first && txnRef.trim() && up.attachment?.attachmentId) {
+          const sr = await setSlipRef(up.attachment.attachmentId, txnRef, keepBoth, null);
+          if (!sr.ok) failed = sr.error;
+        }
+        first = false;
       }
       setTicked([]);
       setNote("");
       setFiles([]);
+      setTxnRef("");
+      setKeepBoth(false);
       setMessage(failed ? { ok: false, text: `${r.slipFailed} ${failed}` } : { ok: true, text: r.recorded });
       router.refresh();
     });
@@ -96,6 +109,7 @@ function PersonOwed({ bills }: { bills: OwedBill[] }) {
         <PhotoStorageNotice />
         <input name="slip" type="file" accept="image/*,application/pdf" multiple disabled={!storage.usable} onChange={(e) => setFiles(Array.from(e.target.files ?? []))} className={inputClass} />
       </label>
+      {files.length > 0 && <SlipRefField value={txnRef} onChange={setTxnRef} keepBoth={keepBoth} onKeepBoth={setKeepBoth} onBlocked={setBlocked} />}
       <fieldset className="flex flex-col gap-1">
         <legend className="text-sm font-medium text-muted">{r.bills}</legend>
         <label className="flex min-h-11 items-center gap-2 text-sm text-muted">
@@ -127,7 +141,7 @@ function PersonOwed({ bills }: { bills: OwedBill[] }) {
       </div>
       <p className="text-sm font-medium text-foreground">{r.selected(formatBahtExact(total, locale))}</p>
       <div>
-        <ActionButton variant="primary" icon={ACTION_ICONS.save} disabled={pending || chosen.length === 0 || total < 0} onClick={record}>
+        <ActionButton variant="primary" icon={ACTION_ICONS.save} disabled={pending || blocked || chosen.length === 0 || total < 0} onClick={record}>
           {r.record}
         </ActionButton>
       </div>
