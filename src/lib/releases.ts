@@ -76,6 +76,8 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "The playing cards page now lists only animals that have a photo approved for the website, and says under the list how many are not shown and why. Searching for one of them tells you it has no photo, instead of finding nothing.", cards: ["print_signage"] },
+  { text: "On the page where an adopter sends news, a phone now offers videos as well as photos when they tap to add a file. A kind of video we cannot take, such as 3GP or WebM, is refused on the page with a sentence that names it and asks for an MP4 or MOV clip, before anything is sent." },
   { text: "On All bills, a bill that already has pages now also says when another page of it is being kept until Google Drive is reconnected, with how many. Before, only a bill with no pages said so, and only for the first forty. The line goes when the page is filed.", cards: ["bills"] },
   { text: "The Translations page now lists only your own shelter's words, and its counts match What is waiting exactly. A text a machine has drafted now counts as waiting for approval, not as missing.", cards: ["translations"] },
   { text: "System status now shows a small graph of how much is waiting in your shelter over the last month, with an arrow and a percentage: more waiting, less waiting or no change, and over how many days. It fills in one day at a time from this release, so for the first days it says there are not enough days yet. A day with no number is a gap in the line, never a zero. A rise is not a fault: it tells you where help may be needed. The graph has a link to What is waiting.", admin: true },
