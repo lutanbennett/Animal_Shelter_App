@@ -392,7 +392,14 @@
    "state": "buildable",
    "since": "2026-12-20",
    "text": "Switch the assistant on through Cloudflare and prove it in the live app",
-   "detail": "NOT PROVEN YET was the address; it is now (t20). The reply carries its own neurons figure (usage.neurons), so the daily limit could count exactly instead of working it out. After the key exists: deploy to test, then production (his deploy). Prove one sentence in English and one in Thai in the live app, and that the used-up message shows when the limit is reached (lower ASSISTANT_LLM_DAILY_NEURONS to 1 to see it, never use the real allowance). Also: add the release note (true only now), and a line in /privacy and the manual, English and Thai, saying the sentence and the rows a lookup returns go to Cloudflare. Not proven yet: the /ai/v1/chat/completions address itself, which needs the key."
+   "detail": "ON THE TEST SITE AND ANSWERING, 2026-12-21 (commit 4f6e4cecd on the Pi): five sentences typed in a browser took 4 to 10 s each; a question was answered, hospital and had-rabies-today each gave a form to confirm. STILL FOR THIS TASK: production, the release note, /privacy and the manual. Put to Lutan 2026-12-21, not answered: always show the form before saving while the interim model is in use (33 of 45 right), because a weight or a vaccination is otherwise saved at once. NOT PROVEN YET was the address; it is now (t20). The reply carries its own neurons figure (usage.neurons), so the daily limit could count exactly instead of working it out. After the key exists: deploy to test, then production (his deploy). Prove one sentence in English and one in Thai in the live app, and that the used-up message shows when the limit is reached (lower ASSISTANT_LLM_DAILY_NEURONS to 1 to see it, never use the real allowance). Also: add the release note (true only now), and a line in /privacy and the manual, English and Thai, saying the sentence and the rows a lookup returns go to Cloudflare. Not proven yet: the /ai/v1/chat/completions address itself, which needs the key."
+  },
+  {
+   "id": "t22",
+   "state": "buildable",
+   "since": "2026-12-21",
+   "text": "A login holding only the assistant card is offered weights and vaccinations and then refused: \"Your cards do not let you make this change\"",
+   "detail": "Seen on the test site 2026-12-21 with a login holding exactly the assistant card: the assistant understood the weight, tried to save it, and the save was refused. Nothing was saved. By the rule of 2026-10-27 an action is never offered and then refused, so either the tool is withheld from a login whose cards cannot do it (toolNeeds in src/lib/assistant/llm-tools.ts already does this for prescriptions) or the card carries what it needs. Check which, from the save the assistant calls, before choosing."
   }
  ],
  "wsadd": [
@@ -1495,6 +1502,13 @@
    "since": "2026-12-13",
    "detail": "READ ON THE PI 2026-12-17 (ssh lanna-pi-mesh, ls -ld): /home/lutan/photo-cache-test is drwxr-xr-x lutan lutan, holding 46 entries and last written 13 December. So it is not merely owned correctly - test IS writing its disk cache. Nothing was left for him to do, and the task had been pointed at him since 2026-12-13.",
    "done": "2026-12-17"
+  },
+  {
+   "id": "t5",
+   "state": "buildable",
+   "since": "2026-12-21",
+   "text": "Each picture runs a slow permission check in the database, on production too: make it cheap before the old bills bring hundreds more pictures",
+   "detail": "RAISED BY LUTAN 2026-12-21 as a design concern: \"if it is slowing down test won't it also slow down production\". YES, MEASURED ON PRODUCTION the same hour, read-only, since 2026-11-14: is_public_drive_file 531 calls signed in at 168 ms on average (1,331 ms worst), 314 signed out at 136 ms; can_see_drive_file 136 at 47 ms. Few calls so far, so nobody is slowed today; the cost is per picture and grows with the pictures on a page. WHY, read from the code: (1) is_public_drive_file (0441) asks sixteen public views in turn, and a staff picture is in none, so all sixteen are run every time; (2) serve-photo.ts then asks can_see_drive_file as well, one after the other; (3) a staff picture is sent no-store, so every look asks again. PROPOSED: find the file by its id first in the tables that hold it and only then ask whether that row is public; make one call answer both questions; keep the answer exactly the same, proved by comparing old and new for every file on dev, by card, signed out and for another shelter. A migration. NOT proposed: letting the browser keep staff pictures, which would change who can see a withdrawn one. MEASURED ON DEV 2026-12-21, 01:45, under load, from pg_stat_statements: is_public_drive_file one caller 7,808 calls at 442 ms on average, another 122,793 calls at 35 ms (the biggest user of database time there by far); can_see_drive_file 4,686 at 239 ms. A bills page with many pictures asks once per picture, four or five at a time, and that slowed the shared dev database until CI timed out on two PRs. NOT MEASURED ON PRODUCTION: do that first, read-only, the same table. Then look at why one caller costs twelve times the other (row policies run for a signed-in login, not for the trusted one, is a guess), and whether a list page could ask once for all its pictures. Until then, a driven browser proof on a page with pictures blocks /api/photos and /api/documents."
   }
  ],
  "bbase": [
