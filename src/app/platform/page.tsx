@@ -12,6 +12,7 @@ import { Suspense } from "react";
 import { Health } from "../admin/status/health-tiles";
 import { Alerts } from "../admin/status/alert-tile";
 import { ShelterHealthCards } from "./ShelterHealthCards";
+import type { RegionRow } from "./RegionForm";
 import { ProductAdminPanel, type EnquiryRow, type PersonRow, type ShelterRow, type StorageRow } from "./ProductAdminPanel";
 
 /**
@@ -45,7 +46,7 @@ export default async function PlatformPage() {
     );
   }
 
-  const [shelters, people, twoStep, database, enquiries, mine, storage] = await Promise.all([
+  const [shelters, people, twoStep, database, enquiries, mine, storage, regions] = await Promise.all([
     supabase.rpc("product_admin_shelters"),
     supabase.rpc("product_admin_people"),
     hasTwoStep(),
@@ -58,6 +59,7 @@ export default async function PlatformPage() {
     // and no card to ask. Already granted to authenticated and already used by the front door.
     supabase.rpc("my_shelters"),
     supabase.rpc("product_admin_storage"),
+    supabase.rpc("product_admin_shelter_regions"),
   ]);
 
   return (
@@ -75,6 +77,7 @@ export default async function PlatformPage() {
       <ProductAdminPanel
         enquiries={(enquiries.data ?? []) as EnquiryRow[]}
         shelters={(shelters.data ?? []) as ShelterRow[]}
+        regions={(regions.data ?? []) as RegionRow[]}
         storage={(storage.data ?? []) as StorageRow[]}
         people={((people.data ?? []) as { kind: string; shelter_id: string | null; user_id: string; email: string | null }[]).map(
           (p): PersonRow => ({ kind: p.kind, shelterId: p.shelter_id, userId: p.user_id, email: p.email }),
