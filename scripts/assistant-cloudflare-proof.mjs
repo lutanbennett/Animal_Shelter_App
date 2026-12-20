@@ -62,7 +62,7 @@ try {
   });
   const { interpretSentence } = await import("../src/lib/assistant/interpret.ts");
   const { createOpenAiAdapter } = await import("../src/lib/assistant/llm-openai.ts");
-  const base = createOpenAiAdapter({ baseUrl: `http://localhost:${PORT}/v1`, model: MODEL, timeoutMs: 120000 });
+  const base = createOpenAiAdapter({ baseUrl: `http://localhost:${PORT}/v1`, model: MODEL, timeoutMs: 120000, reasoningEffort: THINK, maxTokens: arg("--max", "1024") });
   let steps = [];
   const llm = { ...base, complete: async (req) => { const t = Date.now(); try { const r = await base.complete(req); steps.push({ s: (Date.now() - t) / 1000, i: r.usage.inputTokens, o: r.usage.outputTokens }); return r; } catch (e) { steps.push({ s: (Date.now() - t) / 1000, i: 0, o: 0 }); console.log("   step error:", e.kind, String(e.message).slice(0, 200)); throw e; } } };
   let ok = 0, neurons = 0;

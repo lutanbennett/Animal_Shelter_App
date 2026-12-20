@@ -18,6 +18,8 @@
  *   ASSISTANT_LLM_BASE_URL  the server's address, up to /v1 (default: Ollama's local one).
  *   ASSISTANT_LLM_TIMEOUT_MS  how long to wait (default 180000).
  *   ASSISTANT_LLM_API_KEY   optional; most local servers need none.
+ *   ASSISTANT_LLM_REASONING "none" (default) | low | medium | high: thinking before the tool call.
+ *   ASSISTANT_LLM_MAX_TOKENS  output room per step (default 1024, ceiling 4096); thinking needs more.
  *
  * With ASSISTANT_LLM_MODEL unset, `createLlm()` raises
  * LlmError("not_configured") and the keyword assistant carries on, which is
@@ -117,6 +119,8 @@ export async function createLlm(): Promise<LlmAdapter> {
       model: process.env.ASSISTANT_LLM_MODEL,
       apiKey: process.env.ASSISTANT_LLM_API_KEY,
       timeoutMs: process.env.ASSISTANT_LLM_TIMEOUT_MS,
+      reasoningEffort: process.env.ASSISTANT_LLM_REASONING,
+      maxTokens: process.env.ASSISTANT_LLM_MAX_TOKENS,
     });
   }
   throw new LlmError("not_configured", `ASSISTANT_LLM_PROVIDER "${provider}" is not an implementation this build has.`);

@@ -711,6 +711,11 @@ function callOrder(c: LlmToolCall): number {
   return c.name === REQUEST_DETAILS ? 2 : c.name === "lookup" ? 1 : 0;
 }
 
+/** Whether a sentence actually says an animal died (English or Thai). */
+export function saysDeath(sentence: string): boolean {
+  return /\b(died|dead|death|dies|passed away|passed on|put down|put to sleep|euthani[sz]ed?|deceased)\b|ตาย|เสียชีวิต|จากไป|ล่วงลับ|การุณยฆาต/i.test(sentence);
+}
+
 export async function interpretSentence(input: {
   llm: LlmAdapter;
   rows: InterpretRows;
@@ -835,6 +840,13 @@ export async function interpretSentence(input: {
         break;
       }
       results.push({ type: "tool_result", callId: call.id, content: answer.content, ...(answer.isError ? { isError: true } : {}) });
+    }
+    if (draft && draft.kind === "death" && !input.resume && !saysDeath(input.request)) {
+      // A model once read "Panda had rabies today" as a death. Recording a death is the one write that cannot be
+      // taken back quietly, so a sentence that does not say the animal died never becomes one; the keyword reader
+      // and the person (who can say it plainly) take over. Proven against the real model in
+      // docs/decisions/2026-12-20-assistant-on-cloudflare.md.
+      return finish("no_draft");
     }
     if (draft) {
       const settled = settleResident(draft, ledger.residentLookups, rows);
