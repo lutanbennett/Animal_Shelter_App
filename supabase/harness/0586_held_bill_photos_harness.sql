@@ -30,6 +30,7 @@ begin
   end loop;
   -- a bill with no document, and a second with a held photo
   insert into public.bills (shelter_id, amount, bill_date) values (a, 10, current_date) returning id into bill_a;
+  insert into public.bills_inbox (id, shelter_id, taken_by) values (v, a, u);
   reset role;
 
   -- three roles by card: none, bills.all only, stock.delivery only
@@ -58,12 +59,12 @@ begin
   if public.record_files_waiting('bill', v) <> 0 then raise exception 'bills.all on B counted %', public.record_files_waiting('bill', v); end if;
   reset role;
 
-  -- stock.delivery only: the card (its route asks delivery) but not the bill
+  -- stock.delivery only: the card is read through may_see_bill_card (0530), which for a delivery login needs a card from a DELIVERY it took; this card is not one, so 0; and not the bill
   update public.user_roles set role_id = r_deliv where user_id = u;
   set local role authenticated;
   perform set_config('request.jwt.claims', json_build_object('sub', u, 'aal', 'aal1', 'role', 'authenticated')::text, true);
   perform set_config('request.headers', json_build_object('x-shelter-id', a)::text, true);
-  if public.record_files_waiting('bill_inbox', v) <> 1 then raise exception 'delivery: card count %', public.record_files_waiting('bill_inbox', v); end if;
+  if public.record_files_waiting('bill_inbox', v) <> 0 then raise exception 'delivery login counted a card that is not a delivery card: %', public.record_files_waiting('bill_inbox', v); end if;
   if public.record_files_waiting('bill', v) <> 0 then raise exception 'delivery was told a bill count'; end if;
   reset role;
 

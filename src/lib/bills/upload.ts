@@ -149,8 +149,11 @@ export async function fileBillPhoto(
 /** The bill or card must exist for this login (its own select policy decides) before anything is kept for it. */
 async function holdBillPhoto(supabase: Awaited<ReturnType<typeof createClient>>, owner: "bill" | "bill_inbox", ownerId: string, file: File, mimeType: string, billDate: BillDateColumns): Promise<NextResponse> {
   const { t } = await getT();
-  const { data } = await supabase.from(owner === "bill" ? "bills" : "bills_inbox").select("id").eq("id", ownerId).limit(1);
-  if (!data?.length) return NextResponse.json({ error: t.uploads.errors.couldNotRecordFile }, { status: 404 });
+  // A bill is read as the login (bills.all). A card is asked through may_see_bill_card (0530): a delivery login cannot select its own card, only add to it.
+  const known = owner === "bill"
+    ? !!(await supabase.from("bills").select("id").eq("id", ownerId).limit(1)).data?.length
+    : (await supabase.rpc("may_see_bill_card", { p_card: ownerId })).data === true;
+  if (!known) return NextResponse.json({ error: t.uploads.errors.couldNotRecordFile }, { status: 404 });
   const held = await holdRecordUpload(file, mimeType, { type: owner, id: ownerId, date: billDate.bill_date ?? todayIso(), note: null });
   if (held === "held" || held === "already") return NextResponse.json({ held: true }, { status: 202 });
   return NextResponse.json({ error: t.refusals[held === "full" ? "held_files.full" : "held_files.expired"]() }, { status: 503 });

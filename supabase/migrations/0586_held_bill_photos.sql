@@ -4,7 +4,7 @@
 -- beside the five record types of 0578. The delivery forms save first and then file the photo on the bill or the card the save made; with Drive
 -- disconnected that photo is now kept and filed on that same one, never on a card of its own.
 -- record_files_waiting(): each new type asks what the route asks to READ that owner (bill_owner_can(.., false), 0530): 'bill' asks bills.all, or
--- reports.expenses at read; 'bill_inbox' asks the bills inbox (bills.record or bills.all, can_use_bills_inbox()) or stock.delivery.
+-- reports.expenses at read; 'bill_inbox' asks may_see_bill_card() (0530): bills.all, or the person who took the card (bills.record, or stock.delivery for a delivery's card).
 -- record_file_is_held() (0577/0578): a bill with a held photo is no longer shown as awaiting its document, so records_awaiting_document restates
 -- its bill branch with one more test. A held photo of a waiting card is not asked of the view (a card is not a record in it).
 -- record_file_is_held() also admits reports.expenses at read, because a login that reads a bill through it must not see it chased.
@@ -41,7 +41,7 @@ as $$
                         else coalesce((select has_permission('resident.record', 'read')), false) end)
     when p_owner_type = 'bill' and (coalesce((select has_permission('bills.all')), false) or coalesce((select has_permission('reports.expenses', 'read')), false))
       then (select count(*)::int from held_files f where f.shelter_id = current_shelter_id() and f.record_owner_type = p_owner_type and f.record_owner_id = p_owner_id and f.filed_at is null)
-    when p_owner_type = 'bill_inbox' and (coalesce((select can_use_bills_inbox()), false) or coalesce((select has_permission('stock.delivery')), false))
+    when p_owner_type = 'bill_inbox' and coalesce((select may_see_bill_card(p_owner_id)), false)
       then (select count(*)::int from held_files f where f.shelter_id = current_shelter_id() and f.record_owner_type = p_owner_type and f.record_owner_id = p_owner_id and f.filed_at is null)
     else 0 end;
 $$;
