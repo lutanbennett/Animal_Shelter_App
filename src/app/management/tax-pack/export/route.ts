@@ -46,7 +46,7 @@ export async function GET(request: Request) {
       return csvResponse(csv, `donation-receipts-${name}.csv`);
     }
     const links = (l: BillLine) => ((l as TaxLine).receiptFileIds ?? []).map((id) => absolute(driveImageUrl(id))).join(" ");
-    return csvResponse(billsCsv(pack.lines, { withSupplier: true, withSlip: true, links }), `tax-pack-expenses-${name}.csv`);
+    return csvResponse(billsCsv(pack.lines, { withSupplier: true, withSlip: true, links, withInvoice: true }), `tax-pack-expenses-${name}.csv`);
   } catch (error) {
     return new Response(`${t.management.expenses.couldntLoad}: ${(error as Error).message}`, { status: 500 });
   }
