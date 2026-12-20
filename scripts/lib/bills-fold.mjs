@@ -48,7 +48,8 @@ export function planFolds(rows) {
   const splits = [];
   const open = [];
   const taken = new Set();
-  const isDeposit = (r) => DEPOSIT.test(r.description) && !depositAndBalance(r.description, r.amount);
+  // A bill that SAYS it was paid out of a deposit is a bill, not a deposit; it is listed apart (paidFromDeposit) for a person to match.
+  const isDeposit = (r) => DEPOSIT.test(r.description) && !depositAndBalance(r.description, r.amount) && !/paid from\b[^;]*deposit/i.test(r.description);
   for (const r of rows) {
     const two = DEPOSIT.test(r.description) ? depositAndBalance(r.description, r.amount) : null;
     if (two) splits.push({ line: r.line, deposit: two.deposit, balance: two.balance });
@@ -66,7 +67,7 @@ export function planFolds(rows) {
     taken.add(closes[0].line);
     folds.push({ bill: closes[0].line, deposit: d.line, depositAmount: satang(d.amount), billAmount: satang(closes[0].amount), total: statedTotal(closes[0].description) });
   }
-  return { folds, splits, openDeposits: open };
+  return { folds, splits, openDeposits: open, paidFromDeposit: rows.filter((r) => /paid from\b[^;]*deposit/i.test(r.description)).map((r) => r.line) };
 }
 
 const money = (satangs) => (satangs / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
