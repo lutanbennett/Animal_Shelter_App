@@ -13,6 +13,24 @@ export const norm = (v) => String(v ?? "").trim().toLowerCase().replace(/\s+/g, 
 const isDay = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(Date.parse(d));
 const addDays = (d, n) => new Date(Date.parse(d) + n * 86400000).toISOString().slice(0, 10);
 
+// Words on a slip that point to a kind of bill. A same-day, same-amount match proves little by itself (round amounts collide), so a
+// match is kept only when the slip and the bill read as the same business or the same kind of spending. Fails OPEN when the bill
+// carries no text at all (nothing to compare), so it never demotes on missing data.
+const KIND_WORDS = [
+  [/fuel|diesel|petrol|gasohol|น้ำมัน/i, /fuel/i], [/\bmed|medic|vaccine|pharm|drug|fluid|tablet|vet\b|clinic|hospital|doctor|\bdr\b|ยา|สัตว์/i, /medicine|vet/i],
+  [/electric|\bpea\b|ไฟฟ้า/i, /electric/i], [/water|ประปา/i, /water/i],
+  [/food|rice|meat|chicken|makro|big c|canned|kibble|ข้าว|อาหาร/i, /food/i],
+  [/hardware|hose|shade|cloth|broom|cage|mesh|tool|paint|cement|pipe|supplies|building|cleaning/i, /material|equipment/i], [/repair|tyre|tire|truck|car\b|vehicle|service/i, /vehicle/i],
+];
+const wordsOf = (s) => String(s ?? "").toLowerCase().split(/[^a-z\u0e00-\u0e7f0-9]+/).filter((w) => w.length > 3);
+export function corroborated(slip, bill) {
+  const hay = norm([bill.supplierId, bill.place, bill.kind, bill.desc].filter(Boolean).join(" "));
+  if (!hay) return true;
+  const text = slip.payee + " " + slip.note;
+  if (wordsOf(text).some((w) => hay.includes(w))) return true;
+  return KIND_WORDS.some(([slipWords, kind]) => slipWords.test(text) && kind.test(bill.kind ?? ""));
+}
+
 /** Supplier names already filled in on the bills become the payee map for this run (a slip names the payee exactly as a bill's supplier). */
 export function payeesFromBills(bills, slips = []) {
   const names = new Map();
@@ -47,7 +65,9 @@ export function classify({ slips, bills, payees, nearDays = 3 }) {
   const flaggedGroups = new Map();
   for (const s of toMatch) {
     const r = result[s.md5];
-    if (r.kind === "matched" && r.rung < 3) { put(s, "matched", { billIds: [r.billId], rung: r.rung, why: r.rung === 1 ? "same day, amount and supplier" : "same day and amount" }); claimed.add(r.billId); }
+    const b0 = r.kind === "matched" ? bills.find((b) => b.id === r.billId) : null;
+    if (r.kind === "matched" && r.rung === 2 && !corroborated(s, b0)) { put(s, "possible", { billIds: [r.billId], rung: 2, group: "weak:" + r.billId, why: "same day and amount, but the slip and the bill do not look like the same business" }); claimed.add(r.billId); }
+    else if (r.kind === "matched" && r.rung < 3) { put(s, "matched", { billIds: [r.billId], rung: r.rung, why: r.rung === 1 ? "same day, amount and supplier" : "same day and amount" }); claimed.add(r.billId); }
     else if (r.kind === "matched") { put(s, "possible", { billIds: [r.billId], rung: 3, difference: r.difference, why: "same day and supplier, amount differs" }); claimed.add(r.billId); }
     else if (r.kind === "flagged") {
       const g = "flag:" + [s.md5, ...r.slipIds].sort()[0];
@@ -83,7 +103,7 @@ export function classify({ slips, bills, payees, nearDays = 3 }) {
 
 /** To review = every slip with no bill (a near miss, paid days off or against a bill with no exact day, is still unvetted, so it is here too), plus any slip a person already answered (an answer is never dropped). Sorted so like payees sit together. */
 export function reviewRows(rows, answers = new Map()) {
-  const out = rows.filter((r) => r.place === "none" || /^near:/.test(r.group) || answers.has(r.slip.key)).map((r) => {
+  const out = rows.filter((r) => r.place === "none" || /^(near|weak):/.test(r.group) || answers.has(r.slip.key)).map((r) => {
     const a = answers.get(r.slip.key) ?? { answer: "", notes: "" };
     return { ...r, answer: a.answer, notes: a.notes, isNew: !answers.has(r.slip.key) };
   });
