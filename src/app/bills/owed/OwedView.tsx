@@ -58,9 +58,11 @@ function PersonOwed({ bills }: { bills: OwedBill[] }) {
   const [paidOn, setPaidOn] = useState(todayIso());
   const [note, setNote] = useState("");
   const [files, setFiles] = useState<File[]>([]);
+  const idWrite = useWriteCall();
   const [txnRef, setTxnRef] = useState("");
   const [keepBoth, setKeepBoth] = useState(false);
   const [blocked, setBlocked] = useState(false);
+  const [pickKey, setPickKey] = useState(0);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, startTransition] = useTransition();
   const chosen = bills.filter((b) => ticked.includes(b.bill_id));
@@ -84,7 +86,7 @@ function PersonOwed({ bills }: { bills: OwedBill[] }) {
         const up = await uploadAttachmentFile(t, `/api/bills/bill_remittance/${result.id}?purpose=payment_slip`, file, () => {});
         if (up.error) failed = up.error;
         else if (first && txnRef.trim() && up.attachment?.attachmentId) {
-          const sr = await setSlipRef(up.attachment.attachmentId, txnRef, keepBoth, null);
+          const sr = await idWrite((id) => setSlipRef(up.attachment!.attachmentId, txnRef, keepBoth, id));
           if (!sr.ok) failed = sr.error;
         }
         first = false;
@@ -107,9 +109,9 @@ function PersonOwed({ bills }: { bills: OwedBill[] }) {
       <label className={labelClass}>
         {r.slip}
         <PhotoStorageNotice />
-        <input name="slip" type="file" accept="image/*,application/pdf" multiple disabled={!storage.usable} onChange={(e) => setFiles(Array.from(e.target.files ?? []))} className={inputClass} />
+        <input key={pickKey} name="slip" type="file" accept="image/*,application/pdf" multiple disabled={!storage.usable} onChange={(e) => setFiles(Array.from(e.target.files ?? []))} className={inputClass} />
       </label>
-      {files.length > 0 && <SlipRefField value={txnRef} onChange={setTxnRef} keepBoth={keepBoth} onKeepBoth={setKeepBoth} onBlocked={setBlocked} />}
+      {files.length > 0 && <SlipRefField value={txnRef} onChange={setTxnRef} keepBoth={keepBoth} onKeepBoth={setKeepBoth} onBlocked={setBlocked} onStop={() => { setFiles([]); setPickKey((k) => k + 1); }} />}
       <fieldset className="flex flex-col gap-1">
         <legend className="text-sm font-medium text-muted">{r.bills}</legend>
         <label className="flex min-h-11 items-center gap-2 text-sm text-muted">

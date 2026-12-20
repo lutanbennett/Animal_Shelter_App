@@ -9,6 +9,7 @@ import { uploadAttachmentFile } from "@/components/AttachmentUploader";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { SlipRefField } from "@/app/bills/SlipRefField";
 import { setSlipRef } from "@/app/bills/actions";
+import { useWriteCall } from "@/lib/use-write-form";
 import { PhotoStorageNotice, usePhotoStorage } from "@/components/PhotoStorage";
 
 export type BillPhoto = { id: string; url: string; name: string; isPdf: boolean };
@@ -41,6 +42,7 @@ export function BillPhotosSection({
   const inputRef = useRef<HTMLInputElement>(null);
   const slipRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
+  const idWrite = useWriteCall();
   const [txnRef, setTxnRef] = useState("");
   const [keepBoth, setKeepBoth] = useState(false);
   const [blocked, setBlocked] = useState(false);
@@ -56,7 +58,7 @@ export function BillPhotosSection({
       if (result.error) setError(result.error);
       else if (purpose === "payment_slip" && txnRef.trim() && result.attachment?.attachmentId) {
         // The slip stands whatever happens to its ID; a refusal is told, never undone.
-        const r = await setSlipRef(result.attachment.attachmentId, txnRef, keepBoth, null);
+        const r = await idWrite((id) => setSlipRef(result.attachment!.attachmentId, txnRef, keepBoth, id));
         if (!r.ok) setError(r.error);
       }
     }
