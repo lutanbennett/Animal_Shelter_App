@@ -22,6 +22,11 @@
   },
   "sites": [
     {
+      "id": "src/app/api/health/snapshot/route.ts#POST",
+      "classification": "cross-shelter",
+      "reason": "Daily cron route (bearer = service-role key) that calls record_waiting_totals(), which stores each shelter's total open reviews; counts only, one failing shelter never stops the others."
+    },
+    {
       "id": "src/lib/drive-links/run.ts#runDriveLinkCheck",
       "classification": "cross-shelter",
       "reason": "Cron job: reads every open shelter's id and when it was last checked, to pick whose turn it is. Run only by the bearer-keyed route."
@@ -733,6 +738,11 @@
     }
   ],
   "workerSites": [
+    {
+      "id": "worker/index.mjs#runHealthSnapshot",
+      "classification": "cross-shelter",
+      "reason": "Bearer-token call to the app's own /api/health/snapshot route (recorded under sites); the daily total of open reviews. The Worker itself writes nothing."
+    },
     {
       "id": "worker/index.mjs#runDriveLinks",
       "classification": "cross-shelter",

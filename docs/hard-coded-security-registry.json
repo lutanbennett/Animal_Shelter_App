@@ -348,6 +348,11 @@
       "guard": "A bearer check against the service-role key, not a session; the proxy lets only this POST through signed out."
     },
     {
+      "file": "src/app/api/health/snapshot/route.ts",
+      "for": "The daily total of open reviews per shelter, run by the Worker's cron.",
+      "guard": "A bearer check against the service-role key, not a session; the proxy lets only this POST through signed out. It calls record_waiting_totals(), which itself refuses any login."
+    },
+    {
       "file": "src/app/api/merch/supplier-emails/route.ts",
       "for": "The merchandise shop daily supplier email run by the Worker's cron.",
       "guard": "A shared secret in the request, not a session."
@@ -985,6 +990,21 @@
     "scannedFrom": 262,
     "note": "The check reads migration files from this number on; everything before it was inventoried from the LIVE database on 2026-10-25 (see the decision file). A new policy that does not call has_permission() or is_admin(), a new security definer function that does not call has_permission(), is_admin() or role_can(), a read of a retired role column, or a grant to anon/public must be declared here with a reason, or become a card.",
     "declared": [
+      {
+        "migration": "0588_shelter_health_counts.sql",
+        "item": "function private.waiting_total definer",
+        "reason": "Counts only: one whole number for the shelter it is handed. No login can call it (revoked from public, anon and authenticated); callers are record_waiting_totals() (service role only) and nothing else. Grants no access. docs/decisions/2026-12-20-shelter-health-counts.md"
+      },
+      {
+        "migration": "0588_shelter_health_counts.sql",
+        "item": "function public.product_admin_waiting_counts definer",
+        "reason": "Gated on is_product_admin() (0411), the platform console's own question, outside the card system like product_admin_shelters(). Returns a shelter id, a queue key and a whole number: counts only, no row, name or amount. docs/decisions/2026-12-20-shelter-health-counts.md"
+      },
+      {
+        "migration": "0588_shelter_health_counts.sql",
+        "item": "function public.product_admin_waiting_history definer",
+        "reason": "Gated on is_product_admin() (0411). Returns a shelter id, a day and a total. Counts only. docs/decisions/2026-12-20-shelter-health-counts.md"
+      },
       {
         "migration": "0585_review_hub_counts.sql",
         "item": "function private.waiting_counts_for definer",
