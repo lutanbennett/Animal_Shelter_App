@@ -2977,6 +2977,12 @@
    "text": "Let each photo and website line on What is waiting open its own tab: the approval page tabs have no address, so all of them open the first",
    "detail": "Left by PR #2579.",
    "done": "2026-12-20"
+  },
+  {
+   "id": "t7",
+   "text": "On Uploads not yet filed, the uploader's name shows a dash for a login whose cards do not read app_users (src/app/uploads/waiting/page.tsx)",
+   "state": "buildable",
+   "since": "2026-12-20"
   }
  ],
  "dhlth": [
