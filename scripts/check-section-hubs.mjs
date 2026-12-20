@@ -19,6 +19,7 @@ const ACCEPTED = {
   "/admin/setup/import/residents": "the residents step of Set up your shelter links here; not a Settings tile (#bulku)",
   "/admin/setup/import/contacts": "the contacts step of Set up your shelter links here; not a Settings tile (#bulku)",
   "/admin/setup/import/placements": "the placements step of Set up your shelter links here; not a Settings tile (#bulku)",
+  "/uploads/waiting": "reached from What is waiting (its Uploaded documents not yet filed line), which is its way in; no menu entry (#rvhub t5)",
   "/admin/who-does-what": "the Management hub opens it through WHO_DOES_WHAT_PATH, the constant, not a literal href",
 };
 const read = (f) => readFileSync(f, "utf8").split("\r\n").join("\n");
