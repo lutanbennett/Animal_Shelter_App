@@ -60,7 +60,7 @@ test("a second run keeps every answer and adds only what is new", () => {
 
 test("suggestions come only from an unusual amount seen once each side", () => {
   const b = [bill("b1", "2026-01-05", 123.45, "Shop A"), bill("b2", "2026-01-06", 50, "Shop B")];
-  const { rows } = classify({ slips: [slip(1, "2026-01-05", "123.45", "SHOP A CO LTD"), slip(2, "2026-01-06", "50.00", "OTHER")], bills: b, payees: [] });
+  const { rows } = classify({ slips: [slip(1, "2026-01-05", "123.45", "SHOP A CO LTD"), slip(2, "2026-01-06", "50.00", "SHOP B CO")], bills: b, payees: [] });
   const s = suggestPayees(rows, b);
   assert.equal(s.length, 2);
 });
@@ -70,4 +70,14 @@ test("a near miss is still put to the person, because nothing about it has been 
   assert.equal(reviewRows(rows).length, 0); // two slips on the bill's own day are shown together, not queued
   const solo = classify({ slips: [slip(1, "2026-01-07", "250.50")], bills, payees: [] }).rows;
   assert.equal(reviewRows(solo).length, 1);
+});
+
+test("a same-day same-amount match that does not look like the same business is held as possible", () => {
+  const b = [bill("f1", "2026-02-01", 1000, "Petrol Stations"), bill("f2", "2026-02-02", 1000, "Pet Shop")];
+  b[0].kind = "Fuel"; b[1].kind = "Food"; b[0].desc = "Fuel - diesel"; b[1].desc = "Dog biscuits";
+  const { rows } = classify({ slips: [slip(1, "2026-02-01", "1000.00", "A PERSON", "LCA fuel - pickup"), slip(2, "2026-02-02", "1000.00", "A PERSON", "personal lunch")], bills: b, payees: [] });
+  assert.equal(placeOf(rows, 1), "matched");
+  assert.equal(placeOf(rows, 2), "possible");
+  assert.match(rows.find((r) => r.slip.md5 === "m2").why, /not look like the same business/);
+  assert.equal(reviewRows(rows).length, 1); // still put to the person
 });

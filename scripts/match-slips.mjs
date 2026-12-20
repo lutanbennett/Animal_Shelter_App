@@ -19,6 +19,7 @@ const SLIPS = ROOT + "slip-match-PERSONAL-DATA/slips-read-PERSONAL-DATA.csv";
 const TREE = ROOT + "slip-match-PERSONAL-DATA/payments-tree-PERSONAL-DATA.json";
 const OUT_DIR = ROOT + "slip-match-PERSONAL-DATA/";
 const OUT = OUT_DIR + "slips-review-PERSONAL-DATA.xlsx";
+const DIFFER = OUT_DIR + "matched-payee-may-differ-PERSONAL-DATA.csv";
 const SUGGEST = OUT_DIR + "payee-suggestions-PERSONAL-DATA.csv";
 const DESKTOP = (process.env.USERPROFILE || "C:/Users/Leidos") + "/OneDrive/Desktop/slips-review-PERSONAL-DATA.xlsx";
 const argv = process.argv.slice(2);
@@ -45,7 +46,7 @@ const q = (s) => `"${String(s ?? "").replace(/"/g, '""')}"`;
 
 // ---- inputs ----
 const billRows = readTable(BILLS);
-const bills = billRows.map((b, i) => ({ id: "row " + (i + 2), date: (b.date || "").trim(), amount: Number(String(b.amount).replace(/[^0-9.]/g, "")) || 0, supplierId: (b.account || "").trim(), coversMonth: (b.covers_month || "").trim(), kind: b.kind }));
+const bills = billRows.map((b, i) => ({ id: "row " + (i + 2), date: (b.date || "").trim(), amount: Number(String(b.amount).replace(/[^0-9.]/g, "")) || 0, supplierId: (b.account || "").trim(), coversMonth: (b.covers_month || "").trim(), kind: b.kind, place: (b.place || "").trim(), desc: b.description || "" }));
 const slipRows = readTable(SLIPS);
 const driveId = new Map();
 for (const list of Object.values(JSON.parse(fs.readFileSync(TREE, "utf8")))) for (const f of list) if (!driveId.has(f.md5Checksum)) driveId.set(f.md5Checksum, f.id);
@@ -97,6 +98,8 @@ console.log(`possible by reason: ` + Object.entries(by.possible.reduce((m, r) =>
 console.log(`slips newly given a possible bill by paying 1, 2, 3 days off: ${dayCounts.join(", ")}`);
 console.log(`bills with no slip: ${bills.length - usedBills.size} of ${bills.length} (${bills.filter((b) => !usedBills.has(b.id) && /^\d{4}-\d{2}-\d{2}$/.test(b.date)).length} dated); with a matched slip: ${usedBills.size}; years of matched bills: ${["2024", "2025", "2026"].map((y) => y + " " + by.matched.filter((r) => billYear(bills.find((b) => b.id === r.billIds[0])) === y).length).join(", ")}`);
 console.log(`to review: ${review.length} rows (${review.filter((r) => r.isNew).length} new, ${review.length - review.filter((r) => r.isNew).length} already answered), ${new Set(review.map((r) => r.slip.payee.toLowerCase())).size} distinct payees, ${review.filter((r) => !r.slip.note).length} with no readable note, ${review.filter((r) => r.slip.link).length} with an image link`);
+const weak = by.possible.filter((r) => /^weak:/.test(r.group));
+console.log(`same day and amount but slip and bill do not look like the same business (held as possible, not matched): ${weak.length}; round amounts (a multiple of 10) among the ${by.matched.length} kept matches: ${by.matched.filter((r) => Number(r.slip.amount) % 10 === 0).length}`);
 console.log(`payee suggestions: ${suggestions.length} (written to a private file, loaded nowhere)`);
 if (DRY) await exitWith(total === slips.length ? 0 : 1);
 else {
@@ -115,7 +118,7 @@ else {
   const look = (r) => [r.slip.needsLook, r.slip.amountFlag].filter(Boolean).join("; ");
   const desc = (r) => r.slip.note || "(note could not be read - please look at the image)";
   const ws1 = sheet("To review", ["Date", "Payee", "Amount", "What the slip says it was for", "Bank", "Looks like (a hint only)", "Reading needs a look", "Image", "Transaction ID", "Shelter or personal", "Notes", "Why it is here"],
-    review.map((r) => [r.slip.date, r.slip.payee, parseNum(r.slip.amount), desc(r), r.slip.bankName, hint(r), look(r), link(r), r.slip.key, r.answer, r.notes, r.place === "none" ? r.why : /^near:/.test(r.group) ? "possible bill, see Possible matches: " + r.why : "answered before"]), [12, 30, 12, 46, 12, 20, 24, 12, 26, 18, 30, 24]);
+    review.map((r) => [r.slip.date, r.slip.payee, parseNum(r.slip.amount), desc(r), r.slip.bankName, hint(r), look(r), link(r), r.slip.key, r.answer, r.notes, r.place === "none" ? r.why : /^(near|weak):/.test(r.group) ? "possible bill, see Possible matches: " + r.why : "answered before"]), [12, 30, 12, 46, 12, 20, 24, 12, 26, 18, 30, 24]);
   ws1.dataValidations.add(`J2:J${Math.max(review.length + 1, 2)}`, { type: "list", allowBlank: true, formulae: ['"Shelter,Personal,Not sure"'] });
   ws1.getColumn(3).numFmt = "#,##0.00";
   const billOf = (id) => bills.find((b) => b.id === id);
@@ -143,6 +146,7 @@ else {
   wb.worksheets.forEach((w) => w.eachRow((r) => r.eachCell((c) => (c.font = { ...FONT, bold: c.font?.bold })))); // Thai needs a font that has it
   await wb.xlsx.writeFile(OUT);
   fs.copyFileSync(OUT, DESKTOP);
+  fs.writeFileSync(DIFFER, "\uFEFFdate,slip payee,slip note,amount,bill,bill supplier,bill kind,bill description\n" + weak.map((r) => { const b = billOf(r.billIds[0]); return [r.slip.date, r.slip.payee, r.slip.note, r.slip.amount, b.id, b.supplierId, b.kind, b.desc.slice(0, 80)].map(q).join(","); }).join("\n") + "\n");
   fs.writeFileSync(SUGGEST, "\uFEFFslip payee,supplier name on the bills,times seen\n" + suggestions.map((s) => [q(s.payee), q(s.supplier), s.seen].join(",")).join("\n") + "\n");
   console.log("workbook written (private folder and Desktop, PERSONAL-DATA in the name)");
   await exitWith(total === slips.length ? 0 : 1);
