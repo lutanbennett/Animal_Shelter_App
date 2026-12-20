@@ -1502,6 +1502,13 @@
    "since": "2026-12-13",
    "detail": "READ ON THE PI 2026-12-17 (ssh lanna-pi-mesh, ls -ld): /home/lutan/photo-cache-test is drwxr-xr-x lutan lutan, holding 46 entries and last written 13 December. So it is not merely owned correctly - test IS writing its disk cache. Nothing was left for him to do, and the task had been pointed at him since 2026-12-13.",
    "done": "2026-12-17"
+  },
+  {
+   "id": "t5",
+   "state": "buildable",
+   "since": "2026-12-21",
+   "text": "Each picture costs a slow permission check in the database: measure is_public_drive_file and can_see_drive_file on production, then make them cheap",
+   "detail": "MEASURED ON DEV 2026-12-21, 01:45, under load, from pg_stat_statements: is_public_drive_file one caller 7,808 calls at 442 ms on average, another 122,793 calls at 35 ms (the biggest user of database time there by far); can_see_drive_file 4,686 at 239 ms. A bills page with many pictures asks once per picture, four or five at a time, and that slowed the shared dev database until CI timed out on two PRs. NOT MEASURED ON PRODUCTION: do that first, read-only, the same table. Then look at why one caller costs twelve times the other (row policies run for a signed-in login, not for the trusted one, is a guess), and whether a list page could ask once for all its pictures. Until then, a driven browser proof on a page with pictures blocks /api/photos and /api/documents."
   }
  ],
  "bbase": [
