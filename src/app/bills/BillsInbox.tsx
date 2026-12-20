@@ -10,6 +10,8 @@ import { useI18n } from "@/lib/i18n/I18nProvider";
 import { useWriteCall } from "@/lib/use-write-form";
 import { BillForm, type FormOptions } from "./list/BillForm";
 import { attachSlip, markSlip, rejectCard, saveCard } from "./actions";
+import type { SlipMatch } from "@/lib/bills/slip-match";
+import type { SlipKind } from "@/lib/bills/slip-kind";
 import { PhotoStorageNotice, usePhotoStorage } from "@/components/PhotoStorage";
 
 export type BillCard = {
@@ -34,6 +36,9 @@ export type BillCard = {
   photos: { id: string; url: string; name: string; isPdf: boolean }[];
 };
 
+/** What the page worked out for one waiting slip: the suggested bill (slip-match.ts), a warning kind (slip-kind.ts), and bills already holding a slip. */
+export type SlipHint = { match: SlipMatch; kind: SlipKind | null; holders: string[] };
+
 const inputClass =
   "rounded border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/40";
 
@@ -45,6 +50,7 @@ export function BillsInbox({
   canAttach,
   canRemember,
   heldPayees,
+  slipHints,
 }: {
   cards: BillCard[];
   rejected: BillCard[];
@@ -57,6 +63,8 @@ export function BillsInbox({
   canRemember: boolean;
   /** "<supplier id>|<name, trimmed and lower-case>" for every payee name already held. */
   heldPayees: string[];
+  /** Per waiting slip card id. Empty for a login that may not attach. */
+  slipHints: Record<string, SlipHint>;
 }) {
   const storage = usePhotoStorage();
   const { t } = useI18n();
@@ -178,7 +186,7 @@ export function BillsInbox({
             className="w-full max-w-2xl rounded-lg border border-border bg-surface p-4"
             onClick={(e) => e.stopPropagation()}
           >
-            <CardView key={openCard.id} card={openCard} options={options} slipBills={slipBills} canAttach={canAttach} canRemember={canRemember} heldPayees={heldPayees} onClose={() => setOpenId(null)} />
+            <CardView key={openCard.id} card={openCard} options={options} slipBills={slipBills} canAttach={canAttach} canRemember={canRemember} heldPayees={heldPayees} hint={slipHints[openCard.id]} onClose={() => setOpenId(null)} />
           </div>
         </div>
       )}
@@ -257,7 +265,40 @@ type SlipBill = { id: string; label: string; supplierId: string; supplierName: s
 /** Bills within this many days of the slip, and of the same amount, are offered as a likely duplicate before a new bill is made. */
 const DUPLICATE_DAYS = 7;
 
-function CardView({ card, options, slipBills, canAttach, canRemember, heldPayees, onClose }: { card: BillCard; options: FormOptions | null; slipBills: SlipBill[]; canAttach: boolean; canRemember: boolean; heldPayees: string[]; onClose: () => void }) {
+function Suggestion({ hint, slipBills, pending, onAttach }: { hint: SlipHint; slipBills: SlipBill[]; pending: boolean; onAttach: (billId: string) => void }) {
+  const { t } = useI18n();
+  const b = t.bills.page;
+  const m = hint.match;
+  const label = (id: string) => slipBills.find((x) => x.id === id)?.label ?? "";
+  const held = (id: string) => (hint.holders.includes(id) ? " " + b.slipHasSlip : "");
+  if (m.kind === "needs") return <p role="status" className="text-sm text-muted">{b.slipNeeds[m.missing]}</p>;
+  if (m.kind === "none") return <p role="status" className="text-sm text-muted">{b.slipNoSuggestion}</p>;
+  if (m.kind === "flagged") {
+    return (
+      <div role="status" className="flex flex-col gap-1 rounded border border-border p-3 text-sm">
+        <p className="font-medium text-foreground">{b.slipFlagged}</p>
+        <ul className="flex flex-col gap-1">
+          {m.billIds.map((id) => (
+            <li key={id} className="flex flex-wrap items-center gap-2"><span>{label(id) + held(id)}</span></li>
+          ))}
+        </ul>
+      </div>
+    );
+  }
+  return (
+    <div role="status" className="flex flex-col gap-2 rounded border border-primary p-3 text-sm">
+      <p className="font-medium text-foreground">{b.slipLikely}</p>
+      <p>{label(m.billId) + held(m.billId)}</p>
+      <p className="text-muted">{b.slipWhy[m.rung]}</p>
+      {m.rung === 3 && m.difference !== null && <p className="font-medium text-danger">{b.slipDifference(m.difference)}</p>}
+      <div>
+        <ActionButton compact variant="primary" icon={ACTION_ICONS.save} disabled={pending} onClick={() => onAttach(m.billId)}>{b.slipAttachToThis}</ActionButton>
+      </div>
+    </div>
+  );
+}
+
+function CardView({ card, options, slipBills, canAttach, canRemember, heldPayees, hint, onClose }: { hint: SlipHint | undefined; card: BillCard; options: FormOptions | null; slipBills: SlipBill[]; canAttach: boolean; canRemember: boolean; heldPayees: string[]; onClose: () => void }) {
   const storage = usePhotoStorage();
   const { t } = useI18n();
   const b = t.bills.page;
@@ -381,6 +422,7 @@ function CardView({ card, options, slipBills, canAttach, canRemember, heldPayees
               </ActionButton>
             </div>
           )}
+          {canAttach && hint && <Suggestion hint={hint} slipBills={slipBills} pending={pending} onAttach={(id) => run(() => attachWrite((rid) => attachSlip(card.id, id, false, rid)), b.slipAttached)} />}
           {canAttach && (
             <div className="flex flex-wrap items-end gap-3">
               <label className="flex min-w-0 flex-1 basis-60 flex-col gap-1 text-sm font-medium text-muted">
@@ -407,6 +449,7 @@ function CardView({ card, options, slipBills, canAttach, canRemember, heldPayees
             <div className="flex flex-col gap-2 rounded border border-border p-3">
               {making === "no" ? (
                 <>
+                  {hint?.kind && <p role="status" className="text-sm font-medium text-danger">{b.slipKindWarning[hint.kind]}</p>}
                   <p className="text-sm text-muted">{b.slipNewBillHint}</p>
                   <div>
                     <ActionButton compact icon={ACTION_ICONS.add} disabled={pending} onClick={() => setMaking(duplicates.length ? "asked" : "form")}>
@@ -417,6 +460,7 @@ function CardView({ card, options, slipBills, canAttach, canRemember, heldPayees
               ) : making === "asked" ? (
                 <div role="status" className="flex flex-col gap-2">
                   <p className="text-sm font-medium text-foreground">{b.slipDuplicateWarning(duplicates.length)}</p>
+                  {hint?.match.kind === "matched" && <p className="text-sm text-muted">{b.slipSuggestedAbove}</p>}
                   <ul className="flex flex-col gap-1 text-sm">
                     {duplicates.map((x) => (
                       <li key={x.id} className="flex flex-wrap items-center gap-2">
