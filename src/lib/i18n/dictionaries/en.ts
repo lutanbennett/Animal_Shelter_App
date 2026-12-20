@@ -1333,7 +1333,7 @@ const en = {
       setNames: "Save names",
       namesSet: "Names saved.",
       regionTitle: "Country, tax and currency",
-      regionNote: "Where the shelter is and how it counts money. The app does not use these yet: saving them changes nothing a person sees, and nothing already recorded is ever restated when they change.",
+      regionNote: "Where the shelter is and how it counts money. The tax's name and rate and the currency are used on the bills screens and Expenses (other money screens still show baht). The country is only recorded and the time zone is not used yet. Nothing already recorded is ever restated or converted when they change.",
       regionCountry: "Country (two capital letters, for example TH)",
       regionTaxName: "Tax name (for example VAT or GST; leave empty for no tax)",
       regionTaxRate: "Tax rate in percent (0 is a tax at zero, not no tax)",

@@ -317,8 +317,8 @@ export function currencyDigits(code: string): number {
 
 function money(amount: number, locale: Locale, currency: string, minFrac: number, maxFrac: number): string {
   const digits = currencyDigits(currency);
-  // A currency with fewer places than asked for (a yen) never shows the extra ones; one with the same or more is left as asked.
-  const max = digits < maxFrac ? digits : maxFrac;
+  // A currency with no or one decimal place (a yen) never shows the extra ones; any other is left as asked, so a unit cost keeps its four.
+  const max = digits < 2 && digits < maxFrac ? digits : maxFrac;
   const min = Math.min(minFrac, max);
   try {
     return amount.toLocaleString(NUMBER_LOCALE_TAG[locale], { style: "currency", currency, currencyDisplay: "narrowSymbol", minimumFractionDigits: min, maximumFractionDigits: max });
