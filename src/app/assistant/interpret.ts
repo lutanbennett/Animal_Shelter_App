@@ -14,6 +14,7 @@ import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
 import { loadAssistantContext } from "@/lib/assistant/data";
 import { createLlm, LlmError } from "@/lib/assistant/llm";
+import { dailyBudget, neuronsOf, overBudget, recordSpend, spentHere, startOfUtcDay } from "@/lib/assistant/daily-limit";
 import { interpretSentence, stepTimeoutMs, type InterpretResult } from "@/lib/assistant/interpret";
 
 /**
@@ -75,7 +76,15 @@ export async function interpretRequest(input: {
     const context = await loadAssistantContext(supabase, perms);
     if (!context.canAsk) return { ok: false, reason: "not_configured" };
 
-    return await interpretSentence({
+    // Our own daily limit (ASSISTANT_LLM_DAILY_NEURONS, unset = none): past it the model is not asked, and the
+    // browser is told the allowance is used up, the same answer Cloudflare itself would give.
+    const now = Date.now();
+    if (dailyBudget(process.env) !== null) {
+      const spent = Math.max(spentHere(now), await spentFromAudit(supabase, now));
+      if (overBudget(process.env, spent)) return { ok: false, reason: "error", errorKind: "allowance_used" };
+    }
+
+    const result = await interpretSentence({
       llm,
       request,
       today: input.today,
@@ -97,8 +106,30 @@ export async function interpretRequest(input: {
         medications: context.medications,
       },
     });
+    if (result.trace) recordSpend(neuronsOf(result.trace.exchange.usage, process.env), now);
+    return result;
   } catch (e) {
     console.error("assistant: the model turn failed —", e);
     return { ok: false, reason: "error" };
   }
+}
+
+/**
+ * What today's recorded sentences cost, from the audit rows the caller can read (their own, or all for an Admin).
+ * It undercounts a sentence that recorded nothing, which is why the in-memory tally and a limit set well below the
+ * allowance sit beside it; Cloudflare's own refusal is the last stop. No table of its own: this stream has no migration.
+ */
+async function spentFromAudit(supabase: Awaited<ReturnType<typeof createClient>>, now: number): Promise<number> {
+  const { data } = await supabase
+    .from("assistant_actions")
+    .select("exchange")
+    .not("model", "is", null)
+    .gte("created_at", new Date(startOfUtcDay(now)).toISOString())
+    .limit(2000);
+  let total = 0;
+  for (const row of data ?? []) {
+    const u = (row.exchange as { usage?: { inputTokens?: number; outputTokens?: number } } | null)?.usage;
+    if (u) total += neuronsOf({ inputTokens: u.inputTokens ?? 0, outputTokens: u.outputTokens ?? 0 }, process.env);
+  }
+  return total;
 }

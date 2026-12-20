@@ -6797,6 +6797,7 @@ const en = {
     pageSubtitle:
       "Say what you want done in plain words. The assistant fills a form in from your sentence and shows it to you first — nothing is written until you confirm it. It understands a fixed list of requests; the user manual lists every one.",
     tryTitle: "Try something like",
+    allowanceUsedUp: "The smart assistant has had all it can do for today and is back tomorrow. Until then it understands simple sentences only, and you can still use every form as usual.",
     examples: (resident: string, enclosure: string, clinic: string) => [
       `Where is ${resident}?`,
       `Who is in ${enclosure}?`,

@@ -77,6 +77,8 @@ export type LlmErrorKind =
   | "not_configured"
   | "auth"
   | "rate_limited"
+  /** The hosted service says today's free allowance is used up (Cloudflare error 4006), or our own daily limit is. */
+  | "allowance_used"
   | "bad_request"
   | "unavailable"
   | "timeout"

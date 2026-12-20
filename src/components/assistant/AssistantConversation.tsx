@@ -164,6 +164,8 @@ export function AssistantConversation({
   const modelWait = useRef<ModelWait>(ASK_MODEL);
   // The turn whose question dialog is open. Closing it leaves the question waiting in the conversation.
   const [askOpen, setAskOpen] = useState<number | null>(null);
+  // Told once, in plain words, when the hosted model's day is used up; the keyword reader carries on meanwhile.
+  const [usedUp, setUsedUp] = useState(false);
 
   const parserData = useMemo(
     () => ({
@@ -213,6 +215,7 @@ export function AssistantConversation({
     if (!result.ok) {
       const remember = waitAfter(result);
       if (remember) modelWait.current = remember;
+      if (remember?.kind === "used_up") setUsedUp(true);
       return fallback(id, request, result.trace ?? prior?.trace, prior?.answers);
     }
     if ("ask" in result) {
@@ -441,6 +444,12 @@ export function AssistantConversation({
             ))}
           </ul>
         </div>
+      )}
+
+      {usedUp && (
+        <p role="status" className="rounded-lg border border-border bg-surface p-3 text-sm text-muted">
+          {a.allowanceUsedUp}
+        </p>
       )}
 
       <AssistantMessageList>
