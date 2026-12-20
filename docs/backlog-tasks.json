@@ -1188,11 +1188,11 @@
    "done": "2026-12-20"
   },
   {
-   "id": "t44",
-   "text": "Say the description rule's scope in one word: at its location (15 bills, 237,924 THB; what the file says and what the converter now applies) or anywhere (30 bills, 353,024 THB)",
+   "id": "t58",
+   "text": "The loader reads four line columns the converter never writes - resident_code, lab, deposit_bill, invoice_number - and a converter re-run overwrites the lines file, so hand-typed animal ids and deposit links are silently destroyed",
    "state": "buildable",
-   "since": "2026-12-14",
-   "detail": "From bills-converter-rules, 2026-12-14. The converter reads --rules and applies the rule at its written location. Options: (a) location, as written - nothing to do (recommended: it is what the rule says); (b) anywhere - delete \"location\" from the rule's \"when\" in the private rules file, no code change; (c) also correct the file's own \"bills\" figure, which says 24 and matches 15. Whoever settles it edits only the private file in .local/."
+   "since": "2026-12-20",
+   "detail": "**MEASURED 2026-12-20, AND IT IS THE RISK TO THE WORK HE IS DOING BY HAND RIGHT NOW. Lutan, 2026-12-20:** *\"I have 109 bills to still split and add value to lines, then have line item descriptions to fix and then vet appointment / resident ids to add.\"* **WHAT THE TWO SIDES ACTUALLY AGREE ON:** `readLinesSidecar()` in `scripts/lib/bills-load.mjs` accepts four fixed columns - `row, position, description, amount` - then any of `kind`, `deposit_bill`, `resident_code`, `lab`, `invoice_number`, each optional and refused by name if misspelt. **BUT `scripts/bills-import-convert.mjs:816` WRITES ONLY FIVE: `row, position, description, amount, kind`.** So four of the five optional columns have a reader and no writer. **AND THE WRITE IS UNCONDITIONAL** - `writeFileSync(output + '.lines.csv', ...)` - so any column added to that file by hand is gone the next time the converter runs, with no warning and nothing in the report. **A RE-RUN IS ALREADY A PLANNED STEP** (t42 ends *'re-run the converter with --dates before the production load'*), so this is not a hypothetical order of events: it is the order currently written down. **WHAT IS AT STAKE:** the animal ids are what make the vet visits (`--visits` uses `resident_code` and it WINS over name matching, `scripts/lib/bills-visits.mjs`), the `lab` marks are what make the blood tests (`--blood-tests`), and `deposit_bill` is what t57 needs. All three are his typing, not ours. **THE FIX, AND THE RECOMMENDED ONE IS THE FIRST:** (a) give the WORKBOOK its own columns for these and have the converter carry them through to the lines file, so a re-run reproduces them and the spreadsheet stays the single source - this is also the document-first shape, since a model filling the same sheet would fill the same columns; or (b) keep the hand edits in a separate overlay file that a post-converter step merges in; or (c) accept the risk and make the hand edits only after the final converter run, which means nobody may re-run it afterwards - fragile, and it is one forgotten command from losing the lot. **WHATEVER IS CHOSEN, SAY IT TO HIM BEFORE HE TYPES THE 109**, because the cost of getting this wrong is paid in his hours, not ours."
   },
   {
    "id": "t56",
@@ -1202,11 +1202,11 @@
    "done": "2026-12-20"
   },
   {
-   "id": "t45",
-   "text": "Delete or correct the named map row whose location is on no row of the file (24 bills by the map's own count): the converter now warns about it in report.txt",
+   "id": "t57",
+   "text": "Apply each of the twelve deposits as a DEPOSIT LINE on the bill it paid, naming that deposit bill - not by folding the rows together; the loader already supports it and REFUSES the sheet as it stands",
    "state": "buildable",
-   "since": "2026-12-14",
-   "detail": "From bills-converter-rules, 2026-12-14. It names nothing, so the map's named total (772) and the converter's (now 763 with the rule's 15) disagree by it. Most likely the description rule's result written as a map row. Options: (a) delete the row from the private filled map (recommended: the rule now does that job); (b) correct its location text, if it was meant to match a real Location. Lutan's private file in .local/: a stream does it on his word."
+   "since": "2026-12-20",
+   "detail": "**ASKED FOR BY LUTAN, 2026-12-20, after he questioned one bill and found the shape himself:** *\"right now all the line items for this visit add up to 14K so it is overstating the payment amount but is stating the line item cost of the visit including the deposit\"*. **THE RULE HE SETTLED:** the line items are the COST of the visit; the deposit is a PAYMENT against that cost and bought nothing of its own, so it does not deserve a row. The visit is ONE row at its full cost, paid by TWO payments, and the system already holds that - a payment slip is an `attachments` row with `purpose = 'payment_slip'` (0542, 0546) and nothing limits a bill to one. **TWO PAIRS PROVEN BY ARITHMETIC, EACH TO THE BAHT:** a 10,000 deposit the day before a 1,395 discharge whose description states a grand total of 11,395; and a 1,500 deposit eight days before a 12,942 discharge stating 14,442. **WHAT MUST NOT HAPPEN IS HALF OF IT** - raising the discharge row to the full cost while leaving the deposit row in place overstates the cost by the deposit. The two edits are ONE edit. **DO NOT PAIR THEM BY AMOUNT:** pair on the animal and the case or admission number the descriptions carry (`CM-6497-08`, `AN 409/69`, `DE69040020`), then CHECK the arithmetic - a deposit that does not close the gap exactly has not been understood and goes to him, not into a guess. **SEVERAL CANNOT BE FOLDED AT ALL AND THE SPREADSHEET ALREADY SAYS SO:** rows reading *\"a deposit, not a final charge\"* and *\"NOT matched to an invoice\"* (four animals) have no known final bill, so they stay as their own row until one is found - that is the rule, not an exception to it. **ONE ROW HAS THE OPPOSITE FAULT AND IS FIXED THE OTHER WAY:** a cabinet recorded as a single 2,500 row describing *\"deposit 1,000, balance 1,500\"* was two payments with two slips, and a single row can never be matched to either, so it splits into two rows. **WHY IT IS BEFORE THE LOAD, LIKE t55:** of 1,133 rows only four state a grand total differing from their own amount and two are these deposits, so the whole job is small - but a row whose split lines sum to 14,442 while its amount says 12,942 is internally inconsistent, and `scripts/check-bills-sheet.mjs` exists to find exactly that. **NOT YET MEASURED:** whether `load-bills.mjs` reconciles the lines file against the row's amount or simply takes both - establish that before deciding how loudly this blocks t29. **MEASURED 2026-12-20, AND IT CHANGES BOTH HALVES OF THIS TASK.** **(1) THE LOADER ALREADY DOES THIS AND THERE IS NOTHING TO INVENT.** A line may carry a `deposit` kind with a MINUS on it (`MINUS_KEYS` in `scripts/lib/bills-load.mjs`), and a `deposit_bill` column on a line names the deposit bill it applies - either an EARLIER row of the same import file or the id of a bill already in the database, which the load's SQL turns into the saved bill's id. So the right shape is NOT a fold: the deposit stays its own bill, and the final bill carries its full itemisation PLUS a minus deposit line pointing at it. For the inpatient discharge that prompted this, the bill reads 14,442 of cost lines and a -1,500 deposit line, nets to 12,942, and the deposit bill is not double-counted. **THAT IS EXACTLY WHAT HE ASKED FOR** - his words, 2026-12-20: the sheet should state *'the line item cost of the visit including the deposit'* while the payment stays 12,942. Neither option put to him that day (two rows, or one row at full cost) was this one, and this one is better than both. **(2) THIS NOW BLOCKS THE LOAD RATHER THAN TIDYING IT - THE QUESTION LEFT OPEN ON 2026-12-20 IS ANSWERED.** `billEntries()` throws *'its lines add up to more than the bill; re-run the converter'* before anything is written. A row whose lines come to 14,442 against an amount of 12,942 is therefore REFUSED at load. Lines summing to LESS than the bill are accepted, so the fault only bites the deposit rows - and it bites every one of them."
   },
   {
    "id": "t30",
@@ -1257,6 +1257,27 @@
    "done": "2026-12-19"
   },
   {
+   "id": "t44",
+   "text": "Say the description rule's scope in one word: at its location (15 bills, 237,924 THB; what the file says and what the converter now applies) or anywhere (30 bills, 353,024 THB)",
+   "state": "buildable",
+   "since": "2026-12-14",
+   "detail": "From bills-converter-rules, 2026-12-14. The converter reads --rules and applies the rule at its written location. Options: (a) location, as written - nothing to do (recommended: it is what the rule says); (b) anywhere - delete \"location\" from the rule's \"when\" in the private rules file, no code change; (c) also correct the file's own \"bills\" figure, which says 24 and matches 15. Whoever settles it edits only the private file in .local/."
+  },
+  {
+   "id": "t45",
+   "text": "Delete or correct the named map row whose location is on no row of the file (24 bills by the map's own count): the converter now warns about it in report.txt",
+   "state": "buildable",
+   "since": "2026-12-14",
+   "detail": "From bills-converter-rules, 2026-12-14. It names nothing, so the map's named total (772) and the converter's (now 763 with the rule's 15) disagree by it. Most likely the description rule's result written as a map row. Options: (a) delete the row from the private filled map (recommended: the rule now does that job); (b) correct its location text, if it was meant to match a real Location. Lutan's private file in .local/: a stream does it on his word."
+  },
+  {
+   "id": "t41",
+   "text": "Apply the supplier description rule in the converter - as written it pulls 15 quarantined bills (237,924 THB), not 24 - and remove the named map row that matches no Location in the file",
+   "since": "2026-12-14",
+   "done": "2026-12-14",
+   "detail": "Found by claude/bills-no-date, 2026-12-14. No script reads supplier-description-rules (private, .local/). Measured on the real file: its one rule matches 15 quarantined general bills, 237,924 THB, at its location; the same description pattern matches 30 general bills anywhere. The filled map carries one named row, 24 bills by its own count, whose location text appears nowhere in the file, so it names nothing: that is why the map says 772 named and the converter 748. Until this is built the quarantine is 197, not 182. Options: (a) a --rules flag that reads the JSON and names a matching row before the map (recommended: the rule is already written down); (b) widen the rule to every location (30 bills) if Lutan says the pattern is that supplier wherever it is typed; (c) leave them quarantined and tag them in the queue."
+  },
+  {
    "id": "t46",
    "state": "person",
    "since": "2026-12-14",
@@ -1271,18 +1292,18 @@
    "detail": "Found by PR #2529. The deceased lock refuses any new visit for a deceased resident even when the visit was earlier; about 9 matched residents on the 2026-12-13 count. Settle before the production load."
   },
   {
-   "id": "t41",
-   "text": "Apply the supplier description rule in the converter - as written it pulls 15 quarantined bills (237,924 THB), not 24 - and remove the named map row that matches no Location in the file",
-   "since": "2026-12-14",
-   "done": "2026-12-14",
-   "detail": "Found by claude/bills-no-date, 2026-12-14. No script reads supplier-description-rules (private, .local/). Measured on the real file: its one rule matches 15 quarantined general bills, 237,924 THB, at its location; the same description pattern matches 30 general bills anywhere. The filled map carries one named row, 24 bills by its own count, whose location text appears nowhere in the file, so it names nothing: that is why the map says 772 named and the converter 748. Until this is built the quarantine is 197, not 182. Options: (a) a --rules flag that reads the JSON and names a matching row before the map (recommended: the rule is already written down); (b) widen the rule to every location (30 bills) if Lutan says the pattern is that supplier wherever it is typed; (c) leave them quarantined and tag them in the queue."
-  },
-  {
    "id": "t55",
    "text": "Settle the two two-invoice rows whose halves do not add up to the row total - bills 899 and 1054 - before the thirteen are split",
    "state": "lutan",
    "since": "2026-12-19",
    "detail": "FOUND 2026-12-19 reading the workbook, and it blocks t54: on eleven of the thirteen two-invoice rows the two halves add to the row's total exactly, so each half's own amount is already known. On these two they do not, so nobody can say what either bill is worth. 899's own description mentions 'page 2 of' another receipt and states a total of its own, so it is likely three invoices and not two; 1054's halves fall a long way short. NEEDS HIS EYES BECAUSE HE IS THE ONE READING THESE RECEIPTS - he is working through the workbook himself and said he can see the invoice numbers in the description. What is wanted from him is small: for each of the two, how many invoices the row really holds and what each is worth. The amounts are not written here because the repository is public; the row totals and what the halves come to are in .local/bills-two-invoice-rows-FINANCIAL-DATA.txt. HE IS AT PASS TWO OF THREE through the sheet, so this may well settle itself on pass three - check it again before asking him."
+  },
+  {
+   "id": "t43",
+   "text": "The review sheet folds every quarantined and no-name map entry into one supplier row with no name",
+   "since": "2026-12-14",
+   "done": "2026-12-14",
+   "detail": "Found by bills-fix-tally 2026-12-14: supplierBills() passes map entries with a disposition but no supplier name, so reviewSheets() groups them all under one nameless supplier (229 bills, many texts on the real file). The tally now skips it; the review.xlsx Suppliers sheet still shows the blank row. Leave them out of supplierBills, or label the row by disposition."
   },
   {
    "id": "t54",
@@ -1291,20 +1312,6 @@
    "since": "2026-12-19",
    "blockedBy": "blimp.t55",
    "detail": "LUTAN DECIDED IT, 2026-12-19, asked directly and twice: 'They are definitely separate bills as I can see the separate invoice numbers in the description', and before that 'two invoices were recorded on the one line so it was the only way to split them, this was our agreed path forward'. He was right and an earlier reading here was wrong: the rows carry two RECEIPTS, not one receipt for two animals, and each row's own description says so. NOT TO BE RECONSIDERED - collapsing the pair into one bill was offered, with the measurement that a bill record holds no invoice-number field at all (billArgs in src/lib/bills/import-bill.ts sends supplier, location, the date columns, amount, vat and note, and nothing else), and he refused it because the two invoices are for different residents. WHAT STOPS IT TODAY: the sheet numbers the second invoice 824.2, and readLinesSidecar (scripts/lib/bills-load.mjs:54) refuses a row id that is not a whole number, and refuses one past the end of the import file - the id is a POSITION in that file, not a label, so his first suggestion of mapping 824.2 to a free number such as 2842 cannot work on its own: no such row exists and no bill would be created for the lines to hang on. The import file holds 1133 data rows, so ids run 2 to 1134 and the thirteen appended rows take 1135 to 1147. THE MAPPING IS STILL HIS IDEA AND STILL RIGHT, one layer down: apply it where the sheet becomes the loader's lines file, so the sheet keeps .2 and not one of the 51 cells is retyped. SPLIT THE AMOUNT TOO, and this is the part he was ready to accept and does not have to: each half's own total is already in the sheet as the sum of its own lines, and on eleven of the thirteen the two halves add to the row's total exactly. Give each row its own half. If instead the original keeps the combined figure, every original shows its full total with only half its lines against it and the rest pushed into Unallocated while the new bill records that money a second time - the eleven would overstate what the shelter spent, and the figure is in the .local file. The thirteen rows, their new ids, each half's total and the sheet rows for each are in .local/bills-two-invoice-rows-FINANCIAL-DATA.txt (and the wider read of the workbook in .local/bills-sheet-rows-to-fix-FINANCIAL-DATA.txt); they are kept out of here because this repository is public."
-  },
-  {
-   "id": "t57",
-   "text": "Fold each of the twelve deposit rows into the bill the deposit actually paid, before the production load - a deposit is a PAYMENT, not a cost of its own",
-   "state": "buildable",
-   "since": "2026-12-20",
-   "detail": "**ASKED FOR BY LUTAN, 2026-12-20, after he questioned one bill and found the shape himself:** *\"right now all the line items for this visit add up to 14K so it is overstating the payment amount but is stating the line item cost of the visit including the deposit\"*. **THE RULE HE SETTLED:** the line items are the COST of the visit; the deposit is a PAYMENT against that cost and bought nothing of its own, so it does not deserve a row. The visit is ONE row at its full cost, paid by TWO payments, and the system already holds that - a payment slip is an `attachments` row with `purpose = 'payment_slip'` (0542, 0546) and nothing limits a bill to one. **TWO PAIRS PROVEN BY ARITHMETIC, EACH TO THE BAHT:** a 10,000 deposit the day before a 1,395 discharge whose description states a grand total of 11,395; and a 1,500 deposit eight days before a 12,942 discharge stating 14,442. **WHAT MUST NOT HAPPEN IS HALF OF IT** - raising the discharge row to the full cost while leaving the deposit row in place overstates the cost by the deposit. The two edits are ONE edit. **DO NOT PAIR THEM BY AMOUNT:** pair on the animal and the case or admission number the descriptions carry (`CM-6497-08`, `AN 409/69`, `DE69040020`), then CHECK the arithmetic - a deposit that does not close the gap exactly has not been understood and goes to him, not into a guess. **SEVERAL CANNOT BE FOLDED AT ALL AND THE SPREADSHEET ALREADY SAYS SO:** rows reading *\"a deposit, not a final charge\"* and *\"NOT matched to an invoice\"* (four animals) have no known final bill, so they stay as their own row until one is found - that is the rule, not an exception to it. **ONE ROW HAS THE OPPOSITE FAULT AND IS FIXED THE OTHER WAY:** a cabinet recorded as a single 2,500 row describing *\"deposit 1,000, balance 1,500\"* was two payments with two slips, and a single row can never be matched to either, so it splits into two rows. **WHY IT IS BEFORE THE LOAD, LIKE t55:** of 1,133 rows only four state a grand total differing from their own amount and two are these deposits, so the whole job is small - but a row whose split lines sum to 14,442 while its amount says 12,942 is internally inconsistent, and `scripts/check-bills-sheet.mjs` exists to find exactly that. **NOT YET MEASURED:** whether `load-bills.mjs` reconciles the lines file against the row's amount or simply takes both - establish that before deciding how loudly this blocks t29."
-  },
-  {
-   "id": "t43",
-   "text": "The review sheet folds every quarantined and no-name map entry into one supplier row with no name",
-   "since": "2026-12-14",
-   "done": "2026-12-14",
-   "detail": "Found by bills-fix-tally 2026-12-14: supplierBills() passes map entries with a disposition but no supplier name, so reviewSheets() groups them all under one nameless supplier (229 bills, many texts on the real file). The tally now skips it; the review.xlsx Suppliers sheet still shows the blank row. Leave them out of supplierBills, or label the row by disposition."
   },
   {
    "id": "t42",
@@ -1319,14 +1326,6 @@
    "state": "person",
    "since": "2026-12-11",
    "detail": "MOVED HERE FROM #bbase 2026-12-11. It sat on the base-data item, where it was the first open task and so made that whole item read as blocked, while the work that actually needs the photographs is on THIS item - joining each image to its row by date, supplier and bill number. Lutan said 2026-12-11 'I'll ask again for access to the drive', so it is with whoever grants it rather than with him. The agreed filename format is YYMMDD-Supplier Name-bill number, which is his SPECIFICATION for how they are to be stored, not an observation of how they are stored today - nobody has seen the Drive. Do not plan the join around it until the Drive has been looked at. #bldat.t5 ASKED THE SAME QUESTION AND WAS FOLDED IN HERE ON 2026-12-17 - whether the files on that Drive actually follow YYMMDD-Supplier Name-bill number. They are one wait: nobody can answer it until somebody can see the Drive, and the answer is needed by t19's join, which is on this item. The reasoning about what stays designable either way - the date matching both date columns, Gregorian told from Thai BE by value, the supplier matching the map's spellings, the bill number as the tiebreak for the 117 repeated date-and-location pairs - is on that ticked task and is still worth reading before building the join. MOVED DOWN 2026-12-17 to sit with t42, the other task that cannot start until somebody can see that Drive. It was the item's first open task, so the whole importer read `person` while seven buildable tasks needed nothing from the photographs. t19 moved with it because it depends on it."
-  },
-  {
-   "id": "t19",
-   "text": "Join each image to its row by DATE, SUPPLIER AND BILL NUMBER - not by amount; the filename carries no amount",
-   "state": "buildable",
-   "since": "2026-12-10",
-   "blockedBy": "blimp.t18",
-   "detail": " CORRECTED 2026-12-11: this read 'by date and amount', which predates #bldat settling the filename shape as YYMMDD-Supplier Name-bill number. THE AMOUNT IS NOT IN THE FILENAME AT ALL, so a join on it cannot work; the three parts that are there are the date, the supplier and the bill number, and the bill number is the part that matters because 117 date-and-supplier groups repeat. Also needs the Drive access #bbase is chasing - nobody has been able to look at the folder, so whether the files really follow that convention is still unknown (#bldat). THE SAME PROBLEM WAS ALSO FILED SEPARATELY AND IS FOLDED IN HERE, 2026-12-11: 'NOT ONE of the 1,133 rows carries a photo_filename, so the upload would create 1,133 bills with no photograph attached.' That was the statement of the problem and this is the work that answers it - two tasks for one job, which is what made these items read longer than they are."
   },
   {
    "id": "t47",
@@ -1363,11 +1362,19 @@
    "done": "2026-12-15"
   },
   {
+   "id": "t19",
+   "text": "Join each image to its row by DATE, SUPPLIER AND BILL NUMBER - not by amount; the filename carries no amount",
+   "state": "buildable",
+   "since": "2026-12-10",
+   "blockedBy": "blimp.t18",
+   "detail": " CORRECTED 2026-12-11: this read 'by date and amount', which predates #bldat settling the filename shape as YYMMDD-Supplier Name-bill number. THE AMOUNT IS NOT IN THE FILENAME AT ALL, so a join on it cannot work; the three parts that are there are the date, the supplier and the bill number, and the bill number is the part that matters because 117 date-and-supplier groups repeat. Also needs the Drive access #bbase is chasing - nobody has been able to look at the folder, so whether the files really follow that convention is still unknown (#bldat). THE SAME PROBLEM WAS ALSO FILED SEPARATELY AND IS FOLDED IN HERE, 2026-12-11: 'NOT ONE of the 1,133 rows carries a photo_filename, so the upload would create 1,133 bills with no photograph attached.' That was the statement of the problem and this is the work that answers it - two tasks for one job, which is what made these items read longer than they are."
+  },
+  {
    "id": "t52",
    "text": "Build the real ingredient map and run the delivery reading against a shelter that holds those ingredients; report delivered / ambiguous / no-ingredient by category before any load (the t49 reader is built, dev held none of the ingredients, so the real count is unmeasured)",
    "state": "lutan",
    "since": "2026-12-15",
-   "detail": "Needs his hands: create the ingredient list on the target shelter, and the private alias,ingredient map in .local/. Then a dry run: node scripts/load-bills.mjs <file> --suppliers <map> --added-by <id> --ingredients <map>. t49 loaded nothing into UAT or production."
+   "detail": "Needs his hands: create the ingredient list on the target shelter, and the private alias,ingredient map in .local/. Then a dry run: node scripts/load-bills.mjs <file> --suppliers <map> --added-by <id> --ingredients <map>. t49 loaded nothing into UAT or production. **PARTLY ANSWERED BY HIM, 2026-12-20:** *\"Most deliveries of food are already identified.\"* So the identification this task treats as unmeasured has largely been done in his own workbook, and the job here is narrower than it reads: carry what he has already marked into the ingredient map rather than deriving it. Ask him which column holds it before building anything."
   },
   {
    "id": "t39",
@@ -1389,7 +1396,7 @@
    "text": "Lutan reviews the shape of the bills before any production load - either on uat.lannacare.org (Bills) or from the spreadsheet of all 977 read out of UAT on 2026-12-12 (Desktop, UAT-bills-for-review-FINANCIAL-DATA.xlsx: one row per bill with type split into parent and leaf, plus a by-type sheet)",
    "state": "lutan",
    "since": "2026-12-12",
-   "detail": "MOVED 2026-12-17 to sit immediately before t29, the production load it gates - which is what it says it gates. It was second in the list, so clearing t18 would have left the item reading `lutan` instead. IN PROGRESS, HIS OWN REPORT 2026-12-17: 'I'm one quarter of the way through pass 2 of 3.' So he is reviewing from the SPREADSHEET on his Desktop, not on uat.lannacare.org - which is just as well, because UAT was mirrored from production on 2026-12-16 and no longer holds the 977 (#uatrf.t12). DO NOT send him to UAT for this review, and do not offer to re-export the spreadsheet mid-pass: he is working through the copy he has. Three passes is his own shape for it, not ours."
+   "detail": "MOVED 2026-12-17 to sit immediately before t29, the production load it gates - which is what it says it gates. It was second in the list, so clearing t18 would have left the item reading `lutan` instead. IN PROGRESS, HIS OWN REPORT 2026-12-17: 'I'm one quarter of the way through pass 2 of 3.' So he is reviewing from the SPREADSHEET on his Desktop, not on uat.lannacare.org - which is just as well, because UAT was mirrored from production on 2026-12-16 and no longer holds the 977 (#uatrf.t12). DO NOT send him to UAT for this review, and do not offer to re-export the spreadsheet mid-pass: he is working through the copy he has. Three passes is his own shape for it, not ours. **HIS OWN ACCOUNT OF WHAT IS LEFT, 2026-12-20, AND IT IS FAR MORE THAN A REVIEW:** *\"I have 109 bills to still split and add value to lines, then have line item descriptions to fix and then vet appointment / resident ids to add. Most deliveries of food are already identified.\"* So this task's wording - *reviews the shape of the bills* - understates it: what he is doing is completing the source data, in four passes, and the load waits on all four. **109 bills still to split and price** is the figure to plan from, not the three-pass review this task was written around. The animal ids in his fourth pass are what the load turns into vet visits, so t58's warning about where they are typed applies to this work directly."
   },
   {
    "id": "t29",
