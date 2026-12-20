@@ -297,9 +297,8 @@
   {
    "id": "t15",
    "text": "Measure the bigger picture model already on this PC (qwen3-vl:30b) on the same 13 real documents, on a quiet PC: the only part of a purchase that could fix the wrong answers, and not tested yet",
-   "state": "buildable",
-   "since": "2026-12-20",
-   "detail": "From PR #2568. Both small models got supplier names and long invoice numbers wrong on receipts. The files, answers and runner are in place; the scorer is scripts/extraction-eval/run.mjs. Useful before t10."
+   "done": "2026-12-20",
+   "detail": "Measured 2026-12-20, 21:32 to 22:21, no build beside it, same 13 documents and scorer, 82 fields: qwen3-vl:30b 66 right, 11 wrong and not caught, 5 wrong and caught; the two small models 68 right, 7 not caught each. It fixed nothing that mattered: suppliers 3 of 7 (small: 4 and 6), invoice numbers 3 of 7 (2 and 4), and it got 2 of 30 lab numbers wrong where both small models had all 30. Receipt dates and totals 7 of 7. 221 s a page on this CPU (187 a lab report, 250 a receipt), a little quicker than the small ones (260 and 240); it needs about 20 GB and left as little as 0.4 GB free. Thirteen documents and unconfirmed true answers (t16): enough to say no improvement was seen, not to rank the models."
   },
   {
    "id": "t7",
@@ -322,9 +321,9 @@
    "id": "t10",
    "state": "decision",
    "by": "lutan",
-   "text": "Decide whether to buy a model machine, once the vision model and the measurements above are in",
+   "text": "Decide whether to buy a model machine: the bigger model has now been tested and did not read better, so the only measured gain is speed",
    "since": "2026-12-10",
-   "detail": "Measured 2026-12-21 (docs/decisions/2026-12-20-real-documents-scored.md): on 13 real documents both vision models read dates and lab numbers well but still get a panel list, supplier names and long invoice numbers wrong, so a person confirms those. The failures are wrong answers, not slowness, so a faster box does not fix them; it only turns 4 to 5 minutes a page into less, and whether a bigger model would help was not tested."
+   "detail": "RECOMMENDED: (a) do not buy yet, RECOMMENDED: the wrong answers are in supplier names and invoice numbers, which remembered names (#lrnnm) and a person checking address and hardware does not; or (b) buy for speed alone, if people will wait at a screen for a page to be read. Measured 2026-12-20, 21:32 to 22:21, no build beside it, same 13 documents and scorer, 82 fields: qwen3-vl:30b 66 right, 11 wrong and not caught, 5 wrong and caught; the two small models 68 right, 7 not caught each. It fixed nothing that mattered: suppliers 3 of 7 (small: 4 and 6), invoice numbers 3 of 7 (2 and 4), and it got 2 of 30 lab numbers wrong where both small models had all 30. Receipt dates and totals 7 of 7. 221 s a page on this CPU (187 a lab report, 250 a receipt), a little quicker than the small ones (260 and 240); it needs about 20 GB and left as little as 0.4 GB free. Thirteen documents and unconfirmed true answers (t16): enough to say no improvement was seen, not to rank the models. NOT KNOWN: how fast any particular machine would be (nothing was timed on a graphics card), or whether a larger model than 30b, which this PC cannot hold, would do better. Evidence for the small models: docs/decisions/2026-12-20-real-documents-scored.md."
   },
   {
    "id": "t11",
