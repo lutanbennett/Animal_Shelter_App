@@ -7359,7 +7359,7 @@ const en = {
     intro: "Everything in the shelter that is waiting for a person. A padlock means your cards do not open that list, but you can still see how many are waiting.",
     tiles: {"photos":"Photos to approve","website":"Website changes","text":"Public text","medical":"Medical documents","bills":"Bills","billsNoSupplier":"Bills without a supplier","filesHeld":"Files held for Drive","uploadsStaged":"Uploads not yet filed","receipts":"Receipts not on Drive","adoptionNews":"News from the website","awaiting":"Awaiting a document","translations":"Translations"},
     parts: {"photos.residents":"Resident photos","photos.who":"Who's in the photo","photos.events":"Event photos","photos.projects":"Project photos","website.drafts":"Website changes to approve","text.review":"Public text to approve","medical.triage":"Medical emails","bills.review":"Bills to check","bills.slips":"Payment slips waiting for a bill","bills.no_supplier":"Bills with no supplier","files.held":"Files held until Google Drive is back","uploads.staged":"Uploaded documents not yet filed","receipts.not_on_drive":"Receipts not yet saved to Drive","adoption.news":"Updates from the website","documents.awaiting":"Awaiting a document","translations.missing":"Missing","translations.proposed":"Proposed","translations.stale":"Out of date"},
-    waiting: (n: number) => "waiting",
+    waiting: "waiting",
     zero: "Nothing waiting",
     couldNotCount: "Couldn't count. Try again.",
     retry: "Try again",

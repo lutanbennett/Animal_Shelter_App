@@ -7152,7 +7152,7 @@ const th: Dictionary = {
     intro: "ทุกอย่างในศูนย์พักพิงที่กำลังรอให้คนดำเนินการ รูปแม่กุญแจหมายถึงบัตรสิทธิ์ของคุณเปิดรายการนั้นไม่ได้ แต่ยังเห็นจำนวนที่รออยู่",
     tiles: {"photos":"รูปที่รออนุมัติ","website":"การเปลี่ยนแปลงเว็บไซต์","text":"ข้อความสาธารณะ","medical":"เอกสารการแพทย์","bills":"บิล","billsNoSupplier":"บิลที่ยังไม่ระบุผู้ขาย","filesHeld":"ไฟล์ที่พักไว้รอ Drive","uploadsStaged":"เอกสารที่ยังไม่ได้บันทึกเข้าระเบียน","receipts":"ใบเสร็จที่ยังไม่อยู่ใน Drive","adoptionNews":"ข่าวจากเว็บไซต์","awaiting":"รอเอกสาร","translations":"คำแปล"},
     parts: {"photos.residents":"รูปผู้พักอาศัย","photos.who":"ใครอยู่ในรูป","photos.events":"รูปกิจกรรม","photos.projects":"รูปโครงการ","website.drafts":"การเปลี่ยนแปลงเว็บไซต์ที่รออนุมัติ","text.review":"ข้อความสาธารณะที่รออนุมัติ","medical.triage":"อีเมลการแพทย์","bills.review":"บิลที่รอตรวจ","bills.slips":"สลิปการชำระเงินที่รอบิล","bills.no_supplier":"บิลที่ยังไม่ระบุผู้ขาย","files.held":"ไฟล์ที่พักไว้จนกว่า Google Drive จะกลับมาใช้ได้","uploads.staged":"เอกสารที่อัปโหลดแล้วแต่ยังไม่ได้บันทึกเข้าระเบียน","receipts.not_on_drive":"ใบเสร็จที่ยังไม่ได้บันทึกลง Drive","adoption.news":"ข่าวจากเว็บไซต์","documents.awaiting":"รอเอกสาร","translations.missing":"ยังไม่มี","translations.proposed":"มีข้อเสนอ","translations.stale":"ล้าสมัย"},
-    waiting: (n: number) => "รอ",
+    waiting: "รอ",
     zero: "ไม่มีรายการที่รอ",
     couldNotCount: "นับไม่ได้ ลองใหม่อีกครั้ง",
     retry: "ลองใหม่",

@@ -30,7 +30,7 @@ export function ReviewTile({ name, parts, r }: { name: string; parts: TilePart[]
                 ) : n === 0 ? (
                   <span className="text-sm text-muted">{r.zero}</span>
                 ) : (
-                  <span className="text-sm text-foreground"><span className="text-2xl font-semibold">{n}</span> {r.waiting(n)}</span>
+                  <span className="text-sm text-foreground"><span className="text-2xl font-semibold">{n}</span> {r.waiting}</span>
                 )}
                 {!p.open && p.href !== null && <Lock aria-hidden="true" className="h-4 w-4 text-muted" />}
               </span>
