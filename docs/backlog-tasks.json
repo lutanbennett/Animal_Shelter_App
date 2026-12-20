@@ -293,9 +293,8 @@
   },
   {
    "id": "t5",
-   "state": "buildable",
    "text": "Quiet PC, one at a time: the date-only measurement, run.mjs --mode copied",
-   "since": "2026-12-10"
+   "done": "2026-12-21"
   },
   {
    "id": "t6",
@@ -305,9 +304,8 @@
   },
   {
    "id": "t7",
-   "state": "buildable",
    "text": "Quiet PC: score real documents, none of which has been read",
-   "since": "2026-12-10"
+   "done": "2026-12-21"
   },
   {
    "id": "t9",
@@ -319,8 +317,8 @@
    "state": "decision",
    "by": "lutan",
    "text": "Decide whether to buy a model machine, once the vision model and the measurements above are in",
-   "blockedBy": "z04wr.t7",
-   "since": "2026-12-10"
+   "since": "2026-12-10",
+   "detail": "Measured 2026-12-21 (docs/decisions/2026-12-20-real-documents-scored.md): on 13 real documents both vision models read dates and lab numbers well but still get a panel list, supplier names and long invoice numbers wrong, so a person confirms those. The failures are wrong answers, not slowness, so a faster box does not fix them; it only turns 4 to 5 minutes a page into less, and whether a bigger model would help was not tested."
   },
   {
    "id": "t11",
