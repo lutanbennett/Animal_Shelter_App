@@ -313,6 +313,20 @@
    "done": "2026-12-20"
   },
   {
+   "id": "t15",
+   "text": "Measure the bigger picture model already on this PC (qwen3-vl:30b) on the same 13 real documents, on a quiet PC: the only part of a purchase that could fix the wrong answers, and not tested yet",
+   "state": "buildable",
+   "since": "2026-12-20",
+   "detail": "From PR #2568. Both small models got supplier names and long invoice numbers wrong on receipts. The files, answers and runner are in place; the scorer is scripts/extraction-eval/run.mjs. Useful before t10."
+  },
+  {
+   "id": "t16",
+   "text": "Check the true answers for the 13 real documents against the papers themselves",
+   "state": "lutan",
+   "since": "2026-12-20",
+   "detail": "From PR #2568. The answers were read by Claude, not by a person, and nothing the shelter recorded matched the files. They are in .local/extraction-real-PERSONAL-DATA in the main checkout. One receipt shows two possible totals."
+  },
+  {
    "id": "t10",
    "state": "decision",
    "by": "lutan",
