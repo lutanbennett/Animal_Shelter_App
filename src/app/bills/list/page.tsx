@@ -8,6 +8,8 @@ import { payerKey, payerOfColumns } from "@/lib/bills/payer";
 import { driveImageUrl } from "@/lib/google/drive-client";
 import { loadBillFormOptions } from "@/lib/bills/form-options";
 import { loadBillPhotos } from "@/lib/bills/photos";
+import { heldPagesByBill } from "@/lib/bills/held-pages";
+import { photoStorage } from "@/lib/google/photo-storage";
 import { BillPhotosSection, type BillPhoto } from "@/components/BillPhotosSection";
 import { BillForm } from "./BillForm";
 import { BillActions } from "./BillActions";
@@ -153,12 +155,9 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
       photoError = e instanceof Error ? e.message : String(e);
     }
   }
-  // Photos kept while Drive is disconnected (0586): asked only for a bill with no photo yet, and for the first 40 of those.
-  const heldOn = new Map<string, number>();
-  await Promise.all(bills.filter((x) => !photos.has(x.id)).slice(0, 40).map(async (x) => {
-    const { data: n } = await supabase.rpc("record_files_waiting", { p_owner_type: "bill", p_owner_id: x.id });
-    if (typeof n === "number" && n > 0) heldOn.set(x.id, n);
-  }));
+  // Pages kept while Drive is disconnected (0586), on every bill drawn, those with pages already included (#nodoc t52). Not asked at all while storage works.
+  const { usable: storageUsable } = await photoStorage();
+  const heldOn = await heldPagesByBill(bills.map((x) => x.id), storageUsable, async (id) => (await supabase.rpc("record_files_waiting", { p_owner_type: "bill", p_owner_id: id })).data as number | null);
   const pagesText = (x: Bill) =>
     x.is_closing_entry
       ? t.management.expenses.closingEntry
