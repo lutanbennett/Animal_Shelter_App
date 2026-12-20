@@ -379,6 +379,15 @@ export const ENTRIES = {
       expect: "The status changes each time, and the completed job comes back with Undo.",
     },
   ],
+  "waiting-graph": [
+    {
+      activity: "See how much is waiting over the last month",
+      device: "both",
+      naRest: true,
+      do: "Open Settings, then System status, and look under Waiting over time.",
+      expect: "A small graph with how many are waiting now, an arrow with More waiting, Less waiting or No change, and a percentage over how many days. With fewer than two days it says Not enough days yet and shows no arrow.",
+    },
+  ],
   "my-access-requests": [
     {
       activity: "See the access-requests task on My tasks",

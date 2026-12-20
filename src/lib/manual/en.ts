@@ -1707,7 +1707,7 @@ const manual: Manual = {
         {
           id: "waiting-graph",
           title: "Waiting over time",
-          opensRoute: "/admin/status",
+          adminOnly: true,
           path: "Settings → System status → Waiting over time",
           intro:
             "A small graph of how much has been waiting in the shelter over the last month, with an arrow and a percentage. It is for Admin, and it adds up the same lists that What is waiting shows.",
