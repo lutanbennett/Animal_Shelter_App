@@ -4,8 +4,9 @@ For Lutan. Plain steps, in order. Nothing here costs money, and nothing you type
 leaves your own machine. **Do not start until you have time for a big download
 (several gigabytes).**
 
-The model runs on hardware you own. Renting a cloud computer, using a hosted
-open model, and using Claude's service are all ruled out.
+The model runs on hardware you own. Renting a cloud computer and using Claude's service are ruled out.
+
+**SUPERSEDED 2026-12-20 for the interim: a hosted open model is now allowed, in one form only.** Lutan, 2026-12-20: *"Yes go with the cloudflare solution as an interim"*, because a machine of our own is not affordable now. The assistant may use Cloudflare's free Workers AI (`@cf/zai-org/glm-4.7-flash`) until there is a machine. **It moves back to a machine of our own by changing settings only** (the Ollama lines in `.env.example`), and the hosted choice is dropped when the machine is bought, or if the account ever has to go on a paid Workers plan (a call beyond the free day is then charged, which is the one thing it must never be). What is sent, the key, and the limits: `docs/decisions/2026-12-20-assistant-on-cloudflare.md`.
 
 ## What you are setting up
 

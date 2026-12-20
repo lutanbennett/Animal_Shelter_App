@@ -127,8 +127,8 @@ test("no model means not_configured; createLlm wires the provider names and read
   }
 });
 
-test("Cloudflare's used-up reply (429, code 4006) is allowance_used; a plain 429 is not", async () => {
-  const cf = { success: false, errors: [{ code: 4006, message: "you have used up your daily free allocation of 10,000 neurons. Please upgrade to Cloudflare's Workers Paid plan" }] };
+test("Cloudflare's used-up reply (429, code 3036) is allowance_used; a plain 429 is not", async () => {
+  const cf = { success: false, errors: [{ code: 3036, message: "you have used up your daily free allocation of 10,000 neurons. Please upgrade to Cloudflare's Workers Paid plan" }] };
   await rejectsKind(make(fakeFetch(429, cf)).complete(ask), "allowance_used");
   await rejectsKind(make(fakeFetch(429, { error: "slow down" })).complete(ask), "rate_limited");
 });

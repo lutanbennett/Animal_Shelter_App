@@ -211,6 +211,12 @@
    "text": "Parked 2026-12-10 behind #z04wr: measure once, on whatever machine is settled there, using Lutan's own sentences so the figures compare with the 2026-12-08 reading",
    "since": "2026-12-10",
    "blockedBy": "z04wr.t11"
+  },
+  {
+   "id": "t3",
+   "state": "parked",
+   "since": "2026-12-20",
+   "text": "2026-12-20: the interim Cloudflare model answers in 1-4 s a step with only 3 of about 24 steps past 20 s (see z04wr.t19), so the cap question is settled by measurement on that service; the death-from-a-vaccination case is closed in code (a death needs a sentence that says so)"
   }
  ],
  "fchat": [
@@ -218,7 +224,7 @@
    "id": "t1",
    "state": "event",
    "text": "Wait for the interim model on Cloudflare (#z04wr t19) to answer in the live app",
-   "blockedBy": "z04wr.t19",
+   "blockedBy": "z04wr.t21",
    "since": "2026-12-10"
   },
   {
@@ -371,10 +377,24 @@
   },
   {
    "id": "t19",
-   "state": "stream",
-   "since": "2026-12-20",
    "text": "Interim: the assistant answers through Cloudflares free Workers AI, with thinking, until there is a machine of our own",
-   "detail": "LUTAN, 2026-12-20: \"Yes go with the cloudflare solution as an interim\". This replaces, for the interim, the rule in docs/self-hosted-model-runbook.md that a hosted open model is ruled out. Read from Cloudflares own pages 2026-12-20: 10,000 neurons a day free, reset 00:00 UTC; on the free plan a call beyond that FAILS and is not charged, on the paid plan it is charged; inputs are not used for training and not kept after the reply. The app already speaks the shape their service offers (/ai/v1/chat/completions with a key), so it is mostly settings. First candidate @cf/zai-org/glm-4.7-flash: tools and thinking, 5,500 neurons per million tokens in and 36,400 out. Worked out, not measured: about 90 sentences a day with thinking. Branch claude/assistant-on-cloudflare."
+   "done": "2026-12-20",
+   "detail": "DONE 2026-12-20, claude/assistant-on-cloudflare. Proof: glm-4.7-flash through wrangler dev, real interpretSentence, 12 sentences (6 Thai): 11 right, 1-4 s a step, about 55 neurons a sentence. The miss was Panda had rabies today read as a death; thinking did not change it, so a death is now never drafted unless the sentence says so. Used-up day is Cloudflare error 3036 (HTTP 429). Own limit ASSISTANT_LLM_DAILY_NEURONS. Record: docs/decisions/2026-12-20-assistant-on-cloudflare.md"
+  },
+  {
+   "id": "t20",
+   "state": "lutan",
+   "since": "2026-12-20",
+   "text": "Make the Cloudflare key for the assistant and put it in place",
+   "detail": "Hands only. 1) Cloudflare dashboard, Workers & Pages, Plans: confirm it says Free (the assistant must never be charged; do not move to Paid). 2) Dashboard, Workers AI, Use REST API: copy the Account ID. 3) Same page, Create a Workers AI API Token (prefilled Workers AI Read and Edit), name it assistant-workers-ai, Create, Copy once. 4) Put it in the Pi values file and the Worker secrets as ASSISTANT_LLM_API_KEY, plus ASSISTANT_LLM_BASE_URL=https://api.cloudflare.com/client/v4/accounts/<account id>/ai/v1, ASSISTANT_LLM_MODEL=@cf/zai-org/glm-4.7-flash, ASSISTANT_LLM_DAILY_NEURONS=6000 (scripts/lib/runtime-config.mjs lists them; deploy.mjs --env test first). Never the deploy key; never in chat or a commit."
+  },
+  {
+   "id": "t21",
+   "state": "buildable",
+   "since": "2026-12-20",
+   "blockedBy": "z04wr.t20",
+   "text": "Switch the assistant on through Cloudflare and prove it in the live app",
+   "detail": "After the key exists: deploy to test, then production (his deploy). Prove one sentence in English and one in Thai in the live app, and that the used-up message shows when the limit is reached (lower ASSISTANT_LLM_DAILY_NEURONS to 1 to see it, never use the real allowance). Also: add the release note (true only now), and a line in /privacy and the manual, English and Thai, saying the sentence and the rows a lookup returns go to Cloudflare. Not proven yet: the /ai/v1/chat/completions address itself, which needs the key."
   }
  ],
  "wsadd": [

@@ -171,8 +171,8 @@ export function createOpenAiAdapter(opts: OpenAiAdapterOptions): LlmAdapter {
           /* no body */
         }
         if (res.status === 401 || res.status === 403) throw new LlmError("auth", "The model server refused the key.", res.status);
-        // Cloudflare: HTTP 429, code 4006, "you have used up your daily free allocation of 10,000 neurons".
-        if (res.status === 429 && /4006|allocation|neurons|daily/i.test(detail)) {
+        // Cloudflare: HTTP 429, code 3036, "you have used up your daily free allocation of 10,000 neurons".
+        if (res.status === 429 && /3036|allocation|neurons|daily/i.test(detail)) {
           throw new LlmError("allowance_used", "The model service says today's free allowance is used up.", 429);
         }
         if (res.status === 429) throw new LlmError("rate_limited", "The model server is busy.", 429);

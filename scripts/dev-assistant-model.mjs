@@ -112,6 +112,11 @@ export function serve(port) {
     let raw = "";
     req.on("data", (c) => (raw += c));
     req.on("end", () => {
+      // STAND_IN_USED_UP=1: answer as Cloudflare does when the free day is used up (error 3036, HTTP 429).
+      if (process.env.STAND_IN_USED_UP) {
+        res.writeHead(429, { "content-type": "application/json" }).end(JSON.stringify({ success: false, errors: [{ code: 3036, message: "You have used up your daily free allocation of 10,000 neurons. Please upgrade to Cloudflare's Workers Paid plan if you would like to continue usage." }] }));
+        return;
+      }
       let out;
       try { out = reply(JSON.parse(raw)); } catch { res.writeHead(400).end("bad json"); return; }
       res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify(out));
