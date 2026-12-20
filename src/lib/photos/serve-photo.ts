@@ -5,6 +5,7 @@ import { getDriveClient, getPlatformDriveClient, type DriveIdentity } from "@/li
 import { PHOTO_WIDTHS, type PhotoWidth } from "@/lib/google/drive-client";
 import { readCachedPhoto, writeCachedPhoto } from "@/lib/photo-cache";
 import { readMirroredFile, resizeMirrored } from "@/lib/mirror-read";
+import { driveFileAccess } from "@/lib/photos/drive-access";
 
 /**
  * Image proxy for Drive-backed photos. Fetches a file once via the
@@ -22,7 +23,7 @@ import { readMirroredFile, resizeMirrored } from "@/lib/mirror-read";
  *  - Any other file — blood-test and procedure attachments, a resident's
  *    non-profile photos, maintenance photos, unpublished project photos,
  *    Friend logos, medication label photos and memes — only to a caller whose own session can select the row
- *    that holds it (`canSeeInternalFile`), so RLS decides: signed out, an
+ *    that holds it (`driveFileAccess`), so RLS decides: signed out, an
  *    archived login and a role with no app access all see nothing, and a
  *    doctor is refused a maintenance photo as the maintenance pages refuse
  *    them. It is never cached anywhere: `private, no-store`.
@@ -78,21 +79,6 @@ function getEdgeCache(): Cache | null {
   return c && "default" in c ? (c as unknown as { default: Cache }).default : null;
 }
 
-type Supabase = Awaited<ReturnType<typeof createClient>>;
-
-/**
- * Whether the caller's session can read a row that holds this file: the
- * non-public half of is_known_drive_file (0076), asked as the caller rather
- * than as the definer, in one call (can_see_drive_file, 0193) where it used
- * to be seven selects. A new table that carries a Drive id is added to that
- * function, and nowhere here. site_content(_photos) are left out because
- * anyone may read them, so is_public_drive_file has already said yes to theirs.
- * Any error is "no", as it is for is_public_drive_file.
- */
-async function canSeeInternalFile(supabase: Supabase, fileId: string) {
-  const { data, error } = await supabase.rpc("can_see_drive_file", { p_drive_file_id: fileId });
-  return !error && data === true;
-}
 
 /**
  * Only raster images and PDFs are shown in the browser; anything else Drive
@@ -149,19 +135,9 @@ export async function servePhoto(
   }
 
   const supabase = await createClient();
-  const { data: isPublic, error: publicError } = await supabase.rpc(
-    "is_public_drive_file",
-    { p_drive_file_id: fileId },
-  );
-  if (publicError) return await notFound();
-
-  const isPublicFile = isPublic === true;
-
-  if (!isPublicFile) {
-    if (!(await canSeeInternalFile(supabase, fileId))) {
-      return await notFound();
-    }
-  }
+  const found = await driveFileAccess(supabase, fileId);
+  if (found.error || found.access === "none") return await notFound();
+  const isPublicFile = found.access === "public";
 
   const publicHeaders = (seconds: number) =>
     `public, max-age=${seconds}, s-maxage=${seconds}, immutable`;
