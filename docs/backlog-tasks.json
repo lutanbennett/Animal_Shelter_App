@@ -2530,6 +2530,13 @@
    "text": "Drive an emailed payment slip on dev: send one in with \"slip\" in the subject, and read it back in the Bills inbox marked as a slip",
    "detail": "Built in #2518 and covered by a unit test only; the stream did not post a real email to the route. No screen change is expected.",
    "done": "2026-12-19"
+  },
+  {
+   "id": "t18",
+   "text": "When two payment slips compete for one bill, name the other slip beside the warning, not only the bills",
+   "state": "buildable",
+   "since": "2026-12-20",
+   "detail": "Left by PR #2573 (slip-match), recorded in its test plan as a low, accepted defect."
   }
  ],
  "upsgp": [
