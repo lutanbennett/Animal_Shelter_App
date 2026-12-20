@@ -164,7 +164,7 @@ function writeCsv() {
   for (const img of images) {
     const r = raw.get(img.md5); const fd = fileDate(img.name);
     const p = r ? parseSlipText(r.text, { fileDate: fd }) : null;
-    const bank = bankOf(img.name); const year = (p?.date || fd).slice(0, 4) || "undated";
+    const bank = bankOf(img.name) !== "other" ? bankOf(img.name) : (p?.bankLayout && p.bankLayout !== "unknown" ? p.bankLayout : "other"); const year = (p?.date || fd).slice(0, 4) || "undated";
     const sk = p ? slipKind(p.payee || "", p.note || "") : null;
     const flags = p ? [...p.flags] : ["not read"];
     const row = { destination: "", kind: "", place: "", account: p?.payee ?? "", amount: p?.amount ?? "", date: p?.date || fd, covers_month: "", photo_filename: img.name, description: p?.note ?? "", invoice_number: "", bank, year, file_date: fd, printed_date: p?.printedDate ?? "", date_flag: p?.dateFlag ?? "", printed_time: p?.time ?? "", payee_raw: p?.payee ?? "", note_raw: p?.note ?? "", transaction_id: p?.reference ?? "", bank_reference_no: p?.bankRef ?? "", amount_raw: p?.amountRaw ?? "", amount_flag: p?.amountFlag ?? "", slip_kind: sk ?? "", seen_times: img.seen, read_by: "machine", needs_look: flags.join("; "), md5: img.md5 };
