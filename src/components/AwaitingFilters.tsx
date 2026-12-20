@@ -28,7 +28,7 @@ export function AwaitingFilters({ action, values, labels }: { action: string; va
         {labels.to}
         <DateInput name="to" defaultValue={values.to} className={field} />
       </label>
-      <label className="flex min-w-0 flex-1 flex-col gap-1 text-xs text-muted">
+      <label className="flex min-w-0 basis-full flex-col gap-1 text-xs text-muted sm:basis-48 sm:flex-1">
         {labels.search}
         <input type="search" name="q" defaultValue={values.q} placeholder={labels.searchHint} className={`${field} w-full`} />
       </label>

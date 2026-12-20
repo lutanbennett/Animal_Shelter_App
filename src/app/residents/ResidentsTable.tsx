@@ -331,16 +331,19 @@ export function ResidentsTable({
                   resident.current_status === "Deceased" ? "opacity-70" : ""
                 }`}
               >
-                <td className="hidden px-4 py-2 md:table-cell">
-                  <input
-                    type="checkbox"
-                    checked={selected.has(resident.resident_id)}
-                    onChange={() => toggle(resident.resident_id)}
-                    className="h-4 w-4 accent-primary"
-                    aria-label={t.residents.list.table.selectAriaLabel(
-                      fullName(resident),
-                    )}
-                  />
+                <td className="hidden p-0 md:table-cell">
+                  {/* The label is the tap area: 44 px square, and a label is left alone by the row click. */}
+                  <label className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center">
+                    <input
+                      type="checkbox"
+                      checked={selected.has(resident.resident_id)}
+                      onChange={() => toggle(resident.resident_id)}
+                      className="h-4 w-4 accent-primary"
+                      aria-label={t.residents.list.table.selectAriaLabel(
+                        fullName(resident),
+                      )}
+                    />
+                  </label>
                 </td>
                 <td className="hidden px-4 py-2 text-muted md:table-cell">
                   {resident.resident_code}

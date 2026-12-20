@@ -29,13 +29,13 @@ export function addLinkFor(perms: Permissions | null | undefined, row: AwaitingR
     case "bill_typed":
     case "bill_delivery":
     case "bill_maintenance":
-      return can(perms, "bills.correct") ? `/bills/list#bill-${row.record_id}` : null;
+      return can(perms, "bills.correct") && can(perms, "bills.all") ? `/bills/list?bill=${row.record_id}#bill-${row.record_id}` : null;
     case "blood_test":
-      return can(perms, "medical.blood_tests") && can(perms, "resident.record", "read") && row.resident_id ? `/residents/${row.resident_id}` : null;
+      return can(perms, "medical.blood_tests") && can(perms, "resident.record", "read") && row.resident_id ? `/residents/${row.resident_id}/blood-tests#blood-test-${row.record_id}` : null;
     case "clinic_visit":
       return can(perms, "medical.visits") ? `/clinic-visits/${row.record_id}` : null;
     case "resident_photo":
-      return can(perms, "photos.resident_add") && can(perms, "resident.record", "read") ? `/residents/${row.record_id}` : null;
+      return can(perms, "photos.resident_add") && can(perms, "resident.record", "read") ? `/residents/${row.record_id}/photos` : null;
   }
 }
 
