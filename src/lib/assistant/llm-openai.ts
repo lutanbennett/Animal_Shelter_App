@@ -41,6 +41,10 @@ export type OpenAiAdapterOptions = {
   /** Most local servers need none. Sent as a Bearer token when set. */
   apiKey?: string | undefined;
   timeoutMs?: number | string | undefined;
+  /** "none" (default, as ever), or low/medium/high to let a reasoning model think first. */
+  reasoningEffort?: string | undefined;
+  /** Output room per step; a thinking model needs more. Clamped by clampMaxTokens. */
+  maxTokens?: number | string | undefined;
   /** The transport. Tests pass a fake. */
   fetch?: typeof fetch;
 };
@@ -109,6 +113,10 @@ export function createOpenAiAdapter(opts: OpenAiAdapterOptions): LlmAdapter {
   const asked = Number(opts.timeoutMs);
   const timeoutMs = Number.isFinite(asked) && asked >= 1000 ? Math.floor(asked) : DEFAULT_OPENAI_TIMEOUT_MS;
   const doFetch = opts.fetch ?? fetch;
+  const effort = (opts.reasoningEffort ?? "").trim().toLowerCase();
+  const reasoningEffort = ["low", "medium", "high"].includes(effort) ? effort : "none";
+  const askedMax = Number(opts.maxTokens);
+  const defaultMax = Number.isFinite(askedMax) && askedMax >= 1 ? askedMax : undefined;
 
   return {
     provider: "openai-compatible",
@@ -116,9 +124,9 @@ export function createOpenAiAdapter(opts: OpenAiAdapterOptions): LlmAdapter {
     async complete(request: LlmRequest): Promise<LlmResponse> {
       const body = {
         model,
-        max_tokens: clampMaxTokens(request.maxTokens),
+        max_tokens: clampMaxTokens(request.maxTokens ?? defaultMax),
         stream: false,
-        reasoning_effort: "none",
+        reasoning_effort: reasoningEffort,
         messages: toWire(request.system, request.messages),
         ...(request.tools?.length
           ? {
@@ -163,6 +171,10 @@ export function createOpenAiAdapter(opts: OpenAiAdapterOptions): LlmAdapter {
           /* no body */
         }
         if (res.status === 401 || res.status === 403) throw new LlmError("auth", "The model server refused the key.", res.status);
+        // Cloudflare: HTTP 429, code 3036, "you have used up your daily free allocation of 10,000 neurons".
+        if (res.status === 429 && /3036|allocation|neurons|daily/i.test(detail)) {
+          throw new LlmError("allowance_used", "The model service says today's free allowance is used up.", 429);
+        }
         if (res.status === 429) throw new LlmError("rate_limited", "The model server is busy.", 429);
         if (res.status === 404) {
           throw new LlmError("bad_request", `The model server does not know "${model}" (or this address). Has it been pulled? ${detail}`.trim(), 404);

@@ -58,3 +58,11 @@ test("a configured timeout shortens a step and can never lengthen it", () => {
   // The default the adapter documents, which four of would be 720 s against a 100 s limit.
   assert.equal(stepTimeoutMs("180000"), MODEL_TIMEOUT_MS);
 });
+
+test("a used-up allowance is left alone until 00:00 UTC, not retried every sentence", () => {
+  const t = Date.parse("2026-12-20T15:00:00Z");
+  const wait = waitAfter(fail("error", { errorKind: "allowance_used" }), t);
+  assert.deepEqual(wait, { kind: "used_up", until: Date.parse("2026-12-21T00:00:00Z") });
+  assert.equal(mayAskModel(wait, t + 3600_000), false);
+  assert.equal(mayAskModel(wait, Date.parse("2026-12-21T00:00:00Z")), true);
+});

@@ -865,6 +865,14 @@
       "gates": "How long the assistant waits for a self-hosted model. Not who may use the assistant."
     },
     {
+      "name": "ASSISTANT_LLM_REASONING",
+      "gates": "Whether the assistant model thinks before it picks a tool. Not who may use the assistant."
+    },
+    {
+      "name": "ASSISTANT_LLM_MAX_TOKENS",
+      "gates": "How much the assistant model may write per step. Not who may use the assistant."
+    },
+    {
       "name": "ASSISTANT_LLM_API_KEY",
       "gates": "The optional credential for a self-hosted model server. Not who may use the assistant."
     },

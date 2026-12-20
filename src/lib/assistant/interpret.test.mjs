@@ -464,3 +464,16 @@ test("mentions: a sentence that names someone is never recorded without its card
   assert.ok(readyToRecord(weight, [], []));
   assert.equal(readyToRecord(weight, [], [U2]), false);
 });
+
+test("a death is never drafted from a sentence that does not say the animal died", async () => {
+  const { saysDeath } = await import("./interpret.ts");
+  assert.equal(saysDeath("Panda had rabies today"), false);
+  assert.equal(saysDeath("Panda died this morning"), true);
+  assert.equal(saysDeath("แพนด้าตายแล้วเมื่อเช้า"), true);
+  const death = { id: "d", name: "death", input: { residentId: "r1", date: "2026-10-30", causeOfDeath: "rabies" } };
+  const bad = await run(script([{ stop: "tool_calls", toolCalls: [death] }]), { request: "Panda had rabies today" });
+  assert.equal(bad.ok, false);
+  assert.equal(bad.reason, "no_draft");
+  const good = await run(script([{ stop: "tool_calls", toolCalls: [death] }]), { request: "Panda died today" });
+  assert.equal(good.ok, true);
+});

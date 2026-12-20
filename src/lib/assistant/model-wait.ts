@@ -1,4 +1,5 @@
 import type { InterpretResult } from "./interpret";
+import { nextUtcMidnight } from "./daily-limit";
 
 /**
  * What one conversation remembers about the model between sentences, so a
@@ -49,7 +50,9 @@ export type ModelWait =
   | { kind: "ask" }
   | { kind: "none" }
   /** Epoch milliseconds: before this, do not ask. */
-  | { kind: "asleep"; until: number };
+  | { kind: "asleep"; until: number }
+  /** The hosted service's daily allowance (or our own limit) is used up: the keyword reader until 00:00 UTC. */
+  | { kind: "used_up"; until: number };
 
 export const ASK_MODEL: ModelWait = { kind: "ask" };
 
@@ -64,7 +67,7 @@ export const ASK_MODEL: ModelWait = { kind: "ask" };
  */
 export function mayAskModel(wait: ModelWait, now: number = Date.now()): boolean {
   if (wait.kind === "none") return false;
-  if (wait.kind === "asleep") return now >= wait.until;
+  if (wait.kind === "asleep" || wait.kind === "used_up") return now >= wait.until;
   return true;
 }
 
@@ -80,6 +83,9 @@ export function mayAskModel(wait: ModelWait, now: number = Date.now()): boolean 
 export function waitAfter(result: InterpretResult, now: number = Date.now()): ModelWait | null {
   if (result.ok) return null;
   if (result.reason === "not_configured") return { kind: "none" };
+  if (result.reason === "error" && result.errorKind === "allowance_used") {
+    return { kind: "used_up", until: nextUtcMidnight(now) };
+  }
   if (result.reason === "error" && result.errorKind === "unavailable") {
     return { kind: "asleep", until: now + MODEL_ASLEEP_MS };
   }
