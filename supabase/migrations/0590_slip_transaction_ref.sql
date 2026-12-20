@@ -43,8 +43,8 @@ begin
               else coalesce((select has_permission('bills.all')), false) end,
          null::date, null::numeric, a.slip_ref_both_reason
     from attachments a
-   where a.shelter_id = v_shelter and a.slip_ref = v_ref and a.purpose = 'payment_slip'
-     and (p_except_owner is null or a.owner_id <> p_except_owner);
+   where a.shelter_id = v_shelter and a.slip_ref = v_ref
+     and (a.purpose = 'payment_slip' or a.owner_type::text = 'bill_inbox') and (p_except_owner is null or a.owner_id <> p_except_owner);
 end $$;
 
 -- Fills the date and amount only for a holder the caller may open.
@@ -77,7 +77,7 @@ begin
   if not (coalesce((select has_permission('bills.all')), false) or coalesce((select has_permission('bills.record')), false)) then
     raise exception 'bill.save_not_allowed' using errcode = '42501';
   end if;
-  select * into a from attachments where id = p_attachment and shelter_id = current_shelter_id() and purpose = 'payment_slip';
+  select * into a from attachments where id = p_attachment and shelter_id = current_shelter_id() and (purpose = 'payment_slip' or owner_type::text = 'bill_inbox');
   if not found then raise exception 'bill.card_done'; end if;
   if a.owner_type::text = 'bill_inbox' then
     if not (public.may_see_bill_card(a.owner_id) and public.bill_card_open(a.owner_id)) then raise exception 'bill.card_done'; end if;
@@ -86,7 +86,7 @@ begin
   end if;
   if v_ref is not null and length(v_ref) < 6 then raise exception 'bill.slip_ref_short'; end if;
   if v_ref is not null and not coalesce(p_keep_both, false)
-     and exists (select 1 from attachments o where o.shelter_id = a.shelter_id and o.slip_ref = v_ref and o.purpose = 'payment_slip' and o.id <> a.id) then
+     and exists (select 1 from attachments o where o.shelter_id = a.shelter_id and o.slip_ref = v_ref and (o.purpose = 'payment_slip' or o.owner_type::text = 'bill_inbox') and o.id <> a.id) then
     raise exception 'bill.slip_ref_duplicate' using errcode = '23505';
   end if;
   update attachments set slip_ref = v_ref,
@@ -112,9 +112,9 @@ begin
          slip_payee = case when coalesce(p_is_slip, false) then nullif(btrim(coalesce(p_payee, '')), '') else null end
    where id = p_card and shelter_id = current_shelter_id() and bill_id is null and rejected_at is null and prefill is null and delivery_id is null;
   if not found then raise exception 'bill.card_done'; end if;
-  if coalesce(p_is_slip, false) and nullif(btrim(coalesce(p_ref, '')), '') is not null then
-    -- the card's files become slip files as they are marked, so the reference has a row to live on
-    update attachments set purpose = 'payment_slip' where owner_type::text = 'bill_inbox' and owner_id = p_card and purpose = 'bill' and shelter_id = current_shelter_id();
+  if not coalesce(p_is_slip, false) then
+    update attachments set slip_ref = null, slip_ref_both_reason = null where owner_type::text = 'bill_inbox' and owner_id = p_card and shelter_id = current_shelter_id();
+  elsif nullif(btrim(coalesce(p_ref, '')), '') is not null then
     select id into v_att from attachments where owner_type::text = 'bill_inbox' and owner_id = p_card and shelter_id = current_shelter_id() order by uploaded_at, id limit 1;
     if v_att is not null then perform set_slip_ref(v_att, p_ref, p_keep_both); end if;
   end if;
@@ -123,7 +123,7 @@ end $$;
 -- The bulk load: has this shelter already got this reference? Service role only; a second run skips what is there.
 create or replace function public.slip_ref_exists(p_shelter uuid, p_ref text) returns boolean
 language sql security definer stable set search_path = public as $$
-  select exists (select 1 from attachments a where a.shelter_id = p_shelter and a.slip_ref = normalize_slip_ref(p_ref) and a.purpose = 'payment_slip');
+  select exists (select 1 from attachments a where a.shelter_id = p_shelter and a.slip_ref = normalize_slip_ref(p_ref) and (a.purpose = 'payment_slip' or a.owner_type::text = 'bill_inbox'));
 $$;
 
 revoke all on function public.normalize_slip_ref(text) from public, anon;
