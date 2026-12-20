@@ -42,7 +42,7 @@ declare s record; t integer;
 begin
   -- Gate: the job runs as the service role (is_trusted_caller()). No login holding cards or Admin may call it; is_admin() is asked only to refuse it.
   if not (select is_trusted_caller()) or (select is_admin()) or auth.uid() is not null then
-    raise exception 'record_waiting_totals is for the timer only' using errcode = '42501';
+    raise exception 'health.timer_only' using errcode = '42501';
   end if;
   for s in select x.id from shelters x order by x.created_at, x.id loop
     begin

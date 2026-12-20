@@ -76,6 +76,7 @@ const th: Dictionary = {
   },
   // Refusals a database function raises as a KEY (src/lib/db-refusal.ts). UNREVIEWED Thai, as the rest of the app.
   refusals: {
+    "health.timer_only": () => "ใช้ได้เฉพาะตัวตั้งเวลารายวันเท่านั้น",
     "held_files.not_disconnected": () => "Google Drive เชื่อมต่ออยู่ จึงไม่ต้องพักไฟล์นี้ไว้",
     "held_files.expired": () => "พื้นที่พักไฟล์ปิดแล้ว หลังจาก Google Drive ขาดการเชื่อมต่อครบ 7 วัน กรุณาติดต่อผู้ดูแลระบบ",
     "held_files.full": () => "พื้นที่พักไฟล์เต็มแล้ว กรุณาติดต่อผู้ดูแลระบบ",
