@@ -201,6 +201,9 @@ refused each press.
   component takes a `can…` prop that **defaults to false**, so a caller that forgets offers nothing.
 - **Hiding is the courtesy, never the security.** The server and database checks stay exactly as
   they are. Never remove or weaken one because its button is now hidden.
+- **The one named exception: the review hub (`/review`), 2026-12-20.** It draws a count for a queue the login's cards do not open, with a padlock and no link, because Lutan
+  asked for it (2026-12-19: a reviewer should see a queue growing without holding its card). It is **the number only, never a name, preview or hover**, it is opened by a card of its own
+  (`hub.waiting`), and the queue's own address still refuses. Nothing else borrows it (`docs/decisions/2026-12-20-review-hub-shape.md`, section 5).
 - **Not a licence to name a role.** The gate asks a card-derived activity, never a role key or name
   (the two sections above). **Admin sees everything** through the `perms.isAdmin` short-circuit in
   `can.ts`, unchanged.

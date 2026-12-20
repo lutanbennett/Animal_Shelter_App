@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireRoute } from "@/lib/permissions/require";
+import { requirePermission } from "@/lib/permissions/require";
 import { getT } from "@/lib/i18n/get-t";
 import { REVIEW_TILES, partOpens, partsFrom } from "@/lib/review/queues";
 import { ReviewTile } from "./ReviewTile";
@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
  * address still refuses a login its cards do not open.
  */
 export default async function ReviewPage() {
-  const { supabase, perms } = await requireRoute("/review");
+  const { supabase, perms } = await requirePermission("hub.waiting");
   const { t } = await getT();
   const r = t.review;
 

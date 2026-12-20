@@ -1689,6 +1689,20 @@ const manual: Manual = {
           ],
         },
         {
+          id: "review-hub",
+          title: "What is waiting",
+          opensRoute: "/review",
+          path: "Operations → What is waiting",
+          intro:
+            "One page that counts everything in the shelter that is waiting for a person: photos to approve, website changes, public text, medical emails, bills, bills with no supplier, files held for Drive, uploads not yet filed, receipts not on Drive, news from the website, records awaiting a document and translations. It shows how many are waiting, never what is in them.",
+          steps: [
+            "Open Operations from the menu and tap What is waiting. You see it when your role holds the What is waiting card.",
+            "Each tile lists its queues with a number. A queue with nothing in it says Nothing waiting; it is never hidden.",
+            "A queue with no padlock is a link: tap it to open that queue, and the number there is the same one. A padlock means your cards do not open that list. You still see the number, so you can tell the person who can clear it when a queue is growing.",
+            "If a number cannot be counted the line shows a dash and says it could not count. That is never a zero: tap Try again.",
+          ],
+        },
+        {
           id: "bills-awaiting",
           title: "Records waiting for their document",
           opensRoute: "/awaiting-documents",
