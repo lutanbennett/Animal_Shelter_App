@@ -1,11 +1,14 @@
 import { looksLikeSlip } from "@/lib/bills/email-intake";
 import { createHash } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { DriveApiError, getDriveClient, getPlatformDriveClient, ensureBillsFolder, ensureMedicalInboxFolder, ensureResidentPhotosFolder, ensureResidentMedicalFolder, syncMaintenanceJobFolder, uploadImageToFolder } from "@/lib/google/drive";
+import { DriveApiError, findOrCreateFolder, findOrCreateFolderPath, getDriveClient, getPlatformDriveClient, ensureBillsFolder, ensureMedicalInboxFolder, ensureResidentPhotosFolder, ensureResidentMedicalFolder, syncMaintenanceJobFolder, uploadImageToFolder } from "@/lib/google/drive";
 import { medicalSubFolder } from "@/lib/google/drive-client";
 import { uploadFileName } from "@/lib/google/drive-names";
 import { billAttachmentDate, billFolderPath, billNameDate, postedBillDate } from "@/lib/bills/date-precision";
 import { heldBillTarget } from "./held-bill-owner";
+import { heldPendingTarget } from "./held-pending-photo";
+import { driveRootFolderId } from "@/lib/shelter-settings";
+import { NO_PLACE_FOLDER, UNSORTED_PHOTOS_PATH } from "@/lib/google/drive-folders";
 import { drainOne, type DrainOutcome, type HeldRow } from "./drain-core";
 
 /**
@@ -27,9 +30,10 @@ type Row = HeldRow & {
  * drain has no login, so it checks only that the visit is still this shelter's.
  */
 async function fileRecordPage(db: SupabaseClient, drive: ReturnType<typeof getDriveClient>, row: Row, mimeType: string, name: string, content: Blob) {
-  if (!row.record_owner_id) throw new Error("held record has no owner");
+  if (!row.record_owner_id && row.record_owner_type !== "pending_photo") throw new Error("held record has no owner");
   if (row.record_owner_type === "blood_test" || row.record_owner_type === "procedure") return fileMedicalRecordPage(db, drive, row, mimeType, name, content);
   if (row.record_owner_type === "maintenance_job") return fileJobPhoto(db, drive, row, mimeType, name, content);
+  if (row.record_owner_type === "pending_photo") return filePendingPhoto(db, drive, row, mimeType, name, content);
   if (row.record_owner_type === "resident_photo") return fileResidentPhoto(db, drive, row, mimeType, name, content);
   if (row.record_owner_type === "bill" || row.record_owner_type === "bill_inbox") return fileBillPhotoHeld(db, drive, row, mimeType, name, content);
   if (row.record_owner_type !== "clinic_visit") throw new Error("held record has an owner type this drain does not know");
@@ -156,6 +160,38 @@ async function fileResidentPhoto(db: SupabaseClient, drive: ReturnType<typeof ge
   });
   if (row.record_profile && folder.toLowerCase() !== "medical") {
     await db.from("residents").update({ profile_photo_drive_file_id: driveFileId }).eq("id", resident.id).is("profile_photo_drive_file_id", null);
+  }
+}
+
+/**
+ * A held photo with no resident (#hldrs t3, 0587): filed ONCE where /api/photos/pending files it (Unsorted/<enclosure>, or the no-place folder), and the one pending_photos
+ * row made under the held row's own id, so a second pass meets it. NOT public and on no resident: that table has no approval state and no public view reads it.
+ * The row is the person who took it (uploaded_by), as the live route's login-made row is. An enclosure gone since is filed under no place, never lost (heldPendingTarget).
+ */
+async function filePendingPhoto(db: SupabaseClient, drive: ReturnType<typeof getDriveClient>, row: Row, mimeType: string, name: string, content: Blob) {
+  const { data: have } = await db.from("pending_photos").select("id").eq("id", row.id).limit(1);
+  if (have?.length) return;
+  if (!row.uploaded_by) throw new Error("the person who took this photo is no longer known, so it cannot be filed");
+  let enclosure: { id: string; name: string } | null = null;
+  if (row.record_owner_id) {
+    const { data, error } = await db.from("enclosures").select("id, name").eq("id", row.record_owner_id).eq("shelter_id", row.shelter_id).limit(1).returns<{ id: string; name: string }[]>();
+    if (error) throw new Error(error.message);
+    enclosure = data?.[0] ?? null;
+  }
+  const target = heldPendingTarget(row.record_owner_id, enclosure, NO_PLACE_FOLDER);
+  const rootId = await driveRootFolderId();
+  if (!rootId) throw new Error("GOOGLE_DRIVE_ROOT_FOLDER_ID is not configured.");
+  const holdingId = await findOrCreateFolderPath(drive, rootId, UNSORTED_PHOTOS_PATH);
+  const folderId = await findOrCreateFolder(drive, holdingId, target.folderName);
+  const date = row.record_date ?? row.received_at.slice(0, 10);
+  const fileName = uploadFileName({ type: "Shelter photo", originalName: name, date });
+  const driveFileId = await uploadImageToFolder(drive, folderId, { name: fileName, mimeType, content });
+  const { error } = await db.from("pending_photos").insert({
+    id: row.id, shelter_id: row.shelter_id, enclosure_id: target.enclosureId, drive_file_id: driveFileId, file_name: fileName, taken_at: row.received_at, uploaded_by: row.uploaded_by,
+  });
+  if (error) {
+    await drive.deleteFile(driveFileId).catch(() => {});
+    if (error.code !== "23505") throw new Error(error.message);
   }
 }
 

@@ -14,6 +14,7 @@ import { withDriveErrors } from "@/lib/google/drive-errors";
 import { refuseCrossSite } from "@/lib/auth/same-origin";
 import { isUuid } from "@/lib/tags/links";
 import { enclosureNameFor } from "@/lib/photos/pending";
+import { holdableUpload, holdRecordUpload, markUploadConnected } from "@/lib/holding/app-holding";
 import { NO_PLACE_FOLDER, UNSORTED_PHOTOS_PATH } from "@/lib/google/drive-folders";
 
 /**
@@ -83,18 +84,31 @@ async function handlePost(request: Request) {
     folderName = enclosureName;
   }
 
-  const rootId = await driveRootFolderId();
-  if (!rootId) throw new Error("GOOGLE_DRIVE_ROOT_FOLDER_ID is not configured.");
-  const drive = getDriveClient();
-  const holdingId = await findOrCreateFolderPath(drive, rootId, UNSORTED_PHOTOS_PATH);
-  // Slashes cannot appear in a Drive path segment, the same rule as a resident's folder name.
-  const enclosureFolderId = await findOrCreateFolder(drive, holdingId, folderName.trim().replace(/\//g, "-"));
-  const fileName = uploadFileName({ type: "Shelter photo", originalName: file.name, date: todayIso() });
-  const driveFileId = await uploadImageToFolder(drive, enclosureFolderId, {
-    name: fileName,
-    mimeType,
-    content: file,
-  });
+  const dateTaken = todayIso();
+  let drive: ReturnType<typeof getDriveClient>;
+  let driveFileId: string;
+  let fileName: string;
+  try {
+    const rootId = await driveRootFolderId();
+    if (!rootId) throw new Error("GOOGLE_DRIVE_ROOT_FOLDER_ID is not configured.");
+    drive = getDriveClient();
+    const holdingId = await findOrCreateFolderPath(drive, rootId, UNSORTED_PHOTOS_PATH);
+    // Slashes cannot appear in a Drive path segment, the same rule as a resident's folder name.
+    const enclosureFolderId = await findOrCreateFolder(drive, holdingId, folderName.trim().replace(/\//g, "-"));
+    fileName = uploadFileName({ type: "Shelter photo", originalName: file.name, date: dateTaken });
+    driveFileId = await uploadImageToFolder(drive, enclosureFolderId, {
+      name: fileName,
+      mimeType,
+      content: file,
+    });
+  
+  } catch (err) {
+    // The shelter's Drive is DISCONNECTED (not never connected): hold the photo with no resident; the drain files it in the folder above and makes the one pending_photos row, as this route does (#hldrs t3, 0587).
+    if (!holdableUpload(err)) throw err;
+    const held = await holdRecordUpload(file, mimeType, { type: "pending_photo", id: enclosureId, date: dateTaken, note: null });
+    if (held === "held" || held === "already") return NextResponse.json({ held: true }, { status: 202 });
+    return NextResponse.json({ error: t.refusals[held === "full" ? "held_files.full" : "held_files.expired"]() }, { status: 503 });
+  }
 
   const { data: user } = await supabase.auth.getUser();
   const { error: insertError } = await supabase.from("pending_photos").insert({
@@ -112,6 +126,7 @@ async function handlePost(request: Request) {
     return NextResponse.json({ error: t.addPhotos.errors.notSaved }, { status: 500 });
   }
 
+  await markUploadConnected();
   return NextResponse.json({ driveFileId, fileName });
 }
 
