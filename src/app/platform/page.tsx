@@ -11,6 +11,7 @@ import { runCheck } from "@/lib/status/run";
 import { Suspense } from "react";
 import { Health } from "../admin/status/health-tiles";
 import { Alerts } from "../admin/status/alert-tile";
+import { ShelterHealthCards } from "./ShelterHealthCards";
 import type { RegionRow } from "./RegionForm";
 import { ProductAdminPanel, type EnquiryRow, type PersonRow, type ShelterRow, type StorageRow } from "./ProductAdminPanel";
 
@@ -95,6 +96,9 @@ export default async function PlatformPage() {
         consoleHost={platformHost()}
         siteFloor={deploymentSiteState()}
       />
+      <Suspense fallback={<p className="text-sm text-muted">{t.review.graph.loading}</p>}>
+        <ShelterHealthCards t={t} locale={locale} shelters={(shelters.data ?? []) as { id: string; name: string; archived_at: string | null; is_trial?: boolean | null }[]} />
+      </Suspense>
       {/* #stspl: the plumbing every shelter shares. A shelter's own System status shows only what it can act on; these
           tiles are here because only the people who run the platform can fix them. The page's gate above is unchanged. */}
       <section className="flex flex-col gap-3">

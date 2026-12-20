@@ -10,6 +10,7 @@ import { runCheck } from "@/lib/status/run";
 
 import { Health, Tile } from "./health-tiles";
 import { Alerts } from "./alert-tile";
+import { WaitingTrend } from "./WaitingTrend";
 import { USAGE_PERIODS, getUsageReport, parsePeriod, type UsagePeriod } from "@/lib/status/usage";
 import { createClient } from "@/lib/supabase/server";
 import { countStalePending } from "@/lib/photos/pending";
@@ -71,6 +72,13 @@ export default async function SystemStatusPage(props: PageProps<"/admin/status">
         <h2 className="text-lg font-semibold text-foreground">{s.unassignedPhotos.heading}</h2>
         <Suspense fallback={<p className="text-sm text-muted">{s.checking}</p>}>
           <UnassignedPhotos t={t} locale={locale} canApprove={canApprove} />
+        </Suspense>
+      </section>
+
+      <section className="flex flex-col gap-3">
+        <h2 className="text-lg font-semibold text-foreground">{t.review.graph.statusHeading}</h2>
+        <Suspense fallback={<p className="text-sm text-muted">{s.checking}</p>}>
+          <WaitingTrend t={t} locale={locale} />
         </Suspense>
       </section>
 

@@ -1705,6 +1705,20 @@ const manual: Manual = {
           ],
         },
         {
+          id: "waiting-graph",
+          title: "Waiting over time",
+          adminOnly: true,
+          path: "Settings → System status → Waiting over time",
+          intro:
+            "A small graph of how much has been waiting in the shelter over the last month, with an arrow and a percentage. It is for Admin, and it adds up the same lists that What is waiting shows.",
+          steps: [
+            "Open Settings, then System status. The graph is under Waiting over time, with a link to What is waiting.",
+            "The line goes up when more is waiting and down when less is. The arrow and the words say the same thing, and the percentage compares the first and last day shown. A rise is not a fault: it shows where help may be needed.",
+            "The graph fills in one day at a time. Until there are two days it says there are not enough days yet and shows no arrow. A day with no number is a gap in the line; it is never read as nothing waiting.",
+            "If the numbers cannot be read the page says so; that is not the same as nothing waiting. Tap Try again by reloading the page.",
+          ],
+        },
+        {
           id: "uploads-waiting",
           title: "Documents not yet filed",
           opensRoute: "/uploads/waiting",
