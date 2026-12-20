@@ -29,7 +29,9 @@ begin
   -- a tax at zero is a tax; no tax is none
   set local role authenticated;
   perform public.product_admin_set_shelter_region(a, 'AU', 'GST', 0, 'AUD');
+  reset role;
   select * into r from public.shelters where id = a;
+  set local role authenticated;
   if r.tax_name is null or r.tax_rate <> 0 then raise exception 'a tax at zero was lost'; end if;
   perform public.product_admin_set_shelter_region(a, 'AU', '', null, 'AUD');
   reset role;
