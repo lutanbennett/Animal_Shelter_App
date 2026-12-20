@@ -1,4 +1,4 @@
-import { formatCurrency, formatDate, formatMonthYear } from "../format.ts";
+import { formatCurrency, formatDate, formatMonthYear, todayIso } from "../format.ts";
 import type { Locale } from "../i18n/locales";
 
 /**
@@ -97,7 +97,7 @@ export function formatCostDate(date: string, locale: Locale, approximate: boolea
 
 /** Today where the project is. */
 export function costToday(now = new Date()): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Bangkok", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+  return todayIso(now);
 }
 
 export type CostDraftError = "name" | "period" | "amount" | "oneRate" | "dates" | "overlap";

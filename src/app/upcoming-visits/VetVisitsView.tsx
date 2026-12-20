@@ -103,7 +103,7 @@ export function VetVisitsView({
   const overdueCount = filtered.filter((r) => isOverdue(asVisit(r), today)).length;
   const shown = hideOverdue ? filtered.filter((r) => !isOverdue(asVisit(r), today)) : filtered;
 
-  const dayLabel = (day: string) => dayLabels[day] ?? formatDate(`${day}T12:00:00+07:00`, locale);
+  const dayLabel = (day: string) => dayLabels[day] ?? formatDate(day, locale);
   const chip = "rounded-full border px-3 py-1 text-xs font-medium";
   const on = "border-primary bg-primary text-primary-foreground";
   const off = "border-border text-muted hover:bg-surface-hover";
@@ -193,7 +193,7 @@ export function VetVisitsView({
       const daysIn = new Date(Number(anchor.slice(0, 4)), Number(anchor.slice(5, 7)), 0).getDate();
       const lead = (new Date(`${first}T12:00:00Z`).getUTCDay() + 6) % 7;
       count = Math.ceil((lead + daysIn) / 7) * 7;
-      heading = formatDate(`${first}T12:00:00+07:00`, locale).replace(/^\d+ /, "");
+      heading = formatDate(first, locale).replace(/^\d+ /, "");
     }
     const move = (dir: number) => {
       if (view === "week") {

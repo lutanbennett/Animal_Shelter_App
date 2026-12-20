@@ -8,6 +8,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useWriteForm } from "@/lib/use-write-form";
 import { updateClinicVisit } from "./actions";
+import { shelterDateTimeWithOffset } from "@/lib/format";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import type { ClinicOption } from "@/app/clinic-visits/new/ClinicVisitForm";
 import type { DoctorNamesByClinic } from "@/lib/clinics/doctors";
@@ -29,11 +30,9 @@ export type ClinicVisitInitial = {
 const inputClass =
   "rounded border border-border bg-surface px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/40";
 
-/** An ISO timestamp as the local `datetime-local` value (minutes precision). */
+/** An ISO timestamp as the shelter's `datetime-local` value (minutes precision). */
 function toLocalInput(iso: string): string {
-  const d = new Date(iso);
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  return shelterDateTimeWithOffset(new Date(iso)).slice(0, 16);
 }
 
 /**

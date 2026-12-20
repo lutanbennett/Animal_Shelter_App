@@ -26,7 +26,7 @@
  * Pure: no database, no i18n. scripts/check-stock-deliveries.mjs runs it.
  */
 
-import { todayIso } from "@/lib/format";
+import { shelterDateTimeWithOffset, shelterNoon, todayIso } from "@/lib/format";
 
 export type DeliveryKind = "medication" | "diet";
 
@@ -61,7 +61,7 @@ export function receivedAtFor(
     .sort((a, b) => a - b);
 
   if (thatDay.length === 0) {
-    return date === today ? { ok: true, value: null } : { ok: true, value: `${date}T12:00:00+07:00` };
+    return date === today ? { ok: true, value: null } : { ok: true, value: shelterDateTimeWithOffset(shelterNoon(date)) };
   }
   if (timing == null) return { ok: false, reason: "needsTiming" };
   if (timing === "before") return { ok: true, value: new Date(thatDay[0]).toISOString() };

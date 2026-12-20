@@ -1,4 +1,5 @@
 import "server-only";
+import { todayIso } from "@/lib/format";
 import type { createClient } from "@/lib/supabase/server";
 import { can, type Permissions } from "@/lib/permissions/can";
 import type { Catalogue } from "./sheets";
@@ -30,5 +31,5 @@ export async function loadImportCatalogue(supabase: Db, perms: Permissions | nul
 
 /** The date a file's "today" is measured from: Bangkok's, since a shelter in Chiang Mai is a day ahead of UTC at midnight. */
 export function bangkokToday(now = new Date()): string {
-  return new Date(now.getTime() + 7 * 3600_000).toISOString().slice(0, 10);
+  return todayIso(now);
 }

@@ -1,6 +1,6 @@
 import { CLINIC_EMBED, type EmbeddedClinic } from "@/lib/clinics/organisations";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { addDaysIso, SHELTER_TIME_ZONE, todayIso } from "@/lib/format";
+import { addDaysIso, SHELTER_TIME_ZONE, shelterMidnight, todayIso } from "@/lib/format";
 import { visitDate } from "./linkable";
 import { type Labels } from "@/lib/i18n/labels";
 
@@ -40,7 +40,7 @@ export async function loadShelterVisits(
       `id, resident_id, clinic_id, on_site, appointment_date, status, reason, doctor_name, residents(name, thai_name, profile_photo_drive_file_id), ${CLINIC_EMBED}`,
     )
     .is("archived_at", null)
-    .or(`status.eq.scheduled,appointment_date.gte.${since}T00:00:00+07:00`)
+    .or(`status.eq.scheduled,appointment_date.gte.${shelterMidnight(since).toISOString()}`)
     .order("appointment_date", { ascending: true })
     .limit(2000)
     .returns<ShelterVisit[]>();

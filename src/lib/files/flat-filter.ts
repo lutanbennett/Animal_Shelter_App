@@ -1,3 +1,5 @@
+import { shelterMidnight } from "@/lib/format";
+
 /**
  * The flat files list's filters (#fbrow stage 2), read from the address and turned into where-clauses on file_index (0494).
  * Filtering only: who may see a row is the view's business, never this file's.
@@ -26,7 +28,7 @@ export function parseFlatFilter(params: Record<string, string | string[] | undef
 
 /**
  * The month as a PostgREST or() body: by the date taken, and by the upload date where no date taken was recorded.
- * Upload times are compared in the shelter's zone (SHELTER_TIME_ZONE, a fixed +07:00).
+ * Upload times are compared in the shelter's zone (SHELTER_TIME_ZONE).
  */
 export function monthClause(month: string): string {
   const [y, m] = month.split("-").map(Number);
@@ -34,7 +36,7 @@ export function monthClause(month: string): string {
   const next = new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 10);
   return [
     `and(date_taken.gte.${first},date_taken.lt.${next})`,
-    `and(date_taken.is.null,uploaded_at.gte.${first}T00:00:00+07:00,uploaded_at.lt.${next}T00:00:00+07:00)`,
+    `and(date_taken.is.null,uploaded_at.gte.${shelterMidnight(first).toISOString()},uploaded_at.lt.${shelterMidnight(next).toISOString()})`,
   ].join(",");
 }
 

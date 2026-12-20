@@ -23,8 +23,8 @@ import {
 } from "@/lib/google/drive";
 import { medicalSubFolder } from "@/lib/google/drive-client";
 import { billAttachmentDate, billFolderPath, postedBillDate } from "@/lib/bills/date-precision";
-import { todayIso } from "@/lib/format";
-import { decideVisit, hashMarker, SHELTER_OFFSET } from "../../../../scripts/lib/visit-report-file.mjs";
+import { shelterClock, todayIso, zonedMoment } from "@/lib/format";
+import { decideVisit, hashMarker } from "../../../../scripts/lib/visit-report-file.mjs";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const TYPES = { vet_bill: "bills_inbox", blood_test: "blood_tests", procedure_result: "procedures", vet_report: "clinic_visit_report" } as const;
@@ -66,7 +66,7 @@ const messages = (t: Dictionary): WriteMessages => ({
 });
 
 const addDays = (iso: string, n: number) => new Date(Date.parse(`${iso}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
-const localTime = (iso: string) => new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Bangkok", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
+const localTime = (iso: string) => shelterClock(iso);
 
 async function visitsBetween(supabase: Db, residentId: string, from: string, to: string) {
   const { data } = await supabase
@@ -74,8 +74,8 @@ async function visitsBetween(supabase: Db, residentId: string, from: string, to:
     .select("id, appointment_date, reason, clinics:suppliers(name)")
     .eq("resident_id", residentId)
     .is("archived_at", null)
-    .gte("appointment_date", `${from}T00:00:00${SHELTER_OFFSET}`)
-    .lte("appointment_date", `${to}T23:59:59${SHELTER_OFFSET}`)
+    .gte("appointment_date", zonedMoment(from).toISOString())
+    .lte("appointment_date", new Date(zonedMoment(addDays(to, 1)).getTime() - 1000).toISOString())
     .order("appointment_date")
     .returns<{ id: string; appointment_date: string; reason: string | null; clinics: { name: string } | null }[]>();
   return data ?? [];
@@ -331,7 +331,7 @@ async function fileInto(
       .insert({
         resident_id: resident.id,
         clinic_id: input.clinicId,
-        appointment_date: `${input.date}T${input.time}:00${SHELTER_OFFSET}`,
+        appointment_date: zonedMoment(input.date, Number(input.time.slice(0, 2)), Number(input.time.slice(3, 5))).toISOString(),
         reason: "Vet visit",
         notes: `Added by the medical email queue from the document "${fileName}".`,
         status: "completed",
