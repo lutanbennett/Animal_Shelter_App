@@ -707,6 +707,16 @@ export const ROUTES: readonly RouteEntry[] = [
     menu: false,
   },
   {
+    // What is waiting (#rvhub, 0585): every queue's count on one page. Asks hub.waiting, the activity of its own card, and nothing else.
+    path: "/review",
+    activity: "hub.waiting",
+    icon: ClipboardCheck,
+    label: (t) => t.review.title,
+    device: "any",
+    menu: true,
+    section: "operations",
+  },
+  {
     // The list of records saved without their file (#nodoc t45, t47). Opens for a login whose cards read any of the six marked
     // types; the page guards with requireRoute, so this list is the one list. Under Operations: it is daily follow-up work.
     path: "/awaiting-documents",

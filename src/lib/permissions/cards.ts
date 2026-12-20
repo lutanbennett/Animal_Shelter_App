@@ -74,6 +74,7 @@ export type NewCardKey =
   | "drive_links"
   | "tax_pack"
   | "record_bill"
+  | "review_hub"
   | "medical_triage"
   | "repay_people"
   | "browse_files"
@@ -508,6 +509,9 @@ const NEW_CARDS: Record<NewCardKey, NewCard> = {
   bill_sites: { includes: [], bundle: [{ activity: "bills.sites" }], opens: "/bills/settings" },
   // 0529 (#bdsln step 3): photograph a receipt for a Bills card holder to check. It writes a waiting card, never a bill.
   record_bill: { includes: [], bundle: [{ activity: "bills.record" }], opens: "/bills" },
+  // 0585 (#rvhub): What is waiting. One page, /review, counting every queue for a person. It holds only hub.waiting: the number, never the detail
+  // (docs/decisions/2026-12-20-review-hub-shape.md). Opening a queue still asks that queue's own card. Given to every existing role by 0585.
+  review_hub: { includes: [], bundle: [{ activity: "hub.waiting" }], opens: "/review" },
   // 0547 (#mdocs): sort the medical@ queue and file each document down its usual path. It carries what that filing writes; a bill is only
   // ever a receipt card for review (bills.record). Who holds it is the Director's decision (#mdocs t2).
   medical_triage: {
@@ -644,6 +648,7 @@ const NEW_CARD_LABEL: Record<NewCardKey, (t: Dictionary) => string> = {
   drive_links: (t) => t.appHome.cards.driveLinks,
   tax_pack: (t) => t.appHome.cards.taxPack,
   record_bill: (t) => t.appHome.cards.recordBill,
+  review_hub: (t) => t.appHome.cards.reviewHub,
   medical_triage: (t) => t.appHome.cards.medicalTriage,
   repay_people: (t) => t.appHome.cards.repayPeople,
   browse_files: (t) => t.appHome.cards.browseFiles,

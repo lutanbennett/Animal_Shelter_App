@@ -9,6 +9,14 @@
 // Survivors, by NAME, each with its reason in checkable terms (the shape check-thai-dictionary.mjs uses for its own
 // allow-lists). A name that no longer exists in the catalogue is reported STALE, so an entry cannot outlive its object.
 export const ALLOWED = {
+  "function:public.waiting_counts": {
+    reason:
+      "LEFT ON POSTGRES ON PURPOSE (0585, #rvhub): a count past RLS is the whole point of the review hub. It returns a queue key and a whole number and nothing else (TABLE(queue text, waiting integer)), for the caller's own shelter only (current_shelter_id()), and only when has_permission('hub.waiting') holds. docs/decisions/2026-12-20-review-hub-shape.md section 4.",
+  },
+  "function:private.waiting_counts_for": {
+    reason:
+      "LEFT ON POSTGRES ON PURPOSE (0585, #rvhub): the internal counts for one shelter, granted to nobody (revoke all from public, anon, authenticated), so no login can name a shelter. Its only caller is public.waiting_counts(), which passes current_shelter_id(); #dhlth reads it per shelter. docs/decisions/2026-12-20-review-hub-shape.md section 4.",
+  },
   "function:public.delivery_money": {
     reason:
       "NOT left on postgres: owned by rls_definer, set by 0530_bill_receiving.sql. 0531 replaces the body with create or replace, which keeps the owner, and was already applied to dev when this check asked, so it is not edited.",

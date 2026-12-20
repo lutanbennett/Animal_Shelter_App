@@ -8,7 +8,7 @@
  * app). A record-scoped page is never here: the registry does not hold one, and that is the
  * contract. And one tile every home carries whatever it is built from: the user manual (manualTile()).
  */
-import { Receipt, Sparkles, type LucideIcon } from "lucide-react";
+import { ClipboardCheck, Receipt, Sparkles, type LucideIcon } from "lucide-react";
 import { groupIcon } from "@/lib/home/group-icons";
 import { canUseBills } from "@/lib/bills/access";
 import { NAV_ICONS } from "@/components/hub-icons";
@@ -327,6 +327,7 @@ function homeTilesBase(perms: Permissions, t: Dictionary, billsWaiting?: number,
     .map((x) => x.tile);
 
   const lead: HomeTile[] = [];
+  if (can(perms, "hub.waiting")) lead.push({ href: "/review", label: t.review.title, icon: ClipboardCheck });
   if (can(perms, "recurring.do_own")) lead.push({ href: "/my", label: t.nav.my, icon: NAV_ICONS.my });
   if (can(perms, "resident.record", "read")) lead.push({ href: "/residents", label: t.nav.residents, icon: NAV_ICONS.residents });
   return [...lead, ...fromRegistry.filter((x) => !lead.some((l) => l.label === x.label)), ...billsTile(perms, t, billsWaiting)];

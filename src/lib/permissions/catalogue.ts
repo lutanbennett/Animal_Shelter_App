@@ -124,6 +124,8 @@ export const ACTIVITIES = [
   { key: "bills.record", kind: "yesno", area: "maintenance", sort: 105, requires: [], probes: [] },
   // 0547 (#mdocs): sort the emailed medical documents. Card medical_triage.
   { key: "medical.triage", kind: "yesno", area: "medical", sort: 106, requires: [], probes: [] },
+  // 0585 (#rvhub): see how many things are waiting for a person, queue by queue. Card review_hub. The number only, never what is in a queue.
+  { key: "hub.waiting", kind: "yesno", area: "operations", sort: 900, requires: [], probes: [] },
   // 0553 (#stexp): see what people are owed for bills they paid, and repay them. Card repay_people.
   { key: "bills.reimburse", kind: "yesno", area: "maintenance", sort: 107, requires: [], probes: [] },
   // 0554 (#bdpst): close a deposit that will never settle. Card close_deposits.
