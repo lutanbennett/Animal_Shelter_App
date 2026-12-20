@@ -3282,6 +3282,13 @@
    "since": "2026-12-19",
    "text": "The slips from before 2025-11-30, which exist but are harder to find",
    "detail": "**PARKED WITH HIS WORDS, 2026-12-19:** *\"older ones do exist but may be harder to find. We should work off this initially.\"* Roughly 466 dated bills from 2024-01 to 2025-11 have no slip in either folder - bills in every one of those months and zero slips. **NOT a gap to chase and NOT evidence that anything is wrong:** by his other ruling the same day, a bill with no slip is fine. Unpark only if he produces the older slips."
+  },
+  {
+   "id": "t8",
+   "text": "Put every Kbank slip that matches no row in the receipts spreadsheet on a review spreadsheet for Lutan - vendor name, amount, date, description, one row each - and create NO bill from any of them. HIS RULE, 2026-12-20: the Kbank account is used for personal expenses too, so a match in the receipts spreadsheet is the only proof a Kbank payment was made on the shelter's behalf; he reads the remainder and says which become bills. NOTHING IS DISCARDED: an unmatched slip is listed, not dropped. THE DESCRIPTION HAS NO SOURCE ON THE SLIP ITSELF - the image carries a payee, an amount and a date and nothing else - so it comes from t2's per-supplier default where the payee resolves to a known supplier, and is otherwise LEFT BLANK for him to fill rather than guessed. This is a bulk-run instruction and NOT a code change to t4's shipped create-from-slip path: a person deliberately making one bill from one slip is still fine.",
+   "state": "buildable",
+   "since": "2026-12-20",
+   "blockedBy": "slgap.t1"
   }
  ],
  "chkst": [
