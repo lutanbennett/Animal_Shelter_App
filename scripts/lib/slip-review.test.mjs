@@ -1,7 +1,7 @@
 // Invented rows only. Run: node --test scripts/lib/slip-review.test.mjs
 import test from "node:test";
 import assert from "node:assert/strict";
-import { classify, reviewRows, payeesFromBills, suggestPayees } from "./slip-review.mjs";
+import { classify, reviewRows, payeesFromBills, suggestPayees, payeeKey, payeeGroups, askSingly, answerIn, kbankKind } from "./slip-review.mjs";
 
 const bill = (id, date, amount, supplierId = "", coversMonth = "") => ({ id, date, amount, supplierId, coversMonth });
 const slip = (n, date, amount, payee = "SHOP", note = "supplies", extra = {}) => ({ key: "T" + n, md5: "m" + n, amount, date, payee, note, bank: "bangkok", txn: "T" + n, ...extra });
@@ -80,4 +80,67 @@ test("a same-day same-amount match that does not look like the same business is 
   assert.equal(placeOf(rows, 2), "possible");
   assert.match(rows.find((r) => r.slip.md5 === "m2").why, /not look like the same business/);
   assert.equal(reviewRows(rows).length, 1); // still put to the person
+});
+
+// ---- by payee (invented rows only) ----
+const rv = (n, payee, note = "supplies", extra = {}) => ({ slip: { key: "T" + n, md5: "m" + n, amount: "100.00", date: "2026-02-0" + (n % 9 + 1), payee, note, bank: "bangkok", txn: "T" + n, ...extra }, kind: null, answer: "", notes: "", ...extra.row });
+
+test("spellings are joined only when certain: case, spaces, company suffix, named banner text", () => {
+  const k = payeeKey("ACME TRADING CO., LTD.");
+  for (const v of ["acme  trading", "Acme Trading Co Ltd", "ACME TRADING COMPANY LIMITED", "ACME TRADING Reference Number: 123 Amount: 5"]) assert.equal(payeeKey(v), k);
+  assert.notEqual(payeeKey("ACME TRADES"), k);
+  assert.equal(payeeKey("บริษัท ทดสอบ จํากัด"), payeeKey("ทดสอบ จำกัด"));
+});
+
+test("groups: biggest first, counts, totals, first and last, one answer per payee", () => {
+  const rows = [rv(1, "ACME Co., Ltd."), rv(2, "acme"), rv(3, "acme"), rv(4, "Zeta Shop"), rv(5, "Zeta Shop")];
+  rows[3].slip.amount = "50.50";
+  const g = payeeGroups(rows);
+  assert.deepEqual(g.map((x) => x.rows.length), [3, 2]);
+  assert.equal(g[0].total, 300); assert.equal(g[1].total, 150.5);
+  assert.equal(g[0].spellings.size, 2); assert.equal(g[0].first, "2026-02-02"); assert.equal(g[0].last, "2026-02-04");
+  assert.equal(rows.find((r) => r.slip.key === "T4").payeeNo, g[1].no);
+});
+
+test("slips asked one by one: me, a person, a gateway, no note, missing payee, date or transaction id", () => {
+  const ask = (r) => askSingly({ ...r, kind: r.kind ?? null });
+  assert.equal(ask(rv(1, "SHOP")), "");
+  assert.match(ask(rv(2, "SHOP", "Me")), /me/);
+  assert.match(ask(rv(3, "SHOP", "Mr. Somchai vet")), /person/);
+  assert.match(ask(rv(4, "SHOP", "")), /could not be read/);
+  assert.match(ask(rv(5, "2C2P", "x", { row: { kind: "gateway" } })), /gateway/);
+  assert.match(ask(rv(6, "")), /payee/);
+  assert.match(ask(rv(7, "SHOP", "x", { date: "" })), /date/);
+  assert.match(ask(rv(8, "SHOP", "x", { txn: "" })), /transaction/);
+});
+
+test("a payee whose slips look like both kinds is asked slip by slip", () => {
+  const rows = [rv(1, "MIXED", "me"), rv(2, "MIXED", "me", { row: { kind: "personal" } }), rv(3, "MIXED"), rv(4, "PLAIN"), rv(5, "PLAIN")];
+  rows[0].kind = "personal"; rows[1].kind = "personal";
+  payeeGroups(rows);
+  assert.ok(rows.slice(0, 3).every((r) => r.singly));
+  assert.ok(rows.slice(3).every((r) => !r.singly));
+});
+
+test("a payee answer fills its slips, an answer on one slip always wins, singly slips are not filled", () => {
+  const rows = [rv(1, "SHOP"), rv(2, "SHOP"), rv(3, "SHOP", "me")];
+  rows[1].answer = "Personal";
+  payeeGroups(rows);
+  const eff = rows.map((r) => answerIn(r, null, "Shelter"));
+  assert.deepEqual(eff.map((e) => [e.answer, e.by]), [["Shelter", "by payee"], ["Personal", "by hand"], ["", "ask this one on its own"]]);
+});
+
+test("similar but not certain payees are offered as may be the same, never joined", () => {
+  const rows = [rv(1, "Bangkok Pharmacy Chiangmai"), rv(2, "Bangkok Pharmacy Center"), rv(3, "Other Place")];
+  const g = payeeGroups(rows);
+  assert.equal(g.length, 3);
+  assert.ok(g.find((x) => /Chiangmai/.test(x.name)).mayBe.some((n) => /Center/.test(n)));
+});
+
+test("the Kbank kind is a hint, from the last two letters of the transaction id", () => {
+  const k = (txn, bank = "kbank") => kbankKind({ bank, txn });
+  assert.match(k("012345678901AQR12"), /QR/); assert.match(k("012345678901BPP12"), /PromptPay/);
+  assert.equal(k("012345678901BXX12"), ""); assert.equal(k("", "kbank"), ""); assert.equal(k("012345678901AQR12", "bangkok"), "");
+  const g = payeeGroups([rv(1, "S", "x", { bank: "kbank", txn: "012345678901AQR12" })]);
+  assert.match(g[0].looks, /QR/);
 });
