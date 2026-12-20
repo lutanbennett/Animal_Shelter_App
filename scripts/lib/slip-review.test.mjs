@@ -64,3 +64,10 @@ test("suggestions come only from an unusual amount seen once each side", () => {
   const s = suggestPayees(rows, b);
   assert.equal(s.length, 2);
 });
+
+test("a near miss is still put to the person, because nothing about it has been vetted", () => {
+  const rows = classify({ slips: [slip(2, "2026-01-06", "250.50", "A"), slip(3, "2026-01-06", "250.50", "B")], bills, payees: [] }).rows;
+  assert.equal(reviewRows(rows).length, 0); // two slips on the bill's own day are shown together, not queued
+  const solo = classify({ slips: [slip(1, "2026-01-07", "250.50")], bills, payees: [] }).rows;
+  assert.equal(reviewRows(solo).length, 1);
+});

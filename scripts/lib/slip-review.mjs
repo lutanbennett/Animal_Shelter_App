@@ -81,9 +81,9 @@ export function classify({ slips, bills, payees, nearDays = 3 }) {
   return { rows: [...rows.values()], dayCounts };
 }
 
-/** To review = every slip with no bill, plus any slip a person already answered (an answer is never dropped). Sorted so like payees sit together. */
+/** To review = every slip with no bill (a near miss, paid days off or against a bill with no exact day, is still unvetted, so it is here too), plus any slip a person already answered (an answer is never dropped). Sorted so like payees sit together. */
 export function reviewRows(rows, answers = new Map()) {
-  const out = rows.filter((r) => r.place === "none" || answers.has(r.slip.key)).map((r) => {
+  const out = rows.filter((r) => r.place === "none" || /^near:/.test(r.group) || answers.has(r.slip.key)).map((r) => {
     const a = answers.get(r.slip.key) ?? { answer: "", notes: "" };
     return { ...r, answer: a.answer, notes: a.notes, isNew: !answers.has(r.slip.key) };
   });
