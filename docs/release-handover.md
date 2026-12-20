@@ -1,129 +1,127 @@
-# Release handover — after 0.59.0
+# Release handover — after 0.59.0, second edition
 
 This outranks nothing. `docs/release-procedure.md` is the runbook and
-`docs/releases/2026-12-19-0-59-0.md` is what actually happened; this is the delta since the `0.58.0`
-edition, and where the record already says something this cites it.
+`docs/releases/2026-12-19-0-59-0.md` is what actually happened. **This is a delta against the first
+`0.59.0` edition, which is still correct: read it for the 15-minute rule, the dry-run artefact shape,
+the mail finding and the oldest gaps.** Only what has changed since it was written is below.
 
-**`0.59.0` was a MAJOR release that MAILED**, on *"Let's do a major release, email to be sent, take note of
-gaps in test"*. **66 PRs, 23 notes, 14 migrations — the second-largest release so far — and it cost him
-ONE touch.**
+**Why there is a second edition with no release between them.** `0.59.0` deployed on 2026-12-19 and
+nothing has released since — but **227 commits and 59 merged PRs have landed on `main` in the day
+after it**, with nine migrations. The next release's range is already the size of a major one, and
+three of the facts the first edition recorded as settled have moved. A release manager opening a
+fresh chat would otherwise read a current-looking handover and plan against yesterday's `main`.
 
-## 1. THE 15-MINUTE RULE WORKED, AND IT IS THE ONLY REASON THIS RELEASE FELT DIFFERENT
+**All figures below are measured at `origin/main` = `e12a89f27`, against the `0.59.0` deployed sha
+`aa093bff6`.** They are a dated reading, not a standing fact: re-run each command before quoting it.
 
-**`0.58.0`'s one genuine fault was two hours of silence** while the release sat finished, waiting on his
-one step. He wrote the rule himself and it went into the runbook as its own section.
+## 1. THE RANGE WAITING FOR THE NEXT RELEASE — ALREADY MAJOR-SIZED
 
-**It was followed here from the first message**, and the thing worth carrying forward is *where* the lines
-mattered: not during the gates, but during the **three Pi builds and two Worker builds**, which between them
-are nearly 40 minutes in which nothing visible happens on his side.
+```
+git rev-list --count aa093bff6..origin/main          # 227
+git log --oneline aa093bff6..origin/main --merges    # 59
+git diff --name-only aa093bff6..origin/main -- supabase/migrations/   # 9: 0580-0588
+```
 
-- **Send one before a long step and again when it lands.** A build is not an excuse for a gap; it is the
-  reason for the line.
-- **Re-state his command at the moment he should run it.** He filed a backlog item mid-release and the
-  handover was re-stated rather than assumed to still stand.
-- **A closing question is still not a status update.** That has not changed.
+- **19 notes in `unreleased`, and NONE is `platform: true`.** So the mail prediction carries forward
+  unchanged from the first edition: **two emails, one per shelter**, with Lanna's own
+  `lannacareforanimals@gmail.com` skipped `E_RECIPIENT_NOT_ALLOWED`. Third release running on the same
+  reasoning. **Count it again rather than copying this** — the array is read at
+  `src/lib/releases.ts:78`.
+- **Nine migrations, `0580`-`0588`**, so the next release is a migration release whatever else it
+  carries. `0588` is the newest on `main`; `package.json` still says `0.59.0`, as it should before a cut.
+- **Major versus minor is still his, and it is the one answer the runbook reserves for him**, together
+  with whether it mails. Nothing here pre-empts it.
 
-## 2. NOTHING STOPPED THIS RELEASE, AND THAT IS ITSELF THE FINDING
+## 2. THE `0564` REFUSAL IS NOT GONE — IT IS GONE FOR AN INCREMENTAL APPLY AND STILL ARMED FOR A REPLAY
 
-`0.58.0` was stopped by `0564`, a migration refusing until a person supplied a pairing file — **a release
-step that was in no runbook.** Its handover's advice was *"before the apply, grep the backlog tasks for
-`At release:`"*.
+**This is the finding worth the edition.** The first edition's section 2 says *"nothing stopped this
+release"* and treats `0.58.0`'s blocker — `0564` refusing until a person loaded a clinic pairing file —
+as behind us. `0581_drop_clinic_id_map.sql` landed in this range and drops the table `0564` created.
 
-**That was done here and found nothing**, and each of the fourteen migration headers was read for a refusal
-line before the apply. **Both checks were cheap and both came back clean**, which is the outcome to expect
-rather than the outcome to be surprised by. Keep doing them; the cost is about two minutes.
+**It does not remove the refusal.** `0564` still carries, at line 65:
 
-## 3. THE DRY-RUN ARTEFACTS ARE NOW A KNOWN SHAPE — READ THE SENTENCE, NOT THE COUNT
+> `raise exception 'clinic_id_map has no entry for % clinic(s): run scripts/load-clinic-pairing.mjs first'`
 
-Three files reported FAILED on production and **the same three** on UAT: `0575` (wants `mark_bill_card_slip`,
-added by `0574`), `0577` and `0578` (both want `record_owner_type`). **Every one carried the script's own
-*"NOT a fault in …: it runs cleanly after …"*.** Both dry-runs exit 0; all fourteen applied first time.
+and `0581`'s own header says so in terms: *"0564 still creates it on a fresh replay and this drops it
+straight after, so a replay stays sound."* Sound, yes — **but only once the pairing file exists.**
 
-**The distinguishing test, from `0.58.0` and still correct: a real blocker is the file that still fails with
-every earlier file applied.** Counting FAILEDs tells you nothing.
+- **An incremental apply to production, UAT or dev is unaffected.** `0564` is long applied there; the
+  runner skips it.
+- **A FRESH REPLAY STILL STOPS** — a rebuilt environment, a new shelter's project, and **a UAT refresh
+  that replays migrations rather than copying tables**. It needs the gitignored
+  `.local/orgcl-pairing.<env>.json` and `node scripts/load-clinic-pairing.mjs --env <env>`, which is a
+  person's step, not a release manager's.
+- **Do not "tidy" this by editing `0564`.** Applied migrations are never edited. If a replay path is
+  ever wanted without the file, that is a new migration and a decision, not a release step.
 
-## 4. MAIL: TWO DELIVERED, AND THE PICTURES WORK AGAIN — I PREDICTED OTHERWISE
+**And the matching gap IS closed, so stop carrying it:** `0564` promised `private.clinics_pre_0564`
+would be dropped "a release later", and `0570` did it inside `0.59.0`. Verified by
+`grep -rln clinics_pre_0564 supabase/migrations/`, which names only those two files.
 
-**The count held for the second release running.** Predicted before the deploy: **two emails**, by the
-same reasoning as `0.58.0` — production holds two shelters and **none of the 23 notes is
-`platform: true`**, so the product-administrator class has no note it may see. Delivered: two, one per
-shelter, with Lanna's own `lannacareforanimals@gmail.com` skipped `E_RECIPIENT_NOT_ALLOWED` as always.
+## 3. THE WORKER CHANGED IN THIS RANGE, WHICH MAKES HIS DEPLOY STEP REAL AGAIN
 
-**THE BROKEN LOGO IS FIXED, `#rmaud` t11 IS CLOSED, AND THE FIX WAS INSIDE THIS RELEASE'S OWN RANGE.**
-Lutan, after the deploy: *"and the icons in the email are working"*. PR #2500 (`claude/mail-logo`,
-commit `f9f124d2b`, 2026-12-18) made the relay hand `send()` **raw bytes rather than a base64 string**.
-`0.58.0` had narrowed the fault to the relay and **was right**; this is the first mailing release since,
-so the inbox is the proof that was owed. **Stop carrying it.**
+`git log --oneline aa093bff6..origin/main -- worker/` returns **three commits**, touching
+`worker/index.mjs` and adding `worker/uat-refresh-plan.mjs`.
 
-**AND THE WAY I GOT IT WRONG IS THE PART TO CARRY FORWARD, because it is the second release running.**
-The cut PR, the cut test plan and the record's first draft all said the pictures were *expected to be
-broken again* — I took my own predecessor's *"nothing has changed it since"* at face value and never
-checked the range for a fix. **That is the exact fault `0.58.0`'s handover documents in its own
-section 4**, where the oldest item on its list had already been closed by a stream inside that release.
+- **The production Worker deploy is HIS, by his instruction of 2026-10-02**, and this is the first
+  range in several where the Worker has genuinely moved. **Say so at the start of the release, not
+  when you reach the step**, so he knows a Worker deploy is coming rather than meeting it late.
+- **Test and UAT deploys are Claude's** (2026-11-28), `--plan` first, proven by a real run or a
+  readback rather than by reasoning. That has not changed.
+- `uat-refresh-plan.mjs` arrived with the UAT-refresh Continue button that is already a note in
+  `0.59.0`. Read what it does before the next UAT refresh; do not assume the refresh path is the one
+  the last release used.
 
-- **The test costs one command, so run it on every carried gap before re-copying it:**
-  `git log --oneline <previous deployed sha>..HEAD -- <the files the gap names>`.
-- **`check-deferred-notes.mjs` had already told me**, listing `mail-logo.md` among its *other n/a
-  answers* with the reason *"the picture returns to how it looked before 0.58.0"*. The skim list is
-  worth reading, not skimming.
-- **A gap in this handover is a claim with a date on it, not a standing fact.** Everything in section 8
-  below should be met the same way.
+## 4. THE `At release:` GREP RAN AND CAME BACK CLEAN
 
-**One note is tagged plain where `platform: true` would read more naturally** (*"Product admin: when a
-UAT refresh fails…"*). Untagged **widens**, so it shipped as written. Named so that *0 platform notes*
-is not read as *no platform-level change in the range*.
+The first edition's advice — *"before the apply, grep the backlog tasks for `At release:`"* — was run
+here: `grep -c 'At release:' docs/backlog-tasks.json` returns **0**. No task in the backlog is waiting
+on a release step.
 
-## 5. TEST GAPS, AND A COUNT I GOT WRONG BEFORE I GOT IT RIGHT
+**That is the outcome to expect, not the outcome to be surprised by.** Keep running it; it costs
+seconds, and it is the check that would have caught `0.58.0`'s blocker.
 
-`check-test-plan.mjs --base 88131d491` **exit 0**. **558 pre-production gates deferred** (410 last time) and
-**80 items awaiting a person** (74).
+## 5. THE OLDEST GAPS, EACH RE-TESTED RATHER THAN RE-COPIED
 
-- **`--finished` ran for the first time and over-lists.** Six lines, and **five are the checker reading the
-  test-plan template's own guidance prose**; only `nodoc-marker.md`'s Branch / worktree row is genuinely
-  unfilled. `#tpres` was decided 2026-12-19, inside this release's own range, so **this is its first
-  measurement** — record it, do not patch it in a release. For the planner.
-- **Thai: TWO plans, and my first count said ten.** A grep matching the template's own *"Thailand"* timezone
-  line produced the ten; **reading the matches produced the two** — `nodoc-awaiting-list` and `orgcl-vetcost`,
-  both user-facing pages in this release's notes. **Down from eleven last release**, tenth release running
-  with the gap. *Two releases in a row have now had a Thai figure corrected before publishing; read your
-  matches.*
-- **Eight harness-file warnings**, eighth release. `audit:prod` **8 (4 moderate, 4 high)**, unchanged;
-  `audit:register` exit 0, sixteenth release. **`terser` unassessed for the seventh.**
-- **`supplier-fk-flag` was reported red on production by the `0.58.0` handover** as a missing list entry
-  `#emhld` left behind. Not re-measured here; it is for the planner, not a release.
+The first edition's own rule: *"a gap in this handover is a claim with a date on it"*, and the test is
+one command. Both surviving gaps were put through it.
 
-## 6. WHAT CHANGED IN SOMETHING THE LAST HANDOVER CALLED SETTLED
+- **The `0.51.0` System status tiles are still unseen on production — NINETEENTH release.**
+  `git log --oneline aa093bff6..origin/main -- src/app/admin/status/` returns **0 commits**, and the
+  directory does exist (`page.tsx`, `health-tiles.tsx`, `alert-tile.tsx`, `AlertActions.tsx`,
+  `CheckNowButton.tsx`), so the empty answer is a real reading and not a wrong path. **Check the path
+  resolves before believing an empty log** — that is how a gap gets silently dropped.
+- **The two auth-mail Worker secrets are still absent**, so step 2 of *"the two Cloudflare values reach
+  the Worker AND the Pi"* (`#nodep`) is still not done. **Still deliberately not folded into a
+  release**, for the reason the first edition gives: step 1 would change the one command he has run for
+  nineteen releases into one that also pushes secrets, unannounced. His call, with notice.
+- **198 notes across nineteen releases have never been read on `/releases`**, and **nothing behind
+  sign-in was checked in `0.58.0` or `0.59.0`.** Unchanged; not re-measured here.
 
-**The three clones' stylesheets now AGREE.** `0.58.0` recorded 100,231 / 100,252 / 100,211 from one pinned
-commit and called the difference settled, third release running. From `aa093bff6` all three read
-**100,268 bytes**, and each still reads *identical to the build* for its own clone.
+## 6. STREAM CLEANUP: A LEFTOVER SHAPE THAT ONLY THE SWEEP CATCHES
 
-**Do not conclude the cause is fixed** — nothing in this release targeted it, and *identical to the build*
-within a clone is still the only comparison that means anything. It is one reading, recorded because a
-settled fact quietly stopped being true.
+Not a release matter, but it is this session's standing job and it recurred three times on 2026-12-20.
 
-## 7. WHAT IS SETTLED, SO DO NOT CARRY IT FORWARD
+**A stream that reruns under a new branch in its old folder leaves two leftovers at once:** a folder
+whose name no longer matches its branch (`Animal_Shelter_slip-review-sheet` holding
+`claude/slip-review-sheet-followup`), and the original branch with no worktree at all.
 
-- **No drift on production, UAT *or* dev**, second release running; all three read `580 applied, 0 pending`.
-- **Both production zones purged with no hand step, twelfth release**, and the test/UAT zone with them.
-- **Server Actions keys: one per environment** — production `cbd55beae8d8` (unchanged from `0.58.0`), UAT
-  `cdeca9cbc4de`. Compare **within** an environment only.
-- **`main` held at `aa093bff6` through every deploy**, fifth release running, so the code-identity check was
-  satisfied trivially — the cheap outcome, not evidence of anything. **It then moved during the paperwork:**
-  he filed a backlog item mid-release and `e3a348b3f` (#slgap) reached `main` at 21:50 against the production
-  deploy log’s last write at 21:46. Documents only, so nothing deployed changed — but **branch the record PR
-  after re-reading `origin/main`**, which is why this one did not collide.
-- **Next.js 16.4.6** on every build, matching `package.json`. **23 stripped** on each Worker build read.
+- **`worktree.mjs done` cannot see either on its own** — the folder name is refused, and a branch with
+  no folder is never looked up. `list` now prints both under their own headings, which is where to read
+  them.
+- **Clear the folder by BRANCH name**, and the orphan branch with plain `git branch -d` — all three
+  were ancestors of `main` with zero commits beyond it, so `-D` was never needed. A branch needing `-D`
+  is a squash leftover and wants a spot-check first.
+- **Three times in one day means expect it, not investigate it.** Nothing was lost on any of them.
 
-## 8. THE OLDEST GAPS
+## 7. WHAT IS STILL SETTLED — DO NOT RE-DERIVE IT
 
-- **The `0.51.0` System status tiles are still unseen on production — EIGHTEENTH release**, and `0.58.0`
-  added a tile to that same page.
-- **The two auth-mail Worker secrets are still absent**, so step 2 of *"the two Cloudflare values reach the
-  Worker AND the Pi"* (#nodep) is still not done and production's *Attach now* still answers "no Cloudflare
-  key" on the Pi. **Deliberately not folded into this release**: step 1 would have changed the one command he
-  has run for eighteen releases into one that also pushes secrets, unannounced, and that is his call to make
-  with notice, not a release manager's to slip in.
-- **198 notes across nineteen releases have never been read on `/releases`.**
-- **Nothing behind sign-in was checked in `0.58.0` and nothing was here**, and this release ships the holding
-  area across photos, medical files and clinic visits, payment slips, invoice numbers and two new Bills pages.
+Everything in the first edition's section 7 stands and is not repeated here, **except one line that
+has expired:** *"`main` held at `aa093bff6` through every deploy, fifth release running"* described
+`0.59.0`'s deploy window. `main` is now 227 commits past it. The code-identity check will be a real
+comparison in the next release rather than a trivially satisfied one — **read it, do not assume the
+cheap outcome.**
+
+Also unchanged and not re-measured: `test-plan` is advisory permanently; `audit` showing `skipped` on a
+PR with no `package.json` change is not a pass; every PR merges on green on **your own head commit**;
+and a red check is never merged past.
