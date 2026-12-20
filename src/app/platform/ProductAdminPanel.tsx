@@ -8,6 +8,7 @@ import { lineLink } from "@/lib/site/content";
 import { TemporaryPasswordNotice } from "@/components/TemporaryPasswordNotice";
 import { ACTION_ICONS } from "@/components/hub-icons";
 import { ShelterAccess } from "./ShelterAccess";
+import { RegionForm, type RegionRow } from "./RegionForm";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { useWriteCall } from "@/lib/use-write-form";
 import {
@@ -213,6 +214,7 @@ const input = "min-h-11 rounded border border-border bg-background px-3 md:min-h
 export function ProductAdminPanel({
   enquiries,
   shelters,
+  regions,
   storage,
   people,
   myShelters,
@@ -225,6 +227,7 @@ export function ProductAdminPanel({
 }: {
   enquiries: EnquiryRow[];
   shelters: ShelterRow[];
+  regions: RegionRow[];
   storage: StorageRow[];
   people: PersonRow[];
   /**
@@ -1448,6 +1451,7 @@ export function ProductAdminPanel({
               )}
               {note(`names:${s.id}`)}
             </form>
+            <RegionForm key={s.id} shelterId={s.id} region={regions.find((r) => r.shelter_id === s.id)} canWrite={canWrite} />
             </>
             )}
 

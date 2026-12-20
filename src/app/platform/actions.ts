@@ -625,6 +625,42 @@ export async function setShelterAccountHolder(
   });
 }
 
+/** Country, tax (name and rate apart; empty name and rate is no tax) and currency (0589). The zone is not a parameter. */
+export async function setShelterRegion(
+  shelterId: string,
+  country: string,
+  taxName: string,
+  taxRate: string,
+  currency: string,
+  requestId: string | null,
+): Promise<ActionResult> {
+  const { t } = await getT();
+  const e = t.admin.productAdmin.errors;
+  const supabase = await createClient();
+  return runWriteAction("productAdmin.setRegion", write(t), { id: requestId, action: "productAdmin.setRegion", db: supabase }, async () => {
+    if (!(await isProductAdmin())) return { ok: false, error: e.notProductAdmin };
+    if (!(await hasTwoStep())) return { ok: false, error: e.needsTwoStep };
+    if (!UUID.test(shelterId)) return { ok: false, error: e.badHost };
+    const name = taxName.trim();
+    const rateText = taxRate.trim();
+    const rate = rateText === "" ? null : Number(rateText);
+    if (rate !== null && !Number.isFinite(rate)) return { ok: false, error: e.badRegion };
+    const { error } = await supabase.rpc("product_admin_set_shelter_region", {
+      p_shelter: shelterId,
+      p_country: country.trim().toUpperCase(),
+      p_tax_name: name === "" ? null : name,
+      p_tax_rate: rate,
+      p_currency: currency.trim().toUpperCase(),
+    });
+    if (error) {
+      const msg = shelterError(e, error.code, e.badRegion, e.badRegion, "saving the country, tax and currency");
+      return msg ? { ok: false, error: msg } : databaseFailure("productAdmin.setRegion", error, t.common);
+    }
+    revalidatePath("/platform");
+    return { ok: true };
+  });
+}
+
 export async function setShelterArchived(shelterId: string, archived: boolean, requestId: string | null): Promise<ActionResult> {
   const { t } = await getT();
   const e = t.admin.productAdmin.errors;
