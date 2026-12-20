@@ -494,7 +494,7 @@ export function RecordDeliveryForm({
           </select>
         </div>
         <div className="flex basis-full flex-col gap-1">
-          <BillPhotoField uploads={bill} />
+          <BillPhotoField uploads={bill} holds />
         </div>
         {/* basis-48, not a min-width on the input: the box wraps onto its own
             line when the supplier leaves under 12rem (a phone), then takes the row.

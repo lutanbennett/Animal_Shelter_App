@@ -75,10 +75,11 @@ export function useDeferredUploads() {
    * so the user can retry).
    */
   const upload = useCallback(
-    async (uploadUrl: string, items?: PendingFile[]): Promise<{ failed: boolean; held: number }> => {
+    async (uploadUrl: string, items?: PendingFile[]): Promise<{ failed: boolean; held: number; errors: string[] }> => {
       const targets = items ?? files.filter((item) => item.status === "queued");
       let failed = false;
       let held = 0;
+      const errors: string[] = [];
       for (const item of targets) {
         patchFile(item.key, { status: "uploading", progress: 0, error: undefined });
         const result = await uploadAttachmentFile(t, uploadUrl, item.file, (progress) =>
@@ -86,6 +87,7 @@ export function useDeferredUploads() {
         );
         if (result.error) {
           failed = true;
+          errors.push(result.error);
           patchFile(item.key, { status: "error", error: result.error });
         } else if (result.held) {
           // Kept for later, not filed: it must never read as saved (#hldrs t2).
@@ -95,7 +97,7 @@ export function useDeferredUploads() {
           patchFile(item.key, { status: "done", progress: 100 });
         }
       }
-      return { failed, held };
+      return { failed, held, errors };
     },
     [files, patchFile, t],
   );

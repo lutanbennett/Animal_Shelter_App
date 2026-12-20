@@ -26,6 +26,7 @@ const en = {
     photoStorageOff: "Photo storage is not connected, so files cannot be added.",
     photoStorageConnect: "Connect photo storage",
     videoNeedsDrive: "A video cannot be held. Add it once Google Drive is connected again.",
+    photoStorageHoldingBillPhoto: "Google Drive is not connected. A photo of the bill added now is kept safely and filed on this bill once Google Drive is connected again.",
     photoStorageHoldingFile: "Google Drive is not connected. A file added now is held until it is: it will not appear on this record yet.",
     fileHeldNow: "Held until Google Drive is connected again",
     photoStorageHoldingPhoto: "Google Drive is not connected. A photo you give a resident now is held until it is: it will not appear on the resident yet. A photo with no resident cannot be held, so choosing a place or saving for later waits until Google Drive is connected again.",
@@ -5208,6 +5209,8 @@ const en = {
       over: "The prices add up to more than the invoice total, so the bill was not changed. Check the total.",
       locked: "This delivery's bill has already been entered or changed, so it was left alone. Tell someone with the Bills card.",
       failed: "The stock is recorded, but the invoice was not saved. Tell someone with the Bills card.",
+      photoHeldBill: "The photo of the bill is kept, not filed yet. It will be filed on this bill when Google Drive is connected again.",
+      photoHeldCard: "The photo of the bill is kept, not filed yet. It will be filed on the waiting invoice when Google Drive is connected again.",
       photoNotAdded: "The photo was not added.",
     },
     bill: {

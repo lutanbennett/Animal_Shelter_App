@@ -30,6 +30,7 @@ async function fileRecordPage(db: SupabaseClient, drive: ReturnType<typeof getDr
   if (row.record_owner_type === "blood_test" || row.record_owner_type === "procedure") return fileMedicalRecordPage(db, drive, row, mimeType, name, content);
   if (row.record_owner_type === "maintenance_job") return fileJobPhoto(db, drive, row, mimeType, name, content);
   if (row.record_owner_type === "resident_photo") return fileResidentPhoto(db, drive, row, mimeType, name, content);
+  if (row.record_owner_type === "bill" || row.record_owner_type === "bill_inbox") return fileBillPhotoHeld(db, drive, row, mimeType, name, content);
   if (row.record_owner_type !== "clinic_visit") throw new Error("held record has an owner type this drain does not know");
   const { data: have } = await db.from("attachments").select("id").eq("id", row.id).limit(1);
   if (have?.length) return;
@@ -155,6 +156,52 @@ async function fileResidentPhoto(db: SupabaseClient, drive: ReturnType<typeof ge
   if (row.record_profile && folder.toLowerCase() !== "medical") {
     await db.from("residents").update({ profile_photo_drive_file_id: driveFileId }).eq("id", resident.id).is("profile_photo_drive_file_id", null);
   }
+}
+
+/**
+ * A held photo of a bill, or of the waiting card a delivery made (#hldrs t4): filed ONCE, on the bill or card it was taken for, as the live route files it
+ * (the Bills folder for the bill's own date, purpose 'bill'), under the held row's own id so a retry meets it. NEVER a new card: this does not touch bills_inbox rows.
+ *  - the card was finished into a bill before Drive came back: the photo follows it, onto the bill (the card's bill_id);
+ *  - the card was rejected: the photo is filed on the rejected card, where its other photos are kept;
+ *  - the bill was voided: filed on it all the same, so the evidence stays with the record;
+ *  - the card or bill is gone: it throws, so the file keeps waiting with that reason in last_error (never dropped silently).
+ */
+async function fileBillPhotoHeld(db: SupabaseClient, drive: ReturnType<typeof getDriveClient>, row: Row, mimeType: string, name: string, content: Blob) {
+  const { data: have } = await db.from("attachments").select("id").eq("id", row.id).limit(1);
+  if (have?.length) return;
+  type Cols = { bill_date: string | null; bill_period?: string | null; date_precision?: string | null };
+  let ownerType: "bill" | "bill_inbox" = row.record_owner_type === "bill" ? "bill" : "bill_inbox";
+  let ownerId = row.record_owner_id!;
+  const today = row.record_date ?? row.received_at.slice(0, 10);
+  let cols: Cols | undefined;
+  if (ownerType === "bill_inbox") {
+    const { data: cards, error } = await db.from("bills_inbox").select("id, bill_id, bill_date").eq("id", ownerId).eq("shelter_id", row.shelter_id).limit(1)
+      .returns<{ id: string; bill_id: string | null; bill_date: string | null }[]>();
+    if (error) throw new Error(error.message);
+    const card = cards?.[0];
+    if (!card) throw new Error("the waiting bill card this photo was for is gone");
+    if (card.bill_id) {
+      ownerType = "bill";
+      ownerId = card.bill_id;
+    } else {
+      cols = { bill_date: card.bill_date };
+    }
+  }
+  if (ownerType === "bill") {
+    const { data: bills, error } = await db.from("bills").select("id, bill_date, bill_period, date_precision").eq("id", ownerId).eq("shelter_id", row.shelter_id).limit(1)
+      .returns<(Cols & { id: string })[]>();
+    if (error) throw new Error(error.message);
+    if (!bills?.[0]) throw new Error("the bill this photo was for is gone");
+    cols = bills[0];
+  }
+  const precision = cols?.date_precision === "month" || cols?.date_precision === "year" || cols?.date_precision === "none" ? cols.date_precision : "day";
+  const billDate = postedBillDate(precision === "day" ? (cols?.bill_date ?? today) : (cols?.bill_period ?? cols?.bill_date ?? today), precision, today) ?? postedBillDate(null, null, today)!;
+  const folderId = await ensureBillsFolder(drive, billFolderPath(billDate));
+  const fileName = uploadFileName({ type: "Bill", originalName: name, ...billNameDate(billDate) });
+  const driveFileId = await uploadImageToFolder(drive, folderId, { name: fileName, mimeType, content });
+  await recordAttachment(db, drive, driveFileId, {
+    id: row.id, owner_type: ownerType, owner_id: ownerId, file_name: fileName, date_taken: billAttachmentDate(billDate), purpose: "bill", uploaded_by: row.uploaded_by,
+  });
 }
 
 const isGone = (err: unknown) => err instanceof DriveApiError && err.status === 404;

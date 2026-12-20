@@ -32,7 +32,10 @@ async function handlePost(request: Request, { params }: { params: Promise<{ kind
   // A repayment (0553) holds its transfer slip and nothing else.
   if (wanted === "payment_slip" && owner !== "bill" && owner !== "bill_remittance") return NextResponse.json({ error: "Not found." }, { status: 404 });
   if (wanted !== "payment_slip" && owner === "bill_remittance") return NextResponse.json({ error: "Not found." }, { status: 404 });
-  return fileBillPhoto(owner, id, read.file, read.mimeType, read.billDate, wanted === "payment_slip" ? "payment_slip" : "bill");
+  return fileBillPhoto(owner, id, read.file, read.mimeType, read.billDate, wanted === "payment_slip" ? "payment_slip" : "bill",
+    // Held while Drive is disconnected: a bill's or waiting card's own photo (what the delivery forms file), and nothing else here.
+    // A payment slip, a visit's bill, a delivery's own receipt page and a repayment's slip keep refusing, as before (#hldrs t4).
+    wanted === null && (owner === "bill" || owner === "bill_inbox"));
 }
 
 export const POST = withDriveErrors(handlePost);

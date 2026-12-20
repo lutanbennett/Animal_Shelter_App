@@ -12,8 +12,9 @@ import { PhotoStorageNotice, usePhotoStorage } from "@/components/PhotoStorage";
  * collected here and pushed to the new record's bill route once it exists (useDeferredUploads).
  * On a phone the picker offers the camera. Several photos are allowed: a long bill, a second page.
  */
-export function BillPhotoField({ uploads }: { uploads: ReturnType<typeof useDeferredUploads> }) {
-  const storage = usePhotoStorage();
+export function BillPhotoField({ uploads, holds = false }: { uploads: ReturnType<typeof useDeferredUploads>; /** The route this form files through holds the photo while Drive is disconnected (#hldrs t4). Defaults to false: a form whose route cannot hold stays greyed. */ holds?: boolean }) {
+  const storage0 = usePhotoStorage();
+  const storage = { ...storage0, usable: storage0.usable || (holds && storage0.holding) };
   const { t } = useI18n();
   const p = t.bills.photo;
   const inputRef = useRef<HTMLInputElement>(null);
@@ -25,7 +26,7 @@ export function BillPhotoField({ uploads }: { uploads: ReturnType<typeof useDefe
         </ActionButton>
         <span className="text-xs text-muted">{p.hint}</span>
       </div>
-      <PhotoStorageNotice />
+      <PhotoStorageNotice holds={holds} billPhoto />
       <input disabled={!storage.usable}
         ref={inputRef}
         type="file"

@@ -17,7 +17,7 @@ export const holdable = (err: unknown) => err instanceof DriveNotConnectedError 
 export type HeldBill = { supplierId: string | null; senderCheck: string | null; authResults: string | null; receivedAt: string | null };
 /** What a held in-app file completes (#emhld t7, t13): a record page, or a maintenance job's receipt (bills only). */
 export type HeldRecord =
-  | { type: "clinic_visit" | "blood_test" | "procedure"; id: string; date: string | null; note: string | null }
+  | { type: "clinic_visit" | "blood_test" | "procedure" | "bill" | "bill_inbox"; id: string; date: string | null; note: string | null }
   | { type: "maintenance_job"; id: string; date: string | null; note: string | null; phase: "before" | "after" }
   | { type: "resident_photo"; id: string; date: string; note: string | null; folder: string; profile: boolean };
 type Email = {
