@@ -122,7 +122,7 @@ end $$;
 
 -- The bulk load: has this shelter already got this reference? Service role only; a second run skips what is there.
 create or replace function public.slip_ref_exists(p_shelter uuid, p_ref text) returns boolean
-language sql stable set search_path = public as $
+language sql stable set search_path = public as $$
   select exists (select 1 from attachments a where a.shelter_id = p_shelter and a.slip_ref = normalize_slip_ref(p_ref) and (a.purpose = 'payment_slip' or a.owner_type::text = 'bill_inbox'));
 $$;
 
