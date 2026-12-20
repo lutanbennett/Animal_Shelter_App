@@ -34,6 +34,8 @@ export type BillCard = {
   slipPayee: string;
   lines: { kindId: string; description: string; amount: string; stockReceiptId: string }[];
   photos: { id: string; url: string; name: string; isPdf: boolean }[];
+  /** Photos kept while Google Drive is disconnected, to be filed on this card (0586). */
+  heldPhotos: number;
 };
 
 /** What the page worked out for one waiting slip: the suggested bill (slip-match.ts), a warning kind (slip-kind.ts), and bills already holding a slip. */
@@ -233,7 +235,8 @@ function CardGrid({ cards, onOpen }: { cards: BillCard[]; onOpen: (id: string) =
             className="relative block w-full overflow-hidden rounded border border-border bg-surface-hover text-left focus:outline-none focus:ring-2 focus:ring-primary/40"
           >
             <Thumb photo={card.photos[0]} alt={t.bills.photo.alt} />
-            {card.photos.length === 0 && <span className="block p-1 text-xs text-danger">{b.photoDidNotStore}</span>}
+            {card.photos.length === 0 && card.heldPhotos === 0 && <span className="block p-1 text-xs text-danger">{b.photoDidNotStore}</span>}
+            {card.heldPhotos > 0 && <span className="block p-1 text-xs text-muted">{t.bills.photo.heldWaiting(card.heldPhotos)}</span>}
             {card.photos.length > 1 && (
               <span className="absolute right-1 top-1 rounded-full bg-foreground/80 px-2 py-0.5 text-xs font-medium text-background">
                 {card.photos.length}

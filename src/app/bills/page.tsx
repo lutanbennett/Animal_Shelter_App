@@ -150,6 +150,13 @@ export default async function BillsPage() {
     photosByCard.set(p.owner_id, list);
   }
 
+  // Photos kept while Drive is disconnected, for the cards drawn (record_files_waiting asks the card's own read check; 0586). Bounded by the waiting list.
+  const heldByCard = new Map<string, number>();
+  await Promise.all(all.map(async (c) => {
+    const { data: n } = await supabase.rpc("record_files_waiting", { p_owner_type: "bill_inbox", p_owner_id: c.id });
+    if (typeof n === "number" && n > 0) heldByCard.set(c.id, n);
+  }));
+
   const toCard = (c: Row): BillCard => {
     const taker = c.taken_by ? takers.get(c.taken_by) : undefined;
     return {
@@ -175,6 +182,7 @@ export default async function BillsPage() {
         stockReceiptId: l.stock_receipt_id && live.has(l.stock_receipt_id) ? l.stock_receipt_id : "",
       })),
       photos: photosByCard.get(c.id) ?? [],
+      heldPhotos: heldByCard.get(c.id) ?? 0,
     };
   };
 

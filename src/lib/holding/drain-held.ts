@@ -5,6 +5,7 @@ import { DriveApiError, getDriveClient, getPlatformDriveClient, ensureBillsFolde
 import { medicalSubFolder } from "@/lib/google/drive-client";
 import { uploadFileName } from "@/lib/google/drive-names";
 import { billAttachmentDate, billFolderPath, billNameDate, postedBillDate } from "@/lib/bills/date-precision";
+import { heldBillTarget } from "./held-bill-owner";
 import { drainOne, type DrainOutcome, type HeldRow } from "./drain-core";
 
 /**
@@ -170,30 +171,29 @@ async function fileBillPhotoHeld(db: SupabaseClient, drive: ReturnType<typeof ge
   const { data: have } = await db.from("attachments").select("id").eq("id", row.id).limit(1);
   if (have?.length) return;
   type Cols = { bill_date: string | null; bill_period?: string | null; date_precision?: string | null };
-  let ownerType: "bill" | "bill_inbox" = row.record_owner_type === "bill" ? "bill" : "bill_inbox";
-  let ownerId = row.record_owner_id!;
+  type CardRow = { id: string; bill_id: string | null; rejected_at: string | null; bill_date: string | null };
+  const held = { type: row.record_owner_type === "bill" ? ("bill" as const) : ("bill_inbox" as const), id: row.record_owner_id! };
   const today = row.record_date ?? row.received_at.slice(0, 10);
-  let cols: Cols | undefined;
-  if (ownerType === "bill_inbox") {
-    const { data: cards, error } = await db.from("bills_inbox").select("id, bill_id, bill_date").eq("id", ownerId).eq("shelter_id", row.shelter_id).limit(1)
-      .returns<{ id: string; bill_id: string | null; bill_date: string | null }[]>();
+  let card: CardRow | null = null as CardRow | null;
+  if (held.type === "bill_inbox") {
+    const { data, error } = await db.from("bills_inbox").select("id, bill_id, rejected_at, bill_date").eq("id", held.id).eq("shelter_id", row.shelter_id).limit(1)
+      .returns<CardRow[]>();
     if (error) throw new Error(error.message);
-    const card = cards?.[0];
-    if (!card) throw new Error("the waiting bill card this photo was for is gone");
-    if (card.bill_id) {
-      ownerType = "bill";
-      ownerId = card.bill_id;
-    } else {
-      cols = { bill_date: card.bill_date };
-    }
+    card = data?.[0] ?? null;
   }
-  if (ownerType === "bill") {
-    const { data: bills, error } = await db.from("bills").select("id, bill_date, bill_period, date_precision").eq("id", ownerId).eq("shelter_id", row.shelter_id).limit(1)
-      .returns<(Cols & { id: string })[]>();
+  const billId = held.type === "bill" ? held.id : card?.bill_id ?? null;
+  let bill: (Cols & { id: string; voided_at: string | null }) | null = null;
+  if (billId) {
+    const { data, error } = await db.from("bills").select("id, bill_date, bill_period, date_precision, voided_at").eq("id", billId).eq("shelter_id", row.shelter_id).limit(1)
+      .returns<(Cols & { id: string; voided_at: string | null })[]>();
     if (error) throw new Error(error.message);
-    if (!bills?.[0]) throw new Error("the bill this photo was for is gone");
-    cols = bills[0];
+    bill = data?.[0] ?? null;
   }
+  const target = heldBillTarget(held, card, bill);
+  if (target.kind === "gone") throw new Error(`the ${target.what === "card" ? "waiting bill card" : "bill"} this photo was for is gone`);
+  const ownerType = target.kind === "bill" ? "bill" : "bill_inbox";
+  const ownerId = target.id;
+  const cols: Cols | undefined = target.kind === "bill" ? (bill ?? undefined) : { bill_date: card?.bill_date ?? null };
   const precision = cols?.date_precision === "month" || cols?.date_precision === "year" || cols?.date_precision === "none" ? cols.date_precision : "day";
   const billDate = postedBillDate(precision === "day" ? (cols?.bill_date ?? today) : (cols?.bill_period ?? cols?.bill_date ?? today), precision, today) ?? postedBillDate(null, null, today)!;
   const folderId = await ensureBillsFolder(drive, billFolderPath(billDate));

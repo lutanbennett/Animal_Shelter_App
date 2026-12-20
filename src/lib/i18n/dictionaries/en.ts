@@ -4614,6 +4614,7 @@ const en = {
     subtitle: "Photos or PDFs of purchase bills and clinic invoices. Add them as you go, or all at once at night, and match each one to a delivery or visit later.",
     nav: "Bills",
     photo: {
+      heldWaiting: (n: number) => (n === 1 ? "1 photo is kept, waiting for Google Drive to be reconnected. It will be filed here." : `${n} photos are kept, waiting for Google Drive to be reconnected. They will be filed here.`),
       add: "Add a photo or PDF of the bill",
       addAnother: "Add another page",
       hint: "Take a photo, or choose a photo or PDF. A long bill can have several pages, or be one PDF.",
