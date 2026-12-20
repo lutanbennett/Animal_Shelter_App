@@ -2959,6 +2959,13 @@
    "state": "buildable",
    "detail": "Found by PR #2576, 2026-12-20: a fourth queue with no screen, beside the ones in t3.",
    "since": "2026-12-20"
+  },
+  {
+   "id": "t6",
+   "text": "Let each photo and website line on What is waiting open its own tab: the approval page tabs have no address, so all of them open the first",
+   "state": "buildable",
+   "since": "2026-12-20",
+   "detail": "Left by PR #2579."
   }
  ],
  "dhlth": [
