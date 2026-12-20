@@ -1709,7 +1709,7 @@ const manual: Manual = {
           opensRoute: "/uploads/waiting",
           path: "What is waiting → Uploaded documents not yet filed",
           intro:
-            "A file that was uploaded and stored but not yet put on a record waits here. You see the kinds of upload your own cards read, and if some are for someone else the page says how many you can see out of how many are waiting.",
+            "A file that was uploaded and stored but not yet put on a record waits here. You see the kinds of upload your own cards read, and if some kinds are for someone else the page says so in words.",
           steps: [
             "Open What is waiting and tap Uploaded documents not yet filed. It opens for anyone whose cards read one of the kinds of upload.",
             "Each row says what the document is, when it was uploaded and by whom. Tap File it to finish: a bill asks for its date, a photo for its folder and date, a clinic report for the visit, and a blood work report opens the blood test form with the file on it.",

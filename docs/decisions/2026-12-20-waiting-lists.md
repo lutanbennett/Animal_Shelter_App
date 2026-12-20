@@ -12,7 +12,7 @@ Builds on `2026-12-20-review-hub-shape.md`. No migration.
 
 ## Measured on dev (headless Chrome, by card)
 
-Hub card alone: numbers and padlocks, and `/uploads/waiting` and `?show=notondrive` by address went to no-access. Hub + `record_bill`: uploads link opens, list shows 2 of 7 with the plain-words notice. Hub + `donations_receipts`: receipts 1 on the hub, 1 row on arrival. Hub + `approve_photos`: each photo line opened its own tab; `?tab=website` (not usable) fell back to Residents; refresh kept the tab. Hub + `bills`: no-supplier 29 on the hub, 29 rows on arrival.
+Hub card alone: numbers and padlocks, and `/uploads/waiting` and `?show=notondrive` by address went to no-access. Hub + `record_bill`: uploads link opens, list shows only the bill uploads (the one kind that card reads) with the plain-words notice. Hub + `donations_receipts`: receipts 1 on the hub, 1 row on arrival. Hub + `approve_photos`: each photo line opened its own tab; `?tab=website` (not usable) fell back to Residents; refresh kept the tab. Hub + `bills`: no-supplier 29 on the hub, 29 rows on arrival.
 
 ## Found, not fixed
 

@@ -7378,7 +7378,7 @@ const en = {
     none: "Nothing is waiting to be filed.",
     noneHere: "Nothing here is waiting for you. Other uploads are waiting for people whose cards cover them.",
     couldNotLoad: "The list could not be loaded. That is not the same as nothing waiting. Please try again.",
-    fewer: (shown: number, all: number) => `You can see ${shown} of the ${all} documents waiting. The rest are for people whose cards cover them.`,
+    fewer: "Documents of other kinds may be waiting for people whose cards cover them. You see only the kinds your own cards read.",
     uploaded: (date: string, who: string) => `Uploaded ${date} by ${who}`,
     actions: {
       fileIt: "File it", discard: "Discard", filing: "Filing…", folder: "Photo folder", dateTaken: "Date taken", billDate: "Bill date", visit: "Clinic visit",

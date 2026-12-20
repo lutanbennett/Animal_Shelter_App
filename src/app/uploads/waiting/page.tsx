@@ -5,7 +5,7 @@ import { formatDate, todayIso } from "@/lib/format";
 import { can, type Permissions } from "@/lib/permissions/can";
 import { mayFileBill } from "@/lib/bills/upload";
 import { photoCategoriesFor } from "@/lib/google/drive-client";
-import { BILL_TYPES, isDocumentType, offeredTypes } from "@/lib/uploads/document-types";
+import { BILL_TYPES, DOCUMENT_TYPES, isDocumentType, offeredTypes } from "@/lib/uploads/document-types";
 import { WaitingUploadActions } from "./WaitingUploadActions";
 
 export const dynamic = "force-dynamic";
@@ -35,6 +35,11 @@ function mayChange(perms: Permissions | null, type: string): boolean {
   }
 }
 
+/** What the table's read policy asks per type (0551): the same activities as mayChange, with a clinic report read at read level. */
+function mayRead(perms: Permissions | null, type: string): boolean {
+  return type === "clinic_visit_report" ? can(perms, "medical.visits", "read") : mayChange(perms, type);
+}
+
 /**
  * /uploads/waiting: documents uploaded and stored but not yet filed onto a record (#rvhub t3/t5). Shown to a login whose cards read any
  * type of upload (the route registry entry, which the hub's padlock reads too). document_uploads has no card of its own: its read policy asks
@@ -57,13 +62,9 @@ export default async function WaitingUploadsPage() {
     .returns<Row[]>();
   const rows = data ?? [];
 
-  // The hub's own whole-shelter number, only to say plainly when this login sees fewer.
-  let whole: number | null = null;
-  if (can(perms, "hub.waiting")) {
-    const { data: counts } = await supabase.rpc("waiting_counts");
-    const hit = (counts as { queue: string; waiting: number | null }[] | null)?.find((c) => c.queue === "uploads.staged");
-    whole = typeof hit?.waiting === "number" ? hit.waiting : null;
-  }
+  // The hub counts the whole shelter and waiting_counts is called from the hub page alone, so this page cannot compare numbers. It says in words
+  // when some kinds of upload are not read by this login's cards (the table's own read policy, 0551): those may be waiting for someone else.
+  const othersMayWait = DOCUMENT_TYPES.some((type) => !mayRead(perms, type));
 
   const names = new Map<string, string>();
   const ids = [...new Set(rows.map((r) => r.uploaded_by))];
@@ -84,8 +85,8 @@ export default async function WaitingUploadsPage() {
         <p className="text-sm text-muted">{u.intro}</p>
       </div>
       {error && <p className="text-sm text-danger">{u.couldNotLoad}</p>}
-      {!error && whole != null && whole > rows.length && <p className="text-sm text-muted">{u.fewer(rows.length, whole)}</p>}
-      {!error && rows.length === 0 && <p className="text-sm text-muted">{whole != null && whole > 0 ? u.noneHere : u.none}</p>}
+      {!error && othersMayWait && <p className="text-sm text-muted">{u.fewer}</p>}
+      {!error && rows.length === 0 && <p className="text-sm text-muted">{othersMayWait ? u.noneHere : u.none}</p>}
       <ul className="flex flex-col gap-2">
         {rows.map((r) => {
           const typeLabel = isDocumentType(r.chosen_type) ? t.uploadCentre.types[r.chosen_type] : r.chosen_type;
