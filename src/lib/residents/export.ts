@@ -1,7 +1,7 @@
 import "server-only";
 import type { createClient } from "@/lib/supabase/server";
 import { toCsv } from "@/lib/csv";
-import { estimatedAgeNow, formatAge, todayIso } from "@/lib/format";
+import { estimatedAgeNow, formatAge, shelterMidnight, todayIso } from "@/lib/format";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { sexLabel, sizeLabel, speciesLabel, statusLabel } from "@/lib/i18n/enum-labels";
 import { SYSTEM_ZONE } from "@/lib/enclosures/options";
@@ -151,7 +151,7 @@ async function loadExtras(supabase: Supabase, ids: string[], scope: ExportScope)
             .in("resident_id", chunk)
             .is("archived_at", null)
             .eq("status", "scheduled")
-            .gte("appointment_date", `${today}T00:00:00+07:00`)
+            .gte("appointment_date", shelterMidnight(today).toISOString())
             .order("appointment_date")
             .returns<{ resident_id: string; appointment_date: string; clinics: { name: string } | { name: string }[] | null }[]>()
         ),

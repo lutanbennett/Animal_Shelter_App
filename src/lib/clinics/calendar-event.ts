@@ -1,4 +1,5 @@
 import type { AppEnv } from "@/lib/app-env";
+import { SHELTER_TIME_ZONE, shelterDateTimeWithOffset } from "@/lib/format";
 
 /** How long the calendar entry runs. A visit stores a start time only, so this is a stand-in. */
 export const CALENDAR_ENTRY_MINUTES = 60;
@@ -15,13 +16,8 @@ export function calendarEventIdFor(visitId: string, env: AppEnv): string {
   return `${ENV_LETTER[env]}${visitId.replace(/-/g, "").toLowerCase()}`;
 }
 
-/** Bangkok keeps UTC+7 all year with no daylight saving, so a fixed offset is exact. */
-const SHELTER_OFFSET_MS = 7 * 60 * 60 * 1000;
-
-/** The instant as local Bangkok wall time with its offset: 03:00 stays 03:00, never the UTC day before. */
-export function bangkokDateTime(instant: Date): string {
-  return `${new Date(instant.getTime() + SHELTER_OFFSET_MS).toISOString().slice(0, 19)}+07:00`;
-}
+/** The instant as the shelter's wall time with its offset: 03:00 stays 03:00, never the UTC day before. */
+export const shelterCalendarTime = (instant: Date) => shelterDateTimeWithOffset(instant);
 
 export type CalendarVisit = {
   id: string;
@@ -59,7 +55,7 @@ export function buildCalendarEvent(v: CalendarVisit, origin: string | null, env:
     // made the event, so one system never acts on another's deletions
     // (docs/decisions/2026-10-22-calendar-event-environment-tag.md).
     extendedProperties: { private: { visitId: v.id, env } },
-    start: { dateTime: bangkokDateTime(start), timeZone: "Asia/Bangkok" },
-    end: { dateTime: bangkokDateTime(end), timeZone: "Asia/Bangkok" },
+    start: { dateTime: shelterCalendarTime(start), timeZone: SHELTER_TIME_ZONE },
+    end: { dateTime: shelterCalendarTime(end), timeZone: SHELTER_TIME_ZONE },
   };
 }

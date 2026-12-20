@@ -1,6 +1,7 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { send } from "@/lib/status/alerts";
 import { adminEmailsOf } from "@/lib/google/shelter-drive-tokens";
+import { shelterDayOf } from "@/lib/format";
 import { getAppEnv } from "@/lib/app-env";
 import { calendarNoticeFooter, cancelledVisitLine } from "./calendar-notice";
 import { shelterNamesOf } from "@/lib/shelter-settings";
@@ -68,7 +69,7 @@ export type PollResult = {
 const VISIT_COLUMNS =
   "id, appointment_date, status, notes, calendar_etag, calendar_synced_at, calendar_out_of_date_at, residents(name), clinics:suppliers(name)";
 
-const bangkokDay = (iso: string) => new Date(new Date(iso).getTime() + 7 * 3600_000).toISOString().slice(0, 10);
+const bangkokDay = (iso: string) => shelterDayOf(iso);
 
 function describe(v: Visit): string {
   const when = bangkokDay(v.appointment_date);

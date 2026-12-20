@@ -62,7 +62,7 @@ export default async function VetVisitsPage() {
   // A label per day present, computed here so Thai years are Buddhist Era like the rest of the app.
   const dayLabels: Record<string, string> = {};
   for (const row of rows) {
-    dayLabels[row.day] ??= formatDate(`${row.day}T12:00:00+07:00`, locale);
+    dayLabels[row.day] ??= formatDate(row.day, locale);
   }
   const clinics = [...new Map(rows.filter((r) => r.clinicId).map((r) => [r.clinicId, r.clinicName])).entries()]
     .map(([id, name]) => ({ id, name }))

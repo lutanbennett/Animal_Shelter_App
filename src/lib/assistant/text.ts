@@ -10,6 +10,7 @@
  * boundaries, so a Thai name matches as a substring.
  */
 
+import { addDaysIso, todayIso } from "@/lib/format";
 import type { ParseContext, ParserResident } from "./types";
 
 function escapeRegExp(s: string) {
@@ -123,13 +124,13 @@ const WEEKDAYS_EN = [
 ];
 const WEEKDAYS_TH = ["อาทิตย์", "จันทร์", "อังคาร", "พุธ", "พฤหัส", "ศุกร์", "เสาร์"];
 
+/** The shelter's day at `d`, never the phone's own: the same answer on the server and in the browser. */
 export function isoLocal(d: Date) {
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  return todayIso(d);
 }
 
 export function plusDays(now: Date, days: number) {
-  return isoLocal(new Date(now.getFullYear(), now.getMonth(), now.getDate() + days));
+  return addDaysIso(todayIso(now), days);
 }
 
 /**
@@ -147,7 +148,7 @@ export function parseDate(text: string, now: Date): string | null {
   for (let day = 0; day < 7; day++) {
     const en = WEEKDAYS_EN[day].some((w) => new RegExp(`\\b${w}\\b`).test(text));
     if (en || text.includes(WEEKDAYS_TH[day])) {
-      return plusDays(now, (day - now.getDay() + 7) % 7);
+      return plusDays(now, (day - new Date(`${todayIso(now)}T00:00:00Z`).getUTCDay() + 7) % 7);
     }
   }
   return null;
