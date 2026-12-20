@@ -1,3 +1,4 @@
+import type { Locale } from "@/lib/i18n/locales";
 import { formatDate } from "@/lib/format";
 import { ARROWS, graphModel, pctText } from "@/lib/health/graph";
 import type { DailyTotal } from "@/lib/health/counts";
@@ -8,7 +9,7 @@ import type { Dictionary } from "@/lib/i18n/dictionaries/en";
  * Plain SVG, no dependency. Same numbers in, same picture out. A missing day breaks the line; it is never a zero. The direction is said in
  * words and a glyph, never by colour alone, and a rise is not painted as a fault. A screen reader gets one sentence (role="img" + aria-label).
  */
-export function WaitingGraph({ points, g, locale }: { points: DailyTotal[]; g: Dictionary["review"]["graph"]; locale: "en" | "th" }) {
+export function WaitingGraph({ points, g, locale }: { points: DailyTotal[]; g: Dictionary["review"]["graph"]; locale: Locale }) {
   const m = graphModel(points);
   if (!m.last || !m.first) return <p className="text-sm text-muted">{g.noData}</p>;
   const dirWord = m.direction === "up" ? g.more : m.direction === "down" ? g.less : g.same;

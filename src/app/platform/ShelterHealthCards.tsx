@@ -1,3 +1,4 @@
+import type { Locale } from "@/lib/i18n/locales";
 import { WaitingGraph } from "@/components/WaitingGraph";
 import { readAllHistories } from "@/lib/health/waiting-reads";
 import type { getT } from "@/lib/i18n/get-t";
@@ -16,7 +17,7 @@ export async function ShelterHealthCards({
   shelters,
 }: {
   t: T;
-  locale: "en" | "th";
+  locale: Locale;
   shelters: { id: string; name: string; archived_at: string | null; is_trial?: boolean | null }[];
 }) {
   const g = t.review.graph;

@@ -1,3 +1,4 @@
+import type { Locale } from "@/lib/i18n/locales";
 import Link from "next/link";
 import { WaitingGraph } from "@/components/WaitingGraph";
 import { readOwnHistory } from "@/lib/health/waiting-reads";
@@ -7,7 +8,7 @@ type T = Awaited<ReturnType<typeof getT>>["t"];
 
 /** #dhlth t4: this shelter's own graph, the same component the platform console draws for it. The page is Admin's (requireAdminUser); the read
  *  (public.waiting_history) answers an Admin of THIS shelter only. A failed read says so and never shows zeros. No alert and no threshold (t5). */
-export async function WaitingTrend({ t, locale }: { t: T; locale: "en" | "th" }) {
+export async function WaitingTrend({ t, locale }: { t: T; locale: Locale }) {
   const g = t.review.graph;
   const points = await readOwnHistory();
   return (
