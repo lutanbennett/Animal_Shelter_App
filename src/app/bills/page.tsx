@@ -13,7 +13,9 @@ import { loadBillFormOptions } from "@/lib/bills/form-options";
 import type { MoneyRow } from "@/lib/management/delivery-money";
 import { ActionChips } from "@/components/ActionChips";
 import { EmailRefusals } from "./EmailRefusals";
-import { BillsInbox, type BillCard } from "./BillsInbox";
+import { BillsInbox, type BillCard, type SlipHint } from "./BillsInbox";
+import { matchSlips, payeeSuppliers } from "@/lib/bills/slip-match";
+import { slipKind } from "@/lib/bills/slip-kind";
 
 type Row = {
   id: string;
@@ -78,17 +80,44 @@ export default async function BillsPage() {
       ? supabase.from("bills").select("id, bill_date, amount, supplier_id").is("voided_at", null).order("bill_date", { ascending: false, nullsFirst: false }).limit(150).returns<{ id: string; bill_date: string | null; amount: number | string; supplier_id: string | null }[]>()
       : Promise.resolve({ data: [] as { id: string; bill_date: string | null; amount: number | string; supplier_id: string | null }[] }),
   ]);
-  const supplierIds = [...new Set((billsResult.data ?? []).flatMap((x) => (x.supplier_id ? [x.supplier_id] : [])))];
+  // A slip's day may fall outside the 150 newest bills: look its candidates up by the slip's REAL date (never the day the card was added).
+  type BillRow = { id: string; bill_date: string | null; amount: number | string; supplier_id: string | null };
+  const slipRows = reviews ? (waitingResult.data ?? []).filter((c) => c.is_slip) : [];
+  const slipDays = [...new Set(slipRows.flatMap((c) => (c.bill_date ? [c.bill_date] : [])))];
+  const dayBills = slipDays.length
+    ? ((await supabase.from("bills").select("id, bill_date, amount, supplier_id").is("voided_at", null).in("bill_date", slipDays).returns<BillRow[]>()).data ?? [])
+    : [];
+  const billRows: BillRow[] = [...(billsResult.data ?? [])];
+  for (const x of dayBills) if (!billRows.some((y) => y.id === x.id)) billRows.push(x);
+  const supplierIds = [...new Set(billRows.flatMap((x) => (x.supplier_id ? [x.supplier_id] : [])))];
   const supplierNames = new Map<string, string>();
   if (supplierIds.length) {
     const { data: sup } = await supabase.from("suppliers").select("id, name").in("id", supplierIds).returns<{ id: string; name: string }[]>();
     for (const s of sup ?? []) supplierNames.set(s.id, s.name);
   }
-  const slipBills = (billsResult.data ?? []).map((x) => ({ id: x.id, supplierId: x.supplier_id ?? "", supplierName: x.supplier_id ? (supplierNames.get(x.supplier_id) ?? "") : "", date: x.bill_date ?? "", amount: Number(x.amount), label: [x.bill_date ?? "", x.supplier_id ? (supplierNames.get(x.supplier_id) ?? "") : "", String(x.amount)].filter(Boolean).join(" · ") }));
+  const slipBills = billRows.map((x) => ({ id: x.id, supplierId: x.supplier_id ?? "", supplierName: x.supplier_id ? (supplierNames.get(x.supplier_id) ?? "") : "", date: x.bill_date ?? "", amount: Number(x.amount), label: [x.bill_date ?? "", x.supplier_id ? (supplierNames.get(x.supplier_id) ?? "") : "", String(x.amount)].filter(Boolean).join(" · ") }));
   // Names already held per supplier, so the remember offer is drawn only for a name not yet held. Read by bills.all (0573 select policy).
   const heldPayees = reviews && supplierIds.length
     ? ((await supabase.from("supplier_payees").select("name, supplier_id").in("supplier_id", supplierIds).returns<{ name: string; supplier_id: string }[]>()).data ?? []).map((p) => p.supplier_id + "|" + p.name.trim().toLowerCase())
     : [];
+  // Names held per supplier plus processors, for the match. A bill that already holds a slip is still suggested, and says so.
+  const payeeRows = reviews ? ((await supabase.from("supplier_payees").select("name, supplier_id, is_processor").returns<{ name: string; supplier_id: string | null; is_processor: boolean }[]>()).data ?? []) : [];
+  const dayIds = dayBills.map((x) => x.id);
+  const slipHolders = new Set(
+    dayIds.length
+      ? ((await supabase.from("attachments").select("owner_id").eq("owner_type", "bill").eq("purpose", "payment_slip").in("owner_id", dayIds).returns<{ owner_id: string }[]>()).data ?? []).map((a) => a.owner_id)
+      : [],
+  );
+  const matches = matchSlips(
+    slipRows.map((c) => ({ id: c.id, amount: c.amount == null ? "" : String(c.amount), date: c.bill_date ?? "", payee: c.slip_payee ?? "" })),
+    slipBills.map((x) => ({ id: x.id, date: x.date, amount: x.amount, supplierId: x.supplierId, hasSlip: slipHolders.has(x.id) })),
+    payeeRows.map((p) => ({ name: p.name, supplierId: p.supplier_id, isProcessor: p.is_processor })),
+  );
+  const slipHints: Record<string, SlipHint> = {};
+  for (const c of slipRows) {
+    const processor = payeeSuppliers(c.slip_payee ?? "", payeeRows.map((p) => ({ name: p.name, supplierId: p.supplier_id, isProcessor: p.is_processor }))).processor;
+    slipHints[c.id] = { match: matches[c.id], kind: slipKind(c.slip_payee ?? "", c.note ?? "", processor), holders: slipBills.filter((x) => slipHolders.has(x.id)).map((x) => x.id) };
+  }
   const canRemember = can(perms, "suppliers.directory", "edit");
   const waiting = waitingResult.data ?? [];
   const rejected = rejectedResult.data ?? [];
@@ -167,7 +196,7 @@ export default async function BillsPage() {
           items={(refusalsResult.data ?? []).map((r) => ({ id: r.id, text: b.emailRefusalLine(r.email_from ?? "", formatDateTime(r.received_at, locale), r.reason) }))}
         />
       )}
-      <BillsInbox cards={waiting.map(toCard)} rejected={rejected.map(toCard)} options={form?.options ?? null} slipBills={slipBills} canAttach={reviews} canRemember={canRemember} heldPayees={heldPayees} />
+      <BillsInbox cards={waiting.map(toCard)} rejected={rejected.map(toCard)} options={form?.options ?? null} slipBills={slipBills} canAttach={reviews} canRemember={canRemember} heldPayees={heldPayees} slipHints={slipHints} />
     </main>
   );
 }
