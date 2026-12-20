@@ -68,7 +68,7 @@ const text = (v: number | string | null | undefined) => (v == null ? "" : String
  * /bills/list — the one bill screen (#bdsln step 2): every type of bill is entered here with typed lines, and listed here.
  * The whole page asks bills.all, the activity the bills policies and save_bill() ask; Change and Void also ask bills.correct.
  */
-export default async function BillListPage({ searchParams }: { searchParams: Promise<{ queue?: string; visit?: string; q?: string; why?: string }> }) {
+export default async function BillListPage({ searchParams }: { searchParams: Promise<{ queue?: string; visit?: string; q?: string; why?: string; bill?: string }> }) {
   const query = await searchParams;
   const queueOnly = query.queue === "1";
   // Bills with a reason for having no invoice (migration 0580): "any", the imported ones, or the declared ones. Filtered in the query, so the 100-row limit applies to the matches.
@@ -96,6 +96,12 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
 
   const [billsResult, form] = await Promise.all([billsQuery.returns<Bill[]>(), loadBillFormOptions(supabase, perms, locale)]);
   const bills = billsResult.data ?? [];
+  // A link from the missing-documents list names one bill (?bill=). An old bill is not among the newest ones listed, so read it alone and put it first: the button never lands on a page without its bill. Same policies, so a bill this login may not read stays absent.
+  const wanted = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(query.bill ?? "") ? query.bill : undefined;
+  if (wanted && !bills.some((x) => x.id === wanted)) {
+    const { data: one } = await supabase.from("bills").select("*, bill_lines!bill_lines_bill_fkey(*)").eq("id", wanted).returns<Bill[]>();
+    if (one?.[0]) bills.unshift(one[0]);
+  }
   const options = form.options;
   const suppliers = options.suppliers;
   const residents = options.residents;
