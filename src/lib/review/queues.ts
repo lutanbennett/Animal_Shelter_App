@@ -1,6 +1,7 @@
 import type { ActivityKey, Level } from "@/lib/permissions/catalogue";
 import { can, type Permissions } from "@/lib/permissions/can";
 import { canOpenAwaiting } from "@/lib/awaiting/access";
+import { canOpen, routeFor } from "@/lib/permissions/routes";
 
 /**
  * What is waiting (#rvhub, docs/decisions/2026-12-20-review-hub-shape.md): the hub's tiles. A tile is a list of parts, each with its own
@@ -29,27 +30,29 @@ export type ReviewPart = {
   adminOnly?: boolean;
   /** documents.awaiting opens by the route registry's own rule. */
   awaitingRule?: boolean;
+  /** Opens by the route registry entry for its own address (any of several cards), read by the page guard too. */
+  routeRule?: boolean;
 };
 export type ReviewTileDef = { id: string; parts: ReviewPart[] };
 
-const photos = (key: CountKey): ReviewPart => ({ key, needs: [{ activity: "photos.approve" }], href: "/photos/approve" });
+const photos = (key: CountKey, tab: string): ReviewPart => ({ key, needs: [{ activity: "photos.approve" }], href: `/photos/approve?tab=${tab}` });
 
 export const REVIEW_TILES: ReviewTileDef[] = [
-  { id: "photos", parts: [photos("photos.residents"), photos("photos.who"), photos("photos.events"), photos("photos.projects")] },
-  { id: "website", parts: [{ key: "website.drafts", needs: [{ activity: "website.approve" }, { activity: "photos.approve" }], href: "/photos/approve" }] },
+  { id: "photos", parts: [photos("photos.residents", "residents"), photos("photos.who", "who"), photos("photos.events", "events"), photos("photos.projects", "projects")] },
+  { id: "website", parts: [{ key: "website.drafts", needs: [{ activity: "website.approve" }, { activity: "photos.approve" }], href: "/photos/approve?tab=website" }] },
   { id: "text", parts: [{ key: "text.review", needs: [{ activity: "text.approve" }], href: "/text/approve" }] },
   { id: "medical", parts: [{ key: "medical.triage", needs: [{ activity: "medical.triage" }], href: "/medical/triage" }] },
   {
     id: "bills",
     parts: [
       { key: "bills.review", needs: [{ activity: "bills.all" }], href: "/bills" },
-      { key: "bills.slips", needs: [{ activity: "bills.all" }], href: "/bills" },
+      { key: "bills.slips", needs: [{ activity: "bills.all" }], href: "/bills#slips" },
     ],
   },
-  { id: "billsNoSupplier", parts: [{ key: "bills.no_supplier", needs: [{ activity: "bills.all" }], href: "/bills/list" }] },
+  { id: "billsNoSupplier", parts: [{ key: "bills.no_supplier", needs: [{ activity: "bills.all" }], href: "/bills/list?queue=1" }] },
   { id: "filesHeld", parts: [{ key: "files.held", needs: [], href: "/admin/held-files", adminOnly: true }] },
-  { id: "uploadsStaged", parts: [{ key: "uploads.staged", needs: [], href: null }] },
-  { id: "receipts", parts: [{ key: "receipts.not_on_drive", needs: [{ activity: "donation.receipt" }], href: "/management/donations" }] },
+  { id: "uploadsStaged", parts: [{ key: "uploads.staged", needs: [], href: "/uploads/waiting", routeRule: true }] },
+  { id: "receipts", parts: [{ key: "receipts.not_on_drive", needs: [{ activity: "donation.receipt" }], href: "/management/donations?show=notondrive" }] },
   { id: "adoptionNews", parts: [{ key: "adoption.news", needs: [{ activity: "resident.adoption_news", level: "read" }], href: "/website-updates" }] },
   { id: "awaiting", parts: [{ key: "documents.awaiting", needs: [], href: "/awaiting-documents", awaitingRule: true }] },
   {
@@ -83,6 +86,7 @@ export function partsFrom(rows: { queue: string; waiting: number | null }[] | nu
 export function partOpens(perms: Permissions | null | undefined, part: ReviewPart): boolean {
   if (!part.href) return false;
   if (part.awaitingRule) return canOpenAwaiting(perms);
+  if (part.routeRule) { const route = routeFor(part.href.split("?")[0]); return !!route && canOpen(perms, route); }
   if (part.adminOnly) return !!perms?.isAdmin;
   return part.needs.every((n) => (n.level ? can(perms, n.activity as never, n.level as never) : can(perms, n.activity as never)));
 }

@@ -20,7 +20,8 @@ import { ProjectPhotoQueue } from "./ProjectPhotoQueue";
  * (docs/decisions/2026-10-17-photo-approval-queue.md): a pending photo has no resident yet.
  * Gated on photos.approve, the activity the database itself checks.
  */
-export default async function ApprovePhotosPage() {
+export default async function ApprovePhotosPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
+  const { tab } = await searchParams;
   // The page opens on photos.approve, which the approve_website card bundles. Each tab asks the activity its own approve
   // action asks (photos.approve for the photo tabs, website.approve for page changes); a tab nobody may use is not drawn.
   const { perms } = await requirePermission("photos.approve");
@@ -68,7 +69,7 @@ export default async function ApprovePhotosPage() {
         <h1 className="text-2xl font-semibold text-foreground">{t.photoApproval.title}</h1>
         <p className="text-base text-muted">{t.photoApproval.intro}</p>
       </div>
-      <PortalTabs tabs={tabs} />
+      <PortalTabs tabs={tabs} initialKey={typeof tab === "string" ? tab : undefined} />
     </main>
   );
 }

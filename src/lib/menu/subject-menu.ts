@@ -25,7 +25,7 @@ export const SUBJECT_GROUPS: readonly SubjectGroup[] = [
     key: "animals",
     paths: [
       "/appointments", "/upcoming-visits", "/management/clinics", "/clinics", "/management/medications",
-      "/awaiting-documents", "/management/diets", "/management/prescription-exceptions", "/management/health-schedule", "/management/sterilisation-drives",
+      "/awaiting-documents", "/uploads/waiting", "/management/diets", "/management/prescription-exceptions", "/management/health-schedule", "/management/sterilisation-drives",
       "/management/animal-reports", "/operations/medication-list", "/operations/feeding-list",
       "/medical/triage", "/medical/weight", "/medical/photos", "/medical/diets", "/photos/add",
     ],

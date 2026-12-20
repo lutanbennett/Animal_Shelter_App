@@ -7392,6 +7392,20 @@ const en = {
     locked: "Locked: your cards do not open this list",
     notListed: "No list for this yet",
   },
+  uploadsWaiting: {
+    title: "Documents not yet filed",
+    intro: "Files that were uploaded but not yet put on a record. Finish one to file it, or discard it if it was a mistake. Nothing is deleted when you discard.",
+    none: "Nothing is waiting to be filed.",
+    noneHere: "Nothing here is waiting for you. Other uploads are waiting for people whose cards cover them.",
+    couldNotLoad: "The list could not be loaded. That is not the same as nothing waiting. Please try again.",
+    fewer: "Documents of other kinds may be waiting for people whose cards cover them. You see only the kinds your own cards read.",
+    uploaded: (date: string, who: string) => `Uploaded ${date} by ${who}`,
+    actions: {
+      fileIt: "File it", discard: "Discard", filing: "Filing…", folder: "Photo folder", dateTaken: "Date taken", billDate: "Bill date", visit: "Clinic visit",
+      pickVisit: "Pick a visit…", noVisits: "No open visits for this animal", openBloodTest: "Open the blood test form", failed: "It could not be filed. Please try again.",
+      sure: "Discard this upload? The file stays in Drive; it just leaves this list.",
+    },
+  },
   awaitingDocs: {
     title: "Awaiting a document",
     intro: "Records saved without their file, oldest first. Adding the file takes the record off this list.",
@@ -11876,6 +11890,11 @@ const en = {
   // receipt PDF's own words are in src/lib/donations/receipt.ts, not here: the
   // receipt is English whatever language the reader uses (Lutan, 2026-10-09).
   donations: {
+    notOnDriveList: {
+      title: "Receipts not yet saved to Drive",
+      intro: "Each receipt below was issued but Drive has not taken its copy yet. Press the button to try again.",
+      none: "Every receipt is saved to Drive.",
+    },
     title: "Donations",
     subtitle: "Every gift recorded, with its receipt. Newest first.",
     record: "Record a donation",
