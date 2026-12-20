@@ -122,7 +122,7 @@ end $$;
 
 -- The bulk load: has this shelter already got this reference? Service role only; a second run skips what is there.
 create or replace function public.slip_ref_exists(p_shelter uuid, p_ref text) returns boolean
-language sql security definer stable set search_path = public as $$
+language sql stable set search_path = public as $
   select exists (select 1 from attachments a where a.shelter_id = p_shelter and a.slip_ref = normalize_slip_ref(p_ref) and (a.purpose = 'payment_slip' or a.owner_type::text = 'bill_inbox'));
 $$;
 
@@ -131,7 +131,7 @@ revoke all on function public.slip_ref_holders(text, uuid) from public, anon, au
 revoke all on function public.slip_ref_check(text, uuid) from public, anon;
 revoke all on function public.set_slip_ref(uuid, text, boolean, text) from public, anon;
 revoke all on function public.mark_bill_card_slip(uuid, boolean, text, text, boolean) from public, anon;
-revoke all on function public.slip_ref_exists(uuid, text) from public, anon, authenticated;
+revoke all on function public.slip_ref_exists(uuid, text) from public, anon, authenticated; -- invoker, not definer: the loader runs as service_role, which reads attachments itself
 grant execute on function public.normalize_slip_ref(text) to authenticated, service_role;
 grant execute on function public.slip_ref_check(text, uuid) to authenticated, service_role;
 grant execute on function public.set_slip_ref(uuid, text, boolean, text) to authenticated, service_role;
@@ -146,6 +146,5 @@ begin
     alter function public.slip_ref_check(text, uuid) owner to rls_definer;
     alter function public.set_slip_ref(uuid, text, boolean, text) owner to rls_definer;
     alter function public.mark_bill_card_slip(uuid, boolean, text, text, boolean) owner to rls_definer;
-    alter function public.slip_ref_exists(uuid, text) owner to rls_definer;
   end if;
 end $$;
