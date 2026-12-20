@@ -10,6 +10,7 @@ import { loadPermissions } from "@/lib/permissions/load";
 import { canUseBills } from "@/lib/bills/access";
 import { runWriteAction, type ActionResult } from "@/lib/action-result";
 import { dbRefusal } from "@/lib/db-refusal";
+import { normalizeSlipRef, type SlipRefHolder } from "@/lib/bills/slip-ref";
 
 // The waiting queue (#bdsln step 3): a card is recorded, then finalised into a bill (bills/list/actions.ts saveBill with its
 // id) or rejected. A card is kept and stamped, never deleted.
@@ -78,13 +79,38 @@ export async function recordPhotolessCard(jobId: string, input: { amount: string
 }
 
 /** Mark a waiting card as a payment slip (or back). Asks what the RPC asks: a Bills card (bills.all) or the recorder card (bills.record). */
-export async function markSlip(cardId: string, isSlip: boolean, payee: string, requestId: string | null): Promise<ActionResult> {
+export async function markSlip(cardId: string, isSlip: boolean, payee: string, requestId: string | null, ref = "", keepBoth = false): Promise<ActionResult> {
   return wrapped("bills.markSlip", requestId, async (t) => {
     if (!canUseBills(await loadPermissions())) return { ok: false, error: t.bills.errors.notAuthorized };
     const supabase = await createClient();
-    const { error } = await supabase.rpc("mark_bill_card_slip", { p_card: cardId, p_is_slip: isSlip, p_payee: payee.trim() || null });
+    const { error } = await supabase.rpc("mark_bill_card_slip", { p_card: cardId, p_is_slip: isSlip, p_payee: payee.trim() || null, p_ref: ref.trim() || null, p_keep_both: keepBoth });
     if (error) return { ok: false, error: dbRefusal("bills.markSlip", error, t).error };
     revalidateBills();
+    return { ok: true };
+  });
+}
+
+/**
+ * Is this slip reference already held (#bphfl t16, 0590)? Asked before anything is saved. The database tells a login that may not open the other
+ * slip only that it exists: no id, date or amount.
+ */
+export async function checkSlipRef(ref: string, exceptOwner: string | null): Promise<SlipRefHolder[]> {
+  if (!canUseBills(await loadPermissions()) || !normalizeSlipRef(ref)) return [];
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("slip_ref_check", { p_ref: ref, p_except_owner: exceptOwner });
+  type Row = { holder_kind: SlipRefHolder["kind"]; holder_id: string | null; may_open: boolean; holder_date: string | null; holder_amount: number | string | null; kept_both_reason: string | null };
+  return ((data as Row[] | null) ?? []).map((r) => ({ kind: r.holder_kind, id: r.holder_id, mayOpen: r.may_open, date: r.holder_date, amount: r.holder_amount == null ? null : Number(r.holder_amount), keptBothReason: r.kept_both_reason }));
+}
+
+/** Puts the reference on a slip file just added to a bill or a repayment. A refusal here never undoes the file. */
+export async function setSlipRef(attachmentId: string, ref: string, keepBoth: boolean, requestId: string | null): Promise<ActionResult> {
+  return wrapped("bills.setSlipRef", requestId, async (t) => {
+    if (!canUseBills(await loadPermissions())) return { ok: false, error: t.bills.errors.notAuthorized };
+    const supabase = await createClient();
+    const { error } = await supabase.rpc("set_slip_ref", { p_attachment: attachmentId, p_ref: ref, p_keep_both: keepBoth });
+    if (error) return { ok: false, error: dbRefusal("bills.setSlipRef", error, t).error };
+    revalidateBills();
+    revalidatePath("/bills/list");
     return { ok: true };
   });
 }
