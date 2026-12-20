@@ -19,7 +19,7 @@ A design and nothing else: no code, no migration, no screen. Lutan asked for it 
 1. *Who may delete a wrong remembered name?* (a) The same card that may add one (recommended: fewest cards, a person who can teach can unlearn). (b) A separate card for deleting.
 2. *Where does the list live on screen?* (a) One page, "Remembered names", with a tab per kind (recommended). (b) Inside each kind's own screen (suppliers, residents, stock) with no shared page.
 
-Nothing else needs you. The order and size are in section 11.
+Nothing else needs you. The order of building is in section 9.
 
 ## 1. Inventory: what already turns a printed name into a record
 
@@ -44,7 +44,7 @@ Looked for and not found: no other table, column or file in `src/`, `supabase/` 
 | **B. One table per kind beside its own record, one shared convention** | real foreign keys; each kind asked by the card that already governs that record; `supplier_payees` is already built and read; each kind ships alone | three small tables; the list screen has to union them |
 | **C. Leave what exists, add only what is missing** | cheapest today | the stock aliases and the blood work notes stay in files outside the app with no card, no shelter and no delete button, which breaks Lutan's rules |
 
-**Decision: B.** One table per kind, beside the record it points at, all following the shape of `supplier_payees` (section 10) so a single tidy-name function, a single policy pattern and a single list screen serve them.
+**Decision: B.** One table per kind, beside the record it points at, all following the shape of `supplier_payees` (section 8) so a single tidy-name function, a single policy pattern and a single list screen serve them.
 
 - **`supplier_payees` stays exactly as it is.** It is the supplier kind and the template; nothing about it is replaced or renamed, no migration touches it.
 - **The stock aliases (row 2) are fed, not replaced, by the stock kind:** a new per-shelter table `stock_item_names` takes the file's rows on load, and the delivery loader keeps its CSV path until the table exists, then reads the table first. `#z04wr` t13 is therefore *fed by* this design (it names the asset; this design gives it a home).
@@ -119,12 +119,12 @@ Each new table copies `supplier_payees` and differs only in its target column:
 
 ## 9. Order of building (deliverable 11)
 
-One stream each; **only the first carries a migration** and no two ever share a batch.
+One stream each; **only the second carries a migration**, and no two ever share a batch.
 
-1. **`lrnnm` t2, schema:** `resident_names`, `stock_item_names`, the tidy function, the policies, the `names.review` card and the list view. The smallest piece worth having alone is **the supplier list screen with delete** (no migration needed for suppliers alone; see t5), shown first so a person can already see what `supplier_payees` holds.
-2. **t5, the screen:** "Remembered names", suppliers first. After it a person sees, for the first time, every remembered payee name and can delete a wrong one.
-3. **t3, supplier learning on bills and slips:** the same tick on a bill's supplier correction (the slip path exists).
-4. **t4, animals:** the tick on the resident correction, with the two-animals question.
+1. **`lrnnm` t5, the screen, suppliers only (no migration):** "Remembered names" lists what `supplier_payees` holds and removes a wrong line. This is the smallest piece worth having alone: for the first time a person sees every remembered payee name. It needs the `names.review` card, which is a card definition and not a table; if the card's own seed needs a migration, that stream is the one that carries it and the schema stream waits.
+2. **t2, schema:** `resident_names`, `stock_item_names`, the tidy function and the list view.
+3. **t3, supplier learning on bills:** the same tick on a bill's supplier correction (the slip path exists).
+4. **t4, animals:** the tick on the resident correction, with the two-animals question; the screen gains its animals tab.
 5. **Stock aliases** move into the table and the delivery loader reads it (`#z04wr` t13).
 
 ## 10. What this design does not change

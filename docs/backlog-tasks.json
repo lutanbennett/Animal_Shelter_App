@@ -356,7 +356,7 @@
   },
   {
    "id": "t13",
-   "text": "Keep the description-to-ingredient list as a named asset for inline document reading (t32 named z04wr.t8 for it; that task never existed). The upload's alias,ingredient reader is its first form",
+   "text": "Keep the description-to-ingredient list as a named asset for inline document reading (t32 named z04wr.t8 for it; that task never existed). The upload's alias,ingredient reader is its first form. FED BY #lrnnm (2026-12-20 design): its rows move into the per-shelter stock_item_names table, lrnnm.t6",
    "state": "parked",
    "since": "2026-12-15"
   }
@@ -3270,7 +3270,7 @@
    "state": "buildable",
    "since": "2026-12-19",
    "text": "Seed the payee-to-supplier map from the 70 loaded suppliers, and add the per-supplier default description (the map itself, supplier_payees 0573, is built and the slip match reads it)",
-   "detail": "**THE SLIP NAMES THE LEGAL ENTITY, THE BILL NAMES THE SHOP.** Measured 2026-12-18: a slip says `CP AXTRA PUBLIC CO., LTD.` where the bills say `Makro - Mae Hia (00044)` (49 bills). Not one word in common, so no string comparison can ever pair them. **Both halves of the slip work need this map** - matching an existing bill (`#bphfl.t6`) and creating a new one (this story) - so build it ONCE and let both read it. The 70 distinct suppliers already on the loaded bills are the seed. The per-supplier default description Lutan asked for (*\"a description based on what the supplier sells\"*) hangs off the same map: a slip never says what was bought, so it is a per-supplier default and not a reading of line items."
+   "detail": "**THE SLIP NAMES THE LEGAL ENTITY, THE BILL NAMES THE SHOP.** Measured 2026-12-18: a slip says `CP AXTRA PUBLIC CO., LTD.` where the bills say `Makro - Mae Hia (00044)` (49 bills). Not one word in common, so no string comparison can ever pair them. **Both halves of the slip work need this map** - matching an existing bill (`#bphfl.t6`) and creating a new one (this story) - so build it ONCE and let both read it. The 70 distinct suppliers already on the loaded bills are the seed. The per-supplier default description Lutan asked for (*\"a description based on what the supplier sells\"*) hangs off the same map: a slip never says what was bought, so it is a per-supplier default and not a reading of line items. **FED BY #lrnnm, NOT REPLACED (2026-12-20, docs/decisions/2026-12-20-learned-names-design.md):** the seed writes supplier_payees rows as typed; lrnnm adds the page to see and remove them."
   },
   {
    "id": "t3",
@@ -3342,37 +3342,43 @@
  "lrnnm": [
   {
    "id": "t1",
-   "text": "Settle one shape for the remembered names before building: which of the existing lists (stock descriptions, payee to supplier, blood work notes) it replaces or feeds, and write it as a decision file",
-   "state": "buildable",
-   "since": "2026-12-20"
+   "text": "Settle one shape for the remembered names before building: which of the existing lists (stock descriptions, payee to supplier, blood work notes) it replaces or feeds, and write it as a decision file - DONE 2026-12-20: docs/decisions/2026-12-20-learned-names-design.md (one table per kind beside its record, supplier_payees unchanged, stock aliases and blood work notes fed by it)",
+   "since": "2026-12-20",
+   "done": "2026-12-20"
   },
   {
    "id": "t2",
-   "text": "The per-shelter table of confirmed names, its card and its rules (migration)",
+   "text": "Schema: resident_names and stock_item_names (same shape as supplier_payees, real foreign keys, unique per shelter on tidied name plus record), the learned_name_key tidy function and the remembered_names list view (migration; the only migration of the story)",
    "state": "buildable",
    "since": "2026-12-20",
-   "blockedBy": "lrnnm.t1"
+   "blockedBy": "lrnnm.t5"
   },
   {
    "id": "t3",
-   "text": "Remember a supplier name when a person corrects it on a bill, and use it on the next one",
+   "text": "Remember a supplier name when a person ticks remember on a bill's supplier correction (source learned, insert only), and use it on the next one",
    "state": "buildable",
    "since": "2026-12-20",
-   "blockedBy": "lrnnm.t2"
+   "blockedBy": "lrnnm.t5"
   },
   {
    "id": "t4",
-   "text": "The same for animals' names, asking when two animals could match",
+   "text": "The same for animals: tick on the resident correction, two animals with one name give a question showing both, deceased animals offered marked and never applied silently; adds the animals tab to the page",
    "state": "buildable",
    "since": "2026-12-20",
    "blockedBy": "lrnnm.t2"
   },
   {
    "id": "t5",
-   "text": "A place to see the remembered names and remove a wrong one",
+   "text": "A page, Remembered names, listing what supplier_payees holds with a delete button drawn only when the login may delete it, behind a new names.review card (no new table; the smallest first step, shows what is remembered for the first time)",
+   "state": "buildable",
+   "since": "2026-12-20"
+  },
+  {
+   "id": "t6",
+   "text": "Move the stock aliases (alias,ingredient file, z04wr.t13) and the blood work confirmed aliases into the tables, one confirmed press at a time; the files stay as fallback until the loaders read the tables",
    "state": "buildable",
    "since": "2026-12-20",
-   "blockedBy": "lrnnm.t2"
+   "blockedBy": "lrnnm.t4"
   }
  ],
  "pcphf": [
