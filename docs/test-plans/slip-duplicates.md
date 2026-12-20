@@ -9,7 +9,7 @@
 |---|---|
 | Feature | A slip's own transaction ID is the duplicate key |
 | Backlog item | `docs/backlog.md` → #bphfl t16 |
-| Branch / worktree | `claude/<feature>` @ `C:\Development\Animal_Shelter_<feature>` |
+| Branch / worktree | `claude/slip-duplicates` @ `C:\Development\Animal_Shelter_slip-duplicates` |
 | Dev server | `node scripts/worktree.mjs dev` → `http://localhost:<.port>` |
 | PR | see the PR that carries this file |
 | Tested by / date | Claude, 2026-12-21 |
@@ -67,7 +67,7 @@ Per `CLAUDE.md`, schema lands as its own PR before the feature.
 - [ ] Existing rows still read correctly after the change (checked against real dev data) — n/a: no backfill by design; the new columns are null on every existing row, and the harness asserts a slip with no reference is untouched
 - [x] **Constraints and defaults exercised against real rows** in a `begin; … rollback;` harness — the `do $$ … $$` block CLAUDE.md describes under "Database migrations", whose `raise exception` assertions surface as errors. Say what was asserted, not merely that it ran: typically that checks reject invalid values, that `null` means "not set" rather than zero, that values round-trip at full precision, and that nothing was silently back-filled. This is usually the most valuable single thing done to a migration, and it signs under **Automated checks** — it is scripted and repeatable, not a person looking at a screen
 - [ ] Down-migration written, or the reason one is not needed is stated — n/a: additive; the undo is in the file's header comment
-- [ ] Production apply plan stated for the release manager (which file, which project, when) — deferred: release manager applies 0590 to production before the deploy
+- [ ] Production apply plan stated for the release manager (which file, which project, when) — pending: the release manager applies 0590 to production before the deploy (it is section 8)
 
 ## 4. Functional checks
 
