@@ -170,7 +170,7 @@ export function askSingly(row) {
   if (ME.test(s.note)) return "the note says me";
   if (PERSON.test(s.note)) return "the note names a person";
   const k = row.kind;
-  if (k) return KIND_TEXT[k];
+  if (k === "gateway" || k === "personal") return KIND_TEXT[k];
   return "";
 }
 

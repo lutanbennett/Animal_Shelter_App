@@ -120,6 +120,7 @@ const weak = by.possible.filter((r) => /^weak:/.test(r.group));
 console.log(`same day and amount but slip and bill do not look like the same business (held as possible, not matched): ${weak.length}; round amounts (a multiple of 10) among the ${by.matched.length} kept matches: ${by.matched.filter((r) => Number(r.slip.amount) % 10 === 0).length}`);
 const handN = review.filter((r) => r.by === "by hand").length, payeeN = review.filter((r) => r.by === "by payee").length, singlyN = review.filter((r) => r.singly).length;
 console.log(`by payee: ${groups.length} payees (${groups.filter((g) => g.fills > 0).length} with slips a payee answer can fill), ${singlyN} slips to answer one by one, ${review.length - singlyN} fillable by a payee answer; answers kept: ${answers.size} on slips, ${payeeAnswers.size} on payees; in effect now: ${handN} by hand, ${payeeN} by payee; payees with a "may be the same as" hint: ${groups.filter((g) => g.mayBe.length).length}; joined spellings: ${groups.filter((g) => g.spellings.size > 1).length} payees`);
+console.log(`one by one, by reason: ` + Object.entries(review.filter((r) => r.singly).reduce((m, r) => ((m[r.singly] = (m[r.singly] ?? 0) + 1), m), {})).map(([k, v]) => `${k} ${v}`).join("; "));
 console.log(`payee suggestions: ${suggestions.length} (written to a private file, loaded nowhere)`);
 if (DRY) await exitWith(total === slips.length ? 0 : 1);
 else {
