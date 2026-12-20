@@ -26,10 +26,10 @@ function caught(field, got) {
   return false;
 }
 
-export function scoreField(field, got, want) {
+export function scoreField(field, got, want, known = KNOWN) {
   if (blank(got)) return want === null ? "right" : "refused";
   if (want !== null && same(field, got, want)) return "right";
-  return caught(field, got) ? "wrong-caught" : "wrong-silent";
+  return caught(field, got, known) ? "wrong-caught" : "wrong-silent";
 }
 
 export function score(reading, truth) {

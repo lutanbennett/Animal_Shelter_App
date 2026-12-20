@@ -12,6 +12,7 @@
 import { execFileSync } from "node:child_process";
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { cpus, freemem } from "node:os";
+import { join } from "node:path";
 import { ANALYTES, FIXTURES, KNOWN, NOTES, TODAY } from "./fixtures.mjs";
 import { score } from "./score.mjs";
 import { parsePrintedDate, DateRefusal } from "../lib/printed-date.mjs";
@@ -50,7 +51,12 @@ const TASK = {
 const COPY = "For the date field, copy the characters printed on the page exactly as they appear (same digits, same separators, same month word, same year). Do not reformat, convert or correct it. If you cannot read it for certain, return null.";
 const asPrinted = (task) => task.replace(/as YYYY-MM-DD in the Common Era/, "copied exactly as printed");
 // Every layout in the set prints day first; that is the lab’s known format, from its layout notes.
-const ORDER = "dmy";
+let ORDER = "dmy";
+// --real <folder>: documents and their true answers kept OUTSIDE the repo (personal data). The folder holds
+// manifest.json {order, known, docs:[{id,kind,lang,file,truth,accept?}]}. Images only; localhost only.
+const realDir = value("--real");
+const manifest = realDir ? JSON.parse(readFileSync(join(realDir, "manifest.json"), "utf8")) : null;
+if (manifest?.order) ORDER = manifest.order;
 const REFUSE = "Never guess. If the document does not show a field, or you cannot read it for certain, return null for it.";
 
 async function load() {
@@ -82,7 +88,7 @@ async function unloadOthers(model) {
 }
 
 async function read(model, input, mode, fixture) {
-  const file = new URL(`./fixtures/${fixture.id}.${input === "image" ? "png" : "txt"}`, import.meta.url);
+  const file = fixture.path ?? new URL(`./fixtures/${fixture.id}.${input === "image" ? "png" : "txt"}`, import.meta.url);
   const system = [mode === "copied" ? asPrinted(TASK[fixture.kind]) : TASK[fixture.kind], REFUSE, mode === "guided" ? NOTES[fixture.kind] : "", mode === "copied" ? COPY : ""].filter(Boolean).join("\n\n");
   const user = input === "image" ? { role: "user", content: "Read this document.", images: [readFileSync(file).toString("base64")] } : { role: "user", content: `The document:\n\n${readFileSync(file, "utf8")}` };
   // Streamed, so a reply that takes many minutes does not trip fetch's
@@ -109,6 +115,15 @@ async function read(model, input, mode, fixture) {
   return { content, stats: last };
 }
 
+// A document may carry other printed forms of a name (a Thai shop name beside the English one): a reading that
+// contains one of them counts as the truth for that field. Only the real set uses this.
+function accepted(reading, fixture) {
+  if (!reading || !fixture.accept) return reading;
+  const out = { ...reading };
+  for (const [f, alts] of Object.entries(fixture.accept)) if (typeof out[f] === "string" && alts.some((a) => out[f].toLowerCase().includes(a.toLowerCase()))) out[f] = fixture.truth[f];
+  return out;
+}
+
 function report(path) {
   const runs = readFileSync(path, "utf8").trim().split("\n").map((l) => JSON.parse(l));
   const groups = Map.groupBy(runs, (r) => `${r.model} ${r.input} ${r.mode}`);
@@ -123,6 +138,15 @@ function report(path) {
     console.log(`\n## ${name}: ${list.length} documents, ${all.length} fields`);
     console.log(`right ${count(all)[0]} (${Math.round((100 * count(all)[0]) / all.length)}%), refused ${count(all)[1]}, wrong-caught ${count(all)[2]}, wrong-silent ${count(all)[3]}`);
     console.log(clean.length ? `seconds (${clean.length} runs with no build beside them): median ${median(secs)}, min ${Math.min(...secs)}, max ${Math.max(...secs)}; CPU busy before each ${Math.min(...clean.map((r) => r.cpuBefore))}-${Math.max(...clean.map((r) => r.cpuBefore))}%, free memory ${Math.min(...clean.map((r) => r.freeGbBefore))}-${Math.max(...clean.map((r) => r.freeGbBefore))} GB` : "no timing without a build beside it");
+    // Real set: by language, wrong-silent first, the count beside every figure (small set: say how much it bears).
+    if (list.some((r) => r.lang)) {
+      console.log("by language (wrong-silent | wrong-caught | refused | right, of fields):");
+      for (const lang of new Set(list.map((r) => r.lang))) {
+        const f = list.filter((r) => r.lang === lang).flatMap((r) => Object.values(r.score));
+        const c = count(f);
+        console.log(`  ${lang}: ${c[3]} | ${c[2]} | ${c[1]} | ${c[0]} of ${f.length} fields, ${list.filter((r) => r.lang === lang).length} documents`);
+      }
+    }
     console.log("field | right | refused | wrong-caught | wrong-silent");
     for (const field of new Set(list.flatMap((r) => Object.keys(r.score)))) console.log(`${field} | ${count(list.flatMap((r) => (field in r.score ? [r.score[field]] : []))).join(" | ")}`);
     for (const r of list) {
@@ -143,7 +167,7 @@ else {
   const done = new Set(existsSync(out) ? readFileSync(out, "utf8").trim().split("\n").filter(Boolean).map((l) => JSON.parse(l)).map((r) => `${r.model} ${r.input} ${r.mode} ${r.id}`) : []);
   await unloadOthers(model);
   for (const mode of modes) {
-    for (const fixture of FIXTURES.filter((f) => !only || only.includes(f.id))) {
+    for (const fixture of (manifest ? manifest.docs.map((d) => ({ ...d, path: join(realDir, d.file) })) : FIXTURES).filter((f) => !only || only.includes(f.id))) {
       if (done.has(`${model} ${input} ${mode} ${fixture.id}`)) continue;
       const buildBefore = building();
       const freeGbBefore = Math.round(freemem() / 1e8) / 10;
@@ -168,7 +192,7 @@ else {
           reading[f] = null; // refused: a person is asked
         }
       }
-      const row = { printed, model, input, mode, id: fixture.id, seconds, cpuBefore, cpuAfter: await load(), freeGbBefore, build: buildBefore || building(), promptTokens: stats.prompt_eval_count, outputTokens: stats.eval_count, reading, raw: reading ? undefined : content, score: score(reading, fixture.truth) };
+      const row = { lang: fixture.lang, printed, model, input, mode, id: fixture.id, seconds, cpuBefore, cpuAfter: await load(), freeGbBefore, build: buildBefore || building(), promptTokens: stats.prompt_eval_count, outputTokens: stats.eval_count, reading, raw: reading ? undefined : content, score: score(accepted(reading, fixture), fixture.truth, manifest?.known) };
       appendFileSync(out, JSON.stringify(row) + "\n");
       console.log(`${mode} ${fixture.id} ${seconds}s cpu=${cpuBefore}% ${Object.values(row.score).filter((o) => o === "right").length}/${Object.keys(row.score).length}`);
     }
