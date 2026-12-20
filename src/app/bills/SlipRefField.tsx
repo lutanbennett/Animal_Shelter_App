@@ -27,7 +27,7 @@ export function SlipRefField({ value, onChange, keepBoth, onKeepBoth, onBlocked,
   onStop?: () => void;
   exceptOwner?: string | null;
 }) {
-  const { t, locale } = useI18n();
+  const { t, locale, region } = useI18n();
   const b = t.bills.page;
   const [found, setFound] = useState<SlipRefHolder[]>([]);
   const tidy = normalizeSlipRef(value);
@@ -58,7 +58,7 @@ export function SlipRefField({ value, onChange, keepBoth, onKeepBoth, onBlocked,
           {holders.map((h, i) => (
             <p key={i}>
               {words(h)}
-              {h.mayOpen && (h.date || h.amount != null) ? <span className="text-muted"> {b.slipRefDetail(h.date ?? "", h.amount != null ? formatBahtExact(h.amount, locale) : "")}</span> : null}
+              {h.mayOpen && (h.date || h.amount != null) ? <span className="text-muted"> {b.slipRefDetail(h.date ?? "", h.amount != null ? formatBahtExact(h.amount, locale, region.currencyCode) : "")}</span> : null}
               {h.keptBothReason ? <span className="text-muted"> ({b.slipRefKeptReason})</span> : null}
               {h.mayOpen && h.id ? <> <Link href={href(h)} className="underline">{b.slipRefOpen}</Link></> : null}
             </p>

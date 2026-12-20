@@ -14,7 +14,7 @@ const inputClass =
 
 /** The Close deposit control on one open deposit. The page draws it only for bills.deposit_close. */
 export function CloseDeposit({ billId, balance, kinds }: { billId: string; balance: number; kinds: { id: string; label: string }[] }) {
-  const { t, locale } = useI18n();
+  const { t, locale, region } = useI18n();
   const c = t.management.expenses.deposits;
   const router = useRouter();
   const write = useWriteCall();
@@ -55,7 +55,7 @@ export function CloseDeposit({ billId, balance, kinds }: { billId: string; balan
       {message && <p className="text-sm text-danger">{message}</p>}
       <div className="flex flex-wrap gap-2">
         <ActionButton icon={Archive} variant="danger" disabled={pending || !kindId || !reason.trim()} onClick={confirm}>
-          {pending ? c.saving : c.confirm(formatBahtExact(balance, locale))}
+          {pending ? c.saving : c.confirm(formatBahtExact(balance, locale, region.currencyCode))}
         </ActionButton>
         <ActionButton icon={X} disabled={pending} onClick={() => { setOpen(false); setMessage(null); }}>{c.cancel}</ActionButton>
       </div>

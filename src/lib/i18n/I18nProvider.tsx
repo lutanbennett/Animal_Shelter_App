@@ -4,10 +4,10 @@ import { createContext, use, useContext, useMemo, type ReactNode } from "react";
 import type { Dictionary } from "./dictionaries/en";
 import type { Locale } from "./locales";
 import { unitNameMap, type UnitRow } from "@/lib/unit-list";
-import { fillShelterNames } from "./shelter-prose";
+import { fillShelterNames, THAI_PROSE, type ProseRegion } from "./shelter-prose";
 import { DEFAULT_SHELTER_NAMES, type ShelterNames } from "@/lib/shelter-names-default";
 
-type I18nContextValue = { locale: Locale; t: Dictionary; units: UnitRow[]; shelterNames: ShelterNames };
+type I18nContextValue = { locale: Locale; t: Dictionary; units: UnitRow[]; shelterNames: ShelterNames; region: ProseRegion };
 
 const I18nContext = createContext<I18nContextValue | null>(null);
 
@@ -38,6 +38,7 @@ export function I18nProvider({
   locale,
   units,
   shelterNames = DEFAULT_SHELTER_NAMES,
+  region = THAI_PROSE,
   children,
 }: {
   locale: Locale;
@@ -45,16 +46,19 @@ export function I18nProvider({
   shelterNames?: ShelterNames;
   /** The units table (Settings → Units), read once by the layout: forms offer from it, labels print from it. */
   units: UnitRow[];
+  /** The shelter's tax name, rate and currency (plain values, so they cross the boundary): the words fill through {tax} and {money}, and money forms read `region.currencyCode`. */
+  region?: ProseRegion;
   children: ReactNode;
 }) {
   const dictionary = use(loadDictionary(locale));
   const { displayName, shortName } = shelterNames;
+  const { taxName, taxRate, currencyCode } = region;
   const value = useMemo(() => {
     const names = { displayName, shortName };
-    const named = fillShelterNames(dictionary, names);
+    const named = fillShelterNames(dictionary, names, { taxName, taxRate, currencyCode });
     const t = { ...named, enums: { ...named.enums, unitNames: unitNameMap(units, locale) } };
-    return { locale, t, units, shelterNames: names };
-  }, [locale, dictionary, units, displayName, shortName]);
+    return { locale, t, units, shelterNames: names, region: { taxName, taxRate, currencyCode } };
+  }, [locale, dictionary, units, displayName, shortName, taxName, taxRate, currencyCode]);
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 }
 

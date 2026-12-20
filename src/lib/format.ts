@@ -284,21 +284,53 @@ export function formatAxisDate(
   return withYear ? `${month} ${year}` : `${day} ${month}`;
 }
 
-// Costs are Thai baht — the shelter's only currency — shown whole (quotes
-// and invoices are in whole baht) with the locale's grouping separator.
 /** A plain number to at most three decimals, with the locale's separators (meter units). */
 export function formatNumber(n: number, locale: Locale = "en") {
   return n.toLocaleString(NUMBER_LOCALE_TAG[locale], { maximumFractionDigits: 3 });
 }
 
-export function formatBaht(amount: number, locale: Locale = "en") {
-  return amount.toLocaleString(NUMBER_LOCALE_TAG[locale], {
-    style: "currency",
-    currency: "THB",
-    currencyDisplay: "narrowSymbol",
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  });
+/**
+ * MONEY THAT BELONGS TO THE SHELTER (#regst t3). The currency is the shelter's own setting (shelters.currency_code, read once per
+ * request by shelterRegionOfRequest and handed down as `region.currencyCode`), and "THB" is only what is used when nothing
+ * is passed, which is what a Thai shelter has. An amount is a number and is never converted: only how it looks follows the code.
+ * The code is checked for FORMAT only when saved, so a well-formed one that does not exist ("QQQ") must never throw: it prints
+ * the code beside the number. Decimal places follow the currency (a yen has none).
+ * Money that is Thai whatever the setting (PromptPay, the Thai e-donation file, a shop priced in baht) calls these with no code,
+ * or uses its own fixed text; docs/decisions/2026-12-21-tax-and-currency.md lists which.
+ */
+export const DEFAULT_CURRENCY = "THB";
+
+const DIGITS = new Map<string, number>();
+/** How many decimals the currency itself uses (2 for baht and dollars, 0 for yen); 2 when the code is not one the runtime knows. */
+export function currencyDigits(code: string): number {
+  let d = DIGITS.get(code);
+  if (d === undefined) {
+    try {
+      d = new Intl.NumberFormat("en", { style: "currency", currency: code }).resolvedOptions().maximumFractionDigits ?? 2;
+    } catch {
+      d = 2;
+    }
+    DIGITS.set(code, d);
+  }
+  return d;
+}
+
+function money(amount: number, locale: Locale, currency: string, minFrac: number, maxFrac: number): string {
+  const digits = currencyDigits(currency);
+  // A currency with fewer places than asked for (a yen) never shows the extra ones; one with the same or more is left as asked.
+  const max = digits < maxFrac ? digits : maxFrac;
+  const min = Math.min(minFrac, max);
+  try {
+    return amount.toLocaleString(NUMBER_LOCALE_TAG[locale], { style: "currency", currency, currencyDisplay: "narrowSymbol", minimumFractionDigits: min, maximumFractionDigits: max });
+  } catch {
+    // A code the runtime cannot format: the code and the number, never an error on a page.
+    return `${currency} ${amount.toLocaleString(NUMBER_LOCALE_TAG[locale], { minimumFractionDigits: min, maximumFractionDigits: max })}`;
+  }
+}
+
+/** Whole units: totals and invoice figures. The name is historical: it formats the shelter's currency (baht when none is given). */
+export function formatBaht(amount: number, locale: Locale = "en", currency: string = DEFAULT_CURRENCY) {
+  return money(amount, locale, currency, 0, 0);
 }
 
 // Month-column labels for the visits-per-month chart: "Sep", with the year
@@ -316,28 +348,16 @@ export function formatMonth(
 // change, so unlike formatBaht (whole baht, for totals and invoice figures)
 // this keeps up to two decimals, matching the numeric(12, 2) the prices are
 // stored in. "฿2.50", "฿120".
-export function formatBahtPrice(amount: number, locale: Locale = "en") {
-  return amount.toLocaleString(NUMBER_LOCALE_TAG[locale], {
-    style: "currency",
-    currency: "THB",
-    currencyDisplay: "narrowSymbol",
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 2,
-  });
+export function formatBahtPrice(amount: number, locale: Locale = "en", currency: string = DEFAULT_CURRENCY) {
+  return money(amount, locale, currency, 0, 2);
 }
 
 // A donation amount: whole baht shown whole ("฿1,200"), anything with satang
 // shown to two places ("฿4,300.50", never formatBahtPrice's "฿4,300.5"),
 // because it has to agree with the receipt, which prints 4,300.50.
-export function formatBahtExact(amount: number, locale: Locale = "en") {
+export function formatBahtExact(amount: number, locale: Locale = "en", currency: string = DEFAULT_CURRENCY) {
   const whole = Number.isInteger(Math.round(amount * 100) / 100);
-  return amount.toLocaleString(NUMBER_LOCALE_TAG[locale], {
-    style: "currency",
-    currency: "THB",
-    currencyDisplay: "narrowSymbol",
-    minimumFractionDigits: whole ? 0 : 2,
-    maximumFractionDigits: 2,
-  });
+  return money(amount, locale, currency, whole ? 0 : 2, 2);
 }
 
 // The largest numeric(12, 2) there is — the type every price column uses.
@@ -381,14 +401,8 @@ export function parseUnitCost(raw: string | null | undefined): ParsedBaht {
 }
 
 /** As formatBahtPrice, for a cost per unit: "฿0.0567", "฿2.5", "฿120". */
-export function formatUnitCost(amount: number, locale: Locale = "en") {
-  return amount.toLocaleString(NUMBER_LOCALE_TAG[locale], {
-    style: "currency",
-    currency: "THB",
-    currencyDisplay: "narrowSymbol",
-    minimumFractionDigits: 0,
-    maximumFractionDigits: UNIT_COST_DECIMALS,
-  });
+export function formatUnitCost(amount: number, locale: Locale = "en", currency: string = DEFAULT_CURRENCY) {
+  return money(amount, locale, currency, 0, UNIT_COST_DECIMALS);
 }
 
 /** "Sep 2026" / "ก.ย. 2569", for a date known only to the month. */
@@ -399,5 +413,5 @@ export function formatMonthYear(value: string, locale: Locale = "en") {
 
 /** A sum in any currency, with its symbol; whole amounts carry no decimals. */
 export function formatCurrency(amount: number, currency: string, locale: Locale = "en") {
-  return new Intl.NumberFormat(NUMBER_LOCALE_TAG[locale], { style: "currency", currency, currencyDisplay: "narrowSymbol", minimumFractionDigits: Number.isInteger(amount) ? 0 : 2 }).format(amount);
+  return money(amount, locale, currency, Number.isInteger(amount) ? 0 : 2, 2);
 }

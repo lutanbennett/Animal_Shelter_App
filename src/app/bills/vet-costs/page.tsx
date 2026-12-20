@@ -12,7 +12,7 @@ import { loadVetCosts, vetRange } from "@/lib/bills/vet-costs";
  */
 export default async function VetCostsPage(props: PageProps<"/bills/vet-costs">) {
   const { supabase } = await requirePermission("bills.all");
-  const { t, locale } = await getT();
+  const { t, locale, region } = await getT();
   const c = t.bills.vetCosts;
   const sp = await props.searchParams;
   const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
@@ -57,7 +57,7 @@ export default async function VetCostsPage(props: PageProps<"/bills/vet-costs">)
               <tr key={a.residentId} className="border-b border-border">
                 <td className="py-2 [overflow-wrap:anywhere]">{a.animal}</td>
                 <td className="py-2 text-right tabular-nums">{a.visits}</td>
-                <td className="py-2 text-right tabular-nums">{formatBahtExact(a.total, locale)}</td>
+                <td className="py-2 text-right tabular-nums">{formatBahtExact(a.total, locale, region.currencyCode)}</td>
               </tr>
             ))}
           </tbody>
@@ -65,7 +65,7 @@ export default async function VetCostsPage(props: PageProps<"/bills/vet-costs">)
             <tr className="font-medium">
               <td className="py-2">{c.total}</td>
               <td />
-              <td className="py-2 text-right tabular-nums">{formatBahtExact(report.total, locale)}</td>
+              <td className="py-2 text-right tabular-nums">{formatBahtExact(report.total, locale, region.currencyCode)}</td>
             </tr>
           </tfoot>
         </table>

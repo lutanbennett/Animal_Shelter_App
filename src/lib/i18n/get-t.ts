@@ -3,8 +3,8 @@ import { getLocale } from "./get-locale";
 import { getDictionary } from "./get-dictionary";
 import { loadUnitList } from "@/lib/unit-list-server";
 import { unitNameMap } from "@/lib/unit-list";
-import { shelterNames } from "@/lib/shelter-settings";
-import { fillShelterNames } from "./shelter-prose";
+import { shelterNames, shelterRegionOfRequest } from "@/lib/shelter-settings";
+import { fillShelterNames, proseRegion } from "./shelter-prose";
 
 /**
  * Convenience for server components and server actions: current locale + its dictionary.
@@ -13,7 +13,8 @@ import { fillShelterNames } from "./shelter-prose";
  */
 export async function getT() {
   const locale = await getLocale();
-  const t = fillShelterNames(getDictionary(locale), await shelterNames());
+  const region = await shelterRegionOfRequest();
+  const t = fillShelterNames(getDictionary(locale), await shelterNames(), proseRegion(region));
   const unitNames = unitNameMap(await loadUnitList(), locale);
-  return { t: { ...t, enums: { ...t.enums, unitNames } }, locale };
+  return { t: { ...t, enums: { ...t.enums, unitNames } }, locale, region };
 }

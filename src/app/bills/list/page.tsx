@@ -76,7 +76,7 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
   // Bills with a reason for having no invoice (migration 0580): "any", the imported ones, or the declared ones. Filtered in the query, so the 100-row limit applies to the matches.
   const why = query.why === "any" || query.why === "history" || query.why === "declared" ? query.why : null;
   const { supabase, perms } = await requirePermission("bills.all");
-  const { t, locale } = await getT();
+  const { t, locale, region } = await getT();
   const b = t.bills.entry;
   const canCorrect = can(perms, "bills.correct");
 
@@ -192,7 +192,7 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
   const placeName = new Map(options.places.map((p) => [p.id, p.name]));
   const residentName = new Map(residents.map((r) => [r.id, r.name]));
   const nameOf = (x: Bill) => (x.supplier_id ? (supplierName.get(x.supplier_id) ?? b.noSupplier) : x.no_name_on_receipt ? t.bills.page.noNameOnReceipt : b.noSupplier);
-  const labelOf = (x: Bill) => [nameOf(x), formatBahtExact(Number(x.amount), locale), billDateText(x, locale, t.bills.page.dateUnreadable)].join(" · ");
+  const labelOf = (x: Bill) => [nameOf(x), formatBahtExact(Number(x.amount), locale, region.currencyCode), billDateText(x, locale, t.bills.page.dateUnreadable)].join(" · ");
   const byId = new Map(bills.map((x) => [x.id, x]));
 
   const inputOf = (x: Bill): BillInput => ({
@@ -284,7 +284,7 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
             <li key={x.id} id={`bill-${x.id}`} className={`flex flex-col gap-2 rounded-lg border border-border bg-surface p-3 text-sm ${x.voided_at ? "opacity-60" : ""}`}>
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <span className="font-medium text-foreground">{nameOf(x)}</span>
-                <span className="font-medium text-foreground">{formatBahtExact(Number(x.amount), locale)}</span>
+                <span className="font-medium text-foreground">{formatBahtExact(Number(x.amount), locale, region.currencyCode)}</span>
               </div>
               <span className="text-xs text-muted">
                 {[x.invoice_number ? b.invoiceNumberShown(x.invoice_number) : null, t.bills.general.billDated(billDateText(x, locale, t.bills.page.dateUnreadable)), x.note, payerText(x), pagesText(x)].filter(Boolean).join(" · ")}
@@ -299,7 +299,7 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
                           .filter(Boolean)
                           .join(" · ")}
                       </span>
-                      <span>{l.amount == null ? b.notPriced : formatBahtExact(Number(l.amount), locale)}</span>
+                      <span>{l.amount == null ? b.notPriced : formatBahtExact(Number(l.amount), locale, region.currencyCode)}</span>
                     </li>
                   ))}
               </ul>
