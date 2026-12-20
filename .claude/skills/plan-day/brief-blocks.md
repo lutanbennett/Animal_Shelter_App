@@ -14,6 +14,8 @@ closing paragraph — copy the header's `band=` into it — `CLAUDE.md`'s merge 
 `get_usage` and `get_session` need `session_id: "self"`. The comment and the merge are two plain commands: no `cd`, no `$( )`, no chaining (`CLAUDE.md` says why). As prose in a closing paragraph it was
 missed by the one stream that reached the merge by a different path; numbered, it has gone 3 of 3.
 
+**And one NUMBERED deliverable for every stream that starts a server or a long run (2026-12-20):** *"Stop only what you started, by its own process id. Never `pkill -f next` or kill every `node.exe`: the other streams' servers run on this PC. Anything long runs as a tracked background command (`run_in_background`), never `nohup … &`, which wakes nobody."* One stream did each.
+
 ---
 
 ## A. TOP OF THE BRIEF — the finish line
