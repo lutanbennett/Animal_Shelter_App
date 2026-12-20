@@ -106,7 +106,7 @@ export async function interpretRequest(input: {
         medications: context.medications,
       },
     });
-    if (result.trace) recordSpend(neuronsOf(result.trace.exchange.usage, process.env), now);
+    if (result.trace) recordSpend(neuronsOf((result.trace.exchange as { usage: { inputTokens: number; outputTokens: number } }).usage, process.env), now);
     return result;
   } catch (e) {
     console.error("assistant: the model turn failed —", e);

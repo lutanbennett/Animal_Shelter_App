@@ -10,11 +10,8 @@
  * Neurons are worked out from tokens at the published per-million rates, which are settings too, so a
  * different model or price is a settings change.
  */
-export type SpendEnv = {
-  ASSISTANT_LLM_DAILY_NEURONS?: string;
-  ASSISTANT_LLM_NEURONS_IN_PER_M?: string;
-  ASSISTANT_LLM_NEURONS_OUT_PER_M?: string;
-};
+/** The process environment, or any object with these keys (ASSISTANT_LLM_DAILY_NEURONS, ..._NEURONS_IN_PER_M, ..._NEURONS_OUT_PER_M). */
+export type SpendEnv = Record<string, string | undefined>;
 
 const num = (v: string | undefined, fallback: number) => {
   const n = Number(v);
