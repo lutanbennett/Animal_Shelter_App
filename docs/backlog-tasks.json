@@ -2023,10 +2023,9 @@
   },
   {
    "id": "t5",
-   "state": "buildable",
-   "since": "2026-12-20",
    "text": "Time zone step 1 (no migration): route the 18 hard-coded app places through one helper",
-   "detail": "Section K batch 1 of the report. Replace +07:00 / Bangkok / 7*60*60*1000 in the 18 non-test src files with format.ts helpers, make dateParts() use SHELTER_TIME_ZONE, delete SHELTER_OFFSET_MS. No change for Thailand. Proof: tests under TZ=UTC, America/New_York, Australia/Sydney."
+   "detail": "Section K batch 1 of the report. Replace +07:00 / Bangkok / 7*60*60*1000 in the 18 non-test src files with format.ts helpers, make dateParts() use SHELTER_TIME_ZONE, delete SHELTER_OFFSET_MS. No change for Thailand. Proof: tests under TZ=UTC, America/New_York, Australia/Sydney.",
+   "done": "2026-12-21"
   },
   {
    "id": "t6",
@@ -2048,7 +2047,7 @@
    "state": "buildable",
    "since": "2026-12-20",
    "text": "Time zone step 4 (no migration): the app and the once-a-day jobs read the setting",
-   "detail": "Section J and K batch 4. SHELTER_TIME_ZONE per request, browser today from the page not the phone (assistant/text.ts, RecordRowActions), worker sends merch-supplier-emails and holding-daily-notice at each shelter's own morning, shelter-health-counts too. Proof: driven browser on a second-shelter login.",
+   "detail": "Section J and K batch 4. SHELTER_TIME_ZONE per request, browser today from the page not the phone (assistant/text.ts, RecordRowActions), worker sends merch-supplier-emails and holding-daily-notice at each shelter's own morning, shelter-health-counts too. Proof: driven browser on a second-shelter login. Left after t5 (2026-12-21, docs/decisions/2026-12-21-time-zone-tidy.md): make SHELTER_TIME_ZONE read shelters.time_zone per request (every format.ts helper already takes a zone argument), give the browser the zone in the page, change the region.ts default and the RegionForm fallback, and teach check-shelter-today.mjs and check-shelter-dates.mjs the setting.",
    "blockedBy": "regst.t7"
   },
   {
