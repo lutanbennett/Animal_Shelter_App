@@ -98,6 +98,7 @@ export const WRAPPED_WRITE_PATHS = [
   "/admin/diets/ingredients/[id]",
   "/admin/enclosures",
   "/admin/facility-map",
+  "/admin/held-files",
   "/admin/immunization-types",
   "/admin/intake-date",
   "/admin/sign-in-buttons",

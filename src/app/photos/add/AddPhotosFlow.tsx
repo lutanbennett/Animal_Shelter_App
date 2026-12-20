@@ -102,14 +102,14 @@ export function AddPhotosFlow({
   mayStoreForLater: boolean;
 }) {
   const storage0 = usePhotoStorage();
-  // Disconnected (not never connected): a photo given to a resident is held by its route. A photo with no resident (a place, or saved for later) cannot be held.
+  // Disconnected (not never connected): a photo given to a resident is held by its route. A photo with no resident (a place, or saved for later) is held too (0587).
   const storage = { ...storage0, usable: storage0.usable || storage0.holding };
-  const placesOk = storage0.usable;
+  const placesOk = storage.usable;
   const { t, locale } = useI18n();
   const a = t.addPhotos;
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [pickedKey, setPickedKey] = useState<string | null>(null);
-  const [finished, setFinished] = useState<{ n: number; later: number } | null>(null);
+  const [finished, setFinished] = useState<{ n: number; later: number; held: number } | null>(null);
   const [allToOne, setAllToOne] = useState(false);
   const [folder, setFolder] = useState<PhotoCategory>(categories.includes("Shelter") ? "Shelter" : categories[0]);
   const [query, setQuery] = useState("");
@@ -271,7 +271,8 @@ export function AddPhotosFlow({
   // Everything is stored: the person says they have finished, and is told in words what now exists.
   const finish = () => {
     const later = photosRef.current.filter((p) => p.tags.some((x) => x.unsorted)).length;
-    setFinished({ n: photosRef.current.length, later });
+    const held = photosRef.current.filter((p) => p.tags.some((x) => x.held)).length;
+    setFinished({ n: photosRef.current.length, later, held });
     for (const p of photosRef.current) URL.revokeObjectURL(p.preview);
     commit([]);
     setPickedKey(null);
@@ -433,7 +434,7 @@ export function AddPhotosFlow({
       {finished && photos.length === 0 && (
         <p role="status" className="flex items-start gap-2 rounded-lg border-2 border-green-700 bg-surface p-4 text-lg font-semibold text-foreground">
           <CheckCircle2 aria-hidden className="mt-0.5 h-6 w-6 shrink-0 text-green-700" />
-          {a.stored(finished.n, finished.later)}
+          {finished.held > 0 ? a.storedHeld(finished.n, finished.held) : a.stored(finished.n, finished.later)}
         </p>
       )}
       {photos.length === 0 ? (

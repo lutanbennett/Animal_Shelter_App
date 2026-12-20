@@ -29,7 +29,7 @@ const en = {
     photoStorageHoldingBillPhoto: "Google Drive is not connected. A photo of the bill added now is kept safely and filed on this bill once Google Drive is connected again.",
     photoStorageHoldingFile: "Google Drive is not connected. A file added now is held until it is: it will not appear on this record yet.",
     fileHeldNow: "Held until Google Drive is connected again",
-    photoStorageHoldingPhoto: "Google Drive is not connected. A photo you give a resident now is held until it is: it will not appear on the resident yet. A photo with no resident cannot be held, so choosing a place or saving for later waits until Google Drive is connected again.",
+    photoStorageHoldingPhoto: "Google Drive is not connected. A photo you give a resident now is held until it is: it will not appear on the resident yet. A photo with no resident (a place, or saved for later) is held too, and will be filed to be named once it is.",
     filesWaitingOnRecord: (n: number) => (n === 1 ? "1 file is waiting for Google Drive to be connected, and will appear here when it is." : n + " files are waiting for Google Drive to be connected, and will appear here when it is."),
     photoStorageHoldingRecord: "Google Drive is not connected. A page added now is held until it is: it will not appear on this record yet.",
     photoStorageHolding: "Google Drive is not connected. A bill added now is held until it is: it will not be in the Bills inbox yet.",
@@ -303,6 +303,7 @@ const en = {
     animalReports: "Animal reports",
     security: "Security",
     systemStatus: "System status",
+    heldFiles: "Files held for Google Drive",
     googleConnection: "Google connection",
     productAdmin: "Product admin",
     assistantLog: "Assistant log",
@@ -2892,6 +2893,24 @@ const en = {
           parentGone:
             "The resident or visit this record belonged to no longer exists, so it can't be put back.",
         },
+      },
+    },
+    heldFiles: {
+      title: "Files held for Google Drive",
+      subtitle: "Files kept safe while Google Drive was disconnected. Nobody has to file them: they are filed on their own once Google Drive works again. Press Try again now to ask for that now.",
+      none: "Nothing is waiting.",
+      tryAgain: "Try again now",
+      stillDisconnected: "Google Drive still does not work, so nothing was filed. The files are still kept.",
+      tried: (filed: number, failed: number, left: number) => `Filed ${filed}. ${failed > 0 ? `${failed} could not be filed yet (the reason is shown on each). ` : ""}${left > 0 ? "Some had already been filed." : ""}`.trim(),
+      addedBy: (who: string, when: string) => `Added by ${who}, ${when}`,
+      closes: (when: string) => `The holding area closes ${when}`,
+      notClosing: "Google Drive is connected: these will be filed shortly",
+      lastError: (why: string) => `The last try failed: ${why}`,
+      noTryFailed: "No try has failed yet.",
+      kinds: {
+        bill_email: "A bill, from email", medical_email: "A medical document, from email", clinic_visit: "A page of a clinic visit report", blood_test: "A blood test file",
+        procedure: "A procedure file", maintenance_job: "A photo on a maintenance job", resident_photo: "A resident's photo", bill: "A photo of a bill", bill_inbox: "A photo of a bill waiting to be checked",
+        pending_photo: "A photo of an animal not yet named", other: "A file",
       },
     },
     status: {
@@ -8017,6 +8036,8 @@ const en = {
     laterName: "To be named later",
     done: "Done",
     doneHelp: "Everything is stored. Press Done to finish.",
+    storedHeld: (n: number, held: number) =>
+      `Held, not saved yet: ${held === n ? (n === 1 ? "the photo is" : `all ${n} photos are`) : `${held} of ${n} photos are`} kept until Google Drive is connected again. ${held === 1 ? "It is" : "They are"} not on any resident or in Photos to approve until then.`,
     stored: (n: number, later: number) =>
       `Stored: ${n === 1 ? "1 photo is" : `${n} photos are`} saved.${later > 0 ? ` ${later === 1 ? "1 is" : `${later} are`} waiting on Photos to approve to be named.` : ""}`,
     enclosure: {
