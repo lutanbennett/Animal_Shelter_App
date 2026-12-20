@@ -101,9 +101,9 @@ batch starts while he is in the middle of something else, which is the thing he 
 - **RECORD THE MODE IN `.plan-day.md`** (step 7). A fresh chat resuming mid-day reads that file and
   nothing else; without the line it falls back to the default and the chain silently stops, which is
   the regression shape he has complained about before.
-- **THE AUTO-START IS INTERMITTENT AND ITS CAUSE IS NOT ESTABLISHED. STATE NO CAUSE AS SETTLED.** Six
-  attempts on 2026-12-09: two worked (3 and 3 sessions), four were refused, two refusal texts. Table:
-  `reference.md` ("six attempts", which also holds the superseded readings), backlog `#rcchn`. **When he says the phrase, TELL HIM WHICH MODE IS IN FORCE then, never at the
+- **A START CAN BE REFUSED, AND THE REFUSAL SAYS WHY: QUOTE ITS TEXT, ADD NO THEORY** (history: `reference.md`, "six attempts"; `#rcchn`).
+  Seen 2026-12-20: refused twice while he was *"working over Remote Control"*, then accepted when he asked again minutes later;
+  also refused on some turns the app began, so after a batch merges expect to need his word. **When he says the phrase, TELL HIM WHICH MODE IS IN FORCE then, never at the
   first refusal.** If a start is refused, say so in one line, never report it as started, and record it
   in `.plan-day.md`. **Degraded mode is sequencing-only:** set up and hand back each next batch
   unprompted (no session start needed); **nothing wakes you**, so he says when a batch has merged. **HIS STANDING OBJECTION (2026-12-09): "we will revert to just running them one batch at a
@@ -457,11 +457,13 @@ never a figure.
 | Schema PR, single file | 140–155k |
 | Schema PR, nothing left to discover (`src/` forbidden, columns handed over) | 143–165k (raised 2026-11-18, see reference.md) |
 | A new integration on existing machinery | 145–180k |
-| **An AUDIT or REPORT over a wide but shallow surface** | **145–190k** — the length of the list does not move this |
+| **An AUDIT or REPORT over a wide but shallow surface** | **145–215k** (2026-12-20: 164k, 181k, 213k) — the length of the list does not move this |
+| A DESIGN file whose every query must be proved on dev | 250–310k (one reading, 309k, 2026-12-20) |
 | Wording that must be SEEN ON SCREEN in two languages and chased through other documents | 150–195k |
 | Replacing an existing screen | 155–200k |
 | Schema PR with code: a view/function rewrite plus a named handful of readers | 190–265k (2026-12-19: 6 of 6 overran 160–185k, then 245k and 265k) |
 | Medium (5–15 files, browser checks, both dictionaries) | 170–290k |
+| One more kind of held file (migration, route, drain, a disconnected-Drive proof) | 270–330k (2026-12-20: 297k and 323k, both over 230–290k) |
 | Reads very widely and edits many call sites | 185–250k |
 | **Creates one new surface people submit data through** | **200–270k** |
 | Schema PR with code: permissions across many call sites | 230–285k |
