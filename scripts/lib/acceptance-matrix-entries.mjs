@@ -1383,6 +1383,10 @@ export const ENTRIES = {
     { activity: "Enter a bill that covers more than one thing, with VAT", needs: "bills.all", device: "desktop", do: "Type the total and the receipt's VAT, add a second line, give each a price, and save.", expect: "Each line shows with its price. Lines over the total cannot be saved; a shortfall shows as Unallocated." },
     { activity: "Change or void a bill", needs: "bills.correct", device: "desktop", do: "On All bills tap Change on a bill, edit it, say why and save. Tap Void on another and say why.", expect: "The change shows with its reason. The voided bill stays listed, greyed out, and leaves the totals." },
   ],
+  "review-hub": [
+    { activity: "See how many things are waiting in every queue", needs: "hub.waiting", device: "both", do: "Open Operations, then What is waiting.", expect: "A tile for each queue shows its number. A queue with nothing says Nothing waiting. A padlock shows where your cards do not open that list, with the number still shown." },
+    { activity: "Open a queue from its tile", needs: "hub.waiting", device: "both", do: "Tap a line with no padlock.", expect: "That queue's own page opens and shows the same number waiting." },
+  ],
   "bills-awaiting": [
     { activity: "See every record waiting for its document", needs: "bills.all", device: "both", do: "Open All bills and tap Awaiting a document. Pick a type or dates, or type a supplier, an animal or an amount in Search, and tap Filter.", expect: "The list shows only matching records, oldest first, and the address keeps the filter." },
     { activity: "Add a missing file from the list", needs: "bills.correct", device: "both", do: "Tap Add the file on a row and add the file on the record that opens.", expect: "The record leaves the list by itself once the file is there." },
