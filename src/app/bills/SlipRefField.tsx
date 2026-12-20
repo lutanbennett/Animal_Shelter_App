@@ -17,12 +17,14 @@ const inputClass =
  * screen says so BEFORE anything is saved and offers to stop or keep both. `onBlocked` tells the caller to hold its Save until the person chooses.
  * A login that may not open the other slip is told only that the payment is recorded (the database returns no id, date or amount for it).
  */
-export function SlipRefField({ value, onChange, keepBoth, onKeepBoth, onBlocked, exceptOwner = null }: {
+export function SlipRefField({ value, onChange, keepBoth, onKeepBoth, onBlocked, onStop, exceptOwner = null }: {
   value: string;
   onChange: (v: string) => void;
   keepBoth: boolean;
   onKeepBoth: (v: boolean) => void;
   onBlocked?: (blocked: boolean) => void;
+  /** Stop also drops what the caller was about to save (a chosen file), so Stop really means nothing is saved. */
+  onStop?: () => void;
   exceptOwner?: string | null;
 }) {
   const { t, locale } = useI18n();
@@ -65,7 +67,7 @@ export function SlipRefField({ value, onChange, keepBoth, onKeepBoth, onBlocked,
             <p className="text-muted">{b.slipRefKept}</p>
           ) : (
             <div className="flex flex-wrap gap-2">
-              <ActionButton compact icon={ACTION_ICONS.back} onClick={() => change("")}>{b.slipRefStop}</ActionButton>
+              <ActionButton compact icon={ACTION_ICONS.back} onClick={() => { change(""); onStop?.(); }}>{b.slipRefStop}</ActionButton>
               <ActionButton compact icon={ACTION_ICONS.save} onClick={() => onKeepBoth(true)}>{b.slipRefKeep}</ActionButton>
             </div>
           )}
