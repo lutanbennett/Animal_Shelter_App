@@ -30,9 +30,11 @@ random top-5 is already 15 percent. Whatever the figure came out as, it could no
 shortlist is worth building. So I did not download an embedding model or ask Lutan to approve one: the download would
 have bought nothing.
 
+## A second count, from the Drive mirror (planner, 2026-12-20, read-only)
+Resident folders on the Pi's mirror of the Drive, with medical, blood test and procedure pictures left out: 197 image files, but only 105 distinct by content (many are stored twice). 42 residents have any; 11 have two or more distinct pictures, 4 have three or more. It includes adoption-update pictures and can be a day old. So the Drive holds no larger set that the database misses.
+
 ## The one thing needed
-**More than one photo per animal.** Roughly 40 to 50 residents with 3 or more photos taken on different days. Nothing
-in the app does that today because it shows one profile photo, so the photos are simply not there. Options, for Lutan
+**More than one photo per animal.** Roughly 40 to 50 residents with 3 or more photos taken on different days. The app can already hold several photos per resident (the resident photo gallery and Add photos); few have been added yet. Options, for Lutan
 to pick from (suggest, not assign): (a) wait until photos have been added in ordinary use and re-count with the same
 query; (b) a person uploads a few extra photos for about 40 animals; (c) measure on a public set of animals as a
 stand-in, which says how good the model is but not how alike this shelter's animals are. I recommend (a) or (b), and
