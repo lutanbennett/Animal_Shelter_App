@@ -3298,6 +3298,12 @@
    "state": "buildable",
    "since": "2026-12-20",
    "blockedBy": "slgap.t1"
+  },
+  {
+   "id": "t9",
+   "text": "Copy the two Google Photos albums of payment slips into Drive, so the slips in the albums can be compared with the 1,125 already in the two bank folders. HIS DECISION, 2026-12-20, offered the cheaper test of simply reading each album's item count first: 'ok, I wil copy them all across to a drive'. HIS HANDS: there is NO Google Photos connector in the directory (checked 2026-12-20), so nothing in a session can read an album and Drive is the only route. EACH ALBUM GOES IN A NEW FOLDER OF ITS OWN, not into the existing bank folder - mixed together, a duplicate and a genuinely new slip look identical and the two sets can never be told apart again. Put the new folders inside the SAME parent as the two bank folders so the sharing is inherited and the connector can read them with no further step. DO NOT RENAME THE FILES: the date of every slip is decoded from its file name (BKK an epoch stamp, Kbank a day-of-year code), so a tidied name destroys the one field that needs no reading. If Google Photos hands back different names, say so rather than correcting them. THEN THIS SESSION RECONCILES: compare the album copies against the 1,125 known files, report what is genuinely new, and fold only that into t1's reading population.",
+   "state": "lutan",
+   "since": "2026-12-20"
   }
  ],
  "chkst": [
