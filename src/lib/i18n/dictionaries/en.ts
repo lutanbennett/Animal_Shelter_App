@@ -474,6 +474,7 @@ const en = {
       printSignage: "QR codes and playing cards",
       recordBill: "Record a receipt",
       medicalTriage: "Medical emails",
+      reviewHub: "What is waiting",
       closeDeposits: "Close deposits",
       driveLinks: "Drive links",
       taxPack: "Tax pack",
@@ -2266,6 +2267,7 @@ const en = {
 
           close_deposits: "Close a deposit that will never come back: move what is left of it onto what it was really for, with a reason. Includes reading the expense report and the list of open deposits. It cannot enter or change bills.",
           repay_people: "Repay people: see what each person is owed for bills they paid with their own money, record the transfer that repays them with its slip, and undo it with a reason. A repayment is not an expense.",
+          review_hub: "See how many things are waiting for a person in every queue of the shelter, on one page. You see the number for every queue, with a padlock where your cards do not open that list; you never see what is in it.",
           medical_triage: "Medical emails: sort what arrives at the medical address. Say what each document is and which resident it is about, and it is filed as a blood test, a procedure, a vet report, or a receipt for the Bills card holder to check. It also lets you add blood tests, procedures, clinic visits and receipts.",
           correct_bills: "Change a filed bill, with a reason, or void one entered twice or by mistake. A voided bill stays on the list, greyed out, and drops out of the expense figures. Includes seeing and adding to the general and utility bills.",
           browse_files: "Open one screen of the files held by the shelter, listed by the record each belongs to. It only opens the screen: which files show still depends on the other cards held.",
@@ -2462,6 +2464,7 @@ const en = {
         "facility.signage_print": "Printing QR codes and playing cards",
         "bills.record": "Recording a receipt for review",
         "medical.triage": "Sorting emailed medical documents",
+        "hub.waiting": "Seeing what is waiting in every queue",
         "files.dead_links": "Missing files in Google Drive",
 
         "bills.deposit_close": "Closing deposits that will not settle",
@@ -7350,6 +7353,18 @@ const en = {
       site_content_photos: "A picture in a website gallery. See the website photos.",
       stock_medications: "A medicine label picture. See Medication stock.",
     } as Record<string, string>,
+  },
+  review: {
+    title: "What is waiting",
+    intro: "Everything in the shelter that is waiting for a person. A padlock means your cards do not open that list, but you can still see how many are waiting.",
+    tiles: {"photos":"Photos to approve","website":"Website changes","text":"Public text","medical":"Medical documents","bills":"Bills","billsNoSupplier":"Bills without a supplier","filesHeld":"Files held for Drive","uploadsStaged":"Uploads not yet filed","receipts":"Receipts not on Drive","adoptionNews":"News from the website","awaiting":"Awaiting a document","translations":"Translations"},
+    parts: {"photos.residents":"Resident photos","photos.who":"Who's in the photo","photos.events":"Event photos","photos.projects":"Project photos","website.drafts":"Website changes to approve","text.review":"Public text to approve","medical.triage":"Medical emails","bills.review":"Bills to check","bills.slips":"Payment slips waiting for a bill","bills.no_supplier":"Bills with no supplier","files.held":"Files held until Google Drive is back","uploads.staged":"Uploaded documents not yet filed","receipts.not_on_drive":"Receipts not yet saved to Drive","adoption.news":"Updates from the website","documents.awaiting":"Awaiting a document","translations.missing":"Missing","translations.proposed":"Proposed","translations.stale":"Out of date"},
+    waiting: (n: number) => "waiting",
+    zero: "Nothing waiting",
+    couldNotCount: "Couldn't count. Try again.",
+    retry: "Try again",
+    locked: "Locked: your cards do not open this list",
+    notListed: "No list for this yet",
   },
   awaitingDocs: {
     title: "Awaiting a document",
