@@ -12,7 +12,7 @@ const DATE_LINE = /(\d{1,2})\s+([A-Za-z]{3,9}\.?|[\u0E00-\u0E7F.]{3,12})\s+(\d{2
 const THAI_MONTH = /[\u0E00-\u0E7F]/;
 
 export function parseSlipText(text, { fileDate = "", today = new Date().toISOString().slice(0, 10) } = {}) {
-  const out = { amount: "", amountRaw: "", amountFlag: "", date: "", printedDate: "", dateFlag: "", time: "", payee: "", note: "", reference: "", bankLayout: "", flags: [] };
+  const out = { amount: "", amountRaw: "", amountFlag: "", date: "", printedDate: "", dateFlag: "", time: "", payee: "", note: "", reference: "", bankRef: "", bankLayout: "", flags: [] };
   const lines = String(text || "").split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
   const flag = (f) => out.flags.push(f);
   if (!lines.length) { flag("no text read"); return out; }
@@ -68,6 +68,9 @@ export function parseSlipText(text, { fileDate = "", today = new Date().toISOStr
     const i = lines.findIndex((l) => /^transaction reference/i.test(l));
     const l = i >= 0 ? lines.slice(i, i + 3).map((x) => x.replace(/^transaction reference\s*:?\s*/i, "")).find((x) => /^\d{12,}$/.test(x)) : null;
     if (l) out.reference = l;
+    const bi = lines.findIndex((x) => /^bank reference no/i.test(x));
+    const b = bi >= 0 ? lines.slice(bi, bi + 3).map((x) => x.replace(/^bank reference no\.?\s*:?\s*/i, "")).find((x) => /^\d{4,}$/.test(x)) : null;
+    if (b) out.bankRef = b;
   } else if (kbank) {
     const l = lines.find((x) => /^\d{8,}[A-Za-z]{2,4}\d{3,}$/.test(x));
     if (l) out.reference = l;

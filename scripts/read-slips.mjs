@@ -158,7 +158,7 @@ async function run(selection) {
 function writeCsv() {
   const { files, images } = population();
   const raw = loadRaw();
-  const cols = ["destination", "kind", "place", "account", "amount", "date", "covers_month", "photo_filename", "description", "invoice_number", "bank", "year", "file_date", "printed_date", "date_flag", "printed_time", "payee_raw", "note_raw", "reference", "amount_raw", "amount_flag", "slip_kind", "seen_times", "read_by", "needs_look", "md5"];
+  const cols = ["destination", "kind", "place", "account", "amount", "date", "covers_month", "photo_filename", "description", "invoice_number", "bank", "year", "file_date", "printed_date", "date_flag", "printed_time", "payee_raw", "note_raw", "transaction_id", "bank_reference_no", "amount_raw", "amount_flag", "slip_kind", "seen_times", "read_by", "needs_look", "md5"];
   const esc = (v) => { v = String(v ?? ""); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
   const rows = [cols.join(",")]; const stats = {}; const refs = new Map();
   for (const img of images) {
@@ -167,11 +167,11 @@ function writeCsv() {
     const bank = bankOf(img.name); const year = (p?.date || fd).slice(0, 4) || "undated";
     const sk = p ? slipKind(p.payee || "", p.note || "") : null;
     const flags = p ? [...p.flags] : ["not read"];
-    const row = { destination: "", kind: "", place: "", account: p?.payee ?? "", amount: p?.amount ?? "", date: p?.date || fd, covers_month: "", photo_filename: img.name, description: p?.note ?? "", invoice_number: "", bank, year, file_date: fd, printed_date: p?.printedDate ?? "", date_flag: p?.dateFlag ?? "", printed_time: p?.time ?? "", payee_raw: p?.payee ?? "", note_raw: p?.note ?? "", reference: p?.reference ?? "", amount_raw: p?.amountRaw ?? "", amount_flag: p?.amountFlag ?? "", slip_kind: sk ?? "", seen_times: img.seen, read_by: "machine", needs_look: flags.join("; "), md5: img.md5 };
+    const row = { destination: "", kind: "", place: "", account: p?.payee ?? "", amount: p?.amount ?? "", date: p?.date || fd, covers_month: "", photo_filename: img.name, description: p?.note ?? "", invoice_number: "", bank, year, file_date: fd, printed_date: p?.printedDate ?? "", date_flag: p?.dateFlag ?? "", printed_time: p?.time ?? "", payee_raw: p?.payee ?? "", note_raw: p?.note ?? "", transaction_id: p?.reference ?? "", bank_reference_no: p?.bankRef ?? "", amount_raw: p?.amountRaw ?? "", amount_flag: p?.amountFlag ?? "", slip_kind: sk ?? "", seen_times: img.seen, read_by: "machine", needs_look: flags.join("; "), md5: img.md5 };
     rows.push(cols.map((c) => esc(row[c])).join(","));
     const k = `${bank}/${year}`; const s = (stats[k] ||= { n: 0, flagged: 0, noAmount: 0, noPayee: 0, noRef: 0 });
-    s.n++; if (flags.length) s.flagged++; if (!row.amount) s.noAmount++; if (!row.account) s.noPayee++; if (!row.reference) s.noRef++;
-    if (row.reference) refs.set(row.reference, (refs.get(row.reference) || 0) + 1);
+    s.n++; if (flags.length) s.flagged++; if (!row.amount) s.noAmount++; if (!row.account) s.noPayee++; if (!row.transaction_id) s.noRef++;
+    if (row.transaction_id) refs.set(row.transaction_id, (refs.get(row.transaction_id) || 0) + 1);
   }
   fs.writeFileSync(CSV, "\uFEFF" + rows.join("\n") + "\n");
   console.log(`files ${files}, distinct images ${images.length}, read ${images.filter((i) => raw.has(i.md5)).length}`);

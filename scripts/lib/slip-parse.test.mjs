@@ -9,7 +9,7 @@ const kbank = `Transfer Completed\n9 Jul 25 9:05 AM\nMR SAMPLE S\nKBank\nxxx-X-X
 test("bangkok layout", () => {
   const p = parseSlipText(bangkok("2,134.00"), { fileDate: "2025-06-09", today: "2026-12-20" });
   assert.equal(p.amount, "2134.00"); assert.equal(p.payee, "MS. TEST PAYEE"); assert.equal(p.date, "2025-06-09");
-  assert.equal(p.reference, "1234567890123456789012345"); assert.equal(p.time, "13:19"); assert.deepEqual(p.flags, []);
+  assert.equal(p.reference, "1234567890123456789012345"); assert.equal(p.bankRef, "123456"); assert.equal(p.time, "13:19"); assert.deepEqual(p.flags, []);
   assert.match(p.note, /feed for the dogs/);
 });
 test("thousands separator read as a decimal point is parsed and flagged", () => {
