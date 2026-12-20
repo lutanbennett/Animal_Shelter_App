@@ -1,5 +1,7 @@
 "use server";
 
+// write-requests: read-only -- loadShelterCounts only reads counts through a stable function and writes nothing.
+
 import { isProductAdmin } from "@/lib/auth/product-admin";
 import { readAllCounts } from "@/lib/health/waiting-reads";
 
