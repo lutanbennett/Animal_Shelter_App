@@ -361,5 +361,6 @@
   "fmspl": "Split create forms from lists",
   "slgap": "Bills from unmatched payment slips",
   "invex": "Invoice number in expense files",
-  "chkst": "Three check scripts failing on main"
+  "chkst": "Three check scripts failing on main",
+  "lrnnm": "Learn names from confirmed corrections"
 }

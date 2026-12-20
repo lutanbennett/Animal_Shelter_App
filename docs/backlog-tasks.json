@@ -3299,5 +3299,41 @@
    "text": "Settle why check-home-cards.mjs fails on the propose_website card, and fix the card's tile or the check",
    "detail": "Found by PR #2566, 2026-12-20, and run again on main the same day by the planner: 1 failed. Read which of the two is wrong before changing either."
   }
+ ],
+ "lrnnm": [
+  {
+   "id": "t1",
+   "text": "Settle one shape for the remembered names before building: which of the existing lists (stock descriptions, payee to supplier, blood work notes) it replaces or feeds, and write it as a decision file",
+   "state": "buildable",
+   "since": "2026-12-20"
+  },
+  {
+   "id": "t2",
+   "text": "The per-shelter table of confirmed names, its card and its rules (migration)",
+   "state": "buildable",
+   "since": "2026-12-20",
+   "blockedBy": "lrnnm.t1"
+  },
+  {
+   "id": "t3",
+   "text": "Remember a supplier name when a person corrects it on a bill, and use it on the next one",
+   "state": "buildable",
+   "since": "2026-12-20",
+   "blockedBy": "lrnnm.t2"
+  },
+  {
+   "id": "t4",
+   "text": "The same for animals' names, asking when two animals could match",
+   "state": "buildable",
+   "since": "2026-12-20",
+   "blockedBy": "lrnnm.t2"
+  },
+  {
+   "id": "t5",
+   "text": "A place to see the remembered names and remove a wrong one",
+   "state": "buildable",
+   "since": "2026-12-20",
+   "blockedBy": "lrnnm.t2"
+  }
  ]
 }
