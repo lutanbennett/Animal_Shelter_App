@@ -50,7 +50,9 @@ test("a part with no hub-card answer for a login opens only when its own activit
   assert.equal(partOpens(photos, part("bills.review")), false);
   assert.equal(partOpens(admin, part("files.held")), true);
   assert.equal(partOpens(photos, part("files.held")), false);
-  assert.equal(partOpens(admin, part("uploads.staged")), false, "no list yet: no link");
+  const bills = { isAdmin: false, cells: { "bills.record": 2 } };
+  assert.equal(partOpens(none, part("uploads.staged")), false);
+  assert.equal(partOpens(bills, part("uploads.staged")), true, "any card that reads an upload type opens the list");
 });
 
 test("waiting_counts is called from the hub page and nowhere else", () => {

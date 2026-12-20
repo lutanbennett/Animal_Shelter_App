@@ -156,7 +156,7 @@ export function BillsInbox({
         <CardGrid cards={cards.filter((c) => !isHeld(c) && !c.isSlip)} onOpen={setOpenId} />
       )}
       {cards.some((c) => c.isSlip) && (
-        <section className="flex flex-col gap-2">
+        <section id="slips" className="flex flex-col gap-2">
           <h2 className="text-sm font-medium text-foreground">{b.slipsHeading(cards.filter((c) => c.isSlip).length)}</h2>
           <p className="text-xs text-muted">{b.slipsHint}</p>
           <ul className="flex flex-col gap-2">

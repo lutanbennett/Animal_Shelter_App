@@ -25,7 +25,7 @@ export const SUBJECT_GROUPS: readonly SubjectGroup[] = [
     key: "animals",
     paths: [
       "/appointments", "/upcoming-visits", "/management/clinics", "/clinics", "/management/medications",
-      "/awaiting-documents", "/management/diets", "/management/prescription-exceptions", "/management/health-schedule", "/management/sterilisation-drives",
+      "/awaiting-documents", "/uploads/waiting", "/management/diets", "/management/prescription-exceptions", "/management/health-schedule", "/management/sterilisation-drives",
       "/management/animal-reports", "/operations/medication-list", "/operations/feeding-list",
       "/medical/triage", "/medical/weight", "/medical/photos", "/medical/diets", "/photos/add",
     ],
@@ -57,7 +57,7 @@ export const SUBJECT_GROUPS: readonly SubjectGroup[] = [
       "/admin/blood-test-types", "/admin/medications", "/admin/diets", "/admin/sign-in-buttons",
       "/admin/intake-date", "/admin/units", "/admin/setup/import/zones", "/admin/setup/import/enclosures",
       "/admin/setup/import/residents", "/admin/setup/import/contacts", "/admin/setup/import/placements",
-      "/admin/status", "/admin/google-connection",
+      "/admin/status", "/admin/held-files", "/admin/google-connection",
     ],
   },
 ];

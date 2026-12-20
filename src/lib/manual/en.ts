@@ -1128,6 +1128,7 @@ const manual: Manual = {
             "Medical photos never appear on the website — use Medical for operations, teeth, wounds and anything else that should stay inside the shelter. Photos in the other folders show on the resident's public page once they are on the website.",
             "Drop photos on the upload area or tap it to choose from your phone. You can select several at once.",
             "If Google Drive is not connected, a photo you add to a resident is held, not lost: it says it is held until Drive is connected, and then it is filed in its place (a Shelter photo still waits for approval). The same applies in Add photos and the Add a file button. A photo with no resident, and a video, need Drive and cannot be held.",
+            "A photo with no resident, a place or Don't know either: save for later, is held too while Google Drive is not connected. The screen says Held, not saved. When Google Drive works again it is filed to be named later, and shows under Who's in the photo on Photos to approve. An Admin can see everything that is waiting under Settings, Files held for Google Drive, with the reason the last try failed and a Try again now button.",
             "The New blood test, New procedure and New maintenance job forms also take a file while Google Drive is not connected. The record saves, each file is marked Kept, and the page stays open to say the files will be filed when Drive is connected again. If the kept-files area is full or has expired, that file reads as not kept and you can add it later from the record's tab.",
             "The first photo ever uploaded becomes the profile photo. To change it, hover or tap a photo and choose Set as profile photo, or pick one on the Edit page. A Medical photo can't be chosen as the profile photo, because the profile photo is what the website shows. If the first photo was a Medical one, it stays the profile photo inside the app but the website shows no photo — choose one from another folder to give the resident a picture there.",
             "Photos an adopter sent carry a coloured label with who sent them, the date and how they came in, and opening one links back to its update. Once a resident has both kinds, the buttons above the gallery show just the shelter's photos or just the adopters'. Adopters' photos are added from Adoption updates, not here.",
@@ -1700,6 +1701,21 @@ const manual: Manual = {
             "Each tile lists its queues with a number. A queue with nothing in it says Nothing waiting; it is never hidden.",
             "A queue with no padlock is a link: tap it to open that queue, and the number there is the same one. A padlock means your cards do not open that list. You still see the number, so you can tell the person who can clear it when a queue is growing.",
             "If a number cannot be counted the line shows a dash and says it could not count. That is never a zero: tap Try again.",
+            "Each photo line opens its own tab on the approval page (the address ends in ?tab=who and so on), so Refresh and Back keep the tab. Bills with no supplier opens All bills already filtered to those bills. Payment slips opens the slips on Bills. Receipts not yet saved to Drive opens a list on Donations with a Save to Drive now button on each. Uploaded documents not yet filed opens Documents not yet filed.",
+          ],
+        },
+        {
+          id: "uploads-waiting",
+          title: "Documents not yet filed",
+          opensRoute: "/uploads/waiting",
+          path: "What is waiting → Uploaded documents not yet filed",
+          intro:
+            "A file that was uploaded and stored but not yet put on a record waits here. You see the kinds of upload your own cards read, and if some kinds are for someone else the page says so in words.",
+          steps: [
+            "Open What is waiting and tap Uploaded documents not yet filed. It opens for anyone whose cards read one of the kinds of upload.",
+            "Each row says what the document is, when it was uploaded and by whom. Tap File it to finish: a bill asks for its date, a photo for its folder and date, a clinic report for the visit, and a blood work report opens the blood test form with the file on it.",
+            "Tap Discard if it was a mistake. Nothing is deleted: the file stays in Drive and the row stays on record, it just leaves this list.",
+            "An empty list says nothing is waiting. A list that could not load says so and is never shown as empty.",
           ],
         },
         {
