@@ -85,6 +85,8 @@ $$;
 do $$
 begin
   if exists (select 1 from pg_roles where rolname = 'rls_definer') then
+    alter function public.shelter_region() owner to rls_definer;
+    alter function public.product_admin_shelter_regions() owner to rls_definer;
     alter function public.product_admin_set_shelter_region(uuid, text, text, numeric, text) owner to rls_definer;
   end if;
 end $$;

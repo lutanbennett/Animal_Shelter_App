@@ -1006,6 +1006,21 @@
         "reason": "Gated on is_product_admin() (0411). Returns a shelter id, a day and a total. Counts only. docs/decisions/2026-12-20-shelter-health-counts.md"
       },
       {
+        "migration": "0589_shelter_region.sql",
+        "item": "function public.shelter_region definer",
+        "reason": "Reads the caller's OWN shelter only (current_shelter_id(), no argument), and returns country, tax, currency and zone: facts about the shelter, not access. Grants nobody anything; anon is refused. docs/decisions/2026-12-20-regional-settings.md"
+      },
+      {
+        "migration": "0589_shelter_region.sql",
+        "item": "function public.product_admin_shelter_regions definer",
+        "reason": "Gated on is_product_admin() (0411), the platform console's own question, outside the card system. Returns the five region values per shelter. docs/decisions/2026-12-20-regional-settings.md"
+      },
+      {
+        "migration": "0589_shelter_region.sql",
+        "item": "function public.product_admin_set_shelter_region definer",
+        "reason": "PADMIN list: gated by is_product_admin() and aal2, outside the card system by Lutan's 2026-11-18 decision, same shape as product_admin_set_shelter_names. Writes only country, tax and currency; the zone is not a parameter. It grants nobody anything. docs/decisions/2026-12-20-regional-settings.md"
+      },
+      {
         "migration": "0585_review_hub_counts.sql",
         "item": "function private.waiting_counts_for definer",
         "reason": "Counts only, and grants nothing: it returns a queue key and a whole number per queue for the shelter it is handed, and no login can call it (revoked from public, anon and authenticated). Its one caller, public.waiting_counts(), is gated on has_permission('hub.waiting'), the activity of the review_hub card. docs/decisions/2026-12-20-review-hub-shape.md"
