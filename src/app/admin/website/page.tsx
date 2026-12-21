@@ -65,7 +65,7 @@ export default async function WebsitePage({
   const early = await loadPermissions();
   const draftOnly = can(early, "website.propose") && !can(early, "website.content", "read");
   if (draftOnly) {
-    await requireAnyPermission(["website.propose"]);
+    await requireAnyPermission(["website.content", "website.propose"]);
     const { t } = await getT();
     const draftRead = await readSiteContent(await createClient());
     const draftContent = draftRead.state === "ok" ? draftRead.content : null;
