@@ -1,4 +1,4 @@
--- consumer: src/app/management/bills/actions.ts, src/lib/medical/due.ts
+-- consumer: src/app/bills/list/actions.ts, src/app/medical
 -- #regst t6 (docs/decisions/2026-12-21-midnight-dates.md): between 00:00 and 07:00 Thai time, current_date is still YESTERDAY
 -- (Supabase's session zone is UTC), so a bill saved with no date, a payment with no paid-on date, the live test in bill_payees and
 -- the overdue test in vaccination_due and blood_test_next_due all used the wrong day. Each now asks shelter_today(), and the
@@ -637,3 +637,4 @@ UNION ALL
      JOIN resident_current_state st ON ((st.resident_id = r.id)))
   WHERE ((r.profile_photo_drive_file_id IS NULL) AND (NOT st.is_deceased) AND (st.current_status <> ALL (ARRAY['Deceased'::text, 'Adopted'::text])));
 
+grant select on vaccination_due, blood_test_next_due, records_awaiting_document to authenticated, service_role;
