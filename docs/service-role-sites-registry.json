@@ -647,6 +647,11 @@
       "reason": "Reads the key of the acting shelter row, .eq(id, actingShelterId()), for System status to say which shelter's alert rows and mirror half are its own (#sccs7); shelters is a tenant table no login can read, so the service role is the only reader."
     },
     {
+      "id": "src/lib/shelter-settings.ts#actingShelterKey#2",
+      "classification": "filtered",
+      "reason": "shelterRegionOfRequest(): reads country, tax, currency and zone of the acting shelter row, .eq(id, actingShelterId()), once per request for the words and money on a page (#regst t2, t3); shelters is a tenant table no login can read, so the service role is the only reader. No shelter answers the Thai values."
+    },
+    {
       "id": "src/lib/auth/shelter-sign-in-providers.ts#shelterSignInChoice",
       "classification": "filtered",
       "reason": "Reads sign_in_providers of the acting shelter row, .eq(id, actingShelterId()), for the signed-out login page (#prvpk); shelters is a tenant table no login can read, so the service role is the only reader."

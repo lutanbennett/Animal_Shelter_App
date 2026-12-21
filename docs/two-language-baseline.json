@@ -297,6 +297,7 @@
   "src/lib/i18n/I18nProvider.tsx": 1,
   "src/lib/i18n/get-dictionary.ts": 1,
   "src/lib/i18n/locales.ts": 1,
+  "src/lib/i18n/shelter-prose.ts": 2,
   "src/lib/immunizations/record.ts": 3,
   "src/lib/maintenance/queries.ts": 8,
   "src/lib/management/fixed-outgoings.ts": 2,

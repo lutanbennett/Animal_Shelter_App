@@ -8,7 +8,7 @@ import { formatBahtExact, formatBaht, formatUnitCost, currencyDigits } from "./f
 import { vatCheck, lineVat, addVatOffer } from "./bills/vat.ts";
 import { FALLBACK_REGION, parseRegion } from "./region.ts";
 
-const names = { displayName: "Lanna Care for Animals", shortName: "Lanna Care" };
+const names = { displayName: "Test Shelter Full", shortName: "Test Shelter" };
 const au = proseRegion({ tax: { name: "GST", rate: 10 }, currencyCode: "AUD" });
 const text = (d) => JSON.stringify(d, (k, v) => (typeof v === "function" ? (() => { try { return String(v("x", "y")); } catch { return ""; } })() : v));
 
