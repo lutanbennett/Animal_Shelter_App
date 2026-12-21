@@ -211,9 +211,9 @@ export async function deleteRememberedName(_state: RememberedNameState, formData
   return runWriteAction("suppliers.deleteRememberedName", write(t), { id: writeRequestIdFrom(formData), action: "suppliers.deleteRememberedName", db: supabase }, async () => {
     if (!can(await loadPermissions(), "suppliers.directory", "edit")) return refuse(t.management.errors.managementAccessRequired);
     const id = String(formData.get("id") ?? "");
-    if (!id) return refuse(t.common.somethingWentWrong);
+    if (!id) return refuse(t.management.suppliers.remembered.gone);
     const { error, count } = await supabase.from("supplier_payees").delete({ count: "exact" }).eq("id", id);
-    if (error) return refuse(`${t.common.somethingWentWrong}: ${error.message}`);
+    if (error) return refuse(`${t.bills.errors.failed}: ${error.message}`);
     if (!count) return refuse(t.management.suppliers.remembered.gone);
     revalidatePath("/management/suppliers/remembered-names");
     revalidatePath("/bills", "layout");

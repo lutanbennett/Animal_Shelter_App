@@ -437,7 +437,7 @@ function CardView({ card, options, slipBills, canAttach, hint, waitingCards, onC
               </ActionButton>
             </div>
           )}
-          {canAttach && hint && <Suggestion hint={hint} slipBills={slipBills} waitingCards={waitingCards} pending={pending} onAttach={(id) => run(() => attachWrite((rid) => attachSlip(card.id, id, false, rid)), b.slipAttached)} />}
+          {canAttach && hint && <Suggestion hint={hint} slipBills={slipBills} waitingCards={waitingCards} pending={pending} onAttach={(id) => run(() => attachWrite((rid) => attachSlip(card.id, id, rid)), b.slipAttached)} />}
           {canAttach && (
             <div className="flex flex-wrap items-end gap-3">
               <label className="flex min-w-0 flex-1 basis-60 flex-col gap-1 text-sm font-medium text-muted">
@@ -474,7 +474,7 @@ function CardView({ card, options, slipBills, canAttach, hint, waitingCards, onC
                     {duplicates.map((x) => (
                       <li key={x.id} className="flex flex-wrap items-center gap-2">
                         <span>{x.label}</span>
-                        <ActionButton compact icon={ACTION_ICONS.save} disabled={pending} onClick={() => run(() => attachWrite((id) => attachSlip(card.id, x.id, false, id)), b.slipAttached)}>
+                        <ActionButton compact icon={ACTION_ICONS.save} disabled={pending} onClick={() => run(() => attachWrite((id) => attachSlip(card.id, x.id, id)), b.slipAttached)}>
                           {b.slipAttachToThis}
                         </ActionButton>
                       </li>
