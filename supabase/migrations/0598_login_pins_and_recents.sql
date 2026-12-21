@@ -90,4 +90,10 @@ begin
   end loop;
 end $$;
 
+-- Literal grants (the loop above does the same; these let check-migration-grants.mjs see them).
+grant select, insert, update, delete on public.login_pins to authenticated;
+grant all on public.login_pins to service_role;
+grant select, insert, update, delete on public.login_recent_visits to authenticated;
+grant all on public.login_recent_visits to service_role;
+
 notify pgrst, 'reload schema';
