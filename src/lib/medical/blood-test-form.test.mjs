@@ -19,7 +19,9 @@ test("a future date is refused, today is allowed", () => {
   assert.equal(checkBloodTest({ ...good, date: "2026-12-19" }, now).ok, true);
 });
 
-// Found, not changed (a refactor keeps behaviour): "2026-02-31" is accepted, because JS rolls it to 3 March and isIsoDate only checks the shape.
-test("KNOWN GAP: an impossible day such as 2026-02-31 is accepted today", () => {
-  assert.equal(checkBloodTest({ ...good, date: "2026-02-31" }, now).ok, true);
+test("a day not on the calendar is refused: 31 and 30 February, 29 February in a non-leap year", () => {
+  for (const date of ["2026-02-31", "2026-02-30", "2027-02-29", "2026-04-31", "2026-13-01"]) {
+    assert.equal(checkBloodTest({ ...good, date }, now).key, "invalidDate", date);
+  }
+  assert.equal(checkBloodTest({ ...good, date: "2024-02-29" }, now).ok, true);
 });
