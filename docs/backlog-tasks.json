@@ -781,9 +781,9 @@
   },
   {
    "id": "t7",
-   "state": "buildable",
-   "since": "2026-12-21",
-   "text": "THREE NAMES PRINT BELOW 6 MM (measured 2026-12-21, docs/decisions/2026-12-21-kennel-tag-names.md): E30 4.15 mm, E51 4.74 mm, E60 5.63 mm; the other five fit. Options: (1) set those three on two lines at 6 mm or more - RECOMMENDED, keeps the full name; (2) narrow side margins 8 to 4 mm - fixes E60 only; (3) shorten the three names. Answer in one word: 1, 2 or 3. Re-run against production names first."
+   "text": "SUPERSEDED 2026-12-21 by #encsn: three names print below 6 mm - not answered with 1/2/3, because the name is being split into a short name and a description",
+   "detail": " LUTAN 2026-12-21: \"We agreed that we would split the name into two - a short name column that is character limited to the width of the QR card and then a description field. This is in the backlog.\" That is #encsn, which measured all 65 production short names at full size after the split. Do not re-ask this.",
+   "done": "2026-12-21"
   }
  ],
  "prufs": [
@@ -3060,45 +3060,6 @@
    "done": "2026-12-17"
   }
  ],
- "tapvw": [
-  {
-   "id": "t1",
-   "text": "Confirm the finding against PRODUCTION's live view before anything is built: is the text_approval mask really gone there?",
-   "state": "buildable",
-   "since": "2026-12-16",
-   "detail": "The finding above is read from migration files, which is a claim about what should be live, not a reading of what is. Ask production for the view's definition (a read-only check in scripts/lib/readonly-checks.mjs is the right home, alongside the others), and count the residents with text_approval = 'private_only' so the size is a number rather than an adjective. If the mask IS present on production, the files and the database disagree and THAT is the finding instead - a bigger one. Do not fix anything before this answers. CHECK BUILT 2026-12-17: tapvw-text-mask in scripts/lib/readonly-checks.mjs (node scripts/check-production.mjs tapvw-text-mask); not yet run on production, so this task stays open.",
-   "done": "2026-12-18"
-  },
-  {
-   "id": "t2",
-   "text": "Restore the mask in a new migration if t1 confirms it, and cover it so a later view rewrite cannot drop it again.",
-   "state": "buildable",
-   "since": "2026-12-16",
-   "detail": "The mechanism of the loss is worth fixing as well as the symptom: 0391 restated an OLDER definition 'column for column' in good faith while scoping the view by shelter, and carried the regression into 0512. A view rewritten from an earlier copy will lose any guard added in between, silently, every time. Cheapest guard: a check that asks the live view whether a private_only resident's bio comes back, run with the other production checks, so the next restatement is caught on the day it ships rather than months later.",
-   "done": "2026-12-18"
-  },
-  {
-   "id": "t3",
-   "text": "Then do the review he actually asked for: walk the tap page field by field and say which are fit for a stranger.",
-   "state": "buildable",
-   "since": "2026-12-16",
-   "detail": "The view hands the page: resident_code, name, thai_name, species, breed, sex, size, colour, is_desexed, estimated_age_years, age_estimated_on, intake_date, bio, temperament_notes, the profile photo (already gated on approval = public_ok and a non-medical folder), is_public_visible and the current status. Ask of each one what a stranger standing at a kennel should see - intake_date and is_desexed are the kind of thing that is obviously fine until somebody thinks about it, and current_status tells a visitor the animal is dead. Drive the page signed OUT with the browser rather than reasoning from the view, because the page may show less than the view allows, and the gap between the two is itself worth recording. REVIEWED 2026-12-18 on the code (not driven): see docs/decisions/2026-12-18-tapvw-mask-and-tap-page-review.md; nothing plainly wrong beyond the mask; four field questions with recommendations remain.",
-   "done": "2026-12-21"
-  },
-  {
-   "id": "t4",
-   "text": "Should a tapped tag answer for a resident not publicly visible - ANSWERED 2026-12-19: yes, leave it",
-   "detail": "LUTAN, 2026-12-19: \"yes all residents are reachable from a tap\". So the page is LEFT AS IT IS and is_public_visible does not gate /r/<code>. This CONFIRMS the deliberate decision of 2026-09-22 - a tag on a collar should still say who the animal is - rather than overturning it, and it is now his answer as well as that decision's, so nobody is to raise it again as an oversight or a leak. THE REACH IS STILL BY CODE: a tap page answers to whoever holds the code on the collar, which is the point of it; the public-visibility flag continues to govern the public LISTINGS, which is a different surface. If a future stream finds the flag gating this page, that is a regression against this answer.",
-   "done": "2026-12-19"
-  },
-  {
-   "id": "t5",
-   "text": "Four one-word answers on the tap page: keep intake date, the died sentence, the R-code and the Thai name?",
-   "state": "buildable",
-   "since": "2026-12-21",
-   "detail": "Driven signed out 2026-12-21, nothing plainly wrong; see the driven section of docs/decisions/2026-12-18-tapvw-mask-and-tap-page-review.md. Options and recommendations: 1 intake date keep/remove (keep); 2 died sentence keep/say only no longer at the shelter (keep); 3 R-code keep/remove (keep); 4 Thai name in English keep/Thai only (keep). Answer e.g. keep all four. Change the page only if he says otherwise."
-  }
- ],
  "rvhub": [
   {
    "id": "t1",
@@ -3467,23 +3428,26 @@
   },
   {
    "id": "t3",
-   "text": "Remember a supplier name when a person ticks remember on a bill's supplier correction (source learned, insert only), and use it on the next one",
+   "text": "Remember a supplier name automatically whenever a person makes a bill's supplier correction (source learned, insert only), and use it on the next one",
    "state": "buildable",
    "since": "2026-12-20",
-   "blockedBy": "lrnnm.t5"
+   "blockedBy": "lrnnm.t5",
+   "detail": " LUTAN 2026-12-21: \"no remember this button, it should just automatically save into the translation table\". SUPERSEDES the design file's \"one extra tick\": a person's correction IS the confirmation, so it is saved every time with no tick. What still holds from the design: it learns only from a PERSON's correction, never from the machine's own guess; it never picks between two; it never overwrites a typed row; per shelter."
   },
   {
    "id": "t4",
-   "text": "The same for animals: tick on the resident correction, two animals with one name give a question showing both, deceased animals offered marked and never applied silently; adds the animals tab to the page",
+   "text": "The same for animals: saved automatically whenever a person corrects a resident, two animals with one name give a question showing both, deceased animals offered marked and never applied silently; adds the animals tab to the page",
    "state": "buildable",
    "since": "2026-12-20",
-   "blockedBy": "lrnnm.t2"
+   "blockedBy": "lrnnm.t2",
+   "detail": " LUTAN 2026-12-21: \"no remember this button, it should just automatically save into the translation table\". SUPERSEDES the design file's \"one extra tick\": a person's correction IS the confirmation, so it is saved every time with no tick. What still holds from the design: it learns only from a PERSON's correction, never from the machine's own guess; it never picks between two; it never overwrites a typed row; per shelter."
   },
   {
    "id": "t5",
-   "text": "A page, Remembered names, listing what supplier_payees holds with a delete button drawn only when the login may delete it, behind a new names.review card (no new table; the smallest first step, shows what is remembered for the first time)",
+   "text": "A page, Remembered names, listing what supplier_payees holds with a delete button drawn only when the login may delete it - the card is the EXISTING Suppliers card (suppliers.directory), not a new one",
    "state": "buildable",
-   "since": "2026-12-20"
+   "since": "2026-12-20",
+   "detail": "SETTLED BY WHAT IS BUILT, 2026-12-21: 0573 already lets suppliers.directory insert, update AND delete supplier_payees, and the Bills remember tick (#2530) asks the same card. So the design file's question 1 (who may delete) is answered (a): the card that teaches also unlearns. Do not add a names.review card and do not ask Lutan again. The design's question 2 (one page with a tab per kind) is built as recommended unless he says otherwise; not asked again either."
   },
   {
    "id": "t6",
@@ -3491,6 +3455,13 @@
    "state": "buildable",
    "since": "2026-12-20",
    "blockedBy": "lrnnm.t4"
+  },
+  {
+   "id": "t7",
+   "text": "Remove the remember tick from the Bills slip attach (#2530): attaching a slip to a bill saves the payee name every time",
+   "state": "buildable",
+   "since": "2026-12-21",
+   "detail": "Built 2026-12-19 as an opt-in tick (src/app/bills/actions.ts, the remember branch). LUTAN 2026-12-21: \"no remember this button, it should just automatically save into the translation table\". SUPERSEDES the design file's \"one extra tick\": a person's correction IS the confirmation, so it is saved every time with no tick. What still holds from the design: it learns only from a PERSON's correction, never from the machine's own guess; it never picks between two; it never overwrites a typed row; per shelter. Keep everything else that branch does: insert only, a name already held is left alone, a processor name is not remembered, and a login without the Suppliers card (suppliers.directory, which 0573 asks for the insert) still attaches and gets the existing notice. Also correct the design file's plain-English section, which still describes the tick."
   }
  ],
  "encsn": [
@@ -3502,10 +3473,9 @@
   },
   {
    "id": "t2",
-   "state": "buildable",
-   "text": "Settle whether the short name is capped by characters or by measured width, and in which language",
-   "since": "2026-12-20",
-   "detail": "HIS WORDS SAY \"character limited to the length allowable for the tag\", and a character count is an approximation of the real rule, which is WIDTH: the plate gives 84 mm and the font will not go below 6 mm, so the true ceiling is 14 em. Measured: \"Enclosure 10\" (12 characters) prints at full size, while 29 characters of ordinary Latin text is about the limit - and THAI IS NOT THE SAME COUNT AT ALL, which matters because enclosures carry a name_th as well as a name (0058). RECOMMENDED SHAPE: validate on measured width using the same outlineName() the artwork uses, show the room left as the person types, and keep a generous character cap as a cheap backstop - that way the form cannot accept something the tag cannot print, in either language, and nobody has to maintain two different limits."
+   "text": "Short name limit - ANSWERED BY LUTAN 2026-12-21: a character limit on the input (not measured width)",
+   "detail": "HIS WORDS SAY \"character limited to the length allowable for the tag\", and a character count is an approximation of the real rule, which is WIDTH: the plate gives 84 mm and the font will not go below 6 mm, so the true ceiling is 14 em. Measured: \"Enclosure 10\" (12 characters) prints at full size, while 29 characters of ordinary Latin text is about the limit - and THAI IS NOT THE SAME COUNT AT ALL, which matters because enclosures carry a name_th as well as a name (0058). RECOMMENDED SHAPE: validate on measured width using the same outlineName() the artwork uses, show the room left as the person types, and keep a generous character cap as a cheap backstop - that way the form cannot accept something the tag cannot print, in either language, and nobody has to maintain two different limits. LUTAN 2026-12-21: \"Character limited on UI input\". So: a maxlength on the form field, English and Thai each with their own cautious cap chosen so the widest likely name still prints at 6 mm or more; the builder picks the two numbers by measuring with outlineName() and states them in the decision file.",
+   "done": "2026-12-21"
   },
   {
    "id": "t3",
@@ -3544,6 +3514,21 @@
    "state": "buildable",
    "since": "2026-12-20",
    "detail": "**NOT PAPERWORK - IT IS THE SAME COMPLAINT THAT WAS ALREADY WRONG ONCE.** In December `#advid` began as a video fault and turned out to be that NO adopter submission file displayed at all, photos included, because `adoption_update_submission_files` sat in neither `is_public_drive_file` nor `is_known_drive_file` and `/api/photos/<id>` refused every one of them - silently, because the `<img>` hides itself on error. A video now reaching Drive and still not playing would look exactly like a failed upload. **SO THE PROOF IS A CLIP PLAYED BACK IN Operations -> news from the adoption pages**, not a successful upload."
+  },
+  {
+   "id": "t3",
+   "text": "Add video to the no-account website update form (WebsiteUpdateForm) - already decided, not a question",
+   "state": "buildable",
+   "since": "2026-12-21",
+   "detail": "NOT A QUESTION FOR LUTAN: he chose TEXT, PHOTOS AND VIDEO for adopter updates on 2026-11-10 (#l5gxn question (c)), and said on 2026-12-05 \"for content definitely we need approval, eg photos and reels\", which the Attach-to-this-animal press already is. The anonymous form shipped photos-only by omission; small-public-fixes (2026-12-21) asked him again and he said the answer was in the backlog. Build it with what his 11-10 answer already carried: a size limit and a visible upload state (phone, Thai mobile connection, Drive). It is a new anonymous upload path, so give it the same abuse protection the photo route has, and keep the server-side type check as the judge."
+  }
+ ],
+ "tglng": [
+  {
+   "id": "t1",
+   "text": "Add a language switch to the tap page on the tag host, without the site header or its links",
+   "state": "buildable",
+   "since": "2026-12-21"
   }
  ]
 }
