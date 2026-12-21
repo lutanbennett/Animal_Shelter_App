@@ -36,7 +36,7 @@ export const SUBJECT_GROUPS: readonly SubjectGroup[] = [
   },
   {
     key: "people",
-    paths: ["/contacts", "/management/contacts", "/suppliers", "/management/suppliers", "/management/shelter-friends", "/admin/who-does-what"],
+    paths: ["/contacts", "/management/contacts", "/suppliers", "/management/suppliers", "/management/suppliers/remembered-names", "/management/shelter-friends", "/admin/who-does-what"],
   },
   {
     key: "publicFace",
