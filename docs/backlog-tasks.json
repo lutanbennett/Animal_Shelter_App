@@ -3060,58 +3060,6 @@
    "done": "2026-12-17"
   }
  ],
- "tapvw": [
-  {
-   "id": "t1",
-   "text": "Confirm the finding against PRODUCTION's live view before anything is built: is the text_approval mask really gone there?",
-   "state": "buildable",
-   "since": "2026-12-16",
-   "detail": "The finding above is read from migration files, which is a claim about what should be live, not a reading of what is. Ask production for the view's definition (a read-only check in scripts/lib/readonly-checks.mjs is the right home, alongside the others), and count the residents with text_approval = 'private_only' so the size is a number rather than an adjective. If the mask IS present on production, the files and the database disagree and THAT is the finding instead - a bigger one. Do not fix anything before this answers. CHECK BUILT 2026-12-17: tapvw-text-mask in scripts/lib/readonly-checks.mjs (node scripts/check-production.mjs tapvw-text-mask); not yet run on production, so this task stays open.",
-   "done": "2026-12-18"
-  },
-  {
-   "id": "t2",
-   "text": "Restore the mask in a new migration if t1 confirms it, and cover it so a later view rewrite cannot drop it again.",
-   "state": "buildable",
-   "since": "2026-12-16",
-   "detail": "The mechanism of the loss is worth fixing as well as the symptom: 0391 restated an OLDER definition 'column for column' in good faith while scoping the view by shelter, and carried the regression into 0512. A view rewritten from an earlier copy will lose any guard added in between, silently, every time. Cheapest guard: a check that asks the live view whether a private_only resident's bio comes back, run with the other production checks, so the next restatement is caught on the day it ships rather than months later.",
-   "done": "2026-12-18"
-  },
-  {
-   "id": "t3",
-   "text": "Then do the review he actually asked for: walk the tap page field by field and say which are fit for a stranger.",
-   "state": "buildable",
-   "since": "2026-12-16",
-   "detail": "The view hands the page: resident_code, name, thai_name, species, breed, sex, size, colour, is_desexed, estimated_age_years, age_estimated_on, intake_date, bio, temperament_notes, the profile photo (already gated on approval = public_ok and a non-medical folder), is_public_visible and the current status. Ask of each one what a stranger standing at a kennel should see - intake_date and is_desexed are the kind of thing that is obviously fine until somebody thinks about it, and current_status tells a visitor the animal is dead. Drive the page signed OUT with the browser rather than reasoning from the view, because the page may show less than the view allows, and the gap between the two is itself worth recording. REVIEWED 2026-12-18 on the code (not driven): see docs/decisions/2026-12-18-tapvw-mask-and-tap-page-review.md; nothing plainly wrong beyond the mask; four field questions with recommendations remain.",
-   "done": "2026-12-21"
-  },
-  {
-   "id": "t4",
-   "text": "Should a tapped tag answer for a resident not publicly visible - ANSWERED 2026-12-19: yes, leave it",
-   "detail": "LUTAN, 2026-12-19: \"yes all residents are reachable from a tap\". So the page is LEFT AS IT IS and is_public_visible does not gate /r/<code>. This CONFIRMS the deliberate decision of 2026-09-22 - a tag on a collar should still say who the animal is - rather than overturning it, and it is now his answer as well as that decision's, so nobody is to raise it again as an oversight or a leak. THE REACH IS STILL BY CODE: a tap page answers to whoever holds the code on the collar, which is the point of it; the public-visibility flag continues to govern the public LISTINGS, which is a different surface. If a future stream finds the flag gating this page, that is a regression against this answer.",
-   "done": "2026-12-19"
-  },
-  {
-   "id": "t5",
-   "text": "Four answers on the tap page - ANSWERED 2026-12-21: keep intake date, R-code, Thai name; died sentence stays",
-   "detail": "Driven signed out 2026-12-21, nothing plainly wrong; see the driven section of docs/decisions/2026-12-18-tapvw-mask-and-tap-page-review.md. Options and recommendations: 1 intake date keep/remove (keep); 2 died sentence keep/say only no longer at the shelter (keep); 3 R-code keep/remove (keep); 4 Thai name in English keep/Thai only (keep). Answer e.g. keep all four. Change the page only if he says otherwise. LUTAN 2026-12-21: 1 keep; 2 keep \"no longer with us\" if a card ever answers after a death, BUT in practice the card is taken out of the shelter when the animal dies, and the resident should be removed from its enclosure when it passes away; 3 keep; 4 keep; plus: there should be a Thai version of this page.",
-   "done": "2026-12-21"
-  },
-  {
-   "id": "t6",
-   "text": "Give the tap page a Thai version a stranger can reach (Lutan 2026-12-21)",
-   "state": "buildable",
-   "since": "2026-12-21",
-   "detail": "The page already reads text in the reader's language (getT locale, localizedField), but it has no language switch of its own, so a signed-out stranger may only ever see the language their phone or a cookie picks. First establish what a Thai phone actually gets today, then add whatever is missing (a switch on the page, or Thai picked from the phone). The manual way stays."
-  },
-  {
-   "id": "t7",
-   "text": "Check that recording a death takes the resident out of its enclosure; fix it if not (Lutan 2026-12-21)",
-   "state": "buildable",
-   "since": "2026-12-21",
-   "detail": "His words: the card is taken away from the shelter when an animal dies and the resident should be removed from the enclosure when it passes away. Not yet established whether the Deceased status change clears the enclosure placement today; read the code and a dev row before building anything."
-  }
- ],
  "rvhub": [
   {
    "id": "t1",
