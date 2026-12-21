@@ -19,6 +19,11 @@ export const WEBSITE_UPDATE_MAX_FILES = 3;
 /** A photo. The same 15 MB every other upload path allows (src/lib/uploads/limits.ts); a phone photo is 2-6 MB. */
 export const WEBSITE_UPDATE_MAX_PHOTO_BYTES = 15 * 1024 * 1024;
 /**
+ * A video, which (unlike a photo) is a big body. It passes through the app to Drive in one request, so the limit is
+ * what a Worker request can carry, not the signed-in portal's 150 MB resumable path. About 40 s of phone video.
+ */
+export const WEBSITE_UPDATE_MAX_VIDEO_BYTES = 40 * 1024 * 1024;
+/**
  * How long after the words were sent a photo may still be added to them. The submission's own id is what the photo
  * route is shown, so this window is what keeps that id from being a standing write permit (see the route's own note).
  */

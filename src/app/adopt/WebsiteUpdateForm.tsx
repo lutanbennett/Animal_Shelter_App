@@ -8,11 +8,13 @@ import {
   WEBSITE_UPDATE_EMAIL_MAX_CHARS,
   WEBSITE_UPDATE_MAX_FILES,
   WEBSITE_UPDATE_MAX_PHOTO_BYTES,
+  WEBSITE_UPDATE_MAX_VIDEO_BYTES,
   WEBSITE_UPDATE_NAME_MAX_CHARS,
   WEBSITE_UPDATE_NOTE_MAX_CHARS,
 } from "@/lib/website-updates/limits";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { WRITE_REQUEST_FIELD, newWriteRequestId } from "@/lib/write-requests";
+import { ADOPTER_FILE_ACCEPT, videoKind } from "@/lib/uploads/phone-video-kind";
 import { PhotoStorageNotice, usePhotoStorage } from "@/components/PhotoStorage";
 
 const input = "w-full rounded-lg border border-border bg-surface px-3 py-2 text-foreground";
@@ -92,7 +94,7 @@ export function WebsiteUpdateForm({
     };
   }, [sentId, files]);
 
-  function pick(picked: FileList | null) {
+  async function pick(picked: FileList | null) {
     setFileProblem(null);
     const chosen = Array.from(picked ?? []);
     if (chosen.length === 0) return;
@@ -101,10 +103,25 @@ export function WebsiteUpdateForm({
       setFileProblem(w.media.tooManyFiles(WEBSITE_UPDATE_MAX_FILES));
       return;
     }
-    const tooBig = chosen.find((f) => f.size > WEBSITE_UPDATE_MAX_PHOTO_BYTES);
-    if (tooBig) {
-      setFileProblem(w.media.photoTooLarge(tooBig.name, Math.round(WEBSITE_UPDATE_MAX_PHOTO_BYTES / 1048576)));
-      return;
+    const MB = 1048576;
+    for (const f of chosen) {
+      if (!f.type.startsWith("image/")) {
+        // A clip the server will not take is refused here in words, not sent up to fail. The server stays the judge.
+        const kind = await videoKind(f);
+        if (!kind.ok) {
+          setFileProblem(w.media.videoKindNotTaken(f.name, kind.label));
+          if (picker.current) picker.current.value = "";
+          return;
+        }
+        if (f.size > WEBSITE_UPDATE_MAX_VIDEO_BYTES) {
+          setFileProblem(w.media.videoTooLarge(f.name, Math.round(WEBSITE_UPDATE_MAX_VIDEO_BYTES / MB)));
+          if (picker.current) picker.current.value = "";
+          return;
+        }
+      } else if (f.size > WEBSITE_UPDATE_MAX_PHOTO_BYTES) {
+        setFileProblem(w.media.photoTooLarge(f.name, Math.round(WEBSITE_UPDATE_MAX_PHOTO_BYTES / MB)));
+        return;
+      }
     }
     setFiles(next);
     if (picker.current) picker.current.value = "";
@@ -155,13 +172,13 @@ export function WebsiteUpdateForm({
           <input disabled={!storage.usable}
             ref={picker}
             type="file"
-            accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
+            accept={ADOPTER_FILE_ACCEPT}
             multiple
             onChange={(ev) => pick(ev.target.files)}
             className={input}
           />
         </label>
-        <p className="text-xs text-muted">{w.media.hint(WEBSITE_UPDATE_MAX_FILES, Math.round(WEBSITE_UPDATE_MAX_PHOTO_BYTES / 1048576))}</p>
+        <p className="text-xs text-muted">{w.media.hint(WEBSITE_UPDATE_MAX_FILES, Math.round(WEBSITE_UPDATE_MAX_PHOTO_BYTES / 1048576), Math.round(WEBSITE_UPDATE_MAX_VIDEO_BYTES / 1048576))}</p>
         {fileProblem && <p role="alert" className="text-sm text-red-600">{fileProblem}</p>}
         {files.length > 0 && (
           <ul className="flex flex-col gap-1 text-sm text-foreground">

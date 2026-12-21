@@ -4,11 +4,12 @@ import { NextResponse } from "next/server";
 import { headers } from "next/headers";
 import { getT } from "@/lib/i18n/get-t";
 import { checkFileSignature, formatNames } from "@/lib/uploads/file-signature";
-import { WEBSITE_IMAGE_MIME_TYPES } from "@/lib/uploads/limits";
+import { VIDEO_MIME_TYPES, WEBSITE_IMAGE_MIME_TYPES } from "@/lib/uploads/limits";
 import { makeThrottle } from "@/lib/platform/enquiry";
 import {
   WEBSITE_UPDATE_MAX_FILES,
   WEBSITE_UPDATE_MAX_PHOTO_BYTES,
+  WEBSITE_UPDATE_MAX_VIDEO_BYTES,
   WEBSITE_UPDATE_PHOTOS_PER_WINDOW,
   WEBSITE_UPDATE_PHOTO_WINDOW_MS,
   WEBSITE_UPDATE_SEND_WINDOW_MS,
@@ -83,22 +84,36 @@ async function handlePost(request: Request) {
   if ((count ?? 0) >= WEBSITE_UPDATE_MAX_FILES) return NextResponse.json({ error: e.noRoom }, { status: 400 });
 
   if (!(file instanceof File)) return NextResponse.json({ error: t.uploads.errors.noFile }, { status: 400 });
-  if (file.size > WEBSITE_UPDATE_MAX_PHOTO_BYTES) {
+  // The bytes decide, not the name or the posted type: checkFileSignature reads the file's own header. A photo is
+  // tried first; a file that is not one may be a video, which has its own (larger) cap. Same throttle, same window.
+  const mb = (n: number) => Math.round(n / 1048576);
+  let isVideo = false;
+  let mimeType = await checkFileSignature(file, WEBSITE_IMAGE_MIME_TYPES);
+  if (!mimeType) {
+    mimeType = await checkFileSignature(file, VIDEO_MIME_TYPES);
+    isVideo = !!mimeType;
+  }
+  if (!mimeType) {
     return NextResponse.json(
-      { error: t.websiteUpdate.media.photoTooLarge(file.name, Math.round(WEBSITE_UPDATE_MAX_PHOTO_BYTES / 1048576)) },
+      { error: t.uploads.notReadable(file.name, formatNames(new Set([...WEBSITE_IMAGE_MIME_TYPES, ...VIDEO_MIME_TYPES]))) },
       { status: 400 },
     );
   }
-  // The bytes decide, not the name or the posted type: checkFileSignature reads the file's own header.
-  const mimeType = await checkFileSignature(file, WEBSITE_IMAGE_MIME_TYPES);
-  if (!mimeType) {
-    return NextResponse.json({ error: t.uploads.notReadable(file.name, formatNames(WEBSITE_IMAGE_MIME_TYPES)) }, { status: 400 });
+  if (isVideo ? file.size > WEBSITE_UPDATE_MAX_VIDEO_BYTES : file.size > WEBSITE_UPDATE_MAX_PHOTO_BYTES) {
+    return NextResponse.json(
+      {
+        error: isVideo
+          ? t.websiteUpdate.media.videoTooLarge(file.name, mb(WEBSITE_UPDATE_MAX_VIDEO_BYTES))
+          : t.websiteUpdate.media.photoTooLarge(file.name, mb(WEBSITE_UPDATE_MAX_PHOTO_BYTES)),
+      },
+      { status: 400 },
+    );
   }
 
   // Its own dated staging folder: nothing publishes it, and an abusive batch is one folder a person can empty.
   const drive = getDriveClient();
   const folderId = await ensureWebsiteUpdatesFolder(drive, submission.created_at.slice(0, 7));
-  const fileName = uploadFileName({ type: "Website update photo", originalName: file.name, date: todayIso() });
+  const fileName = uploadFileName({ type: isVideo ? "Website update video" : "Website update photo", originalName: file.name, date: todayIso() });
   const driveFileId = await uploadImageToFolder(drive, folderId, { name: fileName, mimeType, content: file });
 
   const { data: recorded, error } = await admin
