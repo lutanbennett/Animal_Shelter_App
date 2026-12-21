@@ -76,6 +76,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  "A date that is not on the calendar, such as 31 February or 29 February in a year that is not a leap year, is now refused wherever a date is typed in (weights, vaccinations, moves, hospital stays and more) instead of being quietly moved to March.",
   "The red \u201cyou\u2019re offline\u201d bar no longer flashes up when you move from one page to another. It still appears when the connection really fails.",
   "A bill saved, a payment recorded, or a vaccination or blood test due date worked out between midnight and 7 am now takes today\u2019s date instead of yesterday\u2019s.",
 ];
