@@ -31,7 +31,7 @@ export default async function RememberedNamesPage() {
       </div>
       <nav aria-label={r.title} className="flex gap-2">
         <span aria-current="page" className="rounded-full border border-primary bg-primary/10 px-3 py-1 text-xs font-medium text-primary">{r.tabSuppliers}</span>
-        <Link href="/management/suppliers" className="rounded-full border border-border bg-surface px-3 py-1 text-xs font-medium text-muted hover:text-foreground">{r.backToSuppliers}</Link>
+        {canDelete && <Link href="/management/suppliers" className="rounded-full border border-border bg-surface px-3 py-1 text-xs font-medium text-muted hover:text-foreground">{r.backToSuppliers}</Link>}
       </nav>
       {error && <p className="text-sm text-danger">{r.couldntLoad}: {error.message}</p>}
       {rows.length === 0 && !error ? (
