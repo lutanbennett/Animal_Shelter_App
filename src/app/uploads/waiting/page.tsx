@@ -69,8 +69,14 @@ export default async function WaitingUploadsPage() {
   const names = new Map<string, string>();
   const ids = [...new Set(rows.map((r) => r.uploaded_by))];
   if (ids.length) {
-    const { data: users } = await supabase.from("app_users").select("id, email, display_name").in("id", ids);
-    for (const x of users ?? []) names.set(x.id, x.display_name || String(x.email ?? "").split("@")[0]);
+    // upload_uploader_names (0595) answers for any login whose cards read an upload type, names only. If it is not there yet (production gets
+    // the migration first, but be safe) or returns nothing, fall back to the old read of app_users, which works for the cards that open it.
+    const { data: found, error: fnError } = await supabase.rpc("upload_uploader_names", { p_ids: ids });
+    for (const x of (fnError ? [] : (found as { id: string; display_name: string | null }[] | null)) ?? []) if (x.display_name) names.set(x.id, x.display_name);
+    if (names.size < ids.length) {
+      const { data: users } = await supabase.from("app_users").select("id, email, display_name").in("id", ids);
+      for (const x of users ?? []) if (!names.has(x.id)) names.set(x.id, x.display_name || String(x.email ?? "").split("@")[0]);
+    }
   }
 
   const offered = new Set(offeredTypes(perms, true));
