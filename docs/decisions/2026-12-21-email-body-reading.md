@@ -31,3 +31,9 @@ Reliably readable without a model: only the plain text itself and simple pattern
 
 ## What was not done
 No code change: any storage of mail is not trivial or plainly safe, and needs a migration.
+
+## Built, 2026-12-21: option A (Lutan answered "A", #nodoc t54)
+- Schema `0594`: nullable `email_body` on `bills_inbox`, `medical_inbox` and both refusal tables. Routes write `postal-mime`'s `parsed.text` through `capEmailBody` (`src/lib/holding/email-body.ts`, trimmed, 20,000 characters, NULs dropped).
+- **Once per message:** the first card made carries it, later cards of the same message get null; a message that makes no card (no attachment, all refused) puts it on its refusal row instead. Never updated after the insert.
+- **Not covered, on purpose:** while Drive is disconnected the attachment is held (`held_files`) and the card made later by `drain-held.ts` has no body, because the held row does not carry it. Carrying it through is a small follow-up, not option A's promise.
+- **Shown read-only** (`EmailBodyText`, a folded "What the email said"): Bills card only when the login holds the card that gates the card's other actions (`bills.all`, the same `reviews` flag), Bills refusal list (already `bills.all` only), Medical document page and refusal list (page already requires `medical.triage`). The text is never copied into supplier or any other field (that is option B).

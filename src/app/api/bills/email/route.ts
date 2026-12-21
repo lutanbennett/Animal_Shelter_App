@@ -11,6 +11,7 @@ import { holdable, holdAttachment, isHeld, markConnected } from "@/lib/holding/e
 import { bounceReason, fileOrHold, type Refusal } from "@/lib/holding/hold-file";
 import { todayIso } from "@/lib/format";
 import { isInlineNoise, looksLikeSlip, refusalReason } from "@/lib/bills/email-intake";
+import { capEmailBody } from "@/lib/holding/email-body";
 import { authenticatedDomains, checkSender, trustedAuthResults } from "@/lib/bills/sender-check";
 
 /**
@@ -63,6 +64,9 @@ export async function POST(request: Request) {
   const received = parsed.date && !Number.isNaN(Date.parse(parsed.date)) ? new Date(parsed.date).toISOString() : new Date().toISOString();
   const messageId = clip(parsed.messageId, 900) ?? `sha256:${createHash("sha256").update(rawBytes).digest("hex")}`;
 
+  // The body is kept once per message: on the first card made, else on the refusal row (#nodoc t54). Never overwritten, never read into other fields.
+  const body = capEmailBody(parsed.text);
+  let bodyKept = false;
   const attachments = (parsed.attachments ?? []).filter((a) => !isInlineNoise({ disposition: a.disposition, mimeType: a.mimeType, size: byteLength(a.content) }));
   const refused: string[] = [];
   let filed = 0;
@@ -105,10 +109,11 @@ export async function POST(request: Request) {
     const fileIt = async () => {
       const { data: card, error: cardError } = await db
         .from("bills_inbox")
-        .insert({ shelter_id: shelterId, source: "email", email_from: from, email_subject: subject, email_received_at: received, email_message_id: key, supplier_id: sender.supplierId, email_sender_check: sender.check, email_auth_results: clip(authResults, 2000), is_slip: looksLikeSlip(subject, sender.supplierId != null) })
+        .insert({ shelter_id: shelterId, source: "email", email_from: from, email_subject: subject, email_received_at: received, email_message_id: key, supplier_id: sender.supplierId, email_sender_check: sender.check, email_auth_results: clip(authResults, 2000), is_slip: looksLikeSlip(subject, sender.supplierId != null), email_body: bodyKept ? null : body })
         .select("id")
         .single();
       if (cardError || !card) throw new Error(`card not made: ${cardError?.message}`);
+      if (body) bodyKept = true;
       try {
         const drive = getDriveClient();
         const folderId = await ensureBillsFolder(drive, billFolderPath(billDate));
@@ -152,12 +157,12 @@ export async function POST(request: Request) {
 
   if (refusal) {
     const bounce = bounceReason(refusal, "invoice", filed + held + already);
-    await db.from("bills_email_refusals").insert({ shelter_id: shelterId, email_from: from, email_to: envTo, email_subject: subject, size_bytes: rawBytes.length, reason: bounce });
+    await db.from("bills_email_refusals").insert({ shelter_id: shelterId, email_from: from, email_to: envTo, email_subject: subject, size_bytes: rawBytes.length, reason: bounce, email_body: bodyKept ? null : body });
     return Response.json({ error: "holding_refused", bounce }, { status: 422, headers: NO_STORE });
   }
   const reason = refusalReason(filed + held + already, refused, attachments.length);
   if (reason || refused.length) {
-    await db.from("bills_email_refusals").insert({ shelter_id: shelterId, email_from: from, email_to: envTo, email_subject: subject, size_bytes: rawBytes.length, reason: (reason ?? refused.join(" ")).slice(0, 1000) });
+    await db.from("bills_email_refusals").insert({ shelter_id: shelterId, email_from: from, email_to: envTo, email_subject: subject, size_bytes: rawBytes.length, reason: (reason ?? refused.join(" ")).slice(0, 1000), email_body: bodyKept ? null : body });
   }
   return Response.json({ ok: true, filed, held, already, refused: refused.length }, { headers: NO_STORE });
 }
