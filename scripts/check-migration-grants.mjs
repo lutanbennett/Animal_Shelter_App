@@ -199,6 +199,7 @@ function checkFile(file) {
 const ANON_FUNCTIONS = new Set([
   "current_user_role", // dropped by 0181; 0082 granted it, and the check reads every migration, applied or not
   "is_public_drive_file",
+  "drive_file_access", // 0592: is_public_drive_file and can_see_drive_file in one call; the photo route asks it signed out too
   "shelter_date",
   "shelter_time_zone",
   "shelter_today",
