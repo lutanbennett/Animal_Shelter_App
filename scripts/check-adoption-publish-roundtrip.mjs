@@ -28,7 +28,10 @@ if (problems.length) {
 console.log("source: row writes all three columns; first-name test is /\s/");
 
 const { loadEnv, projectRef } = await import(pathToFileURL(join(root, "scripts/lib/env.mjs")).href);
+const { scriptShelterId } = await import(pathToFileURL(join(root, "scripts/lib/shelter-env.mjs")).href);
 const env = loadEnv("test");
+const shelterId = scriptShelterId(env);
+if (!shelterId) throw new Error("DEV_SHELTER_ID is not set: the test resident needs a shelter");
 const ref = projectRef(env);
 if (ref !== "qxkmhwybjggxvsfxsxbd") throw new Error(`refusing: ${ref} is not the dev project`);
 
@@ -37,9 +40,9 @@ begin;
 do $$
 declare v_res uuid; v_id uuid; r record;
 begin
-  insert into residents (name) values ('harness-publish Lucky') returning id into v_res;
-  insert into adoption_updates (resident_id, received_on, channel, share_publicly, public_story, public_first_name)
-    values (v_res, '2026-09-20', 'line', true, 'Settling in well', 'Susan') returning id into v_id;
+  insert into residents (shelter_id, name) values ('${shelterId}', 'harness-publish Lucky') returning id into v_res;
+  insert into adoption_updates (shelter_id, resident_id, received_on, channel, share_publicly, public_story, public_first_name)
+    values ('${shelterId}', v_res, '2026-09-20', 'line', true, 'Settling in well', 'Susan') returning id into v_id;
   select share_publicly, public_story, public_first_name into r from adoption_updates where id = v_id;
   if r.share_publicly is distinct from true or r.public_story is distinct from 'Settling in well'
      or r.public_first_name is distinct from 'Susan' then
