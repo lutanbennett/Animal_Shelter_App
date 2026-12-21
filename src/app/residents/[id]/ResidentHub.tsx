@@ -1,5 +1,6 @@
 "use client";
 
+import { labelIn, type Labels } from "@/lib/i18n/labels";
 import { Fragment, useCallback, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { HandHeart, Pencil } from "lucide-react";
@@ -89,10 +90,9 @@ export type ResidentStatus = {
   current_status: string | null;
   enclosure_id: string | null;
   enclosure_name: string | null;
-  enclosure_name_th: string | null;
+  labels: Labels;
   zone_id: string | null;
   zone_name: string | null;
-  zone_name_th: string | null;
   zone_internal: boolean | null;
   zone_colour: string | null;
 };
@@ -334,8 +334,8 @@ export function ResidentHub({
 
   /** Enclosure · zone (with its dot) · carer, or the history count when none is known. */
   function placedDetail(): ReactNode {
-    const enclosureName = placeName(locale, status?.enclosure_name, status?.enclosure_name_th);
-    const zoneName = placeName(locale, status?.zone_name, status?.zone_name_th);
+    const enclosureName = placeName(locale, status?.enclosure_name, labelIn(status?.labels, "enclosure_name", "th"));
+    const zoneName = placeName(locale, status?.zone_name, labelIn(status?.labels, "zone_name", "th"));
     const parts: ReactNode[] = [
       enclosureName,
       zoneName && <ZoneName key="zone" name={zoneName} colour={status?.zone_colour} />,

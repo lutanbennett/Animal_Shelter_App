@@ -1,4 +1,5 @@
 import { CLINIC_EMBED, clinicNameTh, type EmbeddedClinic } from "@/lib/clinics/organisations";
+import { labelIn, type Labels } from "@/lib/i18n/labels";
 import { requireFullResident } from "@/lib/residents/who-and-where";
 import { canTagNote } from "@/lib/note-tags/can";
 import Link from "next/link";
@@ -49,7 +50,7 @@ export default async function SendToHospitalPage(
         >(),
       supabase
         .from("resident_list_view")
-        .select("current_status, enclosure_id, enclosure_name, enclosure_name_th, zone_name, zone_name_th, zone_colour")
+        .select("current_status, enclosure_id, enclosure_name, labels, zone_name, zone_colour")
         .eq("resident_id", id)
         .limit(1)
         .returns<
@@ -58,9 +59,8 @@ export default async function SendToHospitalPage(
             enclosure_id: string | null;
             enclosure_name: string | null;
 
-            enclosure_name_th: string | null;
+            labels: Labels;
             zone_name: string | null;
-            zone_name_th: string | null;
             zone_colour: string | null;
           }[]
         >(),
@@ -150,8 +150,8 @@ export default async function SendToHospitalPage(
           residentId={id}
           current={{
             enclosureId: status?.enclosure_id ?? null,
-            enclosureName: placeName(locale, status?.enclosure_name, status?.enclosure_name_th) || null,
-            zoneName: placeName(locale, status?.zone_name, status?.zone_name_th) || null,
+            enclosureName: placeName(locale, status?.enclosure_name, labelIn(status?.labels, "enclosure_name", "th")) || null,
+            zoneName: placeName(locale, status?.zone_name, labelIn(status?.labels, "zone_name", "th")) || null,
             zoneColour: status?.zone_colour ?? null,
             since: placementResult.data?.[0]?.start_date ?? null,
           }}

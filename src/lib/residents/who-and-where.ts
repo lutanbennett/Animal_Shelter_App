@@ -1,4 +1,5 @@
 import "server-only";
+import { labelIn, type Labels } from "@/lib/i18n/labels";
 import type { createClient } from "@/lib/supabase/server";
 import { refuseFor } from "@/lib/auth/require-role";
 import { can } from "@/lib/permissions/can";
@@ -27,15 +28,14 @@ export type WhoAndWhere = {
   current_status: string | null;
   enclosure_id: string | null;
   enclosure_name: string | null;
-  enclosure_name_th: string | null;
+  labels: Labels;
   zone_id: string | null;
   zone_name: string | null;
-  zone_name_th: string | null;
   zone_colour: string | null;
 };
 
 export const WHO_AND_WHERE_COLUMNS =
-  "id, name, thai_name, resident_code, species, sex, profile_photo_drive_file_id, current_status, enclosure_id, enclosure_name, enclosure_name_th, zone_id, zone_name, zone_name_th, zone_colour";
+  "id, name, thai_name, resident_code, species, sex, profile_photo_drive_file_id, current_status, enclosure_id, enclosure_name, labels, zone_id, zone_name, zone_colour";
 
 /**
  * The guard for a page that shows more of a resident than who and where: the resident's own

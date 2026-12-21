@@ -1,4 +1,5 @@
 import { stripTagMarkup } from "@/lib/note-tags/text";
+import { labelIn, type Labels } from "@/lib/i18n/labels";
 import { residentText } from "@/lib/residents/labels";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -117,8 +118,8 @@ export default async function ResidentCardPage(props: PageProps<"/r/[code]">) {
     const w = data?.[0];
     if (w?.enclosure_name) {
       const zone =
-        w.zone_name && w.zone_name !== SYSTEM_ZONE ? placeName(locale, w.zone_name, w.zone_name_th) : "";
-      place = [placeName(locale, w.enclosure_name, w.enclosure_name_th), zone].filter(Boolean).join(", ");
+        w.zone_name && w.zone_name !== SYSTEM_ZONE ? placeName(locale, w.zone_name, labelIn(w.labels, "zone_name", "th")) : "";
+      place = [placeName(locale, w.enclosure_name, labelIn(w.labels, "enclosure_name", "th")), zone].filter(Boolean).join(", ");
     }
     if (resident.status === "Resident") {
       for (const [path, withResident, label] of [

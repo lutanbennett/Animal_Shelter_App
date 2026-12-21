@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { labelIn, type Labels } from "@/lib/i18n/labels";
 import { requirePermission } from "@/lib/permissions/require";
 import { can } from "@/lib/permissions/can";
 import { getT } from "@/lib/i18n/get-t";
@@ -35,7 +36,7 @@ type VaccineRow = {
   resident_id: string;
   resident_name: string;
   immunization_type_name: string;
-  immunization_type_name_th: string | null;
+  labels: Labels;
   last_administered: string | null;
   next_due_date: string | null;
   never_given: boolean;
@@ -55,7 +56,7 @@ export default async function HealthSchedulePage(props: PageProps<"/management/h
     supabase.from("blood_test_next_due").select("resident_id, resident_name, last_tested, next_due_date, is_overdue, never_tested").returns<BloodRow[]>(),
     supabase
       .from("vaccination_due")
-      .select("resident_id, resident_name, immunization_type_name, immunization_type_name_th, last_administered, next_due_date, never_given, has_interval, is_overdue")
+      .select("resident_id, resident_name, immunization_type_name, labels, last_administered, next_due_date, never_given, has_interval, is_overdue")
       .returns<VaccineRow[]>(),
   ]);
   const blood = bloodRes.data ?? [];
@@ -87,7 +88,7 @@ export default async function HealthSchedulePage(props: PageProps<"/management/h
       (r): DueRow => ({
         residentId: r.resident_id,
         name: r.resident_name,
-        what: localLabel(locale, r.immunization_type_name, r.immunization_type_name_th),
+        what: localLabel(locale, r.immunization_type_name, labelIn(r.labels, "immunization_type_name", "th")),
         kind: "vaccine",
         last: r.last_administered,
         next: r.next_due_date,

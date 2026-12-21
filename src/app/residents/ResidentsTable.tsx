@@ -1,5 +1,6 @@
 "use client";
 
+import { labelIn, type Labels } from "@/lib/i18n/labels";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -26,10 +27,9 @@ export type ResidentRow = {
   current_status: string | null;
   enclosure_id: string | null;
   enclosure_name: string | null;
-  enclosure_name_th: string | null;
+  labels: Labels;
   zone_id: string | null;
   zone_name: string | null;
-  zone_name_th: string | null;
   zone_internal: boolean | null;
   zone_colour: string | null;
 };
@@ -357,7 +357,7 @@ export function ResidentsTable({
                   </Link>
                 </td>
                 <td className="hidden px-4 py-2 text-muted md:table-cell">
-                  {placeName(locale, resident.enclosure_name, resident.enclosure_name_th) || t.common.dash}
+                  {placeName(locale, resident.enclosure_name, labelIn(resident.labels, "enclosure_name", "th")) || t.common.dash}
                 </td>
                 {/* A resident in hospital or with a carer sits in the
                     Lifecycle pseudo-zone; that's the Status column's job,
@@ -367,7 +367,7 @@ export function ResidentsTable({
                     t.common.dash
                   ) : (
                     <ZoneName
-                      name={placeName(locale, resident.zone_name, resident.zone_name_th)}
+                      name={placeName(locale, resident.zone_name, labelIn(resident.labels, "zone_name", "th"))}
                       colour={resident.zone_colour}
                     />
                   )}

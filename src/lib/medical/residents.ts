@@ -1,4 +1,5 @@
 import type { createClient } from "@/lib/supabase/server";
+import { labelIn, type Labels } from "@/lib/i18n/labels";
 import { loadPlaceOrder, natural } from "@/lib/enclosures/order";
 import { residentPlace } from "@/lib/residents/place";
 import { isUuid, residentCodeFrom } from "@/lib/tags/links";
@@ -34,9 +35,8 @@ type WhoRow = {
   current_status: string | null;
   enclosure_id: string | null;
   enclosure_name: string | null;
-  enclosure_name_th: string | null;
+  labels: Labels;
   zone_name: string | null;
-  zone_name_th: string | null;
   zone_colour: string | null;
 };
 
@@ -52,7 +52,7 @@ export type PickableResident = {
 };
 
 const COLUMNS =
-  "id, resident_code, name, thai_name, profile_photo_drive_file_id, current_status, enclosure_id, enclosure_name, enclosure_name_th, zone_name, zone_name_th, zone_colour";
+  "id, resident_code, name, thai_name, profile_photo_drive_file_id, current_status, enclosure_id, enclosure_name, labels, zone_name, zone_colour";
 
 function shape(row: WhoRow): PickableResident {
   return {
@@ -62,8 +62,8 @@ function shape(row: WhoRow): PickableResident {
     thaiName: row.thai_name,
     photoFileId: row.profile_photo_drive_file_id,
     status: row.current_status,
-    enclosure: row.enclosure_name ? { name: row.enclosure_name, nameTh: row.enclosure_name_th } : null,
-    zone: row.zone_name ? { name: row.zone_name, nameTh: row.zone_name_th, colour: row.zone_colour } : null,
+    enclosure: row.enclosure_name ? { name: row.enclosure_name, nameTh: labelIn(row.labels, "enclosure_name", "th") } : null,
+    zone: row.zone_name ? { name: row.zone_name, nameTh: labelIn(row.labels, "zone_name", "th"), colour: row.zone_colour } : null,
   };
 }
 
@@ -116,12 +116,12 @@ async function loadWhoRowsDirect(supabase: Supabase): Promise<WhoRow[]> {
       .returns<{ resident_id: string; current_status: string | null; current_enclosure_id: string | null }[]>(),
     supabase
       .from("enclosures")
-      .select("id, name, name_th, zone_id")
-      .returns<{ id: string; name: string; name_th: string | null; zone_id: string | null }[]>(),
+      .select("id, name, name_th, labels, zone_id")
+      .returns<{ id: string; name: string; name_th: string | null; labels: Labels; zone_id: string | null }[]>(),
     supabase
       .from("zones")
-      .select("id, name, name_th, colour")
-      .returns<{ id: string; name: string; name_th: string | null; colour: string | null }[]>(),
+      .select("id, name, name_th, labels, colour")
+      .returns<{ id: string; name: string; name_th: string | null; labels: Labels; colour: string | null }[]>(),
   ]);
   const stateOf = new Map((state.data ?? []).map((x) => [x.resident_id, x]));
   const encOf = new Map((enc.data ?? []).map((x) => [x.id, x]));
@@ -139,9 +139,8 @@ async function loadWhoRowsDirect(supabase: Supabase): Promise<WhoRow[]> {
       current_status: st?.current_status ?? null,
       enclosure_id: e?.id ?? null,
       enclosure_name: e?.name ?? null,
-      enclosure_name_th: e?.name_th ?? null,
       zone_name: z?.name ?? null,
-      zone_name_th: z?.name_th ?? null,
+      labels: { enclosure_name: e?.labels?.name, zone_name: z?.labels?.name },
       zone_colour: z?.colour ?? null,
     };
   });

@@ -1,3 +1,4 @@
+import type { Labels } from "@/lib/i18n/labels";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { ResidentCard } from "@/lib/residents/card";
 import { enclosureCodeFrom, isUuid } from "@/lib/tags/links";
@@ -14,9 +15,8 @@ import { enclosureCodeFrom, isUuid } from "@/lib/tags/links";
 export type PublicEnclosure = {
   id: string;
   name: string;
-  name_th: string | null;
+  labels: Labels;
   zone_name: string;
-  zone_name_th: string | null;
   /** Ordered by name; `[]` for an empty kennel. */
   residents: ResidentCard[];
 };
@@ -31,7 +31,7 @@ export async function loadPublicEnclosure(
   if (!code && !isUuid(id)) return null;
   const query = supabase
     .from("public_enclosures")
-    .select("id, name, name_th, zone_name, zone_name_th, residents");
+    .select("id, name, labels, zone_name, residents");
   const { data } = await (code ? query.eq("short_code", code).eq("in_this_shelter", true) : query.eq("id", id))
     .limit(1)
     .returns<PublicEnclosure[]>();

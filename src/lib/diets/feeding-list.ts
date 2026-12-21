@@ -1,4 +1,5 @@
 import type { createClient } from "@/lib/supabase/server";
+import { labelIn, type Labels } from "@/lib/i18n/labels";
 import type { Locale } from "@/lib/i18n/locales";
 import { localLabel } from "@/lib/translations/labels";
 import { todayIso } from "@/lib/format";
@@ -89,9 +90,9 @@ export async function loadFeedingList(supabase: Supabase, round: RoundKey, local
       // records (the Head of Medical) gets nothing from resident_current_state but everything from here.
       supabase
         .from("medication_list_residents")
-        .select("id, current_status, enclosure_id, enclosure_name, enclosure_name_th, zone_name, zone_name_th, zone_colour")
+        .select("id, current_status, enclosure_id, enclosure_name, labels, zone_name, zone_colour")
         .returns<
-          { id: string; current_status: string | null; enclosure_id: string | null; enclosure_name: string | null; enclosure_name_th: string | null; zone_name: string | null; zone_name_th: string | null; zone_colour: string | null }[]
+          { id: string; current_status: string | null; enclosure_id: string | null; enclosure_name: string | null; zone_name: string | null; labels: Labels; zone_colour: string | null }[]
         >(),
       loadPlaceOrder(supabase),
     ]);
@@ -162,8 +163,8 @@ export async function loadFeedingList(supabase: Supabase, round: RoundKey, local
     if (status === "Resident") {
       if (view?.enclosure_name && view.zone_name)
         place = {
-          zone: { name: view.zone_name, nameTh: view.zone_name_th, colour: view.zone_colour },
-          enclosure: { id: view.enclosure_id, name: view.enclosure_name, nameTh: view.enclosure_name_th },
+          zone: { name: view.zone_name, nameTh: labelIn(view.labels, "zone_name", "th"), colour: view.zone_colour },
+          enclosure: { id: view.enclosure_id, name: view.enclosure_name, nameTh: labelIn(view.labels, "enclosure_name", "th") },
         };
       else if (enclosure && zone)
         place = {

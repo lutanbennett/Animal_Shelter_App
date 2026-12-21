@@ -1,4 +1,5 @@
 import type { createClient } from "@/lib/supabase/server";
+import { labelIn, type Labels } from "@/lib/i18n/labels";
 import { todayIso } from "@/lib/format";
 import { loadPlaceOrder } from "@/lib/enclosures/order";
 import { doseDueState, type DueSchedule } from "./due";
@@ -30,9 +31,8 @@ type PlacementRow = {
   current_status: string | null;
   enclosure_id: string | null;
   enclosure_name: string | null;
-  enclosure_name_th: string | null;
+  labels: Labels;
   zone_name: string | null;
-  zone_name_th: string | null;
   zone_colour: string | null;
 };
 
@@ -141,7 +141,7 @@ export async function loadMedicationList(
     supabase
       .from("medication_list_residents")
       .select(
-        "id, name, thai_name, profile_photo_drive_file_id, current_status, enclosure_id, enclosure_name, enclosure_name_th, zone_name, zone_name_th, zone_colour",
+        "id, name, thai_name, profile_photo_drive_file_id, current_status, enclosure_id, enclosure_name, labels, zone_name, zone_colour",
       )
       .returns<PlacementRow[]>(),
     // Read as the rounds table and its join table (0137/0138): visible exactly when the prescription is.
@@ -243,7 +243,7 @@ export async function loadMedicationList(
     let zone = zones.get(place.zone_name);
     if (!zone) {
       zone = {
-        group: { zone: { name: place.zone_name, nameTh: place.zone_name_th, colour: place.zone_colour }, enclosures: [] },
+        group: { zone: { name: place.zone_name, nameTh: labelIn(place.labels, "zone_name", "th"), colour: place.zone_colour }, enclosures: [] },
         enclosures: new Map(),
       };
       zones.set(place.zone_name, zone);
@@ -252,7 +252,7 @@ export async function loadMedicationList(
     let enclosure = zone.enclosures.get(key);
     if (!enclosure) {
       enclosure = {
-        enclosure: { name: place.enclosure_name, nameTh: place.enclosure_name_th },
+        enclosure: { name: place.enclosure_name, nameTh: labelIn(place.labels, "enclosure_name", "th") },
         residents: [],
       };
       zone.enclosures.set(key, enclosure);

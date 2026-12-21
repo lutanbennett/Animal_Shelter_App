@@ -1,4 +1,5 @@
 import { requireFullResident } from "@/lib/residents/who-and-where";
+import { labelIn, type Labels } from "@/lib/i18n/labels";
 import { TextApprovalBar } from "@/components/TextApprovalBar";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -53,7 +54,7 @@ export default async function EditResidentPage(
     loadPermissions(),
     supabase
       .from("resident_list_view")
-      .select("enclosure_id, enclosure_name, enclosure_name_th, zone_name, zone_name_th")
+      .select("enclosure_id, enclosure_name, labels, zone_name, ")
       .eq("resident_id", id)
       .limit(1)
       .returns<
@@ -61,9 +62,8 @@ export default async function EditResidentPage(
           enclosure_id: string | null;
           enclosure_name: string | null;
 
-          enclosure_name_th: string | null;
+          labels: Labels;
           zone_name: string | null;
-          zone_name_th: string | null;
         }[]
       >(),
     supabase
@@ -90,8 +90,8 @@ export default async function EditResidentPage(
   const currentStatus = stateResult.data?.[0]?.current_status ?? null;
   const housing: HousingState = {
     enclosureId: status?.enclosure_id ?? null,
-    enclosureName: placeName(locale, status?.enclosure_name, status?.enclosure_name_th) || null,
-    zoneName: placeName(locale, status?.zone_name, status?.zone_name_th) || null,
+    enclosureName: placeName(locale, status?.enclosure_name, labelIn(status?.labels, "enclosure_name", "th")) || null,
+    zoneName: placeName(locale, status?.zone_name, labelIn(status?.labels, "zone_name", "th")) || null,
     isDeceased: stateResult.data?.[0]?.is_deceased ?? false,
     isHospitalised: currentStatus === "Hospitalised",
     isWithCarer: currentStatus === "Fostered" || currentStatus === "Adopted",

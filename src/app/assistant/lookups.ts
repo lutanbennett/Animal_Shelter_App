@@ -1,5 +1,6 @@
 "use server";
 
+import { labelIn, type Labels } from "@/lib/i18n/labels";
 import { runWriteAction } from "@/lib/action-result";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/get-t";
@@ -176,9 +177,8 @@ type ListRow = {
   current_status: string | null;
   enclosure_id: string | null;
   enclosure_name: string | null;
-  enclosure_name_th: string | null;
+  labels: Labels;
   zone_name: string | null;
-  zone_name_th: string | null;
   profile_photo_drive_file_id: string | null;
 };
 
@@ -186,7 +186,7 @@ type ListRow = {
 // activity reads, and it carries the photo, so no second read of `residents` (which asks the
 // whole record) is needed. `id` is aliased so the rows keep the shape they always had.
 const LIST_COLUMNS =
-  "resident_id:id, name, thai_name, resident_code, current_status, enclosure_id, enclosure_name, enclosure_name_th, zone_name, zone_name_th, profile_photo_drive_file_id";
+  "resident_id:id, name, thai_name, resident_code, current_status, enclosure_id, enclosure_name, labels, zone_name, profile_photo_drive_file_id";
 
 /** The carer on a resident's current placement, through the contact view the asker may read. */
 async function carerName(
@@ -244,9 +244,9 @@ async function loadWhere(
       status: row.current_status,
       enclosureId: row.enclosure_id,
       enclosureName: row.enclosure_name,
-      enclosureNameTh: row.enclosure_name_th,
+      enclosureNameTh: labelIn(row.labels, "enclosure_name", "th"),
       zoneName: row.zone_name,
-      zoneNameTh: row.zone_name_th,
+      zoneNameTh: labelIn(row.labels, "zone_name", "th"),
       fosterCarer,
     },
   };
