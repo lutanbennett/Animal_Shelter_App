@@ -515,16 +515,14 @@
   },
   {
    "id": "t3",
-   "text": "View migration: add labels to the 16 views and RPCs named with their columns in docs/decisions/2026-12-09-labels-callers-rest.md, keeping the *_th outputs",
-   "state": "buildable",
-   "since": "2026-12-09"
+   "text": "View migration: add labels to the 16 views and RPCs named with their columns in docs/decisions/2026-12-09-labels-callers-rest.md, keeping the *_th outputs (DONE by 0512_views_expose_labels.sql, 2026-12-10; confirmed 2026-12-21 by the view-labels stream: every view in the spec has labels, *_th kept; readers still read *_th, the intended state until they move)",
+   "done": "2026-12-21"
   },
   {
    "id": "t4",
    "text": "Move the view and RPC readers onto labels (views carry it since 0512; key = the view's own English column, docs/decisions/2026-12-10-views-expose-labels.md): the ~21 files the three slices left, plus the { name, nameTh } shape and lib/units.ts unitTh",
    "state": "buildable",
-   "since": "2026-12-09",
-   "blockedBy": "mulng.t3"
+   "since": "2026-12-09"
   },
   {
    "id": "t5",
