@@ -54,8 +54,6 @@ export function BillsInbox({
   options,
   slipBills,
   canAttach,
-  canRemember,
-  heldPayees,
   slipHints,
 }: {
   cards: BillCard[];
@@ -65,10 +63,6 @@ export function BillsInbox({
   /** The bills a slip can be attached to (newest first), and whether this login may confirm one (bills.all). */
   slipBills: SlipBill[];
   canAttach: boolean;
-  /** Holds suppliers.directory at edit: the one login the remember offer is drawn for. */
-  canRemember: boolean;
-  /** "<supplier id>|<name, trimmed and lower-case>" for every payee name already held. */
-  heldPayees: string[];
   /** Per waiting slip card id. Empty for a login that may not attach. */
   slipHints: Record<string, SlipHint>;
 }) {
@@ -192,7 +186,7 @@ export function BillsInbox({
             className="w-full max-w-2xl rounded-lg border border-border bg-surface p-4"
             onClick={(e) => e.stopPropagation()}
           >
-            <CardView key={openCard.id} card={openCard} options={options} slipBills={slipBills} canAttach={canAttach} canRemember={canRemember} heldPayees={heldPayees} hint={slipHints[openCard.id]} waitingCards={cards} onClose={() => setOpenId(null)} />
+            <CardView key={openCard.id} card={openCard} options={options} slipBills={slipBills} canAttach={canAttach} hint={slipHints[openCard.id]} waitingCards={cards} onClose={() => setOpenId(null)} />
           </div>
         </div>
       )}
@@ -317,7 +311,7 @@ function Suggestion({ hint, slipBills, waitingCards, pending, onAttach }: { hint
   );
 }
 
-function CardView({ card, options, slipBills, canAttach, canRemember, heldPayees, hint, waitingCards, onClose }: { hint: SlipHint | undefined; waitingCards: BillCard[]; card: BillCard; options: FormOptions | null; slipBills: SlipBill[]; canAttach: boolean; canRemember: boolean; heldPayees: string[]; onClose: () => void }) {
+function CardView({ card, options, slipBills, canAttach, hint, waitingCards, onClose }: { hint: SlipHint | undefined; waitingCards: BillCard[]; card: BillCard; options: FormOptions | null; slipBills: SlipBill[]; canAttach: boolean; onClose: () => void }) {
   const storage = usePhotoStorage();
   const { t } = useI18n();
   const b = t.bills.page;
@@ -339,11 +333,8 @@ function CardView({ card, options, slipBills, canAttach, canRemember, heldPayees
   const [keepBoth, setKeepBoth] = useState(false);
   const [refBlocked, setRefBlocked] = useState(false);
   const [billId, setBillId] = useState("");
-  const [remember, setRemember] = useState(false);
   const [making, setMaking] = useState<"no" | "asked" | "form">("no");
-  // Offered only when the slip has a typed payee, the chosen bill has a supplier, the name is not already held for it, and this login may write it.
   const chosen = slipBills.find((x) => x.id === billId);
-  const offerRemember = canRemember && !!card.slipPayee.trim() && !!chosen?.supplierId && !heldPayees.includes(chosen.supplierId + "|" + card.slipPayee.trim().toLowerCase());
 
   // Same amount as the slip, dated within a week of it. A slip with no amount has nothing to compare, so no bill is offered as a duplicate.
   const slipAmount = Number(card.amount.replace(/,/g, ""));
@@ -446,7 +437,7 @@ function CardView({ card, options, slipBills, canAttach, canRemember, heldPayees
               </ActionButton>
             </div>
           )}
-          {canAttach && hint && <Suggestion hint={hint} slipBills={slipBills} waitingCards={waitingCards} pending={pending} onAttach={(id) => run(() => attachWrite((rid) => attachSlip(card.id, id, false, rid)), b.slipAttached)} />}
+          {canAttach && hint && <Suggestion hint={hint} slipBills={slipBills} waitingCards={waitingCards} pending={pending} onAttach={(id) => run(() => attachWrite((rid) => attachSlip(card.id, id, rid)), b.slipAttached)} />}
           {canAttach && (
             <div className="flex flex-wrap items-end gap-3">
               <label className="flex min-w-0 flex-1 basis-60 flex-col gap-1 text-sm font-medium text-muted">
@@ -458,13 +449,7 @@ function CardView({ card, options, slipBills, canAttach, canRemember, heldPayees
                   ))}
                 </select>
               </label>
-              {offerRemember && chosen && (
-                <label className="flex basis-full items-center gap-2 text-sm text-foreground">
-                  <input type="checkbox" name="slip-remember" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="h-5 w-5" />
-                  {b.slipRemember(card.slipPayee.trim(), chosen.supplierName)}
-                </label>
-              )}
-              <ActionButton variant="primary" icon={ACTION_ICONS.save} disabled={pending || !billId} onClick={() => run(() => attachWrite((id) => attachSlip(card.id, billId, offerRemember && remember, id)), b.slipAttached)}>
+              <ActionButton variant="primary" icon={ACTION_ICONS.save} disabled={pending || !billId} onClick={() => run(() => attachWrite((id) => attachSlip(card.id, billId, id)), b.slipAttached)}>
                 {b.slipAttach}
               </ActionButton>
             </div>
@@ -489,7 +474,7 @@ function CardView({ card, options, slipBills, canAttach, canRemember, heldPayees
                     {duplicates.map((x) => (
                       <li key={x.id} className="flex flex-wrap items-center gap-2">
                         <span>{x.label}</span>
-                        <ActionButton compact icon={ACTION_ICONS.save} disabled={pending} onClick={() => run(() => attachWrite((id) => attachSlip(card.id, x.id, false, id)), b.slipAttached)}>
+                        <ActionButton compact icon={ACTION_ICONS.save} disabled={pending} onClick={() => run(() => attachWrite((id) => attachSlip(card.id, x.id, id)), b.slipAttached)}>
                           {b.slipAttachToThis}
                         </ActionButton>
                       </li>

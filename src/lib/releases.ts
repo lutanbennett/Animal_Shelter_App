@@ -76,6 +76,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  "Attaching a payment slip to a bill now remembers the name on the slip for that supplier by itself, so the Remember tick is gone. A new Remembered names page, opened from Suppliers, lists every remembered name and lets a login with the Suppliers card forget a wrong one.",
   "The Files page now shows who uploaded each file to anyone who can open it, instead of a dash.",
   "Uploads not yet filed now shows who uploaded each item to anyone who can see the list, instead of a dash.",
   "A date that is not on the calendar, such as 31 February or 29 February in a year that is not a leap year, is now refused wherever a date is typed in (weights, vaccinations, moves, hospital stays and more) instead of being quietly moved to March.",

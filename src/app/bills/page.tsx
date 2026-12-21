@@ -97,10 +97,6 @@ export default async function BillsPage() {
     for (const s of sup ?? []) supplierNames.set(s.id, s.name);
   }
   const slipBills = billRows.map((x) => ({ id: x.id, supplierId: x.supplier_id ?? "", supplierName: x.supplier_id ? (supplierNames.get(x.supplier_id) ?? "") : "", date: x.bill_date ?? "", amount: Number(x.amount), label: [x.bill_date ?? "", x.supplier_id ? (supplierNames.get(x.supplier_id) ?? "") : "", String(x.amount)].filter(Boolean).join(" · ") }));
-  // Names already held per supplier, so the remember offer is drawn only for a name not yet held. Read by bills.all (0573 select policy).
-  const heldPayees = reviews && supplierIds.length
-    ? ((await supabase.from("supplier_payees").select("name, supplier_id").in("supplier_id", supplierIds).returns<{ name: string; supplier_id: string }[]>()).data ?? []).map((p) => p.supplier_id + "|" + p.name.trim().toLowerCase())
-    : [];
   // Names held per supplier plus processors, for the match. A bill that already holds a slip is still suggested, and says so.
   const payeeRows = reviews ? ((await supabase.from("supplier_payees").select("name, supplier_id, is_processor").returns<{ name: string; supplier_id: string | null; is_processor: boolean }[]>()).data ?? []) : [];
   const dayIds = dayBills.map((x) => x.id);
@@ -119,7 +115,6 @@ export default async function BillsPage() {
     const processor = payeeSuppliers(c.slip_payee ?? "", payeeRows.map((p) => ({ name: p.name, supplierId: p.supplier_id, isProcessor: p.is_processor }))).processor;
     slipHints[c.id] = { match: matches[c.id], kind: slipKind(c.slip_payee ?? "", c.note ?? "", processor), holders: slipBills.filter((x) => slipHolders.has(x.id)).map((x) => x.id) };
   }
-  const canRemember = can(perms, "suppliers.directory", "edit");
   const waiting = waitingResult.data ?? [];
   const rejected = rejectedResult.data ?? [];
   const all = [...waiting, ...rejected];
@@ -208,7 +203,7 @@ export default async function BillsPage() {
           bodyLabel={b.emailBody}
         />
       )}
-      <BillsInbox cards={waiting.map(toCard)} rejected={rejected.map(toCard)} options={form?.options ?? null} slipBills={slipBills} canAttach={reviews} canRemember={canRemember} heldPayees={heldPayees} slipHints={slipHints} />
+      <BillsInbox cards={waiting.map(toCard)} rejected={rejected.map(toCard)} options={form?.options ?? null} slipBills={slipBills} canAttach={reviews} slipHints={slipHints} />
     </main>
   );
 }

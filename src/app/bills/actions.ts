@@ -115,8 +115,8 @@ export async function setSlipRef(attachmentId: string, ref: string, keepBoth: bo
   });
 }
 
-/** A person confirms a waiting slip against a bill that already exists. A slip never makes a bill. Asks bills.all, as attach_slip_to_bill does (0574). */
-export async function attachSlip(cardId: string, billId: string, remember: boolean, requestId: string | null): Promise<ActionResult> {
+/** A person confirms a waiting slip against a bill that already exists. The payee name on the slip is always saved for the bill's supplier (no tick, Lutan 2026-12-21). A slip never makes a bill. Asks bills.all, as attach_slip_to_bill does (0574). */
+export async function attachSlip(cardId: string, billId: string, requestId: string | null): Promise<ActionResult> {
   return wrapped("bills.attachSlip", requestId, async (t) => {
     const perms = await loadPermissions();
     if (!can(perms, "bills.all")) return { ok: false, error: t.bills.errors.notAuthorized };
@@ -125,7 +125,7 @@ export async function attachSlip(cardId: string, billId: string, remember: boole
     // Read what remembering needs BEFORE the attach, which moves the card out of the waiting list.
     let payee = "";
     let supplierId: string | null = null;
-    if (remember) {
+    {
       const [card, bill] = await Promise.all([
         supabase.from("bills_inbox").select("slip_payee").eq("id", cardId).maybeSingle<{ slip_payee: string | null }>(),
         supabase.from("bills").select("supplier_id").eq("id", billId).maybeSingle<{ supplier_id: string | null }>(),
@@ -137,7 +137,7 @@ export async function attachSlip(cardId: string, billId: string, remember: boole
     if (error) return { ok: false, error: dbRefusal("bills.attachSlip", error, t).error };
     revalidateBills();
     revalidatePath("/bills/list");
-    if (!remember || !payee || !supplierId) return { ok: true };
+    if (!payee || !supplierId) return { ok: true };
     // Remembering is a second step that never undoes the attach. It asks what the insert policy asks (suppliers.directory,
     // 0573), and it only ever inserts: a row a person typed is never touched, and a name already held is left as it is.
     const b = t.bills.page;
