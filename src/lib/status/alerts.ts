@@ -9,6 +9,7 @@ import th from "@/lib/i18n/dictionaries/th";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { type HealthCheckKey, type HealthReport, runHealthChecks } from "./health";
 import { type CheckOutcome, redactSecrets } from "./run";
+import { redDetail } from "./alert-detail";
 import { renderedBy } from "./runtime";
 import { type AlertAudience, CHECK_SCOPE, type RunShare, audienceId, openRowsFor, parseShelterRowKey, runMailFor, shelterRowKey } from "./scope";
 import { adminEmailsOf } from "@/lib/google/shelter-drive-tokens";
@@ -326,7 +327,7 @@ export type Audience = AlertAudience;
  * check it is half of), which is what the plain words are looked up by; `why` is the check's own machine text, shown
  * below the plain words and always through redactSecrets.
  */
-type MailLine = { key: HealthCheckKey; shelterHalf: boolean; why: string | null };
+type MailLine = { key: HealthCheckKey; shelterHalf: boolean; why: string | null; failRuns?: number };
 
 /** The tile title, and for one shelter's half of a `both` check, which half. */
 const lineTitle = (l: Pick<MailLine, "key" | "shelterHalf">, lang: "en" | "th") => {
@@ -399,7 +400,7 @@ export function buildMail(failed: MailLine[], recovered: MailLine[], audience: A
             { label: w.whatToDo, value: whatToDo(l.key, audience, lang) },
           ];
           // The detail is the check's own English text; it is shown once, below the English plain words.
-          if (lang === "en") rows.push({ label: w.detail, value: redactSecrets(l.why ?? "No reason given."), small: true });
+          if (lang === "en") rows.push({ label: w.detail, value: redDetail(redactSecrets(l.why ?? "No reason given."), l.failRuns, ALERT_INTERVAL_MINUTES), small: true });
           return { title: lineTitle(l, lang), rows };
         }),
       });
@@ -555,7 +556,7 @@ export async function runStatusAlerts(trigger: "cron" | "manual", origin: string
         continue;
       }
       const mail = buildMail(
-        g.failed.map((x) => lineFor(x.key, report, null)),
+        g.failed.map((x) => ({ ...lineFor(x.key, report, null), failRuns: x.failRuns })),
         g.recovered.map((x) => lineOf(x.key, x.prevError)),
         g.audience,
         origin,
