@@ -113,12 +113,18 @@ export default async function FilesPage(props: PageProps<"/management/files">) {
   const openGroup = year ?? group;
 
   async function fileList(files: (FileRow & { group_name: string | null })[]) {
-    // Names come from app_users under its own row rules; where a login may not read it, the uploader shows as a dash.
+    // Names come from file_uploader_names (name-only, files.browse), with app_users as the fallback.
     const ids = [...new Set(files.map((f) => f.uploaded_by).filter((v): v is string => !!v))];
     const names = new Map<string, string>();
     if (ids.length) {
-      const { data } = await supabase.from("app_users").select("id, email, display_name").in("id", ids);
-      for (const u of data ?? []) names.set(u.id, u.display_name || String(u.email ?? "").split("@")[0]);
+      // file_uploader_names (0596) answers for any login holding files.browse, names only. If it is missing (production gets the
+      // migration first, but be safe) or returns nothing for a row, fall back to app_users, which opens for the cards that work with logins.
+      const { data: found, error: fnError } = await supabase.rpc("file_uploader_names", { p_ids: ids });
+      for (const x of (fnError ? [] : (found as { id: string; display_name: string | null }[] | null)) ?? []) if (x.display_name) names.set(x.id, x.display_name);
+      if (names.size < ids.length) {
+        const { data } = await supabase.from("app_users").select("id, email, display_name").in("id", ids);
+        for (const u of data ?? []) if (!names.has(u.id)) names.set(u.id, u.display_name || String(u.email ?? "").split("@")[0]);
+      }
     }
 
     return (

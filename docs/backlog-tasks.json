@@ -3060,59 +3060,6 @@
    "done": "2026-12-17"
   }
  ],
- "rvhub": [
-  {
-   "id": "t1",
-   "text": "Settle the hub's shape before building: it reads the ten queues that exist, it does not own them",
-   "state": "buildable",
-   "since": "2026-12-19",
-   "detail": "READ THE TEN QUEUES FIRST, named on the item, and write down for each: the table it reads, the card that governs acting on it, how a row LEAVES the queue, and whether it has a screen today. Three do not. THE ONE DESIGN QUESTION THAT DECIDES THE REST: can a single query answer 'how many are waiting for this login' across all ten, or does the hub make ten calls? Ten calls is a slow home page and gets cached wrongly; one query needs the queues to agree on a shape, which is also what #nodoc t45 needs for the missing-document list. Settle that before any screen is drawn. NO MIGRATION IF IT CAN BE AVOIDED - a view over what exists is the cheap answer and the one to try first. TRANSLATIONS ARE THE ELEVENTH QUEUE, added by him 2026-12-19, and they are the one to read FIRST because they are already in the shape the hub wants: TranslationQueue.tsx counts missing, proposed and stale separately, and `proposed` is something awaiting a person's review. If the hub's design cannot express three different waiting states on one tile, it is the wrong design - a translation that is MISSING and one that is PROPOSED need different actions from different people. AND HIS CONFIRMATION SETTLES TWO QUESTIONS THIS TASK WOULD OTHERWISE HAVE ASKED: 'Yes agree it's card governed and does not replace existing queues.' Neither is open; do not re-open them. ONE MORE READER TO DESIGN FOR, FILED THE SAME EVENING: #dhlth, the platform console that shows each shelter outstanding work as a report card. IT SHARES THESE COUNTS AND NOTHING ELSE. So whatever answers the one-query question here must be readable per shelter as well as per login - a count that can only be computed from inside one shelter session cannot be rolled up, and that is a design choice made here, not there.",
-   "done": "2026-12-20"
-  },
-  {
-   "id": "t2",
-   "text": "Build the hub: the migration (one counts-only function and the review_hub card), /review, and twelve tiles of eighteen counted keys, every tile shown and locked where the cards do not reach",
-   "since": "2026-12-19",
-   "detail": "SETTLED BY t1 (docs/decisions/2026-12-20-review-hub-shape.md); build from that file and its harness, nothing left to discover. THE COUNT MOVED: not ten or eleven queues but TWELVE TILES (photos approval is four lists, bills has a slips part, translations are three states) over EIGHTEEN COUNTED KEYS. ONE MIGRATION, ONE STREAM: public.waiting_counts() over private.waiting_counts_for(p_shelter), owned by postgres on purpose (a count past RLS is the whole point), returning only (queue, waiting), gated on has_permission(hub.waiting), scoped to the caller shelter, internal function granted to nobody (dhlth reads it per shelter). A CARD OF ITS OWN, review_hub (activity hub.waiting), given to every existing non-Admin role by the migration; a page open to any sign-in would have shown the numbers to the adopter website account. A TILE IS A LIST OF PARTS, each with its own count, link and lock read from the SAME activity the queue action asks (section 1 of the decision). FAILURE NEVER READS AS ZERO: an absent key or an error shows a dash and a retry. THE LOCK IS COURTESY: reaching a locked queue by its address is still refused. THE BUILDING PR ADDS THE EXCEPTION SENTENCE TO CLAUDE.md. PROVE with dev-signin --cards review_hub, review_hub,approve_photos, approve_photos alone (refused), and Admin. THE THAI IN THE DECISION FILE IS A DRAFT FOR A PERSON TO READ. NO FLAG, NOTIFICATION OR COMMENT FEATURE.",
-   "done": "2026-12-20"
-  },
-  {
-   "id": "t3",
-   "text": "Give the queues with no screen somewhere to act: held files (Admin list), receipts not on Drive, uploads not yet filed; link the no-supplier bills filter",
-   "since": "2026-12-19",
-   "detail": "DONE 2026-12-20: held files list by claude/photos-no-resident (/admin/held-files, 0587); receipts not on Drive (Donations ?show=notondrive), uploads not yet filed (/uploads/waiting) and the no-supplier link (/bills/list?queue=1) by claude/waiting-lists (docs/decisions/2026-12-20-waiting-lists.md).",
-   "done": "2026-12-20"
-  },
-  {
-   "id": "t4",
-   "text": "The translations page counts a drafted prose translation as missing, so it never shows as proposed",
-   "detail": "Found by PR #2576, 2026-12-20. The hub follows the page.",
-   "done": "2026-12-21"
-  },
-  {
-   "id": "t5",
-   "text": "Give documents uploaded but not yet filed a list of their own: they have no screen",
-   "detail": "Found by PR #2576, 2026-12-20: a fourth queue with no screen, beside the ones in t3.",
-   "done": "2026-12-20"
-  },
-  {
-   "id": "t6",
-   "text": "Let each photo and website line on What is waiting open its own tab: the approval page tabs have no address, so all of them open the first",
-   "detail": "Left by PR #2579.",
-   "done": "2026-12-20"
-  },
-  {
-   "id": "t7",
-   "text": "On Uploads not yet filed, the uploader's name shows a dash for a login whose cards do not read app_users (src/app/uploads/waiting/page.tsx)",
-   "done": "2026-12-21"
-  },
-  {
-   "id": "t8",
-   "text": "Give the two management screens that read app_users for a name (management/files, management/recurring-jobs) a name-only reader of their own, so their name does not depend on a card opening app_users",
-   "state": "buildable",
-   "since": "2026-12-21"
-  }
- ],
  "dhlth": [
   {
    "id": "t1",
