@@ -781,9 +781,9 @@
   },
   {
    "id": "t7",
-   "state": "buildable",
-   "since": "2026-12-21",
-   "text": "THREE NAMES PRINT BELOW 6 MM (measured 2026-12-21, docs/decisions/2026-12-21-kennel-tag-names.md): E30 4.15 mm, E51 4.74 mm, E60 5.63 mm; the other five fit. Options: (1) set those three on two lines at 6 mm or more - RECOMMENDED, keeps the full name; (2) narrow side margins 8 to 4 mm - fixes E60 only; (3) shorten the three names. Answer in one word: 1, 2 or 3. Re-run against production names first."
+   "text": "SUPERSEDED 2026-12-21 by #encsn: three names print below 6 mm - not answered with 1/2/3, because the name is being split into a short name and a description",
+   "detail": " LUTAN 2026-12-21: \"We agreed that we would split the name into two - a short name column that is character limited to the width of the QR card and then a description field. This is in the backlog.\" That is #encsn, which measured all 65 production short names at full size after the split. Do not re-ask this.",
+   "done": "2026-12-21"
   }
  ],
  "prufs": [
