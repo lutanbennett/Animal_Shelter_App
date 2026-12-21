@@ -10,12 +10,12 @@
 |---|---|
 | Feature | offline-banner |
 | Backlog item | `docs/backlog.md` → |
-| Branch / worktree | `claude/<feature>`  |
+| Branch / worktree | `claude/offline-banner`  |
 | Dev server | `node scripts/worktree.mjs dev` → `http://localhost:<.port>` |
 | PR | |
 | Tested by / date | |
 | Carries a migration? | no |
-| Tested at SHA | SHA |
+| Tested at SHA | ce209c7c1 |
 
 ## 1. Scope and risk
 
@@ -41,7 +41,15 @@ because nothing looked wrong is worse than one left unticked, because it is
 indistinguishable from one that passed.
 
 - [ ] `node scripts/worktree.mjs sync` — n/a: small client-only fix
-- [ ] `node scripts/gates.mjs` — pending: GATES
+- [x] `node scripts/gates.mjs` — four gates, all 0:
+
+```
+=== gates: typecheck exited 0 after 70s
+=== gates: lint exited 0 after 102s
+=== gates: test exited 0 after 111s
+=== gates: build exited 0 after 224s
+gates: typecheck=0 lint=0 test=0 build=0
+```
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
 
 ## 3. Schema and data — *skip if no migration*
