@@ -2050,18 +2050,17 @@
   },
   {
    "id": "t6",
-   "state": "buildable",
    "since": "2026-12-20",
    "text": "Time zone step 2 (the one migration): fix current_date faults and route the literals to shelter_today()",
-   "detail": "Section K batch 2. Fault in Thailand today: 00:00-07:00 Thai, bills.bill_date, bill_remittances.paid_on, save_bill, remit_bills, bill_payees, vaccination_due and blood_test_next_due use the UTC session date. Also three functions and records_awaiting_document that say Bangkok. Harness at TimeZone=UTC at 01:00 Thai. Only ONE migration-carrying stream at a time: t7 waits for this to merge."
+   "detail": "Section K batch 2. Fault in Thailand today: 00:00-07:00 Thai, bills.bill_date, bill_remittances.paid_on, save_bill, remit_bills, bill_payees, vaccination_due and blood_test_next_due use the UTC session date. Also three functions and records_awaiting_document that say Bangkok. Harness at TimeZone=UTC at 01:00 Thai. Only ONE migration-carrying stream at a time: t7 waits for this to merge.",
+   "done": "2026-12-21"
   },
   {
    "id": "t7",
    "state": "buildable",
    "since": "2026-12-20",
    "text": "Time zone step 3: shelter_time_zone() reads the setting (0589 already stores it)",
-   "detail": "0589 (regional-settings, 2026-12-20) already added shelters.time_zone (an IANA name, backfilled Asia/Bangkok, checked against pg_timezone_names) and the reader shelter_region(). What is left: make shelter_time_zone() STABLE and per shelter, reading that column for current_shelter_id(); decide moment-kind records (placement_history.start_date etc., report section H) before any shelter outside Thailand exists: lock the zone once records exist, or freeze deaths and adoptions into a date column first. Then make the console zone editable.",
-   "blockedBy": "regst.t6"
+   "detail": "0589 (regional-settings, 2026-12-20) already added shelters.time_zone (an IANA name, backfilled Asia/Bangkok, checked against pg_timezone_names) and the reader shelter_region(). What is left: make shelter_time_zone() STABLE and per shelter, reading that column for current_shelter_id(); decide moment-kind records (placement_history.start_date etc., report section H) before any shelter outside Thailand exists: lock the zone once records exist, or freeze deaths and adoptions into a date column first. Then make the console zone editable."
   },
   {
    "id": "t8",
