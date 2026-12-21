@@ -1378,8 +1378,8 @@
   {
    "id": "t54",
    "text": "Split the thirteen two-invoice rows into a bill each - append every second invoice as its own import row carrying its own amount, and apply the .2 mapping where the sheet becomes the loader's lines file",
-   "state": "buildable",
    "since": "2026-12-19",
+   "done": "2026-12-21",
    "detail": "LUTAN DECIDED IT, 2026-12-19, asked directly and twice: 'They are definitely separate bills as I can see the separate invoice numbers in the description', and before that 'two invoices were recorded on the one line so it was the only way to split them, this was our agreed path forward'. He was right and an earlier reading here was wrong: the rows carry two RECEIPTS, not one receipt for two animals, and each row's own description says so. NOT TO BE RECONSIDERED - collapsing the pair into one bill was offered, with the measurement that a bill record holds no invoice-number field at all (billArgs in src/lib/bills/import-bill.ts sends supplier, location, the date columns, amount, vat and note, and nothing else), and he refused it because the two invoices are for different residents. WHAT STOPS IT TODAY: the sheet numbers the second invoice 824.2, and readLinesSidecar (scripts/lib/bills-load.mjs:54) refuses a row id that is not a whole number, and refuses one past the end of the import file - the id is a POSITION in that file, not a label, so his first suggestion of mapping 824.2 to a free number such as 2842 cannot work on its own: no such row exists and no bill would be created for the lines to hang on. The import file holds 1133 data rows, so ids run 2 to 1134 and the thirteen appended rows take 1135 to 1147. THE MAPPING IS STILL HIS IDEA AND STILL RIGHT, one layer down: apply it where the sheet becomes the loader's lines file, so the sheet keeps .2 and not one of the 51 cells is retyped. SPLIT THE AMOUNT TOO, and this is the part he was ready to accept and does not have to: each half's own total is already in the sheet as the sum of its own lines, and on eleven of the thirteen the two halves add to the row's total exactly. Give each row its own half. If instead the original keeps the combined figure, every original shows its full total with only half its lines against it and the rest pushed into Unallocated while the new bill records that money a second time - the eleven would overstate what the shelter spent, and the figure is in the .local file. The thirteen rows, their new ids, each half's total and the sheet rows for each are in .local/bills-two-invoice-rows-FINANCIAL-DATA.txt (and the wider read of the workbook in .local/bills-sheet-rows-to-fix-FINANCIAL-DATA.txt); they are kept out of here because this repository is public."
   },
   {
@@ -1443,8 +1443,8 @@
   {
    "id": "t61",
    "text": "Read the workbook's hand-entered columns at load: vet appointment, residet, product, qty, weight, unit, lab work and blood test become the loader's visits, deliveries and tests, in place of guessing from the description",
-   "state": "buildable",
    "since": "2026-12-21",
+   "done": "2026-12-21",
    "detail": "Asked for by Lutan 2026-12-21 in the dry run of bills-line-items-FINANCIAL-DATA.xlsx. Measured that night: nothing in scripts/ reads these columns; --visits guesses the animal from the description and --ingredients reads description words. Accept R0064 and R-0179 alike; treat unit spellings KG / kg / Kg as one. Fits with t54 (the sheet becomes the loader's lines file). PRESCRIPTIONS ARE OUT OF SCOPE: Lutan 2026-12-21, \"I will add the prescription by hand, it will only be a handful\" (9 lines on 5 bills); the loader ignores that column. A DELIVERY IS A LINE WITH A PRODUCT: Lutan removed the workbook's separate delivery column, 2026-12-21."
   }
  ],
