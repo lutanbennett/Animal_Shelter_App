@@ -3465,13 +3465,5 @@
    "since": "2026-12-21",
    "detail": "NOT A QUESTION FOR LUTAN: he chose TEXT, PHOTOS AND VIDEO for adopter updates on 2026-11-10 (#l5gxn question (c)), and said on 2026-12-05 \"for content definitely we need approval, eg photos and reels\", which the Attach-to-this-animal press already is. The anonymous form shipped photos-only by omission; small-public-fixes (2026-12-21) asked him again and he said the answer was in the backlog. Build it with what his 11-10 answer already carried: a size limit and a visible upload state (phone, Thai mobile connection, Drive). It is a new anonymous upload path, so give it the same abuse protection the photo route has, and keep the server-side type check as the judge."
   }
- ],
- "tglng": [
-  {
-   "id": "t1",
-   "text": "Add a language switch to the tap page on the tag host, without the site header or its links",
-   "state": "buildable",
-   "since": "2026-12-21"
-  }
  ]
 }

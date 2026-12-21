@@ -13,6 +13,7 @@ import { tagHostPrefix } from "@/lib/tags/tag-host-request";
 import { placeName } from "@/lib/enclosures/names";
 import { loadPublicEnclosure } from "@/lib/enclosures/public";
 import { enclosureCodeFrom, enclosureTagPath, isUuid, residentTagPath } from "@/lib/tags/links";
+import { LanguageSwitcher } from "@/app/LanguageSwitcher";
 import { PublicHeader } from "@/app/adopt/PublicHeader";
 import { PublicFooter } from "@/app/adopt/PublicFooter";
 import { ResidentCard } from "@/app/adopt/ResidentCard";
@@ -91,6 +92,11 @@ export default async function EnclosureTagPage(props: PageProps<"/e/[id]">) {
   return (
     <main className="flex flex-1 flex-col">
       {!onTagHost && <PublicHeader />}
+      {onTagHost && (
+        <div className="flex justify-end px-6 pt-4 sm:px-12">
+          <LanguageSwitcher tone="site" />
+        </div>
+      )}
 
       <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 px-6 py-10 sm:px-12">
         <div className="flex flex-col gap-2">
