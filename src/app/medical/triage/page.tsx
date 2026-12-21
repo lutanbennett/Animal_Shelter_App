@@ -24,11 +24,11 @@ export default async function MedicalTriagePage() {
       .returns<{ id: string; received_at: string; file_name: string | null; email_from: string | null; email_subject: string | null }[]>(),
     supabase
       .from("medical_email_refusals")
-      .select("id, received_at, email_from, email_subject, reason")
+      .select("id, received_at, email_from, email_subject, reason, email_body")
       .is("dismissed_at", null)
       .order("received_at", { ascending: false })
       .limit(50)
-      .returns<{ id: string; received_at: string; email_from: string | null; email_subject: string | null; reason: string }[]>(),
+      .returns<{ id: string; received_at: string; email_from: string | null; email_subject: string | null; reason: string; email_body: string | null }[]>(),
   ]);
   const waiting = rows ?? [];
   // eslint-disable-next-line react-hooks/purity -- a server component renders once per request
@@ -59,7 +59,8 @@ export default async function MedicalTriagePage() {
           title={s.refusalsTitle}
           hint={s.refusalsHint}
           dismissLabel={s.dismiss}
-          items={refusals.map((r) => ({ id: r.id, text: [formatDate(r.received_at.slice(0, 10), locale), r.email_from, r.email_subject, r.reason].filter(Boolean).join(" · ") }))}
+          items={refusals.map((r) => ({ id: r.id, text: [formatDate(r.received_at.slice(0, 10), locale), r.email_from, r.email_subject, r.reason].filter(Boolean).join(" · "), body: r.email_body }))}
+          bodyLabel={s.emailBody}
         />
       )}
     </main>

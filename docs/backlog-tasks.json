@@ -2539,9 +2539,7 @@
   {
    "id": "t54",
    "text": "Keep the emailed body text on the card (option A): answer A, B or C",
-   "state": "buildable",
-   "since": "2026-12-21",
-   "detail": "From docs/decisions/2026-12-21-email-body-reading.md. The body is thrown away today. A (RECOMMENDED, ~1 stream, one migration): store the capped plain-text body on the bills and medical inbox cards and show it, no reading yet. B (~2 streams): A plus propose supplier phone/LINE/email from a matched sender, never overwriting. C (3+ streams): wait for the local model. Answer one letter."
+   "done": "2026-12-21"
   }
  ],
  "pigrw": [

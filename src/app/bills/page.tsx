@@ -23,6 +23,7 @@ type Row = {
   source: string;
   email_from: string | null;
   email_subject: string | null;
+  email_body: string | null;
   email_received_at: string | null;
   created_at: string;
   bill_date: string | null;
@@ -66,15 +67,15 @@ export default async function BillsPage() {
   });
   const reviews = can(perms, "bills.all");
 
-  const columns = "id, taken_by, source, email_from, email_subject, email_received_at, created_at, bill_date, amount, note, supplier_id, rejected_at, reject_reason, delivery_id, maintenance_id, prefill, email_sender_check, is_slip, slip_payee";
+  const columns = "id, taken_by, source, email_from, email_subject, email_body, email_received_at, created_at, bill_date, amount, note, supplier_id, rejected_at, reject_reason, delivery_id, maintenance_id, prefill, email_sender_check, is_slip, slip_payee";
   const [waitingResult, rejectedResult, form, refusalsResult, billsResult] = await Promise.all([
     supabase.from("bills_inbox").select(columns).is("bill_id", null).is("rejected_at", null).order("created_at", { ascending: true }).returns<Row[]>(),
     supabase.from("bills_inbox").select(columns).not("rejected_at", "is", null).order("rejected_at", { ascending: false }).limit(REJECTED_SHOWN).returns<Row[]>(),
     reviews ? loadBillFormOptions(supabase, perms, locale) : Promise.resolve(null),
     // Mail to this shelter's bills address that could not be filed. The database shows it to bills.all holders only.
     reviews
-      ? supabase.from("bills_email_refusals").select("id, received_at, email_from, reason").is("dismissed_at", null).order("received_at", { ascending: false }).limit(20).returns<{ id: string; received_at: string; email_from: string | null; reason: string }[]>()
-      : Promise.resolve({ data: [] as { id: string; received_at: string; email_from: string | null; reason: string }[] }),
+      ? supabase.from("bills_email_refusals").select("id, received_at, email_from, reason, email_body").is("dismissed_at", null).order("received_at", { ascending: false }).limit(20).returns<{ id: string; received_at: string; email_from: string | null; reason: string; email_body: string | null }[]>()
+      : Promise.resolve({ data: [] as { id: string; received_at: string; email_from: string | null; reason: string; email_body: string | null }[] }),
     // The bills a slip may be attached to: the newest not voided. Only a Bills card holder confirms, so only they read them.
     reviews
       ? supabase.from("bills").select("id, bill_date, amount, supplier_id").is("voided_at", null).order("bill_date", { ascending: false, nullsFirst: false }).limit(150).returns<{ id: string; bill_date: string | null; amount: number | string; supplier_id: string | null }[]>()
@@ -168,6 +169,8 @@ export default async function BillsPage() {
       amount: c.amount == null ? "" : String(c.amount),
       date: c.bill_date ?? todayIso(new Date(c.created_at).getTime()),
       note: c.note ?? "",
+      // Read-only text of the email, drawn only for the card the other actions on this card ask (bills.all).
+      emailBody: reviews ? c.email_body ?? "" : "",
       supplierId: c.supplier_id ?? "",
       sender: c.email_sender_check,
       rejectReason: c.reject_reason ?? "",
@@ -201,7 +204,8 @@ export default async function BillsPage() {
           title={b.emailRefusalsTitle}
           hint={b.emailRefusalsHint}
           dismissLabel={b.dismiss}
-          items={(refusalsResult.data ?? []).map((r) => ({ id: r.id, text: b.emailRefusalLine(r.email_from ?? "", formatDateTime(r.received_at, locale), r.reason) }))}
+          items={(refusalsResult.data ?? []).map((r) => ({ id: r.id, text: b.emailRefusalLine(r.email_from ?? "", formatDateTime(r.received_at, locale), r.reason), body: r.email_body }))}
+          bodyLabel={b.emailBody}
         />
       )}
       <BillsInbox cards={waiting.map(toCard)} rejected={rejected.map(toCard)} options={form?.options ?? null} slipBills={slipBills} canAttach={reviews} canRemember={canRemember} heldPayees={heldPayees} slipHints={slipHints} />

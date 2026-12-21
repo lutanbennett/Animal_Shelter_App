@@ -3,10 +3,11 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useWriteCall } from "@/lib/use-write-form";
+import { EmailBodyText } from "@/components/EmailBodyText";
 import { dismissMedicalRefusal } from "./actions";
 
 /** Mail to medical@ that nothing could be filed from (#mdocs). Drawn only on the triage page, which asks medical.triage. */
-export function RefusalList({ title, hint, dismissLabel, items }: { title: string; hint: string; dismissLabel: string; items: { id: string; text: string }[] }) {
+export function RefusalList({ title, hint, dismissLabel, items, bodyLabel }: { title: string; hint: string; dismissLabel: string; items: { id: string; text: string; body?: string | null }[]; bodyLabel: string }) {
   const router = useRouter();
   const write = useWriteCall();
   const [pending, startTransition] = useTransition();
@@ -19,7 +20,10 @@ export function RefusalList({ title, hint, dismissLabel, items }: { title: strin
       <ul className="mt-2 flex flex-col gap-2">
         {items.map((i) => (
           <li key={i.id} className="flex items-start justify-between gap-3 text-sm">
-            <span className="min-w-0 break-words">{i.text}</span>
+            <span className="min-w-0 break-words">
+              {i.text}
+              <EmailBodyText label={bodyLabel} text={i.body} />
+            </span>
             <button
               type="button"
               disabled={pending}
