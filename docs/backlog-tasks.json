@@ -2082,26 +2082,22 @@
   },
   {
    "id": "t7",
-   "state": "buildable",
-   "since": "2026-12-20",
    "text": "Time zone step 3: shelter_time_zone() reads the setting (0589 already stores it)",
-   "detail": "0589 (regional-settings, 2026-12-20) already added shelters.time_zone (an IANA name, backfilled Asia/Bangkok, checked against pg_timezone_names) and the reader shelter_region(). What is left: make shelter_time_zone() STABLE and per shelter, reading that column for current_shelter_id(); decide moment-kind records (placement_history.start_date etc., report section H) before any shelter outside Thailand exists: lock the zone once records exist, or freeze deaths and adoptions into a date column first. Then make the console zone editable."
+   "done": "2026-12-21"
   },
   {
    "id": "t8",
    "state": "buildable",
    "since": "2026-12-20",
    "text": "Time zone step 4 (no migration): the app and the once-a-day jobs read the setting",
-   "detail": "Section J and K batch 4. SHELTER_TIME_ZONE per request, browser today from the page not the phone (assistant/text.ts, RecordRowActions), worker sends merch-supplier-emails and holding-daily-notice at each shelter's own morning, shelter-health-counts too. Proof: driven browser on a second-shelter login. Left after t5 (2026-12-21, docs/decisions/2026-12-21-time-zone-tidy.md): make SHELTER_TIME_ZONE read shelters.time_zone per request (every format.ts helper already takes a zone argument), give the browser the zone in the page, change the region.ts default and the RegionForm fallback, and teach check-shelter-today.mjs and check-shelter-dates.mjs the setting.",
-   "blockedBy": "regst.t7"
+   "detail": "Section J and K batch 4. SHELTER_TIME_ZONE per request, browser today from the page not the phone (assistant/text.ts, RecordRowActions), worker sends merch-supplier-emails and holding-daily-notice at each shelter's own morning, shelter-health-counts too. Proof: driven browser on a second-shelter login. Left after t5 (2026-12-21, docs/decisions/2026-12-21-time-zone-tidy.md): make SHELTER_TIME_ZONE read shelters.time_zone per request (every format.ts helper already takes a zone argument), give the browser the zone in the page, change the region.ts default and the RegionForm fallback, and teach check-shelter-today.mjs and check-shelter-dates.mjs the setting."
   },
   {
    "id": "t9",
    "state": "buildable",
    "since": "2026-12-20",
    "text": "Time zone step 5 (optional): scripts take the zone; teach check-shelter-today and check-shelter-dates the setting",
-   "detail": "Section E and K batch 5.",
-   "blockedBy": "regst.t7"
+   "detail": "Section E and K batch 5."
   },
   {
    "id": "t10",
