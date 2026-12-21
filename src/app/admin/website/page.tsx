@@ -22,7 +22,7 @@ import { WebsiteTabs, WEBSITE_TABS } from "./WebsiteTabs";
 import { PageCards, type PageEditorMeta } from "./PageCards";
 import { PublishedProjects, type PublishedProjectRow } from "./PublishedProjects";
 import Link from "next/link";
-import { requireAnyPermission, requirePermission } from "@/lib/permissions/require";
+import { requirePermission, requireRoute } from "@/lib/permissions/require";
 import { loadPermissions } from "@/lib/permissions/load";
 import { can } from "@/lib/permissions/can";
 
@@ -65,7 +65,7 @@ export default async function WebsitePage({
   const early = await loadPermissions();
   const draftOnly = can(early, "website.propose") && !can(early, "website.content", "read");
   if (draftOnly) {
-    await requireAnyPermission(["website.content", "website.propose"]);
+    await requireRoute("/admin/website");
     const { t } = await getT();
     const draftRead = await readSiteContent(await createClient());
     const draftContent = draftRead.state === "ok" ? draftRead.content : null;
