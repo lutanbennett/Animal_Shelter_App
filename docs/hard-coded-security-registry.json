@@ -2223,6 +2223,16 @@
         "reason": "Policy for the rls_definer role only, the convention 0375 set for every RLS table. rls_definer is a NOLOGIN owner role for definer functions, not a login, so it grants no person anything."
       },
       {
+        "migration": "0598_login_pins_and_recents.sql",
+        "item": "policy public.login_pins.definer_all",
+        "reason": "Policy for the rls_definer role only, the convention 0375 set for every RLS table. rls_definer is a NOLOGIN owner role for definer functions, not a login, so it grants no person anything."
+      },
+      {
+        "migration": "0598_login_pins_and_recents.sql",
+        "item": "policy public.login_recent_visits.definer_all",
+        "reason": "Policy for the rls_definer role only, the convention 0375 set for every RLS table. rls_definer is a NOLOGIN owner role for definer functions, not a login, so it grants no person anything."
+      },
+      {
         "migration": "0526_one_bill_path.sql",
         "item": "function public.seed_shelter_defaults definer",
         "reason": "0419's body with the VAT preset and the hidden unallocated kind added. It still refuses anyone but a product administrator at aal2 (outside the card system, 2026-11-18); no card applies to setting up a shelter."
