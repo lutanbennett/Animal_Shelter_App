@@ -8,7 +8,7 @@
 | Backlog item | `docs/backlog.md` → #lrnnm t5, t7 |
 | Branch / worktree | `claude/remembered-names` @ `C:\Development\Animal_Shelter_remembered-names` |
 | Carries a migration? | no |
-| Tested at SHA | TBD |
+| Tested at SHA | ca7dc1672 |
 
 ## 1. Scope and risk
 
@@ -23,7 +23,7 @@
 - [x] `node scripts/gates.mjs` ends with the line below, as printed
 
 ```
-gates: PENDING
+gates: typecheck=0 lint=0 test=0 build=0
 ```
 
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
