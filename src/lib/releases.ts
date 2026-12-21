@@ -76,6 +76,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  "The update form on the adoption pages, the one that needs no account, now lets an adopter send a short video (MP4 or MOV, up to 40 MB) as well as photos. Staff can play it on the news from the adoption pages screen before deciding what to do with it.",
   "The page you get when you tap or scan an animal or enclosure tag now has an EN / ไทย language button at the top, so a visitor whose phone is in English can read it in Thai.",
   "Attaching a payment slip to a bill now remembers the name on the slip for that supplier by itself, so the Remember tick is gone. A new Remembered names page, opened from Suppliers, lists every remembered name and lets a login with the Suppliers card forget a wrong one.",
   "The Files page now shows who uploaded each file to anyone who can open it, instead of a dash.",

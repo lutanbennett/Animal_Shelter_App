@@ -4,11 +4,13 @@ import { NextResponse } from "next/server";
 import { headers } from "next/headers";
 import { getT } from "@/lib/i18n/get-t";
 import { checkFileSignature, formatNames } from "@/lib/uploads/file-signature";
-import { WEBSITE_IMAGE_MIME_TYPES } from "@/lib/uploads/limits";
+import { ftypBrand } from "@/lib/uploads/phone-video-kind";
+import { VIDEO_MIME_TYPES, WEBSITE_IMAGE_MIME_TYPES } from "@/lib/uploads/limits";
 import { makeThrottle } from "@/lib/platform/enquiry";
 import {
   WEBSITE_UPDATE_MAX_FILES,
   WEBSITE_UPDATE_MAX_PHOTO_BYTES,
+  WEBSITE_UPDATE_MAX_VIDEO_BYTES,
   WEBSITE_UPDATE_PHOTOS_PER_WINDOW,
   WEBSITE_UPDATE_PHOTO_WINDOW_MS,
   WEBSITE_UPDATE_SEND_WINDOW_MS,
@@ -35,6 +37,14 @@ import { actingShelterId } from "@/lib/supabase/acting-shelter";
  * Everything it can do is add a photo to a row that is already waiting for a person to read it, in a Drive folder of
  * its own that nothing publishes. Nothing here can reach an animal's record: only the staff attach action does that.
  */
+/** A video by its own bytes (an MP4 / MOV `ftyp` box), never by its name or posted type. HEIF and 3GP brands are not video here. */
+async function sniffVideo(file: Blob): Promise<string | null> {
+  const brand = ftypBrand(new Uint8Array(await file.slice(0, 16).arrayBuffer()));
+  if (!brand) return null;
+  const type = brand === "qt  " ? "video/quicktime" : brand.startsWith("3g") || ["heic", "heix", "mif1", "msf1", "hevc", "heim", "heis"].includes(brand) ? null : "video/mp4";
+  return type && VIDEO_MIME_TYPES.has(type) ? type : null;
+}
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const allow = makeThrottle(WEBSITE_UPDATE_PHOTOS_PER_WINDOW, WEBSITE_UPDATE_SEND_WINDOW_MS);
@@ -83,22 +93,36 @@ async function handlePost(request: Request) {
   if ((count ?? 0) >= WEBSITE_UPDATE_MAX_FILES) return NextResponse.json({ error: e.noRoom }, { status: 400 });
 
   if (!(file instanceof File)) return NextResponse.json({ error: t.uploads.errors.noFile }, { status: 400 });
-  if (file.size > WEBSITE_UPDATE_MAX_PHOTO_BYTES) {
+  // The bytes decide, not the name or the posted type: checkFileSignature reads the file's own header. A photo is
+  // tried first; a file that is not one may be a video, which has its own (larger) cap. Same throttle, same window.
+  const mb = (n: number) => Math.round(n / 1048576);
+  let isVideo = false;
+  let mimeType = await checkFileSignature(file, WEBSITE_IMAGE_MIME_TYPES);
+  if (!mimeType) {
+    mimeType = await sniffVideo(file);
+    isVideo = !!mimeType;
+  }
+  if (!mimeType) {
     return NextResponse.json(
-      { error: t.websiteUpdate.media.photoTooLarge(file.name, Math.round(WEBSITE_UPDATE_MAX_PHOTO_BYTES / 1048576)) },
+      { error: t.uploads.notReadable(file.name, formatNames(new Set([...WEBSITE_IMAGE_MIME_TYPES, ...VIDEO_MIME_TYPES]))) },
       { status: 400 },
     );
   }
-  // The bytes decide, not the name or the posted type: checkFileSignature reads the file's own header.
-  const mimeType = await checkFileSignature(file, WEBSITE_IMAGE_MIME_TYPES);
-  if (!mimeType) {
-    return NextResponse.json({ error: t.uploads.notReadable(file.name, formatNames(WEBSITE_IMAGE_MIME_TYPES)) }, { status: 400 });
+  if (isVideo ? file.size > WEBSITE_UPDATE_MAX_VIDEO_BYTES : file.size > WEBSITE_UPDATE_MAX_PHOTO_BYTES) {
+    return NextResponse.json(
+      {
+        error: isVideo
+          ? t.websiteUpdate.media.videoTooLarge(file.name, mb(WEBSITE_UPDATE_MAX_VIDEO_BYTES))
+          : t.websiteUpdate.media.photoTooLarge(file.name, mb(WEBSITE_UPDATE_MAX_PHOTO_BYTES)),
+      },
+      { status: 400 },
+    );
   }
 
   // Its own dated staging folder: nothing publishes it, and an abusive batch is one folder a person can empty.
   const drive = getDriveClient();
   const folderId = await ensureWebsiteUpdatesFolder(drive, submission.created_at.slice(0, 7));
-  const fileName = uploadFileName({ type: "Website update photo", originalName: file.name, date: todayIso() });
+  const fileName = uploadFileName({ type: isVideo ? "Website update video" : "Website update photo", originalName: file.name, date: todayIso() });
   const driveFileId = await uploadImageToFolder(drive, folderId, { name: fileName, mimeType, content: file });
 
   const { data: recorded, error } = await admin
