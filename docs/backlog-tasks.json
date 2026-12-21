@@ -2986,41 +2986,6 @@
    "detail": "CORRECTED 2026-12-16 WITHIN THE HOUR, AFTER LUTAN SAID HE HAD PUBLISHED AND TESTED VIDEOS ON ADOPTION UPDATES. HE WAS RIGHT AND THIS TASK WAS WRONG. It first claimed no public video path exists anywhere. WHAT IS ACTUALLY TRUE, read from the files: public_adoption_updates (0343) joins attachments and allows video outright - its filter is `att.file_name ~* '\\.(jpe?g|png|webp|heic|heif|gif|mp4|mov|m4v|webm)$'` with NO media_kind = 'photo' condition - and is_public_drive_file lists that view, so the proxy serves those bytes to a signed-out visitor. src/components/PublicVideo.tsx is the player (no autoplay, preload='none', Drive thumbnail as poster, streamed from /api/videos/<id>), live on /adopt/stories/[id] and /adopt/journey/[id]. HOW THE MISTAKE HAPPENED, since it is worth not repeating: 0231's comment says 'A video's own public view is a later, deliberate step' - TRUE OF public_resident_photos, which it was narrowing, and read here as though it described the whole system. The later step was taken, in 0343, for adoption updates. A comment is a claim about the day it was written. SO THE WORK IS SMALL AND HAS A PATTERN TO COPY: a public view for origin media that allows video the way public_adoption_updates does, the same approved_at + per-item approval gate, PublicVideo for the player, and the view added to is_public_drive_file so the proxy serves it. The one thing with no precedent is bandwidth: adoption updates are a trickle, a rescue gallery is many videos on one page - preload='none' is why that is affordable, so keep it. The reader for this media is #lifst, the one-page life story."
   }
  ],
- "trxpy": [
-  {
-   "id": "t1",
-   "text": "Report 'mail is off here' as skipped rather than failed, which is what the status check already treats as healthy.",
-   "done": "2026-12-18",
-   "since": "2026-12-16",
-   "detail": "worker/trial-notice.mjs is where it decides; label-drafts on the same database already reports skipped and is green, so copy that. Keep the distinction honest: a trial that could not be notified because the MAIL FAILED is still a real failure, and a trial that was not notified because this environment deliberately sends no mail is not. Do not fix it by removing trial-expiry from EXPECTED_WORKER_WRITERS - that hides it on production too."
-  },
-  {
-   "id": "t2",
-   "text": "Decide what a trial that has passed its end date on test should do at all, since nothing can be notified there.",
-   "done": "2026-12-18",
-   "since": "2026-12-16",
-   "detail": "Four sample shelters (trial-1, trial-2, trial-3, trial-offbd) have been past their end date since 3 December. Either their end dates get rolled forward as part of whatever seeds them, or an expired trial on a mailless environment is simply a normal state that reports 'none to notify here'. The second is less work and does not rot. Worth answering in the same change as t1 so the detail line stops naming four shelters as a problem."
-  },
-  {
-   "id": "t3",
-   "text": "Ask why a fortnight of a standing red went unread, and whether anything should say so.",
-   "detail": "fail_runs reached 1301 without anyone noticing. The alert mail groups by check, so cronJobs red once reads the same as cronJobs red 1,301 times, and there is no escalation for a check that has been red for days rather than minutes. Cheapest useful version: put fail_runs, or how long it has been red, in the mail's technical line. Related to #mgdft.t4, which asks the same family of question about the mail not carrying enough to act on.",
-   "done": "2026-12-19"
-  },
-  {
-   "id": "t4",
-   "text": "Deploy test from main and read the trial-expiry row there, so the old Worker stops writing failed over it.",
-   "detail": "One manual run of the new code against the dev database recorded skipped on 2026-12-18; the deployed test Worker still has the old code and overwrites it on its next tick. node scripts/deploy.mjs --env test --plan first. Deploys to test are Claude's (2026-11-28). DONE 2026-12-19: test Worker deployed from origin/main 7c88194ec (version 3a8e7356); trial-expiry row read back at 02:45 UTC after the deploy: skipped, fail_runs 0. The status answer build id was not read through the feed (needs STATUS_READ_TOKEN, and test.lannacare.org is served by the Pi clone, still at 88131d491, which is separate from this Worker).",
-   "done": "2026-12-19"
-  },
-  {
-   "id": "t5",
-   "text": "Put how long a check has been red (fail_runs) in the alert mail technical line.",
-   "state": "buildable",
-   "since": "2026-12-19",
-   "detail": "Answer to t3 (docs/decisions/2026-12-19-test-alerts-build-and-first-step.md): carry fail_runs from status_alert_checks into MailLine and print it in the technical row. Not a second alerting path."
-  }
- ],
  "lifst": [
   {
    "id": "t1",
