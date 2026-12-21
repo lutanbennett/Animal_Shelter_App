@@ -1,12 +1,11 @@
 import type { createClient } from "@/lib/supabase/server";
-import { labelIn, type Labels } from "@/lib/i18n/labels";
+import { labelIn, labelOr, type Labels } from "@/lib/i18n/labels";
 import { todayIso } from "@/lib/format";
 import { loadPlaceOrder } from "@/lib/enclosures/order";
 import { doseDueState, type DueSchedule } from "./due";
 import { SCHEDULE_COLUMNS } from "@/lib/prescriptions/schedule";
 import { ROUND_KEYS, type RoundKey } from "@/lib/rounds/suggest";
 import type { Locale } from "@/lib/i18n/locales";
-import { localLabel } from "@/lib/translations/labels";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
@@ -20,7 +19,7 @@ type PrescriptionRow = DueSchedule & {
   notes: string | null;
 };
 
-type MedicationRow = { id: string; name: string; name_th: string | null; dose_unit: string; label_drive_file_id: string | null };
+type MedicationRow = { id: string; name: string; labels: Labels; dose_unit: string; label_drive_file_id: string | null };
 
 /** A row of `medication_list_residents` (0136): who a resident is and where it lives. */
 type PlacementRow = {
@@ -136,7 +135,7 @@ export async function loadMedicationList(
       .returns<PrescriptionRow[]>(),
     supabase
       .from("medication_list_medications")
-      .select("id, name, dose_unit, label_drive_file_id, name_th")
+      .select("id, name, dose_unit, label_drive_file_id, labels")
       .returns<MedicationRow[]>(),
     supabase
       .from("medication_list_residents")
@@ -211,7 +210,7 @@ export async function loadMedicationList(
       medicationId: rx.medication_id,
       place,
       rounds,
-      name: localLabel(locale, medication.name, medication.name_th),
+      name: labelOr(medication.labels, "name", locale, medication.name),
       doseUnit: medication.dose_unit,
       quantity: quantity != null && Number.isFinite(quantity) ? quantity : null,
       schedule: rx,

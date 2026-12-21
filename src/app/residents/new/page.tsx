@@ -1,3 +1,4 @@
+import { labelOr, type Labels } from "@/lib/i18n/labels";
 import { requirePermission } from "@/lib/permissions/require";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/get-t";
@@ -39,9 +40,9 @@ export default async function NewResidentPage(
       .returns<OriginOption[]>(),
     supabase
       .from("picker_diets")
-      .select("id, name, name_th, is_standard")
+      .select("id, name, labels, is_standard")
       .order("name")
-      .returns<(DietTypeOption & { name_th: string | null })[]>(),
+      .returns<(DietTypeOption & { labels: Labels })[]>(),
     supabase
       .from("resident_list_view")
       .select("resident_code, name, thai_name, other_names, current_status")
@@ -75,9 +76,9 @@ export default async function NewResidentPage(
         zones={options.zones}
         enclosures={options.enclosures}
         origins={origins}
-        dietTypes={(dietTypesResult.data ?? []).map(({ name_th, ...type }) => ({
+        dietTypes={(dietTypesResult.data ?? []).map(({ labels, ...type }) => ({
           ...type,
-          name: localLabel(locale, type.name, name_th),
+          name: labelOr(labels, "name", locale, type.name),
         }))}
         initialStep={initialStep}
         chip={chip}

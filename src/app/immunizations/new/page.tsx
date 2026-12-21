@@ -1,3 +1,4 @@
+import { labelOr, type Labels } from "@/lib/i18n/labels";
 import { canTagNote } from "@/lib/note-tags/can";
 import { requirePermission } from "@/lib/permissions/require";
 import { createClient } from "@/lib/supabase/server";
@@ -46,7 +47,7 @@ export default async function NewImmunizationPage(
         .order("name"),
       supabase
         .from("picker_immunization_types")
-        .select("id, name, name_th, is_mandatory, interval_months")
+        .select("id, name, labels, is_mandatory, interval_months")
         .order("name"),
       supabase.from("zones").select("id, name, labels, sort_order, colour").neq("name", "Lifecycle"),
       supabase
@@ -68,7 +69,7 @@ export default async function NewImmunizationPage(
   );
 
   const immunizationTypes: ImmunizationTypeOption[] = (immunizationTypesResult.data ?? []).map(
-    ({ name_th, ...type }) => ({ ...type, name: localLabel(locale, type.name, name_th) }),
+    ({ labels, ...type }) => ({ ...type, name: labelOr(labels, "name", locale, type.name) }),
   );
   // The shelter's order (Settings → Zones and Enclosures); the form filters enclosures by zone.
   const zones: ZoneOption[] = inShelterOrder(zonesResult.data ?? []);
