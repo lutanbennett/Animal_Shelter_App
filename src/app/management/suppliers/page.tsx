@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BookText } from "lucide-react";
 import { getT } from "@/lib/i18n/get-t";
 import { ActionLink } from "@/components/ActionLink";
 import { ACTION_ICONS } from "@/components/hub-icons";
@@ -62,6 +63,7 @@ export default async function SuppliersAdminPage(props: PageProps<"/management/s
           <p className="text-sm text-muted">{s.subtitle}</p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <ActionLink href="/management/suppliers/remembered-names" label={s.remembered.link} icon={BookText} iconOnlyOnMobile={false} />
           {canEdit && (
             <ActionLink href="/management/suppliers/new" label={s.newButton} icon={ACTION_ICONS.add} variant="primary" iconOnlyOnMobile={false} />
           )}

@@ -3423,15 +3423,13 @@
    "id": "t2",
    "text": "Schema: resident_names and stock_item_names (same shape as supplier_payees, real foreign keys, unique per shelter on tidied name plus record), the learned_name_key tidy function and the remembered_names list view (migration; the only migration of the story)",
    "state": "buildable",
-   "since": "2026-12-20",
-   "blockedBy": "lrnnm.t5"
+   "since": "2026-12-20"
   },
   {
    "id": "t3",
    "text": "Remember a supplier name automatically whenever a person makes a bill's supplier correction (source learned, insert only), and use it on the next one",
    "state": "buildable",
    "since": "2026-12-20",
-   "blockedBy": "lrnnm.t5",
    "detail": " LUTAN 2026-12-21: \"no remember this button, it should just automatically save into the translation table\". SUPERSEDES the design file's \"one extra tick\": a person's correction IS the confirmation, so it is saved every time with no tick. What still holds from the design: it learns only from a PERSON's correction, never from the machine's own guess; it never picks between two; it never overwrites a typed row; per shelter."
   },
   {
@@ -3445,9 +3443,8 @@
   {
    "id": "t5",
    "text": "A page, Remembered names, listing what supplier_payees holds with a delete button drawn only when the login may delete it - the card is the EXISTING Suppliers card (suppliers.directory), not a new one",
-   "state": "buildable",
    "since": "2026-12-20",
-   "detail": "SETTLED BY WHAT IS BUILT, 2026-12-21: 0573 already lets suppliers.directory insert, update AND delete supplier_payees, and the Bills remember tick (#2530) asks the same card. So the design file's question 1 (who may delete) is answered (a): the card that teaches also unlearns. Do not add a names.review card and do not ask Lutan again. The design's question 2 (one page with a tab per kind) is built as recommended unless he says otherwise; not asked again either."
+   "done": "2026-12-21"
   },
   {
    "id": "t6",
@@ -3459,9 +3456,8 @@
   {
    "id": "t7",
    "text": "Remove the remember tick from the Bills slip attach (#2530): attaching a slip to a bill saves the payee name every time",
-   "state": "buildable",
    "since": "2026-12-21",
-   "detail": "Built 2026-12-19 as an opt-in tick (src/app/bills/actions.ts, the remember branch). LUTAN 2026-12-21: \"no remember this button, it should just automatically save into the translation table\". SUPERSEDES the design file's \"one extra tick\": a person's correction IS the confirmation, so it is saved every time with no tick. What still holds from the design: it learns only from a PERSON's correction, never from the machine's own guess; it never picks between two; it never overwrites a typed row; per shelter. Keep everything else that branch does: insert only, a name already held is left alone, a processor name is not remembered, and a login without the Suppliers card (suppliers.directory, which 0573 asks for the insert) still attaches and gets the existing notice. Also correct the design file's plain-English section, which still describes the tick."
+   "done": "2026-12-21"
   }
  ],
  "encsn": [

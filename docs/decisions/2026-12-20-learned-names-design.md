@@ -4,10 +4,10 @@ A design and nothing else: no code, no migration, no screen. Lutan asked for it 
 
 ## In plain English, for Lutan
 
-**What it will feel like.** You correct a name once, on the screen you already use: a payment slip says one company, you pick the shop it belongs to, you tick *remember this*. The next slip that prints that same name is recognised, and the shop is already chosen. Nothing changes about how you work today; there is one extra tick, and a list you can open to see everything remembered and delete a wrong line.
+**What it will feel like.** You correct a name once, on the screen you already use: a payment slip says one company, you pick the shop it belongs to and attach the slip, and the name is remembered. The next slip that prints that same name is recognised, and the shop is already chosen. Nothing changes about how you work today; there is no extra tick (Lutan, 2026-12-21: *"no remember this button, it should just automatically save into the translation table"*), and a list you can open to see everything remembered and delete a wrong line.
 
 **What it will never do by itself.**
-- It never learns from the machine's own guess. Only a name a person confirmed with that tick goes in the list.
+- It never learns from the machine's own guess. Only a name a person confirmed by choosing the record goes in the list.
 - It never picks between two. If one printed name could mean two shops, or two animals, it asks.
 - It never changes or overwrites a line a person typed.
 - It never mixes shelters: each shelter has its own list.
@@ -53,7 +53,7 @@ Looked for and not found: no other table, column or file in `src/`, `supabase/` 
 
 ## 3. When a correction counts as confirmed (deliverable 5)
 
-Nothing is learned by being shown, by saving a form, or by the model reading something. **Exactly one press teaches the list: a person chooses a record for a printed name and ticks the remember box on that screen**, as `supplier_payees` does. Not ticking it saves the correction and learns nothing.
+Nothing is learned by being shown, by saving a form, or by the model reading something. **Exactly one act teaches the list: a person chooses a record for a printed name and saves that choice (attaching the slip), as `supplier_payees` does, with no tick (2026-12-21).** A name the machine only guessed is never saved.
 
 - **What is stored:** the tidied printed name, the record it points to, `source = 'learned'`, who and when. Never the document, never the model's guess.
 - **When the box is drawn:** only if the printed name differs from the record's own name once tidied, is not already held for that record, the login's cards allow writing that kind, and the printed name was a *read* value (not one the person typed on a blank form).

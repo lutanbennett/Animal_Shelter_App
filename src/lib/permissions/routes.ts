@@ -221,6 +221,16 @@ export const ROUTES: readonly RouteEntry[] = [
     menu: false,
   },
   {
+    // Remembered names (#lrnnm t5): what supplier_payees holds. Read opens it; Delete on it asks edit.
+    path: "/management/suppliers/remembered-names",
+    activity: "suppliers.directory",
+    level: "read",
+    icon: Truck,
+    label: (t) => t.management.suppliers.remembered.title,
+    device: "any",
+    menu: false,
+  },
+  {
     // A supplier's own page (0338), the link the translation queue and the lists use. Read opens it.
     path: "/suppliers",
     activity: "suppliers.directory",

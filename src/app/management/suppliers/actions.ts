@@ -198,3 +198,25 @@ export async function restoreSupplier(id: string, requestId: string): Promise<Ac
     return { ok: true };
   });
 }
+
+export type RememberedNameState = ActionResult<{ deleted: true }> | undefined;
+
+/**
+ * Forget one remembered supplier name (Remembered names page, #lrnnm t5). Asks suppliers.directory at edit, the activity the
+ * delete policy on supplier_payees asks (0573). A name the Bills slip attach saved can be forgotten; the next attach saves it again.
+ */
+export async function deleteRememberedName(_state: RememberedNameState, formData: FormData): Promise<RememberedNameState> {
+  const { t } = await getT();
+  const supabase = await createClient();
+  return runWriteAction("suppliers.deleteRememberedName", write(t), { id: writeRequestIdFrom(formData), action: "suppliers.deleteRememberedName", db: supabase }, async () => {
+    if (!can(await loadPermissions(), "suppliers.directory", "edit")) return refuse(t.management.errors.managementAccessRequired);
+    const id = String(formData.get("id") ?? "");
+    if (!id) return refuse(t.common.somethingWentWrong);
+    const { error, count } = await supabase.from("supplier_payees").delete({ count: "exact" }).eq("id", id);
+    if (error) return refuse(`${t.common.somethingWentWrong}: ${error.message}`);
+    if (!count) return refuse(t.management.suppliers.remembered.gone);
+    revalidatePath("/management/suppliers/remembered-names");
+    revalidatePath("/bills", "layout");
+    return { ok: true as const, deleted: true as const };
+  });
+}
