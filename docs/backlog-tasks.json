@@ -3515,10 +3515,9 @@
   },
   {
    "id": "t2",
-   "state": "buildable",
-   "text": "Settle whether the short name is capped by characters or by measured width, and in which language",
-   "since": "2026-12-20",
-   "detail": "HIS WORDS SAY \"character limited to the length allowable for the tag\", and a character count is an approximation of the real rule, which is WIDTH: the plate gives 84 mm and the font will not go below 6 mm, so the true ceiling is 14 em. Measured: \"Enclosure 10\" (12 characters) prints at full size, while 29 characters of ordinary Latin text is about the limit - and THAI IS NOT THE SAME COUNT AT ALL, which matters because enclosures carry a name_th as well as a name (0058). RECOMMENDED SHAPE: validate on measured width using the same outlineName() the artwork uses, show the room left as the person types, and keep a generous character cap as a cheap backstop - that way the form cannot accept something the tag cannot print, in either language, and nobody has to maintain two different limits."
+   "text": "Short name limit - ANSWERED BY LUTAN 2026-12-21: a character limit on the input (not measured width)",
+   "detail": "HIS WORDS SAY \"character limited to the length allowable for the tag\", and a character count is an approximation of the real rule, which is WIDTH: the plate gives 84 mm and the font will not go below 6 mm, so the true ceiling is 14 em. Measured: \"Enclosure 10\" (12 characters) prints at full size, while 29 characters of ordinary Latin text is about the limit - and THAI IS NOT THE SAME COUNT AT ALL, which matters because enclosures carry a name_th as well as a name (0058). RECOMMENDED SHAPE: validate on measured width using the same outlineName() the artwork uses, show the room left as the person types, and keep a generous character cap as a cheap backstop - that way the form cannot accept something the tag cannot print, in either language, and nobody has to maintain two different limits. LUTAN 2026-12-21: \"Character limited on UI input\". So: a maxlength on the form field, English and Thai each with their own cautious cap chosen so the widest likely name still prints at 6 mm or more; the builder picks the two numbers by measuring with outlineName() and states them in the decision file.",
+   "done": "2026-12-21"
   },
   {
    "id": "t3",
