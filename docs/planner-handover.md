@@ -1,60 +1,60 @@
-# Planner handover — edition `802`, 2026-12-20
+# Planner handover — edition `803`, 2026-12-21
 
 > **Before quoting this, check its edition against origin/main:** `node scripts/check-handover-fresh.mjs`. A copy read before a pull is stale.
 
-**A delta against `801`.** The epic rule, the bring-forward exception and the one-migration-per-batch rule are unchanged; read `800`, `799`, `798`, `793` and `792` for them (`git show <commit>:docs/planner-handover.md`).
+**A delta against `802`.** The epic rule, the bring-forward exception and the one-migration-per-batch rule are unchanged; read `802` back to `792` for them (`git show <commit>:docs/planner-handover.md`).
 
 ---
 
 ## Where things stand
 
-- **The third plan of 2026-12-20 is on its last batch.** Two sessions were still running when this was written, 20:45 local: `shelter-health-graphs` (`#dhlth` t3, t4) and `regional-settings` (`#regst` t1, migration 0589 expected). **Check both merged before planning.** Then the next `/plan-day` starts fresh. `.plan-day.md` holds the plan.
+- **Nothing is running.** The fifth plan of 2026-12-20/21 has finished; every planned stream either merged or stopped by its own step zero. The next `/plan-day` plans from scratch. `.plan-day.md` holds the finished plan.
 - **Mode: he starts each batch.** The planner sets up the next batch when one merges and hands back the list; he says "start the streams" and the planner starts them with the dials set.
-- **A bigger-model test is due at 22:00 on 2026-12-20**, from the planner chat that wrote this (`#z04wr` t15). Results: `.local/extraction-real-PERSONAL-DATA/results-30b.jsonl`. **It dies if that chat closes.** No such file, or fewer than 13 rows, means run it again on a quiet PC; the command is in `.plan-day.md`. Lutan is waiting on it to decide about buying a machine (`#z04wr` t10). Already measured: both small models are right on lab dates and figures, weak on supplier names and invoice numbers, and take 4 to 5 minutes a page here. The failures are wrong answers, not slowness.
+- **Held over for the next plan:** `pins-and-recents-schema` (`#ainav` t1, a migration), the origins screen (`#ostry` t2: it needs a NEW CARD, so it carries its own migration), and the logo-in-mail measurement (`#lgcch` t4: needs him to open two test mails).
+- **The assistant runs on Cloudflare's free Workers AI on the test site** (interim, `#z04wr` t19-t22). Going live (t21) waits for the release: production keys, release note, `/privacy` line. The AI machine (t10) is parked on price; do not propose more model tests (his words: "going round in circles").
 
-## Streams covered (merged, planned, since `801`): twenty-seven
+## Streams covered (merged, planned, since `802`): nineteen
 
-- **2026-12-19, fourth plan:** bill-reason-schema (#2558), residents-paging (#2559), invoice-loose-ends (#2560), clinic-map-drop (#2561), bill-reason-app (#2562), update-words-or-photo (#2563), holding-photo-doors (#2564), slip-makes-bill (#2565), awaiting-way-in (#2566).
-- **2026-12-20, model measurements he brought forward:** worker-reach-probe (#2567), read-real-documents (#2568), photo-match-eval (#2569, #2570).
-- **Second plan:** invoice-in-expenses (#2571), list-fixes (#2572), slip-match (#2573), donations-in-files (#2574), forms-hold-files (#2575, #2577), review-hub-shape (#2576), enclosure-tags-wording (#2578), review-hub (#2579).
-- **Third plan so far:** photos-no-resident (#2581), waiting-lists (#2582), slip-reader (#2583), time-zone-report (#2584), slip-review-sheet (#2585, #2587), shelter-health-counts (#2586), learned-names-design (#2588).
+- **Third plan, last batch:** regional-settings (#2591), shelter-health-graphs (#2593).
+- **Fourth plan:** assistant-on-cloudflare (#2594, #2595, #2599), slip-sheet-by-payee (#2596), fold-deposits (#2597), slip-duplicates (#2598, #2603), translation-counts (#2600), time-zone-tidy (#2601), held-pages-on-bills (#2602), tax-and-currency (#2605), small-public-fixes (#2606), picture-check-speed (#2607).
+- **Fifth plan:** tap-page-review (#2610), midnight-dates (#2611), email-body-reading (#2612), offline-banner (#2613), kennel-tag-names (#2615), date-and-check-fixes (#2617), uploader-name-dash (#2618).
 
-Not counted: bills-loose-ends (#2580), an extra he approved outside the plan. **The counter restarts at 0**; the two still running count towards the next edition.
+Not counted: option A of `#nodoc` t54 (#2614, #2616), which he started himself from the email stream's session. Stopped with no PR, by their own step zero: view-labels (`#mulng` t3 was already done by `0512`) and the first uploader-name attempt (needed a migration the batch did not have). **The counter restarts at 0.**
 
 ## Measured (all `sonnet-5-5/low`, from the `stream-usage:` comments)
 
-**Floor (`tokens − messages`): 110.0k to 113.6k**, most between 110.0 and 111.6.
+**Floor (`tokens − messages`): 110.2k to 112.7k**, most at 110.3 to 110.7.
 
-**19 of 26 readings in band.** `photo-match-eval` is not a reading: it stopped for want of data.
+**13 of 18 readings in band.** picture-check-speed is not a reading (`rescoped=yes`: the planner sent it a fault mid-flight).
 
-- **Over:** review-hub-shape 309.2 and time-zone-report 213.1 (both 145–190), photos-no-resident 296.5 (230–290), read-real-documents 256.6 (180–250), awaiting-way-in 232.1 (180–230). The extra, bills-loose-ends, ran 322.8 (230–290).
-- **Under:** forms-hold-files 179.6 (200–270; it had skipped its browser proof), donations-in-files 197.6 (200–265).
-
-**Two rows changed in the skill, on those readings:** a report that must prove its claims on dev, and one more kind of held file.
+- **Over:** fold-deposits 256.4 (180–230), slip-duplicates 269.9 (190–265).
+- **Under:** offline-banner 157.5 (170–290: it could not reproduce the fault), uploader-name-dash 176.6 (190–265: the first attempt's findings were handed over), date-and-check-fixes 178.4 (180–230).
+- No band row changed: two overs and three unders, each with its own reason, are not a pattern.
 
 ## Asked or offered, and not answered
 
-- **One answer per payee on the slips spreadsheet** (`#slgap` t8), asked 2026-12-20. `slips-review-PERSONAL-DATA.xlsx` is on his Desktop: 1,583 rows, about 473 payees. The planner suggested he waits for it. A slip noted "me" must stay its own question: some are real shelter costs.
-- **Learned names, two choices** (`docs/decisions/2026-12-20-learned-names-design.md`): who may delete a remembered name, and one shared page or one per kind. He has not been shown them. Both have a recommendation.
-- Offered as bring-forwards, not taken: `#lblsh` (the translation screen shows other shelters' labels) and `#advup` (an adopter's phone never offers videos).
-- Still never asked: `#blimp` t53, t44, t45; `#tapvw` t3. One at a time.
+- **Tap page, four keeps** (`#tapvw` t5): intake date, the "no longer with us" line, the R-code, the Thai name. All recommended keep.
+- **Kennel tags** (`#qr3dp` t7): three names print under 6 mm on dev data (E30 4.15, E51 4.74, E60 5.63). Options 1 two lines (recommended), 2 narrower margins (fixes E60 only), 3 shorten. Re-measure on production names before acting.
+- **Should the no-account adopter form take videos?** The stream recommends not now.
+- **A planning-rule line**: a batch's migration that changes what signed-out visitors can run merges first. Offered, passed over: do not re-ask; the briefs already carry it.
+- Still open from `802`: slips payee answers (`#slgap` t8, the Desktop spreadsheet), the two learned-names choices.
 
 ## Found, worth knowing
 
-- **Between midnight and 7 am a new bill is dated yesterday**, and the vaccination and blood test due lists count from yesterday (`#regst` t6, a migration). Proved on dev. He was told; it is not planned.
-- **Of 1,855 payment slips, 241 match a bill, 365 may and 1,242 have none.** Only the bills loaded so far were there to match. Day and amount alone made wrong matches; the rule now also wants a shared word or the same kind of spending.
-- **Translations are most of what is waiting** on dev (676 of 857), so the new graph mostly follows translation work.
-- **What is waiting goes to every existing role except Admin, by its own card.** Lutan's yes, 2026-12-20.
-- **Photo matching is parked by him**: 5 of 312 production residents have two or more photos.
-- **Read a stream's last message for what it did NOT do.** Two merged without a numbered proof and said so only there (forms-hold-files, slip-review-sheet). Sent back, each found a real fault.
-- **A report of a gap is a claim.** The planner told him a job needed no migration on the strength of another PR's sentence, and was wrong. Check it before it reaches him.
+- **A migration reaches the shared dev database before its PR merges, and every PR's CI reads that database.** On 2026-12-21 `0592` let signed-out callers run a new function; both sibling PRs went red on `public-views` for an hour, because the allow-list lived in the unmerged PR. Fix: the migration's PR merges first; siblings sync after. Now in every migration brief.
+- **Check "already done" before planning, not after.** view-labels' whole task had shipped in `0512` on 2026-12-10. Step zero caught it; the plan should have.
+- **A brief that forbids a migration must say what to do if one is needed.** uploader-name-dash stopped correctly and was rebuilt in the next batch; the origins screen needed a card, which always brings a migration.
+- **A session can start sessions.** He started option A from the email stream's session; it took the migration slot the planner had promised to uploader name. Check linked sessions before starting a migration stream.
+- **Streams in a wait loop never read queued messages.** `stop_session` on a session you started delivers them. Newer briefs tell streams to wait on a tracked background command and end their turn.
+- **midnight-dates edited `0593` after applying it to dev**, then re-recorded dev's checksum: the `#mdryr` pattern again.
+- **The emailed body is now kept** (capped at 20,000 characters, shown folded on the Bills and Medical rows). Mail held while Drive is disconnected still loses it.
 
 ## Owed by the planner
 
-- **Before the next app deploy, production and UAT each need `0580` to `0588`**, nine pending, read on both 2026-12-20, plus `0589` if it merged.
-- **`#mdryr` t5 before that release:** dev's copies of `0567`, `0571`, `0573`, `0574` came from earlier drafts. Production's recorded checksums all match. Then t4, the backfill.
+- **Before the next app deploy, production and UAT need every migration from `0580` to `0595`.** Read `--status --env production` first; the runner applies every pending file.
+- **`#mdryr` t5 before that release:** dev's copies of `0567`, `0571`, `0573`, `0574`, `0583`, `0586`, `0588`, and now `0593`, were edited after applying.
+- **The test `SEND_EMAIL_HOOK_SECRET` was printed in the planner chat on 2026-12-20.** Production and UAT differ. Offered to walk him through rotating it on the dev project; not done.
 - **Read-only production counts:** `#rsslo` t1, `#pubfm` t3, `#obvst` t3, `#nodoc` t48.
-- **For a person, before release:** the new Thai on adoption updates, the missing-documents list and What is waiting; an Expenses file opened in Excel; File it, Discard and Save to Drive now pressed on real documents (#2582).
-- **`advisories.yml` is red every night since 2026-12-10**, and the watch that reports it now works. It names `glob`, `minimatch` and `node-semver`; whether any is reachable in the app was not checked here.
-- `#uatrf` t16, `#expac` t9 and `#wsadd` t12 wait on UAT or a fetched backup. `#drtre` t3 is a minute's work on this PC.
-- Worktrees: `learned-names-design` and the two above clear with `worktree.mjs done` once their sessions are closed. Leave `visit-docs-loader`: its session is open.
+- **`advisories.yml` red every night since 2026-12-10** (`glob`, `minimatch`, `node-semver`); reachability not checked. `tenancy-shared-tables` red only for `clinic_id_map`, clears when production takes `0581`.
+- **For a person:** one real mail to bills@ and medical@ to see the kept body; the offline banner on his own browser; uploader names with a real upload card.
+- Worktrees: the fifth plan's folders clear with `/clean-streams` once their sessions are closed. Leave `visit-docs-loader`: its session is open. `cut-release-0-59-1` is the release manager's.
