@@ -3438,28 +3438,5 @@
    "since": "2026-12-20",
    "detail": "LUTAN, 2026-12-20, REPLACING THE EARLIER IDEA OF PRINTING THE COLOUR IN THE DOWNLOAD: \"As it's a physical activity the shelter will know which colour to print the frames - what may be useful is a filter on the enclosures print page that allows you to select a specific zone rather than just all enclosures, that way I can filter on zone A, get the sheet file that has labels and I know the frames will all be the one colour for that run.\" HE IS RIGHT THAT THE COLOUR DOES NOT NEED PRINTING: the shelter knows its own zone colours, and a sheet that is ALL one zone is self-evidently all one colour. SUPERSEDED, SO DO NOT BUILD IT: the earlier plan to add zone and zones.colour columns to tags.csv and the typing list. THE ZONE IS ALREADY IN HAND AND IS THROWN AWAY ONE LINE LATER, which is why this is small: src/app/enclosures/tags/page.tsx already selects \"name, short_code, zones(name)\" and uses the zone to drop the Lifecycle pseudo-zone, then maps it off before passing the list to TagPress. Keep it, add a zone selector defaulting to all, and filter the list the two download buttons act on. TWO THINGS TO GET RIGHT: the count line (\"Enclosures to tag: 65\") must follow the filter, or it contradicts what the button produces; and the saved file names should carry the zone, since the point is to make several runs - that touches the same two names #tgwrd t2 is already deciding, so do them together rather than renaming twice."
   }
- ],
- "advup": [
-  {
-   "id": "t1",
-   "text": "Widen the file input's accept list so a phone offers videos, and widen what isVideo() tolerates in the same change, keeping the server-side type check exactly as it is",
-   "since": "2026-12-20",
-   "detail": "**THE PICKER AND THE PAGE MUST BE WIDENED TOGETHER OR THE DEAD END JUST MOVES.** `accept=\"image/*,video/*\"` gets videos offered; `isVideo()` currently accepts a file only if the browser reports exactly `video/mp4` or `video/quicktime`, so a clip labelled `video/3gpp`, `video/webm`, `video/x-matroska` or with an empty type - which some pickers give - would then be refused on the page instead. **WHAT MUST NOT CHANGE:** `VIDEO_MIME_TYPES` as the server-side check in `media/video/start` and `media/video/finish`, which verifies that Drive received the type and size promised. A file the page now lets through but the server will not take should be refused ON THE PAGE with a message naming the format, not sent up to fail. **ADD A TEST FOR THE SHAPE THAT FAILED**, since nothing caught an accept attribute that made a whole built feature unreachable.",
-   "done": "2026-12-21"
-  },
-  {
-   "id": "t2",
-   "text": "Then watch an uploaded video actually play in the review screen before ticking: the closed #advid was this same report and was a display fault, not an upload one",
-   "state": "buildable",
-   "since": "2026-12-20",
-   "detail": "**NOT PAPERWORK - IT IS THE SAME COMPLAINT THAT WAS ALREADY WRONG ONCE.** In December `#advid` began as a video fault and turned out to be that NO adopter submission file displayed at all, photos included, because `adoption_update_submission_files` sat in neither `is_public_drive_file` nor `is_known_drive_file` and `/api/photos/<id>` refused every one of them - silently, because the `<img>` hides itself on error. A video now reaching Drive and still not playing would look exactly like a failed upload. **SO THE PROOF IS A CLIP PLAYED BACK IN Operations -> news from the adoption pages**, not a successful upload."
-  },
-  {
-   "id": "t3",
-   "text": "Add video to the no-account website update form (WebsiteUpdateForm) - already decided, not a question",
-   "state": "buildable",
-   "since": "2026-12-21",
-   "detail": "NOT A QUESTION FOR LUTAN: he chose TEXT, PHOTOS AND VIDEO for adopter updates on 2026-11-10 (#l5gxn question (c)), and said on 2026-12-05 \"for content definitely we need approval, eg photos and reels\", which the Attach-to-this-animal press already is. The anonymous form shipped photos-only by omission; small-public-fixes (2026-12-21) asked him again and he said the answer was in the backlog. Build it with what his 11-10 answer already carried: a size limit and a visible upload state (phone, Thai mobile connection, Drive). It is a new anonymous upload path, so give it the same abuse protection the photo route has, and keep the server-side type check as the judge."
-  }
  ]
 }

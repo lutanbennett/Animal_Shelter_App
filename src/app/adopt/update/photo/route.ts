@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import { headers } from "next/headers";
 import { getT } from "@/lib/i18n/get-t";
 import { checkFileSignature, formatNames } from "@/lib/uploads/file-signature";
+import { ftypBrand } from "@/lib/uploads/phone-video-kind";
 import { VIDEO_MIME_TYPES, WEBSITE_IMAGE_MIME_TYPES } from "@/lib/uploads/limits";
 import { makeThrottle } from "@/lib/platform/enquiry";
 import {
@@ -36,6 +37,14 @@ import { actingShelterId } from "@/lib/supabase/acting-shelter";
  * Everything it can do is add a photo to a row that is already waiting for a person to read it, in a Drive folder of
  * its own that nothing publishes. Nothing here can reach an animal's record: only the staff attach action does that.
  */
+/** A video by its own bytes (an MP4 / MOV `ftyp` box), never by its name or posted type. HEIF and 3GP brands are not video here. */
+async function sniffVideo(file: Blob): Promise<string | null> {
+  const brand = ftypBrand(new Uint8Array(await file.slice(0, 16).arrayBuffer()));
+  if (!brand) return null;
+  const type = brand === "qt  " ? "video/quicktime" : brand.startsWith("3g") || ["heic", "heix", "mif1", "msf1", "hevc", "heim", "heis"].includes(brand) ? null : "video/mp4";
+  return type && VIDEO_MIME_TYPES.has(type) ? type : null;
+}
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const allow = makeThrottle(WEBSITE_UPDATE_PHOTOS_PER_WINDOW, WEBSITE_UPDATE_SEND_WINDOW_MS);
@@ -90,7 +99,7 @@ async function handlePost(request: Request) {
   let isVideo = false;
   let mimeType = await checkFileSignature(file, WEBSITE_IMAGE_MIME_TYPES);
   if (!mimeType) {
-    mimeType = await checkFileSignature(file, VIDEO_MIME_TYPES);
+    mimeType = await sniffVideo(file);
     isVideo = !!mimeType;
   }
   if (!mimeType) {
