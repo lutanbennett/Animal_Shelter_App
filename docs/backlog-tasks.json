@@ -1330,10 +1330,9 @@
   },
   {
    "id": "t53",
-   "state": "buildable",
-   "since": "2026-12-19",
    "text": "Say whether the bills load may make a vet visit dated BEFORE a death for an animal that has since died: (a) yes, only when the visit date is on or before the death, RECOMMENDED, or (b) no, leave those bills with no visit",
-   "detail": "Found by PR #2529. The deceased lock refuses any new visit for a deceased resident even when the visit was earlier; about 9 matched residents on the 2026-12-13 count. Settle before the production load."
+   "detail": "Found by PR #2529. The deceased lock refuses any new visit for a deceased resident even when the visit was earlier; about 9 matched residents on the 2026-12-13 count. Settle before the production load. ANSWERED BY LUTAN 2026-12-21: (a) yes, only when the visit date is on or before the death.",
+   "done": "2026-12-21"
   },
   {
    "id": "t47",
