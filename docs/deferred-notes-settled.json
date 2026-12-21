@@ -2,6 +2,8 @@
   "about": "since_commit is a COMMIT SHA (a git ref, never a date): plans added or changed after that commit are re-read at every cut, so reading it as a date silently hides older plans (#dnsin). check-deferred-notes.mjs refuses anything that is not a hex sha. Answers for deferred release notes from earlier releases (#dfnrg). settled: nothing is owed. waiting: a step is still open. Anything not here, from the commit 'since_commit' on, is listed at every cut.",
   "since_commit": "acc5fd5e46559f85f5105f36a2325405b0d13aac",
   "settled": {
+    "docs/test-plans/slip-duplicates-doors.md": "Never owed (release manager, 2026-12-21): it fixes the still-unreleased slip transaction ID from #2598, whose own note ships in 0.59.1, so the fix is covered by that note and needs none of its own.",
+    "docs/test-plans/emhld-timer.md": "Never owed (release manager, 2026-12-21, the same reading as the 0.59.0 cut): the first half settles it, nobody sees held files filing themselves sooner, and the Worker deploy that closed the second half shipped in 0.59.0 and changed nothing a user could notice.",
     "docs/test-plans/trial-host-actions.md": "Stale (release manager, 2026-12-07): a host-matching rule only, no page or wording changed; 0.54.0 already told Admin about the trial console presses.",
     "docs/test-plans/shelter-export-job.md": "Told by the note for shelter-leave-export (#dfnrg).",
     "docs/test-plans/shelter-leave-export-schema.md": "Told by the note for shelter-leave-export (#dfnrg).",
@@ -43,6 +45,8 @@
     "docs/test-plans/rmaud-attach.md": "No note owed (release manager, 0.58.0 cut): the step DOES close here — this is a mailing release and the Worker is deployed — but what changes is the release email's own appearance (the product mark shown inline rather than as a linked image). Nothing in the app changes, and a recipient would not read it as a feature. Recorded instead in the release record, where the first delivered inline logo is the thing to look at (#rmaud t10)."
   },
   "waiting": {
+    "docs/test-plans/emhld-owner-types.md": "Partly closed at the 0.59.1 cut, and its notes are already written: every path this release switches on (a photo with no resident, a bill photo on the delivery forms, the blood test, procedure and maintenance forms) carries its own note here. What stays greyed is #hldrs, still open.",
+    "docs/test-plans/fold-deposits.md": "Still open at the 0.59.1 cut: an operator script whose production load has not been run, and its own plan is pending on Lutan reading what folded.",
     "docs/test-plans/drive-to-platform.md": "#shqta's production backfill, as above",
     "docs/test-plans/signin-link-any-browser.md": "#lnkbr is open: the reset link still fails from another browser",
     "docs/test-plans/shelter-trial-demo.md": "the demo shelter seeded on production, with its address",
