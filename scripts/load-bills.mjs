@@ -13,6 +13,8 @@
 // in the lines file, which wins), and points the bill line at it; see scripts/lib/bills-visits.mjs. Without it the load is exactly as before.
 // --blood-tests (#blimp t50, needs --visits): a line marked in the lines file's `lab` column (yes, or a blood test type's exact name) makes ONE blood test per bill, per
 // animal, per day, linked to the bill's visit and costing nothing; a test already there for that animal that day (a report got first) is used instead. Counts only.
+// A line the sheet gave a product (#blimp t61: product, qty, weight, unit columns) makes a delivery by that product's exact ingredient name, with or without --ingredients.
+// A line the sheet names an animal for (animal_name; "No resident" = none) settles its visit's animal, and a resident_code on the line wins.
 // A shop's bill names its supplier on the header, so no account is made for it.
 // Reads <import.csv>.no-name.csv, <import.csv>.vat.csv and <import.csv>.lines.csv (the description split into lines, #blimp t27) beside the file (the converter writes both) and REFUSES to run without them or
 // when their row counts do not match the file: a load without them would join "the receipt has no name" to "nobody has looked yet".
@@ -143,9 +145,9 @@ try {
   stop(String(e.message ?? e));
 }
 let deliveryPlan = null;
-if (ingredientMap) {
+if (ingredientMap || [...lines.values()].some((ls) => ls.some((l) => l.product))) {
   const held = await query(`select id, name, unit from diet_types where ${S}`);
-  deliveryPlan = planDeliveries(r.good, entries, lines, ingredientMap, new Map(held.map((d) => [d.name.trim().toLowerCase(), { id: d.id, unit: d.unit }])));
+  deliveryPlan = planDeliveries(r.good, entries, lines, ingredientMap ?? [], new Map(held.map((d) => [d.name.trim().toLowerCase(), { id: d.id, unit: d.unit }])));
 }
 const bloodTestsFlag = argv.includes("--blood-tests");
 if (bloodTestsFlag && !argv.includes("--visits")) stop("--blood-tests needs --visits: a bill-made blood test is linked to the visit the bill makes.");

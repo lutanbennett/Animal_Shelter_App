@@ -62,12 +62,33 @@ export function planVisits({ good, entries, lines, kindKeys, residents, clinics,
     const e = entries[i];
     if (!g.remainder || kindKeys.get(g.kindId) !== "vet_appointment") return;
     out.considered++;
-    const rowLines = lines.get(g.line) ?? [];
+    let rowLines = lines.get(g.line) ?? [];
     const isSplit = splitLines && rowLines.length > 0;
     const no = (why) => {
       out.notBecause[why] = (out.notBecause[why] ?? 0) + 1;
       if (isSplit) out.splitStays[why] = (out.splitStays[why] ?? 0) + 1;
     };
+    // The sheet's vet-appointment name (#blimp t61): a name settles the line's animal. A resident code on the same line wins (a disagreement is
+    // counted, not refused). "No resident" is the person saying there is no animal. A name that fits nobody, or several, is refused: it is
+    // never guessed from the description, which is what the name replaces.
+    if (rowLines.some((l) => l.animal_name)) {
+      let refusal = null;
+      rowLines = rowLines.map((l) => {
+        if (!l.animal_name) return l;
+        if (/^no resident$/i.test(l.animal_name)) return { ...l, noAnimal: true };
+        const named = matchResident(l.animal_name, residents);
+        if (l.resident_code) {
+          const byCodeRes = byCode.get(l.resident_code.trim().toLowerCase());
+          if (byCodeRes && (named.status !== "one" || named.resident.id !== byCodeRes.id)) out.codeAndNameDisagree = (out.codeAndNameDisagree ?? 0) + 1;
+          return l;
+        }
+        if (named.status === "one" && named.resident.code) return { ...l, resident_code: named.resident.code };
+        refusal ??= named.status === "several" ? "nameFitsSeveralResidents" : named.status === "manyAnimals" ? "moreThanOneAnimal" : "nameMatchesNoResident";
+        return l;
+      });
+      if (refusal) return no(refusal);
+      if (rowLines.some((l) => l.noAnimal)) return no(rowLines.every((l) => l.noAnimal || (l.amount != null && l.amount < 0)) ? "noResident" : "noResidentMixedWithAnAnimal");
+    }
     if (rowLines.some((l) => l.depositBill || String(l.kind ?? "").toLowerCase() === "deposit")) return no("deposit");
     const p = e.p_bill;
     // The animal of each line (null = a minus line, which is not a treatment). One animal for the bill unless every treatment line carries its own code.

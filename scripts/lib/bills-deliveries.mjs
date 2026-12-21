@@ -92,6 +92,44 @@ export function readDeliveryLine(description, amount, map, ingredients) {
   };
 }
 
+/** The unit families a sheet line's unit and an ingredient's unit are compared in: a weight or volume converts, a count unit must be the same word. */
+const FAMILY = { g: ["weight", 1], kg: ["weight", 1000], ml: ["volume", 1], l: ["volume", 1000] };
+const COUNT = { can: "can", cans: "can", ea: "ea", each: "ea", pc: "ea", pcs: "ea", piece: "ea", pieces: "ea", tablet: "tablet", tablets: "tablet", tab: "tablet", tabs: "tablet" };
+const unitKey = (u) => { const t = String(u ?? "").trim().toLowerCase().replace(/\./g, ""); return t === "litre" || t === "liter" ? "l" : t; };
+
+/**
+ * A line the SHEET marked with a product (#blimp t61): the reading is the person's, so nothing is parsed out of the description.
+ *   line { product, qty?, weight?, unit? }; qty = how many, weight = the size of each; with a weight unit and both, the quantity is qty x weight,
+ *   with only a weight it is the weight, with only a qty it is the qty (in that unit). A count unit (can, ea, tablet) takes qty (or weight).
+ * The product names an ingredient exactly (case aside), or through the ingredient map's aliases when one is given.
+ * Returns { status: "delivered", ingredient, ingredientId, quantity } | { status: "ambiguous", reason } | { status: "noIngredient" }.
+ */
+export function readSheetDelivery(line, map, ingredients) {
+  const name = String(line.product ?? "").trim();
+  let ingredient = ingredients.has(name.toLowerCase()) ? name : null;
+  if (!ingredient && map?.length) { const m = matchIngredient(name, map); if (m.ok) ingredient = m.ingredient; else if (m.reason === "twoIngredients") return { status: "ambiguous", reason: "twoIngredients" }; }
+  if (!ingredient) return { status: "noIngredient" };
+  const held = ingredients.get(ingredient.toLowerCase());
+  if (!held) return { status: "noIngredient" };
+  const qty = line.qty != null && line.qty !== "" ? Number(line.qty) : null;
+  const weight = line.weight != null && line.weight !== "" ? Number(line.weight) : null;
+  const u = unitKey(line.unit);
+  const target = unitKey(held.unit);
+  let amount;
+  if (u in FAMILY) {
+    amount = qty != null && weight != null ? qty * weight : weight ?? qty;
+    const t = FAMILY[target];
+    if (!t || t[0] !== FAMILY[u][0]) return { status: "ambiguous", reason: "unitMismatch" };
+    if (!(amount > 0)) return { status: "ambiguous", reason: "nothingReceived" };
+    return { status: "delivered", ingredient, ingredientId: held.id, quantity: Math.round(((amount * FAMILY[u][1]) / t[1]) * 1000) / 1000 };
+  }
+  const word = COUNT[u] ?? u;
+  if (!word || (COUNT[target] ?? target) !== word) return { status: "ambiguous", reason: "unitMismatch" };
+  amount = qty ?? weight;
+  if (!(amount > 0)) return { status: "ambiguous", reason: "nothingReceived" };
+  return { status: "delivered", ingredient, ingredientId: held.id, quantity: Math.round(amount * 1000) / 1000 };
+}
+
 /**
  * Attaches the deliveries to the loader's entries (billEntries' output, in the order of `good`) and returns the counts by category.
  * Only a bill with a DAY date and a named supplier gets one: a delivery needs the day it arrived, and a split line's account (a bill
@@ -116,7 +154,7 @@ export function planDeliveries(good, entries, lines, map, ingredients) {
     }
     const delivered = [];
     split.forEach((l, k) => {
-      const r = readDeliveryLine(l.description, l.amount, map, ingredients);
+      const r = l.product ? readSheetDelivery(l, map, ingredients) : map.length ? readDeliveryLine(l.description, l.amount, map, ingredients) : { status: "noIngredient" };
       if (r.status === "delivered") {
         const row = lineRows[k];
         const usable = e.p_bill.supplier_id && e.p_bill.date_precision === "day" && e.p_bill.bill_date && row && !row.account_id;
