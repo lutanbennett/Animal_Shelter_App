@@ -41,6 +41,14 @@ export function OfflineBanner() {
     window.addEventListener("offline", goOffline);
     window.addEventListener("online", goOnline);
 
+    // A page that is being left abandons its own in-flight requests, and Chrome rejects
+    // them as network failures. That is the browser tearing the page down, not the network.
+    let leaving = false;
+    const onLeave = () => { leaving = true; };
+    const onShow = () => { leaving = false; };
+    window.addEventListener("pagehide", onLeave);
+    window.addEventListener("pageshow", onShow);
+
     const realFetch = window.fetch;
     window.fetch = async (...args: Parameters<typeof fetch>) => {
       try {
@@ -51,7 +59,7 @@ export function OfflineBanner() {
         // An aborted request is the caller's doing, and a failed third-party
         // host says nothing about our own connection.
         const aborted = error instanceof DOMException && error.name === "AbortError";
-        if (!aborted && isOwnOrigin(args[0])) goOffline();
+        if (!aborted && !leaving && isOwnOrigin(args[0])) goOffline();
         throw error;
       }
     };
@@ -59,6 +67,8 @@ export function OfflineBanner() {
     return () => {
       window.clearTimeout(initial);
       window.fetch = realFetch;
+      window.removeEventListener("pagehide", onLeave);
+      window.removeEventListener("pageshow", onShow);
       window.removeEventListener("offline", goOffline);
       window.removeEventListener("online", goOnline);
     };
