@@ -172,7 +172,7 @@
  "ainav": [
   {
    "id": "t1",
-   "state": "buildable",
+   "done": "2026-12-21",
    "text": "Schema PR: two small tables keyed on the login, one for pinned cards and one for recent visits",
    "since": "2026-12-11",
    "detail": "Nothing in the codebase stores either today. Both are per-login, not per-role, because a favourite belongs to a person. Keep them additive and harmless to code that does not know about them, as the house rule asks, and let the pin table store a CARD KEY rather than a path - a card is what he said he wants to pin (\"their favourite functions from the cards\") and a path would rot the day a page moves. The recent table stores a route path with a timestamp and is capped per login, so it cannot grow without bound; decide the cap in the PR and say why. SCOPE, HIS ANSWER 2026-12-11: Admin's home page only - 'Other roles are narrow and only have a few cards allocated'. That does not change the tables, which stay keyed on the login rather than on Admin, because a table that knows about Admin would have to be rebuilt the day the feature is offered to another role."

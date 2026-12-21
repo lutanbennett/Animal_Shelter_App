@@ -173,6 +173,8 @@ export const NOT_COPIED = {
   medical_inbox: { why: "production's own queue of emailed medical documents: sender addresses and files of outsiders about real animals, which UAT has no use for", repoint: ["shelter_id"] },
   medical_email_refusals: { why: "production's own record of medical emails that could not be kept: sender addresses and subjects of outsiders", repoint: ["shelter_id"] },
   calendar_sync_state: { why: "UAT's own calendar sync tokens; kept and re-pointed", repoint: ["shelter_id"] },
+  login_pins: { why: "a production login's own favourite cards, keyed by that login (UAT has different logins)", repoint: ["shelter_id"] },
+  login_recent_visits: { why: "a production login's own recently visited pages, keyed by that login (UAT has different logins)", repoint: ["shelter_id"] },
   front_door_handoffs: { why: "short-lived sign-in hand-off tokens (hashes), per login", repoint: ["shelter_id"] },
   product_admin_login_grants: { why: "production's product-administrator grants, by login" },
   product_admin_lookups: { why: "production's product-administrator lookups, by email" },
