@@ -3488,7 +3488,7 @@
   },
   {
    "id": "t4",
-   "text": "The same for animals: tick on the resident correction, two animals with one name give a question showing both, deceased animals offered marked and never applied silently; adds the animals tab to the page",
+   "text": "The same for animals: saved automatically whenever a person corrects a resident, two animals with one name give a question showing both, deceased animals offered marked and never applied silently; adds the animals tab to the page",
    "state": "buildable",
    "since": "2026-12-20",
    "blockedBy": "lrnnm.t2",
