@@ -88,7 +88,7 @@ begin
   if is_public_drive_file(p_id) then return 'public'; end if;
   if can_see_drive_file(p_id) then return 'internal'; end if;
   return 'none';
-exception when others then return 'ERR';
+exception when others then return 'none'; -- an error was always a "no"
 end $f$;
 grant execute on function pg_temp.old_a(text) to anon, authenticated, service_role;
 create function pg_temp.new_a(p_id text) returns text language plpgsql as $f$

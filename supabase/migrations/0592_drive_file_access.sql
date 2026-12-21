@@ -15,6 +15,8 @@ set search_path = public
 as $$
 begin
   if is_public_drive_file(p_drive_file_id) then return 'public'; end if;
+  -- A caller with no right to ask (signed out) is told 'none' rather than given an error: the same "no" the routes always reached.
+  if not has_function_privilege('can_see_drive_file(text)', 'execute') then return 'none'; end if;
   if can_see_drive_file(p_drive_file_id) then return 'internal'; end if;
   return 'none';
 end;
