@@ -3139,8 +3139,13 @@
   {
    "id": "t7",
    "text": "On Uploads not yet filed, the uploader's name shows a dash for a login whose cards do not read app_users (src/app/uploads/waiting/page.tsx)",
+   "done": "2026-12-21"
+  },
+  {
+   "id": "t8",
+   "text": "Give the two management screens that read app_users for a name (management/files, management/recurring-jobs) a name-only reader of their own, so their name does not depend on a card opening app_users",
    "state": "buildable",
-   "since": "2026-12-20"
+   "since": "2026-12-21"
   }
  ],
  "dhlth": [
