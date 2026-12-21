@@ -582,6 +582,8 @@ export const ROUTES: readonly RouteEntry[] = [
   {
     path: "/admin/website",
     activity: "website.content",
+    // The page itself already admits a login holding only website.propose (page.tsx: requireAnyPermission) and shows it the settings draft form; the entry now says so too.
+    alsoActivity: "website.propose",
     // Read opens the page: the photo card (website_photos) holds only that and the photo strip.
     level: "read",
     icon: Globe,
