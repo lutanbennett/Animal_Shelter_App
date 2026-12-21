@@ -762,9 +762,9 @@
   },
   {
    "id": "t4",
-   "state": "buildable",
    "since": "2026-12-10",
-   "text": "RE-MEASURE WHETHER THE EIGHT NAMES ACTUALLY FAIL, BEFORE ASKING ANYONE TO SHORTEN ANYTHING. Lutan, 2026-12-10, asked to choose between shortening them and accepting them small: *\"We agreed to use a shelter Id not name so we should have room\"* - he is challenging the premise, not picking an option. The short-code route was chosen after the figures in this item were taken (29x29 modules at 2.24 mm against a UUID's 37x37 at 1.76 mm), so the code is COARSER and may leave more plate for the name than the dev run assumed. Re-run the layout for E9, E19, E30, E42, E45, E48, E51 and E60 at the current code width and say whether any still falls below the 6 mm minimum. If none do, this question is closed and no name is shortened. If some do, bring back the actual list and the millimetres"
+   "text": "RE-MEASURE WHETHER THE EIGHT NAMES ACTUALLY FAIL, BEFORE ASKING ANYONE TO SHORTEN ANYTHING. Lutan, 2026-12-10, asked to choose between shortening them and accepting them small: *\"We agreed to use a shelter Id not name so we should have room\"* - he is challenging the premise, not picking an option. The short-code route was chosen after the figures in this item were taken (29x29 modules at 2.24 mm against a UUID's 37x37 at 1.76 mm), so the code is COARSER and may leave more plate for the name than the dev run assumed. Re-run the layout for E9, E19, E30, E42, E45, E48, E51 and E60 at the current code width and say whether any still falls below the 6 mm minimum. If none do, this question is closed and no name is shortened. If some do, bring back the actual list and the millimetres",
+   "done": "2026-12-21"
   },
   {
    "id": "t5",
@@ -778,6 +778,12 @@
    "state": "lutan",
    "text": "Print a plate and scan it from a phone outdoors at two times of day, and check a weathered sample",
    "since": "2026-12-09"
+  },
+  {
+   "id": "t7",
+   "state": "buildable",
+   "since": "2026-12-21",
+   "text": "THREE NAMES PRINT BELOW 6 MM (measured 2026-12-21, docs/decisions/2026-12-21-kennel-tag-names.md): E30 4.15 mm, E51 4.74 mm, E60 5.63 mm; the other five fit. Options: (1) set those three on two lines at 6 mm or more - RECOMMENDED, keeps the full name; (2) narrow side margins 8 to 4 mm - fixes E60 only; (3) shorten the three names. Answer in one word: 1, 2 or 3. Re-run against production names first."
   }
  ],
  "prufs": [
