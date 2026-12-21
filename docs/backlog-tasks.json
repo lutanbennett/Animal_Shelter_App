@@ -3037,13 +3037,21 @@
    "text": "Then do the review he actually asked for: walk the tap page field by field and say which are fit for a stranger.",
    "state": "buildable",
    "since": "2026-12-16",
-   "detail": "The view hands the page: resident_code, name, thai_name, species, breed, sex, size, colour, is_desexed, estimated_age_years, age_estimated_on, intake_date, bio, temperament_notes, the profile photo (already gated on approval = public_ok and a non-medical folder), is_public_visible and the current status. Ask of each one what a stranger standing at a kennel should see - intake_date and is_desexed are the kind of thing that is obviously fine until somebody thinks about it, and current_status tells a visitor the animal is dead. Drive the page signed OUT with the browser rather than reasoning from the view, because the page may show less than the view allows, and the gap between the two is itself worth recording. REVIEWED 2026-12-18 on the code (not driven): see docs/decisions/2026-12-18-tapvw-mask-and-tap-page-review.md; nothing plainly wrong beyond the mask; four field questions with recommendations remain."
+   "detail": "The view hands the page: resident_code, name, thai_name, species, breed, sex, size, colour, is_desexed, estimated_age_years, age_estimated_on, intake_date, bio, temperament_notes, the profile photo (already gated on approval = public_ok and a non-medical folder), is_public_visible and the current status. Ask of each one what a stranger standing at a kennel should see - intake_date and is_desexed are the kind of thing that is obviously fine until somebody thinks about it, and current_status tells a visitor the animal is dead. Drive the page signed OUT with the browser rather than reasoning from the view, because the page may show less than the view allows, and the gap between the two is itself worth recording. REVIEWED 2026-12-18 on the code (not driven): see docs/decisions/2026-12-18-tapvw-mask-and-tap-page-review.md; nothing plainly wrong beyond the mask; four field questions with recommendations remain.",
+   "done": "2026-12-21"
   },
   {
    "id": "t4",
    "text": "Should a tapped tag answer for a resident not publicly visible - ANSWERED 2026-12-19: yes, leave it",
    "detail": "LUTAN, 2026-12-19: \"yes all residents are reachable from a tap\". So the page is LEFT AS IT IS and is_public_visible does not gate /r/<code>. This CONFIRMS the deliberate decision of 2026-09-22 - a tag on a collar should still say who the animal is - rather than overturning it, and it is now his answer as well as that decision's, so nobody is to raise it again as an oversight or a leak. THE REACH IS STILL BY CODE: a tap page answers to whoever holds the code on the collar, which is the point of it; the public-visibility flag continues to govern the public LISTINGS, which is a different surface. If a future stream finds the flag gating this page, that is a regression against this answer.",
    "done": "2026-12-19"
+  },
+  {
+   "id": "t5",
+   "text": "Four one-word answers on the tap page: keep intake date, the died sentence, the R-code and the Thai name?",
+   "state": "buildable",
+   "since": "2026-12-21",
+   "detail": "Driven signed out 2026-12-21, nothing plainly wrong; see the driven section of docs/decisions/2026-12-18-tapvw-mask-and-tap-page-review.md. Options and recommendations: 1 intake date keep/remove (keep); 2 died sentence keep/say only no longer at the shelter (keep); 3 R-code keep/remove (keep); 4 Thai name in English keep/Thai only (keep). Answer e.g. keep all four. Change the page only if he says otherwise."
   }
  ],
  "rvhub": [
