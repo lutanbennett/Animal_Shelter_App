@@ -3480,17 +3480,19 @@
   },
   {
    "id": "t3",
-   "text": "Remember a supplier name when a person ticks remember on a bill's supplier correction (source learned, insert only), and use it on the next one",
+   "text": "Remember a supplier name automatically whenever a person makes a bill's supplier correction (source learned, insert only), and use it on the next one",
    "state": "buildable",
    "since": "2026-12-20",
-   "blockedBy": "lrnnm.t5"
+   "blockedBy": "lrnnm.t5",
+   "detail": " LUTAN 2026-12-21: \"no remember this button, it should just automatically save into the translation table\". SUPERSEDES the design file's \"one extra tick\": a person's correction IS the confirmation, so it is saved every time with no tick. What still holds from the design: it learns only from a PERSON's correction, never from the machine's own guess; it never picks between two; it never overwrites a typed row; per shelter."
   },
   {
    "id": "t4",
    "text": "The same for animals: tick on the resident correction, two animals with one name give a question showing both, deceased animals offered marked and never applied silently; adds the animals tab to the page",
    "state": "buildable",
    "since": "2026-12-20",
-   "blockedBy": "lrnnm.t2"
+   "blockedBy": "lrnnm.t2",
+   "detail": " LUTAN 2026-12-21: \"no remember this button, it should just automatically save into the translation table\". SUPERSEDES the design file's \"one extra tick\": a person's correction IS the confirmation, so it is saved every time with no tick. What still holds from the design: it learns only from a PERSON's correction, never from the machine's own guess; it never picks between two; it never overwrites a typed row; per shelter."
   },
   {
    "id": "t5",
@@ -3505,6 +3507,13 @@
    "state": "buildable",
    "since": "2026-12-20",
    "blockedBy": "lrnnm.t4"
+  },
+  {
+   "id": "t7",
+   "text": "Remove the remember tick from the Bills slip attach (#2530): attaching a slip to a bill saves the payee name every time",
+   "state": "buildable",
+   "since": "2026-12-21",
+   "detail": "Built 2026-12-19 as an opt-in tick (src/app/bills/actions.ts, the remember branch). LUTAN 2026-12-21: \"no remember this button, it should just automatically save into the translation table\". SUPERSEDES the design file's \"one extra tick\": a person's correction IS the confirmation, so it is saved every time with no tick. What still holds from the design: it learns only from a PERSON's correction, never from the machine's own guess; it never picks between two; it never overwrites a typed row; per shelter. Keep everything else that branch does: insert only, a name already held is left alone, a processor name is not remembered, and a login without the Suppliers card (suppliers.directory, which 0573 asks for the insert) still attaches and gets the existing notice. Also correct the design file's plain-English section, which still describes the tick."
   }
  ],
  "encsn": [
