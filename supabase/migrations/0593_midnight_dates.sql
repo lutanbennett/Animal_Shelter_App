@@ -271,7 +271,7 @@ declare
   v_file text;
   v_att attachments;
 begin
-  if not coalesce((select can_approve_photos()), false) then
+  if not coalesce((select has_permission('photos.approve')), false) then
     raise exception 'You do not have permission to assign a photo';
   end if;
 
