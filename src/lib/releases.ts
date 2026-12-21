@@ -76,6 +76,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  "The red \u201cyou\u2019re offline\u201d bar no longer flashes up when you move from one page to another. It still appears when the connection really fails.",
   "A bill saved, a payment recorded, or a vaccination or blood test due date worked out between midnight and 7 am now takes today\u2019s date instead of yesterday\u2019s.",
 ];
 
