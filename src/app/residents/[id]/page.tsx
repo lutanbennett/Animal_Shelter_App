@@ -1,4 +1,5 @@
 import { notFound, redirect } from "next/navigation";
+import { labelIn, type Labels } from "@/lib/i18n/labels";
 import { createClient } from "@/lib/supabase/server";
 import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
@@ -88,7 +89,7 @@ export default async function ResidentPage(
     supabase
       .from("resident_list_view")
       .select(
-        "current_status, enclosure_id, enclosure_name, enclosure_name_th, zone_id, zone_name, zone_name_th, zone_internal, zone_colour",
+        "current_status, enclosure_id, enclosure_name, labels, zone_id, zone_name, zone_internal, zone_colour",
       )
       .eq("resident_id", id)
       .limit(1)

@@ -1,4 +1,5 @@
 import "server-only";
+import { labelIn, type Labels } from "@/lib/i18n/labels";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { appUserLabel, loadAppUsersById } from "@/lib/auth/app-users";
 import { loadEnclosureOptions } from "@/lib/enclosures/options";
@@ -128,10 +129,9 @@ export type EnclosureChoices = {
 type WhereRow = {
   enclosure_id: string;
   enclosure_name: string;
-  enclosure_name_th: string | null;
+  labels: Labels;
   zone_id: string;
   zone_name: string;
-  zone_name_th: string | null;
   zone_colour: string | null;
 };
 
@@ -162,7 +162,7 @@ export async function loadEnclosureChoices(supabase: SupabaseClient): Promise<En
   const [{ data }, order] = await Promise.all([
     supabase
       .from("resident_who_and_where")
-      .select("enclosure_id, enclosure_name, enclosure_name_th, zone_id, zone_name, zone_name_th, zone_colour")
+      .select("enclosure_id, enclosure_name, labels, zone_id, zone_name, zone_colour")
       .not("enclosure_id", "is", null)
       .returns<WhereRow[]>(),
     loadPlaceOrder(supabase),
@@ -172,9 +172,9 @@ export async function loadEnclosureChoices(supabase: SupabaseClient): Promise<En
     if (!row.enclosure_id || !row.zone_id) continue;
     const zone =
       zones.get(row.zone_id) ??
-      { id: row.zone_id, name: row.zone_name, nameTh: row.zone_name_th, colour: row.zone_colour, enclosures: [] };
+      { id: row.zone_id, name: row.zone_name, nameTh: labelIn(row.labels, "zone_name", "th"), colour: row.zone_colour, enclosures: [] };
     if (!zone.enclosures.some((e) => e.id === row.enclosure_id)) {
-      zone.enclosures.push({ id: row.enclosure_id, name: row.enclosure_name, nameTh: row.enclosure_name_th });
+      zone.enclosures.push({ id: row.enclosure_id, name: row.enclosure_name, nameTh: labelIn(row.labels, "enclosure_name", "th") });
     }
     zones.set(row.zone_id, zone);
   }

@@ -1,3 +1,4 @@
+import { labelIn } from "@/lib/i18n/labels";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -50,7 +51,7 @@ export async function generateMetadata(
   const enclosure = await loadPublicEnclosure(supabase, id);
   if (!enclosure) return { title: t.header.appName };
   return {
-    title: `${placeName(locale, enclosure.name, enclosure.name_th)} · ${t.header.appName}`,
+    title: `${placeName(locale, enclosure.name, labelIn(enclosure.labels, "name", "th"))} · ${t.header.appName}`,
     ...(origin ? { metadataBase: origin } : {}),
     // Not a page to be found by search: it exists for the code.
     robots: { index: false },
@@ -95,12 +96,12 @@ export default async function EnclosureTagPage(props: PageProps<"/e/[id]">) {
         <div className="flex flex-col gap-2">
           <div className="flex flex-wrap items-center gap-2">
             <span className="rounded-full bg-surface px-2 py-0.5 text-xs font-medium text-muted">
-              {c.zone}: {placeName(locale, enclosure.zone_name, enclosure.zone_name_th)}
+              {c.zone}: {placeName(locale, enclosure.zone_name, labelIn(enclosure.labels, "zone_name", "th"))}
             </span>
           </div>
           <h1 className="break-words font-display text-[32px] font-bold leading-tight text-site-ink sm:text-4xl">{enclosure.name}</h1>
-          {enclosure.name_th && (
-            <p className="text-base text-muted">{enclosure.name_th}</p>
+          {labelIn(enclosure.labels, "name", "th") && (
+            <p className="text-base text-muted">{labelIn(enclosure.labels, "name", "th")}</p>
           )}
         </div>
 

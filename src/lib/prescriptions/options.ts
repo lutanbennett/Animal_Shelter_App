@@ -1,3 +1,4 @@
+import { labelOr, type Labels } from "@/lib/i18n/labels";
 import type { createClient } from "@/lib/supabase/server";
 import { loadLinkableVisits, type LinkableVisit } from "@/lib/clinics/linkable";
 import type { Locale } from "@/lib/i18n/locales";
@@ -36,9 +37,9 @@ export async function loadPrescriptionOptions(
   const [medications, linkable, roundRows] = await Promise.all([
     supabase
       .from("picker_medications")
-      .select("id, name, name_th, dose_unit, strength_value, strength_unit")
+      .select("id, name, labels, dose_unit, strength_value, strength_unit")
       .order("name")
-      .returns<(MedicationOption & { name_th: string | null })[]>(),
+      .returns<(MedicationOption & { labels: Labels })[]>(),
     loadLinkableVisits(supabase, residentId, { notInFuture: true, keep: keepVisitId }),
     supabase
       .from("rounds")
@@ -60,7 +61,7 @@ export async function loadPrescriptionOptions(
   return {
     medications: {
       ...medications,
-      data: medications.data?.map(({ name_th, ...m }) => ({ ...m, name: localLabel(locale, m.name, name_th) })) ?? null,
+      data: medications.data?.map(({ labels, ...m }) => ({ ...m, name: labelOr(labels, "name", locale, m.name) })) ?? null,
     },
     clinicVisits,
     rounds,

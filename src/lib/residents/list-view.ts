@@ -1,4 +1,5 @@
 import "server-only";
+import { labelIn, type Labels } from "@/lib/i18n/labels";
 import type { createClient } from "@/lib/supabase/server";
 import { residentCodeTerm } from "@/lib/residents/code-search";
 import { SYSTEM_ZONE } from "@/lib/enclosures/options";
@@ -101,7 +102,7 @@ export function applyFilters<
 
 /** The columns the (non-volunteer) residents list reads from `resident_list_view`. */
 const LIST_COLUMNS =
-  "resident_id, name, resident_code, thai_name, other_names, current_status, enclosure_id, enclosure_name, enclosure_name_th, zone_id, zone_name, zone_name_th, zone_internal, zone_colour";
+  "resident_id, name, resident_code, thai_name, other_names, current_status, enclosure_id, enclosure_name, labels, zone_id, zone_name, zone_internal, zone_colour";
 
 type Params = Record<string, string | string[] | undefined>;
 

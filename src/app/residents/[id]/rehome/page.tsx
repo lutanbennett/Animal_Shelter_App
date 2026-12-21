@@ -1,4 +1,5 @@
 import { requireFullResident } from "@/lib/residents/who-and-where";
+import { labelIn, type Labels } from "@/lib/i18n/labels";
 import { canTagNote } from "@/lib/note-tags/can";
 import Link from "next/link";
 import { can } from "@/lib/permissions/can";
@@ -42,7 +43,7 @@ export default async function RehomePage(props: PageProps<"/residents/[id]/rehom
       >(),
     supabase
       .from("resident_list_view")
-      .select("current_status, enclosure_name, enclosure_name_th, zone_name, zone_name_th, zone_colour")
+      .select("current_status, enclosure_name, labels, zone_name, zone_colour")
       .eq("resident_id", id)
       .limit(1)
       .returns<
@@ -50,9 +51,8 @@ export default async function RehomePage(props: PageProps<"/residents/[id]/rehom
           current_status: string | null;
           enclosure_name: string | null;
 
-          enclosure_name_th: string | null;
+          labels: Labels;
           zone_name: string | null;
-          zone_name_th: string | null;
           zone_colour: string | null;
         }[]
       >(),
@@ -165,8 +165,8 @@ export default async function RehomePage(props: PageProps<"/residents/[id]/rehom
           residentId={id}
           current={{
             status: currentStatus,
-            enclosureName: placeName(locale, status?.enclosure_name, status?.enclosure_name_th) || null,
-            zoneName: placeName(locale, status?.zone_name, status?.zone_name_th) || null,
+            enclosureName: placeName(locale, status?.enclosure_name, labelIn(status?.labels, "enclosure_name", "th")) || null,
+            zoneName: placeName(locale, status?.zone_name, labelIn(status?.labels, "zone_name", "th")) || null,
             zoneColour: status?.zone_colour ?? null,
             carerName: carerName(currentCarerId),
             since: placementResult.data?.[0]?.start_date ?? null,

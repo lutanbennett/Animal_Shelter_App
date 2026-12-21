@@ -16,6 +16,8 @@
  * Pure: no database, no i18n. scripts/check-units.mjs runs it.
  */
 
+import { labelIn, type Labels } from "@/lib/i18n/labels";
+
 export type ItemKind = "medication" | "diet";
 
 export type UnitConversion = {
@@ -48,7 +50,7 @@ export type ConversionRow = {
   medication_id: string | null;
   diet_type_id: string | null;
   unit: string;
-  unit_th: string | null;
+  labels: Labels;
   base_units_per: number | string;
   is_purchase_unit: boolean;
   is_default_purchase?: boolean;
@@ -57,13 +59,13 @@ export type ConversionRow = {
 };
 
 export const CONVERSION_COLUMNS =
-  "id, medication_id, diet_type_id, unit, unit_th, base_units_per, is_purchase_unit, is_default_purchase, is_count_unit, note";
+  "id, medication_id, diet_type_id, unit, labels, base_units_per, is_purchase_unit, is_default_purchase, is_count_unit, note";
 
 export function conversionOf(row: ConversionRow): UnitConversion {
   return {
     id: row.id,
     unit: row.unit,
-    unitTh: row.unit_th,
+    unitTh: labelIn(row.labels, "unit", "th"),
     basePer: Number(row.base_units_per),
     isPurchase: row.is_purchase_unit,
     isDefaultPurchase: row.is_default_purchase,

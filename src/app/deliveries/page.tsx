@@ -1,9 +1,10 @@
+import { localLabel } from "@/lib/translations/labels";
 import Link from "next/link";
+import { labelOr, type Labels } from "@/lib/i18n/labels";
 import { billCostParam } from "@/lib/bills/cost-param";
 import { Receipt, Scale } from "lucide-react";
 import { requirePermission } from "@/lib/permissions/require";
 import { getT } from "@/lib/i18n/get-t";
-import { localLabel } from "@/lib/translations/labels";
 import { dietUnitLabel, doseUnitLabel } from "@/lib/i18n/enum-labels";
 import { formatBahtPrice, formatDateTime, todayIso } from "@/lib/format";
 import { formatQuantity } from "@/lib/diets/options";
@@ -41,7 +42,7 @@ import { canUseBills } from "@/lib/bills/access";
  * same fields.
  */
 
-type ItemRow = { id: string; name: string; name_th: string | null; unit: string; label_drive_file_id?: string | null };
+type ItemRow = { id: string; name: string; labels: Labels; unit: string; label_drive_file_id?: string | null };
 
 type ReceiptRow = {
   id: string;
@@ -77,8 +78,8 @@ export default async function DeliveriesPage(props: PageProps<"/deliveries">) {
   const billCost = billCostParam(searchParams.cost);
 
   const [medicationResult, dietResult, countsResult, suppliersResult, receiptsResult, conversionsResult] = await Promise.all([
-    supabase.from("stock_medications").select("id, name, name_th, unit:dose_unit, label_drive_file_id").order("name").returns<ItemRow[]>(),
-    supabase.from("stock_diet_types").select("id, name, name_th, unit").order("name").returns<ItemRow[]>(),
+    supabase.from("stock_medications").select("id, name, labels, unit:dose_unit, label_drive_file_id").order("name").returns<ItemRow[]>(),
+    supabase.from("stock_diet_types").select("id, name, labels, unit").order("name").returns<ItemRow[]>(),
     supabase
       .from("stock_counts")
       .select("medication_id, diet_type_id, counted_at")
@@ -109,7 +110,7 @@ export default async function DeliveriesPage(props: PageProps<"/deliveries">) {
     (unitLabel: (unit: string) => string) =>
     (row: ItemRow): DeliveryFormItem => ({
       id: row.id,
-      name: localLabel(locale, row.name, row.name_th),
+      name: labelOr(row.labels, "name", locale, row.name),
       unit: unitLabel(row.unit),
       labelFileId: row.label_drive_file_id ?? null,
       conversions: conversions[row.id] ?? [],
@@ -137,7 +138,7 @@ export default async function DeliveriesPage(props: PageProps<"/deliveries">) {
 
   const suppliers = suppliersResult.data ?? [];
   const supplierName = new Map(suppliers.map((s) => [s.id, s.name]));
-  const itemName = new Map([...medications, ...diets].map((i) => [i.id, localLabel(locale, i.name, i.name_th)]));
+  const itemName = new Map([...medications, ...diets].map((i) => [i.id, labelOr(i.labels, "name", locale, i.name)]));
   const receipts = receiptsResult.data ?? [];
   // A line on a bill shares the bill's photos and total (the header, 0308); a line from before bills keeps its own photos.
   const deliveryIds = [...new Set(receipts.flatMap((r) => (r.delivery_id ? [r.delivery_id] : [])))];

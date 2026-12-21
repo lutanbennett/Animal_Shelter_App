@@ -1,4 +1,5 @@
 import { can } from "@/lib/permissions/can";
+import { labelIn, type Labels } from "@/lib/i18n/labels";
 import { formatDate, todayIso } from "@/lib/format";
 import { localLabel } from "@/lib/translations/labels";
 import { ArchiveRecordControl } from "@/components/ArchiveRecordControl";
@@ -101,11 +102,11 @@ export async function renderImmunizationsSection(ctx: SectionContext): Promise<R
       : { data: [] as { id: string; name_th: string | null }[] };
   const { data: nextDue } = await supabase
     .from("immunization_next_due")
-    .select("immunization_type_name, immunization_type_name_th, next_due_date")
+    .select("immunization_type_name, labels, next_due_date")
     .eq("resident_id", id)
     .not("next_due_date", "is", null)
     .order("next_due_date", { ascending: true })
-    .returns<{ immunization_type_name: string; immunization_type_name_th: string | null; next_due_date: string }[]>();
+    .returns<{ immunization_type_name: string; labels: Labels; next_due_date: string }[]>();
   const today = todayIso();
   return (
     <div className="flex flex-col gap-4">
@@ -143,7 +144,7 @@ export async function renderImmunizationsSection(ctx: SectionContext): Promise<R
                 className="flex items-center justify-between"
               >
                 <span className="text-foreground">
-                  {localLabel(locale, n.immunization_type_name, n.immunization_type_name_th)}
+                  {localLabel(locale, n.immunization_type_name, labelIn(n.labels, "immunization_type_name", "th"))}
                 </span>
                 <span
                   className={

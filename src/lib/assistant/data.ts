@@ -1,4 +1,5 @@
 import "server-only";
+import { labelIn, type Labels } from "@/lib/i18n/labels";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { loadEnclosureOptions, type EnclosureOption, type ZoneOption } from "@/lib/enclosures/options";
 import { can, type Permissions } from "@/lib/permissions/can";
@@ -87,7 +88,7 @@ type ListRow = {
   current_status: string | null;
   enclosure_id: string | null;
   enclosure_name: string | null;
-  enclosure_name_th: string | null;
+  labels: Labels;
   profile_photo_drive_file_id: string | null;
 };
 
@@ -130,7 +131,7 @@ export async function loadAssistantContext(
     supabase
       .from("resident_who_and_where")
       .select(
-        "resident_id:id, name, thai_name, resident_code, current_status, enclosure_id, enclosure_name, enclosure_name_th, profile_photo_drive_file_id",
+        "resident_id:id, name, thai_name, resident_code, current_status, enclosure_id, enclosure_name, labels, profile_photo_drive_file_id",
       )
       .or(NOT_DECEASED)
       .order("name")
@@ -204,7 +205,7 @@ export async function loadAssistantContext(
     code: r.resident_code,
     enclosureId: r.enclosure_id,
     enclosureName: r.enclosure_name,
-    enclosureNameTh: r.enclosure_name_th,
+    enclosureNameTh: labelIn(r.labels, "enclosure_name", "th"),
     status: r.current_status,
     photoFileId: r.profile_photo_drive_file_id,
     // Only meaningful while they're actually in hospital; it is set on

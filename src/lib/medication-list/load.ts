@@ -1,11 +1,11 @@
 import type { createClient } from "@/lib/supabase/server";
+import { labelIn, labelOr, type Labels } from "@/lib/i18n/labels";
 import { todayIso } from "@/lib/format";
 import { loadPlaceOrder } from "@/lib/enclosures/order";
 import { doseDueState, type DueSchedule } from "./due";
 import { SCHEDULE_COLUMNS } from "@/lib/prescriptions/schedule";
 import { ROUND_KEYS, type RoundKey } from "@/lib/rounds/suggest";
 import type { Locale } from "@/lib/i18n/locales";
-import { localLabel } from "@/lib/translations/labels";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
@@ -19,7 +19,7 @@ type PrescriptionRow = DueSchedule & {
   notes: string | null;
 };
 
-type MedicationRow = { id: string; name: string; name_th: string | null; dose_unit: string; label_drive_file_id: string | null };
+type MedicationRow = { id: string; name: string; labels: Labels; dose_unit: string; label_drive_file_id: string | null };
 
 /** A row of `medication_list_residents` (0136): who a resident is and where it lives. */
 type PlacementRow = {
@@ -30,9 +30,8 @@ type PlacementRow = {
   current_status: string | null;
   enclosure_id: string | null;
   enclosure_name: string | null;
-  enclosure_name_th: string | null;
+  labels: Labels;
   zone_name: string | null;
-  zone_name_th: string | null;
   zone_colour: string | null;
 };
 
@@ -136,12 +135,12 @@ export async function loadMedicationList(
       .returns<PrescriptionRow[]>(),
     supabase
       .from("medication_list_medications")
-      .select("id, name, dose_unit, label_drive_file_id, name_th")
+      .select("id, name, dose_unit, label_drive_file_id, labels")
       .returns<MedicationRow[]>(),
     supabase
       .from("medication_list_residents")
       .select(
-        "id, name, thai_name, profile_photo_drive_file_id, current_status, enclosure_id, enclosure_name, enclosure_name_th, zone_name, zone_name_th, zone_colour",
+        "id, name, thai_name, profile_photo_drive_file_id, current_status, enclosure_id, enclosure_name, labels, zone_name, zone_colour",
       )
       .returns<PlacementRow[]>(),
     // Read as the rounds table and its join table (0137/0138): visible exactly when the prescription is.
@@ -211,7 +210,7 @@ export async function loadMedicationList(
       medicationId: rx.medication_id,
       place,
       rounds,
-      name: localLabel(locale, medication.name, medication.name_th),
+      name: labelOr(medication.labels, "name", locale, medication.name),
       doseUnit: medication.dose_unit,
       quantity: quantity != null && Number.isFinite(quantity) ? quantity : null,
       schedule: rx,
@@ -243,7 +242,7 @@ export async function loadMedicationList(
     let zone = zones.get(place.zone_name);
     if (!zone) {
       zone = {
-        group: { zone: { name: place.zone_name, nameTh: place.zone_name_th, colour: place.zone_colour }, enclosures: [] },
+        group: { zone: { name: place.zone_name, nameTh: labelIn(place.labels, "zone_name", "th"), colour: place.zone_colour }, enclosures: [] },
         enclosures: new Map(),
       };
       zones.set(place.zone_name, zone);
@@ -252,7 +251,7 @@ export async function loadMedicationList(
     let enclosure = zone.enclosures.get(key);
     if (!enclosure) {
       enclosure = {
-        enclosure: { name: place.enclosure_name, nameTh: place.enclosure_name_th },
+        enclosure: { name: place.enclosure_name, nameTh: labelIn(place.labels, "enclosure_name", "th") },
         residents: [],
       };
       zone.enclosures.set(key, enclosure);
