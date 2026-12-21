@@ -35,6 +35,7 @@ import { loadResidentCard } from "@/lib/residents/card";
 import { loadPublicStoriesFor } from "@/lib/adoption-updates/public";
 import { PublicPhoto } from "@/components/PublicPhoto";
 import { residentTagPath } from "@/lib/tags/links";
+import { LanguageSwitcher } from "@/app/LanguageSwitcher";
 import { PublicHeader } from "@/app/adopt/PublicHeader";
 import { PublicFooter } from "@/app/adopt/PublicFooter";
 
@@ -213,6 +214,11 @@ export default async function ResidentCardPage(props: PageProps<"/r/[code]">) {
   return (
     <main className="flex flex-1 flex-col">
       {!onTagHost && <PublicHeader />}
+      {onTagHost && (
+        <div className="flex justify-end px-6 pt-4 sm:px-12">
+          <LanguageSwitcher tone="site" />
+        </div>
+      )}
 
       <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 px-6 py-10 sm:px-12">
         {!user && (
