@@ -3093,10 +3093,23 @@
   },
   {
    "id": "t5",
-   "text": "Four one-word answers on the tap page: keep intake date, the died sentence, the R-code and the Thai name?",
+   "text": "Four answers on the tap page - ANSWERED 2026-12-21: keep intake date, R-code, Thai name; died sentence stays",
+   "detail": "Driven signed out 2026-12-21, nothing plainly wrong; see the driven section of docs/decisions/2026-12-18-tapvw-mask-and-tap-page-review.md. Options and recommendations: 1 intake date keep/remove (keep); 2 died sentence keep/say only no longer at the shelter (keep); 3 R-code keep/remove (keep); 4 Thai name in English keep/Thai only (keep). Answer e.g. keep all four. Change the page only if he says otherwise. LUTAN 2026-12-21: 1 keep; 2 keep \"no longer with us\" if a card ever answers after a death, BUT in practice the card is taken out of the shelter when the animal dies, and the resident should be removed from its enclosure when it passes away; 3 keep; 4 keep; plus: there should be a Thai version of this page.",
+   "done": "2026-12-21"
+  },
+  {
+   "id": "t6",
+   "text": "Give the tap page a Thai version a stranger can reach (Lutan 2026-12-21)",
    "state": "buildable",
    "since": "2026-12-21",
-   "detail": "Driven signed out 2026-12-21, nothing plainly wrong; see the driven section of docs/decisions/2026-12-18-tapvw-mask-and-tap-page-review.md. Options and recommendations: 1 intake date keep/remove (keep); 2 died sentence keep/say only no longer at the shelter (keep); 3 R-code keep/remove (keep); 4 Thai name in English keep/Thai only (keep). Answer e.g. keep all four. Change the page only if he says otherwise."
+   "detail": "The page already reads text in the reader's language (getT locale, localizedField), but it has no language switch of its own, so a signed-out stranger may only ever see the language their phone or a cookie picks. First establish what a Thai phone actually gets today, then add whatever is missing (a switch on the page, or Thai picked from the phone). The manual way stays."
+  },
+  {
+   "id": "t7",
+   "text": "Check that recording a death takes the resident out of its enclosure; fix it if not (Lutan 2026-12-21)",
+   "state": "buildable",
+   "since": "2026-12-21",
+   "detail": "His words: the card is taken away from the shelter when an animal dies and the resident should be removed from the enclosure when it passes away. Not yet established whether the Deceased status change clears the enclosure placement today; read the code and a dev row before building anything."
   }
  ],
  "rvhub": [
