@@ -3194,15 +3194,6 @@
    "since": "2026-12-20"
   }
  ],
- "dtval": [
-  {
-   "id": "t1",
-   "text": "Make isIsoDate refuse a date that is not on the calendar, and turn the KNOWN GAP test round",
-   "state": "buildable",
-   "since": "2026-12-19",
-   "detail": "Read every caller first: one may use it only to tell a date from free text. src/lib/management/forecast-window.ts has its own copy using Date.parse, which may roll 31 February over rather than refuse it: test it, and use one function."
-  }
- ],
  "tstbd": [
   {
    "id": "t1",
@@ -3458,22 +3449,6 @@
    "text": "Use the slip reading in the match: docs/decisions/2026-12-20-slip-reader.md reports that Kbank's three-letter code in the transaction id (last two letters QR, PM, PP, OR, TF) sorts the slips by kind, and that 6 slips have no payee, 2 no date and 3 no transaction id; the match should treat those as questions, not guesses",
    "since": "2026-12-20",
    "done": "2026-12-20"
-  }
- ],
- "chkst": [
-  {
-   "id": "t1",
-   "state": "buildable",
-   "since": "2026-12-20",
-   "text": "Make check-adoption-publish-roundtrip.mjs and check-adoption-media-approval.mjs send a shelter for the test resident they insert",
-   "detail": "Found by PR #2563, 2026-12-20: both fail while inserting a test resident with no shelter, before reaching anything they check. scriptShelterHeaders is the existing helper."
-  },
-  {
-   "id": "t2",
-   "state": "buildable",
-   "since": "2026-12-20",
-   "text": "Settle why check-home-cards.mjs fails on the propose_website card, and fix the card's tile or the check",
-   "detail": "Found by PR #2566, 2026-12-20, and run again on main the same day by the planner: 1 failed. Read which of the two is wrong before changing either."
   }
  ],
  "lrnnm": [

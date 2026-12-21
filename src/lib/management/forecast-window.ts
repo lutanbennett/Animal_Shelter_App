@@ -6,6 +6,7 @@
  */
 
 import { addDaysIso, todayIso } from "@/lib/format";
+import { isIsoDate as isCalendarDate } from "@/lib/placements/dates";
 
 export type ForecastWindow = {
   /** Inclusive ISO dates. */
@@ -38,7 +39,7 @@ export function isoDatePlus(days: number): string {
 }
 
 function isIsoDate(value: unknown): value is string {
-  return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value));
+  return typeof value === "string" && isCalendarDate(value);
 }
 
 function daysBetween(from: string, to: string): number {
