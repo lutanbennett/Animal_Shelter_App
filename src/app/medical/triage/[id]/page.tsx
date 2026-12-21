@@ -1,6 +1,7 @@
 import { CLINIC_COLUMNS, toClinic, type ClinicOrgRow } from "@/lib/clinics/organisations";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { EmailBodyText } from "@/components/EmailBodyText";
 import { requirePermission } from "@/lib/permissions/require";
 import { getT } from "@/lib/i18n/get-t";
 import { labelOr, type Labels } from "@/lib/i18n/labels";
@@ -19,9 +20,9 @@ export default async function TriageItemPage({ params }: { params: Promise<{ id:
   const [item, residents, states, bloodTypes, procedureTypes, clinics] = await Promise.all([
     supabase
       .from("medical_inbox")
-      .select("id, file_name, mime_type, email_from, email_subject, filed_at, set_aside_at")
+      .select("id, file_name, mime_type, email_from, email_subject, email_body, filed_at, set_aside_at")
       .eq("id", id)
-      .returns<{ id: string; file_name: string | null; mime_type: string | null; email_from: string | null; email_subject: string | null; filed_at: string | null; set_aside_at: string | null }[]>(),
+      .returns<{ id: string; file_name: string | null; mime_type: string | null; email_from: string | null; email_subject: string | null; email_body: string | null; filed_at: string | null; set_aside_at: string | null }[]>(),
     supabase.from("residents").select("id, name, resident_code").order("name").returns<{ id: string; name: string; resident_code: string }[]>(),
     supabase.from("resident_current_state").select("resident_id").eq("is_deceased", true).returns<{ resident_id: string }[]>(),
     supabase.from("blood_test_types").select("id, name, labels").order("name").returns<{ id: string; name: string; labels: Labels }[]>(),
@@ -40,6 +41,7 @@ export default async function TriageItemPage({ params }: { params: Promise<{ id:
         <h1 className="break-words text-xl font-semibold text-foreground">{row.email_subject || row.file_name}</h1>
         <p className="break-words text-sm text-muted">{[row.file_name, row.email_from].filter(Boolean).join(" · ")}</p>
       </div>
+      <EmailBodyText label={s.emailBody} text={row.email_body} />
       {["image/jpeg", "image/png", "image/webp"].includes(row.mime_type ?? "") && (
         <img src={src} alt={s.preview} className="max-h-96 rounded border border-border object-contain" />
       )}

@@ -8,6 +8,7 @@ import { MAX_UPLOAD_BYTES } from "@/lib/uploads/limits";
 import { holdable, holdAttachment, isHeld, markConnected } from "@/lib/holding/email-holding";
 import { bounceReason, fileOrHold, type Refusal } from "@/lib/holding/hold-file";
 import { todayIso } from "@/lib/format";
+import { capEmailBody } from "@/lib/holding/email-body";
 import { isInlineNoise } from "@/lib/bills/email-intake";
 
 /**
@@ -45,7 +46,7 @@ export async function POST(request: Request) {
   const envFrom = clip(request.headers.get("x-email-from"), 320);
   const envTo = clip(request.headers.get("x-email-to"), 320);
   const db = createAdminClient({ shelterId });
-  const refuse = (row: { email_from: string | null; email_subject?: string | null; reason: string }) =>
+  const refuse = (row: { email_from: string | null; email_subject?: string | null; reason: string; email_body?: string | null }) =>
     db.from("medical_email_refusals").insert({ shelter_id: shelterId, email_to: envTo, size_bytes: rawBytes.length, ...row, reason: row.reason.slice(0, 1000) });
 
   let parsed;
@@ -60,6 +61,9 @@ export async function POST(request: Request) {
   const from = clip(parsed.from?.address ?? envFrom, 320);
   const subject = clip(parsed.subject, 500);
   const messageId = clip(parsed.messageId, 900) ?? `sha256:${createHash("sha256").update(rawBytes).digest("hex")}`;
+  // Kept once per message: on the first row made, else on the refusal row (#nodoc t54).
+  const body = capEmailBody(parsed.text);
+  let bodyKept = false;
   const attachments = (parsed.attachments ?? []).filter(
     (a) => !isInlineNoise({ disposition: a.disposition, mimeType: a.mimeType, size: toBytes(a.content).length }),
   );
@@ -108,7 +112,9 @@ export async function POST(request: Request) {
         size_bytes: bytes.length,
         // The content hash is what makes filing the same report twice recognisable (scripts/lib/visit-report-file.mjs).
         fields: { sha256: createHash("sha256").update(bytes).digest("hex") },
+        email_body: bodyKept ? null : body,
       });
+      if (!error && body) bodyKept = true;
       if (error) {
         try {
           await drive.deleteFile(driveFileId);
@@ -141,10 +147,10 @@ export async function POST(request: Request) {
 
   if (refusal) {
     const bounce = bounceReason(refusal, "document", filed + held + already);
-    await refuse({ email_from: from, email_subject: subject, reason: bounce });
+    await refuse({ email_from: from, email_subject: subject, reason: bounce, email_body: bodyKept ? null : body });
     return Response.json({ error: "holding_refused", bounce }, { status: 422, headers: NO_STORE });
   }
-  if (attachments.length === 0) await refuse({ email_from: from, email_subject: subject, reason: "The email had no attachment, so there was nothing to file. Documents must be attached as a PDF or photo." });
-  else if (refused.length) await refuse({ email_from: from, email_subject: subject, reason: refused.join(" ") });
+  if (attachments.length === 0) await refuse({ email_from: from, email_subject: subject, reason: "The email had no attachment, so there was nothing to file. Documents must be attached as a PDF or photo.", email_body: bodyKept ? null : body });
+  else if (refused.length) await refuse({ email_from: from, email_subject: subject, reason: refused.join(" "), email_body: bodyKept ? null : body });
   return Response.json({ ok: true, filed, held, already, refused: refused.length }, { headers: NO_STORE });
 }

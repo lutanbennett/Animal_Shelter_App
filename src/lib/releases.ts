@@ -76,6 +76,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "A bill or medical document that arrives by email now keeps the words of the email as well. Open the card in the Bills inbox, or the document on the Medical emails page, and press \u201cWhat the email said\u201d to read it. An email with no attachment is kept too, under the emails that could not be filed. The text is only shown, never copied into anything. Emails that arrived before this update have none.", cards: ["bills", "medical_triage"] },
   "The red \u201cyou\u2019re offline\u201d bar no longer flashes up when you move from one page to another. It still appears when the connection really fails.",
   "A bill saved, a payment recorded, or a vaccination or blood test due date worked out between midnight and 7 am now takes today\u2019s date instead of yesterday\u2019s.",
 ];
