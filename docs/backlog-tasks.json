@@ -3035,7 +3035,7 @@
   {
    "id": "t2",
    "text": "List the chapters and say, for each, whether a public data path exists - several do not, and that is the real size of this.",
-   "state": "buildable",
+   "done": "2026-12-21",
    "since": "2026-12-16",
    "detail": "Measured 2026-12-16: post-adoption updates EXIST publicly (public_adoption_updates, video included). Bio, temperament and arrival date exist (public_resident_cards). The origin story and its media do NOT yet - that is #ostry, and this item is its reader. Updates while at the shelter have no public view. FOSTERING HAS NO PER-ANIMAL PUBLIC PRESENCE AT ALL: /foster is a site page about fostering, nothing per animal. The adoption is a status change, not an event with a date and a picture. Write the list before any layout: this item is mostly plumbing with a page on the end, and sizing it from the page would be wrong by a wide margin."
   },
