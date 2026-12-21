@@ -124,3 +124,21 @@ test("a delivery is read from the product, qty, weight and unit: units converted
   assert.equal(readSheetDelivery({ product: "canned", qty: "2", unit: "kg" }, [], held).reason, "unitMismatch");
   assert.equal(readSheetDelivery({ product: "unknown", qty: "2", unit: "kg" }, [], held).status, "noIngredient");
 });
+
+test("N/A is blank, a leftover float is its figure, and No resident in the residet column counts", () => {
+  const a = lineFromRow(row({ "line description": "d", "line amount": 99.99999999999999, residet: "N/A" }), cols);
+  assert.deepEqual(a.problems, []);
+  assert.equal(a.line.amount, "100.00");
+  assert.equal(a.line.resident_code, undefined);
+  const b = lineFromRow(row({ "line description": "d", "line amount": 5, residet: "No resident" }), cols);
+  assert.deepEqual(b.problems, []);
+  assert.equal(b.line.animal_name, "No resident");
+});
+
+test("a kind differing only in capitals is respelt to the shelter's label; one that is no cost type is a finding", () => {
+  const rows = [row({ bill: 3, kind: "lab WORK", "line description": "a", "line amount": 5 }), row({ bill: 3, kind: "Zoo", "line description": "b", "line amount": 5 })];
+  const { out, counts, findings } = convertSheet({ header: HEAD, rows, base, baseSidecars: side(), kinds: new Set(["Lab work"]) });
+  assert.equal(counts.kindsRespeltToTheShelterLabel, 1);
+  assert.deepEqual(findings.map((f) => f.why), ["kindNotACostType"]);
+  assert.equal(readLinesSidecar(out.lines.replace(/^\uFEFF/, ""), 3).get(3)[0].kind, "Lab work");
+});

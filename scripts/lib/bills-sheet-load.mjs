@@ -9,7 +9,9 @@
 // Held-back bills are left out (and their .2 parts with them); every later row moves up, so every sidecar is rebuilt by the NEW row number.
 // Nothing here prints a name or an amount: the counts and sheet row numbers are all that leave this file.
 
-const text = (v) => (v == null ? "" : typeof v === "object" && !(v instanceof Date) ? String(v.result ?? v.text ?? "") : String(v)).trim();
+const raw = (v) => (v == null ? "" : typeof v === "object" && !(v instanceof Date) ? String(v.result ?? v.text ?? "") : String(v)).trim();
+/** "N/A" and a lone dash are the person saying nothing applies: blank, in every hand-entered column. */
+const text = (v) => (/^(n\/?a|-|—)$/i.test(raw(v)) ? "" : raw(v));
 const satang = (n) => Math.round(n * 100);
 
 /** The loader's name for a resident code, from R0064 or R-0179 alike: "R-0064". Returns "" for blank, null for something that is not a code. */
@@ -52,19 +54,22 @@ export function lineFromRow(cells, cols, labTypes = null) {
   const problems = [];
   const description = get("line description");
   const amountRaw = cols["line amount"] == null ? "" : cells[cols["line amount"]];
-  const a = text(amountRaw && typeof amountRaw === "object" ? amountRaw.result : amountRaw).replace(/,/g, "");
+  let a = text(amountRaw && typeof amountRaw === "object" ? amountRaw.result : amountRaw).replace(/,/g, "");
+  // a float left over from a sum (99.99999999999999) is the figure it nearly is, never a refusal
+  if (/^-?\d+\.\d{3,}$/.test(a) && Math.abs(Number(a) * 100 - Math.round(Number(a) * 100)) < 1e-6) a = (Math.round(Number(a) * 100) / 100).toFixed(2);
   if (a !== "" && !/^-?\d+(\.\d{1,2})?$/.test(a)) problems.push("badAmount");
   const line = { description, amount: a === "" || problems.includes("badAmount") ? "" : Number(a).toFixed(2) };
   const kind = get("kind");
   if (kind) line.kind = kind;
   const code = normaliseResidentCode(cells[cols["resident code"]] ?? "") ;
   if (code === null) problems.push("badResidentCode");
-  const code2 = cols["residet"] == null ? "" : normaliseResidentCode(cells[cols["residet"]]);
+  const code2 = cols["residet"] == null || NO_RESIDENT.test(text(cells[cols["residet"]])) ? "" : normaliseResidentCode(cells[cols["residet"]]);
   if (code2 === null) problems.push("badResidentCode");
   const codes = [code, code2].filter(Boolean);
   if (new Set(codes).size > 1) problems.push("twoResidentCodes");
   if (codes.length && !problems.includes("twoResidentCodes")) line.resident_code = codes[0];
-  const vet = get("vet appointment");
+  // "No resident" written in the residet column says the same as in the vet appointment column
+  const vet = get("vet appointment") || (cols["residet"] != null && NO_RESIDENT.test(text(cells[cols["residet"]])) ? "No resident" : "");
   if (vet) line.animal_name = NO_RESIDENT.test(vet) ? "No resident" : vet;
   // the delivery reading
   const product = get("product");
@@ -100,7 +105,8 @@ export const LINE_FIELDS = ["kind", "resident_code", "animal_name", "lab", "prod
  * holdBack: Set<number>; labTypes: Set<lower-cased name> or null.
  * Returns { out: { importRows, header, noName, vat, lines }, counts, findings: [{ sheetRow, bill, why }] }.
  */
-export function convertSheet({ header, rows, base, baseSidecars, holdBack = new Set(), labTypes = null }) {
+export function convertSheet({ header, rows, base, baseSidecars, holdBack = new Set(), labTypes = null, kinds = null }) {
+  const kindByLower = kinds ? new Map([...kinds].map((k) => [k.toLowerCase(), k])) : null;
   const names = header.map((h) => text(h).toLowerCase());
   const cols = {};
   names.forEach((n, i) => { if (n && cols[n] == null) cols[n] = i;
@@ -108,6 +114,7 @@ export function convertSheet({ header, rows, base, baseSidecars, holdBack = new 
   const need = ["bill", "line description", "line amount"].filter((n) => cols[n] == null);
   if (need.length) throw new Error(`the sheet has no column called: ${need.join(", ")}`);
   const findings = [];
+  let kindRespelt = 0;
   const note = (sheetRow, bill, why) => findings.push({ sheetRow, bill, why });
   const baseCount = base.rows.length;
   // group by bill id, in sheet order
@@ -120,6 +127,12 @@ export function convertSheet({ header, rows, base, baseSidecars, holdBack = new 
     if (id.n < 2 || id.n > baseCount + 1) return note(sheetRow, id.id, "billNotInTheImportFile");
     const g = bills.get(id.id) ?? { ...id, lines: [], sheetRows: [], desc: "" };
     const { line, problems } = lineFromRow(cells, cols, labTypes);
+    // A cost type is matched by its exact label at load, so a spelling that differs only in capitals is made the shelter's own; one that is no type at all is a finding.
+    if (kindByLower && line.kind) {
+      const own = kindByLower.get(line.kind.toLowerCase());
+      if (!own) problems.push("kindNotACostType");
+      else if (own !== line.kind) { line.kind = own; kindRespelt++; }
+    }
     problems.forEach((p) => note(sheetRow, id.id, p));
     if (problems.includes("labNotABloodTestType")) { /* the line loads without the mark */ }
     g.lines.push(line);
@@ -182,6 +195,7 @@ export function convertSheet({ header, rows, base, baseSidecars, holdBack = new 
     vat.push([String(newRow), keepVat ? baseSidecars.vat.get(o.n) ?? "" : ""]);
   });
   counts.importRows = importRows.length;
+  counts.kindsRespeltToTheShelterLabel = kindRespelt;
   return {
     out: {
       header: base.header,

@@ -1,6 +1,7 @@
 // exit-ok: a plain converter; exits only after its files are written
 // Turn the splitting workbook ("Line items") into the files scripts/load-bills.mjs reads (#blimp t54, t61). Touches no database.
 //   node scripts/bills-sheet-to-loader.mjs <workbook.xlsx> --import <converter's import.csv> --out <new import.csv>
+// --kinds <cost-types.txt>: a kind differing only in capitals is written as that list spells it; one not on it is reported.
 //        [--hold-back <bill numbers, one per line>] [--blood-test-types <names, one per line>] [--sheet "Line items"]
 // --import is the converter's ORIGINAL file; its .no-name.csv, .vat.csv and .lines.csv are read beside it. Writes <out> and the same three beside it,
 // <out>.rows.csv (new import row -> sheet bill number) and <out>.to-fix.txt (every sheet row that would not load, and why): all real data, keep in .local/.
@@ -8,6 +9,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import ExcelJS from "exceljs";
 import { parseCsv } from "./lib/csv.mjs";
+import { readCostTypeList } from "./lib/bills-sheet-check.mjs";
 import { convertSheet, toCsv } from "./lib/bills-sheet-load.mjs";
 import { readSidecar, readLinesSidecar } from "./lib/bills-load.mjs";
 
@@ -45,10 +47,11 @@ const baseSidecars = {
   lines: readLinesSidecar(readFileSync(importFile + ".lines.csv", "utf8").replace(/^\uFEFF/, ""), body),
 };
 const lineList = (f) => readFileSync(f, "utf8").split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
-const holdBack = new Set(flag("--hold-back") ? lineList(flag("--hold-back")).map((s) => Number(s.replace(/\D/g, ""))).filter(Number.isInteger) : []);
+const holdBack = new Set(flag("--hold-back") ? lineList(flag("--hold-back")).map((s) => /^(\d+)\b/.exec(s)?.[1]).filter(Boolean).map(Number) : []);
 const labTypes = flag("--blood-test-types") ? new Set(lineList(flag("--blood-test-types")).map((s) => s.toLowerCase())) : null;
 
-const r = convertSheet({ header, rows, base: { header: ih, rows: ir }, baseSidecars, holdBack, labTypes });
+const kinds = flag("--kinds") ? new Set([...readCostTypeList(readFileSync(flag("--kinds"), "utf8")), "Discount", "Deposit"]) : null; // Discount and Deposit (0543) are real cost types the Desktop list predates
+const r = convertSheet({ header, rows, base: { header: ih, rows: ir }, baseSidecars, holdBack, labTypes, kinds });
 writeFileSync(out, toCsv([r.out.header, ...r.out.importRows]));
 writeFileSync(out + ".no-name.csv", r.out.noName);
 writeFileSync(out + ".vat.csv", r.out.vat);
