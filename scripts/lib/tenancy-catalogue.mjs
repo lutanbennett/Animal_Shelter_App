@@ -127,6 +127,10 @@ export const ALLOWED = {
     reason:
       "reads private.app_users, a postgres-owned view over auth.users that a re-owned role is refused (42501), so it stays owned by postgres, as login_display_name does. That view already limits a login to its own shelter (0395); the function is gated by the upload-type cards and returns id and display name only (0595; docs/decisions/2026-12-21-uploader-names.md).",
   },
+  "function:public.file_uploader_names": {
+    reason:
+      "reads private.app_users, a postgres-owned view over auth.users that a re-owned role is refused (42501), so it stays owned by postgres, as upload_uploader_names does. That view already limits a login to its own shelter (0395); the function is gated by files.browse (read) and returns id and display name only (0596; docs/decisions/2026-12-21-management-names-reader.md).",
+  },
   "function:public.product_admin_login_exists": {
     reason:
       "reads auth.users, which a re-owned role is refused (42501), so it stays owned by postgres, as login_display_name does. Gated by is_product_admin() and aal2 (docs/decisions/2026-11-19-product-admin-state-schema.md).",
