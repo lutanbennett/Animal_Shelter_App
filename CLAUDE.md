@@ -927,6 +927,25 @@ stream added leaves the checkout unable to build, and it fails minutes into a bu
 branch from `origin/main`, so this is what makes fresh backlog items and
 yesterday's merges visible to them. `/plan-day` does this step.
 
+## Nothing is written to the backlog without Lutan's yes
+
+**Lutan, 2026-12-21:** *"NO automatically writing items to the backlog without confirming with me
+first."* It happened on 2026-12-20 and again on 2026-12-21 (his account; the second is in the
+planner session of that day).
+
+- **Before you add an item or a task, show him exactly what you would write and wait for a yes.**
+  This holds for a planner, a stream, a groom and a backlog manager alike, and for a follow-up you
+  "only noticed". No exceptions for small ones.
+- **Verify the gap in the code first, then ask.** Read `origin/main` (the code, the migrations, the
+  merged PRs) and the backlog itself, and put to him only what is really missing, worded as exactly
+  that gap. On 2026-12-21 two tasks were filed unchecked: a "Thai tap page" that already existed and
+  a "death leaves its enclosure" that a death already does.
+- **A task filed by mistake is DELETED, not ticked.** Ticking it counts it as finished work and
+  corrupts the progress figures. Ticking is for real work that was done.
+- **What this does not change:** a stream still ticks the task its own PR finished, and recording his
+  ANSWER on an existing task (the answer he just gave you, in his words) is not a new item. A
+  finding you want filed is offered to him first, never written and then reported.
+
 ## The backlog branch
 
 `backlog` is the one permanent branch besides `main`, and it only ever
