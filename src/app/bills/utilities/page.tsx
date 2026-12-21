@@ -37,7 +37,7 @@ type LineRow = {
 export default async function UtilitiesPage() {
   const { supabase } = await requirePermission("bills.all");
 
-  const { t, locale } = await getT();
+  const { t, locale, region } = await getT();
   const u = t.bills.utilities;
 
   const [readingsResult, billsResult, kindsResult, premisesResult, accountsResult] = await Promise.all([
@@ -157,7 +157,7 @@ export default async function UtilitiesPage() {
                           {units == null ? "—" : (
                             <>
                               {nf.format(units)}{r?.unit_label ? " " + r.unit_label : ""}
-                              {cost != null && units > 0 && <span className="block text-xs text-muted">{u.reportCostPerUnit}: {formatBahtExact(cost / units, locale)}</span>}
+                              {cost != null && units > 0 && <span className="block text-xs text-muted">{u.reportCostPerUnit}: {formatBahtExact(cost / units, locale, region.currencyCode)}</span>}
                             </>
                           )}
                         </td>
@@ -196,10 +196,10 @@ export default async function UtilitiesPage() {
                       <td className="px-3 py-2 text-foreground">{formatMonth(m, locale, true)}</td>
                       {kindsUsed.map((k) => (
                         <td key={k} className="px-3 py-2 text-right text-foreground">
-                          {bills.some((b) => b.covers_month === m && b.kind_id === k) ? formatBahtExact(total(m, k), locale) : "—"}
+                          {bills.some((b) => b.covers_month === m && b.kind_id === k) ? formatBahtExact(total(m, k), locale, region.currencyCode) : "—"}
                         </td>
                       ))}
-                      <td className="px-3 py-2 text-right font-medium text-foreground">{formatBahtExact(total(m), locale)}</td>
+                      <td className="px-3 py-2 text-right font-medium text-foreground">{formatBahtExact(total(m), locale, region.currencyCode)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -221,7 +221,7 @@ export default async function UtilitiesPage() {
                           <span className="font-medium text-foreground">
                             {[kindName.get(b.kind_id), b.premises_id ? placeName.get(b.premises_id) : null].filter(Boolean).join(" · ")}
                           </span>
-                          <span className="font-medium text-foreground">{formatBahtExact(Number(b.amount), locale)}</span>
+                          <span className="font-medium text-foreground">{formatBahtExact(Number(b.amount), locale, region.currencyCode)}</span>
                         </div>
                         <span className="text-xs text-muted">
                           {[b.account_id ? accountName.get(b.account_id) : null, u.billDated(billDateText(b, locale, t.bills.page.dateUnreadable)), b.note]

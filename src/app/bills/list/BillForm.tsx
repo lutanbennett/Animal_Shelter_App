@@ -82,7 +82,12 @@ const cents = (n: number) => Math.round(n * 100) / 100;
  */
 export function BillForm({ options, initial, onDone, cardId, fromVisit, fromSlip }: { options: FormOptions; initial?: BillInput; onDone?: () => void; /** A waiting card being finalised: the bill takes its photos. */ cardId?: string; /** Entering the bill for this vet visit: the invoice is chosen here and filed on the new bill. */ fromVisit?: string; /** The card is a payment slip a person is deliberately making a new bill from (make_bill_from_slip, 0582). */ fromSlip?: boolean }) {
   const storage = usePhotoStorage();
-  const { t, locale } = useI18n();
+  const { t, locale, region } = useI18n();
+  const cur = region.currencyCode;
+  // The shelter's tax (#regst t2): its rate feeds the arithmetic below, and a shelter with no tax draws no tax box and no check. A bill
+  // that already holds a tax amount still shows it, so a figure on record is never hidden.
+  const hasTax = region.taxName != null;
+  const rate = region.taxRate ?? 7;
   const b = t.bills.entry;
   const u = t.bills.utilities;
   const router = useRouter();
@@ -108,6 +113,7 @@ export function BillForm({ options, initial, onDone, cardId, fromVisit, fromSlip
   const isMinusKind = (id: string) => ["discount", "deposit"].includes(kindOf(id)?.key ?? "");
   const settles = lines.some((l) => l.depositBillId);
   const total = num(bill.amount);
+  const showTax = hasTax || !!bill.vat.trim();
   const header = num(bill.vat);
   const price = (l: LineInput) => num(l.amount) ?? (lines.length === 1 && !l.amount.trim() ? (total ?? 0) : 0);
   // A Discount takes the VAT its bill's items carry (#bdisc t4): a minus share, worked out like an item's, so nobody types it.
@@ -117,14 +123,14 @@ export function BillForm({ options, initial, onDone, cardId, fromVisit, fromSlip
   const sum = cents(lines.reduce((a, l) => a + price(l), 0));
   const left = total == null ? 0 : cents(total - sum);
   const restApplies = rest.vatApplicable ?? vatPreset(kindOf(declared.length === 1 ? declared[0] : ""), vetSupplier);
-  const lineVats = lines.reduce((a, l) => a + lineVat(price(l), applies(l), num(l.vatTyped)), 0);
-  const vatSum = cents(lineVats + (left > 0 ? lineVat(left, restApplies, num(rest.vatTyped)) : 0));
-  const offer = total == null ? null : addVatOffer(lines.map((l) => ({ amount: price(l), applies: applies(l) })), total, header);
+  const lineVats = lines.reduce((a, l) => a + lineVat(price(l), applies(l), num(l.vatTyped), rate), 0);
+  const vatSum = cents(lineVats + (left > 0 ? lineVat(left, restApplies, num(rest.vatTyped), rate) : 0));
+  const offer = total == null || !hasTax ? null : addVatOffer(lines.map((l) => ({ amount: price(l), applies: applies(l) })), total, header, rate);
   const over = total != null && left < 0;
   const refund = total != null && total < 0;
   const minusWrong = lines.some((l) => l.amount.trim().startsWith("-") && !isMinusKind(l.kindId));
   const refundWrong = refund && !settles;
-  const vatOff = total != null && !over && !vatReconciles(vatSum, header);
+  const vatOff = hasTax && total != null && !over && !vatReconciles(vatSum, header);
 
   const save = (confirmed = false) =>
     startTransition(async () => {
@@ -147,7 +153,8 @@ export function BillForm({ options, initial, onDone, cardId, fromVisit, fromSlip
         }
       }
       const sent = lines.map((l) => {
-        const one = isDiscount(l.kindId) && l.vatApplicable == null ? { ...l, vatApplicable: applies(l) } : l;
+        // No tax: every line says so, so nothing is worked out for a tax that does not exist.
+        const one = !hasTax ? { ...l, vatApplicable: false, vatTyped: "" } : isDiscount(l.kindId) && l.vatApplicable == null ? { ...l, vatApplicable: applies(l) } : l;
         return lineShape(kindOf(l.kindId)) === "utility" ? one : { ...one, reading: undefined };
       });
       if (left > 0) sent.push({ ...rest, reading: undefined });
@@ -170,7 +177,7 @@ export function BillForm({ options, initial, onDone, cardId, fromVisit, fromSlip
       onDone?.();
     });
 
-  const vatBoxes = (l: LineInput, on: boolean, amount: number, patch: (p: Partial<LineInput>) => void) => (
+  const vatBoxes = (l: LineInput, on: boolean, amount: number, patch: (p: Partial<LineInput>) => void) => !hasTax ? null : (
     <div className="flex flex-wrap items-end gap-3">
       <label className="flex min-h-11 items-center gap-2 text-sm text-foreground">
         <input type="checkbox" name="line-vat-applies" checked={on} onChange={(e) => patch({ vatApplicable: e.target.checked, vatTyped: "" })} />
@@ -179,7 +186,7 @@ export function BillForm({ options, initial, onDone, cardId, fromVisit, fromSlip
       {on && (
         <label className={`${labelClass} w-32`}>
           {b.lineVat}
-          <input inputMode="decimal" value={l.vatTyped} placeholder={lineVat(amount, true, null).toFixed(2)} onChange={(e) => patch({ vatTyped: e.target.value })} className={inputClass} />
+          <input inputMode="decimal" value={l.vatTyped} placeholder={lineVat(amount, true, null, rate).toFixed(2)} onChange={(e) => patch({ vatTyped: e.target.value })} className={inputClass} />
         </label>
       )}
     </div>
@@ -212,10 +219,12 @@ export function BillForm({ options, initial, onDone, cardId, fromVisit, fromSlip
           {b.total}
           <input name="bill-total" inputMode="decimal" value={bill.amount} onChange={(e) => set({ amount: e.target.value })} className={inputClass} />
         </label>
-        <label className={labelClass}>
-          {t.bills.page.vat}
-          <input name="bill-vat" inputMode="decimal" value={bill.vat} onChange={(e) => set({ vat: e.target.value })} className={inputClass} />
-        </label>
+        {showTax && (
+          <label className={labelClass}>
+            {t.bills.page.vat}
+            <input name="bill-vat" inputMode="decimal" value={bill.vat} onChange={(e) => set({ vat: e.target.value })} className={inputClass} />
+          </label>
+        )}
         <label className={labelClass}>
           {b.invoiceNumber}
           <input name="bill-invoice-number" value={bill.invoiceNumber ?? ""} onChange={(e) => set({ invoiceNumber: e.target.value })} placeholder={b.invoiceNumberHint} className={inputClass} />
@@ -283,7 +292,7 @@ export function BillForm({ options, initial, onDone, cardId, fromVisit, fromSlip
                         .filter((d) => d.id !== bill.id)
                         .map((d) => (
                           <option key={d.id} value={d.id}>
-                            {b.settlesOption(options.suppliers.find((s) => s.id === d.supplierId)?.name ?? b.noSupplier, d.date, formatBahtExact(d.balance, locale))}
+                            {b.settlesOption(options.suppliers.find((s) => s.id === d.supplierId)?.name ?? b.noSupplier, d.date, formatBahtExact(d.balance, locale, cur))}
                           </option>
                         ))}
                     </select>
@@ -392,7 +401,7 @@ export function BillForm({ options, initial, onDone, cardId, fromVisit, fromSlip
         })}
         {left > 0 && (
           <li className="flex flex-col gap-2 rounded border border-dashed border-border p-3">
-            <p className="text-sm font-medium text-foreground">{b.unallocated(formatBahtExact(left, locale))}</p>
+            <p className="text-sm font-medium text-foreground">{b.unallocated(formatBahtExact(left, locale, cur))}</p>
             {vatBoxes(rest, restApplies, left, (p) => setLines(lines, { ...rest, ...p }))}
           </li>
         )}
@@ -412,8 +421,8 @@ export function BillForm({ options, initial, onDone, cardId, fromVisit, fromSlip
 
       {minusWrong && <p role="alert" className="text-sm text-danger">{b.minusOnly}</p>}
       {refund && <p role="status" className={`text-sm ${refundWrong ? "text-danger" : "text-muted"}`}>{refundWrong ? b.refundNeedsDeposit : b.refund}</p>}
-      {over && <p role="alert" className="text-sm text-danger">{b.over(formatBahtExact(-left, locale))}</p>}
-      {header != null && !over && <p className={`text-sm ${vatOff ? "text-danger" : "text-muted"}`}>{b.vatSum(formatBahtExact(vatSum, locale), formatBahtExact(header, locale))}</p>}
+      {over && <p role="alert" className="text-sm text-danger">{b.over(formatBahtExact(-left, locale, cur))}</p>}
+      {hasTax && header != null && !over && <p className={`text-sm ${vatOff ? "text-danger" : "text-muted"}`}>{b.vatSum(formatBahtExact(vatSum, locale, cur), formatBahtExact(header, locale, cur))}</p>}
       {vatOff && <p role="alert" className="text-sm text-danger">{b.vatReview}</p>}
       {offer && (
         <div className="flex flex-wrap items-center gap-3 rounded border border-warning p-3 text-sm">

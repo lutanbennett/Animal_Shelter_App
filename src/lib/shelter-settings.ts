@@ -4,6 +4,7 @@ import { actingShelterId } from "@/lib/supabase/acting-shelter";
 import { chooseMailLogo } from "@/lib/mail-logo";
 import { publicSiteStateFor } from "@/lib/public-site";
 import { decideRootFolder } from "@/lib/google/shelter-drive-decide";
+import { FALLBACK_REGION, parseRegion, type ShelterRegion } from "@/lib/region";
 import { DEFAULT_SHELTER_NAMES, PRODUCT_NAMES, namesFromRow, type ShelterNames } from "@/lib/shelter-names-default";
 
 /**
@@ -41,6 +42,26 @@ export async function actingShelterKey(): Promise<string | null> {
   const { data } = await createAdminClient({ shelterId }).from("shelters").select("key").eq("id", shelterId).maybeSingle();
   return (data?.key as string | undefined) ?? null;
 }
+
+/**
+ * The region (country, tax, currency, zone) of the shelter being served, read ONCE per request (React cache) and handed down
+ * by the layout and by getT(), so no figure and no sentence reads it again (#regst t2 and t3). It reads the shelter's own row
+ * with the admin client, as shelterNames() does, so it answers for a signed-out visitor to the public site as well as for a login
+ * (shelter_region() is for logins only and is not used here). THE COST: one indexed read of one row per request that renders a page,
+ * and none for a request that never calls it. Any failure, no request scope or no shelter is the Thai values (FALLBACK_REGION),
+ * which is what a Thai shelter has, so the worst a failed read does is show baht and VAT; it never throws.
+ */
+export const shelterRegionOfRequest = cache(async (): Promise<ShelterRegion> => {
+  try {
+    const shelterId = await actingShelterId();
+    if (!shelterId) return FALLBACK_REGION;
+    const { data, error } = await createAdminClient({ shelterId }).from("shelters").select("country_code, tax_name, tax_rate, currency_code, time_zone").eq("id", shelterId).maybeSingle();
+    if (error || !data) return FALLBACK_REGION;
+    return { ...parseRegion(data), isFallback: false };
+  } catch {
+    return FALLBACK_REGION;
+  }
+});
 
 /**
  * The names the shelter being served goes by (shelters.display_name and short_name, 0400). Falls back per field to

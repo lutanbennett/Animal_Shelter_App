@@ -21,7 +21,7 @@ const input = "min-h-11 rounded border border-border bg-background px-3 md:min-h
 
 /**
  * A shelter's country, tax and currency (#regst t1, 0589). The zone is SHOWN and not editable: nothing follows it yet.
- * The page that draws this says the app does not use these values yet. The server function, not this form, is the gate.
+ * The tax and currency are read by the bills screens and Expenses (#regst t2, t3); the country is recorded only. The page that draws this says so, field by field. The server function, not this form, is the gate.
  */
 export function RegionForm({ shelterId, region, canWrite }: { shelterId: string; region: RegionRow | undefined; canWrite: boolean }) {
   const { t } = useI18n();

@@ -24,7 +24,7 @@ function downloadRejects(header: string[], rejects: RejectView[], heading: { lin
  * so nothing is stored between the two.
  */
 export function ImportBills() {
-  const { t, locale } = useI18n();
+  const { t, locale, region } = useI18n();
   const m = t.bills.import;
   const write = useWriteCall();
   const [pending, startTransition] = useTransition();
@@ -146,7 +146,7 @@ export function ImportBills() {
                       <td className={cell}>{g.kind}</td>
                       <td className={cell}>{g.place}</td>
                       <td className={cell}>{g.account}</td>
-                      <td className={cell}>{formatBahtExact(g.amount, locale)}</td>
+                      <td className={cell}>{formatBahtExact(g.amount, locale, region.currencyCode)}</td>
                       <td className={cell}>{g.date}</td>
                       <td className={cell}>{g.month}</td>
                       <td className={cell}>{g.photo || m.noPhoto}</td>

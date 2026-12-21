@@ -35,7 +35,7 @@ const labelClass = "flex min-w-0 flex-col gap-1 text-sm font-medium text-muted";
 const sum = (list: { amount: number | string }[]) => Math.round(list.reduce((a, b) => a + Number(b.amount) * 100, 0)) / 100;
 
 function useBillLine() {
-  const { t, locale } = useI18n();
+  const { t, locale, region } = useI18n();
   return (b: BillFields) =>
     [
       // A bill dated to a month or year keeps only the first of it (bill_period).
@@ -48,7 +48,7 @@ function useBillLine() {
 }
 
 function PersonOwed({ bills }: { bills: OwedBill[] }) {
-  const { t, locale } = useI18n();
+  const { t, locale, region } = useI18n();
   const r = t.repayPeople;
   const router = useRouter();
   const write = useWriteCall();
@@ -104,7 +104,7 @@ function PersonOwed({ bills }: { bills: OwedBill[] }) {
     <section className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-4" aria-label={bills[0].payee_name ?? ""}>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-lg font-semibold text-foreground">{bills[0].payee_name}</h2>
-        <span className="font-medium text-foreground">{r.owed(formatBahtExact(sum(bills), locale))}</span>
+        <span className="font-medium text-foreground">{r.owed(formatBahtExact(sum(bills), locale, region.currencyCode))}</span>
       </div>
       <label className={labelClass}>
         {r.slip}
@@ -127,7 +127,7 @@ function PersonOwed({ bills }: { bills: OwedBill[] }) {
               onChange={(e) => setTicked((v) => (e.target.checked ? [...v, b.bill_id] : v.filter((x) => x !== b.bill_id)))}
             />
             <span className="min-w-0 flex-1">{line(b)}</span>
-            <span>{formatBahtExact(Number(b.amount), locale)}</span>
+            <span>{formatBahtExact(Number(b.amount), locale, region.currencyCode)}</span>
           </label>
         ))}
       </fieldset>
@@ -141,7 +141,7 @@ function PersonOwed({ bills }: { bills: OwedBill[] }) {
           <input name="repay-note" value={note} onChange={(e) => setNote(e.target.value)} className={inputClass} />
         </label>
       </div>
-      <p className="text-sm font-medium text-foreground">{r.selected(formatBahtExact(total, locale))}</p>
+      <p className="text-sm font-medium text-foreground">{r.selected(formatBahtExact(total, locale, region.currencyCode))}</p>
       <div>
         <ActionButton variant="primary" icon={ACTION_ICONS.save} disabled={pending || blocked || chosen.length === 0 || total < 0} onClick={record}>
           {r.record}
@@ -153,7 +153,7 @@ function PersonOwed({ bills }: { bills: OwedBill[] }) {
 }
 
 function PastRepayment({ item, slips }: { item: Remittance; slips: BillPhoto[] }) {
-  const { t, locale } = useI18n();
+  const { t, locale, region } = useI18n();
   const r = t.repayPeople;
   const router = useRouter();
   const write = useWriteCall();
@@ -173,14 +173,14 @@ function PastRepayment({ item, slips }: { item: Remittance; slips: BillPhoto[] }
     <li className={`flex flex-col gap-2 rounded-lg border border-border bg-surface p-3 text-sm ${item.undone_at ? "opacity-60" : ""}`}>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <span className="font-medium text-foreground">{item.payee_name}</span>
-        <span className="font-medium text-foreground">{formatBahtExact(Number(item.amount), locale)}</span>
+        <span className="font-medium text-foreground">{formatBahtExact(Number(item.amount), locale, region.currencyCode)}</span>
       </div>
       <span className="text-xs text-muted">{[formatDate(item.paid_on, locale), item.note].filter(Boolean).join(" · ")}</span>
       <ul className="flex flex-col gap-1 text-xs text-muted">
         {(item.bills ?? []).map((b) => (
           <li key={b.bill_id} className="flex flex-wrap justify-between gap-2">
             <span>{line(b)}</span>
-            <span>{formatBahtExact(Number(b.amount), locale)}</span>
+            <span>{formatBahtExact(Number(b.amount), locale, region.currencyCode)}</span>
           </li>
         ))}
       </ul>

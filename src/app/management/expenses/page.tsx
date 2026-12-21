@@ -68,7 +68,7 @@ function Fold({ label, total, marked, children }: { label: string; total: string
  */
 export default async function ExpensesPage(props: PageProps<"/management/expenses">) {
   await requirePermission("reports.expenses", "read");
-  const { t, locale } = await getT();
+  const { t, locale, region } = await getT();
   const c = t.management.expenses;
   const searchParams = await props.searchParams;
 
@@ -182,7 +182,7 @@ export default async function ExpensesPage(props: PageProps<"/management/expense
             .map((r) => (
               <tr key={`${r.source}-${r.row_id}`} className="border-b border-border align-top">
                 <td className="py-1 pr-3 whitespace-nowrap">{formatDate(r.bill_date, locale)}</td>
-                <td className="py-1 pr-3 text-right whitespace-nowrap tabular-nums">{formatBaht(r.amountNum, locale)}</td>
+                <td className="py-1 pr-3 text-right whitespace-nowrap tabular-nums">{formatBaht(r.amountNum, locale, region.currencyCode)}</td>
                 <td className="py-1 pr-3">{r.note ?? ""}</td>
                 <td className="py-1 pr-3">{c.sources[r.source] ?? r.source}</td>
                 <td className="py-1 pr-3 whitespace-nowrap">{r.covers_month ? formatMonth(r.covers_month, locale, true) : ""}</td>
@@ -196,7 +196,7 @@ export default async function ExpensesPage(props: PageProps<"/management/expense
               return (
                 <tr key={`mo-${r.row_id}`} className="border-b border-border align-top italic">
                   <td className="py-1 pr-3 whitespace-nowrap text-muted">{c.monthOnlyMark}</td>
-                  <td className="py-1 pr-3 text-right whitespace-nowrap tabular-nums">{formatBaht(l.amount, locale)}</td>
+                  <td className="py-1 pr-3 text-right whitespace-nowrap tabular-nums">{formatBaht(l.amount, locale, region.currencyCode)}</td>
                   <td className="py-1 pr-3">{r.note ?? ""}</td>
                   <td className="py-1 pr-3" />
                   <td className="py-1 pr-3" />
@@ -217,7 +217,7 @@ export default async function ExpensesPage(props: PageProps<"/management/expense
     </>
   );
   const subFold = (sub: ExpenseGroup<DayRow | MonthOnlyRow>): React.ReactNode => (
-    <Fold key={sub.key} label={sub.key} total={formatBaht(sub.total, locale)} marked={sub.monthOnlyBills > 0}>
+    <Fold key={sub.key} label={sub.key} total={formatBaht(sub.total, locale, region.currencyCode)} marked={sub.monthOnlyBills > 0}>
       {days(sub)}
     </Fold>
   );
@@ -263,7 +263,7 @@ export default async function ExpensesPage(props: PageProps<"/management/expense
       ) : lessPreciseRows.some((r) => monthOnlyRows === null || r.date_precision !== "month") ? (
         <p className="rounded border border-border bg-surface px-4 py-3 text-sm text-foreground" role="status">
           <span className="font-medium">{c.lessPreciseLead}</span>{" "}
-          {lessPreciseRows.filter((r) => monthOnlyRows === null || r.date_precision !== "month").map((r) => c.lessPrecise(Number(r.bills), formatBaht(Number(r.total), locale), howLabel[r.date_precision] ?? r.date_precision)).join(" ")}
+          {lessPreciseRows.filter((r) => monthOnlyRows === null || r.date_precision !== "month").map((r) => c.lessPrecise(Number(r.bills), formatBaht(Number(r.total), locale, region.currencyCode), howLabel[r.date_precision] ?? r.date_precision)).join(" ")}
         </p>
       ) : null}
 
@@ -277,9 +277,9 @@ export default async function ExpensesPage(props: PageProps<"/management/expense
         <>
           <section className="flex flex-col gap-2">
             <h2 className="text-lg font-semibold text-foreground">
-              {c.total}: {formatBaht(total, locale)}
+              {c.total}: {formatBaht(total, locale, region.currencyCode)}
             </h2>
-            {monthOnlyBills > 0 && <p className="text-sm text-muted">{c.monthOnlyTotalNote(monthOnlyBills, formatBaht(monthOnlySum, locale))}</p>}
+            {monthOnlyBills > 0 && <p className="text-sm text-muted">{c.monthOnlyTotalNote(monthOnlyBills, formatBaht(monthOnlySum, locale, region.currencyCode))}</p>}
             <h3 className="text-sm font-medium text-foreground">{c.byType}</h3>
             <table className="w-full max-w-xl text-sm">
               <thead>
@@ -294,7 +294,7 @@ export default async function ExpensesPage(props: PageProps<"/management/expense
                   <tr key={JSON.stringify(r.path)} className={`border-b border-border ${r.path.length === 1 ? "font-medium" : ""}`}>
                     <td className="py-1 pr-4" style={{ paddingLeft: `${r.path.length - 1}rem` }}>{r.path[r.path.length - 1]}</td>
                     <td className="py-1 pr-4 text-muted">{c.bills(r.bills)}</td>
-                    <td className="py-1 text-right tabular-nums">{formatBaht(r.total, locale)}</td>
+                    <td className="py-1 text-right tabular-nums">{formatBaht(r.total, locale, region.currencyCode)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -319,13 +319,13 @@ export default async function ExpensesPage(props: PageProps<"/management/expense
             {/* Keyed, so a change of year or order starts closed rather than keeping what was open. */}
             <div key={`${year}-${view}`} className="flex flex-col border-t border-border">
               {groups.map((outer) => (
-                <Fold key={outer.key} label={view === "month" ? monthLabel(outer.key) : outer.key} total={formatBaht(outer.total, locale)} marked={outer.monthOnlyBills > 0}>
-                  {outer.monthOnlyBills > 0 && <p className="py-1 text-sm text-muted">* {c.monthOnlyIncluded(outer.monthOnlyBills, formatBaht(outer.monthOnlySum, locale))}</p>}
+                <Fold key={outer.key} label={view === "month" ? monthLabel(outer.key) : outer.key} total={formatBaht(outer.total, locale, region.currencyCode)} marked={outer.monthOnlyBills > 0}>
+                  {outer.monthOnlyBills > 0 && <p className="py-1 text-sm text-muted">* {c.monthOnlyIncluded(outer.monthOnlyBills, formatBaht(outer.monthOnlySum, locale, region.currencyCode))}</p>}
                   {outer.children.map((inner) => (
-                    <Fold key={inner.key} label={view === "type" ? monthLabel(inner.key) : inner.label} total={formatBaht(inner.total, locale)} marked={inner.monthOnlyBills > 0}>
+                    <Fold key={inner.key} label={view === "type" ? monthLabel(inner.key) : inner.label} total={formatBaht(inner.total, locale, region.currencyCode)} marked={inner.monthOnlyBills > 0}>
                       {view === "supplier"
                         ? inner.children.map((month) => (
-                            <Fold key={month.key} label={monthLabel(month.key)} total={formatBaht(month.total, locale)} marked={month.monthOnlyBills > 0}>
+                            <Fold key={month.key} label={monthLabel(month.key)} total={formatBaht(month.total, locale, region.currencyCode)} marked={month.monthOnlyBills > 0}>
                               {days(month)}
                             </Fold>
                           ))

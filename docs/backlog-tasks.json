@@ -2022,17 +2022,17 @@
   },
   {
    "id": "t2",
-   "state": "buildable",
    "since": "2026-12-12",
    "text": "Tax name and rate read the setting: the rate in one function, the word in ten files",
-   "detail": "The rate is cheap - vatCheck() in src/lib/bills/vat.ts is the only place the 7 and the 7/107 appear. The word is 24 mentions across 10 files: the en and th dictionaries, VatField.tsx, three bill action files, vat.ts and two donation-receipt assets. The dictionaries are the awkward part, because a label that today reads 'VAT' has to become the shelter's own word in both languages without turning every sentence into a template - say how in the decision file. NOTHING RECORDED CHANGES: the VAT on a bill is typed and stored and the rate is only a check beside the box (0519), so no past figure is restated and no migration of data is needed. FROM t1 (PR 2591): country and currency are checked for FORMAT only when saved, so the reader must cope with a well-formed code that does not exist."
+   "detail": "The rate is cheap - vatCheck() in src/lib/bills/vat.ts is the only place the 7 and the 7/107 appear. The word is 24 mentions across 10 files: the en and th dictionaries, VatField.tsx, three bill action files, vat.ts and two donation-receipt assets. The dictionaries are the awkward part, because a label that today reads 'VAT' has to become the shelter's own word in both languages without turning every sentence into a template - say how in the decision file. NOTHING RECORDED CHANGES: the VAT on a bill is typed and stored and the rate is only a check beside the box (0519), so no past figure is restated and no migration of data is needed. FROM t1 (PR 2591): country and currency are checked for FORMAT only when saved, so the reader must cope with a well-formed code that does not exist.",
+   "done": "2026-12-21"
   },
   {
    "id": "t3",
-   "state": "buildable",
    "since": "2026-12-12",
    "text": "Currency reads the setting, and the 'only currency' comment goes",
-   "detail": "src/lib/format.ts passes currency: 'THB' in three places under a comment stating that baht is the shelter's only currency. Three call sites, one assumption, and the comment is the real deliverable: leaving it there after the setting exists is how the next person re-derives the limit. Decide what a shelter with no currency set falls back to, and make sure a figure already stored is never reinterpreted - an amount is a number, and only its presentation changes. FROM t1 (PR 2591): the saved code is checked for FORMAT only, so formatting must cope with a well-formed currency that does not exist, never throw."
+   "detail": "src/lib/format.ts passes currency: 'THB' in three places under a comment stating that baht is the shelter's only currency. Three call sites, one assumption, and the comment is the real deliverable: leaving it there after the setting exists is how the next person re-derives the limit. Decide what a shelter with no currency set falls back to, and make sure a figure already stored is never reinterpreted - an amount is a number, and only its presentation changes. FROM t1 (PR 2591): the saved code is checked for FORMAT only, so formatting must cope with a well-formed currency that does not exist, never throw.",
+   "done": "2026-12-21"
   },
   {
    "id": "t4",
@@ -2078,6 +2078,13 @@
    "text": "Time zone step 5 (optional): scripts take the zone; teach check-shelter-today and check-shelter-dates the setting",
    "detail": "Section E and K batch 5.",
    "blockedBy": "regst.t7"
+  },
+  {
+   "id": "t10",
+   "state": "buildable",
+   "since": "2026-12-21",
+   "text": "Money still printed as baht outside bills and Expenses; save_bill() works untyped tax at 7/107 in SQL; no Australia browser pass",
+   "detail": "From docs/decisions/2026-12-21-tax-and-currency.md (not done list). (1) Pass region.currencyCode to the remaining money formatters (maintenance, cashflow, diets and medicine stock, clinics, deliveries, campaigns, donations screens, dashboard, tax pack) after deciding which are the shelter own money. (2) A migration so save_bill() (0527) reads shelter_region() for an untyped line tax, one migration stream only. (3) Drive bill form, list and Expenses on a disposable second shelter set to Australia, in English and Thai: the stream was refused editing test-shelter-2 region row, so only unit tests prove it."
   }
  ],
  "lblsh": [
