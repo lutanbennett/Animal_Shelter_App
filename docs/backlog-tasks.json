@@ -1445,7 +1445,7 @@
    "text": "Read the workbook's hand-entered columns at load: vet appointment, residet, product, qty, weight, unit, lab work and blood test become the loader's visits, deliveries and tests, in place of guessing from the description",
    "state": "buildable",
    "since": "2026-12-21",
-   "detail": "Asked for by Lutan 2026-12-21 in the dry run of bills-line-items-FINANCIAL-DATA.xlsx. Measured that night: nothing in scripts/ reads these columns; --visits guesses the animal from the description and --ingredients reads description words. Accept R0064 and R-0179 alike; treat unit spellings KG / kg / Kg as one. Fits with t54 (the sheet becomes the loader's lines file). PRESCRIPTIONS ARE OUT OF SCOPE: Lutan 2026-12-21, \"I will add the prescription by hand, it will only be a handful\" (9 lines on 5 bills); the loader ignores that column."
+   "detail": "Asked for by Lutan 2026-12-21 in the dry run of bills-line-items-FINANCIAL-DATA.xlsx. Measured that night: nothing in scripts/ reads these columns; --visits guesses the animal from the description and --ingredients reads description words. Accept R0064 and R-0179 alike; treat unit spellings KG / kg / Kg as one. Fits with t54 (the sheet becomes the loader's lines file). PRESCRIPTIONS ARE OUT OF SCOPE: Lutan 2026-12-21, \"I will add the prescription by hand, it will only be a handful\" (9 lines on 5 bills); the loader ignores that column. A DELIVERY IS A LINE WITH A PRODUCT: Lutan removed the workbook's separate delivery column, 2026-12-21."
   }
  ],
  "mtred": [
