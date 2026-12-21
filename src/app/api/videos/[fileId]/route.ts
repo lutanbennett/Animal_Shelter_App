@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getT } from "@/lib/i18n/get-t";
 import { createClient } from "@/lib/supabase/server";
 import { streamDriveVideo, videoNotFound } from "@/lib/google/stream-video";
+import { driveFileAccess } from "@/lib/photos/drive-access";
 
 /**
  * Playback for a resident's video, streamed from Drive with the browser's Range header passed through, so an
@@ -24,14 +25,8 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   }
 
   const supabase = await createClient();
-  const { data: isPublic, error: publicError } = await supabase.rpc("is_public_drive_file", {
-    p_drive_file_id: fileId,
-  });
-  if (publicError) return await videoNotFound();
-  if (isPublic !== true) {
-    const { data, error } = await supabase.rpc("can_see_drive_file", { p_drive_file_id: fileId });
-    if (error || data !== true) return await videoNotFound();
-  }
+  const found = await driveFileAccess(supabase, fileId);
+  if (found.error || found.access === "none") return await videoNotFound();
 
-  return streamDriveVideo(request, fileId, isPublic === true);
+  return streamDriveVideo(request, fileId, found.access === "public");
 }
