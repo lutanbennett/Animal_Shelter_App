@@ -13,6 +13,7 @@ import { SlipRefField } from "./SlipRefField";
 import { attachSlip, markSlip, rejectCard, saveCard } from "./actions";
 import type { SlipMatch } from "@/lib/bills/slip-match";
 import type { SlipKind } from "@/lib/bills/slip-kind";
+import { EmailBodyText } from "@/components/EmailBodyText";
 import { PhotoStorageNotice, usePhotoStorage } from "@/components/PhotoStorage";
 
 export type BillCard = {
@@ -33,6 +34,8 @@ export type BillCard = {
   /** A payment slip waiting for a bill (0574), and the payee typed when it was marked. */
   isSlip: boolean;
   slipPayee: string;
+  /** The plain text the email carried, "" when none or not for this login to read. */
+  emailBody: string;
   lines: { kindId: string; description: string; amount: string; stockReceiptId: string }[];
   photos: { id: string; url: string; name: string; isPdf: boolean }[];
   /** Photos kept while Google Drive is disconnected, to be filed on this card (0586). */
@@ -382,6 +385,7 @@ function CardView({ card, options, slipBills, canAttach, canRemember, heldPayees
           {b.close}
         </ActionButton>
       </div>
+      <EmailBodyText label={b.emailBody} text={card.emailBody} />
 
       {card.maintenanceId && <p className="text-sm text-muted">{b.forJob(options?.jobs.find((j) => j.id === card.maintenanceId)?.label ?? "")}</p>}
       {card.fromDelivery && <p className="text-sm text-muted">{b.fromDeliveryGoods}</p>}
