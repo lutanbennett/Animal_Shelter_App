@@ -1389,6 +1389,7 @@ const manual: Manual = {
           path: "Operations → Enclosures → Playing cards",
           steps: [
             "Open Enclosures and tap Playing cards at the top. Tick the animals you want. The search box finds them by name or code.",
+            "Only animals with a photo approved for the website are listed, because a card needs one. A line under the list says how many are not shown. If you search for one of them, the page tells you it has no photo.",
             "Each chosen animal shows its card as it will print: photo, name and Thai name, sex, year of birth (Western and Thai, marked ~ because it is worked out from an estimated age) and the temperament note. Tap another picture to change the photo. Only photos approved for the website are offered.",
             "Read the notes under each card. A description with no approved translation yet prints in the one language it has, and a note too long for the card is cut off.",
             "Tap Print the sheet. Choose A4, scale 100% and no headers or footers. There are ten cards to a sheet.",

@@ -47,7 +47,11 @@ export function SheetBuilder({ residents, tagOrigin, labels }: { residents: Play
 
   const chosen = residents.filter((r) => picked.has(r.id));
   const q = search.trim().toLowerCase();
-  const listed = q ? residents.filter((r) => [r.name, r.thaiName ?? "", r.code].some((v) => v.toLowerCase().includes(q))) : residents;
+  const matches = (r: PlayingCard) => [r.name, r.thaiName ?? "", r.code].some((v) => v.toLowerCase().includes(q));
+  // Only animals with a photo that can be printed are listed; the rest are counted, never dropped silently.
+  const listed = residents.filter((r) => r.photos.length > 0 && (!q || matches(r)));
+  const hidden = residents.filter((r) => r.photos.length === 0);
+  const hiddenMatches = q ? hidden.filter(matches) : [];
   const photoOf = (r: PlayingCard) => photoFor[r.id] ?? r.photos[0] ?? null;
   const pages = Array.from({ length: Math.ceil(chosen.length / SHEET.perPage) }, (_, i) => chosen.slice(i * SHEET.perPage, (i + 1) * SHEET.perPage));
 
@@ -105,6 +109,8 @@ export function SheetBuilder({ residents, tagOrigin, labels }: { residents: Play
         ))}
         {listed.length === 0 && <li className="px-3 py-2 text-sm text-muted">{p.none}</li>}
       </ul>
+      {hiddenMatches.length > 0 && <p role="status" className="max-w-md text-sm text-danger">{p.hiddenMatch(hiddenMatches.map((r) => r.name).join(", "))}</p>}
+      {hidden.length > 0 && <p className="max-w-md text-sm text-muted">{p.hiddenCount(hidden.length)}</p>}
 
       <div className="flex flex-wrap items-center gap-3">
         <span role="status" className="text-sm">

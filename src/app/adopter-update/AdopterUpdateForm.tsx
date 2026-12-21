@@ -10,6 +10,7 @@ import {
   ADOPTER_NOTE_MAX_CHARS,
 } from "@/lib/adopter/limits";
 import { VIDEO_MIME_TYPES } from "@/lib/uploads/limits";
+import { ADOPTER_FILE_ACCEPT, videoKind } from "@/lib/uploads/phone-video-kind";
 import { uploadAdopterVideo } from "@/lib/uploads/resumable-video";
 import { uploadResidentPhoto } from "@/components/PhotoUploader";
 import { sendAdopterUpdate } from "./actions";
@@ -52,20 +53,27 @@ export function AdopterUpdateForm({ residentId }: { residentId: string }) {
     setFiles((prev) => prev.map((f) => (f.key === key ? { ...f, ...change } : f)));
   }
 
-  function addFiles(list: FileList | null) {
+  async function addFiles(list: FileList | null) {
     if (!list) return;
-    const items = Array.from(list).map<FileItem>((file) => {
+    const items: FileItem[] = [];
+    for (let file of Array.from(list)) {
+      let kindRefusal: string | undefined;
+      if (!isVideo(file) && !file.type.startsWith("image/") && (file.type === "" || file.type.startsWith("video/"))) {
+        const kind = await videoKind(file);
+        if (kind.ok) file = new File([file], file.name, { type: kind.type, lastModified: file.lastModified });
+        else kindRefusal = a.media.videoKindNotTaken(file.name, kind.label);
+      }
       const video = isVideo(file);
       const accepted = video || file.type.startsWith("image/");
-      const refusal = !accepted
+      const refusal = kindRefusal ? kindRefusal : !accepted
         ? a.media.notAccepted(file.name)
         : video && file.size > ADOPTER_MAX_VIDEO_BYTES
           ? a.media.videoTooLarge(file.name, ADOPTER_MAX_VIDEO_BYTES / MB)
           : !video && file.size > ADOPTER_MAX_PHOTO_BYTES
             ? a.media.photoTooLarge(file.name, ADOPTER_MAX_PHOTO_BYTES / MB)
             : undefined;
-      return { key: `${file.name}-${file.size}-${Math.random()}`, file, progress: 0, status: refusal ? "error" : "queued", error: refusal };
-    });
+      items.push({ key: `${file.name}-${file.size}-${Math.random()}`, file, progress: 0, status: refusal ? "error" : "queued", error: refusal });
+    }
     setFiles((prev) => [...prev, ...items]);
   }
 
@@ -151,7 +159,7 @@ export function AdopterUpdateForm({ residentId }: { residentId: string }) {
       <input
         id={`files-${residentId}`}
         type="file"
-        accept="image/*,video/mp4,video/quicktime"
+        accept={ADOPTER_FILE_ACCEPT}
         multiple
         disabled={!storage.usable || busy}
         onChange={(ev) => {

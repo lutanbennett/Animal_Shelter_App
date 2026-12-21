@@ -3462,15 +3462,6 @@
    "blockedBy": "lrnnm.t4"
   }
  ],
- "pcphf": [
-  {
-   "id": "t1",
-   "state": "buildable",
-   "text": "Filter the picker to residents with at least one printable photo, and say how many are hidden rather than hiding them silently",
-   "since": "2026-12-20",
-   "detail": "HIS WORDS PUT IT IN THE FILTER, so this is SheetBuilder.tsx's `listed` (line 50), not the page's query: the built card already carries `photos`, so the test is `r.photos.length > 0` alongside the existing search. TWO THINGS TO GET RIGHT, neither of them asked about. (1) A resident that vanishes with no explanation reads as a fault - print one line under the list saying how many residents are not shown because they have no photo, so the gap is accounted for; without it the first report will be \"an animal is missing from the card sheet\". (2) The red `noPhoto` string (line 140, `src/lib/i18n/dictionaries/en.ts`) becomes unreachable the moment nothing photoless is listed - either keep it for a resident already picked when its photos change, or remove it in the same change; do not leave it dead. NOT A SERVER CHANGE AND NOT A PERMISSION CHANGE: the page still reads every resident, so nothing about what the login may see moves."
-  }
- ],
  "encsn": [
   {
    "id": "t1",
@@ -3512,16 +3503,15 @@
   {
    "id": "t1",
    "text": "Widen the file input's accept list so a phone offers videos, and widen what isVideo() tolerates in the same change, keeping the server-side type check exactly as it is",
-   "state": "buildable",
    "since": "2026-12-20",
-   "detail": "**THE PICKER AND THE PAGE MUST BE WIDENED TOGETHER OR THE DEAD END JUST MOVES.** `accept=\"image/*,video/*\"` gets videos offered; `isVideo()` currently accepts a file only if the browser reports exactly `video/mp4` or `video/quicktime`, so a clip labelled `video/3gpp`, `video/webm`, `video/x-matroska` or with an empty type - which some pickers give - would then be refused on the page instead. **WHAT MUST NOT CHANGE:** `VIDEO_MIME_TYPES` as the server-side check in `media/video/start` and `media/video/finish`, which verifies that Drive received the type and size promised. A file the page now lets through but the server will not take should be refused ON THE PAGE with a message naming the format, not sent up to fail. **ADD A TEST FOR THE SHAPE THAT FAILED**, since nothing caught an accept attribute that made a whole built feature unreachable."
+   "detail": "**THE PICKER AND THE PAGE MUST BE WIDENED TOGETHER OR THE DEAD END JUST MOVES.** `accept=\"image/*,video/*\"` gets videos offered; `isVideo()` currently accepts a file only if the browser reports exactly `video/mp4` or `video/quicktime`, so a clip labelled `video/3gpp`, `video/webm`, `video/x-matroska` or with an empty type - which some pickers give - would then be refused on the page instead. **WHAT MUST NOT CHANGE:** `VIDEO_MIME_TYPES` as the server-side check in `media/video/start` and `media/video/finish`, which verifies that Drive received the type and size promised. A file the page now lets through but the server will not take should be refused ON THE PAGE with a message naming the format, not sent up to fail. **ADD A TEST FOR THE SHAPE THAT FAILED**, since nothing caught an accept attribute that made a whole built feature unreachable.",
+   "done": "2026-12-21"
   },
   {
    "id": "t2",
    "text": "Then watch an uploaded video actually play in the review screen before ticking: the closed #advid was this same report and was a display fault, not an upload one",
    "state": "buildable",
    "since": "2026-12-20",
-   "blockedBy": "advup.t1",
    "detail": "**NOT PAPERWORK - IT IS THE SAME COMPLAINT THAT WAS ALREADY WRONG ONCE.** In December `#advid` began as a video fault and turned out to be that NO adopter submission file displayed at all, photos included, because `adoption_update_submission_files` sat in neither `is_public_drive_file` nor `is_known_drive_file` and `/api/photos/<id>` refused every one of them - silently, because the `<img>` hides itself on error. A video now reaching Drive and still not playing would look exactly like a failed upload. **SO THE PROOF IS A CLIP PLAYED BACK IN Operations -> news from the adoption pages**, not a successful upload."
   }
  ]
