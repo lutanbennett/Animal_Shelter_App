@@ -96,4 +96,15 @@ grant all on public.login_pins to service_role;
 grant select, insert, update, delete on public.login_recent_visits to authenticated;
 grant all on public.login_recent_visits to service_role;
 
+-- Literal definer_all policies (the loop above makes the same ones; written out so check-tenancy-migrations.mjs can see them).
+do $
+begin
+  if exists (select 1 from pg_roles where rolname = 'rls_definer') then
+    drop policy if exists definer_all on public.login_pins;
+    create policy definer_all on public.login_pins for all to rls_definer using (true) with check (true);
+    drop policy if exists definer_all on public.login_recent_visits;
+    create policy definer_all on public.login_recent_visits for all to rls_definer using (true) with check (true);
+  end if;
+end $;
+
 notify pgrst, 'reload schema';
