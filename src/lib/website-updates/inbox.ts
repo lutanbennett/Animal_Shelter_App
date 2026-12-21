@@ -11,6 +11,8 @@ export type SubmissionFile = {
   id: string;
   driveFileId: string;
   fileName: string;
+  /** What the server's own byte check recorded; a video plays in the review screen rather than drawing as a picture. */
+  mimeType: string;
   /** Set once it became a resident photo; such a row is only ever seen on an already-attached submission. */
   attachmentId: string | null;
 };
@@ -62,10 +64,10 @@ export async function loadWaitingSubmissions(supabase: SupabaseClient): Promise<
   const [{ data: files }, { data: contacts }, { data: residents }] = await Promise.all([
     supabase
       .from("adoption_update_submission_files")
-      .select("id, submission_id, drive_file_id, file_name, attachment_id")
+      .select("id, submission_id, drive_file_id, file_name, mime_type, attachment_id")
       .in("submission_id", rows.map((r) => r.id))
       .order("uploaded_at", { ascending: true })
-      .returns<{ id: string; submission_id: string; drive_file_id: string; file_name: string; attachment_id: string | null }[]>(),
+      .returns<{ id: string; submission_id: string; drive_file_id: string; file_name: string; mime_type: string; attachment_id: string | null }[]>(),
     // picker_contacts is the name list every staff login reads (0170); contacts itself is narrower.
     contactIds.length
       ? supabase.from("picker_contacts").select("id, name").in("id", contactIds).returns<{ id: string; name: string }[]>()
@@ -91,7 +93,7 @@ export async function loadWaitingSubmissions(supabase: SupabaseClient): Promise<
       fromResident: resident ? { id: resident.id, name: resident.name, code: resident.resident_code } : null,
       files: (files ?? [])
         .filter((f) => f.submission_id === r.id)
-        .map((f) => ({ id: f.id, driveFileId: f.drive_file_id, fileName: f.file_name, attachmentId: f.attachment_id })),
+        .map((f) => ({ id: f.id, driveFileId: f.drive_file_id, fileName: f.file_name, mimeType: f.mime_type, attachmentId: f.attachment_id })),
     };
   });
 }

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { BadgeCheck, ImageOff, ShieldAlert } from "lucide-react";
-import { driveImageUrl } from "@/lib/google/drive-client";
+import { driveImageUrl, videoUrl } from "@/lib/google/drive-client";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { useWriteCall } from "@/lib/use-write-form";
 import type { Locale } from "@/lib/i18n/locales";
@@ -181,7 +181,19 @@ function SubmissionCard({
           <p className="text-xs text-muted">{w.photos(submission.files.length)}</p>
           <div className="flex flex-wrap gap-2">
             {submission.files.map((file) => (
-              <SubmissionPhoto key={file.id} driveFileId={file.driveFileId} fileName={file.fileName} />
+              file.mimeType.startsWith("video/") ? (
+                <video
+                  key={file.id}
+                  src={videoUrl(file.driveFileId)}
+                  controls
+                  playsInline
+                  preload="metadata"
+                  aria-label={file.fileName}
+                  className="max-h-64 max-w-full rounded-lg border border-border bg-black"
+                />
+              ) : (
+                <SubmissionPhoto key={file.id} driveFileId={file.driveFileId} fileName={file.fileName} />
+              )
             ))}
           </div>
         </div>
