@@ -49,8 +49,13 @@ test("each doubt means no visit, counted by reason", () => {
     mk(2, "Lulu vaccine"), mk(3, "nothing named"), mk(4, "Gizmo check", {}, { bill_date: "2026-04-01" }), mk(5, "Gizmo check", {}, { bill_date: "2026-03-01" }),
     mk(6, "Momo", {}, { date_precision: "month" }), mk(7, "Momo", {}, { supplier_id: "s-shop" }), mk(8, "Momo and Gizmo"), mk(9, "Momo", {}, { bill_date: "2027-01-01" }),
   ]);
-  assert.equal(out.creates, 0);
-  assert.deepEqual(out.notBecause, { nameFitsSeveralResidents: 1, noAnimalNamed: 1, afterDeath: 1, residentDeceasedRecordLocked: 1, dateNotADay: 1, supplierNotAClinic: 1, moreThanOneAnimal: 1, dateInTheFuture: 1 });
+  assert.equal(out.creates, 1); // the Gizmo bill dated before the death (0603)
+  assert.deepEqual(out.notBecause, { nameFitsSeveralResidents: 1, noAnimalNamed: 1, afterDeath: 1, dateNotADay: 1, supplierNotAClinic: 1, moreThanOneAnimal: 1, dateInTheFuture: 1 });
+});
+test("a visit on the day of death is made, one the day after is not (0603)", () => {
+  const { out } = run([mk(2, "Gizmo check", {}, { bill_date: "2026-03-10" }), mk(3, "Gizmo check", {}, { bill_date: "2026-03-11" })]);
+  assert.equal(out.creates, 1);
+  assert.deepEqual(out.notBecause, { afterDeath: 1 });
 });
 test("a deposit never makes a visit", () => {
   const { out } = run([mk(2, "Momo")], { lines: new Map([[2, [{ kind: "Deposit", amount: 5 }]]]) });
