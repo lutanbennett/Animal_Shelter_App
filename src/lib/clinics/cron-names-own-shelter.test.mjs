@@ -70,7 +70,7 @@ test("every caller of the request-reading shelterNames() is on the reviewed list
       if (statSync(p).isDirectory()) walk(p);
       else if (/\.(ts|tsx|mjs)$/.test(n) && !/\.test\./.test(n)) {
         const body = readFileSync(p, "utf8");
-        if (/(await|return)\s+shelterNames\(\)|\(await shelterNames\(\)\)/.test(body)) found.push(relative(root, p).split("\\").join("/"));
+        if (/(await|return)\s+shelterNames\(\)|\(await shelterNames\(\)\)|Promise\.all\(\[[^\]]*\bshelterNames\(\)/.test(body)) found.push(relative(root, p).split("\\").join("/"));
       }
     }
   };
