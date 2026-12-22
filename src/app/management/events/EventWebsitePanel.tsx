@@ -26,6 +26,7 @@ type Props = {
 
 /** One panel: what is done and what is still outstanding before the event is visible on the public site. */
 export function EventWebsitePanel(p: Props) {
+  const { canApprovePhotos, canApproveText } = p;
   const { t } = useI18n();
   const w = t.eventsAdmin.website;
   const router = useRouter();
@@ -69,7 +70,7 @@ export function EventWebsitePanel(p: Props) {
           photosDone,
           photosDone ? w.photosDone : w.photosWaiting(p.waitingPhotoIds.length),
           !photosDone ? (
-            p.canApprovePhotos ? (
+            canApprovePhotos ? (
               <button type="button" disabled={pending} className={btn} onClick={() => run((id) => approveEventPhotos(p.waitingPhotoIds, id))}>{w.approvePhotos}</button>
             ) : <span className="text-sm text-muted">{w.needsApprover}</span>
           ) : undefined,
@@ -77,7 +78,7 @@ export function EventWebsitePanel(p: Props) {
         {row(
           wordsDone,
           wordsDone ? w.wordsDone : p.textState === "private_only" ? w.wordsPrivate : w.wordsWaiting,
-          !wordsDone ? (p.canApproveText ? <TextApprovalButtons kind="event" id={p.eventId} state={p.textState} /> : <span className="text-sm text-muted">{w.needsApprover}</span>) : undefined,
+          !wordsDone ? (canApproveText ? <TextApprovalButtons kind="event" id={p.eventId} state={p.textState} /> : <span className="text-sm text-muted">{w.needsApprover}</span>) : undefined,
         )}
         {row(
           p.published,
