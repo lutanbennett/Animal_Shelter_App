@@ -326,6 +326,7 @@ export function AssistantConversation({
           immunizationTypes: context.immunizationTypes,
           t,
           locale,
+          zone,
         },
         newWriteRequestId(),
       ).then((result) =>

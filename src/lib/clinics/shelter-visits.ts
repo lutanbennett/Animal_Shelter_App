@@ -34,7 +34,7 @@ export async function loadShelterVisits(
   supabase: SupabaseClient,
   zone?: string,
 ): Promise<{ visits: ShelterVisit[]; error: string | null }> {
-  const since = addDaysIso(todayIso(Date.now(), zone), -SHELTER_VISITS_LOOKBACK_DAYS);
+  const since = addDaysIso(todayIso(undefined, zone), -SHELTER_VISITS_LOOKBACK_DAYS);
   const { data, error } = await supabase
     .from("clinic_visits")
     .select(

@@ -2086,10 +2086,10 @@
   },
   {
    "id": "t8",
-   "state": "buildable",
    "since": "2026-12-20",
    "text": "Time zone step 4 (no migration): the app and the once-a-day jobs read the setting",
-   "detail": "Section J and K batch 4. SHELTER_TIME_ZONE per request, browser today from the page not the phone (assistant/text.ts, RecordRowActions), worker sends merch-supplier-emails and holding-daily-notice at each shelter's own morning, shelter-health-counts too. Proof: driven browser on a second-shelter login. Left after t5 (2026-12-21, docs/decisions/2026-12-21-time-zone-tidy.md): make SHELTER_TIME_ZONE read shelters.time_zone per request (every format.ts helper already takes a zone argument), give the browser the zone in the page, change the region.ts default and the RegionForm fallback, and teach check-shelter-today.mjs and check-shelter-dates.mjs the setting."
+   "detail": "Section J and K batch 4. SHELTER_TIME_ZONE per request, browser today from the page not the phone (assistant/text.ts, RecordRowActions), worker sends merch-supplier-emails and holding-daily-notice at each shelter's own morning, shelter-health-counts too. Proof: driven browser on a second-shelter login. Left after t5 (2026-12-21, docs/decisions/2026-12-21-time-zone-tidy.md): make SHELTER_TIME_ZONE read shelters.time_zone per request (every format.ts helper already takes a zone argument), give the browser the zone in the page, change the region.ts default and the RegionForm fallback, and teach check-shelter-today.mjs and check-shelter-dates.mjs the setting.",
+   "done": "2026-12-22"
   },
   {
    "id": "t9",

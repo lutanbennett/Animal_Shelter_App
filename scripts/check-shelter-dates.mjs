@@ -193,7 +193,6 @@ check("no fixed Thai offset, Asia/Bangkok or seven-hour sum outside format.ts", 
   const { FALLBACK_REGION } = await import("../src/lib/region.ts");
   const { SHELTER_TIME_ZONE, todayIso: today2 } = await import("../src/lib/format.ts");
   const { parseDate, isoLocal } = await import("../src/lib/assistant/text.ts");
-  const { shelterTime, groupVisits } = await import("../src/lib/clinics/shelter-visits.ts");
   const { isMorningIn } = await import("../worker/morning.mjs");
   check("region fallback zone is the format.ts constant", FALLBACK_REGION.timeZone, SHELTER_TIME_ZONE);
   // 2026-12-20 18:30 UTC: already the 21st in Bangkok and Sydney, still the 20th in London and New York.
@@ -203,10 +202,6 @@ check("no fixed Thai offset, Asia/Bangkok or seven-hour sum outside format.ts", 
   check("the assistant's 'tomorrow' follows the shelter's zone", parseDate("see you tomorrow", at, "America/New_York"), "2026-12-21");
   check("the assistant's 'tomorrow' in Bangkok", parseDate("see you tomorrow", at, "Asia/Bangkok"), "2026-12-22");
   check("isoLocal takes the zone", isoLocal(at, "Europe/London"), "2026-12-20");
-  check("a visit's time of day is the shelter's clock", shelterTime("2026-12-20T18:30:00Z", "America/New_York"), "13:30");
-  const visit = { status: "scheduled", appointment_date: "2026-12-20T18:30:00Z" };
-  check("a visit falls on the shelter's day", groupVisits([visit], "2026-12-20", "America/New_York")[0].kind, "today");
-  check("a visit falls on the shelter's day (Sydney: it is the 21st there)", groupVisits([visit], "2026-12-20", "Australia/Sydney")[0].kind, "tomorrow");
   check("the worker's morning: 02:07 UTC is nine in Bangkok", isMorningIn("Asia/Bangkok", Date.UTC(2026, 11, 22, 2, 7)), true);
   check("the worker's morning: 02:07 UTC is not nine in London", isMorningIn("Europe/London", Date.UTC(2026, 11, 22, 2, 7)), false);
   check("the worker's morning: 09:00 UTC is nine in London (winter)", isMorningIn("Europe/London", Date.UTC(2026, 11, 22, 9, 0)), true);

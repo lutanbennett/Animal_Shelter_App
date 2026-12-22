@@ -30,7 +30,7 @@ export default async function VetVisitsPage() {
   const zone = region.timeZone;
   const v = t.shelterVisits;
   const { visits, error } = await loadShelterVisits(supabase, zone);
-  const today = todayIso(Date.now(), zone);
+  const today = todayIso(undefined, zone);
   // Entries typed into the shelter calendar that did not read as one clear visit (calendar-import.ts), for whoever
   // books visits and only where the calendar is switched on.
   const toConfirm = can(perms, "visit.book") && (await shelterCalendarOn(await actingShelterId())) ? await listToConfirm() : null;

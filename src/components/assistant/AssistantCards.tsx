@@ -302,6 +302,8 @@ export type LowRiskContext = {
   immunizationTypes: AssistantImmunizationType[];
   t: Dictionary;
   locale: Locale;
+  /** The shelter time zone: a draft with no date is written as the shelter today (#regst t8). */
+  zone: string;
 };
 
 /**
@@ -332,7 +334,7 @@ export async function recordLowRisk(
 
   // A card with no date shows today and Confirm writes that, so a draft with
   // no date writes the same row. The reply names the day either way.
-  const date = draft.date ?? viewerToday(zone);
+  const date = draft.date ?? viewerToday(ctx.zone);
   const day = formatDate(date, ctx.locale);
 
   if (draft.kind === "weight") {
@@ -906,7 +908,7 @@ function WeightCard({ ctx, draft }: { ctx: CardContext; draft: WeightDraft }) {
       const result = await save((requestId) =>
         recordLowRisk(
           { ...draft, residentId: resident.id, weightKg, date },
-          { request: ctx.request, mentions: ctx.mentions, trace: ctx.trace, residents: ctx.residents, immunizationTypes: ctx.immunizationTypes, t, locale },
+          { request: ctx.request, mentions: ctx.mentions, trace: ctx.trace, residents: ctx.residents, immunizationTypes: ctx.immunizationTypes, t, locale, zone },
           requestId,
         ),
       );
@@ -1365,7 +1367,7 @@ function ImmunizationCard({ ctx, draft }: { ctx: CardContext; draft: Immunizatio
       const result = await save((requestId) =>
         recordLowRisk(
           { ...draft, residentId: resident.id, immunizationTypeIds: chosen.map((ty) => ty.id), date },
-          { request: ctx.request, mentions: ctx.mentions, trace: ctx.trace, residents: ctx.residents, immunizationTypes: ctx.immunizationTypes, t, locale },
+          { request: ctx.request, mentions: ctx.mentions, trace: ctx.trace, residents: ctx.residents, immunizationTypes: ctx.immunizationTypes, t, locale, zone },
           requestId,
         ),
       );
