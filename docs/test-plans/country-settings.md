@@ -11,7 +11,7 @@
 | PR | pending: opened at this commit |
 | Tested by / date | Claude, 2026-12-23 |
 | Carries a migration? | yes, 0607 |
-| Tested at SHA | SHAHERE |
+| Tested at SHA | 66237625a |
 
 ## 1. Scope and risk
 
@@ -37,7 +37,16 @@ because nothing looked wrong is worse than one left unticked, because it is
 indistinguishable from one that passed.
 
 - [x] `node scripts/worktree.mjs sync` — `origin/main` merged in cleanly
-- [x] gates (see block below)
+- [x] `node scripts/gates.mjs` ends with `gates: typecheck=0 lint=0 test=0 build=0`
+
+```
+=== gates: typecheck exited 0 after 18s
+=== gates: lint exited 0 after 144s
+=== gates: test exited 0 after 85s
+=== gates: build exited 0 after 70s
+gates: typecheck=0 lint=0 test=0 build=0
+```
+
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
 
 ## 3. Schema and data — *skip if no migration*
