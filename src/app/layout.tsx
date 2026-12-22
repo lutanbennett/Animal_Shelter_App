@@ -97,10 +97,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const locale = await getLocale();
-  const units = await loadUnitList();
-  const names = await shelterNames();
-  const region = proseRegion(await shelterRegionOfRequest());
+  // Independent reads, started together (each is cached per request, so getT() on the page shares them).
+  const [locale, units, names, regionRead] = await Promise.all([getLocale(), loadUnitList(), shelterNames(), shelterRegionOfRequest()]);
+  const region = proseRegion(regionRead);
   // The person's colour theme, from their own user_metadata, rendered into
   // the HTML so the first paint is already theirs (src/lib/theme/themes.ts).
   // Signed out — the login page, the public site — is always the default.

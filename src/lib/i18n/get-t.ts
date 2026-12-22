@@ -12,9 +12,10 @@ import { fillShelterNames, proseRegion } from "./shelter-prose";
  * prints by its own name everywhere with no dictionary edit.
  */
 export async function getT() {
-  const locale = await getLocale();
-  const region = await shelterRegionOfRequest();
-  const t = fillShelterNames(getDictionary(locale), await shelterNames(), proseRegion(region));
-  const unitNames = unitNameMap(await loadUnitList(), locale);
+  // Four independent reads (each cached per request): started together, so the page waits for the slowest, not their sum
+  // (#rsslo: measured ~500 ms in a row on dev, the page's first wait).
+  const [locale, region, names, units] = await Promise.all([getLocale(), shelterRegionOfRequest(), shelterNames(), loadUnitList()]);
+  const t = fillShelterNames(getDictionary(locale), names, proseRegion(region));
+  const unitNames = unitNameMap(units, locale);
   return { t: { ...t, enums: { ...t.enums, unitNames } }, locale, region };
 }
