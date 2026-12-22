@@ -110,11 +110,13 @@ begin
         'create policy %I on public.%I as restrictive for %s to anon, authenticated using (public.is_trusted_caller() or shelter_id = public.current_shelter_id())',
         'shelter_scope_' || cmd, t, cmd);
     end loop;
-    if exists (select 1 from pg_roles where rolname = 'rls_definer') then
-      execute format('drop policy if exists definer_all on public.%I', t);
-      execute format('create policy definer_all on public.%I for all to rls_definer using (true) with check (true)', t);
-    end if;
   end loop;
+  if exists (select 1 from pg_roles where rolname = 'rls_definer') then
+    drop policy if exists definer_all on public.resident_names;
+    create policy definer_all on public.resident_names for all to rls_definer using (true) with check (true);
+    drop policy if exists definer_all on public.stock_item_names;
+    create policy definer_all on public.stock_item_names for all to rls_definer using (true) with check (true);
+  end if;
 end $$;
 
 -- The list view for the Remembered names page. security_invoker: each branch is filtered by its own table's policies, so a login sees only the kinds it may read.
