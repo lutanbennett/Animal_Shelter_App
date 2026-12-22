@@ -13,7 +13,7 @@
 | PR | see the PR this file is in |
 | Tested by / date | Claude / 2026-12-22 |
 | Carries a migration? | yes: 0600 |
-| Tested at SHA | 54ac26652 |
+| Tested at SHA | 13c698e19 |
 
 ## 1. Scope and risk
 
@@ -118,7 +118,7 @@ needs two cards together, put both on one row. Do not name `staff` (retired, `01
 - [x] Backlog item ticked in `docs/backlog.md` **on this branch** (follow-ups go on the `backlog` branch instead)
 - [x] Non-obvious design choices added as a new file in `docs/decisions/` (`<date>-<slug>.md`)
 - [x] `README.md` still accurate
-- [ ] Release notes. Would a shelter user notice this change, or would an Admin or a product administrator notice something appear, move or disappear (a ti… — n/a: 0600 is not on production yet, so a note would promise users something not live; nothing visible changes once it is
+- [ ] **Release notes.** Would a shelter user, an Admin or a product administrator notice this change? — n/a: 0600 is not on production yet, so a note would promise users something not live; nothing visible changes once it is
 - [x] Commit messages say why, not just what
 - [x] Claims in commit messages and `docs/decisions.md` were measured, not reasoned. No gate reads prose: `typecheck`, `lint`, `build` and this checklist all p…
 
@@ -234,7 +234,7 @@ Manual verification by: pending: the website settings save with a Thai field, pr
 
 - [x] Open defects are either fixed or explicitly accepted above
 - [x] Checklist pasted into the PR
-- [ ] Handed to the production release manager — deferred: release manager at the next production release
+- [ ] Handed to the production release manager — pending: the release manager reads it before the production deploy
 
 Result: pass with accepted defects
 
