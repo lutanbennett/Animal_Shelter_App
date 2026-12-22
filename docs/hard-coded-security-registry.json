@@ -493,6 +493,11 @@
       "guard": "Worker only. The read is of the signed-in machine login's own roles and nothing else; the proposals themselves are made as that login, so they still need its Propose a Thai label card. Grants no access to anyone."
     },
     {
+      "file": "worker/morning.mjs",
+      "for": "Reads shelters(id, time_zone) over REST, once per ten minutes, to decide which shelters it is 09:00 for, so the once-a-day jobs run at each shelter's own morning (#regst t8).",
+      "guard": "Worker only, read only; two columns, no row content. Grants no access to anyone: it only chooses which shelters a job is told to do, and the job routes still need the service-role bearer."
+    },
+    {
       "file": "worker/shelter.mjs",
       "for": "Asks resolve_shelter_host(p_host) (0382, executable by service_role only) which shelter a request host belongs to, and sends the answer as x-shelter-id (#v0302).",
       "guard": "Worker only. Reads one function and writes nothing; strips any x-shelter-id the visitor sent; a failed lookup sends no header, so the database returns no rows. Grants no access to anyone."
