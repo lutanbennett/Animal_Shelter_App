@@ -3037,8 +3037,7 @@
   {
    "id": "t6",
    "text": "Let a manager see the waiting trend: a tile on What is waiting (card hub.waiting) drawing the same WaitingGraph from public.waiting_history, whose Admin-only check (is_admin()) would first have to be opened to hub.waiting in a migration",
-   "state": "buildable",
-   "since": "2026-12-20"
+   "done": "2026-12-22"
   },
   {
    "id": "t5",

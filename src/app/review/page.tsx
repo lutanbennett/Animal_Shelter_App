@@ -3,6 +3,7 @@ import { requirePermission } from "@/lib/permissions/require";
 import { getT } from "@/lib/i18n/get-t";
 import { REVIEW_TILES, partOpens, partsFrom } from "@/lib/review/queues";
 import { ReviewTile } from "./ReviewTile";
+import { WaitingTrendTile } from "./WaitingTrendTile";
 
 export const dynamic = "force-dynamic";
 
@@ -14,7 +15,7 @@ export const dynamic = "force-dynamic";
  */
 export default async function ReviewPage() {
   const { supabase, perms } = await requirePermission("hub.waiting");
-  const { t } = await getT();
+  const { t, locale } = await getT();
   const r = t.review;
 
   const { data, error } = await supabase.rpc("waiting_counts");
@@ -43,6 +44,7 @@ export default async function ReviewPage() {
           />
         ))}
       </div>
+      <WaitingTrendTile t={t} locale={locale} />
     </main>
   );
 }
