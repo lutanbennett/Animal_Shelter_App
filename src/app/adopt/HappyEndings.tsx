@@ -1,3 +1,4 @@
+import { intlTag } from "@/lib/format";
 import Link from "next/link";
 import { PawPrint } from "lucide-react";
 import { PublicPhoto } from "@/components/PublicPhoto";
@@ -26,7 +27,7 @@ export function HappyEndings({
   locale: Locale;
 }) {
   if (recent.length === 0) return null;
-  const monthFormat = new Intl.DateTimeFormat(locale === "th" ? "th-TH" : "en-GB", {
+  const monthFormat = new Intl.DateTimeFormat(intlTag(locale), {
     month: "long",
     year: "numeric",
   });

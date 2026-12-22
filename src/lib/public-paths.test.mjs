@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { isPublicPath, isPublicPage, isEdgeCachedPage, thPathRest, localizedHref, otherLanguageHref } from "./public-paths.ts";
+import { isPublicPath, isPublicPage, isEdgeCachedPage, thPathRest, pathLocale, localePathRest, localizedHref, otherLanguageHref } from "./public-paths.ts";
 
 // The dangerous direction is a path wrongly treated as public, so the "not public"
 // lists are the longer ones. All values are written out here, not read from the module.
@@ -130,4 +130,14 @@ test("isChromelessPath: /th twins hide the staff chrome as their bare pages do (
     assert.equal(isChromelessPath(p), true, p);
   for (const p of ["/residents", "/my", "/admin", "/thing", "/theme", "/thx/adopt"])
     assert.equal(isChromelessPath(p), false, p);
+});
+
+test("pathLocale / localePathRest: any listed non-default language, derived from the list (#mulng)", () => {
+  assert.deepEqual(pathLocale("/th/adopt"), { locale: "th", rest: "/adopt" });
+  assert.equal(pathLocale("/adopt"), null);
+  assert.equal(pathLocale("/en/adopt"), null); // the default has no prefix
+  assert.equal(localePathRest("/th"), "/");
+  assert.equal(localePathRest("/th/bills"), null);
+  assert.equal(localizedHref("/adopt", "en"), "/adopt");
+  assert.equal(localizedHref("/adopt", "xx"), "/adopt"); // not a listed language: untouched
 });

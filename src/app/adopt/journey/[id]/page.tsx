@@ -1,3 +1,4 @@
+import { intlTag } from "@/lib/format";
 import { stripTagMarkup } from "@/lib/note-tags/text";
 import type { Metadata } from "next";
 import { PUBLIC_FRAME } from "@/lib/site/frame";
@@ -76,7 +77,7 @@ export default async function JourneyPage(props: PageProps<"/adopt/journey/[id]"
   if (!data) notFound();
   const j = t.adopt.journey;
   const { adoption, card, stories } = data;
-  const dayFormat = new Intl.DateTimeFormat(locale === "th" ? "th-TH" : "en-GB", {
+  const dayFormat = new Intl.DateTimeFormat(intlTag(locale), {
     day: "numeric",
     month: "long",
     year: "numeric",

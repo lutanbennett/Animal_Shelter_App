@@ -1,6 +1,7 @@
 import { execSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
 import type { NextConfig } from "next";
+import { defaultLocale, locales } from "./src/lib/i18n/locales";
 import { siteAllowedOrigins } from "./src/lib/site-hosts";
 import { MAX_UPLOAD_BODY_BYTES } from "./src/lib/uploads/limits";
 
@@ -78,7 +79,8 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return {
       beforeFiles: [
-        { source: "/th/:path*", has: [{ type: "header", key: "x-locale-path", value: "th" }], destination: "/:path*" },
+        // One rule per language but the default, from the list, so a language added there is served at its prefix too.
+        ...locales.filter((l) => l !== defaultLocale).map((l) => ({ source: `/${l}/:path*`, has: [{ type: "header" as const, key: "x-locale-path", value: l }], destination: "/:path*" })),
       ],
       afterFiles: [],
       fallback: [],

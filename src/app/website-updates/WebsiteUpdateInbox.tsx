@@ -1,4 +1,5 @@
 "use client";
+import { intlTag } from "@/lib/format";
 
 import { useState } from "react";
 import { BadgeCheck, ImageOff, ShieldAlert } from "lucide-react";
@@ -99,7 +100,7 @@ function SubmissionCard({
   // without that card may still attach a TEXT-ONLY submission, which is why this is per card rather than per page.
   const blockedByPhotos = submission.files.length > 0 && !canFilePhotos;
 
-  const sentOn = new Intl.DateTimeFormat(locale === "th" ? "th-TH" : "en-GB", {
+  const sentOn = new Intl.DateTimeFormat(intlTag(locale), {
     day: "numeric",
     month: "long",
     year: "numeric",

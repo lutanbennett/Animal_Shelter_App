@@ -8,6 +8,9 @@ const NUMBER_LOCALE_TAG: Record<Locale, string> = {
   th: "th-TH",
 };
 
+/** The BCP-47 tag Intl wants for a language: the one place a date or number formatter learns it. */
+export const intlTag = (locale: Locale): string => NUMBER_LOCALE_TAG[locale];
+
 // Dates are assembled by hand rather than through toLocaleDateString():
 // even with the locale pinned, the abbreviated month comes from the
 // runtime's ICU data, and Node/Chrome (CLDR 38+) write "20 Sept 2026" for
