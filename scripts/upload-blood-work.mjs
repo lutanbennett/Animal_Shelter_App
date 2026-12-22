@@ -638,10 +638,10 @@ async function createClinic() {
   const actor = await actorId();
   const near = await query(`select id, name, name_th from clinics where lower(name) = lower(${q(name)}) or (${q(nameTh)} is not null and name_th = ${q(nameTh)})`);
   if (near.length) fail(`A clinic by that name already exists: ${near.map((c) => `${c.name} (${c.id})`).join(", ")}.`);
-  // A clinic is a supplier row ticked is_clinic (0564). A name already on the books as a supplier is refused by the
+  // A clinic is a supplier row ticked is_vet (0564, 0601). A name already on the books as a supplier is refused by the
   // unique index: tick that one on the Clinics screen instead.
   const sql = `select set_config('app.actor', ${q(actor)}, true);
-    with s as (insert into suppliers (name, is_clinic) values (${q(name)}, true) returning id, name, shelter_id)
+    with s as (insert into suppliers (name, is_vet) values (${q(name)}, true) returning id, name, shelter_id)
     insert into supplier_clinic_details (supplier_id, shelter_id, name_th) select id, shelter_id, ${q(nameTh)} from s
       on conflict (supplier_id) do update set name_th = excluded.name_th returning supplier_id as id, name, name_th;`;
   const [row] = await query(apply ? `begin; ${sql} commit;` : `begin; ${sql} rollback;`);

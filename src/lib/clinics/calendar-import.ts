@@ -47,7 +47,7 @@ type Refs = { clinics: ClinicRef[]; residents: ResidentRef[] };
  */
 export async function loadRefs(shelterId: string | null = null): Promise<Refs> {
   const db = createAdminClient();
-  let clinicsQ = db.from("suppliers").select("id, name").eq("is_clinic", true).is("archived_at", null);
+  let clinicsQ = db.from("suppliers").select("id, name").eq("is_vet", true).is("archived_at", null);
   let residentsQ = db.from("residents").select("id, resident_code, name, thai_name");
   if (shelterId) {
     clinicsQ = clinicsQ.eq("shelter_id", shelterId);
@@ -96,7 +96,7 @@ export async function createVisits(
   if (!hasTime(e) || residentIds.length === 0) return { created: 0, error: "The event has no time or no resident." };
   const db = createAdminClient();
   // The visits go in the clinic's shelter, whoever asked: read it, and let only that shelter's residents through.
-  const { data: clinic } = await db.from("suppliers").select("shelter_id").eq("is_clinic", true).eq("id", clinicId).maybeSingle<{ shelter_id: string | null }>();
+  const { data: clinic } = await db.from("suppliers").select("shelter_id").eq("is_vet", true).eq("id", clinicId).maybeSingle<{ shelter_id: string | null }>();
   const shelterId = clinic?.shelter_id;
   if (!shelterId) return { created: 0, error: "That clinic is not in a shelter." };
   if (shelterId !== calendarShelterId) return { created: 0, error: "That clinic is not in the shelter this calendar belongs to." };
