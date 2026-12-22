@@ -88,12 +88,11 @@ const THAI_FIELDS = ["hero_alt","tagline","visiting_hours","donate_photo_alt","f
 export const SITE_CONTENT_COLUMNS =
   "hero_drive_file_id, logo_drive_file_id, hero_alt, tagline, contact_email, contact_address, contact_phone, contact_line, contact_map_url, facebook_url, instagram_url, messenger_url, whatsapp_number, x_url, visiting_hours, featured_resident_id, preferred_channels, donate_photo_drive_file_id, donate_photo_alt, foster_photo_drive_file_id, foster_photo_alt, volunteer_photo_drive_file_id, volunteer_photo_alt, about_photo_drive_file_id, about_photo_alt, registration_text, gift_split_year, gift_split_unit, gift_split_food, gift_split_vet, gift_split_sterilisation, gift_split_running, hidden_public_pages, hero_eyebrow, hero_place, hero_heading, footer_name, meta_title, share_description, colour_scheme, labels";
 
-/** A row of public_site_content with each `<key>_th` read from its `labels`. */
+/** A row of public_site_content with its Thai fields read from `labels`. */
 export function withThaiFields<T extends Record<string, unknown> & { labels?: Labels }>(row: T): T {
   const out: Record<string, unknown> = { ...row };
   for (const key of THAI_FIELDS) {
-    const text = labelIn(row.labels, key, "th");
-    if (text !== null) out[`${key}_th`] = text;
+    const text = labelIn(row.labels, key, "th"); if (text !== null) out[`${key}_th`] = text;
   }
   return out as T;
 }
