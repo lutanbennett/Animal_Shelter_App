@@ -12,6 +12,7 @@
 import { labelIn } from "@/lib/i18n/labels";
 import { createClient } from "@/lib/supabase/server";
 import { can } from "@/lib/permissions/can";
+import type { LevelKey } from "@/lib/permissions/catalogue";
 import { loadPermissions } from "@/lib/permissions/load";
 import { loadAssistantContext } from "@/lib/assistant/data";
 import { createLlm, LlmError } from "@/lib/assistant/llm";
@@ -94,7 +95,7 @@ export async function interpretRequest(input: {
       // The extra activity a tool declares in its own spec (`needs`), answered
       // from this caller's cards. A tool that asks for one the caller lacks is
       // not in the list the model is given, so it cannot be called at all.
-      holds: (activity) => can(perms, activity, "edit"),
+      holds: (activity) => can(perms, activity as LevelKey, "edit"),
       history: input.history,
       resume: input.resume,
       rows: {

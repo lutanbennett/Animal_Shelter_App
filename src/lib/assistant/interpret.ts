@@ -24,7 +24,7 @@ import {
   type LlmToolCall,
   type LlmToolDef,
 } from "./llm";
-import type { LevelKey } from "@/lib/permissions/catalogue";
+import type { ActivityKey } from "@/lib/permissions/catalogue";
 import {
   DRAFT_KINDS,
   LOOKUP_KINDS,
@@ -267,7 +267,7 @@ function requestDetailsTool(actions: LlmToolDef[]): LlmToolDef {
  * nobody rather than to everyone (CLAUDE.md, "A button is shown only if the
  * login's cards let it do that action").
  */
-export function interpretTools(canWrite: boolean, holds: (activity: LevelKey) => boolean = () => false): LlmToolDef[] {
+export function interpretTools(canWrite: boolean, holds: (activity: ActivityKey) => boolean = () => false): LlmToolDef[] {
   const actions = draftTools().filter((t) => {
     const kind = t.name as Draft["kind"];
     if (isWriteIntent(kind) && !canWrite) return false;
@@ -738,7 +738,7 @@ export async function interpretSentence(input: {
   today: string;
   canWrite: boolean;
   /** Answers a tool's `needs` activity. Defaults to no, so a tool that asks for one is withheld. */
-  holds?: (activity: LevelKey) => boolean;
+  holds?: (activity: ActivityKey) => boolean;
   timeoutMs?: number;
   /** Earlier sentences of this conversation, from the browser. Checked, capped at MAX_HISTORY. */
   history?: unknown;

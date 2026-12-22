@@ -3,6 +3,7 @@ import { labelIn, type Labels } from "@/lib/i18n/labels";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { loadEnclosureOptions, type EnclosureOption, type ZoneOption } from "@/lib/enclosures/options";
 import { can, type Permissions } from "@/lib/permissions/can";
+import type { LevelKey } from "@/lib/permissions/catalogue";
 import { NOT_DECEASED } from "@/lib/residents/status";
 import { loadCarerOptions, type CarerOption } from "@/lib/contacts/carers";
 import { loadDoctorNamesByClinic, type DoctorNamesByClinic } from "@/lib/clinics/doctors";
@@ -75,7 +76,7 @@ function toolCardsOf(perms: Permissions): Record<string, boolean> {
   const out: Record<string, boolean> = {};
   for (const kind of DRAFT_KINDS) {
     const needs = toolNeeds(kind);
-    if (needs) out[needs] = can(perms, needs, "edit");
+    if (needs) out[needs] = can(perms, needs as LevelKey, "edit");
   }
   return out;
 }
