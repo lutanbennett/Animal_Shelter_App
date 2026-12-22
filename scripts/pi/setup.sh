@@ -103,20 +103,25 @@ EOF
 sudo systemctl daemon-reload
 sudo systemctl enable --now cloudflared-restart.path
 
-echo "== 2b. Swap: a 4 GB file beside the Pi's zram, so `next build` can finish"
-# `next build` peaks above 6 GB on this 4 GB Pi. At 4 GB RAM + 2 GB swap it was killed three
-# times running (2026-10-17); with ~4 GB of FILE-backed swap added it went through first try.
-# Raspberry Pi OS's 2 GB swap is zram (compressed RAM) and adds little real headroom, so it
-# is the file that matters. deploy-pi.sh refuses below ~6 GB. docs/pi-hosting.md, "Swap".
-if ! swapon --show=NAME --noheadings | grep -qx /swapfile2; then
-  if [[ ! -f /swapfile2 ]]; then
-    sudo fallocate -l 4G /swapfile2
-    sudo chmod 600 /swapfile2
-    sudo mkswap /swapfile2
+echo "== 2b. Swap: 14 GB of FILE-backed swap beside the Pi's zram, so 'next build' can finish"
+# `next build` peaks above 6 GB on this 4 GB Pi. 4 GB RAM + 2 GB zram + one 4 GB file killed the
+# 0.59.3 build; the live Pi carries 4 GB (/swapfile2) + 10 GB (/swapfile3) of FILE-backed swap and
+# builds fine, which is the measured floor. zram is compressed RAM and does not count.
+# deploy-pi.sh judges the file-backed total from /proc/swaps. docs/pi-hosting.md, "Swap".
+ensure_swapfile() {  # <path> <size>; idempotent: creates, enables, records in fstab only if missing
+  local f="$1" size="$2"
+  if ! swapon --show=NAME --noheadings | grep -qx "$f"; then
+    if [[ ! -f "$f" ]]; then
+      sudo fallocate -l "$size" "$f"
+      sudo chmod 600 "$f"
+      sudo mkswap "$f"
+    fi
+    sudo swapon "$f"
   fi
-  sudo swapon /swapfile2
-fi
-grep -q '^/swapfile2 ' /etc/fstab || echo '/swapfile2 none swap sw,pri=200 0 0' | sudo tee -a /etc/fstab >/dev/null
+  grep -q "^$f " /etc/fstab || echo "$f none swap sw,pri=200 0 0" | sudo tee -a /etc/fstab >/dev/null
+}
+ensure_swapfile /swapfile2 4G
+ensure_swapfile /swapfile3 10G
 swapon --show
 
 echo "== 2c. Persistent journal, so a reboot's cause survives the reboot"

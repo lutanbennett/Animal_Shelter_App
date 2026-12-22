@@ -161,17 +161,17 @@ node scripts/pi/guard-release.mjs "${GUARD_ARGS[@]}"
 # where it stands.
 node scripts/apply-migrations.mjs --env "$ENV_NAME" --status 2>/dev/null | tail -1 || true
 
-# Memory precondition. `next build` peaks above 6 GB on this 4 GB Pi (killed by the kernel
-# three times at 4 GB RAM + 2 GB swap; through first try with 4 GB of file-backed swap added),
-# so refuse now, before anything is touched, rather than be killed minutes in and leave a
-# quiet half-deploy. MEMINFO is overridable for testing. docs/pi-hosting.md, "Swap".
-MIN_SWAP_KB=$((5 * 1024 * 1024 + 512 * 1024))   # 5.5 GiB: 6 GB with rounding slack
-SWAP_KB="$(awk '/^SwapTotal:/ {print $2}' "${MEMINFO:-/proc/meminfo}")"
+# Memory precondition. `next build` peaks above 6 GB on this 4 GB Pi. It was killed at 4 GB RAM +
+# 2 GB zram + 4 GB file swap; the live Pi carries 14 GB of FILE-backed swap and builds fine. So
+# judge FILE-backed swap only (/proc/swaps, type "file"): SwapTotal also counts zram, which is
+# compressed RAM and competes with the build, and once passed a Pi that could not build. Refuse
+# now, before anything is touched. SWAPS is overridable for testing. docs/pi-hosting.md, "Swap".
+MIN_SWAP_KB=$((13 * 1024 * 1024))   # 13 GiB of file swap; the 14 GiB (4+10) setup.sh makes passes
+SWAP_KB="$(awk 'NR>1 && $2=="file" {s+=$3} END {print s+0}' "${SWAPS:-/proc/swaps}")"
 if [[ "${SWAP_KB:-0}" -lt "$MIN_SWAP_KB" ]]; then
-  echo "deploy-pi: this Pi has $(( ${SWAP_KB:-0} / 1024 )) MB of swap; the build needs about 6144 MB." >&2
-  echo "  At 4 GB RAM + 2 GB swap the build was killed three times in a row; with about 4 GB of" >&2
-  echo "  file-backed swap added it went through first try. Add it (scripts/pi/setup.sh does, or" >&2
-  echo "  docs/pi-hosting.md, \"Swap\"), then run this again." >&2
+  echo "deploy-pi: this Pi has $(( ${SWAP_KB:-0} / 1024 )) MB of file-backed swap (zram does not count); the build needs about 13312 MB." >&2
+  echo "  With 4 GB of file swap the build was killed; a Pi with 4 GB + 10 GB of file swap builds fine." >&2
+  echo "  Add it (scripts/pi/setup.sh does, or docs/pi-hosting.md, \"Swap\"), then run this again." >&2
   if [[ -n "$FORCE" ]]; then
     echo "deploy-pi: WARNING: forced past the swap check: $FORCE" >&2
   else

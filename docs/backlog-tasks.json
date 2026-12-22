@@ -3462,14 +3462,12 @@
   {
    "id": "t1",
    "text": "Raise the swap scripts/pi/setup.sh step 2b creates. It still does `fallocate -l 4G /swapfile2`, which is the exact configuration the 0.59.3 build died on, so a rebuilt or second Pi lands straight back in that failure. The live Pi now carries 4 GB + 10 GB of FILE-backed swap and built fine, so that is the measured floor, not a guess.",
-   "state": "buildable",
-   "since": "2026-12-22"
+   "done": "2026-12-22"
   },
   {
    "id": "t2",
    "text": "Raise and re-base deploy-pi.sh's swap precondition. MIN_SWAP_KB is 5.5 GiB and it PASSED a Pi that could not build, because it sums `SwapTotal` from /proc/meminfo and 2 GB of that is zram (compressed RAM, which competes with the build). Judge FILE-backed swap - /proc/swaps, type `file` - rather than the total, and raise the figure to what t1 settles.",
-   "state": "buildable",
-   "since": "2026-12-22"
+   "done": "2026-12-22"
   },
   {
    "id": "t3",

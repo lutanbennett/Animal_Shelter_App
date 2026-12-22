@@ -962,7 +962,7 @@ from the folder with no Drive call.
 
 On the Pi, staff (non-public) photos are also read from the Drive mirror when `MIRROR_DEST` is set (`write-env.mjs` writes it for production; `src/lib/mirror-read.ts`, `docs/decisions/2026-10-29-pi-file-cache.md`). Locked or empty mirror: Drive, as before.
 
-## Swap (why the Pi carries 6 GB of it)
+## Swap (why the Pi carries 14 GB of file swap)
 
 `next build` needs more memory than this 4 GB Pi has. On 2026-10-17 the build was
 killed by the kernel three times running at **4 GB RAM + 2 GB swap**, then went
@@ -973,10 +973,10 @@ changed. So its peak is above 6 GB; the true figure has not been measured yet
 - **The file does the work, not the zram.** Raspberry Pi OS's 2 GB swap is
   zram, i.e. compressed RAM, and adds little real headroom. `/swapfile2` (4 GB,
   on disk) is what got the build through. Check with `swapon --show`.
-- `scripts/pi/setup.sh` (step 2b) creates `/swapfile2` and its `/etc/fstab`
-  line, so a rebuilt Pi gets it. On the live Pi it already exists, added by hand.
-- `deploy-pi.sh` **refuses** to start if the box has under about 6 GB of swap
-  (exit 2, before anything is touched), saying the number and why. `--force
+- `scripts/pi/setup.sh` (step 2b) creates `/swapfile2` (4 GB) and `/swapfile3` (10 GB) and their `/etc/fstab`
+  lines, so a rebuilt Pi gets the 14 GB the live Pi builds on. 4 GB of file swap alone is not enough.
+- `deploy-pi.sh` **refuses** to start if the box has under 13 GB of FILE-backed swap
+  (`/proc/swaps`, type `file`; zram is not counted) (exit 2, before anything is touched), saying the number and why. `--force
   "why"` turns the refusal into a warning.
 - The cost: a 4 GB machine permanently carrying 4 GB of disk-backed memory for one
   stage of one command. The alternative that removes the demand instead of housing

@@ -28,7 +28,7 @@ try {
   for (const c of ["npm", "sudo", "curl", "sleep"]) { writeFileSync(join(bin, c), `#!/bin/sh\necho "STUB ${c} $*" >> "${tmp}/stubs.log"\n`); chmodSync(join(bin, c), 0o755); }
   // a real build leaves its output folder; deploy-pi.sh builds into $NEXT_DIST_DIR and renames it in
   writeFileSync(join(bin, "npm"), `#!/bin/sh\necho "STUB npm $*" >> "${tmp}/stubs.log"\n[ -n "$NEXT_DIST_DIR" ] && mkdir -p "$NEXT_DIST_DIR"\nexit 0\n`);
-  writeFileSync(join(tmp, "meminfo"), "SwapTotal:       6291452 kB\n");
+  writeFileSync(join(tmp, "swaps"), "Filename\tType\tSize\tUsed\tPriority\n/dev/zram0 partition 2097148 0 100\n/swapfile2 file 4194300 0 200\n/swapfile3 file 10485756 0 200\n");
 
   const origin = join(tmp, "origin.git"); execFileSync("git", ["init", "--bare", "-b", "main", origin], { env });
   const dev = join(tmp, "dev"); mkdirSync(dev); git(dev, "init", "-b", "main"); git(dev, "remote", "add", "origin", origin);
@@ -44,7 +44,7 @@ try {
   git(clone, "update-ref", "refs/remotes/origin/main", "HEAD");
 
   const run = (extraEnv = {}, args = []) => spawnSync("bash", ["./scripts/pi/deploy-pi.sh", "--env", "production", ...args], {
-    cwd: clone, encoding: "utf8", env: { ...env, PATH: `${bin}:${process.env.PATH}`, MEMINFO: join(tmp, "meminfo"), ...extraEnv },
+    cwd: clone, encoding: "utf8", env: { ...env, PATH: `${bin}:${process.env.PATH}`, SWAPS: join(tmp, "swaps"), ...extraEnv },
   });
   const out = (r) => r.stdout + r.stderr;
 
@@ -78,7 +78,7 @@ try {
   ship(variant("v5"), "v5");
   const log = join(tmp, "deploy.log");
   const detach = spawnSync("sh", ["-c", `command -v setsid >/dev/null && W="setsid nohup" || W="nohup"; $W bash ./scripts/pi/deploy-pi.sh --env production >> "${log}" 2>&1; echo done`], {
-    cwd: clone, encoding: "utf8", env: { ...env, PATH: `${bin}:${process.env.PATH}`, MEMINFO: join(tmp, "meminfo") },
+    cwd: clone, encoding: "utf8", env: { ...env, PATH: `${bin}:${process.env.PATH}`, SWAPS: join(tmp, "swaps") },
   });
   const logged = existsSync(log) ? readFileSync(log, "utf8") : "";
   check("log redirect + setsid/nohup: the new script's output lands in the log", logged.includes("PAYLOAD-RAN=v5") && logged.includes("restarting under"), detach.stdout + detach.stderr + logged);
