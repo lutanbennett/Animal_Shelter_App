@@ -124,7 +124,7 @@ export function planVisits({ good, entries, lines, kindKeys, residents, clinics,
     const made = [];
     let creates = 0, attaches = 0;
     for (const r of people) {
-      if (r.diedOn) return no(p.bill_date > r.diedOn ? "afterDeath" : "residentDeceasedRecordLocked"); // the database refuses a new visit on a deceased record
+      if (r.diedOn && p.bill_date > r.diedOn) return no("afterDeath"); // 0603: the database accepts a visit on or before the day of death, refuses one after
       const there = sim.filter((v) => v.resident_id === r.id && v.day === p.bill_date);
       if (there.length > 1) return no("severalVisitsThatDay");
       if (there.length === 1) {
