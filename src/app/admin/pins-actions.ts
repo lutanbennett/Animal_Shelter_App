@@ -5,12 +5,12 @@ import { type ActionResult, runWriteAction, type WriteMessages } from "@/lib/act
 import { getT } from "@/lib/i18n/get-t";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 import { createClient } from "@/lib/supabase/server";
-import { loadPermissions } from "@/lib/permissions/load";
+import { hasAdminRole } from "@/lib/auth/require-admin";
 import { routeFor } from "@/lib/permissions/routes";
 
 /**
  * Admin's pinned cards and recently used pages (#ainav t2, t3) on the 0598 tables. The tables' own policies already
- * refuse anyone who is not Admin; the isAdmin check here is the courtesy that stops a non-Admin writing a row at all.
+ * refuse anyone who is not Admin; the hasAdminRole() check here is the courtesy that stops a non-Admin writing a row at all.
  * A pin stores the CARD KEY; it is drawn again through cardTile() at render, so a stored row is never a door.
  */
 const write = (t: Dictionary): WriteMessages => ({
@@ -23,8 +23,7 @@ export async function setPin(requestId: string, cardKey: string, pinned: boolean
   const { t } = await getT();
   const supabase = await createClient();
   return runWriteAction("admin.setPin", write(t), { id: requestId, action: "admin.setPin", db: supabase }, async () => {
-    const perms = await loadPermissions();
-    if (!perms?.isAdmin || typeof cardKey !== "string" || cardKey.length === 0 || cardKey.length > 100) {
+    if (!(await hasAdminRole()) || typeof cardKey !== "string" || cardKey.length === 0 || cardKey.length > 100) {
       return { ok: false, error: t.admin.landing.pins.failed };
     }
     if (pinned) {
@@ -46,8 +45,7 @@ export async function setPin(requestId: string, cardKey: string, pinned: boolean
  */
 export async function recordVisit(path: string): Promise<void> {
   if (typeof path !== "string" || path === "/admin" || !routeFor(path)) return;
-  const perms = await loadPermissions();
-  if (!perms?.isAdmin) return;
+  if (!(await hasAdminRole())) return;
   const supabase = await createClient();
   await supabase.from("login_recent_visits").upsert({ route: path, visited_at: new Date().toISOString() }, { onConflict: "user_id,route" });
 }

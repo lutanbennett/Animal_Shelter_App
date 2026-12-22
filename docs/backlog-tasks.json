@@ -179,14 +179,14 @@
   },
   {
    "id": "t2",
-   "state": "buildable",
+   "done": "2026-12-22",
    "text": "Pinned favourites on ADMIN'S home page, re-checked against the cards at render",
    "since": "2026-12-11",
    "detail": "His answer of 2026-12-11 is Admin's home page only, and it makes this smaller. Drawing the section for perms.isAdmin is a placement choice, not a permission one - Admin already opens every page - so it never touches the card system. The pin list is still drawn through cardTilesFor()/can() rather than from what was stored, so a stored pin can never become a door if the feature is later offered elsewhere. The silent-vanish worry mostly falls away too, because Admin holds no cards and never loses any: what remains is a page retired or a card deleted from the catalogue, which still leaves a pin pointing at nothing, so a pin that no longer resolves must say so rather than quietly draw one tile fewer."
   },
   {
    "id": "t3",
-   "state": "buildable",
+   "done": "2026-12-22",
    "text": "Recently used on Admin's home page: the pages and functions this login last visited",
    "since": "2026-12-11",
    "detail": "Admin's home page only, his answer of 2026-12-11. Admin may open roughly sixty pages against the 73 in the route registry, which is exactly why a recent list is worth more here than anywhere else. The open questions are how many to show, whether a page visited once a month ago deserves a slot, and whether a resident-scoped page (a particular animal's medical records) counts as a visit worth repeating. Recommend the last five distinct routes, registry pages only to start with, and canOpen() asked again at render."
