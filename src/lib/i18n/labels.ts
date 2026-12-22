@@ -57,3 +57,14 @@ export function withLabel(
   else delete next[column];
   return next;
 }
+
+/**
+ * One column of `labels`, re-keyed to `to` (default `name`). A view names its
+ * place columns `enclosure_name` / `zone_name`; a screen that shows a place
+ * only needs "its name", so the loader hands it `{ name, labels }` with the
+ * text under `name`, and the screen asks `labelIn(x.labels, "name", locale)`.
+ */
+export function labelsAs(labels: Labels, from: string, to = "name"): NonNullable<Labels> {
+  const text = labels?.[from];
+  return text ? { [to]: text } : {};
+}

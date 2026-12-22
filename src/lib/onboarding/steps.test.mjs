@@ -11,7 +11,7 @@ import { routeFor } from "../permissions/routes.ts";
 
 const facts = (state, over = {}) => ({ ...Object.fromEntries(STEP_KEYS.map((k) => [k, state])), ...over });
 const perms = (isAdmin, permissions = {}) =>
-  parsePermissions({ role: { key: "x", name: "x", name_th: null, kind: "custom", home_path: "/my" }, is_admin: isAdmin, permissions });
+  parsePermissions({ role: { key: "x", name: "x", labels: null, kind: "custom", home_path: "/my" }, is_admin: isAdmin, permissions });
 const admin = perms(true);
 
 test("an undone step is held back only by its own prerequisite", () => {

@@ -1,3 +1,4 @@
+import { labelOr, type Labels } from "@/lib/i18n/labels";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Locale } from "@/lib/i18n/locales";
 import { localizedField } from "@/lib/translations/localize";
@@ -15,7 +16,7 @@ export type PublicProject = {
   id: string;
   category: ProjectCategory;
   title: string;
-  title_th: string | null;
+  labels: Labels;
   summary: string | null;
   project_date: string | null;
   location: string | null;
@@ -35,7 +36,7 @@ export type PublicProjectPhoto = {
 };
 
 const PROJECT_COLUMNS =
-  "id, category, title, title_th, summary, project_date, location, sort_date, cover_drive_file_id, photo_count, translations";
+  "id, category, title, labels, summary, project_date, location, sort_date, cover_drive_file_id, photo_count, translations";
 
 /**
  * Every published story, newest first. The shelter publishes a handful a
@@ -89,7 +90,7 @@ export async function loadPublicProjectPhotos(
  * The Thai text when the visitor reads Thai and staff have written it,
  * otherwise the English — a story is never hidden for lacking a
  * translation. Empty strings count as missing. This is the paired-column
- * form, for the title (`name_th`, a label); prose goes through
+ * form, for the title (a label); prose goes through
  * localizedField() and the `translations` jsonb (0056).
  */
 export function localized(
@@ -103,7 +104,7 @@ export function localized(
 /** A story's title, summary and cover alt text in the visitor's language. */
 export function publicProjectText(project: PublicProject, locale: Locale) {
   return {
-    title: localized(locale, project.title, project.title_th),
+    title: labelOr(project.labels, "title", locale, project.title),
     summary: localizedField(locale, project.summary, project.translations, "summary"),
   };
 }

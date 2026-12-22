@@ -17,8 +17,8 @@ const resident = (id, name) => ({
   thaiName: null,
   photoFileId: null,
   status: "Resident",
-  enclosure: { name: "A1", nameTh: null },
-  zone: { name: "Blue", nameTh: null, colour: "blue" },
+  enclosure: { name: "A1", labels: null },
+  zone: { name: "Blue", labels: null, colour: "blue" },
 });
 
 /** A supabase stand-in: `rpc` returns the visits, `from("weight")` the weight rows. */

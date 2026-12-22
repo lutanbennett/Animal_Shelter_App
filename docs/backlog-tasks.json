@@ -521,15 +521,13 @@
   {
    "id": "t4",
    "text": "Move the view and RPC readers onto labels (views carry it since 0512; key = the view's own English column, docs/decisions/2026-12-10-views-expose-labels.md): the ~21 files the three slices left, plus the { name, nameTh } shape and lib/units.ts unitTh",
-   "state": "buildable",
-   "since": "2026-12-09"
+   "done": "2026-12-22"
   },
   {
    "id": "t5",
    "text": "Drop the _th columns, once no reader remains and that has been proved rather than assumed",
    "state": "buildable",
-   "since": "2026-12-09",
-   "blockedBy": "mulng.t4"
+   "since": "2026-12-09"
   },
   {
    "id": "t6",

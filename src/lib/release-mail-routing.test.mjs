@@ -65,7 +65,7 @@ test("recipients are de-duplicated within a class", () => {
 });
 
 test("a platform note is never listed or shown on /releases, to Admin or anyone", () => {
-  const admin = parsePermissions({ role: { key: "admin", name: "A", name_th: null, home_path: null }, is_admin: true, permissions: {} });
+  const admin = parsePermissions({ role: { key: "admin", name: "A", labels: null, home_path: null }, is_admin: true, permissions: {} });
   const n = { text: "p", platform: true };
   assert.equal(isNoteListed(n, admin), false);
   assert.equal(isNoteForReader(n, admin), false);

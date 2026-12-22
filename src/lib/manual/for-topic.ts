@@ -20,7 +20,7 @@ export type TopicCards = { kind: "everyone" } | { kind: "unassigned" } | { kind:
 function permsOfCards(keys: readonly CardKey[]): Permissions {
   const cells: Partial<Record<ActivityKey, 1 | 2>> = {};
   for (const [a, l] of bundleOfCards(keys)) cells[a] = l === "edit" ? 2 : 1;
-  return { role: { key: "", name: "", nameTh: null, homePath: null }, roles: [], isAdmin: false, cells };
+  return { role: { key: "", name: "", labels: null, homePath: null }, roles: [], isAdmin: false, cells };
 }
 
 export function cardsOfTopic(topic: ManualTopic): TopicCards {

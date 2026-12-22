@@ -1,5 +1,5 @@
 import type { createClient } from "@/lib/supabase/server";
-import { labelIn, type Labels } from "@/lib/i18n/labels";
+import { labelIn, type Labels, labelsAs } from "@/lib/i18n/labels";
 import { todayIso } from "@/lib/format";
 import { loadPlaceOrder } from "@/lib/enclosures/order";
 import { roundsFor, type RoundKey } from "@/lib/rounds/suggest";
@@ -31,7 +31,7 @@ type Row = {
 
 export type DietIngredient = {
   name: string;
-  nameTh: string | null;
+  labels: Labels;
   unit: string;
   dailyQuantity: number | null;
 };
@@ -40,7 +40,7 @@ export type SpecialDiet = {
   residentDietId: string;
   name: string;
   /** Display only (0166); the page picks the language. */
-  nameTh: string | null;
+  labels: Labels;
   mealsPerDay: number | null;
   /** The recipe's ingredients, each the whole day's amount at this resident's size times their portion. */
   ingredients: DietIngredient[];
@@ -59,12 +59,12 @@ export type DietResident = {
 };
 
 export type DietEnclosure = {
-  enclosure: { name: string; nameTh: string | null };
+  enclosure: { name: string; labels: Labels };
   residents: DietResident[];
 };
 
 export type DietZone = {
-  zone: { name: string; nameTh: string | null; colour: string | null };
+  zone: { name: string; labels: Labels; colour: string | null };
   enclosures: DietEnclosure[];
 };
 
@@ -127,7 +127,7 @@ export async function loadSpecialDiets(supabase: Supabase, round: RoundKey): Pro
       };
     const ingredient: DietIngredient = {
       name: row.ingredient_name,
-      nameTh: labelIn(row.labels, "ingredient_name", "th"),
+      labels: labelsAs(row.labels, "ingredient_name"),
       unit: row.diet_unit,
       dailyQuantity: quantity != null && Number.isFinite(quantity) ? quantity : null,
     };
@@ -137,7 +137,7 @@ export async function loadSpecialDiets(supabase: Supabase, round: RoundKey): Pro
       entry.resident.diets.push({
         residentDietId: row.resident_diet_id,
         name: row.diet_name,
-        nameTh: labelIn(row.labels, "diet_name", "th"),
+        labels: labelsAs(row.labels, "diet_name"),
         mealsPerDay: row.meals_per_day,
         ingredients: [ingredient],
         rounds,
@@ -157,12 +157,12 @@ export async function loadSpecialDiets(supabase: Supabase, round: RoundKey): Pro
     }
     let zone = zones.get(row.zone_name);
     if (!zone) {
-      zone = { zone: { name: row.zone_name, nameTh: labelIn(row.labels, "zone_name", "th"), colour: row.zone_colour }, enclosures: [] };
+      zone = { zone: { name: row.zone_name, labels: labelsAs(row.labels, "zone_name"), colour: row.zone_colour }, enclosures: [] };
       zones.set(row.zone_name, zone);
     }
     let enclosure = zone.enclosures.find((e) => e.enclosure.name === row.enclosure_name);
     if (!enclosure) {
-      enclosure = { enclosure: { name: row.enclosure_name, nameTh: labelIn(row.labels, "enclosure_name", "th") }, residents: [] };
+      enclosure = { enclosure: { name: row.enclosure_name, labels: labelsAs(row.labels, "enclosure_name") }, residents: [] };
       zone.enclosures.push(enclosure);
       enclosureIdOf.set(enclosure, row.enclosure_id);
     }

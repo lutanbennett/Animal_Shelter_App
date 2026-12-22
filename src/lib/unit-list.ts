@@ -1,3 +1,6 @@
+import { labelOr, type Labels } from "@/lib/i18n/labels";
+import type { Locale } from "@/lib/i18n/locales";
+
 /**
  * The units of measure (the `units` table, 0252): what an ingredient or a medicine is counted in. Pure and
  * client-safe. `diet_types.unit` and `medication.dose_unit` store a unit's NAME as text, so everything here
@@ -7,7 +10,7 @@
 export type UnitRow = {
   id: string;
   name: string;
-  nameTh: string | null;
+  labels: Labels;
   forIngredients: boolean;
   forMedicines: boolean;
   sortOrder: number;
@@ -16,12 +19,12 @@ export type UnitRow = {
 
 export type UnitList = "ingredients" | "medicines";
 
-export const UNIT_COLUMNS = "id, name, name_th, for_ingredients, for_medicines, sort_order, archived_at";
+export const UNIT_COLUMNS = "id, name, labels, for_ingredients, for_medicines, sort_order, archived_at";
 
 export type UnitDbRow = {
   id: string;
   name: string;
-  name_th: string | null;
+  labels: Labels;
   for_ingredients: boolean;
   for_medicines: boolean;
   sort_order: number;
@@ -32,7 +35,7 @@ export function toUnitRow(r: UnitDbRow): UnitRow {
   return {
     id: r.id,
     name: r.name,
-    nameTh: r.name_th,
+    labels: r.labels,
     forIngredients: r.for_ingredients,
     forMedicines: r.for_medicines,
     sortOrder: r.sort_order,
@@ -55,9 +58,9 @@ export function usableUnit(units: UnitRow[], list: UnitList, name: string | null
 }
 
 /** Lower-cased name → what to print: the Thai name for a Thai reader when there is one, else the English. */
-export function unitNameMap(units: UnitRow[], locale: string): Record<string, string> {
+export function unitNameMap(units: UnitRow[], locale: Locale): Record<string, string> {
   const map: Record<string, string> = {};
-  for (const u of units) map[unitKey(u.name)] = locale === "th" && u.nameTh?.trim() ? u.nameTh.trim() : u.name;
+  for (const u of units) map[unitKey(u.name)] = labelOr(u.labels, "name", locale, u.name);
   return map;
 }
 

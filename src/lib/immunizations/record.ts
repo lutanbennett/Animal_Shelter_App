@@ -1,3 +1,4 @@
+import { labelOr, type Labels } from "@/lib/i18n/labels";
 import "server-only";
 import { databaseFailure, type ActionResult } from "@/lib/action-result";
 import { createClient } from "@/lib/supabase/server";
@@ -40,7 +41,7 @@ type EnrichedRow = {
   date_administered: string;
   immunization_type_id: string;
   residents: { name: string } | null;
-  immunization_types: { name: string; name_th: string | null; interval_months: number | null } | null;
+  immunization_types: { name: string; labels: Labels; interval_months: number | null } | null;
 };
 
 /** Adds whole months to an ISO (YYYY-MM-DD) date string, in UTC to avoid
@@ -108,7 +109,7 @@ export async function writeImmunizations(
     const { data: enrichedData, error: enrichError } = await supabase
       .from("immunization_records")
       .select(
-        "id, resident_id, date_administered, immunization_type_id, residents(name), immunization_types:picker_immunization_types(name, name_th, interval_months)",
+        "id, resident_id, date_administered, immunization_type_id, residents(name), immunization_types:picker_immunization_types(name, labels, interval_months)",
       )
       .in(
         "id",
@@ -130,7 +131,7 @@ export async function writeImmunizations(
             row.residents?.name ?? t.immunizations.resultTable.unknownResident,
           immunizationTypeId: row.immunization_type_id,
           immunizationTypeName:
-            (row.immunization_types && localLabel(locale, row.immunization_types.name, row.immunization_types.name_th)) ||
+            (row.immunization_types && labelOr(row.immunization_types.labels, "name", locale, row.immunization_types.name)) ||
             t.immunizations.resultTable.unknownImmunization,
           dateAdministered: row.date_administered,
           intervalMonths,

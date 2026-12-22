@@ -10,7 +10,7 @@ import en from "../i18n/dictionaries/en.ts";
 
 const as = (key, permissions) =>
   parsePermissions({
-    role: { key, name: key, name_th: null, kind: "custom", opens_app: true, home_path: null },
+    role: { key, name: key, labels: null, kind: "custom", opens_app: true, home_path: null },
     is_admin: false,
     permissions,
   });

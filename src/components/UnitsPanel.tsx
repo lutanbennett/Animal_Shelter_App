@@ -1,5 +1,6 @@
 "use client";
 
+import { labelIn, labelOr } from "@/lib/i18n/labels";
 import { useConfirm } from "@/components/ConfirmProvider";
 import { useState, useTransition } from "react";
 import { Check, Pencil, Plus, Save, Trash2, X } from "lucide-react";
@@ -9,7 +10,6 @@ import { useWriteCall } from "@/lib/use-write-form";
 import { formatBahtPrice, roundUnitCost } from "@/lib/format";
 import { formatQuantity } from "@/lib/diets/options";
 import { defaultUnit, pricePerPurchaseUnit, type ItemKind, type UnitConversion } from "@/lib/units";
-import { localLabel } from "@/lib/translations/labels";
 import {
   deleteConversion,
   saveConversion,
@@ -129,7 +129,7 @@ export function ItemUnits({
       conversion
         ? {
             unit: conversion.unit,
-            unitTh: conversion.unitTh ?? "",
+            unitTh: labelIn(conversion.labels, "unit", "th") ?? "",
             factor: String(conversion.basePer),
             note: conversion.note ?? "",
             isPurchase: conversion.isPurchase,
@@ -186,7 +186,7 @@ export function ItemUnits({
             ) : (
               <li key={c.id} className="flex flex-wrap items-center justify-between gap-2">
                 <span className="flex flex-wrap items-center gap-2 text-foreground">
-                  {(plain ? u.oneAbout : u.oneIs)(localLabel(locale, c.unit, c.unitTh), formatQuantity(c.basePer), item.baseUnit)}
+                  {(plain ? u.oneAbout : u.oneIs)(labelOr(c.labels, "unit", locale, c.unit), formatQuantity(c.basePer), item.baseUnit)}
                   {c.isPurchase && <Badge>{c.isDefaultPurchase ? u.defaultBadge : u.purchaseBadge}</Badge>}
                   {c.isCount && <Badge>{u.countBadge}</Badge>}
                   {c.note && <span className="text-xs text-muted">{c.note}</span>}

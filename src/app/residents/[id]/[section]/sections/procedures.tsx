@@ -1,5 +1,5 @@
+import { labelOr, type Labels } from "@/lib/i18n/labels";
 import { can } from "@/lib/permissions/can";
-import { localLabel } from "@/lib/translations/labels";
 import { ProcedureList, type ProcedureRow } from "@/components/ProcedureList";
 import { ActionLink } from "@/components/ActionLink";
 import { SECTION_ICONS } from "@/components/hub-icons";
@@ -10,7 +10,7 @@ export async function renderProceduresSection(ctx: SectionContext): Promise<Reac
   const { data: procedureRows, error } = await supabase
     .from("procedures")
     .select(
-      "id, date, notes, procedure_types(name, name_th), clinic_visits(appointment_date, reason)",
+      "id, date, notes, procedure_types(name, labels), clinic_visits(appointment_date, reason)",
     )
     .eq("resident_id", id)
     .order("date", { ascending: false })
@@ -20,7 +20,7 @@ export async function renderProceduresSection(ctx: SectionContext): Promise<Reac
         id: string;
         date: string;
         notes: string | null;
-        procedure_types: { name: string; name_th: string | null } | null;
+        procedure_types: { name: string; labels: Labels } | null;
         clinic_visits: { appointment_date: string; reason: string | null } | null;
       }[]
     >();
@@ -56,7 +56,7 @@ export async function renderProceduresSection(ctx: SectionContext): Promise<Reac
     date: row.date,
     notes: row.notes,
     noteTags: ctx.noteTags("procedures", "notes", row.id),
-    procedure_types: row.procedure_types && { name: localLabel(locale, row.procedure_types.name, row.procedure_types.name_th) },
+    procedure_types: row.procedure_types && { name: labelOr(row.procedure_types.labels, "name", locale, row.procedure_types.name) },
     clinic_visits: row.clinic_visits,
     filesWaiting: waitingCounts.get(row.id) ?? 0,
     attachments: (procedureFiles ?? [])

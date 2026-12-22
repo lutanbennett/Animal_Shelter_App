@@ -1,5 +1,6 @@
 "use client";
 
+import { labelIn } from "@/lib/i18n/labels";
 import type { Payee } from "@/lib/bills/payer";
 import { useConfirm } from "@/components/ConfirmProvider";
 import { useState, useTransition } from "react";
@@ -189,7 +190,7 @@ export function MaintenanceJobView({
           <span className="flex items-center gap-1">
             <ENCLOSURE_ICONS.zone aria-hidden="true" className="h-4 w-4" />
             <ZoneDot colour={job.zone_colour} />
-            {placeName(locale, job.zone_name, job.zone_name_th)}
+            {placeName(locale, job.zone_name, labelIn(job.zone_labels, "name", locale))}
           </span>
           {job.enclosure_id && canEnclosure ? (
             <Link
@@ -197,13 +198,13 @@ export function MaintenanceJobView({
               className="flex items-center gap-1 hover:text-foreground hover:underline"
             >
               <ENCLOSURE_ICONS.enclosure aria-hidden="true" className="h-4 w-4" />
-              {placeName(locale, job.enclosure_name, job.enclosure_name_th)}
+              {placeName(locale, job.enclosure_name, labelIn(job.enclosure_labels, "name", locale))}
             </Link>
           ) : job.enclosure_id && !job.enclosure_name ? null : (
             <span className="flex items-center gap-1">
               <ENCLOSURE_ICONS.enclosure aria-hidden="true" className="h-4 w-4" />
               {job.enclosure_id
-                ? placeName(locale, job.enclosure_name, job.enclosure_name_th)
+                ? placeName(locale, job.enclosure_name, labelIn(job.enclosure_labels, "name", locale))
                 : t.maintenance.zoneWide}
             </span>
           )}

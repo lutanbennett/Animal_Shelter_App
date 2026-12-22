@@ -148,9 +148,9 @@ export async function loadAssistantContext(
     loadCarerOptions(supabase),
     supabase
       .from("picker_immunization_types")
-      .select("id, name, name_th")
+      .select("id, name, labels")
       .order("name")
-      .returns<{ id: string; name: string; name_th: string | null }[]>(),
+      .returns<{ id: string; name: string; labels: Labels }[]>(),
   ]);
 
   // The prescription tool's own rows, loaded only for a login that holds the
@@ -161,15 +161,15 @@ export async function loadAssistantContext(
     ? await Promise.all([
         supabase
           .from("picker_medications")
-          .select("id, name, name_th, dose_unit")
+          .select("id, name, labels, dose_unit")
           .order("name")
-          .returns<{ id: string; name: string; name_th: string | null; dose_unit: string }[]>(),
+          .returns<{ id: string; name: string; labels: Labels; dose_unit: string }[]>(),
         supabase
           .from("rounds")
-          .select("id, key, name, name_th")
+          .select("id, key, name, labels")
           .eq("for_medication", true)
           .order("sort_order")
-          .returns<{ id: string; key: string; name: string; name_th: string | null }[]>(),
+          .returns<{ id: string; key: string; name: string; labels: Labels }[]>(),
       ])
     : [
         { data: [], error: null },
@@ -222,16 +222,16 @@ export async function loadAssistantContext(
     enclosures: options.enclosures,
     clinics: clinicsResult.data ?? [],
     carers: carerResult.carers,
-    immunizationTypes: (typesResult.data ?? []).map((ty) => ({ id: ty.id, name: ty.name, nameTh: ty.name_th })),
+    immunizationTypes: (typesResult.data ?? []).map((ty) => ({ id: ty.id, name: ty.name, nameTh: labelIn(ty.labels, "name", "th") })),
     doctors,
     canAddDoctor: can(perms, "clinics.doctors"),
     medications: (medicationResult.data ?? []).map((m) => ({
       id: m.id,
       name: m.name,
-      nameTh: m.name_th,
+      nameTh: labelIn(m.labels, "name", "th"),
       doseUnit: m.dose_unit,
     })),
-    rounds: (roundResult.data ?? []).map((r) => ({ id: r.id, key: r.key, name: r.name, nameTh: r.name_th })),
+    rounds: (roundResult.data ?? []).map((r) => ({ id: r.id, key: r.key, name: r.name, nameTh: labelIn(r.labels, "name", "th") })),
     canAsk: true,
     canWrite: can(perms, "assistant.record"),
     toolCards,

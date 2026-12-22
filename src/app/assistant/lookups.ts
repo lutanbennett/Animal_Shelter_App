@@ -268,10 +268,10 @@ async function answerWho(
   const [enclosureResult, occupantsResult] = await Promise.all([
     supabase
       .from("enclosures")
-      .select("id, name, name_th")
+      .select("id, name, labels")
       .eq("id", enclosureId)
       .limit(1)
-      .returns<{ id: string; name: string; name_th: string | null }[]>(),
+      .returns<{ id: string; name: string; labels: Labels }[]>(),
     supabase
       .from("resident_who_and_where")
       .select(LIST_COLUMNS)
@@ -290,7 +290,7 @@ async function answerWho(
   return {
     answer: {
       kind: "who",
-      enclosure: { id: enclosure.id, name: enclosure.name, nameTh: enclosure.name_th },
+      enclosure: { id: enclosure.id, name: enclosure.name, nameTh: labelIn(enclosure.labels, "name", "th") },
       residents: rows.map((r) => ({
         id: r.resident_id,
         name: r.name,
@@ -316,8 +316,8 @@ type JobRow = {
   title: string;
   due_date: string;
   status: string;
-  enclosures: { name: string; name_th: string | null } | null;
-  zones: { name: string; name_th: string | null } | null;
+  enclosures: { name: string; labels: Labels } | null;
+  zones: { name: string; labels: Labels } | null;
 };
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -351,7 +351,7 @@ async function answerDue(
       .returns<AppointmentRow[]>(),
     supabase
       .from("maintenance")
-      .select("id, job_code, title, due_date, status, enclosures(name, name_th), zones(name, name_th)")
+      .select("id, job_code, title, due_date, status, enclosures(name, labels), zones(name, labels)")
       .neq("status", "Completed")
       .not("due_date", "is", null)
       .lte("due_date", endDate)
@@ -390,7 +390,7 @@ async function answerDue(
         dueDate: row.due_date,
         status: row.status,
         placeName: row.enclosures?.name ?? row.zones?.name ?? null,
-        placeNameTh: row.enclosures?.name_th ?? row.zones?.name_th ?? null,
+        placeNameTh: labelIn(row.enclosures?.labels, "name", "th") ?? labelIn(row.zones?.labels, "name", "th"),
       })),
     },
   };
@@ -431,9 +431,9 @@ async function answerFindEnclosure(
     free.push({
       id: e.id,
       name: e.name,
-      nameTh: e.name_th,
+      nameTh: labelIn(e.labels, "name", "th"),
       zoneName: z?.name ?? null,
-      zoneNameTh: z?.name_th ?? null,
+      zoneNameTh: labelIn(z?.labels, "name", "th"),
       capacity: e.capacity ?? 0,
       residentCount: e.residentCount,
       spacesFree: spaces,
@@ -446,7 +446,7 @@ async function answerFindEnclosure(
       kind: "find-enclosure",
       places,
       zoneName: zone?.name ?? null,
-      zoneNameTh: zone?.name_th ?? null,
+      zoneNameTh: labelIn(zone?.labels, "name", "th"),
       // Roomiest first and cut short: the shelter has 47 enclosures with room
       // on an ordinary day, and a list that long is not an answer. The count
       // is kept so the reply can say how many there are in all.
@@ -496,14 +496,14 @@ async function answerSummary(
     sections.prescriptions
       ? supabase
           .from("prescriptions")
-          .select("id, start_date, end_date, medication:picker_medications(name, name_th)")
+          .select("id, start_date, end_date, medication:picker_medications(name, labels)")
           .is("archived_at", null)
           .eq("resident_id", residentId)
           .or(`end_date.is.null,end_date.gte.${today}`)
           .order("start_date", { ascending: false })
           .limit(SUMMARY_ROWS)
           .returns<
-            { id: string; start_date: string; end_date: string | null; medication: { name: string; name_th: string | null } | null }[]
+            { id: string; start_date: string; end_date: string | null; medication: { name: string; labels: Labels } | null }[]
           >()
       : Promise.resolve({ data: [], error: null }),
     sections.visits
@@ -520,13 +520,13 @@ async function answerSummary(
     sections.immunizations
       ? supabase
           .from("immunization_records")
-          .select("id, date_administered, immunization_types:picker_immunization_types(name, name_th)")
+          .select("id, date_administered, immunization_types:picker_immunization_types(name, labels)")
           .is("archived_at", null)
           .eq("resident_id", residentId)
           .order("date_administered", { ascending: false })
           .limit(SUMMARY_ROWS)
           .returns<
-            { id: string; date_administered: string; immunization_types: { name: string; name_th: string | null } | null }[]
+            { id: string; date_administered: string; immunization_types: { name: string; labels: Labels } | null }[]
           >()
       : Promise.resolve({ data: [], error: null }),
   ]);
@@ -557,7 +557,7 @@ async function answerSummary(
       prescriptions: (rxResult.data ?? []).map((p) => ({
         id: p.id,
         name: p.medication?.name ?? "",
-        nameTh: p.medication?.name_th ?? null,
+        nameTh: labelIn(p.medication?.labels, "name", "th"),
         startDate: p.start_date,
         endDate: p.end_date,
       })),
@@ -567,7 +567,7 @@ async function answerSummary(
         id: r.id,
         date: r.date_administered,
         name: r.immunization_types?.name ?? null,
-        nameTh: r.immunization_types?.name_th ?? null,
+        nameTh: labelIn(r.immunization_types?.labels, "name", "th"),
       })),
     },
   };

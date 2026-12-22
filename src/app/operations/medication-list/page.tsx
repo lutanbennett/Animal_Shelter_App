@@ -1,3 +1,4 @@
+import { labelIn } from "@/lib/i18n/labels";
 import Image from "next/image";
 import Link from "next/link";
 import { PawPrint } from "lucide-react";
@@ -218,7 +219,7 @@ export default async function MedicationListPage(props: PageProps<"/operations/m
           {pick.zones.map((z) => (
             <div key={z.zone.name} className="flex flex-col gap-3">
               <h3 className="break-words border-b border-border pb-1 text-xl font-semibold text-foreground">
-                <ZoneName name={placeName(locale, z.zone.name, z.zone.nameTh)} colour={z.zone.colour} />
+                <ZoneName name={placeName(locale, z.zone.name, labelIn(z.zone.labels, "name", locale))} colour={z.zone.colour} />
               </h3>
               <ul className="flex flex-col gap-2 rounded-lg border-2 border-foreground bg-surface p-3">
                 {z.lines.map(pickLine)}
@@ -226,7 +227,7 @@ export default async function MedicationListPage(props: PageProps<"/operations/m
               {z.enclosures.map((e) => (
                 <div key={e.enclosure.name} className="flex flex-col gap-1">
                   <h4 className="break-words text-lg font-semibold text-foreground">
-                    {placeName(locale, e.enclosure.name, e.enclosure.nameTh)}
+                    {placeName(locale, e.enclosure.name, labelIn(e.enclosure.labels, "name", locale))}
                   </h4>
                   <ul className="flex flex-col gap-2 rounded-lg border border-border bg-surface p-3">
                     {e.lines.map(pickLine)}
@@ -246,13 +247,13 @@ export default async function MedicationListPage(props: PageProps<"/operations/m
         list.zones.map((zone) => (
           <section key={zone.zone.name} className="flex flex-col gap-4">
             <h2 className="break-words border-b border-border pb-1 text-xl font-semibold text-foreground">
-              <ZoneName name={placeName(locale, zone.zone.name, zone.zone.nameTh)} colour={zone.zone.colour} />
+              <ZoneName name={placeName(locale, zone.zone.name, labelIn(zone.zone.labels, "name", locale))} colour={zone.zone.colour} />
             </h2>
             {zone.enclosures.map((enclosure) => (
               <div key={enclosure.enclosure.name} className="flex flex-col gap-2">
                 <h3 className="flex flex-wrap items-baseline justify-between gap-x-3 text-lg font-semibold text-foreground">
                   <span className="min-w-0 break-words">
-                    {placeName(locale, enclosure.enclosure.name, enclosure.enclosure.nameTh)}
+                    {placeName(locale, enclosure.enclosure.name, labelIn(enclosure.enclosure.labels, "name", locale))}
                   </span>
                   <span className="text-sm font-normal text-muted">
                     {m.residentsCount(enclosure.residents.length)}

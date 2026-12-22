@@ -11,9 +11,8 @@ import {
 
 export type AdoptionProfile = {
   colour: string | null;
-  /** The row's labels (0506): `{ colour: { th: ... } }`. Preferred over colour_th, which stays only until every caller passes labels. */
+  /** The row's labels (0506): `{ colour: { th: ... } }`.. */
   labels?: Labels;
-  colour_th?: string | null;
   is_desexed: boolean | null;
   good_with_dogs: string | null;
   good_with_cats: string | null;
@@ -84,7 +83,7 @@ export function AdoptionProfileFields({
             id={id("colourTh")}
             name="colourTh"
             lang="th"
-            defaultValue={labelIn(value?.labels, "colour", "th") ?? value?.colour_th ?? ""}
+            defaultValue={labelIn(value?.labels, "colour", "th") ?? ""}
             aria-describedby={id("colourThHint")}
             className={inputClass}
           />

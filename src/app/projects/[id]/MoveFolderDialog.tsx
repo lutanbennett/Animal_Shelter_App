@@ -1,5 +1,6 @@
 "use client";
 
+import { labelOr } from "@/lib/i18n/labels";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
 import { ChevronRight, Folder, FolderInput } from "lucide-react";
@@ -124,7 +125,7 @@ function MoveFolderDialogBody({ folder, allFolders, onClose, onMoved }: MoveFold
                   <span className="truncate">
                     {depth === 0
                       ? projectCategoryLabel(t, item.name)
-                      : (locale === "th" && item.name_th) || item.name}
+                      : labelOr(item.labels, "name", locale, item.name)}
                   </span>
                   {isCurrent && (
                     <span className={`ml-auto shrink-0 text-xs ${active ? "opacity-80" : "text-muted"}`}>

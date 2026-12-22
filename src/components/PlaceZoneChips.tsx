@@ -11,9 +11,8 @@ import { zoneColour } from "@/lib/zones/palette";
 export type PlaceZoneChip = {
   id: string;
   name: string;
-  /** zones.labels (0506): `{ name: { th: ... } }`. Preferred over name_th, which stays only until every caller passes labels. */
+  /** zones.labels (0506): `{ name: { th: ... } }`. */
   labels?: Labels;
-  name_th?: string | null;
   /** zones.colour (0162): the chip is tinted with it, solid when chosen; null keeps the plain chip. */
   colour: string | null;
   /** Where tapping it goes: the list with this zone added or taken off. */
@@ -97,7 +96,7 @@ export function PlaceZoneChips({
             style={chip.style}
           >
             {zone.active && chip.style && <Check aria-hidden="true" className="h-4 w-4 shrink-0" />}
-            {placeName(locale, zone.name, labelIn(zone.labels, "name", locale) ?? zone.name_th)}
+            {placeName(locale, zone.name, labelIn(zone.labels, "name", locale))}
           </Link>
         );
       })}

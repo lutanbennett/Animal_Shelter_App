@@ -1,3 +1,4 @@
+import { labelIn, type Labels } from "@/lib/i18n/labels";
 import { formatDate } from "@/lib/format";
 import { NoteText } from "@/components/NoteText";
 import { placeName } from "@/lib/enclosures/names";
@@ -20,7 +21,7 @@ export async function renderHousingSection(ctx: SectionContext): Promise<React.R
   const { data, error } = await supabase
     .from("placement_history")
     .select(
-      `id, placement_type, start_date, end_date, notes, cause_of_death, enclosure:enclosures!enclosure_id(name, name_th), previous_enclosure:enclosures!previous_enclosure_id(name, name_th), carer:${contactEmbed(true)}`,
+      `id, placement_type, start_date, end_date, notes, cause_of_death, enclosure:enclosures!enclosure_id(name, labels), previous_enclosure:enclosures!previous_enclosure_id(name, labels), carer:${contactEmbed(true)}`,
     )
     .eq("resident_id", id)
     .order("start_date", { ascending: false })
@@ -32,8 +33,8 @@ export async function renderHousingSection(ctx: SectionContext): Promise<React.R
         end_date: string | null;
         notes: string | null;
         cause_of_death: string | null;
-        enclosure: { name: string; name_th: string | null } | null;
-        previous_enclosure: { name: string; name_th: string | null } | null;
+        enclosure: { name: string; labels: Labels } | null;
+        previous_enclosure: { name: string; labels: Labels } | null;
         // An archived carer is still named — this is their history —
         // with the badge, so nobody tries to place a new animal there.
         carer: {
@@ -89,8 +90,8 @@ export async function renderHousingSection(ctx: SectionContext): Promise<React.R
               <span className="flex flex-wrap items-center gap-x-1 text-xs text-muted">
                 {[
                   row.previous_enclosure?.name
-                    ? `${placeName(locale, row.previous_enclosure.name, row.previous_enclosure.name_th)} → ${placeName(locale, row.enclosure.name, row.enclosure.name_th)}`
-                    : placeName(locale, row.enclosure.name, row.enclosure.name_th),
+                    ? `${placeName(locale, row.previous_enclosure.name, labelIn(row.previous_enclosure.labels, "name", locale))} → ${placeName(locale, row.enclosure.name, labelIn(row.enclosure.labels, "name", locale))}`
+                    : placeName(locale, row.enclosure.name, labelIn(row.enclosure.labels, "name", locale)),
                   row.carer?.name && (row.placement_type === "Adopt" ? t.residents.hub.adopter(row.carer.name) : t.residents.hub.carer(row.carer.name)),
                 ]
                   .filter(Boolean)

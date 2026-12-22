@@ -1,5 +1,6 @@
 "use client";
 
+import { labelIn } from "@/lib/i18n/labels";
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -41,7 +42,7 @@ export function IngredientDetail({
   const i = t.admin.diets.ingredientBook;
   const [fields, setFields] = useState<DietDefinitionFields>({
     name: ingredient.name,
-    nameTh: ingredient.nameTh ?? "",
+    nameTh: labelIn(ingredient.labels, "name", "th") ?? "",
     unit: ingredient.unit,
     notes: ingredient.notes ?? "",
   });
@@ -79,9 +80,9 @@ export function IngredientDetail({
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-1">
         <h1 className="text-2xl font-semibold text-foreground">{ingredient.name}</h1>
-        {ingredient.nameTh && (
+        {labelIn(ingredient.labels, "name", "th") && (
           <span lang="th" className="text-sm text-foreground">
-            {ingredient.nameTh}
+            {labelIn(ingredient.labels, "name", "th")}
           </span>
         )}
         <span className="text-sm text-muted">{i.boughtBy(ownLabel.replace("(s)", ""))}</span>

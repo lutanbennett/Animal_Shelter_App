@@ -1,3 +1,4 @@
+import { labelIn } from "@/lib/i18n/labels";
 import Image from "next/image";
 import Link from "next/link";
 import { PawPrint } from "lucide-react";
@@ -198,7 +199,7 @@ export default async function FeedingListPage(props: PageProps<"/operations/feed
         list.zones.map((z) => (
           <section key={z.zone.name} className="flex flex-col gap-3">
             <h3 className="break-words border-b border-border pb-1 text-xl font-semibold text-foreground">
-              <ZoneName name={placeName(locale, z.zone.name, z.zone.nameTh)} colour={z.zone.colour} />
+              <ZoneName name={placeName(locale, z.zone.name, labelIn(z.zone.labels, "name", locale))} colour={z.zone.colour} />
             </h3>
             {view === "batch" ? (
               <>
@@ -211,7 +212,7 @@ export default async function FeedingListPage(props: PageProps<"/operations/feed
                     {z.enclosures.map((e) => (
                       <div key={e.enclosure.name} className="flex flex-col gap-2">
                         <h4 className="flex flex-wrap items-baseline justify-between gap-x-3 text-lg font-semibold text-foreground">
-                          <span className="min-w-0 break-words">{placeName(locale, e.enclosure.name, e.enclosure.nameTh)}</span>
+                          <span className="min-w-0 break-words">{placeName(locale, e.enclosure.name, labelIn(e.enclosure.labels, "name", locale))}</span>
                           <span className="text-sm font-normal text-muted">{f.dogCount(e.dogs.length)}</span>
                         </h4>
                         {e.blocks.map(dietBlock)}
@@ -224,7 +225,7 @@ export default async function FeedingListPage(props: PageProps<"/operations/feed
               z.enclosures.map((e) => (
                 <div key={e.enclosure.name} className="flex flex-col gap-2">
                   <h4 className="flex flex-wrap items-baseline justify-between gap-x-3 text-lg font-semibold text-foreground">
-                    <span className="min-w-0 break-words">{placeName(locale, e.enclosure.name, e.enclosure.nameTh)}</span>
+                    <span className="min-w-0 break-words">{placeName(locale, e.enclosure.name, labelIn(e.enclosure.labels, "name", locale))}</span>
                     <span className="text-sm font-normal text-muted">{f.dogCount(e.dogs.length)}</span>
                   </h4>
                   <ul className="flex flex-col gap-3">{e.dogs.map(dogCard)}</ul>

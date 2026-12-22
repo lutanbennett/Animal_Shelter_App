@@ -1,8 +1,8 @@
 "use client";
 
+import { labelOr } from "@/lib/i18n/labels";
 import { Minus, Plus, X } from "lucide-react";
 import { useI18n } from "@/lib/i18n/I18nProvider";
-import { localLabel } from "@/lib/translations/labels";
 import { formatQuantity } from "@/lib/diets/options";
 import type { Locale } from "@/lib/i18n/locales";
 import {
@@ -30,7 +30,7 @@ export function sizeLabel(
 ): string {
   if (unit === "") return loose(item.unit);
   const conversion = item.conversions?.find((c) => c.unit === unit);
-  return localLabel(locale, unit, conversion?.unitTh);
+  return labelOr(conversion?.labels, "unit", locale, unit);
 }
 
 /**

@@ -8,7 +8,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/get-t";
-import { localLabel } from "@/lib/translations/labels";
+import { labelOr } from "@/lib/i18n/labels";
 import { loadDoctorNamesByClinic } from "@/lib/clinics/doctors";
 import type { ClinicOption } from "@/app/clinic-visits/new/ClinicVisitForm";
 import { MicrochipLine } from "@/components/MicrochipForm";
@@ -70,9 +70,9 @@ export default async function EditClinicVisitPage(props: PageProps<"/clinic-visi
   ]);
   const resident = residentResult.data?.[0];
   if (!resident) notFound();
-  const clinics: ClinicOption[] = (clinicsResult.data ?? []).map(toClinic).map(({ id, name, name_th }) => ({
+  const clinics: ClinicOption[] = (clinicsResult.data ?? []).map(toClinic).map(({ id, name, labels }) => ({
     id,
-    name: localLabel(locale, name, name_th),
+    name: labelOr(labels, "name", locale, name),
   }));
 
   // Old invoices filed on the visit stay viewable; a new one goes on a bill, entered under bills.all (#bphfl t2).

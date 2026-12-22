@@ -2,7 +2,6 @@ import { labelOr, type Labels } from "@/lib/i18n/labels";
 import type { createClient } from "@/lib/supabase/server";
 import { loadLinkableVisits, type LinkableVisit } from "@/lib/clinics/linkable";
 import type { Locale } from "@/lib/i18n/locales";
-import { localLabel } from "@/lib/translations/labels";
 
 export type MedicationOption = {
   id: string;
@@ -43,15 +42,15 @@ export async function loadPrescriptionOptions(
     loadLinkableVisits(supabase, residentId, { notInFuture: true, keep: keepVisitId }),
     supabase
       .from("rounds")
-      .select("id, key, name, name_th")
+      .select("id, key, name, labels")
       .eq("for_medication", true)
       .order("sort_order")
-      .returns<{ id: string; key: string; name: string; name_th: string }[]>(),
+      .returns<{ id: string; key: string; name: string; labels: Labels }[]>(),
   ]);
   const rounds: RoundOption[] = (roundRows.data ?? []).map((r) => ({
     id: r.id,
     key: r.key,
-    name: localLabel(locale, r.name, r.name_th),
+    name: labelOr(r.labels, "name", locale, r.name),
   }));
   // Same { data, error } shape as the other two, for the pages' error list.
   const clinicVisits = {

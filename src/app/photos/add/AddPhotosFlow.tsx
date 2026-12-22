@@ -1,5 +1,6 @@
 "use client";
 
+import { labelIn } from "@/lib/i18n/labels";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Camera, CheckCircle2, ImagePlus, Loader2, RotateCcw, Save, XCircle } from "lucide-react";
 import { ActionButton } from "@/components/ActionButton";
@@ -564,7 +565,7 @@ export function AddPhotosFlow({
                   {nearbyRows.length > 0 && lastOne?.enclosure && (
                     <div className="flex flex-col gap-1">
                       <h3 className="text-base font-semibold text-foreground">
-                        {a.nearby(placeName(locale, lastOne.enclosure.name, lastOne.enclosure.nameTh))}
+                        {a.nearby(placeName(locale, lastOne.enclosure.name, labelIn(lastOne.enclosure.labels, "name", locale)))}
                       </h3>
                       <div className="flex flex-wrap gap-2">{nearbyRows.map(chip)}</div>
                     </div>

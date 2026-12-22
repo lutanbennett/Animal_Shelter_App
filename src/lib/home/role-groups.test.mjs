@@ -9,7 +9,7 @@ import en from "../i18n/dictionaries/en.ts";
 
 const union = (cards, roles) =>
   parsePermissions({
-    role: { key: roles[0], name: "x", name_th: null, kind: "custom", opens_app: true, home_path: null },
+    role: { key: roles[0], name: "x", labels: null, kind: "custom", opens_app: true, home_path: null },
     roles,
     is_admin: false,
     permissions: Object.fromEntries([...bundleOfCards(cards)].map(([a, l]) => [a, l === "edit" ? 2 : 1])),

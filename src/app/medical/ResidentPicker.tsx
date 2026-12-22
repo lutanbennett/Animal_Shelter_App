@@ -1,3 +1,4 @@
+import { labelIn } from "@/lib/i18n/labels";
 import Image from "next/image";
 import Link from "next/link";
 import { PawPrint, Search } from "lucide-react";
@@ -144,7 +145,7 @@ export function ResidentPicker({
         <section key={zone.kind === "zone" ? zone.zone!.name : zone.kind} className="flex flex-col gap-3">
           <h2 className="break-words border-b border-border pb-1 text-xl font-semibold text-foreground">
             {zone.kind === "zone" ? (
-              <ZoneName name={placeName(locale, zone.zone!.name, zone.zone!.nameTh)} colour={zone.zone!.colour} />
+              <ZoneName name={placeName(locale, zone.zone!.name, labelIn(zone.zone!.labels, "name", locale))} colour={zone.zone!.colour} />
             ) : zone.kind === "offSite" ? (
               p.offSite
             ) : (
@@ -155,7 +156,7 @@ export function ResidentPicker({
             <div key={e.enclosure?.name ?? "none"} className="flex flex-col gap-2">
               {e.enclosure && (
                 <h3 className="break-words text-lg font-semibold text-foreground">
-                  {placeName(locale, e.enclosure.name, e.enclosure.nameTh)}
+                  {placeName(locale, e.enclosure.name, labelIn(e.enclosure.labels, "name", locale))}
                 </h3>
               )}
               <ul className="grid grid-cols-2 gap-2">

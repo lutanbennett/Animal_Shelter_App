@@ -1,3 +1,4 @@
+import { labelIn } from "@/lib/i18n/labels";
 import Image from "next/image";
 import { PawPrint } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
@@ -85,7 +86,7 @@ export default async function AddMedicalPhotosPage(props: PageProps<"/medical/ph
             {resident.code && <p className="text-base font-medium text-muted">{resident.code}</p>}
             {resident.enclosure && (
               <p className="break-words text-base text-muted">
-                {placeName(locale, resident.enclosure.name, resident.enclosure.nameTh)}
+                {placeName(locale, resident.enclosure.name, labelIn(resident.enclosure.labels, "name", locale))}
               </p>
             )}
           </div>

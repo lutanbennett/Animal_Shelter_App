@@ -1,3 +1,4 @@
+import { labelIn } from "@/lib/i18n/labels";
 import Image from "next/image";
 import Link from "next/link";
 import { PawPrint, Stethoscope } from "lucide-react";
@@ -91,7 +92,7 @@ export function WeighFirstList({
                     </span>
                     {r.code && <span className="break-words text-xs text-muted">{r.code}</span>}
                     <span className="break-words text-sm text-muted">
-                      {r.enclosure ? placeName(locale, r.enclosure.name, r.enclosure.nameTh) : p.elsewhere}
+                      {r.enclosure ? placeName(locale, r.enclosure.name, labelIn(r.enclosure.labels, "name", locale)) : p.elsewhere}
                     </span>
                     <span className="break-words text-sm font-medium text-foreground">
                       {v.clinicName ? w.visit(v.clinicName, day, time) : w.visitNoClinic(day, time)}

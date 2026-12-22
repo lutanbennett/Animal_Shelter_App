@@ -1,5 +1,7 @@
 "use client";
 
+import type { Locale } from "@/lib/i18n/locales";
+import { labelOr } from "@/lib/i18n/labels";
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -18,12 +20,12 @@ export type FolderSort = "name" | "newest" | "date";
 
 /** The folder's display name in the reader's language (Thai falls back to English). */
 export function folderDisplayName(
-  folder: Pick<ProjectFolder, "name" | "name_th" | "parent_folder_id">,
-  locale: string,
+  folder: Pick<ProjectFolder, "name" | "labels" | "parent_folder_id">,
+  locale: Locale,
   t: ReturnType<typeof useI18n>["t"],
 ): string {
   if (!folder.parent_folder_id) return projectCategoryLabel(t, folder.name);
-  return (locale === "th" && folder.name_th) || folder.name;
+  return labelOr(folder.labels, "name", locale, folder.name);
 }
 
 export function sortFolders(folders: ProjectFolder[], sort: FolderSort): ProjectFolder[] {

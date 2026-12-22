@@ -1,5 +1,6 @@
 "use client";
 
+import { labelIn } from "@/lib/i18n/labels";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ActionButton } from "@/components/ActionButton";
@@ -146,7 +147,7 @@ function RenameSheet({ open, recipe, onClose }: { open: boolean; recipe: BookRec
   const { t } = useI18n();
   const r = t.admin.diets.recipes;
   const b = t.admin.diets.book;
-  const [fields, setFields] = useState({ name: recipe.name, nameTh: recipe.nameTh ?? "", notes: recipe.notes ?? "" });
+  const [fields, setFields] = useState({ name: recipe.name, nameTh: labelIn(recipe.labels, "name", "th") ?? "", notes: recipe.notes ?? "" });
   const [message, setMessage] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const writeRename = useWriteCall();
@@ -315,9 +316,9 @@ export function RecipeDetail({
             </span>
           )}
         </h1>
-        {recipe.nameTh && (
+        {labelIn(recipe.labels, "name", "th") && (
           <span lang="th" className="text-sm text-foreground">
-            {recipe.nameTh}
+            {labelIn(recipe.labels, "name", "th")}
           </span>
         )}
         {recipe.notes && <span className="text-sm text-muted">{recipe.notes}</span>}
@@ -441,7 +442,7 @@ export function RecipeDetail({
         />
       )}
       <RenameSheet
-        key={`rename-${recipe.name}-${recipe.nameTh}-${recipe.notes}`}
+        key={`rename-${recipe.name}-${labelIn(recipe.labels, "name", "th")}-${recipe.notes}`}
         open={renaming}
         recipe={recipe}
         onClose={() => setRenaming(false)}

@@ -1,5 +1,5 @@
 import type { createClient } from "@/lib/supabase/server";
-import { labelIn, type Labels } from "@/lib/i18n/labels";
+import { labelIn, type Labels, labelsAs } from "@/lib/i18n/labels";
 import { loadPlaceOrder, natural } from "@/lib/enclosures/order";
 import { residentPlace } from "@/lib/residents/place";
 import { isUuid, residentCodeFrom } from "@/lib/tags/links";
@@ -47,8 +47,8 @@ export type PickableResident = {
   thaiName: string | null;
   photoFileId: string | null;
   status: string | null;
-  enclosure: { name: string; nameTh: string | null } | null;
-  zone: { name: string; nameTh: string | null; colour: string | null } | null;
+  enclosure: { name: string; labels: Labels } | null;
+  zone: { name: string; labels: Labels; colour: string | null } | null;
 };
 
 const COLUMNS =
@@ -62,8 +62,8 @@ function shape(row: WhoRow): PickableResident {
     thaiName: row.thai_name,
     photoFileId: row.profile_photo_drive_file_id,
     status: row.current_status,
-    enclosure: row.enclosure_name ? { name: row.enclosure_name, nameTh: labelIn(row.labels, "enclosure_name", "th") } : null,
-    zone: row.zone_name ? { name: row.zone_name, nameTh: labelIn(row.labels, "zone_name", "th"), colour: row.zone_colour } : null,
+    enclosure: row.enclosure_name ? { name: row.enclosure_name, labels: labelsAs(row.labels, "enclosure_name") } : null,
+    zone: row.zone_name ? { name: row.zone_name, labels: labelsAs(row.labels, "zone_name"), colour: row.zone_colour } : null,
   };
 }
 
@@ -116,12 +116,12 @@ async function loadWhoRowsDirect(supabase: Supabase): Promise<WhoRow[]> {
       .returns<{ resident_id: string; current_status: string | null; current_enclosure_id: string | null }[]>(),
     supabase
       .from("enclosures")
-      .select("id, name, name_th, labels, zone_id")
-      .returns<{ id: string; name: string; name_th: string | null; labels: Labels; zone_id: string | null }[]>(),
+      .select("id, name, labels, zone_id")
+      .returns<{ id: string; name: string; labels: Labels; zone_id: string | null }[]>(),
     supabase
       .from("zones")
-      .select("id, name, name_th, labels, colour")
-      .returns<{ id: string; name: string; name_th: string | null; labels: Labels; colour: string | null }[]>(),
+      .select("id, name, labels, colour")
+      .returns<{ id: string; name: string; labels: Labels; colour: string | null }[]>(),
   ]);
   const stateOf = new Map((state.data ?? []).map((x) => [x.resident_id, x]));
   const encOf = new Map((enc.data ?? []).map((x) => [x.id, x]));
@@ -171,7 +171,7 @@ export function matchesQuery(r: PickableResident, q: string): boolean {
   if (code && (isUuid(code) || needle.includes("/r/") || /\d{4,}$/.test(needle))) {
     return isUuid(code) ? r.id.toLowerCase() === code : (r.code ?? "").toLowerCase() === code.toLowerCase();
   }
-  return [r.name, r.thaiName, r.code, r.enclosure?.name, r.enclosure?.nameTh].some((v) =>
+  return [r.name, r.thaiName, r.code, r.enclosure?.name, labelIn(r.enclosure?.labels, "name", "th")].some((v) =>
     (v ?? "").toLowerCase().includes(needle),
   );
 }
@@ -179,8 +179,8 @@ export function matchesQuery(r: PickableResident, q: string): boolean {
 export type PickerZone = {
   /** `zone` names a real zone, `nowhere` is no enclosure on record, `offSite` is away from the shelter. */
   kind: "zone" | "nowhere" | "offSite";
-  zone: { name: string; nameTh: string | null; colour: string | null } | null;
-  enclosures: { enclosure: { name: string; nameTh: string | null } | null; residents: PickableResident[] }[];
+  zone: { name: string; labels: Labels; colour: string | null } | null;
+  enclosures: { enclosure: { name: string; labels: Labels } | null; residents: PickableResident[] }[];
 };
 
 /**

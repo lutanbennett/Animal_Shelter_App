@@ -1,5 +1,6 @@
 "use client";
 
+import { labelIn } from "@/lib/i18n/labels";
 import { useState, useTransition } from "react";
 import { HeartCrack, X } from "lucide-react";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
@@ -416,7 +417,7 @@ function MoveCard({ ctx, draft }: { ctx: CardContext; draft: MoveDraft }) {
         notice: result.notice,
         message: a.move.done(
           `${resident.name} (${resident.code})`,
-          placeName(locale, target.name, target.name_th),
+          placeName(locale, target.name, labelIn(target.labels, "name", locale)),
         ),
         residentId: resident.id,
       });
@@ -429,7 +430,7 @@ function MoveCard({ ctx, draft }: { ctx: CardContext; draft: MoveDraft }) {
       summary={a.move.summary(
         resident ? `${resident.name} (${resident.code})` : a.unknown,
         from,
-        target ? placeName(locale, target.name, target.name_th) : a.unknown,
+        target ? placeName(locale, target.name, labelIn(target.labels, "name", locale)) : a.unknown,
         date ? formatDate(date, locale) : a.unknown,
       )}
       hint={chrome.hint}
@@ -826,7 +827,7 @@ function HospitalReturnCard({
         notice: result.notice,
         message: a.hospitalReturn.done(
           `${resident.name} (${resident.code})`,
-          placeName(locale, target.name, target.name_th),
+          placeName(locale, target.name, labelIn(target.labels, "name", locale)),
         ),
         residentId: resident.id,
       });
@@ -838,7 +839,7 @@ function HospitalReturnCard({
       title={a.hospitalReturn.title}
       summary={a.hospitalReturn.summary(
         resident ? `${resident.name} (${resident.code})` : a.unknown,
-        target ? placeName(locale, target.name, target.name_th) : a.unknown,
+        target ? placeName(locale, target.name, labelIn(target.labels, "name", locale)) : a.unknown,
         date ? formatDate(date, locale) : a.unknown,
       )}
       hint={chrome.hint}
@@ -1270,7 +1271,7 @@ function CarerReturnCard({ ctx, draft }: { ctx: CardContext; draft: CarerReturnD
         notice: result.notice,
         message: s.done(
           `${resident.name} (${resident.code})`,
-          placeName(locale, target.name, target.name_th),
+          placeName(locale, target.name, labelIn(target.labels, "name", locale)),
         ),
         residentId: resident.id,
       });
@@ -1282,7 +1283,7 @@ function CarerReturnCard({ ctx, draft }: { ctx: CardContext; draft: CarerReturnD
       title={s.title}
       summary={s.summary(
         resident ? `${resident.name} (${resident.code})` : a.unknown,
-        target ? placeName(locale, target.name, target.name_th) : a.unknown,
+        target ? placeName(locale, target.name, labelIn(target.labels, "name", locale)) : a.unknown,
         date ? formatDate(date, locale) : a.unknown,
       )}
       hint={

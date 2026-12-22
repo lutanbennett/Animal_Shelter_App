@@ -1,10 +1,10 @@
 "use client";
 
+import { labelOr } from "@/lib/i18n/labels";
 import { ACTION_ICONS } from "@/components/hub-icons";
 import { ActionButton } from "@/components/ActionButton";
 import { useId, useState, useTransition } from "react";
 import { useI18n } from "@/lib/i18n/I18nProvider";
-import { localLabel } from "@/lib/translations/labels";
 import { localizedValidity } from "@/lib/i18n/validity";
 import { formatQuantity } from "@/lib/diets/options";
 import { defaultUnit, type UnitConversion } from "@/lib/units";
@@ -98,7 +98,7 @@ export function RecordDeliveryForm({
   const countedThatDay = kind !== "described" && !deliveryId && itemId !== "" && (countDays[kind][itemId] ?? []).includes(date);
   // A line's unit is the English key the receipt stamps; what is shown is the reader's language (0166).
   const unitLabelOf = (unit: string) =>
-    unit ? localLabel(locale, unit, item?.conversions.find((c) => c.unit === unit)?.unitTh) : item?.unit || "";
+    unit ? labelOr(item?.conversions.find((c) => c.unit === unit)?.labels, "unit", locale, unit) : item?.unit || "";
   const usualUnit = (it: DeliveryFormItem | undefined) =>
     it ? (defaultUnit(it.conversions, "purchase")?.unit ?? "") : "";
   const together = item ? previewBase(lines, item.conversions) : null;
@@ -311,7 +311,7 @@ export function RecordDeliveryForm({
                     <option value="">{item.unit}</option>
                     {item.conversions.map((c) => (
                       <option key={c.id} value={c.unit}>
-                        {localLabel(locale, c.unit, c.unitTh)}
+                        {labelOr(c.labels, "unit", locale, c.unit)}
                       </option>
                     ))}
                   </select>

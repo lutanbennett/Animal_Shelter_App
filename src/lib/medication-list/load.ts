@@ -1,5 +1,5 @@
 import type { createClient } from "@/lib/supabase/server";
-import { labelIn, labelOr, type Labels } from "@/lib/i18n/labels";
+import { labelIn, labelOr, type Labels, labelsAs } from "@/lib/i18n/labels";
 import { todayIso } from "@/lib/format";
 import { loadPlaceOrder } from "@/lib/enclosures/order";
 import { doseDueState, type DueSchedule } from "./due";
@@ -72,12 +72,12 @@ export type ListedResident = {
 
 export type EnclosureGroup = {
   /** Display names; the page picks the language. */
-  enclosure: { name: string; nameTh: string | null };
+  enclosure: { name: string; labels: Labels };
   residents: ListedResident[];
 };
 
 export type ZoneGroup = {
-  zone: { name: string; nameTh: string | null; colour: string | null };
+  zone: { name: string; labels: Labels; colour: string | null };
   enclosures: EnclosureGroup[];
 };
 
@@ -242,7 +242,7 @@ export async function loadMedicationList(
     let zone = zones.get(place.zone_name);
     if (!zone) {
       zone = {
-        group: { zone: { name: place.zone_name, nameTh: labelIn(place.labels, "zone_name", "th"), colour: place.zone_colour }, enclosures: [] },
+        group: { zone: { name: place.zone_name, labels: labelsAs(place.labels, "zone_name"), colour: place.zone_colour }, enclosures: [] },
         enclosures: new Map(),
       };
       zones.set(place.zone_name, zone);
@@ -251,7 +251,7 @@ export async function loadMedicationList(
     let enclosure = zone.enclosures.get(key);
     if (!enclosure) {
       enclosure = {
-        enclosure: { name: place.enclosure_name, nameTh: labelIn(place.labels, "enclosure_name", "th") },
+        enclosure: { name: place.enclosure_name, labels: labelsAs(place.labels, "enclosure_name") },
         residents: [],
       };
       zone.enclosures.set(key, enclosure);

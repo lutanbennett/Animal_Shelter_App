@@ -7,7 +7,7 @@ import { canUseBills } from "./access.ts";
 import { parsePermissions } from "../permissions/can.ts";
 
 const perms = (permissions, isAdmin = false) =>
-  parsePermissions({ role: { key: "x", name: "x", name_th: null, kind: "custom", opens_app: true, home_path: null }, is_admin: isAdmin, permissions });
+  parsePermissions({ role: { key: "x", name: "x", labels: null, kind: "custom", opens_app: true, home_path: null }, is_admin: isAdmin, permissions });
 
 const BEHAVIOUR = { vet_appointment: "visit", food: "delivery", medicine: "delivery", maintenance: "job", utilities: "utility", utility_water: "utility" };
 const k = (key, parentId = null, id = key, archived = false) => ({ id, key, label: key, parentId, behaviour: BEHAVIOUR[key] ?? "general", sort: 1, archived });

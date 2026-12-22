@@ -1,5 +1,6 @@
 "use client";
 
+import { labelIn } from "@/lib/i18n/labels";
 import { useState, useTransition } from "react";
 import { ActionButton } from "@/components/ActionButton";
 import { useConfirm } from "@/components/ConfirmProvider";
@@ -20,7 +21,7 @@ function UnitRowItem({ unit }: { unit: UnitTableRow }) {
   const s = t.admin.units;
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(unit.name);
-  const [nameTh, setNameTh] = useState(unit.nameTh ?? "");
+  const [nameTh, setNameTh] = useState(labelIn(unit.labels, "name", "th") ?? "");
   const [forIngredients, setForIngredients] = useState(unit.forIngredients);
   const [forMedicines, setForMedicines] = useState(unit.forMedicines);
   const [message, setMessage] = useState<string | null>(null);
@@ -35,7 +36,7 @@ function UnitRowItem({ unit }: { unit: UnitTableRow }) {
 
   function reset() {
     setName(unit.name);
-    setNameTh(unit.nameTh ?? "");
+    setNameTh(labelIn(unit.labels, "name", "th") ?? "");
     setForIngredients(unit.forIngredients);
     setForMedicines(unit.forMedicines);
     setMessage(null);
@@ -87,9 +88,9 @@ function UnitRowItem({ unit }: { unit: UnitTableRow }) {
               {unit.name}
               {unit.archived && <span className="ml-2 rounded bg-surface-hover px-1.5 py-0.5 text-xs font-normal text-muted">{s.table.archivedBadge}</span>}
             </span>
-            {unit.nameTh && (
+            {labelIn(unit.labels, "name", "th") && (
               <span lang="th" className="text-sm text-foreground">
-                {unit.nameTh}
+                {labelIn(unit.labels, "name", "th")}
               </span>
             )}
           </div>

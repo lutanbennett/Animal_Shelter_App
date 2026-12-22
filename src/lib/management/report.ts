@@ -16,6 +16,7 @@
  * runs in: see shelterMidnight() in src/lib/format.ts.
  */
 
+import type { Labels } from "@/lib/i18n/labels";
 import { addMonthsToKey, shelterMidnight, shelterMonthKey } from "@/lib/format";
 
 export type ResidentRow = {
@@ -48,7 +49,7 @@ export type AppointmentRow = {
 export type ImmunizationRow = {
   resident_id: string;
   date_administered: string;
-  immunization_types: { name: string; name_th?: string | null } | null;
+  immunization_types: { name: string; labels?: Labels } | null;
 };
 
 export type BloodTestRow = {

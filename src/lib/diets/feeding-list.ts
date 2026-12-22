@@ -1,7 +1,6 @@
 import type { createClient } from "@/lib/supabase/server";
-import { labelIn, type Labels } from "@/lib/i18n/labels";
+import { labelIn, type Labels, labelOr, labelsAs } from "@/lib/i18n/labels";
 import type { Locale } from "@/lib/i18n/locales";
-import { localLabel } from "@/lib/translations/labels";
 import { todayIso } from "@/lib/format";
 import { loadPlaceOrder } from "@/lib/enclosures/order";
 import { roundsFor, type RoundKey } from "@/lib/rounds/suggest";
@@ -46,9 +45,9 @@ export async function loadFeedingList(supabase: Supabase, round: RoundKey, local
     await Promise.all([
       supabase
         .from("diets")
-        .select("id, name, name_th, is_standard, servings_small, servings_medium, servings_large")
+        .select("id, name, labels, is_standard, servings_small, servings_medium, servings_large")
         .returns<
-          { id: string; name: string; name_th: string | null; is_standard: boolean; servings_small: Num; servings_medium: Num; servings_large: Num }[]
+          { id: string; name: string; labels: Labels; is_standard: boolean; servings_small: Num; servings_medium: Num; servings_large: Num }[]
         >(),
       supabase
         .from("diet_ingredients")
@@ -56,8 +55,8 @@ export async function loadFeedingList(supabase: Supabase, round: RoundKey, local
         .returns<{ diet_id: string; diet_type_id: string; serving_unit: string | null; qty_per_serving: Num }[]>(),
       supabase
         .from("picker_diet_types")
-        .select("id, name, name_th, unit")
-        .returns<{ id: string; name: string; name_th: string | null; unit: string }[]>(),
+        .select("id, name, labels, unit")
+        .returns<{ id: string; name: string; labels: Labels; unit: string }[]>(),
       supabase
         .from("resident_diets")
         .select("id, resident_id, diet_id, meals_per_day, portion_factor, notes")
@@ -80,12 +79,12 @@ export async function loadFeedingList(supabase: Supabase, round: RoundKey, local
         .returns<{ resident_id: string; current_status: string | null; current_enclosure_id: string | null }[]>(),
       supabase
         .from("enclosures")
-        .select("id, name, name_th, zone_id")
-        .returns<{ id: string; name: string; name_th: string | null; zone_id: string }[]>(),
+        .select("id, name, labels, zone_id")
+        .returns<{ id: string; name: string; labels: Labels; zone_id: string }[]>(),
       supabase
         .from("zones")
-        .select("id, name, name_th, colour")
-        .returns<{ id: string; name: string; name_th: string | null; colour: string | null }[]>(),
+        .select("id, name, labels, colour")
+        .returns<{ id: string; name: string; labels: Labels; colour: string | null }[]>(),
       // Where residents live, as the medication list reads it (0136). A login that cannot open resident
       // records (the Head of Medical) gets nothing from resident_current_state but everything from here.
       supabase
@@ -120,7 +119,7 @@ export async function loadFeedingList(supabase: Supabase, round: RoundKey, local
       medium: Number(d.servings_medium),
       large: Number(d.servings_large),
     };
-    dietById.set(d.id, { id: d.id, name: localLabel(locale, d.name, d.name_th), isStandard: d.is_standard, servings, lines: [] });
+    dietById.set(d.id, { id: d.id, name: labelOr(d.labels, "name", locale, d.name), isStandard: d.is_standard, servings, lines: [] });
   }
   for (const l of lines.data ?? []) {
     const diet = dietById.get(l.diet_id);
@@ -129,7 +128,7 @@ export async function loadFeedingList(supabase: Supabase, round: RoundKey, local
     if (!diet || !ingredient || qty == null) continue;
     diet.lines.push({
       ingredientId: l.diet_type_id,
-      name: localLabel(locale, ingredient.name, ingredient.name_th),
+      name: labelOr(ingredient.labels, "name", locale, ingredient.name),
       unit: l.serving_unit?.trim() || ingredient.unit,
       qtyPerServing: qty,
     });
@@ -163,13 +162,13 @@ export async function loadFeedingList(supabase: Supabase, round: RoundKey, local
     if (status === "Resident") {
       if (view?.enclosure_name && view.zone_name)
         place = {
-          zone: { name: view.zone_name, nameTh: labelIn(view.labels, "zone_name", "th"), colour: view.zone_colour },
-          enclosure: { id: view.enclosure_id, name: view.enclosure_name, nameTh: labelIn(view.labels, "enclosure_name", "th") },
+          zone: { name: view.zone_name, labels: labelsAs(view.labels, "zone_name"), colour: view.zone_colour },
+          enclosure: { id: view.enclosure_id, name: view.enclosure_name, labels: labelsAs(view.labels, "enclosure_name") },
         };
       else if (enclosure && zone)
         place = {
-          zone: { name: zone.name, nameTh: zone.name_th, colour: zone.colour },
-          enclosure: { id: enclosure.id, name: enclosure.name, nameTh: enclosure.name_th },
+          zone: { name: zone.name, labels: zone.labels, colour: zone.colour },
+          enclosure: { id: enclosure.id, name: enclosure.name, labels: enclosure.labels },
         };
     }
     dogs.push({

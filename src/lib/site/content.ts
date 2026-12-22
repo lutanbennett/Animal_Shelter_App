@@ -1,3 +1,4 @@
+import { labelIn, type Labels } from "@/lib/i18n/labels";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Locale } from "@/lib/i18n/locales";
 import {
@@ -81,8 +82,20 @@ export type SiteContent = {
   hidden_public_pages: string[];
 };
 
+/** The paired Thai fields of SiteContent. The columns are gone from the read: they are filled from `labels` (0512: the view's own English names are the keys). */
+const THAI_FIELDS = ["hero_alt","tagline","visiting_hours","donate_photo_alt","foster_photo_alt","volunteer_photo_alt","about_photo_alt","registration_text","contact_address","hero_eyebrow","hero_place","hero_heading","footer_name","meta_title","share_description"] as const;
+
 export const SITE_CONTENT_COLUMNS =
-  "hero_drive_file_id, logo_drive_file_id, hero_alt, hero_alt_th, tagline, tagline_th, contact_email, contact_address, contact_phone, contact_line, contact_map_url, facebook_url, instagram_url, messenger_url, whatsapp_number, x_url, visiting_hours, visiting_hours_th, featured_resident_id, preferred_channels, donate_photo_drive_file_id, donate_photo_alt, donate_photo_alt_th, foster_photo_drive_file_id, foster_photo_alt, foster_photo_alt_th, volunteer_photo_drive_file_id, volunteer_photo_alt, volunteer_photo_alt_th, about_photo_drive_file_id, about_photo_alt, about_photo_alt_th, registration_text, registration_text_th, contact_address_th, gift_split_year, gift_split_unit, gift_split_food, gift_split_vet, gift_split_sterilisation, gift_split_running, hidden_public_pages, hero_eyebrow, hero_eyebrow_th, hero_place, hero_place_th, hero_heading, hero_heading_th, footer_name, footer_name_th, meta_title, meta_title_th, share_description, share_description_th, colour_scheme";
+  "hero_drive_file_id, logo_drive_file_id, hero_alt, tagline, contact_email, contact_address, contact_phone, contact_line, contact_map_url, facebook_url, instagram_url, messenger_url, whatsapp_number, x_url, visiting_hours, featured_resident_id, preferred_channels, donate_photo_drive_file_id, donate_photo_alt, foster_photo_drive_file_id, foster_photo_alt, volunteer_photo_drive_file_id, volunteer_photo_alt, about_photo_drive_file_id, about_photo_alt, registration_text, gift_split_year, gift_split_unit, gift_split_food, gift_split_vet, gift_split_sterilisation, gift_split_running, hidden_public_pages, hero_eyebrow, hero_place, hero_heading, footer_name, meta_title, share_description, colour_scheme, labels";
+
+/** A row of public_site_content with its Thai fields read from `labels`. */
+export function withThaiFields<T extends Record<string, unknown> & { labels?: Labels }>(row: T): T {
+  const out: Record<string, unknown> = { ...row };
+  for (const key of THAI_FIELDS) {
+    const text = labelIn(row.labels, key, "th"); if (text !== null) out[`${key}_th`] = text;
+  }
+  return out as T;
+}
 
 /**
  * The read with its outcome kept: the content, nothing (the row is missing), or what failed.
@@ -103,7 +116,7 @@ export async function readSiteContent(supabase: SupabaseClient): Promise<SiteCon
     .returns<SiteContent[]>();
   if (error) return { state: "failed", message: error.message };
   const row = data?.[0];
-  return row ? { state: "ok", content: row } : { state: "missing" };
+  return row ? { state: "ok", content: withThaiFields(row) } : { state: "missing" };
 }
 
 export async function loadSiteContent(

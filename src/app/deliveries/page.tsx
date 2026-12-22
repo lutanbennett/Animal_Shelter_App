@@ -1,4 +1,3 @@
-import { localLabel } from "@/lib/translations/labels";
 import Link from "next/link";
 import { labelOr, type Labels } from "@/lib/i18n/labels";
 import { billCostParam } from "@/lib/bills/cost-param";
@@ -265,7 +264,7 @@ export default async function DeliveriesPage(props: PageProps<"/deliveries">) {
                           .map((line) =>
                             t.units.entry.recent(
                               formatQuantity(line.quantity),
-                              localLabel(locale, line.unit, conversions[id]?.find((c) => c.unit === line.unit)?.unitTh),
+                              labelOr(conversions[id]?.find((c) => c.unit === line.unit)?.labels, "unit", locale, line.unit),
                               formatQuantity(Number(r.quantity)),
                               unit,
                             ),

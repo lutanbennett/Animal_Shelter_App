@@ -9,6 +9,7 @@
 // scripts/check-wrapped-write-paths.mjs reads this line; the decision file
 // docs/decisions/2026-11-01-header-writes-wrapped.md says what it is worth.
 
+import { labelIn } from "@/lib/i18n/labels";
 import { createClient } from "@/lib/supabase/server";
 import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
@@ -98,8 +99,8 @@ export async function interpretRequest(input: {
       resume: input.resume,
       rows: {
         residents: context.residents,
-        enclosures: context.enclosures.map((e) => ({ id: e.id, name: e.name, nameTh: e.name_th })),
-        zones: context.zones.map((z) => ({ id: z.id, name: z.name, nameTh: z.name_th })),
+        enclosures: context.enclosures.map((e) => ({ id: e.id, name: e.name, nameTh: labelIn(e.labels, "name", "th") })),
+        zones: context.zones.map((z) => ({ id: z.id, name: z.name, nameTh: labelIn(z.labels, "name", "th") })),
         clinics: context.clinics,
         carers: context.carers,
         immunizationTypes: context.immunizationTypes,

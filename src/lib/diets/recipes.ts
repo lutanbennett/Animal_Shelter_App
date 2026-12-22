@@ -1,6 +1,5 @@
 import type { createClient } from "@/lib/supabase/server";
 import type { Locale } from "@/lib/i18n/locales";
-import { localLabel } from "@/lib/translations/labels";
 import { dayAmount, type DietServings } from "@/lib/diets/servings";
 import { labelOr, type Labels } from "@/lib/i18n/labels";
 
@@ -78,8 +77,8 @@ export async function loadDietOptions(supabase: Supabase, locale: Locale) {
       >(),
     supabase
       .from("picker_diet_types")
-      .select("id, name, name_th, unit")
-      .returns<{ id: string; name: string; name_th: string | null; unit: string }[]>(),
+      .select("id, name, labels, unit")
+      .returns<{ id: string; name: string; labels: Labels; unit: string }[]>(),
   ]);
 
   const ingredientById = new Map((ingredients.data ?? []).map((i) => [i.id, i]));
@@ -98,7 +97,7 @@ export async function loadDietOptions(supabase: Supabase, locale: Locale) {
     const list = linesByDiet.get(row.diet_id) ?? [];
     list.push({
       ingredientId: row.diet_type_id,
-      ingredient: localLabel(locale, ingredient.name, ingredient.name_th),
+      ingredient: labelOr(ingredient.labels, "name", locale, ingredient.name),
       unit: ingredient.unit,
       servingUnit: row.serving_unit,
       qtyPerServing,

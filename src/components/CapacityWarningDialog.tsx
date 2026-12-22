@@ -1,5 +1,6 @@
 "use client";
 
+import { labelIn } from "@/lib/i18n/labels";
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { TriangleAlert } from "lucide-react";
@@ -85,7 +86,7 @@ export function CapacityWarningDialog({
             </h2>
             <p id="capacity-warning-body" className="text-sm text-muted">
               {w.body(
-                placeName(locale, enclosure.name, enclosure.name_th),
+                placeName(locale, enclosure.name, labelIn(enclosure.labels, "name", locale)),
                 t.enclosures.occupancy(enclosure.residentCount, capacity),
                 t.enclosures.occupancy(enclosure.residentCount + 1, capacity),
               )}

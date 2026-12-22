@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { can } from "@/lib/permissions/can";
 import { requirePermission } from "@/lib/permissions/require";
 import { getLocale } from "@/lib/i18n/get-locale";
-import { localLabel } from "@/lib/translations/labels";
+import { labelOr } from "@/lib/i18n/labels";
 import {
   ClinicHub,
   type HubDoctor,
@@ -81,7 +81,7 @@ export default async function ClinicPage(props: PageProps<"/clinics/[id]">) {
   const found = clinicResult.data?.[0];
   if (!found) notFound();
   const row = toClinic(found);
-  const clinic: Clinic = { id: row.id, name: localLabel(await getLocale(), row.name, row.name_th), contact_info: contactLine(row), notes: row.notes };
+  const clinic: Clinic = { id: row.id, name: labelOr(row.labels, "name", await getLocale(), row.name), contact_info: contactLine(row), notes: row.notes };
   if (visitsResult.error) throw new Error(visitsResult.error.message);
 
   return (
