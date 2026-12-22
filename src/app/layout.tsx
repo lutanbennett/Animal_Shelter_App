@@ -21,6 +21,7 @@ import { loadPermissions } from "@/lib/permissions/load";
 import { shelterNames, shelterRegionOfRequest } from "@/lib/shelter-settings";
 import { proseRegion } from "@/lib/i18n/shelter-prose";
 import { HoldingBanner } from "./HoldingBanner";
+import { RecentVisitRecorder } from "./RecentVisitRecorder";
 import "./globals.css";
 
 const geistSans = localFont({
@@ -107,7 +108,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   // Upload controls are drawn disabled where the shelter's storage is not connected (#upbtn). The link to connect it follows
   // the connection page's own Admin check, so it is asked only when it could be shown.
   const { usable: storageUsable, holding: storageHolding } = await photoStorage();
-  const canConnectStorage = !storageUsable && !!user && (await loadPermissions())?.isAdmin === true;
+  const isAdminLogin = !!user && (await loadPermissions())?.isAdmin === true;
+  const canConnectStorage = !storageUsable && isAdminLogin;
   // The shelter's own colours for its public pages (#thmcl), shelter-scoped by the request. The CSS blocks sit before the
   // dev and UAT ones, so on a test page the environment's colours still win.
   const siteTheme = await loadSiteTheme();
@@ -128,6 +130,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           <ConfirmProvider>
           <PhotoStorageProvider usable={storageUsable} holding={storageHolding} canConnect={canConnectStorage}>
           <OfflineBanner />
+          {isAdminLogin ? <RecentVisitRecorder /> : null}
           {user && storageHolding ? <HoldingBanner /> : null}
           <MobileNavProvider>
             <PublicPathGate>
