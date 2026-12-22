@@ -577,7 +577,7 @@ export async function createDoctorForLogin(
 
     const clinics = [...new Set(clinicIds)];
     if (clinics.length === 0) return refuse(e.pickAClinic);
-    const { data: found, error: clinicError } = await admin.from("suppliers").select("id").eq("is_clinic", true).in("id", clinics);
+    const { data: found, error: clinicError } = await admin.from("suppliers").select("id").eq("is_vet", true).in("id", clinics);
     if (clinicError) return unexpectedFailure("security.createDoctorForLogin", clinicError, t.common.somethingWentWrong);
     if ((found ?? []).length !== clinics.length) return refuse(e.clinicNotFound);
 

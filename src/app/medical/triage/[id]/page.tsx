@@ -27,7 +27,7 @@ export default async function TriageItemPage({ params }: { params: Promise<{ id:
     supabase.from("resident_current_state").select("resident_id").eq("is_deceased", true).returns<{ resident_id: string }[]>(),
     supabase.from("blood_test_types").select("id, name, labels").order("name").returns<{ id: string; name: string; labels: Labels }[]>(),
     supabase.from("procedure_types").select("id, name, labels").order("name").returns<{ id: string; name: string; labels: Labels }[]>(),
-    supabase.from("suppliers").select(CLINIC_COLUMNS).eq("is_clinic", true).is("archived_at", null).order("name").returns<ClinicOrgRow[]>(),
+    supabase.from("suppliers").select(CLINIC_COLUMNS).eq("is_vet", true).is("archived_at", null).order("name").returns<ClinicOrgRow[]>(),
   ]);
   const row = item.data?.[0];
   if (!row || row.filed_at || row.set_aside_at) notFound();

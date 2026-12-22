@@ -22,7 +22,7 @@ export default async function ClinicsPage() {
   // Every visit is loaded once and bucketed per clinic here — the same rows
   // the hub reads, so the numbers on the cards match the numbers inside.
   const [clinicsResult, visitsResult] = await Promise.all([
-    supabase.from("suppliers").select(CLINIC_COLUMNS).eq("is_clinic", true).order("name").returns<ClinicOrgRow[]>(),
+    supabase.from("suppliers").select(CLINIC_COLUMNS).eq("is_vet", true).order("name").returns<ClinicOrgRow[]>(),
     supabase
       .from("clinic_visits")
       .select("id, clinic_id, resident_id, appointment_date, status, reason")

@@ -20,7 +20,6 @@ import type { SupplierKindOption } from "@/lib/suppliers/kinds";
 import { NO_KIND, matchesKind, matchesSearch, relatedKinds, type SearchableBranch } from "@/lib/suppliers/filter";
 
 export type SupplierRow = Supplier & {
-  is_clinic: boolean;
   /** Treats animals (0566): the medicine VAT rule reads it. */
   is_vet: boolean;
   /** Shelter Friend profile (0336): null when there is none, else whether it is published. */
@@ -114,7 +113,7 @@ function SupplierRowItem({ supplier, canEdit, kinds, hidden, canOpenClinics }: {
               <Link href={supplierHref(supplier.id)} className={`font-medium hover:underline ${archived ? "text-muted" : "text-foreground"}`}>
                 {supplier.name}
               </Link>
-              {supplier.is_clinic &&
+              {supplier.is_vet &&
                 (canOpenClinics ? (
                   <Link href={`/clinics/${supplier.id}`} className="text-xs text-primary hover:underline">
                     {t.management.vets.createForm.clinic}

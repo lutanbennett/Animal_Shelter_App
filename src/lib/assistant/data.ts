@@ -139,7 +139,7 @@ export async function loadAssistantContext(
     supabase
       .from("suppliers")
       .select("id, name")
-      .eq("is_clinic", true)
+      .eq("is_vet", true)
       .is("archived_at", null)
       .order("name")
       .returns<AssistantClinic[]>(),

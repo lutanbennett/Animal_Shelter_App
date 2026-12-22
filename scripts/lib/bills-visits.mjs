@@ -47,7 +47,7 @@ const bangkokDay = (iso) => new Date(new Date(iso).getTime() + 7 * 3600e3).toISO
  *   lines              Map<row, sidecar lines>
  *   kindKeys           Map<kind id, key>
  *   residents          [{ id, name, code, diedOn }]  diedOn = the day the open Deceased placement began, or null
- *   clinics            Set<supplier id> where suppliers.is_clinic
+ *   clinics            Set<supplier id> where suppliers.is_vet
  *   visits             [{ resident_id, clinic_id, day }] live visits already there
  *   today              "YYYY-MM-DD"
  * Sets entry.visit = { resident_id, clinic_id, day, mode: "create" | "attach" } on each entry that gets one, and returns

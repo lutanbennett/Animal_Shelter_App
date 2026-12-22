@@ -1,4 +1,4 @@
-// A clinic is an organisation in `suppliers` with `is_clinic` ticked; what only a clinic has (its Thai name and notes)
+// A clinic is an organisation in `suppliers` with `is_vet` ticked; what only a clinic has (its Thai name and notes)
 // is in `supplier_clinic_details` (0563, 0564, #orgcl). Every read of clinics goes through here or CLINIC_EMBED.
 
 import { labelIn, type Labels } from "@/lib/i18n/labels";
@@ -29,7 +29,7 @@ export type ClinicOrg = {
   archived_at: string | null;
 };
 
-/** The columns behind a ClinicOrg. Filter the query with `.eq("is_clinic", true)`, and pickers with `archived_at`. */
+/** The columns behind a ClinicOrg. Filter the query with `.eq("is_vet", true)`, and pickers with `archived_at`. */
 export const CLINIC_COLUMNS = "id, name, phone, address, map_url, archived_at, supplier_clinic_details(labels, notes)";
 
 export type ClinicOrgRow = Omit<ClinicOrg, "labels" | "notes"> & { supplier_clinic_details?: Details | Details[] | null };
