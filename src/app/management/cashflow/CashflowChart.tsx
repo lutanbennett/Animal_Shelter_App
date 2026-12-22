@@ -44,11 +44,11 @@ function moneyTicks(max: number): number[] {
 }
 
 /** "฿84k" / "฿1.2M" — the axis has no room for grouped digits. */
-function shortBaht(value: number, locale: "en" | "th"): string {
-  if (value === 0) return formatBaht(0, locale);
-  if (Math.abs(value) >= 1_000_000) return `${formatBaht(value / 1_000_000, locale)}M`;
-  if (Math.abs(value) >= 1_000) return `${formatBaht(value / 1_000, locale)}k`;
-  return formatBaht(value, locale);
+function shortBaht(value: number, locale: "en" | "th", currency?: string): string {
+  if (value === 0) return formatBaht(0, locale, currency);
+  if (Math.abs(value) >= 1_000_000) return `${formatBaht(value / 1_000_000, locale, currency)}M`;
+  if (Math.abs(value) >= 1_000) return `${formatBaht(value / 1_000, locale, currency)}k`;
+  return formatBaht(value, locale, currency);
 }
 
 /**
@@ -76,7 +76,7 @@ export function CashflowChart({
   /** Average recorded gifts per month over past months, drawn as a labelled reference line; null draws nothing. */
   incomeAverage?: number | null;
 }) {
-  const { t, locale } = useI18n();
+  const { t, locale, region } = useI18n();
   const labels = t.management.cashflow;
   const containerRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState<number | null>(null);
@@ -197,7 +197,7 @@ export function CashflowChart({
                 fill="var(--muted)"
                 style={{ fontVariantNumeric: "tabular-nums" }}
               >
-                {shortBaht(tick, locale)}
+                {shortBaht(tick, locale, region.currencyCode)}
               </text>
             </g>
           ))}
@@ -272,7 +272,7 @@ export function CashflowChart({
                 fontSize={11}
                 fill="var(--foreground)"
               >
-                {labels.income.chartLine(shortBaht(incomeAverage, locale))}
+                {labels.income.chartLine(shortBaht(incomeAverage, locale, region.currencyCode))}
               </text>
             </g>
           )}
@@ -303,11 +303,11 @@ export function CashflowChart({
                 style={{ background: CATEGORY_FILL[segment.category] }}
               />
               {labels.categories[segment.category]}:{" "}
-              <span className="text-foreground">{formatBaht(segment.value, locale)}</span>
+              <span className="text-foreground">{formatBaht(segment.value, locale, region.currencyCode)}</span>
             </span>
           ))}
           <span className="mt-1 border-t border-border pt-1 font-semibold text-foreground">
-            {labels.table.total}: {formatBaht(activeColumn.total, locale)}
+            {labels.table.total}: {formatBaht(activeColumn.total, locale, region.currencyCode)}
           </span>
         </div>
       )}

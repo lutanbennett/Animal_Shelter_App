@@ -117,7 +117,7 @@ export function ClinicHub({
   /** Server-computed timestamp (ISO string) — avoids calling Date.now() during render. */
   now: string;
 }) {
-  const { t, locale } = useI18n();
+  const { t, locale, region } = useI18n();
   const [period, setPeriod] = useState<VisitPeriod>(DEFAULT_VISIT_PERIOD);
   const nowDate = useMemo(() => new Date(now), [now]);
 
@@ -374,7 +374,7 @@ export function ClinicHub({
           title={t.vets.hub.spend}
           icon={CLINIC_ICONS.visits}
           {...tileLink(filterCounts.spend, "visits", "spend")}
-          value={spend.withCost > 0 ? formatBaht(spend.total, locale) : "—"}
+          value={spend.withCost > 0 ? formatBaht(spend.total, locale, region.currencyCode) : "—"}
           detail={
             spend.withCost > 0
               ? t.vets.hub.spendDetail(periodLabel, spend.withCost, inPeriod.length)
@@ -678,7 +678,7 @@ export function ClinicHub({
                         }`}
                       >
                         {appointmentStatusLabel(t, visit.status)}
-                        {visit.cost != null && ` · ${formatBaht(Number(visit.cost), locale)}`}
+                        {visit.cost != null && ` · ${formatBaht(Number(visit.cost), locale, region.currencyCode)}`}
                       </span>
                     </div>
                   </Link>

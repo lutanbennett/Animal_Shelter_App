@@ -67,7 +67,7 @@ export function DeliverySteps({
   /** The login enters bills (bills.all), so an invoice typed here is a bill at once. */
   reviews: boolean;
 }) {
-  const { t, locale } = useI18n();
+  const { t, locale, region } = useI18n();
   const d = t.deliveries;
   const s = d.steps;
   const recordWrite = useWriteCall();
@@ -616,7 +616,7 @@ export function DeliverySteps({
             {supplier && <p>{s.confirm.from(supplier.name)}</p>}
             {pricedCount > 0 && costsParsed.every((c) => c.ok) && (() => {
               const total = costsParsed.reduce((sum, c) => sum + (c.ok ? (c.value ?? 0) : 0), 0);
-              return <p>{total === 0 ? s.confirm.donated : s.confirm.cost(formatBahtPrice(total, locale))}</p>;
+              return <p>{total === 0 ? s.confirm.donated : s.confirm.cost(formatBahtPrice(total, locale, region.currencyCode))}</p>;
             })()}
             {note.trim() && <p className="text-sm text-muted">{note.trim()}</p>}
             <p className="text-sm text-muted">{s.confirm.notACount}</p>

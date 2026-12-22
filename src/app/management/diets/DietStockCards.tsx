@@ -75,7 +75,7 @@ function DietCard({
   forecastHeadings: string[];
   stocktaking: boolean;
 }) {
-  const { t, locale } = useI18n();
+  const { t, locale, region } = useI18n();
   const m = t.management.diets;
   const s = t.management.stock;
   const unit = dietUnitLabel(t, dietType.unit);
@@ -229,11 +229,11 @@ function DietCard({
           </label>
         ) : (
           <span className="flex flex-wrap gap-x-2 text-foreground">
-            <span>{m.stockCard.costPerUnit(formatUnitCost(dietType.shownCost, locale), unit)}</span>
+            <span>{m.stockCard.costPerUnit(formatUnitCost(dietType.shownCost, locale, region.currencyCode), unit)}</span>
             {dietType.costFromDelivery && <span className="text-xs text-muted">{t.units.price.fromDelivery(dietType.costFromDelivery)}</span>}
             {dietType.packPrice && (
               <span className="text-muted">
-                ({s.packPrice(formatBahtPrice(dietType.packPrice.price, locale), dietType.packPrice.unit)})
+                ({s.packPrice(formatBahtPrice(dietType.packPrice.price, locale, region.currencyCode), dietType.packPrice.unit)})
               </span>
             )}
           </span>
@@ -251,7 +251,7 @@ function DietCard({
                     {m.table.forecastQuantity(formatQuantity(window.quantity), unit)}
                   </span>{" "}
                   <span className="text-xs text-muted">
-                    {formatBaht(window.cost, locale)} · {m.table.forecastDetail(window.residents)}
+                    {formatBaht(window.cost, locale, region.currencyCode)} · {m.table.forecastDetail(window.residents)}
                   </span>
                 </>
               ) : (
@@ -316,7 +316,7 @@ export function DietStockCards({
   /** One heading per forecast window, in the order the rows' forecast arrays use. */
   forecastHeadings: string[];
 }) {
-  const { t, locale } = useI18n();
+  const { t, locale, region } = useI18n();
   const m = t.management.diets;
   if (dietTypes.length === 0) return <p className="text-sm text-muted">{m.table.noDiets}</p>;
   const totals = forecastHeadings.map((_, i) =>
@@ -334,7 +334,7 @@ export function DietStockCards({
         {forecastHeadings.map((heading, i) => (
           <dd key={heading} className="flex flex-wrap justify-between gap-x-3">
             <span className="text-muted">{heading}</span>
-            <span className="font-medium text-foreground">{formatBaht(totals[i], locale)}</span>
+            <span className="font-medium text-foreground">{formatBaht(totals[i], locale, region.currencyCode)}</span>
           </dd>
         ))}
       </dl>

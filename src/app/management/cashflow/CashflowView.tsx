@@ -72,7 +72,7 @@ export function CashflowView({
   /** Active fixed outgoings per month (0114), or null when none are listed. */
   fixedMonthly: number | null;
 }) {
-  const { t, locale } = useI18n();
+  const { t, locale, region } = useI18n();
   const c = t.management.cashflow;
   const [hidden, setHidden] = useState<ReadonlySet<CashflowCategory>>(new Set());
 
@@ -137,7 +137,7 @@ export function CashflowView({
     }
     return (
       <>
-        {formatBaht(cell.amount, locale)}
+        {formatBaht(cell.amount, locale, region.currencyCode)}
         {cell.missing > 0 && (
           <span
             className="ml-1 align-super text-[10px] text-primary"
@@ -155,14 +155,14 @@ export function CashflowView({
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
         <StatCard
           title={c.stats.total}
-          value={formatBaht(total.amount, locale)}
+          value={formatBaht(total.amount, locale, region.currencyCode)}
           detail={c.stats.totalDetail(months.length)}
           icon={Coins}
           tone={total.missing > 0 ? "warning" : "neutral"}
         />
         <StatCard
           title={c.stats.perMonth}
-          value={formatBaht(perMonth, locale)}
+          value={formatBaht(perMonth, locale, region.currencyCode)}
           detail={c.stats.perMonthDetail}
           icon={CalendarRange}
         />
@@ -231,13 +231,13 @@ export function CashflowView({
               <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
                 <StatCard
                   title={c.income.average}
-                  value={formatBaht(income.average, locale)}
+                  value={formatBaht(income.average, locale, region.currencyCode)}
                   detail={c.income.averageDetail(INCOME_MONTHS)}
                   icon={HandCoins}
                 />
                 <StatCard
                   title={c.income.against}
-                  value={formatBaht(income.average - perMonth, locale)}
+                  value={formatBaht(income.average - perMonth, locale, region.currencyCode)}
                   detail={c.income.againstDetail}
                   icon={Scale}
                   tone={income.average - perMonth < 0 ? "warning" : "success"}
@@ -258,7 +258,7 @@ export function CashflowView({
                           {formatMonth(new Date(m.month), locale, true)}
                         </th>
                         <td className="py-2 pl-3 text-right">
-                          {formatBaht(m.amount, locale)}
+                          {formatBaht(m.amount, locale, region.currencyCode)}
                           {m.inKind > 0 && (
                             <span className="ml-1 text-xs text-muted">{c.income.inKind(m.inKind)}</span>
                           )}
@@ -327,7 +327,7 @@ export function CashflowView({
                     </td>
                   ))}
                   <td className="py-2 pl-3 text-right font-medium text-foreground">
-                    {formatBaht(monthTotal(month, shown), locale)}
+                    {formatBaht(monthTotal(month, shown), locale, region.currencyCode)}
                   </td>
                 </tr>
               ))}
@@ -343,7 +343,7 @@ export function CashflowView({
                   </td>
                 ))}
                 <td className="py-2 pl-3 text-right tabular-nums">
-                  {formatBaht(total.amount, locale)}
+                  {formatBaht(total.amount, locale, region.currencyCode)}
                 </td>
               </tr>
               {/* The gap, and the one click that closes it. */}
@@ -387,8 +387,8 @@ export function CashflowView({
               {clinicBasis.unitCost == null
                 ? c.vetCostUnset
                 : clinicBasis.unitCostSource === "actual"
-                  ? c.vetCostActual(formatBaht(clinicBasis.unitCost, locale), clinicBasis.costedVisits)
-                  : c.vetCostEstimate(formatBaht(clinicBasis.unitCost, locale))}{" "}
+                  ? c.vetCostActual(formatBaht(clinicBasis.unitCost, locale, region.currencyCode), clinicBasis.costedVisits)
+                  : c.vetCostEstimate(formatBaht(clinicBasis.unitCost, locale, region.currencyCode))}{" "}
               {canEditClinicEstimate && (
                 <>
                   <Link href="/admin/website" className="text-primary hover:underline">
@@ -401,7 +401,7 @@ export function CashflowView({
           )}
         </p>
         <p className="text-xs text-muted">
-          {fixedMonthly == null ? c.fixedNoteNone : c.fixedNote(formatBaht(fixedMonthly, locale))}{" "}
+          {fixedMonthly == null ? c.fixedNoteNone : c.fixedNote(formatBaht(fixedMonthly, locale, region.currencyCode))}{" "}
           {canEditFixedOutgoings && (
             <>
               <Link href="/management/cashflow/fixed-outgoings" className="text-primary hover:underline">

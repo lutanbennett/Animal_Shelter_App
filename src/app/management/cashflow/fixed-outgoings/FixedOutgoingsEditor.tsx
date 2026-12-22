@@ -44,7 +44,7 @@ type Outcome = { ok: true; success: string } | { ok: false; error: string };
  * attach a person to.
  */
 export function FixedOutgoingsEditor({ lines, max }: { lines: FixedOutgoing[]; max: number }) {
-  const { t, locale } = useI18n();
+  const { t, locale, region } = useI18n();
   const confirm = useConfirm();
   const m = t.management.fixedOutgoings;
   const [editing, setEditing] = useState<string | null>(null);
@@ -213,7 +213,7 @@ export function FixedOutgoingsEditor({ lines, max }: { lines: FixedOutgoing[]; m
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted" data-testid="fixed-outgoings-count">
-          {m.count(lines.length, max)} · {m.activeTotal(formatBaht(monthlyTotal, locale))}
+          {m.count(lines.length, max)} · {m.activeTotal(formatBaht(monthlyTotal, locale, region.currencyCode))}
         </p>
         {editing !== NEW && (
           <button
@@ -270,7 +270,7 @@ export function FixedOutgoingsEditor({ lines, max }: { lines: FixedOutgoing[]; m
                 </div>
                 <div className="flex items-center gap-3">
                   <span className="text-sm font-medium tabular-nums text-foreground">
-                    {m.perMonth(formatBaht(Number(line.monthly_amount), locale))}
+                    {m.perMonth(formatBaht(Number(line.monthly_amount), locale, region.currencyCode))}
                   </span>
                   <RowActionButton
                     onClick={() => open(line.id, toFields(line))}

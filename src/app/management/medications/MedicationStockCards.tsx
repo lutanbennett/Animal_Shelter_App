@@ -85,7 +85,7 @@ function MedicationCard({
   stocktaking: boolean;
 }) {
   const storage = usePhotoStorage();
-  const { t, locale } = useI18n();
+  const { t, locale, region } = useI18n();
   const confirm = useConfirm();
   const m = t.management.medications;
   const s = t.management.stock;
@@ -263,11 +263,11 @@ function MedicationCard({
           <span className="text-muted">{m.table.notPricedYet}</span>
         ) : (
           <span className="flex flex-wrap gap-x-2 text-foreground">
-            <span>{m.table.costPerUnit(formatUnitCost(medication.shownCost, locale), unit)}</span>
+            <span>{m.table.costPerUnit(formatUnitCost(medication.shownCost, locale, region.currencyCode), unit)}</span>
             {medication.costFromDelivery && <span className="text-xs text-muted">{t.units.price.fromDelivery(medication.costFromDelivery)}</span>}
             {medication.packPrice && (
               <span className="text-muted">
-                ({s.packPrice(formatBahtPrice(medication.packPrice.price, locale), medication.packPrice.unit)})
+                ({s.packPrice(formatBahtPrice(medication.packPrice.price, locale, region.currencyCode), medication.packPrice.unit)})
               </span>
             )}
           </span>

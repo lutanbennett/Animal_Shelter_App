@@ -77,7 +77,7 @@ export function MaintenanceForm({
   preselectedZoneId?: string | null;
   cancelHref: string;
 }) {
-  const { t, locale } = useI18n();
+  const { t, locale, region } = useI18n();
   // One per action (use-write-form.ts): a kept create id must never reach the update.
   const createWrite = useWriteCall();
   const updateWrite = useWriteCall();
@@ -197,7 +197,7 @@ export function MaintenanceForm({
           { label: f.status, value: maintenanceStatusLabel(t, text("status") ?? "Not Started") },
           { label: f.dueDate, value: due ? formatDate(due, locale) : null },
           { label: f.assignedTo, value: team.length > 0 ? team.join(", ") : null },
-          { label: f.estimatedCost, value: cost ? formatBaht(Number(cost), locale) : null },
+          { label: f.estimatedCost, value: cost ? formatBaht(Number(cost), locale, region.currencyCode) : null },
         ],
       },
     ];

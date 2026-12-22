@@ -70,7 +70,7 @@ const RECENT = 50;
 export default async function DeliveriesPage(props: PageProps<"/deliveries">) {
   const { supabase, perms } = await requirePermission("stock.delivery");
 
-  const { t, locale } = await getT();
+  const { t, locale, region } = await getT();
   const d = t.deliveries;
   const searchParams = await props.searchParams;
   const initialKind: DeliveryKind = searchParams.tab === "diets" ? "diet" : "medication";
@@ -277,7 +277,7 @@ export default async function DeliveriesPage(props: PageProps<"/deliveries">) {
                         formatDateTime(r.received_at, locale),
                         isDescribed ? d.kinds.described : isMed ? d.kinds.medication : d.kinds.diet,
                         supplier ? d.recent.from(supplier) : null,
-                        price == null ? null : price === 0 ? d.recent.donated : formatBahtPrice(price, locale),
+                        price == null ? null : price === 0 ? d.recent.donated : formatBahtPrice(price, locale, region.currencyCode),
                         recorder ? d.recent.by(appUserLabel(recorder)) : null,
                       ]
                         .filter(Boolean)
