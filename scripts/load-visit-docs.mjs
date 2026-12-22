@@ -13,7 +13,7 @@
 //
 // THE PLAN: { "dir": "<folder>", "files": [ {
 //    "file": "name.pdf", "type": "visit-report" | "invoice" | "blood-test" | "other",
-//    "resident": "R-0062", "date": "2026-09-29",
+//    "resident": "R-0062" (or leave out and give "printed_name": the remembered names answer, two animals is a question), "corrected": true (a person chose this animal for printed_name: remembered, insert only), "date": "2026-09-29",
 //    "visit": left out to find the day's one visit, or { "id": "<visit>" } or { "create": { "clinic": "<clinics.id>", "at": "2026-09-29T09:17", "reason": "..." } },
 //    "read": { "model": "...", "text": "<words as read>" } } ] }
 // Only "visit-report" is filed. An "invoice" is for the Bills inbox (scripts/load-bills-inbox.mjs); a "blood-test" is for
@@ -32,6 +32,7 @@ import { scriptShelterId, requireShelter } from "./lib/shelter-env.mjs";
 import { resolveShelterZone, zoneLine } from "./lib/shelter-zone.mjs";
 import { uploadFileName } from "../src/lib/google/drive-names.ts";
 import { nearMatchReason, normaliseName } from "../src/lib/residents/near-names.ts";
+import { resolveRememberedName, shouldLearn } from "../src/lib/residents/learned-names.ts";
 import { alreadyAttachedSql, decideVisit, reportPlanProblems, reportWriteSql, visitsOnDaySql } from "./lib/visit-report-file.mjs";
 
 const { name: envName, rest: argv } = parseEnvArg(process.argv.slice(2));
@@ -96,6 +97,13 @@ function scan() {
   done({ files });
 }
 
+// What resident_names holds (#lrnnm t4): a name a person corrected before. Two animals for one name is a question, a deceased one is offered, marked.
+async function heldNames() {
+  const rows = await query(`select n.printed_name, r.id, r.name, r.resident_code, coalesce(s.is_deceased, false) as is_deceased
+    from resident_names n join residents r on r.id = n.resident_id left join resident_current_state s on s.resident_id = r.id`);
+  return rows.map((x) => ({ printed_name: x.printed_name, resident: { id: x.id, name: x.name, code: x.resident_code, deceased: !!x.is_deceased } }));
+}
+
 async function lookup() {
   await connect();
   const names = values("--name");
@@ -117,8 +125,10 @@ async function lookup() {
     }
     if (why.length) candidates.push({ ...r, matchedBecause: why });
   }
+  const held = await heldNames();
+  const remembered = names.map((n) => ({ name: n, ...resolveRememberedName(n, held) }));
   if (date) for (const c of candidates) c.visitsThatDay = await query(visitsOnDaySql(c.id, date, zone));
-  done({ candidates, clinics: await query("select id, name, name_th from clinics order by name") });
+  done({ remembered, candidates, clinics: await query("select id, name, name_th from clinics order by name") });
 }
 
 async function putOnDrive(resident, date, fileName, path, hash) {
@@ -136,6 +146,7 @@ async function load() {
   const actor = await actorId();
   const configured = scriptShelterId(env, envName);
   const report = [];
+  let heldAll;
   for (const f of plan.files ?? []) {
     const entry = { file: f.file, judgedAs: f.type };
     report.push(entry);
@@ -147,6 +158,14 @@ async function load() {
     const probs = reportPlanProblems({ date: f.date, hash, fileName: f.file, visit: f.visit });
     if (!f.read?.text) probs.push("read.text (every word as read) is required: the document's words are not thrown away.");
     if (probs.length) { entry.result = "refused"; entry.problems = probs; continue; }
+    // No animal given but a printed name: the remembered names answer, and only when they name exactly one living animal.
+    if (!f.resident && f.printed_name) {
+      const got = resolveRememberedName(f.printed_name, heldAll ??= await heldNames());
+      if (got.status === "none") { entry.result = "refused"; entry.problems = [`no resident given and "${f.printed_name}" is not a remembered name`]; continue; }
+      if (got.status === "question") { entry.result = "question"; entry.question = `"${f.printed_name}" is remembered for more than one animal: ${got.candidates.map((c) => `${c.name} (${c.code}${c.deceased ? ", deceased" : ""})`).join(" or ")}. A person must choose.`; continue; }
+      if (got.status === "deceased") { entry.result = "question"; entry.question = `"${f.printed_name}" is remembered as ${got.resident.name} (${got.resident.code}), who is deceased: offered, not applied. A person must decide.`; continue; }
+      f.resident = got.resident.code;
+    }
     const [resident] = await query(`select r.id, r.resident_code, r.name, r.shelter_id, r.drive_folder_id, s.is_deceased
       from residents r left join resident_current_state s on s.resident_id = r.id
       where r.resident_code = ${q(String(f.resident ?? "").toUpperCase())}${configured ? ` and r.shelter_id = ${q(configured)}` : ""}`);
@@ -165,8 +184,13 @@ async function load() {
     const driveId = apply ? await putOnDrive(resident, f.date, fileName, path, hash) : `dev-local:${hash}`;
     const sql = `select set_config('app.actor', ${q(actor)}, true); ${inShelter(resident.shelter_id)}
       ${reportWriteSql({ decision, resident, actor, date: f.date, source: "/load-visit-docs", fileName, driveFileId: driveId, hash, zone, note: `Loaded from "${f.file}".` })}`;
-    const [row] = await query(`begin; ${sql} ${apply ? "commit" : "rollback"};`);
+    // A person's correction teaches the list (insert only; a name already held is left alone). The plan says "corrected": true only when a
+    // person chose this animal for the printed name; the machine's own guess is never saved.
+    const learn = shouldLearn(f.printed_name, resident.name, f.corrected === true);
+    const learnSql = learn ? `insert into resident_names (shelter_id, printed_name, resident_id, source) values (${q(resident.shelter_id)}, ${q(String(f.printed_name).trim())}, ${q(resident.id)}, 'learned') on conflict do nothing;` : "";
+    const [row] = await query(`begin; ${sql} ${learnSql} ${apply ? "commit" : "rollback"};`);
     entry.result = apply ? "filed" : "would file (rehearsed and rolled back)";
+    if (learn) entry.remembered = `"${String(f.printed_name).trim()}" remembered as ${resident.name}${apply ? "" : " (rehearsed, rolled back)"}`;
     entry.visit = decision.action === "create" ? "new visit" : decision.visitId;
     if (apply) Object.assign(entry, { visitId: row?.visit_id, attachmentId: row?.attachment_id });
   }
