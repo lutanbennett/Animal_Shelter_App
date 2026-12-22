@@ -1,70 +1,71 @@
-# Release handover — after 0.59.2
+# Release handover — after 0.59.3
 
-This outranks nothing. `docs/release-procedure.md` is the runbook and `docs/releases/2026-12-22-0-59-2.md` is what actually happened. **This replaces the `0.59.1` edition.**
+> **Before quoting this, check its edition against origin/main:** node scripts/check-handover-fresh.mjs
 
-**All figures measured at `origin/main` = `a44c489a665d`, the deployed SHA.** A dated reading, not a standing fact: re-run each command before quoting it.
+This outranks nothing. `docs/release-procedure.md` is the runbook and `docs/releases/2026-12-22-0-59-3.md` is what actually happened. **This replaces the `0.59.2` edition.**
 
-## 1. THE ONE THING YOU MUST NOT LET THROUGH: A NEW DEFINER FUNCTION LEFT OWNED BY `postgres`
+**All figures measured at `origin/main` = `aaccc17ab`, the deployed SHA.** A dated reading, not a standing fact: re-run each command before quoting it.
 
-**The strict tenancy lint went from `0 flagged` to `1` in this release, and the release manager found it rather than the nightly telling anyone.**
+## 1. THE ONE THING YOU MUST NOT LET THROUGH: A MIGRATION THAT DROPS A COLUMN THE LIVE CODE STILL READS
 
-```
-check-tenancy-catalogue.mjs --strict --tenant-role rls_definer
-FLAG rule 2  function:public.shelter_time_zone  owner=postgres
-1 flagged (0 views, 1 functions, 0 tables missing definer_all), 44 allowed by name, 0 stale
-```
+**Two of this release's five did, and every guard passed.** `0600` dropped `site_content`'s `_th` columns and `facility_map.name_th`; `0601` dropped `suppliers.is_clinic`. The `0.59.2` code live at the time read all three.
 
-`0597` turned `shelter_time_zone()` from an `immutable` constant into a `SECURITY DEFINER` function and left it on `postgres`. **Its two siblings got it right** — `0595` and `0596` each added their own allow-list entry, which is why the count went 42 → 44 — so this is one migration's omission, not a gap in the rule.
+- **`check-release-order.mjs` is the guard for exactly this and it said `ok, both directions checked`.** Its register holds **one entry in each direction** (`0392`, `0426`). Neither of these files was in it, and nothing adds to it automatically. **Read the register, not the verdict.**
+- **`apply-migrations.mjs` DID warn** — eleven `WARNING … declared consumer <file> differs from release 0.59.2` lines — and its own note says it "cannot tell a harmless file from one that must follow its code". **Those warnings were the only thing that knew.** Read them.
+- **The window is structural, not a choice.** `deploy.mjs` refuses a guarded environment whose database is behind (`scripts/deploy.mjs:392`), so the apply cannot follow the deploy.
+- **What to do instead, and it worked:** hold the production apply back until the Pi build can follow it immediately, rather than applying everything up front. Production is served by the **Pi**, and that build is Claude's — **Lutan's Worker command is the headers and the fallback, not what users see.** So the window you control is apply → Pi build, not apply → his press.
+- **Affected while it lasted:** Settings → Website *save*, the clinics pages, the bills visit picker, the facility-map Thai name. The public site and sign-in answered `200` throughout, measured rather than assumed.
 
-- **It is not a leak**: no arguments, one column, `current_shelter_id()` only. It is excess power, not exposure.
-- **A stream is planned for the fix** (`time-zone-function-owner`, migration `0599`). **If you meet it still flagged, it has not merged.**
-- **THE TRAP IN THE FIX, and it is the reason the release did not do it inline:** re-owning makes the function read `shelters` through `definer_all` instead of past RLS, and if that read fails it returns the `Asia/Bangkok` fallback **silently**. Every shelter is `Asia/Bangkok` today, **so a test on a Bangkok shelter passes whether the read works or not.** Any proof must set a different zone inside `begin … rollback` and call it as `authenticated` **and** as `anon` with a shelter header.
-- **What to copy for next time:** a migration that makes a function `SECURITY DEFINER` must, in the same file, either re-own it to `rls_definer` or add its allow-list entry with a reason. The lint runs at release time and the nightly runs at night; neither is in CI, so nothing stops it at the PR.
+## 2. THE PI CANNOT BUILD ON 6 GB OF SWAP ANY MORE, AND 2 GB OF THAT 6 WAS NEVER REAL
 
-## 2. THE RELEASE MANAGER'S OWN MISTAKE, WORTH ONE LINE SO IT IS NOT REPEATED
+**The production build was OOM-killed twice** (`Free swap = 864kB`, `anon-rss:3004400kB`). **`deploy-pi.sh`'s precondition passed both times**: it sums `SwapTotal`, and **2 GB of the Pi's 6 GB is `zram` — compressed RAM, which competes with the build rather than relieving it.** Lutan added a 10 GB `/swapfile3` by hand; the third attempt peaked at 3.4 GB RAM + 2.9 GB swap with **13 GB spare**.
 
-`node scripts/deploy.mjs --env test 2>&1 | tee <log> | tail -0` exited **1** with a **0-byte log**, having built and uploaded **nothing**. `tail -0` exits at once, `tee` dies on the broken pipe, node's write fails. Re-run writing straight to the file, it went through first time.
+- **The Pi now has 15 GB and both files are in `/etc/fstab`**, so this will not recur on this box. **`scripts/pi/setup.sh` still creates 4 GB** and the precondition still accepts 6 GB, so a rebuilt or second Pi lands straight back in it. Filed as **`#pimem`** t1/t2.
+- **Do not reach for the `FORCE` flag.** The precondition knows the build needs ~6 GB; overriding it produces the same kill with less information.
+- **A failed build is not as harmless as its banner says.** "`.next` was never touched" is true; **`node_modules` is not** — `npm ci` runs first (line 210), so from then on the old service can satisfy only requires it had already resolved. UAT's live service answered `500` mid-build (`Cannot find module … app-page-turbo.runtime.prod.js`) and cleared at the restart. **Production showed zero such lines** across 20:25–21:05 — the effect is route-dependent, so do not assume either way: `journalctl -u lanna-care | grep "Cannot find module"`.
 
-The runbook already forbids piping a deploy through `tail` — for the *other* reason, that `tail` discards the head of the log. **This is a second way to get it wrong and it fails harder:** the known fault loses information, this one loses the command and reports a failure that never happened. **`> <log> 2>&1` is the safe form.**
+## 3. THE PI STOPPED UNCLEANLY MID-RELEASE AND NOTHING COULD SAY WHY
 
-## 3. GAPS IN TEST — HE HAS NOW ASKED FOR THESE BY NAME THREE RELEASES RUNNING
+**Journal ends mid-sentence at 20:50:25, no shutdown sequence, back 68 seconds later. Lutan confirmed he had not touched it.** Ruled out: the systemd watchdog (default, off) and heat (59–63 °C, nothing throttled). **Could not be read:** undervoltage flags reset at boot, and **neither `nvme-cli` nor `smartmontools` is installed**, so the NVMe's own error and unsafe-shutdown counters — the one record that survives a hard stop — were never kept. Two candidates, unseparated: a power sag under full build load (the UPS protects against an outage, not a sag, and it has carried this box through 38- and 59-minute cuts), or a storage fault that took the root filesystem out from under the kernel. **`#pimem` t3 installs the diagnostics; it is Lutan's, it needs `apt`.** If it happens again before then, you will have exactly as little to go on.
 
-*"not down gaps in test"* (`0.59.2`), *"take note of gaps in test"* (`0.59.1` and `0.59.0`). **Treat it as a standing expectation.** Count the `pending:` manual lines in the range and list them by what each waits for.
+## 4. THE SHELTER'S WEBSITE IS OFF, AND ONE OF THIS RELEASE'S NOTES DESCRIBES IT
 
-For `0.59.2`: **7 of 21 plans**, none a failure. **Four of the six feature rows are "somebody must look at this screen", and three of those screens this release changed.** The seventh is `record-0-59-1` — so **the manual gap is now two releases deep, not one**, and that compounding is the thing to say out loud rather than re-listing names.
+Signed out on production, **only `/` and `/api/*` answer**; `/adopt`, `/donate`, `/foster`, `/volunteer`, `/our-work` and even `/manifest.webmanifest` redirect to `/login`. The manifest is what rules out a pages fault: the deployment's `PUBLIC_SITE` is **`open`**, so the gate is **the Lanna shelter's own Website setting**. The release's second note promises the public an animal media page **nobody outside the shelter can reach today**. **Not established: whether this predates the release** — nothing in range touches the gate, and `0.59.2` shipped an `/adopt` note the same day unremarked, but that is an inference. **A question for Lutan.** It also makes the smoke test's whole *Signed out* section vacuous; record it `n/a`, do not tick it.
 
-## 4. THE VERSION-NUMBER TRAP FIRED AGAIN AND THE RUNBOOK HANDLED IT AGAIN
+## 5. READ THE EXIT CODE OF THE THING YOU RAN — THREE TIMES THIS RELEASE IT WAS SOMETHING ELSE'S
 
-*"lets do a minor release, no email"*. In his usage *minor* is the middle-number bump, which here is the bump that **mails**. **The runbook's rule settles it and still needs no change: ask about the email, derive the version and the flag from that answer.** `major: false`, `0.59.2`, and fifteen previous releases agree with the shape. **Do not put the two words back to him as options.**
+- `… | tail -10; echo exit=$?` reports **`tail`'s** status. `check-test-plan.mjs` also prints a reassuring closing line regardless of findings, so a genuine exit 1 read as a pass and the cut PR went red for a missing colon in `n/a: <reason>`.
+- `ssh … > file; echo "exit=$?"` reports **the redirect's** status, so a Pi build the kernel had killed reported 0. **Put `echo "SSH_REPORTED_EXIT=$?"` inside the remote shell.**
+- A third on the test purge, caught at once because the first two had been.
 
-## 5. MAIL WAS AGAIN EXERCISED ONLY IN THE NEGATIVE — FOUR RELEASES NOW
+**The habit, not the three instances:** redirect to a file and read the file, and never let a pipe stand between you and a status you are about to quote.
 
-Nothing has mailed since `0.59.0` (2026-12-19). The subject-and-sender check (production mail must say `[Production]`, sender must not say *UAT*) therefore has **no new reading** for the third release running. Not a regression; a gap in the evidence that closes the moment a major release follows.
+## 6. GAPS IN TEST — HE HAS NOW ASKED FOR THESE BY NAME FOUR RELEASES RUNNING
 
-**What was proved, and is worth copying:** the absence was asserted from **five** independent places rather than inferred from the flag — `majorReleasesSince("0.59.1")` is `[]`; `--plan` said *not a mailing release* on all three; each of the three deploys said *so no email*; and **no `release mail for …` line in any of the five logs**, which is the positive absence rather than a deduction.
+**8 of 26 plans `pending:` on manual verification**, none a `Result: fail`: `deceased-visit-lock`, `drop-th-columns`, `labels-readers-rest`, `learned-names-animals`, `project-folder-dates`, `record-0-59-2`, `slip-warning-opens-the-bill`, `uat-drive-placeholder-unique`. **One of the eight is the previous release's own record, so the manual gap is two releases deep.** **Press `drop-th-columns` first:** it is the plan for the migration that dropped columns on production, and its own check is the save that broke during the window in §1.
 
-## 6. WHAT WAS UNUSUAL THIS TIME AND MAY NOT BE NEXT TIME
+## 7. WHAT WENT RIGHT AND SHOULD NOT BE RE-DERIVED
 
-- **Production was the only database behind.** Test and UAT both read `599 applied, 0 pending` *before* the cut, so only production needed the six. **Read `--status` on all three rather than assuming production is the one that lags** — that assumption has been right for twenty releases and was wrong about test and UAT here.
-- **The dry-run was clean on every file.** No `FAILED`-that-is-really-a-dependency-artefact to read past, for the first time in several releases. **Do not conclude the artefact is gone** — it appears whenever one pending file depends on another, and this range simply had none.
-- **Nothing in the range was one-way or destructive**, so "rollback available" was true of the code *and* the schema. That is unusual; most releases have at least one file that is not.
+- **`0599` closed the previous edition's §1** — `shelter_time_zone()` is re-owned, and the strict lint reads **`0 flagged (0 views, 0 functions, 0 tables missing definer_all), 44 allowed by name, 0 stale`** on production *and* UAT, re-measured rather than inherited.
+- **`check-deferred-notes.mjs`: none carried, third consecutive cut.** `check-test-plan --finished`: nothing half-written, first time in two releases.
+- **A production backup was confirmed in both Drive and R2 before any schema change** (17 h old). Worth keeping as a habit whenever a file drops anything.
+- **Before-picture of the table a migration rewrites** (procedure §5) was taken for `0601`. It also surfaced §8 below.
+- **Both purges exit 0**, production across two zones and five hosts; test and UAT share a zone, so **one test purge covers both** — do not look for a separate UAT purge.
 
-## 7. THE OLDEST GAPS, EACH RE-TESTED RATHER THAN RE-COPIED
+## 8. THE OLDEST GAPS, EACH RE-TESTED RATHER THAN RE-COPIED
 
-- **The `0.51.0` System status tiles are still unseen on production — TWENTY-FIRST release.** Nothing in this range touches `src/app/admin/status/`.
-- **Nothing behind sign-in checked by a person in `0.58.0`, `0.59.0`, `0.59.1` or `0.59.2`** — four releases stacked. This one adds uploader names on Files and Uploads not yet filed, remembered slip names, the email-body reader on two inboxes, and the tap pages' EN / ไทย button.
-- **The two auth-mail Worker secrets are still absent** (`#nodep` step 2). Still deliberately not folded into a release: step 1 would change the one command he has run for twenty-one releases into one that also pushes secrets, unannounced. **His call, with notice** — unchanged, and not a thing to quietly do.
-- **Dev reads `EDITED AFTER APPLY` on 8 files** (`0567`, `0571`, `0573`, `0574`, `0583`, `0586`, `0588`, `0598`); production and UAT are clean on checksums. `#mdryr` t5 names seven; `0598` is new. **No backlog item was written for the newcomer — that is his to approve.**
-- **`advisories.yml` has been red for TWO MONTHS, and it is now read: the last green run was 2026-10-23, about 58 runs ago.** Earlier handovers said "since 2026-12-10/12", which was how far back someone had looked, not when it started.
-  - **Cause:** the nightly runs `npm run audit:prod` (fails on *any* high) while CI's PR job runs `npm run audit:register` (fails only on an *unregistered* high). The workflow's comment still claims they run the same command; that stopped being true on **2026-10-28** when #1055 moved the PR job onto the register, and the nightly was never moved across.
-  - **Nothing new is in it:** the whole red is `GHSA-5j98-mcp5-4vw2` (`glob`, high, registered, assessed unreachable) plus three moderates npm groups beneath it. The advisory does apply to a real copy — `@node-minify/core` pulls glob **10.3.3**, inside `>=10.2.0 <10.5.0` — so the register is not covering a phantom.
-  - **READ A SEVERITY FROM THE JSON, NEVER FROM THE GROUPED HEADING.** `npm audit`'s text output prints one `Severity: high` line for the **package** and lists every advisory under it. This release manager first reported "four high glob advisories" from that heading and was wrong; the JSON gives each advisory its own severity, and `audit-register.mjs` reads the JSON.
-  - **What it costs:** the nightly now fires identically whether or not anything new appeared, so a new high advisory is indistinguishable from the standing red — the `test-plan` failure mode in `CLAUDE.md`, on the one notification that reaches a human with no PR. **Not changed here:** `CLAUDE.md` forbids editing `advisories.yml` to make a red go away, so pointing it at `audit:register` needs Lutan's yes and a decision file. The three options, none taken: move the nightly onto `audit:register`; add an `overrides` entry past the advisory as `0.28.x` did for `sharp`; or accept the noise.
+- **`supplier-fk-flag` is red on production, for the second time with a different key.** Now `supplier_payees` (`0573`); `0.58.0` recorded the same shape for `held_files.supplier_id`, since added to the list. Not a hole — a list entry a stream did not add. **Named, not fixed.**
+- **The `0.51.0` System status tiles are still unseen on production — TWENTY-SECOND release.** Nothing in this range touches `src/app/admin/status/`.
+- **Nothing behind sign-in checked by a person in `0.58.0` through `0.59.3`** — five releases stacked.
+- **The two auth-mail Worker secrets are still absent** (`#nodep` step 2). **His call, with notice** — unchanged, not a thing to quietly do.
+- **`advisories.yml` red since 2026-10-23.** Cause unchanged: the nightly runs `audit:prod` (fails on any high) while the PR job runs `audit:register` (fails only on an *unregistered* high), since #1055 on 2026-10-28. The whole red is `GHSA-5j98-mcp5-4vw2` (`glob`, registered, unreachable). **`CLAUDE.md` forbids editing `advisories.yml` to make a red go away**, so moving the nightly onto the register needs Lutan's yes and a decision file.
+- **Read severity from the JSON, never from the grouped heading** — the previous edition's lesson, which held on first contact this time: **one high and six moderate**, where the text says "4 moderate, 4 high" by counting packages.
 
-## 8. WHAT IS STILL SETTLED — DO NOT RE-DERIVE IT
+## 9. WHAT IS STILL SETTLED — DO NOT RE-DERIVE IT
 
-- `test-plan` is **advisory, permanently**; `audit` showing `skipped` on a PR with no `package.json` change **is not a pass**; every PR merges on green **on your own head commit, read with `--json headSha`**; a red check is never merged past.
-- **The `cooperjaidee.org` purge needs no hand step** — `0.59.2` is the fourth consecutive exit 0, and it also purged `tg.cooperjaidee.org`.
-- **`check-deployed-hosts.mjs` reporting production sign-ups as OFF and exiting 0 is CORRECT**, and the runbook's prose is what is wrong: the script fails when they are *allowed*. **Third consecutive release to record it.** Fix the prose or stop recording it; do not "fix" the script.
-- **The post-build `checkout still the one cleared` line is absent from the TEST deploy on purpose** — test is the unguarded environment, as `check-release-guards.mjs` says in as many words. It is present on UAT and production. **That is not a missing step**, and this edition records it because the release manager went looking.
-- **`main` holding still through a whole release is the cheap outcome, not evidence of anything.** Seventh release running. Read it (`git status -sb` before the production `--plan`, plus each build's own re-check line); do not inherit this line either.
+- `test-plan` is **advisory, permanently**; `audit` showing `skipped` **is not a pass**; every PR merges on green **on your own head commit, read with `--json headSha`**; a red check is never merged past.
+- **The version/email trap:** ask about the **email**, derive the version and `major` from the answer. Fourth release running on *"minor, no email"*; `cut-release.mjs --verify` asserts the pair (`majorReleasesSince` empty, with a control that still finds `0.59.0`).
+- **Mail exercised only in the negative — five releases now.** Nothing has sent a real release mail since `0.59.0`.
+- **`check-deployed-hosts.mjs` reporting production sign-ups OFF and exiting 0 is CORRECT**; the runbook's prose is wrong. **Fourth consecutive release recording it.** Fix the prose or stop recording it; do not "fix" the script.
+- **`main` holding still through a whole release is the cheap outcome, not evidence of anything.** Eighth release running.
+- **Two touches were asked of Lutan this time, not one** — the production deploy, and adding swap to the Pi. The target is one answer and one command; the second was a fault, and it is `#pimem`.
