@@ -29,9 +29,10 @@ import { join, extname } from "node:path";
 import { loadEnv, parseEnvArg, projectRef as refOf } from "./lib/env.mjs";
 import { wrongDatabase } from "./lib/target-db.mjs";
 import { scriptShelterId, requireShelter } from "./lib/shelter-env.mjs";
+import { resolveShelterZone, zoneLine } from "./lib/shelter-zone.mjs";
 import { uploadFileName } from "../src/lib/google/drive-names.ts";
 import { nearMatchReason, normaliseName } from "../src/lib/residents/near-names.ts";
-import { alreadyAttachedSql, decideVisit, reportPlanProblems, reportWriteSql, visitsOnDaySql, SHELTER_TZ } from "./lib/visit-report-file.mjs";
+import { alreadyAttachedSql, decideVisit, reportPlanProblems, reportWriteSql, visitsOnDaySql } from "./lib/visit-report-file.mjs";
 
 const { name: envName, rest: argv } = parseEnvArg(process.argv.slice(2));
 const command = argv[0];
@@ -49,12 +50,12 @@ class Refusal extends Error {
 const fail = (m, code = 1) => {
   throw new Refusal(m, code);
 };
-const done = (r) => console.log(JSON.stringify({ ok: true, env: envName, applied: apply, ...r }, null, 2));
+const done = (r) => console.log(JSON.stringify({ ok: true, env: envName, applied: apply, timeZone: zone, ...r }, null, 2));
 const q = (v) => (v === null || v === undefined ? "null" : `'${String(v).replace(/'/g, "''")}'`);
 const sha = (p) => createHash("sha256").update(readFileSync(p)).digest("hex");
 const MIME = { ".pdf": "application/pdf", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".heic": "image/heic" };
 
-let env, projectRef;
+let env, projectRef, zone = "Asia/Bangkok"; // set in connect() from the shelter
 async function connect() {
   env = loadEnv(envName);
   const wrong = wrongDatabase(envName, env.NEXT_PUBLIC_SUPABASE_URL);
@@ -62,6 +63,9 @@ async function connect() {
   if (!env.SUPABASE_ACCESS_TOKEN) fail("SUPABASE_ACCESS_TOKEN is required.", 2);
   await requireShelter(env, envName);
   projectRef = refOf(env);
+  const z = await resolveShelterZone({ argv, query, shelterId: scriptShelterId(env, envName) });
+  zone = z.zone;
+  console.error(zoneLine(z));
 }
 async function query(statement) {
   const res = await fetch(`https://api.supabase.com/v1/projects/${projectRef}/database/query`, {
@@ -113,7 +117,7 @@ async function lookup() {
     }
     if (why.length) candidates.push({ ...r, matchedBecause: why });
   }
-  if (date) for (const c of candidates) c.visitsThatDay = await query(visitsOnDaySql(c.id, date));
+  if (date) for (const c of candidates) c.visitsThatDay = await query(visitsOnDaySql(c.id, date, zone));
   done({ candidates, clinics: await query("select id, name, name_th from clinics order by name") });
 }
 
@@ -149,7 +153,7 @@ async function load() {
     if (!resident) { entry.result = "refused"; entry.problems = [`no resident ${f.resident}`]; continue; }
     if (resident.is_deceased) { entry.result = "question"; entry.question = `${resident.name} is recorded as deceased (record locked): a person must decide.`; continue; }
     const [already] = await query(alreadyAttachedSql(resident.id, hash));
-    const existing = await query(visitsOnDaySql(resident.id, f.date));
+    const existing = await query(visitsOnDaySql(resident.id, f.date, zone));
     const decision = decideVisit({ existing, already, visit: f.visit });
     entry.resident = `${resident.name} (${resident.resident_code})`;
     entry.date = f.date;
@@ -160,7 +164,7 @@ async function load() {
     const fileName = uploadFileName({ type: "Doctor report", originalName: f.file, date: f.date });
     const driveId = apply ? await putOnDrive(resident, f.date, fileName, path, hash) : `dev-local:${hash}`;
     const sql = `select set_config('app.actor', ${q(actor)}, true); ${inShelter(resident.shelter_id)}
-      ${reportWriteSql({ decision, resident, actor, date: f.date, source: "/load-visit-docs", fileName, driveFileId: driveId, hash, note: `Loaded from "${f.file}".` })}`;
+      ${reportWriteSql({ decision, resident, actor, date: f.date, source: "/load-visit-docs", fileName, driveFileId: driveId, hash, zone, note: `Loaded from "${f.file}".` })}`;
     const [row] = await query(`begin; ${sql} ${apply ? "commit" : "rollback"};`);
     entry.result = apply ? "filed" : "would file (rehearsed and rolled back)";
     entry.visit = decision.action === "create" ? "new visit" : decision.visitId;

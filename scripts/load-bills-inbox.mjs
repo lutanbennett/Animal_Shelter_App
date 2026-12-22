@@ -23,9 +23,9 @@
 import { loadEnv, parseEnvArg, projectRef as refOf } from "./lib/env.mjs";
 import { wrongDatabase } from "./lib/target-db.mjs";
 import { scriptShelterId, requireShelter } from "./lib/shelter-env.mjs";
+import { resolveShelterZone, zoneLine } from "./lib/shelter-zone.mjs";
 
 const FOLDER_MIME = "application/vnd.google-apps.folder";
-const SHELTER_TZ = "Asia/Bangkok";
 const ACCEPTED = new Set(["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif", "application/pdf"]); // = ALLOWED_MIME_TYPES in src/lib/bills/upload.ts
 const BATCH = 100;
 
@@ -76,6 +76,9 @@ async function query(statement) {
   return text ? JSON.parse(text) : [];
 }
 const q = (v) => (v === null || v === undefined ? "null" : `'${String(v).replace(/'/g, "''")}'`);
+const shelterZone = await resolveShelterZone({ argv, query, shelterId: scriptShelterId(env, envName) });
+const SHELTER_TZ = shelterZone.zone; // the shelter's own setting; --time-zone overrides; Bangkok only as the stated fallback
+console.error(zoneLine(shelterZone));
 /** Every shelter_id column defaults to current_shelter_id(), which reads this header; the Management API sends none. */
 const inShelter = (id) => `select set_config('request.headers', json_build_object('x-shelter-id', ${q(id)})::text, true);`;
 
@@ -188,6 +191,7 @@ async function main() {
         ok: true,
         env: envName,
         applied: apply,
+        timeZone: SHELTER_TZ,
         folder,
         found: all.length,
         images: images.length,

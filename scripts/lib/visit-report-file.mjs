@@ -12,8 +12,8 @@
 
 const q = (v) => (v === null || v === undefined ? "null" : `'${String(v).replace(/'/g, "''")}'`);
 
+// The FALLBACK only: callers pass the shelter's own zone (scripts/lib/shelter-zone.mjs, #regst t9). src/ callers still get this.
 export const SHELTER_TZ = "Asia/Bangkok";
-export const SHELTER_OFFSET = "+07:00";
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -39,11 +39,11 @@ export const alreadyAttachedSql = (residentId, hash) => `
     and a.caption like ${q(`%${hashMarker(hash)}%`)} limit 1`;
 
 /** SQL listing the non-archived visits on that shelter-local day, for find-or-create. */
-export const visitsOnDaySql = (residentId, date) => `
-  select v.id, c.name as clinic, v.reason, to_char(v.appointment_date at time zone '${SHELTER_TZ}', 'HH24:MI') as at
+export const visitsOnDaySql = (residentId, date, zone = SHELTER_TZ) => `
+  select v.id, c.name as clinic, v.reason, to_char(v.appointment_date at time zone ${q(zone)}, 'HH24:MI') as at
   from clinic_visits v left join clinics c on c.id = v.clinic_id
   where v.resident_id = ${q(residentId)} and v.archived_at is null
-    and (v.appointment_date at time zone '${SHELTER_TZ}')::date = ${q(date)}
+    and (v.appointment_date at time zone ${q(zone)})::date = ${q(date)}
   order by v.appointment_date`;
 
 /**
@@ -67,13 +67,13 @@ export function decideVisit({ existing, already, visit }) {
  * The write, as one SQL string for the caller to wrap in begin…commit/rollback. The caller has already set app.actor and the
  * shelter header. `decision` is decideVisit()'s answer with action attach|create.
  */
-export function reportWriteSql({ decision, resident, actor, date, source, fileName, driveFileId, hash, note }) {
+export function reportWriteSql({ decision, resident, actor, date, source, fileName, driveFileId, hash, note, zone = SHELTER_TZ }) {
   const caption = `${note ? `${note} ` : ""}${hashMarker(hash)}`.trim();
   const visitCte =
     decision.action === "attach"
       ? `select ${q(decision.visitId)}::uuid as id`
       : `insert into clinic_visits (resident_id, clinic_id, appointment_date, reason, notes, status, created_by)
-         values (${q(resident.id)}, ${q(decision.create.clinic)}, ${q(`${decision.create.at}:00${SHELTER_OFFSET}`)}::timestamptz,
+         values (${q(resident.id)}, ${q(decision.create.clinic)}, (${q(`${decision.create.at}:00`)}::timestamp at time zone ${q(zone)}),
                  ${q(decision.create.reason || "Vet visit")}, ${q(`Added by ${source} from the document "${fileName}".`)}, 'completed', ${q(actor)})
          returning id`;
   return `

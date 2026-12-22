@@ -89,6 +89,7 @@ import { MEDICAL_FOLDER, RESIDENTS_FOLDER } from "../src/lib/google/drive-folder
 import { uploadFileName } from "../src/lib/google/drive-names.ts";
 import { comparableRead, flattenFields, readProblems, visitChoice } from "./lib/lab-report-read.mjs";
 import { scriptShelterId, requireShelter } from "./lib/shelter-env.mjs";
+import { resolveShelterZone, zoneLine } from "./lib/shelter-zone.mjs";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { ORDERED_PREFIX, matchBillTests, reportTestsSql } from "./lib/bills-bloodtests.mjs";
@@ -100,8 +101,6 @@ export const FOLDERS = {
   loaded: "1_1F3vebTZ6bp9u9GNvEpbmtD6J0pRzwD",
   noMatch: "1isyTC7XDIdf0s9xtaRKDUWLeFGitl-qw",
 };
-const SHELTER_TZ = "Asia/Bangkok";
-const SHELTER_OFFSET = "+07:00";
 const FOLDER_MIME = "application/vnd.google-apps.folder";
 // Gitignored (.local/): lab reports name residents and the repo is public.
 const STAGING = fileURLToPath(new URL("../.local/blood-work-inbox/", import.meta.url));
@@ -129,7 +128,7 @@ function stop(message, code) {
   process.exit(code);
 }
 function done(result) {
-  console.log(JSON.stringify({ ok: true, env: envName, applied: apply, ...result }, null, 2));
+  console.log(JSON.stringify({ ok: true, env: envName, applied: apply, timeZone: SHELTER_TZ, ...result }, null, 2));
 }
 
 // ---------------------------------------------------------------------------
@@ -166,6 +165,9 @@ async function query(statement) {
 }
 
 const q = (v) => (v === null || v === undefined ? "null" : `'${String(v).replace(/'/g, "''")}'`);
+const shelterZone = await resolveShelterZone({ argv, query, shelterId: scriptShelterId(env, envName) });
+const SHELTER_TZ = shelterZone.zone; // the shelter's own setting; --time-zone overrides; Bangkok only as the stated fallback
+console.error(zoneLine(shelterZone));
 /** Every shelter_id column defaults to current_shelter_id(), which reads this header; the Management API sends none. */
 const inShelter = (id) => `select set_config('request.headers', json_build_object('x-shelter-id', ${q(id)})::text, true);`;
 
@@ -456,7 +458,7 @@ async function load() {
     const day = at.slice(0, 10);
     if (day !== date && day !== from) fail(`visit.create.at is on ${day}, not ${date} or the day before.`);
     visitSql = `insert into clinic_visits (resident_id, clinic_id, appointment_date, reason, notes, status, created_by)
-      values (${q(resident.id)}, ${q(c.id)}, ${q(`${at}:00${SHELTER_OFFSET}`)}::timestamptz, ${q(reason || "Blood test")},
+      values (${q(resident.id)}, ${q(c.id)}, (${q(`${at}:00`)}::timestamp at time zone ${q(SHELTER_TZ)}), ${q(reason || "Blood test")},
               ${q(`Added by /upload-blood-work from the lab report "${file.name}".`)}, 'completed', ${q(actor)})
       returning id`;
     visitSummary = { created: true, clinic: c.name, at };
