@@ -76,14 +76,22 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
-  { text: "Remembered names now has an Animal names tab. When a person corrects which animal a vet document belongs to, the name on the document is remembered, so the next document with that name is matched. Two animals with one name are always asked about, and a deceased animal is offered but never applied on its own.", cards: ["residents"] },
-  "An animal's page on the website now shows its cover photo and a link to a separate page with all its photos and videos, so the page loads fast and videos only download when played.",
-  { text: "Adding a bill now has its own page (Add a bill), and the Bills list is just the list, with an Add a bill button at the top.", cards: ["correct_bills"] },
-  { text: "Settings now has a Pinned section and a Recently used section at the top: pin the cards you open most, and the last five pages you visited are one tap away.", admin: true },
 ];
 
 /** Newest first. */
 export const releases: Release[] = [
+  {
+    version: "0.59.3",
+    date: "2026-12-22",
+    title: "Animal names remembered, a media page for each animal, pinned settings",
+    major: false,
+    notes: [
+      { text: "Remembered names now has an Animal names tab. When a person corrects which animal a vet document belongs to, the name on the document is remembered, so the next document with that name is matched. Two animals with one name are always asked about, and a deceased animal is offered but never applied on its own.", cards: ["residents"] },
+      "An animal's page on the website now shows its cover photo and a link to a separate page with all its photos and videos, so the page loads fast and videos only download when played.",
+      { text: "Adding a bill now has its own page (Add a bill), and the Bills list is just the list, with an Add a bill button at the top.", cards: ["correct_bills"] },
+      { text: "Settings now has a Pinned section and a Recently used section at the top: pin the cards you open most, and the last five pages you visited are one tap away.", admin: true },
+    ],
+  },
   {
     version: "0.59.2",
     date: "2026-12-22",
