@@ -475,7 +475,7 @@ function Column({
   onDrop: (jobId: string) => void;
   locale: "en" | "th";
 }) {
-  const { t } = useI18n();
+  const { t, region } = useI18n();
   const [over, setOver] = useState(false);
   const tone = STATUS_TONE[status];
   const estimated = jobs.reduce((sum, job) => sum + (job.estimated_cost ?? 0), 0);
@@ -508,7 +508,7 @@ function Column({
         </h2>
         {estimated > 0 && (
           <span className="pl-4.5 text-xs text-muted">
-            {t.maintenance.estimatedTotal(formatBaht(estimated, locale))}
+            {t.maintenance.estimatedTotal(formatBaht(estimated, locale, region.currencyCode))}
           </span>
         )}
       </header>
@@ -539,7 +539,7 @@ function JobCard({
   /** Phone list with every open status mixed: say which this one is. */
   showStatus?: boolean;
 }) {
-  const { t } = useI18n();
+  const { t, region } = useI18n();
   const due = dueState(job.due_date, job.status);
   const photos = job.attachments.length;
 
@@ -587,7 +587,7 @@ function JobCard({
             {formatDate(job.due_date, locale)}
           </span>
         )}
-        {job.estimated_cost != null && <span>{formatBaht(job.estimated_cost, locale)}</span>}
+        {job.estimated_cost != null && <span>{formatBaht(job.estimated_cost, locale, region.currencyCode)}</span>}
         {job.assignees.length > 0 && (
           <span
             className="flex items-center gap-1"

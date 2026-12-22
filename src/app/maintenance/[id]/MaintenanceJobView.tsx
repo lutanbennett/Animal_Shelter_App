@@ -91,7 +91,7 @@ export function MaintenanceJobView({
   /** The job's title and description rows in `translations` (0057). */
   translations: TranslationRow[];
 }) {
-  const { t, locale } = useI18n();
+  const { t, locale, region } = useI18n();
   const deleteJobWrite = useWriteCall();
   const statusWrite = useWriteCall();
   const deleteFileWrite = useWriteCall();
@@ -352,14 +352,14 @@ export function MaintenanceJobView({
             <div className="flex flex-col">
               <dt className="text-xs text-muted">{d.estimated}</dt>
               <dd className="font-medium text-foreground">
-                {job.estimated_cost != null ? formatBaht(job.estimated_cost, locale) : d.notSet}
+                {job.estimated_cost != null ? formatBaht(job.estimated_cost, locale, region.currencyCode) : d.notSet}
               </dd>
             </div>
             <div className="flex flex-col">
               <dt className="text-xs text-muted">{d.actual}</dt>
               <dd className="font-medium text-foreground">
                 {(cost?.actual ?? job.actual_cost) != null
-                  ? formatBaht((cost?.actual ?? job.actual_cost) as number, locale)
+                  ? formatBaht((cost?.actual ?? job.actual_cost) as number, locale, region.currencyCode)
                   : d.notSet}
               </dd>
             </div>

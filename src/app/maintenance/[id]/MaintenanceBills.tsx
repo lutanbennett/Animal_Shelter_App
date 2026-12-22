@@ -51,7 +51,7 @@ export function MaintenanceBills({
   const storage = usePhotoStorage();
   // Someone who may enter a bill is not offered the slower way.
   const recordsOnly = canRecordBill && !canEnterBill;
-  const { t, locale } = useI18n();
+  const { t, locale, region } = useI18n();
   const addWrite = useWriteCall();
   const cardWrite = useWriteCall();
   const b = t.maintenance.bills;
@@ -245,7 +245,7 @@ export function MaintenanceBills({
           <p className="font-medium text-foreground">{b.waiting(cards.length)}</p>
           {cards.map((c) => (
             <span key={c.id} className="text-xs text-muted">
-              {[c.amount == null ? null : formatBahtExact(c.amount, locale), c.note, c.noPhoto ? t.bills.page.photoDidNotStore : null].filter(Boolean).join(" · ")}
+              {[c.amount == null ? null : formatBahtExact(c.amount, locale, region.currencyCode), c.note, c.noPhoto ? t.bills.page.photoDidNotStore : null].filter(Boolean).join(" · ")}
             </span>
           ))}
           <Link href="/bills" className="inline-flex min-h-11 items-center font-medium text-primary hover:underline">
@@ -260,7 +260,7 @@ export function MaintenanceBills({
       ) : (
         <ul className="flex flex-col gap-3">
           {bills.map((bill) => {
-            const money = bill.amount == null ? t.bills.entry.notPriced : formatBahtExact(bill.amount, locale);
+            const money = bill.amount == null ? t.bills.entry.notPriced : formatBahtExact(bill.amount, locale, region.currencyCode);
             const dated = billDateText({ bill_date: bill.date, bill_period: bill.period, date_precision: bill.precision }, locale, t.bills.page.dateUnreadable);
             return (
               <li key={bill.id} className="flex flex-col gap-2 rounded-lg border border-border bg-surface p-3">
@@ -295,17 +295,17 @@ export function MaintenanceBills({
 
 /** Which number is the job's actual cost, and why; both are shown when both exist. */
 export function CostSummary({ cost }: { cost: JobCost }) {
-  const { t, locale } = useI18n();
+  const { t, locale, region } = useI18n();
   const b = t.maintenance.bills;
   if (cost.billCount === 0) return null;
   return (
     <div className="flex flex-col gap-1 rounded-lg border border-border bg-surface p-3 text-sm" role="status">
       <p className="font-medium text-foreground">
-        {b.total(formatBahtExact(cost.billsTotal, locale), cost.billCount)}
+        {b.total(formatBahtExact(cost.billsTotal, locale, region.currencyCode), cost.billCount)}
       </p>
       <p className="text-xs text-muted">{b.usedBills}</p>
       {cost.typedActual != null && (
-        <p className="text-xs text-muted">{b.typedNotUsed(formatBahtExact(cost.typedActual, locale))}</p>
+        <p className="text-xs text-muted">{b.typedNotUsed(formatBahtExact(cost.typedActual, locale, region.currencyCode))}</p>
       )}
     </div>
   );

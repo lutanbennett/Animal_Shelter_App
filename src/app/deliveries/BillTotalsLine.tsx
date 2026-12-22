@@ -9,10 +9,10 @@ import type { BillTotals } from "@/lib/management/delivery-money";
  * never refuses: a shop's arithmetic, a discount or a delivery charge can be why it does not add up.
  */
 export function BillTotalsLine({ totals }: { totals: BillTotals | null }) {
-  const { t, locale } = useI18n();
+  const { t, locale, region } = useI18n();
   const b = t.deliveries.bill;
   if (!totals) return null;
-  const baht = (n: number) => formatBahtExact(n, locale);
+  const baht = (n: number) => formatBahtExact(n, locale, region.currencyCode);
   const parts: string[] = [b.items(totals.lines)];
   if (totals.amount != null) parts.push(b.amount(baht(totals.amount)));
   if (totals.linesCost != null) parts.push(b.added(baht(totals.linesCost)));

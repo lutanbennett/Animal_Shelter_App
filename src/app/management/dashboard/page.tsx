@@ -71,7 +71,7 @@ export default async function ManagementDashboardPage(
     return route && canOpen(perms, route) ? href : undefined;
   };
   const searchParams = await props.searchParams;
-  const { t, locale } = await getT();
+  const { t, locale, region } = await getT();
   const d = t.management.dashboard;
 
   const now = new Date();
@@ -304,7 +304,7 @@ export default async function ManagementDashboardPage(
       title: d.month.clinicSpend,
       hint: d.month.clinicSpendHint,
       icon: Coins,
-      count: formatBaht(spent, locale),
+      count: formatBaht(spent, locale, region.currencyCode),
       detail:
         invoiced + notInvoiced > 0 ? d.month.clinicSpendDetail(invoiced, notInvoiced) : d.month.none,
     },
