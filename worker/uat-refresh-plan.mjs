@@ -19,7 +19,8 @@
 //
 //   driveIds  columns holding a Google Drive file or folder id. Production's ids name files UAT's Drive does not hold, so they are blanked on
 //            the way in (Lutan chose this 2026-12-18, #uatrf t4 option b): a missing picture is honest, a broken link is not. NULL where the
-//            column allows it; driveNotNull names the ones that cannot be empty, which get DRIVE_PLACEHOLDER, an id that matches no file.
+//            column allows it; driveNotNull names the ones that cannot be empty, which get drivePlaceholder(entry, row) -- the
+//            DRIVE_PLACEHOLDER stem plus the row's key, so a UNIQUE Drive id column does not collide -- an id that matches no file.
 //
 // NOT_COPIED: production's own records, secrets and logins, and UAT's own. UAT's rows in them are KEPT. Where `repoint` names
 // a column, UAT's rows are moved from UAT's old shelter to the copied shelter with the SAME key during the shelter swap (UAT's

@@ -31,7 +31,11 @@ export const UAT_REFRESH_CRON = "7,22,37,52 * * * *";
 export const PAGE_ROWS = 250;
 export const PHONE_PLACEHOLDER = "+66 000 000 000";
 export const TEXT_PLACEHOLDER = "[scrubbed]";
-/** What a Drive id column that cannot be empty holds in UAT: an id that matches no file, so the picture is missing, not wrong. */
+/**
+ * The stem of what a Drive id column that cannot be empty holds in UAT: an id that matches no file, so the picture is
+ * missing, not wrong. NOT written as-is -- drivePlaceholder() adds the row's key, because some of these columns are
+ * UNIQUE and one shared value makes the second row of such a table a duplicate (#uatrf: memes, 2026-12-22).
+ */
 export const DRIVE_PLACEHOLDER = "uat-file-not-copied";
 /** The tables swapped whole in one write, so UAT's own rows can be re-pointed from the old row to the new one by key. */
 export const SWAP_TABLES = ["shelters", "roles"];
@@ -57,6 +61,15 @@ export function rowKey(entry, row) {
   return entry.key.map((k) => String(row[k] ?? "")).join("-").toLowerCase().replace(/[^a-z0-9-]/g, "");
 }
 export const scrubbedEmail = (entry, row) => `scrubbed+${entry.table}-${rowKey(entry, row)}@example.invalid`;
+/**
+ * What ONE row's not-null Drive id column holds in UAT. Per row, not one shared constant, for the same reason
+ * scrubbedEmail is per row: four of these columns are UNIQUE (memes, reels and pending_photos each have
+ * `drive_file_id text not null unique`; document_uploads has a unique index on (shelter_id, drive_file_id)), so a
+ * single shared value made the second row of such a table violate it. It still matches no Drive file, which is the
+ * only property the scrub needs. Measured 2026-12-22: a UAT refresh failed on memes at 112 of 129 tables, and
+ * everything after memes in the plan -- bill_lines, bill_remittances, meter_readings -- never copied.
+ */
+export const drivePlaceholder = (entry, row) => `${DRIVE_PLACEHOLDER}-${rowKey(entry, row)}`;
 export const scrubText = (s) => (typeof s === "string" ? s.replace(EMAIL_G, TEXT_PLACEHOLDER).replace(DIGITS_G, TEXT_PLACEHOLDER) : s);
 
 /** A login rule that drops every row: the login IS what the row records, and no production login exists in UAT. */
@@ -86,7 +99,7 @@ export function prepareRows(entry, rows, { standIn } = {}) {
       }
     }
     for (const col of entry.alsoEmpty ?? []) if (col in row) row[col] = null;
-    for (const col of entry.driveIds ?? []) if (row[col] != null) row[col] = (entry.driveNotNull ?? []).includes(col) ? DRIVE_PLACEHOLDER : null;
+    for (const col of entry.driveIds ?? []) if (row[col] != null) row[col] = (entry.driveNotNull ?? []).includes(col) ? drivePlaceholder(entry, original) : null;
     let changed = false;
     const set = (col, v) => {
       if (row[col] !== v) { row[col] = v; changed = true; }
@@ -111,7 +124,7 @@ export function scrubRefusal(entry, prepared) {
   for (const row of prepared.rows) {
     for (const col of entry.driveIds ?? []) {
       if (!(col in row)) return `${entry.table}.${col} is a Drive id column and production's rows do not have it: the plan is out of date`;
-      if (row[col] != null && row[col] !== DRIVE_PLACEHOLDER) return `${entry.table}.${col} still names a production Drive file after the blanking (row ${rowKey(entry, row)})`;
+      if (row[col] != null && row[col] !== drivePlaceholder(entry, row)) return `${entry.table}.${col} still names a production Drive file after the blanking (row ${rowKey(entry, row)})`;
     }
   }
   const s = entry.scrub;

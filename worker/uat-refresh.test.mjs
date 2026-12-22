@@ -241,7 +241,7 @@ test("paired columns are emptied together, and a paid order keeps its paid_at wi
 
 test("Drive ids are blanked on the way in: null where allowed, a placeholder where not, and the refusal catches one that slipped through (#uatrf t4, option b)", async () => {
   const { COPY_TABLES } = await import("./uat-refresh-plan.mjs");
-  const { DRIVE_PLACEHOLDER } = await import("./uat-refresh.mjs");
+  const { drivePlaceholder } = await import("./uat-refresh.mjs");
   const residents = COPY_TABLES.find((e) => e.table === "residents");
   const attachments = COPY_TABLES.find((e) => e.table === "attachments");
   const a = prepareRows(residents, [{ id: ID, profile_photo_drive_file_id: "1AbC", drive_folder_id: null, deceased_summary_drive_file_id: "x", deceased_index_drive_file_id: "y" }]);
@@ -249,8 +249,36 @@ test("Drive ids are blanked on the way in: null where allowed, a placeholder whe
   assert.equal(a.rows[0].deceased_summary_drive_file_id, null);
   assert.equal(scrubRefusal(residents, a), null);
   const b = prepareRows(attachments, [{ id: ID, drive_file_id: "1RealProdFile" }]);
-  assert.equal(b.rows[0].drive_file_id, DRIVE_PLACEHOLDER);
+  assert.equal(b.rows[0].drive_file_id, drivePlaceholder(attachments, { id: ID }));
   assert.equal(scrubRefusal(attachments, b), null);
   b.rows[0].drive_file_id = "1RealProdFile";
   assert.match(scrubRefusal(attachments, b), /still names a production Drive file/);
+});
+
+test("a UNIQUE not-null Drive id column gets a DIFFERENT placeholder per row, so the second row is not a duplicate (#uatrf, memes 2026-12-22)", async () => {
+  const { COPY_TABLES } = await import("./uat-refresh-plan.mjs");
+  const { DRIVE_PLACEHOLDER } = await import("./uat-refresh.mjs");
+  // memes, reels and pending_photos each declare `drive_file_id text not null unique`; document_uploads has a unique
+  // index on (shelter_id, drive_file_id). One shared placeholder made the SECOND row of such a table violate it, and a
+  // real refresh died on memes at 112 of 129 tables with 23505 duplicate key value violates unique constraint.
+  for (const name of ["memes", "reels", "pending_photos", "document_uploads"]) {
+    const entry = COPY_TABLES.find((e) => e.table === name);
+    assert.ok(entry, `${name} is in the copy plan`);
+    assert.ok((entry.driveNotNull ?? []).includes("drive_file_id"), `${name}.drive_file_id is a not-null Drive id`);
+    const prepared = prepareRows(entry, [
+      { id: "11111111-1111-4111-8111-111111111111", drive_file_id: "1ProdFileA", shelter_id: "3f2a6c1e-0000-4000-8000-0000000000aa" },
+      { id: "22222222-2222-4222-8222-222222222222", drive_file_id: "1ProdFileB", shelter_id: "3f2a6c1e-0000-4000-8000-0000000000aa" },
+    ], { standIn: "uat-admin" });
+    const ids = prepared.rows.map((r) => r.drive_file_id);
+    assert.equal(ids.length, 2, `${name}: both rows kept`);
+    assert.notEqual(ids[0], ids[1], `${name}: the two rows must not share a Drive id, or the unique constraint fires`);
+    for (const v of ids) {
+      assert.ok(v.startsWith(DRIVE_PLACEHOLDER), `${name}: still built from the placeholder stem, so it matches no Drive file`);
+      assert.ok(!v.includes("1ProdFile"), `${name}: no production Drive id survived`);
+    }
+    assert.equal(scrubRefusal(entry, prepared), null, `${name}: the refusal accepts the per-row placeholder`);
+    // and it still refuses a production id smuggled into the same column
+    prepared.rows[1].drive_file_id = "1ProdFileB";
+    assert.match(scrubRefusal(entry, prepared), /still names a production Drive file/, `${name}: the refusal was not weakened`);
+  }
 });
