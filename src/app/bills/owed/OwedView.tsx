@@ -170,7 +170,7 @@ function PastRepayment({ item, slips }: { item: Remittance; slips: BillPhoto[] }
     });
 
   return (
-    <li className={`flex flex-col gap-2 rounded-lg border border-border bg-surface p-3 text-sm ${item.undone_at ? "opacity-60" : ""}`}>
+    <li id={`repayment-${item.id}`} className={`flex flex-col gap-2 rounded-lg border border-border bg-surface p-3 scroll-mt-20 text-sm ${item.undone_at ? "opacity-60" : ""}`}>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <span className="font-medium text-foreground">{item.payee_name}</span>
         <span className="font-medium text-foreground">{formatBahtExact(Number(item.amount), locale, region.currencyCode)}</span>
