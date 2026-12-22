@@ -10496,6 +10496,13 @@ const th: Dictionary = {
       seeJourney: "ดูเส้นทางของน้อง",
       openJourney: (name: string) => `ดูเส้นทางของ ${name}`,
     },
+    media: {
+      heading: (name: string) => `ภาพและวิดีโอของ ${name}`,
+      back: (name: string) => `กลับไปที่ ${name}`,
+      seeAll: (n: number) => `ดูภาพและวิดีโอทั้งหมด (${n})`,
+      photoAlt: (name: string) => `ภาพของ ${name}`,
+      videoAlt: (name: string) => `วิดีโอของ ${name}`,
+    },
     successStories: {
       heading: "ถึงบ้านแล้ว",
       subtitle: "ข่าวและภาพจากครอบครัวที่รับเลี้ยงสัตว์จากเรา แบ่งปันด้วยความยินยอมของเขา",
