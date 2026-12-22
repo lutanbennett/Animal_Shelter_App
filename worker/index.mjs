@@ -80,7 +80,7 @@ import { runTrialNotice } from "./trial-notice.mjs";
 import { meterSubrequests, sweepGoesFirst, SUBREQUEST_LIMIT, SUBREQUEST_RESERVE } from "./subrequests.mjs";
 import { dueAtThisTick, isThailandMorning } from "./morning.mjs";
 import { runUatRefreshTick, UAT_REFRESH_CRON } from "./uat-refresh.mjs";
-import { isEdgeCachedPage, thPathRest } from "../src/lib/public-paths.ts";
+import { isEdgeCachedPage, localePathRest, pathLocale } from "../src/lib/public-paths.ts";
 import { localeFromAcceptLanguage } from "../src/lib/i18n/locales.ts";
 
 // OpenNext's Durable Object classes must stay exported from the entry module.
@@ -112,7 +112,7 @@ function hasAuthCookie(request) {
 function isCacheable(request, url) {
   return (
     request.method === "GET" &&
-    isPublicPage(thPathRest(url.pathname) ?? url.pathname) &&
+    isPublicPage(localePathRest(url.pathname) ?? url.pathname) &&
     !request.headers.has("rsc") &&
     !hasAuthCookie(request)
   );
@@ -125,7 +125,7 @@ function isCacheable(request, url) {
  */
 function cacheKeyFor(request, url) {
   const key = new URL(url);
-  key.searchParams.set("__locale", thPathRest(key.pathname) ? "th" : (cookieValue(request, "locale") ?? localeFromAcceptLanguage(request.headers.get("accept-language"))));
+  key.searchParams.set("__locale", pathLocale(key.pathname)?.locale ?? (cookieValue(request, "locale") ?? localeFromAcceptLanguage(request.headers.get("accept-language"))));
   return new Request(key.toString(), { method: "GET" });
 }
 

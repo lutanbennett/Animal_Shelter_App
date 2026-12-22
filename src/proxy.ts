@@ -3,7 +3,7 @@ import { updateSession } from "@/lib/supabase/proxy";
 import { originKeyRefuses } from "@/lib/origin-key";
 import { initialLocaleCookie, localeCookieName, localePathHeader } from "@/lib/i18n/locales";
 import { hostRedirect, platformRedirect, requestHost } from "@/lib/site-hosts";
-import { isPublicPage, thPathRest } from "@/lib/public-paths";
+import { isPublicPage, pathLocale } from "@/lib/public-paths";
 
 /**
  * The scheduled alert run (src/app/api/status/alerts/route.ts) has no
@@ -50,7 +50,8 @@ export default async function proxy(request: NextRequest) {
   // Never trust a client-sent language header: the proxy alone says what the path names.
   request.headers.delete(localePathHeader);
   // /th/<public page> is the Thai twin of <public page> (#t48xh slice A); null for anything else.
-  const thRest = thPathRest(request.nextUrl.pathname);
+  const pathNamed = pathLocale(request.nextUrl.pathname);
+  const thRest = pathNamed?.rest ?? null;
   // Which address serves what (src/lib/site-hosts.ts): public pages on the public
   // address, the staff app on the app address, each sending the visitor to the other.
   // Navigations only; a Server Action is a POST and is answered where it was sent.
@@ -97,7 +98,7 @@ export default async function proxy(request: NextRequest) {
   // the Worker (Host localhost:3001, https, server bound to 127.0.0.1) Next read it as another origin and
   // proxied it outward over TLS: HTTP 500 on /th (#thpfx). The pathname below only tells the gate which page this is.
   if (thRest) {
-    request.headers.set(localePathHeader, "th");
+    request.headers.set(localePathHeader, pathNamed!.locale);
     request.nextUrl.pathname = thRest;
   }
   const response = await updateSession(request);

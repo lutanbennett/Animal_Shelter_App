@@ -18,11 +18,11 @@
 // Not established: where the CPU ceiling really is. The website path degrades, it
 // is not guaranteed (docs/decisions/2026-11-12-worker-serves-the-website-not-the-app.md).
 
-import { isPublicPath, thPathRest } from "../src/lib/public-paths.ts";
+import { isPublicPath, localePathRest } from "../src/lib/public-paths.ts";
 import { isPiOnlyPath } from "../src/lib/pi-only-paths.ts";
 
 export function workerMayRender(pathname) {
-  return isPublicPath(pathname) || thPathRest(pathname) !== null;
+  return isPublicPath(pathname) || localePathRest(pathname) !== null;
 }
 
 /** The Worker must not render this itself: the explicit Pi-only list, or anything that is not the website. */

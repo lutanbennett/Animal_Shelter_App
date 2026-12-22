@@ -16,7 +16,7 @@ import { PublicPhoto } from "@/components/PublicPhoto";
 import { localizedField } from "@/lib/translations/localize";
 import type { PublicTranslations } from "@/lib/translations/types";
 import { sexLabel, speciesLabel } from "@/lib/i18n/enum-labels";
-import { formatAge, todayIso } from "@/lib/format";
+import { formatAge, todayIso, intlTag } from "@/lib/format";
 import { appealPhase } from "@/lib/appeals/state";
 import { appealProgress, loadPublicAppeals } from "@/lib/appeals/public";
 import { AppealCard } from "./campaigns/AppealCard";
@@ -401,7 +401,7 @@ export default async function WelcomePage() {
               <div key={stat.key} className="flex basis-[calc(50%-12px)] flex-col-reverse items-center gap-1.5 text-center lg:basis-[calc(25%-18px)]">
                 <dt className="text-base leading-snug">{stat.label}</dt>
                 <dd className="font-display text-4xl font-bold tabular-nums lg:text-[44px]">
-                  {stat.value.toLocaleString(locale === "th" ? "th-TH" : "en-GB")}
+                  {stat.value.toLocaleString(intlTag(locale))}
                 </dd>
               </div>
             ))}

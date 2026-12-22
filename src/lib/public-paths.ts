@@ -1,3 +1,4 @@
+import { defaultLocale, isLocale, locales, type Locale } from "./i18n/locales.ts";
 /**
  * The public tier of the site — reachable signed out, and rendered
  * without the app's header and sidebar signed in (a signed-in staff
@@ -137,12 +138,25 @@ export function isEdgeCachedPage(pathname: string): boolean {
  * (`/thailand`, `/th2`) and a non-page public path (`/th/login`, `/th/api/...`)
  * are all null, so the proxy leaves them exactly as they are.
  */
-export function thPathRest(pathname: string): string | null {
-  if (pathname !== "/th" && !pathname.startsWith("/th/")) return null;
-  const rest = pathname.slice(3) || "/";
+export function pathLocale(pathname: string): { locale: Locale; rest: string } | null {
+  // Every language but the default names itself in the address: /th/..., and any later entry in locales.
+  const locale = locales.find((l) => l !== defaultLocale && (pathname === `/${l}` || pathname.startsWith(`/${l}/`)));
+  if (!locale) return null;
+  const rest = pathname.slice(locale.length + 1) || "/";
   // The product page's Thai twin (#cjseo): not a shelter public page, but it has a Thai address for search engines.
-  if (rest === "/platform/about" || rest === "/platform/cooper" || rest === "/platform/spending" || rest === "/platform/faq" || rest.startsWith("/platform/features/")) return rest;
-  return isPublicPage(rest) ? rest : null;
+  if (rest === "/platform/about" || rest === "/platform/cooper" || rest === "/platform/spending" || rest === "/platform/faq" || rest.startsWith("/platform/features/")) return { locale, rest };
+  return isPublicPage(rest) ? { locale, rest } : null;
+}
+
+/** The bare path a language-prefixed public address is rewritten to (any listed language), or null. */
+export function localePathRest(pathname: string): string | null {
+  return pathLocale(pathname)?.rest ?? null;
+}
+
+/** Kept for its callers and tests: the Thai prefix only. New code asks pathLocale / localePathRest. */
+export function thPathRest(pathname: string): string | null {
+  const p = pathLocale(pathname);
+  return p?.locale === "th" ? p.rest : null;
 }
 
 /**
@@ -151,19 +165,19 @@ export function thPathRest(pathname: string): string | null {
  * `/th` come back unchanged. Query and hash are kept. Slices C and D build `/th/` URLs with this.
  */
 export function localizedHref(href: string, locale: string): string {
-  if (locale !== "th" || !href.startsWith("/") || href.startsWith("//")) return href;
+  if (locale === defaultLocale || !isLocale(locale) || !href.startsWith("/") || href.startsWith("//")) return href;
   const cut = href.search(/[?#]/);
   const path = cut === -1 ? href : href.slice(0, cut);
   const tail = cut === -1 ? "" : href.slice(cut);
   if (!isPublicPage(path)) return href;
-  return (path === "/" ? "/th" : `/th${path}`) + tail;
+  return (path === "/" ? `/${locale}` : `/${locale}${path}`) + tail;
 }
 
 /** The same page in the other language: the address the toggle goes to, or null for a non-public page. */
 export function otherLanguageHref(pathname: string, next: string): string | null {
-  const bare = thPathRest(pathname) ?? pathname;
+  const bare = localePathRest(pathname) ?? pathname;
   if (!isPublicPage(bare)) return null;
-  return next === "th" ? localizedHref(bare, "th") : bare;
+  return localizedHref(bare, next);
 }
 
 /**
@@ -173,6 +187,6 @@ export function otherLanguageHref(pathname: string, next: string): string | null
  * never a staff page, so it is chromeless too: a shelter's menu must not appear on the product site.
  */
 export function isChromelessPath(pathname: string): boolean {
-  if (pathname === "/th" || pathname.startsWith("/th/")) return true;
+  if (locales.some((l) => l !== defaultLocale && (pathname === `/${l}` || pathname.startsWith(`/${l}/`)))) return true;
   return isPublicPage(pathname) || pathname === "/adopter-update" || pathname === "/access-requested" || pathname === "/demo" || pathname === "/platform" || pathname === "/admin/security/verify" || pathname.startsWith("/platform/");
 }

@@ -1,4 +1,5 @@
 "use client";
+import { intlTag } from "@/lib/format";
 
 import Link from "next/link";
 import { useEffect } from "react";
@@ -83,7 +84,7 @@ export function PageCards({
     });
   }
 
-  const fmt = new Intl.DateTimeFormat(locale === "th" ? "th-TH" : "en-GB", { dateStyle: "medium" });
+  const fmt = new Intl.DateTimeFormat(intlTag(locale), { dateStyle: "medium" });
   const nameOf = (page: PublicPage) => (page.menu?.label ?? page.label)(t);
 
   const groups = PUBLIC_MENU_GROUPS.map((group) => ({
