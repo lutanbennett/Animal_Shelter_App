@@ -35,6 +35,20 @@ The nightly now runs `npm run audit:register`. Both automated paths ask one ques
 
 Not by reasoning that the script would run. `advisories.yml` has `workflow_dispatch`, so the workflow was **dispatched on this branch before the PR was opened** and its result read. The job does checkout and `setup-node` and then the command — **no `npm ci`** — so the thing worth proving is that `audit-register.mjs` needs no `node_modules`: it imports only node builtins (`child_process`, `fs`, `path`), its `walk()` skips `node_modules`, and `npm audit` answers from the lockfile. The dispatched run is the evidence; the import list is only why it was expected to work.
 
+**Run 50981902304, on `claude/advisories-nightly-register`, 2026-12-22: completed success.** It printed
+
+```
+note: GHSA-5j98-mcp5-4vw2: no build present, so "the built Worker bundle (checked only when a build is
+present; reported as not checked otherwise)" was not checked.
+registered: GHSA-5j98-mcp5-4vw2 (glob, high) glob CLI: Command injection via -c/--cmd executes matches
+with shell:true
+audit-register: 1 high/critical advisory, all registered and still unreachable.
+```
+
+**That `note:` is the one limitation, and it is not new to this change.** One of the register entry's `mustStayAbsent` patterns reads the built Worker bundle, which needs a build; the job does not build, so the script says the pattern was **not checked** rather than passing it silently. **CI's own `audit` job does checkout and `setup-node` and no `npm ci` or build either**, so it has always printed the same note — the nightly is now exactly as strong as the PR job, which is what "asks the same question" is supposed to mean. **Do not add a build to either to close it:** the pattern that matters most (anything invoking the `glob` binary) is read from the repository and *was* checked, and a five-minute job that builds OpenNext to check one grep is not a trade worth making. If that bundle check ever becomes the one that matters, it belongs in the release step, which runs on a real build.
+
+**One difference remains between the two, deliberately.** CI wraps the command in a 90-second timeout with one retry and downgrades "could not reach the registry" to a warning, because a registry hang once consumed a whole job (#836). The nightly has no such wrapper: a hang or an unreadable answer fails it. That is right for a run whose only job is to tell a person something, and `CLAUDE.md` forbids adding a timeout or retry here to make a red go away.
+
 ## What to watch
 
 - **A green nightly now means "nothing unregistered", not "nothing vulnerable".** The moderates are still there and still reported by `audit:prod` at release time.
