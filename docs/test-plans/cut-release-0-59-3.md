@@ -69,7 +69,7 @@ gates: typecheck=0 lint=0 test=0 build=0
 - [x] **UAT is behind by the same five, which is NOT the usual shape** — `599 applied, 5 pending` on UAT too. Last release it was production alone; the release before, production as always. **Read on all three rather than assumed**: dev (which the test site serves) reads `604 applied, 0 pending`
 - [ ] `--dry-run` reviewed — pending: run on production and UAT at the apply step, before any build
 - [ ] Applied to **dev** and recorded in `schema_migrations` — n/a: no migration in this PR. Dev holds all 604, every file applied by its own feature stream
-- [ ] File is re-runnable — n/a for this PR; each of the five declares itself additive and re-runnable in its own header, read rather than assumed
+- [ ] File is re-runnable — n/a: no migration in this PR; each of the five pending files declares itself additive and re-runnable in its own header, read rather than assumed
 - [ ] Existing rows still read correctly after the change — n/a: this PR reads no database
 - [ ] **Constraints and defaults exercised against real rows** — n/a: no migration in this PR. Each of the 5 was exercised by its own stream's plan
 - [ ] Down-migration written, or the reason one is not needed is stated — n/a: no migration in this PR
@@ -168,6 +168,7 @@ Analysed by card, as `CLAUDE.md` requires. **This PR changes no access**, so the
 | 2 | low | **Dev reads `EDITED AFTER APPLY` on applied files** — the file on `main` no longer matches the checksum recorded when dev applied it | accepted and stated. **Production reads *every applied file with a recorded checksum still matches*.** It is dev's own artefact of the apply-then-amend loop every stream runs; the tidy-up is `#vmail` t6/t7. Re-measured at the apply step rather than copied from `0.59.2` |
 | 3 | low | `check-deployed-hosts.mjs --env production` reports new sign-ups as **OFF** and still exits 0, where the runbook says that state fails the check | accepted — the script's own comment says *production fails when sign-ups are ALLOWED*, which is the opposite of the runbook's prose, and OFF is the intended production state. **Fourth consecutive release to record the same discrepancy in the runbook's description**, not in the software. The runbook prose is what should change |
 | 4 | low | `npm run audit:prod` exits **1**, and its text output reads *4 high* | accepted, and it is not four. The JSON gives **one** high advisory (`GHSA-5j98-mcp5-4vw2`, `glob`), registered with a decision file and assessed unreachable; `npm audit`'s heading counts packages, not advisories. `npm run audit:register` — the check that knows about the register — exits **0** |
+| 5 | low | **The first CI run went red on `test-plan`, and it was this plan's own line 72**: `— n/a for this PR` with no colon, where the checker requires the reason to follow `n/a:` immediately. **The local run had been misread**: `node scripts/check-test-plan.mjs … \| tail -10; echo exit=$?` reports `tail`'s status, not the script's, so a genuine exit 1 printed as 0 and its closing *every line is ticked* line printed regardless | **fixed in this PR**, and every other pre-flight check was then re-run writing to a file so its own exit code could be read — all ten are genuinely 0. The lesson is the pipe, not the colon: a check read through `\| tail` has not been read |
 
 ## Left for manual verification
 
