@@ -17,7 +17,8 @@ test("the proxy never rewrites to an absolute URL for /th addresses", () => {
 
 test("/th/<page> is a relative config rewrite that only fires on the header the proxy sets", () => {
   const cfg = read("../../next.config.ts");
-  assert.match(cfg, /source:\s*"\/th\/:path\*"/);
-  assert.match(cfg, /key:\s*"x-locale-path",\s*value:\s*"th"/);
+  // One rule per language but the default, built from the list in locales.ts (#mulng t7b).
+  assert.match(cfg, /source:\s*`\/\$\{l\}\/:path\*`/);
+  assert.match(cfg, /key:\s*"x-locale-path",\s*value:\s*l\b/);
   assert.match(cfg, /destination:\s*"\/:path\*"/);
 });
