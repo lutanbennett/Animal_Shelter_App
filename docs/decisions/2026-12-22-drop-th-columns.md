@@ -41,3 +41,9 @@ Functions, views, policies, triggers, constraints and indexes whose definition s
 
 - A website-settings **draft** proposed before this change and still pending carries `_th` keys; approving it would be refused (`column … cannot be set by a draft`). The editor re-proposes in one press. Not checked on production.
 - `scripts/check-*.mjs` fixtures that insert `name_th` into zones/enclosures/map_rooms (`check-lifecycle-guards`, `check-map-rooms`, `check-public-enclosures`) will fail if run (the columns they name are gone); they are not part of the gates. For the planner to file.
+
+## Apply plan and rollback
+
+- **Apply:** `node scripts/apply-migrations.mjs --env production` (project `dbkodyyxxhtygxcxmfcu`) **before** the deploy of this code, and UAT (`fsjagxmxjosauwmxwype`) the same way; both at the next release. Run `--status --env production` first: the runner applies every pending file, not only this one. Dry-run it first, since it replays real DDL against production's own schema.
+- **Production's data was not read here.** Dev showed 0 differing pairs; the same count should be taken on production before applying (the pairs are listed in the 0506 sync triggers).
+- **Rollback:** the migration is not reversible by file. The Thai text is intact in `labels`, so the columns could be re-added and refilled from it; the views would be re-created from 0512's definitions. Taking a fresh backup first is the safer step on production.
