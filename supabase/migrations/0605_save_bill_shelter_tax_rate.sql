@@ -1,4 +1,4 @@
--- consumer: src/lib/bills/save.ts, src/lib/bills/import-bill.ts (save_bill callers; behaviour unchanged for a 7% shelter)
+-- consumer: none (function body only; callers unchanged, a 7% shelter behaves as before)
 -- #regst t10: save_bill() worked an untyped line's tax at a fixed 7/107; it now reads shelters.tax_rate (no tax = 0). Body otherwise identical to 0580. Re-runnable.
 
 create or replace function public.save_bill(p_bill jsonb, p_lines jsonb)
