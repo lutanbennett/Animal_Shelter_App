@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getT } from "@/lib/i18n/get-t";
 import { can } from "@/lib/permissions/can";
 import { requirePermission } from "@/lib/permissions/require";
+import { learnedNameKey } from "@/lib/residents/learned-names";
 import { DeleteNameButton } from "./DeleteNameButton";
 
 type PayeeRow = { id: string; name: string; source: string; created_at: string; is_processor: boolean; suppliers: { name: string } | null };
@@ -37,9 +38,9 @@ export default async function RememberedNamesPage(props: { searchParams: Promise
     const state = base.length ? await supabase.from("resident_current_state").select("resident_id, is_deceased").in("resident_id", base.map((x) => x.record_id)).returns<{ resident_id: string; is_deceased: boolean }[]>() : { data: [] as { resident_id: string; is_deceased: boolean }[] };
     const dead = new Set((state.data ?? []).filter((x) => x.is_deceased).map((x) => x.resident_id));
     const count = new Map<string, number>();
-    for (const x of base) { const k = x.printed_name.trim().toLowerCase(); count.set(k, (count.get(k) ?? 0) + 1); }
+    for (const x of base) { const k = learnedNameKey(x.printed_name); count.set(k, (count.get(k) ?? 0) + 1); }
     animals = base.map((x) => ({ ...x, deceased: dead.has(x.record_id) }));
-    (animals as (AnimalRow & { deceased: boolean; shared?: boolean })[]).forEach((x) => { (x as { shared?: boolean }).shared = (count.get(x.printed_name.trim().toLowerCase()) ?? 0) > 1; });
+    (animals as (AnimalRow & { deceased: boolean; shared?: boolean })[]).forEach((x) => { (x as { shared?: boolean }).shared = (count.get(learnedNameKey(x.printed_name)) ?? 0) > 1; });
   }
 
   return (
