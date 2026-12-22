@@ -30,7 +30,7 @@ test("codes are read in either spelling, units as one", () => {
 test("a line takes its animal, delivery and lab mark from the hand-entered columns; the rest is ignored", () => {
   const { line, problems } = lineFromRow(row({ "line description": "Cat food", "line amount": 120, "residet": "R0064", "vet appointment": "Momo", product: "Dry food", qty: 2, weight: 5, "unit of measure": "KG", "lab work": "CBC", prescription: "x", notes: "n", "look at?": "y" }), cols);
   assert.deepEqual(problems, []);
-  assert.deepEqual(line, { description: "Cat food", amount: "120.00", resident_code: "R-0064", animal_name: "Momo", product: "Dry food", qty: "2", weight: "5", unit: "kg", lab: "CBC" });
+  assert.deepEqual(line, { description: "Cat food", amount: "120.00", resident_code: "R-0064", animal_name: "Momo", product: "Dry food", qty: "2", weight: "5", unit: "kg", lab: "CBC (Complete Blood Count)" });
 });
 test("No resident is carried as such; a blood test mark of x means yes", () => {
   const { line } = lineFromRow(row({ "line description": "d", "line amount": 1, "vet appointment": "no resident", "blood test": "x" }), cols);
@@ -141,4 +141,16 @@ test("a kind differing only in capitals is respelt to the shelter's label; one t
   assert.equal(counts.kindsRespeltToTheShelterLabel, 1);
   assert.deepEqual(findings.map((f) => f.why), ["kindNotACostType"]);
   assert.equal(readLinesSidecar(out.lines.replace(/^\uFEFF/, ""), 3).get(3)[0].kind, "Lab work");
+});
+
+test("the sheet's short lab marks are read as the type's full name, and only when the shelter has that type", () => {
+  const types = new Set(["cbc (complete blood count)", "upcr"]);
+  const one = (lab, t) => lineFromRow(row({ "line description": "d", "line amount": 1, "lab work": lab }), cols, t);
+  assert.equal(one("CBC", types).line.lab, "CBC (Complete Blood Count)");
+  assert.equal(one("pcr", types).line.lab, "UPCR");
+  assert.deepEqual(one("CBC", types).problems, []);
+  assert.equal(one("UPCR", types).line.lab, "UPCR");
+  assert.deepEqual(one("CBC", new Set(["upcr"])).problems, ["labNotABloodTestType"]);
+  assert.deepEqual(one("PCR", new Set(["cbc (complete blood count)"])).problems, ["labNotABloodTestType"]);
+  assert.equal(one("CBC", null).line.lab, "CBC (Complete Blood Count)");
 });
