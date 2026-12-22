@@ -30,15 +30,17 @@ const base = `http://localhost:${port}`;
 function load() {
   try {
     const out = execFileSync("powershell", ["-NoProfile", "-Command",
-      "$c=(Get-CimInstance Win32_Processor | Measure-Object LoadPercentage -Average).Average; " +
-      "$b=@(Get-CimInstance Win32_Process -Filter \"Name='node.exe'\" | Where-Object { $_.CommandLine -match 'next(\\.js)?[\\\\/ ]+.*build|gates\\.mjs|next build' }).Count; \"$c $b\""], { encoding: "utf8" }).trim().split(/\s+/);
-    return { cpu: Number(out[0]), builds: Number(out[1]) };
+      "(Get-CimInstance Win32_Processor | Measure-Object LoadPercentage -Average).Average; Get-CimInstance Win32_Process -Filter \"Name='node.exe'\" | ForEach-Object { $_.CommandLine }"], { encoding: "utf8" }).split(/\r?\n/);
+    // This dev server's own PostCSS workers live under .next/dev/build: not a build. gates.mjs and next build are.
+    const builds = out.slice(1).filter((l) => l && !/\.next[\\/]dev/.test(l) && /gates\.mjs|next(\.cmd)?"? build|next-build|build-worker/.test(l)).length;
+    return { cpu: Number(out[0]), builds };
   } catch { return { cpu: NaN, builds: NaN }; }
 }
 const ms = (t) => Math.round(t);
 const rows = [];
 function record(round, variant, value, extra = "") {
   const l = load();
+  if (l.builds > 0 && !has("--allow-busy")) throw new Error(`a build started during the run (round ${round}, ${variant}): the figures so far are not a reading; run again when quiet`);
   rows.push({ round, variant, ms: ms(value), cpu: l.cpu, builds: l.builds, extra });
   console.log(`r${round} ${variant.padEnd(12)} ${String(ms(value)).padStart(6)} ms  cpu=${l.cpu}% builds-running=${l.builds} ${extra}`);
 }
@@ -47,7 +49,7 @@ const first = load();
 console.log(`machine load at start: cpu=${first.cpu}% builds/gates running=${first.builds}`);
 if (first.builds > 0 && !has("--allow-busy")) {
   console.error("A build or gates run is going on this PC; a timing taken now is not a reading. Wait, or pass --allow-busy.");
-  await exitWith(2);
+  process.exit(2); // before any fetch or browser is opened, so there is no teardown to wait for
 }
 
 const env = loadEnv(envName ?? "test");
@@ -106,9 +108,13 @@ try {
       if (v === "qcount") { const x = await q("count"); record(r, "q-count", x.t, `range=${x.total} ok=${x.ok}`); }
     }
   }
+} catch (e) {
+  console.error(String(e.message ?? e));
+  process.exitCode = 3;
 } finally {
   if (browser) await browser.close();
 }
+if (process.exitCode === 3) process.exit(3);
 
 const med = (a) => { const s = [...a].sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
 console.log("\nsummary (median of the middle rounds; baseline = first and last pass of page-server):");
