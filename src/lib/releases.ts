@@ -76,6 +76,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "What is waiting now shows a graph of how the total waiting has changed over the last month, for anyone who can open that page.", cards: ["review_hub"] },
 ];
 
 /** Newest first. */
