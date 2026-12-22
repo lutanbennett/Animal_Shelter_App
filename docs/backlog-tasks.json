@@ -3367,9 +3367,8 @@
   },
   {
    "id": "t3",
-   "state": "buildable",
    "text": "Write the migration: a description column (and its Thai twin), with the nine existing names split into it",
-   "since": "2026-12-20",
+   "done": "2026-12-22",
    "detail": "SCHEMA FIRST, AS ITS OWN SMALL PR, and only one migration-carrying stream in a batch. The table today has name, name_th (0058) and short_code (0470); a description needs its Thai twin for the same reason the name has one. THE SPLIT CAN BE DONE BY THE MIGRATION ITSELF rather than by hand: 9 of 65 names match either \"X (Y)\" or \"X - Y\", and those are exactly the nine that need it - E8/E41/E44/E47 (Hallway), E18 (Main Room), E29 (Hallway Small Dogs Only), E50 (Main Room Garden), E59 (Free Roaming, dash form) and E69 (Free Roaming). The other 56 take a null description and are untouched. WHAT TO CHECK BEFORE IT RUNS, from 0058's own header: enclosure names are Drive folder path components (Enclosure Maintenance/<Zone>/<Enclosure>/) and the Lifecycle zone's pseudo-enclosures are MATCHED BY NAME in resident_current_state and the placement functions. The Lifecycle rows carry no bracket so the split leaves them alone, but the nine renames move nine Drive folders, and that is a real consequence to handle rather than discover. ONE CHECK THE FRAME-COLOUR ANSWER LEAVES OPEN, and it must be run BEFORE the migration, not after: the frame colour separates two enclosures only if they are in DIFFERENT zones. Nine short names are shared by two to four enclosures each, and whether any such pair sits in the SAME zone was never measured (the tag data carries no zone). If a pair does, those two frames would be the same colour with the same name on them, and that pair needs a name of its own - a thing to find in a query, not on a fence."
   },
   {
@@ -3377,7 +3376,6 @@
    "state": "buildable",
    "text": "Show the description where there is room, and keep it off the tag",
    "since": "2026-12-20",
-   "blockedBy": "encsn.t3",
    "detail": "The point of the split is that the tag gets the short name ONLY. Everywhere with room - the enclosure list, the admin Enclosures screen, a resident's location - can show \"Enclosure 3 - Hallway Small Dogs Only\", so nothing is lost to the people reading a screen. List the places that render an enclosure name before changing any of them, and say in the decision file which ones were given the description and which were deliberately left short."
   },
   {
