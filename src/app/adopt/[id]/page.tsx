@@ -35,6 +35,7 @@ import { PublicFooter } from "../PublicFooter";
 import { SendNewsSection } from "../SendNewsSection";
 import { ResidentCard } from "../ResidentCard";
 import { PhotoGallery } from "./PhotoGallery";
+import { MediaLink } from "../MediaLink";
 import { requirePageVisible } from "@/lib/public-page-access";
 import { publicAlternates, ogAlternateLocale } from "@/lib/site/alternates";
 import { localizedHref } from "@/lib/public-paths";
@@ -244,7 +245,15 @@ export default async function PublicResidentPage(
             photos has a thumbnail strip thousands of pixels wide, and an
             auto track would grow to it instead of letting the strip scroll. */}
         <div className="mx-auto grid w-full max-w-[1440px] grid-cols-1 lg:grid-cols-2 lg:items-start lg:gap-12 lg:px-8">
-          <PhotoGallery residentName={resident.name} photoIds={photoIds} />
+          <div className="flex flex-col gap-2">
+            {/* Only the cover here; the rest of the gallery is a deliberate visit (#lifst t3). */}
+            <PhotoGallery residentName={resident.name} photoIds={photoIds.slice(0, 1)} />
+            {photoIds.length > 1 && (
+              <div className="px-5 lg:px-0">
+                <MediaLink residentId={resident.id} label={t.adopt.media.seeAll(photoIds.length)} />
+              </div>
+            )}
+          </div>
 
           <div className="flex flex-col gap-5 px-5 pt-5 lg:px-0 lg:pt-0">
             <div className="flex flex-col gap-2.5">

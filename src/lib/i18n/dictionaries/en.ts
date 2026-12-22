@@ -10816,6 +10816,13 @@ const en = {
       seeJourney: "See their journey",
       openJourney: (name: string) => `See ${name}'s journey`,
     },
+    media: {
+      heading: (name: string) => `Photos and videos of ${name}`,
+      back: (name: string) => `Back to ${name}`,
+      seeAll: (n: number) => `See all photos and videos (${n})`,
+      photoAlt: (name: string) => `Photo of ${name}`,
+      videoAlt: (name: string) => `Video of ${name}`,
+    },
     successStories: {
       heading: "Home at last",
       subtitle: "News and photos from families who adopted from us, shared with their permission.",

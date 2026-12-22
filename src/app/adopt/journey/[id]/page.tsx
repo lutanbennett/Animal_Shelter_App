@@ -14,6 +14,7 @@ import { speciesLabel } from "@/lib/i18n/enum-labels";
 import { BackLink } from "../../BackLink";
 import { PublicHeader } from "../../PublicHeader";
 import { PublicFooter } from "../../PublicFooter";
+import { MediaLink } from "../../MediaLink";
 import { SendNewsSection } from "../../SendNewsSection";
 import { requirePageVisible } from "@/lib/public-page-access";
 
@@ -80,6 +81,7 @@ export default async function JourneyPage(props: PageProps<"/adopt/journey/[id]"
     month: "long",
     year: "numeric",
   });
+  const mediaCount = new Set(stories.flatMap((x) => x.photoIds)).size;
   const bio = localizedField(locale, card?.bio, card?.translations, "bio");
   const temperament = stripTagMarkup(
     localizedField(locale, card?.temperament_notes, card?.translations, "temperament_notes"),
@@ -112,6 +114,7 @@ export default async function JourneyPage(props: PageProps<"/adopt/journey/[id]"
             />
           </div>
         )}
+        {mediaCount > 0 && <MediaLink residentId={id} label={t.adopt.media.seeAll(mediaCount)} />}
         <ol className="flex flex-col gap-5 border-l-2 border-border pl-5">
           {card?.intake_date && (
             <li className="flex flex-col gap-1">
@@ -125,20 +128,6 @@ export default async function JourneyPage(props: PageProps<"/adopt/journey/[id]"
           {stories.map((story) => (
             <li key={story.id} className="flex flex-col gap-3">
               <h2 className="text-sm font-semibold text-muted">{j.update}</h2>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                {story.photoIds.map((fileId) => story.videoIds.includes(fileId) ? (
-                  <PublicVideo key={fileId} fileId={fileId} label={t.adopt.successStories.videoAlt(story.name)} className="aspect-[4/3] w-full rounded-xl" />
-                ) : (
-                  <div key={fileId} className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-surface">
-                    <PublicPhoto
-                      fileId={fileId}
-                      alt={t.adopt.successStories.photoAlt(story.name)}
-                      sizes="(min-width: 640px) 360px, 100vw"
-                      className="object-cover"
-                    />
-                  </div>
-                ))}
-              </div>
               {story.story && (
                 <blockquote className="whitespace-pre-line text-base leading-relaxed text-foreground">
                   {story.story}
