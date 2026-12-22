@@ -1,7 +1,6 @@
 import type { createClient } from "@/lib/supabase/server";
 import { labelIn, type Labels, labelOr, labelsAs } from "@/lib/i18n/labels";
 import type { Locale } from "@/lib/i18n/locales";
-import { localLabel } from "@/lib/translations/labels";
 import { todayIso } from "@/lib/format";
 import { loadPlaceOrder } from "@/lib/enclosures/order";
 import { roundsFor, type RoundKey } from "@/lib/rounds/suggest";

@@ -1,6 +1,5 @@
 import type { createClient } from "@/lib/supabase/server";
 import type { Locale } from "@/lib/i18n/locales";
-import { localLabel } from "@/lib/translations/labels";
 import { dayAmount, type DietServings } from "@/lib/diets/servings";
 import { labelOr, type Labels } from "@/lib/i18n/labels";
 

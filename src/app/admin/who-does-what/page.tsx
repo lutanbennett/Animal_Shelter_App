@@ -101,7 +101,7 @@ export default async function WhoDoesWhatPage(props: { searchParams: Promise<{ r
   // card (Residents) already stands for it. A card with neither is the one that silently shows nothing.
   const rolePerms = roleRow
     ? parsePermissions({
-        role: { key: roleRow.key, name: roleRow.name, name_th: null, kind: roleRow.kind, home_path: roleRow.home_path },
+        role: { key: roleRow.key, name: roleRow.name, labels: null, kind: roleRow.kind, home_path: roleRow.home_path },
         is_admin: false,
         permissions: Object.fromEntries((cellRows ?? []).map((x) => [x.activity as string, x.level as number])),
       })

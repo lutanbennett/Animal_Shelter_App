@@ -2,7 +2,6 @@ import { labelOr, type Labels } from "@/lib/i18n/labels";
 import type { createClient } from "@/lib/supabase/server";
 import { loadLinkableVisits, type LinkableVisit } from "@/lib/clinics/linkable";
 import type { Locale } from "@/lib/i18n/locales";
-import { localLabel } from "@/lib/translations/labels";
 
 export type MedicationOption = {
   id: string;

@@ -10,7 +10,6 @@ import { useWriteCall } from "@/lib/use-write-form";
 import { formatBahtPrice, roundUnitCost } from "@/lib/format";
 import { formatQuantity } from "@/lib/diets/options";
 import { defaultUnit, pricePerPurchaseUnit, type ItemKind, type UnitConversion } from "@/lib/units";
-import { localLabel } from "@/lib/translations/labels";
 import {
   deleteConversion,
   saveConversion,

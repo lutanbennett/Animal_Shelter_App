@@ -5,7 +5,6 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { ArrowLeft, Check, ClipboardCheck, List, Pill, SkipForward } from "lucide-react";
 import { useI18n } from "@/lib/i18n/I18nProvider";
-import { localLabel } from "@/lib/translations/labels";
 import { driveImageUrl } from "@/lib/google/drive-client";
 import { formatQuantity } from "@/lib/diets/options";
 import { readStock } from "@/lib/management/stock";

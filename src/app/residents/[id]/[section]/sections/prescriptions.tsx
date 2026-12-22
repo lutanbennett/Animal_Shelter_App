@@ -1,7 +1,6 @@
 import { labelOr, type Labels } from "@/lib/i18n/labels";
 import { formatDate, todayIso } from "@/lib/format";
 import { NoteText } from "@/components/NoteText";
-import { localLabel } from "@/lib/translations/labels";
 import { formatDose } from "@/lib/i18n/enum-labels";
 import { can } from "@/lib/permissions/can";
 import { SCHEDULE_COLUMNS, describeRxSchedule, wordsFrom, type RxSchedule } from "@/lib/prescriptions/schedule";

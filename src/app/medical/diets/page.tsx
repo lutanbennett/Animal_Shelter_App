@@ -9,7 +9,6 @@ import { dietUnitLabel } from "@/lib/i18n/enum-labels";
 import { withUnit } from "@/lib/unit-list";
 import { statusLabel } from "@/lib/i18n/enum-labels";
 import { placeName } from "@/lib/enclosures/names";
-import { localLabel } from "@/lib/translations/labels";
 import { ZoneName } from "@/components/ZoneName";
 import { driveImageUrl } from "@/lib/google/drive-client";
 import { RoundIcon, RoundStrip } from "@/components/medication/RoundIcons";

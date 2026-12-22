@@ -1,4 +1,3 @@
-import { localLabel } from "@/lib/translations/labels";
 import Link from "next/link";
 import { labelOr, type Labels } from "@/lib/i18n/labels";
 import { ChevronDown } from "lucide-react";

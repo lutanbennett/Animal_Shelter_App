@@ -1,6 +1,5 @@
 import { labelOr, type Labels } from "@/lib/i18n/labels";
 import { can } from "@/lib/permissions/can";
-import { localLabel } from "@/lib/translations/labels";
 import { ProcedureList, type ProcedureRow } from "@/components/ProcedureList";
 import { ActionLink } from "@/components/ActionLink";
 import { SECTION_ICONS } from "@/components/hub-icons";

@@ -91,7 +91,10 @@ export const SITE_CONTENT_COLUMNS =
 /** A row of public_site_content with each `<key>_th` read from its `labels`. */
 export function withThaiFields<T extends Record<string, unknown> & { labels?: Labels }>(row: T): T {
   const out: Record<string, unknown> = { ...row };
-  for (const key of THAI_FIELDS) out[`${key}_th`] = labelIn(row.labels, key, "th");
+  for (const key of THAI_FIELDS) {
+    const text = labelIn(row.labels, key, "th");
+    if (text !== null) out[`${key}_th`] = text;
+  }
   return out as T;
 }
 
