@@ -19,6 +19,31 @@ import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 import { can, type Permissions } from "./can";
 import type { ActivityKey, Level, LevelKey } from "./catalogue";
 
+/**
+ * The sidebar's subject headings, in the order they are drawn (#mgnav, 2026-12-09). A hub is where a page lives in the menu;
+ * LAYOUT ONLY, never a permission (docs/decisions/2026-12-22-navigation-two-surfaces.md).
+ */
+export const HUBS = ["money", "animals", "place", "people", "publicFace", "running", "settings"] as const;
+export type HubKey = (typeof HUBS)[number];
+
+/** A page's place under one hub. `at` is its position there; the menu draws a hub's pages in that order. */
+export type HubPlacement = { hub: HubKey; at: number };
+
+/** A page's tile on a landing page: its heading, one sentence, and anything about the tile that differs from the entry itself. */
+export type TileSpec = {
+  section: Section;
+  /** Position among the section's tiles; the landing draws groups in the order their first tile appears. */
+  at: number;
+  group: (t: Dictionary) => string;
+  description: (t: Dictionary) => string;
+  /** Only where the tile reads differently from the menu entry's own label. */
+  label?: (t: Dictionary) => string;
+  /** Only where the tile's icon differs from the entry's. */
+  icon?: LucideIcon;
+  /** A pill on phones: the page shows a LargerScreenNotice there. */
+  phoneNote?: true;
+};
+
 export type RouteEntry = {
   /** The path as a person types it, no trailing slash. A page under it inherits nothing: list each page. */
   path: string;
@@ -66,6 +91,22 @@ export type RouteEntry = {
    */
   section?: Section;
   /**
+   * Where the page lives in the menu: its one home hub, and the position in it (docs/decisions/2026-12-22-navigation-two-surfaces.md).
+   * Absent for a page the menu does not list under a subject heading (a fixed link, or a sub-page).
+   */
+  hub?: HubPlacement;
+  /** Any number of other hubs that list the same page too (deliberate: both entries show, as one tile). */
+  alsoHubs?: readonly HubPlacement[];
+  /** The page's tile on each landing page that lists it (one per section). */
+  tiles?: readonly TileSpec[];
+  /**
+   * A recurring job that links here is one anyone may do, whatever they hold: the page reads the person's own list (/residents).
+   * Registering the page for the menu must not change who may do such a job (src/lib/recurring-jobs/eligibility.ts).
+   */
+  jobForAnyone?: true;
+  /** A fixed sidebar link outside the subject headings: "lead" among the daily links, "footer" pinned at the bottom. Layout only. */
+  sidebar?: "lead" | "footer";
+  /**
    * No card carries a home tile for this page, so the section's menu entry is its only way in even when it is the section's one
    * page (see offersSection). /awaiting-documents (#nodoc t47).
    */
@@ -77,6 +118,18 @@ export type Section = "operations" | "management" | "settings";
 
 export const ROUTES: readonly RouteEntry[] = [
   {
+    // The most-opened page in the app, drawn in the sidebar's lead links (it used to be a hand-written line in NavLinks).
+    path: "/residents",
+    activity: "resident.record",
+    level: "read",
+    icon: NAV_ICONS.residents,
+    label: (t) => t.nav.residents,
+    device: "any",
+    menu: false,
+    sidebar: "lead",
+    jobForAnyone: true,
+  },
+  {
     path: "/appointments",
     activity: "medical.visits",
     level: "read",
@@ -84,6 +137,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.appointments,
     device: "any",
     menu: false,
+    hub: { hub: "animals", at: 0 },
   },
   {
     // The shelter-wide view of every booked visit, for whoever books them (the Director). Who
@@ -96,6 +150,8 @@ export const ROUTES: readonly RouteEntry[] = [
     device: "any",
     menu: false,
     section: "operations",
+    hub: { hub: "animals", at: 1 },
+    tiles: [{ section: "operations", at: 8, group: (t) => t.operations.landing.groups.today, description: (t) => t.operations.landing.tiles.vetVisits }],
   },
   {
     path: "/stocktake",
@@ -105,6 +161,8 @@ export const ROUTES: readonly RouteEntry[] = [
     device: "any",
     menu: true,
     section: "operations",
+    hub: { hub: "place", at: 3 },
+    tiles: [{ section: "operations", at: 4, group: (t) => t.operations.landing.groups.place, description: (t) => t.operations.landing.tiles.stocktake }],
   },
   {
     path: "/deliveries",
@@ -114,6 +172,8 @@ export const ROUTES: readonly RouteEntry[] = [
     device: "any",
     menu: true,
     section: "operations",
+    hub: { hub: "place", at: 4 },
+    tiles: [{ section: "operations", at: 5, group: (t) => t.operations.landing.groups.place, description: (t) => t.operations.landing.tiles.deliveries }],
   },
   {
     path: "/management/purchasing",
@@ -123,6 +183,8 @@ export const ROUTES: readonly RouteEntry[] = [
     // Steps on a phone, the table from md up: one page, two layouts (§13).
     device: "any",
     menu: false,
+    hub: { hub: "money", at: 5 },
+    tiles: [{ section: "management", at: 15, group: (t) => t.management.landing.groups.money, description: (t) => t.management.landing.tiles.purchasing, label: (t) => t.nav.purchasing }],
   },
   {
     path: "/maintenance",
@@ -134,6 +196,8 @@ export const ROUTES: readonly RouteEntry[] = [
     device: "any",
     menu: true,
     section: "operations",
+    hub: { hub: "place", at: 2 },
+    tiles: [{ section: "operations", at: 3, group: (t) => t.operations.landing.groups.place, description: (t) => t.operations.landing.tiles.maintenance }],
   },
   {
     path: "/projects",
@@ -144,6 +208,8 @@ export const ROUTES: readonly RouteEntry[] = [
     device: "any",
     menu: true,
     section: "operations",
+    hub: { hub: "publicFace", at: 6 },
+    tiles: [{ section: "operations", at: 6, group: (t) => t.operations.landing.groups.out, description: (t) => t.operations.landing.tiles.projects }],
   },
   {
     // Outreach visits to temples and villages (0169): one short note, typed standing there.
@@ -155,6 +221,8 @@ export const ROUTES: readonly RouteEntry[] = [
     device: "any",
     menu: true,
     section: "operations",
+    hub: { hub: "publicFace", at: 7 },
+    tiles: [{ section: "operations", at: 7, group: (t) => t.operations.landing.groups.out, description: (t) => t.operations.landing.tiles.outreach }],
   },
   {
     path: "/contacts",
@@ -164,6 +232,8 @@ export const ROUTES: readonly RouteEntry[] = [
     device: "any",
     menu: true,
     section: "operations",
+    hub: { hub: "people", at: 0 },
+    tiles: [{ section: "operations", at: 13, group: (t) => t.operations.landing.groups.other, description: (t) => t.operations.landing.tiles.contacts }],
   },
   {
     path: "/clinics",
@@ -174,6 +244,8 @@ export const ROUTES: readonly RouteEntry[] = [
     device: "any",
     menu: true,
     section: "operations",
+    hub: { hub: "animals", at: 3 },
+    tiles: [{ section: "operations", at: 9, group: (t) => t.operations.landing.groups.today, description: (t) => t.operations.landing.tiles.vets }],
   },
   {
     path: "/enclosures",
@@ -184,6 +256,8 @@ export const ROUTES: readonly RouteEntry[] = [
     device: "any",
     menu: true,
     section: "operations",
+    hub: { hub: "place", at: 0 },
+    tiles: [{ section: "operations", at: 0, group: (t) => t.operations.landing.groups.place, description: (t) => t.operations.landing.tiles.enclosures }],
   },
   {
     // The residents' playing cards (#tapcd): its own activity, so printing can be given to one person.
@@ -194,6 +268,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.playingCards.title,
     device: "any",
     menu: false,
+    hub: { hub: "place", at: 1 },
   },
   {
     path: "/management/dashboard",
@@ -202,6 +277,8 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.dashboard,
     device: "any",
     menu: false,
+    hub: { hub: "running", at: 1 },
+    tiles: [{ section: "management", at: 0, group: (t) => t.management.landing.groups.running, description: (t) => t.management.landing.tiles.dashboard }],
   },
   {
     path: "/management/contacts",
@@ -210,6 +287,8 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.contacts,
     device: "any",
     menu: false,
+    hub: { hub: "people", at: 1 },
+    tiles: [{ section: "management", at: 1, group: (t) => t.management.landing.groups.people, description: (t) => t.management.landing.tiles.contacts }],
   },
   {
     // The suppliers list (0338): the businesses the shelter buys from, kept apart from Contacts, which holds only people.
@@ -219,6 +298,8 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.suppliers,
     device: "any",
     menu: false,
+    hub: { hub: "people", at: 3 },
+    tiles: [{ section: "management", at: 2, group: (t) => t.management.landing.groups.people, description: (t) => t.management.landing.tiles.suppliers }],
   },
   {
     // Remembered names (#lrnnm t5): what supplier_payees holds. Read opens it; Delete on it asks edit.
@@ -229,6 +310,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.management.suppliers.remembered.title,
     device: "any",
     menu: false,
+    hub: { hub: "people", at: 4 },
   },
   {
     // A supplier's own page (0338), the link the translation queue and the lists use. Read opens it.
@@ -239,6 +321,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.suppliers,
     device: "any",
     menu: false,
+    hub: { hub: "people", at: 2 },
   },
   {
     path: "/management/shelter-friends",
@@ -247,6 +330,8 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.shelterFriends,
     device: "any",
     menu: false,
+    hub: { hub: "people", at: 5 },
+    tiles: [{ section: "management", at: 3, group: (t) => t.management.landing.groups.people, description: (t) => t.management.landing.tiles.shelterFriends }],
   },
   {
     // The Director issues receipts from her phone as well as her PC at home (backlog, 2026-10-07).
@@ -256,6 +341,8 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.donations,
     device: "any",
     menu: false,
+    hub: { hub: "money", at: 0 },
+    tiles: [{ section: "management", at: 4, group: (t) => t.management.landing.groups.money, description: (t) => t.management.landing.tiles.donations }],
   },
   {
     // Desexing drives and who signed up to them (0233). Opens with the rest of the public site's content.
@@ -266,6 +353,8 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.desexingDrives,
     device: "any",
     menu: false,
+    hub: { hub: "animals", at: 10 },
+    tiles: [{ section: "management", at: 7, group: (t) => t.management.landing.groups.care, description: (t) => t.desexingAdmin.landingTile }],
   },
   {
     // Sponsorship drives for sick residents (0210). Admin holds the activity; delegable in Settings.
@@ -275,6 +364,8 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.appeals,
     device: "any",
     menu: true,
+    hub: { hub: "money", at: 1 },
+    tiles: [{ section: "management", at: 5, group: (t) => t.management.landing.groups.money, description: (t) => t.appealsAdmin.landingTile }],
   },
   {
     // Fundraising events (0312, 0314): a date, a place and a gallery. Opens for the run_fundraising_events card.
@@ -284,6 +375,8 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.events,
     device: "any",
     menu: false,
+    hub: { hub: "running", at: 9 },
+    tiles: [{ section: "management", at: 6, group: (t) => t.management.landing.groups.money, description: (t) => t.eventsAdmin.landingTile }],
   },
   {
     // The social media library (0223): memes made elsewhere, and where each was posted. Opens at Read; never public.
@@ -295,6 +388,8 @@ export const ROUTES: readonly RouteEntry[] = [
     device: "any",
     menu: false,
     section: "management",
+    hub: { hub: "publicFace", at: 4 },
+    tiles: [{ section: "management", at: 29, group: (t) => t.management.landing.groups.publicFace, description: (t) => t.management.landing.tiles.memes }],
   },
   {
     // The reels library (0322): short videos kept for posting to Facebook, and where each was posted. Its own activity since 0329
@@ -307,6 +402,8 @@ export const ROUTES: readonly RouteEntry[] = [
     device: "any",
     menu: false,
     section: "management",
+    hub: { hub: "publicFace", at: 5 },
+    tiles: [{ section: "management", at: 30, group: (t) => t.management.landing.groups.publicFace, description: (t) => t.management.landing.tiles.reels, label: (t) => t.reels.title }],
   },
   {
     path: "/management/clinics",
@@ -315,6 +412,8 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.vets,
     device: "any",
     menu: false,
+    hub: { hub: "animals", at: 2 },
+    tiles: [{ section: "management", at: 9, group: (t) => t.management.landing.groups.care, description: (t) => t.management.landing.tiles.vets }],
   },
   {
     path: "/operations/medication-list",
@@ -324,6 +423,8 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.medicationList,
     device: "any",
     menu: false,
+    hub: { hub: "animals", at: 12 },
+    tiles: [{ section: "operations", at: 1, group: (t) => t.operations.landing.groups.today, description: (t) => t.operations.landing.tiles.medicationList }],
   },
   {
     path: "/operations/feeding-list",
@@ -333,6 +434,8 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.feedingList,
     device: "any",
     menu: false,
+    hub: { hub: "animals", at: 13 },
+    tiles: [{ section: "operations", at: 2, group: (t) => t.operations.landing.groups.today, description: (t) => t.operations.landing.tiles.feedingList }],
   },
   {
     // The medical@ queue (0547, #mdocs). Card medical_triage.
@@ -342,6 +445,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.appHome.cards.medicalTriage,
     device: "any",
     menu: false,
+    hub: { hub: "animals", at: 14 },
   },
   {
     // What people are owed for bills they paid (0553, #stexp). Card repay_people.
@@ -351,6 +455,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.appHome.cards.repayPeople,
     device: "any",
     menu: false,
+    hub: { hub: "money", at: 8 },
   },
   {
     path: "/medical/weight",
@@ -359,6 +464,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.appHome.jobs.recordWeight,
     device: "any",
     menu: false,
+    hub: { hub: "animals", at: 15 },
   },
   {
     path: "/medical/photos",
@@ -367,6 +473,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.appHome.jobs.addMedicalPhotos,
     device: "any",
     menu: false,
+    hub: { hub: "animals", at: 16 },
   },
   {
     // Photo first, then the resident (docs/decisions/2026-10-12-photo-first-tagging.md). Open to anyone
@@ -378,6 +485,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.appHome.cards.addPhotos,
     device: "any",
     menu: false,
+    hub: { hub: "animals", at: 18 },
   },
   {
     // News a visitor sent through the anonymous form on the public adoption pages (#adupd, 0482): read it, choose the
@@ -392,6 +500,8 @@ export const ROUTES: readonly RouteEntry[] = [
     device: "any",
     menu: false,
     section: "operations",
+    hub: { hub: "publicFace", at: 1 },
+    tiles: [{ section: "operations", at: 12, group: (t) => t.operations.landing.groups.other, description: (t) => t.operations.landing.tiles.websiteUpdates }],
   },
   {
     // Photos filed by a login that may not publish wait here for one that may (0217); approving is the activity the database checks.
@@ -401,6 +511,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.photoApproval.title,
     device: "any",
     menu: false,
+    hub: { hub: "publicFace", at: 3 },
   },
   {
     // The foundation's own papers (0362). Asks foundation.papers, the activity the database checks. Board ID copies are the next page, their own card.
@@ -411,6 +522,8 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.foundationPapers.title,
     device: "any",
     menu: false,
+    hub: { hub: "running", at: 7 },
+    tiles: [{ section: "management", at: 26, group: (t) => t.management.landing.groups.running, description: (t) => t.management.landing.tiles.foundationPapers }],
   },
   {
     // The merchandise shop, staff side (0369). Asks merch.manage. The page is built by the shop-staff stream; this entry is what lets its card open it.
@@ -422,6 +535,8 @@ export const ROUTES: readonly RouteEntry[] = [
     device: "any",
     menu: false,
     section: "management",
+    hub: { hub: "money", at: 13 },
+    tiles: [{ section: "management", at: 18, group: (t) => t.management.landing.groups.money, description: (t) => t.management.landing.tiles.merchShop }],
   },
   {
     // Reports of animals from the public form (0372). Asks animal_report.manage; its card is review_animal_reports.
@@ -433,6 +548,8 @@ export const ROUTES: readonly RouteEntry[] = [
     device: "any",
     menu: false,
     section: "management",
+    hub: { hub: "animals", at: 11 },
+    tiles: [{ section: "management", at: 20, group: (t) => t.management.landing.groups.care, description: (t) => t.management.landing.tiles.animalReports }],
   },
   {
     path: "/management/foundation-papers/board-ids",
@@ -443,6 +560,8 @@ export const ROUTES: readonly RouteEntry[] = [
     device: "any",
     menu: false,
     section: "management",
+    hub: { hub: "running", at: 8 },
+    tiles: [{ section: "management", at: 27, group: (t) => t.management.landing.groups.running, description: (t) => t.management.landing.tiles.boardIds }],
   },
   {
     // Public text waiting for a reader (0345): the approve_text card. Asks text.approve, the activity the database checks.
@@ -453,6 +572,8 @@ export const ROUTES: readonly RouteEntry[] = [
     device: "any",
     menu: false,
     section: "management",
+    hub: { hub: "publicFace", at: 2 },
+    tiles: [{ section: "management", at: 28, group: (t) => t.management.landing.groups.publicFace, description: (t) => t.management.landing.tiles.textApproval }],
   },
   {
     path: "/medical/diets",
@@ -462,6 +583,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.appHome.jobs.feedSpecialDiets,
     device: "any",
     menu: false,
+    hub: { hub: "animals", at: 17 },
   },
   {
     path: "/management/medications",
@@ -472,6 +594,8 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.medicationStock,
     device: "any",
     menu: false,
+    hub: { hub: "animals", at: 4 },
+    tiles: [{ section: "management", at: 10, group: (t) => t.management.landing.groups.care, description: (t) => t.management.landing.tiles.medications }],
   },
   {
     path: "/management/diets",
@@ -482,6 +606,8 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.dietStock,
     device: "any",
     menu: false,
+    hub: { hub: "animals", at: 7 },
+    tiles: [{ section: "management", at: 12, group: (t) => t.management.landing.groups.care, description: (t) => t.management.landing.tiles.diets }],
   },
   {
     path: "/management/recurring-jobs",
@@ -490,6 +616,8 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.recurringJobs,
     device: "any",
     menu: false,
+    hub: { hub: "running", at: 2 },
+    tiles: [{ section: "management", at: 13, group: (t) => t.management.landing.groups.running, description: (t) => t.management.landing.tiles.recurringJobs }],
   },
   {
     path: "/management/stock-usage",
@@ -498,6 +626,8 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.stockUsage,
     device: "any",
     menu: false,
+    hub: { hub: "running", at: 3 },
+    tiles: [{ section: "management", at: 14, group: (t) => t.management.landing.groups.running, description: (t) => t.management.landing.tiles.stockUsage }],
   },
   {
     // Read only (#rxcap t7). Bills, deliveries, prescriptions and animals: without any one the report would be wrong.
@@ -508,6 +638,8 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.prescriptionExceptions,
     device: "any",
     menu: false,
+    hub: { hub: "animals", at: 8 },
+    tiles: [{ section: "management", at: 11, group: (t) => t.management.landing.groups.care, description: (t) => t.management.landing.tiles.prescriptionExceptions, icon: SECTION_ICONS.prescriptions }],
   },
   {
     path: "/management/health-schedule",
@@ -517,6 +649,8 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.healthSchedule,
     device: "any",
     menu: false,
+    hub: { hub: "animals", at: 9 },
+    tiles: [{ section: "management", at: 23, group: (t) => t.management.landing.groups.care, description: (t) => t.management.landing.tiles.healthSchedule }],
   },
   {
     path: "/management/files",
@@ -526,6 +660,8 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.files,
     device: "any",
     menu: false,
+    hub: { hub: "running", at: 5 },
+    tiles: [{ section: "management", at: 24, group: (t) => t.management.landing.groups.running, description: (t) => t.management.landing.tiles.files }],
   },
   {
     // What the nightly check found dead in Drive (0555, #dlnkc). Card drive_links.
@@ -536,6 +672,8 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.appHome.cards.driveLinks,
     device: "any",
     menu: false,
+    hub: { hub: "running", at: 6 },
+    tiles: [{ section: "management", at: 25, group: (t) => t.management.landing.groups.running, description: (t) => t.driveLinks.intro }],
   },
   {
     // The accountant's tax pack (0557, #00e3u). Card tax_pack. It has no control that writes.
@@ -546,6 +684,8 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.taxPack,
     device: "any",
     menu: false,
+    hub: { hub: "money", at: 4 },
+    tiles: [{ section: "management", at: 22, group: (t) => t.management.landing.groups.money, description: (t) => t.management.landing.tiles.taxPack }],
   },
   {
     path: "/management/expenses",
@@ -556,6 +696,8 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.expenses,
     device: "any",
     menu: false,
+    hub: { hub: "money", at: 3 },
+    tiles: [{ section: "management", at: 21, group: (t) => t.management.landing.groups.money, description: (t) => t.management.landing.tiles.expenses }],
   },
   {
     path: "/management/cashflow",
@@ -566,6 +708,8 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.cashflow,
     device: "any",
     menu: false,
+    hub: { hub: "money", at: 2 },
+    tiles: [{ section: "management", at: 16, group: (t) => t.management.landing.groups.money, description: (t) => t.management.landing.tiles.cashflow }],
   },
   {
     path: "/management/translations",
@@ -577,6 +721,8 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.translations,
     device: "any",
     menu: false,
+    hub: { hub: "running", at: 4 },
+    tiles: [{ section: "management", at: 17, group: (t) => t.management.landing.groups.running, description: (t) => t.management.landing.tiles.translations }],
   },
   {
     path: "/admin/who-does-what",
@@ -588,6 +734,8 @@ export const ROUTES: readonly RouteEntry[] = [
     menu: false,
     // Management opens it from its own landing (Lutan, 2026-10-10); Admin lists it on the Settings landing too.
     section: "management",
+    hub: { hub: "people", at: 6 },
+    tiles: [{ section: "management", at: 31, group: (t) => t.management.landing.groups.running, description: (t) => t.management.landing.tiles.whoDoesWhat }, { section: "settings", at: 16, group: (t) => t.admin.landing.groups.system, description: (t) => t.admin.landing.tiles.whoDoesWhat }],
   },
   {
     path: "/admin/website",
@@ -602,6 +750,8 @@ export const ROUTES: readonly RouteEntry[] = [
     menu: false,
     // The website is the Director's job, by day on her phone as Management (Lutan, 2026-10-08).
     section: "management",
+    hub: { hub: "publicFace", at: 0 },
+    tiles: [{ section: "management", at: 8, group: (t) => t.management.landing.groups.publicFace, description: (t) => t.admin.landing.tiles.website }],
   },
   {
     path: "/admin/shop",
@@ -613,6 +763,8 @@ export const ROUTES: readonly RouteEntry[] = [
     device: "any",
     menu: false,
     section: "management",
+    hub: { hub: "money", at: 14 },
+    tiles: [{ section: "management", at: 19, group: (t) => t.management.landing.groups.money, description: (t) => t.management.landing.tiles.shopLinks }],
   },
   {
     path: "/admin/enclosures",
@@ -621,6 +773,8 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.enclosures,
     device: "any",
     menu: false,
+    hub: { hub: "settings", at: 0 },
+    tiles: [{ section: "settings", at: 0, group: (t) => t.admin.landing.groups.facility, description: (t) => t.admin.landing.tiles.enclosures, phoneNote: true }],
   },
   {
     path: "/admin/zones",
@@ -629,6 +783,8 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.zones,
     device: "any",
     menu: false,
+    hub: { hub: "settings", at: 1 },
+    tiles: [{ section: "settings", at: 1, group: (t) => t.admin.landing.groups.facility, description: (t) => t.admin.landing.tiles.zones, phoneNote: true }],
   },
   {
     path: "/admin/facility-map",
@@ -637,6 +793,8 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.facilityMap,
     device: "any",
     menu: false,
+    hub: { hub: "place", at: 5 },
+    tiles: [{ section: "settings", at: 2, group: (t) => t.admin.landing.groups.facility, description: (t) => t.admin.landing.tiles.facilityMap, phoneNote: true }],
   },
   {
     path: "/admin/immunization-types",
@@ -645,6 +803,8 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.immunizationTypes,
     device: "any",
     menu: false,
+    hub: { hub: "settings", at: 2 },
+    tiles: [{ section: "settings", at: 3, group: (t) => t.admin.landing.groups.medical, description: (t) => t.admin.landing.tiles.immunizationTypes, phoneNote: true }],
   },
   {
     path: "/admin/procedure-types",
@@ -653,6 +813,8 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.procedureTypes,
     device: "any",
     menu: false,
+    hub: { hub: "settings", at: 3 },
+    tiles: [{ section: "settings", at: 4, group: (t) => t.admin.landing.groups.medical, description: (t) => t.admin.landing.tiles.procedureTypes }],
   },
   {
     path: "/admin/blood-test-types",
@@ -661,6 +823,8 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.bloodTestTypes,
     device: "any",
     menu: false,
+    hub: { hub: "settings", at: 4 },
+    tiles: [{ section: "settings", at: 5, group: (t) => t.admin.landing.groups.medical, description: (t) => t.admin.landing.tiles.bloodTestTypes }],
   },
   {
     // Settings → Medications, the option-list half of the split of 2026-10-08. Admin only:
@@ -672,6 +836,8 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.medications,
     device: "any",
     menu: false,
+    hub: { hub: "settings", at: 5 },
+    tiles: [{ section: "settings", at: 6, group: (t) => t.admin.landing.groups.medical, description: (t) => t.admin.landing.tiles.medications, phoneNote: true }],
   },
   {
     path: "/admin/diets",
@@ -681,6 +847,8 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.diets,
     device: "any",
     menu: false,
+    hub: { hub: "settings", at: 6 },
+    tiles: [{ section: "settings", at: 7, group: (t) => t.admin.landing.groups.medical, description: (t) => t.admin.landing.tiles.diets, phoneNote: true }],
   },
   {
     // Settings → Sign-in buttons (0456, #prvpk): its own card's activity, the one the save asks.
@@ -690,6 +858,8 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.signInButtons,
     device: "any",
     menu: false,
+    hub: { hub: "settings", at: 7 },
+    tiles: [{ section: "settings", at: 17, group: (t) => t.admin.landing.groups.system, description: (t) => t.admin.landing.tiles.signInButtons }],
   },
   {
     // Settings → Correct an intake date (0302): moves the dates an intake stamped. Opens on its own card's activity.
@@ -699,6 +869,8 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.intakeDate,
     device: "any",
     menu: false,
+    hub: { hub: "settings", at: 8 },
+    tiles: [{ section: "settings", at: 10, group: (t) => t.admin.landing.groups.daily, description: (t) => t.admin.landing.tiles.intakeDate, phoneNote: true }],
   },
   {
     // Utility bills by month, read from the bill lines.
@@ -708,6 +880,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.billsUtilityCosts,
     device: "any",
     menu: false,
+    hub: { hub: "money", at: 9 },
   },
   {
     // Veterinary care billed per animal over a date range (#orgcl t6). Read only; the bill_lines read asks bills.all.
@@ -717,6 +890,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.billsVetCosts,
     device: "any",
     menu: false,
+    hub: { hub: "money", at: 10 },
   },
   {
     // What is waiting (#rvhub, 0585): every queue's count on one page. Asks hub.waiting, the activity of its own card, and nothing else.
@@ -727,6 +901,8 @@ export const ROUTES: readonly RouteEntry[] = [
     device: "any",
     menu: true,
     section: "operations",
+    hub: { hub: "running", at: 0 },
+    tiles: [{ section: "operations", at: 10, group: (t) => t.operations.landing.groups.today, description: (t) => t.operations.landing.tiles.review }],
   },
   {
     // Documents uploaded and stored but not yet filed (#rvhub t5). document_uploads has no card of its own: its read policy asks the type's own
@@ -747,6 +923,7 @@ export const ROUTES: readonly RouteEntry[] = [
     menu: false,
     section: "operations",
     noHomeTile: true,
+    hub: { hub: "animals", at: 6 },
   },
   {
     // The list of records saved without their file (#nodoc t45, t47). Opens for a login whose cards read any of the six marked
@@ -764,6 +941,8 @@ export const ROUTES: readonly RouteEntry[] = [
     menu: false,
     section: "operations",
     noHomeTile: true,
+    hub: { hub: "animals", at: 5 },
+    tiles: [{ section: "operations", at: 11, group: (t) => t.operations.landing.groups.today, description: (t) => t.operations.landing.tiles.awaitingDocuments }],
   },
   {
     // The one bill screen (#bdsln): enter and list every bill, on the Bills activity.
@@ -773,6 +952,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.billsScreen,
     device: "any",
     menu: false,
+    hub: { hub: "money", at: 6 },
   },
   {
     // Add a bill (#fmspl): the form that used to sit on top of /bills/list. saveBill asks bills.all, so the page does.
@@ -782,6 +962,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.billsNew,
     device: "any",
     menu: false,
+    hub: { hub: "money", at: 7 },
   },
   {
     // Bills settings (0305): the places, accounts and kinds bills are filed under. Opens on its own card's activity, bills.sites.
@@ -791,6 +972,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.billsSettings,
     device: "any",
     menu: false,
+    hub: { hub: "money", at: 12 },
   },
   {
     // Add many bills from a spreadsheet: opens for whoever may save a bill, the same test as canImportBills.
@@ -800,6 +982,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.billsImport,
     device: "any",
     menu: false,
+    hub: { hub: "money", at: 11 },
   },
   {
     // #bulku: zones from a spreadsheet, the activity canImportSheet asks.
@@ -809,6 +992,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.admin.setup.import.sheetTitle.zones,
     device: "any",
     menu: false,
+    hub: { hub: "settings", at: 10 },
   },
   {
     // #bulku: enclosures from a spreadsheet, the activity canImportSheet asks.
@@ -818,6 +1002,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.admin.setup.import.sheetTitle.enclosures,
     device: "any",
     menu: false,
+    hub: { hub: "settings", at: 11 },
   },
   {
     // #bulku: residents from a spreadsheet, the activity canImportSheet asks.
@@ -827,6 +1012,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.admin.setup.import.sheetTitle.residents,
     device: "any",
     menu: false,
+    hub: { hub: "settings", at: 12 },
   },
   {
     // #bulku: contacts from a spreadsheet, the activity canImportSheet asks.
@@ -836,6 +1022,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.admin.setup.import.sheetTitle.contacts,
     device: "any",
     menu: false,
+    hub: { hub: "settings", at: 13 },
   },
   {
     // #bulku: placements from a spreadsheet, the activity canImportSheet asks.
@@ -846,6 +1033,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.admin.setup.import.sheetTitle.placements,
     device: "any",
     menu: false,
+    hub: { hub: "settings", at: 14 },
   },
   {
     // Settings → Units (0252): the units of measure ingredients and medicines are counted in.
@@ -855,6 +1043,8 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.units,
     device: "any",
     menu: false,
+    hub: { hub: "settings", at: 9 },
+    tiles: [{ section: "settings", at: 8, group: (t) => t.admin.landing.groups.medical, description: (t) => t.admin.landing.tiles.units, phoneNote: true }],
   },
   {
     path: "/admin/status",
@@ -863,6 +1053,8 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.systemStatus,
     device: "any",
     menu: false,
+    hub: { hub: "settings", at: 15 },
+    tiles: [{ section: "settings", at: 11, group: (t) => t.admin.landing.groups.system, description: (t) => t.admin.landing.tiles.systemStatus }],
   },
   {
     path: "/admin/held-files",
@@ -871,6 +1063,8 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.heldFiles,
     device: "any",
     menu: false,
+    hub: { hub: "settings", at: 16 },
+    tiles: [{ section: "settings", at: 13, group: (t) => t.admin.landing.groups.system, description: (t) => t.admin.landing.tiles.heldFiles }],
   },
   {
     path: "/admin/google-connection",
@@ -879,6 +1073,45 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.googleConnection,
     device: "any",
     menu: false,
+    hub: { hub: "settings", at: 17 },
+    tiles: [{ section: "settings", at: 14, group: (t) => t.admin.landing.groups.system, description: (t) => t.admin.landing.tiles.googleConnection }],
+  },
+  {
+    path: "/admin/stocktaking",
+    adminOnly: true,
+    icon: SECTION_ICONS.diet,
+    label: (t) => t.nav.stocktaking,
+    device: "any",
+    menu: false,
+    tiles: [{ section: "settings", at: 9, group: (t) => t.admin.landing.groups.daily, description: (t) => t.admin.landing.tiles.stocktaking}],
+  },
+  {
+    path: "/admin/recent-changes",
+    adminOnly: true,
+    icon: History,
+    label: (t) => t.nav.recentChanges,
+    device: "any",
+    menu: false,
+    tiles: [{ section: "settings", at: 12, group: (t) => t.admin.landing.groups.system, description: (t) => t.admin.landing.tiles.recentChanges}],
+  },
+  {
+    path: "/admin/security",
+    adminOnly: true,
+    sidebar: "footer",
+    icon: NAV_ICONS.security,
+    label: (t) => t.nav.security,
+    device: "any",
+    menu: false,
+    tiles: [{ section: "settings", at: 15, group: (t) => t.admin.landing.groups.system, description: (t) => t.admin.landing.tiles.security}],
+  },
+  {
+    path: "/admin/assistant",
+    adminOnly: true,
+    icon: Activity,
+    label: (t) => t.nav.assistantLog,
+    device: "any",
+    menu: false,
+    tiles: [{ section: "settings", at: 18, group: (t) => t.admin.landing.groups.system, description: (t) => t.admin.landing.tiles.assistantLog}],
   },
 ];
 

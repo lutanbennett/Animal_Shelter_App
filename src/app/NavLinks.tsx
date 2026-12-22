@@ -39,19 +39,15 @@ function activeHref(pathname: string, items: NavItem[]): string | undefined {
 }
 
 export function NavLinks({
-  canSecurity,
   canSettings,
   canManagement,
   canApprove,
   canOperations,
-  canResidents,
   hasTasks,
   canAppointments,
   urgentCount,
   openPaths,
 }: {
-  /** Whoever may change who can sign in: the Security link. Not an activity (an Admin rule). */
-  canSecurity: boolean;
   /** Opens any page in the Settings section: the Settings link. */
   canSettings: boolean;
   /** Opens any page in the Management section: the Management link. */
@@ -60,8 +56,6 @@ export function NavLinks({
   canApprove: boolean;
   /** Opens any page in the Operations section: its link (opensAnyIn, the landing's own guard). */
   canOperations: boolean;
-  /** Reads the resident record (resident.record): the Residents link. A login without it would open an empty list. */
-  canResidents: boolean;
   /**
    * Has recurring jobs of their own (recurring.do_own): My tasks leads the menu.
    * Without it the menu leads with Appointments, as a doctor's does.
@@ -80,6 +74,10 @@ export function NavLinks({
   const pathname = usePathname();
   const { t } = useI18n();
   const { open, setOpen } = useMobileNav();
+  const openSet = new Set(openPaths);
+  // Links the registry pins outside the subject headings; the login's own cards (openPaths) decide whether each is drawn.
+  const fixedLinks = (slot: "lead" | "footer"): NavItem[] =>
+    ROUTES.filter((r) => r.sidebar === slot && openSet.has(r.path)).map((r) => ({ href: r.path, label: r.label(t), icon: r.icon }));
 
   // Grouped by how often each link is reached for (agreed with the user
   // 2026-09-23): the daily pages, then the role-gated sections.
@@ -114,7 +112,8 @@ export function NavLinks({
               },
             ]
           : []),
-      ...(canResidents ? [{ href: "/residents", label: t.nav.residents, icon: NAV_ICONS.residents }] : []),
+      // The fixed links the registry marks `sidebar: "lead"` (Residents), drawn for whoever opens them.
+      ...fixedLinks("lead"),
       // The daily work (Lutan, 2026-10-08). Staff and volunteers have this
       // section and no other: it opens for anyone who can open one tile.
       ...(canOperations
@@ -168,19 +167,11 @@ export function NavLinks({
       label: t.nav.changePassword,
       icon: NAV_ICONS.changePassword,
     },
-    ...(canSecurity
-      ? [
-          {
-            href: "/admin/security",
-            label: t.nav.security,
-            icon: NAV_ICONS.security,
-          },
-        ]
-      : []),
+    // Security is admin-only (an adminOnly entry); the registry marks it `sidebar: "footer"`.
+    ...fixedLinks("footer"),
   ];
 
   // Every page this login may open, grouped by subject (#mgnav). Layout only: the cards decided openPaths.
-  const openSet = new Set(openPaths);
   const subjects = subjectMenuFor(
     (p) => openSet.has(p),
     (p) => routeFor(p)?.label(t) ?? p,

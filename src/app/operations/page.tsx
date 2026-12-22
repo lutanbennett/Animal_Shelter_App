@@ -1,7 +1,6 @@
-import { canOpen, routeFor } from "@/lib/permissions/routes";
 import { requireAnyPageIn } from "@/lib/permissions/require";
 import { getT } from "@/lib/i18n/get-t";
-import type { Dictionary } from "@/lib/i18n/dictionaries/en";
+import { hubTiles } from "@/lib/menu/hub-tiles";
 import { SectionTiles, type SectionTile } from "@/components/SectionTiles";
 import { landingGroupTiles, leadWith } from "@/lib/home/landing";
 
@@ -17,35 +16,11 @@ import { landingGroupTiles, leadWith } from "@/lib/home/landing";
  * nobody's access. It opens for anyone who can open one tile, so staff and volunteers, who never
  * had Management or Settings, have this section in their menu.
  */
-type Group = keyof Dictionary["operations"]["landing"]["groups"];
-
-const TILES: { href: string; group: Group; description: (t: Dictionary) => string }[] = [
-  { href: "/enclosures", group: "place", description: (t) => t.operations.landing.tiles.enclosures },
-  { href: "/operations/medication-list", group: "today", description: (t) => t.operations.landing.tiles.medicationList },
-  { href: "/operations/feeding-list", group: "today", description: (t) => t.operations.landing.tiles.feedingList },
-  { href: "/maintenance", group: "place", description: (t) => t.operations.landing.tiles.maintenance },
-  { href: "/stocktake", group: "place", description: (t) => t.operations.landing.tiles.stocktake },
-  { href: "/deliveries", group: "place", description: (t) => t.operations.landing.tiles.deliveries },
-  { href: "/projects", group: "out", description: (t) => t.operations.landing.tiles.projects },
-  { href: "/outreach", group: "out", description: (t) => t.operations.landing.tiles.outreach },
-  { href: "/upcoming-visits", group: "today", description: (t) => t.operations.landing.tiles.vetVisits },
-  { href: "/clinics", group: "today", description: (t) => t.operations.landing.tiles.vets },
-  { href: "/review", group: "today", description: (t) => t.operations.landing.tiles.review },
-  { href: "/awaiting-documents", group: "today", description: (t) => t.operations.landing.tiles.awaitingDocuments },
-  { href: "/website-updates", group: "other", description: (t) => t.operations.landing.tiles.websiteUpdates },
-  { href: "/contacts", group: "other", description: (t) => t.operations.landing.tiles.contacts },
-];
-
 export default async function OperationsPage() {
   const { perms } = await requireAnyPageIn("operations");
   const { t } = await getT();
 
-  const listed: SectionTile[] = TILES.flatMap(({ href, group, description }) => {
-    const route = routeFor(href);
-    return route && canOpen(perms, route)
-      ? [{ href, label: route.label(t), description: description(t), icon: route.icon, group: t.operations.landing.groups[group] }]
-      : [];
-  });
+  const listed: SectionTile[] = hubTiles(perms, "operations", t);
   // The role's Operations group leads, in its order (src/lib/home/landing.ts); the rest of the list follows.
   const led = leadWith<SectionTile>(listed, await landingGroupTiles(perms, "operations", t), (x) => ({ href: x.href, label: x.label, description: "", icon: x.icon }));
   // A led tile this page does not list has no subject heading: keep it at the top, not under someone else's heading.
