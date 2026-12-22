@@ -12,4 +12,6 @@ export function normalizeSlipRef(raw: string | null | undefined): string | null 
 }
 
 /** What the database says about a reference already held, as the screen needs it. A holder this login may not open carries no id, date or amount. */
-export type SlipRefHolder = { kind: "waiting" | "bill" | "repayment"; id: string | null; mayOpen: boolean; date: string | null; amount: number | null; keptBothReason: string | null };
+export type SlipRefHolder = { kind: "waiting" | "bill" | "repayment"; id: string | null; mayOpen: boolean; date: string | null; amount: number | null; keptBothReason: string | null;
+  /** Where Open it goes, set by the server only when this login holds the activity that destination page asks (never guessed on the client). */
+  href?: string | null };
