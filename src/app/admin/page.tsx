@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { Activity, CalendarClock, Grid3x3, History, LogIn } from "lucide-react";
+import { PinnedAndRecent } from "./PinnedAndRecent";
 import { DriveStatus } from "./DriveStatus";
 import { CalendarStatus } from "./CalendarStatus";
 import { canOpen, routeFor } from "@/lib/permissions/routes";
@@ -207,6 +208,8 @@ export default async function AdminPage() {
           <CalendarStatus />
         </Suspense>
       )}
+
+      {perms.isAdmin && <PinnedAndRecent perms={perms} />}
 
       <SectionTiles tiles={tiles} />
     </main>
