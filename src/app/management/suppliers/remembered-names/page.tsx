@@ -4,6 +4,7 @@ import { can } from "@/lib/permissions/can";
 import { requirePermission } from "@/lib/permissions/require";
 import { learnedNameKey } from "@/lib/residents/learned-names";
 import { DeleteNameButton } from "./DeleteNameButton";
+import { DeleteAnimalNameButton } from "./DeleteAnimalNameButton";
 
 type PayeeRow = { id: string; name: string; source: string; created_at: string; is_processor: boolean; suppliers: { name: string } | null };
 
@@ -92,7 +93,7 @@ export default async function RememberedNamesPage(props: { searchParams: Promise
                       </td>
                       <td className="p-2">{row.source === "learned" ? r.sourceLearnedAnimal : r.sourceTyped}</td>
                       <td className="p-2 whitespace-nowrap">{row.created_at.slice(0, 10)}</td>
-                      {canDeleteAnimal && <td className="p-2"><DeleteNameButton id={row.id} animal /></td>}
+                      {canDeleteAnimal && <td className="p-2"><DeleteAnimalNameButton id={row.id} canForget={canDeleteAnimal} /></td>}
                     </tr>
                   ))}
                 </tbody>
@@ -123,7 +124,7 @@ export default async function RememberedNamesPage(props: { searchParams: Promise
                   <td className="p-2">{row.is_processor ? r.processor : (row.suppliers?.name ?? "")}</td>
                   <td className="p-2">{row.source === "learned" ? r.sourceLearned : r.sourceTyped}</td>
                   <td className="p-2 whitespace-nowrap">{row.created_at.slice(0, 10)}</td>
-                  {canDelete && <td className="p-2"><DeleteNameButton id={row.id} /></td>}
+                  {canDelete && <td className="p-2"><DeleteNameButton id={row.id} canForget={canDelete} /></td>}
                 </tr>
               ))}
             </tbody>
