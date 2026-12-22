@@ -1,112 +1,66 @@
-# Release handover — after 0.59.1
+# Release handover — after 0.59.2
 
-This outranks nothing. `docs/release-procedure.md` is the runbook and
-`docs/releases/2026-12-21-0-59-1.md` is what actually happened. **This replaces both `0.59.0`
-editions.** The two findings they were written for are **closed**, and saying so is most of what this
-edition has to do.
+This outranks nothing. `docs/release-procedure.md` is the runbook and `docs/releases/2026-12-22-0-59-2.md` is what actually happened. **This replaces the `0.59.1` edition.**
 
-**All figures measured at `origin/main` = `6d3bf5f55`, the deployed SHA.** A dated reading, not a
-standing fact: re-run each command before quoting it.
+**All figures measured at `origin/main` = `a44c489a665d`, the deployed SHA.** A dated reading, not a standing fact: re-run each command before quoting it.
 
-## 1. THE RANGE IS EMPTY, WHICH IS THE OPPOSITE OF THE LAST EDITION'S WARNING
+## 1. THE ONE THING YOU MUST NOT LET THROUGH: A NEW DEFINER FUNCTION LEFT OWNED BY `postgres`
+
+**The strict tenancy lint went from `0 flagged` to `1` in this release, and the release manager found it rather than the nightly telling anyone.**
 
 ```
-git rev-list --count 6d3bf5f55..origin/main
+check-tenancy-catalogue.mjs --strict --tenant-role rls_definer
+FLAG rule 2  function:public.shelter_time_zone  owner=postgres
+1 flagged (0 views, 1 functions, 0 tables missing definer_all), 44 allowed by name, 0 stale
 ```
 
-**0 at the time of writing**, and `unreleased` holds **0 notes**. `0.59.1` deployed from the tip and
-`main` has not moved since. The second `0.59.0` edition existed to warn that 227 commits were already
-waiting a day after that cut; the position now is the reverse. **Expect it to change within hours**
-once streams resume — measure it, do not trust this line.
+`0597` turned `shelter_time_zone()` from an `immutable` constant into a `SECURITY DEFINER` function and left it on `postgres`. **Its two siblings got it right** — `0595` and `0596` each added their own allow-list entry, which is why the count went 42 → 44 — so this is one migration's omission, not a gap in the rule.
 
-## 2. THE TWO FINDINGS THE LAST EDITIONS CARRIED ARE BOTH CLOSED
+- **It is not a leak**: no arguments, one column, `current_shelter_id()` only. It is excess power, not exposure.
+- **A stream is planned for the fix** (`time-zone-function-owner`, migration `0599`). **If you meet it still flagged, it has not merged.**
+- **THE TRAP IN THE FIX, and it is the reason the release did not do it inline:** re-owning makes the function read `shelters` through `definer_all` instead of past RLS, and if that read fails it returns the `Asia/Bangkok` fallback **silently**. Every shelter is `Asia/Bangkok` today, **so a test on a Bangkok shelter passes whether the read works or not.** Any proof must set a different zone inside `begin … rollback` and call it as `authenticated` **and** as `anon` with a shelter header.
+- **What to copy for next time:** a migration that makes a function `SECURITY DEFINER` must, in the same file, either re-own it to `rls_definer` or add its allow-list entry with a reason. The lint runs at release time and the nightly runs at night; neither is in CI, so nothing stops it at the PR.
 
-- **The `0564` replay refusal: confirmed exactly as described, and it cost this release nothing.** The
-  incremental apply was unaffected on all three databases — `0564` is long applied, the runner skipped
-  it, and all thirteen files went on first time. **It is still armed for a fresh replay** (a rebuilt
-  environment, a new shelter's project, a UAT refresh that replays rather than copies), and the pairing
-  file is a person's to supply. The runbook's section 5 already states that rule in general terms, so
-  it does not need carrying in another handover — **only the fact that it is armed, which is in `0581`'s
-  own header.**
-- **The Worker deploy step was real and is done.** Three commits had touched `worker/`; the production
-  Worker is deployed and both endpoints agree on all three environments.
+## 2. THE RELEASE MANAGER'S OWN MISTAKE, WORTH ONE LINE SO IT IS NOT REPEATED
 
-## 3. THE FINDING WORTH THIS EDITION: AN ANSWER GIVEN ONLY THROUGH A FLAG IS NOT RECORDED
+`node scripts/deploy.mjs --env test 2>&1 | tee <log> | tail -0` exited **1** with a **0-byte log**, having built and uploaded **nothing**. `tail -0` exits at once, `tee` dies on the broken pipe, node's write fails. Re-run writing straight to the file, it went through first time.
 
-`check-deferred-notes.mjs` raised `emhld-owner-types` and `emhld-timer` as *carried from earlier
-releases, unanswered* — **and `0.59.0` had already answered both**, correctly, in its cut plan and its
-record. It answered them through `--deferred-reviewed`, which is **a gate on writing, not a record**, so
-the answers died with the command and the same two questions came back a release later.
+The runbook already forbids piping a deploy through `tail` — for the *other* reason, that `tail` discards the head of the log. **This is a second way to get it wrong and it fails harder:** the known fault loses information, this one loses the command and reports a failure that never happened. **`> <log> 2>&1` is the safe form.**
 
-- **Write the durable answer into `docs/deferred-notes-settled.json`** (`settled`, or `waiting` while
-  the step is open), not only into the flag. `0.59.1` did that for both, and the check now reports
-  *Carried from earlier releases, unanswered: none*.
-- The runbook already says this. **It says it in one sentence most of the way down a long section**, and
-  two consecutive releases read past it. If a third does, the fix is the script refusing a flag-only
-  answer, not another handover paragraph.
+## 3. GAPS IN TEST — HE HAS NOW ASKED FOR THESE BY NAME THREE RELEASES RUNNING
 
-## 4. THE VERSION-NUMBER TRAP FIRED, AND THE RUNBOOK HANDLED IT UNCHANGED
+*"not down gaps in test"* (`0.59.2`), *"take note of gaps in test"* (`0.59.1` and `0.59.0`). **Treat it as a standing expectation.** Count the `pending:` manual lines in the range and list them by what each waits for.
 
-His instruction was *"a minor release, no email"*. In his usage *minor* is the middle-number bump, which
-in this repository is **exactly the bump that mails** — so the two halves point opposite ways if read
-literally.
+For `0.59.2`: **7 of 21 plans**, none a failure. **Four of the six feature rows are "somebody must look at this screen", and three of those screens this release changed.** The seventh is `record-0-59-1` — so **the manual gap is now two releases deep, not one**, and that compounding is the thing to say out loud rather than re-listing names.
 
-**The runbook's rule settles it and needs no change: ask about the email, and derive the version and the
-flag from that answer.** *No email* is unambiguous, so `major: false` and `0.59.1` followed, and all
-fourteen previous releases agree with that shape. **The irreversible direction is sending, and nothing
-was sent.**
+## 4. THE VERSION-NUMBER TRAP FIRED AGAIN AND THE RUNBOOK HANDLED IT AGAIN
 
-**What to take from it:** do not put the two words back to him as options, and do not treat the version
-number as the thing needing confirmation. One thing is worth saying out loud once, as `0.59.1` did —
-this was **25 notes against a previous no-email high of 7**, so if he wants any of it told to anybody,
-the next release can carry those notes.
+*"lets do a minor release, no email"*. In his usage *minor* is the middle-number bump, which here is the bump that **mails**. **The runbook's rule settles it and still needs no change: ask about the email, derive the version and the flag from that answer.** `major: false`, `0.59.2`, and fifteen previous releases agree with the shape. **Do not put the two words back to him as options.**
 
-## 5. MAIL WAS EXERCISED ONLY IN THE NEGATIVE, SO ONE CHECK HAS NO NEW READING
+## 5. MAIL WAS AGAIN EXERCISED ONLY IN THE NEGATIVE — FOUR RELEASES NOW
 
-Nothing has mailed since `0.59.0` (2026-12-19). The subject-and-sender check — production mail must say
-`[Production]`, and the sender must not say *UAT* — therefore has **no new reading**, and the runbook
-says to keep glancing at it anyway. Not a regression; a gap in the evidence that closes the moment a
-major release follows.
+Nothing has mailed since `0.59.0` (2026-12-19). The subject-and-sender check (production mail must say `[Production]`, sender must not say *UAT*) therefore has **no new reading** for the third release running. Not a regression; a gap in the evidence that closes the moment a major release follows.
 
-**What WAS proved, and is worth copying:** the absence of mail was asserted rather than assumed, from
-four independent places — `majorReleasesSince("0.59.0")` is `[]` at the cut, `--plan`'s *not a mailing
-release* line, all three deploys' *so no email*, and **no `release mail for …` line in any of the five
-logs.** That last one is the positive absence rather than an inference from a flag.
+**What was proved, and is worth copying:** the absence was asserted from **five** independent places rather than inferred from the flag — `majorReleasesSince("0.59.1")` is `[]`; `--plan` said *not a mailing release* on all three; each of the three deploys said *so no email*; and **no `release mail for …` line in any of the five logs**, which is the positive absence rather than a deduction.
 
-## 6. THE OLDEST GAPS, EACH RE-TESTED RATHER THAN RE-COPIED
+## 6. WHAT WAS UNUSUAL THIS TIME AND MAY NOT BE NEXT TIME
 
-- **The `0.51.0` System status tiles are still unseen on production — TWENTIETH release.**
-  `git log --oneline aa093bff6..origin/main -- src/app/admin/status/` returns **0 commits**, and the
-  directory does exist (`page.tsx`, `health-tiles.tsx`, `alert-tile.tsx`, `AlertActions.tsx`,
-  `CheckNowButton.tsx`), so the empty answer is a real reading and not a wrong path. **This release added
-  the waiting graph to that same page**, so there is now more on it that nobody has looked at.
-- **The two auth-mail Worker secrets are still absent** (`#nodep` step 2), so the console's "Attach now"
-  would still answer *no Cloudflare key* on the Pi. **Still deliberately not folded into a release:**
-  step 1 would change the one command he has run for twenty releases into one that also pushes secrets,
-  unannounced. His call, with notice.
-- **Nothing behind sign-in was checked in `0.58.0`, `0.59.0` or `0.59.1`**, and the three now stack: the
-  holding area, payment slips, invoice numbers, What is waiting and resident paging have none of them
-  been pressed on production by a person.
+- **Production was the only database behind.** Test and UAT both read `599 applied, 0 pending` *before* the cut, so only production needed the six. **Read `--status` on all three rather than assuming production is the one that lags** — that assumption has been right for twenty releases and was wrong about test and UAT here.
+- **The dry-run was clean on every file.** No `FAILED`-that-is-really-a-dependency-artefact to read past, for the first time in several releases. **Do not conclude the artefact is gone** — it appears whenever one pending file depends on another, and this range simply had none.
+- **Nothing in the range was one-way or destructive**, so "rollback available" was true of the code *and* the schema. That is unusual; most releases have at least one file that is not.
 
-## 7. GAPS IN TEST — HE NOW ASKS FOR THESE BY NAME, TWO RELEASES RUNNING
+## 7. THE OLDEST GAPS, EACH RE-TESTED RATHER THAN RE-COPIED
 
-*"take note of gaps in test"* was the third clause of his instruction on **both** `0.59.0` and `0.59.1`.
-Treat it as a standing expectation, not a one-off: **count the `pending:` manual lines in the range and
-list them in the record by what each waits for.** For `0.59.1` that was **24 plans, 7 of them waiting on
-a Thai reader**, and none a failure.
-
-**One reading worth keeping:** a `pending:` that is actually a *blocked* step reads identically to one
-that is merely unscheduled. `tax-and-currency`'s Australia pass was refused permission to edit
-`test-shelter-2`'s region row — that is `#regst.t10`, not a wait. **Read the reason, not the state.**
+- **The `0.51.0` System status tiles are still unseen on production — TWENTY-FIRST release.** Nothing in this range touches `src/app/admin/status/`.
+- **Nothing behind sign-in checked by a person in `0.58.0`, `0.59.0`, `0.59.1` or `0.59.2`** — four releases stacked. This one adds uploader names on Files and Uploads not yet filed, remembered slip names, the email-body reader on two inboxes, and the tap pages' EN / ไทย button.
+- **The two auth-mail Worker secrets are still absent** (`#nodep` step 2). Still deliberately not folded into a release: step 1 would change the one command he has run for twenty-one releases into one that also pushes secrets, unannounced. **His call, with notice** — unchanged, and not a thing to quietly do.
+- **Dev reads `EDITED AFTER APPLY` on 8 files** (`0567`, `0571`, `0573`, `0574`, `0583`, `0586`, `0588`, `0598`); production and UAT are clean on checksums. `#mdryr` t5 names seven; `0598` is new. **No backlog item was written for the newcomer — that is his to approve.**
+- **`advisories.yml` red every night since 2026-12-12 and nobody has opened the log.** `audit:register` exits 0 locally. The nightly and the PR job disagree about failing *by design*, but whether tonight's red is the known `glob` noise has not been established by anyone for ten days. **The release is where this is supposed to be judged by someone who will act on it.**
 
 ## 8. WHAT IS STILL SETTLED — DO NOT RE-DERIVE IT
 
-- `test-plan` is **advisory, permanently**; `audit` showing `skipped` on a PR with no `package.json`
-  change **is not a pass**; every PR merges on green **on your own head commit**; a red check is never
-  merged past.
-- **The `cooperjaidee.org` purge needs no hand step** — `0.59.1` is the third consecutive exit 0 after
-  `0.54.1` and `0.54.2`. The runbook's caveat was already superseded; this is one more confirmation.
-- **`main` holding still through a whole release is the cheap outcome, not evidence of anything.** Sixth
-  release running. `0.59.1` read the code-identity diff rather than inheriting the conclusion, and it
-  was empty of *everything* rather than merely of the allow-listed build inputs — **but read it, do not
-  inherit this line either.**
+- `test-plan` is **advisory, permanently**; `audit` showing `skipped` on a PR with no `package.json` change **is not a pass**; every PR merges on green **on your own head commit, read with `--json headSha`**; a red check is never merged past.
+- **The `cooperjaidee.org` purge needs no hand step** — `0.59.2` is the fourth consecutive exit 0, and it also purged `tg.cooperjaidee.org`.
+- **`check-deployed-hosts.mjs` reporting production sign-ups as OFF and exiting 0 is CORRECT**, and the runbook's prose is what is wrong: the script fails when they are *allowed*. **Third consecutive release to record it.** Fix the prose or stop recording it; do not "fix" the script.
+- **The post-build `checkout still the one cleared` line is absent from the TEST deploy on purpose** — test is the unguarded environment, as `check-release-guards.mjs` says in as many words. It is present on UAT and production. **That is not a missing step**, and this edition records it because the release manager went looking.
+- **`main` holding still through a whole release is the cheap outcome, not evidence of anything.** Seventh release running. Read it (`git status -sb` before the production `--plan`, plus each build's own re-check line); do not inherit this line either.
