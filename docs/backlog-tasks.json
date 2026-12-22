@@ -218,6 +218,21 @@
    "state": "buildable",
    "since": "2026-12-21",
    "detail": "LUTAN, 2026-12-21, on the same example: \"That may prompt the assistant to ask a couple of questions which I answer like 'do you mean receipt attachments or payment attachments'\", and then \"And I might say 'Either'\". IT CANNOT DO THIS TODAY, AND THAT WAS DELIBERATE. The only asking in the assistant is the request-details tool, which asks for MISSING FIELDS of a draft it has already chosen (`src/lib/assistant/interpret.ts`); `docs/decisions/2026-12-20-assistant-on-cloudflare.md` says in terms that a second mechanism was not built and that the existing one 'has no yes/no', so an ambiguous sentence is declined rather than asked about. WHAT IS NEEDED: a question that offers two or more CATALOGUE ENTRIES rather than form fields, and whose answer steers the route. THE ANSWER MAY WIDEN IT: 'either', 'both' or 'doesn't matter' means the union of the options, shown together and labelled, NOT a failure to choose and NOT a second question. HIS AMBIGUITY IS REAL IN THE DATA, which is why it is the right example: a donation receipt's own file (`donation_receipts.drive_file_id`, the queue in t6) and a bill's payment slip or invoice are different attachments on different records, and 'receipts' in English covers both."
+  },
+  {
+   "id": "t8",
+   "state": "buildable",
+   "text": "The review hub's waiting counts on the home page, beside the pins and the five most recent",
+   "since": "2026-12-22",
+   "detail": "Decided 2026-12-22: the review hub is not a subject and does not belong in a hub. It is everything waiting for a person, which is exactly the home page's job, so its counts go on the home while /review stays as its own screen. The queues and their counts already exist (#rvhub, built 2026-12-20, src/lib/review/queues.ts), so this is a read of them rather than new machinery."
+  },
+  {
+   "id": "t9",
+   "state": "buildable",
+   "text": "The navigator's catalogue is generated from the nav registry, so nothing can be reachable only through the navigator",
+   "since": "2026-12-22",
+   "blockedBy": "nvsix.t1",
+   "detail": "This item's own caveat says a navigator must not be the only way in; generating the catalogue from the same registry the menu draws from makes that structural instead of a promise, because the two cannot drift. It also depends on the registry existing, which is #nvsix t1."
   }
  ],
  "slow5": [
@@ -3395,6 +3410,86 @@
    "text": "Filter the tag print page by zone, so one download is one zone and the whole run of frames is one colour",
    "since": "2026-12-20",
    "detail": "LUTAN, 2026-12-20, REPLACING THE EARLIER IDEA OF PRINTING THE COLOUR IN THE DOWNLOAD: \"As it's a physical activity the shelter will know which colour to print the frames - what may be useful is a filter on the enclosures print page that allows you to select a specific zone rather than just all enclosures, that way I can filter on zone A, get the sheet file that has labels and I know the frames will all be the one colour for that run.\" HE IS RIGHT THAT THE COLOUR DOES NOT NEED PRINTING: the shelter knows its own zone colours, and a sheet that is ALL one zone is self-evidently all one colour. SUPERSEDED, SO DO NOT BUILD IT: the earlier plan to add zone and zones.colour columns to tags.csv and the typing list. THE ZONE IS ALREADY IN HAND AND IS THROWN AWAY ONE LINE LATER, which is why this is small: src/app/enclosures/tags/page.tsx already selects \"name, short_code, zones(name)\" and uses the zone to drop the Lifecycle pseudo-zone, then maps it off before passing the list to TagPress. Keep it, add a zone selector defaulting to all, and filter the list the two download buttons act on. TWO THINGS TO GET RIGHT: the count line (\"Enclosures to tag: 65\") must follow the filter, or it contradicts what the button produces; and the saved file names should carry the zone, since the point is to make several runs - that touches the same two names #tgwrd t2 is already deciding, so do them together rather than renaming twice."
+  }
+ ],
+ "nvsix": [
+  {
+   "id": "t1",
+   "state": "buildable",
+   "text": "Each page declares its home hub in ONE registry, and the sidebar, the hub pages and the navigator's catalogue are all derived from it",
+   "since": "2026-12-22",
+   "detail": "The keystone: until this is done every other task maintains a list by hand, which is the root cause measured in the item. The registry (src/lib/permissions/routes.ts) already holds path, activity, label and icon for 82 pages; it gains a home hub and an optional list of other hubs that may show the page. Five pages are missing from it altogether (/residents, recent changes, the assistant log, security, set-up) and have to be added, /residents first since it is the most-opened page in the app and is currently a hand-written exception in NavLinks."
+  },
+  {
+   "id": "t2",
+   "state": "buildable",
+   "text": "Six hubs replace the three: Residents, Money, Place and things, People, Public face, The shelter - with Settings dissolved into the subjects, Medical and Set up as sub-hubs, and never a third level",
+   "since": "2026-12-22",
+   "blockedBy": "nvsix.t1",
+   "detail": "SectionTiles already carries grouping (#adnav, 2026-12-07), so a subject hub is the Operations page with a different list. A setting sits with the thing it configures - vaccination types under Medical, diets under feeding, enclosures under Place and things - so only genuine plumbing stays in The shelter. A group becomes its own nav page only past about eight tiles or when it already has sub-pages (Bills, Who does what, Set up). Suppliers go under Money, not People: supplier appears in 27 files under bills/ and 34 under management/ against 4 in deliveries and 3 in contacts, and the rule it implies is that an organisation lives with the work it is part of."
+  },
+  {
+   "id": "t3",
+   "state": "buildable",
+   "text": "A sidebar heading opens its hub; retire the 79-link accordion and the Operations and Management top links",
+   "since": "2026-12-22",
+   "blockedBy": "nvsix.t2",
+   "detail": "The accordion was a December answer to a problem the home page answers better, and it can only ever show a label - which is no help to the person who does not know the name. The hub page carries a sentence of description per entry, which is why browsing belongs there. Operations and Management stop existing as navigation ideas: they are audiences (field work versus office work), not subjects, and a shelter that names its roles whatever it likes cannot be expected to know which of the two its job lives in."
+  },
+  {
+   "id": "t4",
+   "state": "buildable",
+   "text": "Add the 23 sidebar-only pages to their hubs so the menu stays complete",
+   "since": "2026-12-22",
+   "blockedBy": "nvsix.t1",
+   "detail": "This is the real work in the change, and it is what keeps #mgnav's requirement met on a different surface. Fifteen of the 23 are sub-pages of something already on a tile and become the contents of a sub-hub: six under Bills (list, owed, utilities, vet costs, import, settings), four under Medical, the five imports under Set up."
+  },
+  {
+   "id": "t5",
+   "state": "buildable",
+   "text": "Rename Animals to Residents in the four group labels",
+   "since": "2026-12-22",
+   "detail": "Lutan, 2026-12-22: \"Animals needs to be called residents for consistency\". The nav link, the page and the import sheet already say Residents; four user-facing labels said animal - \"Animals\" in the sidebar, \"Animal care\" on Management, \"Animals today\" on Operations, \"Your animals and people\" in Set up. Labels and the subject key only, nothing deeper."
+  },
+  {
+   "id": "t6",
+   "state": "buildable",
+   "text": "Residents opens the resident list with its subject tiles on that same page",
+   "since": "2026-12-22",
+   "blockedBy": "nvsix.t2",
+   "detail": "The sidebar already has a Residents link to the animal list, so a Residents subject would otherwise give two entries of the same name. They become one page, and the most-opened page in the app does not move a click further away."
+  },
+  {
+   "id": "t7",
+   "state": "buildable",
+   "text": "Personal navigation layout: the hubs as boxes, drag an item between them, Replicate to put one in more than one box, Delete only ever on a replica",
+   "since": "2026-12-22",
+   "blockedBy": "nvsix.t2",
+   "detail": "His design, 2026-12-22: \"a page that has the groupings in boxes and the user can drop and drag items from one box to another to change their nav hubs, it would also need a replicate button to allow them to replicate a nav item to add it to more than one box but delete would only work for a replicated nav item not the original\". Keyed to the login that changed it, so it can deny nobody anything. Because drag moves an original and delete cannot touch one, every original is always in exactly one box and his \"all items must be shown\" rule holds by construction - there is no layout the editor can express that strands a page. One small table keyed on the login, the same shape as the two that landed on 2026-12-21 for pins and recent visits. A replica is the same page, not a copy that can drift. The layout never widens access: a row for a page the cards do not open is simply not drawn, as pins are re-checked at render - for Admin the case cannot arise, and the check is there so this extends to other roles later without a redesign."
+  },
+  {
+   "id": "t8",
+   "state": "buildable",
+   "text": "A page added in a release lands in its default hub in every profile, flagged as new",
+   "since": "2026-12-22",
+   "blockedBy": "nvsix.t7",
+   "detail": "Lutan, 2026-12-22: \"when we create a new page we will add it to a default nav hub and it will drop into all admin's navigation profiles in that nav hub, the individual admins can then rearrange later if they prefer it somewhere else\". Without this a function somebody asked for arrives invisibly in a rearranged layout. The flag clears when they move it or dismiss it."
+  },
+  {
+   "id": "t9",
+   "state": "buildable",
+   "text": "Rewrite the 184 manual references that name a menu location so they name the page instead",
+   "since": "2026-12-22",
+   "blockedBy": "nvsix.t3",
+   "detail": "85 say \"Management →\", 54 \"Settings →\", 22 \"Operations →\" and 23 in or under Settings. They break whatever we do, since Management stops existing as a navigation idea, and naming the page rather than the path is the same conclusion as the navigator's own rule. Expect a conflict-heavy file: src/lib/manual/en.ts is on the house list of files every stream touches."
+  }
+ ],
+ "vetfl": [
+  {
+   "id": "t1",
+   "text": "Pick the surviving flag (start from the UI's Vet tick) and merge the two: reconcile existing rows so none loses its flag, repoint everything that reads either one (visits and clinics pages, the bills loader's clinic check, any card or policy), drop the other column, and check that a supplier ticked as a vet can be booked for visits. Needs a migration, so it takes a batch's one migration slot.",
+   "state": "buildable",
+   "since": "2026-12-22"
   }
  ]
 }
