@@ -1466,7 +1466,7 @@
   },
   {
    "id": "t64",
-   "text": "Review the photograph of sheet bill 96 (Jaidee Animal Clinic, 2024-09-29, 4,080 THB) and correct its line item descriptions. The upload file's text for this bill is cut off at the start and its descriptions have slipped against the amounts. The 800 and the 180 have no name of their own, and the 5 x @20 = 100.00 text sits against the 800 as well as the 100. 'puppy …' is partly covered by fingers in the source. The six lines add up to the bill total, so only the labels need fixing. The bill stays in the upload as it is until then. Once the names are read off the photo, fix the descriptions in the sheet and re-check the line kinds, since line 1 is Medicine and line 3 is Vet appointment.",
+   "text": "Review the photographs of sheet bills 96 and 361 and correct their line item descriptions, once the images are linked (t19). BILL 96 (Jaidee Animal Clinic, 2024-09-29, 4,080 THB): the upload file's text for it is cut off at the start and its descriptions have slipped against the amounts - the 800 and the 180 have no name of their own, the 5 x @20 = 100.00 text sits against the 800 as well as the 100, and 'puppy ...' is partly covered by fingers in the source. The six lines add up to the bill total, so only the labels need fixing, and re-check the line kinds, since line 1 is Medicine and line 3 is Vet appointment. BILL 361: added by Lutan 2026-12-23; no fault is recorded for it yet, so read its photograph and say what needs correcting. Both bills stay in the upload as they are until then.",
    "state": "buildable",
    "since": "2026-12-22",
    "blockedBy": "blimp.t19"
