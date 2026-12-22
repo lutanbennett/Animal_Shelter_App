@@ -44,12 +44,13 @@ async function main() {
   const read = async () => ({
     suppliers: await query(`select id, ${SUP.join(", ")} from suppliers where ${S}`),
     locations: await query(`select id, supplier_id, ${LOC.join(", ")} from supplier_locations where ${S}`),
+    accounts: (await query(`select count(*)::int as c from bill_accounts where ${S}`))[0].c,
     kinds: (await query(`select coalesce(p.label || ' > ', '') || k.label as k from bill_kinds k left join bill_kinds p on p.id = k.parent_id where k.${S} and k.archived_at is null order by 1`)).map((r) => r.k),
   });
   const here = await read();
   if (out) {
     writeFileSync(out, JSON.stringify(here, null, 1));
-    console.log(`exported ${here.suppliers.length} suppliers, ${here.locations.length} branches, ${here.kinds.length} live kinds from ${envName}`);
+    console.log(`exported ${here.suppliers.length} suppliers, ${here.locations.length} branches, ${here.kinds.length} live kinds, ${here.accounts} bill accounts (counted, not copied) from ${envName}`);
     return;
   }
 
@@ -84,6 +85,11 @@ async function main() {
     const onlyHere = here.kinds.filter((k) => !src.kinds.includes(k));
     const onlyThere = src.kinds.filter((k) => !here.kinds.includes(k));
     console.log(`bill kinds (compared, never copied): ${onlyHere.length} only on UAT ${JSON.stringify(onlyHere)}, ${onlyThere.length} only in the export ${JSON.stringify(onlyThere)}`);
+
+    // Accounts are counted, never copied (#blimp t63): production held none on 2026-12-22 and the loader makes its own. Say so loudly the day that stops being true.
+    if (src.accounts === undefined) console.log("bill accounts: the export predates the count; re-export to compare");
+    else if (src.accounts > 0) console.log(`bill accounts: WARNING production holds ${src.accounts}, UAT ${here.accounts}; accounts are NOT mirrored by this script, so UAT will differ. Add a mirror (#blimp t63).`);
+    else console.log(`bill accounts: production holds 0 (UAT ${here.accounts}); nothing to mirror`);
 
     const mine = new Map(here.suppliers.map((s) => [key(s.name), s]));
     const theirs = new Map(src.suppliers.map((s) => [key(s.name), s]));
