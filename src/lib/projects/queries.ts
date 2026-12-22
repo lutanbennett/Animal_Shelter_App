@@ -1,3 +1,4 @@
+import { type Labels } from "@/lib/i18n/labels";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 /**
@@ -29,7 +30,7 @@ export type ProjectFolder = {
   parent_folder_id: string | null;
   top_level_category: ProjectCategory;
   name: string;
-  name_th: string | null;
+  labels: Labels;
   summary: string | null;
   project_date: string | null;
   location: string | null;
@@ -54,10 +55,10 @@ export type ProjectPhoto = {
 };
 
 /** A folder's ancestors root-first, then itself — the breadcrumb. */
-export type ProjectFolderPath = Pick<ProjectFolder, "id" | "name" | "name_th">[];
+export type ProjectFolderPath = Pick<ProjectFolder, "id" | "name" | "labels">[];
 
 const SUMMARY_COLUMNS =
-  "id, parent_folder_id, top_level_category, name, name_th, summary, project_date, location, is_public, cover_attachment_id, drive_folder_id, created_at, updated_at, child_count, photo_count, thumbnail_drive_file_id";
+  "id, parent_folder_id, top_level_category, name, labels, summary, project_date, location, is_public, cover_attachment_id, drive_folder_id, created_at, updated_at, child_count, photo_count, thumbnail_drive_file_id";
 
 /** The category rows, in the shelter's order. */
 export async function loadProjectCategories(
@@ -118,7 +119,7 @@ export async function loadProjectPhotos(
   return { photos: data ?? [], error: error?.message ?? null };
 }
 
-type PathRow = { id: string; name: string; name_th: string | null; parent_folder_id: string | null };
+type PathRow = { id: string; name: string; labels: Labels; parent_folder_id: string | null };
 
 /**
  * Walks up from a folder to its category, one query per level. Trees are
@@ -135,13 +136,13 @@ export async function loadProjectFolderPath(
   for (let depth = 0; cursor && depth < 32; depth += 1) {
     const result: { data: PathRow[] | null } = await supabase
       .from("project_folders")
-      .select("id, name, name_th, parent_folder_id")
+      .select("id, name, labels, parent_folder_id")
       .eq("id", cursor)
       .limit(1)
       .returns<PathRow[]>();
     const row = result.data?.[0];
     if (!row) break;
-    path.unshift({ id: row.id, name: row.name, name_th: row.name_th });
+    path.unshift({ id: row.id, name: row.name, labels: row.labels });
     cursor = row.parent_folder_id;
   }
   return path;

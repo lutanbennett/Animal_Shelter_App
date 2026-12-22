@@ -1,3 +1,4 @@
+import { labelIn } from "@/lib/i18n/labels";
 import Link from "next/link";
 import { Boxes } from "lucide-react";
 import { ActionLink } from "@/components/ActionLink";
@@ -77,9 +78,9 @@ export default async function DietSettingsPage() {
                     </span>
                   )}
                 </span>
-                {recipe.nameTh && (
+                {labelIn(recipe.labels, "name", "th") && (
                   <span lang="th" className="text-sm text-foreground">
-                    {recipe.nameTh}
+                    {labelIn(recipe.labels, "name", "th")}
                   </span>
                 )}
                 <span className="text-sm text-foreground">

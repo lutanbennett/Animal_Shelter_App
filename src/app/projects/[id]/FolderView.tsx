@@ -1,5 +1,6 @@
 "use client";
 
+import { labelIn, labelOr } from "@/lib/i18n/labels";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -52,7 +53,7 @@ function Breadcrumb({ path }: { path: ProjectFolderPath }) {
           <Link href={`/projects/${crumb.id}`} className="hover:text-foreground hover:underline">
             {i === 0
               ? projectCategoryLabel(t, crumb.name)
-              : (locale === "th" && crumb.name_th) || crumb.name}
+              : labelOr(crumb.labels, "name", locale, crumb.name)}
           </Link>
         </span>
       ))}
@@ -155,7 +156,7 @@ export function FolderView({
               </label>
               <label className="flex flex-col gap-1 text-xs font-medium text-muted">
                 {f.nameThLabel}
-                <input name="nameTh" defaultValue={folder.name_th ?? ""} maxLength={120} className={inputClass} />
+                <input name="nameTh" defaultValue={labelIn(folder.labels, "name", "th") ?? ""} maxLength={120} className={inputClass} />
               </label>
             </div>
             <div className="flex justify-end gap-2">
@@ -174,9 +175,9 @@ export function FolderView({
                 <Folder aria-hidden="true" className="h-8 w-8 shrink-0 text-primary" />
                 <div className="flex min-w-0 flex-col">
                   <h1 className="truncate text-2xl font-semibold text-foreground">{displayName}</h1>
-                  {!isCategory && folder.name_th && (
+                  {!isCategory && labelIn(folder.labels, "name", "th") && (
                     <span className="truncate text-sm text-muted">
-                      {locale === "th" ? folder.name : folder.name_th}
+                      {locale === "th" ? folder.name : labelIn(folder.labels, "name", "th")}
                     </span>
                   )}
                 </div>
@@ -274,7 +275,7 @@ export function FolderView({
                 >
                   <label className="flex flex-col gap-1 text-xs font-medium text-muted">
                     {info.thaiTitle}
-                    <input name="nameTh" defaultValue={folder.name_th ?? ""} maxLength={120} className={inputClass} />
+                    <input name="nameTh" defaultValue={labelIn(folder.labels, "name", "th") ?? ""} maxLength={120} className={inputClass} />
                     <span className="font-normal">{info.thaiTitleHint}</span>
                   </label>
                   <label className="flex flex-col gap-1 text-xs font-medium text-muted">
@@ -310,12 +311,12 @@ export function FolderView({
                 <>
                   <div className="flex flex-col gap-0.5 text-sm">
                     <span className="text-xs font-medium text-muted">{info.thaiTitle}</span>
-                    {folder.name_th ? (
-                      <span className="text-foreground">{folder.name_th}</span>
+                    {labelIn(folder.labels, "name", "th") ? (
+                      <span className="text-foreground">{labelIn(folder.labels, "name", "th")}</span>
                     ) : (
                       <span className="text-muted">{info.noThaiTitle}</span>
                     )}
-                    {!folder.name_th && folder.is_public && (
+                    {!labelIn(folder.labels, "name", "th") && folder.is_public && (
                       <span className="text-xs text-primary">{info.thaiFallbackNote}</span>
                     )}
                   </div>
@@ -361,7 +362,7 @@ export function FolderView({
                 {t.projects.backToParent(
                   path.length === 2
                     ? projectCategoryLabel(t, parent.name)
-                    : (locale === "th" && parent.name_th) || parent.name,
+                    : labelOr(parent.labels, "name", locale, parent.name),
                 )}
               </Link>
             )}

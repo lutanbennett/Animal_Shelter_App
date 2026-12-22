@@ -1,10 +1,10 @@
 "use client";
 
+import { labelOr } from "@/lib/i18n/labels";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { createPortal } from "react-dom";
 import { Check, ClipboardCheck, Layers, Search, TriangleAlert } from "lucide-react";
 import { useI18n } from "@/lib/i18n/I18nProvider";
-import { localLabel } from "@/lib/translations/labels";
 import { formatDateTime } from "@/lib/format";
 import { formatQuantity } from "@/lib/diets/options";
 import { readStock } from "@/lib/management/stock";
@@ -473,9 +473,9 @@ function StocktakeRow({
   const lastLine = neverCounted
     ? s.notCounted
     : `${s.lastCount(formatQuantity(item.lastCount), item.unit)}${
-        lastInUnit ? ` (${t.units.onHand(formatQuantity(lastInUnit), localLabel(locale, typedUnit!.unit, typedUnit!.unitTh))})` : ""
+        lastInUnit ? ` (${t.units.onHand(formatQuantity(lastInUnit), labelOr(typedUnit!.labels, "unit", locale, typedUnit!.unit))})` : ""
       } · ${t.management.stock.countedAgo(countedDaysAgo(item))}`;
-  const shownUnit = typedUnit ? localLabel(locale, typedUnit.unit, typedUnit.unitTh) : item.unit;
+  const shownUnit = typedUnit ? labelOr(typedUnit.labels, "unit", locale, typedUnit.unit) : item.unit;
 
   return (
     <li
@@ -541,7 +541,7 @@ function StocktakeRow({
             <option value="">{item.unit}</option>
             {conversions.map((c) => (
               <option key={c.id} value={c.unit}>
-                {localLabel(locale, c.unit, c.unitTh)}
+                {labelOr(c.labels, "unit", locale, c.unit)}
               </option>
             ))}
           </select>
@@ -745,5 +745,5 @@ function ReviewDialog({
 
 /** A typed unit (the English key a count stamps) in the reader's language (0166). */
 function unitName(locale: Locale, unit: string, conversions: readonly UnitConversion[] | undefined) {
-  return localLabel(locale, unit, conversions?.find((c) => c.unit === unit)?.unitTh);
+  return labelOr(conversions?.find((c) => c.unit === unit)?.labels, "unit", locale, unit);
 }

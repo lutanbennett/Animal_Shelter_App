@@ -188,7 +188,7 @@ export default async function PurchasingPage(props: PageProps<"/management/purch
               .filter((a) => a.unit !== purchase?.unit)
               .map((a) => {
                 const c = bought.find((x) => x.unit === a.unit);
-                return { ...a, label: c ? localLabel(locale, c.unit, c.unitTh) : a.unit };
+                return { ...a, label: c ? labelOr(c.labels, "unit", locale, c.unit) : a.unit };
               })
           : [];
       return {
@@ -196,7 +196,7 @@ export default async function PurchasingPage(props: PageProps<"/management/purch
         kind,
         unitLabel: kind === "medication" ? doseUnitLabel(t, r.unit) : dietUnitLabel(t, r.unit),
         isStandard: false,
-        pack: purchase ? { unit: localLabel(locale, purchase.unit, purchase.unitTh), basePer: purchase.basePer } : null,
+        pack: purchase ? { unit: labelOr(purchase.labels, "unit", locale, purchase.unit), basePer: purchase.basePer } : null,
         supplierId: suppliers.get(r.id) ?? null,
         leadDays: r.reorder_lead_days,
         row,

@@ -1,3 +1,4 @@
+import { labelOr } from "@/lib/i18n/labels";
 import Link from "next/link";
 import {
   Ambulance,
@@ -147,7 +148,7 @@ export default async function ManagementDashboardPage(
       // Through the picker view, as every other reader of vaccine names does:
       // immunization_types itself is not readable by every role that sees this.
       .select(
-        "resident_id, date_administered, immunization_types:picker_immunization_types(name, name_th)",
+        "resident_id, date_administered, immunization_types:picker_immunization_types(name, labels)",
       )
       // 0124: an archived dose is a deleted one.
       .is("archived_at", null)
@@ -207,7 +208,7 @@ export default async function ManagementDashboardPage(
     // Grouped under the vaccine's name in the reader's language.
     immunizations: (immunizationsResult.data ?? []).map((row) => {
       const type = row.immunization_types;
-      const name = locale === "th" && type?.name_th ? type.name_th : type?.name;
+      const name = type ? labelOr(type.labels, "name", locale, type.name) : undefined;
       return { ...row, immunization_types: name ? { name } : null };
     }),
   });

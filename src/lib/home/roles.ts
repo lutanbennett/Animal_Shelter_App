@@ -36,13 +36,13 @@ export async function listHomeRoles(supabase: SupabaseClient): Promise<HomeRole[
 export async function loadRolePermissions(supabase: SupabaseClient, roleKey: string): Promise<Permissions | null> {
   const { data: role } = await supabase
     .from("roles")
-    .select("id, key, name, name_th, kind, home_path")
+    .select("id, key, name, labels, kind, home_path")
     .eq("key", roleKey)
     .maybeSingle();
   if (!role) return null;
   const { data: cells } = await supabase.from("role_permissions").select("activity, level").eq("role_id", role.id);
   return parsePermissions({
-    role: { key: role.key, name: role.name, name_th: role.name_th, kind: role.kind, home_path: role.home_path },
+    role: { key: role.key, name: role.name, labels: role.labels, kind: role.kind, home_path: role.home_path },
     is_admin: role.key === "admin",
     permissions: Object.fromEntries((cells ?? []).map((c) => [c.activity, c.level])),
   });

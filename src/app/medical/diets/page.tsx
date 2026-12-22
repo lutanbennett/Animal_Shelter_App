@@ -1,3 +1,4 @@
+import { labelIn, labelOr } from "@/lib/i18n/labels";
 import Image from "next/image";
 import Link from "next/link";
 import { PawPrint, Utensils } from "lucide-react";
@@ -52,7 +53,7 @@ export default async function SpecialDietsPage(props: PageProps<"/medical/diets"
     const meals = diet.mealsPerDay && diet.mealsPerDay > 0 ? diet.mealsPerDay : null;
     return (
       <li key={diet.residentDietId} className="flex flex-col gap-1">
-        <p className="break-words text-lg font-medium text-foreground">{localLabel(locale, diet.name, diet.nameTh)}</p>
+        <p className="break-words text-lg font-medium text-foreground">{labelOr(diet.labels, "name", locale, diet.name)}</p>
         <ul className="flex flex-col gap-1">
           {diet.ingredients.map((ing) => {
             const perMeal = ing.dailyQuantity != null && meals ? ing.dailyQuantity / meals : ing.dailyQuantity;
@@ -67,7 +68,7 @@ export default async function SpecialDietsPage(props: PageProps<"/medical/diets"
                 <Utensils aria-hidden className="h-6 w-6 shrink-0 text-foreground" />
                 <span className="break-words text-xl font-semibold text-foreground">{amount}</span>
                 {perDay && <span className="text-sm text-muted">({perDay})</span>}
-                <span className="break-words text-lg text-foreground">{localLabel(locale, ing.name, ing.nameTh)}</span>
+                <span className="break-words text-lg text-foreground">{labelOr(ing.labels, "name", locale, ing.name)}</span>
               </li>
             );
           })}
@@ -166,12 +167,12 @@ export default async function SpecialDietsPage(props: PageProps<"/medical/diets"
       {list.zones.map((zone) => (
         <section key={zone.zone.name} className="flex flex-col gap-4">
           <h2 className="break-words border-b border-border pb-1 text-xl font-semibold text-foreground">
-            <ZoneName name={placeName(locale, zone.zone.name, zone.zone.nameTh)} colour={zone.zone.colour} />
+            <ZoneName name={placeName(locale, zone.zone.name, labelIn(zone.zone.labels, "name", locale))} colour={zone.zone.colour} />
           </h2>
           {zone.enclosures.map((e) => (
             <div key={e.enclosure.name} className="flex flex-col gap-2">
               <h3 className="flex flex-wrap items-baseline justify-between gap-x-3 text-lg font-semibold text-foreground">
-                <span className="min-w-0 break-words">{placeName(locale, e.enclosure.name, e.enclosure.nameTh)}</span>
+                <span className="min-w-0 break-words">{placeName(locale, e.enclosure.name, labelIn(e.enclosure.labels, "name", locale))}</span>
                 <span className="text-sm font-normal text-muted">{d.residentsCount(e.residents.length)}</span>
               </h3>
               <ul className="flex flex-col gap-3">{e.residents.map((r) => residentCard(r))}</ul>

@@ -11,7 +11,7 @@ const standard = {
 };
 const special = { id: "sp", name: "Kidney diet", isStandard: false, servings: DEFAULT_SERVINGS, lines: [line("k", "Kibble", "cup", 1)] };
 const diets = new Map([[standard.id, standard], [special.id, special]]);
-const place = (zone, enclosure) => ({ zone: { name: zone, nameTh: null, colour: null }, enclosure: { id: enclosure, name: enclosure, nameTh: null } });
+const place = (zone, enclosure) => ({ zone: { name: zone, labels: null, colour: null }, enclosure: { id: enclosure, name: enclosure, labels: null } });
 const dog = (id, size, extra = {}) => ({
   id, name: id, thaiName: null, photoFileId: null, size, status: "Resident", place: place("Left Zone", "Pen 1"),
   dietId: "std", mealsPerDay: 2, portionFactor: null, rounds: ["morning", "evening"], notes: null, ...extra,

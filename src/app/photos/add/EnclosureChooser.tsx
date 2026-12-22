@@ -1,5 +1,6 @@
 "use client";
 
+import { labelIn, type Labels } from "@/lib/i18n/labels";
 import { useState } from "react";
 import { placeName } from "@/lib/enclosures/names";
 import { useI18n } from "@/lib/i18n/I18nProvider";
@@ -25,7 +26,7 @@ export function EnclosureChooser({
   const a = t.addPhotos.enclosure;
   const [zoneId, setZoneId] = useState<string | null>(null);
   const zone = choices.zones.find((z) => z.id === zoneId) ?? null;
-  const labelOf = (e: { name: string; nameTh: string | null }) => placeName(locale, e.name, e.nameTh);
+  const labelOf = (e: { name: string; labels: Labels }) => placeName(locale, e.name, labelIn(e.labels, "name", locale));
   const all = choices.zones.flatMap((z) => z.enclosures);
   const recent = recentIds.map((id) => all.find((e) => e.id === id)).filter((e): e is (typeof all)[number] => !!e);
   const chip =

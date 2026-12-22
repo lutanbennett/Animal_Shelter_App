@@ -1,3 +1,4 @@
+import { labelOr, type Labels } from "@/lib/i18n/labels";
 import { CLINIC_EMBED, clinicNameTh, type EmbeddedClinic } from "@/lib/clinics/organisations";
 import { withVisitCosts } from "@/lib/clinics/visit-cost";
 import { NoteText } from "@/components/NoteText";
@@ -77,20 +78,20 @@ export default async function ClinicVisitPage(props: PageProps<"/clinic-visits/[
     loadBillPhotos(supabase, "clinic_visit", [id]),
     supabase
       .from("blood_tests")
-      .select("id, date, blood_test_types(name, name_th)")
+      .select("id, date, blood_test_types(name, labels)")
       .eq("clinic_visit_id", id)
-      .returns<{ id: string; date: string; blood_test_types: { name: string; name_th: string | null } | null }[]>(),
+      .returns<{ id: string; date: string; blood_test_types: { name: string; labels: Labels } | null }[]>(),
     supabase
       .from("procedures")
-      .select("id, date, procedure_types(name, name_th)")
+      .select("id, date, procedure_types(name, labels)")
       .eq("clinic_visit_id", id)
-      .returns<{ id: string; date: string; procedure_types: { name: string; name_th: string | null } | null }[]>(),
+      .returns<{ id: string; date: string; procedure_types: { name: string; labels: Labels } | null }[]>(),
     supabase
       .from("prescriptions")
-      .select("id, start_date, dose_quantity, medication:picker_medications(name, dose_unit, name_th)")
+      .select("id, start_date, dose_quantity, medication:picker_medications(name, dose_unit, labels)")
       .eq("clinic_visit_id", id)
       .is("archived_at", null)
-      .returns<{ id: string; start_date: string; dose_quantity: number | null; medication: { name: string; dose_unit: string | null; name_th: string | null } | null }[]>(),
+      .returns<{ id: string; start_date: string; dose_quantity: number | null; medication: { name: string; dose_unit: string | null; labels: Labels } | null }[]>(),
     supabase
       .from("weight")
       .select("id, date, weight_kg")
@@ -242,17 +243,17 @@ export default async function ClinicVisitPage(props: PageProps<"/clinic-visits/[
         {!anyRecorded && <p className="text-sm text-muted">{v.nothingRecorded}</p>}
         {group(
           v.bloodTests,
-          blood.map((b) => ({ files: filesOf(b.id), label: `${b.blood_test_types ? localLabel(locale, b.blood_test_types.name, b.blood_test_types.name_th) : v.bloodTests} · ${formatDate(b.date, locale)}` })),
+          blood.map((b) => ({ files: filesOf(b.id), label: `${b.blood_test_types ? labelOr(b.blood_test_types.labels, "name", locale, b.blood_test_types.name) : v.bloodTests} · ${formatDate(b.date, locale)}` })),
           `/residents/${rid}/blood-tests`,
         )}
         {group(
           v.procedures,
-          procs.map((p) => ({ files: filesOf(p.id), label: `${p.procedure_types ? localLabel(locale, p.procedure_types.name, p.procedure_types.name_th) : v.procedures} · ${formatDate(p.date, locale)}` })),
+          procs.map((p) => ({ files: filesOf(p.id), label: `${p.procedure_types ? labelOr(p.procedure_types.labels, "name", locale, p.procedure_types.name) : v.procedures} · ${formatDate(p.date, locale)}` })),
           `/residents/${rid}/procedures`,
         )}
         {group(
           v.prescriptions,
-          rxs.map((p) => ({ label: `${p.medication ? localLabel(locale, p.medication.name, p.medication.name_th) : v.prescriptions} · ${formatDate(p.start_date, locale)}` })),
+          rxs.map((p) => ({ label: `${p.medication ? labelOr(p.medication.labels, "name", locale, p.medication.name) : v.prescriptions} · ${formatDate(p.start_date, locale)}` })),
           `/residents/${rid}/prescriptions`,
         )}
         {group(

@@ -1,3 +1,4 @@
+import type { Labels } from "@/lib/i18n/labels";
 import { dayAmount, perMealAmount, type DietServings } from "@/lib/diets/servings";
 import type { PlaceOrder } from "@/lib/enclosures/order";
 
@@ -29,8 +30,8 @@ export type FeedingDiet = {
 };
 
 export type FeedingPlace = {
-  zone: { name: string; nameTh: string | null; colour: string | null };
-  enclosure: { id: string | null; name: string; nameTh: string | null };
+  zone: { name: string; labels: Labels; colour: string | null };
+  enclosure: { id: string | null; name: string; labels: Labels };
 };
 
 export type FeedingDog = {
@@ -119,13 +120,13 @@ export function blocksFor(dogs: readonly FedDog[]): DietBlock[] {
 }
 
 export type EnclosureGroup = {
-  enclosure: { id: string | null; name: string; nameTh: string | null };
+  enclosure: { id: string | null; name: string; labels: Labels };
   dogs: FedDog[];
   blocks: DietBlock[];
 };
 
 export type ZoneGroup = {
-  zone: { name: string; nameTh: string | null; colour: string | null };
+  zone: { name: string; labels: Labels; colour: string | null };
   dogs: FedDog[];
   blocks: DietBlock[];
   enclosures: EnclosureGroup[];

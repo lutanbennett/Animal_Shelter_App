@@ -10,7 +10,7 @@ import th from "../i18n/dictionaries/th.ts";
 
 const role = (permissions, key = "any_role") =>
   parsePermissions({
-    role: { key, name: "x", name_th: null, kind: "custom", opens_app: true, home_path: null },
+    role: { key, name: "x", labels: null, kind: "custom", opens_app: true, home_path: null },
     is_admin: false,
     permissions,
   });

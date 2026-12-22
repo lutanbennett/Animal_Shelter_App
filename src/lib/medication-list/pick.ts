@@ -1,3 +1,4 @@
+import type { Labels } from "@/lib/i18n/labels";
 import type { ListedMedication, MedicationList } from "./load";
 
 export type PickLine = {
@@ -14,11 +15,11 @@ export type PickLine = {
 };
 
 export type PickEnclosure = {
-  enclosure: { name: string; nameTh: string | null };
+  enclosure: { name: string; labels: Labels };
   lines: PickLine[];
 };
 export type PickZone = {
-  zone: { name: string; nameTh: string | null; colour: string | null };
+  zone: { name: string; labels: Labels; colour: string | null };
   lines: PickLine[];
   enclosures: PickEnclosure[];
 };

@@ -1,3 +1,4 @@
+import { labelOr, type Labels } from "@/lib/i18n/labels";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 
 /**
@@ -72,12 +73,12 @@ export function impactStats(t: Dictionary, stats: ShelterStats | null): ImpactSt
 export type ImpactFigure = {
   key: string;
   label: string;
-  label_th: string | null;
+  labels: Labels;
   total: number;
   since_year: number | null;
 };
 
-export const IMPACT_FIGURE_COLUMNS = "key, label, label_th, total, since_year";
+export const IMPACT_FIGURE_COLUMNS = "key, label, labels, total, since_year";
 
 /** Tiles for the band, in the Thai label when the reader wants it and one exists. */
 export function impactFigureStats(
@@ -86,7 +87,7 @@ export function impactFigureStats(
   sinceTemplate: string,
 ): ImpactStat[] {
   return (figures ?? []).map((f) => {
-    const label = (locale === "th" && f.label_th?.trim()) || f.label;
+    const label = labelOr(f.labels, "label", locale, f.label);
     return {
       key: `figure-${f.key}`,
       value: f.total,
@@ -102,7 +103,7 @@ export function impactFigureStats(
 export type ImpactBaselineRow = {
   key: string;
   label: string;
-  label_th: string | null;
+  labels: Labels;
   baseline_count: number | null;
   baseline_date: string | null;
   since_year: number | null;

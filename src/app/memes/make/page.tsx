@@ -1,3 +1,4 @@
+import { labelOr } from "@/lib/i18n/labels";
 import Link from "next/link";
 import { BackLink } from "@/components/BackLink";
 import { getT } from "@/lib/i18n/get-t";
@@ -177,11 +178,10 @@ export default async function MakeMemePage(props: PageProps<"/memes/make">) {
   const photoOf = new Map((profiles ?? []).map((p) => [p.id, p.profile_photo_drive_file_id]));
   const rank = new Map<string, number>();
   for (const a of recent ?? []) if (!rank.has(a.owner_id)) rank.set(a.owner_id, rank.size);
-  const th = locale === "th";
   const list = pickable
     .map((r) => {
-      const zone = th ? (r.zone?.nameTh ?? r.zone?.name) : r.zone?.name;
-      const enc = th ? (r.enclosure?.nameTh ?? r.enclosure?.name) : r.enclosure?.name;
+      const zone = r.zone ? labelOr(r.zone.labels, "name", locale, r.zone.name) : undefined;
+      const enc = r.enclosure ? labelOr(r.enclosure.labels, "name", locale, r.enclosure.name) : undefined;
       const photo = photoOf.get(r.id);
       return {
         id: r.id,

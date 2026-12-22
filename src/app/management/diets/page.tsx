@@ -1,7 +1,6 @@
 import { ActionLink } from "@/components/ActionLink";
 import { ArrowLeft, ArrowUpDown, ClipboardCheck, ListChecks, Scale, ShoppingCart, Truck } from "lucide-react";
 import { getT } from "@/lib/i18n/get-t";
-import { localLabel } from "@/lib/translations/labels";
 import { labelOr, type Labels } from "@/lib/i18n/labels";
 import { DietStockCards, type DietStockRow } from "./DietStockCards";
 import { ForecastWindowPicker } from "@/components/ForecastWindowPicker";
@@ -132,7 +131,7 @@ export default async function DietStockPage(props: PageProps<"/management/diets"
   const deliveryCosts = await loadDeliveryCosts(supabase, "diet");
   // A unit's English is its key; what the page shows is the reader's language (0166).
   const shownUnit = <T extends { unit: string }>(itemId: string, x: T | null): T | null =>
-    x && { ...x, unit: localLabel(locale, x.unit, conversions.data[itemId]?.find((c) => c.unit === x.unit)?.unitTh) };
+    x && { ...x, unit: labelOr(conversions.data[itemId]?.find((c) => c.unit === x.unit)?.labels, "unit", locale, x.unit) };
   // Deliveries since each count are part of the cupboard now (stock.ts), so
   // days-of-stock agrees with Management → Purchasing.
   const receipts = await loadReceipts(supabase, "diet");
@@ -176,7 +175,7 @@ export default async function DietStockPage(props: PageProps<"/management/diets"
       safetyStock: type.safety_stock == null ? null : Number(type.safety_stock),
       unitOptions: (conversions.data[type.id] ?? []).map((c) => c.unit),
       unitOptionLabels: Object.fromEntries(
-        (conversions.data[type.id] ?? []).map((c) => [c.unit, localLabel(locale, c.unit, c.unitTh)]),
+        (conversions.data[type.id] ?? []).map((c) => [c.unit, labelOr(c.labels, "unit", locale, c.unit)]),
       ),
       packPrice: shownUnit(type.id, pricePerPurchaseUnit(price.value, conversions.data[type.id] ?? [])),
     };

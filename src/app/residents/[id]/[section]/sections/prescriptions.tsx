@@ -1,3 +1,4 @@
+import { labelOr, type Labels } from "@/lib/i18n/labels";
 import { formatDate, todayIso } from "@/lib/format";
 import { NoteText } from "@/components/NoteText";
 import { localLabel } from "@/lib/translations/labels";
@@ -19,7 +20,7 @@ export async function renderPrescriptionsSection(ctx: SectionContext): Promise<R
   const { data, error } = await supabase
     .from("prescriptions")
     .select(
-      `id, start_date, end_date, dose_quantity, notes, medication:picker_medications(name, dose_unit, name_th), ${SCHEDULE_COLUMNS}, prescription_rounds(round:rounds(key, name, name_th, sort_order)), clinic_visits(appointment_date)`,
+      `id, start_date, end_date, dose_quantity, notes, medication:picker_medications(name, dose_unit, labels), ${SCHEDULE_COLUMNS}, prescription_rounds(round:rounds(key, name, labels, sort_order)), clinic_visits(appointment_date)`,
     )
     .is("archived_at", null)
     .eq("resident_id", id)
@@ -31,8 +32,8 @@ export async function renderPrescriptionsSection(ctx: SectionContext): Promise<R
         end_date: string | null;
         dose_quantity: number | null;
         notes: string | null;
-        medication: { name: string; dose_unit: string; name_th: string | null } | null;
-        prescription_rounds: { round: { key: string; name: string; name_th: string | null; sort_order: number } | null }[];
+        medication: { name: string; dose_unit: string; labels: Labels } | null;
+        prescription_rounds: { round: { key: string; name: string; labels: Labels; sort_order: number } | null }[];
         clinic_visits: { appointment_date: string } | null;
         schedule_unit: RxSchedule["schedule_unit"];
         schedule_every: number | null;
@@ -45,7 +46,7 @@ export async function renderPrescriptionsSection(ctx: SectionContext): Promise<R
     ? await supabase
         .from("prescriptions")
         .select(
-          `id, start_date, end_date, dose_quantity, notes, archive_reason, medication:picker_medications(name, dose_unit, name_th), ${SCHEDULE_COLUMNS}, prescription_rounds(round:rounds(key, name, name_th, sort_order)), clinic_visits(appointment_date)`,
+          `id, start_date, end_date, dose_quantity, notes, archive_reason, medication:picker_medications(name, dose_unit, labels), ${SCHEDULE_COLUMNS}, prescription_rounds(round:rounds(key, name, labels, sort_order)), clinic_visits(appointment_date)`,
         )
         .not("archived_at", "is", null)
         .eq("resident_id", id)
@@ -58,8 +59,8 @@ export async function renderPrescriptionsSection(ctx: SectionContext): Promise<R
             dose_quantity: number | null;
             notes: string | null;
             archive_reason: string | null;
-            medication: { name: string; dose_unit: string; name_th: string | null } | null;
-            prescription_rounds: { round: { key: string; name: string; name_th: string | null; sort_order: number } | null }[];
+            medication: { name: string; dose_unit: string; labels: Labels } | null;
+            prescription_rounds: { round: { key: string; name: string; labels: Labels; sort_order: number } | null }[];
             clinic_visits: { appointment_date: string } | null;
         schedule_unit: RxSchedule["schedule_unit"];
         schedule_every: number | null;
@@ -89,14 +90,14 @@ export async function renderPrescriptionsSection(ctx: SectionContext): Promise<R
     const times = row.prescription_rounds
       .flatMap((p) => (p.round ? [p.round] : []))
       .sort((a, b) => a.sort_order - b.sort_order)
-      .map((r) => localLabel(locale, r.name, r.name_th))
+      .map((r) => labelOr(r.labels, "name", locale, r.name))
       .join(", ");
     return (
       <div className="flex flex-col gap-1">
         <div className="flex items-start justify-between gap-3">
           <div className="flex flex-col">
             <span className="font-medium">
-              {(row.medication ? localLabel(locale, row.medication.name, row.medication.name_th) : t.residents.sections.unknownMedication)}
+              {(row.medication ? labelOr(row.medication.labels, "name", locale, row.medication.name) : t.residents.sections.unknownMedication)}
             </span>
             <span className="text-xs text-muted">
               {[dose, often, row.schedule_unit ? times : null].filter(Boolean).join(" · ")}
@@ -127,7 +128,7 @@ export async function renderPrescriptionsSection(ctx: SectionContext): Promise<R
         {!isDeceased && !archived && can(perms, "medical.prescriptions") && (
           <RecordRowActions
             editHref={`/prescriptions/${row.id}/edit`}
-            subject={`${(row.medication ? localLabel(locale, row.medication.name, row.medication.name_th) : t.residents.sections.unknownMedication)} · ${formatDate(row.start_date, locale)}`}
+            subject={`${(row.medication ? labelOr(row.medication.labels, "name", locale, row.medication.name) : t.residents.sections.unknownMedication)} · ${formatDate(row.start_date, locale)}`}
             endToday={
               isCurrent && row.start_date <= today
                 ? endPrescriptionToday.bind(null, id, row.id)
@@ -141,7 +142,7 @@ export async function renderPrescriptionsSection(ctx: SectionContext): Promise<R
         )}
         {isDeceased && !archived && can(perms, CLOSED_NOTE_KINDS.prescription.activity) && (
           <div className="flex justify-end">
-            <ClosedRecordNoteControl kind="prescription" residentId={id} id={row.id} subject={`${(row.medication ? localLabel(locale, row.medication.name, row.medication.name_th) : t.residents.sections.unknownMedication)} · ${formatDate(row.start_date, locale)}`} />
+            <ClosedRecordNoteControl kind="prescription" residentId={id} id={row.id} subject={`${(row.medication ? labelOr(row.medication.labels, "name", locale, row.medication.name) : t.residents.sections.unknownMedication)} · ${formatDate(row.start_date, locale)}`} />
           </div>
         )}
         {canArchive("prescription") && (
@@ -151,7 +152,7 @@ export async function renderPrescriptionsSection(ctx: SectionContext): Promise<R
               residentId={id}
               id={row.id}
               archived={archived}
-              subject={`${(row.medication ? localLabel(locale, row.medication.name, row.medication.name_th) : t.residents.sections.unknownMedication)} · ${formatDate(row.start_date, locale)}`}
+              subject={`${(row.medication ? labelOr(row.medication.labels, "name", locale, row.medication.name) : t.residents.sections.unknownMedication)} · ${formatDate(row.start_date, locale)}`}
             />
           </div>
         )}

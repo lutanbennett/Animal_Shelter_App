@@ -1,3 +1,4 @@
+import { labelIn, type Labels } from "@/lib/i18n/labels";
 import Link from "next/link";
 import { AvailableBadge } from "@/components/AvailableBadge";
 import { EmptyPhoto } from "@/components/EmptyPhoto";
@@ -14,7 +15,7 @@ export type ResidentCardRow = {
   species: string | null;
   breed: string | null;
   /** Optional so a loader that predates 0205 still type-checks; absent = the English. */
-  breed_th?: string | null;
+  labels?: Labels;
   size: string | null;
   ready_for_adoption: boolean;
   profile_photo_drive_file_id: string | null;
@@ -67,7 +68,7 @@ export function ResidentCard({
           {resident.name}
         </h2>
         <p className="text-sm text-muted">
-          {[speciesLabel(t, resident.species), residentText(locale, resident.breed, resident.breed_th), sizeLabel(t, resident.size)]
+          {[speciesLabel(t, resident.species), residentText(locale, resident.breed, labelIn(resident.labels, "breed", locale)), sizeLabel(t, resident.size)]
             .filter(Boolean)
             .join(" · ") || t.adopt.detailsComingSoon}
         </p>

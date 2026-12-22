@@ -1,3 +1,4 @@
+import { labelOr } from "@/lib/i18n/labels";
 import Image from "next/image";
 import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth/current-user";
@@ -37,15 +38,13 @@ export async function AppHeader() {
   // Name · role, so two logins with the same first name (or one person's
   // three test accounts) still read differently. The role is its display
   // name: a built-in role from the dictionary, a configured one from
-  // roles.name / name_th. No name on the login shows the email (menu too).
+  // roles.name / labels. No name on the login shows the email (menu too).
   const role = perms?.role;
   const roleName = !role
     ? null
     : (role.key in t.admin.security.roles
         ? roleKeyLabel(t, role.key)
-        : locale === "th" && role.nameTh
-          ? role.nameTh
-          : role.name) || null;
+        : labelOr(role.labels, "name", locale, role.name)) || null;
 
   // Production has no badge. UAT wears its own indigo (src/lib/app-env.ts).
   //

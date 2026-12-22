@@ -1,4 +1,5 @@
-import { clinicNameTh, type EmbeddedClinic } from "@/lib/clinics/organisations";
+import { labelOr } from "@/lib/i18n/labels";
+import { clinicLabels, type EmbeddedClinic } from "@/lib/clinics/organisations";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -38,7 +39,7 @@ export default async function ClinicDoctorsPage(
   const [clinicResult, doctorsResult, visitsResult] = await Promise.all([
     supabase
       .from("suppliers")
-      .select("id, name, supplier_clinic_details(name_th)")
+      .select("id, name, supplier_clinic_details(labels)")
       .eq("is_clinic", true)
       .eq("id", id)
       .limit(1)
@@ -61,7 +62,7 @@ export default async function ClinicDoctorsPage(
 
   if (clinicResult.error) throw new Error(clinicResult.error.message);
   const found = clinicResult.data?.[0];
-  const clinic = found && { ...found, name_th: clinicNameTh(found as EmbeddedClinic) };
+  const clinic = found && { ...found, labels: clinicLabels(found as EmbeddedClinic) };
   if (!clinic) notFound();
 
   const stats = new Map<string, { count: number; last: string }>();
@@ -102,7 +103,7 @@ export default async function ClinicDoctorsPage(
     <main className="flex min-w-0 flex-1 flex-col gap-6 p-4 sm:p-6">
       {can(perms, "clinics.list") && <BackLink href="/management/clinics">{d.back}</BackLink>}
       <div>
-        <h1 className="text-2xl font-semibold text-foreground">{d.title(localLabel(locale, clinic.name, clinic.name_th))}</h1>
+        <h1 className="text-2xl font-semibold text-foreground">{d.title(labelOr(clinic.labels, "name", locale, clinic.name))}</h1>
         <p className="mt-1 max-w-3xl text-sm text-muted">
           {d.subtitle}{" "}
           {can(perms, "clinics.list", "read") && (

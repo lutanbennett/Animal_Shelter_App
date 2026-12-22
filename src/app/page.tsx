@@ -1,3 +1,4 @@
+import { labelIn, labelOr, type Labels } from "@/lib/i18n/labels";
 import { residentText } from "@/lib/residents/labels";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -9,7 +10,6 @@ import { hiddenPagesOf, isPageHidden, pageHref, type PublicSection } from "@/lib
 import { createClient } from "@/lib/supabase/server";
 import { driveImageUrl } from "@/lib/google/drive-client";
 import { getT } from "@/lib/i18n/get-t";
-import { localLabel } from "@/lib/translations/labels";
 import { getSiteOrigin } from "@/lib/site-origin";
 import { animalShelterJsonLd, defaultShareImage, shareImageMetadata, webSiteJsonLd } from "@/lib/site/share";
 import { PublicPhoto } from "@/components/PublicPhoto";
@@ -50,7 +50,7 @@ type FeaturedResident = {
   name: string;
   species: string | null;
   breed: string | null;
-  breed_th: string | null;
+  labels: Labels;
   sex: string | null;
   estimated_age_years: number | null;
   age_estimated_on: string | null;
@@ -62,7 +62,7 @@ type FeaturedResident = {
   translations: PublicTranslations;
 };
 
-type GalleryPhoto = { id: string; drive_file_id: string; alt: string; alt_th: string | null };
+type GalleryPhoto = { id: string; drive_file_id: string; alt: string; labels: Labels };
 
 /** The mockup's band holds five logos and the "Your business here?" tile. */
 const FRIENDS_SHOWN = 5;
@@ -187,7 +187,7 @@ export default async function WelcomePage() {
     loadSitePages(supabase),
     supabase
       .from("public_site_content_photos")
-      .select("id, drive_file_id, alt, alt_th")
+      .select("id, drive_file_id, alt, labels")
       .order("sort_order")
       .limit(3)
       .returns<GalleryPhoto[]>(),
@@ -233,7 +233,7 @@ export default async function WelcomePage() {
     const { data } = await supabase
       .from("public_resident_profiles")
       .select(
-        "id, name, species, breed, breed_th, sex, estimated_age_years, age_estimated_on, is_desexed, ready_for_adoption, bio, hook_line, profile_photo_drive_file_id, translations",
+        "id, name, species, breed, labels, sex, estimated_age_years, age_estimated_on, is_desexed, ready_for_adoption, bio, hook_line, profile_photo_drive_file_id, translations",
       )
       .eq("id", content.featured_resident_id)
       .limit(1)
@@ -251,7 +251,7 @@ export default async function WelcomePage() {
   const featuredFacts = featured
     ? [
         sexLabel(t, featured.sex),
-        residentText(locale, featured.breed, featured.breed_th) || speciesLabel(t, featured.species),
+        residentText(locale, featured.breed, labelIn(featured.labels, "breed", locale)) || speciesLabel(t, featured.species),
         featured.estimated_age_years != null &&
           formatAge(t, featured.estimated_age_years, featured.age_estimated_on),
         featured.is_desexed === true && t.home.featured.desexed,
@@ -586,7 +586,7 @@ export default async function WelcomePage() {
                 <GalleryTile
                   key={photo.id}
                   src={driveImageUrl(photo.drive_file_id, 400)}
-                  alt={localLabel(locale, photo.alt, photo.alt_th)}
+                  alt={labelOr(photo.labels, "alt", locale, photo.alt)}
                 />
               ))}
             </div>

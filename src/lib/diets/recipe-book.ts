@@ -1,3 +1,4 @@
+import type { Labels } from "@/lib/i18n/labels";
 import type { createClient } from "@/lib/supabase/server";
 import { isCountUnit } from "@/lib/unit-list";
 import { formatAmount, dayAmount, type DietServings } from "@/lib/diets/servings";
@@ -9,7 +10,7 @@ type Supabase = Awaited<ReturnType<typeof createClient>>;
 export type BookIngredient = {
   id: string;
   name: string;
-  nameTh: string | null;
+  labels: Labels;
   /** Its own stock unit (g, ml, can…). */
   unit: string;
   notes: string | null;
@@ -28,7 +29,7 @@ export type BookLine = {
 export type BookRecipe = {
   id: string;
   name: string;
-  nameTh: string | null;
+  labels: Labels;
   notes: string | null;
   isStandard: boolean;
   /** Servings a small, medium and large dog gets in a day. */
@@ -48,11 +49,11 @@ export type RecipeBook = {
   error: string | null;
 };
 
-type TypeRow = { id: string; name: string; name_th: string | null; unit: string; notes: string | null };
+type TypeRow = { id: string; name: string; labels: Labels; unit: string; notes: string | null };
 type DietRow = {
   id: string;
   name: string;
-  name_th: string | null;
+  labels: Labels;
   notes: string | null;
   is_standard: boolean;
   servings_small: number | string;
@@ -71,8 +72,8 @@ type UsageRow = { diet_id: string; residents_now: number; records: number };
 /** Everything the four recipe-book screens draw, in one round of reads. */
 export async function loadRecipeBook(supabase: Supabase): Promise<RecipeBook> {
   const [types, diets, lines, usage, conversions] = await Promise.all([
-    supabase.from("diet_types").select("id, name, name_th, unit, notes").order("name").returns<TypeRow[]>(),
-    supabase.from("diets").select("id, name, name_th, notes, is_standard, servings_small, servings_medium, servings_large").order("name").returns<DietRow[]>(),
+    supabase.from("diet_types").select("id, name, labels, unit, notes").order("name").returns<TypeRow[]>(),
+    supabase.from("diets").select("id, name, labels, notes, is_standard, servings_small, servings_medium, servings_large").order("name").returns<DietRow[]>(),
     supabase
       .from("diet_ingredients")
       .select("diet_id, diet_type_id, serving_unit, qty_per_serving")
@@ -102,7 +103,7 @@ export async function loadRecipeBook(supabase: Supabase): Promise<RecipeBook> {
     ingredients: (types.data ?? []).map((type) => ({
       id: type.id,
       name: type.name,
-      nameTh: type.name_th,
+      labels: type.labels,
       unit: type.unit,
       notes: type.notes,
       conversions: byIngredient[type.id] ?? [],
@@ -110,7 +111,7 @@ export async function loadRecipeBook(supabase: Supabase): Promise<RecipeBook> {
     recipes: (diets.data ?? []).map((diet) => ({
       id: diet.id,
       name: diet.name,
-      nameTh: diet.name_th,
+      labels: diet.labels,
       notes: diet.notes,
       isStandard: diet.is_standard,
       servings: { small: Number(diet.servings_small), medium: Number(diet.servings_medium), large: Number(diet.servings_large) },

@@ -1,5 +1,6 @@
 "use client";
 
+import { labelIn } from "@/lib/i18n/labels";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -69,7 +70,7 @@ export function SearchResults({
     (f) =>
       f.parent_folder_id &&
       (f.name.toLocaleLowerCase().includes(needle) ||
-        (f.name_th ?? "").toLocaleLowerCase().includes(needle)),
+        (labelIn(f.labels, "name", "th") ?? "").toLocaleLowerCase().includes(needle)),
   );
 
   return (

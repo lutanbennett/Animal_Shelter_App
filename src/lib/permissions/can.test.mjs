@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { can, parsePermissions } from "./can.ts";
 
 const person = (cells, isAdmin = false) => ({
-  role: { key: "x", name: "X", nameTh: null, homePath: null },
+  role: { key: "x", name: "X", labels: null, homePath: null },
   isAdmin,
   scopes: { seesLoginEmails: false },
   cells,

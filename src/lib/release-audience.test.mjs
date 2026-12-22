@@ -8,7 +8,7 @@ import { parsePermissions } from "./permissions/can.ts";
 
 const login = (roleKey, isAdmin, ...cards) =>
   parsePermissions({
-    role: { key: roleKey, name: "Anything", name_th: null, home_path: null },
+    role: { key: roleKey, name: "Anything", labels: null, home_path: null },
     is_admin: isAdmin,
     permissions: Object.fromEntries(bundleJson(cards).map((b) => [b.activity, b.level])),
   });

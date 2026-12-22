@@ -12,6 +12,7 @@
  * nothing in it is secret.
  */
 
+import type { Labels } from "@/lib/i18n/labels";
 import { isActivityKey, type ActivityKey, type Level, type LevelKey, type ReadOnlyKey, type YesNoKey } from "./catalogue";
 
 /** What my_permissions() (0132) returns, as the app holds it. Cells: 1 read, 2 edit or yes. */
@@ -19,7 +20,8 @@ export type Permissions = {
   role: {
     key: string;
     name: string;
-    nameTh: string | null;
+    /** roles.labels (0506): `{ name: { th: ... } }`. Read with labelOr(role.labels, "name", locale, role.name). */
+    labels: Labels;
     homePath: string | null;
   };
   /**
@@ -96,7 +98,7 @@ export function parsePermissions(raw: unknown): Permissions | null {
     role: {
       key: role.key,
       name: role.name,
-      nameTh: typeof role.name_th === "string" ? role.name_th : null,
+      labels: role.labels && typeof role.labels === "object" ? (role.labels as Labels) : null,
       homePath: typeof role.home_path === "string" ? role.home_path : null,
     },
     roles: Array.isArray(r.roles) && r.roles.every((k) => typeof k === "string") && r.roles.length > 0 ? (r.roles as string[]) : [role.key],

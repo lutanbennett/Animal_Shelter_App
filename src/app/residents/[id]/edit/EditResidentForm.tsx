@@ -1,5 +1,7 @@
 "use client";
 
+import { labelIn } from "@/lib/i18n/labels";
+import { type Labels } from "@/lib/i18n/labels";
 import { ACTION_ICONS } from "@/components/hub-icons";
 import { ActionButton } from "@/components/ActionButton";
 import { useRef, useState } from "react";
@@ -50,8 +52,7 @@ export type EditableResident = {
   other_names: string | null;
   species: string | null;
   breed: string | null;
-  breed_th: string | null;
-  colour_th: string | null;
+  labels: Labels;
   sex: string | null;
   size: string | null;
   estimated_age_years: number | null;
@@ -300,7 +301,7 @@ export function EditResidentForm({
                 id="breedTh"
                 name="breedTh"
                 lang="th"
-                defaultValue={resident.breed_th ?? ""}
+                defaultValue={labelIn(resident.labels, "breed", "th") ?? ""}
                 aria-describedby="breedThHint"
                 className={inputClass}
               />

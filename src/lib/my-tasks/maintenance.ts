@@ -1,3 +1,4 @@
+import { labelIn } from "@/lib/i18n/labels";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 import type { Locale } from "@/lib/i18n/locales";
@@ -53,9 +54,9 @@ export async function loadMyMaintenanceTasks(
     title: titleFor(job.id, job.title),
     code: job.job_code,
     about: [
-      placeName(locale, job.zone_name, job.zone_name_th),
+      placeName(locale, job.zone_name, labelIn(job.zone_labels, "name", locale)),
       job.enclosure_name
-        ? placeName(locale, job.enclosure_name, job.enclosure_name_th)
+        ? placeName(locale, job.enclosure_name, labelIn(job.enclosure_labels, "name", locale))
         : t.maintenance.zoneWide,
     ].join(" › "),
     due: job.due_date,

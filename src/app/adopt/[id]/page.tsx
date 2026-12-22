@@ -1,3 +1,4 @@
+import { labelIn } from "@/lib/i18n/labels";
 import { stripTagMarkup } from "@/lib/note-tags/text";
 import { residentText } from "@/lib/residents/labels";
 import type { Metadata } from "next";
@@ -177,7 +178,7 @@ export default async function PublicResidentPage(
     },
     resident.sex && { label: d.sex, value: sexLabel(t, resident.sex) },
     resident.breed
-      ? { label: d.breed, value: residentText(locale, resident.breed, resident.breed_th) ?? resident.breed }
+      ? { label: d.breed, value: residentText(locale, resident.breed, labelIn(resident.labels, "breed", locale)) ?? resident.breed }
       : resident.species && { label: d.species, value: speciesLabel(t, resident.species) },
     resident.size && { label: d.size, value: sizeLabel(t, resident.size) },
     health.length > 0 && { label: p.health, value: health.join(" · ") },

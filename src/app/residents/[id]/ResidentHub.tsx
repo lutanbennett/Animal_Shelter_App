@@ -62,7 +62,7 @@ export type Resident = {
   other_names: string | null;
   species: string | null;
   breed: string | null;
-  breed_th: string | null;
+  labels: Labels;
   sex: string | null;
   size: string | null;
   estimated_age_years: number | null;
@@ -470,7 +470,7 @@ export function ResidentHub({
   // shows as "Is {name} right for you?".
   const fl = t.residents.new.fields;
   const adoptionFields = [
-    { label: fl.colour, value: residentText(locale, resident.colour, resident.colour_th) },
+    { label: fl.colour, value: residentText(locale, resident.colour, labelIn(resident.labels, "colour", locale)) },
     {
       label: fl.desexed,
       value: resident.is_desexed == null ? null : resident.is_desexed ? t.common.yes : t.common.no,
@@ -562,7 +562,7 @@ export function ResidentHub({
             <p className="text-sm text-muted">
               {[
                 speciesLabel(t, resident.species),
-                residentText(locale, resident.breed, resident.breed_th),
+                residentText(locale, resident.breed, labelIn(resident.labels, "breed", locale)),
                 sexLabel(t, resident.sex),
                 sizeLabel(t, resident.size),
               ]

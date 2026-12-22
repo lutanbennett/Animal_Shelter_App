@@ -10,11 +10,11 @@ import manual from "./en.ts";
 /** A login whose access is exactly these cards' bundles, under a role name the code has never heard of. */
 const holding = (...cards) =>
   parsePermissions({
-    role: { key: "any_name_a_shelter_picks", name: "Anything", name_th: null, home_path: null },
+    role: { key: "any_name_a_shelter_picks", name: "Anything", labels: null, home_path: null },
     is_admin: false,
     permissions: Object.fromEntries(bundleJson(cards).map((b) => [b.activity, b.level])),
   });
-const admin = parsePermissions({ role: { key: "x", name: "x", name_th: null, home_path: null }, is_admin: true, permissions: {} });
+const admin = parsePermissions({ role: { key: "x", name: "x", labels: null, home_path: null }, is_admin: true, permissions: {} });
 
 test("an activity topic derives its cards from cards.ts, with no edit to the manual", () => {
   const own = cardsOfTopic({ id: "a", title: "a", activity: "medical.weight" });

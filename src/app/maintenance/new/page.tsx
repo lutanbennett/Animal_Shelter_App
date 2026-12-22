@@ -1,3 +1,4 @@
+import { labelIn } from "@/lib/i18n/labels";
 import Link from "next/link";
 import { ActionLink } from "@/components/ActionLink";
 import { ACTION_ICONS } from "@/components/hub-icons";
@@ -51,7 +52,7 @@ export default async function NewMaintenancePage(props: PageProps<"/maintenance/
         className="inline-flex min-h-11 items-center text-sm text-muted hover:text-foreground md:min-h-0"
       >
         {enclosure
-          ? t.maintenance.backToEnclosure(placeName(locale, enclosure.name, enclosure.name_th))
+          ? t.maintenance.backToEnclosure(placeName(locale, enclosure.name, labelIn(enclosure.labels, "name", locale)))
           : t.maintenance.backToBoard}
       </Link>
       <div>

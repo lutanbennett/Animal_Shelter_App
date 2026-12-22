@@ -1,5 +1,5 @@
 import { notFound, redirect } from "next/navigation";
-import { labelIn, type Labels } from "@/lib/i18n/labels";
+import { labelIn, type Labels, labelOr } from "@/lib/i18n/labels";
 import { createClient } from "@/lib/supabase/server";
 import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
@@ -81,7 +81,7 @@ export default async function ResidentPage(
     supabase
       .from("residents")
       .select(
-        "id, name, resident_code, thai_name, other_names, species, breed, breed_th, sex, size, estimated_age_years, age_estimated_on, intake_date, bio, temperament_notes, past_story_notes, behaviour_notes, hook_line, ideal_home, profile_photo_drive_file_id, ready_for_adoption, is_public_visible, drive_folder_id, deceased_summary_drive_file_id, deceased_index_drive_file_id, deceased_archived_at, colour, colour_th, is_desexed, good_with_dogs, good_with_cats, good_with_children, energy_level, blood_test_interval_months, microchip_number, microchip_implanted_on",
+        "id, name, resident_code, thai_name, other_names, species, breed, labels, sex, size, estimated_age_years, age_estimated_on, intake_date, bio, temperament_notes, past_story_notes, behaviour_notes, hook_line, ideal_home, profile_photo_drive_file_id, ready_for_adoption, is_public_visible, drive_folder_id, deceased_summary_drive_file_id, deceased_index_drive_file_id, deceased_archived_at, colour, colour_th, is_desexed, good_with_dogs, good_with_cats, good_with_children, energy_level, blood_test_interval_months, microchip_number, microchip_implanted_on",
       )
       .eq("id", id)
       .limit(1)
@@ -123,7 +123,7 @@ export default async function ResidentPage(
       .eq("resident_id", id),
     when(show.immunizations, supabase
       .from("immunization_records")
-      .select("id, date_administered, immunization_types:picker_immunization_types(name, name_th)")
+      .select("id, date_administered, immunization_types:picker_immunization_types(name, labels)")
       .is("archived_at", null)
       .eq("resident_id", id)
       .order("date_administered", { ascending: false })
@@ -142,14 +142,14 @@ export default async function ResidentPage(
       .returns<ClinicVisitRow[]>()),
     when(show.prescriptions, supabase
       .from("prescriptions")
-      .select("id, start_date, end_date, medication:picker_medications(name, name_th)")
+      .select("id, start_date, end_date, medication:picker_medications(name, labels)")
       .is("archived_at", null)
       .eq("resident_id", id)
       .order("start_date", { ascending: false })
       .returns<PrescriptionRow[]>()),
     when(show.diet, supabase
       .from("resident_diets")
-      .select("id, start_date, end_date, diet_types:diets(name, name_th)")
+      .select("id, start_date, end_date, diet_types:diets(name, labels)")
       .eq("resident_id", id)
       .order("start_date", { ascending: false })
       .returns<DietRow[]>()),
@@ -162,7 +162,7 @@ export default async function ResidentPage(
       .returns<WeightRow[]>()),
     when(show.procedures, supabase
       .from("procedures")
-      .select("id, date, procedure_types(name, name_th)")
+      .select("id, date, procedure_types(name, labels)")
       .eq("resident_id", id)
       .order("date", { ascending: false })
       .returns<ProcedureRow[]>()),
@@ -222,10 +222,10 @@ export default async function ResidentPage(
     previousEnclosureId
       ? supabase
           .from("enclosures")
-          .select("name, name_th")
+          .select("name, labels")
           .eq("id", previousEnclosureId)
           .limit(1)
-          .returns<{ name: string; name_th: string | null }[]>()
+          .returns<{ name: string; labels: Labels }[]>()
       : null,
     // The other-language versions of the public profile fields (0056).
     loadTranslations(supabase, "residents", [id], /* #intpl: the editor panel shows Thai until it can choose a language */ "th"),
@@ -235,8 +235,8 @@ export default async function ResidentPage(
 
   // The hub prints `.name`, so labels arrive in the reader's language (0166).
   const { locale, t } = await getT();
-  const local = <T extends { name: string; name_th?: string | null }>(x: T | null) =>
-    x && { ...x, name: localLabel(locale, x.name, x.name_th) };
+  const local = <T extends { name: string; labels?: Labels }>(x: T | null) =>
+    x && { ...x, name: labelOr(x.labels, "name", locale, x.name) };
   // immunization_compliance carries no Thai (0166 kept that private view narrow): the
   // picker view has it, by id.
   const missing = missingMandatoryResult.data ?? [];
@@ -245,9 +245,9 @@ export default async function ResidentPage(
       ? (
           await supabase
             .from("picker_immunization_types")
-            .select("id, name_th")
+            .select("id, labels")
             .in("id", missing.map((m) => m.immunization_type_id))
-            .returns<{ id: string; name_th: string | null }[]>()
+            .returns<{ id: string; labels: Labels }[]>()
         ).data ?? []
       : [];
 
@@ -344,7 +344,7 @@ export default async function ResidentPage(
       carerName={carerResult?.data?.[0]?.name ?? null}
       hospitalPreviousEnclosureName={
         previousEnclosureResult?.data?.[0]
-          ? placeName(locale, previousEnclosureResult.data[0].name, previousEnclosureResult.data[0].name_th)
+          ? placeName(locale, previousEnclosureResult.data[0].name, labelIn(previousEnclosureResult.data[0].labels, "name", locale))
           : null
       }
       placementHistoryCount={placementCountResult.count ?? 0}
@@ -357,7 +357,7 @@ export default async function ResidentPage(
         immunization_type_name: localLabel(
           locale,
           m.immunization_type_name,
-          missingTh.find((x) => x.id === m.immunization_type_id)?.name_th,
+          labelIn(missingTh.find((x) => x.id === m.immunization_type_id)?.labels, "name", locale),
         ),
       }))}
       clinicVisits={clinicVisitsResult.data ?? []}

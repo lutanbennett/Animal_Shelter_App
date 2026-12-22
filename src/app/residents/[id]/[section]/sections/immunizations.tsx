@@ -1,5 +1,5 @@
 import { can } from "@/lib/permissions/can";
-import { labelIn, type Labels } from "@/lib/i18n/labels";
+import { labelIn, type Labels, labelOr } from "@/lib/i18n/labels";
 import { formatDate, todayIso } from "@/lib/format";
 import { localLabel } from "@/lib/translations/labels";
 import { ArchiveRecordControl } from "@/components/ArchiveRecordControl";
@@ -15,7 +15,7 @@ export async function renderImmunizationsSection(ctx: SectionContext): Promise<R
   const { id, isDeceased, perms, t, locale, supabase, showArchived, canArchive, archivedCount, archivedToggle, archivedList, noteTags } = ctx;
   const { data } = await supabase
     .from("immunization_records")
-    .select("id, date_administered, administered_by, notes, immunization_types:picker_immunization_types(name, name_th)")
+    .select("id, date_administered, administered_by, notes, immunization_types:picker_immunization_types(name, labels)")
     .is("archived_at", null)
     .eq("resident_id", id)
     .order("date_administered", { ascending: false })
@@ -25,14 +25,14 @@ export async function renderImmunizationsSection(ctx: SectionContext): Promise<R
         date_administered: string;
         administered_by: string | null;
         notes: string | null;
-        immunization_types: { name: string; name_th: string | null } | null;
+        immunization_types: { name: string; labels: Labels } | null;
       }[]
     >();
   const immCount = await archivedCount("immunization_records");
   const { data: archivedImm } = showArchived
     ? await supabase
         .from("immunization_records")
-        .select("id, date_administered, administered_by, notes, archive_reason, immunization_types:picker_immunization_types(name, name_th)")
+        .select("id, date_administered, administered_by, notes, archive_reason, immunization_types:picker_immunization_types(name, labels)")
         .not("archived_at", "is", null)
         .eq("resident_id", id)
         .order("date_administered", { ascending: false })
@@ -43,7 +43,7 @@ export async function renderImmunizationsSection(ctx: SectionContext): Promise<R
             administered_by: string | null;
             notes: string | null;
             archive_reason: string | null;
-            immunization_types: { name: string; name_th: string | null } | null;
+            immunization_types: { name: string; labels: Labels } | null;
           }[]
         >()
     : { data: [] };
@@ -53,14 +53,14 @@ export async function renderImmunizationsSection(ctx: SectionContext): Promise<R
       date_administered: string;
       administered_by: string | null;
       notes: string | null;
-      immunization_types: { name: string; name_th: string | null } | null;
+      immunization_types: { name: string; labels: Labels } | null;
     },
     archived: boolean,
   ) => (
     <div className="flex flex-col gap-1">
     <div className="flex items-center justify-between gap-3">
       <span className="font-medium">
-        {(row.immunization_types ? localLabel(locale, row.immunization_types.name, row.immunization_types.name_th) : t.residents.sections.unknownVaccine)}
+        {(row.immunization_types ? labelOr(row.immunization_types.labels, "name", locale, row.immunization_types.name) : t.residents.sections.unknownVaccine)}
       </span>
       <span className="flex flex-col items-end gap-1 text-xs text-muted">
         <span>
@@ -73,7 +73,7 @@ export async function renderImmunizationsSection(ctx: SectionContext): Promise<R
             residentId={id}
             id={row.id}
             archived={archived}
-            subject={`${(row.immunization_types ? localLabel(locale, row.immunization_types.name, row.immunization_types.name_th) : t.residents.sections.unknownVaccine)} · ${formatDate(row.date_administered, locale)}`}
+            subject={`${(row.immunization_types ? labelOr(row.immunization_types.labels, "name", locale, row.immunization_types.name) : t.residents.sections.unknownVaccine)} · ${formatDate(row.date_administered, locale)}`}
           />
         )}
       </span>
@@ -81,7 +81,7 @@ export async function renderImmunizationsSection(ctx: SectionContext): Promise<R
     {row.notes && <span className="text-xs text-muted"><NoteText text={row.notes} tags={noteTags("immunization_records", "notes", row.id)} /></span>}
     {isDeceased && !archived && can(perms, CLOSED_NOTE_KINDS.immunization.activity) && (
       <div className="flex justify-end">
-        <ClosedRecordNoteControl kind="immunization" residentId={id} id={row.id} subject={`${(row.immunization_types ? localLabel(locale, row.immunization_types.name, row.immunization_types.name_th) : t.residents.sections.unknownVaccine)} · ${formatDate(row.date_administered, locale)}`} />
+        <ClosedRecordNoteControl kind="immunization" residentId={id} id={row.id} subject={`${(row.immunization_types ? labelOr(row.immunization_types.labels, "name", locale, row.immunization_types.name) : t.residents.sections.unknownVaccine)} · ${formatDate(row.date_administered, locale)}`} />
       </div>
     )}
     </div>
@@ -96,10 +96,10 @@ export async function renderImmunizationsSection(ctx: SectionContext): Promise<R
     locale === "th" && missing && missing.length > 0
       ? await supabase
           .from("picker_immunization_types")
-          .select("id, name_th")
+          .select("id, labels")
           .in("id", missing.map((m) => m.immunization_type_id))
-          .returns<{ id: string; name_th: string | null }[]>()
-      : { data: [] as { id: string; name_th: string | null }[] };
+          .returns<{ id: string; labels: Labels }[]>()
+      : { data: [] as { id: string; labels: Labels }[] };
   const { data: nextDue } = await supabase
     .from("immunization_next_due")
     .select("immunization_type_name, labels, next_due_date")
@@ -126,7 +126,7 @@ export async function renderImmunizationsSection(ctx: SectionContext): Promise<R
           {t.residents.sections.missingMandatory(
             missing
               .map((m) =>
-                localLabel(locale, m.immunization_type_name, missingTh?.find((x) => x.id === m.immunization_type_id)?.name_th),
+                localLabel(locale, m.immunization_type_name, labelIn(missingTh?.find((x) => x.id === m.immunization_type_id)?.labels, "name", locale)),
               )
               .join(", "),
           )}

@@ -1,5 +1,6 @@
 "use client";
 
+import { labelIn } from "@/lib/i18n/labels";
 import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useI18n } from "@/lib/i18n/I18nProvider";
@@ -173,9 +174,9 @@ export function AssistantConversation({
       enclosures: context.enclosures.map((e) => ({
         id: e.id,
         name: e.name,
-        nameTh: e.name_th,
+        nameTh: labelIn(e.labels, "name", "th"),
       })),
-      zones: context.zones.map((z) => ({ id: z.id, name: z.name, nameTh: z.name_th })),
+      zones: context.zones.map((z) => ({ id: z.id, name: z.name, nameTh: labelIn(z.labels, "name", "th") })),
       clinics: context.clinics,
       carers: context.carers,
       immunizationTypes: context.immunizationTypes,

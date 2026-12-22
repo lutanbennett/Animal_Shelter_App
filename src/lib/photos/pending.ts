@@ -1,5 +1,5 @@
 import "server-only";
-import { labelIn, type Labels } from "@/lib/i18n/labels";
+import { labelIn, type Labels, labelsAs } from "@/lib/i18n/labels";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { appUserLabel, loadAppUsersById } from "@/lib/auth/app-users";
 import { loadEnclosureOptions } from "@/lib/enclosures/options";
@@ -33,7 +33,7 @@ export type PendingPhoto = {
   enclosureId: string | null;
   /** "Blue Enclosure 3": null when this login cannot read the enclosure. */
   enclosureName: string | null;
-  enclosureNameTh: string | null;
+  enclosureLabels: Labels;
   addedBy: string;
   candidates: PendingCandidate[];
 };
@@ -46,7 +46,7 @@ type PendingRow = {
   uploaded_at: string;
   uploaded_by: string;
   enclosure_id: string | null;
-  enclosures: { name: string; name_th: string | null } | null;
+  enclosures: { name: string; labels: Labels } | null;
 };
 
 type CandidateRow = { resident_id: string; resident_code: string | null; name: string; species: string | null };
@@ -55,7 +55,7 @@ type CandidateRow = { resident_id: string; resident_code: string | null; name: s
 export async function loadPendingPhotos(supabase: SupabaseClient): Promise<PendingPhoto[]> {
   const { data } = await supabase
     .from("pending_photos")
-    .select("id, drive_file_id, file_name, taken_at, uploaded_at, uploaded_by, enclosure_id, enclosures(name, name_th)")
+    .select("id, drive_file_id, file_name, taken_at, uploaded_at, uploaded_by, enclosure_id, enclosures(name, labels)")
     .order("uploaded_at", { ascending: true })
     .returns<PendingRow[]>();
   const rows = data ?? [];
@@ -91,7 +91,7 @@ export async function loadPendingPhotos(supabase: SupabaseClient): Promise<Pendi
     uploadedAt: r.uploaded_at,
     enclosureId: r.enclosure_id,
     enclosureName: r.enclosures?.name ?? null,
-    enclosureNameTh: r.enclosures?.name_th ?? null,
+    enclosureLabels: labelsAs(r.enclosures?.labels, "name"),
     addedBy: appUserLabel(users.get(r.uploaded_by)),
     candidates: candidateSets[i].map((c) => ({
       residentId: c.resident_id,
@@ -123,7 +123,7 @@ export async function countStalePending(
 
 /** One zone and its enclosures, as the "which enclosure" picker draws them. */
 export type EnclosureChoices = {
-  zones: { id: string; name: string; nameTh: string | null; colour: string | null; enclosures: { id: string; name: string; nameTh: string | null }[] }[];
+  zones: { id: string; name: string; labels: Labels; colour: string | null; enclosures: { id: string; name: string; labels: Labels }[] }[];
 };
 
 type WhereRow = {
@@ -149,11 +149,11 @@ export async function loadEnclosureChoices(supabase: SupabaseClient): Promise<En
         .map((z) => ({
           id: z.id,
           name: z.name,
-          nameTh: z.name_th,
+          labels: z.labels,
           colour: z.colour,
           enclosures: direct.enclosures
             .filter((e) => e.zoneId === z.id)
-            .map((e) => ({ id: e.id, name: e.name, nameTh: e.name_th })),
+            .map((e) => ({ id: e.id, name: e.name, labels: e.labels })),
         }))
         .filter((z) => z.enclosures.length > 0),
     };
@@ -172,9 +172,9 @@ export async function loadEnclosureChoices(supabase: SupabaseClient): Promise<En
     if (!row.enclosure_id || !row.zone_id) continue;
     const zone =
       zones.get(row.zone_id) ??
-      { id: row.zone_id, name: row.zone_name, nameTh: labelIn(row.labels, "zone_name", "th"), colour: row.zone_colour, enclosures: [] };
+      { id: row.zone_id, name: row.zone_name, labels: labelsAs(row.labels, "zone_name"), colour: row.zone_colour, enclosures: [] };
     if (!zone.enclosures.some((e) => e.id === row.enclosure_id)) {
-      zone.enclosures.push({ id: row.enclosure_id, name: row.enclosure_name, nameTh: labelIn(row.labels, "enclosure_name", "th") });
+      zone.enclosures.push({ id: row.enclosure_id, name: row.enclosure_name, labels: labelsAs(row.labels, "enclosure_name") });
     }
     zones.set(row.zone_id, zone);
   }

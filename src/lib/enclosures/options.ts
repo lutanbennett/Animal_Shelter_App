@@ -1,14 +1,15 @@
+import type { Labels } from "@/lib/i18n/labels";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { enclosuresInShelterOrder, inShelterOrder } from "./order";
 
 /** The Lifecycle pseudo-zone holds status buckets, not physical enclosures. */
 export const SYSTEM_ZONE = "Lifecycle";
 
-/** `name` is the English key; `name_th` is display only (placeName()). */
+/** `name` is the English key; `labels` holds the other languages (placeName()). */
 export type ZoneOption = {
   id: string;
   name: string;
-  name_th: string | null;
+  labels: Labels;
   /** zones.colour (0162): the dot a picker shows once this zone is chosen. */
   colour: string | null;
 };
@@ -16,7 +17,7 @@ export type ZoneOption = {
 export type EnclosureOption = {
   id: string;
   name: string;
-  name_th: string | null;
+  labels: Labels;
   zoneId: string;
   capacity: number | null;
   /** Residents currently placed here, per resident_who_and_where. */
@@ -44,16 +45,16 @@ export async function loadEnclosureOptions(supabase: SupabaseClient) {
   const [zonesResult, enclosuresResult, residentsResult] = await Promise.all([
     supabase
       .from("picker_zones")
-      .select("id, name, name_th, sort_order, colour")
+      .select("id, name, labels, sort_order, colour")
       .returns<(ZoneOption & { sort_order: number | null })[]>(),
     supabase
       .from("picker_enclosures")
-      .select("id, name, name_th, zone_id, capacity, sort_order")
+      .select("id, name, labels, zone_id, capacity, sort_order")
       .returns<
         {
           id: string;
           name: string;
-          name_th: string | null;
+          labels: Labels;
           zone_id: string;
           capacity: number | null;
           sort_order: number | null;
@@ -72,12 +73,12 @@ export async function loadEnclosureOptions(supabase: SupabaseClient) {
   }
 
   const ordered = inShelterOrder(zonesResult.data ?? []);
-  const zones: ZoneOption[] = ordered.map(({ id, name, name_th, colour }) => ({ id, name, name_th, colour }));
+  const zones: ZoneOption[] = ordered.map(({ id, name, labels, colour }) => ({ id, name, labels, colour }));
   const enclosures: EnclosureOption[] = enclosuresInShelterOrder(enclosuresResult.data ?? [], ordered)
     .map((e) => ({
       id: e.id,
       name: e.name,
-      name_th: e.name_th,
+      labels: e.labels,
       zoneId: e.zone_id,
       capacity: e.capacity,
       residentCount: counts.get(e.id) ?? 0,

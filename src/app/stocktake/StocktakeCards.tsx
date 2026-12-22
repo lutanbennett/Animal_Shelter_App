@@ -1,5 +1,6 @@
 "use client";
 
+import { labelOr } from "@/lib/i18n/labels";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { ArrowLeft, Check, ClipboardCheck, List, Pill, SkipForward } from "lucide-react";
@@ -232,7 +233,7 @@ function CardView({
   const unit = entryUnit(item, draft);
   const conversions = item.conversions ?? [];
   const typedUnit = unit ? conversions.find((cv) => cv.unit === unit) : undefined;
-  const shownUnit = typedUnit ? localLabel(locale, typedUnit.unit, typedUnit.unitTh) : item.unit;
+  const shownUnit = typedUnit ? labelOr(typedUnit.labels, "unit", locale, typedUnit.unit) : item.unit;
   const lastInUnit = typedUnit && item.lastCount != null ? inUnit(item.lastCount, typedUnit) : null;
   const neverCounted = item.lastCount == null;
   const canSave = outcome.kind === "counted";
@@ -295,7 +296,7 @@ function CardView({
             {neverCounted
               ? s.notCounted
               : `${s.lastCount(formatQuantity(item.lastCount), item.unit)}${
-                  lastInUnit ? ` (${t.units.onHand(formatQuantity(lastInUnit), localLabel(locale, typedUnit!.unit, typedUnit!.unitTh))})` : ""
+                  lastInUnit ? ` (${t.units.onHand(formatQuantity(lastInUnit), labelOr(typedUnit!.labels, "unit", locale, typedUnit!.unit))})` : ""
                 } · ${t.management.stock.countedAgo(countedDaysAgo(item))}`}
           </p>
         </div>
@@ -319,7 +320,7 @@ function CardView({
                 <option value="">{item.unit}</option>
                 {conversions.map((cv) => (
                   <option key={cv.id} value={cv.unit}>
-                    {localLabel(locale, cv.unit, cv.unitTh)}
+                    {labelOr(cv.labels, "unit", locale, cv.unit)}
                   </option>
                 ))}
               </select>

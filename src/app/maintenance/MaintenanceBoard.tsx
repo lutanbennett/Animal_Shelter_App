@@ -1,5 +1,6 @@
 "use client";
 
+import { labelIn } from "@/lib/i18n/labels";
 import { useEffect, useMemo, useOptimistic, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -221,7 +222,7 @@ export function MaintenanceBoard({
             <option value="">{m.filters.allZones}</option>
             {zones.map((zone) => (
               <option key={zone.id} value={zone.id}>
-                {placeName(locale, zone.name, zone.name_th)}
+                {placeName(locale, zone.name, labelIn(zone.labels, "name", locale))}
               </option>
             ))}
           </select>
@@ -243,7 +244,7 @@ export function MaintenanceBoard({
             <option value="">{m.filters.allEnclosures}</option>
             {enclosuresInZone.map((enclosure) => (
               <option key={enclosure.id} value={enclosure.id}>
-                {placeName(locale, enclosure.name, enclosure.name_th)}
+                {placeName(locale, enclosure.name, labelIn(enclosure.labels, "name", locale))}
               </option>
             ))}
           </select>
@@ -563,10 +564,10 @@ function JobCard({
       <span className="flex items-center gap-1 truncate text-xs text-muted">
         <ENCLOSURE_ICONS.zone aria-hidden="true" className="h-3 w-3 shrink-0" />
         <ZoneDot colour={job.zone_colour} className="h-2 w-2" />
-        {placeName(locale, job.zone_name, job.zone_name_th)}
+        {placeName(locale, job.zone_name, labelIn(job.zone_labels, "name", locale))}
         {" › "}
         {job.enclosure_name
-          ? placeName(locale, job.enclosure_name, job.enclosure_name_th)
+          ? placeName(locale, job.enclosure_name, labelIn(job.enclosure_labels, "name", locale))
           : t.maintenance.zoneWide}
       </span>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">

@@ -1,3 +1,4 @@
+import { labelIn } from "@/lib/i18n/labels";
 import Link from "next/link";
 import { Boxes } from "lucide-react";
 import { ActionLink } from "@/components/ActionLink";
@@ -52,9 +53,9 @@ export default async function IngredientsPage() {
             >
               <span className="flex flex-col">
                 <span className="font-medium text-foreground">{ingredient.name}</span>
-                {ingredient.nameTh && (
+                {labelIn(ingredient.labels, "name", "th") && (
                   <span lang="th" className="text-sm text-foreground">
-                    {ingredient.nameTh}
+                    {labelIn(ingredient.labels, "name", "th")}
                   </span>
                 )}
               </span>

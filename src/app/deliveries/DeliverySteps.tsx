@@ -1,10 +1,10 @@
 "use client";
 
+import { labelOr } from "@/lib/i18n/labels";
 import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Check, House, Pill, Plus, Truck, Wheat } from "lucide-react";
 import { useI18n } from "@/lib/i18n/I18nProvider";
-import { localLabel } from "@/lib/translations/labels";
 import { formatBahtPrice, formatDate, parseBahtAmount } from "@/lib/format";
 import { formatQuantity } from "@/lib/diets/options";
 import { defaultUnit } from "@/lib/units";
@@ -103,7 +103,7 @@ export function DeliverySteps({
   const countedThatDay = kind !== "described" && !deliveryId && itemId !== "" && date !== "" && (countDays[kind][itemId] ?? []).includes(date);
   // A line unit is the English key the receipt stamps; what is shown is the reader language (0166).
   const unitLabelOf = (unit: string) =>
-    unit ? localLabel(locale, unit, item?.conversions.find((c) => c.unit === unit)?.unitTh) : item?.unit || "";
+    unit ? labelOr(item?.conversions.find((c) => c.unit === unit)?.labels, "unit", locale, unit) : item?.unit || "";
   const usualUnit = (it: DeliveryFormItem | undefined) =>
     it ? (defaultUnit(it.conversions, "purchase")?.unit ?? "") : "";
   const quantityOkOf = (l: Line) => parseDeliveryQuantity(l.quantity).ok;
@@ -381,7 +381,7 @@ export function DeliverySteps({
                         <option value="">{item.unit}</option>
                         {item.conversions.map((c) => (
                           <option key={c.id} value={c.unit}>
-                            {localLabel(locale, c.unit, c.unitTh)}
+                            {labelOr(c.labels, "unit", locale, c.unit)}
                           </option>
                         ))}
                       </select>

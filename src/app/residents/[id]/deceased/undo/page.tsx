@@ -1,3 +1,4 @@
+import { labelIn, type Labels } from "@/lib/i18n/labels";
 import { requireFullResident } from "@/lib/residents/who-and-where";
 import Link from "next/link";
 import { can } from "@/lib/permissions/can";
@@ -14,7 +15,7 @@ type PlacementRow = {
   placement_type: string;
   start_date: string;
   cause_of_death: string | null;
-  enclosure: { name: string; name_th: string | null; zones: { name: string; name_th: string | null } | null } | null;
+  enclosure: { name: string; labels: Labels; zones: { name: string; labels: Labels } | null } | null;
   carer: { name: string } | null;
 };
 
@@ -43,7 +44,7 @@ export default async function UndoDeathPage(
     supabase
       .from("placement_history")
       .select(
-        "id, placement_type, start_date, cause_of_death, enclosure:enclosures!enclosure_id(name, name_th, zones(name, name_th)), carer:picker_contacts(name)",
+        "id, placement_type, start_date, cause_of_death, enclosure:enclosures!enclosure_id(name, labels, zones(name, labels)), carer:picker_contacts(name)",
       )
       .eq("resident_id", id)
       .eq("placement_type", "Deceased")
@@ -67,7 +68,7 @@ export default async function UndoDeathPage(
     ? await supabase
         .from("placement_history")
         .select(
-          "id, placement_type, start_date, cause_of_death, enclosure:enclosures!enclosure_id(name, name_th, zones(name, name_th)), carer:picker_contacts(name)",
+          "id, placement_type, start_date, cause_of_death, enclosure:enclosures!enclosure_id(name, labels, zones(name, labels)), carer:picker_contacts(name)",
         )
         .eq("resident_id", id)
         .lt("start_date", death.start_date)
@@ -122,8 +123,8 @@ export default async function UndoDeathPage(
           displayName={displayName}
           death={{ date: death.start_date, causeOfDeath: death.cause_of_death }}
           returnTo={{
-            enclosureName: placeName(locale, prior.enclosure?.name, prior.enclosure?.name_th) || null,
-            zoneName: placeName(locale, prior.enclosure?.zones?.name, prior.enclosure?.zones?.name_th) || null,
+            enclosureName: placeName(locale, prior.enclosure?.name, labelIn(prior.enclosure?.labels, "name", locale)) || null,
+            zoneName: placeName(locale, prior.enclosure?.zones?.name, labelIn(prior.enclosure?.zones?.labels, "name", locale)) || null,
             carerName: prior.carer?.name ?? null,
           }}
         />

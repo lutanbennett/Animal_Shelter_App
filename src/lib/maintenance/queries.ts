@@ -1,3 +1,4 @@
+import type { Labels } from "@/lib/i18n/labels";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { appUserLabel, loadAppUsersById } from "@/lib/auth/app-users";
 import type { MaintenanceStatus } from "./status";
@@ -28,12 +29,12 @@ export type MaintenanceJob = {
   zone_id: string;
   zone_name: string;
   /** Display only — Drive folders use zone_name (0058). */
-  zone_name_th: string | null;
+  zone_labels: Labels;
   /** zones.colour (0162), for the dot. */
   zone_colour: string | null;
   enclosure_id: string | null;
   enclosure_name: string | null;
-  enclosure_name_th: string | null;
+  enclosure_labels: Labels;
   estimated_cost: number | null;
   actual_cost: number | null;
   due_date: string | null;
@@ -48,15 +49,15 @@ export type MaintenanceJob = {
 
 type JobRow = Omit<
   MaintenanceJob,
-  "zone_name" | "zone_name_th" | "zone_colour" | "enclosure_name" | "enclosure_name_th" | "assignees" | "attachments"
+  "zone_name" | "zone_labels" | "zone_colour" | "enclosure_name" | "enclosure_labels" | "assignees" | "attachments"
 > & {
-  zones: { name: string; name_th: string | null; colour: string | null } | null;
-  enclosures: { name: string; name_th: string | null } | null;
+  zones: { name: string; labels: Labels; colour: string | null } | null;
+  enclosures: { name: string; labels: Labels } | null;
   maintenance_assignees: { user_id: string }[];
 };
 
 const JOB_COLUMNS =
-  "id, job_code, title, description, status, zone_id, enclosure_id, estimated_cost, actual_cost, due_date, date_created, date_completed, updated_at, drive_folder_id, zones(name, name_th, colour), enclosures(name, name_th), maintenance_assignees(user_id)";
+  "id, job_code, title, description, status, zone_id, enclosure_id, estimated_cost, actual_cost, due_date, date_created, date_completed, updated_at, drive_folder_id, zones(name, labels, colour), enclosures(name, labels), maintenance_assignees(user_id)";
 
 /**
  * Maintenance jobs with their files. `attachments` has no foreign key to
@@ -112,10 +113,10 @@ export async function loadMaintenanceJobs(
     jobs: rows.map(({ zones, enclosures, maintenance_assignees, ...row }) => ({
       ...row,
       zone_name: zones?.name ?? "—",
-      zone_name_th: zones?.name_th ?? null,
+      zone_labels: zones?.labels ?? null,
       zone_colour: zones?.colour ?? null,
       enclosure_name: enclosures?.name ?? null,
-      enclosure_name_th: enclosures?.name_th ?? null,
+      enclosure_labels: enclosures?.labels ?? null,
       // Sorted by name so a team reads the same on every card.
       assignees: maintenance_assignees
         .map(({ user_id }) => {

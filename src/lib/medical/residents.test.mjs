@@ -12,8 +12,8 @@ const r = (name, status, enclosure, zone) => ({
   thaiName: null,
   photoFileId: null,
   status,
-  enclosure: enclosure ? { name: enclosure, nameTh: null } : null,
-  zone: zone ? { name: zone, nameTh: null, colour: null } : null,
+  enclosure: enclosure ? { name: enclosure, labels: null } : null,
+  zone: zone ? { name: zone, labels: null, colour: null } : null,
 });
 
 test("zone then enclosure, in the order they were given", () => {

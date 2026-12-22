@@ -1,5 +1,6 @@
 "use client";
 
+import { labelIn } from "@/lib/i18n/labels";
 import { useState } from "react";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { placeName } from "@/lib/enclosures/names";
@@ -100,7 +101,7 @@ export function EnclosurePicker({
           <option value="">{placeholders?.zone ?? m.selectZone}</option>
           {zones.map((z) => (
             <option key={z.id} value={z.id}>
-              {placeName(locale, z.name, z.name_th)}
+              {placeName(locale, z.name, labelIn(z.labels, "name", locale))}
             </option>
           ))}
         </select>
@@ -127,7 +128,7 @@ export function EnclosurePicker({
             const isCurrent = e.id === currentEnclosureId;
             return (
               <option key={e.id} value={e.id} disabled={isCurrent && !allowCurrent}>
-                {placeName(locale, e.name, e.name_th)}
+                {placeName(locale, e.name, labelIn(e.labels, "name", locale))}
                 {isCurrent ? ` ${m.currentSuffix}` : ""}
                 {e.capacity != null && e.capacity > 0
                   ? ` — ${t.enclosures.occupancy(e.residentCount, e.capacity)}`

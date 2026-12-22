@@ -24,8 +24,8 @@ export type UnitConversion = {
   id: string;
   /** The English name, and the key: it is what stock_*.entered stamps (0118). */
   unit: string;
-  /** Display only (0166): what a Thai reader sees, when someone has written it. */
-  unitTh: string | null;
+  /** The other languages (0506): `{ unit: { th: ... } }`. Read with labelIn()/labelOr(). */
+  labels: Labels;
   /** Base units in ONE of this unit. */
   basePer: number;
   isPurchase: boolean;
@@ -65,7 +65,7 @@ export function conversionOf(row: ConversionRow): UnitConversion {
   return {
     id: row.id,
     unit: row.unit,
-    unitTh: labelIn(row.labels, "unit", "th"),
+    labels: row.labels,
     basePer: Number(row.base_units_per),
     isPurchase: row.is_purchase_unit,
     isDefaultPurchase: row.is_default_purchase,

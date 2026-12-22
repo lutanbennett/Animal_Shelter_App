@@ -6,6 +6,7 @@ import { Check, PawPrint, Search, Trash2, X } from "lucide-react";
 import { ActionButton } from "@/components/ActionButton";
 import { useConfirm } from "@/components/ConfirmProvider";
 import { ResidentPicker } from "@/app/medical/ResidentPicker";
+import { labelIn } from "@/lib/i18n/labels";
 import { placeName } from "@/lib/enclosures/names";
 import { formatDate } from "@/lib/format";
 import { driveImageUrl } from "@/lib/google/drive-client";
@@ -98,7 +99,7 @@ export function PendingQueue({ photos, residents, loadError }: { photos: Pending
       <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {photos.map((photo) => {
           const noPlace = photo.enclosureId === null;
-          const place = photo.enclosureName ? placeName(locale, photo.enclosureName, photo.enclosureNameTh) : noPlace ? p.noPlace : p.someEnclosure;
+          const place = photo.enclosureName ? placeName(locale, photo.enclosureName, labelIn(photo.enclosureLabels, "name", locale)) : noPlace ? p.noPlace : p.someEnclosure;
           const who = chosen[photo.id] ?? [];
           const isChosen = (id: string) => who.some((c) => c.id === id);
           const candidateIds = new Set(photo.candidates.map((c) => c.residentId));

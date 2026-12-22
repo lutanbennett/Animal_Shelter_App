@@ -1,3 +1,4 @@
+import { labelOr, type Labels } from "@/lib/i18n/labels";
 import { can } from "@/lib/permissions/can";
 import { localLabel } from "@/lib/translations/labels";
 import { BloodTestList, type BloodTestRow } from "@/components/BloodTestList";
@@ -10,7 +11,7 @@ export async function renderBloodTestsSection(ctx: SectionContext): Promise<Reac
   const { data: tests } = await supabase
     .from("blood_tests")
     .select(
-      "id, date, results, blood_test_types(name, name_th), clinic_visits(appointment_date, reason)",
+      "id, date, results, blood_test_types(name, labels), clinic_visits(appointment_date, reason)",
     )
     .eq("resident_id", id)
     .order("date", { ascending: false })
@@ -19,7 +20,7 @@ export async function renderBloodTestsSection(ctx: SectionContext): Promise<Reac
         id: string;
         date: string;
         results: string | null;
-        blood_test_types: { name: string; name_th: string | null } | null;
+        blood_test_types: { name: string; labels: Labels } | null;
         clinic_visits: { appointment_date: string; reason: string | null } | null;
       }[]
     >();
@@ -52,7 +53,7 @@ export async function renderBloodTestsSection(ctx: SectionContext): Promise<Reac
     id: row.id,
     date: row.date,
     results: row.results,
-    blood_test_types: row.blood_test_types && { name: localLabel(locale, row.blood_test_types.name, row.blood_test_types.name_th) },
+    blood_test_types: row.blood_test_types && { name: labelOr(row.blood_test_types.labels, "name", locale, row.blood_test_types.name) },
     clinic_visits: row.clinic_visits,
     filesWaiting: waitingCounts.get(row.id) ?? 0,
     attachments: (attachmentRows ?? [])

@@ -1,5 +1,6 @@
 "use client";
 
+import { labelIn } from "@/lib/i18n/labels";
 import { ACTION_ICONS } from "@/components/hub-icons";
 import { ActionButton } from "@/components/ActionButton";
 import { useRef, useState, useTransition, type FormEvent, type KeyboardEvent } from "react";
@@ -170,10 +171,10 @@ export function MaintenanceForm({
     const zone = zones.find((z) => z.id === zoneId);
     const place = zoneWide
       ? zone
-        ? `${placeName(locale, zone.name, zone.name_th)} — ${t.maintenance.zoneWide}`
+        ? `${placeName(locale, zone.name, labelIn(zone.labels, "name", locale))} — ${t.maintenance.zoneWide}`
         : null
       : enclosure
-        ? placeName(locale, enclosure.name, enclosure.name_th)
+        ? placeName(locale, enclosure.name, labelIn(enclosure.labels, "name", locale))
         : null;
     const team = teamOptions.filter((o) => teamIds.has(o.id)).map((o) => o.label);
     const cost = text("estimatedCost");
@@ -380,7 +381,7 @@ export function MaintenanceForm({
               <option value="">{fm.selectZone}</option>
               {zones.map((zone) => (
                 <option key={zone.id} value={zone.id}>
-                  {placeName(locale, zone.name, zone.name_th)}
+                  {placeName(locale, zone.name, labelIn(zone.labels, "name", locale))}
                 </option>
               ))}
             </select>
@@ -404,7 +405,7 @@ export function MaintenanceForm({
               </option>
               {enclosuresInZone.map((enclosure) => (
                 <option key={enclosure.id} value={enclosure.id}>
-                  {placeName(locale, enclosure.name, enclosure.name_th)}
+                  {placeName(locale, enclosure.name, labelIn(enclosure.labels, "name", locale))}
                 </option>
               ))}
             </select>
