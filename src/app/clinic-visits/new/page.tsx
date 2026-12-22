@@ -34,7 +34,7 @@ export default async function NewClinicVisitPage(
 
   const supabase = await createClient();
 
-  const clinicsQuery = supabase.from("suppliers").select(CLINIC_COLUMNS).eq("is_clinic", true).is("archived_at", null).order("name");
+  const clinicsQuery = supabase.from("suppliers").select(CLINIC_COLUMNS).eq("is_vet", true).is("archived_at", null).order("name");
 
   const [residentsResult, clinicsResult, doctorNamesByClinic] = await Promise.all([
     supabase

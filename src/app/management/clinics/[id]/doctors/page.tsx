@@ -39,7 +39,7 @@ export default async function ClinicDoctorsPage(
     supabase
       .from("suppliers")
       .select("id, name, supplier_clinic_details(labels)")
-      .eq("is_clinic", true)
+      .eq("is_vet", true)
       .eq("id", id)
       .limit(1)
       .returns<{ id: string; name: string; supplier_clinic_details: unknown }[]>(),
