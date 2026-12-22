@@ -16,7 +16,7 @@
  * activity on purpose — never beside a role
  * (docs/decisions/2026-10-31-assistant-v2-more-tools.md).
  */
-import type { LevelKey } from "@/lib/permissions/catalogue";
+import type { ActivityKey } from "@/lib/permissions/catalogue";
 import type { LlmToolDef } from "./llm";
 import { isWriteIntent } from "./types";
 import type {
@@ -75,7 +75,7 @@ type ToolSpec<D extends { kind: Intent }> = {
    * and never offered a button it could not press (CLAUDE.md, "A button is
    * shown only if the login's cards let it do that action").
    */
-  needs?: LevelKey;
+  needs?: ActivityKey;
   /**
    * Low risk: this write goes in without the confirm card when the sentence
    * left nothing blank. A property of the TOOL, declared here beside its
@@ -94,6 +94,7 @@ const SPECS: { [K in Draft["kind"]]: ToolSpec<Extract<Draft, { kind: K }>> } = {
       enclosureId: { type: "id", of: "enclosure", about: "Id of the destination enclosure. Null if unknown." },
       date: { type: "date", about: DATE },
     },
+    needs: "placement.move",
   } satisfies ToolSpec<MoveDraft>,
   clinic: {
     about: "Book a clinic visit for a resident.",
@@ -105,6 +106,7 @@ const SPECS: { [K in Draft["kind"]]: ToolSpec<Extract<Draft, { kind: K }>> } = {
       reason: { type: "text", about: "Why, as said. Null if not said." },
       doctorName: { type: "text", about: "The doctor, as said (with Dr X). Null if no one was named." },
     },
+    needs: "visit.book",
   } satisfies ToolSpec<ClinicVisitDraft>,
   hospital: {
     about: "Admit a resident to hospital.",
@@ -112,6 +114,7 @@ const SPECS: { [K in Draft["kind"]]: ToolSpec<Extract<Draft, { kind: K }>> } = {
       residentId: { type: "id", of: "resident", about: "Id of the resident. Null if unknown." },
       date: { type: "date", about: DATE },
     },
+    needs: "placement.hospital",
   } satisfies ToolSpec<HospitalDraft>,
   "hospital-return": {
     about: "Record a resident coming back from hospital.",
@@ -120,6 +123,7 @@ const SPECS: { [K in Draft["kind"]]: ToolSpec<Extract<Draft, { kind: K }>> } = {
       enclosureId: { type: "id", of: "enclosure", about: "Enclosure they go back to; null means wherever they came from." },
       date: { type: "date", about: DATE },
     },
+    needs: "placement.hospital",
   } satisfies ToolSpec<HospitalReturnDraft>,
   weight: {
     about: "Record a resident's weight.",
@@ -131,6 +135,7 @@ const SPECS: { [K in Draft["kind"]]: ToolSpec<Extract<Draft, { kind: K }>> } = {
     // One number against one animal on one day, corrected by recording the
     // right one. Nothing is closed and nothing moves.
     lowRisk: true,
+    needs: "medical.weight",
   } satisfies ToolSpec<WeightDraft>,
   death: {
     about: "Record that a resident has died.",
@@ -139,6 +144,7 @@ const SPECS: { [K in Draft["kind"]]: ToolSpec<Extract<Draft, { kind: K }>> } = {
       date: { type: "date", about: "YYYY-MM-DD. Never guess: null for 'last night' or anything vague." },
       causeOfDeath: { type: "text", about: "Cause, as said. Null if not said." },
     },
+    needs: "placement.death",
   } satisfies ToolSpec<DeathDraft>,
   rehome: {
     about: "Place a resident with a foster carer or an adopter.",
@@ -148,6 +154,7 @@ const SPECS: { [K in Draft["kind"]]: ToolSpec<Extract<Draft, { kind: K }>> } = {
       carerId: { type: "id", of: "carer", about: "Id of an EXISTING carer the sentence named. Null otherwise; never invent one." },
       date: { type: "date", about: DATE },
     },
+    needs: "placement.rehome",
   } satisfies ToolSpec<RehomeDraft>,
   "carer-return": {
     about: "Record a resident coming back from a carer.",
@@ -158,6 +165,7 @@ const SPECS: { [K in Draft["kind"]]: ToolSpec<Extract<Draft, { kind: K }>> } = {
       enclosureId: { type: "id", of: "enclosure", about: "Enclosure they come back to. Null until the person picks one." },
       date: { type: "date", about: DATE },
     },
+    needs: "placement.rehome",
   } satisfies ToolSpec<CarerReturnDraft>,
   immunization: {
     about: "Record one or more vaccinations for a resident.",
@@ -170,6 +178,7 @@ const SPECS: { [K in Draft["kind"]]: ToolSpec<Extract<Draft, { kind: K }>> } = {
     // shape as a weight: additive, visible on the record, and corrected by
     // recording the right one.
     lowRisk: true,
+    needs: "medical.immunizations",
   } satisfies ToolSpec<ImmunizationDraft>,
   prescription: {
     about:
@@ -234,7 +243,7 @@ function schemaOf(f: FieldSpec): Record<string, unknown> {
   }
 }
 
-type AnySpec = { about: string; fields: Record<string, FieldSpec>; needs?: LevelKey; lowRisk?: true };
+type AnySpec = { about: string; fields: Record<string, FieldSpec>; needs?: ActivityKey; lowRisk?: true };
 
 export const DRAFT_KINDS = Object.keys(SPECS) as Draft["kind"][];
 
@@ -248,7 +257,7 @@ export function fieldSpecs(kind: Draft["kind"]): Record<string, FieldSpec> {
 }
 
 /** The extra activity a tool's write asks for, on top of `assistant.record`. Null for most. */
-export function toolNeeds(kind: Draft["kind"]): LevelKey | null {
+export function toolNeeds(kind: Draft["kind"]): ActivityKey | null {
   return (SPECS[kind] as AnySpec).needs ?? null;
 }
 
