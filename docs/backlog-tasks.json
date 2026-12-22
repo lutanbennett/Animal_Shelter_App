@@ -1452,6 +1452,12 @@
    "since": "2026-12-21",
    "done": "2026-12-21",
    "detail": "Asked for by Lutan 2026-12-21 in the dry run of bills-line-items-FINANCIAL-DATA.xlsx. Measured that night: nothing in scripts/ reads these columns; --visits guesses the animal from the description and --ingredients reads description words. Accept R0064 and R-0179 alike; treat unit spellings KG / kg / Kg as one. Fits with t54 (the sheet becomes the loader's lines file). PRESCRIPTIONS ARE OUT OF SCOPE: Lutan 2026-12-21, \"I will add the prescription by hand, it will only be a handful\" (9 lines on 5 bills); the loader ignores that column. A DELIVERY IS A LINE WITH A PRODUCT: Lutan removed the workbook's separate delivery column, 2026-12-21."
+  },
+  {
+   "id": "t62",
+   "text": "Let a clinic visit be recorded for a deceased animal when the visit's date is on or before the death. Lutan answered this on 2026-12-21 (t53: \"(a) yes, only when the visit date is on or before the death\"), and confirmed 2026-12-22 with the case that an animal goes to the vet and dies that same day. Today the deceased lock refuses any new visit on a deceased resident whatever the visit's date, so the load refused 71 vet bills in the UAT rehearsal, every one dated on or before the death (none after). The change belongs in the database rule that locks a deceased record, and the bills loader (scripts/lib/bills-visits.mjs, the residentDeceasedRecordLocked case) then lets those rows make their visits. Check by re-running the dry run: the 71 should become visits to create, and a visit dated after the death must still be refused. Needs a migration, so it takes a batch's one migration slot.",
+   "state": "buildable",
+   "since": "2026-12-22"
   }
  ],
  "mtred": [
