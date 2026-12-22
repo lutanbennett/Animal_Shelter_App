@@ -915,8 +915,38 @@
   {
    "id": "t2",
    "state": "buildable",
-   "text": "Then build it, and prove it on one record before generalising to the other five types",
+   "text": "Then build it, and prove it on one record before generalising to the other five types - EVENTS DONE 2026-12-22 (EventWebsitePanel, proved driven on dev); t3-t7 are the other five types",
    "since": "2026-12-09"
+  },
+  {
+   "id": "t3",
+   "state": "buildable",
+   "text": "Same panel on campaigns: copy EventWebsitePanel, ask each press own activity (read from its action), prove driven with one card short as in events",
+   "since": "2026-12-22"
+  },
+  {
+   "id": "t4",
+   "state": "buildable",
+   "text": "Same panel on sterilisation drives: copy EventWebsitePanel, ask each press own activity (read from its action), prove driven with one card short as in events",
+   "since": "2026-12-22"
+  },
+  {
+   "id": "t5",
+   "state": "buildable",
+   "text": "Same panel on projects: copy EventWebsitePanel, ask each press own activity (read from its action), prove driven with one card short as in events",
+   "since": "2026-12-22"
+  },
+  {
+   "id": "t6",
+   "state": "buildable",
+   "text": "Same panel on resident edit: copy EventWebsitePanel, ask each press own activity (read from its action), prove driven with one card short as in events",
+   "since": "2026-12-22"
+  },
+  {
+   "id": "t7",
+   "state": "buildable",
+   "text": "Same panel on adoption updates: copy EventWebsitePanel, ask each press own activity (read from its action), prove driven with one card short as in events",
+   "since": "2026-12-22"
   }
  ],
  "kxksr": [

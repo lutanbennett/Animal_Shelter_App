@@ -1,5 +1,4 @@
 import { notFound } from "next/navigation";
-import { TextApprovalBar } from "@/components/TextApprovalBar";
 import { BackLink } from "@/components/BackLink";
 import { getT } from "@/lib/i18n/get-t";
 import { can } from "@/lib/permissions/can";
@@ -8,7 +7,7 @@ import { loadEventPhotos, loadLinkChoices, loadStaffEvent } from "@/lib/events/s
 import type { EventFields } from "@/lib/events/form";
 import { EventForm } from "../EventForm";
 import { EventPhotos } from "../EventPhotos";
-import { EventPublish } from "../EventPublish";
+import { EventWebsitePanel } from "../EventWebsitePanel";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -25,6 +24,9 @@ export default async function EventPage(props: PageProps<"/management/events/[id
   const event = await loadStaffEvent(supabase, id);
   if (!event) notFound();
   const [photos, { appeals, projects }] = await Promise.all([loadEventPhotos(supabase, id), loadLinkChoices(supabase)]);
+
+  const { data: textRow } = await supabase.from("fundraising_events").select("text_approval").eq("id", id).maybeSingle<{ text_approval: string | null }>();
+  const textState = textRow?.text_approval ?? null;
 
   const initial: EventFields = {
     title: event.title,
@@ -55,13 +57,16 @@ export default async function EventPage(props: PageProps<"/management/events/[id
         </p>
       )}
 
-      <EventPublish
+      <EventWebsitePanel
         eventId={event.id}
         published={event.published}
         cancelled={event.status === "cancelled"}
-        waitingPhotos={photos.filter((p) => !p.approved).length}
+        hasCover={photos.some((p) => p.isCover && p.approved)}
+        waitingPhotoIds={photos.filter((p) => !p.approved).map((p) => p.attachmentId)}
+        textState={textState}
+        canApprovePhotos={can(perms, "photos.approve")}
+        canApproveText={can(perms, "text.approve")}
       />
-      <TextApprovalBar kind="event" id={event.id} />
       <EventForm mode="edit" eventId={event.id} initial={initial} published={event.published} appeals={appeals} projects={projects} canSeeAppeals={can(perms, "appeal.run")} canSeeProjects={can(perms, "projects.folders", "read")} />
       <EventPhotos eventId={event.id} photos={photos} />
     </main>
