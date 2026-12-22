@@ -1,57 +1,59 @@
-# Planner handover — edition `804`, 2026-12-22
+# Planner handover — edition `805`, 2026-12-22
 
 > **Before quoting this, check its edition against origin/main:** `node scripts/check-handover-fresh.mjs`. A copy read before a pull is stale.
 
-**A delta against `803`.** The epic rule, the bring-forward exception and the one-migration-per-batch rule are unchanged; read `803` back to `792` for them (`git show <commit>:docs/planner-handover.md`).
+**A delta against `804`.** The epic rule, the bring-forward exception and the one-migration-per-batch rule are unchanged; read `804` back to `792` for them (`git show <commit>:docs/planner-handover.md`).
+
+**Written early, on Lutan's request, with batch 3 still running.** The merged-stream count is 6, not 9.
 
 ---
 
 ## Where things stand
 
-- **Nothing planned is running.** The sixth plan (2026-12-22, nine streams, epic *Bills and expenses — the structure*) has finished: all nine merged. The next `/plan-day` plans from scratch.
-- **Mode: he starts each batch.** He did not say "run the day".
-- **One stream session is still live:** `uat-bills-rehearsal` (its PR #2640 merged) was sent back by him to build a small follow-up, the CBC/PCR short-name rule in the bills converter, on branch `claude/bills-lab-aliases`. Check that PR merged before clearing its worktree.
-- **`.plan-day.md` was NOT rewritten for the bills plan or the sixth plan.** The sixth plan was agreed in the Release session and handed over by message; the bills plan was agreed here. This file is the record of both.
-- **Release `0.59.2` is live** on production, test and UAT (Release session, 2026-12-22): migrations `0593`–`0598` on all three. `0599` and `0600` are on dev only.
+- **The seventh plan (2026-12-22) is in batch 3, which is RUNNING.** Started by Lutan's word, with the dials set:
+  - `deceased-visit-lock` (`#blimp` t62, **the batch's one migration, expected `0603`; merges first**), port 3002, `local_fcd41b38-ed31-4ca5-a9f2-3f22451c8f37`
+  - `learned-names-animals` (`#lrnnm` t4), port 3006, `local_9d2f6de7-dd5c-41ce-ad10-436932f88988`
+  - `nav-registry` (`#nvsix` t1), port 3012, `local_17426b6f-a069-4356-93e4-abfd5d6635b4`
+  - **Before planning again:** read those three PRs (`gh pr list --state all --head claude/<slug>`); they are the plan's last three.
+- **Mode: he starts each batch.** `.plan-day.md` is current: it holds the plan, the swap below and the dials table.
+- **Swap, Lutan 2026-12-22:** `#blimp` t62 (filed today on his yes) took batch 3's migration slot; `enclosure-description-schema` (`#encsn` t3) moved to a later plan.
+- **A start refused on an app-begun turn, quoted:** *"Start sessions only on the user's own words to you here; this turn runs an automated event"*. He had said "start the streams" while the last worktree was still installing; the start ran on the install's notification turn. **Wait for the install inside his turn, or expect to ask again.**
 
-## Streams covered (merged, planned, since `803`): twenty
+## Streams covered (merged, planned, since `804`): six
 
-- **2026-12-21 plan:** rvhub-names-reader, labels-readers, remembered-names (#2621–#2623); life-story-chapters (#2624), time-zone-step-3 (#2625, `0597`), tag-language-button (#2626); alert-red-duration (#2627), pins-and-recents-schema (#2628, `0598`), adopter-video-anon (#2629).
-- **Bills plan (brought forward: bills upload `#blimp`, asked by Lutan 2026-12-21):** sheet-to-loader (#2631), uat-bills-rehearsal (#2640).
-- **Sixth plan (2026-12-22):** drive-slow-held-notice (#2634), slip-warning-opens-the-bill (#2635), time-zone-function-owner (#2636, `0599`); time-zone-step-4 (#2638), labels-readers-rest (#2639), residents-page-measure (#2642); currency-outside-bills (#2643), project-folder-dates (#2644), drop-th-columns (#2645, `0600`).
+- **Batch 1:** time-zone-step-5 (#2648), vet-flag-merge (#2649, `0601`), admin-pins-recents (#2650).
+- **Batch 2:** learned-names-schema (#2651, `0602`), bills-form-split (#2652), story-media-page (#2653).
 
-Not counted: uat-base-mirror (`#blimp` t39), stopped by its own step zero with no PR (UAT already matched production; t39 ticked). **The counter restarts at 0.**
-
-**No usage figures in this edition.** Measurement is once a day; all twenty are read next morning from their `stream-usage:` comments. residents-page-measure's stream recorded a missing session start as `unmeasured`.
+Not counted: #2647 (the CBC/PCR lab aliases), built by `uat-bills-rehearsal` on his instruction, outside the plan. **No usage figures in this edition:** all six are read tomorrow morning from their `stream-usage:` comments, with batch 3. vet-flag-merge posted `merged=pending` (it commented before merging; the merge was 08:55Z).
 
 ## Bills upload (`#blimp`): where it is
 
-- **The rehearsal ran on UAT (#2640)** from his workbook via the new converter (#2631): 56 visits and 25 delivery bills on UAT. UAT's refresh failed twice today (login tables before `0.59.2`; then **an error in the Meme table**, not investigated) so he ruled: rehearse on UAT as it stood.
-- **His act-on list is v3 on his Desktop**, 14 rows (Fix 1, blood test not made 6, sheet cell 7). The 8 deposits: 380/637 stand alone, 588/645 need the final bill named, 590/704/755/764 need the animal in the vet-appointment column.
-- **Excluded and why:** bill 468 held back (paper bill to find); 70 vet rows hit the deceased lock (`#blimp` t53: his answer is "yes, if on or before the death", but the lock refuses it, so it needs a migration nobody has planned); 15 Wualai Agricultural bills wait on whether it is the same shop as Wualai pet shop; prescriptions he enters by hand.
-- **Next:** his final pass on the sheet, then `#blimp` t26 (his review) and t29 (production load, his).
+- **One vet flag (#2649):** `is_clinic` is gone; `is_vet` is the flag. On dev, 6 clinic-only suppliers got `is_vet`. It also repointed 3 policies, a trigger, the column guard, `remove_clinic` and 3 foreign keys that a code grep would not have shown.
+- **The rehearsal's act-on list is now v4 on his Desktop** (dry run on his current sheet, nothing written to UAT): sheet-cell rows 7 to 0; Fix group empty; deceased-lock refusals 70 to **71**. Left: 6 'blood test not made' rows: bills 7, 8, 10 (No resident, nothing to do), bill 20 (Happy Animal Hospital, should clear with #2649), bills 187 and 482 (not vet appointments in the sheet: his call).
+- **t62, the deceased lock, is in batch 3.** Once it merges, re-run the UAT rehearsal dry run: the 71 should become visits, and the 7 non-clinic-supplier bills should clear with #2649.
+- Unchanged: 8 deposits stand alone (t60 his), bill 468 held, 15 Wualai Agricultural bills wait, t26 his review, t29 the production load.
 
 ## Asked or offered, and not answered
 
-- **Currency:** campaigns, donations, the tax pack, the e-donation export and the shop are not converted; three questions for him in `docs/decisions/2026-12-22-currency-outside-bills.md`.
-- **The deceased-lock migration for the bills load** (above): not offered as a stream yet.
-- **Filing the streams' findings** (below): none put to him yet. Do not write them to the backlog without his yes.
+- Everything listed under `804` still stands (currency's three questions; filing the streams' findings).
+- **`#fmspl` t4** (which other pages follow the bills split) is his, after he has looked at `/bills/new`.
+- **`#lifst`** is closed by #2653, but the one-page story is not built: chapters 1 and 4-6 of `2026-12-21-life-story-chapters.md` still have no public data path. Whether to file a successor is his.
 
-## Found, worth knowing (not filed)
+## Found, worth knowing (not filed: offer each to him first)
 
-- **drop-th-columns was four times its brief.** #2639 named one reader left; dev also had 23 views, 26 sync triggers and 4 functions on the `_th` columns. A "nothing left" from a code grep is not a catalogue sweep: query `pg_get_functiondef`/`pg_views` before briefing any column drop.
-- **`0600` on production needs a check first:** the column-versus-`labels` count (39 pairs matched on dev) must be taken on production before the release applies it.
-- **Three hand-run checks still read the dropped columns:** `check-lifecycle-guards`, `check-map-rooms`, `check-public-enclosures`. A website-settings draft made before `0600` carries `_th` keys and would be refused on approve.
-- **Time zone step 4 is partial though t8 is ticked:** `health-snapshot` (`record_waiting_totals()`) still stamps the Bangkok day and needs a migration; ~400 call sites use the default zone (only matters for a non-Thai shelter).
-- **`loadRolePermissions` sets `is_admin: role.key === 'admin'`** (labels-readers-rest): a read of a role by its key.
-- **Residents page:** no quiet-machine reading (siblings built for 30+ minutes). Loaded runs point at the server render, not the count or the client. 230 disposable `ZZ Measure` residents are on dev.
-- **The vet-visit "being kept" line reuses the Bills photo wording** (#2634).
+- **`#lrnnm` t3 is NOT done:** `src/app/bills/actions.ts:153` learns a supplier name only when a slip is attached, not when a person corrects a bill's supplier (learned-names-schema, #2651). Still open; nobody is building it.
+- **`remove_clinic` now clears `is_vet`**, so removing a clinic also drops that supplier's medicine VAT rule (#2649).
+- **`0602` was edited after it was applied to dev** (literal `rls_definer` policies, to satisfy CI); add it to `#mdryr`'s list: `0567`, `0571`, `0573`, `0574`, `0583`, `0586`, `0588`, `0598`, `0602`.
+- **The dev sign-in's shared `admin` login is signed out by another stream's sign-in**; it broke admin-pins-recents' driven runs twice. `--label` or a per-port admin would fix it.
+- **Admin's "home page" is `/admin`** (where Admin lands); pins and recents live there (#2650). The 41st-pin message, mobile width and the Thai strings were not driven.
+- **time-zone-step-5 (#2648):** `check-shelter-today` fails on dev in section D, a `clinics` lookup fails, and `record_waiting_totals()` still stamps the Bangkok day (needs a migration). It merged without re-running the local gates after a conflict in `scripts/load-bills.mjs`; CI ran the same four.
+- **story-media-page (#2653):** no video data on dev, so 'no video downloads until played' was not seen; `/adopt/media/[id]` is the new public page.
+- **The navigation design was a draft in `.local/`, never committed** (`2026-12-22-navigation-two-surfaces.draft.md`, by its own header meant for the first building stream's PR). nav-registry stopped on it; the planner pointed it there and it commits the file in its PR. **A brief must not name a decision file as on main without `ls` on main.**
+- **The streams check counts a merged-but-not-cleared worktree's migration** (it printed MORE THAN ONE MIGRATION with vet-flag-merge, learned-names-schema and view-labels). Read the PR state before believing it.
 
 ## Owed by the planner
 
-- **Production residents reading (`#rsslo` t1):** `node scripts/measure-residents-list.mjs --env production --queries-only --rounds 5` on a quiet PC; the page half needs `next start`.
-- **`#pjdat` t5:** the production backfill ran 2026-12-22 (Temple Puppies renamed, date kept). The Drive folder still carries the old name until someone saves Edit details on it; t5 stays open until then.
-- **Next release:** `0599`, `0600` to production and UAT, after the `0600` count above. `#mdryr` t5: dev's `EDITED AFTER APPLY` list is eight files (`0567`, `0571`, `0573`, `0574`, `0583`, `0586`, `0588`, `0598`).
-- **`advisories.yml` red every night since 2026-12-12** while `audit:register` exits 0 locally; nobody has read the nightly's log. `tenancy-catalogue` should clear once `0599` reaches production.
-- **Still open from `803`:** `#obvst` t3, `#nodoc` t48, `#pubfm` t3 production reads; the test `SEND_EMAIL_HOOK_SECRET` rotation walk-through.
-- **Worktrees:** clear the sixth plan's nine, the bills plan's three and the 2026-12-21 plan's nine with `/clean-streams` (check each PR's `stream-usage:` comment first). Leave `visit-docs-loader` and `view-labels` (held).
+- **Tomorrow morning:** measure all nine of the seventh plan's streams together (step 3), then `/clean-streams`: the seventh plan's nine worktrees, plus everything `804` listed. Leave `visit-docs-loader` and `view-labels` (held).
+- **After t62 merges:** the UAT rehearsal dry run again (above).
+- **Next release:** `0599`, `0600`, `0601`, `0602` (and `0603` if t62 lands) to production and UAT. The `0600` column-versus-`labels` count on production still comes first.
+- Everything else under `804`'s "Owed by the planner" stands unchanged.
