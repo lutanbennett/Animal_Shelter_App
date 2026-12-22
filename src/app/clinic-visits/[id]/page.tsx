@@ -225,7 +225,7 @@ export default async function ClinicVisitPage(props: PageProps<"/clinic-visits/[
         <BillPhotosSection kind="clinic_visit" ownerId={id} photos={billPhotos} canAdd={false} />
         {canBill && visit.status !== "cancelled" && (
           <div>
-            <ActionLink href={`/bills/list?visit=${id}`} label={t.bills.entry.addForVisit} icon={ACTION_ICONS.add} iconOnlyOnMobile={false} />
+            <ActionLink href={`/bills/new?visit=${id}`} label={t.bills.entry.addForVisit} icon={ACTION_ICONS.add} iconOnlyOnMobile={false} />
           </div>
         )}
       </section>

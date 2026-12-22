@@ -775,6 +775,15 @@ export const ROUTES: readonly RouteEntry[] = [
     menu: false,
   },
   {
+    // Add a bill (#fmspl): the form that used to sit on top of /bills/list. saveBill asks bills.all, so the page does.
+    path: "/bills/new",
+    activity: "bills.all",
+    icon: Receipt,
+    label: (t) => t.nav.billsNew,
+    device: "any",
+    menu: false,
+  },
+  {
     // Bills settings (0305): the places, accounts and kinds bills are filed under. Opens on its own card's activity, bills.sites.
     path: "/bills/settings",
     activity: "bills.sites",

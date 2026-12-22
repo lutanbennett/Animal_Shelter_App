@@ -332,6 +332,7 @@ const en = {
     billsUtilityCosts: "Utility costs by month",
     billsVetCosts: "Veterinary care per animal",
     billsScreen: "Bills",
+    billsNew: "Add a bill",
     billsImport: "Add from spreadsheet",
     vets: "Clinics",
     medications: "Medications",
