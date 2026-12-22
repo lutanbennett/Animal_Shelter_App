@@ -2103,7 +2103,7 @@
   },
   {
    "id": "t9",
-   "state": "buildable",
+   "done": "2026-12-22",
    "since": "2026-12-20",
    "text": "Time zone step 5 (optional): scripts take the zone; teach check-shelter-today and check-shelter-dates the setting",
    "detail": "Section E and K batch 5."

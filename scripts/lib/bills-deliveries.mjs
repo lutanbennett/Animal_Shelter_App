@@ -179,13 +179,14 @@ export function planDeliveries(good, entries, lines, map, ingredients) {
  * one receipt per delivered line, and the line pointed at its receipt. No cost on the receipt and no amount on the header: the bill line is the money.
  * Returns the plpgsql to splice in (empty text when the entries carry none, so a load without --ingredients is byte-for-byte what it was).
  */
-export function deliverySql(entries) {
+export function deliverySql(entries, zone = "Asia/Bangkok") {
   if (!entries.some((e) => e.deliveries)) return "";
+  const zq = `'${String(zone).replace(/'/g, "''")}'`;
   return `
     t := x -> 'deliveries';
     if t is not null then
       insert into public.stock_deliveries (received_at, supplier_id, bill_date, kind_id)
-      values (((x -> 'p_bill' ->> 'bill_date') || ' 12:00 Asia/Bangkok')::timestamptz, (x -> 'p_bill' ->> 'supplier_id')::uuid,
+      values ((((x -> 'p_bill' ->> 'bill_date') || ' 12:00')::timestamp at time zone ${zq}), (x -> 'p_bill' ->> 'supplier_id')::uuid,
               (x -> 'p_bill' ->> 'bill_date')::date, ((t -> 0) ->> 'kind_id')::uuid)
       returning id into d;
       for r in select value from jsonb_array_elements(t) loop

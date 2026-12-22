@@ -13,6 +13,7 @@
 import { loadEnv, parseEnvArg, projectRef } from "./lib/env.mjs";
 import { wrongDatabase } from "./lib/target-db.mjs";
 import { exitWith } from "./lib/exit.mjs";
+import { resolveShelterZone, zoneLine } from "./lib/shelter-zone.mjs";
 import { describeAttachment, noDate, planMoves } from "./lib/drive-move-existing.mjs";
 
 const { name: envName, rest: args } = parseEnvArg(process.argv.slice(2));
@@ -98,11 +99,16 @@ async function readTree(drive, rootId) {
   return nodes;
 }
 
-const bangkokDay = (iso) => (iso ? new Date(new Date(iso).getTime() + 7 * 3600e3).toISOString().slice(0, 10) : null);
+// The shelter's own zone (#regst t9): set at the top of readRecords from the shelter row; --time-zone overrides; Bangkok is the stated fallback.
+let zone = "Asia/Bangkok";
+const bangkokDay = (iso) => (iso ? new Intl.DateTimeFormat("en-CA", { timeZone: zone }).format(new Date(iso)) : null);
 
 /** One record per Drive file the database gives a type and date for. The types are the ones the upload routes pass. */
 async function readRecords(shelterId) {
   const s = lit(shelterId);
+  const z = await resolveShelterZone({ argv: args, query, shelterId });
+  zone = z.zone;
+  console.error(zoneLine(z));
   const attachments = await query(`
     select a.id, a.owner_type::text as owner_type, a.drive_file_id, a.file_name, a.sub_folder, a.date_taken::text as date_taken, a.uploaded_at, a.purpose, a.media_kind,
       bt.date::text as bt_date, btt.name as bt_type, p.date::text as p_date, pt.name as p_type, cv.appointment_date::text as cv_date,
@@ -132,8 +138,8 @@ async function readRecords(shelterId) {
 
   const others = [
     ["community_outing_photos", "Outreach photo", `select t.id, t.drive_file_id, t.file_name, o.outing_on::text as date from public.community_outing_photos t join public.community_dog_outings o on o.id = t.outing_id where t.shelter_id = ${s}`],
-    ["reels", "Reel", `select id, drive_file_id, file_name, (created_at at time zone 'Asia/Bangkok')::date::text as date from public.reels where shelter_id = ${s}`],
-    ["adoption_update_submission_files", "Website update photo", `select id, drive_file_id, file_name, (uploaded_at at time zone 'Asia/Bangkok')::date::text as date from public.adoption_update_submission_files where shelter_id = ${s} and attachment_id is null`],
+    ["reels", "Reel", `select id, drive_file_id, file_name, (created_at at time zone ${lit(zone)})::date::text as date from public.reels where shelter_id = ${s}`],
+    ["adoption_update_submission_files", "Website update photo", `select id, drive_file_id, file_name, (uploaded_at at time zone ${lit(zone)})::date::text as date from public.adoption_update_submission_files where shelter_id = ${s} and attachment_id is null`],
   ];
   for (const [table, type, sql] of others) {
     for (const r of await query(sql)) {

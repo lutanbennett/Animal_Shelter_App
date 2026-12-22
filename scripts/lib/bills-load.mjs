@@ -217,7 +217,7 @@ export function billEntries(good, { noName, vat, lines = new Map(), kinds = [], 
 }
 
 /** The whole load as one statement, so it is all written or none of it. */
-export function loadSql(entries, addedBy) {
+export function loadSql(entries, addedBy, zone = "Asia/Bangkok") {
   const json = JSON.stringify(entries);
   if (json.includes("$load$") || json.includes("$bills$")) throw new Error("a value in the file cannot be quoted for SQL");
   return `do $load$
@@ -244,8 +244,8 @@ begin
         from public.bill_kinds k, public.bill_kinds was
        where k.id = (t ->> 'kind_id')::uuid and l.bill_id = v and l.is_unallocated and was.id = l.kind_id and was.key = 'unallocated';
     end if;
-${deliverySql(entries)}
-${visitSql(entries, addedBy)}
+${deliverySql(entries, zone)}
+${visitSql(entries, addedBy, zone)}
     r := x -> 'reading';
     if r is not null then
       insert into public.meter_readings (account_id, bill_line_id, period_start, period_end, opening_reading, closing_reading, units_used, unit_rate)

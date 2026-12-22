@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// exit-ok: its awaits are local dynamic imports / in-memory work, no network or socket is ever opened before process.exit
+// exit-ok: the one network read (the shelter's zone, below) finishes before the end; the end sets process.exitCode instead of calling process.exit
 /**
  * Pins the three things the 2026-10-03 staff dry run (F-02, F-03, F-04) found
  * wrong, at the hour they went wrong rather than at noon:
@@ -208,8 +208,41 @@ check("no fixed Thai offset, Asia/Bangkok or seven-hour sum outside format.ts", 
   check("the worker's morning: 09:15 is past the tick", isMorningIn("Europe/London", Date.UTC(2026, 11, 22, 9, 15)), false);
   check("the worker's morning: an unknown zone is never due", isMorningIn("Not/AZone", Date.UTC(2026, 11, 22, 9, 0)), false);
 }
+// #regst t9: the guard learns the SETTING. When the dev database is reachable, read the zone THE SHELTER is set to and assert the
+// helpers give that shelter its own calendar day, instead of only the fixed zones above. Skipped, loudly, when there is no access
+// (a CI run without the token), never silently passed.
+{
+  const { loadEnv, projectRef } = await import("./lib/env.mjs");
+  const { scriptShelterId } = await import("./lib/shelter-env.mjs");
+  const { SHELTER_TIME_ZONE, todayIso: today3, shelterDayOf } = await import("../src/lib/format.ts");
+  let zone = null;
+  try {
+    const env = loadEnv("test");
+    const id = scriptShelterId(env, "test");
+    if (id && env.SUPABASE_ACCESS_TOKEN) {
+      const res = await fetch(`https://api.supabase.com/v1/projects/${projectRef(env)}/database/query`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${env.SUPABASE_ACCESS_TOKEN}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ query: `select time_zone from public.shelters where id = '${id}'` }),
+      });
+      if (res.ok) zone = (await res.json())[0]?.time_zone ?? null;
+    }
+  } catch { /* no access: reported below */ }
+  if (!zone) {
+    console.log("note: the shelter's configured zone was not read (no dev access here); the fixed-zone checks above still ran.");
+  } else {
+    const instants = ["2026-12-20T18:30:00Z", "2026-06-30T23:59:59Z", "2026-10-02T17:00:00Z"];
+    for (const iso of instants) {
+      const want = new Intl.DateTimeFormat("en-CA", { timeZone: zone }).format(new Date(iso));
+      check(`the shelter's own zone (${zone}): todayIso at ${iso}`, today3(new Date(iso), zone), want);
+      check(`the shelter's own zone (${zone}): shelterDayOf at ${iso}`, shelterDayOf(iso, zone), want);
+    }
+    console.log(`the shelter is set to ${zone}${zone === SHELTER_TIME_ZONE ? " (the same as the fallback)" : ""}`);
+  }
+}
 if (failed) {
   console.error(`\n${failed} check(s) failed.`);
-  process.exit(1);
+  process.exitCode = 1;
+} else {
+  console.log("\nAll checks passed.");
 }
-console.log("\nAll checks passed.");

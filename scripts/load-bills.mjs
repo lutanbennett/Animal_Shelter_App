@@ -25,6 +25,7 @@ import { randomUUID } from "node:crypto";
 import { loadEnv, parseEnvArg, projectRef as refOf } from "./lib/env.mjs";
 import { wrongDatabase } from "./lib/target-db.mjs";
 import { scriptShelterId, requireShelter } from "./lib/shelter-env.mjs";
+import { resolveShelterZone, zoneLine } from "./lib/shelter-zone.mjs";
 import { readPairs } from "./lib/supplier-load.mjs";
 (await import("node:module")).register("./test-support/resolve-hooks.mjs", import.meta.url);
 const { planVisits, visitDays } = await import("./lib/bills-visits.mjs");
@@ -72,6 +73,9 @@ const shelter = scriptShelterId(env, envName ?? "test");
 if (!shelter) stop("no shelter id for this environment (DEV_SHELTER_ID / SHELTER_ID).");
 const inShelter = `select set_config('request.headers', json_build_object('x-shelter-id', ${q(shelter)})::text, true);`;
 const S = `shelter_id = ${q(shelter)}`;
+const shelterZone = await resolveShelterZone({ argv, query, shelterId: shelter });
+const ZONE = shelterZone.zone; // the shelter's own setting; --time-zone overrides; Bangkok only as the stated fallback
+console.error(zoneLine(shelterZone));
 
 // ---- the file and its two sidecars ----
 const bytes = readFileSync(file);
@@ -158,7 +162,7 @@ let bloodPlan = null;
 if (argv.includes("--visits")) {
   const [res, died, clin, vis, bt] = await Promise.all([
     query(`select id, name, resident_code from residents where ${S}`),
-    query(`select ph.resident_id, (ph.start_date at time zone 'Asia/Bangkok')::date::text as died from placement_history ph join enclosures e on e.id = ph.enclosure_id join zones z on z.id = e.zone_id where ph.${S} and ph.end_date is null and z.name = 'Lifecycle' and e.name = 'Deceased'`),
+    query(`select ph.resident_id, (ph.start_date at time zone ${q(ZONE)})::date::text as died from placement_history ph join enclosures e on e.id = ph.enclosure_id join zones z on z.id = e.zone_id where ph.${S} and ph.end_date is null and z.name = 'Lifecycle' and e.name = 'Deceased'`),
     query(`select id from suppliers where ${S} and is_clinic`),
     query(`select resident_id, clinic_id, appointment_date from clinic_visits where ${S} and archived_at is null and status <> 'cancelled'`),
     query(`select resident_id, date::text as date, clinic_visit_id from blood_tests where ${S} and clinic_visit_id is null`),
@@ -169,7 +173,7 @@ if (argv.includes("--visits")) {
     kindKeys: new Map(kinds.map((k) => [k.id, k.key])),
     residents: res.map((x) => ({ id: x.id, name: x.name, code: x.resident_code, diedOn: diedOn.get(x.id) ?? null })),
     clinics: new Set(clin.map((c) => c.id)),
-    visits: visitDays(vis),
+    visits: visitDays(vis, ZONE),
     bloodTests: bt,
     today: new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10),
     splitLines: vetLines,
@@ -236,12 +240,12 @@ if (apply) {
     // save_bill() asks who is saving, and stamps them on the bill.
     `select set_config('request.jwt.claims', json_build_object('sub', ${q(addedBy)}, 'role', 'authenticated')::text, true);`,
     ...meterAccounts.map((c) => `insert into bill_accounts (id, supplier, premises_id) values (${q(c.id)}, ${q(c.supplier)}, ${q(c.premisesId)});`),
-    loadSql(entries, addedBy),
+    loadSql(entries, addedBy, ZONE),
     "commit;",
   ].join("\n"));
   const [back] = await query(`select count(*)::int as bills, sum(amount) as baht, (select count(*)::int from bill_lines where ${S}) as lines, (select count(*)::int from stock_receipts where ${S} and delivery_id is not null) as receipts, (select count(*)::int from meter_readings where ${S} and bill_line_id is not null) as readings from bills where ${S} and voided_at is null`);
   counts.readBack = back;
   if (back.lines !== counts.linesToWriteInAll + 0 && Number(existing) === 0) stop(`lines reported (${counts.linesToWriteInAll}) do not equal rows written (${back.lines}).`);
 }
-console.log(JSON.stringify({ ok: true, mode: apply ? "applied" : "dry-run (nothing written)", env: envName ?? "test", ...counts }, null, 2));
+console.log(JSON.stringify({ ok: true, mode: apply ? "applied" : "dry-run (nothing written)", env: envName ?? "test", timeZone: ZONE, ...counts }, null, 2));
 process.exit(0);

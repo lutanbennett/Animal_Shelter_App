@@ -13,6 +13,7 @@
 // is the real clock, so run it between 00:00 and 07:00 Bangkok to see
 // current_date and shelter_today() actually differ in the evidence line.
 import { join } from "node:path";
+import { scriptShelterId } from "./lib/shelter-env.mjs";
 import { pathToFileURL } from "node:url";
 
 const root = process.cwd();
@@ -24,6 +25,8 @@ if (ref !== "qxkmhwybjggxvsfxsxbd") throw new Error(`refusing: ${ref} is not the
 // The TypeScript side's answer, from the real helper merged in #59.
 const { todayIso, SHELTER_TIME_ZONE } = await import(pathToFileURL(join(root, "src/lib/format.ts")).href);
 const tsToday = todayIso();
+// The shelter this run is for (DEV_SHELTER_ID): its own time_zone setting is asserted below, beside the no-header fallback (#regst t9).
+const shelterId = scriptShelterId(env, "test");
 
 const sql = `
 begin;
@@ -39,6 +42,7 @@ declare
   v_old_ity int; v_new_ity int; v_old_aty int; v_new_aty int;
   v_adopt_shift int; v_dev_early int;
   e1 date; e2 date; e3 date;
+  v_sid uuid := ${shelterId ? `'${shelterId}'::uuid` : "null"}; v_set text; v_zone_name text;
 begin
   -- A. the calendar functions
   -- No shelter header here, so this is the FALLBACK: it must be the zone the TypeScript side falls back to (#regst t8, 0597).
@@ -48,6 +52,20 @@ begin
   if shelter_date('2026-09-22 17:00:00+00') <> date '2026-09-23' then raise exception 'FAIL A 00:00 Bangkok'; end if;
   if shelter_today() <> date '${tsToday}' then
     raise exception 'FAIL A shelter_today() % <> todayIso() ${tsToday}', shelter_today();
+  end if;
+
+  -- A2. WITH a shelter header the zone is the shelter's own setting, not a constant. Changed inside this rollback, so nothing persists.
+  if v_sid is not null then
+    perform set_config('request.headers', json_build_object('x-shelter-id', v_sid)::text, true);
+    select time_zone into v_set from shelters where id = v_sid;
+    if shelter_time_zone() <> v_set then raise exception 'FAIL A2 shelter_time_zone() % is not the shelter setting %', shelter_time_zone(), v_set; end if;
+    foreach v_zone_name in array array['UTC', 'Asia/Bangkok', 'America/Los_Angeles', 'Pacific/Kiritimati'] loop
+      update shelters set time_zone = v_zone_name where id = v_sid;
+      if shelter_time_zone() <> v_zone_name then raise exception 'FAIL A2 zone % not read back', v_zone_name; end if;
+      if shelter_date('2026-09-22 18:26:00+00') <> (timestamptz '2026-09-22 18:26:00+00' at time zone v_zone_name)::date then raise exception 'FAIL A2 shelter_date in %', v_zone_name; end if;
+    end loop;
+    update shelters set time_zone = v_set where id = v_sid;
+    -- the header stays on: the rest of the harness writes rows that take their shelter from it.
   end if;
 
   -- B. maintenance: created default and completed stamp
@@ -102,13 +120,13 @@ begin
      and not exists (select 1 from prescriptions p where p.resident_id = s.resident_id
                       and (p.end_date is null or p.end_date >= shelter_today() - 1))
    limit 1;
-  select in_treatment into v_base from public_shelter_stats;
+  set local role anon; select in_treatment into v_base from public_shelter_stats; reset role; -- as a visitor: the view's switch tables are per shelter, and the owner sees every shelter's row
   insert into prescriptions (resident_id, medication_id, start_date, end_date)
     values (v_res2, v_med, shelter_today() - 10, shelter_today() - 1);
-  select in_treatment into v_after_yday from public_shelter_stats;
+  set local role anon; select in_treatment into v_after_yday from public_shelter_stats; reset role; -- as a visitor: the view's switch tables are per shelter, and the owner sees every shelter's row
   insert into prescriptions (resident_id, medication_id, start_date, end_date)
     values (v_res2, v_med, shelter_today() - 10, shelter_today());
-  select in_treatment into v_after_today from public_shelter_stats;
+  set local role anon; select in_treatment into v_after_today from public_shelter_stats; reset role; -- as a visitor: the view's switch tables are per shelter, and the owner sees every shelter's row
   if v_after_yday <> v_base then raise exception 'FAIL D yesterday''s course counted (% -> %)', v_base, v_after_yday; end if;
   if v_after_today <> v_base + 1 then raise exception 'FAIL D today''s course not counted (% -> %)', v_base, v_after_today; end if;
 
@@ -137,7 +155,7 @@ set local role anon;
 do $h$
 declare v_ok int; v_n int;
 begin
-  select in_treatment into v_ok from public_shelter_stats;
+  select max(in_treatment) into v_ok from public_shelter_stats; -- max: the view has a row per shelter the caller can see
   select count(*) into v_n from public_recent_adoptions;
   raise exception 'HARNESS-OK % | anon: in_treatment=% recent_adoptions=%', current_setting('harness.msg'), v_ok, v_n;
 end;
