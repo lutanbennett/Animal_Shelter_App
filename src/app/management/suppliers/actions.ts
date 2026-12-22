@@ -220,3 +220,19 @@ export async function deleteRememberedName(_state: RememberedNameState, formData
     return { ok: true as const, deleted: true as const };
   });
 }
+
+/** Forget a remembered animal name. Asks resident.record at edit, which resident_names' own policies ask (0602). */
+export async function deleteRememberedResidentName(_state: RememberedNameState, formData: FormData): Promise<RememberedNameState> {
+  const { t } = await getT();
+  const supabase = await createClient();
+  return runWriteAction("suppliers.deleteRememberedResidentName", write(t), { id: writeRequestIdFrom(formData), action: "suppliers.deleteRememberedResidentName", db: supabase }, async () => {
+    if (!can(await loadPermissions(), "resident.record", "edit")) return refuse(t.management.errors.managementAccessRequired);
+    const id = String(formData.get("id") ?? "");
+    if (!id) return refuse(t.management.suppliers.remembered.gone);
+    const { error, count } = await supabase.from("resident_names").delete({ count: "exact" }).eq("id", id);
+    if (error) return refuse(`${t.bills.errors.failed}: ${error.message}`);
+    if (!count) return refuse(t.management.suppliers.remembered.gone);
+    revalidatePath("/management/suppliers/remembered-names");
+    return { ok: true as const, deleted: true as const };
+  });
+}

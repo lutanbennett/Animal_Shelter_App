@@ -6726,6 +6726,13 @@ const en = {
         delete: "Forget",
         gone: "That name is already gone.",
         link: "Remembered names",
+        tabAnimals: "Animal names",
+        animal: "Animal",
+        animalsHint: "The names a document carries for an animal. Correcting a document's animal saves the name here by itself, so the next document with that name is matched. Two animals with one name are always asked about, never picked.",
+        sourceLearnedAnimal: "Remembered from a correction",
+        deceased: "Deceased",
+        notCurrentName: "(not its current name)",
+        sharedName: "Held for more than one animal: always asked",
       },
       table: { name: "Name", contactDetails: "Contact", address: "Address", notes: "Notes", noSuppliers: "No suppliers yet." },
       filter: {

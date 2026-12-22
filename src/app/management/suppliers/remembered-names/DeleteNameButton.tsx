@@ -4,11 +4,11 @@ import { useWriteForm } from "@/lib/use-write-form";
 import { ActionButton } from "@/components/ActionButton";
 import { ACTION_ICONS } from "@/components/hub-icons";
 import { useI18n } from "@/lib/i18n/I18nProvider";
-import { deleteRememberedName } from "../actions";
+import { deleteRememberedName, deleteRememberedResidentName } from "../actions";
 
-/** Drawn only by a page that checked suppliers.directory at edit, which is what deleteRememberedName asks. */
-export function DeleteNameButton({ id }: { id: string }) {
-  const [state, onSubmit, pending] = useWriteForm(deleteRememberedName, undefined);
+/** Drawn only by a page that checked the activity its action asks: suppliers.directory at edit for a supplier name, resident.record at edit for an animal name. */
+export function DeleteNameButton({ id, animal = false }: { id: string; animal?: boolean }) {
+  const [state, onSubmit, pending] = useWriteForm(animal ? deleteRememberedResidentName : deleteRememberedName, undefined);
   const { t } = useI18n();
   return (
     <form onSubmit={onSubmit} className="flex items-center gap-2">
