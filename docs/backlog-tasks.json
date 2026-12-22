@@ -1457,6 +1457,7 @@
    "id": "t62",
    "text": "Let a clinic visit be recorded for a deceased animal when the visit's date is on or before the death. Lutan answered this on 2026-12-21 (t53: \"(a) yes, only when the visit date is on or before the death\"), and confirmed 2026-12-22 with the case that an animal goes to the vet and dies that same day. Today the deceased lock refuses any new visit on a deceased resident whatever the visit's date, so the load refused 71 vet bills in the UAT rehearsal, every one dated on or before the death (none after). The change belongs in the database rule that locks a deceased record, and the bills loader (scripts/lib/bills-visits.mjs, the residentDeceasedRecordLocked case) then lets those rows make their visits. Check by re-running the dry run: the 71 should become visits to create, and a visit dated after the death must still be refused. Needs a migration, so it takes a batch's one migration slot.",
    "state": "buildable",
+   "done": "2026-12-22",
    "since": "2026-12-22"
   }
  ],
