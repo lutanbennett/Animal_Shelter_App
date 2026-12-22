@@ -80,7 +80,8 @@ test("only Vet appointment remainder rows are considered", () => {
 });
 test("sql is empty without a visit, and quotes none of the file's text", () => {
   assert.equal(visitSql([{}], "u"), "");
-  assert.match(visitSql([{ visit: {} }], "00000000-0000-0000-0000-000000000000"), /11:00 Asia\/Bangkok/);
+  assert.match(visitSql([{ visit: {} }], "00000000-0000-0000-0000-000000000000"), /11:00'\)::timestamp at time zone 'Asia\/Bangkok'/);
+  assert.match(visitSql([{ visit: {} }], "00000000-0000-0000-0000-000000000000", "America\/Los_Angeles"), /at time zone 'America\/Los_Angeles'/);
   assert.deepEqual(visitDays([{ resident_id: "r", clinic_id: null, appointment_date: "2026-05-01T04:00:00Z" }]), [{ resident_id: "r", clinic_id: null, day: "2026-05-01" }]);
 });
 

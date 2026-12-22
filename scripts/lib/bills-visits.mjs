@@ -39,7 +39,8 @@ export function codeOnRow(rowLines) {
   return codes.length ? { code: codes[0] } : {};
 }
 
-const bangkokDay = (iso) => new Date(new Date(iso).getTime() + 7 * 3600e3).toISOString().slice(0, 10);
+// The shelter-local calendar day of an instant; zone defaults to the stated fallback (#regst t9).
+const zonedDay = (iso, zone = "Asia/Bangkok") => new Intl.DateTimeFormat("en-CA", { timeZone: zone }).format(new Date(iso));
 
 /**
  * Decides, for every Vet appointment row of the load, whether it makes a visit. Pure.
@@ -154,26 +155,27 @@ export function planVisits({ good, entries, lines, kindKeys, residents, clinics,
 }
 
 /** Rows to {resident_id, clinic_id, day} from the database's visits (appointment_date is a timestamptz). */
-export const visitDays = (rows) => rows.map((v) => ({ resident_id: v.resident_id, clinic_id: v.clinic_id, day: bangkokDay(v.appointment_date) }));
+export const visitDays = (rows, zone) => rows.map((v) => ({ resident_id: v.resident_id, clinic_id: v.clinic_id, day: zonedDay(v.appointment_date, zone) }));
 
 /**
  * The SQL run inside loadSql's loop right after save_bill() made the bill `v` (and the remainder row was retyped): make the visit, or find
  * the one already there, and point the bill's one line at the animal and the visit. Empty text when no entry carries one, so a load without
  * --visits is byte-for-byte what it was. Needs `vis uuid` declared in loadSql.
  */
-export function visitSql(entries, addedBy) {
+export function visitSql(entries, addedBy, zone = "Asia/Bangkok") {
   if (!entries.some((e) => e.visit)) return "";
+  const zq = `'${String(zone).replace(/'/g, "''")}'`;
   return `
     for t in select * from jsonb_array_elements(coalesce(jsonb_build_array(x -> 'visit'), '[]'::jsonb) || coalesce(x -> 'moreVisits', '[]'::jsonb)) loop
       continue when t is null or t = 'null'::jsonb;
       if t ->> 'mode' = 'create' then
         insert into public.clinic_visits (resident_id, clinic_id, appointment_date, reason, status, created_by)
-        values ((t ->> 'resident_id')::uuid, (t ->> 'clinic_id')::uuid, ((t ->> 'day') || ' 11:00 Asia/Bangkok')::timestamptz, 'From the clinic receipt (bills upload)', 'completed', '${addedBy}'::uuid)
+        values ((t ->> 'resident_id')::uuid, (t ->> 'clinic_id')::uuid, (((t ->> 'day') || ' 11:00')::timestamp at time zone ${zq}), 'From the clinic receipt (bills upload)', 'completed', '${addedBy}'::uuid)
         returning id into vis;
       else
         select cv.id into vis from public.clinic_visits cv
          where cv.resident_id = (t ->> 'resident_id')::uuid and cv.archived_at is null and cv.status <> 'cancelled'
-           and (cv.appointment_date at time zone 'Asia/Bangkok')::date = (t ->> 'day')::date
+           and (cv.appointment_date at time zone ${zq})::date = (t ->> 'day')::date
          order by cv.appointment_date limit 1;
       end if;
       if vis is not null and t ? 'labTest' then
