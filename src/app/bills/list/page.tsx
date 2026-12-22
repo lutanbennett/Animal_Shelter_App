@@ -156,7 +156,8 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
     }
   }
   // Pages kept while Drive is disconnected (0586), on every bill drawn, those with pages already included (#nodoc t52). Not asked at all while storage works.
-  const { usable: storageUsable } = await photoStorage();
+  const { usable, unknown: storageUnknown } = await photoStorage();
+  const storageUsable = usable && !storageUnknown; // a slow Drive answer is unknown, so held pages are still asked (#nodoc t53)
   const heldOn = await heldPagesByBill(bills.map((x) => x.id), storageUsable, async (id) => (await supabase.rpc("record_files_waiting", { p_owner_type: "bill", p_owner_id: id })).data as number | null);
   const pagesText = (x: Bill) =>
     x.is_closing_entry
