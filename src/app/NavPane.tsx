@@ -43,7 +43,6 @@ export async function NavPane() {
 
   return (
     <NavLinks
-      canSecurity={perms.isAdmin}
       // A landing opens for whoever may open one page in its section: the question its guard asks.
       canSettings={opensAnyIn(perms, "settings")}
       canManagement={opensAnyIn(perms, "management")}
@@ -52,7 +51,6 @@ export async function NavPane() {
       // Two or more pages, or one with no home tile of its own; a single page with a tile would only repeat it.
       canOperations={offersSection(perms, "operations")}
       // The list is the whole record: a login with no read of it would open an empty list (requireFullResident asks the same).
-      canResidents={can(perms, "resident.record", "read")}
       hasTasks={can(perms, "recurring.do_own")}
       canAppointments={opens("/appointments")}
       urgentCount={urgentCount}

@@ -1,5 +1,6 @@
 /**
- * The sidebar's map of every page, grouped by SUBJECT (#mgnav, 2026-12-09).
+ * The sidebar's map of every page, grouped by SUBJECT (#mgnav, 2026-12-09), now DERIVED from the route registry
+ * (#nvsix t1, docs/decisions/2026-12-22-navigation-two-surfaces.md): each entry names its home hub and any other hub that lists it.
  *
  * LAYOUT ONLY. Whether an entry is drawn is decided by the login's own cards (canOpen on the
  * registry entry), never by this list; a heading with nothing under it is not drawn. No group
@@ -7,60 +8,21 @@
  * A path in two groups, or a page that sits on two hubs, is deliberate: both entries show.
  */
 
-export type SubjectGroupKey = "money" | "animals" | "place" | "people" | "publicFace" | "running" | "settings";
+import { HUBS, ROUTES, type HubKey } from "@/lib/permissions/routes";
+
+export type SubjectGroupKey = HubKey;
 
 export type SubjectGroup = { key: SubjectGroupKey; paths: readonly string[] };
 
-export const SUBJECT_GROUPS: readonly SubjectGroup[] = [
-  {
-    key: "money",
-    paths: [
-      "/management/donations", "/management/campaigns", "/management/cashflow", "/management/expenses",
-      "/management/tax-pack",
-      "/management/purchasing", "/bills/list", "/bills/new", "/bills/owed", "/bills/utilities", "/bills/vet-costs", "/bills/import", "/bills/settings",
-      "/management/merch-shop", "/admin/shop",
-    ],
-  },
-  {
-    key: "animals",
-    paths: [
-      "/appointments", "/upcoming-visits", "/management/clinics", "/clinics", "/management/medications",
-      "/awaiting-documents", "/uploads/waiting", "/management/diets", "/management/prescription-exceptions", "/management/health-schedule", "/management/sterilisation-drives",
-      "/management/animal-reports", "/operations/medication-list", "/operations/feeding-list",
-      "/medical/triage", "/medical/weight", "/medical/photos", "/medical/diets", "/photos/add",
-    ],
-  },
-  {
-    key: "place",
-    paths: ["/enclosures", "/enclosures/playing-cards", "/maintenance", "/stocktake", "/deliveries", "/admin/facility-map"],
-  },
-  {
-    key: "people",
-    paths: ["/contacts", "/management/contacts", "/suppliers", "/management/suppliers", "/management/suppliers/remembered-names", "/management/shelter-friends", "/admin/who-does-what"],
-  },
-  {
-    key: "publicFace",
-    paths: ["/admin/website", "/website-updates", "/text/approve", "/photos/approve", "/memes", "/reels", "/projects", "/outreach"],
-  },
-  {
-    key: "running",
-    paths: [
-      "/review", "/management/dashboard", "/management/recurring-jobs", "/management/stock-usage", "/management/translations",
-      "/management/files", "/management/drive-links", "/management/foundation-papers", "/management/foundation-papers/board-ids",
-      "/management/events",
-    ],
-  },
-  {
-    key: "settings",
-    paths: [
-      "/admin/enclosures", "/admin/zones", "/admin/immunization-types", "/admin/procedure-types",
-      "/admin/blood-test-types", "/admin/medications", "/admin/diets", "/admin/sign-in-buttons",
-      "/admin/intake-date", "/admin/units", "/admin/setup/import/zones", "/admin/setup/import/enclosures",
-      "/admin/setup/import/residents", "/admin/setup/import/contacts", "/admin/setup/import/placements",
-      "/admin/status", "/admin/held-files", "/admin/google-connection",
-    ],
-  },
-];
+/** Every hub's pages, in order: the registry's `hub` and `alsoHubs`, sorted by position. */
+export const SUBJECT_GROUPS: readonly SubjectGroup[] = HUBS.map((key) => ({
+  key,
+  paths: ROUTES.flatMap((r) =>
+    [...(r.hub ? [r.hub] : []), ...(r.alsoHubs ?? [])].filter((p) => p.hub === key).map((p) => ({ path: r.path, at: p.at })),
+  )
+    .sort((a, b) => a.at - b.at)
+    .map((x) => x.path),
+}));
 
 /**
  * What a login's menu draws: per group, the paths it may open, in order. `labelOf` gives a path's

@@ -225,7 +225,7 @@ const PINNED = {
   "/medical/triage/[id]": { guards: ['requirePermission("medical.triage")'], decides: [] },
   // Add and edit pages under a registered list. Every one writes, so every one is at Edit.
   // The residents list: the doorway asks the activity its own read and Download ask (#rshel). No card with resident.record at read goes to /no-access.
-  "/residents": { guards: ['requirePermission("resident.record", "read")'], decides: ["resident.register", "resident.record:read", "visit.book", "medical.immunizations", "resident.record"] },
+  "/residents": { registered: true, guards: ['requirePermission("resident.record", "read")'], decides: ["resident.register", "resident.record:read", "visit.book", "medical.immunizations", "resident.record"] },
   "/residents/new": { guards: ['requirePermission("resident.register")'], decides: [] },
   "/weight/new": { guards: ['requirePermission("medical.weight", "edit")'], decides: ["resident.record:read"] },
   "/weight/[id]/edit": {
@@ -362,13 +362,9 @@ const PINNED = {
   // Admin rules, not activities (§6: a power only one role holds is not a cell): who signs in,
   // and seeing another role's home screen.
   // Settings → Assistant log: Admin only, no card (docs/decisions/2026-10-30-assistant-could-not-help-log.md).
-  "/admin/assistant": { guards: ["requireAdminUser()"], decides: [] },
   // Settings → Recent changes: Admin only, on purpose (Lutan, 2026-11-02); audit.view and audit.undo retired in 0301.
-  "/admin/recent-changes": { guards: ["requireAdminUser()"], decides: [] },
-  "/admin/security": { guards: ["requireAdminUser()"], decides: [] },
   "/admin/security/verify": { guards: ["requireAdminUser()"], decides: [] },
   // Settings → Stocktaking (stocktaking-switches-app): the two ON/OFF switches. Admin at 2-step, like Security.
-  "/admin/stocktaking": { guards: ["requireAdminUser()"], decides: [] },
   "/home/[role]": { guards: ["if (!mine?.isAdmin) refuseFor(mine)"], decides: [] },
   // A group on a role's home (0241): for whoever holds the group's role, or Admin; anyone else gets "not found". It
   // grants nothing: its tiles are cardTilesFor()'s, drawn against the reader's own cells, and each page guards itself.
@@ -493,13 +489,16 @@ const sameSet = (a, b) => JSON.stringify([...a].sort()) === JSON.stringify([...b
 const registered = new Set(ROUTES.map((r) => r.path));
 const known = [];
 for (const { file, path } of pages) {
-  const buckets = [registered.has(path) && "the registry", path in PINNED && "PINNED", path in EXEMPT && "EXEMPT"].filter(Boolean);
+  // `registered: true` on a pin keeps its body check for a page that is ALSO in the registry (/residents, #nvsix t1): E reads its guard,
+  // F still pins every can() decision its body makes, which the registry entry does not describe.
+  const alsoPinned = registered.has(path) && PINNED[path]?.registered === true;
+  const buckets = [registered.has(path) && "the registry", path in PINNED && !alsoPinned && "PINNED", path in EXEMPT && "EXEMPT"].filter(Boolean);
   if (buckets.length !== 1) {
     eq(`F ${path} is in exactly one bucket (registry, PINNED or EXEMPT)`, buckets, buckets.length ? [buckets[0]] : ["one of them"]);
     if (!buckets.length) console.log(`     A new page: add it to PINNED with its guard, or to EXEMPT with why it needs none (scripts/check-permission-catalogue.mjs, section F).`);
     continue;
   }
-  if (registered.has(path)) continue; // E's
+  if (registered.has(path) && !alsoPinned) continue; // E's
   const text = stripComments(readFileSync(file, "utf8"));
   const guards = guardsIn(text);
   const pin = PINNED[path];
