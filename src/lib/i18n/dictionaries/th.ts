@@ -311,6 +311,7 @@ const th: Dictionary = {
     billsUtilityCosts: "ค่าสาธารณูปโภครายเดือน",
     billsVetCosts: "ค่ารักษาสัตวแพทย์ต่อสัตว์",
     billsScreen: "บิล",
+    billsNew: "เพิ่มบิล",
     billsImport: "เพิ่มจากสเปรดชีต",
     vets: "คลินิก",
     medications: "ยา",
