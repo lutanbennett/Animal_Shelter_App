@@ -49,6 +49,9 @@ const num = (v) => {
  * The animal: the resident code wins over the vet-appointment name; both given and the code's animal is not the named one is the loader's to
  * count (the sidecar carries both). "No resident" is carried as the name so the loader can tell "no animal" from "nobody said".
  */
+/** The sheet's short lab marks, and the blood test type each one means (Lutan, 2026-12-22: CBC is "CBC (Complete Blood Count)", PCR is UPCR). */
+export const LAB_ALIASES = { cbc: "CBC (Complete Blood Count)", pcr: "UPCR" };
+
 export function lineFromRow(cells, cols, labTypes = null) {
   const get = (h) => (cols[h] == null ? "" : text(cells[cols[h]]));
   const problems = [];
@@ -87,8 +90,11 @@ export function lineFromRow(cells, cols, labTypes = null) {
   const lab = get("lab work") || get("blood test");
   if (lab) {
     const isYes = /^(yes|y|x|true|1)$/i.test(lab);
-    if (labTypes && !isYes && !labTypes.has(lab.toLowerCase())) problems.push("labNotABloodTestType");
-    else line.lab = isYes ? "yes" : lab;
+    // The sheet's short forms (CBC, PCR) are read as the type's full name; a mark that is already a type's own name is left alone.
+    const alias = LAB_ALIASES[lab.toLowerCase()];
+    const named = labTypes?.has(lab.toLowerCase()) ? lab : alias && (!labTypes || labTypes.has(alias.toLowerCase())) ? alias : lab;
+    if (labTypes && !isYes && !labTypes.has(named.toLowerCase())) problems.push("labNotABloodTestType");
+    else line.lab = isYes ? "yes" : named;
   }
   return { line, problems };
 }
