@@ -1458,6 +1458,12 @@
    "text": "Let a clinic visit be recorded for a deceased animal when the visit's date is on or before the death. Lutan answered this on 2026-12-21 (t53: \"(a) yes, only when the visit date is on or before the death\"), and confirmed 2026-12-22 with the case that an animal goes to the vet and dies that same day. Today the deceased lock refuses any new visit on a deceased resident whatever the visit's date, so the load refused 71 vet bills in the UAT rehearsal, every one dated on or before the death (none after). The change belongs in the database rule that locks a deceased record, and the bills loader (scripts/lib/bills-visits.mjs, the residentDeceasedRecordLocked case) then lets those rows make their visits. Check by re-running the dry run: the 71 should become visits to create, and a visit dated after the death must still be refused. Needs a migration, so it takes a batch's one migration slot.",
    "state": "buildable",
    "since": "2026-12-22"
+  },
+  {
+   "id": "t63",
+   "text": "Mirror production's bill accounts into UAT, or record why the mirror need not - t39 closed on production holding none, not on the code covering them. scripts/reset-uat-bills.mjs mirrors suppliers, supplier_locations and bill_kinds only; bill_accounts appears in its delete and count statements and is never copied (read on main, 2026-12-22). t39 was ticked 2026-12-22 with \"prod has no accounts or premises\", which was a reading of production that morning, so the first bill account created on production reopens the gap and nothing will say so. Premises are t46's, not this task's: the table exists (0305) and holds no rows in any environment.",
+   "state": "buildable",
+   "since": "2026-12-22"
   }
  ],
  "mtred": [
