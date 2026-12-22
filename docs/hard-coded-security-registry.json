@@ -1473,6 +1473,16 @@
         "reason": "Policy for the rls_definer role only, the convention 0375 set for every RLS table, same shape as 0523. rls_definer is a NOLOGIN owner role, not a login, so it grants no person anything; no card could apply to it. The table was the one-off clinic-to-supplier pairing and no login-facing policy existed. 0581 drops it; this record stays because the check reads 0564 as history, where the policy is still created."
       },
       {
+        "migration": "0602_learned_names.sql",
+        "item": "policy public.resident_names.definer_all",
+        "reason": "Policy for the rls_definer role only, the convention 0375 set for every RLS table (docs/decisions/2026-11-14-tenancy-reown.md), same shape as 0573. rls_definer is a NOLOGIN owner role for definer functions, not a login, so it grants no person anything; no card could apply to it. Every login-facing policy on this table names has_permission()."
+      },
+      {
+        "migration": "0602_learned_names.sql",
+        "item": "policy public.stock_item_names.definer_all",
+        "reason": "Policy for the rls_definer role only, the convention 0375 set for every RLS table (docs/decisions/2026-11-14-tenancy-reown.md), same shape as 0573. rls_definer is a NOLOGIN owner role for definer functions, not a login, so it grants no person anything; no card could apply to it. Every login-facing policy on this table names has_permission()."
+      },
+      {
         "migration": "0573_supplier_payees.sql",
         "item": "policy public.supplier_payees.definer_all",
         "reason": "Policy for the rls_definer role only, the convention 0375 set for every RLS table (docs/decisions/2026-11-14-tenancy-reown.md), same shape as 0510. rls_definer is a NOLOGIN owner role for definer functions, not a login, so it grants no person anything; no card could apply to it. Every login-facing policy on this table names has_permission(suppliers.directory) or the supplier-naming screens activities."
