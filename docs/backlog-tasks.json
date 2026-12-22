@@ -3483,13 +3483,5 @@
    "blockedBy": "nvsix.t3",
    "detail": "85 say \"Management →\", 54 \"Settings →\", 22 \"Operations →\" and 23 in or under Settings. They break whatever we do, since Management stops existing as a navigation idea, and naming the page rather than the path is the same conclusion as the navigator's own rule. Expect a conflict-heavy file: src/lib/manual/en.ts is on the house list of files every stream touches."
   }
- ],
- "vetfl": [
-  {
-   "id": "t1",
-   "text": "Pick the surviving flag (start from the UI's Vet tick) and merge the two: reconcile existing rows so none loses its flag, repoint everything that reads either one (visits and clinics pages, the bills loader's clinic check, any card or policy), drop the other column, and check that a supplier ticked as a vet can be booked for visits. Needs a migration, so it takes a batch's one migration slot.",
-   "state": "buildable",
-   "since": "2026-12-22"
-  }
  ]
 }
