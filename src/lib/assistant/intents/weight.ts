@@ -39,7 +39,7 @@ export const weightIntent: IntentParser = {
   parse(text, ctx) {
     if (!WEIGHT_RE.test(text)) return null;
     const resident = matchResident(text, ctx.residents);
-    const date = parseDate(text, ctx.now);
+    const date = parseDate(text, ctx.now, ctx.zone);
     // A date the text spelled out ("2026-09-23") is digits the weight
     // matcher must not also read as kilograms.
     const withoutDate = date ? text.replace(/\b\d{4}-\d{2}-\d{2}\b/g, " ") : text;

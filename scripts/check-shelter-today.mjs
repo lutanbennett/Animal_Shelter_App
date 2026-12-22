@@ -22,7 +22,7 @@ const ref = projectRef(env);
 if (ref !== "qxkmhwybjggxvsfxsxbd") throw new Error(`refusing: ${ref} is not the dev project`);
 
 // The TypeScript side's answer, from the real helper merged in #59.
-const { todayIso } = await import(pathToFileURL(join(root, "src/lib/format.ts")).href);
+const { todayIso, SHELTER_TIME_ZONE } = await import(pathToFileURL(join(root, "src/lib/format.ts")).href);
 const tsToday = todayIso();
 
 const sql = `
@@ -41,7 +41,8 @@ declare
   e1 date; e2 date; e3 date;
 begin
   -- A. the calendar functions
-  if shelter_time_zone() <> 'Asia/Bangkok' then raise exception 'FAIL A zone'; end if;
+  -- No shelter header here, so this is the FALLBACK: it must be the zone the TypeScript side falls back to (#regst t8, 0597).
+  if shelter_time_zone() <> '${SHELTER_TIME_ZONE}' then raise exception 'FAIL A zone'; end if;
   if shelter_date('2026-09-22 18:26:00+00') <> date '2026-09-23' then raise exception 'FAIL A 01:26 Bangkok'; end if;
   if shelter_date('2026-09-22 16:59:59+00') <> date '2026-09-22' then raise exception 'FAIL A 23:59:59 Bangkok'; end if;
   if shelter_date('2026-09-22 17:00:00+00') <> date '2026-09-23' then raise exception 'FAIL A 00:00 Bangkok'; end if;

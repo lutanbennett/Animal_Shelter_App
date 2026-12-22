@@ -26,10 +26,11 @@ import { labelOr } from "@/lib/i18n/labels";
  */
 export default async function VetVisitsPage() {
   const { supabase, perms } = await requirePermission("medical.visits", "read");
-  const { t, locale } = await getT();
+  const { t, locale, region } = await getT();
+  const zone = region.timeZone;
   const v = t.shelterVisits;
-  const { visits, error } = await loadShelterVisits(supabase);
-  const today = todayIso();
+  const { visits, error } = await loadShelterVisits(supabase, zone);
+  const today = todayIso(undefined, zone);
   // Entries typed into the shelter calendar that did not read as one clear visit (calendar-import.ts), for whoever
   // books visits and only where the calendar is switched on.
   const toConfirm = can(perms, "visit.book") && (await shelterCalendarOn(await actingShelterId())) ? await listToConfirm() : null;
@@ -39,7 +40,7 @@ export default async function VetVisitsPage() {
 
   const rows: VisitRow[] = visits.map((visit) => {
     const r = visit.residents;
-    const day = visitDate(visit);
+    const day = visitDate(visit, zone);
     const residentName = r ? (r.thai_name ? `${r.name} (${r.thai_name})` : r.name) : v.unknownResident;
     const clinicName = visit.clinics ? labelOr(clinicLabels(visit.clinics), "name", locale, visit.clinics.name) : visit.on_site ? t.vetVisits.onSite : "—";
     return {
@@ -55,7 +56,7 @@ export default async function VetVisitsPage() {
       status: visit.status,
       appointmentDate: visit.appointment_date,
       day,
-      time: shelterTime(visit.appointment_date),
+      time: shelterTime(visit.appointment_date, zone),
     };
   });
 
@@ -104,6 +105,7 @@ export default async function VetVisitsPage() {
       <VetVisitsView
         rows={rows}
         today={today}
+        zone={zone}
         dayLabels={dayLabels}
         clinics={clinics}
         locale={locale}

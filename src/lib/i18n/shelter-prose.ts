@@ -1,3 +1,4 @@
+import { SHELTER_TIME_ZONE } from "@/lib/format";
 import type { ShelterNames } from "@/lib/shelter-names-default";
 
 /**
@@ -20,12 +21,12 @@ import type { ShelterNames } from "@/lib/shelter-names-default";
  * shelter reads the same letters. A shelter with no tax gets the Thai names in the few sentences still reachable (the box and the
  * check beside it are not drawn at all, so none of them is read); nothing is left as a bare brace.
  */
-export type ProseRegion = { taxName: string | null; taxRate: number | null; currencyCode: string };
-export const THAI_PROSE: ProseRegion = { taxName: "VAT", taxRate: 7, currencyCode: "THB" };
+export type ProseRegion = { taxName: string | null; taxRate: number | null; currencyCode: string; /** The shelter's own time zone (#regst t8); absent means the fallback zone. */ timeZone?: string };
+export const THAI_PROSE: ProseRegion = { taxName: "VAT", taxRate: 7, currencyCode: "THB", timeZone: SHELTER_TIME_ZONE };
 
 /** The three plain values the words need, from a whole region. */
-export function proseRegion(r: { tax: { name: string; rate: number } | null; currencyCode: string }): ProseRegion {
-  return { taxName: r.tax?.name ?? null, taxRate: r.tax?.rate ?? null, currencyCode: r.currencyCode };
+export function proseRegion(r: { tax: { name: string; rate: number } | null; currencyCode: string; timeZone?: string }): ProseRegion {
+  return { taxName: r.tax?.name ?? null, taxRate: r.tax?.rate ?? null, currencyCode: r.currencyCode, timeZone: r.timeZone };
 }
 
 export function fillRegionWords(s: string, r: ProseRegion): string {

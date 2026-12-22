@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useWriteCall } from "@/lib/use-write-form";
-import { useI18n } from "@/lib/i18n/I18nProvider";
+import { useI18n, useShelterZone } from "@/lib/i18n/I18nProvider";
 import { ACTION_ICONS } from "@/components/hub-icons";
 import { useConfirm } from "@/components/ConfirmProvider";
 import { formatDate, todayIso } from "@/lib/format";
@@ -32,6 +32,7 @@ export function RecordRowActions({
   subject?: string;
 }) {
   const { t, locale } = useI18n();
+  const zone = useShelterZone();
   const confirm = useConfirm();
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -39,7 +40,7 @@ export function RecordRowActions({
 
   async function handleEndToday() {
     if (!endToday) return;
-    const today = todayIso();
+    const today = todayIso(undefined, zone);
     const ok = await confirm({
       body: t.common.endRecordConfirm(subject ?? labels.endToday, formatDate(today, locale)),
       confirmLabel: labels.endToday,

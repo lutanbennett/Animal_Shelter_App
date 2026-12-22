@@ -43,7 +43,7 @@ export const immunizationIntent: IntentParser = {
         kind: "immunization",
         residentId: resident.id,
         immunizationTypeIds: typeIds,
-        date: parseDate(text, ctx.now),
+        date: parseDate(text, ctx.now, ctx.zone),
       },
       residentCandidates: resident.candidates,
     };

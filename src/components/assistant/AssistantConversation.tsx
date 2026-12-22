@@ -3,7 +3,7 @@
 import { labelIn } from "@/lib/i18n/labels";
 import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useI18n } from "@/lib/i18n/I18nProvider";
+import { useI18n, useShelterZone } from "@/lib/i18n/I18nProvider";
 import { parseRequest, type ParsedRequest } from "@/lib/assistant/parse";
 import { isoLocal } from "@/lib/assistant/text";
 import { isWriteIntent, type AssistantTrace, type Draft } from "@/lib/assistant/types";
@@ -168,6 +168,7 @@ export function AssistantConversation({
   // Told once, in plain words, when the hosted model's day is used up; the keyword reader carries on meanwhile.
   const [usedUp, setUsedUp] = useState(false);
 
+  const zone = useShelterZone();
   const parserData = useMemo(
     () => ({
       residents: context.residents,
@@ -181,8 +182,9 @@ export function AssistantConversation({
       carers: context.carers,
       immunizationTypes: context.immunizationTypes,
       medications: context.medications,
+      zone,
     }),
-    [context],
+    [context, zone],
   );
 
   function update(id: number, state: TurnState) {
@@ -206,7 +208,7 @@ export function AssistantConversation({
     // The model first; the keyword parser is what every failure falls back to.
     const history = historyOf(turns);
     setTurns((prev) => [...prev, { id, request: trimmed, parsed: null, state: { kind: "pending" }, history }]);
-    interpretRequest({ request: trimmed, today: isoLocal(new Date()), history })
+    interpretRequest({ request: trimmed, today: isoLocal(new Date(), zone), history })
       .then((result) => interpreted(id, trimmed, result))
       .catch(() => fallback(id, trimmed));
   }
@@ -275,7 +277,7 @@ export function AssistantConversation({
     setTurns((prev) => prev.map((t) => (t.id === turn.id ? { ...t, answers, state: { kind: "pending" } } : t)));
     interpretRequest({
       request: turn.request,
-      today: isoLocal(new Date()),
+      today: isoLocal(new Date(), zone),
       history: turn.history,
       resume: { state: resume, answer: values },
     })
@@ -325,6 +327,7 @@ export function AssistantConversation({
           immunizationTypes: context.immunizationTypes,
           t,
           locale,
+          zone,
         },
         newWriteRequestId(),
       ).then((result) =>
@@ -377,7 +380,7 @@ export function AssistantConversation({
     void assistantLookup({
       request: trimmed,
       draft,
-      today: isoLocal(new Date()),
+      today: isoLocal(new Date(), zone),
       requestId: newWriteRequestId(),
     }).then((result) => {
       update(

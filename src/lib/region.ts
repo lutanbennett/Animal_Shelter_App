@@ -2,11 +2,12 @@
  * A shelter's region: country, tax (a NAME and a RATE, separate), currency and time zone (#regst t1, migration 0589).
  *
  * THE ONE READER. The database answers through `shelter_region()` (the caller's own shelter, no argument), and the fallback
- * lives here and in that function only: Thailand, VAT at 7, baht, Asia/Bangkok. Nothing reads this yet: `vat.ts` (t2),
- * `format.ts` (t3) and the zone (t6 to t8) are next. `no tax` is `tax === null`; a tax at zero is `{ name: "GST", rate: 0 }`.
+ * lives here and in that function only: Thailand, VAT at 7, baht, and the fallback zone `SHELTER_TIME_ZONE` (the one named literal, in format.ts). The zone is read per request by `shelterRegionOfRequest()` and reaches a client component through `useShelterZone()` (t8). `no tax` is `tax === null`; a tax at zero is `{ name: "GST", rate: 0 }`.
  *
  * The receipt countries in `donations/issuer.ts` ("TH" | "US") are NOT this setting: a shelter in Thailand may issue a US receipt.
  */
+import { SHELTER_TIME_ZONE } from "@/lib/format";
+
 export type ShelterRegion = {
   countryCode: string;
   tax: { name: string; rate: number } | null;
@@ -20,7 +21,7 @@ export const FALLBACK_REGION: ShelterRegion = {
   countryCode: "TH",
   tax: { name: "VAT", rate: 7 },
   currencyCode: "THB",
-  timeZone: "Asia/Bangkok",
+  timeZone: SHELTER_TIME_ZONE,
   isFallback: true,
 };
 

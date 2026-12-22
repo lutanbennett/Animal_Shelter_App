@@ -46,10 +46,12 @@ function mondayOf(iso: string): string {
 const asVisit = (r: VisitRow) => ({ status: r.status, appointment_date: r.appointmentDate });
 
 export function VetVisitsView({
-  rows, today, dayLabels, clinics, locale, labels, overdueHiddenTemplate, canEdit = false,
+  rows, today, zone, dayLabels, clinics, locale, labels, overdueHiddenTemplate, canEdit = false,
 }: {
   rows: VisitRow[];
   today: string;
+  /** The shelter's time zone, so a visit falls on the shelter's day (#regst t8). */
+  zone: string;
   dayLabels: Record<string, string>;
   clinics: { id: string; name: string }[];
   locale: "en" | "th";
@@ -100,8 +102,8 @@ export function VetVisitsView({
       ),
     [rows, clinic, showCompleted, showCancelled],
   );
-  const overdueCount = filtered.filter((r) => isOverdue(asVisit(r), today)).length;
-  const shown = hideOverdue ? filtered.filter((r) => !isOverdue(asVisit(r), today)) : filtered;
+  const overdueCount = filtered.filter((r) => isOverdue(asVisit(r), today, zone)).length;
+  const shown = hideOverdue ? filtered.filter((r) => !isOverdue(asVisit(r), today, zone)) : filtered;
 
   const dayLabel = (day: string) => dayLabels[day] ?? formatDate(day, locale);
   const chip = "rounded-full border px-3 py-1 text-xs font-medium";
@@ -150,7 +152,7 @@ export function VetVisitsView({
   );
 
   const list = () => {
-    const groups = groupVisits(shown.map((r) => ({ ...r, status: r.status, appointment_date: r.appointmentDate })), today);
+    const groups = groupVisits(shown.map((r) => ({ ...r, status: r.status, appointment_date: r.appointmentDate })), today, zone);
     if (groups.length === 0) return <p className="text-sm text-muted">{labels.empty}</p>;
     return (
       <div className="flex flex-col gap-5">
@@ -232,7 +234,7 @@ export function VetVisitsView({
                     key={r.id}
                     href={`/clinic-visits/${r.id}`}
                     title={`${r.time} ${r.residentName} · ${r.clinicName}`}
-                    className={`truncate rounded px-1 py-0.5 text-[11px] leading-tight hover:underline ${isOverdue(asVisit(r), today) ? "bg-danger/10 text-danger" : "bg-primary/10 text-primary"}`}
+                    className={`truncate rounded px-1 py-0.5 text-[11px] leading-tight hover:underline ${isOverdue(asVisit(r), today, zone) ? "bg-danger/10 text-danger" : "bg-primary/10 text-primary"}`}
                   >
                     {r.time} {r.residentName.split(" (")[0]} · {r.clinicName}
                   </Link>

@@ -31,3 +31,10 @@ test("grouping loses no visit", () => {
   const total = groupVisits(rows, today).reduce((n, g) => n + g.visits.length, 0);
   assert.equal(total, rows.length);
 });
+
+test("a visit's day and clock follow the zone it is given (#regst t8)", () => {
+  const visit = { status: "scheduled", appointment_date: "2026-12-20T18:30:00Z" };
+  assert.equal(shelterTime(visit.appointment_date, "America/New_York"), "13:30");
+  assert.equal(groupVisits([visit], "2026-12-20", "America/New_York")[0].kind, "today");
+  assert.equal(groupVisits([visit], "2026-12-20", "Australia/Sydney")[0].kind, "tomorrow");
+});
