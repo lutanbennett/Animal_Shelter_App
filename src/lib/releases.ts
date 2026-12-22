@@ -76,6 +76,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "When a bill line has no tax figure typed, the tax worked out for it now uses your shelter's own tax rate instead of always 7%.", cards: ["correct_bills"] },
   { text: "What is waiting now shows a graph of how the total waiting has changed over the last month, for anyone who can open that page.", cards: ["review_hub"] },
 ];
 
