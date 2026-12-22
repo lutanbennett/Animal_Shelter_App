@@ -7,7 +7,7 @@ const EDGE = " \t\r\n.,;:!?'\"`()[]{}<>-_/\\*#|";
 
 /** NFC, zero-width characters removed, whitespace collapsed, surrounding punctuation stripped, case-folded. Thai and English alike. */
 export function learnedNameKey(text: string | null | undefined): string {
-  let s = (text ?? "").normalize("NFC").replace(ZERO_WIDTH, "").replace(/\s+/g, " ");
+  const s = (text ?? "").normalize("NFC").replace(ZERO_WIDTH, "").replace(/\s+/g, " ");
   let a = 0;
   let b = s.length;
   while (a < b && EDGE.includes(s[a])) a++;
