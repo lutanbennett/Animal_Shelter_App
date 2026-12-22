@@ -231,7 +231,6 @@
    "state": "buildable",
    "text": "The navigator's catalogue is generated from the nav registry, so nothing can be reachable only through the navigator",
    "since": "2026-12-22",
-   "blockedBy": "nvsix.t1",
    "detail": "This item's own caveat says a navigator must not be the only way in; generating the catalogue from the same registry the menu draws from makes that structural instead of a promise, because the two cannot drift. It also depends on the registry existing, which is #nvsix t1."
   }
  ],
@@ -3387,9 +3386,9 @@
  "nvsix": [
   {
    "id": "t1",
-   "state": "buildable",
    "text": "Each page declares its home hub in ONE registry, and the sidebar, the hub pages and the navigator's catalogue are all derived from it",
    "since": "2026-12-22",
+   "done": "2026-12-22",
    "detail": "The keystone: until this is done every other task maintains a list by hand, which is the root cause measured in the item. The registry (src/lib/permissions/routes.ts) already holds path, activity, label and icon for 82 pages; it gains a home hub and an optional list of other hubs that may show the page. Five pages are missing from it altogether (/residents, recent changes, the assistant log, security, set-up) and have to be added, /residents first since it is the most-opened page in the app and is currently a hand-written exception in NavLinks."
   },
   {
@@ -3397,7 +3396,6 @@
    "state": "buildable",
    "text": "Six hubs replace the three: Residents, Money, Place and things, People, Public face, The shelter - with Settings dissolved into the subjects, Medical and Set up as sub-hubs, and never a third level",
    "since": "2026-12-22",
-   "blockedBy": "nvsix.t1",
    "detail": "SectionTiles already carries grouping (#adnav, 2026-12-07), so a subject hub is the Operations page with a different list. A setting sits with the thing it configures - vaccination types under Medical, diets under feeding, enclosures under Place and things - so only genuine plumbing stays in The shelter. A group becomes its own nav page only past about eight tiles or when it already has sub-pages (Bills, Who does what, Set up). Suppliers go under Money, not People: supplier appears in 27 files under bills/ and 34 under management/ against 4 in deliveries and 3 in contacts, and the rule it implies is that an organisation lives with the work it is part of."
   },
   {
@@ -3413,7 +3411,6 @@
    "state": "buildable",
    "text": "Add the 23 sidebar-only pages to their hubs so the menu stays complete",
    "since": "2026-12-22",
-   "blockedBy": "nvsix.t1",
    "detail": "This is the real work in the change, and it is what keeps #mgnav's requirement met on a different surface. Fifteen of the 23 are sub-pages of something already on a tile and become the contents of a sub-hub: six under Bills (list, owed, utilities, vet costs, import, settings), four under Medical, the five imports under Set up."
   },
   {

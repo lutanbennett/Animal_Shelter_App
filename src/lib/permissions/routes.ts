@@ -99,6 +99,11 @@ export type RouteEntry = {
   alsoHubs?: readonly HubPlacement[];
   /** The page's tile on each landing page that lists it (one per section). */
   tiles?: readonly TileSpec[];
+  /**
+   * A recurring job that links here is one anyone may do, whatever they hold: the page reads the person's own list (/residents).
+   * Registering the page for the menu must not change who may do such a job (src/lib/recurring-jobs/eligibility.ts).
+   */
+  jobForAnyone?: true;
   /** A fixed sidebar link outside the subject headings: "lead" among the daily links, "footer" pinned at the bottom. Layout only. */
   sidebar?: "lead" | "footer";
   /**
@@ -122,6 +127,7 @@ export const ROUTES: readonly RouteEntry[] = [
     device: "any",
     menu: false,
     sidebar: "lead",
+    jobForAnyone: true,
   },
   {
     path: "/appointments",

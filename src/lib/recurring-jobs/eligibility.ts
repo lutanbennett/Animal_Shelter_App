@@ -53,7 +53,7 @@ const jobNeeds = (routes: readonly (typeof ROUTES)[number][]): Need[] => routes.
 /** Longest prefix wins, so a page is decided by its own entry before its landing's. */
 const RULES: Rule[] = [
   // Every registered page, from its route entry.
-  ...ROUTES.map((route): Rule => ({ prefix: route.path, needs: jobNeeds([route]) })),
+  ...ROUTES.filter((route) => !route.jobForAnyone).map((route): Rule => ({ prefix: route.path, needs: jobNeeds([route]) })),
   // The landings: open for whoever can open any page under them.
   ...["/management", "/admin"].map((prefix): Rule => ({
     prefix,
