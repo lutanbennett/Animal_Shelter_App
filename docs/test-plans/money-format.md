@@ -64,7 +64,7 @@ Per `CLAUDE.md`, schema lands as its own PR before the feature.
 - [ ] Existing rows still read correctly — n/a: function body only, no stored data changes; stored bill lines are untouched
 - [x] Harness in begin/rollback via the dev Management API (raise exception RESULT): a 10% shelter gave 110 -> vat 10.00; a 7% shelter gave 77 -> vat 5.04 (=77*7/107); a shelter with no tax gave vat 0.00. All rolled back.
 - [ ] Down-migration — n/a: restore 0580's function body; no data shape changes
-- [ ] Production apply plan — deferred: release manager; file 0605, apply before deploy is not required (callers unchanged)
+- [ ] Production apply plan — n/a: release manager applies 0605 at deploy; callers unchanged so order does not matter
 
 ## 4. Functional checks
 
