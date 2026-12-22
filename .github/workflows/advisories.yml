@@ -15,8 +15,25 @@
 #
 # Daily, not hourly: a failure that repeats until someone can act is emailed
 # once a day, which is readable; every push would be filtered (the test-plan
-# history in CLAUDE.md). Same command as ci.yml via `npm run audit:prod`, so a
-# dev-only chain behaves identically on both paths.
+# history in CLAUDE.md).
+#
+# IT ASKS THE SAME QUESTION AS ci.yml, AND SINCE 2026-12-22 THAT IS THE SAME
+# COMMAND AGAIN: `npm run audit:register`. It used to run `npm run audit:prod`,
+# which fails on ANY high advisory, and this comment used to say that was the same
+# command ci.yml ran. That stopped being true on 2026-10-28, when #1055 moved the
+# PR job onto the register. Nobody moved this one, so it failed every night from
+# 2026-10-23 to 2026-12-22 -- about 58 runs -- entirely on one registered,
+# assessed-unreachable `glob` advisory. A red that fires identically whether or not
+# anything new has appeared is the `test-plan` failure CLAUDE.md describes, landing
+# on the one notification that reaches a human with no PR to stand on.
+#
+# THIS IS NOT HIDING THE RED, which CLAUDE.md forbids. `audit-register` still FAILS:
+# on any unregistered high or critical, on a registered entry whose recorded reason
+# has stopped being true, on a `reviewBy` that has passed, and on npm giving no
+# readable answer at all. What changed is WHICH QUESTION is asked, on Lutan's
+# instruction of 2026-12-22 --
+# docs/decisions/2026-12-22-advisories-nightly-asks-the-register.md.
+# `npm run audit:prod` is unchanged and the release step still uses it.
 
 name: Advisories
 
@@ -38,4 +55,4 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm run audit:prod
+      - run: npm run audit:register
