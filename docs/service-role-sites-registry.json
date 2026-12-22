@@ -744,6 +744,11 @@
   ],
   "workerSites": [
     {
+      "id": "worker/morning.mjs#shelterZones",
+      "classification": "cross-shelter",
+      "reason": "Reads shelters(id, time_zone) to decide which shelters it is 09:00 for (#regst t8). Read only, two columns, no row content; the Worker writes nothing."
+    },
+    {
       "id": "worker/index.mjs#runHealthSnapshot",
       "classification": "cross-shelter",
       "reason": "Bearer-token call to the app's own /api/health/snapshot route (recorded under sites); the daily total of open reviews. The Worker itself writes nothing."
