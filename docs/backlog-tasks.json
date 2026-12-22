@@ -3177,7 +3177,7 @@
   {
    "id": "t1",
    "state": "buildable",
-   "text": "Measure before changing anything: how many rows the list returns on production, how long the server spends, and how long the client spends. Start at the SERVER - Lutan reports it slow on the iPad and the PC as well, so this is not a phone problem [2026-12-19, dev: 21 residents, so the row count and timing say nothing about production; page now reads 50 rows plus one count. STILL OPEN: the production reading - planner to run the residents list query (resident_list_view, no filters, count exact) on production and time /residents server-side on a quiet machine]",
+   "text": "Measure before changing anything: how many rows the list returns on production, how long the server spends, and how long the client spends. Start at the SERVER - Lutan reports it slow on the iPad and the PC as well, so this is not a phone problem [2026-12-19, dev: 21 residents, so the row count and timing say nothing about production; page now reads 50 rows plus one count. 2026-12-22, dev measurement: the first ~500 ms of the page was getT() and the layout awaiting four reads in a row; now parallel (docs/decisions/2026-12-22-residents-first-wait-parallel-reads.md). STILL OPEN: the production reading - planner to run the residents list query (resident_list_view, no filters, count exact) on production and time /residents server-side on a quiet machine]",
    "since": "2026-12-19",
    "detail": "The machine-load rule applies (CLAUDE.md, 'Measuring the public site'): never take a timing while a stream is building, and record the load beside every figure. A timing without its machine load is not a reading."
   },

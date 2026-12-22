@@ -54,12 +54,12 @@ function buildHref(sort: ListSort, params: {
 
 export default async function ResidentsPage(props: PageProps<"/residents">) {
   const searchParams = await props.searchParams;
-  const { t, locale } = await getT();
   const q = typeof searchParams.q === "string" ? searchParams.q.trim() : "";
 
   // The doorway (#rshel): the list reads resident.record (the Download button below asks the same), so a login holding no
   // card with it goes to /no-access, as /contacts does.
-  const { supabase, perms } = await requirePermission("resident.record", "read");
+  // The dictionary and the guard are independent reads: started together, so the page waits for the slower, not both.
+  const [{ t, locale }, { supabase, perms }] = await Promise.all([getT(), requirePermission("resident.record", "read")]);
 
   // A chip scanner types 15 digits and presses Enter. An exact match goes
   // straight to that resident whatever the place, zone or deceased filters
