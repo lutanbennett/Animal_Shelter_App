@@ -5,8 +5,9 @@
 //
 // npm has no native ignore, so this wraps it. It FAILS on any high or critical advisory that is not registered, and on a registered
 // one whose recorded "why it is unreachable" has stopped being true (a mustStayAbsent pattern now matches, or reviewBy has passed).
-// It is not a way to hide a red: every entry needs a decision file, and anything new is red. `npm run audit:prod` is unchanged and is
-// what advisories.yml (the daily run, which fails on purpose) and the release step still use.
+// It is not a way to hide a red: every entry needs a decision file, and anything new is red. Since 2026-12-22 advisories.yml (the daily
+// run, which still fails on purpose) runs THIS command too, so both automated paths ask one question; `npm run audit:prod` is unchanged
+// and the release step still uses it.
 //
 // Output keeps the markers ci.yml greps for ("found N vulnerabilit…", "Severity:") on a finding only. A registry or npm failure
 // prints neither, so ci.yml's "inconclusive, not a finding" path still applies.

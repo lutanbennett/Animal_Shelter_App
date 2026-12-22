@@ -13,6 +13,8 @@ import { RowActionLink } from "@/components/RowAction";
 import { placementActionsFor } from "@/lib/placements/available";
 import type { SectionContext } from "./types";
 import { shelterCalendarOn } from "@/lib/clinics/calendar-sync";
+import { heldPagesByBill } from "@/lib/bills/held-pages";
+import { photoStorage } from "@/lib/google/photo-storage";
 import { actingShelterId } from "@/lib/supabase/acting-shelter";
 import { RetryCalendarForm } from "@/app/clinic-visits/RetryCalendarForm";
 import { RecordList } from "./shared";
@@ -111,6 +113,9 @@ export async function renderClinicVisitsSection(ctx: SectionContext): Promise<Re
   const visitSubject = (row: { reason: string | null; appointment_date: string }) =>
     `${row.reason ?? t.residents.sections.vetVisitFallback} · ${formatDate(row.appointment_date, locale)}`;
   const visits = await withVisitCosts(supabase, data ?? []);
+  // Pages kept while Drive is disconnected or slow to answer (#nodoc t53): asked per visit only while storage is not known to work; each visit asks its own read check.
+  const { usable: storageOk, unknown: storageUnknown } = await photoStorage();
+  const heldOnVisit = await heldPagesByBill(visits.map((v) => v.id), storageOk && !storageUnknown, async (vid) => (await supabase.rpc("record_files_waiting", { p_owner_type: "clinic_visit", p_owner_id: vid })).data as number | null);
   const mainVisits = visits.filter((v) => v.status !== "cancelled");
   const cancelledVisits = visits.filter((v) => v.status === "cancelled");
   const renderRow = (row: (typeof visits)[number]) => (
@@ -127,6 +132,7 @@ export async function renderClinicVisitsSection(ctx: SectionContext): Promise<Re
           {reportPages.has(row.id) && (
             <span className="text-xs text-muted">{t.vetVisits.record.reports.onVisit(reportPages.get(row.id)!)}</span>
           )}
+          {heldOnVisit.has(row.id) && <span role="status" className="text-xs text-muted">{t.bills.photo.heldWaiting(heldOnVisit.get(row.id)!)}</span>}
           {((row.clinics && localLabel(locale, row.clinics.name, clinicNameTh(row.clinics))) || row.on_site || row.doctor_name) && (
             <span className="text-xs text-muted">
               {[(row.clinics && localLabel(locale, row.clinics.name, clinicNameTh(row.clinics))), row.on_site && t.vetVisits.onSite, row.doctor_name].filter(Boolean).join(" · ")}
