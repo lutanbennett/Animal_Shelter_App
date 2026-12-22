@@ -3197,6 +3197,7 @@
  "fmspl": [
   {
    "id": "t1",
+   "done": "2026-12-22",
    "state": "buildable",
    "since": "2026-12-19",
    "text": "Split /bills/list in two: the create form on its own page, the list staying where it is",
@@ -3204,6 +3205,7 @@
   },
   {
    "id": "t2",
+   "done": "2026-12-22",
    "state": "buildable",
    "since": "2026-12-19",
    "text": "Prove the new page is reachable: its own routes.ts entry, and a card that opens it",
@@ -3212,6 +3214,7 @@
   },
   {
    "id": "t3",
+   "done": "2026-12-22",
    "state": "buildable",
    "since": "2026-12-19",
    "text": "Check every link that reached the form still reaches the form, by pressing them",
@@ -3224,7 +3227,6 @@
    "by": "lutan",
    "since": "2026-12-19",
    "text": "Once he has seen the bills split, which of the other pages with the same shape follow?",
-   "blockedBy": "fmspl.t1",
    "detail": "**Not a blocker and not a wait:** t1 to t3 are buildable today, and this is only asked after he has a real page in front of him, because the shape is easier to judge than to describe. The candidates measured 2026-12-19, to be put to him as a list with a recommendation rather than one at a time: `/deliveries`, `/management/clinics`, `/management/clinics/[id]/doctors`, `/admin/medications`, `/admin/units`, and `/management/recurring-jobs` once somebody has opened it. The `/admin` type-list pages (medications, units, blood-test types, immunization types, procedure types) are a set and probably answer together. **Whoever raises this re-reads the pages first** - this list is a pointer to check, not a claim about what they look like on the day."
   }
  ],
@@ -3303,8 +3305,8 @@
   {
    "id": "t2",
    "text": "Schema: resident_names and stock_item_names (same shape as supplier_payees, real foreign keys, unique per shelter on tidied name plus record), the learned_name_key tidy function and the remembered_names list view (migration; the only migration of the story)",
-   "state": "buildable",
-   "since": "2026-12-20"
+   "since": "2026-12-20",
+   "done": "2026-12-22"
   },
   {
    "id": "t3",
@@ -3318,7 +3320,6 @@
    "text": "The same for animals: saved automatically whenever a person corrects a resident, two animals with one name give a question showing both, deceased animals offered marked and never applied silently; adds the animals tab to the page",
    "state": "buildable",
    "since": "2026-12-20",
-   "blockedBy": "lrnnm.t2",
    "detail": " LUTAN 2026-12-21: \"no remember this button, it should just automatically save into the translation table\". SUPERSEDES the design file's \"one extra tick\": a person's correction IS the confirmation, so it is saved every time with no tick. What still holds from the design: it learns only from a PERSON's correction, never from the machine's own guess; it never picks between two; it never overwrites a typed row; per shelter."
   },
   {

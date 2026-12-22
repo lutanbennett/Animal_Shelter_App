@@ -109,6 +109,8 @@ export type AuditedTable = (typeof AUDITED_TABLES)[number];
  */
 export const AUDIT_TABLES_NOT_LISTED: Record<string, string> = {
   supplier_locations: "0510 schema half, no screen writes it yet and the app half (#slocn) lists it with en/th labels when it adds the branches screen",
+  resident_names: "0602 schema half; no screen writes it yet and the animals half (#lrnnm t4) lists it with en/th labels when it adds the animals tab",
+  stock_item_names: "0602 schema half; no screen writes it yet and the stock half (#lrnnm t6) lists it with en/th labels when it lands",
   meter_readings: "0516; written by the utility bill form since #mtred (app half), but its audit listing with en/th labels is still to add",
 };
 

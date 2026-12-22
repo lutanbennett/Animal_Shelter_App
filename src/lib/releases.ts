@@ -77,6 +77,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
   "An animal's page on the website now shows its cover photo and a link to a separate page with all its photos and videos, so the page loads fast and videos only download when played.",
+  { text: "Adding a bill now has its own page (Add a bill), and the Bills list is just the list, with an Add a bill button at the top.", cards: ["correct_bills"] },
   { text: "Settings now has a Pinned section and a Recently used section at the top: pin the cards you open most, and the last five pages you visited are one tap away.", admin: true },
 ];
 

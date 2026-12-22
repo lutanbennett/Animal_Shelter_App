@@ -70,7 +70,7 @@ const text = (v: number | string | null | undefined) => (v == null ? "" : String
  * /bills/list — the one bill screen (#bdsln step 2): every type of bill is entered here with typed lines, and listed here.
  * The whole page asks bills.all, the activity the bills policies and save_bill() ask; Change and Void also ask bills.correct.
  */
-export default async function BillListPage({ searchParams }: { searchParams: Promise<{ queue?: string; visit?: string; q?: string; why?: string; bill?: string }> }) {
+export default async function BillListPage({ searchParams }: { searchParams: Promise<{ queue?: string; q?: string; why?: string; bill?: string }> }) {
   const query = await searchParams;
   const queueOnly = query.queue === "1";
   // Bills with a reason for having no invoice (migration 0580): "any", the imported ones, or the declared ones. Filtered in the query, so the 100-row limit applies to the matches.
@@ -107,8 +107,6 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
   const options = form.options;
   const suppliers = options.suppliers;
   const residents = options.residents;
-  // A visit a bill may not name (cancelled, another shelter's, a wrong address) leaves the ordinary empty form.
-  const fromVisit = options.visits.some((v) => v.id === query.visit) ? query.visit : undefined;
 
   const lineIds = bills.flatMap((x) => x.bill_lines.filter((l) => l.account_id).map((l) => l.id));
   const readingsResult = lineIds.length
@@ -247,8 +245,7 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
       <Link href="/bills" className="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline">
         {t.bills.general.backToBills}
       </Link>
-      {/* Keyed so arriving from another visit starts the form afresh. */}
-      <BillForm key={fromVisit ?? "new"} options={options} fromVisit={fromVisit} />
+      <Link href="/bills/new" className="inline-flex min-h-11 w-fit items-center rounded border border-primary px-4 text-sm font-medium text-primary hover:bg-surface-hover">{b.addForVisit}</Link>
       <form method="get" action="/bills/list" role="search" className="flex flex-wrap items-end gap-2">
         <label className="flex min-w-0 flex-1 basis-56 flex-col gap-1 text-sm font-medium text-muted">
           {b.findByInvoice}

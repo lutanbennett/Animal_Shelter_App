@@ -105,6 +105,8 @@ export const COPY_TABLES = [
   { table: "supplier_kinds", key: ["id"] },
   { table: "supplier_locations", key: ["id"], logins: { archived_by: "null" }, scrub: { text: ["notes"], phone: ["phone"] } },
   { table: "supplier_payees", key: ["id"], logins: { created_by: "null" }, scrub: { text: ["note"] } },
+  { table: "resident_names", key: ["id"], logins: { created_by: "null" }, scrub: { text: ["note"] } },
+  { table: "stock_item_names", key: ["id"], logins: { created_by: "null" }, scrub: { text: ["note"] } },
   { table: "supplier_clinic_details", key: ["supplier_id"], scrub: { text: ["notes"] } },
   { table: "adoption_updates", key: ["id"], logins: { text_approval_by: "null", created_by: "null" } },
   { table: "appeals", key: ["id"], logins: { created_by: "null", text_approval_by: "null", updated_by: "null" } },
