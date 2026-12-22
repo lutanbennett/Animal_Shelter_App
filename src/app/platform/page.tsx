@@ -12,7 +12,7 @@ import { Suspense } from "react";
 import { Health } from "../admin/status/health-tiles";
 import { Alerts } from "../admin/status/alert-tile";
 import { ShelterHealthCards } from "./ShelterHealthCards";
-import type { RegionRow } from "./RegionForm";
+import type { RegionRow, CountryRow } from "./RegionForm";
 import { ProductAdminPanel, type EnquiryRow, type PersonRow, type ShelterRow, type StorageRow } from "./ProductAdminPanel";
 
 /**
@@ -46,7 +46,7 @@ export default async function PlatformPage() {
     );
   }
 
-  const [shelters, people, twoStep, database, enquiries, mine, storage, regions] = await Promise.all([
+  const [shelters, people, twoStep, database, enquiries, mine, storage, regions, countries] = await Promise.all([
     supabase.rpc("product_admin_shelters"),
     supabase.rpc("product_admin_people"),
     hasTwoStep(),
@@ -60,6 +60,7 @@ export default async function PlatformPage() {
     supabase.rpc("my_shelters"),
     supabase.rpc("product_admin_storage"),
     supabase.rpc("product_admin_shelter_regions"),
+    supabase.rpc("product_admin_countries"),
   ]);
 
   return (
@@ -78,6 +79,7 @@ export default async function PlatformPage() {
         enquiries={(enquiries.data ?? []) as EnquiryRow[]}
         shelters={(shelters.data ?? []) as ShelterRow[]}
         regions={(regions.data ?? []) as RegionRow[]}
+        countries={(countries.data ?? []) as CountryRow[]}
         storage={(storage.data ?? []) as StorageRow[]}
         people={((people.data ?? []) as { kind: string; shelter_id: string | null; user_id: string; email: string | null }[]).map(
           (p): PersonRow => ({ kind: p.kind, shelterId: p.shelter_id, userId: p.user_id, email: p.email }),

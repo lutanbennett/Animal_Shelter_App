@@ -2183,9 +2183,7 @@
   {
    "id": "t11",
    "text": "A country's settings are entered once and assigned to every shelter in that country, instead of being typed again for each one",
-   "state": "buildable",
-   "since": "2026-12-21",
-   "detail": "Lutan, 2026-12-21: enter Thailand's settings once, then assign them to as many Thai shelters as exist. What 0589 built is the opposite: five scalar columns ON EACH SHELTER, and the console form asks a product administrator to type country, tax name, tax rate and currency for every shelter separately - so ten Thai shelters means ten typings and any two of them can disagree, with nothing to say which is right. The shape to follow: a country record keyed by the two-letter code holding the tax name, the tax rate, the currency and (where a country has one zone) the time zone; the shelter keeps `country_code` and reads the rest through it; the console form becomes a country picker beside the existing fields rather than four free-text boxes. This does NOT disturb the readers still to be built (t2, t3, t7, t8): `shelter_region()` and `src/lib/region.ts` already answer one shelter's region as five values, and that answer is what they consume, however it is assembled - so do this before them and their shape is unchanged, or after them and only the function body moves. ONE QUESTION, and the recommendation is (a): when Thailand's rate is changed later, should every Thai shelter follow it? (a) YES - the shelter points at the country and a change reaches them all at once, with a per-shelter override recorded only where a shelter genuinely differs (tax-exempt, or a country with more than one zone, such as the United States); (b) NO - assigning copies the values onto the shelter and a later change reaches nobody, so each shelter is corrected by hand. Measured 2026-12-21: `0589` is applied to dev and pending on production."
+   "done": "2026-12-23"
   }
  ],
  "lblsh": [

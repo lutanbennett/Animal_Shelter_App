@@ -76,6 +76,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "Platform console: a country's tax, currency and zone are now entered once and every shelter in that country follows them. Each shelter just picks its country.", admin: true },
   { text: "An event now has one \"Put this on the website\" box that says what is still outstanding (cover photo, photo approval, words approval, publishing) and gives you each button you are allowed to press right there.", cards: ["run_fundraising_events"] },
   { text: "When a bill line has no tax figure typed, the tax worked out for it now uses your shelter's own tax rate instead of always 7%.", cards: ["correct_bills"] },
   { text: "What is waiting now shows a graph of how the total waiting has changed over the last month, for anyone who can open that page.", cards: ["review_hub"] },
