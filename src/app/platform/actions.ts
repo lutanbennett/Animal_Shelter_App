@@ -661,6 +661,47 @@ export async function setShelterRegion(
   });
 }
 
+/** A country's own settings, entered once; every shelter in it follows (0607). */
+export async function setCountrySettings(country: string, taxName: string, taxRate: string, currency: string, requestId: string | null): Promise<ActionResult> {
+  const { t } = await getT();
+  const e = t.admin.productAdmin.errors;
+  const supabase = await createClient();
+  return runWriteAction("productAdmin.setCountry", write(t), { id: requestId, action: "productAdmin.setCountry", db: supabase }, async () => {
+    if (!(await isProductAdmin())) return { ok: false, error: e.notProductAdmin };
+    if (!(await hasTwoStep())) return { ok: false, error: e.needsTwoStep };
+    const name = taxName.trim();
+    const rateText = taxRate.trim();
+    const rate = rateText === "" ? null : Number(rateText);
+    if (rate !== null && !Number.isFinite(rate)) return { ok: false, error: e.badRegion };
+    const { error } = await supabase.rpc("product_admin_set_country", { p_code: country.trim().toUpperCase(), p_tax_name: name === "" ? null : name, p_tax_rate: rate, p_currency: currency.trim().toUpperCase() });
+    if (error) {
+      const msg = shelterError(e, error.code, e.badRegion, e.badRegion, "saving the country's settings");
+      return msg ? { ok: false, error: msg } : databaseFailure("productAdmin.setCountry", error, t.common);
+    }
+    revalidatePath("/platform");
+    return { ok: true };
+  });
+}
+
+/** Point a shelter at a country that already has settings (0607). */
+export async function setShelterCountry(shelterId: string, country: string, requestId: string | null): Promise<ActionResult> {
+  const { t } = await getT();
+  const e = t.admin.productAdmin.errors;
+  const supabase = await createClient();
+  return runWriteAction("productAdmin.setShelterCountry", write(t), { id: requestId, action: "productAdmin.setShelterCountry", db: supabase }, async () => {
+    if (!(await isProductAdmin())) return { ok: false, error: e.notProductAdmin };
+    if (!(await hasTwoStep())) return { ok: false, error: e.needsTwoStep };
+    if (!UUID.test(shelterId)) return { ok: false, error: e.badHost };
+    const { error } = await supabase.rpc("product_admin_set_shelter_country", { p_shelter: shelterId, p_code: country.trim().toUpperCase() });
+    if (error) {
+      const msg = shelterError(e, error.code, e.badRegion, e.badRegion, "choosing the shelter's country");
+      return msg ? { ok: false, error: msg } : databaseFailure("productAdmin.setShelterCountry", error, t.common);
+    }
+    revalidatePath("/platform");
+    return { ok: true };
+  });
+}
+
 export async function setShelterArchived(shelterId: string, archived: boolean, requestId: string | null): Promise<ActionResult> {
   const { t } = await getT();
   const e = t.admin.productAdmin.errors;

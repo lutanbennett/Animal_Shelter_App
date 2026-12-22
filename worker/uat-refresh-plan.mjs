@@ -35,6 +35,7 @@
 export const COPY_TABLES = [
   { table: "card_includes", key: ["card", "included_card"] },
   { table: "features", key: ["id"] },
+  { table: "countries", key: ["code"] },
   { table: "permission_activities", key: ["key"] },
   { table: "platform_content", key: ["page", "key"], driveIds: ["drive_file_id"] },
   { table: "platform_costs", key: ["id"] },
