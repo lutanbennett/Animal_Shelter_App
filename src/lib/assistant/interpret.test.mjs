@@ -48,7 +48,7 @@ function script(replies) {
 }
 const call = (name, input, id = name) => ({ id, name, input });
 const run = (llm, extra = {}) =>
-  interpretSentence({ llm, rows, request: "move Panda to B1", today: "2026-10-30", canWrite: true, ...extra });
+  interpretSentence({ llm, rows, request: "move Panda to B1", today: "2026-10-30", canWrite: true, holds: holdsAll, ...extra });
 
 test("lookup then draft: the model finds ids through tools and the Draft comes back", async () => {
   const llm = script([
@@ -93,7 +93,7 @@ test("malformed twice gives up as 'malformed' and keeps the exchange", async () 
 });
 
 test("wrong types and bad lookups are malformed, not trusted", () => {
-  const weight = interpretTools(true).find((t) => t.name === "weight");
+  const weight = interpretTools(true, holdsAll).find((t) => t.name === "weight");
   assert.match(validateToolInput(weight, { residentId: "r1", weightKg: "5", date: null }, rows), /weightKg/);
   assert.match(validateToolInput(weight, { residentId: "r1", weightKg: 5, date: "tomorrow" }, rows), /date/);
   assert.equal(validateToolInput(weight, { residentId: "r1", weightKg: 5, date: "2026-10-30" }, rows), null);
@@ -110,7 +110,7 @@ test("a person who may only ask is offered only the questions", () => {
   // The question tool can only be about the actions this person was given.
   const rd = interpretTools(false).find((t) => t.name === "request_details");
   assert.deepEqual(rd.inputSchema.properties.action.enum, ["where", "who", "due", "find-enclosure", "summary"]);
-  assert.ok(interpretTools(true).some((t) => t.name === "death"));
+  assert.ok(interpretTools(true, holdsAll).some((t) => t.name === "death"));
 });
 
 test("a tool that asks for an activity of its own is withheld unless the login holds it", () => {
@@ -130,7 +130,7 @@ test("a tool that asks for an activity of its own is withheld unless the login h
     asked.push(activity);
     return true;
   });
-  assert.deepEqual([...new Set(asked)], ["medical.prescriptions"]);
+  assert.ok(asked.includes("medical.prescriptions") && asked.includes("medical.weight"));
   // Withheld, it is not a question the model may be asked about either.
   const rd = interpretTools(true).find((t) => t.name === "request_details");
   assert.equal(rd.inputSchema.properties.action.enum.includes("prescription"), false);
@@ -405,7 +405,7 @@ test("history: the model sees earlier sentences, checked and capped; the row sto
 });
 
 test("the modal's fields come from the tool's own schema", () => {
-  const tools = new Map(interpretTools(true).map((t) => [t.name, t]));
+  const tools = new Map(interpretTools(true, holdsAll).map((t) => [t.name, t]));
   assert.deepEqual(askableField(tools.get("weight"), "weightKg"), { name: "weightKg", input: "number" });
   assert.deepEqual(askableField(tools.get("weight"), "date"), { name: "date", input: "date" });
   assert.deepEqual(askableField(tools.get("clinic"), "time"), { name: "time", input: "time" });
@@ -441,7 +441,7 @@ test("mentions: the model's other residents come back checked, never the subject
   const llm = script([
     { toolCalls: [call("hospital", { residentId: U1, date: null, mentions: [U2, U1, U2, "00000000-0000-4000-8000-0000000000ff"] })], stop: "tool_calls" },
   ]);
-  const r = await interpretSentence({ llm, rows: withUuids, request: "Panda was bitten by Billy", today: "2026-10-30", canWrite: true });
+  const r = await interpretSentence({ llm, rows: withUuids, request: "Panda was bitten by Billy", today: "2026-10-30", canWrite: true, holds: holdsAll });
   // An id that is not a visible resident is refused back to the model, as every other invented id is.
   assert.equal(r.ok, false);
 });
@@ -450,7 +450,7 @@ test("mentions: a valid list reaches the result; a read-only tool is not offered
   const llm = script([
     { toolCalls: [call("hospital", { residentId: U1, date: null, mentions: [U2, U1, U2] })], stop: "tool_calls" },
   ]);
-  const r = await interpretSentence({ llm, rows: withUuids, request: "Panda was bitten by Billy", today: "2026-10-30", canWrite: true });
+  const r = await interpretSentence({ llm, rows: withUuids, request: "Panda was bitten by Billy", today: "2026-10-30", canWrite: true, holds: holdsAll });
   assert.equal(r.ok, true);
   assert.deepEqual(r.mentions, [U2]);
   const tools = Object.fromEntries(llm.calls[0].tools.map((t) => [t.name, t]));
@@ -499,4 +499,31 @@ test("the prompt says a vaccine name with had/got is a vaccination and moving to
   const sys = llm.calls[0].system;
   assert.match(sys, /had, got or was given/);
   assert.match(sys, /ย้ายแพนด้าไปห้องเงียบ/);
+});
+
+// #z04wr t22: each write tool is offered only to a login holding the activity its own save asks.
+// The table is read from the save: the server helper's can(...) or, where it has none, the database policy.
+test("every write tool asks the activity its save asks", async () => {
+  const { toolNeeds } = await import("./llm-tools.ts");
+  const saves = {
+    move: "placement.move",
+    clinic: "visit.book",
+    hospital: "placement.hospital",
+    "hospital-return": "placement.hospital",
+    weight: "medical.weight",
+    death: "placement.death",
+    rehome: "placement.rehome",
+    "carer-return": "placement.rehome",
+    immunization: "medical.immunizations",
+    prescription: "medical.prescriptions",
+    where: null,
+    who: null,
+    due: null,
+    "find-enclosure": null,
+    summary: null,
+  };
+  for (const [kind, activity] of Object.entries(saves)) assert.equal(toolNeeds(kind), activity, kind);
+  const offered = interpretTools(true, () => false).map((t) => t.name);
+  assert.ok(!offered.includes("weight") && !offered.includes("immunization"));
+  assert.ok(interpretTools(true, (a) => a === "medical.weight").map((t) => t.name).includes("weight"));
 });

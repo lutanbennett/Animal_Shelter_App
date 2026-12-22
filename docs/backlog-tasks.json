@@ -431,7 +431,7 @@
   },
   {
    "id": "t22",
-   "state": "buildable",
+   "done": "2026-12-23",
    "since": "2026-12-21",
    "text": "A login holding only the assistant card is offered weights and vaccinations and then refused: \"Your cards do not let you make this change\"",
    "detail": "Seen on the test site 2026-12-21 with a login holding exactly the assistant card: the assistant understood the weight, tried to save it, and the save was refused. Nothing was saved. By the rule of 2026-10-27 an action is never offered and then refused, so either the tool is withheld from a login whose cards cannot do it (toolNeeds in src/lib/assistant/llm-tools.ts already does this for prescriptions) or the card carries what it needs. Check which, from the save the assistant calls, before choosing."
