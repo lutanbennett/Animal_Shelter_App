@@ -16,6 +16,7 @@ import { MAX_LOGO_BYTES, MAX_UPLOAD_BYTES, WEBSITE_IMAGE_MIME_TYPES } from "@/li
 import { checkFileSignature, formatNames } from "@/lib/uploads/file-signature";
 import { getT } from "@/lib/i18n/get-t";
 import { dbRefusal } from "@/lib/db-refusal";
+import { withLabel, type Labels } from "@/lib/i18n/labels";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 import { isContactChannel } from "@/lib/site/channels";
 import { PAGE_PHOTO_SLUGS, isSitePageSlug, type SitePageSlug } from "@/lib/site/pages";
@@ -158,6 +159,24 @@ export async function unpublishProject(
 }
 
 /**
+ * The form's Thai boxes (`tagline_th` and kin) are not columns any more (0600): each lands in `site_content.labels` under its English
+ * column, keeping every other key and language. The result is one patch of real columns, so a draft (0315) applies it the same way.
+ */
+async function foldThaiIntoLabels(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  patch: Record<string, unknown>,
+): Promise<Record<string, unknown>> {
+  const { data } = await supabase.from("site_content").select("labels").eq("id", true).maybeSingle<{ labels: Labels }>();
+  let labels: NonNullable<Labels> = data?.labels ?? {};
+  const rest: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(patch)) {
+    if (key.endsWith("_th")) labels = withLabel(labels, key.slice(0, -3), "th", value as string | null);
+    else rest[key] = value;
+  }
+  return { ...rest, labels };
+}
+
+/**
  * The checked columns of the home-page settings form, shared by the save that publishes (updateSiteContent) and the one
  * that drafts (proposeSiteContent) so the two cannot disagree about what a valid form is. Returns the column patch
  * or the refusal text.
@@ -294,7 +313,7 @@ export async function updateSiteContent(
     const { data, error } = await supabase
       .from("site_content")
       .update({
-        ...built.patch,
+        ...(await foldThaiIntoLabels(supabase, built.patch)),
         updated_at: new Date().toISOString(),
         updated_by: user?.id ?? null,
       })
@@ -349,7 +368,7 @@ export async function proposeSiteContent(
     const { error } = await supabase.rpc("propose_website_draft", {
       p_target: "site_content",
       p_row_key: "site",
-      p_patch: built.patch,
+      p_patch: await foldThaiIntoLabels(supabase, built.patch),
     });
     if (error) return dbRefusal("website.proposeSiteContent", error, t);
     revalidatePath("/photos/approve");
