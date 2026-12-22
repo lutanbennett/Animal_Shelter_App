@@ -8,6 +8,7 @@ import { formatDate } from "@/lib/format";
 import { toPayees } from "@/lib/bills/payer";
 import { visitDate } from "@/lib/clinics/linkable";
 import { localLabel } from "@/lib/translations/labels";
+import { labelOr, type Labels } from "@/lib/i18n/labels";
 import { can, type Permissions } from "@/lib/permissions/can";
 import type { KindRoute } from "@/lib/bills/kinds";
 import type { Locale } from "@/lib/i18n/locales";
@@ -49,7 +50,7 @@ export async function loadBillFormOptions(supabase: SupabaseClient, perms: Permi
     can(perms, "maintenance.job_picker")
       ? supabase.from("maintenance_job_picker").select("id, job_code, title").order("updated_at", { ascending: false }).limit(100).returns<{ id: string; job_code: string; title: string }[]>()
       : Promise.resolve({ data: [] as { id: string; job_code: string; title: string }[], error: null }),
-    allRows<{ id: string; resident_id: string; appointment_date: string; clinic_name: string | null; clinic_name_th: string | null }>((from, to) => supabase.rpc("bill_visit_picker").range(from, to)),
+    allRows<{ id: string; resident_id: string; appointment_date: string; clinic_name: string | null; clinic_labels: Labels }>((from, to) => supabase.rpc("bill_visit_picker").range(from, to)),
     supabase.rpc("bill_payees"),
   ]);
   const deposits = await loadOpenDeposits(supabase);
@@ -67,7 +68,7 @@ export async function loadBillFormOptions(supabase: SupabaseClient, perms: Permi
         residentId: v.resident_id,
         date: visitDate(v),
         clinicName: v.clinic_name ?? "",
-        label: [formatDate(v.appointment_date, locale), v.clinic_name && localLabel(locale, v.clinic_name, v.clinic_name_th)].filter(Boolean).join(" · "),
+        label: [formatDate(v.appointment_date, locale), v.clinic_name && labelOr(v.clinic_labels, "name", locale, v.clinic_name)].filter(Boolean).join(" · "),
       })),
       deposits,
       payees: toPayees(payeesResult.data),

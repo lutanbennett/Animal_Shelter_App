@@ -1008,6 +1008,21 @@
     "note": "The check reads migration files from this number on; everything before it was inventoried from the LIVE database on 2026-10-25 (see the decision file). A new policy that does not call has_permission() or is_admin(), a new security definer function that does not call has_permission(), is_admin() or role_can(), a read of a retired role column, or a grant to anon/public must be declared here with a reason, or become a card.",
     "declared": [
       {
+        "migration": "0600_drop_th_columns.sql",
+        "item": "function public.my_permissions definer",
+        "reason": "Re-declared only to stop returning role.name_th, a column 0600 drops; the Thai name was already in role.labels. Cells, is_admin and who may call it are unchanged; it grants nothing. docs/decisions/2026-12-22-drop-th-columns.md"
+      },
+      {
+        "migration": "0600_drop_th_columns.sql",
+        "item": "function public.trial_seed_sample_core definer",
+        "reason": "Re-declared only to write a zone's Thai name into zones.labels instead of the dropped zones.name_th. Same inserts, same callers (service role), same guards; it grants nothing. docs/decisions/2026-12-22-drop-th-columns.md"
+      },
+      {
+        "migration": "0600_drop_th_columns.sql",
+        "item": "grant to anon",
+        "reason": "0600 drops and re-creates the public_* views without their _th output columns and restates the grants they already held, anon read included; it narrows what the views return and widens nothing. There is no card for a visitor reading the public website. docs/decisions/2026-12-22-drop-th-columns.md"
+      },
+      {
         "migration": "0597_shelter_time_zone_reads_setting.sql",
         "item": "function public.shelter_time_zone definer",
         "reason": "Returns one IANA zone name for the caller's own shelter (current_shelter_id()), falling back to Asia/Bangkok. Reads a setting, grants no access and no row; definer only so a signed-out visitor on a shelter site can ask without a read on shelters. docs/decisions/2026-12-21-time-zone-step-3.md"
@@ -1063,9 +1078,9 @@
         "reason": "0512 only appends a labels column to views anon already read, and my_permissions() returns role.labels beside role.name_th; nothing newly granted or decided, and the deciding half of my_permissions() is unchanged. There is no card for a visitor reading the public website. docs/decisions/2026-12-10-views-expose-labels.md"
       },
       {
-          "migration": "0571_public_resident_cards_text_mask.sql",
-          "item": "grant to anon",
-          "reason": "0571 restates the public_resident_cards grant to anon that 0512 already holds; it narrows what the view returns (private text masked) and widens nothing. There is no card for a visitor reading the public card. docs/decisions/2026-12-18-tapvw-mask-and-tap-page-review.md"
+        "migration": "0571_public_resident_cards_text_mask.sql",
+        "item": "grant to anon",
+        "reason": "0571 restates the public_resident_cards grant to anon that 0512 already holds; it narrows what the view returns (private text masked) and widens nothing. There is no card for a visitor reading the public card. docs/decisions/2026-12-18-tapvw-mask-and-tap-page-review.md"
       },
       {
         "migration": "0512_views_expose_labels.sql",

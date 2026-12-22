@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { allRows } from "@/lib/bills/export";
 import { localLabel } from "@/lib/translations/labels";
+import { labelOr, type Labels } from "@/lib/i18n/labels";
 import type { Locale } from "@/lib/i18n/locales";
 
 /**
@@ -62,7 +63,7 @@ export async function loadVetCosts(supabase: SupabaseClient, locale: Locale, fro
         .range(a, b),
     ),
     supabase.rpc("bill_animal_picker"),
-    allRows<{ id: string; appointment_date: string; clinic_name: string | null; clinic_name_th: string | null }>((a, b) => supabase.rpc("bill_visit_picker").range(a, b)),
+    allRows<{ id: string; appointment_date: string; clinic_name: string | null; clinic_labels: Labels }>((a, b) => supabase.rpc("bill_visit_picker").range(a, b)),
   ]);
   const names = new Map(((animals.data ?? []) as { id: string; name: string; thai_name: string | null }[]).map((r) => [r.id, localLabel(locale, r.name, r.thai_name)]));
   const visitInfo = new Map(visits.map((v) => [v.id, v]));
@@ -82,7 +83,7 @@ export async function loadVetCosts(supabase: SupabaseClient, locale: Locale, fro
       residentId: r.resident_id,
       animal: names.get(r.resident_id) ?? "",
       date,
-      clinic: v?.clinic_name ? localLabel(locale, v.clinic_name, v.clinic_name_th) : "",
+      clinic: v?.clinic_name ? labelOr(v.clinic_labels, "name", locale, v.clinic_name) : "",
       visitDate: v?.appointment_date?.slice(0, 10) ?? "",
       amount: Number(r.amount),
     });
