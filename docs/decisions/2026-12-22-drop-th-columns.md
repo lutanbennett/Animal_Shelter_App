@@ -47,3 +47,7 @@ Functions, views, policies, triggers, constraints and indexes whose definition s
 - **Apply:** `node scripts/apply-migrations.mjs --env production` (project `dbkodyyxxhtygxcxmfcu`) **before** the deploy of this code, and UAT (`fsjagxmxjosauwmxwype`) the same way; both at the next release. Run `--status --env production` first: the runner applies every pending file, not only this one. Dry-run it first, since it replays real DDL against production's own schema.
 - **Production's data was not read here.** Dev showed 0 differing pairs; the same count should be taken on production before applying (the pairs are listed in the 0506 sync triggers).
 - **Rollback:** the migration is not reversible by file. The Thai text is intact in `labels`, so the columns could be re-added and refilled from it; the views would be re-created from 0512's definitions. Taking a fresh backup first is the safer step on production.
+
+## Two-language baseline re-recorded
+
+`check-two-languages` was re-recorded with `--write`: the schema inventory fell by the dropped columns and the one new line, in `src/app/admin/website/actions.ts`, is `foldThaiIntoLabels` turning the settings form's existing Thai boxes (`tagline_th` and kin) into `labels`. The form still has one Thai box per field; that is `#intpl`'s ground, not this change's.
