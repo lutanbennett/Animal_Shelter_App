@@ -41,9 +41,16 @@ test("live half: shares DELIBERATE, fails on a gap, passes when only deliberate 
   assert.match(c.render(["cats.name_th"]).join("\n"), /cats\.name_th/);
 });
 
+test("a multi-column drop removes each column it names", () => {
+  const add = { name: "0001.sql", sql: "alter table cats add column a_th text; alter table cats add column b_th text;" };
+  const drop = { name: "0002.sql", sql: "alter table cats drop column if exists a_th, drop column if exists b_th;" };
+  assert.equal(scan([add, drop]).declared.size, 0);
+});
+
 test("today's migrations are clean", () => {
   const r = scan(load("supabase/migrations"));
-  assert.ok(r.declared.size > 20);
+  // 0600 dropped every pair; only label_drafts.text_th (a draft's own text, not a pair) is still declared.
+  assert.ok(r.declared.has("label_drafts.text_th"));
   assert.deepEqual(r.unlisted, []);
 });
 

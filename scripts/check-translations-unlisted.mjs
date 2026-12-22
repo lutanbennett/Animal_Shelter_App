@@ -38,8 +38,9 @@ export function scan(files) {
     for (const m of sql.matchAll(/alters+tables+(?:ifs+existss+)?(?:public.)?"?(w+)"?s+drops+columns+(?:ifs+existss+)?"?(w+_th)"?/gi))
       declared.delete(`${m[1]}.${m[2]}`);
     // Files run in order, so a later drop removes the column; a dropped column is nothing to register.
-    for (const m of sql.matchAll(/alter\s+table\s+(?:if\s+exists\s+)?(?:public\.)?"?(\w+)"?\s+drop\s+column\s+(?:if\s+exists\s+)?"?(\w+_th)"?/gi))
-      declared.delete(`${m[1]}.${m[2]}`);
+    // One statement may drop several (`drop column a, drop column b`, as 0600 does).
+    for (const st of sql.matchAll(/alter\s+table\s+(?:if\s+exists\s+)?(?:public\.)?"?(\w+)"?\s+([^;]*);/gi))
+      for (const m of st[2].matchAll(/drop\s+column\s+(?:if\s+exists\s+)?"?(\w+_th)"?/gi)) declared.delete(`${st[1]}.${m[1]}`);
     if (/translatable_labels/i.test(sql))
       for (const m of sql.matchAll(/\(\s*'(\w+)'\s*,\s*'\w+'\s*,\s*'(\w+_th)'/g)) registered.add(`${m[1]}.${m[2]}`);
   }

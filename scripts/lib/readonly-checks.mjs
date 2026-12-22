@@ -57,7 +57,8 @@ export function cronVerdict(r) {
   return "trigger fires but no real run was written: the Worker did not reach the app, or the route did not write";
 }
 
-// translations-open: every label pair the check has been taught, as [table, column, English column, Thai column]. Add a row when
+// translations-open: every label pair the check has been taught, as [table, column, English column, Thai column] (the Thai column is
+// historical since 0600: the Thai text is read from `labels`, so the check holds on a database before and after the drop). Add a row when
 // translatable_labels gains a pair; the check's uncovered list names any registered pair missing from here.
 const TRANSLATION_ARMS = [
   ["blood_test_types", "name", "name", "name_th"],
@@ -94,7 +95,7 @@ const TRANSLATION_ARMS = [
   ["zones", "name", "name", "name_th"],
 ];
 const TAUGHT_PAIRS = [...new Set(TRANSLATION_ARMS.map(([t, c]) => `('${t}', '${c}')`))].join(", ");
-const ARM_SELECTS = TRANSLATION_ARMS.map(([t, c, en, th], i) => `${i ? "union all " : ""}select '${t}', '${c}', id::text, ${en}, nullif(btrim(${th}), '') from ${t}`).join(String.fromCharCode(10) + "        ");
+const ARM_SELECTS = TRANSLATION_ARMS.map(([t, c, en], i) => `${i ? "union all " : ""}select '${t}', '${c}', id::text, ${en}, nullif(btrim(labels -> '${en}' ->> 'th'), '') from ${t}`).join(String.fromCharCode(10) + "        ");
 
 /** One line per watched job, with whether the status page would show it red. Pure, so the test can feed it rows. */
 export function scheduledWriterLines(r) {

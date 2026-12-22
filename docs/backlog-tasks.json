@@ -526,8 +526,7 @@
   {
    "id": "t5",
    "text": "Drop the _th columns, once no reader remains and that has been proved rather than assumed",
-   "state": "buildable",
-   "since": "2026-12-09"
+   "done": "2026-12-22"
   },
   {
    "id": "t6",
@@ -538,8 +537,7 @@
    "id": "t7",
    "text": "Then the rest of the item: the worker engine prompts and label drafting, the /th/ prefix and Thai date locales, the editor panels (#intpl), #hrotx, and last the language and its dictionary",
    "state": "buildable",
-   "since": "2026-12-09",
-   "blockedBy": "mulng.t5"
+   "since": "2026-12-09"
   }
  ],
  "acctm": [
