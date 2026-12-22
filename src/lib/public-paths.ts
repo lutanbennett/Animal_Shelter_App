@@ -1,4 +1,4 @@
-import { defaultLocale, isLocale, locales, type Locale } from "./i18n/locales";
+import { defaultLocale, isLocale, locales, type Locale } from "./i18n/locales.ts";
 /**
  * The public tier of the site — reachable signed out, and rendered
  * without the app's header and sidebar signed in (a signed-in staff
