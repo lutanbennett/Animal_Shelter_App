@@ -5,6 +5,7 @@ import type { Dictionary } from "./dictionaries/en";
 import type { Locale } from "./locales";
 import { unitNameMap, type UnitRow } from "@/lib/unit-list";
 import { fillShelterNames, THAI_PROSE, type ProseRegion } from "./shelter-prose";
+import { SHELTER_TIME_ZONE } from "@/lib/format";
 import { DEFAULT_SHELTER_NAMES, type ShelterNames } from "@/lib/shelter-names-default";
 
 type I18nContextValue = { locale: Locale; t: Dictionary; units: UnitRow[]; shelterNames: ShelterNames; region: ProseRegion };
@@ -52,14 +53,19 @@ export function I18nProvider({
 }) {
   const dictionary = use(loadDictionary(locale));
   const { displayName, shortName } = shelterNames;
-  const { taxName, taxRate, currencyCode } = region;
+  const { taxName, taxRate, currencyCode, timeZone } = region;
   const value = useMemo(() => {
     const names = { displayName, shortName };
     const named = fillShelterNames(dictionary, names, { taxName, taxRate, currencyCode });
     const t = { ...named, enums: { ...named.enums, unitNames: unitNameMap(units, locale) } };
-    return { locale, t, units, shelterNames: names, region: { taxName, taxRate, currencyCode } };
-  }, [locale, dictionary, units, displayName, shortName, taxName, taxRate, currencyCode]);
+    return { locale, t, units, shelterNames: names, region: { taxName, taxRate, currencyCode, timeZone } };
+  }, [locale, dictionary, units, displayName, shortName, taxName, taxRate, currencyCode, timeZone]);
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
+}
+
+/** The shelter's own time zone, from the page (not the phone): the zone to hand every format.ts helper in a client component (#regst t8). */
+export function useShelterZone(): string {
+  return useI18n().region.timeZone ?? SHELTER_TIME_ZONE;
 }
 
 export function useI18n() {

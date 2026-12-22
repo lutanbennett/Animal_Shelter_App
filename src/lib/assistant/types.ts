@@ -37,6 +37,8 @@ export type ParserImmunizationType = { id: string; name: string; nameTh: string 
 
 /** Everything a parser may match a sentence against. */
 export type ParseContext = {
+  /** The shelter's time zone, so "today" and a weekday name resolve on the shelter's calendar (#regst t8). */
+  zone?: string;
   residents: ParserResident[];
   enclosures: ParserEnclosure[];
   /** The physical zones the enclosures sit in, for "is there room in the cat zone?". */

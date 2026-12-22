@@ -62,7 +62,7 @@ export const carerReturnIntent: IntentParser = {
         carerId: carer.id,
         carerName,
         enclosureId: matchEnclosure(rest, ctx).id,
-        date: parseDate(text, ctx.now),
+        date: parseDate(text, ctx.now, ctx.zone),
       },
       residentCandidates: resident.candidates,
     };

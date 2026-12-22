@@ -5,7 +5,7 @@ import { HeartCrack, X } from "lucide-react";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { ActionButton } from "@/components/ActionButton";
 import { ACTION_ICONS } from "@/components/hub-icons";
-import { useI18n } from "@/lib/i18n/I18nProvider";
+import { useI18n, useShelterZone } from "@/lib/i18n/I18nProvider";
 import { useWriteCall } from "@/lib/use-write-form";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { driveImageUrl } from "@/lib/google/drive-client";
@@ -105,13 +105,11 @@ export type CardContext = {
 };
 
 /**
- * Today where the person is — deliberately the asker's own clock, not the
- * shelter's `todayIso()` from @/lib/format, because the assistant resolves
- * "tomorrow" and weekday names against the calendar the asker is reading
- * them from. See docs/backlog.md for reconciling the two.
+ * Today on the SHELTER's calendar, from the zone the page gave us (#regst t8), not the phone's: the same day the server will
+ * judge a date against, so "tomorrow" and the date field's `max` never disagree with the save.
  */
-function viewerToday() {
-  return isoLocal(new Date());
+function viewerToday(zone: string) {
+  return isoLocal(new Date(), zone);
 }
 
 function residentLabel(r: AssistantResident) {
@@ -281,6 +279,7 @@ function ResidentField({
 /** The line under every card's fields, and the hint above them. */
 function useCardChrome(ctx: CardContext, residentChosen: boolean) {
   const { t } = useI18n();
+  const zone = useShelterZone();
   const a = t.assistant;
   const ambiguous = ctx.candidates.length > 0 && !residentChosen;
   return {
@@ -333,7 +332,7 @@ export async function recordLowRisk(
 
   // A card with no date shows today and Confirm writes that, so a draft with
   // no date writes the same row. The reply names the day either way.
-  const date = draft.date ?? viewerToday();
+  const date = draft.date ?? viewerToday(zone);
   const day = formatDate(date, ctx.locale);
 
   if (draft.kind === "weight") {
@@ -379,6 +378,7 @@ export async function recordLowRisk(
 
 function MoveCard({ ctx, draft }: { ctx: CardContext; draft: MoveDraft }) {
   const { t, locale } = useI18n();
+  const zone = useShelterZone();
   const a = t.assistant;
   const [residentId, setResidentId] = useState(draft.residentId ?? "");
   const [enclosureId, setEnclosureId] = useState(draft.enclosureId ?? "");
@@ -462,7 +462,7 @@ function MoveCard({ ctx, draft }: { ctx: CardContext; draft: MoveDraft }) {
         label={a.fields.date}
         value={date}
         onChange={setDate}
-        max={viewerToday()}
+        max={viewerToday(zone)}
       />
     </Card>
   );
@@ -698,9 +698,10 @@ function ClinicCard({ ctx, draft }: { ctx: CardContext; draft: ClinicVisitDraft 
  */
 function HospitalCard({ ctx, draft }: { ctx: CardContext; draft: HospitalDraft }) {
   const { t, locale } = useI18n();
+  const zone = useShelterZone();
   const a = t.assistant;
   const [residentId, setResidentId] = useState(draft.residentId ?? "");
-  const [date, setDate] = useState(draft.date ?? viewerToday());
+  const [date, setDate] = useState(draft.date ?? viewerToday(zone));
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   // Pi failover (D): one useWriteCall per action, never shared — assistant.hospital.
@@ -760,7 +761,7 @@ function HospitalCard({ ctx, draft }: { ctx: CardContext; draft: HospitalDraft }
         label={a.fields.date}
         value={date}
         onChange={setDate}
-        max={viewerToday()}
+        max={viewerToday(zone)}
       />
     </Card>
   );
@@ -780,6 +781,7 @@ function HospitalReturnCard({
   draft: HospitalReturnDraft;
 }) {
   const { t, locale } = useI18n();
+  const zone = useShelterZone();
   const a = t.assistant;
   /** Where this resident left from, if they are in hospital now. */
   const cameFrom = (id: string) =>
@@ -789,7 +791,7 @@ function HospitalReturnCard({
   const [enclosureId, setEnclosureId] = useState(
     draft.enclosureId ?? (draft.residentId ? cameFrom(draft.residentId) : ""),
   );
-  const [date, setDate] = useState(draft.date ?? viewerToday());
+  const [date, setDate] = useState(draft.date ?? viewerToday(zone));
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   // Pi failover (D): one useWriteCall per action, never shared — assistant.hospital-return.
@@ -873,7 +875,7 @@ function HospitalReturnCard({
         label={a.fields.date}
         value={date}
         onChange={setDate}
-        max={viewerToday()}
+        max={viewerToday(zone)}
       />
     </Card>
   );
@@ -881,10 +883,11 @@ function HospitalReturnCard({
 
 function WeightCard({ ctx, draft }: { ctx: CardContext; draft: WeightDraft }) {
   const { t, locale } = useI18n();
+  const zone = useShelterZone();
   const a = t.assistant;
   const [residentId, setResidentId] = useState(draft.residentId ?? "");
   const [weight, setWeight] = useState(draft.weightKg === null ? "" : String(draft.weightKg));
-  const [date, setDate] = useState(draft.date ?? viewerToday());
+  const [date, setDate] = useState(draft.date ?? viewerToday(zone));
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   // Pi failover (D): one useWriteCall per action, never shared — assistant.weight.
@@ -959,7 +962,7 @@ function WeightCard({ ctx, draft }: { ctx: CardContext; draft: WeightDraft }) {
           label={a.fields.date}
           value={date}
           onChange={setDate}
-          max={viewerToday()}
+          max={viewerToday(zone)}
         />
       </div>
     </Card>
@@ -1004,6 +1007,7 @@ function ResidentIdentity({
 
 function DeathCard({ ctx, draft }: { ctx: CardContext; draft: DeathDraft }) {
   const { t, locale } = useI18n();
+  const zone = useShelterZone();
   const a = t.assistant;
   const d = t.residents.deceased;
   const [residentId, setResidentId] = useState(draft.residentId ?? "");
@@ -1074,7 +1078,7 @@ function DeathCard({ ctx, draft }: { ctx: CardContext; draft: DeathDraft }) {
           label={d.fields.date}
           value={date}
           onChange={setDate}
-          max={viewerToday()}
+          max={viewerToday(zone)}
         />
         <div className="flex flex-col gap-1">
           <label
@@ -1111,6 +1115,7 @@ function DeathCard({ ctx, draft }: { ctx: CardContext; draft: DeathDraft }) {
 
 function RehomeCard({ ctx, draft }: { ctx: CardContext; draft: RehomeDraft }) {
   const { t, locale } = useI18n();
+  const zone = useShelterZone();
   const a = t.assistant;
   const [residentId, setResidentId] = useState(draft.residentId ?? "");
   const [kind, setKind] = useState<"foster" | "adopt" | "">(draft.rehomeKind ?? "");
@@ -1224,7 +1229,7 @@ function RehomeCard({ ctx, draft }: { ctx: CardContext; draft: RehomeDraft }) {
         label={a.fields.date}
         value={date}
         onChange={setDate}
-        max={viewerToday()}
+        max={viewerToday(zone)}
       />
     </Card>
   );
@@ -1232,11 +1237,12 @@ function RehomeCard({ ctx, draft }: { ctx: CardContext; draft: RehomeDraft }) {
 
 function CarerReturnCard({ ctx, draft }: { ctx: CardContext; draft: CarerReturnDraft }) {
   const { t, locale } = useI18n();
+  const zone = useShelterZone();
   const a = t.assistant;
   const s = carerReturnStrings(locale);
   const [residentId, setResidentId] = useState(draft.residentId ?? "");
   const [enclosureId, setEnclosureId] = useState(draft.enclosureId ?? "");
-  const [date, setDate] = useState(draft.date ?? viewerToday());
+  const [date, setDate] = useState(draft.date ?? viewerToday(zone));
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   // Pi failover (D): one useWriteCall per action, never shared — assistant.carer-return.
@@ -1323,7 +1329,7 @@ function CarerReturnCard({ ctx, draft }: { ctx: CardContext; draft: CarerReturnD
         label={a.fields.date}
         value={date}
         onChange={setDate}
-        max={viewerToday()}
+        max={viewerToday(zone)}
       />
     </Card>
   );
@@ -1331,11 +1337,12 @@ function CarerReturnCard({ ctx, draft }: { ctx: CardContext; draft: CarerReturnD
 
 function ImmunizationCard({ ctx, draft }: { ctx: CardContext; draft: ImmunizationDraft }) {
   const { t, locale } = useI18n();
+  const zone = useShelterZone();
   const a = t.assistant;
   const s = immunizationStrings(locale);
   const [residentId, setResidentId] = useState(draft.residentId ?? "");
   const [typeIds, setTypeIds] = useState<string[]>(draft.immunizationTypeIds);
-  const [date, setDate] = useState(draft.date ?? viewerToday());
+  const [date, setDate] = useState(draft.date ?? viewerToday(zone));
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   // Pi failover (D): one useWriteCall per action, never shared — assistant.immunization.
@@ -1412,7 +1419,7 @@ function ImmunizationCard({ ctx, draft }: { ctx: CardContext; draft: Immunizatio
         label={a.fields.date}
         value={date}
         onChange={setDate}
-        max={viewerToday()}
+        max={viewerToday(zone)}
       />
     </Card>
   );
@@ -1431,16 +1438,17 @@ function ImmunizationCard({ ctx, draft }: { ctx: CardContext; draft: Immunizatio
  */
 function PrescriptionCard({ ctx, draft }: { ctx: CardContext; draft: PrescriptionDraft }) {
   const { t, locale } = useI18n();
+  const zone = useShelterZone();
   const a = t.assistant;
   const p = a.prescription;
   const [residentId, setResidentId] = useState(draft.residentId ?? "");
   const [medicationId, setMedicationId] = useState(draft.medicationId ?? "");
   const [dose, setDose] = useState(draft.doseQuantity === null ? "" : String(draft.doseQuantity));
-  const [startDate, setStartDate] = useState(draft.startDate ?? viewerToday());
+  const [startDate, setStartDate] = useState(draft.startDate ?? viewerToday(zone));
   const [endDate, setEndDate] = useState(draft.endDate ?? "");
   const [notes, setNotes] = useState(draft.notes ?? "");
   const [schedule, setSchedule] = useState<ScheduleFormValues>(() =>
-    scheduleToForm(null, draft.startDate ?? viewerToday()),
+    scheduleToForm(null, draft.startDate ?? viewerToday(zone)),
   );
   const [roundIds, setRoundIds] = useState<string[]>(() =>
     ctx.rounds.slice(0, Math.min(Math.max(draft.timesPerDay ?? 1, 1), ctx.rounds.length)).map((r) => r.id),

@@ -29,7 +29,7 @@ export const hospitalReturnIntent: IntentParser = {
         kind: "hospital-return",
         residentId: resident.id,
         enclosureId: enclosure.id,
-        date: parseDate(text, ctx.now),
+        date: parseDate(text, ctx.now, ctx.zone),
       },
       residentCandidates: resident.candidates,
     };
@@ -45,7 +45,7 @@ export const hospitalIntent: IntentParser = {
       draft: {
         kind: "hospital",
         residentId: resident.id,
-        date: parseDate(text, ctx.now),
+        date: parseDate(text, ctx.now, ctx.zone),
       },
       residentCandidates: resident.candidates,
     };

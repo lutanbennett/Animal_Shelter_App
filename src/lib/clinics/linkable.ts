@@ -81,6 +81,6 @@ export async function loadLinkableVisits(
  * since 0073 — calls it the 29th. The UTC date would list it on the 28th for
  * a database that then refuses it.
  */
-export function visitDate(visit: { appointment_date: string }): string {
-  return todayIso(new Date(visit.appointment_date));
+export function visitDate(visit: { appointment_date: string }, zone?: string): string {
+  return todayIso(new Date(visit.appointment_date), zone);
 }

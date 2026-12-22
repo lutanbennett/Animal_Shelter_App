@@ -105,7 +105,7 @@ export const clinicIntent: IntentParser = {
         kind: "clinic",
         residentId: resident.id,
         clinicId: clinic.id,
-        date: parseDate(text, ctx.now),
+        date: parseDate(text, ctx.now, ctx.zone),
         time: parseTime(text),
         reason: REASONS.find((r) => mentions(text, r)) ?? null,
         // Read from the whole sentence, before the stopword pass above

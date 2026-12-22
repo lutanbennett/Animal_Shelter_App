@@ -78,6 +78,7 @@ import { reportWriterRun, reportStage } from "./writer-runs.mjs";
 import { recordHeartbeat, finishHeartbeat } from "./heartbeat.mjs";
 import { runTrialNotice } from "./trial-notice.mjs";
 import { meterSubrequests, sweepGoesFirst, SUBREQUEST_LIMIT, SUBREQUEST_RESERVE } from "./subrequests.mjs";
+import { dueAtThisTick, isThailandMorning } from "./morning.mjs";
 import { runUatRefreshTick, UAT_REFRESH_CRON } from "./uat-refresh.mjs";
 import { isEdgeCachedPage, thPathRest } from "../src/lib/public-paths.ts";
 import { localeFromAcceptLanguage } from "../src/lib/i18n/locales.ts";
@@ -258,10 +259,10 @@ const worker = {
         stages.push(`status-alerts: threw, ${err?.message ?? err}`);
       }
       meter.stage("status-alerts");
-      // The merchandise shop's supplier email: once a day, on the first tick after 09:00 in Thailand (02:00 UTC).
+      // The merchandise shop's supplier email: once a day per shelter, on the first tick after 09:00 in the SHELTER'S zone (02:00 UTC for Thailand).
       await reportStage(env, "merch-supplier-emails", await runMerchSupplierEmails(env, ctx, controller), stages);
       meter.stage("merch");
-      // #emhld t10: while a shelter's Drive is disconnected, its Admins are mailed the count and days left, once a day on the same 02:00 UTC tick.
+      // #emhld t10: while a shelter's Drive is disconnected, its Admins are mailed the count and days left, once a day, at each shelter's own 09:00 (worker/morning.mjs).
       await reportStage(env, "holding-daily-notice", await runHoldingDailyNotice(env, ctx, controller), stages);
       // #dhlth t2: each shelter's total open reviews, stored once a day on the same 02:00 UTC tick. Closed and trial shelters are
       // counted too (the history must not have a hole when a shelter is paused). Reads and writes the database only.
@@ -407,15 +408,30 @@ async function runDriveLinks(env, ctx) {
   }
 }
 
+/** Who runs at this tick, as the request to send: `{ run, headers, body }`. A failed zone read is the old fixed Thailand tick, for everyone. */
+async function dueShelters(env, controller) {
+  const scheduledMs = controller.scheduledTime ?? Date.now();
+  const due = await dueAtThisTick(env, scheduledMs);
+  if (!due) return { run: isThailandMorning(scheduledMs), headers: {}, body: {} };
+  if (!due.shelters.length && !due.unowned) return { run: false };
+  return {
+    run: true,
+    headers: { "content-type": "application/json" },
+    body: { body: JSON.stringify({ shelters: due.shelters, unowned: due.unowned }) },
+  };
+}
+
 async function runMerchSupplierEmails(env, ctx, controller) {
-  const at = new Date(controller.scheduledTime ?? Date.now());
-  // The cron fires every 15 minutes; the email is once a day, so only the 02:00-02:14 UTC tick runs it.
-  if (at.getUTCHours() !== 2 || at.getUTCMinutes() >= 15) return "merch-supplier-emails: not due";
+  // The cron fires every 15 minutes; the email is once a day per shelter, on the tick that is nine in the morning in THAT
+  // shelter's zone (worker/morning.mjs). Thailand's is still the 02:00-02:14 UTC tick.
   if (!env.STATUS_ALERT_SITE) return "merch-supplier-emails: skipped, not set: STATUS_ALERT_SITE";
+  const due = await dueShelters(env, controller);
+  if (!due.run) return "merch-supplier-emails: not due";
   try {
     const request = new Request(`${env.STATUS_ALERT_SITE}/api/merch/supplier-emails`, {
       method: "POST",
-      headers: { authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY ?? ""}` },
+      headers: { authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY ?? ""}`, ...due.headers },
+      ...due.body,
     });
     const response = await openNext.fetch(request, env, ctx);
     const log = response.ok ? console.log : console.error;
@@ -428,13 +444,14 @@ async function runMerchSupplierEmails(env, ctx, controller) {
 }
 
 async function runHoldingDailyNotice(env, ctx, controller) {
-  const at = new Date(controller.scheduledTime ?? Date.now());
-  if (at.getUTCHours() !== 2 || at.getUTCMinutes() >= 15) return "holding-daily-notice: not due";
   if (!env.STATUS_ALERT_SITE) return "holding-daily-notice: skipped, not set: STATUS_ALERT_SITE";
+  const due = await dueShelters(env, controller);
+  if (!due.run) return "holding-daily-notice: not due";
   try {
     const request = new Request(`${env.STATUS_ALERT_SITE}/api/holding/daily-notice`, {
       method: "POST",
-      headers: { authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY ?? ""}` },
+      headers: { authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY ?? ""}`, ...due.headers },
+      ...due.body,
     });
     const response = await openNext.fetch(request, env, ctx);
     const log = response.ok ? console.log : console.error;

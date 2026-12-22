@@ -46,7 +46,7 @@ export const rehomeIntent: IntentParser = {
         residentId: resident.id,
         rehomeKind,
         carerId: carer.id,
-        date: parseDate(text, ctx.now),
+        date: parseDate(text, ctx.now, ctx.zone),
       },
       residentCandidates: resident.candidates,
     };

@@ -16,7 +16,7 @@ export const moveIntent: IntentParser = {
         kind: "move",
         residentId: resident.id,
         enclosureId: matchEnclosure(text, ctx).id,
-        date: parseDate(text, ctx.now),
+        date: parseDate(text, ctx.now, ctx.zone),
       },
       residentCandidates: resident.candidates,
     };

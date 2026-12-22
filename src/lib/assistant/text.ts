@@ -125,30 +125,30 @@ const WEEKDAYS_EN = [
 const WEEKDAYS_TH = ["อาทิตย์", "จันทร์", "อังคาร", "พุธ", "พฤหัส", "ศุกร์", "เสาร์"];
 
 /** The shelter's day at `d`, never the phone's own: the same answer on the server and in the browser. */
-export function isoLocal(d: Date) {
-  return todayIso(d);
+export function isoLocal(d: Date, zone?: string) {
+  return todayIso(d, zone);
 }
 
-export function plusDays(now: Date, days: number) {
-  return addDaysIso(todayIso(now), days);
+export function plusDays(now: Date, days: number, zone?: string) {
+  return addDaysIso(todayIso(now, zone), days);
 }
 
 /**
  * today / tomorrow / yesterday, a weekday name (the next one, today if it
  * is today), or an ISO date — in English or Thai. Nothing else.
  */
-export function parseDate(text: string, now: Date): string | null {
+export function parseDate(text: string, now: Date, zone?: string): string | null {
   const iso = text.match(/\b(\d{4}-\d{2}-\d{2})\b/);
   if (iso) return iso[1];
 
-  if (/\btoday\b|วันนี้/.test(text)) return plusDays(now, 0);
-  if (/\btomorrow\b|พรุ่งนี้/.test(text)) return plusDays(now, 1);
-  if (/\byesterday\b|เมื่อวาน/.test(text)) return plusDays(now, -1);
+  if (/\btoday\b|วันนี้/.test(text)) return plusDays(now, 0, zone);
+  if (/\btomorrow\b|พรุ่งนี้/.test(text)) return plusDays(now, 1, zone);
+  if (/\byesterday\b|เมื่อวาน/.test(text)) return plusDays(now, -1, zone);
 
   for (let day = 0; day < 7; day++) {
     const en = WEEKDAYS_EN[day].some((w) => new RegExp(`\\b${w}\\b`).test(text));
     if (en || text.includes(WEEKDAYS_TH[day])) {
-      return plusDays(now, (day - new Date(`${todayIso(now)}T00:00:00Z`).getUTCDay() + 7) % 7);
+      return plusDays(now, (day - new Date(`${todayIso(now, zone)}T00:00:00Z`).getUTCDay() + 7) % 7, zone);
     }
   }
   return null;

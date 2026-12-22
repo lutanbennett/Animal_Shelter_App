@@ -20,12 +20,23 @@ function authorised(request: Request): boolean {
   return timingSafeEqual(digest(token), digest(key));
 }
 
+/** The shelters this tick is due for (worker/morning.mjs). No body, or one that does not say, means everything, as before. */
+async function dueFrom(request: Request): Promise<{ shelters: Set<string>; unowned: boolean } | null> {
+  try {
+    const j = (await request.json()) as { shelters?: unknown; unowned?: unknown };
+    if (!Array.isArray(j.shelters)) return null;
+    return { shelters: new Set(j.shelters.filter((s): s is string => typeof s === "string")), unowned: j.unowned === true };
+  } catch {
+    return null;
+  }
+}
+
 export async function POST(request: Request) {
   if (!authorised(request)) {
     return Response.json({ error: "Not authorised." }, { status: 401, headers: { "cache-control": "no-store" } });
   }
   try {
-    const results = await runHoldingDailyNotice(jobLinkOrigin(request.url) ?? new URL(request.url).origin);
+    const results = await runHoldingDailyNotice(jobLinkOrigin(request.url) ?? new URL(request.url).origin, await dueFrom(request));
     const bad = results.some((r) => r.mailed === 0 && r.note !== "nothing waiting");
     return Response.json({ results }, { status: bad ? 207 : 200, headers: { "cache-control": "no-store" } });
   } catch (err) {

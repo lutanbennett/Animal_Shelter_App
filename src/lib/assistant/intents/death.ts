@@ -46,7 +46,7 @@ export const deathIntent: IntentParser = {
 
     // A date inside the cause ("after the operation on friday") is not
     // the date of death, so only the head is read.
-    const date = STRADDLES_RE.test(head) ? null : parseDate(head, ctx.now);
+    const date = STRADDLES_RE.test(head) ? null : parseDate(head, ctx.now, ctx.zone);
 
     // The cause stays as typed; the person can fix it on the card.
     const cause = causeRaw.replace(LEADING_FILLER_RE, "").replace(/[.!\s]+$/, "").trim();

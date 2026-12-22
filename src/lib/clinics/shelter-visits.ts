@@ -1,6 +1,6 @@
 import { CLINIC_EMBED, type EmbeddedClinic } from "@/lib/clinics/organisations";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { addDaysIso, SHELTER_TIME_ZONE, shelterMidnight, todayIso } from "@/lib/format";
+import { addDaysIso, shelterClock, shelterMidnight, todayIso } from "@/lib/format";
 import { visitDate } from "./linkable";
 import { type Labels } from "@/lib/i18n/labels";
 
@@ -32,15 +32,16 @@ export const SHELTER_VISITS_LOOKBACK_DAYS = 30;
  */
 export async function loadShelterVisits(
   supabase: SupabaseClient,
+  zone?: string,
 ): Promise<{ visits: ShelterVisit[]; error: string | null }> {
-  const since = addDaysIso(todayIso(), -SHELTER_VISITS_LOOKBACK_DAYS);
+  const since = addDaysIso(todayIso(Date.now(), zone), -SHELTER_VISITS_LOOKBACK_DAYS);
   const { data, error } = await supabase
     .from("clinic_visits")
     .select(
       `id, resident_id, clinic_id, on_site, appointment_date, status, reason, doctor_name, residents(name, thai_name, profile_photo_drive_file_id), ${CLINIC_EMBED}`,
     )
     .is("archived_at", null)
-    .or(`status.eq.scheduled,appointment_date.gte.${shelterMidnight(since).toISOString()}`)
+    .or(`status.eq.scheduled,appointment_date.gte.${shelterMidnight(since, zone).toISOString()}`)
     .order("appointment_date", { ascending: true })
     .limit(2000)
     .returns<ShelterVisit[]>();
@@ -53,8 +54,8 @@ export type GroupKind = "overdue" | "today" | "tomorrow" | "later" | "past";
 export type DayGroup<T> = { key: string; kind: GroupKind; day: string | null; visits: T[] };
 
 /** A visit still Scheduled on a day before today at the shelter: how the app shows overdue. */
-export function isOverdue(v: { status: string; appointment_date: string }, today: string): boolean {
-  return v.status === "scheduled" && visitDate(v) < today;
+export function isOverdue(v: { status: string; appointment_date: string }, today: string, zone?: string): boolean {
+  return v.status === "scheduled" && visitDate(v, zone) < today;
 }
 
 /**
@@ -65,14 +66,15 @@ export function isOverdue(v: { status: string; appointment_date: string }, today
 export function groupVisits<T extends { status: string; appointment_date: string }>(
   visits: T[],
   today: string,
+  zone?: string,
 ): DayGroup<T>[] {
   const tomorrow = addDaysIso(today, 1);
   const sorted = [...visits].sort((a, b) => a.appointment_date.localeCompare(b.appointment_date));
-  const overdue = sorted.filter((v) => isOverdue(v, today));
-  const rest = sorted.filter((v) => !isOverdue(v, today));
+  const overdue = sorted.filter((v) => isOverdue(v, today, zone));
+  const rest = sorted.filter((v) => !isOverdue(v, today, zone));
   const byDay = new Map<string, T[]>();
   for (const v of rest) {
-    const day = visitDate(v);
+    const day = visitDate(v, zone);
     byDay.set(day, [...(byDay.get(day) ?? []), v]);
   }
   const days = [...byDay.keys()].sort();
@@ -88,14 +90,8 @@ export function groupVisits<T extends { status: string; appointment_date: string
   return groups;
 }
 
-const SHELTER_TIME_FORMAT = new Intl.DateTimeFormat("en-GB", {
-  timeZone: SHELTER_TIME_ZONE,
-  hourCycle: "h23",
-  hour: "2-digit",
-  minute: "2-digit",
-});
 
 /** "14:05" on the shelter's clock, whatever zone the server runs in. */
-export function shelterTime(value: string): string {
-  return SHELTER_TIME_FORMAT.format(new Date(value));
+export function shelterTime(value: string, zone?: string): string {
+  return shelterClock(value, zone);
 }

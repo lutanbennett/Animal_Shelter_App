@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { ActionButton } from "@/components/ActionButton";
 import { ACTION_ICONS } from "@/components/hub-icons";
-import { SHELTER_TIME_ZONE } from "@/lib/format";
+import { FALLBACK_REGION } from "@/lib/region";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { useWriteCall } from "@/lib/use-write-form";
 import { setShelterRegion } from "./actions";
@@ -74,7 +74,7 @@ export function RegionForm({ shelterId, region, canWrite }: { shelterId: string;
         </p>
       )}
       <p className="text-sm text-foreground">
-        {p.regionZone}: {region?.time_zone ?? SHELTER_TIME_ZONE}
+        {p.regionZone}: {region?.time_zone ?? FALLBACK_REGION.timeZone}
       </p>
       <span className="max-w-prose text-xs text-muted">{p.regionZoneNote}</span>
       {canWrite && (

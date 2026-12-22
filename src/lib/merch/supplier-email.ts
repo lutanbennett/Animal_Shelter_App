@@ -8,6 +8,7 @@ import { DEFAULT_SHELTER_NAMES } from "@/lib/shelter-names-default";
 import { shelterSenderName } from "@/lib/mail-sender";
 import { renderMail, MAIL_LOGO_PATH } from "@/lib/mail-layout";
 import { appUrl, publicUrl } from "@/lib/site-hosts";
+import { todayIso } from "@/lib/format";
 
 /**
  * The daily supplier email (docs/merch-shop.md, "The daily supplier email"). Run once a day by the Worker's cron
@@ -128,20 +129,25 @@ async function deliver(to: string, mail: ReturnType<typeof buildEmail>, senderNa
 }
 
 /** One daily run. Never throws for one supplier's failure: each is reported, and the others still go. */
-export async function runSupplierEmails(now = new Date()): Promise<SupplierRun[]> {
+export async function runSupplierEmails(now = new Date(), due: { shelters: Set<string>; unowned: boolean } | null = null): Promise<SupplierRun[]> {
   const db = createAdminClient();
-  const date = now.toISOString().slice(0, 10);
   const grouped = await unsentParts(db);
   const results: SupplierRun[] = [];
   for (const [supplierId, parts] of grouped) {
     const { data: sup } = await db.from("suppliers").select("name, email, delivery_method, shelter_id").eq("id", supplierId).single();
     const name = sup?.name ?? supplierId;
     if (!sup || sup.delivery_method !== "daily_email") continue;
+    // Only the shelters whose morning this is (worker/morning.mjs); a supplier with no shelter keeps Thailand's morning.
+    if (due && (sup.shelter_id ? !due.shelters.has(sup.shelter_id) : !due.unowned)) continue;
     // A closed shelter sends nothing out in its name; the parts stay queued and go if it reopens (#clsjb).
+    let zone: string | undefined;
     if (sup.shelter_id) {
-      const { data: sh } = await db.from("shelters").select("archived_at").eq("id", sup.shelter_id).maybeSingle();
+      const { data: sh } = await db.from("shelters").select("archived_at, time_zone").eq("id", sup.shelter_id).maybeSingle();
       if (sh?.archived_at) continue;
+      zone = sh?.time_zone || undefined;
     }
+    // The email is dated the shelter's day, not the UTC one (it was `now.toISOString()`).
+    const date = todayIso(now, zone);
     if (!sup.email) {
       results.push({ supplier: name, outcome: "no_address", parts: parts.length });
       continue;

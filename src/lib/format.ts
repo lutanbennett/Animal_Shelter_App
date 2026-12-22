@@ -77,6 +77,8 @@ export function formatDateTime(
  * docs/decisions.md).
  */
 export const SHELTER_TIME_ZONE = "Asia/Bangkok";
+// ^ the FALLBACK zone only: a shelter's own zone is shelters.time_zone, read per request (shelterRegionOfRequest, useShelterZone)
+// and passed to each helper below as its `zone` argument (#regst t8). A caller that has no zone to hand still gets this one.
 
 // One formatter per zone, built once. The parts are read by name rather than taking a formatted
 // string whole: this file already declines to trust locale output to be byte-identical across

@@ -162,10 +162,10 @@ const offenders = [];
 check("no date-only value is compared with Date.now()", offenders, []);
 
 // #regst t5: the shelter's zone is said in ONE place. A new "+07:00", "Asia/Bangkok" or seven-hour sum
-// in src fails the build. Allowed: format.ts (the helper's own line), region.ts (the stored default the
-// setting will replace), tests, and comments. Everything else asks a format.ts helper.
+// in src fails the build. Allowed: format.ts (the one fallback-zone constant), tests, and comments. region.ts no
+// longer names a zone: its fallback IS format.ts's constant (#regst t8). Everything else asks a format.ts helper.
 const zoneOffenders = [];
-const ZONE_ALLOWED = new Set(["lib/format.ts", "lib/region.ts"]);
+const ZONE_ALLOWED = new Set(["lib/format.ts"]);
 const ZONE_PATTERN = /\+07:00|Asia\/Bangkok|\b7\s*\*\s*(60\s*\*\s*60|3600|3_600|3600_000)\b|\b25_?200_?000\b/;
 (function walk(dir) {
   for (const name of readdirSync(dir)) {
@@ -184,9 +184,35 @@ const ZONE_PATTERN = /\+07:00|Asia\/Bangkok|\b7\s*\*\s*(60\s*\*\s*60|3600|3_600|
     }
   }
 })(decodeURIComponent(root));
-check("no fixed Thai offset, Asia/Bangkok or seven-hour sum outside format.ts and region.ts", zoneOffenders, []);
+check("no fixed Thai offset, Asia/Bangkok or seven-hour sum outside format.ts", zoneOffenders, []);
 
 // process.exit is safe here: this script makes no network call, so the libuv crash in scripts/lib/exit.mjs cannot happen.
+// #regst t8: the setting is READ, not assumed. A shelter on another zone gets its own calendar day from every helper the
+// app now hands the zone to, and the fallback is the one constant.
+{
+  const { FALLBACK_REGION } = await import("../src/lib/region.ts");
+  const { SHELTER_TIME_ZONE, todayIso: today2 } = await import("../src/lib/format.ts");
+  const { parseDate, isoLocal } = await import("../src/lib/assistant/text.ts");
+  const { shelterTime, groupVisits } = await import("../src/lib/clinics/shelter-visits.ts");
+  const { isMorningIn } = await import("../worker/morning.mjs");
+  check("region fallback zone is the format.ts constant", FALLBACK_REGION.timeZone, SHELTER_TIME_ZONE);
+  // 2026-12-20 18:30 UTC: already the 21st in Bangkok and Sydney, still the 20th in London and New York.
+  const at = new Date("2026-12-20T18:30:00Z");
+  check("todayIso reads the zone it is given (Sydney)", today2(at, "Australia/Sydney"), "2026-12-21");
+  check("todayIso reads the zone it is given (New York)", today2(at, "America/New_York"), "2026-12-20");
+  check("the assistant's 'tomorrow' follows the shelter's zone", parseDate("see you tomorrow", at, "America/New_York"), "2026-12-21");
+  check("the assistant's 'tomorrow' in Bangkok", parseDate("see you tomorrow", at, "Asia/Bangkok"), "2026-12-22");
+  check("isoLocal takes the zone", isoLocal(at, "Europe/London"), "2026-12-20");
+  check("a visit's time of day is the shelter's clock", shelterTime("2026-12-20T18:30:00Z", "America/New_York"), "13:30");
+  const visit = { status: "scheduled", appointment_date: "2026-12-20T18:30:00Z" };
+  check("a visit falls on the shelter's day", groupVisits([visit], "2026-12-20", "America/New_York")[0].kind, "today");
+  check("a visit falls on the shelter's day (Sydney: it is the 21st there)", groupVisits([visit], "2026-12-20", "Australia/Sydney")[0].kind, "tomorrow");
+  check("the worker's morning: 02:07 UTC is nine in Bangkok", isMorningIn("Asia/Bangkok", Date.UTC(2026, 11, 22, 2, 7)), true);
+  check("the worker's morning: 02:07 UTC is not nine in London", isMorningIn("Europe/London", Date.UTC(2026, 11, 22, 2, 7)), false);
+  check("the worker's morning: 09:00 UTC is nine in London (winter)", isMorningIn("Europe/London", Date.UTC(2026, 11, 22, 9, 0)), true);
+  check("the worker's morning: 09:15 is past the tick", isMorningIn("Europe/London", Date.UTC(2026, 11, 22, 9, 15)), false);
+  check("the worker's morning: an unknown zone is never due", isMorningIn("Not/AZone", Date.UTC(2026, 11, 22, 9, 0)), false);
+}
 if (failed) {
   console.error(`\n${failed} check(s) failed.`);
   process.exit(1);
