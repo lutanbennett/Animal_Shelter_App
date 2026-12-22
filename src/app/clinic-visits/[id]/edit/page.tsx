@@ -39,7 +39,7 @@ export default async function EditClinicVisitPage(props: PageProps<"/clinic-visi
   const clinicsQuery = supabase
     .from("suppliers")
     .select(CLINIC_COLUMNS)
-    .eq("is_clinic", true)
+    .eq("is_vet", true)
     .or(visit.clinic_id ? `archived_at.is.null,id.eq.${visit.clinic_id}` : "archived_at.is.null")
     .order("name");
 

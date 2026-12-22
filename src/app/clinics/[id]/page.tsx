@@ -31,7 +31,7 @@ export default async function ClinicPage(props: PageProps<"/clinics/[id]">) {
     doctorsResult,
   ] =
     await Promise.all([
-      supabase.from("suppliers").select(CLINIC_COLUMNS).eq("is_clinic", true).eq("id", id).limit(1).returns<ClinicOrgRow[]>(),
+      supabase.from("suppliers").select(CLINIC_COLUMNS).eq("is_vet", true).eq("id", id).limit(1).returns<ClinicOrgRow[]>(),
       supabase
         .from("clinic_visits")
         .select(

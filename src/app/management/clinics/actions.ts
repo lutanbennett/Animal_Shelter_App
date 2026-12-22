@@ -47,7 +47,7 @@ function revalidateClinicPages(id?: string) {
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
-/** A clinic is a supplier row with is_clinic ticked (0564); the Thai name and notes are on its details row. */
+/** A clinic is a supplier row with is_vet ticked (0564); the Thai name and notes are on its details row. */
 async function writeDetails(supabase: Supabase, id: string, nameTh: string | null, notes: string | null) {
   // Merge the Thai into the row's own labels so any other language already there survives.
   const current = await supabase.from("supplier_clinic_details").select("labels").eq("supplier_id", id).maybeSingle<{ labels: Labels }>();
@@ -84,7 +84,7 @@ export async function createClinic(
     let wasSupplier = false;
     const inserted = await supabase
       .from("suppliers")
-      .insert({ name, is_clinic: true, is_vet: true, phone, address: place.address, map_url: place.map_url })
+      .insert({ name, is_vet: true, phone, address: place.address, map_url: place.map_url })
       .select("id")
       .returns<{ id: string }[]>();
     if (inserted.error) {
@@ -95,15 +95,15 @@ export async function createClinic(
       const escaped = name.replace(/[\\%_]/g, (c) => `\\${c}`);
       const holder = await supabase
         .from("suppliers")
-        .select("id, name, is_clinic, archived_at")
+        .select("id, name, is_vet, archived_at")
         .ilike("name", `%${escaped}%`)
         .limit(20)
-        .returns<{ id: string; name: string; is_clinic: boolean; archived_at: string | null }[]>();
+        .returns<{ id: string; name: string; is_vet: boolean; archived_at: string | null }[]>();
       const found = (holder.data ?? []).find((r) => r.name.trim().toLowerCase() === name.toLowerCase());
-      if (!found || found.is_clinic || found.archived_at) {
+      if (!found || found.is_vet || found.archived_at) {
         return refuse((await duplicateSupplierNameMessage(supabase, t, name, inserted.error)) ?? inserted.error.message);
       }
-      const flagged = await supabase.from("suppliers").update({ is_clinic: true }).eq("id", found.id);
+      const flagged = await supabase.from("suppliers").update({ is_vet: true }).eq("id", found.id);
       if (flagged.error) return refuse(flagged.error.message);
       id = found.id;
       wasSupplier = true;
@@ -135,7 +135,7 @@ export async function updateClinic(id: string, fields: ClinicFields, requestId: 
       .from("suppliers")
       .update({ name, phone: optional(fields.phone), address: place.address, map_url: place.map_url })
       .eq("id", id)
-      .eq("is_clinic", true)
+      .eq("is_vet", true)
       .select("id");
     if (error) return refuse((await duplicateSupplierNameMessage(supabase, t, name, error, id)) ?? error.message);
     if (!data?.length) return refuse(t.management.vets.errors.notFound);

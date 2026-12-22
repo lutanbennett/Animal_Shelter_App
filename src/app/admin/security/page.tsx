@@ -37,7 +37,7 @@ export default async function SecurityPage() {
       .eq("shelter_id", shelterId ?? noShelter),
     // Every role, for the pickers: live ones to choose, retired ones to name on a login still holding one.
     loadRoleOptions(admin, shelterId),
-    admin.from("suppliers").select("id, name").eq("is_clinic", true).eq("shelter_id", shelterId ?? noShelter).order("name"),
+    admin.from("suppliers").select("id, name").eq("is_vet", true).eq("shelter_id", shelterId ?? noShelter).order("name"),
     // Doctors with the clinics they work at: a doctor login's clinics are its
     // linked doctor's (0125).
     admin

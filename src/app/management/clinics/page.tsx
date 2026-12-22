@@ -13,7 +13,7 @@ export default async function ClinicsAdminPage() {
 
   const supabase = await createClient();
   const [clinicsResult, visitsResult, doctorsResult] = await Promise.all([
-    supabase.from("suppliers").select(CLINIC_COLUMNS).eq("is_clinic", true).order("name").returns<ClinicOrgRow[]>(),
+    supabase.from("suppliers").select(CLINIC_COLUMNS).eq("is_vet", true).order("name").returns<ClinicOrgRow[]>(),
     // One row per visit is cheap at shelter scale and avoids a view just
     // for the count that gates the delete button.
     supabase
