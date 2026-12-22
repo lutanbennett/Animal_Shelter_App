@@ -9,7 +9,7 @@
 |---|---|
 | Feature | alert-red-duration |
 | Backlog item | `docs/backlog.md` → #trxpy t5 |
-| Branch / worktree | `claude/<feature>` @ `C:\Development\Animal_Shelter_<feature>` |
+| Branch / worktree | `claude/alert-red-duration` @ `C:\Development\Animal_Shelter_alert-red-duration` (both removed after the merge) |
 | Dev server | `node scripts/worktree.mjs dev` → `http://localhost:<.port>` |
 | PR | pending: opened after this commit |
 | Tested by / date | Claude / 2026-12-21 |

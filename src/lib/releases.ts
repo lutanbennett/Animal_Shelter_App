@@ -76,19 +76,27 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
-  "The update form on the adoption pages, the one that needs no account, now lets an adopter send a short video (MP4 or MOV, up to 40 MB) as well as photos. Staff can play it on the news from the adoption pages screen before deciding what to do with it.",
-  "The page you get when you tap or scan an animal or enclosure tag now has an EN / ไทย language button at the top, so a visitor whose phone is in English can read it in Thai.",
-  "Attaching a payment slip to a bill now remembers the name on the slip for that supplier by itself, so the Remember tick is gone. A new Remembered names page, opened from Suppliers, lists every remembered name and lets a login with the Suppliers card forget a wrong one.",
-  "The Files page now shows who uploaded each file to anyone who can open it, instead of a dash.",
-  "Uploads not yet filed now shows who uploaded each item to anyone who can see the list, instead of a dash.",
-  "A date that is not on the calendar, such as 31 February or 29 February in a year that is not a leap year, is now refused wherever a date is typed in (weights, vaccinations, moves, hospital stays and more) instead of being quietly moved to March.",
-  { text: "A bill or medical document that arrives by email now keeps the words of the email as well. Open the card in the Bills inbox, or the document on the Medical emails page, and press \u201cWhat the email said\u201d to read it. An email with no attachment is kept too, under the emails that could not be filed. The text is only shown, never copied into anything. Emails that arrived before this update have none.", cards: ["bills", "medical_triage"] },
-  "The red \u201cyou\u2019re offline\u201d bar no longer flashes up when you move from one page to another. It still appears when the connection really fails.",
-  "A bill saved, a payment recorded, or a vaccination or blood test due date worked out between midnight and 7 am now takes today\u2019s date instead of yesterday\u2019s.",
 ];
 
 /** Newest first. */
 export const releases: Release[] = [
+  {
+    version: "0.59.2",
+    date: "2026-12-22",
+    title: "Adopter videos, Thai tag pages and remembered slip names",
+    major: false,
+    notes: [
+      "The update form on the adoption pages, the one that needs no account, now lets an adopter send a short video (MP4 or MOV, up to 40 MB) as well as photos. Staff can play it on the news from the adoption pages screen before deciding what to do with it.",
+      "The page you get when you tap or scan an animal or enclosure tag now has an EN / ไทย language button at the top, so a visitor whose phone is in English can read it in Thai.",
+      "Attaching a payment slip to a bill now remembers the name on the slip for that supplier by itself, so the Remember tick is gone. A new Remembered names page, opened from Suppliers, lists every remembered name and lets a login with the Suppliers card forget a wrong one.",
+      "The Files page now shows who uploaded each file to anyone who can open it, instead of a dash.",
+      "Uploads not yet filed now shows who uploaded each item to anyone who can see the list, instead of a dash.",
+      "A date that is not on the calendar, such as 31 February or 29 February in a year that is not a leap year, is now refused wherever a date is typed in (weights, vaccinations, moves, hospital stays and more) instead of being quietly moved to March.",
+      { text: "A bill or medical document that arrives by email now keeps the words of the email as well. Open the card in the Bills inbox, or the document on the Medical emails page, and press \u201cWhat the email said\u201d to read it. An email with no attachment is kept too, under the emails that could not be filed. The text is only shown, never copied into anything. Emails that arrived before this update have none.", cards: ["bills", "medical_triage"] },
+      "The red \u201cyou\u2019re offline\u201d bar no longer flashes up when you move from one page to another. It still appears when the connection really fails.",
+      "A bill saved, a payment recorded, or a vaccination or blood test due date worked out between midnight and 7 am now takes today\u2019s date instead of yesterday\u2019s.",
+    ],
+  },
   {
     version: "0.59.1",
     date: "2026-12-21",
