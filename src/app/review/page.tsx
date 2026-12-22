@@ -44,6 +44,7 @@ export default async function ReviewPage() {
           />
         ))}
       </div>
+      <WaitingTrendTile t={t} locale={locale} />
     </main>
   );
 }
