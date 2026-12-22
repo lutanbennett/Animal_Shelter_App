@@ -550,8 +550,26 @@
   {
    "id": "t7",
    "text": "Then the rest of the item: the worker engine prompts and label drafting, the /th/ prefix and Thai date locales, the editor panels (#intpl), #hrotx, and last the language and its dictionary",
+   "done": "2026-12-22"
+  },
+  {
+   "id": "t8",
+   "text": "Label drafting for a language other than Thai: the RPCs are Thai-named (propose_label_th; label_translations reads labels->th), so runLabelDrafts in worker/translations.mjs stays Thai until a migration makes them take a language (needs the schema slot). The engine side (prompts, script check) is already language-driven (t7a, 2026-12-22)",
    "state": "buildable",
-   "since": "2026-12-09"
+   "since": "2026-12-22"
+  },
+  {
+   "id": "t9",
+   "text": "The editor panels: about 36 forms hold a fixed Thai field (nameTh etc.) beside the English one; make each take one field per listed language, with matching actions (list: docs/two-language-assumptions.md, Forms with a Thai field). #intpl stays parked",
+   "state": "buildable",
+   "since": "2026-12-22"
+  },
+  {
+   "id": "t10",
+   "text": "Last: add the third language itself and its dictionary (only after t8 and t9)",
+   "state": "buildable",
+   "since": "2026-12-22",
+   "blockedBy": "mulng.t9"
   }
  ],
  "acctm": [
