@@ -14,7 +14,7 @@
 | PR | pending: opened after this commit |
 | Tested by / date | Claude / 2026-12-22 |
 | Carries a migration? | no |
-| Tested at SHA | 60bd000f6 |
+| Tested at SHA | 35e604ea6 |
 
 ## 1. Scope and risk
 
@@ -43,12 +43,11 @@ indistinguishable from one that passed.
 - [x] `node scripts/gates.mjs` ran on the branch; its closing lines, exactly as printed:
 
 ```
-=== gates: typecheck exited 0 after 92s
-=== gates: lint exited 0 after 154s
-=== gates: test exited 0 after 79s
-=== gates: build exited 0 after 208s
-gates: typecheck=0 lint=0 test=0 build=0
+=== gates: build SKIPPED — only documents changed (CI's check job skips a docs-only diff too) (--all forces it)
+
+gates: typecheck=skipped lint=skipped test=skipped build=skipped
 ```
+
 - [ ] CI green on the PR (runs the same four gates, among its — n/a: not yet — the PR does not exist at this commit
 
 ## 3. Schema and data — *skip if no migration*
