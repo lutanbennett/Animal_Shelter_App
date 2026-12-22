@@ -28,6 +28,10 @@ grant select on public.countries to authenticated, service_role;
 drop policy if exists countries_read on public.countries;
 create policy countries_read on public.countries for select to authenticated using (public.is_admin() or public.is_product_admin());
 
+drop policy if exists countries_write on public.countries;
+create policy countries_write on public.countries for all to authenticated using (public.is_product_admin()) with check (public.is_product_admin());
+grant insert, update on public.countries to authenticated;
+
 insert into public.countries (code, tax_name, tax_rate, currency_code, time_zone)
 select distinct on (country_code) country_code, tax_name, tax_rate, currency_code, time_zone
   from public.shelters order by country_code, created_at
