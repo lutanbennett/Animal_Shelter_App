@@ -7,7 +7,7 @@
 //
 // An engine is `{ id, model(env), available(env), translate(env, request) }`:
 //
-//   request  = { text, from: "en"|"th", to: "en"|"th", tier: "reviewed"|"machine" }
+//   request  = { text, from: a language in src/lib/i18n/locales.ts, to: likewise, tier: "reviewed"|"machine" }
 //   returns  = the translated string (cleaned, but not yet checked — see
 //              checkOutput, which the caller always applies).
 //
@@ -19,7 +19,10 @@
 
 import { linkTargets } from "../src/lib/site/links.ts";
 
+// The prompt names a language in English. A language added to src/lib/i18n/locales.ts needs one entry here;
+// an unlisted one falls back to its own code, so a prompt never says "undefined".
 const LANG_NAME = { en: "English", th: "Thai" };
+const langName = (code) => LANG_NAME[code] ?? code;
 
 export const PROMPTS = {
   reviewed:
@@ -29,12 +32,12 @@ export const PROMPTS = {
     "no preface, no notes, no quotation marks around it.",
   machine:
     "You translate internal veterinary and shelter staff notes into {to}. Translate literally and plainly. " +
-    "Keep drug names, doses, units, numbers and dates exactly as written (use the digits 0-9, never spelled-out or Thai numerals). " +
+    "Keep drug names, doses, units, numbers and dates exactly as written (use the digits 0-9, never spelled-out words or numerals of another script). " +
     "Do not interpret, summarise or add anything. Reply with the translation only: no preface, no notes, no quotation marks around it.",
 };
 
 export function systemPrompt(tier, to) {
-  return (PROMPTS[tier] ?? PROMPTS.machine).replaceAll("{to}", LANG_NAME[to]);
+  return (PROMPTS[tier] ?? PROMPTS.machine).replaceAll("{to}", langName(to));
 }
 
 // ---------------------------------------------------------------------------
@@ -147,6 +150,9 @@ export function pickEngine(env) {
 // ---------------------------------------------------------------------------
 
 const THAI = /[฀-๿]/g;
+// The script each non-Latin target is written in. A target not listed here is Latin-script (or unchecked): the
+// script test is skipped for it rather than guessed, and the rest of the checks still apply.
+const SCRIPT_OF = { th: THAI };
 const LATIN = /[A-Za-z]/g;
 const count = (s, re) => (s.match(re) ?? []).length;
 
@@ -179,9 +185,11 @@ export function checkOutput(source, out, { to, tier }) {
 
   const thai = count(out, THAI);
   const latin = count(out, LATIN);
-  if (to === "th" && count(source, LATIN) + count(source, THAI) >= 3) {
+  const targetScript = SCRIPT_OF[to];
+  if (targetScript && count(source, LATIN) + count(source, THAI) >= 3) {
     // A Thai sentence carrying an English drug name still has plenty of Thai.
-    if (thai === 0 || thai / (thai + latin) < 0.3) throw new OutputRejected("the output is not in Thai");
+    const inScript = count(out, targetScript);
+    if (inScript === 0 || inScript / (inScript + latin) < 0.3) throw new OutputRejected(`the output is not in ${langName(to)}`);
   }
   if (to === "en" && thai / Math.max(1, thai + latin) > 0.1) throw new OutputRejected("the output is not in English");
 
