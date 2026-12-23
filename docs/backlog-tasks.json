@@ -1085,11 +1085,9 @@
   },
   {
    "id": "t4",
-   "state": "decision",
    "by": "lutan",
-   "text": "Do NESTED project folders take a date of their own, or only the top one?",
-   "since": "2026-12-10",
-   "detail": "PARKED BY LUTAN, 2026-12-13, on his own reading of the design: 'I'll need to think about this as the design allows for multiple levels.' So this is NOT a question anyone should re-ask him - he has it and is thinking about it. The recommendation put to him was TOP ONLY, on the grounds that someone creating a sub-folder is asked a date question they may have no answer to. WHAT HE IS WEIGHING, in his own words: project_folders carries parent_folder_id and the design allows more than two levels, so 'the top one' is not as obvious as it sounds - a rescue inside a programme inside a category each have a different claim to a date. DO NOT OFFER TO MEASURE THE LIVE TREE - HE ANSWERED THAT ON 2026-12-13: 'At the moment the tree is flat but has the capability to go deep.' So a read would report 'flat' and settle nothing. THIS IS A QUESTION ABOUT THE CAPABILITY, NOT ABOUT TODAY'S DATA, which is exactly why it needs thinking about rather than measuring: the decision has to hold for a tree nobody has built yet, and the cost of getting it wrong is asking for a date in a place where nobody has one. An earlier version of this task suggested reading the nesting; that suggestion is withdrawn. The other half of this task - backfilling the three existing folders - was split out to t5 so it is not held up behind this."
+   "text": "ANSWERED BY LUTAN 2026-12-23: TOP ONLY. Nested project folders take NO date of their own - only the top-level project space is dated, and that date is blank but required (t3). This un-parks the question he was thinking about on 2026-12-13 ('I'll need to think about this as the design allows for multiple levels') and matches the recommendation put to him then. Nothing left to decide; the build follows t1 and t2.",
+   "done": "2026-12-23"
   }
  ],
  "bldat": [
