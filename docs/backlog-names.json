@@ -371,5 +371,6 @@
   "crshd": "Code review: Should fixes",
   "crcld": "Code review: Could fixes",
   "crwnt": "Code review: Won't for now",
-  "icnsr": "Search the home screen icons"
+  "icnsr": "Search the home screen icons",
+  "encdt": "Enclosure description not on Translations"
 }
