@@ -3342,10 +3342,10 @@
   },
   {
    "id": "t3",
-   "state": "buildable",
    "text": "A sidebar heading opens its hub; retire the 79-link accordion and the Operations and Management top links",
    "since": "2026-12-22",
-   "detail": "The accordion was a December answer to a problem the home page answers better, and it can only ever show a label - which is no help to the person who does not know the name. The hub page carries a sentence of description per entry, which is why browsing belongs there. Operations and Management stop existing as navigation ideas: they are audiences (field work versus office work), not subjects, and a shelter that names its roles whatever it likes cannot be expected to know which of the two its job lives in."
+   "detail": "The accordion was a December answer to a problem the home page answers better, and it can only ever show a label - which is no help to the person who does not know the name. The hub page carries a sentence of description per entry, which is why browsing belongs there. Operations and Management stop existing as navigation ideas: they are audiences (field work versus office work), not subjects, and a shelter that names its roles whatever it likes cannot be expected to know which of the two its job lives in.",
+   "done": "2026-12-23"
   },
   {
    "id": "t4",
@@ -3363,10 +3363,10 @@
   },
   {
    "id": "t6",
-   "state": "buildable",
    "text": "Residents opens the resident list with its subject tiles on that same page",
    "since": "2026-12-22",
-   "detail": "The sidebar already has a Residents link to the animal list, so a Residents subject would otherwise give two entries of the same name. They become one page, and the most-opened page in the app does not move a click further away."
+   "detail": "The sidebar already has a Residents link to the animal list, so a Residents subject would otherwise give two entries of the same name. They become one page, and the most-opened page in the app does not move a click further away.",
+   "done": "2026-12-23"
   },
   {
    "id": "t7",
@@ -3388,7 +3388,6 @@
    "state": "buildable",
    "text": "Rewrite the 184 manual references that name a menu location so they name the page instead",
    "since": "2026-12-22",
-   "blockedBy": "nvsix.t3",
    "detail": "85 say \"Management →\", 54 \"Settings →\", 22 \"Operations →\" and 23 in or under Settings. They break whatever we do, since Management stops existing as a navigation idea, and naming the page rather than the path is the same conclusion as the navigator's own rule. Expect a conflict-heavy file: src/lib/manual/en.ts is on the house list of files every stream touches."
   }
  ],
