@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { labelValuesFromForm, withLabelValues, type LabelValues } from "@/lib/i18n/labels";
 import {
   runWriteAction,
   type ActionRefusal,
@@ -61,7 +62,7 @@ export async function createImmunizationType(
     const { error } = await supabase.from("immunization_types").insert({
       name,
       // Optional: empty means Thai readers see the English (0166).
-      labels: ((formData.get("nameTh") as string | null)?.trim() || null) ? { name: { th: (formData.get("nameTh") as string).trim() } } : {},
+      labels: withLabelValues({}, "name", labelValuesFromForm(formData, "name")),
       is_mandatory: isMandatory,
       interval_months: interval.value,
       cost: cost.value,
@@ -79,7 +80,7 @@ export async function updateImmunizationType(
   requestId: string,
   fields: {
     name: string;
-    nameTh: string;
+    nameLabels: LabelValues;
     isMandatory: boolean;
     intervalMonths: number | null;
     /** Baht per dose, or null for "not priced yet" (0071). */
@@ -111,14 +112,13 @@ export async function updateImmunizationType(
     }
     // Merge the Thai key into labels so other languages' keys survive (0506's trigger copies it to _th).
     const { data: cur } = await supabase.from("immunization_types").select("labels").eq("id", id).maybeSingle<{ labels: Record<string, Record<string, string>> | null }>();
-    const { th: _oldTh, ...nameRest } = cur?.labels?.name ?? {};
     const { error } = await supabase
       .from("immunization_types")
       .update({
         // Only named when it changed: the trigger restamps the count whenever it is in the SET list.
         ...(fields.stockOnHand !== undefined ? { stock_on_hand: fields.stockOnHand } : {}),
         name: fields.name.trim(),
-        labels: { ...cur?.labels, name: { ...nameRest, ...((fields.nameTh.trim()) ? { th: fields.nameTh.trim() } : {}) } },
+        labels: withLabelValues(cur?.labels, "name", fields.nameLabels),
         is_mandatory: fields.isMandatory,
         interval_months: fields.intervalMonths,
         cost: cost.value,

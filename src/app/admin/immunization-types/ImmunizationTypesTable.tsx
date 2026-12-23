@@ -1,6 +1,8 @@
 "use client";
 
 import { ActionButton } from "@/components/ActionButton";
+import { labelValuesOf, labelDisplay, type LabelValues, type Labels } from "@/lib/i18n/labels";
+import { LabelInputs } from "@/components/LabelInputs";
 import { useConfirm } from "@/components/ConfirmProvider";
 import { Fragment, useState, useTransition } from "react";
 import { deleteImmunizationType, updateImmunizationType } from "./actions";
@@ -14,7 +16,7 @@ import { parseStockCount } from "@/lib/management/stock";
 export type ImmunizationTypeRow = {
   id: string;
   name: string;
-  labels: { name?: { th?: string } } | null;
+  labels: Labels;
   is_mandatory: boolean;
   interval_months: number | null;
   /** Baht for one dose (0071). Null means nobody has priced it yet. */
@@ -33,7 +35,7 @@ function ImmunizationTypeRowItem({
   const { t, locale } = useI18n();
   const confirm = useConfirm();
   const [name, setName] = useState(immunizationType.name);
-  const [nameTh, setNameTh] = useState(immunizationType.labels?.name?.th ?? "");
+  const [nameLabels, setNameLabels] = useState<LabelValues>(labelValuesOf(immunizationType.labels, "name"));
   const [isMandatory, setIsMandatory] = useState(immunizationType.is_mandatory);
   const [intervalMonths, setIntervalMonths] = useState(
     immunizationType.interval_months?.toString() ?? "",
@@ -81,7 +83,7 @@ function ImmunizationTypeRowItem({
       const result = await writeSave((requestId) =>
         updateImmunizationType(immunizationType.id, requestId, {
           name,
-          nameTh,
+          nameLabels,
           isMandatory,
           intervalMonths: parsedInterval,
           cost: parsedCost.value,
@@ -121,21 +123,14 @@ function ImmunizationTypeRowItem({
                 onChange={(e) => setName(e.target.value)}
                 className="w-40 rounded border border-border bg-background px-2 py-1 text-sm text-foreground outline-none focus:border-primary"
               />
-              <input
-                value={nameTh}
-                onChange={(e) => setNameTh(e.target.value)}
-                placeholder={t.translations.thaiName}
-                aria-label={t.translations.thaiName}
-                lang="th"
-                className="w-40 rounded border border-border bg-background px-2 py-1 text-sm text-foreground outline-none focus:border-primary"
-              />
+              <div className="flex flex-col gap-1"><LabelInputs bare column="name" label="Name" idPrefix="row" values={nameLabels} onChange={(l, v) => setNameLabels((p) => ({ ...p, [l]: v }))} className="w-48 rounded border border-border bg-background px-2 py-1 text-sm text-foreground outline-none focus:border-primary" /></div>
             </div>
           ) : (
             <div className="flex flex-col">
               <span className="text-foreground">{immunizationType.name}</span>
-              {immunizationType.labels?.name?.th && (
+              {labelDisplay(immunizationType.labels, "name") && (
                 <span lang="th" className="text-sm text-foreground">
-                  {immunizationType.labels?.name?.th}
+                  {labelDisplay(immunizationType.labels, "name")}
                 </span>
               )}
             </div>
@@ -239,7 +234,7 @@ function ImmunizationTypeRowItem({
                   onClick={() => {
                     setEditing(false);
                     setName(immunizationType.name);
-                    setNameTh(immunizationType.labels?.name?.th ?? "");
+                    setNameLabels(labelValuesOf(immunizationType.labels, "name"));
                     setIsMandatory(immunizationType.is_mandatory);
                     setIntervalMonths(
                       immunizationType.interval_months?.toString() ?? "",

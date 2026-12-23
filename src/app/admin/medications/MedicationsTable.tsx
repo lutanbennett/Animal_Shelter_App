@@ -1,6 +1,8 @@
 "use client";
 
 import { ActionButton } from "@/components/ActionButton";
+import { labelValuesOf, labelDisplay, type LabelValues, type Labels } from "@/lib/i18n/labels";
+import { LabelInputs } from "@/components/LabelInputs";
 import { StrengthFields } from "@/components/StrengthFields";
 import { useConfirm } from "@/components/ConfirmProvider";
 import { Fragment, useState, useTransition } from "react";
@@ -16,7 +18,7 @@ import { deleteMedication, mergeMedication, updateMedicationDefinition } from ".
 export type MedicationDefinitionRow = {
   id: string;
   name: string;
-  labels: { name?: { th?: string } } | null;
+  labels: Labels;
   dose_unit: string;
   strength_value: number | null;
   strength_unit: string | null;
@@ -42,7 +44,7 @@ function MedicationRowItem({
   const confirm = useConfirm();
   const m = t.management.medications;
   const [name, setName] = useState(medication.name);
-  const [nameTh, setNameTh] = useState(medication.labels?.name?.th ?? "");
+  const [nameLabels, setNameLabels] = useState<LabelValues>(labelValuesOf(medication.labels, "name"));
   const [doseUnit, setDoseUnit] = useState(medication.dose_unit);
   const [strengthValue, setStrengthValue] = useState(medication.strength_value == null ? "" : String(medication.strength_value));
   const [strengthUnit, setStrengthUnit] = useState(medication.strength_unit ?? "mg");
@@ -57,7 +59,7 @@ function MedicationRowItem({
 
   function reset() {
     setName(medication.name);
-    setNameTh(medication.labels?.name?.th ?? "");
+    setNameLabels(labelValuesOf(medication.labels, "name"));
     setDoseUnit(medication.dose_unit);
     setStrengthValue(medication.strength_value == null ? "" : String(medication.strength_value));
     setStrengthUnit(medication.strength_unit ?? "mg");
@@ -81,7 +83,7 @@ function MedicationRowItem({
     }
     setMessage(null);
     startTransition(async () => {
-      const result = await writeSave((requestId) => updateMedicationDefinition(medication.id, requestId, { name, nameTh, doseUnit, strengthValue, strengthUnit }));
+      const result = await writeSave((requestId) => updateMedicationDefinition(medication.id, requestId, { name, nameLabels, doseUnit, strengthValue, strengthUnit }));
       if (!result.ok) {
         setMessage({ type: "error", text: result.error });
         return;
@@ -128,22 +130,14 @@ function MedicationRowItem({
                 aria-label={m.table.name}
                 className={`${inputClass} min-w-48`}
               />
-              <input
-                value={nameTh}
-                onChange={(e) => setNameTh(e.target.value)}
-                placeholder={t.translations.thaiName}
-                aria-label={t.translations.thaiName}
-                title={t.translations.thaiNameOptionalHint}
-                lang="th"
-                className={`${inputClass} min-w-48`}
-              />
+              <div className="flex flex-col gap-1"><LabelInputs bare column="name" label="Name" idPrefix="row" values={nameLabels} onChange={(l, v) => setNameLabels((p) => ({ ...p, [l]: v }))} className="w-48 rounded border border-border bg-background px-2 py-1 text-sm text-foreground outline-none focus:border-primary" /></div>
             </div>
           ) : (
             <div className="flex flex-col">
               <span className="font-medium text-foreground">{medication.name}</span>
-              {medication.labels?.name?.th && (
+              {labelDisplay(medication.labels, "name") && (
                 <span lang="th" className="text-sm text-foreground">
-                  {medication.labels?.name?.th}
+                  {labelDisplay(medication.labels, "name")}
                 </span>
               )}
             </div>

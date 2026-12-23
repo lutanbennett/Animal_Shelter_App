@@ -1,6 +1,8 @@
 "use client";
 
 import { contactLine } from "@/lib/clinics/organisations";
+import { labelValuesOf, labelDisplay, type LabelValues } from "@/lib/i18n/labels";
+import { LabelInputs } from "@/components/LabelInputs";
 import { ActionButton } from "@/components/ActionButton";
 import { useConfirm } from "@/components/ConfirmProvider";
 import { Fragment, useState, useTransition } from "react";
@@ -41,7 +43,7 @@ function ClinicRowItem({ clinic, canManageDoctors = false }: { clinic: ClinicRow
   // One per action: a request id kept from an unknown save must never reach another action.
   const removeClinicCall = useWriteCall();
   const updateClinicCall = useWriteCall();
-  const [nameTh, setNameTh] = useState(labelIn(clinic.labels, "name", "th") ?? "");
+  const [nameLabels, setNameLabels] = useState<LabelValues>(labelValuesOf(clinic.labels, "name"));
   const [phone, setPhone] = useState(clinic.phone ?? "");
   const [address, setAddress] = useState(clinic.address ?? "");
   const [mapUrl, setMapUrl] = useState(clinic.map_url ?? "");
@@ -54,7 +56,7 @@ function ClinicRowItem({ clinic, canManageDoctors = false }: { clinic: ClinicRow
 
   function reset() {
     setName(clinic.name);
-    setNameTh(labelIn(clinic.labels, "name", "th") ?? "");
+    setNameLabels(labelValuesOf(clinic.labels, "name"));
     setPhone(clinic.phone ?? "");
     setAddress(clinic.address ?? "");
     setMapUrl(clinic.map_url ?? "");
@@ -64,7 +66,7 @@ function ClinicRowItem({ clinic, canManageDoctors = false }: { clinic: ClinicRow
   function handleSave() {
     setMessage(null);
     startTransition(async () => {
-      const result = await updateClinicCall((requestId) => updateClinic(clinic.id, { name, nameTh, phone, address, mapUrl, notes }, requestId));
+      const result = await updateClinicCall((requestId) => updateClinic(clinic.id, { name, nameLabels, phone, address, mapUrl, notes }, requestId));
       if (!result.ok) {
         setMessage({ type: "error", text: result.error });
         return;
@@ -94,15 +96,7 @@ function ClinicRowItem({ clinic, canManageDoctors = false }: { clinic: ClinicRow
                 onChange={(e) => setName(e.target.value)}
                 className={`${inputClass} min-w-40`}
               />
-              <input
-                value={nameTh}
-                onChange={(e) => setNameTh(e.target.value)}
-                placeholder={t.translations.thaiName}
-                aria-label={t.translations.thaiName}
-                title={t.translations.thaiNameOptionalHint}
-                lang="th"
-                className={`${inputClass} min-w-40`}
-              />
+              <LabelInputs bare column="name" label={t.common.name} idPrefix={`clinic-${clinic.id}`} values={nameLabels} onChange={(l, v) => setNameLabels((p) => ({ ...p, [l]: v }))} className={`${inputClass} min-w-40`} />
             </div>
           ) : (
             <div className="flex flex-col">
@@ -113,9 +107,9 @@ function ClinicRowItem({ clinic, canManageDoctors = false }: { clinic: ClinicRow
                 {clinic.name}
               </Link>
               {clinic.archived_at && <span className="text-xs text-muted">{t.management.vets.archived}</span>}
-              {labelIn(clinic.labels, "name", "th") && (
+              {labelDisplay(clinic.labels, "name") && (
                 <span lang="th" className="text-sm text-foreground">
-                  {labelIn(clinic.labels, "name", "th")}
+                  {labelDisplay(clinic.labels, "name")}
                 </span>
               )}
             </div>

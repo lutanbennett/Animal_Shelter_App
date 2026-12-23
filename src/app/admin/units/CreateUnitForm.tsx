@@ -1,6 +1,7 @@
 "use client";
 
 import { useWriteForm } from "@/lib/use-write-form";
+import { LabelInputs } from "@/components/LabelInputs";
 import { ACTION_ICONS } from "@/components/hub-icons";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { createUnit } from "./actions";
@@ -26,10 +27,7 @@ export function CreateUnitForm() {
         <span className="max-w-48 text-xs text-muted">{s.createForm.nameHint}</span>
       </div>
       <div className="flex flex-col gap-1">
-        <label htmlFor="unit-name-th" className="text-sm font-medium text-muted">
-          {t.translations.thaiName}
-        </label>
-        <input id="unit-name-th" name="nameTh" lang="th" className={`w-48 ${inputClass}`} />
+        <LabelInputs column="name" label={t.common.name} idPrefix="unit" className={`w-48 ${inputClass}`} />
         <span className="max-w-48 text-xs text-muted">{t.translations.thaiNameOptionalHint}</span>
       </div>
       <div className="flex flex-col gap-1">

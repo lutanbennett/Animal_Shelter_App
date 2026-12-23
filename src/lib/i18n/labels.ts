@@ -105,3 +105,8 @@ export function withLabelValues(labels: Labels, column: string, values: LabelVal
   }
   return next;
 }
+
+/** Every listed language's text for one column, joined for a read-only cell; empty when there is none. */
+export function labelDisplay(labels: Labels, column: string): string {
+  return labelLocales.map((l) => labelIn(labels, column, l)).filter(Boolean).join(" / ");
+}

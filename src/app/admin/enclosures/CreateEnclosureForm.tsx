@@ -1,6 +1,7 @@
 "use client";
 
 import { useWriteForm } from "@/lib/use-write-form";
+import { LabelInputs } from "@/components/LabelInputs";
 import { ACTION_ICONS } from "@/components/hub-icons";
 import { ActionButton } from "@/components/ActionButton";
 import { useI18n } from "@/lib/i18n/I18nProvider";
@@ -31,17 +32,7 @@ export function CreateEnclosureForm({ zones }: { zones: ZoneOption[] }) {
           className="w-48 rounded border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/40"
         />
       </div>
-      <div className="flex flex-col gap-1">
-        <label htmlFor="nameTh" className="text-sm font-medium text-muted">
-          {t.admin.enclosures.createForm.nameTh}
-        </label>
-        <input
-          id="nameTh"
-          name="nameTh"
-          lang="th"
-          className="w-48 rounded border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/40"
-        />
-      </div>
+      <LabelInputs column="name" label={t.common.name} idPrefix="new" />
       <div className="flex flex-col gap-1">
         <label htmlFor="zoneId" className="text-sm font-medium text-muted">
           {t.admin.enclosures.createForm.zone}

@@ -1,6 +1,8 @@
 "use client";
 
 import { ActionButton } from "@/components/ActionButton";
+import { LabelInputs } from "@/components/LabelInputs";
+import { labelDisplay, labelValuesOf, type LabelValues, type Labels } from "@/lib/i18n/labels";
 import { useConfirm } from "@/components/ConfirmProvider";
 import { Fragment, useState, useTransition } from "react";
 import { deleteEnclosure, moveEnclosure, sortEnclosuresByName, updateEnclosure } from "./actions";
@@ -17,7 +19,7 @@ export type EnclosureRow = {
   id: string;
   name: string;
   description: string | null;
-  labels: { name?: { th?: string }; description?: { th?: string } } | null;
+  labels: Labels;
   capacity: number | null;
   notes: string | null;
   zone_id: string;
@@ -85,9 +87,9 @@ function EnclosureRowItem({
   const isSystem = enclosure.zones?.name === "Lifecycle";
 
   const [name, setName] = useState(enclosure.name);
-  const [nameTh, setNameTh] = useState(enclosure.labels?.name?.th ?? "");
+  const [nameLabels, setNameLabels] = useState<LabelValues>(labelValuesOf(enclosure.labels, "name"));
   const [description, setDescription] = useState(enclosure.description ?? "");
-  const [descriptionTh, setDescriptionTh] = useState(enclosure.labels?.description?.th ?? "");
+  const [descriptionLabels, setDescriptionLabels] = useState<LabelValues>(labelValuesOf(enclosure.labels, "description"));
   const [zoneId, setZoneId] = useState(enclosure.zone_id);
   const [capacity, setCapacity] = useState(
     enclosure.capacity?.toString() ?? "",
@@ -120,12 +122,12 @@ function EnclosureRowItem({
       const result = await writeSave((requestId) =>
         updateEnclosure(enclosure.id, requestId, {
           name,
-          nameTh: nameTh || null,
+          nameLabels,
           zoneId,
           capacity: parsedCapacity,
           notes: notes || null,
           description: description || null,
-          descriptionTh: descriptionTh || null,
+          descriptionLabels,
         }),
       );
       if (!result.ok) {
@@ -191,26 +193,14 @@ function EnclosureRowItem({
         </td>
         <td className="px-4 py-2">
           {editing ? (
-            <input
-              value={nameTh}
-              lang="th"
-              onChange={(e) => setNameTh(e.target.value)}
-              className="w-40 rounded border border-border bg-background px-2 py-1 text-sm text-foreground outline-none focus:border-primary"
-            />
+            <LabelInputs bare column="name" label={t.admin.enclosures.table.name} idPrefix={`enc-${enclosure.id}`} values={nameLabels} onChange={(l, v) => setNameLabels((p) => ({ ...p, [l]: v }))} className="w-40 rounded border border-border bg-background px-2 py-1 text-sm text-foreground outline-none focus:border-primary" />
           ) : (
-            <span className="text-foreground">{enclosure.labels?.name?.th ?? t.common.dash}</span>
+            <span className="text-foreground">{labelDisplay(enclosure.labels, "name") || t.common.dash}</span>
           )}
           {editing ? (
-            <input
-              value={descriptionTh}
-              lang="th"
-              onChange={(e) => setDescriptionTh(e.target.value)}
-              aria-label={t.admin.enclosures.table.descriptionTh}
-              placeholder={t.admin.enclosures.table.descriptionTh}
-              className="mt-1 w-40 rounded border border-border bg-background px-2 py-1 text-sm text-foreground outline-none focus:border-primary"
-            />
+            <LabelInputs bare column="description" label={t.admin.enclosures.table.description} idPrefix={`enc-${enclosure.id}`} values={descriptionLabels} onChange={(l, v) => setDescriptionLabels((p) => ({ ...p, [l]: v }))} className="mt-1 w-40 rounded border border-border bg-background px-2 py-1 text-sm text-foreground outline-none focus:border-primary" />
           ) : (
-            enclosure.labels?.description?.th && <span className="block text-xs text-muted">{enclosure.labels.description.th}</span>
+            labelDisplay(enclosure.labels, "description") && <span className="block text-xs text-muted">{labelDisplay(enclosure.labels, "description")}</span>
           )}
         </td>
         <td className="px-4 py-2">
@@ -289,12 +279,12 @@ function EnclosureRowItem({
                     onClick={() => {
                       setEditing(false);
                       setName(enclosure.name);
-                      setNameTh(enclosure.labels?.name?.th ?? "");
+                      setNameLabels(labelValuesOf(enclosure.labels, "name"));
                       setZoneId(enclosure.zone_id);
                       setCapacity(enclosure.capacity?.toString() ?? "");
                       setNotes(enclosure.notes ?? "");
                       setDescription(enclosure.description ?? "");
-                      setDescriptionTh(enclosure.labels?.description?.th ?? "");
+                      setDescriptionLabels(labelValuesOf(enclosure.labels, "description"));
                     }}
                   >
                     {t.common.cancel}

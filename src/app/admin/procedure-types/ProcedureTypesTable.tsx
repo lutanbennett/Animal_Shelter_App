@@ -1,6 +1,8 @@
 "use client";
 
 import { ActionButton } from "@/components/ActionButton";
+import { labelValuesOf, labelDisplay, type LabelValues, type Labels } from "@/lib/i18n/labels";
+import { LabelInputs } from "@/components/LabelInputs";
 import { useConfirm } from "@/components/ConfirmProvider";
 import { Fragment, useState, useTransition } from "react";
 import { useI18n } from "@/lib/i18n/I18nProvider";
@@ -16,7 +18,7 @@ import {
 export type ProcedureTypeRow = {
   id: string;
   name: string;
-  labels: { name?: { th?: string } } | null;
+  labels: Labels;
   /** Every procedure logged with it — any at all blocks delete. */
   procedure_count: number;
 };
@@ -35,7 +37,7 @@ function ProcedureTypeRowItem({
   const confirm = useConfirm();
   const p = t.admin.procedureTypes;
   const [name, setName] = useState(procedureType.name);
-  const [nameTh, setNameTh] = useState(procedureType.labels?.name?.th ?? "");
+  const [nameLabels, setNameLabels] = useState<LabelValues>(labelValuesOf(procedureType.labels, "name"));
   const [mode, setMode] = useState<"view" | "edit" | "merge">("view");
   const [mergeInto, setMergeInto] = useState("");
   const [message, setMessage] = useState<
@@ -49,7 +51,7 @@ function ProcedureTypeRowItem({
 
   function reset() {
     setName(procedureType.name);
-    setNameTh(procedureType.labels?.name?.th ?? "");
+    setNameLabels(labelValuesOf(procedureType.labels, "name"));
     setMergeInto("");
     setMode("view");
   }
@@ -57,7 +59,7 @@ function ProcedureTypeRowItem({
   function handleSave() {
     setMessage(null);
     startTransition(async () => {
-      const result = await writeSave((requestId) => updateProcedureType(procedureType.id, requestId, { name, nameTh }));
+      const result = await writeSave((requestId) => updateProcedureType(procedureType.id, requestId, { name, nameLabels }));
       if (!result.ok) {
         setMessage({ type: "error", text: result.error });
         return;
@@ -112,23 +114,16 @@ function ProcedureTypeRowItem({
                 onChange={(e) => setName(e.target.value)}
                 className={`${inputClass} min-w-48`}
               />
-              <input
-                value={nameTh}
-                onChange={(e) => setNameTh(e.target.value)}
-                placeholder={t.translations.thaiName}
-                aria-label={t.translations.thaiName}
-                lang="th"
-                className={`${inputClass} min-w-48`}
-              />
+              <div className="flex flex-col gap-1"><LabelInputs bare column="name" label="Name" idPrefix="row" values={nameLabels} onChange={(l, v) => setNameLabels((p) => ({ ...p, [l]: v }))} className="w-48 rounded border border-border bg-background px-2 py-1 text-sm text-foreground outline-none focus:border-primary" /></div>
             </div>
           ) : (
             <div className="flex flex-col">
               <span className="font-medium text-foreground">
                 {procedureType.name}
               </span>
-              {procedureType.labels?.name?.th && (
+              {labelDisplay(procedureType.labels, "name") && (
                 <span lang="th" className="text-sm text-foreground">
-                  {procedureType.labels?.name?.th}
+                  {labelDisplay(procedureType.labels, "name")}
                 </span>
               )}
             </div>
