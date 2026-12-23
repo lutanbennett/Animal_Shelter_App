@@ -3685,8 +3685,6 @@ const th: Dictionary = {
       createForm: {
         name: "ชื่อ",
         nameTh: "ชื่อภาษาไทย",
-        description: "คำอธิบาย",
-        descriptionTh: "คำอธิบาย (ภาษาไทย)",
         zone: "โซน",
         selectZone: "เลือกโซน",
         capacity: "ความจุ",
@@ -3696,6 +3694,8 @@ const th: Dictionary = {
       table: {
         name: "ชื่อ",
         nameTh: "ชื่อภาษาไทย",
+        description: "คำอธิบาย",
+        descriptionTh: "คำอธิบาย (ภาษาไทย)",
         zone: "โซน",
         capacity: "ความจุ",
         notes: "หมายเหตุ",
