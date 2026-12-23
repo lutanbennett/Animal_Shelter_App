@@ -12,7 +12,8 @@ const SYSTEM_ZONE = "Lifecycle";
  * Kennel tag artwork for the reader's own shelter (#qr3dp, #noscr). Reading the enclosures is the whole permission:
  * the same tag links are already copyable from /enclosures. The shelter comes from the per-shelter policies.
  */
-export default async function KennelTagsPage() {
+export default async function KennelTagsPage({ searchParams }: { searchParams: Promise<{ zone?: string }> }) {
+  const { zone } = await searchParams;
   const { supabase, perms } = await requirePermission("facility.enclosures", "read");
   const { t } = await getT();
   const [{ data, error }, tagOrigin] = await Promise.all([
@@ -22,7 +23,11 @@ export default async function KennelTagsPage() {
       .returns<{ name: string; short_code: string; zones: { name: string } | null }[]>(),
     getTagOrigin(),
   ]);
-  const enclosures = (data ?? []).filter((e) => e.zones?.name !== SYSTEM_ZONE).map(({ name, short_code }) => ({ name, short_code }));
+  const physical = (data ?? []).filter((e) => e.zones?.name !== SYSTEM_ZONE);
+  const zoneNames = [...new Set(physical.map((e) => e.zones?.name).filter((n): n is string => !!n))].sort();
+  // One download is one zone, so a whole run of frames is one colour (#encsn t5). An unknown ?zone= reads as all zones.
+  const chosen = zone && zoneNames.includes(zone) ? zone : null;
+  const enclosures = physical.filter((e) => !chosen || e.zones?.name === chosen).map(({ name, short_code }) => ({ name, short_code }));
 
   return (
     <main className="flex flex-1 flex-col gap-4 p-6">
@@ -37,6 +42,22 @@ export default async function KennelTagsPage() {
           {t.playingCards.title}
         </Link>
       )}
+      <form method="get" className="flex flex-wrap items-end gap-3">
+        <label className="flex flex-col gap-1 text-sm">
+          {t.enclosures.tagsZone}
+          <select name="zone" defaultValue={chosen ?? ""} className="min-h-11 rounded border border-border bg-background px-2 text-sm">
+            <option value="">{t.enclosures.tagsAllZones}</option>
+            {zoneNames.map((n) => (
+              <option key={n} value={n}>
+                {n}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button type="submit" className="min-h-11 rounded border border-border px-4 py-2 text-sm font-medium">
+          {t.enclosures.tagsShowZone}
+        </button>
+      </form>
       {error ? (
         <p className="text-sm text-danger">
           {t.enclosures.couldntLoadEnclosures}: {error.message}
@@ -48,7 +69,7 @@ export default async function KennelTagsPage() {
           <p className="text-sm">
             {t.enclosures.tagsCount} {enclosures.length}
           </p>
-          <TagPress enclosures={enclosures} tagOrigin={tagOrigin} />
+          <TagPress enclosures={enclosures} tagOrigin={tagOrigin} zoneName={chosen} />
         </>
       )}
     </main>

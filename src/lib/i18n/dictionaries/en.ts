@@ -3842,6 +3842,8 @@ const en = {
       table: {
         name: "Name",
         nameTh: "Thai name",
+        description: "Description",
+        descriptionTh: "Description (Thai)",
         zone: "Zone",
         capacity: "Capacity",
         notes: "Notes",
@@ -9409,6 +9411,9 @@ const en = {
     tagsIntro: "QR tag artwork for every enclosure, to print or to give to whoever makes your plates. The sheet has every tag on one page. The zip adds one file per tag, a spreadsheet and a numbered list of the links.",
     tagsVisitor: "What a visitor sees: anyone who scans a tag or taps a card, signed in or not, sees the animal's public profile, or who lives in the enclosure, and no more. Staff get a link on that page that signs them in and opens the full record. The address is short and belongs to the product, so it never changes if your shelter changes its own website address.",
     tagsCount: "Enclosures to tag:",
+    tagsZone: "Zone",
+    tagsAllZones: "All zones",
+    tagsShowZone: "Show",
     tagsNone: "There are no enclosures yet, so there are no tags to make.",
     tagsDownloadSheet: "Download sheet",
     tagsDownloadAll: "Download everything (zip)",

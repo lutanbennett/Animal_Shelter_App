@@ -18,8 +18,8 @@
   "src/app/admin/diets/page.tsx": 3,
   "src/app/admin/diets/recipe-actions.ts": 4,
   "src/app/admin/enclosures/CreateEnclosureForm.tsx": 5,
-  "src/app/admin/enclosures/EnclosuresTable.tsx": 9,
-  "src/app/admin/enclosures/actions.ts": 5,
+  "src/app/admin/enclosures/EnclosuresTable.tsx": 18,
+  "src/app/admin/enclosures/actions.ts": 9,
   "src/app/admin/facility-map/MapEditor.tsx": 24,
   "src/app/admin/facility-map/actions.ts": 17,
   "src/app/admin/facility-map/page.tsx": 2,
@@ -79,6 +79,7 @@
   "src/app/contacts/[id]/page.tsx": 1,
   "src/app/diets/resident.ts": 3,
   "src/app/e/[id]/page.tsx": 4,
+  "src/app/enclosures/EnclosureGrid.tsx": 1,
   "src/app/enclosures/[id]/EnclosureHub.tsx": 3,
   "src/app/enclosures/playing-cards/CardFace.tsx": 9,
   "src/app/enclosures/playing-cards/SheetBuilder.tsx": 6,
@@ -253,7 +254,6 @@
   "src/lib/tags/playing-card.ts": 8,
   "src/lib/translations/labels.ts": 3,
   "worker/origin.mjs": 2,
-  "worker/translate-engines.mjs": 2,
-  "worker/translations.mjs": 2
+  "worker/translate-engines.mjs": 2
  }
 }

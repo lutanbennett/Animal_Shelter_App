@@ -16,7 +16,8 @@ type ZoneOption = { id: string; name: string; sort_order: number | null };
 export type EnclosureRow = {
   id: string;
   name: string;
-  labels: { name?: { th?: string } } | null;
+  description: string | null;
+  labels: { name?: { th?: string }; description?: { th?: string } } | null;
   capacity: number | null;
   notes: string | null;
   zone_id: string;
@@ -85,6 +86,8 @@ function EnclosureRowItem({
 
   const [name, setName] = useState(enclosure.name);
   const [nameTh, setNameTh] = useState(enclosure.labels?.name?.th ?? "");
+  const [description, setDescription] = useState(enclosure.description ?? "");
+  const [descriptionTh, setDescriptionTh] = useState(enclosure.labels?.description?.th ?? "");
   const [zoneId, setZoneId] = useState(enclosure.zone_id);
   const [capacity, setCapacity] = useState(
     enclosure.capacity?.toString() ?? "",
@@ -121,6 +124,8 @@ function EnclosureRowItem({
           zoneId,
           capacity: parsedCapacity,
           notes: notes || null,
+          description: description || null,
+          descriptionTh: descriptionTh || null,
         }),
       );
       if (!result.ok) {
@@ -172,6 +177,17 @@ function EnclosureRowItem({
               )}
             </span>
           )}
+          {editing ? (
+            <input
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              aria-label={t.admin.enclosures.table.description}
+              placeholder={t.admin.enclosures.table.description}
+              className="mt-1 w-40 rounded border border-border bg-background px-2 py-1 text-sm text-foreground outline-none focus:border-primary"
+            />
+          ) : (
+            enclosure.description && <span className="block text-xs text-muted">{enclosure.description}</span>
+          )}
         </td>
         <td className="px-4 py-2">
           {editing ? (
@@ -183,6 +199,18 @@ function EnclosureRowItem({
             />
           ) : (
             <span className="text-foreground">{enclosure.labels?.name?.th ?? t.common.dash}</span>
+          )}
+          {editing ? (
+            <input
+              value={descriptionTh}
+              lang="th"
+              onChange={(e) => setDescriptionTh(e.target.value)}
+              aria-label={t.admin.enclosures.table.descriptionTh}
+              placeholder={t.admin.enclosures.table.descriptionTh}
+              className="mt-1 w-40 rounded border border-border bg-background px-2 py-1 text-sm text-foreground outline-none focus:border-primary"
+            />
+          ) : (
+            enclosure.labels?.description?.th && <span className="block text-xs text-muted">{enclosure.labels.description.th}</span>
           )}
         </td>
         <td className="px-4 py-2">
@@ -265,6 +293,8 @@ function EnclosureRowItem({
                       setZoneId(enclosure.zone_id);
                       setCapacity(enclosure.capacity?.toString() ?? "");
                       setNotes(enclosure.notes ?? "");
+                      setDescription(enclosure.description ?? "");
+                      setDescriptionTh(enclosure.labels?.description?.th ?? "");
                     }}
                   >
                     {t.common.cancel}
