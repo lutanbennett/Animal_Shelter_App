@@ -137,7 +137,7 @@ comment on function propose_label(text, text, text, text, text) is
 revoke all on function propose_label(text, text, text, text, text) from public, anon;
 grant execute on function propose_label(text, text, text, text, text) to authenticated, service_role;
 
--- Thai wrappers.
+-- Thai wrappers: security invoker, so they hold no access of their own; the card check is in the functions they call.
 create or replace function public.label_translations()
 returns table (
   table_name text, row_id text, column_name text, th_column text, label_group text, optional boolean,
@@ -146,17 +146,20 @@ returns table (
 )
 language sql
 stable
-security definer
+security invoker
 set search_path = public
 as $$ select * from public.label_translations_for('th') $$;
 
 create or replace function propose_label_th(p_table text, p_row_id text, p_column text, p_text text)
 returns boolean
 language sql
-security definer
+security invoker
 set search_path = public
 as $$ select public.propose_label('th', p_table, p_row_id, p_column, p_text) $$;
 revoke all on function label_translations() from public, anon;
 grant execute on function label_translations() to authenticated, service_role;
 revoke all on function propose_label_th(text, text, text, text) from public, anon;
 grant execute on function propose_label_th(text, text, text, text) to authenticated, service_role;
+
+-- Owners (tenancy catalogue rule 2): propose_label_th is owned by rls_definer, so its language form is too; label_translations_for stays postgres like label_translations (it reads auth.users; allow-listed in tenancy-catalogue).
+alter function public.propose_label(text, text, text, text, text) owner to rls_definer;

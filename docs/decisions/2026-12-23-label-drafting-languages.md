@@ -13,3 +13,4 @@
   pages; `propose_label_th()` by the translations action. Drop each wrapper in the migration that moves its last caller (t9). The worker no longer calls either.
 - Proof: `supabase/harness/mulng_t8_languages_harness.sql` (a second language drafts and reads, Thai unaffected, `en` refused);
   `lblsh_labels_harness.sql` still shows no foreign rows (the `site_content` figure is its known id-repeat artefact).
+- Owners: `propose_label` is owned by rls_definer like `propose_label_th`; `label_translations_for` stays postgres like `label_translations` (reads auth.users), allow-listed in the tenancy catalogue. The Thai wrappers are security invoker, so they hold no access of their own.
