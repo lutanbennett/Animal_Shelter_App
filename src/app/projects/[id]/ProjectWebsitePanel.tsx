@@ -26,6 +26,7 @@ type Props = {
 
 /** One panel: what is done and what is outstanding before the project is visible on the public site. */
 export function ProjectWebsitePanel(p: Props) {
+  const { canApprovePhotos, canApproveText, canPublish } = p;
   const { t } = useI18n();
   const w = t.projects.website;
   const router = useRouter();
@@ -67,7 +68,7 @@ export function ProjectWebsitePanel(p: Props) {
           photosDone,
           photosDone ? w.photosDone : w.photosWaiting(p.waitingPhotoIds.length),
           !photosDone ? (
-            p.canApprovePhotos ? (
+            canApprovePhotos ? (
               <button type="button" disabled={pending} className={btn} onClick={() => run((id) => approveProjectPhotos(p.waitingPhotoIds, id))}>{w.approvePhotos}</button>
             ) : <span className="text-sm text-muted">{w.needsApprover}</span>
           ) : undefined,
@@ -75,12 +76,12 @@ export function ProjectWebsitePanel(p: Props) {
         {row(
           wordsDone,
           wordsDone ? w.wordsDone : p.textState === "private_only" ? w.wordsPrivate : w.wordsWaiting,
-          !wordsDone ? (p.canApproveText ? <TextApprovalButtons kind="project" id={p.folderId} state={p.textState} /> : <span className="text-sm text-muted">{w.needsApprover}</span>) : undefined,
+          !wordsDone ? (canApproveText ? <TextApprovalButtons kind="project" id={p.folderId} state={p.textState} /> : <span className="text-sm text-muted">{w.needsApprover}</span>) : undefined,
         )}
         {row(
           p.published,
           p.published ? w.published : w.notPublished,
-          p.canPublish ? (
+          canPublish ? (
             <button type="button" disabled={pending} className={btn} onClick={() => run((id) => setProjectFolderPublic(p.folderId, !p.published, id))}>
               {p.published ? w.unpublish : w.publish}
             </button>
