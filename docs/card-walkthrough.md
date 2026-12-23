@@ -281,7 +281,7 @@ Result: pending
 
 0. Sign in with `--cards diet_settings`. The home screen shows the **Set up diets** tile (or the tile of a card that includes it).
 1. Open `/admin/diets`: it loads.
-2. **Do:** Settings → Diets: the recipe book, ingredients and their measures; add, change and delete. Use a disposable record named `walk-diet_settings`. **Read-back:** an ingredient's Save on /admin/diets/ingredients/<id> reads "Saved." and the note was read back from the database (driven in the browser). Adding, changing and deleting an ingredient, a diet, a recipe line and a measure all ran as this card alone in a rollback test; where each shows on screen afterwards was not driven. No Stock link is drawn for this card alone (2026-11-09, #1408).
+2. **Do:** the Diets page: the recipe book, ingredients and their measures; add, change and delete. Use a disposable record named `walk-diet_settings`. **Read-back:** an ingredient's Save on /admin/diets/ingredients/<id> reads "Saved." and the note was read back from the database (driven in the browser). Adding, changing and deleting an ingredient, a diet, a recipe line and a measure all ran as this card alone in a rollback test; where each shows on screen afterwards was not driven. No Stock link is drawn for this card alone (2026-11-09, #1408).
 3. **Refused:** open `/operations/medication-list` (the page of **Administer Medication**, which this login does not hold). Expect a refusal or redirect, not the page.
 
 Result: pending
@@ -358,7 +358,7 @@ Result: pending
 
 0. Sign in with `--cards sign_in_settings`. The home screen shows the **Sign-in buttons** tile (or the tile of a card that includes it).
 1. Open `/admin/sign-in-buttons`: it loads.
-2. **TODO:** Settings → Sign-in buttons: which buttons this shelter's login page shows (Google, Microsoft or both). Do it on a disposable record named `walk-sign_in_settings`. Question: where should this write show afterwards (which page, which row)?
+2. **TODO:** the Sign-in buttons page: which buttons this shelter's login page shows (Google, Microsoft or both). Do it on a disposable record named `walk-sign_in_settings`. Question: where should this write show afterwards (which page, which row)?
 3. **Refused:** open `/operations/medication-list` (the page of **Administer Medication**, which this login does not hold). Expect a refusal or redirect, not the page.
 
 Result: pending

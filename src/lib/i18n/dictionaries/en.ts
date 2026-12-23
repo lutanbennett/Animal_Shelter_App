@@ -841,7 +841,7 @@ const en = {
     },
     /**
      * /friends/join's starter text, shown until an admin saves a body of
-     * their own on Management → Website (which also offers it to edit).
+     * their own on the Website page (which also offers it to edit).
      * From the Shelter Friends item's own description (docs/backlog.md);
      * no promises only the Director can make — fees, terms, how long a
      * profile stays up.
@@ -863,7 +863,7 @@ const en = {
     },
     /**
      * /adopt/international's starter text, shown until an admin saves a body
-     * of their own on Management → Website (which also offers it to edit).
+     * of their own on the Website page (which also offers it to edit).
      * Generic on purpose (docs/decisions.md, 2026-09-27): what an adoption
      * from abroad involves, in outline and our own words — no fees,
      * timelines, countries served, partner names or licence claims, which
@@ -1212,8 +1212,8 @@ const en = {
         wordingSaved: "Your wording",
         revert: "Back to the app’s wording",
         revertConfirm: "Go back to the app’s own wording for this line? Your saved words for it are removed.",
-        thaiFallsBack: "No Thai has been approved for this line, so Thai visitors are shown the English. The Thai is drafted for you and approved on Management → Translations.",
-        thaiFromQueue: "The Thai is not typed here. It is drafted when the English changes and goes live when a person approves it on Management → Translations.",
+        thaiFallsBack: "No Thai has been approved for this line, so Thai visitors are shown the English. The Thai is drafted for you and approved on the Translations page.",
+        thaiFromQueue: "The Thai is not typed here. It is drafted when the English changes and goes live when a person approves it on the Translations page.",
         unsavedLine: "Not saved yet",
         photoBoxHome: "Picture box: the top of the Home page",
         photoBoxFeature: (name: string) => `Picture box: the top of the ${name} page`,
@@ -1268,7 +1268,7 @@ const en = {
           questionTh: "Question (Thai)",
           answerEn: "Answer (English)",
           answerTh: "Answer (Thai)",
-          thaiMissing: "The Thai is not typed here: it is drafted and approved on Management → Translations. Until a line has an approved Thai, the Thai page shows the English.",
+          thaiMissing: "The Thai is not typed here: it is drafted and approved on the Translations page. Until a line has an approved Thai, the Thai page shows the English.",
           source: "Where this answer comes from (not shown to visitors)",
           up: "Move up",
           down: "Move down",
@@ -1482,7 +1482,7 @@ const en = {
       siteSet: "Saved. The website changes within a minute.",
       signInAllTitle: "Sign-in buttons",
       signInAllAction: "Show every sign-in button",
-      signInAllHelp: "If this shelter has hidden the button its own people use and cannot get back in to change it, this puts every sign-in button back on its login page. The shelter can choose again afterwards on Settings → Sign-in buttons.",
+      signInAllHelp: "If this shelter has hidden the button its own people use and cannot get back in to change it, this puts every sign-in button back on its login page. The shelter can choose again afterwards on the Sign-in buttons page.",
       signInAllSet: "Saved. This shelter's login page shows every sign-in button again.",
       siteFloorWins: (floor: string) => `This deployment is set to "${floor}", which is more closed than this shelter, so visitors still see it as ${floor} until that setting is raised. Raising it is a change to the deployment's configuration (wrangler.jsonc) plus a production deploy, so this console cannot do it. Before it is raised, make sure every shelter that must stay hidden is set to locked here.`,
       siteHelp: "Under construction (Lock): visitors see the under-construction page, and staff who are signed in can still look. Open to visitors (Open): everyone sees the website. Switched off: nobody sees it, signed in or not.",
@@ -2144,7 +2144,7 @@ const en = {
       refusedOwn: "You signed in with a button you are trying to hide. Keep it ticked, or you could not get back in to change this.",
     },
     /**
-     * Settings → Who does what: every activity × every live role, view only (who-does-what-view).
+     * the Who does what page: every activity × every live role, view only (who-does-what-view).
      * Activity names are the people-facing half of the catalogue (src/lib/permissions/catalogue.ts keeps
      * the keys, §4 rule 6 keeps the words here). `fixed` is FIXED_FOR_NOW's reasons, one per entry id.
      */
@@ -2368,7 +2368,7 @@ const en = {
           reel_add: "Add a reel, change its words and the residents in it, and record where and when it was posted. It cannot archive a reel or take a post record off. Reels are never on the website.",
           reel_view: "Browse the shelter's reels and see where each was posted, without changing anything.",
           my_tasks: "See and tick off the recurring tasks assigned to this person, with how many are due today or overdue. It does not show anyone else's tasks or let the role set tasks up.",
-          who_does_what: "See which cards each role holds on Settings → Who does what. It is read only: changing a role's cards stays with Admin.",
+          who_does_what: "See which cards each role holds on the Who does what page. It is read only: changing a role's cards stays with Admin.",
         },
       },
       title: "Who does what",
@@ -2390,7 +2390,7 @@ const en = {
         nameTh: "Role name in Thai (optional)",
         keyIs: `It will be saved as "{key}". That short name cannot be changed later.`,
         keyNeedsLatin: "Type the name with English letters or numbers too, so it can be given a short name.",
-        noCards: "A new role has no cards, so it can do nothing yet. Give it cards below, then give the role to people on Settings → Security.",
+        noCards: "A new role has no cards, so it can do nothing yet. Give it cards below, then give the role to people on the Security page.",
         submit: "Create the role",
         cancel: "Cancel",
         nameNeeded: "Type a name for the role.",
@@ -2406,8 +2406,8 @@ const en = {
           `Delete ${name} for good? It has ${cards} ${cards === 1 ? "card" : "cards"} and ${groups} ${groups === 1 ? "group" : "groups"} on its home, and those go with it. ${ended} ${ended === 1 ? "ended login link is" : "ended login links are"} cleared. The deletion is kept in Recent changes. This cannot be undone.`,
         confirmYes: "Yes, delete it",
         cancel: "Keep it",
-        heldBy: (people: string): string => `This role cannot be deleted while these logins still hold it: ${people}. Move them to another role on Settings → Security first, then try again.`,
-        heldNow: "A login was just given this role, so it was not deleted. Move that login to another role on Settings → Security first.",
+        heldBy: (people: string): string => `This role cannot be deleted while these logins still hold it: ${people}. Move them to another role on the Security page first, then try again.`,
+        heldNow: "A login was just given this role, so it was not deleted. Move that login to another role on the Security page first.",
       },
       edit: {
         intro:
@@ -2497,7 +2497,7 @@ const en = {
         "shop.manage": "Manage the Shop for the shelter page",
         "merch.manage": "Run the merchandise shop: products, orders, payment marks, suppliers' delivery method",
         "animal_report.manage": "Read the reports of animals sent in through the website, and mark each one In progress, Resolved or Dismissed",
-        "shelter.sign_in_providers": "Settings → Sign-in buttons: which buttons this shelter's login page shows (Google, Microsoft or both)",
+        "shelter.sign_in_providers": "the Sign-in buttons page: which buttons this shelter's login page shows (Google, Microsoft or both)",
         "maintenance.job_picker": "See the list of jobs, to attach a bill to one (not the job board)",
         "photos.shelter_add": "Add a resident's photo to the Shelter folder only (shown on the website once approved)",
         "photos.approve": "Approve or remove the photos waiting in Photos to approve",
@@ -2516,7 +2516,7 @@ const en = {
         "clinics.doctors": "A clinic's doctors: add, rename, merge, retire",
         "contacts.directory": "Contacts",
         "suppliers.directory": "Suppliers: the list and each supplier's page (Read); add, change, archive and restore (Edit)",
-        "diets.settings": "Settings → Diets: the recipe book, ingredients and their measures; add, change and delete",
+        "diets.settings": "the Diets page: the recipe book, ingredients and their measures; add, change and delete",
         "foundation.papers": "Foundation papers (bylaws, certificates, minutes, statements, tax ID, bank statements)",
         "foundation.id_copies": "Board members' ID card and household registration copies",
         "text.approve": "Public text to approve: read the words waiting for the website and approve or keep private",
@@ -2723,22 +2723,22 @@ const en = {
           "Who changed what: every add, edit, archive and delete on resident, medical and contact records, impact figures, facility plans, roles and permissions, newest first.",
       },
     },
-    /** Settings → Medications: the medication list (split from Management, 2026-10-08). */
+    /** the Medications page: the medication list (split from Management, 2026-10-08). */
     medications: {
       title: "Medications",
       subtitle:
-        "The list of medications staff and doctors pick from when writing a prescription. Add one, rename it, fix its unit, or merge a duplicate into the one to keep — its prescriptions move with it. A medication that has ever been prescribed can't be deleted: the prescription is part of the resident's medical record. Prices, stock and label photos are on Management → Medication stock.",
+        "The list of medications staff and doctors pick from when writing a prescription. Add one, rename it, fix its unit, or merge a duplicate into the one to keep — its prescriptions move with it. A medication that has ever been prescribed can't be deleted: the prescription is part of the resident's medical record. Prices, stock and label photos are on the Medication stock page.",
       stockLink: "Medication stock",
     },
-    /** Settings → Diets: the food list (split from Management, 2026-10-08). */
+    /** the Diets page: the food list (split from Management, 2026-10-08). */
     diets: {
       title: "Diets",
       subtitle:
-        "Each diet is a recipe card: tap one to see what goes in it and change it. Staff pick a diet when recording what a resident eats; Purchasing orders the ingredients, not the diet. The things you buy and count (kibble, chicken, rice) are on the Ingredients tab. A diet can't be deleted while a resident's record uses it. Prices, stock and the food forecast are on Management → Diet stock.",
+        "Each diet is a recipe card: tap one to see what goes in it and change it. Staff pick a diet when recording what a resident eats; Purchasing orders the ingredients, not the diet. The things you buy and count (kibble, chicken, rice) are on the Ingredients tab. A diet can't be deleted while a resident's record uses it. Prices, stock and the food forecast are on the Diet stock page.",
       stockLink: "Diet stock",
       ingredientsTitle: "Ingredients",
       ingredientsSubtitle:
-        "The things you buy and count (kibble, chicken, rice). Tap one to change it, add other ways to measure it such as a cup, and see which diets use it. Prices and stock are on Management → Diet stock.",
+        "The things you buy and count (kibble, chicken, rice). Tap one to change it, add other ways to measure it such as a cup, and see which diets use it. Prices and stock are on the Diet stock page.",
       tabs: { label: "Diets sections", diets: "Diets (recipes)", ingredients: "Ingredients" },
       book: {
         addDiet: "Add a diet",
@@ -2775,7 +2775,7 @@ const en = {
       },
       ingredientBook: {
         add: "Add an ingredient",
-        addHint: "A new ingredient starts at ฿0; its price is set on Management → Diet stock.",
+        addHint: "A new ingredient starts at ฿0; its price is set on the Diet stock page.",
         countedIn: "Bought and counted in",
         countedInHint: "What one of it is: grams, kg, ml, a can, a sachet. Other ways to measure it, such as a cup, are added on its page.",
         boughtBy: (unit: string) => `Bought and counted in ${unit}`,
@@ -2788,7 +2788,7 @@ const en = {
         usedByTitle: "Diets that use it",
         usedByNone: "No diet uses it yet.",
         usedByLine: (amount: string) => `Medium: ${amount}`,
-        stockLink: "Prices and stock: Management → Diet stock",
+        stockLink: "Prices and stock: the Diet stock page",
         deleteBlocked: (diets: number, records: number) =>
           diets > 0
             ? `Can't delete: it is in ${diets} diet${diets === 1 ? "" : "s"}. Take it out of ${diets === 1 ? "that diet" : "those diets"} first.`
@@ -2970,7 +2970,7 @@ const en = {
           file: "Files can't be undone here: a deleted file's copy is in the Drive bin.",
           permissions:
             "Roles and permissions can't be undone here: they change only with an update to the app, because putting one back by hand could let someone in or lock them out.",
-          facilityMap: "To undo a plan change, use Undo the replace on Settings → Facility map: it puts the picture back too.",
+          facilityMap: "To undo a plan change, use Undo the replace on the Facility map page: it puts the picture back too.",
           elsewhere: "This kind of change can't be undone here. Change the record itself instead.",
         },
         errors: {
@@ -3036,7 +3036,7 @@ const en = {
         oldestToday: "the oldest from today",
         oldestDays: (v: { days: number }) =>
           `the oldest ${v.days} day${v.days === 1 ? "" : "s"}`,
-        review: "Review them on Settings → Security",
+        review: "Review them on the Security page",
         how: "Who is asking is shown only on Security, after your authenticator app. Every admin also has a Review access requests task on My tasks until they are dealt with. No mail is sent.",
         fail: "Couldn't count access requests.",
       },
@@ -3423,11 +3423,11 @@ const en = {
         "Switch stocktaking on for an area when the shelter is ready to count it. Until then the purchasing list shows the full need for the period. Nothing already counted is deleted: the counts come back when you switch it on.",
       food: {
         title: "Food",
-        what: "Diet ingredients: Management → Diet stock, their lines on Purchasing, and their counts.",
+        what: "Diet ingredients: the Diet stock page, their lines on Purchasing, and their counts.",
       },
       medical: {
         title: "Medicines and vaccines",
-        what: "Medications and vaccines: Management → Medication stock and the vaccine section, their lines on Purchasing, and their counts.",
+        what: "Medications and vaccines: the Medication stock page and the vaccine section, their lines on Purchasing, and their counts.",
       },
       on: "On",
       off: "Off",
@@ -3530,7 +3530,7 @@ const en = {
           label: "Doctor (sets the clinics)",
           worksAt: (clinics: string[]) => `Works at ${clinics.join(", ")}`,
           worksNowhere: "Doesn't work at any clinic now, so this login sees nothing.",
-          editClinicsHint: "Change where they work on the clinic's Doctors page (Management → Clinics).",
+          editClinicsHint: "Change where they work on the clinic's Doctors page (the Clinics page).",
           unlink: "Unlink",
           unlinkConfirm: (doctor: string, email: string) =>
             `Unlink ${email} from ${doctor}? ${doctor} stays on the doctor lists with all their visits. This login then has no clinics and sees nothing until it is linked to a doctor again.`,
@@ -3681,7 +3681,7 @@ const en = {
           "Lost or replaced your phone? Ask another admin to reset your 2-step verification from Security. If no admin can get in, the developer can reset it.",
         setupClosedTitle: "Set-up isn't open yet",
         setupClosed:
-          "No authenticator app has been set up for this login, and you can't add the first one on your own. An administrator at this shelter has to allow it: they open Settings → Security and press Allow set-up next to your name. Then come back here. If you are the only administrator, ask the developer to open it.",
+          "No authenticator app has been set up for this login, and you can't add the first one on your own. An administrator at this shelter has to allow it: they open the Security page and press Allow set-up next to your name. Then come back here. If you are the only administrator, ask the developer to open it.",
         errors: {
           setupNotOpen:
             "Set-up isn't open for your login. Another admin can allow it from Security (Allow set-up), then try again.",
@@ -3805,7 +3805,7 @@ const en = {
       zonesHeading: "Zones",
       enclosuresHeading: "Enclosures",
       noZones: "There are no on-site zones.",
-      noEnclosures: "There are no enclosures in this zone yet. Add them under Settings → Enclosures.",
+      noEnclosures: "There are no enclosures in this zone yet. Add them on the Enclosures page.",
       roomsHeading: "Rooms",
       rooms: "Rooms that are not enclosures (the Medical room, the Kitchen, Storage, and any you add) are listed here on every plan. A room has one name and one description and can be drawn on any number of plans: pick it to draw it on this plan. Changing its name or description changes it on every plan. A tap on the map shows its name and what it is for.",
       addRoom: "Add room",
@@ -4152,7 +4152,7 @@ const en = {
       nothingSetUp: "The website settings have not been set up yet: this database has no settings row. Nothing failed to load; there is simply nothing here, and the row has to be created before this screen can be used.",
       createRow: "Create the website settings",
       appealsNote: "Fundraising campaigns for sick residents are run from",
-      appealsLink: "Management → Campaigns",
+      appealsLink: "the Campaigns page",
       tabs: {
         aria: "Website sections",
         labels: {
@@ -4349,7 +4349,7 @@ const en = {
           other: "Other (a link)",
         } as Record<string, string>,
         label: "Name shown",
-        labelHint: "On the button or at the top of the card, e.g. \"Give with PayPal\". The Thai is written in Management → Translations.",
+        labelHint: "On the button or at the top of the card, e.g. \"Give with PayPal\". The Thai is written on the Translations page.",
         link: "Link",
         linkHint: {
           paypal: "Must start with https:// and be on paypal.com or paypal.me. Anything else is refused.",
@@ -4362,7 +4362,7 @@ const en = {
         accountNumber: "Account number",
         promptpayId: "PromptPay ID (phone or tax number)",
         note: "Short note (optional)",
-        noteHint: "Written for the donor, who reads it under the button: e.g. \"Any currency; a receipt is emailed to you\" or \"No fees in Thailand\". The Thai is written in Management → Translations.",
+        noteHint: "Written for the donor, who reads it under the button: e.g. \"Any currency; a receipt is emailed to you\" or \"No fees in Thailand\". The Thai is written on the Translations page.",
         add: "Add",
         adding: "Adding...",
         addedNamed: (label: string) => `Added “${label}”. It is in the list above.`,
@@ -4419,7 +4419,7 @@ const en = {
       },
       pages: {
         subtitle:
-          "The wording of this page as you write it. The other language's version is written or approved beneath each field — the same translation panel as on Management → Translations.",
+          "The wording of this page as you write it. The other language's version is written or approved beneath each field — the same translation panel as on the Translations page.",
         back: "Back to Pages",
         thaiMissing: "Thai missing",
         lastEdited: (date: string) => `Edited ${date}`,
@@ -4565,7 +4565,7 @@ const en = {
     historyNote:
       "Correcting a factor is safe: every delivery and count already saved keeps the amount it was saved with, so past figures don't move.",
     priceElsewhere:
-      "The price per bag, box or bottle is entered on Management → Medication stock or Diet stock, because prices change and units don't.",
+      "The price per bag, box or bottle is entered on the Medication stock page or Diet stock, because prices change and units don't.",
     none: "No other units yet. Everything is in the base unit.",
     baseUnit: (unit: string) => `Base unit: ${unit}`,
     summary: (count: number) => (count === 0 ? "no other units" : `${count} other ${count === 1 ? "unit" : "units"}`),
@@ -4605,7 +4605,7 @@ const en = {
       panelTitle: "Price per pack",
       panelIntro:
         "For an item bought in a bag, box or bottle: enter what one costs and the price per base unit is worked out from it. The units themselves are set up under Settings.",
-      noPurchaseUnits: "No item has a unit it is bought in yet. Set one up under Settings → Medications or Diets, which need \"Setup lists: immunization, procedure and blood-test types, frequencies, medications, diets, units\" together with the permission for that list.",
+      noPurchaseUnits: "No item has a unit it is bought in yet. Set one up on the Medications page or Diets, which need \"Setup lists: immunization, procedure and blood-test types, frequencies, medications, diets, units\" together with the permission for that list.",
     },
     entry: {
       unit: "Unit",
@@ -4616,7 +4616,7 @@ const en = {
     },
     onHand: (quantity: string, unit: string) => `≈ ${quantity} ${unit}`,
     errors: {
-      notAuthorized: "Changing units of measure (Settings → Medications or Diets) needs \"Setup lists: immunization, procedure and blood-test types, frequencies, medications, diets, units\" together with the permission for that list: \"The medication list: prices, labels, reorder levels\" or \"The diet list and the food forecast\".",
+      notAuthorized: "Changing units of measure (the Medications page or Diets) needs \"Setup lists: immunization, procedure and blood-test types, frequencies, medications, diets, units\" together with the permission for that list: \"The medication list: prices, labels, reorder levels\" or \"The diet list and the food forecast\".",
       unitRequired: "Give the unit a name.",
       factorInvalid: "How many base units it holds must be a number above 0.",
       sameAsBase: (base: string) => `“${base}” is already this item's base unit. Name a different unit.`,
@@ -4647,8 +4647,8 @@ const en = {
     blankHint:
       "Leave a row blank if you didn't count it — it stays as it was. If the figure hasn't changed, tap Same as last time.",
     noItems: {
-      medication: "No medications yet. They are added under Settings → Medications, which needs \"Setup lists: immunization, procedure and blood-test types, frequencies, medications, diets, units\" together with \"The medication list: prices, labels, reorder levels\".",
-      diet: "No diets yet. They are added under Settings → Diets, which needs \"Setup lists: immunization, procedure and blood-test types, frequencies, medications, diets, units\" together with \"The diet list and the food forecast\".",
+      medication: "No medications yet. They are added on the Medications page, which needs \"Setup lists: immunization, procedure and blood-test types, frequencies, medications, diets, units\" together with \"The medication list: prices, labels, reorder levels\".",
+      diet: "No diets yet. They are added on the Diets page, which needs \"Setup lists: immunization, procedure and blood-test types, frequencies, medications, diets, units\" together with \"The diet list and the food forecast\".",
     },
     noMatches: (query: string) => `Nothing matches “${query}”.`,
     notCounted: "Never counted",
@@ -5419,7 +5419,7 @@ const en = {
       billGone: "That bill is no longer there. Start the bill again.",
       promoteNotAuthorized: "This login can't add items to the Medications or Food list.",
       promoteGone: "Those lines have already been linked, or are gone.",
-      promoteUnitInvalid: "That unit isn't on the Settings → Units list. Add it there first, then try again.",
+      promoteUnitInvalid: "That unit isn't on the the Units page list. Add it there first, then try again.",
       promoteExists: (name: string) => `"${name}" is already on that list. Link the lines to it from Settings instead.`,
       failed: "Nothing was saved",
     },
@@ -5754,10 +5754,10 @@ const en = {
       adoptionUpdate: "Adoption update",
       notListed: "Looking for something that is not here?",
       notListedItems: [
-        "Donation receipts not yet filed to Drive: Management → Donations (filed ones are under Finances → Donations).",
-        "Foundation papers: Management → Foundation papers.",
+        "Donation receipts not yet filed to Drive: the Donations page (filed ones are under Finances → Donations).",
+        "Foundation papers: the Foundation papers page.",
         "Memes and reels: the Memes page and the Reels page.",
-        "Merchandise pictures: Management → Merchandise shop.",
+        "Merchandise pictures: the Merchandise shop page.",
         "Website pictures, logos, covers and labels: on the page where each one is set.",
         "Uploads still waiting to be sorted: they appear here once they are attached to a record.",
       ],
@@ -6088,7 +6088,7 @@ const en = {
       short: (n: number) => `Short by ${n}`,
       none: "No repeating vaccines yet.",
       couldntLoad: "Couldn't load the vaccine figures",
-      note: "Each window counts the doses already overdue plus the doses falling due in it, assuming each is given on its due date. A resident with no record of a vaccine is not counted: nothing says they need it. Adopted and deceased residents are left out. Stock is the last count, entered on Settings → Immunization types; it is not reduced as vaccines are given, so count again after a delivery or a clinic day.",
+      note: "Each window counts the doses already overdue plus the doses falling due in it, assuming each is given on its due date. A resident with no record of a vaccine is not counted: nothing says they need it. Adopted and deceased residents are left out. Stock is the last count, entered on the Immunization types page; it is not reduced as vaccines are given, so count again after a delivery or a clinic day.",
     },
     forecastWindow: {
       from: "From",
@@ -6547,7 +6547,7 @@ const en = {
     diets: {
       title: "Diet stock",
       subtitle:
-        "How much of each food is in the cupboard, what it costs and when to reorder, with what the residents living at the shelter will eat. The food list itself — names, units, the daily amount for each size — is under Settings → Diets.",
+        "How much of each food is in the cupboard, what it costs and when to reorder, with what the residents living at the shelter will eat. The food list itself — names, units, the daily amount for each size — is on the Diets page.",
       settingsLink: "Names and units",
       stockCard: {
         unit: (unit: string) => `Measured in ${unit}`,
@@ -6572,7 +6572,7 @@ const en = {
         large: "Large",
         notes: "Notes",
         addButton: "Add diet",
-        priceElsewhere: "Its price, reorder time and safety stock are set on Management → Diet stock. It starts at ฿0.",
+        priceElsewhere: "Its price, reorder time and safety stock are set on the Diet stock page. It starts at ฿0.",
       },
       table: {
         name: "Name",
@@ -6620,13 +6620,13 @@ const en = {
     medications: {
       title: "Medication stock",
       subtitle:
-        "How much of each medicine is in the cupboard, what it costs and when to reorder, with what the prescriptions will use. The medication list itself — names, units, merging duplicates — is under Settings → Medications.",
+        "How much of each medicine is in the cupboard, what it costs and when to reorder, with what the prescriptions will use. The medication list itself — names, units, merging duplicates — is on the Medications page.",
       settingsLink: "Names and units",
       stockCard: {
         unit: (unit: string) => `Measured in ${unit}`,
         costHint: (unit: string) => `Baht for one ${unit}, not one pack. Up to 4 decimal places. Blank = not priced yet.`,
         editPrice: "Price and reorder",
-        none: "No medications yet. They are added under Settings → Medications, which needs \"Setup lists: immunization, procedure and blood-test types, frequencies, medications, diets, units\" together with \"The medication list: prices, labels, reorder levels\".",
+        none: "No medications yet. They are added on the Medications page, which needs \"Setup lists: immunization, procedure and blood-test types, frequencies, medications, diets, units\" together with \"The medication list: prices, labels, reorder levels\".",
       },
       couldntLoad: "Couldn't load medications",
       couldntLoadUsage: "Couldn't load prescription counts",
@@ -6640,7 +6640,7 @@ const en = {
         costPlaceholder: "e.g. 2.50",
         costHint: "Baht for one unit, not one pack. Blank = not priced yet.",
         addButton: "Add medication",
-        priceElsewhere: "Its price, reorder time, safety stock and label photo are set on Management → Medication stock.",
+        priceElsewhere: "Its price, reorder time, safety stock and label photo are set on the Medication stock page.",
       },
       table: {
         name: "Name",
@@ -6900,7 +6900,7 @@ const en = {
     everyMonths: (months: number) => `Every ${months} mo`,
     oneOff: "One-off",
     noTypesConfigured:
-      "No immunization types configured yet. Add some under Settings → Immunization Types.",
+      "No immunization types configured yet. Add some on the Immunization Types page.",
     dateAdministered: "Date administered",
     administeredBy: "Administered by",
     administeredByPlaceholder: "e.g. Dr. Somchai",
@@ -7279,7 +7279,7 @@ const en = {
       upcoming: (n: number) => `${n} upcoming`,
       overdue: (n: number) => `${n} overdue`,
       nothingScheduled: "Nothing scheduled",
-      noVets: "No clinics yet — they are added under Management → Clinics, which needs the permission \"The list of clinics\".",
+      noVets: "No clinics yet — they are added on the Clinics page, which needs the permission \"The list of clinics\".",
     },
     hub: {
       backToVets: "← Back to clinics",
@@ -7368,7 +7368,7 @@ const en = {
     },
     list: {
       inCare: (n: number) => `${n} in care`,
-      noContacts: "No contacts yet — they are added under Management → Contacts, which needs the permission \"Contacts\".",
+      noContacts: "No contacts yet — they are added on the Contacts page, which needs the permission \"Contacts\".",
       noMatches: "No contacts match.",
       count: (shown: number, total: number) =>
         shown === total ? `${total} contact${total === 1 ? "" : "s"}` : `${shown} of ${total}`,
@@ -7381,15 +7381,15 @@ const en = {
       mapPreview: (name: string) => `Map of ${name}'s address`,
       openInMaps: "Open in Google Maps",
       mapLinkBroken:
-        "This map link doesn't open a map any more, so no map is shown. In Google Maps, find the place, tap Share, and paste the new link into Map link under Management → Contacts.",
+        "This map link doesn't open a map any more, so no map is shown. In Google Maps, find the place, tap Share, and paste the new link into Map link on the Contacts page.",
       notes: "Notes",
-      noDetails: "No contact details recorded — they are added under Management → Contacts, which needs the permission \"Contacts\".",
+      noDetails: "No contact details recorded — they are added on the Contacts page, which needs the permission \"Contacts\".",
       residentsInCare: "Residents in care",
       residentsInCareDetail:
         "Fostered or adopted residents living with this carer right now.",
       noResidentsInCare: "No residents are with this carer at the moment.",
       notACarer:
-        "Only contacts of type Carer can foster or adopt residents. The type is changed under Management → Contacts, which needs the permission \"Contacts\".",
+        "Only contacts of type Carer can foster or adopt residents. The type is changed on the Contacts page, which needs the permission \"Contacts\".",
       since: (date: string) => `since ${date}`,
       pastPlacements: "Past placements",
       pastPlacementsDetail: "Residents who used to live with this carer.",
@@ -7507,7 +7507,7 @@ const en = {
       adoption_update_submission_files: "A photo or video sent in by an adopter. See the adoption updates waiting for approval.",
       attachments: "A photo or document attached to a record. Open the record it belongs to.",
       community_outing_photos: "A photo from a community dog outing. See Community dogs.",
-      diet_types: "A diet label picture. See Settings → Diets.",
+      diet_types: "A diet label picture. See the Diets page.",
       document_uploads: "An uploaded document waiting to be filed.",
       donation_channels: "A donation QR code. See the donation settings.",
       donation_receipts: "A donation receipt. See Donations.",
@@ -7517,7 +7517,7 @@ const en = {
       maintenance: "A maintenance job's folder. See Maintenance.",
       maintenance_photos: "A maintenance photo. See Maintenance.",
       medical_inbox: "A medical document in the inbox. See Medical → Triage.",
-      medication: "A medicine label picture. See Settings → Medications.",
+      medication: "A medicine label picture. See the Medications page.",
       memes: "A meme picture.",
       merch_products: "A merchandise product photo. See the shop products.",
       pending_photos: "A photo waiting to be approved.",
@@ -8613,7 +8613,7 @@ const en = {
       "Open this from a resident's Diet page so the diet is recorded against the right resident.",
     residentNotFound: "Resident not found.",
     couldntLoadDietTypes: "Couldn't load diets",
-    noDietTypes: "No diets have been set up yet — they are added under Settings → Diets, which needs \"Setup lists: immunization, procedure and blood-test types, frequencies, medications, diets, units\" together with \"The diet list and the food forecast\".",
+    noDietTypes: "No diets have been set up yet — they are added on the Diets page, which needs \"Setup lists: immunization, procedure and blood-test types, frequencies, medications, diets, units\" together with \"The diet list and the food forecast\".",
     forResident: (name: string) => `For ${name}`,
     dietType: "Diet",
     selectDietType: "Select a diet",
@@ -9285,7 +9285,7 @@ const en = {
       currentCarerSuffix: "(current carer)",
       noCarers: "No carers in contacts yet — add the first one below.",
       carersOnlyHint:
-        "Only contacts of type Carer are listed — volunteers and suppliers can't be given a resident. Manage contacts under Management → Contacts.",
+        "Only contacts of type Carer are listed — volunteers and suppliers can't be given a resident. Manage contacts on the Contacts page.",
       addNewCarer: "Add a new carer",
       chooseExisting: "Choose an existing carer instead",
       newCarer: {
@@ -9333,7 +9333,7 @@ const en = {
         carerNotFound: "That carer no longer exists in contacts.",
         carerNotCarer: "That contact isn't recorded as a carer.",
         carerArchived: (name: string) =>
-          `${name} is archived. A manager can restore them under Management → Contacts before a resident is placed with them.`,
+          `${name} is archived. A manager can restore them on the Contacts page before a resident is placed with them.`,
         sameCarer: "The resident is already with that carer.",
       },
     },
@@ -9527,7 +9527,7 @@ const en = {
     couldntLoadResidents: "Couldn't load resident counts",
     zoneChipsLabel: "Zones",
     allZones: "All zones",
-    /** The one chip for every zone marked off-site under Settings → Zones (2026-10-08). */
+    /** The one chip for every zone marked off-site on the Zones page (2026-10-08). */
     offsiteChip: "Off-site",
     search: "Search",
     searchPlaceholder: "Enclosure name",
@@ -9835,9 +9835,9 @@ const en = {
     form: {
       unassigned: "Nobody yet",
       teamCount: (n: number) => (n === 1 ? "1 person" : `${n} people`),
-      noAssignees: "No one to assign to yet — accounts are made under Settings → Security.",
+      noAssignees: "No one to assign to yet — accounts are made on the Security page.",
       archivedMember: "(no longer here — untick to reassign)",
-      assignedHint: "Tick everyone doing the work; a fence can take three people. Accounts are made under Settings → Security.",
+      assignedHint: "Tick everyone doing the work; a fence can take three people. Accounts are made on the Security page.",
       titlePlaceholder: "e.g. Gate latch broken",
       descriptionPlaceholder: "What needs doing, what's been tried, who to contact…",
       zoneWideToggle: "Zone-wide job (no single enclosure)",
@@ -11394,7 +11394,7 @@ const en = {
     unsentTitle: "Waiting to go to a supplier",
     unsentHelp: "Paid order parts the next daily email will list. Each supplier gets one email a day, and nothing here is sent twice.",
     unsentNone: "Nothing is waiting.",
-    noEmailAddress: "This supplier has no email address, so their orders cannot be sent. Add one on Management → Suppliers.",
+    noEmailAddress: "This supplier has no email address, so their orders cannot be sent. Add one on the Suppliers page.",
     partsCount: (n: number) => (n === 1 ? "1 order part" : `${n} order parts`),
     logTitle: "Emails sent",
     logNone: "No supplier email has been sent yet.",
@@ -11482,7 +11482,7 @@ const en = {
           ? "1 Shelter Friend profile is a draft, so it isn't shown here."
           : `${n} Shelter Friend profiles are drafts, so they aren't shown here.`,
       publishFrom: "Publish from",
-      manageLink: "Management → Shelter Friends",
+      manageLink: "the Shelter Friends page",
       needsPublishPermission: "Publishing needs the permission \"Shelter Friends: add, publish, unpublish\".",
     },
     /** A card whose profile has no prose yet still says why it is there. */
@@ -11596,7 +11596,7 @@ const en = {
       openContact: "Open page",
       archivedNote: "Archived — hidden from the website",
     },
-    /** Management → Shelter Friends → Add a Shelter Friend: the guided way in. */
+    /** the Shelter Friends page → Add a Shelter Friend: the guided way in. */
     wizard: {
       addButton: "Add a Shelter Friend",
       pageTitle: "Add a Shelter Friend",
@@ -11638,7 +11638,7 @@ const en = {
       help: {
         intro: "All optional, but a short line or two is what makes their card worth reading.",
         thaiNote:
-          "No need to write a Thai version. When you save, the Thai goes to the translation queue (Management → Translations) by itself.",
+          "No need to write a Thai version. When you save, the Thai goes to the translation queue (the Translations page) by itself.",
       },
       links: {
         intro: "All optional. The logo and links show on their card.",
@@ -11671,7 +11671,7 @@ const en = {
         previewLogoNote: "A logo you chose is added once the profile is saved.",
         choiceHeading: "Ready?",
         choiceHint:
-          "Publish now puts the card on the website straight away. Save as a draft keeps it private — publish it later from Management → Shelter Friends.",
+          "Publish now puts the card on the website straight away. Save as a draft keeps it private — publish it later from the Shelter Friends page.",
         publishNow: "Publish now",
         saveDraft: "Save as a draft",
         saving: "Saving…",
@@ -11680,7 +11680,7 @@ const en = {
         published ? `${name} is now a Shelter Friend, and on the website.` : `${name} is saved as a draft.`,
       done: {
         draftHint:
-          "It is not on the website yet. Publish it from Management → Shelter Friends when you are ready.",
+          "It is not on the website yet. Publish it from the Shelter Friends page when you are ready.",
         publishedHint: "It is on the Shelter Friends page now.",
         logoUploaded: "Their logo is uploaded.",
         logoMissing: "Saved without a logo — add it from the friend's card.",
@@ -11825,7 +11825,7 @@ const en = {
       rateLimited: "Many people are signing up right now. Please try again in a little while.",
     },
   },
-  // Management → Sterilisation drives (0233).
+  // the Sterilisation drives page (0233).
   desexingAdmin: {
     website: {
       heading: "Put this on the website",
@@ -11901,7 +11901,7 @@ const en = {
       notFound: "That drive or sign-up no longer exists.",
     },
   },
-  // Management → Appeals: running a sponsorship drive for a sick resident (0210). The public
+  // the Appeals page: running a sponsorship drive for a sick resident (0210). The public
   // pages' own words are in `appeals` above.
   eventsAdmin: {
     landingTile: "Add a fundraising event, give it photos and memes, and put it on the website.",
@@ -12205,7 +12205,7 @@ const en = {
     },
   },
 
-  // Management → Donations: record a gift and issue its receipt (0168). The
+  // the Donations page: record a gift and issue its receipt (0168). The
   // receipt PDF's own words are in src/lib/donations/receipt.ts, not here: the
   // receipt is English whatever language the reader uses (Lutan, 2026-10-09).
   donations: {
@@ -12351,7 +12351,7 @@ const en = {
       designationNote: "Which project or campaign",
       appeal: "Which campaign",
       appealPick: "Choose a campaign",
-      appealNone: "There is no campaign to choose. Start one under Management → Campaigns first. Only a login that may run campaigns sees them here.",
+      appealNone: "There is no campaign to choose. Start one on the Campaigns page first. Only a login that may run campaigns sees them here.",
       appealRaised: (raised: string, target: string) => `${raised} raised of ${target} so far`,
       lines: "Receipt lines",
       linesHint: "One line per item on the receipt, each with its amount in baht.",
