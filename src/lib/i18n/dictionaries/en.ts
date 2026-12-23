@@ -255,6 +255,7 @@ const en = {
     "attachment.purpose_invalid": () => "That file cannot be filed for that purpose. Reload the page and try again.",
     "attachment.media_kind_invalid": () => "That is not a kind of file that can be filed here. Reload the page and try again.",
     "attachment.add_not_allowed": () => "Your access does not include adding files here.",
+    "attachment.origin_not_found": () => "That origin no longer exists. Reload the page.",
     "attachment.event_not_found": () => "That event no longer exists. Reload the page to see where it stands.",
     "attachment.medical_folder_not_allowed": () => "Your access does not include adding photos to the Medical folder.",
     "attachment.shelter_folder_only": () => "Your access only includes adding photos to the Shelter folder.",
@@ -2290,6 +2291,7 @@ const en = {
           view_health_schedule: "See which animals are due or overdue a blood test or a vaccination, and which are coming up, without changing anything. Never tested or never vaccinated counts as overdue.",
           print_signage: "Download the QR codes for the enclosures and print the residents' playing cards. Includes seeing every animal's record apart from the medical history, because that is what a playing card prints. Changes nothing.",
           record_bill: "Photograph a receipt and type the amount and a short note. Someone with the Bills card checks it and saves it as a bill. It cannot see or enter bills itself.",
+          edit_origins: "Fix the name, date and story of an origin, and add or remove its rescue photos and videos.",
           drive_links: "See the files the nightly check could not find in Google Drive, and clear the entries that only count towards the storage figure. A missing photo or document can be pointed at the right file or have its link removed.",
 
           close_deposits: "Close a deposit that will never come back: move what is left of it onto what it was really for, with a reason. Includes reading the expense report and the list of open deposits. It cannot enter or change bills.",
@@ -2492,6 +2494,7 @@ const en = {
         "bills.record": "Recording a receipt for review",
         "medical.triage": "Sorting emailed medical documents",
         "hub.waiting": "Seeing what is waiting in every queue",
+        "reference.origins": "Origins: name, date, story, photos and videos",
         "files.dead_links": "Missing files in Google Drive",
 
         "bills.deposit_close": "Closing deposits that will not settle",
