@@ -3375,8 +3375,8 @@
   {
    "id": "t3",
    "text": "Remember a supplier name automatically whenever a person makes a bill's supplier correction (source learned, insert only), and use it on the next one",
-   "state": "buildable",
    "since": "2026-12-20",
+   "done": "2026-12-23",
    "detail": " LUTAN 2026-12-21: \"no remember this button, it should just automatically save into the translation table\". SUPERSEDES the design file's \"one extra tick\": a person's correction IS the confirmation, so it is saved every time with no tick. What still holds from the design: it learns only from a PERSON's correction, never from the machine's own guess; it never picks between two; it never overwrites a typed row; per shelter."
   },
   {
