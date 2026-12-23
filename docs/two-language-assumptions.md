@@ -8,29 +8,29 @@ Recommendation: `docs/decisions/2026-12-08-two-language-assumptions.md`.
 | kind | lines |
 |---|---|
 | pair (schema columns, not lines) | 3 |
-| code | 836 |
-| incidental | 200 |
-| form | 26 |
+| code | 713 |
+| incidental | 199 |
+| form | 3 |
 
 ## By shape
 
 | kind: shape | lines |
 |---|---|
-| code: reads or writes a Thai field | 574 |
-| code: two-language type, list or literal | 156 |
-| incidental: test | 118 |
+| code: reads or writes a Thai field | 465 |
+| code: two-language type, list or literal | 142 |
+| incidental: test | 117 |
 | code: binary choice | 106 |
 | incidental: comment | 78 |
-| form: Thai input | 26 |
 | incidental: Thai script or domain | 4 |
+| form: Thai input | 3 |
 
-## The lines holding `"th"` (291, tests included)
+## The lines holding `"th"` (256, tests included)
 
 | kind | lines |
 |---|---|
-| code | 238 |
+| code | 218 |
 | incidental | 35 |
-| form | 18 |
+| form | 3 |
 
 ## Column pairs (3)
 
@@ -42,31 +42,14 @@ Recommendation: `docs/decisions/2026-12-08-two-language-assumptions.md`.
 
 ## Forms with a Thai field
 
-- `src/app/admin/website/SiteSettingsForm.tsx` (4): Thai input; lines 149, 249, 250, 251
-- `src/app/admin/diets/AddButtons.tsx` (2): Thai input; lines 60, 102
-- `src/app/admin/facility-map/MapEditor.tsx` (2): Thai input; lines 890, 948
-- `src/app/admin/who-does-what/FeaturesPanel.tsx` (2): Thai input; lines 126, 184
-- `src/app/management/cashflow/fixed-outgoings/FixedOutgoingsEditor.tsx` (2): Thai input; lines 130, 132
 - `src/app/platform/content/faq/FaqEditor.tsx` (2): Thai input; lines 110, 118
-- `src/app/projects/[id]/FolderView.tsx` (2): Thai input; lines 159, 278
-- `src/components/UnitsPanel.tsx` (2): Thai input; lines 328, 330
-- `src/app/admin/diets/IngredientDetail.tsx` (1): Thai input; lines 99
-- `src/app/admin/diets/RecipeDetail.tsx` (1): Thai input; lines 175
-- `src/app/admin/setup/DefaultRoles.tsx` (1): Thai input; lines 94
-- `src/app/admin/who-does-what/CardBoard.tsx` (1): Thai input; lines 384
-- `src/app/admin/who-does-what/CreateRoleForm.tsx` (1): Thai input; lines 52
-- `src/app/memes/MemeForm.tsx` (1): Thai input; lines 184
 - `src/app/platform/content/ProductContentEditor.tsx` (1): Thai input; lines 282
-- `src/app/projects/FolderGrid.tsx` (1): Thai input; lines 166
 
 ## Code that reads or chooses Thai
 
 - `src/app/assistant/lookups.ts` (23): reads or writes a Thai field; lines 47, 58, 60, 70, 91, 109, 111, 124, 161, 166, 175, 189, 240, 247, 249, 293, 297, 393, 434, 436, 449, 560, 570
-- `src/app/admin/facility-map/MapEditor.tsx` (22): two-language type, list or literal, reads or writes a Thai field; lines 42, 43, 59, 110, 132, 142, 147, 148, 251, 259, 606, 611, 623, 822, 831, 849, 889, 916, 921, 926, 936, 947
 - `src/app/management/translations/TranslationQueue.tsx` (20): reads or writes a Thai field, two-language type, list or literal; lines 43, 44, 283, 293, 294, 298, 329, 330, 335, 338, 339, 340, 353, 358, 359, 378, 395, 433, 512, 543
 - `src/lib/site/content.ts` (20): reads or writes a Thai field, two-language type, list or literal, binary choice; lines 22, 24, 27, 29, 31, 34, 38, 40, 54, 61, 64, 67, 70, 73, 74, 95, 137, 139, 226, 228
-- `src/app/admin/facility-map/actions.ts` (17): reads or writes a Thai field, two-language type, list or literal; lines 84, 87, 101, 103, 109, 163, 164, 170, 176, 177, 233, 246, 266, 267, 268, 269, 290
-- `src/app/admin/website/actions.ts` (17): reads or writes a Thai field; lines 173, 264, 266, 268, 270, 273, 275, 277, 279, 281, 284, 286, 764, 790, 1300, 1301, 1304
 - `src/lib/assistant/data.ts` (12): reads or writes a Thai field; lines 16, 20, 28, 33, 36, 87, 135, 205, 209, 226, 232, 235
 - `src/app/page.tsx` (11): reads or writes a Thai field, binary choice; lines 95, 96, 102, 118, 222, 223, 264, 287, 304, 306, 309
 - `src/app/platform/content/ProductContentEditor.tsx` (11): two-language type, list or literal, reads or writes a Thai field; lines 15, 49, 52, 60, 63, 66, 90, 216, 220, 242, 258
@@ -74,8 +57,6 @@ Recommendation: `docs/decisions/2026-12-08-two-language-assumptions.md`.
 - `src/components/assistant/AssistantAnswers.tsx` (11): reads or writes a Thai field; lines 78, 79, 80, 114, 129, 224, 249, 267, 270, 318, 363
 - `src/app/platform/about/page.tsx` (10): two-language type, list or literal, binary choice; lines 31, 32, 39, 63, 64, 65, 70, 116, 143, 153
 - `src/app/admin/website/SitePagePreview.tsx` (9): reads or writes a Thai field, two-language type, list or literal, binary choice; lines 17, 42, 44, 48, 61, 77, 90, 104, 112
-- `src/app/admin/who-does-what/actions.ts` (9): reads or writes a Thai field; lines 181, 189, 349, 357, 370, 378, 383, 447, 456
-- `src/app/admin/who-does-what/FeaturesPanel.tsx` (9): reads or writes a Thai field; lines 18, 111, 116, 125, 135, 153, 168, 171, 183
 - `src/app/enclosures/playing-cards/CardFace.tsx` (9): two-language type, list or literal, reads or writes a Thai field; lines 4, 10, 11, 12, 23, 24, 26, 34, 38
 - `src/lib/onboarding/import/sheets.ts` (9): reads or writes a Thai field; lines 24, 25, 26, 128, 144, 171, 290, 291, 293
 - `src/app/management/translations/actions.ts` (8): reads or writes a Thai field; lines 226, 233, 241, 250, 274, 281, 291, 313
@@ -83,11 +64,11 @@ Recommendation: `docs/decisions/2026-12-08-two-language-assumptions.md`.
 - `src/components/assistant/AssistantCards.tsx` (8): reads or writes a Thai field, binary choice; lines 117, 368, 397, 991, 1003, 1356, 1476, 1606
 - `src/lib/medical/residents.ts` (8): reads or writes a Thai field; lines 33, 47, 55, 62, 111, 112, 137, 174
 - `src/lib/tags/playing-card.ts` (8): two-language type, list or literal, reads or writes a Thai field, binary choice; lines 9, 15, 36, 37, 40, 41, 80, 88
-- `src/app/admin/diets/actions.ts` (7): reads or writes a Thai field, two-language type, list or literal; lines 35, 42, 78, 100, 142, 143, 146
+- `src/app/admin/facility-map/actions.ts` (7): two-language type, list or literal, reads or writes a Thai field; lines 239, 252, 272, 273, 274, 275, 296
+- `src/app/admin/facility-map/MapEditor.tsx` (7): reads or writes a Thai field; lines 134, 144, 149, 261, 608, 613, 625
 - `src/app/memes/[id]/MemeView.tsx` (7): reads or writes a Thai field, binary choice; lines 37, 56, 67, 253, 263, 265, 266
 - `src/lib/assistant/interpret.ts` (7): reads or writes a Thai field; lines 343, 354, 359, 364, 373, 562, 730
 - `src/lib/site/faq-content.ts` (7): reads or writes a Thai field, two-language type, list or literal, binary choice; lines 15, 32, 34, 39, 53, 55, 56
-- `src/app/admin/diets/RecipeDetail.tsx` (6): reads or writes a Thai field, two-language type, list or literal; lines 150, 174, 319, 320, 321, 445
 - `src/app/enclosures/playing-cards/SheetBuilder.tsx` (6): reads or writes a Thai field; lines 50, 105, 163, 164, 165, 166
 - `src/app/platform/faq/page.tsx` (6): two-language type, list or literal, binary choice; lines 25, 26, 33, 45, 47, 50
 - `src/app/platform/features/[slug]/page.tsx` (6): binary choice; lines 65, 72, 88, 94, 98, 102
@@ -98,8 +79,7 @@ Recommendation: `docs/decisions/2026-12-08-two-language-assumptions.md`.
 - `src/app/residents/new/NameField.tsx` (6): reads or writes a Thai field; lines 12, 36, 51, 67, 68, 77
 - `src/app/residents/ResidentsTable.tsx` (6): reads or writes a Thai field, two-language type, list or literal; lines 25, 37, 38, 39, 360, 370
 - `src/lib/assistant/types.ts` (6): reads or writes a Thai field; lines 17, 21, 25, 27, 32, 36
-- `src/app/admin/diets/IngredientDetail.tsx` (5): reads or writes a Thai field, two-language type, list or literal; lines 45, 83, 84, 85, 98
-- `src/app/admin/setup/DefaultRoles.tsx` (5): reads or writes a Thai field; lines 11, 19, 37, 58, 93
+- `src/app/admin/website/actions.ts` (5): reads or writes a Thai field; lines 764, 790, 1300, 1301, 1304
 - `src/app/admin/website/page.tsx` (5): reads or writes a Thai field, two-language type, list or literal; lines 143, 145, 213, 217, 223
 - `src/app/admin/who-does-what/roles.ts` (5): reads or writes a Thai field, binary choice; lines 11, 19, 20, 21, 51
 - `src/app/clinic-visits/[id]/page.tsx` (5): reads or writes a Thai field; lines 2, 35, 55, 105, 106
@@ -107,23 +87,18 @@ Recommendation: `docs/decisions/2026-12-08-two-language-assumptions.md`.
 - `src/app/maintenance/MaintenanceBoard.tsx` (5): two-language type, list or literal; lines 72, 473, 476, 536, 537
 - `src/app/platform/cooper/page.tsx` (5): two-language type, list or literal, binary choice; lines 32, 33, 42, 56, 59
 - `src/app/platform/spending/page.tsx` (5): two-language type, list or literal, binary choice; lines 39, 40, 47, 57, 76
-- `src/app/projects/[id]/FolderView.tsx` (5): two-language type, list or literal, binary choice; lines 178, 180, 314, 315, 319
+- `src/app/projects/[id]/FolderView.tsx` (5): two-language type, list or literal, binary choice; lines 174, 176, 306, 307, 311
 - `src/app/residents/[id]/[section]/sections/clinic-visits.tsx` (5): reads or writes a Thai field; lines 1, 136, 138, 262, 264
-- `src/app/residents/[id]/edit/page.tsx` (5): reads or writes a Thai field, two-language type, list or literal; lines 42, 84, 85, 93, 94
-- `src/app/residents/[id]/page.tsx` (5): reads or writes a Thai field, two-language type, list or literal, binary choice; lines 84, 231, 243, 244, 360
-- `src/app/residents/[id]/ResidentHub.tsx` (5): reads or writes a Thai field, two-language type, list or literal; lines 61, 283, 284, 337, 338
+- `src/app/residents/[id]/edit/page.tsx` (5): reads or writes a Thai field, two-language type, list or literal; lines 42, 84, 85, 104, 105
+- `src/app/residents/[id]/page.tsx` (5): reads or writes a Thai field, two-language type, list or literal, binary choice; lines 84, 231, 243, 244, 376
+- `src/app/residents/[id]/ResidentHub.tsx` (5): reads or writes a Thai field, two-language type, list or literal; lines 61, 286, 287, 340, 341
 - `src/lib/format.ts` (5): two-language type, list or literal, binary choice; lines 8, 26, 48, 68, 256
 - `src/lib/site/product-content.ts` (5): two-language type, list or literal, reads or writes a Thai field, binary choice; lines 12, 22, 33, 43, 45
 - `src/lib/status/alerts.ts` (5): two-language type, list or literal, binary choice; lines 8, 333, 367, 388, 419
-- `src/app/admin/diets/recipe-actions.ts` (4): reads or writes a Thai field; lines 27, 83, 105, 108
 - `src/app/admin/security/role-options.ts` (4): reads or writes a Thai field, binary choice; lines 15, 53, 64, 67
-- `src/app/admin/who-does-what/CardBoard.tsx` (4): reads or writes a Thai field; lines 350, 368, 371, 383
-- `src/app/admin/who-does-what/CreateRoleForm.tsx` (4): reads or writes a Thai field; lines 14, 19, 38, 51
-- `src/app/admin/who-does-what/page.tsx` (4): binary choice, reads or writes a Thai field; lines 74, 79, 93, 286
 - `src/app/blood-tests/new/page.tsx` (4): reads or writes a Thai field; lines 65, 68, 95, 96
 - `src/app/e/[id]/page.tsx` (4): two-language type, list or literal; lines 55, 105, 109, 110
 - `src/app/management/campaigns/new/page.tsx` (4): reads or writes a Thai field, binary choice; lines 9, 29, 34, 60
-- `src/app/management/cashflow/fixed-outgoings/FixedOutgoingsEditor.tsx` (4): reads or writes a Thai field; lines 20, 30, 126, 131
 - `src/app/memes/MemeLibrary.tsx` (4): reads or writes a Thai field, binary choice; lines 22, 47, 66, 67
 - `src/app/platform/content/faq/FaqEditor.tsx` (4): reads or writes a Thai field; lines 64, 109, 117, 121
 - `src/app/platform/content/page.tsx` (4): two-language type, list or literal, reads or writes a Thai field; lines 44, 50, 54, 59
@@ -133,14 +108,13 @@ Recommendation: `docs/decisions/2026-12-08-two-language-assumptions.md`.
 - `src/app/r/[code]/page.tsx` (4): two-language type, list or literal, reads or writes a Thai field; lines 122, 123, 258, 259
 - `src/app/residents/[id]/[section]/page.tsx` (4): reads or writes a Thai field; lines 61, 68, 93, 94
 - `src/app/residents/[id]/[section]/sections/immunizations.tsx` (4): reads or writes a Thai field, binary choice, two-language type, list or literal; lines 95, 96, 129, 147
-- `src/app/residents/[id]/adoption-updates/AdoptionUpdatePage.tsx` (4): reads or writes a Thai field; lines 30, 33, 64, 65
+- `src/app/residents/[id]/adoption-updates/AdoptionUpdatePage.tsx` (4): reads or writes a Thai field; lines 30, 33, 83, 84
 - `src/app/residents/[id]/deceased/undo/page.tsx` (4): reads or writes a Thai field; lines 38, 42, 81, 82
 - `src/app/residents/[id]/hospital/return/page.tsx` (4): reads or writes a Thai field; lines 26, 30, 60, 61
 - `src/app/residents/[id]/rehome/return/page.tsx` (4): reads or writes a Thai field; lines 33, 37, 76, 77
 - `src/app/residents/new/IntakeForm.tsx` (4): reads or writes a Thai field; lines 116, 348, 349, 351
 - `src/app/weight/[id]/edit/page.tsx` (4): reads or writes a Thai field; lines 41, 44, 68, 69
 - `src/app/weight/new/page.tsx` (4): reads or writes a Thai field; lines 58, 61, 90, 91
-- `src/components/UnitsPanel.tsx` (4): reads or writes a Thai field; lines 35, 132, 326, 329
 - `src/lib/appeals/public.ts` (4): reads or writes a Thai field, binary choice; lines 24, 58, 144, 151
 - `src/lib/archive/resident-record.ts` (4): reads or writes a Thai field; lines 123, 236, 377, 500
 - `src/lib/diets/special-list.ts` (4): reads or writes a Thai field; lines 14, 55, 99, 122
@@ -150,10 +124,9 @@ Recommendation: `docs/decisions/2026-12-08-two-language-assumptions.md`.
 - `src/lib/site/product-mirror.ts` (4): two-language type, list or literal, reads or writes a Thai field; lines 19, 61, 63, 78
 - `src/lib/site/share.ts` (4): reads or writes a Thai field, binary choice; lines 38, 45, 141, 174
 - `src/app/admin/diets/ingredients/page.tsx` (3): two-language type, list or literal; lines 56, 57, 58
-- `src/app/admin/diets/page.tsx` (3): two-language type, list or literal; lines 81, 82, 83
 - `src/app/admin/website/GalleryPhotos.tsx` (3): reads or writes a Thai field; lines 35, 48, 60
 - `src/app/admin/website/PublishedProjects.tsx` (3): two-language type, list or literal, binary choice, reads or writes a Thai field; lines 20, 63, 100
-- `src/app/admin/website/SiteSettingsForm.tsx` (3): reads or writes a Thai field; lines 127, 146, 247
+- `src/app/admin/who-does-what/page.tsx` (3): binary choice, reads or writes a Thai field; lines 75, 80, 94
 - `src/app/adopt/PublicFooter.tsx` (3): reads or writes a Thai field; lines 52, 53, 75
 - `src/app/adopt/SitePageView.tsx` (3): reads or writes a Thai field, binary choice; lines 60, 78, 123
 - `src/app/clinic-visits/[id]/edit/page.tsx` (3): reads or writes a Thai field; lines 49, 56, 84
@@ -161,14 +134,11 @@ Recommendation: `docs/decisions/2026-12-08-two-language-assumptions.md`.
 - `src/app/enclosures/[id]/EnclosureHub.tsx` (3): reads or writes a Thai field; lines 41, 54, 55
 - `src/app/LanguageSwitcher.tsx` (3): two-language type, list or literal, binary choice; lines 62, 63, 65
 - `src/app/management/prescription-exceptions/page.tsx` (3): reads or writes a Thai field, binary choice; lines 44, 75, 140
-- `src/app/memes/actions.ts` (3): reads or writes a Thai field; lines 52, 133, 192
 - `src/app/memes/make/ResidentSearch.tsx` (3): reads or writes a Thai field; lines 9, 42, 78
-- `src/app/memes/MemeForm.tsx` (3): reads or writes a Thai field; lines 82, 180, 186
 - `src/app/platform/about/ProductNav.tsx` (3): two-language type, list or literal; lines 37, 39, 41
 - `src/app/platform/ProductHomeLink.tsx` (3): reads or writes a Thai field, binary choice; lines 18, 19, 21
-- `src/app/projects/actions.ts` (3): reads or writes a Thai field; lines 105, 136, 174
 - `src/app/reels/ReelLibrary.tsx` (3): reads or writes a Thai field, binary choice; lines 19, 43, 61
-- `src/app/residents/new/page.tsx` (3): reads or writes a Thai field; lines 48, 49, 88
+- `src/app/residents/new/page.tsx` (3): reads or writes a Thai field; lines 49, 50, 89
 - `src/components/ResidentPicker.tsx` (3): reads or writes a Thai field; lines 17, 24, 78
 - `src/lib/archive/resident-index-html.ts` (3): reads or writes a Thai field; lines 248, 249, 329
 - `src/lib/archive/resident-summary-pdf.tsx` (3): reads or writes a Thai field; lines 311, 312, 370
@@ -180,7 +150,6 @@ Recommendation: `docs/decisions/2026-12-08-two-language-assumptions.md`.
 - `src/lib/reels/queries.ts` (3): reads or writes a Thai field; lines 14, 36, 63
 - `src/lib/residents/near-names.ts` (3): reads or writes a Thai field; lines 100, 101, 128
 - `src/lib/translations/labels.ts` (3): reads or writes a Thai field, binary choice; lines 40, 49, 202
-- `src/app/admin/diets/AddButtons.tsx` (2): reads or writes a Thai field; lines 59, 101
 - `src/app/admin/facility-map/page.tsx` (2): two-language type, list or literal; lines 32, 62
 - `src/app/admin/security/actions.ts` (2): reads or writes a Thai field; lines 164, 186
 - `src/app/admin/website/FeaturedResident.tsx` (2): reads or writes a Thai field; lines 87, 88
@@ -190,18 +159,15 @@ Recommendation: `docs/decisions/2026-12-08-two-language-assumptions.md`.
 - `src/app/clinics/[id]/ClinicHub.tsx` (2): reads or writes a Thai field; lines 39, 210
 - `src/app/contacts/[id]/ContactHub.tsx` (2): reads or writes a Thai field; lines 42, 54
 - `src/app/immunizations/new/page.tsx` (2): reads or writes a Thai field; lines 44, 63
-- `src/app/management/units/actions.ts` (2): reads or writes a Thai field; lines 37, 132
 - `src/app/medical/diets/page.tsx` (2): binary choice; lines 46, 48
 - `src/app/medical/ResidentPicker.tsx` (2): binary choice; lines 59, 61
 - `src/app/medical/weight/page.tsx` (2): binary choice; lines 67, 159
-- `src/app/memes/[id]/edit/page.tsx` (2): reads or writes a Thai field; lines 21, 34
 - `src/app/memes/make/page.tsx` (2): reads or writes a Thai field; lines 22, 189
-- `src/app/memes/new/page.tsx` (2): reads or writes a Thai field; lines 16, 22
 - `src/app/operations/feeding-list/page.tsx` (2): binary choice; lines 49, 50
 - `src/app/operations/medication-list/page.tsx` (2): binary choice; lines 63, 65
 - `src/app/platform/content/actions.ts` (2): two-language type, list or literal; lines 31, 163
 - `src/app/platform/ProductLanguageLinks.tsx` (2): two-language type, list or literal; lines 16, 20
-- `src/app/projects/[id]/page.tsx` (2): two-language type, list or literal; lines 40, 41
+- `src/app/projects/[id]/page.tsx` (2): two-language type, list or literal; lines 41, 42
 - `src/app/reels/[id]/ReelView.tsx` (2): reads or writes a Thai field, binary choice; lines 35, 68
 - `src/app/services/sterilisation/page.tsx` (2): binary choice, two-language type, list or literal; lines 36, 97
 - `src/app/sitemap.ts` (2): two-language type, list or literal; lines 43, 47
@@ -215,8 +181,6 @@ Recommendation: `docs/decisions/2026-12-08-two-language-assumptions.md`.
 - `src/lib/clinics/shelter-visits.ts` (2): reads or writes a Thai field; lines 17, 41
 - `src/lib/donations/assets/seal.ts` (2): reads or writes a Thai field; lines 1321, 1525
 - `src/lib/i18n/shelter-prose.ts` (2): reads or writes a Thai field; lines 37, 39
-- `src/lib/management/fixed-outgoings.ts` (2): reads or writes a Thai field; lines 35, 100
-- `src/lib/memes/form.ts` (2): reads or writes a Thai field; lines 16, 39
 - `src/lib/memes/queries.ts` (2): reads or writes a Thai field; lines 22, 96
 - `src/lib/projects/public.ts` (2): two-language type, list or literal, binary choice; lines 99, 101
 - `src/lib/residents/card.ts` (2): reads or writes a Thai field; lines 18, 44
@@ -228,17 +192,19 @@ Recommendation: `docs/decisions/2026-12-08-two-language-assumptions.md`.
 - `worker/translate-engines.mjs` (2): two-language type, list or literal; lines 24, 155
 - `src/app/about/Registration.tsx` (1): reads or writes a Thai field; lines 9
 - `src/app/admin/blood-test-types/BloodTestTypesTable.tsx` (1): two-language type, list or literal; lines 127
+- `src/app/admin/diets/IngredientDetail.tsx` (1): two-language type, list or literal; lines 85
+- `src/app/admin/diets/page.tsx` (1): two-language type, list or literal; lines 82
+- `src/app/admin/diets/RecipeDetail.tsx` (1): two-language type, list or literal; lines 325
 - `src/app/admin/enclosures/EnclosuresTable.tsx` (1): reads or writes a Thai field; lines 361
 - `src/app/admin/immunization-types/ImmunizationTypesTable.tsx` (1): two-language type, list or literal; lines 132
 - `src/app/admin/medications/MedicationsTable.tsx` (1): two-language type, list or literal; lines 139
 - `src/app/admin/procedure-types/ProcedureTypesTable.tsx` (1): two-language type, list or literal; lines 125
 - `src/app/admin/security/CoversEnding.tsx` (1): reads or writes a Thai field; lines 30
 - `src/app/admin/security/UsersTable.tsx` (1): reads or writes a Thai field; lines 100
-- `src/app/admin/setup/page.tsx` (1): reads or writes a Thai field; lines 40
+- `src/app/admin/setup/page.tsx` (1): reads or writes a Thai field; lines 41
 - `src/app/admin/units/UnitsTable.tsx` (1): two-language type, list or literal; lines 85
 - `src/app/admin/website/PagePhotoCard.tsx` (1): reads or writes a Thai field; lines 18
 - `src/app/admin/website/preview-context.ts` (1): reads or writes a Thai field; lines 34
-- `src/app/admin/who-does-what/features/page.tsx` (1): reads or writes a Thai field; lines 41
 - `src/app/admin/zones/ZonesTable.tsx` (1): reads or writes a Thai field; lines 271
 - `src/app/adopt/[id]/page.tsx` (1): binary choice; lines 97
 - `src/app/adopt/page.tsx` (1): binary choice; lines 51
@@ -263,7 +229,8 @@ Recommendation: `docs/decisions/2026-12-08-two-language-assumptions.md`.
 - `src/app/management/shelter-friends/[id]/page.tsx` (1): two-language type, list or literal; lines 39
 - `src/app/medical/photos/page.tsx` (1): binary choice; lines 67
 - `src/app/medical/weight/WeighFirstList.tsx` (1): binary choice; lines 42
-- `src/app/memes/make/MemeMaker.tsx` (1): reads or writes a Thai field; lines 221
+- `src/app/memes/[id]/edit/page.tsx` (1): reads or writes a Thai field; lines 21
+- `src/app/memes/new/page.tsx` (1): reads or writes a Thai field; lines 16
 - `src/app/our-work/[id]/page.tsx` (1): binary choice; lines 75
 - `src/app/our-work/page.tsx` (1): binary choice; lines 47
 - `src/app/photos/add/AddPhotosFlow.tsx` (1): binary choice; lines 192

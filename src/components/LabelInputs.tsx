@@ -28,6 +28,7 @@ export function LabelInputs({
   idPrefix,
   className,
   bare,
+  rows,
 }: {
   column: string;
   label: string;
@@ -38,21 +39,25 @@ export function LabelInputs({
   className?: string;
   /** No wrapping label or caption: for a table cell. */
   bare?: boolean;
+  /** Draw a textarea of this many rows instead of a one-line input (a sentence or two of prose). */
+  rows?: number;
 }) {
   const controlled = values !== undefined;
   return (
     <>
       {labelLocales.map((l) => {
         const id = `${idPrefix ?? "label"}-${column}-${l}`;
+        const Field = rows ? "textarea" : "input";
         const input = (
-          <input
+          <Field
             id={id}
+            rows={rows}
             name={labelFieldName(column, l)}
             lang={l}
             aria-label={bare ? `${label} (${languageName(l)})` : undefined}
             className={className ?? inputClass}
             {...(controlled
-              ? { value: values?.[l] ?? "", onChange: (e: React.ChangeEvent<HTMLInputElement>) => onChange?.(l, e.target.value) }
+              ? { value: values?.[l] ?? "", onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => onChange?.(l, e.target.value) }
               : { defaultValue: defaultValues?.[l] ?? "" })}
           />
         );

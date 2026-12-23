@@ -16,7 +16,7 @@ import { MAX_LOGO_BYTES, MAX_UPLOAD_BYTES, WEBSITE_IMAGE_MIME_TYPES } from "@/li
 import { checkFileSignature, formatNames } from "@/lib/uploads/file-signature";
 import { getT } from "@/lib/i18n/get-t";
 import { dbRefusal } from "@/lib/db-refusal";
-import { withLabel, type Labels } from "@/lib/i18n/labels";
+import { labelValuesFromForm, withLabel, withLabelValues, type LabelValues, type Labels } from "@/lib/i18n/labels";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 import { isContactChannel } from "@/lib/site/channels";
 import { PAGE_PHOTO_SLUGS, isSitePageSlug, type SitePageSlug } from "@/lib/site/pages";
@@ -170,7 +170,7 @@ async function foldThaiIntoLabels(
   let labels: NonNullable<Labels> = data?.labels ?? {};
   const rest: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(patch)) {
-    if (key.endsWith("_th")) labels = withLabel(labels, key.slice(0, -3), "th", value as string | null);
+    if (key.startsWith("labels:")) labels = withLabelValues(labels, key.slice(7), value as LabelValues);
     else rest[key] = value;
   }
   return { ...rest, labels };
@@ -261,29 +261,29 @@ async function siteContentPatch(
     return {
       patch: {
         tagline: text("tagline"),
-        tagline_th: optional("tagline_th"),
+        "labels:tagline": labelValuesFromForm(formData, "tagline"),
         hero_eyebrow: optional("hero_eyebrow"),
-        hero_eyebrow_th: optional("hero_eyebrow_th"),
+        "labels:hero_eyebrow": labelValuesFromForm(formData, "hero_eyebrow"),
         hero_place: optional("hero_place"),
-        hero_place_th: optional("hero_place_th"),
+        "labels:hero_place": labelValuesFromForm(formData, "hero_place"),
         hero_heading: optional("hero_heading"),
-        hero_heading_th: optional("hero_heading_th"),
+        "labels:hero_heading": labelValuesFromForm(formData, "hero_heading"),
         colour_scheme: parseSiteTheme(formData.get("colour_scheme")),
         footer_name: optional("footer_name"),
-        footer_name_th: optional("footer_name_th"),
+        "labels:footer_name": labelValuesFromForm(formData, "footer_name"),
         meta_title: optional("meta_title"),
-        meta_title_th: optional("meta_title_th"),
+        "labels:meta_title": labelValuesFromForm(formData, "meta_title"),
         share_description: optional("share_description"),
-        share_description_th: optional("share_description_th"),
+        "labels:share_description": labelValuesFromForm(formData, "share_description"),
         hero_alt: text("hero_alt"),
-        hero_alt_th: optional("hero_alt_th"),
+        "labels:hero_alt": labelValuesFromForm(formData, "hero_alt"),
         visiting_hours: optional("visiting_hours"),
-        visiting_hours_th: optional("visiting_hours_th"),
+        "labels:visiting_hours": labelValuesFromForm(formData, "visiting_hours"),
         contact_email: optional("contact_email"),
         contact_address: optional("contact_address"),
-        contact_address_th: optional("contact_address_th"),
+        "labels:contact_address": labelValuesFromForm(formData, "contact_address"),
         registration_text: optional("registration_text"),
-        registration_text_th: optional("registration_text_th"),
+        "labels:registration_text": labelValuesFromForm(formData, "registration_text"),
         ...gift,
         contact_phone: optional("contact_phone"),
         contact_line: optional("contact_line"),
