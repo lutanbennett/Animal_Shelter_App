@@ -1636,6 +1636,22 @@ export const ENTRIES = {
       expect: "It is offered on the immunization form and counted in the \"missing\" check on the hub.",
     },
   ],
+  "origins": [
+    {
+      activity: "Fix an origin's name, date or story",
+      needs: "reference.origins:edit",
+      device: "both",
+      do: "Open Origins from Settings, open one, change the name, date or story and press Save.",
+      expect: "The page says Saved, and after a reload the new name, date and story are still there.",
+    },
+    {
+      activity: "Add or remove an origin's photos and videos",
+      needs: "reference.origins:edit",
+      device: "both",
+      do: "On an origin's page press Add a photo, choose a picture, then press Remove under it.",
+      expect: "The picture shows on that origin's page only and is gone after Remove; it never appears on an animal's own photos.",
+    },
+  ],
   "procedure-types": [
     {
       activity: "Add or merge a procedure type",

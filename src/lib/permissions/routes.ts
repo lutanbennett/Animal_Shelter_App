@@ -1039,6 +1039,7 @@ export const ROUTES: readonly RouteEntry[] = [
     // Settings → Origins (0609, #ostry): the list and each origin's own page below it. Card edit_origins.
     path: "/admin/origins",
     activity: "reference.origins",
+    level: "read",
     icon: SECTION_ICONS.diet,
     label: (t) => t.nav.origins,
     device: "any",
