@@ -576,7 +576,7 @@
    "state": "buildable",
    "text": "Finish t9: the 16 editor forms still on a fixed Thai field take one field per listed language, using LabelInputs (src/components/LabelInputs.tsx)",
    "since": "2026-12-23",
-   "detail": "Left after t9 (18 of 34 forms done, baseline 1038 to its recorded figure). Remaining: admin/website/SiteSettingsForm, admin/diets AddButtons + IngredientDetail + RecipeDetail, admin/facility-map/MapEditor (actions take nameTh arguments), admin/who-does-what FeaturesPanel + CardBoard + CreateRoleForm (actions take nameTh arguments), management/cashflow/fixed-outgoings/FixedOutgoingsEditor, platform/content/faq/FaqEditor, platform/content/ProductContentEditor, projects/[id]/FolderView + projects/FolderGrid, components/UnitsPanel, admin/setup/DefaultRoles, memes/MemeForm. Pattern: labelValuesFromForm/withLabelValues in the action, LabelInputs in the form. Check each one writes a labels jsonb (not a _th column) before converting. t10 stays blocked until t9 and this are done."
+   "detail": "2026-12-23 (mulng-forms-rest): 14 of the 16 are converted. Left: platform/content/faq/FaqEditor and platform/content/ProductContentEditor, whose Thai is not typed in the form and is read from the platform_content.th column, which has no per-language store (needs a schema slot). Pattern: labelValuesFromForm/withLabelValues in the action, LabelInputs in the form. t10 stays blocked until these two are done."
   }
  ],
  "acctm": [
