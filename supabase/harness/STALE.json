@@ -4,7 +4,6 @@
   "0326_social_library_split_harness.sql": "stale: written before shelter_id became NOT NULL (per-shelter tables); the insert omits shelter_id. Not diagnosed individually",
   "0329_reels_card_split_harness.sql": "stale: written before shelter_id became NOT NULL (per-shelter tables); the insert omits shelter_id. Not diagnosed individually",
   "0330_reel_resident_tags_harness.sql": "stale: written before shelter_id became NOT NULL (per-shelter tables); the insert omits shelter_id. Not diagnosed individually",
-  "0335_suppliers_harness.sql": "UNDIAGNOSED failure, may be stale or a real fault: FAIL 0a no admin login on dev CONTEXT:  PL/pgSQL function inline_code_block line 28 at RAISE \"}",
   "0338_suppliers_card_harness.sql": "stale: written before shelter_id became NOT NULL (per-shelter tables); the insert omits shelter_id. Not diagnosed individually",
   "0345_text_approval_card_harness.sql": "stale: written before shelter_id became NOT NULL (per-shelter tables); the insert omits shelter_id. Not diagnosed individually",
   "0346_approval_default_null_harness.sql": "stale: written before shelter_id became NOT NULL (per-shelter tables); the insert omits shelter_id. Not diagnosed individually",
