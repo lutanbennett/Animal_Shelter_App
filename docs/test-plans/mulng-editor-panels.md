@@ -14,7 +14,7 @@
 | PR | pending: opened after this commit |
 | Tested by / date | Claude, 2026-12-23 |
 | Carries a migration? | no |
-| Tested at SHA | 2cafd7ec3 |
+| Tested at SHA | 24ae214c3 |
 
 ## 1. Scope and risk
 
@@ -40,7 +40,15 @@ because nothing looked wrong is worse than one left unticked, because it is
 indistinguishable from one that passed.
 
 - [ ] node scripts/worktree.mjs sync - origin/main merged in clean — n/a: not applicable to a form-input change with no new page, card or role
-- [ ] gates line - pending: pasted from the finishing run before merge
+- [x] `node scripts/gates.mjs` ends with the gates line, every exit code 0:
+
+```
+=== gates: typecheck exited 0 after 235s
+=== gates: lint exited 0 after 248s
+=== gates: test exited 0 after 96s
+=== gates: build exited 0 after 227s
+gates: typecheck=0 lint=0 test=0 build=0
+```
 - [ ] CI green on the PR - n/a: not yet — the PR does not exist at this commit
 
 ## 3. Schema and data — *skip if no migration*
