@@ -11,7 +11,7 @@
 | PR | pending: number known once opened |
 | Tested by / date | Claude / 2026-12-23 |
 | Carries a migration? | yes — `0613_can_pay_for_things.sql` |
-| Tested at SHA | `154fad333` |
+| Tested at SHA | `9a86ad978` |
 
 ## 1. Scope and risk
 
@@ -23,7 +23,7 @@
 ## 2. Automated gates
 
 - [x] `node scripts/worktree.mjs sync` run
-- [x] `node scripts/gates.mjs` — GATES_LINE
+- [x] `node scripts/gates.mjs` — `gates: typecheck=0 lint=0 test=0 build=0`
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
 
 ## 3. Schema and data
