@@ -358,6 +358,8 @@ const PINNED = {
   "/admin/setup": { guards: ['requireAnyPageIn("settings")'], decides: [] },
   "/management": { guards: ['requireAnyPageIn("management")'], decides: [] },
   "/operations": { guards: ['requireAnyPageIn("operations")'], decides: [] },
+  // The six subject hubs and two sub-hubs (#nvsix t2): /hub/<key>, open to whoever opens one page under it.
+  "/hub/[hub]": { guards: ["requireAnyPageInHub(hub)"], decides: [] },
 
   // Admin rules, not activities (§6: a power only one role holds is not a cell): who signs in,
   // and seeing another role's home screen.
@@ -479,7 +481,7 @@ const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\
 const norm = (s) => s.replace(/\s+/g, " ").replace(/\(\s/g, "(").replace(/\s\)/g, ")");
 const guardsIn = (text) =>
   [
-    ...text.matchAll(/\b(?:requirePermission|requireFullResident|requireAnyPageIn|requireAdminUser|requireRole)\((?:[^()]|\([^()]*\))*\)/g),
+    ...text.matchAll(/\b(?:requirePermission|requireFullResident|requireAnyPageIn|requireAnyPageInHub|requireAdminUser|requireRole)\((?:[^()]|\([^()]*\))*\)/g),
     ...text.matchAll(/\bif \((?:[^()]|\([^()]*\))*\) refuseFor\(\w+\)/g),
   ]
     .map((m) => norm(m[0]))
