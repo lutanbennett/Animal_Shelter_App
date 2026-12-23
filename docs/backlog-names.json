@@ -376,5 +376,7 @@
   "bagcs": "Ask what dog food costs",
   "whopd": "Who paid list and I paid",
   "shrgr": "New shelters arrive without defaults",
-  "hrsix": "Six failing SQL harnesses"
+  "hrsix": "Six failing SQL harnesses",
+  "uatch": "Clear UAT refresh history",
+  "xprpt": "Self-service report explorer"
 }
