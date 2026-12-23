@@ -88,7 +88,7 @@ export default async function RememberedNamesPage(props: { searchParams: Promise
       {animalsTab ? (
         <>
           <p className="text-sm text-muted">{r.animalsHint}</p>
-          {canDeleteAnimal && <AddNameForm kind="animal" options={addOptions} />}
+          {canDeleteAnimal && <AddNameForm kind="animal" options={addOptions} canAdd={canDeleteAnimal} />}
           {animalError && <p className="text-sm text-danger">{r.couldntLoad}: {animalError}</p>}
           {animals.length === 0 && !animalError ? (
             <p className="text-sm text-muted">{r.none}</p>
@@ -128,7 +128,7 @@ export default async function RememberedNamesPage(props: { searchParams: Promise
       {stockTab && (
         <>
           <p className="text-sm text-muted">{r.stockHint}</p>
-          {canWriteStock && <AddNameForm kind="stock" options={addOptions} />}
+          {canWriteStock && <AddNameForm kind="stock" options={addOptions} canAdd={canWriteStock} />}
           {stockRows.length === 0 ? <p className="text-sm text-muted">{r.none}</p> : (
             <div className="overflow-x-auto rounded border border-border">
               <table className="w-full text-sm">

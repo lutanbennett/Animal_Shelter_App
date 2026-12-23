@@ -7,10 +7,11 @@ import { useI18n } from "@/lib/i18n/I18nProvider";
 import { addRememberedResidentName, addRememberedStockName } from "../actions";
 
 /** One press confirms one name. The page draws it only when the login holds what the action asks (resident.record at edit, or stock.delivery / stock.purchasing at edit). */
-export function AddNameForm({ kind, options }: { kind: "animal" | "stock"; options: { id: string; label: string }[] }) {
+export function AddNameForm({ kind, options, canAdd = false }: { kind: "animal" | "stock"; options: { id: string; label: string }[]; canAdd?: boolean }) {
   const [state, onSubmit, pending] = useWriteForm(kind === "animal" ? addRememberedResidentName : addRememberedStockName, undefined);
   const { t } = useI18n();
   const r = t.management.suppliers.remembered;
+  if (!canAdd) return null;
   return (
     <form onSubmit={onSubmit} className="flex flex-wrap items-end gap-2">
       <input name="name" aria-label={r.addName} placeholder={r.addName} required className="rounded border border-border bg-surface px-2 py-1 text-sm" />
