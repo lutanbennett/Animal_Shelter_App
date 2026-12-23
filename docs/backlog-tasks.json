@@ -3022,8 +3022,7 @@
   {
    "id": "t5",
    "text": "Archive an origin so it drops out of the intake drop-down but stays readable on the residents that came from it.",
-   "state": "buildable",
-   "since": "2026-12-16",
+   "done": "2026-12-23",
    "detail": "Asked for by Lutan 2026-12-16: a batch arrives with its story, and after that intake the origin is never picked again, so the list only grows. THE PATTERN ALREADY EXISTS IN THIS CODEBASE and should be copied rather than invented: suppliers and contacts carry archived_at (contacts also archived_by and archive_reason), pickers filter it out (deliveries/page.tsx line 201, bills/email/route.ts line 69), and the archived row still opens on its own hub showing 'Archived on <date>' (ContactHub.tsx line 168). Same three parts here: a column on group_origins, .is('archived_at', null) on the intake picker only, and the origin still shown wherever a resident's origin is displayed. Two things to get right: archiving must never detach the residents already pointing at it, and an archived origin must still be visible on the origins screen behind a 'show archived' toggle, as contacts does (management/contacts/page.tsx line 33), or it cannot be brought back. Archiving must not hide the origin's photos and videos from the residents that carry them (t4)."
   },
   {
