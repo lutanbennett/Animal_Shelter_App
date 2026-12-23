@@ -76,6 +76,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  "Account \u2192 Home screen icons now has a search box: type part of a page name (in English or Thai) and only the matching icons stay, and clearing it brings them all back.",
   { text: "Bills now opens its own page under Money, holding every bill, what is owed, utilities, vet costs, imports and settings. Medical and Set up pages now say what each tile is for, Security sits on The shelter, and \u201cAnimals\u201d in the menu groups now reads \u201cResidents\u201d.", cards: ["bills", "view_residents"] },
   { text: "The left-hand menu\u2019s subject headings now have a page of their own: Residents, Money, Place and things, People, Public face and The shelter, each a grid of the pages you may open with a sentence on what each is for. Medical (under Residents) and Set up (under The shelter) open pages of their own. The Operations, Management and Settings pages still work.", cards: ["view_residents", "bills", "enclosures", "contacts", "website", "dashboard"] },
   { text: "An origin can now be archived from Settings \u2192 Origins, so it stops being offered when an animal is registered. Its animals keep it, with its story and photos, and it can be restored any time.", cards: ["edit_origins"] },

@@ -5,7 +5,7 @@ import { buildIconSvg, type IconStyle } from "@/lib/home-icons/svg";
 import { iconFileStem, type CatalogueIcon } from "@/lib/home-icons/catalogue-shared";
 
 type Labels = Record<
-  "styleLabel" | "dark" | "light" | "nameLabel" | "withName" | "iconOnly" | "save180" | "save1024" | "address" | "copy" | "copied",
+  "styleLabel" | "dark" | "light" | "nameLabel" | "withName" | "iconOnly" | "save180" | "save1024" | "address" | "copy" | "copied" | "searchLabel" | "searchPlaceholder" | "searchClear" | "searchNone",
   string
 >;
 
@@ -37,6 +37,7 @@ async function save(icon: CatalogueIcon, style: IconStyle, showName: boolean, si
 export function IconLibrary({ icons, labels: h }: { icons: CatalogueIcon[]; labels: Labels }) {
   const [style, setStyle] = useState<IconStyle>("dark");
   const [showName, setShowName] = useState(true);
+  const [query, setQuery] = useState("");
   const [copied, setCopied] = useState<string | null>(null);
   // "" on the server and while hydrating, the site address after, so the two renders agree.
   const origin = useSyncExternalStore(
@@ -44,6 +45,9 @@ export function IconLibrary({ icons, labels: h }: { icons: CatalogueIcon[]; labe
     () => window.location.origin,
     () => "",
   );
+
+  const needle = query.trim().toLocaleLowerCase();
+  const shown = needle ? icons.filter((i) => i.label.toLocaleLowerCase().includes(needle)) : icons;
 
   const pill = (on: boolean) =>
     `rounded border px-3 py-1.5 text-sm ${on ? "border-primary bg-primary text-primary-foreground" : "border-border text-foreground"}`;
@@ -60,8 +64,22 @@ export function IconLibrary({ icons, labels: h }: { icons: CatalogueIcon[]; labe
           <button type="button" className={pill(!showName)} onClick={() => setShowName(false)}>{h.iconOnly}</button>
         </div>
       </div>
+      <div className="flex max-w-md items-center gap-2">
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          aria-label={h.searchLabel}
+          placeholder={h.searchPlaceholder}
+          className="min-w-0 flex-1 rounded border border-border bg-surface px-3 py-1.5 text-sm text-foreground"
+        />
+        {query && (
+          <button type="button" className="rounded border border-border px-3 py-1.5 text-sm" onClick={() => setQuery("")}>{h.searchClear}</button>
+        )}
+      </div>
+      {shown.length === 0 && <p className="text-sm text-muted" role="status">{h.searchNone}</p>}
       <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {icons.map((icon) => {
+        {shown.map((icon) => {
           const preview = buildIconSvg({ inner: icon.inner, label: icon.label, showName, style, size: 180 });
           const url = origin + icon.path;
           return (
