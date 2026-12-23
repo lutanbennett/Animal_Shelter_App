@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/get-t";
 import { requirePermission } from "@/lib/permissions/require";
 import { can } from "@/lib/permissions/can";
+import { ArchiveButton } from "./ArchiveButton";
 import { OriginForm } from "./OriginForm";
 import { OriginMedia, type OriginMediaItem } from "./OriginMedia";
 
@@ -20,9 +21,9 @@ export default async function OriginPage({ params }: { params: Promise<{ id: str
   const supabase = await createClient();
   const { data: origin } = await supabase
     .from("group_origins")
-    .select("id, name, date, notes")
+    .select("id, name, date, notes, archived_at")
     .eq("id", id)
-    .maybeSingle<{ id: string; name: string; date: string | null; notes: string | null }>();
+    .maybeSingle<{ id: string; name: string; date: string | null; notes: string | null; archived_at: string | null }>();
   if (!origin) notFound();
   const { data: media } = await supabase
     .from("attachments")
@@ -38,7 +39,9 @@ export default async function OriginPage({ params }: { params: Promise<{ id: str
       <div>
         <Link href="/admin/origins" className="text-sm text-primary hover:underline">{o.back}</Link>
         <h1 className="text-2xl font-semibold text-foreground">{origin.name}</h1>
+        {origin.archived_at && <p className="text-sm text-muted">{o.archivedOn(origin.archived_at.slice(0, 10))}</p>}
       </div>
+      {canEdit && <ArchiveButton id={id} archived={!!origin.archived_at} />}
       <OriginForm origin={origin} canEdit={canEdit} />
       <OriginMedia originId={id} items={media ?? []} canEdit={canEdit} />
     </main>

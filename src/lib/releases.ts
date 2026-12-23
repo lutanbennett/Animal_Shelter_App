@@ -76,6 +76,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "An origin can now be archived from Settings \u2192 Origins, so it stops being offered when an animal is registered. Its animals keep it, with its story and photos, and it can be restored any time.", cards: ["edit_origins"] },
   { text: "An adoption update now has one Put this on the website panel on its edit page: whether its photos and words are approved and whether it is shared, with each press offered only if your cards allow it.", cards: ["adoption_news", "approve_text", "approve_photos"] },
   { text: "A project folder and an animal\u2019s Edit page now each have one Put this on the website panel: what is done and what is still to do (photos, words, listing), with each press offered only if your cards allow it.", cards: ["project_folders", "residents"] },
   { text: "A fundraising event can now have a start and end time and a map link. The website shows the time beside the date, and a Get directions link on the event page.", cards: ["run_fundraising_events"] },

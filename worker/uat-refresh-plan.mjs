@@ -72,7 +72,7 @@ export const COPY_TABLES = [
   { table: "fixed_outgoings", key: ["id"], logins: { updated_by: "null" } },
   { table: "foundation_documents", key: ["id"], logins: { created_by: "null" }, driveIds: ["drive_file_id"], driveNotNull: ["drive_file_id"] },
   { table: "frequency", key: ["id"] },
-  { table: "group_origins", key: ["id"] },
+  { table: "group_origins", key: ["id"], logins: { archived_by: "null" } },
   { table: "immunization_types", key: ["id"] },
   { table: "impact_baselines", key: ["id"], logins: { set_by: "null" } },
   { table: "label_drafts", key: ["table_name", "row_id", "column_name"], logins: { proposed_by: "null" } },
