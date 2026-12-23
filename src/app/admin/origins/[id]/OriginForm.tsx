@@ -2,6 +2,7 @@
 
 import { useWriteForm } from "@/lib/use-write-form";
 import { ActionButton } from "@/components/ActionButton";
+import { DateInput } from "@/components/DateInput";
 import { ACTION_ICONS } from "@/components/hub-icons";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { saveOrigin } from "../actions";
@@ -21,7 +22,7 @@ export function OriginForm({ origin, canEdit }: { origin: { id: string; name: st
       </div>
       <div className="flex flex-col gap-1">
         <label htmlFor="date" className="text-sm font-medium text-muted">{f.date}</label>
-        <input id="date" name="date" type="date" defaultValue={origin.date ?? ""} readOnly={!canEdit} className={FIELD} />
+        <DateInput id="date" name="date" defaultValue={origin.date ?? ""} readOnly={!canEdit} className={FIELD} />
       </div>
       <div className="flex flex-col gap-1">
         <label htmlFor="notes" className="text-sm font-medium text-muted">{f.story}</label>
