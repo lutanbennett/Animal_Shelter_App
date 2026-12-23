@@ -11,7 +11,7 @@
 | PR | pending |
 | Tested by / date | Claude, 2026-12-23 |
 | Carries a migration? | no |
-| Tested at SHA | SHA_HERE |
+| Tested at SHA | 0a5068e21 |
 
 ## 1. Scope and risk
 
@@ -26,7 +26,11 @@
 - [x] `node scripts/gates.mjs` ends with one line of the shape `gates: typecheck=<N> lint=<N> test=<N> build=<N>`:
 
 ```
-GATES_HERE
+=== gates: typecheck exited 0 after 91s
+=== gates: lint exited 0 after 239s
+=== gates: test exited 0 after 144s
+=== gates: build exited 0 after 335s
+gates: typecheck=0 lint=0 test=0 build=0
 ```
 
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
@@ -144,6 +148,6 @@ Automated checks by: Claude  Date: 2026-12-23
 
 ### Manual verification
 
-pending: the save press on /admin/enclosures
+Manual verification by: pending: the save press on /admin/enclosures
 
 Result: pass with accepted defects
