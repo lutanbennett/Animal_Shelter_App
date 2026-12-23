@@ -121,6 +121,15 @@ export const ENTRIES = {
       expect: "The screen turns light at once and stays light on every page and on the second device; all text is easy to read. Pick Dark to go back.",
     },
   ],
+  "subject-pages": [
+    {
+      activity: "Find a page by its subject",
+      device: "both",
+      audience: "signedin",
+      do: "In the left-hand menu open a subject heading, then choose Open the page for this subject.",
+      expect: "A page of tiles for that subject, each with a sentence on what it is for. Residents has a Medical tile and The shelter has a Set up tile. Only pages your cards open are shown.",
+    },
+  ],
   "home-screen-icons": [
     {
       activity: "Put a card on your phone's home screen",
