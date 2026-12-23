@@ -46,13 +46,13 @@ begin
   end if;
 end $$;
 
-do $
+do $$
 begin
   if exists (select 1 from pg_roles where rolname = 'rls_definer') then
     drop policy if exists definer_all on public.login_pay_settings;
     create policy definer_all on public.login_pay_settings for all to rls_definer using (true) with check (true);
   end if;
-end $;
+end $$;
 
 -- Back-fill. Only inserts rows that are missing, so a re-run never overwrites a person's own choice.
 insert into public.login_pay_settings (shelter_id, user_id, can_pay_for_things)
