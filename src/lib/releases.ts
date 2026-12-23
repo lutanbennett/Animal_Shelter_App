@@ -76,6 +76,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "There is now an Origins page in Settings: list the places groups of animals came from, fix a misspelt name, set the date, write the story, and add the rescue photos and videos. They show on that page only, never on an animal's own gallery, and nothing there is public.", cards: ["edit_origins"] },
   { text: "Making a bill from a payment slip now remembers the name printed on the slip for the supplier you chose, so the next slip with that name is matched to it. If the same name is later chosen for two suppliers, it asks you instead of picking one.", cards: ["suppliers"] },
   { text: "Settings now shows what is waiting for a person (photos, bills, medical emails and so on) next to your pinned cards, with a link to the full list.", cards: ["review_hub"] },
   { text: "Platform console: a country's tax, currency and zone are now entered once and every shelter in that country follows them. Each shelter just picks its country.", admin: true },

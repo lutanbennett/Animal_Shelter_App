@@ -29,7 +29,7 @@ export default async function OriginPage({ params }: { params: Promise<{ id: str
     .select("id, drive_file_id, file_name, media_kind")
     .eq("owner_type", "group_origin")
     .eq("owner_id", id)
-    .order("created_at")
+    .order("uploaded_at")
     .returns<OriginMediaItem[]>();
 
   const canEdit = can(perms, "reference.origins");
