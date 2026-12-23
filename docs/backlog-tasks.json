@@ -3817,13 +3817,5 @@
    "since": "2026-12-23",
    "blockedBy": "crwnt.t1"
   }
- ],
- "icnsr": [
-  {
-   "id": "t1",
-   "text": "Add a search box that narrows the icon grid by label, case-insensitive, with clearing it restoring every icon. Match the label in the language being shown - the page offers English and Thai. Check it at phone width, where the scroll problem is worst. IconLibrary.tsx has no filter today; the grid is one tile per iconCatalogue entry.",
-   "state": "buildable",
-   "since": "2026-12-23"
-  }
  ]
 }
