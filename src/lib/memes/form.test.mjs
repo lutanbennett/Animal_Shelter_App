@@ -8,10 +8,10 @@ test("tags are lower-cased, trimmed, deduplicated and blanks dropped", () => {
 });
 
 test("a blank title is the first refusal; long captions the last", () => {
-  const base = { title: "x", captionEn: "", captionTh: "", tags: "", residentIds: [] };
+  const base = { title: "x", captionEn: "", captionLabels: {}, tags: "", residentIds: [] };
   assert.equal(checkMemeFields({ ...base, title: "  " }), "title");
   assert.equal(checkMemeFields({ ...base, title: "a".repeat(121) }), "titleLong");
-  assert.equal(checkMemeFields({ ...base, captionTh: "ก".repeat(2001) }), "captionLong");
+  assert.equal(checkMemeFields({ ...base, captionLabels: { th: "ก".repeat(2001) } }), "captionLong");
   assert.equal(checkMemeFields(base), null);
 });
 

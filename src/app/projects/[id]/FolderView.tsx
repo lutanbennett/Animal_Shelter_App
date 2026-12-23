@@ -1,6 +1,7 @@
 "use client";
 
-import { labelIn, labelOr } from "@/lib/i18n/labels";
+import { labelIn, labelOr, labelValuesOf } from "@/lib/i18n/labels";
+import { LabelInputs } from "@/components/LabelInputs";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -152,10 +153,7 @@ export function FolderView({
                 {f.nameLabel}
                 <input name="name" defaultValue={folder.name} required autoFocus maxLength={120} className={inputClass} />
               </label>
-              <label className="flex flex-col gap-1 text-xs font-medium text-muted">
-                {f.nameThLabel}
-                <input name="nameTh" defaultValue={labelIn(folder.labels, "name", "th") ?? ""} maxLength={120} className={inputClass} />
-              </label>
+              <LabelInputs column="name" label={f.nameLabel} idPrefix="folder-name" defaultValues={labelValuesOf(folder.labels, "name")} className={inputClass} />
             </div>
             <div className="flex justify-end gap-2">
               <ActionButton icon={ACTION_ICONS.clear} onClick={() => setMode("view")} disabled={isPending}>
@@ -271,11 +269,7 @@ export function FolderView({
                     run(() => saveInfo((requestId) => updateProjectFolderInfo(folder.id, formData, requestId)), () => setMode("view"));
                   }}
                 >
-                  <label className="flex flex-col gap-1 text-xs font-medium text-muted">
-                    {info.thaiTitle}
-                    <input name="nameTh" defaultValue={labelIn(folder.labels, "name", "th") ?? ""} maxLength={120} className={inputClass} />
-                    <span className="font-normal">{info.thaiTitleHint}</span>
-                  </label>
+                  <LabelInputs column="name" label={f.nameLabel} idPrefix="folder-info-name" defaultValues={labelValuesOf(folder.labels, "name")} className={inputClass} />
                   <label className="flex flex-col gap-1 text-xs font-medium text-muted">
                     {info.summary}
                     <textarea name="summary" defaultValue={folder.summary ?? ""} rows={5} className={inputClass} />

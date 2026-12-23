@@ -6,6 +6,8 @@ import { ACTION_ICONS } from "@/components/hub-icons";
 import { useWriteForm } from "@/lib/use-write-form";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import type { SiteContent } from "@/lib/site/content";
+import { LabelInputs } from "@/components/LabelInputs";
+import { labelValuesOf } from "@/lib/i18n/labels";
 import { SITE_THEMES, SITE_THEME_PREVIEW, SITE_THEME_STANDARD_PREVIEW, parseSiteTheme } from "@/lib/site/theme";
 import {
   checkFacebookUrl,
@@ -124,7 +126,6 @@ export function SiteSettingsForm({
     hint?: string,
     rows?: number,
   ) {
-    const thName = `${name}_th` as keyof SiteContent & string;
     const Field = rows ? "textarea" : "input";
     return (
       <div className="flex flex-col gap-2">
@@ -142,16 +143,14 @@ export function SiteSettingsForm({
               className={inputClass}
             />
           </label>
-          <label className="flex flex-col gap-1 text-xs text-muted">
-            {t.translations.language.th}
-            <Field
-              name={thName}
-              lang="th"
-              defaultValue={(content[thName] as string | null) ?? ""}
-              rows={rows}
-              className={inputClass}
-            />
-          </label>
+          <LabelInputs
+            column={name}
+            label={label}
+            idPrefix="site"
+            defaultValues={labelValuesOf(content.labels, name)}
+            rows={rows}
+            className={inputClass}
+          />
         </div>
       </div>
     );
@@ -243,16 +242,13 @@ export function SiteSettingsForm({
             className={inputClass}
           />
         </label>
-        <label className="flex flex-col gap-1 text-sm font-medium text-muted">
-          {s.contactAddressTh}
-          <input
-            name="contact_address_th"
-            lang="th"
-            defaultValue={content.contact_address_th ?? ""}
-            className={inputClass}
-          />
-          <span className="text-xs font-normal">{s.contactAddressThHint}</span>
-        </label>
+        <LabelInputs
+          column="contact_address"
+          label={s.contactAddress}
+          idPrefix="site"
+          defaultValues={labelValuesOf(content.labels, "contact_address")}
+          className={inputClass}
+        />
         <label className="flex flex-col gap-1 text-sm font-medium text-muted sm:col-span-2">
           {s.contactMapUrl}
           <input

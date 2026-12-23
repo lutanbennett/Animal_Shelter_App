@@ -218,7 +218,6 @@ export function MemeMaker({
       const data = new FormData();
       data.set("title", title);
       data.set("captionEn", words.slice(0, 2000));
-      data.set("captionTh", "");
       data.set("tags", "meme maker");
       for (const id of residentIds) data.append("residentIds", id);
       // The list is the whole choice, including a resident taken off: the server must not add the photo's back.

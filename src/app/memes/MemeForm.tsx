@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { labelFieldName, labelLocales } from "@/lib/i18n/labels";
+import { languageName } from "@/components/LabelInputs";
 import { useWriteCall } from "@/lib/use-write-form";
 import { WRITE_REQUEST_FIELD } from "@/lib/write-requests";
 import { useI18n } from "@/lib/i18n/I18nProvider";
@@ -79,7 +81,7 @@ export function MemeForm({
     const data = new FormData();
     data.set("title", fields.title);
     data.set("captionEn", fields.captionEn);
-    data.set("captionTh", fields.captionTh);
+    for (const [l, text] of Object.entries(fields.captionLabels)) data.set(labelFieldName("caption_en", l), text);
     data.set("tags", fields.tags);
     for (const id of fields.residentIds) data.append("residentIds", id);
 
@@ -175,19 +177,22 @@ export function MemeForm({
         <span className={hintClass}>{f.captionHint}</span>
       </div>
 
-      <div className="flex flex-col gap-1">
-        <label htmlFor="meme-caption-th" className={labelClass}>
-          {f.captionTh}
-        </label>
-        <textarea
-          id="meme-caption-th"
-          value={fields.captionTh}
-          maxLength={MEME_CAPTION_MAX}
-          onChange={(e) => set("captionTh", e.target.value)}
-          className={textareaClass}
-          rows={3}
-        />
-      </div>
+      {labelLocales.map((l) => (
+        <div key={l} className="flex flex-col gap-1">
+          <label htmlFor={`meme-caption-${l}`} className={labelClass}>
+            {f.captionLanguage(languageName(l))}
+          </label>
+          <textarea
+            id={`meme-caption-${l}`}
+            lang={l}
+            value={fields.captionLabels[l] ?? ""}
+            maxLength={MEME_CAPTION_MAX}
+            onChange={(e) => set("captionLabels", { ...fields.captionLabels, [l]: e.target.value })}
+            className={textareaClass}
+            rows={3}
+          />
+        </div>
+      ))}
 
       <div className="flex flex-col gap-1">
         <span className={labelClass}>{f.residents}</span>

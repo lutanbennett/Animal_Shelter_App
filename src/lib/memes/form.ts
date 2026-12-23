@@ -1,4 +1,4 @@
-import type { Labels } from "@/lib/i18n/labels";
+import type { LabelValues, Labels } from "@/lib/i18n/labels";
 
 /**
  * What the Add and Edit forms carry, and how the words are checked, in one place for the client and the Server
@@ -13,7 +13,8 @@ export const MEME_NOTE_MAX = 500;
 export type MemeFields = {
   title: string;
   captionEn: string;
-  captionTh: string;
+  /** The caption in each listed language beside English. */
+  captionLabels: LabelValues;
   /** Comma-separated as typed; parseTags() normalises it. */
   tags: string;
   residentIds: string[];
@@ -36,7 +37,7 @@ export function checkMemeFields(f: MemeFields): MemeFieldError | null {
   const title = f.title.trim();
   if (!title) return "title";
   if (title.length > MEME_TITLE_MAX) return "titleLong";
-  if (f.captionEn.length > MEME_CAPTION_MAX || f.captionTh.length > MEME_CAPTION_MAX) return "captionLong";
+  if (f.captionEn.length > MEME_CAPTION_MAX || Object.values(f.captionLabels).some((v) => v.length > MEME_CAPTION_MAX)) return "captionLong";
   return null;
 }
 

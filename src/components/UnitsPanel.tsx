@@ -1,6 +1,7 @@
 "use client";
 
-import { labelIn, labelOr } from "@/lib/i18n/labels";
+import { labelIn, labelOr, labelValuesOf } from "@/lib/i18n/labels";
+import { LabelInputs } from "@/components/LabelInputs";
 import { useConfirm } from "@/components/ConfirmProvider";
 import { useState, useTransition } from "react";
 import { Check, Pencil, Plus, Save, Trash2, X } from "lucide-react";
@@ -32,7 +33,7 @@ export type UnitsPanelItem = {
 const inputClass =
   "rounded border border-border bg-background px-2 py-1 text-sm text-foreground outline-none focus:border-primary";
 
-const EMPTY: ConversionFields = { unit: "", unitTh: "", factor: "", note: "", isPurchase: false, isDefaultPurchase: false, isCount: false };
+const EMPTY: ConversionFields = { unit: "", unitLabels: {}, factor: "", note: "", isPurchase: false, isDefaultPurchase: false, isCount: false };
 
 /**
  * Which half of the 2026-10-08 split this panel is on. "conversions" is
@@ -129,7 +130,7 @@ export function ItemUnits({
       conversion
         ? {
             unit: conversion.unit,
-            unitTh: labelIn(conversion.labels, "unit", "th") ?? "",
+            unitLabels: labelValuesOf(conversion.labels, "unit"),
             factor: String(conversion.basePer),
             note: conversion.note ?? "",
             isPurchase: conversion.isPurchase,
@@ -322,15 +323,14 @@ function ConversionForm({
             className={`${inputClass} w-48`}
           />
         </label>
-        <label className="flex flex-col gap-1 text-xs text-muted">
-          {t.translations.thaiName}
-          <input
-            value={fields.unitTh}
-            onChange={(e) => set("unitTh", e.target.value)}
-            lang="th"
-            className={`${inputClass} w-48`}
-          />
-        </label>
+        <LabelInputs
+          column="unit"
+          label={u.unit}
+          idPrefix="unit-conv"
+          className={`${inputClass} w-48`}
+          values={fields.unitLabels}
+          onChange={(l, text) => set("unitLabels", { ...fields.unitLabels, [l]: text })}
+        />
         <label className="flex flex-col gap-1 text-xs text-muted">
           {plain ? u.factorPlain(base) : u.factor(base)}
           <input

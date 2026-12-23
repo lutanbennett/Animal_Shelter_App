@@ -37,7 +37,8 @@ export default async function SetupPage() {
     ? PROPOSED_ROLES.map((r) => ({
         id: r.id,
         name: r.name,
-        nameTh: r.nameTh,
+        // The proposal ships a Thai suggestion; any other listed language starts empty.
+        nameLabels: { th: r.nameTh },
         cards: r.cards.map((k) => ({
           key: k,
           label: CARDS[k].label(t),

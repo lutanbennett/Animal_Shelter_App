@@ -13,7 +13,7 @@ import {
   syncProjectFolderMove,
   syncProjectFolderRename,
 } from "@/lib/projects/drive-sync";
-import { withLabel, type Labels } from "@/lib/i18n/labels";
+import { labelValuesFromForm, withLabelValues, type Labels } from "@/lib/i18n/labels";
 
 type ProjectOutcome = {
   driveWarning?: string | null;
@@ -102,7 +102,7 @@ export async function createProjectFolder(
         parent_folder_id: parentId,
         name,
         project_date: projectDate,
-        labels: withLabel(null, "name", "th", str(formData, "nameTh")),
+        labels: withLabelValues(null, "name", labelValuesFromForm(formData, "name")),
         created_by: user?.id ?? null,
       })
       .select("id")
@@ -133,7 +133,7 @@ export async function renameProjectFolder(
     const current = await currentFolderLabels(supabase, folderId);
     const { data, error } = await supabase
       .from("project_folders")
-      .update({ name, labels: withLabel(current, "name", "th", str(formData, "nameTh")) })
+      .update({ name, labels: withLabelValues(current, "name", labelValuesFromForm(formData, "name")) })
       .eq("id", folderId)
       .select("id, parent_folder_id")
       .returns<{ id: string; parent_folder_id: string | null }[]>();
@@ -171,7 +171,7 @@ export async function updateProjectFolderInfo(
     const { data, error } = await supabase
       .from("project_folders")
       .update({
-        labels: withLabel(current, "name", "th", str(formData, "nameTh")),
+        labels: withLabelValues(current, "name", labelValuesFromForm(formData, "name")),
         summary: str(formData, "summary"),
         project_date: projectDate,
         location: str(formData, "location"),

@@ -1,3 +1,4 @@
+import { labelValuesOf, type Labels } from "@/lib/i18n/labels";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -38,7 +39,7 @@ export default async function WhoDoesWhatFeaturesPage() {
   ]);
   const loadError = featuresError ?? cardFeaturesError;
   if (loadError) throw new Error(`Who does what: ${loadError.message}`);
-  const features = (featureRows ?? []).map((x) => ({ id: x.id as string, name: x.name as string, nameTh: (x.labels as Record<string, Record<string, string>> | null)?.name?.th ?? "" }));
+  const features = (featureRows ?? []).map((x) => ({ id: x.id as string, name: x.name as string, nameLabels: labelValuesOf(x.labels as Labels, "name") }));
   const featureIds = new Set(features.map((x) => x.id));
   const featureOf = new Map((cardFeatureRows ?? []).map((r) => [r.card as string, r.feature_id && featureIds.has(r.feature_id as string) ? (r.feature_id as string) : null]));
 

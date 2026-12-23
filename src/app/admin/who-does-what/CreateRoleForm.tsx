@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { LabelInputs } from "@/components/LabelInputs";
+import type { LabelValues } from "@/lib/i18n/labels";
 import { useRouter } from "next/navigation";
 import { useWriteCall } from "@/lib/use-write-form";
 import { createRole } from "./actions";
@@ -11,12 +13,12 @@ import { roleKeyFromName } from "./role-key";
  * anyone else). Shows the key the role will use before it is made. The new role has no cards; on success the page opens it
  * so the next step, giving it cards, is on the screen already.
  */
-export function CreateRoleForm({ labels }: { labels: { open: string; heading: string; name: string; nameTh: string; keyIs: string; keyNeedsLatin: string; noCards: string; submit: string; cancel: string } }) {
+export function CreateRoleForm({ labels }: { labels: { open: string; heading: string; name: string; keyIs: string; keyNeedsLatin: string; noCards: string; submit: string; cancel: string } }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
-  const [nameTh, setNameTh] = useState("");
+  const [nameLabels, setNameLabels] = useState<LabelValues>({});
   const [error, setError] = useState<string | null>(null);
   const writeCreate = useWriteCall();
   const key = roleKeyFromName(name);
@@ -35,7 +37,7 @@ export function CreateRoleForm({ labels }: { labels: { open: string; heading: st
         e.preventDefault();
         setError(null);
         startTransition(async () => {
-          const result = await writeCreate((requestId) => createRole(name, nameTh, requestId));
+          const result = await writeCreate((requestId) => createRole(name, nameLabels, requestId));
           if (!result.ok) { setError(result.error); return; }
           router.push(`/admin/who-does-what?role=${result.key}`);
           router.refresh();
@@ -47,10 +49,14 @@ export function CreateRoleForm({ labels }: { labels: { open: string; heading: st
         {labels.name}
         <input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} required className="min-h-11 rounded-md border border-border bg-background px-3 py-2" />
       </label>
-      <label className="flex flex-col gap-1 text-sm text-foreground">
-        {labels.nameTh}
-        <input value={nameTh} onChange={(e) => setNameTh(e.target.value)} maxLength={80} className="min-h-11 rounded-md border border-border bg-background px-3 py-2" />
-      </label>
+      <LabelInputs
+        column="name"
+        label={labels.name}
+        idPrefix="new-role"
+        className="min-h-11 rounded-md border border-border bg-background px-3 py-2"
+        values={nameLabels}
+        onChange={(l, text) => setNameLabels((prev) => ({ ...prev, [l]: text }))}
+      />
       <p className="text-sm text-muted [overflow-wrap:anywhere]">{name.trim() && !key ? labels.keyNeedsLatin : key ? labels.keyIs.replace("{key}", key) : ""}</p>
       <p className="text-sm text-muted">{labels.noCards}</p>
       <div className="flex flex-wrap gap-2">

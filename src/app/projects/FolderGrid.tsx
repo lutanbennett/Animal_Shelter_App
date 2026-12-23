@@ -2,6 +2,7 @@
 
 import type { Locale } from "@/lib/i18n/locales";
 import { labelOr } from "@/lib/i18n/labels";
+import { LabelInputs } from "@/components/LabelInputs";
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -160,14 +161,12 @@ export function NewFolderCard({ parentId }: { parentId: string }) {
         />
         <span className="font-normal">{f.nameHint}</span>
       </label>
-      <label className="flex flex-col gap-1 text-xs font-medium text-muted">
-        {f.nameThLabel}
-        <input
-          name="nameTh"
-          maxLength={120}
-          className="rounded border border-border bg-background px-2 py-1.5 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/40"
-        />
-      </label>
+      <LabelInputs
+        column="name"
+        label={f.nameLabel}
+        idPrefix="new-folder"
+        className="rounded border border-border bg-background px-2 py-1.5 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/40"
+      />
       <label className="flex flex-col gap-1 text-xs font-medium text-muted">
         {t.projects.info.date}
         <DateInput

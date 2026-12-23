@@ -1,6 +1,7 @@
 "use server";
 
 import { refresh, revalidatePath } from "next/cache";
+import { labelValuesFromForm, withLabelValues, type LabelValues } from "@/lib/i18n/labels";
 import { runWriteAction, type ActionResult, type WriteMessages } from "@/lib/action-result";
 import { writeRequestIdFrom } from "@/lib/write-requests";
 import { createClient } from "@/lib/supabase/server";
@@ -31,15 +32,16 @@ export type DietTypeFormState = ActionResult<{ success: string; id: string }> | 
 /** The option-list columns of a diet type, as strings from a form or a row editor. */
 export type DietDefinitionFields = {
   name: string;
-  /** Empty: Thai readers see the English (0166). */
-  nameTh: string;
+  /** One text per listed language; empty: that language's readers see the English (0166). */
+  nameLabels: LabelValues;
   unit: string;
   notes: string;
 };
 
 type DietDefinitionRow = {
   name: string;
-  labels: { name: { th: string } } | Record<string, never>;
+  /** Only the per-language name values; merged into the stored labels by the writer. */
+  nameLabels: LabelValues;
   unit: string;
   notes: string | null;
 };
@@ -75,7 +77,7 @@ function fieldsFromForm(formData: FormData): DietDefinitionFields {
   const get = (key: string) => optional(formData.get(key)) ?? "";
   return {
     name: get("name"),
-    nameTh: get("nameTh"),
+    nameLabels: labelValuesFromForm(formData, "name"),
     unit: get("unit"),
     notes: get("notes"),
   };
@@ -97,7 +99,7 @@ async function parseFields(
   return {
     row: {
       name,
-      labels: optional(fields.nameTh) ? { name: { th: optional(fields.nameTh) as string } } : {},
+      nameLabels: fields.nameLabels,
       unit,
       notes: optional(fields.notes),
     },
@@ -116,7 +118,7 @@ export async function createDietType(
     if (refused) return refused;
     const parsed = await parseFields(fieldsFromForm(formData), t);
     if (parsed.error !== undefined) return refuse(parsed.error);
-    const { data, error } = await supabase.from("diet_types").insert(parsed.row).select("id").single<{ id: string }>();
+    const { data, error } = await supabase.from("diet_types").insert({ name: parsed.row.name, unit: parsed.row.unit, notes: parsed.row.notes, labels: withLabelValues(null, "name", parsed.row.nameLabels) }).select("id").single<{ id: string }>();
     if (error) return refuse(error.message);
 
     revalidateDietPages();
@@ -137,13 +139,11 @@ export async function updateDietDefinition(id: string, fields: DietDefinitionFie
     if (refused) return refused;
     const parsed = await parseFields(fields, t);
     if (parsed.error !== undefined) return refuse(parsed.error);
-    // Merge the Thai key into labels so other languages' keys survive (0506's trigger copies it to _th).
+    // Merge the listed languages into labels so unlisted languages' keys survive (0506's trigger copies it to _th).
     const { data: cur } = await supabase.from("diet_types").select("labels").eq("id", id).maybeSingle<{ labels: Record<string, Record<string, string>> | null }>();
-    const { th: _oldTh, ...nameRest } = cur?.labels?.name ?? {};
-    const newTh = (parsed.row.labels as { name?: { th?: string } }).name?.th;
     const { error } = await supabase
       .from("diet_types")
-      .update({ ...parsed.row, labels: { ...cur?.labels, name: { ...nameRest, ...(newTh ? { th: newTh } : {}) } } })
+      .update({ name: parsed.row.name, unit: parsed.row.unit, notes: parsed.row.notes, labels: withLabelValues(cur?.labels, "name", parsed.row.nameLabels) })
       .eq("id", id);
     if (error) return refuse(error.message);
     revalidateDietPages();

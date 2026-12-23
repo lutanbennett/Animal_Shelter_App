@@ -15,6 +15,8 @@ import {
  * featured resident. Long-form copy lives in site_pages (see pages.ts).
  */
 export type SiteContent = {
+  /** Every language beside English, per column (0506); the paired `_th` fields below are read from it. */
+  labels?: Labels;
   hero_drive_file_id: string | null;
   /** This shelter's own logo (0429), set by set_shelter_logo(). Null = none uploaded; the public header then shows the name alone. */
   logo_drive_file_id: string | null;

@@ -6,7 +6,7 @@ const inputClass =
   "w-56 rounded border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/40";
 
 /** A language's own name in English ("Thai"), falling back to its code. */
-function languageName(code: string): string {
+export function languageName(code: string): string {
   try {
     return new Intl.DisplayNames(["en"], { type: "language" }).of(code) ?? code;
   } catch {
@@ -28,6 +28,7 @@ export function LabelInputs({
   idPrefix,
   className,
   bare,
+  rows,
 }: {
   column: string;
   label: string;
@@ -38,21 +39,25 @@ export function LabelInputs({
   className?: string;
   /** No wrapping label or caption: for a table cell. */
   bare?: boolean;
+  /** Draw a textarea of this many rows instead of a one-line input (a sentence or two of prose). */
+  rows?: number;
 }) {
   const controlled = values !== undefined;
   return (
     <>
       {labelLocales.map((l) => {
         const id = `${idPrefix ?? "label"}-${column}-${l}`;
+        const Field = rows ? "textarea" : "input";
         const input = (
-          <input
+          <Field
             id={id}
+            rows={rows}
             name={labelFieldName(column, l)}
             lang={l}
             aria-label={bare ? `${label} (${languageName(l)})` : undefined}
             className={className ?? inputClass}
             {...(controlled
-              ? { value: values?.[l] ?? "", onChange: (e: React.ChangeEvent<HTMLInputElement>) => onChange?.(l, e.target.value) }
+              ? { value: values?.[l] ?? "", onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => onChange?.(l, e.target.value) }
               : { defaultValue: defaultValues?.[l] ?? "" })}
           />
         );

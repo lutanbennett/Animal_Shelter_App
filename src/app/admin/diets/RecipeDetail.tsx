@@ -1,6 +1,7 @@
 "use client";
 
-import { labelIn } from "@/lib/i18n/labels";
+import { labelDisplay, labelValuesOf } from "@/lib/i18n/labels";
+import { LabelInputs } from "@/components/LabelInputs";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ActionButton } from "@/components/ActionButton";
@@ -147,11 +148,11 @@ function RenameSheet({ open, recipe, onClose }: { open: boolean; recipe: BookRec
   const { t } = useI18n();
   const r = t.admin.diets.recipes;
   const b = t.admin.diets.book;
-  const [fields, setFields] = useState({ name: recipe.name, nameTh: labelIn(recipe.labels, "name", "th") ?? "", notes: recipe.notes ?? "" });
+  const [fields, setFields] = useState({ name: recipe.name, nameLabels: labelValuesOf(recipe.labels, "name"), notes: recipe.notes ?? "" });
   const [message, setMessage] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const writeRename = useWriteCall();
-  const set = (key: keyof typeof fields) => (value: string) => setFields((prev) => ({ ...prev, [key]: value }));
+  const set = (key: "name" | "notes") => (value: string) => setFields((prev) => ({ ...prev, [key]: value }));
   function save() {
     setMessage(null);
     startTransition(async () => {
@@ -170,10 +171,14 @@ function RenameSheet({ open, recipe, onClose }: { open: boolean; recipe: BookRec
           {r.name}
           <input value={fields.name} onChange={(e) => set("name")(e.target.value)} className={sheetInputClass} />
         </label>
-        <label className={labelClass}>
-          {t.translations.thaiName}
-          <input value={fields.nameTh} onChange={(e) => set("nameTh")(e.target.value)} lang="th" className={sheetInputClass} />
-        </label>
+        <LabelInputs
+          column="name"
+          label={r.name}
+          idPrefix="recipe"
+          className={sheetInputClass}
+          values={fields.nameLabels}
+          onChange={(l, text) => setFields((prev) => ({ ...prev, nameLabels: { ...prev.nameLabels, [l]: text } }))}
+        />
         <label className={labelClass}>
           {r.notes}
           <input value={fields.notes} onChange={(e) => set("notes")(e.target.value)} className={sheetInputClass} />
@@ -316,9 +321,9 @@ export function RecipeDetail({
             </span>
           )}
         </h1>
-        {labelIn(recipe.labels, "name", "th") && (
+        {labelDisplay(recipe.labels, "name") && (
           <span lang="th" className="text-sm text-foreground">
-            {labelIn(recipe.labels, "name", "th")}
+            {labelDisplay(recipe.labels, "name")}
           </span>
         )}
         {recipe.notes && <span className="text-sm text-muted">{recipe.notes}</span>}
@@ -442,7 +447,7 @@ export function RecipeDetail({
         />
       )}
       <RenameSheet
-        key={`rename-${recipe.name}-${labelIn(recipe.labels, "name", "th")}-${recipe.notes}`}
+        key={`rename-${recipe.name}-${labelDisplay(recipe.labels, "name")}-${recipe.notes}`}
         open={renaming}
         recipe={recipe}
         onClose={() => setRenaming(false)}
