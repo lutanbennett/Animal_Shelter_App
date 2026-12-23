@@ -3848,5 +3848,13 @@
    "state": "buildable",
    "since": "2026-12-23"
   }
+ ],
+ "stadm": [
+  {
+   "id": "t1",
+   "text": "Add the adminOnly registry entry and the matching page guard; prove Admin opens it and a single-card Settings login is refused.",
+   "state": "buildable",
+   "since": "2026-12-23"
+  }
  ]
 }
