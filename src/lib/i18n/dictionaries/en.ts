@@ -2553,6 +2553,7 @@ const en = {
       pins: {
         pinnedTitle: "Pinned",
         recentTitle: "Recently used",
+        seeAllWaiting: "See everything waiting",
         pickTitle: "Pin a card to this page",
         pickHint: "Pinned cards are kept for you and show at the top of this page.",
         pin: "Pin",

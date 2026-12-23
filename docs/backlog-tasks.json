@@ -221,6 +221,7 @@
   },
   {
    "id": "t8",
+   "done": "2026-12-23",
    "state": "buildable",
    "text": "The review hub's waiting counts on the home page, beside the pins and the five most recent",
    "since": "2026-12-22",

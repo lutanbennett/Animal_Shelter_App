@@ -55,7 +55,7 @@ test("a part with no hub-card answer for a login opens only when its own activit
   assert.equal(partOpens(bills, part("uploads.staged")), true, "any card that reads an upload type opens the list");
 });
 
-test("waiting_counts is called from the hub page and nowhere else", () => {
+test("waiting_counts is called from the hub page and the home summary, nowhere else", () => {
   const hits = [];
   const walk = (d) => {
     for (const e of readdirSync(d)) {
@@ -66,5 +66,5 @@ test("waiting_counts is called from the hub page and nowhere else", () => {
     }
   };
   walk("src");
-  assert.deepEqual(hits.filter((h) => /rpc\(\s*["']waiting_counts/.test(readFileSync(h, "utf8"))), ["src/app/review/page.tsx"]);
+  assert.deepEqual(hits.filter((h) => /rpc\(\s*["']waiting_counts/.test(readFileSync(h, "utf8"))), ["src/app/admin/WaitingOnHome.tsx", "src/app/review/page.tsx"]);
 });
