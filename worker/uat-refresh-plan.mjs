@@ -179,6 +179,7 @@ export const NOT_COPIED = {
   calendar_sync_state: { why: "UAT's own calendar sync tokens; kept and re-pointed", repoint: ["shelter_id"] },
   login_pins: { why: "a production login's own favourite cards, keyed by that login (UAT has different logins)", repoint: ["shelter_id"] },
   login_recent_visits: { why: "a production login's own recently visited pages, keyed by that login (UAT has different logins)", repoint: ["shelter_id"] },
+  login_pay_settings: { why: "which production logins are listed as payers, keyed by login (UAT has different logins)", repoint: ["shelter_id"] },
   login_nav_layout: { why: "a production login's own navigation layout, keyed by that login (UAT has different logins)", repoint: ["shelter_id"] },
   front_door_handoffs: { why: "short-lived sign-in hand-off tokens (hashes), per login", repoint: ["shelter_id"] },
   product_admin_login_grants: { why: "production's product-administrator grants, by login" },
