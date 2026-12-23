@@ -90,10 +90,8 @@ begin
   exception when others then failed := sqlerrm = 'bill.utility_needs_property'; end;
   if not failed then raise exception 'utility line without property saved'; end if;
   perform save_bill('{"amount":10}', json_build_array(json_build_object('kind_id', k_water, 'amount', 10, 'premises_id', prem))::jsonb);
-  failed := false;
-  begin perform save_bill('{"amount":10}', json_build_array(json_build_object('kind_id', k_vet, 'amount', 10))::jsonb);
-  exception when others then failed := sqlerrm = 'bill.treatment_needs_animal'; end;
-  if not failed then raise exception 'treatment line without resident saved'; end if;
+  -- 0616: a vet line with no animal now saves (Lutan, 2026-12-23)
+  perform save_bill('{"amount":10}', json_build_array(json_build_object('kind_id', k_vet, 'amount', 10))::jsonb);
   perform save_bill('{"amount":10}', json_build_array(json_build_object('kind_id', k_vet, 'amount', 10, 'resident_id', res))::jsonb);
   set constraints all immediate; set constraints all deferred;
 
@@ -113,7 +111,7 @@ begin
   insert into public.role_permissions (role_id, activity, level, shelter_id) values (rid, 'bills.correct', 2, a), (rid, 'reports.expenses', 1, a);
   set local role authenticated;
   select coalesce(sum(amount), 0) into before_total from expense_report(current_date, current_date);
-  if before_total <> 100 + 100 + 30 + 10 + 10 then raise exception 'report total wrong: %', before_total; end if;
+  if before_total <> 100 + 100 + 30 + 10 + 10 + 10 then raise exception 'report total wrong: %', before_total; end if;
   perform save_bill(json_build_object('id', bill, 'amount', 5, 'correction_reason', 'typo')::jsonb, '[]');
   set constraints all immediate; set constraints all deferred;
   update bills set voided_at = now(), void_reason = 'x' where id = bill;
