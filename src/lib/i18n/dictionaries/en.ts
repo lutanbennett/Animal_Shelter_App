@@ -279,6 +279,7 @@ const en = {
     signedInAs: "Signed in as",
     yourProfile: "Your name and password",
     homeScreenIcons: "Home screen icons",
+    yourMenuLayout: "Your menu layout",
     devBadge: "Dev",
     devBadgeTitle: "Dev database — this is not the live site",
     uatBadge: "UAT",
@@ -971,6 +972,18 @@ const en = {
   },
 
   account: {
+    navLayout: {
+      title: "Your menu layout",
+      intro: "Each box is one subject in the left-hand menu. Drag a page into another box to move it, or use Replicate to show the same page in more than one box. Delete only removes a copy; the page itself always stays in one box. This changes only how your own menu is laid out, never what you may open.",
+      replica: "copy",
+      moveTo: "Move to",
+      replicate: "Replicate",
+      delete: "Delete copy",
+      save: "Save layout",
+      reset: "Reset to default",
+      saved: "Saved.",
+      failed: "The layout could not be saved. Try again.",
+    },
     homeIcons: {
       title: "Home screen icons",
       intro: "One picture for each page you can open, drawn the same as its card. Save one to your phone, then use it as the picture on a Shortcut or put it on the home screen.",

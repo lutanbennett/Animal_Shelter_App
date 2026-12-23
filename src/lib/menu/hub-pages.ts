@@ -7,10 +7,11 @@
 
 import type { SectionTile } from "@/components/SectionTiles";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
-import { canOpen, HUBS, ROUTES, SUB_HUBS, type HubKey, type RouteEntry, type SubHubKey } from "@/lib/permissions/routes";
+import { canOpen, HUBS, ROUTES, SUB_HUBS, type HubKey, type HubPlacement, type RouteEntry, type SubHubKey } from "@/lib/permissions/routes";
 import type { Permissions } from "@/lib/permissions/can";
 import { WHO_DOES_WHAT_PATH, opensWhoDoesWhat } from "@/lib/permissions/who-does-what";
 import { SECTION_ICONS } from "@/components/hub-icons";
+import { EMPTY_LAYOUT, type NavLayout } from "@/lib/menu/nav-layout";
 
 export type HubPageKey = HubKey | SubHubKey;
 
@@ -33,10 +34,27 @@ const SUB_PAGES: ReadonlySet<string> = new Set([
 
 type Placed = { route: RouteEntry; at: number; sub?: SubHubKey; hub: HubKey };
 
-function placements(): Placed[] {
-  return ROUTES.flatMap((route) =>
-    [...(route.hub ? [route.hub] : []), ...(route.alsoHubs ?? [])].map((p) => ({ route, at: p.at, sub: p.sub, hub: p.hub })),
-  );
+/** Where a login's layout puts a moved page's original, and how far down a replica sits: after every page the registry places. */
+const LATE = 10000;
+
+/**
+ * Every placement the menu draws for this login. With no layout (or an empty one) it is exactly the registry's. A moved page's
+ * home placement moves to the chosen hub (top level of that hub, after its own pages); a replica is one more placement of the same
+ * route, so it opens the same page and cannot drift. Rows for pages the login's cards do not open are dropped later, by opens().
+ */
+function placements(layout: NavLayout = EMPTY_LAYOUT): Placed[] {
+  return ROUTES.flatMap((route) => {
+    const own = [...(route.hub ? [route.hub] : []), ...(route.alsoHubs ?? [])];
+    const moved = layout.moved[route.path];
+    const list: HubPlacement[] = own.map((p, i) => (i === 0 && moved ? { hub: moved, at: LATE } : p));
+    const replicas: HubPlacement[] = (layout.replicas[route.path] ?? []).map((hub, i) => ({ hub, at: LATE + 1 + i }));
+    return [...list, ...replicas].map((p) => ({ route, at: p.at, sub: p.sub, hub: p.hub }));
+  });
+}
+
+/** Each page's default home hub, by path: what the layout editor starts from. */
+export function defaultHomes(): Record<string, HubKey> {
+  return Object.fromEntries(ROUTES.filter((r) => r.hub).map((r) => [r.path, r.hub!.hub]));
 }
 
 function opens(perms: Permissions | null | undefined, route: RouteEntry): boolean {
@@ -44,8 +62,8 @@ function opens(perms: Permissions | null | undefined, route: RouteEntry): boolea
 }
 
 /** Whether this login opens at least one page under the hub or sub-hub (what its page asks). */
-export function opensAnyInHub(perms: Permissions | null | undefined, key: HubPageKey): boolean {
-  return placements().some((p) => (key in SUB_HUBS ? p.sub === key : p.hub === key) && opens(perms, p.route));
+export function opensAnyInHub(perms: Permissions | null | undefined, key: HubPageKey, layout?: NavLayout): boolean {
+  return placements(layout).some((p) => (key in SUB_HUBS ? p.sub === key : p.hub === key) && opens(perms, p.route));
 }
 
 /** A page's tile: the sentence it already had on a landing; a page that never had one is drawn with its label alone. */
@@ -61,9 +79,9 @@ function tileOf(route: RouteEntry, t: Dictionary): SectionTile | null {
 }
 
 /** The tiles of one hub page: its own pages the login opens, then a tile per sub-hub it opens something in. */
-export function hubPageTiles(perms: Permissions | null | undefined, key: HubPageKey, t: Dictionary): SectionTile[] {
+export function hubPageTiles(perms: Permissions | null | undefined, key: HubPageKey, t: Dictionary, layout?: NavLayout): SectionTile[] {
   const isSub = key in SUB_HUBS;
-  const mine = placements()
+  const mine = placements(layout)
     .filter((p) => (isSub ? p.sub === key : p.hub === key && !p.sub))
     // A page with no sentence of its own is still a tile (label only) unless it is a sub-page reached from its parent page.
     .filter((p) => isSub || p.route.tiles?.length || !SUB_PAGES.has(p.route.path))
@@ -79,7 +97,7 @@ export function hubPageTiles(perms: Permissions | null | undefined, key: HubPage
   }
   if (!isSub) {
     for (const sub of Object.keys(SUB_HUBS) as SubHubKey[]) {
-      if (SUB_HUBS[sub] === key && opensAnyInHub(perms, sub)) {
+      if (SUB_HUBS[sub] === key && opensAnyInHub(perms, sub, layout)) {
         tiles.push({
           href: `/hub/${sub}`,
           label: t.hubs[sub].title,

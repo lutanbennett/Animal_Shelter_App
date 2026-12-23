@@ -454,6 +454,7 @@ const EXEMPT = {
   },
   "/no-access": { why: `The refusal page every guard sends to. It must open for a person with no permission, or a refusal loops. ${APP}` },
   "/account/password": { why: `Changing your own password: every signed-in login must be able to, and the proxy sends one on a temporary password nowhere else. Asks only for a user.` },
+  "/account/nav-layout": { why: `A login arranges its own menu (#nvsix t7): layout only, saved on its own rows, and every page is still re-checked against its cards when drawn, so it widens nothing. Any signed-in login that enters the app may; asks only for a user.` },
   "/account/home-screen-icons": { why: `Pictures for the pages this login can open, to put on a phone home screen. Any signed-in login may have them; the list is routesFor(perms), so it shows only the pages that login already opens. Asks only for a user.` },
   "/home": { why: `The dispatcher every app role lands on: sends each to its configured home, or shows the tiles homeTilesFor(perms) derives from the registry, so every tile is a page E pins. Refuses a role that does not open the app. ${APP}` },
   "/my": {
@@ -571,6 +572,7 @@ const NO_ACTIVITY = {
   "platform/waiting-actions.ts": "the per-queue counts behind a console card (#dhlth t3): the product-admin list is outside the card system, so there is no activity to ask; loadShelterCounts re-checks isProductAdmin() first and answers null otherwise, and product_admin_waiting_counts() refuses anyone not on the list itself; it reads counts and writes nothing",
   "platform/enquire/actions.ts": "the public shelter enquiry (#shsup): a stranger holds no card and no login by design; submitEnquiry inserts one shelter_enquiries row, reads nothing back and answers every outcome alike (honeypot, per-address throttle, length caps first)",
   "services/sterilisation/actions.ts": "the public sign-up, signed out by definition: written as the anon role with insert-only column grants (0233), so the database gate decides; it never reads a sign-up back",
+  "account/nav-layout/actions.ts": "saves the signed-in login's own menu layout on its own rows (0612); layout only, widens nothing, and every page it names is re-checked against the login's cards at render",
   "account/password/actions.ts": "changes the signed-in user's own password and name; its one service-role call clears their own must-change flag after the password check",
   "medical/scan-actions.ts": "leaves or clears a five-minute waiting cookie and nothing else; startCardWait refuses unless canOpen(perms, route) for the job's own page, and /scan/arrive re-checks it at the redirect",
   "demo/actions.ts": "signed out by definition (#trial): signs a visitor in as the one demo guest, only on the demo shelter; what the guest may do is its view cards",

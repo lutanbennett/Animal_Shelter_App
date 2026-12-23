@@ -1,12 +1,14 @@
 import { createClient } from "@/lib/supabase/server";
 import { can, entersApp } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
-import { ROUTES, canOpen, opensAnyIn, routeFor } from "@/lib/permissions/routes";
+import { HUBS, ROUTES, canOpen, opensAnyIn, routeFor } from "@/lib/permissions/routes";
 import { todayIso } from "@/lib/format";
 import { countMyUrgentAccessRequests } from "@/lib/my-tasks/access-requests";
 import { countMyUrgentMaintenance } from "@/lib/my-tasks/maintenance";
 import { countMyUrgentRecurring } from "@/lib/my-tasks/recurring";
 import { showMenuForLogin } from "@/lib/menu/show-menu";
+import { opensAnyInHub } from "@/lib/menu/hub-pages";
+import { loadNavLayout } from "@/lib/menu/nav-layout-load";
 import { NavLinks } from "./NavLinks";
 
 export async function NavPane() {
@@ -39,6 +41,7 @@ export async function NavPane() {
     opens("/maintenance") ? countMyUrgentMaintenance(supabase, user.id, today) : 0,
     countMyUrgentRecurring(supabase, user.id, today),
   ]);
+  const layout = await loadNavLayout(supabase);
   const urgentCount = accessCount + maintenanceCount + recurringCount;
 
   return (
@@ -51,6 +54,7 @@ export async function NavPane() {
       hasTasks={can(perms, "recurring.do_own")}
       canAppointments={opens("/appointments")}
       urgentCount={urgentCount}
+      hubs={HUBS.filter((key) => opensAnyInHub(perms, key, layout))}
       openPaths={ROUTES.filter((r) => canOpen(perms, r)).map((r) => r.path)}
     />
   );

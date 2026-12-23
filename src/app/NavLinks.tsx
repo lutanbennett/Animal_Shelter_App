@@ -5,8 +5,7 @@ import { usePathname } from "next/navigation";
 import type { LucideIcon } from "lucide-react";
 import { NAV_ICONS } from "@/components/hub-icons";
 import { useI18n } from "@/lib/i18n/I18nProvider";
-import { ROUTES, routeFor, type HubKey } from "@/lib/permissions/routes";
-import { subjectMenuFor } from "@/lib/menu/subject-menu";
+import { ROUTES, type HubKey } from "@/lib/permissions/routes";
 import { useMobileNav } from "./MobileNavContext";
 
 type NavItem = {
@@ -52,6 +51,7 @@ export function NavLinks({
   canAppointments,
   urgentCount,
   openPaths,
+  hubs,
 }: {
   /** Opens any page in the Settings section: the Settings link. */
   canSettings: boolean;
@@ -71,6 +71,8 @@ export function NavLinks({
   urgentCount: number;
   /** Every registered page this login may open (canOpen). Layout reads it; it never widens what opens. */
   openPaths: string[];
+  /** The subject headings this login has something under, by its cards and its own layout (#nvsix t7), in the menu's order. */
+  hubs: HubKey[];
 }) {
   const pathname = usePathname();
   const { t } = useI18n();
@@ -154,12 +156,9 @@ export function NavLinks({
   // A heading is drawn only if this login opens something under it (subjectMenuFor drops empty ones). Residents is the lead
   // link to /residents, whose page draws that hub's tiles (#nvsix t6), so it is not drawn twice; a login that cannot open
   // the list but opens a tile under Residents gets the heading, linked to the hub page.
-  const subjects: NavItem[] = subjectMenuFor(
-    (p) => openSet.has(p),
-    (p) => routeFor(p)?.label(t) ?? p,
-  )
-    .filter((g) => !(g.key === "residents" && openSet.has("/residents")))
-    .map((g) => ({ href: `/hub/${g.key}`, label: t.nav.subjects[g.key], icon: NAV_ICONS[SUBJECT_ICON[g.key]], also: [] }));
+  const subjects: NavItem[] = hubs
+    .filter((key) => !(key === "residents" && openSet.has("/residents")))
+    .map((key) => ({ href: `/hub/${key}`, label: t.nav.subjects[key], icon: NAV_ICONS[SUBJECT_ICON[key]], also: [] }));
 
   const current = activeHref(pathname, [...groups.flat(), ...subjects, ...footerItems]);
 

@@ -29,6 +29,7 @@ import { ActionLink } from "@/components/ActionLink";
 import { ACTION_ICONS } from "@/components/hub-icons";
 import { labelIn } from "@/lib/i18n/labels";
 import { hubPageTiles } from "@/lib/menu/hub-pages";
+import { loadNavLayout } from "@/lib/menu/nav-layout-load";
 import { SectionTiles } from "@/components/SectionTiles";
 
 function buildHref(sort: ListSort, params: {
@@ -212,7 +213,7 @@ export default async function ResidentsPage(props: PageProps<"/residents">) {
     }`;
 
   // The Residents subject's tiles (#nvsix t6): only those this login's cards open, by the hub page's own rule. None, none drawn.
-  const hubTiles = hubPageTiles(perms, "residents", t);
+  const hubTiles = hubPageTiles(perms, "residents", t, await loadNavLayout());
 
   return (
     <main className="flex flex-1 flex-col gap-6 p-6">
