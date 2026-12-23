@@ -376,7 +376,7 @@ async function lookup() {
     }
   }
 
-  const clinics = await query("select id, name, name_th from clinics order by name");
+  const clinics = await query("select s.id, s.name, d.labels->'name'->>'th' as name_th from suppliers s left join supplier_clinic_details d on d.supplier_id = s.id where s.is_vet and s.archived_at is null order by s.name");
   const types = await query("select id, name from blood_test_types order by name");
   done({ candidates, clinics, bloodTestTypes: types });
 }
@@ -452,7 +452,7 @@ async function load() {
       );
     }
     if (!UUID.test(clinic ?? "")) fail("visit.create.clinic must be a clinic id (lookup lists them).");
-    const [c] = await query(`select id, name from clinics where id = ${q(clinic)}`);
+    const [c] = await query(`select id, name from suppliers where is_vet and id = ${q(clinic)}`);
     if (!c) fail(`There is no clinic ${clinic}.`);
     if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(at ?? "")) fail(`visit.create.at "${at}" must be YYYY-MM-DDTHH:MM, shelter time.`);
     const day = at.slice(0, 10);
@@ -636,7 +636,7 @@ async function createClinic() {
   const nameTh = value("--name-th")?.trim() || null;
   if (!name) fail("--name is required.", 2);
   const actor = await actorId();
-  const near = await query(`select id, name, name_th from clinics where lower(name) = lower(${q(name)}) or (${q(nameTh)} is not null and name_th = ${q(nameTh)})`);
+  const near = await query(`select s.id, s.name, d.labels->'name'->>'th' as name_th from suppliers s left join supplier_clinic_details d on d.supplier_id = s.id where s.is_vet and (lower(s.name) = lower(${q(name)}) or (${q(nameTh)} is not null and d.labels->'name'->>'th' = ${q(nameTh)}))`);
   if (near.length) fail(`A clinic by that name already exists: ${near.map((c) => `${c.name} (${c.id})`).join(", ")}.`);
   // A clinic is a supplier row ticked is_vet (0564, 0601). A name already on the books as a supplier is refused by the
   // unique index: tick that one on the Clinics screen instead.
