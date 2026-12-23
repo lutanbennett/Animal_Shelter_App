@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { ActionButton } from "@/components/ActionButton";
 import { ACTION_ICONS } from "@/components/hub-icons";
 import { useI18n } from "@/lib/i18n/I18nProvider";
+import { LabelInputs } from "@/components/LabelInputs";
 import { UnitSelect } from "@/components/UnitSelect";
 import { useWriteForm } from "@/lib/use-write-form";
 import { createDietType } from "./actions";
@@ -55,10 +56,7 @@ export function AddDietButton() {
             {r.name}
             <input name="name" required placeholder={r.namePlaceholder} className={sheetInputClass} autoFocus />
           </label>
-          <label className={labelClass}>
-            {t.translations.thaiName}
-            <input name="nameTh" lang="th" className={sheetInputClass} />
-          </label>
+          <LabelInputs column="name" label={r.name} idPrefix="add-diet" className={sheetInputClass} />
           <label className={labelClass}>
             {r.notes}
             <input name="notes" className={sheetInputClass} />
@@ -97,10 +95,7 @@ export function AddIngredientButton() {
             {m.name}
             <input name="name" required placeholder={m.namePlaceholder} className={sheetInputClass} autoFocus />
           </label>
-          <label className={labelClass}>
-            {t.translations.thaiName}
-            <input name="nameTh" lang="th" className={sheetInputClass} />
-          </label>
+          <LabelInputs column="name" label={m.name} idPrefix="add-ingredient" className={sheetInputClass} />
           <label className={labelClass}>
             {i.countedIn}
             <UnitSelect list="ingredients" name="unit" required defaultValue="g" className={sheetInputClass} />

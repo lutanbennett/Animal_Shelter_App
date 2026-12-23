@@ -1,6 +1,7 @@
 "use server";
 
 import { refresh, revalidatePath } from "next/cache";
+import { labelValuesFromForm, withLabelValues, type LabelValues } from "@/lib/i18n/labels";
 import { runWriteAction, type ActionResult, type WriteMessages } from "@/lib/action-result";
 import { writeRequestIdFrom } from "@/lib/write-requests";
 import { createClient } from "@/lib/supabase/server";
@@ -24,7 +25,7 @@ const write = (t: Dictionary): WriteMessages => ({
 
 export type RecipeFormState = ActionResult<{ success: string; id: string }> | undefined;
 
-export type RecipeFields = { name: string; nameTh: string; notes: string };
+export type RecipeFields = { name: string; nameLabels: LabelValues; notes: string };
 export type RecipeLineFields = {
   ingredientId: string;
   /** "" = the ingredient's own unit. */
@@ -80,7 +81,7 @@ export async function createRecipe(_state: RecipeFormState, formData: FormData):
       .from("diets")
       .insert({
         name,
-        labels: optional(formData.get("nameTh")) ? { name: { th: optional(formData.get("nameTh")) } } : {},
+        labels: withLabelValues(null, "name", labelValuesFromForm(formData, "name")),
         notes: optional(formData.get("notes")),
       })
       .select("id")
@@ -102,10 +103,9 @@ export async function updateRecipe(id: string, fields: RecipeFields, requestId: 
     if (!name) return refuse(e.nameRequired);
     // Merge the Thai key into labels so other languages' keys survive (0506's trigger copies it to _th).
     const { data: cur } = await supabase.from("diets").select("labels").eq("id", id).maybeSingle<{ labels: Record<string, Record<string, string>> | null }>();
-    const { th: _oldTh, ...nameRest } = cur?.labels?.name ?? {};
     const { error } = await supabase
       .from("diets")
-      .update({ name, labels: { ...cur?.labels, name: { ...nameRest, ...((optional(fields.nameTh)) ? { th: optional(fields.nameTh) } : {}) } }, notes: optional(fields.notes) })
+      .update({ name, labels: withLabelValues(cur?.labels, "name", fields.nameLabels), notes: optional(fields.notes) })
       .eq("id", id);
     if (error) return refuse(error.code === "23505" ? e.nameTaken : error.message);
     revalidateRecipePages();

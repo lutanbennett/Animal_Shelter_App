@@ -1,6 +1,7 @@
 "use client";
 
-import { labelIn } from "@/lib/i18n/labels";
+import { labelDisplay, labelValuesOf } from "@/lib/i18n/labels";
+import { LabelInputs } from "@/components/LabelInputs";
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -42,7 +43,7 @@ export function IngredientDetail({
   const i = t.admin.diets.ingredientBook;
   const [fields, setFields] = useState<DietDefinitionFields>({
     name: ingredient.name,
-    nameTh: labelIn(ingredient.labels, "name", "th") ?? "",
+    nameLabels: labelValuesOf(ingredient.labels, "name"),
     unit: ingredient.unit,
     notes: ingredient.notes ?? "",
   });
@@ -51,7 +52,7 @@ export function IngredientDetail({
   // ONE useWriteCall PER ACTION, never shared (0292 refuses one id against two actions).
   const writeSave = useWriteCall();
   const writeDelete = useWriteCall();
-  const set = (key: keyof DietDefinitionFields) => (value: string) => setFields((prev) => ({ ...prev, [key]: value }));
+  const set = (key: Exclude<keyof DietDefinitionFields, "nameLabels">) => (value: string) => setFields((prev) => ({ ...prev, [key]: value }));
   const blocked = usedBy.length > 0 || records > 0;
   const ownLabel = dietUnitLabel(t, ingredient.unit);
 
@@ -80,9 +81,9 @@ export function IngredientDetail({
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-1">
         <h1 className="text-2xl font-semibold text-foreground">{ingredient.name}</h1>
-        {labelIn(ingredient.labels, "name", "th") && (
+        {labelDisplay(ingredient.labels, "name") && (
           <span lang="th" className="text-sm text-foreground">
-            {labelIn(ingredient.labels, "name", "th")}
+            {labelDisplay(ingredient.labels, "name")}
           </span>
         )}
         <span className="text-sm text-muted">{i.boughtBy(ownLabel.replace("(s)", ""))}</span>
@@ -94,10 +95,14 @@ export function IngredientDetail({
           {m.createForm.name}
           <input value={fields.name} onChange={(e) => set("name")(e.target.value)} className={sheetInputClass} />
         </label>
-        <label className={labelClass}>
-          {t.translations.thaiName}
-          <input value={fields.nameTh} onChange={(e) => set("nameTh")(e.target.value)} lang="th" className={sheetInputClass} />
-        </label>
+        <LabelInputs
+          column="name"
+          label={m.createForm.name}
+          idPrefix="ingredient"
+          className={sheetInputClass}
+          values={fields.nameLabels}
+          onChange={(l, text) => setFields((prev) => ({ ...prev, nameLabels: { ...prev.nameLabels, [l]: text } }))}
+        />
         <label className={labelClass}>
           {i.countedIn}
           <UnitSelect
