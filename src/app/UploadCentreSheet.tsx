@@ -10,7 +10,7 @@ import { useI18n } from "@/lib/i18n/I18nProvider";
 import { useWriteCall } from "@/lib/use-write-form";
 import { discardDocumentUpload, listVisitsForReport, recordDocumentUpload, registerStagedUpload, type VisitChoice } from "./upload-centre-actions";
 import { IPaidTick } from "@/components/IPaidTick";
-import { rememberedIPaid, rememberIPaid } from "@/lib/bills/paid-memory";
+import { useIPaid } from "@/lib/bills/paid-memory";
 import { BILL_TYPES, STAGED_TYPES, type DocumentType } from "@/lib/uploads/document-types";
 import { todayIso } from "@/lib/format";
 import { DateInput } from "@/components/DateInput";
@@ -60,8 +60,7 @@ export function UploadCentreSheet({
   const [visits, setVisits] = useState<VisitChoice[]>([]);
   const [visitId, setVisitId] = useState("");
   // "I paid for this" on a bill photo (#whopd t4): the person who took it paid with their own money. Starts on their last choice.
-  const [iPaid, setIPaid] = useState(false);
-  useEffect(() => setIPaid(rememberedIPaid()), []);
+  const [iPaid, setIPaid] = useIPaid();
   const router = useRouter();
   const register = useWriteCall();
   const wantsStaging = types.some((k) => STAGED_TYPES.includes(k));
@@ -319,7 +318,7 @@ export function UploadCentreSheet({
                     </select>
                   </label>
                 )}
-                {BILL_TYPES.includes(type as DocumentType) && <IPaidTick checked={iPaid} onChange={(v) => { rememberIPaid(v); setIPaid(v); }} />}
+                {BILL_TYPES.includes(type as DocumentType) && <IPaidTick checked={iPaid} onChange={setIPaid} />}
                 {type === "clinic_visit_report" && (
                   <label className="flex flex-col gap-1">
                     {u.whichVisit}

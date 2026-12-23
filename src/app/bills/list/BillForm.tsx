@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Ban, Plus, Trash2 } from "lucide-react";
@@ -15,7 +15,7 @@ import { addVatOffer, lineVat, vatReconciles } from "@/lib/bills/vat";
 import { kindsForSupplier, lineShape, vatPreset, type EntryKind } from "@/lib/bills/entry";
 import { PayerSelect } from "@/components/PayerSelect";
 import { IPaidTick } from "@/components/IPaidTick";
-import { rememberedIPaid, rememberIPaid } from "@/lib/bills/paid-memory";
+import { useIPaid } from "@/lib/bills/paid-memory";
 import type { Payee } from "@/lib/bills/payer";
 import { LookalikeWarning } from "../LookalikeWarning";
 import { findLookalikeBills, findRepeatInvoice, saveBill, type BillInput, type LineInput, type Lookalike } from "./actions";
@@ -109,10 +109,8 @@ export function BillForm({ options, initial, onDone, cardId, fromVisit, fromSlip
   const mine = options.me ? `user:${options.me}` : "";
   const iCanPay = !!mine && options.payees.some((p) => p.kind === "user" && p.id === options.me && p.current);
   // A new bill starts on the person's last choice. A filed bill, or a card that already says who paid, is left as it is.
-  useEffect(() => {
-    if (!initial?.id && initial?.payer === undefined && iCanPay && rememberedIPaid()) setBill((v) => (v.payer ? v : { ...v, payer: mine }));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const [rememberedPaid, rememberPaid] = useIPaid();
+  const payer = bill.payer ?? (!initial?.id && initial?.payer === undefined && iCanPay && rememberedPaid ? mine : undefined);
   const lines = bill.lines.filter((l) => !l.unallocated);
   const rest = bill.lines.find((l) => l.unallocated) ?? { ...blankLine(), unallocated: true };
   const setLines = (next: LineInput[], nextRest: LineInput = rest) => set({ lines: [...next, nextRest] });
@@ -170,7 +168,7 @@ export function BillForm({ options, initial, onDone, cardId, fromVisit, fromSlip
         return lineShape(kindOf(l.kindId)) === "utility" ? one : { ...one, reading: undefined };
       });
       if (left > 0) sent.push({ ...rest, reading: undefined });
-      const result = await write((id) => saveBill({ ...bill, lines: sent }, id, cardId, fromSlip));
+      const result = await write((id) => saveBill({ ...bill, payer, lines: sent }, id, cardId, fromSlip));
       if (!result.ok) {
         setMessage({ ok: false, text: result.error });
         return;
@@ -245,9 +243,9 @@ export function BillForm({ options, initial, onDone, cardId, fromVisit, fromSlip
           {t.bills.page.note}
           <input name="bill-note" value={bill.note} onChange={(e) => set({ note: e.target.value })} className={inputClass} />
         </label>
-        <PayerSelect payees={options.payees} value={bill.payer ?? ""} onChange={(payer) => set({ payer })} className={inputClass} />
+        <PayerSelect payees={options.payees} value={payer ?? ""} onChange={(p) => set({ payer: p })} className={inputClass} />
       </div>
-      {iCanPay && <IPaidTick checked={bill.payer === mine} onChange={(v) => { rememberIPaid(v); set({ payer: v ? mine : "" }); }} />}
+      {iCanPay && <IPaidTick checked={payer === mine} onChange={(v) => { rememberPaid(v); set({ payer: v ? mine : "" }); }} />}
       <BillDateField precision={bill.precision} value={bill.date} onChange={(precision, date) => set({ precision, date })} />
       {!bill.supplierId && (
         <label className="flex min-h-11 items-center gap-2 text-sm text-foreground">

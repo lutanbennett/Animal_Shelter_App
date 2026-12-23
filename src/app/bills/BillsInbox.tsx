@@ -9,7 +9,7 @@ import { uploadAttachmentFile } from "@/components/AttachmentUploader";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { useWriteCall } from "@/lib/use-write-form";
 import { IPaidTick } from "@/components/IPaidTick";
-import { rememberedIPaid, rememberIPaid } from "@/lib/bills/paid-memory";
+import { useIPaid } from "@/lib/bills/paid-memory";
 import { BillForm, type FormOptions } from "./list/BillForm";
 import { SlipRefField } from "./SlipRefField";
 import { attachSlip, markSlip, rejectCard, saveCard } from "./actions";
@@ -78,8 +78,7 @@ export function BillsInbox({
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [held, setHeld] = useState(0);
   // "I paid for this" on the photos about to be added (#whopd t4). Starts on the person's last choice.
-  const [iPaid, setIPaid] = useState(false);
-  useEffect(() => setIPaid(rememberedIPaid()), []);
+  const [iPaid, setIPaid] = useIPaid();
   const canAdd = storage.usable || storage.holding;
   const [failed, setFailed] = useState<{ name: string; error: string }[]>([]);
   const busy = progress != null;
@@ -137,7 +136,7 @@ export function BillsInbox({
             }}
           />
         </div>
-        <IPaidTick checked={iPaid} onChange={(v) => { rememberIPaid(v); setIPaid(v); }} />
+        <IPaidTick checked={iPaid} onChange={setIPaid} />
         <p className="text-xs text-muted">{b.addHint}</p>
         {held > 0 && (
           <p role="status" className="text-sm text-foreground">
