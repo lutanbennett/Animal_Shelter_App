@@ -32,7 +32,7 @@ import { DriveCredentialsError } from "./drive-credentials-crypto";
 import { resolveDriveCredentials } from "./shelter-drive-credentials";
 import { fromPlatform, DriveNeverConnectedError } from "./shelter-drive-decide";
 import { medicalSubFolder } from "./drive-client";
-import { ADOPTION_UPDATES_FOLDER, BILLS_PATH, DECEASED_ARCHIVE_FOLDER, EVENTS_PATH, MAINTENANCE_PATH, PROJECTS_FOLDER, RESIDENTS_FOLDER, RESIDENT_PHOTOS_FOLDER, UPLOADS_PATH, WEBSITE_UPDATES_PATH, ZONE_WIDE_FOLDER } from "@/lib/google/drive-folders";
+import { ADOPTION_UPDATES_FOLDER, BILLS_PATH, DECEASED_ARCHIVE_FOLDER, EVENTS_PATH, MAINTENANCE_PATH, ORIGINS_PATH, PROJECTS_FOLDER, RESIDENTS_FOLDER, RESIDENT_PHOTOS_FOLDER, UPLOADS_PATH, WEBSITE_UPDATES_PATH, ZONE_WIDE_FOLDER } from "@/lib/google/drive-folders";
 import { projectFolderDriveName } from "@/lib/google/drive-names";
 
 /** Whose Google account a Drive call acts as: the shelter being served (default), or the platform (#pdsit). */
@@ -1152,6 +1152,16 @@ export async function ensureEventFolder(drive: DriveClient, event: { event_date:
   const eventsId = await findOrCreateFolderPath(drive, rootId, EVENTS_PATH);
   const yearId = await findOrCreateFolder(drive, eventsId, event.event_date.slice(0, 4));
   return findOrCreateFolder(drive, yearId, driveSegment(`${event.event_date} ${event.title}`));
+}
+
+/** Projects/Origins/<origin name>: where an origin's photos and videos are filed (0609, #ostry). */
+export async function ensureOriginFolder(drive: DriveClient, origin: { name: string }): Promise<string> {
+  const rootId = await driveRootFolderId();
+  if (!rootId) {
+    throw new Error("GOOGLE_DRIVE_ROOT_FOLDER_ID is not configured.");
+  }
+  const originsId = await findOrCreateFolderPath(drive, rootId, ORIGINS_PATH);
+  return findOrCreateFolder(drive, originsId, driveSegment(origin.name));
 }
 
 // ---------------------------------------------------------------------------
