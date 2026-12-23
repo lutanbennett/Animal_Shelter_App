@@ -3847,5 +3847,62 @@
    "state": "buildable",
    "since": "2026-12-23"
   }
+ ],
+ "uatch": [
+  {
+   "id": "t1",
+   "state": "buildable",
+   "since": "2026-12-23",
+   "text": "Schema: a clear function that deletes finished, failed and stopped refreshes with their table-by-table records, keeping any queued or running one and the most recent one",
+   "detail": "Same lock as Start and Stop (0538): product administrator and the authenticator step. The platform console sits outside the card system by the decision of 2026-11-18. Deleting a run already removes its table rows (on delete cascade). The most recent run is kept because the screen shows when UAT was last refreshed, and because product_admin_continue_uat_refresh() (0569) resumes a failed run from that run's own table rows."
+  },
+  {
+   "id": "t2",
+   "state": "buildable",
+   "since": "2026-12-23",
+   "blockedBy": "uatch.t1",
+   "text": "A 'Clear history' button above the recent list, asking 'are you sure' first, and not drawn when there is nothing to clear",
+   "detail": "Drawn only when the second step is done, as Start and Stop are."
+  }
+ ],
+ "xprpt": [
+  {
+   "id": "t1",
+   "state": "buildable",
+   "since": "2026-12-23",
+   "text": "Schema: the approved lists of groupings, measures and filters, the totals and detail-row functions, the saved views table, and tests that one shelter cannot see another's figures, rows or views",
+   "detail": "First subjects: expenses, residents (arrivals, adoptions, deaths) and clinic visits. SECURITY INVOKER, but each subject asks its card first and refuses in words instead of returning zero; money goes through expense_report(), which asks reports.expenses. An unapproved name is a validation error. The shelter-scoping harness must set request.jwt.claims or it proves nothing (CLAUDE.md, Database migrations). The new card for saving a view to the whole shelter ships with the screen that uses it, in t4, not before."
+  },
+  {
+   "id": "t2",
+   "state": "buildable",
+   "since": "2026-12-23",
+   "blockedBy": "xprpt.t1",
+   "text": "The page: choose subject, grouping, measure, time grain and chart type (bar, line, area, donut, table), all kept in the web address",
+   "detail": "Offers only subjects the login's cards let it read. shadcn/ui Charts, which brings in Recharts: check what it adds to the page and to the Worker before settling. Every total says what it leaves out, such as bills waiting to be filed. English and Thai, and usable on a phone."
+  },
+  {
+   "id": "t3",
+   "state": "buildable",
+   "since": "2026-12-23",
+   "blockedBy": "xprpt.t2",
+   "text": "Clicking a bar, point or slice filters the other charts and opens a drawer of the records behind it, a page at a time",
+   "detail": "The drawer follows the same card rule as the chart: it never shows a record the login could not open."
+  },
+  {
+   "id": "t4",
+   "state": "buildable",
+   "since": "2026-12-23",
+   "blockedBy": "xprpt.t2",
+   "text": "Save, rename, load and delete views: personal ones for anyone, and shelter-wide ones for a login holding a new card",
+   "detail": "Reloading restores chartType, dimension, metric, time_grain and filters exactly. A shelter view opened by someone whose cards do not cover its subject says so, and does not show an empty chart."
+  },
+  {
+   "id": "t5",
+   "state": "buildable",
+   "since": "2026-12-23",
+   "blockedBy": "xprpt.t3",
+   "text": "Add more subjects, one at a time, each with its own approved list and the card it asks"
+  }
  ]
 }
