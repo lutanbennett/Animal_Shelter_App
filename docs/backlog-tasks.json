@@ -1871,6 +1871,12 @@
    "state": "event",
    "since": "2026-12-13",
    "detail": "The Drive fetch on a miss is gone on the Pi for a public logo (2026-12-13). The Supabase round trips are not collapsed. Measure a miss on production after the release; act only if it is felt. MOVED BELOW t4 ON 2026-12-17: it begins 'if it is still slow on a miss', so it is conditional on a measurement that has not been taken - and t4 is that measurement. A conditional task sitting first made the item read `event` with nothing actually being waited for."
+  },
+  {
+   "id": "t5",
+   "text": "Settle t4 for real: at the next real mail carrying the logo, read the origin log for /api/shelter-logo and count the fetches against the number of recipients. Found by #2663, which could not settle it from the code; added with Lutan's yes 2026-12-23.",
+   "state": "event",
+   "since": "2026-12-23"
   }
  ],
  "uatrf": [
