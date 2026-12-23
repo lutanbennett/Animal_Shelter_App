@@ -278,7 +278,7 @@ const PINNED = {
   // Kennel tag artwork (#qr3dp): the same links /enclosures already offers to copy, so reading enclosures is the whole gate.
   "/enclosures/tags": { guards: ['requirePermission("facility.enclosures", "read")'], decides: ["facility.signage_print:read"] },
   "/enclosures/[id]": { guards: ['requirePermission("facility.enclosures", "read")'], decides: ["facility.enclosures", "maintenance.jobs", "maintenance.jobs:read", "resident.record:read", "resident.who_and_where:read"] },
-  "/projects/[id]": { guards: ['requirePermission("projects.folders", "read")'], decides: ["projects.folders", "projects.photos", "projects.publish", "translations.manage"] },
+  "/projects/[id]": { guards: ['requirePermission("projects.folders", "read")'], decides: ["photos.approve", "projects.folders", "projects.photos", "projects.publish", "text.approve", "translations.manage"] },
   // A donation's own page is the receipt: issuing it is the yes/no activity, and nothing else.
   "/management/donations/[id]": { guards: ['requirePermission("donation.receipt")'], decides: [] },
   "/management/donations/donors": { guards: ['requirePermission("donation.receipt")'], decides: [] },
@@ -309,7 +309,7 @@ const PINNED = {
   // The record hub: a who-and-where login is redirected to /r/ before this guard (redirect() is not
   // a guard, so it is not listed), and every control on it that writes asks can().
   "/residents/[id]": { guards: [FULL], decides: ["placement.death", "placement.death_withdraw", "translations.manage", "resident.microchip", "resident.adoption_news", "appeal.run", "medical.diet", "medical.immunizations", "medical.visits", "medical.prescriptions", "medical.weight", "medical.procedures", "resident.record", "resident.record:read"] },
-  "/residents/[id]/edit": { guards: [FULL], decides: ["placement.hospital", "placement.rehome", "resident.record"] },
+  "/residents/[id]/edit": { guards: [FULL], decides: ["photos.approve", "placement.hospital", "placement.rehome", "resident.record", "text.approve"] },
   "/residents/[id]/move": { guards: [FULL], decides: ["placement.move"] },
   "/residents/[id]/hospital": { guards: [FULL], decides: ["placement.hospital"] },
   "/residents/[id]/hospital/return": { guards: [FULL], decides: ["placement.hospital"] },
