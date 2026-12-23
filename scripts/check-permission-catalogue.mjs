@@ -320,12 +320,12 @@ const PINNED = {
   "/residents/[id]/deceased/undo": { guards: [FULL], decides: ["placement.death_withdraw"] },
   "/residents/[id]/adoption-updates/new": {
     guards: [FULL],
-    decides: ["resident.adoption_news"],
+    decides: ["photos.approve", "resident.adoption_news", "text.approve"],
     in: "src/app/residents/[id]/adoption-updates/AdoptionUpdatePage.tsx",
   },
   "/residents/[id]/adoption-updates/[updateId]/edit": {
     guards: [FULL],
-    decides: ["resident.adoption_news"],
+    decides: ["photos.approve", "resident.adoption_news", "text.approve"],
     in: "src/app/residents/[id]/adoption-updates/AdoptionUpdatePage.tsx",
   },
   // A record tab: the tab's own activity at Read, from SECTION_READS in src/lib/residents/section-reads.ts (pinned
