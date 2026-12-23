@@ -256,13 +256,13 @@ export async function addRememberedResidentName(_state: RememberedNameState, for
   });
 }
 
-/** Confirm one stock name by hand (#lrnnm t6): the name a delivery line prints for one diet ingredient. Asks stock.delivery or stock.purchasing at edit (0602 policies). */
+/** Confirm one stock name by hand (#lrnnm t6): the name a delivery line prints for one diet ingredient. Asks stock.delivery or stock.purchasing (0602 policies). */
 export async function addRememberedStockName(_state: RememberedNameState, formData: FormData): Promise<RememberedNameState> {
   const { t } = await getT();
   const supabase = await createClient();
   return runWriteAction("suppliers.addRememberedStockName", write(t), { id: writeRequestIdFrom(formData), action: "suppliers.addRememberedStockName", db: supabase }, async () => {
     const perms = await loadPermissions();
-    if (!can(perms, "stock.delivery", "edit") && !can(perms, "stock.purchasing", "edit")) return refuse(t.management.errors.managementAccessRequired);
+    if (!can(perms, "stock.delivery") && !can(perms, "stock.purchasing")) return refuse(t.management.errors.managementAccessRequired);
     const name = String(formData.get("name") ?? "").trim();
     const dietTypeId = String(formData.get("diet_type_id") ?? "");
     if (!name || !dietTypeId) return refuse(t.management.suppliers.remembered.addMissing);
@@ -279,7 +279,7 @@ export async function deleteRememberedStockName(_state: RememberedNameState, for
   const supabase = await createClient();
   return runWriteAction("suppliers.deleteRememberedStockName", write(t), { id: writeRequestIdFrom(formData), action: "suppliers.deleteRememberedStockName", db: supabase }, async () => {
     const perms = await loadPermissions();
-    if (!can(perms, "stock.delivery", "edit") && !can(perms, "stock.purchasing", "edit")) return refuse(t.management.errors.managementAccessRequired);
+    if (!can(perms, "stock.delivery") && !can(perms, "stock.purchasing")) return refuse(t.management.errors.managementAccessRequired);
     const id = String(formData.get("id") ?? "");
     if (!id) return refuse(t.management.suppliers.remembered.gone);
     const { error, count } = await supabase.from("stock_item_names").delete({ count: "exact" }).eq("id", id);

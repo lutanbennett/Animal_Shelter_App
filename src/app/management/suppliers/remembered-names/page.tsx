@@ -19,8 +19,8 @@ export default async function RememberedNamesPage(props: { searchParams: Promise
   const { supabase, perms } = await requirePermission("suppliers.directory", "read");
   const { t } = await getT();
   const animalsTab = can(perms, "resident.record", "read") && (await props.searchParams).tab === "animals";
-  const canSeeStock = can(perms, "stock.delivery", "read") || can(perms, "stock.purchasing", "read");
-  const canWriteStock = can(perms, "stock.delivery", "edit") || can(perms, "stock.purchasing", "edit");
+  const canSeeStock = can(perms, "stock.delivery") || can(perms, "stock.purchasing");
+  const canWriteStock = can(perms, "stock.delivery") || can(perms, "stock.purchasing");
   const stockTab = !animalsTab && canSeeStock && (await props.searchParams).tab === "stock";
   const r = t.management.suppliers.remembered;
   const canDelete = can(perms, "suppliers.directory", "edit");

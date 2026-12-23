@@ -2,6 +2,7 @@
 
 import { useWriteForm } from "@/lib/use-write-form";
 import { ActionButton } from "@/components/ActionButton";
+import { ACTION_ICONS } from "@/components/hub-icons";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { addRememberedResidentName, addRememberedStockName } from "../actions";
 
@@ -17,7 +18,7 @@ export function AddNameForm({ kind, options }: { kind: "animal" | "stock"; optio
         <option value="" disabled>{kind === "animal" ? r.pickAnimal : r.pickIngredient}</option>
         {options.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
       </select>
-      <ActionButton type="submit" compact disabled={pending}>{r.addButton}</ActionButton>
+      <ActionButton type="submit" compact icon={ACTION_ICONS.add} disabled={pending}>{r.addButton}</ActionButton>
       {state && !state.ok && <span role="alert" className="text-xs text-danger">{state.error}</span>}
     </form>
   );
