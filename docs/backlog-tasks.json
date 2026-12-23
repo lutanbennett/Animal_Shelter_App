@@ -3330,17 +3330,17 @@
   },
   {
    "id": "t4",
-   "state": "buildable",
    "text": "Add the 23 sidebar-only pages to their hubs so the menu stays complete",
    "since": "2026-12-22",
-   "detail": "This is the real work in the change, and it is what keeps #mgnav's requirement met on a different surface. Fifteen of the 23 are sub-pages of something already on a tile and become the contents of a sub-hub: six under Bills (list, owed, utilities, vet costs, import, settings), four under Medical, the five imports under Set up."
+   "detail": "This is the real work in the change, and it is what keeps #mgnav's requirement met on a different surface. Fifteen of the 23 are sub-pages of something already on a tile and become the contents of a sub-hub: six under Bills (list, owed, utilities, vet costs, import, settings), four under Medical, the five imports under Set up.",
+   "done": "2026-12-23"
   },
   {
    "id": "t5",
-   "state": "buildable",
    "text": "Rename Animals to Residents in the four group labels",
    "since": "2026-12-22",
-   "detail": "Lutan, 2026-12-22: \"Animals needs to be called residents for consistency\". The nav link, the page and the import sheet already say Residents; four user-facing labels said animal - \"Animals\" in the sidebar, \"Animal care\" on Management, \"Animals today\" on Operations, \"Your animals and people\" in Set up. Labels and the subject key only, nothing deeper."
+   "detail": "Lutan, 2026-12-22: \"Animals needs to be called residents for consistency\". The nav link, the page and the import sheet already say Residents; four user-facing labels said animal - \"Animals\" in the sidebar, \"Animal care\" on Management, \"Animals today\" on Operations, \"Your animals and people\" in Set up. Labels and the subject key only, nothing deeper.",
+   "done": "2026-12-23"
   },
   {
    "id": "t6",

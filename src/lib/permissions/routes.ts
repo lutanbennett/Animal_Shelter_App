@@ -28,7 +28,7 @@ export type HubKey = (typeof HUBS)[number];
 
 /** A page's place under one hub. `at` is its position there; the menu draws a hub's pages in that order. */
 /** The two sub-hubs: a tile on their parent hub that opens a page of its own tiles. Never a third level (#nvsix t2). */
-export const SUB_HUBS = { medical: "residents", setup: "shelter" } as const;
+export const SUB_HUBS = { medical: "residents", setup: "shelter", bills: "money" } as const;
 export type SubHubKey = keyof typeof SUB_HUBS;
 
 export type HubPlacement = { hub: HubKey; at: number; sub?: SubHubKey };
@@ -459,7 +459,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.appHome.cards.repayPeople,
     device: "any",
     menu: false,
-    hub: { hub: "money", at: 8 },
+    hub: { hub: "money", at: 8, sub: "bills" },
   },
   {
     path: "/medical/weight",
@@ -884,7 +884,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.billsUtilityCosts,
     device: "any",
     menu: false,
-    hub: { hub: "money", at: 9 },
+    hub: { hub: "money", at: 9, sub: "bills" },
   },
   {
     // Veterinary care billed per animal over a date range (#orgcl t6). Read only; the bill_lines read asks bills.all.
@@ -894,7 +894,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.billsVetCosts,
     device: "any",
     menu: false,
-    hub: { hub: "money", at: 10 },
+    hub: { hub: "money", at: 10, sub: "bills" },
   },
   {
     // What is waiting (#rvhub, 0585): every queue's count on one page. Asks hub.waiting, the activity of its own card, and nothing else.
@@ -956,7 +956,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.billsScreen,
     device: "any",
     menu: false,
-    hub: { hub: "money", at: 6 },
+    hub: { hub: "money", at: 6, sub: "bills" },
   },
   {
     // Add a bill (#fmspl): the form that used to sit on top of /bills/list. saveBill asks bills.all, so the page does.
@@ -966,7 +966,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.billsNew,
     device: "any",
     menu: false,
-    hub: { hub: "money", at: 7 },
+    hub: { hub: "money", at: 7, sub: "bills" },
   },
   {
     // Bills settings (0305): the places, accounts and kinds bills are filed under. Opens on its own card's activity, bills.sites.
@@ -976,7 +976,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.billsSettings,
     device: "any",
     menu: false,
-    hub: { hub: "money", at: 12 },
+    hub: { hub: "money", at: 12, sub: "bills" },
   },
   {
     // Add many bills from a spreadsheet: opens for whoever may save a bill, the same test as canImportBills.
@@ -986,7 +986,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.billsImport,
     device: "any",
     menu: false,
-    hub: { hub: "money", at: 11 },
+    hub: { hub: "money", at: 11, sub: "bills" },
   },
   {
     // #bulku: zones from a spreadsheet, the activity canImportSheet asks.
@@ -1120,6 +1120,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.security,
     device: "any",
     menu: false,
+    hub: { hub: "shelter", at: 33 },
     tiles: [{ section: "settings", at: 15, group: (t) => t.admin.landing.groups.system, description: (t) => t.admin.landing.tiles.security}],
   },
   {

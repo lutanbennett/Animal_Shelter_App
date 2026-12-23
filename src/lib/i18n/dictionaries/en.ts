@@ -384,7 +384,28 @@ const en = {
     people: { title: "People", subtitle: "Contacts, friends of the shelter and who may do what." },
     publicFace: { title: "Public face", subtitle: "The website, social posts, photos and stories the public sees." },
     shelter: { title: "The shelter", subtitle: "The shelter itself: reports, papers, jobs, files and connections." },
+    bills: { title: "Bills", subtitle: "Every bill, what is owed, utilities, vet costs, imports and settings." },
     setup: { title: "Set up", subtitle: "Bring in your enclosures, residents, contacts and placements from a spreadsheet." },
+    notes: {
+      "/appointments": "Upcoming vet appointments for the residents.",
+      "/medical/triage": "Report a resident who looks unwell so it is seen quickly.",
+      "/medical/weight": "Record a resident's weight.",
+      "/medical/photos": "Add photos for a resident's medical record.",
+      "/medical/diets": "See and change the special diets residents are on.",
+      "/bills/list": "Every bill, with a form to add one.",
+      "/bills/new": "Add a bill.",
+      "/bills/owed": "What people are owed for bills they paid themselves.",
+      "/bills/utilities": "Utility bills month by month.",
+      "/bills/vet-costs": "What veterinary care has cost, per resident.",
+      "/bills/import": "Add many bills at once from a spreadsheet.",
+      "/bills/settings": "The places, accounts and kinds bills are filed under.",
+      "/admin/setup/import/zones": "Bring in your zones from a spreadsheet.",
+      "/admin/setup/import/enclosures": "Bring in your enclosures from a spreadsheet.",
+      "/admin/setup/import/residents": "Bring in your residents from a spreadsheet.",
+      "/admin/setup/import/contacts": "Bring in your contacts from a spreadsheet.",
+      "/admin/setup/import/placements": "Bring in adoptions and fosters from a spreadsheet.",
+      "/admin/security": "Sign-in protection and the second step for administrators.",
+    } as Record<string, string>,
   },
 
   /** The signed-in home screens (/home): tiles for a role, and Admin's switch between homes. */
@@ -1978,7 +1999,7 @@ const en = {
       banner: "Your shelter is not set up yet: nobody but you can do anything.",
       bannerLink: "Set up your shelter",
       settingsLink: "Set up your shelter, step by step",
-      groups: { team: "Your team", connections: "Google connections", facility: "Facility", animals: "Your animals and people", medical: "Medical reference data", daily: "Daily operations", public: "Website and sign-in" },
+      groups: { team: "Your team", connections: "Google connections", facility: "Facility", animals: "Your residents and people", medical: "Medical reference data", daily: "Daily operations", public: "Website and sign-in" },
       proposal: {
         intro: "A suggested start. Change the names, untick anything, or leave a role out. Nothing is given until you press the button, and you can change all of it later in Who does what.",
         include: "Create this role",
@@ -5395,7 +5416,7 @@ const en = {
   /** Operations (/operations): the landing of tiles for the daily work (agreed 2026-10-08). */
   operations: {
     landing: {
-      groups: { today: "Animals today", place: "Place and things", out: "Out and about", other: "Everything else" },
+      groups: { today: "Residents today", place: "Place and things", out: "Out and about", other: "Everything else" },
       title: "Operations",
       subtitle: "The daily work of running the shelter. Pick a job to open it.",
       tiles: {
@@ -5421,7 +5442,7 @@ const en = {
 
   management: {
     landing: {
-      groups: { money: "Money", people: "People and organisations", care: "Animal care", publicFace: "Public face", running: "Running the shelter" },
+      groups: { money: "Money", people: "People and organisations", care: "Resident care", publicFace: "Public face", running: "Running the shelter" },
       title: "Management",
       subtitle:
         "The reports and lists behind the shelter's day-to-day work. Pick a section to open it.",
