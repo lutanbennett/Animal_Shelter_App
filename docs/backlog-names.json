@@ -366,5 +366,9 @@
   "tglng": "Language button on tag scans",
   "nvsix": "Six nav hubs, one registry",
   "vetfl": "One vet flag, not two",
-  "pimem": "Pi build outgrew its swap"
+  "pimem": "Pi build outgrew its swap",
+  "crmst": "Code review: Must fixes",
+  "crshd": "Code review: Should fixes",
+  "crcld": "Code review: Could fixes",
+  "crwnt": "Code review: Won't for now"
 }
