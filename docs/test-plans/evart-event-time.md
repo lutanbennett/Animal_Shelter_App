@@ -6,7 +6,7 @@
 |---|---|
 | Feature | Event start/end time and map link (#evart t2) |
 | Backlog item | `docs/backlog.md` → #evart |
-| Branch / worktree | `claude/<feature>` @ `C:\Development\Animal_Shelter_<feature>` |
+| Branch / worktree | `claude/evart-event-time` @ `C:\Development\Animal_Shelter_evart-event-time` |
 | Dev server | `node scripts/worktree.mjs dev` → `http://localhost:<.port>` |
 | PR | see the PR |
 | Tested by / date | Claude, 2026-12-23 |
