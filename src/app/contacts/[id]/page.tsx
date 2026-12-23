@@ -19,7 +19,7 @@ export default async function ContactPage(props: PageProps<"/contacts/[id]">) {
   // Every placement that named this contact as carer, newest first. The
   // open ones (end_date null) are the residents living with them now; the
   // rest is their history. One query covers both.
-  const [contactResult, placementsResult, friendResult] = await Promise.all([
+  const [contactResult, placementsResult, friendResult, payResult] = await Promise.all([
     supabase
           .from("contacts")
           .select(CONTACT_COLUMNS)
@@ -41,6 +41,8 @@ export default async function ContactPage(props: PageProps<"/contacts/[id]">) {
       .eq("contact_id", id)
       .limit(1)
       .returns<ShelterFriend[]>(),
+    // "Can pay for things" (0615), read apart so the contact shape every page shares does not change.
+    supabase.from("contacts").select("can_pay_for_things").eq("id", id).limit(1).returns<{ can_pay_for_things: boolean }[]>(),
   ]);
 
   // A query error must not look like a missing contact — surface it, not a 404.
@@ -63,6 +65,7 @@ export default async function ContactPage(props: PageProps<"/contacts/[id]">) {
       canManageFriends={can(perms, "friends.manage")}
       map={map}
       friend={friend}
+      canPay={payResult.data?.[0]?.can_pay_for_things ?? false}
     />
   );
 }

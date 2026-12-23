@@ -1,7 +1,7 @@
 // Who paid a bill with their own money (0553, #stexp). One value for both kinds, so a form has one select:
 // "" is the shelter, else "user:<id>" or "contact:<id>". Client-safe.
 
-export type Payee = { kind: "user" | "contact"; id: string; name: string; current: boolean };
+export type Payee = { kind: "user" | "contact"; id: string; name: string; current: boolean; /** Set by loadPayees(), to tell two people with one name apart. */ email?: string };
 
 export const payerKey = (kind: string | null | undefined, id: string | null | undefined) => (kind && id ? `${kind}:${id}` : "");
 

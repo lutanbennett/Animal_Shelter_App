@@ -76,6 +76,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "Who paid on a bill now lists only the people marked Can pay for things. Tick it on a contact's page or on a sign-in in Settings → Security (it lets nobody do anything, it only lists them), and anyone already named on a bill stays shown on it. A new I paid for this tick on the bill form and when you photograph a receipt records that you paid with your own money, and remembers your last choice.", cards: ["bills", "contacts"] },
   { text: "Settings \u2192 Remembered names now opens for a login that holds only the animal-names or the stock-names card, and shows just the tab it may use. Set up your shelter is now for the Admin only.", cards: ["view_residents", "record_delivery", "suppliers"] },
   "You can now arrange your own left-hand menu: Account \u2192 Your menu layout shows each subject as a box. Drag a page into another box, use Replicate to show the same page in more than one box, and Delete a copy when you no longer want it. The page itself always stays in one box, and Reset to default puts everything back. It changes only how your menu is laid out, never what you may open.",
   { text: "Adding a delivery, a clinic, a medicine, a unit, a blood test type, an immunization type or a procedure type now has its own page, and each list is just the list with an Add button at the top.", cards: ["contacts", "edit_reference_types"] },

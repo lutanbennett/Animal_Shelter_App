@@ -148,6 +148,9 @@ export default async function SecurityPage() {
   }
   requests.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
+  const payRows = await admin.from("login_pay_settings").select("user_id, can_pay_for_things").eq("shelter_id", shelterId ?? noShelter);
+  const canPay = new Set((payRows.data ?? []).filter((r) => r.can_pay_for_things).map((r) => r.user_id as string));
+
   const users: SecurityUser[] = authUsers
     .filter((u) => roleByUserId.has(u.id))
     .map((u) => ({
@@ -166,6 +169,7 @@ export default async function SecurityPage() {
       sharedWithOtherShelter: sharedIds.has(u.id),
       twoStep: twoStepByUserId.get(u.id) ?? false,
       twoStepSetupOpen: isSetupOpen(u),
+      canPay: canPay.has(u.id),
     }))
     // People who have left (0063) sit under the current team.
     .sort(

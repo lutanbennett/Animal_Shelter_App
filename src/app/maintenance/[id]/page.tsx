@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { can } from "@/lib/permissions/can";
 import { requirePermission } from "@/lib/permissions/require";
 import { loadMaintenanceJob } from "@/lib/maintenance/queries";
-import { toPayees } from "@/lib/bills/payer";
+import { loadPayees } from "@/lib/bills/pay-settings";
 import { loadJobBills, loadJobCards } from "@/lib/maintenance/bills";
 import { loadTranslations } from "@/lib/translations/queries";
 import { MaintenanceJobView } from "./MaintenanceJobView";
@@ -31,7 +31,7 @@ export default async function MaintenanceJobPage(props: PageProps<"/maintenance/
   const canSeeCards = can(perms, "bills.all") || can(perms, "bills.record");
   // Photos held while Drive is disconnected: the function asks the card itself and counts nothing for a login without it (#emhld t20).
   const filesWaiting = can(perms, "maintenance.photos") ? ((await supabase.rpc("record_files_waiting", { p_owner_type: "maintenance_job", p_owner_id: id })).data as number | null) ?? 0 : 0;
-  const payees = canSeeBills ? toPayees((await supabase.rpc("bill_payees")).data) : [];
+  const payees = canSeeBills ? (await loadPayees(supabase)).payees : [];
   const [{ bills, cost }, cards] = await Promise.all([
     canSeeBills ? loadJobBills(supabase, id) : { bills: [], cost: null },
     canSeeCards ? loadJobCards(supabase, id) : [],

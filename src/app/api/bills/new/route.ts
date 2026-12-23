@@ -25,7 +25,9 @@ async function handlePost(request: Request) {
   // Recorded from a maintenance job: the card keeps the job, and review carries it onto the bill line.
   const job = new URL(request.url).searchParams.get("job") ?? "";
   const jobId = /^[0-9a-f-]{36}$/i.test(job) ? job : undefined;
-  const { data, error } = await supabase.from("bills_inbox").insert(jobId ? { maintenance_id: jobId } : {}).select("id").limit(1).returns<{ id: string }[]>();
+  // "I paid for this" (#whopd t4): the person who took the photo paid for it themselves.
+  const paidByTaker = new URL(request.url).searchParams.get("paidByTaker") === "1";
+  const { data, error } = await supabase.from("bills_inbox").insert({ ...(jobId ? { maintenance_id: jobId } : {}), ...(paidByTaker ? { paid_by_taker: true } : {}) }).select("id").limit(1).returns<{ id: string }[]>();
   const card = data?.[0];
   if (error || !card) {
     return NextResponse.json({ error: error?.message ?? (await getT()).t.uploads.errors.couldNotStartBill }, { status: 500 });

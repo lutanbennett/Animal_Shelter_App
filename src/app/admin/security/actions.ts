@@ -955,3 +955,25 @@ export async function dismissJoinRequest(userId: string, requestId: string | nul
     return { ok: true };
   });
 }
+
+/**
+ * "Can pay for things" on a sign-in (#whopd t3): whether the login is listed under Who paid on a bill. Chooses who is listed and
+ * grants nothing. Admin only like every action here; the table's own policy (0615) also lets bills.all write it. No row reads as off.
+ */
+export async function setCanPayForThings(userId: string, on: boolean, requestId: string | null): Promise<ActionResult> {
+  const { t } = await getT();
+  return runWriteAction("security.setCanPayForThings", write(t), await claim("security.setCanPayForThings", requestId), async () => {
+    const denied = await refuseUnlessAdmin(t);
+    if (denied) return denied;
+    if (!(await userInActingShelter(userId))) return refuse(t.admin.security.errors.userNotFound);
+    const shelterId = await actingShelterId();
+    if (!shelterId) return refuse(t.admin.security.errors.userNotFound);
+    const { error } = await createAdminClient()
+      .from("login_pay_settings")
+      .upsert({ shelter_id: shelterId, user_id: userId, can_pay_for_things: on, updated_at: new Date().toISOString() }, { onConflict: "shelter_id,user_id" });
+    if (error) return unexpectedFailure("security.setCanPayForThings", error, t.common.somethingWentWrong);
+    revalidatePath("/bills", "layout");
+    revalidateSecurity();
+    return { ok: true };
+  });
+}

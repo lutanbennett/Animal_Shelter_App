@@ -9,6 +9,8 @@ import { FilePlus2, X } from "lucide-react";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { useWriteCall } from "@/lib/use-write-form";
 import { discardDocumentUpload, listVisitsForReport, recordDocumentUpload, registerStagedUpload, type VisitChoice } from "./upload-centre-actions";
+import { IPaidTick } from "@/components/IPaidTick";
+import { useIPaid } from "@/lib/bills/paid-memory";
 import { BILL_TYPES, STAGED_TYPES, type DocumentType } from "@/lib/uploads/document-types";
 import { todayIso } from "@/lib/format";
 import { DateInput } from "@/components/DateInput";
@@ -57,6 +59,8 @@ export function UploadCentreSheet({
   const [staging, setStaging] = useState(false);
   const [visits, setVisits] = useState<VisitChoice[]>([]);
   const [visitId, setVisitId] = useState("");
+  // "I paid for this" on a bill photo (#whopd t4): the person who took it paid with their own money. Starts on their last choice.
+  const [iPaid, setIPaid] = useIPaid();
   const router = useRouter();
   const register = useWriteCall();
   const wantsStaging = types.some((k) => STAGED_TYPES.includes(k));
@@ -125,7 +129,7 @@ export function UploadCentreSheet({
       body: JSON.stringify(
         chosen === "clinic_visit_report"
           ? { ownerId: visitId }
-          : { ownerId: residentId ?? "", category: chosen === "shelter_photo" ? "Shelter" : folder || photoFolders[0] || "", dateTaken: date },
+          : isBill ? { ownerId: "", paidByTaker: iPaid } : { ownerId: residentId ?? "", category: chosen === "shelter_photo" ? "Shelter" : folder || photoFolders[0] || "", dateTaken: date },
       ),
     });
     const json = (await res.json().catch(() => ({}))) as { error?: string };
@@ -137,7 +141,7 @@ export function UploadCentreSheet({
   async function submitDirect(chosen: DocumentType, f: File): Promise<Outcome> {
     const body = new FormData();
     body.set("file", f);
-    let url = "/api/bills/new";
+    let url = iPaid ? "/api/bills/new?paidByTaker=1" : "/api/bills/new";
     if (chosen === "resident_photo" || chosen === "shelter_photo") {
       if (!residentId) return fail(f, u.errors.generic);
       body.set("category", chosen === "shelter_photo" ? "Shelter" : folder || photoFolders[0] || "");
@@ -314,6 +318,7 @@ export function UploadCentreSheet({
                     </select>
                   </label>
                 )}
+                {BILL_TYPES.includes(type as DocumentType) && <IPaidTick checked={iPaid} onChange={setIPaid} />}
                 {type === "clinic_visit_report" && (
                   <label className="flex flex-col gap-1">
                     {u.whichVisit}

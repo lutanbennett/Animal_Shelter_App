@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 
+import { ContactCanPay } from "@/components/ContactCanPay";
 import { ArchiveContactControl } from "@/components/ArchiveContactControl";
 import { ArchivedBadge } from "@/components/ArchivedBadge";
 import { ContactActions } from "@/components/ContactActions";
@@ -81,6 +82,7 @@ export function ContactHub({
   canManageFriends,
   map,
   friend,
+  canPay,
 }: {
   contact: Contact | VolunteerContact;
   placements: CarerPlacement[];
@@ -95,6 +97,8 @@ export function ContactHub({
   map: AddressMap | null;
   /** The contact's Shelter Friend profile (0076), or null. */
   friend: ShelterFriend | null;
+  /** contacts.can_pay_for_things (0615). */
+  canPay: boolean;
 }) {
   const { t, locale } = useI18n();
   const h = t.contacts.hub;
@@ -172,6 +176,7 @@ export function ContactHub({
             )}
           </div>
         )}
+        {canManage && !archived && <ContactCanPay contactId={contact.id} initial={canPay} />}
         {canManage && (
           <div className="self-start">
             <ArchiveContactControl

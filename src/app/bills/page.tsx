@@ -20,6 +20,7 @@ import { slipKind } from "@/lib/bills/slip-kind";
 type Row = {
   id: string;
   taken_by: string | null;
+  paid_by_taker: boolean;
   source: string;
   email_from: string | null;
   email_subject: string | null;
@@ -67,7 +68,7 @@ export default async function BillsPage() {
   });
   const reviews = can(perms, "bills.all");
 
-  const columns = "id, taken_by, source, email_from, email_subject, email_body, email_received_at, created_at, bill_date, amount, note, supplier_id, rejected_at, reject_reason, delivery_id, maintenance_id, prefill, email_sender_check, is_slip, slip_payee";
+  const columns = "id, taken_by, paid_by_taker, source, email_from, email_subject, email_body, email_received_at, created_at, bill_date, amount, note, supplier_id, rejected_at, reject_reason, delivery_id, maintenance_id, prefill, email_sender_check, is_slip, slip_payee";
   const [waitingResult, rejectedResult, form, refusalsResult, billsResult] = await Promise.all([
     supabase.from("bills_inbox").select(columns).is("bill_id", null).is("rejected_at", null).order("created_at", { ascending: true }).returns<Row[]>(),
     supabase.from("bills_inbox").select(columns).not("rejected_at", "is", null).order("rejected_at", { ascending: false }).limit(REJECTED_SHOWN).returns<Row[]>(),
@@ -182,6 +183,7 @@ export default async function BillsPage() {
       })),
       photos: photosByCard.get(c.id) ?? [],
       heldPhotos: heldByCard.get(c.id) ?? 0,
+      paidBy: c.paid_by_taker && c.taken_by ? `user:${c.taken_by}` : "",
     };
   };
 
