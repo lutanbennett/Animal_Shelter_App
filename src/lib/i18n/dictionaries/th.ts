@@ -142,6 +142,7 @@ const th: Dictionary = {
     "label.discard_not_allowed": () => "สิทธิ์ของคุณไม่รวมการทิ้งคำแปลภาษาไทยที่เสนอไว้",
     "label.not_translatable": (p: Record<string, string>) =>
       `"${p.table}.${p.column}" ไม่ใช่ป้ายชื่อที่แปลได้ โปรดโหลดหน้านี้ใหม่แล้วลองอีกครั้ง`,
+    "label.bad_language": () => "ไม่ใช่ภาษาที่ใช้ร่างป้ายชื่อได้ โปรดโหลดหน้านี้ใหม่แล้วลองอีกครั้ง",
     "label.no_proposal_waiting": () =>
       "ไม่มีคำแปลภาษาไทยที่เสนอไว้รออยู่สำหรับป้ายชื่อนี้แล้ว อาจมีคนอนุมัติหรือทิ้งไปก่อนแล้ว โปรดโหลดหน้านี้ใหม่เพื่อดูสถานะล่าสุด",
     // UNREVIEWED Thai (not yet read by a human, #y1dqu): the seven photo refusals.

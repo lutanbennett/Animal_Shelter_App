@@ -162,6 +162,7 @@ const en = {
     "label.discard_not_allowed": () => "Your access does not include discarding proposed Thai.",
     "label.not_translatable": (p: Record<string, string>) =>
       `"${p.table}.${p.column}" is not a label that can be translated. Reload the page and try again.`,
+    "label.bad_language": () => "That is not a language labels can be drafted in. Reload the page and try again.",
     "label.no_proposal_waiting": () =>
       "There is no proposed Thai waiting for this label any more. Someone may have approved or discarded it already; reload the page to see where it stands.",
     "photo.profile_not_allowed": () => "Your access does not include choosing a profile photo.",
