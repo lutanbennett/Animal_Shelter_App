@@ -1,6 +1,8 @@
 "use client";
 
 import { ActionButton } from "@/components/ActionButton";
+import { LabelInputs } from "@/components/LabelInputs";
+import { labelIn, labelLocales, labelValuesOf, type LabelValues, type Labels } from "@/lib/i18n/labels";
 import { useConfirm } from "@/components/ConfirmProvider";
 import { Fragment, useState, useTransition } from "react";
 import { deleteZone, moveZone, sortZonesByName, updateZone } from "./actions";
@@ -16,7 +18,7 @@ import { useWriteCall } from "@/lib/use-write-form";
 export type ZoneRow = {
   id: string;
   name: string;
-  labels: { name?: { th?: string } } | null;
+  labels: Labels;
   internal: boolean;
   sort_order: number | null;
   colour: string | null;
@@ -37,7 +39,7 @@ function ZoneRowItem({
   const isSystem = zone.name === "Lifecycle";
 
   const [name, setName] = useState(zone.name);
-  const [nameTh, setNameTh] = useState(zone.labels?.name?.th ?? "");
+  const [nameLabels, setNameLabels] = useState<LabelValues>(labelValuesOf(zone.labels, "name"));
   const [internal, setInternal] = useState(zone.internal);
   const [colour, setColour] = useState(zone.colour ?? "");
   const [editing, setEditing] = useState(false);
@@ -55,7 +57,7 @@ function ZoneRowItem({
   function handleSave() {
     setMessage(null);
     startTransition(async () => {
-      const result = await writeSave((requestId) => updateZone(zone.id, requestId, name, nameTh || null, internal, colour || null));
+      const result = await writeSave((requestId) => updateZone(zone.id, requestId, name, nameLabels, internal, colour || null));
       if (!result.ok) {
         setMessage({ type: "error", text: result.error });
         return;
@@ -108,14 +110,9 @@ function ZoneRowItem({
         </td>
         <td className="px-4 py-2">
           {editing ? (
-            <input
-              value={nameTh}
-              lang="th"
-              onChange={(e) => setNameTh(e.target.value)}
-              className="w-48 rounded border border-border bg-background px-2 py-1 text-sm text-foreground outline-none focus:border-primary"
-            />
+            <div className="flex flex-col gap-1"><LabelInputs bare column="name" label={t.admin.zones.table.name} idPrefix={`zone-${zone.id}`} values={nameLabels} onChange={(l, v) => setNameLabels((p) => ({ ...p, [l]: v }))} className="w-48 rounded border border-border bg-background px-2 py-1 text-sm text-foreground outline-none focus:border-primary" /></div>
           ) : (
-            <span className="text-foreground">{zone.labels?.name?.th ?? t.common.dash}</span>
+            <span className="text-foreground">{labelLocales.map((l) => labelIn(zone.labels, "name", l)).filter(Boolean).join(" / ") || t.common.dash}</span>
           )}
         </td>
         <td className="px-4 py-2">
@@ -188,7 +185,7 @@ function ZoneRowItem({
                     onClick={() => {
                       setEditing(false);
                       setName(zone.name);
-                      setNameTh(zone.labels?.name?.th ?? "");
+                      setNameLabels(labelValuesOf(zone.labels, "name"));
                       setInternal(zone.internal);
                       setColour(zone.colour ?? "");
                     }}

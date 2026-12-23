@@ -1,5 +1,5 @@
 import type { Locale } from "./locales";
-import { defaultLocale } from "./locales";
+import { defaultLocale, locales } from "./locales";
 
 /**
  * The shape of the `labels jsonb` column (0506) on every translatable table:
@@ -67,4 +67,41 @@ export function withLabel(
 export function labelsAs(labels: Labels, from: string, to = "name"): NonNullable<Labels> {
   const text = labels?.[from];
   return text ? { [to]: text } : {};
+}
+
+/** The languages that hold a label beside the English column: every listed language but the default. */
+export const labelLocales: Locale[] = locales.filter((l) => l !== defaultLocale);
+
+/** One text per language for one column, e.g. `{ th: "..." }`. Empty text means "none". */
+export type LabelValues = Record<string, string>;
+
+/** The form field name a per-language input carries; `labelValuesFromForm` reads it back. */
+export function labelFieldName(column: string, locale: string): string {
+  return `label.${column}.${locale}`;
+}
+
+/** The per-language values of one column as they are stored today, one entry per listed language. */
+export function labelValuesOf(labels: Labels, column: string): LabelValues {
+  const out: LabelValues = {};
+  for (const l of labelLocales) out[l] = labelIn(labels, column, l) ?? "";
+  return out;
+}
+
+/** Read the per-language inputs of one column from a submitted form. */
+export function labelValuesFromForm(formData: FormData, column: string): LabelValues {
+  const out: LabelValues = {};
+  for (const l of labelLocales) {
+    const v = formData.get(labelFieldName(column, l));
+    out[l] = typeof v === "string" ? v.trim() : "";
+  }
+  return out;
+}
+
+/** `labels` with every listed language of one column set from `values`; other columns and languages survive. */
+export function withLabelValues(labels: Labels, column: string, values: LabelValues | null | undefined): NonNullable<Labels> {
+  let next: NonNullable<Labels> = { ...(labels ?? {}) };
+  for (const l of labelLocales) {
+    if (values && l in values) next = withLabel(next, column, l, values[l]);
+  }
+  return next;
 }

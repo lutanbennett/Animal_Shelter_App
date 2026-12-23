@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { labelValuesFromForm, withLabelValues, type LabelValues } from "@/lib/i18n/labels";
 import {
   runWriteAction,
   type ActionRefusal,
@@ -48,14 +49,14 @@ export async function createZone(
       if (!can(await loadPermissions(), "facility.enclosures")) return refuse(t.admin.security.errors.adminAccessRequired);
 
       const name = (formData.get("name") as string | null)?.trim();
-      const nameTh = (formData.get("nameTh") as string | null)?.trim() || null;
+      const nameLabels = labelValuesFromForm(formData, "name");
       const internal = formData.get("internal") === "on";
       const colour = parseZoneColour(formData.get("colour"));
 
       if (!name) return refuse(t.admin.zones.errors.nameRequired);
       if (colour === undefined) return refuse(t.admin.zones.colourInvalid);
 
-      const { error } = await supabase.from("zones").insert({ name, labels: nameTh ? { name: { th: nameTh } } : {}, internal, colour });
+      const { error } = await supabase.from("zones").insert({ name, labels: withLabelValues({}, "name", nameLabels), internal, colour });
 
       if (error) return refuse(error.message);
 
@@ -69,7 +70,7 @@ export async function updateZone(
   id: string,
   requestId: string,
   name: string,
-  nameTh: string | null,
+  nameLabels: LabelValues,
   internal: boolean,
   colourValue: string | null,
 ): Promise<ActionResult> {
@@ -83,10 +84,9 @@ export async function updateZone(
 
     // Merge the Thai key into labels so other languages' keys survive (0506's trigger copies it to _th).
     const { data: cur } = await supabase.from("zones").select("labels").eq("id", id).maybeSingle<{ labels: Record<string, Record<string, string>> | null }>();
-    const { th: _oldTh, ...nameRest } = cur?.labels?.name ?? {};
     const { error } = await supabase
       .from("zones")
-      .update({ name: name.trim(), labels: { ...cur?.labels, name: { ...nameRest, ...((nameTh?.trim()) ? { th: nameTh?.trim() } : {}) } }, internal, colour })
+      .update({ name: name.trim(), labels: withLabelValues(cur?.labels, "name", nameLabels), internal, colour })
       .eq("id", id);
 
     if (error) return refuse(error.message);
