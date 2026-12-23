@@ -15,12 +15,9 @@ Three paths and no more, as the task asked: a suite that grows becomes the slowe
   settled the token for the SQL harnesses, not for this. **What CI would need, for the planner to put to Lutan:** a dedicated CI-only
   database (or a throwaway one per run) with its own service-role secret, and a decision that a PR job may build and serve the app.
 
-## Measured (2026-12-23, this PC, other streams building: CPU load 68-100%)
+## Measured (2026-12-23, this PC, other streams building, CPU 68-100%)
 
-Full run about 50-115 s; sign in 10-19 s, resident 16-21 s, bill 35-60 s. First visit to a page in `next dev` compiles it, and a recompile
-resets a half-filled form, so the script visits the pages once before driving them. Under full load a bill save can take longer than one
-fixed wait, so the bill check retries the lookup up to five times; once, at 100% CPU, the browser tab itself crashed ("Target crashed").
-Run it on a quiet machine.
+Best clean run 56 s (sign in 11, resident 17, bill 15); loaded runs 90-130 s. First visit to a page in `next dev` compiles it and a recompile resets a half-filled form, so the script visits the pages once first. Three things learned the hard way, all in the script now: leaving the bill form while its save is in flight aborts the save (the read-back uses a second tab); the app warns on a repeat bill (same supplier, amount, date), so each run uses a unique amount; the unfiltered `/bills/list` crashes the browser tab under load, so the read-back uses `?q=<invoice>`. Even so, at 100% CPU a tab can still crash ("Page crashed"): run it on a quiet machine, and treat one red under load as a rerun, not a verdict.
 
 ## Proved it catches something
 

@@ -23,7 +23,7 @@ async function path(name, fn) {
 }
 const need = (cond, msg) => { if (!cond) throw new Error(msg); };
 
-const { browser, page } = await signedInPage({ args: ["admin", "--port", port], base });
+const { browser, context, page } = await signedInPage({ args: ["admin", "--port", port], base });
 page.setDefaultTimeout(30000);
 try {
   await path("sign in", async () => {
@@ -59,27 +59,29 @@ try {
     need((await page.locator("body").innerText()).includes(name), "resident not in the list after reload");
   });
 
+  // a unique amount, so the app's "you already have this bill" check (same supplier, amount, date) does not fire on a rerun
+  const amount = String(1000 + (parseInt(stamp, 36) % 90000)) + ".25";
   const invoice = `DRIVEN-${stamp}`;
   await path("save a bill", async () => {
     await page.goto(base + "/bills/new");
     await page.waitForLoadState("networkidle");
     await page.locator('select[name="bill-supplier"]').selectOption({ index: 1 });
-    await page.locator('input[name="bill-total"]').fill("123");
+    await page.locator('input[name="bill-total"]').fill(amount);
     await page.locator('input[name="bill-invoice-number"]').fill(invoice);
     await page.locator('select[name="line-type"]').first().selectOption({ label: "Other" }); // a utility type would demand a property
     await page.getByRole("button", { name: /save the bill/i }).click();
-    if (process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS + "/after-save.png", fullPage: true }).catch(() => {});
-    // The save is a server action and takes seconds on a loaded machine: reload and look again, up to 5 times, rather than guess one wait.
+    const again = page.getByRole("button", { name: /second bill: record it/i });
+    if (await again.waitFor({ timeout: 4000 }).then(() => true, () => false)) await again.click();
+    // Read it back in a SECOND tab, so the save in this one is never interrupted (leaving the page aborts a save in flight).
+    const reader = await context.newPage();
     let found = false;
-    for (let attempt = 0; attempt < 5 && !found; attempt++) {
-      await page.waitForTimeout(6000);
-      await page.goto(base + "/bills/list");
-      await page.waitForLoadState("networkidle");
-      await page.getByPlaceholder(/INV-0042/).fill(invoice);
-      await page.getByRole("button", { name: /^find$/i }).click();
-      await page.waitForTimeout(4000);
-      found = (await page.locator("body").innerText()).includes(invoice);
+    for (let attempt = 0; attempt < 12 && !found; attempt++) {
+      await reader.waitForTimeout(5000);
+      await reader.goto(base + "/bills/list?q=" + encodeURIComponent(invoice)); // the filtered address: the full list can crash the tab on a loaded machine
+      await reader.waitForLoadState("networkidle");
+      found = (await reader.locator("body").innerText()).includes(invoice);
     }
+    await reader.close();
     need(found, "bill not found by its invoice number after reload");
   });
 } finally {
